@@ -54,7 +54,6 @@ namespace krys::web::dom
 
 namespace krys::web
 {
-  class CharacterData;
   class Color;
   class Document;
   class EditingStyle;
@@ -444,11 +443,9 @@ namespace krys::web
       return _selection.IsAll(rule);
     }
 
-    /// @brief Moves the selection's end points out of @p node before it's removed.
+    /// @brief Shows nothing if an end point is still in @p node as it's removed (the live range's pre-remove
+    /// steps moved the range's out already), and clears the render tree's selection where it's in @p node.
     void NodeWillBeRemoved(Node &node) noexcept;
-
-    /// @brief Adjusts the selection's end points in @p node for its data replaced at @p offset.
-    void TextWasReplaced(CharacterData &node, uint32 offset, uint32 oldLength, uint32 newLength) noexcept;
 
     void SetFocused(bool isFocused) noexcept;
 
@@ -538,8 +535,13 @@ namespace krys::web
     /// @brief Empties the document's `Selection`, leaving this selection as it is.
     void DisassociateLiveRange() noexcept;
 
-    /// @brief Shows the document's `Selection`'s range, after script set it or its boundary points.
+    /// @brief Shows the document's `Selection`'s range, after script set it or its boundary points: nothing,
+    /// while it's outside the document.
     void UpdateFromAssociatedLiveRange() noexcept;
+
+    /// @brief Shows the document's `Selection`'s range as it is, after the DOM's mutation algorithms moved
+    /// it, and schedules a `selectionchange` event.
+    void UpdateFromMovedLiveRange() noexcept;
 
     /// @brief Gives the document's `Selection` a new range for this selection, unless
     /// @p shouldMaintainLiveRange: a change the user agent made (not script) associates a new range.
@@ -628,8 +630,12 @@ namespace krys::web
 
     void SetNodeFlags(VisibleSelection &selection, bool value) noexcept;
 
-    void RespondToNodeModification(Node &node, bool anchorRemoved, bool focusRemoved, bool baseRemoved,
-                                   bool extentRemoved, bool startRemoved, bool endRemoved) noexcept;
+    /// @brief Sets the selection to the document's `Selection`'s range without validating it, which can't be
+    /// done mid-mutation, and clears the render tree's selection. False if the range isn't in the document.
+    KRYS_NODISCARD bool SetSelectionFromLiveRangeWithoutValidation() noexcept;
+
+    /// @brief Clears the render tree's selection, and schedules an update to set it again.
+    void ClearRenderTreeSelection() noexcept;
 
     void FocusedOrActiveStateChanged() noexcept;
   };

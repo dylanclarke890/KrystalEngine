@@ -176,6 +176,12 @@ namespace krys::web
     /// frame's selection, which already does.
     void AssociateRange(RefPtr<dom::Range> range, SelectionRangeDirection direction) noexcept;
 
+    /// @brief Shows the range after script set its boundary points.
+    void BoundaryPointsWereSet() noexcept;
+
+    /// @brief Shows the range after the DOM's mutation algorithms moved its boundary points, mid-mutation.
+    void BoundaryPointsWereMoved() noexcept;
+
   private:
     KRYS_NODISCARD web::Frame *Frame() const noexcept;
 

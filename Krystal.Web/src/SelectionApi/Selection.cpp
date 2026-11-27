@@ -85,7 +85,7 @@ namespace krys::web
       _range = krys::move(range);
       if (_range)
       {
-        _range->DidAssociateWithSelection();
+        _range->DidAssociateWithSelection(*this);
       }
     }
     _direction = direction;
@@ -94,9 +94,22 @@ namespace krys::web
   void Selection::SetRange(Ref<dom::Range> range, SelectionRangeDirection direction) noexcept
   {
     AssociateRange(krys::move(range), direction);
-    if (auto *frame = Frame())
+    BoundaryPointsWereSet();
+  }
+
+  void Selection::BoundaryPointsWereSet() noexcept
+  {
+    if (Frame())
     {
-      frame->Document()->Selection().UpdateFromAssociatedLiveRange();
+      _document->Selection().UpdateFromAssociatedLiveRange();
+    }
+  }
+
+  void Selection::BoundaryPointsWereMoved() noexcept
+  {
+    if (Frame())
+    {
+      _document->Selection().UpdateFromMovedLiveRange();
     }
   }
 

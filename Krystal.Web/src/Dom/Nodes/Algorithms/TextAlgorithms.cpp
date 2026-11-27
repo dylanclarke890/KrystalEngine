@@ -11,7 +11,6 @@
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Dom/Trees/ExtensibilityHooks.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
-#include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Style/Invalidation/ChildChangeInvalidation.hpp"
 
 namespace krys::web::dom
@@ -61,8 +60,6 @@ namespace krys::web::dom
 
     // 8.-11. Update the live ranges whose start or end node is node.
     LiveRangeUpdater::CharacterDataReplaced(node, offset, count, data.size());
-    node.NodeDocument().Selection().TextWasReplaced(
-      node, static_cast<uint32>(offset), static_cast<uint32>(count), static_cast<uint32>(data.size()));
 
     if (auto *text = DynamicDowncast<Text>(node))
     {

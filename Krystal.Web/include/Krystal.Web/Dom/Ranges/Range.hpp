@@ -7,6 +7,11 @@
 #include "Krystal.Web/Dom/Types/SmallNodeList.hpp"
 #include <compare>
 
+namespace krys::web
+{
+  class Selection;
+}
+
 namespace krys::web::dom
 {
   /// @see https://dom.spec.whatwg.org/#dom-range-compareboundarypoints
@@ -155,31 +160,37 @@ namespace krys::web::dom
     /// @brief The union of @p range's client rects, ignoring empty ones.
     KRYS_NODISCARD static Ref<DOMRect> BoundingClientRect(const SimpleRange &range) noexcept;
 
-    /// @brief Whether this is the range associated with its document's selection, so changing its boundary
-    /// points changes the selection too.
+    /// @brief Whether this is the range associated with a selection, so changing its boundary points changes
+    /// the selection too.
     /// @see https://w3c.github.io/selection-api/#definition
     KRYS_NODISCARD bool IsAssociatedWithSelection() const noexcept
     {
-      return _isAssociatedWithSelection;
+      return _associatedSelection != nullptr;
     }
 
-    /// @brief Called by the selection as it takes this range as its own, or lets it go. A range is let go of
-    /// before it's destroyed.
-    void DidAssociateWithSelection() noexcept
+    /// @brief The selection this range is associated with, if any: it stays the selection's wherever script
+    /// moves it, even into another document.
+    KRYS_NODISCARD Selection *AssociatedSelection() const noexcept
     {
-      _isAssociatedWithSelection = true;
+      return _associatedSelection;
+    }
+
+    /// @brief Called by @p selection as it takes this range as its own. A range is let go of before it's
+    /// destroyed, or before either is.
+    void DidAssociateWithSelection(Selection &selection) noexcept
+    {
+      _associatedSelection = &selection;
     }
 
     void DidDisassociateFromSelection() noexcept
     {
-      _isAssociatedWithSelection = false;
+      _associatedSelection = nullptr;
     }
 
   private:
-    bool _isAssociatedWithSelection {false};
+    Selection *_associatedSelection {nullptr};
 
-    /// @brief Brings the document's selection up to date with the range's new boundary points, if it's the
-    /// selection's range.
+    /// @brief Tells the associated selection, if any, that script set the range's boundary points.
     void UpdateAssociatedSelection() noexcept;
 
     /// @see https://dom.spec.whatwg.org/#concept-range-bp-set

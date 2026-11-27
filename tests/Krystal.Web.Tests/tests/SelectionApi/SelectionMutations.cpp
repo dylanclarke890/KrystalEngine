@@ -67,7 +67,8 @@ namespace krys::web::tests
         return range.ReleaseValue();
       }
 
-      /// @brief Checks the selection's anchor and focus, and that a range asked for is still its range.
+      /// @brief Checks the selection's anchor and focus, that a range asked for is still its range, and that
+      /// the frame's selection shows its range.
       void CheckEnds(const Node &anchor, uint32 anchorOffset, const Node &focus, uint32 focusOffset,
                      const RefPtr<dom::Range> &askedRange) noexcept
       {
@@ -82,6 +83,15 @@ namespace krys::web::tests
           REQUIRE(!range.HasException());
           CHECK(range.Value().get() == askedRange.get());
         }
+
+        auto range = selection.GetRangeAt(0);
+        REQUIRE(!range.HasException());
+        auto shown = Document->Selection().Selection().FirstRange();
+        REQUIRE(shown);
+        CHECK(&shown->StartContainer() == range.Value()->StartContainer());
+        CHECK(shown->StartOffset() == range.Value()->StartOffset());
+        CHECK(&shown->EndContainer() == range.Value()->EndContainer());
+        CHECK(shown->EndOffset() == range.Value()->EndOffset());
       }
     };
   }
@@ -286,11 +296,9 @@ namespace krys::web::tests
     }
   }
 
-  // FIXME: A removal or insertion that moves the selection's ends doesn't schedule selectionchange: the
-  // live range's updates don't reach the frame's selection, which schedules it.
   TEST_CASE_METHOD(css::tests::ValueFixture,
                    "Selection: changing the tree around the selection schedules selectionchange",
-                   "[SelectionApi][Selection][selection-api:selectionchange-event][!shouldfail]")
+                   "[SelectionApi][Selection][selection-api:selectionchange-event]")
   {
     bool askedForRange = GENERATE(false, true);
     CAPTURE(askedForRange);

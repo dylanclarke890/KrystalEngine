@@ -19,26 +19,26 @@
 #include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
-#include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLHtmlElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
+#include "Krystal.Web/SelectionApi/Selection.hpp"
 
 namespace krys::web::dom
 {
   Range::~Range() noexcept
   {
     // The selection holds a reference to its range, so a range is only destroyed once the selection lets go.
-    krys_debug_assert(!_isAssociatedWithSelection);
+    krys_debug_assert(!_associatedSelection);
     LiveRangeUpdater::Destroyed(*this);
   }
 
   void Range::UpdateAssociatedSelection() noexcept
   {
-    if (_isAssociatedWithSelection)
+    if (_associatedSelection)
     {
-      _start.Container->NodeDocument().Selection().UpdateFromAssociatedLiveRange();
+      _associatedSelection->BoundaryPointsWereSet();
     }
   }
 

@@ -28,7 +28,6 @@
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
-#include "Krystal.Web/Dom/Nodes/CharacterData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Ranges/Range.hpp"
@@ -230,34 +229,6 @@ namespace krys::web
         }
         currentNode->SetContainsSelectionEndPoint(value);
       }
-    }
-
-    void UpdatePositionAfterAdoptingTextReplacement(Position &position, CharacterData &node, uint32 offset,
-                                                    uint32 oldLength, uint32 newLength) noexcept
-    {
-      if (position.AnchorNode() != &node
-          || position.GetAnchorType() != Position::AnchorType::PositionIsOffsetInAnchor)
-      {
-        return;
-      }
-
-      // See: http://www.w3.org/TR/DOM-Level-2-Traversal-Range/ranges.html#Level-2-Range-Mutation
-      krys_debug_assert(position.OffsetInContainerNode() >= 0);
-      auto positionOffset = static_cast<uint32>(position.OffsetInContainerNode());
-      // Replacing text can be viewed as a deletion followed by insertion.
-      if (positionOffset >= offset && positionOffset <= offset + oldLength)
-      {
-        position.MoveToOffset(offset);
-      }
-
-      // Adjust the offset if the position is after the end of the deleted contents
-      // (positionOffset > offset + oldLength) to avoid having a stale offset.
-      if (positionOffset > offset + oldLength)
-      {
-        position.MoveToOffset(positionOffset - oldLength + newLength);
-      }
-
-      krys_debug_assert(static_cast<uint32>(position.OffsetInContainerNode()) <= node.Length());
     }
   }
 
@@ -708,113 +679,17 @@ namespace krys::web
       return;
     }
 
-    if (!node.ContainsSelectionEndPoint())
+    if (node.ContainsSelectionEndPoint())
     {
-      krys_debug_assert(!RemovingNodeRemovesPosition(node, _selection.Anchor()));
-      krys_debug_assert(!RemovingNodeRemovesPosition(node, _selection.Focus()));
-      krys_debug_assert(!RemovingNodeRemovesPosition(node, _selection.CanonicalAnchor()));
-      krys_debug_assert(!RemovingNodeRemovesPosition(node, _selection.CanonicalFocus()));
-      krys_debug_assert(!RemovingNodeRemovesPosition(node, _selection.Start()));
-      krys_debug_assert(!RemovingNodeRemovesPosition(node, _selection.End()));
-      return;
-    }
-
-    RespondToNodeModification(node, RemovingNodeRemovesPosition(node, _selection.Anchor()),
-                              RemovingNodeRemovesPosition(node, _selection.Focus()),
-                              RemovingNodeRemovesPosition(node, _selection.CanonicalAnchor()),
-                              RemovingNodeRemovesPosition(node, _selection.CanonicalFocus()),
-                              RemovingNodeRemovesPosition(node, _selection.Start()),
-                              RemovingNodeRemovesPosition(node, _selection.End()));
-
-    if (_previousCaretNode && dom::TreeQueries::IsInclusiveAncestor(node, *_previousCaretNode)) KRYS_UNLIKELY
-    {
-      _previousCaretNode = ShareRefPtr(_selection.Start().AnchorNode());
-      SetCaretRectNeedsUpdate();
-    }
-  }
-
-  void FrameSelection::RespondToNodeModification(Node &node, bool anchorRemoved, bool focusRemoved,
-                                                 bool baseRemoved, bool extentRemoved, bool startRemoved,
-                                                 bool endRemoved) noexcept
-  {
-    bool clearRenderTreeSelection = false;
-    bool clearDOMTreeSelection = false;
-
-    if (anchorRemoved || focusRemoved)
-    {
-      Position anchor = _selection.Anchor();
-      Position focus = _selection.Focus();
-      if (anchorRemoved)
+      // The live range's pre-remove steps moved the range out of node, so an end point still in it is the
+      // selection's own (anchor and focus aren't always the range's ends), or the range is in a shadow tree
+      // that leaves the document with node.
+      if (!SetSelectionFromLiveRangeWithoutValidation())
       {
-        UpdatePositionForNodeRemoval(anchor, node);
+        ClearRenderTreeSelection();
+        SetSelection(VisibleSelection(),
+                     {SetSelectionOption::DoNotSetFocus, SetSelectionOption::MaintainLiveRange});
       }
-      if (focusRemoved)
-      {
-        UpdatePositionForNodeRemoval(focus, node);
-      }
-
-      if (anchor.IsNotNull() && focus.IsNotNull())
-      {
-        SetNodeFlags(_selection, false);
-        _selection.SetWithoutValidation(anchor, focus);
-        SetNodeFlags(_selection, true);
-      }
-      else
-      {
-        clearDOMTreeSelection = true;
-      }
-
-      clearRenderTreeSelection = true;
-    }
-    if (startRemoved || endRemoved)
-    {
-      Position start = _selection.Start();
-      Position end = _selection.End();
-      if (startRemoved)
-      {
-        UpdatePositionForNodeRemoval(start, node);
-      }
-      if (endRemoved)
-      {
-        UpdatePositionForNodeRemoval(end, node);
-      }
-
-      if (start.IsNotNull() && end.IsNotNull())
-      {
-        SetNodeFlags(_selection, false);
-        if (_selection.IsBaseFirst())
-        {
-          _selection.SetWithoutValidation(start, end);
-        }
-        else
-        {
-          _selection.SetWithoutValidation(end, start);
-        }
-        SetNodeFlags(_selection, true);
-      }
-      else
-      {
-        clearDOMTreeSelection = true;
-      }
-
-      clearRenderTreeSelection = true;
-    }
-    else if (baseRemoved || extentRemoved)
-    {
-      // The base and/or extent are about to be removed, but the start and end aren't.
-      // Change the base and extent to the start and end, but don't re-validate the
-      // selection, since doing so could move the start and end into the node
-      // that is about to be removed.
-      SetNodeFlags(_selection, false);
-      if (_selection.IsBaseFirst())
-      {
-        _selection.SetWithoutValidation(_selection.Start(), _selection.End());
-      }
-      else
-      {
-        _selection.SetWithoutValidation(_selection.End(), _selection.Start());
-      }
-      SetNodeFlags(_selection, true);
     }
     else if (IsRange())
     {
@@ -824,57 +699,26 @@ namespace krys::web
         // occupied would be invalidated, but, selection gaps that change as a result of
         // the removal wouldn't be invalidated.
         // FIXME: Don't do so much unnecessary invalidation.
-        clearRenderTreeSelection = true;
+        ClearRenderTreeSelection();
       }
     }
 
-    if (clearRenderTreeSelection)
+    if (_previousCaretNode && dom::TreeQueries::IsInclusiveAncestor(node, *_previousCaretNode)) KRYS_UNLIKELY
     {
-      if (auto *renderView = node.NodeDocument().GetRenderView())
-      {
-        renderView->Selection().Clear();
-
-        // Trigger a selection update so the selection will be set again.
-        _pendingSelectionUpdate = true;
-        renderView->FrameView().ScheduleSelectionUpdate();
-      }
-    }
-
-    if (clearDOMTreeSelection)
-    {
-      SetSelection(VisibleSelection(),
-                   {SetSelectionOption::DoNotSetFocus, SetSelectionOption::MaintainLiveRange});
+      _previousCaretNode = ShareRefPtr(_selection.Start().AnchorNode());
+      SetCaretRectNeedsUpdate();
     }
   }
 
-  void FrameSelection::TextWasReplaced(CharacterData &node, uint32 offset, uint32 oldLength,
-                                       uint32 newLength) noexcept
+  void FrameSelection::ClearRenderTreeSelection() noexcept
   {
-    if (IsNone() || !node.IsConnected())
+    if (auto *renderView = _document ? _document->GetRenderView() : nullptr)
     {
-      return;
-    }
+      renderView->Selection().Clear();
 
-    Position anchor = _selection.Anchor();
-    Position focus = _selection.Focus();
-    Position base = _selection.CanonicalAnchor();
-    Position extent = _selection.CanonicalFocus();
-    Position start = _selection.Start();
-    Position end = _selection.End();
-    UpdatePositionAfterAdoptingTextReplacement(anchor, node, offset, oldLength, newLength);
-    UpdatePositionAfterAdoptingTextReplacement(focus, node, offset, oldLength, newLength);
-    UpdatePositionAfterAdoptingTextReplacement(base, node, offset, oldLength, newLength);
-    UpdatePositionAfterAdoptingTextReplacement(extent, node, offset, oldLength, newLength);
-    UpdatePositionAfterAdoptingTextReplacement(start, node, offset, oldLength, newLength);
-    UpdatePositionAfterAdoptingTextReplacement(end, node, offset, oldLength, newLength);
-
-    if ((anchor != _selection.Anchor() || focus != _selection.Focus()) || base != _selection.CanonicalAnchor()
-        || extent != _selection.CanonicalFocus() || start != _selection.Start() || end != _selection.End())
-    {
-      VisibleSelection newSelection;
-      newSelection.SetWithoutValidation(anchor, focus);
-
-      SetSelection(newSelection, {SetSelectionOption::DoNotSetFocus, SetSelectionOption::MaintainLiveRange});
+      // Trigger a selection update so the selection will be set again.
+      _pendingSelectionUpdate = true;
+      renderView->FrameView().ScheduleSelectionUpdate();
     }
   }
 
@@ -2737,10 +2581,12 @@ namespace krys::web
       return;
     }
 
-    // A range script moved out of the document is left behind, with a new range for this selection.
+    // A range script moved out of the document is still the selection's, so nothing is shown until it's back.
     if (!dom::TreeQueries::IsShadowIncludingInclusiveAncestor(*_document, *range->StartContainer()))
     {
-      UpdateOrDisassociateLiveRange(false);
+      auto options = DefaultSetSelectionOptions();
+      options.Add(SetSelectionOption::MaintainLiveRange);
+      SetSelection(VisibleSelection(), options);
       return;
     }
 
@@ -2754,6 +2600,45 @@ namespace krys::web
     auto options = DefaultSetSelectionOptions();
     options.Add(SetSelectionOption::MaintainLiveRange);
     SetSelection(backwards ? VisibleSelection(end, start) : VisibleSelection(start, end), options);
+  }
+
+  void FrameSelection::UpdateFromMovedLiveRange() noexcept
+  {
+    if (!SetSelectionFromLiveRangeWithoutValidation())
+    {
+      return;
+    }
+
+    if (auto *textControl = html::EnclosingTextFormControl(_selection.Start()))
+    {
+      SelectionAlgorithms::ScheduleSelectionChangeEvent(*textControl);
+    }
+    else
+    {
+      SelectionAlgorithms::ScheduleSelectionChangeEvent(*_document);
+    }
+  }
+
+  bool FrameSelection::SetSelectionFromLiveRangeWithoutValidation() noexcept
+  {
+    auto *range = _document ? _document->DOMSelection().AssociatedRange() : nullptr;
+    // The range's ends share a root, so its start says where it is.
+    if (!range || !dom::TreeQueries::IsShadowIncludingInclusiveAncestor(*_document, *range->StartContainer()))
+    {
+      return false;
+    }
+
+    auto start = CreateContainerOffsetPosition(ShareRefPtr(range->StartContainer()),
+                                               static_cast<uint32>(range->StartOffset()));
+    auto end = CreateContainerOffsetPosition(ShareRefPtr(range->EndContainer()),
+                                             static_cast<uint32>(range->EndOffset()));
+    bool backwards = _document->DOMSelection().RangeDirection() == SelectionRangeDirection::Backwards;
+    SetNodeFlags(_selection, false);
+    _selection.SetWithoutValidation(backwards ? end : start, backwards ? start : end);
+    SetNodeFlags(_selection, true);
+    SetCaretRectNeedsUpdate();
+    ClearRenderTreeSelection();
+    return true;
   }
 
   // FIXME: Reusing the live range for selection updates (the shouldReuseLiveRangeForSelectionUpdate quirk),

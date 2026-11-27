@@ -5,11 +5,13 @@
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentType.hpp"
+#include "Krystal.Web/Dom/Nodes/DOMImplementation.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Ranges/Range.hpp"
 #include "Krystal.Web/Dom/Ranges/StaticRange.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
@@ -226,6 +228,63 @@ namespace krys::web::tests
       CHECK(ranges[0]->StartContainer() == &text);
       CHECK(ranges[0]->StartOffset() == 4);
       CHECK(ranges[0]->EndOffset() == 9);
+    }
+  }
+
+  TEST_CASE_METHOD(css::tests::ValueFixture,
+                   "Selection: a range script moves out of the document stays its range",
+                   "[SelectionApi][Selection][selection-api:definition]")
+  {
+    DOMSelectionFixture fixture(u8"<p id=a>The quick brown fox</p>");
+    auto &selection = fixture.Selection();
+    auto &text = fixture.TextIn(u8"a");
+    REQUIRE(!selection.SetBaseAndExtent(text, 4, text, 9).HasException());
+    Ref<dom::Range> range = selection.GetRangeAt(0).ReleaseValue();
+    auto counter = CreateRef<EventCounter>();
+    fixture.Document->AddEventListener(u8"selectionchange", counter, false);
+    html::EventLoop::Current().RunUntilIdle();
+    counter->Count = 0;
+
+    // The range is still the selection's, but outside the document tree: the selection is empty, and the
+    // frame shows nothing.
+    auto checkOutside = [&]
+    {
+      CHECK(range->IsAssociatedWithSelection());
+      CHECK(selection.RangeCount() == 0);
+      CHECK(selection.Type() == u8"None");
+      CHECK(selection.AnchorNode() == nullptr);
+      CHECK(selection.GetRangeAt(0).HasException());
+      CHECK(selection.ToString() == u8"");
+      CHECK(fixture.Document->Selection().IsNone());
+      html::EventLoop::Current().RunUntilIdle();
+      CHECK(counter->Count == 1);
+    };
+
+    SECTION("Into a node outside the document")
+    {
+      auto detached = fixture.Document->CreateElement(u8"div").ReleaseValue();
+      REQUIRE(!range->SetStart(*detached, 0).HasException());
+      checkOutside();
+    }
+
+    SECTION("Into another document")
+    {
+      auto other = fixture.Document->Implementation().CreateHTMLDocument(u8"other").ReleaseValue();
+      REQUIRE(!range->SetStart(*other->Body(), 0).HasException());
+      checkOutside();
+    }
+
+    SECTION("And back again")
+    {
+      auto detached = fixture.Document->CreateElement(u8"div").ReleaseValue();
+      REQUIRE(!range->SetStart(*detached, 0).HasException());
+      checkOutside();
+
+      REQUIRE(!range->SelectNodeContents(text).HasException());
+      CHECK(selection.RangeCount() == 1);
+      CHECK(selection.GetRangeAt(0).Value().get() == range.get());
+      CHECK(selection.ToString() == u8"The quick brown fox");
+      CHECK(fixture.Document->Selection().IsRange());
     }
   }
 

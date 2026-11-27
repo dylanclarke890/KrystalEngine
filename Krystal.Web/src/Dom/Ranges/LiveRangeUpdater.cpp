@@ -8,9 +8,44 @@
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
+#include "Krystal.Web/SelectionApi/Selection.hpp"
 
 namespace krys::web::dom
 {
+  namespace
+  {
+    /// @brief The selections' ranges a mutation moved, told once the live ranges are all updated, since
+    /// showing a selection can make ranges.
+    class MovedSelectionRanges
+    {
+      List<Ref<Range>> _ranges;
+
+    public:
+      /// @brief Records @p range if it's a selection's and its boundary points aren't the ones given.
+      void Record(Range &range, const Node *startContainer, size_t startOffset, const Node *endContainer,
+                  size_t endOffset) noexcept
+      {
+        if (range.IsAssociatedWithSelection()
+            && (range.StartContainer() != startContainer || range.StartOffset() != startOffset
+                || range.EndContainer() != endContainer || range.EndOffset() != endOffset))
+        {
+          _ranges.push_back(ShareRef(range));
+        }
+      }
+
+      ~MovedSelectionRanges() noexcept
+      {
+        for (auto &range : _ranges)
+        {
+          if (auto *selection = range->AssociatedSelection())
+          {
+            selection->BoundaryPointsWereMoved();
+          }
+        }
+      }
+    };
+  }
+
   void LiveRangeUpdater::Created(Range &range) noexcept
   {
     range.StartContainer()->NodeDocument().LiveRanges().push_back(&range);
@@ -38,6 +73,7 @@ namespace krys::web::dom
     // 3. Let index be node's index.
     auto index = TreeQueries::Index(node);
 
+    MovedSelectionRanges moved;
     for (auto &range : node.NodeDocument().LiveRanges())
     {
       auto *originalStartContainer = range->StartContainer();
@@ -73,12 +109,15 @@ namespace krys::web::dom
       {
         range->_end.Offset -= 1;
       }
+      moved.Record(*range, originalStartContainer, originalStartOffset, originalEndContainer,
+                   originalEndOffset);
     }
   }
 
   void LiveRangeUpdater::CharacterDataReplaced(CharacterData &characterData, size_t offset, size_t count,
                                                size_t newDataSize) noexcept
   {
+    MovedSelectionRanges moved;
     for (auto &range : characterData.NodeDocument().LiveRanges())
     {
       auto *originalStartContainer = range->StartContainer();
@@ -120,6 +159,8 @@ namespace krys::web::dom
           range->_end.Offset -= count;
         }
       }
+      moved.Record(*range, originalStartContainer, originalStartOffset, originalEndContainer,
+                   originalEndOffset);
     }
   }
 
@@ -128,6 +169,7 @@ namespace krys::web::dom
     auto *parent = removedText.ParentNode();
 
     auto index = TreeQueries::Index(removedText);
+    MovedSelectionRanges moved;
     for (auto &range : node.NodeDocument().LiveRanges())
     {
       auto *originalStartContainer = range->StartContainer();
@@ -155,6 +197,8 @@ namespace krys::web::dom
       {
         range->_end = BoundaryPoint {ShareRef(node), length};
       }
+      moved.Record(*range, originalStartContainer, originalStartOffset, originalEndContainer,
+                   originalEndOffset);
     }
   }
 
@@ -164,6 +208,7 @@ namespace krys::web::dom
     auto *newParent = movedBefore.ParentNode();
     krys_debug_assert(newParent != nullptr);
 
+    MovedSelectionRanges moved;
     for (auto range : movedBefore.NodeDocument().LiveRanges())
     {
       auto *originalStartContainer = range->StartContainer();
@@ -181,6 +226,8 @@ namespace krys::web::dom
       {
         range->_end.Offset += 1;
       }
+      moved.Record(*range, originalStartContainer, originalStartOffset, originalEndContainer,
+                   originalEndOffset);
     }
   }
 
@@ -190,6 +237,7 @@ namespace krys::web::dom
     krys_debug_assert(newParent != nullptr);
 
     auto childIndex = TreeQueries::Index(insertedBefore);
+    MovedSelectionRanges moved;
     for (auto &range : newParent->NodeDocument().LiveRanges())
     {
       auto *originalStartContainer = range->StartContainer();
@@ -207,6 +255,8 @@ namespace krys::web::dom
       {
         range->_end.Offset += nodesInserted;
       }
+      moved.Record(*range, originalStartContainer, originalStartOffset, originalEndContainer,
+                   originalEndOffset);
     }
   }
 
@@ -214,6 +264,7 @@ namespace krys::web::dom
   {
     auto index = TreeQueries::Index(original);
 
+    MovedSelectionRanges moved;
     for (auto &range : original.NodeDocument().LiveRanges())
     {
       auto *originalStartContainer = range->StartContainer();
@@ -249,6 +300,8 @@ namespace krys::web::dom
       {
         range->_end.Offset += 1;
       }
+      moved.Record(*range, originalStartContainer, originalStartOffset, originalEndContainer,
+                   originalEndOffset);
     }
   }
 }
