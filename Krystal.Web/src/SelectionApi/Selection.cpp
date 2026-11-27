@@ -76,6 +76,17 @@ namespace krys::web
       auto *shadowRoot = DynamicDowncast<ShadowRoot>(dom::TreeQueries::Root(*range->StartContainer()));
       return shadowRoot ? DynamicDowncast<HTMLTextFormControlElement>(shadowRoot->Host()) : nullptr;
     }
+
+    /// @brief Whether @p a and @p b have the same boundary points (both null, too).
+    KRYS_NODISCARD bool HaveSameBoundaryPoints(const dom::Range *a, const dom::Range *b) noexcept
+    {
+      if (!a || !b)
+      {
+        return a == b;
+      }
+      return a->StartBoundaryPoint() == b->StartBoundaryPoint()
+             && a->EndBoundaryPoint() == b->EndBoundaryPoint();
+    }
   }
 
   Selection::Selection(Document &document) noexcept : _document(CreateWeakPtr(&document))
@@ -97,8 +108,11 @@ namespace krys::web
       return;
     }
 
+    // A new range with the same boundary points and direction isn't a change, as in Chrome.
+    bool isChange = !HaveSameBoundaryPoints(_range.get(), range.get()) || (range && direction != _direction);
+    RefPtr<Node> oldStart = _range ? ShareRefPtr(_range->StartContainer()) : nullptr;
     // A change within a text control's own selection is the control's to tell of
-    // (HTMLTextFormControlElement:: SelectionChanged).
+    // (HTMLTextFormControlElement::SelectionChanged).
     auto *textControl = TextControlHoldingRange(_range.get());
     bool isTextControlChange = textControl && textControl == TextControlHoldingRange(range.get());
 
@@ -116,9 +130,9 @@ namespace krys::web
     }
     _direction = direction;
 
-    if (!isTextControlChange && _document)
+    if (isChange && !isTextControlChange)
     {
-      SelectionAlgorithms::ScheduleSelectionChangeEvent(*_document);
+      ScheduleSelectionChangeEventIfShown(oldStart.get());
     }
   }
 
@@ -148,10 +162,24 @@ namespace krys::web
     }
   }
 
-  void Selection::BoundaryPointsWereSet() noexcept
+  void Selection::ScheduleSelectionChangeEventIfShown(const Node *oldStart) noexcept
+  {
+    auto *document = _document.get();
+    auto isShown = [document](const Node *start)
+    {
+      return document && start && dom::TreeQueries::IsShadowIncludingInclusiveAncestor(*document, *start);
+    };
+    if (isShown(oldStart) || isShown(_range ? _range->StartContainer() : nullptr))
+    {
+      ScheduleSelectionChangeEvent();
+    }
+  }
+
+  void Selection::BoundaryPointsWereSet(const dom::BoundaryPoint &oldStart,
+                                        const dom::BoundaryPoint &) noexcept
   {
     ShowRange();
-    ScheduleSelectionChangeEvent();
+    ScheduleSelectionChangeEventIfShown(oldStart.Container.get());
   }
 
   void Selection::BoundaryPointsWereMoved() noexcept
@@ -160,7 +188,8 @@ namespace krys::web
     {
       _document->Selection().UpdateFromMovedLiveRange();
     }
-    ScheduleSelectionChangeEvent();
+    // The DOM's mutation algorithms keep a range in its tree.
+    ScheduleSelectionChangeEventIfShown(_range ? _range->StartContainer() : nullptr);
   }
 
   web::Frame *Selection::Frame() const noexcept

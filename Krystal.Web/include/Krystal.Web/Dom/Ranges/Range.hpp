@@ -190,8 +190,9 @@ namespace krys::web::dom
   private:
     Selection *_associatedSelection {nullptr};
 
-    /// @brief Tells the associated selection, if any, that script set the range's boundary points.
-    void UpdateAssociatedSelection() noexcept;
+    /// @brief Tells the associated selection, if any, that script set the range's boundary points, if they're
+    /// no longer @p oldStart and @p oldEnd.
+    void UpdateAssociatedSelection(const BoundaryPoint &oldStart, const BoundaryPoint &oldEnd) noexcept;
 
     /// @see https://dom.spec.whatwg.org/#concept-range-bp-set
     KRYS_NODISCARD ExceptionOr<void> SetStartBoundaryPoint(Node &node, uint64 offset) noexcept;

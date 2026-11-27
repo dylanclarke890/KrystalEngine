@@ -176,11 +176,12 @@ namespace krys::web
     }
 
     /// @brief Sets the selection's range (null to make it empty) and direction, without showing it: for the
-    /// frame's selection, which already does. Schedules a `selectionchange` event if either changes.
+    /// frame's selection, which already does. Schedules a `selectionchange` event if that changes its
+    /// boundary points or direction (see `ScheduleSelectionChangeEventIfShown`).
     void AssociateRange(RefPtr<dom::Range> range, SelectionRangeDirection direction) noexcept;
 
-    /// @brief Shows the range after script set its boundary points.
-    void BoundaryPointsWereSet() noexcept;
+    /// @brief Shows the range after script set its boundary points, which were @p oldStart and @p oldEnd.
+    void BoundaryPointsWereSet(const dom::BoundaryPoint &oldStart, const dom::BoundaryPoint &oldEnd) noexcept;
 
     /// @brief Shows the range after the DOM's mutation algorithms moved its boundary points, mid-mutation.
     void BoundaryPointsWereMoved() noexcept;
@@ -197,6 +198,11 @@ namespace krys::web
     /// @brief Schedules a `selectionchange` event at the document, or at the text control whose own
     /// selection the range is.
     void ScheduleSelectionChangeEvent() noexcept;
+
+    /// @brief Schedules a `selectionchange` event for a change to the selection's boundary points or
+    /// direction, unless the range was outside the document before and after it, where nothing changed that
+    /// can be seen (as in Chrome).
+    void ScheduleSelectionChangeEventIfShown(const Node *oldStart) noexcept;
 
     /// @see https://w3c.github.io/selection-api/#dfn-anchor
     KRYS_NODISCARD const dom::BoundaryPoint &Anchor() const noexcept;

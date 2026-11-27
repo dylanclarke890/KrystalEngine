@@ -329,8 +329,16 @@ namespace krys::web::tests
     html::EventLoop::Current().RunUntilIdle();
     CHECK(counter->Count == 1);
 
-    // Setting the same selection again gives it a new range, which is a change.
+    // Setting the same selection again gives it a new range, but isn't a change (as in Chrome).
     REQUIRE(!selection.SetBaseAndExtent(text, 4, text, 9).HasException());
+    html::EventLoop::Current().RunUntilIdle();
+    CHECK(counter->Count == 1);
+
+    // Nor is collapsing it where it's collapsed.
+    REQUIRE(!selection.Collapse(&text, 4).HasException());
+    html::EventLoop::Current().RunUntilIdle();
+    CHECK(counter->Count == 2);
+    REQUIRE(!selection.Collapse(&text, 4).HasException());
     html::EventLoop::Current().RunUntilIdle();
     CHECK(counter->Count == 2);
 
@@ -361,7 +369,14 @@ namespace krys::web::tests
       CHECK(counter->Count == 1);
     }
 
-    SECTION("Script moving its range from one node outside the document to another")
+    SECTION("Script setting a boundary point to where it is isn't a change")
+    {
+      REQUIRE(!range->SetEnd(text, 9).HasException());
+      html::EventLoop::Current().RunUntilIdle();
+      CHECK(counter->Count == 0);
+    }
+
+    SECTION("Script moving its range from one node outside the document to another isn't a change")
     {
       auto first = fixture.Document->CreateElement(u8"div").ReleaseValue();
       auto second = fixture.Document->CreateElement(u8"div").ReleaseValue();
@@ -370,7 +385,11 @@ namespace krys::web::tests
       counter->Count = 0;
       REQUIRE(!range->SetStart(*second, 0).HasException());
       html::EventLoop::Current().RunUntilIdle();
-      CHECK(counter->Count == 1);
+      CHECK(counter->Count == 0);
+      // Nor is emptying it.
+      selection.RemoveAllRanges();
+      html::EventLoop::Current().RunUntilIdle();
+      CHECK(counter->Count == 0);
     }
 
     SECTION("Emptying it")

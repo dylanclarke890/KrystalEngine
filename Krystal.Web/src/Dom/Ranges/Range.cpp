@@ -34,11 +34,11 @@ namespace krys::web::dom
     LiveRangeUpdater::Destroyed(*this);
   }
 
-  void Range::UpdateAssociatedSelection() noexcept
+  void Range::UpdateAssociatedSelection(const BoundaryPoint &oldStart, const BoundaryPoint &oldEnd) noexcept
   {
-    if (_associatedSelection)
+    if (_associatedSelection && (_start != oldStart || _end != oldEnd))
     {
-      _associatedSelection->BoundaryPointsWereSet();
+      _associatedSelection->BoundaryPointsWereSet(oldStart, oldEnd);
     }
   }
 
@@ -149,6 +149,8 @@ namespace krys::web::dom
 
   void Range::Collapse(bool toStart) noexcept
   {
+    auto oldStart = _start;
+    auto oldEnd = _end;
     // If toStart is true, set end to start; otherwise set start to end.
     if (toStart)
     {
@@ -158,7 +160,7 @@ namespace krys::web::dom
     {
       _start = _end;
     }
-    UpdateAssociatedSelection();
+    UpdateAssociatedSelection(oldStart, oldEnd);
   }
 
   ExceptionOr<void> Range::SelectNode(Node &node) noexcept
@@ -1173,6 +1175,8 @@ namespace krys::web::dom
       LiveRangeUpdater::RootChanged(_start.Container->NodeDocument(), node.NodeDocument(), *this);
     }
 
+    auto oldStart = _start;
+    auto oldEnd = _end;
     // 3. Let boundaryPoint be the boundary point (node, offset).
     BoundaryPoint boundaryPoint {ShareRef(node), offset};
 
@@ -1186,7 +1190,7 @@ namespace krys::web::dom
 
     // 4b. Set range's start to boundaryPoint.
     _start = krys::move(boundaryPoint);
-    UpdateAssociatedSelection();
+    UpdateAssociatedSelection(oldStart, oldEnd);
     return {};
   }
 
@@ -1211,6 +1215,8 @@ namespace krys::web::dom
       LiveRangeUpdater::RootChanged(_start.Container->NodeDocument(), node.NodeDocument(), *this);
     }
 
+    auto oldStart = _start;
+    auto oldEnd = _end;
     // 3. Let boundaryPoint be the boundary point (node, offset).
     BoundaryPoint boundaryPoint {ShareRef(node), offset};
 
@@ -1224,7 +1230,7 @@ namespace krys::web::dom
 
     // 4b. Set range's end to boundaryPoint.
     _end = krys::move(boundaryPoint);
-    UpdateAssociatedSelection();
+    UpdateAssociatedSelection(oldStart, oldEnd);
     return {};
   }
 
