@@ -324,6 +324,19 @@ namespace krys::web
     /// @brief The target of the first `base` element with a `target` in the document tree.
     DOMString _baseTarget;
 
+    // The [SameObject] collections of the DOM tree accessors, while something holds them.
+    WeakPtr<HTMLCollection> _images;
+    WeakPtr<HTMLCollection> _embeds;
+    WeakPtr<HTMLCollection> _links;
+    WeakPtr<HTMLCollection> _forms;
+    WeakPtr<HTMLCollection> _scripts;
+    WeakPtr<HTMLCollection> _anchors;
+    WeakPtr<HTMLCollection> _applets;
+
+    UniquePtr<FrameSelection> _selection;
+    /// @brief The document's selection, made the first time it's asked for while the document is in a frame.
+    RefPtr<web::Selection> _domSelection;
+
     mutable UniquePtr<css::ParserContext> _cachedCSSParserContext;
     Ref<Settings> _settings;
 
@@ -338,10 +351,8 @@ namespace krys::web
     bool _scheduledTasksAreSuspended {false};
     bool _activeDOMObjectsAreSuspended {false};
     bool _activeDOMObjectsAreStopped {false};
-    UniquePtr<FrameSelection> _selection;
     UniquePtr<web::Editor> _editor;
-    /// @brief The document's selection, made the first time it's asked for while the document is in a frame.
-    RefPtr<web::Selection> _domSelection;
+
     // The focused area of the document: an element, or the viewport if null.
     RefPtr<Element> _focusedElement;
     html::FocusTrigger _latestFocusTrigger {html::FocusTrigger::Other};
@@ -434,14 +445,7 @@ namespace krys::web
     List<Ref<html::DocumentTimer>> _timers;
     UniquePtr<html::AnimationFrameCallbacks> _animationFrameCallbacks;
     dom::DocumentLoadTimingInfo _loadTiming;
-    // The [SameObject] collections of the DOM tree accessors, while something holds them.
-    WeakPtr<HTMLCollection> _images;
-    WeakPtr<HTMLCollection> _embeds;
-    WeakPtr<HTMLCollection> _links;
-    WeakPtr<HTMLCollection> _forms;
-    WeakPtr<HTMLCollection> _scripts;
-    WeakPtr<HTMLCollection> _anchors;
-    WeakPtr<HTMLCollection> _applets;
+
     // The root of the render tree: a document has one while it's shown in a frame with a view.
     RenderPtr<web::RenderView> _renderView;
     bool _renderTreeBeingDestroyed {false};
@@ -511,7 +515,7 @@ namespace krys::web
     /// deletes it.
     void DecrementReferencingNodeCount() noexcept;
 
-#pragma region Document (DOM) - https://dom.spec.whatwg.org/#interface-document
+#pragma region Document - https://dom.spec.whatwg.org/#interface-document
 
     /// @see https://dom.spec.whatwg.org/#dom-document-document
     /// @see https://dom.spec.whatwg.org/#create-a-document
@@ -630,7 +634,90 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Document (HTML) - https://html.spec.whatwg.org/multipage/dom.html#the-document-object
+#pragma region Node - https://dom.spec.whatwg.org/#interface-node
+
+    /// @see https://dom.spec.whatwg.org/#dom-node-nodename
+    KRYS_NODISCARD DOMString NodeName() const noexcept final
+    {
+      return u8"#document";
+    }
+
+#pragma endregion
+
+#pragma region ParentNode Mixin - https://dom.spec.whatwg.org/#parentnode
+
+    /// @brief Returns the child elements.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-children
+    KRYS_NODISCARD Ref<HTMLCollection> Children() noexcept;
+
+    /// @brief Returns the first child that is an element; otherwise null.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
+    KRYS_NODISCARD RefPtr<const Element> FirstElementChild() const noexcept;
+
+    /// @brief Returns the first child that is an element; otherwise null.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
+    KRYS_NODISCARD RefPtr<Element> FirstElementChild() noexcept;
+
+    /// @brief Returns the last child that is an element; otherwise null.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
+    KRYS_NODISCARD RefPtr<const Element> LastElementChild() const noexcept;
+
+    /// @brief Returns the last child that is an element; otherwise null.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
+    KRYS_NODISCARD RefPtr<Element> LastElementChild() noexcept;
+
+    /// @brief Returns the number of child elements.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
+    KRYS_NODISCARD size_t ChildElementCount() const noexcept;
+
+    /// @brief Inserts `nodes` before the first child of `this`, while replacing strings in `nodes` with
+    /// equivalent Text nodes.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-prepend
+    /// @throws HierarchyRequestError if the constraints of the node tree are violated.
+    ExceptionOr<void> Prepend(const List<dom::NodeOrString> &nodes) noexcept;
+
+    /// @brief Inserts `nodes` after the last child of `this`, while replacing strings in `nodes` with
+    /// equivalent Text nodes.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-append
+    /// @throws HierarchyRequestError if the constraints of the node tree are violated.
+    ExceptionOr<void> Append(const List<dom::NodeOrString> &nodes) noexcept;
+
+    /// @brief Replace all children of `this` with `nodes`, while replacing strings in `nodes` with equivalent
+    /// Text nodes.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
+    /// @throws HierarchyRequestError if the constraints of the node tree are violated.
+    ExceptionOr<void> ReplaceChildren(const List<dom::NodeOrString> &nodes) noexcept;
+
+    /// @brief Moves, without first removing, `movedNode` into `this` after `child` if `child` is non-null;
+    /// otherwise after the last child of node. This method preserves state associated with `movedNode`.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-movebefore
+    /// @throws HierarchyRequestError if the constraints of the node tree are violated, or the state
+    /// associated with the moved node cannot be preserved.
+    ExceptionOr<void> MoveBefore(Node &node, Node *child) noexcept;
+
+    /// @brief Returns the first element that is a descendant of `this` that matches `selectors`.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-queryselector
+    KRYS_NODISCARD ExceptionOr<RefPtr<Element>> QuerySelector(DOMStringView selectors) noexcept;
+
+    /// @brief Returns all element descendants of `this` that match `selectors`.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
+    KRYS_NODISCARD ExceptionOr<Ref<NodeList>> QuerySelectorAll(DOMStringView selectors) noexcept;
+
+#pragma endregion
+
+#pragma region NonElementParentNode Mixin - https://dom.spec.whatwg.org/#interface-nonelementparentnode
+
+    /// @brief Returns the first element within node’s descendants whose ID is `elementId`.
+    /// @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
+    RefPtr<Element> GetElementById(DOMStringView elementId) noexcept;
+
+    /// @brief Returns the first element within node’s descendants whose ID is `elementId`.
+    /// @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
+    RefPtr<const Element> GetElementById(DOMStringView elementId) const noexcept;
+
+#pragma endregion
+
+#pragma region Document (HTML Extensions) - https://html.spec.whatwg.org/multipage/dom.html#the-document-object
 
     /// @brief A new HTML document parsed from @p markup, with declarative shadow roots and the settings of
     /// @p context, the document of the caller; sanitized only if @p options gives a sanitizer.
@@ -868,7 +955,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Document (Pointer Lock) - https://w3c.github.io/pointerlock/#extensions-to-the-document-interface
+#pragma region Document (Pointer Lock Extensions) - https://w3c.github.io/pointerlock/#extensions-to-the-document-interface
 
     /// @brief Unlocks the pointer, if an element of this document has it.
     /// @see https://w3c.github.io/pointerlock/#dom-document-exitpointerlock
@@ -879,21 +966,11 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Document (Selection API) - https://w3c.github.io/selection-api/#extensions-to-document-interface
+#pragma region Document (Selection API Extensions) - https://w3c.github.io/selection-api/#extensions-to-document-interface
 
     /// @brief The document's selection; null unless the document is fully active (shown in a frame).
     /// @see https://w3c.github.io/selection-api/#dom-document-getselection
     KRYS_NODISCARD web::Selection *GetSelection() noexcept;
-
-#pragma endregion
-
-#pragma region Node - https://dom.spec.whatwg.org/#interface-node
-
-    /// @see https://dom.spec.whatwg.org/#dom-node-nodename
-    KRYS_NODISCARD DOMString NodeName() const noexcept final
-    {
-      return u8"#document";
-    }
 
 #pragma endregion
 
@@ -988,7 +1065,7 @@ namespace krys::web
       return *_userActionElements;
     }
 
-    /// @brief The document's selection (upstream, its frame's).
+    /// @brief The document's selection.
     KRYS_NODISCARD FrameSelection &Selection() const noexcept
     {
       return *_selection;
@@ -1226,6 +1303,8 @@ namespace krys::web
     {
       return _sequentialFocusNavigationStartingPoint.get();
     }
+
+#pragma endregion
 
     /// @brief The document's target element, which `:target` matches; null if there's none.
     /// @see https://html.spec.whatwg.org/multipage/browsing-the-web.html#target-element
@@ -2134,8 +2213,6 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma endregion
-
 #pragma region Mode - https://dom.spec.whatwg.org/#concept-document-mode
 
     /// @see https://dom.spec.whatwg.org/#concept-document-quirks
@@ -2155,79 +2232,6 @@ namespace krys::web
     {
       return _quirksMode == dom::QuirksMode::NoQuirks;
     }
-
-#pragma endregion
-
-#pragma region ParentNode Mixin - https://dom.spec.whatwg.org/#parentnode
-
-    /// @brief Returns the child elements.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-children
-    KRYS_NODISCARD Ref<HTMLCollection> Children() noexcept;
-
-    /// @brief Returns the first child that is an element; otherwise null.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
-    KRYS_NODISCARD RefPtr<const Element> FirstElementChild() const noexcept;
-
-    /// @brief Returns the first child that is an element; otherwise null.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
-    KRYS_NODISCARD RefPtr<Element> FirstElementChild() noexcept;
-
-    /// @brief Returns the last child that is an element; otherwise null.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
-    KRYS_NODISCARD RefPtr<const Element> LastElementChild() const noexcept;
-
-    /// @brief Returns the last child that is an element; otherwise null.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
-    KRYS_NODISCARD RefPtr<Element> LastElementChild() noexcept;
-
-    /// @brief Returns the number of child elements.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
-    KRYS_NODISCARD size_t ChildElementCount() const noexcept;
-
-    /// @brief Inserts `nodes` before the first child of `this`, while replacing strings in `nodes` with
-    /// equivalent Text nodes.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-prepend
-    /// @throws HierarchyRequestError if the constraints of the node tree are violated.
-    ExceptionOr<void> Prepend(const List<dom::NodeOrString> &nodes) noexcept;
-
-    /// @brief Inserts `nodes` after the last child of `this`, while replacing strings in `nodes` with
-    /// equivalent Text nodes.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-append
-    /// @throws HierarchyRequestError if the constraints of the node tree are violated.
-    ExceptionOr<void> Append(const List<dom::NodeOrString> &nodes) noexcept;
-
-    /// @brief Replace all children of `this` with `nodes`, while replacing strings in `nodes` with equivalent
-    /// Text nodes.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
-    /// @throws HierarchyRequestError if the constraints of the node tree are violated.
-    ExceptionOr<void> ReplaceChildren(const List<dom::NodeOrString> &nodes) noexcept;
-
-    /// @brief Moves, without first removing, `movedNode` into `this` after `child` if `child` is non-null;
-    /// otherwise after the last child of node. This method preserves state associated with `movedNode`.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-movebefore
-    /// @throws HierarchyRequestError if the constraints of the node tree are violated, or the state
-    /// associated with the moved node cannot be preserved.
-    ExceptionOr<void> MoveBefore(Node &node, Node *child) noexcept;
-
-    /// @brief Returns the first element that is a descendant of `this` that matches `selectors`.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-queryselector
-    KRYS_NODISCARD ExceptionOr<RefPtr<Element>> QuerySelector(DOMStringView selectors) noexcept;
-
-    /// @brief Returns all element descendants of `this` that match `selectors`.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
-    KRYS_NODISCARD ExceptionOr<Ref<NodeList>> QuerySelectorAll(DOMStringView selectors) noexcept;
-
-#pragma endregion
-
-#pragma region NonElementParentNode Mixin - https://dom.spec.whatwg.org/#interface-nonelementparentnode
-
-    /// @brief Returns the first element within node’s descendants whose ID is `elementId`.
-    /// @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
-    RefPtr<Element> GetElementById(DOMStringView elementId) noexcept;
-
-    /// @brief Returns the first element within node’s descendants whose ID is `elementId`.
-    /// @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
-    RefPtr<const Element> GetElementById(DOMStringView elementId) const noexcept;
 
 #pragma endregion
 
@@ -2318,9 +2322,9 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/webappapis.html#concept-n-noscript
     KRYS_NODISCARD static bool IsScriptingDisabled() noexcept
     {
-      // SPEC-VIOLATION(HTML, DOM): We don't have global objects or JavaScript so we'll always return true
-      // here. A document is scripting-disabled if the document does not have a browsing context.
-
+      // Scripting is disabled for a node if it's disabled for the node's relevant settings object, or the node
+      // document's browsing context is null. It's only enabled for a settings object when the user agent
+      // supports scripting, which Krystal.Web doesn't, so it's disabled for every node.
       return true;
     }
 
@@ -2352,10 +2356,6 @@ namespace krys::web
     {
       return _documentFlags.contains(dom::DocumentFlag::IsImageDocument);
     }
-
-#pragma endregion
-
-#pragma region Document Flags
 
 #pragma endregion
 
