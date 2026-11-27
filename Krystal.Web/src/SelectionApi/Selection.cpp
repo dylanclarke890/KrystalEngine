@@ -40,8 +40,10 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
+#include "Krystal.Web/SelectionApi/SelectionAlgorithms.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -63,6 +65,17 @@ namespace krys::web
       }
       return {};
     }
+
+    /// @brief The text control whose inner text holds @p range, if any.
+    KRYS_NODISCARD HTMLTextFormControlElement *TextControlHoldingRange(const dom::Range *range) noexcept
+    {
+      if (!range)
+      {
+        return nullptr;
+      }
+      auto *shadowRoot = DynamicDowncast<ShadowRoot>(dom::TreeQueries::Root(*range->StartContainer()));
+      return shadowRoot ? DynamicDowncast<HTMLTextFormControlElement>(shadowRoot->Host()) : nullptr;
+    }
   }
 
   Selection::Selection(Document &document) noexcept : _document(CreateWeakPtr(&document))
@@ -71,11 +84,24 @@ namespace krys::web
 
   Selection::~Selection() noexcept
   {
-    AssociateRange(nullptr, _direction);
+    if (_range)
+    {
+      _range->DidDisassociateFromSelection();
+    }
   }
 
   void Selection::AssociateRange(RefPtr<dom::Range> range, SelectionRangeDirection direction) noexcept
   {
+    if (range == _range && direction == _direction)
+    {
+      return;
+    }
+
+    // A change within a text control's own selection is the control's to tell of
+    // (HTMLTextFormControlElement:: SelectionChanged).
+    auto *textControl = TextControlHoldingRange(_range.get());
+    bool isTextControlChange = textControl && textControl == TextControlHoldingRange(range.get());
+
     if (range != _range)
     {
       if (_range)
@@ -89,20 +115,43 @@ namespace krys::web
       }
     }
     _direction = direction;
+
+    if (!isTextControlChange && _document)
+    {
+      SelectionAlgorithms::ScheduleSelectionChangeEvent(*_document);
+    }
   }
 
   void Selection::SetRange(Ref<dom::Range> range, SelectionRangeDirection direction) noexcept
   {
     AssociateRange(krys::move(range), direction);
-    BoundaryPointsWereSet();
+    ShowRange();
   }
 
-  void Selection::BoundaryPointsWereSet() noexcept
+  void Selection::ShowRange() noexcept
   {
     if (Frame())
     {
       _document->Selection().UpdateFromAssociatedLiveRange();
     }
+  }
+
+  void Selection::ScheduleSelectionChangeEvent() noexcept
+  {
+    if (auto *textControl = TextControlHoldingRange(_range.get()))
+    {
+      SelectionAlgorithms::ScheduleSelectionChangeEvent(*textControl);
+    }
+    else if (_document)
+    {
+      SelectionAlgorithms::ScheduleSelectionChangeEvent(*_document);
+    }
+  }
+
+  void Selection::BoundaryPointsWereSet() noexcept
+  {
+    ShowRange();
+    ScheduleSelectionChangeEvent();
   }
 
   void Selection::BoundaryPointsWereMoved() noexcept
@@ -111,6 +160,7 @@ namespace krys::web
     {
       _document->Selection().UpdateFromMovedLiveRange();
     }
+    ScheduleSelectionChangeEvent();
   }
 
   web::Frame *Selection::Frame() const noexcept
@@ -503,6 +553,9 @@ namespace krys::web
     {
       frame->Document()->Selection().Clear();
     }
+    // The frame keeps a range it doesn't show (one script moved out of the document) when it was empty
+    // already.
+    AssociateRange(nullptr, _direction);
   }
 
   void Selection::AddRange(dom::Range &liveRange) noexcept

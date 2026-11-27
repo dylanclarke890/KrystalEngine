@@ -304,15 +304,73 @@ namespace krys::web::tests
     html::EventLoop::Current().RunUntilIdle();
     CHECK(counter->Count == 1);
 
-    // Setting the same selection again isn't a change.
+    // Setting the same selection again gives it a new range, which is a change.
     REQUIRE(!selection.SetBaseAndExtent(text, 4, text, 9).HasException());
     html::EventLoop::Current().RunUntilIdle();
-    CHECK(counter->Count == 1);
+    CHECK(counter->Count == 2);
 
     // The frame's own changes count too.
     fixture.Document->Selection().SelectAll();
     html::EventLoop::Current().RunUntilIdle();
-    CHECK(counter->Count == 2);
+    CHECK(counter->Count == 3);
+  }
+
+  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: selectionchange follows the selection's range",
+                   "[SelectionApi][Selection][selection-api:selectionchange-event]")
+  {
+    DOMSelectionFixture fixture(u8"<p id=a>The quick brown fox</p>");
+    auto &selection = fixture.Selection();
+    auto &text = fixture.TextIn(u8"a");
+    REQUIRE(!selection.SetBaseAndExtent(text, 4, text, 9).HasException());
+    Ref<dom::Range> range = selection.GetRangeAt(0).ReleaseValue();
+    auto counter = CreateRef<EventCounter>();
+    fixture.Document->AddEventListener(u8"selectionchange", counter, false);
+    html::EventLoop::Current().RunUntilIdle();
+    counter->Count = 0;
+
+    SECTION("Script setting a boundary point of its range")
+    {
+      REQUIRE(!range->SetEnd(text, 15).HasException());
+      html::EventLoop::Current().RunUntilIdle();
+      CHECK(counter->Count == 1);
+    }
+
+    SECTION("Script moving its range from one node outside the document to another")
+    {
+      auto first = fixture.Document->CreateElement(u8"div").ReleaseValue();
+      auto second = fixture.Document->CreateElement(u8"div").ReleaseValue();
+      REQUIRE(!range->SetStart(*first, 0).HasException());
+      html::EventLoop::Current().RunUntilIdle();
+      counter->Count = 0;
+      REQUIRE(!range->SetStart(*second, 0).HasException());
+      html::EventLoop::Current().RunUntilIdle();
+      CHECK(counter->Count == 1);
+    }
+
+    SECTION("Emptying it")
+    {
+      selection.RemoveAllRanges();
+      html::EventLoop::Current().RunUntilIdle();
+      CHECK(counter->Count == 1);
+
+      // An empty selection emptied again doesn't change.
+      selection.RemoveAllRanges();
+      html::EventLoop::Current().RunUntilIdle();
+      CHECK(counter->Count == 1);
+    }
+
+    SECTION("The frame selecting what's already selected keeps the range")
+    {
+      fixture.Document->Selection().SelectAll();
+      html::EventLoop::Current().RunUntilIdle();
+      CHECK(counter->Count == 1);
+      auto selected = selection.GetRangeAt(0).ReleaseValue();
+
+      fixture.Document->Selection().SelectAll();
+      html::EventLoop::Current().RunUntilIdle();
+      CHECK(counter->Count == 1);
+      CHECK(selection.GetRangeAt(0).Value().get() == selected.get());
+    }
   }
 
   namespace

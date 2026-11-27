@@ -3,28 +3,28 @@
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/SelectionApi/Selection.hpp"
 
 namespace krys::web
 {
   void SelectionAlgorithms::ScheduleSelectionChangeEvent(Document &document) noexcept
   {
-    auto &selection = document.Selection();
-    if (selection._hasScheduledSelectionChangeEventOnDocument)
+    auto &selection = document.DOMSelection();
+    if (selection._hasScheduledSelectionChangeEvent)
     {
       return;
     }
 
-    selection._hasScheduledSelectionChangeEventOnDocument = true;
+    selection._hasScheduledSelectionChangeEvent = true;
     html::EventLoop::Current().QueueTask(
       html::TaskSource::UserInteraction, document,
       [weakDocument = CreateWeakPtr(&document)]
       {
         if (RefPtr<Document> document = ShareRefPtr(weakDocument.get()))
         {
-          document->Selection()._hasScheduledSelectionChangeEventOnDocument = false;
+          document->DOMSelection()._hasScheduledSelectionChangeEvent = false;
           (void)dom::EventDispatcher::FireEvent(event_names::SelectionChange, *document);
         }
       });

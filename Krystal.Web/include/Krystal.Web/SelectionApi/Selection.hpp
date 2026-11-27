@@ -72,12 +72,15 @@ namespace krys::web
   /// @see https://w3c.github.io/selection-api/#selection-interface
   class Selection final : public RefCounted<Selection>
   {
+    friend class SelectionAlgorithms;
     KRYS_NON_COPY_MOVABLE(Selection);
 
   private:
     WeakPtr<Document> _document;
     RefPtr<dom::Range> _range;
     SelectionRangeDirection _direction {SelectionRangeDirection::Directionless};
+    /// @see https://w3c.github.io/selection-api/#dfn-has-scheduled-selectionchange-event
+    bool _hasScheduledSelectionChangeEvent {false};
 
   public:
     explicit Selection(Document &document) noexcept;
@@ -173,7 +176,7 @@ namespace krys::web
     }
 
     /// @brief Sets the selection's range (null to make it empty) and direction, without showing it: for the
-    /// frame's selection, which already does.
+    /// frame's selection, which already does. Schedules a `selectionchange` event if either changes.
     void AssociateRange(RefPtr<dom::Range> range, SelectionRangeDirection direction) noexcept;
 
     /// @brief Shows the range after script set its boundary points.
@@ -187,6 +190,13 @@ namespace krys::web
 
     /// @brief Sets the selection's range and direction, and shows it in the frame's selection.
     void SetRange(Ref<dom::Range> range, SelectionRangeDirection direction) noexcept;
+
+    /// @brief Shows the range in the frame's selection.
+    void ShowRange() noexcept;
+
+    /// @brief Schedules a `selectionchange` event at the document, or at the text control whose own
+    /// selection the range is.
+    void ScheduleSelectionChangeEvent() noexcept;
 
     /// @see https://w3c.github.io/selection-api/#dfn-anchor
     KRYS_NODISCARD const dom::BoundaryPoint &Anchor() const noexcept;

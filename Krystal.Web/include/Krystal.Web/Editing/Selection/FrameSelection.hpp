@@ -245,7 +245,6 @@ namespace krys::web
   // asking its client), with editing commands.
   class FrameSelection final : private CaretBase, public CaretAnimationClient
   {
-    friend class SelectionAlgorithms;
     friend class TemporarySelectionChange;
     KRYS_NON_COPY_MOVABLE(FrameSelection);
 
@@ -321,7 +320,6 @@ namespace krys::web
     bool _absCaretBoundsDirty {true};
     bool _focused {false};
     bool _alwaysAlignCursorOnScrollWhenRevealingSelection {false};
-    bool _hasScheduledSelectionChangeEventOnDocument {false};
     bool _shouldShowBlockCursor {false};
     bool _pendingSelectionUpdate {false};
 
@@ -540,7 +538,7 @@ namespace krys::web
     void UpdateFromAssociatedLiveRange() noexcept;
 
     /// @brief Shows the document's `Selection`'s range as it is, after the DOM's mutation algorithms moved
-    /// it, and schedules a `selectionchange` event.
+    /// it.
     void UpdateFromMovedLiveRange() noexcept;
 
     /// @brief Gives the document's `Selection` a new range for this selection, unless

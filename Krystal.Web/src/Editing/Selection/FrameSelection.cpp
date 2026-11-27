@@ -407,18 +407,18 @@ namespace krys::web
     SetNodeFlags(_selection, false);
     _selection = newSelection;
     SetNodeFlags(_selection, true);
-    UpdateOrDisassociateLiveRange(options.contains(SetSelectionOption::MaintainLiveRange));
+    // Selecting what's already selected keeps the range, so it isn't a change.
+    UpdateOrDisassociateLiveRange(options.contains(SetSelectionOption::MaintainLiveRange)
+                                  || !willMutateSelection);
 
     // Selection offsets should increase when LF is inserted before the caret in InsertLineBreakCommand. See
     // <https://webkit.org/b/56061>.
     RefPtr<HTMLTextFormControlElement> textControl =
       ShareRefPtr(html::EnclosingTextFormControl(newSelection.Start()));
-    bool shouldScheduleSelectionChangeEvent = willMutateSelection;
-    if (textControl)
-    {
-      shouldScheduleSelectionChangeEvent =
-        textControl->SelectionChanged(options.contains(SetSelectionOption::FireSelectEvent));
-    }
+    // The document's Selection schedules selectionchange at the document as its range changes; a text
+    // control's own selection schedules it at the control.
+    bool textControlSelectionChanged =
+      textControl && textControl->SelectionChanged(options.contains(SetSelectionOption::FireSelectEvent));
 
     if (!willMutateSelection)
     {
@@ -450,13 +450,9 @@ namespace krys::web
       document->GetEditor().RespondToChangedSelection(oldSelection, options);
     }
 
-    if (shouldScheduleSelectionChangeEvent && textControl)
+    if (textControlSelectionChanged)
     {
       SelectionAlgorithms::ScheduleSelectionChangeEvent(*textControl);
-    }
-    else if (shouldScheduleSelectionChangeEvent)
-    {
-      SelectionAlgorithms::ScheduleSelectionChangeEvent(*document);
     }
 
     return true;
@@ -2612,14 +2608,6 @@ namespace krys::web
     // FIXME: Notify the editor client (Editor::RespondToChangedSelection) once the mutation is done, for
     // every kind of mutation: it isn't told mid-mutation, so a page's edit before the caret no longer
     // cancels an input method composition (replaced text used to).
-    if (auto *textControl = html::EnclosingTextFormControl(_selection.Start()))
-    {
-      SelectionAlgorithms::ScheduleSelectionChangeEvent(*textControl);
-    }
-    else
-    {
-      SelectionAlgorithms::ScheduleSelectionChangeEvent(*_document);
-    }
   }
 
   bool FrameSelection::SetSelectionFromLiveRangeWithoutValidation() noexcept
