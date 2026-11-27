@@ -2557,21 +2557,16 @@ namespace krys::web
 
   void FrameSelection::DisassociateLiveRange() noexcept
   {
-    if (_document)
+    if (auto *domSelection = _document ? _document->GetSelection() : nullptr)
     {
-      auto &domSelection = _document->DOMSelection();
-      domSelection.AssociateRange(nullptr, domSelection.RangeDirection());
+      domSelection->AssociateRange(nullptr, domSelection->RangeDirection());
     }
   }
 
   void FrameSelection::UpdateFromAssociatedLiveRange() noexcept
   {
-    if (!_document)
-    {
-      return;
-    }
-    auto &domSelection = _document->DOMSelection();
-    RefPtr<dom::Range> range = ShareRefPtr(domSelection.AssociatedRange());
+    auto *domSelection = _document ? _document->GetSelection() : nullptr;
+    RefPtr<dom::Range> range = domSelection ? ShareRefPtr(domSelection->AssociatedRange()) : nullptr;
     if (!range)
     {
       return;
@@ -2592,7 +2587,7 @@ namespace krys::web
                                                static_cast<uint32>(range->StartOffset()));
     auto end = CreateContainerOffsetPosition(ShareRefPtr(range->EndContainer()),
                                              static_cast<uint32>(range->EndOffset()));
-    bool backwards = domSelection.RangeDirection() == SelectionRangeDirection::Backwards;
+    bool backwards = domSelection->RangeDirection() == SelectionRangeDirection::Backwards;
     auto options = DefaultSetSelectionOptions();
     options.Add(SetSelectionOption::MaintainLiveRange);
     SetSelection(backwards ? VisibleSelection(end, start) : VisibleSelection(start, end), options);
@@ -2612,7 +2607,8 @@ namespace krys::web
 
   bool FrameSelection::SetSelectionFromLiveRangeWithoutValidation() noexcept
   {
-    auto *range = _document ? _document->DOMSelection().AssociatedRange() : nullptr;
+    auto *domSelection = _document ? _document->GetSelection() : nullptr;
+    auto *range = domSelection ? domSelection->AssociatedRange() : nullptr;
     // The range's ends share a root, so its start says where it is.
     if (!range || !dom::TreeQueries::IsShadowIncludingInclusiveAncestor(*_document, *range->StartContainer()))
     {
@@ -2623,7 +2619,7 @@ namespace krys::web
                                                static_cast<uint32>(range->StartOffset()));
     auto end = CreateContainerOffsetPosition(ShareRefPtr(range->EndContainer()),
                                              static_cast<uint32>(range->EndOffset()));
-    bool backwards = _document->DOMSelection().RangeDirection() == SelectionRangeDirection::Backwards;
+    bool backwards = domSelection->RangeDirection() == SelectionRangeDirection::Backwards;
     SetNodeFlags(_selection, false);
     _selection.SetWithoutValidation(backwards ? end : start, backwards ? start : end);
     SetNodeFlags(_selection, true);
@@ -2636,14 +2632,15 @@ namespace krys::web
   // with quirks.
   void FrameSelection::UpdateOrDisassociateLiveRange(bool shouldMaintainLiveRange) noexcept
   {
-    if (shouldMaintainLiveRange || !_document)
+    // Only a document shown in a frame has a selection.
+    auto *domSelection = _document ? _document->GetSelection() : nullptr;
+    if (shouldMaintainLiveRange || !domSelection)
     {
       return;
     }
 
-    // Only a document shown in a frame has a selection.
     RefPtr<dom::Range> range;
-    if (auto simpleRange = _selection.Range(); simpleRange && _document->Frame())
+    if (auto simpleRange = _selection.Range())
     {
       auto &startRoot = dom::TreeQueries::Root(simpleRange->StartContainer());
       if (&dom::TreeQueries::ShadowIncludingRoot(startRoot) == _document
@@ -2652,7 +2649,7 @@ namespace krys::web
         range = CreateRef<dom::Range>(simpleRange->Start, simpleRange->End);
       }
     }
-    _document->DOMSelection().AssociateRange(krys::move(range), RangeDirectionOf(_selection));
+    domSelection->AssociateRange(krys::move(range), RangeDirectionOf(_selection));
   }
 
   bool FrameSelection::IsInDocumentTree() const noexcept

@@ -340,6 +340,7 @@ namespace krys::web
     bool _activeDOMObjectsAreStopped {false};
     UniquePtr<FrameSelection> _selection;
     UniquePtr<web::Editor> _editor;
+    /// @brief The document's selection, made the first time it's asked for while the document is in a frame.
     RefPtr<web::Selection> _domSelection;
     // The focused area of the document: an element, or the viewport if null.
     RefPtr<Element> _focusedElement;
@@ -878,6 +879,14 @@ namespace krys::web
 
 #pragma endregion
 
+#pragma region Document (Selection API) - https://w3c.github.io/selection-api/#extensions-to-document-interface
+
+    /// @brief The document's selection; null unless the document is fully active (shown in a frame).
+    /// @see https://w3c.github.io/selection-api/#dom-document-getselection
+    KRYS_NODISCARD web::Selection *GetSelection() noexcept;
+
+#pragma endregion
+
 #pragma region Node - https://dom.spec.whatwg.org/#interface-node
 
     /// @see https://dom.spec.whatwg.org/#dom-node-nodename
@@ -994,14 +1003,6 @@ namespace krys::web
     /// @brief The identifier of the document's origin on pasteboards: a unique identifier, as documents have
     /// opaque origins.
     KRYS_NODISCARD const DOMString &OriginIdentifierForPasteboard() const noexcept;
-
-    /// @brief The document's selection: its range and direction, which `GetSelection()` gives script.
-    KRYS_NODISCARD web::Selection &DOMSelection() const noexcept;
-
-    /// @brief The script's view of the selection; null unless the document is fully active (shown in a
-    /// frame).
-    /// @see https://w3c.github.io/selection-api/#dom-document-getselection
-    KRYS_NODISCARD web::Selection *GetSelection() noexcept;
 
     /// @brief The innermost element under the pointer that has a renderer, if any.
     KRYS_NODISCARD Element *HoveredElement() const noexcept

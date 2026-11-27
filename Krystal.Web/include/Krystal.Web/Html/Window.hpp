@@ -304,9 +304,13 @@ namespace krys::web
     KRYS_NODISCARD static Ref<CSSStyleDeclaration>
       GetComputedStyle(Element &element, const CSSOMString &pseudoElement = {}) noexcept;
 
+#pragma region Selection API - https://w3c.github.io/selection-api/#extensions-to-window-interface
+
     /// @brief The document's selection, while the window's document is its frame's.
     /// @see https://w3c.github.io/selection-api/#dom-window-getselection
     KRYS_NODISCARD Selection *GetSelection() const noexcept;
+
+#pragma endregion
 
   protected:
     void DidAddEventListener(const EventListener &listener) noexcept final;
