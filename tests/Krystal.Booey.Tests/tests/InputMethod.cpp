@@ -226,4 +226,28 @@ namespace krys::boo::tests
       CHECK(discarded == 0);
     }
   }
+
+  // FIXME: The editor client isn't told when a DOM mutation moves the selection, so a page's edit before the
+  // caret leaves the composition be (FrameSelection::UpdateFromMovedLiveRange).
+  TEST_CASE("View: the page's edit before the caret ends the composition", "[UI][!shouldfail]")
+  {
+    View view({400, 300});
+    view.LoadHTML(u8"<!DOCTYPE html><div id=editable contenteditable style='width: 200px'></div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    int32 discarded = 0;
+    view.SetCompositionDiscardedHandler([&discarded] { ++discarded; });
+    auto &editor = view.Document().GetEditor();
+
+    auto &editable = Downcast<web::HTMLElement>(*view.Document().GetElementById(u8"editable"));
+    editable.Focus();
+    view.SetComposition(u8"ab", {}, 2);
+    auto *text = DynamicDowncast<web::Text>(editable.FirstChild());
+    REQUIRE(text);
+    REQUIRE(editor.HasComposition());
+
+    REQUIRE(!text->InsertData(0, u8"z").HasException());
+    CHECK_FALSE(editor.HasComposition());
+    CHECK(discarded == 1);
+  }
 }

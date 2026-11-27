@@ -142,6 +142,7 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ### Bugs
 
+- The editor client isn't told when a DOM mutation moves the selection, so a page's edit before the caret during an input method composition leaves the composition going, where it used to end it. (Test: `tests/Krystal.Booey.Tests/tests/InputMethod.cpp`.)
 - `Pasteboard::CanSmartReplaceContents()` is false for the system clipboard, because the smart-paste type is neither written nor read; smart replace only works within a `SelectionData` carried by a drag.
 
 ### Missing
