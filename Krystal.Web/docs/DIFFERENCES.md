@@ -307,7 +307,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 
 ### From the specs
 
-- `selectstart` fires as in WebKit: at the pressed node on each mouse press that starts a selection, and at the caret when the keyboard turns it into a range. The Selection API fires it at the new range's start, only when the selection was empty or collapsed.
+- `selectstart` fires as in Chrome and WebKit: at the pressed node on each mouse press that starts or extends a selection, even over a range (so twice for a double click), at the caret when the keyboard turns it into a range, and for select all; never for script. The Selection API fires it at the new range's start, only when the selection was empty or collapsed.
 - `selectionchange` is scheduled only when the selection's boundary points or direction change, and not for a range outside the document before and after, as in Chrome: setting the selection it already has, or a range's boundary point to where it is, isn't a change. The Selection API schedules one whenever the selection gets a new range or its range's boundary points are set.
 - `Selection.modify()` keeps the anchor where it is, as in WebKit, so the direction is where the focus ends up from it; the Selection API sets the direction to the movement's first. The frame's selection resolves `"left"` and `"right"` by the text's direction where it moves.
 
@@ -320,6 +320,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - There are no mail blockquotes: a `<blockquote type=cite>` is edited like any other block (no breaking out of quotes on Enter or paste, no `InsertNewlineInQuotedContent` command), and pasted `Apple-style-span` and `Apple-paste-as-quotation` markup gets no special treatment.
 - Chrome's `getClientRects` reports an inline box's pieces separately around bidi-reordered content; Krystal.Web reports one rect where they're on one line.
 - There are no `beforecopy`, `beforecut` or `beforepaste` events, which aren't standard (Internet Explorer's, kept by Chrome): whether the Copy, Cut and Paste commands are enabled depends on the selection alone, so a page can't enable them for content with no selection.
+- A click in an editing host whose `selectstart` is cancelled leaves the selection empty, as in WebKit; Chrome still focuses the host with a caret at its start.
 - `getSelection()` reports a selection in a shadow tree as the specification says, not retargeted to the shadow host as Chrome does: its `anchorNode` and `focusNode` are null, `rangeCount` is 0, `type` is "None" and `getRangeAt` throws, while `isCollapsed` and `toString()` describe the selection itself and `getComposedRanges()` finds it in the shadow roots it's given. So while a text field has focus, the selection in it is read from the field (`selectionStart`, `selectionEnd`, `selectionDirection`), not from `getSelection()`.
 
 ## Input and events
