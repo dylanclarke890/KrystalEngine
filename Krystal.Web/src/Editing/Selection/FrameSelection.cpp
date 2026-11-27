@@ -447,6 +447,7 @@ namespace krys::web
     _xPosForVerticalArrowNavigation = null;
     if (!options.contains(SetSelectionOption::DoNotNotifyEditorClients))
     {
+      _editorClientNotificationPending = false;
       document->GetEditor().RespondToChangedSelection(oldSelection, options);
     }
 
@@ -2595,14 +2596,36 @@ namespace krys::web
 
   void FrameSelection::UpdateFromMovedLiveRange() noexcept
   {
-    if (!SetSelectionFromLiveRangeWithoutValidation())
+    if (SetSelectionFromLiveRangeWithoutValidation())
+    {
+      ScheduleEditorClientNotification();
+    }
+  }
+
+  void FrameSelection::ScheduleEditorClientNotification() noexcept
+  {
+    if (_editorClientNotificationPending || !_document)
     {
       return;
     }
 
-    // FIXME: Notify the editor client (Editor::RespondToChangedSelection) once the mutation is done, for
-    // every kind of mutation: it isn't told mid-mutation, so a page's edit before the caret no longer
-    // cancels an input method composition (replaced text used to).
+    _editorClientNotificationPending = true;
+    html::EventLoop::Current().QueueTask(
+      html::TaskSource::UserInteraction, *_document,
+      [weakDocument = CreateWeakPtr(_document)]
+      {
+        RefPtr<Document> document = ShareRefPtr(weakDocument.get());
+        if (!document)
+        {
+          return;
+        }
+        auto &frameSelection = document->Selection();
+        if (!std::exchange(frameSelection._editorClientNotificationPending, false) || !document->Frame())
+        {
+          return;
+        }
+        document->GetEditor().RespondToChangedSelection(frameSelection._selection, {});
+      });
   }
 
   bool FrameSelection::SetSelectionFromLiveRangeWithoutValidation() noexcept

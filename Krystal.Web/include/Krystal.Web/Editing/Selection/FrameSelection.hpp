@@ -320,6 +320,8 @@ namespace krys::web
     bool _absCaretBoundsDirty {true};
     bool _focused {false};
     bool _alwaysAlignCursorOnScrollWhenRevealingSelection {false};
+    /// @brief Whether a DOM mutation moved the selection since the editor client was last told it changed.
+    bool _editorClientNotificationPending {false};
     bool _shouldShowBlockCursor {false};
     bool _pendingSelectionUpdate {false};
 
@@ -634,6 +636,11 @@ namespace krys::web
 
     /// @brief Clears the render tree's selection, and schedules an update to set it again.
     void ClearRenderTreeSelection() noexcept;
+
+    /// @brief Tells the editor client the selection changed, in a task: a DOM mutation moved it, and the
+    /// client can edit (ending an input method's composition), which can't be done mid-mutation. The
+    /// selection being set before then tells it instead.
+    void ScheduleEditorClientNotification() noexcept;
 
     void FocusedOrActiveStateChanged() noexcept;
   };

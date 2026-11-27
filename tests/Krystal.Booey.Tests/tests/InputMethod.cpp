@@ -8,6 +8,7 @@
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Input/UIEvents/CompositionEvent.hpp"
 #include "Krystal.Web/Input/UIEvents/InputEvent.hpp"
 #include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
@@ -227,9 +228,7 @@ namespace krys::boo::tests
     }
   }
 
-  // FIXME: The editor client isn't told when a DOM mutation moves the selection, so a page's edit before the
-  // caret leaves the composition be (FrameSelection::UpdateFromMovedLiveRange).
-  TEST_CASE("View: the page's edit before the caret ends the composition", "[UI][!shouldfail]")
+  TEST_CASE("View: the page's edit before the caret ends the composition", "[UI]")
   {
     View view({400, 300});
     view.LoadHTML(u8"<!DOCTYPE html><div id=editable contenteditable style='width: 200px'></div>");
@@ -246,7 +245,10 @@ namespace krys::boo::tests
     REQUIRE(text);
     REQUIRE(editor.HasComposition());
 
+    // The editor client hears of it once the edit is done.
     REQUIRE(!text->InsertData(0, u8"z").HasException());
+    CHECK(editor.HasComposition());
+    web::html::EventLoop::Current().RunUntilIdle();
     CHECK_FALSE(editor.HasComposition());
     CHECK(discarded == 1);
   }
