@@ -526,6 +526,7 @@ namespace krys::web
     // move selection by granularity.
     // (The frame's selection moves them, resolving "left" and "right" by the text's direction there, and
     // gives this a new range.)
+    // https://w3c.github.io/selection-api/#dfn-resolved-text-direction
     (void)frame->Document()->Selection().Modify(alter, direction, granularity);
   }
 

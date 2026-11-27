@@ -187,7 +187,7 @@ def ReportSection(spec, anchor: str) -> None:
 
 
 def ReportStale(spec, source: str | None) -> None:
-    markup = pathlib.Path(source).read_text(encoding="utf-8") if source else spec_checklist.Fetch(spec.url)
+    markup = pathlib.Path(source).read_text(encoding="utf-8") if source else spec_checklist.Fetch(spec.rendered_url or spec.url)
     ids = set(re.findall(r"\bid=\"?([^\s\">]+)", markup))
     for kind, found in (("link", FindLinks(spec)), ("tag", FindTags(spec))):
         for anchor, places in sorted(found.items()):

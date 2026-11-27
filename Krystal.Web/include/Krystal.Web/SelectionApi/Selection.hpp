@@ -56,8 +56,11 @@ namespace krys::web
   /// @see https://w3c.github.io/selection-api/#dfn-direction
   enum class SelectionRangeDirection : uint8
   {
+    /// @see https://w3c.github.io/selection-api/#dfn-directionless
     Directionless,
+    /// @see https://w3c.github.io/selection-api/#dfn-forwards
     Forwards,
+    /// @see https://w3c.github.io/selection-api/#dfn-backwards
     Backwards,
   };
 
@@ -165,6 +168,7 @@ namespace krys::web
     void Empty() noexcept;
 
     /// @brief The selection's range: null when it's empty.
+    /// @see https://w3c.github.io/selection-api/#dfn-empty
     KRYS_NODISCARD dom::Range *AssociatedRange() const noexcept
     {
       return _range.get();
