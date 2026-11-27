@@ -2609,6 +2609,9 @@ namespace krys::web
       return;
     }
 
+    // FIXME: Notify the editor client (Editor::RespondToChangedSelection) once the mutation is done, for
+    // every kind of mutation: it isn't told mid-mutation, so a page's edit before the caret no longer
+    // cancels an input method composition (replaced text used to).
     if (auto *textControl = html::EnclosingTextFormControl(_selection.Start()))
     {
       SelectionAlgorithms::ScheduleSelectionChangeEvent(*textControl);
