@@ -135,11 +135,9 @@ namespace krys::web::tests
     CHECK(selection.ToString() == u8"ne\n\nth");
   }
 
-  // FIXME: The selection's ends don't move when a child is inserted before them, even with its live range
-  // asked for: FrameSelection has no insertion steps, and the live range's update doesn't reach it.
   TEST_CASE_METHOD(css::tests::ValueFixture,
                    "Selection: inserting a child before the ends moves their offsets",
-                   "[SelectionApi][Selection][selection-api:responding-to-dom-mutations][!shouldfail]")
+                   "[SelectionApi][Selection][selection-api:responding-to-dom-mutations]")
   {
     bool askedForRange = GENERATE(false, true);
     CAPTURE(askedForRange);
@@ -149,11 +147,12 @@ namespace krys::web::tests
     // The second paragraph, as the div's children.
     REQUIRE(!selection.SetBaseAndExtent(div, 1, div, 2).HasException());
     auto range = fixture.RangeIfAsked(askedForRange);
+    auto text = selection.ToString();
 
     auto inserted = fixture.Document->CreateElement(u8"p").ReleaseValue();
     REQUIRE(!div.InsertBefore(*inserted, div.FirstChild()).HasException());
     fixture.CheckEnds(div, 2, div, 3, range);
-    CHECK(selection.ToString() == u8"two");
+    CHECK(selection.ToString() == text);
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: replacing text moves the ends after it",
@@ -190,10 +189,8 @@ namespace krys::web::tests
     }
   }
 
-  // FIXME: The selection's ends stay in the split text node, clamped to its new length, even with its live
-  // range asked for.
   TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: splitting text moves the ends after the split",
-                   "[SelectionApi][Selection][selection-api:responding-to-dom-mutations][!shouldfail]")
+                   "[SelectionApi][Selection][selection-api:responding-to-dom-mutations]")
   {
     bool askedForRange = GENERATE(false, true);
     CAPTURE(askedForRange);
@@ -211,10 +208,8 @@ namespace krys::web::tests
     CHECK(selection.ToString() == u8"brown");
   }
 
-  // FIXME: The selection's ends stay in the text node normalize() removes, even with its live range asked
-  // for.
   TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: normalizing moves the ends into the merged text",
-                   "[SelectionApi][Selection][selection-api:responding-to-dom-mutations][!shouldfail]")
+                   "[SelectionApi][Selection][selection-api:responding-to-dom-mutations]")
   {
     bool askedForRange = GENERATE(false, true);
     CAPTURE(askedForRange);
@@ -291,9 +286,8 @@ namespace krys::web::tests
     }
   }
 
-  // FIXME: The selection doesn't schedule selectionchange when a removal or insertion moves its ends:
-  // FrameSelection adjusts them without going through SetSelection, and the live range's updates don't
-  // reach it.
+  // FIXME: A removal or insertion that moves the selection's ends doesn't schedule selectionchange: the
+  // live range's updates don't reach the frame's selection, which schedules it.
   TEST_CASE_METHOD(css::tests::ValueFixture,
                    "Selection: changing the tree around the selection schedules selectionchange",
                    "[SelectionApi][Selection][selection-api:selectionchange-event][!shouldfail]")

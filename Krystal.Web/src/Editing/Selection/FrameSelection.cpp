@@ -57,6 +57,7 @@
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
+#include "Krystal.Web/SelectionApi/Selection.hpp"
 #include "Krystal.Web/SelectionApi/SelectionAlgorithms.hpp"
 #include "Krystal.Web/Style/TreeResolver.hpp"
 
@@ -88,18 +89,14 @@ namespace krys::web
       return document && documentOfSelection && document != documentOfSelection.get();
     }
 
-    KRYS_NODISCARD bool ContainsEndpoints(const Document *document,
-                                          const Maybe<dom::SimpleRange> &range) noexcept
+    /// @brief The Selection API's direction for @p selection.
+    KRYS_NODISCARD SelectionRangeDirection RangeDirectionOf(const VisibleSelection &selection) noexcept
     {
-      return document && range && document->Contains(range->Start.Container.get())
-             && document->Contains(range->End.Container.get());
-    }
-
-    KRYS_NODISCARD bool ContainsEndpoints(const Document *document, const dom::Range &liveRange) noexcept
-    {
-      // Only need to check the start container because live ranges enforce the invariant that start and end
-      // have a common ancestor.
-      return document && document->Contains(liveRange.StartContainer());
+      if (selection.GetDirectionality() == Directionality::None)
+      {
+        return SelectionRangeDirection::Directionless;
+      }
+      return selection.IsBaseFirst() ? SelectionRangeDirection::Forwards : SelectionRangeDirection::Backwards;
     }
 
     KRYS_NODISCARD bool IsNonOrphanedCaret(const VisibleSelection &selection) noexcept
@@ -2718,64 +2715,68 @@ namespace krys::web
     _typingStyle = nullptr;
   }
 
-  RefPtr<dom::Range> FrameSelection::AssociatedLiveRange() noexcept
-  {
-    if (!_associatedLiveRange)
-    {
-      if (auto range = _selection.Range(); ContainsEndpoints(_document, range))
-      {
-        _associatedLiveRange = CreateRef<dom::Range>(range->Start, range->End);
-        _associatedLiveRange->DidAssociateWithSelection();
-      }
-    }
-    return _associatedLiveRange;
-  }
-
   void FrameSelection::DisassociateLiveRange() noexcept
   {
-    if (auto previouslyAssociatedLiveRange = std::exchange(_associatedLiveRange, nullptr))
+    if (_document)
     {
-      previouslyAssociatedLiveRange->DidDisassociateFromSelection();
+      auto &domSelection = _document->DOMSelection();
+      domSelection.AssociateRange(nullptr, domSelection.RangeDirection());
     }
-  }
-
-  void FrameSelection::AssociateLiveRange(dom::Range &liveRange) noexcept
-  {
-    DisassociateLiveRange();
-    _associatedLiveRange = ShareRefPtr(&liveRange);
-    liveRange.DidAssociateWithSelection();
-    UpdateFromAssociatedLiveRange();
   }
 
   void FrameSelection::UpdateFromAssociatedLiveRange() noexcept
   {
-    krys_debug_assert(_associatedLiveRange);
-    if (!ContainsEndpoints(_document, *_associatedLiveRange))
+    if (!_document)
     {
-      DisassociateLiveRange();
+      return;
     }
-    else
+    auto &domSelection = _document->DOMSelection();
+    RefPtr<dom::Range> range = ShareRefPtr(domSelection.AssociatedRange());
+    if (!range)
     {
-      // Don't use VisibleSelection's constructor that takes a SimpleRange, because it uses
-      // CreateDeprecatedLegacyPosition instead of CreateContainerOffsetPosition.
-      auto start = CreateContainerOffsetPosition(ShareRefPtr(_associatedLiveRange->StartContainer()),
-                                                 static_cast<uint32>(_associatedLiveRange->StartOffset()));
-      auto end = CreateContainerOffsetPosition(ShareRefPtr(_associatedLiveRange->EndContainer()),
-                                               static_cast<uint32>(_associatedLiveRange->EndOffset()));
-      auto options = DefaultSetSelectionOptions();
-      options.Add(SetSelectionOption::MaintainLiveRange);
-      SetSelection(VisibleSelection(start, end), options);
+      return;
     }
+
+    // A range script moved out of the document is left behind, with a new range for this selection.
+    if (!dom::TreeQueries::IsShadowIncludingInclusiveAncestor(*_document, *range->StartContainer()))
+    {
+      UpdateOrDisassociateLiveRange(false);
+      return;
+    }
+
+    // Don't use VisibleSelection's constructor that takes a SimpleRange, because it uses
+    // CreateDeprecatedLegacyPosition instead of CreateContainerOffsetPosition.
+    auto start = CreateContainerOffsetPosition(ShareRefPtr(range->StartContainer()),
+                                               static_cast<uint32>(range->StartOffset()));
+    auto end = CreateContainerOffsetPosition(ShareRefPtr(range->EndContainer()),
+                                             static_cast<uint32>(range->EndOffset()));
+    bool backwards = domSelection.RangeDirection() == SelectionRangeDirection::Backwards;
+    auto options = DefaultSetSelectionOptions();
+    options.Add(SetSelectionOption::MaintainLiveRange);
+    SetSelection(backwards ? VisibleSelection(end, start) : VisibleSelection(start, end), options);
   }
 
   // FIXME: Reusing the live range for selection updates (the shouldReuseLiveRangeForSelectionUpdate quirk),
   // with quirks.
   void FrameSelection::UpdateOrDisassociateLiveRange(bool shouldMaintainLiveRange) noexcept
   {
-    if (!shouldMaintainLiveRange)
+    if (shouldMaintainLiveRange || !_document)
     {
-      DisassociateLiveRange();
+      return;
     }
+
+    // Only a document shown in a frame has a selection.
+    RefPtr<dom::Range> range;
+    if (auto simpleRange = _selection.Range(); simpleRange && _document->Frame())
+    {
+      auto &startRoot = dom::TreeQueries::Root(simpleRange->StartContainer());
+      if (&dom::TreeQueries::ShadowIncludingRoot(startRoot) == _document
+          && &startRoot == &dom::TreeQueries::Root(simpleRange->EndContainer()))
+      {
+        range = CreateRef<dom::Range>(simpleRange->Start, simpleRange->End);
+      }
+    }
+    _document->DOMSelection().AssociateRange(krys::move(range), RangeDirectionOf(_selection));
   }
 
   bool FrameSelection::IsInDocumentTree() const noexcept

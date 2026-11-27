@@ -995,6 +995,9 @@ namespace krys::web
     /// opaque origins.
     KRYS_NODISCARD const DOMString &OriginIdentifierForPasteboard() const noexcept;
 
+    /// @brief The document's selection: its range and direction, which `GetSelection()` gives script.
+    KRYS_NODISCARD web::Selection &DOMSelection() const noexcept;
+
     /// @brief The script's view of the selection; null unless the document is fully active (shown in a
     /// frame).
     /// @see https://w3c.github.io/selection-api/#dom-document-getselection

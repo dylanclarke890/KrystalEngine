@@ -254,6 +254,7 @@ namespace krys::web
     // have no origin.)
     _nodeFlags.Add(dom::NodeFlag::IsConnected);
     _styleScope = CreateUnique<style::Scope>(*this);
+    _domSelection = CreateRef<web::Selection>(*this);
     _selection = CreateUnique<FrameSelection>(this);
     _editor = CreateUnique<web::Editor>(*this);
   }
@@ -2011,6 +2012,11 @@ namespace krys::web
     return _uniqueIdentifier;
   }
 
+  web::Selection &Document::DOMSelection() const noexcept
+  {
+    return *_domSelection;
+  }
+
   web::Selection *Document::GetSelection() noexcept
   {
     if (!Frame())
@@ -2018,11 +2024,6 @@ namespace krys::web
       return nullptr;
     }
 
-    if (!_domSelection)
-    {
-      _domSelection = CreateRef<web::Selection>(*this);
-    }
-    
     return _domSelection.get();
   }
 

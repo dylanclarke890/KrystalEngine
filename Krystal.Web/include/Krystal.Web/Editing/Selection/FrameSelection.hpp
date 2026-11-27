@@ -310,7 +310,6 @@ namespace krys::web
     TextGranularity _granularity {TextGranularity::CharacterGranularity};
     RefPtr<Node> _previousCaretNode; // The last node which painted the caret. Retained for clearing the
                                      // old caret when it moves.
-    RefPtr<dom::Range> _associatedLiveRange;
     RefPtr<EditingStyle> _typingStyle;
     // The painted bounds of the caret in absolute coordinates
     RectI _absCaretBounds;
@@ -536,16 +535,14 @@ namespace krys::web
       return _shouldShowBlockCursor;
     }
 
-    /// @brief The live range the DOM's Selection gives out for the selection, made when it's first asked for.
-    KRYS_NODISCARD RefPtr<dom::Range> AssociatedLiveRange() noexcept;
-
-    void AssociateLiveRange(dom::Range &liveRange) noexcept;
-
+    /// @brief Empties the document's `Selection`, leaving this selection as it is.
     void DisassociateLiveRange() noexcept;
 
-    /// @brief Sets the selection from the associated live range, after its boundary points changed.
+    /// @brief Shows the document's `Selection`'s range, after script set it or its boundary points.
     void UpdateFromAssociatedLiveRange() noexcept;
 
+    /// @brief Gives the document's `Selection` a new range for this selection, unless
+    /// @p shouldMaintainLiveRange: a change the user agent made (not script) associates a new range.
     void UpdateOrDisassociateLiveRange(bool shouldMaintainLiveRange) noexcept;
 
     KRYS_NODISCARD bool IsInDocumentTree() const noexcept;

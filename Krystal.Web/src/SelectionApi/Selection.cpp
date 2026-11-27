@@ -31,12 +31,12 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentType.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/Dom/Ranges/BoundaryPoint.hpp"
 #include "Krystal.Web/Dom/Ranges/Range.hpp"
 #include "Krystal.Web/Dom/Ranges/SimpleRange.hpp"
 #include "Krystal.Web/Dom/Ranges/StaticRange.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
-#include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
@@ -69,27 +69,41 @@ namespace krys::web
   {
   }
 
+  Selection::~Selection() noexcept
+  {
+    AssociateRange(nullptr, _direction);
+  }
+
+  void Selection::AssociateRange(RefPtr<dom::Range> range, SelectionRangeDirection direction) noexcept
+  {
+    if (range != _range)
+    {
+      if (_range)
+      {
+        _range->DidDisassociateFromSelection();
+      }
+      _range = krys::move(range);
+      if (_range)
+      {
+        _range->DidAssociateWithSelection();
+      }
+    }
+    _direction = direction;
+  }
+
+  void Selection::SetRange(Ref<dom::Range> range, SelectionRangeDirection direction) noexcept
+  {
+    AssociateRange(krys::move(range), direction);
+    if (auto *frame = Frame())
+    {
+      frame->Document()->Selection().UpdateFromAssociatedLiveRange();
+    }
+  }
+
   web::Frame *Selection::Frame() const noexcept
   {
     auto *document = _document.get();
     return document ? document->Frame() : nullptr;
-  }
-
-  Maybe<dom::SimpleRange> Selection::GetRange() const noexcept
-  {
-    auto *frame = Frame();
-    if (!frame)
-    {
-      return null;
-    }
-
-    auto range = frame->Document()->Selection().Selection().Range();
-    if (!range || !IsInDocumentTree(*range->Start.Container) || !IsInDocumentTree(*range->End.Container))
-    {
-      return null;
-    }
-    
-    return range;
   }
 
   bool Selection::IsInDocumentTree(const Node &node) const noexcept
@@ -97,120 +111,94 @@ namespace krys::web
     return &dom::TreeQueries::Root(node) == _document.get();
   }
 
-  bool Selection::IsInDocumentTree(const Position &position) const noexcept
+  bool Selection::IsRangeInDocumentTree() const noexcept
   {
-    auto *node = position.GetContainerNode();
-    return node && IsInDocumentTree(*node);
+    return _range && IsInDocumentTree(*_range->StartContainer()) && IsInDocumentTree(*_range->EndContainer());
   }
 
-  bool Selection::AreAnchorAndFocusInDocumentTree() const noexcept
+  const dom::BoundaryPoint &Selection::Anchor() const noexcept
   {
-    return IsInDocumentTree(AnchorPosition()) && IsInDocumentTree(FocusPosition());
+    krys_debug_assert(_range);
+    return _direction == SelectionRangeDirection::Forwards ? _range->StartBoundaryPoint()
+                                                           : _range->EndBoundaryPoint();
   }
 
-  Position Selection::AnchorPosition() const noexcept
+  const dom::BoundaryPoint &Selection::Focus() const noexcept
   {
-    auto *frame = Frame();
-    if (!frame)
-    {
-      return {};
-    }
-    return frame->Document()->Selection().Selection().Anchor();
-  }
-
-  Position Selection::FocusPosition() const noexcept
-  {
-    auto *frame = Frame();
-    if (!frame)
-    {
-      return {};
-    }
-    return frame->Document()->Selection().Selection().Focus();
+    krys_debug_assert(_range);
+    return _direction == SelectionRangeDirection::Forwards ? _range->EndBoundaryPoint()
+                                                           : _range->StartBoundaryPoint();
   }
 
   RefPtr<Node> Selection::AnchorNode() const noexcept
   {
-    auto anchor = AnchorPosition();
-    return IsInDocumentTree(anchor) ? ShareRefPtr(anchor.GetContainerNode()) : nullptr;
+    if (!_range || !IsInDocumentTree(*Anchor().Container))
+    {
+      return nullptr;
+    }
+    return Anchor().Container;
   }
 
   uint32 Selection::AnchorOffset() const noexcept
   {
-    auto anchor = AnchorPosition();
-    return IsInDocumentTree(anchor) ? static_cast<uint32>(anchor.ComputeOffsetInContainerNode()) : 0;
+    if (!_range || !IsInDocumentTree(*Anchor().Container))
+    {
+      return 0;
+    }
+    return static_cast<uint32>(Anchor().Offset);
   }
 
   RefPtr<Node> Selection::FocusNode() const noexcept
   {
-    auto focus = FocusPosition();
-    return IsInDocumentTree(focus) ? ShareRefPtr(focus.GetContainerNode()) : nullptr;
+    if (!_range || !IsInDocumentTree(*Focus().Container))
+    {
+      return nullptr;
+    }
+    return Focus().Container;
   }
 
   uint32 Selection::FocusOffset() const noexcept
   {
-    auto focus = FocusPosition();
-    return IsInDocumentTree(focus) ? static_cast<uint32>(focus.ComputeOffsetInContainerNode()) : 0;
+    if (!_range || !IsInDocumentTree(*Focus().Container))
+    {
+      return 0;
+    }
+    return static_cast<uint32>(Focus().Offset);
   }
 
   bool Selection::IsCollapsed() const noexcept
   {
-    // Wherever they are: in a shadow tree too.
-    auto anchor = AnchorPosition();
-    auto focus = FocusPosition();
-    if (anchor.IsNull() || focus.IsNull())
-    {
-      return anchor.IsNull() && focus.IsNull();
-    }
-    return anchor.GetContainerNode() == focus.GetContainerNode()
-           && anchor.ComputeOffsetInContainerNode() == focus.ComputeOffsetInContainerNode();
+    // The anchor and focus are the same (both null for an empty selection), wherever they are.
+    return !_range || _range->Collapsed();
   }
 
   DOMString Selection::Type() const noexcept
   {
-    auto *frame = Frame();
-    if (!frame)
+    if (!IsRangeInDocumentTree())
     {
       return u8"None";
     }
-
-    auto range = frame->Document()->Selection().Selection().Range();
-    if (!range || !AreAnchorAndFocusInDocumentTree())
-    {
-      return u8"None";
-    }
-    
-    if (range->Collapsed())
-    {
-      return u8"Caret";
-    }
-    
-    return u8"Range";
+    return _range->Collapsed() ? u8"Caret" : u8"Range";
   }
 
   DOMString Selection::Direction() const noexcept
   {
-    auto *frame = Frame();
-    if (!frame)
+    if (!_range)
     {
       return u8"none";
     }
-    auto &selection = frame->Document()->Selection().Selection();
-    // FIXME: This can return a direction for a caret, which does not make logical sense.
-    if (selection.GetDirectionality() == Directionality::None || selection.IsNone())
+    switch (_direction)
     {
-      return u8"none";
+      case SelectionRangeDirection::Directionless: return u8"none";
+      case SelectionRangeDirection::Forwards:      return u8"forward";
+      case SelectionRangeDirection::Backwards:     return u8"backward";
     }
-    return selection.IsBaseFirst() ? u8"forward" : u8"backward";
+    krys_unreachable();
   }
 
   uint32 Selection::RangeCount() const noexcept
   {
-    auto *frame = Frame();
-    if (!frame)
-    {
-      return 0;
-    }
-    return !frame->Document()->Selection().IsNone() && AreAnchorAndFocusInDocumentTree() ? 1 : 0;
+    return IsRangeInDocumentTree() ? 1 : 0;
   }
 
   ExceptionOr<void> Selection::Collapse(Node *node, uint32 offset) noexcept
@@ -220,57 +208,64 @@ namespace krys::web
     {
       return {};
     }
+
+    // 1. If node is null, this method must behave identically as removeAllRanges() and abort these steps.
     if (!node)
     {
       RemoveAllRanges();
       return {};
     }
+
+    // 2. If node is a DocumentType, throw an InvalidNodeTypeError exception and abort these steps.
+    // 3. The method must throw an IndexSizeError exception if offset is longer than node's length and abort
+    // these steps.
     if (auto result = CheckNodeOffsetPair(*node, offset); result.HasException())
     {
       return result.ReleaseException();
     }
-    if (!(node->IsConnected() && frame->Document() == &node->NodeDocument())
-        && &dom::TreeQueries::Root(*node) != frame->Document())
+
+    // 4. If document associated with this is not a shadow-including inclusive ancestor of node, abort these
+    // steps.
+    if (!dom::TreeQueries::IsShadowIncludingInclusiveAncestor(*frame->Document(), *node))
     {
       return {};
     }
-    auto &selection = frame->Document()->Selection();
-    selection.DisassociateLiveRange();
-    selection.MoveTo(CreateContainerOffsetPosition(ShareRefPtr(node), offset), Affinity::Downstream);
+
+    // 5. Otherwise, let newRange be a new range.
+    // 6. Set the start the start and the end of newRange to (node, offset).
+    dom::BoundaryPoint point {ShareRef(*node), offset};
+    // 7. Set this's range to newRange.
+    SetRange(CreateRef<dom::Range>(point, point), _direction);
     return {};
   }
 
   ExceptionOr<void> Selection::CollapseToEnd() noexcept
   {
-    auto *frame = Frame();
-    if (!frame)
-    {
-      return {};
-    }
-    auto &selection = frame->Document()->Selection();
-    if (selection.IsNone())
+    // The method must throw InvalidStateError exception if the this is empty.
+    if (!_range)
     {
       return Exception(ExceptionCode::InvalidStateError);
     }
-    selection.DisassociateLiveRange();
-    selection.MoveTo(selection.Selection().UncanonicalizedEnd(), Affinity::Downstream);
+
+    // Otherwise, it must create a new range, set the start both its start and end to the end of this's range,
+    // and then set this's range to the newly-created range.
+    auto end = _range->EndBoundaryPoint();
+    SetRange(CreateRef<dom::Range>(end, end), _direction);
     return {};
   }
 
   ExceptionOr<void> Selection::CollapseToStart() noexcept
   {
-    auto *frame = Frame();
-    if (!frame)
-    {
-      return {};
-    }
-    auto &selection = frame->Document()->Selection();
-    if (selection.IsNone())
+    // The method must throw InvalidStateError exception if the this is empty.
+    if (!_range)
     {
       return Exception(ExceptionCode::InvalidStateError);
     }
-    selection.DisassociateLiveRange();
-    selection.MoveTo(selection.Selection().UncanonicalizedStart(), Affinity::Downstream);
+
+    // Otherwise, it must create a new range, set the start both its start and end to the start of this's
+    // range, and then set this's range to the newly-created range.
+    auto start = _range->StartBoundaryPoint();
+    SetRange(CreateRef<dom::Range>(start, start), _direction);
     return {};
   }
 
@@ -287,6 +282,10 @@ namespace krys::web
     {
       return {};
     }
+
+    // 1. If anchorOffset is longer than anchorNode's length or if focusOffset is longer than focusNode's
+    // length, throw an IndexSizeError exception and abort these steps.
+    // (A DocumentType throws InvalidNodeTypeError, when step 5 sets newRange's start or end to it.)
     if (auto result = CheckNodeOffsetPair(anchorNode, anchorOffset); result.HasException())
     {
       return result.ReleaseException();
@@ -295,17 +294,35 @@ namespace krys::web
     {
       return result.ReleaseException();
     }
+
+    // 2. If document associated with this is not a shadow-including inclusive ancestor of anchorNode or
+    // focusNode, abort these steps.
     auto &document = *frame->Document();
     if (!dom::TreeQueries::IsShadowIncludingInclusiveAncestor(document, anchorNode)
         || !dom::TreeQueries::IsShadowIncludingInclusiveAncestor(document, focusNode))
     {
       return {};
     }
-    auto &selection = document.Selection();
-    selection.DisassociateLiveRange();
-    selection.MoveTo(CreateContainerOffsetPosition(ShareRefPtr(&anchorNode), anchorOffset),
-                     CreateContainerOffsetPosition(ShareRefPtr(&focusNode), focusOffset),
-                     Affinity::Downstream);
+
+    // 3. Let anchor be the boundary point (anchorNode, anchorOffset) and let focus be the boundary point
+    // (focusNode, focusOffset).
+    dom::BoundaryPoint anchor {ShareRef(anchorNode), anchorOffset};
+    dom::BoundaryPoint focus {ShareRef(focusNode), focusOffset};
+
+    // 4. Let newRange be a new range.
+    // 5. If anchor is before focus, set the start the newRange's start to anchor and its end to focus.
+    // Otherwise, set the start them to focus and anchor respectively.
+    // (Setting the end to a point in another tree collapses the range there: at anchor.)
+    auto order = dom::TreeOrder(anchor, focus);
+    Ref<dom::Range> newRange = std::is_lt(order)     ? CreateRef<dom::Range>(anchor, focus)
+                               : std::is_gteq(order) ? CreateRef<dom::Range>(focus, anchor)
+                                                     : CreateRef<dom::Range>(anchor, anchor);
+
+    // 6. Set this's range to newRange.
+    // 7. If focus is before anchor, set this's direction to backwards. Otherwise, set it to forwards.
+    SetRange(krys::move(newRange), std::is_lt(dom::TreeOrder(focus, anchor))
+                                     ? SelectionRangeDirection::Backwards
+                                     : SelectionRangeDirection::Forwards);
     return {};
   }
 
@@ -417,38 +434,54 @@ namespace krys::web
     }
 
     // 2. If this is empty, throw an InvalidStateError exception and abort these steps.
-    if (RangeCount() < 1 && !frame->Document()->Selection().IsCaretOrRange())
+    if (!_range)
     {
       return Exception(ExceptionCode::InvalidStateError,
                        u8"extend() requires a Range to be added to the Selection");
     }
 
-    // 3-9. (The frame selection's new focus, keeping its anchor, sets the range and direction.)
+    // (Setting newRange's start or end to (node, offset) throws as it does for a range.)
     if (auto result = CheckNodeOffsetPair(node, offset); result.HasException())
     {
       return result.ReleaseException();
     }
-    auto &selection = frame->Document()->Selection();
-    auto newSelection = selection.Selection();
-    newSelection.SetFocus(CreateContainerOffsetPosition(ShareRefPtr(&node), offset));
-    selection.DisassociateLiveRange();
-    selection.SetSelection(newSelection);
+
+    // 3. Let oldAnchor and oldFocus be the this's anchor and focus, and let newFocus be the boundary point
+    // (node, offset).
+    auto oldAnchor = Anchor();
+    dom::BoundaryPoint newFocus {ShareRef(node), offset};
+
+    // 4. Let newRange be a new range.
+    // 5. If node's root is not the same as the this's range's root, set the start newRange's start and end to
+    // newFocus.
+    // 6. Otherwise, if oldAnchor is before or equal to newFocus, set the start newRange's start to oldAnchor,
+    // then set its end to newFocus.
+    // 7. Otherwise, set the start newRange's start to newFocus, then set its end to oldAnchor.
+    auto order = dom::TreeOrder(oldAnchor, newFocus);
+    Ref<dom::Range> newRange =
+      &dom::TreeQueries::Root(node) != &dom::TreeQueries::Root(*_range->StartContainer())
+        ? CreateRef<dom::Range>(newFocus, newFocus)
+      : std::is_lteq(order) ? CreateRef<dom::Range>(oldAnchor, newFocus)
+                            : CreateRef<dom::Range>(newFocus, oldAnchor);
+
+    // 8. Set this's range to newRange.
+    // 9. If newFocus is before oldAnchor, set this's direction to backwards. Otherwise, set it to forwards.
+    SetRange(krys::move(newRange),
+             std::is_gt(order) ? SelectionRangeDirection::Backwards : SelectionRangeDirection::Forwards);
     return {};
   }
 
   ExceptionOr<Ref<dom::Range>> Selection::GetRangeAt(uint32 index) noexcept
   {
-    if (index >= RangeCount())
+    // The method must throw an IndexSizeError exception if index is not 0, or if this is empty or either
+    // focus or anchor is not in the document tree.
+    if (index != 0 || !IsRangeInDocumentTree())
     {
       return Exception(ExceptionCode::IndexSizeError);
     }
-    // The associated live range is made on first use, and kept until the selection changes.
-    RefPtr<dom::Range> liveRange = Frame()->Document()->Selection().AssociatedLiveRange();
-    if (!liveRange)
-    {
-      return Exception(ExceptionCode::IndexSizeError);
-    }
-    return ShareRef(*liveRange);
+
+    // Otherwise, it must return a reference to (not a copy of) this's range.
+    return ShareRef(*_range);
   }
 
   void Selection::RemoveAllRanges() noexcept
@@ -461,37 +494,34 @@ namespace krys::web
 
   void Selection::AddRange(dom::Range &liveRange) noexcept
   {
-    auto *frame = Frame();
-    if (!frame)
+    if (!Frame())
     {
       return;
     }
+
     // 1. If the root of the range's boundary points are not the document associated with this, abort these
     // steps.
-    if (&dom::TreeQueries::Root(*liveRange.StartContainer()) != frame->Document())
+    if (&dom::TreeQueries::Root(*liveRange.StartContainer()) != _document.get())
     {
       return;
     }
 
     // 2. If rangeCount is not 0, abort these steps.
-    auto &selection = frame->Document()->Selection();
-    if (!selection.IsNone())
+    if (RangeCount() != 0)
     {
       return;
     }
 
     // 3. Set this's range to range by a strong reference (not by making a copy).
-    selection.AssociateLiveRange(liveRange);
+    // (Its direction is forwards, as in browsers: the specification leaves it.)
+    SetRange(ShareRef(liveRange), SelectionRangeDirection::Forwards);
   }
 
   ExceptionOr<void> Selection::RemoveRange(dom::Range &liveRange) noexcept
   {
-    auto *frame = Frame();
-    if (!frame)
-    {
-      return {};
-    }
-    if (&liveRange != frame->Document()->Selection().AssociatedLiveRange().get())
+    // The method must make this empty by disassociating its range if this's range is range. Otherwise, it
+    // must throw a NotFoundError.
+    if (&liveRange != _range.get())
     {
       return Exception(ExceptionCode::NotFoundError);
     }
@@ -507,8 +537,7 @@ namespace krys::web
       return {};
     }
     // 1. If this is empty, return an empty array.
-    auto range = frame->Document()->Selection().Selection().Range();
-    if (!range)
+    if (!_range)
     {
       return {};
     }
@@ -526,8 +555,8 @@ namespace krys::web
 
     // 2. Otherwise, let startNode be start node of the range associated with this, and let startOffset be
     // start offset of the range.
-    Ref<Node> startNode = range->Start.Container;
-    uint32 startOffset = static_cast<uint32>(range->Start.Offset);
+    Ref<Node> startNode = ShareRef(*_range->StartContainer());
+    auto startOffset = static_cast<uint32>(_range->StartOffset());
     // 3. While startNode is a node, startNode's root is a shadow root, and startNode's root is not a
     // shadow-including inclusive ancestor of any of options["shadowRoots"], repeat these steps:
     while (isRescoped(*startNode))
@@ -542,8 +571,8 @@ namespace krys::web
 
     // 4. Let endNode be end node of the range associated with this, and let endOffset be end offset of the
     // range.
-    Ref<Node> endNode = range->End.Container;
-    uint32 endOffset = static_cast<uint32>(range->End.Offset);
+    Ref<Node> endNode = ShareRef(*_range->EndContainer());
+    auto endOffset = static_cast<uint32>(_range->EndOffset());
     // 5. While endNode is a node, endNode's root is a shadow root, and endNode's root is not a
     // shadow-including inclusive ancestor of any of options["shadowRoots"], repeat these steps:
     while (isRescoped(*endNode))
@@ -567,26 +596,25 @@ namespace krys::web
   void Selection::DeleteFromDocument() noexcept
   {
     html::CEReactionsScope ceReactions;
-    auto *frame = Frame();
-    if (!frame)
+
+    // The method must invoke deleteContents() on this's range if this is not empty and both focus and anchor
+    // are in the document tree. Otherwise the method must do nothing.
+    if (IsRangeInDocumentTree())
     {
-      return;
-    }
-    // The associated live range is only ever one whose boundary points are in the document tree.
-    if (RefPtr<dom::Range> range = frame->Document()->Selection().AssociatedLiveRange())
-    {
-      (void)range->DeleteContents();
+      (void)ShareRef(*_range)->DeleteContents();
     }
   }
 
   bool Selection::ContainsNode(Node &node, bool allowPartial) const noexcept
   {
-    if (!IsInDocumentTree(node))
+    // The method must return false if this is empty or if node's root is not the document associated with
+    // this. (Nor is it compared with a range outside the document tree.)
+    if (!IsRangeInDocumentTree() || !IsInDocumentTree(node))
     {
       return false;
     }
-    auto range = GetRange();
-    return range && (allowPartial ? Intersects(*range, node) : Contains(*range, node));
+    dom::SimpleRange range {_range->StartBoundaryPoint(), _range->EndBoundaryPoint()};
+    return allowPartial ? Intersects(range, node) : Contains(range, node);
   }
 
   ExceptionOr<void> Selection::SelectAllChildren(Node &node) noexcept
@@ -621,15 +649,12 @@ namespace krys::web
   // FIXME: Copying text that isn't selectable (the needsToCopyUserSelectNoneQuirk), with quirks.
   DOMString Selection::ToString() const noexcept
   {
-    auto *frame = Frame();
-    if (!frame)
+    if (!_range)
     {
       return {};
     }
 
     TextIteratorBehaviors options {TextIteratorBehavior::IgnoresUserSelectNone};
-
-    auto range = frame->Document()->Selection().Selection().Range();
-    return range ? PlainText(*range, options) : DOMString();
+    return PlainText(dom::SimpleRange {_range->StartBoundaryPoint(), _range->EndBoundaryPoint()}, options);
   }
 }

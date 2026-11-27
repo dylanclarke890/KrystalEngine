@@ -35,14 +35,13 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web::dom
 {
+  struct BoundaryPoint;
   class Range;
-  struct SimpleRange;
   class StaticRange;
 }
 
@@ -51,9 +50,25 @@ namespace krys::web
   class Document;
   class Frame;
   class Node;
-  class Position;
   class ShadowRoot;
 
+  /// @brief A selection's direction.
+  /// @see https://w3c.github.io/selection-api/#dfn-direction
+  enum class SelectionRangeDirection : uint8
+  {
+    Directionless,
+    Forwards,
+    Backwards,
+  };
+
+  consteval SelectionRangeDirection MaxEnumValue(SelectionRangeDirection) noexcept
+  {
+    return SelectionRangeDirection::Backwards;
+  }
+
+  /// @brief A document's selection: its range (none when it's empty) and direction. The frame's selection
+  /// (`FrameSelection`) shows it, and gives it a new range when the user changes it.
+  /// @see https://w3c.github.io/selection-api/#dfn-selection
   /// @see https://w3c.github.io/selection-api/#selection-interface
   class Selection final : public RefCounted<Selection>
   {
@@ -61,9 +76,13 @@ namespace krys::web
 
   private:
     WeakPtr<Document> _document;
+    RefPtr<dom::Range> _range;
+    SelectionRangeDirection _direction {SelectionRangeDirection::Directionless};
 
   public:
     explicit Selection(Document &document) noexcept;
+
+    ~Selection() noexcept;
 
     /// @see https://w3c.github.io/selection-api/#dom-selection-type
     KRYS_NODISCARD DOMString Type() const noexcept;
@@ -142,21 +161,37 @@ namespace krys::web
     /// @see https://w3c.github.io/selection-api/#dom-selection-empty
     void Empty() noexcept;
 
+    /// @brief The selection's range: null when it's empty.
+    KRYS_NODISCARD dom::Range *AssociatedRange() const noexcept
+    {
+      return _range.get();
+    }
+
+    KRYS_NODISCARD SelectionRangeDirection RangeDirection() const noexcept
+    {
+      return _direction;
+    }
+
+    /// @brief Sets the selection's range (null to make it empty) and direction, without showing it: for the
+    /// frame's selection, which already does.
+    void AssociateRange(RefPtr<dom::Range> range, SelectionRangeDirection direction) noexcept;
+
   private:
     KRYS_NODISCARD web::Frame *Frame() const noexcept;
 
-    KRYS_NODISCARD Maybe<dom::SimpleRange> GetRange() const noexcept;
+    /// @brief Sets the selection's range and direction, and shows it in the frame's selection.
+    void SetRange(Ref<dom::Range> range, SelectionRangeDirection direction) noexcept;
 
-    KRYS_NODISCARD Position AnchorPosition() const noexcept;
+    /// @see https://w3c.github.io/selection-api/#dfn-anchor
+    KRYS_NODISCARD const dom::BoundaryPoint &Anchor() const noexcept;
 
-    KRYS_NODISCARD Position FocusPosition() const noexcept;
+    /// @see https://w3c.github.io/selection-api/#dfn-focus
+    KRYS_NODISCARD const dom::BoundaryPoint &Focus() const noexcept;
 
     /// @brief Whether @p node is in the document tree: its root is the document.
     KRYS_NODISCARD bool IsInDocumentTree(const Node &node) const noexcept;
 
-    /// @brief Whether @p position is non-null and in the document tree.
-    KRYS_NODISCARD bool IsInDocumentTree(const Position &position) const noexcept;
-
-    KRYS_NODISCARD bool AreAnchorAndFocusInDocumentTree() const noexcept;
+    /// @brief Whether the selection has a range, with both its ends in the document tree.
+    KRYS_NODISCARD bool IsRangeInDocumentTree() const noexcept;
   };
 }
