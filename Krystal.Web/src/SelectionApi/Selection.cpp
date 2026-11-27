@@ -397,6 +397,7 @@ namespace krys::web
   void Selection::Modify(DOMStringView alterString, DOMStringView directionString,
                          DOMStringView granularityString) noexcept
   {
+    // 1. If alter is not ASCII case-insensitive match with "extend" or "move", abort these steps.
     FrameSelection::Alteration alter;
     if (StringAlgorithms::ASCIICaseInsensitiveMatch(alterString, u8"extend"))
     {
@@ -411,6 +412,8 @@ namespace krys::web
       return;
     }
 
+    // 2. If direction is not ASCII case-insensitive match with "forward", "backward", "left", or "right",
+    // abort these steps.
     SelectionDirection direction;
     if (StringAlgorithms::ASCIICaseInsensitiveMatch(directionString, u8"forward"))
     {
@@ -433,6 +436,9 @@ namespace krys::web
       return;
     }
 
+    // 3. If granularity is not ASCII case-insensitive match with "character", "word", "sentence", "line",
+    // "paragraph", "lineboundary", "sentenceboundary", "paragraphboundary", "documentboundary", abort these
+    // steps.
     TextGranularity granularity;
     if (StringAlgorithms::ASCIICaseInsensitiveMatch(granularityString, u8"character"))
     {
@@ -475,10 +481,23 @@ namespace krys::web
       return;
     }
 
-    if (auto *frame = Frame())
+    // 4. If this selection is empty, abort these steps.
+    auto *frame = Frame();
+    if (!frame || !_range)
     {
-      (void)frame->Document()->Selection().Modify(alter, direction, granularity);
+      return;
     }
+
+    // 5.-9. Let effectiveDirection be backwards (forwards for "forward", or for "right" or "left" where the
+    // resolved text direction at the focus is ltr or rtl), and set this selection's direction to it.
+    // (Skipped: the direction is where the focus ends up from the anchor, as in WebKit; see DIFFERENCES.md.)
+    // 10. If alter is ASCII case-insensitive match with "extend", set this selection's focus to the location
+    // as if the user had requested to extend selection by granularity.
+    // 11. Otherwise, set this selection's focus and anchor to the location as if the user had requested to
+    // move selection by granularity.
+    // (The frame's selection moves them, resolving "left" and "right" by the text's direction there, and
+    // gives this a new range.)
+    (void)frame->Document()->Selection().Modify(alter, direction, granularity);
   }
 
   ExceptionOr<void> Selection::Extend(Node &node, uint32 offset) noexcept
@@ -675,6 +694,13 @@ namespace krys::web
   {
     // The method must return false if this is empty or if node's root is not the document associated with
     // this. (Nor is it compared with a range outside the document tree.)
+    // Otherwise, if allowPartialContainment is false, the method must return true if and only if start of its
+    // range is before or visually equivalent to the first boundary point in the node and end of its range is
+    // after or visually equivalent to the last boundary point in the node. If allowPartialContainment is
+    // true, the method must return true if and only if start of its range is before or visually equivalent to
+    // the last boundary point in the node and end of its range is after or visually equivalent to the first
+    // boundary point in the node.
+    // (Visual equivalence isn't defined, so boundary points are compared in tree order.)
     if (!IsRangeInDocumentTree() || !IsInDocumentTree(node))
     {
       return false;

@@ -305,6 +305,11 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 
 ## Editing and selection
 
+### From the specs
+
+- `selectstart` fires as in WebKit: at the pressed node on each mouse press that starts a selection, and at the caret when the keyboard turns it into a range. The Selection API fires it at the new range's start, only when the selection was empty or collapsed.
+- `Selection.modify()` keeps the anchor where it is, as in WebKit, so the direction is where the focus ends up from it; the Selection API sets the direction to the movement's first. The frame's selection resolves `"left"` and `"right"` by the text's direction where it moves.
+
 ### From Chrome
 
 - Turning `designMode` on puts a caret at the start of the document and focuses the document element, as the specification says, so typing can start straight away. Chrome leaves the selection and the focus where they are.

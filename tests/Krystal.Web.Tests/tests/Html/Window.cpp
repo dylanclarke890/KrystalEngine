@@ -385,7 +385,8 @@ namespace krys::web::tests
     CHECK(scrolls == 0);
   }
 
-  TEST_CASE("A window's selection and computed styles", "[Page][Window]")
+  TEST_CASE("A window's selection and computed styles",
+            "[Page][Window][selection-api:dom-window-getselection]")
   {
     WindowFixture fixture(u8"<!DOCTYPE html><p id=text style='color: rgb(1, 2, 3)'>Text</p>");
     auto &window = fixture.Window();

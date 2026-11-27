@@ -12,6 +12,7 @@
 #include "Krystal.Web/Dom/Ranges/StaticRange.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
+#include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
@@ -60,7 +61,14 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: attributes", "[SelectionApi][Selection]")
+  TEST_CASE_METHOD(
+    css::tests::ValueFixture, "Selection: attributes",
+    "[SelectionApi][Selection][selection-api:definition][selection-api:dom-selection-anchornode]"
+    "[selection-api:dom-selection-anchoroffset][selection-api:dom-selection-focusnode]"
+    "[selection-api:dom-selection-focusoffset][selection-api:dom-selection-iscollapsed]"
+    "[selection-api:dom-selection-rangecount][selection-api:dom-selection-type]"
+    "[selection-api:dom-selection-direction][selection-api:dom-selection-containsnode]"
+    "[selection-api:dom-selection-stringifier][selection-api:dom-document-getselection]")
   {
     DOMSelectionFixture fixture(u8"<p id=a>The quick brown fox</p><p id=b>jumps</p>");
     auto &selection = fixture.Selection();
@@ -103,7 +111,13 @@ namespace krys::web::tests
     CHECK(selection.ToString() == u8"fox\n\nju");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: collapsing and extending", "[SelectionApi][Selection]")
+  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: collapsing and extending",
+                   "[SelectionApi][Selection][selection-api:dom-selection-collapse]"
+                   "[selection-api:dom-selection-setposition][selection-api:dom-selection-extend]"
+                   "[selection-api:dom-selection-collapsetostart][selection-api:dom-selection-collapsetoend]"
+                   "[selection-api:dom-selection-empty][selection-api:dom-selection-selectallchildren]"
+                   "[selection-api:dom-selection-modify][selection-api:dom-selection-getrangeat]"
+                   "[selection-api:dom-selection-removerange]")
   {
     DOMSelectionFixture fixture(u8"<p id=a>The quick brown fox</p>");
     auto &selection = fixture.Selection();
@@ -146,6 +160,9 @@ namespace krys::web::tests
       CHECK(selection.ToString() == u8"quick ");
       selection.Modify(u8"EXTEND", u8"Backward", u8"Character");
       CHECK(selection.ToString() == u8"quick");
+      // The anchor stays, so the selection is still forwards.
+      CHECK(selection.AnchorOffset() == 4);
+      CHECK(selection.Direction() == u8"forward");
       selection.Modify(u8"move", u8"forward", u8"lineboundary");
       CHECK(selection.IsCollapsed());
       CHECK(selection.FocusOffset() == 19);
@@ -167,7 +184,12 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: the live range", "[SelectionApi][Selection]")
+  TEST_CASE_METHOD(
+    css::tests::ValueFixture, "Selection: the live range",
+    "[SelectionApi][Selection][selection-api:definition][selection-api:dom-selection-getrangeat]"
+    "[selection-api:dom-selection-addrange][selection-api:dom-selection-removerange]"
+    "[selection-api:dom-selection-deletefromdocument]"
+    "[selection-api:dom-selection-getcomposedranges]")
   {
     DOMSelectionFixture fixture(u8"<p id=a>The quick brown fox</p>");
     auto &selection = fixture.Selection();
@@ -288,7 +310,10 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: selectionchange", "[SelectionApi][Selection]")
+  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: selectionchange",
+                   "[SelectionApi][Selection][selection-api:selectionchange-event]"
+                   "[selection-api:dfn-schedule-a-selectionchange-event]"
+                   "[selection-api:dfn-fire-a-selectionchange-event]")
   {
     DOMSelectionFixture fixture(u8"<p id=a>The quick brown fox</p>");
     auto &selection = fixture.Selection();
@@ -316,7 +341,8 @@ namespace krys::web::tests
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: selectionchange follows the selection's range",
-                   "[SelectionApi][Selection][selection-api:selectionchange-event]")
+                   "[SelectionApi][Selection][selection-api:selectionchange-event]"
+                   "[selection-api:dom-selection-removeallranges]")
   {
     DOMSelectionFixture fixture(u8"<p id=a>The quick brown fox</p>");
     auto &selection = fixture.Selection();
@@ -708,6 +734,60 @@ namespace krys::web::tests
     CHECK(selection.FocusOffset() == 8);
   }
 
+  TEST_CASE_METHOD(
+    css::tests::ValueFixture, "Selection: the selectstart and selectionchange event handlers",
+    "[SelectionApi][Selection][selection-api:dom-globaleventhandlers-onselectstart]"
+    "[selection-api:dom-globaleventhandlers-onselectionchange][selection-api:selectstart-event]")
+  {
+    DOMSelectionFixture fixture(u8"<p id=a style=margin:0>The quick brown fox</p>");
+    auto &selection = fixture.Selection();
+    int32 selectStarts = 0;
+    int32 selectionChanges = 0;
+    bool cancelSelectStart = false;
+    Downcast<HTMLElement>(fixture.ById(u8"a"))
+      .SetOnSelectStart(
+        [&](Event &event)
+        {
+          ++selectStarts;
+          if (cancelSelectStart)
+          {
+            event.PreventDefault();
+          }
+        });
+    fixture.Document->SetOnSelectionChange([&](Event &) { ++selectionChanges; });
+
+    auto drag = [&]
+    {
+      auto &handler = fixture.Frame->GetEventHandler();
+      auto mouse = [](PlatformEvent::Type type, double x, int32 clickCount)
+      {
+        return PlatformMouseEvent(PointD(x, 10), PointD(x, 10), MouseButton::Left, type, clickCount, {},
+                                  MonotonicTime::Now());
+      };
+      (void)handler.HandleMousePressEvent(mouse(PlatformEvent::Type::MousePressed, 1, 1));
+      (void)handler.MouseMoved(mouse(PlatformEvent::Type::MouseMoved, 300, 0));
+      (void)handler.HandleMouseReleaseEvent(mouse(PlatformEvent::Type::MouseReleased, 300, 1));
+      html::EventLoop::Current().RunUntilIdle();
+    };
+
+    SECTION("Both hear the user selecting")
+    {
+      drag();
+      CHECK(selection.Type() == u8"Range");
+      CHECK(selectStarts == 1);
+      CHECK(selectionChanges == 1);
+    }
+
+    SECTION("Cancelling selectstart leaves the selection as it was")
+    {
+      cancelSelectStart = true;
+      drag();
+      CHECK(selectStarts == 1);
+      CHECK(selection.Type() == u8"None");
+      CHECK(selectionChanges == 0);
+    }
+  }
+
   TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: a user's selection is a new range",
                    "[SelectionApi][Selection]")
   {
@@ -765,7 +845,7 @@ namespace krys::web::tests
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: a document without a frame has none",
-                   "[SelectionApi][Selection]")
+                   "[SelectionApi][Selection][selection-api:dom-document-getselection]")
   {
     auto document = CreateRef<Document>();
     CHECK(document->GetSelection() == nullptr);
