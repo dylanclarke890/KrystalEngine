@@ -388,6 +388,7 @@ set(KRYSTAL_WEB_TESTS_DOM_SOURCES
   tests/Dom/Collections/DOMTokenList.cpp
   tests/Dom/Collections/HTMLCollection.cpp
   tests/Dom/Collections/LiveCollection.cpp
+  tests/Dom/Collections/NamedNodeMap.cpp
   tests/Dom/Collections/NodeList.cpp
   tests/Dom/Events/CustomEvent.cpp
   tests/Dom/Events/Event.cpp
@@ -424,7 +425,6 @@ set(KRYSTAL_WEB_TESTS_DOM_SOURCES
   tests/Dom/Nodes/DOMImplementation.cpp
   tests/Dom/Nodes/Element.cpp
   tests/Dom/Nodes/ElementFactory.cpp
-  tests/Dom/Nodes/NamedNodeMap.cpp
   tests/Dom/Nodes/Node.cpp
   tests/Dom/Nodes/ProcessingInstruction.cpp
   tests/Dom/Nodes/PseudoElement.cpp

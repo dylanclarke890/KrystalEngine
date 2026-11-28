@@ -14,16 +14,13 @@ namespace krys::web
 {
   class Attr;
   class Element;
-}
 
-namespace krys::web::dom
-{
   /// @brief A live view of an element's attribute list.
   /// @see https://dom.spec.whatwg.org/#interface-namednodemap
   /// @see https://dom.spec.whatwg.org/#concept-namednodemap-attribute
   class NamedNodeMap
   {
-    friend class web::Element;
+    friend class Element;
 
   private:
     /// @see https://dom.spec.whatwg.org/#concept-namednodemap-element

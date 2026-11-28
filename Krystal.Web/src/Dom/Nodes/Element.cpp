@@ -16,6 +16,7 @@
 #include "Krystal.Web/Dom/Collections/DOMStringMap.hpp"
 #include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
+#include "Krystal.Web/Dom/Collections/NamedNodeMap.hpp"
 #include "Krystal.Web/Dom/Collections/NodeList.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -35,7 +36,6 @@
 #include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
 #include "Krystal.Web/Dom/Nodes/ElementRareData.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
-#include "Krystal.Web/Dom/Nodes/NamedNodeMap.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
@@ -2049,11 +2049,11 @@ namespace krys::web
     return !_attributes.empty();
   }
 
-  dom::NamedNodeMap &Element::Attributes() noexcept
+  NamedNodeMap &Element::Attributes() noexcept
   {
     if (_namedNodeMap == nullptr)
     {
-      _namedNodeMap = UniquePtr<dom::NamedNodeMap>(new dom::NamedNodeMap(*this));
+      _namedNodeMap = UniquePtr<NamedNodeMap>(new NamedNodeMap(*this));
     }
 
     return *_namedNodeMap;

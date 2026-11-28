@@ -1091,6 +1091,7 @@ set(KRYSTAL_WEB_DOM_HEADERS
   include/Krystal.Web/Dom/Collections/LiveCollection.hpp
   include/Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp
   include/Krystal.Web/Dom/Collections/LiveNodeList.hpp
+  include/Krystal.Web/Dom/Collections/NamedNodeMap.hpp
   include/Krystal.Web/Dom/Collections/NodeList.hpp
   include/Krystal.Web/Dom/Collections/StaticHTMLCollection.hpp
   include/Krystal.Web/Dom/Collections/StaticNodeList.hpp
@@ -1139,7 +1140,6 @@ set(KRYSTAL_WEB_DOM_HEADERS
   include/Krystal.Web/Dom/Nodes/ElementFactory.hpp
   include/Krystal.Web/Dom/Nodes/ElementRareData.hpp
   include/Krystal.Web/Dom/Nodes/HTMLDocument.hpp
-  include/Krystal.Web/Dom/Nodes/NamedNodeMap.hpp
   include/Krystal.Web/Dom/Nodes/Node.hpp
   include/Krystal.Web/Dom/Nodes/NodeRareData.hpp
   include/Krystal.Web/Dom/Nodes/ProcessingInstruction.hpp
@@ -1193,6 +1193,7 @@ set(KRYSTAL_WEB_DOM_SOURCES
   src/Dom/Collections/LiveCollection.cpp
   src/Dom/Collections/LiveHTMLCollection.cpp
   src/Dom/Collections/LiveNodeList.cpp
+  src/Dom/Collections/NamedNodeMap.cpp
   src/Dom/Collections/StaticHTMLCollection.cpp
   src/Dom/Collections/StaticNodeList.cpp
   src/Dom/Events/Event.cpp
@@ -1233,7 +1234,6 @@ set(KRYSTAL_WEB_DOM_SOURCES
   src/Dom/Nodes/ElementFactory.cpp
   src/Dom/Nodes/ElementRareData.cpp
   src/Dom/Nodes/HTMLDocument.cpp
-  src/Dom/Nodes/NamedNodeMap.cpp
   src/Dom/Nodes/Node.cpp
   src/Dom/Nodes/NodeRareData.cpp
   src/Dom/Nodes/ProcessingInstruction.cpp

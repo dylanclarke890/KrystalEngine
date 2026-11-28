@@ -40,6 +40,7 @@ namespace krys::web
       return _clipboardData.get();
     }
 
+  protected:
     KRYS_NODISCARD bool IsClipboardEvent() const noexcept final
     {
       return true;

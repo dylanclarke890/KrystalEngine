@@ -14,8 +14,8 @@
 #include "Krystal.Web/Animation/Keyframes/KeyframeInput.hpp"
 #include "Krystal.Web/Css/Containment/ContentRelevancy.hpp"
 #include "Krystal.Web/Css/Geometry/DOMRect.hpp"
+#include "Krystal.Web/Dom/Collections/NamedNodeMap.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
-#include "Krystal.Web/Dom/Nodes/NamedNodeMap.hpp"
 #include "Krystal.Web/Dom/Types/NodeOrString.hpp"
 #include "Krystal.Web/Dom/Types/QualifiedName.hpp"
 #include "Krystal.Web/Html/Algorithms/FocusOptions.hpp"
@@ -81,7 +81,6 @@ namespace krys::web::dom
   class ElementFactory;
   class ElementRareData;
   class ExtensibilityHooks;
-  class NamedNodeMap;
   class NodeAlgorithms;
   class SlotAlgorithms;
   class TreeQueries;
@@ -185,7 +184,7 @@ namespace krys::web
     friend class StackItem;
     friend class Node;
     friend class dom::NodeAlgorithms;
-    friend class dom::NamedNodeMap;
+    friend class NamedNodeMap;
     friend class dom::TreeQueries;
     friend class dom::TreeTraversal;
 
@@ -207,7 +206,7 @@ namespace krys::web
     /// @see https://dom.spec.whatwg.org/#element-custom-element-registry
     RefPtr<html::CustomElementRegistry> _customElementRegistry;
     /// @brief The associated `NamedNodeMap`, created on first use.
-    UniquePtr<dom::NamedNodeMap> _namedNodeMap;
+    UniquePtr<NamedNodeMap> _namedNodeMap;
     /// @brief The `classList`, created on first use.
     UniquePtr<DOMTokenList> _domTokenList;
     /// @see https://dom.spec.whatwg.org/#concept-element-attribute
@@ -299,7 +298,7 @@ namespace krys::web
     KRYS_NODISCARD bool HasAttributes() const noexcept;
 
     /// @see https://dom.spec.whatwg.org/#dom-element-attributes
-    KRYS_NODISCARD dom::NamedNodeMap &Attributes() noexcept;
+    KRYS_NODISCARD NamedNodeMap &Attributes() noexcept;
 
     /// @see https://dom.spec.whatwg.org/#dom-element-getattributenames
     KRYS_NODISCARD List<DOMString> GetAttributeNames() const noexcept;

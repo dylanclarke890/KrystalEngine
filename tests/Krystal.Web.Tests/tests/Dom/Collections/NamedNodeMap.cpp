@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Dom/Nodes/NamedNodeMap.hpp"
+﻿#include "Krystal.Web/Dom/Collections/NamedNodeMap.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Dom/TestElement.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
