@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Colour/ColourTypes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
@@ -340,11 +339,6 @@ namespace krys::web
     void HeadingReset(bool value) noexcept;
 
 #pragma endregion
-
-    /// @brief The colour a presentational attribute (`bgcolor`, `color`, `text`, ...) specifies, if any.
-    /// @see https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#rules-for-parsing-a-legacy-colour-value
-    /// FIXME: this should not be in HTMLElement.hpp; it drags in ColorTypes for every derived class and more.
-    KRYS_NODISCARD static Maybe<SRGBA<uint8>> ParseLegacyColorValue(DOMStringView string) noexcept;
 
 #pragma region HTMLOrSVGOrMathMLElement Mixin - https://html.spec.whatwg.org/#htmlorsvgormathmlelement
 

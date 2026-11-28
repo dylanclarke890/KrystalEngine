@@ -1984,6 +1984,7 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/Internals/PopoverData.hpp
   include/Krystal.Web/Html/Internals/PresentationalHints.hpp
   include/Krystal.Web/Html/Internals/UserActionElementSet.hpp
+  include/Krystal.Web/Html/MicroParsers/Colors.hpp
   include/Krystal.Web/Html/MicroParsers/Dimensions.hpp
   include/Krystal.Web/Html/MicroParsers/MicroParserError.hpp
   include/Krystal.Web/Html/MicroParsers/MicroParserResult.hpp
@@ -2203,6 +2204,7 @@ set(KRYSTAL_WEB_HTML_SOURCES
   src/Html/Internals/InlineStyleSheetOwner.cpp
   src/Html/Internals/PopoverData.cpp
   src/Html/Internals/UserActionElementSet.cpp
+  src/Html/MicroParsers/Colors.cpp
   src/Html/MicroParsers/Numbers.cpp
   src/Html/Mixins/HTMLOrSVGOrMathMLElement.cpp
   src/Html/Mixins/UrlDecomposition.cpp

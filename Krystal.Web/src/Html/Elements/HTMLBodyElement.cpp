@@ -4,6 +4,7 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
+#include "Krystal.Web/Html/MicroParsers/Colors.hpp"
 
 namespace krys::web
 {
@@ -145,7 +146,7 @@ namespace krys::web
     if (namespaceURI == null)
     {
       auto &document = NodeDocument();
-      auto parsedColor = value ? ParseLegacyColorValue(*value) : Maybe<SRGBA<uint8>> {};
+      auto parsedColor = value ? html::Colors::ParseLegacyColorValue(*value) : Maybe<SRGBA<uint8>> {};
       if (localName == u8"alink")
       {
         if (parsedColor)

@@ -609,6 +609,7 @@ set(KRYSTAL_WEB_TESTS_HTML_SOURCES
   tests/Html/Internals/ScopedEventQueue.cpp
   tests/Html/Internals/PresentationalHints.cpp
   tests/Html/Internals/UserActionElementSet.cpp
+  tests/Html/MicroParsers/Colors.cpp
   tests/Html/MicroParsers/Dimensions.cpp
   tests/Html/MicroParsers/Numbers.cpp
   tests/Html/Mixins/UrlDecomposition.cpp

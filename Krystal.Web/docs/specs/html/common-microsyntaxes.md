@@ -9,7 +9,7 @@ Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An a
 ### [2.3 Common microsyntaxes](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#common-microsyntaxes)
 
 Status: reviewed (2026-11-01)
-> Headings only. The parsers are `Html/MicroParsers/` (`Numbers`, `Dimensions`), `Platform/DateComponents` and `HTMLElement::ParseLegacyColorValue`.
+> Headings only. The parsers are `Html/MicroParsers/` (`Numbers`, `Dimensions`, `Colors`) and `Platform/DateComponents`.
 
 #### [2.3.1 Common parser idioms](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#common-parser-idioms)
 
@@ -564,7 +564,7 @@ Status: n/a (only the machine-readable values of time, ins and del use it, which
 #### [2.3.6 Legacy colors](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#colours)
 
 Status: reviewed (2026-11-01)
-> `HTMLElement::ParseLegacyColorValue`, which keeps 128 code points after a `#` (DIFFERENCES.md).
+> `Colors::ParseLegacyColorValue`, which keeps 128 code points after a `#` (DIFFERENCES.md).
 
 - [x] [rules for parsing a legacy color value](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#rules-for-parsing-a-legacy-colour-value) — Some obsolete legacy attributes parse colors using the rules for parsing a legacy color value, given a string input. They will return either a CSS color or failure.
   - 1. If input is the empty string, then return failure.
