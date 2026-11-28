@@ -138,6 +138,10 @@ set(KRYSTAL_WEB_TESTS_ANIMATION_SOURCES
   tests/Animation/WebAnimation.cpp
 )
 
+set(KRYSTAL_WEB_TESTS_CLIPBOARDAPI_SOURCES
+  tests/ClipboardApi/ClipboardAlgorithms.cpp
+)
+
 set(KRYSTAL_WEB_TESTS_CSS_HEADERS
   include/Krystal.Web.Tests/Css/CalcTestUtils.hpp
   include/Krystal.Web.Tests/Css/ColorTestUtils.hpp
@@ -973,6 +977,7 @@ target_sources(Krystal.Web.Tests
   PRIVATE
     ${KRYSTAL_WEB_TESTS_ACCESSIBILITY_SOURCES}
     ${KRYSTAL_WEB_TESTS_ANIMATION_SOURCES}
+    ${KRYSTAL_WEB_TESTS_CLIPBOARDAPI_SOURCES}
     ${KRYSTAL_WEB_TESTS_CSS_SOURCES}
     ${KRYSTAL_WEB_TESTS_DOM_SOURCES}
     ${KRYSTAL_WEB_TESTS_EDITING_SOURCES}

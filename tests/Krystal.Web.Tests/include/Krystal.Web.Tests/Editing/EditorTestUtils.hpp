@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
@@ -11,7 +12,6 @@
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Html/DragAndDrop/PasteboardCustomData.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
@@ -24,6 +24,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Platform/Events/PlatformKeyboardEvent.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
+#include "Krystal.Web/Platform/Pasteboard/PasteboardCustomData.hpp"
 #include "Krystal.Web/Platform/Pasteboard/PasteboardStrategy.hpp"
 #include "Krystal.Web/Platform/Pasteboard/SelectionData.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
@@ -467,6 +468,15 @@ namespace krys::web::tests
       return listener;
     }
   };
+
+  /// @brief Calls @p function for each event of @p type in @p fixture's document, in the capture phase.
+  inline void ListenWith(EditorFixture &fixture, utf8_stringview type,
+                         Func<void(Event &)> &&function) noexcept
+  {
+    fixture.Document->AddEventListener(
+      DOMStringAtom(type), Ref<EventListenerCallback>(CreateRef<FunctionListener>(krys::move(function))),
+      true);
+  }
 
   /// @brief Presses @p key (a raw key down with @p keyCode and @p modifiers) in @p fixture's frame.
   /// @return Whether the page handled the key.

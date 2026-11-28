@@ -17,7 +17,6 @@
 #include "Krystal.Web/FileApi/FileList.hpp"
 #include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/DragAndDrop/DataTransfer.hpp"
-#include "Krystal.Web/Html/DragAndDrop/PasteboardCustomData.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Html/Window.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
@@ -30,6 +29,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
+#include "Krystal.Web/Platform/Pasteboard/PasteboardCustomData.hpp"
 #include "Krystal.Web/Platform/Pasteboard/PasteboardStrategy.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
 
@@ -395,52 +395,12 @@ namespace krys::web::tests
     CHECK(fixture.Selection().Selection().End().DeprecatedEditingOffset() == 10);
   }
 
-  namespace
-  {
-    void ListenWith(EditorFixture &fixture, utf8_stringview type, Func<void(Event &)> &&function) noexcept
-    {
-      fixture.Document->AddEventListener(
-        DOMStringAtom(type), Ref<EventListenerCallback>(CreateRef<FunctionListener>(krys::move(function))),
-        true);
-    }
-  }
-
   TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: clipboard events' data", "[Editing][Editor]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>abc</div><p id=p>The quick brown fox</p>");
     auto &editor = fixture.GetEditor();
     auto &document = *fixture.Document;
     auto &root = fixture.ById(u8"e");
-
-    SECTION("A cancelled copy puts what its listeners wrote on the clipboard")
-    {
-      RefPtr<DataTransfer> clipboardData;
-      ListenWith(fixture, event_names::Copy,
-                 [&](Event &event)
-                 {
-                   clipboardData = ShareRefPtr(Downcast<ClipboardEvent>(event).ClipboardData());
-                   REQUIRE(clipboardData);
-                   CHECK(clipboardData->CanWriteData());
-                   clipboardData->SetData(document, u8"text/plain", u8"written");
-                   clipboardData->SetData(document, u8"text/html", u8"<b>written</b><script>x</script>");
-                   clipboardData->SetData(document, u8"application/x-custom", u8"custom");
-                   event.PreventDefault();
-                 });
-      fixture.Select(fixture.TextIn(u8"p"), 4, 9);
-      editor.Copy();
-
-      CHECK(fixture.Pasteboard.Writes == 1);
-      CHECK(fixture.Pasteboard.Text == u8"written");
-      CHECK(Narrow(fixture.Pasteboard.Markup).contains("written"));
-      CHECK_FALSE(Narrow(fixture.Pasteboard.Markup).contains("script"));
-      REQUIRE(fixture.Pasteboard.CustomData);
-      auto customData = PasteboardCustomData::FromSharedBuffer(*fixture.Pasteboard.CustomData);
-      CHECK(customData.Origin() == document.OriginIdentifierForPasteboard());
-      CHECK(customData.ReadStringInCustomData(u8"application/x-custom") == u8"custom");
-
-      // The data can't be used once the event is over.
-      CHECK(clipboardData->Types(document).empty());
-    }
 
     SECTION("An uncancelled copy copies the selection, whatever its listeners wrote")
     {
@@ -452,34 +412,6 @@ namespace krys::web::tests
       CHECK(fixture.Pasteboard.Text == u8"quick");
     }
 
-    SECTION("Paste listeners read the clipboard")
-    {
-      fixture.Pasteboard.Text = u8"pasted";
-      fixture.Pasteboard.Markup = u8"<i>pasted</i>";
-      List<DOMString> types;
-      DOMString text;
-      DOMString markup;
-      ListenWith(fixture, event_names::Paste,
-                 [&](Event &event)
-                 {
-                   auto *clipboardData = Downcast<ClipboardEvent>(event).ClipboardData();
-                   REQUIRE(clipboardData);
-                   CHECK_FALSE(clipboardData->CanWriteData());
-                   types = clipboardData->Types(document);
-                   text = clipboardData->GetData(document, u8"text");
-                   markup = clipboardData->GetData(document, u8"text/html");
-                   event.PreventDefault();
-                 });
-      fixture.SetCaret(fixture.TextIn(u8"e"), 1);
-      editor.Paste();
-      CHECK(types == List<DOMString> {u8"text/plain", u8"text/html"});
-      CHECK(text == u8"pasted");
-      // Markup from another application is sanitised: parsed apart, and serialised with its styles inlined.
-      CHECK(Narrow(markup).starts_with("<i style=\""));
-      CHECK(Narrow(markup).ends_with("\">pasted</i>"));
-      CHECK(Narrow(fixture.InnerHTML(root)) == "abc");
-    }
-
     SECTION("Rich text is pasted as markup")
     {
       fixture.Pasteboard.Text = u8"bold";
@@ -487,39 +419,6 @@ namespace krys::web::tests
       fixture.SetCaret(fixture.TextIn(u8"e"), 1);
       editor.Paste();
       CHECK(Narrow(fixture.InnerHTML(root)) == "a<b>bold</b>bc");
-    }
-
-    SECTION("A page reads back the custom types it copied, and other pages don't")
-    {
-      ListenWith(fixture, event_names::Copy,
-                 [&](Event &event)
-                 {
-                   auto *clipboardData = Downcast<ClipboardEvent>(event).ClipboardData();
-                   clipboardData->SetData(document, u8"application/x-custom", u8"custom");
-                   event.PreventDefault();
-                 });
-      DOMString custom;
-      List<DOMString> types;
-      ListenWith(fixture, event_names::Paste,
-                 [&](Event &event)
-                 {
-                   auto *clipboardData = Downcast<ClipboardEvent>(event).ClipboardData();
-                   types = clipboardData->Types(document);
-                   custom = clipboardData->GetData(document, u8"application/x-custom");
-                 });
-      fixture.Select(fixture.TextIn(u8"p"), 4, 9);
-      editor.Copy();
-      fixture.SetCaret(fixture.TextIn(u8"e"), 1);
-      editor.Paste();
-      CHECK(types == List<DOMString> {u8"application/x-custom"});
-      CHECK(custom == u8"custom");
-
-      EditorFixture other(u8"<div contenteditable>x</div>");
-      auto otherData = DataTransfer::CreateForCopyAndPaste(*other.Document, DataTransfer::StoreMode::Readonly,
-                                                           Pasteboard::CreateForCopyAndPaste());
-      other.Pasteboard.CustomData = fixture.Pasteboard.CustomData;
-      CHECK(otherData->Types(*other.Document).empty());
-      CHECK(otherData->GetData(*other.Document, u8"application/x-custom").empty());
     }
 
     SECTION("Pastes' input events carry what's pasted, except in text fields")
@@ -542,22 +441,6 @@ namespace krys::web::tests
       CHECK_FALSE(dataTransfer->CanWriteData());
     }
 
-    SECTION("Files on the clipboard are given to paste listeners")
-    {
-      fixture.Pasteboard.FilePaths = {u8"C:\\files\\notes.txt"};
-      utf8_string name;
-      ListenWith(fixture, event_names::Paste,
-                 [&](Event &event)
-                 {
-                   auto &files = Downcast<ClipboardEvent>(event).ClipboardData()->Files(document);
-                   REQUIRE(files.Length() == 1);
-                   name = files.Item(0)->Name();
-                   event.PreventDefault();
-                 });
-      fixture.SetCaret(fixture.TextIn(u8"e"), 1);
-      editor.Paste();
-      CHECK(name == u8"notes.txt");
-    }
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: input events in text fields have no data transfer",

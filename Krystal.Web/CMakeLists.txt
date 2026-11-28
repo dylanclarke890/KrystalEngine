@@ -1841,8 +1841,6 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/DragAndDrop/DragEvent.hpp
   include/Krystal.Web/Html/DragAndDrop/DragItem.hpp
   include/Krystal.Web/Html/DragAndDrop/DragState.hpp
-  include/Krystal.Web/Html/DragAndDrop/PasteboardCustomData.hpp
-  include/Krystal.Web/Html/DragAndDrop/StaticPasteboard.hpp
   include/Krystal.Web/Html/Events/CommandEvent.hpp
   include/Krystal.Web/Html/Events/FormDataEvent.hpp
   include/Krystal.Web/Html/Events/PageTransitionEvent.hpp
@@ -2072,8 +2070,6 @@ set(KRYSTAL_WEB_HTML_SOURCES
   src/Html/DragAndDrop/DataTransferItemList.cpp
   src/Html/DragAndDrop/DragController.cpp
   src/Html/DragAndDrop/DragEvent.cpp
-  src/Html/DragAndDrop/PasteboardCustomData.cpp
-  src/Html/DragAndDrop/StaticPasteboard.cpp
   src/Html/Events/CommandEvent.cpp
   src/Html/Events/FormDataEvent.cpp
   src/Html/Events/PageTransitionEvent.cpp
@@ -2620,8 +2616,10 @@ set(KRYSTAL_WEB_PLATFORM_HEADERS
   include/Krystal.Web/Platform/Pasteboard/DragData.hpp
   include/Krystal.Web/Platform/Pasteboard/DragImage.hpp
   include/Krystal.Web/Platform/Pasteboard/Pasteboard.hpp
+  include/Krystal.Web/Platform/Pasteboard/PasteboardCustomData.hpp
   include/Krystal.Web/Platform/Pasteboard/PasteboardStrategy.hpp
   include/Krystal.Web/Platform/Pasteboard/SelectionData.hpp
+  include/Krystal.Web/Platform/Pasteboard/StaticPasteboard.hpp
   include/Krystal.Web/Platform/PathStrokeStrategy.hpp
   include/Krystal.Web/Platform/PlatformStrategies.hpp
   include/Krystal.Web/Platform/Scrolling/ScrollableArea.hpp
@@ -2644,7 +2642,9 @@ set(KRYSTAL_WEB_PLATFORM_SOURCES
   src/Platform/Pasteboard/DragData.cpp
   src/Platform/Pasteboard/DragImage.cpp
   src/Platform/Pasteboard/Pasteboard.cpp
+  src/Platform/Pasteboard/PasteboardCustomData.cpp
   src/Platform/Pasteboard/SelectionData.cpp
+  src/Platform/Pasteboard/StaticPasteboard.cpp
   src/Platform/PlatformStrategies.cpp
   src/Platform/Scrolling/ScrollableArea.cpp
   src/Platform/Scrolling/ScrollAnimator.cpp

@@ -139,16 +139,6 @@ namespace krys::web
     CopyAction,
   };
 
-  enum class ClipboardEventKind : uint8
-  {
-    Copy,
-    CopyFont,
-    Cut,
-    Paste,
-    PasteAsPlainText,
-    PasteFont,
-  };
-
   /// @brief A document's editor: the commands that act on its selection (moving and extending it, selecting
   /// and copying), the keys bound to them, the clipboard, and the text an input method composes.
   // FIXME: Editing commands (typing, deleting, cutting, pasting, styling, undo and redo), the typing style,
@@ -573,11 +563,6 @@ namespace krys::web
     void CancelCompositionAndNotifyClient() noexcept;
 
     KRYS_NODISCARD utf8_string SelectedText(TextIteratorBehaviors behaviors) const noexcept;
-
-    /// @brief Fires the clipboard event for @p kind at @p target, with clipboard data for it; true (and
-    /// nothing fired) without a target.
-    /// @return Whether the action's default steps run.
-    bool DispatchClipboardEvent(RefPtr<Element> target, ClipboardEventKind kind) noexcept;
 
     KRYS_NODISCARD RefPtr<Element> FindEventTargetFromSelection() const noexcept;
 

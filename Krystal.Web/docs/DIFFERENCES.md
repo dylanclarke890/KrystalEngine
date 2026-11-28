@@ -310,6 +310,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - `selectstart` fires as in Chrome and WebKit: at the pressed node on each mouse press that starts or extends a selection, even over a range (so twice for a double click), at the caret when the keyboard turns it into a range, and for select all; never for script. The Selection API fires it at the new range's start, only when the selection was empty or collapsed.
 - `selectionchange` is scheduled only when the selection's boundary points or direction change, and not for a range outside the document before and after, as in Chrome: setting the selection it already has, or a range's boundary point to where it is, isn't a change. The Selection API schedules one whenever the selection gets a new range or its range's boundary points are set.
 - `Selection.modify()` keeps the anchor where it is, as in WebKit, so the direction is where the focus ends up from it; the Selection API sets the direction to the movement's first. The frame's selection resolves `"left"` and `"right"` by the text's direction where it moves.
+- A clipboard event fires at the element where the selection starts, or the body if there's no selection, whether or not the selection is editable and whatever has focus, as in Chrome (`ClipboardAlgorithms::FireClipboardEvent`). The Clipboard API fires it at the focused node outside an editable context.
 
 ### From Chrome
 

@@ -56,7 +56,6 @@
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Web/Editing/WritingDirection.hpp"
 #include "Krystal.Web/Html/DragAndDrop/DataTransfer.hpp"
-#include "Krystal.Web/Html/DragAndDrop/StaticPasteboard.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLEmbedElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLImageElement.hpp"
@@ -87,21 +86,6 @@ namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD utf8_stringview EventNameForClipboardEvent(ClipboardEventKind kind) noexcept
-    {
-      switch (kind)
-      {
-        case ClipboardEventKind::Copy:
-        case ClipboardEventKind::CopyFont:         return event_names::Copy;
-        case ClipboardEventKind::Cut:              return event_names::Cut;
-        case ClipboardEventKind::Paste:
-        case ClipboardEventKind::PasteAsPlainText:
-        case ClipboardEventKind::PasteFont:        return event_names::Paste;
-      }
-      krys_debug_assert(false);
-      return {};
-    }
-
     KRYS_NODISCARD Maybe<DOMString> InputEventDataForEditingStyleAndAction(const css::StyleProperties *style,
                                                                            EditAction action) noexcept
     {
@@ -201,35 +185,6 @@ namespace krys::web
       }
       return data;
     }
-
-    KRYS_NODISCARD Ref<DataTransfer> CreateDataTransferForClipboardEvent(Document &document,
-                                                                         ClipboardEventKind kind) noexcept
-    {
-      using StoreMode = DataTransfer::StoreMode;
-      switch (kind)
-      {
-        case ClipboardEventKind::Copy:
-        case ClipboardEventKind::CopyFont:
-        case ClipboardEventKind::Cut:
-          return DataTransfer::CreateForCopyAndPaste(document, StoreMode::ReadWrite,
-                                                     CreateUnique<StaticPasteboard>());
-        case ClipboardEventKind::PasteAsPlainText:
-        {
-          auto plainTextType = u8"text/plain";
-          auto plainText = Pasteboard::CreateForCopyAndPaste()->ReadString(plainTextType);
-          auto pasteboard = CreateUnique<StaticPasteboard>();
-          pasteboard->WriteString(plainTextType, plainText);
-          return DataTransfer::CreateForCopyAndPaste(document, StoreMode::Readonly, krys::move(pasteboard));
-        }
-        case ClipboardEventKind::Paste:
-        case ClipboardEventKind::PasteFont:
-          return DataTransfer::CreateForCopyAndPaste(document, StoreMode::Readonly,
-                                                     Pasteboard::CreateForCopyAndPaste());
-      }
-      krys_debug_assert(false);
-      return DataTransfer::CreateForCopyAndPaste(document, StoreMode::Invalid,
-                                                 CreateUnique<StaticPasteboard>());
-    }
   }
 
   Editor::Editor(Document &document) noexcept : _document(document)
@@ -272,18 +227,6 @@ namespace krys::web
     }
   }
 
-  bool Editor::DispatchClipboardEvent(RefPtr<Element> target, ClipboardEventKind kind) noexcept
-  {
-    if (!target)
-    {
-      return true;
-    }
-
-    auto clipboardData = CreateDataTransferForClipboardEvent(target->NodeDocument(), kind);
-    return ClipboardAlgorithms::FireClipboardEvent(DOMStringAtom(EventNameForClipboardEvent(kind)), *target,
-                                                   *clipboardData);
-  }
-
   bool Editor::CanCut() const noexcept
   {
     return CanCopy() && CanDelete();
@@ -309,7 +252,7 @@ namespace krys::web
       return false;
     }
 
-    return !DispatchClipboardEvent(FindEventTargetFromSelection(), ClipboardEventKind::Copy);
+    return !ClipboardAlgorithms::FireClipboardEvent(_document, ClipboardEventKind::Copy);
   }
 
   bool Editor::TryDHTMLCut() noexcept
@@ -319,7 +262,7 @@ namespace krys::web
       return false;
     }
 
-    return !DispatchClipboardEvent(FindEventTargetFromSelection(), ClipboardEventKind::Cut);
+    return !ClipboardAlgorithms::FireClipboardEvent(_document, ClipboardEventKind::Cut);
   }
 
   RefPtr<Element> Editor::FindEventTargetFrom(const VisibleSelection &selection) const noexcept
@@ -385,7 +328,7 @@ namespace krys::web
     bool oldPasting =
       std::exchange(_pastingFromMenuOrKeyBinding, fromMenuOrKeyBinding == FromMenuOrKeyBinding::Yes);
 
-    if (DispatchClipboardEvent(FindEventTargetFromSelection(), ClipboardEventKind::Paste) && CanPaste())
+    if (ClipboardAlgorithms::FireClipboardEvent(_document, ClipboardEventKind::Paste) && CanPaste())
     {
       if (_document.Selection().Selection().IsContentRichlyEditable())
       {
@@ -405,7 +348,7 @@ namespace krys::web
     bool oldPasting =
       std::exchange(_pastingFromMenuOrKeyBinding, fromMenuOrKeyBinding == FromMenuOrKeyBinding::Yes);
 
-    if (DispatchClipboardEvent(FindEventTargetFromSelection(), ClipboardEventKind::PasteAsPlainText)
+    if (ClipboardAlgorithms::FireClipboardEvent(_document, ClipboardEventKind::PasteAsPlainText)
         && CanPaste())
     {
       PasteAsPlainTextWithPasteboard(*Pasteboard::CreateForCopyAndPaste());
