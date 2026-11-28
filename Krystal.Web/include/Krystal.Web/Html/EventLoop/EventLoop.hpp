@@ -44,7 +44,7 @@ namespace krys::web::html
     KRYS_NON_COPY_MOVABLE(EventLoop);
 
   public:
-    using Steps = Func<void()>;
+    using Steps = MoveOnlyFunc<void()>;
 
   private:
     /// @see https://html.spec.whatwg.org/multipage/webappapis.html#concept-task

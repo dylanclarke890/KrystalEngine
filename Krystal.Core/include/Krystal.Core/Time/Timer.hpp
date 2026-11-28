@@ -102,10 +102,10 @@ namespace krys
   class Timer final : public TimerBase
   {
   private:
-    Func<void()> _function;
+    MoveOnlyFunc<void()> _function;
 
   public:
-    explicit Timer(Func<void()> &&function) noexcept : _function(krys::move(function))
+    explicit Timer(MoveOnlyFunc<void()> &&function) noexcept : _function(krys::move(function))
     {
     }
 
