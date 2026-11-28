@@ -78,6 +78,9 @@ NAMED_SPECS = {
                           ("https://w3c.github.io/selection-api/", "https://www.w3.org/TR/selection-api/"),
                           rendered_url="https://www.w3.org/publications/spec-generator/?type=respec&url="
                                        "https://w3c.github.io/selection-api/"),
+    "clipboard-apis": Spec("clipboard-apis", "Clipboard API and events", "https://w3c.github.io/clipboard-apis/",
+                           REPO_ROOT / "Krystal.Web/docs/specs/CLIPBOARD-APIS.md",
+                           ("https://w3c.github.io/clipboard-apis/", "https://www.w3.org/TR/clipboard-apis/")),
 }
 
 
@@ -91,7 +94,7 @@ def GetSpec(name: str) -> Spec:
         return Spec(name, name, f"https://drafts.csswg.org/{name}/", REPO_ROOT / f"Krystal.Web/docs/specs/css/{name}.md",
                     (f"https://drafts.csswg.org/{name}/", f"https://drafts.csswg.org/{unversioned}/",
                      f"https://www.w3.org/TR/{name}/", f"https://www.w3.org/TR/{unversioned}/"))
-    raise SystemExit(f"Unknown specification {name!r}: use dom, infra, html, selection-api or a CSS module's short name.")
+    raise SystemExit(f"Unknown specification {name!r}: use dom, infra, html, selection-api, clipboard-apis or a CSS module's short name.")
 
 
 def AllSpecs() -> list[Spec]:
@@ -361,6 +364,11 @@ def Extract(root: Node) -> list[Section]:
         if node.tag == "dfn" and node.attrs.get("id"):
             last_definition = node.attrs["id"]
             sections[-1].definitions.append(node.attrs["id"])
+        if node.tag == "ol" and not inside_steps and algorithm_div is not None and node.parent is algorithm_div:
+            algorithm = HeadedAlgorithm(node, sections[-1])
+            if algorithm:
+                sections[-1].algorithms.append(algorithm)
+                algorithm_div = None
         is_div = node.tag == "div" and ("algorithm" in node.Classes() or "data-algorithm" in node.attrs)
         outer_div = algorithm_div
         if is_div:
@@ -376,6 +384,31 @@ def Extract(root: Node) -> list[Section]:
     for child in root.Elements():
         Visit(child)
     return [section for section in sections if section.anchor or section.algorithms]
+
+
+def HeadedAlgorithm(steps: Node, section: Section) -> Algorithm | None:
+    """The steps of an algorithm div that's headed by its own section, as Bikeshed's appendix algorithms are:
+    `<div class=algorithm><h3 id=...>name</h3><dl><dt>Input<dd>...</dl><ol>...`, introduced by its inputs and
+    outputs."""
+    div = steps.parent
+    heading = next((child for child in div.Elements() if re.fullmatch(r"h[2-6]", child.tag)), None)
+    if heading is None or SectionAnchor(heading) != section.anchor:
+        return None
+    parts = []
+    for child in div.Elements():
+        if child.tag == "dl":
+            term = ""
+            for item in child.Elements():
+                if item.tag == "dt":
+                    term = Collapse(Text(item))
+                elif item.tag == "dd":
+                    parts.append(f"{term}: {Collapse(Text(item))}")
+    intro = "; ".join(parts) or section.title
+    # The heading defines the algorithm, as in `<h3 id=to-fire-a-clipboard-event><dfn id=fire-a-clipboard-event>`.
+    dfn = next((child for child in Descendants(heading, stop=set()) if child.tag == "dfn" and child.attrs.get("id")),
+               None)
+    anchor = dfn.attrs["id"] if dfn is not None else section.anchor
+    return Algorithm(anchor, HeadingText(heading), Shorten(intro, MAX_INTRO), Steps(steps))
 
 
 def SectionAnchor(heading: Node) -> str:
@@ -690,7 +723,7 @@ def Generate(spec: Spec, source: str | None, fragment_links: str | None = None) 
 
 def Main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("specs", nargs="+", help="dom, infra, html, selection-api, or a CSS module's short name")
+    parser.add_argument("specs", nargs="+", help="dom, infra, html, selection-api, clipboard-apis, or a CSS module's short name")
     parser.add_argument("--html", help="a saved copy of the specification to read instead of fetching it")
     parser.add_argument("--fragment-links", help="a saved copy of HTML's multipage/fragment-links.json")
     args = parser.parse_args()
