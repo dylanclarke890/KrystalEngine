@@ -34,7 +34,7 @@ namespace krys::web::css::tests
     }
 
     // A number calc() that needs conversion data (its leaf is an em length).
-    Ref<calc::Value> CreateEmCalc()
+    Ref<calc::Value> CreateEmNumberCalc()
     {
       return calc::Value::Create(Category::Number, All,
                                  calc::Tree {.Root = calc::CreateNumeric(1.0, UnitType::em),
@@ -302,7 +302,7 @@ namespace krys::web::css::tests
 
     SECTION("Components that need conversion data")
     {
-      ModernRGB absolute {{Number<> {CreateEmCalc()}, Number<> {0.0}, Number<> {0.0}, null}};
+      ModernRGB absolute {{Number<> {CreateEmNumberCalc()}, Number<> {0.0}, Number<> {0.0}, null}};
       CHECK(ComponentsRequireConversionData<RGBFunctionModernAbsolute>(absolute.Components));
       CHECK(ComponentsContainsUnevaluatedCalc<RGBFunctionModernAbsolute>(absolute.Components));
 
@@ -485,7 +485,7 @@ namespace krys::web::css::tests
 
   TEST_CASE("Computed style dependencies and child visitation", "[CSS][Color]")
   {
-    Color color {ModernRGB {{Number<> {CreateEmCalc()}, Number<> {0.0}, Number<> {0.0}, null}}};
+    Color color {ModernRGB {{Number<> {CreateEmNumberCalc()}, Number<> {0.0}, Number<> {0.0}, null}}};
     auto dependencies =
       CollectComputedStyleDependencies(Color {LightDarkColor {color, ColorKeyword(ValueId::Red)}});
     CHECK(std::ranges::find(dependencies.Properties, PropertyId::FontSize) != dependencies.Properties.end());

@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CSSOMTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSGroupingRule.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSKeyframeRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSKeyframesRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSScopeRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleRule.hpp"
