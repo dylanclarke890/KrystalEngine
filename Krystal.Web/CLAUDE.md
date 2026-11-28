@@ -20,6 +20,8 @@ Krystal.Web is the engine's web engine: the DOM, HTML and CSS for declaring, cha
   - Tag the tests that cover an algorithm with `[<spec>:<anchor>]` (`[dom:concept-node-pre-insert]`). Existing tests for it move into the test file matching the file that implements it (pre-insert's into `tests/Dom/Trees/MutationAlgorithms.cpp`), named after the algorithm and behaviour.
   - Sections without algorithms (such as Trees) still get reviewed: check their definitions against the code, note where they live in `>` lines under the status, and tag their tests with the definition's or section's anchor.
   - Tick it and set the section's status with `python Krystal.Web/tools/spec_status.py <spec> --tick <section anchor> --note "..."`.
+  - A checklist records the version of the specification it was generated from. Regenerating it unticks each algorithm whose text changed since (`> changed since`), notes each that's gone (`> removed since`), and sets their sections' status to `outdated (...)`: review those sections again, and ticking them clears the notes.
+  - After changing how `spec_checklist.py` reads specifications, regenerate every checklist with `--rebaseline` in the same commit, so the next regeneration flags only the specifications' changes.
 
 ## Gotchas
 

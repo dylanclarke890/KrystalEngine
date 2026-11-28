@@ -534,6 +534,11 @@ def Keys(anchors):
         yield anchor if counts[anchor] == 1 else f"{anchor}~{counts[anchor]}"
 
 
+# The header line naming the version of the specification a checklist was generated from.
+GENERATED_LINE = re.compile(r"^Generated from <[^>]+> \(([^)]*)\)")
+# What regenerating writes under an algorithm or section that changed since it was reviewed; ticking removes it.
+CHANGED_NOTE = "> changed since"
+REMOVED_NOTE = "> removed since"
 ALGORITHM_LINE = re.compile(r"^- \[([ xX])\] \[.*?\]\(.*?#([^)\s]+)\)")
 DEFAULT_STATUS = "Status: unreviewed"
 DEFINITIONS_PREFIX = "<!-- definitions:"
@@ -545,6 +550,13 @@ class Kept:
     checked: dict[str, bool]
     notes: dict[str, list[str]]
     section_notes: dict[str, list[str]]
+    # Each algorithm's text as last generated (its line after the checkbox, and its steps), to flag a change.
+    texts: dict[str, str] = dataclasses.field(default_factory=dict)
+    # Each algorithm's name, and the algorithms each section had, to flag one that's gone.
+    names: dict[str, str] = dataclasses.field(default_factory=dict)
+    section_algorithms: dict[str, list[str]] = dataclasses.field(default_factory=dict)
+    # The version of the specification the checklist was generated from.
+    version: str = ""
 
 
 def ReadKept(path: pathlib.Path) -> Kept:
@@ -554,6 +566,11 @@ def ReadKept(path: pathlib.Path) -> Kept:
     section = None
     algorithm = None
     lines = path.read_text(encoding="utf-8-sig").splitlines()
+    if len(lines) > 2 and (match := GENERATED_LINE.match(lines[2])):
+        kept.version = match.group(1)
+    elif len(lines) > 2 and (match := re.match(r"^Generated from <[^>]+> on ([\d-]+)", lines[2])):
+        # A checklist from before versions were recorded: the version of its day.
+        kept.version = f"the {match.group(1)} checklist"
     keys = Keys(DecodeAnchor(match.group(2)) for line in lines if (match := ALGORITHM_LINE.match(line)))
     for line in lines:
         if match := SECTION_HEADING.match(line):
@@ -563,8 +580,14 @@ def ReadKept(path: pathlib.Path) -> Kept:
         elif match := ALGORITHM_LINE.match(line):
             algorithm = next(keys)
             kept.checked[algorithm] = match.group(1) != " "
+            kept.texts[algorithm] = line[len("- [ ] "):]
+            kept.names[algorithm] = re.match(r"\[(.*?)\]\(", line[len("- [ ] "):]).group(1)
+            if section is not None:
+                kept.section_algorithms.setdefault(section, []).append(algorithm)
         elif algorithm and line.startswith("  >"):
             kept.notes.setdefault(algorithm, []).append(line)
+        elif algorithm and line.startswith("  ") and line.lstrip().startswith("- "):
+            kept.texts[algorithm] += "\n" + line
         elif section is not None and not algorithm and line.startswith(">"):
             kept.section_notes.setdefault(section, []).append(line)
         elif line.startswith("#"):
@@ -578,16 +601,24 @@ def WriteSteps(lines: list[str], steps: list[Step], indent: int):
         WriteSteps(lines, step.children, indent + 1)
 
 
+def Outdated(status: str) -> str:
+    """@p status, marked outdated if it says the section was reviewed or is in review."""
+    value = status.removeprefix("Status:").strip()
+    if value.startswith(("reviewed", "in review")):
+        return f"Status: outdated ({value.replace('(', '').replace(')', '')})"
+    return status
+
+
 def Render(spec: Spec, sections: list[Section], kept: Kept, page: str | None = None,
-           fragment_links: dict[str, str] | None = None) -> str:
+           fragment_links: dict[str, str] | None = None, version: str = "", flag: bool = True) -> str:
     total = sum(len(section.algorithms) for section in sections)
     title = f"{spec.title} review checklist" + (f": {sections[0].title}" if page else "")
     status = f"`python Krystal.Web/tools/spec_status.py {spec.name}{' ' + page if page else ''}`"
     lines = [
         f"# {title}",
         "",
-        f"Generated from <{spec.url}> on {datetime.date.today().isoformat()} by `Krystal.Web/tools/spec_checklist.py`: "
-        f"{total} algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each "
+        f"Generated from <{spec.url}> ({version or 'version unknown'}) on {datetime.date.today().isoformat()} by "
+        f"`Krystal.Web/tools/spec_checklist.py`: {total} algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each "
         f"algorithm's checkbox and the `>` notes under it. {status} reports where each algorithm is implemented and "
         "tested.",
         "",
@@ -599,8 +630,11 @@ def Render(spec: Spec, sections: list[Section], kept: Kept, page: str | None = N
         "algorithms still has definitions and requirements to check against the code: note where they live in `>` "
         "lines under its status, and tag their tests with the definition's or the section's anchor.",
         "",
-        "Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is "
-        "ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. "
+        "Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a "
+        "section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with "
+        "a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed "
+        "again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` "
+        "note. "
         f"`python Krystal.Web/tools/spec_status.py {spec.name} --tick <section anchor>` ticks a section's algorithms and sets its "
         "status.",
     ]
@@ -613,22 +647,50 @@ def Render(spec: Spec, sections: list[Section], kept: Kept, page: str | None = N
         anchor_page = (fragment_links or {}).get(anchor, page) or "index"
         return f"{spec.url}multipage/{anchor_page}.html#{EncodeAnchor(anchor)}"
 
-    keys = Keys(algorithm.anchor for section in sections for algorithm in section.algorithms)
+    since = kept.version or "the last checklist"
+    keys = list(Keys(algorithm.anchor for section in sections for algorithm in section.algorithms))
+    present = set(keys)
+    remaining = iter(keys)
     for section in sections:
+        rendered = []
+        changed = False
+        for algorithm in section.algorithms:
+            key = next(remaining)
+            heading = f"[{algorithm.name}]({Link(algorithm.anchor)}) — {algorithm.intro}"
+            steps = []
+            WriteSteps(steps, algorithm.steps, 1)
+            text = "\n".join([heading, *steps])
+            notes = list(kept.notes.get(key, []))
+            checked = kept.checked.get(key, False)
+            if not flag:
+                pass
+            elif key not in kept.texts:
+                # A new algorithm: only a change if the checklist existed before.
+                changed = changed or bool(kept.texts)
+            elif kept.texts[key] != text:
+                changed = True
+                checked = False
+                if not any(note.startswith("  " + CHANGED_NOTE) for note in notes):
+                    notes.append(f"  {CHANGED_NOTE} {since}: review it again.")
+            rendered += ["", f"- [{'x' if checked else ' '}] {heading}", *notes, *steps]
+        section_notes = list(kept.section_notes.get(section.anchor, []))
+        for key in kept.section_algorithms.get(section.anchor, []) if flag else []:
+            if key not in present:
+                changed = True
+                note = f"{REMOVED_NOTE} {since}: {kept.names.get(key, key)} (#{key})."
+                if note not in section_notes:
+                    section_notes.append(note)
+        status = kept.statuses.get(section.anchor, DEFAULT_STATUS)
+        if changed:
+            status = Outdated(status)
         lines += ["", f"{'#' * section.depth} [{section.title}]({Link(section.anchor)})", ""]
-        lines.append(kept.statuses.get(section.anchor, DEFAULT_STATUS))
-        lines += kept.section_notes.get(section.anchor, [])
+        lines.append(status)
+        lines += section_notes
         algorithm_anchors = {algorithm.anchor for algorithm in section.algorithms}
         definitions = [anchor for anchor in section.definitions if anchor not in algorithm_anchors]
         if definitions:
             lines.append(f"{DEFINITIONS_PREFIX} {' '.join(definitions)} -->")
-        for algorithm in section.algorithms:
-            key = next(keys)
-            box = "x" if kept.checked.get(key) else " "
-            lines += ["", f"- [{box}] [{algorithm.name}]({Link(algorithm.anchor)}) — "
-                          f"{algorithm.intro}"]
-            lines += kept.notes.get(key, [])
-            WriteSteps(lines, algorithm.steps, 1)
+        lines += rendered
     return "\n".join(lines) + "\n"
 
 
@@ -636,6 +698,24 @@ def Fetch(url: str) -> str:
     request = urllib.request.Request(url, headers={"User-Agent": "KrystalEngine spec_checklist"})
     with urllib.request.urlopen(request) as response:
         return response.read().decode("utf-8")
+
+
+def Version(spec: Spec, markup: str) -> str:
+    """The version of @p spec that @p markup is: a WHATWG standard's commit snapshot, a ReSpec draft's latest commit
+    (its rendering is dated the day it's rendered), or a Bikeshed draft's date."""
+    if match := re.search(r"commit-snapshots/([0-9a-f]{40})/", markup):
+        return f"{spec.url}commit-snapshots/{match.group(1)}/"
+    if spec.rendered_url and (repo := re.fullmatch(r"https://([\w-]+)\.github\.io/([\w-]+)/", spec.url)):
+        try:
+            commits = json.loads(Fetch(f"https://api.github.com/repos/{repo.group(1)}/{repo.group(2)}/commits?per_page=1"))
+            sha = commits[0]["sha"]
+            date = commits[0]["commit"]["committer"]["date"][:10]
+            return f"https://github.com/{repo.group(1)}/{repo.group(2)}/tree/{sha}, {date}"
+        except (OSError, ValueError, KeyError, IndexError):
+            return ""
+    if match := re.search(r'<time class="dt-updated" datetime="([\d-]+)"', markup):
+        return f"the {match.group(1)} draft"
+    return ""
 
 
 def Relative(path: pathlib.Path) -> str:
@@ -654,6 +734,10 @@ def MergeKept(paths) -> Kept:
         merged.checked.update(kept.checked)
         merged.notes.update(kept.notes)
         merged.section_notes.update(kept.section_notes)
+        merged.texts.update(kept.texts)
+        merged.names.update(kept.names)
+        merged.section_algorithms.update(kept.section_algorithms)
+        merged.version = merged.version or kept.version
     return merged
 
 
@@ -669,7 +753,8 @@ def Pages(sections: list[Section], fragment_links: dict[str, str]) -> dict[str, 
     return pages
 
 
-def GeneratePaged(spec: Spec, sections: list[Section], fragment_links_source: str | None) -> None:
+def GeneratePaged(spec: Spec, sections: list[Section], fragment_links_source: str | None, version: str,
+                  flag: bool) -> None:
     if fragment_links_source:
         links = json.loads(pathlib.Path(fragment_links_source).read_text(encoding="utf-8"))
     else:
@@ -682,7 +767,7 @@ def GeneratePaged(spec: Spec, sections: list[Section], fragment_links_source: st
     rows = []
     for page, page_sections in pages.items():
         path = spec.page_dir / f"{page}.md"
-        path.write_text(Render(spec, page_sections, kept, page, links), encoding="utf-8-sig", newline="\n")
+        path.write_text(Render(spec, page_sections, kept, page, links, version, flag), encoding="utf-8-sig", newline="\n")
         count = sum(len(section.algorithms) for section in page_sections)
         rows.append(f"| [{page_sections[0].title}]({spec.name}/{page}.md) | {len(page_sections)} | {count} |")
     for path in existing:
@@ -692,8 +777,8 @@ def GeneratePaged(spec: Spec, sections: list[Section], fragment_links_source: st
     lines = [
         f"# {spec.title} review checklists",
         "",
-        f"Generated from <{spec.url}> on {datetime.date.today().isoformat()} by `Krystal.Web/tools/spec_checklist.py`: "
-        f"{total} algorithms in {len(pages)} checklists, one per page of the multipage edition. Each is reviewed as "
+        f"Generated from <{spec.url}> ({version or 'version unknown'}) on {datetime.date.today().isoformat()} by "
+        f"`Krystal.Web/tools/spec_checklist.py`: {total} algorithms in {len(pages)} checklists, one per page of the multipage edition. Each is reviewed as "
         f"the DOM checklist is. `python Krystal.Web/tools/spec_status.py {spec.name}` reports each page's progress, and "
         f"`python Krystal.Web/tools/spec_status.py {spec.name} <page>` each of its sections'.",
         "",
@@ -705,18 +790,19 @@ def GeneratePaged(spec: Spec, sections: list[Section], fragment_links_source: st
     print(f"{Relative(spec.output)}: {len(pages)} pages, {len(sections)} sections, {total} algorithms")
 
 
-def Generate(spec: Spec, source: str | None, fragment_links: str | None = None) -> None:
+def Generate(spec: Spec, source: str | None, fragment_links: str | None = None, flag: bool = True) -> None:
     markup = pathlib.Path(source).read_text(encoding="utf-8") if source else Fetch(spec.rendered_url or spec.url)
     builder = TreeBuilder()
     builder.feed(markup)
     builder.close()
     sections = Extract(builder.root)
+    version = Version(spec, markup)
     if spec.paged:
-        GeneratePaged(spec, sections, fragment_links)
+        GeneratePaged(spec, sections, fragment_links, version, flag)
         return
     kept = ReadKept(spec.output)
     spec.output.parent.mkdir(parents=True, exist_ok=True)
-    spec.output.write_text(Render(spec, sections, kept), encoding="utf-8-sig", newline="\n")
+    spec.output.write_text(Render(spec, sections, kept, version=version, flag=flag), encoding="utf-8-sig", newline="\n")
     total = sum(len(section.algorithms) for section in sections)
     print(f"{Relative(spec.output)}: {len(sections)} sections, {total} algorithms")
 
@@ -726,11 +812,14 @@ def Main() -> None:
     parser.add_argument("specs", nargs="+", help="dom, infra, html, selection-api, clipboard-apis, or a CSS module's short name")
     parser.add_argument("--html", help="a saved copy of the specification to read instead of fetching it")
     parser.add_argument("--fragment-links", help="a saved copy of HTML's multipage/fragment-links.json")
+    parser.add_argument("--rebaseline", action="store_true",
+                        help="after changing how this tool reads specifications: regenerate without flagging what "
+                             "changed, since the specification didn't")
     args = parser.parse_args()
     if args.html and len(args.specs) != 1:
         raise SystemExit("--html takes one specification")
     for name in args.specs:
-        Generate(GetSpec(name), args.html, args.fragment_links)
+        Generate(GetSpec(name), args.html, args.fragment_links, not args.rebaseline)
 
 
 if __name__ == "__main__":

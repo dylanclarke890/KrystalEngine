@@ -209,6 +209,14 @@ def Tick(spec, anchor: str, status: str | None, notes: list[str]) -> None:
                  and spec_checklist.DecodeAnchor(match.group(1)) == anchor)
     end = next((i for i in range(start + 1, len(lines)) if spec_checklist.SECTION_HEADING.match(lines[i])),
                len(lines))
+    # Reviewing it again settles what regenerating flagged as changed or gone.
+    flags = ("  " + spec_checklist.CHANGED_NOTE, spec_checklist.REMOVED_NOTE)
+    section_lines = [line for line in lines[start:end] if not line.startswith(flags)]
+    cleared = (end - start) - len(section_lines)
+    lines[start:end] = section_lines
+    end = start + len(section_lines)
+    if cleared:
+        print(f"cleared {cleared} changed or removed notes")
     ticked = 0
     for i in range(start, end):
         if lines[i].startswith("- [ ] "):
