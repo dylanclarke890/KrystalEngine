@@ -1,10 +1,10 @@
 ﻿# geometry-1 review checklist
 
-Generated from <https://drafts.csswg.org/geometry-1/> on 2026-11-25 by `Krystal.Web/tools/spec_checklist.py`: 67 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py geometry-1` reports where each algorithm is implemented and tested.
+Generated from <https://drafts.csswg.org/geometry-1/> (the 2026-11-10 draft) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 92 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py geometry-1` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[geometry-1:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py geometry-1 --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py geometry-1 --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ## [Abstract](https://drafts.csswg.org/geometry-1/#abstract)
 
@@ -295,13 +295,189 @@ Status: reviewed (2026-11-25)
 
 Status: reviewed (2026-11-25)
 > Code: DOMMatrixReadOnly.cpp, each on a clone (CloneAsDOMMatrix). Fixed in this review: setMatrixValue() was on DOMMatrixReadOnly, so a read-only matrix could be changed; it's now DOMMatrix's, returning the matrix. The stringifier's link was stale.
-<!-- definitions: dom-dommatrixreadonly-translate dom-dommatrixreadonly-scale dom-dommatrixreadonly-scalenonuniform dom-dommatrixreadonly-scale3d dom-dommatrixreadonly-rotate dom-dommatrixreadonly-rotatefromvector dom-dommatrixreadonly-rotateaxisangle dom-dommatrixreadonly-skewx dom-dommatrixreadonly-skewy dom-dommatrixreadonly-multiply dom-dommatrixreadonly-flipx dom-dommatrixreadonly-flipy dom-dommatrixreadonly-inverse dom-dommatrixreadonly-transformpoint dom-dommatrixreadonly-tofloat32array dom-dommatrixreadonly-tofloat64array dommatrixreadonly-stringification-behavior -->
+<!-- definitions: dom-dommatrixreadonly-scalenonuniform dom-dommatrixreadonly-transformpoint dom-dommatrixreadonly-tofloat32array dom-dommatrixreadonly-tofloat64array -->
+
+- [ ] [DOMMatrixReadOnly.translate(tx, ty, tz)](https://drafts.csswg.org/geometry-1/#dom-dommatrixreadonly-translate) — translate(tx, ty, tz)
+  - 1. Let result be the resulting matrix initialized to the values of the current matrix.
+  - 2. Perform a translateSelf() transformation on result with the arguments tx, ty, tz.
+  - 3. Return result.
+
+- [ ] [DOMMatrixReadOnly.scale(scaleX, scaleY, scaleZ, originX, originY, originZ)](https://drafts.csswg.org/geometry-1/#dom-dommatrixreadonly-scale) — scale(scaleX, scaleY, scaleZ, originX, originY, originZ)
+  - 1. If scaleY is missing, set scaleY to the value of scaleX.
+  - 2. Let result be the resulting matrix initialized to the values of the current matrix.
+  - 3. Perform a scaleSelf() transformation on result with the arguments scaleX, scaleY, scaleZ, originX, originY, originZ.
+  - 4. Return result.
+
+- [ ] [DOMMatrixReadOnly.scale3d(scale, originX, originY, originZ)](https://drafts.csswg.org/geometry-1/#dom-dommatrixreadonly-scale3d) — scale3d(scale, originX, originY, originZ)
+  - 1. Let result be the resulting matrix initialized to the values of the current matrix.
+  - 2. Perform a scale3dSelf() transformation on result with the arguments scale, originX, originY, originZ.
+  - 3. Return result.
+
+- [ ] [DOMMatrixReadOnly.rotate(rotX, rotY, rotZ)](https://drafts.csswg.org/geometry-1/#dom-dommatrixreadonly-rotate) — rotate(rotX, rotY, rotZ)
+  - 1. Let result be the resulting matrix initialized to the values of the current matrix.
+  - 2. Perform a rotateSelf() transformation on result with the arguments rotX, rotY, rotZ.
+  - 3. Return result.
+
+- [ ] [DOMMatrixReadOnly.rotateFromVector(x, y)](https://drafts.csswg.org/geometry-1/#dom-dommatrixreadonly-rotatefromvector) — rotateFromVector(x, y)
+  - 1. Let result be the resulting matrix initialized to the values of the current matrix.
+  - 2. Perform a rotateFromVectorSelf() transformation on result with the arguments x, y.
+  - 3. Return result.
+
+- [ ] [DOMMatrixReadOnly.rotateAxisAngle(x, y, z, angle)](https://drafts.csswg.org/geometry-1/#dom-dommatrixreadonly-rotateaxisangle) — rotateAxisAngle(x, y, z, angle)
+  - 1. Let result be the resulting matrix initialized to the values of the current matrix.
+  - 2. Perform a rotateAxisAngleSelf() transformation on result with the arguments x, y, z, angle.
+  - 3. Return result.
+
+- [ ] [DOMMatrixReadOnly.skewX(sx)](https://drafts.csswg.org/geometry-1/#dom-dommatrixreadonly-skewx) — skewX(sx)
+  - 1. Let result be the resulting matrix initialized to the values of the current matrix.
+  - 2. Perform a skewXSelf() transformation on result with the argument sx.
+  - 3. Return result.
+
+- [ ] [DOMMatrixReadOnly.skewY(sy)](https://drafts.csswg.org/geometry-1/#dom-dommatrixreadonly-skewy) — skewY(sy)
+  - 1. Let result be the resulting matrix initialized to the values of the current matrix.
+  - 2. Perform a skewYSelf() transformation on result with the argument sy.
+  - 3. Return result.
+
+- [ ] [DOMMatrixReadOnly.multiply(other)](https://drafts.csswg.org/geometry-1/#dom-dommatrixreadonly-multiply) — multiply(other)
+  - 1. Let result be the resulting matrix initialized to the values of the current matrix.
+  - 2. Perform a multiplySelf() transformation on result with the argument other.
+  - 3. Return result.
+
+- [ ] [DOMMatrixReadOnly.flipX()](https://drafts.csswg.org/geometry-1/#dom-dommatrixreadonly-flipx) — flipX()
+  - 1. Let result be the resulting matrix initialized to the values of the current matrix.
+  - 2. Post-multiply result with new DOMMatrix([-1, 0, 0, 1, 0, 0]).
+  - 3. Return result.
+
+- [ ] [DOMMatrixReadOnly.flipY()](https://drafts.csswg.org/geometry-1/#dom-dommatrixreadonly-flipy) — flipY()
+  - 1. Let result be the resulting matrix initialized to the values of the current matrix.
+  - 2. Post-multiply result with new DOMMatrix([1, 0, 0, -1, 0, 0]).
+  - 3. Return result.
+
+- [ ] [DOMMatrixReadOnly.inverse()](https://drafts.csswg.org/geometry-1/#dom-dommatrixreadonly-inverse) — inverse()
+  - 1. Let result be the resulting matrix initialized to the values of the current matrix.
+  - 2. Perform a invertSelf() transformation on result.
+  - 3. Return result.
+
+- [ ] [stringification behavior (DOMMatrixReadOnly)](https://drafts.csswg.org/geometry-1/#dommatrixreadonly-stringification-behavior) — stringification behavior
+  - 1. If one or more of m11 element through m44 element are a non-finite value, then throw an "InvalidStateError" DOMException.
+  - 2. Let string be the empty string.
+  - 3. If is 2D is true, then:
+    - 3a. Append "matrix(" to string.
+    - 3b. Append ! ToString(m11 element) to string.
+    - 3c. Append ", " to string.
+    - 3d. Append ! ToString(m12 element) to string.
+    - 3e. Append ", " to string.
+    - 3f. Append ! ToString(m21 element) to string.
+    - 3g. Append ", " to string.
+    - 3h. Append ! ToString(m22 element) to string.
+    - 3i. Append ", " to string.
+    - 3j. Append ! ToString(m41 element) to string.
+    - 3k. Append ", " to string.
+    - 3l. Append ! ToString(m42 element) to string.
+    - 3m. Append ")" to string.
+  - 4. Otherwise:
+    - 4a. Append "matrix3d(" to string.
+    - 4b. Append ! ToString(m11 element) to string.
+    - 4c. Append ", " to string.
+    - 4d. Append ! ToString(m12 element) to string.
+    - 4e. Append ", " to string.
+    - 4f. Append ! ToString(m13 element) to string.
+    - 4g. Append ", " to string.
+    - 4h. Append ! ToString(m14 element) to string.
+    - 4i. Append ", " to string.
+    - 4j. Append ! ToString(m21 element) to string.
+    - 4k. Append ", " to string.
+    - 4l. Append ! ToString(m22 element) to string.
+    - 4m. Append ", " to string.
+    - 4n. Append ! ToString(m23 element) to string.
+    - 4o. Append ", " to string.
+    - 4p. Append ! ToString(m24 element) to string.
+    - 4q. Append ", " to string.
+    - 4r. Append ! ToString(m41 element) to string.
+    - 4s. Append ", " to string.
+    - 4t. Append ! ToString(m42 element) to string.
+    - 4u. Append ", " to string.
+    - 4v. Append ! ToString(m43 element) to string.
+    - 4w. Append ", " to string.
+    - 4x. Append ! ToString(m44 element) to string.
+    - 4y. Append ")" to string.
+  - 5. Return string.
 
 ### [6.6. Mutable transformation methods](https://drafts.csswg.org/geometry-1/#mutable-transformation-methods)
 
 Status: reviewed (2026-11-25)
 > Code: DOMMatrix.cpp. scaleSelf() and scale3dSelf() translate with translateSelf(), so a z origin makes the matrix 3D as the spec's steps do.
-<!-- definitions: dom-dommatrix-multiplyself dom-dommatrix-premultiplyself dom-dommatrix-translateself dom-dommatrix-scaleself dom-dommatrix-scale3dself dom-dommatrix-rotateself dom-dommatrix-rotatefromvectorself dom-dommatrix-rotateaxisangleself dom-dommatrix-skewxself dom-dommatrix-skewyself dom-dommatrix-invertself dom-dommatrix-setmatrixvalue -->
+
+- [ ] [DOMMatrix.multiplySelf(other)](https://drafts.csswg.org/geometry-1/#dom-dommatrix-multiplyself) — multiplySelf(other)
+  - 1. Let otherObject be the result of invoking create a DOMMatrix from the dictionary other.
+  - 2. The otherObject matrix gets post-multiplied to the current matrix.
+  - 3. If is 2D of otherObject is false, set is 2D of the current matrix to false.
+  - 4. Return the current matrix.
+
+- [ ] [DOMMatrix.preMultiplySelf(other)](https://drafts.csswg.org/geometry-1/#dom-dommatrix-premultiplyself) — preMultiplySelf(other)
+  - 1. Let otherObject be the result of invoking create a DOMMatrix from the dictionary other.
+  - 2. The otherObject matrix gets pre-multiplied to the current matrix.
+  - 3. If is 2D of otherObject is false, set is 2D of the current matrix to false.
+  - 4. Return the current matrix.
+
+- [ ] [DOMMatrix.translateSelf(tx, ty, tz)](https://drafts.csswg.org/geometry-1/#dom-dommatrix-translateself) — translateSelf(tx, ty, tz)
+  - 1. Post-multiply a translation transformation on the current matrix. The 3D translation matrix is described in CSS Transforms. [CSS3-TRANSFORMS]
+  - 2. If tz is specified and not 0 or -0, set is 2D of the current matrix to false.
+  - 3. Return the current matrix.
+
+- [ ] [DOMMatrix.scaleSelf(scaleX, scaleY, scaleZ, originX, originY, originZ)](https://drafts.csswg.org/geometry-1/#dom-dommatrix-scaleself) — scaleSelf(scaleX, scaleY, scaleZ, originX, originY, originZ)
+  - 1. Perform a translateSelf() transformation on the current matrix with the arguments originX, originY, originZ.
+  - 2. If scaleY is missing, set scaleY to the value of scaleX.
+  - 3. Post-multiply a non-uniform scale transformation on the current matrix. The 3D scale matrix is described in CSS Transforms with sx = scaleX, sy = scaleY and sz = scaleZ. [CSS3-TRANSFORMS]
+  - 4. Negate originX, originY and originZ.
+  - 5. Perform a translateSelf() transformation on the current matrix with the arguments originX, originY, originZ.
+  - 6. If scaleZ is not 1, set is 2D of the current matrix to false.
+  - 7. Return the current matrix.
+
+- [ ] [DOMMatrix.scale3dSelf(scale, originX, originY, originZ)](https://drafts.csswg.org/geometry-1/#dom-dommatrix-scale3dself) — scale3dSelf(scale, originX, originY, originZ)
+  - 1. Apply a translateSelf() transformation to the current matrix with the arguments originX, originY, originZ.
+  - 2. Post-multiply a uniform 3D scale transformation (m11 = m22 = m33 = scale) on the current matrix. The 3D scale matrix is described in CSS Transforms with sx = sy = sz = scale. [CSS3-TRANSFORMS]
+  - 3. Apply a translateSelf() transformation to the current matrix with the arguments -originX, -originY, -originZ.
+  - 4. If scale is not 1, set is 2D of the current matrix to false.
+  - 5. Return the current matrix.
+
+- [ ] [DOMMatrix.rotateSelf(rotX, rotY, rotZ)](https://drafts.csswg.org/geometry-1/#dom-dommatrix-rotateself) — rotateSelf(rotX, rotY, rotZ)
+  - 1. If rotY and rotZ are both missing, set rotZ to the value of rotX and set rotX and rotY to 0.
+  - 2. If rotY is still missing, set rotY to 0.
+  - 3. If rotZ is still missing, set rotZ to 0.
+  - 4. If rotX or rotY are not 0 or -0, set is 2D of the current matrix to false.
+  - 5. Post-multiply a rotation transformation on the current matrix around the vector 0, 0, 1 by the specified rotation rotZ in degrees. The 3D rotation matrix is described in CSS Transforms with alpha = rotZ in degrees. [CSS3-TRANSFORMS]
+  - 6. Post-multiply a rotation transformation on the current matrix around the vector 0, 1, 0 by the specified rotation rotY in degrees. The 3D rotation matrix is described in CSS Transforms with alpha = rotY in degrees. [CSS3-TRANSFORMS]
+  - 7. Post-multiply a rotation transformation on the current matrix around the vector 1, 0, 0 by the specified rotation rotX in degrees. The 3D rotation matrix is described in CSS Transforms with alpha = rotX in degrees. [CSS3-TRANSFORMS]
+  - 8. Return the current matrix.
+
+- [ ] [DOMMatrix.rotateFromVectorSelf(x, y)](https://drafts.csswg.org/geometry-1/#dom-dommatrix-rotatefromvectorself) — rotateFromVectorSelf(x, y)
+  - 1. Post-multiply a rotation transformation on the current matrix. The rotation angle is determined by the angle between the vector (1,0)T and (x,y)T in the clockwise direction. If x and y should both be 0 or -0, the angle is specified as 0. The 2D rotation matrix is described in CSS Transforms where alpha is the angle between the vector (1,0)T and (x,y)T in degrees. [CSS3-TRANSFORMS]
+  - 2. Return the current matrix.
+
+- [ ] [DOMMatrix.rotateAxisAngleSelf(x, y, z, angle)](https://drafts.csswg.org/geometry-1/#dom-dommatrix-rotateaxisangleself) — rotateAxisAngleSelf(x, y, z, angle)
+  - 1. Post-multiply a rotation transformation on the current matrix around the specified vector x, y, z by the specified rotation angle in degrees. The 3D rotation matrix is described in CSS Transforms with alpha = angle in degrees. [CSS3-TRANSFORMS]
+  - 2. If x or y are not 0 or -0, set is 2D of the current matrix to false.
+  - 3. Return the current matrix.
+
+- [ ] [DOMMatrix.skewXSelf(sx)](https://drafts.csswg.org/geometry-1/#dom-dommatrix-skewxself) — skewXSelf(sx)
+  - 1. Post-multiply a skewX transformation on the current matrix by the specified angle sx in degrees. The 2D skewX matrix is described in CSS Transforms with alpha = sx in degrees. [CSS3-TRANSFORMS]
+  - 2. Return the current matrix.
+
+- [ ] [DOMMatrix.skewYSelf(sy)](https://drafts.csswg.org/geometry-1/#dom-dommatrix-skewyself) — skewYSelf(sy)
+  - 1. Post-multiply a skewX transformation on the current matrix by the specified angle sy in degrees. The 2D skewY matrix is described in CSS Transforms with beta = sy in degrees. [CSS3-TRANSFORMS]
+  - 2. Return the current matrix.
+
+- [ ] [DOMMatrix.invertSelf()](https://drafts.csswg.org/geometry-1/#dom-dommatrix-invertself) — invertSelf()
+  - 1. Invert the current matrix.
+  - 2. If the current matrix is not invertible set all attributes to NaN and set is 2D to false.
+  - 3. Return the current matrix.
+
+- [ ] [DOMMatrix.setMatrixValue(transformList)](https://drafts.csswg.org/geometry-1/#dom-dommatrix-setmatrixvalue) — setMatrixValue(transformList)
+  - 1. Parse transformList into an abstract matrix, and let matrix and 2dTransform be the result. If the result is failure, then throw a "SyntaxError" DOMException.
+  - 2. Set is 2D to the value of 2dTransform.
+  - 3. Set m11 element through m44 element to the element values of matrix in column-major order.
+  - 4. Return the current matrix.
 
 ## [7. Structured serialization](https://drafts.csswg.org/geometry-1/#structured-serialization)
 

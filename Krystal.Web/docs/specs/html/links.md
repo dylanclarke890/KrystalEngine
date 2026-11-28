@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 4.6 Links
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 56 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html links` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 55 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html links` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ### [4.6 Links](https://html.spec.whatwg.org/multipage/links.html#links)
 
@@ -46,14 +46,14 @@ Status: reviewed (2026-11-01)
 <!-- definitions: hyperlink-element concept-hyperlink-url-set update-href attr-hyperlink-hreflang attr-hyperlink-type -->
 
 - [x] [A hyperlink element has the following extract an origin steps](https://html.spec.whatwg.org/multipage/links.html#concept-hyperlink-url) — A hyperlink element has the following extract an origin steps:
+  > n/a: there are no origins.
   - 1. If this's url is null, then return null.
   - 2. Return this's url's origin.
-  > n/a: there are no origins.
 
 - [x] [reinitialize url](https://html.spec.whatwg.org/multipage/links.html#reinitialise-url) — A hyperlink element has an associated reinitialize url algorithm, which runs these steps:
+  > `FullUrl` parses `href` each time; with no blob URL store, a blob URL needs nothing kept.
   - 1. If the element's url is non-null, its scheme is "blob", and it has an opaque path, then terminate these steps.
   - 2. Set the url.
-  > `FullUrl` parses `href` each time; with no blob URL store, a blob URL needs nothing kept.
 
 - [x] [HyperlinkElementUtils.origin](https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-origin) — The origin getter steps are:
   - 1. Reinitialize url.
@@ -187,8 +187,9 @@ Status: reviewed (2026-11-01)
 
 #### [4.6.4 API for a and area elements](https://html.spec.whatwg.org/multipage/links.html#api-for-a-and-area-elements)
 
-Status: reviewed (2026-11-01)
+Status: outdated (reviewed 2026-11-01)
 > `href` is reflected as a URL (`ReflectUrl`), and the url is computed when it's needed. There are no speculative loads.
+> removed since the 2026-10-31 checklist: The following attribute change steps, given element, localName, oldValue, value… (#dom-hyperlink-href~2).
 
 - [x] [HTMLHyperlinkElementUtils.href](https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-href) — The href getter steps are:
   - 1. Reinitialize url.
@@ -198,31 +199,30 @@ Status: reviewed (2026-11-01)
   - 5. Return url, serialized.
 
 - [x] [The HTML element insertion steps for a and area elements, given insertedNode,](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-insertion-steps) — The HTML element insertion steps for a and area elements, given insertedNode, are:
+  > n/a: no speculative loads.
   - 1. If insertedNode is not connected, then return.
   - 2. Consider speculative loads given insertedNode's node document.
-  > n/a: no speculative loads.
 
 - [x] [The HTML element removing steps for a and area elements, given removedNode, isS…](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-removing-steps) — The HTML element removing steps for a and area elements, given removedNode, isSubtreeRoot, and oldAncestor are:
+  > n/a: no speculative loads.
   - 1. If oldAncestor is not connected, then return.
   - 2. Consider speculative loads given oldAncestor's node document.
-  > n/a: no speculative loads.
 
 - [x] [The HTML element moving steps for a and area elements, given movedNode,](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-moving-steps) — The HTML element moving steps for a and area elements, given movedNode, are:
-  - 1. Consider speculative loads given movedNode's node document.
   > n/a: no speculative loads.
+  - 1. Consider speculative loads given movedNode's node document.
 
-- [x] [The following attribute change steps, given element, localName, oldValue, value…](https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-href) — The following attribute change steps, given element, localName, oldValue, value, and namespace, are used for all a and area elements:
-  - 1. If namespace is not null, then return.
-  - 2. If oldValue equals value, then return.
-  - 3. If localName is href, then set the url given element.
-  - 4. If localName is href, referrerpolicy, or rel, then consider speculative loads given element's node document.
+- [ ] [The HTML element attribute change steps for a and area elements, given element,…](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-attribute-change-steps) — The HTML element attribute change steps for a and area elements, given element, localName, oldValue, and value, are:
+  - 1. If oldValue is value, then return.
+  - 2. If localName is href, then set the url given element.
+  - 3. If localName is href, referrerpolicy, or rel, then consider speculative loads given element's node document.
 
 - [x] [The set the url algorithm for HTMLAnchorElement and HTMLAreaElement elements](https://html.spec.whatwg.org/multipage/links.html#concept-hyperlink-url-set) — The set the url algorithm for HTMLAnchorElement and HTMLAreaElement elements is as follows:
+  > `HyperlinkAlgorithms::Href`, computed when it's needed.
   - 1. Set this element's url to null.
   - 2. If this element's href content attribute is absent, then return.
   - 3. Let url be the result of encoding-parsing a URL given this element's href content attribute's value, relative to this element's node document.
   - 4. If url is not failure, then set this element's url to url.
-  > `HyperlinkAlgorithms::Href`, computed when it's needed.
 
 #### [4.6.5 Following hyperlinks](https://html.spec.whatwg.org/multipage/links.html#following-hyperlinks)
 
@@ -265,26 +265,29 @@ Status: reviewed (2026-11-01)
 Status: n/a (downloads are the host's: the `download` attribute is passed to it; see `KNOWN-ISSUES.md`)
 <!-- definitions: downloading-hyperlinksuffix downloading-userinvolvement concept-extension -->
 
-- [x] [download the hyperlink](https://html.spec.whatwg.org/multipage/links.html#downloading-hyperlinks) — To download the hyperlink created by an element subject, given an optional hyperlinkSuffix (default null) and an optional userInvolvement (default "none"):
+- [ ] [download the hyperlink](https://html.spec.whatwg.org/multipage/links.html#downloading-hyperlinks) — To download the hyperlink created by an element subject, given an optional hyperlinkSuffix (default null) and an optional userInvolvement (default "none"):
+  > n/a: the host downloads.
+  > changed since the 2026-10-31 checklist: review it again.
   - 1. If subject cannot navigate, then return.
   - 2. If subject's node document's active sandboxing flag set has the sandboxed downloads browsing context flag set, then return.
   - 3. Let urlString be the result of encoding-parsing-and-serializing a URL given subject's href attribute value, relative to subject's node document.
   - 4. If urlString is failure, then return.
   - 5. If hyperlinkSuffix is non-null, then append it to urlString.
-  - 6. If userInvolvement is not "browser UI":
-    - 6a. Assert: subject has a download attribute.
-    - 6b. Let navigation be subject's relevant global object's navigation API.
-    - 6c. Let filename be the value of subject's download attribute.
-    - 6d. Let continue be the result of firing a download request navigate event at navigation with destinationURL set to urlString, userInvolvement set to userInvolvement, sourceElement set to subject, and filename set to filename.
-    - 6e. If continue is false, then return.
-    - 6f. Inform the navigation API about aborting navigation given subject's node navigable.
-  - 7. Optionally, the user agent may return, if it believes doing so would safeguard the user from a potentially hostile download.
-  - 8. Let request be a new request whose URL is urlString, client is entry settings object, initiator is "download", destination is the empty string, and whose use-URL-credentials flag is set.
-  - 9. Fetch request, with processResponse set to the following steps given response response:
-    - 9a. Handle as a download response with subject's node navigable and null.
-  > n/a: the host downloads.
+  - 6. Let referrerPolicy be subject's hyperlink referrer policy.
+  - 7. If userInvolvement is not "browser UI":
+    - 7a. Assert: subject has a download attribute.
+    - 7b. Let navigation be subject's relevant global object's navigation API.
+    - 7c. Let filename be the value of subject's download attribute.
+    - 7d. Let continue be the result of firing a download request navigate event at navigation with destinationURL set to urlString, userInvolvement set to userInvolvement, sourceElement set to subject, and filename set to filename.
+    - 7e. If continue is false, then return.
+    - 7f. Inform the navigation API about aborting navigation given subject's node navigable.
+  - 8. Optionally, the user agent may return, if it believes doing so would safeguard the user from a potentially hostile download.
+  - 9. Let request be a new request whose URL is urlString, client is entry settings object, initiator is "download", destination is the empty string, referrer policy is referrerPolicy, and whose use-URL-credentials flag is set.
+  - 10. Fetch request, with processResponse set to the following steps given response response:
+    - 10a. Handle as a download response with subject's node navigable and null.
 
 - [x] [handle as a download](https://html.spec.whatwg.org/multipage/links.html#handle-as-a-download) — To handle as a download a response response with a navigable navigable and a navigation ID or null navigationId:
+  > n/a: the host downloads.
   - 1. Let suggestedFilename be the result of getting the suggested filename for response.
   - 2. Let download behavior be the result of WebDriver BiDi download will begin with navigable and a new WebDriver BiDi navigation status whose id is navigationId, status is "pending", url is response's URL, suggestedFilename is suggestedFilename, and downloadResponse is response.
   - 3. If download behavior is not null and download behavior's allowed is false:
@@ -297,9 +300,9 @@ Status: n/a (downloads are the host's: the `download` attribute is passed to it;
       - 5b.i. Invoke WebDriver BiDi download end with navigable and a new WebDriver BiDi navigation status whose id is navigationId, status is "canceled", url is response's URL.
       - 5b.ii. Return.
     - 5c. When the download completes successfully, invoke WebDriver BiDi download end with navigable and a new WebDriver BiDi navigation status whose id is navigationId, status is "complete", downloadedFilepath is an absolute path of the downloaded file if available, otherwise null, url is response's URL, and downloadResponse is response.
-  > n/a: the host downloads.
 
 - [x] [get the suggested filename](https://html.spec.whatwg.org/multipage/links.html#getting-the-suggested-filename) — To get the suggested filename for a response response:
+  > n/a: the host downloads.
   - 1. Let filename be the undefined value.
   - 2. If response has a `Content-Disposition` header, that header specifies the attachment disposition type, and the header includes filename information, then let filename have the value specified by the header, and jump to the step labeled sanitize below. [RFC6266]
   - 3. Let interface origin be the origin of the Document in which the download or navigate action resulting in the download was initiated, if any.
@@ -320,7 +323,6 @@ Status: n/a (downloads are the host's: the `download` attribute is passed to it;
   - 18. If claimed type and named type are the same type (i.e., the type given by response's Content-Type metadata is consistent with the type given by filename's extension), then return filename as the filename.
   - 19. If the claimed type is known, then alter filename to add an extension corresponding to claimed type. Otherwise, if named type is known to be potentially dangerous (e.g. it will be treated by the platform conventions as a native executable, shell script, HTML application, or executable-macro-capable document), then optionally alter filename to add a known-safe extension (e.g. ".txt").
   - 20. Return filename as the filename.
-  > n/a: the host downloads.
 
 #### [4.6.7 Hyperlink auditing](https://html.spec.whatwg.org/multipage/links.html#hyperlink-auditing)
 
@@ -375,6 +377,7 @@ Status: n/a (no network loads; see `KNOWN-ISSUES.md`)
 ##### [4.6.8.6 Link type "expect"](https://html.spec.whatwg.org/multipage/links.html#link-type-expect)
 
 Status: n/a (not implemented; see `KNOWN-ISSUES.md`)
+> removed since the 2026-10-31 checklist: The following attribute change steps, given element, localName, oldValue, value… (#process-internal-resource-links~2).
 
 - [x] [process internal resource link](https://html.spec.whatwg.org/multipage/links.html#process-internal-resource-link) — To process internal resource link given a link element el, run these steps:
   - 1. Let doc be el's node document.
@@ -386,11 +389,6 @@ Status: n/a (not implemented; see `KNOWN-ISSUES.md`)
 
 - [x] [process internal resource links](https://html.spec.whatwg.org/multipage/links.html#process-internal-resource-links) — To process internal resource links given a Document doc:
   - 1. For each expect link element link in doc's render-blocking element set, process link.
-
-- [x] [The following attribute change steps, given element, localName, oldValue, value…](https://html.spec.whatwg.org/multipage/links.html#process-internal-resource-links) — The following attribute change steps, given element, localName, oldValue, value, and namespace, are used to ensure expect link elements respond to dynamic id and name changes:
-  - 1. If namespace is not null, then return.
-  - 2. If element is in a stack of open elements of an HTML parser, then return.
-  - 3. If any of the following is true: localName is id; or; localName is name and element is an a element, then process internal resource links given element's node document.
 
 ##### [4.6.8.7 Link type "external"](https://html.spec.whatwg.org/multipage/links.html#link-type-external)
 
@@ -498,7 +496,8 @@ Status: n/a (author conformance)
 
 Status: n/a (no network loads; see `KNOWN-ISSUES.md`)
 
-- [x] [preconnect](https://html.spec.whatwg.org/multipage/links.html#preconnect) — To preconnect given a link processing options options:
+- [ ] [preconnect](https://html.spec.whatwg.org/multipage/links.html#preconnect) — To preconnect given a link processing options options:
+  > changed since the 2026-10-31 checklist: review it again.
   - 1. If options's href is an empty string, return.
   - 2. Let url be the result of encoding-parsing a URL given options's href, relative to options's base URL.
   - 3. If url is failure, then return.
@@ -506,7 +505,7 @@ Status: n/a (no network loads; see `KNOWN-ISSUES.md`)
   - 5. Let partitionKey be the result of determining the network partition key given options's environment.
   - 6. Let useCredentials be true.
   - 7. If options's crossorigin is Anonymous and options's origin does not have the same origin as url's origin, then set useCredentials to false.
-  - 8. The user agent should obtain a connection given partitionKey, url's origin, and useCredentials. The user agent should attempt to initiate a preconnect and perform the full connection handshake (DNS+TCP for HTTP, and DNS+TCP+TLS for HTTPS origins) whenever possible, but is allowed to elect to perform a partial handshake (DNS only for HTTP, and DNS or DNS+TCP for HTTPS origins), or skip it entirely…
+  - 8. The user agent should obtain a connection given partitionKey, url, and useCredentials. The user agent should attempt to initiate a preconnect and perform the full connection handshake (DNS+TCP for HTTP, and DNS+TCP+TLS for HTTPS origins) whenever possible, but is allowed to elect to perform a partial handshake (DNS only for HTTP, and DNS or DNS+TCP for HTTPS origins), or skip it entirely, due to…
 
 ##### [4.6.8.19 Link type "prefetch"](https://html.spec.whatwg.org/multipage/links.html#link-type-prefetch)
 
@@ -528,18 +527,17 @@ Status: n/a (no network loads; see `KNOWN-ISSUES.md`)
 Status: n/a (no network loads; see `KNOWN-ISSUES.md`)
 <!-- definitions: map-of-preloaded-resources preload-key preload-url preload-key-destination preload-mode preload-credentials-mode preload-entry preload-integrity-metadata preload-response preload-on-response-available preload-destination -->
 
-- [x] [consume a preloaded resource](https://html.spec.whatwg.org/multipage/links.html#consume-a-preloaded-resource) — To consume a preloaded resource for Window window, given a URL url, a string destination, a string mode, a string credentialsMode, a string integrityMetadata, and onResponseAvailable, which is an algorithm accepting a response:
+- [ ] [consume a preloaded resource](https://html.spec.whatwg.org/multipage/links.html#consume-a-preloaded-resource) — To consume a preloaded resource for Window window, given a URL url, a string destination, a string mode, a string credentialsMode, a string integrityMetadata, and onResponseAvailable, which is an algorithm accepting a response:
+  > changed since the 2026-10-31 checklist: review it again.
   - 1. Let key be a preload key whose URL is url, destination is destination, mode is mode, and credentials mode is credentialsMode.
   - 2. Let preloads be window's associated Document's map of preloaded resources.
   - 3. If key does not exist in preloads, then return false.
   - 4. Let entry be preloads[key].
-  - 5. Let consumerIntegrityMetadata be the result of parsing integrityMetadata.
-  - 6. Let preloadIntegrityMetadata be the result of parsing entry's integrity metadata.
-  - 7. If none of the following conditions apply: consumerIntegrityMetadata is no metadata;; consumerIntegrityMetadata is equal to preloadIntegrityMetadata; or then return false.
-  - 8. Remove preloads[key].
-  - 9. If entry's response is null, then set entry's on response available to onResponseAvailable.
-  - 10. Otherwise, call onResponseAvailable with entry's response.
-  - 11. Return true.
+  - 5. If the result of running match integrity metadata given integrityMetadata and entry's integrity metadata is false, then return false.
+  - 6. Remove preloads[key].
+  - 7. If entry's response is null, then set entry's on response available to onResponseAvailable.
+  - 8. Otherwise, call onResponseAvailable with entry's response.
+  - 9. Return true.
 
 - [x] [matches](https://html.spec.whatwg.org/multipage/links.html#match-preload-type) — For the purposes of this section, a string type matches a preload destination destination if the following algorithm returns true:
   - 1. If type is an empty string, then return true.
@@ -556,9 +554,14 @@ Status: n/a (no network loads; see `KNOWN-ISSUES.md`)
   - 1. If destination is not a preload destination, then return null.
   - 2. Return the result of translating destination.
 
-- [x] [preload](https://html.spec.whatwg.org/multipage/links.html#preload) — To preload given a link processing options options and an optional processResponse, which is an algorithm accepting a response:
+- [ ] [preload](https://html.spec.whatwg.org/multipage/links.html#preload) — To preload given a link processing options options and an optional processResponse, which is an algorithm accepting a response:
+  > changed since the 2026-10-31 checklist: review it again.
   - 1. If options's type doesn't match options's destination, then return.
-  - 2. If options's destination is "image" and options's source set is not null, then set options's href to the result of selecting an image source from options's source set.
+  - 2. If options's destination is "image" and options's source set is not null:
+    - 2a. Assert: options's document is not null.
+    - 2b. Let selected be the result of selecting an image source from a source set given options's source set and options's document.
+    - 2c. If selected is null, then return.
+    - 2d. Set options's href to selected[0].
   - 3. Let request be the result of creating a link request given options.
   - 4. If request is null, then return.
   - 5. Let unsafeEndTime be 0.

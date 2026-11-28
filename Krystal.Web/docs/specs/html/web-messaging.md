@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 9.3 Cross-document messaging
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 21 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html web-messaging` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 21 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html web-messaging` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ### [9.3 Cross-document messaging](https://html.spec.whatwg.org/multipage/web-messaging.html#web-messaging)
 
@@ -181,14 +181,15 @@ Status: n/a (not planned: no message channels or broadcast channels)
 
 - [x] [eligible for messaging](https://html.spec.whatwg.org/multipage/web-messaging.html#eligible-for-messaging) — A BroadcastChannel object is said to be eligible for messaging when its relevant global object is either:
 
-- [x] [BroadcastChannel.postMessage(message)](https://html.spec.whatwg.org/multipage/web-messaging.html#dom-broadcastchannel-postmessage) — The postMessage(message) method steps are:
+- [ ] [BroadcastChannel.postMessage(message)](https://html.spec.whatwg.org/multipage/web-messaging.html#dom-broadcastchannel-postmessage) — The postMessage(message) method steps are:
+  > changed since the 2026-10-31 checklist: review it again.
   - 1. If this is not eligible for messaging, then return.
   - 2. If this's closed flag is true, then throw an "InvalidStateError" DOMException.
   - 3. Let serialized be StructuredSerialize(message). Rethrow any exceptions.
   - 4. Let sourceOrigin be this's relevant settings object's origin.
   - 5. Let sourceStorageKey be the result of running obtain a storage key for non-storage purposes with this's relevant settings object.
   - 6. Let destinations be a list of BroadcastChannel objects that match the following criteria: They are eligible for messaging.; The result of running obtain a storage key for non-storage purposes with their relevant settings object equals sourceStorageKey.; Their channel name is this's channel name.
-  - 7. Remove source from destinations.
+  - 7. Remove this from destinations.
   - 8. Sort destinations such that all BroadcastChannel objects whose relevant agents are the same are sorted in creation order, oldest first. (This does not define a complete ordering. Within this constraint, user agents may sort the list in any implementation-defined manner.)
   - 9. For each destination in destinations, queue a global task on the DOM manipulation task source given destination's relevant global object to perform the following steps:
     - 9a. If destination's closed flag is true, then abort these steps.

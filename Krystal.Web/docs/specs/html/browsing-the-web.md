@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 7.4 Navigation and session history
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 64 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html browsing-the-web` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 64 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html browsing-the-web` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ### [7.4 Navigation and session history](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigation-and-session-history)
 
@@ -28,7 +28,7 @@ Status: reviewed (2026-11-01)
 
 Status: reviewed (2026-11-01)
 > The document state is spread over the `HistoryItem` (the document sequence number, the target name is the frame's) and the `DocumentLoader` (the request). There are no origins, policy containers or reload pending flags.
-<!-- definitions: document-state-2 document-state-document document-state-history-policy-container document-state-request-referrer document-state-request-referrer-policy document-state-initiator-origin document-state-origin document-state-about-base-url document-state-nested-histories document-state-resource document-state-reload-pending document-state-ever-populated document-state-nav-target-name document-state-not-restored-reasons post-resource post-resource-request-body post-resource-request-content-type nested-history nested-history-id nested-history-entries latest-entry -->
+<!-- definitions: document-state-2 document-state-document document-state-history-policy-container document-state-request-referrer document-state-request-referrer-policy document-state-initiator-origin document-state-origin document-state-about-base-url document-state-nested-histories document-state-resource document-state-reload-pending document-state-ever-populated document-state-created-via-cross-origin-redirects document-state-nav-target-name document-state-not-restored-reasons post-resource post-resource-request-body post-resource-request-content-type nested-history nested-history-id nested-history-entries latest-entry -->
 
 ##### [7.4.1.3 Centralized modifications of session history](https://html.spec.whatwg.org/multipage/browsing-the-web.html#centralized-modifications-of-session-history)
 
@@ -260,31 +260,32 @@ Status: n/a (no JavaScript)
   - 12. Let historyEntry be a new session history entry, with URLentryToReplace's URLdocument statedocumentState
   - 13. Append session history traversal steps to targetNavigable's traversable navigable to finalize a cross-document navigation with targetNavigable, historyHandling, userInvolvement, and historyEntry.
 
-- [x] [evaluate a javascript: URL](https://html.spec.whatwg.org/multipage/browsing-the-web.html#evaluate-a-javascript:-url) — To evaluate a javascript: URL given a navigable targetNavigable, a URL url, an origin newDocumentOrigin, a user navigation involvement userInvolvement, and a navigation ID navigationId:
-  - 1. Let urlString be the result of running the URL serializer on url.
-  - 2. Let encodedScriptSource be the result of removing the leading "javascript:" from urlString.
-  - 3. Let scriptSource be the UTF-8 decoding of the percent-decoding of encodedScriptSource.
-  - 4. Let settings be targetNavigable's active document's relevant settings object.
-  - 5. Let baseURL be settings's API base URL.
-  - 6. Let script be the result of creating a classic script given scriptSource, settings, baseURL, and the default script fetch options.
-  - 7. Let evaluationStatus be the result of running the classic script script.
-  - 8. Let result be null.
-  - 9. If evaluationStatus is a normal completion, and evaluationStatus.[[Value]] is a String, then set result to evaluationStatus.[[Value]].
-  - 10. Otherwise, return null.
-  - 11. Let response be a new response with URLtargetNavigable's active document's URLheader list« (`Content-Type`, `text/html;charset=utf-8`) »bodythe UTF-8 encoding of result, as a body
-  - 12. Let policyContainer be targetNavigable's active document's policy container.
-  - 13. Let finalSandboxFlags be policyContainer's CSP list's CSP-derived sandboxing flags.
-  - 14. Let coop be targetNavigable's active document's opener policy.
-  - 15. Let coopEnforcementResult be a new opener policy enforcement result with urlurloriginnewDocumentOriginopener policycoop
-  - 16. Let navigationParams be a new navigation params, with idnavigationIdnavigabletargetNavigablerequestnull responseresponsefetch controllernullcommit early hintsnullCOOP enforcement resultcoopEnforcementResultreserved environmentnulloriginnewDocumentOriginpolicy containerpolicyContainerfinal sandboxing flag setfinalSandboxFlagsiframe element referrer policytargetSnapshotParams's iframe element refer…
-  - 17. Return the result of loading an HTML document given navigationParams.
+- [ ] [evaluate a javascript: URL](https://html.spec.whatwg.org/multipage/browsing-the-web.html#evaluate-a-javascript:-url) — To evaluate a javascript: URL given a navigable targetNavigable, a URL url, an origin newDocumentOrigin, a user navigation involvement userInvolvement, and a navigation ID navigationId:
+  > changed since the 2026-10-31 checklist: review it again.
+  - 1. Let encodedScriptSource be the result of running the URL serializer on url with exclude scheme set to true.
+  - 2. Let scriptSource be the UTF-8 decoding of the percent-decoding of encodedScriptSource.
+  - 3. Let settings be targetNavigable's active document's relevant settings object.
+  - 4. Let baseURL be settings's API base URL.
+  - 5. Let script be the result of creating a classic script given scriptSource, settings, baseURL, and the default script fetch options.
+  - 6. Let evaluationStatus be the result of running the classic script script.
+  - 7. Let result be null.
+  - 8. If evaluationStatus is a normal completion, and evaluationStatus.[[Value]] is a String, then set result to evaluationStatus.[[Value]].
+  - 9. Otherwise, return null.
+  - 10. Let response be a new response with URLtargetNavigable's active document's URLheader list« (`Content-Type`, `text/html;charset=utf-8`) »bodythe UTF-8 encoding of result, as a body
+  - 11. Let policyContainer be targetNavigable's active document's policy container.
+  - 12. Let finalSandboxFlags be policyContainer's CSP list's CSP-derived sandboxing flags.
+  - 13. Let coop be targetNavigable's active document's opener policy.
+  - 14. Let coopEnforcementResult be a new opener policy enforcement result with urlurloriginnewDocumentOriginopener policycoop
+  - 15. Let navigationParams be a new navigation params, with idnavigationIdnavigabletargetNavigablerequestnull responseresponsefetch controllernullcommit early hintsnullCOOP enforcement resultcoopEnforcementResultreserved environmentnulloriginnewDocumentOriginpolicy containerpolicyContainerfinal sandboxing flag setfinalSandboxFlagsiframe element referrer policytargetSnapshotParams's iframe element refer…
+  - 16. Return the result of loading an HTML document given navigationParams.
 
 ###### [7.4.2.3.3 Fragment navigations](https://html.spec.whatwg.org/multipage/browsing-the-web.html#scroll-to-fragid)
 
-Status: reviewed (2026-11-01)
+Status: outdated (reviewed 2026-11-01)
 > `FrameLoader::LoadInSameDocument`: navigate fires first (`DispatchNavigateEvent`), then the URL and entry change, popstate and hashchange are fired (see `DIFFERENCES.md`) and the fragment is scrolled to.
 
-- [x] [navigate to a fragment](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigate-fragid) — To navigate to a fragment given a navigable navigable, a URL url, a history handling behavior historyHandling, a user navigation involvement userInvolvement, an Element-or-null sourceElement, a serialized state-or-null navigationAPIState, and a navigation ID navigationId:
+- [ ] [navigate to a fragment](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigate-fragid) — To navigate to a fragment given a navigable navigable, a URL url, a history handling behavior historyHandling, a user navigation involvement userInvolvement, an Element-or-null sourceElement, a serialized state-or-null navigationAPIState, and a navigation ID navigationId:
+  > changed since the 2026-10-31 checklist: review it again.
   - 1. Let navigation be navigable's active window's navigation API.
   - 2. Let destinationNavigationAPIState be navigable's active session history entry's navigation API state.
   - 3. If navigationAPIState is not null, then set destinationNavigationAPIState to navigationAPIState.
@@ -304,7 +305,7 @@ Status: reviewed (2026-11-01)
     - 12c. Set scriptHistoryLength to scriptHistoryIndex + 1.
   - 13. Set navigable's active document's URL to url.
   - 14. Set navigable's active session history entry to historyEntry.
-  - 15. Update document for history step application given navigable's active document, historyEntry, true, scriptHistoryIndex, scriptHistoryLength, and historyHandling.
+  - 15. Update document for history step application given navigable's active document, historyEntry, true, scriptHistoryLength, scriptHistoryIndex, and historyHandling.
   - 16. Scroll to the fragment given navigable's active document.
   - 17. Let traversable be navigable's traversable navigable.
   - 18. Append the following session history synchronous navigation steps involving navigable to traversable:
@@ -485,11 +486,12 @@ Status: reviewed (2026-11-01)
 
 #### [7.4.5 Populating a session history entry](https://html.spec.whatwg.org/multipage/browsing-the-web.html#populating-a-session-history-entry)
 
-Status: reviewed (2026-11-01)
+Status: outdated (reviewed 2026-11-01)
 > `DocumentLoader` loads the document from the loader strategy (or a `data:` URL, or the host's markup); there's no fetching, `srcdoc` documents or non-HTML documents (see `KNOWN-ISSUES.md`).
 <!-- definitions: attempt-to-populate-allow-post attempt-to-populate-completion-steps explicitly-supported-xml-mime-type explicitly-supported-json-mime-type -->
 
-- [x] [attempt to populate the history entry's document](https://html.spec.whatwg.org/multipage/browsing-the-web.html#attempt-to-populate-the-history-entry's-document) — To attempt to populate the history entry's document for a session history entry entry, given a navigable navigable, a NavigationTimingType navTimingType, a source snapshot params sourceSnapshotParams, a target snapshot params targetSnapshotParams, a user navigation involvement userInvolvement, an o…
+- [ ] [attempt to populate the history entry's document](https://html.spec.whatwg.org/multipage/browsing-the-web.html#attempt-to-populate-the-history-entry's-document) — To attempt to populate the history entry's document for a session history entry entry, given a navigable navigable, a NavigationTimingType navTimingType, a source snapshot params sourceSnapshotParams, a target snapshot params targetSnapshotParams, a user navigation involvement userInvolvement, an o…
+  > changed since the 2026-10-31 checklist: review it again.
   - 1. Assert: this is running in parallel.
   - 2. Assert: if navigationParams is non-null, then navigationParams's response is non-null.
   - 3. Let documentResource be entry's document state's resource.
@@ -520,15 +522,16 @@ Status: reviewed (2026-11-01)
     - 5f. Otherwise, if navigationParams's response's status is not 204 and is not 205, then set entry's document state's document to the result of loading a document given navigationParams, sourceSnapshotParams, and entry's document state's initiator origin.
     - 5g. If entry's document state's document is not null:
       - 5g.i. Set entry's document state's ever populated to true.
-      - 5g.ii. If saveExtraDocumentState is true:
-        - 5g.ii.A. Let document be entry's document state's document.
-        - 5g.ii.B. Set entry's document state's origin to document's origin.
-        - 5g.ii.C. If document's URL requires storing the policy container in history:
-          - 5g.ii.C.1. Assert: navigationParams is a navigation params (i.e., neither null nor a non-fetch scheme navigation params).
-          - 5g.ii.C.2. Set entry's document state's history policy container to navigationParams's policy container.
-      - 5g.iii. If entry's document state's request referrer is "client", and navigationParams is a navigation params (i.e., neither null nor a non-fetch scheme navigation params):
-        - 5g.iii.A. Assert: navigationParams's request is not null.
-        - 5g.iii.B. Set entry's document state's request referrer to navigationParams's request's referrer.
+      - 5g.ii. If entry's document state's document's was created via cross-origin redirects is true, then set entry's document state's was created via cross-origin redirects to true.
+      - 5g.iii. If saveExtraDocumentState is true:
+        - 5g.iii.A. Let document be entry's document state's document.
+        - 5g.iii.B. Set entry's document state's origin to document's origin.
+        - 5g.iii.C. If document's URL requires storing the policy container in history:
+          - 5g.iii.C.1. Assert: navigationParams is a navigation params (i.e., neither null nor a non-fetch scheme navigation params).
+          - 5g.iii.C.2. Set entry's document state's history policy container to navigationParams's policy container.
+      - 5g.iv. If entry's document state's request referrer is "client", and navigationParams is a navigation params (i.e., neither null nor a non-fetch scheme navigation params):
+        - 5g.iv.A. Assert: navigationParams's request is not null.
+        - 5g.iv.B. Set entry's document state's request referrer to navigationParams's request's referrer.
     - 5h. Run completionSteps.
 
 - [x] [create navigation params from a srcdoc resource](https://html.spec.whatwg.org/multipage/browsing-the-web.html#create-navigation-params-from-a-srcdoc-resource) — To create navigation params from a srcdoc resource given a session history entry entry, a navigable navigable, a target snapshot params targetSnapshotParams, a user navigation involvement userInvolvement, a navigation ID-or-null navigationId, and a NavigationTimingType navTimingType:
@@ -633,7 +636,7 @@ Status: reviewed (2026-11-01)
 
 ##### [7.4.6.1 Updating the traversable](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable)
 
-Status: reviewed (2026-11-01)
+Status: outdated (reviewed 2026-11-01)
 > Follows upstream's `FrameLoader` and `HistoryController` rather than these steps (see `DIFFERENCES.md`). There's no `pageswap` (see `DIFFERENCES.md`).
 <!-- definitions: changing-navigable-continuation-state changing-nav-continuation-displayed-document changing-nav-continuation-target-entry changing-nav-continuation-navigable changing-nav-continuation-update-only -->
 
@@ -653,7 +656,8 @@ Status: reviewed (2026-11-01)
 
 - [x] [resume applying the traverse history step](https://html.spec.whatwg.org/multipage/browsing-the-web.html#resume-applying-the-traverse-history-step) — To resume applying the traverse history step given a non-negative integer step, a traversable navigable traversable, and user navigation involvement userInvolvement, apply step to traversable given false, null, null, userInvolvement, and "traverse".
 
-- [x] [apply the history step](https://html.spec.whatwg.org/multipage/browsing-the-web.html#apply-the-history-step) — To apply the history step given a non-negative integer step to a traversable navigable traversable, with boolean checkForCancelation, source snapshot params-or-null sourceSnapshotParams, navigable-or-null initiatorToCheck, user navigation involvement userInvolvement, and NavigationType-or-null navi…
+- [ ] [apply the history step](https://html.spec.whatwg.org/multipage/browsing-the-web.html#apply-the-history-step) — To apply the history step given a non-negative integer step to a traversable navigable traversable, with boolean checkForCancelation, source snapshot params-or-null sourceSnapshotParams, navigable-or-null initiatorToCheck, user navigation involvement userInvolvement, and NavigationType-or-null navi…
+  > changed since the 2026-10-31 checklist: review it again.
   - 1. Assert: This is running within traversable's session history traversal queue.
   - 2. Let targetStep be the result of getting the used step given traversable and step.
   - 3. If initiatorToCheck is not null:
@@ -716,19 +720,21 @@ Status: reviewed (2026-11-01)
     - 14g. Let (scriptHistoryLength, scriptHistoryIndex) be the result of getting the history object length and index given traversable and targetStep.
     - 14h. Append navigable to navigablesThatMustWaitBeforeHandlingSyncNavigation.
     - 14i. Let entriesForNavigationAPI be the result of getting session history entries for the navigation API given navigable and targetStep.
-    - 14j. If changingNavigableContinuation's update-only is true, or targetEntry's document is displayedDocument:
-      - 14j.i. Set navigable's ongoing navigation to null.
-      - 14j.ii. Queue a global task on the navigation and traversal task source given navigable's active window to perform afterPotentialUnloads.
-    - 14k. Otherwise:
-      - 14k.i. Assert: navigationType is not null.
-      - 14k.ii. Deactivate displayedDocument, given userInvolvement, targetEntry, navigationType, and afterPotentialUnloads.
-    - 14l. In both cases, let afterPotentialUnloads be the following steps:
-      - 14l.i. Let previousEntry be navigable's active session history entry.
-      - 14l.ii. If changingNavigableContinuation's update-only is false, then activate history entry targetEntry for navigable.
-      - 14l.iii. Let updateDocument be an algorithm step which performs update document for history step application given targetEntry's document, targetEntry, changingNavigableContinuation's update-only, scriptHistoryLength, scriptHistoryIndex, navigationType, entriesForNavigationAPI, and previousEntry.
-      - 14l.iv. If targetEntry's document is equal to displayedDocument, then perform updateDocument.
-      - 14l.v. Otherwise, queue a global task on the navigation and traversal task source given targetEntry's document's relevant global object to perform updateDocument.
-      - 14l.vi. Increment completedChangeJobs.
+    - 14j. Let stickyActivationToCarryOver be false.
+    - 14k. If changingNavigableContinuation's update-only is true, or targetEntry's document is displayedDocument:
+      - 14k.i. Set navigable's ongoing navigation to null.
+      - 14k.ii. Queue a global task on the navigation and traversal task source given navigable's active window to perform afterPotentialUnloads.
+    - 14l. Otherwise:
+      - 14l.i. Assert: navigationType is not null.
+      - 14l.ii. If all of the following are true: displayedDocument's relevant global object has sticky activation;; displayedDocument's origin is same origin with targetEntry's document's origin;; targetEntry's document's was created via cross-origin redirects is false; and; navigationType is "reload", or both of the following are true: targetEntry's document state's initiator origin is not null and is same ori…
+      - 14l.iii. Deactivate displayedDocument, given userInvolvement, targetEntry, navigationType, and afterPotentialUnloads.
+    - 14m. In both cases, let afterPotentialUnloads be the following steps:
+      - 14m.i. Let previousEntry be navigable's active session history entry.
+      - 14m.ii. If changingNavigableContinuation's update-only is false, then activate history entry targetEntry for navigable.
+      - 14m.iii. Let updateDocument be an algorithm step which performs update document for history step application given targetEntry's document, targetEntry, changingNavigableContinuation's update-only, scriptHistoryLength, scriptHistoryIndex, navigationType, entriesForNavigationAPI, previousEntry, and stickyActivationToCarryOver.
+      - 14m.iv. If targetEntry's document is equal to displayedDocument, then perform updateDocument.
+      - 14m.v. Otherwise, queue a global task on the navigation and traversal task source given targetEntry's document's relevant global object to perform updateDocument.
+      - 14m.vi. Increment completedChangeJobs.
   - 15. Let totalNonchangingJobs be the size of nonchangingNavigablesThatStillNeedUpdates.
   - 16. Let completedNonchangingJobs be 0.
   - 17. Let (scriptHistoryLength, scriptHistoryIndex) be the result of getting the history object length and index given traversable and targetStep.
@@ -741,7 +747,8 @@ Status: reviewed (2026-11-01)
   - 20. Set traversable's current session history step to targetStep.
   - 21. Return "applied".
 
-- [x] [deactivate a document for a cross-document navigation](https://html.spec.whatwg.org/multipage/browsing-the-web.html#deactivate-a-document-for-a-cross-document-navigation) — To deactivate a document for a cross-document navigation given a Document displayedDocument, a user navigation involvement userNavigationInvolvement, a session history entry targetEntry, a NavigationType navigationType, and afterPotentialUnloads, which is an algorithm that receives no arguments:
+- [ ] [deactivate a document for a cross-document navigation](https://html.spec.whatwg.org/multipage/browsing-the-web.html#deactivate-a-document-for-a-cross-document-navigation) — To deactivate a document for a cross-document navigation given a Document displayedDocument, a user navigation involvement userNavigationInvolvement, a session history entry targetEntry, a NavigationType navigationType, and afterPotentialUnloads, which is an algorithm that receives no arguments:
+  > changed since the 2026-10-31 checklist: review it again.
   - 1. Let navigable be displayedDocument's node navigable.
   - 2. Let potentiallyTriggerViewTransition be false.
   - 3. Let isBrowserUINavigation be true if userNavigationInvolvement is "browser UI"; otherwise false.
@@ -756,7 +763,7 @@ Status: reviewed (2026-11-01)
       - 6a.i. Append the following session history traversal steps to navigable's traversable navigable:
         - 6a.i.A. Set navigable's ongoing navigation to null.
         - 6a.i.B. Unload a document and its descendants given displayedDocument, targetEntry's document, and afterPotentialUnloads.
-    - 6b. Let viewTransition be the result of setting up a cross-document view-transition given displayedDocument, targetEntry's document, navigationType, and proceedWithNavigationAfterViewTransitionCapture.
+    - 6b. Let viewTransition be the result of setting up a cross-document view-transition given displayedDocument, targetEntry's document, and proceedWithNavigationAfterViewTransitionCapture.
     - 6c. Fire the pageswap event given displayedDocument, targetEntry, navigationType, and viewTransition.
     - 6d. If viewTransition is null, then run proceedWithNavigationAfterViewTransitionCapture.
 
@@ -822,45 +829,47 @@ Status: reviewed (2026-11-01)
 
 ##### [7.4.6.2 Updating the document](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-document)
 
-Status: reviewed (2026-11-01)
+Status: outdated (reviewed 2026-11-01)
 > `Document::StatePopped` restores the history object's state and fires popstate; `EnqueueHashchangeEvent` fires hashchange; the back/forward cache reactivates documents. There are no not restored reasons (see `KNOWN-ISSUES.md`).
 <!-- definitions: scripts-may-run-for-the-newly-created-document -->
 
-- [x] [update document for history step application](https://html.spec.whatwg.org/multipage/browsing-the-web.html#update-document-for-history-step-application) — To update document for history step application given a Document document, a session history entry entry, a boolean doNotReactivate, integers scriptHistoryLength and scriptHistoryIndex, NavigationType-or-null navigationType, an optional list of session history entries entriesForNavigationAPI, and a…
+- [ ] [update document for history step application](https://html.spec.whatwg.org/multipage/browsing-the-web.html#update-document-for-history-step-application) — To update document for history step application given a Document document, a session history entry entry, a boolean doNotReactivate, integers scriptHistoryLength and scriptHistoryIndex, NavigationType-or-null navigationType, an optional list of session history entries entriesForNavigationAPI, an op…
+  > changed since the 2026-10-31 checklist: review it again.
   - 1. Let documentIsNew be true if document's latest entry is null; otherwise false.
   - 2. Let documentsEntryChanged be true if document's latest entry is not entry; otherwise false.
   - 3. Set document's history object's index to scriptHistoryIndex.
   - 4. Set document's history object's length to scriptHistoryLength.
-  - 5. Let navigation be history's relevant global object's navigation API.
-  - 6. If documentsEntryChanged is true:
-    - 6a. Let oldURL be document's latest entry's URL.
-    - 6b. Set document's latest entry to entry.
-    - 6c. Restore the history object state given document and entry.
-    - 6d. If documentIsNew is false:
-      - 6d.i. Assert: navigationType is not null.
-      - 6d.ii. Update the navigation API entries for a same-document navigation given navigation, entry, and navigationType.
-      - 6d.iii. Fire an event named popstate at document's relevant global object, using PopStateEvent, with the state attribute initialized to document's history object's state and hasUAVisualTransition initialized to true if a visual transition, to display a cached rendered state of the latest entry, was done by the user agent.
-      - 6d.iv. Restore persisted state given entry.
-      - 6d.v. If oldURL's fragment is not equal to entry's URL's fragment, then queue a global task on the DOM manipulation task source given document's relevant global object to fire an event named hashchange at document's relevant global object, using HashChangeEvent, with the oldURL attribute initialized to the serialization of oldURL and the newURL attribute initialized to the serialization of entry's URL.
-    - 6e. Otherwise:
-      - 6e.i. Assert: entriesForNavigationAPI is given.
-      - 6e.ii. Restore persisted state given entry.
-      - 6e.iii. Initialize the navigation API entries for a new document given navigation, entriesForNavigationAPI, and entry.
-  - 7. If all the following are true: previousEntryForActivation is given;; navigationType is non-null; and; navigationType is "reload" or previousEntryForActivation's document is not document, then:
-    - 7a. If navigation's activation is null, then set navigation's activation to a new NavigationActivation object in navigation's relevant realm.
-    - 7b. Let previousEntryIndex be the result of getting the navigation API entry index of previousEntryForActivation within navigation.
-    - 7c. If previousEntryIndex is non-negative, then set activation's old entry to navigation's entry list[previousEntryIndex].
-    - 7d. Otherwise, if all the following are true: navigationType is "replace";; previousEntryForActivation's document state's origin is same origin with document's origin; and; previousEntryForActivation's document's is initial about:blank is false, then set activation's old entry to a new NavigationHistoryEntry in navigation's relevant realm, whose session history entry is previousEntryForActivation.
-    - 7e. Set activation's new entry to navigation's current entry.
-    - 7f. Set activation's navigation type to navigationType.
-  - 8. If documentIsNew is true:
-    - 8a. Assert: document's during-loading navigation ID for WebDriver BiDi is not null.
-    - 8b. Invoke WebDriver BiDi navigation committed with navigable and a new WebDriver BiDi navigation status whose id is document's during-loading navigation ID for WebDriver BiDi, status is "committed", and url is document's URL.
-    - 8c. Try to scroll to the fragment for document.
-    - 8d. At this point scripts may run for the newly-created document document.
-  - 9. Otherwise, if documentsEntryChanged is false and doNotReactivate is false:
-    - 9a. Assert: entriesForNavigationAPI is given.
-    - 9b. Reactivate document given entry and entriesForNavigationAPI.
+  - 5. Let navigation be document's relevant global object's navigation API.
+  - 6. If stickyActivationToCarryOver is true, then set document's relevant global object's has sticky activation to true.
+  - 7. If documentsEntryChanged is true:
+    - 7a. Let oldURL be document's latest entry's URL.
+    - 7b. Set document's latest entry to entry.
+    - 7c. Restore the history object state given document and entry.
+    - 7d. If documentIsNew is false:
+      - 7d.i. Assert: navigationType is not null.
+      - 7d.ii. Update the navigation API entries for a same-document navigation given navigation, entry, and navigationType.
+      - 7d.iii. Fire an event named popstate at document's relevant global object, using PopStateEvent, with the state attribute initialized to document's history object's state and hasUAVisualTransition initialized to true if a visual transition, to display a cached rendered state of the latest entry, was done by the user agent.
+      - 7d.iv. Restore persisted state given entry.
+      - 7d.v. If oldURL's fragment is not equal to entry's URL's fragment, then queue a global task on the DOM manipulation task source given document's relevant global object to fire an event named hashchange at document's relevant global object, using HashChangeEvent, with the oldURL attribute initialized to the serialization of oldURL and the newURL attribute initialized to the serialization of entry's URL.
+    - 7e. Otherwise:
+      - 7e.i. Assert: entriesForNavigationAPI is given.
+      - 7e.ii. Restore persisted state given entry.
+      - 7e.iii. Initialize the navigation API entries for a new document given navigation, entriesForNavigationAPI, and entry.
+  - 8. If all the following are true: previousEntryForActivation is given;; navigationType is non-null; and; navigationType is "reload" or previousEntryForActivation's document is not document, then:
+    - 8a. If navigation's activation is null, then set navigation's activation to a new NavigationActivation object in navigation's relevant realm.
+    - 8b. Let previousEntryIndex be the result of getting the navigation API entry index of previousEntryForActivation within navigation.
+    - 8c. If previousEntryIndex is non-negative, then set activation's old entry to navigation's entry list[previousEntryIndex].
+    - 8d. Otherwise, if all the following are true: navigationType is "replace";; previousEntryForActivation's document state's origin is same origin with document's origin; and; previousEntryForActivation's document's is initial about:blank is false, then set activation's old entry to a new NavigationHistoryEntry in navigation's relevant realm, whose session history entry is previousEntryForActivation.
+    - 8e. Set activation's new entry to navigation's current entry.
+    - 8f. Set activation's navigation type to navigationType.
+  - 9. If documentIsNew is true:
+    - 9a. Assert: document's during-loading navigation ID for WebDriver BiDi is not null.
+    - 9b. Invoke WebDriver BiDi navigation committed with navigable and a new WebDriver BiDi navigation status whose id is document's during-loading navigation ID for WebDriver BiDi, status is "committed", and url is document's URL.
+    - 9c. Try to scroll to the fragment for document.
+    - 9d. At this point scripts may run for the newly-created document document.
+  - 10. Otherwise, if documentsEntryChanged is false and doNotReactivate is false:
+    - 10a. Assert: entriesForNavigationAPI is given.
+    - 10b. Reactivate document given entry and entriesForNavigationAPI.
 
 - [x] [restore the history object state](https://html.spec.whatwg.org/multipage/browsing-the-web.html#restore-the-history-object-state) — To restore the history object state given Document document and session history entry entry:
   - 1. Let targetRealm be document's relevant realm.

@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 2.6 Common DOM interfaces
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 45 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html common-dom-interfaces` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 44 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html common-dom-interfaces` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ### [2.6 Common DOM interfaces](https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#common-dom-interfaces)
 
@@ -13,10 +13,12 @@ Status: reviewed (2026-11-01)
 
 #### [2.6.1 Reflecting content attributes in IDL attributes](https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#reflecting-content-attributes-in-idl-attributes)
 
-Status: reviewed (2026-11-11)
+Status: outdated (reviewed 2026-11-11)
 > `Html/Attributes/ReflectAttribute.hpp`: the getters and setters are its `detail` helpers (`ReflectDOMString`, `ReflectUSVString`, `ReflectBool`, `ReflectLong`, `ReflectUnsignedLong`, `ReflectDouble`); enumerated attributes limited to only known values are `EnumeratedAttribute::ResolveCanonicalKeyword`; `DOMTokenList` attributes are the elements' own (DOM 7.1). Element reflection is `Element::ElementForAttributeInternal` and `SetElementAttribute`, and element list reflection `ElementsForAttributeInternal` and `SetElementsArrayAttribute` (`ElementInternals` has the same four); `ElementInternals` targets get, set and delete its internal content attribute map.
 > Fixed: the `long` getter didn't check the bottom of the range, the `unsigned long` setter wrote the given value rather than the clamped one, the `double` setter didn't write the best representation of the number (`1e-06` for 0.000001), and a clamped range didn't clamp integers too large for `int64` to its maximum.
 > `ElementInternals` targets and `FrozenArray<T>?` attributes are only for ARIA (`ax::mixins::ARIAMixin`). Without script, the `FrozenArray<T>?` getter returns the list rather than caching an array object (its steps 2 to 5).
+> removed since the 2026-10-31 checklist: For element reflected targets only (#attr-associated-element~4).
+> removed since the 2026-10-31 checklist: For element reflected targets only (#attr-associated-elements~4).
 <!-- definitions: reflected-target reflected-idl-attribute reflected-content-attribute-name reflect get-the-element get-the-content-attribute set-the-content-attribute delete-the-content-attribute limited-to-only-non-negative-numbers limited-to-only-non-negative-numbers-greater-than-zero limited-to-only-non-negative-numbers-greater-than-zero-with-fallback explicitly-set-attr-element explicitly-set-attr-elements cached-attr-associated-elements cached-attr-associated-elements-object -->
 
 - [x] [The getter steps](https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#limited-to-only-known-values) — The getter steps are:
@@ -137,10 +139,6 @@ Status: reviewed (2026-11-11)
   - 2. Run this's set the content attribute with the empty string.
   - 3. Set this's explicitly set attr-element to a weak reference to the given value.
 
-- [x] [For element reflected targets only](https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#attr-associated-element) — For element reflected targets only: the following attribute change steps, given element, localName, oldValue, value, and namespace, are used to synchronize between the content attribute and the IDL attribute:
-  - 1. If localName is not attr or namespace is not null, then return.
-  - 2. Set element's explicitly set attr-element to null.
-
 - [x] [get the attr-associated elements (Element,ElementInternals)](https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#attr-associated-elements) — Its reflected target reflectedTarget has a get the attr-associated elements algorithm, which runs these steps:
   - 1. Let elements be an empty list.
   - 2. Let element be the result of running reflectedTarget's get the element.
@@ -175,10 +173,6 @@ Status: reviewed (2026-11-11)
   - 4. For each element in the given value:
     - 4a. Append a weak reference to element to elements.
   - 5. Set this's explicitly set attr-elements to elements.
-
-- [x] [For element reflected targets only](https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#attr-associated-elements) — For element reflected targets only: the following attribute change steps, given element, localName, oldValue, value, and namespace, are used to synchronize between the content attribute and the IDL attribute:
-  - 1. If localName is not attr or namespace is not null, then return.
-  - 2. Set element's explicitly set attr-elements to null.
 
 #### [2.6.2 Using reflect via IDL extended attributes](https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#using-reflect-via-idl-extended-attributes)
 
@@ -226,6 +220,12 @@ Status: n/a (document.all is a legacy feature only useful to scripts)
 ###### [2.6.4.1.1 [[Call]] ( thisArgument, argumentsList )](https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#HTMLAllCollection-call)
 
 Status: n/a (document.all is a legacy feature only useful to scripts)
+
+- [ ] [2.6.4.1.1 [[Call]] ( thisArgument, argumentsList )](https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#HTMLAllCollection-call) — 2.6.4.1.1 [[Call]] ( thisArgument, argumentsList )
+  - 1. If argumentsList's size is zero, or if argumentsList[0] is undefined, return null.
+  - 2. Let nameOrIndex be the result of converting argumentsList[0] to a DOMString.
+  - 3. Let result be the result of getting the "all"-indexed or named element(s) from this HTMLAllCollection given nameOrIndex.
+  - 4. Return the result of converting result to an ECMAScript value.
 
 ##### [2.6.4.2 The HTMLFormControlsCollection interface](https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#the-htmlformcontrolscollection-interface)
 

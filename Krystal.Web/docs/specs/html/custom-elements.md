@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 4.13 Custom elements
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 28 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html custom-elements` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 28 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html custom-elements` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ### [4.13 Custom elements](https://html.spec.whatwg.org/multipage/custom-elements.html#custom-elements)
 
@@ -74,7 +74,7 @@ Status: reviewed (2026-11-01)
 
 #### [4.13.4 The CustomElementRegistry interface](https://html.spec.whatwg.org/multipage/custom-elements.html#custom-elements-api)
 
-Status: reviewed (2026-11-01)
+Status: outdated (reviewed 2026-11-01)
 > `CustomElementRegistry`; `define()` takes a factory rather than a constructor, and `whenDefined()` a callback rather than returning a promise. `Window.customElements` is `Window::CustomElements`.
 > Fixed: `upgrade()` upgraded elements of other registries.
 <!-- definitions: active-custom-element-constructor-map is-scoped scoped-document-set custom-element-definition-set element-definition-is-running when-defined-promise-map element-definition -->
@@ -161,7 +161,8 @@ Status: reviewed (2026-11-01)
     - 1b. If candidate's custom element registry is not this, then continue.
     - 1c. Try to upgrade candidate.
 
-- [x] [CustomElementRegistry.initialize(root)](https://html.spec.whatwg.org/multipage/custom-elements.html#dom-customelementregistry-initialize) — The initialize(root) method steps are:
+- [ ] [CustomElementRegistry.initialize(root)](https://html.spec.whatwg.org/multipage/custom-elements.html#dom-customelementregistry-initialize) — The initialize(root) method steps are:
+  > changed since the 2026-10-31 checklist: review it again.
   - 1. If this's is scoped is false and either root is a Document node or root's node document's custom element registry is not this, then throw a "NotSupportedError" DOMException.
   - 2. If root is a Document node whose custom element registry is null, then set root's custom element registry to this.
   - 3. Otherwise, if root is a ShadowRoot node whose custom element registry is null, then set root's custom element registry to this.
@@ -169,16 +170,18 @@ Status: reviewed (2026-11-01)
     - 4a. If inclusiveDescendant is not an Element node, then continue.
     - 4b. If inclusiveDescendant's custom element registry is null:
       - 4b.i. Set inclusiveDescendant's custom element registry to this.
-      - 4b.ii. If this's is scoped is true, then append inclusiveDescendant's node document to this's scoped document set.
+      - 4b.ii. Set inclusiveDescendant's keep custom element registry null to false.
+      - 4b.iii. If this's is scoped is true, then append inclusiveDescendant's node document to this's scoped document set.
     - 4c. If inclusiveDescendant's custom element registry is not this, then continue.
     - 4d. Try to upgrade inclusiveDescendant.
 
 #### [4.13.5 Upgrades](https://html.spec.whatwg.org/multipage/custom-elements.html#upgrades)
 
-Status: reviewed (2026-11-01)
+Status: outdated (reviewed 2026-11-01)
 > `CustomElementInterface::UpgradeElement` and `CustomElementReactionQueue::TryToUpgradeElement`; there's no construction stack or active constructor map, as the factory is given the element.
 
-- [x] [upgrade an element](https://html.spec.whatwg.org/multipage/custom-elements.html#concept-upgrade-an-element) — To upgrade an element, given as input a custom element definition definition and an element element, run the following steps:
+- [ ] [upgrade an element](https://html.spec.whatwg.org/multipage/custom-elements.html#concept-upgrade-an-element) — To upgrade an element, given as input a custom element definition definition and an element element, run the following steps:
+  > changed since the 2026-10-31 checklist: review it again.
   - 1. If element's custom element state is not "undefined" or "uncustomized", then return.
   - 2. Set element's custom element definition to definition.
   - 3. Set element's custom element state to "failed".
@@ -187,28 +190,33 @@ Status: reviewed (2026-11-01)
   - 6. Add element to the end of definition's construction stack.
   - 7. Let C be definition's constructor.
   - 8. Let previousRegistry be the surrounding agent's active custom element constructor map[C] with default null.
-  - 9. Set the surrounding agent's active custom element constructor map[C] to element's custom element registry.
-  - 10. Run the following steps while catching any exceptions: Then, perform the following steps, regardless of whether the above steps threw an exception or not: Finally, if the above steps threw an exception:
-    - 10a. If definition's disable shadow is true and element's shadow root is non-null, then throw a "NotSupportedError" DOMException.
-    - 10b. Set element's custom element state to "precustomized".
-    - 10c. Let constructResult be the result of constructing C, with no arguments.
-    - 10d. If SameValue(constructResult, element) is false, then throw a TypeError.
-    - 10a. If previousRegistry is null, then remove the surrounding agent's active custom element constructor map[C].
-    - 10b. Otherwise, set the surrounding agent's active custom element constructor map[C] to previousRegistry.
-    - 10c. Remove the last entry from the end of definition's construction stack.
-    - 10a. Set element's custom element definition to null.
-    - 10b. Empty element's custom element reaction queue.
-    - 10c. Rethrow the exception (thus terminating this algorithm).
-  - 11. If element is a form-associated custom element:
-    - 11a. Reset the form owner of element. If element is associated with a form element, then enqueue a custom element callback reaction with element, callback name "formAssociatedCallback", and « the associated form ».
-    - 11b. If element is disabled, then enqueue a custom element callback reaction with element, callback name "formDisabledCallback", and « true ».
-  - 12. Set element's custom element state to "custom".
+  - 9. If element's custom element registry is null, then remove the surrounding agent's active custom element constructor map[C].
+  - 10. Otherwise, set the surrounding agent's active custom element constructor map[C] to element's custom element registry.
+  - 11. Run the following steps while catching any exceptions: Then, perform the following steps, regardless of whether the above steps threw an exception or not: Finally, if the above steps threw an exception:
+    - 11a. If definition's disable shadow is true and element's shadow root is non-null, then throw a "NotSupportedError" DOMException.
+    - 11b. Set element's custom element state to "precustomized".
+    - 11c. Let constructResult be the result of constructing C, with no arguments.
+    - 11d. If SameValue(constructResult, element) is false, then throw a TypeError.
+    - 11a. If previousRegistry is null, then remove the surrounding agent's active custom element constructor map[C].
+    - 11b. Otherwise, set the surrounding agent's active custom element constructor map[C] to previousRegistry.
+    - 11c. Remove the last entry from the end of definition's construction stack.
+    - 11a. Set element's custom element definition to null.
+    - 11b. Empty element's custom element reaction queue.
+    - 11c. Rethrow the exception (thus terminating this algorithm).
+  - 12. If element is a form-associated custom element:
+    - 12a. Reset the form owner of element. If element is associated with a form element, then enqueue a custom element callback reaction with element, callback name "formAssociatedCallback", and « the associated form ».
+    - 12b. If element is disabled, then enqueue a custom element callback reaction with element, callback name "formDisabledCallback", and « true ».
+  - 13. Set element's custom element state to "custom".
 
 - [x] [try to upgrade an element](https://html.spec.whatwg.org/multipage/custom-elements.html#concept-try-upgrade) — To try to upgrade an element given an element element:
   - 1. Let definition be the result of looking up a custom element definition given element's custom element registry, element's namespace, element's local name, and element's is value.
   - 2. If definition is not null, then enqueue a custom element upgrade reaction given element and definition.
 
-#### [4.13.6 Custom element reactions](https://html.spec.whatwg.org/multipage/custom-elements.html#custom-element-reactions)
+#### [4.13.6 The customelementregistry attribute](https://html.spec.whatwg.org/multipage/custom-elements.html#the-customelementregistry-attribute)
+
+Status: unreviewed
+
+#### [4.13.7 Custom element reactions](https://html.spec.whatwg.org/multipage/custom-elements.html#custom-element-reactions)
 
 Status: reviewed (2026-11-01)
 > `CustomElementReactionQueue`, `CustomElementQueue` and `CEReactionsScope`; every callback is enqueued, as behaviours are C++ classes (see `DIFFERENCES.md`), and the backup element queue is global (see `KNOWN-ISSUES.md`).
@@ -263,7 +271,7 @@ Status: reviewed (2026-11-01)
   - 5. If an exception exception was thrown by the original steps, rethrow exception.
   - 6. If a value value was returned from the original steps, return value.
 
-#### [4.13.7 Element internals](https://html.spec.whatwg.org/multipage/custom-elements.html#element-internals)
+#### [4.13.8 Element internals](https://html.spec.whatwg.org/multipage/custom-elements.html#element-internals)
 
 Status: reviewed (2026-11-01)
 > `HTMLElement::AttachInternals`.
@@ -280,13 +288,13 @@ Status: reviewed (2026-11-01)
   - 7. Set this's attached internals to a new ElementInternals instance whose target element is this.
   - 8. Return this's attached internals.
 
-##### [4.13.7.1 The ElementInternals interface](https://html.spec.whatwg.org/multipage/custom-elements.html#the-elementinternals-interface)
+##### [4.13.8.1 The ElementInternals interface](https://html.spec.whatwg.org/multipage/custom-elements.html#the-elementinternals-interface)
 
 Status: reviewed (2026-11-01)
 > `ElementInternals`.
 <!-- definitions: internals-target -->
 
-##### [4.13.7.2 Shadow root access](https://html.spec.whatwg.org/multipage/custom-elements.html#shadow-root-access)
+##### [4.13.8.2 Shadow root access](https://html.spec.whatwg.org/multipage/custom-elements.html#shadow-root-access)
 
 Status: reviewed (2026-11-01)
 > `ElementInternals::ShadowRoot`.
@@ -298,7 +306,7 @@ Status: reviewed (2026-11-01)
   - 4. If shadow's available to element internals is false, then return null.
   - 5. Return shadow.
 
-##### [4.13.7.3 Form-associated custom elements](https://html.spec.whatwg.org/multipage/custom-elements.html#form-associated-custom-elements)
+##### [4.13.8.3 Form-associated custom elements](https://html.spec.whatwg.org/multipage/custom-elements.html#form-associated-custom-elements)
 
 Status: reviewed (2026-11-01)
 > `FormAssociatedCustomElement`; state is restored only in the restore mode (see `KNOWN-ISSUES.md`).
@@ -336,13 +344,13 @@ Status: reviewed (2026-11-01)
   - 2. If the element does not have a name attribute specified, or its name attribute's value is the empty string, then return.
   - 3. If the element's submission value is not null, create an entry with the name attribute value and the submission value, and append it to entry list.
 
-##### [4.13.7.4 Accessibility semantics](https://html.spec.whatwg.org/multipage/custom-elements.html#accessibility-semantics)
+##### [4.13.8.4 Accessibility semantics](https://html.spec.whatwg.org/multipage/custom-elements.html#accessibility-semantics)
 
 Status: reviewed (2026-11-11)
 > `ElementInternals` includes `ax::mixins::ARIAMixin`; its strings go to the internal content attribute map, which the internals hold for their element (`InternalContentAttribute`), and its element references to the internals' own explicitly set attr-elements.
 <!-- definitions: internal-content-attribute-map -->
 
-##### [4.13.7.5 Custom state pseudo-class](https://html.spec.whatwg.org/multipage/custom-elements.html#custom-state-pseudo-class)
+##### [4.13.8.5 Custom state pseudo-class](https://html.spec.whatwg.org/multipage/custom-elements.html#custom-state-pseudo-class)
 
 Status: reviewed (2026-11-01)
 > `CustomStateSet` and `:state()`.

@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 4.12 Scripting
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 33 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html scripting` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 33 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html scripting` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ### [4.12 Scripting](https://html.spec.whatwg.org/multipage/scripting.html#scripting-3)
 
@@ -78,7 +78,8 @@ Status: reviewed (2026-11-01)
 ##### [4.12.1.1 Processing model](https://html.spec.whatwg.org/multipage/scripting.html#script-processing-model)
 
 Status: n/a (scripts don't run)
-<!-- definitions: parser-document parser-inserted preparation-time-document script-force-async concept-script-external ready-to-be-parser-executed already-started concept-script-delay-load concept-script-type concept-script-result pending-parsing-blocking-script set-of-scripts-that-will-execute-as-soon-as-possible list-of-scripts-that-will-execute-in-order-as-soon-as-possible list-of-scripts-that-will-execute-when-the-document-has-finished-parsing -->
+> removed since the 2026-10-31 checklist: The following attribute change steps, given element, localName, oldValue, value… (#mark-as-ready).
+<!-- definitions: parser-document parser-inserted preparation-time-document intended-document script-force-async concept-script-external ready-to-be-parser-executed already-started concept-script-delay-load concept-script-type concept-script-result mark-as-ready pending-parsing-blocking-script set-of-scripts-that-will-execute-as-soon-as-possible list-of-scripts-that-will-execute-in-order-as-soon-as-possible list-of-scripts-that-will-execute-when-the-document-has-finished-parsing -->
 
 - [x] [steps to run when the result is ready](https://html.spec.whatwg.org/multipage/scripting.html#steps-to-run-when-the-result-is-ready) — A script element has steps to run when the result is ready, which are a series of steps or null, initially null. To mark as ready a script element el given a result:
   - 1. Set el's result to result.
@@ -96,110 +97,114 @@ Status: n/a (scripts don't run)
     - 1b. Set removedNode's already started to false.
     - 1c. Set removedNode's result to null.
 
-- [x] [The script children changed steps given changedNode](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) — The script children changed steps given changedNode are:
+- [ ] [The script HTML element attribute change steps, given element, localName, oldVa…](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) — The script HTML element attribute change steps, given element, localName, oldValue, and value, are:
+  > changed since the 2026-10-31 checklist: review it again.
+  - 1. If localName is async, oldValue is null, and value is not null, then set element's force async to false.
+  - 2. If localName is src, value is not null, and element is connected, then run the script HTML element post-connection steps given element.
+
+- [ ] [The script children changed steps given changedNode](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) — The script children changed steps given changedNode are:
   - 1. If the script element is not connected, then return.
   - 2. Run the script HTML element post-connection steps, given changedNode.
 
-- [x] [The following attribute change steps, given element, localName, oldValue, value…](https://html.spec.whatwg.org/multipage/scripting.html#mark-as-ready) — The following attribute change steps, given element, localName, oldValue, value, and namespace, are used for all script elements:
-  - 1. If namespace is not null, then return.
-  - 2. If localName is src, value is not null, and element is connected, then run the script HTML element post-connection steps, given element.
-
-- [x] [prepare the script element](https://html.spec.whatwg.org/multipage/scripting.html#prepare-the-script-element) — To prepare the script element given a script element el:
+- [ ] [prepare the script element](https://html.spec.whatwg.org/multipage/scripting.html#prepare-the-script-element) — To prepare the script element given a script element el:
+  > changed since the 2026-10-31 checklist: review it again.
   - 1. If el's already started is true, then return.
   - 2. Let parser document be el's parser document.
   - 3. Set el's parser document to null.
-  - 4. If parser document is non-null and el does not have an async attribute, then set el's force async to true.
-  - 5. Let source text be el's child text content.
-  - 6. If el has no src attribute, and source text is the empty string, then return.
-  - 7. If el is not connected, then return.
-  - 8. If any of the following are true: el has a type attribute whose value is the empty string;; el has no type attribute but it has a language attribute and that attribute's value is the empty string; or; el has neither a type attribute nor a language attribute, then let the script block's type string for this script element be "text/javascript". Otherwise, if el has a type attribute, then let the sc…
-  - 9. If the script block's type string is a JavaScript MIME type essence match, or el has a type attribute whose value with leading and trailing ASCII whitespace stripped is a JavaScript MIME type essence match, then set el's type to "classic".
-  - 10. Otherwise, if the script block's type string is an ASCII case-insensitive match for the string "module", then set el's type to "module".
-  - 11. Otherwise, if the script block's type string is an ASCII case-insensitive match for the string "importmap", then set el's type to "importmap".
-  - 12. Otherwise, if the script block's type string is an ASCII case-insensitive match for the string "speculationrules", then set el's type to "speculationrules".
-  - 13. Otherwise, return. (No script is executed, and el's type is left as null.)
-  - 14. If parser document is non-null, then set el's parser document back to parser document and set el's force async to false.
-  - 15. Set el's already started to true.
-  - 16. Set el's preparation-time document to its node document.
-  - 17. If parser document is non-null, and parser document is not equal to el's preparation-time document, then return.
-  - 18. If scripting is disabled for el, then return.
-  - 19. If el has a nomodule content attribute and its type is "classic", then return.
-  - 20. Let cspType be "script speculationrules" if el's type is "speculationrules"; otherwise, "script".
-  - 21. If el does not have a src content attribute, and the Should element's inline behavior be blocked by Content Security Policy? algorithm returns "Blocked" when given el, cspType, and source text, then return. [CSP]
-  - 22. If el has an event attribute and a for attribute, and el's type is "classic":
-    - 22a. Let for be the value of el's for attribute.
-    - 22b. Let event be the value of el's event attribute.
-    - 22c. Strip leading and trailing ASCII whitespace from event and for.
-    - 22d. If for is not an ASCII case-insensitive match for the string "window", then return.
-    - 22e. If event is not an ASCII case-insensitive match for either the string "onload" or the string "onload()", then return.
-  - 23. If el has a charset attribute, then let encoding be the result of getting an encoding from the value of the charset attribute. If el does not have a charset attribute, or if getting an encoding failed, then let encoding be el's node document's the encoding.
-  - 24. Let classic script CORS setting be the current state of el's crossorigin content attribute.
-  - 25. Let module script credentials mode be the CORS settings attribute credentials mode for el's crossorigin content attribute.
-  - 26. Let cryptographic nonce be el's [[CryptographicNonce]] internal slot's value.
-  - 27. If el has an integrity attribute, then let integrity metadata be that attribute's value. Otherwise, let integrity metadata be the empty string.
-  - 28. Let referrer policy be the current state of el's referrerpolicy content attribute.
-  - 29. Let fetch priority be the current state of el's fetchpriority content attribute.
-  - 30. Let parser metadata be "parser-inserted" if el is parser-inserted, and "not-parser-inserted" otherwise.
-  - 31. Let options be a script fetch options whose cryptographic nonce is cryptographic nonce, integrity metadata is integrity metadata, parser metadata is parser metadata, credentials mode is module script credentials mode, referrer policy is referrer policy, and fetch priority is fetch priority.
-  - 32. Let settings object be el's node document's relevant settings object.
-  - 33. If el has a src content attribute:
-    - 33a. If el's type is "importmap" or "speculationrules", then queue an element task on the DOM manipulation task source given el to fire an event named error at el, and return.
-    - 33b. Let src be the value of el's src attribute.
-    - 33c. If src is the empty string, then queue an element task on the DOM manipulation task source given el to fire an event named error at el, and return.
-    - 33d. Set el's from an external file to true.
-    - 33e. Let url be the result of encoding-parsing a URL given src, relative to el's node document.
-    - 33f. If url is failure, then queue an element task on the DOM manipulation task source given el to fire an event named error at el, and return.
-    - 33g. If el is potentially render-blocking, then block rendering on el.
-    - 33h. Set el's delaying the load event to true.
-    - 33i. If el is currently render-blocking, then set options's render-blocking to true.
-    - 33j. Let onComplete given result be the following steps:
-      - 33j.i. Mark as ready el given result.
-    - 33k. Switch on el's type: "classic" Fetch a classic script given url, settings object, options, classic script CORS setting, encoding, and onComplete. "module" If el does not have an integrity attribute, then set options's integrity metadata to the result of resolving a module integrity metadata with url and settings object. Fetch an external module script graph given url, settings object, options, an…
-  - 34. If el does not have a src content attribute:
-    - 34a. Let base URL be el's node document's document base URL.
-    - 34b. Switch on el's type: "classic" "module" "importmap" "speculationrules"
-      - 34b.i. Let script be the result of creating a classic script using source text, settings object, base URL, and options.
-      - 34b.ii. Mark as ready el given script.
-      - 34b.i. Set el's delaying the load event to true.
-      - 34b.ii. If el is potentially render-blocking:
-        - 34b.ii.A. Block rendering on el.
-        - 34b.ii.B. Set options's render-blocking to true.
-      - 34b.iii. Fetch an inline module script graph, given source text, base URL, settings object, options, and with the following steps given result:
-        - 34b.iii.A. Queue an element task on the networking task source given el to perform the following steps:
-          - 34b.iii.A.1. Mark as ready el given result.
-      - 34b.i. Let result be the result of creating an import map parse result given source text and base URL.
-      - 34b.ii. Mark as ready el given result.
-      - 34b.i. Let result be the result of creating a speculation rules parse result given source text and el's node document.
-      - 34b.ii. Mark as ready el given result.
-  - 35. If el's type is "classic" and el has a src attribute, or el's type is "module":
-    - 35a. Assert: el's result is "uninitialized".
-    - 35b. If el has an async attribute or el's force async is true:
-      - 35b.i. Let scripts be el's preparation-time document's set of scripts that will execute as soon as possible.
-      - 35b.ii. Append el to scripts.
-      - 35b.iii. Set el's steps to run when the result is ready to the following:
-        - 35b.iii.A. Execute the script element el.
-        - 35b.iii.B. Remove el from scripts.
-    - 35c. Otherwise, if el is not parser-inserted:
-      - 35c.i. Let scripts be el's preparation-time document's list of scripts that will execute in order as soon as possible.
-      - 35c.ii. Append el to scripts.
-      - 35c.iii. Set el's steps to run when the result is ready to the following:
-        - 35c.iii.A. If scripts[0] is not el, then abort these steps.
-        - 35c.iii.B. While scripts is not empty, and scripts[0]'s result is not "uninitialized":
-          - 35c.iii.B.1. Execute the script element scripts[0].
-          - 35c.iii.B.2. Remove scripts[0].
-    - 35d. Otherwise, if el has a defer attribute or el's type is "module":
-      - 35d.i. Append el to its parser document's list of scripts that will execute when the document has finished parsing.
-      - 35d.ii. Set el's steps to run when the result is ready to the following: set el's ready to be parser-executed to true. (The parser will handle executing the script.)
-    - 35e. Otherwise:
-      - 35e.i. Set el's parser document's pending parsing-blocking script to el.
-      - 35e.ii. Block rendering on el.
-      - 35e.iii. Set el's steps to run when the result is ready to the following: set el's ready to be parser-executed to true. (The parser will handle executing the script.)
-  - 36. Otherwise:
-    - 36a. Assert: el's result is not "uninitialized".
-    - 36b. If all of the following are true: el's type is "classic";; el is parser-inserted;; el's parser document has a style sheet that is blocking scripts; and; either the parser that created el is an XML parser, or it's an HTML parser whose script nesting level is not greater than one, then:
-      - 36b.i. Set el's parser document's pending parsing-blocking script to el.
-      - 36b.ii. Set el's ready to be parser-executed to true. (The parser will handle executing the script.)
-    - 36c. Otherwise, immediately execute the script element el, even if other scripts are already executing.
+  - 4. Let intendedDocument be el's intended document.
+  - 5. Set el's intended document to null.
+  - 6. If parser document is non-null and el does not have an async attribute, then set el's force async to true.
+  - 7. Let source text be el's child text content.
+  - 8. If el has no src attribute, and source text is the empty string, then return.
+  - 9. If el is not connected, then return.
+  - 10. If any of the following are true: el has a type attribute whose value is the empty string;; el has no type attribute but it has a language attribute and that attribute's value is the empty string; or; el has neither a type attribute nor a language attribute, then let the script block's type string for this script element be "text/javascript". Otherwise, if el has a type attribute, then let the sc…
+  - 11. If the script block's type string is a JavaScript MIME type essence match, or el has a type attribute whose value with leading and trailing ASCII whitespace stripped is a JavaScript MIME type essence match, then set el's type to "classic".
+  - 12. Otherwise, if the script block's type string is an ASCII case-insensitive match for the string "module", then set el's type to "module".
+  - 13. Otherwise, if the script block's type string is an ASCII case-insensitive match for the string "importmap", then set el's type to "importmap".
+  - 14. Otherwise, if the script block's type string is an ASCII case-insensitive match for the string "speculationrules", then set el's type to "speculationrules".
+  - 15. Otherwise, return. (No script is executed, and el's type is left as null.)
+  - 16. If parser document is non-null, then set el's parser document back to parser document and set el's force async to false.
+  - 17. Set el's already started to true.
+  - 18. Set el's preparation-time document to its node document.
+  - 19. If intendedDocument is non-null and intendedDocument is not el's preparation-time document, then return.
+  - 20. If scripting is disabled for el, then return.
+  - 21. If el has a nomodule content attribute and its type is "classic", then return.
+  - 22. Let cspType be "script speculationrules" if el's type is "speculationrules"; otherwise, "script".
+  - 23. If el does not have a src content attribute, and the Should element's inline behavior be blocked by Content Security Policy? algorithm returns "Blocked" when given el, cspType, and source text, then return. [CSP]
+  - 24. If el has an event attribute and a for attribute, and el's type is "classic":
+    - 24a. Let for be the value of el's for attribute.
+    - 24b. Let event be the value of el's event attribute.
+    - 24c. Strip leading and trailing ASCII whitespace from event and for.
+    - 24d. If for is not an ASCII case-insensitive match for the string "window", then return.
+    - 24e. If event is not an ASCII case-insensitive match for either the string "onload" or the string "onload()", then return.
+  - 25. If el has a charset attribute, then let encoding be the result of getting an encoding from the value of the charset attribute. If el does not have a charset attribute, or if getting an encoding failed, then let encoding be el's node document's the encoding.
+  - 26. Let classic script CORS setting be the current state of el's crossorigin content attribute.
+  - 27. Let module script credentials mode be the CORS settings attribute credentials mode for el's crossorigin content attribute.
+  - 28. Let cryptographic nonce be el's [[CryptographicNonce]] internal slot's value.
+  - 29. If el has an integrity attribute, then let integrity metadata be that attribute's value. Otherwise, let integrity metadata be the empty string.
+  - 30. Let referrer policy be the current state of el's referrerpolicy content attribute.
+  - 31. Let fetch priority be the current state of el's fetchpriority content attribute.
+  - 32. Let parser metadata be "parser-inserted" if el is parser-inserted, and "not-parser-inserted" otherwise.
+  - 33. Let options be a script fetch options whose cryptographic nonce is cryptographic nonce, integrity metadata is integrity metadata, parser metadata is parser metadata, credentials mode is module script credentials mode, referrer policy is referrer policy, and fetch priority is fetch priority.
+  - 34. Let settings object be el's node document's relevant settings object.
+  - 35. If el has a src content attribute:
+    - 35a. If el's type is "importmap" or "speculationrules", then queue an element task on the DOM manipulation task source given el to fire an event named error at el, and return.
+    - 35b. Let src be the value of el's src attribute.
+    - 35c. If src is the empty string, then queue an element task on the DOM manipulation task source given el to fire an event named error at el, and return.
+    - 35d. Set el's from an external file to true.
+    - 35e. Let url be the result of encoding-parsing a URL given src, relative to el's node document.
+    - 35f. If url is failure, then queue an element task on the DOM manipulation task source given el to fire an event named error at el, and return.
+    - 35g. If el is potentially render-blocking, then block rendering on el.
+    - 35h. Set el's delaying the load event to true.
+    - 35i. If el is currently render-blocking, then set options's render-blocking to true.
+    - 35j. Let onComplete given result be the following steps:
+      - 35j.i. Mark as ready el given result.
+    - 35k. Switch on el's type: "classic" Fetch a classic script given url, settings object, options, classic script CORS setting, encoding, and onComplete. "module" If el does not have an integrity attribute, then set options's integrity metadata to the result of resolving a module integrity metadata with url and settings object. Fetch an external module script graph given url, settings object, options, an…
+  - 36. If el does not have a src content attribute:
+    - 36a. Let base URL be el's node document's document base URL.
+    - 36b. Switch on el's type: "classic" "module" "importmap" "speculationrules"
+      - 36b.i. Let script be the result of creating a classic script using source text, settings object, base URL, and options.
+      - 36b.ii. Mark as ready el given script.
+      - 36b.i. Set el's delaying the load event to true.
+      - 36b.ii. If el is potentially render-blocking:
+        - 36b.ii.A. Block rendering on el.
+        - 36b.ii.B. Set options's render-blocking to true.
+      - 36b.iii. Fetch an inline module script graph, given source text, base URL, settings object, options, and with the following steps given result:
+        - 36b.iii.A. Queue an element task on the networking task source given el to perform the following steps:
+          - 36b.iii.A.1. Mark as ready el given result.
+      - 36b.i. Let result be the result of creating an import map parse result given source text and base URL.
+      - 36b.ii. Mark as ready el given result.
+      - 36b.i. Let result be the result of creating a speculation rules parse result given source text and el's node document.
+      - 36b.ii. Mark as ready el given result.
+  - 37. If el's type is "classic" and el has a src attribute, or el's type is "module":
+    - 37a. Assert: el's result is "uninitialized".
+    - 37b. If el has an async attribute or el's force async is true:
+      - 37b.i. Let scripts be el's preparation-time document's set of scripts that will execute as soon as possible.
+      - 37b.ii. Append el to scripts.
+      - 37b.iii. Set el's steps to run when the result is ready to the following:
+        - 37b.iii.A. Execute the script element el.
+        - 37b.iii.B. Remove el from scripts.
+    - 37c. Otherwise, if el is not parser-inserted:
+      - 37c.i. Let scripts be el's preparation-time document's list of scripts that will execute in order as soon as possible.
+      - 37c.ii. Append el to scripts.
+      - 37c.iii. Set el's steps to run when the result is ready to the following:
+        - 37c.iii.A. If scripts[0] is not el, then abort these steps.
+        - 37c.iii.B. While scripts is not empty, and scripts[0]'s result is not "uninitialized":
+          - 37c.iii.B.1. Execute the script element scripts[0].
+          - 37c.iii.B.2. Remove scripts[0].
+    - 37d. Otherwise, if el has a defer attribute or el's type is "module":
+      - 37d.i. Append el to its parser document's list of scripts that will execute when the document has finished parsing.
+      - 37d.ii. Set el's steps to run when the result is ready to the following: set el's ready to be parser-executed to true. (The parser will handle executing the script.)
+    - 37e. Otherwise:
+      - 37e.i. Set el's parser document's pending parsing-blocking script to el.
+      - 37e.ii. Block rendering on el.
+      - 37e.iii. Set el's steps to run when the result is ready to the following: set el's ready to be parser-executed to true. (The parser will handle executing the script.)
+  - 38. Otherwise:
+    - 38a. Assert: el's result is not "uninitialized".
+    - 38b. If all of the following are true: el's type is "classic";; el is parser-inserted;; el's parser document has a style sheet that is blocking scripts; and; either the parser that created el is an XML parser, or it's an HTML parser whose script nesting level is not greater than one, then:
+      - 38b.i. Set el's parser document's pending parsing-blocking script to el.
+      - 38b.ii. Set el's ready to be parser-executed to true. (The parser will handle executing the script.)
+    - 38c. Otherwise, immediately execute the script element el, even if other scripts are already executing.
 
 - [x] [execute the script element](https://html.spec.whatwg.org/multipage/scripting.html#execute-the-script-element) — To execute the script element given a script element el:
   - 1. Let document be el's node document.

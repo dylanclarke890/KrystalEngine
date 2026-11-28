@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 16 Obsolete features
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 18 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html obsolete` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 19 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html obsolete` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ## [16 Obsolete features](https://html.spec.whatwg.org/multipage/obsolete.html#obsolete)
 
@@ -61,19 +61,22 @@ Status: n/a (no frame tree; `<frame>` is an `HTMLUnknownElement`)
 <!-- definitions: frameset process-frame-initial-insertion -->
 
 - [x] [The frame HTML element post-connection steps, given insertedNode,](https://html.spec.whatwg.org/multipage/obsolete.html#frame) — The frame HTML element post-connection steps, given insertedNode, are:
+  > n/a: no frame tree; `<frame>` is an `HTMLUnknownElement`
   - 1. If insertedNode's node document's browsing context is null, then return.
   - 2. Create a new child navigable for insertedNode.
   - 3. Process the frame attributes for insertedNode, with initialInsertion set to true.
-  > n/a: no frame tree; `<frame>` is an `HTMLUnknownElement`
+
+- [ ] [The frame HTML element attribute change steps, given element, localName, oldVal…](https://html.spec.whatwg.org/multipage/obsolete.html#frame) — The frame HTML element attribute change steps, given element, localName, oldValue, and value, are:
+  - 1. If localName is src and element's content navigable is not null, then process the frame attributes for element.
 
 - [x] [process the frame attributes](https://html.spec.whatwg.org/multipage/obsolete.html#process-the-frame-attributes) — To process the frame attributes for an element element, with an optional boolean initialInsertion (default false):
+  > n/a: no frame tree; `<frame>` is an `HTMLUnknownElement`
   - 1. Let url be the result of running the shared attribute processing steps for iframe and frame elements given element and initialInsertion.
   - 2. If url is null, then return.
   - 3. If url matches about:blank and initialInsertion is true:
     - 3a. Fire an event named load at element.
     - 3b. Return.
   - 4. Navigate an iframe or frame given element, url, the empty string, null, and initialInsertion.
-  > n/a: no frame tree; `<frame>` is an `HTMLUnknownElement`
 
 - [x] [HTMLFrameElement.contentDocument](https://html.spec.whatwg.org/multipage/obsolete.html#dom-frame-contentdocument) — The contentDocument getter steps are to return this's content document.
   > n/a: no frame tree; `<frame>` is an `HTMLUnknownElement`
