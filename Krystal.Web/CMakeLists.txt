@@ -1384,6 +1384,7 @@ set(KRYSTAL_WEB_EVENTS_SOURCES
 
 set(KRYSTAL_WEB_FILEAPI_HEADERS
   include/Krystal.Web/FileApi/Blob.hpp
+  include/Krystal.Web/FileApi/BlobUrlStore.hpp
   include/Krystal.Web/FileApi/BlobPropertyBag.hpp
   include/Krystal.Web/FileApi/File.hpp
   include/Krystal.Web/FileApi/FileList.hpp
@@ -1391,6 +1392,7 @@ set(KRYSTAL_WEB_FILEAPI_HEADERS
 
 set(KRYSTAL_WEB_FILEAPI_SOURCES
   src/FileApi/Blob.cpp
+  src/FileApi/BlobUrlStore.cpp
   src/FileApi/File.cpp
   src/FileApi/FileList.cpp
 )

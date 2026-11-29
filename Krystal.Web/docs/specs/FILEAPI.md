@@ -132,9 +132,9 @@ Status: unreviewed
 
 #### [3.3.2. The stream() method](https://w3c.github.io/FileAPI/#stream-method-algo)
 
-Status: unreviewed
+Status: n/a (not planned: streams)
 
-- [ ] [Blob.stream()](https://w3c.github.io/FileAPI/#dom-blob-stream) — The stream() method, when invoked, must return the result of calling get stream on this.
+- [x] [Blob.stream()](https://w3c.github.io/FileAPI/#dom-blob-stream) — The stream() method, when invoked, must return the result of calling get stream on this.
 
 #### [3.3.3. The text() method](https://w3c.github.io/FileAPI/#text-method-algo)
 
@@ -148,9 +148,9 @@ Status: unreviewed
 
 #### [3.3.4. The arrayBuffer() method](https://w3c.github.io/FileAPI/#arraybuffer-method-algo)
 
-Status: unreviewed
+Status: n/a (JavaScript-only: bytes() is its C++ form)
 
-- [ ] [Blob.arrayBuffer()](https://w3c.github.io/FileAPI/#dom-blob-arraybuffer) — The arrayBuffer() method, when invoked, must run these steps:
+- [x] [Blob.arrayBuffer()](https://w3c.github.io/FileAPI/#dom-blob-arraybuffer) — The arrayBuffer() method, when invoked, must run these steps:
   - 1. Let stream be the result of calling get stream on this.
   - 2. Let reader be the result of getting a reader from stream. If that threw an exception, return a new promise rejected with that exception.
   - 3. Let promise be the result of reading all bytes from stream with reader.
@@ -168,9 +168,9 @@ Status: unreviewed
 
 #### [3.3.6. The textStream() method](https://w3c.github.io/FileAPI/#text-stream-method-algo)
 
-Status: unreviewed
+Status: n/a (not planned: streams)
 
-- [ ] [Blob.textStream()](https://w3c.github.io/FileAPI/#dom-blob-textstream) — The textStream() method steps are:
+- [x] [Blob.textStream()](https://w3c.github.io/FileAPI/#dom-blob-textstream) — The textStream() method steps are:
   - 1. Let stream be the result of calling get stream on this.
   - 2. Let decoder be a new TextDecoderStream in this’s relevant realm.
   - 3. Set up decoder with UTF-8.
@@ -251,16 +251,16 @@ Status: unreviewed
 
 ### [6.2. The FileReader API](https://w3c.github.io/FileAPI/#APIASynch)
 
-Status: unreviewed
+Status: n/a (not planned: FileReader)
 <!-- definitions: filereader-state filereader-result filereader-error dom-filereader-readystate -->
 
-- [ ] [FileReader.FileReader()](https://w3c.github.io/FileAPI/#filereaderConstrctr) — The FileReader() constructor, when invoked, must return a new FileReader object.
+- [x] [FileReader.FileReader()](https://w3c.github.io/FileAPI/#filereaderConstrctr) — The FileReader() constructor, when invoked, must return a new FileReader object.
 
-- [ ] [FileReader.result](https://w3c.github.io/FileAPI/#dom-filereader-result) — The result attribute’s getter, when invoked, must return this’s result.
+- [x] [FileReader.result](https://w3c.github.io/FileAPI/#dom-filereader-result) — The result attribute’s getter, when invoked, must return this’s result.
 
-- [ ] [FileReader.error](https://w3c.github.io/FileAPI/#dom-filereader-error) — The error attribute’s getter, when invoked, must return this’s error.
+- [x] [FileReader.error](https://w3c.github.io/FileAPI/#dom-filereader-error) — The error attribute’s getter, when invoked, must return this’s error.
 
-- [ ] [read operation](https://w3c.github.io/FileAPI/#readOperation) — A FileReader fr has an associated read operation algorithm, which given blob, a type and an optional encodingLabel, runs the following steps:
+- [x] [read operation](https://w3c.github.io/FileAPI/#readOperation) — A FileReader fr has an associated read operation algorithm, which given blob, a type and an optional encodingLabel, runs the following steps:
   - 1. If fr’s state is "loading", throw an InvalidStateError DOMException.
   - 2. Set fr’s state to "loading".
   - 3. Set fr’s result to null.
@@ -297,46 +297,46 @@ Status: unreviewed
 
 #### [6.2.1. Event Handler Content Attributes](https://w3c.github.io/FileAPI/#event-handler-attributes-section)
 
-Status: unreviewed
+Status: n/a (not planned: FileReader)
 
 #### [6.2.2. FileReader States](https://w3c.github.io/FileAPI/#blobreader-state)
 
-Status: unreviewed
+Status: n/a (not planned: FileReader)
 
 #### [6.2.3. Reading a File or Blob](https://w3c.github.io/FileAPI/#reading-a-file)
 
-Status: unreviewed
+Status: n/a (not planned: FileReader)
 <!-- definitions: asynchronous-read-methods read-method -->
 
 ##### [6.2.3.1. The readAsDataURL() method](https://w3c.github.io/FileAPI/#readAsDataURL)
 
-Status: unreviewed
+Status: n/a (not planned: FileReader)
 
-- [ ] [FileReader.readAsDataURL(blob)](https://w3c.github.io/FileAPI/#dfn-readAsDataURL) — The readAsDataURL(blob) method, when invoked, must initiate a read operation for blob with DataURL.
+- [x] [FileReader.readAsDataURL(blob)](https://w3c.github.io/FileAPI/#dfn-readAsDataURL) — The readAsDataURL(blob) method, when invoked, must initiate a read operation for blob with DataURL.
 
 ##### [6.2.3.2. The readAsText() method](https://w3c.github.io/FileAPI/#readAsDataText)
 
-Status: unreviewed
+Status: n/a (not planned: FileReader)
 
-- [ ] [FileReader.readAsText(blob, encoding)](https://w3c.github.io/FileAPI/#dfn-readAsText) — The readAsText(blob, encoding) method, when invoked, must initiate a read operation for blob with Text and encoding.
+- [x] [FileReader.readAsText(blob, encoding)](https://w3c.github.io/FileAPI/#dfn-readAsText) — The readAsText(blob, encoding) method, when invoked, must initiate a read operation for blob with Text and encoding.
 
 ##### [6.2.3.3. The readAsArrayBuffer()](https://w3c.github.io/FileAPI/#readAsArrayBuffer)
 
-Status: unreviewed
+Status: n/a (not planned: FileReader)
 
-- [ ] [FileReader.readAsArrayBuffer(blob)](https://w3c.github.io/FileAPI/#dfn-readAsArrayBuffer) — The readAsArrayBuffer(blob) method, when invoked, must initiate a read operation for blob with ArrayBuffer.
+- [x] [FileReader.readAsArrayBuffer(blob)](https://w3c.github.io/FileAPI/#dfn-readAsArrayBuffer) — The readAsArrayBuffer(blob) method, when invoked, must initiate a read operation for blob with ArrayBuffer.
 
 ##### [6.2.3.4. The readAsBinaryString() method](https://w3c.github.io/FileAPI/#readAsBinaryString)
 
-Status: unreviewed
+Status: n/a (not planned: FileReader)
 
-- [ ] [FileReader.readAsBinaryString(blob)](https://w3c.github.io/FileAPI/#dfn-readAsBinaryString) — The readAsBinaryString(blob) method, when invoked, must initiate a read operation for blob with BinaryString.
+- [x] [FileReader.readAsBinaryString(blob)](https://w3c.github.io/FileAPI/#dfn-readAsBinaryString) — The readAsBinaryString(blob) method, when invoked, must initiate a read operation for blob with BinaryString.
 
 ##### [6.2.3.5. The abort() method](https://w3c.github.io/FileAPI/#abort)
 
-Status: unreviewed
+Status: n/a (not planned: FileReader)
 
-- [ ] [FileReader.abort()](https://w3c.github.io/FileAPI/#dfn-abort) — When the abort() method is called, the user agent must run the steps below:
+- [x] [FileReader.abort()](https://w3c.github.io/FileAPI/#dfn-abort) — When the abort() method is called, the user agent must run the steps below:
   - 1. If this’s state is "empty" or if this’s state is "done" set this’s result to null and terminate this algorithm.
   - 2. If this’s state is "loading" set this’s state to "done" and set this’s result to null.
   - 3. If there are any tasks from this on the file reading task source in an affiliated task queue, then remove those tasks from that task queue.
@@ -346,9 +346,9 @@ Status: unreviewed
 
 ### [6.3. Packaging data](https://w3c.github.io/FileAPI/#packaging-data)
 
-Status: unreviewed
+Status: n/a (not planned: FileReader)
 
-- [ ] [package data (Blob)](https://w3c.github.io/FileAPI/#blob-package-data) — A Blob has an associated package data algorithm, given bytes, a type, a mimeType, and an optional encodingLabel, which switches on type and runs the associated steps:
+- [x] [package data (Blob)](https://w3c.github.io/FileAPI/#blob-package-data) — A Blob has an associated package data algorithm, given bytes, a type, a mimeType, and an optional encodingLabel, which switches on type and runs the associated steps:
   - • DataURL: Return bytes as a DataURL [RFC2397] subject to the considerations below: Use mimeType as part of the Data URL if it is not the empty string in keeping with the Data URL specification [RFC2397].; Otherwise, return a Data URL without a media-type. [RFC2397].
   - • Text:
     - 1. Let encoding be failure.
@@ -363,35 +363,35 @@ Status: unreviewed
 
 ### [6.4. Events](https://w3c.github.io/FileAPI/#events)
 
-Status: unreviewed
+Status: n/a (not planned: FileReader)
 <!-- definitions: fire-a-progress-event -->
 
 #### [6.4.1. Event Summary](https://w3c.github.io/FileAPI/#event-summary)
 
-Status: unreviewed
+Status: n/a (not planned: FileReader)
 
 #### [6.4.2. Summary of Event Invariants](https://w3c.github.io/FileAPI/#eventInvariants)
 
-Status: unreviewed
+Status: n/a (not planned: FileReader)
 
 ### [6.5. Reading on Threads](https://w3c.github.io/FileAPI/#readingOnThreads)
 
-Status: unreviewed
+Status: n/a (not planned: FileReaderSync and workers)
 
 #### [6.5.1. The FileReaderSync API](https://w3c.github.io/FileAPI/#FileReaderSync)
 
-Status: unreviewed
+Status: n/a (not planned: FileReaderSync and workers)
 <!-- definitions: read-method-sync -->
 
 ##### [6.5.1.1. Constructors](https://w3c.github.io/FileAPI/#filereadersyncConstrctr)
 
-Status: unreviewed
+Status: n/a (not planned: FileReaderSync and workers)
 
 ##### [6.5.1.2. The readAsText()](https://w3c.github.io/FileAPI/#readAsTextSync)
 
-Status: unreviewed
+Status: n/a (not planned: FileReaderSync and workers)
 
-- [ ] [FileReaderSync.readAsText(blob, encoding)](https://w3c.github.io/FileAPI/#dfn-readAsTextSync) — The readAsText(blob, encoding) method, when invoked, must run these steps:
+- [x] [FileReaderSync.readAsText(blob, encoding)](https://w3c.github.io/FileAPI/#dfn-readAsTextSync) — The readAsText(blob, encoding) method, when invoked, must run these steps:
   - 1. Let stream be the result of calling get stream on blob.
   - 2. Let reader be the result of getting a reader from stream.
   - 3. Let promise be the result of reading all bytes from stream with reader.
@@ -402,9 +402,9 @@ Status: unreviewed
 
 ##### [6.5.1.3. The readAsDataURL() method](https://w3c.github.io/FileAPI/#readAsDataURLSync-section)
 
-Status: unreviewed
+Status: n/a (not planned: FileReaderSync and workers)
 
-- [ ] [FileReaderSync.readAsDataURL(blob)](https://w3c.github.io/FileAPI/#dfn-readAsDataURLSync) — The readAsDataURL(blob) method, when invoked, must run these steps:
+- [x] [FileReaderSync.readAsDataURL(blob)](https://w3c.github.io/FileAPI/#dfn-readAsDataURLSync) — The readAsDataURL(blob) method, when invoked, must run these steps:
   - 1. Let stream be the result of calling get stream on blob.
   - 2. Let reader be the result of getting a reader from stream.
   - 3. Let promise be the result of reading all bytes from stream with reader.
@@ -415,9 +415,9 @@ Status: unreviewed
 
 ##### [6.5.1.4. The readAsArrayBuffer() method](https://w3c.github.io/FileAPI/#readAsArrayBufferSyncSection)
 
-Status: unreviewed
+Status: n/a (not planned: FileReaderSync and workers)
 
-- [ ] [FileReaderSync.readAsArrayBuffer(blob)](https://w3c.github.io/FileAPI/#dfn-readAsArrayBufferSync) — The readAsArrayBuffer(blob) method, when invoked, must run these steps:
+- [x] [FileReaderSync.readAsArrayBuffer(blob)](https://w3c.github.io/FileAPI/#dfn-readAsArrayBufferSync) — The readAsArrayBuffer(blob) method, when invoked, must run these steps:
   - 1. Let stream be the result of calling get stream on blob.
   - 2. Let reader be the result of getting a reader from stream.
   - 3. Let promise be the result of reading all bytes from stream with reader.
@@ -428,9 +428,9 @@ Status: unreviewed
 
 ##### [6.5.1.5. The readAsBinaryString() method](https://w3c.github.io/FileAPI/#readAsBinaryStringSyncSection)
 
-Status: unreviewed
+Status: n/a (not planned: FileReaderSync and workers)
 
-- [ ] [FileReaderSync.readAsBinaryString(blob)](https://w3c.github.io/FileAPI/#dfn-readAsBinaryStringSync) — The readAsBinaryString(blob) method, when invoked, must run these steps:
+- [x] [FileReaderSync.readAsBinaryString(blob)](https://w3c.github.io/FileAPI/#dfn-readAsBinaryStringSync) — The readAsBinaryString(blob) method, when invoked, must run these steps:
   - 1. Let stream be the result of calling get stream on blob.
   - 2. Let reader be the result of getting a reader from stream.
   - 3. Let promise be the result of reading all bytes from stream with reader.

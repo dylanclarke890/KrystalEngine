@@ -35,6 +35,8 @@
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Dom/Types/Promise.hpp"
+#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include <filesystem>
 #include <fstream>
 #include <system_error>
@@ -328,7 +330,58 @@ namespace krys::web
                               static_cast<size_t>(sliceMemoryCost)));
   }
 
-  ExceptionOr<List<uint8>> Blob::Bytes() const noexcept
+  Ref<Promise<List<uint8>>> Blob::Bytes(Document &document) const noexcept
+  {
+    // 1. Let stream be the result of calling get stream on this.
+    // 2. Let reader be the result of getting a reader from stream. If that threw an exception, return a new
+    //    promise rejected with that exception.
+    // 3. Let promise be the result of reading all bytes from stream with reader.
+    // (There are no streams: the bytes are read at once, and the promise settled in a task on the file
+    // reading task source, as the stream's chunks would be; DIFFERENCES.md.)
+    auto promise = Promise<List<uint8>>::Create(document);
+
+    // 4. Return the result of transforming promise by a fulfillment handler that returns a new Uint8Array
+    //    wrapping an ArrayBuffer containing its first argument.
+    // (The bytes themselves.)
+    html::EventLoop::Current().QueueTask(html::TaskSource::FileReading, document,
+                                         [promise, bytes = ReadBytes()]() mutable
+                                         {
+                                           if (bytes.HasException())
+                                           {
+                                             promise->Reject(bytes.ReleaseException());
+                                             return;
+                                           }
+                                           promise->Resolve(bytes.ReleaseValue());
+                                         });
+    return promise;
+  }
+
+  Ref<Promise<utf8_string>> Blob::Text(Document &document) const noexcept
+  {
+    // 1. Let stream be the result of calling get stream on this.
+    // 2. Let reader be the result of getting a reader from stream. If that threw an exception, return a new
+    //    promise rejected with that exception.
+    // 3. Let promise be the result of reading all bytes from stream with reader.
+    // (There are no streams: the bytes are read at once, and the promise settled in a task on the file
+    // reading task source, as the stream's chunks would be; DIFFERENCES.md.)
+    auto promise = Promise<utf8_string>::Create(document);
+
+    // 4. Return the result of transforming promise by a fulfillment handler that returns the result of
+    //    running UTF-8 decode on its first argument.
+    html::EventLoop::Current().QueueTask(html::TaskSource::FileReading, document,
+                                         [promise, text = ReadText()]() mutable
+                                         {
+                                           if (text.HasException())
+                                           {
+                                             promise->Reject(text.ReleaseException());
+                                             return;
+                                           }
+                                           promise->Resolve(text.ReleaseValue());
+                                         });
+    return promise;
+  }
+
+  ExceptionOr<List<uint8>> Blob::ReadBytes() const noexcept
   {
     List<uint8> bytes;
     for (auto &item : _data->Items())
@@ -347,9 +400,9 @@ namespace krys::web
     return bytes;
   }
 
-  ExceptionOr<utf8_string> Blob::Text() const noexcept
+  ExceptionOr<utf8_string> Blob::ReadText() const noexcept
   {
-    auto result = Bytes();
+    auto result = ReadBytes();
     if (result.HasException())
     {
       return result.ReleaseException();

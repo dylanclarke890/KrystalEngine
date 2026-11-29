@@ -31,7 +31,7 @@ namespace krys::web::tests
         [&](const Ref<Blob> &blob)
         {
           result.Type = utf8_string(blob->Type());
-          result.Text = blob->Text().ReleaseValue();
+          result.Text = blob->ReadText().ReleaseValue();
         },
         [&](const Exception &exception) { result.Rejected = exception.Code(); });
       html::EventLoop::Current().RunUntilIdle();

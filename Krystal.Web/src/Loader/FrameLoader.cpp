@@ -40,6 +40,7 @@
 #include "Krystal.Web/Dom/Nodes/Algorithms/DocumentAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/FileApi/BlobUrlStore.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFormElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Window.hpp"
@@ -296,6 +297,11 @@ namespace krys::web
       }
       _wasUnloadEventEmitted = true;
     }
+
+    // 18. Run any unloading document cleanup steps for oldDocument that are defined by this specification and
+    //     other applicable specifications.
+    // (The File API's: its blob URLs are revoked.)
+    BlobUrlStore::DocumentWillUnload(*document);
   }
 
   void FrameLoader::DidBeginDocument() noexcept

@@ -1,8 +1,11 @@
 ﻿#include "Krystal.Web/FileApi/Blob.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
+#include "Krystal.Web/Dom/Types/Promise.hpp"
 #include "Krystal.Web/FileApi/File.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
+#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -14,7 +17,7 @@ namespace krys::web::tests
   {
     KRYS_NODISCARD std::string BlobText(const Blob &blob) noexcept
     {
-      auto text = blob.Text();
+      auto text = blob.ReadText();
       REQUIRE(text.HasValue());
       return Narrow(text.Value());
     }
@@ -138,7 +141,7 @@ namespace krys::web::tests
       CHECK(BlobText(*blob)
             == "a\xEF\xBF\xBD"
                "b");
-      auto bytes = blob->Bytes();
+      auto bytes = blob->ReadBytes();
       REQUIRE(bytes.HasValue());
       CHECK(bytes.Value().size() == 6);
     }
@@ -185,7 +188,7 @@ namespace krys::web::tests
       }
       CHECK(file->Type().empty());
       CHECK(file->Size() == 0);
-      auto bytes = file->Bytes();
+      auto bytes = file->ReadBytes();
       REQUIRE(bytes.HasException());
       CHECK(bytes.GetException().Code() == ExceptionCode::NotFoundError);
     }
@@ -255,5 +258,37 @@ namespace krys::web::tests
     CHECK(list->Item(1)->Name() == u8"two.png");
     CHECK(list->Item(2) == nullptr);
     CHECK(list->Paths() == List<utf8_string> {u8"C:/one.txt", u8"C:/two.png"});
+  }
+
+  TEST_CASE("Blob: text() and bytes() promise the blob's contents",
+            "[FileApi][fileapi:dom-blob-text][fileapi:dom-blob-bytes]")
+  {
+    PaintFixture fixture(u8"<!DOCTYPE html><p>x</p>");
+    auto &document = *fixture.Document;
+    auto blob = Blob::Create(Bytes("caf\xC3\xA9"), {});
+
+    Maybe<utf8_string> text;
+    Maybe<List<uint8>> bytes;
+    blob->Text(document)->Then([&](const utf8_string &value) { text = value; }, [](const Exception &) {});
+    blob->Bytes(document)->Then([&](const List<uint8> &value) { bytes = value; }, [](const Exception &) {});
+    // They're settled in a task on the file reading task source.
+    CHECK_FALSE(text);
+    html::EventLoop::Current().RunUntilIdle();
+    CHECK(text == utf8_string(u8"café"));
+    CHECK(bytes == Bytes("caf\xC3\xA9"));
+
+    SECTION("A file that's gone rejects them with a NotFoundError")
+    {
+      utf8_string path;
+      {
+        TemporaryFile temporary("gone-later.txt", "x");
+        path = temporary.PathString();
+      }
+      Maybe<ExceptionCode> rejected;
+      File::Create(path)->Text(document)->Then([](const utf8_string &) {}, [&](const Exception &exception)
+                                               { rejected = exception.Code(); });
+      html::EventLoop::Current().RunUntilIdle();
+      CHECK(rejected == ExceptionCode::NotFoundError);
+    }
   }
 }

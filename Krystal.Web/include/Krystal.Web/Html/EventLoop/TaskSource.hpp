@@ -49,6 +49,8 @@ namespace krys::web::html
     Clipboard,
     /// @see https://w3c.github.io/permissions/#permission-task-source
     Permission,
+    /// @see https://w3c.github.io/FileAPI/#fileReadingTaskSource
+    FileReading,
     /// @brief The user agent's own asynchronous work.
     InternalAsyncTask,
   };

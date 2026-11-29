@@ -107,7 +107,7 @@ namespace krys::web
                   Blob::Create(List<uint8>(bytes, bytes + string->size()), type);
               }
               // 3c.iv.A.2a.ii. If v is a Blob, then add v to itemList.
-              else if (auto bytes = std::get<Ref<Blob>>(value)->Bytes(); !bytes.HasException())
+              else if (auto bytes = std::get<Ref<Blob>>(value)->ReadBytes(); !bytes.HasException())
               {
                 write->ItemLists[itemIndex][index] = Blob::Create(bytes.ReleaseValue(), type);
               }

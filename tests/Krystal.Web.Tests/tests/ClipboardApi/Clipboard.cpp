@@ -49,7 +49,7 @@ namespace krys::web::tests
     {
       Maybe<Ref<Blob>> blob;
       auto outcome = ClipboardTestSettle(promise, blob);
-      return outcome.Fulfilled ? (*blob)->Text().ReleaseValue() : utf8_string(u8"<rejected>");
+      return outcome.Fulfilled ? (*blob)->ReadText().ReleaseValue() : utf8_string(u8"<rejected>");
     }
 
     KRYS_NODISCARD utf8_string ClipboardTestText(const SharedBuffer &buffer) noexcept

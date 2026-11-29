@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Loader/Cache/CachedResource.hpp"
 #include "Krystal.Net/DataUrlDecoder.hpp"
+#include "Krystal.Web/FileApi/BlobUrlStore.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceClient.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceClientWalker.hpp"
@@ -84,6 +85,24 @@ namespace krys::web
         LoadedResource {.Response = net::ResourceResponse(Url(), krys::move(decoded->MimeType), size,
                                                           krys::move(decoded->Charset)),
                         .Data = SharedBuffer::Create(krys::move(decoded->Data))});
+      return;
+    }
+
+    // Blob URLs read the blob their entry in the blob URL store is for.
+    if (Url().ProtocolIsBlob())
+    {
+      auto response = BlobUrlStore::Fetch(Url());
+      if (!response)
+      {
+        completeAsNetworkingTask(Unexpected<net::ResourceError>(
+          net::ResourceError(utf8_string(ErrorDomainWebInternal), 0, Url(), u8"Invalid blob URL")));
+        return;
+      }
+      auto size = static_cast<int64>(response->Data->Size());
+      completeAsNetworkingTask(
+        LoadedResource {.Response = net::ResourceResponse(Url(), krys::move(response->MimeType), size,
+                                                          krys::move(response->Charset)),
+                        .Data = krys::move(response->Data)});
       return;
     }
 

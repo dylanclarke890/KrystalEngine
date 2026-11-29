@@ -47,6 +47,11 @@
 
 namespace krys::web
 {
+  class Document;
+
+  template <typename T>
+  class Promise;
+
   class Blob;
 
   /// @brief A part a blob is made from: bytes, another blob, or a string (encoded as UTF-8).
@@ -107,15 +112,23 @@ namespace krys::web
     /// @see https://w3c.github.io/FileAPI/#dfn-slice
     KRYS_NODISCARD Ref<Blob> Slice(int64 start, int64 end, utf8_stringview contentType) const noexcept;
 
-    /// @brief Reads the blob's bytes.
-    /// @return The bytes, or `NotFoundError` if a file it's from has gone, or `NotReadableError` if one
+    /// @brief A promise of the blob's bytes, settled in a task of @p document on the file reading task
+    /// source: rejected with a `NotFoundError` if a file it's from has gone, or a `NotReadableError` if one
     /// can't be read.
     /// @see https://w3c.github.io/FileAPI/#dom-blob-bytes
-    KRYS_NODISCARD ExceptionOr<List<uint8>> Bytes() const noexcept;
+    KRYS_NODISCARD Ref<Promise<List<uint8>>> Bytes(Document &document) const noexcept;
 
-    /// @brief Reads the blob's bytes, decoded as UTF-8.
+    /// @brief A promise of the blob's bytes decoded as UTF-8, settled as `Bytes()`'s is.
     /// @see https://w3c.github.io/FileAPI/#dom-blob-text
-    KRYS_NODISCARD ExceptionOr<utf8_string> Text() const noexcept;
+    KRYS_NODISCARD Ref<Promise<utf8_string>> Text(Document &document) const noexcept;
+
+    /// @brief Reads the blob's bytes at once, as `Bytes()` does in a task.
+    /// @return The bytes, or `NotFoundError` if a file it's from has gone, or `NotReadableError` if one
+    /// can't be read.
+    KRYS_NODISCARD ExceptionOr<List<uint8>> ReadBytes() const noexcept;
+
+    /// @brief Reads the blob's bytes at once, decoded as UTF-8, as `Text()` does in a task.
+    KRYS_NODISCARD ExceptionOr<utf8_string> ReadText() const noexcept;
 
     KRYS_NODISCARD size_t MemoryCost() const noexcept
     {

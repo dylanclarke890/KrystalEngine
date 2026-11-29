@@ -725,7 +725,7 @@ namespace krys::web
     // 2. For each item in items:
     for (auto &item : items)
     {
-      auto bytes = item->Bytes();
+      auto bytes = item->ReadBytes();
       if (bytes.HasException())
       {
         continue;
@@ -799,7 +799,7 @@ namespace krys::web
     // 4. For each item in items:
     for (auto &item : items)
     {
-      auto bytes = item->Bytes();
+      auto bytes = item->ReadBytes();
       if (bytes.HasException())
       {
         continue;
