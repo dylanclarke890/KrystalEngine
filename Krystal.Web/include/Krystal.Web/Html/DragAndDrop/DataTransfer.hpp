@@ -72,6 +72,10 @@ namespace krys::web
     DOMString _effectAllowed;
     /// @brief Whether the drag has started, after which a new drag image goes to the pasteboard at once.
     bool _shouldUpdateDragImage {false};
+    /// @brief For a `copy` or `cut` event's data: whether its listeners cleared it, and of which types.
+    /// @see https://w3c.github.io/clipboard-apis/#fire-a-clipboard-event
+    bool _clearWasCalled {false};
+    List<DOMString> _typesToClear;
     /// @brief The drag image and where the cursor is in it.
     PointI _dragLocation;
     CachedResourceHandle<CachedImage> _dragImage;
@@ -232,6 +236,24 @@ namespace krys::web
     /// @brief Keeps `files` in step with the item list as the page adds or removes files.
     void DidAddFileToItemList() noexcept;
 
+    /// @brief Whether a `copy` or `cut` event's listeners cleared its data (clear-was-called).
+    /// @see https://w3c.github.io/clipboard-apis/#fire-a-clipboard-event
+    KRYS_NODISCARD bool ClearWasCalled() const noexcept
+    {
+      return _clearWasCalled;
+    }
+
+    /// @brief The types a `copy` or `cut` event's listeners cleared, or empty if they cleared all of it
+    /// (types-to-clear).
+    /// @see https://w3c.github.io/clipboard-apis/#fire-a-clipboard-event
+    KRYS_NODISCARD const List<DOMString> &TypesToClear() const noexcept
+    {
+      return _typesToClear;
+    }
+
+    /// @brief Records that the page cleared the data of @p type, or all of it, for a clipboard event.
+    void DidClearData(const Maybe<DOMString> &type) noexcept;
+
     void UpdateFileList(Document *document) noexcept;
 
   private:
@@ -250,6 +272,9 @@ namespace krys::web
     {
       return _type == Type::DragAndDropFiles;
     }
+
+    /// @brief Records that the page set data of @p type, for a clipboard event.
+    void DidSetData(DOMStringView type) noexcept;
 
     KRYS_NODISCARD DOMString ReadStringFromPasteboard(Document &document, DOMStringView lowercaseType,
                                                       WebContentReadingPolicy policy) const noexcept;

@@ -2,11 +2,14 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Strings/String.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 
 namespace krys::web
 {
   class DataTransfer;
   class Document;
+  enum class ClipboardConvention : uint8;
 
   /// @brief The clipboard event a clipboard action fires.
   enum class ClipboardEventKind : uint8
@@ -40,8 +43,23 @@ namespace krys::web
     KRYS_NODISCARD static bool FireClipboardEvent(Document &document, ClipboardEventKind kind) noexcept;
 
     /// @brief Writes what a cancelled `copy` or `cut` event's listeners set in @p clipboardData to the system
-    /// clipboard, if they set anything.
+    /// clipboard. If they set nothing but cleared it, the system clipboard is cleared of what they cleared.
     /// @see https://w3c.github.io/clipboard-apis/#write-content-to-the-clipboard
     static void WriteContentToClipboard(DataTransfer &clipboardData) noexcept;
+
+    /// @brief The name the system clipboard gives the representation of @p mimeType, following
+    /// @p convention.
+    /// @return The name, or empty if the type isn't one the specification names.
+    /// @see https://w3c.github.io/clipboard-apis/#os-specific-well-known-format
+    KRYS_NODISCARD static utf8_stringview OsSpecificWellKnownFormat(ClipboardConvention convention,
+                                                                    utf8_stringview mimeType) noexcept;
+
+    /// @brief The MIME type of the system clipboard's representation named @p osFormatName, following
+    /// @p convention.
+    /// @return The MIME type, or none if the name isn't one the specification names.
+    /// @see https://w3c.github.io/clipboard-apis/#well-known-mime-type-from-os-specific-format
+    KRYS_NODISCARD static Maybe<utf8_string>
+      WellKnownMimeTypeFromOsSpecificFormat(ClipboardConvention convention,
+                                            utf8_stringview osFormatName) noexcept;
   };
 }

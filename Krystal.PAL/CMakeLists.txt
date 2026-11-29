@@ -28,6 +28,7 @@ target_sources(Krystal.PAL
       include
     FILES
       include/Krystal.PAL/Accessibility.hpp
+      include/Krystal.PAL/Clipboard.hpp
       include/Krystal.PAL/CursorShapes.hpp
       include/Krystal.PAL/Display.hpp
       include/Krystal.PAL/DragAndDrop.hpp

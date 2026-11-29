@@ -432,6 +432,7 @@ namespace krys::web
     {
       _pasteboard->Clear(*normalizedType);
     }
+    DidClearData(normalizedType);
 
     if (_itemList)
     {
@@ -667,6 +668,7 @@ namespace krys::web
   void DataTransfer::SetDataFromItemList(Document &document, DOMStringView type, DOMStringView data) noexcept
   {
     krys_debug_assert(CanWriteData());
+    DidSetData(type);
 
     auto &pasteboard = Downcast<StaticPasteboard>(*_pasteboard);
 
@@ -745,6 +747,7 @@ namespace krys::web
   void DataTransfer::DidAddFileToItemList() noexcept
   {
     krys_debug_assert(CanWriteData());
+    DidSetData(_itemList->Items().back()->Type());
     if (!_fileList)
     {
       return;
@@ -881,5 +884,55 @@ namespace krys::web
     KRYS_MAYBE_UNUSED bool containsItemsAndFiles = itemListContainsItems && addedFilesFromPasteboard;
     krys_debug_assert(!containsItemsAndFiles);
     return files;
+  }
+
+  void DataTransfer::DidClearData(const Maybe<DOMString> &type) noexcept
+  {
+    // https://w3c.github.io/clipboard-apis/#fire-a-clipboard-event
+    // 11a. If a script calls clearData() or clear() and the DataTransfer object's internal drag data store
+    // mode
+    //      flag is read/write, then
+    if (_type != Type::CopyAndPaste || !CanWriteData())
+    {
+      return;
+    }
+
+    // 11a.i. Set the clear-was-called flag to true. If an argument is given, add the argument to the
+    //        types-to-clear list.
+    _clearWasCalled = true;
+    if (type)
+    {
+      _typesToClear.push_back(*type);
+    }
+  }
+
+  void DataTransfer::DidSetData(DOMStringView type) noexcept
+  {
+    // https://w3c.github.io/clipboard-apis/#fire-a-clipboard-event
+    // 11b. If a script calls setData() or modifies items and the clear-was-called flag is true, then
+    if (_type != Type::CopyAndPaste || !_clearWasCalled)
+    {
+      return;
+    }
+
+    // 11b.i. If the types-to-clear list is empty, then
+    if (_typesToClear.empty())
+    {
+      // 11b.i.A. Set the clear-was-called flag to false, then
+      _clearWasCalled = false;
+      return;
+    }
+
+    // 11b.ii. Else, if setData()'s type argument or the new item's drag data item type string is found in the
+    //         types-to-clear list, then
+    if (auto it = std::ranges::find(_typesToClear, type); it != _typesToClear.end())
+    {
+      // 11b.ii.A. Remove it from the list. If the list is now empty, set the clear-was-called flag to false.
+      _typesToClear.erase(it);
+      if (_typesToClear.empty())
+      {
+        _clearWasCalled = false;
+      }
+    }
   }
 }

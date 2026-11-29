@@ -330,6 +330,7 @@ set(KRYSTAL_WEB_ANIMATION_SOURCES
 set(KRYSTAL_WEB_CLIPBOARDAPI_HEADERS
   include/Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp
   include/Krystal.Web/ClipboardApi/ClipboardEvent.hpp
+  include/Krystal.Web/ClipboardApi/SystemClipboard.hpp
 )
 
 set(KRYSTAL_WEB_CLIPBOARDAPI_SOURCES
@@ -2619,7 +2620,6 @@ set(KRYSTAL_WEB_PLATFORM_HEADERS
   include/Krystal.Web/Platform/Pasteboard/DragImage.hpp
   include/Krystal.Web/Platform/Pasteboard/Pasteboard.hpp
   include/Krystal.Web/Platform/Pasteboard/PasteboardCustomData.hpp
-  include/Krystal.Web/Platform/Pasteboard/PasteboardStrategy.hpp
   include/Krystal.Web/Platform/Pasteboard/SelectionData.hpp
   include/Krystal.Web/Platform/Pasteboard/StaticPasteboard.hpp
   include/Krystal.Web/Platform/PathStrokeStrategy.hpp

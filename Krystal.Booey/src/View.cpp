@@ -9,7 +9,7 @@
 #include "Krystal.Booey/Input.hpp"
 #include "Krystal.Booey/PathStrokerStrategy.hpp"
 #include "Krystal.Booey/PopupMenuOverlay.hpp"
-#include "Krystal.Booey/SystemPasteboardStrategy.hpp"
+#include "Krystal.Booey/SystemClipboard.hpp"
 #include "Krystal.Booey/ValidationMessageOverlay.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
@@ -63,7 +63,8 @@
 
 namespace krys::boo
 {
-  /// @brief Hands Krystal.Web the graphics layers the view composites, and keeps the root of the page's layer tree.
+  /// @brief Hands Krystal.Web the graphics layers the view composites, and keeps the root of the page's layer
+  /// tree.
   class View::WebClient final : public web::WebClient
   {
   private:
@@ -600,10 +601,10 @@ namespace krys::boo
       static FileLoaderStrategy fileLoader;
       strategies.SetLoaderStrategy(&fileLoader);
     }
-    if (!strategies.GetPasteboardStrategy())
+    if (!strategies.GetSystemClipboard())
     {
-      static SystemPasteboardStrategy systemPasteboard;
-      strategies.SetPasteboardStrategy(&systemPasteboard);
+      static SystemClipboard systemClipboard;
+      strategies.SetSystemClipboard(&systemClipboard);
     }
     if (!strategies.GetPathStrokeStrategy())
     {
@@ -1284,8 +1285,8 @@ namespace krys::boo
 
     _buttons |= ButtonsBit(button);
     _lastMousePosition = point;
-    auto event = MouseEvent(web::PlatformEvent::Type::MousePressed, point, button, _clickCount,
-                            input::ToWeb(modifiers));
+    auto event =
+      MouseEvent(web::PlatformEvent::Type::MousePressed, point, button, _clickCount, input::ToWeb(modifiers));
     (void)_frame->GetEventHandler().HandleMousePressEvent(event);
     // The right button's press asks for a context menu: there's none, but the page gets `contextmenu`.
     if (button == web::MouseButton::Right)

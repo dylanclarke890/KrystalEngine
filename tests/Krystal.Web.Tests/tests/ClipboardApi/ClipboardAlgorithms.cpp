@@ -2,9 +2,11 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardEvent.hpp"
+#include "Krystal.Web/ClipboardApi/SystemClipboard.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
 #include "Krystal.Web/Html/DragAndDrop/DataTransfer.hpp"
+#include "Krystal.Web/Html/DragAndDrop/DataTransferItemList.hpp"
 #include "Krystal.Web/Platform/Pasteboard/PasteboardCustomData.hpp"
 
 namespace krys::web::tests
@@ -260,12 +262,11 @@ namespace krys::web::tests
     CHECK(fixture.Pasteboard.Text == u8"before");
   }
 
-  // FIXME: Clear-was-called (see ClipboardAlgorithms::FireClipboardEvent).
   TEST_CASE_METHOD(
     css::tests::ValueFixture,
     "ClipboardAlgorithms::WriteContentToClipboard: a cancelled copy that clears the data clears "
     "the clipboard",
-    "[ClipboardApi][clipboard-apis:write-content-to-the-clipboard][!shouldfail]")
+    "[ClipboardApi][clipboard-apis:write-content-to-the-clipboard]")
   {
     EditorFixture fixture(u8"<p id=p>The quick brown fox</p>");
     auto &document = *fixture.Document;
@@ -279,5 +280,117 @@ namespace krys::web::tests
                });
     CHECK_FALSE(ClipboardAlgorithms::FireClipboardEvent(document, ClipboardEventKind::Copy));
     CHECK(fixture.Pasteboard.Text.empty());
+  }
+
+  TEST_CASE_METHOD(
+    css::tests::ValueFixture,
+    "ClipboardAlgorithms::WriteContentToClipboard: a cancelled copy that clears a type removes "
+    "only that type",
+    "[ClipboardApi][clipboard-apis:write-content-to-the-clipboard]")
+  {
+    EditorFixture fixture(u8"<p id=p>The quick brown fox</p>");
+    auto &document = *fixture.Document;
+    fixture.Pasteboard.Text = u8"before";
+    fixture.Pasteboard.Markup = u8"<b>before</b>";
+    fixture.Select(fixture.TextIn(u8"p"), 4, 9);
+    ListenWith(fixture, event_names::Copy,
+               [&](Event &event)
+               {
+                 Downcast<ClipboardEvent>(event).ClipboardData()->ClearData(u8"text/html");
+                 event.PreventDefault();
+               });
+    CHECK_FALSE(ClipboardAlgorithms::FireClipboardEvent(document, ClipboardEventKind::Copy));
+    CHECK(fixture.Pasteboard.Writes == 0);
+    CHECK(fixture.Pasteboard.RemovedNames == List<utf8_string> {u8"HTML Format"});
+    CHECK(fixture.Pasteboard.Markup.empty());
+    CHECK(fixture.Pasteboard.Text == u8"before");
+  }
+
+  TEST_CASE_METHOD(css::tests::ValueFixture,
+                   "ClipboardAlgorithms::FireClipboardEvent: clear-was-called and types-to-clear follow the "
+                   "listeners' calls",
+                   "[ClipboardApi][clipboard-apis:fire-a-clipboard-event]")
+  {
+    EditorFixture fixture(u8"<p id=p>The quick brown fox</p>");
+    auto &document = *fixture.Document;
+    fixture.Select(fixture.TextIn(u8"p"), 4, 9);
+
+    SECTION("Setting a type that was cleared takes it off the list, and the last one clears the flag")
+    {
+      ListenWith(fixture, event_names::Copy,
+                 [&](Event &event)
+                 {
+                   auto clipboardData = Downcast<ClipboardEvent>(event).ClipboardData();
+                   clipboardData->ClearData(u8"text/plain");
+                   clipboardData->ClearData(u8"text/html");
+                   CHECK(clipboardData->ClearWasCalled());
+                   clipboardData->SetData(document, u8"text/plain", u8"after");
+                   CHECK(clipboardData->ClearWasCalled());
+                   CHECK(clipboardData->TypesToClear() == List<DOMString> {u8"text/html"});
+                   clipboardData->SetData(document, u8"text/html", u8"<b>after</b>");
+                   CHECK_FALSE(clipboardData->ClearWasCalled());
+                 });
+      CHECK(ClipboardAlgorithms::FireClipboardEvent(document, ClipboardEventKind::Copy));
+    }
+
+    SECTION("Setting anything after clearing everything clears the flag")
+    {
+      ListenWith(fixture, event_names::Copy,
+                 [&](Event &event)
+                 {
+                   auto clipboardData = Downcast<ClipboardEvent>(event).ClipboardData();
+                   clipboardData->Items(document).Clear();
+                   CHECK(clipboardData->ClearWasCalled());
+                   CHECK(clipboardData->TypesToClear().empty());
+                   clipboardData->SetData(document, u8"text/plain", u8"after");
+                   CHECK_FALSE(clipboardData->ClearWasCalled());
+                 });
+      CHECK(ClipboardAlgorithms::FireClipboardEvent(document, ClipboardEventKind::Copy));
+    }
+
+    SECTION("A paste's listeners can't clear its data")
+    {
+      ListenWith(fixture, event_names::Paste,
+                 [&](Event &event)
+                 {
+                   auto clipboardData = Downcast<ClipboardEvent>(event).ClipboardData();
+                   clipboardData->ClearData();
+                   CHECK_FALSE(clipboardData->ClearWasCalled());
+                 });
+      CHECK(ClipboardAlgorithms::FireClipboardEvent(document, ClipboardEventKind::Paste));
+    }
+  }
+
+  TEST_CASE("ClipboardAlgorithms::OsSpecificWellKnownFormat",
+            "[ClipboardApi][clipboard-apis:os-specific-well-known-format]")
+  {
+    using enum ClipboardConvention;
+    CHECK(ClipboardAlgorithms::OsSpecificWellKnownFormat(Windows, u8"text/plain") == u8"UnicodeText");
+    CHECK(ClipboardAlgorithms::OsSpecificWellKnownFormat(Windows, u8"Text/HTML; charset=utf-8")
+          == u8"HTML Format");
+    CHECK(ClipboardAlgorithms::OsSpecificWellKnownFormat(Windows, u8"image/png") == u8"PNG");
+    CHECK(ClipboardAlgorithms::OsSpecificWellKnownFormat(Windows, u8"image/svg+xml") == u8"image/svg+xml");
+    CHECK(ClipboardAlgorithms::OsSpecificWellKnownFormat(MacOS, u8"text/plain")
+          == u8"public.utf8-plain-text");
+    CHECK(ClipboardAlgorithms::OsSpecificWellKnownFormat(MacOS, u8"image/png") == u8"public.png");
+    CHECK(ClipboardAlgorithms::OsSpecificWellKnownFormat(Linux, u8"text/html") == u8"text/html");
+    CHECK(ClipboardAlgorithms::OsSpecificWellKnownFormat(Windows, u8"image/jpeg").empty());
+  }
+
+  TEST_CASE("ClipboardAlgorithms::WellKnownMimeTypeFromOsSpecificFormat",
+            "[ClipboardApi][clipboard-apis:well-known-mime-type-from-os-specific-format]")
+  {
+    using enum ClipboardConvention;
+    CHECK(ClipboardAlgorithms::WellKnownMimeTypeFromOsSpecificFormat(Windows, u8"UnicodeText")
+          == u8"text/plain");
+    CHECK(ClipboardAlgorithms::WellKnownMimeTypeFromOsSpecificFormat(Windows, u8"HTML Format")
+          == u8"text/html");
+    CHECK(ClipboardAlgorithms::WellKnownMimeTypeFromOsSpecificFormat(Windows, u8"PNG") == u8"image/png");
+    CHECK(ClipboardAlgorithms::WellKnownMimeTypeFromOsSpecificFormat(MacOS, u8"public.html")
+          == u8"text/html");
+    CHECK(ClipboardAlgorithms::WellKnownMimeTypeFromOsSpecificFormat(Linux, u8"image/svg+xml")
+          == u8"image/svg+xml");
+    CHECK_FALSE(ClipboardAlgorithms::WellKnownMimeTypeFromOsSpecificFormat(Windows, u8"FileDrop"));
+    CHECK_FALSE(ClipboardAlgorithms::WellKnownMimeTypeFromOsSpecificFormat(Windows, u8"text/plain"));
   }
 }

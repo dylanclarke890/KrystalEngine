@@ -60,7 +60,7 @@ target_sources(Krystal.Booey
       include/Krystal.Booey/PopupMenuOverlay.hpp
       include/Krystal.Booey/PathStrokerStrategy.hpp
       include/Krystal.Booey/Render2DConversions.hpp
-      include/Krystal.Booey/SystemPasteboardStrategy.hpp
+      include/Krystal.Booey/SystemClipboard.hpp
       include/Krystal.Booey/ValidationMessageOverlay.hpp
       include/Krystal.Booey/View.hpp
       include/Krystal.Booey/ViewAccessibility.hpp
@@ -92,7 +92,7 @@ target_sources(Krystal.Booey
     src/PathStrokerStrategy.cpp
     src/ValidationMessageOverlay.cpp
     src/Render2DConversions.cpp
-    src/SystemPasteboardStrategy.cpp
+    src/SystemClipboard.cpp
     src/View.cpp
     src/ViewAccessibility.cpp
 )

@@ -65,7 +65,7 @@ namespace krys::web::tests
     struct DragFixture : style::tests::ResolverFixture
     {
       TestDragClient *Client {nullptr};
-      RecordingPasteboardStrategy Pasteboard;
+      RecordingSystemClipboard Pasteboard;
       List<utf8_string> Log;
 
       explicit DragFixture(utf8_stringview markup) noexcept
@@ -80,12 +80,12 @@ namespace krys::web::tests
         Frame->CreateView({400, 300});
         Frame->SetDocument(ShareRefPtr<web::Document>(Document.get()));
         (void)Document->UpdateLayout();
-        PlatformStrategies::Singleton().SetPasteboardStrategy(&Pasteboard);
+        PlatformStrategies::Singleton().SetSystemClipboard(&Pasteboard);
       }
 
       ~DragFixture() noexcept
       {
-        PlatformStrategies::Singleton().SetPasteboardStrategy(nullptr);
+        PlatformStrategies::Singleton().SetSystemClipboard(nullptr);
       }
 
       KRYS_NODISCARD EventHandler &Handler() noexcept

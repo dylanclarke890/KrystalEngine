@@ -194,6 +194,7 @@ namespace krys::web
     }
 
     _dataTransfer.GetPasteboard().Clear();
+    _dataTransfer.DidClearData(null);
     bool removedItemContainingFile = false;
     if (_items)
     {

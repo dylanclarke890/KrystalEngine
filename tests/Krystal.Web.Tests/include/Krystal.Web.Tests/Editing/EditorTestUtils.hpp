@@ -3,6 +3,7 @@
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web/ClipboardApi/SystemClipboard.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -25,8 +26,6 @@
 #include "Krystal.Web/Platform/Events/PlatformKeyboardEvent.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
 #include "Krystal.Web/Platform/Pasteboard/PasteboardCustomData.hpp"
-#include "Krystal.Web/Platform/Pasteboard/PasteboardStrategy.hpp"
-#include "Krystal.Web/Platform/Pasteboard/SelectionData.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
 #include <string>
 
@@ -228,142 +227,181 @@ namespace krys::web::tests
     }
   };
 
-  /// @brief A clipboard in memory, holding text, markup, files and pages' custom data as a host's would, and
-  /// counting what's written to it.
-  struct RecordingPasteboardStrategy final : PasteboardStrategy
+  /// @brief A system clipboard in memory that follows Windows' conventions, whose one item's text, markup,
+  /// files and pages' custom data a test sets and reads, and which counts what's written to it.
+  struct RecordingSystemClipboard final : SystemClipboard
   {
+    constexpr static utf8_stringview TextName = u8"UnicodeText";
+    constexpr static utf8_stringview HTMLName = u8"HTML Format";
+    constexpr static utf8_stringview FilesName = u8"FileDrop";
+
     int32 Writes {0};
-    int64 Changes {0};
+    ClipboardChangeCount Changes {0};
     utf8_string Text;
     utf8_string Markup;
     List<utf8_string> FilePaths;
     RefPtr<SharedBuffer> CustomData;
+    /// @brief The representations with other names.
+    List<SystemClipboardRepresentation> Others;
+    /// @brief The names `RemoveRepresentations` was given.
+    List<utf8_string> RemovedNames;
 
-    KRYS_NODISCARD List<utf8_string> Types(utf8_stringview) noexcept final
+    KRYS_NODISCARD static Ref<SharedBuffer> BufferFromText(utf8_stringview text) noexcept
     {
-      List<utf8_string> types;
+      const auto *bytes = reinterpret_cast<const uint8 *>(text.data());
+      return SharedBuffer::Create(Span<const uint8>(bytes, text.size()));
+    }
+
+    KRYS_NODISCARD static utf8_string TextFromBuffer(const SharedBuffer &buffer) noexcept
+    {
+      auto span = buffer.GetSpan();
+      return utf8_string(reinterpret_cast<const char8_t *>(span.data()), span.size());
+    }
+
+    KRYS_NODISCARD ClipboardConvention Convention() const noexcept final
+    {
+      return ClipboardConvention::Windows;
+    }
+
+    KRYS_NODISCARD utf8_string FilesRepresentationName() const noexcept final
+    {
+      return utf8_string(FilesName);
+    }
+
+    KRYS_NODISCARD ClipboardChangeCount ChangeCount() noexcept final
+    {
+      return Changes;
+    }
+
+    KRYS_NODISCARD List<SystemClipboardItemInfo> Items() noexcept final
+    {
+      SystemClipboardItemInfo item;
       if (!Text.empty())
       {
-        types.emplace_back(u8"text/plain");
+        item.RepresentationNames.emplace_back(TextName);
       }
       if (!Markup.empty())
       {
-        types.emplace_back(u8"text/html");
+        item.RepresentationNames.emplace_back(HTMLName);
       }
       if (!FilePaths.empty())
       {
-        types.emplace_back(u8"text/uri-list");
+        item.RepresentationNames.emplace_back(FilesName);
       }
       if (CustomData)
       {
-        types.emplace_back(PasteboardCustomData::WebType());
+        item.RepresentationNames.emplace_back(PasteboardCustomData::WebType());
       }
-      return types;
-    }
-
-    KRYS_NODISCARD utf8_string ReadTextFromClipboard(utf8_stringview, utf8_stringview type) noexcept final
-    {
-      if (type.starts_with(u8"text/plain"))
+      for (auto &representation : Others)
       {
-        return Text;
+        item.RepresentationNames.push_back(representation.Name);
       }
-      return type == u8"text/html" ? Markup : utf8_string();
+      if (item.RepresentationNames.empty())
+      {
+        return {};
+      }
+      return {krys::move(item)};
     }
 
-    KRYS_NODISCARD List<utf8_string> ReadFilePathsFromClipboard(utf8_stringview) noexcept final
+    KRYS_NODISCARD RefPtr<SharedBuffer>
+      ReadRepresentation(uint32 itemIndex, utf8_stringview name,
+                         Maybe<ClipboardChangeCount> changeCount) noexcept final
     {
-      return FilePaths;
+      if (itemIndex != 0 || (changeCount && *changeCount != Changes))
+      {
+        return nullptr;
+      }
+      if (name == TextName)
+      {
+        return Text.empty() ? nullptr : RefPtr<SharedBuffer>(BufferFromText(Text));
+      }
+      if (name == HTMLName)
+      {
+        return Markup.empty() ? nullptr : RefPtr<SharedBuffer>(BufferFromText(Markup));
+      }
+      if (name == FilesName)
+      {
+        utf8_string paths;
+        for (auto &path : FilePaths)
+        {
+          paths += path;
+          paths.push_back(u8'\n');
+        }
+        return FilePaths.empty() ? nullptr : RefPtr<SharedBuffer>(BufferFromText(paths));
+      }
+      if (name == PasteboardCustomData::WebType())
+      {
+        return CustomData;
+      }
+      for (auto &representation : Others)
+      {
+        if (representation.Name == name)
+        {
+          return representation.Data;
+        }
+      }
+      return nullptr;
     }
 
-    KRYS_NODISCARD RefPtr<SharedBuffer> ReadBufferFromClipboard(utf8_stringview,
-                                                                utf8_stringview type) noexcept final
+    void Write(const SystemClipboardData &data) noexcept final
     {
-      return type == PasteboardCustomData::WebType() ? CustomData : nullptr;
-    }
-
-    void WriteToClipboard(utf8_stringview pasteboardName, SelectionData selectionData) noexcept final
-    {
-      ClearClipboard(pasteboardName);
+      Clear();
       ++Writes;
-      Text = selectionData.Text();
-      Markup = selectionData.Markup();
-      CustomData = selectionData.CustomData();
+      if (data.empty())
+      {
+        return;
+      }
+      for (auto &representation : data.front().Representations)
+      {
+        if (representation.Name == TextName)
+        {
+          Text = TextFromBuffer(*representation.Data);
+        }
+        else if (representation.Name == HTMLName)
+        {
+          Markup = TextFromBuffer(*representation.Data);
+        }
+        else if (representation.Name == PasteboardCustomData::WebType())
+        {
+          CustomData = representation.Data;
+        }
+        else
+        {
+          Others.push_back(representation);
+        }
+      }
     }
 
-    void ClearClipboard(utf8_stringview) noexcept final
+    void Clear() noexcept final
     {
       ++Changes;
       Text.clear();
       Markup.clear();
       FilePaths.clear();
       CustomData = nullptr;
+      Others.clear();
     }
 
-    KRYS_NODISCARD int64 ChangeCount(utf8_stringview) noexcept final
+    void RemoveRepresentations(Span<const utf8_string> names) noexcept final
     {
-      return Changes;
-    }
-
-    KRYS_NODISCARD List<utf8_string> TypesSafeForDOMToReadAndWrite(utf8_stringview pasteboardName,
-                                                                   utf8_stringview origin) noexcept final
-    {
-      List<utf8_string> domTypes;
-      auto add = [&](utf8_stringview type)
+      ++Changes;
+      for (auto &name : names)
       {
-        if (std::ranges::find(domTypes, type) == domTypes.end())
+        RemovedNames.push_back(name);
+        if (name == TextName)
         {
-          domTypes.emplace_back(type);
+          Text.clear();
         }
-      };
-      if (CustomData)
-      {
-        auto customData = PasteboardCustomData::FromSharedBuffer(*CustomData);
-        if (customData.Origin() == origin)
+        else if (name == HTMLName)
         {
-          for (auto &type : customData.OrderedTypes())
-          {
-            add(type);
-          }
+          Markup.clear();
         }
-      }
-      for (auto &type : Types(pasteboardName))
-      {
-        if (Pasteboard::IsSafeTypeForDOMToReadAndWrite(type))
+        else if (name == FilesName)
         {
-          add(type);
+          FilePaths.clear();
         }
+        std::erase_if(Others, [&](const SystemClipboardRepresentation &other) { return other.Name == name; });
       }
-      return domTypes;
-    }
-
-    int64 WriteCustomData(const List<PasteboardCustomData> &data,
-                          utf8_stringview pasteboardName) noexcept final
-    {
-      if (data.size() != 1)
-      {
-        return Changes;
-      }
-
-      SelectionData selectionData;
-      const auto &customData = data[0];
-      customData.ForEachPlatformString(
-        [&](auto &type, auto &string)
-        {
-          if (type == u8"text/plain")
-          {
-            selectionData.SetText(string);
-          }
-          else if (type == u8"text/html")
-          {
-            selectionData.SetMarkup(string);
-          }
-        });
-      if (customData.HasSameOriginCustomData() || !customData.Origin().empty())
-      {
-        selectionData.SetCustomData(customData.CreateSharedBuffer());
-      }
-      WriteToClipboard(pasteboardName, krys::move(selectionData));
-      return Changes;
     }
   };
 
@@ -386,12 +424,12 @@ namespace krys::web::tests
     }
   };
 
-  /// @brief A document in a page whose editor client is a `TestEditorClient`, with a pasteboard strategy
+  /// @brief A document in a page whose editor client is a `TestEditorClient`, with a system clipboard
   /// that records writes, and the Krystal.Web client given, if any.
   struct EditorFixture : style::tests::ResolverFixture
   {
     TestEditorClient *Client {nullptr};
-    RecordingPasteboardStrategy Pasteboard;
+    RecordingSystemClipboard Pasteboard;
 
     explicit EditorFixture(utf8_stringview markup, UniquePtr<WebClient> webClient = nullptr) noexcept
         : ResolverFixture(u8"<!DOCTYPE html><style>body{margin:0;font:10px/20px sans-serif}</style>"
@@ -404,12 +442,12 @@ namespace krys::web::tests
       Frame->CreateView({400, 300});
       Frame->SetDocument(ShareRefPtr<web::Document>(Document.get()));
       (void)Document->UpdateLayout();
-      PlatformStrategies::Singleton().SetPasteboardStrategy(&Pasteboard);
+      PlatformStrategies::Singleton().SetSystemClipboard(&Pasteboard);
     }
 
     ~EditorFixture() noexcept
     {
-      PlatformStrategies::Singleton().SetPasteboardStrategy(nullptr);
+      PlatformStrategies::Singleton().SetSystemClipboard(nullptr);
     }
 
     KRYS_NODISCARD web::Text &TextIn(DOMStringView id) noexcept

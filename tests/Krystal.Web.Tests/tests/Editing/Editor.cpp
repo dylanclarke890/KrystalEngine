@@ -3,6 +3,7 @@
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardEvent.hpp"
+#include "Krystal.Web/ClipboardApi/SystemClipboard.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleDeclaration.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -30,7 +31,6 @@
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
 #include "Krystal.Web/Platform/Pasteboard/PasteboardCustomData.hpp"
-#include "Krystal.Web/Platform/Pasteboard/PasteboardStrategy.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
 
 namespace krys::web::tests
@@ -143,9 +143,9 @@ namespace krys::web::tests
       CHECK(fixture.Pasteboard.Text.empty());
     }
 
-    SECTION("Without a pasteboard strategy, copying does nothing")
+    SECTION("Without a system clipboard, copying does nothing")
     {
-      PlatformStrategies::Singleton().SetPasteboardStrategy(nullptr);
+      PlatformStrategies::Singleton().SetSystemClipboard(nullptr);
       editor.Copy();
       CHECK(copy->Count == 1);
       CHECK(fixture.Pasteboard.Writes == 0);
@@ -440,7 +440,6 @@ namespace krys::web::tests
       CHECK(Narrow(dataTransfer->GetData(document, u8"text/html")).contains("XY"));
       CHECK_FALSE(dataTransfer->CanWriteData());
     }
-
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: input events in text fields have no data transfer",

@@ -14,6 +14,7 @@
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Gfx.Tests/Golden.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/ClipboardApi/SystemClipboard.hpp"
 #include "Krystal.Web/Css/CSSOM/MediaQueryList.hpp"
 #include "Krystal.Web/Css/Geometry/DOMRect.hpp"
 #include "Krystal.Web/Dom/Collections/NodeList.hpp"
@@ -48,8 +49,6 @@
 #include "Krystal.Web/Loader/Cache/MemoryCache.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Platform/DateComponents.hpp"
-#include "Krystal.Web/Platform/Pasteboard/PasteboardStrategy.hpp"
-#include "Krystal.Web/Platform/Pasteboard/SelectionData.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include <filesystem>
@@ -69,71 +68,94 @@ namespace krys::boo::tests
       element.Click();
     }
 
-    /// @brief A clipboard in memory, in place of the system's: text and markup, counting the writes.
-    struct MemoryPasteboard final : web::PasteboardStrategy
+    /// @brief A clipboard in memory, in place of the system's: text and markup, named as on Windows, counting
+    /// the writes.
+    struct MemoryClipboard final : web::SystemClipboard
     {
+      constexpr static utf8_stringview TextName = u8"UnicodeText";
+      constexpr static utf8_stringview HTMLName = u8"HTML Format";
+
       int32 Writes {0};
       utf8_string Text;
       utf8_string Markup;
 
-      KRYS_NODISCARD List<utf8_string> Types(utf8_stringview) noexcept override
+      KRYS_NODISCARD web::ClipboardConvention Convention() const noexcept override
       {
-        List<utf8_string> types;
+        return web::ClipboardConvention::Windows;
+      }
+
+      KRYS_NODISCARD utf8_string FilesRepresentationName() const noexcept override
+      {
+        return u8"FileDrop";
+      }
+
+      KRYS_NODISCARD web::ClipboardChangeCount ChangeCount() noexcept override
+      {
+        return static_cast<web::ClipboardChangeCount>(Writes);
+      }
+
+      KRYS_NODISCARD List<web::SystemClipboardItemInfo> Items() noexcept override
+      {
+        web::SystemClipboardItemInfo item;
         if (!Text.empty())
         {
-          types.emplace_back(u8"text/plain");
+          item.RepresentationNames.emplace_back(TextName);
         }
         if (!Markup.empty())
         {
-          types.emplace_back(u8"text/html");
+          item.RepresentationNames.emplace_back(HTMLName);
         }
-        return types;
+        if (item.RepresentationNames.empty())
+        {
+          return {};
+        }
+        return {krys::move(item)};
       }
 
-      KRYS_NODISCARD utf8_string ReadTextFromClipboard(utf8_stringview,
-                                                       utf8_stringview type) noexcept override
+      KRYS_NODISCARD RefPtr<SharedBuffer>
+        ReadRepresentation(uint32 itemIndex, utf8_stringview name,
+                           Maybe<web::ClipboardChangeCount>) noexcept override
       {
-        return type.starts_with(u8"text/plain") ? Text : type == u8"text/html" ? Markup : utf8_string();
+        const utf8_string *text = name == TextName ? &Text : name == HTMLName ? &Markup : nullptr;
+        if (itemIndex != 0 || !text || text->empty())
+        {
+          return nullptr;
+        }
+        const auto *bytes = reinterpret_cast<const uint8 *>(text->data());
+        return SharedBuffer::Create(Span<const uint8>(bytes, text->size()));
       }
 
-      KRYS_NODISCARD List<utf8_string> ReadFilePathsFromClipboard(utf8_stringview) noexcept override
-      {
-        return {};
-      }
-
-      KRYS_NODISCARD RefPtr<SharedBuffer> ReadBufferFromClipboard(utf8_stringview,
-                                                                  utf8_stringview) noexcept override
-      {
-        return nullptr;
-      }
-
-      void WriteToClipboard(utf8_stringview, web::SelectionData selectionData) noexcept override
+      void Write(const web::SystemClipboardData &data) noexcept override
       {
         ++Writes;
-        Text = selectionData.Text();
-        Markup = selectionData.Markup();
+        Clear();
+        if (data.empty())
+        {
+          return;
+        }
+        for (auto &representation : data.front().Representations)
+        {
+          auto span = representation.Data->GetSpan();
+          utf8_string text(reinterpret_cast<const char8_t *>(span.data()), span.size());
+          if (representation.Name == TextName)
+          {
+            Text = krys::move(text);
+          }
+          else if (representation.Name == HTMLName)
+          {
+            Markup = krys::move(text);
+          }
+        }
       }
 
-      void ClearClipboard(utf8_stringview) noexcept override
+      void Clear() noexcept override
       {
         Text.clear();
         Markup.clear();
       }
 
-      KRYS_NODISCARD int64 ChangeCount(utf8_stringview) noexcept override
+      void RemoveRepresentations(Span<const utf8_string>) noexcept override
       {
-        return Writes;
-      }
-
-      KRYS_NODISCARD List<utf8_string> TypesSafeForDOMToReadAndWrite(utf8_stringview name,
-                                                                     utf8_stringview) noexcept override
-      {
-        return Types(name);
-      }
-
-      int64 WriteCustomData(const List<web::PasteboardCustomData> &, utf8_stringview) noexcept override
-      {
-        return Writes;
       }
     };
 
@@ -527,8 +549,9 @@ namespace krys::boo::tests
     WaitForLoad(view);
   }
 
-  TEST_CASE("FileLoaderStrategy: reads files on its read queue, and gives them to Krystal.Web on its event loop",
-            "[UI]")
+  TEST_CASE(
+    "FileLoaderStrategy: reads files on its read queue, and gives them to Krystal.Web on its event loop",
+    "[UI]")
   {
     const auto path = std::filesystem::temp_directory_path() / "krystal-ui-queued-read.txt";
     {
@@ -1560,9 +1583,9 @@ namespace krys::boo::tests
     view.UpdateRendering();
 
     auto &strategies = web::PlatformStrategies::Singleton();
-    auto *systemPasteboard = strategies.GetPasteboardStrategy();
-    MemoryPasteboard pasteboard;
-    strategies.SetPasteboardStrategy(&pasteboard);
+    auto *systemClipboard = strategies.GetSystemClipboard();
+    MemoryClipboard clipboard;
+    strategies.SetSystemClipboard(&clipboard);
 
     auto &selection = view.Document().Selection();
     auto *text = view.Document().GetElementById(u8"a")->FirstChild();
@@ -1581,16 +1604,16 @@ namespace krys::boo::tests
     selection.MoveTo(web::CreateContainerOffsetPosition(ShareRefPtr(text), 4),
                      web::CreateContainerOffsetPosition(ShareRefPtr(text), 15), web::Affinity::Downstream);
     CHECK(view.KeyPressed(pal::Key::C, {pal::KeyModifier::Control}, {u8"", u8"c"}));
-    CHECK(pasteboard.Writes == 1);
-    CHECK(pasteboard.Text == u8"quick brown");
-    CHECK_FALSE(pasteboard.Markup.empty());
+    CHECK(clipboard.Writes == 1);
+    CHECK(clipboard.Text == u8"quick brown");
+    CHECK_FALSE(clipboard.Markup.empty());
 
     // Ctrl+A selects everything.
     CHECK(view.KeyPressed(pal::Key::A, {pal::KeyModifier::Control}, {u8"", u8"a"}));
     CHECK(selection.IsRange());
     CHECK(view.Document().GetEditor().SelectedText() == u8"The quick brown fox");
 
-    strategies.SetPasteboardStrategy(systemPasteboard);
+    strategies.SetSystemClipboard(systemClipboard);
   }
 
   TEST_CASE("View: Alt and a key run an access key", "[UI]")
@@ -1631,9 +1654,9 @@ namespace krys::boo::tests
     view.UpdateRendering();
 
     auto &strategies = web::PlatformStrategies::Singleton();
-    auto *systemPasteboard = strategies.GetPasteboardStrategy();
-    MemoryPasteboard pasteboard;
-    strategies.SetPasteboardStrategy(&pasteboard);
+    auto *systemClipboard = strategies.GetSystemClipboard();
+    MemoryClipboard clipboard;
+    strategies.SetSystemClipboard(&clipboard);
 
     auto &root = *view.Document().GetElementById(u8"e");
     auto markup = [&]
@@ -1669,13 +1692,13 @@ namespace krys::boo::tests
                                        web::CreateContainerOffsetPosition(ShareRefPtr(root.FirstChild()), 1),
                                        web::Affinity::Downstream);
     CHECK(view.KeyPressed(pal::Key::X, {pal::KeyModifier::Control}, {u8"", u8"x"}));
-    CHECK(pasteboard.Text == u8"a");
+    CHECK(clipboard.Text == u8"a");
     CHECK(markup() == "bc");
     caretAt(2);
     CHECK(view.KeyPressed(pal::Key::V, {pal::KeyModifier::Control}, {u8"", u8"v"}));
     CHECK(markup() == "bca");
 
-    strategies.SetPasteboardStrategy(systemPasteboard);
+    strategies.SetSystemClipboard(systemClipboard);
   }
 
   TEST_CASE("View: typing into text fields", "[UI]")
