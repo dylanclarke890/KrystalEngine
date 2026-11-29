@@ -44,6 +44,8 @@ namespace krys::web
     /// @see https://w3c.github.io/FileAPI/#dfn-FilePropertyBag
     struct PropertyBag : BlobPropertyBag
     {
+      /// @brief In milliseconds since the Unix Epoch; now if not given.
+      /// @see https://w3c.github.io/FileAPI/#dfn-FPdate
       Maybe<int64> LastModified;
     };
 
@@ -51,7 +53,11 @@ namespace krys::web
     /// part), typed by its extension.
     KRYS_NODISCARD static Ref<File> Create(utf8_stringview path, utf8_stringview nameOverride = {}) noexcept;
 
-    /// @see https://w3c.github.io/FileAPI/#file-constructor
+    /// @param blobPartVariants Its parts.
+    /// @param filename Its name.
+    /// @see https://w3c.github.io/FileAPI/#dfn-file
+    /// @see https://w3c.github.io/FileAPI/#dfn-fileBits
+    /// @see https://w3c.github.io/FileAPI/#dfn-fileName
     KRYS_NODISCARD static Ref<File> Create(List<BlobPartVariant> &&blobPartVariants, utf8_stringview filename,
                                            const PropertyBag &propertyBag) noexcept;
 

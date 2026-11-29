@@ -20,10 +20,11 @@ Status: n/a (non-normative)
 
 ## [2. Terminology and Algorithms](https://w3c.github.io/FileAPI/#terminology)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Blob::SliceBlob; times are milliseconds since the Unix Epoch (File.cpp's Now()).
 <!-- definitions: terminate-an-algorithm UnixEpoch -->
 
-- [ ] [slice blob](https://w3c.github.io/FileAPI/#slice-blob) — The slice blob algorithm given a Blob blob, start, end, and contentType is used to refer to the following steps and returns a new Blob containing the bytes ranging from the start parameter up to but not including the end parameter. It must act as follows:
+- [x] [slice blob](https://w3c.github.io/FileAPI/#slice-blob) — The slice blob algorithm given a Blob blob, start, end, and contentType is used to refer to the following steps and returns a new Blob containing the bytes ranging from the start parameter up to but not including the end parameter. It must act as follows:
   - 1. Let originalSize be blob’s size.
   - 2. The start parameter, if non-null, is a value for the start point of a slice blob call, and must be treated as a byte-order position, with the zeroth position representing the first byte. User agents must normalize start according to the following:
     - 2a. If start is null, let relativeStart be 0.
@@ -46,14 +47,15 @@ Status: unreviewed
 
 ## [3. The Blob Interface and Binary Data](https://w3c.github.io/FileAPI/#blob-section)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Blob.hpp/.cpp. Serialization is not planned, nor is get stream (streams).
 
-- [ ] [Blob objects are serializable objects. Their serialization steps, given value a…](https://w3c.github.io/FileAPI/#snapshot-state) — Blob objects are serializable objects. Their serialization steps, given value and serialized, are:
+- [x] [Blob objects are serializable objects. Their serialization steps, given value a…](https://w3c.github.io/FileAPI/#snapshot-state) — Blob objects are serializable objects. Their serialization steps, given value and serialized, are:
   - 1. Set serialized.[[SnapshotState]] to value’s snapshot state.
   - 2. Set serialized.[[ByteSequence]] to value’s underlying byte sequence.
   - 3. Set serialized.[[LowercaseTypeInput]] to the value of value’s type attribute.
 
-- [ ] [get stream (Blob)](https://w3c.github.io/FileAPI/#blob-get-stream) — A Blob blob has an associated get stream algorithm, which runs these steps:
+- [x] [get stream (Blob)](https://w3c.github.io/FileAPI/#blob-get-stream) — A Blob blob has an associated get stream algorithm, which runs these steps:
   - 1. Let stream be a new ReadableStream created in blob’s relevant Realm.
   - 2. Set up stream with byte reading support.
   - 3. Run the following steps in parallel:
@@ -67,9 +69,10 @@ Status: unreviewed
 
 ### [3.1. Constructors](https://w3c.github.io/FileAPI/#constructorBlob)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Blob::Create(parts, property bag).
 
-- [ ] [Blob()](https://w3c.github.io/FileAPI/#dom-blob-blob) — The Blob() constructor can be invoked with zero or more parameters. When the Blob() constructor is invoked, user agents must run the following steps:
+- [x] [Blob()](https://w3c.github.io/FileAPI/#dom-blob-blob) — The Blob() constructor can be invoked with zero or more parameters. When the Blob() constructor is invoked, user agents must run the following steps:
   - 1. If invoked with zero parameters, return a new Blob object consisting of 0 bytes, with size set to 0, and with type set to the empty string.
   - 2. Let bytes be the result of processing blob parts given blobParts and options.
   - 3. If the type member of the options argument is not the empty string, run the following sub-steps:
@@ -79,10 +82,11 @@ Status: unreviewed
 
 #### [3.1.1. Constructor Parameters](https://w3c.github.io/FileAPI/#constructorParams)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> BuildBlobData and BlobBuilder (process blob parts), NormalizeLineEndingsToNative; BlobPropertyBag.
 <!-- definitions: dfn-blobParts dfn-BPtype dom-blobpropertybag-endings -->
 
-- [ ] [process blob parts](https://w3c.github.io/FileAPI/#process-blob-parts) — To process blob parts given a sequence of BlobPart’s parts and BlobPropertyBag options, run the following steps:
+- [x] [process blob parts](https://w3c.github.io/FileAPI/#process-blob-parts) — To process blob parts given a sequence of BlobPart’s parts and BlobPropertyBag options, run the following steps:
   - 1. Let bytes be an empty sequence of bytes.
   - 2. For each element in parts:
     - 2a. If element is a USVString, run the following substeps:
@@ -93,7 +97,7 @@ Status: unreviewed
     - 2c. If element is a Blob, append the bytes it represents to bytes.
   - 3. Return bytes.
 
-- [ ] [convert line endings to native](https://w3c.github.io/FileAPI/#convert-line-endings-to-native) — To convert line endings to native in a string s, run the following steps:
+- [x] [convert line endings to native](https://w3c.github.io/FileAPI/#convert-line-endings-to-native) — To convert line endings to native in a string s, run the following steps:
   - 1. Let native line ending be the code point U+000A LF.
   - 2. If the underlying platform’s conventions are to represent newlines as a carriage return and line feed sequence, set native line ending to the code point U+000D CR followed by the code point U+000A LF.
   - 3. Set result to the empty string.
@@ -112,18 +116,20 @@ Status: unreviewed
 
 ### [3.2. Attributes](https://w3c.github.io/FileAPI/#attributes-blob)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Blob::Size and Type; every blob's type is normalized, the user agent's too.
 <!-- definitions: dfn-size dfn-type -->
 
 ### [3.3. Methods and Parameters](https://w3c.github.io/FileAPI/#methodsandparams-blob)
 
-Status: unreviewed
+Status: n/a (heading only)
 
 #### [3.3.1. The slice() method](https://w3c.github.io/FileAPI/#slice-method-algo)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Blob::Slice.
 
-- [ ] [Blob.slice()](https://w3c.github.io/FileAPI/#dfn-slice) — The slice() method returns a new Blob object with bytes ranging from the optional start parameter up to but not including the optional end parameter, and with a type attribute that is the value of the optional contentType parameter. It must act as follows:
+- [x] [Blob.slice()](https://w3c.github.io/FileAPI/#dfn-slice) — The slice() method returns a new Blob object with bytes ranging from the optional start parameter up to but not including the optional end parameter, and with a type attribute that is the value of the optional contentType parameter. It must act as follows:
   - 1. Let sliceStart, sliceEnd, and sliceContentType be null.
   - 2. If start is given, set sliceStart to start.
   - 3. If end is given, set sliceEnd to end.
@@ -138,9 +144,10 @@ Status: n/a (not planned: streams)
 
 #### [3.3.3. The text() method](https://w3c.github.io/FileAPI/#text-method-algo)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Blob::Text: read at once, settled on the file reading task source (DIFFERENCES.md).
 
-- [ ] [Blob.text()](https://w3c.github.io/FileAPI/#dom-blob-text) — The text() method, when invoked, must run these steps:
+- [x] [Blob.text()](https://w3c.github.io/FileAPI/#dom-blob-text) — The text() method, when invoked, must run these steps:
   - 1. Let stream be the result of calling get stream on this.
   - 2. Let reader be the result of getting a reader from stream. If that threw an exception, return a new promise rejected with that exception.
   - 3. Let promise be the result of reading all bytes from stream with reader.
@@ -158,9 +165,10 @@ Status: n/a (JavaScript-only: bytes() is its C++ form)
 
 #### [3.3.5. The bytes() method](https://w3c.github.io/FileAPI/#bytes-method-algo)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Blob::Bytes: read at once, settled on the file reading task source (DIFFERENCES.md).
 
-- [ ] [Blob.bytes()](https://w3c.github.io/FileAPI/#dom-blob-bytes) — The bytes() method, when invoked, must run these steps:
+- [x] [Blob.bytes()](https://w3c.github.io/FileAPI/#dom-blob-bytes) — The bytes() method, when invoked, must run these steps:
   - 1. Let stream be the result of calling get stream on this.
   - 2. Let reader be the result of getting a reader from stream. If that threw an exception, return a new promise rejected with that exception.
   - 3. Let promise be the result of reading all bytes from stream with reader.
@@ -178,16 +186,17 @@ Status: n/a (not planned: streams)
 
 ## [4. The File Interface](https://w3c.github.io/FileAPI/#file-section)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> File.hpp/.cpp. Serialization is not planned.
 
-- [ ] [File objects are serializable objects. Their serialization steps, given value a…](https://w3c.github.io/FileAPI/#file-type-guidelines) — File objects are serializable objects. Their serialization steps, given value and serialized, are:
+- [x] [File objects are serializable objects. Their serialization steps, given value a…](https://w3c.github.io/FileAPI/#file-type-guidelines) — File objects are serializable objects. Their serialization steps, given value and serialized, are:
   - 1. Set serialized.[[SnapshotState]] to value’s snapshot state.
   - 2. Set serialized.[[ByteSequence]] to value’s underlying byte sequence.
   - 3. Set serialized.[[Name]] to the value of value’s name attribute.
   - 4. Set serialized.[[LastModified]] to the value of value’s lastModified attribute.
   - 5. Set serialized.[[LowercaseTypeInput]] to the value of value’s type attribute.
 
-- [ ] [Their deserialization steps, given value and serialized,](https://w3c.github.io/FileAPI/#file-type-guidelines) — Their deserialization steps, given value and serialized, are:
+- [x] [Their deserialization steps, given value and serialized,](https://w3c.github.io/FileAPI/#file-type-guidelines) — Their deserialization steps, given value and serialized, are:
   - 1. Set value’s snapshot state to serialized.[[SnapshotState]].
   - 2. Set value’s underlying byte sequence to serialized.[[ByteSequence]].
   - 3. Initialize the value of value’s name attribute to serialized.[[Name]].
@@ -196,9 +205,10 @@ Status: unreviewed
 
 ### [4.1. Constructor](https://w3c.github.io/FileAPI/#file-constructor)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> File::Create(parts, name, property bag).
 
-- [ ] [File](https://w3c.github.io/FileAPI/#dfn-file) — The File constructor is invoked with two or three parameters, depending on whether the optional dictionary parameter is used. When the File() constructor is invoked, user agents must run the following steps:
+- [x] [File](https://w3c.github.io/FileAPI/#dfn-file) — The File constructor is invoked with two or three parameters, depending on whether the optional dictionary parameter is used. When the File() constructor is invoked, user agents must run the following steps:
   - 1. Let bytes be the result of processing blob parts given fileBits and options.
   - 2. Let n be the fileName argument to the constructor.
   - 3. Process FilePropertyBag dictionary argument by running the following substeps:
@@ -214,39 +224,45 @@ Status: unreviewed
 
 #### [4.1.1. Constructor Parameters](https://w3c.github.io/FileAPI/#file-constructor-params)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> File::Create's parameters and File::PropertyBag.
 <!-- definitions: dfn-fileBits dfn-fileName dfn-FPdate -->
 
 ### [4.2. Attributes](https://w3c.github.io/FileAPI/#file-attrs)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> File::Name and LastModified (a file on disk's modification time).
 <!-- definitions: dfn-name dfn-lastModified -->
 
 ## [5. The FileList Interface](https://w3c.github.io/FileAPI/#filelist-section)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> FileList.hpp/.cpp. Serialization is not planned.
 
-- [ ] [FileList objects are serializable objects. Their serialization steps, given val…](https://w3c.github.io/FileAPI/#filelist-section) — FileList objects are serializable objects. Their serialization steps, given value and serialized, are:
+- [x] [FileList objects are serializable objects. Their serialization steps, given val…](https://w3c.github.io/FileAPI/#filelist-section) — FileList objects are serializable objects. Their serialization steps, given value and serialized, are:
   - 1. Set serialized.[[Files]] to an empty list.
   - 2. For each file in value, append the sub-serialization of file to serialized.[[Files]].
 
 ### [5.1. Attributes](https://w3c.github.io/FileAPI/#attributes-filelist)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> FileList::Length.
 <!-- definitions: dfn-length -->
 
 ### [5.2. Methods and Parameters](https://w3c.github.io/FileAPI/#filelist-methods-params)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> FileList::Item.
 <!-- definitions: dfn-item dfn-index -->
 
 ## [6. Reading Data](https://w3c.github.io/FileAPI/#reading-data-section)
 
-Status: unreviewed
+Status: n/a (heading only)
 
 ### [6.1. The File Reading Task Source](https://w3c.github.io/FileAPI/#blobreader-task-source)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> html::TaskSource::FileReading.
 <!-- definitions: fileReadingTaskSource -->
 
 ### [6.2. The FileReader API](https://w3c.github.io/FileAPI/#APIASynch)
@@ -441,34 +457,37 @@ Status: n/a (not planned: FileReaderSync and workers)
 
 ## [7. Errors and Exceptions](https://w3c.github.io/FileAPI/#ErrorAndException)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Reads fail with NotFoundError or NotReadableError (ReadFileRange).
 <!-- definitions: file-error-read -->
 
 ### [7.1. Throwing an Exception or Returning an Error](https://w3c.github.io/FileAPI/#dfn-error-codes)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ReadFileRange; SecurityError isn't needed, as there are no limits on reads.
 <!-- definitions: failureReason -->
 
 ## [8. A URL for Blob and MediaSource reference](https://w3c.github.io/FileAPI/#url)
 
-Status: unreviewed
+Status: n/a (heading only)
 
 ### [8.1. Introduction](https://w3c.github.io/FileAPI/#url-intro)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [8.2. Model](https://w3c.github.io/FileAPI/#url-model)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> BlobUrlStore.hpp/.cpp: a store for the user agent, of blobs and their documents; blob:null/<uuid> URLs (DIFFERENCES.md).
 <!-- definitions: BlobURLStore blob-url-entry blob-url-entry-object blob-url-entry-environment blob-url -->
 
-- [ ] [obtain a blob object](https://w3c.github.io/FileAPI/#blob-url-obtain-object) — To obtain a blob object given a blob URL entry blobUrlEntry and an environment, "top-level-navigation", or "top-level-self-fetch" environment, perform the following steps. They return an object.
+- [x] [obtain a blob object](https://w3c.github.io/FileAPI/#blob-url-obtain-object) — To obtain a blob object given a blob URL entry blobUrlEntry and an environment, "top-level-navigation", or "top-level-self-fetch" environment, perform the following steps. They return an object.
   - 1. Let isAuthorized be true.
   - 2. If environment is an environment, then set isAuthorized to the result of checking for same-partition blob URL usage with blobUrlEntry and environment.
   - 3. If isAuthorized is false, then return failure.
   - 4. Return blobUrlEntry’s object.
 
-- [ ] [generate a new blob URL](https://w3c.github.io/FileAPI/#unicodeBlobURL) — To generate a new blob URL, run the following steps:
+- [x] [generate a new blob URL](https://w3c.github.io/FileAPI/#unicodeBlobURL) — To generate a new blob URL, run the following steps:
   - 1. Let result be the empty string.
   - 2. Append the string "blob:" to result.
   - 3. Let settings be the current settings object
@@ -480,23 +499,24 @@ Status: unreviewed
   - 9. Generate a UUID [RFC4122] as a string and append it to result.
   - 10. Return result.
 
-- [ ] [add an entry to the blob URL store (blob url store)](https://w3c.github.io/FileAPI/#add-an-entry) — To add an entry to the blob URL store for a given object, run the following steps:
+- [x] [add an entry to the blob URL store (blob url store)](https://w3c.github.io/FileAPI/#add-an-entry) — To add an entry to the blob URL store for a given object, run the following steps:
   - 1. Let store be the user agent’s blob URL store.
   - 2. Let url be the result of generating a new blob URL.
   - 3. Let entry be a new blob URL entry consisting of object and the current settings object.
   - 4. Set store[url] to entry.
   - 5. Return url.
 
-- [ ] [remove an entry from the blob URL store (blob url store)](https://w3c.github.io/FileAPI/#removeTheEntry) — To remove an entry from the blob URL store for a given url, run the following steps:
+- [x] [remove an entry from the blob URL store (blob url store)](https://w3c.github.io/FileAPI/#removeTheEntry) — To remove an entry from the blob URL store for a given url, run the following steps:
   - 1. Let store be the user agent’s blob URL store;
   - 2. Let url string be the result of serializing url.
   - 3. Remove store[url string].
 
 ### [8.3. Dereferencing Model for blob URLs](https://w3c.github.io/FileAPI/#requestResponseModel)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> BlobUrlStore::Resolve and Fetch, from CachedResource and DocumentLoader.
 
-- [ ] [resolve a blob URL](https://w3c.github.io/FileAPI/#blob-url-resolve) — To resolve a blob URL given a URL url:
+- [x] [resolve a blob URL](https://w3c.github.io/FileAPI/#blob-url-resolve) — To resolve a blob URL given a URL url:
   - 1. Assert: url’s scheme is "blob".
   - 2. Let store be the user agent’s blob URL store.
   - 3. Let url string be the result of serializing url with the exclude fragment flag set.
@@ -504,13 +524,13 @@ Status: unreviewed
 
 #### [8.3.1. Origin of blob URLs](https://w3c.github.io/FileAPI/#originOfBlobURL)
 
-Status: unreviewed
+Status: n/a (no origins)
 
 #### [8.3.2. Access restrictions on blob URLs](https://w3c.github.io/FileAPI/#partitioningOfBlobUrls)
 
-Status: unreviewed
+Status: n/a (no origins, so no partitions; DIFFERENCES.md)
 
-- [ ] [check for same-partition blob URL usage](https://w3c.github.io/FileAPI/#check-for-same-partition-blob-url-usage) — To check for same-partition blob URL usage given a blob URL entry blobUrlEntry and an environment environment, perform the following steps. They return a boolean.
+- [x] [check for same-partition blob URL usage](https://w3c.github.io/FileAPI/#check-for-same-partition-blob-url-usage) — To check for same-partition blob URL usage given a blob URL entry blobUrlEntry and an environment environment, perform the following steps. They return a boolean.
   - 1. Let blobStorageKey be the result of obtaining a storage key for non-storage purposes with blobUrlEntry’s environment.
   - 2. Let environmentStorageKey be the result of obtaining a storage key for non-storage purposes with environment.
   - 3. If blobStorageKey is not equal to environmentStorageKey, then return false.
@@ -518,20 +538,22 @@ Status: unreviewed
 
 #### [8.3.3. Lifetime of blob URLs](https://w3c.github.io/FileAPI/#lifeTime)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> BlobUrlStore::DocumentWillUnload, from FrameLoader::DispatchUnloadEvents.
 
-- [ ] [This specification extends the unloading document cleanup steps with the follow…](https://w3c.github.io/FileAPI/#lifeTime) — This specification extends the unloading document cleanup steps with the following steps:
+- [x] [This specification extends the unloading document cleanup steps with the follow…](https://w3c.github.io/FileAPI/#lifeTime) — This specification extends the unloading document cleanup steps with the following steps:
   - 1. Let environment be the Document’s relevant settings object.
   - 2. Let store be the user agent’s blob URL store;
   - 3. Remove from store any entries for which the value’s environment is equal to environment.
 
 ### [8.4. Creating and Revoking a blob URL](https://w3c.github.io/FileAPI/#creating-revoking)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> BlobUrlStore::CreateObjectUrl and RevokeObjectUrl (no URL interface; DIFFERENCES.md).
 
-- [ ] [URL.createObjectURL(obj)](https://w3c.github.io/FileAPI/#dfn-createObjectURL) — The createObjectURL(obj) static method must return the result of adding an entry to the blob URL store for obj.
+- [x] [URL.createObjectURL(obj)](https://w3c.github.io/FileAPI/#dfn-createObjectURL) — The createObjectURL(obj) static method must return the result of adding an entry to the blob URL store for obj.
 
-- [ ] [URL.revokeObjectURL(url)](https://w3c.github.io/FileAPI/#dfn-revokeObjectURL) — The revokeObjectURL(url) static method must run these steps:
+- [x] [URL.revokeObjectURL(url)](https://w3c.github.io/FileAPI/#dfn-revokeObjectURL) — The revokeObjectURL(url) static method must run these steps:
   - 1. Let urlRecord be the result of parsing url.
   - 2. If urlRecord’s scheme is not "blob", return.
   - 3. Let entry be urlRecord’s blob URL entry.
@@ -542,7 +564,7 @@ Status: unreviewed
 
 #### [8.4.1. Examples of blob URL Creation and Revocation](https://w3c.github.io/FileAPI/#examplesOfCreationRevocation)
 
-Status: unreviewed
+Status: n/a (examples)
 
 ## [9. Security and Privacy Considerations](https://w3c.github.io/FileAPI/#security-discussion)
 
@@ -550,7 +572,7 @@ Status: n/a (non-normative)
 
 ## [10. Requirements and Use Cases](https://w3c.github.io/FileAPI/#requirements)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ## [Acknowledgements](https://w3c.github.io/FileAPI/#acknowledgements-section)
 

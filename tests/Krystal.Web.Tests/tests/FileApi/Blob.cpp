@@ -53,7 +53,10 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE("Blob: parts, types and slices", "[FileApi]")
+  TEST_CASE(
+    "Blob: parts, types and slices",
+    "[FileApi][fileapi:dom-blob-blob][fileapi:process-blob-parts][fileapi:convert-line-endings-to-native]"
+    "[fileapi:dfn-slice][fileapi:slice-blob][fileapi:dfn-size][fileapi:dfn-type]")
   {
     SECTION("Empty")
     {
@@ -84,6 +87,9 @@ namespace krys::web::tests
 
     SECTION("Types outside printable ASCII are dropped")
     {
+      // The user agent's blobs are typed as a page's are.
+      CHECK(Blob::Create(Bytes("x"), u8"Image/PNG")->Type() == u8"image/png");
+      CHECK(Blob::Create(Bytes("x"), u8"image/p\u00E9ng")->Type().empty());
       CHECK(Blob::NormalizedContentType(u8"text/pl\tain").empty());
       CHECK(Blob::NormalizedContentType(u8"text/pl\u00E9in").empty());
       CHECK(Blob::NormalizedContentType(u8"IMAGE/PNG") == u8"image/png");
@@ -129,6 +135,17 @@ namespace krys::web::tests
 
       // A slice of a slice.
       CHECK(BlobText(*middle->Slice(1, 3, {})) == "34");
+
+      // Without a start, from the first byte; without an end, to the last; without a type, untyped.
+      auto whole = blob->Slice();
+      CHECK(BlobText(*whole) == "0123456789");
+      CHECK(whole->Type().empty());
+      CHECK(BlobText(*blob->Slice(7)) == "789");
+      CHECK(BlobText(*blob->Slice(null, 2)) == "01");
+
+      // A slice from the start keeps the memory of its span.
+      CHECK(blob->Slice(0, 4)->MemoryCost() == 4);
+      CHECK(blob->Slice(0, 0)->MemoryCost() == 0);
     }
 
     SECTION("Text decodes UTF-8")
@@ -147,7 +164,9 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE("File: files on disk and from parts", "[FileApi]")
+  TEST_CASE(
+    "File: files on disk and from parts",
+    "[FileApi][fileapi:dfn-file][fileapi:dfn-name][fileapi:dfn-lastModified][fileapi:file-error-read]")
   {
     SECTION("A file on disk")
     {
@@ -242,7 +261,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE("FileList: items and paths", "[FileApi]")
+  TEST_CASE("FileList: items and paths", "[FileApi][fileapi:dfn-length][fileapi:dfn-item]")
   {
     auto empty = FileList::Create();
     CHECK(empty->IsEmpty());

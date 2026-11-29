@@ -21,6 +21,7 @@ namespace krys::web
   /// @note `CreateObjectUrl()` and `RevokeObjectUrl()` are the URL interface's `createObjectURL()` and
   /// `revokeObjectURL()`.
   /// @see https://w3c.github.io/FileAPI/#BlobURLStore
+  /// @see https://w3c.github.io/FileAPI/#blob-url
   class BlobUrlStore final
   {
   public:

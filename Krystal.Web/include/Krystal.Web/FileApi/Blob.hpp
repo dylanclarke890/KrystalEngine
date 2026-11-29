@@ -73,12 +73,17 @@ namespace krys::web
     /// @brief An empty blob.
     KRYS_NODISCARD static Ref<Blob> Create() noexcept;
 
-    /// @see https://w3c.github.io/FileAPI/#constructorBlob
+    /// @param blobPartVariants Its parts.
+    /// @see https://w3c.github.io/FileAPI/#dom-blob-blob
+    /// @see https://w3c.github.io/FileAPI/#dfn-blobParts
     KRYS_NODISCARD static Ref<Blob> Create(List<BlobPartVariant> blobPartVariants,
                                            const BlobPropertyBag &propertyBag) noexcept;
 
+    /// @brief A blob of @p data, of the type @p contentType (lowercased, or empty if it isn't printable
+    /// ASCII), as the user agent makes them.
     KRYS_NODISCARD static Ref<Blob> Create(List<uint8> &&data, utf8_stringview contentType) noexcept;
 
+    /// @brief A blob of @p buffer's bytes, typed as `Create(List<uint8> &&, utf8_stringview)`'s are.
     KRYS_NODISCARD static Ref<Blob> Create(Ref<SharedBuffer> &&buffer, utf8_stringview contentType) noexcept;
 
     virtual ~Blob() noexcept = default;
@@ -103,14 +108,17 @@ namespace krys::web
       return *_data;
     }
 
-    // The checks described in the File API spec.
+    /// @brief Whether @p contentType is only printable ASCII (U+0020 to U+007E), as a type must be.
     KRYS_NODISCARD static bool IsValidContentType(utf8_stringview contentType) noexcept;
 
-    // The normalization procedure described in the File API spec.
+    /// @brief @p contentType in ASCII lowercase, or empty if it isn't valid.
     KRYS_NODISCARD static utf8_string NormalizedContentType(utf8_stringview contentType) noexcept;
 
+    /// @brief A blob of the bytes from @p start up to @p end (counting from the end where negative), of the
+    /// type @p contentType.
     /// @see https://w3c.github.io/FileAPI/#dfn-slice
-    KRYS_NODISCARD Ref<Blob> Slice(int64 start, int64 end, utf8_stringview contentType) const noexcept;
+    KRYS_NODISCARD Ref<Blob> Slice(Maybe<int64> start = null, Maybe<int64> end = null,
+                                   Maybe<utf8_stringview> contentType = null) const noexcept;
 
     /// @brief A promise of the blob's bytes, settled in a task of @p document on the file reading task
     /// source: rejected with a `NotFoundError` if a file it's from has gone, or a `NotReadableError` if one
@@ -147,5 +155,10 @@ namespace krys::web
 
     /// @brief A blob with @p blob's bytes and type.
     Blob(ReferencingExistingBlobConstructor, const Blob &blob) noexcept;
+
+  private:
+    /// @see https://w3c.github.io/FileAPI/#slice-blob
+    KRYS_NODISCARD Ref<Blob> SliceBlob(Maybe<int64> start, Maybe<int64> end,
+                                       Maybe<utf8_stringview> contentType) const noexcept;
   };
 }

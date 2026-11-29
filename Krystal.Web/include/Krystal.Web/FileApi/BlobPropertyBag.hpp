@@ -18,7 +18,9 @@ namespace krys::web
   /// @see https://w3c.github.io/FileAPI/#dfn-BlobPropertyBag
   struct BlobPropertyBag
   {
+    /// @see https://w3c.github.io/FileAPI/#dfn-BPtype
     utf8_string Type;
+    /// @see https://w3c.github.io/FileAPI/#dom-blobpropertybag-endings
     EndingType Endings {EndingType::Transparent};
   };
 }

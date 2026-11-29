@@ -33,6 +33,8 @@ namespace krys::web
 {
   namespace
   {
+    /// @brief Now, in milliseconds since the Unix Epoch.
+    /// @see https://w3c.github.io/FileAPI/#UnixEpoch
     KRYS_NODISCARD int64 Now() noexcept
     {
       using namespace std::chrono;
@@ -54,6 +56,24 @@ namespace krys::web
   Ref<File> File::Create(List<BlobPartVariant> &&blobPartVariants, utf8_stringview filename,
                          const PropertyBag &propertyBag) noexcept
   {
+    // 1. Let bytes be the result of processing blob parts given fileBits and options.
+    // 2. Let n be the fileName argument to the constructor.
+    // 3. Process FilePropertyBag dictionary argument by running the following substeps:
+    // 3a. If the type member is provided and is not the empty string, let t be set to the type dictionary
+    //     member. If t contains any characters outside the range U+0020 to U+007E, then set t to the empty
+    //     string and return from these substeps.
+    // 3b. Convert every character in t to ASCII lowercase.
+    // 3c. If the lastModified member is provided, let d be set to the lastModified dictionary member. If it
+    // is
+    //     not provided, set d to the current date and time represented as the number of milliseconds since
+    //     the Unix Epoch (which is the equivalent of Date.now() [ECMA-262]).
+    // 4. Return a new File object F such that:
+    // 4b. F refers to the bytes byte sequence.
+    // 4c. F.size is set to the number of total bytes in bytes.
+    // 4d. F.name is set to n.
+    // 4e. F.type is set to t.
+    // 4f. F.lastModified is set to d.
+    // (Blob's constructor processes the parts and normalizes the type; File's names it and dates it.)
     return AdoptRef(*new File(krys::move(blobPartVariants), filename, propertyBag));
   }
 

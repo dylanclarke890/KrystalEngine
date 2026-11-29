@@ -74,7 +74,9 @@ namespace krys::web
       return static_cast<uint32>(_files.size());
     }
 
+    /// @brief The file at @p index, or null if there isn't one.
     /// @see https://w3c.github.io/FileAPI/#dfn-item
+    /// @see https://w3c.github.io/FileAPI/#dfn-index
     KRYS_NODISCARD File *Item(uint32 index) const noexcept;
 
     KRYS_NODISCARD bool IsEmpty() const noexcept
