@@ -313,7 +313,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - `Selection.modify()` keeps the anchor where it is, as in WebKit, so the direction is where the focus ends up from it; the Selection API sets the direction to the movement's first. The frame's selection resolves `"left"` and `"right"` by the text's direction where it moves.
 - A clipboard event fires at the element where the selection starts, or the body if there's no selection, whether or not the selection is editable and whatever has focus, as in Chrome (`ClipboardAlgorithms::FireClipboardEvent`). The Clipboard API fires it at the focused node outside an editable context.
 - Files on the system clipboard are a representation the Clipboard API doesn't name (`FileDrop` on Windows, its data the paths): a paste's `DataTransfer` lists them as `text/uri-list` and `files`, as in Chrome.
-- What a page sets in a copy or cut other than text, HTML and the well-known types is written as one private representation of custom data, which only pages of the same origin read back ("left to the implementation" by step 1b.iii of write content to the clipboard); Chrome does the same with its own format. Clearing such a type from the system clipboard (step 2a.ii) leaves it.
+- What a page sets in a copy or cut other than text, HTML and the well-known types is written as one private representation of custom data, which only pages of the same origin read back ("left to the implementation" by step 1b.iii of write content to the clipboard); Chrome does the same with its own format. Clearing such a type from the system clipboard (step 2a.ii) writes the custom data again without it.
 
 ### From Chrome
 

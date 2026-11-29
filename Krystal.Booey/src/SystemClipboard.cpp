@@ -5,6 +5,21 @@
 
 namespace krys::boo
 {
+  namespace
+  {
+    KRYS_NODISCARD List<pal::ClipboardRepresentation>
+      ToPALRepresentations(Span<const web::SystemClipboardRepresentation> representations) noexcept
+    {
+      List<pal::ClipboardRepresentation> palRepresentations;
+      for (auto &representation : representations)
+      {
+        auto span = representation.Data->GetSpan();
+        palRepresentations.push_back({representation.Name, List<uint8>(span.begin(), span.end())});
+      }
+      return palRepresentations;
+    }
+  }
+
   web::ClipboardConvention SystemClipboard::Convention() const noexcept
   {
     switch (pal::GetClipboardConvention())
@@ -54,12 +69,7 @@ namespace krys::boo
     List<pal::ClipboardItem> items;
     for (auto &item : data)
     {
-      pal::ClipboardItem &palItem = items.emplace_back();
-      for (auto &representation : item.Representations)
-      {
-        auto span = representation.Data->GetSpan();
-        palItem.Representations.push_back({representation.Name, List<uint8>(span.begin(), span.end())});
-      }
+      items.push_back({ToPALRepresentations(item.Representations)});
     }
     (void)pal::WriteClipboard(items);
   }
@@ -72,5 +82,11 @@ namespace krys::boo
   void SystemClipboard::RemoveRepresentations(Span<const utf8_string> names) noexcept
   {
     (void)pal::RemoveClipboardRepresentations(names);
+  }
+
+  void SystemClipboard::SetRepresentations(
+    Span<const web::SystemClipboardRepresentation> representations) noexcept
+  {
+    (void)pal::SetClipboardRepresentations(ToPALRepresentations(representations));
   }
 }

@@ -27,6 +27,7 @@
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Net/Url.hpp"
+#include "Krystal.Web/ClipboardApi/SystemClipboard.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
 #include "Krystal.Web/Editing/Markup/PasteboardFileListReader.hpp"
@@ -40,6 +41,7 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
 #include "Krystal.Web/Platform/Pasteboard/StaticPasteboard.hpp"
+#include "Krystal.Web/Platform/PlatformStrategies.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -636,6 +638,7 @@ namespace krys::web
 
   DOMString DataTransfer::GetDataForItem(Document &document, DOMStringView type) const noexcept
   {
+    CheckClipboardEntry();
     if (!CanReadData())
     {
       return {};
@@ -933,6 +936,26 @@ namespace krys::web
       {
         _clearWasCalled = false;
       }
+    }
+  }
+
+  void DataTransfer::CheckClipboardEntry() const noexcept
+  {
+    // https://w3c.github.io/clipboard-apis/#fire-a-clipboard-event
+    // 11c. If a script calls getData() or accesses items in the DataTransferItemList and clipboard-entry is
+    //      set, then
+    if (!_clipboardEntry || _storeMode == StoreMode::Invalid)
+    {
+      return;
+    }
+
+    // 11c.i. Check that the clipboard data's sequence number matches clipboard-entry. If the clipboard no
+    //        longer contains the same entry, set the DataTransferItemList object's internal drag data store
+    //        mode to protected.
+    auto *systemClipboard = PlatformStrategies::Singleton().GetSystemClipboard();
+    if (systemClipboard && systemClipboard->ChangeCount() != *_clipboardEntry)
+    {
+      _storeMode = StoreMode::Protected;
     }
   }
 }

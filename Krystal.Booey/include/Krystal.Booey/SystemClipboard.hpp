@@ -25,5 +25,7 @@ namespace krys::boo
     void Clear() noexcept override;
 
     void RemoveRepresentations(Span<const utf8_string> names) noexcept override;
+
+    void SetRepresentations(Span<const web::SystemClipboardRepresentation> representations) noexcept override;
   };
 }

@@ -797,7 +797,14 @@ namespace krys::web
       return;
     }
 
-    // FIXME: Types of the page's own, which are in the custom data.
+    // Each type is a representation of its own, and a page's types are also in its custom data, which is
+    // written again without them.
+    Maybe<PasteboardCustomData> customData;
+    if (auto buffer = ReadSystemClipboard(*clipboard, PasteboardCustomData::WebType()))
+    {
+      customData = PasteboardCustomData::FromSharedBuffer(*buffer);
+    }
+    bool customDataChanged = false;
     List<utf8_string> names;
     for (auto &type : types)
     {
@@ -809,8 +816,20 @@ namespace krys::web
       {
         names.push_back(SystemClipboardRepresentationName(*clipboard, type));
       }
+      if (customData && Contains(customData->OrderedTypes(), type))
+      {
+        customData->Clear(type);
+        customDataChanged = true;
+      }
     }
+
     clipboard->RemoveRepresentations(names);
+    if (customDataChanged)
+    {
+      SystemClipboardRepresentation representation {utf8_string(PasteboardCustomData::WebType()),
+                                                    customData->CreateSharedBuffer()};
+      clipboard->SetRepresentations(Span<const SystemClipboardRepresentation>(&representation, 1));
+    }
   }
 
   RefPtr<SharedBuffer> Pasteboard::ReadBuffer(utf8_stringview type) noexcept

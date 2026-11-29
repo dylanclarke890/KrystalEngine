@@ -393,4 +393,78 @@ namespace krys::web::tests
     CHECK_FALSE(ClipboardAlgorithms::WellKnownMimeTypeFromOsSpecificFormat(Windows, u8"FileDrop"));
     CHECK_FALSE(ClipboardAlgorithms::WellKnownMimeTypeFromOsSpecificFormat(Windows, u8"text/plain"));
   }
+
+  TEST_CASE_METHOD(css::tests::ValueFixture,
+                   "ClipboardAlgorithms::WriteContentToClipboard: clearing a page's own type removes it from "
+                   "its custom data",
+                   "[ClipboardApi][clipboard-apis:write-content-to-the-clipboard]")
+  {
+    EditorFixture fixture(u8"<p id=p>The quick brown fox</p><div id=e contenteditable>x</div>");
+    auto &document = *fixture.Document;
+    fixture.Select(fixture.TextIn(u8"p"), 4, 9);
+
+    // A first copy writes text and two types of the page's own, and a second clears one of them.
+    bool clear = false;
+    ListenWith(fixture, event_names::Copy,
+               [&](Event &event)
+               {
+                 auto *clipboardData = Downcast<ClipboardEvent>(event).ClipboardData();
+                 if (clear)
+                 {
+                   clipboardData->ClearData(u8"application/x-one");
+                 }
+                 else
+                 {
+                   clipboardData->SetData(document, u8"text/plain", u8"text");
+                   clipboardData->SetData(document, u8"application/x-one", u8"one");
+                   clipboardData->SetData(document, u8"application/x-two", u8"two");
+                 }
+                 event.PreventDefault();
+               });
+    CHECK_FALSE(ClipboardAlgorithms::FireClipboardEvent(document, ClipboardEventKind::Copy));
+    clear = true;
+    CHECK_FALSE(ClipboardAlgorithms::FireClipboardEvent(document, ClipboardEventKind::Copy));
+    CHECK(fixture.Pasteboard.Text == u8"text");
+    REQUIRE(fixture.Pasteboard.CustomData);
+    CHECK(PasteboardCustomData::FromSharedBuffer(*fixture.Pasteboard.CustomData).OrderedTypes()
+          == List<utf8_string> {u8"text/plain", u8"application/x-two"});
+
+    List<DOMString> types;
+    ListenWith(fixture, event_names::Paste, [&](Event &event)
+               { types = Downcast<ClipboardEvent>(event).ClipboardData()->Types(document); });
+    fixture.SetCaret(fixture.TextIn(u8"e"), 1);
+    CHECK(ClipboardAlgorithms::FireClipboardEvent(document, ClipboardEventKind::Paste));
+    CHECK(types == List<DOMString> {u8"text/plain", u8"application/x-two"});
+  }
+
+  TEST_CASE_METHOD(
+    css::tests::ValueFixture,
+    "ClipboardAlgorithms::FireClipboardEvent: a paste listener can't read the clipboard once it "
+    "has changed",
+    "[ClipboardApi][clipboard-apis:fire-a-clipboard-event]")
+  {
+    EditorFixture fixture(u8"<div id=e contenteditable>x</div>");
+    auto &document = *fixture.Document;
+    fixture.Pasteboard.Text = u8"pasted";
+    DOMString before;
+    DOMString after;
+    List<DOMString> typesAfter;
+    ListenWith(fixture, event_names::Paste,
+               [&](Event &event)
+               {
+                 auto *clipboardData = Downcast<ClipboardEvent>(event).ClipboardData();
+                 before = clipboardData->GetData(document, u8"text/plain");
+                 // Another application copies something.
+                 fixture.Pasteboard.Text = u8"changed";
+                 ++fixture.Pasteboard.Changes;
+                 after = clipboardData->GetData(document, u8"text/plain");
+                 typesAfter = clipboardData->Types(document);
+               });
+    fixture.SetCaret(fixture.TextIn(u8"e"), 1);
+    CHECK(ClipboardAlgorithms::FireClipboardEvent(document, ClipboardEventKind::Paste));
+    CHECK(before == u8"pasted");
+    CHECK(after.empty());
+    // Its data is protected: the types can still be seen.
+    CHECK(typesAfter == List<DOMString> {u8"text/plain"});
+  }
 }

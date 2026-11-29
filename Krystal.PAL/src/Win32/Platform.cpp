@@ -537,6 +537,54 @@ namespace krys::pal
     }
 
     /// @brief Memory holding @p data in the OS's form of @p format.
+    KRYS_NODISCARD HGLOBAL CreateGlobalForFormat(UINT format, const List<uint8> &data) noexcept;
+
+    /// @brief Rewrites the clipboard without the formats named @p removed or those @p added replace, then
+    /// with
+    /// @p added. Windows can't remove one format, so the clipboard is emptied and given back the ones that
+    /// stay.
+    bool RewriteClipboard(Span<const utf8_string> removed, Span<const ClipboardRepresentation> added,
+                          NativeHandle windowHandle) noexcept
+    {
+      if (!OpenClipboardForWriting(windowHandle))
+      {
+        return false;
+      }
+
+      auto replaced = [&](const utf8_string &name)
+      {
+        return std::ranges::find(removed, name) != removed.end()
+               || std::ranges::find(added, name, &ClipboardRepresentation::Name) != added.end();
+      };
+      List<Pair<UINT, std::string>> kept;
+      for (auto &[format, name] : OpenClipboardFormats())
+      {
+        if (replaced(name))
+        {
+          continue;
+        }
+        if (auto bytes = GetOpenClipboardBytes(format))
+        {
+          kept.emplace_back(format, krys::move(*bytes));
+        }
+      }
+
+      ::EmptyClipboard();
+      bool set = true;
+      for (auto &[format, bytes] : kept)
+      {
+        set &= SetData(format, CreateGlobal(bytes.data(), bytes.size()));
+      }
+      for (const auto &representation : added)
+      {
+        const UINT format = ClipboardFormatFromName(representation.Name);
+        set &= SetData(format, CreateGlobalForFormat(format, representation.Data));
+      }
+      ::CloseClipboard();
+      return set;
+    }
+
+    /// @brief Memory holding @p data in the OS's form of @p format.
     KRYS_NODISCARD HGLOBAL CreateGlobalForFormat(UINT format, const List<uint8> &data) noexcept
     {
       if (format == CF_UNICODETEXT)
@@ -661,33 +709,13 @@ namespace krys::pal
 
   bool RemoveClipboardRepresentations(Span<const utf8_string> names, NativeHandle windowHandle) noexcept
   {
-    if (!OpenClipboardForWriting(windowHandle))
-    {
-      return false;
-    }
+    return RewriteClipboard(names, {}, windowHandle);
+  }
 
-    // Windows can't remove one format, so the clipboard is emptied and given back the ones that stay.
-    List<Pair<UINT, std::string>> kept;
-    for (auto &[format, name] : OpenClipboardFormats())
-    {
-      if (std::ranges::find(names, name) != names.end())
-      {
-        continue;
-      }
-      if (auto bytes = GetOpenClipboardBytes(format))
-      {
-        kept.emplace_back(format, krys::move(*bytes));
-      }
-    }
-
-    ::EmptyClipboard();
-    bool set = true;
-    for (auto &[format, bytes] : kept)
-    {
-      set &= SetData(format, CreateGlobal(bytes.data(), bytes.size()));
-    }
-    ::CloseClipboard();
-    return set;
+  bool SetClipboardRepresentations(Span<const ClipboardRepresentation> representations,
+                                   NativeHandle windowHandle) noexcept
+  {
+    return RewriteClipboard({}, representations, windowHandle);
   }
 
   bool SetClipboardText(utf8_stringview text, NativeHandle windowHandle) noexcept

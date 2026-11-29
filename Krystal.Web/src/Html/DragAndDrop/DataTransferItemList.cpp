@@ -214,6 +214,7 @@ namespace krys::web
 
   List<Ref<DataTransferItem>> &DataTransferItemList::EnsureItems() const noexcept
   {
+    _dataTransfer.CheckClipboardEntry();
     if (_items)
     {
       return *_items;

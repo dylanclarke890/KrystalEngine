@@ -107,6 +107,14 @@ namespace krys::pal
   bool RemoveClipboardRepresentations(Span<const utf8_string> names,
                                       NativeHandle windowHandle = {nullptr}) noexcept;
 
+  /// @brief Adds @p representations to the clipboard's first item, replacing those of the same names and
+  /// keeping the rest.
+  /// @param windowHandle The window that owns the clipboard afterwards; the active window if null.
+  /// @return Whether the clipboard took all of it.
+  /// @note On Windows, the formats that aren't listed by `GetClipboardItems` go.
+  bool SetClipboardRepresentations(Span<const ClipboardRepresentation> representations,
+                                   NativeHandle windowHandle = {nullptr}) noexcept;
+
   /// @brief Puts @p text (UTF-8, with LF line breaks) on the clipboard, replacing what's there.
   /// @param windowHandle The window that owns the clipboard's contents; the active window if null.
   /// @return Whether the clipboard took the text.

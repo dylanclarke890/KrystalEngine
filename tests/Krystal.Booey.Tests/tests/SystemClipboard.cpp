@@ -72,6 +72,16 @@ namespace krys::boo::tests
     CHECK(pal::GetClipboardText() == utf8_string(u8"line one\nline two"));
     CHECK(pal::HasClipboardRepresentation(customName));
 
+    // Setting a representation replaces it and keeps the rest.
+    pal::ClipboardRepresentation replacement {customName, {4, 5, 6}};
+    REQUIRE(pal::SetClipboardRepresentations(Span<const pal::ClipboardRepresentation>(&replacement, 1),
+                                             windowHandle));
+    custom = pal::ReadClipboardRepresentation(customName);
+    REQUIRE(custom);
+    REQUIRE(custom->size() >= 3);
+    CHECK(List<uint8>(custom->begin(), custom->begin() + 3) == List<uint8> {4, 5, 6});
+    CHECK(pal::GetClipboardText() == utf8_string(u8"line one\nline two"));
+
     // Krystal.Web's system clipboard reads the same.
     SystemClipboard systemClipboard;
     CHECK(systemClipboard.Convention() == web::ClipboardConvention::Windows);

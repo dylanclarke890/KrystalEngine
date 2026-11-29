@@ -157,6 +157,10 @@ namespace krys::boo::tests
       void RemoveRepresentations(Span<const utf8_string>) noexcept override
       {
       }
+
+      void SetRepresentations(Span<const web::SystemClipboardRepresentation>) noexcept override
+      {
+      }
     };
 
     KRYS_NODISCARD int32 WidthOf(View &view, web::DOMStringView id)

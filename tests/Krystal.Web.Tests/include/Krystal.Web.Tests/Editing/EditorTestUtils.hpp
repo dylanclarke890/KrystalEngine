@@ -403,6 +403,32 @@ namespace krys::web::tests
         std::erase_if(Others, [&](const SystemClipboardRepresentation &other) { return other.Name == name; });
       }
     }
+
+    void SetRepresentations(Span<const SystemClipboardRepresentation> representations) noexcept final
+    {
+      ++Changes;
+      for (auto &representation : representations)
+      {
+        if (representation.Name == TextName)
+        {
+          Text = TextFromBuffer(*representation.Data);
+        }
+        else if (representation.Name == HTMLName)
+        {
+          Markup = TextFromBuffer(*representation.Data);
+        }
+        else if (representation.Name == PasteboardCustomData::WebType())
+        {
+          CustomData = representation.Data;
+        }
+        else
+        {
+          std::erase_if(Others, [&](const SystemClipboardRepresentation &other)
+                        { return other.Name == representation.Name; });
+          Others.push_back(representation);
+        }
+      }
+    }
   };
 
   /// @brief Counts the events of a type, cancelling them if asked.

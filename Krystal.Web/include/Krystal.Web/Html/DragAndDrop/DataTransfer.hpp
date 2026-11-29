@@ -60,7 +60,8 @@ namespace krys::web
 
     /// @brief Identifies the document on the pasteboard, so its own custom data can be read back.
     DOMString _originIdentifier;
-    StoreMode _storeMode;
+    /// @brief Mutable as reading a clipboard event's data can protect it, once the system clipboard changes.
+    mutable StoreMode _storeMode;
     UniquePtr<Pasteboard> _pasteboard;
     UniquePtr<DataTransferItemList> _itemList;
 
@@ -76,6 +77,9 @@ namespace krys::web
     /// @see https://w3c.github.io/clipboard-apis/#fire-a-clipboard-event
     bool _clearWasCalled {false};
     List<DOMString> _typesToClear;
+    /// @brief For a clipboard event's data: the system clipboard's change count when the event was fired
+    /// (clipboard-entry).
+    Maybe<uint64> _clipboardEntry;
     /// @brief The drag image and where the cursor is in it.
     PointI _dragLocation;
     CachedResourceHandle<CachedImage> _dragImage;
@@ -253,6 +257,18 @@ namespace krys::web
 
     /// @brief Records that the page cleared the data of @p type, or all of it, for a clipboard event.
     void DidClearData(const Maybe<DOMString> &type) noexcept;
+
+    /// @brief Sets the system clipboard's change count when a clipboard event was fired with this data
+    /// (clipboard-entry), or none if there's no system clipboard.
+    /// @see https://w3c.github.io/clipboard-apis/#fire-a-clipboard-event
+    void SetClipboardEntry(Maybe<uint64> clipboardEntry) noexcept
+    {
+      _clipboardEntry = clipboardEntry;
+    }
+
+    /// @brief Protects a clipboard event's data once the system clipboard has changed since the event was
+    /// fired, as the page reads it.
+    void CheckClipboardEntry() const noexcept;
 
     void UpdateFileList(Document *document) noexcept;
 

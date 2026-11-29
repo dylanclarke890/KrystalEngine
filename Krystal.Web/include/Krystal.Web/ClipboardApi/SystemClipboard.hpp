@@ -90,5 +90,9 @@ namespace krys::web
 
     /// @brief Removes the representations named @p names, keeping the rest.
     virtual void RemoveRepresentations(Span<const utf8_string> names) noexcept = 0;
+
+    /// @brief Adds @p representations to the first item, replacing those of the same names and keeping the
+    /// rest.
+    virtual void SetRepresentations(Span<const SystemClipboardRepresentation> representations) noexcept = 0;
   };
 }
