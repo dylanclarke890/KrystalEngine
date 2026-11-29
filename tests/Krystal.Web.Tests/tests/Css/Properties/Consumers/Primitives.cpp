@@ -13,7 +13,7 @@ namespace krys::web::css::parse_property::tests
 
   namespace
   {
-    std::string Serialise(const TokenRange &range)
+    std::string SerialisedTokenRange(const TokenRange &range)
     {
       auto text = range.Serialise(TokenSerialisationMode::Normal);
       return std::string(text.begin(), text.end());
@@ -49,8 +49,8 @@ namespace krys::web::css::parse_property::tests
     Tokens tokens {u8"calc( 1px + f(2) )  next"};
     auto range = tokens.Tokenizer.Tokens();
     auto contents = ConsumeFunction(range);
-    CHECK(Serialise(contents) == "1px + f(2) ");
-    CHECK(Serialise(range) == "next");
+    CHECK(SerialisedTokenRange(contents) == "1px + f(2) ");
+    CHECK(SerialisedTokenRange(range) == "next");
   }
 
   TEST_CASE("parse_property(ConsumeArgument)", "[CSS][Properties][Consumers]")
@@ -60,15 +60,15 @@ namespace krys::web::css::parse_property::tests
 
     auto first = ConsumeArgument(range, 0);
     REQUIRE(first);
-    CHECK(Serialise(*first) == "a b");
+    CHECK(SerialisedTokenRange(*first) == "a b");
 
     auto second = ConsumeArgument(range, 1);
     REQUIRE(second);
-    CHECK(Serialise(*second) == "f(c, d)");
+    CHECK(SerialisedTokenRange(*second) == "f(c, d)");
 
     auto third = ConsumeArgument(range, 2);
     REQUIRE(third);
-    CHECK(Serialise(*third) == "e");
+    CHECK(SerialisedTokenRange(*third) == "e");
 
     CHECK_FALSE(ConsumeArgument(range, 3));
   }

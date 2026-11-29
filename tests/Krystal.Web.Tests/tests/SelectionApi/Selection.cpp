@@ -10,6 +10,7 @@
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Ranges/Range.hpp"
 #include "Krystal.Web/Dom/Ranges/StaticRange.hpp"
+#include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
@@ -720,8 +721,8 @@ namespace krys::web::tests
   TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: asking for the range keeps the caret where it is",
                    "[SelectionApi][Selection][selection-api:dom-selection-getrangeat]")
   {
-    // The caret at the end of a line broken inside a word is upstream: drawn at the end of the first line, not
-    // the start of the next, although both are the same offset.
+    // The caret at the end of a line broken inside a word is upstream: drawn at the end of the first line,
+    // not the start of the next, although both are the same offset.
     DOMSelectionFixture fixture(u8"<p id=a style=width:30px;word-break:break-all>aaaaaaaaaaaaaaaa</p>");
     auto &selection = fixture.Selection();
     auto &frameSelection = fixture.Document->Selection();
