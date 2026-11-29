@@ -26,6 +26,7 @@
 #include "Krystal.Net/DataUrlDecoder.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Net/MimeType.hpp"
 #include "Krystal.Text/Base64.hpp"
 #include <algorithm>
 
@@ -98,41 +99,24 @@ namespace krys::net::data_url_decoder
       return result;
     }
 
-    /// @brief The MIME type, charset and serialised content type of @p mediaType, or `text/plain` in US-ASCII
-    /// if it isn't valid.
-    /// FIXME: Parse the content type fully (ParsedContentType: quoted parameters, token validation).
+    /// @brief The MIME type's essence, charset and serialisation of @p mediaType, or `text/plain` in US-ASCII
+    /// if it isn't a valid MIME type.
     KRYS_NODISCARD Result ParseMediaType(utf8_stringview mediaType) noexcept
     {
-      auto semicolon = mediaType.find(u8';');
-      auto mimeType = ToASCIILowercase(Trim(mediaType.substr(0, semicolon)));
-      auto slash = mimeType.find(u8'/');
-      if (mimeType.empty() || slash == utf8_string::npos || slash == 0 || slash == mimeType.size() - 1)
+      auto mimeType = MimeType::Parse(mediaType);
+      if (!mimeType)
       {
         return {u8"text/plain", u8"US-ASCII", u8"text/plain;charset=US-ASCII", {}};
       }
 
       utf8_string charset;
-      while (semicolon != utf8_stringview::npos)
+      if (auto it =
+            std::ranges::find(mimeType->Parameters, u8"charset", &Pair<utf8_string, utf8_string>::first);
+          it != mimeType->Parameters.end())
       {
-        auto next = mediaType.find(u8';', semicolon + 1);
-        auto parameter = Trim(mediaType.substr(
-          semicolon + 1, next == utf8_stringview::npos ? utf8_stringview::npos : next - semicolon - 1));
-        auto equals = parameter.find(u8'=');
-        if (equals != utf8_stringview::npos
-            && ToASCIILowercase(Trim(parameter.substr(0, equals))) == u8"charset")
-        {
-          charset = utf8_string(Trim(parameter.substr(equals + 1)));
-        }
-        semicolon = next;
+        charset = it->second;
       }
-
-      utf8_string contentType = mimeType;
-      if (!charset.empty())
-      {
-        contentType += u8";charset=";
-        contentType += charset;
-      }
-      return {krys::move(mimeType), krys::move(charset), krys::move(contentType), {}};
+      return {mimeType->Essence(), krys::move(charset), mimeType->Serialize(), {}};
     }
   }
 

@@ -35,6 +35,7 @@ target_sources(Krystal.Net
       include/Krystal.Net/DataUrlDecoder.hpp
       include/Krystal.Net/Http/HttpHeaderMap.hpp
       include/Krystal.Net/Http/HttpParsers.hpp
+      include/Krystal.Net/MimeType.hpp
       include/Krystal.Net/MimeTypeRegistry.hpp
       include/Krystal.Net/ResourceError.hpp
       include/Krystal.Net/ResourceRequest.hpp
@@ -48,6 +49,7 @@ target_sources(Krystal.Net
     src/DataUrlDecoder.cpp
     src/Http/HttpHeaderMap.cpp
     src/Http/HttpParsers.cpp
+    src/MimeType.cpp
     src/MimeTypeRegistry.cpp
     src/ResourceResponse.cpp
     src/Url.cpp

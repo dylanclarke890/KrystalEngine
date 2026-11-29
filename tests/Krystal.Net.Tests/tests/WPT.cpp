@@ -1,4 +1,5 @@
 ﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Net/MimeType.hpp"
 #include "Krystal.Net/Url.hpp"
 #include <algorithm>
 #include <cctype>
@@ -8,7 +9,8 @@
 #include <string>
 
 // Runs the web-platform-tests URL data (url/resources/*.json) against net::Url, mapping each expected field
-// to the URL getter the DOM's URL interface uses for it.
+// to the URL getter the DOM's URL interface uses for it, and the MIME type data
+// (mimesniff/mime-types/resources/*.json) against net::MimeType.
 
 namespace krys::net::tests
 {
@@ -56,9 +58,10 @@ namespace krys::net::tests
       return text;
     }
 
-    rapidjson::Document LoadTestData(const char *fileName)
+    rapidjson::Document LoadTestData(const char *fileName, const char *directory = "url")
     {
-      std::ifstream file(std::string(KRYS_NET_TESTS_DATA_DIR "/url/") + fileName, std::ios::binary);
+      std::ifstream file(std::string(KRYS_NET_TESTS_DATA_DIR "/") + directory + "/" + fileName,
+                         std::ios::binary);
       REQUIRE(file.is_open());
       std::stringstream contents;
       contents << file.rdbuf();
@@ -270,5 +273,47 @@ namespace krys::net::tests
       CHECK(S(url.String()) == "https://" + output + "/x");
     }
     CHECK(cases > 2'000);
+  }
+
+  namespace
+  {
+    /// @brief Runs a MIME type test file: each object's input parses to its output, or fails to parse if
+    /// that's null (strings are section headings).
+    void RunMimeTypeTests(const char *fileName, size_t minimumCases)
+    {
+      auto document = LoadTestData(fileName, "mimesniff");
+      size_t cases = 0;
+      for (const auto &test : document.GetArray())
+      {
+        if (!test.IsObject())
+        {
+          continue;
+        }
+        ++cases;
+        auto input = U8(test["input"]);
+        INFO("input: <" << S(input) << ">");
+        auto mimeType = MimeType::Parse(input);
+        if (test["output"].IsNull())
+        {
+          CHECK_FALSE(mimeType);
+        }
+        else
+        {
+          REQUIRE(mimeType);
+          CHECK(S(mimeType->Serialize()) == Expected(test, "output"));
+        }
+      }
+      CHECK(cases > minimumCases);
+    }
+  }
+
+  TEST_CASE("MimeType(mime-types.json)", "[MimeType][WPT]")
+  {
+    RunMimeTypeTests("mime-types.json", 70);
+  }
+
+  TEST_CASE("MimeType(generated-mime-types.json)", "[MimeType][WPT]")
+  {
+    RunMimeTypeTests("generated-mime-types.json", 800);
   }
 }
