@@ -36,6 +36,8 @@ namespace krys::web::tests
   struct TestEditorClient final : EditorClient
   {
     int32 KeyEvents {0};
+    /// @brief Whether the page may paste, as its paste command and the async clipboard API ask.
+    bool AllowsPaste {false};
 
     KRYS_NODISCARD bool ShouldChangeSelectedRange(const Maybe<dom::SimpleRange> &,
                                                   const Maybe<dom::SimpleRange> &, Affinity,
@@ -51,7 +53,7 @@ namespace krys::web::tests
 
     KRYS_NODISCARD bool CanPaste(web::Frame *, bool defaultValue) const noexcept final
     {
-      return defaultValue;
+      return AllowsPaste || defaultValue;
     }
 
     bool HandleKeyboardEvent(KeyboardEvent &event) noexcept final

@@ -328,14 +328,18 @@ set(KRYSTAL_WEB_ANIMATION_SOURCES
 )
 
 set(KRYSTAL_WEB_CLIPBOARDAPI_HEADERS
+  include/Krystal.Web/ClipboardApi/Clipboard.hpp
   include/Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp
   include/Krystal.Web/ClipboardApi/ClipboardEvent.hpp
+  include/Krystal.Web/ClipboardApi/ClipboardItem.hpp
   include/Krystal.Web/ClipboardApi/SystemClipboard.hpp
 )
 
 set(KRYSTAL_WEB_CLIPBOARDAPI_SOURCES
+  src/ClipboardApi/Clipboard.cpp
   src/ClipboardApi/ClipboardAlgorithms.cpp
   src/ClipboardApi/ClipboardEvent.cpp
+  src/ClipboardApi/ClipboardItem.cpp
 )
 
 set(KRYSTAL_WEB_CSS_HEADERS

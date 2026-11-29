@@ -1,7 +1,10 @@
 ﻿#include "Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Core/Strings/Unicode.hpp"
+#include "Krystal.Net/MimeType.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardEvent.hpp"
+#include "Krystal.Web/ClipboardApi/ClipboardItem.hpp"
 #include "Krystal.Web/ClipboardApi/SystemClipboard.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -9,10 +12,12 @@
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/FileApi/Blob.hpp"
 #include "Krystal.Web/Html/DragAndDrop/DataTransfer.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
 #include "Krystal.Web/Platform/Pasteboard/StaticPasteboard.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
+#include <string>
 
 namespace krys::web
 {
@@ -48,20 +53,233 @@ namespace krys::web
       {u8"image/svg+xml", u8"image/svg+xml", u8"public.svg-image", u8"image/svg+xml"},
     };
 
-    /// @brief The essence of @p mimeType: its type and subtype in ASCII lowercase, without its parameters.
+    /// @brief The essence of @p mimeType, or empty if it isn't a MIME type.
     KRYS_NODISCARD utf8_string ClipboardMimeTypeEssence(utf8_stringview mimeType) noexcept
     {
-      auto essence = mimeType.substr(0, mimeType.find(u8';'));
-      while (!essence.empty() && (essence.front() == u8' ' || essence.front() == u8'\t'))
-      {
-        essence.remove_prefix(1);
-      }
-      while (!essence.empty() && (essence.back() == u8' ' || essence.back() == u8'\t'))
-      {
-        essence.remove_suffix(1);
-      }
-      return text::ToASCIILower(essence);
+      auto parsed = net::MimeType::Parse(mimeType);
+      return parsed ? parsed->Essence() : utf8_string();
     }
+
+    constexpr utf8_stringview ClipboardWebCustomFormatPrefix = u8"web ";
+
+    KRYS_NODISCARD Ref<SharedBuffer> ClipboardBufferFromText(utf8_stringview text) noexcept
+    {
+      const auto *bytes = reinterpret_cast<const uint8 *>(text.data());
+      return SharedBuffer::Create(Span<const uint8>(bytes, text.size()));
+    }
+
+    KRYS_NODISCARD utf8_string ClipboardTextFromBuffer(const SharedBuffer &buffer) noexcept
+    {
+      auto span = buffer.GetSpan();
+      return utf8_string(reinterpret_cast<const char8_t *>(span.data()), span.size());
+    }
+
+    /// @brief Appends @p value to @p json as a JSON string.
+    void AppendClipboardJsonString(utf8_string &json, utf8_stringview value) noexcept
+    {
+      constexpr char8 hexDigits[] = u8"0123456789abcdef";
+      json.push_back(u8'"');
+      for (auto c : value)
+      {
+        if (c == u8'"' || c == u8'\\')
+        {
+          json.push_back(u8'\\');
+          json.push_back(c);
+        }
+        else if (static_cast<uint8>(c) < 0x20)
+        {
+          json += u8"\\u00";
+          json.push_back(hexDigits[static_cast<uint8>(c) >> 4]);
+          json.push_back(hexDigits[static_cast<uint8>(c) & 0xF]);
+        }
+        else
+        {
+          json.push_back(c);
+        }
+      }
+      json.push_back(u8'"');
+    }
+
+    /// @brief The JSON object of strings @p json serialises, or none if it isn't one.
+    class ClipboardJsonObjectReader
+    {
+    private:
+      utf8_stringview _json;
+      size_t _position {0};
+
+    public:
+      explicit ClipboardJsonObjectReader(utf8_stringview json) noexcept : _json(json)
+      {
+      }
+
+      KRYS_NODISCARD Maybe<List<Pair<utf8_string, utf8_string>>> Read() noexcept
+      {
+        List<Pair<utf8_string, utf8_string>> members;
+        SkipWhitespace();
+        if (!Consume(u8'{'))
+        {
+          return null;
+        }
+        SkipWhitespace();
+        if (Consume(u8'}'))
+        {
+          return members;
+        }
+        while (true)
+        {
+          SkipWhitespace();
+          auto name = ReadString();
+          SkipWhitespace();
+          if (!name || !Consume(u8':'))
+          {
+            return null;
+          }
+          SkipWhitespace();
+          auto value = ReadString();
+          if (!value)
+          {
+            return null;
+          }
+          members.emplace_back(krys::move(*name), krys::move(*value));
+          SkipWhitespace();
+          if (Consume(u8'}'))
+          {
+            break;
+          }
+          if (!Consume(u8','))
+          {
+            return null;
+          }
+        }
+        SkipWhitespace();
+        if (_position != _json.size())
+        {
+          return null;
+        }
+        return members;
+      }
+
+    private:
+      void SkipWhitespace() noexcept
+      {
+        while (_position < _json.size()
+               && (_json[_position] == u8' ' || _json[_position] == u8'\t' || _json[_position] == u8'\n'
+                   || _json[_position] == u8'\r'))
+        {
+          ++_position;
+        }
+      }
+
+      KRYS_NODISCARD bool Consume(char8 c) noexcept
+      {
+        if (_position < _json.size() && _json[_position] == c)
+        {
+          ++_position;
+          return true;
+        }
+        return false;
+      }
+
+      KRYS_NODISCARD Maybe<uint32> ReadHex4() noexcept
+      {
+        if (_position + 4 > _json.size())
+        {
+          return null;
+        }
+        uint32 value = 0;
+        for (size_t i = 0; i < 4; ++i)
+        {
+          char8 c = _json[_position++];
+          value <<= 4;
+          if (c >= u8'0' && c <= u8'9')
+          {
+            value |= static_cast<uint32>(c - u8'0');
+          }
+          else if (c >= u8'a' && c <= u8'f')
+          {
+            value |= static_cast<uint32>(c - u8'a' + 10);
+          }
+          else if (c >= u8'A' && c <= u8'F')
+          {
+            value |= static_cast<uint32>(c - u8'A' + 10);
+          }
+          else
+          {
+            return null;
+          }
+        }
+        return value;
+      }
+
+      KRYS_NODISCARD Maybe<utf8_string> ReadString() noexcept
+      {
+        if (!Consume(u8'"'))
+        {
+          return null;
+        }
+        utf8_string value;
+        while (_position < _json.size())
+        {
+          char8 c = _json[_position++];
+          if (c == u8'"')
+          {
+            return value;
+          }
+          if (c != u8'\\')
+          {
+            value.push_back(c);
+            continue;
+          }
+          if (_position >= _json.size())
+          {
+            return null;
+          }
+          char8 escaped = _json[_position++];
+          switch (escaped)
+          {
+            case u8'"':
+            case u8'\\':
+            case u8'/':  value.push_back(escaped); break;
+            case u8'b':  value.push_back(u8'\b'); break;
+            case u8'f':  value.push_back(u8'\f'); break;
+            case u8'n':  value.push_back(u8'\n'); break;
+            case u8'r':  value.push_back(u8'\r'); break;
+            case u8't':  value.push_back(u8'\t'); break;
+            case u8'u':
+            {
+              auto codeUnit = ReadHex4();
+              if (!codeUnit)
+              {
+                return null;
+              }
+              char32 codePoint = *codeUnit;
+              if (codePoint >= 0xD800 && codePoint <= 0xDBFF && _position + 6 <= _json.size()
+                  && _json[_position] == u8'\\' && _json[_position + 1] == u8'u')
+              {
+                _position += 2;
+                auto low = ReadHex4();
+                if (!low || *low < 0xDC00 || *low > 0xDFFF)
+                {
+                  return null;
+                }
+                codePoint = 0x10000 + ((codePoint - 0xD800) << 10) + (*low - 0xDC00);
+              }
+              char8 buffer[text::MaxUTF8SequenceLength];
+              auto length = text::EncodeUTF8(codePoint, Span<char8, text::MaxUTF8SequenceLength>(buffer));
+              if (!length)
+              {
+                length = text::EncodeUTF8(text::UnicodeReplacementChar,
+                                          Span<char8, text::MaxUTF8SequenceLength>(buffer));
+              }
+              value.append(buffer, length);
+              break;
+            }
+            default: return null;
+          }
+        }
+        return null;
+      }
+    };
 
     KRYS_NODISCARD const char8 *ClipboardEventName(ClipboardEventKind kind) noexcept
     {
@@ -267,5 +485,242 @@ namespace krys::web
       }
     }
     return null;
+  }
+
+  bool ClipboardAlgorithms::IsMandatoryDataType(utf8_stringview type) noexcept
+  {
+    auto essence = ClipboardMimeTypeEssence(type);
+    return essence == u8"text/plain" || essence == u8"text/html" || essence == u8"image/png";
+  }
+
+  bool ClipboardAlgorithms::IsOptionalDataType(utf8_stringview type) noexcept
+  {
+    if (type.starts_with(ClipboardWebCustomFormatPrefix))
+    {
+      return net::MimeType::Parse(type.substr(ClipboardWebCustomFormatPrefix.size())).has_value();
+    }
+    auto essence = ClipboardMimeTypeEssence(type);
+    return essence == u8"text/uri-list" || essence == u8"image/svg+xml";
+  }
+
+  bool ClipboardAlgorithms::IsOptionalUnsanitizedDataType(utf8_stringview type) noexcept
+  {
+    return ClipboardMimeTypeEssence(type) == u8"text/html";
+  }
+
+  utf8_stringview ClipboardAlgorithms::OsSpecificCustomMapName(ClipboardConvention convention) noexcept
+  {
+    switch (convention)
+    {
+      // On Windows, follow the convention described below:
+      // 1. Assign "Web Custom Format Map" to webCustomFormatMap.
+      // 2. Return webCustomFormatMap.
+      case ClipboardConvention::Windows: return u8"Web Custom Format Map";
+      // On MacOS, follow the convention described below:
+      // 1. Assign "org.w3.web-custom-format.map" to webCustomFormatMap.
+      // 2. Return webCustomFormatMap.
+      case ClipboardConvention::MacOS:   return u8"org.w3.web-custom-format.map";
+      // On Linux, ChromeOS, and Android, follow the convention described below:
+      // 1. Assign "application/web;type="custom/formatmap"" to webCustomFormatMap.
+      // 2. Return webCustomFormatMap.
+      case ClipboardConvention::Linux:   return u8"application/web;type=\"custom/formatmap\"";
+    }
+    return {};
+  }
+
+  utf8_stringview ClipboardAlgorithms::OsSpecificCustomName(ClipboardConvention convention) noexcept
+  {
+    switch (convention)
+    {
+      // On Windows, follow the convention described below:
+      // 1. Assign "Web Custom Format" to webCustomFormat.
+      // 2. Return webCustomFormat.
+      case ClipboardConvention::Windows: return u8"Web Custom Format";
+      // On MacOS, follow the convention described below:
+      // 1. Assign "org.w3.web-custom-format.type-" to webCustomFormat.
+      // 2. Return webCustomFormat.
+      case ClipboardConvention::MacOS:   return u8"org.w3.web-custom-format.type-";
+      // On Linux, ChromeOS, and Android, follow the convention described below:
+      // 1. Assign "application/web;type="custom/format" to webCustomFormat.
+      // 2. Return webCustomFormat.
+      case ClipboardConvention::Linux:   return u8"application/web;type=\"custom/format";
+    }
+    return {};
+  }
+
+  List<Pair<utf8_string, utf8_string>>
+    ClipboardAlgorithms::ParseWebCustomFormatMap(utf8_stringview json) noexcept
+  {
+    return ClipboardJsonObjectReader(json).Read().value_or(List<Pair<utf8_string, utf8_string>>());
+  }
+
+  void ClipboardAlgorithms::ReadWebCustomFormat(SystemClipboard &systemClipboard,
+                                                List<ClipboardItemRepresentation> &representations) noexcept
+  {
+    // 1. Let webCustomFormatMap be the os specific custom map name.
+    auto webCustomFormatMap = OsSpecificCustomMapName(systemClipboard.Convention());
+
+    // 2. Read webCustomFormatMap from the system clipboard.
+    auto mapData = systemClipboard.ReadRepresentation(0, webCustomFormatMap);
+
+    // 3. If webCustomFormatMap is empty, then return item.
+    if (!mapData || mapData->IsEmpty())
+    {
+      return;
+    }
+
+    // 4. Let webCustomFormatMapString be the JSON string deserialized from webCustomFormatMap.
+    auto webCustomFormatMapString = ParseWebCustomFormatMap(ClipboardTextFromBuffer(*mapData));
+
+    // 5. For each (key, value) in webCustomFormatMapString:
+    for (auto &[key, value] : webCustomFormatMapString)
+    {
+      // 5a. Let mimeType be the result of parsing a MIME type given key.
+      auto mimeType = net::MimeType::Parse(key);
+
+      // 5b. If mimeType is failure, then continue the loop.
+      if (!mimeType)
+      {
+        continue;
+      }
+
+      // 5c. Let representation be a new representation.
+      // 5d. Set representation's MIME type to mimeType.
+      // 5e. Set representation's isCustom flag to true.
+      // 5f. Set representation's data to a new promise.
+      // 5g. Append representation to item's list of representations.
+      // (Its data is read from the system clipboard by getType().)
+      representations.push_back({krys::move(*mimeType), true, nullptr});
+    }
+  }
+
+  SystemClipboardItem ClipboardAlgorithms::WriteBlobsAndOptionToClipboard(ClipboardConvention convention,
+                                                                          Span<const Ref<Blob>> items,
+                                                                          ClipboardPresentationStyle) noexcept
+  {
+    SystemClipboardItem systemClipboardItem;
+
+    // 1. Let webCustomFormats be a sequence<Blob>.
+    List<Ref<Blob>> webCustomFormats;
+
+    // 2. For each item in items:
+    for (auto &item : items)
+    {
+      auto bytes = item->Bytes();
+      if (bytes.HasException())
+      {
+        continue;
+      }
+
+      // 2a. Let formatString be the result of running os specific well-known format given item's type.
+      auto formatString = OsSpecificWellKnownFormat(convention, item->Type());
+
+      // 2b. If formatString is empty then follow the below steps:
+      if (formatString.empty())
+      {
+        // 2b.i. Let webCustomFormatString be the item's type.
+        // 2b.ii. Let webCustomFormat be an empty type.
+        utf8_stringview webCustomFormatString = item->Type();
+
+        // 2b.iii. If webCustomFormatString starts with "web " prefix, then remove the "web " prefix and store
+        // the
+        //         remaining string in webMimeTypeString.
+        // 2b.iv. Let webMimeType be the result of parsing a MIME type given webMimeTypeString.
+        // 2b.v. If webMimeType is failure, then abort all steps.
+        // A type that's neither well-known nor a web custom format is left out, rather than nothing being
+        // written.
+        if (!webCustomFormatString.starts_with(ClipboardWebCustomFormatPrefix))
+        {
+          continue;
+        }
+        auto webMimeType =
+          net::MimeType::Parse(webCustomFormatString.substr(ClipboardWebCustomFormatPrefix.size()));
+        if (!webMimeType)
+        {
+          continue;
+        }
+
+        // 2b.vi. Let webCustomFormat's type's essence equal to webMimeType.
+        // 2b.vii. Set item's type to webCustomFormat.
+        // 2b.viii. Append webCustomFormat to webCustomFormats.
+        webCustomFormats.push_back(Blob::Create(bytes.ReleaseValue(), webMimeType->Serialize()));
+        continue;
+      }
+
+      // 2c. Let payload be the result of UTF-8 decoding item's underlying byte sequence.
+      // 2d. Insert payload and presentationStyle into the system clipboard using formatString as the native
+      //     clipboard format.
+      // The host takes text as UTF-8 and other data as it is. The system clipboard doesn't keep the
+      // presentation style.
+      systemClipboardItem.Representations.push_back(
+        {utf8_string(formatString), SharedBuffer::Create(bytes.ReleaseValue())});
+    }
+
+    // 3. Write web custom formats given webCustomFormats.
+    WriteWebCustomFormats(convention, webCustomFormats, systemClipboardItem);
+    return systemClipboardItem;
+  }
+
+  void ClipboardAlgorithms::WriteWebCustomFormats(ClipboardConvention convention, Span<const Ref<Blob>> items,
+                                                  SystemClipboardItem &systemClipboardItem) noexcept
+  {
+    if (items.empty())
+    {
+      return;
+    }
+
+    // 1. Let idx be a number initialized to 0.
+    size_t idx = 0;
+
+    // 2. Let webCustomFormatMap be the os specific custom map name.
+    auto webCustomFormatMap = OsSpecificCustomMapName(convention);
+
+    // 3. Let webCustomFormatMapString be an empty JSON string.
+    utf8_string webCustomFormatMapString = u8"{";
+
+    // 4. For each item in items:
+    for (auto &item : items)
+    {
+      auto bytes = item->Bytes();
+      if (bytes.HasException())
+      {
+        continue;
+      }
+
+      // 4a. Let webCustomFormat be the os specific custom name.
+      // 4b. Let webCustomFormatIdx be the result of appending idx to webCustomFormat.
+      utf8_string webCustomFormatIdx(OsSpecificCustomName(convention));
+      auto index = std::to_string(idx);
+      webCustomFormatIdx.append(reinterpret_cast<const char8 *>(index.data()), index.size());
+
+      // 4c. Insert item's type as key and webCustomFormatIdx as value into the webCustomFormatMapString using
+      //     a JSON serializer.
+      if (webCustomFormatMapString.size() > 1)
+      {
+        webCustomFormatMapString.push_back(u8',');
+      }
+      AppendClipboardJsonString(webCustomFormatMapString, item->Type());
+      webCustomFormatMapString.push_back(u8':');
+      AppendClipboardJsonString(webCustomFormatMapString, webCustomFormatIdx);
+
+      // 4d. Insert the item into the system clipboard using webCustomFormatIdx as the format.
+      systemClipboardItem.Representations.push_back(
+        {krys::move(webCustomFormatIdx), SharedBuffer::Create(bytes.ReleaseValue())});
+
+      // 4e. Increment idx.
+      ++idx;
+
+      // 4f. If idx is greater than 100, then break from this loop.
+      if (idx > 100)
+      {
+        break;
+      }
+    }
+    webCustomFormatMapString.push_back(u8'}');
+
+    // 5. Insert the webCustomFormatMapString into the system clipboard using webCustomFormatMap as the
+    // format.
+    systemClipboardItem.Representations.push_back(
+      {utf8_string(webCustomFormatMap), ClipboardBufferFromText(webCustomFormatMapString)});
   }
 }

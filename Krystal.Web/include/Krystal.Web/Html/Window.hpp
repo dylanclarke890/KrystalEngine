@@ -57,6 +57,7 @@ namespace krys::web::html
 
 namespace krys::web
 {
+  class Clipboard;
   class CSSStyleDeclaration;
   class Document;
   class Element;
@@ -79,6 +80,7 @@ namespace krys::web
     WeakPtr<web::Document> _document;
     RefPtr<html::CustomElementRegistry> _customElementRegistry;
     mutable RefPtr<html::CloseWatcherManager> _closeWatcherManager;
+    mutable RefPtr<web::Clipboard> _clipboard;
     mutable RefPtr<VisualViewport> _visualViewport;
     /// @brief The host's time as the window was made, which timestamps count from.
     /// @see https://w3c.github.io/hr-time/#dfn-get-time-origin-timestamp
@@ -303,6 +305,17 @@ namespace krys::web
     /// @see https://drafts.csswg.org/cssom/#dom-window-getcomputedstyle
     KRYS_NODISCARD static Ref<CSSStyleDeclaration>
       GetComputedStyle(Element &element, const CSSOMString &pseudoElement = {}) noexcept;
+
+#pragma region Clipboard API - https://w3c.github.io/clipboard-apis/#navigator-interface
+
+    /// @brief The window's clipboard, which reads and writes the system clipboard when asked; null while the
+    /// window has no document.
+    /// @note The specification has it on the navigator (`navigator.clipboard`), which there isn't one of
+    /// (DIFFERENCES.md).
+    /// @see https://w3c.github.io/clipboard-apis/#h-navigator-clipboard
+    KRYS_NODISCARD web::Clipboard *GetClipboard() const noexcept;
+
+#pragma endregion
 
 #pragma region Selection API - https://w3c.github.io/selection-api/#extensions-to-window-interface
 

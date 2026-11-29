@@ -1,15 +1,24 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Pair.hpp"
 
 namespace krys::web
 {
+  class Blob;
   class DataTransfer;
   class Document;
+  class SystemClipboard;
   enum class ClipboardConvention : uint8;
+  enum class ClipboardPresentationStyle : uint8;
+  struct ClipboardItemRepresentation;
+  struct SystemClipboardItem;
 
   /// @brief The clipboard event a clipboard action fires.
   enum class ClipboardEventKind : uint8
@@ -61,5 +70,50 @@ namespace krys::web
     KRYS_NODISCARD static Maybe<utf8_string>
       WellKnownMimeTypeFromOsSpecificFormat(ClipboardConvention convention,
                                             utf8_stringview osFormatName) noexcept;
+
+    /// @brief Whether @p type is a MIME type whose essence is `text/plain`, `text/html` or `image/png`.
+    /// @see https://w3c.github.io/clipboard-apis/#mandatory-data-types-x
+    KRYS_NODISCARD static bool IsMandatoryDataType(utf8_stringview type) noexcept;
+
+    /// @brief Whether @p type is a MIME type whose essence is `text/uri-list` or `image/svg+xml`, or a MIME
+    /// type after a `web ` prefix (a web custom format).
+    /// @see https://w3c.github.io/clipboard-apis/#optional-data-types-x
+    KRYS_NODISCARD static bool IsOptionalDataType(utf8_stringview type) noexcept;
+
+    /// @brief Whether @p type is in the optional unsanitized data types: the types a page may ask to read
+    /// unsanitized, `text/html`.
+    /// @see https://w3c.github.io/clipboard-apis/#optional-unsanitized-data-types
+    KRYS_NODISCARD static bool IsOptionalUnsanitizedDataType(utf8_stringview type) noexcept;
+
+    /// @brief The name of the representation that maps web custom formats' MIME types to theirs.
+    /// @see https://w3c.github.io/clipboard-apis/#os-specific-custom-map-name
+    KRYS_NODISCARD static utf8_stringview OsSpecificCustomMapName(ClipboardConvention convention) noexcept;
+
+    /// @brief The prefix of web custom formats' representations' names, which their indices follow.
+    /// @see https://w3c.github.io/clipboard-apis/#os-specific-custom-name
+    KRYS_NODISCARD static utf8_stringview OsSpecificCustomName(ClipboardConvention convention) noexcept;
+
+    /// @brief Each MIME type and representation name in the JSON of a web custom format map, or empty if it
+    /// isn't a JSON object of strings.
+    KRYS_NODISCARD static List<Pair<utf8_string, utf8_string>>
+      ParseWebCustomFormatMap(utf8_stringview json) noexcept;
+
+    /// @brief Appends a representation to @p representations for each web custom format the system
+    /// clipboard's first item lists, whose data `getType()` reads.
+    /// @see https://w3c.github.io/clipboard-apis/#read-web-custom-format
+    static void ReadWebCustomFormat(SystemClipboard &systemClipboard,
+                                    List<ClipboardItemRepresentation> &representations) noexcept;
+
+    /// @brief The system clipboard item that writing @p items and @p presentationStyle makes, each blob a
+    /// representation: the well-known types under their names, and the rest as web custom formats.
+    /// @see https://w3c.github.io/clipboard-apis/#write-blobs-and-option-to-the-clipboard
+    KRYS_NODISCARD static SystemClipboardItem
+      WriteBlobsAndOptionToClipboard(ClipboardConvention convention, Span<const Ref<Blob>> items,
+                                     ClipboardPresentationStyle presentationStyle) noexcept;
+
+    /// @brief Adds @p items to @p systemClipboardItem as web custom formats, with the map of their types.
+    /// @see https://w3c.github.io/clipboard-apis/#write-web-custom-formats
+    static void WriteWebCustomFormats(ClipboardConvention convention, Span<const Ref<Blob>> items,
+                                      SystemClipboardItem &systemClipboardItem) noexcept;
   };
 }

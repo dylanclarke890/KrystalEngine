@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/Html/Window.hpp"
+#include "Krystal.Web/ClipboardApi/Clipboard.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSComputedStyleDeclaration.hpp"
 #include "Krystal.Web/Css/CSSOM/MediaQueryList.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
@@ -578,6 +579,21 @@ namespace krys::web
   DOMHighResTimeStamp web::Window::FrozenNowTimestamp() const noexcept
   {
     return _frozenNowTimestamp.value_or(NowTimestamp());
+  }
+
+  web::Clipboard *web::Window::GetClipboard() const noexcept
+  {
+    // It's the same object each time ([SameObject]), made when first asked for.
+    if (!_clipboard)
+    {
+      auto *document = Document();
+      if (!document)
+      {
+        return nullptr;
+      }
+      _clipboard = Clipboard::Create(*document);
+    }
+    return _clipboard.get();
   }
 
   Selection *web::Window::GetSelection() const noexcept
