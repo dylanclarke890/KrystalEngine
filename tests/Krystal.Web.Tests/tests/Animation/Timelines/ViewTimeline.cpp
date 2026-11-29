@@ -159,8 +159,8 @@ namespace krys::web::tests
     SECTION("an attachment range in a named range")
     {
       // Over the entry range, the keyframes' range starts after it.
-      animation->SetBindingsRangeStart(u8"entry");
-      animation->SetBindingsRangeEnd(u8"entry");
+      animation->SetRangeStart(u8"entry");
+      animation->SetRangeEnd(u8"entry");
       CHECK(animation->Range().Start.GetName() == style::SingleAnimationRangeName::Entry);
       auto [start, end] = timeline->IntervalForAttachmentRange(animation->Range());
       CHECK(Percentage(start) == Catch::Approx(0));

@@ -152,17 +152,17 @@ namespace krys::web
     {
       if (auto *keyframeEffect = DynamicDowncast<KeyframeEffect>(animationEffect.get()))
       {
-        keyframeEffect->SetComposite(animation.GetCompositeOperation());
+        keyframeEffect->SetCompositeWithoutOverridingStyle(animation.GetCompositeOperation());
       }
     }
 
     if (!_overriddenProperties.contains(Property::RangeStart))
     {
-      SetRangeStart(style::SingleAnimationRangeStart {animation.GetRange().Start});
+      SetRangeStartWithoutOverridingStyle(style::SingleAnimationRangeStart {animation.GetRange().Start});
     }
     if (!_overriddenProperties.contains(Property::RangeEnd))
     {
-      SetRangeEnd(style::SingleAnimationRangeEnd {animation.GetRange().End});
+      SetRangeEndWithoutOverridingStyle(style::SingleAnimationRangeEnd {animation.GetRange().End});
     }
 
     EffectTimingDidChange();
@@ -174,14 +174,14 @@ namespace krys::web
       if (_lastStyleOriginatedPlayState != styleOriginatedPlayState)
       {
         if (styleOriginatedPlayState == AnimationPlayState::Running
-            && GetPlayState() == WebAnimation::PlayState::Paused)
+            && PlayStateIgnoringPendingStyle() == WebAnimation::PlayState::Paused)
         {
-          (void)Play();
+          (void)PlayWithoutOverridingStyle();
         }
         else if (styleOriginatedPlayState == AnimationPlayState::Paused
-                 && GetPlayState() == WebAnimation::PlayState::Running)
+                 && PlayStateIgnoringPendingStyle() == WebAnimation::PlayState::Running)
         {
-          (void)Pause();
+          (void)PauseWithoutOverridingStyle();
         }
       }
       _lastStyleOriginatedPlayState = styleOriginatedPlayState;
@@ -214,8 +214,8 @@ namespace krys::web
 
     _backingStyleAnimation.GetTimeline().SwitchOn(
       [&](const css::keywords::Auto &)
-      { SetTimeline(ShareRefPtr<AnimationTimeline>(document->ExistingTimeline())); },
-      [&](const css::keywords::None &) { SetTimeline(nullptr); },
+      { SetTimelineWithoutOverridingStyle(ShareRefPtr<AnimationTimeline>(document->ExistingTimeline())); },
+      [&](const css::keywords::None &) { SetTimelineWithoutOverridingStyle(nullptr); },
       [&](const css::CustomIdentifier &)
       {
         auto &styleOriginatedTimelinesController = document->EnsureStyleOriginatedTimelinesController();
@@ -225,13 +225,13 @@ namespace krys::web
       {
         auto scrollTimeline = ScrollTimeline::Create(scrollFunction->Scroller, scrollFunction->Axis);
         scrollTimeline->SetSource(*OwningElement());
-        SetTimeline(krys::move(scrollTimeline));
+        SetTimelineWithoutOverridingStyle(krys::move(scrollTimeline));
       },
       [&](const style::ViewFunction &viewFunction)
       {
         auto viewTimeline = ViewTimeline::Create(null, viewFunction->Axis, viewFunction->Insets);
         viewTimeline->SetSubject(*OwningElement());
-        SetTimeline(krys::move(viewTimeline));
+        SetTimelineWithoutOverridingStyle(krys::move(viewTimeline));
       });
 
     // If we're not dealing with a named timeline, we should make sure we have no pending attachment operation
@@ -245,38 +245,38 @@ namespace krys::web
     UnsuspendEffectInvalidation();
   }
 
-  AnimationTimeline *CSSAnimation::BindingsTimeline() const noexcept
+  AnimationTimeline *CSSAnimation::Timeline() const noexcept
   {
     FlushPendingStyleChanges();
-    return StyleOriginatedAnimation::BindingsTimeline();
+    return StyleOriginatedAnimation::Timeline();
   }
 
-  void CSSAnimation::SetBindingsTimeline(RefPtr<AnimationTimeline> &&timeline) noexcept
+  void CSSAnimation::SetTimeline(RefPtr<AnimationTimeline> &&timeline) noexcept
   {
     _overriddenProperties.Add(Property::Timeline);
-    StyleOriginatedAnimation::SetBindingsTimeline(krys::move(timeline));
+    StyleOriginatedAnimation::SetTimeline(krys::move(timeline));
   }
 
-  void CSSAnimation::SetBindingsRangeStart(TimelineRangeValue &&range) noexcept
+  void CSSAnimation::SetRangeStart(TimelineRangeValue &&range) noexcept
   {
     _overriddenProperties.Add(Property::RangeStart);
-    StyleOriginatedAnimation::SetBindingsRangeStart(krys::move(range));
+    StyleOriginatedAnimation::SetRangeStart(krys::move(range));
   }
 
-  void CSSAnimation::SetBindingsRangeEnd(TimelineRangeValue &&range) noexcept
+  void CSSAnimation::SetRangeEnd(TimelineRangeValue &&range) noexcept
   {
     _overriddenProperties.Add(Property::RangeEnd);
-    StyleOriginatedAnimation::SetBindingsRangeEnd(krys::move(range));
+    StyleOriginatedAnimation::SetRangeEnd(krys::move(range));
   }
 
-  ExceptionOr<void> CSSAnimation::BindingsPlay() noexcept
+  ExceptionOr<void> CSSAnimation::Play() noexcept
   {
     // https://drafts.csswg.org/css-animations-2/#animations
 
     // After a successful call to play() or pause() on a CSSAnimation, any subsequent change to the
     // animation-play-state will no longer cause the CSSAnimation to be played or paused.
 
-    auto retVal = StyleOriginatedAnimation::BindingsPlay();
+    auto retVal = StyleOriginatedAnimation::Play();
     if (!retVal.HasException())
     {
       _overriddenProperties.Add(Property::PlayState);
@@ -284,14 +284,14 @@ namespace krys::web
     return retVal;
   }
 
-  ExceptionOr<void> CSSAnimation::BindingsPause() noexcept
+  ExceptionOr<void> CSSAnimation::Pause() noexcept
   {
     // https://drafts.csswg.org/css-animations-2/#animations
 
     // After a successful call to play() or pause() on a CSSAnimation, any subsequent change to the
     // animation-play-state will no longer cause the CSSAnimation to be played or paused.
 
-    auto retVal = StyleOriginatedAnimation::BindingsPause();
+    auto retVal = StyleOriginatedAnimation::Pause();
     if (!retVal.HasException())
     {
       _overriddenProperties.Add(Property::PlayState);
@@ -299,7 +299,7 @@ namespace krys::web
     return retVal;
   }
 
-  void CSSAnimation::SetBindingsEffect(RefPtr<AnimationEffect> &&newEffect) noexcept
+  void CSSAnimation::SetEffect(RefPtr<AnimationEffect> &&newEffect) noexcept
   {
     // https://drafts.csswg.org/css-animations-2/#animations
 
@@ -310,7 +310,7 @@ namespace krys::web
     // is removed the animation must still be canceled.
 
     RefPtr previousEffect = ShareRefPtr(Effect());
-    StyleOriginatedAnimation::SetBindingsEffect(krys::move(newEffect));
+    StyleOriginatedAnimation::SetEffect(krys::move(newEffect));
     if (Effect() != previousEffect.get())
     {
       _overriddenProperties.Add(Property::Duration);
@@ -324,7 +324,7 @@ namespace krys::web
     }
   }
 
-  ExceptionOr<void> CSSAnimation::SetBindingsStartTime(const Maybe<WebAnimationTime> &startTime) noexcept
+  ExceptionOr<void> CSSAnimation::SetStartTime(const Maybe<WebAnimationTime> &startTime) noexcept
   {
     // https://drafts.csswg.org/css-animations-2/#animations
 
@@ -333,13 +333,13 @@ namespace krys::web
     // paused play state, any subsequent change to the animation-play-state will no longer cause the
     // CSSAnimation to be played or paused.
 
-    auto previousPlayState = GetPlayState();
-    auto result = StyleOriginatedAnimation::SetBindingsStartTime(startTime);
+    auto previousPlayState = PlayStateIgnoringPendingStyle();
+    auto result = StyleOriginatedAnimation::SetStartTime(startTime);
     if (result.HasException())
     {
       return result.ReleaseException();
     }
-    auto currentPlayState = GetPlayState();
+    auto currentPlayState = PlayStateIgnoringPendingStyle();
     if (currentPlayState != previousPlayState
         && (currentPlayState == PlayState::Paused || previousPlayState == PlayState::Paused))
     {
@@ -349,7 +349,7 @@ namespace krys::web
     return {};
   }
 
-  ExceptionOr<void> CSSAnimation::BindingsReverse() noexcept
+  ExceptionOr<void> CSSAnimation::Reverse() noexcept
   {
     // https://drafts.csswg.org/css-animations-2/#animations
 
@@ -358,11 +358,11 @@ namespace krys::web
     // paused play state, any subsequent change to the animation-play-state will no longer cause the
     // CSSAnimation to be played or paused.
 
-    auto previousPlayState = GetPlayState();
-    auto retVal = StyleOriginatedAnimation::BindingsReverse();
+    auto previousPlayState = PlayStateIgnoringPendingStyle();
+    auto retVal = StyleOriginatedAnimation::Reverse();
     if (!retVal.HasException())
     {
-      auto currentPlayState = GetPlayState();
+      auto currentPlayState = PlayStateIgnoringPendingStyle();
       if (currentPlayState != previousPlayState
           && (currentPlayState == PlayState::Paused || previousPlayState == PlayState::Paused))
       {
@@ -372,7 +372,7 @@ namespace krys::web
     return retVal;
   }
 
-  void CSSAnimation::EffectTimingWasUpdatedUsingBindings(const OptionalEffectTiming &timing) noexcept
+  void CSSAnimation::EffectTimingWasUpdatedFromAPI(const OptionalEffectTiming &timing) noexcept
   {
     // https://drafts.csswg.org/css-animations-2/#animations
 
@@ -411,7 +411,7 @@ namespace krys::web
     }
   }
 
-  void CSSAnimation::EffectKeyframesWereSetUsingBindings() noexcept
+  void CSSAnimation::EffectKeyframesWereSetFromAPI() noexcept
   {
     // https://drafts.csswg.org/css-animations-2/#animations
 
@@ -422,7 +422,7 @@ namespace krys::web
     _overriddenProperties.Add(Property::TimingFunction);
   }
 
-  void CSSAnimation::EffectCompositeOperationWasSetUsingBindings() noexcept
+  void CSSAnimation::EffectCompositeOperationWasSetFromAPI() noexcept
   {
     _overriddenProperties.Add(Property::CompositeOperation);
   }

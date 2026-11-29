@@ -420,6 +420,11 @@ namespace krys::web
       return false;
     }
 
+    KRYS_NODISCARD virtual bool IsPromiseRejectionEvent() const noexcept
+    {
+      return false;
+    }
+
     KRYS_NODISCARD virtual bool IsBeforeTextInsertedEvent() const noexcept
     {
       return false;

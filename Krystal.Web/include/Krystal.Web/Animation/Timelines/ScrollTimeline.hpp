@@ -95,9 +95,9 @@ namespace krys::web
     }
 
     /// @see https://drafts.csswg.org/scroll-animations-1/#dom-scrolltimeline-source
-    KRYS_NODISCARD virtual RefPtr<web::Element> BindingsSource() const noexcept;
-
     KRYS_NODISCARD virtual RefPtr<web::Element> Source() const noexcept;
+
+    KRYS_NODISCARD virtual RefPtr<web::Element> SourceIgnoringPendingStyle() const noexcept;
 
     void SetSource(web::Element *source) noexcept;
 

@@ -108,7 +108,7 @@ namespace krys::editor
       {
         return;
       }
-      (void)_animation->SetBindingsCurrentTime(web::WebAnimationTime::FromMilliseconds(progress * Duration));
+      (void)_animation->SetCurrentTime(web::WebAnimationTime::FromMilliseconds(progress * Duration));
       ShowTime();
     }
 

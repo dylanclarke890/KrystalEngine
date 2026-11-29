@@ -282,7 +282,7 @@ namespace krys::web
     }
 
     // - has a replace state of active, and
-    if (animation.GetReplaceState() != WebAnimation::ReplaceState::Active)
+    if (animation.ReplaceStateIgnoringPendingStyle() != WebAnimation::ReplaceState::Active)
     {
       return false;
     }
@@ -390,7 +390,8 @@ namespace krys::web
       //    source.
       auto scheduledTime = [&]() -> Maybe<WebAnimationTime>
       {
-        if (auto *documentTimeline = DynamicDowncast<DocumentTimeline>(animation->Timeline()))
+        if (auto *documentTimeline =
+              DynamicDowncast<DocumentTimeline>(animation->TimelineIgnoringPendingStyle()))
         {
           if (auto timelineTime = documentTimeline->CurrentTime(); timelineTime && timelineTime->Time())
           {
@@ -403,7 +404,7 @@ namespace krys::web
 
       auto animationCurrentTime = [&]() -> Maybe<WebAnimationTime>
       {
-        if (auto animationTime = animation->CurrentTime())
+        if (auto animationTime = animation->CurrentTimeIgnoringPendingStyle())
         {
           if (auto time = animationTime->Time())
           {
@@ -420,7 +421,7 @@ namespace krys::web
 
     for (const auto &animation : animationsToRemove)
     {
-      if (RefPtr timeline = ShareRefPtr(animation->Timeline()))
+      if (RefPtr timeline = ShareRefPtr(animation->TimelineIgnoringPendingStyle()))
       {
         timeline->RemoveAnimation(*animation);
       }

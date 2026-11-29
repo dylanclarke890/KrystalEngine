@@ -318,7 +318,7 @@ namespace krys::web::css
         continue;
       }
 
-      if (RefPtr timeline = ShareRefPtr(styleOriginatedAnimation->Timeline()))
+      if (RefPtr timeline = ShareRefPtr(styleOriginatedAnimation->TimelineIgnoringPendingStyle()))
       {
         timeline->AnimationTimingDidChange(*styleOriginatedAnimation);
       }

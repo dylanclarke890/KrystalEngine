@@ -27,6 +27,8 @@ namespace krys::web::event_names
   constexpr const char8 *Dispose = u8"dispose";
   constexpr const char8 *PageHide = u8"pagehide";
   constexpr const char8 *Unload = u8"unload";
+  constexpr const char8 *UnhandledRejection = u8"unhandledrejection";
+  constexpr const char8 *RejectionHandled = u8"rejectionhandled";
   constexpr const char8 *Error = u8"error";
   constexpr const char8 *Click = u8"click";
   constexpr const char8 *AuxClick = u8"auxclick";

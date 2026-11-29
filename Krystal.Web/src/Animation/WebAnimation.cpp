@@ -60,8 +60,8 @@ namespace krys::web
   {
     Ref<WebAnimation> result = AdoptRef(*new WebAnimation(document));
     result->Initialize();
-    result->SetEffect(ShareRefPtr(effect));
-    result->SetTimeline(ShareRefPtr<AnimationTimeline>(&document.Timeline()));
+    result->SetEffectWithoutOverridingStyle(ShareRefPtr(effect));
+    result->SetTimelineWithoutOverridingStyle(ShareRefPtr<AnimationTimeline>(&document.Timeline()));
     return result;
   }
 
@@ -70,10 +70,10 @@ namespace krys::web
   {
     Ref<WebAnimation> result = AdoptRef(*new WebAnimation(document));
     result->Initialize();
-    result->SetEffect(ShareRefPtr(effect));
+    result->SetEffectWithoutOverridingStyle(ShareRefPtr(effect));
     if (timeline)
     {
-      result->SetTimeline(ShareRefPtr(timeline));
+      result->SetTimelineWithoutOverridingStyle(ShareRefPtr(timeline));
     }
     else
     {
@@ -94,8 +94,8 @@ namespace krys::web
   }
 
   WebAnimation::WebAnimation(Document &document) noexcept
-      : _readyPromise(detail::AnimationPromise::Create(*this)),
-        _finishedPromise(detail::AnimationPromise::Create(*this)), _document(CreateWeakPtr(&document))
+      : _readyPromise(Promise<void>::Create(document)), _finishedPromise(Promise<void>::Create(document)),
+        _document(CreateWeakPtr(&document))
   {
     Instances().insert(this);
   }
@@ -159,17 +159,17 @@ namespace krys::web
     _id = krys::move(id);
   }
 
-  void WebAnimation::SetBindingsEffect(RefPtr<AnimationEffect> &&newEffect) noexcept
-  {
-    SetEffect(krys::move(newEffect));
-  }
-
-  void WebAnimation::SetBindingsTimeline(RefPtr<AnimationTimeline> &&timeline) noexcept
-  {
-    SetTimeline(krys::move(timeline));
-  }
-
   void WebAnimation::SetEffect(RefPtr<AnimationEffect> &&newEffect) noexcept
+  {
+    SetEffectWithoutOverridingStyle(krys::move(newEffect));
+  }
+
+  void WebAnimation::SetTimeline(RefPtr<AnimationTimeline> &&timeline) noexcept
+  {
+    SetTimelineWithoutOverridingStyle(krys::move(timeline));
+  }
+
+  void WebAnimation::SetEffectWithoutOverridingStyle(RefPtr<AnimationEffect> &&newEffect) noexcept
   {
     // 3.4.3. Setting the target effect of an animation
     // https://drafts.csswg.org/web-animations-1/#setting-the-target-effect
@@ -201,7 +201,7 @@ namespace krys::web
     //    animation passing null as new effect.
     if (newEffect && newEffect->Animation())
     {
-      newEffect->Animation()->SetEffect(nullptr);
+      newEffect->Animation()->SetEffectWithoutOverridingStyle(nullptr);
     }
 
     // 6. Let the target effect of animation be new effect.
@@ -263,7 +263,7 @@ namespace krys::web
     return DynamicDowncast<KeyframeEffect>(_effect.get());
   }
 
-  void WebAnimation::SetTimeline(RefPtr<AnimationTimeline> &&timeline) noexcept
+  void WebAnimation::SetTimelineWithoutOverridingStyle(RefPtr<AnimationTimeline> &&timeline) noexcept
   {
     // 3.4.1. Setting the timeline of an animation
     // https://drafts.csswg.org/web-animations-1/#setting-the-timeline
@@ -278,10 +278,10 @@ namespace krys::web
     }
 
     // 3. Let previous play state be animation's play state.
-    auto previousPlayState = GetPlayState();
+    auto previousPlayState = PlayStateIgnoringPendingStyle();
 
     // 4. Let previous current time be the animation's current time.
-    auto previousCurrentTime = CurrentTime();
+    auto previousCurrentTime = CurrentTimeIgnoringPendingStyle();
 
     // 5. Set previous progress based in the first condition that applies:
     auto previousProgress = [&]() -> Maybe<double>
@@ -350,11 +350,11 @@ namespace krys::web
         // FIXME: re-creating the ready promise is not part of the spec but Chrome implements this behavior
         // and it makes sense since the new start time won't be computed until the timeline is updated. This
         // is covered by https://github.com/w3c/csswg-drafts/issues/11465.
-        auto wasAlreadyPending = Pending();
+        auto wasAlreadyPending = PendingIgnoringPendingStyle();
         _timeToRunPendingPlayTask = TimeToRunPendingTask::WhenReady;
         if (!wasAlreadyPending)
         {
-          _readyPromise = detail::AnimationPromise::Create(*this);
+          _readyPromise = Promise<void>::CreateInRealmOf(*_readyPromise);
         }
       }
       else if (previousPlayState == PlayState::Paused && previousProgress)
@@ -452,33 +452,24 @@ namespace krys::web
     return true;
   }
 
-  ExceptionOr<void> WebAnimation::SetBindingsStartTime(const Maybe<WebAnimationTime> &startTime) noexcept
+  ExceptionOr<void> WebAnimation::SetStartTime(const Maybe<WebAnimationTime> &startTime) noexcept
   {
     if (!IsTimeValid(startTime))
     {
       return Exception {ExceptionCode::TypeError};
     }
-    SetStartTime(startTime);
+    SetStartTimeWithoutOverridingStyle(startTime);
     return {};
   }
 
-  ExceptionOr<void> WebAnimation::SetBindingsCurrentTime(const Maybe<WebAnimationTime> &currentTime) noexcept
-  {
-    if (!IsTimeValid(currentTime))
-    {
-      return Exception {ExceptionCode::TypeError};
-    }
-    return SetCurrentTime(currentTime);
-  }
-
-  void WebAnimation::SetStartTime(Maybe<WebAnimationTime> newStartTime) noexcept
+  void WebAnimation::SetStartTimeWithoutOverridingStyle(Maybe<WebAnimationTime> newStartTime) noexcept
   {
     // https://drafts.csswg.org/web-animations-2/#setting-the-start-time-of-an-animation
 
     // 1. Let valid start time be the result of running the validate a CSSNumberish time procedure with new
     //    start time as the input.
     // 2. If valid start time is false, abort this procedure.
-    // (We do this in SetBindingsStartTime())
+    // (We do this in SetStartTime())
 
     // 3. Set auto align start time to false.
     _autoAlignStartTime = false;
@@ -496,7 +487,7 @@ namespace krys::web
     }
 
     // 6. Let previous current time be animation's current time.
-    auto previousCurrentTime = CurrentTime();
+    auto previousCurrentTime = CurrentTimeIgnoringPendingStyle();
 
     // 7. Apply any pending playback rate on animation.
     ApplyPendingPlaybackRate();
@@ -523,7 +514,7 @@ namespace krys::web
 
     // 10. If animation has a pending play task or a pending pause task, cancel that task and resolve
     //     animation's current ready promise with animation.
-    if (Pending())
+    if (PendingIgnoringPendingStyle())
     {
       _timeToRunPendingPauseTask = TimeToRunPendingTask::NotScheduled;
       _timeToRunPendingPlayTask = TimeToRunPendingTask::NotScheduled;
@@ -537,13 +528,15 @@ namespace krys::web
     InvalidateEffect();
   }
 
-  Maybe<WebAnimationTime> WebAnimation::CurrentTime(UseCachedCurrentTime useCachedCurrentTime) const noexcept
+  Maybe<WebAnimationTime>
+    WebAnimation::CurrentTimeIgnoringPendingStyle(UseCachedCurrentTime useCachedCurrentTime) const noexcept
   {
-    return CurrentTime(RespectHoldTime::Yes, useCachedCurrentTime);
+    return CurrentTimeIgnoringPendingStyle(RespectHoldTime::Yes, useCachedCurrentTime);
   }
 
-  Maybe<WebAnimationTime> WebAnimation::CurrentTime(RespectHoldTime respectHoldTime,
-                                                    UseCachedCurrentTime useCachedCurrentTime) const noexcept
+  Maybe<WebAnimationTime>
+    WebAnimation::CurrentTimeIgnoringPendingStyle(RespectHoldTime respectHoldTime,
+                                                  UseCachedCurrentTime useCachedCurrentTime) const noexcept
   {
     // 3.4.4. The current time of an animation
     // https://drafts.csswg.org/web-animations-1/#the-current-time-of-an-animation
@@ -583,7 +576,7 @@ namespace krys::web
     if (!seekTime)
     {
       // 1. If the current time is resolved, then throw a TypeError.
-      if (CurrentTime())
+      if (CurrentTimeIgnoringPendingStyle())
       {
         return Exception {ExceptionCode::TypeError};
       }
@@ -594,7 +587,11 @@ namespace krys::web
     // 2. Let valid seek time be the result of running the validate a CSSNumberish time procedure with seek
     //    time as the input.
     // 3. If valid seek time is false, abort this procedure.
-    // (We do this up front in SetBindingsCurrentTime()).
+    // (Validating it throws a TypeError if it isn't valid.)
+    if (!IsTimeValid(seekTime))
+    {
+      return Exception {ExceptionCode::TypeError};
+    }
 
     // 4. Set auto align start time to false.
     _autoAlignStartTime = false;
@@ -689,7 +686,7 @@ namespace krys::web
     _pendingPlaybackRate = null;
 
     // 2. Let previous time be the value of the current time of animation before changing the playback rate.
-    auto previousTime = CurrentTime();
+    auto previousTime = CurrentTimeIgnoringPendingStyle();
 
     // 3. Let previous playback rate be the current effective playback rate of animation.
     auto previousPlaybackRate = EffectivePlaybackRate();
@@ -736,13 +733,13 @@ namespace krys::web
     //    since, in the following logic, we want to immediately apply the pending playback rate of animation
     //    if it is currently finished regardless of whether or not it will still be finished after we apply
     //    the pending playback rate.
-    auto previousPlayState = GetPlayState();
+    auto previousPlayState = PlayStateIgnoringPendingStyle();
 
     // 2. Let animation's pending playback rate be new playback rate.
     _pendingPlaybackRate = newPlaybackRate;
 
     // 3. Perform the steps corresponding to the first matching condition from below:
-    if (Pending())
+    if (PendingIgnoringPendingStyle())
     {
       // If animation has a pending play task or a pending pause task,
       // Abort these steps.
@@ -751,7 +748,8 @@ namespace krys::web
       return;
     }
 
-    if (previousPlayState == PlayState::Idle || previousPlayState == PlayState::Paused || !CurrentTime())
+    if (previousPlayState == PlayState::Idle || previousPlayState == PlayState::Paused
+        || !CurrentTimeIgnoringPendingStyle())
     {
       // If previous play state is idle or paused, or animation's current time is unresolved,
       // Apply any pending playback rate on animation.
@@ -762,7 +760,7 @@ namespace krys::web
       // If previous play state is finished,
       // 1. Let the unconstrained current time be the result of calculating the current time of animation
       //    substituting an unresolved time value for the hold time.
-      auto unconstrainedCurrentTime = CurrentTime(RespectHoldTime::No);
+      auto unconstrainedCurrentTime = CurrentTimeIgnoringPendingStyle(RespectHoldTime::No);
       // 2. Let animation's start time be the result of evaluating the following expression:
       // timeline time - (unconstrained current time / pending playback rate)
       // Where timeline time is the current time value of the timeline associated with animation.
@@ -790,7 +788,7 @@ namespace krys::web
     {
       // Otherwise,
       // Run the procedure to play an animation for animation with the auto-rewind flag set to false.
-      (void)Play(AutoRewind::No);
+      (void)PlayWithoutOverridingStyle(AutoRewind::No);
     }
 
     if (_effect)
@@ -821,7 +819,7 @@ namespace krys::web
     }
   }
 
-  WebAnimation::PlayState WebAnimation::GetPlayState() const noexcept
+  WebAnimation::PlayState WebAnimation::PlayStateIgnoringPendingStyle() const noexcept
   {
     // 3.5.19 Play states
     // https://drafts.csswg.org/web-animations/#play-states
@@ -832,8 +830,8 @@ namespace krys::web
     // The current time of animation is unresolved, and the start time of animation is unresolved, and
     // animation does not have either a pending play task or a pending pause task,
     // → idle
-    auto animationCurrentTime = CurrentTime();
-    if (!animationCurrentTime && !_startTime && !Pending())
+    auto animationCurrentTime = CurrentTimeIgnoringPendingStyle();
+    if (!animationCurrentTime && !_startTime && !PendingIgnoringPendingStyle())
     {
       return PlayState::Idle;
     }
@@ -892,7 +890,7 @@ namespace krys::web
     // The procedure to cancel an animation for animation is as follows:
     //
     // 1. If animation's play state is not idle, perform the following steps:
-    if (GetPlayState() != PlayState::Idle)
+    if (PlayStateIgnoringPendingStyle() != PlayState::Idle)
     {
       // 1. Run the procedure to reset an animation's pending tasks on animation.
       ResetPendingTasks();
@@ -903,11 +901,14 @@ namespace krys::web
       {
         html::EventLoop::Current().QueueMicrotask(
           [finishedPromise = _finishedPromise]() mutable
-          { finishedPromise->Reject(Exception {ExceptionCode::AbortError}); });
+          {
+            finishedPromise->Reject(Exception {ExceptionCode::AbortError});
+            finishedPromise->MarkAsHandled();
+          });
       }
 
       // 4. Let current finished promise be a new (pending) Promise object.
-      _finishedPromise = detail::AnimationPromise::Create(*this);
+      _finishedPromise = Promise<void>::CreateInRealmOf(*_finishedPromise);
 
       // 5. Create an AnimationPlaybackEvent, cancelEvent.
       // 6. Set cancelEvent's type attribute to cancel.
@@ -984,7 +985,7 @@ namespace krys::web
       }
       if (RefPtr scrollTimeline = DynamicDowncast<ScrollTimeline>(_timeline))
       {
-        if (RefPtr source = scrollTimeline->Source())
+        if (RefPtr source = scrollTimeline->SourceIgnoringPendingStyle())
         {
           return source->NodeDocument().ExistingTimeline();
         }
@@ -1038,7 +1039,7 @@ namespace krys::web
     // https://drafts.csswg.org/web-animations-1/#reset-an-animations-pending-tasks
     //
     // 1. If animation does not have a pending play task or a pending pause task, abort this procedure.
-    if (!Pending())
+    if (!PendingIgnoringPendingStyle())
     {
       return;
     }
@@ -1066,11 +1067,12 @@ namespace krys::web
         if (!readyPromise->IsSettled())
         {
           readyPromise->Reject(Exception {ExceptionCode::AbortError});
+          readyPromise->MarkAsHandled();
         }
       });
 
     // 7. Let animation's current ready promise be the result of creating a new resolved Promise object.
-    _readyPromise = detail::AnimationPromise::Create(*this);
+    _readyPromise = Promise<void>::CreateInRealmOf(*_readyPromise);
     _readyPromise->Resolve();
   }
 
@@ -1170,14 +1172,14 @@ namespace krys::web
     //    unresolved time value for the hold time if did seek is false. If did seek is true, the unconstrained
     //    current time is equal to the current time.
     auto unconstrainedCurrentTime =
-      CurrentTime(didSeek == DidSeek::Yes ? RespectHoldTime::Yes : RespectHoldTime::No);
+      CurrentTimeIgnoringPendingStyle(didSeek == DidSeek::Yes ? RespectHoldTime::Yes : RespectHoldTime::No);
     auto endTime = EffectEndTime();
 
     // 2. If all three of the following conditions are true,
     //    - the unconstrained current time is resolved, and
     //    - animation's start time is resolved, and
     //    - animation does not have a pending play task or a pending pause task,
-    if (unconstrainedCurrentTime && _startTime && !Pending())
+    if (unconstrainedCurrentTime && _startTime && !PendingIgnoringPendingStyle())
     {
       // then update animation's hold time based on the first matching condition for animation from below, if
       // any:
@@ -1236,11 +1238,11 @@ namespace krys::web
     }
 
     // 3. Set the previous current time of animation be the result of calculating its current time.
-    _previousCurrentTime = CurrentTime();
+    _previousCurrentTime = CurrentTimeIgnoringPendingStyle();
 
     // 4. Let current finished state be true if the play state of animation is finished. Otherwise, let it be
     //    false.
-    auto currentFinishedState = GetPlayState() == PlayState::Finished;
+    auto currentFinishedState = PlayStateIgnoringPendingStyle() == PlayState::Finished;
 
     // 5. If current finished state is true and the current finished promise is not yet resolved, perform the
     //    following steps:
@@ -1275,7 +1277,7 @@ namespace krys::web
     //    animation's current finished promise to a new (pending) Promise object.
     if (!currentFinishedState && _finishedPromise->IsSettled())
     {
-      _finishedPromise = detail::AnimationPromise::Create(*this);
+      _finishedPromise = Promise<void>::CreateInRealmOf(*_finishedPromise);
     }
 
     UpdateRelevance();
@@ -1288,7 +1290,7 @@ namespace krys::web
 
     // Let finish notification steps refer to the following procedure:
     // 1. If animation's play state is not equal to finished, abort these steps.
-    if (GetPlayState() != PlayState::Finished)
+    if (PlayStateIgnoringPendingStyle() != PlayState::Finished)
     {
       return;
     }
@@ -1322,15 +1324,15 @@ namespace krys::web
       }
       return null;
     }();
-    EnqueueAnimationPlaybackEvent(event_names::Finish, CurrentTime(), scheduledTime);
+    EnqueueAnimationPlaybackEvent(event_names::Finish, CurrentTimeIgnoringPendingStyle(), scheduledTime);
   }
 
-  ExceptionOr<void> WebAnimation::Play() noexcept
+  ExceptionOr<void> WebAnimation::PlayWithoutOverridingStyle() noexcept
   {
-    return Play(AutoRewind::Yes);
+    return PlayWithoutOverridingStyle(AutoRewind::Yes);
   }
 
-  ExceptionOr<void> WebAnimation::Play(AutoRewind autoRewind) noexcept
+  ExceptionOr<void> WebAnimation::PlayWithoutOverridingStyle(AutoRewind autoRewind) noexcept
   {
     // Playing an animation
     // https://drafts.csswg.org/web-animations-2/#playing-an-animation-section
@@ -1350,7 +1352,7 @@ namespace krys::web
     auto hasFiniteTimeline = _timeline && !_timeline->IsMonotonic();
 
     // 4. Let previous current time be the animation’s current time
-    auto previousCurrentTime = CurrentTime();
+    auto previousCurrentTime = CurrentTimeIgnoringPendingStyle();
 
     // 5. Let enable seek be true if the auto-rewind flag is true and has finite timeline is false. Otherwise,
     //    initialize to false.
@@ -1409,7 +1411,7 @@ namespace krys::web
     // 9. If animation has a pending play task or a pending pause task,
     //     - Cancel that task.
     //     - Set has pending ready promise to true.
-    if (Pending())
+    if (PendingIgnoringPendingStyle())
     {
       _timeToRunPendingPauseTask = TimeToRunPendingTask::NotScheduled;
       _timeToRunPendingPlayTask = TimeToRunPendingTask::NotScheduled;
@@ -1433,7 +1435,7 @@ namespace krys::web
     //     the relevant Realm of animation.
     if (!hasPendingReadyPromise)
     {
-      _readyPromise = detail::AnimationPromise::Create(*this);
+      _readyPromise = Promise<void>::CreateInRealmOf(*_readyPromise);
     }
 
     // 12. Schedule a task to run as soon as animation is ready.
@@ -1527,7 +1529,7 @@ namespace krys::web
     InvalidateEffect();
   }
 
-  ExceptionOr<void> WebAnimation::Pause() noexcept
+  ExceptionOr<void> WebAnimation::PauseWithoutOverridingStyle() noexcept
   {
     // Pausing an animation
     // https://drafts.csswg.org/web-animations-2/#pausing-an-animation-section
@@ -1539,7 +1541,7 @@ namespace krys::web
     }
 
     // 2. If the play state of animation is paused, abort these steps.
-    if (GetPlayState() == PlayState::Paused)
+    if (PlayStateIgnoringPendingStyle() == PlayState::Paused)
     {
       return {};
     }
@@ -1548,7 +1550,7 @@ namespace krys::web
     //    increasing.
     auto hasFiniteTimeline = _timeline && !_timeline->IsMonotonic();
 
-    auto localTime = CurrentTime();
+    auto localTime = CurrentTimeIgnoringPendingStyle();
 
     // 4. If the animation’s current time is unresolved and has finite timeline is false, perform the steps
     //    according to the first matching condition below:
@@ -1593,7 +1595,7 @@ namespace krys::web
     //    Promise object.
     if (!hasPendingReadyPromise)
     {
-      _readyPromise = detail::AnimationPromise::Create(*this);
+      _readyPromise = Promise<void>::CreateInRealmOf(*_readyPromise);
     }
 
     // 9. Schedule a task to be executed at the first possible moment where all of the following conditions
@@ -1613,12 +1615,12 @@ namespace krys::web
     return {};
   }
 
-  ExceptionOr<void> WebAnimation::BindingsReverse() noexcept
+  ExceptionOr<void> WebAnimation::Reverse() noexcept
   {
-    return Reverse();
+    return ReverseWithoutOverridingStyle();
   }
 
-  ExceptionOr<void> WebAnimation::Reverse() noexcept
+  ExceptionOr<void> WebAnimation::ReverseWithoutOverridingStyle() noexcept
   {
     // 3.4.18. Reversing an animation
     // https://drafts.csswg.org/web-animations-1/#reverse-an-animation
@@ -1640,7 +1642,7 @@ namespace krys::web
     _pendingPlaybackRate = -EffectivePlaybackRate();
 
     // 4. Run the steps to play an animation for animation with the auto-rewind flag set to true.
-    auto playResult = Play(AutoRewind::Yes);
+    auto playResult = PlayWithoutOverridingStyle(AutoRewind::Yes);
 
     // If the steps to play an animation throw an exception, set animation's pending playback rate to original
     // pending playback rate and propagate the exception.
@@ -1727,7 +1729,7 @@ namespace krys::web
       return;
     }
 
-    auto playState = GetPlayState();
+    auto playState = PlayStateIgnoringPendingStyle();
 
     // 3. If play state is idle, abort this procedure.
     if (playState == PlayState::Idle)
@@ -1770,12 +1772,13 @@ namespace krys::web
 
   bool WebAnimation::NeedsTick() const noexcept
   {
-    return Pending() || GetPlayState() == PlayState::Running || _hasScheduledEventsDuringTick;
+    return PendingIgnoringPendingStyle() || PlayStateIgnoringPendingStyle() == PlayState::Running
+           || _hasScheduledEventsDuringTick;
   }
 
   void WebAnimation::Tick() noexcept
   {
-    auto wasPending = Pending();
+    auto wasPending = PendingIgnoringPendingStyle();
 
     // https://drafts.csswg.org/scroll-animations-1/#event-loop
     // When updating timeline current time, the start time of any attached animation is conditionally updated.
@@ -1794,7 +1797,7 @@ namespace krys::web
     if (!IsEffectInvalidationSuspended() && _effect)
     {
       _effect->AnimationDidTick();
-      if (wasPending && !Pending())
+      if (wasPending && !PendingIgnoringPendingStyle())
       {
         _effect->AnimationBecameReady();
       }
@@ -1811,7 +1814,7 @@ namespace krys::web
     //       or executing any custom effects associated with an animation effect.
     //     - the animation is associated with a timeline that is not inactive.
     //     - the animation’s hold time or start time is resolved.
-    if (!Pending())
+    if (!PendingIgnoringPendingStyle())
     {
       return;
     }
@@ -1885,7 +1888,7 @@ namespace krys::web
 
     _isSuspended = isSuspended;
 
-    if (_effect && GetPlayState() == PlayState::Running)
+    if (_effect && PlayStateIgnoringPendingStyle() == PlayState::Running)
     {
       _effect->AnimationSuspensionStateDidChange(isSuspended);
     }
@@ -1935,7 +1938,8 @@ namespace krys::web
     // An animation effect is in play if all of the following conditions are met:
     // - the animation effect is in the active phase, and
     // - the animation effect is associated with an animation that is not finished.
-    if (timing.Phase == AnimationEffectPhase::Active && GetPlayState() != PlayState::Finished)
+    if (timing.Phase == AnimationEffectPhase::Active
+        && PlayStateIgnoringPendingStyle() != PlayState::Finished)
     {
       return true;
     }
@@ -1960,7 +1964,7 @@ namespace krys::web
 
     // - the animation effect is associated with an animation not in the idle play state with a non-null
     // associated timeline that is not monotonically increasing.
-    if (_timeline && !_timeline->IsMonotonic() && GetPlayState() != PlayState::Idle)
+    if (_timeline && !_timeline->IsMonotonic() && PlayStateIgnoringPendingStyle() != PlayState::Idle)
     {
       return true;
     }
@@ -1989,7 +1993,7 @@ namespace krys::web
     }
 
     // The animation's play state is finished.
-    if (GetPlayState() != PlayState::Finished)
+    if (PlayStateIgnoringPendingStyle() != PlayState::Finished)
     {
       return false;
     }
@@ -2116,7 +2120,7 @@ namespace krys::web
     {
       for (const auto &animation : *unsortedAnimations)
       {
-        if (animation->GetPlayState() != WebAnimation::PlayState::Idle)
+        if (animation->PlayStateIgnoringPendingStyle() != WebAnimation::PlayState::Idle)
         {
           sortedAnimations.emplace_back(animation);
         }
@@ -2231,14 +2235,14 @@ namespace krys::web
   {
     constexpr auto infinity = Seconds {std::numeric_limits<double>::infinity()};
 
-    if (Pending())
+    if (PendingIgnoringPendingStyle())
     {
       return Seconds {0};
     }
 
     // If we're not running, or time is not advancing for this animation, there's no telling when we'll end.
     auto playbackRate = EffectivePlaybackRate();
-    if (GetPlayState() != PlayState::Running || !playbackRate)
+    if (PlayStateIgnoringPendingStyle() != PlayState::Running || !playbackRate)
     {
       return infinity;
     }
@@ -2270,7 +2274,7 @@ namespace krys::web
 
   bool WebAnimation::IsSkippedContentAnimation() const noexcept
   {
-    if (Pending())
+    if (PendingIgnoringPendingStyle())
     {
       return false;
     }
@@ -2300,7 +2304,7 @@ namespace krys::web
       return null;
     }
 
-    auto currentTime = CurrentTime();
+    auto currentTime = CurrentTimeIgnoringPendingStyle();
     if (!currentTime)
     {
       return null;
@@ -2326,7 +2330,7 @@ namespace krys::web
     return std::min(std::max(*currentTime / endTime, 0.0), 1.0);
   }
 
-  void WebAnimation::SetBindingsRangeStart(TimelineRangeValue &&rangeStartValue) noexcept
+  void WebAnimation::SetRangeStart(TimelineRangeValue &&rangeStartValue) noexcept
   {
     RefPtr keyframeEffect = ShareRefPtr(GetKeyframeEffect());
     if (!keyframeEffect)
@@ -2348,7 +2352,7 @@ namespace krys::web
     }
   }
 
-  void WebAnimation::SetBindingsRangeEnd(TimelineRangeValue &&rangeEndValue) noexcept
+  void WebAnimation::SetRangeEnd(TimelineRangeValue &&rangeEndValue) noexcept
   {
     RefPtr keyframeEffect = ShareRefPtr(GetKeyframeEffect());
     if (!keyframeEffect)
@@ -2370,7 +2374,8 @@ namespace krys::web
     }
   }
 
-  void WebAnimation::SetRangeStart(style::SingleAnimationRangeStart &&rangeStart) noexcept
+  void
+    WebAnimation::SetRangeStartWithoutOverridingStyle(style::SingleAnimationRangeStart &&rangeStart) noexcept
   {
     if (_timelineRange.Start == rangeStart)
     {
@@ -2384,7 +2389,7 @@ namespace krys::web
     }
   }
 
-  void WebAnimation::SetRangeEnd(style::SingleAnimationRangeEnd &&rangeEnd) noexcept
+  void WebAnimation::SetRangeEndWithoutOverridingStyle(style::SingleAnimationRangeEnd &&rangeEnd) noexcept
   {
     if (_timelineRange.End == rangeEnd)
     {

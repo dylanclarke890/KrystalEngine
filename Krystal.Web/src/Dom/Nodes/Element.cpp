@@ -1601,12 +1601,12 @@ namespace krys::web
     animation->SetId(krys::move(id));
     if (timeline)
     {
-      animation->SetTimeline(RefPtr<AnimationTimeline> {*timeline});
+      animation->SetTimelineWithoutOverridingStyle(RefPtr<AnimationTimeline> {*timeline});
     }
-    animation->SetBindingsRangeStart(krys::move(animationRangeStart));
-    animation->SetBindingsRangeEnd(krys::move(animationRangeEnd));
+    animation->SetRangeStart(krys::move(animationRangeStart));
+    animation->SetRangeEnd(krys::move(animationRangeEnd));
 
-    auto animationPlayResult = animation->Play();
+    auto animationPlayResult = animation->PlayWithoutOverridingStyle();
     if (animationPlayResult.HasException())
     {
       return animationPlayResult.ReleaseException();

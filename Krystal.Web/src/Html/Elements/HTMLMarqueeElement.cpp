@@ -273,7 +273,7 @@ namespace krys::web
     }
     if (_player)
     {
-      (void)_player->Pause();
+      (void)_player->PauseWithoutOverridingStyle();
     }
   }
 
@@ -304,9 +304,9 @@ namespace krys::web
     }
 
     // A marquee turned off and on again plays on from where it stopped.
-    if (_player && _player->GetPlayState() == WebAnimation::PlayState::Paused)
+    if (_player && _player->PlayStateIgnoringPendingStyle() == WebAnimation::PlayState::Paused)
     {
-      (void)_player->Play();
+      (void)_player->PlayWithoutOverridingStyle();
       return;
     }
 
@@ -378,8 +378,9 @@ namespace krys::web
 
     // https://html.spec.whatwg.org/multipage/obsolete.html#increment-the-marquee-current-loop-index
     // The loop's end increments the marquee current loop index, and the next loop starts.
-    _player->WhenFinished(
-      [weakThis = CreateWeakPtr(this), player = _player.get()](WebAnimation &)
+    // A loop that's cancelled (as the marquee stops) just doesn't increment it.
+    _player->FinishedIgnoringPendingStyle().Then(
+      [weakThis = CreateWeakPtr(this), player = _player.get()]
       {
         RefPtr<HTMLMarqueeElement> marquee = ShareRefPtr(weakThis.get());
         if (!marquee || marquee->_player.get() != player)
@@ -389,7 +390,8 @@ namespace krys::web
         // 2. Increment the marquee current loop index by one.
         ++marquee->_currentLoopIndex;
         marquee->Start();
-      });
+      },
+      [](const Exception &) {});
   }
 
   DOMString HTMLMarqueeElement::Behavior() const noexcept

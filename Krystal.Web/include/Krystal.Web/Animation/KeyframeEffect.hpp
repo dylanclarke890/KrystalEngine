@@ -244,9 +244,10 @@ namespace krys::web
     /// @brief Replaces the keyframes, as `setKeyframes()` does: a CSS animation's then no longer follow its
     /// `@keyframes` rule.
     /// @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-setkeyframes
-    ExceptionOr<void> SetBindingsKeyframes(web::Document &document, KeyframesInput keyframesInput) noexcept;
-
     ExceptionOr<void> SetKeyframes(web::Document &document, KeyframesInput keyframesInput) noexcept;
+
+    ExceptionOr<void> SetKeyframesWithoutOverridingStyle(web::Document &document,
+                                                         KeyframesInput keyframesInput) noexcept;
 
     KRYS_NODISCARD web::IterationCompositeOperation IterationComposite() const noexcept
     {
@@ -255,20 +256,20 @@ namespace krys::web
 
     void SetIterationComposite(web::IterationCompositeOperation iterationCompositeOperation) noexcept;
 
-    KRYS_NODISCARD krys::CompositeOperation Composite() const noexcept
+    KRYS_NODISCARD krys::CompositeOperation CompositeIgnoringPendingStyle() const noexcept
     {
       return _compositeOperation;
     }
 
-    void SetComposite(krys::CompositeOperation compositeOperation) noexcept;
+    void SetCompositeWithoutOverridingStyle(krys::CompositeOperation compositeOperation) noexcept;
 
     /// @brief The composite operation, as `composite` gives it: the style of a style-originated animation is
     /// brought up to date first.
-    KRYS_NODISCARD krys::CompositeOperation BindingsComposite() const noexcept;
+    KRYS_NODISCARD krys::CompositeOperation Composite() const noexcept;
 
     /// @brief Sets the composite operation, as `composite` does: a CSS animation's then no longer follows its
     /// style.
-    void SetBindingsComposite(krys::CompositeOperation compositeOperation) noexcept;
+    void SetComposite(krys::CompositeOperation compositeOperation) noexcept;
 
     /// @brief Applies the effect at the animation's current time to @p targetStyle.
     EnumSet<AnimationImpact> Apply(RenderStyle &targetStyle,

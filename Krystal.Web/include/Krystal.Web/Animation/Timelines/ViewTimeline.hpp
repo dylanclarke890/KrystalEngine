@@ -154,9 +154,9 @@ namespace krys::web
 
     KRYS_NODISCARD const RenderElement *StickyContainer() const noexcept;
 
-    KRYS_NODISCARD RefPtr<web::Element> BindingsSource() const noexcept override;
-
     KRYS_NODISCARD RefPtr<web::Element> Source() const noexcept override;
+
+    KRYS_NODISCARD RefPtr<web::Element> SourceIgnoringPendingStyle() const noexcept override;
 
     KRYS_NODISCARD style::SingleAnimationRange DefaultRange() const noexcept final;
 

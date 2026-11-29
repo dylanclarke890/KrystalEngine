@@ -370,7 +370,7 @@ namespace krys::web::tests
 
     SECTION("pausing")
     {
-      REQUIRE_FALSE(static_cast<WebAnimation &>(animation).BindingsPause().HasException());
+      REQUIRE_FALSE(static_cast<WebAnimation &>(animation).Pause().HasException());
       fixture.Frame();
       CHECK(animation.GetPlayState() == WebAnimation::PlayState::Paused);
       // animation-play-state no longer plays or pauses it.
@@ -384,11 +384,10 @@ namespace krys::web::tests
     SECTION("updateTiming()")
     {
       auto &effect = *animation.GetKeyframeEffect();
-      REQUIRE_FALSE(
-        effect
-          .BindingsUpdateTiming(*fixture.Document,
-                                OptionalEffectTiming {.Duration = Variant<double, DOMString> {4'000.0}})
-          .HasException());
+      REQUIRE_FALSE(effect
+                      .UpdateTiming(*fixture.Document,
+                                    OptionalEffectTiming {.Duration = Variant<double, DOMString> {4'000.0}})
+                      .HasException());
       fixture.SetStyle(u8"box", u8"animation-duration: 2s");
       fixture.Frame();
       CHECK(effect.SpecifiedIterationDuration() == Seconds {4});
@@ -403,8 +402,8 @@ namespace krys::web::tests
       auto &effect = *animation.GetKeyframeEffect();
       InputKeyframe keyframe;
       keyframe.Properties = {{u8"opacity", u8"0.5"}};
-      REQUIRE_FALSE(effect.SetBindingsKeyframes(*fixture.Document, List<InputKeyframe> {keyframe, keyframe})
-                      .HasException());
+      REQUIRE_FALSE(
+        effect.SetKeyframes(*fixture.Document, List<InputKeyframe> {keyframe, keyframe}).HasException());
       fixture.Frame();
       CHECK(fixture.Opacity(u8"box") == Catch::Approx(0.5f));
     }

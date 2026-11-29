@@ -150,6 +150,8 @@ namespace krys::web::html
 #define KRYS_WINDOW_EVENT_HANDLERS(X)                                                                        \
   X(PageHide, u8"pagehide")                                                                                  \
   X(PageShow, u8"pageshow")                                                                                  \
+  X(RejectionHandled, u8"rejectionhandled")                                                                  \
+  X(UnhandledRejection, u8"unhandledrejection")                                                              \
   X(Unload, u8"unload")
 
 /// @brief The event handlers of documents and elements.

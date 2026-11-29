@@ -256,7 +256,6 @@ set(KRYSTAL_WEB_ACCESSIBILITY_SOURCES
 
 set(KRYSTAL_WEB_ANIMATION_HEADERS
   include/Krystal.Web/Animation/AnimationEffect.hpp
-  include/Krystal.Web/Animation/AnimationPromise.hpp
   include/Krystal.Web/Animation/CSSAnimation.hpp
   include/Krystal.Web/Animation/CSSTransition.hpp
   include/Krystal.Web/Animation/ElementAnimationRareData.hpp
@@ -302,7 +301,6 @@ set(KRYSTAL_WEB_ANIMATION_HEADERS
 
 set(KRYSTAL_WEB_ANIMATION_SOURCES
   src/Animation/AnimationEffect.cpp
-  src/Animation/AnimationPromise.cpp
   src/Animation/CSSAnimation.cpp
   src/Animation/CSSTransition.cpp
   src/Animation/ElementAnimationRareData.cpp
@@ -1178,6 +1176,7 @@ set(KRYSTAL_WEB_DOM_HEADERS
   include/Krystal.Web/Dom/Types/Exception.hpp
   include/Krystal.Web/Dom/Types/ExceptionOr.hpp
   include/Krystal.Web/Dom/Types/NodeOrString.hpp
+  include/Krystal.Web/Dom/Types/Promise.hpp
   include/Krystal.Web/Dom/Types/QualifiedName.hpp
   include/Krystal.Web/Dom/Types/SmallNodeList.hpp
   include/Krystal.Web/Dom/Types/USVString.hpp
@@ -1261,6 +1260,7 @@ set(KRYSTAL_WEB_DOM_SOURCES
   src/Dom/Trees/MutationAlgorithms.cpp
   src/Dom/Trees/SlotAlgorithms.cpp
   src/Dom/Trees/TreeQueries.cpp
+  src/Dom/Types/Promise.cpp
   src/Dom/Types/QualifiedName.cpp
 )
 
@@ -1844,6 +1844,7 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/Events/CommandEvent.hpp
   include/Krystal.Web/Html/Events/FormDataEvent.hpp
   include/Krystal.Web/Html/Events/PageTransitionEvent.hpp
+  include/Krystal.Web/Html/Events/PromiseRejectionEvent.hpp
   include/Krystal.Web/Html/Events/SimulatedClick.hpp
   include/Krystal.Web/Html/Events/SubmitEvent.hpp
   include/Krystal.Web/Html/Events/ToggleEvent.hpp
@@ -2073,6 +2074,7 @@ set(KRYSTAL_WEB_HTML_SOURCES
   src/Html/Events/CommandEvent.cpp
   src/Html/Events/FormDataEvent.cpp
   src/Html/Events/PageTransitionEvent.cpp
+  src/Html/Events/PromiseRejectionEvent.cpp
   src/Html/Events/SimulatedClick.cpp
   src/Html/Events/SubmitEvent.cpp
   src/Html/Events/ToggleEvent.cpp

@@ -964,7 +964,7 @@ namespace krys::web::style
           double transformedProgress = 1;
           if (auto *effect = previouslyRunningTransition->Effect())
           {
-            if (auto computedTimingProgress = effect->GetComputedTiming().Progress)
+            if (auto computedTimingProgress = effect->GetComputedTimingIgnoringPendingStyle().Progress)
             {
               transformedProgress = *computedTimingProgress;
             }
@@ -1180,7 +1180,7 @@ namespace krys::web::style
       for (const auto &previousTimeline : currentStyle->GetScrollTimelines())
       {
         if (!std::ranges::contains(currentTimelines, previousTimeline)
-            && previousTimeline->Source().get() == &Element)
+            && previousTimeline->SourceIgnoringPendingStyle().get() == &Element)
         {
           previousTimeline->SetSource(nullptr);
         }

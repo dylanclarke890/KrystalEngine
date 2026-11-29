@@ -455,6 +455,7 @@ set(KRYSTAL_WEB_TESTS_DOM_SOURCES
   tests/Dom/Trees/MutationAlgorithms.cpp
   tests/Dom/Trees/SlotAlgorithms.cpp
   tests/Dom/Trees/TreeQueries.cpp
+  tests/Dom/Types/Promise.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_EDITING_HEADERS

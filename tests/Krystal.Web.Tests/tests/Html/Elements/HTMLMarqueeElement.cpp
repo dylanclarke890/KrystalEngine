@@ -60,7 +60,7 @@ namespace krys::web::tests
           auto &transform = keyframe.StyleStrings[css::PropertyId::Transform];
           text += std::string(transform.begin(), transform.end()) + " ";
         }
-        auto duration = std::get<double>(effect->GetBindingsTiming().Duration);
+        auto duration = std::get<double>(effect->GetTiming().Duration);
         return text + std::to_string(static_cast<int64>(std::round(duration)));
       }
     };

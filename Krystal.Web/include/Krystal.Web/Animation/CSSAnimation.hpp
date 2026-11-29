@@ -98,11 +98,11 @@ namespace krys::web
       return _animationName;
     }
 
-    void EffectTimingWasUpdatedUsingBindings(const OptionalEffectTiming &timing) noexcept;
+    void EffectTimingWasUpdatedFromAPI(const OptionalEffectTiming &timing) noexcept;
 
-    void EffectKeyframesWereSetUsingBindings() noexcept;
+    void EffectKeyframesWereSetFromAPI() noexcept;
 
-    void EffectCompositeOperationWasSetUsingBindings() noexcept;
+    void EffectCompositeOperationWasSetFromAPI() noexcept;
 
     /// @brief Recomputes the keyframes, since the `@keyframes` rule they're from changed.
     void KeyframesRuleDidChange() noexcept;
@@ -119,6 +119,25 @@ namespace krys::web
 
     void SetBackingStyleAnimation(const style::Animation &backingStyleAnimation) noexcept;
 
+    // The Web Animations interface: what it changes no longer follows the animation's style.
+    KRYS_NODISCARD AnimationTimeline *Timeline() const noexcept final;
+
+    void SetTimeline(RefPtr<AnimationTimeline> &&timeline) noexcept final;
+
+    void SetRangeStart(TimelineRangeValue &&range) noexcept final;
+
+    void SetRangeEnd(TimelineRangeValue &&range) noexcept final;
+
+    ExceptionOr<void> Play() noexcept final;
+
+    ExceptionOr<void> Pause() noexcept final;
+
+    void SetEffect(RefPtr<AnimationEffect> &&newEffect) noexcept final;
+
+    ExceptionOr<void> SetStartTime(const Maybe<WebAnimationTime> &startTime) noexcept final;
+
+    ExceptionOr<void> Reverse() noexcept final;
+
   private:
     void SyncPropertiesWithBackingAnimation() noexcept final;
 
@@ -129,24 +148,6 @@ namespace krys::web
     KRYS_NODISCARD Ref<StyleOriginatedAnimationEvent>
       CreateEvent(DOMStringAtom eventType, Maybe<Seconds> scheduledTime, double elapsedTime,
                   const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept final;
-
-    KRYS_NODISCARD AnimationTimeline *BindingsTimeline() const noexcept final;
-
-    void SetBindingsTimeline(RefPtr<AnimationTimeline> &&timeline) noexcept final;
-
-    void SetBindingsRangeStart(TimelineRangeValue &&range) noexcept final;
-
-    void SetBindingsRangeEnd(TimelineRangeValue &&range) noexcept final;
-
-    ExceptionOr<void> BindingsPlay() noexcept final;
-
-    ExceptionOr<void> BindingsPause() noexcept final;
-
-    void SetBindingsEffect(RefPtr<AnimationEffect> &&newEffect) noexcept final;
-
-    ExceptionOr<void> SetBindingsStartTime(const Maybe<WebAnimationTime> &startTime) noexcept final;
-
-    ExceptionOr<void> BindingsReverse() noexcept final;
   };
 }
 

@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Threading/JobSystem.hpp"
 #include "Krystal.Core/Threading/ManualWorkQueue.hpp"
 #include "Krystal.Core/Time/Timer.hpp"
@@ -138,6 +139,61 @@ namespace krys::web::html::tests
       CHECK(order.empty());
       loop.Run(loop.Now());
       CHECK(order == List<utf8_string> {u8"done", u8"done", u8"done"});
+    }
+  }
+
+  TEST_CASE("EventLoop: running steps in parallel", "[HTML][EventLoop][html:in-parallel]")
+  {
+    EventLoop loop;
+    ManualWorkQueue queue;
+    RefPtr<web::Document> document = CreateRef<web::Document>();
+    List<utf8_string> order;
+
+    SECTION("the completion runs in a task of the document, with what the job returned")
+    {
+      int received = 0;
+      loop.RunInParallel(
+        queue,
+        []
+        {
+          // A job may own what can only be moved, and hand it back.
+          return CreateUnique<int>(42);
+        },
+        TaskSource::DOMManipulation, *document,
+        [&](UniquePtr<int> result)
+        {
+          received = *result;
+          order.emplace_back(u8"completion");
+          loop.QueueMicrotask([&] { order.emplace_back(u8"microtask"); });
+        });
+      loop.QueueTask(TaskSource::DOMManipulation, [&] { order.emplace_back(u8"earlier task"); });
+
+      REQUIRE(queue.RunAll() == 1);
+      CHECK(order.empty());
+
+      loop.RunUntilIdle();
+      // The completion's task is queued when the job finishes, after the task queued before then.
+      CHECK(order == List<utf8_string> {u8"earlier task", u8"completion", u8"microtask"});
+      CHECK(received == 42);
+    }
+
+    SECTION("a job that returns nothing")
+    {
+      loop.RunInParallel(
+        queue, [] {}, TaskSource::Networking, *document, [&] { order.emplace_back(u8"completion"); });
+      REQUIRE(queue.RunAll() == 1);
+      loop.RunUntilIdle();
+      CHECK(order == List<utf8_string> {u8"completion"});
+    }
+
+    SECTION("the task is dropped if the document is gone when the job finishes")
+    {
+      loop.RunInParallel(
+        queue, [] {}, TaskSource::Networking, *document, [&] { order.emplace_back(u8"completion"); });
+      document = nullptr;
+      REQUIRE(queue.RunAll() == 1);
+      loop.RunUntilIdle();
+      CHECK(order.empty());
     }
   }
 
