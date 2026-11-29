@@ -51,6 +51,16 @@ namespace krys::web
     /// @see https://w3c.github.io/clipboard-apis/#fire-a-clipboard-event
     KRYS_NODISCARD static bool FireClipboardEvent(Document &document, ClipboardEventKind kind) noexcept;
 
+    /// @brief Fires `clipboardchange` at @p document's window, if it has a sticky activation or may read the
+    /// clipboard: now if it has system focus, or else once it gains it.
+    /// @note Hosts call it whenever the system clipboard changes, whoever changed it.
+    /// @see https://w3c.github.io/clipboard-apis/#fire-a-clipboardchange-event
+    static void FireClipboardChangeEvent(Document &document) noexcept;
+
+    /// @brief Fires the `clipboardchange` that @p document put off while it didn't have system focus.
+    /// @see https://w3c.github.io/clipboard-apis/#h-document-focus-steps
+    static void DocumentGainedSystemFocus(Document &document) noexcept;
+
     /// @brief Writes what a cancelled `copy` or `cut` event's listeners set in @p clipboardData to the system
     /// clipboard. If they set nothing but cleared it, the system clipboard is cleared of what they cleared.
     /// @see https://w3c.github.io/clipboard-apis/#write-content-to-the-clipboard

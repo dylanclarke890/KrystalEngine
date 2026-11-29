@@ -454,4 +454,18 @@ namespace krys::pal
 
     KRYS_NODISCARD WindowHandle GetWindowHandle() const noexcept;
   };
+
+  /// @brief The system clipboard's contents changed, as a window listening for its changes heard.
+  class SystemClipboardChangeEvent : public Event
+  {
+  private:
+    WindowHandle _window;
+
+  public:
+    KRYS_EVENT_CLASS_TYPE("system-clipboard-change-event")
+
+    explicit SystemClipboardChangeEvent(WindowHandle window) noexcept;
+
+    KRYS_NODISCARD WindowHandle GetWindowHandle() const noexcept;
+  };
 }

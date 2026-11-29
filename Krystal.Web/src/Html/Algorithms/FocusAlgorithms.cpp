@@ -28,6 +28,7 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -1518,6 +1519,12 @@ namespace krys::web::html
     if (RefPtr<Element> focusedElement = ShareRefPtr(document.FocusedElement()); focused && focusedElement)
     {
       FireFocusEvent(u8"focus", *focusedElement, nullptr);
+    }
+
+    // A clipboard change put off while the window didn't have system focus is fired now.
+    if (focused)
+    {
+      ClipboardAlgorithms::DocumentGainedSystemFocus(document);
     }
   }
 

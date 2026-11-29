@@ -141,6 +141,7 @@ set(KRYSTAL_WEB_TESTS_ANIMATION_SOURCES
 set(KRYSTAL_WEB_TESTS_CLIPBOARDAPI_SOURCES
   tests/ClipboardApi/Clipboard.cpp
   tests/ClipboardApi/ClipboardAlgorithms.cpp
+  tests/ClipboardApi/ClipboardChangeEvent.cpp
   tests/ClipboardApi/ClipboardItem.cpp
 )
 

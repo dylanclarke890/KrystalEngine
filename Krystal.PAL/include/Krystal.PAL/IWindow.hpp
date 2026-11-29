@@ -100,6 +100,7 @@ namespace krys::pal
     using DisplayChangeHandler = Func<void(WindowHandle)>;
     /// @brief A drag from another application over the window.
     using DragHandler = Func<void(WindowHandle, const DragInput &)>;
+    using ClipboardChangeHandler = Func<void(WindowHandle)>;
 
     MouseMoveHandler OnMouseMove = nullptr;
     /// @brief Called for the mouse's moves instead of `OnMouseMove` while the pointer is locked.
@@ -129,6 +130,9 @@ namespace krys::pal
     /// @brief Called as drags from other applications come over the window, move, leave and drop; the host
     /// answers with `IWindow::SetDropOperation()`. Without it, the window takes no drops.
     DragHandler OnDrag = nullptr;
+    /// @brief Called whenever the system clipboard's contents change, whichever application changed them
+    /// (this one too). Without it, the window doesn't listen for changes.
+    ClipboardChangeHandler OnClipboardChange = nullptr;
   };
 
   class IWindow

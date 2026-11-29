@@ -1705,6 +1705,40 @@ namespace krys::boo::tests
     strategies.SetSystemClipboard(systemClipboard);
   }
 
+  TEST_CASE("View: the page hears the system clipboard change", "[UI]")
+  {
+    View view({400, 300});
+    view.LoadHTML(u8"<!DOCTYPE html><p>x</p>");
+    WaitForLoad(view);
+
+    auto &strategies = web::PlatformStrategies::Singleton();
+    auto *systemClipboard = strategies.GetSystemClipboard();
+    MemoryClipboard clipboard;
+    strategies.SetSystemClipboard(&clipboard);
+    clipboard.Text = u8"copied";
+
+    auto &window = *view.Document().Window();
+    int32 changes = 0;
+    auto handle = window.AddEventListener(web::DOMStringAtom(web::event_names::ClipboardChange),
+                                          Func<void(web::Event &)>([&](web::Event &) { ++changes; }));
+
+    // Only a page the user has interacted with hears it.
+    view.SystemClipboardChanged();
+    CHECK(changes == 0);
+    window.NotifyActivated();
+    view.SystemClipboardChanged();
+    CHECK(changes == 1);
+
+    // While the window doesn't have focus, the page hears it once the window gets focus back.
+    view.SetFocused(false);
+    view.SystemClipboardChanged();
+    CHECK(changes == 1);
+    view.SetFocused(true);
+    CHECK(changes == 2);
+
+    strategies.SetSystemClipboard(systemClipboard);
+  }
+
   TEST_CASE("View: typing into text fields", "[UI]")
   {
     View view({400, 300});

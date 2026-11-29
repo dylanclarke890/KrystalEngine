@@ -385,6 +385,11 @@ namespace krys::web
       return false;
     }
 
+    KRYS_NODISCARD virtual bool IsClipboardChangeEvent() const noexcept
+    {
+      return false;
+    }
+
     KRYS_NODISCARD virtual bool IsDragEvent() const noexcept
     {
       return false;

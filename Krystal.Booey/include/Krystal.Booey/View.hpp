@@ -119,12 +119,12 @@ namespace krys::boo
     net::ResourceError Error;
   };
 
-  /// @brief Shows a Krystal.Web page: parses its document into the page's main frame, with a view of the viewport's
-  /// size; runs Krystal.Web's event loop with the host's time and the page's rendering update once a frame;
-  /// composites its layer tree into a `Renderer2D`; and turns the platform layer's mouse and keyboard input
-  /// into DOM events.
-  /// @note The first view makes Krystal.Booey's `FileLoaderStrategy` Krystal.Web's loader, unless the host set one, so
-  /// pages load `file:` images.
+  /// @brief Shows a Krystal.Web page: parses its document into the page's main frame, with a view of the
+  /// viewport's size; runs Krystal.Web's event loop with the host's time and the page's rendering update once
+  /// a frame; composites its layer tree into a `Renderer2D`; and turns the platform layer's mouse and
+  /// keyboard input into DOM events.
+  /// @note The first view makes Krystal.Booey's `FileLoaderStrategy` Krystal.Web's loader, unless the host
+  /// set one, so pages load `file:` images.
   /// @note A menu list's popup and the date and colour pickers show as overlays above the page: while one is
   /// open, it takes the keys and the mouse, and a press outside it closes it.
   /// @note What the host passes in and gets back (the viewport's size, the input's points and the rects it's
@@ -145,8 +145,8 @@ namespace krys::boo
   private:
     /// @brief The page's editor client, which the page owns.
     EditorClient *_editorClient {nullptr};
-    /// @brief The page's Krystal.Web client, which the page owns: it hands Krystal.Web the graphics layers and keeps the
-    /// root of the page's layer tree.
+    /// @brief The page's Krystal.Web client, which the page owns: it hands Krystal.Web the graphics layers
+    /// and keeps the root of the page's layer tree.
     WebClient *_webClient {nullptr};
     /// @brief The main frame's loader client, which the frame owns: it asks the navigation handler.
     FrameLoaderClient *_frameLoaderClient {nullptr};
@@ -438,10 +438,10 @@ namespace krys::boo
 
     KRYS_NODISCARD float DeviceScaleFactor() const noexcept;
 
-    /// @brief Runs a frame of the page at the host's time @p now: Krystal.Web's event loop (the timers that are
-    /// due, such as style and layout, then the queued tasks, each followed by a microtask checkpoint), then
-    /// the page's rendering update if something scheduled one. Call it once a frame, before painting, with a
-    /// time that only moves forwards (the engine may pause or scale it).
+    /// @brief Runs a frame of the page at the host's time @p now: Krystal.Web's event loop (the timers that
+    /// are due, such as style and layout, then the queued tasks, each followed by a microtask checkpoint),
+    /// then the page's rendering update if something scheduled one. Call it once a frame, before painting,
+    /// with a time that only moves forwards (the engine may pause or scale it).
     /// @param budget How long (in real time) tasks may run this frame, if limited.
     /// @return Whether the rendering update ran: the page may look different, so a host that keeps its last
     /// frame paints again.
@@ -673,6 +673,10 @@ namespace krys::boo
     /// @brief The window showing the page gained (true) or lost (false) system focus: `:focus` matches only
     /// while it's focused, and the focused element gets `focus` or `blur`. A page starts focused.
     void SetFocused(bool focused) noexcept;
+
+    /// @brief The system clipboard's contents changed, whoever changed them: the page fires
+    /// `clipboardchange` (once its window has focus, if it doesn't now).
+    void SystemClipboardChanged() noexcept;
 
     /// @brief The page is shown (true) or hidden (false): hidden while its window is minimised or another
     /// view is drawn in its place. Hidden, the page fires `visibilitychange`, suspends its animation frame

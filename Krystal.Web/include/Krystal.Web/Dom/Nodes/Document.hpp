@@ -345,6 +345,8 @@ namespace krys::web
     // The element the pointer was pressed on: the chain of its ancestors stays `:active` until it's released.
     RefPtr<Element> _activeElement;
     bool _isFocusedAndActive {true};
+    /// @see https://w3c.github.io/clipboard-apis/#document-clipboardchange-pending-flag
+    bool _clipboardChangePending {false};
     Maybe<dom::ReasonForSuspension> _reasonForSuspendingActiveDOMObjects;
     bool _isSuspended {false};
     List<WeakPtr<Element>> _documentSuspensionCallbackElements;
@@ -1124,6 +1126,19 @@ namespace krys::web
 
     /// @brief Sets whether the window has system focus, restyling what the focus pseudo-classes match.
     void SetFocusedAndActive(bool flag) noexcept;
+
+    /// @brief Whether the system clipboard changed while the window didn't have system focus, so it fires
+    /// `clipboardchange` once it does.
+    /// @see https://w3c.github.io/clipboard-apis/#document-clipboardchange-pending-flag
+    KRYS_NODISCARD bool IsClipboardChangePending() const noexcept
+    {
+      return _clipboardChangePending;
+    }
+
+    void SetClipboardChangePending(bool flag) noexcept
+    {
+      _clipboardChangePending = flag;
+    }
 
 #pragma endregion
 
@@ -2322,8 +2337,8 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/webappapis.html#concept-n-noscript
     KRYS_NODISCARD static bool IsScriptingDisabled() noexcept
     {
-      // Scripting is disabled for a node if it's disabled for the node's relevant settings object, or the node
-      // document's browsing context is null. It's only enabled for a settings object when the user agent
+      // Scripting is disabled for a node if it's disabled for the node's relevant settings object, or the
+      // node document's browsing context is null. It's only enabled for a settings object when the user agent
       // supports scripting, which Krystal.Web doesn't, so it's disabled for every node.
       return true;
     }

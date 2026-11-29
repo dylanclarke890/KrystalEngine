@@ -445,4 +445,17 @@ namespace krys::pal
   }
 
 #pragma endregion
+
+#pragma region SystemClipboardChangeEvent
+
+  SystemClipboardChangeEvent::SystemClipboardChangeEvent(WindowHandle window) noexcept : _window(window)
+  {
+  }
+
+  WindowHandle SystemClipboardChangeEvent::GetWindowHandle() const noexcept
+  {
+    return _window;
+  }
+
+#pragma endregion
 }

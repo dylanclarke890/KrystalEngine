@@ -63,6 +63,7 @@ namespace krys::web::event_names
   constexpr const char8 *Copy = u8"copy";
   constexpr const char8 *Cut = u8"cut";
   constexpr const char8 *Paste = u8"paste";
+  constexpr const char8 *ClipboardChange = u8"clipboardchange";
   constexpr const char8 *DragStart = u8"dragstart";
   constexpr const char8 *Drag = u8"drag";
   constexpr const char8 *DragEnter = u8"dragenter";

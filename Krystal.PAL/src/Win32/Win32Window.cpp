@@ -511,6 +511,8 @@ namespace krys::pal
       }
       DestroyTouchpadPan();
       RevokeDropTarget();
+      _callbacks.OnClipboardChange = nullptr;
+      UpdateClipboardListener();
       ClearCursorImage();
     }
 
@@ -1117,6 +1119,14 @@ namespace krys::pal
         }
 
 #pragma endregion
+        case WM_CLIPBOARDUPDATE:
+        {
+          if (_callbacks.OnClipboardChange)
+          {
+            _callbacks.OnClipboardChange(handle);
+          }
+          break;
+        }
         case WM_DISPLAYCHANGE:
         {
           // The display's mode changed: its refresh rate and colours are read again.
@@ -1308,6 +1318,7 @@ namespace krys::pal
     {
       _callbacks = krys::move(callbacks);
       UpdateDropTarget();
+      UpdateClipboardListener();
       UpdateTouchpadPan();
     }
 
@@ -1385,6 +1396,18 @@ namespace krys::pal
         _dropTarget->Release();
         _dropTarget = nullptr;
       }
+    }
+
+    void Win32Window::UpdateClipboardListener() noexcept
+    {
+      bool listen = static_cast<bool>(_callbacks.OnClipboardChange);
+      if (listen == _listensToClipboard)
+      {
+        return;
+      }
+      // The window gets `WM_CLIPBOARDUPDATE` while it's a listener.
+      _listensToClipboard = listen ? ::AddClipboardFormatListener(_handle) != FALSE
+                                   : ::RemoveClipboardFormatListener(_handle) == FALSE;
     }
 
     void Win32Window::UpdateTouchpadPan() noexcept
