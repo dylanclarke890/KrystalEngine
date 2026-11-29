@@ -10,6 +10,7 @@ namespace krys::web
   /// @see https://w3c.github.io/clipboard-apis/#dictdef-clipboardeventinit
   struct ClipboardEventInit : EventInit
   {
+    /// @see https://w3c.github.io/clipboard-apis/#clipboardeventinit-clipboarddata
     RefPtr<DataTransfer> ClipboardData;
   };
 
@@ -34,7 +35,7 @@ namespace krys::web
     KRYS_NODISCARD static Ref<ClipboardEvent> Create(const DOMStringAtom &type,
                                                      Ref<DataTransfer> &&dataTransfer) noexcept;
 
-    /// @see https://w3c.github.io/clipboard-apis/#dom-clipboardevent-clipboarddata
+    /// @see https://w3c.github.io/clipboard-apis/#clipboardevent-clipboarddata
     KRYS_NODISCARD DataTransfer *ClipboardData() const noexcept
     {
       return _clipboardData.get();

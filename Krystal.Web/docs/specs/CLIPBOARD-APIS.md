@@ -36,37 +36,41 @@ Status: n/a (non-normative)
 
 ## [3. Terminology](https://w3c.github.io/clipboard-apis/#terminolofy)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Editable context: Editor::CanCut and CanPaste (a selection in editable content).
 <!-- definitions: editable-context -->
 
 ## [4. Model](https://w3c.github.io/clipboard-apis/#model)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> SystemClipboard.hpp: the system clipboard data, items, representations and change count, which Krystal.Booey passes to PAL.
 <!-- definitions: system-clipboard system-clipboard-data system-clipboard-item system-clipboard-representation system-clipboard-representation-name system-clipboard-representation-data clipboard-change-count -->
 
 ## [5. Clipboard Events](https://w3c.github.io/clipboard-apis/#clipboard-events-and-interfaces)
 
-Status: unreviewed
+Status: n/a (heading only)
 
 ### [5.1. Clipboard event interfaces](https://w3c.github.io/clipboard-apis/#clipboard-event-interfaces)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardEvent.hpp: ClipboardEvent and ClipboardEventInit.
 <!-- definitions: clipboardeventinit-clipboarddata clipboardevent-clipboarddata -->
 
 ### [5.2. Clipboard events](https://w3c.github.io/clipboard-apis/#clipboard-event-definitions)
 
-Status: unreviewed
+Status: n/a (heading only)
 
 #### [5.2.1. The clipboardchange event](https://w3c.github.io/clipboard-apis/#clipboard-event-clipboardchange)
 
-Status: unreviewed
+Status: n/a (heading only)
 
 ##### [5.2.1.1. To fire a clipboardchange event](https://w3c.github.io/clipboard-apis/#h-fire-clipboardchange-event)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardAlgorithms::FireClipboardChangeEvent; hosts call it as the system clipboard changes (DIFFERENCES.md).
 <!-- definitions: document-clipboardchange-pending-flag -->
 
-- [ ] [fire a clipboardchange event](https://w3c.github.io/clipboard-apis/#fire-a-clipboardchange-event) — To fire a clipboardchange event given a Document document:
+- [x] [fire a clipboardchange event](https://w3c.github.io/clipboard-apis/#fire-a-clipboardchange-event) — To fire a clipboardchange event given a Document document:
   - 1. If document does not have sticky activation and document does not have permission to read from the clipboard, then return.
   - 2. Let global be document’s relevant global object.
   - 3. If document has system focus:
@@ -79,10 +83,11 @@ Status: unreviewed
 
 ##### [5.2.1.2. Document focus steps](https://w3c.github.io/clipboard-apis/#h-document-focus-steps)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardAlgorithms::DocumentGainedSystemFocus, from FocusAlgorithms::SystemFocusChanged; ClipboardChangeEvent.hpp.
 <!-- definitions: clipboardchangeeventinit-types clipboardchangeeventinit-changeid clipboardchangeevent-types clipboardchangeevent-changeid -->
 
-- [ ] [When a Document document gains system focus](https://w3c.github.io/clipboard-apis/#h-document-focus-steps) — When a Document document gains system focus:
+- [x] [When a Document document gains system focus](https://w3c.github.io/clipboard-apis/#h-document-focus-steps) — When a Document document gains system focus:
   - 1. If document’s clipboardchange pending flag is true:
     - 1a. Set document’s clipboardchange pending flag to false.
     - 1b. Let types be a list of mandatory data types available on the system clipboard.
@@ -93,17 +98,19 @@ Status: unreviewed
 
 ##### [5.2.1.3. ClipboardChangeEvent constructor steps](https://w3c.github.io/clipboard-apis/#h-clipboardchange-event-steps)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardChangeEvent.cpp.
 
-- [ ] [ClipboardChangeEvent(type, eventInitDict) (ClipboardChangeEvent)](https://w3c.github.io/clipboard-apis/#clipboardchangeevent-clipboardchangeevent-type-eventinitdict) — The ClipboardChangeEvent(type, eventInitDict) constructor steps are:
+- [x] [ClipboardChangeEvent(type, eventInitDict) (ClipboardChangeEvent)](https://w3c.github.io/clipboard-apis/#clipboardchangeevent-clipboardchangeevent-type-eventinitdict) — The ClipboardChangeEvent(type, eventInitDict) constructor steps are:
   - 1. Set this.types to a clone of eventInitDict["types"].
   - 2. Set this.changeId to eventInitDict["changeId"].
 
 ##### [5.2.1.4. ChangeId Generation](https://w3c.github.io/clipboard-apis/#h-changeid-generation)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> GenerateClipboardChangeId in ClipboardAlgorithms.cpp: the change count, unhashed (DIFFERENCES.md).
 
-- [ ] [generate a changeId](https://w3c.github.io/clipboard-apis/#generate-a-changeid) — To generate a changeId for a Document document:
+- [x] [generate a changeId](https://w3c.github.io/clipboard-apis/#generate-a-changeid) — To generate a changeId for a Document document:
   - 1. Let globalChangeId be a user agent-specific unique identifier representing the current state of the system clipboard. This identifier changes each time the system clipboard is modified, and is reset when the user agent restarts.
   - 2. Let storageKey be the result of running obtain a storage key for non-storage purposes given document’s relevant settings object.
   - 3. Let storageKeyBytes be some user agent-specific binary representation of storageKey.
@@ -112,103 +119,122 @@ Status: unreviewed
 
 #### [5.2.2. The copy event](https://w3c.github.io/clipboard-apis/#clipboard-event-copy)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Editor::Copy; a synthetic copy event has no pasteboard.
 
 #### [5.2.3. The cut event](https://w3c.github.io/clipboard-apis/#clipboard-event-cut)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Editor::Cut; a synthetic cut event has no pasteboard.
 
 #### [5.2.4. The paste event](https://w3c.github.io/clipboard-apis/#clipboard-event-paste)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Editor::Paste: the event fires before anything is inserted, and outside editable content too.
 
 ### [5.3. Integration with other scripts and events](https://w3c.github.io/clipboard-apis/#integration-with-other-scripts-and-events)
 
-Status: unreviewed
+Status: n/a (heading only)
 
 #### [5.3.1. Event handlers that are allowed to modify the clipboard](https://w3c.github.io/clipboard-apis/#allow-modify-clipboard)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> DefaultValueForSupportedCopyCut in EditorCommand.cpp: a transient activation, or the editor client's CanCopyCut (DIFFERENCES.md).
 
 #### [5.3.2. Event handlers that are allowed to read from clipboard](https://w3c.github.io/clipboard-apis/#allow-read-clipboard)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> SupportedPaste in EditorCommand.cpp: only the editor client's CanPaste.
 
 #### [5.3.3. Integration with rich text editing APIs](https://w3c.github.io/clipboard-apis/#integration-with-rich-text-editing)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ExecuteCopy, ExecuteCut and ExecutePaste in EditorCommand.cpp return the actions' results.
 
-- [ ] [These are the steps to follow when triggering copy, cut or paste actions throug…](https://w3c.github.io/clipboard-apis/#integration-with-rich-text-editing) — These are the steps to follow when triggering copy, cut or paste actions through a scripting API:
+- [x] [These are the steps to follow when triggering copy, cut or paste actions throug…](https://w3c.github.io/clipboard-apis/#integration-with-rich-text-editing) — These are the steps to follow when triggering copy, cut or paste actions through a scripting API:
   - 1. Execute the corresponding action synchronously.
   - 2. Use the action’s return value as the return value for the API call.
 
 #### [5.3.4. Interaction with other events](https://w3c.github.io/clipboard-apis/#otherevents)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Copying fires no input events; a cut or paste fires its editing's.
 
 #### [5.3.5. Event listeners that modify selection or focus](https://w3c.github.io/clipboard-apis/#selection-mod)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> The actions read the selection after their events.
 
 ## [6. Clipboard Event API](https://w3c.github.io/clipboard-apis/#clipboard-event-api)
 
-Status: unreviewed
+Status: n/a (heading only)
 
 ### [6.1. Overriding the copy event](https://w3c.github.io/clipboard-apis/#override-copy)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> A cancelled copy writes its data (ClipboardAlgorithms::FireClipboardEvent).
 
 ### [6.2. Overriding the cut event](https://w3c.github.io/clipboard-apis/#override-cut)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> A cancelled cut writes its data and leaves the document.
 
 ### [6.3. Overriding the paste event](https://w3c.github.io/clipboard-apis/#override-paste)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> A cancelled paste inserts nothing; its data is read-only.
 
 ### [6.4. Mandatory data types](https://w3c.github.io/clipboard-apis/#mandatory-data-types-x)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardAlgorithms::IsMandatoryDataType and OsSpecificWellKnownFormat.
 
 #### [6.4.1. Reading from the clipboard](https://w3c.github.io/clipboard-apis/#reading-from-clipboard)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Pasteboard and ClipboardItem read text/plain, text/html and image/png; images on the system clipboard aren't read by paste events yet (FIXME in Pasteboard.cpp).
 
 #### [6.4.2. Writing to the clipboard](https://w3c.github.io/clipboard-apis/#writing-to-clipboard)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Pasteboard and WriteBlobsAndOptionToClipboard write them under their OS names.
 
 ### [6.5. Optional data types](https://w3c.github.io/clipboard-apis/#optional-data-types-x)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardAlgorithms::IsOptionalDataType: text/uri-list, image/svg+xml and web custom formats.
 
 ### [6.6. Unsanitized data types](https://w3c.github.io/clipboard-apis/#unsanitized-data-types-x)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardAlgorithms::IsOptionalUnsanitizedDataType: text/html.
 <!-- definitions: optional-unsanitized-data-types -->
 
 ## [7. Asynchronous Clipboard API](https://w3c.github.io/clipboard-apis/#async-clipboard-api)
 
-Status: unreviewed
+Status: n/a (heading only)
 
 ### [7.1. Navigator Interface](https://w3c.github.io/clipboard-apis/#navigator-interface)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> There's no navigator: Window::GetClipboard() (DIFFERENCES.md).
 
 #### [7.1.1. clipboard](https://w3c.github.io/clipboard-apis/#h-navigator-clipboard)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Window::GetClipboard(), made when first asked for.
 
 ### [7.2. ClipboardItem Interface](https://w3c.github.io/clipboard-apis/#clipboard-item-interface)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardItem.hpp/.cpp.
 <!-- definitions: clipboard-item list-of-representations representation representation-mime-type representation-iscustom representation-data web-custom-format presentation-style clipboarditem-clipboard-item clipboarditem-types-array clipboarditem-clipboard-change-count-at-read clipboarditem-originating-system-clipboard-item clipboarditem-unsanitized-mime-types clipboarditem-representations-with-resolvers -->
 
-- [ ] [create a ClipboardItem object](https://w3c.github.io/clipboard-apis/#create-a-clipboarditem-object) — To create a ClipboardItem object, given a clipboard item clipboardItem and a Realm realm, run these steps:
+- [x] [create a ClipboardItem object](https://w3c.github.io/clipboard-apis/#create-a-clipboarditem-object) — To create a ClipboardItem object, given a clipboard item clipboardItem and a Realm realm, run these steps:
   - 1. Let clipboardItemObject be a new ClipboardItem with realm.
   - 2. Set clipboardItemObject’s clipboard item to clipboardItem.
 
-- [ ] [ClipboardItem.new ClipboardItem(items, options)](https://w3c.github.io/clipboard-apis/#dom-clipboarditem-clipboarditem) — The new ClipboardItem(items, options) constructor steps are:
+- [x] [ClipboardItem.new ClipboardItem(items, options)](https://w3c.github.io/clipboard-apis/#dom-clipboarditem-clipboarditem) — The new ClipboardItem(items, options) constructor steps are:
   - 1. If items is empty, then throw a TypeError.
   - 2. If options is empty, then set options["presentationStyle"] = "unspecified".
   - 3. Set this’s clipboard item to a new clipboard item.
@@ -234,21 +260,24 @@ Status: unreviewed
 
 #### [7.2.1. presentationStyle](https://w3c.github.io/clipboard-apis/#dom-clipboarditem-presentationstyle)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardItem::PresentationStyle.
 
-- [ ] [The presentationStyle getter steps](https://w3c.github.io/clipboard-apis/#dom-clipboarditem-presentationstyle) — The presentationStyle getter steps are to return this’s clipboard item’s presentation style.
+- [x] [The presentationStyle getter steps](https://w3c.github.io/clipboard-apis/#dom-clipboarditem-presentationstyle) — The presentationStyle getter steps are to return this’s clipboard item’s presentation style.
 
 #### [7.2.2. types](https://w3c.github.io/clipboard-apis/#dom-clipboarditem-types)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardItem::Types.
 
-- [ ] [The types getter steps](https://w3c.github.io/clipboard-apis/#dom-clipboarditem-types) — The types getter steps are to return this’s types array.
+- [x] [The types getter steps](https://w3c.github.io/clipboard-apis/#dom-clipboarditem-types) — The types getter steps are to return this’s types array.
 
 #### [7.2.3. getType(type)](https://w3c.github.io/clipboard-apis/#dom-clipboarditem-gettype)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardItem::GetType and ReadFromSystemClipboard: in-parallel steps run at once (DIFFERENCES.md).
 
-- [ ] [This method must run the below steps](https://w3c.github.io/clipboard-apis/#dom-clipboarditem-gettype) — This method must run the below steps:
+- [x] [This method must run the below steps](https://w3c.github.io/clipboard-apis/#dom-clipboarditem-gettype) — This method must run the below steps:
   - 1. Let realm be this’s relevant realm.
   - 2. Let isCustom be false.
   - 3. If type starts with `"web "` prefix, then:
@@ -300,22 +329,25 @@ Status: unreviewed
 
 #### [7.2.4. supports(type)](https://w3c.github.io/clipboard-apis/#dom-clipboarditem-supports)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardItem::Supports.
 
-- [ ] [This method must run the below steps](https://w3c.github.io/clipboard-apis/#dom-clipboarditem-supports) — This method must run the below steps:
+- [x] [This method must run the below steps](https://w3c.github.io/clipboard-apis/#dom-clipboarditem-supports) — This method must run the below steps:
   - 1. If type is in mandatory data types or optional data types, then return true.
   - 2. If not, then return false.
 
 ### [7.3. Clipboard Interface](https://w3c.github.io/clipboard-apis/#clipboard-interface)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Clipboard.hpp/.cpp; html::TaskSource::Clipboard.
 <!-- definitions: clipboard-items clipboard-task-source -->
 
 #### [7.3.1. read(formats)](https://w3c.github.io/clipboard-apis/#dom-clipboard-read)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Clipboard::Read (DIFFERENCES.md).
 
-- [ ] [7.3.1. read(formats)](https://w3c.github.io/clipboard-apis/#dom-clipboard-read) — 7.3.1. read(formats)
+- [x] [7.3.1. read(formats)](https://w3c.github.io/clipboard-apis/#dom-clipboard-read) — 7.3.1. read(formats)
   - 1. Let realm be this’s relevant realm.
   - 2. Let p be a new promise in realm.
   - 3. If formats is not empty, then:
@@ -359,9 +391,10 @@ Status: unreviewed
 
 #### [7.3.2. readText()](https://w3c.github.io/clipboard-apis/#dom-clipboard-readtext)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Clipboard::ReadText (DIFFERENCES.md).
 
-- [ ] [7.3.2. readText()](https://w3c.github.io/clipboard-apis/#dom-clipboard-readtext) — 7.3.2. readText()
+- [x] [7.3.2. readText()](https://w3c.github.io/clipboard-apis/#dom-clipboard-readtext) — 7.3.2. readText()
   - 1. Let realm be this’s relevant realm.
   - 2. Let p be a new promise in realm.
   - 3. Run the following steps in parallel:
@@ -396,9 +429,10 @@ Status: unreviewed
 
 #### [7.3.3. write(data)](https://w3c.github.io/clipboard-apis/#dom-clipboard-write)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Clipboard::Write and ClipboardWrite.
 
-- [ ] [7.3.3. write(data)](https://w3c.github.io/clipboard-apis/#dom-clipboard-write) — 7.3.3. write(data)
+- [x] [7.3.3. write(data)](https://w3c.github.io/clipboard-apis/#dom-clipboard-write) — 7.3.3. write(data)
   - 1. Let realm be this’s relevant realm.
   - 2. Let p be a new promise in realm.
   - 3. Run the following steps in parallel:
@@ -438,9 +472,10 @@ Status: unreviewed
 
 #### [7.3.4. writeText(data)](https://w3c.github.io/clipboard-apis/#dom-clipboard-writetext)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Clipboard::WriteText.
 
-- [ ] [7.3.4. writeText(data)](https://w3c.github.io/clipboard-apis/#dom-clipboard-writetext) — 7.3.4. writeText(data)
+- [x] [7.3.4. writeText(data)](https://w3c.github.io/clipboard-apis/#dom-clipboard-writetext) — 7.3.4. writeText(data)
   - 1. Let realm be this’s relevant realm.
   - 2. Let p be a new promise in realm.
   - 3. Run the following steps in parallel:
@@ -459,10 +494,11 @@ Status: unreviewed
 
 ## [8. Clipboard Actions](https://w3c.github.io/clipboard-apis/#clipboard-actions)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Editor::Copy, Cut and Paste; the flags are the command source and SupportedCopyCut/SupportedPaste.
 <!-- definitions: script-triggered -->
 
-- [ ] [script-may-access-clipboard](https://w3c.github.io/clipboard-apis/#script-may-access-clipboard) — The script-may-access-clipboard flag is set as follows:
+- [x] [script-may-access-clipboard](https://w3c.github.io/clipboard-apis/#script-may-access-clipboard) — The script-may-access-clipboard flag is set as follows:
   - 1. If action is copy or cut and the script thread is allowed to modify the clipboard, then
     - 1a. Set the action’s script-may-access-clipboard flag
   - 2. If action is paste and the script thread is allowed to read from clipboard, then
@@ -470,9 +506,10 @@ Status: unreviewed
 
 ### [8.1. The copy action](https://w3c.github.io/clipboard-apis/#copy-action)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Editor::Copy.
 
-- [ ] [The copy action consists of the following steps](https://w3c.github.io/clipboard-apis/#copy-action) — The copy action consists of the following steps:
+- [x] [The copy action consists of the following steps](https://w3c.github.io/clipboard-apis/#copy-action) — The copy action consists of the following steps:
   - 1. If the script-triggered flag is set, then
     - 1a. If the script-may-access-clipboard flag is unset, then
       - 1a.i. Return false from the copy action, terminate this algorithm
@@ -486,9 +523,10 @@ Status: unreviewed
 
 ### [8.2. The cut action](https://w3c.github.io/clipboard-apis/#cut-action)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Editor::Cut.
 
-- [ ] [The cut action consists of the following steps](https://w3c.github.io/clipboard-apis/#cut-action) — The cut action consists of the following steps:
+- [x] [The cut action consists of the following steps](https://w3c.github.io/clipboard-apis/#cut-action) — The cut action consists of the following steps:
   - 1. If the script-triggered flag is set, then
     - 1a. If the script-may-access-clipboard flag is unset, then
       - 1a.i. Return false from the cut action, terminate this algorithm
@@ -508,9 +546,10 @@ Status: unreviewed
 
 ### [8.3. The paste action](https://w3c.github.io/clipboard-apis/#paste-action)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Editor::Paste.
 
-- [ ] [The paste action consists of the following steps](https://w3c.github.io/clipboard-apis/#paste-action) — The paste action consists of the following steps:
+- [x] [The paste action consists of the following steps](https://w3c.github.io/clipboard-apis/#paste-action) — The paste action consists of the following steps:
   - 1. If the script-triggered flag is set, then
     - 1a. If script-may-access-clipboard is unset, then
       - 1a.i. Return false from the paste action, terminate this algorithm
@@ -527,18 +566,19 @@ Status: unreviewed
 
 ## [9. Permissions API Integration](https://w3c.github.io/clipboard-apis/#clipboard-permissions)
 
-Status: unreviewed
+Status: n/a (no Permissions API; the checks are 9.1 and 9.2's)
 <!-- definitions: dom-permissionname-clipboard-write -->
 
 ### [9.1. Clipboard read permission](https://w3c.github.io/clipboard-apis/#read-permission)
 
-Status: unreviewed
+Status: n/a (heading only)
 
 #### [9.1.1. check clipboard read permission](https://w3c.github.io/clipboard-apis/#h-clipboard-read-permission)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Clipboard::CheckClipboardReadPermission: focus, a transient activation and the editor client's CanPaste (DIFFERENCES.md).
 
-- [ ] [9.1.1. check clipboard read permission](https://w3c.github.io/clipboard-apis/#check-clipboard-read-permission) — 9.1.1. check clipboard read permission
+- [x] [9.1.1. check clipboard read permission](https://w3c.github.io/clipboard-apis/#check-clipboard-read-permission) — 9.1.1. check clipboard read permission
   - 1. Let hasGesture be true if the relevant global object of this has transient activation, false otherwise.
   - 2. If hasGesture then,
     - 2a. Return true if the current script is running as a result of user interaction with a "Paste" element created by the user agent or operating system.
@@ -546,13 +586,14 @@ Status: unreviewed
 
 ### [9.2. Clipboard write permission](https://w3c.github.io/clipboard-apis/#write-permission)
 
-Status: unreviewed
+Status: n/a (heading only)
 
 #### [9.2.1. check clipboard write permission](https://w3c.github.io/clipboard-apis/#h-clipboard-write-permission)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Clipboard::CheckClipboardWritePermission: focus, a transient activation and the editor client's CanCopyCut; no permissions (DIFFERENCES.md).
 
-- [ ] [9.2.1. check clipboard write permission](https://w3c.github.io/clipboard-apis/#check-clipboard-write-permission) — 9.2.1. check clipboard write permission
+- [x] [9.2.1. check clipboard write permission](https://w3c.github.io/clipboard-apis/#check-clipboard-write-permission) — 9.2.1. check clipboard write permission
   - 1. Let writeWithoutGesture be the permission state of the { name: "clipboard-write", allowWithoutGesture: true } permission.
   - 2. If writeWithoutGesture is granted, then return true.
   - 3. Let hasGesture be true if the relevant global object of this has transient activation, false otherwise.
@@ -564,43 +605,50 @@ Status: unreviewed
 
 ## [10. Security Considerations](https://w3c.github.io/clipboard-apis/#security)
 
-Status: unreviewed
+Status: n/a (heading only)
 
 ### [10.1. Pasting HTML and multi-part data](https://w3c.github.io/clipboard-apis/#pasting-html)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [10.2. General security policies](https://w3c.github.io/clipboard-apis/#general-security-policies)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Pasted markup is sanitized; no referenced resources are fetched for a paste's data.
 
 ### [10.3. Transcoding images](https://w3c.github.io/clipboard-apis/#image-transcode)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Images read aren't transcoded.
 
 ### [10.4. Nuisance considerations](https://w3c.github.io/clipboard-apis/#nuisances)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> Writes replace the clipboard; at most 101 web custom formats are written.
 
 ## [11. Privacy Considerations](https://w3c.github.io/clipboard-apis/#privacy)
 
-Status: unreviewed
+Status: n/a (heading only)
 
 ### [11.1. Privacy and the Clipboard Event API](https://w3c.github.io/clipboard-apis/#privacy-events)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> A clipboard event's data is made invalid after it (DataTransfer::MakeInvalidForSecurity); synthetic events have no system clipboard.
 
 ### [11.2. Privacy and the Asychronous Clipboard API](https://w3c.github.io/clipboard-apis/#privacy-async)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> The async API needs its document to have focus (Clipboard's permission checks).
 
 #### [11.2.1. Privacy and Clipboard Permission](https://w3c.github.io/clipboard-apis/#privacy-permission)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> The async API needs a transient activation.
 
 ### [11.3. Other Privacy Concerns](https://w3c.github.io/clipboard-apis/#privacy-other)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> A script's paste needs the editor client's CanPaste.
 
 ## [12. Acknowledgements](https://w3c.github.io/clipboard-apis/#acknowledge)
 
@@ -608,13 +656,14 @@ Status: n/a (back matter)
 
 ## [Appendix A: Algorithms](https://w3c.github.io/clipboard-apis/#algorithms)
 
-Status: unreviewed
+Status: n/a (heading only)
 
 ### [write content to the clipboard](https://w3c.github.io/clipboard-apis/#to-write-content-to-clipboard)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardAlgorithms::WriteContentToClipboard.
 
-- [ ] [write content to the clipboard](https://w3c.github.io/clipboard-apis/#write-content-to-the-clipboard) — Input: items, a DataTransferItemList list of items to write; Input: clear-was-called, a boolean; Input: types-to-clear, a list; Output: None
+- [x] [write content to the clipboard](https://w3c.github.io/clipboard-apis/#write-content-to-the-clipboard) — Input: items, a DataTransferItemList list of items to write; Input: clear-was-called, a boolean; Input: types-to-clear, a list; Output: None
   - 1. If the items list is not empty, then
     - 1a. Clear the clipboard
     - 1b. For each part in the list,
@@ -635,9 +684,10 @@ Status: unreviewed
 
 ### [write blobs and option to the clipboard](https://w3c.github.io/clipboard-apis/#to-write-blobs-to-clipboard)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardAlgorithms::WriteBlobsAndOptionToClipboard (DIFFERENCES.md).
 
-- [ ] [write blobs and option to the clipboard](https://w3c.github.io/clipboard-apis/#write-blobs-and-option-to-the-clipboard) — Input: items, a sequence<Blob>; Input: presentationStyle, a clipboard item’s presentation style; Output: None
+- [x] [write blobs and option to the clipboard](https://w3c.github.io/clipboard-apis/#write-blobs-and-option-to-the-clipboard) — Input: items, a sequence<Blob>; Input: presentationStyle, a clipboard item’s presentation style; Output: None
   - 1. Let webCustomFormats be a sequence<Blob>.
   - 2. For each item in items:
     - 2a. Let formatString be the result of running os specific well-known format given item’s type.
@@ -656,9 +706,10 @@ Status: unreviewed
 
 ### [os specific well-known format](https://w3c.github.io/clipboard-apis/#to-os-specific-well-known-format)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardAlgorithms::OsSpecificWellKnownFormat.
 
-- [ ] [os specific well-known format](https://w3c.github.io/clipboard-apis/#os-specific-well-known-format) — Input: mimeType, a type; Output: wellKnownFormat, a platform specific string type. On Mac it’s NSPasteboardType, on Windows it’s LPCWSTR and Linux it’s a const char*.
+- [x] [os specific well-known format](https://w3c.github.io/clipboard-apis/#os-specific-well-known-format) — Input: mimeType, a type; Output: wellKnownFormat, a platform specific string type. On Mac it’s NSPasteboardType, on Windows it’s LPCWSTR and Linux it’s a const char*.
   - 1. Let wellKnownFormat be an empty string.
   - 2. If mimeType’s essence is "text/plain", then On Windows, follow the convention described below: On MacOS, follow the convention described below: On Linux, ChromeOS, and Android, follow the convention described below:
     - 2a. Assign CF_UNICODETEXT to wellKnownFormat.
@@ -680,9 +731,10 @@ Status: unreviewed
 
 ### [well-known mime type from os specific format](https://w3c.github.io/clipboard-apis/#to-well-known-mime-type-from-os-specific-format)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardAlgorithms::WellKnownMimeTypeFromOsSpecificFormat, for each convention.
 
-- [ ] [On Windows, follow the convention described below](https://w3c.github.io/clipboard-apis/#to-well-known-mime-type-from-os-specific-format) — On Windows, follow the convention described below:
+- [x] [On Windows, follow the convention described below](https://w3c.github.io/clipboard-apis/#to-well-known-mime-type-from-os-specific-format) — On Windows, follow the convention described below:
   - 1. If osFormatName "UnicodeText", then set mimeTypeString to "text/plain".
   - 2. Else, if osFormatName "HTML Format", then set mimeTypeString to "text/html".
   - 3. Else, if osFormatName "PNG", then set mimeTypeString to "image/png".
@@ -690,9 +742,10 @@ Status: unreviewed
 
 ### [read web custom format](https://w3c.github.io/clipboard-apis/#to-read-web-custom-format)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardAlgorithms::ReadWebCustomFormat.
 
-- [ ] [read web custom format](https://w3c.github.io/clipboard-apis/#read-web-custom-format) — Input: item, a clipboard item
+- [x] [read web custom format](https://w3c.github.io/clipboard-apis/#read-web-custom-format) — Input: item, a clipboard item
   - 1. Let webCustomFormatMap be the os specific custom map name.
   - 2. Read webCustomFormatMap from the system clipboard.
   - 3. If webCustomFormatMap is empty, then return item.
@@ -708,9 +761,10 @@ Status: unreviewed
 
 ### [write web custom formats](https://w3c.github.io/clipboard-apis/#to-write-web-custom-formats)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardAlgorithms::WriteWebCustomFormats.
 
-- [ ] [write web custom formats](https://w3c.github.io/clipboard-apis/#write-web-custom-formats) — Input: items, a sequence<Blob>
+- [x] [write web custom formats](https://w3c.github.io/clipboard-apis/#write-web-custom-formats) — Input: items, a sequence<Blob>
   - 1. Let idx be a number initialized to 0.
   - 2. Let webCustomFormatMap be the os specific custom map name.
   - 3. Let webCustomFormatMapString be an empty JSON string.
@@ -725,25 +779,28 @@ Status: unreviewed
 
 ### [os specific custom map name](https://w3c.github.io/clipboard-apis/#to-os-specific-custom-map-name)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardAlgorithms::OsSpecificCustomMapName.
 
-- [ ] [On Windows, follow the convention described below](https://w3c.github.io/clipboard-apis/#to-os-specific-custom-map-name) — On Windows, follow the convention described below:
+- [x] [On Windows, follow the convention described below](https://w3c.github.io/clipboard-apis/#to-os-specific-custom-map-name) — On Windows, follow the convention described below:
   - 1. Assign "Web Custom Format Map" to webCustomFormatMap.
   - 2. Return webCustomFormatMap.
 
 ### [os specific custom name](https://w3c.github.io/clipboard-apis/#to-os-specific-custom-name)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardAlgorithms::OsSpecificCustomName.
 
-- [ ] [On Windows, follow the convention described below](https://w3c.github.io/clipboard-apis/#to-os-specific-custom-name) — On Windows, follow the convention described below:
+- [x] [On Windows, follow the convention described below](https://w3c.github.io/clipboard-apis/#to-os-specific-custom-name) — On Windows, follow the convention described below:
   - 1. Assign "Web Custom Format" to webCustomFormat.
   - 2. Return webCustomFormat.
 
 ### [fire a clipboard event](https://w3c.github.io/clipboard-apis/#to-fire-a-clipboard-event)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> ClipboardAlgorithms::FireClipboardEvent; steps 11a-c in DataTransfer (DidClearData, DidSetData, CheckClipboardEntry).
 
-- [ ] [fire a clipboard event](https://w3c.github.io/clipboard-apis/#fire-a-clipboard-event) — Input: e, the ClipboardEvent to fire; Output: None
+- [x] [fire a clipboard event](https://w3c.github.io/clipboard-apis/#fire-a-clipboard-event) — Input: e, the ClipboardEvent to fire; Output: None
   - 1. Let clear-was-called be false
   - 2. Let types-to-clear be an empty list
   - 3. Let clipboard-event-data be a new DataTransfer object with an empty items list.
@@ -796,9 +853,10 @@ Status: unreviewed
 
 ### [process an HTML paste event](https://w3c.github.io/clipboard-apis/#to-process-html-paste-event)
 
-Status: unreviewed
+Status: reviewed (2026-11-29)
+> WebContentMarkupReader::ReadHTML (DIFFERENCES.md).
 
-- [ ] [process an HTML paste event](https://w3c.github.io/clipboard-apis/#process-an-html-paste-event) — Input: clipboard-part, the clipboard part to process; Input: clipboard-event-data, the DataTransfer object for this event; Output: None
+- [x] [process an HTML paste event](https://w3c.github.io/clipboard-apis/#process-an-html-paste-event) — Input: clipboard-part, the clipboard part to process; Input: clipboard-event-data, the DataTransfer object for this event; Output: None
   - 1. Let new-data be a new DataTransferItem with drag data item kind set to Plain Unicode string, drag data item type string set to text/html or application/xhtml+xml accordingly.
   - 2. Extract the markup from clipboard-part and use the relevant parser to construct a DOM tree.
   - 3. If the markup’s source URL is known, then resolve all relative URLs in HREF and SRC attributes using the source URL as base URL, and set the respective attributes to the resolved absolute URL.

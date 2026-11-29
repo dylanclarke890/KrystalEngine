@@ -51,7 +51,9 @@ namespace krys::web
   {
     /// @see https://w3c.github.io/clipboard-apis/#representation-mime-type
     net::MimeType MimeType;
+    /// @brief Whether it's a web custom format, whose type has `web ` before it.
     /// @see https://w3c.github.io/clipboard-apis/#representation-iscustom
+    /// @see https://w3c.github.io/clipboard-apis/#web-custom-format
     bool IsCustom {false};
     /// @brief Null for a representation read from the system clipboard, whose data `GetType()` reads from it.
     /// @see https://w3c.github.io/clipboard-apis/#representation-data
@@ -78,7 +80,10 @@ namespace krys::web
     WeakPtr<Document> _document;
     /// @brief The clipboard item's list of representations and presentation style.
     /// @see https://w3c.github.io/clipboard-apis/#clipboarditem-clipboard-item
+    /// @see https://w3c.github.io/clipboard-apis/#clipboard-item
+    /// @see https://w3c.github.io/clipboard-apis/#list-of-representations
     List<ClipboardItemRepresentation> _representations;
+    /// @see https://w3c.github.io/clipboard-apis/#presentation-style
     ClipboardPresentationStyle _presentationStyle {ClipboardPresentationStyle::Unspecified};
     /// @see https://w3c.github.io/clipboard-apis/#clipboarditem-types-array
     List<DOMString> _types;

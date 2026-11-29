@@ -282,64 +282,135 @@ namespace krys::web
   }
 
   // FIXME: Beeping when there's nothing to cut (the system sound manager), once the host can.
-  void Editor::Cut(FromMenuOrKeyBinding fromMenuOrKeyBinding) noexcept
+  bool Editor::Cut(FromMenuOrKeyBinding fromMenuOrKeyBinding) noexcept
   {
     bool oldCopying =
       std::exchange(_copyingFromMenuOrKeyBinding, fromMenuOrKeyBinding == FromMenuOrKeyBinding::Yes);
-    if (TryDHTMLCut())
+
+    // 1. If the script-triggered flag is set, then
+    // 1a. If the script-may-access-clipboard flag is unset, then
+    // 1a.i. Return false from the cut action, terminate this algorithm
+    // (A script's cut command isn't supported unless it may access the clipboard, so it doesn't get here.)
+
+    // 2. Fire a clipboard event named cut
+    // (Not in a password field, whose text can't be cut, as in Chrome.)
+    bool result = true;
+    if (!TryDHTMLCut())
     {
-      // DHTML did the whole operation
-      _copyingFromMenuOrKeyBinding = oldCopying;
-      return;
+      // 3. If the event was not canceled, then
+      // 3a. If there is a selection in an editable context where cutting is enabled, then
+      if (CanCut())
+      {
+        // 3a.i. Copy the selected contents, if any, to the clipboard. Implementations should create alternate
+        //       text/html and text/plain clipboard formats when content in a web page is selected.
+        // 3a.ii. Remove the contents of the selection from the document and collapse the selection.
+        // 3a.iii. Fire a clipboard event named clipboardchange
+        // (Skipped: it's fired as the host says the system clipboard changed; DIFFERENCES.md.)
+        // 3a.iv. Queue tasks to fire any events that should fire due to the modification, see § 5.3
+        //        Integration with other scripts and events for details.
+        // (Deleting the selection fires them.)
+        PerformCutOrCopy(EditorActionSpecifier::CutAction);
+      }
+      // 3b. Else, if there is no selection or the context is not editable, then
+      else
+      {
+        // 3b.i. Return false
+        result = false;
+      }
     }
-    if (CanCut())
-    {
-      PerformCutOrCopy(EditorActionSpecifier::CutAction);
-    }
+    // 4. Else, if the event was canceled, then
+    // 4a. Call the write content to the clipboard algorithm, passing on the DataTransferItemList list items,
+    // a
+    //     clear-was-called flag and a types-to-clear list.
+    // 4b. Fire a clipboard event named clipboardchange
+    // (Firing the event writes the content, and clipboardchange is fired as the host says the system
+    // clipboard changed.)
     _copyingFromMenuOrKeyBinding = oldCopying;
+
+    // 5. Return true from the cut action
+    return result;
   }
 
   // FIXME: Beeping when there's nothing to copy (the system sound manager), once the host can.
-  void Editor::Copy(FromMenuOrKeyBinding fromMenuOrKeyBinding) noexcept
+  bool Editor::Copy(FromMenuOrKeyBinding fromMenuOrKeyBinding) noexcept
   {
     bool oldCopying =
       std::exchange(_copyingFromMenuOrKeyBinding, fromMenuOrKeyBinding == FromMenuOrKeyBinding::Yes);
-    if (TryDHTMLCopy())
+
+    // 1. If the script-triggered flag is set, then
+    // 1a. If the script-may-access-clipboard flag is unset, then
+    // 1a.i. Return false from the copy action, terminate this algorithm
+    // (A script's copy command isn't supported unless it may access the clipboard, so it doesn't get here.)
+
+    // 2. Fire a clipboard event named copy
+    // (Not in a password field, whose text can't be copied, as in Chrome.)
+    // 3. If the event was not canceled, then
+    if (!TryDHTMLCopy() && CanCopy())
     {
-      // DHTML did the whole operation
-      _copyingFromMenuOrKeyBinding = oldCopying;
-      return;
-    }
-    if (CanCopy())
-    {
+      // 3a. Copy the selected contents, if any, to the clipboard. Implementations should create alternate
+      //     text/html and text/plain clipboard formats when content in a web page is selected.
+      // 3b. Fire a clipboard event named clipboardchange
+      // (Skipped: it's fired as the host says the system clipboard changed; DIFFERENCES.md.)
       PerformCutOrCopy(EditorActionSpecifier::CopyAction);
     }
+    // 4. Else, if the event was canceled, then
+    // 4a. Call the write content to the clipboard algorithm, passing on the DataTransferItemList list items,
+    // a
+    //     clear-was-called flag and a types-to-clear list.
+    // (Firing the event writes the content.)
     _copyingFromMenuOrKeyBinding = oldCopying;
+
+    // 5. Return true from the copy action
+    return true;
   }
 
-  void Editor::Paste(FromMenuOrKeyBinding fromMenuOrKeyBinding) noexcept
+  bool Editor::Paste(FromMenuOrKeyBinding fromMenuOrKeyBinding) noexcept
   {
-    Paste(*Pasteboard::CreateForCopyAndPaste(), fromMenuOrKeyBinding);
+    return Paste(*Pasteboard::CreateForCopyAndPaste(), fromMenuOrKeyBinding);
   }
 
   // There are no spelling markers to update, as there's no text checking (see DIFFERENCES.md).
-  void Editor::Paste(Pasteboard &pasteboard, FromMenuOrKeyBinding fromMenuOrKeyBinding) noexcept
+  bool Editor::Paste(Pasteboard &pasteboard, FromMenuOrKeyBinding fromMenuOrKeyBinding) noexcept
   {
     bool oldPasting =
       std::exchange(_pastingFromMenuOrKeyBinding, fromMenuOrKeyBinding == FromMenuOrKeyBinding::Yes);
 
-    if (ClipboardAlgorithms::FireClipboardEvent(_document, ClipboardEventKind::Paste) && CanPaste())
+    // 1. If the script-triggered flag is set, then
+    // 1a. If script-may-access-clipboard is unset, then
+    // 1a.i. Return false from the paste action, terminate this algorithm
+    // (A script's paste command isn't supported unless it may access the clipboard, so it doesn't get here.)
+
+    // 2. Fire a clipboard event named paste
+    bool result = false;
+    // 3. If the event was not canceled, then
+    if (ClipboardAlgorithms::FireClipboardEvent(_document, ClipboardEventKind::Paste))
     {
-      if (_document.Selection().Selection().IsContentRichlyEditable())
+      // 3a. If there is a selection or cursor in an editable context where pasting is enabled, then
+      if (CanPaste())
       {
-        PasteWithPasteboard(&pasteboard, {PasteOption::AllowPlainText});
+        // 3a.i. Insert the most suitable content found on the clipboard, if any, into the context.
+        // 3a.ii. Queue tasks to fire any events that should fire due to the modification, see § 5.3
+        //        Integration with other scripts and events for details.
+        // (Inserting the content fires them.)
+        if (_document.Selection().Selection().IsContentRichlyEditable())
+        {
+          PasteWithPasteboard(&pasteboard, {PasteOption::AllowPlainText});
+        }
+        else
+        {
+          PasteAsPlainTextWithPasteboard(pasteboard);
+        }
+
+        // 5. Return true from the action
+        result = true;
       }
-      else
-      {
-        PasteAsPlainTextWithPasteboard(pasteboard);
-      }
+      // 3b. Else
+      // 3b.i. Return false
     }
+    // 4. Else, if the event was canceled
+    // 4a. Return false
     _pastingFromMenuOrKeyBinding = oldPasting;
+    return result;
   }
 
   // There are no spelling markers to update, as there's no text checking (see DIFFERENCES.md).

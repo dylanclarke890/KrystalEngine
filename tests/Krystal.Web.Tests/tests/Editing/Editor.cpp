@@ -99,7 +99,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: copying", "[Editing][Editor]")
+  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: copying",
+                   "[Editing][Editor][clipboard-apis:copy-action]")
   {
     EditorFixture fixture(u8"<p id=a>The quick brown fox</p>");
     auto &editor = fixture.GetEditor();
@@ -152,7 +153,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: cutting", "[Editing][Editor]")
+  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: cutting",
+                   "[Editing][Editor][clipboard-apis:cut-action]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>The quick brown fox</div><p id=p>Not editable</p>");
     auto &editor = fixture.GetEditor();
@@ -180,7 +182,7 @@ namespace krys::web::tests
     {
       fixture.Select(fixture.TextIn(u8"e"), 4, 10);
       cut->Cancel = true;
-      editor.Cut();
+      CHECK(editor.Cut());
       CHECK(fixture.Pasteboard.Writes == 0);
       CHECK(Narrow(fixture.InnerHTML(root)) == "The quick brown fox");
     }
@@ -190,13 +192,15 @@ namespace krys::web::tests
       fixture.Select(fixture.TextIn(u8"p"), 0, 3);
       CHECK_FALSE(editor.CanCut());
       CHECK_FALSE(editor.GetCommand(u8"Cut").IsEnabled());
-      editor.Cut();
+      CHECK_FALSE(editor.Cut());
+      CHECK(cut->Count == 1);
       CHECK(fixture.Pasteboard.Writes == 0);
       CHECK(Narrow(fixture.InnerHTML(fixture.ById(u8"p"))) == "Not editable");
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: pasting", "[Editing][Editor]")
+  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: pasting",
+                   "[Editing][Editor][clipboard-apis:paste-action]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>abc</div><p id=p>Not editable</p>");
     auto &editor = fixture.GetEditor();
@@ -248,7 +252,7 @@ namespace krys::web::tests
     {
       fixture.Pasteboard.Text = u8"XY";
       paste->Cancel = true;
-      editor.Paste();
+      CHECK_FALSE(editor.Paste());
       CHECK(Narrow(fixture.InnerHTML(root)) == "abc");
       CHECK(textInput->Count == 0);
     }
@@ -258,7 +262,7 @@ namespace krys::web::tests
       fixture.Pasteboard.Text = u8"XY";
       fixture.SetCaret(fixture.TextIn(u8"p"), 1);
       CHECK_FALSE(editor.CanPaste());
-      editor.Paste();
+      CHECK_FALSE(editor.Paste());
       CHECK(Narrow(fixture.InnerHTML(fixture.ById(u8"p"))) == "Not editable");
     }
 
@@ -266,6 +270,54 @@ namespace krys::web::tests
     {
       CHECK(editor.GetCommand(u8"Paste").IsSupported());
       CHECK_FALSE(editor.GetCommand(u8"Paste", EditorCommandSource::DOM).IsSupported());
+    }
+  }
+
+  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: a script's copy, cut and paste commands",
+                   "[Editing][Editor][clipboard-apis:integration-with-rich-text-editing]"
+                   "[clipboard-apis:script-may-access-clipboard]")
+  {
+    EditorFixture fixture(u8"<div id=e contenteditable>abc</div><p id=p>Not editable</p>");
+    auto &document = *fixture.Document;
+    auto copy = fixture.Listen(event_names::Copy);
+    auto paste = fixture.Listen(event_names::Paste);
+    fixture.Select(fixture.TextIn(u8"e"), 0, 2);
+
+    SECTION("Copying and cutting need a transient activation")
+    {
+      CHECK_FALSE(document.ExecCommand(u8"copy").Value());
+      CHECK(copy->Count == 0);
+      CHECK(fixture.Pasteboard.Writes == 0);
+
+      document.Window()->NotifyActivated();
+      CHECK(document.ExecCommand(u8"copy").Value());
+      CHECK(copy->Count == 1);
+      CHECK(fixture.Pasteboard.Text == u8"ab");
+      CHECK(document.ExecCommand(u8"cut").Value());
+      CHECK(Narrow(fixture.InnerHTML(fixture.ById(u8"e"))) == "c");
+    }
+
+    SECTION("The editor client can let a script copy without one")
+    {
+      fixture.Client->AllowsCopyCut = true;
+      CHECK(document.ExecCommand(u8"copy").Value());
+      CHECK(fixture.Pasteboard.Text == u8"ab");
+    }
+
+    SECTION("Pasting needs the editor client's permission, and returns whether it pasted")
+    {
+      fixture.Pasteboard.Text = u8"XY";
+      document.Window()->NotifyActivated();
+      CHECK_FALSE(document.ExecCommand(u8"paste").Value());
+      CHECK(paste->Count == 0);
+
+      fixture.Client->AllowsPaste = true;
+      CHECK(document.ExecCommand(u8"paste").Value());
+      CHECK(paste->Count == 1);
+      CHECK(Narrow(fixture.InnerHTML(fixture.ById(u8"e"))) == "XYc");
+
+      paste->Cancel = true;
+      CHECK_FALSE(document.ExecCommand(u8"paste").Value());
     }
   }
 

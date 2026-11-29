@@ -76,7 +76,7 @@ namespace krys::web
     /// @brief The MIME type of the system clipboard's representation named @p osFormatName, following
     /// @p convention.
     /// @return The MIME type, or none if the name isn't one the specification names.
-    /// @see https://w3c.github.io/clipboard-apis/#well-known-mime-type-from-os-specific-format
+    /// @see https://w3c.github.io/clipboard-apis/#to-well-known-mime-type-from-os-specific-format
     KRYS_NODISCARD static Maybe<utf8_string>
       WellKnownMimeTypeFromOsSpecificFormat(ClipboardConvention convention,
                                             utf8_stringview osFormatName) noexcept;
@@ -96,11 +96,11 @@ namespace krys::web
     KRYS_NODISCARD static bool IsOptionalUnsanitizedDataType(utf8_stringview type) noexcept;
 
     /// @brief The name of the representation that maps web custom formats' MIME types to theirs.
-    /// @see https://w3c.github.io/clipboard-apis/#os-specific-custom-map-name
+    /// @see https://w3c.github.io/clipboard-apis/#to-os-specific-custom-map-name
     KRYS_NODISCARD static utf8_stringview OsSpecificCustomMapName(ClipboardConvention convention) noexcept;
 
     /// @brief The prefix of web custom formats' representations' names, which their indices follow.
-    /// @see https://w3c.github.io/clipboard-apis/#os-specific-custom-name
+    /// @see https://w3c.github.io/clipboard-apis/#to-os-specific-custom-name
     KRYS_NODISCARD static utf8_stringview OsSpecificCustomName(ClipboardConvention convention) noexcept;
 
     /// @brief Each MIME type and representation name in the JSON of a web custom format map, or empty if it

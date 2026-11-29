@@ -39,8 +39,10 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ClipboardItem: constructing one",
-                   "[ClipboardApi][clipboard-apis:dom-clipboarditem-clipboarditem]")
+  TEST_CASE_METHOD(
+    css::tests::ValueFixture, "ClipboardItem: constructing one",
+    "[ClipboardApi][clipboard-apis:dom-clipboarditem-clipboarditem]"
+    "[clipboard-apis:dom-clipboarditem-presentationstyle][clipboard-apis:dom-clipboarditem-types]")
   {
     EditorFixture fixture(u8"<p>x</p>");
     auto &document = *fixture.Document;

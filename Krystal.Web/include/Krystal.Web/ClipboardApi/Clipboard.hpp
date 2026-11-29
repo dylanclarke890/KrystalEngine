@@ -16,6 +16,7 @@ namespace krys::web
   class Document;
 
   /// @see https://w3c.github.io/clipboard-apis/#typedefdef-clipboarditems
+  /// @see https://w3c.github.io/clipboard-apis/#clipboard-items
   using ClipboardItems = List<Ref<ClipboardItem>>;
 
   /// @see https://w3c.github.io/clipboard-apis/#dictdef-clipboardunsanitizedformats
@@ -26,8 +27,8 @@ namespace krys::web
   };
 
   /// @brief Reads and writes the system clipboard when asked, settling promises with what it holds.
-  /// @note Reading needs a transient activation and the editor client's `CanPaste`; writing needs a transient
-  /// activation and its `CanCopyCut`.
+  /// @note Its document must have focus. Reading needs a transient activation and the editor client's
+  /// `CanPaste`; writing needs a transient activation and its `CanCopyCut`.
   /// @see https://w3c.github.io/clipboard-apis/#clipboard
   class Clipboard final : public EventTarget
   {

@@ -101,9 +101,9 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "ClipboardAlgorithms::FireClipboardEvent: the clipboard event data",
-                   "[ClipboardApi][clipboard-apis:fire-a-clipboard-event]")
+  TEST_CASE_METHOD(
+    css::tests::ValueFixture, "ClipboardAlgorithms::FireClipboardEvent: the clipboard event data",
+    "[ClipboardApi][clipboard-apis:fire-a-clipboard-event][clipboard-apis:process-an-html-paste-event]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>abc</div><p id=p>The quick brown fox</p>");
     auto &document = *fixture.Document;
@@ -377,8 +377,22 @@ namespace krys::web::tests
     CHECK(ClipboardAlgorithms::OsSpecificWellKnownFormat(Windows, u8"image/jpeg").empty());
   }
 
+  TEST_CASE("ClipboardAlgorithms: the custom format names",
+            "[ClipboardApi][clipboard-apis:to-os-specific-custom-map-name]"
+            "[clipboard-apis:to-os-specific-custom-name]")
+  {
+    using enum ClipboardConvention;
+    CHECK(ClipboardAlgorithms::OsSpecificCustomMapName(Windows) == u8"Web Custom Format Map");
+    CHECK(ClipboardAlgorithms::OsSpecificCustomMapName(MacOS) == u8"org.w3.web-custom-format.map");
+    CHECK(ClipboardAlgorithms::OsSpecificCustomMapName(Linux)
+          == u8"application/web;type=\"custom/formatmap\"");
+    CHECK(ClipboardAlgorithms::OsSpecificCustomName(Windows) == u8"Web Custom Format");
+    CHECK(ClipboardAlgorithms::OsSpecificCustomName(MacOS) == u8"org.w3.web-custom-format.type-");
+    CHECK(ClipboardAlgorithms::OsSpecificCustomName(Linux) == u8"application/web;type=\"custom/format");
+  }
+
   TEST_CASE("ClipboardAlgorithms::WellKnownMimeTypeFromOsSpecificFormat",
-            "[ClipboardApi][clipboard-apis:well-known-mime-type-from-os-specific-format]")
+            "[ClipboardApi][clipboard-apis:to-well-known-mime-type-from-os-specific-format]")
   {
     using enum ClipboardConvention;
     CHECK(ClipboardAlgorithms::WellKnownMimeTypeFromOsSpecificFormat(Windows, u8"UnicodeText")

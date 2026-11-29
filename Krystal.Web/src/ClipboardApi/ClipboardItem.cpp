@@ -221,7 +221,7 @@ namespace krys::web
         // 8a.ii.D. Run the following steps in parallel:
         ReadFromSystemClipboard(*document, *mimeType, isCustom, p);
 
-        // Then return p.
+        // 8a.ii.A. Return p.
         return p;
       }
 

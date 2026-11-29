@@ -11,10 +11,10 @@ namespace krys::web
   /// @see https://w3c.github.io/clipboard-apis/#dictdef-clipboardchangeeventinit
   struct ClipboardChangeEventInit : EventInit
   {
-    /// @see https://w3c.github.io/clipboard-apis/#dom-clipboardchangeeventinit-types
+    /// @see https://w3c.github.io/clipboard-apis/#clipboardchangeeventinit-types
     List<DOMString> Types;
     /// @brief The system clipboard's change count (DIFFERENCES.md).
-    /// @see https://w3c.github.io/clipboard-apis/#dom-clipboardchangeeventinit-changeid
+    /// @see https://w3c.github.io/clipboard-apis/#clipboardchangeeventinit-changeid
     uint64 ChangeId {0};
   };
 
@@ -34,13 +34,13 @@ namespace krys::web
 
     ~ClipboardChangeEvent() noexcept override;
 
-    /// @see https://w3c.github.io/clipboard-apis/#dom-clipboardchangeevent-types
+    /// @see https://w3c.github.io/clipboard-apis/#clipboardchangeevent-types
     KRYS_NODISCARD const List<DOMString> &Types() const noexcept
     {
       return _types;
     }
 
-    /// @see https://w3c.github.io/clipboard-apis/#dom-clipboardchangeevent-changeid
+    /// @see https://w3c.github.io/clipboard-apis/#clipboardchangeevent-changeid
     KRYS_NODISCARD uint64 ChangeId() const noexcept
     {
       return _changeId;

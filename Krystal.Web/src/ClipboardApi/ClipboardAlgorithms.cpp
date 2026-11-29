@@ -407,6 +407,25 @@ namespace krys::web
       return client && client->CanPaste(document.Frame(), false);
     }
 
+    /// @brief The changeId of a `clipboardchange` event: the system clipboard's change count.
+    /// @see https://w3c.github.io/clipboard-apis/#generate-a-changeid
+    KRYS_NODISCARD uint64 GenerateClipboardChangeId(SystemClipboard &systemClipboard) noexcept
+    {
+      // 1. Let globalChangeId be a user agent-specific unique identifier representing the current state of
+      //    the system clipboard. This identifier changes each time the system clipboard is modified, and
+      //    is reset when the user agent restarts.
+      // 2. Let storageKey be the result of running obtain a storage key for non-storage purposes given
+      //    document's relevant settings object.
+      // 3. Let storageKeyBytes be some user agent-specific binary representation of storageKey.
+      // 4. Let hashedValue be the result of applying a cryptographic hash function (such as SHA-256) to the
+      //    concatenation of globalChangeId (as bytes) and storageKeyBytes.
+      // 5. Return a 128-bit integer derived from hashedValue (for example, by taking the first 128 bits of
+      //    the hash output).
+      // (Skipped 2-5: the change count is returned as it is, as there are no other sites' documents to keep
+      // it from; DIFFERENCES.md.)
+      return systemClipboard.ChangeCount();
+    }
+
     /// @brief Fires `clipboardchange` at @p document's window, with the mandatory data types on the system
     /// clipboard.
     void FireClipboardChangeEventAtGlobal(Document &document) noexcept
@@ -436,12 +455,7 @@ namespace krys::web
           }
         }
 
-        // To generate a changeId:
-        // 1. Let globalChangeId be a user agent-specific unique identifier representing the current state of
-        //    the system clipboard.
-        // 2.-5. (Skipped: the change count is the identifier, not hashed with the document's storage key, as
-        //       there are no other sites' documents to tell it from; DIFFERENCES.md.)
-        eventInit.ChangeId = systemClipboard->ChangeCount();
+        eventInit.ChangeId = GenerateClipboardChangeId(*systemClipboard);
       }
 
       // Let eventInit be a new ClipboardChangeEventInit dictionary with its types member set to types and its
@@ -549,9 +563,8 @@ namespace krys::web
   {
     // 1. Let wellKnownFormat be an empty string.
     // 2. If mimeType's essence is "text/plain", then
-    // 2a. Assign CF_UNICODETEXT (Windows), NSPasteboardTypeString (macOS) or "text/plain" (Linux, ChromeOS
-    // and
-    //     Android) to wellKnownFormat.
+    // 2a. Assign CF_UNICODETEXT (Windows), NSPasteboardTypeString (macOS) or "text/plain" (Linux, ChromeOS,
+    //     and Android) to wellKnownFormat.
     // 3. Else, if mimeType's essence is "text/html", then
     // 3a. Assign CF_HTML, NSPasteboardTypeHTML or "text/html" to wellKnownFormat.
     // 4. Else, if mimeType's essence is "image/png", then
@@ -728,13 +741,12 @@ namespace krys::web
         // 2b.ii. Let webCustomFormat be an empty type.
         utf8_stringview webCustomFormatString = item->Type();
 
-        // 2b.iii. If webCustomFormatString starts with "web " prefix, then remove the "web " prefix and store
-        // the
-        //         remaining string in webMimeTypeString.
+        // 2b.iii. If webCustomFormatString starts with "web " prefix, then remove the "web " prefix and
+        //         store the remaining string in webMimeTypeString.
         // 2b.iv. Let webMimeType be the result of parsing a MIME type given webMimeTypeString.
         // 2b.v. If webMimeType is failure, then abort all steps.
-        // A type that's neither well-known nor a web custom format is left out, rather than nothing being
-        // written.
+        // A type that's neither well-known nor a web custom format (such as text/uri-list, which has no
+        // well-known format) is left out, rather than nothing being written (DIFFERENCES.md).
         if (!webCustomFormatString.starts_with(ClipboardWebCustomFormatPrefix))
         {
           continue;

@@ -458,6 +458,10 @@ namespace krys::web
         for (auto &buffer : data)
         {
           // 3d.i.A.4c.i. If representationDataPromise was fulfilled with value v, then:
+          // 3d.i.A.4c.i.A. If v is a DOMString, then follow the below steps:
+          // 3d.i.A.4c.i.A.1. Resolve p with v.
+          // 3d.i.A.4c.i.A.2. Return p.
+          // (The system clipboard's data is bytes, never a DOMString.)
           // 3d.i.A.4c.i.B. If v is a Blob, then follow the below steps:
           if (buffer)
           {
@@ -593,6 +597,13 @@ namespace krys::web
 
   bool Clipboard::CheckClipboardReadPermission(Document &document) noexcept
   {
+    // The API must not be available unless the script is executing in the context of a document that has
+    // focus (Privacy and the Asynchronous Clipboard API), so it isn't allowed without focus, as in Chrome.
+    if (!document.HasFocus())
+    {
+      return false;
+    }
+
     // 1. Let hasGesture be true if the relevant global object of this has transient activation, false
     //    otherwise.
     auto *window = document.Window();
@@ -615,6 +626,14 @@ namespace krys::web
 
   bool Clipboard::CheckClipboardWritePermission(Document &document) noexcept
   {
+    // The API must not be available unless the script is executing in the context of a document that has
+    // focus (Privacy and the Asynchronous Clipboard API), so it isn't allowed without focus, as in Chrome.
+    // @see https://w3c.github.io/clipboard-apis/#privacy-async
+    if (!document.HasFocus())
+    {
+      return false;
+    }
+
     // 1. Let writeWithoutGesture be the permission state of the { name: "clipboard-write",
     // allowWithoutGesture:
     //    true } permission.

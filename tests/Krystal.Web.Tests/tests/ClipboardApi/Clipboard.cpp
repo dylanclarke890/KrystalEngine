@@ -5,6 +5,7 @@
 #include "Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardItem.hpp"
 #include "Krystal.Web/FileApi/Blob.hpp"
+#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Window.hpp"
 
@@ -76,8 +77,9 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Clipboard::WriteText",
-                   "[ClipboardApi][clipboard-apis:dom-clipboard-writetext]")
+  TEST_CASE_METHOD(
+    css::tests::ValueFixture, "Clipboard::WriteText",
+    "[ClipboardApi][clipboard-apis:dom-clipboard-writetext][clipboard-apis:check-clipboard-write-permission]")
   {
     EditorFixture fixture(u8"<p>x</p>");
     auto &document = *fixture.Document;
@@ -88,6 +90,15 @@ namespace krys::web::tests
     {
       auto outcome = ClipboardTestSettle(clipboard->WriteText(u8"after").Value());
       CHECK(outcome.Rejected == ExceptionCode::NotAllowedError);
+      CHECK(fixture.Pasteboard.Text == u8"before");
+    }
+
+    SECTION("Without focus, it's not allowed")
+    {
+      document.Window()->NotifyActivated();
+      html::FocusAlgorithms::SystemFocusChanged(document, false);
+      CHECK(ClipboardTestSettle(clipboard->WriteText(u8"after").Value()).Rejected
+            == ExceptionCode::NotAllowedError);
       CHECK(fixture.Pasteboard.Text == u8"before");
     }
 
@@ -102,8 +113,9 @@ namespace krys::web::tests
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "Clipboard::Write",
-                   "[ClipboardApi][clipboard-apis:dom-clipboard-write][clipboard-apis:write-blobs-and-option-"
-                   "to-the-clipboard][clipboard-apis:write-web-custom-formats]")
+                   "[ClipboardApi][clipboard-apis:dom-clipboard-write]"
+                   "[clipboard-apis:write-blobs-and-option-to-the-clipboard]"
+                   "[clipboard-apis:write-web-custom-formats]")
   {
     EditorFixture fixture(u8"<p>x</p>");
     auto &document = *fixture.Document;
@@ -173,8 +185,9 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Clipboard::ReadText",
-                   "[ClipboardApi][clipboard-apis:dom-clipboard-readtext]")
+  TEST_CASE_METHOD(
+    css::tests::ValueFixture, "Clipboard::ReadText",
+    "[ClipboardApi][clipboard-apis:dom-clipboard-readtext][clipboard-apis:check-clipboard-read-permission]")
   {
     EditorFixture fixture(u8"<p>x</p>");
     auto &document = *fixture.Document;
@@ -205,8 +218,9 @@ namespace krys::web::tests
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "Clipboard::Read",
-                   "[ClipboardApi][clipboard-apis:dom-clipboard-read][clipboard-apis:read-web-custom-format]["
-                   "clipboard-apis:dom-clipboarditem-gettype]")
+                   "[ClipboardApi][clipboard-apis:dom-clipboard-read]"
+                   "[clipboard-apis:create-a-clipboarditem-object][clipboard-apis:read-web-custom-format]"
+                   "[clipboard-apis:dom-clipboarditem-gettype]")
   {
     EditorFixture fixture(u8"<p>x</p>");
     auto &document = *fixture.Document;
@@ -274,6 +288,13 @@ namespace krys::web::tests
       Maybe<Ref<Blob>> blob;
       CHECK(ClipboardTestSettle(items->front()->GetType(u8"image/png").Value(), blob).Rejected
             == ExceptionCode::NotFoundError);
+    }
+
+    SECTION("Without focus, it's not allowed")
+    {
+      html::FocusAlgorithms::SystemFocusChanged(document, false);
+      Maybe<ClipboardItems> items;
+      CHECK(ClipboardTestSettle(clipboard->Read().Value(), items).Rejected == ExceptionCode::NotAllowedError);
     }
 
     SECTION("Without permission, it's not allowed")

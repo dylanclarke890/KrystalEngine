@@ -32,6 +32,7 @@
 #include "Krystal.Web/Editing/Commands/TypingCommand.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Html/Window.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Input/UIEvents/TextEvent.hpp"
@@ -584,28 +585,31 @@ namespace krys::web
         ScrollLogicalDirection::ScrollBlockDirectionForward, ScrollGranularity::Document);
     }
 
+    // A command from the DOM (execCommand()) runs its clipboard action with the script-triggered flag set.
+    // @see https://w3c.github.io/clipboard-apis/#script-triggered
     KRYS_NODISCARD Editor::FromMenuOrKeyBinding FromMenuOrKeyBindingFor(EditorCommandSource source) noexcept
     {
       return source == EditorCommandSource::MenuOrKeyBinding ? Editor::FromMenuOrKeyBinding::Yes
                                                              : Editor::FromMenuOrKeyBinding::No;
     }
 
+    // The copy, cut and paste commands run the clipboard actions:
+    // 1. Execute the corresponding action synchronously.
+    // 2. Use the action's return value as the return value for the API call.
+    // @see https://w3c.github.io/clipboard-apis/#integration-with-rich-text-editing
     bool ExecuteCopy(web::Frame &frame, Event *, EditorCommandSource source, utf8_stringview) noexcept
     {
-      frame.Document()->GetEditor().Copy(FromMenuOrKeyBindingFor(source));
-      return true;
+      return frame.Document()->GetEditor().Copy(FromMenuOrKeyBindingFor(source));
     }
 
     bool ExecuteCut(web::Frame &frame, Event *, EditorCommandSource source, utf8_stringview) noexcept
     {
-      frame.Document()->GetEditor().Cut(FromMenuOrKeyBindingFor(source));
-      return true;
+      return frame.Document()->GetEditor().Cut(FromMenuOrKeyBindingFor(source));
     }
 
     bool ExecutePaste(web::Frame &frame, Event *, EditorCommandSource source, utf8_stringview) noexcept
     {
-      frame.Document()->GetEditor().Paste(FromMenuOrKeyBindingFor(source));
-      return true;
+      return frame.Document()->GetEditor().Paste(FromMenuOrKeyBindingFor(source));
     }
 
     bool ExecutePasteAndMatchStyle(web::Frame &frame, Event *, EditorCommandSource source,
@@ -852,13 +856,20 @@ namespace krys::web
       return false;
     }
 
-    // With no script access to the clipboard, copying and cutting are allowed, as the default policy allows
-    // them.
-    KRYS_NODISCARD bool DefaultValueForSupportedCopyCut(web::Frame &) noexcept
+    // A script may modify the clipboard when it's allowed to show a popup: while its window has a transient
+    // activation, as for window.open(). The host's editor client can trust it more or less.
+    // @see https://w3c.github.io/clipboard-apis/#allow-modify-clipboard
+    KRYS_NODISCARD bool DefaultValueForSupportedCopyCut(web::Frame &frame) noexcept
     {
-      return true;
+      auto *window = frame.Document()->Window();
+      return window && window->HasTransientActivation();
     }
 
+    // The script-may-access-clipboard flag is set as follows:
+    // 1. If action is copy or cut and the script thread is allowed to modify the clipboard, then
+    // 1a. Set the action's script-may-access-clipboard flag
+    // (A script's copy or cut command is supported only when the flag would be set.)
+    // @see https://w3c.github.io/clipboard-apis/#script-may-access-clipboard
     bool SupportedCopyCut(web::Frame *frame) noexcept
     {
       if (!frame)
@@ -872,8 +883,11 @@ namespace krys::web
       return client ? client->CanCopyCut(frame, defaultValue) : defaultValue;
     }
 
-    // With no script access to the clipboard, pasting from the DOM is disallowed, as the default settings
-    // disallow it.
+    // 2. If action is paste and the script thread is allowed to read from clipboard, then
+    // 2a. Set the action's script-may-access-clipboard flag.
+    // (A script's paste command is supported only when the flag would be set.) A script may read from the
+    // clipboard only when the host's editor client gives it permission to.
+    // @see https://w3c.github.io/clipboard-apis/#allow-read-clipboard
     bool SupportedPaste(web::Frame *frame) noexcept
     {
       if (!frame)
