@@ -81,6 +81,8 @@ NAMED_SPECS = {
     "clipboard-apis": Spec("clipboard-apis", "Clipboard API and events", "https://w3c.github.io/clipboard-apis/",
                            REPO_ROOT / "Krystal.Web/docs/specs/CLIPBOARD-APIS.md",
                            ("https://w3c.github.io/clipboard-apis/", "https://www.w3.org/TR/clipboard-apis/")),
+    "fileapi": Spec("fileapi", "File API", "https://w3c.github.io/FileAPI/", REPO_ROOT / "Krystal.Web/docs/specs/FILEAPI.md",
+                    ("https://w3c.github.io/FileAPI/", "https://www.w3.org/TR/FileAPI/")),
 }
 
 
@@ -94,7 +96,7 @@ def GetSpec(name: str) -> Spec:
         return Spec(name, name, f"https://drafts.csswg.org/{name}/", REPO_ROOT / f"Krystal.Web/docs/specs/css/{name}.md",
                     (f"https://drafts.csswg.org/{name}/", f"https://drafts.csswg.org/{unversioned}/",
                      f"https://www.w3.org/TR/{name}/", f"https://www.w3.org/TR/{unversioned}/"))
-    raise SystemExit(f"Unknown specification {name!r}: use dom, infra, html, selection-api, clipboard-apis or a CSS module's short name.")
+    raise SystemExit(f"Unknown specification {name!r}: use dom, infra, html, selection-api, clipboard-apis, fileapi or a CSS module's short name.")
 
 
 def AllSpecs() -> list[Spec]:
@@ -364,8 +366,9 @@ def Extract(root: Node) -> list[Section]:
         if node.tag == "dfn" and node.attrs.get("id"):
             last_definition = node.attrs["id"]
             sections[-1].definitions.append(node.attrs["id"])
-        if node.tag == "ol" and not inside_steps and algorithm_div is not None and node.parent is algorithm_div:
-            algorithm = HeadedAlgorithm(node, sections[-1])
+        if (node.tag in ("ol", "dl") and not inside_steps and algorithm_div is not None
+                and node.parent is algorithm_div):
+            algorithm = (HeadedAlgorithm(node, sections[-1]) if node.tag == "ol" else None) or LeadInAlgorithm(node)
             if algorithm:
                 sections[-1].algorithms.append(algorithm)
                 algorithm_div = None
@@ -379,6 +382,11 @@ def Extract(root: Node) -> list[Section]:
             Visit(child)
         inside_steps -= is_steps
         if is_div:
+            if algorithm_div is node:
+                # A div that's only a sentence, as in "The <dfn>createObjectURL(obj)</dfn> static method must return ...".
+                algorithm = ProseAlgorithm(node)
+                if algorithm:
+                    sections[-1].algorithms.append(algorithm)
             algorithm_div = outer_div
 
     for child in root.Elements():
@@ -409,6 +417,46 @@ def HeadedAlgorithm(steps: Node, section: Section) -> Algorithm | None:
                None)
     anchor = dfn.attrs["id"] if dfn is not None else section.anchor
     return Algorithm(anchor, HeadingText(heading), Shorten(intro, MAX_INTRO), Steps(steps))
+
+
+def LeadInAlgorithm(steps: Node) -> Algorithm | None:
+    """The steps of an algorithm div introduced by its own text rather than a paragraph, as the File API's are:
+    `<div class=algorithm>To <dfn>process blob parts</dfn> ..., run the following steps: <ol>...`, or
+    `The <a href=#dom-blob-blob>Blob()</a> constructor ... must run the following steps: <ol>...`. A definition list
+    is the cases it switches on."""
+    div = steps.parent
+    lead_in = []
+    for child in div.children[:div.children.index(steps)]:
+        if isinstance(child, Node) and (re.fullmatch(r"h[2-6]|p|ol|ul|dl|div", child.tag) or IsSkipped(child)):
+            return None
+        lead_in.append(child)
+    intro = Collapse("".join(Text(child) for child in lead_in))
+    elements = [child for child in lead_in if isinstance(child, Node)]
+    inner = [node for child in elements for node in [child, *Descendants(child, stop=set())]]
+    dfn = next((node for node in inner if node.tag == "dfn" and node.attrs.get("id")), None)
+    # It ends by naming its steps, or opens by defining the algorithm ("To <dfn>obtain a blob object</dfn> ...").
+    if not (intro.endswith(":") or (dfn is not None and StartsWithDefinition(intro, dfn))):
+        return None
+    if dfn is not None:
+        anchor, name = dfn.attrs["id"], AlgorithmName(dfn)
+    else:
+        # It's under the member it links to first, as in "The <a href=#dom-blob-blob>Blob()</a> constructor".
+        link = next((node for node in inner if node.tag == "a" and node.attrs.get("href", "").startswith("#")), None)
+        if link is None:
+            return None
+        anchor, name = link.attrs["href"][1:], Collapse(Text(link, exclude=()))
+    return Algorithm(anchor, name, Shorten(intro, MAX_INTRO), Steps(steps) if steps.tag == "ol" else Cases(steps))
+
+
+def ProseAlgorithm(div: Node) -> Algorithm | None:
+    """An algorithm div that's one sentence defining an interface member, with no steps or paragraphs."""
+    if any(re.fullmatch(r"h[2-6]|p|ol|ul|dl|div", child.tag) for child in div.Elements()):
+        return None
+    dfn = FirstDefinition(div)
+    intro = Collapse(Text(div))
+    if dfn is None or not IsInterfaceMember(dfn, intro):
+        return None
+    return Algorithm(dfn.attrs["id"], AlgorithmName(dfn), Shorten(intro, MAX_PROSE), [])
 
 
 def SectionAnchor(heading: Node) -> str:
@@ -809,7 +857,7 @@ def Generate(spec: Spec, source: str | None, fragment_links: str | None = None, 
 
 def Main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("specs", nargs="+", help="dom, infra, html, selection-api, clipboard-apis, or a CSS module's short name")
+    parser.add_argument("specs", nargs="+", help="dom, infra, html, selection-api, clipboard-apis, fileapi, or a CSS module's short name")
     parser.add_argument("--html", help="a saved copy of the specification to read instead of fetching it")
     parser.add_argument("--fragment-links", help="a saved copy of HTML's multipage/fragment-links.json")
     parser.add_argument("--rebaseline", action="store_true",

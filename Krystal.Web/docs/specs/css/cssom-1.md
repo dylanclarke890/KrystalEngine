@@ -1,6 +1,6 @@
 ﻿# cssom-1 review checklist
 
-Generated from <https://drafts.csswg.org/cssom-1/> (the 2026-07-31 draft) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 105 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py cssom-1` reports where each algorithm is implemented and tested.
+Generated from <https://drafts.csswg.org/cssom-1/> (the 2026-07-31 draft) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 112 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py cssom-1` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[cssom-1:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -25,15 +25,22 @@ Status: unreviewed
 
 ### [2.1. Common Serializing Idioms](https://drafts.csswg.org/cssom-1/#common-serializing-idioms)
 
-Status: reviewed (2026-11-22)
+Status: outdated (reviewed 2026-11-22)
 > Code: Krystal.Web/src/Css/CSSOM/Markup.cpp (identifiers, strings, URLs; SerialiseName for unrestricted hash names); serialize a LOCAL in Css/Values/FontFaceSrcValue.cpp; the list idioms are inline where lists are serialised.
-<!-- definitions: css-serialize-a-function -->
 
 - [x] [escape a character](https://drafts.csswg.org/cssom-1/#escape-a-character) — To escape a character means to create a string of "\" (U+005C), followed by the character.
 
 - [x] [escape a character as code point](https://drafts.csswg.org/cssom-1/#escape-a-character-as-code-point) — To escape a character as code point means to create a string of "\" (U+005C), followed by the Unicode code point as the smallest possible number of hexadecimal digits in the range 0-9 a-f (U+0030 to U+0039 and U+0061 to U+0066) to represent the code point in base 16, followed by a single SPACE (U+0020).
 
 - [x] [serialize an identifier](https://drafts.csswg.org/cssom-1/#serialize-an-identifier) — To serialize an identifier means to create a string represented by the concatenation of, for each character of the identifier:
+
+- [ ] [serialize a function (CSS)](https://drafts.csswg.org/cssom-1/#css-serialize-a-function) — To serialize a function func, returning a string:
+  - 1. Let s be an empty string.
+  - 2. Serialize an identifier from func’s name, ASCII lowercased, and append the result to s.
+  - 3. Append "(" (U+0028) to s.
+  - 4. Serialize func’s contents, either as specified by the definition of func, or in the shortest form possible (akin to the principles captured by serialize a CSS value). Append the result to s.
+  - 5. Append ")" (U+0029) to s.
+  - 6. Return s.
 
 - [x] [serialize a string](https://drafts.csswg.org/cssom-1/#serialize-a-string) — To serialize a string means to create a string represented by '"' (U+0022), followed by the result of applying the rules below to each character of the given string, followed by '"' (U+0022):
 
@@ -326,7 +333,15 @@ Status: unreviewed
 #### [6.3.1. Fetching CSS style sheets](https://drafts.csswg.org/cssom-1/#fetching-css-style-sheets)
 
 Status: unreviewed
-<!-- definitions: fetch-a-css-style-sheet -->
+
+- [ ] [fetch a CSS style sheet](https://drafts.csswg.org/cssom-1/#fetch-a-css-style-sheet) — To fetch a CSS style sheet with parsed URL parsed URL, referrer referrer, document document, optionally a set of parameters parameters (used as input to creating a request), and an algorithm for handling the response result processTheResponse that takes a response, follow these steps:
+  - 1. Let origin be document’s origin.
+  - 2. Let request be a new request, with the url parsed URL, origin origin, referrer referrer, and if specified the set of parameters parameters.
+  - 3. Fetch request, with processResponseEndOfBody, given response, being the following steps:
+    - 3a. If response is a network error, return.
+    - 3b. If document is in quirks mode, response is CORS-same-origin and the Content-Type metadata of response is not a supported styling language change the Content-Type metadata of response to text/css.
+    - 3c. If response is not in a supported styling language, return.
+    - 3d. Execute processTheResponse given response
 
 #### [6.3.2. The LinkStyle Interface](https://drafts.csswg.org/cssom-1/#the-linkstyle-interface)
 
@@ -342,7 +357,25 @@ Status: unreviewed
 #### [6.3.4. Requirements on user agents Implementing the xml-stylesheet processing instruction](https://drafts.csswg.org/cssom-1/#requirements-on-user-agents-implementing-the-xml-stylesheet-processing-instruction)
 
 Status: unreviewed
-<!-- definitions: prolog -->
+
+- [ ] [prolog](https://drafts.csswg.org/cssom-1/#prolog) — When a ProcessingInstruction node node becomes part of the prolog, is no longer part of the prolog, or has its data changed, these steps must be run:
+  - 1. If an instance of this algorithm is currently running for node, abort that instance, and stop the associated fetching if applicable.
+  - 2. If node has an associated CSS style sheet, remove it.
+  - 3. If node is not an xml-stylesheet processing instruction, then return.
+  - 4. If node does not have an href pseudo-attribute, then return.
+  - 5. Let title be the value of the title pseudo-attribute or the empty string if the title pseudo-attribute is not specified.
+  - 6. If there is an alternate pseudo-attribute whose value is a case-sensitive match for "yes" and title is the empty string, then return.
+  - 7. If there is a type pseudo-attribute whose value is not a supported styling language the user agent may return.
+  - 8. Let input URL be the value specified by the href pseudo-attribute.
+  - 9. Let document be node’s node document
+  - 10. Let base URL be document’s document base URL.
+  - 11. Let referrer be document’s address.
+  - 12. Let parsed URL be the return value of invoking the URL parser with the string input URL and the base URL base URL.
+  - 13. If parsed URL is failure, then return.
+  - 14. Fetch a CSS style sheet with parsed URL parsed URL, referrer referrer, document document, and processTheResponse given response being the following steps:
+    - 14a. Create a CSS style sheet with the following properties: location The result of invoking the URL serializer with parsed URL. parent CSS style sheet null. owner node node. owner CSS rule null. media The value of the media pseudo-attribute if any, or the empty string otherwise. title title. alternate flag Set if the alternate pseudo-attribute value is a case-sensitive match for "yes", or unset other…
+      - 14a.i. If the element has a charset pseudo-attribute, get an encoding from that pseudo-attribute’s value. If that succeeds, return the resulting encoding and abort these steps.
+      - 14a.ii. Otherwise, return the document’s character encoding. [DOM]
 
 #### [6.3.5. Requirements on user agents Implementing the HTTP Link Header](https://drafts.csswg.org/cssom-1/#requirements-on-user-agents-implementing-the-http-link-header)
 
@@ -567,7 +600,7 @@ Status: unreviewed
 ### [6.6. CSS Declaration Blocks](https://drafts.csswg.org/cssom-1/#css-declaration-blocks)
 
 Status: unreviewed
-<!-- definitions: css-declaration-block cssstyledeclaration-computed-flag cssstyledeclaration-readonly-flag cssstyledeclaration-declarations cssstyledeclaration-parent-css-rule cssstyledeclaration-owner-node cssstyledeclaration-updating-flag serialize-a-css-declaration-block serialize-into-a-shorthand-form concept-shorthands-preferred-order -->
+<!-- definitions: css-declaration-block cssstyledeclaration-computed-flag cssstyledeclaration-readonly-flag cssstyledeclaration-declarations cssstyledeclaration-parent-css-rule cssstyledeclaration-owner-node cssstyledeclaration-updating-flag -->
 
 - [ ] [parse a CSS declaration block](https://drafts.csswg.org/cssom-1/#parse-a-css-declaration-block) — To parse a CSS declaration block from a string string, follow these steps:
   - 1. Let declarations be the returned declarations from invoking parse a list of declarations with string.
@@ -586,6 +619,37 @@ Status: unreviewed
   - 6. Append ";" (U+003B) to s.
   - 7. Return s.
 
+- [ ] [serialize a CSS declaration block](https://drafts.csswg.org/cssom-1/#serialize-a-css-declaration-block) — To serialize a CSS declaration block declaration block, run the following steps. It will return a string representing the serialization of all the declarations in declaration block.
+  - 1. Let serialized props initially be the empty list.
+  - 2. Let already serialized initially be the empty set.
+  - 3. Let decls be declaration block’s declarations.
+  - 4. For each CSS declaration decl in decls:
+    - 4a. Let name be decl’s property name.
+    - 4b. If name is in already serialized, continue.
+    - 4c. Attempt to serialize into a shorthand form name, given decls and already serialized. If this returns a string, append it to serialized props and continue.
+    - 4d. Otherwise, serialize a CSS declaration with property name name, value the result of serializing a CSS value from decl, and the important flag set if decl has it set. Append the result to serialized props.
+    - 4e. Append name to already serialized.
+  - 5. Return the result of concatenating serialized props, with separator " " (U+0020 SPACE).
+
+- [ ] [serialize into a shorthand form](https://drafts.csswg.org/cssom-1/#serialize-into-a-shorthand-form) — To serialize into a shorthand form a property property, given a list of CSS declarations decls and a set of already-serialized declarations already serialized, run the following steps. It will return either a string representing the serialization of a shorthand that property is part of, or failure,…
+  - 1. Let possible shorthands be a list of shorthand declaration names that property is a longhand for, in preferred shorthand order.
+  - 2. For each shorthand in possible shorthands:
+    - 2a. Let needed longhand names be the names of the longhands that shorthand maps to.
+    - 2b. If any of needed longhand names is not in decls, continue.
+    - 2c. If any of needed longhand names is in already serialized, continue.
+    - 2d. Let used longhands be the declarations from decls corresponding to the property names in needed longhand names.
+    - 2e. If there is at least one declaration in used longhands with its important flag set, and at least one without it set, continue.
+    - 2f. If any of the intermixed properties in decls between used longhands belong to the same logical property group as a longhand in used longhands but have a different mapping logic, and are not in used longhands, continue.
+    - 2g. Serialize a CSS value with used longhands, and let value be the result.
+    - 2h. If value is the empty string, continue.
+    - 2i. Append the property names of all the items in used longhands to already serialized.
+    - 2j. Serialize a CSS declaration with property name shorthand, value value, and the important flag set if all the used longhands have it set. Return the result.
+  - 3. Return failure.
+
+- [ ] [intermixed properties](https://drafts.csswg.org/cssom-1/#intermixed-properties) — To get a list of intermixed properties in a list of declarations decls between a set of properties props:
+  - 1. Find the first and last declarations in decls that belong to props.
+  - 2. Return the slice of decls between (and including) those two declarations.
+
 - [ ] [A CSS declaration block has these attribute change steps for its owner node wit…](https://drafts.csswg.org/cssom-1/#intermixed-properties) — A CSS declaration block has these attribute change steps for its owner node with localName, value, and namespace:
   - 1. If the computed flag is set, then return.
   - 2. If the updating flag is set, then return.
@@ -600,6 +664,13 @@ Status: unreviewed
   - 4. Set declaration block’s updating flag.
   - 5. Set an attribute value for owner node using "style" and the result of serializing declaration block.
   - 6. Unset declaration block’s updating flag.
+
+- [ ] [preferred shorthand order](https://drafts.csswg.org/cssom-1/#concept-shorthands-preferred-order) — The preferred shorthand order of a list of shorthand properties shorthands is as follows:
+  - 1. Order shorthands lexicographically.
+  - 2. Remove all items in shorthands that are legacy shorthands but do not begin with "-" (U+002D).
+  - 3. Move all items in shorthands that begin with "-webkit-" (U+002D) last in the list, retaining their relative order.
+  - 4. Move all items in shorthands that begin with "-" (U+002D) but do not begin with "-webkit-" last in the list, retaining their relative order.
+  - 5. Order shorthands by the number of longhand properties that map to it, with the greatest number first, retaining their relative order.
 
 #### [6.6.1. The CSSStyleDeclaration Interface](https://drafts.csswg.org/cssom-1/#the-cssstyledeclaration-interface)
 

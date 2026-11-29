@@ -1,6 +1,6 @@
 ﻿# cssom-view-1 review checklist
 
-Generated from <https://drafts.csswg.org/cssom-view-1/> (the 2026-11-05 draft) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 104 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py cssom-view-1` reports where each algorithm is implemented and tested.
+Generated from <https://drafts.csswg.org/cssom-view-1/> (the 2026-11-05 draft) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 110 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py cssom-view-1` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[cssom-view-1:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -104,7 +104,7 @@ Status: unreviewed
 ## [4. Extensions to the Window Interface](https://drafts.csswg.org/cssom-view-1/#extensions-to-the-window-interface)
 
 Status: unreviewed
-<!-- definitions: dom-window-screenleft dom-window-screentop determine-the-device-pixel-ratio -->
+<!-- definitions: dom-window-screenleft dom-window-screentop -->
 
 - [ ] [Window.matchMedia(query)](https://drafts.csswg.org/cssom-view-1/#dom-window-matchmedia) — When the matchMedia(query) method is invoked these steps must be run:
   - 1. Let parsed media query list be the result of parsing query.
@@ -206,6 +206,12 @@ Status: unreviewed
 - [ ] [Window.outerHeight](https://drafts.csswg.org/cssom-view-1/#dom-window-outerheight) — The outerHeight attribute must return the height of the client window. If there is no client window this attribute must return zero.
 
 - [ ] [Window.devicePixelRatio](https://drafts.csswg.org/cssom-view-1/#dom-window-devicepixelratio) — The devicePixelRatio attribute must return the result of determining the device pixel ratio for this’s associated Document.
+
+- [ ] [determine the device pixel ratio](https://drafts.csswg.org/cssom-view-1/#determine-the-device-pixel-ratio) — To determine the device pixel ratio for a Document document, run the following steps:
+  - 1. If there is no output device, return 1 and abort these steps.
+  - 2. Let CSS pixel size be the size of a CSS pixel at document’s current page zoom and using a scale factor of 1.0.
+  - 3. Let device pixel size be the vertical size of a device pixel of the output device.
+  - 4. Return the result of dividing CSS pixel size by device pixel size.
 
 ### [4.1. The features argument to the open() method](https://drafts.csswg.org/cssom-view-1/#the-features-argument-to-the-open%28%29-method)
 
@@ -342,7 +348,6 @@ Status: unreviewed
 ## [6. Extensions to the Element Interface](https://drafts.csswg.org/cssom-view-1/#extension-to-the-element-interface)
 
 Status: unreviewed
-<!-- definitions: element-get-the-bounding-box -->
 
 - [ ] [Element.getClientRects()](https://drafts.csswg.org/cssom-view-1/#dom-element-getclientrects) — The getClientRects() method, when invoked, must return the result of the following algorithm:
   - 1. If the element on which it was invoked does not have an associated box return an empty DOMRectList object and stop this algorithm.
@@ -350,6 +355,12 @@ Status: unreviewed
   - 3. Return a DOMRectList object containing DOMRect objects in content order, one for each box fragment, describing its border area (including those with a height or width of zero) with the following constraints: Apply the transforms that apply to the element and its ancestors.; If the element on which the method was invoked has a computed value for the display property of table or inline-table includ…
 
 - [ ] [Element.getBoundingClientRect()](https://drafts.csswg.org/cssom-view-1/#dom-element-getboundingclientrect) — The getBoundingClientRect() method, when invoked on an element element, must return the result of getting the bounding box for element.
+
+- [ ] [get the bounding box (Element)](https://drafts.csswg.org/cssom-view-1/#element-get-the-bounding-box) — To get the bounding box for element, run the following steps:
+  - 1. Let list be the result of invoking getClientRects() on element.
+  - 2. If the list is empty return a DOMRect object whose x, y, width and height members are zero.
+  - 3. If all rectangles in list have zero width or height, return the first rectangle in list.
+  - 4. Otherwise, return a DOMRect object describing the smallest rectangle that includes all of the rectangles in list of which the height or width is not zero.
 
 - [ ] [Element.checkVisibility(options)](https://drafts.csswg.org/cssom-view-1/#dom-element-checkvisibility) — The checkVisibility(options) method must run these steps, when called on an element this:
   - 1. If this does not have an associated box, return false.
@@ -503,7 +514,6 @@ Status: unreviewed
 ### [6.1. Element Scrolling Members](https://drafts.csswg.org/cssom-view-1/#element-scrolling-members)
 
 Status: unreviewed
-<!-- definitions: scroll-a-target-into-view -->
 
 - [ ] [determine the scroll-into-view position](https://drafts.csswg.org/cssom-view-1/#determine-the-scroll-into-view-position) — To determine the scroll-into-view position of a target, which is an Element, pseudo-element, or Range, with a scroll behavior behavior, a block flow direction position block, an inline base direction position inline, and a scrolling box scrolling box, run the following steps:
   - 1. Let target bounding border box be the box represented by the return value of invoking Element’s getBoundingClientRect(), if target is an Element, or Range’s getBoundingClientRect(), if target is a Range.
@@ -526,6 +536,23 @@ Status: unreviewed
     - 10h. Otherwise, inline is "nearest": If element edge C and element edge D are both outside scrolling box edge C and scrolling box edge D Do nothing. If element edge C is outside scrolling box edge C and element width is less than scrolling box width If element edge D is outside scrolling box edge D and element width is greater than scrolling box width Align element edge C with scrolling box edge C. If…
     - 10i. If target is an Element, and the target element defines some scroll snap positions, then the user agent must scroll snap the resulting position to one of that element’s scroll snap positions if its nearest scroll container is a scroll snap container. The user agent may also do this even when the scroll container has scroll-snap-type: none.
     - 10j. Return position.
+
+- [ ] [scroll a target into view](https://drafts.csswg.org/cssom-view-1/#scroll-a-target-into-view) — To scroll a target into view target, which is an Element, pseudo-element, or Range, with a scroll behavior behavior, a block flow direction position block, an inline base direction position inline, and an optional containing Element to stop scrolling after reaching container, means to run these ste…
+  - 1. Let ancestorPromises be an empty set of Promises.
+  - 2. For each ancestor element or viewport that establishes a scrolling box scrolling box, in order of innermost to outermost scrolling box, run these substeps:
+    - 2a. If the Document associated with target is not same origin with the Document associated with the element or viewport associated with scrolling box, abort any remaining iteration of this loop.
+    - 2b. Let position be the scroll position resulting from running the steps to determine the scroll-into-view position of target with behavior as the scroll behavior, block as the block flow position, inline as the inline base direction position and scrolling box as the scrolling box.
+    - 2c. If position is not the same as scrolling box’s current scroll position, or scrolling box has an ongoing smooth scroll,
+      - 2c.i. If scrolling box is associated with an element Perform a scroll of the element’s scrolling box to position, with the element as the associated element and behavior as the scroll behavior. Add the Promise retured from this step to the set ancestorPromises. If scrolling box is associated with a viewport
+        - 2c.i.A. Let document be the viewport’s associated Document.
+        - 2c.i.B. Let root element be document’s root element, if there is one, or null otherwise.
+        - 2c.i.C. Perform a scroll of the viewport to position, with root element as the associated element and behavior as the scroll behavior. Add the Promise retured from this step in the set ancestorPromises.
+    - 2d. If container is not null and either scrolling box is a shadow-including inclusive ancestor of container or is a viewport whose document is a shadow-including inclusive ancestor of container, abort any remaining iteration of this loop.
+  - 3. Let scrollPromise be a new Promise.
+  - 4. Return scrollPromise, and run the remaining steps in parallel.
+  - 5. Wait until all Promises in ancestorPromises have settled.
+  - 6. If all Promises in ancestorPromises were resolved with a non-interrupted scroll result, resolve scrollPromise with a non-interrupted scroll result.
+  - 7. Otherwise, resolve scrollPromise with an interrupted scroll result.
 
 - [ ] [scroll an element](https://drafts.csswg.org/cssom-view-1/#scroll-an-element) — To scroll an element (or pseudo-element) element to x,y optionally with a scroll behavior behavior (which is "auto" if omitted) means to:
   - 1. Let box be element’s associated scrolling box.
@@ -635,13 +662,47 @@ Status: unreviewed
 ### [11.1. The GeometryUtils Interface](https://drafts.csswg.org/cssom-view-1/#the-geometryutils-interface)
 
 Status: unreviewed
-<!-- definitions: geometryutils-associated-document get-the-complete-transform adjust-a-point-to-the-border-box adjust-a-point-from-the-border-box -->
+<!-- definitions: geometryutils-associated-document -->
 
 - [ ] [check the documents for coordinate conversion](https://drafts.csswg.org/cssom-view-1/#check-the-documents-for-coordinate-conversion) — To check the documents for coordinate conversion given two GeometryNodes node and from:
   - 1. Let nodeDocuments be a list containing node’s associated document. While the last document in nodeDocuments has a container document, append that container document to nodeDocuments.
   - 2. Let fromDocuments be a list constructed in the same way for from.
   - 3. Let documents contain the shortest prefixes of nodeDocuments and fromDocuments that end with a document common to both lists. If there is no such document, let documents contain only the first item of each list.
   - 4. If any document in documents is not same origin with the associated document of node, then throw a SecurityError.
+
+- [ ] [get the complete transform](https://drafts.csswg.org/cssom-view-1/#get-the-complete-transform) — To get the complete transform of a GeometryNode node relative to a GeometryNode ancestor, run the following steps:
+  - 1. Let current be node.
+  - 2. Let transformationMatrix be a new DOMMatrix.
+  - 3. While current is not null:
+    - 3a. If current is ancestor, return transformationMatrix.
+    - 3b. Let nextAncestor be null.
+    - 3c. If current is an Element, then:
+      - 3c.i. Let currentTransformationMatrix be a new DOMMatrix representing the current transformation matrix of current. [CSS-TRANSFORMS-1]
+      - 3c.ii. Set transformationMatrix to the result of multiplying currentTransformationMatrix by transformationMatrix.
+      - 3c.iii. If there is an element that establishes the containing block of current, let nextAncestor be that element. Otherwise, let nextAncestor be current’s node document.
+      - 3c.iv. If nextAncestor is a Document, let offsetX be the horizontal offset and offsetY be the vertical offset from the border edge of current to the origin of the initial containing block, ignoring any transforms that apply to current and its ancestors. Otherwise, let offsetX be the horizontal offset and offsetY be the vertical offset from the border edge of current to the border edge of nextAncestor, i…
+      - 3c.v. Let translationMatrix be a new DOMMatrix representing a translation by offsetX and offsetY.
+      - 3c.vi. Set transformationMatrix to the result of multiplying translationMatrix by transformationMatrix.
+    - 3d. Otherwise, if current is a Text, set nextAncestor to current’s parent element.
+    - 3e. Otherwise, if current is a CSSPseudoElement, set nextAncestor to current’s parent.
+    - 3f. Set current to nextAncestor.
+  - 4. Return transformationMatrix.
+
+- [ ] [adjust a point to the border box](https://drafts.csswg.org/cssom-view-1/#adjust-a-point-to-the-border-box) — To adjust a point to the border box given a DOMPoint point, a GeometryNode node, and a CSSBoxType box, run the following steps:
+  - 1. Let adjustedPoint be a new DOMPoint with the same x and y as point.
+  - 2. If node is a Document or a Text, return adjustedPoint.
+  - 3. If box is "margin", adjust adjustedPoint so that it refers to the same physical point in node’s local coordinate space, but with coordinates measured from the top-left corner of node’s border box rather than the top-left corner of its margin box.
+  - 4. If box is "padding", adjust adjustedPoint so that it refers to the same physical point in node’s local coordinate space, but with coordinates measured from the top-left corner of node’s border box rather than the top-left corner of its padding box.
+  - 5. If box is "content", adjust adjustedPoint so that it refers to the same physical point in node’s local coordinate space, but with coordinates measured from the top-left corner of node’s border box rather than the top-left corner of its content box.
+  - 6. Return adjustedPoint.
+
+- [ ] [adjust a point from the border box](https://drafts.csswg.org/cssom-view-1/#adjust-a-point-from-the-border-box) — To adjust a point from the border box given a DOMPoint point, a GeometryNode node, and a CSSBoxType box, run the following steps:
+  - 1. Let adjustedPoint be a new DOMPoint with the same x and y as point.
+  - 2. If node is a Document or a Text, return adjustedPoint.
+  - 3. If box is "margin", adjust adjustedPoint so that it refers to the same physical point in node’s local coordinate space, but with coordinates measured from the top-left corner of node’s margin box rather than the top-left corner of its border box.
+  - 4. If box is "padding", adjust adjustedPoint so that it refers to the same physical point in node’s local coordinate space, but with coordinates measured from the top-left corner of node’s padding box rather than the top-left corner of its border box.
+  - 5. If box is "content", adjust adjustedPoint so that it refers to the same physical point in node’s local coordinate space, but with coordinates measured from the top-left corner of node’s content box rather than the top-left corner of its border box.
+  - 6. Return adjustedPoint.
 
 - [ ] [GeometryUtils.getBoxQuads(options)](https://drafts.csswg.org/cssom-view-1/#dom-geometryutils-getboxquads) — The getBoxQuads(options) method must run the following steps:
   - 1. Let node be this.

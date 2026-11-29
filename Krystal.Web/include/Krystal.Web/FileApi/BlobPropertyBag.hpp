@@ -6,7 +6,7 @@
 namespace krys::web
 {
   /// @brief How a blob's string parts keep their line endings.
-  /// @see https://w3c.github.io/FileApi/#enumdef-endingtype
+  /// @see https://w3c.github.io/FileAPI/#enumdef-endingtype
   enum class EndingType : bool
   {
     /// @brief As they are.
@@ -15,7 +15,7 @@ namespace krys::web
     Native,
   };
 
-  /// @see https://w3c.github.io/FileApi/#dfn-BlobPropertyBag
+  /// @see https://w3c.github.io/FileAPI/#dfn-BlobPropertyBag
   struct BlobPropertyBag
   {
     utf8_string Type;

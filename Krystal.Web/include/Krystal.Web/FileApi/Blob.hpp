@@ -53,7 +53,7 @@ namespace krys::web
   using BlobPartVariant = Variant<List<uint8>, RefPtr<Blob>, utf8_string>;
 
   /// @brief Immutable bytes with a type: made from parts, or a file's.
-  /// @see https://w3c.github.io/FileApi/#blob-section
+  /// @see https://w3c.github.io/FileAPI/#blob-section
   class Blob : public RefCounted<Blob>
   {
     KRYS_NON_COPY_MOVABLE(Blob);
@@ -68,7 +68,7 @@ namespace krys::web
     /// @brief An empty blob.
     KRYS_NODISCARD static Ref<Blob> Create() noexcept;
 
-    /// @see https://w3c.github.io/FileApi/#constructorBlob
+    /// @see https://w3c.github.io/FileAPI/#constructorBlob
     KRYS_NODISCARD static Ref<Blob> Create(List<BlobPartVariant> blobPartVariants,
                                            const BlobPropertyBag &propertyBag) noexcept;
 
@@ -78,13 +78,13 @@ namespace krys::web
 
     virtual ~Blob() noexcept = default;
 
-    /// @see https://w3c.github.io/FileApi/#dfn-type
+    /// @see https://w3c.github.io/FileAPI/#dfn-type
     KRYS_NODISCARD utf8_stringview Type() const noexcept
     {
       return _type;
     }
 
-    /// @see https://w3c.github.io/FileApi/#dfn-size
+    /// @see https://w3c.github.io/FileAPI/#dfn-size
     KRYS_NODISCARD uint64 Size() const noexcept;
 
     KRYS_NODISCARD virtual bool IsFile() const noexcept
@@ -104,17 +104,17 @@ namespace krys::web
     // The normalization procedure described in the File API spec.
     KRYS_NODISCARD static utf8_string NormalizedContentType(utf8_stringview contentType) noexcept;
 
-    /// @see https://w3c.github.io/FileApi/#dfn-slice
+    /// @see https://w3c.github.io/FileAPI/#dfn-slice
     KRYS_NODISCARD Ref<Blob> Slice(int64 start, int64 end, utf8_stringview contentType) const noexcept;
 
     /// @brief Reads the blob's bytes.
     /// @return The bytes, or `NotFoundError` if a file it's from has gone, or `NotReadableError` if one
     /// can't be read.
-    /// @see https://w3c.github.io/FileApi/#dom-blob-bytes
+    /// @see https://w3c.github.io/FileAPI/#dom-blob-bytes
     KRYS_NODISCARD ExceptionOr<List<uint8>> Bytes() const noexcept;
 
     /// @brief Reads the blob's bytes, decoded as UTF-8.
-    /// @see https://w3c.github.io/FileApi/#dom-blob-text
+    /// @see https://w3c.github.io/FileAPI/#dom-blob-text
     KRYS_NODISCARD ExceptionOr<utf8_string> Text() const noexcept;
 
     KRYS_NODISCARD size_t MemoryCost() const noexcept
