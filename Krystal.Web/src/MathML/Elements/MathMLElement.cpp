@@ -69,7 +69,7 @@ namespace krys::web
 
   uint32 MathMLElement::ColSpan() const noexcept
   {
-    if (!HasTagName(html::TagName::mtd))
+    if (!HasTagName(TagName::mtd))
     {
       return 1u;
     }
@@ -79,7 +79,7 @@ namespace krys::web
 
   uint32 MathMLElement::RowSpan() const noexcept
   {
-    if (!HasTagName(html::TagName::mtd))
+    if (!HasTagName(TagName::mtd))
     {
       return 1u;
     }
@@ -104,7 +104,7 @@ namespace krys::web
   {
     if (name == MathMLNames::ColumnspanAttr() || name == MathMLNames::RowspanAttr())
     {
-      if (auto *cell = DynamicDowncast<RenderTableCell>(Renderer()); cell && HasTagName(html::TagName::mtd))
+      if (auto *cell = DynamicDowncast<RenderTableCell>(Renderer()); cell && HasTagName(TagName::mtd))
       {
         cell->ColSpanOrRowSpanChanged();
       }

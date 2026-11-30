@@ -13,7 +13,7 @@
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Html/Attributes/EnumeratedAttributes.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Elements/Algorithms/RenderBlocking.hpp"
+#include "Krystal.Web/Html/Documents/RenderBlocking.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"

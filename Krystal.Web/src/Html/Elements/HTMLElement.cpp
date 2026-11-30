@@ -386,13 +386,13 @@ namespace krys::web
     {
       switch (element.TagQualifiedName().TagName())
       {
-        case html::TagName::button:
-        case html::TagName::fieldset:
-        case html::TagName::input:
-        case html::TagName::output:
-        case html::TagName::select:
-        case html::TagName::textarea: break;
-        default:                      return nullptr;
+        case TagName::button:
+        case TagName::fieldset:
+        case TagName::input:
+        case TagName::output:
+        case TagName::select:
+        case TagName::textarea: break;
+        default:                return nullptr;
       }
       auto *formAssociated = const_cast<HTMLElement &>(element).AsFormAssociatedElement();
       return formAssociated ? formAssociated->Form() : nullptr;
@@ -919,7 +919,7 @@ namespace krys::web
     KRYS_NODISCARD css::ValueId UnicodeBidiAttributeForDirAuto(const HTMLElement &element) noexcept
     {
       auto tagName = element.TagQualifiedName().TagName();
-      if (tagName == html::TagName::pre || tagName == html::TagName::textarea)
+      if (tagName == TagName::pre || tagName == TagName::textarea)
       {
         return css::ValueId::Plaintext;
       }
@@ -1673,7 +1673,7 @@ namespace krys::web
       }
     }
 
-    return TagQualifiedName().TagName() == html::TagName::table && value ? 1 : 0;
+    return TagQualifiedName().TagName() == TagName::table && value ? 1 : 0;
   }
 
   void HTMLElement::ApplyBorderAttributeToStyle(DOMStringView value,
@@ -1821,8 +1821,7 @@ namespace krys::web
         {
           AddPropertyToPresentationalHintStyle(style, css::PropertyId::Direction, value);
           auto tagName = TagQualifiedName().TagName();
-          if (tagName != html::TagName::bdi && tagName != html::TagName::bdo
-              && tagName != html::TagName::output)
+          if (tagName != TagName::bdi && tagName != TagName::bdo && tagName != TagName::output)
           {
             AddPropertyToPresentationalHintStyle(style, css::PropertyId::UnicodeBidi, css::ValueId::Isolate);
           }

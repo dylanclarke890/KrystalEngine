@@ -31,7 +31,7 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Html/Elements/HTMLAnchorElement.hpp"
-#include "Krystal.Web/Html/Types/TagName.hpp"
+#include "Krystal.Web/Infra/TagName.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationInlineContent.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LineSelection.hpp"
@@ -912,7 +912,7 @@ namespace krys::web
     using Flag = style::TextDecorationLine::Flag;
     auto *element = DynamicDowncast<HTMLElement>(inlineBox.Renderer().GetElement());
     if (element
-        && (Is<HTMLAnchorElement>(*element) || element->TagQualifiedName().TagName() == html::TagName::font))
+        && (Is<HTMLAnchorElement>(*element) || element->TagQualifiedName().TagName() == TagName::font))
     {
       // <font> and <a> are always considered decorating boxes.
       return true;

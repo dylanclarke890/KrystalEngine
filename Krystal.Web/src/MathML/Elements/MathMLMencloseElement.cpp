@@ -172,7 +172,7 @@ namespace krys::web
 
   RenderPtr<RenderElement> MathMLMencloseElement::CreateElementRenderer(RenderStyle &&style) noexcept
   {
-    krys_debug_assert(HasTagName(html::TagName::menclose));
+    krys_debug_assert(HasTagName(TagName::menclose));
     return CreateRenderer<RenderMathMLMenclose>(*this, krys::move(style));
   }
 }

@@ -26,7 +26,7 @@
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomElementRegistry.hpp"
-#include "Krystal.Web/Html/Elements/Algorithms/RenderBlocking.hpp"
+#include "Krystal.Web/Html/Documents/RenderBlocking.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcherManager.hpp"
 #include "Krystal.Web/Html/Interaction/DragAndDrop/DataTransfer.hpp"

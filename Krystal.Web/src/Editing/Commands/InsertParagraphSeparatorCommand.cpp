@@ -46,9 +46,9 @@ namespace krys::web
   {
     KRYS_NODISCARD bool IsHeading(const web::Node *node) noexcept
     {
-      return IsHTMLElementOfType(node, html::TagName::h1) || IsHTMLElementOfType(node, html::TagName::h2)
-             || IsHTMLElementOfType(node, html::TagName::h3) || IsHTMLElementOfType(node, html::TagName::h4)
-             || IsHTMLElementOfType(node, html::TagName::h5);
+      return IsHTMLElementOfType(node, TagName::h1) || IsHTMLElementOfType(node, TagName::h2)
+             || IsHTMLElementOfType(node, TagName::h3) || IsHTMLElementOfType(node, TagName::h4)
+             || IsHTMLElementOfType(node, TagName::h5);
     }
 
     // When inserting a new line, we want to avoid nesting empty divs if we can.  Otherwise, when
@@ -60,8 +60,7 @@ namespace krys::web
       auto *currentBlock = startBlock;
       // We don't want to return a root node (if it happens to be a div, e.g., in a document fragment) because
       // there are no siblings for us to append to.
-      while (!currentBlock->NextSibling()
-             && IsHTMLElementOfType(currentBlock->ParentElement(), html::TagName::div)
+      while (!currentBlock->NextSibling() && IsHTMLElementOfType(currentBlock->ParentElement(), TagName::div)
              && currentBlock->ParentElement()->ParentElement())
       {
         if (currentBlock->ParentElement()->HasAttributes())
@@ -84,69 +83,69 @@ namespace krys::web
       const auto &name = element->TagQualifiedName();
       switch (name.Namespace())
       {
-        case html::Namespace::MathML: return name.TagName() == html::TagName::math;
-        case html::Namespace::SVG:    return name.TagName() == html::TagName::svg;
-        case html::Namespace::HTML:   break;
-        default:                      return false;
+        case Namespace::MathML: return name.TagName() == TagName::math;
+        case Namespace::SVG:    return name.TagName() == TagName::svg;
+        case Namespace::HTML:   break;
+        default:                return false;
       }
 
       switch (name.TagName())
       {
-        case html::TagName::a:
-        case html::TagName::abbr:
-        case html::TagName::area:
-        case html::TagName::audio:
-        case html::TagName::b:
-        case html::TagName::bdi:
-        case html::TagName::bdo:
-        case html::TagName::br:
-        case html::TagName::button:
-        case html::TagName::canvas:
-        case html::TagName::cite:
-        case html::TagName::code:
-        case html::TagName::data:
-        case html::TagName::datalist:
-        case html::TagName::del:
-        case html::TagName::dfn:
-        case html::TagName::em:
-        case html::TagName::embed:
-        case html::TagName::i:
-        case html::TagName::iframe:
-        case html::TagName::img:
-        case html::TagName::input:
-        case html::TagName::ins:
-        case html::TagName::kbd:
-        case html::TagName::label:
-        case html::TagName::link:
-        case html::TagName::map:
-        case html::TagName::mark:
-        case html::TagName::meta:
-        case html::TagName::meter:
-        case html::TagName::noscript:
-        case html::TagName::object:
-        case html::TagName::output:
-        case html::TagName::picture:
-        case html::TagName::progress:
-        case html::TagName::q:
-        case html::TagName::ruby:
-        case html::TagName::s:
-        case html::TagName::samp:
-        case html::TagName::script:
-        case html::TagName::select:
-        case html::TagName::slot:
-        case html::TagName::small:
-        case html::TagName::span:
-        case html::TagName::strong:
-        case html::TagName::sub:
-        case html::TagName::sup:
-        case html::TagName::template_:
-        case html::TagName::textarea:
-        case html::TagName::time:
-        case html::TagName::u:
-        case html::TagName::var:
-        case html::TagName::video:
-        case html::TagName::wbr:       return true;
-        default:                       break;
+        case TagName::a:
+        case TagName::abbr:
+        case TagName::area:
+        case TagName::audio:
+        case TagName::b:
+        case TagName::bdi:
+        case TagName::bdo:
+        case TagName::br:
+        case TagName::button:
+        case TagName::canvas:
+        case TagName::cite:
+        case TagName::code:
+        case TagName::data:
+        case TagName::datalist:
+        case TagName::del:
+        case TagName::dfn:
+        case TagName::em:
+        case TagName::embed:
+        case TagName::i:
+        case TagName::iframe:
+        case TagName::img:
+        case TagName::input:
+        case TagName::ins:
+        case TagName::kbd:
+        case TagName::label:
+        case TagName::link:
+        case TagName::map:
+        case TagName::mark:
+        case TagName::meta:
+        case TagName::meter:
+        case TagName::noscript:
+        case TagName::object:
+        case TagName::output:
+        case TagName::picture:
+        case TagName::progress:
+        case TagName::q:
+        case TagName::ruby:
+        case TagName::s:
+        case TagName::samp:
+        case TagName::script:
+        case TagName::select:
+        case TagName::slot:
+        case TagName::small:
+        case TagName::span:
+        case TagName::strong:
+        case TagName::sub:
+        case TagName::sup:
+        case TagName::template_:
+        case TagName::textarea:
+        case TagName::time:
+        case TagName::u:
+        case TagName::var:
+        case TagName::video:
+        case TagName::wbr:       return true;
+        default:                 break;
       }
       return false;
     }
@@ -301,12 +300,12 @@ namespace krys::web
     if (!startBlock || !dom::TreeTraversal::NonShadowBoundaryParentNode(*startBlock)
         || IsEditableRootPhrasingContent(insertionPosition) || IsRenderedTable(startBlock.get())
         || IsTableCell(*startBlock)
-        || IsHTMLElementOfType(startBlock.get(), html::TagName::form)
+        || IsHTMLElementOfType(startBlock.get(), TagName::form)
         // FIXME: If the node is hidden, we don't have a canonical position so we will do the wrong thing for
         // tables and <hr>. https://bugs.webkit.org/show_bug.cgi?id=40342
         || (!canonicalPos.IsNull() && canonicalPos.DeprecatedNode()->Renderer()
             && canonicalPos.DeprecatedNode()->Renderer()->IsRenderTable())
-        || (!canonicalPos.IsNull() && IsHTMLElementOfType(canonicalPos.DeprecatedNode(), html::TagName::hr)))
+        || (!canonicalPos.IsNull() && IsHTMLElementOfType(canonicalPos.DeprecatedNode(), TagName::hr)))
     {
       ApplyCommandToComposite(InsertLineBreakCommand::Create(*document));
       return;
@@ -396,7 +395,7 @@ namespace krys::web
         // Most of the time we want to stay at the nesting level of the startBlock (e.g., when nesting within
         // lists).  However, for div nodes, this can result in nested div tags that are hard to break out of.
         RefPtr<Element> siblingNode = startBlock;
-        if (IsHTMLElementOfType(blockToInsert.get(), html::TagName::div))
+        if (IsHTMLElementOfType(blockToInsert.get(), TagName::div))
         {
           siblingNode = HighestVisuallyEquivalentDivBelowRoot(startBlock.get());
         }

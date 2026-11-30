@@ -202,13 +202,13 @@ namespace krys::web
     }
     switch (element.TagQualifiedName().TagName())
     {
-      case html::TagName::input:
-      case html::TagName::textarea:
-      case html::TagName::button:
-      case html::TagName::progress:
-      case html::TagName::select:
-      case html::TagName::meter:    return true;
-      default:                      return false;
+      case TagName::input:
+      case TagName::textarea:
+      case TagName::button:
+      case TagName::progress:
+      case TagName::select:
+      case TagName::meter:    return true;
+      default:                return false;
     }
   }
 

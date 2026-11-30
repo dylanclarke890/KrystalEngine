@@ -73,7 +73,7 @@
 #include "Krystal.Web/Html/CustomElements/CustomElementAlgorithms.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomElementRegistry.hpp"
-#include "Krystal.Web/Html/Elements/Algorithms/DOMTreeAccessors.hpp"
+#include "Krystal.Web/Html/Documents/DOMTreeAccessors.hpp"
 #include "Krystal.Web/Html/Elements/HTMLAnchorElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLAreaElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBaseElement.hpp"

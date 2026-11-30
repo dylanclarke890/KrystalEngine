@@ -78,7 +78,7 @@ namespace krys::web
         // FIXME: The simplification algorithm should be rewritten to eliminate redundant
         // parents in cases where the children affect rendered content, as observed with
         // <span><picture></picture></span>.
-        if (IsHTMLElementOfType(currentNode.get(), html::TagName::picture))
+        if (IsHTMLElementOfType(currentNode.get(), TagName::picture))
         {
           break;
         }

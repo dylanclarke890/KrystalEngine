@@ -117,15 +117,15 @@ namespace krys::web::style
     {
       switch (element.TagQualifiedName().TagName())
       {
-        case html::TagName::button:
-        case html::TagName::fieldset:
-        case html::TagName::input:
-        case html::TagName::output:
-        case html::TagName::select:
-        case html::TagName::textarea:
-        case html::TagName::meter:
-        case html::TagName::progress: return true;
-        default:                      return false;
+        case TagName::button:
+        case TagName::fieldset:
+        case TagName::input:
+        case TagName::output:
+        case TagName::select:
+        case TagName::textarea:
+        case TagName::meter:
+        case TagName::progress: return true;
+        default:                return false;
       }
     }
   }

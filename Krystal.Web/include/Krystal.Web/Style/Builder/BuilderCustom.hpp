@@ -1500,7 +1500,7 @@ namespace krys::web::style
     for (auto *ancestor = builderState.GetElement() ? builderState.GetElement()->ParentElement() : nullptr;
          ancestor; ancestor = ancestor->ParentElement())
     {
-      if (Is<HTMLElement>(*ancestor) && ancestor->TagQualifiedName().TagName() == html::TagName::rt)
+      if (Is<HTMLElement>(*ancestor) && ancestor->TagQualifiedName().TagName() == TagName::rt)
       {
         return 1.0f;
       }

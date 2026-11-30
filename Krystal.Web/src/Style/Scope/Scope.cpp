@@ -730,19 +730,19 @@ namespace krys::web::style
     // The first body or frameset child of the html element.
     auto hasBodyOrFrameset = [&]
     {
-      auto isHTMLElement = [](const Element &element, html::TagName tagName)
+      auto isHTMLElement = [](const Element &element, TagName tagName)
       {
         return Is<HTMLElement>(element) && element.TagQualifiedName().TagName() == tagName;
       };
       auto *documentElement = dom::TreeQueries::DocumentElement(*_document);
-      if (!documentElement || !isHTMLElement(*documentElement, html::TagName::html))
+      if (!documentElement || !isHTMLElement(*documentElement, TagName::html))
       {
         return false;
       }
       for (auto *child = dom::TreeTraversal::FirstElementChild(*documentElement); child;
            child = dom::TreeTraversal::NextElementSibling(*child))
       {
-        if (isHTMLElement(*child, html::TagName::body) || isHTMLElement(*child, html::TagName::frameset))
+        if (isHTMLElement(*child, TagName::body) || isHTMLElement(*child, TagName::frameset))
         {
           return true;
         }

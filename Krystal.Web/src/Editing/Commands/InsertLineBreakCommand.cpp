@@ -111,8 +111,8 @@ namespace krys::web
     (void)document->UpdateLayoutIgnorePendingStylesheets();
     if (IsEndOfParagraph(caret) && !LineBreakExistsAtVisiblePosition(caret))
     {
-      bool needExtraLineBreak = !IsHTMLElementOfType(position.DeprecatedNode(), html::TagName::hr)
-                                && !IsHTMLElementOfType(position.DeprecatedNode(), html::TagName::table);
+      bool needExtraLineBreak = !IsHTMLElementOfType(position.DeprecatedNode(), TagName::hr)
+                                && !IsHTMLElementOfType(position.DeprecatedNode(), TagName::table);
 
       InsertNodeAt(*nodeToInsert, position);
 

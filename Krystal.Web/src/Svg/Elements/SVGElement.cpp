@@ -831,8 +831,8 @@ namespace krys::web
 
     switch (svgChild->TagQualifiedName().TagName())
     {
-      case html::TagName::textPath:
-      case html::TagName::tspan:
+      case TagName::textPath:
+      case TagName::tspan:
       {
         return false;
       }

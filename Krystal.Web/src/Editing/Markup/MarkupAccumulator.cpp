@@ -90,26 +90,26 @@ namespace krys::web
       switch (element->TagQualifiedName().TagName())
       {
         // https://html.spec.whatwg.org/multipage/syntax.html#void-elements
-        case html::TagName::area:
-        case html::TagName::base:
-        case html::TagName::br:
-        case html::TagName::col:
-        case html::TagName::embed:
-        case html::TagName::hr:
-        case html::TagName::img:
-        case html::TagName::input:
-        case html::TagName::link:
-        case html::TagName::meta:
-        case html::TagName::source:
-        case html::TagName::track:
-        case html::TagName::wbr:
+        case TagName::area:
+        case TagName::base:
+        case TagName::br:
+        case TagName::col:
+        case TagName::embed:
+        case TagName::hr:
+        case TagName::img:
+        case TagName::input:
+        case TagName::link:
+        case TagName::meta:
+        case TagName::source:
+        case TagName::track:
+        case TagName::wbr:
         // https://html.spec.whatwg.org/multipage/parsing.html#serializes-as-void
-        case html::TagName::basefont:
-        case html::TagName::bgsound:
-        case html::TagName::frame:
-        case html::TagName::keygen:
-        case html::TagName::param:    return true;
-        default:                      break;
+        case TagName::basefont:
+        case TagName::bgsound:
+        case TagName::frame:
+        case TagName::keygen:
+        case TagName::param:    return true;
+        default:                break;
       }
 
       return false;
@@ -773,20 +773,20 @@ namespace krys::web
     {
       switch (element->TagQualifiedName().TagName())
       {
-        case html::TagName::noscript:
+        case TagName::noscript:
           if (!IsScriptEnabled(*element))
           {
             break;
           }
           KRYS_FALLTHROUGH;
-        case html::TagName::iframe:
-        case html::TagName::noembed:
-        case html::TagName::noframes:
-        case html::TagName::plaintext:
-        case html::TagName::script:
-        case html::TagName::style:
-        case html::TagName::xmp:       return EntityMaskInCDATA;
-        default:                       break;
+        case TagName::iframe:
+        case TagName::noembed:
+        case TagName::noframes:
+        case TagName::plaintext:
+        case TagName::script:
+        case TagName::style:
+        case TagName::xmp:       return EntityMaskInCDATA;
+        default:                 break;
       }
     }
     return EntityMaskInHTMLPCDATA;

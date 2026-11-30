@@ -10,7 +10,7 @@
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
-#include "Krystal.Web/Html/Elements/Algorithms/RenderBlocking.hpp"
+#include "Krystal.Web/Html/Documents/RenderBlocking.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Interaction/DragAndDrop/DragController.hpp"
 #include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"

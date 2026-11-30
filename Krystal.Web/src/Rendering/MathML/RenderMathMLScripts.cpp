@@ -44,7 +44,7 @@ namespace krys::web
     KRYS_NODISCARD bool IsPrescriptDelimiter(const RenderObject &renderObject) noexcept
     {
       auto *element = DynamicDowncast<MathMLElement>(renderObject.GetNode());
-      return element && element->HasTagName(html::TagName::mprescripts);
+      return element && element->HasTagName(TagName::mprescripts);
     }
   }
 

@@ -127,7 +127,7 @@ namespace krys::web
     {
       if (!clipPath->Fragment().View().empty())
       {
-        referencedResources.push_back({clipPath->Fragment(), {html::TagName::clipPath}});
+        referencedResources.push_back({clipPath->Fragment(), {TagName::clipPath}});
       }
     }
 
@@ -140,7 +140,7 @@ namespace krys::web
         {
           if (!referenceFilterOperation->Fragment().View().empty())
           {
-            referencedResources.push_back({referenceFilterOperation->Fragment(), {html::TagName::filter}});
+            referencedResources.push_back({referenceFilterOperation->Fragment(), {TagName::filter}});
           }
         }
       }
@@ -180,7 +180,7 @@ namespace krys::web
   // before the render tree is fully constructed, so this works on Elements.
   RefPtr<SVGElement> ReferencedSVGResources::ElementForResourceID(DocumentOrShadowRoot &treeScope,
                                                                   const DOMStringAtom &resourceID,
-                                                                  html::TagName tagName) noexcept
+                                                                  TagName tagName) noexcept
   {
     auto element = dom::mixins::NonElementParentNode::GetElementById(treeScope.RootNode(), resourceID.View());
     auto *svgElement = DynamicDowncast<SVGElement>(element.get());
@@ -222,7 +222,7 @@ namespace krys::web
       return nullptr;
     }
 
-    auto element = ElementForResourceID(treeScope, referenceFilter.Fragment(), html::TagName::filter);
+    auto element = ElementForResourceID(treeScope, referenceFilter.Fragment(), TagName::filter);
     return DynamicDowncast<SVGFilterElement>(krys::move(element));
   }
 

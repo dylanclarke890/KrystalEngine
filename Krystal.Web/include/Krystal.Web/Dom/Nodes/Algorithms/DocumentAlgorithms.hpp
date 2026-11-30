@@ -4,7 +4,7 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Html/Types/DocumentReadyState.hpp"
+#include "Krystal.Web/Html/Documents/DocumentReadyState.hpp"
 
 namespace krys::web
 {

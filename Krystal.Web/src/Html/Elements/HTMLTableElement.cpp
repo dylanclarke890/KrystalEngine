@@ -29,7 +29,7 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD bool IsTableChildWithTagName(const Node &node, html::TagName tagName) noexcept
+    KRYS_NODISCARD bool IsTableChildWithTagName(const Node &node, TagName tagName) noexcept
     {
       auto *element = DynamicDowncast<HTMLElement>(node);
       return element && element->HasTagName(tagName);
@@ -37,7 +37,7 @@ namespace krys::web
 
     // The first child of the table that is a section with the tag name.
     KRYS_NODISCARD RefPtr<HTMLTableSectionElement> FirstTableSection(const HTMLTableElement &table,
-                                                                     html::TagName tagName) noexcept
+                                                                     TagName tagName) noexcept
     {
       for (auto *child = table.FirstChild(); child; child = child->NextSibling())
       {
@@ -111,7 +111,7 @@ namespace krys::web
 
   RefPtr<HTMLTableSectionElement> HTMLTableElement::THead() const noexcept
   {
-    return FirstTableSection(*this, html::TagName::thead);
+    return FirstTableSection(*this, TagName::thead);
   }
 
   ExceptionOr<void> HTMLTableElement::THead(const RefPtr<HTMLTableSectionElement> &head) noexcept
@@ -120,7 +120,7 @@ namespace krys::web
 
     // 1. If the given value is neither null nor a thead element, then throw a "HierarchyRequestError"
     //    DOMException.
-    if (head && !head->HasTagName(html::TagName::thead)) KRYS_UNLIKELY
+    if (head && !head->HasTagName(TagName::thead)) KRYS_UNLIKELY
     {
       return Exception {ExceptionCode::HierarchyRequestError};
     }
@@ -138,8 +138,8 @@ namespace krys::web
     Node *child = FirstChild();
     for (; child; child = child->NextSibling())
     {
-      if (Is<Element>(*child) && !IsTableChildWithTagName(*child, html::TagName::caption)
-          && !IsTableChildWithTagName(*child, html::TagName::colgroup))
+      if (Is<Element>(*child) && !IsTableChildWithTagName(*child, TagName::caption)
+          && !IsTableChildWithTagName(*child, TagName::colgroup))
       {
         break;
       }
@@ -182,7 +182,7 @@ namespace krys::web
 
   RefPtr<HTMLTableSectionElement> HTMLTableElement::TFoot() const noexcept
   {
-    return FirstTableSection(*this, html::TagName::tfoot);
+    return FirstTableSection(*this, TagName::tfoot);
   }
 
   ExceptionOr<void> HTMLTableElement::TFoot(const RefPtr<HTMLTableSectionElement> &foot) noexcept
@@ -191,7 +191,7 @@ namespace krys::web
 
     // 1. If the given value is neither null nor a tfoot element, then throw a "HierarchyRequestError"
     //    DOMException.
-    if (foot && !foot->HasTagName(html::TagName::tfoot)) KRYS_UNLIKELY
+    if (foot && !foot->HasTagName(TagName::tfoot)) KRYS_UNLIKELY
     {
       return Exception {ExceptionCode::HierarchyRequestError};
     }
@@ -247,7 +247,7 @@ namespace krys::web
     }
 
     Ref<HTMLCollection> tBodies = CreateRef<LiveHTMLCollection>(
-      *this, [](const Element &element) { return IsTableChildWithTagName(element, html::TagName::tbody); },
+      *this, [](const Element &element) { return IsTableChildWithTagName(element, TagName::tbody); },
       dom::LiveCollectionInvalidation::TreeOnly, dom::LiveCollectionTraversal::Children);
     _tBodies = CreateWeakPtr(tBodies.get());
     return tBodies;
@@ -271,7 +271,7 @@ namespace krys::web
   {
     for (auto *child = LastChild(); child; child = child->PreviousSibling())
     {
-      if (IsTableChildWithTagName(*child, html::TagName::tbody))
+      if (IsTableChildWithTagName(*child, TagName::tbody))
       {
         return const_cast<HTMLTableSectionElement *>(html::AsTableElement<HTMLTableSectionElement>(child));
       }
@@ -511,23 +511,23 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD bool HasHTMLTagName(const Element &element, html::TagName tagName) noexcept
+    KRYS_NODISCARD bool HasHTMLTagName(const Element &element, TagName tagName) noexcept
     {
       return Is<HTMLElement>(element) && element.TagQualifiedName().TagName() == tagName;
     }
 
     KRYS_NODISCARD bool IsTableCellAncestor(const Element &element) noexcept
     {
-      return HasHTMLTagName(element, html::TagName::thead) || HasHTMLTagName(element, html::TagName::tbody)
-             || HasHTMLTagName(element, html::TagName::tfoot) || HasHTMLTagName(element, html::TagName::tr)
-             || HasHTMLTagName(element, html::TagName::th);
+      return HasHTMLTagName(element, TagName::thead) || HasHTMLTagName(element, TagName::tbody)
+             || HasHTMLTagName(element, TagName::tfoot) || HasHTMLTagName(element, TagName::tr)
+             || HasHTMLTagName(element, TagName::th);
     }
 
     bool SetTableCellsChanged(Element &element) noexcept
     {
       bool cellChanged = false;
 
-      if (HasHTMLTagName(element, html::TagName::td))
+      if (HasHTMLTagName(element, TagName::td))
       {
         cellChanged = true;
       }

@@ -556,11 +556,11 @@ set(KRYSTAL_WEB_TESTS_HTML_SOURCES
   tests/Html/Collections/RadioNodeList.cpp
   tests/Html/CustomElements/CustomElementRegistry.cpp
   tests/Html/CustomElements/ElementInternals.cpp
+  tests/Html/Documents/RenderBlocking.cpp
   tests/Html/Events/SimulatedClick.cpp
   tests/Html/Events/ToggleEvent.cpp
   tests/Html/Elements/Algorithms/ElementTextDirection.cpp
   tests/Html/Elements/Algorithms/HyperlinkAlgorithms.cpp
-  tests/Html/Elements/Algorithms/RenderBlocking.cpp
   tests/Html/Elements/HTMLAnchorElement.cpp
   tests/Html/Elements/HTMLBaseElement.cpp
   tests/Html/Elements/HTMLButtonElement.cpp

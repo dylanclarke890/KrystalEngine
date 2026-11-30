@@ -4,7 +4,7 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 
-namespace krys::web::html
+namespace krys::web
 {
   /// @brief An enumeration of all known tag names across the various namespaces (HTML, SVG, MathML).
   enum class TagName : uint8

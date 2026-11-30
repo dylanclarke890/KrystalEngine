@@ -61,7 +61,7 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD bool HasTagName(const web::Node *node, html::TagName tagName) noexcept
+    KRYS_NODISCARD bool HasTagName(const web::Node *node, TagName tagName) noexcept
     {
       return IsHTMLElementOfType(node, tagName);
     }
@@ -74,7 +74,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsInterchangeNewlineNode(const web::Node &node) noexcept
     {
-      return HasTagName(&node, html::TagName::br) && HasClass(node, AppleInterchangeNewline);
+      return HasTagName(&node, TagName::br) && HasClass(node, AppleInterchangeNewline);
     }
 
     KRYS_NODISCARD bool IsInterchangeConvertedSpaceSpan(const web::Node &node) noexcept
@@ -85,8 +85,8 @@ namespace krys::web
     KRYS_NODISCARD bool IsScriptElement(const Element &element) noexcept
     {
       const auto &name = element.TagQualifiedName();
-      return name.TagName() == html::TagName::script
-             && (name.Namespace() == html::Namespace::HTML || name.Namespace() == html::Namespace::SVG);
+      return name.TagName() == TagName::script
+             && (name.Namespace() == Namespace::HTML || name.Namespace() == Namespace::SVG);
     }
 
     KRYS_NODISCARD Position PositionAvoidingPrecedingNodes(Position position) noexcept
@@ -135,9 +135,8 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsHeaderElement(const web::Node &a) noexcept
     {
-      return HasTagName(&a, html::TagName::h1) || HasTagName(&a, html::TagName::h2)
-             || HasTagName(&a, html::TagName::h3) || HasTagName(&a, html::TagName::h4)
-             || HasTagName(&a, html::TagName::h5) || HasTagName(&a, html::TagName::h6);
+      return HasTagName(&a, TagName::h1) || HasTagName(&a, TagName::h2) || HasTagName(&a, TagName::h3)
+             || HasTagName(&a, TagName::h4) || HasTagName(&a, TagName::h5) || HasTagName(&a, TagName::h6);
     }
 
     KRYS_NODISCARD bool HaveSameTagName(web::Node &a, web::Node *b) noexcept
@@ -155,61 +154,61 @@ namespace krys::web
     {
       // https://dvcs.w3.org/hg/editing/raw-file/57abe6d3cb60/editing.html#prohibited-paragraph-child
       const auto &name = element.TagQualifiedName();
-      if (name.Namespace() != html::Namespace::HTML)
+      if (name.Namespace() != Namespace::HTML)
       {
         return false;
       }
       switch (name.TagName())
       {
-        case html::TagName::address:
-        case html::TagName::article:
-        case html::TagName::aside:
-        case html::TagName::blockquote:
-        case html::TagName::caption:
-        case html::TagName::center:
-        case html::TagName::col:
-        case html::TagName::colgroup:
-        case html::TagName::dd:
-        case html::TagName::details:
-        case html::TagName::dir:
-        case html::TagName::div:
-        case html::TagName::dl:
-        case html::TagName::dt:
-        case html::TagName::fieldset:
-        case html::TagName::figcaption:
-        case html::TagName::figure:
-        case html::TagName::footer:
-        case html::TagName::form:
-        case html::TagName::h1:
-        case html::TagName::h2:
-        case html::TagName::h3:
-        case html::TagName::h4:
-        case html::TagName::h5:
-        case html::TagName::h6:
-        case html::TagName::header:
-        case html::TagName::hgroup:
-        case html::TagName::hr:
-        case html::TagName::li:
-        case html::TagName::listing:
-        case html::TagName::main: // Missing in the specification.
-        case html::TagName::menu:
-        case html::TagName::nav:
-        case html::TagName::ol:
-        case html::TagName::p:
-        case html::TagName::plaintext:
-        case html::TagName::pre:
-        case html::TagName::section:
-        case html::TagName::summary:
-        case html::TagName::table:
-        case html::TagName::tbody:
-        case html::TagName::td:
-        case html::TagName::tfoot:
-        case html::TagName::th:
-        case html::TagName::thead:
-        case html::TagName::tr:
-        case html::TagName::ul:
-        case html::TagName::xmp:        return true;
-        default:                        break;
+        case TagName::address:
+        case TagName::article:
+        case TagName::aside:
+        case TagName::blockquote:
+        case TagName::caption:
+        case TagName::center:
+        case TagName::col:
+        case TagName::colgroup:
+        case TagName::dd:
+        case TagName::details:
+        case TagName::dir:
+        case TagName::div:
+        case TagName::dl:
+        case TagName::dt:
+        case TagName::fieldset:
+        case TagName::figcaption:
+        case TagName::figure:
+        case TagName::footer:
+        case TagName::form:
+        case TagName::h1:
+        case TagName::h2:
+        case TagName::h3:
+        case TagName::h4:
+        case TagName::h5:
+        case TagName::h6:
+        case TagName::header:
+        case TagName::hgroup:
+        case TagName::hr:
+        case TagName::li:
+        case TagName::listing:
+        case TagName::main: // Missing in the specification.
+        case TagName::menu:
+        case TagName::nav:
+        case TagName::ol:
+        case TagName::p:
+        case TagName::plaintext:
+        case TagName::pre:
+        case TagName::section:
+        case TagName::summary:
+        case TagName::table:
+        case TagName::tbody:
+        case TagName::td:
+        case TagName::tfoot:
+        case TagName::th:
+        case TagName::thead:
+        case TagName::tr:
+        case TagName::ul:
+        case TagName::xmp:        return true;
+        default:                  break;
       }
       return false;
     }
@@ -224,7 +223,7 @@ namespace krys::web
       auto *currentNode = node;
       while (auto *parent = currentNode->ParentNode())
       {
-        if (IsBlockFlowElement(*parent) || HasTagName(parent, html::TagName::body))
+        if (IsBlockFlowElement(*parent) || HasTagName(parent, TagName::body))
         {
           return ShareRefPtr(currentNode);
         }
@@ -482,7 +481,7 @@ namespace krys::web
       {
         text.append(textNode->Data());
       }
-      else if (HasTagName(node, html::TagName::br)
+      else if (HasTagName(node, TagName::br)
                || (node->ParentNode() == &fragment && Is<Element>(*node) && !text.empty()
                    && text.back() != u8'\n'))
       {
@@ -504,9 +503,9 @@ namespace krys::web
       auto *element = DynamicDowncast<Element>(*node);
       if (element
           && (IsScriptElement(*element)
-              || (HasTagName(element, html::TagName::style) && !HasClass(*element, WebKitMSOListQuirksStyle))
-              || HasTagName(element, html::TagName::base) || HasTagName(element, html::TagName::link)
-              || HasTagName(element, html::TagName::meta) || HasTagName(element, html::TagName::title)))
+              || (HasTagName(element, TagName::style) && !HasClass(*element, WebKitMSOListQuirksStyle))
+              || HasTagName(element, TagName::base) || HasTagName(element, TagName::link)
+              || HasTagName(element, TagName::meta) || HasTagName(element, TagName::title)))
       {
         elementsToRemove.push_back(ShareRef(*element));
         node = TreeTraversal::NextSkippingChildren(*node, _fragment.get());
@@ -760,7 +759,7 @@ namespace krys::web
 
     return !selectionStartWasStartOfParagraph && !fragmentHasInterchangeNewlineAtStart
            && IsStartOfParagraph(startOfInsertedContent)
-           && !HasTagName(startOfInsertedContent.DeepEquivalent().DeprecatedNode(), html::TagName::br)
+           && !HasTagName(startOfInsertedContent.DeepEquivalent().DeprecatedNode(), TagName::br)
            && ShouldMerge(startOfInsertedContent, prev);
   }
 
@@ -774,7 +773,7 @@ namespace krys::web
     }
 
     return !selectionEndWasEndOfParagraph && IsEndOfParagraph(endOfInsertedContent)
-           && !HasTagName(endOfInsertedContent.DeepEquivalent().DeprecatedNode(), html::TagName::br)
+           && !HasTagName(endOfInsertedContent.DeepEquivalent().DeprecatedNode(), TagName::br)
            && ShouldMerge(endOfInsertedContent, next);
   }
 
@@ -790,7 +789,7 @@ namespace krys::web
     RefPtr<web::Node> destinationNode = ShareRefPtr(destination.DeepEquivalent().DeprecatedNode());
     auto sourceBlock = EnclosingBlock(sourceNode);
     auto destinationBlock = EnclosingBlock(destinationNode);
-    return sourceBlock && !HasTagName(sourceBlock.get(), html::TagName::blockquote)
+    return sourceBlock && !HasTagName(sourceBlock.get(), TagName::blockquote)
            && EnclosingListChild(sourceBlock.get()) == EnclosingListChild(destinationNode.get())
            && EnclosingTableCell(source.DeepEquivalent()) == EnclosingTableCell(destination.DeepEquivalent())
            && (!IsHeaderElement(*sourceBlock) || HaveSameTagName(*sourceBlock, destinationBlock.get()))
@@ -912,7 +911,7 @@ namespace krys::web
       if (IsProhibitedParagraphChild(*element))
       {
         if (auto *paragraphElement =
-              EnclosingElementWithTag(PositionInParentBeforeNode(node.get()), html::TagName::p))
+              EnclosingElementWithTag(PositionInParentBeforeNode(node.get()), TagName::p))
         {
           auto *parent = paragraphElement->ParentNode();
           if (parent && parent->HasEditableStyle())
@@ -1016,10 +1015,8 @@ namespace krys::web
     RefPtr<web::Node> lastLeafInserted = ShareRefPtr(insertedNodes.LastLeafInserted());
     if (auto *text = DynamicDowncast<Text>(lastLeafInserted.get());
         text && !HasRenderedText(*text)
-        && !EnclosingElementWithTag(FirstPositionInOrBeforeNode(lastLeafInserted.get()),
-                                    html::TagName::select)
-        && !EnclosingElementWithTag(FirstPositionInOrBeforeNode(lastLeafInserted.get()),
-                                    html::TagName::script))
+        && !EnclosingElementWithTag(FirstPositionInOrBeforeNode(lastLeafInserted.get()), TagName::select)
+        && !EnclosingElementWithTag(FirstPositionInOrBeforeNode(lastLeafInserted.get()), TagName::script))
     {
       insertedNodes.WillRemoveNode(lastLeafInserted.get());
       RemoveNode(*lastLeafInserted);
@@ -1040,7 +1037,7 @@ namespace krys::web
   VisiblePosition ReplaceSelectionCommand::PositionAtEndOfInsertedContent() const noexcept
   {
     // FIXME: Why is this hack here?  What's special about <select> tags?
-    auto *enclosingSelect = EnclosingElementWithTag(_endOfInsertedContent, html::TagName::select);
+    auto *enclosingSelect = EnclosingElementWithTag(_endOfInsertedContent, TagName::select);
     return enclosingSelect ? VisiblePosition(LastPositionInOrAfterNode(enclosingSelect))
                            : VisiblePosition(_endOfInsertedContent);
   }
@@ -1252,7 +1249,7 @@ namespace krys::web
     // position after p that maps to the same visible position as p (since in the case where a br is at the
     // end of a block and collapsed away, there are positions after the br which map to the same visible
     // position as [br, 0]).
-    RefPtr<web::Node> endBR = HasTagName(insertionPos.Downstream().DeprecatedNode(), html::TagName::br)
+    RefPtr<web::Node> endBR = HasTagName(insertionPos.Downstream().DeprecatedNode(), TagName::br)
                                 ? ShareRefPtr(insertionPos.Downstream().DeprecatedNode())
                                 : nullptr;
     VisiblePosition originalVisPosBeforeEndBR;
@@ -2090,7 +2087,7 @@ namespace krys::web
     }
 
     if (nodeAfterInsertionPos && nodeAfterInsertionPos->ParentNode()
-        && HasTagName(nodeAfterInsertionPos.get(), html::TagName::br)
+        && HasTagName(nodeAfterInsertionPos.get(), TagName::br)
         && ShouldRemoveEndBR(nodeAfterInsertionPos.get(), PositionBeforeNode(nodeAfterInsertionPos.get())))
     {
       RemoveNodeAndPruneAncestors(*nodeAfterInsertionPos);

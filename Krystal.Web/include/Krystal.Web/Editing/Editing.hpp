@@ -34,7 +34,7 @@
 #include "Krystal.Web/Editing/Selection/EditingBoundary.hpp"
 #include "Krystal.Web/Editing/TextIteratorBehavior.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
-#include "Krystal.Web/Html/Types/TagName.hpp"
+#include "Krystal.Web/Infra/TagName.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web::dom
@@ -280,7 +280,7 @@ namespace krys::web
 #pragma region Elements editing makes
 
   /// @brief Whether @p node is an HTML element with the tag name @p tagName.
-  KRYS_NODISCARD bool IsHTMLElementOfType(const Node *node, html::TagName tagName) noexcept;
+  KRYS_NODISCARD bool IsHTMLElementOfType(const Node *node, TagName tagName) noexcept;
 
   KRYS_NODISCARD Ref<Element> CreateHTMLElement(Document &document, DOMStringView localName) noexcept;
 
@@ -312,7 +312,7 @@ namespace krys::web
 
   KRYS_NODISCARD Element *ElementIfEquivalent(const Element &first, Node &second) noexcept;
 
-  KRYS_NODISCARD Element *EnclosingElementWithTag(const Position &position, html::TagName tagName) noexcept;
+  KRYS_NODISCARD Element *EnclosingElementWithTag(const Position &position, TagName tagName) noexcept;
 
   KRYS_NODISCARD bool IsNonTableCellHTMLBlockElement(const Node *node) noexcept;
 

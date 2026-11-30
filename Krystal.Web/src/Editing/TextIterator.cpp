@@ -59,7 +59,7 @@ namespace krys::web
   {
     constexpr char32 ObjectReplacementCharacter = 0xFFFC;
 
-    KRYS_NODISCARD bool IsHTMLElementOfType(const Node &node, html::TagName tagName) noexcept
+    KRYS_NODISCARD bool IsHTMLElementOfType(const Node &node, TagName tagName) noexcept
     {
       auto *element = DynamicDowncast<HTMLElement>(node);
       return element && element->TagQualifiedName().TagName() == tagName;
@@ -152,7 +152,7 @@ namespace krys::web
       }
 
       // Quirk to keep copy/paste in the CodeMirror editor version used in Jenkins working.
-      if (IsHTMLElementOfType(node, html::TagName::textarea))
+      if (IsHTMLElementOfType(node, TagName::textarea))
       {
         return box->Size().IsEmpty();
       }
@@ -234,15 +234,13 @@ namespace krys::web
 
     if (auto *element = DynamicDowncast<Element>(renderer->GetNode()))
     {
-      auto isFormControl = IsHTMLElementOfType(*element, html::TagName::button)
-                           || IsHTMLElementOfType(*element, html::TagName::fieldset)
-                           || IsHTMLElementOfType(*element, html::TagName::input)
-                           || IsHTMLElementOfType(*element, html::TagName::output)
-                           || IsHTMLElementOfType(*element, html::TagName::select)
-                           || IsHTMLElementOfType(*element, html::TagName::textarea);
-      if (isFormControl || IsHTMLElementOfType(*element, html::TagName::legend)
-          || IsHTMLElementOfType(*element, html::TagName::progress)
-          || IsHTMLElementOfType(*element, html::TagName::meter))
+      auto isFormControl =
+        IsHTMLElementOfType(*element, TagName::button) || IsHTMLElementOfType(*element, TagName::fieldset)
+        || IsHTMLElementOfType(*element, TagName::input) || IsHTMLElementOfType(*element, TagName::output)
+        || IsHTMLElementOfType(*element, TagName::select) || IsHTMLElementOfType(*element, TagName::textarea);
+      if (isFormControl || IsHTMLElementOfType(*element, TagName::legend)
+          || IsHTMLElementOfType(*element, TagName::progress)
+          || IsHTMLElementOfType(*element, TagName::meter))
       {
         return true;
       }
@@ -928,7 +926,7 @@ namespace krys::web
       }
 
       if (_behaviors.contains(TextIteratorBehavior::EmitsObjectReplacementCharactersForImages)
-          && IsHTMLElementOfType(*_currentNode, html::TagName::img))
+          && IsHTMLElementOfType(*_currentNode, TagName::img))
       {
         return true;
       }
@@ -999,24 +997,20 @@ namespace krys::web
     KRYS_NODISCARD bool ShouldEmitNewlineForNode(Node *node, bool emitsOriginalText) noexcept
     {
       auto *renderer = node->Renderer();
-      if (!(renderer ? renderer->IsBR() : IsHTMLElementOfType(*node, html::TagName::br)))
+      if (!(renderer ? renderer->IsBR() : IsHTMLElementOfType(*node, TagName::br)))
       {
         return false;
       }
       auto *shadowHost = dom::TreeTraversal::ShadowHost(*node);
       return emitsOriginalText
-             || !(node->IsInShadowTree() && shadowHost
-                  && IsHTMLElementOfType(*shadowHost, html::TagName::input));
+             || !(node->IsInShadowTree() && shadowHost && IsHTMLElementOfType(*shadowHost, TagName::input));
     }
 
     KRYS_NODISCARD bool HasHeaderTag(const Node &element) noexcept
     {
-      return IsHTMLElementOfType(element, html::TagName::h1)
-             || IsHTMLElementOfType(element, html::TagName::h2)
-             || IsHTMLElementOfType(element, html::TagName::h3)
-             || IsHTMLElementOfType(element, html::TagName::h4)
-             || IsHTMLElementOfType(element, html::TagName::h5)
-             || IsHTMLElementOfType(element, html::TagName::h6);
+      return IsHTMLElementOfType(element, TagName::h1) || IsHTMLElementOfType(element, TagName::h2)
+             || IsHTMLElementOfType(element, TagName::h3) || IsHTMLElementOfType(element, TagName::h4)
+             || IsHTMLElementOfType(element, TagName::h5) || IsHTMLElementOfType(element, TagName::h6);
     }
 
     KRYS_NODISCARD bool ShouldEmitReplacementInsteadOfNode(const Node &) noexcept
@@ -1039,14 +1033,13 @@ namespace krys::web
       {
         return false;
       }
-      return HasHeaderTag(node) || IsHTMLElementOfType(node, html::TagName::blockquote)
-             || IsHTMLElementOfType(node, html::TagName::dd) || IsHTMLElementOfType(node, html::TagName::div)
-             || IsHTMLElementOfType(node, html::TagName::dl) || IsHTMLElementOfType(node, html::TagName::dt)
-             || IsHTMLElementOfType(node, html::TagName::hr) || IsHTMLElementOfType(node, html::TagName::li)
-             || IsHTMLElementOfType(node, html::TagName::listing)
-             || IsHTMLElementOfType(node, html::TagName::ol) || IsHTMLElementOfType(node, html::TagName::p)
-             || IsHTMLElementOfType(node, html::TagName::pre) || IsHTMLElementOfType(node, html::TagName::tr)
-             || IsHTMLElementOfType(node, html::TagName::ul);
+      return HasHeaderTag(node) || IsHTMLElementOfType(node, TagName::blockquote)
+             || IsHTMLElementOfType(node, TagName::dd) || IsHTMLElementOfType(node, TagName::div)
+             || IsHTMLElementOfType(node, TagName::dl) || IsHTMLElementOfType(node, TagName::dt)
+             || IsHTMLElementOfType(node, TagName::hr) || IsHTMLElementOfType(node, TagName::li)
+             || IsHTMLElementOfType(node, TagName::listing) || IsHTMLElementOfType(node, TagName::ol)
+             || IsHTMLElementOfType(node, TagName::p) || IsHTMLElementOfType(node, TagName::pre)
+             || IsHTMLElementOfType(node, TagName::tr) || IsHTMLElementOfType(node, TagName::ul);
     }
 
     // Need to make an exception for table cells, because they are blocks, but we
@@ -1123,7 +1116,7 @@ namespace krys::web
       }
 
       // NOTE: We only do this for a select set of nodes, and WinIE appears not to do this at all.
-      if (!HasHeaderTag(node) && !IsHTMLElementOfType(node, html::TagName::p))
+      if (!HasHeaderTag(node) && !IsHTMLElementOfType(node, TagName::p))
       {
         return false;
       }
@@ -1226,7 +1219,7 @@ namespace krys::web
 
     if (auto *renderBlockFlow = DynamicDowncast<RenderBlockFlow>(*currentNode.Renderer()))
     {
-      if (!renderBlockFlow->Height() && !IsHTMLElementOfType(currentNode, html::TagName::body))
+      if (!renderBlockFlow->Height() && !IsHTMLElementOfType(currentNode, TagName::body))
       {
         return false;
       }

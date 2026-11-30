@@ -14,7 +14,7 @@
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTemplateElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
-#include "Krystal.Web/Html/Types/GetHTMLOptions.hpp"
+#include "Krystal.Web/Html/Parser/GetHTMLOptions.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include <string>
 

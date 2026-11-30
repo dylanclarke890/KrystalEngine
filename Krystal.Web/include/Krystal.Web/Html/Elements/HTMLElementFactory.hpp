@@ -3,7 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Dom/Types/QualifiedName.hpp"
-#include "Krystal.Web/Html/Types/TagName.hpp"
+#include "Krystal.Web/Infra/TagName.hpp"
 
 namespace krys::web
 {

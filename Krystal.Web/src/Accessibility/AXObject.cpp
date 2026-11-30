@@ -979,7 +979,7 @@ namespace krys::web
   bool AXObject::IsImageMapLink() const noexcept
   {
     auto *element = DynamicDowncast<HTMLElement>(GetElement());
-    return element && element->TagQualifiedName().TagName() == html::TagName::area;
+    return element && element->TagQualifiedName().TagName() == TagName::area;
   }
 
   bool AXObject::HasCellRole() const noexcept
@@ -996,8 +996,7 @@ namespace krys::web
       return false;
     }
     auto tagName = element->TagQualifiedName().TagName();
-    return tagName == html::TagName::thead || tagName == html::TagName::tbody
-           || tagName == html::TagName::tfoot;
+    return tagName == TagName::thead || tagName == TagName::tbody || tagName == TagName::tfoot;
   }
 
   AXObject *AXObject::ExposedTableAncestor(bool includeSelf) const noexcept
@@ -1045,7 +1044,7 @@ namespace krys::web
     auto isTH = [](const AXObject &object)
     {
       auto *element = DynamicDowncast<HTMLElement>(object.GetElement());
-      return element && element->TagQualifiedName().TagName() == html::TagName::th;
+      return element && element->TagQualifiedName().TagName() == TagName::th;
     };
     bool isARIAGridRow = IsARIAGridRow();
     auto *firstCell = rowChildren[0].get();

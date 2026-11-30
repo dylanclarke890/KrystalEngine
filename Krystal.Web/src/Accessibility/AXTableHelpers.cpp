@@ -48,7 +48,6 @@ namespace krys::web::ax
 {
   namespace
   {
-    using html::TagName;
     using infra::StringAlgorithms;
 
     KRYS_NODISCARD TagName TagNameOf(const web::Element &element) noexcept

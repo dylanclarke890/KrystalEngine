@@ -46,7 +46,7 @@ namespace krys::web
       Node *lastBrOrText = innerText;
       for (Node *node = innerText; node; node = dom::TreeQueries::Next(*node, innerText))
       {
-        if (IsHTMLElementOfType(node, html::TagName::br))
+        if (IsHTMLElementOfType(node, TagName::br))
         {
           if (!remainingCharactersToMoveForward)
           {
@@ -104,7 +104,7 @@ namespace krys::web
       DOMString result;
       for (Node *node = innerText.FirstChild(); node; node = dom::TreeQueries::Next(*node, &innerText))
       {
-        if (IsHTMLElementOfType(node, html::TagName::br))
+        if (IsHTMLElementOfType(node, TagName::br))
         {
           result.push_back(u8'\n');
         }
@@ -684,7 +684,7 @@ namespace krys::web
     for (Node *node = innerText->FirstChild(); node; node = dom::TreeQueries::Next(*node, innerText.get()))
     {
       krys_debug_assert(!node->FirstChild());
-      krys_debug_assert(Is<Text>(*node) || IsHTMLElementOfType(node, html::TagName::br));
+      krys_debug_assert(Is<Text>(*node) || IsHTMLElementOfType(node, TagName::br));
 
       uint32 length = [&]
       {
@@ -874,7 +874,7 @@ namespace krys::web
           index += length;
         }
       }
-      else if (IsHTMLElementOfType(node, html::TagName::br))
+      else if (IsHTMLElementOfType(node, TagName::br))
       {
         ++index;
       }
@@ -940,7 +940,7 @@ namespace krys::web
     DOMString result;
     for (Node *node = innerText->FirstChild(); node; node = dom::TreeQueries::Next(*node, innerText.get()))
     {
-      if (IsHTMLElementOfType(node, html::TagName::br))
+      if (IsHTMLElementOfType(node, TagName::br))
       {
         result.push_back(u8'\n');
       }

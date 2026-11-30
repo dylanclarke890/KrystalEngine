@@ -28,8 +28,8 @@
 
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Html/Parser/TokenAtom.hpp"
-#include "Krystal.Web/Html/Types/Namespace.hpp"
-#include "Krystal.Web/Html/Types/TagName.hpp"
+#include "Krystal.Web/Infra/Namespaces.hpp"
+#include "Krystal.Web/Infra/TagName.hpp"
 
 namespace krys::web::html
 {

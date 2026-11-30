@@ -51,7 +51,7 @@ namespace krys::web::css
       return htmlElement ? DynamicDowncast<T>(*htmlElement) : nullptr;
     }
 
-    KRYS_NODISCARD bool IsHTMLElement(const Element &element, html::TagName tagName) noexcept
+    KRYS_NODISCARD bool IsHTMLElement(const Element &element, TagName tagName) noexcept
     {
       return Is<HTMLElement>(element) && element.TagQualifiedName().TagName() == tagName;
     }
@@ -89,7 +89,7 @@ namespace krys::web::css
   bool IsLink(const Element &element) noexcept
   {
     // Links in SVG images aren't links (shouldProhibitLinks).
-    if (IsHTMLElement(element, html::TagName::a) || IsHTMLElement(element, html::TagName::area))
+    if (IsHTMLElement(element, TagName::a) || IsHTMLElement(element, TagName::area))
     {
       return element.HasAttribute(u8"href") && !svg::IsInSVGImage(&element);
     }

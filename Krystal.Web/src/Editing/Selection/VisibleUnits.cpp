@@ -54,7 +54,7 @@ namespace krys::web
     KRYS_NODISCARD bool IsHTMLBRElement(const Node &node) noexcept
     {
       auto *element = DynamicDowncast<HTMLElement>(node);
-      return element && element->TagQualifiedName().TagName() == html::TagName::br;
+      return element && element->TagQualifiedName().TagName() == TagName::br;
     }
 
     KRYS_NODISCARD RefPtr<Node> PreviousLeafWithSameEditability(Node *node,
@@ -1583,7 +1583,8 @@ namespace krys::web
       {
         node = n;
         type = Position::AnchorType::PositionIsBeforeAnchor;
-        n = n->PreviousSibling() ? n->PreviousSibling() : dom::TreeTraversal::PreviousPostOrder(*n, startBlock);
+        n =
+          n->PreviousSibling() ? n->PreviousSibling() : dom::TreeTraversal::PreviousPostOrder(*n, startBlock);
       }
       else
       {

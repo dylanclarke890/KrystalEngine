@@ -3,8 +3,8 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
-#include "Krystal.Web/Html/Types/Namespace.hpp"
-#include "Krystal.Web/Html/Types/TagName.hpp"
+#include "Krystal.Web/Infra/Namespaces.hpp"
+#include "Krystal.Web/Infra/TagName.hpp"
 
 namespace krys::web
 {
@@ -12,8 +12,8 @@ namespace krys::web
   /// forgets it when the last one goes.
   struct QualifiedNameStorage : public RefCounted<QualifiedNameStorage>
   {
-    html::TagName _tagName {html::TagName::Unknown};
-    html::Namespace _namespace {html::Namespace::Unknown};
+    TagName _tagName {TagName::Unknown};
+    Namespace _namespace {Namespace::Unknown};
     DOMStringAtom _namespaceURI {null};
     DOMStringAtom _namespacePrefix {null};
     DOMStringAtom _localName {null};
@@ -21,7 +21,7 @@ namespace krys::web
 
   public:
     QualifiedNameStorage(DOMStringAtom namespaceURI, DOMStringAtom prefix, DOMStringAtom localName,
-                         html::TagName tagName, html::Namespace tagNamespace) noexcept;
+                         TagName tagName, Namespace tagNamespace) noexcept;
 
     ~QualifiedNameStorage() noexcept;
 
@@ -53,19 +53,19 @@ namespace krys::web
     QualifiedName(DOMStringAtom namespaceURI, DOMStringAtom prefix, DOMStringAtom localName) noexcept;
 
     /// @brief The name with its tag and namespace given rather than worked out.
-    QualifiedName(DOMStringAtom namespaceURI, DOMStringAtom prefix, DOMStringAtom localName,
-                  html::TagName tagName, html::Namespace tagNamespace) noexcept;
+    QualifiedName(DOMStringAtom namespaceURI, DOMStringAtom prefix, DOMStringAtom localName, TagName tagName,
+                  Namespace tagNamespace) noexcept;
 
     QualifiedName(const QualifiedName &other) noexcept = default;
 
     /// @brief The known element this names, for fast checks (`Unknown` for others).
-    KRYS_NODISCARD html::TagName TagName() const noexcept
+    KRYS_NODISCARD TagName TagName() const noexcept
     {
       return _storage->_tagName;
     }
 
     /// @brief The namespace as an enum.
-    KRYS_NODISCARD html::Namespace Namespace() const noexcept
+    KRYS_NODISCARD Namespace Namespace() const noexcept
     {
       return _storage->_namespace;
     }
@@ -132,12 +132,12 @@ namespace krys::web::dom
   /// @brief The empty name, for no name.
   KRYS_NODISCARD inline QualifiedName NullQualifiedName() noexcept
   {
-    return QualifiedName(null, null, null, html::TagName::Unknown, html::Namespace::None);
+    return QualifiedName(null, null, null, TagName::Unknown, Namespace::None);
   }
 
   /// @brief `*|*`, which a selector uses to match any name.
   KRYS_NODISCARD inline QualifiedName AnyQualifiedName() noexcept
   {
-    return QualifiedName(StarAtom(), null, StarAtom(), html::TagName::Unknown, html::Namespace::Unknown);
+    return QualifiedName(StarAtom(), null, StarAtom(), TagName::Unknown, Namespace::Unknown);
   }
 }

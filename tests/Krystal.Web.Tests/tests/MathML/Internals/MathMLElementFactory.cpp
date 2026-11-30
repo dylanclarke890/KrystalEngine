@@ -17,7 +17,6 @@
 
 namespace krys::web::mathml::tests
 {
-  using html::TagName;
   using style::tests::ResolverFixture;
 
   namespace
@@ -129,15 +128,15 @@ namespace krys::web::mathml::tests
 
   TEST_CASE("ParseTagName: MathML's tag names", "[HTML][TagName]")
   {
-    CHECK(html::ParseTagName(u8"mfrac") == TagName::mfrac);
-    CHECK(html::ParseTagName(u8"mmultiscripts") == TagName::mmultiscripts);
-    CHECK(html::ParseTagName(u8"mprescripts") == TagName::mprescripts);
-    CHECK(html::ParseTagName(u8"munderover") == TagName::munderover);
-    CHECK(html::ParseTagName(u8"annotation") == TagName::annotation);
-    CHECK(html::ParseTagName(u8"annotation-xml") == TagName::annotation_xml);
-    CHECK(html::ParseTagName(u8"none") == TagName::none);
-    CHECK(html::ParseTagName(u8"mtd") == TagName::mtd);
-    CHECK(html::ParseTagName(u8"mfenced") == TagName::Unknown);
-    CHECK(html::ParseTagName(u8"MFRAC") == TagName::Unknown);
+    CHECK(ParseTagName(u8"mfrac") == TagName::mfrac);
+    CHECK(ParseTagName(u8"mmultiscripts") == TagName::mmultiscripts);
+    CHECK(ParseTagName(u8"mprescripts") == TagName::mprescripts);
+    CHECK(ParseTagName(u8"munderover") == TagName::munderover);
+    CHECK(ParseTagName(u8"annotation") == TagName::annotation);
+    CHECK(ParseTagName(u8"annotation-xml") == TagName::annotation_xml);
+    CHECK(ParseTagName(u8"none") == TagName::none);
+    CHECK(ParseTagName(u8"mtd") == TagName::mtd);
+    CHECK(ParseTagName(u8"mfenced") == TagName::Unknown);
+    CHECK(ParseTagName(u8"MFRAC") == TagName::Unknown);
   }
 }

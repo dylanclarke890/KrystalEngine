@@ -65,11 +65,11 @@ namespace krys::web
 
     // Makes the SVG element @p localName, whose tag is @p tagName, in @p document.
     KRYS_NODISCARD Ref<SVGElement> CreateSVGElement(Document &document, utf8_stringview localName,
-                                                    html::TagName tagName) noexcept
+                                                    TagName tagName) noexcept
     {
       auto element = dom::ElementFactory::Create(
         document,
-        QualifiedName(infra::namespaces::SVG, null, DOMStringAtom(localName), tagName, html::Namespace::SVG));
+        QualifiedName(infra::namespaces::SVG, null, DOMStringAtom(localName), tagName, Namespace::SVG));
       return Downcast<SVGElement>(krys::move(element));
     }
 
@@ -282,8 +282,6 @@ namespace krys::web
   {
     KRYS_NODISCARD bool IsDisallowedElement(const SVGElement &element) noexcept
     {
-      using html::TagName;
-
       // Spec: "Any 'svg', 'symbol', 'g', graphics element or other 'use' is potentially a template object
       // that can be re-used (i.e., "instanced") in the SVG document via a 'use' element." "Graphics Element"
       // is defined as 'circle', 'ellipse', 'image', 'line', 'path', 'polygon', 'polyline', 'rect', 'text'
@@ -399,7 +397,6 @@ namespace krys::web
   {
     KRYS_NODISCARD bool IsDirectReference(const SVGElement &element) noexcept
     {
-      using html::TagName;
       switch (element.TagQualifiedName().TagName())
       {
         case TagName::circle:
@@ -695,7 +692,7 @@ namespace krys::web
         // 'use' element except for x, y, width, height and xlink:href are transferred to the generated 'g'
         // element.
 
-        Ref<SVGElement> replacementClone = CreateSVGElement(NodeDocument(), u8"g", html::TagName::g);
+        Ref<SVGElement> replacementClone = CreateSVGElement(NodeDocument(), u8"g", TagName::g);
 
         CloneDataAndChildren(*replacementClone, *originalClone);
 
@@ -734,7 +731,7 @@ namespace krys::web
         // the generated 'svg'. If attributes width and/or height are not specified, the generated
         // 'svg' element will use values of 100% for these attributes.
 
-        Ref<SVGElement> replacementClone = CreateSVGElement(NodeDocument(), u8"svg", html::TagName::svg);
+        Ref<SVGElement> replacementClone = CreateSVGElement(NodeDocument(), u8"svg", TagName::svg);
 
         CloneDataAndChildren(*replacementClone, *originalClone);
 

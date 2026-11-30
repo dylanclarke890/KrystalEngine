@@ -610,7 +610,7 @@ namespace krys::web
       return false;
     }
 
-    if (root->FirstChild() == root->LastChild() && IsHTMLElementOfType(root->FirstChild(), html::TagName::br))
+    if (root->FirstChild() == root->LastChild() && IsHTMLElementOfType(root->FirstChild(), TagName::br))
     {
       // If there is a single child and it could be a placeholder, leave it alone.
       if (root->Renderer() && root->Renderer()->IsRenderBlockFlow())

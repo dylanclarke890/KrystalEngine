@@ -24,13 +24,13 @@ namespace krys::web
     uint64 level = 0;
     switch (TagQualifiedName().TagName())
     {
-      case html::TagName::h1: level = 1; break;
-      case html::TagName::h2: level = 2; break;
-      case html::TagName::h3: level = 3; break;
-      case html::TagName::h4: level = 4; break;
-      case html::TagName::h5: level = 5; break;
-      case html::TagName::h6: level = 6; break;
-      default:                break;
+      case TagName::h1: level = 1; break;
+      case TagName::h2: level = 2; break;
+      case TagName::h3: level = 3; break;
+      case TagName::h4: level = 4; break;
+      case TagName::h5: level = 5; break;
+      case TagName::h6: level = 6; break;
+      default:          break;
     }
 
     // 8. Assert: level is not 0.

@@ -146,7 +146,7 @@ namespace krys::web::style
   void BuilderState::AdjustStyleForInterCharacterRuby() noexcept
   {
     if (!_style.IsInterCharacterRubyPosition() || !GetElement() || !Is<HTMLElement>(*GetElement())
-        || GetElement()->TagQualifiedName().TagName() != html::TagName::rt)
+        || GetElement()->TagQualifiedName().TagName() != TagName::rt)
     {
       return;
     }

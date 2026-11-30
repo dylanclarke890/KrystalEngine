@@ -1832,6 +1832,10 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/CustomElements/ElementInternals.hpp
   include/Krystal.Web/Html/CustomElements/FormAssociatedCustomElement.hpp
   include/Krystal.Web/Html/CustomElements/ValidityStateFlags.hpp
+  include/Krystal.Web/Html/Documents/DOMTreeAccessors.hpp
+  include/Krystal.Web/Html/Documents/DocumentReadyState.hpp
+  include/Krystal.Web/Html/Documents/DocumentVisibilityState.hpp
+  include/Krystal.Web/Html/Documents/RenderBlocking.hpp
   include/Krystal.Web/Html/Events/CommandEvent.hpp
   include/Krystal.Web/Html/Events/FormDataEvent.hpp
   include/Krystal.Web/Html/Events/PageTransitionEvent.hpp
@@ -1840,10 +1844,8 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/Events/SubmitEvent.hpp
   include/Krystal.Web/Html/Events/ToggleEvent.hpp
   include/Krystal.Web/Html/Events/ToggleEventTask.hpp
-  include/Krystal.Web/Html/Elements/Algorithms/DOMTreeAccessors.hpp
   include/Krystal.Web/Html/Elements/Algorithms/ElementTextDirection.hpp
   include/Krystal.Web/Html/Elements/Algorithms/HyperlinkAlgorithms.hpp
-  include/Krystal.Web/Html/Elements/Algorithms/RenderBlocking.hpp
   include/Krystal.Web/Html/Elements/Algorithms/TextDirectionState.hpp
   include/Krystal.Web/Html/Elements/HTMLAnchorElement.hpp
   include/Krystal.Web/Html/Elements/HTMLAreaElement.hpp
@@ -2016,6 +2018,7 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/Parser/CharacterReference.hpp
   include/Krystal.Web/Html/Parser/DocumentParser.hpp
   include/Krystal.Web/Html/Parser/FormattingElementList.hpp
+  include/Krystal.Web/Html/Parser/GetHTMLOptions.hpp
   include/Krystal.Web/Html/Parser/InputStream.hpp
   include/Krystal.Web/Html/Parser/OpenElementStack.hpp
   include/Krystal.Web/Html/Parser/StackItem.hpp
@@ -2029,11 +2032,6 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/Sanitizer/SanitizerConfig.hpp
   include/Krystal.Web/Html/Sanitizer/SanitizerConstants.hpp
   include/Krystal.Web/Html/Sanitizer/SetHTMLOptions.hpp
-  include/Krystal.Web/Html/Types/DocumentReadyState.hpp
-  include/Krystal.Web/Html/Types/DocumentVisibilityState.hpp
-  include/Krystal.Web/Html/Types/GetHTMLOptions.hpp
-  include/Krystal.Web/Html/Types/Namespace.hpp
-  include/Krystal.Web/Html/Types/TagName.hpp
   include/Krystal.Web/Html/Window.hpp
 )
 
@@ -2065,6 +2063,7 @@ set(KRYSTAL_WEB_HTML_SOURCES
   src/Html/CustomElements/CustomStateSet.cpp
   src/Html/CustomElements/ElementInternals.cpp
   src/Html/CustomElements/FormAssociatedCustomElement.cpp
+  src/Html/Documents/RenderBlocking.cpp
   src/Html/Events/CommandEvent.cpp
   src/Html/Events/FormDataEvent.cpp
   src/Html/Events/PageTransitionEvent.cpp
@@ -2075,7 +2074,6 @@ set(KRYSTAL_WEB_HTML_SOURCES
   src/Html/Events/ToggleEventTask.cpp
   src/Html/Elements/Algorithms/ElementTextDirection.cpp
   src/Html/Elements/Algorithms/HyperlinkAlgorithms.cpp
-  src/Html/Elements/Algorithms/RenderBlocking.cpp
   src/Html/Elements/Algorithms/TextDirectionState.cpp
   src/Html/Elements/HTMLAnchorElement.cpp
   src/Html/Elements/HTMLAreaElement.cpp
@@ -2240,6 +2238,7 @@ set(KRYSTAL_WEB_HTML_SOURCES
 set(KRYSTAL_WEB_INFRA_HEADERS
   include/Krystal.Web/Infra/Namespaces.hpp
   include/Krystal.Web/Infra/StringAlgorithms.hpp
+  include/Krystal.Web/Infra/TagName.hpp
 )
 
 set(KRYSTAL_WEB_INPUT_HEADERS

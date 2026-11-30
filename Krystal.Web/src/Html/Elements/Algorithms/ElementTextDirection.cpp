@@ -44,7 +44,7 @@ namespace krys::web::html
 {
   namespace
   {
-    KRYS_NODISCARD bool HasHTMLTagName(const Node &node, html::TagName tagName) noexcept
+    KRYS_NODISCARD bool HasHTMLTagName(const Node &node, TagName tagName) noexcept
     {
       auto *element = DynamicDowncast<HTMLElement>(node);
       return element && element->TagQualifiedName().TagName() == tagName;
@@ -175,8 +175,8 @@ namespace krys::web::html
     /// style or textarea element, or an element whose dir attribute is not in the Undefined state.
     KRYS_NODISCARD bool IsExcludedFromContainedTextAutoDirection(const Node &node) noexcept
     {
-      if (HasHTMLTagName(node, html::TagName::bdi) || HasHTMLTagName(node, html::TagName::script)
-          || HasHTMLTagName(node, html::TagName::style) || HasHTMLTagName(node, html::TagName::textarea))
+      if (HasHTMLTagName(node, TagName::bdi) || HasHTMLTagName(node, TagName::script)
+          || HasHTMLTagName(node, TagName::style) || HasHTMLTagName(node, TagName::textarea))
       {
         return true;
       }

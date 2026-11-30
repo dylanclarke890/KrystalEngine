@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Html/Elements/Algorithms/RenderBlocking.hpp"
+﻿#include "Krystal.Web/Html/Documents/RenderBlocking.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"

@@ -621,7 +621,7 @@ namespace krys::web
   {
     krys_debug_assert(node);
     // FIXME: We should support other elements that can be removed.
-    if (!IsHTMLElementOfType(node, html::TagName::div))
+    if (!IsHTMLElementOfType(node, TagName::div))
     {
       return false;
     }
@@ -1299,7 +1299,7 @@ namespace krys::web
 
     Position pos = visiblePosition.DeepEquivalent().Downstream();
     if (!pos.GetContainerNode() || !Is<Text>(*pos.GetContainerNode())
-        || IsHTMLElementOfType(pos.DeprecatedNode(), html::TagName::br))
+        || IsHTMLElementOfType(pos.DeprecatedNode(), TagName::br))
     {
       return;
     }
@@ -1516,7 +1516,7 @@ namespace krys::web
 
     // We are certain that the position is at a line break, but it may be a br or a preserved newline.
     RefPtr<web::Node> anchorNode = ShareRefPtr(position.AnchorNode());
-    if (IsHTMLElementOfType(anchorNode.get(), html::TagName::br))
+    if (IsHTMLElementOfType(anchorNode.get(), TagName::br))
     {
       RemoveNode(*anchorNode);
       return;
@@ -1617,13 +1617,12 @@ namespace krys::web
     }
     auto newBlock = InsertNewDefaultParagraphElementAt(upstreamStart);
 
-    bool endWasBr =
-      IsHTMLElementOfType(visibleParagraphEnd.DeepEquivalent().DeprecatedNode(), html::TagName::br);
+    bool endWasBr = IsHTMLElementOfType(visibleParagraphEnd.DeepEquivalent().DeprecatedNode(), TagName::br);
 
     MoveParagraphs(visibleParagraphStart, visibleParagraphEnd,
                    VisiblePosition(FirstPositionInNode(newBlock.get())));
 
-    if (newBlock->LastChild() && IsHTMLElementOfType(newBlock->LastChild(), html::TagName::br) && !endWasBr)
+    if (newBlock->LastChild() && IsHTMLElementOfType(newBlock->LastChild(), TagName::br) && !endWasBr)
     {
       RemoveNode(*newBlock->LastChild());
     }
@@ -1757,7 +1756,7 @@ namespace krys::web
       RefPtr<web::Node> node = ShareRefPtr(position.DeprecatedNode());
       krys_debug_assert(node);
       // Normally deletion will leave a br as a placeholder.
-      if (IsHTMLElementOfType(node.get(), html::TagName::br))
+      if (IsHTMLElementOfType(node.get(), TagName::br))
       {
         RemoveNodeAndPruneAncestors(*node);
       }
@@ -2054,8 +2053,8 @@ namespace krys::web
     RefPtr<ContainerNode> listNode = ShareRefPtr(emptyListItem->ParentNode());
     // FIXME: Can't we do something better when the immediate parent wasn't a list node?
     if (!listNode
-        || (!IsHTMLElementOfType(listNode.get(), html::TagName::ul)
-            && !IsHTMLElementOfType(listNode.get(), html::TagName::ol))
+        || (!IsHTMLElementOfType(listNode.get(), TagName::ul)
+            && !IsHTMLElementOfType(listNode.get(), TagName::ol))
         || !listNode->HasEditableStyle() || listNode == emptyListItem->RootEditableElement())
     {
       return {};
@@ -2082,7 +2081,7 @@ namespace krys::web
     RefPtr<Element> newBlock;
     if (RefPtr<ContainerNode> blockEnclosingList = ShareRefPtr(listNode->ParentNode()))
     {
-      if (IsHTMLElementOfType(blockEnclosingList.get(), html::TagName::li))
+      if (IsHTMLElementOfType(blockEnclosingList.get(), TagName::li))
       {
         // listNode is inside another list item
         auto &liElement = Downcast<Element>(*blockEnclosingList);
@@ -2100,8 +2099,8 @@ namespace krys::web
         // If listNode does NOT appear at the end of the outer list item, then behave as if in a regular
         // paragraph.
       }
-      else if (IsHTMLElementOfType(blockEnclosingList.get(), html::TagName::ol)
-               || IsHTMLElementOfType(blockEnclosingList.get(), html::TagName::ul))
+      else if (IsHTMLElementOfType(blockEnclosingList.get(), TagName::ol)
+               || IsHTMLElementOfType(blockEnclosingList.get(), TagName::ul))
       {
         newBlock = CreateHTMLElement(*document, u8"li");
       }

@@ -91,7 +91,6 @@ namespace krys::web
 {
   namespace
   {
-    using html::TagName;
     using infra::StringAlgorithms;
 
     /// @brief @p node's HTML tag name, `Unknown` for anything that isn't an HTML element.

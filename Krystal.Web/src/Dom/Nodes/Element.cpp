@@ -66,9 +66,9 @@
 #include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Interaction/PopoverData.hpp"
 #include "Krystal.Web/Html/Interaction/UserActionElementSet.hpp"
+#include "Krystal.Web/Html/Parser/GetHTMLOptions.hpp"
 #include "Krystal.Web/Html/Sanitizer/HTMLInsertionAlgorithms.hpp"
 #include "Krystal.Web/Html/Sanitizer/SetHTMLOptions.hpp"
-#include "Krystal.Web/Html/Types/GetHTMLOptions.hpp"
 #include "Krystal.Web/Html/Window.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
@@ -1327,11 +1327,11 @@ namespace krys::web
         return false;
       }
       auto tagName = element.TagQualifiedName().TagName();
-      if (tagName == html::TagName::textarea)
+      if (tagName == TagName::textarea)
       {
         return true;
       }
-      if (tagName != html::TagName::input)
+      if (tagName != TagName::input)
       {
         return false;
       }
@@ -1355,11 +1355,11 @@ namespace krys::web
       }
       switch (element.TagQualifiedName().TagName())
       {
-        case html::TagName::select:   return true;
-        case html::TagName::input:
-        case html::TagName::textarea: return false;
+        case TagName::select:   return true;
+        case TagName::input:
+        case TagName::textarea: return false;
         // Whether the element is editable (`contenteditable`).
-        default:                      return css::MatchesReadWritePseudoClass(element);
+        default:                return css::MatchesReadWritePseudoClass(element);
       }
     }
   }

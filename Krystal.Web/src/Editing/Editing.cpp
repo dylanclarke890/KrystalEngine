@@ -71,14 +71,13 @@ namespace krys::web
   {
     KRYS_NODISCARD bool IsHTMLBodyElement(const Node *node) noexcept
     {
-      return IsHTMLElementOfType(node, html::TagName::body);
+      return IsHTMLElementOfType(node, TagName::body);
     }
   }
 
   bool CanHaveChildrenForEditing(const Node &node) noexcept
   {
-    return !Is<Text>(node) && !IsHTMLElementOfType(&node, html::TagName::picture)
-           && node.CanContainRangeEndPoint();
+    return !Is<Text>(node) && !IsHTMLElementOfType(&node, TagName::picture) && node.CanContainRangeEndPoint();
   }
 
   // Atomic means that the node has no children, or has children which are ignored for the purposes of
@@ -600,8 +599,8 @@ namespace krys::web
   bool IsListHTMLElement(Node *node) noexcept
   {
     return node
-           && (IsHTMLElementOfType(node, html::TagName::ul) || IsHTMLElementOfType(node, html::TagName::ol)
-               || IsHTMLElementOfType(node, html::TagName::dl));
+           && (IsHTMLElementOfType(node, TagName::ul) || IsHTMLElementOfType(node, TagName::ol)
+               || IsHTMLElementOfType(node, TagName::dl));
   }
 
   bool IsListItem(const Node &node) noexcept
@@ -762,7 +761,7 @@ namespace krys::web
     auto *renderer = node.Renderer();
     if (!renderer)
     {
-      return IsHTMLElementOfType(&node, html::TagName::td) || IsHTMLElementOfType(&node, html::TagName::th);
+      return IsHTMLElementOfType(&node, TagName::td) || IsHTMLElementOfType(&node, TagName::th);
     }
     return renderer->IsRenderTableCell();
   }
@@ -869,11 +868,11 @@ namespace krys::web
       return renderer->CaretMinOffset();
     }
 
-    if (IsHTMLElementOfType(&node, html::TagName::picture))
+    if (IsHTMLElementOfType(&node, TagName::picture))
     {
       for (auto *child = node.FirstChild(); child; child = child->NextSibling())
       {
-        if (IsHTMLElementOfType(child, html::TagName::img))
+        if (IsHTMLElementOfType(child, TagName::img))
         {
           return static_cast<int32>(dom::TreeQueries::Index(*child));
         }
@@ -910,8 +909,7 @@ namespace krys::web
       return false;
     }
 
-    if (IsHTMLElementOfType(position.AnchorNode(), html::TagName::br)
-        && position.AtFirstEditingPositionForNode())
+    if (IsHTMLElementOfType(position.AnchorNode(), TagName::br) && position.AtFirstEditingPositionForNode())
     {
       return true;
     }
@@ -1214,7 +1212,7 @@ namespace krys::web
 
 #pragma region Elements editing makes
 
-  bool IsHTMLElementOfType(const Node *node, html::TagName tagName) noexcept
+  bool IsHTMLElementOfType(const Node *node, TagName tagName) noexcept
   {
     auto *element = DynamicDowncast<HTMLElement>(node);
     return element && element->TagQualifiedName().TagName() == tagName;
@@ -1323,7 +1321,7 @@ namespace krys::web
 
   Element *TabSpanNode(Node *node) noexcept
   {
-    if (IsHTMLElementOfType(node, html::TagName::span))
+    if (IsHTMLElementOfType(node, TagName::span))
     {
       auto &span = Downcast<Element>(*node);
       if (span.GetAttribute(u8"class") == DOMString(AppleTabSpanClass))
@@ -1350,8 +1348,7 @@ namespace krys::web
 
     for (auto *ancestor = node->ParentNode(); ancestor; ancestor = ancestor->ParentNode())
     {
-      if (IsHTMLElementOfType(ancestor, html::TagName::ul)
-          || IsHTMLElementOfType(ancestor, html::TagName::ol))
+      if (IsHTMLElementOfType(ancestor, TagName::ul) || IsHTMLElementOfType(ancestor, TagName::ol))
       {
         return ShareRefPtr(&Downcast<Element>(*ancestor));
       }
@@ -1378,7 +1375,7 @@ namespace krys::web
     // FIXME: This function is inappropriately named since it starts with node instead of node->ParentNode()
     for (auto *n = node; n && n->ParentNode(); n = n->ParentNode())
     {
-      if (IsHTMLElementOfType(n, html::TagName::li) || (IsListHTMLElement(n->ParentNode()) && n != root))
+      if (IsHTMLElementOfType(n, TagName::li) || (IsListHTMLElement(n->ParentNode()) && n != root))
       {
         return ShareRefPtr(n);
       }
@@ -1458,7 +1455,7 @@ namespace krys::web
     return nullptr;
   }
 
-  Element *EnclosingElementWithTag(const Position &position, html::TagName tagName) noexcept
+  Element *EnclosingElementWithTag(const Position &position, TagName tagName) noexcept
   {
     auto root = HighestEditableRoot(position);
     for (auto *node = position.DeprecatedNode(); node; node = node->ParentNode())
@@ -1486,7 +1483,6 @@ namespace krys::web
 
   bool IsNonTableCellHTMLBlockElement(const Node *node) noexcept
   {
-    using html::TagName;
     for (auto tagName : {TagName::listing, TagName::ol, TagName::pre, TagName::table, TagName::ul,
                          TagName::xmp, TagName::h1, TagName::h2, TagName::h3, TagName::h4, TagName::h5})
     {

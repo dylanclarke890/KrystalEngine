@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Html/Elements/Algorithms/RenderBlocking.hpp"
+﻿#include "Krystal.Web/Html/Documents/RenderBlocking.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"

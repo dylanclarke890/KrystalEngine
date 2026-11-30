@@ -566,7 +566,7 @@ namespace krys::web
 
   public:
     /// @brief Whether the element is the HTML element named by @p name.
-    KRYS_NODISCARD bool HasTagName(html::TagName name) const noexcept
+    KRYS_NODISCARD bool HasTagName(web::TagName name) const noexcept
     {
       return TagQualifiedName().TagName() == name;
     }

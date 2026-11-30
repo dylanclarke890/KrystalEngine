@@ -50,7 +50,7 @@ namespace krys::web
   {
     KRYS_NODISCARD bool IsTableRow(const web::Node &node) noexcept
     {
-      return IsHTMLElementOfType(&node, html::TagName::tr);
+      return IsHTMLElementOfType(&node, TagName::tr);
     }
 
     KRYS_NODISCARD bool IsTableCellEmpty(web::Node &cell) noexcept
@@ -294,11 +294,11 @@ namespace krys::web
     // For HRs, we'll get a position at (HR,1) when hitting delete from the beginning of the previous line, or
     // (HR,0) when forward deleting, but in these cases, we want to delete it, so manually expand the
     // selection
-    if (IsHTMLElementOfType(start.DeprecatedNode(), html::TagName::hr))
+    if (IsHTMLElementOfType(start.DeprecatedNode(), TagName::hr))
     {
       start = PositionBeforeNode(start.DeprecatedNode());
     }
-    else if (IsHTMLElementOfType(end.DeprecatedNode(), html::TagName::hr))
+    else if (IsHTMLElementOfType(end.DeprecatedNode(), TagName::hr))
     {
       end = PositionAfterNode(end.DeprecatedNode());
     }
@@ -585,8 +585,8 @@ namespace krys::web
     }
 
     auto *startNode = _selectionToDelete.Start().DeprecatedNode();
-    if (!Is<Text>(*startNode) && !IsHTMLElementOfType(startNode, html::TagName::img)
-        && !IsHTMLElementOfType(startNode, html::TagName::br))
+    if (!Is<Text>(*startNode) && !IsHTMLElementOfType(startNode, TagName::img)
+        && !IsHTMLElementOfType(startNode, TagName::br))
     {
       return;
     }
@@ -610,14 +610,14 @@ namespace krys::web
     }
 
     // Check for special-case where the selection contains only a BR on a line by itself after another BR.
-    bool upstreamStartIsBR = IsHTMLElementOfType(nodeAfterUpstreamStart.get(), html::TagName::br);
-    bool downstreamStartIsBR = IsHTMLElementOfType(nodeAfterDownstreamStart.get(), html::TagName::br);
+    bool upstreamStartIsBR = IsHTMLElementOfType(nodeAfterUpstreamStart.get(), TagName::br);
+    bool downstreamStartIsBR = IsHTMLElementOfType(nodeAfterDownstreamStart.get(), TagName::br);
     // We should consider that the BR is on a line by itself also when we have <br><br>. This test should be
     // true only when the two elements are siblings and should be false in a case like <div><br></div><br>.
     bool isBROnLineByItself =
       upstreamStartIsBR && downstreamStartIsBR
       && ((nodeAfterDownstreamStart == nodeAfterUpstreamEnd)
-          || (nodeAfterUpstreamEnd && IsHTMLElementOfType(nodeAfterUpstreamEnd.get(), html::TagName::br)
+          || (nodeAfterUpstreamEnd && IsHTMLElementOfType(nodeAfterUpstreamEnd.get(), TagName::br)
               && nodeAfterUpstreamEnd == nodeAfterUpstreamStart->NextSibling()));
 
     if (isBROnLineByItself)
@@ -631,7 +631,7 @@ namespace krys::web
     if (upstreamStartIsBR && downstreamStartIsBR
         && !(IsStartOfBlock(PositionBeforeNode(nodeAfterUpstreamStart.get()))
              && IsEndOfBlock(PositionAfterNode(nodeAfterDownstreamStart.get())))
-        && (!nodeAfterUpstreamEnd || IsHTMLElementOfType(nodeAfterUpstreamEnd.get(), html::TagName::br)
+        && (!nodeAfterUpstreamEnd || IsHTMLElementOfType(nodeAfterUpstreamEnd.get(), TagName::br)
             || nodeAfterUpstreamStart != nodeAfterUpstreamEnd->PreviousSibling()))
     {
       _startsAtEmptyLine = true;
@@ -733,7 +733,8 @@ namespace krys::web
           child = ShareRefPtr(TreeQueries::Next(*child, &*protectedNode));
           continue;
         }
-        RefPtr<web::Node> nextChild = ShareRefPtr(TreeTraversal::NextSkippingChildren(*child, &*protectedNode));
+        RefPtr<web::Node> nextChild =
+          ShareRefPtr(TreeTraversal::NextSkippingChildren(*child, &*protectedNode));
         RemoveNodeUpdatingStates(*child, shouldAssumeContentIsAlwaysEditable);
         child = krys::move(nextChild);
       }
@@ -781,7 +782,7 @@ namespace krys::web
     {
       auto &node = *nodes;
       auto shouldMove =
-        IsHTMLElementOfType(&node, html::TagName::link) || IsHTMLElementOfType(&node, html::TagName::style);
+        IsHTMLElementOfType(&node, TagName::link) || IsHTMLElementOfType(&node, TagName::style);
       if (shouldMove)
       {
         nodes.AdvanceSkippingChildren();
@@ -818,7 +819,7 @@ namespace krys::web
 
     // Never remove the start block unless it's a table, in which case we won't merge content in.
     if (startNode == _startBlock && !startOffset && CanHaveChildrenForEditing(*startNode)
-        && !IsHTMLElementOfType(startNode.get(), html::TagName::table))
+        && !IsHTMLElementOfType(startNode.get(), TagName::table))
     {
       startOffset = 0;
       startNode = ShareRefPtr(TreeQueries::Next(*startNode));
@@ -1133,8 +1134,7 @@ namespace krys::web
     if (!_startsAtEmptyLine && IsStartOfParagraph(mergeDestination)
         && startOfParagraphToMove.AbsoluteCaretBounds().X() > mergeDestination.AbsoluteCaretBounds().X())
     {
-      if (IsHTMLElementOfType(mergeDestination.DeepEquivalent().Downstream().DeprecatedNode(),
-                              html::TagName::br))
+      if (IsHTMLElementOfType(mergeDestination.DeepEquivalent().Downstream().DeprecatedNode(), TagName::br))
       {
         RefPtr<web::Node> nodeToRemove =
           ShareRefPtr(mergeDestination.DeepEquivalent().Downstream().DeprecatedNode());

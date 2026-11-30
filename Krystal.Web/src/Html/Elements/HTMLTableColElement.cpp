@@ -137,7 +137,7 @@ namespace krys::web
 
   const css::MutableStyleProperties *HTMLTableColElement::AdditionalPresentationalHintStyle() const noexcept
   {
-    if (TagQualifiedName().TagName() != html::TagName::colgroup)
+    if (TagQualifiedName().TagName() != TagName::colgroup)
     {
       return nullptr;
     }

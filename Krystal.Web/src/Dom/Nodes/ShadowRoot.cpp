@@ -44,9 +44,9 @@
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
+#include "Krystal.Web/Html/Parser/GetHTMLOptions.hpp"
 #include "Krystal.Web/Html/Sanitizer/HTMLInsertionAlgorithms.hpp"
 #include "Krystal.Web/Html/Sanitizer/SetHTMLOptions.hpp"
-#include "Krystal.Web/Html/Types/GetHTMLOptions.hpp"
 #include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web

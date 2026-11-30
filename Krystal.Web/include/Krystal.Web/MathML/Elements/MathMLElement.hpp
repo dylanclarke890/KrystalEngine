@@ -79,7 +79,7 @@ namespace krys::web
       return _interface;
     }
 
-    KRYS_NODISCARD bool HasTagName(html::TagName name) const noexcept
+    KRYS_NODISCARD bool HasTagName(web::TagName name) const noexcept
     {
       return TagQualifiedName().TagName() == name;
     }

@@ -78,7 +78,7 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD bool HasTagName(const Node &node, html::TagName tagName) noexcept
+    KRYS_NODISCARD bool HasTagName(const Node &node, TagName tagName) noexcept
     {
       return IsHTMLElementOfType(&node, tagName);
     }
@@ -286,7 +286,7 @@ namespace krys::web
           return;
         }
 
-        if (_highestNodeToBeSerialized && HasTagName(*_highestNodeToBeSerialized, html::TagName::body))
+        if (_highestNodeToBeSerialized && HasTagName(*_highestNodeToBeSerialized, TagName::body))
         {
           return;
         }
@@ -490,7 +490,7 @@ namespace krys::web
 
     void StyledMarkupAccumulator::AppendText(utf8_string &out, const Text &text) noexcept
     {
-      const bool parentIsTextarea = IsHTMLElementOfType(text.ParentElement(), html::TagName::textarea);
+      const bool parentIsTextarea = IsHTMLElementOfType(text.ParentElement(), TagName::textarea);
       const bool wrappingSpan = ShouldApplyWrappingStyle(text) && !parentIsTextarea;
       if (wrappingSpan)
       {
@@ -539,7 +539,7 @@ namespace krys::web
       else
       {
         const bool useRenderedText =
-          !EnclosingElementWithTag(FirstPositionInNode(const_cast<Text *>(&text)), html::TagName::select);
+          !EnclosingElementWithTag(FirstPositionInNode(const_cast<Text *>(&text)), TagName::select);
         utf8_string content =
           useRenderedText ? RenderedTextRespectingRange(text) : TextContentRespectingRange(text);
         utf8_string buffer;
@@ -802,7 +802,7 @@ namespace krys::web
         auto *element = DynamicDowncast<Element>(node);
         bool isDisplayContents = element && element->HasDisplayContents();
         if (!node.Renderer() && !isDisplayContents
-            && !EnclosingElementWithTag(FirstPositionInOrBeforeNode(&node), html::TagName::select))
+            && !EnclosingElementWithTag(FirstPositionInOrBeforeNode(&node), TagName::select))
         {
           return false;
         }
@@ -953,7 +953,7 @@ namespace krys::web
         StartAppendingNode(*commentNode);
         return true;
       }
-      if (HasTagName(node, html::TagName::style))
+      if (HasTagName(node, TagName::style))
       {
         auto *textChild = DynamicDowncast<Text>(node.FirstChild());
         if (!textChild)
@@ -996,11 +996,10 @@ namespace krys::web
         return nullptr;
       }
 
-      if (HasTagName(*commonAncestorBlock, html::TagName::tbody)
-          || HasTagName(*commonAncestorBlock, html::TagName::tr))
+      if (HasTagName(*commonAncestorBlock, TagName::tbody) || HasTagName(*commonAncestorBlock, TagName::tr))
       {
         ContainerNode *table = commonAncestorBlock->ParentNode();
-        while (table && !HasTagName(*table, html::TagName::table))
+        while (table && !HasTagName(*table, TagName::table))
         {
           table = table->ParentNode();
         }
@@ -1030,7 +1029,7 @@ namespace krys::web
       // Add an interchange newline if a paragraph break is selected and a br won't already be added to the
       // markup to represent it.
       return IsEndOfParagraph(v) && IsStartOfParagraph(next)
-             && !(HasTagName(*upstreamNode, html::TagName::br) && upstreamNode == downstreamNode);
+             && !(HasTagName(*upstreamNode, TagName::br) && upstreamNode == downstreamNode);
     }
 
     KRYS_NODISCARD RefPtr<EditingStyle> StyleFromMatchedRulesAndInlineDecl(Node &node) noexcept
@@ -1048,10 +1047,9 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsElementPresentational(const Node &node) noexcept
     {
-      return HasTagName(node, html::TagName::u) || HasTagName(node, html::TagName::s)
-             || HasTagName(node, html::TagName::strike) || HasTagName(node, html::TagName::i)
-             || HasTagName(node, html::TagName::em) || HasTagName(node, html::TagName::b)
-             || HasTagName(node, html::TagName::strong);
+      return HasTagName(node, TagName::u) || HasTagName(node, TagName::s) || HasTagName(node, TagName::strike)
+             || HasTagName(node, TagName::i) || HasTagName(node, TagName::em) || HasTagName(node, TagName::b)
+             || HasTagName(node, TagName::strong);
     }
 
     KRYS_NODISCARD RefPtr<Node> HighestAncestorToWrapMarkup(const Position &start, const Position &end,
@@ -1109,14 +1107,14 @@ namespace krys::web
 
       if (auto *enclosingAnchor = EnclosingElementWithTag(
             FirstPositionInNode(specialCommonAncestor ? specialCommonAncestor.get() : &commonAncestor),
-            html::TagName::a))
+            TagName::a))
       {
         specialCommonAncestor = ShareRefPtr<Node>(enclosingAnchor);
       }
 
       if (auto *enclosingPicture = EnclosingElementWithTag(
             FirstPositionInNode(specialCommonAncestor ? specialCommonAncestor.get() : &commonAncestor),
-            html::TagName::picture))
+            TagName::picture))
       {
         specialCommonAncestor = ShareRefPtr<Node>(enclosingPicture);
       }
@@ -1161,7 +1159,7 @@ namespace krys::web
       VisiblePosition visibleEnd {end};
 
       RefPtr<Element> body =
-        ShareRefPtr(EnclosingElementWithTag(FirstPositionInNode(commonAncestor.get()), html::TagName::body));
+        ShareRefPtr(EnclosingElementWithTag(FirstPositionInNode(commonAncestor.get()), TagName::body));
       RefPtr<Element> fullySelectedRoot;
       // FIXME: Do this for all fully selected blocks, not just the body.
       if (body && VisiblePosition(FirstPositionInNode(body.get())) == visibleStart
@@ -1181,7 +1179,7 @@ namespace krys::web
 
       Position adjustedStart = start;
 
-      if (auto *pictureElement = EnclosingElementWithTag(adjustedStart, html::TagName::picture))
+      if (auto *pictureElement = EnclosingElementWithTag(adjustedStart, TagName::picture))
       {
         adjustedStart = FirstPositionInNode(pictureElement);
       }
@@ -1367,14 +1365,14 @@ namespace krys::web
         {
           continue;
         }
-        if (HasTagName(*element, html::TagName::html))
+        if (HasTagName(*element, TagName::html))
         {
           toRemove.push_back(ShareRef<Element>(*element));
           auto nested = CollectElementsToRemoveFromFragment(*element);
           (void)nested;
           continue;
         }
-        if (HasTagName(*element, html::TagName::head) || HasTagName(*element, html::TagName::body))
+        if (HasTagName(*element, TagName::head) || HasTagName(*element, TagName::body))
         {
           toRemove.push_back(ShareRef<Element>(*element));
         }
@@ -1690,7 +1688,7 @@ namespace krys::web
   bool IsPlainTextMarkup(Node *node) noexcept
   {
     krys_debug_assert(node);
-    if (!HasTagName(*node, html::TagName::div) || Downcast<Element>(*node).HasAttributes())
+    if (!HasTagName(*node, TagName::div) || Downcast<Element>(*node).HasAttributes())
     {
       return false;
     }
@@ -1762,8 +1760,8 @@ namespace krys::web
     // Break string into paragraphs. Extra line breaks turn into empty paragraphs.
     auto start = CreateDeprecatedLegacyPosition(context.Start);
     auto block = EnclosingBlock(start.FirstNode());
-    bool useClonesOfEnclosingBlock = block && !HasTagName(*block, html::TagName::body)
-                                     && !HasTagName(*block, html::TagName::html)
+    bool useClonesOfEnclosingBlock = block && !HasTagName(*block, TagName::body)
+                                     && !HasTagName(*block, TagName::html)
                                      // Avoid using table as paragraphs due to its special treatment in
                                      // Position::upstream/downstream.
                                      && !IsRenderedTable(block.get())

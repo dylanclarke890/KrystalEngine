@@ -32,7 +32,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Web/Accessibility/AXObject.hpp"
-#include "Krystal.Web/Html/Types/TagName.hpp"
+#include "Krystal.Web/Infra/TagName.hpp"
 
 namespace krys::web
 {
@@ -331,7 +331,7 @@ namespace krys::web
 
     KRYS_NODISCARD AXRole RemapAriaRoleDueToParent(AXRole role) const noexcept;
 
-    KRYS_NODISCARD bool IsDescendantOfElementType(Span<const html::TagName> tagNames) const noexcept;
+    KRYS_NODISCARD bool IsDescendantOfElementType(Span<const TagName> tagNames) const noexcept;
 
     KRYS_NODISCARD Maybe<AXOrientation> OrientationFromARIA() const noexcept;
 

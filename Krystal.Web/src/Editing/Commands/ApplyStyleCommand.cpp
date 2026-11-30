@@ -84,7 +84,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsSpanWithoutAttributesOrUnstyledStyleSpan(const Element &element) noexcept
     {
-      return IsHTMLElementOfType(&element, html::TagName::span)
+      return IsHTMLElementOfType(&element, TagName::span)
              && HasNoAttributeOrOnlyStyleAttribute(Downcast<StyledElement>(element),
                                                    StyleAttributeShouldBeEmpty);
     }
@@ -202,7 +202,7 @@ namespace krys::web
 
   bool IsStyleSpanOrSpanWithOnlyStyleAttribute(const Element &element) noexcept
   {
-    return IsHTMLElementOfType(&element, html::TagName::span)
+    return IsHTMLElementOfType(&element, TagName::span)
            && HasNoAttributeOrOnlyStyleAttribute(Downcast<StyledElement>(element),
                                                  AllowNonEmptyStyleAttribute);
   }
@@ -210,7 +210,7 @@ namespace krys::web
   bool IsEmptyFontTag(const Element *element,
                       ShouldStyleAttributeBeEmpty shouldStyleAttributeBeEmpty) noexcept
   {
-    return IsHTMLElementOfType(element, html::TagName::font)
+    return IsHTMLElementOfType(element, TagName::font)
            && HasNoAttributeOrOnlyStyleAttribute(Downcast<StyledElement>(*element),
                                                  shouldStyleAttributeBeEmpty);
   }
@@ -787,7 +787,7 @@ namespace krys::web
     // FIXME: Callers should perform this operation on a Range that includes the br
     // if they want style applied to the empty line.
     // FIXME: Should this be using startNode instead of start.deprecatedNode()?
-    if (start == end && IsHTMLElementOfType(start.DeprecatedNode(), html::TagName::br))
+    if (start == end && IsHTMLElementOfType(start.DeprecatedNode(), TagName::br))
     {
       pastEndNode = ShareRefPtr(TreeQueries::Next(*start.DeprecatedNode()));
     }
@@ -877,7 +877,7 @@ namespace krys::web
       auto runEnd = node;
       RefPtr<web::Node> sibling = ShareRefPtr(node->NextSibling());
       while (sibling && sibling != pastEndNode && !sibling->Contains(pastEndNode)
-             && (!IsBlock(*sibling) || IsHTMLElementOfType(sibling.get(), html::TagName::br))
+             && (!IsBlock(*sibling) || IsHTMLElementOfType(sibling.get(), TagName::br))
              && !ContainsNonEditableRegion(*sibling))
       {
         runEnd = sibling;
@@ -1172,7 +1172,7 @@ namespace krys::web
   {
     node.NodeDocument().UpdateStyleIfNeeded();
 
-    if (!style || style->IsEmpty() || !node.Renderer() || IsHTMLElementOfType(&node, html::TagName::iframe))
+    if (!style || style->IsEmpty() || !node.Renderer() || IsHTMLElementOfType(&node, TagName::iframe))
     {
       return;
     }
@@ -1579,7 +1579,7 @@ namespace krys::web
       endNode = ShareRefPtr(end.DeprecatedNode()->ParentNode());
     }
 
-    if (IsHTMLElementOfType(endNode.get(), html::TagName::br))
+    if (IsHTMLElementOfType(endNode.get(), TagName::br))
     {
       return false;
     }

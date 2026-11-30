@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Html/Types/TagName.hpp"
+#include "Krystal.Web/Infra/TagName.hpp"
 
 namespace krys::web
 {
@@ -14,7 +14,6 @@ namespace krys::web
   {
   public:
     /// @brief The element for @p elementName, or null if SVG has no such element.
-    KRYS_NODISCARD static RefPtr<SVGElement> TryCreate(Document &document,
-                                                       html::TagName elementName) noexcept;
+    KRYS_NODISCARD static RefPtr<SVGElement> TryCreate(Document &document, TagName elementName) noexcept;
   };
 }

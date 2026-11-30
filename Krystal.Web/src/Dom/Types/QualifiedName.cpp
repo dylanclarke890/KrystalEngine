@@ -5,8 +5,8 @@
 namespace krys::web
 {
   QualifiedNameStorage::QualifiedNameStorage(DOMStringAtom namespaceURI, DOMStringAtom prefix,
-                                             DOMStringAtom localName, html::TagName tagName,
-                                             html::Namespace tagNamespace) noexcept
+                                             DOMStringAtom localName, TagName tagName,
+                                             Namespace tagNamespace) noexcept
       : _namespaceURI(krys::move(namespaceURI)), _namespacePrefix(krys::move(prefix)),
         _localName(krys::move(localName)), _tagName(tagName), _namespace(tagNamespace)
   {
@@ -32,7 +32,7 @@ namespace krys::web
   }
 
   QualifiedName::QualifiedName(DOMStringAtom namespaceURI, DOMStringAtom prefix, DOMStringAtom localName,
-                               html::TagName tagName, html::Namespace tagNamespace) noexcept
+                               web::TagName tagName, web::Namespace tagNamespace) noexcept
       : _storage(dom::QualifiedNameCache::ThreadLocalCache().GetOrAdd(
           krys::move(namespaceURI), krys::move(prefix), krys::move(localName), tagName, tagNamespace))
   {
