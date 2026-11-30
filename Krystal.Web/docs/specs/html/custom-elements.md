@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 4.13 Custom elements
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 28 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html custom-elements` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 28 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html custom-elements` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -74,9 +74,10 @@ Status: reviewed (2026-11-01)
 
 #### [4.13.4 The CustomElementRegistry interface](https://html.spec.whatwg.org/multipage/custom-elements.html#custom-elements-api)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `CustomElementRegistry`; `define()` takes a factory rather than a constructor, and `whenDefined()` a callback rather than returning a promise. `Window.customElements` is `Window::CustomElements`.
 > Fixed: `upgrade()` upgraded elements of other registries.
+> initialize() clears the keep custom element registry null flag.
 <!-- definitions: active-custom-element-constructor-map is-scoped scoped-document-set custom-element-definition-set element-definition-is-running when-defined-promise-map element-definition -->
 
 - [x] [Window.customElements](https://html.spec.whatwg.org/multipage/custom-elements.html#dom-window-customelements) — The Window customElements getter steps are:
@@ -161,8 +162,7 @@ Status: outdated (reviewed 2026-11-01)
     - 1b. If candidate's custom element registry is not this, then continue.
     - 1c. Try to upgrade candidate.
 
-- [ ] [CustomElementRegistry.initialize(root)](https://html.spec.whatwg.org/multipage/custom-elements.html#dom-customelementregistry-initialize) — The initialize(root) method steps are:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [CustomElementRegistry.initialize(root)](https://html.spec.whatwg.org/multipage/custom-elements.html#dom-customelementregistry-initialize) — The initialize(root) method steps are:
   - 1. If this's is scoped is false and either root is a Document node or root's node document's custom element registry is not this, then throw a "NotSupportedError" DOMException.
   - 2. If root is a Document node whose custom element registry is null, then set root's custom element registry to this.
   - 3. Otherwise, if root is a ShadowRoot node whose custom element registry is null, then set root's custom element registry to this.
@@ -177,11 +177,10 @@ Status: outdated (reviewed 2026-11-01)
 
 #### [4.13.5 Upgrades](https://html.spec.whatwg.org/multipage/custom-elements.html#upgrades)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `CustomElementInterface::UpgradeElement` and `CustomElementReactionQueue::TryToUpgradeElement`; there's no construction stack or active constructor map, as the factory is given the element.
 
-- [ ] [upgrade an element](https://html.spec.whatwg.org/multipage/custom-elements.html#concept-upgrade-an-element) — To upgrade an element, given as input a custom element definition definition and an element element, run the following steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [upgrade an element](https://html.spec.whatwg.org/multipage/custom-elements.html#concept-upgrade-an-element) — To upgrade an element, given as input a custom element definition definition and an element element, run the following steps:
   - 1. If element's custom element state is not "undefined" or "uncustomized", then return.
   - 2. Set element's custom element definition to definition.
   - 3. Set element's custom element state to "failed".

@@ -4,10 +4,15 @@
 #include "Krystal.Web/Dom/Nodes/Algorithms/NodeAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
 #include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
+#include "Krystal.Web/Html/Elements/HTMLEmbedElement.hpp"
+#include "Krystal.Web/Html/Elements/HTMLIFrameElement.hpp"
+#include "Krystal.Web/Html/Elements/HTMLObjectElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
+#include "Krystal.Web/Html/Elements/HTMLScriptElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSelectedContentElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/Svg/Elements/SVGScriptElement.hpp"
 
 namespace krys::web::html
 {
@@ -15,16 +20,19 @@ namespace krys::web::html
 
   void FormControlAlgorithms::UpdateDescendantSelectedContents(HTMLSelectElement &select) noexcept
   {
+    // 1. Set select's pending selectedcontent update to false.
+    select.SetPendingSelectedContentUpdate(false);
+
     // Each of the algorithms that update these also clones the selected option into the select button.
     select.CloneSelectedOptionIntoSelectButton();
 
-    // 1. If select has the multiple attribute, then return.
+    // 2. If select has the multiple attribute, then return.
     if (select.HasAttribute(u8"multiple"))
     {
       return;
     }
 
-    // 2. Let descendantSelectedcontents be a list of select's descendants, in tree order, that are
+    // 3. Let descendantSelectedcontents be a list of select's descendants, in tree order, that are
     //    selectedcontent elements whose disabled is false.
     List<Ref<HTMLSelectedContentElement>> descendantSelectedcontents;
     for (auto &descendant : dom::DescendantRange(select))
@@ -36,7 +44,7 @@ namespace krys::web::html
       }
     }
 
-    // 3. For each selectedcontent of descendantSelectedcontents: update a selectedcontent given select and
+    // 4. For each selectedcontent of descendantSelectedcontents: update a selectedcontent given select and
     //    selectedcontent.
     for (auto &selectedcontent : descendantSelectedcontents)
     {
@@ -86,7 +94,29 @@ namespace krys::web::html
       (void)documentFragment->AppendChild(*childClone.Value());
     }
 
-    // 3. Replace all with documentFragment within selectedcontent.
+    // 3. Let removedElements be all elements that are shadow-including descendants of documentFragment and
+    //    are script, SVG script, frame, iframe, embed, or object elements, in shadow-including tree order.
+    List<Ref<Element>> removedElements;
+    for (auto &descendant : dom::ShadowIncludingDescendantRange(*documentFragment))
+    {
+      auto *htmlElement = DynamicDowncast<HTMLElement>(descendant);
+      if (Is<SVGScriptElement>(descendant)
+          || (htmlElement
+              && (Is<HTMLScriptElement>(*htmlElement) || htmlElement->LocalName() == u8"frame"
+                  || Is<HTMLIFrameElement>(*htmlElement) || Is<HTMLEmbedElement>(*htmlElement)
+                  || Is<HTMLObjectElement>(*htmlElement))))
+      {
+        removedElements.push_back(ShareRef(Downcast<Element>(descendant)));
+      }
+    }
+
+    // 4. For each element element of removedElements: remove element.
+    for (auto &element : removedElements)
+    {
+      (void)dom::MutationAlgorithms::Remove(*element);
+    }
+
+    // 5. Replace all with documentFragment within selectedcontent.
     (void)dom::MutationAlgorithms::ReplaceAll(documentFragment.get(), selectedcontent);
   }
 
@@ -98,27 +128,31 @@ namespace krys::web::html
 
   void FormControlAlgorithms::QueueUpdateDescendantSelectedContents(HTMLSelectElement &select) noexcept
   {
-    EventLoop::Current().QueueMicrotask([select = ShareRef(select)]
-                                        { UpdateDescendantSelectedContents(*select); });
-  }
-
-#pragma endregion
-
-#pragma region HTMLOptionElement
-
-  void FormControlAlgorithms::UpdateDescendantSelectedContentsForOption(HTMLOptionElement &option) noexcept
-  {
-    // 1. Let select be option's cached nearest ancestor select element.
-    RefPtr<HTMLSelectElement> select = ShareRefPtr(option.OwnerSelectElement());
-
-    // 2. If select is null or option's selectedness is false, then return.
-    if (!select || !option.Selected())
+    // 1. If select's pending selectedcontent update is true or select has no descendant selectedcontent
+    //    elements, then return.
+    auto descendants = dom::DescendantRange(select);
+    if (select.PendingSelectedContentUpdate()
+        || dom::FirstOfType<HTMLSelectedContentElement>(descendants) == descendants.end())
     {
       return;
     }
 
-    // 3. Update a select's descendant selectedcontent elements given select.
-    UpdateDescendantSelectedContents(*select);
+    // 2. Set select's pending selectedcontent update to true.
+    select.SetPendingSelectedContentUpdate(true);
+
+    // 3. Queue a microtask to run these steps:
+    EventLoop::Current().QueueMicrotask(
+      [select = ShareRef(select)]
+      {
+        // 3a. If select's pending selectedcontent update is false, then return.
+        if (!select->PendingSelectedContentUpdate())
+        {
+          return;
+        }
+
+        // 3b. Update a select's descendant selectedcontent elements given select.
+        UpdateDescendantSelectedContents(*select);
+      });
   }
 
 #pragma endregion

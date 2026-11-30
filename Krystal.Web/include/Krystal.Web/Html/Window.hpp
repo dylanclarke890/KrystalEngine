@@ -92,8 +92,10 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/interaction.html#last-activation-timestamp
     DOMHighResTimeStamp _lastActivationTimestamp;
     /// @brief Consumed by close watchers, so a page can't block closing without the user's activation.
-    /// @see https://html.spec.whatwg.org/#last-history-action-activation-timestamp
-    DOMHighResTimeStamp _lastHistoryActionActivationTimestamp;
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#has-history-action-activation
+    bool _hasHistoryActionActivation {false};
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#has-sticky-activation
+    bool _hasStickyActivation {false};
 
     explicit Window(web::Document &document) noexcept;
 

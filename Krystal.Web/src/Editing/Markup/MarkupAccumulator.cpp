@@ -39,6 +39,8 @@
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Html/Algorithms/CustomElementAlgorithms.hpp"
+#include "Krystal.Web/Html/CustomElement/CustomElementRegistry.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTemplateElement.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
@@ -813,6 +815,22 @@ namespace krys::web
       result.append(u8" is=\"");
       AppendAttributeValue(result, element.IsValue().View());
       result.push_back(u8'"');
+    }
+
+    // If all of the following are true: current node's namespace is the HTML namespace; current node does not
+    // have a customelementregistry attribute in no namespace in its attribute list; current node's custom
+    // element registry is not the result of getting the inherited custom element registry given current
+    // node; and current node's custom element registry is null or its is scoped is true, then append
+    // " customelementregistry=\"\"".
+    if (!InXMLFragmentSerialization() && element.NamespaceURI() == infra::namespaces::HTML
+        && !element.HasAttribute(u8"customelementregistry"))
+    {
+      auto *registry = element.CustomElementRegistry();
+      if (registry != html::CustomElementAlgorithms::InheritedCustomElementRegistry(element)
+          && (!registry || registry->IsScoped()))
+      {
+        result.append(u8" customelementregistry=\"\"");
+      }
     }
 
     // Give an opportunity to subclasses to add their own attributes.

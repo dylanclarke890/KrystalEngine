@@ -60,8 +60,7 @@ namespace krys::web
   web::Window::Window(web::Document &document) noexcept
       : EventTarget(dom::EventTargetFlag::IsWindow), _document(CreateWeakPtr(&document)),
         _timeOrigin(html::EventLoop::Current().Now()),
-        _lastActivationTimestamp(std::numeric_limits<double>::infinity()),
-        _lastHistoryActionActivationTimestamp(std::numeric_limits<double>::infinity())
+        _lastActivationTimestamp(std::numeric_limits<double>::infinity())
   {
     krys_assert(document.Frame());
     AllWindows().push_back(this);
@@ -467,18 +466,24 @@ namespace krys::web
     // 4. Extend windows with the active window of each of document's descendant navigables, filtered to
     //    include only those navigables whose active document's origin is same origin with document's origin.
     // (There are no ancestor or descendant frames, so windows is this window.)
-    // 5. For each window in windows:
-    // 5.1. Set window's last activation timestamp to the current high resolution time.
+    // 5. For each window of windows:
+    // 5a. Set window's last activation timestamp to the current high resolution time.
     _lastActivationTimestamp = NowTimestamp();
-    // 5.2. Notify the close watcher manager about user activation given window.
+
+    // 5b. Set window's has history-action activation to true.
+    _hasHistoryActionActivation = true;
+
+    // 5c. Set window's has sticky activation to true.
+    _hasStickyActivation = true;
+
+    // 5d. Notify the close watcher manager about user activation given window.
     GetCloseWatcherManager().NotifyAboutUserActivation();
   }
 
   bool web::Window::HasStickyActivation() const noexcept
   {
-    // When the current high resolution time given W is greater than or equal to the last activation timestamp
-    // in W, W is said to have sticky activation.
-    return NowTimestamp() >= _lastActivationTimestamp;
+    // When W's has sticky activation is true, then W is said to have sticky activation.
+    return _hasStickyActivation;
   }
 
   bool web::Window::HasTransientActivation() const noexcept
@@ -492,9 +497,8 @@ namespace krys::web
 
   bool web::Window::HasHistoryActionActivation() const noexcept
   {
-    // When the last history-action activation timestamp of W is not equal to the last activation timestamp of
-    // W, then W is said to have history-action activation.
-    return _lastHistoryActionActivationTimestamp != _lastActivationTimestamp;
+    // When W's has history-action activation is true, then W is said to have history-action activation.
+    return _hasHistoryActionActivation;
   }
 
   // https://html.spec.whatwg.org/multipage/interaction.html#consume-user-activation
@@ -511,7 +515,7 @@ namespace krys::web
     // 4. Let windows be the list of Window objects constructed by taking the active window of each item in
     //    navigables.
     // (There are no other frames, so windows is this window.)
-    // 5. For each window in windows, if window's last activation timestamp is not positive infinity, then set
+    // 5. For each window of windows, if window's last activation timestamp is not positive infinity, then set
     //    window's last activation timestamp to negative infinity.
     if (_lastActivationTimestamp != DOMHighResTimeStamp(std::numeric_limits<double>::infinity()))
     {
@@ -533,9 +537,8 @@ namespace krys::web
     // 4. Let windows be the list of Window objects constructed by taking the active window of each item in
     //    navigables.
     // (There are no other frames, so windows is this window.)
-    // 5. For each window in windows, set window's last history-action activation timestamp to window's last
-    //    activation timestamp.
-    _lastHistoryActionActivationTimestamp = _lastActivationTimestamp;
+    // 5. For each window of windows, set window's has history-action activation to false.
+    _hasHistoryActionActivation = false;
     return true;
   }
 

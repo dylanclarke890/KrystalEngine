@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 9.3 Cross-document messaging
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 21 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html web-messaging` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 21 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html web-messaging` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -181,8 +181,7 @@ Status: n/a (not planned: no message channels or broadcast channels)
 
 - [x] [eligible for messaging](https://html.spec.whatwg.org/multipage/web-messaging.html#eligible-for-messaging) — A BroadcastChannel object is said to be eligible for messaging when its relevant global object is either:
 
-- [ ] [BroadcastChannel.postMessage(message)](https://html.spec.whatwg.org/multipage/web-messaging.html#dom-broadcastchannel-postmessage) — The postMessage(message) method steps are:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [BroadcastChannel.postMessage(message)](https://html.spec.whatwg.org/multipage/web-messaging.html#dom-broadcastchannel-postmessage) — The postMessage(message) method steps are:
   - 1. If this is not eligible for messaging, then return.
   - 2. If this's closed flag is true, then throw an "InvalidStateError" DOMException.
   - 3. Let serialized be StructuredSerialize(message). Rethrow any exceptions.

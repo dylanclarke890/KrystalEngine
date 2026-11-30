@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 4.11 Interactive elements
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 34 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html interactive-elements` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 34 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html interactive-elements` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -13,10 +13,9 @@ Status: reviewed (2026-11-01)
 
 #### [4.11.1 The details element](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-details-element)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLDetailsElement`; the summary slot is `SlotForHostChild`, and the attribute change steps are `OnAttributeChanged`.
 > The insertion steps run once it's connected (see `DIFFERENCES.md`).
-> removed since the 2026-10-31 checklist: The following attribute change steps, given element, localName, oldValue, value… (#details-toggle-task-tracker).
 <!-- definitions: attr-details-name attr-details-open details-toggle-task-tracker details-notification-task-steps -->
 
 - [x] [details name group](https://html.spec.whatwg.org/multipage/interactive-elements.html#details-name-group) — The details name group that contains a details element a also contains all the other details elements b that fulfill all of the following conditions:
@@ -24,7 +23,7 @@ Status: outdated (reviewed 2026-11-01)
 - [x] [The details HTML element insertion steps, given insertedNode,](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-details-element) — The details HTML element insertion steps, given insertedNode, are:
   - 1. Ensure details exclusivity by closing the given element if needed given insertedNode.
 
-- [ ] [The details HTML element attribute change steps, given element, localName, oldV…](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-details-element) — The details HTML element attribute change steps, given element, localName, oldValue, and value, are:
+- [x] [The details HTML element attribute change steps, given element, localName, oldV…](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-details-element) — The details HTML element attribute change steps, given element, localName, oldValue, and value, are:
   - 1. If localName is name, then ensure details exclusivity by closing the given element if needed given element.
   - 2. If localName is not open, then return.
   - 3. If one of oldValue or value is null and the other is not null, then run the following details notification task steps:
@@ -117,11 +116,10 @@ Status: reviewed (2026-11-06)
 
 ##### [4.11.3.6 Using the accesskey attribute on a legend element to define a command](https://html.spec.whatwg.org/multipage/interactive-elements.html#using-the-accesskey-attribute-on-a-legend-element-to-define-a-command)
 
-Status: outdated (reviewed 2026-11-06)
+Status: reviewed (2026-11-29)
 > `EventHandler::HandleAccessKey` runs commands by their access keys; `Element::AccessKeyAction` is the Action. There's no other list of commands.
 
-- [ ] [the legend element's accesskey delegatee](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-legend-element's-accesskey-delegatee) — Its parent has a descendant that defines a command that is neither a label element nor a legend element. This element, if it exists, is the legend element's accesskey delegatee.
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [the legend element's accesskey delegatee](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-legend-element's-accesskey-delegatee) — Its parent has a descendant that defines a command that is neither a label element nor a legend element. This element, if it exists, is the legend element's accesskey delegatee.
 
 ##### [4.11.3.7 Using the accesskey attribute to define a command on other elements](https://html.spec.whatwg.org/multipage/interactive-elements.html#using-the-accesskey-attribute-to-define-a-command-on-other-elements)
 
@@ -134,10 +132,9 @@ Status: reviewed (2026-11-06)
 
 #### [4.11.4 The dialog element](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLDialogElement`; the open dialogs list and active modal dialog are on `Document`.
 > Dialogs are focusable, so a dialog with no focus delegate focuses itself.
-> removed since the 2026-10-31 checklist: The following attribute change steps, given element, localName, oldValue, value… (#is-modal).
 <!-- definitions: attr-dialog-open attr-dialog-closedby attr-dialog-closedby-auto-state dialog-pointerdown-target previously-focused-element dialog-toggle-task-tracker dialog-close-watcher request-close-return-value request-close-source-element enable-close-watcher-for-requestclose() is-modal -->
 
 - [x] [HTMLDialogElement.show()](https://html.spec.whatwg.org/multipage/interactive-elements.html#dom-dialog-show) — The show() method steps are:
@@ -176,7 +173,7 @@ Status: outdated (reviewed 2026-11-01)
   - 2. If removedNode's node document's top layer contains removedNode, then remove an element from the top layer immediately given removedNode.
   - 3. Set is modal of removedNode to false.
 
-- [ ] [The dialog HTML element attribute change steps, given element, localName, oldVa…](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element) — The dialog HTML element attribute change steps, given element, localName, oldValue, and value, are:
+- [x] [The dialog HTML element attribute change steps, given element, localName, oldVa…](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element) — The dialog HTML element attribute change steps, given element, localName, oldValue, and value, are:
   - 1. If localName is not open, then return.
   - 2. If value is null and oldValue is not null, then run the dialog cleanup steps given element.
   - 3. If value is not null, oldValue is null, element is connected, and element's node document is fully active, then run the dialog setup steps given element.

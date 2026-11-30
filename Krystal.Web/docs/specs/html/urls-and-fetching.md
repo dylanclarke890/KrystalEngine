@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 2.4 URLs
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 27 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html urls-and-fetching` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 27 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html urls-and-fetching` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -150,13 +150,11 @@ Status: reviewed (2026-11-01)
 #### [2.5.6 Nonce attributes](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#nonce-attributes)
 
 Status: n/a (no Content Security Policy)
-> removed since the 2026-10-31 checklist: Whenever an element including HTMLOrSVGOrMathMLElement becomes browsing-context… (#dom-noncedelement-nonce~3).
 <!-- definitions: attr-nonce cryptographicnonce -->
 
 - [x] [HTMLOrSVGOrMathMLElement.nonce](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#dom-noncedelement-nonce) — The nonce IDL attribute must, on getting, return the value of this element's [[CryptographicNonce]]; and on setting, set this element's [[CryptographicNonce]] to the given value.
 
-- [ ] [Whenever an element including HTMLOrSVGOrMathMLElement becomes browsing-context…](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#dom-noncedelement-nonce) — Whenever an element including HTMLOrSVGOrMathMLElement becomes browsing-context connected, the user agent must execute the following steps on the element:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Whenever an element including HTMLOrSVGOrMathMLElement becomes browsing-context…](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#dom-noncedelement-nonce) — Whenever an element including HTMLOrSVGOrMathMLElement becomes browsing-context connected, the user agent must execute the following steps on the element:
   - 1. Let CSP list be element's shadow-including root's policy container's CSP list.
   - 2. If CSP list contains a header-delivered Content Security Policy, and element has a nonce content attribute whose value is not the empty string:
     - 2a. Let nonce be element's [[CryptographicNonce]].

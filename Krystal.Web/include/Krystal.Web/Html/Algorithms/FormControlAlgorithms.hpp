@@ -33,15 +33,10 @@ namespace krys::web::html
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#clear-a-selectedcontent
     static void ClearSelectedContent(HTMLSelectedContentElement &selectedcontent) noexcept;
 
-    /// @brief Queues a microtask to update the select's descendant selectedcontent elements.
+    /// @brief Queues a microtask to update the select's descendant selectedcontent elements, if one isn't
+    /// pending already.
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#queue-an-update-of-a-select's-descendant-selectedcontent-elements
     static void QueueUpdateDescendantSelectedContents(HTMLSelectElement &select) noexcept;
-
-#pragma endregion
-
-#pragma region HTMLOptionElement
-
-    /// @see https://html.spec.whatwg.org/#update-descendant-selectedcontent-elements-for-an-option
-    static void UpdateDescendantSelectedContentsForOption(HTMLOptionElement &option) noexcept;
 
 #pragma endregion
   };

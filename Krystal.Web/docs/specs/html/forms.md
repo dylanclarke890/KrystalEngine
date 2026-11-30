@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 4.10 Forms
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 15 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html forms` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 15 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html forms` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -55,7 +55,7 @@ Status: reviewed (2026-11-01)
 
 #### [4.10.3 The form element](https://html.spec.whatwg.org/multipage/forms.html#the-form-element)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLFormElement`. The supported property names are only for scripts' enumeration; named items keep the past names map. Resetting does nothing in a document without a frame, as in upstream and Chrome. `img` elements aren't named items yet (see `KNOWN-ISSUES.md`).
 > Fixed: `autocomplete` wasn't limited to its known values, and `elements` was a new collection each time.
 <!-- definitions: attr-form-accept-charset attr-form-name attr-form-autocomplete attr-form-rel locked-for-reset -->
@@ -89,7 +89,7 @@ Status: outdated (reviewed 2026-11-01)
   - 5. Otherwise, candidates contains exactly one node. Add a mapping from name to the node in candidates in the form element's past names map, replacing the previous entry with the same name, if any.
   - 6. Return the node in candidates.
 
-- [ ] [The form HTML element removing steps, given removedNode, isSubtreeRoot, and old…](https://html.spec.whatwg.org/multipage/forms.html#the-form-element) — The form HTML element removing steps, given removedNode, isSubtreeRoot, and oldAncestor, are:
+- [x] [The form HTML element removing steps, given removedNode, isSubtreeRoot, and old…](https://html.spec.whatwg.org/multipage/forms.html#the-form-element) — The form HTML element removing steps, given removedNode, isSubtreeRoot, and oldAncestor, are:
   - 1. For each form-associated element element that is an inclusive descendant of oldAncestor's root and whose form owner is removedNode, in tree order:
     - 1a. Reset the form owner of element.
 

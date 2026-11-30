@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 4.6 Links
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 55 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html links` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 55 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html links` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -187,9 +187,8 @@ Status: reviewed (2026-11-01)
 
 #### [4.6.4 API for a and area elements](https://html.spec.whatwg.org/multipage/links.html#api-for-a-and-area-elements)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `href` is reflected as a URL (`ReflectUrl`), and the url is computed when it's needed. There are no speculative loads.
-> removed since the 2026-10-31 checklist: The following attribute change steps, given element, localName, oldValue, value… (#dom-hyperlink-href~2).
 
 - [x] [HTMLHyperlinkElementUtils.href](https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-href) — The href getter steps are:
   - 1. Reinitialize url.
@@ -212,7 +211,7 @@ Status: outdated (reviewed 2026-11-01)
   > n/a: no speculative loads.
   - 1. Consider speculative loads given movedNode's node document.
 
-- [ ] [The HTML element attribute change steps for a and area elements, given element,…](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-attribute-change-steps) — The HTML element attribute change steps for a and area elements, given element, localName, oldValue, and value, are:
+- [x] [The HTML element attribute change steps for a and area elements, given element,…](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-attribute-change-steps) — The HTML element attribute change steps for a and area elements, given element, localName, oldValue, and value, are:
   - 1. If oldValue is value, then return.
   - 2. If localName is href, then set the url given element.
   - 3. If localName is href, referrerpolicy, or rel, then consider speculative loads given element's node document.
@@ -265,9 +264,8 @@ Status: reviewed (2026-11-01)
 Status: n/a (downloads are the host's: the `download` attribute is passed to it; see `KNOWN-ISSUES.md`)
 <!-- definitions: downloading-hyperlinksuffix downloading-userinvolvement concept-extension -->
 
-- [ ] [download the hyperlink](https://html.spec.whatwg.org/multipage/links.html#downloading-hyperlinks) — To download the hyperlink created by an element subject, given an optional hyperlinkSuffix (default null) and an optional userInvolvement (default "none"):
+- [x] [download the hyperlink](https://html.spec.whatwg.org/multipage/links.html#downloading-hyperlinks) — To download the hyperlink created by an element subject, given an optional hyperlinkSuffix (default null) and an optional userInvolvement (default "none"):
   > n/a: the host downloads.
-  > changed since the 2026-10-31 checklist: review it again.
   - 1. If subject cannot navigate, then return.
   - 2. If subject's node document's active sandboxing flag set has the sandboxed downloads browsing context flag set, then return.
   - 3. Let urlString be the result of encoding-parsing-and-serializing a URL given subject's href attribute value, relative to subject's node document.
@@ -377,7 +375,6 @@ Status: n/a (no network loads; see `KNOWN-ISSUES.md`)
 ##### [4.6.8.6 Link type "expect"](https://html.spec.whatwg.org/multipage/links.html#link-type-expect)
 
 Status: n/a (not implemented; see `KNOWN-ISSUES.md`)
-> removed since the 2026-10-31 checklist: The following attribute change steps, given element, localName, oldValue, value… (#process-internal-resource-links~2).
 
 - [x] [process internal resource link](https://html.spec.whatwg.org/multipage/links.html#process-internal-resource-link) — To process internal resource link given a link element el, run these steps:
   - 1. Let doc be el's node document.
@@ -496,8 +493,7 @@ Status: n/a (author conformance)
 
 Status: n/a (no network loads; see `KNOWN-ISSUES.md`)
 
-- [ ] [preconnect](https://html.spec.whatwg.org/multipage/links.html#preconnect) — To preconnect given a link processing options options:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [preconnect](https://html.spec.whatwg.org/multipage/links.html#preconnect) — To preconnect given a link processing options options:
   - 1. If options's href is an empty string, return.
   - 2. Let url be the result of encoding-parsing a URL given options's href, relative to options's base URL.
   - 3. If url is failure, then return.
@@ -527,8 +523,7 @@ Status: n/a (no network loads; see `KNOWN-ISSUES.md`)
 Status: n/a (no network loads; see `KNOWN-ISSUES.md`)
 <!-- definitions: map-of-preloaded-resources preload-key preload-url preload-key-destination preload-mode preload-credentials-mode preload-entry preload-integrity-metadata preload-response preload-on-response-available preload-destination -->
 
-- [ ] [consume a preloaded resource](https://html.spec.whatwg.org/multipage/links.html#consume-a-preloaded-resource) — To consume a preloaded resource for Window window, given a URL url, a string destination, a string mode, a string credentialsMode, a string integrityMetadata, and onResponseAvailable, which is an algorithm accepting a response:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [consume a preloaded resource](https://html.spec.whatwg.org/multipage/links.html#consume-a-preloaded-resource) — To consume a preloaded resource for Window window, given a URL url, a string destination, a string mode, a string credentialsMode, a string integrityMetadata, and onResponseAvailable, which is an algorithm accepting a response:
   - 1. Let key be a preload key whose URL is url, destination is destination, mode is mode, and credentials mode is credentialsMode.
   - 2. Let preloads be window's associated Document's map of preloaded resources.
   - 3. If key does not exist in preloads, then return false.
@@ -554,8 +549,7 @@ Status: n/a (no network loads; see `KNOWN-ISSUES.md`)
   - 1. If destination is not a preload destination, then return null.
   - 2. Return the result of translating destination.
 
-- [ ] [preload](https://html.spec.whatwg.org/multipage/links.html#preload) — To preload given a link processing options options and an optional processResponse, which is an algorithm accepting a response:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [preload](https://html.spec.whatwg.org/multipage/links.html#preload) — To preload given a link processing options options and an optional processResponse, which is an algorithm accepting a response:
   - 1. If options's type doesn't match options's destination, then return.
   - 2. If options's destination is "image" and options's source set is not null:
     - 2a. Assert: options's document is not null.

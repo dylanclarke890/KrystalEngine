@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 8 Web application APIs
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 152 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html webappapis` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 152 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html webappapis` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -36,8 +36,7 @@ Status: n/a (no JavaScript)
   - 4. Set agent's event loop to a new event loop.
   - 5. Return agent.
 
-- [ ] [the realm's agent (realm)](https://html.spec.whatwg.org/multipage/webappapis.html#realm's-agent) — For a realm realm, the agent whose [[Signifier]] is realm.[[AgentSignifier]] is the realm's agent.
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [the realm's agent (realm)](https://html.spec.whatwg.org/multipage/webappapis.html#realm's-agent) — For a realm realm, the agent whose [[Signifier]] is realm.[[AgentSignifier]] is the realm's agent.
 
 - [x] [relevant agent](https://html.spec.whatwg.org/multipage/webappapis.html#relevant-agent) — The relevant agent for a platform object platformObject is platformObject's relevant realm's agent.
 
@@ -280,8 +279,7 @@ Status: n/a (no JavaScript)
     - 5g. Let script be the result of creating a classic script given sourceText, settingsObject, response's URL, options, mutedErrors, and url.
     - 5h. Run onComplete given script.
 
-- [ ] [fetch a classic worker script](https://html.spec.whatwg.org/multipage/webappapis.html#fetch-a-classic-worker-script) — To fetch a classic worker script given a URL url, an environment settings object fetchClient, a destination destination, an environment settings object settingsObject, an algorithm onComplete, and an optional perform the fetch hook performFetch, run these steps. onComplete must be an algorithm acce…
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [fetch a classic worker script](https://html.spec.whatwg.org/multipage/webappapis.html#fetch-a-classic-worker-script) — To fetch a classic worker script given a URL url, an environment settings object fetchClient, a destination destination, an environment settings object settingsObject, an algorithm onComplete, and an optional perform the fetch hook performFetch, run these steps. onComplete must be an algorithm acce…
   - 1. Let request be a new request whose URL is url, client is fetchClient, destination is destination, initiator type is "other", mode is "same-origin", credentials mode is "same-origin", parser metadata is "not-parser-inserted", and whose use-URL-credentials flag is set.
   - 2. If performFetch was given, run performFetch with request, true, and with processResponseConsumeBody as defined below. Otherwise, fetch request with processResponseConsumeBody set to processResponseConsumeBody as defined below. In both cases, let processResponseConsumeBody given response response and null, failure, or a byte sequence bodyBytes be the following algorithm:
     - 2a. Set response to response's unsafe response.
@@ -291,8 +289,7 @@ Status: n/a (no JavaScript)
     - 2e. Let script be the result of creating a classic script using sourceText, settingsObject, response's URL, and the default script fetch options.
     - 2f. Run onComplete given script.
 
-- [ ] [fetch a classic worker-imported script](https://html.spec.whatwg.org/multipage/webappapis.html#fetch-a-classic-worker-imported-script) — To fetch a classic worker-imported script given a URL url, an environment settings object settingsObject, and an optional perform the fetch hook performFetch, run these steps. The algorithm will return a classic script on success, or throw an exception on failure.
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [fetch a classic worker-imported script](https://html.spec.whatwg.org/multipage/webappapis.html#fetch-a-classic-worker-imported-script) — To fetch a classic worker-imported script given a URL url, an environment settings object settingsObject, and an optional perform the fetch hook performFetch, run these steps. The algorithm will return a classic script on success, or throw an exception on failure.
   - 1. Let response be null.
   - 2. Let bodyBytes be null.
   - 3. Let request be a new request whose URL is url, client is settingsObject, destination is "script", initiator type is "other", parser metadata is "not-parser-inserted", and whose use-URL-credentials flag is set.
@@ -1281,7 +1278,7 @@ Status: reviewed (2026-11-01)
 
 ##### [8.1.8.1 Event handlers](https://html.spec.whatwg.org/multipage/webappapis.html#event-handler-attributes)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > Event handlers are C++ functions set with `SetOn<Name>()`; content attributes are inert (see `DIFFERENCES.md`).
 <!-- definitions: event-handlers event-handler-value event-handler-listener event-handler-name event-handler-target event-handler-map event-handler-content-attributes event-handler-event-type internal-raw-uncompiled-handler -->
 
@@ -1306,7 +1303,7 @@ Status: outdated (reviewed 2026-11-01)
     - 4c. Set eventHandler's value to the given value.
     - 4d. Activate an event handler given eventTarget and name.
 
-- [ ] [synchronize event handlers](https://html.spec.whatwg.org/multipage/webappapis.html#synchronize-event-handlers) — To synchronize event handlers given an element element, a string name, and a string or null value:
+- [x] [synchronize event handlers](https://html.spec.whatwg.org/multipage/webappapis.html#synchronize-event-handlers) — To synchronize event handlers given an element element, a string name, and a string or null value:
   - 1. Let eventTarget be the result of determining the target of an event handler given element and name.
   - 2. If eventTarget is null, then return.
   - 3. If value is null:

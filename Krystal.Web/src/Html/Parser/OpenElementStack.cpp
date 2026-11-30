@@ -25,8 +25,6 @@
  */
 
 #include "Krystal.Web/Html/Parser/OpenElementStack.hpp"
-#include "Krystal.Web/Html/Algorithms/FormControlAlgorithms.hpp"
-#include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
 
 namespace krys::web::html
 {
@@ -72,22 +70,43 @@ namespace krys::web::html
 
   void OpenElementStack::Pop() noexcept
   {
+    // To pop the current node off the stack of open elements, remove an element from the stack of open
+    // elements given the current node.
     krys_debug_assert(!_items.empty());
+    Ref<web::Element> element = ShareRef(Bottom().Element());
 
-    // FIXME: When the current node is removed from the stack of open elements,
-    // process internal resource links given the current node's node document.
-
-    Ref<web::Element> back = ShareRef(Bottom().Element());
+    // Remove an element from the stack of open elements:
+    // 1. Remove element from the stack of open elements.
     _items.pop_back();
 
-    back->FinishParsingChildren();
+    // 2. Finish parsing the children of element.
+    FinishParsingChildren(*element);
+  }
 
-    // An option's children come after its post-connection steps, so a popped option updates its select's
-    // selectedcontent elements again.
-    if (auto *option = DynamicDowncast<HTMLOptionElement>(back.get()))
+  void OpenElementStack::Remove(const Element &node) noexcept
+  {
+    auto it = std::ranges::find_if(_items, [&](const auto &item) { return &item.Element() == &node; });
+    if (it == _items.end())
     {
-      FormControlAlgorithms::UpdateDescendantSelectedContentsForOption(*option);
+      return;
     }
+
+    // 1. Remove element from the stack of open elements.
+    Ref<web::Element> element = ShareRef(it->Element());
+    _items.erase(it);
+
+    // 2. Finish parsing the children of element.
+    FinishParsingChildren(*element);
+  }
+
+  void OpenElementStack::FinishParsingChildren(web::Element &element) noexcept
+  {
+    // 1. Process internal resource links given element's node document.
+    // (Skipped: there are no expect links; see KNOWN-ISSUES.md.)
+
+    // 2. If element is an HTML element and this standard defines HTML element children parsed steps for
+    //    element's local name, then run the corresponding HTML element children parsed steps given element.
+    element.FinishParsingChildren();
   }
 
   void OpenElementStack::PopUntil(const Element &node) noexcept

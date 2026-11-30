@@ -138,24 +138,26 @@ namespace krys::web::html
     // 7. Let C be definition's constructor.
     // 8. Let previousRegistry be the surrounding agent's active custom element constructor map[C] with
     //    default null.
-    // 9. Set the surrounding agent's active custom element constructor map[C] to element's custom element
-    //    registry.
+    // 9. If element's custom element registry is null, then remove the surrounding agent's active custom
+    //    element constructor map[C].
+    // 10. Otherwise, set the surrounding agent's active custom element constructor map[C] to element's custom
+    //     element registry.
     // (Skipped: the factory is given the element, so there's no construction stack or constructor map.)
 
-    // 10. Run the following steps while catching any exceptions:
-    // 10a. If definition's disable shadow is true and element's shadow root is non-null, then throw a
+    // 11. Run the following steps while catching any exceptions:
+    // 11a. If definition's disable shadow is true and element's shadow root is non-null, then throw a
     //      "NotSupportedError" DOMException.
     if (_isShadowDisabled && dom::TreeQueries::IsShadowHost(element))
     {
-      // 12. Finally, if the above steps threw an exception:
-      // 12a. Set element's custom element definition to null.
-      // 12b. Empty element's custom element reaction queue.
-      // 12c. Rethrow the exception (thus terminating this algorithm).
+      // Finally, if the above steps threw an exception:
+      // 11a. Set element's custom element definition to null.
+      // 11b. Empty element's custom element reaction queue.
+      // 11c. Rethrow the exception (thus terminating this algorithm).
       element.ClearReactionQueueFromFailedCustomElement();
       return;
     }
 
-    // 10b. Set element's custom element state to "precustomized".
+    // 11b. Set element's custom element state to "precustomized".
     element.SetIsPrecustomizedCustomElement();
 
     if (_isFormAssociated)
@@ -163,27 +165,27 @@ namespace krys::web::html
       Downcast<HTMLMaybeFormAssociatedCustomElement>(element).WillUpgradeFormAssociated();
     }
 
-    // 10c. Let constructResult be the result of constructing C, with no arguments.
-    // 10d. If SameValue(constructResult, element) is false, then throw a TypeError.
+    // 11c. Let constructResult be the result of constructing C, with no arguments.
+    // 11d. If SameValue(constructResult, element) is false, then throw a TypeError.
     auto customElement = _factory(*htmlElement);
     if (customElement == nullptr || &customElement->Element() != htmlElement)
     {
-      // 12. Finally, if the above steps threw an exception: [...]
+      // Finally, if the above steps threw an exception: [...]
       element.SetIsFailedCustomElementWithoutClearingReactionQueue();
       element.ClearReactionQueueFromFailedCustomElement();
       return;
     }
 
-    // 14. Set element's custom element state to "custom".
-    // (Before step 13, whose callbacks are for a custom element.)
+    // 13. Set element's custom element state to "custom".
+    // (Before step 12, whose callbacks are for a custom element.)
     element.SetCustomElement(krys::move(customElement));
     element.SetIsDefinedCustomElement(*this);
 
-    // 13. If element is a form-associated custom element:
-    // 13a. Reset the form owner of element. If element is associated with a form element, then enqueue a
+    // 12. If element is a form-associated custom element:
+    // 12a. Reset the form owner of element. If element is associated with a form element, then enqueue a
     //      custom element callback reaction with element, callback name "formAssociatedCallback", and « the
     //      associated form ».
-    // 13b. If element is disabled, then enqueue a custom element callback reaction with element, callback
+    // 12b. If element is disabled, then enqueue a custom element callback reaction with element, callback
     //      name "formDisabledCallback", and « true ».
     if (_isFormAssociated)
     {

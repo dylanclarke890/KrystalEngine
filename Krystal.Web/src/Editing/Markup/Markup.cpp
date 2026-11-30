@@ -1670,7 +1670,12 @@ namespace krys::web
     // 1. Let context document be node's node document.
     // 2. If context document is an HTML document, then return the result of HTML fragment serialization
     //    algorithm with node, false, and « ».
-    // 3. Return the XML serialization of node given require well-formed.
+    // 3. If node is a template element, then set node to node's template contents.
+    // 4. Let markup be the empty string.
+    // 5. For each child of node's children, append the XML serialization of child given require well-formed
+    //    to markup.
+    // 6. Return markup.
+    // (The accumulator serializes a template's contents as its children, in either syntax.)
     MarkupAccumulator accumulator(nullptr, ResolveUrls::NoExcludingUrlsForPrivacy,
                                   MarkupAccumulator::GetSerializationSyntax(node.NodeDocument()),
                                   SerializeShadowRoots::Explicit, {}, RequireWellFormed::Yes);

@@ -617,15 +617,9 @@ namespace krys::web::html
       return;
     }
 
-    // 6. If old focus target is not a focusable area, then return.
-    if (!IsFocusableAreaNode(*target))
-    {
-      return;
-    }
-
-    // 7. Let topDocument be old chain's last entry.
+    // 6. Let topDocument be old chain's last entry.
     auto &topDocument = Downcast<Document>(*oldChain.back());
-    // 8. If topDocument's node navigable has system focus, then run the focusing steps for topDocument's
+    // 7. If topDocument's node navigable has system focus, then run the focusing steps for topDocument's
     //    viewport.
     if (topDocument.IsFocusedAndActive())
     {
@@ -792,13 +786,19 @@ namespace krys::web::html
   // https://html.spec.whatwg.org/multipage/interaction.html#has-focus-steps
   bool FocusAlgorithms::HasFocusSteps(const Document &target) noexcept
   {
-    // 1. If target's node navigable's top-level traversable does not have system focus, then return false.
-    // 2. Let candidate be target's node navigable's top-level traversable's active document.
-    // 3. While true:
-    // 3.1. If candidate is target, then return true.
-    // 3.2. If the focused area of candidate is a navigable container with a non-null content navigable, then
-    //      set candidate to the active document of that navigable container's content navigable.
-    // 3.3. Otherwise, return false.
+    // 1. If target's node navigable is null, then return false.
+    if (!target.Frame())
+    {
+      return false;
+    }
+
+    // 2. If target's node navigable's top-level traversable does not have system focus, then return false.
+    // 3. Let candidate be target's node navigable's top-level traversable's active document.
+    // 4. While true:
+    // 4a. If candidate is target, then return true.
+    // 4b. If the focused area of candidate is a navigable container with a non-null content navigable, then
+    //     set candidate to the active document of that navigable container's content navigable.
+    // 4c. Otherwise, return false.
     // FIXME: Nested navigables, once there are any; a document is its top-level traversable's active
     // document.
     return target.IsFocusedAndActive();

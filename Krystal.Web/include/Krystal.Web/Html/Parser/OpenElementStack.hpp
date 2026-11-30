@@ -72,7 +72,8 @@ namespace krys::web::html
 
 #pragma region Pop
 
-    /// @brief Remove the most recently added element from the stack.
+    /// @brief Removes the current node, the most recently added element, from the stack.
+    /// @see https://html.spec.whatwg.org/multipage/parsing.html#pop-the-current-node
     void Pop() noexcept;
 
     /// @brief Pops elements off the stack until the given node has been encountered. The given node is not
@@ -175,19 +176,12 @@ namespace krys::web::html
       return _items.size();
     }
 
-    void Remove(const Element &node) noexcept
-    {
-      auto it = std::ranges::find_if(_items, [&](const auto &item) { return &item.Element() == &node; });
-      if (it != _items.end())
-      {
-        Ref<web::Element> element = ShareRef(it->Element());
-        _items.erase(it);
+    /// @brief Removes @p node from the stack, wherever it is.
+    /// @see https://html.spec.whatwg.org/multipage/parsing.html#remove-an-element-from-the-stack-of-open-elements
+    void Remove(const Element &node) noexcept;
 
-        // An element removed from the middle of the stack is finished too, even though its children
-        // may not all have been parsed.
-        element->FinishParsingChildren();
-      }
-    }
+    /// @see https://html.spec.whatwg.org/multipage/parsing.html#finish-parsing-the-children
+    static void FinishParsingChildren(web::Element &element) noexcept;
 
     KRYS_NODISCARD bool Contains(const Element &node) const noexcept;
 

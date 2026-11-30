@@ -80,7 +80,7 @@ namespace krys::web::tests
 
   TEST_CASE("CanvasRenderingContext2D: made by the canvas",
             "[HTML][Canvas][CanvasRenderingContext2D][html:2d-context-creation-algorithm]"
-            "[html:dom-context-2d-canvas][html:canvas-setting-init-bitmap]"
+            "[html:dom-context-2d-canvas][html:canvas-setting-init-bitmap][html:get-a-canvas-tone-mapping]"
             "[html:dom-context-2d-canvas-getcontextattributes]")
   {
     Canvas2DFixture fixture(u8"<canvas id=canvas></canvas><canvas id=other></canvas>");
@@ -97,9 +97,11 @@ namespace krys::web::tests
 
     // The settings it was made with are its attributes.
     auto &other = fixture.Canvas(u8"other");
-    auto withSettings =
-      other.GetContext2d({.WillReadFrequently = true, .ColorSpace = html::PredefinedColorSpace::DisplayP3});
+    auto withSettings = other.GetContext2d({.WillReadFrequently = true,
+                                            .ColorSpace = html::PredefinedColorSpace::DisplayP3,
+                                            .ToneMapping = {.Mode = html::CanvasToneMappingMode::Extended}});
     REQUIRE(withSettings);
+    CHECK(withSettings->GetContextAttributes().ToneMapping.Mode == html::CanvasToneMappingMode::Extended);
     CHECK(withSettings->GetContextAttributes().WillReadFrequently);
     CHECK(withSettings->WillReadFrequently());
     CHECK(withSettings->GetContextAttributes().ColorSpace == html::PredefinedColorSpace::DisplayP3);

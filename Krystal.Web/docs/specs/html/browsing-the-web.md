@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 7.4 Navigation and session history
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 64 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html browsing-the-web` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 64 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html browsing-the-web` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -260,8 +260,7 @@ Status: n/a (no JavaScript)
   - 12. Let historyEntry be a new session history entry, with URLentryToReplace's URLdocument statedocumentState
   - 13. Append session history traversal steps to targetNavigable's traversable navigable to finalize a cross-document navigation with targetNavigable, historyHandling, userInvolvement, and historyEntry.
 
-- [ ] [evaluate a javascript: URL](https://html.spec.whatwg.org/multipage/browsing-the-web.html#evaluate-a-javascript:-url) — To evaluate a javascript: URL given a navigable targetNavigable, a URL url, an origin newDocumentOrigin, a user navigation involvement userInvolvement, and a navigation ID navigationId:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [evaluate a javascript: URL](https://html.spec.whatwg.org/multipage/browsing-the-web.html#evaluate-a-javascript:-url) — To evaluate a javascript: URL given a navigable targetNavigable, a URL url, an origin newDocumentOrigin, a user navigation involvement userInvolvement, and a navigation ID navigationId:
   - 1. Let encodedScriptSource be the result of running the URL serializer on url with exclude scheme set to true.
   - 2. Let scriptSource be the UTF-8 decoding of the percent-decoding of encodedScriptSource.
   - 3. Let settings be targetNavigable's active document's relevant settings object.
@@ -281,11 +280,10 @@ Status: n/a (no JavaScript)
 
 ###### [7.4.2.3.3 Fragment navigations](https://html.spec.whatwg.org/multipage/browsing-the-web.html#scroll-to-fragid)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `FrameLoader::LoadInSameDocument`: navigate fires first (`DispatchNavigateEvent`), then the URL and entry change, popstate and hashchange are fired (see `DIFFERENCES.md`) and the fragment is scrolled to.
 
-- [ ] [navigate to a fragment](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigate-fragid) — To navigate to a fragment given a navigable navigable, a URL url, a history handling behavior historyHandling, a user navigation involvement userInvolvement, an Element-or-null sourceElement, a serialized state-or-null navigationAPIState, and a navigation ID navigationId:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [navigate to a fragment](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigate-fragid) — To navigate to a fragment given a navigable navigable, a URL url, a history handling behavior historyHandling, a user navigation involvement userInvolvement, an Element-or-null sourceElement, a serialized state-or-null navigationAPIState, and a navigation ID navigationId:
   - 1. Let navigation be navigable's active window's navigation API.
   - 2. Let destinationNavigationAPIState be navigable's active session history entry's navigation API state.
   - 3. If navigationAPIState is not null, then set destinationNavigationAPIState to navigationAPIState.
@@ -486,12 +484,11 @@ Status: reviewed (2026-11-01)
 
 #### [7.4.5 Populating a session history entry](https://html.spec.whatwg.org/multipage/browsing-the-web.html#populating-a-session-history-entry)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `DocumentLoader` loads the document from the loader strategy (or a `data:` URL, or the host's markup); there's no fetching, `srcdoc` documents or non-HTML documents (see `KNOWN-ISSUES.md`).
 <!-- definitions: attempt-to-populate-allow-post attempt-to-populate-completion-steps explicitly-supported-xml-mime-type explicitly-supported-json-mime-type -->
 
-- [ ] [attempt to populate the history entry's document](https://html.spec.whatwg.org/multipage/browsing-the-web.html#attempt-to-populate-the-history-entry's-document) — To attempt to populate the history entry's document for a session history entry entry, given a navigable navigable, a NavigationTimingType navTimingType, a source snapshot params sourceSnapshotParams, a target snapshot params targetSnapshotParams, a user navigation involvement userInvolvement, an o…
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [attempt to populate the history entry's document](https://html.spec.whatwg.org/multipage/browsing-the-web.html#attempt-to-populate-the-history-entry's-document) — To attempt to populate the history entry's document for a session history entry entry, given a navigable navigable, a NavigationTimingType navTimingType, a source snapshot params sourceSnapshotParams, a target snapshot params targetSnapshotParams, a user navigation involvement userInvolvement, an o…
   - 1. Assert: this is running in parallel.
   - 2. Assert: if navigationParams is non-null, then navigationParams's response is non-null.
   - 3. Let documentResource be entry's document state's resource.
@@ -636,8 +633,9 @@ Status: reviewed (2026-11-01)
 
 ##### [7.4.6.1 Updating the traversable](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > Follows upstream's `FrameLoader` and `HistoryController` rather than these steps (see `DIFFERENCES.md`). There's no `pageswap` (see `DIFFERENCES.md`).
+> Sticky activation isn't carried over to the next document (see `DIFFERENCES.md`).
 <!-- definitions: changing-navigable-continuation-state changing-nav-continuation-displayed-document changing-nav-continuation-target-entry changing-nav-continuation-navigable changing-nav-continuation-update-only -->
 
 - [x] [update for navigable creation/destruction](https://html.spec.whatwg.org/multipage/browsing-the-web.html#update-for-navigable-creation/destruction) — To update for navigable creation/destruction given a traversable navigable traversable:
@@ -656,8 +654,7 @@ Status: outdated (reviewed 2026-11-01)
 
 - [x] [resume applying the traverse history step](https://html.spec.whatwg.org/multipage/browsing-the-web.html#resume-applying-the-traverse-history-step) — To resume applying the traverse history step given a non-negative integer step, a traversable navigable traversable, and user navigation involvement userInvolvement, apply step to traversable given false, null, null, userInvolvement, and "traverse".
 
-- [ ] [apply the history step](https://html.spec.whatwg.org/multipage/browsing-the-web.html#apply-the-history-step) — To apply the history step given a non-negative integer step to a traversable navigable traversable, with boolean checkForCancelation, source snapshot params-or-null sourceSnapshotParams, navigable-or-null initiatorToCheck, user navigation involvement userInvolvement, and NavigationType-or-null navi…
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [apply the history step](https://html.spec.whatwg.org/multipage/browsing-the-web.html#apply-the-history-step) — To apply the history step given a non-negative integer step to a traversable navigable traversable, with boolean checkForCancelation, source snapshot params-or-null sourceSnapshotParams, navigable-or-null initiatorToCheck, user navigation involvement userInvolvement, and NavigationType-or-null navi…
   - 1. Assert: This is running within traversable's session history traversal queue.
   - 2. Let targetStep be the result of getting the used step given traversable and step.
   - 3. If initiatorToCheck is not null:
@@ -747,8 +744,7 @@ Status: outdated (reviewed 2026-11-01)
   - 20. Set traversable's current session history step to targetStep.
   - 21. Return "applied".
 
-- [ ] [deactivate a document for a cross-document navigation](https://html.spec.whatwg.org/multipage/browsing-the-web.html#deactivate-a-document-for-a-cross-document-navigation) — To deactivate a document for a cross-document navigation given a Document displayedDocument, a user navigation involvement userNavigationInvolvement, a session history entry targetEntry, a NavigationType navigationType, and afterPotentialUnloads, which is an algorithm that receives no arguments:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [deactivate a document for a cross-document navigation](https://html.spec.whatwg.org/multipage/browsing-the-web.html#deactivate-a-document-for-a-cross-document-navigation) — To deactivate a document for a cross-document navigation given a Document displayedDocument, a user navigation involvement userNavigationInvolvement, a session history entry targetEntry, a NavigationType navigationType, and afterPotentialUnloads, which is an algorithm that receives no arguments:
   - 1. Let navigable be displayedDocument's node navigable.
   - 2. Let potentiallyTriggerViewTransition be false.
   - 3. Let isBrowserUINavigation be true if userNavigationInvolvement is "browser UI"; otherwise false.
@@ -829,12 +825,11 @@ Status: outdated (reviewed 2026-11-01)
 
 ##### [7.4.6.2 Updating the document](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-document)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `Document::StatePopped` restores the history object's state and fires popstate; `EnqueueHashchangeEvent` fires hashchange; the back/forward cache reactivates documents. There are no not restored reasons (see `KNOWN-ISSUES.md`).
 <!-- definitions: scripts-may-run-for-the-newly-created-document -->
 
-- [ ] [update document for history step application](https://html.spec.whatwg.org/multipage/browsing-the-web.html#update-document-for-history-step-application) — To update document for history step application given a Document document, a session history entry entry, a boolean doNotReactivate, integers scriptHistoryLength and scriptHistoryIndex, NavigationType-or-null navigationType, an optional list of session history entries entriesForNavigationAPI, an op…
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [update document for history step application](https://html.spec.whatwg.org/multipage/browsing-the-web.html#update-document-for-history-step-application) — To update document for history step application given a Document document, a session history entry entry, a boolean doNotReactivate, integers scriptHistoryLength and scriptHistoryIndex, NavigationType-or-null navigationType, an optional list of session history entries entriesForNavigationAPI, an op…
   - 1. Let documentIsNew be true if document's latest entry is null; otherwise false.
   - 2. Let documentsEntryChanged be true if document's latest entry is not entry; otherwise false.
   - 3. Set document's history object's index to scriptHistoryIndex.

@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 4.10.6 The button element
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 100 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html form-elements` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 100 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html form-elements` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -74,11 +74,9 @@ Status: reviewed (2026-11-01)
 
 #### [4.10.7 The select element](https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLSelectElement`; the list of options and the selectedness setting algorithm are `RecalcListItems`, the reset algorithm `Reset`, and reset a select's selectedness `ResetSelectedness`. Opening the picker and focusing another option are for base appearance (no customizable selects).
 > Fixed: `options` and `selectedOptions` were new collections each time; a disabled first option was selected; `selectedIndex`, `value` and picking didn't make the option dirty; adding or removing `multiple` with nothing selected reset the select; the placeholder label option wasn't found after an `<hr>`.
-> removed since the 2026-10-31 checklist: ask for a reset (#ask-for-a-reset).
-> removed since the 2026-10-31 checklist: Whenever a select element select's multiple attribute is added or removed, run… (#reset-a-select's-selectedness~2).
 <!-- definitions: attr-select-multiple attr-select-size attr-select-required concept-select-toggle select-pending-selectedcontent-update select-selected-index -->
 
 - [x] [placeholder label option](https://html.spec.whatwg.org/multipage/form-elements.html#placeholder-label-option) — If a select element has a required attribute specified, and has a display size of 1; and if the value of the first option element in the select element's list of options (if any) is the empty string, and that option element does not have an ancestor optgroup in between itself and the select element, then that option is the select element's placeholder label option.
@@ -136,7 +134,7 @@ Status: outdated (reviewed 2026-11-01)
     - 6b. Set hasChanged to true.
   - 7. Return hasChanged.
 
-- [ ] [queue an update of a select's descendant selectedcontent elements](https://html.spec.whatwg.org/multipage/form-elements.html#queue-an-update-of-a-select's-descendant-selectedcontent-elements) — To queue an update of a select's descendant selectedcontent elements given a select element select:
+- [x] [queue an update of a select's descendant selectedcontent elements](https://html.spec.whatwg.org/multipage/form-elements.html#queue-an-update-of-a-select's-descendant-selectedcontent-elements) — To queue an update of a select's descendant selectedcontent elements given a select element select:
   - 1. If select's pending selectedcontent update is true or select has no descendant selectedcontent elements, then return.
   - 2. Set select's pending selectedcontent update to true.
   - 3. Queue a microtask to run these steps:
@@ -148,7 +146,7 @@ Status: outdated (reviewed 2026-11-01)
   - 2. If hasChanged is false, then return.
   - 3. Update a select's descendant selectedcontent elements given select.
 
-- [ ] [The select HTML element attribute change steps, given element, localName, oldVa…](https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element) — The select HTML element attribute change steps, given element, localName, oldValue, and value, are:
+- [x] [The select HTML element attribute change steps, given element, localName, oldVa…](https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element) — The select HTML element attribute change steps, given element, localName, oldValue, and value, are:
   - 1. If localName is size, then reset a select's selectedness given element and false.
   - 2. If localName is not multiple, or neither oldValue nor value is null, then return.
   - 3. If value is null, then set the selectedness of all but the first option element with its selectedness set to true in element's list of options to false.
@@ -209,15 +207,14 @@ Status: reviewed (2026-11-01)
 
 #### [4.10.9 The optgroup element](https://html.spec.whatwg.org/multipage/form-elements.html#the-optgroup-element)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLOptGroupElement`. Its label is only its `label` attribute: a legend child shows only with base appearance (`KNOWN-ISSUES.md`).
 > Fixed: changing `disabled` didn't reset its select's selectedness straight away.
-> removed since the 2026-10-31 checklist: Whenever an optgroup element's disabled attribute is added or removed, then (#attr-optgroup-disabled).
 <!-- definitions: attr-optgroup-disabled attr-optgroup-label -->
 
 - [x] [element's group of option elements](https://html.spec.whatwg.org/multipage/form-elements.html#optgroup-option-group) — The element's group of option elements consists of the option elements that are descendants of the optgroup element.
 
-- [ ] [The optgroup HTML element attribute change steps, given element, localName, old…](https://html.spec.whatwg.org/multipage/form-elements.html#the-optgroup-element) — The optgroup HTML element attribute change steps, given element, localName, oldValue, and value, are:
+- [x] [The optgroup HTML element attribute change steps, given element, localName, old…](https://html.spec.whatwg.org/multipage/form-elements.html#the-optgroup-element) — The optgroup HTML element attribute change steps, given element, localName, oldValue, and value, are:
   - 1. If localName is not disabled, or neither oldValue nor value is null, then return.
   - 2. Let select be element's nearest ancestor select.
   - 3. If select is null, then return.
@@ -230,12 +227,9 @@ Status: outdated (reviewed 2026-11-01)
 
 #### [4.10.10 The option element](https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLOptionElement`; the nearest ancestor select is `HTMLSelectElement::FindOwnerSelect`, the label `OptionLabel`, and HTML-aware text content `CollectOptionInnerText`. Clone selected option into select button is for base appearance (no customizable selects).
 > Fixed: changing `disabled` didn't reset its select's selectedness, an empty `label` attribute showed an empty label, and `Option()` made the option dirty.
-> removed since the 2026-10-31 checklist: Whenever an option element's disabled attribute is added or removed, then (#concept-option-disabled).
-> removed since the 2026-10-31 checklist: Whenever an option element option's selected attribute is added or removed (#concept-option-selectedness~2).
-> removed since the 2026-10-31 checklist: update descendant selectedcontent elements for an option (#update-descendant-selectedcontent-elements-for-an-option).
 <!-- definitions: concept-option-disabled attr-option-label concept-option-value attr-option-selected concept-option-dirtiness cached-nearest-ancestor-select-element -->
 
 - [x] [disabled (option)](https://html.spec.whatwg.org/multipage/form-elements.html#attr-option-disabled) — The disabled attribute is a boolean attribute. An option element option is disabled if the following steps return true:
@@ -267,27 +261,25 @@ Status: outdated (reviewed 2026-11-01)
     - 6c. If option's selectedness is true or hasChanged is true, then append select to result.
   - 7. Return result.
 
-- [ ] [The option HTML element insertion steps, given insertedOption,](https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element) — The option HTML element insertion steps, given insertedOption, are:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [The option HTML element insertion steps, given insertedOption,](https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element) — The option HTML element insertion steps, given insertedOption, are:
   - 1. Let selects be the result of update an option's nearest ancestor select given insertedOption.
   - 2. If insertedOption is not connected, then return.
   - 3. For each select of selects: queue an update of a select's descendant selectedcontent elements given select.
 
-- [ ] [The option HTML element post-connection steps, given insertedOption,](https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element) — The option HTML element post-connection steps, given insertedOption, are:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [The option HTML element post-connection steps, given insertedOption,](https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element) — The option HTML element post-connection steps, given insertedOption, are:
   - 1. Let select be insertedOption's cached nearest ancestor select element.
   - 2. If select is null or select's pending selectedcontent update is false, then return.
   - 3. Update a select's descendant selectedcontent elements given select.
 
-- [ ] [The option HTML element removing steps, given removedNode, isSubtreeRoot, and o…](https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element) — The option HTML element removing steps, given removedNode, isSubtreeRoot, and oldAncestor, are:
+- [x] [The option HTML element removing steps, given removedNode, isSubtreeRoot, and o…](https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element) — The option HTML element removing steps, given removedNode, isSubtreeRoot, and oldAncestor, are:
   - 1. Let selects be the result of update an option's nearest ancestor select given removedNode.
   - 2. For each select of selects: queue an update of a select's descendant selectedcontent elements given select.
 
-- [ ] [The option HTML element moving steps, given movedNode, isSubtreeRoot, and oldAn…](https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element) — The option HTML element moving steps, given movedNode, isSubtreeRoot, and oldAncestor, are:
+- [x] [The option HTML element moving steps, given movedNode, isSubtreeRoot, and oldAn…](https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element) — The option HTML element moving steps, given movedNode, isSubtreeRoot, and oldAncestor, are:
   - 1. Let selects be the result of update an option's nearest ancestor select given movedNode.
   - 2. For each select of selects: queue an update of a select's descendant selectedcontent elements given select.
 
-- [ ] [The option HTML element attribute change steps, given element, localName, oldVa…](https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element) — The option HTML element attribute change steps, given element, localName, oldValue, and value, are:
+- [x] [The option HTML element attribute change steps, given element, localName, oldVa…](https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element) — The option HTML element attribute change steps, given element, localName, oldValue, and value, are:
   - 1. If localName is neither selected nor disabled, then return.
   - 2. If neither oldValue nor value is null, then return.
   - 3. Let hasChanged be false.
@@ -298,7 +290,7 @@ Status: outdated (reviewed 2026-11-01)
   - 6. If select is null, then return.
   - 7. Reset a select's selectedness given select and hasChanged.
 
-- [ ] [The option HTML element children parsed steps, given option,](https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element) — The option HTML element children parsed steps, given option, are:
+- [x] [The option HTML element children parsed steps, given option,](https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element) — The option HTML element children parsed steps, given option, are:
   - 1. Let select be option's cached nearest ancestor select element.
   - 2. If select is null or option's selectedness is false, then return.
   - 3. Update a select's descendant selectedcontent elements given select.
@@ -326,11 +318,9 @@ Status: outdated (reviewed 2026-11-01)
 
 - [x] [HTMLOptionElement.value](https://html.spec.whatwg.org/multipage/form-elements.html#dom-option-value) — The value getter steps are to return this's value.
 
-- [ ] [HTMLOptionElement.selected](https://html.spec.whatwg.org/multipage/form-elements.html#dom-option-selected) — The selected getter steps are to return this's selectedness.
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [HTMLOptionElement.selected](https://html.spec.whatwg.org/multipage/form-elements.html#dom-option-selected) — The selected getter steps are to return this's selectedness.
 
-- [ ] [The selected setter steps](https://html.spec.whatwg.org/multipage/form-elements.html#dom-option-selected) — The selected setter steps are:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [The selected setter steps](https://html.spec.whatwg.org/multipage/form-elements.html#dom-option-selected) — The selected setter steps are:
   - 1. Set this's selectedness to the given value.
   - 2. Set this's dirtiness to true.
   - 3. Let select be this's cached nearest ancestor select element.
@@ -481,13 +471,12 @@ Status: reviewed (2026-11-01)
 
 #### [4.10.17 The selectedcontent element](https://html.spec.whatwg.org/multipage/form-elements.html#the-selectedcontent-element)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLSelectedContentElement` and `FormControlAlgorithms`; the select and option algorithms update it.
 > Fixed: it followed an older version of the specification, mirroring an option only when the parser popped it, and was never disabled.
 <!-- definitions: selectedcontent-disabled selectedcontent-cached-select -->
 
-- [ ] [update a select's descendant selectedcontent elements](https://html.spec.whatwg.org/multipage/form-elements.html#update-a-select's-descendant-selectedcontent-elements) — To update a select's descendant selectedcontent elements given a select element select:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [update a select's descendant selectedcontent elements](https://html.spec.whatwg.org/multipage/form-elements.html#update-a-select's-descendant-selectedcontent-elements) — To update a select's descendant selectedcontent elements given a select element select:
   - 1. Set select's pending selectedcontent update to false.
   - 2. If select has the multiple attribute, then return.
   - 3. Let descendantSelectedcontents be a list of select's descendants, in tree order, that are selectedcontent elements whose disabled is false.
@@ -499,8 +488,7 @@ Status: outdated (reviewed 2026-11-01)
   - 3. If option is null, then clear a selectedcontent given selectedcontent.
   - 4. Otherwise, clone an option into a selectedcontent given option and selectedcontent.
 
-- [ ] [clone an option into a selectedcontent](https://html.spec.whatwg.org/multipage/form-elements.html#clone-an-option-into-a-selectedcontent) — To clone an option into a selectedcontent, given an option element option and a selectedcontent element selectedcontent:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [clone an option into a selectedcontent](https://html.spec.whatwg.org/multipage/form-elements.html#clone-an-option-into-a-selectedcontent) — To clone an option into a selectedcontent, given an option element option and a selectedcontent element selectedcontent:
   - 1. Let documentFragment be the result of creating a document fragment given option's node document.
   - 2. For each child of option's children:
     - 2a. Let childClone be the result of running clone given child with subtree set to true.
@@ -512,20 +500,18 @@ Status: outdated (reviewed 2026-11-01)
 - [x] [clear a selectedcontent](https://html.spec.whatwg.org/multipage/form-elements.html#clear-a-selectedcontent) — To clear a selectedcontent given a selectedcontent element selectedcontent:
   - 1. Replace all with null within selectedcontent.
 
-- [ ] [The selectedcontent HTML element insertion steps, given selectedcontent,](https://html.spec.whatwg.org/multipage/form-elements.html#the-selectedcontent-element) — The selectedcontent HTML element insertion steps, given selectedcontent, are:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [The selectedcontent HTML element insertion steps, given selectedcontent,](https://html.spec.whatwg.org/multipage/form-elements.html#the-selectedcontent-element) — The selectedcontent HTML element insertion steps, given selectedcontent, are:
   - 1. Let select be the result of recalculate a selectedcontent element's disabledness given selectedcontent.
   - 2. If selectedcontent is not connected, then return.
   - 3. If selectedcontent's disabled is true, select is null, or select has the multiple attribute, then return.
   - 4. Queue an update of a select's descendant selectedcontent elements given select.
 
-- [ ] [The selectedcontent HTML element post-connection steps, given selectedcontent,](https://html.spec.whatwg.org/multipage/form-elements.html#the-selectedcontent-element) — The selectedcontent HTML element post-connection steps, given selectedcontent, are:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [The selectedcontent HTML element post-connection steps, given selectedcontent,](https://html.spec.whatwg.org/multipage/form-elements.html#the-selectedcontent-element) — The selectedcontent HTML element post-connection steps, given selectedcontent, are:
   - 1. Let select be selectedcontent's cached select.
   - 2. If select is null or select's pending selectedcontent update is false, then return.
   - 3. Update a select's descendant selectedcontent elements given select.
 
-- [ ] [The selectedcontent HTML element moving steps, given movedNode, isSubtreeRoot,…](https://html.spec.whatwg.org/multipage/form-elements.html#the-selectedcontent-element) — The selectedcontent HTML element moving steps, given movedNode, isSubtreeRoot, and oldAncestor, are:
+- [x] [The selectedcontent HTML element moving steps, given movedNode, isSubtreeRoot,…](https://html.spec.whatwg.org/multipage/form-elements.html#the-selectedcontent-element) — The selectedcontent HTML element moving steps, given movedNode, isSubtreeRoot, and oldAncestor, are:
   - 1. Let oldSelect be movedNode's cached select.
   - 2. Let wasDisabled be movedNode's disabled.
   - 3. Let select be the result of recalculate a selectedcontent element's disabledness given movedNode.
@@ -533,8 +519,7 @@ Status: outdated (reviewed 2026-11-01)
   - 5. If wasDisabled is false and select is oldSelect, then return.
   - 6. Queue an update of a select's descendant selectedcontent elements given select.
 
-- [ ] [recalculate a selectedcontent element's disabledness](https://html.spec.whatwg.org/multipage/form-elements.html#recalculate-a-selectedcontent-element's-disabledness) — To recalculate a selectedcontent element's disabledness, given a selectedcontent element selectedcontent, run these steps. They return a select element or null.
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [recalculate a selectedcontent element's disabledness](https://html.spec.whatwg.org/multipage/form-elements.html#recalculate-a-selectedcontent-element's-disabledness) — To recalculate a selectedcontent element's disabledness, given a selectedcontent element selectedcontent, run these steps. They return a select element or null.
   - 1. Let nearestSelectAncestor be null.
   - 2. Set selectedcontent's disabled to false.
   - 3. For each ancestor of selectedcontent's ancestors, in reverse tree order:

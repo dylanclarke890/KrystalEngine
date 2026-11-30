@@ -75,7 +75,12 @@ namespace krys::web::html
     return InsertionMode::AfterAfterFrameset;
   }
 
-  /// @see https://html.spec.whatwg.org/multipage/parsing.html#parser-scripting-mode
+  /// @brief How the parser treats scripts, standing for its script target document and parser scripting
+  /// disabled: `Normal` for a document's parser, `Disabled` when scripting is disabled, and for a fragment
+  /// parser, `Fragment` when its scripts target the context's document (runScripts) and `Inert` when they
+  /// target its own document.
+  /// @see https://html.spec.whatwg.org/multipage/parsing.html#script-target-document
+  /// @see https://html.spec.whatwg.org/multipage/parsing.html#parser-scripting-disabled
   enum class ParserScriptingMode : uint8
   {
     Normal,
@@ -314,6 +319,18 @@ namespace krys::web::html
     HashMap<const Node *, InsertionLocation> _insertionTargetRedirectionMap;
     /// @brief Keeps the redirection map's keys alive.
     List<Ref<Element>> _redirectedElements;
+
+    /// @brief Characters inserted at a place, waiting to be inserted together as one text node or one change
+    /// to a text node's data.
+    /// @see https://html.spec.whatwg.org/multipage/parsing.html#pending-text
+    struct PendingText
+    {
+      Ref<ContainerNode> Parent;
+      RefPtr<Node> BeforeSibling;
+      DOMString Data;
+    };
+
+    Maybe<PendingText> _pendingText;
     /// @brief When there is one, the parser sanitizes the markup as it's parsed: elements, attributes and
     /// comments that it doesn't allow aren't inserted.
     /// @see https://html.spec.whatwg.org/multipage/parsing.html#parser-sanitizer-configuration
@@ -325,6 +342,9 @@ namespace krys::web::html
     TreeBuilder(Document &document, Tokenizer &tokenizer, Maybe<StackItem> &context) noexcept;
 
     void ProcessToken(TokenAtom token) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/parsing.html#flush-pending-text
+    void FlushPendingText() noexcept;
 
     void ScriptingMode(ParserScriptingMode mode) noexcept
     {

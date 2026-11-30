@@ -349,7 +349,7 @@ namespace krys::web::tests
 
   TEST_CASE_METHOD(css::tests::ValueFixture,
                    "HTMLSelectElement: the selectedness setting algorithm selects the first enabled option",
-                   "[HTML][HTMLSelectElement][html:selectedness-setting-algorithm][html:ask-for-a-reset]"
+                   "[HTML][HTMLSelectElement][html:selectedness-setting-algorithm][html:dom-option-selected]"
                    "[html:reset-a-select's-selectedness][html:concept-select-size]")
   {
     EditorFixture fixture(

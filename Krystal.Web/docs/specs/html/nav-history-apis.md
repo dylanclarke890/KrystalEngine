@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 7.2 APIs related to navigation and session history
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 200 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html nav-history-apis` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 200 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html nav-history-apis` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -142,7 +142,7 @@ Status: reviewed (2026-11-01)
 
 ##### [7.2.2.1 Opening and closing windows](https://html.spec.whatwg.org/multipage/nav-history-apis.html#apis-for-creating-and-navigating-browsing-contexts-by-name)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > Fixed: `window.open()` with `noopener` returns null for an existing browsing context other than `_self`, `_parent` and `_top` (step 18).
 > `close()` doesn't check the page is script-closable and `stop()` doesn't stop loading (see `KNOWN-ISSUES.md`); a new window is the host's, and never returned (see `DIFFERENCES.md`).
 
@@ -252,8 +252,7 @@ Status: outdated (reviewed 2026-11-01)
   - 1. If this's navigable is null, then return.
   - 2. Set this's navigable's active session history entry's document state's navigable target name to the given value.
 
-- [ ] [Window.close()](https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-window-close) — The close() method steps are:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Window.close()](https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-window-close) — The close() method steps are:
   - 1. Let thisTraversable be this's navigable.
   - 2. If thisTraversable is not a top-level traversable, then return.
   - 3. If thisTraversable's is closing is true, then return.
@@ -1082,7 +1081,7 @@ Status: reviewed (2026-11-01)
 
 ##### [7.2.6.8 Ongoing navigation tracking](https://html.spec.whatwg.org/multipage/nav-history-apis.html#ongoing-navigation-tracking)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > Fixed: `NavigationTransition` has `to` and `committed`.
 > The trackers follow upstream's `NavigationAPIMethodTracker`; there are no child navigables to be destroyed.
 <!-- definitions: ongoing-navigate-event focus-changed-during-ongoing-navigation suppress-normal-scroll-restoration-during-ongoing-navigation ongoing-api-method-tracker upcoming-traverse-api-method-trackers navigation-api-method-tracker navigation-api-method-tracker-navigation navigation-api-method-tracker-key navigation-api-method-tracker-info navigation-api-method-tracker-state navigation-api-method-tracker-committed-to-entry navigation-api-method-tracker-committed navigation-api-method-tracker-finished navigation-api-method-tracker-pending concept-navigation-transition concept-navigationtransition-navigationtype concept-navigationtransition-from concept-navigationtransition-destination concept-navigationtransition-committed concept-navigationtransition-finished -->
@@ -1132,8 +1131,7 @@ Status: outdated (reviewed 2026-11-01)
   - 6. If event's dispatch flag is set, then set event's canceled flag to true.
   - 7. Abort event given error.
 
-- [ ] [abort a NavigateEvent](https://html.spec.whatwg.org/multipage/nav-history-apis.html#abort-a-navigateevent) — To abort a NavigateEvent event given reason:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [abort a NavigateEvent](https://html.spec.whatwg.org/multipage/nav-history-apis.html#abort-a-navigateevent) — To abort a NavigateEvent event given reason:
   - 1. Let navigation be event's relevant global object's navigation API.
   - 2. Set navigation's ongoing navigate event to null.
   - 3. Signal abort on event's abort controller given reason.
@@ -1277,7 +1275,7 @@ Status: reviewed (2026-11-01)
 
 ###### [7.2.6.10.4 Firing the event](https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigate-event-firing)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > Fixed: `hashChange` is only true for a same-document navigation.
 > `InnerDispatchNavigateEvent` follows upstream's structure, committing at once as there are no precommit handlers; `userInitiated` is transient activation (see `DIFFERENCES.md`). There are no download request navigate events, as there are no downloads.
 <!-- definitions: fire-navigate-traverse-destinationshe fire-navigate-traverse-userinvolvement fire-navigate-prr-navigationtype fire-navigate-prr-destinationurl fire-navigate-prr-issamedocument fire-navigate-prr-userinvolvement fire-navigate-prr-sourceelement fire-navigate-prr-formdataentrylist fire-navigate-prr-navigationapistate fire-navigate-prr-classichistoryapistate fire-navigate-prr-api-method-tracker fire-navigate-download-destinationurl fire-navigate-download-userinvolvement fire-navigate-download-sourceelement fire-navigate-download-filename -->
@@ -1323,8 +1321,7 @@ Status: outdated (reviewed 2026-11-01)
   - 7. Set destination's is same document to false.
   - 8. Return the result of performing the inner navigate event firing algorithm given navigation, "push", event, destination, userInvolvement, sourceElement, null, and filename.
 
-- [ ] [inner navigate event firing algorithm](https://html.spec.whatwg.org/multipage/nav-history-apis.html#inner-navigate-event-firing-algorithm) — The inner navigate event firing algorithm consists of the following steps, given a Navigation navigation, a NavigationType navigationType, a NavigateEvent event, a NavigationDestination destination, a user navigation involvement userInvolvement, an Element-or-null sourceElement, an entry list-or-nu…
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [inner navigate event firing algorithm](https://html.spec.whatwg.org/multipage/nav-history-apis.html#inner-navigate-event-firing-algorithm) — The inner navigate event firing algorithm consists of the following steps, given a Navigation navigation, a NavigationType navigationType, a NavigateEvent event, a NavigationDestination destination, a user navigation involvement userInvolvement, an Element-or-null sourceElement, an entry list-or-nu…
   - 1. If navigation has entries and events disabled:
     - 1a. Assert: navigation's ongoing API method tracker is null.
     - 1b. Assert: navigation's upcoming traverse API method trackers is empty.
@@ -1385,8 +1382,7 @@ Status: outdated (reviewed 2026-11-01)
   - 33. If event's interception state is "none", then return true.
   - 34. Return false.
 
-- [ ] [navigate event intercept commit handler steps](https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigate-event-intercept-commit-handler-steps) — The navigate event intercept commit handler steps, given a Navigation navigation, a NavigateEvent object event, and a navigation API method tracker apiMethodTracker are as follows:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [navigate event intercept commit handler steps](https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigate-event-intercept-commit-handler-steps) — The navigate event intercept commit handler steps, given a Navigation navigation, a NavigateEvent object event, and a navigation API method tracker apiMethodTracker are as follows:
   - 1. Let promisesList be an empty list.
   - 2. For each handler of event's navigation handler list:
     - 2a. Append the result of invoking handler with an empty arguments list to promisesList.

@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 4.8.5 The iframe element
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 22 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html iframe-embed-object` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 22 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html iframe-embed-object` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -8,10 +8,9 @@ Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and 
 
 #### [4.8.5 The iframe element](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-iframe-element)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLIFrameElement`: its attributes are reflected, `sandbox` is a token list and its presentational hints are Rendering's. There's no frame tree, so iframes navigate nothing and have no content document or window (see `KNOWN-ISSUES.md`).
 > Fixed: `loading` wasn't limited to its known values; its keywords are now shared with `<img>` (`EnumeratedAttributeTraits<"loading", HTMLElement>`).
-> removed since the 2026-10-31 checklist: When the loading attribute's state is changed to the Eager state, the user agen… (#attr-iframe-loading).
 <!-- definitions: attr-iframe-src an-iframe-srcdoc-document process-iframe-initial-insertion iframe-load-in-progress mute-iframe-load current-navigation-was-lazy-loaded iframe-pending-resource-timing-start-time iframe-pending-resource-timing-url attr-iframe-name attr-iframe-sandbox attr-iframe-allow attr-iframe-allowfullscreen attr-iframe-referrerpolicy attr-iframe-loading -->
 
 - [x] [The srcdoc attribute, if present, must have a value using the HTML syntax that…](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#attr-iframe-srcdoc) — The srcdoc attribute, if present, must have a value using the HTML syntax that consists of the following syntactic components, in the given order:
@@ -29,7 +28,7 @@ Status: outdated (reviewed 2026-11-01)
   - 3. Create a new child navigable for insertedNode.
   - 4. Process the iframe attributes for insertedNode, with initialInsertion set to true.
 
-- [ ] [The iframe HTML element attribute change steps, given element, localName, oldVa…](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-iframe-element) — The iframe HTML element attribute change steps, given element, localName, oldValue, and value, are:
+- [x] [The iframe HTML element attribute change steps, given element, localName, oldVa…](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-iframe-element) — The iframe HTML element attribute change steps, given element, localName, oldValue, and value, are:
   - 1. If localName is loading and oldValue and value are in different lazy loading attribute states, with value in the Eager state:
     - 1a. Let resumptionSteps be element's lazy load resumption steps.
     - 1b. If resumptionSteps is not null, then set element's lazy load resumption steps to null and invoke resumptionSteps.

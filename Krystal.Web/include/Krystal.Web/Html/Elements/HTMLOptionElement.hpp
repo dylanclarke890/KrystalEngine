@@ -151,6 +151,11 @@ namespace krys::web
 
     void OnPostConnection() noexcept override;
 
+    /// @brief The option's children parsed steps: updates its select's selectedcontent elements, if it's
+    /// selected.
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element:html-element-children-parsed-steps
+    void FinishParsingChildren() noexcept override;
+
     void OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept override;
 
     void OnMove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept override;

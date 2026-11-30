@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 4.12.5 The canvas element
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 135 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html canvas` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 135 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html canvas` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -8,13 +8,13 @@ Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and 
 
 #### [4.12.5 The canvas element](https://html.spec.whatwg.org/multipage/canvas.html#the-canvas-element)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLCanvasElement`; `GetContext` takes the type only, `GetContext2d` the options (see `OVERVIEW.md`). There's no placeholder mode or `transferControlToOffscreen()`, and canvases are always origin-clean (see `KNOWN-ISSUES.md`).
 <!-- definitions: attr-canvas-width attr-canvas-height obtain-numeric-values concept-canvas-origin-clean concept-canvas-context-mode concept-canvas-none concept-canvas-placeholder concept-canvas-2d concept-canvas-bitmaprenderer concept-canvas-webgl concept-canvas-webgl2 concept-canvas-webgpu dom-canvas-height canvas-blob-serialisation-task-source -->
 
 - [x] [being used as relevant canvas fallback content](https://html.spec.whatwg.org/multipage/canvas.html#being-used-as-relevant-canvas-fallback-content) — An element whose nearest canvas element ancestor is being rendered and represents embedded content is an element that is being used as relevant canvas fallback content.
 
-- [ ] [The canvas HTML element attribute change steps, given element, localName, oldVa…](https://html.spec.whatwg.org/multipage/canvas.html#the-canvas-element) — The canvas HTML element attribute change steps, given element, localName, oldValue, and value, are:
+- [x] [The canvas HTML element attribute change steps, given element, localName, oldVa…](https://html.spec.whatwg.org/multipage/canvas.html#the-canvas-element) — The canvas HTML element attribute change steps, given element, localName, oldValue, and value, are:
   - 1. If localName is neither width nor height, then return.
   - 2. Perform the action from the row of the following table that corresponds to element's context mode.
 
@@ -82,14 +82,14 @@ Status: n/a (advice)
 
 ###### [4.12.5.1.2 The canvas settings](https://html.spec.whatwg.org/multipage/canvas.html#the-canvas-settings)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `CanvasRenderingContext2DSettings`; the `alpha` setting and `float16` colour type are accepted but not drawn with (see `KNOWN-ISSUES.md`).
+> The tone mapping is kept but not drawn with (a FIXME, as for float16).
 <!-- definitions: output-bitmap concept-canvas-alpha concept-canvas-desynchronized concept-canvas-will-read-frequently concept-canvas-color-space concept-canvas-tone-mapping canvas-tone-mapping canvas-tone-mapping-mode dom-canvastonemapping-mode concept-canvas-color-type dom-canvasrenderingcontext2dsettings-alpha dom-canvasrenderingcontext2dsettings-desynchronized dom-canvasrenderingcontext2dsettings-colorspace dom-canvasrenderingcontext2dsettings-tonemapping dom-canvasrenderingcontext2dsettings-colortype dom-canvasrenderingcontext2dsettings-willreadfrequently -->
 
-- [ ] [get a canvas tone mapping](https://html.spec.whatwg.org/multipage/canvas.html#get-a-canvas-tone-mapping) — To get a canvas tone mapping from a CanvasToneMapping toneMapping, return a new canvas tone mapping whose mode is toneMapping["mode"].
+- [x] [get a canvas tone mapping](https://html.spec.whatwg.org/multipage/canvas.html#get-a-canvas-tone-mapping) — To get a canvas tone mapping from a CanvasToneMapping toneMapping, return a new canvas tone mapping whose mode is toneMapping["mode"].
 
-- [ ] [initialize a CanvasSettings output bitmap](https://html.spec.whatwg.org/multipage/canvas.html#canvas-setting-init-bitmap) — To initialize a CanvasSettings output bitmap, given a CanvasSettings context and a CanvasRenderingContext2DSettings settings:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [initialize a CanvasSettings output bitmap](https://html.spec.whatwg.org/multipage/canvas.html#canvas-setting-init-bitmap) — To initialize a CanvasSettings output bitmap, given a CanvasSettings context and a CanvasRenderingContext2DSettings settings:
   - 1. Set context's alpha to settings["alpha"].
   - 2. Set context's desynchronized to settings["desynchronized"].
   - 3. Set context's color space to settings["colorSpace"].
@@ -97,8 +97,7 @@ Status: outdated (reviewed 2026-11-01)
   - 5. Set context's color type to settings["colorType"].
   - 6. Set context's will read frequently to settings["willReadFrequently"].
 
-- [ ] [CanvasSettings.getContextAttributes()](https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-canvas-getcontextattributes) — The getContextAttributes() method steps are to return «[ "alpha" → this's alpha, "desynchronized" → this's desynchronized, "colorSpace" → this's color space, "toneMapping" → «[ "mode" → this's tone mapping's mode ]», "colorType" → this's color type, "willReadFrequently" → this's will read frequently ]».
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [CanvasSettings.getContextAttributes()](https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-canvas-getcontextattributes) — The getContextAttributes() method steps are to return «[ "alpha" → this's alpha, "desynchronized" → this's desynchronized, "colorSpace" → this's color space, "toneMapping" → «[ "mode" → this's tone mapping's mode ]», "colorType" → this's color type, "willReadFrequently" → this's will read frequently ]».
 
 ###### [4.12.5.1.3 The canvas state](https://html.spec.whatwg.org/multipage/canvas.html#the-canvas-state)
 
@@ -175,7 +174,7 @@ Status: reviewed (2026-11-01)
 
 ###### [4.12.5.1.5 Text styles](https://html.spec.whatwg.org/multipage/canvas.html#text-styles)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `SetFont` (`FontProxy`) and the text drawing style setters; `letterSpacing` and `wordSpacing` reject some units, and the text preparation algorithm replaces vertical tabs too (see `DIFFERENCES.md`).
 <!-- definitions: font-style-source-object concept-canvastextdrawingstyles-language dom-context-2d-lang-inherit concept-canvastextdrawingstyles-letter-spacing concept-canvastextdrawingstyles-word-spacing dom-context-2d-textalign-start dom-context-2d-textalign-end dom-context-2d-textalign-left dom-context-2d-textalign-right dom-context-2d-textalign-center dom-context-2d-textbaseline-top dom-context-2d-textbaseline-hanging dom-context-2d-textbaseline-middle dom-context-2d-textbaseline-alphabetic dom-context-2d-textbaseline-ideographic dom-context-2d-textbaseline-bottom dom-context-2d-direction-ltr dom-context-2d-direction-rtl dom-context-2d-direction-inherit dom-context-2d-fontkerning-auto dom-context-2d-fontkerning-normal dom-context-2d-fontkerning-none dom-context-2d-fontstretch-ultra-condensed dom-context-2d-fontstretch-extra-condensed dom-context-2d-fontstretch-condensed dom-context-2d-fontstretch-semi-condensed dom-context-2d-fontstretch-normal dom-context-2d-fontstretch-semi-expanded dom-context-2d-fontstretch-expanded dom-context-2d-fontstretch-extra-expanded dom-context-2d-fontstretch-ultra-expanded dom-context-2d-fontvariantcaps-normal dom-context-2d-fontvariantcaps-small-caps dom-context-2d-fontvariantcaps-all-small-caps dom-context-2d-fontvariantcaps-petite-caps dom-context-2d-fontvariantcaps-all-petite-caps dom-context-2d-fontvariantcaps-unicase dom-context-2d-fontvariantcaps-titling-caps dom-context-2d-textrendering-auto dom-context-2d-textrendering-optimizespeed dom-context-2d-textrendering-optimizelegibility dom-context-2d-textrendering-geometricprecision -->
 
@@ -213,8 +212,7 @@ Status: outdated (reviewed 2026-11-01)
 
 - [x] [CanvasTextDrawingStyles.textRendering](https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textrendering) — The textRendering IDL attribute, on getting, must return the current value. On setting, the current value must be changed to the new value. When the object implementing the CanvasTextDrawingStyles interface is created, the textRendering attribute must initially have the value "auto".
 
-- [ ] [text preparation algorithm](https://html.spec.whatwg.org/multipage/canvas.html#text-preparation-algorithm) — The text preparation algorithm is as follows. It takes as input a string text, a CanvasTextDrawingStyles object target, and an optional length maxWidth. It returns an array of glyph shapes, each positioned on a common coordinate space, a physical alignment whose value is one of left, right, and cen…
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [text preparation algorithm](https://html.spec.whatwg.org/multipage/canvas.html#text-preparation-algorithm) — The text preparation algorithm is as follows. It takes as input a string text, a CanvasTextDrawingStyles object target, and an optional length maxWidth. It returns an array of glyph shapes, each positioned on a common coordinate space, a physical alignment whose value is one of left, right, and cen…
   - 1. If maxWidth was provided but is less than or equal to zero or equal to NaN, then return an empty array.
   - 2. Replace all ASCII whitespace in text with U+0020 SPACE characters.
   - 3. Let font be the current font of target, as given by that object's font attribute.

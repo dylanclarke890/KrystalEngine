@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 6.12 The popover attribute
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 25 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html popover` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 25 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html popover` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -8,9 +8,8 @@ Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and 
 
 ### [6.12 The popover attribute](https://html.spec.whatwg.org/multipage/popover.html#the-popover-attribute)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLElement`'s popover members (`ShowPopoverInternal`, `HidePopoverInternal`, `CheckPopoverValidity`, `RunPopoverFocusingSteps`), the element's `PopoverData`, and `Document`'s popover stacks; the showing auto and hint popover lists are the top layer's. The toggle task tracker is `ToggleEventTask`, which skips the earlier task rather than removing it. There's no fullscreen flag to check.
-> removed since the 2026-10-31 checklist: The following attribute change steps, given element, localName, oldValue, value… (#hint-stack-parent).
 <!-- definitions: attr-popover popover-visibility-state popover-hidden-state popover-showing-state popover-pointerdown-target popover-trigger popover-hiding popover-toggle-task-tracker popover-close-watcher opened-in-popover-mode hiding-popover-nesting-count showing-popover hint-stack-parent -->
 
 - [x] [No Popover](https://html.spec.whatwg.org/multipage/popover.html#attr-popover-none-state) — The attribute's missing value default is the No Popover state, its invalid value default is the Manual state, and its empty value default is the Auto state.

@@ -1932,9 +1932,10 @@ namespace krys::web
       _nodeFlags.Add(dom::NodeFlag::IsParsingChildren);
     }
 
-    /// @brief Called by the parser when it pops this element off the stack of open elements. Overrides must
-    /// call the base implementation.
-    /// @see https://html.spec.whatwg.org/multipage/parsing.html#stack-of-open-elements
+    /// @brief The element's children parsed steps, run when the parser has finished parsing its children.
+    /// Overrides must call the base implementation.
+    /// @see https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-children-parsed-steps
+    /// @see https://html.spec.whatwg.org/multipage/parsing.html#finish-parsing-the-children
     virtual void FinishParsingChildren() noexcept;
 
 #pragma endregion

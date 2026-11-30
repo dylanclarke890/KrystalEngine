@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 4 The elements of HTML
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 32 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html semantics` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 32 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html semantics` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -40,7 +40,7 @@ Status: reviewed (2026-11-01)
 
 #### [4.2.3 The base element](https://html.spec.whatwg.org/multipage/semantics.html#the-base-element)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `Document::ProcessBaseElement` (the frozen base URL of the first base element with an href, and the first base target), `HTMLBaseElement::Href`; getting an element's target is `HyperlinkAlgorithms::EffectiveTarget` and `HTMLFormElement::EffectiveTarget`.
 > Fixed: an empty `target` fell back to the base target, and a form's base target wasn't checked for dangling markup (DIFFERENCES.md, from upstream).
 <!-- definitions: attr-base-href attr-base-target frozen-base-url -->
@@ -59,8 +59,7 @@ Status: outdated (reviewed 2026-11-01)
   - 4. Set element's frozen base URL to urlRecord.
   - 5. Respond to base URL changes given document.
 
-- [ ] [HTMLBaseElement.href](https://html.spec.whatwg.org/multipage/semantics.html#dom-base-href) — The href getter steps are:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [HTMLBaseElement.href](https://html.spec.whatwg.org/multipage/semantics.html#dom-base-href) — The href getter steps are:
   - 1. Let document be this's node document.
   - 2. Let url be the value of this's href content attribute, if present, or the empty string otherwise.
   - 3. Let urlRecord be the result of parsing url with document's fallback base URL, and document's character encoding. (Thus, the base element isn't affected by other base elements or itself.)
@@ -323,7 +322,7 @@ Status: n/a (documents are UTF-8 only; the parser's prescan reads the declaratio
 
 #### [4.2.6 The style element](https://html.spec.whatwg.org/multipage/semantics.html#the-style-element)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLStyleElement` (`Disabled`, and the load and error events in `NotifyLoadedSheetAndAllCriticalSubresources`) and `InlineStyleSheetOwner::CreateSheet` (update a style block, run when the element is connected, its text changes or it finishes parsing). A style element blocks rendering in `HTMLStyleElement::PotentiallyBlockRendering` and is unblocked as its sheet is processed, not in the task that fires `load` (see `DIFFERENCES.md`).
 <!-- definitions: attr-style-media attr-style-blocking attr-style-title -->
 
@@ -336,8 +335,7 @@ Status: outdated (reviewed 2026-11-01)
   - 1. If this does not have an associated CSS style sheet, return.
   - 2. If the given value is true, set this's associated CSS style sheet's disabled flag. Otherwise, unset this's associated CSS style sheet's disabled flag.
 
-- [ ] [update a style block](https://html.spec.whatwg.org/multipage/semantics.html#update-a-style-block) — To update a style block, given a style element element:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [update a style block](https://html.spec.whatwg.org/multipage/semantics.html#update-a-style-block) — To update a style block, given a style element element:
   - 1. If element has an associated CSS style sheet, remove the CSS style sheet in question.
   - 2. If element is not connected, then return.
   - 3. If element's type attribute is present and its value is neither the empty string nor an ASCII case-insensitive match for "text/css", then return.

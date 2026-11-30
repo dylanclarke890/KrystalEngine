@@ -18,8 +18,20 @@ namespace krys::web
   {
     HTMLElement::OnInsert();
 
-    // Recalculate a selectedcontent element's disabledness given selectedcontent.
-    (void)RecalculateDisabledness();
+    // 1. Let select be the result of recalculate a selectedcontent element's disabledness given
+    //    selectedcontent.
+    RefPtr<HTMLSelectElement> select = ShareRefPtr(RecalculateDisabledness());
+
+    // 2. If selectedcontent is not connected, then return.
+    // 3. If selectedcontent's disabled is true, select is null, or select has the multiple attribute, then
+    //    return.
+    if (!IsConnected() || _disabled || !select || select->HasAttribute(u8"multiple"))
+    {
+      return;
+    }
+
+    // 4. Queue an update of a select's descendant selectedcontent elements given select.
+    html::FormControlAlgorithms::QueueUpdateDescendantSelectedContents(*select);
   }
 
   // https://html.spec.whatwg.org/multipage/form-elements.html#the-selectedcontent-element:html-element-post-connection-steps
@@ -27,19 +39,17 @@ namespace krys::web
   {
     HTMLElement::OnPostConnection();
 
-    // 1. Let select be the result of recalculate a selectedcontent element's disabledness given
-    // selectedcontent.
-    RefPtr<HTMLSelectElement> select = ShareRefPtr(RecalculateDisabledness());
+    // 1. Let select be selectedcontent's cached select.
+    RefPtr<HTMLSelectElement> select = ShareRefPtr(_cachedSelect.get());
 
-    // 2. If selectedcontent's disabled is true, select is null, or select has the multiple attribute, then
-    //    return.
-    if (_disabled || !select || select->HasAttribute(u8"multiple"))
+    // 2. If select is null or select's pending selectedcontent update is false, then return.
+    if (!select || !select->PendingSelectedContentUpdate())
     {
       return;
     }
 
-    // 3. Update a selectedcontent given select and selectedcontent.
-    html::FormControlAlgorithms::UpdateSelectedContent(*select, *this);
+    // 3. Update a select's descendant selectedcontent elements given select.
+    html::FormControlAlgorithms::UpdateDescendantSelectedContents(*select);
   }
 
   // https://html.spec.whatwg.org/multipage/form-elements.html#the-selectedcontent-element:html-element-moving-steps
@@ -47,19 +57,29 @@ namespace krys::web
   {
     HTMLElement::OnMove(isSubtreeRoot, oldAncestor);
 
-    // 1. Let select be the result of recalculate a selectedcontent element's disabledness given movedNode.
+    // 1. Let oldSelect be movedNode's cached select.
+    RefPtr<HTMLSelectElement> oldSelect = ShareRefPtr(_cachedSelect.get());
+
+    // 2. Let wasDisabled be movedNode's disabled.
+    bool wasDisabled = _disabled;
+
+    // 3. Let select be the result of recalculate a selectedcontent element's disabledness given movedNode.
     RefPtr<HTMLSelectElement> select = ShareRefPtr(RecalculateDisabledness());
 
-    // 2. If movedNode's disabled is true, select is null, or select has the multiple attribute, then return.
+    // 4. If movedNode's disabled is true, select is null, or select has the multiple attribute, then return.
     if (_disabled || !select || select->HasAttribute(u8"multiple"))
     {
       return;
     }
 
-    // 3. Queue a microtask to update a selectedcontent given select and movedNode.
-    html::EventLoop::Current().QueueMicrotask(
-      [select, selectedcontent = ShareRef(*this)]
-      { html::FormControlAlgorithms::UpdateSelectedContent(*select, *selectedcontent); });
+    // 5. If wasDisabled is false and select is oldSelect, then return.
+    if (!wasDisabled && select == oldSelect)
+    {
+      return;
+    }
+
+    // 6. Queue an update of a select's descendant selectedcontent elements given select.
+    html::FormControlAlgorithms::QueueUpdateDescendantSelectedContents(*select);
   }
 
 #pragma endregion
@@ -99,7 +119,10 @@ namespace krys::web
       }
     }
 
-    // 4. Return nearestSelectAncestor.
+    // 4. Set selectedcontent's cached select to nearestSelectAncestor.
+    _cachedSelect = CreateWeakPtr(nearestSelectAncestor);
+
+    // 5. Return nearestSelectAncestor.
     return nearestSelectAncestor;
   }
 }

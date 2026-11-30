@@ -1,6 +1,6 @@
 ﻿# HTML review checklists
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 2160 algorithms in 61 checklists, one per page of the multipage edition. Each is reviewed as the DOM checklist is. `python Krystal.Web/tools/spec_status.py html` reports each page's progress, and `python Krystal.Web/tools/spec_status.py html <page>` each of its sections'.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 2160 algorithms in 61 checklists, one per page of the multipage edition. Each is reviewed as the DOM checklist is. `python Krystal.Web/tools/spec_status.py html` reports each page's progress, and `python Krystal.Web/tools/spec_status.py html <page>` each of its sections'.
 
 | Page | Sections | Algorithms |
 | --- | --- | --- |

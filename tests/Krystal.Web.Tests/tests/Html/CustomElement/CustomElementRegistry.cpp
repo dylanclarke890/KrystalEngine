@@ -426,4 +426,31 @@ namespace krys::web::html::tests
       CHECK_FALSE(kept.KeepCustomElementRegistryNull());
     }
   }
+
+  TEST_CASE_METHOD(CustomElementFixture,
+                   "Serializing: an element whose registry isn't the one it would inherit gets a "
+                   "customelementregistry attribute",
+                   "[HTML][CustomElement][html:serialising-html-fragments]"
+                   "[html:get-the-inherited-custom-element-registry]")
+  {
+    Parse(u8"<div id=kept customelementregistry></div>");
+    auto &kept = ById(u8"kept");
+
+    // While it has the attribute, the attribute is enough.
+    CHECK(Body().InnerHTML().Value() == u8"<div id=\"kept\" customelementregistry=\"\"></div>");
+
+    // Without it, its null registry differs from the document's, and is kept by one.
+    kept.RemoveAttribute(u8"customelementregistry");
+    CHECK(Body().InnerHTML().Value() == u8"<div id=\"kept\" customelementregistry=\"\"></div>");
+
+    // An element with a scoped registry gets one; one with the document's doesn't.
+    auto scoped = CustomElementRegistry::CreateScoped();
+    auto inScope =
+      Document->CreateElement(u8"span", dom::ElementCreationOptions {.CustomElementRegistry = scoped.get()});
+    REQUIRE_FALSE(Body().AppendChild(*inScope.Value()).HasException());
+    REQUIRE_FALSE(Body().AppendChild(*Document->CreateElement(u8"b").ReleaseValue()).HasException());
+    CHECK(Body().InnerHTML().Value()
+          == u8"<div id=\"kept\" customelementregistry=\"\"></div><span "
+             u8"customelementregistry=\"\"></span><b></b>");
+  }
 }

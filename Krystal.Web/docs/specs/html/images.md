@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 4.8.4 Images
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 19 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html images` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 19 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html images` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -100,12 +100,11 @@ Status: reviewed (2026-11-01)
 
 ###### [4.8.4.3.5 Updating the image data](https://html.spec.whatwg.org/multipage/images.html#updating-the-image-data)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLImageElement::SelectImageSource` and `ImageLoader::UpdateFromElement`, which follow upstream rather than these steps (see `DIFFERENCES.md`).
 > Fixed: an image that uses srcset or picture without a selected source didn't fire error (step 11b.ii).
 
-- [ ] [update the image data](https://html.spec.whatwg.org/multipage/images.html#update-the-image-data) — When the user agent is to update the image data of an img element element, optionally with the restart animation flag set, optionally with the maybe omit events flag set, it must run the following steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [update the image data](https://html.spec.whatwg.org/multipage/images.html#update-the-image-data) — When the user agent is to update the image data of an img element element, optionally with the restart animation flag set, optionally with the maybe omit events flag set, it must run the following steps:
   - 1. If element's node document is not fully active:
     - 1a. Continue running this algorithm in parallel.
     - 1b. Wait until element's node document is fully active.
@@ -225,16 +224,14 @@ Status: reviewed (2026-11-01)
 
 ###### [4.8.4.3.7 Selecting an image source](https://html.spec.whatwg.org/multipage/images.html#selecting-an-image-source)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLImageElement::SelectImageSource`, and `PickBestImageCandidate` in `SrcsetParser.cpp`: the lowest density at least the device scale factor, else the highest.
 
-- [ ] [select an image source](https://html.spec.whatwg.org/multipage/images.html#select-an-image-source) — To select an image source given an img element el, perform the following steps. They return a tuple consisting of a string (the URL) and a number (the pixel density), or null.
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [select an image source](https://html.spec.whatwg.org/multipage/images.html#select-an-image-source) — To select an image source given an img element el, perform the following steps. They return a tuple consisting of a string (the URL) and a number (the pixel density), or null.
   - 1. Update the source set for el.
   - 2. Return the result of selecting an image source from a source set given el's source set and el's node document.
 
-- [ ] [select an image source from a source set](https://html.spec.whatwg.org/multipage/images.html#select-an-image-source-from-a-source-set) — To select an image source from a source set given a source set sourceSet and a Document document, perform the following steps. They return a tuple consisting of a string (the URL) and a number (the pixel density), or null.
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [select an image source from a source set](https://html.spec.whatwg.org/multipage/images.html#select-an-image-source-from-a-source-set) — To select an image source from a source set given a source set sourceSet and a Document document, perform the following steps. They return a tuple consisting of a string (the URL) and a number (the pixel density), or null.
   - 1. If sourceSet is empty, then return null.
   - 2. Let candidates be a new list.
   - 3. For each image source entry of sourceSet:
@@ -248,11 +245,10 @@ Status: outdated (reviewed 2026-11-01)
 
 ###### [4.8.4.3.8 Creating a source set from attributes](https://html.spec.whatwg.org/multipage/images.html#creating-a-source-set-from-attributes)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `BestFitSourceForImageAttributes`: the default source is always added, but loses to an earlier 1x entry and is ignored with widths.
 
-- [ ] [create a source set](https://html.spec.whatwg.org/multipage/images.html#create-a-source-set) — When asked to create a source set given a string default source, a string srcset, a string or null sizes, and an img element or null img:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [create a source set](https://html.spec.whatwg.org/multipage/images.html#create-a-source-set) — When asked to create a source set given a string default source, a string srcset, a string or null sizes, and an img element or null img:
   - 1. Let source set be an empty source set.
   - 2. If srcset is not an empty string, then set source set to the result of parsing srcset.
   - 3. Set source set's source size to the result of parsing sizes with img.
@@ -262,11 +258,10 @@ Status: outdated (reviewed 2026-11-01)
 
 ###### [4.8.4.3.9 Updating the source set](https://html.spec.whatwg.org/multipage/images.html#updating-the-source-set)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLImageElement::BestFitSourceFromPictureElement` and `SelectImageSource`. `<link imagesrcset>` is for preloads, which aren't supported (see `KNOWN-ISSUES.md`).
 
-- [ ] [update the source set](https://html.spec.whatwg.org/multipage/images.html#update-the-source-set) — When asked to update the source set for a given img or link element el, user agents must do the following:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [update the source set](https://html.spec.whatwg.org/multipage/images.html#update-the-source-set) — When asked to update the source set for a given img or link element el, user agents must do the following:
   - 1. Set el's source set to an empty source set.
   - 2. Let elements be « el ».
   - 3. Let img be el if el is an img element, otherwise null.
@@ -338,11 +333,10 @@ Status: reviewed (2026-11-01)
 
 ###### [4.8.4.3.11 Parsing a sizes attribute](https://html.spec.whatwg.org/multipage/images.html#parsing-a-sizes-attribute)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `css::SizesAttributeParser::Parse`; `100vw` is truncated to whole pixels (see `DIFFERENCES.md`), and there's no `auto` (see `KNOWN-ISSUES.md`).
 
-- [ ] [parse a sizes attribute](https://html.spec.whatwg.org/multipage/images.html#parse-a-sizes-attribute) — When asked to parse a sizes attribute from a string or null sizes, with an img element or null img:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [parse a sizes attribute](https://html.spec.whatwg.org/multipage/images.html#parse-a-sizes-attribute) — When asked to parse a sizes attribute from a string or null sizes, with an img element or null img:
   - 1. If sizes is null, then return 100vw.
   - 2. Let unparsed sizes list be the result of parsing a comma-separated list of component values from sizes. [CSSSYNTAX]
   - 3. If unparsed sizes list is empty, then that is a parse error; return 100vw.
@@ -381,9 +375,8 @@ Status: reviewed (2026-11-01)
 
 Status: n/a (not implemented: images don't select a source again when the environment changes; see `KNOWN-ISSUES.md`)
 
-- [ ] [react to changes in the environment](https://html.spec.whatwg.org/multipage/images.html#img-environment-changes) — The user agent may at any time run the following algorithm to update an img element's image in order to react to changes in the environment. (User agents are not required to ever run this algorithm; for example, if the user is not looking at the page any more, the user agent might want to wait unti…
+- [x] [react to changes in the environment](https://html.spec.whatwg.org/multipage/images.html#img-environment-changes) — The user agent may at any time run the following algorithm to update an img element's image in order to react to changes in the environment. (User agents are not required to ever run this algorithm; for example, if the user is not looking at the page any more, the user agent might want to wait unti…
   > n/a: not implemented (see `KNOWN-ISSUES.md`).
-  > changed since the 2026-10-31 checklist: review it again.
   - 1. Await a stable state. The synchronous section consists of all the remaining steps of this algorithm until the algorithm says the synchronous section has ended. (Steps in synchronous sections are marked with ⌛.)
   - 2. ⌛ If the img element does not use srcset or picture, its node document is not fully active, it has image data whose resource type is multipart/x-mixed-replace, or its pending request is not null, then return.
   - 3. ⌛ Let selected be the result of selecting an image source given the img element.

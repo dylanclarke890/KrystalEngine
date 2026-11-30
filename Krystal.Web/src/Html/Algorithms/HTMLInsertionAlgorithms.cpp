@@ -32,15 +32,14 @@ namespace krys::web::html
         return sanitizerConfig.ReleaseException();
       }
 
-      // 4. Let scriptingMode be Inert.
-      // 5. Let runScripts be options's runScripts if options is a TrustedHTMLParserOptions; otherwise
+      // 4. Let runScripts be options's runScripts if options is a TrustedHTMLParserOptions; otherwise
       //    options["runScripts"] with default false.
-      // 6. If runScripts is true: assert mode is not Safe, and set scriptingMode to Fragment.
+      // 5. Assert: runScripts is false or mode is not Safe.
       // (There's no scripting, so no runScripts.)
 
-      // 7. Let allowDeclarativeShadowRoots be false if mode is Legacy; otherwise true.
-      // 8. Return the result of the HTML fragment parsing algorithm given target, markup,
-      //    allowDeclarativeShadowRoots, scriptingMode, and sanitizerConfig.
+      // 6. Let allowDeclarativeShadowRoots be false if mode is Legacy; otherwise true.
+      // 7. Return the result of invoking the HTML fragment parsing algorithm given target, markup,
+      //    allowDeclarativeShadowRoots, runScripts, and sanitizerConfig.
       return DocumentParser::ParseFragment(target, utf8_string(markup), true, ParserScriptingMode::Inert,
                                            sanitizerConfig.ReleaseValue());
     }
@@ -174,17 +173,10 @@ namespace krys::web::html
     // 1. If mode is Safe:
     if (mode == FragmentParserMode::Safe)
     {
-      // 1a. Let context be target if target is an Element; otherwise target's host.
-      auto *context = DynamicDowncast<Element>(target);
-      if (!context)
-      {
-        context = Downcast<DocumentFragment>(target).Host();
-      }
+      // 1a. Let context be the parser context element given target.
+      auto *context = &DocumentParser::ParserContextElement(target);
 
-      // 1b. Assert: context is non-null.
-      krys_assert(context);
-
-      // 1c. If all of the following are true: context's local name is "script"; and context's namespace is
+      // 1b. If all of the following are true: context's local name is "script"; and context's namespace is
       //     the HTML namespace or the SVG namespace, then return null.
       if (context->LocalName() == u8"script"
           && (context->NamespaceURI() == infra::namespaces::HTML

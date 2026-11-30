@@ -259,9 +259,10 @@ namespace krys::web::tests
     CHECK(Count(fixture.Painted(), u8"(dest-rect at (8,73) size 30x20)") == 1u);
   }
 
-  TEST_CASE("HTMLImageElement: srcset picks by density, and by width with sizes",
-            "[HTML][HTMLImageElement][html:select-an-image-source][html:density-corrected-intrinsic-width-"
-            "and-height]")
+  TEST_CASE(
+    "HTMLImageElement: srcset picks by density, and by width with sizes",
+    "[HTML][HTMLImageElement][html:select-an-image-source][html:select-an-image-source-from-a-source-set]"
+    "[html:density-corrected-intrinsic-width-and-height]")
   {
     LoaderFixture loader;
     loader.Strategy.Resources[u8"file:///one.png"] = img::tests::images::PNG;
@@ -290,6 +291,20 @@ namespace krys::web::tests
     CHECK(widths.CurrentUrl().String() == u8"file:///large.jpg");
     REQUIRE_FALSE(widths.SetAttribute(u8"sizes", u8"50px").HasException());
     CHECK(widths.CurrentUrl().String() == u8"file:///small.png");
+  }
+
+  TEST_CASE("HTMLImageElement: a picture's source without sizes takes the image's",
+            "[HTML][HTMLImageElement][html:update-the-source-set][html:parse-a-sizes-attribute]")
+  {
+    LoaderFixture loader;
+    loader.Strategy.Resources[u8"file:///small.png"] = img::tests::images::PNG;
+    loader.Strategy.Resources[u8"file:///large.jpg"] = img::tests::images::JPEG;
+
+    // At the image's 50px, 100w is 2x and enough; at 100vw (200px) it would be 0.5x, and 400w taken.
+    ImageFixture fixture(u8"<picture><source srcset='file:///small.png 100w, file:///large.jpg 400w'>"
+                         u8"<img id=img sizes='50px'></picture>");
+    RunNetworkingTasks();
+    CHECK(fixture.Image(u8"img").CurrentUrl().String() == u8"file:///small.png");
   }
 
   TEST_CASE(

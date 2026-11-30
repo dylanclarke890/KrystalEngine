@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 8.4 Dynamic markup insertion
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 104 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html dynamic-markup-insertion` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 104 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html dynamic-markup-insertion` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -18,8 +18,7 @@ Status: n/a (there is no `document.open()`/`write()`: scripting isn't planned, s
 > There's no script-created parser or insertion point.
 <!-- definitions: active-parser-was-aborted script-created-parser -->
 
-- [ ] [document open steps](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#document-open-steps) — The document open steps, given a document, are as follows:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [document open steps](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#document-open-steps) — The document open steps, given a document, are as follows:
   - 1. If document is an XML document, then throw an "InvalidStateError" DOMException.
   - 2. If document's throw-on-dynamic-markup-insertion counter is greater than 0, then throw an "InvalidStateError" DOMException.
   - 3. Let entryDocument be the entry global object's associated Document.
@@ -66,8 +65,7 @@ Status: n/a (there is no `document.open()`/`write()`: scripting isn't planned, s
 Status: n/a (there is no `document.open()`/`write()`: scripting isn't planned, see `OVERVIEW.md`)
 <!-- definitions: ignore-destructive-writes-counter -->
 
-- [ ] [document write steps](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#document-write-steps) — The document write steps, given a Document object document, a list text, a boolean lineFeed, and a string sink, are as follows:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [document write steps](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#document-write-steps) — The document write steps, given a Document object document, a list text, a boolean lineFeed, and a string sink, are as follows:
   - 1. Let string be the empty string.
   - 2. Let isTrusted be false if text contains a string; otherwise true.
   - 3. For each value of text:
@@ -373,12 +371,11 @@ Status: reviewed (2026-11-01)
 
 #### [8.5.5 The innerHTML property](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#the-innerhtml-property)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > The fragment parsing and serializing algorithm steps (`HTMLInsertionAlgorithms.cpp`, `Editing/Markup/Markup.cpp`); `innerHTML` follows the existing markup code (see `DIFFERENCES.md`).
 <!-- definitions: fragment-parser-mode fragment-parser-mode-safe fragment-parser-mode-unsafe fragment-parser-mode-legacy -->
 
-- [ ] [fragment serializing algorithm steps](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#fragment-serializing-algorithm-steps) — The fragment serializing algorithm steps, given an Element, Document, or DocumentFragment node and a boolean require well-formed, are:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [fragment serializing algorithm steps](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#fragment-serializing-algorithm-steps) — The fragment serializing algorithm steps, given an Element, Document, or DocumentFragment node and a boolean require well-formed, are:
   - 1. Let context document be node's node document.
   - 2. If context document is an HTML document, then return the result of HTML fragment serialization algorithm with node, false, and « ».
   - 3. If node is a template element, then set node to node's template contents.
@@ -411,15 +408,13 @@ Status: outdated (reviewed 2026-11-01)
   - 2. Let fragment be the result of parsing HTML for insertion given parent, html, options, and mode.
   - 3. If fragment is non-null, then replace node with fragment within parent.
 
-- [ ] [parse HTML for insertion](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#parse-html-for-insertion) — To parse HTML for insertion, given an Element or DocumentFragment target, a string html, a SetHTMLOptions or SetHTMLUnsafeOptions dictionary, or a TrustedHTMLParserOptions object options, and a fragment parser mode mode:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [parse HTML for insertion](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#parse-html-for-insertion) — To parse HTML for insertion, given an Element or DocumentFragment target, a string html, a SetHTMLOptions or SetHTMLUnsafeOptions dictionary, or a TrustedHTMLParserOptions object options, and a fragment parser mode mode:
   - 1. If mode is Safe:
     - 1a. Let context be the parser context element given target.
     - 1b. If all of the following are true: context's local name is "script"; and; context's namespace is the HTML namespace or the SVG namespace, then return null.
   - 2. Return the result of invoking the fragment parsing algorithm steps given target, html, options, and mode.
 
-- [ ] [fragment parsing algorithm steps](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#fragment-parsing-algorithm-steps) — The fragment parsing algorithm steps, given an Element or DocumentFragment target, a string markup, a SetHTMLOptions or SetHTMLUnsafeOptions dictionary, or a TrustedHTMLParserOptions object options, and a fragment parser mode mode, are:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [fragment parsing algorithm steps](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#fragment-parsing-algorithm-steps) — The fragment parsing algorithm steps, given an Element or DocumentFragment target, a string markup, a SetHTMLOptions or SetHTMLUnsafeOptions dictionary, or a TrustedHTMLParserOptions object options, and a fragment parser mode mode, are:
   - 1. If mode is Legacy and target's node document is an XML document, then return the result of invoking the XML fragment parsing algorithm given target and markup.
   - 2. Let safe be true if mode is Safe; otherwise false.
   - 3. Let sanitizerConfig be the result of getting a sanitizer config from options given options and safe.

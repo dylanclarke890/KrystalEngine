@@ -33,11 +33,26 @@ namespace krys::web::html
 
     /// @brief Parses @p input as the children of @p target, an element or a shadow root (whose host is then
     /// the context).
+    /// @param scriptingMode The parse's runScripts: `Fragment` if true, `Inert` if not.
     /// @see https://html.spec.whatwg.org/multipage/parsing.html#html-fragment-parsing-algorithm
     KRYS_NODISCARD static Ref<DocumentFragment>
       ParseFragment(ContainerNode &target, utf8_string input, bool allowDeclarativeShadowRoots = false,
                     ParserScriptingMode scriptingMode = ParserScriptingMode::Inert,
-                    Maybe<SanitizerConfig> &&configuration = null) noexcept;
+                    Maybe<SanitizerConfig> &&sanitizerConfig = null) noexcept;
+
+    /// @brief The element whose children @p target's are parsed as: @p target, or a shadow root's host.
+    /// @see https://html.spec.whatwg.org/multipage/parsing.html#determine-the-parser-context-element
+    KRYS_NODISCARD static Element &ParserContextElement(ContainerNode &target) noexcept;
+
+    /// @brief A parser for @p target's children, parsing into @p tempDocument and inserting at
+    /// @p insertionLocation.
+    /// @param scriptingMode The parse's runScripts: `Fragment` if true, `Inert` if not.
+    /// @see https://html.spec.whatwg.org/multipage/parsing.html#initialize-an-html-fragment-parser
+    KRYS_NODISCARD static Ref<DocumentParser>
+      InitializeFragmentParser(HTMLDocument &tempDocument, ContainerNode &target,
+                               InsertionLocation insertionLocation, bool allowDeclarativeShadowRoots,
+                               ParserScriptingMode scriptingMode,
+                               Maybe<SanitizerConfig> &&sanitizerConfig) noexcept;
 
     /// @brief Sets the parser sanitizer configuration; null for none.
     /// @see https://html.spec.whatwg.org/multipage/parsing.html#parser-sanitizer-configuration

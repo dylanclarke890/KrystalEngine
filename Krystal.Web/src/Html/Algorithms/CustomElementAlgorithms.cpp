@@ -1,8 +1,11 @@
 ﻿#include "Krystal.Web/Html/Algorithms/CustomElementAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Html/CustomElement/CustomElementRegistry.hpp"
+#include "Krystal.Web/Html/Elements/HTMLTemplateElement.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 
 namespace krys::web::html
@@ -56,6 +59,29 @@ namespace krys::web::html
   }
 
   // https://html.spec.whatwg.org/multipage/custom-elements.html#look-up-a-custom-element-registry
+  CustomElementRegistry *
+    CustomElementAlgorithms::InheritedCustomElementRegistry(const Element &element) noexcept
+  {
+    // 1. Let node be element's parent.
+    Node *node = element.ParentNode();
+
+    // 2. If node is null or an exclusive DocumentFragment node, then set node to element's node document.
+    if (!node || dom::TreeQueries::IsExclusiveDocumentFragmentNode(*node))
+    {
+      // A template's contents belong to its document here, not to an inert template contents owner document,
+      // whose registry would be null.
+      if (auto *fragment = DynamicDowncast<DocumentFragment>(node);
+          fragment && Is<HTMLTemplateElement>(fragment->Host()))
+      {
+        return nullptr;
+      }
+      node = &element.NodeDocument();
+    }
+
+    // 3. Return the result of looking up a custom element registry given node.
+    return LookUpCustomElementRegistry(*node);
+  }
+
   CustomElementRegistry *CustomElementAlgorithms::LookUpCustomElementRegistry(Node &node) noexcept
   {
     // 1. If node is an Element object, then return node's custom element registry.

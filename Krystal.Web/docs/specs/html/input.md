@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 4.10.5 The input element
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 44 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html input` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 44 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html input` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -8,16 +8,14 @@ Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and 
 
 #### [4.10.5 The input element](https://html.spec.whatwg.org/multipage/input.html#the-input-element)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLInputElement`; each state is an `InputType`. The legacy-pre-activation and legacy-canceled-activation behaviours are the checkbox and radio types' `WillDispatchClick`/`DidDispatchClick`; the type change steps are `UpdateType`.
 > `width`/`height` are the input type's (image buttons only).
-> removed since the 2026-10-31 checklist: value (input) (#attr-input-value).
-> removed since the 2026-10-31 checklist: checked (input) (#attr-input-checked).
 <!-- definitions: attr-input-type concept-input-apply do-not-apply value-sanitization-algorithm concept-input-value-string-number concept-input-value-number-string concept-input-value-string-date concept-input-value-date-string attr-input-value concept-input-checked-dirty attr-input-checked signal-a-type-change concept-input-indeterminate dom-input-type dom-input-height -->
 
 - [x] [dirty checkedness flag](https://html.spec.whatwg.org/multipage/input.html#concept-input-checked-dirty-flag) — Each input element has a boolean dirty checkedness flag. When it is true, the element is said to have a dirty checkedness. The dirty checkedness flag must be initially set to false when the element is created, and must be set to true whenever the user interacts with the control in a way that changes the checkedness.
 
-- [ ] [The input HTML element attribute change steps, given element, localName, oldVal…](https://html.spec.whatwg.org/multipage/input.html#the-input-element) — The input HTML element attribute change steps, given element, localName, oldValue, and value, are:
+- [x] [The input HTML element attribute change steps, given element, localName, oldVal…](https://html.spec.whatwg.org/multipage/input.html#the-input-element) — The input HTML element attribute change steps, given element, localName, oldValue, and value, are:
   - 1. If localName is value and element's dirty value flag is false:
     - 1a. Set element's value to value if it is not null; otherwise the empty string.
     - 1b. Run element's current value sanitization algorithm, if one is defined.
@@ -44,7 +42,7 @@ Status: outdated (reviewed 2026-11-01)
   - 1. If the element's type attribute is in the Checkbox state, then set the element's checkedness and the element's indeterminateness back to the values they had before the legacy-pre-activation behavior was run.
   - 2. If this element's type attribute is in the Radio Button state, then if the element to which a reference was obtained in the legacy-pre-activation behavior, if any, is still in what is now this element's radio button group, if it still has one, and if so, set that element's checkedness to true; or else, if there was no such element, or that element is no longer in this element's radio button group…
 
-- [ ] [update an input element's type](https://html.spec.whatwg.org/multipage/input.html#update-an-input-element's-type) — To update an input element's type given an input element element, its previous type state oldState, and its new type state newState:
+- [x] [update an input element's type](https://html.spec.whatwg.org/multipage/input.html#update-an-input-element's-type) — To update an input element's type given an input element element, its previous type state oldState, and its new type state newState:
   - 1. If oldState put the value IDL attribute in the value mode, element's value is not the empty string, and newState puts the value IDL attribute in either the default mode or the default/on mode, then set element's value content attribute to element's value.
   - 2. Otherwise, if oldState put the value IDL attribute in any mode other than the value mode, and newState puts the value IDL attribute in the value mode, then set the value of element to the value of its value content attribute, if there is one, or the empty string otherwise, and then set element's dirty value flag to false.
   - 3. Otherwise, if oldState put the value IDL attribute in any mode other than the filename mode, and newState puts the value IDL attribute in the filename mode, then set the value of element to the empty string.
@@ -189,21 +187,19 @@ Status: reviewed (2026-11-01)
 
 ###### [4.10.5.1.15 Checkbox state (type=checkbox)](https://html.spec.whatwg.org/multipage/input.html#checkbox-state-%28type=checkbox%29)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `CheckboxInputType`.
 <!-- definitions: attr-input-switch -->
 
-- [ ] [The input activation behavior](https://html.spec.whatwg.org/multipage/input.html#input-activation-behavior) — The input activation behavior is to run the following steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [The input activation behavior](https://html.spec.whatwg.org/multipage/input.html#input-activation-behavior) — The input activation behavior is to run the following steps:
   - 1. If the element is not connected, then return.
   - 2. Fire an event named input at the element with the bubbles and composed attributes initialized to true.
   - 3. Fire an event named change at the element with the bubbles attribute initialized to true.
 
 ###### [4.10.5.1.16 Radio Button state (type=radio)](https://html.spec.whatwg.org/multipage/input.html#radio-button-state-%28type=radio%29)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `RadioInputType` and `dom::RadioButtonGroups`.
-> removed since the 2026-10-31 checklist: The input activation behavior (#input-activation-behavior~5).
 
 - [x] [radio button group](https://html.spec.whatwg.org/multipage/input.html#radio-button-group) — The radio button group that contains an input element a also contains all the other input elements b that fulfill all of the following conditions:
 

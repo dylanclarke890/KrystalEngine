@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 14 The XML syntax
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 4 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html xhtml` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 4 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html xhtml` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -17,12 +17,11 @@ Status: n/a (author conformance)
 
 ### [14.2 Parsing XML documents](https://html.spec.whatwg.org/multipage/xhtml.html#parsing-xhtml-documents)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 > `XMLDocumentParser`; the XHTML public identifiers give HTML's named character references (`ExternalSubsetHandler`, `GetXHTMLEntity`). There's no scripting, so the parser never runs scripts and the parsing-blocking steps don't apply.
 <!-- definitions: xml-parser xml-scripting-support-enabled feed-the-parser -->
 
-- [ ] [When the user agent finishes parsing the children of the script element because…](https://html.spec.whatwg.org/multipage/xhtml.html#xml-scripting-support-disabled) — When the user agent finishes parsing the children of the script element because its end tag was parsed or because it is represented by an empty-element tag, the user agent must perform a microtask checkpoint, and then prepare the script element. If this causes there to be a pending parsing-blocking…
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [When the user agent finishes parsing the children of the script element because…](https://html.spec.whatwg.org/multipage/xhtml.html#xml-scripting-support-disabled) — When the user agent finishes parsing the children of the script element because its end tag was parsed or because it is represented by an empty-element tag, the user agent must perform a microtask checkpoint, and then prepare the script element. If this causes there to be a pending parsing-blocking…
   - 1. Block this instance of the XML parser, such that the event loop will not run tasks that invoke it.
   - 2. Spin the event loop until the parser's Document has no style sheet that is blocking scripts and the pending parsing-blocking script's ready to be parser-executed is true.
   - 3. Unblock this instance of the XML parser, such that tasks that invoke it can again be run.
@@ -43,12 +42,11 @@ Status: reviewed (2026-11-02)
 
 ### [14.4 Parsing XML fragments](https://html.spec.whatwg.org/multipage/xhtml.html#parsing-xhtml-fragments)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 > `XMLDocumentParser::ParseDocumentFragment`, which declares the namespaces in scope on the context element rather than parsing its start and end tags.
 > Fixed: an ancestor's declaration of a prefix hid the context element's own, and a script's or style's markup was inserted as text rather than parsed.
 
-- [ ] [XML fragment parsing algorithm](https://html.spec.whatwg.org/multipage/xhtml.html#xml-fragment-parsing-algorithm) — The XML fragment parsing algorithm given an Element or DocumentFragment node target and a string input, runs the following steps. They return a DocumentFragment.
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [XML fragment parsing algorithm](https://html.spec.whatwg.org/multipage/xhtml.html#xml-fragment-parsing-algorithm) — The XML fragment parsing algorithm given an Element or DocumentFragment node target and a string input, runs the following steps. They return a DocumentFragment.
   - 1. Let context be the parser context element given target.
   - 2. Create a new XML parser.
   - 3. Feed the parser just created the string corresponding to the start tag of context, declaring all the namespace prefixes that are in scope on that element in the DOM, as well as declaring the default namespace (if any) that is in scope on that element in the DOM. A namespace prefix is in scope if the DOM lookupNamespaceURI() method on the element would return a non-null value for that prefix. The…

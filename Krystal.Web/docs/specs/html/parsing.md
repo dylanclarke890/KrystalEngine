@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 13.2 Parsing HTML documents
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 95 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html parsing` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 95 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html parsing` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -179,23 +179,24 @@ Status: reviewed (2026-11-02)
 
 ##### [13.2.4.2 The stack of open elements](https://html.spec.whatwg.org/multipage/parsing.html#the-stack-of-open-elements)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 > `OpenElementStack`, with its scopes and `StackItem`.
+> Popping and removing finish parsing the children: `OpenElementStack::Pop`, `Remove` and `FinishParsingChildren` (the element's `Element::FinishParsingChildren`); internal resource links aren't processed, as there are no expect links (see `KNOWN-ISSUES.md`).
 <!-- definitions: stack-of-open-elements special formatting ordinary -->
 
 - [x] [current node](https://html.spec.whatwg.org/multipage/parsing.html#current-node) — The current node is the bottommost node in this stack of open elements.
 
 - [x] [adjusted current node](https://html.spec.whatwg.org/multipage/parsing.html#adjusted-current-node) — The adjusted current node is the parser's fragment context element if that element is non-null and the stack of open elements has only one element in it (fragment case); otherwise, the adjusted current node is the current node.
 
-- [ ] [finish parsing the children](https://html.spec.whatwg.org/multipage/parsing.html#finish-parsing-the-children) — To finish parsing the children of an element element:
+- [x] [finish parsing the children](https://html.spec.whatwg.org/multipage/parsing.html#finish-parsing-the-children) — To finish parsing the children of an element element:
   - 1. Process internal resource links given element's node document.
   - 2. If element is an HTML element and this standard defines HTML element children parsed steps for element's local name, then run the corresponding HTML element children parsed steps given element.
 
-- [ ] [remove an element from the stack of open elements](https://html.spec.whatwg.org/multipage/parsing.html#remove-an-element-from-the-stack-of-open-elements) — To remove an element from the stack of open elements given an element element:
+- [x] [remove an element from the stack of open elements](https://html.spec.whatwg.org/multipage/parsing.html#remove-an-element-from-the-stack-of-open-elements) — To remove an element from the stack of open elements given an element element:
   - 1. Remove element from the stack of open elements.
   - 2. Finish parsing the children of element.
 
-- [ ] [pop the current node](https://html.spec.whatwg.org/multipage/parsing.html#pop-the-current-node) — To pop the current node off the stack of open elements, remove an element from the stack of open elements given the current node.
+- [x] [pop the current node](https://html.spec.whatwg.org/multipage/parsing.html#pop-the-current-node) — To pop the current node off the stack of open elements, remove an element from the stack of open elements given the current node.
 
 - [x] [have an element target node in a specific scope](https://html.spec.whatwg.org/multipage/parsing.html#has-an-element-in-the-specific-scope) — The stack of open elements is said to have an element target node in a specific scope consisting of a list of element types list when the following algorithm terminates in a match state:
   - 1. Initialize node to be the current node (the bottommost node of the stack).
@@ -623,11 +624,11 @@ Status: reviewed (2026-11-02)
 
 #### [13.2.6 Tree construction](https://html.spec.whatwg.org/multipage/parsing.html#tree-construction)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 > `TreeBuilder::ProcessToken` is the dispatcher.
+> The dispatcher, `TreeBuilder::ProcessToken`, flushes pending text before any token but a character token.
 
-- [ ] [tree construction dispatcher](https://html.spec.whatwg.org/multipage/parsing.html#tree-construction-dispatcher) — As each token is emitted from the tokenizer, the user agent must first flush pending text if the token is not a character token, and then follow the appropriate steps from the following list, known as the tree construction dispatcher:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [tree construction dispatcher](https://html.spec.whatwg.org/multipage/parsing.html#tree-construction-dispatcher) — As each token is emitted from the tokenizer, the user agent must first flush pending text if the token is not a character token, and then follow the appropriate steps from the following list, known as the tree construction dispatcher:
   - • If the stack of open elements is empty / If the adjusted current node is an element in the HTML namespace / If the adjusted current node is a MathML text integration point and the token is a start tag whose tag name is neither "mglyph" nor "malignmark" / If the adjusted current node is a MathML text integration point and the token is a character token / If the adjusted current node is a MathML an…
   - • Otherwise: Process the token according to the rules given in the section for parsing tokens in foreign content.
 
@@ -639,9 +640,10 @@ Status: outdated (reviewed 2026-11-02)
 
 ##### [13.2.6.1 Creating and inserting nodes](https://html.spec.whatwg.org/multipage/parsing.html#creating-and-inserting-nodes)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 > `AppropriatePlaceToInsertNode`, `CreateElement`, `InsertForeignElement`, `InsertCharacters`, `InsertComment`, `InsertProcessingInstruction` and the attribute adjusters; content patching is `InsertionLocationInTemplate`. The xmlns parse errors are skipped (see `DIFFERENCES.md`), a resettable element isn't reset again after its attributes have put it in its reset state.
 > Fixed: a plain `xmlns` attribute on a foreign element got the `xmlns` prefix.
+> Characters wait as pending text (`TreeBuilder::InsertCharacters`, `FlushPendingText`), flushed before the next token, a foreign element, or the end of a tokenizer run (`DocumentParser::PumpTokenizer`). Create an element for a token takes its registry from the target parent and drops nothing; the streaming steps (abort requested, invalid reference child steps) are skipped (see `DIFFERENCES.md`).
 <!-- definitions: insertion-location insertion-location-target-parent insertion-location-reference-child foster-parent -->
 
 - [x] [appropriate place for inserting a node](https://html.spec.whatwg.org/multipage/parsing.html#appropriate-place-for-inserting-a-node) — To find the appropriate place for inserting a node, given an optional Node overrideTarget (default null), perform the following steps. They return an insertion location.
@@ -659,8 +661,7 @@ Status: outdated (reviewed 2026-11-02)
   - 7. If targetParent's insertion end marker is not null and its parent is patchInsertionTarget, then return (patchInsertionTarget, targetParent's insertion end marker).
   - 8. Return (patchInsertionTarget, null).
 
-- [ ] [create an element for a token](https://html.spec.whatwg.org/multipage/parsing.html#create-an-element-for-the-token) — To create an element for a token, given a token token, a string namespace, a Node object intendedParent, and an optional string-or-null prefix (default null):
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [create an element for a token](https://html.spec.whatwg.org/multipage/parsing.html#create-an-element-for-the-token) — To create an element for a token, given a token token, a string namespace, a Node object intendedParent, and an optional string-or-null prefix (default null):
   - 1. If the active speculative HTML parser is not null, then return the result of creating a speculative mock element given namespace, token's tag name, token's attributes, and the parser's Document (not the isomorphic representation of it that the active speculative HTML parser parses into).
   - 2. Let (targetParent, referenceChild) be the adjusted insertion location given (intendedParent, null).
   - 3. Let isDropped be true if the parser's fragment parser abort requested is true, or if referenceChild is non-null and referenceChild's parent is not targetParent; otherwise false.
@@ -702,8 +703,7 @@ Status: outdated (reviewed 2026-11-02)
   - 28. If element is a form-associated element and not a form-associated custom element, the form element pointer is not null, the parser is not parsing template contents, the parser's fragment context element is null, element is either not listed or doesn't have a form attribute, the intendedParent is in the same tree as the element pointed to by the form element pointer, and the parser's insertion tar…
   - 29. Return element.
 
-- [ ] [adjusted insertion location](https://html.spec.whatwg.org/multipage/parsing.html#adjusted-insertion-location) — To compute the adjusted insertion location with an optional insertion location insertionLocation (default null):
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [adjusted insertion location](https://html.spec.whatwg.org/multipage/parsing.html#adjusted-insertion-location) — To compute the adjusted insertion location with an optional insertion location insertionLocation (default null):
   - 1. Let location be insertionLocation if insertionLocation is non-null; otherwise the appropriate place for inserting a node.
   - 2. Let (targetParent, refChild) be location.
   - 3. If the parser's insertion target redirection map[targetParent] does not exist, then return location.
@@ -712,8 +712,7 @@ Status: outdated (reviewed 2026-11-02)
   - 6. If redirectedReferenceChild is non-null, redirectedReferenceChild's parent is not redirectedParent, and the parser's invalid reference child steps are non-null, then run the parser's invalid reference child steps given redirectedReferenceChild.
   - 7. Return (redirectedParent, redirectedReferenceChild).
 
-- [ ] [insert an element at the adjusted insertion location](https://html.spec.whatwg.org/multipage/parsing.html#insert-an-element-at-the-adjusted-insertion-location) — To insert an element at the adjusted insertion location with an element element, an optional insertion location overrideLocation (default null), and an optional boolean alreadySanitized (default false):
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [insert an element at the adjusted insertion location](https://html.spec.whatwg.org/multipage/parsing.html#insert-an-element-at-the-adjusted-insertion-location) — To insert an element at the adjusted insertion location with an element element, an optional insertion location overrideLocation (default null), and an optional boolean alreadySanitized (default false):
   - 1. Let (targetParent, referenceChild) be the adjusted insertion location given overrideLocation.
   - 2. If any of the following are true: element's parent is non-null;; element is a host-including inclusive ancestor of targetParent; or; targetParent is a Document node that already has an element child, then return.
   - 3. If alreadySanitized is false and the parser's parser sanitizer configuration is not null:
@@ -728,8 +727,7 @@ Status: outdated (reviewed 2026-11-02)
   - 7. Insert element into targetParent before referenceChild.
   - 8. Pop the element queue from element's relevant agent's custom element reactions stack, and invoke custom element reactions in that queue.
 
-- [ ] [insert a foreign element](https://html.spec.whatwg.org/multipage/parsing.html#insert-a-foreign-element) — To insert a foreign element, given a token token and a string namespace:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [insert a foreign element](https://html.spec.whatwg.org/multipage/parsing.html#insert-a-foreign-element) — To insert a foreign element, given a token token and a string namespace:
   - 1. Flush pending text.
   - 2. Let element be the result of creating an element for the token given token, namespace, and the target parent of the appropriate place for inserting a node.
   - 3. Insert an element at the adjusted insertion location with element.
@@ -744,8 +742,7 @@ Status: outdated (reviewed 2026-11-02)
 
 - [x] [adjust foreign attributes](https://html.spec.whatwg.org/multipage/parsing.html#adjust-foreign-attributes) — When the steps below require the user agent to adjust foreign attributes for a token, then, if any of the attributes on the token match the strings given in the first column of the following table, let the attribute be a namespaced attribute, with the prefix being the string given in the corresponding cell in the second column, the local name being the string given in the corresponding cell in the third column, and the namespace being the namespace given in the corresponding cell in the fourth column. (This fixes the use of namespaced attributes, in particular lang attributes in the XML namespace.)
 
-- [ ] [insert a character](https://html.spec.whatwg.org/multipage/parsing.html#insert-a-character) — When the steps below require the user agent to insert a character while processing a token, the user agent must run the following steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [insert a character](https://html.spec.whatwg.org/multipage/parsing.html#insert-a-character) — When the steps below require the user agent to insert a character while processing a token, the user agent must run the following steps:
   - 1. Let data be the characters passed to the algorithm, or, if no characters were explicitly specified, the character of the character token being processed.
   - 2. If data is the empty string, then return.
   - 3. Let insertionLocation be the adjusted insertion location.
@@ -756,7 +753,7 @@ Status: outdated (reviewed 2026-11-02)
   - 8. If the parser's pending text is null, then set the parser's pending text to (insertionLocation, data).
   - 9. Otherwise, append data to the parser's pending text's data.
 
-- [ ] [flush pending text](https://html.spec.whatwg.org/multipage/parsing.html#flush-pending-text) — To flush pending text:
+- [x] [flush pending text](https://html.spec.whatwg.org/multipage/parsing.html#flush-pending-text) — To flush pending text:
   - 1. If the parser's pending text is null, then return.
   - 2. Let (insertionLocation, data) be the parser's pending text.
   - 3. Set the parser's pending text to null.
@@ -764,8 +761,7 @@ Status: outdated (reviewed 2026-11-02)
   - 5. Let previousSibling be referenceChild's previous sibling if referenceChild is non-null; otherwise targetParent's last child.
   - 6. If previousSibling is a Text node, then replace data of previousSibling with previousSibling's data's length, 0, and data. Otherwise, let text be the result of creating a text node given targetParent's node document and data, and insert text into targetParent before referenceChild.
 
-- [ ] [insert a comment](https://html.spec.whatwg.org/multipage/parsing.html#insert-a-comment) — When the steps below require the user agent to insert a comment while processing a comment token, with an optional insertion location insertionLocation (default null), the user agent must run the following steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [insert a comment](https://html.spec.whatwg.org/multipage/parsing.html#insert-a-comment) — When the steps below require the user agent to insert a comment while processing a comment token, with an optional insertion location insertionLocation (default null), the user agent must run the following steps:
   - 1. If the parser's parser sanitizer configuration is non-null and the parser's parser sanitizer configuration does not allow comments, then return.
   - 2. Let data be the data given in the comment token being processed.
   - 3. Let (targetParent, referenceChild) be the adjusted insertion location given insertionLocation.
@@ -773,8 +769,7 @@ Status: outdated (reviewed 2026-11-02)
   - 5. Let comment be the result of creating a comment node given targetParent's node document and data.
   - 6. Insert comment into targetParent before referenceChild.
 
-- [ ] [insert a processing instruction](https://html.spec.whatwg.org/multipage/parsing.html#insert-a-processing-instruction) — When the steps below require the user agent to insert a processing instruction while processing a processing instruction token, with an optional insertion location insertionLocation (default null), the user agent must run the following steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [insert a processing instruction](https://html.spec.whatwg.org/multipage/parsing.html#insert-a-processing-instruction) — When the steps below require the user agent to insert a processing instruction while processing a processing instruction token, with an optional insertion location insertionLocation (default null), the user agent must run the following steps:
   - 1. Let piTarget be the target given in the processing instruction token being processed.
   - 2. If the parser's parser sanitizer configuration is non-null and the parser's parser sanitizer configuration does not allow processing instruction target piTarget, then return.
   - 3. Let data be the data given in the processing instruction token being processed.
@@ -823,15 +818,15 @@ Status: reviewed (2026-11-02)
 
 ###### [13.2.6.4.4 The "in head" insertion mode](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inhead)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 > A meta element doesn't change the encoding, as documents are UTF-8 only (see `DIFFERENCES.md`).
+> A script's parser document and force async are always set; a template with a for attribute checks its reference child, and only a body on the stack gives way to its parent.
 
 - [x] [If the active speculative HTML parser is null](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inhead) — If the active speculative HTML parser is null:
   - 1. If the element has a charset attribute, and getting an encoding from its value results in an encoding, and the confidence is currently tentative, then change the encoding to the resulting encoding.
   - 2. Otherwise, if the element has an http-equiv attribute whose value is an ASCII case-insensitive match for "Content-Type", and the element has a content attribute, and applying the algorithm for extracting a character encoding from a meta element to that attribute's value returns an encoding, and the confidence is currently tentative, then change the encoding to the extracted encoding.
 
-- [ ] [Run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inhead) — Run these steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inhead) — Run these steps:
   - 1. Create an element for the token in the HTML namespace, with the intended parent being the target parent of the appropriate place for inserting a node.
   - 2. Set the element's parser document to the Document.
   - 3. Set the element's intended document to the parser's script target document if it is non-null; otherwise the Document.
@@ -844,8 +839,7 @@ Status: outdated (reviewed 2026-11-02)
   - 10. Set the original insertion mode to the current insertion mode.
   - 11. Switch the insertion mode to "text".
 
-- [ ] [Run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inhead) — Run these steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inhead) — Run these steps:
   - 1. Let templateStartTag be the start tag.
   - 2. Insert a marker at the end of the list of active formatting elements.
   - 3. Set the frameset-ok flag to "not ok".
@@ -888,8 +882,7 @@ Status: outdated (reviewed 2026-11-02)
       - 14b.v. If success is false, then insert an element at the adjusted insertion location with template, insertionLocation, and true.
     - 14c. Otherwise, insert an element at the adjusted insertion location with template, insertionLocation, and true.
 
-- [ ] [Otherwise, run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inhead) — Otherwise, run these steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Otherwise, run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inhead) — Otherwise, run these steps:
   - 1. Generate all implied end tags thoroughly.
   - 2. If the current node is not a template element, then this is a parse error.
   - 3. Let template be the last template element in the stack of open elements.
@@ -918,7 +911,7 @@ Status: reviewed (2026-11-02)
 
 ###### [13.2.6.4.7 The "in body" insertion mode](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 > Fixed: an `input` or `select` start tag looked for a select fragment context by the parser's scripting mode rather than the context element.
 
 - [x] [Otherwise](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Otherwise:
@@ -927,8 +920,7 @@ Status: outdated (reviewed 2026-11-02)
     - 2a. If the parser's parser sanitizer configuration is not null and the result of checking if a sanitizer config allows an attribute given attribute's name, null, attribute's value, htmlElement's local name, htmlElement's namespace, and the parser's parser sanitizer configuration is false, then continue.
     - 2b. If htmlElement does not have an attribute whose name is attribute's name, then add attribute's name and its corresponding value to htmlElement.
 
-- [ ] [Otherwise, run the following steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Otherwise, run the following steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Otherwise, run the following steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Otherwise, run the following steps:
   - 1. Remove the second element on the stack of open elements from its parent node, if it has one.
   - 2. While the current node is not the root html element, pop the current node off the stack of open elements.
   - 3. Insert an HTML element for the token.
@@ -938,8 +930,7 @@ Status: outdated (reviewed 2026-11-02)
   - 1. If there is a node in the stack of open elements that is not either a dd element, a dt element, an li element, an optgroup element, an option element, a p element, an rb element, an rp element, an rt element, an rtc element, a tbody element, a td element, a tfoot element, a th element, a thead element, a tr element, the body element, or the html element, then this is a parse error.
   - 2. Stop parsing.
 
-- [ ] [Run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Run these steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Run these steps:
   - 1. Set the frameset-ok flag to "not ok".
   - 2. Initialize node to be the current node (the bottommost node of the stack).
   - 3. Loop: If node is an li element, then run these substeps:
@@ -952,8 +943,7 @@ Status: outdated (reviewed 2026-11-02)
   - 6. Done: If the stack of open elements has a p element in button scope, then close a p element.
   - 7. Finally, insert an HTML element for the token.
 
-- [ ] [Run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Run these steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Run these steps:
   - 1. Set the frameset-ok flag to "not ok".
   - 2. Initialize node to be the current node (the bottommost node of the stack).
   - 3. Loop: If node is a dd element, then run these substeps:
@@ -971,32 +961,27 @@ Status: outdated (reviewed 2026-11-02)
   - 7. Done: If the stack of open elements has a p element in button scope, then close a p element.
   - 8. Finally, insert an HTML element for the token.
 
-- [ ] [Otherwise, run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Otherwise, run these steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Otherwise, run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Otherwise, run these steps:
   - 1. Generate implied end tags.
   - 2. If the current node is not an HTML element with the same tag name as that of the token, then this is a parse error.
   - 3. Repeatedly pop the current node off the stack of open elements until an HTML element with the same tag name as the token has been popped.
 
-- [ ] [Otherwise, run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Otherwise, run these steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Otherwise, run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Otherwise, run these steps:
   - 1. Generate implied end tags, except for li elements.
   - 2. If the current node is not an li element, then this is a parse error.
   - 3. Repeatedly pop the current node off the stack of open elements until an li element has been popped.
 
-- [ ] [Otherwise, run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Otherwise, run these steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Otherwise, run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Otherwise, run these steps:
   - 1. Generate implied end tags, except for HTML elements with the same tag name as the token.
   - 2. If the current node is not an HTML element with the same tag name as that of the token, then this is a parse error.
   - 3. Repeatedly pop the current node off the stack of open elements until an HTML element with the same tag name as the token has been popped.
 
-- [ ] [Otherwise, run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Otherwise, run these steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Otherwise, run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Otherwise, run these steps:
   - 1. Generate implied end tags.
   - 2. If the current node is not an HTML element with the same tag name as that of the token, then this is a parse error.
   - 3. Repeatedly pop the current node off the stack of open elements until an HTML element whose tag name is one of "h1", "h2", "h3", "h4", "h5", or "h6" has been popped.
 
-- [ ] [Otherwise, run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Otherwise, run these steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Otherwise, run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Otherwise, run these steps:
   - 1. Generate implied end tags.
   - 2. If the current node is not an HTML element with the same tag name as that of the token, then this is a parse error.
   - 3. Repeatedly pop the current node off the stack of open elements until an HTML element with the same tag name as the token has been popped.
@@ -1010,8 +995,7 @@ Status: outdated (reviewed 2026-11-02)
   - 5. Set the frameset-ok flag to "not ok".
   - 6. Switch the insertion mode to "text".
 
-- [ ] [Run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Run these steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody) — Run these steps:
   - 1. Initialize node to be the current node (the bottommost node of the stack).
   - 2. Loop: If node is an HTML element with the same tag name as the token:
     - 2a. Generate implied end tags, except for HTML elements with the same tag name as the token.
@@ -1021,14 +1005,12 @@ Status: outdated (reviewed 2026-11-02)
   - 4. Set node to the previous entry in the stack of open elements.
   - 5. Return to the step labeled loop.
 
-- [ ] [close a p element](https://html.spec.whatwg.org/multipage/parsing.html#close-a-p-element) — When the steps above say the user agent is to close a p element, it means that the user agent must run the following steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [close a p element](https://html.spec.whatwg.org/multipage/parsing.html#close-a-p-element) — When the steps above say the user agent is to close a p element, it means that the user agent must run the following steps:
   - 1. Generate implied end tags, except for p elements.
   - 2. If the current node is not a p element, then this is a parse error.
   - 3. Repeatedly pop the current node off the stack of open elements until a p element has been popped.
 
-- [ ] [adoption agency algorithm](https://html.spec.whatwg.org/multipage/parsing.html#adoption-agency-algorithm) — The adoption agency algorithm, which takes as its only argument a token token for which the algorithm is being run, consists of the following steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [adoption agency algorithm](https://html.spec.whatwg.org/multipage/parsing.html#adoption-agency-algorithm) — The adoption agency algorithm, which takes as its only argument a token token for which the algorithm is being run, consists of the following steps:
   - 1. Let subject be token's tag name.
   - 2. If the current node is an HTML element whose tag name is subject, and the current node is not in the list of active formatting elements, then pop the current node off the stack of open elements and return.
   - 3. Let outerLoopCounter be 0.
@@ -1091,23 +1073,21 @@ Status: outdated (reviewed 2026-11-02)
 
 ###### [13.2.6.4.8 The "text" insertion mode](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-incdata)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 > A script end tag only pops the script, as there's no scripting (see `DIFFERENCES.md`).
 
-- [ ] [Queue a global task on the DOM manipulation task source given the parser's scri…](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-incdata) — Queue a global task on the DOM manipulation task source given the parser's script target document's relevant global object to perform the following steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Queue a global task on the DOM manipulation task source given the parser's scri…](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-incdata) — Queue a global task on the DOM manipulation task source given the parser's script target document's relevant global object to perform the following steps:
   - 1. Execute the pending parsing-blocking scripts for this parser.
   - 2. If this parser's aborted is false, then run a fragment parser given this parser.
 
 ###### [13.2.6.4.9 The "in table" insertion mode](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-intable)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 > Fixed: a form start tag inside a template was ignored rather than inserted.
 
 - [x] [pending table character tokens](https://html.spec.whatwg.org/multipage/parsing.html#concept-pending-table-char-tokens) — Let the pending table character tokens be an empty list of tokens. Set the original insertion mode to the current insertion mode. Switch the insertion mode to "in table text" and reprocess the token.
 
-- [ ] [clear the stack back to a table context](https://html.spec.whatwg.org/multipage/parsing.html#clear-the-stack-back-to-a-table-context) — When the steps above require the UA to clear the stack back to a table context, it means that the UA must, while the current node is not a table, template, or html element, pop the current node off the stack of open elements.
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [clear the stack back to a table context](https://html.spec.whatwg.org/multipage/parsing.html#clear-the-stack-back-to-a-table-context) — When the steps above require the UA to clear the stack back to a table context, it means that the UA must, while the current node is not a table, template, or html element, pop the current node off the stack of open elements.
 
 ###### [13.2.6.4.10 The "in table text" insertion mode](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-intabletext)
 
@@ -1115,10 +1095,9 @@ Status: reviewed (2026-11-02)
 
 ###### [13.2.6.4.11 The "in caption" insertion mode](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-incaption)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 
-- [ ] [Otherwise](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-incaption) — Otherwise:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Otherwise](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-incaption) — Otherwise:
   - 1. Generate implied end tags.
   - 2. Now, if the current node is not a caption element, then this is a parse error.
   - 3. Repeatedly pop the current node off the stack of open elements until a caption element has been popped.
@@ -1131,40 +1110,36 @@ Status: reviewed (2026-11-02)
 
 ###### [13.2.6.4.13 The "in table body" insertion mode](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-intbody)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 
 - [x] [Otherwise](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-intbody) — Otherwise:
   - 1. Clear the stack back to a table body context. (See below.)
   - 2. Pop the current node from the stack of open elements. Switch the insertion mode to "in table".
 
-- [ ] [clear the stack back to a table body context](https://html.spec.whatwg.org/multipage/parsing.html#clear-the-stack-back-to-a-table-body-context) — When the steps above require the UA to clear the stack back to a table body context, it means that the UA must, while the current node is not a tbody, tfoot, thead, template, or html element, pop the current node off the stack of open elements.
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [clear the stack back to a table body context](https://html.spec.whatwg.org/multipage/parsing.html#clear-the-stack-back-to-a-table-body-context) — When the steps above require the UA to clear the stack back to a table body context, it means that the UA must, while the current node is not a tbody, tfoot, thead, template, or html element, pop the current node off the stack of open elements.
 
 ###### [13.2.6.4.14 The "in row" insertion mode](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-intr)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 
 - [x] [Otherwise](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-intr) — Otherwise:
   - 1. Clear the stack back to a table row context. (See below.)
   - 2. Pop the current node (which will be a tr element) from the stack of open elements. Switch the insertion mode to "in table body".
 
-- [ ] [clear the stack back to a table row context](https://html.spec.whatwg.org/multipage/parsing.html#clear-the-stack-back-to-a-table-row-context) — When the steps above require the UA to clear the stack back to a table row context, it means that the UA must, while the current node is not a tr, template, or html element, pop the current node off the stack of open elements.
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [clear the stack back to a table row context](https://html.spec.whatwg.org/multipage/parsing.html#clear-the-stack-back-to-a-table-row-context) — When the steps above require the UA to clear the stack back to a table row context, it means that the UA must, while the current node is not a tr, template, or html element, pop the current node off the stack of open elements.
 
 ###### [13.2.6.4.15 The "in cell" insertion mode](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-intd)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 
-- [ ] [Otherwise](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-intd) — Otherwise:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Otherwise](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-intd) — Otherwise:
   - 1. Generate implied end tags.
   - 2. Now, if the current node is not an HTML element with the same tag name as the token, then this is a parse error.
   - 3. Repeatedly pop the current node off the stack of open elements until an HTML element with the same tag name as the token has been popped.
   - 4. Clear the list of active formatting elements up to the last marker.
   - 5. Switch the insertion mode to "in row".
 
-- [ ] [close the cell](https://html.spec.whatwg.org/multipage/parsing.html#close-the-cell) — Where the steps above say to close the cell, they mean to run the following algorithm:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [close the cell](https://html.spec.whatwg.org/multipage/parsing.html#close-the-cell) — Where the steps above say to close the cell, they mean to run the following algorithm:
   - 1. Generate implied end tags.
   - 2. If the current node is not now a td element or a th element, then this is a parse error.
   - 3. Repeatedly pop the current node off the stack of open elements until a td element or a th element has been popped.
@@ -1197,12 +1172,11 @@ Status: reviewed (2026-11-02)
 
 ##### [13.2.6.5 The rules for parsing tokens in foreign content](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inforeign)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 > An SVG script end tag only pops the script (see `DIFFERENCES.md`).
 > Fixed: any other end tag checked the stack entry's tag name before stepping to the previous entry, so it compared the wrong element, and reported its parse error the wrong way round.
 
-- [ ] [Run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inforeign) — Run these steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [Run these steps](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inforeign) — Run these steps:
   - 1. Initialize node to be the current node (the bottommost node of the stack).
   - 2. If node's tag name, converted to ASCII lowercase, is not the same as the tag name of the token, then this is a parse error.
   - 3. Loop: If node is the topmost element in the stack of open elements, then return. (fragment case)
@@ -1213,12 +1187,12 @@ Status: outdated (reviewed 2026-11-02)
 
 #### [13.2.7 The end](https://html.spec.whatwg.org/multipage/parsing.html#the-end)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 > `TreeBuilder::StopParsing` pops the stack and `Document::FinishedParsing` runs the rest; `DOMContentLoaded` fires synchronously (see `DIFFERENCES.md`).
+> Stop parsing updates the readiness to "interactive" before popping the stack. Abort a parser isn't implemented: a document replaced while it's parsed drops its parser (a FIXME in `DocumentWriter::Begin`).
 <!-- definitions: delay-the-load-event ready-for-post-load-tasks -->
 
-- [ ] [stops parsing](https://html.spec.whatwg.org/multipage/parsing.html#stop-parsing) — Once the user agent stops parsing the document, the user agent must run the following steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [stops parsing](https://html.spec.whatwg.org/multipage/parsing.html#stop-parsing) — Once the user agent stops parsing the document, the user agent must run the following steps:
   - 1. If the active speculative HTML parser is not null, then stop the speculative HTML parser and return.
   - 2. If the parser's fragment parser abort requested is true, then return.
   - 3. Set the insertion point to undefined.
@@ -1254,13 +1228,13 @@ Status: outdated (reviewed 2026-11-02)
   - 12. If the Document's print when loaded flag is set, then run the printing steps.
   - 13. The Document is now ready for post-load tasks.
 
-- [ ] [execute the deferred scripts](https://html.spec.whatwg.org/multipage/parsing.html#execute-the-deferred-scripts) — To execute the deferred scripts given a Document document:
+- [x] [execute the deferred scripts](https://html.spec.whatwg.org/multipage/parsing.html#execute-the-deferred-scripts) — To execute the deferred scripts given a Document document:
   - 1. While document's list of scripts that will execute when the document has finished parsing is not empty:
     - 1a. Spin the event loop until the first script in document's list of scripts that will execute when the document has finished parsing has its ready to be parser-executed set to true and document has no style sheet that is blocking scripts.
     - 1b. Execute the script element given by the first script in document's list of scripts that will execute when the document has finished parsing.
     - 1c. Remove the first script element from document's list of scripts that will execute when the document has finished parsing (i.e. shift out the first entry in the list).
 
-- [ ] [execute the pending parsing-blocking scripts](https://html.spec.whatwg.org/multipage/parsing.html#execute-the-pending-parsing-blocking-scripts) — To execute the pending parsing-blocking scripts for an HTML parser parser:
+- [x] [execute the pending parsing-blocking scripts](https://html.spec.whatwg.org/multipage/parsing.html#execute-the-pending-parsing-blocking-scripts) — To execute the pending parsing-blocking scripts for an HTML parser parser:
   - 1. While parser's Document's pending parsing-blocking script is not null:
     - 1a. Let the script be parser's Document's pending parsing-blocking script.
     - 1b. Set parser's Document's pending parsing-blocking script to null.
@@ -1278,8 +1252,7 @@ Status: outdated (reviewed 2026-11-02)
     - 1l. Decrement parser's script nesting level by one. If parser's script nesting level is zero (which it always should be at this point), then set parser's parser pause flag to false.
     - 1m. Set parser's insertion point to undefined again.
 
-- [ ] [abort a parser](https://html.spec.whatwg.org/multipage/parsing.html#abort-a-parser) — When the user agent is to abort a parser, it must run the following steps:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [abort a parser](https://html.spec.whatwg.org/multipage/parsing.html#abort-a-parser) — When the user agent is to abort a parser, it must run the following steps:
   - 1. Assert: the parser's aborted is false.
   - 2. Set the parser's aborted to true.
   - 3. Throw away any pending content in the input stream, and discard any future content that would have been added to it.
@@ -1293,14 +1266,14 @@ Status: outdated (reviewed 2026-11-02)
   - 8. Repeatedly pop the current node off the stack of open elements until it is empty.
   - 9. Update the current document readiness to "complete".
 
-- [ ] [run a fragment parser](https://html.spec.whatwg.org/multipage/parsing.html#run-a-fragment-parser) — To run a fragment parser given an HTML parser parser:
+- [x] [run a fragment parser](https://html.spec.whatwg.org/multipage/parsing.html#run-a-fragment-parser) — To run a fragment parser given an HTML parser parser:
   - 1. If parser's fragment parser running is true, then return.
   - 2. Set parser's fragment parser running to true.
   - 3. Have parser's tokenizer process the characters in its input stream, processing resulting tokens as they are emitted, until it has consumed all of them or the processing of the tokenizer is aborted, and then flush pending text.
   - 4. Set parser's fragment parser running to false.
   - 5. If parser's fragment parser abort requested is true, then set parser's fragment parser abort requested to false and abort parser.
 
-- [ ] [abort a fragment parser](https://html.spec.whatwg.org/multipage/parsing.html#abort-a-fragment-parser) — To abort a fragment parser given an HTML parser parser:
+- [x] [abort a fragment parser](https://html.spec.whatwg.org/multipage/parsing.html#abort-a-fragment-parser) — To abort a fragment parser given an HTML parser parser:
   - 1. If parser's aborted is true, then return.
   - 2. If parser's fragment parser running is true:
     - 2a. Set parser's fragment parser abort requested to true.
@@ -1313,11 +1286,9 @@ Status: outdated (reviewed 2026-11-02)
 Status: n/a (optional; no speculative parser)
 <!-- definitions: active-speculative-html-parser speculative-html-parser list-of-speculative-fetch-urls speculative-mock-element concept-mock-namespace concept-mock-local-name concept-mock-attribute-list concept-mock-children -->
 
-- [ ] [speculative fetch](https://html.spec.whatwg.org/multipage/parsing.html#speculative-fetch) — A speculative fetch for a speculative mock element element, given a Document document, must follow these rules:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [speculative fetch](https://html.spec.whatwg.org/multipage/parsing.html#speculative-fetch) — A speculative fetch for a speculative mock element element, given a Document document, must follow these rules:
 
-- [ ] [start the speculative HTML parser](https://html.spec.whatwg.org/multipage/parsing.html#start-the-speculative-html-parser) — To start the speculative HTML parser for an instance of an HTML parser parser:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [start the speculative HTML parser](https://html.spec.whatwg.org/multipage/parsing.html#start-the-speculative-html-parser) — To start the speculative HTML parser for an instance of an HTML parser parser:
   - 1. Optionally, return.
   - 2. If parser's fragment context element is non-null (fragment case), then return.
   - 3. If parser's active speculative HTML parser is not null, then stop the speculative HTML parser for parser.
@@ -1332,8 +1303,7 @@ Status: n/a (optional; no speculative parser)
   - 3. Throw away any pending content in speculativeParser's input stream, and discard any future content that would have been added to it.
   - 4. Set parser's active speculative HTML parser to null.
 
-- [ ] [create a speculative mock element](https://html.spec.whatwg.org/multipage/parsing.html#create-a-speculative-mock-element) — To create a speculative mock element given a namespace, tagName, attributes, and a Document document:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [create a speculative mock element](https://html.spec.whatwg.org/multipage/parsing.html#create-a-speculative-mock-element) — To create a speculative mock element given a namespace, tagName, attributes, and a Document document:
   - 1. Let element be a new speculative mock element.
   - 2. Set element's namespace to namespace.
   - 3. Set element's local name to tagName.
@@ -1376,14 +1346,15 @@ Status: n/a (non-normative)
 
 ### [13.3 Serializing HTML fragments](https://html.spec.whatwg.org/multipage/parsing.html#serialising-html-fragments)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 > `MarkupAccumulator` (through `SerializeFragment` in `Markup.hpp`); the shadow root's custom element registry attribute is a FIXME.
 > Fixed: HTML, SVG and MathML elements were written with their qualified names, the `is` value and manual slot assignment weren't written, and processing instructions ended with `?>` (see `DIFFERENCES.md`).
+> An element whose custom element registry isn't the one it would inherit (`CustomElementAlgorithms::InheritedCustomElementRegistry`) gets a customelementregistry attribute.
 <!-- definitions: attribute's-serialised-name -->
 
 - [x] [serializes as void](https://html.spec.whatwg.org/multipage/parsing.html#serializes-as-void) — For the purposes of the following algorithm, an element serializes as void if its element type is one of the void elements, or is basefont, bgsound, frame, keygen, or param.
 
-- [ ] [get the inherited custom element registry](https://html.spec.whatwg.org/multipage/parsing.html#get-the-inherited-custom-element-registry) — To get the inherited custom element registry given an Element element:
+- [x] [get the inherited custom element registry](https://html.spec.whatwg.org/multipage/parsing.html#get-the-inherited-custom-element-registry) — To get the inherited custom element registry given an Element element:
   - 1. Let node be element's parent.
   - 2. If node is null or an exclusive DocumentFragment node, then set node to element's node document.
   - 3. Return the result of looking up a custom element registry given node.
@@ -1426,16 +1397,17 @@ Status: outdated (reviewed 2026-11-02)
 
 ### [13.4 Parsing HTML fragments](https://html.spec.whatwg.org/multipage/parsing.html#parsing-html-fragments)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 > `DocumentParser::ParseFragment`.
+> `DocumentParser::InitializeFragmentParser` and `ParseFragment`, which parse into the fragment through the insertion target redirection map; `ParserContextElement` is determine the parser context element. A fragment parser runs once (no run or abort a fragment parser; see `DIFFERENCES.md`).
 <!-- definitions: concept-frag-parse-context -->
 
-- [ ] [determine the parser context element](https://html.spec.whatwg.org/multipage/parsing.html#determine-the-parser-context-element) — To determine the parser context element given an Element or DocumentFragment target:
+- [x] [determine the parser context element](https://html.spec.whatwg.org/multipage/parsing.html#determine-the-parser-context-element) — To determine the parser context element given an Element or DocumentFragment target:
   - 1. If target is an Element, then return target.
   - 2. Assert: target's host is not null.
   - 3. Return target's host.
 
-- [ ] [initialize an HTML fragment parser](https://html.spec.whatwg.org/multipage/parsing.html#initialize-an-html-fragment-parser) — To initialize an HTML fragment parser given a Document tempDocument, an Element or DocumentFragment target, an insertion location insertionLocation, a boolean allowDeclarativeShadowRoots, a boolean runScripts, and a SanitizerConfig or null sanitizerConfig:
+- [x] [initialize an HTML fragment parser](https://html.spec.whatwg.org/multipage/parsing.html#initialize-an-html-fragment-parser) — To initialize an HTML fragment parser given a Document tempDocument, an Element or DocumentFragment target, an insertion location insertionLocation, a boolean allowDeclarativeShadowRoots, a boolean runScripts, and a SanitizerConfig or null sanitizerConfig:
   - 1. Let contextElement be the parser context element given target.
   - 2. Let contextDocument be contextElement's node document.
   - 3. If contextDocument is in quirks mode, then set tempDocument's mode to "quirks".
@@ -1457,8 +1429,7 @@ Status: outdated (reviewed 2026-11-02)
   - 19. Set parser's form element pointer to the nearest node to contextElement that is a form element (going straight up the ancestor chain, and including the element itself, if it is a form element), if any. (If there is no such form element, the form element pointer keeps its initial value, null.)
   - 20. Return parser.
 
-- [ ] [HTML fragment parsing algorithm](https://html.spec.whatwg.org/multipage/parsing.html#html-fragment-parsing-algorithm) — The HTML fragment parsing algorithm, given an Element or DocumentFragment target, a string input, an optional boolean allowDeclarativeShadowRoots (default false), an optional boolean runScripts (default false), and an optional SanitizerConfig or null sanitizerConfig (default null), is the following…
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [HTML fragment parsing algorithm](https://html.spec.whatwg.org/multipage/parsing.html#html-fragment-parsing-algorithm) — The HTML fragment parsing algorithm, given an Element or DocumentFragment target, a string input, an optional boolean allowDeclarativeShadowRoots (default false), an optional boolean runScripts (default false), and an optional SanitizerConfig or null sanitizerConfig (default null), is the following…
   - 1. Let document be a Document node whose type is "html".
   - 2. Let fragment be the result of creating a document fragment given document if sanitizerConfig is non-null; otherwise target's node document.
   - 3. Let parser be the result of initializing an HTML fragment parser given document, target, (fragment, null), allowDeclarativeShadowRoots, runScripts, and sanitizerConfig.

@@ -73,6 +73,8 @@ namespace krys::web
     int32 _activeSelectionEndIndex {-1};
     bool _isProcessingUserDrivenChange {false};
     bool _multiple {false};
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#select-pending-selectedcontent-update
+    bool _pendingSelectedContentUpdate {false};
     bool _activeSelectionState {false};
     bool _allowsNonContiguousSelection {false};
     mutable bool _shouldRecalcListItems {false};
@@ -251,6 +253,18 @@ namespace krys::web
     /// @p hasChanged changed the selection.
     /// @see https://html.spec.whatwg.org/#reset-a-select's-selectedness
     void ResetSelectedness(bool hasChanged) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#select-pending-selectedcontent-update
+    KRYS_NODISCARD bool PendingSelectedContentUpdate() const noexcept
+    {
+      return _pendingSelectedContentUpdate;
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#select-pending-selectedcontent-update
+    void SetPendingSelectedContentUpdate(bool pending) noexcept
+    {
+      _pendingSelectedContentUpdate = pending;
+    }
 
     /// @brief Clears the cached `selectedOptions` collection.
     void InvalidateSelectedItems() noexcept;

@@ -240,9 +240,22 @@ namespace krys::web::html
 
       // Select an image source from a source set:
       // https://html.spec.whatwg.org/multipage/images.html#select-an-image-source-from-a-source-set
-      // 2. In an implementation-defined manner, choose one image source from sourceSet. Let selectedSource be
-      //    this choice.
-      // (The lowest density at least the device scale factor, else the highest.)
+      // 1. If sourceSet is empty, then return null.
+      // (The caller returns before an empty one.)
+      // 2. Let candidates be a new list.
+      // 3. For each image source entry of sourceSet: if candidates does not contain an image source whose
+      //    associated pixel density is equal to entry's associated pixel density, then append entry to
+      //    candidates.
+      // 4. Set candidates to the result of sorting candidates in ascending order, with a being less than b if
+      //    a's associated pixel density is less than b's associated pixel density.
+      // (A stable sort, and of the entries with the selected density the earliest is taken below.)
+      // 5. Let devicePixelRatio be 1.0.
+      // 6. If document is fully active, then set devicePixelRatio to the result of determining the device
+      //    pixel ratio for document.
+      // (deviceScaleFactor.)
+      // 7. Let selectedSource be the first image source in candidates whose associated pixel density is
+      //    greater than or equal to devicePixelRatio, if there is one; otherwise the last image source in
+      //    candidates.
 
       std::ranges::stable_sort(imageCandidates, [](const ImageCandidate &first, const ImageCandidate &second)
                                { return first.Density < second.Density; });
@@ -264,17 +277,18 @@ namespace krys::web::html
       }
       float winningDensity = imageCandidates[i].Density;
 
+      // (Of the entries with the winning density, the earliest is the one step 3 kept.)
       size_t winner = i;
-      // 1. If an entry b in sourceSet has the same associated pixel density descriptor as an earlier entry a
-      //    in sourceSet, then remove entry b. Repeat this step until none of the entries in sourceSet have
-      //    the same associated pixel density descriptor as an earlier entry.
-      // (Of the entries with the winning density, the earliest wins.)
       while ((i > 0) && (imageCandidates[--i].Density == winningDensity))
       {
         winner = i;
       }
 
-      // 3. Return selectedSource and its associated pixel density.
+      // 8. If candidates contains an image source whose associated pixel density is greater than
+      //    selectedSource's associated pixel density and whose image data is already available without a
+      //    network request, then the user agent may set selectedSource to that image source.
+      // (Not done: the selection doesn't depend on what's cached.)
+      // 9. Return (selectedSource's URL, selectedSource's associated pixel density).
       return imageCandidates[winner];
     }
   }

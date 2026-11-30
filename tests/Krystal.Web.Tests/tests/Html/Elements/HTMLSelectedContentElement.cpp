@@ -23,10 +23,12 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE("HTMLSelectedContentElement: mirrors the select's first selected option",
-            "[HTML][HTMLSelectedContentElement][html:update-a-select's-descendant-selectedcontent-elements]"
-            "[html:update-a-selectedcontent][html:clone-an-option-into-a-selectedcontent]"
-            "[html:clear-a-selectedcontent][html:update-descendant-selectedcontent-elements-for-an-option]")
+  TEST_CASE(
+    "HTMLSelectedContentElement: mirrors the select's first selected option",
+    "[HTML][HTMLSelectedContentElement][html:update-a-select's-descendant-selectedcontent-elements]"
+    "[html:update-a-selectedcontent][html:clone-an-option-into-a-selectedcontent]"
+    "[html:clear-a-selectedcontent][html:queue-an-update-of-a-select's-descendant-selectedcontent-elements]"
+    "[html:select-pending-selectedcontent-update][html:the-option-element]")
   {
     FormFixture fixture(
       u8"<form id=f><select id=s><button><selectedcontent id=sc></selectedcontent></button>"
@@ -61,6 +63,30 @@ namespace krys::web::html::tests
       CHECK(TextContentOf(selectedcontent) == "Two bold");
       RunMicrotasks();
       CHECK(TextContentOf(selectedcontent) == "One");
+    }
+
+    SECTION("A pending update runs when an option is connected, and only once")
+    {
+      (void)fixture.Get<HTMLOptionElement>(u8"two").Remove();
+      CHECK(select.PendingSelectedContentUpdate());
+      auto option = fixture.Document->CreateElement(u8"option").ReleaseValue();
+      REQUIRE_FALSE(select.AppendChild(*option).HasException());
+      CHECK_FALSE(select.PendingSelectedContentUpdate());
+      CHECK(TextContentOf(selectedcontent) == "One");
+      RunMicrotasks();
+      CHECK(TextContentOf(selectedcontent) == "One");
+    }
+
+    SECTION("An option's scripts and frames aren't cloned")
+    {
+      auto &two = fixture.Get<HTMLOptionElement>(u8"two");
+      for (auto *name : {u8"script", u8"iframe", u8"embed", u8"object"})
+      {
+        REQUIRE_FALSE(two.AppendChild(*fixture.Document->CreateElement(name).ReleaseValue()).HasException());
+      }
+      two.Selected(true);
+      CHECK(selectedcontent.ChildElementCount() == 1u);
+      CHECK(selectedcontent.FirstElementChild()->LocalName() == u8"b");
     }
 
     SECTION("It isn't kept up to date while the select has multiple")

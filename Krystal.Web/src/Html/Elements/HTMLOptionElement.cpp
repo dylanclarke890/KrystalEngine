@@ -215,12 +215,11 @@ namespace krys::web
     // 1. Set this's selectedness to the given value.
     SetSelectedState(value);
 
-    // 3. Ask for a reset given this.
-    // https://html.spec.whatwg.org/#ask-for-a-reset
-    // 1. Let select be option's cached nearest ancestor select element.
-    // 2. If select is null, then return.
-    // 3. Run the selectedness setting algorithm given select.
-    // 4. Update a select's descendant selectedcontent elements given select.
+    // 3. Let select be this's cached nearest ancestor select element.
+    // 4. If select is null, then return.
+    // 5. Reset a select's selectedness given select and true.
+    // (The select's selection follows this option, and as hasChanged is true, its selectedcontent elements
+    // are updated.)
 
     if (RefPtr<HTMLSelectElement> select = ShareRefPtr(OwnerSelectElement()))
     {
@@ -354,21 +353,31 @@ namespace krys::web
 
 #pragma region Extension Hooks
 
+  // https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element:html-element-insertion-steps
   void HTMLOptionElement::OnInsert() noexcept
   {
     HTMLElement::OnInsert();
-    if (_ownerSelect)
+
+    // 1. Let selects be the result of update an option's nearest ancestor select given insertedOption.
+    if (!_ownerSelect)
     {
-      return;
+      if (RefPtr<HTMLSelectElement> select = ShareRefPtr(
+            HTMLSelectElement::FindOwnerSelect(ParentNode(), HTMLSelectElement::ExcludeOptGroup::No)))
+      {
+        _ownerSelect = select;
+        select->InvalidateLiveCollectionCaches();
+        select->SetRecalcListItems();
+        select->OptionInserted(*this);
+      }
     }
 
-    if (RefPtr<HTMLSelectElement> select = ShareRefPtr(
-          HTMLSelectElement::FindOwnerSelect(ParentNode(), HTMLSelectElement::ExcludeOptGroup::No)))
+    // 2. If insertedOption is not connected, then return.
+    // 3. For each select of selects: queue an update of a select's descendant selectedcontent elements given
+    //    select.
+    // (Its select is the one that changed, if any did.)
+    if (RefPtr<HTMLSelectElement> select = ShareRefPtr(OwnerSelectElement()); select && IsConnected())
     {
-      _ownerSelect = select;
-      select->InvalidateLiveCollectionCaches();
-      select->SetRecalcListItems();
-      select->OptionInserted(*this);
+      html::FormControlAlgorithms::QueueUpdateDescendantSelectedContents(*select);
     }
   }
 
@@ -377,8 +386,34 @@ namespace krys::web
   {
     HTMLElement::OnPostConnection();
 
-    // Update descendant selectedcontent elements for an option given insertedOption.
-    html::FormControlAlgorithms::UpdateDescendantSelectedContentsForOption(*this);
+    // 1. Let select be insertedOption's cached nearest ancestor select element.
+    RefPtr<HTMLSelectElement> select = ShareRefPtr(OwnerSelectElement());
+
+    // 2. If select is null or select's pending selectedcontent update is false, then return.
+    if (!select || !select->PendingSelectedContentUpdate())
+    {
+      return;
+    }
+
+    // 3. Update a select's descendant selectedcontent elements given select.
+    html::FormControlAlgorithms::UpdateDescendantSelectedContents(*select);
+  }
+
+  void HTMLOptionElement::FinishParsingChildren() noexcept
+  {
+    HTMLElement::FinishParsingChildren();
+
+    // 1. Let select be option's cached nearest ancestor select element.
+    RefPtr<HTMLSelectElement> select = ShareRefPtr(OwnerSelectElement());
+
+    // 2. If select is null or option's selectedness is false, then return.
+    if (!select || !Selected())
+    {
+      return;
+    }
+
+    // 3. Update a select's descendant selectedcontent elements given select.
+    html::FormControlAlgorithms::UpdateDescendantSelectedContents(*select);
   }
 
   // https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element:html-element-removing-steps
@@ -387,9 +422,9 @@ namespace krys::web
     HTMLElement::OnRemove(isSubtreeRoot, oldAncestor);
 
     // 1. Let selects be the result of update an option's nearest ancestor select given removedNode.
-    // 2. For each select of selects: queue a microtask to update a select's descendant selectedcontent
-    //    elements given select.
-    if (RefPtr<HTMLSelectElement> oldSelect = UpdateOwnerSelect(); oldSelect && _isSelected)
+    // 2. For each select of selects: queue an update of a select's descendant selectedcontent elements given
+    //    select.
+    if (RefPtr<HTMLSelectElement> oldSelect = UpdateOwnerSelect())
     {
       html::FormControlAlgorithms::QueueUpdateDescendantSelectedContents(*oldSelect);
     }
@@ -401,18 +436,13 @@ namespace krys::web
     HTMLElement::OnMove(isSubtreeRoot, oldAncestor);
 
     // 1. Let selects be the result of update an option's nearest ancestor select given movedNode.
-    // 2. For each select of selects: queue a microtask to update a select's descendant selectedcontent
-    //    elements given select.
-    RefPtr<HTMLSelectElement> oldSelect = UpdateOwnerSelect();
-    if (oldSelect && _isSelected)
+    // 2. For each select of selects: queue an update of a select's descendant selectedcontent elements given
+    //    select.
+    // (OnInsert finds the new select and queues its update.)
+    if (RefPtr<HTMLSelectElement> oldSelect = UpdateOwnerSelect())
     {
       html::FormControlAlgorithms::QueueUpdateDescendantSelectedContents(*oldSelect);
-    }
-    OnInsert();
-    if (RefPtr<HTMLSelectElement> newSelect = ShareRefPtr(OwnerSelectElement());
-        newSelect && newSelect != oldSelect && Selected())
-    {
-      html::FormControlAlgorithms::QueueUpdateDescendantSelectedContents(*newSelect);
+      OnInsert();
     }
   }
 

@@ -644,12 +644,16 @@ namespace krys::web
     }
   }
 
-  // Steps 3 and 5b to 5l of updating the source set, for the picture's source elements:
+  // Steps 3, 4 and 5b to 5o of updating the source set, for the picture's source elements:
   // https://html.spec.whatwg.org/multipage/images.html#update-the-source-set
   html::ImageCandidate HTMLImageElement::BestFitSourceFromPictureElement() noexcept
   {
-    // 3. If el is an img element whose parent node is a picture element, then replace the contents of
-    //    elements with el's parent node's child elements, retaining relative order.
+    // 3. Let img be el if el is an img element, otherwise null.
+    // 4. If img is not null:
+    // 4a. Set img's dimension attribute source to img.
+    // (SelectImageSource clears the source element when no source is chosen.)
+    // 4b. If img's parent node is a picture element, then replace the contents of elements with img's parent
+    //     node's child elements, retaining relative order.
     auto *picture = PictureElement();
     if (!picture)
     {
@@ -658,7 +662,7 @@ namespace krys::web
 
     html::ImageCandidate candidate;
 
-    // 5. For each child in elements:
+    // 5. For each child of elements:
     // 5a. If child is el: (SelectImageSource, with the img's own attributes.)
     for (auto *child = picture->FirstChild(); child && child != this; child = child->NextSibling())
     {
@@ -678,7 +682,7 @@ namespace krys::web
         continue;
       }
 
-      // 5h. If child has a type attribute, and its value is an unknown or unsupported MIME type, continue to
+      // 5k. If child has a type attribute, and its value is an unknown or unsupported MIME type, continue to
       //     the next child.
       if (auto typeAttribute = source->GetAttribute(u8"type"))
       {
@@ -705,21 +709,29 @@ namespace krys::web
         continue;
       }
 
-      // 5g. Parse child's sizes attribute with img, and let source set's source size be the returned value.
-      css::SizesAttributeParser sizesParser(source->GetAttribute(u8"sizes").value_or(DOMString()), document);
+      // 5g. Let childSizes be null.
+      // 5h. If child has a sizes attribute, then set childSizes to that attribute's value.
+      // 5i. Otherwise, if img has a sizes attribute, then set childSizes to that attribute's value.
+      auto childSizes = source->GetAttribute(u8"sizes");
+      if (!childSizes)
+      {
+        childSizes = GetAttribute(u8"sizes");
+      }
+
+      // 5j. Set source set's source size to the result of parsing childSizes with img.
+      css::SizesAttributeParser sizesParser(childSizes.value_or(DOMString()), document);
       auto sourceSize = sizesParser.Length();
 
       // 5d. Parse child's srcset attribute and let source set be the returned source set.
-      // 5j. Normalize the source densities of source set.
+      // 5m. Normalize the source densities of source set.
       // (And select an image from it.)
       candidate = html::BestFitSourceForImageAttributes(document.DeviceScaleFactor(), null,
                                                         DOMStringView(*srcset), sourceSize);
 
-      // 5i. If child has width or height attributes, set el's dimension attribute source to child. Otherwise,
-      //     set el's dimension attribute source to el.
+      // 5l. If child has width or height attributes, set el's dimension attribute source to child.
       // (The source element is the dimension attribute source when it has them.)
-      // 5k. Set el's source set to source set.
-      // 5l. Return.
+      // 5n. Set el's source set to source set.
+      // 5o. Return.
       if (!candidate.IsEmpty())
       {
         SetSourceElement(source);
@@ -762,8 +774,8 @@ namespace krys::web
           DOMStringView(*srcsetAttribute), sourceSize);
       }
     }
-    // 2. If el's source set is empty, return null as the URL and undefined as the pixel density.
-    // 3. Return the result of selecting an image from el's source set.
+    // 2. Return the result of selecting an image source from a source set given el's source set and el's node
+    //    document.
     SetBestFitUrlAndDPRFromImageCandidate(candidate);
 
     // Then update the image data.

@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 4.12 Scripting
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 33 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html scripting` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 33 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html scripting` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -78,7 +78,6 @@ Status: reviewed (2026-11-01)
 ##### [4.12.1.1 Processing model](https://html.spec.whatwg.org/multipage/scripting.html#script-processing-model)
 
 Status: n/a (scripts don't run)
-> removed since the 2026-10-31 checklist: The following attribute change steps, given element, localName, oldValue, value… (#mark-as-ready).
 <!-- definitions: parser-document parser-inserted preparation-time-document intended-document script-force-async concept-script-external ready-to-be-parser-executed already-started concept-script-delay-load concept-script-type concept-script-result mark-as-ready pending-parsing-blocking-script set-of-scripts-that-will-execute-as-soon-as-possible list-of-scripts-that-will-execute-in-order-as-soon-as-possible list-of-scripts-that-will-execute-when-the-document-has-finished-parsing -->
 
 - [x] [steps to run when the result is ready](https://html.spec.whatwg.org/multipage/scripting.html#steps-to-run-when-the-result-is-ready) — A script element has steps to run when the result is ready, which are a series of steps or null, initially null. To mark as ready a script element el given a result:
@@ -97,17 +96,15 @@ Status: n/a (scripts don't run)
     - 1b. Set removedNode's already started to false.
     - 1c. Set removedNode's result to null.
 
-- [ ] [The script HTML element attribute change steps, given element, localName, oldVa…](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) — The script HTML element attribute change steps, given element, localName, oldValue, and value, are:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [The script HTML element attribute change steps, given element, localName, oldVa…](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) — The script HTML element attribute change steps, given element, localName, oldValue, and value, are:
   - 1. If localName is async, oldValue is null, and value is not null, then set element's force async to false.
   - 2. If localName is src, value is not null, and element is connected, then run the script HTML element post-connection steps given element.
 
-- [ ] [The script children changed steps given changedNode](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) — The script children changed steps given changedNode are:
+- [x] [The script children changed steps given changedNode](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) — The script children changed steps given changedNode are:
   - 1. If the script element is not connected, then return.
   - 2. Run the script HTML element post-connection steps, given changedNode.
 
-- [ ] [prepare the script element](https://html.spec.whatwg.org/multipage/scripting.html#prepare-the-script-element) — To prepare the script element given a script element el:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [prepare the script element](https://html.spec.whatwg.org/multipage/scripting.html#prepare-the-script-element) — To prepare the script element given a script element el:
   - 1. If el's already started is true, then return.
   - 2. Let parser document be el's parser document.
   - 3. Set el's parser document to null.

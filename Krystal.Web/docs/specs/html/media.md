@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 4.8.8 The video element
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 126 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html media` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 126 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html media` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -8,12 +8,11 @@ Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and 
 
 #### [4.8.8 The video element](https://html.spec.whatwg.org/multipage/media.html#the-video-element)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLVideoElement`: its attributes are reflected and `width` and `height` are presentational hints (with the aspect ratio). Media elements don't play media yet (video and audio come later, see `OVERVIEW.md`): no poster frame, and `videoWidth` and `videoHeight` are 0, as for HAVE_NOTHING.
-> removed since the 2026-10-31 checklist: poster frame (#poster-frame).
 <!-- definitions: attr-video-poster poster-frame attr-video-playsinline concept-video-intrinsic-width concept-video-intrinsic-height -->
 
-- [ ] [determine a video's poster frame](https://html.spec.whatwg.org/multipage/media.html#determine-a-video's-poster-frame) — To determine a video's poster frame given a video element element, run the following steps to determine its poster frame (regardless of the value of its show poster flag):
+- [x] [determine a video's poster frame](https://html.spec.whatwg.org/multipage/media.html#determine-a-video's-poster-frame) — To determine a video's poster frame given a video element element, run the following steps to determine its poster frame (regardless of the value of its show poster flag):
   - 1. If there is an existing instance of this algorithm running for element, then abort that instance of this algorithm without changing the poster frame.
   - 2. If element's poster attribute's value is the empty string or if the attribute is absent:
     - 2a. Set element's poster lazy load resumption steps to null.
@@ -53,10 +52,9 @@ Status: reviewed (2026-11-01)
 
 #### [4.8.10 The track element](https://html.spec.whatwg.org/multipage/media.html#the-track-element)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLTrackElement`: its attributes are reflected and its readiness is not loaded; there are no text tracks yet (they come with media playback).
 > Fixed: `kind` wasn't limited to its known values.
-> removed since the 2026-10-31 checklist: When the element's src attribute is set, run these steps (#track-url).
 <!-- definitions: attr-track-kind attr-track-src track-url attr-track-srclang attr-track-label attr-track-default dom-track-none dom-track-loading dom-track-loaded dom-track-error -->
 
 - [x] [track language](https://html.spec.whatwg.org/multipage/media.html#track-language) — If the element has a srclang attribute whose value is not the empty string, then the element's track language is the value of the attribute. Otherwise, the element has no track language.
@@ -80,10 +78,9 @@ Status: outdated (reviewed 2026-11-01)
 #### [4.8.11 Media elements](https://html.spec.whatwg.org/multipage/media.html#media-elements)
 
 Status: n/a (later: media playback)
-> removed since the 2026-10-31 checklist: When the loading attribute's state is changed to the Eager state, the user agen… (#attr-media-loading).
 <!-- definitions: media-element media-element-attributes attr-media-loading media-data media-resource media-resource-origin media-element-event-task-source -->
 
-- [ ] [The HTML element attribute change steps for audio and video elements, given ele…](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-attribute-change-steps) — The HTML element attribute change steps for audio and video elements, given element, localName, oldValue, and value, are:
+- [x] [The HTML element attribute change steps for audio and video elements, given ele…](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-attribute-change-steps) — The HTML element attribute change steps for audio and video elements, given element, localName, oldValue, and value, are:
   - 1. If localName is src and value is not null, then invoke element's media element load algorithm.
   - 2. If element is a video element, localName is poster, and the resource specified by element's poster attribute is to be used, then determine a video's poster frame given element.
   - 3. If localName is not loading, or oldValue and value are in the same lazy loading attribute state, or value is not in the Eager state, then return.
@@ -98,7 +95,7 @@ Status: n/a (later: media playback)
     - 9a. Set element's poster lazy load resumption steps to null.
     - 9b. Invoke posterResumptionSteps.
 
-- [ ] [The HTML element children parsed steps for audio and video elements, given elem…](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-children-parsed-steps) — The HTML element children parsed steps for audio and video elements, given element, are:
+- [x] [The HTML element children parsed steps for audio and video elements, given elem…](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-children-parsed-steps) — The HTML element children parsed steps for audio and video elements, given element, are:
   - 1. Honor user preferences for automatic text track selection for element.
   - 2. Populate the list of pending text tracks of element.
   - 3. Set element's blocked-on-parser flag to false.

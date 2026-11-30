@@ -15,7 +15,7 @@ namespace krys::web
     HTMLLegendElement(Document &document) noexcept;
 
     /// @brief The element whose command the legend's access key stands for.
-    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-legend-element's-accesskey-delegatee
+    /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#the-legend-element's-accesskey-delegatee
     KRYS_NODISCARD RefPtr<Element> AccessKeyDelegatee() const noexcept;
 
     /// @brief Runs its delegatee's access key action; without one, the action of any other element.

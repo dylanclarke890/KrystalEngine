@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 6 User interaction
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 100 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html interaction` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 100 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html interaction` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -129,11 +129,10 @@ Status: reviewed (2026-11-01)
 
 #### [6.4.2 Processing model](https://html.spec.whatwg.org/multipage/interaction.html#user-activation-processing-model)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `Window::NotifyActivated` from `EventHandler` (presses, key downs other than Escape, touch ends), and the consume steps; there are no other frames' windows.
 
-- [ ] [activation notification](https://html.spec.whatwg.org/multipage/interaction.html#activation-notification) — When a user interaction causes firing of an activation triggering input event in a Document document, the user agent must perform the following activation notification steps before dispatching the event:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [activation notification](https://html.spec.whatwg.org/multipage/interaction.html#activation-notification) — When a user interaction causes firing of an activation triggering input event in a Document document, the user agent must perform the following activation notification steps before dispatching the event:
   - 1. Assert: document is fully active.
   - 2. Let windows be « document's relevant global object ».
   - 3. Extend windows with the active window of each of document's ancestor navigables.
@@ -146,16 +145,14 @@ Status: outdated (reviewed 2026-11-01)
 
 - [x] [activation triggering input event](https://html.spec.whatwg.org/multipage/interaction.html#activation-triggering-input-event) — An activation triggering input event is any event whose isTrusted attribute is true and whose type is one of:
 
-- [ ] [consume user activation](https://html.spec.whatwg.org/multipage/interaction.html#consume-user-activation) — Activation consuming APIs defined in this and other specifications can consume user activation by performing the following steps, given a Window W:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [consume user activation](https://html.spec.whatwg.org/multipage/interaction.html#consume-user-activation) — Activation consuming APIs defined in this and other specifications can consume user activation by performing the following steps, given a Window W:
   - 1. If W's navigable is null, then return.
   - 2. Let top be W's navigable's top-level traversable.
   - 3. Let navigables be the inclusive descendant navigables of top's active document.
   - 4. Let windows be the list of Window objects constructed by taking the active window of each item in navigables.
   - 5. For each window of windows, if window's last activation timestamp is not positive infinity, then set window's last activation timestamp to negative infinity.
 
-- [ ] [consume history-action user activation](https://html.spec.whatwg.org/multipage/interaction.html#consume-history-action-user-activation) — History-action activation-consuming APIs can consume history-action user activation by performing the following steps, given a Window W:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [consume history-action user activation](https://html.spec.whatwg.org/multipage/interaction.html#consume-history-action-user-activation) — History-action activation-consuming APIs can consume history-action user activation by performing the following steps, given a Window W:
   - 1. If W's navigable is null, then return.
   - 2. Let top be W's navigable's top-level traversable.
   - 3. Let navigables be the inclusive descendant navigables of top's active document.
@@ -304,7 +301,7 @@ Status: reviewed (2026-11-01)
 
 #### [6.6.4 Processing model](https://html.spec.whatwg.org/multipage/interaction.html#focus-processing-model)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `FocusAlgorithms`; the old focused element loses its focus before `blur` fires, and no events fire at the window (see `DIFFERENCES.md` and `KNOWN-ISSUES.md`).
 > Fixed: key events went nowhere in a document without a body and with nothing focused, rather than to the document element.
 
@@ -355,8 +352,7 @@ Status: outdated (reviewed 2026-11-01)
   - 7. Let new chain be the focus chain of new focus target.
   - 8. Run the focus update steps with old chain, new chain, and new focus target respectively.
 
-- [ ] [unfocusing steps](https://html.spec.whatwg.org/multipage/interaction.html#unfocusing-steps) — The unfocusing steps for an object old focus target that is either a focusable area or an element that is not a focusable area are as follows:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [unfocusing steps](https://html.spec.whatwg.org/multipage/interaction.html#unfocusing-steps) — The unfocusing steps for an object old focus target that is either a focusable area or an element that is not a focusable area are as follows:
   - 1. If old focus target is a shadow host whose shadow root's delegates focus is true, and old focus target's shadow root is a shadow-including inclusive ancestor of the currently focused area of a top-level traversable's DOM anchor, then set old focus target to that currently focused area of a top-level traversable.
   - 2. If old focus target is inert, then return.
   - 3. If old focus target is an area element and one of its shapes is the currently focused area of a top-level traversable, or, if old focus target is an element with one or more scrollable regions, and one of them is the currently focused area of a top-level traversable, then let old focus target be that currently focused area of a top-level traversable.
@@ -396,8 +392,7 @@ Status: outdated (reviewed 2026-11-01)
     - 5a. Let canHandle be the result of dispatching the key event at target node.
     - 5b. If canHandle is true, then let target area handle the key event. This might include firing a click event at target node.
 
-- [ ] [has focus steps](https://html.spec.whatwg.org/multipage/interaction.html#has-focus-steps) — The has focus steps, given a Document object target, are as follows:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [has focus steps](https://html.spec.whatwg.org/multipage/interaction.html#has-focus-steps) — The has focus steps, given a Document object target, are as follows:
   - 1. If target's node navigable is null, then return false.
   - 2. If target's node navigable's top-level traversable does not have system focus, then return false.
   - 3. Let candidate be target's node navigable's top-level traversable's active document.
@@ -538,12 +533,11 @@ Status: reviewed (2026-11-01)
 
 #### [6.7.3 Processing model](https://html.spec.whatwg.org/multipage/interaction.html#keyboard-shortcuts-processing-model)
 
-Status: outdated (reviewed 2026-11-06)
+Status: reviewed (2026-11-29)
 > `Element::AssignedAccessKey`. The key is pressed with Alt, as `EventHandler::HandleAccessKey` looks for, and `HTMLElement::AccessKeyLabel` says.
-> removed since the 2026-10-31 checklist: Whenever an element's accesskey attribute is set, changed, or removed, the user… (#assigned-access-key).
 <!-- definitions: assigned-access-key -->
 
-- [ ] [update the assigned access key](https://html.spec.whatwg.org/multipage/interaction.html#update-the-assigned-access-key) — To update the assigned access key given an HTML element element:
+- [x] [update the assigned access key](https://html.spec.whatwg.org/multipage/interaction.html#update-the-assigned-access-key) — To update the assigned access key given an HTML element element:
   - 1. If element has no accesskey attribute, then skip to the fallback step below.
   - 2. Otherwise, let keys be the result of splitting element's accesskey attribute's value on ASCII whitespace.
   - 3. For each value in keys in turn, in the order the tokens appeared in the attribute's value, run the following substeps:

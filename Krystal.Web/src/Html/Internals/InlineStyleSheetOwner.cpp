@@ -157,11 +157,10 @@ namespace krys::web::html
   // https://html.spec.whatwg.org/multipage/semantics.html#update-a-style-block
   void InlineStyleSheetOwner::UpdateSheet(Element &element, const DOMString &text) noexcept
   {
-    // 1. Let element be the style element.
     krys_debug_assert(element.IsConnected());
     auto &document = element.NodeDocument();
 
-    // 2. If element has an associated CSS style sheet, remove the CSS style sheet in question.
+    // 1. If element has an associated CSS style sheet, remove the CSS style sheet in question.
     // (Unblocking rendering on the element goes with it.)
     if (auto *styleElement = DynamicDowncast<HTMLStyleElement>(element))
     {
@@ -176,29 +175,29 @@ namespace krys::web::html
       ClearSheet();
     }
 
-    // 3. If element is not connected, then return.
+    // 2. If element is not connected, then return.
     // (The callers only update a connected element.)
 
-    // 4. If element's type attribute is present and its value is neither the empty string nor an ASCII
+    // 3. If element's type attribute is present and its value is neither the empty string nor an ASCII
     //    case-insensitive match for "text/css", then return.
     if (!_contentType.View().empty() && !text::IsASCIICaselessEqual(_contentType.View(), u8"text/css"))
     {
       return;
     }
 
-    // 5. If the Should element's inline behavior be blocked by Content Security Policy? algorithm returns
+    // 4. If the Should element's inline behavior be blocked by Content Security Policy? algorithm returns
     //    "Blocked" when executed upon element, "style", and element's child text content, then return.
     // SPEC-VIOLATION(CSP): there's no Content Security Policy to ask.
 
-    // 6. Create a CSS style sheet with the following properties: type text/css; owner node element; media
+    // 5. Create a CSS style sheet with the following properties: type text/css; owner node element; media
     //    the media attribute of element; title the title attribute of element, if element is in a document
     //    tree, or the empty string otherwise; alternate flag unset; origin-clean flag set; location, parent
     //    CSS style sheet and owner CSS rule null; disabled flag left at its default value; CSS rules left
     //    uninitialized.
-    //    (Made below, after step 8.)
-    // 7. If element contributes a script-blocking style sheet, append element to its node document's
+    //    (Made below, after step 7.)
+    // 6. If element contributes a script-blocking style sheet, append element to its node document's
     //    script-blocking style sheet set. (Skipped: nothing waits for scripts.)
-    // 8. If element's media attribute's value matches the environment and element is potentially
+    // 7. If element's media attribute's value matches the environment and element is potentially
     //    render-blocking, then block rendering on element.
     auto mediaQueries = css::mq::MediaQueryParser::Parse(_media.View(), document.CssParserContext());
     if (auto *styleElement = DynamicDowncast<HTMLStyleElement>(element))

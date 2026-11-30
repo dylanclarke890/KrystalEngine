@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 7.5 Document lifecycle
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 17 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html document-lifecycle` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 17 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html document-lifecycle` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -13,11 +13,10 @@ Status: reviewed (2026-11-01)
 
 #### [7.5.1 Shared document creation infrastructure](https://html.spec.whatwg.org/multipage/document-lifecycle.html#shared-document-creation-infrastructure)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > `DocumentWriter::Begin` creates the document (`DOMImplementation::CreateDocument` for the response's type), shows it in the frame, which gives it a new window, and starts its parser; the initial about:blank document's window isn't reused, as its origin would be opaque. Origins, policies, CSP and timing info are absent (see `KNOWN-ISSUES.md`).
 
-- [ ] [create and initialize a Document object](https://html.spec.whatwg.org/multipage/document-lifecycle.html#initialise-the-document-object) — When loading a document using one of the below algorithms, we use the following steps to create and initialize a Document object, given a type type, content type contentType, and navigation params navigationParams:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [create and initialize a Document object](https://html.spec.whatwg.org/multipage/document-lifecycle.html#initialise-the-document-object) — When loading a document using one of the below algorithms, we use the following steps to create and initialize a Document object, given a type type, content type contentType, and navigation params navigationParams:
   - 1. Let unsafeNavigationStartTime be the unsafe shared current time.
   - 2. Let navigable be navigationParams's navigable.
   - 3. Let browsingContext be the result of obtaining a browsing context to use for a navigation response given navigationParams.
@@ -80,11 +79,10 @@ Status: outdated (reviewed 2026-11-01)
 
 #### [7.5.2 Loading HTML documents](https://html.spec.whatwg.org/multipage/document-lifecycle.html#read-html)
 
-Status: outdated (reviewed 2026-11-01)
+Status: reviewed (2026-11-29)
 > An about:blank document is parsed from no data, which gives it `html`, `head` and `body` as it commits.
 
-- [ ] [load an HTML document](https://html.spec.whatwg.org/multipage/document-lifecycle.html#navigate-html) — To load an HTML document, given navigation params navigationParams:
-  > changed since the 2026-10-31 checklist: review it again.
+- [x] [load an HTML document](https://html.spec.whatwg.org/multipage/document-lifecycle.html#navigate-html) — To load an HTML document, given navigation params navigationParams:
   - 1. Let document be the result of creating and initializing a Document object given "html", "text/html", and navigationParams.
   - 2. If document's URL is about:blank, then populate with html/head/body given document.
   - 3. Otherwise, create an HTML parser whose allow declarative shadow roots is true and associate it with document. Each task that the networking task source places on the task queue while fetching runs must then fill the parser's input byte stream with the fetched bytes, cause the HTML parser to perform the appropriate processing of the input stream, and flush pending text. The first task that the net…

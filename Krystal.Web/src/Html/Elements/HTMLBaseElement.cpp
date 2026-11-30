@@ -13,11 +13,10 @@ namespace krys::web
 
   USVString HTMLBaseElement::Href() const noexcept
   {
-    // 1. Let document be element's node document.
+    // 1. Let document be this's node document.
     auto &document = NodeDocument();
 
-    // 2. Let url be the value of the href attribute of this element, if it has one, and the empty string
-    //    otherwise.
+    // 2. Let url be the value of this's href content attribute, if present, or the empty string otherwise.
     auto url = GetAttribute(u8"href").value_or(DOMString());
 
     // 3. Let urlRecord be the result of parsing url with document's fallback base URL, and document's

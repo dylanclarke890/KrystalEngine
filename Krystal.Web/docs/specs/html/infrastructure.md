@@ -1,6 +1,6 @@
 ﻿# HTML review checklist: 2 Common infrastructure
 
-Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-28 by `Krystal.Web/tools/spec_checklist.py`: 11 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html infrastructure` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 11 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html infrastructure` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
@@ -47,24 +47,20 @@ Status: reviewed (2026-11-02)
 
 #### [2.1.4 DOM trees](https://html.spec.whatwg.org/multipage/infrastructure.html#dom-trees)
 
-Status: outdated (reviewed 2026-11-02)
+Status: reviewed (2026-11-29)
 > `HTMLElement::OnInsert`, `OnRemove` and `OnMove`, which elements with their own steps override; form owners are reset in `FormAssociatedElement` and focus moves to the viewport in `Document::NodeWillBeRemoved`. Internal resource links aren't processed (see `KNOWN-ISSUES.md`).
-> removed since the 2026-10-31 checklist: The HTML element moving steps for a and area elements, given movedNode, (#html-element-moving-steps).
-> removed since the 2026-10-31 checklist: The post-connection steps for the HTML Standard, given insertedNode, are define… (#html-element-moving-steps~2).
-> removed since the 2026-10-31 checklist: The removing steps for the HTML Standard, given removedNode, isSubtreeRoot, and… (#html-element-moving-steps~3).
-> removed since the 2026-10-31 checklist: The moving steps for the HTML Standard, given movedNode, isSubtreeRoot, and old… (#html-element-moving-steps~4).
 <!-- definitions: ignore html-element-insertion-steps html-element-post-connection-steps html-element-removing-steps html-element-moving-steps html-element-attribute-change-steps remove-an-element-from-a-document becomes-disconnected becomes-browsing-context-connected becomes-browsing-context-disconnected -->
 
-- [ ] [The insertion steps for the HTML Standard, given insertedNode,](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-children-parsed-steps) — The insertion steps for the HTML Standard, given insertedNode, are:
+- [x] [The insertion steps for the HTML Standard, given insertedNode,](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-children-parsed-steps) — The insertion steps for the HTML Standard, given insertedNode, are:
   - 1. If insertedNode is an element whose namespace is the HTML namespace, and this standard defines HTML element insertion steps for insertedNode's local name, then run the corresponding HTML element insertion steps given insertedNode.
   - 2. If insertedNode is a form-associated element or the ancestor of a form-associated element: If the form-associated element's parser inserted flag is not set, then reset the form owner of the form-associated element.
   - 3. If insertedNode is an Element with an ID, then reset the form owners with a form attribute given insertedNode's root and « insertedNode's ID ».
   - 4. If insertedNode is an Element that is not on the stack of open elements of an HTML parser, then process internal resource links given insertedNode's node document.
 
-- [ ] [The post-connection steps for the HTML Standard, given insertedNode,](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-children-parsed-steps) — The post-connection steps for the HTML Standard, given insertedNode, are:
+- [x] [The post-connection steps for the HTML Standard, given insertedNode,](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-children-parsed-steps) — The post-connection steps for the HTML Standard, given insertedNode, are:
   - 1. If insertedNode is an element whose namespace is the HTML namespace, and this standard defines HTML element post-connection steps for insertedNode's local name, then run the corresponding HTML element post-connection steps given insertedNode.
 
-- [ ] [The removing steps for the HTML Standard, given removedNode, isSubtreeRoot, and…](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-children-parsed-steps) — The removing steps for the HTML Standard, given removedNode, isSubtreeRoot, and oldAncestor, are:
+- [x] [The removing steps for the HTML Standard, given removedNode, isSubtreeRoot, and…](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-children-parsed-steps) — The removing steps for the HTML Standard, given removedNode, isSubtreeRoot, and oldAncestor, are:
   - 1. Let document be removedNode's node document.
   - 2. If document's focused area is removedNode, then set document's focused area to document's viewport, and set document's relevant global object's navigation API's focus changed during ongoing navigation to false.
   - 3. If removedNode is an element whose namespace is the HTML namespace, and this standard defines HTML element removing steps for removedNode's local name, then run the corresponding HTML element removing steps given removedNode, isSubtreeRoot, and oldAncestor.
@@ -72,14 +68,14 @@ Status: outdated (reviewed 2026-11-02)
   - 5. If removedNode is an Element with an ID, then reset the form owners with a form attribute given oldAncestor's root and « removedNode's ID ».
   - 6. If removedNode's popover attribute is not in the No Popover state, then run the hide popover algorithm given removedNode, false, false, false, and null.
 
-- [ ] [The moving steps for the HTML Standard, given movedNode, isSubtreeRoot, and old…](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-children-parsed-steps) — The moving steps for the HTML Standard, given movedNode, isSubtreeRoot, and oldAncestor, are:
+- [x] [The moving steps for the HTML Standard, given movedNode, isSubtreeRoot, and old…](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-children-parsed-steps) — The moving steps for the HTML Standard, given movedNode, isSubtreeRoot, and oldAncestor, are:
   - 1. If movedNode is an element whose namespace is the HTML namespace, and this standard defines HTML element moving steps for movedNode's local name, then run the corresponding HTML element moving steps given movedNode, isSubtreeRoot, and oldAncestor.
   - 2. If either of the following is true: movedNode is a form-associated element with a non-null form owner and movedNode and its form owner are no longer in the same tree; or; movedNode is a listed form-associated element with a form attribute and oldAncestor's root is not movedNode's root, then reset the form owner of movedNode.
   - 3. If movedNode is an Element with an ID:
     - 3a. Reset the form owners with a form attribute given movedNode's root and « movedNode's ID ».
     - 3b. If oldAncestor's root is not movedNode's root, then reset the form owners with a form attribute given oldAncestor's root and « movedNode's ID ».
 
-- [ ] [The attribute change steps for the HTML Standard, given element, localName, old…](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-children-parsed-steps) — The attribute change steps for the HTML Standard, given element, localName, oldValue, value, and namespace, are:
+- [x] [The attribute change steps for the HTML Standard, given element, localName, old…](https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-children-parsed-steps) — The attribute change steps for the HTML Standard, given element, localName, oldValue, value, and namespace, are:
   - 1. If namespace is not null, then return.
   - 2. If element's namespace is the HTML namespace, and this standard defines HTML element attribute change steps for element's local name, then run the corresponding HTML element attribute change steps given element, localName, oldValue, and value.
   - 3. If localName is nonce and element includes HTMLOrSVGOrMathMLElement:

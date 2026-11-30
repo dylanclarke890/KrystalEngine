@@ -146,6 +146,7 @@ namespace krys::web
     {
       parser->Detach();
     }
+    // FIXME: Abort a parser that hasn't finished: https://html.spec.whatwg.org/multipage/parsing.html#abort-a-parser
     _parser = nullptr;
     _imageDocument = nullptr;
     _imageData.clear();

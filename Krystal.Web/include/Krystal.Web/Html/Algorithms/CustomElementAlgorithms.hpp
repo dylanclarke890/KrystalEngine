@@ -37,5 +37,10 @@ namespace krys::web::html
 
     /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#look-up-a-custom-element-registry
     KRYS_NODISCARD static CustomElementRegistry *LookUpCustomElementRegistry(Node &node) noexcept;
+
+    /// @brief The registry @p element would have from where it is: its parent's, or its document's.
+    /// @see https://html.spec.whatwg.org/multipage/parsing.html#get-the-inherited-custom-element-registry
+    KRYS_NODISCARD static CustomElementRegistry *
+      InheritedCustomElementRegistry(const Element &element) noexcept;
   };
 }
