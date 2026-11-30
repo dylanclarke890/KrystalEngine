@@ -4,7 +4,6 @@
 #include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableRowElement.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 
 namespace krys::web
 {

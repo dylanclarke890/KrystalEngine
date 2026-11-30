@@ -37,7 +37,6 @@
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2D.hpp"
 #include "Krystal.Web/Html/Canvas/EngineTextureRenderingContext.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderHTMLCanvas.hpp"
 
 namespace krys::web
@@ -480,7 +479,6 @@ namespace krys::web
                                                                  DOMStringView value,
                                                                  css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);

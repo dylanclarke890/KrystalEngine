@@ -72,7 +72,7 @@ namespace krys::web::css
   SizesAttributeParser::SizesAttributeParser(CSSOMStringView attribute, const Document &document) noexcept
       : _document(CreateWeakPtr(&document))
   {
-    InputStream inputStream {CSSOMString(attribute)};
+    InputStream inputStream {attribute};
     Tokenizer tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
     _isValid = Parse(tokenizer.Tokens(), ParserContext(document));

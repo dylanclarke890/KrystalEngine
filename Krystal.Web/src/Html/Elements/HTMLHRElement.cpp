@@ -3,7 +3,6 @@
 #include "Krystal.Web/Css/Values/ColorValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 
@@ -87,7 +86,6 @@ namespace krys::web
                                                              DOMStringView value,
                                                              css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);

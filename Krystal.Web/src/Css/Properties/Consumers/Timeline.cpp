@@ -148,7 +148,7 @@ namespace krys::web::css::parse_property
   RefPtr<Value> ParseSingleViewTimelineInsetItem(const CSSOMString &input,
                                                  const ParserContext &context) noexcept
   {
-    auto inputStream = InputStream(CSSOMString(input));
+    auto inputStream = InputStream(input);
     auto tokenizer = Tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
     auto tokens = tokenizer.Tokens();
@@ -233,7 +233,7 @@ namespace krys::web::css::parse_property
   RefPtr<Value> ParseSingleAnimationRange(const CSSOMString &input, const ParserContext &context,
                                           style::SingleAnimationRangeType type) noexcept
   {
-    auto inputStream = InputStream(CSSOMString(input));
+    auto inputStream = InputStream(input);
     auto tokenizer = Tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
     auto tokens = tokenizer.Tokens();

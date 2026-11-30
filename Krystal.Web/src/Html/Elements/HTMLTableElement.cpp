@@ -13,7 +13,6 @@
 #include "Krystal.Web/Html/Elements/HTMLTableCaptionElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableRowElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableSectionElement.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 
@@ -552,7 +551,6 @@ namespace krys::web
                                                           bool &borderRight, bool &borderBottom,
                                                           bool &borderLeft) noexcept
     {
-      using namespace html::presentational_hints;
       borderTop = false;
       borderRight = false;
       borderBottom = false;
@@ -644,7 +642,6 @@ namespace krys::web
                                                                 DOMStringView value,
                                                                 css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -692,7 +689,7 @@ namespace krys::web
     {
       if (!value.empty())
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, ToCSSOMString(value));
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, value);
       }
       return;
     }
@@ -715,7 +712,7 @@ namespace krys::web
         }
         else
         {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::Float, ToCSSOMString(value));
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::Float, value);
         }
       }
       return;
@@ -756,7 +753,6 @@ namespace krys::web
                                             Maybe<DOMStringView> value,
                                             const DOMStringAtom &namespaceURI) noexcept
   {
-    using namespace html::presentational_hints;
     HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
     if (namespaceURI != null)
     {

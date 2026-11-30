@@ -24,7 +24,7 @@ namespace krys::web::style::tests
     template <typename CalcType>
     CalcType ParseCalc(utf8_stringview text, css::Category category)
     {
-      css::InputStream input {CSSOMString(text)};
+      css::InputStream input {text};
       css::Tokenizer tokenizer {input};
       REQUIRE(tokenizer.PumpTokenizer());
 

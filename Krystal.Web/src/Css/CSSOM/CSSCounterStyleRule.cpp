@@ -156,7 +156,7 @@ namespace krys::web
   // https://drafts.csswg.org/css-counter-styles-3/#dom-csscounterstylerule-name
   void CSSCounterStyleRule::SetName(const CSSOMString &text) noexcept
   {
-    css::InputStream inputStream {CSSOMString(text)};
+    css::InputStream inputStream {text};
     css::Tokenizer tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
     auto tokenRange = tokenizer.Tokens();

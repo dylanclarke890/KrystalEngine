@@ -74,7 +74,7 @@ namespace krys::web
         .Context = parserContext,
       };
 
-      css::InputStream input {DOMString(margin)};
+      css::InputStream input {margin};
       css::Tokenizer tokenizer {input};
       std::ignore = tokenizer.PumpTokenizer();
       auto tokenRange = tokenizer.Tokens();

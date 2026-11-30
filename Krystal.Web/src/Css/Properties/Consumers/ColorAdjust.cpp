@@ -121,7 +121,7 @@ namespace krys::web::css::parse_property
 
   Maybe<ColorScheme> ParseUnresolvedColorScheme(CSSOMStringView string, const ParserContext &context) noexcept
   {
-    InputStream input {CSSOMString(string)};
+    InputStream input {string};
     Tokenizer tokenizer {input};
     tokenizer.PumpTokenizer();
     auto tokens = tokenizer.Tokens();

@@ -11,7 +11,6 @@
 #include "Krystal.Web/Html/Forms/DOMFormData.hpp"
 #include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Html/Internals/BeforeTextInsertedEvent.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControlMultiLine.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -666,7 +665,6 @@ namespace krys::web
     const DOMStringAtom &localName, const DOMStringAtom &namespaceURI, DOMStringView value,
     css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);

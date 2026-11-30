@@ -43,7 +43,7 @@ namespace krys::web::css::calc::tests
 
     Parsed Parse(utf8_stringview css, const ParseOptions &options = {})
     {
-      InputStream input {CSSOMString(css)};
+      InputStream input {css};
       Tokenizer tokenizer {input};
       REQUIRE(tokenizer.PumpTokenizer());
 

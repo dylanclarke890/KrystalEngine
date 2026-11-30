@@ -40,7 +40,7 @@ namespace krys::web::css::mq
 
   MediaQueryList MediaQueryParser::Parse(CSSOMStringView string, const ParserContext &context) noexcept
   {
-    InputStream inputStream {CSSOMString(string)};
+    InputStream inputStream {string};
     Tokenizer tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
     return Parse(tokenizer.Tokens(), context);

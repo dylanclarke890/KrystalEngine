@@ -23,7 +23,6 @@
 #include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Html/Images/HTMLImageLoader.hpp"
 #include "Krystal.Web/Html/Internals/BeforeTextInsertedEvent.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 #include "Krystal.Web/Html/Internals/ScopedEventQueue.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/ParserIdioms.hpp"
@@ -2342,7 +2341,6 @@ namespace krys::web
                                                                 DOMStringView value,
                                                                 css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLTextFormControlElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value,

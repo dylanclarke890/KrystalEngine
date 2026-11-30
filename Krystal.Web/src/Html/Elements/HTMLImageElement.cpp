@@ -15,7 +15,6 @@
 #include "Krystal.Web/Html/Elements/HTMLSourceElement.hpp"
 #include "Krystal.Web/Html/Images/HTMLImageLoader.hpp"
 #include "Krystal.Web/Html/Images/SrcsetParser.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
@@ -956,7 +955,6 @@ namespace krys::web
                                                                 DOMStringView value,
                                                                 css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -998,7 +996,7 @@ namespace krys::web
     }
     if (localName == u8"valign")
     {
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, ToCSSOMString(value));
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, value);
       return;
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);

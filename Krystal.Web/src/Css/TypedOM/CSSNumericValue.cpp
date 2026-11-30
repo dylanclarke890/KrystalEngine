@@ -565,7 +565,7 @@ namespace krys::web
   ExceptionOr<Ref<CSSNumericValue>> CSSNumericValue::Parse(Document &document, CSSOMString &&cssText) noexcept
   {
     // https://drafts.css-houdini.org/css-typed-om/#dom-cssnumericvalue-parse
-    css::InputStream inputStream {krys::move(cssText)};
+    css::InputStream inputStream {cssText};
     css::Tokenizer tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
     auto range = tokenizer.Tokens();

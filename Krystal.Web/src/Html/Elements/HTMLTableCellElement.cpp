@@ -3,7 +3,6 @@
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableRowElement.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 
 namespace krys::web
@@ -233,7 +232,6 @@ namespace krys::web
     const DOMStringAtom &localName, const DOMStringAtom &namespaceURI, DOMStringView value,
     css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLTablePartElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);

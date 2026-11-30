@@ -167,7 +167,7 @@ namespace krys::web
 
     /// @brief Adds the hint @p property: @p value, parsed in the document's context, to @p style.
     void AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style, css::PropertyId property,
-                                              const CSSOMString &value) noexcept;
+                                              CSSOMStringView value) noexcept;
 
     /// @brief Adds the hint @p property: @p value to @p style.
     static void AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style,

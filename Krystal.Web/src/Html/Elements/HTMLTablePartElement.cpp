@@ -4,7 +4,6 @@
 #include "Krystal.Web/Css/Values/ImageValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 
@@ -46,7 +45,6 @@ namespace krys::web
     const DOMStringAtom &localName, const DOMStringAtom &namespaceURI, DOMStringView value,
     css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -86,7 +84,7 @@ namespace krys::web
       }
       else
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, ToCSSOMString(value));
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, value);
       }
       return;
     }
@@ -111,7 +109,7 @@ namespace krys::web
       }
       else
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, ToCSSOMString(value));
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, value);
       }
       return;
     }

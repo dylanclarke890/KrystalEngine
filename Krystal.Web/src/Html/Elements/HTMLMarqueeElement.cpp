@@ -11,7 +11,6 @@
 #include "Krystal.Web/Html/Elements/HTMLDivElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElementFactory.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include <algorithm>
@@ -462,7 +461,6 @@ namespace krys::web
                                                                   DOMStringView value,
                                                                   css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);

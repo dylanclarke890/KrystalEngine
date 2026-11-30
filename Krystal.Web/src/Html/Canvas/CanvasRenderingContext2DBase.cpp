@@ -3219,7 +3219,7 @@ namespace krys::web::html
   KRYS_NODISCARD static Maybe<ParsedSpacing> ParseSpacing(DOMStringView spacing, css::PropertyId property,
                                                           const FontCascade &fontCascade) noexcept
   {
-    css::InputStream inputStream {CSSOMString(spacing)};
+    css::InputStream inputStream {spacing};
     css::Tokenizer tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
     auto tokenRange = tokenizer.Tokens();

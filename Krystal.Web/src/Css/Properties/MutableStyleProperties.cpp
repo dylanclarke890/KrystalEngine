@@ -183,9 +183,8 @@ namespace krys::web::css
     return RemovePropertyAtIndex(FindCustomPropertyIndex(propertyName), returnText);
   }
 
-  bool MutableStyleProperties::SetProperty(PropertyId property, const CSSOMString &value,
-                                           ParserContext context, IsImportant important,
-                                           bool *didFailParsing) noexcept
+  bool MutableStyleProperties::SetProperty(PropertyId property, CSSOMStringView value, ParserContext context,
+                                           IsImportant important, bool *didFailParsing) noexcept
   {
     if (!IsExposed(property, &context.PropertySettings) && !IsInternal(property))
     {
@@ -211,8 +210,8 @@ namespace krys::web::css
     return parseResult == Parser::ParseResult::Changed;
   }
 
-  bool MutableStyleProperties::SetProperty(PropertyId property, const CSSOMString &value,
-                                           IsImportant important, bool *didFailParsing) noexcept
+  bool MutableStyleProperties::SetProperty(PropertyId property, CSSOMStringView value, IsImportant important,
+                                           bool *didFailParsing) noexcept
   {
     ParserContext context {ParserMode()};
     return SetProperty(property, value, context, important, didFailParsing);

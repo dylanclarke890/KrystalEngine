@@ -15,7 +15,7 @@ namespace krys::web::css::tests
     /// prelude must be consumed.
     KRYS_NODISCARD Maybe<cq::ContainerQuery> ParseContainerQuery(utf8_stringview prelude)
     {
-      InputStream inputStream {CSSOMString(prelude)};
+      InputStream inputStream {prelude};
       Tokenizer tokenizer(inputStream);
       std::ignore = tokenizer.PumpTokenizer();
       auto tokens = tokenizer.Tokens();
@@ -42,7 +42,7 @@ namespace krys::web::css::tests
     /// @brief Parses `prelude` as a whole `@container` prelude: a list of container queries.
     KRYS_NODISCARD Maybe<cq::ContainerQueryList> ParseContainerQueryList(utf8_stringview prelude)
     {
-      InputStream inputStream {CSSOMString(prelude)};
+      InputStream inputStream {prelude};
       Tokenizer tokenizer(inputStream);
       std::ignore = tokenizer.PumpTokenizer();
       auto tokens = tokenizer.Tokens();

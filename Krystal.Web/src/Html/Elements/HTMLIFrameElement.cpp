@@ -1,6 +1,5 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLIFrameElement.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 
 namespace krys::web
@@ -196,7 +195,6 @@ namespace krys::web
                                                                  DOMStringView value,
                                                                  css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);

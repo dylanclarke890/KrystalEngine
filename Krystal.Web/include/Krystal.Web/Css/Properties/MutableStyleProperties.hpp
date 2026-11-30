@@ -116,10 +116,10 @@ namespace krys::web::css
     bool AddParsedProperty(const Property &property) noexcept;
 
     // These expand shorthand properties into multiple properties.
-    bool SetProperty(PropertyId property, const CSSOMString &value, ParserContext context,
+    bool SetProperty(PropertyId property, CSSOMStringView value, ParserContext context,
                      IsImportant important = IsImportant::No, bool *didFailParsing = nullptr) noexcept;
 
-    bool SetProperty(PropertyId property, const CSSOMString &value, IsImportant important = IsImportant::No,
+    bool SetProperty(PropertyId property, CSSOMStringView value, IsImportant important = IsImportant::No,
                      bool *didFailParsing = nullptr) noexcept;
 
     void SetProperty(PropertyId property, Ref<css::Value> &&value,

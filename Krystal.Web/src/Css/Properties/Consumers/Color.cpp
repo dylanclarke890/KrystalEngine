@@ -760,7 +760,7 @@ namespace krys::web::css::parse_property
         // This eagerly marks the parse as invalid if both percentage components are non-calc
         // and equal to 0. This satisfies step 5 of section 2.1. Percentage Normalization in
         // https://w3c.github.io/csswg-drafts/css-color-5/#color-mix which states:
-        //    "If the percentages sum to zero, the function is invalid."
+        // "If the percentages sum to zero, the function is invalid."
         //
         // The only way the percentages can sum to zero is both are zero, since we reject any
         // percentages less than zero, and missing percentages are treated as "100% - p(other)".
@@ -1198,7 +1198,7 @@ namespace krys::web::css::parse_property
                                   const ColorParsingOptions &options,
                                   PlatformColorResolutionState &eagerResolutionState) noexcept
   {
-    InputStream input {CSSOMString(string)};
+    InputStream input {string};
     Tokenizer tokenizer {input};
     tokenizer.PumpTokenizer();
     auto tokens = tokenizer.Tokens();
@@ -1229,7 +1229,7 @@ namespace krys::web::css::parse_property
       return *color;
     }
 
-    InputStream input {CSSOMString(string)};
+    InputStream input {string};
     Tokenizer tokenizer {input};
     tokenizer.PumpTokenizer();
     auto tokens = tokenizer.Tokens();

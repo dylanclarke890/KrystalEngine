@@ -332,7 +332,7 @@ namespace krys::web::css
       return value;
     }
 
-    InputStream inputStream {CSSOMString(string)};
+    InputStream inputStream {string};
     Tokenizer tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
     return ParseStylePropertyLonghand(property, tokenizer.Tokens(), context);
@@ -369,7 +369,7 @@ namespace krys::web::css
   RefPtr<Value> PropertyParser::ParseCounterStyleDescriptor(PropertyId property, const CSSOMString &string,
                                                             const ParserContext &context) noexcept
   {
-    InputStream inputStream {CSSOMString(string)};
+    InputStream inputStream {string};
     Tokenizer tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
     auto range = tokenizer.Tokens();

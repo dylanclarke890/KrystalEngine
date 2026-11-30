@@ -66,7 +66,7 @@ namespace krys::web::css::tests
     ParserContext context {ParserMode::HTMLStandard};
     auto consume = [&](utf8_stringview css) -> RefPtr<Value>
     {
-      InputStream input {CSSOMString(css)};
+      InputStream input {css};
       Tokenizer tokenizer {input};
       tokenizer.PumpTokenizer();
       auto tokens = tokenizer.Tokens();

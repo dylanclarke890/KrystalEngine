@@ -25,7 +25,6 @@
 
 #include "Krystal.Web/Html/Elements/HTMLVideoElement.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 
 namespace krys::web
 {
@@ -111,7 +110,6 @@ namespace krys::web
                                                                 DOMStringView value,
                                                                 css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLMediaElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);

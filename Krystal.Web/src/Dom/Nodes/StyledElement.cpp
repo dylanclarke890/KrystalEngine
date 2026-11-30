@@ -350,7 +350,7 @@ namespace krys::web
 
   void StyledElement::AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style,
                                                            css::PropertyId property,
-                                                           const CSSOMString &value) noexcept
+                                                           CSSOMStringView value) noexcept
   {
     style.SetProperty(property, value, NodeDocument().CssParserContext());
   }

@@ -2002,7 +2002,6 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/Internals/ScopedEventQueue.hpp
   include/Krystal.Web/Html/Internals/InlineStyleSheetOwner.hpp
   include/Krystal.Web/Html/Internals/PopoverData.hpp
-  include/Krystal.Web/Html/Internals/PresentationalHints.hpp
   include/Krystal.Web/Html/Internals/UserActionElementSet.hpp
   include/Krystal.Web/Html/Microsyntaxes/Colors.hpp
   include/Krystal.Web/Html/Microsyntaxes/Dimensions.hpp
@@ -4228,7 +4227,6 @@ target_precompile_headers(Krystal.Web
     include/Krystal.Web/Dom/Types/DOMString.hpp
     include/Krystal.Web/Dom/Types/ExceptionOr.hpp
     include/Krystal.Web/Dom/Types/USVString.hpp
-    include/Krystal.Web/Html/Internals/PresentationalHints.hpp
 
     include/Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp
     include/Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp

@@ -1742,7 +1742,7 @@ namespace krys::web
       }
       else
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, CSSOMString(value));
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, value);
       }
     }
     else if (localName == u8"contenteditable")
@@ -1819,7 +1819,7 @@ namespace krys::web
         case html::TextDirectionState::LTR:
         case html::TextDirectionState::RTL:
         {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::Direction, CSSOMString(value));
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::Direction, value);
           auto tagName = TagQualifiedName().TagName();
           if (tagName != html::TagName::bdi && tagName != html::TagName::bdo
               && tagName != html::TagName::output)

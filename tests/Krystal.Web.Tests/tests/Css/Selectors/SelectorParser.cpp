@@ -183,7 +183,7 @@ namespace krys::web::css::tests
 
     KRYS_NODISCARD bool Supports(CSSOMStringView input) noexcept
     {
-      InputStream inputStream {CSSOMString(input)};
+      InputStream inputStream {input};
       Tokenizer tokenizer(inputStream);
       std::ignore = tokenizer.PumpTokenizer();
       return SelectorParser::SupportsComplexSelector(tokenizer.Tokens(), {});
