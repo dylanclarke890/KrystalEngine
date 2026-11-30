@@ -21,9 +21,9 @@ namespace krys::web::ax::mixins
   }
 
   template <typename TTarget>
-  Maybe<DOMString> ARIAMixin<TTarget>::ReflectedString(DOMStringAtom name) const noexcept
+  Maybe<DOMString> ARIAMixin<TTarget>::ReflectedString(DOMStringView name) const noexcept
   {
-    return html::Reflect<Maybe<DOMString>>(ReflectedTarget(), krys::move(name));
+    return html::Reflect<Maybe<DOMString>>(ReflectedTarget(), name);
   }
 
   template <typename TTarget>

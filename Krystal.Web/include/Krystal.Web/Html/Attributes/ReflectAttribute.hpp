@@ -139,15 +139,17 @@ namespace krys::web::html
 
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#get-the-content-attribute
     KRYS_NODISCARD inline Maybe<DOMString> GetContentAttribute(const Element &element,
-                                                               DOMStringAtom name) noexcept
+                                                               DOMStringView name) noexcept
     {
-      auto attribute = dom::ElementAlgorithms::GetAttributeByNamespace(null, krys::move(name), element);
-      if (attribute == nullptr)
+      for (const auto &attribute : element.AttributeList())
       {
-        return null;
+        if (attribute->NamespaceURI() == null && attribute->LocalName() == name)
+        {
+          return attribute->Value();
+        }
       }
 
-      return attribute->Value();
+      return null;
     }
 
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#set-the-content-attribute
@@ -174,10 +176,10 @@ namespace krys::web::html
 
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#get-the-content-attribute
     KRYS_NODISCARD inline Maybe<DOMString> GetContentAttribute(const ElementInternals &internals,
-                                                               DOMStringAtom name) noexcept
+                                                               DOMStringView name) noexcept
     {
       // The target element's internal content attribute map's value for the name, if it has one.
-      return internals.InternalContentAttribute(krys::move(name));
+      return internals.InternalContentAttribute(DOMStringAtom(name));
     }
 
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#set-the-content-attribute
@@ -204,13 +206,13 @@ namespace krys::web::html
     /// are `ReflectEnumerated`.
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#limited-to-only-known-values
     template <ReflectTarget Target>
-    KRYS_NODISCARD Maybe<DOMString> ReflectDOMString(const Target &target, DOMStringAtom name) noexcept
+    KRYS_NODISCARD Maybe<DOMString> ReflectDOMString(const Target &target, DOMStringView name) noexcept
     {
       // 1. Let element be the result of running this's get the element.
       // 2. Let contentAttributeValue be the result of running this's get the content attribute.
       // 5. If contentAttributeValue is null, then return the empty string. (DOMString only.)
       // 6. Return contentAttributeValue.
-      return GetContentAttribute(target, krys::move(name));
+      return GetContentAttribute(target, name);
     }
 
     /// @brief Helper for setting reflected content attributes with 'DOMString?' type.
@@ -246,11 +248,11 @@ namespace krys::web::html
     /// base URL, unless it doesn't parse.
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#treated-as-a-url
     template <TreatedAsUrl AsUrl, ReflectTarget Target>
-    KRYS_NODISCARD USVString ReflectUSVString(const Target &target, DOMStringAtom name) noexcept
+    KRYS_NODISCARD USVString ReflectUSVString(const Target &target, DOMStringView name) noexcept
     {
       // 1. Let element be the result of running this's get the element.
       // 2. Let contentAttributeValue be the result of running this's get the content attribute.
-      auto contentAttributeValue = GetContentAttribute(target, krys::move(name));
+      auto contentAttributeValue = GetContentAttribute(target, name);
 
       // 3. If the reflected IDL attribute is treated as a URL:
       // 3a. If contentAttributeValue is null, then return the empty string.
@@ -259,6 +261,7 @@ namespace krys::web::html
       {
         return {};
       }
+
       if constexpr (AsUrl == TreatedAsUrl::Yes)
       {
         // 3b. Let urlString be the result of encoding-parsing-and-serializing a URL given
@@ -291,12 +294,12 @@ namespace krys::web::html
     /// when it's present, whatever its value.
     /// @see https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#boolean-attribute
     template <ReflectTarget Target>
-    KRYS_NODISCARD bool ReflectBool(const Target &target, DOMStringAtom name) noexcept
+    KRYS_NODISCARD bool ReflectBool(const Target &target, DOMStringView name) noexcept
     {
       // 1. Let contentAttributeValue be the result of running this's get the content attribute.
       // 2. If contentAttributeValue is null, then return false.
       // 3. Return true.
-      return GetContentAttribute(target, krys::move(name)).has_value();
+      return GetContentAttribute(target, name).has_value();
     }
 
     /// @brief Helper for setting reflected content attributes with 'bool' type.
@@ -323,10 +326,10 @@ namespace krys::web::html
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#default-value
     template <OnlyNonNegativeNumbers OnlyNonNegative, MaybeReflectDefault<int32> DefaultValue,
               ReflectTarget Target>
-    KRYS_NODISCARD int32 ReflectLong(const Target &target, DOMStringAtom name) noexcept
+    KRYS_NODISCARD int32 ReflectLong(const Target &target, DOMStringView name) noexcept
     {
       // 1. Let contentAttributeValue be the result of running this's get the content attribute.
-      auto contentAttributeValue = GetContentAttribute(target, krys::move(name));
+      auto contentAttributeValue = GetContentAttribute(target, name);
 
       // 2. If contentAttributeValue is not null:
       if (contentAttributeValue.has_value())
@@ -360,6 +363,7 @@ namespace krys::web::html
       {
         return (*DefaultValue).Value;
       }
+
       // 4. If the reflected IDL attribute is limited to only non-negative numbers, then return −1.
       else if constexpr (OnlyNonNegative == OnlyNonNegativeNumbers::Yes)
       {
@@ -405,14 +409,14 @@ namespace krys::web::html
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#clamped-to-the-range
     template <OnlyPositiveNumbers OnlyPositive, OnlyPositiveNumbersWithFallback OnlyPositiveWithFallback,
               MaybeReflectDefault<uint32> DefaultValue, MaybeReflectRange<uint32> Range, ReflectTarget Target>
-    KRYS_NODISCARD uint32 ReflectUnsignedLong(const Target &target, DOMStringAtom name) noexcept
+    KRYS_NODISCARD uint32 ReflectUnsignedLong(const Target &target, DOMStringView name) noexcept
     {
       static_assert(!(OnlyPositive == OnlyPositiveNumbers::Yes
                       && OnlyPositiveWithFallback == OnlyPositiveNumbersWithFallback::Yes),
                     "Cannot be both 'OnlyPositive' and 'OnlyPositiveWithFallback'.");
 
       // 1. Let contentAttributeValue be the result of running this's get the content attribute.
-      auto contentAttributeValue = GetContentAttribute(target, krys::move(name));
+      auto contentAttributeValue = GetContentAttribute(target, name);
 
       // 2. Let minimum be 0.
       uint64 minimum = 0u;
@@ -541,10 +545,10 @@ namespace krys::web::html
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#clamped-to-the-range
     template <OnlyPositiveNumbers OnlyPositive, MaybeReflectDefault<double> DefaultValue,
               ReflectTarget Target>
-    KRYS_NODISCARD double ReflectDouble(const Target &target, DOMStringAtom name) noexcept
+    KRYS_NODISCARD double ReflectDouble(const Target &target, DOMStringView name) noexcept
     {
       // 1. Let contentAttributeValue be the result of running this's get the content attribute.
-      auto contentAttributeValue = GetContentAttribute(target, krys::move(name));
+      auto contentAttributeValue = GetContentAttribute(target, name);
 
       // 2. If contentAttributeValue is not null:
       if (contentAttributeValue.has_value())
@@ -607,36 +611,36 @@ namespace krys::web::html
   /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#xattr-reflect
   template <ReflectType TValue, ReflectTarget Target>
   KRYS_NODISCARD detail::reflect_get_return_t<TValue> Reflect(const Target &target,
-                                                              DOMStringAtom name) noexcept
+                                                              DOMStringView name) noexcept
   {
     if constexpr (OneOf<TValue, DOMString, Maybe<DOMString>>)
     {
-      return detail::ReflectDOMString(target, krys::move(name));
+      return detail::ReflectDOMString(target, name);
     }
     else if constexpr (SameType<TValue, USVString>)
     {
-      return detail::ReflectUSVString<detail::TreatedAsUrl::No>(target, krys::move(name));
+      return detail::ReflectUSVString<detail::TreatedAsUrl::No>(target, name);
     }
     else if constexpr (SameType<TValue, bool>)
     {
-      return detail::ReflectBool(target, krys::move(name));
+      return detail::ReflectBool(target, name);
     }
     else if constexpr (SameType<TValue, int32>)
     {
-      return detail::ReflectLong<detail::OnlyNonNegativeNumbers::No, detail::NoDefaultValue<int32>>(
-        target, krys::move(name));
+      return detail::ReflectLong<detail::OnlyNonNegativeNumbers::No, detail::NoDefaultValue<int32>>(target,
+                                                                                                    name);
     }
     else if constexpr (SameType<TValue, uint32>)
     {
       return detail::ReflectUnsignedLong<detail::OnlyPositiveNumbers::No,
                                          detail::OnlyPositiveNumbersWithFallback::No,
-                                         detail::NoDefaultValue<uint32>, detail::NoRange<uint32>>(
-        target, krys::move(name));
+                                         detail::NoDefaultValue<uint32>, detail::NoRange<uint32>>(target,
+                                                                                                  name);
     }
     else if constexpr (SameType<TValue, double>)
     {
-      return detail::ReflectDouble<detail::OnlyPositiveNumbers::No, detail::NoDefaultValue<double>>(
-        target, krys::move(name));
+      return detail::ReflectDouble<detail::OnlyPositiveNumbers::No, detail::NoDefaultValue<double>>(target,
+                                                                                                    name);
     }
     else
     {
@@ -690,24 +694,23 @@ namespace krys::web::html
   /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#xattr-reflectdefault
   template <ReflectDefaultGetterType TValue, ReflectDefault<TValue> DefaultValue, ReflectTarget Target>
   KRYS_NODISCARD detail::reflect_get_return_t<TValue> Reflect(const Target &target,
-                                                              DOMStringAtom name) noexcept
+                                                              DOMStringView name) noexcept
   {
     if constexpr (SameType<TValue, int32>)
     {
       return detail::ReflectLong<detail::OnlyNonNegativeNumbers::No,
-                                 detail::MaybeReflectDefault<int32>(DefaultValue)>(target, krys::move(name));
+                                 detail::MaybeReflectDefault<int32>(DefaultValue)>(target, name);
     }
     else if constexpr (SameType<TValue, uint32>)
     {
       return detail::ReflectUnsignedLong<
         detail::OnlyPositiveNumbers::No, detail::OnlyPositiveNumbersWithFallback::No,
-        detail::MaybeReflectDefault<uint32>(DefaultValue), detail::NoRange<uint32>>(target, krys::move(name));
+        detail::MaybeReflectDefault<uint32>(DefaultValue), detail::NoRange<uint32>>(target, name);
     }
     else if constexpr (SameType<TValue, double>)
     {
       return detail::ReflectDouble<detail::OnlyPositiveNumbers::No,
-                                   detail::MaybeReflectDefault<double>(DefaultValue)>(target,
-                                                                                      krys::move(name));
+                                   detail::MaybeReflectDefault<double>(DefaultValue)>(target, name);
     }
     else
     {
@@ -743,13 +746,13 @@ namespace krys::web::html
   /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#xattr-reflectrange
   template <ReflectRangeType TValue, ReflectRange<TValue> Range, ReflectTarget Target>
   KRYS_NODISCARD detail::reflect_get_return_t<TValue> Reflect(const Target &target,
-                                                              DOMStringAtom name) noexcept
+                                                              DOMStringView name) noexcept
   {
     if constexpr (SameType<TValue, uint32>)
     {
       return detail::ReflectUnsignedLong<
         detail::OnlyPositiveNumbers::No, detail::OnlyPositiveNumbersWithFallback::No,
-        detail::NoDefaultValue<uint32>, detail::MaybeReflectRange<uint32>(Range)>(target, krys::move(name));
+        detail::NoDefaultValue<uint32>, detail::MaybeReflectRange<uint32>(Range)>(target, name);
     }
     else
     {
@@ -765,14 +768,14 @@ namespace krys::web::html
   template <ReflectRangeType TValue, ReflectDefault<TValue> DefaultValue, ReflectRange<TValue> Range,
             ReflectTarget Target>
   KRYS_NODISCARD detail::reflect_get_return_t<TValue> Reflect(const Target &target,
-                                                              DOMStringAtom name) noexcept
+                                                              DOMStringView name) noexcept
   {
     if constexpr (SameType<TValue, uint32>)
     {
       return detail::ReflectUnsignedLong<
         detail::OnlyPositiveNumbers::No, detail::OnlyPositiveNumbersWithFallback::No,
-        detail::MaybeReflectDefault<uint32>(DefaultValue), detail::MaybeReflectRange<uint32>(Range)>(
-        target, krys::move(name));
+        detail::MaybeReflectDefault<uint32>(DefaultValue), detail::MaybeReflectRange<uint32>(Range)>(target,
+                                                                                                     name);
     }
     else
     {
@@ -792,8 +795,7 @@ namespace krys::web::html
             ReflectTypeDOMString TValue = DOMString, ReflectTarget Target>
   KRYS_NODISCARD TValue ReflectEnumerated(const Target &target) noexcept
   {
-    static const DOMStringAtom name(
-      DOMStringView(reinterpret_cast<const char8 *>(AttributeName.Data), AttributeName.Size - 1));
+    const DOMStringView name(reinterpret_cast<const char8 *>(AttributeName.Data), AttributeName.Size - 1);
 
     // Steps 1 to 4 of the `DOMString` getter:
     // 1. Let element be the result of running this's get the element.
@@ -844,9 +846,9 @@ namespace krys::web::html
   /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#xattr-reflecturl
   template <ReflectUrlType TValue, ReflectTarget Target>
   KRYS_NODISCARD detail::reflect_get_return_t<TValue> ReflectUrl(const Target &target,
-                                                                 DOMStringAtom name) noexcept
+                                                                 DOMStringView name) noexcept
   {
-    return detail::ReflectUSVString<detail::TreatedAsUrl::Yes>(target, krys::move(name));
+    return detail::ReflectUSVString<detail::TreatedAsUrl::Yes>(target, name);
   }
 
   /// @brief Represents the `[ReflectUrl]` IDL attribute (setter).
@@ -869,12 +871,12 @@ namespace krys::web::html
   /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#xattr-reflectnonnegative
   template <ReflectNonNegativeType TValue, ReflectTarget Target>
   KRYS_NODISCARD detail::reflect_get_return_t<TValue> ReflectNonNegative(const Target &target,
-                                                                         DOMStringAtom name) noexcept
+                                                                         DOMStringView name) noexcept
   {
     if constexpr (SameType<TValue, int32>)
     {
-      return detail::ReflectLong<detail::OnlyNonNegativeNumbers::Yes, detail::NoDefaultValue<int32>>(
-        target, krys::move(name));
+      return detail::ReflectLong<detail::OnlyNonNegativeNumbers::Yes, detail::NoDefaultValue<int32>>(target,
+                                                                                                     name);
     }
     else
     {
@@ -906,12 +908,12 @@ namespace krys::web::html
   /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#xattr-reflectdefault
   template <ReflectNonNegativeType TValue, ReflectDefault<TValue> DefaultValue, ReflectTarget Target>
   KRYS_NODISCARD detail::reflect_get_return_t<TValue> ReflectNonNegative(const Target &target,
-                                                                         DOMStringAtom name) noexcept
+                                                                         DOMStringView name) noexcept
   {
     if constexpr (SameType<TValue, int32>)
     {
       return detail::ReflectLong<detail::OnlyNonNegativeNumbers::Yes,
-                                 detail::MaybeReflectDefault<int32>(DefaultValue)>(target, krys::move(name));
+                                 detail::MaybeReflectDefault<int32>(DefaultValue)>(target, name);
     }
     else
     {
@@ -927,19 +929,19 @@ namespace krys::web::html
   /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#xattr-reflectpositive
   template <ReflectPositiveType TValue, ReflectTarget Target>
   KRYS_NODISCARD detail::reflect_get_return_t<TValue> ReflectPositive(const Target &target,
-                                                                      DOMStringAtom name) noexcept
+                                                                      DOMStringView name) noexcept
   {
     if constexpr (SameType<TValue, uint32>)
     {
       return detail::ReflectUnsignedLong<detail::OnlyPositiveNumbers::Yes,
                                          detail::OnlyPositiveNumbersWithFallback::No,
-                                         detail::NoDefaultValue<uint32>, detail::NoRange<uint32>>(
-        target, krys::move(name));
+                                         detail::NoDefaultValue<uint32>, detail::NoRange<uint32>>(target,
+                                                                                                  name);
     }
     else if constexpr (SameType<TValue, double>)
     {
-      return detail::ReflectDouble<detail::OnlyPositiveNumbers::Yes, detail::NoDefaultValue<double>>(
-        target, krys::move(name));
+      return detail::ReflectDouble<detail::OnlyPositiveNumbers::Yes, detail::NoDefaultValue<double>>(target,
+                                                                                                     name);
     }
     else
     {
@@ -978,19 +980,18 @@ namespace krys::web::html
   /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#xattr-reflectdefault
   template <ReflectPositiveType TValue, ReflectDefault<TValue> DefaultValue, ReflectTarget Target>
   KRYS_NODISCARD detail::reflect_get_return_t<TValue> ReflectPositive(const Target &target,
-                                                                      DOMStringAtom name) noexcept
+                                                                      DOMStringView name) noexcept
   {
     if constexpr (SameType<TValue, uint32>)
     {
       return detail::ReflectUnsignedLong<
         detail::OnlyPositiveNumbers::Yes, detail::OnlyPositiveNumbersWithFallback::No,
-        detail::MaybeReflectDefault<uint32>(DefaultValue), detail::NoRange<uint32>>(target, krys::move(name));
+        detail::MaybeReflectDefault<uint32>(DefaultValue), detail::NoRange<uint32>>(target, name);
     }
     else if constexpr (SameType<TValue, double>)
     {
       return detail::ReflectDouble<detail::OnlyPositiveNumbers::Yes,
-                                   detail::MaybeReflectDefault<double>(DefaultValue)>(target,
-                                                                                      krys::move(name));
+                                   detail::MaybeReflectDefault<double>(DefaultValue)>(target, name);
     }
     else
     {
@@ -1030,14 +1031,14 @@ namespace krys::web::html
   /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#xattr-reflectpositivewithfallback
   template <ReflectPositiveWithFallbackType TValue, ReflectTarget Target>
   KRYS_NODISCARD detail::reflect_get_return_t<TValue> ReflectPositiveWithFallback(const Target &target,
-                                                                                  DOMStringAtom name) noexcept
+                                                                                  DOMStringView name) noexcept
   {
     if constexpr (SameType<TValue, uint32>)
     {
       return detail::ReflectUnsignedLong<detail::OnlyPositiveNumbers::No,
                                          detail::OnlyPositiveNumbersWithFallback::Yes,
-                                         detail::NoDefaultValue<uint32>, detail::NoRange<uint32>>(
-        target, krys::move(name));
+                                         detail::NoDefaultValue<uint32>, detail::NoRange<uint32>>(target,
+                                                                                                  name);
     }
     else if constexpr (SameType<TValue, double>)
     {
@@ -1081,13 +1082,13 @@ namespace krys::web::html
   /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#xattr-reflectdefault
   template <ReflectPositiveWithFallbackType TValue, ReflectDefault<TValue> DefaultValue, ReflectTarget Target>
   KRYS_NODISCARD detail::reflect_get_return_t<TValue> ReflectPositiveWithFallback(const Target &target,
-                                                                                  DOMStringAtom name) noexcept
+                                                                                  DOMStringView name) noexcept
   {
     if constexpr (SameType<TValue, uint32>)
     {
       return detail::ReflectUnsignedLong<
         detail::OnlyPositiveNumbers::No, detail::OnlyPositiveNumbersWithFallback::Yes,
-        detail::MaybeReflectDefault<uint32>(DefaultValue), detail::NoRange<uint32>>(target, krys::move(name));
+        detail::MaybeReflectDefault<uint32>(DefaultValue), detail::NoRange<uint32>>(target, name);
     }
     else if constexpr (SameType<TValue, double>)
     {

@@ -15,7 +15,7 @@ namespace krys::web
 #define KRYS_ARIA_STRING_ATTRIBUTE(Name, attributeName)                                                      \
   KRYS_NODISCARD Maybe<krys::web::DOMString> Name() const noexcept                                           \
   {                                                                                                          \
-    return ReflectedString(krys::web::DOMStringAtom(attributeName));                                         \
+    return ReflectedString(krys::web::DOMStringView(attributeName));                                         \
   }                                                                                                          \
   void Name(Maybe<krys::web::DOMString> value) noexcept                                                      \
   {                                                                                                          \
@@ -120,7 +120,7 @@ namespace krys::web::ax::mixins
 
     /// @brief The `DOMString?` getter of a reflected attribute.
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#reflecting-content-attributes-in-idl-attributes:idl-domstring-2
-    KRYS_NODISCARD Maybe<DOMString> ReflectedString(DOMStringAtom name) const noexcept;
+    KRYS_NODISCARD Maybe<DOMString> ReflectedString(DOMStringView name) const noexcept;
 
     /// @brief The `DOMString?` setter of a reflected attribute.
     void SetReflectedString(DOMStringAtom name, Maybe<DOMString> value) noexcept;

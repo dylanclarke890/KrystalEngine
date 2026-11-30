@@ -18,7 +18,8 @@ namespace krys::web::html::tests
       }
     };
 
-    DOMStringAtom TestAttribute = u8"test-attr";
+    // A literal, which converts to the atom the setters take and the view the getters take.
+    constexpr const char8 *TestAttribute = u8"test-attr";
 
     struct TestData
     {
