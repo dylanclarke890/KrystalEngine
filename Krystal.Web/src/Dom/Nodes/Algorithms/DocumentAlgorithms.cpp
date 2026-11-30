@@ -158,18 +158,21 @@ namespace krys::web::dom
             attr->SetNodeDocument(document);
           }
 
-          // 3c.ii. If inclusiveDescendant's custom element registry is null or inclusiveDescendant's custom
-          //        element registry's is scoped is false:
+          // 3c.ii. If any of the following are true:
+          //        - inclusiveDescendant's custom element registry is null and inclusiveDescendant's keep
+          //          custom element registry null is false; or
+          //        - inclusiveDescendant's custom element registry is a global custom element registry,
+          //        then:
           auto registry = elementInclusiveDescendant.CustomElementRegistry();
-          if (registry == nullptr || !registry->IsScoped())
+          if ((registry == nullptr && !elementInclusiveDescendant._keepCustomElementRegistryNull)
+              || html::CustomElementAlgorithms::IsGlobalCustomElementRegistry(registry))
           {
             // 3c.ii.A. Let registry be null.
             html::CustomElementRegistry *newRegistry = nullptr;
 
             // 3c.ii.B. If inclusiveDescendant's custom element registry is non-null, inclusiveDescendant's
-            // parent
-            //          is null, or inclusiveDescendant's parent is an exclusive DocumentFragment node, then
-            //          set registry to document's custom element registry.
+            //          parent is null, or inclusiveDescendant's parent is an exclusive DocumentFragment node,
+            //          then set registry to document's custom element registry.
             auto *parent = elementInclusiveDescendant.ParentNode();
             if (registry != nullptr || parent == nullptr
                 || TreeQueries::IsExclusiveDocumentFragmentNode(*parent))
@@ -184,8 +187,7 @@ namespace krys::web::dom
             }
 
             // 3c.ii.D. Set inclusiveDescendant's custom element registry to registry's effective global
-            // custom
-            //          element registry.
+            //          custom element registry.
             elementInclusiveDescendant._customElementRegistry =
               ShareRefPtr(html::CustomElementAlgorithms::EffectiveGlobalCustomElementRegistry(newRegistry));
           }

@@ -1067,6 +1067,7 @@ namespace krys::web
 
   Ref<dom::Range> Document::CreateRange() noexcept
   {
+    // Return a new Range object with (this, 0) as its start and end.
     return CreateRef<dom::Range>(dom::BoundaryPoint {ShareRef(*this), 0uz},
                                  dom::BoundaryPoint {ShareRef(*this), 0uz});
   }

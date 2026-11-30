@@ -376,4 +376,54 @@ namespace krys::web::html::tests
       CHECK(TakeCalls() == Log {u8"constructed", u8"connected "});
     }
   }
+
+  TEST_CASE_METHOD(
+    CustomElementFixture,
+    "Keep custom element registry null: a parsed customelementregistry attribute keeps a null "
+    "registry null",
+    "[HTML][CustomElement][dom:element-keep-custom-element-registry-null][dom:concept-node-clone]"
+    "[dom:clone-a-single-node][dom:concept-node-adopt][html:dom-customelementregistry-initialize]")
+  {
+    Parse(u8"<div id=kept customelementregistry><p id=inner></p></div><div id=plain></div>");
+    auto &kept = ById(u8"kept");
+    CHECK(kept.CustomElementRegistry() == nullptr);
+    CHECK(kept.KeepCustomElementRegistryNull());
+    CHECK_FALSE(ById(u8"plain").KeepCustomElementRegistryNull());
+
+    SECTION("cloning keeps it, and its children aren't given the fallback registry")
+    {
+      auto scoped = CustomElementRegistry::CreateScoped();
+      auto copy = Document->ImportNode(kept, dom::ImportNodeOptions {.CustomElementRegistry = scoped.get()});
+      REQUIRE_FALSE(copy.HasException());
+      auto &keptCopy = Downcast<web::Element>(*copy.Value());
+      CHECK(keptCopy.CustomElementRegistry() == nullptr);
+      CHECK(keptCopy.KeepCustomElementRegistryNull());
+      REQUIRE(keptCopy.FirstElementChild());
+      CHECK(keptCopy.FirstElementChild()->CustomElementRegistry() == nullptr);
+    }
+
+    SECTION("adopting keeps it null, where another element is given the document's registry")
+    {
+      auto other = CreateRef<HTMLDocument>();
+      auto otherRegistry = CustomElementRegistry::Create(*other);
+      other->SetCustomElementRegistry(RefPtr<CustomElementRegistry>(otherRegistry));
+      auto plain = Document->CreateElement(u8"div", dom::ElementCreationOptions {}).ReleaseValue();
+      plain->SetCustomElementRegistry(nullptr);
+
+      // Adopting removes it from its parent, so what it returns is what keeps it alive.
+      auto adopted = other->AdoptNode(kept);
+      REQUIRE_FALSE(adopted.HasException());
+      REQUIRE_FALSE(other->AdoptNode(*plain).HasException());
+      CHECK(Downcast<web::Element>(*adopted.Value()).CustomElementRegistry() == nullptr);
+      CHECK(plain->CustomElementRegistry() == otherRegistry.get());
+    }
+
+    SECTION("initialize() gives it a registry, and stops keeping it null")
+    {
+      auto scoped = CustomElementRegistry::CreateScoped();
+      REQUIRE_FALSE(scoped->Initialize(kept).HasException());
+      CHECK(kept.CustomElementRegistry() == scoped.get());
+      CHECK_FALSE(kept.KeepCustomElementRegistryNull());
+    }
+  }
 }

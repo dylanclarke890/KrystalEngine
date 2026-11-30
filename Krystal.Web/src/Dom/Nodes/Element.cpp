@@ -3069,12 +3069,9 @@ namespace krys::web
       GetElementRareData()->GetExplicitlySetAttrElementListsMap().erase(localName);
     }
 
-    // https://dom.spec.whatwg.org/#concept-id
-    // 1. If localName is id, namespace is null, and value is null or the empty string, then unset element's
-    //    ID.
-    // 2. Otherwise, if localName is id, namespace is null, then set element's ID to value.
-    // The ID is read from the attribute (an empty one is no ID), so only the tree scope and the ID's
-    // observers need telling.
+    // The ID is the id attribute's value, if not empty, so only the tree scope and its observers need
+    // telling.
+    // @see https://dom.spec.whatwg.org/#concept-id
     if (localName == u8"id")
     {
       if (oldValue != value && (IsConnected() || IsInShadowTree()))

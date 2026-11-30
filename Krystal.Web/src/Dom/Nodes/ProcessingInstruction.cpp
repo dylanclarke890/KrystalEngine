@@ -98,10 +98,16 @@ namespace krys::web
 
   void ProcessingInstruction::RemoveAttribute(DOMStringView name) noexcept
   {
-    // 1. Remove this's attribute map[name].
-    std::erase_if(_attributeMap,
-                  [&](const xml::PseudoAttribute &attribute) { return attribute.Name == name; });
-    // 2. Update data from attributes given this.
+    // 1. If this's attribute map[name] does not exist, then return.
+    // 2. Remove this's attribute map[name].
+    if (std::erase_if(_attributeMap,
+                      [&](const xml::PseudoAttribute &attribute) { return attribute.Name == name; })
+        == 0)
+    {
+      return;
+    }
+
+    // 3. Update data from attributes given this.
     UpdateDataFromAttributes();
   }
 

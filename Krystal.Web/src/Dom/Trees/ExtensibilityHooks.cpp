@@ -172,7 +172,7 @@ namespace krys::web::dom
     }
   }
 
-  void ExtensibilityHooks::NodeInserted(Node &insertedNode, bool isSubtreeRoot) noexcept
+  void ExtensibilityHooks::NodeAttached(Node &insertedNode, bool isSubtreeRoot) noexcept
   {
     // NOTE: a shadow root has no parent: it's connected when its host is, and it's always in a shadow tree
     // (its own). Its host owns it, so it holds no tree reference.
@@ -182,10 +182,6 @@ namespace krys::web::dom
       {
         shadowRoot->_nodeFlags.Add(NodeFlag::IsConnected);
       }
-
-      insertedNode.InvalidateStyle(style::Validity::SubtreeInvalid,
-                                   style::InvalidationMode::InsertedIntoAncestor);
-      insertedNode.OnInsert();
       return;
     }
 
@@ -209,6 +205,19 @@ namespace krys::web::dom
       insertedNode._nodeFlags.Add(NodeFlag::IsInShadowTree);
       insertedNode._containingShadowRoot = parent->_containingShadowRoot;
     }
+  }
+
+  void ExtensibilityHooks::NodeInserted(Node &insertedNode) noexcept
+  {
+    if (Is<ShadowRoot>(insertedNode))
+    {
+      insertedNode.InvalidateStyle(style::Validity::SubtreeInvalid,
+                                   style::InvalidationMode::InsertedIntoAncestor);
+      insertedNode.OnInsert();
+      return;
+    }
+
+    auto *parent = insertedNode.ParentNode();
 
     insertedNode.InvalidateStyle(style::Validity::SubtreeInvalid,
                                  style::InvalidationMode::InsertedIntoAncestor);

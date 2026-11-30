@@ -406,9 +406,12 @@ namespace krys::web::dom
     {
       if (auto *characterData = DynamicDowncast<CharacterData>(originalStartNode))
       {
-        // 4a.-4d. Clone it with the data from originalStartOffset to originalEndOffset, append the clone to
-        //         fragment, and replace that data of originalStartNode with the empty string.
-        // 4e. Return fragment.
+        // 4a. Let clone be the result of cloning part of a CharacterData node given originalStartNode,
+        //     originalStartOffset, and originalEndOffset - originalStartOffset.
+        // 4b. Append clone to fragment.
+        // 4c. Replace data of originalStartNode with originalStartOffset, originalEndOffset -
+        //     originalStartOffset, and the empty string.
+        // 4d. Return fragment.
         auto cloneResult =
           CloneCharacterDataContents(*fragment, *originalStartNode, originalStartOffset,
                                      originalEndOffset - originalStartOffset, DeleteClonedContent::Yes);
@@ -486,8 +489,11 @@ namespace krys::web::dom
     // 16. If firstPartiallyContainedChild is a CharacterData node:
     if (Is<CharacterData>(firstPartiallyContainedChild.get()))
     {
-      // 16a.-16d. Clone originalStartNode with its data from originalStartOffset to its end, append the clone
-      //           to fragment, and replace that data of originalStartNode with the empty string.
+      // 16a. Let clone be the result of cloning part of a CharacterData node given originalStartNode,
+      //      originalStartOffset, and originalStartNode's length - originalStartOffset.
+      // 16b. Append clone to fragment.
+      // 16c. Replace data of originalStartNode with originalStartOffset, originalStartNode's length -
+      //      originalStartOffset, and the empty string.
       auto length = TreeQueries::Length(*originalStartNode) - originalStartOffset;
       auto cloneResult = CloneCharacterDataContents(*fragment, *originalStartNode, originalStartOffset,
                                                     length, DeleteClonedContent::Yes);
@@ -512,7 +518,7 @@ namespace krys::web::dom
         return appendResult.ReleaseException();
       }
 
-      // 17c. Let subrange be a new live range whose start is (originalStartNode, originalStartOffset) and
+      // 17c. Let subrange be a new Range object whose start is (originalStartNode, originalStartOffset) and
       //      whose end is (firstPartiallyContainedChild, firstPartiallyContainedChild's length).
       auto subrange = CreateRef<Range>(BoundaryPoint {ShareRef(*originalStartNode), originalStartOffset},
                                        BoundaryPoint {ShareRef(*firstPartiallyContainedChild),
@@ -546,8 +552,10 @@ namespace krys::web::dom
     // 19. If lastPartiallyContainedChild is a CharacterData node:
     if (Is<CharacterData>(lastPartiallyContainedChild.get()))
     {
-      // 19a.-19d. Clone originalEndNode with its data up to originalEndOffset, append the clone to fragment,
-      //           and replace that data of originalEndNode with the empty string.
+      // 19a. Let clone be the result of cloning part of a CharacterData node given originalEndNode, 0, and
+      //      originalEndOffset.
+      // 19b. Append clone to fragment.
+      // 19c. Replace data of originalEndNode with 0, originalEndOffset, and the empty string.
       auto cloneResult = CloneCharacterDataContents(*fragment, *originalEndNode, 0uz, originalEndOffset,
                                                     DeleteClonedContent::Yes);
       if (cloneResult.HasException())
@@ -571,7 +579,7 @@ namespace krys::web::dom
         return appendResult.ReleaseException();
       }
 
-      // 20c. Let subrange be a new live range whose start is (lastPartiallyContainedChild, 0) and whose end
+      // 20c. Let subrange be a new Range object whose start is (lastPartiallyContainedChild, 0) and whose end
       //      is (originalEndNode, originalEndOffset).
       auto subrange = CreateRef<Range>(BoundaryPoint {ShareRef(*lastPartiallyContainedChild), 0uz},
                                        BoundaryPoint {ShareRef(*originalEndNode), originalEndOffset});
@@ -619,9 +627,10 @@ namespace krys::web::dom
     {
       if (auto *characterData = DynamicDowncast<CharacterData>(originalStartNode))
       {
-        // 4a.-4c. Clone it with the data from originalStartOffset to originalEndOffset, and append the clone
-        //         to fragment.
-        // 4d. Return fragment.
+        // 4a. Let clone be the result of cloning part of a CharacterData node given originalStartNode,
+        //     originalStartOffset, and originalEndOffset - originalStartOffset.
+        // 4b. Append clone to fragment.
+        // 4c. Return fragment.
         auto clone =
           CloneCharacterDataContents(*fragment, *originalStartNode, originalStartOffset,
                                      originalEndOffset - originalStartOffset, DeleteClonedContent::No);
@@ -642,8 +651,7 @@ namespace krys::web::dom
     auto *firstPartiallyContainedChild =
       FirstPartiallyContainedChild(*commonAncestor, *originalStartNode, *originalEndNode);
     // 8.-9. Let lastPartiallyContainedChild be the last child of commonAncestor that is partially contained
-    // in
-    //       range, if originalEndNode is not an inclusive ancestor of originalStartNode; otherwise null.
+    //       in range, if originalEndNode is not an inclusive ancestor of originalStartNode; otherwise null.
     auto *lastPartiallyContainedChild =
       LastPartiallyContainedChild(*commonAncestor, *originalStartNode, *originalEndNode);
 
@@ -656,8 +664,10 @@ namespace krys::web::dom
       return containedChildren.ReleaseException();
     }
 
-    // 12. If firstPartiallyContainedChild is a CharacterData node: clone originalStartNode with its data from
-    //     originalStartOffset to its end, and append the clone to fragment.
+    // 12. If firstPartiallyContainedChild is a CharacterData node:
+    // 12a. Let clone be the result of cloning part of a CharacterData node given originalStartNode,
+    //      originalStartOffset, and originalStartNode's length - originalStartOffset.
+    // 12b. Append clone to fragment.
     if (Is<CharacterData>(firstPartiallyContainedChild))
     {
       auto length = TreeQueries::Length(*originalStartNode) - originalStartOffset;
@@ -717,8 +727,10 @@ namespace krys::web::dom
       }
     }
 
-    // 15. If lastPartiallyContainedChild is a CharacterData node: clone originalEndNode with its data up to
-    //     originalEndOffset, and append the clone to fragment.
+    // 15. If lastPartiallyContainedChild is a CharacterData node:
+    // 15a. Let clone be the result of cloning part of a CharacterData node given originalEndNode, 0, and
+    //      originalEndOffset.
+    // 15b. Append clone to fragment.
     if (Is<CharacterData>(lastPartiallyContainedChild))
     {
       auto clone = CloneCharacterDataContents(*fragment, *originalEndNode, 0uz, originalEndOffset,
@@ -919,7 +931,7 @@ namespace krys::web::dom
 
   Ref<Range> Range::CloneRange() const noexcept
   {
-    // Return a new live range with the same start and end as this.
+    // Return a new Range object with the same start and end as this.
     auto start = BoundaryPoint {ShareRef(*StartContainer()), StartOffset()};
     auto end = BoundaryPoint {ShareRef(*EndContainer()), EndOffset()};
     return CreateRef<Range>(start, end);
@@ -1322,6 +1334,7 @@ namespace krys::web::dom
   {
     CharacterData &characterData = Downcast<CharacterData>(container);
 
+    // 1. Let clone be a clone of node.
     auto cloneResult = NodeAlgorithms::CloneNode(characterData);
     if (cloneResult.HasException())
     {
@@ -1334,6 +1347,10 @@ namespace krys::web::dom
       return data.ReleaseException();
     }
 
+    // 2. Set clone's data to the result of substringing data of node with offset and count.
+    // 3. If clone is a ProcessingInstruction node, then update attributes from data given clone.
+    // (Setting the data replaces it, which updates a ProcessingInstruction's attributes.)
+    // 4. Return clone.
     auto characterDataClone = Downcast<CharacterData>(cloneResult.Value().get());
     if (auto setDataResult = characterDataClone->Data(data.ReleaseValue()); setDataResult.HasException())
     {

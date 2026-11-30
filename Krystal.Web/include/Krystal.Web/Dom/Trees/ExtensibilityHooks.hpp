@@ -17,10 +17,15 @@ namespace krys::web::dom
   class ExtensibilityHooks
   {
   public:
+    /// @brief Marks @p insertedNode as connected and in a shadow tree as its parent (or a shadow root's
+    /// host) is, and takes the tree's reference to it if it's @p isSubtreeRoot.
     /// @param isSubtreeRoot Whether `insertedNode` is the node that was inserted, rather than one of its
     /// shadow-including descendants.
+    /// @note Not a specification hook: insert runs it first, as its steps ask whether the node is connected.
+    static void NodeAttached(Node &insertedNode, bool isSubtreeRoot) noexcept;
+
     /// @see https://dom.spec.whatwg.org/#concept-node-insert-ext
-    static void NodeInserted(Node &insertedNode, bool isSubtreeRoot) noexcept;
+    static void NodeInserted(Node &insertedNode) noexcept;
 
     /// @see https://dom.spec.whatwg.org/#concept-node-post-connection-ext
     static void NodePostConnection(Node &connectedNode) noexcept;

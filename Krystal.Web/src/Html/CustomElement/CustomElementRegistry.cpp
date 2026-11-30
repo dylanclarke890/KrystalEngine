@@ -314,8 +314,9 @@ namespace krys::web::html
     // 4a. If inclusiveDescendant is not an Element node, then continue.
     // 4b. If inclusiveDescendant's custom element registry is null:
     // 4b.i. Set inclusiveDescendant's custom element registry to this.
-    // 4b.ii. If this's is scoped is true, then append inclusiveDescendant's node document to this's scoped
-    //        document set.
+    // 4b.ii. Set inclusiveDescendant's keep custom element registry null to false.
+    // 4b.iii. If this's is scoped is true, then append inclusiveDescendant's node document to this's scoped
+    //         document set.
     // 4c. If inclusiveDescendant's custom element registry is not this, then continue.
     // 4d. Try to upgrade inclusiveDescendant.
     auto updateRegistryIfNeeded = [&](Element &element)
@@ -323,6 +324,7 @@ namespace krys::web::html
       if (element.CustomElementRegistry() == nullptr)
       {
         element.SetCustomElementRegistry(ShareRef(*this));
+        element.SetKeepCustomElementRegistryNull(false);
         if (IsScoped())
         {
           AppendToScopedDocumentSet(element.NodeDocument());

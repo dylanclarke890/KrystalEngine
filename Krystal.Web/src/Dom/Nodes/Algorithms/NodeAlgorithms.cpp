@@ -73,17 +73,29 @@ namespace krys::web::dom
       }
     }
 
-    // 5. If subtree is true, then for each child of node's children, in tree order: clone a node given child
-    //    with document set to document, subtree set to subtree, parent set to copy, and fallbackRegistry set
-    //    to fallbackRegistry.
+    // 5. If subtree is true:
     if (subtree)
     {
+      // 5a. Let childFallbackRegistry be fallbackRegistry.
+      auto *childFallbackRegistry = fallbackRegistry;
+
+      // 5b. If node is an element, its custom element registry is null, and its keep custom element registry
+      //     null is true, then set childFallbackRegistry to null.
+      if (auto *element = DynamicDowncast<Element>(node);
+          element && !element->CustomElementRegistry() && element->KeepCustomElementRegistryNull())
+      {
+        childFallbackRegistry = nullptr;
+      }
+
+      // 5c. For each child of node's children, in tree order: clone a node given child with document set to
+      //     document, subtree set to subtree, parent set to copy, and fallbackRegistry set to
+      //     childFallbackRegistry.
       if (auto *containerNode = DynamicDowncast<ContainerNode>(node))
       {
         auto *containerCopy = Downcast<ContainerNode>(copy.get());
         for (auto &child : ChildNodeRange(*containerNode))
         {
-          if (auto clone = CloneNode(child, document, subtree, containerCopy, fallbackRegistry);
+          if (auto clone = CloneNode(child, document, subtree, containerCopy, childFallbackRegistry);
               clone.HasException())
           {
             return clone.ReleaseException();
@@ -160,8 +172,9 @@ namespace krys::web::dom
       // 2a. Let registry be node's custom element registry.
       auto registry = element->CustomElementRegistry();
 
-      // 2b. If registry is null, then set registry to fallbackRegistry.
-      if (registry == nullptr)
+      // 2b. If registry is null and node's keep custom element registry null is false, then set registry to
+      //     fallbackRegistry.
+      if (registry == nullptr && !element->_keepCustomElementRegistryNull)
       {
         registry = fallbackRegistry;
       }
@@ -177,14 +190,17 @@ namespace krys::web::dom
       //     namespace, node's namespace prefix, node's is value, false, and registry.
       copy = ElementFactory::Create(document, element->_qualifiedName, element->_is, false, registry);
 
-      // 2e. For each attribute of node's attribute list:
+      // 2e. Set copy's keep custom element registry null to node's keep custom element registry null.
+      Downcast<Element>(*copy)._keepCustomElementRegistryNull = element->_keepCustomElementRegistryNull;
+
+      // 2f. For each attribute of node's attribute list:
       element->SynchronizeAllAttributes();
       for (auto &attr : element->_attributes)
       {
-        // 2e.i. Let copyAttribute be the result of cloning a single node given attribute, document, and null.
+        // 2f.i. Let copyAttribute be the result of cloning a single node given attribute, document, and null.
         auto attrCopy = AdoptRef<Attr>(*new Attr(document, attr->_name, attr->Value()));
 
-        // 2e.ii. Append copyAttribute to copy.
+        // 2f.ii. Append copyAttribute to copy.
         ElementAlgorithms::AppendAttribute(*attrCopy, Downcast<Element>(*copy));
       }
     }
@@ -264,7 +280,10 @@ namespace krys::web::dom
       auto &comment = Downcast<const Comment>(node);
       copy = CreateRef<Comment>(document, comment.Data());
     }
-    // ProcessingInstruction: Set copy's target and data to those of node.
+    // ProcessingInstruction:
+    // 5a. Set copy's target and data to those of node.
+    // 5b. Update attributes from data given copy.
+    // (The constructor does both.)
     else if (Is<ProcessingInstruction>(node))
     {
       auto &instruction = Downcast<const ProcessingInstruction>(node);

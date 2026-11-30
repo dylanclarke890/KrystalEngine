@@ -214,6 +214,9 @@ namespace krys::web::dom
 
     KRYS_NODISCARD ExceptionOr<SmallNodeList> GetContainedChildren(Node *commonAncestor) const noexcept;
 
+    /// @brief Clones part of @p container and appends the clone to @p fragment, deleting that part of
+    /// @p container if @p deleteClonedContent says to.
+    /// @see https://dom.spec.whatwg.org/#clone-part-of-a-characterdata-node
     KRYS_NODISCARD static ExceptionOr<void>
       CloneCharacterDataContents(DocumentFragment &fragment, Node &container, size_t offset, size_t length,
                                  DeleteClonedContent deleteClonedContent) noexcept;

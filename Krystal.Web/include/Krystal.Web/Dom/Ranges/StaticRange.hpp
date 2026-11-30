@@ -46,8 +46,7 @@ namespace krys::web::dom
     explicit StaticRange(const StaticRangeInit &init) noexcept : AbstractRange(init.Start(), init.End())
     {
       // 2. Set this's start to (init["startContainer"], init["startOffset"]) and end to
-      // (init["endContainer"],
-      //    init["endOffset"]).
+      //    (init["endContainer"], init["endOffset"]).
     }
 
     /// @brief Whether its start and end are in the same tree, within their nodes, and in order.

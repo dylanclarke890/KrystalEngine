@@ -424,55 +424,51 @@ namespace krys::web::dom
       //     tree order:
       for (auto &inclusiveDescendant : InclusiveShadowIncludingDescendantRange(*target))
       {
-        // 7g.i. Run the insertion steps with inclusiveDescendant.
-        ExtensibilityHooks::NodeInserted(inclusiveDescendant, &inclusiveDescendant == target.get());
+        ExtensibilityHooks::NodeAttached(inclusiveDescendant, &inclusiveDescendant == target.get());
 
-        // 7g.ii. If inclusiveDescendant is not connected, then continue.
-        if (!inclusiveDescendant.IsConnected())
+        // 7g.i. If inclusiveDescendant is connected, inclusiveDescendant is an element, and
+        //       inclusiveDescendant's custom element registry is non-null:
+        auto *element = DynamicDowncast<Element>(inclusiveDescendant);
+        if (auto registry = element ? element->CustomElementRegistry() : nullptr;
+            registry && inclusiveDescendant.IsConnected())
         {
-          continue;
-        }
-
-        // 7g.iii. If inclusiveDescendant is an element and inclusiveDescendant's custom element registry is
-        //         non-null:
-        if (auto *element = DynamicDowncast<Element>(inclusiveDescendant))
-        {
-          if (auto registry = element->CustomElementRegistry())
+          // 7g.i.A. If inclusiveDescendant's custom element registry's is scoped is true, then append
+          //         inclusiveDescendant's node document to inclusiveDescendant's custom element registry's
+          //         scoped document set.
+          if (registry->IsScoped())
           {
-            // 7g.iii.A. If inclusiveDescendant's custom element registry's is scoped is true, then append
-            //           inclusiveDescendant's node document to inclusiveDescendant's custom element
-            //           registry's scoped document set.
-            if (registry->IsScoped())
-            {
-              registry->AppendToScopedDocumentSet(element->NodeDocument());
-            }
+            registry->AppendToScopedDocumentSet(element->NodeDocument());
+          }
 
-            // 7g.iii.B. If inclusiveDescendant is custom, then enqueue a custom element callback reaction
-            // with
-            //           inclusiveDescendant, callback name "connectedCallback", and « ».
-            if (element->IsDefinedCustomElement())
-            {
-              html::CustomElementReactionQueue::EnqueueConnectedCallbackIfNeeded(*element);
-            }
-            // 7g.iii.C. Otherwise, try to upgrade inclusiveDescendant.
-            // Only an upgrade candidate can be upgraded.
-            else if (element->IsCustomElementUpgradeCandidate())
-            {
-              html::CustomElementReactionQueue::TryToUpgradeElement(*element);
-            }
+          // 7g.i.B. If inclusiveDescendant is custom, then enqueue a custom element callback reaction with
+          //         inclusiveDescendant, callback name "connectedCallback", and « ».
+          if (element->IsDefinedCustomElement())
+          {
+            html::CustomElementReactionQueue::EnqueueConnectedCallbackIfNeeded(*element);
+          }
+          // 7g.i.C. Otherwise, try to upgrade inclusiveDescendant.
+          // Only an upgrade candidate can be upgraded.
+          else if (element->IsCustomElementUpgradeCandidate())
+          {
+            html::CustomElementReactionQueue::TryToUpgradeElement(*element);
           }
         }
-        // 7g.iv. Otherwise, if inclusiveDescendant is a shadow root, inclusiveDescendant's custom element
-        //        registry is non-null, and inclusiveDescendant's custom element registry's is scoped is true,
-        //        then append inclusiveDescendant's node document to inclusiveDescendant's custom element
-        //        registry's scoped document set.
-        else if (auto *shadowRoot = DynamicDowncast<ShadowRoot>(inclusiveDescendant))
+        // 7g.ii. Otherwise, if inclusiveDescendant is connected, inclusiveDescendant is a shadow root,
+        //        inclusiveDescendant's custom element registry is non-null, and inclusiveDescendant's custom
+        //        element registry's is scoped is true, then append inclusiveDescendant's node document to
+        //        inclusiveDescendant's custom element registry's scoped document set.
+        else if (auto *shadowRoot = DynamicDowncast<ShadowRoot>(inclusiveDescendant);
+                 shadowRoot && shadowRoot->IsConnected())
         {
-          if (auto registry = shadowRoot->CustomElementRegistry(); registry && registry->IsScoped())
+          if (auto shadowRegistry = shadowRoot->CustomElementRegistry();
+              shadowRegistry && shadowRegistry->IsScoped())
           {
-            registry->AppendToScopedDocumentSet(shadowRoot->NodeDocument());
+            shadowRegistry->AppendToScopedDocumentSet(shadowRoot->NodeDocument());
           }
         }
+
+        // 7g.iii. Run the insertion steps with inclusiveDescendant.
+        ExtensibilityHooks::NodeInserted(inclusiveDescendant);
       }
     }
 
@@ -500,9 +496,8 @@ namespace krys::web::dom
     SmallNodeList staticNodeList;
 
     // 11. For each node of nodes, in tree order:
-    //   11a. For each shadow-including inclusive descendant inclusiveDescendant of node, in shadow-including
-    //   tree
-    //        order: append inclusiveDescendant to staticNodeList.
+    // 11a. For each shadow-including inclusive descendant inclusiveDescendant of node, in shadow-including
+    //      tree order: append inclusiveDescendant to staticNodeList.
     for (auto &target : nodes)
     {
       for (auto &inclusiveDescendant : InclusiveShadowIncludingDescendantRange(*target))
@@ -748,16 +743,16 @@ namespace krys::web::dom
         // 25a. Let isSubtreeRoot be true if inclusiveDescendant is node; otherwise false.
         auto isSubtreeRoot = &inclusiveDescendant == &node;
 
-        // 25b. Run the moving steps with inclusiveDescendant, isSubtreeRoot, and oldParent.
-        ExtensibilityHooks::NodeMoved(inclusiveDescendant, isSubtreeRoot, oldParent);
-
-        // 25c. If inclusiveDescendant is custom and newParent is connected, then enqueue a custom element
+        // 25b. If inclusiveDescendant is custom and newParent is connected, then enqueue a custom element
         //      callback reaction with inclusiveDescendant, callback name "connectedMoveCallback", and « ».
         if (auto *element = DynamicDowncast<Element>(inclusiveDescendant);
             element && element->IsDefinedCustomElement() && newParent.IsConnected())
         {
           html::CustomElementReactionQueue::EnqueueConnectedMoveCallbackIfNeeded(*element);
         }
+
+        // 25c. Run the moving steps with inclusiveDescendant, isSubtreeRoot, and oldParent.
+        ExtensibilityHooks::NodeMoved(inclusiveDescendant, isSubtreeRoot, oldParent);
       }
     }
 
@@ -1000,13 +995,10 @@ namespace krys::web::dom
 
       ExtensibilityHooks::SubtreeRemoved(node, parent);
 
-      // 11. Run the removing steps with node, true, and parent.
-      ExtensibilityHooks::NodeRemoved(node, true, parent);
-
-      // 12. Let isParentConnected be parent's connected.
+      // 11. Let isParentConnected be parent's connected.
       bool isParentConnected = parent.IsConnected();
 
-      // 13. If node is custom and isParentConnected is true, then enqueue a custom element callback reaction
+      // 12. If node is custom and isParentConnected is true, then enqueue a custom element callback reaction
       //     with node, callback name "disconnectedCallback", and « ».
       if (auto *element = DynamicDowncast<Element>(node);
           element && element->IsDefinedCustomElement() && isParentConnected)
@@ -1014,19 +1006,22 @@ namespace krys::web::dom
         html::CustomElementReactionQueue::EnqueueDisconnectedCallbackIfNeeded(*element);
       }
 
+      // 13. Run the removing steps with node, true, and parent.
+      ExtensibilityHooks::NodeRemoved(node, true, parent);
+
       // 14. For each shadow-including descendant descendant of node, in shadow-including tree order:
       for (auto &descendant : ShadowIncludingDescendantRange(node))
       {
-        // 14a. Run the removing steps with descendant, false, and parent.
-        ExtensibilityHooks::NodeRemoved(descendant, false, parent);
-
-        // 14b. If descendant is custom and isParentConnected is true, then enqueue a custom element callback
+        // 14a. If descendant is custom and isParentConnected is true, then enqueue a custom element callback
         //      reaction with descendant, callback name "disconnectedCallback", and « ».
         if (auto *element = DynamicDowncast<Element>(descendant);
             element && element->IsDefinedCustomElement() && isParentConnected)
         {
           html::CustomElementReactionQueue::EnqueueDisconnectedCallbackIfNeeded(*element);
         }
+
+        // 14b. Run the removing steps with descendant, false, and parent.
+        ExtensibilityHooks::NodeRemoved(descendant, false, parent);
       }
     }
 

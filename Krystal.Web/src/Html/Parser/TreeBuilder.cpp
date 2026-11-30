@@ -4478,6 +4478,18 @@ namespace krys::web::html
     RefPtr<CustomElementRegistry> registry =
       ShareRefPtr(CustomElementAlgorithms::LookUpCustomElementRegistry(intendedParent));
 
+    // Let keepRegistryNull be true if namespace is the HTML namespace and a customelementregistry attribute
+    // exists in attributes; otherwise false. If keepRegistryNull is true, then set registry to null.
+    bool keepRegistryNull =
+      namespaceURI == infra::namespaces::HTML
+      && std::ranges::any_of(
+        attributes, [](const auto &attr)
+        { return attr.Flags == ParsedAttributeFlags {} && attr.NameView() == u8"customelementregistry"; });
+    if (keepRegistryNull)
+    {
+      registry = nullptr;
+    }
+
     // 11. Let creationRegistry be registry if sanitizerAction is "Keep"; otherwise null.
     // (Elements that the sanitizer will remove or replace with their children are created with a null custom
     // element registry, so creating an element finds no custom element definition and no custom element
@@ -4518,15 +4530,20 @@ namespace krys::web::html
     {
       element->SetCustomElementRegistry(krys::move(registry));
     }
+
+    // If keepRegistryNull is true, then set element's keep custom element registry null to true.
+    if (keepRegistryNull)
+    {
+      element->SetKeepCustomElementRegistryNull(true);
+    }
     // 17. For each attribute of token's attributes:
     for (auto &attr : attributes)
     {
       if (attr.Flags == ParsedAttributeFlags {})
       {
         // 17a. If sanitizerConfig is not null: [...] if the result of checking if a sanitizer config allows
-        // an
-        //     attribute given attrLocalName, attrNamespace, attribute's value, localName, namespace, and
-        //     sanitizerConfig is false, then continue.
+        //      an attribute given attrLocalName, attrNamespace, attribute's value, localName, namespace, and
+        //      sanitizerConfig is false, then continue.
         if (_sanitizerConfig
             && !SanitizerAlgorithms::AllowsAttribute(attr.NameView(), null, attr.ValueView(), name.View(),
                                                      namespaceURI, *_sanitizerConfig))
@@ -5204,10 +5221,9 @@ namespace krys::web::html
         }
 
         // 4p.viii.-4p.ix. Let nodeAction be "Keep". If the parser's parser sanitizer configuration is not
-        // null, then
-        //                 set nodeAction to the result of getting the sanitizer action for an element name
-        //                 given node's local name, node's namespace, and the parser's parser sanitizer
-        //                 configuration.
+        //                 null, then set nodeAction to the result of getting the sanitizer action for an
+        //                 element name given node's local name, node's namespace, and the parser's parser
+        //                 sanitizer configuration.
         auto nodeAction = SanitizerActionFor(node->LocalName().View(), node->NamespaceURI());
 
         // 4p.x. If nodeAction is not "Replace with children": for each replacedElement of pendingRedirects:
@@ -5307,9 +5323,8 @@ namespace krys::web::html
       _openElementStack.InsertBelow(krys::move(newStackItem), furthestBlockNode);
 
       // 4y.-4z. Let sanitizerAction be "Keep". If the parser's parser sanitizer configuration is not null,
-      // then
-      //         set sanitizerAction to the result of getting the sanitizer action for an element name given
-      //         newElement's local name, newElement's namespace, and the parser's parser sanitizer
+      //         then set sanitizerAction to the result of getting the sanitizer action for an element name
+      //         given newElement's local name, newElement's namespace, and the parser's parser sanitizer
       //         configuration.
       // 4aa. Switch on sanitizerAction:
       switch (SanitizerActionFor(newElement->LocalName().View(), newElement->NamespaceURI()))

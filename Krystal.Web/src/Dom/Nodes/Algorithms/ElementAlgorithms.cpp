@@ -529,7 +529,8 @@ namespace krys::web::dom
 
     if (element.IsConnected())
     {
-      ExtensibilityHooks::NodeInserted(*shadow, false);
+      ExtensibilityHooks::NodeAttached(*shadow, false);
+      ExtensibilityHooks::NodeInserted(*shadow);
     }
 
     if (shadow->Mode() == ShadowRootMode::UserAgent)

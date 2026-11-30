@@ -216,6 +216,9 @@ namespace krys::web
     DOMStringAtom _is {null};
     /// @see https://dom.spec.whatwg.org/#concept-element-custom-element-state
     dom::CustomElementState _customElementState {dom::CustomElementState::Uncustomized};
+    /// @brief Whether a null custom element registry is kept null when the element is cloned or adopted.
+    /// @see https://dom.spec.whatwg.org/#element-keep-custom-element-registry-null
+    bool _keepCustomElementRegistryNull {false};
 
     /// @see https://dom.spec.whatwg.org/#slotable-name
     DOMString _slottableName;
@@ -897,6 +900,18 @@ namespace krys::web
     void SetCustomElement(UniquePtr<html::CustomElement> &&customElement) noexcept;
 
     void SetCustomElementRegistry(RefPtr<html::CustomElementRegistry> &&registry) noexcept;
+
+    /// @see https://dom.spec.whatwg.org/#element-keep-custom-element-registry-null
+    KRYS_NODISCARD bool KeepCustomElementRegistryNull() const noexcept
+    {
+      return _keepCustomElementRegistryNull;
+    }
+
+    /// @see https://dom.spec.whatwg.org/#element-keep-custom-element-registry-null
+    void SetKeepCustomElementRegistryNull(bool keep) noexcept
+    {
+      _keepCustomElementRegistryNull = keep;
+    }
 
     /// @brief Whether the element's custom states include @p state, as `:state()` matches.
     KRYS_NODISCARD bool HasCustomState(DOMStringAtom state) const noexcept;
