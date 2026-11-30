@@ -1782,7 +1782,6 @@ set(KRYSTAL_WEB_HISTORY_SOURCES
 )
 
 set(KRYSTAL_WEB_HTML_HEADERS
-  include/Krystal.Web/Html/AnimationFrames/AnimationFrameCallbacks.hpp
   include/Krystal.Web/Html/Attributes/EnumeratedAttributes.hpp
   include/Krystal.Web/Html/Attributes/EventHandlerAttributes.hpp
   include/Krystal.Web/Html/Attributes/ReflectAttribute.hpp
@@ -1922,6 +1921,7 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/Elements/HTMLUnknownElement.hpp
   include/Krystal.Web/Html/Elements/HTMLVideoElement.hpp
   include/Krystal.Web/Html/Elements/HTMLWBRElement.hpp
+  include/Krystal.Web/Html/EventLoop/AnimationFrameCallbacks.hpp
   include/Krystal.Web/Html/EventLoop/DocumentTimer.hpp
   include/Krystal.Web/Html/EventLoop/EventLoop.hpp
   include/Krystal.Web/Html/EventLoop/TaskSource.hpp
@@ -2036,7 +2036,6 @@ set(KRYSTAL_WEB_HTML_HEADERS
 )
 
 set(KRYSTAL_WEB_HTML_SOURCES
-  src/Html/AnimationFrames/AnimationFrameCallbacks.cpp
   src/Html/Attributes/EventHandlerAttributes.cpp
   src/Html/Canvas/CanvasBase.cpp
   src/Html/Canvas/CanvasFilterContextSwitcher.cpp
@@ -2156,6 +2155,7 @@ set(KRYSTAL_WEB_HTML_SOURCES
   src/Html/Elements/HTMLUnknownElement.cpp
   src/Html/Elements/HTMLVideoElement.cpp
   src/Html/Elements/HTMLWBRElement.cpp
+  src/Html/EventLoop/AnimationFrameCallbacks.cpp
   src/Html/EventLoop/DocumentTimer.cpp
   src/Html/EventLoop/EventLoop.cpp
   src/Html/Forms/Autofill.cpp

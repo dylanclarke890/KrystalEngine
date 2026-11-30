@@ -39,8 +39,8 @@
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
 #include "Krystal.Web/Dom/Types/DOMHighResTimeStamp.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
-#include "Krystal.Web/Html/AnimationFrames/AnimationFrameCallbacks.hpp"
 #include "Krystal.Web/Html/Attributes/EventHandlerAttributes.hpp"
+#include "Krystal.Web/Html/EventLoop/AnimationFrameCallbacks.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollOptions.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 

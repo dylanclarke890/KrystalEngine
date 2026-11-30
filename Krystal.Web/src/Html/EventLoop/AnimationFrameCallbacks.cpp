@@ -24,7 +24,7 @@
  *
  */
 
-#include "Krystal.Web/Html/AnimationFrames/AnimationFrameCallbacks.hpp"
+#include "Krystal.Web/Html/EventLoop/AnimationFrameCallbacks.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include <cmath>
