@@ -64,7 +64,7 @@
 #include "Krystal.Web/Html/Elements/HTMLTextAreaElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
-#include "Krystal.Web/Html/Internals/PopoverData.hpp"
+#include "Krystal.Web/Html/Interaction/PopoverData.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Html/Window.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"

@@ -34,6 +34,7 @@
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
+#include "Krystal.Web/Dom/Events/ScopedEventQueue.hpp"
 #include "Krystal.Web/Dom/Nodes/CharacterData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
@@ -62,7 +63,6 @@
 #include "Krystal.Web/Html/Elements/HTMLObjectElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/Html/Interaction/DragAndDrop/DataTransfer.hpp"
-#include "Krystal.Web/Html/Internals/ScopedEventQueue.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Input/UIEvents/CompositionEvent.hpp"
@@ -127,7 +127,7 @@ namespace krys::web
       auto event = InputEvent::Create(event_names::Input, element.NodeDocument().Window(), inputType, false,
                                       krys::move(data), krys::move(dataTransfer), targetRanges, 0,
                                       isInputMethodComposing);
-      html::ScopedEventQueue::DispatchOrQueue(krys::move(event), ShareRef(element));
+      dom::ScopedEventQueue::DispatchOrQueue(krys::move(event), ShareRef(element));
     }
 
     // By value: they keep the roots alive while script runs.

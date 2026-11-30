@@ -4,11 +4,13 @@
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
+#include "Krystal.Web/Dom/Events/ScopedEventQueue.hpp"
 #include "Krystal.Web/Dom/Internals/IdTargetObserver.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/BeforeTextInsertedEvent.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDataListElement.hpp"
@@ -22,8 +24,6 @@
 #include "Krystal.Web/Html/Forms/RadioButtonGroups.hpp"
 #include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Html/Images/HTMLImageLoader.hpp"
-#include "Krystal.Web/Html/Internals/BeforeTextInsertedEvent.hpp"
-#include "Krystal.Web/Html/Internals/ScopedEventQueue.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/ParserIdioms.hpp"
 #include "Krystal.Web/Html/Window.hpp"
@@ -1164,8 +1164,8 @@ namespace krys::web
     // A text field's input event comes from editing; other controls fire it here.
     if (!IsTextField())
     {
-      html::ScopedEventQueue::DispatchOrQueue(Event::Create(event_names::Input, true, false, true),
-                                              ShareRef(*this));
+      dom::ScopedEventQueue::DispatchOrQueue(Event::Create(event_names::Input, true, false, true),
+                                             ShareRef(*this));
     }
 
     UpdateValidity();

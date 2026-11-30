@@ -1,11 +1,11 @@
-﻿#include "Krystal.Web/Html/Internals/ScopedEventQueue.hpp"
+﻿#include "Krystal.Web/Dom/Events/ScopedEventQueue.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
 
-namespace krys::web::html
+namespace krys::web::dom
 {
   namespace
   {

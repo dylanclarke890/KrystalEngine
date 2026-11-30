@@ -2,7 +2,7 @@
 
 #include "Krystal.Web/Css/Queries/MediaQueryForward.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
-#include "Krystal.Web/Html/Internals/InlineStyleSheetOwner.hpp"
+#include "Krystal.Web/Html/Elements/InlineStyleSheetOwner.hpp"
 
 namespace krys::web
 {

@@ -38,6 +38,7 @@
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Events/EventTargetAlgorithms.hpp"
+#include "Krystal.Web/Dom/Events/ScopedEventQueue.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Internals/NameValidation.hpp"
@@ -100,9 +101,8 @@
 #include "Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcherManager.hpp"
 #include "Krystal.Web/Html/Interaction/DragAndDrop/DragEvent.hpp"
 #include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
-#include "Krystal.Web/Html/Internals/PopoverData.hpp"
-#include "Krystal.Web/Html/Internals/ScopedEventQueue.hpp"
-#include "Krystal.Web/Html/Internals/UserActionElementSet.hpp"
+#include "Krystal.Web/Html/Interaction/PopoverData.hpp"
+#include "Krystal.Web/Html/Interaction/UserActionElementSet.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
 #include "Krystal.Web/Html/Sanitizer/SanitizerAlgorithms.hpp"
 #include "Krystal.Web/Html/Sanitizer/SetHTMLOptions.hpp"
@@ -1661,7 +1661,7 @@ namespace krys::web
 
     // The events the command fires (mutation and input events) are dispatched once it's done, as script they
     // run could change the tree under it.
-    html::EventQueueScope eventQueueScope;
+    dom::EventQueueScope eventQueueScope;
     Ref protectedThis = ShareRef(*this);
     return DOMCommand(*this, commandId, showUI).Execute(value);
   }

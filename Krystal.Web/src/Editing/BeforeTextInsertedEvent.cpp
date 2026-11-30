@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Html/Internals/BeforeTextInsertedEvent.hpp"
+#include "Krystal.Web/Editing/BeforeTextInsertedEvent.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 
 namespace krys::web

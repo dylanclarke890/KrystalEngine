@@ -25,7 +25,7 @@
 #include "Krystal.Web/Html/Forms/Autofill.hpp"
 #include "Krystal.Web/Html/Forms/DOMFormData.hpp"
 #include "Krystal.Web/Html/Forms/FormControlAlgorithms.hpp"
-#include "Krystal.Web/Html/Internals/PopoverData.hpp"
+#include "Krystal.Web/Html/Interaction/PopoverData.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Html/Window.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"

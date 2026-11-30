@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Html/Internals/InlineStyleSheetOwner.hpp"
+﻿#include "Krystal.Web/Html/Elements/InlineStyleSheetOwner.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"

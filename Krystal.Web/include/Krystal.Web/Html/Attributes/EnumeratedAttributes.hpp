@@ -6,7 +6,7 @@
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Html/Elements/Algorithms/TextDirectionState.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
-#include "Krystal.Web/Html/Internals/PopoverData.hpp"
+#include "Krystal.Web/Html/Interaction/PopoverData.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include <algorithm>
 

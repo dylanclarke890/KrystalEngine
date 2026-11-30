@@ -27,6 +27,7 @@
 #include "Krystal.Web/Editing/Commands/CompositeEditCommand.hpp"
 #include "Krystal.Web/Accessibility/AXObject.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Dom/Events/ScopedEventQueue.hpp"
 #include "Krystal.Web/Dom/Nodes/Algorithms/NodeAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -65,7 +66,6 @@
 #include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Interaction/DragAndDrop/DataTransfer.hpp"
-#include "Krystal.Web/Html/Internals/ScopedEventQueue.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLogicalOrderTraversal.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
@@ -453,7 +453,7 @@ namespace krys::web
     {
       // The custom element reactions of the command's changes run once they're all made, rather than after
       // each of the DOM methods it calls, and then the events it queued are dispatched.
-      html::EventQueueScope eventQueue;
+      dom::EventQueueScope eventQueue;
       html::CEReactionsScope ceReactions;
       DoApply();
     }

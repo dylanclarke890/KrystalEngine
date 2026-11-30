@@ -1110,6 +1110,7 @@ set(KRYSTAL_WEB_DOM_HEADERS
   include/Krystal.Web/Dom/Events/EventPathItem.hpp
   include/Krystal.Web/Dom/Events/EventTarget.hpp
   include/Krystal.Web/Dom/Events/EventTargetAlgorithms.hpp
+  include/Krystal.Web/Dom/Events/ScopedEventQueue.hpp
   include/Krystal.Web/Dom/Internals/IdTargetObserver.hpp
   include/Krystal.Web/Dom/Internals/IdTargetObserverRegistry.hpp
   include/Krystal.Web/Dom/Internals/Iterators/ComposedTreeAncestorIterator.hpp
@@ -1209,6 +1210,7 @@ set(KRYSTAL_WEB_DOM_SOURCES
   src/Dom/Events/EventPathItem.cpp
   src/Dom/Events/EventTarget.cpp
   src/Dom/Events/EventTargetAlgorithms.cpp
+  src/Dom/Events/ScopedEventQueue.cpp
   src/Dom/Internals/IdTargetObserver.cpp
   src/Dom/Internals/IdTargetObserverRegistry.cpp
   src/Dom/Internals/Iterators/ComposedTreeIterator.cpp
@@ -1272,6 +1274,7 @@ set(KRYSTAL_WEB_DOM_SOURCES
 )
 
 set(KRYSTAL_WEB_EDITING_HEADERS
+  include/Krystal.Web/Editing/BeforeTextInsertedEvent.hpp
   include/Krystal.Web/Editing/CharacterRange.hpp
   include/Krystal.Web/Editing/Commands/AppendNodeCommand.hpp
   include/Krystal.Web/Editing/Commands/ApplyStyleCommand.hpp
@@ -1354,6 +1357,7 @@ set(KRYSTAL_WEB_EDITING_SOURCES
   src/Editing/Commands/TextInsertionBaseCommand.cpp
   src/Editing/Commands/TypingCommand.cpp
   src/Editing/Commands/WrapContentsInDummySpanCommand.cpp
+  src/Editing/BeforeTextInsertedEvent.cpp
   src/Editing/EditAction.cpp
   src/Editing/Editing.cpp
   src/Editing/EditingStyle.cpp
@@ -1921,6 +1925,7 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/Elements/HTMLUnknownElement.hpp
   include/Krystal.Web/Html/Elements/HTMLVideoElement.hpp
   include/Krystal.Web/Html/Elements/HTMLWBRElement.hpp
+  include/Krystal.Web/Html/Elements/InlineStyleSheetOwner.hpp
   include/Krystal.Web/Html/EventLoop/AnimationFrameCallbacks.hpp
   include/Krystal.Web/Html/EventLoop/DocumentTimer.hpp
   include/Krystal.Web/Html/EventLoop/EventLoop.hpp
@@ -1996,13 +2001,10 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/Interaction/DragAndDrop/DragItem.hpp
   include/Krystal.Web/Html/Interaction/DragAndDrop/DragState.hpp
   include/Krystal.Web/Html/Interaction/FindRevealAlgorithms.hpp
+  include/Krystal.Web/Html/Interaction/PopoverData.hpp
+  include/Krystal.Web/Html/Interaction/UserActionElementSet.hpp
   include/Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp
   include/Krystal.Web/Html/Interaction/Focus/FocusOptions.hpp
-  include/Krystal.Web/Html/Internals/BeforeTextInsertedEvent.hpp
-  include/Krystal.Web/Html/Internals/ScopedEventQueue.hpp
-  include/Krystal.Web/Html/Internals/InlineStyleSheetOwner.hpp
-  include/Krystal.Web/Html/Internals/PopoverData.hpp
-  include/Krystal.Web/Html/Internals/UserActionElementSet.hpp
   include/Krystal.Web/Html/Microsyntaxes/Colors.hpp
   include/Krystal.Web/Html/Microsyntaxes/Dimensions.hpp
   include/Krystal.Web/Html/Microsyntaxes/MicroParserError.hpp
@@ -2155,6 +2157,7 @@ set(KRYSTAL_WEB_HTML_SOURCES
   src/Html/Elements/HTMLUnknownElement.cpp
   src/Html/Elements/HTMLVideoElement.cpp
   src/Html/Elements/HTMLWBRElement.cpp
+  src/Html/Elements/InlineStyleSheetOwner.cpp
   src/Html/EventLoop/AnimationFrameCallbacks.cpp
   src/Html/EventLoop/DocumentTimer.cpp
   src/Html/EventLoop/EventLoop.cpp
@@ -2215,12 +2218,9 @@ set(KRYSTAL_WEB_HTML_SOURCES
   src/Html/Interaction/DragAndDrop/DragController.cpp
   src/Html/Interaction/DragAndDrop/DragEvent.cpp
   src/Html/Interaction/FindRevealAlgorithms.cpp
+  src/Html/Interaction/PopoverData.cpp
+  src/Html/Interaction/UserActionElementSet.cpp
   src/Html/Interaction/Focus/FocusAlgorithms.cpp
-  src/Html/Internals/BeforeTextInsertedEvent.cpp
-  src/Html/Internals/ScopedEventQueue.cpp
-  src/Html/Internals/InlineStyleSheetOwner.cpp
-  src/Html/Internals/PopoverData.cpp
-  src/Html/Internals/UserActionElementSet.cpp
   src/Html/Microsyntaxes/Colors.cpp
   src/Html/Microsyntaxes/Numbers.cpp
   src/Html/Microsyntaxes/ParserIdioms.cpp

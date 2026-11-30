@@ -1,14 +1,14 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLFormControlElement.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
+#include "Krystal.Web/Dom/Events/ScopedEventQueue.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Html/Attributes/EnumeratedAttributes.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLButtonElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
-#include "Krystal.Web/Html/Internals/PopoverData.hpp"
-#include "Krystal.Web/Html/Internals/ScopedEventQueue.hpp"
+#include "Krystal.Web/Html/Interaction/PopoverData.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
@@ -169,7 +169,7 @@ namespace krys::web
 
   void HTMLFormControlElement::DispatchChangeEvent() noexcept
   {
-    html::ScopedEventQueue::DispatchOrQueue(Event::Create(event_names::Change, true, false), ShareRef(*this));
+    dom::ScopedEventQueue::DispatchOrQueue(Event::Create(event_names::Change, true, false), ShareRef(*this));
   }
 
   void HTMLFormControlElement::DispatchCancelEvent() noexcept
@@ -188,8 +188,8 @@ namespace krys::web
   void HTMLFormControlElement::DispatchFormControlInputEvent() noexcept
   {
     SetChangedSinceLastFormControlChangeEvent(true);
-    html::ScopedEventQueue::DispatchOrQueue(Event::Create(event_names::Input, true, false, true),
-                                            ShareRef(*this));
+    dom::ScopedEventQueue::DispatchOrQueue(Event::Create(event_names::Input, true, false, true),
+                                           ShareRef(*this));
   }
 
   Maybe<DOMString> HTMLFormControlElement::ResultForDialogSubmit() const noexcept

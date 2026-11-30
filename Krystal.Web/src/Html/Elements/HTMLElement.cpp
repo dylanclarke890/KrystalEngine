@@ -42,7 +42,7 @@
 #include "Krystal.Web/Html/Forms/FormAssociatedElement.hpp"
 #include "Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcher.hpp"
 #include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
-#include "Krystal.Web/Html/Internals/PopoverData.hpp"
+#include "Krystal.Web/Html/Interaction/PopoverData.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Colors.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Dimensions.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"

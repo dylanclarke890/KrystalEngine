@@ -11,7 +11,7 @@
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Html/Elements/HTMLMapElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
-#include "Krystal.Web/Html/Internals/UserActionElementSet.hpp"
+#include "Krystal.Web/Html/Interaction/UserActionElementSet.hpp"
 #include "Krystal.Web/Input/Internals/ScrollLatchingController.hpp"
 #include "Krystal.Web/Input/PointerEvents/PointerCaptureController.hpp"
 #include "Krystal.Web/Input/PointerLock/PointerLockController.hpp"

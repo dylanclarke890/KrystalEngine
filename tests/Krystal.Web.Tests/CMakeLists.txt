@@ -400,6 +400,7 @@ set(KRYSTAL_WEB_TESTS_DOM_SOURCES
   tests/Dom/Events/EventListenerHandle.cpp
   tests/Dom/Events/EventTarget.cpp
   tests/Dom/Events/EventTargetAlgorithms.cpp
+  tests/Dom/Events/ScopedEventQueue.cpp
   tests/Dom/Internals/Iterators/ComposedTreeIterator.cpp
   tests/Dom/Internals/Iterators/HTMLElementRanges.cpp
   tests/Dom/Internals/NameValidation.cpp
@@ -598,6 +599,7 @@ set(KRYSTAL_WEB_TESTS_HTML_SOURCES
   tests/Html/Elements/HTMLTextAreaElement.cpp
   tests/Html/Elements/HTMLTextFormControlElement.cpp
   tests/Html/Elements/HTMLTrackElement.cpp
+  tests/Html/Elements/PresentationalHints.cpp
   tests/Html/EventLoop/DocumentTimer.cpp
   tests/Html/EventLoop/EventLoop.cpp
   tests/Html/Forms/Autofill.cpp
@@ -619,9 +621,7 @@ set(KRYSTAL_WEB_TESTS_HTML_SOURCES
   tests/Html/Interaction/DragAndDrop/DataTransfer.cpp
   tests/Html/Interaction/DragAndDrop/DragController.cpp
   tests/Html/Interaction/Focus/FocusAlgorithms.cpp
-  tests/Html/Internals/ScopedEventQueue.cpp
-  tests/Html/Internals/PresentationalHints.cpp
-  tests/Html/Internals/UserActionElementSet.cpp
+  tests/Html/Interaction/UserActionElementSet.cpp
   tests/Html/Microsyntaxes/Colors.cpp
   tests/Html/Microsyntaxes/Dimensions.cpp
   tests/Html/Microsyntaxes/Numbers.cpp

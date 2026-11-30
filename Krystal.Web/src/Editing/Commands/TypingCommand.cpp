@@ -26,6 +26,7 @@
 #include "Krystal.Web/Editing/Commands/TypingCommand.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
+#include "Krystal.Web/Dom/Events/ScopedEventQueue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Ranges/StaticRange.hpp"
 #include "Krystal.Web/Editing/Commands/InsertLineBreakCommand.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
-#include "Krystal.Web/Html/Internals/ScopedEventQueue.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 
@@ -202,7 +202,7 @@ namespace krys::web
 
     if (auto lastTypingCommand = LastTypingCommandIfStillOpenForTyping(document))
     {
-      html::EventQueueScope eventQueue;
+      dom::EventQueueScope eventQueue;
       lastTypingCommand->SetIsAutocompletion(options.contains(Option::IsAutocompletion));
       lastTypingCommand->SetCompositionType(compositionType);
       lastTypingCommand->SetShouldPreventSpellChecking(options.contains(Option::PreventSpellChecking));
@@ -220,7 +220,7 @@ namespace krys::web
     {
       if (auto lastTypingCommand = LastTypingCommandIfStillOpenForTyping(document))
       {
-        html::EventQueueScope eventQueue;
+        dom::EventQueueScope eventQueue;
         UpdateSelectionIfDifferentFromCurrentSelection(lastTypingCommand.get(), document);
         lastTypingCommand->SetIsAutocompletion(options.contains(Option::IsAutocompletion));
         lastTypingCommand->SetCompositionType(TextCompositionType::None);
@@ -241,7 +241,7 @@ namespace krys::web
     {
       if (auto lastTypingCommand = LastTypingCommandIfStillOpenForTyping(document))
       {
-        html::EventQueueScope eventQueue;
+        dom::EventQueueScope eventQueue;
         UpdateSelectionIfDifferentFromCurrentSelection(lastTypingCommand.get(), document);
         lastTypingCommand->SetIsAutocompletion(options.contains(Option::IsAutocompletion));
         lastTypingCommand->SetCompositionType(TextCompositionType::None);
@@ -293,7 +293,7 @@ namespace krys::web
     // to deal with custom selections in a general way that can be used by all of the commands.
     if (auto lastTypingCommand = LastTypingCommandIfStillOpenForTyping(document))
     {
-      html::EventQueueScope eventQueue;
+      dom::EventQueueScope eventQueue;
       if (lastTypingCommand->EndingSelection() != selectionForInsertion)
       {
         lastTypingCommand->SetStartingSelection(selectionForInsertion);
@@ -321,7 +321,7 @@ namespace krys::web
   {
     if (auto lastTypingCommand = LastTypingCommandIfStillOpenForTyping(document))
     {
-      html::EventQueueScope eventQueue;
+      dom::EventQueueScope eventQueue;
       lastTypingCommand->SetIsAutocompletion(options.contains(Option::IsAutocompletion));
       lastTypingCommand->SetCompositionType(TextCompositionType::None);
       lastTypingCommand->SetShouldRetainAutocorrectionIndicator(
@@ -337,7 +337,7 @@ namespace krys::web
   {
     if (auto lastTypingCommand = LastTypingCommandIfStillOpenForTyping(document))
     {
-      html::EventQueueScope eventQueue;
+      dom::EventQueueScope eventQueue;
       lastTypingCommand->SetIsAutocompletion(options.contains(Option::IsAutocompletion));
       lastTypingCommand->SetCompositionType(TextCompositionType::None);
       lastTypingCommand->SetShouldRetainAutocorrectionIndicator(

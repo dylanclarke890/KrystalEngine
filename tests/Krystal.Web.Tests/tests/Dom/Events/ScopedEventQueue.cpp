@@ -1,11 +1,11 @@
-﻿#include "Krystal.Web/Html/Internals/ScopedEventQueue.hpp"
+﻿#include "Krystal.Web/Dom/Events/ScopedEventQueue.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
 #include <string>
 
-namespace krys::web::html::tests
+namespace krys::web::dom::tests
 {
   TEST_CASE("ScopedEventQueue: events wait for the outermost scope", "[DOM][Events]")
   {

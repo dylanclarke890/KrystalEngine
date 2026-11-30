@@ -8,7 +8,7 @@
 #include "Krystal.Web/Html/CustomElements/CustomElement.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomStateSet.hpp"
-#include "Krystal.Web/Html/Internals/PopoverData.hpp"
+#include "Krystal.Web/Html/Interaction/PopoverData.hpp"
 #include "Krystal.Web/IntersectionObserver/IntersectionObserver.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 

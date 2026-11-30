@@ -9,7 +9,7 @@ namespace krys::web
   class EventTarget;
 }
 
-namespace krys::web::html
+namespace krys::web::dom
 {
   /// @brief Holds back the events dispatched while an `EventQueueScope` is alive, and dispatches them in
   /// order when the outermost scope ends: an editing command's `input` events fire once its changes are made,
