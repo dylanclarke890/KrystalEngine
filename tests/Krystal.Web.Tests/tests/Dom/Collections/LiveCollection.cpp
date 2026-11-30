@@ -702,8 +702,8 @@ namespace krys::web::dom::tests
     {
       auto item = form.Elements()->NamedItemOrItems(u8"r");
       REQUIRE(item);
-      REQUIRE(std::holds_alternative<RefPtr<html::RadioNodeList>>(*item));
-      CHECK(std::get<RefPtr<html::RadioNodeList>>(*item).get() == list.get());
+      REQUIRE(std::holds_alternative<RefPtr<RadioNodeList>>(*item));
+      CHECK(std::get<RefPtr<RadioNodeList>>(*item).get() == list.get());
     }
 
     SECTION("names and IDs")

@@ -12,8 +12,6 @@ namespace krys::web::html
   class DOMFormData;
   class FormAssociatedElement;
   class FormListedElement;
-  class HTMLFormControlsCollection;
-  class RadioNodeList;
   enum class RadioNodeListCandidates : uint8;
   class ValidatedFormListedElement;
 }
@@ -22,7 +20,9 @@ namespace krys::web
 {
   class Event;
   class HTMLFormControlElement;
+  class HTMLFormControlsCollection;
   class HTMLImageElement;
+  class RadioNodeList;
 
   /// @see https://html.spec.whatwg.org/multipage/forms.html#htmlformelement
   class HTMLFormElement : public HTMLElement
@@ -123,7 +123,7 @@ namespace krys::web
     KRYS_NODISCARD DOMTokenList &RelList() noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/forms.html#dom-form-elements
-    KRYS_NODISCARD Ref<html::HTMLFormControlsCollection> Elements() noexcept;
+    KRYS_NODISCARD Ref<HTMLFormControlsCollection> Elements() noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/forms.html#dom-form-length
     KRYS_NODISCARD size_t Length() const noexcept;
@@ -132,7 +132,7 @@ namespace krys::web
     KRYS_NODISCARD RefPtr<HTMLElement> Item(size_t index) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/forms.html#dom-form-nameditem
-    KRYS_NODISCARD Maybe<Variant<RefPtr<html::RadioNodeList>, RefPtr<Element>>>
+    KRYS_NODISCARD Maybe<Variant<RefPtr<RadioNodeList>, RefPtr<Element>>>
       NamedItem(DOMStringView name) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/forms.html#dom-form-submit
@@ -245,10 +245,10 @@ namespace krys::web
 
     /// @brief The RadioNodeList of the form's listed elements (or images) named @p name, made if there's
     /// none.
-    KRYS_NODISCARD Ref<html::RadioNodeList> RadioNodeListForName(DOMStringView name) noexcept;
+    KRYS_NODISCARD Ref<RadioNodeList> RadioNodeListForName(DOMStringView name) noexcept;
 
-    KRYS_NODISCARD Ref<html::RadioNodeList>
-      RadioNodeListForName(DOMStringView name, html::RadioNodeListCandidates candidates) noexcept;
+    KRYS_NODISCARD Ref<RadioNodeList> RadioNodeListForName(DOMStringView name,
+                                                           html::RadioNodeListCandidates candidates) noexcept;
 
     KRYS_NODISCARD bool MatchesValidPseudoClass() const noexcept final;
 

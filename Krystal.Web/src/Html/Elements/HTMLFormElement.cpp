@@ -251,14 +251,14 @@ namespace krys::web
     return *_relList;
   }
 
-  Ref<html::HTMLFormControlsCollection> HTMLFormElement::Elements() noexcept
+  Ref<HTMLFormControlsCollection> HTMLFormElement::Elements() noexcept
   {
     if (auto *elements = _elements.get())
     {
       // Only ever an HTMLFormControlsCollection.
-      return ShareRef(static_cast<html::HTMLFormControlsCollection &>(*elements));
+      return ShareRef(static_cast<HTMLFormControlsCollection &>(*elements));
     }
-    auto elements = CreateRef<html::HTMLFormControlsCollection>(*this);
+    auto elements = CreateRef<HTMLFormControlsCollection>(*this);
     _elements = CreateWeakPtr<HTMLCollection>(elements.get());
     return elements;
   }
@@ -284,7 +284,7 @@ namespace krys::web
     return DynamicDowncast<HTMLElement>(krys::move(item));
   }
 
-  Maybe<Variant<RefPtr<html::RadioNodeList>, RefPtr<Element>>>
+  Maybe<Variant<RefPtr<RadioNodeList>, RefPtr<Element>>>
     HTMLFormElement::NamedItem(DOMStringView name) noexcept
   {
     auto namedItems = NamedElements(name);
@@ -294,13 +294,12 @@ namespace krys::web
     }
     if (namedItems.size() == 1)
     {
-      return Variant<RefPtr<html::RadioNodeList>, RefPtr<Element>> {RefPtr<Element>(namedItems[0])};
+      return Variant<RefPtr<RadioNodeList>, RefPtr<Element>> {RefPtr<Element>(namedItems[0])};
     }
     // Images are candidates only if no listed element is.
-    return Variant<RefPtr<html::RadioNodeList>, RefPtr<Element>> {RefPtr<html::RadioNodeList>(
-      RadioNodeListForName(name, Elements()->NamedItems(name).empty()
-                                   ? html::RadioNodeListCandidates::Images
-                                   : html::RadioNodeListCandidates::ListedElements))};
+    return Variant<RefPtr<RadioNodeList>, RefPtr<Element>> {RefPtr<RadioNodeList>(RadioNodeListForName(
+      name, Elements()->NamedItems(name).empty() ? html::RadioNodeListCandidates::Images
+                                                 : html::RadioNodeListCandidates::ListedElements))};
   }
 
   void HTMLFormElement::Submit() noexcept
@@ -1156,24 +1155,23 @@ namespace krys::web
     return nullptr;
   }
 
-  Ref<html::RadioNodeList> HTMLFormElement::RadioNodeListForName(DOMStringView name) noexcept
+  Ref<RadioNodeList> HTMLFormElement::RadioNodeListForName(DOMStringView name) noexcept
   {
     return RadioNodeListForName(name, html::RadioNodeListCandidates::ListedElements);
   }
 
-  Ref<html::RadioNodeList>
-    HTMLFormElement::RadioNodeListForName(DOMStringView name,
-                                          html::RadioNodeListCandidates candidates) noexcept
+  Ref<RadioNodeList> HTMLFormElement::RadioNodeListForName(DOMStringView name,
+                                                           html::RadioNodeListCandidates candidates) noexcept
   {
     auto &lists =
       candidates == html::RadioNodeListCandidates::Images ? _imageRadioNodeLists : _radioNodeLists;
     auto &cached = lists[DOMString(name)];
     if (auto *list = cached.get())
     {
-      return ShareRef(static_cast<html::RadioNodeList &>(*list));
+      return ShareRef(static_cast<RadioNodeList &>(*list));
     }
 
-    auto list = CreateRef<html::RadioNodeList>(*this, name, candidates);
+    auto list = CreateRef<RadioNodeList>(*this, name, candidates);
     cached = CreateWeakPtr<NodeList>(list.get());
     return list;
   }

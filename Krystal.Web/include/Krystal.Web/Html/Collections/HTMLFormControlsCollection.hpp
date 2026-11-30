@@ -7,10 +7,6 @@ namespace krys::web
 {
   class HTMLElement;
   class HTMLFormElement;
-}
-
-namespace krys::web::html
-{
   class RadioNodeList;
 
   /// @brief A form's `elements`: its listed elements, wherever they are in the tree.

@@ -29,12 +29,6 @@
 #include "Krystal.Web/Dom/Collections/LiveNodeList.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 
-namespace krys::web
-{
-  class ContainerNode;
-  class Element;
-}
-
 namespace krys::web::html
 {
   /// @brief Which of a form's elements a RadioNodeList holds.
@@ -43,6 +37,12 @@ namespace krys::web::html
     ListedElements,
     Images,
   };
+}
+
+namespace krys::web
+{
+  class ContainerNode;
+  class Element;
 
   /// @brief The listed elements of a form with an ID or name, as its named getter returns them when there are
   /// several.
@@ -52,11 +52,12 @@ namespace krys::web::html
   private:
     Ref<ContainerNode> _ownerNode;
     DOMString _name;
-    RadioNodeListCandidates _candidates;
+    html::RadioNodeListCandidates _candidates;
 
   public:
-    RadioNodeList(ContainerNode &ownerNode, DOMStringView name,
-                  RadioNodeListCandidates candidates = RadioNodeListCandidates::ListedElements) noexcept;
+    RadioNodeList(
+      ContainerNode &ownerNode, DOMStringView name,
+      html::RadioNodeListCandidates candidates = html::RadioNodeListCandidates::ListedElements) noexcept;
 
     ~RadioNodeList() noexcept override;
 

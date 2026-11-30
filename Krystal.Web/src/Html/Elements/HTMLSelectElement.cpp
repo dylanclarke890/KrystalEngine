@@ -808,14 +808,14 @@ namespace krys::web
     return selectedOptions;
   }
 
-  Ref<html::HTMLOptionsCollection> HTMLSelectElement::Options() noexcept
+  Ref<HTMLOptionsCollection> HTMLSelectElement::Options() noexcept
   {
     if (auto *options = _options.get())
     {
       // Only ever an HTMLOptionsCollection.
-      return ShareRef(static_cast<html::HTMLOptionsCollection &>(*options));
+      return ShareRef(static_cast<HTMLOptionsCollection &>(*options));
     }
-    auto options = CreateRef<html::HTMLOptionsCollection>(*this);
+    auto options = CreateRef<HTMLOptionsCollection>(*this);
     _options = CreateWeakPtr<HTMLCollection>(options.get());
     return options;
   }

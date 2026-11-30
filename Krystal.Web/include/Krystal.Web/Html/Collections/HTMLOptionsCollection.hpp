@@ -10,12 +10,9 @@ namespace krys::web
   class HTMLOptGroupElement;
   class HTMLOptionElement;
   class HTMLSelectElement;
-}
 
-namespace krys::web::html
-{
   /// @brief A select's `options`: the options in its list of options.
-  /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#htmloptionscollection
+  /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#the-htmloptionscollection-interface
   class HTMLOptionsCollection final : public LiveHTMLCollection
   {
   public:
@@ -28,15 +25,12 @@ namespace krys::web::html
   public:
     explicit HTMLOptionsCollection(HTMLSelectElement &select) noexcept;
 
-    /// @brief The select element whose options the collection holds.
-    KRYS_NODISCARD HTMLSelectElement &SelectElement() const noexcept
-    {
-      return *_selectElement;
-    }
+#pragma region HTMLOptionsCollection - https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#htmloptionscollection
 
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#dom-htmloptionscollection-length
     ExceptionOr<void> Length(uint32 length) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#dom-htmloptionscollection-length
     using LiveHTMLCollection::Length;
 
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#dom-htmloptionscollection-setter
@@ -57,5 +51,13 @@ namespace krys::web::html
 
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#dom-htmloptionscollection-selectedindex
     void SelectedIndex(int32 index) noexcept;
+
+#pragma endregion
+
+    /// @brief The select element whose options the collection holds.
+    KRYS_NODISCARD HTMLSelectElement &SelectElement() const noexcept
+    {
+      return *_selectElement;
+    }
   };
 }

@@ -4,7 +4,7 @@
 #include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
 
-namespace krys::web::html
+namespace krys::web
 {
   HTMLOptionsCollection::HTMLOptionsCollection(HTMLSelectElement &select) noexcept
       : LiveHTMLCollection(select,
@@ -19,13 +19,13 @@ namespace krys::web::html
 
   ExceptionOr<void> HTMLOptionsCollection::Length(uint32 length) noexcept
   {
-    CEReactionsScope ceReactions;
+    html::CEReactionsScope ceReactions;
     return _selectElement->Length(length);
   }
 
   ExceptionOr<void> HTMLOptionsCollection::SetItem(uint32 index, HTMLOptionElement *option) noexcept
   {
-    CEReactionsScope ceReactions;
+    html::CEReactionsScope ceReactions;
     return _selectElement->SetItem(index, option);
   }
 
@@ -37,13 +37,13 @@ namespace krys::web::html
   ExceptionOr<void> HTMLOptionsCollection::Add(const OptionOrOptGroupElement &element,
                                                const Maybe<HTMLElementOrInt> &before) noexcept
   {
-    CEReactionsScope ceReactions;
+    html::CEReactionsScope ceReactions;
     return _selectElement->Add(element, before);
   }
 
   void HTMLOptionsCollection::Remove(int32 index) noexcept
   {
-    CEReactionsScope ceReactions;
+    html::CEReactionsScope ceReactions;
     _selectElement->Remove(index);
   }
 

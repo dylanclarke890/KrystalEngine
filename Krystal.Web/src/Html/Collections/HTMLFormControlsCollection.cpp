@@ -4,7 +4,7 @@
 #include "Krystal.Web/Html/Forms/FormListedElement.hpp"
 #include <algorithm>
 
-namespace krys::web::html
+namespace krys::web
 {
   HTMLFormControlsCollection::HTMLFormControlsCollection(HTMLFormElement &ownerNode) noexcept
       : LiveHTMLCollection(

@@ -7,15 +7,11 @@
 #include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
 #include "Krystal.Web/Html/Forms/TypeAhead.hpp"
 
-namespace krys::web::html
-{
-  class HTMLOptionsCollection;
-}
-
 namespace krys::web
 {
   class HTMLCollection;
   class HTMLOptGroupElement;
+  class HTMLOptionsCollection;
   class KeyboardEvent;
 
   /// @see https://html.spec.whatwg.org/multipage/form-elements.html#htmlselectelement
@@ -150,7 +146,7 @@ namespace krys::web
     }
 
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-select-options
-    KRYS_NODISCARD Ref<html::HTMLOptionsCollection> Options() noexcept;
+    KRYS_NODISCARD Ref<HTMLOptionsCollection> Options() noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-select-length
     KRYS_NODISCARD uint32 Length() const noexcept;
