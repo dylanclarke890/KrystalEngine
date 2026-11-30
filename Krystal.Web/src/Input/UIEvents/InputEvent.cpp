@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Input/UIEvents/InputEvent.hpp"
 #include "Krystal.Web/Dom/Ranges/StaticRange.hpp"
-#include "Krystal.Web/Html/DragAndDrop/DataTransfer.hpp"
+#include "Krystal.Web/Html/Interaction/DragAndDrop/DataTransfer.hpp"
 
 namespace krys::web
 {

@@ -5,8 +5,8 @@
 #include "Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardItem.hpp"
 #include "Krystal.Web/FileApi/Blob.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Window.hpp"
 
 namespace krys::web::tests

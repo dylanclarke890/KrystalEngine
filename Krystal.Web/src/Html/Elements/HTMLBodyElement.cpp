@@ -4,7 +4,7 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
-#include "Krystal.Web/Html/MicroParsers/Colors.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Colors.hpp"
 
 namespace krys::web
 {

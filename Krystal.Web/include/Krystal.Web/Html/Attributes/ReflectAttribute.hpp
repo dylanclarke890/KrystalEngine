@@ -10,10 +10,10 @@
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Dom/Types/USVString.hpp"
 #include "Krystal.Web/Html/Attributes/EnumeratedAttributes.hpp"
-#include "Krystal.Web/Html/CustomElement/ElementInternals.hpp"
+#include "Krystal.Web/Html/CustomElements/ElementInternals.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
-#include "Krystal.Web/Html/MicroParsers/Numbers.hpp"
-#include "Krystal.Web/Html/Parser/ParserIdioms.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/ParserIdioms.hpp"
 #include <charconv>
 #include <limits>
 

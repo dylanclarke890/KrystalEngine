@@ -13,7 +13,7 @@
 #include "Krystal.PAL/Input/TouchpadPan.hpp"
 #include "Krystal.PAL/Platform.hpp"
 #include "Krystal.Web/Editing/CompositionUnderline.hpp"
-#include "Krystal.Web/Html/DragAndDrop/DragActions.hpp"
+#include "Krystal.Web/Html/Interaction/DragAndDrop/DragActions.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseEventTypes.hpp"
 #include "Krystal.Web/Platform/Cursor.hpp"
 #include "Krystal.Web/Platform/Events/PlatformKeyboardEvent.hpp"

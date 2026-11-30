@@ -4,7 +4,7 @@
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Window.hpp"
 
 namespace krys::web::tests

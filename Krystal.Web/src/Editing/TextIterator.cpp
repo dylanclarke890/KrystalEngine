@@ -38,7 +38,7 @@
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
-#include "Krystal.Web/Html/Shadow/TextControlInnerElements.hpp"
+#include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControl.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"

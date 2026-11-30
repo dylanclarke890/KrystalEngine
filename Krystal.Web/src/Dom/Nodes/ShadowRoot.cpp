@@ -42,9 +42,9 @@
 #include "Krystal.Web/Dom/Trees/SlotAlgorithms.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
-#include "Krystal.Web/Html/Algorithms/HTMLInsertionAlgorithms.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
+#include "Krystal.Web/Html/Sanitizer/HTMLInsertionAlgorithms.hpp"
 #include "Krystal.Web/Html/Sanitizer/SetHTMLOptions.hpp"
 #include "Krystal.Web/Html/Types/GetHTMLOptions.hpp"
 #include "Krystal.Web/Style/Scope/Scope.hpp"
@@ -429,7 +429,7 @@ namespace krys::web
 
     RefPtr<Element> host = ShareRefPtr(Host());
     krys_assert(host);
-    
+
     auto fragment = CreateFragmentForInnerOuterHTML(*host, markup);
     if (fragment.HasException())
     {

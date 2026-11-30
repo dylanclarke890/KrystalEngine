@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Html/Elements/HTMLMaybeFormAssociatedCustomElement.hpp"
 #include "Krystal.Web/Dom/Internals/NameValidation.hpp"
-#include "Krystal.Web/Html/CustomElement/FormAssociatedCustomElement.hpp"
+#include "Krystal.Web/Html/CustomElements/FormAssociatedCustomElement.hpp"
 
 namespace krys::web
 {

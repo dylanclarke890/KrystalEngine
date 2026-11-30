@@ -547,23 +547,19 @@ set(KRYSTAL_WEB_TESTS_HTML_HEADERS
 )
 
 set(KRYSTAL_WEB_TESTS_HTML_SOURCES
-  tests/Html/Algorithms/ElementTextDirection.cpp
-  tests/Html/Algorithms/FocusAlgorithms.cpp
-  tests/Html/Algorithms/HyperlinkAlgorithms.cpp
-  tests/Html/Algorithms/RenderBlocking.cpp
   tests/Html/Attributes/EnumeratedAttributes.cpp
   tests/Html/Attributes/ReflectAttribute.cpp
   tests/Html/Attributes/ReflectUrl.cpp
   tests/Html/Canvas/CanvasRenderingContext2D.cpp
   tests/Html/Canvas/Path2D.cpp
-  tests/Html/CloseWatcher/CloseWatcher.cpp
   tests/Html/Collections/RadioNodeList.cpp
-  tests/Html/CustomElement/CustomElementRegistry.cpp
-  tests/Html/CustomElement/ElementInternals.cpp
-  tests/Html/DragAndDrop/DataTransfer.cpp
-  tests/Html/DragAndDrop/DragController.cpp
+  tests/Html/CustomElements/CustomElementRegistry.cpp
+  tests/Html/CustomElements/ElementInternals.cpp
   tests/Html/Events/SimulatedClick.cpp
   tests/Html/Events/ToggleEvent.cpp
+  tests/Html/Elements/Algorithms/ElementTextDirection.cpp
+  tests/Html/Elements/Algorithms/HyperlinkAlgorithms.cpp
+  tests/Html/Elements/Algorithms/RenderBlocking.cpp
   tests/Html/Elements/HTMLAnchorElement.cpp
   tests/Html/Elements/HTMLBaseElement.cpp
   tests/Html/Elements/HTMLButtonElement.cpp
@@ -602,37 +598,41 @@ set(KRYSTAL_WEB_TESTS_HTML_SOURCES
   tests/Html/Elements/HTMLTextAreaElement.cpp
   tests/Html/Elements/HTMLTextFormControlElement.cpp
   tests/Html/Elements/HTMLTrackElement.cpp
+  tests/Html/EventLoop/DocumentTimer.cpp
   tests/Html/EventLoop/EventLoop.cpp
   tests/Html/Forms/Autofill.cpp
   tests/Html/Forms/FormListedElement.cpp
+  tests/Html/Forms/InputTypes/BaseDateAndTimeInputType.cpp
+  tests/Html/Forms/InputTypes/ColorInputType.cpp
+  tests/Html/Forms/InputTypes/FileInputType.cpp
+  tests/Html/Forms/InputTypes/ImageInputType.cpp
+  tests/Html/Forms/InputTypes/NumberInputType.cpp
+  tests/Html/Forms/InputTypes/RadioInputType.cpp
+  tests/Html/Forms/ShadowControlParts/SliderThumbElement.cpp
+  tests/Html/Forms/ShadowControlParts/SpinButtonElement.cpp
   tests/Html/Forms/ValidatedFormListedElement.cpp
   tests/Html/ImageData/ImageData.cpp
   tests/Html/Images/ImageDocument.cpp
   tests/Html/Images/LazyLoadImageObserver.cpp
-  tests/Html/InputTypes/BaseDateAndTimeInputType.cpp
-  tests/Html/InputTypes/ColorInputType.cpp
-  tests/Html/InputTypes/FileInputType.cpp
-  tests/Html/InputTypes/ImageInputType.cpp
-  tests/Html/InputTypes/NumberInputType.cpp
-  tests/Html/InputTypes/RadioInputType.cpp
+  tests/Html/Images/SrcsetParser.cpp
+  tests/Html/Interaction/CloseWatcher/CloseWatcher.cpp
+  tests/Html/Interaction/DragAndDrop/DataTransfer.cpp
+  tests/Html/Interaction/DragAndDrop/DragController.cpp
+  tests/Html/Interaction/Focus/FocusAlgorithms.cpp
   tests/Html/Internals/ScopedEventQueue.cpp
   tests/Html/Internals/PresentationalHints.cpp
   tests/Html/Internals/UserActionElementSet.cpp
-  tests/Html/MicroParsers/Colors.cpp
-  tests/Html/MicroParsers/Dimensions.cpp
-  tests/Html/MicroParsers/Numbers.cpp
+  tests/Html/Microsyntaxes/Colors.cpp
+  tests/Html/Microsyntaxes/Dimensions.cpp
+  tests/Html/Microsyntaxes/Numbers.cpp
   tests/Html/Mixins/UrlDecomposition.cpp
   tests/Html/Parser/CharacterReference.cpp
   tests/Html/Parser/DocumentParser.cpp
   tests/Html/Parser/InputStream.cpp
   tests/Html/Parser/OpenElementStack.cpp
-  tests/Html/Parser/SrcsetParser.cpp
   tests/Html/Parser/Tokenizer.cpp
   tests/Html/Sanitizer/Sanitizer.cpp
-  tests/Html/Shadow/SliderThumbElement.cpp
-  tests/Html/Shadow/SpinButtonElement.cpp
   tests/Html/Popover.cpp
-  tests/Html/Timers/DocumentTimer.cpp
   tests/Html/Window.cpp
 )
 

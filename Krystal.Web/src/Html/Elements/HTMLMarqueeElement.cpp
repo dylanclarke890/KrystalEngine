@@ -9,10 +9,10 @@
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDivElement.hpp"
+#include "Krystal.Web/Html/Elements/HTMLElementFactory.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
-#include "Krystal.Web/Html/Internals/HTMLElementFactory.hpp"
 #include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
-#include "Krystal.Web/Html/MicroParsers/Numbers.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include <algorithm>
 #include <cmath>

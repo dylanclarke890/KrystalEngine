@@ -5,7 +5,7 @@
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
-#include "Krystal.Web/Html/Algorithms/CustomElementAlgorithms.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementAlgorithms.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 
 namespace krys::web::html

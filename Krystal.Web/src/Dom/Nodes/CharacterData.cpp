@@ -7,8 +7,8 @@
 #include "Krystal.Web/Dom/Nodes/Algorithms/TextAlgorithms.hpp"
 #include "Krystal.Web/Dom/Ranges/LiveRangeUpdater.hpp"
 #include "Krystal.Web/Dom/Trees/ExtensibilityHooks.hpp"
-#include "Krystal.Web/Html/Algorithms/HTMLInsertionAlgorithms.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/Sanitizer/HTMLInsertionAlgorithms.hpp"
 #include "Krystal.Web/Html/Sanitizer/SetHTMLOptions.hpp"
 #include <algorithm>
 

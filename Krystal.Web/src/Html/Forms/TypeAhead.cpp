@@ -3,7 +3,7 @@
 #include "Krystal.Core/Time/MonotonicTime.hpp"
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Text/CaseMapping.hpp"
-#include "Krystal.Web/Html/MicroParsers/Numbers.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
 
 namespace krys::web::html

@@ -4,7 +4,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/NTTPString.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
-#include "Krystal.Web/Html/Algorithms/TextDirectionState.hpp"
+#include "Krystal.Web/Html/Elements/Algorithms/TextDirectionState.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Internals/PopoverData.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"

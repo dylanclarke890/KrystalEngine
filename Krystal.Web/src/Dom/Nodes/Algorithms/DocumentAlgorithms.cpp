@@ -11,9 +11,9 @@
 #include "Krystal.Web/Dom/Trees/ExtensibilityHooks.hpp"
 #include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
-#include "Krystal.Web/Html/Algorithms/CustomElementAlgorithms.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementRegistry.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementAlgorithms.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementRegistry.hpp"
 #include "Krystal.Web/Html/Window.hpp"
 
 namespace krys::web::dom

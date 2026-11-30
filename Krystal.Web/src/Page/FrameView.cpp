@@ -19,12 +19,12 @@
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
-#include "Krystal.Web/Html/Algorithms/FindRevealAlgorithms.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLHtmlElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Images/ImageDocument.hpp"
+#include "Krystal.Web/Html/Interaction/FindRevealAlgorithms.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Window.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
@@ -969,8 +969,8 @@ namespace krys::web
       return;
     }
     frame->GetWebClient().InvalidateContentsAndRootView(RectI(iconPosition.X() - PanScrollIconSize / 2,
-                                                                iconPosition.Y() - PanScrollIconSize / 2,
-                                                                PanScrollIconSize, PanScrollIconSize));
+                                                              iconPosition.Y() - PanScrollIconSize / 2,
+                                                              PanScrollIconSize, PanScrollIconSize));
     if (auto *document = frame->Document())
     {
       document->ScheduleRenderingUpdate({});

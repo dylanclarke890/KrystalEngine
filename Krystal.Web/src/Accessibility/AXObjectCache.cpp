@@ -52,8 +52,8 @@
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
-#include "Krystal.Web/Html/CustomElement/ElementInternals.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/ElementInternals.hpp"
 #include "Krystal.Web/Html/Elements/HTMLAreaElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDialogElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
@@ -2962,7 +2962,7 @@ namespace krys::web
         break;
       }
       frame->GetWebClient().PostAccessibilityTextChange(*textChange.Object, textChange.Change,
-                                                          textChange.Offset, textChange.Text);
+                                                        textChange.Offset, textChange.Text);
     }
   }
 

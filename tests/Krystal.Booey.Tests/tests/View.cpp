@@ -27,7 +27,7 @@
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElement.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDetailsElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDialogElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFormElement.hpp"

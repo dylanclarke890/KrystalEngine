@@ -3,7 +3,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementRegistry.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementRegistry.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDirectoryElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDivElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"

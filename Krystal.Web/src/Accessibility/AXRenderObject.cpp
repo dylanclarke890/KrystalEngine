@@ -49,7 +49,7 @@
 #include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSummaryElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextAreaElement.hpp"
-#include "Krystal.Web/Html/Shadow/SpinButtonElement.hpp"
+#include "Krystal.Web/Html/Forms/ShadowControlParts/SpinButtonElement.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -1209,7 +1209,8 @@ namespace krys::web
     {
       return AXNodeObject::ElementRect();
     }
-    // (The quads cover each of an inline's line boxes and a text's text boxes; Krystal.Web has no continuations.)
+    // (The quads cover each of an inline's line boxes and a text's text boxes; Krystal.Web has no
+    // continuations.)
     LayoutRect rect(renderer->AbsoluteBoundingBoxRect());
     // An SVG element's box is its bounding box, as for getBoundingClientRect (an SVG text renderer's quads
     // leave out where its text is).

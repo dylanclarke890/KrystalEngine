@@ -38,7 +38,7 @@
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementRegistry.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementRegistry.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLMapElement.hpp"
 #include "Krystal.Web/Html/Forms/RadioButtonGroups.hpp"

@@ -29,9 +29,9 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Html/CloseWatcher/CloseWatcher.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Events/ToggleEventTask.hpp"
+#include "Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcher.hpp"
 
 namespace krys::web
 {

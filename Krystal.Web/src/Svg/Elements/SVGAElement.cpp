@@ -30,7 +30,7 @@
 #include "Krystal.Web/Dom/Mixins/NonElementParentNode.hpp"
 #include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Html/Algorithms/HyperlinkAlgorithms.hpp"
+#include "Krystal.Web/Html/Elements/Algorithms/HyperlinkAlgorithms.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
 #include "Krystal.Web/Loader/FrameLoader.hpp"

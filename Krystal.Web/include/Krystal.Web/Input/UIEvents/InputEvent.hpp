@@ -31,7 +31,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
-#include "Krystal.Web/Html/DragAndDrop/DataTransfer.hpp"
+#include "Krystal.Web/Html/Interaction/DragAndDrop/DataTransfer.hpp"
 #include "Krystal.Web/Input/UIEvents/UIEvent.hpp"
 
 namespace krys::web::dom

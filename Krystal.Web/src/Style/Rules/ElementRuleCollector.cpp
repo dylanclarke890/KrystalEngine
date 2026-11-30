@@ -49,7 +49,7 @@
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Dom/Trees/SlotAlgorithms.hpp"
-#include "Krystal.Web/Html/Algorithms/ElementTextDirection.hpp"
+#include "Krystal.Web/Html/Elements/Algorithms/ElementTextDirection.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
 #include "Krystal.Web/Style/ContainerQueryEvaluator.hpp"

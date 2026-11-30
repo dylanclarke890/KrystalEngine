@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLTableSectionElement.hpp"
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableRowElement.hpp"
 #include "Krystal.Web/Html/Internals/PresentationalHints.hpp"

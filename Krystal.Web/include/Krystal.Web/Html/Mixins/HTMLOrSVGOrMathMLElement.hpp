@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusOptions.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusOptions.hpp"
 
 namespace krys::web
 {

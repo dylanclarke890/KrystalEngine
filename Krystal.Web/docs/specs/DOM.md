@@ -529,7 +529,7 @@ Status: reviewed (2026-10-31)
 ### [3.3. Using AbortController and AbortSignal objects in APIs](https://dom.spec.whatwg.org/#abortcontroller-api-integration)
 
 Status: reviewed (2026-10-31)
-> Guidance for APIs that take a signal; none of Krystal.Web's promise-like APIs takes one. The APIs that take a signal follow it: `addEventListener()` adds nothing for an aborted signal and otherwise removes the listener from an abort algorithm (`EventTargetAlgorithms::AddEventListener`), and `CloseWatcher` starts inactive for an aborted signal and is destroyed from an abort algorithm (`CloseWatcher::Create`). Each adds its own algorithm, so observers don't clash. Tests: `tests/Dom/Events/EventTargetAlgorithms.cpp`, `tests/Html/CloseWatcher/CloseWatcher.cpp`.
+> Guidance for APIs that take a signal; none of Krystal.Web's promise-like APIs takes one. The APIs that take a signal follow it: `addEventListener()` adds nothing for an aborted signal and otherwise removes the listener from an abort algorithm (`EventTargetAlgorithms::AddEventListener`), and `CloseWatcher` starts inactive for an aborted signal and is destroyed from an abort algorithm (`CloseWatcher::Create`). Each adds its own algorithm, so observers don't clash. Tests: `tests/Dom/Events/EventTargetAlgorithms.cpp`, `tests/Html/Interaction/CloseWatcher/CloseWatcher.cpp`.
 
 ## [4. Nodes](https://dom.spec.whatwg.org/#nodes)
 

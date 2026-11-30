@@ -5,8 +5,8 @@
 #include "Krystal.Web/ClipboardApi/SystemClipboard.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
-#include "Krystal.Web/Html/DragAndDrop/DataTransfer.hpp"
-#include "Krystal.Web/Html/DragAndDrop/DataTransferItemList.hpp"
+#include "Krystal.Web/Html/Interaction/DragAndDrop/DataTransfer.hpp"
+#include "Krystal.Web/Html/Interaction/DragAndDrop/DataTransferItemList.hpp"
 #include "Krystal.Web/Platform/Pasteboard/PasteboardCustomData.hpp"
 
 namespace krys::web::tests

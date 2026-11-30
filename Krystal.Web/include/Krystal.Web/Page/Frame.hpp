@@ -11,7 +11,7 @@
 #include "Krystal.Core/Time/MonotonicTime.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterRenderingMode.hpp"
-#include "Krystal.Web/Html/DragAndDrop/DragClient.hpp"
+#include "Krystal.Web/Html/Interaction/DragAndDrop/DragClient.hpp"
 #include "Krystal.Web/Html/Types/DocumentVisibilityState.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Layout/LayoutOptions.hpp"
@@ -330,8 +330,8 @@ namespace krys::web
     /// and evaluates its media queries at the next rendering update.
     void UpdateStyleAfterChangeInEnvironment() noexcept;
 
-    /// @brief Restyles the frame's document after what the Krystal.Web client says of the screen (its colours,
-    /// depth and the like) changed, so its media queries are evaluated again.
+    /// @brief Restyles the frame's document after what the Krystal.Web client says of the screen (its
+    /// colours, depth and the like) changed, so its media queries are evaluated again.
     void ScreenPropertiesDidChange() noexcept;
 
     /// @brief How the frame's filters are applied when drawn into @p context: through the graphics context

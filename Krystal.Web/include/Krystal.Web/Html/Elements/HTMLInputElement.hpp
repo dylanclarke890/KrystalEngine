@@ -2,7 +2,7 @@
 
 #include "Krystal.Web/Dom/Types/USVString.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
-#include "Krystal.Web/Html/InputTypes/InputType.hpp"
+#include "Krystal.Web/Html/Forms/InputTypes/InputType.hpp"
 
 namespace krys::web::html
 {

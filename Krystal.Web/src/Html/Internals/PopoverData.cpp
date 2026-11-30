@@ -25,7 +25,7 @@
  */
 
 #include "Krystal.Web/Html/Internals/PopoverData.hpp"
-#include "Krystal.Web/Html/CloseWatcher/CloseWatcher.hpp"
+#include "Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcher.hpp"
 
 namespace krys::web::html
 {

@@ -9,7 +9,7 @@ Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and 
 ### [2.3 Common microsyntaxes](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#common-microsyntaxes)
 
 Status: reviewed (2026-11-01)
-> Headings only. The parsers are `Html/MicroParsers/` (`Numbers`, `Dimensions`, `Colors`) and `Platform/DateComponents`.
+> Headings only. The parsers are `Html/Microsyntaxes/` (`Numbers`, `Dimensions`, `Colors`) and `Platform/DateComponents`.
 
 #### [2.3.1 Common parser idioms](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#common-parser-idioms)
 
@@ -90,7 +90,7 @@ Status: reviewed (2026-11-01)
 ##### [2.3.4.3 Floating-point numbers](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#floating-point-numbers)
 
 Status: reviewed (2026-11-01)
-> `Numbers::ParseFloatingPoint`, rewritten to the steps: it keeps the digits and rounds the exact value once in conversion (`std::from_chars`). `IsValidFloatingPointNumber` and `ParseValidFloatingPoint`; the best representation is `SerializeForNumberType(double)` (`Html/Parser/ParserIdioms`).
+> `Numbers::ParseFloatingPoint`, rewritten to the steps: it keeps the digits and rounds the exact value once in conversion (`std::from_chars`). `IsValidFloatingPointNumber` and `ParseValidFloatingPoint`; the best representation is `SerializeForNumberType(double)` (`Html/Microsyntaxes/ParserIdioms`).
 > Fixed: `+-1` and `--1` parsed, values too small for a double were errors rather than zero, negative zero was returned, and `1.e5` was valid. The number input types' own parsers are upstream's (DIFFERENCES.md).
 
 - [x] [valid floating-point number](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#valid-floating-point-number) — A string is a valid floating-point number if it consists of:

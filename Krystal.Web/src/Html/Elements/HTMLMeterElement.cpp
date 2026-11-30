@@ -6,7 +6,7 @@
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDivElement.hpp"
-#include "Krystal.Web/Html/Parser/ParserIdioms.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/ParserIdioms.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderMeter.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"

@@ -6,9 +6,9 @@
 #include "Krystal.Core/Types/BoolOr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Attributes/EventHandlerAttributes.hpp"
 #include "Krystal.Web/Html/Events/ToggleEventTask.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Internals/PopoverData.hpp"
 #include "Krystal.Web/Html/Mixins/HTMLOrSVGOrMathMLElement.hpp"
 

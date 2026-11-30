@@ -3,7 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusOptions.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusOptions.hpp"
 #include <limits>
 
 namespace krys::web
