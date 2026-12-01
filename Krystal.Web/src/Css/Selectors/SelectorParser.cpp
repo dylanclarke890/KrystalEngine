@@ -312,7 +312,7 @@ namespace krys::web::css
                                                         StyleSheetContents *styleSheet,
                                                         NestedContext nestedContext) noexcept
   {
-    InputStream inputStream {CSSOMString(string)};
+    InputStream inputStream {string};
     Tokenizer tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
     return css::ParseSelectorList(tokenizer.Tokens(), context, styleSheet, nestedContext);
@@ -1794,7 +1794,7 @@ namespace krys::web::css
   Pair<bool, Maybe<style::PseudoElementIdentifier>>
     SelectorParser::ParsePseudoElement(CSSOMStringView input, const SelectorParserContext &context) noexcept
   {
-    InputStream inputStream {CSSOMString(input)};
+    InputStream inputStream {input};
     Tokenizer tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
     auto range = tokenizer.Tokens();

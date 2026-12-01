@@ -9,7 +9,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
-#include "Krystal.Web/Dom/Internals/NodeRareData.hpp"
+#include "Krystal.Web/Dom/Nodes/NodeRareData.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Style/Validity.hpp"
@@ -401,24 +401,16 @@ namespace krys::web
     /// @see https://dom.spec.whatwg.org/#dom-node-insertbefore
     ExceptionOr<Node &> InsertBefore(Node &newChild, Node *refChild) noexcept;
 
+    /// @see https://dom.spec.whatwg.org/#dom-node-appendchild
+    ExceptionOr<Node &> AppendChild(Node &newChild) noexcept;
+
     /// @see https://dom.spec.whatwg.org/#dom-node-replacechild
     ExceptionOr<Node &> ReplaceChild(Node &newChild, Node &oldChild) noexcept;
 
     /// @see https://dom.spec.whatwg.org/#dom-node-removechild
     ExceptionOr<Node &> RemoveChild(Node &child) noexcept;
 
-    /// @see https://dom.spec.whatwg.org/#dom-node-appendchild
-    ExceptionOr<Node &> AppendChild(Node &newChild) noexcept;
-
 #pragma endregion
-
-    /// @brief Helper function to get the node document of a node. This is the same as OwnerDocument except it
-    /// always returns the document, even for documents themselves.
-    /// @see https://dom.spec.whatwg.org/#concept-node-document
-    KRYS_NODISCARD Document &NodeDocument() const noexcept
-    {
-      return *_nodeDocument;
-    }
 
 #pragma region Style
 
@@ -590,47 +582,6 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Tree Helpers
-
-    KRYS_NODISCARD uint32 CountChildNodes() const noexcept;
-
-    /// @brief The child at @p index, or null if there are fewer children.
-    KRYS_NODISCARD Node *TraverseToChildAt(uint32 index) const noexcept;
-
-    /// @brief The node's index among its siblings.
-    KRYS_NODISCARD uint32 ComputeNodeIndex() const noexcept;
-
-    /// @see https://dom.spec.whatwg.org/#concept-node-length
-    KRYS_NODISCARD uint32 Length() const noexcept;
-
-    /// @brief The parent, or a shadow root's host.
-    KRYS_NODISCARD ContainerNode *ParentOrShadowHostNode() const noexcept;
-
-    /// @brief The parent, unless it's a shadow root.
-    KRYS_NODISCARD ContainerNode *NonShadowBoundaryParentNode() const noexcept;
-
-    /// @brief The ancestor that's a child of a shadow root, or null outside shadow trees.
-    KRYS_NODISCARD Node *NonBoundaryShadowTreeRootNode() noexcept;
-
-    KRYS_NODISCARD bool IsDescendantOf(const Node *other) const noexcept;
-
-    KRYS_NODISCARD bool IsDescendantOf(const Node &other) const noexcept
-    {
-      return IsDescendantOf(&other);
-    }
-
-    KRYS_NODISCARD bool IsInclusiveDescendantOf(const Node &other) const noexcept
-    {
-      return this == &other || IsDescendantOf(other);
-    }
-
-    KRYS_NODISCARD bool IsShadowIncludingDescendantOf(const Node *other) const noexcept;
-
-    /// @brief The last node in the subtree, in tree order.
-    KRYS_NODISCARD Node *LastDescendant() const noexcept;
-
-#pragma endregion
-
 #pragma region Editing
 
     /// @brief Whether `user-select: all` content counts as editable; it's selected as one unit, so editing
@@ -734,6 +685,14 @@ namespace krys::web
     }
 
 #pragma endregion
+
+    /// @brief Helper function to get the node document of a node. This is the same as OwnerDocument except it
+    /// always returns the document, even for documents themselves.
+    /// @see https://dom.spec.whatwg.org/#concept-node-document
+    KRYS_NODISCARD Document &NodeDocument() const noexcept
+    {
+      return *_nodeDocument;
+    }
 
   protected:
     /// @see https://dom.spec.whatwg.org/#get-the-parent
@@ -994,10 +953,6 @@ namespace krys::web
     /// @brief Marks each composed tree ancestor (and the shadow roots on the way) as having a descendant to
     /// resolve, up to the first that already has one.
     void MarkAncestorsForInvalidatedStyle() noexcept;
-
-#pragma endregion
-
-#pragma region Node Flags
 
 #pragma endregion
 

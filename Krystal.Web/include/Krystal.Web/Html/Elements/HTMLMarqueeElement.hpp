@@ -32,6 +32,8 @@ namespace krys::web
 
     KRYS_NODISCARD static Ref<HTMLMarqueeElement> Create(Document &document) noexcept;
 
+#pragma region HTMLMarqueeElement - https://html.spec.whatwg.org/multipage/obsolete.html#htmlmarqueeelement
+
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-marquee-behavior
     KRYS_NODISCARD DOMString Behavior() const noexcept;
 
@@ -56,23 +58,11 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-marquee-height
     void Height(DOMString value) noexcept;
 
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-marquee-width
-    KRYS_NODISCARD DOMString Width() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-marquee-width
-    void Width(DOMString value) noexcept;
-
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-marquee-hspace
     KRYS_NODISCARD uint32 HSpace() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-marquee-hspace
     void HSpace(uint32 value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-marquee-vspace
-    KRYS_NODISCARD uint32 VSpace() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-marquee-vspace
-    void VSpace(uint32 value) noexcept;
 
     /// @brief The marquee loop count: -1 (the default) loops forever.
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-marquee-loop
@@ -100,6 +90,18 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-marquee-truespeed
     void TrueSpeed(bool value) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-marquee-vspace
+    KRYS_NODISCARD uint32 VSpace() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-marquee-vspace
+    void VSpace(uint32 value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-marquee-width
+    KRYS_NODISCARD DOMString Width() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-marquee-width
+    void Width(DOMString value) noexcept;
+
     /// @brief Turns the marquee on: it moves again, from where it stopped.
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-marquee-start
     void Start() noexcept;
@@ -107,6 +109,8 @@ namespace krys::web
     /// @brief Turns the marquee off: it stops where it is.
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-marquee-stop
     void Stop() noexcept;
+
+#pragma endregion
 
     /// @brief The marquee scroll interval, in milliseconds.
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#marquee-scroll-interval

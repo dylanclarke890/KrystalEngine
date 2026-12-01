@@ -972,10 +972,10 @@ namespace krys::web
           .Direction = keyframeEffectOptions.Direction,
         };
 
-        keyframeEffect->SetComposite(keyframeEffectOptions.Composite);
+        keyframeEffect->SetCompositeWithoutOverridingStyle(keyframeEffectOptions.Composite);
         keyframeEffect->SetIterationComposite(keyframeEffectOptions.IterationComposite);
       }
-      auto updateTimingResult = keyframeEffect->UpdateTiming(document, timing);
+      auto updateTimingResult = keyframeEffect->UpdateTimingWithoutOverridingStyle(document, timing);
       if (updateTimingResult.HasException())
       {
         return updateTimingResult.ReleaseException();
@@ -1356,22 +1356,22 @@ namespace krys::web
     return computedKeyframes;
   }
 
-  ExceptionOr<void> KeyframeEffect::SetBindingsKeyframes(web::Document &document,
-                                                         KeyframesInput keyframesInput) noexcept
+  ExceptionOr<void> KeyframeEffect::SetKeyframes(web::Document &document,
+                                                 KeyframesInput keyframesInput) noexcept
   {
-    auto retVal = SetKeyframes(document, krys::move(keyframesInput));
+    auto retVal = SetKeyframesWithoutOverridingStyle(document, krys::move(keyframesInput));
     if (!retVal.HasException())
     {
       if (RefPtr cssAnimation = ShareRefPtr(DynamicDowncast<CSSAnimation>(Animation())))
       {
-        cssAnimation->EffectKeyframesWereSetUsingBindings();
+        cssAnimation->EffectKeyframesWereSetFromAPI();
       }
     }
     return retVal;
   }
 
-  ExceptionOr<void> KeyframeEffect::SetKeyframes(web::Document &document,
-                                                 KeyframesInput keyframesInput) noexcept
+  ExceptionOr<void> KeyframeEffect::SetKeyframesWithoutOverridingStyle(web::Document &document,
+                                                                       KeyframesInput keyframesInput) noexcept
   {
     auto processKeyframesResult = ProcessKeyframes(document, krys::move(keyframesInput));
     if (!processKeyframesResult.HasException() && Animation())
@@ -1811,7 +1811,7 @@ namespace krys::web
     {
       if (auto *animation = Animation())
       {
-        if (auto *timeline = animation->Timeline())
+        if (auto *timeline = animation->TimelineIgnoringPendingStyle())
         {
           return timeline->IsProgressBased();
         }
@@ -1986,7 +1986,8 @@ namespace krys::web
 
     UpdateBlendingKeyframes(targetStyle, resolutionContext);
 
-    auto computedTiming = GetComputedTiming(UseCachedCurrentTime::Yes, endpointInclusiveActiveInterval);
+    auto computedTiming =
+      GetComputedTimingIgnoringPendingStyle(UseCachedCurrentTime::Yes, endpointInclusiveActiveInterval);
     if (_phaseAtLastApplication != computedTiming.Phase)
     {
       _phaseAtLastApplication = computedTiming.Phase;
@@ -2173,7 +2174,7 @@ namespace krys::web
       return;
     }
 
-    auto computedTiming = GetComputedTiming();
+    auto computedTiming = GetComputedTimingIgnoringPendingStyle();
     if (!computedTiming.Progress)
     {
       return;
@@ -2374,7 +2375,7 @@ namespace krys::web
 
   bool KeyframeEffect::CanBeAccelerated() const noexcept
   {
-    if (!Animation() || !Animation()->Timeline())
+    if (!Animation() || !Animation()->TimelineIgnoringPendingStyle())
     {
       return false;
     }
@@ -2486,7 +2487,7 @@ namespace krys::web
       return;
     }
 
-    auto computedTiming = GetComputedTiming();
+    auto computedTiming = GetComputedTimingIgnoringPendingStyle();
 
     // If we're not already running accelerated, the only thing we're interested in is whether we need to
     // start the animation which we need to do once we're in the active phase. Otherwise, there's no change in
@@ -2494,7 +2495,7 @@ namespace krys::web
     bool isActive = computedTiming.Phase == AnimationEffectPhase::Active;
     if (_runningAccelerated == RunningAccelerated::NotStarted)
     {
-      if (isActive && Animation()->GetPlayState() == WebAnimation::PlayState::Running)
+      if (isActive && Animation()->PlayStateIgnoringPendingStyle() == WebAnimation::PlayState::Running)
       {
         AddPendingAcceleratedAction(AcceleratedAction::Play);
       }
@@ -2508,7 +2509,7 @@ namespace krys::web
       return;
     }
 
-    auto playState = Animation()->GetPlayState();
+    auto playState = Animation()->PlayStateIgnoringPendingStyle();
     // The only thing left to consider is whether we need to pause or resume the animation following a change
     // of play-state.
     if (playState == WebAnimation::PlayState::Paused)
@@ -2746,8 +2747,9 @@ namespace krys::web
     if (IsRunningAccelerated() || IsAboutToRunAccelerated())
     {
       Ref animation = ShareRef(*Animation());
-      bool isFinishingNaturally = animation->HasPendingFinishNotification()
-                                  || animation->GetPlayState() == WebAnimation::PlayState::Finished;
+      bool isFinishingNaturally =
+        animation->HasPendingFinishNotification()
+        || animation->PlayStateIgnoringPendingStyle() == WebAnimation::PlayState::Finished;
 
       _pendingAcceleratedActions.clear();
       _pendingAcceleratedActions.push_back(AcceleratedAction::Stop);
@@ -2787,7 +2789,8 @@ namespace krys::web
   {
     if (_pendingAcceleratedActions.empty())
     {
-      if (!CanBeAccelerated() || GetComputedTiming().Phase != AnimationEffectPhase::Active)
+      if (!CanBeAccelerated()
+          || GetComputedTimingIgnoringPendingStyle().Phase != AnimationEffectPhase::Active)
       {
         return;
       }
@@ -2837,7 +2840,8 @@ namespace krys::web
     {
       // To simplify the code we use a default of 0s for an unresolved current time since for a Stop action
       // that is acceptable.
-      auto currentTime = Animation()->CurrentTime().value_or(WebAnimationTime(Seconds {0}));
+      auto currentTime =
+        Animation()->CurrentTimeIgnoringPendingStyle().value_or(WebAnimationTime(Seconds {0}));
       auto cssNumberishTimeOffset = currentTime - Delay();
       krys_debug_assert(cssNumberishTimeOffset.Time());
       return cssNumberishTimeOffset.Time()->count();
@@ -2893,7 +2897,7 @@ namespace krys::web
         {
           break;
         }
-        auto computedTiming = effect->GetComputedTiming();
+        auto computedTiming = effect->GetComputedTimingIgnoringPendingStyle();
         if (computedTiming.Progress)
         {
           effect->SetAnimatedPropertiesInStyle(*underlyingStyle, computedTiming);
@@ -2924,7 +2928,7 @@ namespace krys::web
         case AcceleratedAction::Pause: renderer->AnimationPaused(timeOffset(), _blendingKeyframes); break;
         case AcceleratedAction::UpdateProperties:
           _runningAccelerated = startAnimation();
-          if (Animation()->GetPlayState() == WebAnimation::PlayState::Paused)
+          if (Animation()->PlayStateIgnoringPendingStyle() == WebAnimation::PlayState::Paused)
           {
             renderer->AnimationPaused(timeOffset(), _blendingKeyframes);
           }
@@ -3252,7 +3256,7 @@ namespace krys::web
     if (timing.Phase == AnimationEffectPhase::Active && Animation() && Is<CSSAnimation>(*Animation())
         && document && document->HasAnimationIterationListener() && !TicksContinuouslyWhileActive())
     {
-      if (auto iterationProgress = GetComputedTiming().SimpleIterationProgress)
+      if (auto iterationProgress = GetComputedTimingIgnoringPendingStyle().SimpleIterationProgress)
       {
         return static_cast<Seconds>(IterationDuration() * (1 - *iterationProgress));
       }
@@ -3272,25 +3276,26 @@ namespace krys::web
     Invalidate();
   }
 
-  krys::CompositeOperation KeyframeEffect::BindingsComposite() const noexcept
+  krys::CompositeOperation KeyframeEffect::Composite() const noexcept
   {
     if (RefPtr styleOriginatedAnimation = ShareRefPtr(DynamicDowncast<StyleOriginatedAnimation>(Animation())))
     {
       styleOriginatedAnimation->FlushPendingStyleChanges();
     }
-    return Composite();
-  }
-
-  void KeyframeEffect::SetBindingsComposite(krys::CompositeOperation compositeOperation) noexcept
-  {
-    SetComposite(compositeOperation);
-    if (RefPtr cssAnimation = ShareRefPtr(DynamicDowncast<CSSAnimation>(Animation())))
-    {
-      cssAnimation->EffectCompositeOperationWasSetUsingBindings();
-    }
+    return CompositeIgnoringPendingStyle();
   }
 
   void KeyframeEffect::SetComposite(krys::CompositeOperation compositeOperation) noexcept
+  {
+    SetCompositeWithoutOverridingStyle(compositeOperation);
+    if (RefPtr cssAnimation = ShareRefPtr(DynamicDowncast<CSSAnimation>(Animation())))
+    {
+      cssAnimation->EffectCompositeOperationWasSetFromAPI();
+    }
+  }
+
+  void
+    KeyframeEffect::SetCompositeWithoutOverridingStyle(krys::CompositeOperation compositeOperation) noexcept
   {
     if (_compositeOperation == compositeOperation)
     {
@@ -3666,7 +3671,8 @@ namespace krys::web
       return nullptr;
     }
 
-    RefPtr viewTimeline = ShareRefPtr(DynamicDowncast<ViewTimeline>(animation->Timeline()));
+    RefPtr viewTimeline =
+      ShareRefPtr(DynamicDowncast<ViewTimeline>(animation->TimelineIgnoringPendingStyle()));
     if (viewTimeline && viewTimeline->CurrentTime())
     {
       return viewTimeline;
@@ -3697,7 +3703,8 @@ namespace krys::web
       return;
     }
 
-    RefPtr viewTimeline = ShareRefPtr(DynamicDowncast<ViewTimeline>(animation->Timeline()));
+    RefPtr viewTimeline =
+      ShareRefPtr(DynamicDowncast<ViewTimeline>(animation->TimelineIgnoringPendingStyle()));
     if (viewTimeline && !viewTimeline->CurrentTime())
     {
       return;

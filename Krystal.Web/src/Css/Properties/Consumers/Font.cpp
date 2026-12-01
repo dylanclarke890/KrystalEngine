@@ -431,7 +431,7 @@ namespace krys::web::css::parse_property
   {
     auto parserContext =
       ParserContext(parserModeOverride ? *parserModeOverride : StrictToParserMode(!document.InQuirksMode()));
-    InputStream inputStream {CSSOMString(string)};
+    InputStream inputStream {string};
     Tokenizer tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
     auto range = tokenizer.Tokens();

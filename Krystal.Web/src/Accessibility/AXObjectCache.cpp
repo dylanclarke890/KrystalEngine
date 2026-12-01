@@ -44,15 +44,16 @@
 #include "Krystal.Web/Accessibility/AXTableColumn.hpp"
 #include "Krystal.Web/Accessibility/AXTableHeaderContainer.hpp"
 #include "Krystal.Web/Accessibility/AXTableHelpers.hpp"
-#include "Krystal.Web/Dom/Algorithms/Iterators/SubtreeRanges.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
+#include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
-#include "Krystal.Web/Html/CustomElement/ElementInternals.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/ElementInternals.hpp"
 #include "Krystal.Web/Html/Elements/HTMLAreaElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDialogElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
@@ -772,9 +773,10 @@ namespace krys::web
         {
           continue;
         }
-        bool focusIsInsideElement = focusedElement && focusedElement->IsInclusiveDescendantOf(*element);
+        bool focusIsInsideElement =
+          focusedElement && dom::TreeQueries::IsInclusiveDescendant(*focusedElement, *element);
         if (modalElementToReturn && foundModalWithFocusInside
-            && (modalElementToReturn->IsDescendantOf(*element) || !focusIsInsideElement))
+            && (dom::TreeQueries::IsDescendant(*modalElementToReturn, *element) || !focusIsInsideElement))
         {
           continue;
         }
@@ -1523,7 +1525,7 @@ namespace krys::web
       {
         object->RecomputeIsIgnoredForDescendants(true);
       }
-      if (_currentModalElement && _currentModalElement->IsDescendantOf(element))
+      if (_currentModalElement && dom::TreeQueries::IsDescendant(*_currentModalElement, element))
       {
         DeferModalChange(*_currentModalElement);
       }
@@ -2734,7 +2736,7 @@ namespace krys::web
       node = ShareRefPtr(dom::TreeQueries::Next(*node, nullptr));
       while (node && !node->Renderer())
       {
-        node = ShareRefPtr(dom::TreeQueries::NextSkippingChildren(*node));
+        node = ShareRefPtr(dom::TreeTraversal::NextSkippingChildren(*node));
       }
       if (!node)
       {
@@ -2753,7 +2755,7 @@ namespace krys::web
     ChildrenChanged(Get(slot));
 
     // Which of a details element's summaries is its summary (the first) can change: their roles depend on it.
-    auto *shadowRoot = dom::TreeQueries::ContainingShadowRoot(slot);
+    auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(slot);
     auto *details = shadowRoot ? shadowRoot->Host() : nullptr;
     if (!details || !IsHTMLElementNamed(*details, u8"details"))
     {
@@ -2960,7 +2962,7 @@ namespace krys::web
         break;
       }
       frame->GetWebClient().PostAccessibilityTextChange(*textChange.Object, textChange.Change,
-                                                          textChange.Offset, textChange.Text);
+                                                        textChange.Offset, textChange.Text);
     }
   }
 

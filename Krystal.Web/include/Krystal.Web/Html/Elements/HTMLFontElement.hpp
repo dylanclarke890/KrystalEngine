@@ -5,13 +5,15 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/obsolete.html#htmlfontelement
+  /// @see https://html.spec.whatwg.org/multipage/obsolete.html#other-elements%2C-attributes-and-apis
   class HTMLFontElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLFontElement);
 
   public:
     HTMLFontElement(Document &document) noexcept;
+
+#pragma region HTMLFontElement - https://html.spec.whatwg.org/multipage/obsolete.html#htmlfontelement
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-font-color
     KRYS_NODISCARD DOMString Color() const noexcept;
@@ -34,6 +36,8 @@ namespace krys::web
     /// @brief The `font-size` keyword for a legacy font size (`1` to `7`, or relative with `+` or `-`).
     /// @see https://html.spec.whatwg.org/multipage/rendering.html#rules-for-parsing-a-legacy-font-size
     KRYS_NODISCARD static Maybe<css::ValueId> CSSValueFromFontSizeNumber(DOMStringView string) noexcept;
+
+#pragma endregion
 
   protected:
     KRYS_NODISCARD bool

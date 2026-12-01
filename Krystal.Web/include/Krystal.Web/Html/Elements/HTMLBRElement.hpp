@@ -4,20 +4,15 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/text-level-semantics.html#htmlbrelement
+  /// @see https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-br-element
   class HTMLBRElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLBRElement);
 
   public:
-    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept final
-    {
-      return false;
-    }
-
     HTMLBRElement(Document &document) noexcept;
 
-#pragma region HTMLBRElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLBRElement-partial
+#pragma region HTMLBRElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLBRElement-partial
 
     /// @see https://html.spec.whatwg.org/#dom-br-compact
     KRYS_NODISCARD DOMString Clear() const noexcept;
@@ -26,6 +21,11 @@ namespace krys::web
     void Clear(DOMString value) noexcept;
 
 #pragma endregion
+
+    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept final
+    {
+      return false;
+    }
 
     KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept final;
 

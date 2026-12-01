@@ -37,6 +37,8 @@ namespace krys::web
     KRYS_NODISCARD static Ref<CommandEvent> Create(const DOMStringAtom &type, const CommandEventInit &init,
                                                    bool isTrusted = false) noexcept;
 
+#pragma region CommandEvent - https://html.spec.whatwg.org/multipage/interaction.html#commandevent
+
     /// @brief The button that invoked the command, retargeted against the current target.
     /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-commandevent-source
     KRYS_NODISCARD Element *Source() const noexcept;
@@ -46,6 +48,8 @@ namespace krys::web
     {
       return _command;
     }
+
+#pragma endregion
 
     KRYS_NODISCARD bool IsCommandEvent() const noexcept final
     {

@@ -24,9 +24,10 @@
  */
 
 #include "Krystal.Web/Dom/Ranges/SimpleRange.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/CharacterData.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include <algorithm>
 #include <limits>
 
@@ -39,7 +40,7 @@ namespace krys::web::dom
     {
       return null;
     }
-    uint64 offset = node.ComputeNodeIndex();
+    uint64 offset = dom::TreeQueries::Index(node);
     return SimpleRange {{ShareRef<Node>(*parent), offset}, {ShareRef<Node>(*parent), offset + 1}};
   }
 
@@ -62,24 +63,26 @@ namespace krys::web::dom
       {
         return range.Start.Container;
       }
-      if (auto *child = range.Start.Container->TraverseToChildAt(static_cast<uint32>(range.Start.Offset)))
+      if (auto *child =
+            dom::TreeTraversal::ChildAt(*range.Start.Container, static_cast<uint32>(range.Start.Offset)))
       {
         return ShareRefPtr(child);
       }
-      return ShareRefPtr(TreeQueries::NextSkippingChildren(*range.Start.Container));
+      return ShareRefPtr(TreeTraversal::NextSkippingChildren(*range.Start.Container));
     }
 
     KRYS_NODISCARD RefPtr<Node> NodePastLastIntersectingNode(const SimpleRange &range) noexcept
     {
       if (Is<CharacterData>(*range.End.Container))
       {
-        return ShareRefPtr(TreeQueries::NextSkippingChildren(*range.End.Container));
+        return ShareRefPtr(TreeTraversal::NextSkippingChildren(*range.End.Container));
       }
-      if (auto *child = range.End.Container->TraverseToChildAt(static_cast<uint32>(range.End.Offset)))
+      if (auto *child =
+            dom::TreeTraversal::ChildAt(*range.End.Container, static_cast<uint32>(range.End.Offset)))
       {
         return ShareRefPtr(child);
       }
-      return ShareRefPtr(TreeQueries::NextSkippingChildren(*range.End.Container));
+      return ShareRefPtr(TreeTraversal::NextSkippingChildren(*range.End.Container));
     }
 
     KRYS_NODISCARD RefPtr<Node>
@@ -89,7 +92,8 @@ namespace krys::web::dom
       {
         return range.Start.Container;
       }
-      if (auto *child = range.Start.Container->TraverseToChildAt(static_cast<uint32>(range.Start.Offset)))
+      if (auto *child =
+            dom::TreeTraversal::ChildAt(*range.Start.Container, static_cast<uint32>(range.Start.Offset)))
       {
         return ShareRefPtr(child);
       }
@@ -97,7 +101,7 @@ namespace krys::web::dom
       {
         return range.Start.Container;
       }
-      return ShareRefPtr(TreeQueries::NextSkippingChildren(*range.Start.Container));
+      return ShareRefPtr(TreeTraversal::NextSkippingChildren(*range.Start.Container));
     }
   }
 
@@ -125,7 +129,7 @@ namespace krys::web::dom
   {
     krys_debug_assert(_node);
     _node =
-      _node->Contains(_pastLastNode.get()) ? nullptr : ShareRefPtr(TreeQueries::NextSkippingChildren(*_node));
+      _node->Contains(_pastLastNode.get()) ? nullptr : ShareRefPtr(TreeTraversal::NextSkippingChildren(*_node));
     EnforceEndInvariant();
   }
 

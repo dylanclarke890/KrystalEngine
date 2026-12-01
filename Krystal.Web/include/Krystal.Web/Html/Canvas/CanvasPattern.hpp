@@ -41,7 +41,7 @@ namespace krys::web
 namespace krys::web::html
 {
   /// @brief An image a 2D context fills or strokes with, repeated.
-  /// @see https://html.spec.whatwg.org/multipage/canvas.html#canvaspattern
+  /// @see https://html.spec.whatwg.org/multipage/canvas.html#2dcontext
   class CanvasPattern : public RefCounted<CanvasPattern>
   {
   private:
@@ -51,6 +51,13 @@ namespace krys::web::html
     KRYS_NODISCARD static Ref<CanvasPattern> Create(SourceImage &&, bool repeatX, bool repeatY) noexcept;
 
     ~CanvasPattern() noexcept;
+
+#pragma region CanvasPattern - https://html.spec.whatwg.org/multipage/canvas.html#canvaspattern
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-canvaspattern-settransform
+    ExceptionOr<void> SetTransform(DOMMatrix2DInit = {}) noexcept;
+
+#pragma endregion
 
     /// @brief Reads @p type as a pattern's repetition (`repeat`, `repeat-x`, `repeat-y` or `no-repeat`; empty
     /// is `repeat`).
@@ -66,9 +73,6 @@ namespace krys::web::html
     {
       return *_pattern;
     }
-
-    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-canvaspattern-settransform
-    ExceptionOr<void> SetTransform(DOMMatrix2DInit = {}) noexcept;
 
   private:
     CanvasPattern(SourceImage &&, bool repeatX, bool repeatY) noexcept;

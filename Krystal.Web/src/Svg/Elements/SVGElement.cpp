@@ -28,12 +28,13 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderAncestorIterator.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -117,8 +118,8 @@ namespace krys::web
       // children, so an element can be destroyed while its descendants still reference it (an animation
       // element's target is its parent by default); their references are dropped.
       auto referencingElements = CopyToRefs(_svgRareData->TakeReferencingElements());
-      krys_assert(std::ranges::all_of(referencingElements,
-                                      [&](const auto &element) { return element->IsDescendantOf(*this); }));
+      krys_assert(std::ranges::all_of(referencingElements, [&](const auto &element)
+                                      { return dom::TreeQueries::IsDescendant(*element, *this); }));
       for (auto &instance : Instances())
       {
         instance->_svgRareData->SetCorrespondingElement(nullptr);
@@ -204,7 +205,7 @@ namespace krys::web
     }
 
     // If we're inside the shadow tree of a <use> element, we're always an inner <svg> element.
-    if (IsInShadowTree() && DynamicDowncastSVG<SVGUseElement>(dom::TreeQueries::ShadowHost(*this)))
+    if (IsInShadowTree() && DynamicDowncastSVG<SVGUseElement>(dom::TreeTraversal::ShadowHost(*this)))
     {
       return false;
     }
@@ -295,7 +296,7 @@ namespace krys::web
         return svg;
       }
 
-      node = node->ParentOrShadowHostNode();
+      node = dom::TreeTraversal::ParentOrShadowHostNode(*node);
     }
 
     return nullptr;
@@ -318,7 +319,7 @@ namespace krys::web
         return DynamicDowncast<SVGElement>(node);
       }
 
-      node = node->ParentOrShadowHostNode();
+      node = dom::TreeTraversal::ParentOrShadowHostNode(*node);
     }
 
     return nullptr;
@@ -404,7 +405,7 @@ namespace krys::web
 
   SVGUseElement *SVGElement::CorrespondingUseElement() const noexcept
   {
-    auto *root = dom::TreeQueries::ContainingShadowRoot(*this);
+    auto *root = dom::TreeTraversal::ContainingShadowRoot(*this);
     if (!root)
     {
       return nullptr;
@@ -607,7 +608,7 @@ namespace krys::web
     }
 
     const RenderStyle *parentStyle = nullptr;
-    if (RefPtr parent = ShareRefPtr(dom::TreeQueries::ParentOrShadowHostElement(*this)))
+    if (RefPtr parent = ShareRefPtr(dom::TreeTraversal::ParentOrShadowHostElement(*this)))
     {
       if (auto *renderer = parent->Renderer())
       {
@@ -830,8 +831,8 @@ namespace krys::web
 
     switch (svgChild->TagQualifiedName().TagName())
     {
-      case html::TagName::textPath:
-      case html::TagName::tspan:
+      case TagName::textPath:
+      case TagName::tspan:
       {
         return false;
       }
@@ -850,7 +851,7 @@ namespace krys::web
     // Spec: SVG allows inclusion of elements from foreign namespaces anywhere
     // with the SVG content. In general, the SVG user agent will include the unknown
     // elements in the DOM but will otherwise ignore unknown elements.
-    auto *parent = dom::TreeQueries::ParentOrShadowHostElement(*this);
+    auto *parent = dom::TreeTraversal::ParentOrShadowHostElement(*this);
     if (!parent || Is<SVGElement>(*parent))
     {
       return StyledElement::RendererIsNeeded(style);
@@ -1020,7 +1021,7 @@ namespace krys::web
   {
     StyledElement::DidAddEventListener(listener);
 
-    if (dom::TreeQueries::ContainingShadowRoot(*this))
+    if (dom::TreeTraversal::ContainingShadowRoot(*this))
     {
       return;
     }
@@ -1042,7 +1043,7 @@ namespace krys::web
   {
     StyledElement::DidRemoveEventListener(listener);
 
-    if (dom::TreeQueries::ContainingShadowRoot(*this))
+    if (dom::TreeTraversal::ContainingShadowRoot(*this))
     {
       return;
     }

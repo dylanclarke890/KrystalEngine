@@ -37,7 +37,7 @@ namespace krys::web
                  DOMString systemId = {}) noexcept;
 
   public:
-#pragma region DocumentType
+#pragma region DocumentType - https://dom.spec.whatwg.org/#documenttype
 
     /// @see https://dom.spec.whatwg.org/#dom-documenttype-name
     KRYS_NODISCARD const DOMString &Name() const noexcept
@@ -59,7 +59,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Node
+#pragma region Node - https://dom.spec.whatwg.org/#node
 
     /// @see https://dom.spec.whatwg.org/#dom-node-nodename
     KRYS_NODISCARD DOMString NodeName() const noexcept final

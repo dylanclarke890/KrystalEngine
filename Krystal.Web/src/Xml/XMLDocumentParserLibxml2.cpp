@@ -2,20 +2,20 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Dom/Algorithms/ElementAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/MutationAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/NameValidation.hpp"
-#include "Krystal.Web/Dom/Internals/ElementFactory.hpp"
+#include "Krystal.Web/Dom/Internals/NameValidation.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/CDATASection.hpp"
 #include "Krystal.Web/Dom/Nodes/Comment.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentType.hpp"
 #include "Krystal.Web/Dom/Nodes/DOMImplementation.hpp"
+#include "Krystal.Web/Dom/Nodes/ElementFactory.hpp"
 #include "Krystal.Web/Dom/Nodes/ProcessingInstruction.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
-#include "Krystal.Web/Html/Algorithms/CustomElementAlgorithms.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementAlgorithms.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTemplateElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Parser/CharacterReference.hpp"
@@ -85,7 +85,8 @@ namespace krys::web::xml
 
     int MatchFunc(const char *) noexcept
     {
-      // Only loads asked for while Krystal.Web's parser runs, so an application's own use of libxml2 is left alone.
+      // Only loads asked for while Krystal.Web's parser runs, so an application's own use of libxml2 is left
+      // alone.
       return XMLDocumentParserScope::CurrentCachedResourceLoader() ? 1 : 0;
     }
 

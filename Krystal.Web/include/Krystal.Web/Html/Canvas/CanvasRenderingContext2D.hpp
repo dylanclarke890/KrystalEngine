@@ -44,7 +44,7 @@ namespace krys::web::html
   class Path2D;
 
   /// @brief A `<canvas>`'s 2D context, `GetContext(u8"2d")`.
-  /// @see https://html.spec.whatwg.org/multipage/canvas.html#canvasrenderingcontext2d
+  /// @see https://html.spec.whatwg.org/multipage/canvas.html#2dcontext
   class CanvasRenderingContext2D final : public CanvasRenderingContext2DBase
   {
   public:
@@ -56,11 +56,14 @@ namespace krys::web::html
 
     ~CanvasRenderingContext2D() noexcept override;
 
+#pragma region CanvasRenderingContext2D - https://html.spec.whatwg.org/multipage/canvas.html#canvasrenderingcontext2d
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-canvas
     KRYS_NODISCARD HTMLCanvasElement &Canvas() const noexcept;
 
-    /// @brief Sets the font, a CSS `font` value relative to the canvas's font; ignored if it isn't one.
-    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-font
-    void SetFont(DOMStringView) noexcept;
+#pragma endregion
+
+#pragma region CanvasUserInterface Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvasuserinterface
 
     /// @brief Draws a focus ring along the current path if @p element, which must be the canvas's fallback
     /// content, has the focus.
@@ -69,10 +72,12 @@ namespace krys::web::html
 
     /// @brief Draws a focus ring along @p path if @p element, which must be the canvas's fallback content,
     /// has the focus.
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-drawfocusifneeded
     void DrawFocusIfNeeded(Path2D &path, Element &element) noexcept;
 
-    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-direction
-    KRYS_NODISCARD CanvasDirection GetDirection() const noexcept;
+#pragma endregion
+
+#pragma region CanvasText Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvastext
 
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-filltext
     void FillText(DOMStringView text, double x, double y, Maybe<double> maxWidth = null) noexcept;
@@ -82,6 +87,19 @@ namespace krys::web::html
 
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-measuretext
     KRYS_NODISCARD Ref<TextMetrics> MeasureText(DOMStringView text) noexcept;
+
+#pragma endregion
+
+#pragma region CanvasTextDrawingStyles Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvastextdrawingstyles
+
+    /// @brief Sets the font, a CSS `font` value relative to the canvas's font; ignored if it isn't one.
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-font
+    void SetFont(DOMStringView) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-direction
+    KRYS_NODISCARD CanvasDirection GetDirection() const noexcept;
+
+#pragma endregion
 
   private:
     KRYS_NODISCARD const FontProxy *GetFontProxy() noexcept final;

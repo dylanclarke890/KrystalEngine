@@ -25,18 +25,18 @@
 
 #include "Krystal.Web/Html/Elements/HTMLDialogElement.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorEnums.hpp"
-#include "Krystal.Web/Dom/Algorithms/EventDispatcher.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
+#include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Html/Attributes/EnumeratedAttributes.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/CloseWatcher/CloseWatcher.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLButtonElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Events/ToggleEvent.hpp"
+#include "Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcher.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
 
 namespace krys::web
@@ -144,6 +144,37 @@ namespace krys::web
   {
     html::CEReactionsScope ceReactions;
     CloseTheDialog(krys::move(returnValue), nullptr);
+  }
+
+  // https://html.spec.whatwg.org/multipage/interactive-elements.html#dialog-request-close
+  void HTMLDialogElement::RequestCloseTheDialog(Maybe<DOMString> returnValue, Element *source) noexcept
+  {
+    // 1. If subject does not have an open attribute, then return.
+    // 2. If subject is not connected or subject's node document is not fully active, then return.
+    // 3. Assert: subject's close watcher is not null.
+    // (Null in a document without a window, which has no close watchers.)
+    if (!Open() || !IsConnected() || !NodeDocument().IsFullyActive() || !_closeWatcher)
+    {
+      return;
+    }
+
+    Ref<HTMLDialogElement> protectedThis = ShareRef(*this);
+    Ref<html::CloseWatcher> closeWatcher = ShareRef(*_closeWatcher);
+
+    // 4. Set subject's enable close watcher for request close to true.
+    _enableCloseWatcherForRequestClose = true;
+
+    // 5. Set subject's request close return value to returnValue.
+    _requestCloseReturnValue = krys::move(returnValue);
+
+    // 6. Set subject's request close source element to source.
+    _requestCloseSourceElement = CreateWeakPtr(source);
+
+    // 7. Request to close subject's close watcher with false.
+    (void)closeWatcher->RequestToClose(false);
+
+    // 8. Set subject's enable close watcher for request close to false.
+    _enableCloseWatcherForRequestClose = false;
   }
 
   // https://html.spec.whatwg.org/multipage/interactive-elements.html#dom-dialog-requestclose
@@ -336,35 +367,55 @@ namespace krys::web
                                          });
   }
 
-  // https://html.spec.whatwg.org/multipage/interactive-elements.html#dialog-request-close
-  void HTMLDialogElement::RequestCloseTheDialog(Maybe<DOMString> returnValue, Element *source) noexcept
+  // https://html.spec.whatwg.org/multipage/interactive-elements.html#dialog-focusing-steps
+  void HTMLDialogElement::RunFocusingSteps() noexcept
   {
-    // 1. If subject does not have an open attribute, then return.
-    // 2. If subject is not connected or subject's node document is not fully active, then return.
-    // 3. Assert: subject's close watcher is not null.
-    // (Null in a document without a window, which has no close watchers.)
-    if (!Open() || !IsConnected() || !NodeDocument().IsFullyActive() || !_closeWatcher)
+    // 1. FIXME: If the allow focus steps given subject's node document return false, then return, with
+    //    permissions policy.
+
+    // 2. Let control be null.
+    // 3. If subject has the autofocus attribute, then set control to subject.
+    // 4. If control is null, then set control to the focus delegate of subject.
+    // 5. If control is null, then set control to subject.
+    RefPtr<Node> control;
+    if (HasAttribute(u8"autofocus"))
+    {
+      control = ShareRefPtr<Node>(this);
+    }
+    if (!control)
+    {
+      control = ShareRefPtr(html::FocusAlgorithms::FocusDelegate(*this));
+    }
+    if (!control)
+    {
+      control = ShareRefPtr<Node>(this);
+    }
+
+    Ref<Document> controlDocument = ShareRef(control->NodeDocument());
+    if (!controlDocument->Frame())
     {
       return;
     }
 
-    Ref<HTMLDialogElement> protectedThis = ShareRef(*this);
-    Ref<html::CloseWatcher> closeWatcher = ShareRef(*_closeWatcher);
+    // 6. Run the focusing steps for control.
+    // (A modal dialog that can't focus it moves the focus to the viewport.)
+    auto *controlElement = DynamicDowncast<Element>(*control);
+    if (controlElement && html::FocusAlgorithms::IsFocusableArea(*controlElement))
+    {
+      html::FocusAlgorithms::FocusingSteps(*controlElement);
+    }
+    else if (IsModal())
+    {
+      html::FocusAlgorithms::FocusingSteps(NodeDocument());
+    }
 
-    // 4. Set subject's enable close watcher for request close to true.
-    _enableCloseWatcherForRequestClose = true;
-
-    // 5. Set subject's request close return value to returnValue.
-    _requestCloseReturnValue = krys::move(returnValue);
-
-    // 6. Set subject's request close source element to source.
-    _requestCloseSourceElement = CreateWeakPtr(source);
-
-    // 7. Request to close subject's close watcher with false.
-    (void)closeWatcher->RequestToClose(false);
-
-    // 8. Set subject's enable close watcher for request close to false.
-    _enableCloseWatcherForRequestClose = false;
+    // 7. Let topDocument be control's node navigable's top-level traversable's active document.
+    // 8. If control's node document's origin is not the same as the origin of topDocument, then return.
+    // (There are no subframes.)
+    // 9. Empty topDocument's autofocus candidates.
+    // 10. Set topDocument's autofocus processed flag to true.
+    controlDocument->AutofocusCandidates().clear();
+    controlDocument->SetAutofocusProcessed();
   }
 
   // https://html.spec.whatwg.org/multipage/form-elements.html#is-valid-command-steps
@@ -422,57 +473,6 @@ namespace krys::web
     }
 
     return false;
-  }
-
-  // https://html.spec.whatwg.org/multipage/interactive-elements.html#dialog-focusing-steps
-  void HTMLDialogElement::RunFocusingSteps() noexcept
-  {
-    // 1. FIXME: If the allow focus steps given subject's node document return false, then return, with
-    //    permissions policy.
-
-    // 2. Let control be null.
-    // 3. If subject has the autofocus attribute, then set control to subject.
-    // 4. If control is null, then set control to the focus delegate of subject.
-    // 5. If control is null, then set control to subject.
-    RefPtr<Node> control;
-    if (HasAttribute(u8"autofocus"))
-    {
-      control = ShareRefPtr<Node>(this);
-    }
-    if (!control)
-    {
-      control = ShareRefPtr(html::FocusAlgorithms::FocusDelegate(*this));
-    }
-    if (!control)
-    {
-      control = ShareRefPtr<Node>(this);
-    }
-
-    Ref<Document> controlDocument = ShareRef(control->NodeDocument());
-    if (!controlDocument->Frame())
-    {
-      return;
-    }
-
-    // 6. Run the focusing steps for control.
-    // (A modal dialog that can't focus it moves the focus to the viewport.)
-    auto *controlElement = DynamicDowncast<Element>(*control);
-    if (controlElement && html::FocusAlgorithms::IsFocusableArea(*controlElement))
-    {
-      html::FocusAlgorithms::FocusingSteps(*controlElement);
-    }
-    else if (IsModal())
-    {
-      html::FocusAlgorithms::FocusingSteps(NodeDocument());
-    }
-
-    // 7. Let topDocument be control's node navigable's top-level traversable's active document.
-    // 8. If control's node document's origin is not the same as the origin of topDocument, then return.
-    // (There are no subframes.)
-    // 9. Empty topDocument's autofocus candidates.
-    // 10. Set topDocument's autofocus processed flag to true.
-    controlDocument->AutofocusCandidates().clear();
-    controlDocument->SetAutofocusProcessed();
   }
 
   void HTMLDialogElement::OnInsert() noexcept

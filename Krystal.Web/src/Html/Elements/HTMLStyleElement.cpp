@@ -4,14 +4,14 @@
 #include "Krystal.Web/Css/Queries/MediaQuery.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
-#include "Krystal.Web/Dom/Algorithms/ElementAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/EventDispatcher.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
+#include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Html/Algorithms/RenderBlocking.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
+#include "Krystal.Web/Html/Documents/RenderBlocking.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Style/ResolveForDocument.hpp"
@@ -74,7 +74,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLStyleElement Obsolete members
+#pragma region HTMLStyleElement (Obsolete methods)
 
   DOMString HTMLStyleElement::Type() const noexcept
   {
@@ -88,7 +88,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region LinkStyle
+#pragma region LinkStyle Mixin
 
   CSSStyleSheet *HTMLStyleElement::Sheet() const noexcept
   {
@@ -96,8 +96,6 @@ namespace krys::web
   }
 
 #pragma endregion
-
-#pragma region Extension Hooks
 
   void HTMLStyleElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
                                             Maybe<DOMStringView> value,
@@ -196,39 +194,6 @@ namespace krys::web
     HTMLElement::FinishParsingChildren();
   }
 
-#pragma endregion
-
-#pragma region Style Sheet Owner
-
-  bool HTMLStyleElement::SheetLoaded() noexcept
-  {
-    return _styleSheetOwner.SheetLoaded(*this);
-  }
-
-  void HTMLStyleElement::NotifyLoadedSheetAndAllCriticalSubresources(bool errorOccurred) noexcept
-  {
-    // Once the attempts to obtain the style sheet's critical subresources, if any, are complete, or, if the
-    // style sheet has no critical subresources, once the style sheet has been parsed and processed:
-    // https://html.spec.whatwg.org/multipage/semantics.html#update-a-style-block
-    // 1. Let element be the style element associated with the style sheet in question.
-    // 2. Let success be true.
-    // 3. If the attempts to obtain any of the style sheet's critical subresources failed for any reason, set
-    //    success to false.
-    const bool success = !errorOccurred;
-
-    // 4. Queue an element task on the networking task source given element and the following steps:
-    // 4a. If success is true, fire an event named load at element.
-    // 4b. Otherwise, fire an event named error at element.
-    // 4c. If element contributes a script-blocking style sheet: (Skipped: nothing waits for scripts.)
-    // 4d. Unblock rendering on element.
-    // (Done now rather than in the task, so a sheet with nothing to load, which is processed as it's
-    // parsed, never holds rendering back; see DIFFERENCES.md.)
-    UnblockRendering();
-    html::EventLoop::Current().QueueTask(
-      html::TaskSource::Networking, NodeDocument(), [element = ShareRef(*this), success]
-      { dom::EventDispatcher::FireEvent(success ? event_names::Load : event_names::Error, *element); });
-  }
-
   // https://html.spec.whatwg.org/multipage/urls-and-fetching.html#potentially-render-blocking
   void HTMLStyleElement::PotentiallyBlockRendering(const css::mq::MediaQueryList &mediaQueries) noexcept
   {
@@ -271,10 +236,37 @@ namespace krys::web
     }
   }
 
+  bool HTMLStyleElement::SheetLoaded() noexcept
+  {
+    return _styleSheetOwner.SheetLoaded(*this);
+  }
+
+  void HTMLStyleElement::NotifyLoadedSheetAndAllCriticalSubresources(bool errorOccurred) noexcept
+  {
+    // Once the attempts to obtain the style sheet's critical subresources, if any, are complete, or, if the
+    // style sheet has no critical subresources, once the style sheet has been parsed and processed:
+    // https://html.spec.whatwg.org/multipage/semantics.html#update-a-style-block
+    // 1. Let element be the style element associated with the style sheet in question.
+    // 2. Let success be true.
+    // 3. If the attempts to obtain any of the style sheet's critical subresources failed for any reason, set
+    //    success to false.
+    const bool success = !errorOccurred;
+
+    // 4. Queue an element task on the networking task source given element and the following steps:
+    // 4a. If success is true, fire an event named load at element.
+    // 4b. Otherwise, fire an event named error at element.
+    // 4c. If element contributes a script-blocking style sheet: (Skipped: nothing waits for scripts.)
+    // 4d. Unblock rendering on element.
+    // (Done now rather than in the task, so a sheet with nothing to load, which is processed as it's
+    // parsed, never holds rendering back; see DIFFERENCES.md.)
+    UnblockRendering();
+    html::EventLoop::Current().QueueTask(
+      html::TaskSource::Networking, NodeDocument(), [element = ShareRef(*this), success]
+      { dom::EventDispatcher::FireEvent(success ? event_names::Load : event_names::Error, *element); });
+  }
+
   void HTMLStyleElement::StartLoadingDynamicSheet() noexcept
   {
     _styleSheetOwner.StartLoadingDynamicSheet(*this);
   }
-
-#pragma endregion
 }

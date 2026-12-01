@@ -16,20 +16,20 @@
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
-#include "Krystal.Web/Events/Pointer/MouseEvent.hpp"
-#include "Krystal.Web/Html/Algorithms/RenderBlocking.hpp"
+#include "Krystal.Web/Html/Documents/DocumentVisibilityState.hpp"
+#include "Krystal.Web/Html/Documents/RenderBlocking.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
-#include "Krystal.Web/Html/Types/DocumentVisibilityState.hpp"
 #include "Krystal.Web/Html/Window.hpp"
-#include "Krystal.Web/Input/EventHandler.hpp"
-#include "Krystal.Web/Input/PlatformKeyboardEvent.hpp"
-#include "Krystal.Web/Input/PlatformMouseEvent.hpp"
+#include "Krystal.Web/Input/Internals/EventHandler.hpp"
+#include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Page/VisualViewport.hpp"
+#include "Krystal.Web/Platform/Events/PlatformKeyboardEvent.hpp"
+#include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Style/Scope/Scope.hpp"
@@ -339,7 +339,7 @@ namespace krys::web::tests
     REQUIRE(html::RenderBlocking::IsRenderBlocked(*document));
 
     uint32 calls = 0;
-    (void)document->RequestAnimationFrame([&](dom::DOMHighResTimeStamp) { ++calls; });
+    (void)document->RequestAnimationFrame([&](DOMHighResTimeStamp) { ++calls; });
     frame->UpdateRendering();
     CHECK(calls == 0);
     // The next rendering update tries again.
@@ -648,14 +648,14 @@ namespace krys::web::tests
     SECTION("A hidden page's animation frame callbacks wait for it to be shown")
     {
       uint32 calls = 0;
-      (void)document.RequestAnimationFrame([&](dom::DOMHighResTimeStamp) { ++calls; });
+      (void)document.RequestAnimationFrame([&](DOMHighResTimeStamp) { ++calls; });
       frame.SetIsVisible(false);
       fixture.Frame(16ms);
       frame.UpdateRendering();
       CHECK(calls == 0);
 
       // A callback asked for while hidden waits too.
-      (void)document.RequestAnimationFrame([&](dom::DOMHighResTimeStamp) { ++calls; });
+      (void)document.RequestAnimationFrame([&](DOMHighResTimeStamp) { ++calls; });
       frame.UpdateRendering();
       CHECK(calls == 0);
 

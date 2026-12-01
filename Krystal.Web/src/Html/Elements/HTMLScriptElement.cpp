@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLScriptElement.hpp"
-#include "Krystal.Web/Dom/Algorithms/ElementAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/NodeAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/TextAlgorithms.hpp"
 #include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/NodeAlgorithms.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/TextAlgorithms.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 
 #include "Krystal.Core/Strings/ASCII.hpp"
@@ -28,14 +28,14 @@ namespace krys::web
     html::Reflect<DOMString>(*this, u8"type", krys::move(value));
   }
 
-  dom::USVString HTMLScriptElement::Src() const noexcept
+  USVString HTMLScriptElement::Src() const noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"src");
+    return html::ReflectUrl<USVString>(*this, u8"src");
   }
 
-  void HTMLScriptElement::Src(dom::USVString value) noexcept
+  void HTMLScriptElement::Src(USVString value) noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"src", krys::move(value));
+    return html::ReflectUrl<USVString>(*this, u8"src", krys::move(value));
   }
 
   bool HTMLScriptElement::NoModule() const noexcept
@@ -87,37 +87,6 @@ namespace krys::web
     }
 
     return *_blocking;
-  }
-
-  void HTMLScriptElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                             Maybe<DOMStringView> value,
-                                             const DOMStringAtom &namespaceURI) noexcept
-  {
-    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI != null)
-    {
-      return;
-    }
-    if (localName == u8"blocking" && _blocking)
-    {
-      _blocking->AssociatedAttributeValueChanged();
-    }
-    // When an async attribute is added to a script element el, the user agent must set el's force async to
-    // false.
-    else if (localName == u8"async" && value && !oldValue)
-    {
-      _forceAsync = false;
-    }
-  }
-
-  // https://html.spec.whatwg.org/#the-script-element:concept-node-clone-ext
-  void HTMLScriptElement::OnClone(Node &copy, bool subtree) noexcept
-  {
-    HTMLElement::OnClone(copy, subtree);
-
-    // The cloning steps for script elements given node, copy, and subtree are to set copy's already started
-    // to node's already started.
-    Downcast<HTMLScriptElement>(copy)._alreadyStarted = _alreadyStarted;
   }
 
   Maybe<DOMString> HTMLScriptElement::CrossOrigin() const noexcept
@@ -189,7 +158,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLScriptElement Obsolete members
+#pragma region HTMLScriptElement (Obsolete methods)
 
   DOMString HTMLScriptElement::Charset() const noexcept
   {
@@ -222,4 +191,35 @@ namespace krys::web
   }
 
 #pragma endregion
+
+  void HTMLScriptElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                             Maybe<DOMStringView> value,
+                                             const DOMStringAtom &namespaceURI) noexcept
+  {
+    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI != null)
+    {
+      return;
+    }
+    if (localName == u8"blocking" && _blocking)
+    {
+      _blocking->AssociatedAttributeValueChanged();
+    }
+    // When an async attribute is added to a script element el, the user agent must set el's force async to
+    // false.
+    else if (localName == u8"async" && value && !oldValue)
+    {
+      _forceAsync = false;
+    }
+  }
+
+  // https://html.spec.whatwg.org/#the-script-element:concept-node-clone-ext
+  void HTMLScriptElement::OnClone(Node &copy, bool subtree) noexcept
+  {
+    HTMLElement::OnClone(copy, subtree);
+
+    // The cloning steps for script elements given node, copy, and subtree are to set copy's already started
+    // to node's already started.
+    Downcast<HTMLScriptElement>(copy)._alreadyStarted = _alreadyStarted;
+  }
 }

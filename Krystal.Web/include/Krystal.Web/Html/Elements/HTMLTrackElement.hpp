@@ -23,7 +23,7 @@ namespace krys::web::html
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/media.html#htmltrackelement
+  /// @see https://html.spec.whatwg.org/multipage/media.html#the-track-element
   class HTMLTrackElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLTrackElement);
@@ -43,10 +43,10 @@ namespace krys::web
     void Kind(DOMString value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/media.html#dom-track-src
-    KRYS_NODISCARD dom::USVString Src() const noexcept;
+    KRYS_NODISCARD USVString Src() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/media.html#dom-track-src
-    void Src(dom::USVString value) noexcept;
+    void Src(USVString value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/media.html#dom-track-srclang
     KRYS_NODISCARD DOMString SrcLang() const noexcept;
@@ -72,10 +72,10 @@ namespace krys::web
       return _readyState;
     }
 
+#pragma endregion
+
     // FIXME: Implement Track().
     // readonly attribute TextTrack track;
-
-#pragma endregion
   };
 }
 

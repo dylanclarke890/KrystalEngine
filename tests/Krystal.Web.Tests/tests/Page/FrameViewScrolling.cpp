@@ -12,19 +12,19 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/TemporarySelectionChange.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
-#include "Krystal.Web/Events/Pointer/WheelEvent.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
-#include "Krystal.Web/Input/EventHandler.hpp"
-#include "Krystal.Web/Input/LegacyKeyCodes.hpp"
-#include "Krystal.Web/Input/PlatformKeyboardEvent.hpp"
-#include "Krystal.Web/Input/PlatformWheelEvent.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
+#include "Krystal.Web/Input/Internals/EventHandler.hpp"
+#include "Krystal.Web/Input/PointerEvents/WheelEvent.hpp"
+#include "Krystal.Web/Input/UIEvents/LegacyKeyCodes.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Platform/Cursor.hpp"
+#include "Krystal.Web/Platform/Events/PlatformKeyboardEvent.hpp"
+#include "Krystal.Web/Platform/Events/PlatformWheelEvent.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarThemeAdwaita.hpp"
@@ -444,7 +444,7 @@ namespace krys::web::tests
     SECTION("focusing")
     {
       // Tab focuses the link, below the view, and scrolls it into view on a zero-delay timer.
-      REQUIRE(html::FocusAlgorithms::SequentialNavigation(*fixture.Document, dom::FocusDirection::Forward));
+      REQUIRE(html::FocusAlgorithms::SequentialNavigation(*fixture.Document, html::FocusDirection::Forward));
       auto &link = fixture.ById(u8"link");
       REQUIRE(fixture.Document->FocusedElement() == &link);
       CHECK(view.GetScrollPosition() == ScrollPosition());

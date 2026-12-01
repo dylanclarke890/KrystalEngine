@@ -1,18 +1,37 @@
 ﻿#include "Krystal.Web/Html/Mixins/HTMLOrSVGOrMathMLElement.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
-#include "Krystal.Web/Dom/Algorithms/ElementAlgorithms.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSummaryElement.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include <string>
 
 namespace krys::web::html::mixins
 {
+#pragma region HTMLOrSVGOrMathMLElement Mixin
+
+  bool HTMLOrSVGOrMathMLElement::Autofocus(const Element &element) noexcept
+  {
+    return element.HasAttribute(u8"autofocus");
+  }
+
+  void HTMLOrSVGOrMathMLElement::Autofocus(Element &element, bool value) noexcept
+  {
+    if (value)
+    {
+      dom::ElementAlgorithms::SetAttributeValue(element, u8"autofocus", u8"");
+    }
+    else
+    {
+      element.RemoveAttribute(u8"autofocus");
+    }
+  }
+
   // https://html.spec.whatwg.org/multipage/interaction.html#dom-tabindex
   int32 HTMLOrSVGOrMathMLElement::TabIndex(const Element &element) noexcept
   {
@@ -66,25 +85,8 @@ namespace krys::web::html::mixins
     dom::ElementAlgorithms::SetAttributeValue(element, u8"tabindex", DOMString(string.begin(), string.end()));
   }
 
-  bool HTMLOrSVGOrMathMLElement::Autofocus(const Element &element) noexcept
-  {
-    return element.HasAttribute(u8"autofocus");
-  }
-
-  void HTMLOrSVGOrMathMLElement::Autofocus(Element &element, bool value) noexcept
-  {
-    if (value)
-    {
-      dom::ElementAlgorithms::SetAttributeValue(element, u8"autofocus", u8"");
-    }
-    else
-    {
-      element.RemoveAttribute(u8"autofocus");
-    }
-  }
-
   // https://html.spec.whatwg.org/multipage/interaction.html#dom-focus
-  void HTMLOrSVGOrMathMLElement::Focus(Element &element, const dom::FocusOptions &options) noexcept
+  void HTMLOrSVGOrMathMLElement::Focus(Element &element, const html::FocusOptions &options) noexcept
   {
     // 1. If the allow focus steps given this's node document return false, then return.
     // https://html.spec.whatwg.org/multipage/interaction.html#allow-focus-steps
@@ -98,19 +100,19 @@ namespace krys::web::html::mixins
     //    agent determines it would be best to do so, then indicate focus.
     // (The heuristic indicates it unless the user's latest focus change was a click.)
     auto withVisibility = options;
-    withVisibility.Trigger = dom::FocusTrigger::Bindings;
+    withVisibility.Trigger = html::FocusTrigger::Bindings;
     if (options.FocusVisible)
     {
       withVisibility.Visibility =
-        *options.FocusVisible ? dom::FocusVisibility::Visible : dom::FocusVisibility::ForceInvisible;
+        *options.FocusVisible ? html::FocusVisibility::Visible : html::FocusVisibility::ForceInvisible;
     }
     else if (element.NodeDocument().WasLastFocusByClick())
     {
-      withVisibility.Visibility = dom::FocusVisibility::Invisible;
+      withVisibility.Visibility = html::FocusVisibility::Invisible;
     }
     else
     {
-      withVisibility.Visibility = dom::FocusVisibility::Visible;
+      withVisibility.Visibility = html::FocusVisibility::Visible;
     }
 
     // 2. Run the focusing steps for this.
@@ -136,4 +138,6 @@ namespace krys::web::html::mixins
   {
     FocusAlgorithms::UnfocusingSteps(element);
   }
+
+#pragma endregion
 }

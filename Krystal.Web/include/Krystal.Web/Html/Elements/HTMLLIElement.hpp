@@ -4,7 +4,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#htmllielement
+  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#the-li-element
   class HTMLLIElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLLIElement);
@@ -22,7 +22,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLLIElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLLIElement-partial
+#pragma region HTMLLIElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLLIElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-li-type
     KRYS_NODISCARD DOMString Type() const noexcept;

@@ -1,24 +1,23 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLEmbedElement.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 
 namespace krys::web
 {
-#pragma region HTMLEmbedElement
-
   HTMLEmbedElement::HTMLEmbedElement(Document &document) noexcept
       : HTMLPlugInElement(document, html::HTMLElementInterface::Embed)
   {
   }
 
-  dom::USVString HTMLEmbedElement::Src() const noexcept
+#pragma region HTMLEmbedElement
+
+  USVString HTMLEmbedElement::Src() const noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"src");
+    return html::ReflectUrl<USVString>(*this, u8"src");
   }
 
-  void HTMLEmbedElement::Src(dom::USVString value) noexcept
+  void HTMLEmbedElement::Src(USVString value) noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"src", krys::move(value));
+    return html::ReflectUrl<USVString>(*this, u8"src", krys::move(value));
   }
 
   DOMString HTMLEmbedElement::Type() const noexcept
@@ -53,7 +52,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLEmbedElement Obsolete members
+#pragma region HTMLEmbedElement (Obsolete methods)
 
   DOMString HTMLEmbedElement::Align() const noexcept
   {
@@ -77,14 +76,11 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
-
   void HTMLEmbedElement::CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                                 const DOMStringAtom &namespaceURI,
                                                                 DOMStringView value,
                                                                 css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLPlugInElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -98,6 +94,4 @@ namespace krys::web
     }
     HTMLPlugInElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

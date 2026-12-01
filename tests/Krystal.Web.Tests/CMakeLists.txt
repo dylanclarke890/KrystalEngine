@@ -61,7 +61,7 @@ target_precompile_headers(Krystal.Web.Tests
     <catch2/catch_test_macros.hpp>
     <catch2/matchers/catch_matchers_floating_point.hpp>
 
-    <Krystal.Web/Dom/Algorithms/Iterators/SubtreeRanges.hpp>
+    <Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp>
     <Krystal.Web/Dom/Nodes/Attr.hpp>
     <Krystal.Web/Dom/Nodes/Document.hpp>
     <Krystal.Web/Dom/Events/EventTarget.hpp>
@@ -136,6 +136,13 @@ set(KRYSTAL_WEB_TESTS_ANIMATION_SOURCES
   tests/Animation/CSSTransition.cpp
   tests/Animation/KeyframeEffect.cpp
   tests/Animation/WebAnimation.cpp
+)
+
+set(KRYSTAL_WEB_TESTS_CLIPBOARDAPI_SOURCES
+  tests/ClipboardApi/Clipboard.cpp
+  tests/ClipboardApi/ClipboardAlgorithms.cpp
+  tests/ClipboardApi/ClipboardChangeEvent.cpp
+  tests/ClipboardApi/ClipboardItem.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_CSS_HEADERS
@@ -377,40 +384,29 @@ set(KRYSTAL_WEB_TESTS_DOM_HEADERS
 )
 
 set(KRYSTAL_WEB_TESTS_DOM_SOURCES
+  tests/Dom/Abort/AbortAlgorithms.cpp
   tests/Dom/Abort/AbortController.cpp
   tests/Dom/Abort/AbortSignal.cpp
-  tests/Dom/Algorithms/AbortAlgorithms.cpp
-  tests/Dom/Algorithms/DocumentAlgorithms.cpp
-  tests/Dom/Algorithms/ElementAlgorithms.cpp
-  tests/Dom/Algorithms/ElementTextDirection.cpp
-  tests/Dom/Algorithms/EventDispatcher.cpp
-  tests/Dom/Algorithms/EventTargetAlgorithms.cpp
-  tests/Dom/Algorithms/IteratorAlgorithms.cpp
-  tests/Dom/Algorithms/Iterators/ComposedTreeIterator.cpp
-  tests/Dom/Algorithms/Iterators/HTMLElementRanges.cpp
-  tests/Dom/Algorithms/LiveRangeUpdater.cpp
-  tests/Dom/Algorithms/Mixins.cpp
-  tests/Dom/Algorithms/MutationAlgorithms.cpp
-  tests/Dom/Algorithms/MutationObserverAlgorithms.cpp
-  tests/Dom/Algorithms/NameValidation.cpp
-  tests/Dom/Algorithms/NodeAlgorithms.cpp
-  tests/Dom/Algorithms/OrderedSet.cpp
-  tests/Dom/Algorithms/SelectorQuery.cpp
-  tests/Dom/Algorithms/SlotAlgorithms.cpp
-  tests/Dom/Algorithms/TextAlgorithms.cpp
-  tests/Dom/Algorithms/TreeQueries.cpp
   tests/Dom/Collections/DOMStringMap.cpp
   tests/Dom/Collections/DOMTokenList.cpp
   tests/Dom/Collections/HTMLCollection.cpp
   tests/Dom/Collections/LiveCollection.cpp
+  tests/Dom/Collections/NamedNodeMap.cpp
   tests/Dom/Collections/NodeList.cpp
   tests/Dom/Events/CustomEvent.cpp
   tests/Dom/Events/Event.cpp
+  tests/Dom/Events/EventDispatcher.cpp
+  tests/Dom/Events/EventFactory.cpp
   tests/Dom/Events/EventListenerHandle.cpp
   tests/Dom/Events/EventTarget.cpp
-  tests/Dom/Internals/ElementFactory.cpp
-  tests/Dom/Internals/EventFactory.cpp
+  tests/Dom/Events/EventTargetAlgorithms.cpp
+  tests/Dom/Events/ScopedEventQueue.cpp
+  tests/Dom/Internals/Iterators/ComposedTreeIterator.cpp
+  tests/Dom/Internals/Iterators/HTMLElementRanges.cpp
+  tests/Dom/Internals/NameValidation.cpp
+  tests/Dom/Internals/OrderedSet.cpp
   tests/Dom/Internals/QualifiedNameCache.cpp
+  tests/Dom/Internals/SelectorQuery.cpp
   tests/Dom/Internals/TreeScopeOrderedMap.cpp
   tests/Dom/Mixins/ChildNode.cpp
   tests/Dom/Mixins/DocumentOrShadowRoot.cpp
@@ -418,6 +414,10 @@ set(KRYSTAL_WEB_TESTS_DOM_SOURCES
   tests/Dom/Mixins/NonElementParentNode.cpp
   tests/Dom/Mixins/ParentNode.cpp
   tests/Dom/Mixins/Slottable.cpp
+  tests/Dom/Nodes/Algorithms/DocumentAlgorithms.cpp
+  tests/Dom/Nodes/Algorithms/ElementAlgorithms.cpp
+  tests/Dom/Nodes/Algorithms/NodeAlgorithms.cpp
+  tests/Dom/Nodes/Algorithms/TextAlgorithms.cpp
   tests/Dom/Nodes/Attr.cpp
   tests/Dom/Nodes/CDATASection.cpp
   tests/Dom/Nodes/CharacterData.cpp
@@ -428,7 +428,7 @@ set(KRYSTAL_WEB_TESTS_DOM_SOURCES
   tests/Dom/Nodes/DocumentType.cpp
   tests/Dom/Nodes/DOMImplementation.cpp
   tests/Dom/Nodes/Element.cpp
-  tests/Dom/Nodes/NamedNodeMap.cpp
+  tests/Dom/Nodes/ElementFactory.cpp
   tests/Dom/Nodes/Node.cpp
   tests/Dom/Nodes/ProcessingInstruction.cpp
   tests/Dom/Nodes/PseudoElement.cpp
@@ -436,14 +436,18 @@ set(KRYSTAL_WEB_TESTS_DOM_SOURCES
   tests/Dom/Nodes/StyledElement.cpp
   tests/Dom/Nodes/Text.cpp
   tests/Dom/MutationObserver/MutationObserver.cpp
+  tests/Dom/MutationObserver/MutationObserverAlgorithms.cpp
   tests/Dom/MutationObserver/MutationRecord.cpp
   tests/Dom/Ranges/AbstractRange.cpp
   tests/Dom/Ranges/BoundaryPoint.cpp
+  tests/Dom/Ranges/LiveRangeUpdater.cpp
   tests/Dom/Ranges/Range.cpp
   tests/Dom/Ranges/SimpleRange.cpp
   tests/Dom/Ranges/StaticRange.cpp
+  tests/Dom/Traversal/IteratorAlgorithms.cpp
   tests/Dom/Traversal/NodeFilter.cpp
   tests/Dom/Traversal/NodeIterator.cpp
+  tests/Dom/Traversal/TreeTraversal.cpp
   tests/Dom/Traversal/TreeWalker.cpp
   tests/Dom/DocumentColorScheme.cpp
   tests/Dom/DocumentSuspension.cpp
@@ -452,6 +456,10 @@ set(KRYSTAL_WEB_TESTS_DOM_SOURCES
   tests/Dom/HTMLInsertionMethods.cpp
   tests/Dom/NodeLifetime.cpp
   tests/Dom/TopLayer.cpp
+  tests/Dom/Trees/MutationAlgorithms.cpp
+  tests/Dom/Trees/SlotAlgorithms.cpp
+  tests/Dom/Trees/TreeQueries.cpp
+  tests/Dom/Types/Promise.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_EDITING_HEADERS
@@ -473,15 +481,11 @@ set(KRYSTAL_WEB_TESTS_EDITING_SOURCES
 )
 
 set(KRYSTAL_WEB_TESTS_EVENTS_SOURCES
-  tests/Events/Pointer/MouseEvent.cpp
-  tests/Events/Pointer/PointerEvent.cpp
-  tests/Events/Pointer/WheelEvent.cpp
-  tests/Events/UI/KeyboardEvent.cpp
-  tests/Events/UI/UIEvent.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_FILEAPI_SOURCES
   tests/FileApi/Blob.cpp
+  tests/FileApi/BlobUrlStore.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_GRAPHICS_HEADERS
@@ -544,21 +548,19 @@ set(KRYSTAL_WEB_TESTS_HTML_HEADERS
 )
 
 set(KRYSTAL_WEB_TESTS_HTML_SOURCES
-  tests/Html/Algorithms/FocusAlgorithms.cpp
-  tests/Html/Algorithms/HyperlinkAlgorithms.cpp
-  tests/Html/Algorithms/RenderBlocking.cpp
   tests/Html/Attributes/EnumeratedAttributes.cpp
   tests/Html/Attributes/ReflectAttribute.cpp
   tests/Html/Attributes/ReflectUrl.cpp
   tests/Html/Canvas/CanvasRenderingContext2D.cpp
   tests/Html/Canvas/Path2D.cpp
-  tests/Html/CloseWatcher/CloseWatcher.cpp
   tests/Html/Collections/RadioNodeList.cpp
-  tests/Html/CustomElement/CustomElementRegistry.cpp
-  tests/Html/CustomElement/ElementInternals.cpp
-  tests/Html/DragAndDrop/DataTransfer.cpp
+  tests/Html/CustomElements/CustomElementRegistry.cpp
+  tests/Html/CustomElements/ElementInternals.cpp
+  tests/Html/Documents/RenderBlocking.cpp
   tests/Html/Events/SimulatedClick.cpp
   tests/Html/Events/ToggleEvent.cpp
+  tests/Html/Elements/Algorithms/ElementTextDirection.cpp
+  tests/Html/Elements/Algorithms/HyperlinkAlgorithms.cpp
   tests/Html/Elements/HTMLAnchorElement.cpp
   tests/Html/Elements/HTMLBaseElement.cpp
   tests/Html/Elements/HTMLButtonElement.cpp
@@ -597,36 +599,40 @@ set(KRYSTAL_WEB_TESTS_HTML_SOURCES
   tests/Html/Elements/HTMLTextAreaElement.cpp
   tests/Html/Elements/HTMLTextFormControlElement.cpp
   tests/Html/Elements/HTMLTrackElement.cpp
+  tests/Html/Elements/PresentationalHints.cpp
+  tests/Html/EventLoop/DocumentTimer.cpp
   tests/Html/EventLoop/EventLoop.cpp
   tests/Html/Forms/Autofill.cpp
   tests/Html/Forms/FormListedElement.cpp
+  tests/Html/Forms/InputTypes/BaseDateAndTimeInputType.cpp
+  tests/Html/Forms/InputTypes/ColorInputType.cpp
+  tests/Html/Forms/InputTypes/FileInputType.cpp
+  tests/Html/Forms/InputTypes/ImageInputType.cpp
+  tests/Html/Forms/InputTypes/NumberInputType.cpp
+  tests/Html/Forms/InputTypes/RadioInputType.cpp
+  tests/Html/Forms/ShadowControlParts/SliderThumbElement.cpp
+  tests/Html/Forms/ShadowControlParts/SpinButtonElement.cpp
   tests/Html/Forms/ValidatedFormListedElement.cpp
   tests/Html/ImageData/ImageData.cpp
   tests/Html/Images/ImageDocument.cpp
   tests/Html/Images/LazyLoadImageObserver.cpp
-  tests/Html/InputTypes/BaseDateAndTimeInputType.cpp
-  tests/Html/InputTypes/ColorInputType.cpp
-  tests/Html/InputTypes/FileInputType.cpp
-  tests/Html/InputTypes/ImageInputType.cpp
-  tests/Html/InputTypes/NumberInputType.cpp
-  tests/Html/InputTypes/RadioInputType.cpp
-  tests/Html/Internals/ScopedEventQueue.cpp
-  tests/Html/Internals/PresentationalHints.cpp
-  tests/Html/Internals/UserActionElementSet.cpp
-  tests/Html/MicroParsers/Dimensions.cpp
-  tests/Html/MicroParsers/Numbers.cpp
+  tests/Html/Images/SrcsetParser.cpp
+  tests/Html/Interaction/CloseWatcher/CloseWatcher.cpp
+  tests/Html/Interaction/DragAndDrop/DataTransfer.cpp
+  tests/Html/Interaction/DragAndDrop/DragController.cpp
+  tests/Html/Interaction/Focus/FocusAlgorithms.cpp
+  tests/Html/Interaction/UserActionElementSet.cpp
+  tests/Html/Microsyntaxes/Colors.cpp
+  tests/Html/Microsyntaxes/Dimensions.cpp
+  tests/Html/Microsyntaxes/Numbers.cpp
   tests/Html/Mixins/UrlDecomposition.cpp
   tests/Html/Parser/CharacterReference.cpp
   tests/Html/Parser/DocumentParser.cpp
   tests/Html/Parser/InputStream.cpp
   tests/Html/Parser/OpenElementStack.cpp
-  tests/Html/Parser/SrcsetParser.cpp
   tests/Html/Parser/Tokenizer.cpp
   tests/Html/Sanitizer/Sanitizer.cpp
-  tests/Html/Shadow/SliderThumbElement.cpp
-  tests/Html/Shadow/SpinButtonElement.cpp
   tests/Html/Popover.cpp
-  tests/Html/Timers/DocumentTimer.cpp
   tests/Html/Window.cpp
 )
 
@@ -640,17 +646,23 @@ set(KRYSTAL_WEB_TESTS_INPUT_HEADERS
 )
 
 set(KRYSTAL_WEB_TESTS_INPUT_SOURCES
-  tests/Input/AccessKeys.cpp
-  tests/Input/EventHandler.cpp
-  tests/Input/MouseSelection.cpp
-  tests/Input/PenAndTouch.cpp
-  tests/Input/PointerCaptureController.cpp
-  tests/Input/PointerLockController.cpp
-  tests/Input/SpatialNavigation.cpp
-  tests/Input/WheelEventDeltaFilter.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_INTERSECTIONOBSERVER_SOURCES
+  tests/Input/Internals/AccessKeys.cpp
+  tests/Input/Internals/EventHandler.cpp
+  tests/Input/Internals/MouseSelection.cpp
+  tests/Input/Internals/PenAndTouch.cpp
+  tests/Input/Internals/ScrollLatchingController.cpp
+  tests/Input/Internals/WheelEventDeltaFilter.cpp
+  tests/Input/PointerEvents/MouseEvent.cpp
+  tests/Input/PointerEvents/PointerCaptureController.cpp
+  tests/Input/PointerEvents/PointerEvent.cpp
+  tests/Input/PointerEvents/WheelEvent.cpp
+  tests/Input/PointerLock/PointerLockController.cpp
+  tests/Input/SpatialNavigation/SpatialNavigation.cpp
+  tests/Input/UIEvents/KeyboardEvent.cpp
+  tests/Input/UIEvents/UIEvent.cpp
   tests/IntersectionObserver/IntersectionObserver.cpp
 )
 
@@ -700,11 +712,8 @@ set(KRYSTAL_WEB_TESTS_MATHML_SOURCES
 )
 
 set(KRYSTAL_WEB_TESTS_PAGE_SOURCES
-  tests/Page/Drag/DragController.cpp
   tests/Page/Scrolling/ScrollAnchoringController.cpp
-  tests/Page/Scrolling/ScrollLatchingController.cpp
   tests/Page/Scrolling/ScrollSnapOffsetsInfo.cpp
-  tests/Page/DOMSelection.cpp
   tests/Page/Frame.cpp
   tests/Page/FrameView.cpp
   tests/Page/FrameViewScrolling.cpp
@@ -818,6 +827,11 @@ set(KRYSTAL_WEB_TESTS_STYLE_HEADERS
   include/Krystal.Web.Tests/Style/BuilderTestUtils.hpp
   include/Krystal.Web.Tests/Style/ResolverTestUtils.hpp
   include/Krystal.Web.Tests/Style/StyleTestUtils.hpp
+)
+
+set(KRYSTAL_WEB_TESTS_SELECTIONAPI_SOURCES
+  tests/SelectionApi/Selection.cpp
+  tests/SelectionApi/SelectionMutations.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
@@ -968,6 +982,7 @@ target_sources(Krystal.Web.Tests
   PRIVATE
     ${KRYSTAL_WEB_TESTS_ACCESSIBILITY_SOURCES}
     ${KRYSTAL_WEB_TESTS_ANIMATION_SOURCES}
+    ${KRYSTAL_WEB_TESTS_CLIPBOARDAPI_SOURCES}
     ${KRYSTAL_WEB_TESTS_CSS_SOURCES}
     ${KRYSTAL_WEB_TESTS_DOM_SOURCES}
     ${KRYSTAL_WEB_TESTS_EDITING_SOURCES}
@@ -984,6 +999,7 @@ target_sources(Krystal.Web.Tests
     ${KRYSTAL_WEB_TESTS_PAGE_SOURCES}
     ${KRYSTAL_WEB_TESTS_PLATFORM_SOURCES}
     ${KRYSTAL_WEB_TESTS_RENDERING_SOURCES}
+    ${KRYSTAL_WEB_TESTS_SELECTIONAPI_SOURCES}
     ${KRYSTAL_WEB_TESTS_STYLE_SOURCES}
     ${KRYSTAL_WEB_TESTS_SVG_SOURCES}
     ${KRYSTAL_WEB_TESTS_TEXT_SOURCES}

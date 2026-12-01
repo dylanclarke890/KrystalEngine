@@ -34,7 +34,7 @@ namespace krys::web::tests
 
     SECTION("the initial timing")
     {
-      auto timing = effect.GetBindingsTiming();
+      auto timing = effect.GetTiming();
       CHECK(std::get<DOMString>(timing.Duration) == u8"auto");
       CHECK(timing.Delay == 0);
       CHECK(timing.EndDelay == 0);
@@ -48,17 +48,17 @@ namespace krys::web::tests
     SECTION("the members given are updated")
     {
       REQUIRE_FALSE(effect
-                      .BindingsUpdateTiming(*fixture.Document,
-                                            OptionalEffectTiming {
-                                              .Duration = Variant<double, DOMString> {2'000.0},
-                                              .Iterations = 3,
-                                              .Delay = 500,
-                                              .Easing = DOMString(u8"ease-in"),
-                                              .Fill = FillMode::Both,
-                                              .Direction = PlaybackDirection::Alternate,
-                                            })
+                      .UpdateTiming(*fixture.Document,
+                                    OptionalEffectTiming {
+                                      .Duration = Variant<double, DOMString> {2'000.0},
+                                      .Iterations = 3,
+                                      .Delay = 500,
+                                      .Easing = DOMString(u8"ease-in"),
+                                      .Fill = FillMode::Both,
+                                      .Direction = PlaybackDirection::Alternate,
+                                    })
                       .HasException());
-      auto timing = effect.GetBindingsTiming();
+      auto timing = effect.GetTiming();
       CHECK(std::get<double>(timing.Duration) == 2'000);
       CHECK(timing.Iterations == 3);
       CHECK(timing.Delay == 500);
@@ -96,7 +96,7 @@ namespace krys::web::tests
       expectTypeError({.Duration = Variant<double, DOMString> {DOMString(u8"lemon")}});
       expectTypeError({.Iterations = 2, .Easing = DOMString(u8"bounce")});
       CHECK(effect.Iterations() == 1);
-      CHECK(Narrow(effect.GetBindingsTiming().Easing) == "linear");
+      CHECK(Narrow(effect.GetTiming().Easing) == "linear");
 
       CHECK(effect.SetIterations(-2).HasException());
       CHECK(effect.SetIterationStart(-2).HasException());
@@ -111,7 +111,7 @@ namespace krys::web::tests
                                       .Easing = DOMString(u8"steps(4)"),
                                     })
                       .HasException());
-      auto computed = effect.GetBindingsComputedTiming();
+      auto computed = effect.GetComputedTiming();
       CHECK(std::get<double>(computed.Duration) == 1'000);
       // `auto` fill computes to `none`.
       CHECK(computed.Fill == FillMode::None);
@@ -138,7 +138,7 @@ namespace krys::web::tests
     fixture.StartAnimations();
     fixture.Frame(250ms);
 
-    auto computed = fixture.Effect->GetBindingsComputedTiming();
+    auto computed = fixture.Effect->GetComputedTiming();
     CHECK(computed.Phase == AnimationEffectPhase::Active);
     REQUIRE(computed.Progress);
     CHECK(*computed.Progress > 0.2);

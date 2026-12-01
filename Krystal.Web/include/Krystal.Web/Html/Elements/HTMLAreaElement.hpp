@@ -13,7 +13,7 @@ namespace krys::web
   class HTMLImageElement;
   class HitTestResult;
 
-  /// @see https://html.spec.whatwg.org/multipage/image-maps.html#htmlareaelement
+  /// @see https://html.spec.whatwg.org/multipage/image-maps.html#the-area-element
   class HTMLAreaElement : public HTMLElement, public html::UrlDecomposition
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLAreaElement);
@@ -39,6 +39,85 @@ namespace krys::web
 
     ~HTMLAreaElement() noexcept override;
 
+#pragma region HTMLAreaElement - https://html.spec.whatwg.org/multipage/image-maps.html#htmlareaelement
+
+    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-alt
+    KRYS_NODISCARD DOMString Alt() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-alt
+    void Alt(DOMString value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-coords
+    KRYS_NODISCARD DOMString Coords() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-coords
+    void Coords(DOMString value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-shape
+    KRYS_NODISCARD DOMString Shape() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-shape
+    void Shape(DOMString value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-download
+    KRYS_NODISCARD DOMString Download() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-download
+    void Download(DOMString value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-ping
+    KRYS_NODISCARD USVString Ping() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-ping
+    void Ping(USVString value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-rel
+    KRYS_NODISCARD DOMString Rel() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-rel
+    void Rel(DOMString value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-rellist
+    KRYS_NODISCARD DOMTokenList &RelList() noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-referrerpolicy
+    KRYS_NODISCARD DOMString ReferrerPolicy() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-referrerpolicy
+    void ReferrerPolicy(DOMString value) noexcept;
+
+#pragma endregion
+
+#pragma region HTMLAreaElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLAreaElement-partial
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-area-nohref
+    KRYS_NODISCARD bool NoHref() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-area-nohref
+    void NoHref(bool value) noexcept;
+
+#pragma endregion
+
+#pragma region HTMLHyperlinkElementUtils Mixin - https://html.spec.whatwg.org/multipage/links.html#htmlhyperlinkelementutils
+
+    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-href
+    KRYS_NODISCARD USVString Href() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-href
+    void Href(USVString value) noexcept;
+
+    /// @brief The `href` stringifier.
+    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-href
+    KRYS_NODISCARD USVString ToString() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/#dom-area-target
+    KRYS_NODISCARD DOMString Target() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/#dom-area-target
+    void Target(DOMString value) noexcept;
+
+#pragma endregion
+
     /// @brief Whether the area is the whole image (`shape=default`).
     KRYS_NODISCARD bool IsDefault() const noexcept
     {
@@ -60,7 +139,7 @@ namespace krys::web
 
     /// @brief Repaints the image, which paints the area's focus ring.
     void SetFocus(bool value,
-                  dom::FocusVisibility visibility = dom::FocusVisibility::Invisible) noexcept override;
+                  html::FocusVisibility visibility = html::FocusVisibility::Invisible) noexcept override;
 
     /// @brief The image, which shows that the area is focused.
     KRYS_NODISCARD RefPtr<Element> FocusAppearanceUpdateTarget() noexcept override;
@@ -71,85 +150,6 @@ namespace krys::web
 
     /// @brief Follows a focused link on Enter (as a simulated click), and on a click of the middle button.
     void DefaultEventHandler(Event &event) noexcept override;
-
-#pragma region HTMLAreaElement - https://html.spec.whatwg.org/multipage/image-maps.html#htmlareaelement
-
-    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-alt
-    KRYS_NODISCARD DOMString Alt() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-alt
-    void Alt(DOMString value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-coords
-    KRYS_NODISCARD DOMString Coords() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-coords
-    void Coords(DOMString value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-shape
-    KRYS_NODISCARD DOMString Shape() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-shape
-    void Shape(DOMString value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/#dom-area-target
-    KRYS_NODISCARD DOMString Target() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/#dom-area-target
-    void Target(DOMString value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-download
-    KRYS_NODISCARD DOMString Download() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-download
-    void Download(DOMString value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-ping
-    KRYS_NODISCARD dom::USVString Ping() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-ping
-    void Ping(dom::USVString value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-rel
-    KRYS_NODISCARD DOMString Rel() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-rel
-    void Rel(DOMString value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-rellist
-    KRYS_NODISCARD DOMTokenList &RelList() noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-referrerpolicy
-    KRYS_NODISCARD DOMString ReferrerPolicy() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#dom-area-referrerpolicy
-    void ReferrerPolicy(DOMString value) noexcept;
-
-#pragma endregion
-
-#pragma region HTMLHyperlinkElementUtils - https://html.spec.whatwg.org/multipage/links.html#htmlhyperlinkelementutils
-
-    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-href
-    KRYS_NODISCARD dom::USVString Href() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-href
-    void Href(dom::USVString value) noexcept;
-
-    /// @brief The `href` stringifier.
-    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-href
-    KRYS_NODISCARD dom::USVString ToString() const noexcept;
-
-#pragma endregion
-
-#pragma region HTMLAreaElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLAreaElement-partial
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-area-nohref
-    KRYS_NODISCARD bool NoHref() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-area-nohref
-    void NoHref(bool value) noexcept;
-
-#pragma endregion
 
   protected:
     void OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,

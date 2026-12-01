@@ -22,7 +22,7 @@
 #include "Krystal.Web/Rendering/FormControls/RenderTextControl.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
-#include "Krystal.Web/Html/Shadow/TextControlInnerElements.hpp"
+#include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControlSingleLine.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"

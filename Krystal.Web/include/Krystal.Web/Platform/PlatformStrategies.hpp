@@ -35,8 +35,8 @@ namespace krys
 namespace krys::web
 {
   class LoaderStrategy;
-  class PasteboardStrategy;
   class PathStrokeStrategy;
+  class SystemClipboard;
 
   /// @brief The strategies the host provides for what Krystal.Web can't do itself.
   /// @note The host owns the strategies; they must outlive their use.
@@ -44,8 +44,8 @@ namespace krys::web
   {
   private:
     LoaderStrategy *_loaderStrategy {nullptr};
-    PasteboardStrategy *_pasteboardStrategy {nullptr};
     PathStrokeStrategy *_pathStrokeStrategy {nullptr};
+    SystemClipboard *_systemClipboard {nullptr};
     WorkQueue *_workQueue {nullptr};
 
   public:
@@ -62,18 +62,6 @@ namespace krys::web
       _loaderStrategy = loaderStrategy;
     }
 
-    /// @brief How the system clipboard is written; null until the host sets one, and then copying does
-    /// nothing.
-    KRYS_NODISCARD PasteboardStrategy *GetPasteboardStrategy() const noexcept
-    {
-      return _pasteboardStrategy;
-    }
-
-    void SetPasteboardStrategy(PasteboardStrategy *pasteboardStrategy) noexcept
-    {
-      _pasteboardStrategy = pasteboardStrategy;
-    }
-
     /// @brief How strokes become geometry; null until the host sets one, and then nothing is inside a stroke
     /// and strokes' bounds are estimated.
     KRYS_NODISCARD PathStrokeStrategy *GetPathStrokeStrategy() const noexcept
@@ -84,6 +72,18 @@ namespace krys::web
     void SetPathStrokeStrategy(PathStrokeStrategy *pathStrokeStrategy) noexcept
     {
       _pathStrokeStrategy = pathStrokeStrategy;
+    }
+
+    /// @brief The system clipboard; null until the host sets one, and then copying does nothing and pasting
+    /// finds it empty.
+    KRYS_NODISCARD SystemClipboard *GetSystemClipboard() const noexcept
+    {
+      return _systemClipboard;
+    }
+
+    void SetSystemClipboard(SystemClipboard *systemClipboard) noexcept
+    {
+      _systemClipboard = systemClipboard;
     }
 
     /// @brief Where work that can run off the main thread goes, its completions posting back to the event

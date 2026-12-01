@@ -23,10 +23,10 @@
  */
 
 #include "Krystal.Web/Style/ContainerQueryEvaluator.hpp"
-#include "Krystal.Web/Dom/Algorithms/SlotAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/SlotAlgorithms.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -179,8 +179,8 @@ namespace krys::web::style
                                      // Names from :host rules are allowed when the candidate is the host
                                      // element.
                                      auto *host = originatingElement
-                                                    ? dom::TreeQueries::ShadowHost(*originatingElement)
-                                                    : dom::TreeQueries::ShadowHost(element);
+                                                    ? dom::TreeTraversal::ShadowHost(*originatingElement)
+                                                    : dom::TreeTraversal::ShadowHost(element);
                                      auto isHost = host == &candidateElement;
                                      if (scopedName.ScopeOrdinal == ScopeOrdinal::Shadow && isHost)
                                      {

@@ -8,6 +8,8 @@ namespace krys::web
   {
   }
 
+#pragma region HTMLParamElement
+
   DOMString HTMLParamElement::Name() const noexcept
   {
     return html::Reflect<DOMString>(*this, u8"name").value_or(u8"");
@@ -47,4 +49,6 @@ namespace krys::web
   {
     html::Reflect<DOMString>(*this, u8"valuetype", krys::move(value));
   }
+
+#pragma endregion
 }

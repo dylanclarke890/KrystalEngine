@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Dom/Mixins/NonElementParentNode.hpp"
-#include "Krystal.Web/Dom/Algorithms/Iterators/SubtreeRanges.hpp"
+#include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -8,6 +8,8 @@
 
 namespace krys::web::dom::mixins
 {
+#pragma region NonElementParentNode Mixin
+
   RefPtr<Element> NonElementParentNode::GetElementById(ContainerNode &node, DOMStringView id) noexcept
   {
     // No element has the empty string as its ID.
@@ -42,4 +44,6 @@ namespace krys::web::dom::mixins
   {
     return GetElementById(const_cast<ContainerNode &>(node), id);
   }
+
+#pragma endregion
 }

@@ -29,12 +29,6 @@
 #include "Krystal.Web/Dom/Collections/LiveNodeList.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 
-namespace krys::web
-{
-  class ContainerNode;
-  class Element;
-}
-
 namespace krys::web::html
 {
   /// @brief Which of a form's elements a RadioNodeList holds.
@@ -43,28 +37,39 @@ namespace krys::web::html
     ListedElements,
     Images,
   };
+}
+
+namespace krys::web
+{
+  class ContainerNode;
+  class Element;
 
   /// @brief The listed elements of a form with an ID or name, as its named getter returns them when there are
   /// several.
-  /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#radionodelist
+  /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#the-htmlformcontrolscollection-interface
   class RadioNodeList final : public LiveNodeList
   {
   private:
     Ref<ContainerNode> _ownerNode;
     DOMString _name;
-    RadioNodeListCandidates _candidates;
+    html::RadioNodeListCandidates _candidates;
 
   public:
-    RadioNodeList(ContainerNode &ownerNode, DOMStringView name,
-                  RadioNodeListCandidates candidates = RadioNodeListCandidates::ListedElements) noexcept;
+    RadioNodeList(
+      ContainerNode &ownerNode, DOMStringView name,
+      html::RadioNodeListCandidates candidates = html::RadioNodeListCandidates::ListedElements) noexcept;
 
     ~RadioNodeList() noexcept override;
+
+#pragma region RadioNodeList - https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#radionodelist
 
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#dom-radionodelist-value
     KRYS_NODISCARD DOMString Value() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#dom-radionodelist-value
     void SetValue(DOMStringView value) noexcept;
+
+#pragma endregion
 
     KRYS_NODISCARD bool ElementMatches(const Element &element) const noexcept;
   };

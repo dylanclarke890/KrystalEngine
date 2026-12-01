@@ -27,6 +27,7 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Style/Invalidation/InvalidationFunctions.hpp"
 
@@ -131,7 +132,7 @@ namespace krys::web::style
 
     collect(_element->StyleResolver().RuleSets());
 
-    if (auto *shadowRoot = dom::TreeQueries::GetShadowRoot(*_element))
+    if (auto *shadowRoot = dom::TreeTraversal::GetShadowRoot(*_element))
     {
       collect(shadowRoot->StyleScope().GetResolver().RuleSets(), MatchElement::Host);
     }

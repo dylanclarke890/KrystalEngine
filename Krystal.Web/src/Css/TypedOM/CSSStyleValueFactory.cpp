@@ -151,7 +151,7 @@ namespace krys::web
 
     KRYS_NODISCARD Ref<CSSUnparsedValue> ExtractCustomValues(CSSOMStringView cssText) noexcept
     {
-      css::InputStream input {CSSOMString(cssText)};
+      css::InputStream input {cssText};
       css::Tokenizer tokenizer(input);
       std::ignore = tokenizer.PumpTokenizer();
       return CSSUnparsedValue::Create(tokenizer.Tokens());
@@ -166,7 +166,7 @@ namespace krys::web
       return nullptr;
     }
 
-    css::InputStream input {CSSOMString(serialisation)};
+    css::InputStream input {serialisation};
     css::Tokenizer tokenizer(input);
     std::ignore = tokenizer.PumpTokenizer();
     if (serialisation.contains(u8"var("))

@@ -64,7 +64,7 @@ namespace krys::web
     // canceled using the Web Animations API and it should be disassociated from its owner element. From this
     // point on, this animation is like any other animation and should not appear in the maps containing
     // running CSS Transitions and CSS Animations for a given element.
-    if (wasRelevant && GetPlayState() == WebAnimation::PlayState::Idle)
+    if (wasRelevant && PlayStateIgnoringPendingStyle() == WebAnimation::PlayState::Idle)
     {
       DisassociateFromOwningElement();
     }
@@ -78,7 +78,7 @@ namespace krys::web
     // added to the global animation list when they are created. Instead, these animations are appended to the
     // global animation list at the first moment when they transition out of the idle play state after being
     // disassociated from their owning element.
-    return !_owningElement && GetPlayState() != WebAnimation::PlayState::Idle;
+    return !_owningElement && PlayStateIgnoringPendingStyle() != WebAnimation::PlayState::Idle;
   }
 
   void StyleOriginatedAnimation::DisassociateFromOwningElement() noexcept
@@ -105,17 +105,18 @@ namespace krys::web
     krys_debug_assert(_owningElement);
 
     Ref effect = KeyframeEffect::Create(*_owningElement, _owningPseudoElementIdentifier);
-    SetEffect(effect);
-    SetTimeline(ShareRefPtr<AnimationTimeline>(&_owningElement->NodeDocument().Timeline()));
+    SetEffectWithoutOverridingStyle(effect);
+    SetTimelineWithoutOverridingStyle(
+      ShareRefPtr<AnimationTimeline>(&_owningElement->NodeDocument().Timeline()));
     effect->ComputeStyleOriginatedAnimationBlendingKeyframes(oldStyle, newStyle, resolutionContext);
     SyncPropertiesWithBackingAnimation();
     if (BackingAnimationPlayState() == AnimationPlayState::Running)
     {
-      (void)Play();
+      (void)PlayWithoutOverridingStyle();
     }
     else
     {
-      (void)Pause();
+      (void)PauseWithoutOverridingStyle();
     }
 
     UnsuspendEffectInvalidation();
@@ -125,59 +126,58 @@ namespace krys::web
   {
   }
 
-  Maybe<WebAnimationTime> StyleOriginatedAnimation::BindingsStartTime() const noexcept
+  Maybe<WebAnimationTime> StyleOriginatedAnimation::StartTime() const noexcept
   {
     FlushPendingStyleChanges();
-    return WebAnimation::BindingsStartTime();
+    return WebAnimation::StartTime();
   }
 
-  Maybe<WebAnimationTime> StyleOriginatedAnimation::BindingsCurrentTime() const noexcept
+  Maybe<WebAnimationTime> StyleOriginatedAnimation::CurrentTime() const noexcept
   {
     FlushPendingStyleChanges();
-    return WebAnimation::BindingsCurrentTime();
+    return WebAnimation::CurrentTime();
   }
 
-  WebAnimation::PlayState StyleOriginatedAnimation::BindingsPlayState() const noexcept
+  WebAnimation::PlayState StyleOriginatedAnimation::GetPlayState() const noexcept
   {
     FlushPendingStyleChanges();
-    return WebAnimation::BindingsPlayState();
+    return WebAnimation::GetPlayState();
   }
 
-  WebAnimation::ReplaceState StyleOriginatedAnimation::BindingsReplaceState() const noexcept
+  WebAnimation::ReplaceState StyleOriginatedAnimation::GetReplaceState() const noexcept
   {
     FlushPendingStyleChanges();
-    return WebAnimation::BindingsReplaceState();
+    return WebAnimation::GetReplaceState();
   }
 
-  bool StyleOriginatedAnimation::BindingsPending() const noexcept
+  bool StyleOriginatedAnimation::Pending() const noexcept
   {
     FlushPendingStyleChanges();
-    return WebAnimation::BindingsPending();
+    return WebAnimation::Pending();
   }
 
-  void StyleOriginatedAnimation::BindingsWhenReady(ReadyCallback onReady, ErrorCallback onError) noexcept
+  Promise<void> &StyleOriginatedAnimation::Ready() noexcept
   {
     FlushPendingStyleChanges();
-    WebAnimation::BindingsWhenReady(krys::move(onReady), krys::move(onError));
+    return WebAnimation::Ready();
   }
 
-  void StyleOriginatedAnimation::BindingsWhenFinished(ReadyCallback onFinished,
-                                                      ErrorCallback onError) noexcept
+  Promise<void> &StyleOriginatedAnimation::Finished() noexcept
   {
     FlushPendingStyleChanges();
-    WebAnimation::BindingsWhenFinished(krys::move(onFinished), krys::move(onError));
+    return WebAnimation::Finished();
   }
 
-  ExceptionOr<void> StyleOriginatedAnimation::BindingsPlay() noexcept
+  ExceptionOr<void> StyleOriginatedAnimation::Play() noexcept
   {
     FlushPendingStyleChanges();
-    return WebAnimation::BindingsPlay();
+    return WebAnimation::Play();
   }
 
-  ExceptionOr<void> StyleOriginatedAnimation::BindingsPause() noexcept
+  ExceptionOr<void> StyleOriginatedAnimation::Pause() noexcept
   {
     FlushPendingStyleChanges();
-    return WebAnimation::BindingsPause();
+    return WebAnimation::Pause();
   }
 
   void StyleOriginatedAnimation::FlushPendingStyleChanges() const noexcept
@@ -191,18 +191,19 @@ namespace krys::web
     }
   }
 
-  void StyleOriginatedAnimation::SetTimeline(RefPtr<AnimationTimeline> &&newTimeline) noexcept
+  void StyleOriginatedAnimation::SetTimelineWithoutOverridingStyle(
+    RefPtr<AnimationTimeline> &&newTimeline) noexcept
   {
-    if (Timeline() && !newTimeline)
+    if (TimelineIgnoringPendingStyle() && !newTimeline)
     {
       auto cancelationTime = ComputeCancelationTime();
       Ref protectedThis = ShareRef(*this);
-      WebAnimation::SetTimeline(nullptr);
+      WebAnimation::SetTimelineWithoutOverridingStyle(nullptr);
       InvalidateDOMEvents(cancelationTime);
     }
     else
     {
-      WebAnimation::SetTimeline(krys::move(newTimeline));
+      WebAnimation::SetTimelineWithoutOverridingStyle(krys::move(newTimeline));
     }
   }
 
@@ -218,7 +219,7 @@ namespace krys::web
       return;
     }
 
-    auto isPending = Pending();
+    auto isPending = PendingIgnoringPendingStyle();
     if (isPending && _wasPending)
     {
       return;
@@ -255,7 +256,7 @@ namespace krys::web
     // This shouldn't be called if we actually have an effect.
     krys_debug_assert(!Effect());
 
-    auto animationCurrentTime = CurrentTime();
+    auto animationCurrentTime = CurrentTimeIgnoringPendingStyle();
     if (!animationCurrentTime)
     {
       return AnimationEffectPhase::Idle;
@@ -323,7 +324,7 @@ namespace krys::web
       return;
     }
 
-    auto isPending = Pending();
+    auto isPending = PendingIgnoringPendingStyle();
     if (isPending && _wasPending)
     {
       return;
@@ -337,7 +338,7 @@ namespace krys::web
     RefPtr animationEffect = ShareRefPtr(Effect());
     if (animationEffect)
     {
-      auto timing = animationEffect->GetComputedTiming();
+      auto timing = animationEffect->GetComputedTimingIgnoringPendingStyle();
       if (auto computedIteration = timing.CurrentIteration)
       {
         iteration = *computedIteration;
@@ -490,7 +491,7 @@ namespace krys::web
 
     auto scheduledTimelineTime = [&]() -> Maybe<Seconds>
     {
-      if (auto *documentTimeline = DynamicDowncast<DocumentTimeline>(Timeline()))
+      if (auto *documentTimeline = DynamicDowncast<DocumentTimeline>(TimelineIgnoringPendingStyle()))
       {
         krys_debug_assert(scheduledEffectTime.Time());
         if (auto scheduledAnimationTime = ConvertAnimationTimeToTimelineTime(*scheduledEffectTime.Time()))

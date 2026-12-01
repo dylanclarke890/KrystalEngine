@@ -1,11 +1,11 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLOptGroupElement.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
-#include "Krystal.Web/Dom/Algorithms/Iterators/SubtreeRanges.hpp"
-#include "Krystal.Web/Dom/Algorithms/SlotAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
-#include "Krystal.Web/Dom/Internals/ElementFactory.hpp"
+#include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
+#include "Krystal.Web/Dom/Nodes/ElementFactory.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/SlotAlgorithms.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDivElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLLegendElement.hpp"
@@ -22,12 +22,14 @@ namespace krys::web
   {
   }
 
-#pragma region HTMLOptGroupElement
-
-  HTMLSelectElement *HTMLOptGroupElement::OwnerSelectElement() const noexcept
+  Ref<HTMLOptGroupElement> HTMLOptGroupElement::Create(Document &document) noexcept
   {
-    return _ownerSelect.get();
+    auto optgroup = CreateRef<HTMLOptGroupElement>(document);
+    optgroup->EnsureUserAgentShadowRoot();
+    return optgroup;
   }
+
+#pragma region HTMLOptGroupElement
 
   bool HTMLOptGroupElement::Disabled() const noexcept
   {
@@ -51,64 +53,14 @@ namespace krys::web
 
 #pragma endregion
 
-  Ref<HTMLOptGroupElement> HTMLOptGroupElement::Create(Document &document) noexcept
-  {
-    auto optgroup = CreateRef<HTMLOptGroupElement>(document);
-    optgroup->EnsureUserAgentShadowRoot();
-    return optgroup;
-  }
-
-  // https://html.spec.whatwg.org/multipage/rendering.html#the-select-element-2
-  void HTMLOptGroupElement::DidAddUserAgentShadowRoot(web::ShadowRoot &root) noexcept
-  {
-    auto &document = NodeDocument();
-    auto legendSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
-    _legendSlot = CreateWeakPtr(legendSlot.get());
-    auto labelElement = dom::ElementFactory::CreateHTMLElement<HTMLDivElement>(document, u8"div");
-    labelElement->SetUserAgentPart(css::user_agent_parts::InternalOptgroupLabel());
-    _labelElement = CreateWeakPtr<Element>(labelElement.get());
-    (void)legendSlot->AppendChild(*labelElement);
-    (void)root.AppendChild(*legendSlot);
-    auto contentsSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
-    _contentsSlot = CreateWeakPtr(contentsSlot.get());
-    (void)root.AppendChild(*contentsSlot);
-  }
-
   HTMLSlotElement *HTMLOptGroupElement::SlotForHostChild(const Node &child) const noexcept
   {
     krys_debug_assert(child.ParentNode() == this);
-    if (Is<HTMLLegendElement>(child) && dom::TreeQueries::FirstElementChild(*this) == &child)
+    if (Is<HTMLLegendElement>(child) && dom::TreeTraversal::FirstElementChild(*this) == &child)
     {
       return _legendSlot.get();
     }
     return _contentsSlot.get();
-  }
-
-  void HTMLOptGroupElement::OnChildrenChanged() noexcept
-  {
-    // Only for what the slots can't tell from the insertion or removal of the other children.
-    auto *firstChild = dom::TreeQueries::FirstElementChild(*this);
-    auto *legend = firstChild && Is<HTMLLegendElement>(*firstChild) ? firstChild : nullptr;
-    if (legend != _slottedLegend.get())
-    {
-      _slottedLegend = CreateWeakPtr(legend);
-      if (auto *root = UserAgentShadowRoot())
-      {
-        dom::SlotAlgorithms::AssignSlottablesForTree(*root);
-      }
-    }
-    HTMLElement::OnChildrenChanged();
-  }
-
-  bool HTMLOptGroupElement::ChildShouldCreateRenderer(const Node &child) const noexcept
-  {
-    if (&child != _labelElement.get())
-    {
-      return HTMLElement::ChildShouldCreateRenderer(child);
-    }
-    // The label shows only with base appearance; a list box draws it itself.
-    auto *select = HTMLSelectElement::FindOwnerSelect(ParentNode(), HTMLSelectElement::ExcludeOptGroup::No);
-    return select && select->ContentsUseBaseAppearance();
   }
 
   DOMString HTMLOptGroupElement::GroupLabelText() const noexcept
@@ -118,6 +70,11 @@ namespace krys::web
     // Leading and trailing white space is ignored in options and optgroups, and the rest is collapsed.
     return infra::StringAlgorithms::StripAndCollapseASCIIWhitespace(
       GetAttribute(u8"label").value_or(DOMString()));
+  }
+
+  HTMLSelectElement *HTMLOptGroupElement::OwnerSelectElement() const noexcept
+  {
+    return _ownerSelect.get();
   }
 
   bool HTMLOptGroupElement::AccessKeyAction(bool) noexcept
@@ -161,6 +118,49 @@ namespace krys::web
     HTMLElement::OnMove(isSubtreeRoot, oldAncestor);
     UpdateOwnerSelect();
     OnInsert();
+  }
+
+  void HTMLOptGroupElement::OnChildrenChanged() noexcept
+  {
+    // Only for what the slots can't tell from the insertion or removal of the other children.
+    auto *firstChild = dom::TreeTraversal::FirstElementChild(*this);
+    auto *legend = firstChild && Is<HTMLLegendElement>(*firstChild) ? firstChild : nullptr;
+    if (legend != _slottedLegend.get())
+    {
+      _slottedLegend = CreateWeakPtr(legend);
+      if (auto *root = UserAgentShadowRoot())
+      {
+        dom::SlotAlgorithms::AssignSlottablesForTree(*root);
+      }
+    }
+    HTMLElement::OnChildrenChanged();
+  }
+
+  // https://html.spec.whatwg.org/multipage/rendering.html#the-select-element-2
+  void HTMLOptGroupElement::DidAddUserAgentShadowRoot(web::ShadowRoot &root) noexcept
+  {
+    auto &document = NodeDocument();
+    auto legendSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
+    _legendSlot = CreateWeakPtr(legendSlot.get());
+    auto labelElement = dom::ElementFactory::CreateHTMLElement<HTMLDivElement>(document, u8"div");
+    labelElement->SetUserAgentPart(css::user_agent_parts::InternalOptgroupLabel());
+    _labelElement = CreateWeakPtr<Element>(labelElement.get());
+    (void)legendSlot->AppendChild(*labelElement);
+    (void)root.AppendChild(*legendSlot);
+    auto contentsSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
+    _contentsSlot = CreateWeakPtr(contentsSlot.get());
+    (void)root.AppendChild(*contentsSlot);
+  }
+
+  bool HTMLOptGroupElement::ChildShouldCreateRenderer(const Node &child) const noexcept
+  {
+    if (&child != _labelElement.get())
+    {
+      return HTMLElement::ChildShouldCreateRenderer(child);
+    }
+    // The label shows only with base appearance; a list box draws it itself.
+    auto *select = HTMLSelectElement::FindOwnerSelect(ParentNode(), HTMLSelectElement::ExcludeOptGroup::No);
+    return select && select->ContentsUseBaseAppearance();
   }
 
   void HTMLOptGroupElement::UpdateOwnerSelect() noexcept

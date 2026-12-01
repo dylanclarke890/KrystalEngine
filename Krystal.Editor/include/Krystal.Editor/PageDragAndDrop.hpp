@@ -9,9 +9,9 @@
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/FileApi/File.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
-#include "Krystal.Web/Html/DragAndDrop/DataTransfer.hpp"
-#include "Krystal.Web/Html/DragAndDrop/DragEvent.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/Html/Interaction/DragAndDrop/DataTransfer.hpp"
+#include "Krystal.Web/Html/Interaction/DragAndDrop/DragEvent.hpp"
 #include <format>
 #include <string>
 

@@ -2,7 +2,7 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 
 namespace krys::web
 {
@@ -98,39 +98,7 @@ namespace krys::web
     }
   }
 
-#pragma region DOMStringMap - https://html.spec.whatwg.org/multipage/dom.html#domstringmap
-
-  bool DOMStringMap::IsSupportedPropertyName(DOMStringView name) const noexcept
-  {
-    return FindDatasetAttribute(_element, name) != nullptr;
-  }
-
-  List<DOMString> DOMStringMap::SupportedPropertyNames() const noexcept
-  {
-    // To get a DOMStringMap's name-value pairs (only the names here):
-    // 1. Let list be an empty list of name-value pairs.
-    List<DOMString> names;
-
-    // 2. For each content attribute on the DOMStringMap's associated element whose first five characters are
-    //    the string "data-" and whose remaining characters (if any) do not include any ASCII upper alphas, in
-    //    the order that those attributes are listed in the element's attribute list, add a name-value pair to
-    //    list whose name is the attribute's name with the first five characters removed and whose value is
-    //    the attribute's value.
-    // 3. For each name in list, for each U+002D HYPHEN-MINUS character (-) in the name that is followed by an
-    //    ASCII lower alpha, remove the U+002D HYPHEN-MINUS character (-) and replace the character that
-    //    followed it by the same character converted to ASCII uppercase.
-    for (const auto &attribute : _element.AttributeList())
-    {
-      auto localName = attribute->LocalName().View();
-      if (IsDatasetAttributeName(localName))
-      {
-        names.push_back(DatasetAttributeNameToPropertyName(localName));
-      }
-    }
-
-    // 4. Return list.
-    return names;
-  }
+#pragma region DOMStringMap
 
   Maybe<DOMString> DOMStringMap::NamedItem(DOMStringView name) const noexcept
   {
@@ -173,4 +141,36 @@ namespace krys::web
   }
 
 #pragma endregion
+
+  bool DOMStringMap::IsSupportedPropertyName(DOMStringView name) const noexcept
+  {
+    return FindDatasetAttribute(_element, name) != nullptr;
+  }
+
+  List<DOMString> DOMStringMap::SupportedPropertyNames() const noexcept
+  {
+    // To get a DOMStringMap's name-value pairs (only the names here):
+    // 1. Let list be an empty list of name-value pairs.
+    List<DOMString> names;
+
+    // 2. For each content attribute on the DOMStringMap's associated element whose first five characters are
+    //    the string "data-" and whose remaining characters (if any) do not include any ASCII upper alphas, in
+    //    the order that those attributes are listed in the element's attribute list, add a name-value pair to
+    //    list whose name is the attribute's name with the first five characters removed and whose value is
+    //    the attribute's value.
+    // 3. For each name in list, for each U+002D HYPHEN-MINUS character (-) in the name that is followed by an
+    //    ASCII lower alpha, remove the U+002D HYPHEN-MINUS character (-) and replace the character that
+    //    followed it by the same character converted to ASCII uppercase.
+    for (const auto &attribute : _element.AttributeList())
+    {
+      auto localName = attribute->LocalName().View();
+      if (IsDatasetAttributeName(localName))
+      {
+        names.push_back(DatasetAttributeNameToPropertyName(localName));
+      }
+    }
+
+    // 4. Return list.
+    return names;
+  }
 }

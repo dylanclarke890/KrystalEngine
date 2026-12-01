@@ -52,10 +52,10 @@ namespace krys::web::dom
     List<Ref<MutationRecord>> _recordQueue;
 
   public:
-#pragma region MutationObserver - https://dom.spec.whatwg.org/#mutationobserver
-
     /// @see https://dom.spec.whatwg.org/#dom-mutationobserver-mutationobserver
     explicit MutationObserver(MutationCallback &&callback) noexcept;
+
+#pragma region MutationObserver - https://dom.spec.whatwg.org/#mutationobserver
 
     /// @see https://dom.spec.whatwg.org/#dom-mutationobserver-observe
     ExceptionOr<void> Observe(Node &target, const MutationObserverInit &options) noexcept;

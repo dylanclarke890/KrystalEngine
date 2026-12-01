@@ -3,8 +3,8 @@
 #include "Krystal.Web/Css/Parser/ParserContext.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
 #include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
-#include "Krystal.Web/Dom/Algorithms/NameValidation.hpp"
-#include "Krystal.Web/Dom/Algorithms/TextAlgorithms.hpp"
+#include "Krystal.Web/Dom/Internals/NameValidation.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/TextAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Loader/Cache/CachedCSSStyleSheet.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
@@ -23,131 +23,6 @@ namespace krys::web
     // 4. Set pi's data to data.
     // 5. Update attributes from data given pi.
     UpdateAttributesFromData();
-  }
-
-  ExceptionOr<Ref<ProcessingInstruction>> ProcessingInstruction::Create(Document &document, DOMString target,
-                                                                        DOMString data) noexcept
-  {
-    // Create a processing instruction node:
-    // 1. Let pi be the result of creating a node that implements ProcessingInstruction, given document.
-    // 2. Initialize pi with target and data:
-    //    1. If target does not match the Name production, then throw an "InvalidCharacterError" DOMException.
-    if (!dom::NameValidation::IsValidXMLName(target))
-    {
-      return ExceptionCode::InvalidCharacterError;
-    }
-
-    // 2. If data contains the string "?>", then throw an "InvalidCharacterError" DOMException.
-    if (data.contains(u8"?>"))
-    {
-      return ExceptionCode::InvalidCharacterError;
-    }
-
-    // 3.-5. In the constructor.
-    // 3. Return pi.
-    return AdoptRef<ProcessingInstruction>(
-      *new ProcessingInstruction(document, krys::move(target), krys::move(data)));
-  }
-
-  List<DOMString> ProcessingInstruction::GetAttributeNames() const noexcept
-  {
-    // Return the result of getting the keys of this's attribute map.
-    List<DOMString> names;
-    names.reserve(_attributeMap.size());
-    for (auto &attribute : _attributeMap)
-    {
-      names.push_back(attribute.Name);
-    }
-    return names;
-  }
-
-  Maybe<DOMString> ProcessingInstruction::GetAttribute(DOMStringView name) const noexcept
-  {
-    // Return pi's attribute map[name] with default null.
-    auto it = std::ranges::find(_attributeMap, name, &xml::PseudoAttribute::Name);
-    if (it == _attributeMap.end())
-    {
-      return null;
-    }
-    return it->Value;
-  }
-
-  ExceptionOr<void> ProcessingInstruction::SetAttribute(DOMStringView name, DOMString value) noexcept
-  {
-    // 1. If name is not a valid attribute local name, then throw an "InvalidCharacterError" DOMException.
-    if (!dom::NameValidation::IsValidAttributeLocalName(name))
-    {
-      return ExceptionCode::InvalidCharacterError;
-    }
-
-    // 2. Set this's attribute map[name] to value.
-    auto it = std::ranges::find(_attributeMap, name, &xml::PseudoAttribute::Name);
-    if (it != _attributeMap.end())
-    {
-      it->Value = krys::move(value);
-    }
-    else
-    {
-      _attributeMap.push_back({DOMString(name), krys::move(value)});
-    }
-
-    // 3. Update data from attributes given this.
-    UpdateDataFromAttributes();
-    return {};
-  }
-
-  void ProcessingInstruction::RemoveAttribute(DOMStringView name) noexcept
-  {
-    // 1. Remove this's attribute map[name].
-    std::erase_if(_attributeMap,
-                  [&](const xml::PseudoAttribute &attribute) { return attribute.Name == name; });
-    // 2. Update data from attributes given this.
-    UpdateDataFromAttributes();
-  }
-
-  ExceptionOr<bool> ProcessingInstruction::ToggleAttribute(DOMStringView name, Maybe<bool> force) noexcept
-  {
-    // 1. If name is not a valid attribute local name, then throw an "InvalidCharacterError" DOMException.
-    if (!dom::NameValidation::IsValidAttributeLocalName(name))
-    {
-      return ExceptionCode::InvalidCharacterError;
-    }
-
-    // 2. Let attributes be this's attribute map.
-    auto it = std::ranges::find(_attributeMap, name, &xml::PseudoAttribute::Name);
-    // 3. If attributes[name] does not exist:
-    if (it == _attributeMap.end())
-    {
-      // 3a. If force is not given or is true, set attributes[name] to the empty string, update data from
-      //     attributes given this, and then return true.
-      if (!force.has_value() || *force)
-      {
-        _attributeMap.push_back({DOMString(name), DOMString()});
-        UpdateDataFromAttributes();
-        return true;
-      }
-
-      // 3b. Return false.
-      return false;
-    }
-
-    // 4. If force is not given or is false, remove attributes[name], update data from attributes given this,
-    //    and then return false.
-    if (!force.has_value() || !*force)
-    {
-      _attributeMap.erase(it);
-      UpdateDataFromAttributes();
-      return false;
-    }
-
-    // 5. Return true.
-    return true;
-  }
-
-  bool ProcessingInstruction::HasAttribute(DOMStringView name) const noexcept
-  {
-    // Return true if this's attribute map[name] exists; otherwise false.
-    return std::ranges::find(_attributeMap, name, &xml::PseudoAttribute::Name) != _attributeMap.end();
   }
 
   void ProcessingInstruction::UpdateAttributesFromData() noexcept
@@ -234,10 +109,149 @@ namespace krys::web
     }
   }
 
+  ExceptionOr<Ref<ProcessingInstruction>> ProcessingInstruction::Create(Document &document, DOMString target,
+                                                                        DOMString data) noexcept
+  {
+    // Create a processing instruction node:
+    // 1. Let pi be the result of creating a node that implements ProcessingInstruction, given document.
+    // 2. Initialize pi with target and data:
+    //    1. If target does not match the Name production, then throw an "InvalidCharacterError" DOMException.
+    if (!dom::NameValidation::IsValidXMLName(target))
+    {
+      return ExceptionCode::InvalidCharacterError;
+    }
+
+    // 2. If data contains the string "?>", then throw an "InvalidCharacterError" DOMException.
+    if (data.contains(u8"?>"))
+    {
+      return ExceptionCode::InvalidCharacterError;
+    }
+
+    // 3.-5. In the constructor.
+    // 3. Return pi.
+    return AdoptRef<ProcessingInstruction>(
+      *new ProcessingInstruction(document, krys::move(target), krys::move(data)));
+  }
+
+#pragma region ProcessingInstruction
+
+  List<DOMString> ProcessingInstruction::GetAttributeNames() const noexcept
+  {
+    // Return the result of getting the keys of this's attribute map.
+    List<DOMString> names;
+    names.reserve(_attributeMap.size());
+    for (auto &attribute : _attributeMap)
+    {
+      names.push_back(attribute.Name);
+    }
+    return names;
+  }
+
+  Maybe<DOMString> ProcessingInstruction::GetAttribute(DOMStringView name) const noexcept
+  {
+    // Return pi's attribute map[name] with default null.
+    auto it = std::ranges::find(_attributeMap, name, &xml::PseudoAttribute::Name);
+    if (it == _attributeMap.end())
+    {
+      return null;
+    }
+    return it->Value;
+  }
+
+  ExceptionOr<void> ProcessingInstruction::SetAttribute(DOMStringView name, DOMString value) noexcept
+  {
+    // 1. If name is not a valid attribute local name, then throw an "InvalidCharacterError" DOMException.
+    if (!dom::NameValidation::IsValidAttributeLocalName(name))
+    {
+      return ExceptionCode::InvalidCharacterError;
+    }
+
+    // 2. Set this's attribute map[name] to value.
+    auto it = std::ranges::find(_attributeMap, name, &xml::PseudoAttribute::Name);
+    if (it != _attributeMap.end())
+    {
+      it->Value = krys::move(value);
+    }
+    else
+    {
+      _attributeMap.push_back({DOMString(name), krys::move(value)});
+    }
+
+    // 3. Update data from attributes given this.
+    UpdateDataFromAttributes();
+    return {};
+  }
+
+  void ProcessingInstruction::RemoveAttribute(DOMStringView name) noexcept
+  {
+    // 1. If this's attribute map[name] does not exist, then return.
+    // 2. Remove this's attribute map[name].
+    if (std::erase_if(_attributeMap,
+                      [&](const xml::PseudoAttribute &attribute) { return attribute.Name == name; })
+        == 0)
+    {
+      return;
+    }
+
+    // 3. Update data from attributes given this.
+    UpdateDataFromAttributes();
+  }
+
+  ExceptionOr<bool> ProcessingInstruction::ToggleAttribute(DOMStringView name, Maybe<bool> force) noexcept
+  {
+    // 1. If name is not a valid attribute local name, then throw an "InvalidCharacterError" DOMException.
+    if (!dom::NameValidation::IsValidAttributeLocalName(name))
+    {
+      return ExceptionCode::InvalidCharacterError;
+    }
+
+    // 2. Let attributes be this's attribute map.
+    auto it = std::ranges::find(_attributeMap, name, &xml::PseudoAttribute::Name);
+    // 3. If attributes[name] does not exist:
+    if (it == _attributeMap.end())
+    {
+      // 3a. If force is not given or is true, set attributes[name] to the empty string, update data from
+      //     attributes given this, and then return true.
+      if (!force.has_value() || *force)
+      {
+        _attributeMap.push_back({DOMString(name), DOMString()});
+        UpdateDataFromAttributes();
+        return true;
+      }
+
+      // 3b. Return false.
+      return false;
+    }
+
+    // 4. If force is not given or is false, remove attributes[name], update data from attributes given this,
+    //    and then return false.
+    if (!force.has_value() || !*force)
+    {
+      _attributeMap.erase(it);
+      UpdateDataFromAttributes();
+      return false;
+    }
+
+    // 5. Return true.
+    return true;
+  }
+
+  bool ProcessingInstruction::HasAttribute(DOMStringView name) const noexcept
+  {
+    // Return true if this's attribute map[name] exists; otherwise false.
+    return std::ranges::find(_attributeMap, name, &xml::PseudoAttribute::Name) != _attributeMap.end();
+  }
+
+#pragma endregion
+
+#pragma region LinkStyle Mixin
+
   CSSStyleSheet *ProcessingInstruction::Sheet() const noexcept
   {
     return _sheet.get();
   }
+
+#pragma endregion
 
   void ProcessingInstruction::CheckStyleSheet() noexcept
   {
@@ -317,58 +331,6 @@ namespace krys::web
     }
   }
 
-  bool ProcessingInstruction::IsLoading() const noexcept
-  {
-    // Loading until the sheet has arrived and its own imports have loaded.
-    if (_loading)
-    {
-      return true;
-    }
-    return _sheet && _sheet->IsLoading();
-  }
-
-  bool ProcessingInstruction::SheetLoaded() noexcept
-  {
-    // Once nothing is loading, the document stops waiting for the sheet.
-    if (!IsLoading())
-    {
-      auto &styleScope = NodeDocument().StyleScope();
-      if (styleScope.HasPendingSheet(*this))
-      {
-        styleScope.RemovePendingSheet(*this);
-      }
-      return true;
-    }
-    return false;
-  }
-
-  void ProcessingInstruction::SetCSSStyleSheet(const utf8_string &href, const net::Url &baseUrl,
-                                               utf8_stringview charset,
-                                               const CachedCSSStyleSheet *sheet) noexcept
-  {
-    if (!IsConnected())
-    {
-      krys_debug_assert(!_sheet);
-      return;
-    }
-
-    krys_debug_assert(sheet);
-
-    Ref<Document> document = ShareRef(NodeDocument());
-    krys_debug_assert(_isCSS);
-    css::ParserContext parserContext(*document, baseUrl, charset);
-
-    auto cssSheet =
-      CSSStyleSheet::Create(css::StyleSheetContents::Create(CSSOMString(href), parserContext), *this, true);
-    cssSheet->SetDisabled(_alternate);
-    cssSheet->SetTitle(CSSOMString(_title));
-    cssSheet->SetMediaQueries(css::mq::MediaQueryParser::Parse(_media, document->CssParserContext()));
-
-    _sheet = krys::move(cssSheet);
-
-    ParseStyleSheet(sheet->SheetText().value_or(utf8_string()));
-  }
-
   void ProcessingInstruction::ParseStyleSheet(const utf8_string &sheet) noexcept
   {
     Ref<CSSStyleSheet> styleSheet = ShareRef(*_sheet);
@@ -425,5 +387,57 @@ namespace krys::web
     }
 
     styleScope.DidChangeActiveStyleSheetCandidates();
+  }
+
+  void ProcessingInstruction::SetCSSStyleSheet(const utf8_string &href, const net::Url &baseUrl,
+                                               utf8_stringview charset,
+                                               const CachedCSSStyleSheet *sheet) noexcept
+  {
+    if (!IsConnected())
+    {
+      krys_debug_assert(!_sheet);
+      return;
+    }
+
+    krys_debug_assert(sheet);
+
+    Ref<Document> document = ShareRef(NodeDocument());
+    krys_debug_assert(_isCSS);
+    css::ParserContext parserContext(*document, baseUrl, charset);
+
+    auto cssSheet =
+      CSSStyleSheet::Create(css::StyleSheetContents::Create(CSSOMString(href), parserContext), *this, true);
+    cssSheet->SetDisabled(_alternate);
+    cssSheet->SetTitle(CSSOMString(_title));
+    cssSheet->SetMediaQueries(css::mq::MediaQueryParser::Parse(_media, document->CssParserContext()));
+
+    _sheet = krys::move(cssSheet);
+
+    ParseStyleSheet(sheet->SheetText().value_or(utf8_string()));
+  }
+
+  bool ProcessingInstruction::IsLoading() const noexcept
+  {
+    // Loading until the sheet has arrived and its own imports have loaded.
+    if (_loading)
+    {
+      return true;
+    }
+    return _sheet && _sheet->IsLoading();
+  }
+
+  bool ProcessingInstruction::SheetLoaded() noexcept
+  {
+    // Once nothing is loading, the document stops waiting for the sheet.
+    if (!IsLoading())
+    {
+      auto &styleScope = NodeDocument().StyleScope();
+      if (styleScope.HasPendingSheet(*this))
+      {
+        styleScope.RemovePendingSheet(*this);
+      }
+      return true;
+    }
+    return false;
   }
 }

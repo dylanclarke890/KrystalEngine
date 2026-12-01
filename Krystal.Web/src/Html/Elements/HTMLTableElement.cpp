@@ -9,12 +9,11 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Collections/HTMLTableRowsCollection.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableCaptionElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableRowElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableSectionElement.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
-#include "Krystal.Web/Html/MicroParsers/Numbers.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 
 namespace krys::web
@@ -30,7 +29,7 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD bool IsTableChildWithTagName(const Node &node, html::TagName tagName) noexcept
+    KRYS_NODISCARD bool IsTableChildWithTagName(const Node &node, TagName tagName) noexcept
     {
       auto *element = DynamicDowncast<HTMLElement>(node);
       return element && element->HasTagName(tagName);
@@ -38,7 +37,7 @@ namespace krys::web
 
     // The first child of the table that is a section with the tag name.
     KRYS_NODISCARD RefPtr<HTMLTableSectionElement> FirstTableSection(const HTMLTableElement &table,
-                                                                     html::TagName tagName) noexcept
+                                                                     TagName tagName) noexcept
     {
       for (auto *child = table.FirstChild(); child; child = child->NextSibling())
       {
@@ -112,7 +111,7 @@ namespace krys::web
 
   RefPtr<HTMLTableSectionElement> HTMLTableElement::THead() const noexcept
   {
-    return FirstTableSection(*this, html::TagName::thead);
+    return FirstTableSection(*this, TagName::thead);
   }
 
   ExceptionOr<void> HTMLTableElement::THead(const RefPtr<HTMLTableSectionElement> &head) noexcept
@@ -121,7 +120,7 @@ namespace krys::web
 
     // 1. If the given value is neither null nor a thead element, then throw a "HierarchyRequestError"
     //    DOMException.
-    if (head && !head->HasTagName(html::TagName::thead)) KRYS_UNLIKELY
+    if (head && !head->HasTagName(TagName::thead)) KRYS_UNLIKELY
     {
       return Exception {ExceptionCode::HierarchyRequestError};
     }
@@ -139,8 +138,8 @@ namespace krys::web
     Node *child = FirstChild();
     for (; child; child = child->NextSibling())
     {
-      if (Is<Element>(*child) && !IsTableChildWithTagName(*child, html::TagName::caption)
-          && !IsTableChildWithTagName(*child, html::TagName::colgroup))
+      if (Is<Element>(*child) && !IsTableChildWithTagName(*child, TagName::caption)
+          && !IsTableChildWithTagName(*child, TagName::colgroup))
       {
         break;
       }
@@ -183,7 +182,7 @@ namespace krys::web
 
   RefPtr<HTMLTableSectionElement> HTMLTableElement::TFoot() const noexcept
   {
-    return FirstTableSection(*this, html::TagName::tfoot);
+    return FirstTableSection(*this, TagName::tfoot);
   }
 
   ExceptionOr<void> HTMLTableElement::TFoot(const RefPtr<HTMLTableSectionElement> &foot) noexcept
@@ -192,7 +191,7 @@ namespace krys::web
 
     // 1. If the given value is neither null nor a tfoot element, then throw a "HierarchyRequestError"
     //    DOMException.
-    if (foot && !foot->HasTagName(html::TagName::tfoot)) KRYS_UNLIKELY
+    if (foot && !foot->HasTagName(TagName::tfoot)) KRYS_UNLIKELY
     {
       return Exception {ExceptionCode::HierarchyRequestError};
     }
@@ -248,7 +247,7 @@ namespace krys::web
     }
 
     Ref<HTMLCollection> tBodies = CreateRef<LiveHTMLCollection>(
-      *this, [](const Element &element) { return IsTableChildWithTagName(element, html::TagName::tbody); },
+      *this, [](const Element &element) { return IsTableChildWithTagName(element, TagName::tbody); },
       dom::LiveCollectionInvalidation::TreeOnly, dom::LiveCollectionTraversal::Children);
     _tBodies = CreateWeakPtr(tBodies.get());
     return tBodies;
@@ -272,7 +271,7 @@ namespace krys::web
   {
     for (auto *child = LastChild(); child; child = child->PreviousSibling())
     {
-      if (IsTableChildWithTagName(*child, html::TagName::tbody))
+      if (IsTableChildWithTagName(*child, TagName::tbody))
       {
         return const_cast<HTMLTableSectionElement *>(html::AsTableElement<HTMLTableSectionElement>(child));
       }
@@ -414,7 +413,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLTableElement Obsolete members
+#pragma region HTMLTableElement (Obsolete methods)
 
   DOMString HTMLTableElement::Align() const noexcept
   {
@@ -508,27 +507,25 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
-
   namespace
   {
-    KRYS_NODISCARD bool HasHTMLTagName(const Element &element, html::TagName tagName) noexcept
+    KRYS_NODISCARD bool HasHTMLTagName(const Element &element, TagName tagName) noexcept
     {
       return Is<HTMLElement>(element) && element.TagQualifiedName().TagName() == tagName;
     }
 
     KRYS_NODISCARD bool IsTableCellAncestor(const Element &element) noexcept
     {
-      return HasHTMLTagName(element, html::TagName::thead) || HasHTMLTagName(element, html::TagName::tbody)
-             || HasHTMLTagName(element, html::TagName::tfoot) || HasHTMLTagName(element, html::TagName::tr)
-             || HasHTMLTagName(element, html::TagName::th);
+      return HasHTMLTagName(element, TagName::thead) || HasHTMLTagName(element, TagName::tbody)
+             || HasHTMLTagName(element, TagName::tfoot) || HasHTMLTagName(element, TagName::tr)
+             || HasHTMLTagName(element, TagName::th);
     }
 
     bool SetTableCellsChanged(Element &element) noexcept
     {
       bool cellChanged = false;
 
-      if (HasHTMLTagName(element, html::TagName::td))
+      if (HasHTMLTagName(element, TagName::td))
       {
         cellChanged = true;
       }
@@ -552,7 +549,6 @@ namespace krys::web
                                                           bool &borderRight, bool &borderBottom,
                                                           bool &borderLeft) noexcept
     {
-      using namespace html::presentational_hints;
       borderTop = false;
       borderRight = false;
       borderBottom = false;
@@ -622,215 +618,6 @@ namespace krys::web
         style->SetProperty(css::PropertyId::BorderRightStyle, css::ValueId::Solid);
       }
       return style;
-    }
-  }
-
-  bool HTMLTableElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
-                                                            const DOMStringAtom &namespaceURI) const noexcept
-  {
-    if (namespaceURI == null
-        && (localName == u8"width" || localName == u8"height" || localName == u8"bgcolor"
-            || localName == u8"background" || localName == u8"valign" || localName == u8"vspace"
-            || localName == u8"hspace" || localName == u8"cellspacing" || localName == u8"border"
-            || localName == u8"bordercolor" || localName == u8"frame" || localName == u8"rules"))
-    {
-      return true;
-    }
-    return HTMLElement::HasPresentationalHintsForAttribute(localName, namespaceURI);
-  }
-
-  void HTMLTableElement::CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
-                                                                const DOMStringAtom &namespaceURI,
-                                                                DOMStringView value,
-                                                                css::MutableStyleProperties &style) noexcept
-  {
-    using namespace html::presentational_hints;
-    if (namespaceURI != null)
-    {
-      HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
-      return;
-    }
-    if (localName == u8"width")
-    {
-      AddHTMLLengthToStyle(style, css::PropertyId::Width, value, AllowZeroValue::No);
-      return;
-    }
-    if (localName == u8"height")
-    {
-      AddHTMLLengthToStyle(style, css::PropertyId::Height, value);
-      return;
-    }
-    if (localName == u8"border")
-    {
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderWidth,
-                                           ParseBorderWidthAttribute(value), css::UnitType::px);
-      return;
-    }
-    if (localName == u8"bordercolor")
-    {
-      if (!value.empty())
-      {
-        AddHTMLColorToStyle(style, css::PropertyId::BorderColor, value);
-      }
-      return;
-    }
-    if (localName == u8"bgcolor")
-    {
-      AddHTMLColorToStyle(style, css::PropertyId::BackgroundColor, value);
-      return;
-    }
-    if (localName == u8"background")
-    {
-      if (auto url = infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(value); !url.empty())
-      {
-        style.SetProperty(css::PropertyId::BackgroundImage,
-                          css::ImageValue::Create(NodeDocument().CompleteUrl(url)));
-      }
-      return;
-    }
-    if (localName == u8"valign")
-    {
-      if (!value.empty())
-      {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, ToCSSOMString(value));
-      }
-      return;
-    }
-    if (localName == u8"cellspacing")
-    {
-      if (!value.empty())
-      {
-        AddHTMLPixelsToStyle(style, css::PropertyId::BorderSpacing, value);
-      }
-      return;
-    }
-    if (localName == u8"align")
-    {
-      if (!value.empty())
-      {
-        if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"center"))
-        {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginInlineStart, css::ValueId::Auto);
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginInlineEnd, css::ValueId::Auto);
-        }
-        else
-        {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::Float, ToCSSOMString(value));
-        }
-      }
-      return;
-    }
-    if (localName == u8"rules")
-    {
-      // A valid rules attribute collapses the borders.
-      if (_rulesAttr != TableRules::Unset)
-      {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderCollapse, css::ValueId::Collapse);
-      }
-      return;
-    }
-    if (localName == u8"frame")
-    {
-      bool borderTop;
-      bool borderRight;
-      bool borderBottom;
-      bool borderLeft;
-      if (GetBordersFromFrameAttributeValue(value, borderTop, borderRight, borderBottom, borderLeft))
-      {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderWidth, css::ValueId::Thin);
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderTopStyle,
-                                             borderTop ? css::ValueId::Solid : css::ValueId::Hidden);
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderBottomStyle,
-                                             borderBottom ? css::ValueId::Solid : css::ValueId::Hidden);
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderLeftStyle,
-                                             borderLeft ? css::ValueId::Solid : css::ValueId::Hidden);
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderRightStyle,
-                                             borderRight ? css::ValueId::Solid : css::ValueId::Hidden);
-      }
-      return;
-    }
-    HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
-  }
-
-  void HTMLTableElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                            Maybe<DOMStringView> value,
-                                            const DOMStringAtom &namespaceURI) noexcept
-  {
-    using namespace html::presentational_hints;
-    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI != null)
-    {
-      return;
-    }
-
-    auto bordersBefore = GetCellBorders();
-    auto oldPadding = _padding;
-    auto newValue = value.value_or(DOMStringView {});
-
-    if (localName == u8"border")
-    {
-      _borderAttr = ParseBorderWidthAttribute(value);
-    }
-    else if (localName == u8"frame")
-    {
-      bool borderTop;
-      bool borderRight;
-      bool borderBottom;
-      bool borderLeft;
-      _frameAttr =
-        value
-        && GetBordersFromFrameAttributeValue(newValue, borderTop, borderRight, borderBottom, borderLeft);
-    }
-    else if (localName == u8"rules")
-    {
-      _rulesAttr = TableRules::Unset;
-      if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(newValue, u8"none"))
-      {
-        _rulesAttr = TableRules::None;
-      }
-      else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(newValue, u8"groups"))
-      {
-        _rulesAttr = TableRules::Groups;
-      }
-      else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(newValue, u8"rows"))
-      {
-        _rulesAttr = TableRules::Rows;
-      }
-      else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(newValue, u8"cols"))
-      {
-        _rulesAttr = TableRules::Cols;
-      }
-      else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(newValue, u8"all"))
-      {
-        _rulesAttr = TableRules::All;
-      }
-    }
-    else if (localName == u8"cellpadding")
-    {
-      if (!newValue.empty())
-      {
-        auto padding = html::Numbers::ParseInteger(newValue);
-        _padding = static_cast<uint16>(
-          std::clamp<int64>(padding.Success() ? padding.Value : 0, 0, std::numeric_limits<uint16>::max()));
-      }
-      else
-      {
-        _padding = 1;
-      }
-    }
-
-    if (bordersBefore != GetCellBorders() || oldPadding != _padding)
-    {
-      _sharedCellStyle = nullptr;
-      bool cellChanged = false;
-      for (auto child = FirstElementChild(); child; child = child->NextElementSibling())
-      {
-        cellChanged |= SetTableCellsChanged(*child);
-      }
-      if (cellChanged)
-      {
-        InvalidateStyleForSubtree();
-      }
     }
   }
 
@@ -968,5 +755,210 @@ namespace krys::web
     return columnBorderStyle->get();
   }
 
-#pragma endregion
+  bool HTMLTableElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
+                                                            const DOMStringAtom &namespaceURI) const noexcept
+  {
+    if (namespaceURI == null
+        && (localName == u8"width" || localName == u8"height" || localName == u8"bgcolor"
+            || localName == u8"background" || localName == u8"valign" || localName == u8"vspace"
+            || localName == u8"hspace" || localName == u8"cellspacing" || localName == u8"border"
+            || localName == u8"bordercolor" || localName == u8"frame" || localName == u8"rules"))
+    {
+      return true;
+    }
+    return HTMLElement::HasPresentationalHintsForAttribute(localName, namespaceURI);
+  }
+
+  void HTMLTableElement::CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
+                                                                const DOMStringAtom &namespaceURI,
+                                                                DOMStringView value,
+                                                                css::MutableStyleProperties &style) noexcept
+  {
+    if (namespaceURI != null)
+    {
+      HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
+      return;
+    }
+    if (localName == u8"width")
+    {
+      AddHTMLLengthToStyle(style, css::PropertyId::Width, value, AllowZeroValue::No);
+      return;
+    }
+    if (localName == u8"height")
+    {
+      AddHTMLLengthToStyle(style, css::PropertyId::Height, value);
+      return;
+    }
+    if (localName == u8"border")
+    {
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderWidth,
+                                           ParseBorderWidthAttribute(value), css::UnitType::px);
+      return;
+    }
+    if (localName == u8"bordercolor")
+    {
+      if (!value.empty())
+      {
+        AddHTMLColorToStyle(style, css::PropertyId::BorderColor, value);
+      }
+      return;
+    }
+    if (localName == u8"bgcolor")
+    {
+      AddHTMLColorToStyle(style, css::PropertyId::BackgroundColor, value);
+      return;
+    }
+    if (localName == u8"background")
+    {
+      if (auto url = infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(value); !url.empty())
+      {
+        style.SetProperty(css::PropertyId::BackgroundImage,
+                          css::ImageValue::Create(NodeDocument().CompleteUrl(url)));
+      }
+      return;
+    }
+    if (localName == u8"valign")
+    {
+      if (!value.empty())
+      {
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, value);
+      }
+      return;
+    }
+    if (localName == u8"cellspacing")
+    {
+      if (!value.empty())
+      {
+        AddHTMLPixelsToStyle(style, css::PropertyId::BorderSpacing, value);
+      }
+      return;
+    }
+    if (localName == u8"align")
+    {
+      if (!value.empty())
+      {
+        if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"center"))
+        {
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginInlineStart, css::ValueId::Auto);
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginInlineEnd, css::ValueId::Auto);
+        }
+        else
+        {
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::Float, value);
+        }
+      }
+      return;
+    }
+    if (localName == u8"rules")
+    {
+      // A valid rules attribute collapses the borders.
+      if (_rulesAttr != TableRules::Unset)
+      {
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderCollapse, css::ValueId::Collapse);
+      }
+      return;
+    }
+    if (localName == u8"frame")
+    {
+      bool borderTop;
+      bool borderRight;
+      bool borderBottom;
+      bool borderLeft;
+      if (GetBordersFromFrameAttributeValue(value, borderTop, borderRight, borderBottom, borderLeft))
+      {
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderWidth, css::ValueId::Thin);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderTopStyle,
+                                             borderTop ? css::ValueId::Solid : css::ValueId::Hidden);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderBottomStyle,
+                                             borderBottom ? css::ValueId::Solid : css::ValueId::Hidden);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderLeftStyle,
+                                             borderLeft ? css::ValueId::Solid : css::ValueId::Hidden);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderRightStyle,
+                                             borderRight ? css::ValueId::Solid : css::ValueId::Hidden);
+      }
+      return;
+    }
+    HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
+  }
+
+  void HTMLTableElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                            Maybe<DOMStringView> value,
+                                            const DOMStringAtom &namespaceURI) noexcept
+  {
+    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI != null)
+    {
+      return;
+    }
+
+    auto bordersBefore = GetCellBorders();
+    auto oldPadding = _padding;
+    auto newValue = value.value_or(DOMStringView {});
+
+    if (localName == u8"border")
+    {
+      _borderAttr = ParseBorderWidthAttribute(value);
+    }
+    else if (localName == u8"frame")
+    {
+      bool borderTop;
+      bool borderRight;
+      bool borderBottom;
+      bool borderLeft;
+      _frameAttr =
+        value
+        && GetBordersFromFrameAttributeValue(newValue, borderTop, borderRight, borderBottom, borderLeft);
+    }
+    else if (localName == u8"rules")
+    {
+      _rulesAttr = TableRules::Unset;
+      if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(newValue, u8"none"))
+      {
+        _rulesAttr = TableRules::None;
+      }
+      else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(newValue, u8"groups"))
+      {
+        _rulesAttr = TableRules::Groups;
+      }
+      else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(newValue, u8"rows"))
+      {
+        _rulesAttr = TableRules::Rows;
+      }
+      else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(newValue, u8"cols"))
+      {
+        _rulesAttr = TableRules::Cols;
+      }
+      else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(newValue, u8"all"))
+      {
+        _rulesAttr = TableRules::All;
+      }
+    }
+    else if (localName == u8"cellpadding")
+    {
+      if (!newValue.empty())
+      {
+        auto padding = html::Numbers::ParseInteger(newValue);
+        _padding = static_cast<uint16>(
+          std::clamp<int64>(padding.Success() ? padding.Value : 0, 0, std::numeric_limits<uint16>::max()));
+      }
+      else
+      {
+        _padding = 1;
+      }
+    }
+
+    if (bordersBefore != GetCellBorders() || oldPadding != _padding)
+    {
+      _sharedCellStyle = nullptr;
+      bool cellChanged = false;
+      for (auto child = FirstElementChild(); child; child = child->NextElementSibling())
+      {
+        cellChanged |= SetTableCellsChanged(*child);
+      }
+      if (cellChanged)
+      {
+        InvalidateStyleForSubtree();
+      }
+    }
+  }
 }

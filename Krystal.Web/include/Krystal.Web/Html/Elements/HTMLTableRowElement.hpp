@@ -8,7 +8,7 @@ namespace krys::web
   class HTMLCollection;
   class HTMLTableCellElement;
 
-  /// @see https://html.spec.whatwg.org/multipage/tables.html#htmltablerowelement
+  /// @see https://html.spec.whatwg.org/multipage/tables.html#the-tr-element
   class HTMLTableRowElement : public HTMLTablePartElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLTableRowElement);
@@ -45,7 +45,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLTableRowElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLTableRowElement-partial
+#pragma region HTMLTableRowElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLTableRowElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-tr-align
     KRYS_NODISCARD DOMString Align() const noexcept;

@@ -32,20 +32,20 @@
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
-#include "Krystal.Web/Dom/Algorithms/Iterators/SubtreeRanges.hpp"
-#include "Krystal.Web/Dom/Algorithms/MutationAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/SlotAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
-#include "Krystal.Web/Dom/Nodes/Attr.hpp"
+#include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Dom/Nodes/GetHTMLOptions.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
+#include "Krystal.Web/Dom/Trees/SlotAlgorithms.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
-#include "Krystal.Web/Html/Algorithms/HTMLInsertionAlgorithms.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
+#include "Krystal.Web/Html/Parser/GetHTMLOptions.hpp"
+#include "Krystal.Web/Html/Sanitizer/HTMLInsertionAlgorithms.hpp"
 #include "Krystal.Web/Html/Sanitizer/SetHTMLOptions.hpp"
 #include "Krystal.Web/Style/Scope/Scope.hpp"
 
@@ -74,7 +74,144 @@ namespace krys::web
     }
   }
 
-#pragma region DocumentOrShadowRoot Mixin (CSSOM)
+#pragma region ShadowRoot
+
+  Element *ShadowRoot::Host() const noexcept
+  {
+    if (auto host = _host.lock())
+    {
+      return host.get();
+    }
+
+    return nullptr;
+  }
+
+#pragma endregion
+
+#pragma region ShadowRoot (HTML extensions)
+
+  ExceptionOr<void> ShadowRoot::SetHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    // Filter and set HTML given this, html, options, and Safe.
+    return html::HTMLInsertionAlgorithms::FilterAndSetHTML(*this, html, &options.Sanitizer,
+                                                           html::FragmentParserMode::Safe);
+  }
+
+  ExceptionOr<void> ShadowRoot::SetHTML(DOMStringView html) noexcept
+  {
+    return SetHTML(html, {});
+  }
+
+  ExceptionOr<void> ShadowRoot::AppendHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    // Filter and pre-insert HTML given this, null, html, options, and Safe.
+    return html::HTMLInsertionAlgorithms::FilterAndPreInsertHTML(*this, nullptr, html, &options.Sanitizer,
+                                                                 html::FragmentParserMode::Safe);
+  }
+
+  ExceptionOr<void> ShadowRoot::AppendHTML(DOMStringView html) noexcept
+  {
+    return AppendHTML(html, {});
+  }
+
+  ExceptionOr<void> ShadowRoot::PrependHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    // Filter and pre-insert HTML given this, this's first child, html, options, and Safe.
+    return html::HTMLInsertionAlgorithms::FilterAndPreInsertHTML(
+      *this, FirstChild(), html, &options.Sanitizer, html::FragmentParserMode::Safe);
+  }
+
+  ExceptionOr<void> ShadowRoot::PrependHTML(DOMStringView html) noexcept
+  {
+    return PrependHTML(html, {});
+  }
+
+  ExceptionOr<void> ShadowRoot::SetHTMLUnsafe(DOMStringView html,
+                                              const html::SetHTMLUnsafeOptions &options) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    // 1. Let (compliantHTML, compliantOptions) be the result of invoking the get trusted type compliant input
+    //    algorithm with this's relevant global object, html, options, and "ShadowRoot setHTMLUnsafe".
+    // (There are no Trusted Types.)
+    // 2. Filter and set HTML given this, html, options, and Unsafe.
+    return html::HTMLInsertionAlgorithms::FilterAndSetHTML(
+      *this, html, options.Sanitizer ? &*options.Sanitizer : nullptr, html::FragmentParserMode::Unsafe);
+  }
+
+  ExceptionOr<void> ShadowRoot::SetHTMLUnsafe(DOMStringView html) noexcept
+  {
+    return SetHTMLUnsafe(html, {});
+  }
+
+  ExceptionOr<void> ShadowRoot::AppendHTMLUnsafe(DOMStringView html,
+                                                 const html::SetHTMLUnsafeOptions &options) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    // 1. Let (compliantHTML, compliantOptions) be the result of invoking the get trusted type compliant input
+    //    algorithm with this's relevant global object, html, options, and "ShadowRoot appendHTMLUnsafe".
+    // (There are no Trusted Types.)
+    // 2. Filter and pre-insert HTML given this, null, html, options, and Unsafe.
+    return html::HTMLInsertionAlgorithms::FilterAndPreInsertHTML(
+      *this, nullptr, html, options.Sanitizer ? &*options.Sanitizer : nullptr,
+      html::FragmentParserMode::Unsafe);
+  }
+
+  ExceptionOr<void> ShadowRoot::AppendHTMLUnsafe(DOMStringView html) noexcept
+  {
+    return AppendHTMLUnsafe(html, {});
+  }
+
+  ExceptionOr<void> ShadowRoot::PrependHTMLUnsafe(DOMStringView html,
+                                                  const html::SetHTMLUnsafeOptions &options) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    // 1. Let (compliantHTML, compliantOptions) be the result of invoking the get trusted type compliant input
+    //    algorithm with this's relevant global object, html, options, and "ShadowRoot prependHTMLUnsafe".
+    // (There are no Trusted Types.)
+    // 2. Filter and pre-insert HTML given this, this's first child, html, options, and Unsafe.
+    return html::HTMLInsertionAlgorithms::FilterAndPreInsertHTML(
+      *this, FirstChild(), html, options.Sanitizer ? &*options.Sanitizer : nullptr,
+      html::FragmentParserMode::Unsafe);
+  }
+
+  ExceptionOr<void> ShadowRoot::PrependHTMLUnsafe(DOMStringView html) noexcept
+  {
+    return PrependHTMLUnsafe(html, {});
+  }
+
+  DOMString ShadowRoot::GetHTML(html::GetHTMLOptions options) const noexcept
+  {
+    return SerializeFragment(*this, SerializedNodes::SubtreesOfChildren, nullptr,
+                             ResolveUrls::NoExcludingUrlsForPrivacy, SerializationSyntax::HTML,
+                             options.SerializableShadowRoots ? SerializeShadowRoots::Serializable
+                                                             : SerializeShadowRoots::Explicit,
+                             krys::move(options.ShadowRoots));
+  }
+
+  DOMString ShadowRoot::GetHTML() const noexcept
+  {
+    return GetHTML(html::GetHTMLOptions {});
+  }
+
+  ExceptionOr<DOMString> ShadowRoot::InnerHTML() const noexcept
+  {
+    // The innerHTML getter steps are to return the result of running fragment serializing algorithm steps
+    // with this and true.
+    return SerializeFragmentRequiringWellFormed(*this, SerializedNodes::SubtreesOfChildren);
+  }
+
+  ExceptionOr<void> ShadowRoot::InnerHTML(DOMStringView markup) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    return ReplaceChildrenWithMarkup(markup);
+  }
+
+#pragma endregion
+
+#pragma region DocumentOrShadowRoot Mixin (CSSOM extensions)
 
   StyleSheetList &ShadowRoot::StyleSheets() noexcept
   {
@@ -85,10 +222,14 @@ namespace krys::web
     return *_styleSheetList;
   }
 
+#pragma endregion
+
+#pragma region DocumentOrShadowRoot Mixin (Web Animations extensions)
+
   List<RefPtr<WebAnimation>> ShadowRoot::GetAnimations() noexcept
   {
     return NodeDocument().MatchingAnimations(
-      [&](Element &target) -> bool { return dom::TreeQueries::ContainingShadowRoot(target) == this; });
+      [&](Element &target) -> bool { return dom::TreeTraversal::ContainingShadowRoot(target) == this; });
   }
 
 #pragma endregion
@@ -120,195 +261,104 @@ namespace krys::web
     {
       return;
     }
+
     if (auto id = host->GetAttribute(u8"id"); id && !id->empty())
     {
       host->TreeScope().NotifyIdTargetObservers(*host, DOMStringAtom(*id));
     }
   }
 
-  Element *ShadowRoot::Host() const noexcept
+  namespace
   {
-    if (auto host = _host.lock())
+    /// @brief One mapping of an `exportparts` list: `name` or `name : exported`.
+    KRYS_NODISCARD Maybe<Pair<DOMStringAtom, DOMStringAtom>> ParsePartMapping(DOMStringView mapping) noexcept
     {
-      return host.get();
-    }
+      auto skipWhitespace = [&](size_t position)
+      {
+        while (position < mapping.size() && krys::text::IsASCIIWhitespace(mapping[position]))
+        {
+          ++position;
+        }
 
-    return nullptr;
-  }
+        return position;
+      };
 
-#pragma region ShadowRoot (DOM Parsing)
+      auto collectValue = [&](size_t position)
+      {
+        while (position < mapping.size() && !krys::text::IsASCIIWhitespace(mapping[position])
+               && mapping[position] != u8':')
+        {
+          ++position;
+        }
 
-  ExceptionOr<void> ShadowRoot::SetHTML(DOMStringView html) noexcept
-  {
-    return SetHTML(html, {});
-  }
+        return position;
+      };
 
-  ExceptionOr<void> ShadowRoot::SetHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    // Filter and set HTML given this, html, options, and Safe.
-    return html::HTMLInsertionAlgorithms::FilterAndSetHTML(*this, html, &options.Sanitizer,
-                                                           html::FragmentParserMode::Safe);
-  }
+      auto begin = skipWhitespace(0uz);
+      auto firstPartEnd = collectValue(begin);
+      if (firstPartEnd == begin)
+      {
+        return null;
+      }
 
-  ExceptionOr<void> ShadowRoot::AppendHTML(DOMStringView html) noexcept
-  {
-    return AppendHTML(html, {});
-  }
+      auto firstPart = DOMStringAtom(mapping.substr(begin, firstPartEnd - begin));
+      begin = skipWhitespace(firstPartEnd);
+      if (begin == mapping.size())
+      {
+        return Pair {firstPart, firstPart};
+      }
 
-  ExceptionOr<void> ShadowRoot::AppendHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    // Filter and pre-insert HTML given this, null, html, options, and Safe.
-    return html::HTMLInsertionAlgorithms::FilterAndPreInsertHTML(*this, nullptr, html, &options.Sanitizer,
-                                                                 html::FragmentParserMode::Safe);
-  }
+      if (mapping[begin] != u8':')
+      {
+        return null;
+      }
 
-  ExceptionOr<void> ShadowRoot::PrependHTML(DOMStringView html) noexcept
-  {
-    return PrependHTML(html, {});
-  }
+      begin = skipWhitespace(begin + 1uz);
+      auto secondPartEnd = collectValue(begin);
+      if (secondPartEnd == begin)
+      {
+        return null;
+      }
 
-  ExceptionOr<void> ShadowRoot::PrependHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    // Filter and pre-insert HTML given this, this's first child, html, options, and Safe.
-    return html::HTMLInsertionAlgorithms::FilterAndPreInsertHTML(
-      *this, FirstChild(), html, &options.Sanitizer, html::FragmentParserMode::Safe);
-  }
+      auto secondPart = DOMStringAtom(mapping.substr(begin, secondPartEnd - begin));
+      if (skipWhitespace(secondPartEnd) != mapping.size())
+      {
+        return null;
+      }
 
-  ExceptionOr<void> ShadowRoot::SetHTMLUnsafe(DOMStringView html) noexcept
-  {
-    return SetHTMLUnsafe(html, {});
-  }
-
-  ExceptionOr<void> ShadowRoot::SetHTMLUnsafe(DOMStringView html,
-                                              const html::SetHTMLUnsafeOptions &options) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    // 1. Let (compliantHTML, compliantOptions) be the result of invoking the get trusted type compliant input
-    //    algorithm with this's relevant global object, html, options, and "ShadowRoot setHTMLUnsafe".
-    // (There are no Trusted Types.)
-    // 2. Filter and set HTML given this, html, options, and Unsafe.
-    return html::HTMLInsertionAlgorithms::FilterAndSetHTML(
-      *this, html, options.Sanitizer ? &*options.Sanitizer : nullptr, html::FragmentParserMode::Unsafe);
-  }
-
-  ExceptionOr<void> ShadowRoot::AppendHTMLUnsafe(DOMStringView html) noexcept
-  {
-    return AppendHTMLUnsafe(html, {});
-  }
-
-  ExceptionOr<void> ShadowRoot::AppendHTMLUnsafe(DOMStringView html,
-                                                 const html::SetHTMLUnsafeOptions &options) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    // 1. Let (compliantHTML, compliantOptions) be the result of invoking the get trusted type compliant input
-    //    algorithm with this's relevant global object, html, options, and "ShadowRoot appendHTMLUnsafe".
-    // (There are no Trusted Types.)
-    // 2. Filter and pre-insert HTML given this, null, html, options, and Unsafe.
-    return html::HTMLInsertionAlgorithms::FilterAndPreInsertHTML(
-      *this, nullptr, html, options.Sanitizer ? &*options.Sanitizer : nullptr,
-      html::FragmentParserMode::Unsafe);
-  }
-
-  ExceptionOr<void> ShadowRoot::PrependHTMLUnsafe(DOMStringView html) noexcept
-  {
-    return PrependHTMLUnsafe(html, {});
-  }
-
-  ExceptionOr<void> ShadowRoot::PrependHTMLUnsafe(DOMStringView html,
-                                                  const html::SetHTMLUnsafeOptions &options) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    // 1. Let (compliantHTML, compliantOptions) be the result of invoking the get trusted type compliant input
-    //    algorithm with this's relevant global object, html, options, and "ShadowRoot prependHTMLUnsafe".
-    // (There are no Trusted Types.)
-    // 2. Filter and pre-insert HTML given this, this's first child, html, options, and Unsafe.
-    return html::HTMLInsertionAlgorithms::FilterAndPreInsertHTML(
-      *this, FirstChild(), html, options.Sanitizer ? &*options.Sanitizer : nullptr,
-      html::FragmentParserMode::Unsafe);
-  }
-
-  DOMString ShadowRoot::GetHTML() const noexcept
-  {
-    return GetHTML(dom::GetHTMLOptions {});
-  }
-
-  DOMString ShadowRoot::GetHTML(dom::GetHTMLOptions options) const noexcept
-  {
-    return SerializeFragment(*this, SerializedNodes::SubtreesOfChildren, nullptr,
-                             ResolveUrls::NoExcludingUrlsForPrivacy, SerializationSyntax::HTML,
-                             options.SerializableShadowRoots ? SerializeShadowRoots::Serializable
-                                                             : SerializeShadowRoots::Explicit,
-                             krys::move(options.ShadowRoots));
-  }
-
-  ExceptionOr<DOMString> ShadowRoot::InnerHTML() const noexcept
-  {
-    // The innerHTML getter steps are to return the result of running fragment serializing algorithm steps
-    // with this and true.
-    return SerializeFragmentRequiringWellFormed(*this, SerializedNodes::SubtreesOfChildren);
-  }
-
-  ExceptionOr<void> ShadowRoot::InnerHTML(DOMStringView markup) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    return ReplaceChildrenWithMarkup(markup);
-  }
-
-#pragma endregion
-
-  ExceptionOr<void> ShadowRoot::ReplaceChildrenWithMarkup(DOMStringView markup) noexcept
-  {
-    if (markup.empty())
-    {
-      return dom::MutationAlgorithms::ReplaceAll(nullptr, *this);
-    }
-
-    RefPtr<Element> host = ShareRefPtr(Host());
-    krys_assert(host);
-    auto fragment = CreateFragmentForInnerOuterHTML(*host, markup);
-    if (fragment.HasException())
-    {
-      return fragment.ReleaseException();
-    }
-    return ReplaceChildrenWithFragment(*this, fragment.ReleaseValue());
-  }
-
-#pragma region Extension Hooks
-
-  void ShadowRoot::OnInsert() noexcept
-  {
-    DocumentFragment::OnInsert();
-    if (IsConnected())
-    {
-      NodeDocument().DidInsertInDocumentShadowRoot(*this);
-    }
-    if (!GetAdoptedStyleSheets().empty())
-    {
-      StyleScope().DidChangeActiveStyleSheetCandidates();
+      return Pair {firstPart, secondPart};
     }
   }
 
-  void ShadowRoot::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
+  const ShadowRoot::PartMappings &ShadowRoot::GetPartMappings() const noexcept
   {
-    DocumentFragment::OnRemove(isSubtreeRoot, oldAncestor);
-    NodeDocument().DidRemoveInDocumentShadowRoot(*this);
+    if (!_partMappings)
+    {
+      PartMappings mappings;
+      if (auto exportParts = Host()->GetAttribute(u8"exportparts"))
+      {
+        DOMStringView remaining = *exportParts;
+        while (true)
+        {
+          auto comma = remaining.find(u8',');
+          if (auto mapping = ParsePartMapping(remaining.substr(0uz, comma)))
+          {
+            mappings[mapping->first].push_back(mapping->second);
+          }
+
+          if (comma == DOMStringView::npos)
+          {
+            break;
+          }
+
+          remaining.remove_prefix(comma + 1uz);
+        }
+      }
+      _partMappings = krys::move(mappings);
+    }
+
+    return *_partMappings;
   }
-
-  void ShadowRoot::OnAdopt(Document &oldDocument) noexcept
-  {
-    DocumentFragment::OnAdopt(oldDocument);
-
-    // Adopted sheets were constructed for the old document.
-    (void)SetAdoptedStyleSheets({});
-
-    // Style scopes are document specific.
-    _styleScope = CreateUnique<style::Scope>(*this);
-  }
-
-#pragma endregion
 
   EventTarget *ShadowRoot::GetParent(Event &event) const noexcept
   {
@@ -335,88 +385,58 @@ namespace krys::web
     return nullptr;
   }
 
-  namespace
+#pragma region Extension Hooks
+
+  void ShadowRoot::OnInsert() noexcept
   {
-    /// @brief One mapping of an `exportparts` list: `name` or `name : exported`.
-    KRYS_NODISCARD Maybe<Pair<DOMStringAtom, DOMStringAtom>> ParsePartMapping(DOMStringView mapping) noexcept
+    DocumentFragment::OnInsert();
+    if (IsConnected())
     {
-      auto skipWhitespace = [&](size_t position)
-      {
-        while (position < mapping.size() && krys::text::IsASCIIWhitespace(mapping[position]))
-        {
-          ++position;
-        }
-        return position;
-      };
-      auto collectValue = [&](size_t position)
-      {
-        while (position < mapping.size() && !krys::text::IsASCIIWhitespace(mapping[position])
-               && mapping[position] != u8':')
-        {
-          ++position;
-        }
-        return position;
-      };
+      NodeDocument().DidInsertInDocumentShadowRoot(*this);
+    }
 
-      auto begin = skipWhitespace(0uz);
-      auto firstPartEnd = collectValue(begin);
-      if (firstPartEnd == begin)
-      {
-        return null;
-      }
-      auto firstPart = DOMStringAtom(mapping.substr(begin, firstPartEnd - begin));
-
-      begin = skipWhitespace(firstPartEnd);
-      if (begin == mapping.size())
-      {
-        return Pair {firstPart, firstPart};
-      }
-      if (mapping[begin] != u8':')
-      {
-        return null;
-      }
-
-      begin = skipWhitespace(begin + 1uz);
-      auto secondPartEnd = collectValue(begin);
-      if (secondPartEnd == begin)
-      {
-        return null;
-      }
-      auto secondPart = DOMStringAtom(mapping.substr(begin, secondPartEnd - begin));
-
-      if (skipWhitespace(secondPartEnd) != mapping.size())
-      {
-        return null;
-      }
-      return Pair {firstPart, secondPart};
+    if (!GetAdoptedStyleSheets().empty())
+    {
+      StyleScope().DidChangeActiveStyleSheetCandidates();
     }
   }
 
-  const ShadowRoot::PartMappings &ShadowRoot::GetPartMappings() const noexcept
+  void ShadowRoot::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
   {
-    if (!_partMappings)
+    DocumentFragment::OnRemove(isSubtreeRoot, oldAncestor);
+    NodeDocument().DidRemoveInDocumentShadowRoot(*this);
+  }
+
+  void ShadowRoot::OnAdopt(Document &oldDocument) noexcept
+  {
+    DocumentFragment::OnAdopt(oldDocument);
+
+    // Adopted sheets were constructed for the old document.
+    (void)SetAdoptedStyleSheets({});
+
+    // Style scopes are document specific.
+    _styleScope = CreateUnique<style::Scope>(*this);
+  }
+
+#pragma endregion
+
+  ExceptionOr<void> ShadowRoot::ReplaceChildrenWithMarkup(DOMStringView markup) noexcept
+  {
+    if (markup.empty())
     {
-      PartMappings mappings;
-      if (auto exportParts = Host()->GetAttribute(u8"exportparts"))
-      {
-        DOMStringView remaining = *exportParts;
-        while (true)
-        {
-          auto comma = remaining.find(u8',');
-          if (auto mapping = ParsePartMapping(remaining.substr(0uz, comma)))
-          {
-            mappings[mapping->first].push_back(mapping->second);
-          }
-          if (comma == DOMStringView::npos)
-          {
-            break;
-          }
-          remaining.remove_prefix(comma + 1uz);
-        }
-      }
-      _partMappings = krys::move(mappings);
+      return dom::MutationAlgorithms::ReplaceAll(nullptr, *this);
     }
-    return *_partMappings;
+
+    RefPtr<Element> host = ShareRefPtr(Host());
+    krys_assert(host);
+
+    auto fragment = CreateFragmentForInnerOuterHTML(*host, markup);
+    if (fragment.HasException())
+    {
+      return fragment.ReleaseException();
+    }
+
+    return ReplaceChildrenWithFragment(*this, fragment.ReleaseValue());
   }
 
   List<Ref<ShadowRoot>> dom::AssignedShadowRootsIfSlotted(const Node &node) noexcept
@@ -425,10 +445,11 @@ namespace krys::web
     for (auto *slot = dom::SlotAlgorithms::GetAssignedSlot(node); slot;
          slot = dom::SlotAlgorithms::GetAssignedSlot(*slot))
     {
-      auto *shadowRoot = dom::TreeQueries::ContainingShadowRoot(*slot);
+      auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(*slot);
       krys_debug_assert(shadowRoot);
       result.push_back(ShareRef(*shadowRoot));
     }
+
     return result;
   }
 }

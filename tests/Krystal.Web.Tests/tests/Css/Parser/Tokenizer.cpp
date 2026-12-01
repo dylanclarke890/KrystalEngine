@@ -333,7 +333,7 @@ namespace krys::web::css::tests
 
   TEST_CASE("Tokenizer(empty input)", "[CSS][Tokenizer]")
   {
-    InputStream input {CSSOMString()};
+    InputStream input {CSSOMStringView()};
     CHECK(input.Size() == 0);
     CHECK(input.NextInputCharacter() == EOFMarker);
 

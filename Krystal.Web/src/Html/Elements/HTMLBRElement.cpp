@@ -1,6 +1,5 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLBRElement.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Rendering/RenderLineBreak.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -12,17 +11,7 @@ namespace krys::web
   {
   }
 
-  RenderPtr<RenderElement> HTMLBRElement::CreateElementRenderer(RenderStyle &&style) noexcept
-  {
-    if (RenderElement::IsContentDataSupported(style.Content()))
-    {
-      return RenderElement::CreateFor(*this, krys::move(style));
-    }
-
-    return CreateRenderer<RenderLineBreak>(*this, krys::move(style));
-  }
-
-#pragma region HTMLBRElement Obsolete members
+#pragma region HTMLBRElement (Obsolete methods)
 
   DOMString HTMLBRElement::Clear() const noexcept
   {
@@ -36,7 +25,15 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
+  RenderPtr<RenderElement> HTMLBRElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  {
+    if (RenderElement::IsContentDataSupported(style.Content()))
+    {
+      return RenderElement::CreateFor(*this, krys::move(style));
+    }
+
+    return CreateRenderer<RenderLineBreak>(*this, krys::move(style));
+  }
 
   bool HTMLBRElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                          const DOMStringAtom &namespaceURI) const noexcept
@@ -53,7 +50,6 @@ namespace krys::web
                                                              DOMStringView value,
                                                              css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -70,13 +66,11 @@ namespace krys::web
         }
         else
         {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::Clear, ToCSSOMString(value));
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::Clear, value);
         }
       }
       return;
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

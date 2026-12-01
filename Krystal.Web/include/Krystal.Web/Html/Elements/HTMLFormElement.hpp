@@ -12,8 +12,6 @@ namespace krys::web::html
   class DOMFormData;
   class FormAssociatedElement;
   class FormListedElement;
-  class HTMLFormControlsCollection;
-  class RadioNodeList;
   enum class RadioNodeListCandidates : uint8;
   class ValidatedFormListedElement;
 }
@@ -22,9 +20,11 @@ namespace krys::web
 {
   class Event;
   class HTMLFormControlElement;
+  class HTMLFormControlsCollection;
   class HTMLImageElement;
+  class RadioNodeList;
 
-  /// @see https://html.spec.whatwg.org/multipage/forms.html#htmlformelement
+  /// @see https://html.spec.whatwg.org/multipage/forms.html#the-form-element
   class HTMLFormElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLFormElement);
@@ -66,10 +66,10 @@ namespace krys::web
     void AcceptCharset(DOMString value) noexcept;
 
     /// @see https://html.spec.whatwg.org/#dom-form-action
-    KRYS_NODISCARD dom::USVString Action() const noexcept;
+    KRYS_NODISCARD USVString Action() const noexcept;
 
     /// @see https://html.spec.whatwg.org/#dom-form-action
-    void Action(dom::USVString value) noexcept;
+    void Action(USVString value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/forms.html#dom-form-autocomplete
     KRYS_NODISCARD DOMString Autocomplete() const noexcept;
@@ -113,6 +113,12 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/#dom-form-target
     void Target(DOMString value) noexcept;
 
+    /// @brief The browsing context name the form submits to: the submitter's `formtarget`, the form's
+    /// `target`, or the document's base target, with `_blank` for a target with dangling markup.
+    /// @see https://html.spec.whatwg.org/#get-an-element's-target
+    KRYS_NODISCARD DOMString EffectiveTarget(const Event *event,
+                                             HTMLFormControlElement *submitter) const noexcept;
+
     /// @see https://html.spec.whatwg.org/multipage/forms.html#dom-form-rel
     KRYS_NODISCARD DOMString Rel() const noexcept;
 
@@ -123,7 +129,7 @@ namespace krys::web
     KRYS_NODISCARD DOMTokenList &RelList() noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/forms.html#dom-form-elements
-    KRYS_NODISCARD Ref<html::HTMLFormControlsCollection> Elements() noexcept;
+    KRYS_NODISCARD Ref<HTMLFormControlsCollection> Elements() noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/forms.html#dom-form-length
     KRYS_NODISCARD size_t Length() const noexcept;
@@ -132,7 +138,7 @@ namespace krys::web
     KRYS_NODISCARD RefPtr<HTMLElement> Item(size_t index) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/forms.html#dom-form-nameditem
-    KRYS_NODISCARD Maybe<Variant<RefPtr<html::RadioNodeList>, RefPtr<Element>>>
+    KRYS_NODISCARD Maybe<Variant<RefPtr<RadioNodeList>, RefPtr<Element>>>
       NamedItem(DOMStringView name) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/forms.html#dom-form-submit
@@ -149,6 +155,17 @@ namespace krys::web
 
     /// @see https://html.spec.whatwg.org/multipage/forms.html#dom-form-reportvalidity
     bool ReportValidity() noexcept;
+
+#pragma endregion
+
+#pragma region Element - https://dom.spec.whatwg.org/#element
+
+    /// @brief The form's submission attributes: action, method, enctype, target and the rest.
+    /// @see https://dom.spec.whatwg.org/#dom-element-attributes
+    KRYS_NODISCARD const FormSubmission::Attributes &Attributes() const noexcept
+    {
+      return _attributes;
+    }
 
 #pragma endregion
 
@@ -190,12 +207,6 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission
     void SubmitImplicitly(Event &event, bool fromImplicitSubmissionTrigger) noexcept;
 
-    /// @brief The browsing context name the form submits to: the submitter's `formtarget`, the form's
-    /// `target`, or the document's base target, with `_blank` for a target with dangling markup.
-    /// @see https://html.spec.whatwg.org/#get-an-element's-target
-    KRYS_NODISCARD DOMString EffectiveTarget(const Event *event,
-                                             HTMLFormControlElement *submitter) const noexcept;
-
     /// @brief The form control the event that submits the form was targeted at, if any.
     KRYS_NODISCARD static HTMLFormControlElement *FindSubmitter(const Event *event) noexcept;
 
@@ -228,12 +239,6 @@ namespace krys::web
                          const Ref<html::DOMFormData> &domFormData,
                          List<Pair<DOMString, DOMString>> *formValues) noexcept;
 
-    /// @brief The form's submission attributes: action, method, enctype, target and the rest.
-    KRYS_NODISCARD const FormSubmission::Attributes &Attributes() const noexcept
-    {
-      return _attributes;
-    }
-
     /// @brief The form's listed elements, in tree order.
     KRYS_NODISCARD const List<WeakPtr<HTMLElement>> &ListedElements() const noexcept
     {
@@ -245,10 +250,10 @@ namespace krys::web
 
     /// @brief The RadioNodeList of the form's listed elements (or images) named @p name, made if there's
     /// none.
-    KRYS_NODISCARD Ref<html::RadioNodeList> RadioNodeListForName(DOMStringView name) noexcept;
+    KRYS_NODISCARD Ref<RadioNodeList> RadioNodeListForName(DOMStringView name) noexcept;
 
-    KRYS_NODISCARD Ref<html::RadioNodeList>
-      RadioNodeListForName(DOMStringView name, html::RadioNodeListCandidates candidates) noexcept;
+    KRYS_NODISCARD Ref<RadioNodeList> RadioNodeListForName(DOMStringView name,
+                                                           html::RadioNodeListCandidates candidates) noexcept;
 
     KRYS_NODISCARD bool MatchesValidPseudoClass() const noexcept final;
 

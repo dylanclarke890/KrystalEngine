@@ -30,8 +30,8 @@
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Dom/Types/QualifiedName.hpp"
-#include "Krystal.Web/Html/Types/Namespace.hpp"
-#include "Krystal.Web/Html/Types/TagName.hpp"
+#include "Krystal.Web/Infra/Namespaces.hpp"
+#include "Krystal.Web/Infra/TagName.hpp"
 #include <utility>
 
 namespace krys::web::dom
@@ -109,8 +109,8 @@ namespace krys::web::dom
                                                       const DOMStringAtom &localName) noexcept;
 
     KRYS_NODISCARD Ref<QualifiedNameStorage> GetOrAdd(DOMStringAtom namespaceURI, const DOMStringAtom &prefix,
-                                                      const DOMStringAtom &localName, html::TagName tagName,
-                                                      html::Namespace tagNamespace) noexcept;
+                                                      const DOMStringAtom &localName, TagName tagName,
+                                                      Namespace tagNamespace) noexcept;
 
     void Remove(QualifiedNameStorage &storage) noexcept;
   };

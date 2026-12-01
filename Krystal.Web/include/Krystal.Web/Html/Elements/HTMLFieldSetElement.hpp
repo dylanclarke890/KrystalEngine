@@ -7,7 +7,7 @@ namespace krys::web
   class HTMLCollection;
   class HTMLLegendElement;
 
-  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#htmlfieldsetelement
+  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-fieldset-element
   class HTMLFieldSetElement : public HTMLFormControlElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLFieldSetElement);

@@ -31,14 +31,15 @@
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
-#include "Krystal.Web/Dom/Algorithms/NodeAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/NodeAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/CharacterData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Ranges/SimpleRange.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Markup/HTMLInterchange.hpp"
 #include "Krystal.Web/Editing/PositionIterator.hpp"
@@ -54,7 +55,7 @@
 #include "Krystal.Web/Html/Elements/HTMLPictureElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLUListElement.hpp"
-#include "Krystal.Web/Html/Shadow/TextControlInnerElements.hpp"
+#include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControlSingleLine.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestSource.hpp"
@@ -70,14 +71,13 @@ namespace krys::web
   {
     KRYS_NODISCARD bool IsHTMLBodyElement(const Node *node) noexcept
     {
-      return IsHTMLElementOfType(node, html::TagName::body);
+      return IsHTMLElementOfType(node, TagName::body);
     }
   }
 
   bool CanHaveChildrenForEditing(const Node &node) noexcept
   {
-    return !Is<Text>(node) && !IsHTMLElementOfType(&node, html::TagName::picture)
-           && node.CanContainRangeEndPoint();
+    return !Is<Text>(node) && !IsHTMLElementOfType(&node, TagName::picture) && node.CanContainRangeEndPoint();
   }
 
   // Atomic means that the node has no children, or has children which are ignored for the purposes of
@@ -312,7 +312,7 @@ namespace krys::web
         {
           return current;
         }
-        current = dom::TreeQueries::ShadowHost(*current);
+        current = dom::TreeTraversal::ShadowHost(*current);
       }
       return nullptr;
     }
@@ -346,14 +346,15 @@ namespace krys::web
     }
 
     while (candidate.DeprecatedNode() && !IsEditablePosition(candidate)
-           && candidate.DeprecatedNode()->IsDescendantOf(*highestRoot))
+           && dom::TreeQueries::IsDescendant(*candidate.DeprecatedNode(), *highestRoot))
     {
       candidate = IsAtomicNode(candidate.DeprecatedNode())
                     ? PositionInParentAfterNode(candidate.DeprecatedNode())
                     : NextVisuallyDistinctCandidate(candidate);
     }
 
-    if (candidate.DeprecatedNode() && !candidate.DeprecatedNode()->IsInclusiveDescendantOf(*highestRoot))
+    if (candidate.DeprecatedNode()
+        && !dom::TreeQueries::IsInclusiveDescendant(*candidate.DeprecatedNode(), *highestRoot))
     {
       return {};
     }
@@ -389,14 +390,15 @@ namespace krys::web
     }
 
     while (candidate.DeprecatedNode() && !IsEditablePosition(candidate)
-           && candidate.DeprecatedNode()->IsDescendantOf(*highestRoot))
+           && dom::TreeQueries::IsDescendant(*candidate.DeprecatedNode(), *highestRoot))
     {
       candidate = IsAtomicNode(candidate.DeprecatedNode())
                     ? PositionInParentBeforeNode(candidate.DeprecatedNode())
                     : PreviousVisuallyDistinctCandidate(candidate);
     }
 
-    if (candidate.DeprecatedNode() && !candidate.DeprecatedNode()->IsInclusiveDescendantOf(*highestRoot))
+    if (candidate.DeprecatedNode()
+        && !dom::TreeQueries::IsInclusiveDescendant(*candidate.DeprecatedNode(), *highestRoot))
     {
       return {};
     }
@@ -429,7 +431,7 @@ namespace krys::web
 
   Node *AncestorNodeInThisScope(const Node &scopeRoot, Node *node) noexcept
   {
-    for (; node; node = dom::TreeQueries::ShadowHost(*node))
+    for (; node; node = dom::TreeTraversal::ShadowHost(*node))
     {
       if (&dom::TreeQueries::Root(*node) == &scopeRoot)
       {
@@ -466,7 +468,7 @@ namespace krys::web
   {
     if (Is<CharacterData>(node) || node.HasChildNodes())
     {
-      return static_cast<int32>(node.Length());
+      return static_cast<int32>(dom::TreeQueries::Length(node));
     }
 
     // FIXME: Might be more helpful to return 1 for any node where editingIgnoresContent is true, even one
@@ -597,8 +599,8 @@ namespace krys::web
   bool IsListHTMLElement(Node *node) noexcept
   {
     return node
-           && (IsHTMLElementOfType(node, html::TagName::ul) || IsHTMLElementOfType(node, html::TagName::ol)
-               || IsHTMLElementOfType(node, html::TagName::dl));
+           && (IsHTMLElementOfType(node, TagName::ul) || IsHTMLElementOfType(node, TagName::ol)
+               || IsHTMLElementOfType(node, TagName::dl));
   }
 
   bool IsListItem(const Node &node) noexcept
@@ -759,7 +761,7 @@ namespace krys::web
     auto *renderer = node.Renderer();
     if (!renderer)
     {
-      return IsHTMLElementOfType(&node, html::TagName::td) || IsHTMLElementOfType(&node, html::TagName::th);
+      return IsHTMLElementOfType(&node, TagName::td) || IsHTMLElementOfType(&node, TagName::th);
     }
     return renderer->IsRenderTableCell();
   }
@@ -819,7 +821,7 @@ namespace krys::web
     }
     auto isShadowIncludingInclusiveAncestorOf = [&](const Node *other)
     {
-      return other && (other == &node || other->IsShadowIncludingDescendantOf(&node));
+      return other && (other == &node || dom::TreeQueries::IsShadowIncludingDescendant(*other, &node));
     };
     switch (position.GetAnchorType())
     {
@@ -832,7 +834,7 @@ namespace krys::web
         break;
       case Position::AnchorType::PositionIsOffsetInAnchor:
         if (position.GetContainerNode() == node.ParentNode()
-            && static_cast<uint32>(position.OffsetInContainerNode()) > node.ComputeNodeIndex())
+            && static_cast<uint32>(position.OffsetInContainerNode()) > dom::TreeQueries::Index(node))
         {
           position.MoveToOffset(static_cast<uint32>(position.OffsetInContainerNode() - 1));
         }
@@ -866,13 +868,13 @@ namespace krys::web
       return renderer->CaretMinOffset();
     }
 
-    if (IsHTMLElementOfType(&node, html::TagName::picture))
+    if (IsHTMLElementOfType(&node, TagName::picture))
     {
       for (auto *child = node.FirstChild(); child; child = child->NextSibling())
       {
-        if (IsHTMLElementOfType(child, html::TagName::img))
+        if (IsHTMLElementOfType(child, TagName::img))
         {
-          return static_cast<int32>(child->ComputeNodeIndex());
+          return static_cast<int32>(dom::TreeQueries::Index(*child));
         }
       }
     }
@@ -907,8 +909,7 @@ namespace krys::web
       return false;
     }
 
-    if (IsHTMLElementOfType(position.AnchorNode(), html::TagName::br)
-        && position.AtFirstEditingPositionForNode())
+    if (IsHTMLElementOfType(position.AnchorNode(), TagName::br) && position.AtFirstEditingPositionForNode())
     {
       return true;
     }
@@ -958,7 +959,7 @@ namespace krys::web
       if (position.GetContainerNode()->IsInShadowTree())
       {
         scope =
-          ShareRefPtr<ContainerNode>(dom::TreeQueries::ContainingShadowRoot(*position.GetContainerNode()));
+          ShareRefPtr<ContainerNode>(dom::TreeTraversal::ContainingShadowRoot(*position.GetContainerNode()));
       }
       else
       {
@@ -1211,7 +1212,7 @@ namespace krys::web
 
 #pragma region Elements editing makes
 
-  bool IsHTMLElementOfType(const Node *node, html::TagName tagName) noexcept
+  bool IsHTMLElementOfType(const Node *node, TagName tagName) noexcept
   {
     auto *element = DynamicDowncast<HTMLElement>(node);
     return element && element->TagQualifiedName().TagName() == tagName;
@@ -1254,7 +1255,7 @@ namespace krys::web
       {
         if (n == excludedNode)
         {
-          n = dom::TreeQueries::NextSkippingChildren(*n, node);
+          n = dom::TreeTraversal::NextSkippingChildren(*n, node);
           continue;
         }
         if (n->Renderer())
@@ -1320,7 +1321,7 @@ namespace krys::web
 
   Element *TabSpanNode(Node *node) noexcept
   {
-    if (IsHTMLElementOfType(node, html::TagName::span))
+    if (IsHTMLElementOfType(node, TagName::span))
     {
       auto &span = Downcast<Element>(*node);
       if (span.GetAttribute(u8"class") == DOMString(AppleTabSpanClass))
@@ -1347,8 +1348,7 @@ namespace krys::web
 
     for (auto *ancestor = node->ParentNode(); ancestor; ancestor = ancestor->ParentNode())
     {
-      if (IsHTMLElementOfType(ancestor, html::TagName::ul)
-          || IsHTMLElementOfType(ancestor, html::TagName::ol))
+      if (IsHTMLElementOfType(ancestor, TagName::ul) || IsHTMLElementOfType(ancestor, TagName::ol))
       {
         return ShareRefPtr(&Downcast<Element>(*ancestor));
       }
@@ -1375,7 +1375,7 @@ namespace krys::web
     // FIXME: This function is inappropriately named since it starts with node instead of node->ParentNode()
     for (auto *n = node; n && n->ParentNode(); n = n->ParentNode())
     {
-      if (IsHTMLElementOfType(n, html::TagName::li) || (IsListHTMLElement(n->ParentNode()) && n != root))
+      if (IsHTMLElementOfType(n, TagName::li) || (IsListHTMLElement(n->ParentNode()) && n != root))
       {
         return ShareRefPtr(n);
       }
@@ -1455,7 +1455,7 @@ namespace krys::web
     return nullptr;
   }
 
-  Element *EnclosingElementWithTag(const Position &position, html::TagName tagName) noexcept
+  Element *EnclosingElementWithTag(const Position &position, TagName tagName) noexcept
   {
     auto root = HighestEditableRoot(position);
     for (auto *node = position.DeprecatedNode(); node; node = node->ParentNode())
@@ -1483,7 +1483,6 @@ namespace krys::web
 
   bool IsNonTableCellHTMLBlockElement(const Node *node) noexcept
   {
-    using html::TagName;
     for (auto tagName : {TagName::listing, TagName::ol, TagName::pre, TagName::table, TagName::ul,
                          TagName::xmp, TagName::h1, TagName::h2, TagName::h3, TagName::h4, TagName::h5})
     {

@@ -4,6 +4,7 @@
 
 namespace krys::web
 {
+  /// @see https://dom.spec.whatwg.org/#interface-document
   class XMLDocument : public Document
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(XMLDocument);

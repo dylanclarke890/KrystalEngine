@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 7.2 APIs related to navigation and session history
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 173 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html nav-history-apis` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 200 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html nav-history-apis` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ### [7.2 APIs related to navigation and session history](https://html.spec.whatwg.org/multipage/nav-history-apis.html#nav-traversal-apis)
 
@@ -41,31 +41,86 @@ Status: n/a (no script engine: these are JavaScript object internals)
 
 Status: n/a (no script engine: these are JavaScript object internals)
 
+- [ ] [7.2.1.3.1 CrossOriginProperties ( O )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#crossoriginproperties-%28-o-%29) — 7.2.1.3.1 CrossOriginProperties ( O )
+  - 1. Assert: O is a Location or Window object.
+  - 2. If O is a Location object, then return « { [[Property]]: "href", [[NeedsGetter]]: false, [[NeedsSetter]]: true }, { [[Property]]: "replace" } ».
+  - 3. Return « { [[Property]]: "window", [[NeedsGetter]]: true, [[NeedsSetter]]: false }, { [[Property]]: "self", [[NeedsGetter]]: true, [[NeedsSetter]]: false }, { [[Property]]: "location", [[NeedsGetter]]: true, [[NeedsSetter]]: true }, { [[Property]]: "close" }, { [[Property]]: "closed", [[NeedsGetter]]: true, [[NeedsSetter]]: false }, { [[Property]]: "focus" }, { [[Property]]: "blur" }, { [[Propert…
+
 - [x] [cross-origin accessible window property name](https://html.spec.whatwg.org/multipage/nav-history-apis.html#cross-origin-accessible-window-property-name) — A JavaScript property name P is a cross-origin accessible window property name if it is "window", "self", "location", "close", "closed", "focus", "blur", "frames", "length", "top", "opener", "parent", "postMessage", or an array index property name.
 
 ###### [7.2.1.3.2 CrossOriginPropertyFallback ( P )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#crossoriginpropertyfallback-%28-p-%29)
 
 Status: n/a (no script engine: these are JavaScript object internals)
 
+- [ ] [7.2.1.3.2 CrossOriginPropertyFallback ( P )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#crossoriginpropertyfallback-%28-p-%29) — 7.2.1.3.2 CrossOriginPropertyFallback ( P )
+  - 1. If P is "then", %Symbol.toStringTag%, %Symbol.hasInstance%, or %Symbol.isConcatSpreadable%, then return PropertyDescriptor { [[Value]]: undefined, [[Writable]]: false, [[Enumerable]]: false, [[Configurable]]: true }.
+  - 2. Throw a "SecurityError" DOMException.
+
 ###### [7.2.1.3.3 IsPlatformObjectSameOrigin ( O )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#isplatformobjectsameorigin-%28-o-%29)
 
 Status: n/a (no script engine: these are JavaScript object internals)
+
+- [ ] [7.2.1.3.3 IsPlatformObjectSameOrigin ( O )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#isplatformobjectsameorigin-%28-o-%29) — 7.2.1.3.3 IsPlatformObjectSameOrigin ( O )
+  - 1. Return true if the current settings object's origin is same origin-domain with O's relevant settings object's origin, and false otherwise.
 
 ###### [7.2.1.3.4 CrossOriginGetOwnPropertyHelper ( O, P )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#crossorigingetownpropertyhelper-%28-o,-p-%29)
 
 Status: n/a (no script engine: these are JavaScript object internals)
 
+- [ ] [7.2.1.3.4 CrossOriginGetOwnPropertyHelper ( O, P )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#crossorigingetownpropertyhelper-%28-o,-p-%29) — 7.2.1.3.4 CrossOriginGetOwnPropertyHelper ( O, P )
+  - 1. Let crossOriginKey be a tuple consisting of the current settings object, O's relevant settings object, and P.
+  - 2. For each e of CrossOriginProperties(O):
+    - 2a. If SameValue(e.[[Property]], P) is true:
+      - 2a.i. If the value of the [[CrossOriginPropertyDescriptorMap]] internal slot of O contains an entry whose key equals crossOriginKey, then return that entry's value.
+      - 2a.ii. Let originalDesc be OrdinaryGetOwnProperty(O, P).
+      - 2a.iii. Let crossOriginDesc be undefined.
+      - 2a.iv. If e.[[NeedsGetter]] and e.[[NeedsSetter]] are absent:
+        - 2a.iv.A. Let value be originalDesc.[[Value]].
+        - 2a.iv.B. If IsCallable(value) is true, then set value to an anonymous built-in function, created in the current realm, that performs the same steps as the IDL operation P on object O.
+        - 2a.iv.C. Set crossOriginDesc to PropertyDescriptor { [[Value]]: value, [[Enumerable]]: false, [[Writable]]: false, [[Configurable]]: true }.
+      - 2a.v. Otherwise:
+        - 2a.v.A. Let crossOriginGetter be undefined.
+        - 2a.v.B. If e.[[NeedsGetter]] is true, then set crossOriginGetter to an anonymous built-in function, created in the current realm, that performs the same steps as the getter of the IDL attribute P on object O.
+        - 2a.v.C. Let crossOriginSetter be undefined.
+        - 2a.v.D. If e.[[NeedsSetter]] is true, then set crossOriginSetter to an anonymous built-in function, created in the current realm, that performs the same steps as the setter of the IDL attribute P on object O.
+        - 2a.v.E. Set crossOriginDesc to PropertyDescriptor { [[Getter]]: crossOriginGetter, [[Setter]]: crossOriginSetter, [[Enumerable]]: false, [[Configurable]]: true }.
+      - 2a.vi. Create an entry in the value of the [[CrossOriginPropertyDescriptorMap]] internal slot of O with key crossOriginKey and value crossOriginDesc.
+      - 2a.vii. Return crossOriginDesc.
+  - 3. Return undefined.
+
 ###### [7.2.1.3.5 CrossOriginGet ( O, P, Receiver )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#crossoriginget-%28-o,-p,-receiver-%29)
 
 Status: n/a (no script engine: these are JavaScript object internals)
+
+- [ ] [7.2.1.3.5 CrossOriginGet ( O, P, Receiver )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#crossoriginget-%28-o,-p,-receiver-%29) — 7.2.1.3.5 CrossOriginGet ( O, P, Receiver )
+  - 1. Let desc be ? O.[[GetOwnProperty]](P).
+  - 2. Assert: desc is not undefined.
+  - 3. If IsDataDescriptor(desc) is true, then return desc.[[Value]].
+  - 4. Assert: IsAccessorDescriptor(desc) is true.
+  - 5. Let getter be desc.[[Getter]].
+  - 6. If getter is undefined, then throw a "SecurityError" DOMException.
+  - 7. Return ? Call(getter, Receiver).
 
 ###### [7.2.1.3.6 CrossOriginSet ( O, P, V, Receiver )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#crossoriginset-%28-o,-p,-v,-receiver-%29)
 
 Status: n/a (no script engine: these are JavaScript object internals)
 
+- [ ] [7.2.1.3.6 CrossOriginSet ( O, P, V, Receiver )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#crossoriginset-%28-o,-p,-v,-receiver-%29) — 7.2.1.3.6 CrossOriginSet ( O, P, V, Receiver )
+  - 1. Let desc be ? O.[[GetOwnProperty]](P).
+  - 2. Assert: desc is not undefined.
+  - 3. If desc.[[Setter]] is present and its value is not undefined:
+    - 3a. Perform ? Call(desc.[[Setter]], Receiver, « V »).
+    - 3b. Return true.
+  - 4. Throw a "SecurityError" DOMException.
+
 ###### [7.2.1.3.7 CrossOriginOwnPropertyKeys ( O )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#crossoriginownpropertykeys-%28-o-%29)
 
 Status: n/a (no script engine: these are JavaScript object internals)
+
+- [ ] [7.2.1.3.7 CrossOriginOwnPropertyKeys ( O )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#crossoriginownpropertykeys-%28-o-%29) — 7.2.1.3.7 CrossOriginOwnPropertyKeys ( O )
+  - 1. Let keys be a new empty List.
+  - 2. For each e of CrossOriginProperties(O), append e.[[Property]] to keys.
+  - 3. Return the concatenation of keys and « "then", %Symbol.toStringTag%, %Symbol.hasInstance%, %Symbol.isConcatSpreadable% ».
 
 #### [7.2.2 The Window object](https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-window-object)
 
@@ -87,7 +142,7 @@ Status: reviewed (2026-11-01)
 
 ##### [7.2.2.1 Opening and closing windows](https://html.spec.whatwg.org/multipage/nav-history-apis.html#apis-for-creating-and-navigating-browsing-contexts-by-name)
 
-Status: reviewed (2026-11-01)
+Status: reviewed (2026-11-29)
 > Fixed: `window.open()` with `noopener` returns null for an existing browsing context other than `_self`, `_parent` and `_top` (step 18).
 > `close()` doesn't check the page is script-closable and `stop()` doesn't stop loading (see `KNOWN-ISSUES.md`); a new window is the host's, and never returned (see `DIFFERENCES.md`).
 
@@ -202,7 +257,7 @@ Status: reviewed (2026-11-01)
   - 2. If thisTraversable is not a top-level traversable, then return.
   - 3. If thisTraversable's is closing is true, then return.
   - 4. Let browsingContext be thisTraversable's active browsing context.
-  - 5. Let sourceSnapshotParams be the result of snapshotting source snapshot params given thisTraversable's active document.
+  - 5. Let sourceSnapshotParams be the result of snapshotting source snapshot params given the incumbent global object's associated Document.
   - 6. If all the following are true: thisTraversable is script-closable;; the incumbent global object's browsing context is familiar with browsingContext; and; the incumbent global object's navigable is allowed by sandboxing to navigate thisTraversable, given sourceSnapshotParams, then:
     - 6a. Set thisTraversable's is closing to true.
     - 6b. Queue a task on the DOM manipulation task source to definitely close thisTraversable.
@@ -338,41 +393,114 @@ Status: n/a (no script engine: these are JavaScript object internals)
 
 Status: n/a (no script engine: these are JavaScript object internals)
 
+- [ ] [7.2.3.1 [[GetPrototypeOf]] ( )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-getprototypeof) — 7.2.3.1 [[GetPrototypeOf]] ( )
+  - 1. Let W be the value of the [[Window]] internal slot of this.
+  - 2. If IsPlatformObjectSameOrigin(W) is true, then return ! OrdinaryGetPrototypeOf(W).
+  - 3. Return null.
+
 ##### [7.2.3.2 [[SetPrototypeOf]] ( V )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-setprototypeof)
 
 Status: n/a (no script engine: these are JavaScript object internals)
+
+- [ ] [7.2.3.2 [[SetPrototypeOf]] ( V )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-setprototypeof) — 7.2.3.2 [[SetPrototypeOf]] ( V )
+  - 1. Return ! SetImmutablePrototype(this, V).
 
 ##### [7.2.3.3 [[IsExtensible]] ( )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-isextensible)
 
 Status: n/a (no script engine: these are JavaScript object internals)
 
+- [ ] [7.2.3.3 [[IsExtensible]] ( )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-isextensible) — 7.2.3.3 [[IsExtensible]] ( )
+  - 1. Return true.
+
 ##### [7.2.3.4 [[PreventExtensions]] ( )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-preventextensions)
 
 Status: n/a (no script engine: these are JavaScript object internals)
+
+- [ ] [7.2.3.4 [[PreventExtensions]] ( )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-preventextensions) — 7.2.3.4 [[PreventExtensions]] ( )
+  - 1. Return false.
 
 ##### [7.2.3.5 [[GetOwnProperty]] ( P )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-getownproperty)
 
 Status: n/a (no script engine: these are JavaScript object internals)
 
+- [ ] [7.2.3.5 [[GetOwnProperty]] ( P )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-getownproperty) — 7.2.3.5 [[GetOwnProperty]] ( P )
+  - 1. Let W be the value of the [[Window]] internal slot of this.
+  - 2. If P is an array index property name:
+    - 2a. Let index be ! ToUint32(P).
+    - 2b. Let children be the document-tree child navigables of W's associated Document.
+    - 2c. Let value be undefined.
+    - 2d. If index is less than children's size:
+      - 2d.i. Sort children in ascending order, with navigableA being less than navigableB if navigableA's container was inserted into W's associated Document earlier than navigableB's container was.
+      - 2d.ii. Set value to children[index]'s active WindowProxy.
+    - 2e. If value is undefined:
+      - 2e.i. If IsPlatformObjectSameOrigin(W) is true, then return undefined.
+      - 2e.ii. Throw a "SecurityError" DOMException.
+    - 2f. Return PropertyDescriptor { [[Value]]: value, [[Writable]]: false, [[Enumerable]]: true, [[Configurable]]: true }.
+  - 3. If IsPlatformObjectSameOrigin(W) is true, then return ! OrdinaryGetOwnProperty(W, P).
+  - 4. Let property be CrossOriginGetOwnPropertyHelper(W, P).
+  - 5. If property is not undefined, then return property.
+  - 6. If property is undefined and P is in W's document-tree child navigable target name property set:
+    - 6a. Let value be the active WindowProxy of the named object of W with the name P.
+    - 6b. Return PropertyDescriptor { [[Value]]: value, [[Enumerable]]: false, [[Writable]]: false, [[Configurable]]: true }.
+  - 7. Return ? CrossOriginPropertyFallback(P).
+
 ##### [7.2.3.6 [[DefineOwnProperty]] ( P, Desc )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-defineownproperty)
 
 Status: n/a (no script engine: these are JavaScript object internals)
+
+- [ ] [7.2.3.6 [[DefineOwnProperty]] ( P, Desc )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-defineownproperty) — 7.2.3.6 [[DefineOwnProperty]] ( P, Desc )
+  - 1. Let W be the value of the [[Window]] internal slot of this.
+  - 2. If IsPlatformObjectSameOrigin(W) is true:
+    - 2a. If P is an array index property name, return false.
+    - 2b. Return ? OrdinaryDefineOwnProperty(W, P, Desc).
+  - 3. Throw a "SecurityError" DOMException.
 
 ##### [7.2.3.7 [[Get]] ( P, Receiver )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-get)
 
 Status: n/a (no script engine: these are JavaScript object internals)
 
+- [ ] [7.2.3.7 [[Get]] ( P, Receiver )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-get) — 7.2.3.7 [[Get]] ( P, Receiver )
+  - 1. Let W be the value of the [[Window]] internal slot of this.
+  - 2. Check if an access between two browsing contexts should be reported, given the current global object's browsing context, W's browsing context, P, and the current settings object.
+  - 3. If IsPlatformObjectSameOrigin(W) is true, then return ? OrdinaryGet(this, P, Receiver).
+  - 4. Return ? CrossOriginGet(this, P, Receiver).
+
 ##### [7.2.3.8 [[Set]] ( P, V, Receiver )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-set)
 
 Status: n/a (no script engine: these are JavaScript object internals)
+
+- [ ] [7.2.3.8 [[Set]] ( P, V, Receiver )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-set) — 7.2.3.8 [[Set]] ( P, V, Receiver )
+  - 1. Let W be the value of the [[Window]] internal slot of this.
+  - 2. Check if an access between two browsing contexts should be reported, given the current global object's browsing context, W's browsing context, P, and the current settings object.
+  - 3. If IsPlatformObjectSameOrigin(W) is true:
+    - 3a. If P is an array index property name, then return false.
+    - 3b. Return ? OrdinarySet(W, P, V, Receiver).
+  - 4. Return ? CrossOriginSet(this, P, V, Receiver).
 
 ##### [7.2.3.9 [[Delete]] ( P )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-delete)
 
 Status: n/a (no script engine: these are JavaScript object internals)
 
+- [ ] [7.2.3.9 [[Delete]] ( P )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-delete) — 7.2.3.9 [[Delete]] ( P )
+  - 1. Let W be the value of the [[Window]] internal slot of this.
+  - 2. If IsPlatformObjectSameOrigin(W) is true:
+    - 2a. If P is an array index property name:
+      - 2a.i. Let desc be ! this.[[GetOwnProperty]](P).
+      - 2a.ii. If desc is undefined, then return true.
+      - 2a.iii. Return false.
+    - 2b. Return ? OrdinaryDelete(W, P).
+  - 3. Throw a "SecurityError" DOMException.
+
 ##### [7.2.3.10 [[OwnPropertyKeys]] ( )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-ownpropertykeys)
 
 Status: n/a (no script engine: these are JavaScript object internals)
+
+- [ ] [7.2.3.10 [[OwnPropertyKeys]] ( )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy-ownpropertykeys) — 7.2.3.10 [[OwnPropertyKeys]] ( )
+  - 1. Let W be the value of the [[Window]] internal slot of this.
+  - 2. Let maxProperties be W's associated Document's document-tree child navigables's size.
+  - 3. Let keys be the range 0 to maxProperties, exclusive.
+  - 4. If IsPlatformObjectSameOrigin(W) is true, then return the concatenation of keys and OrdinaryOwnPropertyKeys(W).
+  - 5. Return the concatenation of keys and ! CrossOriginOwnPropertyKeys(W).
 
 #### [7.2.4 The Location interface](https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-location-interface)
 
@@ -546,41 +674,85 @@ Status: reviewed (2026-11-01)
 
 Status: n/a (no script engine: these are JavaScript object internals)
 
+- [ ] [7.2.4.1 [[GetPrototypeOf]] ( )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-getprototypeof) — 7.2.4.1 [[GetPrototypeOf]] ( )
+  - 1. If IsPlatformObjectSameOrigin(this) is true, then return ! OrdinaryGetPrototypeOf(this).
+  - 2. Return null.
+
 ##### [7.2.4.2 [[SetPrototypeOf]] ( V )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-setprototypeof)
 
 Status: n/a (no script engine: these are JavaScript object internals)
+
+- [ ] [7.2.4.2 [[SetPrototypeOf]] ( V )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-setprototypeof) — 7.2.4.2 [[SetPrototypeOf]] ( V )
+  - 1. Return ! SetImmutablePrototype(this, V).
 
 ##### [7.2.4.3 [[IsExtensible]] ( )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-isextensible)
 
 Status: n/a (no script engine: these are JavaScript object internals)
 
+- [ ] [7.2.4.3 [[IsExtensible]] ( )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-isextensible) — 7.2.4.3 [[IsExtensible]] ( )
+  - 1. Return true.
+
 ##### [7.2.4.4 [[PreventExtensions]] ( )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-preventextensions)
 
 Status: n/a (no script engine: these are JavaScript object internals)
+
+- [ ] [7.2.4.4 [[PreventExtensions]] ( )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-preventextensions) — 7.2.4.4 [[PreventExtensions]] ( )
+  - 1. Return false.
 
 ##### [7.2.4.5 [[GetOwnProperty]] ( P )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-getownproperty)
 
 Status: n/a (no script engine: these are JavaScript object internals)
 
+- [ ] [7.2.4.5 [[GetOwnProperty]] ( P )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-getownproperty) — 7.2.4.5 [[GetOwnProperty]] ( P )
+  - 1. If IsPlatformObjectSameOrigin(this) is true:
+    - 1a. Let desc be OrdinaryGetOwnProperty(this, P).
+    - 1b. If the value of the [[DefaultProperties]] internal slot of this contains P, then set desc.[[Configurable]] to true.
+    - 1c. Return desc.
+  - 2. Let property be CrossOriginGetOwnPropertyHelper(this, P).
+  - 3. If property is not undefined, then return property.
+  - 4. Return ? CrossOriginPropertyFallback(P).
+
 ##### [7.2.4.6 [[DefineOwnProperty]] ( P, Desc )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-defineownproperty)
 
 Status: n/a (no script engine: these are JavaScript object internals)
+
+- [ ] [7.2.4.6 [[DefineOwnProperty]] ( P, Desc )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-defineownproperty) — 7.2.4.6 [[DefineOwnProperty]] ( P, Desc )
+  - 1. If IsPlatformObjectSameOrigin(this) is true:
+    - 1a. If the value of the [[DefaultProperties]] internal slot of this contains P, then return false.
+    - 1b. Return ? OrdinaryDefineOwnProperty(this, P, Desc).
+  - 2. Throw a "SecurityError" DOMException.
 
 ##### [7.2.4.7 [[Get]] ( P, Receiver )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-get)
 
 Status: n/a (no script engine: these are JavaScript object internals)
 
+- [ ] [7.2.4.7 [[Get]] ( P, Receiver )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-get) — 7.2.4.7 [[Get]] ( P, Receiver )
+  - 1. If IsPlatformObjectSameOrigin(this) is true, then return ? OrdinaryGet(this, P, Receiver).
+  - 2. Return ? CrossOriginGet(this, P, Receiver).
+
 ##### [7.2.4.8 [[Set]] ( P, V, Receiver )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-set)
 
 Status: n/a (no script engine: these are JavaScript object internals)
+
+- [ ] [7.2.4.8 [[Set]] ( P, V, Receiver )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-set) — 7.2.4.8 [[Set]] ( P, V, Receiver )
+  - 1. If IsPlatformObjectSameOrigin(this) is true, then return ? OrdinarySet(this, P, V, Receiver).
+  - 2. Return ? CrossOriginSet(this, P, V, Receiver).
 
 ##### [7.2.4.9 [[Delete]] ( P )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-delete)
 
 Status: n/a (no script engine: these are JavaScript object internals)
 
+- [ ] [7.2.4.9 [[Delete]] ( P )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-delete) — 7.2.4.9 [[Delete]] ( P )
+  - 1. If IsPlatformObjectSameOrigin(this) is true, then return ? OrdinaryDelete(this, P).
+  - 2. Throw a "SecurityError" DOMException.
+
 ##### [7.2.4.10 [[OwnPropertyKeys]] ( )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-ownpropertykeys)
 
 Status: n/a (no script engine: these are JavaScript object internals)
+
+- [ ] [7.2.4.10 [[OwnPropertyKeys]] ( )](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-ownpropertykeys) — 7.2.4.10 [[OwnPropertyKeys]] ( )
+  - 1. If IsPlatformObjectSameOrigin(this) is true, then return OrdinaryOwnPropertyKeys(this).
+  - 2. Return CrossOriginOwnPropertyKeys(this).
 
 #### [7.2.5 The History interface](https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-history-interface)
 
@@ -909,7 +1081,7 @@ Status: reviewed (2026-11-01)
 
 ##### [7.2.6.8 Ongoing navigation tracking](https://html.spec.whatwg.org/multipage/nav-history-apis.html#ongoing-navigation-tracking)
 
-Status: reviewed (2026-11-01)
+Status: reviewed (2026-11-29)
 > Fixed: `NavigationTransition` has `to` and `committed`.
 > The trackers follow upstream's `NavigationAPIMethodTracker`; there are no child navigables to be destroyed.
 <!-- definitions: ongoing-navigate-event focus-changed-during-ongoing-navigation suppress-normal-scroll-restoration-during-ongoing-navigation ongoing-api-method-tracker upcoming-traverse-api-method-trackers navigation-api-method-tracker navigation-api-method-tracker-navigation navigation-api-method-tracker-key navigation-api-method-tracker-info navigation-api-method-tracker-state navigation-api-method-tracker-committed-to-entry navigation-api-method-tracker-committed navigation-api-method-tracker-finished navigation-api-method-tracker-pending concept-navigation-transition concept-navigationtransition-navigationtype concept-navigationtransition-from concept-navigationtransition-destination concept-navigationtransition-committed concept-navigationtransition-finished -->
@@ -964,12 +1136,13 @@ Status: reviewed (2026-11-01)
   - 2. Set navigation's ongoing navigate event to null.
   - 3. Signal abort on event's abort controller given reason.
   - 4. Let errorInfo be the result of extracting error information from reason.
-  - 5. If navigation's ongoing API method tracker is non-null, then reject the finished promise for apiMethodTracker with reason.
-  - 6. Fire an event named navigateerror at navigation using ErrorEvent, with additional attributes initialized according to errorInfo.
-  - 7. If navigation's transition is null, then return.
-  - 8. Reject navigation's transition's committed promise with reason.
-  - 9. Reject navigation's transition's finished promise with reason.
-  - 10. Set navigation's transition to null.
+  - 5. Let apiMethodTracker be navigation's ongoing API method tracker.
+  - 6. If apiMethodTracker is non-null, then reject the finished promise for apiMethodTracker with reason.
+  - 7. Fire an event named navigateerror at navigation using ErrorEvent, with additional attributes initialized according to errorInfo.
+  - 8. If navigation's transition is null, then return.
+  - 9. Reject navigation's transition's committed promise with reason.
+  - 10. Reject navigation's transition's finished promise with reason.
+  - 11. Set navigation's transition to null.
 
 - [x] [inform the navigation API about aborting navigation](https://html.spec.whatwg.org/multipage/nav-history-apis.html#inform-the-navigation-api-about-aborting-navigation) — To inform the navigation API about aborting navigation in a navigable navigable:
   - 1. If this algorithm is running on navigable's active window's relevant agent's event loop, then continue on to the following steps. Otherwise, queue a global task on the navigation and traversal task source given navigable's active window to run the following steps.
@@ -1102,7 +1275,7 @@ Status: reviewed (2026-11-01)
 
 ###### [7.2.6.10.4 Firing the event](https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigate-event-firing)
 
-Status: reviewed (2026-11-01)
+Status: reviewed (2026-11-29)
 > Fixed: `hashChange` is only true for a same-document navigation.
 > `InnerDispatchNavigateEvent` follows upstream's structure, committing at once as there are no precommit handlers; `userInitiated` is transient activation (see `DIFFERENCES.md`). There are no download request navigate events, as there are no downloads.
 <!-- definitions: fire-navigate-traverse-destinationshe fire-navigate-traverse-userinvolvement fire-navigate-prr-navigationtype fire-navigate-prr-destinationurl fire-navigate-prr-issamedocument fire-navigate-prr-userinvolvement fire-navigate-prr-sourceelement fire-navigate-prr-formdataentrylist fire-navigate-prr-navigationapistate fire-navigate-prr-classichistoryapistate fire-navigate-prr-api-method-tracker fire-navigate-download-destinationurl fire-navigate-download-userinvolvement fire-navigate-download-sourceelement fire-navigate-download-filename -->
@@ -1176,37 +1349,38 @@ Status: reviewed (2026-11-01)
   - 13. Initialize event's downloadRequest to downloadRequestFilename.
   - 14. If apiMethodTracker is not null, then initialize event's info to apiMethodTracker's info. Otherwise, initialize it to undefined.
   - 15. Initialize event's hasUAVisualTransition to true if a visual transition, to display a cached rendered state of the document's latest entry, was done by the user agent. Otherwise, initialize it to false.
-  - 16. Initialize event's sourceElement to sourceElement.
-  - 17. Set event's abort controller to a new AbortController created in navigation's relevant realm.
-  - 18. Initialize event's signal to event's abort controller's signal.
-  - 19. Let currentURL be document's URL.
-  - 20. If all of the following are true: event's classic history API state is null;; destination's is same document is true;; destination's URL equals currentURL with exclude fragments set to true; and; destination's URL's fragment is not identical to currentURL's fragment, then initialize event's hashChange to true. Otherwise, initialize it to false.
-  - 21. If userInvolvement is not "none", then initialize event's userInitiated to true. Otherwise, initialize it to false.
-  - 22. If formDataEntryList is not null, then initialize event's formData to a new FormData created in navigation's relevant realm, associated to formDataEntryList. Otherwise, initialize it to null.
-  - 23. Assert: navigation's ongoing navigate event is null.
-  - 24. Set navigation's ongoing navigate event to event.
-  - 25. Set navigation's focus changed during ongoing navigation to false.
-  - 26. Set navigation's suppress normal scroll restoration during ongoing navigation to false.
-  - 27. Let dispatchResult be the result of dispatching event at navigation.
-  - 28. If dispatchResult is false:
-    - 28a. If navigationType is "traverse", then consume history-action user activation given navigation's relevant global object.
-    - 28b. If event's abort controller's signal is not aborted, then abort the ongoing navigation given navigation.
-    - 28c. Return false.
-  - 29. If event's interception state is not "none":
-    - 29a. Let fromNHE be the current entry of navigation.
-    - 29b. Assert: fromNHE is not null.
-    - 29c. Set navigation's transition to a new NavigationTransition created in navigation's relevant realm, with navigation typenavigationTypefrom entryfromNHEdestinationevent's destinationcommitted promisea new promise created in navigation's relevant realmfinished promisea new promise created in navigation's relevant realm
-    - 29d. Mark as handled navigation's transition's finished promise.
-    - 29e. Mark as handled navigation's transition's committed promise.
-  - 30. If event's navigation precommit handler list is empty then commit event given apiMethodTracker.
-  - 31. Otherwise:
-    - 31a. Let precommitController be a new NavigationPrecommitController created in navigation's relevant realm, whose event is event.
-    - 31b. Let precommitPromisesList be an empty list.
-    - 31c. For each handler of event's navigation precommit handler list:
-      - 31c.i. Append the result of invoking handler with « precommitController » to precommitPromisesList.
-    - 31d. Wait for all precommitPromisesList with the following success steps: commit event given apiMethodTracker, and the following failure step given reason: process navigate event handler failure given event and reason.
-  - 32. If event's interception state is "none", then return true.
-  - 33. Return false.
+  - 16. If sourceElement is non-null and sourceElement's node document's origin and document's origin are not same origin-domain, then set sourceElement to null.
+  - 17. Initialize event's sourceElement to sourceElement.
+  - 18. Set event's abort controller to a new AbortController created in navigation's relevant realm.
+  - 19. Initialize event's signal to event's abort controller's signal.
+  - 20. Let currentURL be document's URL.
+  - 21. If all of the following are true: event's classic history API state is null;; destination's is same document is true;; destination's URL equals currentURL with exclude fragments set to true; and; destination's URL's fragment is not identical to currentURL's fragment, then initialize event's hashChange to true. Otherwise, initialize it to false.
+  - 22. If userInvolvement is not "none", then initialize event's userInitiated to true. Otherwise, initialize it to false.
+  - 23. If formDataEntryList is not null, then initialize event's formData to a new FormData created in navigation's relevant realm, associated to formDataEntryList. Otherwise, initialize it to null.
+  - 24. Assert: navigation's ongoing navigate event is null.
+  - 25. Set navigation's ongoing navigate event to event.
+  - 26. Set navigation's focus changed during ongoing navigation to false.
+  - 27. Set navigation's suppress normal scroll restoration during ongoing navigation to false.
+  - 28. Let dispatchResult be the result of dispatching event at navigation.
+  - 29. If dispatchResult is false:
+    - 29a. If navigationType is "traverse", then consume history-action user activation given navigation's relevant global object.
+    - 29b. If event's abort controller's signal is not aborted, then abort the ongoing navigation given navigation.
+    - 29c. Return false.
+  - 30. If event's interception state is not "none":
+    - 30a. Let fromNHE be the current entry of navigation.
+    - 30b. Assert: fromNHE is not null.
+    - 30c. Set navigation's transition to a new NavigationTransition created in navigation's relevant realm, with navigation typenavigationTypefrom entryfromNHEdestinationevent's destinationcommitted promisea new promise created in navigation's relevant realmfinished promisea new promise created in navigation's relevant realm
+    - 30d. Mark as handled navigation's transition's finished promise.
+    - 30e. Mark as handled navigation's transition's committed promise.
+  - 31. If event's navigation precommit handler list is empty then commit event given apiMethodTracker.
+  - 32. Otherwise:
+    - 32a. Let precommitController be a new NavigationPrecommitController created in navigation's relevant realm, whose event is event.
+    - 32b. Let precommitPromisesList be an empty list.
+    - 32c. For each handler of event's navigation precommit handler list:
+      - 32c.i. Append the result of invoking handler with « precommitController » to precommitPromisesList.
+    - 32d. Wait for all precommitPromisesList with the following success steps: commit event given apiMethodTracker, and the following failure step given reason: process navigate event handler failure given event and reason.
+  - 33. If event's interception state is "none", then return true.
+  - 34. Return false.
 
 - [x] [navigate event intercept commit handler steps](https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigate-event-intercept-commit-handler-steps) — The navigate event intercept commit handler steps, given a Navigation navigation, a NavigateEvent object event, and a navigation API method tracker apiMethodTracker are as follows:
   - 1. Let promisesList be an empty list.
@@ -1214,7 +1388,7 @@ Status: reviewed (2026-11-01)
     - 2a. Append the result of invoking handler with an empty arguments list to promisesList.
   - 3. If promisesList's size is 0, then set promisesList to « a promise resolved with undefined ».
   - 4. Wait for all of promisesList, with the following success steps: and the following failure step given reason: process navigate event handler failure given event and reason.
-    - 4a. If event's relevant global object is not fully active, then abort these steps.
+    - 4a. If event's relevant global object's associated Document is not fully active, then abort these steps.
     - 4b. If event's abort controller's signal is aborted, then abort these steps.
     - 4c. Assert: event equals navigation's ongoing navigate event.
     - 4d. Set navigation's ongoing navigate event to null.

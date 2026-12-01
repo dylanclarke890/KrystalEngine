@@ -11,13 +11,12 @@ namespace krys::web
 
 #pragma region HTMLBaseElement
 
-  dom::USVString HTMLBaseElement::Href() const noexcept
+  USVString HTMLBaseElement::Href() const noexcept
   {
-    // 1. Let document be element's node document.
+    // 1. Let document be this's node document.
     auto &document = NodeDocument();
 
-    // 2. Let url be the value of the href attribute of this element, if it has one, and the empty string
-    //    otherwise.
+    // 2. Let url be the value of this's href content attribute, if present, or the empty string otherwise.
     auto url = GetAttribute(u8"href").value_or(DOMString());
 
     // 3. Let urlRecord be the result of parsing url with document's fallback base URL, and document's
@@ -27,16 +26,16 @@ namespace krys::web
     // 4. If urlRecord is failure, return url.
     if (!urlRecord.IsValid())
     {
-      return dom::USVString(krys::move(url));
+      return USVString(krys::move(url));
     }
 
     // 5. Return the serialization of urlRecord.
-    return dom::USVString(urlRecord.String());
+    return USVString(urlRecord.String());
   }
 
-  void HTMLBaseElement::Href(dom::USVString value) noexcept
+  void HTMLBaseElement::Href(USVString value) noexcept
   {
-    return html::ReflectSetter<dom::USVString>(*this, u8"href", krys::move(value));
+    return html::ReflectSetter<USVString>(*this, u8"href", krys::move(value));
   }
 
   DOMString HTMLBaseElement::Target() const noexcept

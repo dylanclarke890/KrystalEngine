@@ -4,7 +4,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/text-level-semantics.html#htmldataelement
+  /// @see https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-data-element
   class HTMLDataElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLDataElement);

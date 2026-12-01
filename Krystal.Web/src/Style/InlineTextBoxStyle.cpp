@@ -26,7 +26,7 @@
 #include "Krystal.Web/Style/InlineTextBoxStyle.hpp"
 #include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Web/Html/Elements/HTMLAnchorElement.hpp"
-#include "Krystal.Web/Html/Types/TagName.hpp"
+#include "Krystal.Web/Infra/TagName.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
@@ -143,8 +143,7 @@ namespace krys::web
         {
           auto *element = DynamicDowncast<HTMLElement>(ancestor->GetElement());
           if (element
-              && (Is<HTMLAnchorElement>(*element)
-                  || element->TagQualifiedName().TagName() == html::TagName::font))
+              && (Is<HTMLAnchorElement>(*element) || element->TagQualifiedName().TagName() == TagName::font))
           {
             // <font> and <a> are always considered decorating boxes.
             return true;

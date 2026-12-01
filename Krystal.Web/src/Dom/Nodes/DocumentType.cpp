@@ -5,7 +5,7 @@
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentType.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
 
 namespace krys::web
@@ -20,7 +20,7 @@ namespace krys::web
     // 3. Return doctype.
   }
 
-#pragma region ChildNode
+#pragma region ChildNode Mixin
 
   ExceptionOr<void> DocumentType::Before(const List<dom::NodeOrString> &nodes) noexcept
   {

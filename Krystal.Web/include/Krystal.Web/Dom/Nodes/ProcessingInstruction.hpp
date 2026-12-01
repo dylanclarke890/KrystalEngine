@@ -55,8 +55,6 @@ namespace krys::web
   public:
     ~ProcessingInstruction() noexcept override;
 
-#pragma region ProcessingInstruction - https://dom.spec.whatwg.org/#processinginstruction
-
     /// @brief Creates a processing instruction node in @p document; throws an "InvalidCharacterError" if the
     /// target isn't an XML name or the data contains `?>`.
     /// @see https://dom.spec.whatwg.org/#create-a-processing-instruction-node
@@ -64,6 +62,8 @@ namespace krys::web
     /// @see https://dom.spec.whatwg.org/#dom-processinginstruction-processinginstruction
     KRYS_NODISCARD static ExceptionOr<Ref<ProcessingInstruction>> Create(Document &document, DOMString target,
                                                                          DOMString data) noexcept;
+
+#pragma region ProcessingInstruction - https://dom.spec.whatwg.org/#processinginstruction
 
     /// @see https://dom.spec.whatwg.org/#dom-processinginstruction-target
     KRYS_NODISCARD const DOMString &Target() const noexcept
@@ -98,20 +98,21 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region LinkStyle - https://drafts.csswg.org/cssom/#the-linkstyle-interface
-
-    /// @see https://drafts.csswg.org/cssom/#dom-linkstyle-sheet
-    KRYS_NODISCARD CSSStyleSheet *Sheet() const noexcept;
-
-#pragma endregion
-
-#pragma region Node
+#pragma region Node - https://dom.spec.whatwg.org/#node
 
     /// @see - https://dom.spec.whatwg.org/#dom-node-nodename
+    /// @see https://dom.spec.whatwg.org/#dom-node-nodename
     KRYS_NODISCARD DOMString NodeName() const noexcept final
     {
       return _target;
     }
+
+#pragma endregion
+
+#pragma region LinkStyle Mixin - https://drafts.csswg.org/cssom/#linkstyle
+
+    /// @see https://drafts.csswg.org/cssom/#dom-linkstyle-sheet
+    KRYS_NODISCARD CSSStyleSheet *Sheet() const noexcept;
 
 #pragma endregion
 
@@ -130,8 +131,7 @@ namespace krys::web
 
     /// @brief Loads the sheet an `xml-stylesheet` processing instruction (a child of the document) links to,
     /// when it's connected or its data changes.
-    /// @see
-    /// https://drafts.csswg.org/cssom/#requirements-on-user-agents-implementing-the-xml-stylesheet-processing-instruction
+    /// @see https://drafts.csswg.org/cssom/#requirements-on-user-agents-implementing-the-xml-stylesheet-processing-instruction
     void CheckStyleSheet() noexcept;
 
   protected:

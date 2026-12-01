@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Editing/Commands/InsertLineBreakCommand.hpp"
-#include "Krystal.Web/Dom/Algorithms/NodeAlgorithms.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/NodeAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
@@ -111,8 +111,8 @@ namespace krys::web
     (void)document->UpdateLayoutIgnorePendingStylesheets();
     if (IsEndOfParagraph(caret) && !LineBreakExistsAtVisiblePosition(caret))
     {
-      bool needExtraLineBreak = !IsHTMLElementOfType(position.DeprecatedNode(), html::TagName::hr)
-                                && !IsHTMLElementOfType(position.DeprecatedNode(), html::TagName::table);
+      bool needExtraLineBreak = !IsHTMLElementOfType(position.DeprecatedNode(), TagName::hr)
+                                && !IsHTMLElementOfType(position.DeprecatedNode(), TagName::table);
 
       InsertNodeAt(*nodeToInsert, position);
 

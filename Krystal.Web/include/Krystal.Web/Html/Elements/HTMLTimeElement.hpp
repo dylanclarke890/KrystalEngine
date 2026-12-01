@@ -4,7 +4,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/text-level-semantics.html#htmltimeelement
+  /// @see https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-time-element
   class HTMLTimeElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLTimeElement);

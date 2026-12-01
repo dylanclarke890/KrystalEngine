@@ -6,20 +6,13 @@ namespace krys::web
 {
   class HTMLFormElement;
 
-  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#htmllegendelement
+  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-legend-element
   class HTMLLegendElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLLegendElement);
 
   public:
     HTMLLegendElement(Document &document) noexcept;
-
-    /// @brief The element whose command the legend's access key stands for.
-    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-legend-element's-accesskey-delegatee
-    KRYS_NODISCARD RefPtr<Element> AccessKeyDelegatee() const noexcept;
-
-    /// @brief Runs its delegatee's access key action; without one, the action of any other element.
-    bool AccessKeyAction(bool sendMouseEvents) noexcept override;
 
 #pragma region HTMLLegendElement - https://html.spec.whatwg.org/multipage/form-elements.html#htmllegendelement
 
@@ -33,7 +26,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLLegendElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLLegendElement-partial
+#pragma region HTMLLegendElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLLegendElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-legend-align
     KRYS_NODISCARD DOMString Align() const noexcept;
@@ -42,6 +35,13 @@ namespace krys::web
     void Align(DOMString value) noexcept;
 
 #pragma endregion
+
+    /// @brief The element whose command the legend's access key stands for.
+    /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#the-legend-element's-accesskey-delegatee
+    KRYS_NODISCARD RefPtr<Element> AccessKeyDelegatee() const noexcept;
+
+    /// @brief Runs its delegatee's access key action; without one, the action of any other element.
+    bool AccessKeyAction(bool sendMouseEvents) noexcept override;
   };
 }
 

@@ -9,33 +9,34 @@
 #include "Krystal.Booey/Input.hpp"
 #include "Krystal.Booey/PathStrokerStrategy.hpp"
 #include "Krystal.Booey/PopupMenuOverlay.hpp"
-#include "Krystal.Booey/SystemPasteboardStrategy.hpp"
+#include "Krystal.Booey/SystemClipboard.hpp"
 #include "Krystal.Booey/ValidationMessageOverlay.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
-#include "Krystal.Web/Dom/Algorithms/NameValidation.hpp"
+#include "Krystal.Web/Dom/Internals/NameValidation.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Events/Pointer/PointerEvent.hpp"
 #include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
-#include "Krystal.Web/Html/Algorithms/RenderBlocking.hpp"
-#include "Krystal.Web/Html/CloseWatcher/CloseWatcherManager.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementRegistry.hpp"
-#include "Krystal.Web/Html/DragAndDrop/DataTransfer.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementRegistry.hpp"
+#include "Krystal.Web/Html/Documents/RenderBlocking.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcherManager.hpp"
+#include "Krystal.Web/Html/Interaction/DragAndDrop/DataTransfer.hpp"
+#include "Krystal.Web/Html/Interaction/DragAndDrop/DragController.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
 #include "Krystal.Web/Html/Window.hpp"
-#include "Krystal.Web/Input/PlatformWheelEvent.hpp"
-#include "Krystal.Web/Input/PointerCaptureController.hpp"
-#include "Krystal.Web/Input/PointerLockController.hpp"
+#include "Krystal.Web/Input/PointerEvents/PointerCaptureController.hpp"
+#include "Krystal.Web/Input/PointerEvents/PointerEvent.hpp"
+#include "Krystal.Web/Input/PointerLock/PointerLockController.hpp"
 #include "Krystal.Web/Loader/DocumentLoader.hpp"
 #include "Krystal.Web/Loader/DocumentWriter.hpp"
 #include "Krystal.Web/Loader/FormSubmission.hpp"
@@ -43,8 +44,8 @@
 #include "Krystal.Web/Loader/FrameLoadRequest.hpp"
 #include "Krystal.Web/Loader/NavigationAction.hpp"
 #include "Krystal.Web/Loader/SubstituteData.hpp"
-#include "Krystal.Web/Page/Drag/DragController.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Platform/Events/PlatformWheelEvent.hpp"
 #include "Krystal.Web/Platform/Pasteboard/DragData.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
@@ -63,7 +64,8 @@
 
 namespace krys::boo
 {
-  /// @brief Hands Krystal.Web the graphics layers the view composites, and keeps the root of the page's layer tree.
+  /// @brief Hands Krystal.Web the graphics layers the view composites, and keeps the root of the page's layer
+  /// tree.
   class View::WebClient final : public web::WebClient
   {
   private:
@@ -600,10 +602,10 @@ namespace krys::boo
       static FileLoaderStrategy fileLoader;
       strategies.SetLoaderStrategy(&fileLoader);
     }
-    if (!strategies.GetPasteboardStrategy())
+    if (!strategies.GetSystemClipboard())
     {
-      static SystemPasteboardStrategy systemPasteboard;
-      strategies.SetPasteboardStrategy(&systemPasteboard);
+      static SystemClipboard systemClipboard;
+      strategies.SetSystemClipboard(&systemClipboard);
     }
     if (!strategies.GetPathStrokeStrategy())
     {
@@ -1284,8 +1286,8 @@ namespace krys::boo
 
     _buttons |= ButtonsBit(button);
     _lastMousePosition = point;
-    auto event = MouseEvent(web::PlatformEvent::Type::MousePressed, point, button, _clickCount,
-                            input::ToWeb(modifiers));
+    auto event =
+      MouseEvent(web::PlatformEvent::Type::MousePressed, point, button, _clickCount, input::ToWeb(modifiers));
     (void)_frame->GetEventHandler().HandleMousePressEvent(event);
     // The right button's press asks for a context menu: there's none, but the page gets `contextmenu`.
     if (button == web::MouseButton::Right)
@@ -2212,7 +2214,7 @@ namespace krys::boo
 
     using pal::GamepadAxis;
     using pal::GamepadButton;
-    using FocusDirection = web::dom::FocusDirection;
+    using FocusDirection = web::html::FocusDirection;
     auto pressed = [gamepads](GamepadButton button)
     {
       return std::ranges::any_of(gamepads, [button](const pal::Gamepad &gamepad)
@@ -2386,9 +2388,9 @@ namespace krys::boo
     return true;
   }
 
-  void View::GamepadMove(web::dom::FocusDirection direction) noexcept
+  void View::GamepadMove(web::html::FocusDirection direction) noexcept
   {
-    using FocusDirection = web::dom::FocusDirection;
+    using FocusDirection = web::html::FocusDirection;
     pal::Key key = pal::Key::DownArrow;
     switch (direction)
     {
@@ -2452,9 +2454,14 @@ namespace krys::boo
 
   void View::ResetGamepadState() noexcept
   {
-    _gamepadDirection = web::dom::FocusDirection::None;
+    _gamepadDirection = web::html::FocusDirection::None;
     _gamepadLastScroll = null;
     _gamepadScrollRemainder = {};
+  }
+
+  void View::SystemClipboardChanged() noexcept
+  {
+    web::ClipboardAlgorithms::FireClipboardChangeEvent(Document());
   }
 
   void View::SetFocused(bool focused) noexcept

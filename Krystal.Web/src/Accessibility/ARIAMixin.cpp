@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Accessibility/ARIAMixin.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
-#include "Krystal.Web/Html/CustomElement/ElementInternals.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/ElementInternals.hpp"
 
 namespace krys::web::ax::mixins
 {
@@ -21,9 +21,9 @@ namespace krys::web::ax::mixins
   }
 
   template <typename TTarget>
-  Maybe<DOMString> ARIAMixin<TTarget>::ReflectedString(DOMStringAtom name) const noexcept
+  Maybe<DOMString> ARIAMixin<TTarget>::ReflectedString(DOMStringView name) const noexcept
   {
-    return html::Reflect<Maybe<DOMString>>(ReflectedTarget(), krys::move(name));
+    return html::Reflect<Maybe<DOMString>>(ReflectedTarget(), name);
   }
 
   template <typename TTarget>

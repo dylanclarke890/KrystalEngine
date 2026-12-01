@@ -5,13 +5,15 @@
 namespace krys::web
 {
   /// @brief The obsolete `param` element.
-  /// @see https://html.spec.whatwg.org/multipage/obsolete.html#htmlparamelement
+  /// @see https://html.spec.whatwg.org/multipage/obsolete.html#other-elements%2C-attributes-and-apis
   class HTMLParamElement final : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLParamElement);
 
   public:
     explicit HTMLParamElement(Document &document) noexcept;
+
+#pragma region HTMLParamElement - https://html.spec.whatwg.org/multipage/obsolete.html#htmlparamelement
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-param-name
     KRYS_NODISCARD DOMString Name() const noexcept;
@@ -36,6 +38,8 @@ namespace krys::web
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-param-valuetype
     void ValueType(DOMString value) noexcept;
+
+#pragma endregion
   };
 }
 

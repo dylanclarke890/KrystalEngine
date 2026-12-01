@@ -7,7 +7,7 @@ namespace krys::web
   {
   }
 
-#pragma region NodeList - https://dom.spec.whatwg.org/#nodelist
+#pragma region NodeList
 
   RefPtr<Node> StaticNodeList::Item(size_t index) noexcept
   {

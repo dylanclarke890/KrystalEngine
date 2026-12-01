@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
-#include "Krystal.Web/Dom/Algorithms/ElementAlgorithms.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -19,7 +19,12 @@ namespace krys::web
     ForgetNamedItems();
   }
 
-#pragma region HTMLCollection - https://dom.spec.whatwg.org/#htmlcollection
+#pragma region HTMLCollection
+
+  size_t LiveHTMLCollection::Length() const noexcept
+  {
+    return _indexCache.Count(*this);
+  }
 
   RefPtr<Element> LiveHTMLCollection::Item(size_t index) noexcept
   {
@@ -97,11 +102,6 @@ namespace krys::web
   RefPtr<const Element> LiveHTMLCollection::operator[](DOMStringView name) const noexcept
   {
     return NamedItem(name);
-  }
-
-  size_t LiveHTMLCollection::Length() const noexcept
-  {
-    return _indexCache.Count(*this);
   }
 
 #pragma endregion

@@ -23,8 +23,8 @@
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Css/Values/Color/ContrastColorResolver.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
 #include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
@@ -58,9 +58,9 @@
 #include "Krystal.Web/Html/Elements/HTMLProgressElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextAreaElement.hpp"
-#include "Krystal.Web/Html/Shadow/SliderThumbElement.hpp"
-#include "Krystal.Web/Html/Shadow/SpinButtonElement.hpp"
-#include "Krystal.Web/Html/Shadow/TextControlInnerElements.hpp"
+#include "Krystal.Web/Html/Forms/ShadowControlParts/SliderThumbElement.hpp"
+#include "Krystal.Web/Html/Forms/ShadowControlParts/SpinButtonElement.hpp"
+#include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Platform/LocalizedStrings.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderMeter.hpp"
@@ -202,13 +202,13 @@ namespace krys::web
     }
     switch (element.TagQualifiedName().TagName())
     {
-      case html::TagName::input:
-      case html::TagName::textarea:
-      case html::TagName::button:
-      case html::TagName::progress:
-      case html::TagName::select:
-      case html::TagName::meter:    return true;
-      default:                      return false;
+      case TagName::input:
+      case TagName::textarea:
+      case TagName::button:
+      case TagName::progress:
+      case TagName::select:
+      case TagName::meter:    return true;
+      default:                return false;
     }
   }
 
@@ -727,7 +727,7 @@ namespace krys::web
       if (type == StyleAppearance::SearchFieldCancelButton)
       {
         auto *element = renderer->GetElement();
-        Node *input = dom::TreeQueries::ShadowHost(*element);
+        Node *input = dom::TreeTraversal::ShadowHost(*element);
         if (!input)
         {
           input = element;

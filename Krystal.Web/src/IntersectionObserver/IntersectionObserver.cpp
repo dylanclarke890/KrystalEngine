@@ -74,7 +74,7 @@ namespace krys::web
         .Context = parserContext,
       };
 
-      css::InputStream input {DOMString(margin)};
+      css::InputStream input {margin};
       css::Tokenizer tokenizer {input};
       std::ignore = tokenizer.PumpTokenizer();
       auto tokenRange = tokenizer.Tokens();
@@ -751,7 +751,7 @@ namespace krys::web
     return needNotify;
   }
 
-  Maybe<double> IntersectionObserver::NowTimestamp() const noexcept
+  Maybe<DOMHighResTimeStamp> IntersectionObserver::NowTimestamp() const noexcept
   {
     if (!_callback || !_document)
     {

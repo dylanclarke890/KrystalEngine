@@ -4,7 +4,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/sections.html#htmlbodyelement
+  /// @see https://html.spec.whatwg.org/multipage/sections.html#the-body-element
   class HTMLBodyElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLBodyElement);
@@ -12,14 +12,7 @@ namespace krys::web
   public:
     HTMLBodyElement(Document &document) noexcept;
 
-#pragma region WindowEventHandlers - https://html.spec.whatwg.org/multipage/webappapis.html#windoweventhandlers
-
-    /// @note The body and frameset elements' window event handlers are their document's window's.
-    KRYS_WINDOW_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
-
-#pragma endregion
-
-#pragma region HTMLBodyElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLBodyElement-partial
+#pragma region HTMLBodyElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLBodyElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-body-text
     KRYS_NODISCARD DOMString Text() const noexcept;
@@ -56,6 +49,13 @@ namespace krys::web
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-body-background
     void Background(DOMString value) noexcept;
+
+#pragma endregion
+
+#pragma region WindowEventHandlers Mixin - https://html.spec.whatwg.org/multipage/webappapis.html#windoweventhandlers
+
+    /// @note The body and frameset elements' window event handlers are their document's window's.
+    KRYS_WINDOW_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
 
 #pragma endregion
 

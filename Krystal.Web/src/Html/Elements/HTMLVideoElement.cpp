@@ -25,7 +25,6 @@
 
 #include "Krystal.Web/Html/Elements/HTMLVideoElement.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 
 namespace krys::web
 {
@@ -72,14 +71,14 @@ namespace krys::web
     return 0u;
   }
 
-  dom::USVString HTMLVideoElement::Poster() const noexcept
+  USVString HTMLVideoElement::Poster() const noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"poster");
+    return html::ReflectUrl<USVString>(*this, u8"poster");
   }
 
-  void HTMLVideoElement::Poster(dom::USVString value) noexcept
+  void HTMLVideoElement::Poster(USVString value) noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"poster", krys::move(value));
+    return html::ReflectUrl<USVString>(*this, u8"poster", krys::move(value));
   }
 
   bool HTMLVideoElement::PlaysInline() const noexcept
@@ -93,8 +92,6 @@ namespace krys::web
   }
 
 #pragma endregion
-
-#pragma region Presentational hints
 
   bool HTMLVideoElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                             const DOMStringAtom &namespaceURI) const noexcept
@@ -111,7 +108,6 @@ namespace krys::web
                                                                 DOMStringView value,
                                                                 css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLMediaElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -131,6 +127,4 @@ namespace krys::web
     }
     HTMLMediaElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

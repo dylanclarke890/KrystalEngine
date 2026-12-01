@@ -39,7 +39,7 @@
 namespace krys::web::html
 {
   /// @brief The path-building methods a 2D context and a `Path2D` share.
-  /// @see https://html.spec.whatwg.org/multipage/canvas.html#canvaspath
+  /// @see https://html.spec.whatwg.org/multipage/canvas.html#2dcontext
   class CanvasPath
   {
   public:
@@ -51,6 +51,8 @@ namespace krys::web::html
 
   public:
     virtual ~CanvasPath() noexcept = default;
+
+#pragma region CanvasPath Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvaspath
 
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-closepath
     void ClosePath() noexcept;
@@ -70,14 +72,6 @@ namespace krys::web::html
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-arcto
     ExceptionOr<void> ArcTo(float x1, float y1, float x2, float y2, float radius) noexcept;
 
-    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-arc
-    ExceptionOr<void> Arc(float x, float y, float radius, float startAngle, float endAngle,
-                          bool anticlockwise = false) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-ellipse
-    ExceptionOr<void> Ellipse(float x, float y, float radiusX, float radiusY, float rotation,
-                              float startAngle, float endAngle, bool anticlockwise = false) noexcept;
-
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-rect
     void Rect(float x, float y, float width, float height) noexcept;
 
@@ -88,6 +82,16 @@ namespace krys::web::html
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-roundrect
     ExceptionOr<void> RoundRect(float x, float y, float width, float height,
                                 Span<const RadiusVariant> radii) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-arc
+    ExceptionOr<void> Arc(float x, float y, float radius, float startAngle, float endAngle,
+                          bool anticlockwise = false) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-ellipse
+    ExceptionOr<void> Ellipse(float x, float y, float radiusX, float radiusY, float rotation,
+                              float startAngle, float endAngle, bool anticlockwise = false) noexcept;
+
+#pragma endregion
 
   protected:
     CanvasPath() noexcept = default;

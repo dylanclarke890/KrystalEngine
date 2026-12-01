@@ -40,7 +40,7 @@ namespace krys::web
   }
 
   /// @brief A list of files: a file input's, or a drop's.
-  /// @see https://w3c.github.io/FileApi/#filelist-section
+  /// @see https://w3c.github.io/FileAPI/#filelist-section
   class FileList final : public RefCounted<FileList>
   {
     // FileLists can only be changed by their owners.
@@ -68,13 +68,15 @@ namespace krys::web
       return CreateRef<FileList>(krys::move(files));
     }
 
-    /// @see https://w3c.github.io/FileApi/#dfn-length
+    /// @see https://w3c.github.io/FileAPI/#dfn-length
     KRYS_NODISCARD uint32 Length() const noexcept
     {
       return static_cast<uint32>(_files.size());
     }
 
-    /// @see https://w3c.github.io/FileApi/#dfn-item
+    /// @brief The file at @p index, or null if there isn't one.
+    /// @see https://w3c.github.io/FileAPI/#dfn-item
+    /// @see https://w3c.github.io/FileAPI/#dfn-index
     KRYS_NODISCARD File *Item(uint32 index) const noexcept;
 
     KRYS_NODISCARD bool IsEmpty() const noexcept

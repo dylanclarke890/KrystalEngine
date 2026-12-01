@@ -33,7 +33,7 @@ namespace krys::web::css::tests
       return tokens.front();
     }
 
-    KRYS_NODISCARD string Serialise(utf8_stringview css) noexcept
+    KRYS_NODISCARD string SerialisedTokens(utf8_stringview css) noexcept
     {
       InputStream inputStream {utf8_string(css)};
       Tokenizer tokenizer(inputStream);
@@ -49,7 +49,7 @@ namespace krys::web::css::tests
       return ToNarrow(tokenizer.Tokens().Serialise(TokenSerialisationMode::CustomProperty));
     }
 
-    KRYS_NODISCARD string Serialise(const Token &token) noexcept
+    KRYS_NODISCARD string SerialisedTokens(const Token &token) noexcept
     {
       StringBuilder builder;
       token.Serialise(builder);
@@ -347,99 +347,99 @@ namespace krys::web::css::tests
     CHECK(single.UnicodeRangeEnd() == 0x1F600);
   }
 
-  TEST_CASE("Token::Serialise(ident-like)", "[CSS][Token]")
+  TEST_CASE("Token::SerialisedTokens(ident-like)", "[CSS][Token]")
   {
-    CHECK(Serialise(u8"foo") == "foo");
-    CHECK(Serialise(u8"-foo") == "-foo");
-    CHECK(Serialise(u8"--custom") == "--custom");
-    CHECK(Serialise(u8"foo(") == "foo(");
-    CHECK(Serialise(u8"@media") == "@media");
-    CHECK(Serialise(u8"url(foo)") == "url(foo)");
-    CHECK(Serialise(u8"url()") == "url()");
+    CHECK(SerialisedTokens(u8"foo") == "foo");
+    CHECK(SerialisedTokens(u8"-foo") == "-foo");
+    CHECK(SerialisedTokens(u8"--custom") == "--custom");
+    CHECK(SerialisedTokens(u8"foo(") == "foo(");
+    CHECK(SerialisedTokens(u8"@media") == "@media");
+    CHECK(SerialisedTokens(u8"url(foo)") == "url(foo)");
+    CHECK(SerialisedTokens(u8"url()") == "url()");
   }
 
-  TEST_CASE("Token::Serialise(url escaping)", "[CSS][Token]")
+  TEST_CASE("Token::SerialisedTokens(url escaping)", "[CSS][Token]")
   {
     // URLs are serialised as identifiers, so non-name characters get escaped. The escaped form still
     // tokenizes back to the same URL.
-    CHECK(Serialise(u8"url(foo.png)") == "url(foo\\.png)");
-    CHECK(Serialise(u8"url(a/b.png)") == "url(a\\/b\\.png)");
+    CHECK(SerialisedTokens(u8"url(foo.png)") == "url(foo\\.png)");
+    CHECK(SerialisedTokens(u8"url(a/b.png)") == "url(a\\/b\\.png)");
 
     auto original = TokenizeOne(u8"url(foo.png)");
-    auto serialised = Serialise(original);
+    auto serialised = SerialisedTokens(original);
     CHECK(TokenizeOne(utf8_stringview(reinterpret_cast<const char8 *>(serialised.data()), serialised.size()))
           == original);
   }
 
-  TEST_CASE("Token::Serialise(ident escaping)", "[CSS][Token]")
+  TEST_CASE("Token::SerialisedTokens(ident escaping)", "[CSS][Token]")
   {
     // A leading digit has to be escaped as a code point.
-    CHECK(Serialise(u8"\\31 a") == "\\31 a");
+    CHECK(SerialisedTokens(u8"\\31 a") == "\\31 a");
     // A digit after a leading hyphen too.
-    CHECK(Serialise(u8"-\\31 a") == "-\\31 a");
+    CHECK(SerialisedTokens(u8"-\\31 a") == "-\\31 a");
     // Characters outside the name code points are escaped.
-    CHECK(Serialise(u8"a\\.b") == "a\\.b");
+    CHECK(SerialisedTokens(u8"a\\.b") == "a\\.b");
     // Non-ASCII passes through unescaped.
-    CHECK(Serialise(u8"café") == "caf\xC3\xA9");
+    CHECK(SerialisedTokens(u8"café") == "caf\xC3\xA9");
   }
 
-  TEST_CASE("Token::Serialise(hash)", "[CSS][Token]")
+  TEST_CASE("Token::SerialisedTokens(hash)", "[CSS][Token]")
   {
-    CHECK(Serialise(u8"#abc") == "#abc");
+    CHECK(SerialisedTokens(u8"#abc") == "#abc");
     // Unrestricted hashes skip the leading-digit escape.
-    CHECK(Serialise(u8"#1a") == "#1a");
+    CHECK(SerialisedTokens(u8"#1a") == "#1a");
     CHECK(TokenizeOne(u8"#1a").HashType() == HashTokenType::Unrestricted);
     CHECK(TokenizeOne(u8"#abc").HashType() == HashTokenType::Id);
   }
 
-  TEST_CASE("Token::Serialise(string)", "[CSS][Token]")
+  TEST_CASE("Token::SerialisedTokens(string)", "[CSS][Token]")
   {
-    CHECK(Serialise(u8"\"abc\"") == "\"abc\"");
+    CHECK(SerialisedTokens(u8"\"abc\"") == "\"abc\"");
     // Single-quoted strings are serialised with double quotes.
-    CHECK(Serialise(u8"'abc'") == "\"abc\"");
-    CHECK(Serialise(u8"'a\"b'") == "\"a\\\"b\"");
-    CHECK(Serialise(u8"\"a\\\\b\"") == "\"a\\\\b\"");
-    CHECK(Serialise(u8"\"\"") == "\"\"");
+    CHECK(SerialisedTokens(u8"'abc'") == "\"abc\"");
+    CHECK(SerialisedTokens(u8"'a\"b'") == "\"a\\\"b\"");
+    CHECK(SerialisedTokens(u8"\"a\\\\b\"") == "\"a\\\\b\"");
+    CHECK(SerialisedTokens(u8"\"\"") == "\"\"");
   }
 
-  TEST_CASE("Token::Serialise(numeric)", "[CSS][Token]")
+  TEST_CASE("Token::SerialisedTokens(numeric)", "[CSS][Token]")
   {
-    CHECK(Serialise(u8"1") == "1");
-    CHECK(Serialise(u8"1.5") == "1.5");
-    CHECK(Serialise(u8"-0.5") == "-0.5");
-    CHECK(Serialise(u8"+5") == "+5");
-    CHECK(Serialise(u8"1e3") == "1000");
-    CHECK(Serialise(u8"1e21") == "1e+21");
-    CHECK(Serialise(u8"10%") == "10%");
-    CHECK(Serialise(u8"10px") == "10px");
-    CHECK(Serialise(u8"1.5em") == "1.5em");
+    CHECK(SerialisedTokens(u8"1") == "1");
+    CHECK(SerialisedTokens(u8"1.5") == "1.5");
+    CHECK(SerialisedTokens(u8"-0.5") == "-0.5");
+    CHECK(SerialisedTokens(u8"+5") == "+5");
+    CHECK(SerialisedTokens(u8"1e3") == "1000");
+    CHECK(SerialisedTokens(u8"1e21") == "1e+21");
+    CHECK(SerialisedTokens(u8"10%") == "10%");
+    CHECK(SerialisedTokens(u8"10px") == "10px");
+    CHECK(SerialisedTokens(u8"1.5em") == "1.5em");
   }
 
-  TEST_CASE("Token::Serialise(delim and punctuation)", "[CSS][Token]")
+  TEST_CASE("Token::SerialisedTokens(delim and punctuation)", "[CSS][Token]")
   {
-    CHECK(Serialise(u8"a, b") == "a, b");
-    CHECK(Serialise(u8"a:b;") == "a:b;");
-    CHECK(Serialise(u8"[a]") == "[a]");
-    CHECK(Serialise(u8"(a)") == "(a)");
-    CHECK(Serialise(u8"{a}") == "{a}");
-    CHECK(Serialise(u8"a ~= b") == "a ~= b");
-    CHECK(Serialise(u8"<!-- -->") == "<!-- -->");
+    CHECK(SerialisedTokens(u8"a, b") == "a, b");
+    CHECK(SerialisedTokens(u8"a:b;") == "a:b;");
+    CHECK(SerialisedTokens(u8"[a]") == "[a]");
+    CHECK(SerialisedTokens(u8"(a)") == "(a)");
+    CHECK(SerialisedTokens(u8"{a}") == "{a}");
+    CHECK(SerialisedTokens(u8"a ~= b") == "a ~= b");
+    CHECK(SerialisedTokens(u8"<!-- -->") == "<!-- -->");
     // A backslash that doesn't start a valid escape.
-    CHECK(Serialise(u8"\\\n") == "\\\n ");
+    CHECK(SerialisedTokens(u8"\\\n") == "\\\n ");
   }
 
-  TEST_CASE("Token::Serialise(whitespace)", "[CSS][Token]")
+  TEST_CASE("Token::SerialisedTokens(whitespace)", "[CSS][Token]")
   {
     // A run of spaces and tabs is a single space, and each newline is another.
-    CHECK(Serialise(u8"a   b") == "a b");
-    CHECK(Serialise(u8"a\n\tb") == "a  b");
-    CHECK(Serialise(u8"a \n\n b") == "a    b");
+    CHECK(SerialisedTokens(u8"a   b") == "a b");
+    CHECK(SerialisedTokens(u8"a\n\tb") == "a  b");
+    CHECK(SerialisedTokens(u8"a \n\n b") == "a    b");
 
     // A whitespace token without its text is a single space.
-    CHECK(Serialise(Token {TokenType::Whitespace}) == " ");
+    CHECK(SerialisedTokens(Token {TokenType::Whitespace}) == " ");
   }
 
-  TEST_CASE("Token::Serialise(custom property)", "[CSS][Token]")
+  TEST_CASE("Token::SerialisedTokens(custom property)", "[CSS][Token]")
   {
     // Numbers keep their original text.
     CHECK(SerialiseForCustomProperty(u8"1.50") == "1.50");
@@ -454,74 +454,74 @@ namespace krys::web::css::tests
     CHECK(SerialiseForCustomProperty(u8"foo(\"a\")") == "foo(\"a\")");
   }
 
-  TEST_CASE("Token::Serialise(comments between tokens)", "[CSS][Token]")
+  TEST_CASE("Token::SerialisedTokens(comments between tokens)", "[CSS][Token]")
   {
     // Tokens that would merge into one when re-tokenized get an empty comment between them.
-    CHECK(Serialise(u8"a/**/b") == "a/**/b");
-    CHECK(Serialise(u8"1/**/2") == "1/**/2");
-    CHECK(Serialise(u8"10px/**/5") == "10px/**/5");
-    CHECK(Serialise(u8"1/**/%") == "1/**/%");
-    CHECK(Serialise(u8"a/**/(") == "a/**/(");
-    CHECK(Serialise(u8"#a/**/b") == "#a/**/b");
-    CHECK(Serialise(u8"@a/**/b") == "@a/**/b");
-    CHECK(Serialise(u8"//**/*") == "//**/*");
+    CHECK(SerialisedTokens(u8"a/**/b") == "a/**/b");
+    CHECK(SerialisedTokens(u8"1/**/2") == "1/**/2");
+    CHECK(SerialisedTokens(u8"10px/**/5") == "10px/**/5");
+    CHECK(SerialisedTokens(u8"1/**/%") == "1/**/%");
+    CHECK(SerialisedTokens(u8"a/**/(") == "a/**/(");
+    CHECK(SerialisedTokens(u8"#a/**/b") == "#a/**/b");
+    CHECK(SerialisedTokens(u8"@a/**/b") == "@a/**/b");
+    CHECK(SerialisedTokens(u8"//**/*") == "//**/*");
 
     // Tokens that can't merge don't.
-    CHECK(Serialise(u8"a/**/,") == "a,");
-    CHECK(Serialise(u8"foo(/**/a") == "foo(a");
+    CHECK(SerialisedTokens(u8"a/**/,") == "a,");
+    CHECK(SerialisedTokens(u8"foo(/**/a") == "foo(a");
   }
 
-  TEST_CASE("Token::Serialise(comments after delimiters)", "[CSS][Token]")
+  TEST_CASE("Token::SerialisedTokens(comments after delimiters)", "[CSS][Token]")
   {
     // # and - before an ident-like or numeric token, or before a -.
-    CHECK(Serialise(u8"#/**/a") == "#/**/a");
-    CHECK(Serialise(u8"#/**/1") == "#/**/1");
-    CHECK(Serialise(u8"#/**/-") == "#/**/-");
-    CHECK(Serialise(u8"-/**/a") == "-/**/a");
-    CHECK(Serialise(u8"-/**/1") == "-/**/1");
-    CHECK(Serialise(u8"-/**/-") == "-/**/-");
-    CHECK(Serialise(u8"-/**/,") == "-,");
+    CHECK(SerialisedTokens(u8"#/**/a") == "#/**/a");
+    CHECK(SerialisedTokens(u8"#/**/1") == "#/**/1");
+    CHECK(SerialisedTokens(u8"#/**/-") == "#/**/-");
+    CHECK(SerialisedTokens(u8"-/**/a") == "-/**/a");
+    CHECK(SerialisedTokens(u8"-/**/1") == "-/**/1");
+    CHECK(SerialisedTokens(u8"-/**/-") == "-/**/-");
+    CHECK(SerialisedTokens(u8"-/**/,") == "-,");
 
     // @ before an ident-like token or a -, but not a number.
-    CHECK(Serialise(u8"@/**/a") == "@/**/a");
-    CHECK(Serialise(u8"@/**/-") == "@/**/-");
-    CHECK(Serialise(u8"@/**/1") == "@1");
+    CHECK(SerialisedTokens(u8"@/**/a") == "@/**/a");
+    CHECK(SerialisedTokens(u8"@/**/-") == "@/**/-");
+    CHECK(SerialisedTokens(u8"@/**/1") == "@1");
 
     // . and + before a numeric token only.
-    CHECK(Serialise(u8"./**/1") == "./**/1");
-    CHECK(Serialise(u8"./**/a") == ".a");
-    CHECK(Serialise(u8"+/**/1") == "+/**/1");
-    CHECK(Serialise(u8"+/**/a") == "+a");
+    CHECK(SerialisedTokens(u8"./**/1") == "./**/1");
+    CHECK(SerialisedTokens(u8"./**/a") == ".a");
+    CHECK(SerialisedTokens(u8"+/**/1") == "+/**/1");
+    CHECK(SerialisedTokens(u8"+/**/a") == "+a");
 
     // Numbers before a %.
-    CHECK(Serialise(u8"1/**/%") == "1/**/%");
+    CHECK(SerialisedTokens(u8"1/**/%") == "1/**/%");
     // Percentages never need one.
-    CHECK(Serialise(u8"1%/**/a") == "1%a");
+    CHECK(SerialisedTokens(u8"1%/**/a") == "1%a");
     // Dimensions before a - or a CDC.
-    CHECK(Serialise(u8"1px/**/-") == "1px/**/-");
-    CHECK(Serialise(u8"1px/**/-->") == "1px/**/-->");
+    CHECK(SerialisedTokens(u8"1px/**/-") == "1px/**/-");
+    CHECK(SerialisedTokens(u8"1px/**/-->") == "1px/**/-->");
     // Idents before a CDC.
-    CHECK(Serialise(u8"a/**/-->") == "a/**/-->");
+    CHECK(SerialisedTokens(u8"a/**/-->") == "a/**/-->");
   }
 
-  TEST_CASE("Token::Serialise(escaping in other tokens)", "[CSS][Token]")
+  TEST_CASE("Token::SerialisedTokens(escaping in other tokens)", "[CSS][Token]")
   {
-    CHECK(Serialise(u8"\\31 a(") == "\\31 a(");
-    CHECK(Serialise(u8"@\\31 a") == "@\\31 a");
+    CHECK(SerialisedTokens(u8"\\31 a(") == "\\31 a(");
+    CHECK(SerialisedTokens(u8"@\\31 a") == "@\\31 a");
     // Control characters in strings are escaped as code points.
-    CHECK(Serialise(u8"\"a\\1 b\"") == "\"a\\1 b\"");
-    CHECK(Serialise(u8"\"a\\7f b\"") == "\"a\\7f b\"");
+    CHECK(SerialisedTokens(u8"\"a\\1 b\"") == "\"a\\1 b\"");
+    CHECK(SerialisedTokens(u8"\"a\\7f b\"") == "\"a\\7f b\"");
     // Units are serialised as identifiers.
-    CHECK(Serialise(u8"1\\.5") == "1\\.5");
+    CHECK(SerialisedTokens(u8"1\\.5") == "1\\.5");
   }
 
-  TEST_CASE("Token::Serialise(bad tokens)", "[CSS][Token]")
+  TEST_CASE("Token::SerialisedTokens(bad tokens)", "[CSS][Token]")
   {
-    CHECK(Serialise(TokenizeOne(u8"url(a b)")) == "url(()");
-    CHECK(Serialise(Tokenize(u8"\"foo\n").front()) == "'\n");
+    CHECK(SerialisedTokens(TokenizeOne(u8"url(a b)")) == "url(()");
+    CHECK(SerialisedTokens(Tokenize(u8"\"foo\n").front()) == "'\n");
   }
 
-  TEST_CASE("Token::Serialise(appends)", "[CSS][Token]")
+  TEST_CASE("Token::SerialisedTokens(appends)", "[CSS][Token]")
   {
     // Serialise appends to the builder rather than replacing it.
     StringBuilder builder;
@@ -535,13 +535,13 @@ namespace krys::web::css::tests
     CHECK(ToNarrow(builder) == "a");
   }
 
-  TEST_CASE("Token::Serialise(unicode-range)", "[CSS][Token]")
+  TEST_CASE("Token::SerialisedTokens(unicode-range)", "[CSS][Token]")
   {
-    CHECK(Serialise(UnicodeRangeToken(0x25, 0xFF)) == "U+25-FF");
-    CHECK(Serialise(UnicodeRangeToken(0x1F600, 0x1F600)) == "U+1F600");
+    CHECK(SerialisedTokens(UnicodeRangeToken(0x25, 0xFF)) == "U+25-FF");
+    CHECK(SerialisedTokens(UnicodeRangeToken(0x1F600, 0x1F600)) == "U+1F600");
   }
 
-  TEST_CASE("Token::Serialise(round-trip)", "[CSS][Token]")
+  TEST_CASE("Token::SerialisedTokens(round-trip)", "[CSS][Token]")
   {
     for (auto css :
          {u8"color: red", u8"margin: 0 auto 10px -5%", u8"font-family: \"Helvetica Neue\", sans-serif",
@@ -549,7 +549,7 @@ namespace krys::web::css::tests
           u8"[data-x=\"y\"]", u8"calc(100% - 2em)"})
     {
       INFO(ToNarrow(css));
-      CHECK(Serialise(css) == ToNarrow(css));
+      CHECK(SerialisedTokens(css) == ToNarrow(css));
     }
   }
 

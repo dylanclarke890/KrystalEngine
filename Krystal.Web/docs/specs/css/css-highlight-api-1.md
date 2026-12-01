@@ -1,10 +1,10 @@
 ﻿# css-highlight-api-1 review checklist
 
-Generated from <https://drafts.csswg.org/css-highlight-api-1/> on 2026-11-25 by `Krystal.Web/tools/spec_checklist.py`: 2 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py css-highlight-api-1` reports where each algorithm is implemented and tested.
+Generated from <https://drafts.csswg.org/css-highlight-api-1/> (the 2026-07-31 draft) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 3 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py css-highlight-api-1` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[css-highlight-api-1:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py css-highlight-api-1 --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py css-highlight-api-1 --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ## [Abstract](https://drafts.csswg.org/css-highlight-api-1/#abstract)
 
@@ -28,9 +28,16 @@ Status: n/a (heading only)
 
 ### [3.1. Creating Custom Highlights](https://drafts.csswg.org/css-highlight-api-1/#creation)
 
-Status: reviewed (2026-11-25)
+Status: outdated (reviewed 2026-11-25)
 > Code: Css/Highlights/Highlight.hpp. Highlight::Create adds the initial ranges as add() does, so a repeat is dropped; a range already in the set keeps its place.
-<!-- definitions: custom-highlight highlight dom-highlight-highlight -->
+<!-- definitions: custom-highlight highlight -->
+
+- [ ] [Highlight.Highlight(AbstractRange... initialRanges)](https://drafts.csswg.org/css-highlight-api-1/#dom-highlight-highlight) — When the Highlight(AbstractRange... initialRanges) constructor is invoked, run the following steps:
+  - 1. Let highlight be the new Highlight object.
+  - 2. Set highlight’s priority to 0.
+  - 3. Set highlight’s type to highlight.
+  - 4. For each range of initialRanges, let rangeArg be the result of converting range to an ECMAScript value, then run the steps for a built-in setlike add function, with highlight as the this value, and rangeArg as the argument.
+  - 5. Return highlight.
 
 ### [3.2. Registering Custom Highlights](https://drafts.csswg.org/css-highlight-api-1/#registration)
 

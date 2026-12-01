@@ -24,7 +24,7 @@ namespace krys::web::css::tests
     SECTION("From a token range and context")
     {
       ParserContext context {ParserMode::HTMLQuirks};
-      InputStream input {CSSOMString(u8"env(safe-area-inset-top)")};
+      InputStream input {u8"env(safe-area-inset-top)"};
       Tokenizer tokenizer {input};
       REQUIRE(tokenizer.PumpTokenizer());
 

@@ -144,7 +144,7 @@ namespace krys::web::css::parse_property
   SmallList<Pair<ValueId, double>> ParseKeyframeKeyList(const CSSOMString &string,
                                                         const ParserContext &context) noexcept
   {
-    auto inputStream = InputStream(CSSOMString(string));
+    auto inputStream = InputStream(string);
     auto tokenizer = Tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
     auto tokens = tokenizer.Tokens();

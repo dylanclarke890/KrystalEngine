@@ -14,15 +14,15 @@
 #include "Krystal.Web/Animation/Keyframes/KeyframeInput.hpp"
 #include "Krystal.Web/Css/Containment/ContentRelevancy.hpp"
 #include "Krystal.Web/Css/Geometry/DOMRect.hpp"
+#include "Krystal.Web/Dom/Collections/NamedNodeMap.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
-#include "Krystal.Web/Dom/Nodes/FocusOptions.hpp"
-#include "Krystal.Web/Dom/Nodes/NamedNodeMap.hpp"
-#include "Krystal.Web/Dom/Nodes/PointerLockOptions.hpp"
 #include "Krystal.Web/Dom/Types/NodeOrString.hpp"
 #include "Krystal.Web/Dom/Types/QualifiedName.hpp"
 #include "Krystal.Web/Html/Events/SimulatedClick.hpp"
-#include "Krystal.Web/Input/PlatformWheelEvent.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusOptions.hpp"
+#include "Krystal.Web/Input/PointerLock/PointerLockOptions.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollOptions.hpp"
+#include "Krystal.Web/Platform/Events/PlatformWheelEvent.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
@@ -62,6 +62,7 @@ namespace krys::web::html
   class PopoverData;
   class TreeBuilder;
 
+  struct GetHTMLOptions;
   struct SetHTMLOptions;
   struct SetHTMLUnsafeOptions;
 
@@ -80,12 +81,11 @@ namespace krys::web::dom
   class ElementFactory;
   class ElementRareData;
   class ExtensibilityHooks;
-  class NamedNodeMap;
   class NodeAlgorithms;
   class SlotAlgorithms;
   class TreeQueries;
+  class TreeTraversal;
 
-  struct GetHTMLOptions;
   struct ShadowRootInit;
 
   /// @see https://dom.spec.whatwg.org/#concept-element-custom-element-state
@@ -184,8 +184,9 @@ namespace krys::web
     friend class StackItem;
     friend class Node;
     friend class dom::NodeAlgorithms;
-    friend class dom::NamedNodeMap;
+    friend class NamedNodeMap;
     friend class dom::TreeQueries;
+    friend class dom::TreeTraversal;
 
     friend class html::OpenElementStack;
     friend class html::TreeBuilder;
@@ -205,7 +206,7 @@ namespace krys::web
     /// @see https://dom.spec.whatwg.org/#element-custom-element-registry
     RefPtr<html::CustomElementRegistry> _customElementRegistry;
     /// @brief The associated `NamedNodeMap`, created on first use.
-    UniquePtr<dom::NamedNodeMap> _namedNodeMap;
+    UniquePtr<NamedNodeMap> _namedNodeMap;
     /// @brief The `classList`, created on first use.
     UniquePtr<DOMTokenList> _domTokenList;
     /// @see https://dom.spec.whatwg.org/#concept-element-attribute
@@ -215,6 +216,9 @@ namespace krys::web
     DOMStringAtom _is {null};
     /// @see https://dom.spec.whatwg.org/#concept-element-custom-element-state
     dom::CustomElementState _customElementState {dom::CustomElementState::Uncustomized};
+    /// @brief Whether a null custom element registry is kept null when the element is cloned or adopted.
+    /// @see https://dom.spec.whatwg.org/#element-keep-custom-element-registry-null
+    bool _keepCustomElementRegistryNull {false};
 
     /// @see https://dom.spec.whatwg.org/#slotable-name
     DOMString _slottableName;
@@ -227,12 +231,7 @@ namespace krys::web
     Element(Document &document, const QualifiedName &name, dom::NodeFlags nodeFlags) noexcept;
 
   public:
-    /// @brief False for elements with `role="img"`, whose content editing ignores.
-    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept override;
-
     ~Element() noexcept override;
-
-    void OnAdopt(Document &oldDocument) noexcept override;
 
 #pragma region Element - https://dom.spec.whatwg.org/#element
 
@@ -276,17 +275,6 @@ namespace krys::web
     /// @see https://dom.spec.whatwg.org/#dom-element-classlist
     KRYS_NODISCARD DOMTokenList &ClassList() noexcept;
 
-    /// @see https://drafts.csswg.org/css-shadow-parts/#dom-element-part
-    KRYS_NODISCARD DOMTokenList &Part() noexcept;
-
-    /// @brief The element's `data-*` attributes, by property name.
-    /// @see https://html.spec.whatwg.org/multipage/dom.html#dom-dataset
-    KRYS_NODISCARD DOMStringMap &Dataset() noexcept;
-
-    /// @brief The element's computed style, as a read-only property map.
-    /// @see https://drafts.css-houdini.org/css-typed-om/#dom-element-computedstylemap
-    KRYS_NODISCARD StylePropertyMapReadOnly &ComputedStyleMap() noexcept;
-
     /// @see https://dom.spec.whatwg.org/#dom-element-slot
     void Slot(DOMString slot) noexcept;
 
@@ -297,7 +285,7 @@ namespace krys::web
     KRYS_NODISCARD bool HasAttributes() const noexcept;
 
     /// @see https://dom.spec.whatwg.org/#dom-element-attributes
-    KRYS_NODISCARD dom::NamedNodeMap &Attributes() noexcept;
+    KRYS_NODISCARD NamedNodeMap &Attributes() noexcept;
 
     /// @see https://dom.spec.whatwg.org/#dom-element-getattributenames
     KRYS_NODISCARD List<DOMString> GetAttributeNames() const noexcept;
@@ -354,35 +342,14 @@ namespace krys::web
     /// @see https://dom.spec.whatwg.org/#dom-element-shadowroot
     KRYS_NODISCARD RefPtr<ShadowRoot> ShadowRoot() const noexcept;
 
-    /// @brief The element's user agent shadow root, or null if it has none.
-    KRYS_NODISCARD web::ShadowRoot *UserAgentShadowRoot() const noexcept;
-
-    /// @brief The element's user agent shadow root, attached if it has none.
-    web::ShadowRoot &EnsureUserAgentShadowRoot() noexcept;
-
-    /// @brief Attaches a user agent shadow root to the element, which must have no shadow root.
-    web::ShadowRoot &CreateUserAgentShadowRoot() noexcept;
-
-    /// @brief Builds the element's user agent shadow tree, if the document has it pending
-    /// (`Document::AddElementWithPendingUserAgentShadowTreeUpdate`); called before the document's style is
-    /// resolved.
-    virtual void UpdateUserAgentShadowTree() noexcept
-    {
-    }
-
-    /// @brief The name of the user agent part the element is (its `useragentpart` attribute), which user
-    /// agent style sheets select it by as a pseudo-element of its host; null if it isn't one.
-    KRYS_NODISCARD DOMStringAtom UserAgentPart() const noexcept;
-
-    /// @brief Sets the `useragentpart` attribute, which names the part a user agent shadow tree element
-    /// plays.
-    void SetUserAgentPart(const DOMStringAtom &part) noexcept;
-
     /// @see https://dom.spec.whatwg.org/#dom-element-customelementregistry
     KRYS_NODISCARD html::CustomElementRegistry *CustomElementRegistry() const noexcept
     {
       return _customElementRegistry.get();
     }
+
+    /// @see https://dom.spec.whatwg.org/#dom-element-customelementregistry
+    void SetCustomElementRegistry(RefPtr<html::CustomElementRegistry> &&registry) noexcept;
 
     /// @see https://dom.spec.whatwg.org/#dom-element-closest
     KRYS_NODISCARD ExceptionOr<RefPtr<Element>> Closest(DOMStringView selectors) noexcept;
@@ -408,7 +375,101 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Element (DOM Parsing) - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-parsing-and-serialization
+#pragma region Element (CSS Shadow Parts extensions) - https://drafts.csswg.org/css-shadow/#idl
+
+    /// @see https://drafts.csswg.org/css-shadow-parts/#dom-element-part
+    KRYS_NODISCARD DOMTokenList &Part() noexcept;
+
+#pragma endregion
+
+#pragma region Element (CSS Typed OM extensions) - https://drafts.css-houdini.org/css-typed-om/#computed-stylepropertymapreadonly-objects
+
+    /// @brief The element's computed style, as a read-only property map.
+    /// @see https://drafts.css-houdini.org/css-typed-om/#dom-element-computedstylemap
+    KRYS_NODISCARD StylePropertyMapReadOnly &ComputedStyleMap() noexcept;
+
+#pragma endregion
+
+#pragma region Element (CSSOM View extensions) - https://drafts.csswg.org/cssom-view/#extension-to-the-element-interface
+
+    /// @brief The bounding boxes of the element's boxes, in client coordinates.
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-getclientrects
+    KRYS_NODISCARD Ref<DOMRectList> GetClientRects() noexcept;
+
+    /// @brief The union of the element's boxes, in client coordinates.
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect
+    KRYS_NODISCARD Ref<DOMRect> GetBoundingClientRect() noexcept;
+
+    /// @brief Scrolls the element's ancestors so the element is aligned as @p options ask.
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
+    void ScrollIntoView(const ScrollIntoViewOptions &options = {}) noexcept;
+
+    /// @brief Scrolls the element's ancestors so its start (or, if @p alignToTop is false, its end) is
+    /// aligned with theirs.
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
+    void ScrollIntoView(bool alignToTop) noexcept;
+
+    /// @brief Scrolls the element's contents to @p options' position (or to @p x, @p y).
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scroll
+    void Scroll(const ScrollToOptions &options = {}) noexcept;
+
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scroll
+    void Scroll(double x, double y) noexcept;
+
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollto
+    void ScrollTo(const ScrollToOptions &options = {}) noexcept;
+
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollto
+    void ScrollTo(double x, double y) noexcept;
+
+    /// @brief Scrolls the element's contents by @p options' offsets (or by @p x, @p y).
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollby
+    void ScrollBy(const ScrollToOptions &options = {}) noexcept;
+
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollby
+    void ScrollBy(double x, double y) noexcept;
+
+    /// @brief How far the contents are scrolled, from the top and left.
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
+    KRYS_NODISCARD int32 ScrollTop() noexcept;
+
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
+    void SetScrollTop(int32 newTop) noexcept;
+
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
+    KRYS_NODISCARD int32 ScrollLeft() noexcept;
+
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
+    void SetScrollLeft(int32 newLeft) noexcept;
+
+    /// @brief The size of the scrollable overflow.
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollwidth
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollheight
+    KRYS_NODISCARD int32 ScrollWidth() noexcept;
+
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollheight
+    KRYS_NODISCARD int32 ScrollHeight() noexcept;
+
+    /// @brief The width of the top and left border (and of a left scrollbar).
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-clienttop
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-clientleft
+    KRYS_NODISCARD int32 ClientTop() noexcept;
+
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-clientleft
+    KRYS_NODISCARD int32 ClientLeft() noexcept;
+
+    /// @brief The size of the padding box, without scrollbars; the viewport's for the root.
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-clientwidth
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-clientheight
+    KRYS_NODISCARD int32 ClientWidth() noexcept;
+
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-clientheight
+    KRYS_NODISCARD int32 ClientHeight() noexcept;
+
+#pragma endregion
+
+#pragma region Element (HTML extensions) - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#Element-partial
 
     /// @brief Replaces the element's children (a template's contents) with @p html, parsed as HTML in its
     /// context, sanitized by @p options (the default configuration if it gives none) with unsafe content
@@ -417,6 +478,7 @@ namespace krys::web
     ExceptionOr<void> SetHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
 
     /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-sethtml
     ExceptionOr<void> SetHTML(DOMStringView html) noexcept;
 
     /// @brief Appends @p html, parsed as HTML in the element's context, sanitized by @p options (the default
@@ -425,6 +487,7 @@ namespace krys::web
     ExceptionOr<void> AppendHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
 
     /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-appendhtml
     ExceptionOr<void> AppendHTML(DOMStringView html) noexcept;
 
     /// @brief Prepends @p html, parsed as HTML in the element's context, sanitized by @p options (the default
@@ -433,6 +496,7 @@ namespace krys::web
     ExceptionOr<void> PrependHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
 
     /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-prependhtml
     ExceptionOr<void> PrependHTML(DOMStringView html) noexcept;
 
     /// @brief Replaces the element's children (a template's contents) with @p html, parsed as HTML in its
@@ -441,6 +505,7 @@ namespace krys::web
     ExceptionOr<void> SetHTMLUnsafe(DOMStringView html, const html::SetHTMLUnsafeOptions &options) noexcept;
 
     /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-sethtmlunsafe
     ExceptionOr<void> SetHTMLUnsafe(DOMStringView html) noexcept;
 
     /// @brief Appends @p html, parsed as HTML in the element's context; sanitized only if @p options gives a
@@ -450,80 +515,26 @@ namespace krys::web
                                        const html::SetHTMLUnsafeOptions &options) noexcept;
 
     /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-appendhtmlunsafe
     ExceptionOr<void> AppendHTMLUnsafe(DOMStringView html) noexcept;
 
     /// @brief Prepends @p html, parsed as HTML in the element's context; sanitized only if @p options gives a
     /// sanitizer.
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-prependhtmlunsafe
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-prependhtmlunsafe
     ExceptionOr<void> PrependHTMLUnsafe(DOMStringView html,
                                         const html::SetHTMLUnsafeOptions &options) noexcept;
 
     /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-prependhtmlunsafe
     ExceptionOr<void> PrependHTMLUnsafe(DOMStringView html) noexcept;
-
-    /// @brief Inserts before the element @p html, parsed as HTML in its parent's context, sanitized by @p
-    /// options (the default configuration if it gives none) with unsafe content removed.
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-beforehtml
-    ExceptionOr<void> BeforeHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
-
-    /// @brief The same, with default options.
-    ExceptionOr<void> BeforeHTML(DOMStringView html) noexcept;
-
-    /// @brief Inserts after the element @p html, parsed as HTML in its parent's context, sanitized by @p
-    /// options (the default configuration if it gives none) with unsafe content removed.
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-afterhtml
-    ExceptionOr<void> AfterHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
-
-    /// @brief The same, with default options.
-    ExceptionOr<void> AfterHTML(DOMStringView html) noexcept;
-
-    /// @brief Replaces the element with @p html, parsed as HTML in its parent's context, sanitized by @p
-    /// options (the default configuration if it gives none) with unsafe content removed.
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-replacewithhtml
-    ExceptionOr<void> ReplaceWithHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
-
-    /// @brief The same, with default options.
-    ExceptionOr<void> ReplaceWithHTML(DOMStringView html) noexcept;
-
-    /// @brief Inserts before the element @p html, parsed as HTML in its parent's context; sanitized only if
-    /// @p options gives a sanitizer.
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-beforehtmlunsafe
-    ExceptionOr<void> BeforeHTMLUnsafe(DOMStringView html,
-                                       const html::SetHTMLUnsafeOptions &options) noexcept;
-
-    /// @brief The same, with default options.
-    ExceptionOr<void> BeforeHTMLUnsafe(DOMStringView html) noexcept;
-
-    /// @brief Inserts after the element @p html, parsed as HTML in its parent's context; sanitized only if @p
-    /// options gives a sanitizer.
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-afterhtmlunsafe
-    ExceptionOr<void> AfterHTMLUnsafe(DOMStringView html, const html::SetHTMLUnsafeOptions &options) noexcept;
-
-    /// @brief The same, with default options.
-    ExceptionOr<void> AfterHTMLUnsafe(DOMStringView html) noexcept;
-
-    /// @brief Replaces the element with @p html, parsed as HTML in its parent's context; sanitized only if @p
-    /// options gives a sanitizer.
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-replacewithhtmlunsafe
-    ExceptionOr<void> ReplaceWithHTMLUnsafe(DOMStringView html,
-                                            const html::SetHTMLUnsafeOptions &options) noexcept;
-
-    /// @brief The same, with default options.
-    ExceptionOr<void> ReplaceWithHTMLUnsafe(DOMStringView html) noexcept;
 
     /// @brief The element's children serialised as HTML, with the shadow roots @p options asks for.
     /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-gethtml
-    KRYS_NODISCARD DOMString GetHTML(dom::GetHTMLOptions options) const noexcept;
+    KRYS_NODISCARD DOMString GetHTML(html::GetHTMLOptions options) const noexcept;
 
     /// @brief The same, with no shadow roots.
     /// @note An overload rather than a default argument, which would need ShadowRoot's definition here.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-gethtml
     KRYS_NODISCARD DOMString GetHTML() const noexcept;
 
     /// @brief The children serialized; in an XML document, an `InvalidStateError` if they can't be serialized
@@ -542,13 +553,12 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-outerhtml
     ExceptionOr<void> OuterHTML(DOMStringView markup) noexcept;
 
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-insertadjacenthtml
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-insertadjacenthtml
     ExceptionOr<void> InsertAdjacentHTML(dom::InsertAdjacentWhere where, DOMStringView markup) noexcept;
 
 #pragma endregion
 
-#pragma region Element (Pointer Events) - https://w3c.github.io/pointerevents/#extensions-to-the-element-interface
+#pragma region Element (Pointer Events extensions) - https://w3c.github.io/pointerevents/#extensions-to-the-element-interface
 
     /// @see https://w3c.github.io/pointerevents/#dom-element-setpointercapture
     ExceptionOr<void> SetPointerCapture(int32 pointerId) noexcept;
@@ -561,114 +571,15 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Element (Pointer Lock) - https://w3c.github.io/pointerlock/#extensions-to-the-element-interface
+#pragma region Element (Pointer Lock extensions) - https://w3c.github.io/pointerlock/#extensions-to-the-element-interface
 
     /// @brief Asks to lock the pointer to this element: while it's locked, the mouse's events come here with
     /// the cursor hidden, and its moves carry the mouse's movement. `pointerlockchange` fires at the document
     /// once it's locked, or `pointerlockerror` if it can't be.
     /// @param promise Called once, as a microtask, when the lock is applied or the request fails.
     /// @see https://w3c.github.io/pointerlock/#dom-element-requestpointerlock
-    void RequestPointerLock(dom::PointerLockOptions options = {},
+    void RequestPointerLock(PointerLockOptions options = {},
                             Func<void(ExceptionOr<void> &&)> &&promise = {}) noexcept;
-
-#pragma endregion
-
-#pragma region Element (CSSOM View) - https://drafts.csswg.org/cssom-view/#extension-to-the-element-interface
-
-    /// @brief The bounding boxes of the element's boxes, in client coordinates.
-    KRYS_NODISCARD Ref<DOMRectList> GetClientRects() noexcept;
-
-    /// @brief The union of the element's boxes, in client coordinates.
-    KRYS_NODISCARD Ref<DOMRect> GetBoundingClientRect() noexcept;
-
-    /// @brief `GetBoundingClientRect()` as a rect, without making a `DOMRect`.
-    KRYS_NODISCARD RectF BoundingClientRect() noexcept;
-
-    /// @brief Where the element's renderer's bounding box is on the screen; empty without a renderer.
-    KRYS_NODISCARD RectI ScreenRect() const noexcept;
-
-    /// @brief The element's renderer and the union of its boxes in absolute coordinates, without updating
-    /// layout; null if it has no boxes.
-    KRYS_NODISCARD Maybe<Pair<RenderElement *, RectF>> BoundingAbsoluteRectWithoutLayout() const noexcept;
-
-    /// @brief Scrolls the element's ancestors so the element is aligned as @p options ask.
-    void ScrollIntoView(const ScrollIntoViewOptions &options = {}) noexcept;
-
-    /// @brief Scrolls the element's ancestors so its start (or, if @p alignToTop is false, its end) is
-    /// aligned with theirs.
-    void ScrollIntoView(bool alignToTop) noexcept;
-
-    /// @brief Scrolls the element's ancestors so the element is visible, if it isn't: centred in them if
-    /// @p centerIfNotVisible, otherwise to their nearest edge.
-    void ScrollIntoViewIfNotVisible(bool centerIfNotVisible = true) noexcept;
-
-    /// @brief Scrolls the element's contents to @p options' position (or to @p x, @p y).
-    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scroll
-    void Scroll(const ScrollToOptions &options = {}) noexcept;
-
-    void Scroll(double x, double y) noexcept;
-
-    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollto
-    void ScrollTo(const ScrollToOptions &options = {}) noexcept;
-
-    void ScrollTo(double x, double y) noexcept;
-
-    /// @brief Scrolls the element's contents by @p options' offsets (or by @p x, @p y).
-    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollby
-    void ScrollBy(const ScrollToOptions &options = {}) noexcept;
-
-    void ScrollBy(double x, double y) noexcept;
-
-    /// @brief How far the contents are scrolled, from the top and left.
-    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
-    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
-    KRYS_NODISCARD int32 ScrollTop() noexcept;
-
-    void SetScrollTop(int32 newTop) noexcept;
-
-    KRYS_NODISCARD int32 ScrollLeft() noexcept;
-
-    void SetScrollLeft(int32 newLeft) noexcept;
-
-    /// @brief The size of the scrollable overflow.
-    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollwidth
-    /// @see https://drafts.csswg.org/cssom-view/#dom-element-scrollheight
-    KRYS_NODISCARD int32 ScrollWidth() noexcept;
-
-    KRYS_NODISCARD int32 ScrollHeight() noexcept;
-
-    /// @brief The width of the top and left border (and of a left scrollbar).
-    /// @see https://drafts.csswg.org/cssom-view/#dom-element-clienttop
-    /// @see https://drafts.csswg.org/cssom-view/#dom-element-clientleft
-    KRYS_NODISCARD int32 ClientTop() noexcept;
-
-    KRYS_NODISCARD int32 ClientLeft() noexcept;
-
-    /// @brief The size of the padding box, without scrollbars; the viewport's for the root.
-    /// @see https://drafts.csswg.org/cssom-view/#dom-element-clientwidth
-    /// @see https://drafts.csswg.org/cssom-view/#dom-element-clientheight
-    KRYS_NODISCARD int32 ClientWidth() noexcept;
-
-    KRYS_NODISCARD int32 ClientHeight() noexcept;
-
-    /// @brief The nearest positioned (or table) ancestor the offset values are relative to, retargeted out of
-    /// shadow trees the element isn't in.
-    /// @see https://drafts.csswg.org/cssom-view/#extensions-to-the-htmlelement-interface
-    KRYS_NODISCARD Element *OffsetParent() noexcept;
-
-    /// @brief The offset parent, without retargeting it out of shadow trees.
-    KRYS_NODISCARD Element *OffsetParentIgnoringShadowTrees() noexcept;
-
-    /// @brief The border box's position from the offset parent's padding edge, and its size, in the
-    /// element's own CSS pixels.
-    /// @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsettop
-    KRYS_NODISCARD int32 OffsetTop() noexcept;
-
-    KRYS_NODISCARD int32 OffsetLeft() noexcept;
-
-    KRYS_NODISCARD int32 OffsetWidth() noexcept;
-
-    KRYS_NODISCARD int32 OffsetHeight() noexcept;
 
 #pragma endregion
 
@@ -746,7 +657,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region NonDocumentTypeChildNode Mixin - https://dom.spec.whatwg.org/#interface-nondocumenttypechildnode
+#pragma region NonDocumentTypeChildNode Mixin - https://dom.spec.whatwg.org/#nondocumenttypechildnode
 
     /// @brief Returns the first preceding sibling that is an element; otherwise null.
     /// @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-previouselementsibling
@@ -763,6 +674,66 @@ namespace krys::web
     /// @brief Returns the first following sibling that is an element; otherwise null.
     /// @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-nextelementsibling
     KRYS_NODISCARD RefPtr<Element> NextElementSibling() noexcept;
+
+#pragma endregion
+
+#pragma region NonDocumentTypeChildNode Mixin (HTML extensions) - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#NonDocumentTypeChildNode-partial
+
+    /// @brief Inserts before the element @p html, parsed as HTML in its parent's context, sanitized by @p
+    /// options (the default configuration if it gives none) with unsafe content removed.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-beforehtml
+    ExceptionOr<void> BeforeHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
+
+    /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-beforehtml
+    ExceptionOr<void> BeforeHTML(DOMStringView html) noexcept;
+
+    /// @brief Inserts after the element @p html, parsed as HTML in its parent's context, sanitized by @p
+    /// options (the default configuration if it gives none) with unsafe content removed.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-afterhtml
+    ExceptionOr<void> AfterHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
+
+    /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-afterhtml
+    ExceptionOr<void> AfterHTML(DOMStringView html) noexcept;
+
+    /// @brief Replaces the element with @p html, parsed as HTML in its parent's context, sanitized by @p
+    /// options (the default configuration if it gives none) with unsafe content removed.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-replacewithhtml
+    ExceptionOr<void> ReplaceWithHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
+
+    /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-replacewithhtml
+    ExceptionOr<void> ReplaceWithHTML(DOMStringView html) noexcept;
+
+    /// @brief Inserts before the element @p html, parsed as HTML in its parent's context; sanitized only if
+    /// @p options gives a sanitizer.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-beforehtmlunsafe
+    ExceptionOr<void> BeforeHTMLUnsafe(DOMStringView html,
+                                       const html::SetHTMLUnsafeOptions &options) noexcept;
+
+    /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-beforehtmlunsafe
+    ExceptionOr<void> BeforeHTMLUnsafe(DOMStringView html) noexcept;
+
+    /// @brief Inserts after the element @p html, parsed as HTML in its parent's context; sanitized only if @p
+    /// options gives a sanitizer.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-afterhtmlunsafe
+    ExceptionOr<void> AfterHTMLUnsafe(DOMStringView html, const html::SetHTMLUnsafeOptions &options) noexcept;
+
+    /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-afterhtmlunsafe
+    ExceptionOr<void> AfterHTMLUnsafe(DOMStringView html) noexcept;
+
+    /// @brief Replaces the element with @p html, parsed as HTML in its parent's context; sanitized only if @p
+    /// options gives a sanitizer.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-replacewithhtmlunsafe
+    ExceptionOr<void> ReplaceWithHTMLUnsafe(DOMStringView html,
+                                            const html::SetHTMLUnsafeOptions &options) noexcept;
+
+    /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-replacewithhtmlunsafe
+    ExceptionOr<void> ReplaceWithHTMLUnsafe(DOMStringView html) noexcept;
 
 #pragma endregion
 
@@ -798,55 +769,60 @@ namespace krys::web
 
 #pragma endregion
 
-    /// @brief Whether the parser has finished inserting this element's children. Elements not created by the
-    /// parser have always finished.
-    KRYS_NODISCARD bool IsFinishedParsingChildren() const noexcept
-    {
-      return !_nodeFlags.contains(dom::NodeFlag::IsParsingChildren);
-    }
+#pragma region Animatable Mixin - https://drafts.csswg.org/web-animations/#animatable
 
-    /// @brief The element's qualified name: its namespace, prefix and local name.
-    KRYS_NODISCARD const QualifiedName &TagQualifiedName() const noexcept
-    {
-      return _qualifiedName;
-    }
+    /// @brief Animates the element with @p keyframes and plays the animation, as `animate()` does.
+    /// @param options A duration in milliseconds, or the animation's options.
+    /// @return A `TypeError` if the keyframes or the timing are invalid, or a `SyntaxError` if the
+    /// pseudo-element selector is.
+    /// @see https://drafts.csswg.org/web-animations-1/#dom-animatable-animate
+    KRYS_NODISCARD ExceptionOr<Ref<WebAnimation>>
+      Animate(web::KeyframesInput &&keyframes,
+              Maybe<Variant<double, KeyframeAnimationOptions>> options) noexcept;
 
-    /// @brief The locale the element's form controls use, from its language.
-    KRYS_NODISCARD i18n::Locale &GetLocale() const noexcept;
+    /// @brief Animates the element with @p keyframes and no options.
+    /// @note An overload rather than a default argument, which would need the options' definition here.
+    /// @see https://drafts.csswg.org/web-animations/#dom-animatable-animate
+    KRYS_NODISCARD ExceptionOr<Ref<WebAnimation>> Animate(web::KeyframesInput &&keyframes) noexcept;
 
-    /// @brief The attribute list, synchronised first.
-    KRYS_NODISCARD const List<Ref<Attr>> &AttributeList() const noexcept
-    {
-      SynchronizeAllAttributes();
-      return _attributes;
-    }
+    /// @brief The relevant animations whose effects target the element (or, with `subtree`, its descendants
+    /// too), in composite order.
+    /// @see https://drafts.csswg.org/web-animations-1/#dom-animatable-getanimations
+    KRYS_NODISCARD List<RefPtr<WebAnimation>>
+      GetAnimations(const Maybe<GetAnimationsOptions> &options = null) noexcept;
 
-    /// @brief Whether @p className is one of the element's classes (ASCII case-insensitively in quirks mode,
-    /// where @p className must be lowercase).
-    KRYS_NODISCARD bool HasClassName(DOMStringView className) const noexcept;
+#pragma endregion
 
-    /// @brief The element's classes in order, without duplicates, ASCII-lowercased in quirks mode.
-    /// @see https://dom.spec.whatwg.org/#concept-class
-    KRYS_NODISCARD List<DOMStringAtom> ClassNames() const noexcept;
+#pragma region HTMLElement (CSSOM View extensions) - https://drafts.csswg.org/cssom-view/#extensions-to-the-htmlelement-interface
 
-    /// @brief The classes a `class` attribute with @p value would give the element (none for null), as
-    /// `ClassNames` gives them.
-    KRYS_NODISCARD List<DOMStringAtom> ClassNamesForValue(Maybe<DOMStringView> value) const noexcept;
+    /// @brief The nearest positioned (or table) ancestor the offset values are relative to, retargeted out of
+    /// shadow trees the element isn't in.
+    /// @see https://drafts.csswg.org/cssom-view/#extensions-to-the-htmlelement-interface
+    KRYS_NODISCARD Element *OffsetParent() noexcept;
 
-    /// @brief The element's ID, ASCII-lowercased in quirks mode; empty if it has none.
-    KRYS_NODISCARD DOMString IdForStyleResolution() const noexcept;
+    /// @brief The border box's position from the offset parent's padding edge, and its size, in the
+    /// element's own CSS pixels.
+    /// @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsettop
+    KRYS_NODISCARD int32 OffsetTop() noexcept;
 
-    /// @see https://dom.spec.whatwg.org/#concept-element-custom-element-state
-    KRYS_NODISCARD dom::CustomElementState GetCustomElementState() const noexcept
-    {
-      return _customElementState;
-    }
+    /// @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetleft
+    KRYS_NODISCARD int32 OffsetLeft() noexcept;
 
-    /// @see https://dom.spec.whatwg.org/#concept-element-is-value
-    KRYS_NODISCARD const DOMStringAtom &IsValue() const noexcept KRYS_LIFETIME_BOUND
-    {
-      return _is;
-    }
+    /// @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetwidth
+    KRYS_NODISCARD int32 OffsetWidth() noexcept;
+
+    /// @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetheight
+    KRYS_NODISCARD int32 OffsetHeight() noexcept;
+
+#pragma endregion
+
+#pragma region HTMLOrSVGOrMathMLElement Mixin - https://html.spec.whatwg.org/multipage/dom.html#htmlorsvgelement
+
+    /// @brief The element's `data-*` attributes, by property name.
+    /// @see https://html.spec.whatwg.org/multipage/dom.html#dom-dataset
+    KRYS_NODISCARD DOMStringMap &Dataset() noexcept;
+
+#pragma endregion
 
 #pragma region Custom elements
 
@@ -897,14 +873,23 @@ namespace krys::web
     void SetIsCustomElementUpgradeCandidate() noexcept;
 
     /// @brief Enqueues an upgrade of the element to @p elementInterface's definition.
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/custom-elements.html#enqueue-a-custom-element-upgrade-reaction
+    /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#enqueue-a-custom-element-upgrade-reaction
     void EnqueueToUpgrade(html::CustomElementInterface &elementInterface) noexcept;
 
     /// @brief Sets the behaviour the element's definition created for it, and the registry it uses.
     void SetCustomElement(UniquePtr<html::CustomElement> &&customElement) noexcept;
 
-    void SetCustomElementRegistry(RefPtr<html::CustomElementRegistry> &&registry) noexcept;
+    /// @see https://dom.spec.whatwg.org/#element-keep-custom-element-registry-null
+    KRYS_NODISCARD bool KeepCustomElementRegistryNull() const noexcept
+    {
+      return _keepCustomElementRegistryNull;
+    }
+
+    /// @see https://dom.spec.whatwg.org/#element-keep-custom-element-registry-null
+    void SetKeepCustomElementRegistryNull(bool keep) noexcept
+    {
+      _keepCustomElementRegistryNull = keep;
+    }
 
     /// @brief Whether the element's custom states include @p state, as `:state()` matches.
     KRYS_NODISCARD bool HasCustomState(DOMStringAtom state) const noexcept;
@@ -913,29 +898,6 @@ namespace krys::web
     KRYS_NODISCARD html::CustomStateSet &EnsureCustomStateSet() noexcept;
 
 #pragma endregion
-
-    /// @brief Writes attributes that are updated lazily (the `style` attribute after a change to the inline
-    /// style, an SVG element's attributes after a change to the properties that reflect them) back to the
-    /// attribute list. Everything that reads the attribute list calls this first.
-    void SynchronizeAllAttributes() const noexcept
-    {
-      if (_nodeFlags.contains(dom::NodeFlag::StyleAttributeIsDirty)) KRYS_UNLIKELY
-      {
-        SynchronizeStyleAttribute();
-      }
-      if (_nodeFlags.contains(dom::NodeFlag::AnimatedSVGAttributesAreDirty)) KRYS_UNLIKELY
-      {
-        SynchronizeAnimatedSVGAttributes();
-      }
-    }
-
-    /// @brief Whether the element is a replaced element (its content is outside the scope of CSS), given its
-    /// style if there is one.
-    /// @see https://html.spec.whatwg.org/multipage/rendering.html#replaced-elements
-    KRYS_NODISCARD virtual bool IsReplaced(const RenderStyle * = nullptr) const noexcept
-    {
-      return false;
-    }
 
 #pragma region Form Controls
 
@@ -1025,25 +987,6 @@ namespace krys::web
     }
 
 #pragma endregion
-
-    /// @brief Whether the element is relevant to the user, for `content-visibility: auto`.
-    /// @see https://drafts.csswg.org/css-contain/#relevant-to-the-user
-    KRYS_NODISCARD bool IsRelevantToUser() const noexcept;
-
-    /// @brief Why the element is relevant to the user, once its relevancy has been determined.
-    KRYS_NODISCARD Maybe<EnumSet<css::ContentRelevancy>> GetContentRelevancy() const noexcept;
-
-    /// @brief Records why the element is relevant to the user, as content visibility determined.
-    void SetContentRelevancy(EnumSet<css::ContentRelevancy> contentRelevancy) noexcept;
-
-    /// @brief The base value of a `random()` of the element (or of one of its pseudo-elements) that isn't
-    /// shared between elements.
-    KRYS_NODISCARD double
-      LookupCSSRandomBaseValue(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
-                               const css::calc::RandomCachingKey &key) const noexcept;
-
-    /// @brief Whether the element or a pseudo-element has `random()` base values.
-    KRYS_NODISCARD bool HasRandomCachingKeyMap() const noexcept;
 
 #pragma region Style
 
@@ -1211,7 +1154,7 @@ namespace krys::web
 
     /// @brief Fires `focus` (then `focusin`) at the element as the focus update steps focus it; text controls
     /// update their placeholder and begin editing first.
-    virtual void DispatchFocusEvent(EventTarget *relatedTarget, const dom::FocusOptions &options) noexcept;
+    virtual void DispatchFocusEvent(EventTarget *relatedTarget, const html::FocusOptions &options) noexcept;
 
     /// @brief Fires `blur` (then `focusout`) at the element as the focus update steps unfocus it; text
     /// controls update their placeholder and end editing first.
@@ -1224,12 +1167,12 @@ namespace krys::web
 
     /// @brief Shows that the element is focused: places a caret at the start of an editing host (unless the
     /// selection is already in it), and scrolls the element (or the caret) into view.
-    virtual void UpdateFocusAppearance(dom::SelectionRestorationMode restorationMode,
+    virtual void UpdateFocusAppearance(html::SelectionRestorationMode restorationMode,
                                        SelectionRevealMode revealMode = SelectionRevealMode::Reveal) noexcept;
 
     /// @brief Shows that the element is focused, through the element that shows it.
     void FindTargetAndUpdateFocusAppearance(
-      dom::SelectionRestorationMode restorationMode,
+      html::SelectionRestorationMode restorationMode,
       SelectionRevealMode revealMode = SelectionRevealMode::Reveal) noexcept;
 
     /// @brief The element that shows that this one is focused (the image of an image map's area), or null if
@@ -1439,25 +1382,6 @@ namespace krys::web
 #pragma endregion
 
 #pragma region Animations
-
-    /// @brief Animates the element with @p keyframes and plays the animation, as `animate()` does.
-    /// @param options A duration in milliseconds, or the animation's options.
-    /// @return A `TypeError` if the keyframes or the timing are invalid, or a `SyntaxError` if the
-    /// pseudo-element selector is.
-    /// @see https://drafts.csswg.org/web-animations-1/#dom-animatable-animate
-    KRYS_NODISCARD ExceptionOr<Ref<WebAnimation>>
-      Animate(web::KeyframesInput &&keyframes,
-              Maybe<Variant<double, KeyframeAnimationOptions>> options) noexcept;
-
-    /// @brief Animates the element with @p keyframes and no options.
-    /// @note An overload rather than a default argument, which would need the options' definition here.
-    KRYS_NODISCARD ExceptionOr<Ref<WebAnimation>> Animate(web::KeyframesInput &&keyframes) noexcept;
-
-    /// @brief The relevant animations whose effects target the element (or, with `subtree`, its descendants
-    /// too), in composite order.
-    /// @see https://drafts.csswg.org/web-animations-1/#dom-animatable-getanimations
-    KRYS_NODISCARD List<RefPtr<WebAnimation>>
-      GetAnimations(const Maybe<GetAnimationsOptions> &options = null) noexcept;
 
     /// @brief Whether the element, or one of its pseudo-elements, may have keyframe effects.
     KRYS_NODISCARD bool MayHaveKeyframeEffects() const noexcept;
@@ -1757,8 +1681,7 @@ namespace krys::web
 
     /// @brief Sets an element reflection attribute's element: the content attribute becomes empty, or is
     /// removed if @p element is null.
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#reflecting-content-attributes-in-idl-attributes:element
+    /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#reflecting-content-attributes-in-idl-attributes:element
     void SetElementAttribute(const DOMStringAtom &attributeName, Element *element) noexcept;
 
     /// @brief Whether @p attributeName (in the null namespace) is reflected by an `Element?` IDL attribute.
@@ -1854,7 +1777,7 @@ namespace krys::web
 
     /// @brief Sets the element's focus, and the focus within of its ancestors in the composed tree.
     virtual void SetFocus(bool value,
-                          dom::FocusVisibility visibility = dom::FocusVisibility::Invisible) noexcept;
+                          html::FocusVisibility visibility = html::FocusVisibility::Invisible) noexcept;
 
     void SetHasFocusVisible(bool value) noexcept;
 
@@ -1865,6 +1788,144 @@ namespace krys::web
     void ClearHoverAndActiveStatusBeforeDetachingRenderer() noexcept;
 
 #pragma endregion
+
+    /// @brief False for elements with `role="img"`, whose content editing ignores.
+    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept override;
+
+    void OnAdopt(Document &oldDocument) noexcept override;
+
+    /// @brief The element's user agent shadow root, or null if it has none.
+    KRYS_NODISCARD web::ShadowRoot *UserAgentShadowRoot() const noexcept;
+
+    /// @brief The element's user agent shadow root, attached if it has none.
+    web::ShadowRoot &EnsureUserAgentShadowRoot() noexcept;
+
+    /// @brief Attaches a user agent shadow root to the element, which must have no shadow root.
+    web::ShadowRoot &CreateUserAgentShadowRoot() noexcept;
+
+    /// @brief Builds the element's user agent shadow tree, if the document has it pending
+    /// (`Document::AddElementWithPendingUserAgentShadowTreeUpdate`); called before the document's style is
+    /// resolved.
+    virtual void UpdateUserAgentShadowTree() noexcept
+    {
+    }
+
+    /// @brief The name of the user agent part the element is (its `useragentpart` attribute), which user
+    /// agent style sheets select it by as a pseudo-element of its host; null if it isn't one.
+    KRYS_NODISCARD DOMStringAtom UserAgentPart() const noexcept;
+
+    /// @brief Sets the `useragentpart` attribute, which names the part a user agent shadow tree element
+    /// plays.
+    void SetUserAgentPart(const DOMStringAtom &part) noexcept;
+
+    /// @brief `GetBoundingClientRect()` as a rect, without making a `DOMRect`.
+    KRYS_NODISCARD RectF BoundingClientRect() noexcept;
+
+    /// @brief Where the element's renderer's bounding box is on the screen; empty without a renderer.
+    KRYS_NODISCARD RectI ScreenRect() const noexcept;
+
+    /// @brief The element's renderer and the union of its boxes in absolute coordinates, without updating
+    /// layout; null if it has no boxes.
+    KRYS_NODISCARD Maybe<Pair<RenderElement *, RectF>> BoundingAbsoluteRectWithoutLayout() const noexcept;
+
+    /// @brief Scrolls the element's ancestors so the element is visible, if it isn't: centred in them if
+    /// @p centerIfNotVisible, otherwise to their nearest edge.
+    void ScrollIntoViewIfNotVisible(bool centerIfNotVisible = true) noexcept;
+
+    /// @brief The offset parent, without retargeting it out of shadow trees.
+    KRYS_NODISCARD Element *OffsetParentIgnoringShadowTrees() noexcept;
+
+    /// @brief Whether the parser has finished inserting this element's children. Elements not created by the
+    /// parser have always finished.
+    KRYS_NODISCARD bool IsFinishedParsingChildren() const noexcept
+    {
+      return !_nodeFlags.contains(dom::NodeFlag::IsParsingChildren);
+    }
+
+    /// @brief The element's qualified name: its namespace, prefix and local name.
+    KRYS_NODISCARD const QualifiedName &TagQualifiedName() const noexcept
+    {
+      return _qualifiedName;
+    }
+
+    /// @brief The locale the element's form controls use, from its language.
+    KRYS_NODISCARD i18n::Locale &GetLocale() const noexcept;
+
+    /// @brief The attribute list, synchronised first.
+    KRYS_NODISCARD const List<Ref<Attr>> &AttributeList() const noexcept
+    {
+      SynchronizeAllAttributes();
+      return _attributes;
+    }
+
+    /// @brief Whether @p className is one of the element's classes (ASCII case-insensitively in quirks mode,
+    /// where @p className must be lowercase).
+    KRYS_NODISCARD bool HasClassName(DOMStringView className) const noexcept;
+
+    /// @brief The element's classes in order, without duplicates, ASCII-lowercased in quirks mode.
+    /// @see https://dom.spec.whatwg.org/#concept-class
+    KRYS_NODISCARD List<DOMStringAtom> ClassNames() const noexcept;
+
+    /// @brief The classes a `class` attribute with @p value would give the element (none for null), as
+    /// `ClassNames` gives them.
+    KRYS_NODISCARD List<DOMStringAtom> ClassNamesForValue(Maybe<DOMStringView> value) const noexcept;
+
+    /// @brief The element's ID, ASCII-lowercased in quirks mode; empty if it has none.
+    KRYS_NODISCARD DOMString IdForStyleResolution() const noexcept;
+
+    /// @see https://dom.spec.whatwg.org/#concept-element-custom-element-state
+    KRYS_NODISCARD dom::CustomElementState GetCustomElementState() const noexcept
+    {
+      return _customElementState;
+    }
+
+    /// @see https://dom.spec.whatwg.org/#concept-element-is-value
+    KRYS_NODISCARD const DOMStringAtom &IsValue() const noexcept KRYS_LIFETIME_BOUND
+    {
+      return _is;
+    }
+
+    /// @brief Writes attributes that are updated lazily (the `style` attribute after a change to the inline
+    /// style, an SVG element's attributes after a change to the properties that reflect them) back to the
+    /// attribute list. Everything that reads the attribute list calls this first.
+    void SynchronizeAllAttributes() const noexcept
+    {
+      if (_nodeFlags.contains(dom::NodeFlag::StyleAttributeIsDirty)) KRYS_UNLIKELY
+      {
+        SynchronizeStyleAttribute();
+      }
+      if (_nodeFlags.contains(dom::NodeFlag::AnimatedSVGAttributesAreDirty)) KRYS_UNLIKELY
+      {
+        SynchronizeAnimatedSVGAttributes();
+      }
+    }
+
+    /// @brief Whether the element is a replaced element (its content is outside the scope of CSS), given its
+    /// style if there is one.
+    /// @see https://html.spec.whatwg.org/multipage/rendering.html#replaced-elements
+    KRYS_NODISCARD virtual bool IsReplaced(const RenderStyle * = nullptr) const noexcept
+    {
+      return false;
+    }
+
+    /// @brief Whether the element is relevant to the user, for `content-visibility: auto`.
+    /// @see https://drafts.csswg.org/css-contain/#relevant-to-the-user
+    KRYS_NODISCARD bool IsRelevantToUser() const noexcept;
+
+    /// @brief Why the element is relevant to the user, once its relevancy has been determined.
+    KRYS_NODISCARD Maybe<EnumSet<css::ContentRelevancy>> GetContentRelevancy() const noexcept;
+
+    /// @brief Records why the element is relevant to the user, as content visibility determined.
+    void SetContentRelevancy(EnumSet<css::ContentRelevancy> contentRelevancy) noexcept;
+
+    /// @brief The base value of a `random()` of the element (or of one of its pseudo-elements) that isn't
+    /// shared between elements.
+    KRYS_NODISCARD double
+      LookupCSSRandomBaseValue(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
+                               const css::calc::RandomCachingKey &key) const noexcept;
+
+    /// @brief Whether the element or a pseudo-element has `random()` base values.
+    KRYS_NODISCARD bool HasRandomCachingKeyMap() const noexcept;
 
   private:
     void ScrollTo(const ScrollToOptions &options,
@@ -1926,9 +1987,10 @@ namespace krys::web
       _nodeFlags.Add(dom::NodeFlag::IsParsingChildren);
     }
 
-    /// @brief Called by the parser when it pops this element off the stack of open elements. Overrides must
-    /// call the base implementation.
-    /// @see https://html.spec.whatwg.org/multipage/parsing.html#stack-of-open-elements
+    /// @brief The element's children parsed steps, run when the parser has finished parsing its children.
+    /// Overrides must call the base implementation.
+    /// @see https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-children-parsed-steps
+    /// @see https://html.spec.whatwg.org/multipage/parsing.html#finish-parsing-the-children
     virtual void FinishParsingChildren() noexcept;
 
 #pragma endregion

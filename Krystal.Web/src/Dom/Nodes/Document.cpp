@@ -29,61 +29,51 @@
 #include "Krystal.Web/Css/Values/Color/KeywordColor.hpp"
 #include "Krystal.Web/Css/Values/ColorAdjust/ColorScheme.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Dom/Algorithms/DocumentAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/EventDispatcher.hpp"
-#include "Krystal.Web/Dom/Algorithms/EventTargetAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/Iterators/ComposedTreeIterator.hpp"
-#include "Krystal.Web/Dom/Algorithms/Iterators/SubtreeRanges.hpp"
-#include "Krystal.Web/Dom/Algorithms/MutationAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/NameValidation.hpp"
-#include "Krystal.Web/Dom/Algorithms/NodeAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/SelectorQuery.hpp"
-#include "Krystal.Web/Dom/Algorithms/TextAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
 #include "Krystal.Web/Dom/Collections/LiveNodeList.hpp"
 #include "Krystal.Web/Dom/Collections/NodeList.hpp"
 #include "Krystal.Web/Dom/Events/CustomEvent.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
+#include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
-#include "Krystal.Web/Dom/Internals/ElementFactory.hpp"
+#include "Krystal.Web/Dom/Events/EventTargetAlgorithms.hpp"
+#include "Krystal.Web/Dom/Events/ScopedEventQueue.hpp"
+#include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeIterator.hpp"
+#include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
+#include "Krystal.Web/Dom/Internals/NameValidation.hpp"
+#include "Krystal.Web/Dom/Internals/SelectorQuery.hpp"
 #include "Krystal.Web/Dom/Mixins/NonElementParentNode.hpp"
 #include "Krystal.Web/Dom/Mixins/ParentNode.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/DocumentAlgorithms.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/NodeAlgorithms.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/TextAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/CDATASection.hpp"
 #include "Krystal.Web/Dom/Nodes/Comment.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentType.hpp"
 #include "Krystal.Web/Dom/Nodes/DOMImplementation.hpp"
+#include "Krystal.Web/Dom/Nodes/ElementFactory.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Dom/Nodes/ProcessingInstruction.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Ranges/Range.hpp"
 #include "Krystal.Web/Dom/Ranges/StaticRange.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeWalker.hpp"
+#include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
-#include "Krystal.Web/Events/Pointer/MouseEvent.hpp"
-#include "Krystal.Web/Events/Pointer/PointerEvent.hpp"
-#include "Krystal.Web/Events/Touch/TouchEvent.hpp"
-#include "Krystal.Web/Events/UI/CompositionEvent.hpp"
-#include "Krystal.Web/Events/UI/FocusEvent.hpp"
-#include "Krystal.Web/Events/UI/KeyboardEvent.hpp"
-#include "Krystal.Web/Events/UI/TextEvent.hpp"
-#include "Krystal.Web/Events/UI/UIEvent.hpp"
-#include "Krystal.Web/Html/Algorithms/CustomElementAlgorithms.hpp"
-#include "Krystal.Web/Html/Algorithms/DOMTreeAccessors.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext.hpp"
-#include "Krystal.Web/Html/CloseWatcher/CloseWatcher.hpp"
-#include "Krystal.Web/Html/CloseWatcher/CloseWatcherManager.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementRegistry.hpp"
-#include "Krystal.Web/Html/DragAndDrop/DragEvent.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementAlgorithms.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementRegistry.hpp"
+#include "Krystal.Web/Html/Documents/DOMTreeAccessors.hpp"
 #include "Krystal.Web/Html/Elements/HTMLAnchorElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLAreaElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBaseElement.hpp"
@@ -107,18 +97,29 @@
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Events/PageTransitionEvent.hpp"
 #include "Krystal.Web/Html/Images/LazyLoadImageObserver.hpp"
-#include "Krystal.Web/Html/Internals/PopoverData.hpp"
-#include "Krystal.Web/Html/Internals/ScopedEventQueue.hpp"
-#include "Krystal.Web/Html/Internals/UserActionElementSet.hpp"
+#include "Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcher.hpp"
+#include "Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcherManager.hpp"
+#include "Krystal.Web/Html/Interaction/DragAndDrop/DragEvent.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
+#include "Krystal.Web/Html/Interaction/PopoverData.hpp"
+#include "Krystal.Web/Html/Interaction/UserActionElementSet.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
 #include "Krystal.Web/Html/Sanitizer/SanitizerAlgorithms.hpp"
 #include "Krystal.Web/Html/Sanitizer/SetHTMLOptions.hpp"
 #include "Krystal.Web/Html/Window.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
-#include "Krystal.Web/Input/MouseEventWithHitTestResults.hpp"
-#include "Krystal.Web/Input/PointerCaptureController.hpp"
-#include "Krystal.Web/Input/PointerLockController.hpp"
+#include "Krystal.Web/Input/Internals/MouseEventWithHitTestResults.hpp"
+#include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
+#include "Krystal.Web/Input/PointerEvents/PointerCaptureController.hpp"
+#include "Krystal.Web/Input/PointerEvents/PointerEvent.hpp"
+#include "Krystal.Web/Input/PointerLock/PointerLockController.hpp"
+#include "Krystal.Web/Input/TouchEvents/TouchEvent.hpp"
+#include "Krystal.Web/Input/UIEvents/CompositionEvent.hpp"
+#include "Krystal.Web/Input/UIEvents/FocusEvent.hpp"
+#include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
+#include "Krystal.Web/Input/UIEvents/TextEvent.hpp"
+#include "Krystal.Web/Input/UIEvents/UIEvent.hpp"
 #include "Krystal.Web/IntersectionObserver/IntersectionObserver.hpp"
 #include "Krystal.Web/Loader/Cache/CachedFontLoadRequest.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
@@ -126,7 +127,6 @@
 #include "Krystal.Web/Loader/FrameLoader.hpp"
 #include "Krystal.Web/Page/Clients/EditorClient.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
-#include "Krystal.Web/Page/DOMSelection.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
@@ -143,6 +143,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdater.hpp"
+#include "Krystal.Web/SelectionApi/Selection.hpp"
 #include "Krystal.Web/Style/Change.hpp"
 #include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Style/Relations.hpp"
@@ -227,6 +228,423 @@ namespace krys::web
     }
   }
 
+  namespace
+  {
+    /// @brief A new event of the interface that createEvent's table gives @p interface; null if none does.
+    KRYS_NODISCARD RefPtr<Event> CreateEventOfInterface(DOMStringView interface) noexcept
+    {
+      auto matches = [interface](DOMStringView name)
+      {
+        return infra::StringAlgorithms::ASCIICaseInsensitiveMatch(interface, name);
+      };
+      DOMStringAtom empty(u8"");
+
+      if (matches(u8"compositionevent"))
+      {
+        return CreateRef<CompositionEvent>(empty);
+      }
+      if (matches(u8"customevent"))
+      {
+        // (Without script, there's no detail type to give it.)
+        return CreateRef<CustomEvent<EmptyTag>>(empty);
+      }
+      if (matches(u8"dragevent"))
+      {
+        return CreateRef<DragEvent>(empty);
+      }
+      if (matches(u8"event") || matches(u8"events") || matches(u8"htmlevents") || matches(u8"svgevents"))
+      {
+        return CreateRef<Event>(empty);
+      }
+      if (matches(u8"focusevent"))
+      {
+        return CreateRef<FocusEvent>(empty);
+      }
+      if (matches(u8"keyboardevent"))
+      {
+        return CreateRef<KeyboardEvent>(empty);
+      }
+      if (matches(u8"mouseevent") || matches(u8"mouseevents"))
+      {
+        return CreateRef<MouseEvent>(empty);
+      }
+      if (matches(u8"textevent"))
+      {
+        return CreateRef<TextEvent>();
+      }
+      if (matches(u8"uievent") || matches(u8"uievents"))
+      {
+        return CreateRef<UIEvent>(empty);
+      }
+      if (matches(u8"touchevent"))
+      {
+        return CreateRef<TouchEvent>(empty);
+      }
+      // `devicemotionevent` and `deviceorientationevent` name interfaces that aren't exposed.
+      return nullptr;
+    }
+  }
+
+  namespace
+  {
+    // The steps parseHTML() and parseHTMLUnsafe() share: a new document with declarative shadow roots and
+    // @p context's settings, into which @p html is parsed.
+    KRYS_NODISCARD Ref<Document>
+      ParseHTMLIntoNewDocument(Document &context, DOMStringView html,
+                               Maybe<html::SanitizerConfig> &&configuration) noexcept
+    {
+      // Let document be a new Document, whose content type is "text/html" and origin is this's relevant
+      // global object's associated Document's origin.
+      // (There are no origins; the document takes the context's settings.)
+      auto document = CreateRef<HTMLDocument>();
+      document->SetSettings(ShareRef(context.GetSettings()));
+
+      // Set document's allow declarative shadow roots to true.
+      document->SetAllowDeclarativeShadowRoots(true);
+
+      // Parse HTML from a string given document, html, and sanitizerConfig.
+      // https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#parse-html-from-a-string
+      // 1. Set document's type to "html".
+      // 2. Let parser be a new HTML parser whose allow declarative shadow roots is document's allow
+      //    declarative shadow roots and parser sanitizer configuration is configuration, associated with
+      //    document.
+      auto parser = CreateRef<html::DocumentParser>(*document);
+      parser->SanitizerConfiguration(krys::move(configuration));
+      // 3. Place html into the input stream for parser.
+      parser->InputStream().Append(DOMString(html), IsEOF::Yes);
+      // 4. Start parser and let it run until it has consumed all the characters just inserted into the input
+      //    stream.
+      parser->PumpTokenizer();
+      return document;
+    }
+  }
+
+  namespace
+  {
+    // The first SVG title element that is a child of the document element.
+    template <typename TElement>
+    KRYS_NODISCARD auto *FirstSVGTitleChild(TElement &documentElement) noexcept
+    {
+      using Title = match_constness_t<TElement, SVGTitleElement>;
+      for (auto *child = dom::TreeTraversal::FirstElementChild(documentElement); child;
+           child = dom::TreeTraversal::NextElementSibling(*child))
+      {
+        if (auto *svgChild = DynamicDowncast<SVGElement>(*child))
+        {
+          if (auto *title = DynamicDowncast<SVGTitleElement>(*svgChild))
+          {
+            return static_cast<Title *>(title);
+          }
+        }
+      }
+      return static_cast<Title *>(nullptr);
+    }
+
+    KRYS_NODISCARD bool IsSVGSvgElement(const Element *element) noexcept
+    {
+      auto *svgElement = element ? DynamicDowncast<SVGElement>(*element) : nullptr;
+      return svgElement && Is<SVGSvgElement>(*svgElement);
+    }
+  }
+
+  namespace
+  {
+    KRYS_NODISCARD HTMLBodyElement *FirstBodyElementChild(const Document &document) noexcept
+    {
+      auto *html = html::DOMTreeAccessors::GetHtmlElement(document);
+      if (html == nullptr)
+      {
+        return nullptr;
+      }
+
+      auto children = dom::ChildNodeRange(*html);
+      auto body = dom::FirstOfType<HTMLBodyElement>(children);
+      return body == std::ranges::end(children) ? nullptr : &Downcast<HTMLBodyElement>(*body);
+    }
+
+    template <DerivedFrom<HTMLElement> T>
+    KRYS_NODISCARD bool IsHTMLElementOfType(const Element &element) noexcept
+    {
+      auto *htmlElement = DynamicDowncast<HTMLElement>(element);
+      return htmlElement && Is<T>(*htmlElement);
+    }
+
+    /// @brief The document's collection that @p cache holds, or a new one that it holds from now on.
+    KRYS_NODISCARD Ref<HTMLCollection> CachedDocumentCollection(
+      WeakPtr<HTMLCollection> &cache, Document &document, LiveHTMLCollectionFilterFunc &&filter,
+      dom::LiveCollectionInvalidation invalidation = dom::LiveCollectionInvalidation::TreeOnly) noexcept
+    {
+      if (auto collection = cache.lock())
+      {
+        return ShareRef(*collection.get());
+      }
+
+      auto collection = CreateRef<LiveHTMLCollection>(document, krys::move(filter), invalidation);
+      cache = CreateWeakPtr(collection.get());
+      return collection;
+    }
+  }
+
+  namespace
+  {
+    // The obsolete colour attributes reflect the body element's attributes when it's a body, and are empty
+    // and can't be set when there's no body element or it's a frameset.
+    KRYS_NODISCARD DOMString BodyColorAttribute(const Document &document, DOMStringView name) noexcept
+    {
+      auto *body = DynamicDowncast<HTMLBodyElement>(document.BodyOrFrameset());
+      if (!body)
+      {
+        return {};
+      }
+      return body->GetAttribute(DOMStringAtom(name)).value_or(DOMString());
+    }
+
+    void SetBodyColorAttribute(Document &document, DOMStringView name, DOMString value) noexcept
+    {
+      if (auto *body = DynamicDowncast<HTMLBodyElement>(document.BodyOrFrameset()))
+      {
+        (void)body->SetAttribute(DOMStringAtom(name), krys::move(value));
+      }
+    }
+  }
+
+  namespace
+  {
+    KRYS_NODISCARD Element *FindNearestCommonComposedAncestor(Element *elementA, Element *elementB) noexcept
+    {
+      if (!elementA || !elementB)
+      {
+        return nullptr;
+      }
+
+      if (elementA == elementB)
+      {
+        return elementA;
+      }
+
+      HashSet<Element *> ancestorChain;
+      for (auto *element = elementA; element; element = element->ParentElementInComposedTree())
+      {
+        ancestorChain.insert(element);
+      }
+
+      for (auto *element = elementB; element; element = element->ParentElementInComposedTree())
+      {
+        if (ancestorChain.contains(element))
+        {
+          return element;
+        }
+      }
+      return nullptr;
+    }
+
+    KRYS_NODISCARD bool HasShadowRootParent(const Element &element) noexcept
+    {
+      return Is<ShadowRoot>(element.ParentNode());
+    }
+
+    KRYS_NODISCARD bool HasRenderer(const Element &element) noexcept
+    {
+      return element.Renderer();
+    }
+  }
+
+  namespace
+  {
+    /// @see https://html.spec.whatwg.org/multipage/popover.html#target-popover
+    KRYS_NODISCARD RefPtr<HTMLElement> TargetPopover(HTMLElement &element) noexcept
+    {
+      auto *control = DynamicDowncast<HTMLFormControlElement>(element);
+      // 1. If node is not a button element, then return node's popover target element.
+      auto *button = DynamicDowncast<HTMLButtonElement>(element);
+      if (!button)
+      {
+        return control ? control->PopoverTargetElement() : nullptr;
+      }
+      // 2. If node is disabled, then return null.
+      if (button->IsDisabledFormControl())
+      {
+        return nullptr;
+      }
+      // 3. Let target be the result of running node's get the commandfor-associated element.
+      // 4. If target is null, then return node's popover target element.
+      RefPtr<Element> target = button->CommandForElement();
+      if (!target)
+      {
+        return button->PopoverTargetElement();
+      }
+      // 5. If node has a form owner:
+      if (button->Form())
+      {
+        // 5a. If element is a submit button, then return null.
+        // 5b. If element's type attribute is in the Reset Button state, then return null.
+        // 5c. If element's type attribute is in the Auto state, then return null.
+        // (A button with a command or commandfor attribute and no valid type is in the Auto state, which
+        // behaves as the Button state.)
+        if (button->IsSubmitButton() || button->Type() == u8"reset"
+            || !text::IsASCIICaselessEqual(
+              DOMStringView(button->GetAttribute(u8"type").value_or(DOMString())), u8"button"))
+        {
+          return nullptr;
+        }
+      }
+      // 6. Let command be node's command attribute.
+      // 7. If command is not in the Toggle Popover, Hide Popover, or Show Popover states, then return null.
+      auto command = button->GetCommandType();
+      if (command != dom::CommandType::TogglePopover && command != dom::CommandType::HidePopover
+          && command != dom::CommandType::ShowPopover)
+      {
+        return nullptr;
+      }
+      // 8. If target's popover attribute is in the No Popover state, then return null.
+      auto *popover = DynamicDowncast<HTMLElement>(*target);
+      if (!popover || popover->GetPopoverState() == html::PopoverState::None)
+      {
+        return nullptr;
+      }
+      // 9. Return target.
+      return ShareRefPtr(popover);
+    }
+  }
+
+  namespace
+  {
+    void CollectHighlightRangesFromRegister(List<WeakPtr<css::HighlightRange>> &highlightRanges,
+                                            const HighlightRegistry &highlightRegistry) noexcept
+    {
+      for (auto &[name, highlight] : highlightRegistry.Map())
+      {
+        for (auto &highlightRange : highlight->HighlightRanges())
+        {
+          // FIXME: Only the live ranges that changed (Range::didChangeForHighlight), once ranges track it.
+          if (!highlightRange->StartPosition().IsNull() && !highlightRange->EndPosition().IsNull()
+              && !highlightRange->Range().IsLiveRange())
+          {
+            continue;
+          }
+
+          auto simpleRange = dom::CreateSimpleRange(highlightRange->Range());
+          if (&simpleRange.StartContainer().TreeScope() != &simpleRange.EndContainer().TreeScope())
+          {
+            continue;
+          }
+          highlightRanges.push_back(CreateWeakPtr(highlightRange.get()));
+        }
+      }
+    }
+  }
+
+  namespace
+  {
+    KRYS_NODISCARD RenderElement *RootForSkippedLayout(RenderElement &rootCandidate) noexcept
+    {
+      auto skippedSubtreeRoot = [&](auto &skippedRootOrSkippedContent) -> RenderElement *
+      {
+        if (auto *renderBox = DynamicDowncast<RenderBox>(skippedRootOrSkippedContent);
+            renderBox && IsSkippedContentRoot(*renderBox))
+        {
+          return renderBox;
+        }
+        for (auto *ancestor = skippedRootOrSkippedContent.ContainingBlock(); ancestor;
+             ancestor = ancestor->ContainingBlock())
+        {
+          if (IsSkippedContentRoot(*ancestor))
+          {
+            return ancestor;
+          }
+        }
+        return &skippedRootOrSkippedContent.View();
+      };
+      return skippedSubtreeRoot(rootCandidate);
+    }
+  }
+
+  namespace
+  {
+    /// @brief The editing command @p commandName names for script in @p document; none when the document
+    /// isn't its frame's.
+    KRYS_NODISCARD Editor::Command DOMCommand(Document &document, DOMStringView commandName,
+                                              bool userInterface = false) noexcept
+    {
+      (void)document.UpdateStyleIfNeeded();
+      auto *frame = document.Frame();
+      if (!frame || frame->Document() != &document)
+      {
+        return {};
+      }
+      return document.GetEditor().GetCommand(
+        commandName, userInterface ? EditorCommandSource::DOMWithUserInterface : EditorCommandSource::DOM);
+    }
+
+    KRYS_NODISCARD Exception NotHTMLDocument(utf8_stringview method) noexcept
+    {
+      return Exception {ExceptionCode::InvalidStateError,
+                        utf8_string(method) + u8" is only supported on HTML documents."};
+    }
+  }
+
+  static void ProcessColorSchemeString(DOMStringView colorScheme,
+                                       const Func<void(DOMStringView key)> &callback) noexcept
+  {
+    size_t length = colorScheme.size();
+    for (size_t i = 0; i < length;)
+    {
+      // The next keyword's start, after whitespace.
+      while (i < length && text::IsASCIIWhitespace(colorScheme[i]))
+      {
+        ++i;
+      }
+      size_t keyBegin = i;
+
+      // Its end, at whitespace.
+      while (i < length && !text::IsASCIIWhitespace(colorScheme[i]))
+      {
+        ++i;
+      }
+      size_t keyEnd = i;
+
+      if (keyBegin == keyEnd)
+      {
+        continue;
+      }
+
+      callback(colorScheme.substr(keyBegin, keyEnd - keyBegin));
+    }
+  }
+
+  namespace
+  {
+    // https://drafts.csswg.org/cssom-view/#potentially-scrollable
+    KRYS_NODISCARD bool IsBodyPotentiallyScrollable(Document &document, HTMLBodyElement &body) noexcept
+    {
+      // An element is potentially scrollable if all of the following conditions are true:
+      // - The element has an associated CSS layout box.
+      // - The element is not the HTML body element, or it is and the root element's used value of the
+      //   overflow-x or overflow-y properties is not visible.
+      // - The element's used value of the overflow-x or overflow-y properties is not visible.
+      //
+      // The computed values serve: once the root's overflow isn't visible, the body's doesn't propagate to
+      // the viewport, so its computed value is its used one.
+      auto documentElement = document.DocumentElement();
+      if (!body.Renderer() || !documentElement)
+      {
+        return false;
+      }
+      auto *documentElementStyle = documentElement->ComputedStyle(null);
+      if (!documentElementStyle || documentElementStyle->IsOverflowVisible())
+      {
+        return false;
+      }
+      auto *bodyStyle = body.ComputedStyle(null);
+      return bodyStyle && !bodyStyle->IsOverflowVisible();
+    }
+
+    KRYS_NODISCARD float ZoomForClient(const RenderStyle &style) noexcept
+    {
+      return style.UsedZoom();
+    }
+  }
+
   Document::Document(dom::DocumentFlags flags) noexcept : Document()
   {
     _documentFlags.Add(flags);
@@ -236,25 +654,6 @@ namespace krys::web
     {
       _contentType = u8"text/html";
     }
-  }
-
-#pragma region Document (DOM)
-
-  Document::Document() noexcept
-      : ContainerNode(*this, dom::NodeType::DOCUMENT_NODE, dom::NodeFlag::IsContainerNode),
-        DocumentOrShadowRoot(static_cast<ContainerNode &>(*this)), _url(net::AboutBlankUrl()), _baseUrl(_url),
-        _settings(ShareRef(Settings::Default())),
-        _userActionElements(CreateUnique<html::UserActionElementSet>()),
-        _styleRecalcTimer([this] { std::ignore = ShareRef(*this)->UpdateStyleIfNeeded(); }),
-        _intersectionObserversInitialUpdateTimer(
-          [this] { ScheduleRenderingUpdate({RenderingUpdateStep::IntersectionObservations}); })
-  {
-    // Set this's origin to the origin of current global object's associated Document. (Skipped: documents
-    // have no origin.)
-    _nodeFlags.Add(dom::NodeFlag::IsConnected);
-    _styleScope = CreateUnique<style::Scope>(*this);
-    _selection = CreateUnique<FrameSelection>(this);
-    _editor = CreateUnique<web::Editor>(*this);
   }
 
   Document::~Document() noexcept
@@ -298,67 +697,83 @@ namespace krys::web
     }
   }
 
-  void Document::DecrementReferencingNodeCount() noexcept
+  Document::Document() noexcept
+      : ContainerNode(*this, dom::NodeType::DOCUMENT_NODE, dom::NodeFlag::IsContainerNode),
+        DocumentOrShadowRoot(static_cast<ContainerNode &>(*this)), _url(net::AboutBlankUrl()), _baseUrl(_url),
+        _settings(ShareRef(Settings::Default())),
+        _userActionElements(CreateUnique<html::UserActionElementSet>()),
+        _styleRecalcTimer([this] { std::ignore = ShareRef(*this)->UpdateStyleIfNeeded(); }),
+        _intersectionObserversInitialUpdateTimer(
+          [this] { ScheduleRenderingUpdate({RenderingUpdateStep::IntersectionObservations}); })
   {
-    krys_debug_assert(_referencingNodeCount > 0);
-    --_referencingNodeCount;
-    if (!_referencingNodeCount && !GetRefCount())
-    {
-      PrepareToDeleteWithNoRefs();
-      delete this;
-    }
+    // Set this's origin to the origin of current global object's associated Document. (Skipped: documents
+    // have no origin.)
+    _nodeFlags.Add(dom::NodeFlag::IsConnected);
+    _styleScope = CreateUnique<style::Scope>(*this);
+    _selection = CreateUnique<FrameSelection>(this);
+    _editor = CreateUnique<web::Editor>(*this);
   }
 
-  void Document::RemovedLastRef() noexcept
+  ExceptionOr<Ref<Event>> Document::CreateEvent(DOMStringView interface) noexcept
   {
-    if (!_referencingNodeCount)
+    // 1. Let constructor be null.
+    // 2. If interface is an ASCII case-insensitive match for any of the strings in the first column in the
+    //    following table, then set constructor to the interface in the second column on the same row as the
+    //    matching string.
+    // 4. If the interface indicated by constructor is not exposed on the relevant global object of this, then
+    //    throw a "NotSupportedError" DOMException. (The table leaves out the interfaces that aren't.)
+    // 5. Let event be the result of creating an event given constructor.
+    RefPtr<Event> event = CreateEventOfInterface(interface);
+
+    // 3. If constructor is null, then throw a "NotSupportedError" DOMException.
+    if (!event)
     {
-      delete this;
-      return;
+      return Exception {ExceptionCode::NotSupportedError};
     }
 
-    // The nodes keep the document from here; its count resumes from zero.
-    ResumeFromNoRefs();
+    // 6. Initialize event's type attribute to the empty string.
+    event->_type = u8"";
+    event->_bubbles = false;
+    event->_cancellable = false;
+    event->_composed = false;
 
-    // If removing a child removes the last node reference, we don't want the document to be destroyed until
-    // RemoveDetachedChildren returns, so we protect ourselves.
-    IncrementReferencingNodeCount();
+    // 7. Initialize event's timeStamp attribute to the result of calling current high resolution time with
+    //    this's relevant global object. (The event's constructor records its creation time.)
 
-    krys_assert_msg(!HasLivingRenderTree(), "a document's render tree goes before its last reference");
+    // 8. Initialize event's isTrusted attribute to false.
+    event->_isTrusted = false;
 
-    // We must make sure not to be retaining any of our children through these extra pointers or we will
-    // create a reference cycle.
-    _focusedElement = nullptr;
-    _hoveredElement = nullptr;
-    _activeElement = nullptr;
-    _sequentialFocusNavigationStartingPoint = nullptr;
-    _pendingScrollEventTargets.clear();
-    _userActionElements->Clear();
-    _pendingRenderTreeUpdate = nullptr;
-    if (_fontLoader)
-    {
-      _fontLoader->StopLoadingAndClearFonts();
-    }
-    // FIXME: The title element, the parser, the selection, form controller, markers and CSS canvas elements,
-    // once there are any.
+    // 9. Unset event's initialized flag.
+    event->_initialized = false;
 
-    // The children are detached without their removing steps, so the elements in the top layer leave it
-    // first.
-    while (!_topLayerElements.empty())
-    {
-      Ref<Element> element = _topLayerElements.back();
-      element->RemoveFromTopLayer();
-    }
-    _openDialogs.clear();
-    _hintStackParent = nullptr;
-
-    RemoveDetachedChildren();
-
-    CommonTeardown();
-
-    // Last, since it may delete the document.
-    DecrementReferencingNodeCount();
+    // 10. Return event.
+    return ShareRef(*event);
   }
+
+  Ref<NodeIterator> Document::CreateNodeIterator(Node &root, WhatToShow whatToShow,
+                                                 RefPtr<NodeFilter> &&filter) noexcept
+  {
+    // 1. Let iterator be a new NodeIterator object.
+    // 2. Set iterator's root to root.
+    // 3. Set iterator's reference to (root, true).
+    // 4. Set iterator's whatToShow to whatToShow.
+    // 5. Set iterator's filter to filter.
+    // 6. Return iterator.
+    return AdoptRef(*new NodeIterator(root, whatToShow, krys::move(filter)));
+  }
+
+  Ref<TreeWalker> Document::CreateTreeWalker(Node &root, WhatToShow whatToShow,
+                                             RefPtr<NodeFilter> &&filter) noexcept
+  {
+    // 1. Let walker be a new TreeWalker object.
+    // 2. Set walker's root and walker's current to root.
+    // 3. Set walker's whatToShow to whatToShow.
+    // 4. Set walker's filter to filter.
+    // 5. Return walker.
+    return AdoptRef(*new TreeWalker(root, whatToShow, krys::move(filter)));
+  }
+
+#pragma region Document
 
   dom::DOMImplementation &Document::Implementation() noexcept
   {
@@ -375,6 +790,48 @@ namespace krys::web
     return _url.String();
   }
 
+  void Document::SetUrl(net::Url url) noexcept
+  {
+    net::Url newUrl = url.IsEmpty() ? net::AboutBlankUrl() : krys::move(url);
+
+    if (newUrl == _url)
+    {
+      return;
+    }
+
+    // 1. Set document's URL to url.
+    _url = krys::move(newUrl);
+
+    // 2. Respond to base URL changes given document.
+    UpdateBaseUrl();
+  }
+
+  const net::Url &Document::FallbackBaseUrl() const noexcept
+  {
+    // 1. If document's URL matches about:blank or matches about:srcdoc, and document's about base URL is
+    //    non-null, then return document's about base URL. (Skipped: documents have no about base URL.)
+    // 2. Return document's URL.
+    return _url;
+  }
+
+  net::Url Document::CompleteUrl(utf8_stringview url) const noexcept
+  {
+    // 1. Let encoding be UTF-8.
+    // 2. If environment is a Document object, then set encoding to environment's character encoding.
+    // 3. Otherwise, if environment's relevant global object is a Window object, set encoding to environment's
+    //    relevant global object's associated Document's character encoding.
+    // Documents are always UTF-8, which the URL parser always uses.
+    // 4. Let baseURL be environment's base URL, if environment is a Document object; otherwise environment's
+    //    API base URL.
+    // 5. Return the result of applying the URL parser to url, with baseURL and encoding.
+    return CompleteUrl(url, _baseUrl);
+  }
+
+  net::Url Document::CompleteUrl(utf8_stringview url, const net::Url &baseUrl) noexcept
+  {
+    return net::Url(baseUrl, url);
+  }
+
   DOMString Document::DocumentURI() const noexcept
   {
     return Url();
@@ -383,22 +840,6 @@ namespace krys::web
   DOMString Document::CompatMode() const noexcept
   {
     return _quirksMode == dom::QuirksMode::Quirks ? u8"BackCompat" : u8"CSS1Compat";
-  }
-
-  const krys::text::ICodec &Document::Encoding() const noexcept
-  {
-    if (_encoding)
-    {
-      return *_encoding;
-    }
-    static const krys::text::ICodec *utf8 = EncodingRegistry().Find(u8"utf-8");
-    krys_debug_assert(utf8);
-    return *utf8;
-  }
-
-  void Document::SetEncoding(const krys::text::ICodec &encoding) noexcept
-  {
-    _encoding = &encoding;
   }
 
   DOMString Document::CharacterSet() const noexcept
@@ -488,7 +929,7 @@ namespace krys::web
     // 4. Let namespace be the HTML namespace, if this is an HTML document or this's content type is
     //    "application/xhtml+xml"; otherwise null.
     DOMStringAtom namespaceURI = null;
-    if (Is<HTMLDocument>(*this) || _contentType == u8"application/xhtml+xml")
+    if (Is<HTMLDocument>(*this) || IsXHTMLDocument())
     {
       namespaceURI = infra::namespaces::HTML;
     }
@@ -662,171 +1103,43 @@ namespace krys::web
     return AdoptRef<Attr>(*new Attr(*this, *nameResult));
   }
 
-  namespace
-  {
-    /// @brief A new event of the interface that createEvent's table gives @p interface; null if none does.
-    KRYS_NODISCARD RefPtr<Event> CreateEventOfInterface(DOMStringView interface) noexcept
-    {
-      auto matches = [interface](DOMStringView name)
-      {
-        return infra::StringAlgorithms::ASCIICaseInsensitiveMatch(interface, name);
-      };
-      DOMStringAtom empty(u8"");
-
-      if (matches(u8"compositionevent"))
-      {
-        return CreateRef<CompositionEvent>(empty);
-      }
-      if (matches(u8"customevent"))
-      {
-        // (Without script, there's no detail type to give it.)
-        return CreateRef<CustomEvent<EmptyTag>>(empty);
-      }
-      if (matches(u8"dragevent"))
-      {
-        return CreateRef<DragEvent>(empty);
-      }
-      if (matches(u8"event") || matches(u8"events") || matches(u8"htmlevents") || matches(u8"svgevents"))
-      {
-        return CreateRef<Event>(empty);
-      }
-      if (matches(u8"focusevent"))
-      {
-        return CreateRef<FocusEvent>(empty);
-      }
-      if (matches(u8"keyboardevent"))
-      {
-        return CreateRef<KeyboardEvent>(empty);
-      }
-      if (matches(u8"mouseevent") || matches(u8"mouseevents"))
-      {
-        return CreateRef<MouseEvent>(empty);
-      }
-      if (matches(u8"textevent"))
-      {
-        return CreateRef<TextEvent>();
-      }
-      if (matches(u8"uievent") || matches(u8"uievents"))
-      {
-        return CreateRef<UIEvent>(empty);
-      }
-      if (matches(u8"touchevent"))
-      {
-        return CreateRef<TouchEvent>(empty);
-      }
-      // `devicemotionevent` and `deviceorientationevent` name interfaces that aren't exposed.
-      return nullptr;
-    }
-  }
-
-  ExceptionOr<Ref<Event>> Document::CreateEvent(DOMStringView interface) noexcept
-  {
-    // 1. Let constructor be null.
-    // 2. If interface is an ASCII case-insensitive match for any of the strings in the first column in the
-    //    following table, then set constructor to the interface in the second column on the same row as the
-    //    matching string.
-    // 4. If the interface indicated by constructor is not exposed on the relevant global object of this, then
-    //    throw a "NotSupportedError" DOMException. (The table leaves out the interfaces that aren't.)
-    // 5. Let event be the result of creating an event given constructor.
-    RefPtr<Event> event = CreateEventOfInterface(interface);
-
-    // 3. If constructor is null, then throw a "NotSupportedError" DOMException.
-    if (!event)
-    {
-      return Exception {ExceptionCode::NotSupportedError};
-    }
-
-    // 6. Initialize event's type attribute to the empty string.
-    event->_type = u8"";
-    event->_bubbles = false;
-    event->_cancellable = false;
-    event->_composed = false;
-
-    // 7. Initialize event's timeStamp attribute to the result of calling current high resolution time with
-    //    this's relevant global object. (The event's constructor records its creation time.)
-
-    // 8. Initialize event's isTrusted attribute to false.
-    event->_isTrusted = false;
-
-    // 9. Unset event's initialized flag.
-    event->_initialized = false;
-
-    // 10. Return event.
-    return ShareRef(*event);
-  }
-
   Ref<dom::Range> Document::CreateRange() noexcept
   {
+    // Return a new Range object with (this, 0) as its start and end.
     return CreateRef<dom::Range>(dom::BoundaryPoint {ShareRef(*this), 0uz},
                                  dom::BoundaryPoint {ShareRef(*this), 0uz});
   }
 
-  Ref<NodeIterator> Document::CreateNodeIterator(Node &root, WhatToShow whatToShow,
-                                                 RefPtr<NodeFilter> &&filter) noexcept
-  {
-    // 1. Let iterator be a new NodeIterator object.
-    // 2. Set iterator's root to root.
-    // 3. Set iterator's reference to (root, true).
-    // 4. Set iterator's whatToShow to whatToShow.
-    // 5. Set iterator's filter to filter.
-    // 6. Return iterator.
-    return AdoptRef(*new NodeIterator(root, whatToShow, krys::move(filter)));
-  }
+#pragma endregion
 
-  Ref<TreeWalker> Document::CreateTreeWalker(Node &root, WhatToShow whatToShow,
-                                             RefPtr<NodeFilter> &&filter) noexcept
+#pragma region Document (CSSOM View extensions)
+
+  RefPtr<Element> Document::ScrollingElement() noexcept
   {
-    // 1. Let walker be a new TreeWalker object.
-    // 2. Set walker's root and walker's current to root.
-    // 3. Set walker's whatToShow to whatToShow.
-    // 4. Set walker's filter to filter.
-    // 5. Return walker.
-    return AdoptRef(*new TreeWalker(root, whatToShow, krys::move(filter)));
+    // https://drafts.csswg.org/cssom-view/#dom-document-scrollingelement
+    // The scrollingElement attribute, on getting, must run these steps:
+    // 1. If the Document is in quirks mode, follow these substeps:
+    if (InQuirksMode())
+    {
+      // 1. If the HTML body element exists, and it is not potentially scrollable, return the
+      // HTML body element and abort these steps.
+      if (auto firstBody = Body(); firstBody && !IsBodyPotentiallyScrollable(*this, *firstBody))
+      {
+        return firstBody;
+      }
+
+      // 2. Return null and abort these steps.
+      return nullptr;
+    }
+
+    // 2. If there is a root element, return the root element and abort these steps.
+    // 3. Return null.
+    return DocumentElement();
   }
 
 #pragma endregion
 
-#pragma region Document (HTML)
-
-  namespace
-  {
-    // The steps parseHTML() and parseHTMLUnsafe() share: a new document with declarative shadow roots and
-    // @p context's settings, into which @p html is parsed.
-    KRYS_NODISCARD Ref<Document>
-      ParseHTMLIntoNewDocument(Document &context, DOMStringView html,
-                               Maybe<html::SanitizerConfig> &&configuration) noexcept
-    {
-      // Let document be a new Document, whose content type is "text/html" and origin is this's relevant
-      // global object's associated Document's origin.
-      // (There are no origins; the document takes the context's settings.)
-      auto document = CreateRef<HTMLDocument>();
-      document->SetSettings(ShareRef(context.GetSettings()));
-
-      // Set document's allow declarative shadow roots to true.
-      document->SetAllowDeclarativeShadowRoots(true);
-
-      // Parse HTML from a string given document, html, and sanitizerConfig.
-      // https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#parse-html-from-a-string
-      // 1. Set document's type to "html".
-      // 2. Let parser be a new HTML parser whose allow declarative shadow roots is document's allow
-      //    declarative shadow roots and parser sanitizer configuration is configuration, associated with
-      //    document.
-      auto parser = CreateRef<html::DocumentParser>(*document);
-      parser->SanitizerConfiguration(krys::move(configuration));
-      // 3. Place html into the input stream for parser.
-      parser->InputStream().Append(DOMString(html), IsEOF::Yes);
-      // 4. Start parser and let it run until it has consumed all the characters just inserted into the input
-      //    stream.
-      parser->PumpTokenizer();
-      return document;
-    }
-  }
-
-  // https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-parsehtmlunsafe
-  ExceptionOr<Ref<Document>> Document::ParseHTMLUnsafe(Document &context, DOMStringView markup) noexcept
-  {
-    return ParseHTMLUnsafe(context, markup, {});
-  }
+#pragma region Document (HTML extensions)
 
   ExceptionOr<Ref<Document>> Document::ParseHTMLUnsafe(Document &context, DOMStringView markup,
                                                        html::ParseHTMLUnsafeOptions options) noexcept
@@ -852,10 +1165,10 @@ namespace krys::web
     return ParseHTMLIntoNewDocument(context, markup, sanitizerConfig.ReleaseValue());
   }
 
-  // https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-parsehtml
-  ExceptionOr<Ref<Document>> Document::ParseHTML(Document &context, DOMStringView html) noexcept
+  // https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-parsehtmlunsafe
+  ExceptionOr<Ref<Document>> Document::ParseHTMLUnsafe(Document &context, DOMStringView markup) noexcept
   {
-    return ParseHTML(context, html, {});
+    return ParseHTMLUnsafe(context, markup, {});
   }
 
   ExceptionOr<Ref<Document>> Document::ParseHTML(Document &context, DOMStringView html,
@@ -880,32 +1193,21 @@ namespace krys::web
     return ParseHTMLIntoNewDocument(context, html, sanitizerConfig.ReleaseValue());
   }
 
-  namespace
+  // https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-parsehtml
+  ExceptionOr<Ref<Document>> Document::ParseHTML(Document &context, DOMStringView html) noexcept
   {
-    // The first SVG title element that is a child of the document element.
-    template <typename TElement>
-    KRYS_NODISCARD auto *FirstSVGTitleChild(TElement &documentElement) noexcept
-    {
-      using Title = match_constness_t<TElement, SVGTitleElement>;
-      for (auto *child = dom::TreeQueries::FirstElementChild(documentElement); child;
-           child = dom::TreeQueries::NextElementSibling(*child))
-      {
-        if (auto *svgChild = DynamicDowncast<SVGElement>(*child))
-        {
-          if (auto *title = DynamicDowncast<SVGTitleElement>(*svgChild))
-          {
-            return static_cast<Title *>(title);
-          }
-        }
-      }
-      return static_cast<Title *>(nullptr);
-    }
+    return ParseHTML(context, html, {});
+  }
 
-    KRYS_NODISCARD bool IsSVGSvgElement(const Element *element) noexcept
-    {
-      auto *svgElement = element ? DynamicDowncast<SVGElement>(*element) : nullptr;
-      return svgElement && Is<SVGSvgElement>(*svgElement);
-    }
+  DOMString Document::LastModified() const noexcept
+  {
+    // The response's Last-Modified header (for a file, the host gives its modification time) is the source's
+    // last modification. When the last modification date and time aren't known, the attribute returns the
+    // current date and time.
+    auto lastModified =
+      _lastModified.value_or(std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now()));
+    auto text = std::format("{:%m/%d/%Y %H:%M:%S}", std::chrono::current_zone()->to_local(lastModified));
+    return DOMString(DOMStringView(reinterpret_cast<const char8 *>(text.data()), text.size()));
   }
 
   DOMString Document::Title() const noexcept
@@ -1027,44 +1329,6 @@ namespace krys::web
     html->Dir(krys::move(value));
   }
 
-  namespace
-  {
-    KRYS_NODISCARD HTMLBodyElement *FirstBodyElementChild(const Document &document) noexcept
-    {
-      auto *html = html::DOMTreeAccessors::GetHtmlElement(document);
-      if (html == nullptr)
-      {
-        return nullptr;
-      }
-
-      auto children = dom::ChildNodeRange(*html);
-      auto body = dom::FirstOfType<HTMLBodyElement>(children);
-      return body == std::ranges::end(children) ? nullptr : &Downcast<HTMLBodyElement>(*body);
-    }
-
-    template <DerivedFrom<HTMLElement> T>
-    KRYS_NODISCARD bool IsHTMLElementOfType(const Element &element) noexcept
-    {
-      auto *htmlElement = DynamicDowncast<HTMLElement>(element);
-      return htmlElement && Is<T>(*htmlElement);
-    }
-
-    /// @brief The document's collection that @p cache holds, or a new one that it holds from now on.
-    KRYS_NODISCARD Ref<HTMLCollection> CachedDocumentCollection(
-      WeakPtr<HTMLCollection> &cache, Document &document, LiveHTMLCollectionFilterFunc &&filter,
-      dom::LiveCollectionInvalidation invalidation = dom::LiveCollectionInvalidation::TreeOnly) noexcept
-    {
-      if (auto collection = cache.lock())
-      {
-        return ShareRef(*collection.get());
-      }
-
-      auto collection = CreateRef<LiveHTMLCollection>(document, krys::move(filter), invalidation);
-      cache = CreateWeakPtr(collection.get());
-      return collection;
-    }
-  }
-
   RefPtr<HTMLBodyElement> Document::Body() noexcept
   {
     return ShareRefPtr(FirstBodyElementChild(*this));
@@ -1121,6 +1385,11 @@ namespace krys::web
     return {};
   }
 
+  HTMLElement *Document::BodyOrFrameset() const noexcept
+  {
+    return html::DOMTreeAccessors::GetBodyElement(*this);
+  }
+
   RefPtr<HTMLHeadElement> Document::Head() noexcept
   {
     return ShareRefPtr(html::DOMTreeAccessors::GetHeadElement(*this));
@@ -1173,29 +1442,170 @@ namespace krys::web
                                     { return IsHTMLElementOfType<HTMLScriptElement>(element); });
   }
 
-#pragma region Obsolete members
-
-  namespace
+  Ref<NodeList> Document::GetElementsByName(DOMStringView elementName) noexcept
   {
-    // The obsolete colour attributes reflect the body element's attributes when it's a body, and are empty
-    // and can't be set when there's no body element or it's a frameset.
-    KRYS_NODISCARD DOMString BodyColorAttribute(const Document &document, DOMStringView name) noexcept
-    {
-      auto *body = DynamicDowncast<HTMLBodyElement>(document.BodyOrFrameset());
-      if (!body)
+    return CreateRef<LiveNodeList>(
+      *this,
+      [name = DOMString(elementName)](const Node &node)
       {
-        return {};
+        auto *element = DynamicDowncast<HTMLElement>(node);
+        return element && element->GetAttribute(u8"name") == name;
+      },
+      dom::LiveCollectionInvalidation::Name);
+  }
+
+  web::Window *Document::DefaultView() const noexcept
+  {
+    // If this's browsing context is null, then return null; otherwise its WindowProxy.
+    return Frame() ? _domWindow.get() : nullptr;
+  }
+
+  bool Document::HasFocus() const noexcept
+  {
+    return html::FocusAlgorithms::HasFocusSteps(*this);
+  }
+
+  DOMString Document::DesignMode() const noexcept
+  {
+    return InDesignMode() ? u8"on" : u8"off";
+  }
+
+  void Document::DesignMode(DOMStringView value) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+
+    // 1. Let value be the given value, converted to ASCII lowercase.
+    auto lowered = text::ToASCIILower(value);
+
+    // 2. If value is "on" and this's design mode enabled is false:
+    if (lowered == u8"on" && !_designModeEnabled)
+    {
+      // 2.1. Set this's design mode enabled to true.
+      _designModeEnabled = true;
+      ScheduleFullStyleRebuild();
+      if (auto *cache = ExistingAXObjectCache())
+      {
+        cache->HandlePageEditabilityChanged();
       }
-      return body->GetAttribute(DOMStringAtom(name)).value_or(DOMString());
+
+      // NOTE: only a document in a frame has a selection and a focused area.
+      if (Frame())
+      {
+        // 2.2. Reset this's active range's start and end boundary points to be at the start of this.
+        // NOTE: that's a caret at the first place one can go, which needs the document's boxes.
+        (void)UpdateLayout();
+        Selection().SetSelection(
+          VisibleSelection(FirstPositionInOrBeforeNode(this), VisibleSelection::DefaultAffinity));
+
+        // 2.3. Run the focusing steps for this's document element, if non-null.
+        if (auto documentElement = DocumentElement())
+        {
+          html::FocusAlgorithms::FocusingSteps(*documentElement);
+        }
+      }
     }
 
-    void SetBodyColorAttribute(Document &document, DOMStringView name, DOMString value) noexcept
+    // 3. If value is "off", then set this's design mode enabled to false.
+    if (lowered == u8"off" && _designModeEnabled)
     {
-      if (auto *body = DynamicDowncast<HTMLBodyElement>(document.BodyOrFrameset()))
+      _designModeEnabled = false;
+      ScheduleFullStyleRebuild();
+      if (auto *cache = ExistingAXObjectCache())
       {
-        (void)body->SetAttribute(DOMStringAtom(name), krys::move(value));
+        cache->HandlePageEditabilityChanged();
       }
     }
+  }
+
+  ExceptionOr<bool> Document::ExecCommand(DOMStringView commandId, bool showUI, DOMStringView value) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+
+    if (!IsHTMLDocument() && !IsXHTMLDocument()) KRYS_UNLIKELY
+    {
+      return NotHTMLDocument(u8"execCommand");
+    }
+
+    // As in Chrome, a command doesn't run from within another (a listener for the events the first fires):
+    // that is how attack code nests them.
+    if (_isRunningExecCommand)
+    {
+      return false;
+    }
+    _isRunningExecCommand = true;
+
+    struct ResetRunning
+    {
+      bool &Running;
+
+      ~ResetRunning() noexcept
+      {
+        Running = false;
+      }
+    } resetRunning {_isRunningExecCommand};
+
+    // The events the command fires (mutation and input events) are dispatched once it's done, as script they
+    // run could change the tree under it.
+    dom::EventQueueScope eventQueueScope;
+    Ref protectedThis = ShareRef(*this);
+    return DOMCommand(*this, commandId, showUI).Execute(value);
+  }
+
+  ExceptionOr<bool> Document::QueryCommandEnabled(DOMStringView commandId) noexcept
+  {
+    if (!IsHTMLDocument() && !IsXHTMLDocument()) KRYS_UNLIKELY
+    {
+      return NotHTMLDocument(u8"queryCommandEnabled");
+    }
+    return DOMCommand(*this, commandId).IsEnabled();
+  }
+
+  ExceptionOr<bool> Document::QueryCommandIndeterm(DOMStringView commandId) noexcept
+  {
+    if (!IsHTMLDocument() && !IsXHTMLDocument()) KRYS_UNLIKELY
+    {
+      return NotHTMLDocument(u8"queryCommandIndeterm");
+    }
+    return DOMCommand(*this, commandId).State() == TriState::Indeterminate;
+  }
+
+  ExceptionOr<bool> Document::QueryCommandState(DOMStringView commandId) noexcept
+  {
+    if (!IsHTMLDocument() && !IsXHTMLDocument()) KRYS_UNLIKELY
+    {
+      return NotHTMLDocument(u8"queryCommandState");
+    }
+    return DOMCommand(*this, commandId).State() == TriState::True;
+  }
+
+  ExceptionOr<bool> Document::QueryCommandSupported(DOMStringView commandId) noexcept
+  {
+    if (!IsHTMLDocument() && !IsXHTMLDocument()) KRYS_UNLIKELY
+    {
+      return NotHTMLDocument(u8"queryCommandSupported");
+    }
+    return DOMCommand(*this, commandId).IsSupported();
+  }
+
+  ExceptionOr<DOMString> Document::QueryCommandValue(DOMStringView commandId) noexcept
+  {
+    if (!IsHTMLDocument() && !IsXHTMLDocument()) KRYS_UNLIKELY
+    {
+      return NotHTMLDocument(u8"queryCommandValue");
+    }
+    return DOMCommand(*this, commandId).Value();
+  }
+
+  html::DocumentVisibilityState Document::VisibilityState() const noexcept
+  {
+    // The visibility of the document is inherited from the visibility of the page. If there is no page
+    // associated with the document, we will assume that the page is hidden, as specified by the spec.
+    auto *frame = Frame();
+    if (!frame || _visibilityHiddenDueToDismissal)
+    {
+      return html::DocumentVisibilityState::Hidden;
+    }
+    return frame->VisibilityState();
   }
 
   DOMString Document::FgColor() const noexcept
@@ -1216,6 +1626,15 @@ namespace krys::web
   void Document::LinkColor(DOMString value) noexcept
   {
     SetBodyColorAttribute(*this, u8"link", krys::move(value));
+  }
+
+  web::Color Document::LinkColor(const RenderStyle &style) const noexcept
+  {
+    if (_linkColor.IsValid())
+    {
+      return _linkColor;
+    }
+    return css::ColorFromKeyword(css::ValueId::WebkitLink, StyleColorOptions(&style));
   }
 
   DOMString Document::VlinkColor() const noexcept
@@ -1263,82 +1682,97 @@ namespace krys::web
 
 #pragma endregion
 
-  void Document::AddOwnerTreeLiveCollectionCache(dom::LiveCollection &collection) noexcept
-  {
-    _ownerTreeLiveCollectionCaches.push_back(&collection);
-  }
+#pragma region Document (Pointer Lock extensions)
 
-  void Document::RemoveOwnerTreeLiveCollectionCache(dom::LiveCollection &collection) noexcept
+  void Document::ExitPointerLock() noexcept
   {
-    auto it = std::ranges::find(_ownerTreeLiveCollectionCaches, &collection);
-    krys_debug_assert(it != _ownerTreeLiveCollectionCaches.end());
-    *it = _ownerTreeLiveCollectionCaches.back();
-    _ownerTreeLiveCollectionCaches.pop_back();
-  }
-
-  void Document::InvalidateOwnerTreeLiveCollectionCaches() noexcept
-  {
-    // Last first: each removes itself, which moves the last into its place.
-    for (auto i = _ownerTreeLiveCollectionCaches.size(); i-- > 0;)
+    RefPtr<web::Frame> frame = ShareRefPtr(Frame());
+    if (!frame)
     {
-      _ownerTreeLiveCollectionCaches[i]->InvalidateCache();
+      return;
     }
-  }
-
-  void Document::InvalidateOwnerTreeLiveCollectionCachesForAttribute(DOMStringView localName) noexcept
-  {
-    // Last first: each that forgets its items removes itself, which moves the last into its place.
-    for (auto i = _ownerTreeLiveCollectionCaches.size(); i-- > 0;)
+    if (auto *target = frame->GetPointerLockController().GetElement())
     {
-      _ownerTreeLiveCollectionCaches[i]->InvalidateCacheForAttribute(localName);
-    }
-  }
-
-  bool Document::HasLiveCollectionCaches() const noexcept
-  {
-    return std::ranges::any_of(_liveCollectionCacheCounts, [](uint32 count) { return count != 0; });
-  }
-
-  bool Document::HasLiveCollectionCachesForAttribute(DOMStringView localName) const noexcept
-  {
-    for (size_t i = 0; i < _liveCollectionCacheCounts.size(); ++i)
-    {
-      if (_liveCollectionCacheCounts[i]
-          && dom::LiveCollectionDependsOnAttribute(static_cast<dom::LiveCollectionInvalidation>(i),
-                                                   localName))
+      if (&target->NodeDocument() != this)
       {
-        return true;
+        return;
       }
     }
-    return false;
-  }
-
-  Ref<NodeList> Document::GetElementsByName(DOMStringView elementName) noexcept
-  {
-    return CreateRef<LiveNodeList>(
-      *this,
-      [name = DOMString(elementName)](const Node &node)
-      {
-        auto *element = DynamicDowncast<HTMLElement>(node);
-        return element && element->GetAttribute(u8"name") == name;
-      },
-      dom::LiveCollectionInvalidation::Name);
-  }
-
-  DOMString Document::LastModified() const noexcept
-  {
-    // The response's Last-Modified header (for a file, the host gives its modification time) is the source's
-    // last modification. When the last modification date and time aren't known, the attribute returns the
-    // current date and time.
-    auto lastModified =
-      _lastModified.value_or(std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now()));
-    auto text = std::format("{:%m/%d/%Y %H:%M:%S}", std::chrono::current_zone()->to_local(lastModified));
-    return DOMString(DOMStringView(reinterpret_cast<const char8 *>(text.data()), text.size()));
+    frame->GetPointerLockController().RequestPointerUnlock();
   }
 
 #pragma endregion
 
-#pragma region ParentNode
+#pragma region Document (Selection API extensions)
+
+  web::Selection *Document::GetSelection() noexcept
+  {
+    if (!Frame())
+    {
+      return nullptr;
+    }
+
+    if (!_domSelection)
+    {
+      _domSelection = CreateRef<web::Selection>(*this);
+    }
+
+    return _domSelection.get();
+  }
+
+#pragma endregion
+
+#pragma region Document (Web Animations extensions)
+
+  DocumentTimeline &Document::Timeline() noexcept
+  {
+    if (!_timeline)
+    {
+      _timeline = DocumentTimeline::Create(*this);
+    }
+    return *_timeline;
+  }
+
+#pragma endregion
+
+#pragma region NonElementParentNode Mixin
+
+  RefPtr<Element> Document::GetElementById(DOMStringView elementId) noexcept
+  {
+    return dom::mixins::NonElementParentNode::GetElementById(*this, elementId);
+  }
+
+  RefPtr<const Element> Document::GetElementById(DOMStringView elementId) const noexcept
+  {
+    return dom::mixins::NonElementParentNode::GetElementById(*this, elementId);
+  }
+
+#pragma endregion
+
+#pragma region DocumentOrShadowRoot Mixin (CSSOM extensions)
+
+  StyleSheetList &Document::StyleSheets() noexcept
+  {
+    if (!_styleSheetList)
+    {
+      _styleSheetList = StyleSheetList::Create(*this);
+    }
+    return *_styleSheetList;
+  }
+
+#pragma endregion
+
+#pragma region DocumentOrShadowRoot Mixin (Web Animations extensions)
+
+  List<RefPtr<WebAnimation>> Document::GetAnimations() noexcept
+  {
+    return MatchingAnimations([](Element &target) -> bool
+                              { return !dom::TreeTraversal::ContainingShadowRoot(target); });
+  }
+
+#pragma endregion
+
+#pragma region ParentNode Mixin
 
   Ref<HTMLCollection> Document::Children() noexcept
   {
@@ -1406,300 +1840,55 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region NonElementParentNode
+#pragma region AnimationFrameProvider Mixin
 
-  RefPtr<Element> Document::GetElementById(DOMStringView elementId) noexcept
+  int32 Document::RequestAnimationFrame(FrameRequestCallback &&callback) noexcept
   {
-    return dom::mixins::NonElementParentNode::GetElementById(*this, elementId);
+    if (!_animationFrameCallbacks)
+    {
+      _animationFrameCallbacks = CreateUnique<html::AnimationFrameCallbacks>(*this);
+
+      // The page may have suspended its animation frame callbacks before the controller was made.
+      if (!Frame() || Frame()->ScriptedAnimationsSuspended())
+      {
+        _animationFrameCallbacks->Suspend();
+      }
+    }
+    return _animationFrameCallbacks->RegisterCallback(krys::move(callback));
   }
 
-  RefPtr<const Element> Document::GetElementById(DOMStringView elementId) const noexcept
+  void Document::CancelAnimationFrame(int32 id) noexcept
   {
-    return dom::mixins::NonElementParentNode::GetElementById(*this, elementId);
+    if (_animationFrameCallbacks)
+    {
+      _animationFrameCallbacks->CancelCallback(id);
+    }
   }
 
 #pragma endregion
 
-#pragma region Urls
+#pragma region CSS (CSS Custom Highlight API extensions)
 
-  void Document::SetUrl(net::Url url) noexcept
+  HighlightRegistry &Document::GetHighlightRegistry() noexcept
   {
-    net::Url newUrl = url.IsEmpty() ? net::AboutBlankUrl() : krys::move(url);
-
-    if (newUrl == _url)
+    if (!_highlightRegistry)
     {
-      return;
+      _highlightRegistry = HighlightRegistry::Create(*this);
     }
-
-    // 1. Set document's URL to url.
-    _url = krys::move(newUrl);
-
-    // 2. Respond to base URL changes given document.
-    UpdateBaseUrl();
-  }
-
-  const net::Url &Document::FallbackBaseUrl() const noexcept
-  {
-    // 1. If document's URL matches about:blank or matches about:srcdoc, and document's about base URL is
-    //    non-null, then return document's about base URL. (Skipped: documents have no about base URL.)
-    // 2. Return document's URL.
-    return _url;
-  }
-
-  net::Url Document::CompleteUrl(utf8_stringview url) const noexcept
-  {
-    // 1. Let encoding be UTF-8.
-    // 2. If environment is a Document object, then set encoding to environment's character encoding.
-    // 3. Otherwise, if environment's relevant global object is a Window object, set encoding to environment's
-    //    relevant global object's associated Document's character encoding.
-    // Documents are always UTF-8, which the URL parser always uses.
-    // 4. Let baseURL be environment's base URL, if environment is a Document object; otherwise environment's
-    //    API base URL.
-    // 5. Return the result of applying the URL parser to url, with baseURL and encoding.
-    return CompleteUrl(url, _baseUrl);
-  }
-
-  net::Url Document::CompleteUrl(utf8_stringview url, const net::Url &baseUrl) noexcept
-  {
-    return net::Url(baseUrl, url);
-  }
-
-  void Document::ProcessBaseElement() noexcept
-  {
-    Maybe<DOMString> href;
-    Maybe<DOMString> target;
-    for (auto &node : dom::DescendantRange(*this))
-    {
-      auto *element = DynamicDowncast<HTMLElement>(&node);
-      if (element == nullptr || !Is<HTMLBaseElement>(*element))
-      {
-        continue;
-      }
-
-      if (!href)
-      {
-        href = element->GetAttribute(u8"href");
-        if (href && target)
-        {
-          break;
-        }
-      }
-      if (!target)
-      {
-        target = element->GetAttribute(u8"target");
-        if (target && href)
-        {
-          break;
-        }
-      }
-    }
-
-    _baseTarget = target.value_or(DOMString());
-
-    // The frozen base URL of the first base element with an href; only that one's matters.
-    net::Url baseElementUrl;
-    if (href.has_value())
-    {
-      // To set the frozen base URL for an element element:
-      // https://html.spec.whatwg.org/multipage/semantics.html#set-the-frozen-base-url
-      // 1. Let document be element's node document.
-      // 2. Let urlRecord be the result of parsing the value of element's href content attribute with
-      //    document's fallback base URL, and document's character encoding. (Thus, the base element isn't
-      //    affected by itself.)
-      baseElementUrl = CompleteUrl(*href, FallbackBaseUrl());
-
-      // 3. If any of the following are true: urlRecord is failure; urlRecord's scheme is "data" or
-      //    "javascript"; or running Is base allowed for Document? on urlRecord and document returns
-      //    "Blocked", then set element's frozen base URL to document's fallback base URL and return.
-      // SPEC-VIOLATION(CSP): there's no content security policy, so every base is allowed.
-      // 4. Set element's frozen base URL to urlRecord.
-      if (!baseElementUrl.IsValid() || baseElementUrl.ProtocolIsData()
-          || baseElementUrl.ProtocolIsJavaScript())
-      {
-        baseElementUrl = FallbackBaseUrl();
-      }
-    }
-
-    if (baseElementUrl == _baseElementUrl && baseElementUrl.IsNull() == _baseElementUrl.IsNull())
-    {
-      return;
-    }
-
-    // 5. Respond to base URL changes given document.
-    // (Also when step 3 returns, which only matters while the fallback base URL is the base URL already.)
-    _baseElementUrl = krys::move(baseElementUrl);
-    UpdateBaseUrl();
-  }
-
-  void Document::UpdateBaseUrl() noexcept
-  {
-    // The document base URL, kept up to date:
-    // https://html.spec.whatwg.org/multipage/urls-and-fetching.html#document-base-url
-    // 1. If document has a descendant base element that has an href attribute, then return the frozen base
-    //    URL of the first such base element in tree order.
-    // 2. If document's base URL override is non-null, then return document's base URL override. (Skipped:
-    //    documents have no base URL override.)
-    // 3. Return document's fallback base URL.
-    _baseUrl = _baseElementUrl.IsNull() ? FallbackBaseUrl() : _baseElementUrl;
-
-    // Then respond to base URL changes given document:
-    // https://html.spec.whatwg.org/multipage/urls-and-fetching.html#respond-to-base-url-changes
-    // 1. The user agent should update any user interface elements which are displaying affected URLs, or data
-    //    derived from such URLs, to the user. (Skipped: Krystal.Web has no such user interface.)
-    // 2. Ensure that the CSS :link/:visited/etc. pseudo-classes are updated appropriately. (Nothing to do:
-    //    without a visited link store, whether a link is visited doesn't depend on its URL.)
-    // 3. For each descendant of document's shadow-including descendants: (Skipped: no speculation rules.)
-    // 4. Consider speculative loads given document. (Skipped: no speculative loading.)
-    // Style sheets parsed from now on resolve against the new base URL.
-    InvalidateCachedCSSParserContext();
+    return *_highlightRegistry;
   }
 
 #pragma endregion
-
-#pragma region CSS
-
-  const css::ParserContext &Document::CssParserContext() const noexcept
-  {
-    if (_cachedCSSParserContext == nullptr)
-    {
-      _cachedCSSParserContext = CreateUnique<css::ParserContext>(*this, net::Url {}, utf8_stringview {});
-    }
-
-    return *_cachedCSSParserContext;
-  }
-
-  void Document::InvalidateCachedCSSParserContext() noexcept
-  {
-    _cachedCSSParserContext = nullptr;
-  }
 
 #pragma region User Action State
 
-  namespace
+  const DOMString &Document::OriginIdentifierForPasteboard() const noexcept
   {
-    KRYS_NODISCARD Element *FindNearestCommonComposedAncestor(Element *elementA, Element *elementB) noexcept
+    if (_uniqueIdentifier.empty())
     {
-      if (!elementA || !elementB)
-      {
-        return nullptr;
-      }
-
-      if (elementA == elementB)
-      {
-        return elementA;
-      }
-
-      HashSet<Element *> ancestorChain;
-      for (auto *element = elementA; element; element = element->ParentElementInComposedTree())
-      {
-        ancestorChain.insert(element);
-      }
-
-      for (auto *element = elementB; element; element = element->ParentElementInComposedTree())
-      {
-        if (ancestorChain.contains(element))
-        {
-          return element;
-        }
-      }
-      return nullptr;
+      _uniqueIdentifier = u8"null:" + CreateVersion4UUIDString();
     }
-
-    KRYS_NODISCARD bool HasShadowRootParent(const Element &element) noexcept
-    {
-      return Is<ShadowRoot>(element.ParentNode());
-    }
-
-    KRYS_NODISCARD bool HasRenderer(const Element &element) noexcept
-    {
-      return element.Renderer();
-    }
-  }
-
-  bool Document::HitTest(const HitTestRequest &request, HitTestResult &result) noexcept
-  {
-    return HitTest(request, result.GetHitTestLocation(), result);
-  }
-
-  bool Document::HitTest(const HitTestRequest &request, const HitTestLocation &location,
-                         HitTestResult &result) noexcept
-  {
-    Ref protectedThis = ShareRef(*this);
-
-    if (!GetRenderView())
-    {
-      return false;
-    }
-
-    (void)UpdateLayout();
-    if (!GetRenderView())
-    {
-      return false;
-    }
-
-    bool resultLayer = GetRenderView()->Layer()->HitTest(request, location, result);
-
-    // The frame view's scrollbars are not the layer scrollbars tested by
-    // RenderLayerScrollableArea::HitTestOverflowControls, so we need to test them separately here. In case of
-    // using overlay scrollbars, the layer hit test will always work so we need to check the frame view's
-    // scrollbars in that case too.
-    if (!resultLayer || ScrollbarTheme::Theme().UsesOverlayScrollbars())
-    {
-      if (request.AllowsFrameScrollbars())
-      {
-        RefPtr<FrameView> frameView = ShareRefPtr(View());
-        PointI windowPoint = frameView->ContentsToWindow(location.RoundedPoint());
-        if (RefPtr<Scrollbar> frameScrollbar = ShareRefPtr(frameView->ScrollbarAtPoint(windowPoint)))
-        {
-          result.SetScrollbar(krys::move(frameScrollbar));
-          return true;
-        }
-      }
-    }
-    return resultLayer;
-  }
-
-  MouseEventWithHitTestResults Document::PrepareMouseEvent(const HitTestRequest &request,
-                                                           const PointD &documentPoint,
-                                                           const PlatformMouseEvent &event) noexcept
-  {
-    if (!HasLivingRenderTree())
-    {
-      return MouseEventWithHitTestResults(event, HitTestResult(LayoutPoint()));
-    }
-
-    HitTestResult result {LayoutPoint(documentPoint)};
-    HitTest(request, result);
-
-    auto captureElementChanged = CaptureChange::No;
-    if (!request.ReadOnly())
-    {
-      RefPtr<Element> targetElement = ShareRefPtr(result.TargetElement());
-      if (auto *frame = Frame())
-      {
-        // Pending pointer capture is processed before the event is dispatched.
-        // https://w3c.github.io/pointerevents/#process-pending-pointer-capture
-        auto &pointerCaptureController = frame->GetPointerCaptureController();
-        RefPtr<Element> previousCaptureElement =
-          ShareRefPtr(pointerCaptureController.PointerCaptureElement(this, event.PointerId()));
-        pointerCaptureController.ProcessPendingPointerCapture(event.PointerId());
-        RefPtr<Element> captureElement =
-          ShareRefPtr(pointerCaptureController.PointerCaptureElement(this, event.PointerId()));
-        // A change of capture lets hover and active move off the chain frozen when the button went down.
-        if (previousCaptureElement != captureElement)
-        {
-          captureElementChanged = CaptureChange::Yes;
-        }
-        // A captured pointer's events target the capture element, not what's under the pointer.
-        if (captureElement)
-        {
-          targetElement = krys::move(captureElement);
-        }
-      }
-      UpdateHoverActiveState(request, targetElement.get(), captureElementChanged);
-    }
-
-    return MouseEventWithHitTestResults(event, result);
+    return _uniqueIdentifier;
   }
 
   void Document::UpdateHoverActiveState(const HitTestRequest &request, Element *innerElement,
@@ -1852,6 +2041,49 @@ namespace krys::web
                 { element.SetHovered(true, style::InvalidationScope::SelfChildrenAndSiblings, request); });
   }
 
+  MouseEventWithHitTestResults Document::PrepareMouseEvent(const HitTestRequest &request,
+                                                           const PointD &documentPoint,
+                                                           const PlatformMouseEvent &event) noexcept
+  {
+    if (!HasLivingRenderTree())
+    {
+      return MouseEventWithHitTestResults(event, HitTestResult(LayoutPoint()));
+    }
+
+    HitTestResult result {LayoutPoint(documentPoint)};
+    HitTest(request, result);
+
+    auto captureElementChanged = CaptureChange::No;
+    if (!request.ReadOnly())
+    {
+      RefPtr<Element> targetElement = ShareRefPtr(result.TargetElement());
+      if (auto *frame = Frame())
+      {
+        // Pending pointer capture is processed before the event is dispatched.
+        // https://w3c.github.io/pointerevents/#process-pending-pointer-capture
+        auto &pointerCaptureController = frame->GetPointerCaptureController();
+        RefPtr<Element> previousCaptureElement =
+          ShareRefPtr(pointerCaptureController.PointerCaptureElement(this, event.PointerId()));
+        pointerCaptureController.ProcessPendingPointerCapture(event.PointerId());
+        RefPtr<Element> captureElement =
+          ShareRefPtr(pointerCaptureController.PointerCaptureElement(this, event.PointerId()));
+        // A change of capture lets hover and active move off the chain frozen when the button went down.
+        if (previousCaptureElement != captureElement)
+        {
+          captureElementChanged = CaptureChange::Yes;
+        }
+        // A captured pointer's events target the capture element, not what's under the pointer.
+        if (captureElement)
+        {
+          targetElement = krys::move(captureElement);
+        }
+      }
+      UpdateHoverActiveState(request, targetElement.get(), captureElementChanged);
+    }
+
+    return MouseEventWithHitTestResults(event, result);
+  }
+
   void Document::HoveredElementDidDetach(Element &element) noexcept
   {
     if (!_hoveredElement || &element != _hoveredElement.get())
@@ -1868,11 +2100,6 @@ namespace krys::web
     {
       frame->GetEventHandler().ScheduleHoverStateUpdate();
     }
-  }
-
-  bool Document::HasFocus() const noexcept
-  {
-    return html::FocusAlgorithms::HasFocusSteps(*this);
   }
 
   void Document::NodeWillBeRemoved(Node &node) noexcept
@@ -1905,13 +2132,13 @@ namespace krys::web
       {
         _sequentialFocusNavigationStartingPoint = ShareRefPtr(previousSibling);
         _sequentialFocusNavigationStartingPointPosition =
-          dom::SequentialFocusNavigationStartingPointPosition::After;
+          html::SequentialFocusNavigationStartingPointPosition::After;
       }
       else if (auto *parent = node.ParentNode(); parent && parent != this)
       {
         _sequentialFocusNavigationStartingPoint = ShareRefPtr<Node>(parent);
         _sequentialFocusNavigationStartingPointPosition =
-          dom::SequentialFocusNavigationStartingPointPosition::Inside;
+          html::SequentialFocusNavigationStartingPointPosition::Inside;
       }
       else
       {
@@ -1964,6 +2191,26 @@ namespace krys::web
     }
   }
 
+  void Document::SetFocusedAndActive(bool flag) noexcept
+  {
+    if (_isFocusedAndActive == flag)
+    {
+      return;
+    }
+    _isFocusedAndActive = flag;
+
+    _selection->SetFocused(flag);
+
+    // `:focus`, `:focus-visible` and `:focus-within` check whether the document is focused and active, so the
+    // elements they may match restyle.
+    _userActionElements->ForEachFocusedOrFocusWithinElement([](Element &element)
+                                                            { element.InvalidateStyleForSubtree(); });
+  }
+
+#pragma endregion
+
+#pragma region Scrolling
+
   void Document::AddPendingScrollEventTarget(ContainerNode &originalTarget,
                                              dom::ScrollEventType eventType) noexcept
   {
@@ -1972,7 +2219,7 @@ namespace krys::web
       if (auto *element = DynamicDowncast<HTMLElement>(originalTarget);
           element && element->IsTextControlInnerTextElement())
       {
-        if (auto *shadowHost = dom::TreeQueries::ShadowHost(*element))
+        if (auto *shadowHost = dom::TreeTraversal::ShadowHost(*element))
         {
           return ShareRef<ContainerNode>(*shadowHost);
         }
@@ -1996,129 +2243,200 @@ namespace krys::web
     _pendingScrollEventTargets.emplace_back(krys::move(target), eventType);
   }
 
-  void Document::ServiceCaretAnimation() noexcept
+  void Document::RunScrollSteps() noexcept
   {
-    _selection->GetCaretAnimator().ServiceCaretAnimation();
-  }
-
-  const DOMString &Document::OriginIdentifierForPasteboard() const noexcept
-  {
-    if (_uniqueIdentifier.empty())
+    // Service the smooth scrolls before dispatching the events for them.
+    if (RefPtr<FrameView> frameView = ShareRefPtr(View()))
     {
-      _uniqueIdentifier = u8"null:" + CreateVersion4UUIDString();
-    }
-    return _uniqueIdentifier;
-  }
-
-  DOMSelection *Document::GetSelection() noexcept
-  {
-    if (!Frame())
-    {
-      return nullptr;
-    }
-    if (!_domSelection)
-    {
-      _domSelection = CreateRef<DOMSelection>(*this);
-    }
-    return _domSelection.get();
-  }
-
-  GraphicsClient *Document::GetGraphicsClient() const noexcept
-  {
-    auto *frame = Frame();
-    return frame ? &frame->GetWebClient() : nullptr;
-  }
-
-  html::DocumentVisibilityState Document::VisibilityState() const noexcept
-  {
-    // The visibility of the document is inherited from the visibility of the page. If there is no page
-    // associated with the document, we will assume that the page is hidden, as specified by the spec.
-    auto *frame = Frame();
-    if (!frame || _visibilityHiddenDueToDismissal)
-    {
-      return html::DocumentVisibilityState::Hidden;
-    }
-    return frame->VisibilityState();
-  }
-
-  void Document::SetVisibilityHiddenDueToDismissal() noexcept
-  {
-    // 1. If document's visibility state equals visibilityState, then return.
-    if (_visibilityHiddenDueToDismissal)
-    {
-      return;
-    }
-    bool wasVisible = VisibilityState() == html::DocumentVisibilityState::Visible;
-
-    // 2. Set document's visibility state to visibilityState.
-    _visibilityHiddenDueToDismissal = true;
-    if (!wasVisible)
-    {
-      return;
+      frameView->ServiceScrollAnimations(html::EventLoop::Current().Now());
     }
 
-    // 3. (Skipped: there's no performance timeline for a VisibilityStateEntry.)
-    // 4. (Skipped: there's no screen orientation.)
-    // 5. (Skipped: there are no view transitions.)
-    // 6. Run any page visibility change steps which may be defined in other specifications, with visibility
-    //    state and document.
-    //    (None of the specifications Krystal.Web implements defines any.)
-
-    // 7. Fire an event named visibilitychange at document, with its bubbles attribute initialized to true.
-    (void)dom::EventDispatcher::DispatchToTarget(*Event::Create(event_names::VisibilityChange, true, false),
-                                                 this);
-  }
-
-  void Document::VisibilityStateChanged() noexcept
-  {
-    bool pageIsVisible = Frame() && Frame()->IsVisible();
-
-    // https://w3c.github.io/page-visibility/#reacting-to-visibilitychange-changes
-    if (!pageIsVisible)
+    // The order of the elements' and the visual viewport's events isn't specified
+    // (https://github.com/WICG/visual-viewport/issues/66).
+    auto currentTargets = std::exchange(_pendingScrollEventTargets, {});
+    for (auto &[target, type] : currentTargets)
     {
-      _deferResizeEventForVisibilityChange = true;
+      auto eventName = type == dom::ScrollEventType::Scroll ? event_names::Scroll : event_names::ScrollEnd;
+      (void)dom::EventDispatcher::FireEvent<Event>(DOMStringAtom(eventName), *target,
+                                                   EventInit {.Bubbles = Is<Document>(*target)});
     }
 
-    html::EventLoop::Current().QueueTask(
-      html::TaskSource::UserInteraction, *this,
-      [protectedThis = ShareRef(*this)]
+    if (_needsVisualViewportScrollEvent)
+    {
+      _needsVisualViewportScrollEvent = false;
+      if (RefPtr<web::Window> window = _domWindow)
       {
-        (void)dom::EventDispatcher::DispatchToTarget(
-          *Event::Create(event_names::VisibilityChange, true, false), protectedThis.get());
-
-        bool pageIsVisible = protectedThis->Frame() && protectedThis->Frame()->IsVisible();
-        if (!pageIsVisible)
-        {
-          return;
-        }
-
-        protectedThis->_deferResizeEventForVisibilityChange = false;
-        if (protectedThis->_needsDOMWindowResizeEvent || protectedThis->_needsVisualViewportResizeEvent)
-        {
-          protectedThis->ScheduleRenderingUpdate(RenderingUpdateStep::Resize);
-        }
-      });
+        (void)dom::EventDispatcher::FireEvent(event_names::Scroll, window->GetVisualViewport());
+      }
+    }
   }
 
-  CachedResourceLoader &Document::GetCachedResourceLoader() const noexcept
+  void Document::UpdateResizeObservations(web::Frame &frame) noexcept
   {
-    if (!_cachedResourceLoader)
+    if (_renderView)
     {
-      _cachedResourceLoader = CachedResourceLoader::Create(const_cast<Document *>(this));
+      // Recorded where the resize observations are gathered, as the specification says.
+      // https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
+      auto lastSuccessfulPositionOptionMap =
+        style::AnchorPositionEvaluator::RecordLastSuccessfulPositionOptions(_renderView->PositionTryBoxes());
+      StyleScope().SetLastSuccessfulPositionOptionIndexMap(krys::move(lastSuccessfulPositionOptionMap));
     }
-    return *_cachedResourceLoader;
+
+    if (!HasResizeObservers() && !_resizeObserverForContainIntrinsicSize && !_contentVisibilityDocumentState)
+    {
+      return;
+    }
+
+    size_t resizeObserverDepth = 0;
+    while (true)
+    {
+      frame.LayoutIfNeeded();
+      // A first content-visibility determination that changed something needs layout again before sizes are
+      // observed.
+      if (_contentVisibilityDocumentState
+          && _contentVisibilityDocumentState->DetermineInitialVisibleContentVisibility()
+               == css::HadInitialVisibleContentVisibilityDetermination::Yes)
+      {
+        continue;
+      }
+
+      // On the first round, the observations behind contain-intrinsic-size: auto's remembered sizes.
+      if (!resizeObserverDepth
+          && GatherResizeObservationsForContainIntrinsicSize() != ResizeObserver::MaxElementDepth())
+      {
+        DeliverResizeObservations();
+      }
+
+      resizeObserverDepth = GatherResizeObservations(resizeObserverDepth);
+      if (resizeObserverDepth == ResizeObserver::MaxElementDepth())
+      {
+        break;
+      }
+      DeliverResizeObservations();
+    }
+
+    if (HasSkippedResizeObservations())
+    {
+      SetHasSkippedResizeObservations(false);
+      // (The loop error isn't reported, as there's no script error reporting.)
+      // The skipped observations get another rendering update.
+      ScheduleRenderingUpdate({RenderingUpdateStep::ResizeObservations});
+    }
   }
 
-  void Document::ScheduleRenderingUpdate(EnumSet<RenderingUpdateStep> requestedSteps) noexcept
+  void Document::AddResizeObserver(ResizeObserver &observer) noexcept
   {
-    if (_intersectionObserversInitialUpdateTimer.IsActive())
+    if (std::ranges::find(_resizeObservers, &observer, [](auto &weak) { return weak.get(); })
+        == _resizeObservers.end())
     {
-      _intersectionObserversInitialUpdateTimer.Stop();
-      requestedSteps.Add(RenderingUpdateStep::IntersectionObservations);
+      _resizeObservers.push_back(CreateWeakPtr(&observer));
     }
-    if (auto *frame = Frame())
+  }
+
+  void Document::RemoveResizeObserver(ResizeObserver &observer) noexcept
+  {
+    auto it = std::ranges::find(_resizeObservers, &observer, [](auto &weak) { return weak.get(); });
+    if (it != _resizeObservers.end())
     {
-      frame->ScheduleRenderingUpdate(requestedSteps);
+      _resizeObservers.erase(it);
+    }
+  }
+
+  bool Document::HasResizeObservers() const noexcept
+  {
+    return !_resizeObservers.empty();
+  }
+
+  size_t Document::GatherResizeObservations(size_t deeperThan) noexcept
+  {
+    size_t minDepth = ResizeObserver::MaxElementDepth();
+    for (auto &weakObserver : _resizeObservers)
+    {
+      RefPtr<ResizeObserver> observer = ShareRefPtr(weakObserver.get());
+      if (!observer || !observer->HasObservations())
+      {
+        continue;
+      }
+
+      auto depth = observer->GatherObservations(deeperThan);
+      minDepth = std::min(minDepth, depth);
+    }
+    return minDepth;
+  }
+
+  void Document::DeliverResizeObservations() noexcept
+  {
+    if (_resizeObserverForContainIntrinsicSize)
+    {
+      Ref<ResizeObserver> observer = _resizeObserverForContainIntrinsicSize;
+      observer->DeliverObservations();
+    }
+
+    List<RefPtr<ResizeObserver>> observersToNotify;
+    for (auto &weakObserver : _resizeObservers)
+    {
+      RefPtr<ResizeObserver> observer = ShareRefPtr(weakObserver.get());
+      if (observer && observer->HasActiveObservations())
+      {
+        observersToNotify.push_back(krys::move(observer));
+      }
+    }
+    for (auto &observer : observersToNotify)
+    {
+      observer->DeliverObservations();
+    }
+  }
+
+  bool Document::HasSkippedResizeObservations() const noexcept
+  {
+    return std::ranges::any_of(_resizeObservers,
+                               [](auto &observer) { return observer && observer->HasSkippedObservations(); });
+  }
+
+  void Document::SetHasSkippedResizeObservations(bool skipped) noexcept
+  {
+    for (auto &observer : _resizeObservers)
+    {
+      if (observer)
+      {
+        observer->SetHasSkippedObservations(skipped);
+      }
+    }
+  }
+
+  size_t Document::GatherResizeObservationsForContainIntrinsicSize() noexcept
+  {
+    if (!_resizeObserverForContainIntrinsicSize)
+    {
+      return ResizeObserver::MaxElementDepth();
+    }
+
+    return _resizeObserverForContainIntrinsicSize->GatherObservations(0);
+  }
+
+  void Document::ObserveForContainIntrinsicSize(Element &element) noexcept
+  {
+    if (!_resizeObserverForContainIntrinsicSize)
+    {
+      _resizeObserverForContainIntrinsicSize =
+        ResizeObserver::CreateNativeObserver(*this, CallbackForContainIntrinsicSize);
+    }
+    _resizeObserverForContainIntrinsicSize->Observe(element, {ResizeObserverBoxOptions::ContentBox});
+  }
+
+  void Document::UnobserveForContainIntrinsicSize(Element &element) noexcept
+  {
+    if (RefPtr<ResizeObserver> observer = _resizeObserverForContainIntrinsicSize)
+    {
+      observer->Unobserve(element);
+    }
+  }
+
+  void Document::ResetObservationSizeForContainIntrinsicSize(Element &element) noexcept
+  {
+    if (RefPtr<ResizeObserver> observer = _resizeObserverForContainIntrinsicSize)
+    {
+      observer->ResetObservationSize(element);
     }
   }
 
@@ -2137,60 +2455,6 @@ namespace krys::web
     {
       _intersectionObservers.erase(it);
     }
-  }
-
-  void Document::PrepareCanvasesForDisplayOrFlushIfNeeded() noexcept
-  {
-    auto contexts = std::exchange(_canvasContextsToPrepare, {});
-    for (auto &weakContext : contexts)
-    {
-      auto *context = weakContext.get();
-      if (!context)
-      {
-        continue;
-      }
-      Ref<html::CanvasBase> canvas = ShareRef(context->GetCanvasBase());
-
-      context->SetIsInPreparationForDisplayOrFlush(false);
-
-      // Contexts with deferred drawing flush it, which frees what it held.
-      if (context->HasDeferredOperations())
-      {
-        context->FlushDeferredOperations();
-      }
-
-      // Canvases that ask for it are prepared after rendering and before their content is composited.
-      if (auto *htmlCanvas = DynamicDowncast<HTMLCanvasElement>(*canvas))
-      {
-        if (htmlCanvas->NeedsPreparationForDisplay())
-        {
-          htmlCanvas->PrepareForDisplay();
-        }
-      }
-    }
-  }
-
-  void Document::AddCanvasNeedingPreparationForDisplayOrFlush(html::CanvasRenderingContext &context) noexcept
-  {
-    if (context.HasDeferredOperations() || context.NeedsPreparationForDisplay())
-    {
-      const bool shouldSchedule = std::ranges::none_of(_canvasContextsToPrepare, [](const auto &weakContext)
-                                                       { return weakContext.get() != nullptr; });
-      _canvasContextsToPrepare.push_back(CreateWeakPtr(&context));
-      context.SetIsInPreparationForDisplayOrFlush(true);
-      if (shouldSchedule)
-      {
-        ScheduleRenderingUpdate({RenderingUpdateStep::PrepareCanvasesForDisplayOrFlush});
-      }
-    }
-  }
-
-  void
-    Document::RemoveCanvasNeedingPreparationForDisplayOrFlush(html::CanvasRenderingContext &context) noexcept
-  {
-    std::erase_if(_canvasContextsToPrepare,
-                  [&](const auto &weakContext) { return weakContext.get() == &context; });
-    context.SetIsInPreparationForDisplayOrFlush(false);
   }
 
   void Document::UpdateIntersectionObservations() noexcept
@@ -2257,6 +2521,60 @@ namespace krys::web
     }
   }
 
+  void Document::PrepareCanvasesForDisplayOrFlushIfNeeded() noexcept
+  {
+    auto contexts = std::exchange(_canvasContextsToPrepare, {});
+    for (auto &weakContext : contexts)
+    {
+      auto *context = weakContext.get();
+      if (!context)
+      {
+        continue;
+      }
+      Ref<html::CanvasBase> canvas = ShareRef(context->GetCanvasBase());
+
+      context->SetIsInPreparationForDisplayOrFlush(false);
+
+      // Contexts with deferred drawing flush it, which frees what it held.
+      if (context->HasDeferredOperations())
+      {
+        context->FlushDeferredOperations();
+      }
+
+      // Canvases that ask for it are prepared after rendering and before their content is composited.
+      if (auto *htmlCanvas = DynamicDowncast<HTMLCanvasElement>(*canvas))
+      {
+        if (htmlCanvas->NeedsPreparationForDisplay())
+        {
+          htmlCanvas->PrepareForDisplay();
+        }
+      }
+    }
+  }
+
+  void Document::AddCanvasNeedingPreparationForDisplayOrFlush(html::CanvasRenderingContext &context) noexcept
+  {
+    if (context.HasDeferredOperations() || context.NeedsPreparationForDisplay())
+    {
+      const bool shouldSchedule = std::ranges::none_of(_canvasContextsToPrepare, [](const auto &weakContext)
+                                                       { return weakContext.get() != nullptr; });
+      _canvasContextsToPrepare.push_back(CreateWeakPtr(&context));
+      context.SetIsInPreparationForDisplayOrFlush(true);
+      if (shouldSchedule)
+      {
+        ScheduleRenderingUpdate({RenderingUpdateStep::PrepareCanvasesForDisplayOrFlush});
+      }
+    }
+  }
+
+  void
+    Document::RemoveCanvasNeedingPreparationForDisplayOrFlush(html::CanvasRenderingContext &context) noexcept
+  {
+    std::erase_if(_canvasContextsToPrepare,
+                  [&](const auto &weakContext) { return weakContext.get() == &context; });
+    context.SetIsInPreparationForDisplayOrFlush(false);
+  }
+
   void Document::ScheduleInitialIntersectionObservationUpdate() noexcept
   {
     if (ReadyState() == html::DocumentReadyState::Complete)
@@ -2269,15 +2587,6 @@ namespace krys::web
     }
   }
 
-  SVGDocumentExtensions &Document::SVGExtensions() noexcept
-  {
-    if (!_svgExtensions)
-    {
-      _svgExtensions = CreateUnique<SVGDocumentExtensions>(*this);
-    }
-    return *_svgExtensions;
-  }
-
   IntersectionObserverData &Document::EnsureIntersectionObserverData() noexcept
   {
     if (!_intersectionObserverData)
@@ -2285,6 +2594,15 @@ namespace krys::web
       _intersectionObserverData = CreateUnique<IntersectionObserverData>();
     }
     return *_intersectionObserverData;
+  }
+
+  SVGDocumentExtensions &Document::SVGExtensions() noexcept
+  {
+    if (!_svgExtensions)
+    {
+      _svgExtensions = CreateUnique<SVGDocumentExtensions>(*this);
+    }
+    return *_svgExtensions;
   }
 
   html::LazyLoadImageObserver &Document::GetLazyLoadImageObserver() noexcept
@@ -2303,11 +2621,6 @@ namespace krys::web
       _contentVisibilityDocumentState = CreateUnique<css::ContentVisibilityDocumentState>();
     }
     return *_contentVisibilityDocumentState;
-  }
-
-  bool Document::IsObservingContentVisibilityTargets() const noexcept
-  {
-    return _contentVisibilityDocumentState && _contentVisibilityDocumentState->HasObservationTargets();
   }
 
   css::DidUpdateAnyContentRelevancy Document::UpdateRelevancyOfContentVisibilityElements(
@@ -2347,201 +2660,15 @@ namespace krys::web
     _contentVisibilityDocumentState->UpdateContentRelevancyForScrollIfNeeded(scrollAnchor);
   }
 
-  void Document::AddResizeObserver(ResizeObserver &observer) noexcept
+  bool Document::IsObservingContentVisibilityTargets() const noexcept
   {
-    if (std::ranges::find(_resizeObservers, &observer, [](auto &weak) { return weak.get(); })
-        == _resizeObservers.end())
-    {
-      _resizeObservers.push_back(CreateWeakPtr(&observer));
-    }
+    return _contentVisibilityDocumentState && _contentVisibilityDocumentState->HasObservationTargets();
   }
 
-  void Document::RemoveResizeObserver(ResizeObserver &observer) noexcept
+  void Document::SetNeedsDOMWindowResizeEvent() noexcept
   {
-    auto it = std::ranges::find(_resizeObservers, &observer, [](auto &weak) { return weak.get(); });
-    if (it != _resizeObservers.end())
-    {
-      _resizeObservers.erase(it);
-    }
-  }
-
-  bool Document::HasResizeObservers() const noexcept
-  {
-    return !_resizeObservers.empty();
-  }
-
-  size_t Document::GatherResizeObservations(size_t deeperThan) noexcept
-  {
-    size_t minDepth = ResizeObserver::MaxElementDepth();
-    for (auto &weakObserver : _resizeObservers)
-    {
-      RefPtr<ResizeObserver> observer = ShareRefPtr(weakObserver.get());
-      if (!observer || !observer->HasObservations())
-      {
-        continue;
-      }
-
-      auto depth = observer->GatherObservations(deeperThan);
-      minDepth = std::min(minDepth, depth);
-    }
-    return minDepth;
-  }
-
-  size_t Document::GatherResizeObservationsForContainIntrinsicSize() noexcept
-  {
-    if (!_resizeObserverForContainIntrinsicSize)
-    {
-      return ResizeObserver::MaxElementDepth();
-    }
-
-    return _resizeObserverForContainIntrinsicSize->GatherObservations(0);
-  }
-
-  void Document::DeliverResizeObservations() noexcept
-  {
-    if (_resizeObserverForContainIntrinsicSize)
-    {
-      Ref<ResizeObserver> observer = _resizeObserverForContainIntrinsicSize;
-      observer->DeliverObservations();
-    }
-
-    List<RefPtr<ResizeObserver>> observersToNotify;
-    for (auto &weakObserver : _resizeObservers)
-    {
-      RefPtr<ResizeObserver> observer = ShareRefPtr(weakObserver.get());
-      if (observer && observer->HasActiveObservations())
-      {
-        observersToNotify.push_back(krys::move(observer));
-      }
-    }
-    for (auto &observer : observersToNotify)
-    {
-      observer->DeliverObservations();
-    }
-  }
-
-  bool Document::HasSkippedResizeObservations() const noexcept
-  {
-    return std::ranges::any_of(_resizeObservers,
-                               [](auto &observer) { return observer && observer->HasSkippedObservations(); });
-  }
-
-  void Document::SetHasSkippedResizeObservations(bool skipped) noexcept
-  {
-    for (auto &observer : _resizeObservers)
-    {
-      if (observer)
-      {
-        observer->SetHasSkippedObservations(skipped);
-      }
-    }
-  }
-
-  void Document::UpdateResizeObservations(web::Frame &frame) noexcept
-  {
-    if (_renderView)
-    {
-      // Recorded where the resize observations are gathered, as the specification says.
-      // https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
-      auto lastSuccessfulPositionOptionMap =
-        style::AnchorPositionEvaluator::RecordLastSuccessfulPositionOptions(_renderView->PositionTryBoxes());
-      StyleScope().SetLastSuccessfulPositionOptionIndexMap(krys::move(lastSuccessfulPositionOptionMap));
-    }
-
-    if (!HasResizeObservers() && !_resizeObserverForContainIntrinsicSize && !_contentVisibilityDocumentState)
-    {
-      return;
-    }
-
-    size_t resizeObserverDepth = 0;
-    while (true)
-    {
-      frame.LayoutIfNeeded();
-      // A first content-visibility determination that changed something needs layout again before sizes are
-      // observed.
-      if (_contentVisibilityDocumentState
-          && _contentVisibilityDocumentState->DetermineInitialVisibleContentVisibility()
-               == css::HadInitialVisibleContentVisibilityDetermination::Yes)
-      {
-        continue;
-      }
-
-      // On the first round, the observations behind contain-intrinsic-size: auto's remembered sizes.
-      if (!resizeObserverDepth
-          && GatherResizeObservationsForContainIntrinsicSize() != ResizeObserver::MaxElementDepth())
-      {
-        DeliverResizeObservations();
-      }
-
-      resizeObserverDepth = GatherResizeObservations(resizeObserverDepth);
-      if (resizeObserverDepth == ResizeObserver::MaxElementDepth())
-      {
-        break;
-      }
-      DeliverResizeObservations();
-    }
-
-    if (HasSkippedResizeObservations())
-    {
-      SetHasSkippedResizeObservations(false);
-      // (The loop error isn't reported, as there's no script error reporting.)
-      // The skipped observations get another rendering update.
-      ScheduleRenderingUpdate({RenderingUpdateStep::ResizeObservations});
-    }
-  }
-
-  void Document::ObserveForContainIntrinsicSize(Element &element) noexcept
-  {
-    if (!_resizeObserverForContainIntrinsicSize)
-    {
-      _resizeObserverForContainIntrinsicSize =
-        ResizeObserver::CreateNativeObserver(*this, CallbackForContainIntrinsicSize);
-    }
-    _resizeObserverForContainIntrinsicSize->Observe(element, {ResizeObserverBoxOptions::ContentBox});
-  }
-
-  void Document::UnobserveForContainIntrinsicSize(Element &element) noexcept
-  {
-    if (RefPtr<ResizeObserver> observer = _resizeObserverForContainIntrinsicSize)
-    {
-      observer->Unobserve(element);
-    }
-  }
-
-  void Document::ResetObservationSizeForContainIntrinsicSize(Element &element) noexcept
-  {
-    if (RefPtr<ResizeObserver> observer = _resizeObserverForContainIntrinsicSize)
-    {
-      observer->ResetObservationSize(element);
-    }
-  }
-
-  void Document::RunScrollSteps() noexcept
-  {
-    // Service the smooth scrolls before dispatching the events for them.
-    if (RefPtr<FrameView> frameView = ShareRefPtr(View()))
-    {
-      frameView->ServiceScrollAnimations(html::EventLoop::Current().Now());
-    }
-
-    // The order of the elements' and the visual viewport's events isn't specified
-    // (https://github.com/WICG/visual-viewport/issues/66).
-    auto currentTargets = std::exchange(_pendingScrollEventTargets, {});
-    for (auto &[target, type] : currentTargets)
-    {
-      auto eventName = type == dom::ScrollEventType::Scroll ? event_names::Scroll : event_names::ScrollEnd;
-      (void)dom::EventDispatcher::FireEvent<Event>(DOMStringAtom(eventName), *target,
-                                                   EventInit {.Bubbles = Is<Document>(*target)});
-    }
-
-    if (_needsVisualViewportScrollEvent)
-    {
-      _needsVisualViewportScrollEvent = false;
-      if (RefPtr<web::Window> window = _domWindow)
-      {
-        (void)dom::EventDispatcher::FireEvent(event_names::Scroll, window->GetVisualViewport());
-      }
-    }
+    _needsDOMWindowResizeEvent = true;
+    ScheduleRenderingUpdate(RenderingUpdateStep::Resize);
   }
 
   void Document::SetNeedsVisualViewportResize() noexcept
@@ -2557,12 +2684,6 @@ namespace krys::web
       ScheduleRenderingUpdate(RenderingUpdateStep::Scroll);
     }
     _needsVisualViewportScrollEvent = true;
-  }
-
-  void Document::SetNeedsDOMWindowResizeEvent() noexcept
-  {
-    _needsDOMWindowResizeEvent = true;
-    ScheduleRenderingUpdate(RenderingUpdateStep::Resize);
   }
 
   void Document::RunResizeSteps() noexcept
@@ -2593,6 +2714,1209 @@ namespace krys::web
     }
   }
 
+#pragma endregion
+
+#pragma region Focus
+
+  void Document::SetSequentialFocusNavigationStartingPoint(Node *node) noexcept
+  {
+    _sequentialFocusNavigationStartingPointPosition =
+      html::SequentialFocusNavigationStartingPointPosition::At;
+    // Setting the starting point to the document or its document element means navigation starts from the
+    // start of the document.
+    if (!node || node == this || node == dom::TreeQueries::DocumentElement(*this))
+    {
+      _sequentialFocusNavigationStartingPoint = nullptr;
+      return;
+    }
+    _sequentialFocusNavigationStartingPoint = ShareRefPtr(node);
+  }
+
+#pragma endregion
+
+#pragma region Frame and layout
+
+  web::Frame *Document::Frame() const noexcept
+  {
+    return _frame.get();
+  }
+
+  GraphicsClient *Document::GetGraphicsClient() const noexcept
+  {
+    auto *frame = Frame();
+    return frame ? &frame->GetWebClient() : nullptr;
+  }
+
+  web::Window *Document::Window() const noexcept
+  {
+    return _domWindow.get();
+  }
+
+  void Document::DispatchWindowEvent(Event &event) noexcept
+  {
+    if (RefPtr<web::Window> window = _domWindow)
+    {
+      (void)dom::EventDispatcher::DispatchToTarget(event, window.get());
+    }
+  }
+
+  void Document::DecrementLoadEventDelayCount() noexcept
+  {
+    krys_debug_assert(_loadEventDelayCount);
+    if (--_loadEventDelayCount)
+    {
+      return;
+    }
+    // The frame checks whether the document has loaded on a later task.
+    html::EventLoop::Current().QueueTask(html::TaskSource::DOMManipulation, *this,
+                                         [protectedThis = ShareRef(*this)]
+                                         {
+                                           if (auto *frame = protectedThis->Frame())
+                                           {
+                                             frame->Loader().CheckCompleted();
+                                           }
+                                         });
+  }
+
+  void Document::IconLinksMayHaveChanged() noexcept
+  {
+    if (!_loadEventFinished || !Frame())
+    {
+      return;
+    }
+    if (RefPtr<DocumentLoader> documentLoader = ShareRefPtr(Frame()->Loader().GetDocumentLoader()))
+    {
+      documentLoader->StartIconLoading();
+    }
+  }
+
+  void Document::ImplicitClose() noexcept
+  {
+    Ref<Document> protectedThis = ShareRef(*this);
+    if (Frame())
+    {
+      if (auto *svgExtensions = SVGExtensionsIfExists())
+      {
+        svgExtensions->DispatchLoadEventToOutermostSVGElements();
+      }
+    }
+
+    DispatchWindowLoadEvent();
+    DispatchPageshowEvent(false);
+
+    // A load or pageshow listener may have removed the frame.
+    if (!Frame())
+    {
+      return;
+    }
+
+    // The icons, as the load event's handlers left them.
+    if (auto *documentLoader = Frame()->Loader().GetDocumentLoader())
+    {
+      documentLoader->StartIconLoading();
+    }
+    if (!Frame())
+    {
+      return;
+    }
+
+    UpdateStyleIfNeeded();
+
+    // The view is laid out after loading if it's empty or out of date.
+    RefPtr<FrameView> view = ShareRefPtr(View());
+    if (view && GetRenderView() && (!GetRenderView()->FirstChild() || GetRenderView()->NeedsLayout()))
+    {
+      view->LayoutContext().Layout();
+      (void)view->LayoutContext().UpdateCompositingLayersAfterLayoutIfNeeded();
+    }
+
+    if (auto *svgExtensions = SVGExtensionsIfExists())
+    {
+      svgExtensions->StartAnimations();
+    }
+
+    if (Frame() && HasLivingRenderTree() && AXObjectCache::AccessibilityEnabled())
+    {
+      if (auto *cache = AxObjectCache())
+      {
+        cache->OnDocumentLoaded();
+      }
+    }
+  }
+
+  void Document::DispatchWindowLoadEvent() noexcept
+  {
+    RefPtr<web::Window> window = _domWindow;
+    if (!window)
+    {
+      return;
+    }
+
+    // Fire an event named load at window, with legacy target override flag set.
+    if (_loadTiming.LoadEventStartTime == 0ms)
+    {
+      _loadTiming.LoadEventStartTime = window->NowTimestamp();
+    }
+    (void)dom::EventDispatcher::FireEvent<Event>(event_names::Load, *window, {}, true);
+    if (_loadTiming.LoadEventEndTime == 0ms)
+    {
+      _loadTiming.LoadEventEndTime = window->NowTimestamp();
+    }
+    _loadEventFinished = true;
+    GetCachedResourceLoader().DocumentDidFinishLoadEvent();
+  }
+
+  void Document::DispatchPageshowEvent(bool persisted) noexcept
+  {
+    // If the Document's page showing is false, then set it to true and fire a page transition event named
+    // pageshow at the window with false.
+    if (_pageShowing)
+    {
+      return;
+    }
+    _pageShowing = true;
+    if (RefPtr<web::Window> window = _domWindow)
+    {
+      auto event = PageTransitionEvent::Create(event_names::PageShow, persisted);
+      (void)dom::EventDispatcher::DispatchToTarget(*event, window.get(), true);
+    }
+  }
+
+  void Document::ProcessMetaHttpEquiv(DOMStringView equiv, DOMStringView content) noexcept
+  {
+    if (text::IsASCIICaselessEqual(equiv, u8"content-language"))
+    {
+      // https://html.spec.whatwg.org/multipage/semantics.html#pragma-set-default-language
+      // 1. If the meta element has no content attribute, then return.
+      // 2. If the element's content attribute contains a U+002C COMMA character (,), then return.
+      if (content.contains(u8','))
+      {
+        return;
+      }
+
+      // 3. Let input be the value of the element's content attribute.
+      // 4. Let position point at the first character of input.
+      // 5. Skip ASCII whitespace within input given position.
+      size_t start = 0;
+      while (start < content.size() && text::IsASCIIWhitespace(content[start]))
+      {
+        ++start;
+      }
+
+      // 6. Collect a sequence of code points that are not ASCII whitespace from input given position.
+      // 7. Let candidate be the string that resulted from the previous step.
+      size_t end = start;
+      while (end < content.size() && !text::IsASCIIWhitespace(content[end]))
+      {
+        ++end;
+      }
+
+      // 8. If candidate is the empty string, return.
+      // 9. Set the pragma-set default language to candidate.
+      if (end > start)
+      {
+        SetContentLanguage(DOMString(content.substr(start, end - start)));
+      }
+      return;
+    }
+
+    if (text::IsASCIICaselessEqual(equiv, u8"default-style"))
+    {
+      // https://html.spec.whatwg.org/multipage/semantics.html#attr-meta-http-equiv-default-style
+      // 1. If the meta element has no content attribute, or if that attribute's value is the empty string,
+      //    then return.
+      // 2. Change the preferred CSS style sheet set name with the name being the value of the element's
+      //    content attribute.
+      if (!content.empty())
+      {
+        StyleScope().SetPreferredStylesheetSetName(DOMString(content));
+      }
+      return;
+    }
+
+    // Refresh is ignored, as Krystal.Web doesn't navigate by itself; so are Content-Security-Policy (there's
+    // no security policy), Set-Cookie (obsolete), X-UA-Compatible and Content-Type (the parser reads the
+    // charset).
+  }
+
+  void Document::SetContentLanguage(DOMString language) noexcept
+  {
+    if (_contentLanguage == language)
+    {
+      return;
+    }
+    _contentLanguage = krys::move(language);
+
+    // Recalculate style so language is used when selecting the initial font, and :lang() matches.
+    StyleScope().DidChangeStyleSheetEnvironment();
+  }
+
+  void Document::DispatchPagehideEvent(bool persisted) noexcept
+  {
+    // If the document's page showing is true: set it to false, and fire a page transition event named
+    // pagehide at its relevant global object with persisted.
+    if (!_pageShowing)
+    {
+      return;
+    }
+    _pageShowing = false;
+    if (RefPtr<web::Window> window = _domWindow)
+    {
+      auto event = PageTransitionEvent::Create(event_names::PageHide, persisted);
+      (void)dom::EventDispatcher::DispatchToTarget(*event, window.get(), true);
+    }
+  }
+
+  html::DocumentTimerHandle Document::StartTimer(MonotonicTime::duration delay, Func<void()> action) noexcept
+  {
+    auto &timer =
+      _timers.emplace_back(AdoptRef(*new html::DocumentTimer(*this, krys::move(action), delay, false)));
+    return html::DocumentTimerHandle(*timer);
+  }
+
+  html::DocumentTimerHandle Document::StartRepeatingTimer(MonotonicTime::duration interval,
+                                                          Func<void()> action) noexcept
+  {
+    auto &timer =
+      _timers.emplace_back(AdoptRef(*new html::DocumentTimer(*this, krys::move(action), interval, true)));
+    return html::DocumentTimerHandle(*timer);
+  }
+
+  void Document::RemoveTimer(html::DocumentTimer &timer) noexcept
+  {
+    std::erase_if(_timers, [&](const Ref<html::DocumentTimer> &each) { return each.get() == &timer; });
+  }
+
+  void Document::SuspendAnimationFrameCallbacks() noexcept
+  {
+    if (_animationFrameCallbacks)
+    {
+      _animationFrameCallbacks->Suspend();
+    }
+  }
+
+  void Document::ResumeAnimationFrameCallbacks() noexcept
+  {
+    if (_animationFrameCallbacks)
+    {
+      _animationFrameCallbacks->Resume();
+    }
+  }
+
+  void Document::RunAnimationFrameCallbacks() noexcept
+  {
+    if (_animationFrameCallbacks && _domWindow)
+    {
+      _animationFrameCallbacks->Run(_domWindow->FrozenNowTimestamp());
+    }
+  }
+
+  void Document::StopActiveDOMObjects() noexcept
+  {
+    _activeDOMObjectsAreStopped = true;
+
+    // Stopping a timer releases its action, which may hold the document's nodes.
+    auto timers = std::exchange(_timers, {});
+    for (auto &timer : timers)
+    {
+      timer->Stop();
+    }
+    _animationFrameCallbacks = nullptr;
+
+    WebAnimation::StopAnimationsOfDocument(*this);
+
+    // Its close watchers are destroyed.
+    if (auto *closeWatcherManager = _domWindow ? _domWindow->CloseWatcherManagerIfExists() : nullptr)
+    {
+      closeWatcherManager->DestroyAll();
+    }
+  }
+
+  void Document::Suspend(dom::ReasonForSuspension reason) noexcept
+  {
+    if (_isSuspended)
+    {
+      return;
+    }
+
+    for (auto &weakElement : List<WeakPtr<Element>>(_documentSuspensionCallbackElements))
+    {
+      if (RefPtr element = ShareRefPtr(weakElement.get()))
+      {
+        element->PrepareForDocumentSuspension();
+      }
+    }
+
+    // The overlay scrollbars stay hidden while the document is suspended.
+    if (RefPtr<FrameView> view = ShareRefPtr(View()))
+    {
+      view->ForEachScrollableArea([](ScrollableArea &area) { area.LockOverlayScrollbarStateToHidden(true); });
+    }
+
+    // FIXME: The composited layers' pending update, once there is one, and media elements' playback, with
+    // media.
+    SuspendScheduledTasks(reason);
+
+    // The frame's timers: the layout, the animations and autoscrolling stop.
+    if (RefPtr<FrameView> view = ShareRefPtr(View()))
+    {
+      view->LayoutContext().UnscheduleLayout();
+      if (_timelinesController)
+      {
+        _timelinesController->SuspendAnimations();
+      }
+      Frame()->GetEventHandler().StopAutoscrollTimer();
+    }
+
+    // Web fonts start no more loads until the document resumes.
+    SuspendFontLoading();
+
+    _isSuspended = true;
+  }
+
+  void Document::Resume(dom::ReasonForSuspension reason) noexcept
+  {
+    if (!_isSuspended)
+    {
+      return;
+    }
+
+    for (auto &weakElement : List<WeakPtr<Element>>(_documentSuspensionCallbackElements))
+    {
+      if (RefPtr element = ShareRefPtr(weakElement.get()))
+      {
+        element->ResumeFromDocumentSuspension();
+      }
+    }
+
+    ResumeScheduledTasks(reason);
+
+    if (RefPtr<FrameView> view = ShareRefPtr(View()))
+    {
+      view->ForEachScrollableArea([](ScrollableArea &area)
+                                  { area.LockOverlayScrollbarStateToHidden(false); });
+    }
+
+    if (_fontLoader)
+    {
+      _fontLoader->ResumeFontLoading();
+    }
+
+    _isSuspended = false;
+  }
+
+  void Document::RegisterForDocumentSuspensionCallbacks(Element &element) noexcept
+  {
+    std::erase_if(_documentSuspensionCallbackElements, [](const auto &weakElement) { return !weakElement; });
+    if (std::ranges::none_of(_documentSuspensionCallbackElements,
+                             [&](const auto &weakElement) { return weakElement.get() == &element; }))
+    {
+      _documentSuspensionCallbackElements.push_back(CreateWeakPtr(&element));
+    }
+  }
+
+  void Document::UnregisterForDocumentSuspensionCallbacks(Element &element) noexcept
+  {
+    std::erase_if(_documentSuspensionCallbackElements,
+                  [&](const auto &weakElement) { return !weakElement || weakElement.get() == &element; });
+  }
+
+  void Document::SuspendScheduledTasks(dom::ReasonForSuspension reason) noexcept
+  {
+    if (_scheduledTasksAreSuspended)
+    {
+      return;
+    }
+
+    if (_animationFrameCallbacks)
+    {
+      _animationFrameCallbacks->Suspend();
+    }
+    SuspendActiveDOMObjects(reason);
+
+    _scheduledTasksAreSuspended = true;
+  }
+
+  void Document::ResumeScheduledTasks(dom::ReasonForSuspension reason) noexcept
+  {
+    if (!_scheduledTasksAreSuspended || _reasonForSuspendingActiveDOMObjects != reason)
+    {
+      return;
+    }
+
+    ResumeActiveDOMObjects(reason);
+    if (_animationFrameCallbacks)
+    {
+      _animationFrameCallbacks->Resume();
+    }
+
+    _scheduledTasksAreSuspended = false;
+  }
+
+  void Document::SuspendActiveDOMObjects(dom::ReasonForSuspension reason) noexcept
+  {
+    if (_activeDOMObjectsAreSuspended)
+    {
+      return;
+    }
+
+    _activeDOMObjectsAreSuspended = true;
+    _reasonForSuspendingActiveDOMObjects = reason;
+    for (auto &timer : _timers)
+    {
+      timer->Suspend();
+    }
+    if (_timelinesController)
+    {
+      _timelinesController->SuspendAnimations();
+    }
+  }
+
+  void Document::ResumeActiveDOMObjects(dom::ReasonForSuspension reason) noexcept
+  {
+    if (_reasonForSuspendingActiveDOMObjects != reason)
+    {
+      return;
+    }
+
+    _activeDOMObjectsAreSuspended = false;
+    for (auto &timer : _timers)
+    {
+      timer->Resume();
+    }
+    // A hidden page's animations stay suspended until it's shown.
+    auto *frame = Frame();
+    if (_timelinesController
+        && !(frame && !frame->IsVisible() && GetSettings().HiddenPageCSSAnimationSuspensionEnabled))
+    {
+      _timelinesController->ResumeAnimations();
+    }
+  }
+
+  void Document::QueueTaskToDispatchEventOnWindow(html::TaskSource source, Ref<Event> &&event) noexcept
+  {
+    html::EventLoop::Current().QueueTask(source, *this,
+                                         [protectedThis = ShareRef(*this), event = krys::move(event)]
+                                         { protectedThis->DispatchWindowEvent(*event); });
+  }
+
+  void Document::QueueTaskToDispatchEvent(html::TaskSource source, Ref<Event> &&event) noexcept
+  {
+    html::EventLoop::Current().QueueTask(
+      source, *this, [protectedThis = ShareRef(*this), event = krys::move(event)]
+      { (void)dom::EventDispatcher::DispatchToTarget(*event, protectedThis.get()); });
+  }
+
+  CachedResourceLoader &Document::GetCachedResourceLoader() const noexcept
+  {
+    if (!_cachedResourceLoader)
+    {
+      _cachedResourceLoader = CachedResourceLoader::Create(const_cast<Document *>(this));
+    }
+    return *_cachedResourceLoader;
+  }
+
+  void Document::ScheduleRenderingUpdate(EnumSet<RenderingUpdateStep> requestedSteps) noexcept
+  {
+    if (_intersectionObserversInitialUpdateTimer.IsActive())
+    {
+      _intersectionObserversInitialUpdateTimer.Stop();
+      requestedSteps.Add(RenderingUpdateStep::IntersectionObservations);
+    }
+    if (auto *frame = Frame())
+    {
+      frame->ScheduleRenderingUpdate(requestedSteps);
+    }
+  }
+
+  FrameView *Document::View() const noexcept
+  {
+    return _frame ? _frame->View() : nullptr;
+  }
+
+  AXObjectCache *Document::AxObjectCache() noexcept
+  {
+    if (!AXObjectCache::AccessibilityEnabled())
+    {
+      return nullptr;
+    }
+    if (!_axObjectCache)
+    {
+      if (!Frame())
+      {
+        return nullptr;
+      }
+      _axObjectCache = CreateUnique<AXObjectCache>(*this);
+    }
+    return _axObjectCache.get();
+  }
+
+  void Document::ClearAXObjectCache() noexcept
+  {
+    // The member is cleared before the cache is destroyed, since destroying it can ask for it.
+    auto cache = krys::move(_axObjectCache);
+  }
+
+  void Document::CreateRenderTree() noexcept
+  {
+    krys_debug_assert(!GetRenderView());
+    krys_debug_assert(View());
+
+    // The document may have been styled without a render view; the rebuild gives the new one its style.
+    _initialContainingBlockStyle = nullptr;
+
+    // The view gets a blank style here; the rebuild below gives it the document's.
+    _renderView = CreateRenderer<web::RenderView>(*this, RenderStyle::Create());
+    Node::SetRenderer(_renderView.get());
+
+    _renderView->SetIsInWindow(true);
+
+    ResolveStyle(ResolveStyleType::Rebuild);
+  }
+
+  void Document::DestroyRenderTree() noexcept
+  {
+    krys_debug_assert(HasLivingRenderTree());
+
+    SetForScope change(_renderTreeBeingDestroyed, true);
+
+    ClearAXObjectCache();
+    // FIXME: Telling the view the render tree is going (willDestroyRenderTree), once it has anything to do.
+
+    // documentWillBecomeInactive
+    if (auto *frameView = View())
+    {
+      frameView->SetIsInWindow(false);
+    }
+
+    _pendingRenderTreeUpdate = nullptr;
+    _initialContainingBlockStyle = nullptr;
+
+    if (auto documentElement = DocumentElement())
+    {
+      RenderTreeUpdater::TearDownRenderers(*documentElement);
+    }
+
+    // The view stays set while it's destroyed, as renderers find it through the document.
+    {
+      RenderTreeBuilder builder(*_renderView);
+      // Anything the teardown missed goes with the view (none does in the tests).
+      while (_renderView->FirstChild())
+      {
+        builder.Destroy(*_renderView->FirstChild());
+      }
+
+      if (auto *view = View())
+      {
+        view->LayoutContext().DeleteDetachedRenderersNow();
+      }
+
+      _renderView->Destroy();
+    }
+    std::ignore = _renderView.release(); // Destroy() deleted it.
+
+    Node::SetRenderer(nullptr);
+
+    // Styles resolved against the view (viewport units, the page zoom) are stale.
+    ScheduleFullStyleRebuild();
+  }
+
+  void Document::UpdateTextRenderer(Text &text, uint32 offsetOfReplacedText,
+                                    uint32 lengthOfReplacedText) noexcept
+  {
+    if (!HasLivingRenderTree())
+    {
+      return;
+    }
+
+    EnsurePendingRenderTreeUpdate().AddText(text, {offsetOfReplacedText, lengthOfReplacedText, null});
+  }
+
+  void Document::UpdateSVGRenderer(SVGElement &element) noexcept
+  {
+    if (!HasLivingRenderTree())
+    {
+      return;
+    }
+
+    EnsurePendingRenderTreeUpdate().AddSVGRendererUpdate(element);
+  }
+
+  void Document::CreateDOMWindow() noexcept
+  {
+    krys_assert(Frame());
+    krys_assert(!_domWindow);
+
+    _domWindow = web::Window::Create(*this);
+    // A document in a browsing context has its window's custom element registry, which is created with it.
+    (void)_domWindow->EnsureCustomElementRegistry();
+  }
+
+  void Document::DidBecomeCurrentDocumentInFrame(web::Frame &frame) noexcept
+  {
+    _frame = CreateWeakPtr(&frame);
+
+    // FIXME: The document loader's writer makes the window as it makes the document, reusing the initial
+    // empty document's (takeDOMWindowFrom).
+    if (!_domWindow)
+    {
+      CreateDOMWindow();
+    }
+
+    if (!HasLivingRenderTree() && View())
+    {
+      CreateRenderTree();
+    }
+
+    // FIXME: Viewport arguments, scheduled task and animation suspension, and quirks, once there are any.
+  }
+
+  void Document::WillBeRemovedFromFrame() noexcept
+  {
+    // FIXME: Unload, page hide and the other steps of unloading the document.
+    StopActiveDOMObjects();
+    // The document gets no more events, and its listeners would keep alive whatever they hold.
+    RemoveAllEventListeners();
+    _selection->WillBeRemovedFromFrame();
+
+    if (HasLivingRenderTree())
+    {
+      DestroyRenderTree();
+    }
+
+    if (auto *frame = Frame())
+    {
+      frame->GetPointerLockController().DocumentDetached(*this);
+    }
+
+    _styleRecalcTimer.Stop();
+
+    if (_timelinesController)
+    {
+      _timelinesController->DetachFromDocument();
+    }
+    _timeline = nullptr;
+
+    CommonTeardown();
+
+    _frame = nullptr;
+  }
+
+  float Document::DeviceScaleFactor() const noexcept
+  {
+    auto *frame = Frame();
+    return frame ? frame->DeviceScaleFactor() : 1.f;
+  }
+
+  bool Document::ShouldScheduleLayout() const noexcept
+  {
+    if (!DocumentElement())
+    {
+      return false;
+    }
+    if (!Is<HTMLHtmlElement>(*DocumentElement()))
+    {
+      return true;
+    }
+    if (!Body())
+    {
+      return false;
+    }
+    if (StyleScope().HasPendingSheetsBeforeBody())
+    {
+      return false;
+    }
+    // (Browsers also wait until the view is visually non-empty; see DIFFERENCES.md.)
+    return true;
+  }
+
+  bool Document::IsLayoutPending() const noexcept
+  {
+    return View() && View()->LayoutContext().IsLayoutPending();
+  }
+
+  void Document::UpdateViewportUnitsOnResize() noexcept
+  {
+    StyleScope().DidChangeViewportSize();
+  }
+
+  bool Document::HitTest(const HitTestRequest &request, HitTestResult &result) noexcept
+  {
+    return HitTest(request, result.GetHitTestLocation(), result);
+  }
+
+  bool Document::HitTest(const HitTestRequest &request, const HitTestLocation &location,
+                         HitTestResult &result) noexcept
+  {
+    Ref protectedThis = ShareRef(*this);
+
+    if (!GetRenderView())
+    {
+      return false;
+    }
+
+    (void)UpdateLayout();
+    if (!GetRenderView())
+    {
+      return false;
+    }
+
+    bool resultLayer = GetRenderView()->Layer()->HitTest(request, location, result);
+
+    // The frame view's scrollbars are not the layer scrollbars tested by
+    // RenderLayerScrollableArea::HitTestOverflowControls, so we need to test them separately here. In case of
+    // using overlay scrollbars, the layer hit test will always work so we need to check the frame view's
+    // scrollbars in that case too.
+    if (!resultLayer || ScrollbarTheme::Theme().UsesOverlayScrollbars())
+    {
+      if (request.AllowsFrameScrollbars())
+      {
+        RefPtr<FrameView> frameView = ShareRefPtr(View());
+        PointI windowPoint = frameView->ContentsToWindow(location.RoundedPoint());
+        if (RefPtr<Scrollbar> frameScrollbar = ShareRefPtr(frameView->ScrollbarAtPoint(windowPoint)))
+        {
+          result.SetScrollbar(krys::move(frameScrollbar));
+          return true;
+        }
+      }
+    }
+    return resultLayer;
+  }
+
+  Document::UpdateLayoutResult Document::UpdateLayout(EnumSet<layout::LayoutOptions> layoutOptions,
+                                                      const Element *context) noexcept
+  {
+    bool oldIgnore = _ignorePendingStylesheets;
+    auto restoreIgnorePendingStylesheets = MakeScopeExit([&] { _ignorePendingStylesheets = oldIgnore; });
+
+    if (layoutOptions.contains(layout::LayoutOptions::IgnorePendingStylesheets))
+    {
+      if (!HaveStylesheetsLoaded())
+      {
+        _ignorePendingStylesheets = true;
+        // Elements left unstyled while a sheet was pending need styles now. Which ones isn't recorded, so
+        // the whole document is rebuilt.
+        if (_hasNodesWithMissingStyle)
+        {
+          ScheduleFullStyleRebuild();
+        }
+      }
+      if (UpdateRelevancyOfContentVisibilityElements(UpdateLayoutIfContentVisibilityChanged::No)
+          == css::DidUpdateAnyContentRelevancy::Yes)
+      {
+        _ignorePendingStylesheets = oldIgnore;
+        return UpdateLayout(layoutOptions, context);
+      }
+    }
+
+    RefPtr<FrameView> frameView = ShareRefPtr(View());
+    if (frameView && frameView->LayoutContext().IsInRenderTreeLayout())
+    {
+      // Layout doesn't nest.
+      krys_debug_assert_msg(false, "layout isn't re-entrant");
+      return UpdateLayoutResult::NoChange;
+    }
+
+    UpdateLayoutResult result = UpdateLayoutResult::NoChange;
+
+    // FIXME: Update the owner document's layout first, once documents can be nested in frames.
+
+    if (UpdateStyleIfNeeded())
+    {
+      result = UpdateLayoutResult::ChangesDone;
+    }
+
+    if (frameView && GetRenderView())
+    {
+      auto &layoutContext = frameView->LayoutContext();
+      auto runForcedLayoutOnSkippedContentIfNeeded = [&]
+      {
+        if (!layoutOptions.ContainsAny({layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
+                                        layout::LayoutOptions::TreatContentVisibilityAutoAsVisible,
+                                        layout::LayoutOptions::TreatRevealedWhenFoundAsVisible}))
+        {
+          return false;
+        }
+
+        if (context
+            && (!context->Renderer() || !context->Renderer()->Style().IsSkippedRootOrSkippedContent()))
+        {
+          return false;
+        }
+
+        auto *rootForLayout = RootForSkippedLayout(context ? *context->Renderer() : *GetRenderView());
+        if (!rootForLayout)
+        {
+          krys_debug_assert_msg(false, "a skipped subtree always has a root");
+          return false;
+        }
+
+        auto markRendererDirtyIfNeeded = [&](auto &renderer)
+        {
+          auto everhadLayoutAndWasSkippedDuringLast =
+            renderer.WasSkippedDuringLastLayoutDueToContentVisibility();
+          // Never had layout or was skipped at the last one (or marked dirty since the last layout, but not
+          // self needs layout which is required to "refresh" stale content).
+          if (!everhadLayoutAndWasSkippedDuringLast || *everhadLayoutAndWasSkippedDuringLast
+              || (renderer.NeedsLayout() && !renderer.SelfNeedsLayout()))
+          {
+            renderer.SetNeedsLayout();
+          }
+          return renderer.NeedsLayout();
+        };
+
+        auto isSkippedContentStale = markRendererDirtyIfNeeded(*rootForLayout);
+        if (layoutOptions.contains(layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible))
+        {
+          for (auto &descendant : DescendantsOfType<RenderObject>(*rootForLayout))
+          {
+            isSkippedContentStale |= markRendererDirtyIfNeeded(descendant);
+          }
+        }
+        else if (layoutOptions.contains(layout::LayoutOptions::TreatContentVisibilityAutoAsVisible)
+                 || layoutOptions.contains(layout::LayoutOptions::TreatRevealedWhenFoundAsVisible))
+        {
+          for (auto &descendant : DescendantsOfType<RenderObject>(*rootForLayout))
+          {
+            auto shouldLayoutSkippedContent =
+              (layoutOptions.contains(layout::LayoutOptions::TreatContentVisibilityAutoAsVisible)
+               && descendant.Style().UsedContentVisibility() == ContentVisibility::Auto)
+              || (layoutOptions.contains(layout::LayoutOptions::TreatRevealedWhenFoundAsVisible)
+                  && descendant.Style().AutoRevealsWhenFound());
+
+            if (shouldLayoutSkippedContent)
+            {
+              isSkippedContentStale |= markRendererDirtyIfNeeded(descendant);
+            }
+          }
+        }
+
+        if (!isSkippedContentStale)
+        {
+          return false;
+        }
+
+        auto overrideTypes = [&]
+        {
+          auto types = EnumSet<ContentVisibilityOverrideScope::OverrideType> {};
+
+          if (layoutOptions.contains(layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible))
+          {
+            types.Add(ContentVisibilityOverrideScope::OverrideType::Hidden);
+          }
+          if (layoutOptions.contains(layout::LayoutOptions::TreatContentVisibilityAutoAsVisible))
+          {
+            types.Add(ContentVisibilityOverrideScope::OverrideType::Auto);
+          }
+          if (layoutOptions.contains(layout::LayoutOptions::TreatRevealedWhenFoundAsVisible))
+          {
+            types.Add(ContentVisibilityOverrideScope::OverrideType::RevealedWhenFound);
+          }
+          return types;
+        };
+        auto contentVisibilityOverrideScope = ContentVisibilityOverrideScope {layoutContext, overrideTypes()};
+        layoutContext.Layout();
+        return true;
+      };
+
+      auto didRunLayout = runForcedLayoutOnSkippedContentIfNeeded();
+      if (!didRunLayout && layoutContext.NeedsLayout())
+      {
+        layoutContext.Layout();
+        didRunLayout = true;
+      }
+
+      result = didRunLayout ? UpdateLayoutResult::ChangesDone : result;
+
+      if (layoutOptions.contains(layout::LayoutOptions::UpdateCompositingLayers)
+          && layoutContext.UpdateCompositingLayersAfterLayoutIfNeeded())
+      {
+        result = UpdateLayoutResult::ChangesDone;
+      }
+    }
+
+    return result;
+  }
+
+  Document::UpdateLayoutResult
+    Document::UpdateLayoutIgnorePendingStylesheets(EnumSet<layout::LayoutOptions> layoutOptions,
+                                                   const Element *context) noexcept
+  {
+    layoutOptions.Add(layout::LayoutOptions::IgnorePendingStylesheets);
+    return UpdateLayout(layoutOptions, context);
+  }
+
+  RefPtr<Element> Document::ScrollingElementForAPI() noexcept
+  {
+    if (InQuirksMode())
+    {
+      UpdateLayoutIgnorePendingStylesheets();
+    }
+    return ScrollingElement();
+  }
+
+  void Document::ConvertAbsoluteToClientQuads(List<QuadF> &quads, const RenderStyle &style) const noexcept
+  {
+    auto *frameView = View();
+    if (!frameView)
+    {
+      return;
+    }
+
+    float inverseFrameScale = frameView->AbsoluteToDocumentScaleFactor(ZoomForClient(style));
+    auto documentToClientOffset = frameView->DocumentToClientOffset();
+
+    for (auto &quad : quads)
+    {
+      if (inverseFrameScale != 1)
+      {
+        quad.Scale(inverseFrameScale);
+      }
+
+      quad.Move(documentToClientOffset);
+    }
+  }
+
+  void Document::ConvertAbsoluteToClientRects(List<RectF> &rects, const RenderStyle &style) const noexcept
+  {
+    auto *frameView = View();
+    if (!frameView)
+    {
+      return;
+    }
+
+    float inverseFrameScale = frameView->AbsoluteToDocumentScaleFactor(ZoomForClient(style));
+    auto documentToClientOffset = frameView->DocumentToClientOffset();
+
+    for (auto &rect : rects)
+    {
+      if (inverseFrameScale != 1)
+      {
+        rect.Scale(inverseFrameScale);
+      }
+
+      rect.Move(documentToClientOffset);
+    }
+  }
+
+  void Document::ConvertAbsoluteToClientRect(RectF &rect, const RenderStyle &style) const noexcept
+  {
+    auto *frameView = View();
+    if (!frameView)
+    {
+      return;
+    }
+
+    rect = frameView->AbsoluteToDocumentRect(rect, ZoomForClient(style));
+    rect = frameView->DocumentToClientRect(rect);
+  }
+
+#pragma endregion
+
+#pragma region Media queries
+
+  css::MediaQueryMatcher &Document::GetMediaQueryMatcher() noexcept
+  {
+    if (!_mediaQueryMatcher)
+    {
+      _mediaQueryMatcher = css::MediaQueryMatcher::Create(*this);
+    }
+    return *_mediaQueryMatcher;
+  }
+
+  void Document::EvaluateMediaQueriesAndReportChanges() noexcept
+  {
+    if (!_mediaQueryMatcher)
+    {
+      return;
+    }
+
+    _mediaQueryMatcher->EvaluateAll();
+  }
+
+#pragma endregion
+
+#pragma region XML Declaration
+
+  ExceptionOr<void> Document::SetXMLVersion(DOMString version) noexcept
+  {
+    if (!xml::XMLDocumentParser::SupportsXMLVersion(version))
+    {
+      return Exception {ExceptionCode::NotSupportedError};
+    }
+
+    _xmlVersion = krys::move(version);
+    return {};
+  }
+
+#pragma endregion
+
+  void Document::DecrementReferencingNodeCount() noexcept
+  {
+    krys_debug_assert(_referencingNodeCount > 0);
+    --_referencingNodeCount;
+    if (!_referencingNodeCount && !GetRefCount())
+    {
+      PrepareToDeleteWithNoRefs();
+      delete this;
+    }
+  }
+
+  const krys::text::ICodec &Document::Encoding() const noexcept
+  {
+    if (_encoding)
+    {
+      return *_encoding;
+    }
+    static const krys::text::ICodec *utf8 = EncodingRegistry().Find(u8"utf-8");
+    krys_debug_assert(utf8);
+    return *utf8;
+  }
+
+  void Document::SetEncoding(const krys::text::ICodec &encoding) noexcept
+  {
+    _encoding = &encoding;
+  }
+
+  RefPtr<Element> Document::ElementForAccessKey(DOMStringView key) noexcept
+  {
+    RefPtr<Element> found;
+    if (key.empty())
+    {
+      return found;
+    }
+    auto lowered = text::ToASCIILower(key);
+    for (auto &node : dom::ComposedTreeDescendants(*this))
+    {
+      auto *element = DynamicDowncast<Element>(node);
+      if (!element)
+      {
+        continue;
+      }
+      auto assigned = element->AssignedAccessKey();
+      if (!assigned.empty() && text::ToASCIILower(DOMStringView(assigned)) == lowered)
+      {
+        found = ShareRefPtr(element);
+      }
+    }
+    return found;
+  }
+
+  void Document::SetVisibilityHiddenDueToDismissal() noexcept
+  {
+    // 1. If document's visibility state equals visibilityState, then return.
+    if (_visibilityHiddenDueToDismissal)
+    {
+      return;
+    }
+    bool wasVisible = VisibilityState() == html::DocumentVisibilityState::Visible;
+
+    // 2. Set document's visibility state to visibilityState.
+    _visibilityHiddenDueToDismissal = true;
+    if (!wasVisible)
+    {
+      return;
+    }
+
+    // 3. (Skipped: there's no performance timeline for a VisibilityStateEntry.)
+    // 4. (Skipped: there's no screen orientation.)
+    // 5. (Skipped: there are no view transitions.)
+    // 6. Run any page visibility change steps which may be defined in other specifications, with visibility
+    //    state and document.
+    //    (None of the specifications Krystal.Web implements defines any.)
+
+    // 7. Fire an event named visibilitychange at document, with its bubbles attribute initialized to true.
+    (void)dom::EventDispatcher::DispatchToTarget(*Event::Create(event_names::VisibilityChange, true, false),
+                                                 this);
+  }
+
+  void Document::VisibilityStateChanged() noexcept
+  {
+    bool pageIsVisible = Frame() && Frame()->IsVisible();
+
+    // https://w3c.github.io/page-visibility/#reacting-to-visibilitychange-changes
+    if (!pageIsVisible)
+    {
+      _deferResizeEventForVisibilityChange = true;
+    }
+
+    html::EventLoop::Current().QueueTask(
+      html::TaskSource::UserInteraction, *this,
+      [protectedThis = ShareRef(*this)]
+      {
+        (void)dom::EventDispatcher::DispatchToTarget(
+          *Event::Create(event_names::VisibilityChange, true, false), protectedThis.get());
+
+        bool pageIsVisible = protectedThis->Frame() && protectedThis->Frame()->IsVisible();
+        if (!pageIsVisible)
+        {
+          return;
+        }
+
+        protectedThis->_deferResizeEventForVisibilityChange = false;
+        if (protectedThis->_needsDOMWindowResizeEvent || protectedThis->_needsVisualViewportResizeEvent)
+        {
+          protectedThis->ScheduleRenderingUpdate(RenderingUpdateStep::Resize);
+        }
+      });
+  }
+
+  const css::ParserContext &Document::CssParserContext() const noexcept
+  {
+    if (_cachedCSSParserContext == nullptr)
+    {
+      _cachedCSSParserContext = CreateUnique<css::ParserContext>(*this, net::Url {}, utf8_stringview {});
+    }
+
+    return *_cachedCSSParserContext;
+  }
+
+  void Document::SetSettings(Ref<Settings> &&settings) noexcept
+  {
+    _settings = krys::move(settings);
+    InvalidateCachedCSSParserContext();
+    _exposedComputedCSSPropertyIds = null;
+    if (_fontSelector)
+    {
+      static_cast<css::CSSFontSelector &>(*_fontSelector).SettingsChanged();
+    }
+    ScheduleFullStyleRebuild();
+  }
+
+  i18n::Locale &Document::GetCachedLocale(utf8_stringview locale) const noexcept
+  {
+    utf8_string localeKey(locale);
+    if (locale.empty() || !GetSettings().LangAttributeAwareFormControlUIEnabled)
+    {
+      localeKey = i18n::DefaultLanguage();
+    }
+    auto [it, isNewEntry] = _localeCache.try_emplace(localeKey);
+    if (isNewEntry)
+    {
+      it->second = i18n::Locale::Create(localeKey);
+    }
+    return *it->second;
+  }
+
+  void Document::InvalidateCachedCSSParserContext() noexcept
+  {
+    _cachedCSSParserContext = nullptr;
+  }
+
+  void Document::DidInsertInDocumentShadowRoot(ShadowRoot &shadowRoot) noexcept
+  {
+    krys_debug_assert(shadowRoot.IsConnected());
+    krys_debug_assert(std::ranges::none_of(_inDocumentShadowRoots, [&](const WeakPtr<ShadowRoot> &root)
+                                           { return root.get() == &shadowRoot; }));
+    _inDocumentShadowRoots.push_back(CreateWeakPtr(&shadowRoot));
+  }
+
+  void Document::DidRemoveInDocumentShadowRoot(ShadowRoot &shadowRoot) noexcept
+  {
+    std::erase_if(_inDocumentShadowRoots,
+                  [&](const WeakPtr<ShadowRoot> &root) { return !root || root.get() == &shadowRoot; });
+  }
+
   Element *Document::CSSTarget() const noexcept
   {
     return _cssTarget.get();
@@ -2617,6 +3941,38 @@ namespace krys::web
       newInvalidation.emplace(*newTarget, css::SelectorPseudoClass::Target, true);
     }
     _cssTarget = CreateWeakPtr(newTarget);
+  }
+
+  Element *Document::FindAnchor(DOMStringView name) const noexcept
+  {
+    if (name.empty())
+    {
+      return nullptr;
+    }
+    if (auto element = const_cast<Document *>(this)->GetElementById(name))
+    {
+      return element.get();
+    }
+    for (auto &node : dom::DescendantRange(const_cast<Document &>(*this)))
+    {
+      auto *anchor = DynamicDowncast<HTMLAnchorElement>(node);
+      if (!anchor)
+      {
+        continue;
+      }
+      auto anchorName = anchor->GetAttribute(u8"name");
+      if (!anchorName)
+      {
+        continue;
+      }
+      // Not in the specification: in quirks mode, names match ASCII case-insensitively, as in Chrome (see
+      // DIFFERENCES.md).
+      if (InQuirksMode() ? text::IsASCIICaselessEqual(DOMStringView(*anchorName), name) : *anchorName == name)
+      {
+        return anchor;
+      }
+    }
+    return nullptr;
   }
 
   void Document::AddTopLayerElement(Element &element) noexcept
@@ -2945,74 +4301,6 @@ namespace krys::web
     }
   }
 
-  HTMLElement *Document::HintStackParent() const noexcept
-  {
-    return _hintStackParent.get();
-  }
-
-  void Document::SetHintStackParent(HTMLElement *element) noexcept
-  {
-    _hintStackParent = CreateWeakPtr(element);
-  }
-
-  namespace
-  {
-    /// @see https://html.spec.whatwg.org/multipage/popover.html#target-popover
-    KRYS_NODISCARD RefPtr<HTMLElement> TargetPopover(HTMLElement &element) noexcept
-    {
-      auto *control = DynamicDowncast<HTMLFormControlElement>(element);
-      // 1. If node is not a button element, then return node's popover target element.
-      auto *button = DynamicDowncast<HTMLButtonElement>(element);
-      if (!button)
-      {
-        return control ? control->PopoverTargetElement() : nullptr;
-      }
-      // 2. If node is disabled, then return null.
-      if (button->IsDisabledFormControl())
-      {
-        return nullptr;
-      }
-      // 3. Let target be the result of running node's get the commandfor-associated element.
-      // 4. If target is null, then return node's popover target element.
-      RefPtr<Element> target = button->CommandForElement();
-      if (!target)
-      {
-        return button->PopoverTargetElement();
-      }
-      // 5. If node has a form owner:
-      if (button->Form())
-      {
-        // 5a. If element is a submit button, then return null.
-        // 5b. If element's type attribute is in the Reset Button state, then return null.
-        // 5c. If element's type attribute is in the Auto state, then return null.
-        // (A button with a command or commandfor attribute and no valid type is in the Auto state, which
-        // behaves as the Button state.)
-        if (button->IsSubmitButton() || button->Type() == u8"reset"
-            || !text::IsASCIICaselessEqual(
-              DOMStringView(button->GetAttribute(u8"type").value_or(DOMString())), u8"button"))
-        {
-          return nullptr;
-        }
-      }
-      // 6. Let command be node's command attribute.
-      // 7. If command is not in the Toggle Popover, Hide Popover, or Show Popover states, then return null.
-      auto command = button->GetCommandType();
-      if (command != dom::CommandType::TogglePopover && command != dom::CommandType::HidePopover
-          && command != dom::CommandType::ShowPopover)
-      {
-        return nullptr;
-      }
-      // 8. If target's popover attribute is in the No Popover state, then return null.
-      auto *popover = DynamicDowncast<HTMLElement>(*target);
-      if (!popover || popover->GetPopoverState() == html::PopoverState::None)
-      {
-        return nullptr;
-      }
-      // 9. Return target.
-      return ShareRefPtr(popover);
-    }
-  }
-
   // https://html.spec.whatwg.org/multipage/popover.html#topmost-clicked-popover
   RefPtr<HTMLElement> Document::TopmostClickedPopover(Node &node) const noexcept
   {
@@ -3104,36 +4392,14 @@ namespace krys::web
     return targetPopover;
   }
 
-  Element *Document::FindAnchor(DOMStringView name) const noexcept
+  HTMLElement *Document::HintStackParent() const noexcept
   {
-    if (name.empty())
-    {
-      return nullptr;
-    }
-    if (auto element = const_cast<Document *>(this)->GetElementById(name))
-    {
-      return element.get();
-    }
-    for (auto &node : dom::DescendantRange(const_cast<Document &>(*this)))
-    {
-      auto *anchor = DynamicDowncast<HTMLAnchorElement>(node);
-      if (!anchor)
-      {
-        continue;
-      }
-      auto anchorName = anchor->GetAttribute(u8"name");
-      if (!anchorName)
-      {
-        continue;
-      }
-      // Not in the specification: in quirks mode, names match ASCII case-insensitively, as in Chrome (see
-      // DIFFERENCES.md).
-      if (InQuirksMode() ? text::IsASCIICaselessEqual(DOMStringView(*anchorName), name) : *anchorName == name)
-      {
-        return anchor;
-      }
-    }
-    return nullptr;
+    return _hintStackParent.get();
+  }
+
+  void Document::SetHintStackParent(HTMLElement *element) noexcept
+  {
+    _hintStackParent = CreateWeakPtr(element);
   }
 
   bool Document::HaveStylesheetsLoaded() const noexcept
@@ -3168,11 +4434,6 @@ namespace krys::web
                                          });
   }
 
-  web::Window *Document::Window() const noexcept
-  {
-    return _domWindow.get();
-  }
-
   bool Document::IsFullyActive() const noexcept
   {
     // A Document d is fully active if d is the active document of a navigable navigable, and either navigable
@@ -3180,319 +4441,9 @@ namespace krys::web
     return _frame && _frame->Document() == this;
   }
 
-  html::DocumentTimerHandle Document::StartTimer(MonotonicTime::duration delay, Func<void()> action) noexcept
+  HighlightRegistry *Document::HighlightRegistryIfExists() const noexcept
   {
-    auto &timer =
-      _timers.emplace_back(AdoptRef(*new html::DocumentTimer(*this, krys::move(action), delay, false)));
-    return html::DocumentTimerHandle(*timer);
-  }
-
-  html::DocumentTimerHandle Document::StartRepeatingTimer(MonotonicTime::duration interval,
-                                                          Func<void()> action) noexcept
-  {
-    auto &timer =
-      _timers.emplace_back(AdoptRef(*new html::DocumentTimer(*this, krys::move(action), interval, true)));
-    return html::DocumentTimerHandle(*timer);
-  }
-
-  void Document::RemoveTimer(html::DocumentTimer &timer) noexcept
-  {
-    std::erase_if(_timers, [&](const Ref<html::DocumentTimer> &each) { return each.get() == &timer; });
-  }
-
-  int32 Document::RequestAnimationFrame(FrameRequestCallback &&callback) noexcept
-  {
-    if (!_animationFrameCallbacks)
-    {
-      _animationFrameCallbacks = CreateUnique<html::AnimationFrameCallbacks>(*this);
-
-      // The page may have suspended its animation frame callbacks before the controller was made.
-      if (!Frame() || Frame()->ScriptedAnimationsSuspended())
-      {
-        _animationFrameCallbacks->Suspend();
-      }
-    }
-    return _animationFrameCallbacks->RegisterCallback(krys::move(callback));
-  }
-
-  void Document::SuspendAnimationFrameCallbacks() noexcept
-  {
-    if (_animationFrameCallbacks)
-    {
-      _animationFrameCallbacks->Suspend();
-    }
-  }
-
-  void Document::ResumeAnimationFrameCallbacks() noexcept
-  {
-    if (_animationFrameCallbacks)
-    {
-      _animationFrameCallbacks->Resume();
-    }
-  }
-
-  void Document::CancelAnimationFrame(int32 id) noexcept
-  {
-    if (_animationFrameCallbacks)
-    {
-      _animationFrameCallbacks->CancelCallback(id);
-    }
-  }
-
-  void Document::RunAnimationFrameCallbacks() noexcept
-  {
-    if (_animationFrameCallbacks && _domWindow)
-    {
-      _animationFrameCallbacks->Run(_domWindow->FrozenNowTimestamp());
-    }
-  }
-
-  void Document::Suspend(dom::ReasonForSuspension reason) noexcept
-  {
-    if (_isSuspended)
-    {
-      return;
-    }
-
-    for (auto &weakElement : List<WeakPtr<Element>>(_documentSuspensionCallbackElements))
-    {
-      if (RefPtr element = ShareRefPtr(weakElement.get()))
-      {
-        element->PrepareForDocumentSuspension();
-      }
-    }
-
-    // The overlay scrollbars stay hidden while the document is suspended.
-    if (RefPtr<FrameView> view = ShareRefPtr(View()))
-    {
-      view->ForEachScrollableArea([](ScrollableArea &area) { area.LockOverlayScrollbarStateToHidden(true); });
-    }
-
-    // FIXME: The composited layers' pending update, once there is one, and media elements' playback, with
-    // media.
-    SuspendScheduledTasks(reason);
-
-    // The frame's timers: the layout, the animations and autoscrolling stop.
-    if (RefPtr<FrameView> view = ShareRefPtr(View()))
-    {
-      view->LayoutContext().UnscheduleLayout();
-      if (_timelinesController)
-      {
-        _timelinesController->SuspendAnimations();
-      }
-      Frame()->GetEventHandler().StopAutoscrollTimer();
-    }
-
-    // Web fonts start no more loads until the document resumes.
-    SuspendFontLoading();
-
-    _isSuspended = true;
-  }
-
-  void Document::Resume(dom::ReasonForSuspension reason) noexcept
-  {
-    if (!_isSuspended)
-    {
-      return;
-    }
-
-    for (auto &weakElement : List<WeakPtr<Element>>(_documentSuspensionCallbackElements))
-    {
-      if (RefPtr element = ShareRefPtr(weakElement.get()))
-      {
-        element->ResumeFromDocumentSuspension();
-      }
-    }
-
-    ResumeScheduledTasks(reason);
-
-    if (RefPtr<FrameView> view = ShareRefPtr(View()))
-    {
-      view->ForEachScrollableArea([](ScrollableArea &area)
-                                  { area.LockOverlayScrollbarStateToHidden(false); });
-    }
-
-    if (_fontLoader)
-    {
-      _fontLoader->ResumeFontLoading();
-    }
-
-    _isSuspended = false;
-  }
-
-  void Document::RegisterForDocumentSuspensionCallbacks(Element &element) noexcept
-  {
-    std::erase_if(_documentSuspensionCallbackElements, [](const auto &weakElement) { return !weakElement; });
-    if (std::ranges::none_of(_documentSuspensionCallbackElements,
-                             [&](const auto &weakElement) { return weakElement.get() == &element; }))
-    {
-      _documentSuspensionCallbackElements.push_back(CreateWeakPtr(&element));
-    }
-  }
-
-  void Document::UnregisterForDocumentSuspensionCallbacks(Element &element) noexcept
-  {
-    std::erase_if(_documentSuspensionCallbackElements,
-                  [&](const auto &weakElement) { return !weakElement || weakElement.get() == &element; });
-  }
-
-  void Document::SuspendScheduledTasks(dom::ReasonForSuspension reason) noexcept
-  {
-    if (_scheduledTasksAreSuspended)
-    {
-      return;
-    }
-
-    if (_animationFrameCallbacks)
-    {
-      _animationFrameCallbacks->Suspend();
-    }
-    SuspendActiveDOMObjects(reason);
-
-    _scheduledTasksAreSuspended = true;
-  }
-
-  void Document::ResumeScheduledTasks(dom::ReasonForSuspension reason) noexcept
-  {
-    if (!_scheduledTasksAreSuspended || _reasonForSuspendingActiveDOMObjects != reason)
-    {
-      return;
-    }
-
-    ResumeActiveDOMObjects(reason);
-    if (_animationFrameCallbacks)
-    {
-      _animationFrameCallbacks->Resume();
-    }
-
-    _scheduledTasksAreSuspended = false;
-  }
-
-  void Document::SuspendActiveDOMObjects(dom::ReasonForSuspension reason) noexcept
-  {
-    if (_activeDOMObjectsAreSuspended)
-    {
-      return;
-    }
-
-    _activeDOMObjectsAreSuspended = true;
-    _reasonForSuspendingActiveDOMObjects = reason;
-    for (auto &timer : _timers)
-    {
-      timer->Suspend();
-    }
-    if (_timelinesController)
-    {
-      _timelinesController->SuspendAnimations();
-    }
-  }
-
-  void Document::ResumeActiveDOMObjects(dom::ReasonForSuspension reason) noexcept
-  {
-    if (_reasonForSuspendingActiveDOMObjects != reason)
-    {
-      return;
-    }
-
-    _activeDOMObjectsAreSuspended = false;
-    for (auto &timer : _timers)
-    {
-      timer->Resume();
-    }
-    // A hidden page's animations stay suspended until it's shown.
-    auto *frame = Frame();
-    if (_timelinesController
-        && !(frame && !frame->IsVisible() && GetSettings().HiddenPageCSSAnimationSuspensionEnabled))
-    {
-      _timelinesController->ResumeAnimations();
-    }
-  }
-
-  void Document::StopActiveDOMObjects() noexcept
-  {
-    _activeDOMObjectsAreStopped = true;
-
-    // Stopping a timer releases its action, which may hold the document's nodes.
-    auto timers = std::exchange(_timers, {});
-    for (auto &timer : timers)
-    {
-      timer->Stop();
-    }
-    _animationFrameCallbacks = nullptr;
-
-    WebAnimation::StopAnimationsOfDocument(*this);
-
-    // Its close watchers are destroyed.
-    if (auto *closeWatcherManager = _domWindow ? _domWindow->CloseWatcherManagerIfExists() : nullptr)
-    {
-      closeWatcherManager->DestroyAll();
-    }
-  }
-
-  web::Window *Document::DefaultView() const noexcept
-  {
-    // If this's browsing context is null, then return null; otherwise its WindowProxy.
-    return Frame() ? _domWindow.get() : nullptr;
-  }
-
-  void Document::DispatchWindowEvent(Event &event) noexcept
-  {
-    if (RefPtr<web::Window> window = _domWindow)
-    {
-      (void)dom::EventDispatcher::DispatchToTarget(event, window.get());
-    }
-  }
-
-  void Document::QueueTaskToDispatchEventOnWindow(html::TaskSource source, Ref<Event> &&event) noexcept
-  {
-    html::EventLoop::Current().QueueTask(source, *this,
-                                         [protectedThis = ShareRef(*this), event = krys::move(event)]
-                                         { protectedThis->DispatchWindowEvent(*event); });
-  }
-
-  void Document::QueueTaskToDispatchEvent(html::TaskSource source, Ref<Event> &&event) noexcept
-  {
-    html::EventLoop::Current().QueueTask(
-      source, *this, [protectedThis = ShareRef(*this), event = krys::move(event)]
-      { (void)dom::EventDispatcher::DispatchToTarget(*event, protectedThis.get()); });
-  }
-
-  void Document::ExitPointerLock() noexcept
-  {
-    RefPtr<web::Frame> frame = ShareRefPtr(Frame());
-    if (!frame)
-    {
-      return;
-    }
-    if (auto *target = frame->GetPointerLockController().GetElement())
-    {
-      if (&target->NodeDocument() != this)
-      {
-        return;
-      }
-    }
-    frame->GetPointerLockController().RequestPointerUnlock();
-  }
-
-  EventTarget *Document::GetParent(Event &event) const noexcept
-  {
-    // A Document's get the parent algorithm, given an event, returns null if event's type attribute value is
-    // "load" or the Document does not have a browsing context; otherwise the Document's relevant global
-    // object.
-    if (event.Type() == event_names::Load || !Frame())
-    {
-      return nullptr;
-    }
-    return _domWindow.get();
-  }
-
-  HighlightRegistry &Document::GetHighlightRegistry() noexcept
-  {
-    if (!_highlightRegistry)
-    {
-      _highlightRegistry = HighlightRegistry::Create(*this);
-    }
-    return *_highlightRegistry;
+    return _highlightRegistry.get();
   }
 
   HighlightRegistry &Document::FragmentHighlightRegistry() noexcept
@@ -3504,11 +4455,6 @@ namespace krys::web
     return *_fragmentHighlightRegistry;
   }
 
-  HighlightRegistry *Document::HighlightRegistryIfExists() const noexcept
-  {
-    return _highlightRegistry.get();
-  }
-
   HighlightRegistry *Document::FragmentHighlightRegistryIfExists() const noexcept
   {
     return _fragmentHighlightRegistry.get();
@@ -3518,33 +4464,6 @@ namespace krys::web
   {
     return (_highlightRegistry && !_highlightRegistry->IsEmpty())
            || (_fragmentHighlightRegistry && !_fragmentHighlightRegistry->IsEmpty());
-  }
-
-  namespace
-  {
-    void CollectHighlightRangesFromRegister(List<WeakPtr<css::HighlightRange>> &highlightRanges,
-                                            const HighlightRegistry &highlightRegistry) noexcept
-    {
-      for (auto &[name, highlight] : highlightRegistry.Map())
-      {
-        for (auto &highlightRange : highlight->HighlightRanges())
-        {
-          // FIXME: Only the live ranges that changed (Range::didChangeForHighlight), once ranges track it.
-          if (!highlightRange->StartPosition().IsNull() && !highlightRange->EndPosition().IsNull()
-              && !highlightRange->Range().IsLiveRange())
-          {
-            continue;
-          }
-
-          auto simpleRange = dom::CreateSimpleRange(highlightRange->Range());
-          if (&simpleRange.StartContainer().TreeScope() != &simpleRange.EndContainer().TreeScope())
-          {
-            continue;
-          }
-          highlightRanges.push_back(CreateWeakPtr(highlightRange.get()));
-        }
-      }
-    }
   }
 
   void Document::UpdateHighlightPositions() noexcept
@@ -3598,17 +4517,6 @@ namespace krys::web
     }
   }
 
-  ExceptionOr<void> Document::SetXMLVersion(DOMString version) noexcept
-  {
-    if (!xml::XMLDocumentParser::SupportsXMLVersion(version))
-    {
-      return Exception {ExceptionCode::NotSupportedError};
-    }
-
-    _xmlVersion = krys::move(version);
-    return {};
-  }
-
   void Document::FinishedParsing() noexcept
   {
     // https://html.spec.whatwg.org/multipage/parsing.html#the-end
@@ -3621,12 +4529,14 @@ namespace krys::web
       // Update the current document readiness to "interactive", then fire DOMContentLoaded at the Document,
       // with its bubbles attribute initialized to true.
       dom::DocumentAlgorithms::UpdateCurrentDocumentReadiness(*this, html::DocumentReadyState::Interactive);
-      if (!_loadTiming.DOMContentLoadedEventStartTime)
+      if (_loadTiming.DOMContentLoadedEventStartTime == 0ms)
       {
-        _loadTiming.DOMContentLoadedEventStartTime = _domWindow ? _domWindow->NowTimestamp() : 0;
+        _loadTiming.DOMContentLoadedEventStartTime =
+          _domWindow ? _domWindow->NowTimestamp() : DOMHighResTimeStamp {};
         auto event = Event::Create(event_names::DOMContentLoaded, true, false);
         (void)dom::EventDispatcher::DispatchToTarget(*event, this);
-        _loadTiming.DOMContentLoadedEventEndTime = _domWindow ? _domWindow->NowTimestamp() : 0;
+        _loadTiming.DOMContentLoadedEventEndTime =
+          _domWindow ? _domWindow->NowTimestamp() : DOMHighResTimeStamp {};
       }
     }
 
@@ -3634,285 +4544,6 @@ namespace krys::web
     {
       frame->Loader().FinishedParsing();
     }
-  }
-
-  void Document::DecrementLoadEventDelayCount() noexcept
-  {
-    krys_debug_assert(_loadEventDelayCount);
-    if (--_loadEventDelayCount)
-    {
-      return;
-    }
-    // The frame checks whether the document has loaded on a later task.
-    html::EventLoop::Current().QueueTask(html::TaskSource::DOMManipulation, *this,
-                                         [protectedThis = ShareRef(*this)]
-                                         {
-                                           if (auto *frame = protectedThis->Frame())
-                                           {
-                                             frame->Loader().CheckCompleted();
-                                           }
-                                         });
-  }
-
-  void Document::ImplicitClose() noexcept
-  {
-    Ref<Document> protectedThis = ShareRef(*this);
-    if (Frame())
-    {
-      if (auto *svgExtensions = SVGExtensionsIfExists())
-      {
-        svgExtensions->DispatchLoadEventToOutermostSVGElements();
-      }
-    }
-
-    DispatchWindowLoadEvent();
-    DispatchPageshowEvent(false);
-
-    // A load or pageshow listener may have removed the frame.
-    if (!Frame())
-    {
-      return;
-    }
-
-    // The icons, as the load event's handlers left them.
-    if (auto *documentLoader = Frame()->Loader().GetDocumentLoader())
-    {
-      documentLoader->StartIconLoading();
-    }
-    if (!Frame())
-    {
-      return;
-    }
-
-    UpdateStyleIfNeeded();
-
-    // The view is laid out after loading if it's empty or out of date.
-    RefPtr<FrameView> view = ShareRefPtr(View());
-    if (view && GetRenderView() && (!GetRenderView()->FirstChild() || GetRenderView()->NeedsLayout()))
-    {
-      view->LayoutContext().Layout();
-      (void)view->LayoutContext().UpdateCompositingLayersAfterLayoutIfNeeded();
-    }
-
-    if (auto *svgExtensions = SVGExtensionsIfExists())
-    {
-      svgExtensions->StartAnimations();
-    }
-
-    if (Frame() && HasLivingRenderTree() && AXObjectCache::AccessibilityEnabled())
-    {
-      if (auto *cache = AxObjectCache())
-      {
-        cache->OnDocumentLoaded();
-      }
-    }
-  }
-
-  void Document::IconLinksMayHaveChanged() noexcept
-  {
-    if (!_loadEventFinished || !Frame())
-    {
-      return;
-    }
-    if (RefPtr<DocumentLoader> documentLoader = ShareRefPtr(Frame()->Loader().GetDocumentLoader()))
-    {
-      documentLoader->StartIconLoading();
-    }
-  }
-
-  void Document::DispatchWindowLoadEvent() noexcept
-  {
-    RefPtr<web::Window> window = _domWindow;
-    if (!window)
-    {
-      return;
-    }
-
-    // Fire an event named load at window, with legacy target override flag set.
-    if (!_loadTiming.LoadEventStartTime)
-    {
-      _loadTiming.LoadEventStartTime = window->NowTimestamp();
-    }
-    (void)dom::EventDispatcher::FireEvent<Event>(event_names::Load, *window, {}, true);
-    if (!_loadTiming.LoadEventEndTime)
-    {
-      _loadTiming.LoadEventEndTime = window->NowTimestamp();
-    }
-    _loadEventFinished = true;
-    GetCachedResourceLoader().DocumentDidFinishLoadEvent();
-  }
-
-  void Document::ProcessMetaHttpEquiv(DOMStringView equiv, DOMStringView content) noexcept
-  {
-    if (text::IsASCIICaselessEqual(equiv, u8"content-language"))
-    {
-      // https://html.spec.whatwg.org/multipage/semantics.html#pragma-set-default-language
-      // 1. If the meta element has no content attribute, then return.
-      // 2. If the element's content attribute contains a U+002C COMMA character (,), then return.
-      if (content.contains(u8','))
-      {
-        return;
-      }
-
-      // 3. Let input be the value of the element's content attribute.
-      // 4. Let position point at the first character of input.
-      // 5. Skip ASCII whitespace within input given position.
-      size_t start = 0;
-      while (start < content.size() && text::IsASCIIWhitespace(content[start]))
-      {
-        ++start;
-      }
-
-      // 6. Collect a sequence of code points that are not ASCII whitespace from input given position.
-      // 7. Let candidate be the string that resulted from the previous step.
-      size_t end = start;
-      while (end < content.size() && !text::IsASCIIWhitespace(content[end]))
-      {
-        ++end;
-      }
-
-      // 8. If candidate is the empty string, return.
-      // 9. Set the pragma-set default language to candidate.
-      if (end > start)
-      {
-        SetContentLanguage(DOMString(content.substr(start, end - start)));
-      }
-      return;
-    }
-
-    if (text::IsASCIICaselessEqual(equiv, u8"default-style"))
-    {
-      // https://html.spec.whatwg.org/multipage/semantics.html#attr-meta-http-equiv-default-style
-      // 1. If the meta element has no content attribute, or if that attribute's value is the empty string,
-      //    then return.
-      // 2. Change the preferred CSS style sheet set name with the name being the value of the element's
-      //    content attribute.
-      if (!content.empty())
-      {
-        StyleScope().SetPreferredStylesheetSetName(DOMString(content));
-      }
-      return;
-    }
-
-    // Refresh is ignored, as Krystal.Web doesn't navigate by itself; so are Content-Security-Policy (there's no
-    // security policy), Set-Cookie (obsolete), X-UA-Compatible and Content-Type (the parser reads the
-    // charset).
-  }
-
-  void Document::SetContentLanguage(DOMString language) noexcept
-  {
-    if (_contentLanguage == language)
-    {
-      return;
-    }
-    _contentLanguage = krys::move(language);
-
-    // Recalculate style so language is used when selecting the initial font, and :lang() matches.
-    StyleScope().DidChangeStyleSheetEnvironment();
-  }
-
-  void Document::DispatchPagehideEvent(bool persisted) noexcept
-  {
-    // If the document's page showing is true: set it to false, and fire a page transition event named
-    // pagehide at its relevant global object with persisted.
-    if (!_pageShowing)
-    {
-      return;
-    }
-    _pageShowing = false;
-    if (RefPtr<web::Window> window = _domWindow)
-    {
-      auto event = PageTransitionEvent::Create(event_names::PageHide, persisted);
-      (void)dom::EventDispatcher::DispatchToTarget(*event, window.get(), true);
-    }
-  }
-
-  void Document::DispatchPageshowEvent(bool persisted) noexcept
-  {
-    // If the Document's page showing is false, then set it to true and fire a page transition event named
-    // pageshow at the window with false.
-    if (_pageShowing)
-    {
-      return;
-    }
-    _pageShowing = true;
-    if (RefPtr<web::Window> window = _domWindow)
-    {
-      auto event = PageTransitionEvent::Create(event_names::PageShow, persisted);
-      (void)dom::EventDispatcher::DispatchToTarget(*event, window.get(), true);
-    }
-  }
-
-  void Document::SetSequentialFocusNavigationStartingPoint(Node *node) noexcept
-  {
-    _sequentialFocusNavigationStartingPointPosition = dom::SequentialFocusNavigationStartingPointPosition::At;
-    // Setting the starting point to the document or its document element means navigation starts from the
-    // start of the document.
-    if (!node || node == this || node == dom::TreeQueries::DocumentElement(*this))
-    {
-      _sequentialFocusNavigationStartingPoint = nullptr;
-      return;
-    }
-    _sequentialFocusNavigationStartingPoint = ShareRefPtr(node);
-  }
-
-  void Document::SetFocusedAndActive(bool flag) noexcept
-  {
-    if (_isFocusedAndActive == flag)
-    {
-      return;
-    }
-    _isFocusedAndActive = flag;
-
-    _selection->SetFocused(flag);
-
-    // `:focus`, `:focus-visible` and `:focus-within` check whether the document is focused and active, so the
-    // elements they may match restyle.
-    _userActionElements->ForEachFocusedOrFocusWithinElement([](Element &element)
-                                                            { element.InvalidateStyleForSubtree(); });
-  }
-
-#pragma endregion
-
-  void Document::SetSettings(Ref<Settings> &&settings) noexcept
-  {
-    _settings = krys::move(settings);
-    InvalidateCachedCSSParserContext();
-    _exposedComputedCSSPropertyIds = null;
-    if (_fontSelector)
-    {
-      static_cast<css::CSSFontSelector &>(*_fontSelector).SettingsChanged();
-    }
-    ScheduleFullStyleRebuild();
-  }
-
-  i18n::Locale &Document::GetCachedLocale(utf8_stringview locale) const noexcept
-  {
-    utf8_string localeKey(locale);
-    if (locale.empty() || !GetSettings().LangAttributeAwareFormControlUIEnabled)
-    {
-      localeKey = i18n::DefaultLanguage();
-    }
-    auto [it, isNewEntry] = _localeCache.try_emplace(localeKey);
-    if (isNewEntry)
-    {
-      it->second = i18n::Locale::Create(localeKey);
-    }
-    return *it->second;
-  }
-
-  void Document::DidInsertInDocumentShadowRoot(ShadowRoot &shadowRoot) noexcept
-  {
-    krys_debug_assert(shadowRoot.IsConnected());
-    krys_debug_assert(std::ranges::none_of(_inDocumentShadowRoots, [&](const WeakPtr<ShadowRoot> &root)
-                                           { return root.get() == &shadowRoot; }));
-    _inDocumentShadowRoots.push_back(CreateWeakPtr(&shadowRoot));
-  }
-
-  void Document::DidRemoveInDocumentShadowRoot(ShadowRoot &shadowRoot) noexcept
-  {
-    std::erase_if(_inDocumentShadowRoots,
-                  [&](const WeakPtr<ShadowRoot> &root) { return !root || root.get() == &shadowRoot; });
   }
 
   const RenderStyle *Document::InitialContainingBlockStyle() const noexcept
@@ -3935,931 +4566,6 @@ namespace krys::web
       return *_renderViewStyle;
     }
     return *InitialContainingBlockStyle();
-  }
-
-  web::Frame *Document::Frame() const noexcept
-  {
-    return _frame.get();
-  }
-
-  FrameView *Document::View() const noexcept
-  {
-    return _frame ? _frame->View() : nullptr;
-  }
-
-  void Document::CreateRenderTree() noexcept
-  {
-    krys_debug_assert(!GetRenderView());
-    krys_debug_assert(View());
-
-    // The document may have been styled without a render view; the rebuild gives the new one its style.
-    _initialContainingBlockStyle = nullptr;
-
-    // The view gets a blank style here; the rebuild below gives it the document's.
-    _renderView = CreateRenderer<web::RenderView>(*this, RenderStyle::Create());
-    Node::SetRenderer(_renderView.get());
-
-    _renderView->SetIsInWindow(true);
-
-    ResolveStyle(ResolveStyleType::Rebuild);
-  }
-
-  AXObjectCache *Document::AxObjectCache() noexcept
-  {
-    if (!AXObjectCache::AccessibilityEnabled())
-    {
-      return nullptr;
-    }
-    if (!_axObjectCache)
-    {
-      if (!Frame())
-      {
-        return nullptr;
-      }
-      _axObjectCache = CreateUnique<AXObjectCache>(*this);
-    }
-    return _axObjectCache.get();
-  }
-
-  void Document::ClearAXObjectCache() noexcept
-  {
-    // The member is cleared before the cache is destroyed, since destroying it can ask for it.
-    auto cache = krys::move(_axObjectCache);
-  }
-
-  void Document::DestroyRenderTree() noexcept
-  {
-    krys_debug_assert(HasLivingRenderTree());
-
-    SetForScope change(_renderTreeBeingDestroyed, true);
-
-    ClearAXObjectCache();
-    // FIXME: Telling the view the render tree is going (willDestroyRenderTree), once it has anything to do.
-
-    // documentWillBecomeInactive
-    if (auto *frameView = View())
-    {
-      frameView->SetIsInWindow(false);
-    }
-
-    _pendingRenderTreeUpdate = nullptr;
-    _initialContainingBlockStyle = nullptr;
-
-    if (auto documentElement = DocumentElement())
-    {
-      RenderTreeUpdater::TearDownRenderers(*documentElement);
-    }
-
-    // The view stays set while it's destroyed, as renderers find it through the document.
-    {
-      RenderTreeBuilder builder(*_renderView);
-      // Anything the teardown missed goes with the view (none does in the tests).
-      while (_renderView->FirstChild())
-      {
-        builder.Destroy(*_renderView->FirstChild());
-      }
-
-      if (auto *view = View())
-      {
-        view->LayoutContext().DeleteDetachedRenderersNow();
-      }
-
-      _renderView->Destroy();
-    }
-    std::ignore = _renderView.release(); // Destroy() deleted it.
-
-    Node::SetRenderer(nullptr);
-
-    // Styles resolved against the view (viewport units, the page zoom) are stale.
-    ScheduleFullStyleRebuild();
-  }
-
-  void Document::CreateDOMWindow() noexcept
-  {
-    krys_assert(Frame());
-    krys_assert(!_domWindow);
-
-    _domWindow = web::Window::Create(*this);
-    // A document in a browsing context has its window's custom element registry, which is created with it.
-    (void)_domWindow->EnsureCustomElementRegistry();
-  }
-
-  void Document::DidBecomeCurrentDocumentInFrame(web::Frame &frame) noexcept
-  {
-    _frame = CreateWeakPtr(&frame);
-
-    // FIXME: The document loader's writer makes the window as it makes the document, reusing the initial
-    // empty document's (takeDOMWindowFrom).
-    if (!_domWindow)
-    {
-      CreateDOMWindow();
-    }
-
-    if (!HasLivingRenderTree() && View())
-    {
-      CreateRenderTree();
-    }
-
-    // FIXME: Viewport arguments, scheduled task and animation suspension, and quirks, once there are any.
-  }
-
-  void Document::WillBeRemovedFromFrame() noexcept
-  {
-    // FIXME: Unload, page hide and the other steps of unloading the document.
-    StopActiveDOMObjects();
-    // The document gets no more events, and its listeners would keep alive whatever they hold.
-    RemoveAllEventListeners();
-    _selection->WillBeRemovedFromFrame();
-
-    if (HasLivingRenderTree())
-    {
-      DestroyRenderTree();
-    }
-
-    if (auto *frame = Frame())
-    {
-      frame->GetPointerLockController().DocumentDetached(*this);
-    }
-
-    _styleRecalcTimer.Stop();
-
-    if (_timelinesController)
-    {
-      _timelinesController->DetachFromDocument();
-    }
-    _timeline = nullptr;
-
-    CommonTeardown();
-
-    _frame = nullptr;
-  }
-
-  void Document::RemoveAllEventListeners() noexcept
-  {
-    if (auto *window = Window())
-    {
-      dom::EventTargetAlgorithms::RemoveAllEventListeners(*window);
-    }
-    for (Node *node = this; node; node = dom::TreeQueries::NextShadowIncluding(*node))
-    {
-      dom::EventTargetAlgorithms::RemoveAllEventListeners(*node);
-    }
-  }
-
-  void Document::CommonTeardown() noexcept
-  {
-    if (auto *svgExtensions = SVGExtensionsIfExists())
-    {
-      svgExtensions->PauseAnimations();
-    }
-
-    // FIXME: The rest of the teardown shared by destruction and the last reference going, once there's any.
-    auto intersectionObservers = _intersectionObservers;
-    for (auto &weakIntersectionObserver : intersectionObservers)
-    {
-      if (RefPtr<IntersectionObserver> intersectionObserver = ShareRefPtr(weakIntersectionObserver.get()))
-      {
-        intersectionObserver->Disconnect();
-      }
-    }
-
-    auto resizeObservers = _resizeObservers;
-    for (auto &weakResizeObserver : resizeObservers)
-    {
-      if (RefPtr<ResizeObserver> resizeObserver = ShareRefPtr(weakResizeObserver.get()))
-      {
-        resizeObserver->Disconnect();
-      }
-    }
-  }
-
-  DocumentTimeline &Document::Timeline() noexcept
-  {
-    if (!_timeline)
-    {
-      _timeline = DocumentTimeline::Create(*this);
-    }
-    return *_timeline;
-  }
-
-  DocumentTimeline *Document::ExistingTimeline() const noexcept
-  {
-    return _timeline.get();
-  }
-
-  List<RefPtr<WebAnimation>> Document::GetAnimations() noexcept
-  {
-    return MatchingAnimations([](Element &target) -> bool
-                              { return !dom::TreeQueries::ContainingShadowRoot(target); });
-  }
-
-  List<RefPtr<WebAnimation>>
-    Document::MatchingAnimations(KRYS_NOESCAPE const Func<bool(Element &)> &function) noexcept
-  {
-    // For the list of animations to be current, we need to account for any pending CSS changes, such as
-    // updates to CSS Animations and CSS Transitions. This requires updating layout as well since resolving
-    // layout-dependent media queries could yield animations.
-    (void)UpdateStyleIfNeeded();
-
-    List<RefPtr<WebAnimation>> animations;
-
-    auto effectCanBeListed = [&](AnimationEffect *effect)
-    {
-      if (auto *keyframeEffect = DynamicDowncast<KeyframeEffect>(effect))
-      {
-        RefPtr target = ShareRefPtr(keyframeEffect->Target());
-        return target && target->IsConnected() && &target->NodeDocument() == this && function(*target);
-      }
-
-      return false;
-    };
-
-    for (auto *animation : WebAnimation::Instances())
-    {
-      if (animation->IsRelevant() && effectCanBeListed(animation->Effect()))
-      {
-        animations.push_back(ShareRefPtr(animation));
-      }
-    }
-
-    std::ranges::stable_sort(animations, [](const auto &lhs, const auto &rhs)
-                             { return CompareAnimationsByCompositeOrder(*lhs, *rhs); });
-
-    return animations;
-  }
-
-  AnimationTimelinesController &Document::EnsureTimelinesController() noexcept
-  {
-    if (!_timelinesController)
-    {
-      _timelinesController = CreateUnique<AnimationTimelinesController>(*this);
-    }
-    return *_timelinesController;
-  }
-
-  StyleOriginatedTimelinesController &Document::EnsureStyleOriginatedTimelinesController() noexcept
-  {
-    if (!_styleOriginatedTimelinesController)
-    {
-      _styleOriginatedTimelinesController = CreateUnique<StyleOriginatedTimelinesController>();
-    }
-    return *_styleOriginatedTimelinesController;
-  }
-
-  void Document::KeyframesRuleDidChange(const CSSOMString &name) noexcept
-  {
-    for (auto *animation : WebAnimation::Instances())
-    {
-      auto *cssAnimation = DynamicDowncast<CSSAnimation>(animation);
-      if (!cssAnimation || !cssAnimation->IsRelevant())
-      {
-        continue;
-      }
-
-      if (cssAnimation->AnimationName().View() != name)
-      {
-        continue;
-      }
-
-      auto owningElement = cssAnimation->OwningElement();
-      if (!owningElement || !owningElement->Element.IsConnected()
-          || &owningElement->Element.NodeDocument() != this)
-      {
-        continue;
-      }
-
-      cssAnimation->KeyframesRuleDidChange();
-    }
-  }
-
-  void Document::AddListenerTypeIfNeeded(const DOMStringAtom &type) noexcept
-  {
-    if (type == event_names::AnimationIteration)
-    {
-      _hasAnimationIterationListener = true;
-    }
-    else if (type == event_names::PointerMove)
-    {
-      _hasPointerMoveListener = true;
-    }
-    else if (type == event_names::PointerRawUpdate)
-    {
-      _hasPointerRawUpdateListener = true;
-    }
-
-    // Touches dispatch pointer events as well as touch events.
-    if (type == event_names::TouchStart || type == event_names::TouchMove || type == event_names::TouchEnd
-        || type == event_names::TouchCancel || type == event_names::PointerDown
-        || type == event_names::PointerUp || type == event_names::PointerMove
-        || type == event_names::PointerRawUpdate || type == event_names::PointerCancel
-        || type == event_names::PointerOver || type == event_names::PointerOut
-        || type == event_names::PointerEnter || type == event_names::PointerLeave
-        || type == event_names::GotPointerCapture || type == event_names::LostPointerCapture)
-    {
-      _hasTouchRelatedListener = true;
-    }
-  }
-
-  void Document::UpdateAnimationsAndSendEvents() noexcept
-  {
-    if (auto *svgExtensions = SVGExtensionsIfExists())
-    {
-      svgExtensions->ServiceAnimations();
-    }
-
-    auto *window = Window();
-    if (!window)
-    {
-      return;
-    }
-
-    if (auto *timelinesController = TimelinesController())
-    {
-      timelinesController->UpdateAnimationsAndSendEvents(
-        Seconds {std::chrono::duration<double, std::milli>(window->FrozenNowTimestamp())});
-    }
-  }
-
-  void Document::RunPostRenderingUpdateAnimationTasks() noexcept
-  {
-    if (auto *timelinesController = TimelinesController())
-    {
-      timelinesController->RunPostRenderingUpdateTasks();
-    }
-  }
-
-  float Document::DeviceScaleFactor() const noexcept
-  {
-    auto *frame = Frame();
-    return frame ? frame->DeviceScaleFactor() : 1.f;
-  }
-
-  bool Document::ShouldScheduleLayout() const noexcept
-  {
-    if (!DocumentElement())
-    {
-      return false;
-    }
-    if (!Is<HTMLHtmlElement>(*DocumentElement()))
-    {
-      return true;
-    }
-    if (!Body())
-    {
-      return false;
-    }
-    if (StyleScope().HasPendingSheetsBeforeBody())
-    {
-      return false;
-    }
-    // (Browsers also wait until the view is visually non-empty; see DIFFERENCES.md.)
-    return true;
-  }
-
-  bool Document::IsLayoutPending() const noexcept
-  {
-    return View() && View()->LayoutContext().IsLayoutPending();
-  }
-
-  void Document::UpdateViewportUnitsOnResize() noexcept
-  {
-    StyleScope().DidChangeViewportSize();
-  }
-
-  Document::UpdateLayoutResult
-    Document::UpdateLayoutIgnorePendingStylesheets(EnumSet<layout::LayoutOptions> layoutOptions,
-                                                   const Element *context) noexcept
-  {
-    layoutOptions.Add(layout::LayoutOptions::IgnorePendingStylesheets);
-    return UpdateLayout(layoutOptions, context);
-  }
-
-  namespace
-  {
-    KRYS_NODISCARD RenderElement *RootForSkippedLayout(RenderElement &rootCandidate) noexcept
-    {
-      auto skippedSubtreeRoot = [&](auto &skippedRootOrSkippedContent) -> RenderElement *
-      {
-        if (auto *renderBox = DynamicDowncast<RenderBox>(skippedRootOrSkippedContent);
-            renderBox && IsSkippedContentRoot(*renderBox))
-        {
-          return renderBox;
-        }
-        for (auto *ancestor = skippedRootOrSkippedContent.ContainingBlock(); ancestor;
-             ancestor = ancestor->ContainingBlock())
-        {
-          if (IsSkippedContentRoot(*ancestor))
-          {
-            return ancestor;
-          }
-        }
-        return &skippedRootOrSkippedContent.View();
-      };
-      return skippedSubtreeRoot(rootCandidate);
-    }
-  }
-
-  Document::UpdateLayoutResult Document::UpdateLayout(EnumSet<layout::LayoutOptions> layoutOptions,
-                                                      const Element *context) noexcept
-  {
-    bool oldIgnore = _ignorePendingStylesheets;
-    auto restoreIgnorePendingStylesheets = MakeScopeExit([&] { _ignorePendingStylesheets = oldIgnore; });
-
-    if (layoutOptions.contains(layout::LayoutOptions::IgnorePendingStylesheets))
-    {
-      if (!HaveStylesheetsLoaded())
-      {
-        _ignorePendingStylesheets = true;
-        // Elements left unstyled while a sheet was pending need styles now. Which ones isn't recorded, so
-        // the whole document is rebuilt.
-        if (_hasNodesWithMissingStyle)
-        {
-          ScheduleFullStyleRebuild();
-        }
-      }
-      if (UpdateRelevancyOfContentVisibilityElements(UpdateLayoutIfContentVisibilityChanged::No)
-          == css::DidUpdateAnyContentRelevancy::Yes)
-      {
-        _ignorePendingStylesheets = oldIgnore;
-        return UpdateLayout(layoutOptions, context);
-      }
-    }
-
-    RefPtr<FrameView> frameView = ShareRefPtr(View());
-    if (frameView && frameView->LayoutContext().IsInRenderTreeLayout())
-    {
-      // Layout doesn't nest.
-      krys_debug_assert_msg(false, "layout isn't re-entrant");
-      return UpdateLayoutResult::NoChange;
-    }
-
-    UpdateLayoutResult result = UpdateLayoutResult::NoChange;
-
-    // FIXME: Update the owner document's layout first, once documents can be nested in frames.
-
-    if (UpdateStyleIfNeeded())
-    {
-      result = UpdateLayoutResult::ChangesDone;
-    }
-
-    if (frameView && GetRenderView())
-    {
-      auto &layoutContext = frameView->LayoutContext();
-      auto runForcedLayoutOnSkippedContentIfNeeded = [&]
-      {
-        if (!layoutOptions.ContainsAny({layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
-                                        layout::LayoutOptions::TreatContentVisibilityAutoAsVisible,
-                                        layout::LayoutOptions::TreatRevealedWhenFoundAsVisible}))
-        {
-          return false;
-        }
-
-        if (context
-            && (!context->Renderer() || !context->Renderer()->Style().IsSkippedRootOrSkippedContent()))
-        {
-          return false;
-        }
-
-        auto *rootForLayout = RootForSkippedLayout(context ? *context->Renderer() : *GetRenderView());
-        if (!rootForLayout)
-        {
-          krys_debug_assert_msg(false, "a skipped subtree always has a root");
-          return false;
-        }
-
-        auto markRendererDirtyIfNeeded = [&](auto &renderer)
-        {
-          auto everhadLayoutAndWasSkippedDuringLast =
-            renderer.WasSkippedDuringLastLayoutDueToContentVisibility();
-          // Never had layout or was skipped at the last one (or marked dirty since the last layout, but not
-          // self needs layout which is required to "refresh" stale content).
-          if (!everhadLayoutAndWasSkippedDuringLast || *everhadLayoutAndWasSkippedDuringLast
-              || (renderer.NeedsLayout() && !renderer.SelfNeedsLayout()))
-          {
-            renderer.SetNeedsLayout();
-          }
-          return renderer.NeedsLayout();
-        };
-
-        auto isSkippedContentStale = markRendererDirtyIfNeeded(*rootForLayout);
-        if (layoutOptions.contains(layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible))
-        {
-          for (auto &descendant : DescendantsOfType<RenderObject>(*rootForLayout))
-          {
-            isSkippedContentStale |= markRendererDirtyIfNeeded(descendant);
-          }
-        }
-        else if (layoutOptions.contains(layout::LayoutOptions::TreatContentVisibilityAutoAsVisible)
-                 || layoutOptions.contains(layout::LayoutOptions::TreatRevealedWhenFoundAsVisible))
-        {
-          for (auto &descendant : DescendantsOfType<RenderObject>(*rootForLayout))
-          {
-            auto shouldLayoutSkippedContent =
-              (layoutOptions.contains(layout::LayoutOptions::TreatContentVisibilityAutoAsVisible)
-               && descendant.Style().UsedContentVisibility() == ContentVisibility::Auto)
-              || (layoutOptions.contains(layout::LayoutOptions::TreatRevealedWhenFoundAsVisible)
-                  && descendant.Style().AutoRevealsWhenFound());
-
-            if (shouldLayoutSkippedContent)
-            {
-              isSkippedContentStale |= markRendererDirtyIfNeeded(descendant);
-            }
-          }
-        }
-
-        if (!isSkippedContentStale)
-        {
-          return false;
-        }
-
-        auto overrideTypes = [&]
-        {
-          auto types = EnumSet<ContentVisibilityOverrideScope::OverrideType> {};
-
-          if (layoutOptions.contains(layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible))
-          {
-            types.Add(ContentVisibilityOverrideScope::OverrideType::Hidden);
-          }
-          if (layoutOptions.contains(layout::LayoutOptions::TreatContentVisibilityAutoAsVisible))
-          {
-            types.Add(ContentVisibilityOverrideScope::OverrideType::Auto);
-          }
-          if (layoutOptions.contains(layout::LayoutOptions::TreatRevealedWhenFoundAsVisible))
-          {
-            types.Add(ContentVisibilityOverrideScope::OverrideType::RevealedWhenFound);
-          }
-          return types;
-        };
-        auto contentVisibilityOverrideScope = ContentVisibilityOverrideScope {layoutContext, overrideTypes()};
-        layoutContext.Layout();
-        return true;
-      };
-
-      auto didRunLayout = runForcedLayoutOnSkippedContentIfNeeded();
-      if (!didRunLayout && layoutContext.NeedsLayout())
-      {
-        layoutContext.Layout();
-        didRunLayout = true;
-      }
-
-      result = didRunLayout ? UpdateLayoutResult::ChangesDone : result;
-
-      if (layoutOptions.contains(layout::LayoutOptions::UpdateCompositingLayers)
-          && layoutContext.UpdateCompositingLayersAfterLayoutIfNeeded())
-      {
-        result = UpdateLayoutResult::ChangesDone;
-      }
-    }
-
-    return result;
-  }
-
-  css::CSSFontSelector *Document::FontSelectorIfExists() const noexcept
-  {
-    return static_cast<css::CSSFontSelector *>(_fontSelector.get());
-  }
-
-  css::DocumentFontLoader &Document::GetFontLoader() const noexcept
-  {
-    if (!_fontLoader)
-    {
-      _fontLoader =
-        UniquePtr<css::DocumentFontLoader>(new css::DocumentFontLoader(const_cast<Document &>(*this)));
-      // A loader made while the document is suspended waits for it to resume too.
-      if (_isSuspended)
-      {
-        _fontLoader->SuspendFontLoading();
-      }
-    }
-    return *_fontLoader;
-  }
-
-  RefPtr<FontLoadRequest> Document::GetFontLoadRequest(utf8_stringview url,
-                                                       bool isInitiatingElementInUserAgentShadowTree) noexcept
-  {
-    CachedResourceHandle<CachedFont> cachedFont =
-      GetFontLoader().GetCachedFont(CompleteUrl(url), isInitiatingElementInUserAgentShadowTree);
-    if (!cachedFont)
-    {
-      return nullptr;
-    }
-    return CachedFontLoadRequest::Create(*cachedFont);
-  }
-
-  void Document::BeginLoadingFontSoon(FontLoadRequest &request) noexcept
-  {
-    CachedResourceHandle<CachedFont> font = &Downcast<CachedFontLoadRequest>(request).GetCachedFont();
-    GetFontLoader().BeginLoadingFontSoon(*font);
-  }
-
-  void Document::SuspendFontLoading() noexcept
-  {
-    if (_fontLoader)
-    {
-      _fontLoader->SuspendFontLoading();
-    }
-  }
-
-  css::CSSFontSelector &Document::GetFontSelector() const noexcept
-  {
-    if (!_fontSelector)
-    {
-      auto &document = const_cast<Document &>(*this);
-      _fontSelector = css::CSSFontSelector::Create(document);
-      _fontSelector->RegisterForInvalidationCallbacks(document);
-    }
-    return static_cast<css::CSSFontSelector &>(*_fontSelector);
-  }
-
-  void Document::FontsNeedUpdate(FontSelector &) noexcept
-  {
-    InvalidateMatchedPropertiesCacheAndForceStyleRecalc();
-  }
-
-  void Document::InvalidateMatchedPropertiesCacheAndForceStyleRecalc() noexcept
-  {
-    StyleScope().InvalidateMatchedDeclarationsCache();
-
-    ScheduleFullStyleRebuild();
-  }
-
-  RefPtr<Element> Document::ElementForAccessKey(DOMStringView key) noexcept
-  {
-    RefPtr<Element> found;
-    if (key.empty())
-    {
-      return found;
-    }
-    auto lowered = text::ToASCIILower(key);
-    for (auto &node : dom::ComposedTreeDescendants(*this))
-    {
-      auto *element = DynamicDowncast<Element>(node);
-      if (!element)
-      {
-        continue;
-      }
-      auto assigned = element->AssignedAccessKey();
-      if (!assigned.empty() && text::ToASCIILower(DOMStringView(assigned)) == lowered)
-      {
-        found = ShareRefPtr(element);
-      }
-    }
-    return found;
-  }
-
-  DOMString Document::DesignMode() const noexcept
-  {
-    return InDesignMode() ? u8"on" : u8"off";
-  }
-
-  void Document::DesignMode(DOMStringView value) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-
-    // 1. Let value be the given value, converted to ASCII lowercase.
-    auto lowered = text::ToASCIILower(value);
-
-    // 2. If value is "on" and this's design mode enabled is false:
-    if (lowered == u8"on" && !_designModeEnabled)
-    {
-      // 2.1. Set this's design mode enabled to true.
-      _designModeEnabled = true;
-      ScheduleFullStyleRebuild();
-      if (auto *cache = ExistingAXObjectCache())
-      {
-        cache->HandlePageEditabilityChanged();
-      }
-
-      // NOTE: only a document in a frame has a selection and a focused area.
-      if (Frame())
-      {
-        // 2.2. Reset this's active range's start and end boundary points to be at the start of this.
-        // NOTE: that's a caret at the first place one can go, which needs the document's boxes.
-        (void)UpdateLayout();
-        Selection().SetSelection(
-          VisibleSelection(FirstPositionInOrBeforeNode(this), VisibleSelection::DefaultAffinity));
-
-        // 2.3. Run the focusing steps for this's document element, if non-null.
-        if (auto documentElement = DocumentElement())
-        {
-          html::FocusAlgorithms::FocusingSteps(*documentElement);
-        }
-      }
-    }
-
-    // 3. If value is "off", then set this's design mode enabled to false.
-    if (lowered == u8"off" && _designModeEnabled)
-    {
-      _designModeEnabled = false;
-      ScheduleFullStyleRebuild();
-      if (auto *cache = ExistingAXObjectCache())
-      {
-        cache->HandlePageEditabilityChanged();
-      }
-    }
-  }
-
-  namespace
-  {
-    /// @brief The editing command @p commandName names for script in @p document; none when the document
-    /// isn't its frame's.
-    KRYS_NODISCARD Editor::Command DOMCommand(Document &document, DOMStringView commandName,
-                                              bool userInterface = false) noexcept
-    {
-      (void)document.UpdateStyleIfNeeded();
-      auto *frame = document.Frame();
-      if (!frame || frame->Document() != &document)
-      {
-        return {};
-      }
-      return document.GetEditor().GetCommand(
-        commandName, userInterface ? EditorCommandSource::DOMWithUserInterface : EditorCommandSource::DOM);
-    }
-
-    KRYS_NODISCARD Exception NotHTMLDocument(utf8_stringview method) noexcept
-    {
-      return Exception {ExceptionCode::InvalidStateError,
-                        utf8_string(method) + u8" is only supported on HTML documents."};
-    }
-  }
-
-  ExceptionOr<bool> Document::ExecCommand(DOMStringView commandId, bool showUI, DOMStringView value) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-
-    if (!IsHTMLDocument() && !IsXHTMLDocument()) KRYS_UNLIKELY
-    {
-      return NotHTMLDocument(u8"execCommand");
-    }
-
-    // As in Chrome, a command doesn't run from within another (a listener for the events the first fires):
-    // that is how attack code nests them.
-    if (_isRunningExecCommand)
-    {
-      return false;
-    }
-    _isRunningExecCommand = true;
-
-    struct ResetRunning
-    {
-      bool &Running;
-
-      ~ResetRunning() noexcept
-      {
-        Running = false;
-      }
-    } resetRunning {_isRunningExecCommand};
-
-    // The events the command fires (mutation and input events) are dispatched once it's done, as script they
-    // run could change the tree under it.
-    html::EventQueueScope eventQueueScope;
-    Ref protectedThis = ShareRef(*this);
-    return DOMCommand(*this, commandId, showUI).Execute(value);
-  }
-
-  ExceptionOr<bool> Document::QueryCommandEnabled(DOMStringView commandId) noexcept
-  {
-    if (!IsHTMLDocument() && !IsXHTMLDocument()) KRYS_UNLIKELY
-    {
-      return NotHTMLDocument(u8"queryCommandEnabled");
-    }
-    return DOMCommand(*this, commandId).IsEnabled();
-  }
-
-  ExceptionOr<bool> Document::QueryCommandIndeterm(DOMStringView commandId) noexcept
-  {
-    if (!IsHTMLDocument() && !IsXHTMLDocument()) KRYS_UNLIKELY
-    {
-      return NotHTMLDocument(u8"queryCommandIndeterm");
-    }
-    return DOMCommand(*this, commandId).State() == TriState::Indeterminate;
-  }
-
-  ExceptionOr<bool> Document::QueryCommandState(DOMStringView commandId) noexcept
-  {
-    if (!IsHTMLDocument() && !IsXHTMLDocument()) KRYS_UNLIKELY
-    {
-      return NotHTMLDocument(u8"queryCommandState");
-    }
-    return DOMCommand(*this, commandId).State() == TriState::True;
-  }
-
-  ExceptionOr<bool> Document::QueryCommandSupported(DOMStringView commandId) noexcept
-  {
-    if (!IsHTMLDocument() && !IsXHTMLDocument()) KRYS_UNLIKELY
-    {
-      return NotHTMLDocument(u8"queryCommandSupported");
-    }
-    return DOMCommand(*this, commandId).IsSupported();
-  }
-
-  ExceptionOr<DOMString> Document::QueryCommandValue(DOMStringView commandId) noexcept
-  {
-    if (!IsHTMLDocument() && !IsXHTMLDocument()) KRYS_UNLIKELY
-    {
-      return NotHTMLDocument(u8"queryCommandValue");
-    }
-    return DOMCommand(*this, commandId).Value();
-  }
-
-  void Document::ScheduleFullStyleRebuild() noexcept
-  {
-    _needsFullStyleRebuild = true;
-    ScheduleStyleRecalc();
-  }
-
-  void Document::ScheduleStyleRecalc() noexcept
-  {
-    if (_styleRecalcTimer.IsActive())
-    {
-      return;
-    }
-
-    krys_debug_assert(ChildNeedsStyleRecalc() || _needsFullStyleRebuild);
-
-    _styleRecalcTimer.StartOneShot({});
-
-    // Any change repaints the whole page, so a style change needs a rendering update to paint it.
-    // FIXME: Scheduled by the repaints instead (the layer flush), once there's repaint tracking.
-    ScheduleRenderingUpdate({});
-  }
-
-  void Document::UnscheduleStyleRecalc() noexcept
-  {
-    krys_debug_assert(!ChildNeedsStyleRecalc());
-
-    _styleRecalcTimer.Stop();
-    _needsFullStyleRebuild = false;
-  }
-
-  bool Document::HasPendingStyleRecalc() const noexcept
-  {
-    return NeedsStyleRecalc() && !_inStyleRecalc;
-  }
-
-  bool Document::HasPendingFullStyleRebuild() const noexcept
-  {
-    return HasPendingStyleRecalc() && _needsFullStyleRebuild;
-  }
-
-  const FixedList<css::PropertyId> &Document::ExposedComputedCSSPropertyIds() noexcept
-  {
-    if (!_exposedComputedCSSPropertyIds.has_value())
-    {
-      auto &settings = CssParserContext().PropertySettings;
-      List<css::PropertyId> exposed;
-      for (auto property : css::ComputedPropertyIds)
-      {
-        if (!css::IsExposed(property, settings))
-        {
-          continue;
-        }
-        // An alias isn't listed when its standard property is.
-        if (auto standard = css::CascadeAliasProperty(property);
-            standard != property && css::IsExposed(standard, settings))
-        {
-          continue;
-        }
-        exposed.push_back(property);
-      }
-      auto &ids = _exposedComputedCSSPropertyIds.emplace(exposed.size());
-      std::ranges::copy(exposed, ids.begin());
-    }
-    return *_exposedComputedCSSPropertyIds;
-  }
-
-  void Document::UpdateRenderTree(UniquePtr<style::Update> styleUpdate) noexcept
-  {
-    krys_debug_assert(!InRenderTreeUpdate());
-
-    style::PostResolutionCallbackDisabler callbackDisabler(*this);
-    {
-      SetForScope inRenderTreeUpdate(_inRenderTreeUpdate, true);
-      {
-        RenderTreeUpdater updater(*this, callbackDisabler);
-        updater.Commit(krys::move(styleUpdate));
-      }
-    }
-  }
-
-  void Document::AddElementWithPendingUserAgentShadowTreeUpdate(Element &element) noexcept
-  {
-    krys_debug_assert(&element.NodeDocument() == this);
-    krys_debug_assert(!HasElementWithPendingUserAgentShadowTreeUpdate(element));
-    _elementsWithPendingUserAgentShadowTreeUpdates.push_back(CreateWeakPtr(&element));
-  }
-
-  void Document::RemoveElementWithPendingUserAgentShadowTreeUpdate(Element &element) noexcept
-  {
-    krys_debug_assert(&element.NodeDocument() == this);
-    std::erase_if(_elementsWithPendingUserAgentShadowTreeUpdates,
-                  [&](const auto &entry) { return !entry || entry.get() == &element; });
-  }
-
-  bool Document::HasElementWithPendingUserAgentShadowTreeUpdate(Element &element) const noexcept
-  {
-    return std::ranges::any_of(_elementsWithPendingUserAgentShadowTreeUpdates,
-                               [&](const auto &entry) { return entry.get() == &element; });
   }
 
   void Document::ResolveStyle(ResolveStyleType type) noexcept
@@ -4980,39 +4686,17 @@ namespace krys::web
     }
   }
 
-  void Document::UpdateTextRenderer(Text &text, uint32 offsetOfReplacedText,
-                                    uint32 lengthOfReplacedText) noexcept
+  bool Document::UpdateStyleIfNeeded() noexcept
   {
-    if (!HasLivingRenderTree())
+    StyleScope().FlushPendingUpdate();
+
+    if (!NeedsStyleRecalc())
     {
-      return;
+      return false;
     }
 
-    EnsurePendingRenderTreeUpdate().AddText(text, {offsetOfReplacedText, lengthOfReplacedText, null});
-  }
-
-  void Document::UpdateSVGRenderer(SVGElement &element) noexcept
-  {
-    if (!HasLivingRenderTree())
-    {
-      return;
-    }
-
-    EnsurePendingRenderTreeUpdate().AddSVGRendererUpdate(element);
-  }
-
-  style::Update &Document::EnsurePendingRenderTreeUpdate() noexcept
-  {
-    krys_debug_assert(HasLivingRenderTree());
-
-    if (!_pendingRenderTreeUpdate)
-    {
-      _pendingRenderTreeUpdate = CreateUnique<style::Update>(*this);
-    }
-
-    ScheduleRenderingUpdate({});
-
-    return *_pendingRenderTreeUpdate;
+    ResolveStyle();
+    return true;
   }
 
   bool Document::NeedsStyleRecalc() const noexcept
@@ -5040,17 +4724,64 @@ namespace krys::web
     return false;
   }
 
-  bool Document::UpdateStyleIfNeeded() noexcept
+  bool Document::HasPendingStyleRecalc() const noexcept
   {
-    StyleScope().FlushPendingUpdate();
+    return NeedsStyleRecalc() && !_inStyleRecalc;
+  }
 
-    if (!NeedsStyleRecalc())
+  bool Document::HasPendingFullStyleRebuild() const noexcept
+  {
+    return HasPendingStyleRecalc() && _needsFullStyleRebuild;
+  }
+
+  void Document::ScheduleFullStyleRebuild() noexcept
+  {
+    _needsFullStyleRebuild = true;
+    ScheduleStyleRecalc();
+  }
+
+  void Document::ScheduleStyleRecalc() noexcept
+  {
+    if (_styleRecalcTimer.IsActive())
     {
-      return false;
+      return;
     }
 
-    ResolveStyle();
-    return true;
+    krys_debug_assert(ChildNeedsStyleRecalc() || _needsFullStyleRebuild);
+
+    _styleRecalcTimer.StartOneShot({});
+
+    // Any change repaints the whole page, so a style change needs a rendering update to paint it.
+    // FIXME: Scheduled by the repaints instead (the layer flush), once there's repaint tracking.
+    ScheduleRenderingUpdate({});
+  }
+
+  void Document::UnscheduleStyleRecalc() noexcept
+  {
+    krys_debug_assert(!ChildNeedsStyleRecalc());
+
+    _styleRecalcTimer.Stop();
+    _needsFullStyleRebuild = false;
+  }
+
+  void Document::AddElementWithPendingUserAgentShadowTreeUpdate(Element &element) noexcept
+  {
+    krys_debug_assert(&element.NodeDocument() == this);
+    krys_debug_assert(!HasElementWithPendingUserAgentShadowTreeUpdate(element));
+    _elementsWithPendingUserAgentShadowTreeUpdates.push_back(CreateWeakPtr(&element));
+  }
+
+  void Document::RemoveElementWithPendingUserAgentShadowTreeUpdate(Element &element) noexcept
+  {
+    krys_debug_assert(&element.NodeDocument() == this);
+    std::erase_if(_elementsWithPendingUserAgentShadowTreeUpdates,
+                  [&](const auto &entry) { return !entry || entry.get() == &element; });
+  }
+
+  bool Document::HasElementWithPendingUserAgentShadowTreeUpdate(Element &element) const noexcept
+  {
+    return std::ranges::any_of(_elementsWithPendingUserAgentShadowTreeUpdates,
+                               [&](const auto &entry) { return entry.get() == &element; });
   }
 
   UniquePtr<RenderStyle> Document::StyleForElementIgnoringPendingStylesheets(
@@ -5099,13 +4830,293 @@ namespace krys::web
     return krys::move(elementStyle.Style);
   }
 
-  web::Color Document::LinkColor(const RenderStyle &style) const noexcept
+  css::CSSFontSelector &Document::GetFontSelector() const noexcept
   {
-    if (_linkColor.IsValid())
+    if (!_fontSelector)
     {
-      return _linkColor;
+      auto &document = const_cast<Document &>(*this);
+      _fontSelector = css::CSSFontSelector::Create(document);
+      _fontSelector->RegisterForInvalidationCallbacks(document);
     }
-    return css::ColorFromKeyword(css::ValueId::WebkitLink, StyleColorOptions(&style));
+    return static_cast<css::CSSFontSelector &>(*_fontSelector);
+  }
+
+  css::CSSFontSelector *Document::FontSelectorIfExists() const noexcept
+  {
+    return static_cast<css::CSSFontSelector *>(_fontSelector.get());
+  }
+
+  css::DocumentFontLoader &Document::GetFontLoader() const noexcept
+  {
+    if (!_fontLoader)
+    {
+      _fontLoader =
+        UniquePtr<css::DocumentFontLoader>(new css::DocumentFontLoader(const_cast<Document &>(*this)));
+      // A loader made while the document is suspended waits for it to resume too.
+      if (_isSuspended)
+      {
+        _fontLoader->SuspendFontLoading();
+      }
+    }
+    return *_fontLoader;
+  }
+
+  RefPtr<FontLoadRequest> Document::GetFontLoadRequest(utf8_stringview url,
+                                                       bool isInitiatingElementInUserAgentShadowTree) noexcept
+  {
+    CachedResourceHandle<CachedFont> cachedFont =
+      GetFontLoader().GetCachedFont(CompleteUrl(url), isInitiatingElementInUserAgentShadowTree);
+    if (!cachedFont)
+    {
+      return nullptr;
+    }
+    return CachedFontLoadRequest::Create(*cachedFont);
+  }
+
+  void Document::BeginLoadingFontSoon(FontLoadRequest &request) noexcept
+  {
+    CachedResourceHandle<CachedFont> font = &Downcast<CachedFontLoadRequest>(request).GetCachedFont();
+    GetFontLoader().BeginLoadingFontSoon(*font);
+  }
+
+  void Document::SuspendFontLoading() noexcept
+  {
+    if (_fontLoader)
+    {
+      _fontLoader->SuspendFontLoading();
+    }
+  }
+
+  void Document::FontsNeedUpdate(FontSelector &) noexcept
+  {
+    InvalidateMatchedPropertiesCacheAndForceStyleRecalc();
+  }
+
+  void Document::InvalidateMatchedPropertiesCacheAndForceStyleRecalc() noexcept
+  {
+    StyleScope().InvalidateMatchedDeclarationsCache();
+
+    ScheduleFullStyleRebuild();
+  }
+
+  DocumentTimeline *Document::ExistingTimeline() const noexcept
+  {
+    return _timeline.get();
+  }
+
+  void Document::AddListenerTypeIfNeeded(const DOMStringAtom &type) noexcept
+  {
+    if (type == event_names::AnimationIteration)
+    {
+      _hasAnimationIterationListener = true;
+    }
+    else if (type == event_names::PointerMove)
+    {
+      _hasPointerMoveListener = true;
+    }
+    else if (type == event_names::PointerRawUpdate)
+    {
+      _hasPointerRawUpdateListener = true;
+    }
+
+    // Touches dispatch pointer events as well as touch events.
+    if (type == event_names::TouchStart || type == event_names::TouchMove || type == event_names::TouchEnd
+        || type == event_names::TouchCancel || type == event_names::PointerDown
+        || type == event_names::PointerUp || type == event_names::PointerMove
+        || type == event_names::PointerRawUpdate || type == event_names::PointerCancel
+        || type == event_names::PointerOver || type == event_names::PointerOut
+        || type == event_names::PointerEnter || type == event_names::PointerLeave
+        || type == event_names::GotPointerCapture || type == event_names::LostPointerCapture)
+    {
+      _hasTouchRelatedListener = true;
+    }
+  }
+
+  void Document::AddOwnerTreeLiveCollectionCache(dom::LiveCollection &collection) noexcept
+  {
+    _ownerTreeLiveCollectionCaches.push_back(&collection);
+  }
+
+  void Document::RemoveOwnerTreeLiveCollectionCache(dom::LiveCollection &collection) noexcept
+  {
+    auto it = std::ranges::find(_ownerTreeLiveCollectionCaches, &collection);
+    krys_debug_assert(it != _ownerTreeLiveCollectionCaches.end());
+    *it = _ownerTreeLiveCollectionCaches.back();
+    _ownerTreeLiveCollectionCaches.pop_back();
+  }
+
+  void Document::InvalidateOwnerTreeLiveCollectionCaches() noexcept
+  {
+    // Last first: each removes itself, which moves the last into its place.
+    for (auto i = _ownerTreeLiveCollectionCaches.size(); i-- > 0;)
+    {
+      _ownerTreeLiveCollectionCaches[i]->InvalidateCache();
+    }
+  }
+
+  void Document::InvalidateOwnerTreeLiveCollectionCachesForAttribute(DOMStringView localName) noexcept
+  {
+    // Last first: each that forgets its items removes itself, which moves the last into its place.
+    for (auto i = _ownerTreeLiveCollectionCaches.size(); i-- > 0;)
+    {
+      _ownerTreeLiveCollectionCaches[i]->InvalidateCacheForAttribute(localName);
+    }
+  }
+
+  bool Document::HasLiveCollectionCaches() const noexcept
+  {
+    return std::ranges::any_of(_liveCollectionCacheCounts, [](uint32 count) { return count != 0; });
+  }
+
+  bool Document::HasLiveCollectionCachesForAttribute(DOMStringView localName) const noexcept
+  {
+    for (size_t i = 0; i < _liveCollectionCacheCounts.size(); ++i)
+    {
+      if (_liveCollectionCacheCounts[i]
+          && dom::LiveCollectionDependsOnAttribute(static_cast<dom::LiveCollectionInvalidation>(i),
+                                                   localName))
+      {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  List<RefPtr<WebAnimation>>
+    Document::MatchingAnimations(KRYS_NOESCAPE const Func<bool(Element &)> &function) noexcept
+  {
+    // For the list of animations to be current, we need to account for any pending CSS changes, such as
+    // updates to CSS Animations and CSS Transitions. This requires updating layout as well since resolving
+    // layout-dependent media queries could yield animations.
+    (void)UpdateStyleIfNeeded();
+
+    List<RefPtr<WebAnimation>> animations;
+
+    auto effectCanBeListed = [&](AnimationEffect *effect)
+    {
+      if (auto *keyframeEffect = DynamicDowncast<KeyframeEffect>(effect))
+      {
+        RefPtr target = ShareRefPtr(keyframeEffect->Target());
+        return target && target->IsConnected() && &target->NodeDocument() == this && function(*target);
+      }
+
+      return false;
+    };
+
+    for (auto *animation : WebAnimation::Instances())
+    {
+      if (animation->IsRelevant() && effectCanBeListed(animation->Effect()))
+      {
+        animations.push_back(ShareRefPtr(animation));
+      }
+    }
+
+    std::ranges::stable_sort(animations, [](const auto &lhs, const auto &rhs)
+                             { return CompareAnimationsByCompositeOrder(*lhs, *rhs); });
+
+    return animations;
+  }
+
+  AnimationTimelinesController &Document::EnsureTimelinesController() noexcept
+  {
+    if (!_timelinesController)
+    {
+      _timelinesController = CreateUnique<AnimationTimelinesController>(*this);
+    }
+    return *_timelinesController;
+  }
+
+  StyleOriginatedTimelinesController &Document::EnsureStyleOriginatedTimelinesController() noexcept
+  {
+    if (!_styleOriginatedTimelinesController)
+    {
+      _styleOriginatedTimelinesController = CreateUnique<StyleOriginatedTimelinesController>();
+    }
+    return *_styleOriginatedTimelinesController;
+  }
+
+  void Document::UpdateAnimationsAndSendEvents() noexcept
+  {
+    if (auto *svgExtensions = SVGExtensionsIfExists())
+    {
+      svgExtensions->ServiceAnimations();
+    }
+
+    auto *window = Window();
+    if (!window)
+    {
+      return;
+    }
+
+    if (auto *timelinesController = TimelinesController())
+    {
+      timelinesController->UpdateAnimationsAndSendEvents(Seconds {window->FrozenNowTimestamp()});
+    }
+  }
+
+  void Document::RunPostRenderingUpdateAnimationTasks() noexcept
+  {
+    if (auto *timelinesController = TimelinesController())
+    {
+      timelinesController->RunPostRenderingUpdateTasks();
+    }
+  }
+
+  void Document::ServiceCaretAnimation() noexcept
+  {
+    _selection->GetCaretAnimator().ServiceCaretAnimation();
+  }
+
+  void Document::KeyframesRuleDidChange(const CSSOMString &name) noexcept
+  {
+    for (auto *animation : WebAnimation::Instances())
+    {
+      auto *cssAnimation = DynamicDowncast<CSSAnimation>(animation);
+      if (!cssAnimation || !cssAnimation->IsRelevant())
+      {
+        continue;
+      }
+
+      if (cssAnimation->AnimationName().View() != name)
+      {
+        continue;
+      }
+
+      auto owningElement = cssAnimation->OwningElement();
+      if (!owningElement || !owningElement->Element.IsConnected()
+          || &owningElement->Element.NodeDocument() != this)
+      {
+        continue;
+      }
+
+      cssAnimation->KeyframesRuleDidChange();
+    }
+  }
+
+  const FixedList<css::PropertyId> &Document::ExposedComputedCSSPropertyIds() noexcept
+  {
+    if (!_exposedComputedCSSPropertyIds.has_value())
+    {
+      auto &settings = CssParserContext().PropertySettings;
+      List<css::PropertyId> exposed;
+      for (auto property : css::ComputedPropertyIds)
+      {
+        if (!css::IsExposed(property, settings))
+        {
+          continue;
+        }
+        // An alias isn't listed when its standard property is.
+        if (auto standard = css::CascadeAliasProperty(property);
+            standard != property && css::IsExposed(standard, settings))
+        {
+          continue;
+        }
+        exposed.push_back(property);
+      }
+      auto &ids = _exposedComputedCSSPropertyIds.emplace(exposed.size());
+      std::ranges::copy(exposed, ids.begin());
+    }
+    return *_exposedComputedCSSPropertyIds;
   }
 
   web::Color Document::ActiveLinkColor(const RenderStyle &style) const noexcept
@@ -5173,35 +5184,6 @@ namespace krys::web
       options |= style::ColorOption::UseDarkAppearance;
     }
     return options;
-  }
-
-  static void ProcessColorSchemeString(DOMStringView colorScheme,
-                                       const Func<void(DOMStringView key)> &callback) noexcept
-  {
-    size_t length = colorScheme.size();
-    for (size_t i = 0; i < length;)
-    {
-      // The next keyword's start, after whitespace.
-      while (i < length && text::IsASCIIWhitespace(colorScheme[i]))
-      {
-        ++i;
-      }
-      size_t keyBegin = i;
-
-      // Its end, at whitespace.
-      while (i < length && !text::IsASCIIWhitespace(colorScheme[i]))
-      {
-        ++i;
-      }
-      size_t keyEnd = i;
-
-      if (keyBegin == keyEnd)
-      {
-        continue;
-      }
-
-      callback(colorScheme.substr(keyBegin, keyEnd - keyBegin));
-    }
   }
 
   void Document::ProcessColorScheme(DOMStringView colorSchemeString) noexcept
@@ -5309,25 +5291,6 @@ namespace krys::web
     return _randomCachingKeyMap->LookupCSSRandomBaseValue(key);
   }
 
-  css::MediaQueryMatcher &Document::GetMediaQueryMatcher() noexcept
-  {
-    if (!_mediaQueryMatcher)
-    {
-      _mediaQueryMatcher = css::MediaQueryMatcher::Create(*this);
-    }
-    return *_mediaQueryMatcher;
-  }
-
-  void Document::EvaluateMediaQueriesAndReportChanges() noexcept
-  {
-    if (!_mediaQueryMatcher)
-    {
-      return;
-    }
-
-    _mediaQueryMatcher->EvaluateAll();
-  }
-
   ExceptionOr<dom::SelectorQuery &>
     Document::SelectorQueryForString(DOMStringView selectorString) const noexcept
   {
@@ -5353,22 +5316,95 @@ namespace krys::web
     return *query;
   }
 
-#pragma region DocumentOrShadowRoot Mixin (CSSOM)
-
-  StyleSheetList &Document::StyleSheets() noexcept
+  void Document::RemovedLastRef() noexcept
   {
-    if (!_styleSheetList)
+    if (!_referencingNodeCount)
     {
-      _styleSheetList = StyleSheetList::Create(*this);
+      delete this;
+      return;
     }
-    return *_styleSheetList;
+
+    // The nodes keep the document from here; its count resumes from zero.
+    ResumeFromNoRefs();
+
+    // If removing a child removes the last node reference, we don't want the document to be destroyed until
+    // RemoveDetachedChildren returns, so we protect ourselves.
+    IncrementReferencingNodeCount();
+
+    krys_assert_msg(!HasLivingRenderTree(), "a document's render tree goes before its last reference");
+
+    // We must make sure not to be retaining any of our children through these extra pointers or we will
+    // create a reference cycle.
+    _focusedElement = nullptr;
+    _hoveredElement = nullptr;
+    _activeElement = nullptr;
+    _sequentialFocusNavigationStartingPoint = nullptr;
+    _pendingScrollEventTargets.clear();
+    _userActionElements->Clear();
+    _pendingRenderTreeUpdate = nullptr;
+    if (_fontLoader)
+    {
+      _fontLoader->StopLoadingAndClearFonts();
+    }
+    // FIXME: The title element, the parser, the selection, form controller, markers and CSS canvas elements,
+    // once there are any.
+
+    // The children are detached without their removing steps, so the elements in the top layer leave it
+    // first.
+    while (!_topLayerElements.empty())
+    {
+      Ref<Element> element = _topLayerElements.back();
+      element->RemoveFromTopLayer();
+    }
+    _openDialogs.clear();
+    _hintStackParent = nullptr;
+
+    RemoveDetachedChildren();
+
+    CommonTeardown();
+
+    // Last, since it may delete the document.
+    DecrementReferencingNodeCount();
   }
 
-#pragma endregion
+  void Document::CommonTeardown() noexcept
+  {
+    if (auto *svgExtensions = SVGExtensionsIfExists())
+    {
+      svgExtensions->PauseAnimations();
+    }
 
-#pragma endregion
+    // FIXME: The rest of the teardown shared by destruction and the last reference going, once there's any.
+    auto intersectionObservers = _intersectionObservers;
+    for (auto &weakIntersectionObserver : intersectionObservers)
+    {
+      if (RefPtr<IntersectionObserver> intersectionObserver = ShareRefPtr(weakIntersectionObserver.get()))
+      {
+        intersectionObserver->Disconnect();
+      }
+    }
 
-#pragma region Mode
+    auto resizeObservers = _resizeObservers;
+    for (auto &weakResizeObserver : resizeObservers)
+    {
+      if (RefPtr<ResizeObserver> resizeObserver = ShareRefPtr(weakResizeObserver.get()))
+      {
+        resizeObserver->Disconnect();
+      }
+    }
+  }
+
+  void Document::RemoveAllEventListeners() noexcept
+  {
+    if (auto *window = Window())
+    {
+      dom::EventTargetAlgorithms::RemoveAllEventListeners(*window);
+    }
+    for (Node *node = this; node; node = dom::TreeQueries::NextShadowIncluding(*node))
+    {
+      dom::EventTargetAlgorithms::RemoveAllEventListeners(*node);
+    }
+  }
 
   void Document::SetQuirksMode(dom::QuirksMode mode) noexcept
   {
@@ -5387,131 +5423,133 @@ namespace krys::web
     InvalidateCachedCSSParserContext();
   }
 
-#pragma endregion
-
-  namespace
+  void Document::UpdateRenderTree(UniquePtr<style::Update> styleUpdate) noexcept
   {
-    // https://drafts.csswg.org/cssom-view/#potentially-scrollable
-    KRYS_NODISCARD bool IsBodyPotentiallyScrollable(Document &document, HTMLBodyElement &body) noexcept
-    {
-      // An element is potentially scrollable if all of the following conditions are true:
-      // - The element has an associated CSS layout box.
-      // - The element is not the HTML body element, or it is and the root element's used value of the
-      //   overflow-x or overflow-y properties is not visible.
-      // - The element's used value of the overflow-x or overflow-y properties is not visible.
-      //
-      // The computed values serve: once the root's overflow isn't visible, the body's doesn't propagate to
-      // the viewport, so its computed value is its used one.
-      auto documentElement = document.DocumentElement();
-      if (!body.Renderer() || !documentElement)
-      {
-        return false;
-      }
-      auto *documentElementStyle = documentElement->ComputedStyle(null);
-      if (!documentElementStyle || documentElementStyle->IsOverflowVisible())
-      {
-        return false;
-      }
-      auto *bodyStyle = body.ComputedStyle(null);
-      return bodyStyle && !bodyStyle->IsOverflowVisible();
-    }
+    krys_debug_assert(!InRenderTreeUpdate());
 
-    KRYS_NODISCARD float ZoomForClient(const RenderStyle &style) noexcept
+    style::PostResolutionCallbackDisabler callbackDisabler(*this);
     {
-      return style.UsedZoom();
+      SetForScope inRenderTreeUpdate(_inRenderTreeUpdate, true);
+      {
+        RenderTreeUpdater updater(*this, callbackDisabler);
+        updater.Commit(krys::move(styleUpdate));
+      }
     }
   }
 
-  RefPtr<Element> Document::ScrollingElementForAPI() noexcept
+  style::Update &Document::EnsurePendingRenderTreeUpdate() noexcept
   {
-    if (InQuirksMode())
+    krys_debug_assert(HasLivingRenderTree());
+
+    if (!_pendingRenderTreeUpdate)
     {
-      UpdateLayoutIgnorePendingStylesheets();
+      _pendingRenderTreeUpdate = CreateUnique<style::Update>(*this);
     }
-    return ScrollingElement();
+
+    ScheduleRenderingUpdate({});
+
+    return *_pendingRenderTreeUpdate;
   }
 
-  RefPtr<Element> Document::ScrollingElement() noexcept
+  void Document::ProcessBaseElement() noexcept
   {
-    // https://drafts.csswg.org/cssom-view/#dom-document-scrollingelement
-    // The scrollingElement attribute, on getting, must run these steps:
-    // 1. If the Document is in quirks mode, follow these substeps:
-    if (InQuirksMode())
+    Maybe<DOMString> href;
+    Maybe<DOMString> target;
+    for (auto &node : dom::DescendantRange(*this))
     {
-      // 1. If the HTML body element exists, and it is not potentially scrollable, return the
-      // HTML body element and abort these steps.
-      if (auto firstBody = Body(); firstBody && !IsBodyPotentiallyScrollable(*this, *firstBody))
+      auto *element = DynamicDowncast<HTMLElement>(&node);
+      if (element == nullptr || !Is<HTMLBaseElement>(*element))
       {
-        return firstBody;
+        continue;
       }
 
-      // 2. Return null and abort these steps.
+      if (!href)
+      {
+        href = element->GetAttribute(u8"href");
+        if (href && target)
+        {
+          break;
+        }
+      }
+      if (!target)
+      {
+        target = element->GetAttribute(u8"target");
+        if (target && href)
+        {
+          break;
+        }
+      }
+    }
+
+    _baseTarget = target.value_or(DOMString());
+
+    // The frozen base URL of the first base element with an href; only that one's matters.
+    net::Url baseElementUrl;
+    if (href.has_value())
+    {
+      // To set the frozen base URL for an element element:
+      // https://html.spec.whatwg.org/multipage/semantics.html#set-the-frozen-base-url
+      // 1. Let document be element's node document.
+      // 2. Let urlRecord be the result of parsing the value of element's href content attribute with
+      //    document's fallback base URL, and document's character encoding. (Thus, the base element isn't
+      //    affected by itself.)
+      baseElementUrl = CompleteUrl(*href, FallbackBaseUrl());
+
+      // 3. If any of the following are true: urlRecord is failure; urlRecord's scheme is "data" or
+      //    "javascript"; or running Is base allowed for Document? on urlRecord and document returns
+      //    "Blocked", then set element's frozen base URL to document's fallback base URL and return.
+      // SPEC-VIOLATION(CSP): there's no content security policy, so every base is allowed.
+      // 4. Set element's frozen base URL to urlRecord.
+      if (!baseElementUrl.IsValid() || baseElementUrl.ProtocolIsData()
+          || baseElementUrl.ProtocolIsJavaScript())
+      {
+        baseElementUrl = FallbackBaseUrl();
+      }
+    }
+
+    if (baseElementUrl == _baseElementUrl && baseElementUrl.IsNull() == _baseElementUrl.IsNull())
+    {
+      return;
+    }
+
+    // 5. Respond to base URL changes given document.
+    // (Also when step 3 returns, which only matters while the fallback base URL is the base URL already.)
+    _baseElementUrl = krys::move(baseElementUrl);
+    UpdateBaseUrl();
+  }
+
+  void Document::UpdateBaseUrl() noexcept
+  {
+    // The document base URL, kept up to date:
+    // https://html.spec.whatwg.org/multipage/urls-and-fetching.html#document-base-url
+    // 1. If document has a descendant base element that has an href attribute, then return the frozen base
+    //    URL of the first such base element in tree order.
+    // 2. If document's base URL override is non-null, then return document's base URL override. (Skipped:
+    //    documents have no base URL override.)
+    // 3. Return document's fallback base URL.
+    _baseUrl = _baseElementUrl.IsNull() ? FallbackBaseUrl() : _baseElementUrl;
+
+    // Then respond to base URL changes given document:
+    // https://html.spec.whatwg.org/multipage/urls-and-fetching.html#respond-to-base-url-changes
+    // 1. The user agent should update any user interface elements which are displaying affected URLs, or data
+    //    derived from such URLs, to the user. (Skipped: Krystal.Web has no such user interface.)
+    // 2. Ensure that the CSS :link/:visited/etc. pseudo-classes are updated appropriately. (Nothing to do:
+    //    without a visited link store, whether a link is visited doesn't depend on its URL.)
+    // 3. For each descendant of document's shadow-including descendants: (Skipped: no speculation rules.)
+    // 4. Consider speculative loads given document. (Skipped: no speculative loading.)
+    // Style sheets parsed from now on resolve against the new base URL.
+    InvalidateCachedCSSParserContext();
+  }
+
+  EventTarget *Document::GetParent(Event &event) const noexcept
+  {
+    // A Document's get the parent algorithm, given an event, returns null if event's type attribute value is
+    // "load" or the Document does not have a browsing context; otherwise the Document's relevant global
+    // object.
+    if (event.Type() == event_names::Load || !Frame())
+    {
       return nullptr;
     }
-
-    // 2. If there is a root element, return the root element and abort these steps.
-    // 3. Return null.
-    return DocumentElement();
-  }
-
-  HTMLElement *Document::BodyOrFrameset() const noexcept
-  {
-    return html::DOMTreeAccessors::GetBodyElement(*this);
-  }
-
-  void Document::ConvertAbsoluteToClientQuads(List<QuadF> &quads, const RenderStyle &style) const noexcept
-  {
-    auto *frameView = View();
-    if (!frameView)
-    {
-      return;
-    }
-
-    float inverseFrameScale = frameView->AbsoluteToDocumentScaleFactor(ZoomForClient(style));
-    auto documentToClientOffset = frameView->DocumentToClientOffset();
-
-    for (auto &quad : quads)
-    {
-      if (inverseFrameScale != 1)
-      {
-        quad.Scale(inverseFrameScale);
-      }
-
-      quad.Move(documentToClientOffset);
-    }
-  }
-
-  void Document::ConvertAbsoluteToClientRects(List<RectF> &rects, const RenderStyle &style) const noexcept
-  {
-    auto *frameView = View();
-    if (!frameView)
-    {
-      return;
-    }
-
-    float inverseFrameScale = frameView->AbsoluteToDocumentScaleFactor(ZoomForClient(style));
-    auto documentToClientOffset = frameView->DocumentToClientOffset();
-
-    for (auto &rect : rects)
-    {
-      if (inverseFrameScale != 1)
-      {
-        rect.Scale(inverseFrameScale);
-      }
-
-      rect.Move(documentToClientOffset);
-    }
-  }
-
-  void Document::ConvertAbsoluteToClientRect(RectF &rect, const RenderStyle &style) const noexcept
-  {
-    auto *frameView = View();
-    if (!frameView)
-    {
-      return;
-    }
-
-    rect = frameView->AbsoluteToDocumentRect(rect, ZoomForClient(style));
-    rect = frameView->DocumentToClientRect(rect);
+    return _domWindow.get();
   }
 }

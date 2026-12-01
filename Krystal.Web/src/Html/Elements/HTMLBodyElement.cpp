@@ -3,7 +3,7 @@
 #include "Krystal.Web/Css/Values/ImageValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Colors.hpp"
 
 namespace krys::web
 {
@@ -12,7 +12,7 @@ namespace krys::web
   {
   }
 
-#pragma region HTMLBodyElement Obsolete members
+#pragma region HTMLBodyElement (Obsolete methods)
 
   DOMString HTMLBodyElement::Text() const noexcept
   {
@@ -76,8 +76,6 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
-
   bool HTMLBodyElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                            const DOMStringAtom &namespaceURI) const noexcept
   {
@@ -96,7 +94,6 @@ namespace krys::web
                                                                DOMStringView value,
                                                                css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -145,7 +142,7 @@ namespace krys::web
     if (namespaceURI == null)
     {
       auto &document = NodeDocument();
-      auto parsedColor = value ? ParseLegacyColorValue(*value) : Maybe<SRGBA<uint8>> {};
+      auto parsedColor = value ? html::Colors::ParseLegacyColorValue(*value) : Maybe<SRGBA<uint8>> {};
       if (localName == u8"alink")
       {
         if (parsedColor)
@@ -176,6 +173,4 @@ namespace krys::web
 
     HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
   }
-
-#pragma endregion
 }

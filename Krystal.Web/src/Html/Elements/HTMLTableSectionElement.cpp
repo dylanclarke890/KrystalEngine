@@ -1,10 +1,9 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLTableSectionElement.hpp"
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableRowElement.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 
 namespace krys::web
 {
@@ -93,7 +92,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLTableSectionElement Obsolete members
+#pragma region HTMLTableSectionElement (Obsolete methods)
 
   DOMString HTMLTableSectionElement::Align() const noexcept
   {
@@ -137,8 +136,6 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
-
   const css::MutableStyleProperties *
     HTMLTableSectionElement::AdditionalPresentationalHintStyle() const noexcept
   {
@@ -149,6 +146,4 @@ namespace krys::web
     }
     return table->AdditionalGroupStyle(true);
   }
-
-#pragma endregion
 }

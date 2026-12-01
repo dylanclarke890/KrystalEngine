@@ -53,8 +53,8 @@ namespace krys::web
 
   RenderPtr<RenderElement> MathMLTokenElement::CreateElementRenderer(RenderStyle &&style) noexcept
   {
-    krys_debug_assert(HasTagName(html::TagName::mi) || HasTagName(html::TagName::mn)
-                      || HasTagName(html::TagName::ms) || HasTagName(html::TagName::mtext));
+    krys_debug_assert(HasTagName(TagName::mi) || HasTagName(TagName::mn) || HasTagName(TagName::ms)
+                      || HasTagName(TagName::mtext));
 
     return CreateRenderer<RenderMathMLToken>(RenderObject::Type::MathMLToken, *this, krys::move(style));
   }
@@ -71,7 +71,7 @@ namespace krys::web
                                                            const DOMStringAtom &namespaceURI) const noexcept
   {
     if (namespaceURI == null && localName == MathMLNames::MathvariantAttr().LocalName()
-        && HasTagName(html::TagName::mi))
+        && HasTagName(TagName::mi))
     {
       return true;
     }
@@ -85,7 +85,7 @@ namespace krys::web
   {
     // https://w3c.github.io/mathml-core/#the-mathvariant-attribute
     if (namespaceURI == null && localName == MathMLNames::MathvariantAttr().LocalName()
-        && HasTagName(html::TagName::mi))
+        && HasTagName(TagName::mi))
     {
       if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"normal"))
       {

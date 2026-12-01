@@ -12,8 +12,10 @@ namespace krys::web
 
 namespace krys::web::dom
 {
-  /// @brief A range: a start and an end boundary point, static or live.
+  /// @brief A range: a start and an end boundary point, static or live. It's also `NodeRange`, as every
+  /// range here is one.
   /// @see https://dom.spec.whatwg.org/#interface-abstractrange
+  /// @see https://dom.spec.whatwg.org/#interface-noderange
   /// @see https://dom.spec.whatwg.org/#concept-range
   class AbstractRange : public RefCounted<AbstractRange>
   {
@@ -38,6 +40,51 @@ namespace krys::web::dom
   public:
     virtual ~AbstractRange() noexcept = default;
 
+#pragma region AbstractRange - https://dom.spec.whatwg.org/#abstractrange
+
+    /// @brief Its start offset (a `NodeRange`'s get start offset).
+    /// @see https://dom.spec.whatwg.org/#dom-range-startoffset
+    /// @see https://dom.spec.whatwg.org/#abstractrange-get-start-offset
+    KRYS_NODISCARD uint64 StartOffset() const noexcept
+    {
+      return _start.Offset;
+    }
+
+    /// @brief Its end offset (a `NodeRange`'s get end offset).
+    /// @see https://dom.spec.whatwg.org/#dom-range-endoffset
+    /// @see https://dom.spec.whatwg.org/#abstractrange-get-end-offset
+    KRYS_NODISCARD uint64 EndOffset() const noexcept
+    {
+      return _end.Offset;
+    }
+
+    /// @brief Whether its start node is its end node and its start offset is its end offset.
+    /// @see https://dom.spec.whatwg.org/#dom-range-collapsed
+    /// @see https://dom.spec.whatwg.org/#range-collapsed
+    /// @see https://dom.spec.whatwg.org/#abstractrange-get-collapsed
+    KRYS_NODISCARD bool Collapsed() const noexcept
+    {
+      return _start.Container == _end.Container && _start.Offset == _end.Offset;
+    }
+
+#pragma endregion
+
+#pragma region NodeRange - https://dom.spec.whatwg.org/#noderange
+
+    /// @see https://dom.spec.whatwg.org/#dom-range-startcontainer
+    KRYS_NODISCARD Node *StartContainer() const noexcept
+    {
+      return _start.Container.get();
+    }
+
+    /// @see https://dom.spec.whatwg.org/#dom-range-endcontainer
+    KRYS_NODISCARD Node *EndContainer() const noexcept
+    {
+      return _end.Container.get();
+    }
+
+#pragma endregion
+
     /// @brief Whether it's a live `Range`, which follows changes to the tree.
     KRYS_NODISCARD virtual bool IsLiveRange() const noexcept
     {
@@ -53,42 +100,6 @@ namespace krys::web::dom
     {
       return _end;
     }
-
-#pragma region AbstractRange - https://dom.spec.whatwg.org/#abstractrange
-
-    /// @see https://dom.spec.whatwg.org/#dom-range-startcontainer
-    KRYS_NODISCARD Node *StartContainer() const noexcept
-    {
-      return _start.Container.get();
-    }
-
-    /// @see https://dom.spec.whatwg.org/#dom-range-startoffset
-    KRYS_NODISCARD uint64 StartOffset() const noexcept
-    {
-      return _start.Offset;
-    }
-
-    /// @see https://dom.spec.whatwg.org/#dom-range-endcontainer
-    KRYS_NODISCARD Node *EndContainer() const noexcept
-    {
-      return _end.Container.get();
-    }
-
-    /// @see https://dom.spec.whatwg.org/#dom-range-endoffset
-    KRYS_NODISCARD uint64 EndOffset() const noexcept
-    {
-      return _end.Offset;
-    }
-
-    /// @brief Whether its start node is its end node and its start offset is its end offset.
-    /// @see https://dom.spec.whatwg.org/#dom-range-collapsed
-    /// @see https://dom.spec.whatwg.org/#range-collapsed
-    KRYS_NODISCARD bool Collapsed() const noexcept
-    {
-      return _start.Container == _end.Container && _start.Offset == _end.Offset;
-    }
-
-#pragma endregion
   };
 
   /// @brief The boundary points of @p range, as they are now.

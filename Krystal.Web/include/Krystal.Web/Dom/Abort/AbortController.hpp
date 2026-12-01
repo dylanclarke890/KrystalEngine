@@ -15,7 +15,7 @@ namespace krys::web
 {
   class AbortSignal;
 
-  /// @see https://dom.spec.whatwg.org/#abortcontroller
+  /// @see https://dom.spec.whatwg.org/#interface-abortcontroller
   class AbortController
   {
     friend class dom::AbortAlgorithms;
@@ -28,10 +28,9 @@ namespace krys::web
   public:
     ~AbortController() noexcept;
 
-#pragma region Abort Controller - https://dom.spec.whatwg.org/#abortcontroller
-
-    /// @see https://dom.spec.whatwg.org/#dom-abortcontroller-abortcontroller
     AbortController() noexcept;
+
+#pragma region AbortController - https://dom.spec.whatwg.org/#abortcontroller
 
     /// @see https://dom.spec.whatwg.org/#dom-abortcontroller-signal
     KRYS_NODISCARD AbortSignal &Signal() const noexcept

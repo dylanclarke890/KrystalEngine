@@ -114,12 +114,12 @@ namespace krys::web
     _scroller = scroller;
   }
 
-  RefPtr<web::Element> ScrollTimeline::BindingsSource() const noexcept
+  RefPtr<web::Element> ScrollTimeline::Source() const noexcept
   {
-    return Source();
+    return SourceIgnoringPendingStyle();
   }
 
-  RefPtr<web::Element> ScrollTimeline::Source() const noexcept
+  RefPtr<web::Element> ScrollTimeline::SourceIgnoringPendingStyle() const noexcept
   {
     auto source = _source.GetStyleable();
     if (!source)
@@ -217,7 +217,7 @@ namespace krys::web
   {
     auto writingMode = [&]() -> WritingMode
     {
-      if (RefPtr source = Source())
+      if (RefPtr source = SourceIgnoringPendingStyle())
       {
         if (auto *renderer = source->Renderer())
         {
@@ -267,7 +267,7 @@ namespace krys::web
 
   auto ScrollTimeline::ComputeCurrentTimeData() const noexcept -> CurrentTimeData
   {
-    RefPtr source = Source();
+    RefPtr source = SourceIgnoringPendingStyle();
     if (!source)
     {
       return {};
@@ -449,7 +449,7 @@ namespace krys::web
     AnimationTimeline::AnimationTimingDidChange(animation);
 
     auto source = _source.GetStyleable();
-    if (!source || !animation.Pending() || animation.IsEffectInvalidationSuspended())
+    if (!source || !animation.PendingIgnoringPendingStyle() || animation.IsEffectInvalidationSuspended())
     {
       return;
     }

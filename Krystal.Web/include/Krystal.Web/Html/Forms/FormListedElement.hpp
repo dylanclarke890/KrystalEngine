@@ -147,7 +147,7 @@ namespace krys::web::html
   };
 
   /// @brief The validity states of a listed element, as `validity` exposes them.
-  /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#validitystate
+  /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#the-constraint-validation-api
   class ValidityState
   {
   private:
@@ -159,11 +159,7 @@ namespace krys::web::html
     {
     }
 
-    /// @brief The element whose validity this is.
-    KRYS_NODISCARD HTMLElement &Element() const noexcept
-    {
-      return _element.AsHTMLElement();
-    }
+#pragma region ValidityState - https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#validitystate
 
     /// @brief The validity states, each as its ValidityState attribute; `Valid` when none applies.
     /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#validitystate
@@ -172,54 +168,72 @@ namespace krys::web::html
       return _element.ValueMissing();
     }
 
+    /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-validitystate-typemismatch
     KRYS_NODISCARD bool TypeMismatch() const noexcept
     {
       return _element.TypeMismatch();
     }
 
+    /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-validitystate-patternmismatch
     KRYS_NODISCARD bool PatternMismatch() const noexcept
     {
       return _element.PatternMismatch();
     }
 
-    KRYS_NODISCARD bool TooShort() const noexcept
-    {
-      return _element.TooShort();
-    }
-
+    /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-validitystate-toolong
     KRYS_NODISCARD bool TooLong() const noexcept
     {
       return _element.TooLong();
     }
 
+    /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-validitystate-tooshort
+    KRYS_NODISCARD bool TooShort() const noexcept
+    {
+      return _element.TooShort();
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-validitystate-rangeunderflow
     KRYS_NODISCARD bool RangeUnderflow() const noexcept
     {
       return _element.RangeUnderflow();
     }
 
+    /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-validitystate-rangeoverflow
     KRYS_NODISCARD bool RangeOverflow() const noexcept
     {
       return _element.RangeOverflow();
     }
 
+    /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-validitystate-stepmismatch
     KRYS_NODISCARD bool StepMismatch() const noexcept
     {
       return _element.StepMismatch();
     }
 
+    /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-validitystate-badinput
     KRYS_NODISCARD bool BadInput() const noexcept
     {
       return _element.BadInput();
     }
 
+    /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-validitystate-customerror
     KRYS_NODISCARD bool CustomError() const noexcept
     {
       return _element.CustomError();
     }
 
+    /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-validitystate-valid
     KRYS_NODISCARD bool Valid() const noexcept
     {
       return _element.ComputeValidity();
+    }
+
+#pragma endregion
+
+    /// @brief The element whose validity this is.
+    KRYS_NODISCARD HTMLElement &Element() const noexcept
+    {
+      return _element.AsHTMLElement();
     }
   };
 

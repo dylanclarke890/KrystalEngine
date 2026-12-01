@@ -575,16 +575,16 @@ namespace krys::web
     return style::SingleAnimationRange::DefaultForViewTimeline();
   }
 
-  RefPtr<web::Element> ViewTimeline::BindingsSource() const noexcept
+  RefPtr<web::Element> ViewTimeline::Source() const noexcept
   {
     if (auto subject = _subject.GetStyleable())
     {
       (void)subject->Element.NodeDocument().UpdateStyleIfNeeded();
     }
-    return ScrollTimeline::BindingsSource();
+    return ScrollTimeline::Source();
   }
 
-  RefPtr<web::Element> ViewTimeline::Source() const noexcept
+  RefPtr<web::Element> ViewTimeline::SourceIgnoringPendingStyle() const noexcept
   {
     if (const auto *sourceRender = SourceScrollerRenderer())
     {

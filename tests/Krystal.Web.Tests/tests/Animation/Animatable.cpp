@@ -35,37 +35,35 @@ namespace krys::web::tests
       return result.ReleaseValue();
     }
 
-    /// @brief Records the outcomes of `WhenReady` and `WhenFinished`: what was waited on and the animation's
-    /// ID, or the exception's name.
+    /// @brief Records how an animation's ready and finished promises settle: what was waited on and the
+    /// animation's ID, or the exception's name.
     struct AnimationWaitRecorder
     {
       List<std::string> Records;
 
-      KRYS_NODISCARD WebAnimation::ReadyCallback Settled(const std::string &what) noexcept
+      void WaitOn(Promise<void> &promise, WebAnimation &animation, const std::string &what) noexcept
       {
-        return [this, what](WebAnimation &animation)
-        {
-          Records.push_back(what + " " + std::string(animation.Id().begin(), animation.Id().end()));
-        };
-      }
-
-      KRYS_NODISCARD WebAnimation::ErrorCallback Failed(const std::string &what) noexcept
-      {
-        return [this, what](const Exception &exception)
-        {
-          Records.push_back(what + " "
-                            + (exception.Code() == ExceptionCode::AbortError ? "AbortError" : "rejected"));
-        };
+        promise.Then(
+          [this, what, animation = CreateWeakPtr(&animation)]
+          {
+            CHECK(animation);
+            Records.push_back(what + " " + std::string(animation->Id().begin(), animation->Id().end()));
+          },
+          [this, what](const Exception &exception)
+          {
+            Records.push_back(what + " "
+                              + (exception.Code() == ExceptionCode::AbortError ? "AbortError" : "rejected"));
+          });
       }
 
       void WhenReady(WebAnimation &animation) noexcept
       {
-        animation.WhenReady(Settled("ready"), Failed("ready"));
+        WaitOn(animation.Ready(), animation, "ready");
       }
 
       void WhenFinished(WebAnimation &animation) noexcept
       {
-        animation.WhenFinished(Settled("finished"), Failed("finished"));
+        WaitOn(animation.Finished(), animation, "finished");
       }
     };
   }
@@ -202,13 +200,13 @@ namespace krys::web::tests
     fixture.StartAnimations();
 
     // A monotonic timeline takes times, not percentages.
-    CHECK(animation->SetBindingsCurrentTime(WebAnimationTime::FromPercentage(50)).HasException());
-    CHECK(animation->SetBindingsStartTime(WebAnimationTime::FromPercentage(50)).HasException());
-    REQUIRE_FALSE(animation->SetBindingsCurrentTime(WebAnimationTime::FromMilliseconds(250)).HasException());
-    REQUIRE(animation->BindingsCurrentTime());
-    CHECK(animation->BindingsCurrentTime()->Time()->count() == Catch::Approx(0.25));
+    CHECK(animation->SetCurrentTime(WebAnimationTime::FromPercentage(50)).HasException());
+    CHECK(animation->SetStartTime(WebAnimationTime::FromPercentage(50)).HasException());
+    REQUIRE_FALSE(animation->SetCurrentTime(WebAnimationTime::FromMilliseconds(250)).HasException());
+    REQUIRE(animation->CurrentTime());
+    CHECK(animation->CurrentTime()->Time()->count() == Catch::Approx(0.25));
     // An unresolved time can't replace a resolved one.
-    CHECK(animation->SetBindingsCurrentTime(null).HasException());
+    CHECK(animation->SetCurrentTime(null).HasException());
 
     animation->Cancel(WebAnimation::Silently::Yes);
   }
@@ -249,7 +247,8 @@ namespace krys::web::tests
                    "[Animation][Animatable]")
   {
     AnimationPageFixture fixture {u8"<!DOCTYPE html><div id=box></div>"};
-    auto timeline = DocumentTimeline::Create(*fixture.Document, DocumentTimelineOptions {.OriginTime = 100});
+    auto timeline =
+      DocumentTimeline::Create(*fixture.Document, DocumentTimelineOptions {.OriginTime = 100ms});
     auto defaultTime = fixture.Document->Timeline().CurrentTime();
     auto time = timeline->CurrentTime();
     REQUIRE(defaultTime);
@@ -258,8 +257,9 @@ namespace krys::web::tests
     timeline->DetachFromDocument();
   }
 
-  TEST_CASE("Animatable: DOMHighResTimeStamp is a double", "[Animation][Animatable]")
+  TEST_CASE("Animatable: DOMHighResTimeStamp is a duration of fractional milliseconds",
+            "[Animation][Animatable]")
   {
-    CHECK(FloatingPoint<dom::DOMHighResTimeStamp>);
+    CHECK(SameType<DOMHighResTimeStamp, std::chrono::duration<double, std::milli>>);
   }
 }

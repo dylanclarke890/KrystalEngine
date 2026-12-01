@@ -17,7 +17,7 @@ namespace krys::web
   class HTMLFormElement;
   class HTMLSelectElement;
 
-  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#htmloptionelement
+  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element
   class HTMLOptionElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLOptionElement);
@@ -41,25 +41,10 @@ namespace krys::web
       CreateForLegacyFactoryFunction(Document &document, DOMString text, Maybe<DOMString> value,
                                      bool defaultSelected, bool selected) noexcept;
 
+#pragma region HTMLOptionElement - https://html.spec.whatwg.org/multipage/form-elements.html#htmloptionelement
+
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#concept-option-disabled
     KRYS_NODISCARD bool IsDisabledFormControl() const noexcept final;
-
-    /// @brief Whether the option has a `disabled` attribute (an optgroup's can disable it too).
-    KRYS_NODISCARD bool OwnElementDisabled() const noexcept
-    {
-      return _disabled;
-    }
-
-    KRYS_NODISCARD bool MatchesDefaultPseudoClass() const noexcept final
-    {
-      return _isDefault;
-    }
-
-    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &style) noexcept final;
-
-    void DefaultEventHandler(Event &event) noexcept final;
-
-#pragma region HTMLOptionElement - https://html.spec.whatwg.org/multipage/form-elements.html#htmloptionelement
 
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-option-disabled
     KRYS_NODISCARD bool Disabled() const noexcept;
@@ -68,6 +53,7 @@ namespace krys::web
     void Disabled(bool value) noexcept;
 
     /// @brief The form owner of the option's select, if it has one.
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-option-form
     KRYS_NODISCARD HTMLFormElement *Form() const noexcept;
 
     /// @brief The form owner of the option's select, retargeted against the option.
@@ -110,6 +96,21 @@ namespace krys::web
 
 #pragma endregion
 
+    /// @brief Whether the option has a `disabled` attribute (an optgroup's can disable it too).
+    KRYS_NODISCARD bool OwnElementDisabled() const noexcept
+    {
+      return _disabled;
+    }
+
+    KRYS_NODISCARD bool MatchesDefaultPseudoClass() const noexcept final
+    {
+      return _isDefault;
+    }
+
+    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &style) noexcept final;
+
+    void DefaultEventHandler(Event &event) noexcept final;
+
     /// @brief The select whose list of options this option is in, if any.
     KRYS_NODISCARD HTMLSelectElement *OwnerSelectElement() const noexcept;
 
@@ -150,6 +151,11 @@ namespace krys::web
     void OnInsert() noexcept override;
 
     void OnPostConnection() noexcept override;
+
+    /// @brief The option's children parsed steps: updates its select's selectedcontent elements, if it's
+    /// selected.
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element:html-element-children-parsed-steps
+    void FinishParsingChildren() noexcept override;
 
     void OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept override;
 

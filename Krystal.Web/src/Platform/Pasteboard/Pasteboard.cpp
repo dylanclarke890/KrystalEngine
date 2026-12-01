@@ -26,8 +26,9 @@
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
 #include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Image/ImageDecoder.hpp"
+#include "Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp"
+#include "Krystal.Web/ClipboardApi/SystemClipboard.hpp"
 #include "Krystal.Web/Platform/Pasteboard/DragData.hpp"
-#include "Krystal.Web/Platform/Pasteboard/PasteboardStrategy.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
 #include <algorithm>
 #include <array>
@@ -46,14 +47,9 @@ namespace krys::web
       ClipboardDataTypeUnknown,
     };
 
-    KRYS_NODISCARD PasteboardStrategy *Strategy() noexcept
+    KRYS_NODISCARD SystemClipboard *GetSystemClipboard() noexcept
     {
-      return PlatformStrategies::Singleton().GetPasteboardStrategy();
-    }
-
-    KRYS_NODISCARD bool Contains(const List<utf8_string> &types, utf8_stringview type) noexcept
-    {
-      return std::ranges::find(types, type) != types.end();
+      return PlatformStrategies::Singleton().GetSystemClipboard();
     }
 
     KRYS_NODISCARD ClipboardDataType SelectionDataTypeFromHTMLClipboardType(utf8_stringview type) noexcept
@@ -107,11 +103,161 @@ namespace krys::web
       krys_debug_assert(false);
       return {};
     }
+
+    /// @brief The name of the system clipboard's representation of MIME @p type: the specification's for the
+    /// well-known types, and the type itself for the rest (pages' custom data, and images Krystal.Web reads).
+    KRYS_NODISCARD utf8_string SystemClipboardRepresentationName(const SystemClipboard &clipboard,
+                                                                 utf8_stringview type) noexcept
+    {
+      auto name = ClipboardAlgorithms::OsSpecificWellKnownFormat(clipboard.Convention(), type);
+      return utf8_string(name.empty() ? type : name);
+    }
+
+    KRYS_NODISCARD Ref<SharedBuffer> SharedBufferFromText(utf8_stringview text) noexcept
+    {
+      const auto *bytes = reinterpret_cast<const uint8 *>(text.data());
+      return SharedBuffer::Create(Span<const uint8>(bytes, text.size()));
+    }
+
+    KRYS_NODISCARD utf8_string TextFromSharedBuffer(const SharedBuffer &buffer) noexcept
+    {
+      auto span = buffer.GetSpan();
+      return utf8_string(reinterpret_cast<const char8_t *>(span.data()), span.size());
+    }
+
+    /// @brief The names of the representations of the system clipboard's first item, which is the one that's
+    /// pasted.
+    KRYS_NODISCARD List<utf8_string> FirstItemRepresentationNames(SystemClipboard &clipboard) noexcept
+    {
+      auto items = clipboard.Items();
+      return items.empty() ? List<utf8_string>() : krys::move(items.front().RepresentationNames);
+    }
+
+    KRYS_NODISCARD RefPtr<SharedBuffer> ReadSystemClipboard(SystemClipboard &clipboard,
+                                                            utf8_stringview type) noexcept
+    {
+      return clipboard.ReadRepresentation(0, SystemClipboardRepresentationName(clipboard, type));
+    }
+
+    /// @brief The MIME types the system clipboard's first item is in: the well-known ones, `text/uri-list`
+    /// for files, and pages' custom data.
+    KRYS_NODISCARD List<utf8_string> SystemClipboardTypes(SystemClipboard &clipboard) noexcept
+    {
+      List<utf8_string> types;
+      auto filesName = clipboard.FilesRepresentationName();
+      for (auto &name : FirstItemRepresentationNames(clipboard))
+      {
+        if (auto mimeType =
+              ClipboardAlgorithms::WellKnownMimeTypeFromOsSpecificFormat(clipboard.Convention(), name))
+        {
+          types.push_back(krys::move(*mimeType));
+        }
+        else if (name == filesName)
+        {
+          types.emplace_back(u8"text/uri-list");
+        }
+        else if (name == PasteboardCustomData::WebType())
+        {
+          types.push_back(krys::move(name));
+        }
+      }
+      return types;
+    }
+
+    KRYS_NODISCARD bool Contains(const List<utf8_string> &types, utf8_stringview type) noexcept
+    {
+      return std::ranges::find(types, type) != types.end();
+    }
+
+    /// @brief The paths of the files on the system clipboard.
+    KRYS_NODISCARD List<utf8_string> SystemClipboardFilePaths(SystemClipboard &clipboard) noexcept
+    {
+      List<utf8_string> paths;
+      auto buffer = clipboard.ReadRepresentation(0, clipboard.FilesRepresentationName());
+      if (!buffer)
+      {
+        return paths;
+      }
+      auto text = TextFromSharedBuffer(*buffer);
+      utf8_stringview remaining = text;
+      while (!remaining.empty())
+      {
+        auto lineBreak = remaining.find(u8'\n');
+        if (auto path = remaining.substr(0, lineBreak); !path.empty())
+        {
+          paths.emplace_back(path);
+        }
+        remaining = lineBreak == utf8_stringview::npos ? utf8_stringview() : remaining.substr(lineBreak + 1);
+      }
+      return paths;
+    }
+
+    /// @brief The system clipboard's @p type as a string: its text, its markup, or its files' URLs.
+    KRYS_NODISCARD utf8_string ReadSystemClipboardString(SystemClipboard &clipboard,
+                                                         utf8_stringview type) noexcept
+    {
+      if (type == u8"text/uri-list")
+      {
+        utf8_string uriList;
+        for (auto &path : SystemClipboardFilePaths(clipboard))
+        {
+          if (!uriList.empty())
+          {
+            uriList += u8"\r\n";
+          }
+          uriList += net::Url::FileUrlWithFileSystemPath(path).String();
+        }
+        return uriList;
+      }
+      if (!type.starts_with(u8"text/plain") && type != u8"text/html")
+      {
+        return {};
+      }
+      auto buffer = ReadSystemClipboard(clipboard, type);
+      return buffer ? TextFromSharedBuffer(*buffer) : utf8_string();
+    }
+
+    /// @brief Replaces what's on the system clipboard with @p data, as one item.
+    void WriteSystemClipboard(SystemClipboard &clipboard, const SelectionData &data) noexcept
+    {
+      SystemClipboardItem item;
+      auto add = [&](utf8_stringview type, Ref<SharedBuffer> buffer)
+      {
+        item.Representations.push_back(
+          {SystemClipboardRepresentationName(clipboard, type), krys::move(buffer)});
+      };
+
+      // A URI list with no text is written as the text, for applications that paste only text.
+      if (data.HasText())
+      {
+        add(u8"text/plain", SharedBufferFromText(data.Text()));
+      }
+      else if (data.HasURIList())
+      {
+        add(u8"text/plain", SharedBufferFromText(data.URIList()));
+      }
+      if (data.HasMarkup())
+      {
+        add(u8"text/html", SharedBufferFromText(data.Markup()));
+      }
+      for (auto &[type, buffer] : data.Buffers())
+      {
+        add(type, buffer);
+      }
+      if (auto &customData = data.CustomData())
+      {
+        add(PasteboardCustomData::WebType(), ShareRef(*customData));
+      }
+
+      SystemClipboardData clipboardData;
+      clipboardData.push_back(krys::move(item));
+      clipboard.Write(clipboardData);
+    }
   }
 
   UniquePtr<Pasteboard> Pasteboard::CreateForCopyAndPaste() noexcept
   {
-    return CreateUnique<Pasteboard>(u8"CLIPBOARD");
+    return CreateUnique<Pasteboard>();
   }
 
   UniquePtr<Pasteboard> Pasteboard::CreateForDragAndDrop() noexcept
@@ -123,14 +269,6 @@ namespace krys::web
   {
     krys_debug_assert(dragData.PlatformData());
     return CreateUnique<Pasteboard>(*dragData.PlatformData());
-  }
-
-  Pasteboard::Pasteboard(utf8_stringview name) noexcept : _name(name)
-  {
-    if (auto *strategy = Strategy())
-    {
-      _changeCount = strategy->ChangeCount(_name);
-    }
   }
 
   Pasteboard::Pasteboard(SelectionData &&selectionData) noexcept : _selectionData(krys::move(selectionData))
@@ -190,9 +328,9 @@ namespace krys::web
       SelectionData data;
       data.SetText(text);
       data.SetCanSmartReplace(smartReplaceOption == CanSmartReplace);
-      if (auto *strategy = Strategy())
+      if (auto *clipboard = GetSystemClipboard())
       {
-        strategy->WriteToClipboard(_name, krys::move(data));
+        WriteSystemClipboard(*clipboard, data);
       }
     }
   }
@@ -213,9 +351,9 @@ namespace krys::web
     {
       SelectionData data;
       data.SetUrl(pasteboardUrl.Url, pasteboardUrl.Title);
-      if (auto *strategy = Strategy())
+      if (auto *clipboard = GetSystemClipboard())
       {
-        strategy->WriteToClipboard(_name, krys::move(data));
+        WriteSystemClipboard(*clipboard, data);
       }
     }
   }
@@ -239,9 +377,9 @@ namespace krys::web
         data.SetUrl(pasteboardImage.Url.Url, pasteboardImage.Url.Title);
         data.SetMarkup(pasteboardImage.Url.Markup);
       }
-      if (auto *strategy = Strategy())
+      if (auto *clipboard = GetSystemClipboard())
       {
-        strategy->WriteToClipboard(_name, krys::move(data));
+        WriteSystemClipboard(*clipboard, data);
       }
     }
   }
@@ -265,9 +403,9 @@ namespace krys::web
       data.SetMarkup(pasteboardContent.Markup);
       data.SetCanSmartReplace(pasteboardContent.CanSmartCopyOrDelete);
       data.SetCustomData(customData.CreateSharedBuffer());
-      if (auto *strategy = Strategy())
+      if (auto *clipboard = GetSystemClipboard())
       {
-        strategy->WriteToClipboard(_name, krys::move(data));
+        WriteSystemClipboard(*clipboard, data);
       }
     }
   }
@@ -276,9 +414,9 @@ namespace krys::web
   {
     if (!_selectionData)
     {
-      if (auto *strategy = Strategy())
+      if (auto *clipboard = GetSystemClipboard())
       {
-        strategy->ClearClipboard(_name);
+        clipboard->Clear();
       }
       return;
     }
@@ -306,9 +444,9 @@ namespace krys::web
 
   void Pasteboard::Read(PasteboardPlainText &text, PlainTextUrlReadingPolicy) noexcept
   {
-    if (auto *strategy = Strategy())
+    if (auto *clipboard = GetSystemClipboard())
     {
-      text.Text = strategy->ReadTextFromClipboard(_name, u8"text/plain");
+      text.Text = ReadSystemClipboardString(*clipboard, u8"text/plain");
     }
   }
 
@@ -342,16 +480,16 @@ namespace krys::web
       return;
     }
 
-    auto *strategy = Strategy();
-    if (!strategy)
+    auto *clipboard = GetSystemClipboard();
+    if (!clipboard)
     {
       return;
     }
 
-    auto types = strategy->Types(_name);
+    auto types = SystemClipboardTypes(*clipboard);
     if (Contains(types, u8"text/html"))
     {
-      auto text = strategy->ReadTextFromClipboard(_name, u8"text/html");
+      auto text = ReadSystemClipboardString(*clipboard, u8"text/html");
       if (!text.empty() && reader.ReadHTML(text))
       {
         return;
@@ -365,8 +503,7 @@ namespace krys::web
 
     if (Contains(types, u8"text/uri-list"))
     {
-      auto filePaths = strategy->ReadFilePathsFromClipboard(_name);
-      if (reader.ReadFilePaths(filePaths))
+      if (reader.ReadFilePaths(SystemClipboardFilePaths(*clipboard)))
       {
         return;
       }
@@ -374,16 +511,7 @@ namespace krys::web
 
     if (Contains(types, u8"text/plain"))
     {
-      auto text = strategy->ReadTextFromClipboard(_name, u8"text/plain");
-      if (!text.empty() && reader.ReadPlainText(text))
-      {
-        return;
-      }
-    }
-
-    if (Contains(types, u8"text/plain;charset=utf-8"))
-    {
-      auto text = strategy->ReadTextFromClipboard(_name, u8"text/plain;charset=utf-8");
+      auto text = ReadSystemClipboardString(*clipboard, u8"text/plain");
       if (!text.empty() && reader.ReadPlainText(text))
       {
         return;
@@ -402,13 +530,13 @@ namespace krys::web
       return;
     }
 
-    auto *strategy = Strategy();
-    if (!strategy)
+    auto *clipboard = GetSystemClipboard();
+    if (!clipboard)
     {
       return;
     }
 
-    auto filePaths = strategy->ReadFilePathsFromClipboard(_name);
+    auto filePaths = SystemClipboardFilePaths(*clipboard);
     if (!filePaths.empty())
     {
       for (const auto &filePath : filePaths)
@@ -439,8 +567,8 @@ namespace krys::web
       return _selectionData->HasText() || _selectionData->HasMarkup() || _selectionData->HasURIList()
              || _selectionData->HasCustomData();
     }
-    auto *strategy = Strategy();
-    return strategy && !strategy->Types(_name).empty();
+    auto *clipboard = GetSystemClipboard();
+    return clipboard && !SystemClipboardTypes(*clipboard).empty();
   }
 
   List<utf8_string> Pasteboard::TypesSafeForBindings(utf8_stringview origin) noexcept
@@ -476,11 +604,33 @@ namespace krys::web
       return List<utf8_string>(types.begin(), types.end());
     }
 
-    if (auto *strategy = Strategy())
+    auto *clipboard = GetSystemClipboard();
+    if (!clipboard)
     {
-      return strategy->TypesSafeForDOMToReadAndWrite(_name, origin);
+      return {};
     }
-    return {};
+
+    // The custom data's types if a page of the origin wrote it, and the types that are safe for any page.
+    ListHashSet<utf8_string> types;
+    if (auto buffer = ReadSystemClipboard(*clipboard, PasteboardCustomData::WebType()))
+    {
+      auto customData = PasteboardCustomData::FromSharedBuffer(*buffer);
+      if (customData.Origin() == origin)
+      {
+        for (auto &type : customData.OrderedTypes())
+        {
+          types.insert(type);
+        }
+      }
+    }
+    for (auto &type : SystemClipboardTypes(*clipboard))
+    {
+      if (IsSafeTypeForDOMToReadAndWrite(type))
+      {
+        types.insert(type);
+      }
+    }
+    return List<utf8_string>(types.begin(), types.end());
   }
 
   utf8_string Pasteboard::ReadOrigin() noexcept
@@ -508,8 +658,8 @@ namespace krys::web
   {
     if (!_selectionData)
     {
-      auto *strategy = Strategy();
-      return strategy ? strategy->ReadTextFromClipboard(_name, type) : utf8_string();
+      auto *clipboard = GetSystemClipboard();
+      return clipboard ? ReadSystemClipboardString(*clipboard, type) : utf8_string();
     }
 
     switch (SelectionDataTypeFromHTMLClipboardType(type))
@@ -554,20 +704,16 @@ namespace krys::web
                                                  : FileContentState::MayContainFilePaths;
     }
 
-    auto *strategy = Strategy();
-    if (!strategy)
+    auto *clipboard = GetSystemClipboard();
+    if (!clipboard)
     {
       return FileContentState::NoFileOrImageData;
     }
 
-    auto types = strategy->Types(_name);
-    if (Contains(types, u8"text/uri-list"))
+    auto types = SystemClipboardTypes(*clipboard);
+    if (Contains(types, u8"text/uri-list") && !SystemClipboardFilePaths(*clipboard).empty())
     {
-      auto filePaths = strategy->ReadFilePathsFromClipboard(_name);
-      if (!filePaths.empty())
-      {
-        return FileContentState::MayContainFilePaths;
-      }
+      return FileContentState::MayContainFilePaths;
     }
 
     bool hasImage = std::ranges::any_of(types, [](const utf8_string &type)
@@ -605,20 +751,85 @@ namespace krys::web
       return;
     }
 
-    if (auto *strategy = Strategy())
+    // The first item's platform strings and buffers, and its serialised custom data: the system clipboard
+    // holds one page's data at a time.
+    auto *clipboard = GetSystemClipboard();
+    if (!clipboard || data.empty())
     {
-      _changeCount = strategy->WriteCustomData(data, _name);
+      return;
     }
+
+    SelectionData selectionData;
+    const auto &customData = data[0];
+    customData.ForEachPlatformStringOrBuffer(
+      [&selectionData](auto &type, auto &stringOrBuffer)
+      {
+        if (auto *buffer = std::get_if<Ref<SharedBuffer>>(&stringOrBuffer))
+        {
+          selectionData.AddBuffer(type, *buffer);
+        }
+        else if (auto *string = std::get_if<Maybe<utf8_string>>(&stringOrBuffer); string && *string)
+        {
+          switch (SelectionDataTypeFromHTMLClipboardType(type))
+          {
+            case ClipboardDataTypeText:    selectionData.SetText(**string); break;
+            case ClipboardDataTypeMarkup:  selectionData.SetMarkup(**string); break;
+            case ClipboardDataTypeURIList: selectionData.SetURIList(**string); break;
+            case ClipboardDataTypeUrl:
+            case ClipboardDataTypeImage:
+            case ClipboardDataTypeUnknown: break;
+          }
+        }
+      });
+    if (customData.HasSameOriginCustomData() || !customData.Origin().empty())
+    {
+      selectionData.SetCustomData(customData.CreateSharedBuffer());
+    }
+    WriteSystemClipboard(*clipboard, selectionData);
   }
 
-  int64 Pasteboard::ChangeCount() const noexcept
+  void Pasteboard::RemoveTypes(Span<const utf8_string> types) noexcept
   {
-    if (_selectionData)
+    krys_debug_assert(!_selectionData);
+    auto *clipboard = GetSystemClipboard();
+    if (!clipboard)
     {
-      return 0;
+      return;
     }
-    auto *strategy = Strategy();
-    return strategy ? strategy->ChangeCount(_name) : 0;
+
+    // Each type is a representation of its own, and a page's types are also in its custom data, which is
+    // written again without them.
+    Maybe<PasteboardCustomData> customData;
+    if (auto buffer = ReadSystemClipboard(*clipboard, PasteboardCustomData::WebType()))
+    {
+      customData = PasteboardCustomData::FromSharedBuffer(*buffer);
+    }
+    bool customDataChanged = false;
+    List<utf8_string> names;
+    for (auto &type : types)
+    {
+      if (type == u8"text/uri-list")
+      {
+        names.push_back(clipboard->FilesRepresentationName());
+      }
+      else
+      {
+        names.push_back(SystemClipboardRepresentationName(*clipboard, type));
+      }
+      if (customData && Contains(customData->OrderedTypes(), type))
+      {
+        customData->Clear(type);
+        customDataChanged = true;
+      }
+    }
+
+    clipboard->RemoveRepresentations(names);
+    if (customDataChanged)
+    {
+      SystemClipboardRepresentation representation {utf8_string(PasteboardCustomData::WebType()),
+                                                    customData->CreateSharedBuffer()};
+      clipboard->SetRepresentations(Span<const SystemClipboardRepresentation>(&representation, 1));
+    }
   }
 
   RefPtr<SharedBuffer> Pasteboard::ReadBuffer(utf8_stringview type) noexcept
@@ -627,7 +838,11 @@ namespace krys::web
     {
       return ShareRefPtr(_selectionData->Buffer(type));
     }
-    auto *strategy = Strategy();
-    return strategy ? strategy->ReadBufferFromClipboard(_name, type) : nullptr;
+    auto *clipboard = GetSystemClipboard();
+    if (!clipboard || type.starts_with(u8"text/"))
+    {
+      return nullptr;
+    }
+    return ReadSystemClipboard(*clipboard, type);
   }
 }

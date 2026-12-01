@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLIFrameElement.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
-#include "Krystal.Web/Html/MicroParsers/Numbers.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 
 namespace krys::web
 {
@@ -12,14 +11,14 @@ namespace krys::web
 
 #pragma region HTMLIFrameElement
 
-  dom::USVString HTMLIFrameElement::Src() const noexcept
+  USVString HTMLIFrameElement::Src() const noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"src");
+    return html::ReflectUrl<USVString>(*this, u8"src");
   }
 
-  void HTMLIFrameElement::Src(dom::USVString value) noexcept
+  void HTMLIFrameElement::Src(USVString value) noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"src", krys::move(value));
+    return html::ReflectUrl<USVString>(*this, u8"src", krys::move(value));
   }
 
   DOMString HTMLIFrameElement::SrcDoc() const noexcept
@@ -30,16 +29,6 @@ namespace krys::web
   void HTMLIFrameElement::SrcDoc(DOMString value) noexcept
   {
     html::Reflect<DOMString>(*this, u8"srcdoc", krys::move(value));
-  }
-
-  DOMString HTMLIFrameElement::Sizes() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"sizes").value_or(u8"");
-  }
-
-  void HTMLIFrameElement::Sizes(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"sizes", krys::move(value));
   }
 
   DOMString HTMLIFrameElement::Name() const noexcept
@@ -114,7 +103,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLIFrameElement Obsolete members
+#pragma region HTMLIFrameElement (Obsolete methods)
 
   DOMString HTMLIFrameElement::Align() const noexcept
   {
@@ -146,24 +135,14 @@ namespace krys::web
     html::Reflect<DOMString>(*this, u8"frameborder", krys::move(value));
   }
 
-  dom::USVString HTMLIFrameElement::LongDesc() const noexcept
+  USVString HTMLIFrameElement::LongDesc() const noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"longdesc");
+    return html::ReflectUrl<USVString>(*this, u8"longdesc");
   }
 
-  void HTMLIFrameElement::LongDesc(dom::USVString value) noexcept
+  void HTMLIFrameElement::LongDesc(USVString value) noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"longdesc", krys::move(value));
-  }
-
-  DOMString HTMLIFrameElement::MarginWidth() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"marginwidth").value_or(u8"");
-  }
-
-  void HTMLIFrameElement::MarginWidth(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"marginwidth", krys::move(value));
+    return html::ReflectUrl<USVString>(*this, u8"longdesc", krys::move(value));
   }
 
   DOMString HTMLIFrameElement::MarginHeight() const noexcept
@@ -176,9 +155,27 @@ namespace krys::web
     html::Reflect<DOMString>(*this, u8"marginheight", krys::move(value));
   }
 
+  DOMString HTMLIFrameElement::MarginWidth() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"marginwidth").value_or(u8"");
+  }
+
+  void HTMLIFrameElement::MarginWidth(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"marginwidth", krys::move(value));
+  }
+
 #pragma endregion
 
-#pragma region Presentational hints
+  DOMString HTMLIFrameElement::Sizes() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"sizes").value_or(u8"");
+  }
+
+  void HTMLIFrameElement::Sizes(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"sizes", krys::move(value));
+  }
 
   bool HTMLIFrameElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                              const DOMStringAtom &namespaceURI) const noexcept
@@ -196,7 +193,6 @@ namespace krys::web
                                                                  DOMStringView value,
                                                                  css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -229,6 +225,4 @@ namespace krys::web
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

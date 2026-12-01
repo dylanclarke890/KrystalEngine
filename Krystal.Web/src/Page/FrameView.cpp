@@ -7,10 +7,10 @@
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Highlights/HighlightRegistry.hpp"
 #include "Krystal.Web/Css/Queries/MediaQuery.hpp"
-#include "Krystal.Web/Dom/Algorithms/FindRevealAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/TemporarySelectionChange.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
@@ -19,13 +19,14 @@
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLHtmlElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Images/ImageDocument.hpp"
+#include "Krystal.Web/Html/Interaction/FindRevealAlgorithms.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Window.hpp"
-#include "Krystal.Web/Input/EventHandler.hpp"
+#include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollAnchoringController.hpp"
@@ -968,8 +969,8 @@ namespace krys::web
       return;
     }
     frame->GetWebClient().InvalidateContentsAndRootView(RectI(iconPosition.X() - PanScrollIconSize / 2,
-                                                                iconPosition.Y() - PanScrollIconSize / 2,
-                                                                PanScrollIconSize, PanScrollIconSize));
+                                                              iconPosition.Y() - PanScrollIconSize / 2,
+                                                              PanScrollIconSize, PanScrollIconSize));
     if (auto *document = frame->Document())
     {
       document->ScheduleRenderingUpdate({});
@@ -3084,7 +3085,7 @@ namespace krys::web
     // 3d. Run the ancestor revealing algorithm on target.
     if (anchorElement)
     {
-      (void)dom::RevealClosedDetailsAndHiddenUntilFoundAncestors(*anchorElement);
+      (void)html::RevealClosedDetailsAndHiddenUntilFoundAncestors(*anchorElement);
     }
 
     // 2. Otherwise, if document's indicated part is top of the document:
@@ -3103,7 +3104,7 @@ namespace krys::web
     {
       // 3f. Run the focusing steps for target, with the Document's viewport as the fallback target.
       // 3g. Move the sequential focus navigation starting point to target.
-      dom::FocusOptions options;
+      html::FocusOptions options;
       options.FocusVisible = true;
       html::FocusAlgorithms::FocusingSteps(*anchorElement, &document, options);
       document.SetSequentialFocusNavigationStartingPoint(anchorElement.get());
@@ -3357,7 +3358,7 @@ namespace krys::web
     // Get the scroll-margin of the shadow host when we're inside a user agent shadow root.
     if (updateTarget->IsInUserAgentShadowTree())
     {
-      updateTarget = ShareRefPtr(dom::TreeQueries::ShadowHost(*updateTarget));
+      updateTarget = ShareRefPtr(dom::TreeTraversal::ShadowHost(*updateTarget));
     }
 
     auto *renderer = updateTarget->Renderer();

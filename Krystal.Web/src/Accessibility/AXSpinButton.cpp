@@ -26,7 +26,7 @@
 #include "Krystal.Web/Accessibility/AXSpinButton.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Accessibility/AXSpinButtonPart.hpp"
-#include "Krystal.Web/Html/Shadow/SpinButtonElement.hpp"
+#include "Krystal.Web/Html/Forms/ShadowControlParts/SpinButtonElement.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 
 namespace krys::web

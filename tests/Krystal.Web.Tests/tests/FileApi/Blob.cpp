@@ -1,8 +1,11 @@
 ﻿#include "Krystal.Web/FileApi/Blob.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
+#include "Krystal.Web/Dom/Types/Promise.hpp"
 #include "Krystal.Web/FileApi/File.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
+#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -14,7 +17,7 @@ namespace krys::web::tests
   {
     KRYS_NODISCARD std::string BlobText(const Blob &blob) noexcept
     {
-      auto text = blob.Text();
+      auto text = blob.ReadText();
       REQUIRE(text.HasValue());
       return Narrow(text.Value());
     }
@@ -50,7 +53,10 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE("Blob: parts, types and slices", "[FileApi]")
+  TEST_CASE(
+    "Blob: parts, types and slices",
+    "[FileApi][fileapi:dom-blob-blob][fileapi:process-blob-parts][fileapi:convert-line-endings-to-native]"
+    "[fileapi:dfn-slice][fileapi:slice-blob][fileapi:dfn-size][fileapi:dfn-type]")
   {
     SECTION("Empty")
     {
@@ -81,6 +87,9 @@ namespace krys::web::tests
 
     SECTION("Types outside printable ASCII are dropped")
     {
+      // The user agent's blobs are typed as a page's are.
+      CHECK(Blob::Create(Bytes("x"), u8"Image/PNG")->Type() == u8"image/png");
+      CHECK(Blob::Create(Bytes("x"), u8"image/p\u00E9ng")->Type().empty());
       CHECK(Blob::NormalizedContentType(u8"text/pl\tain").empty());
       CHECK(Blob::NormalizedContentType(u8"text/pl\u00E9in").empty());
       CHECK(Blob::NormalizedContentType(u8"IMAGE/PNG") == u8"image/png");
@@ -126,6 +135,17 @@ namespace krys::web::tests
 
       // A slice of a slice.
       CHECK(BlobText(*middle->Slice(1, 3, {})) == "34");
+
+      // Without a start, from the first byte; without an end, to the last; without a type, untyped.
+      auto whole = blob->Slice();
+      CHECK(BlobText(*whole) == "0123456789");
+      CHECK(whole->Type().empty());
+      CHECK(BlobText(*blob->Slice(7)) == "789");
+      CHECK(BlobText(*blob->Slice(null, 2)) == "01");
+
+      // A slice from the start keeps the memory of its span.
+      CHECK(blob->Slice(0, 4)->MemoryCost() == 4);
+      CHECK(blob->Slice(0, 0)->MemoryCost() == 0);
     }
 
     SECTION("Text decodes UTF-8")
@@ -138,13 +158,15 @@ namespace krys::web::tests
       CHECK(BlobText(*blob)
             == "a\xEF\xBF\xBD"
                "b");
-      auto bytes = blob->Bytes();
+      auto bytes = blob->ReadBytes();
       REQUIRE(bytes.HasValue());
       CHECK(bytes.Value().size() == 6);
     }
   }
 
-  TEST_CASE("File: files on disk and from parts", "[FileApi]")
+  TEST_CASE(
+    "File: files on disk and from parts",
+    "[FileApi][fileapi:dfn-file][fileapi:dfn-name][fileapi:dfn-lastModified][fileapi:file-error-read]")
   {
     SECTION("A file on disk")
     {
@@ -185,7 +207,7 @@ namespace krys::web::tests
       }
       CHECK(file->Type().empty());
       CHECK(file->Size() == 0);
-      auto bytes = file->Bytes();
+      auto bytes = file->ReadBytes();
       REQUIRE(bytes.HasException());
       CHECK(bytes.GetException().Code() == ExceptionCode::NotFoundError);
     }
@@ -239,7 +261,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE("FileList: items and paths", "[FileApi]")
+  TEST_CASE("FileList: items and paths", "[FileApi][fileapi:dfn-length][fileapi:dfn-item]")
   {
     auto empty = FileList::Create();
     CHECK(empty->IsEmpty());
@@ -255,5 +277,37 @@ namespace krys::web::tests
     CHECK(list->Item(1)->Name() == u8"two.png");
     CHECK(list->Item(2) == nullptr);
     CHECK(list->Paths() == List<utf8_string> {u8"C:/one.txt", u8"C:/two.png"});
+  }
+
+  TEST_CASE("Blob: text() and bytes() promise the blob's contents",
+            "[FileApi][fileapi:dom-blob-text][fileapi:dom-blob-bytes]")
+  {
+    PaintFixture fixture(u8"<!DOCTYPE html><p>x</p>");
+    auto &document = *fixture.Document;
+    auto blob = Blob::Create(Bytes("caf\xC3\xA9"), {});
+
+    Maybe<utf8_string> text;
+    Maybe<List<uint8>> bytes;
+    blob->Text(document)->Then([&](const utf8_string &value) { text = value; }, [](const Exception &) {});
+    blob->Bytes(document)->Then([&](const List<uint8> &value) { bytes = value; }, [](const Exception &) {});
+    // They're settled in a task on the file reading task source.
+    CHECK_FALSE(text);
+    html::EventLoop::Current().RunUntilIdle();
+    CHECK(text == utf8_string(u8"café"));
+    CHECK(bytes == Bytes("caf\xC3\xA9"));
+
+    SECTION("A file that's gone rejects them with a NotFoundError")
+    {
+      utf8_string path;
+      {
+        TemporaryFile temporary("gone-later.txt", "x");
+        path = temporary.PathString();
+      }
+      Maybe<ExceptionCode> rejected;
+      File::Create(path)->Text(document)->Then([](const utf8_string &) {}, [&](const Exception &exception)
+                                               { rejected = exception.Code(); });
+      html::EventLoop::Current().RunUntilIdle();
+      CHECK(rejected == ExceptionCode::NotFoundError);
+    }
   }
 }

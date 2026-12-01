@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxTreeUpdater.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Html/Shadow/SliderThumbElement.hpp"
+#include "Krystal.Web/Html/Forms/ShadowControlParts/SliderThumbElement.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/LayoutTree/FormattingContextBoxIterator.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"

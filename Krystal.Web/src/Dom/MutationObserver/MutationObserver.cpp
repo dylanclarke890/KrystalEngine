@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Dom/MutationObserver/MutationObserver.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Dom/Algorithms/MutationObserverAlgorithms.hpp"
+#include "Krystal.Web/Dom/MutationObserver/MutationObserverAlgorithms.hpp"
 #include "Krystal.Web/Dom/MutationObserver/TransientRegisteredObserver.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
@@ -16,6 +16,8 @@ namespace krys::web::dom
         _creationIndex(MutationObserverAlgorithms::TakeMutationObserverCounter())
   {
   }
+
+#pragma region MutationObserver
 
   ExceptionOr<void> MutationObserver::Observe(Node &target, const MutationObserverInit &initOptions) noexcept
   {
@@ -132,4 +134,6 @@ namespace krys::web::dom
     // 3. Return records.
     return records;
   }
+
+#pragma endregion
 }

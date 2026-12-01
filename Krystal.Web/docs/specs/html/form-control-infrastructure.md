@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 4.10.18 Form control infrastructure
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 60 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html form-control-infrastructure` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 61 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html form-control-infrastructure` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 #### [4.10.18 Form control infrastructure](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#form-control-infrastructure)
 
@@ -25,19 +25,25 @@ Status: reviewed (2026-11-01)
 
 ##### [4.10.18.3 Association of controls and forms](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#association-of-controls-and-forms)
 
-Status: reviewed (2026-11-01)
+Status: reviewed (2026-11-29)
 > `FormAssociatedElement` and `FormListedElement::ResetFormOwner`, with `FindAssociatedForm` and the form attribute's ID target observer; the parser's form element pointer is `SetFormSetByParser`.
 <!-- definitions: form-owner parser-inserted-flag attr-fae-form -->
 
 - [x] [associated](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#concept-form-association) — When a form-associated element is to be associated with a form, its form owner must be set to that form.
 
+- [x] [reset the form owners with a form attribute](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#reset-the-form-owners-with-a-form-attribute) — To reset the form owners with a form attribute, given a node root and a list ids:
+  - 1. If root is not connected, then return.
+  - 2. For each listed form-associated element element that is an inclusive descendant of root and has a form attribute whose value is contained in ids, in tree order:
+    - 2a. Reset the form owner of element.
+
 - [x] [reset the form owner](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#reset-the-form-owner) — To reset the form owner of a form-associated element element:
   - 1. Unset element's parser inserted flag.
-  - 2. If all of the following are true: element's form owner is not null;; element is not listed or its form content attribute is not present; and; element's form owner is its nearest form element ancestor after the change to the ancestor chain, then return.
-  - 3. Set element's form owner to null.
-  - 4. If element is listed, has a form content attribute, and is connected:
-    - 4a. If the first element in element's tree, in tree order, to have an ID that is identical to element's form content attribute's value, is a form element, then associate the element with that form element.
-  - 5. Otherwise, if element has an ancestor form element, then associate element with the nearest such ancestor form element.
+  - 2. Let newForm be null.
+  - 3. If element is listed, has a form content attribute, and is connected:
+    - 3a. If the first element in element's tree, in tree order, to have an ID that is identical to element's form content attribute's value, is a form element, then set newForm to that form element.
+  - 4. Otherwise, if element has an ancestor form element, then set newForm to the nearest such ancestor form element.
+  - 5. If element's form owner is newForm, then return.
+  - 6. Set element's form owner to newForm.
 
 - [x] [HTMLObjectElement,HTMLInputElement,HTMLButtonElement,HTMLSelectElement,HTMLTextAreaElement,HTMLOutputElement,HTMLFieldSetElement.form](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-fae-form) — Listed form-associated elements except for form-associated custom elements have a form IDL attribute, which, on getting, must return the element's form owner, or null if there isn't one.
 
@@ -136,7 +142,7 @@ Status: reviewed (2026-11-01)
 
 ###### [4.10.19.7.2 Processing model](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill-processing-model)
 
-Status: reviewed (2026-11-01)
+Status: reviewed (2026-11-29)
 > `AutofillData::Create` (`Html/Forms/Autofill.cpp`).
 > Fixed: `autocomplete` returned the attribute's value.
 <!-- definitions: autofill-hint-set autofill-scope autofill-field-name non-autofill-credential-type concept-fe-autofill -->
@@ -199,7 +205,7 @@ Status: reviewed (2026-11-01)
   - 1. If the field is not an ASCII case-insensitive match for one of the tokens given in the first column of the following table, then return null.
   - 2. Return the value of the cell in the second column of that row.
 
-- [x] [control's data](https://html.spec.whatwg.org/multipage/infrastructure.html#control's-data) — For the purposes of autofill, a control's data depends on the kind of control:
+- [x] [control's data](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#control's-data) — For the purposes of autofill, a control's data depends on the kind of control:
   - • An input element with its type attribute in the Email state and with the multiple attribute specified: The element's values.
   - • Any other input element / A textarea element: The element's value.
   - • A select element with its multiple attribute specified: The option elements in the select element's list of options that have their selectedness set to true.
@@ -566,10 +572,10 @@ Status: reviewed (2026-11-01)
 
 ##### [4.10.22.9 Plain text form data](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#plain-text-form-data)
 
-Status: reviewed (2026-11-01)
+Status: reviewed (2026-11-29)
 > `FormData`'s text/plain encoding.
 
-- [x] [text/plain encoding algorithm](https://html.spec.whatwg.org/multipage/infrastructure.html#text/plain-encoding-algorithm) — The text/plain encoding algorithm, given a list of name-value pairs pairs, is as follows:
+- [x] [text/plain encoding algorithm](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#text/plain-encoding-algorithm) — The text/plain encoding algorithm, given a list of name-value pairs pairs, is as follows:
   - 1. Let result be the empty string.
   - 2. For each pair in pairs:
     - 2a. Append pair's name to result.

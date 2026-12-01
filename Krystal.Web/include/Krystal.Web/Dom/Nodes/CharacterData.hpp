@@ -1,11 +1,9 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Dom/Nodes/Node.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Dom/Types/NodeOrString.hpp"
-#include <algorithm>
 
 namespace krys::web::html
 {
@@ -50,12 +48,6 @@ namespace krys::web
     /// @see https://dom.spec.whatwg.org/#dom-characterdata-data
     ExceptionOr<void> Data(DOMString data) noexcept;
 
-    /// @brief Whether the data is empty or only ASCII whitespace.
-    KRYS_NODISCARD bool ContainsOnlyASCIIWhitespace() const noexcept
-    {
-      return std::ranges::all_of(_data, [](char8_t c) { return text::IsASCIIWhitespace(c); });
-    }
-
     /// @see https://dom.spec.whatwg.org/#dom-characterdata-length
     KRYS_NODISCARD size_t Length() const noexcept
     {
@@ -79,7 +71,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Node
+#pragma region Node - https://dom.spec.whatwg.org/#node
 
     /// @see https://dom.spec.whatwg.org/#dom-node-nodevalue
     KRYS_NODISCARD Maybe<DOMString> NodeValue() const noexcept final
@@ -104,6 +96,86 @@ namespace krys::web
     {
       return Data(krys::move(value));
     }
+
+#pragma endregion
+
+#pragma region NonDocumentTypeChildNode Mixin - https://dom.spec.whatwg.org/#nondocumenttypechildnode
+
+    /// @brief Returns the first preceding sibling that is an element; otherwise null.
+    /// @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-previouselementsibling
+    KRYS_NODISCARD RefPtr<const Element> PreviousElementSibling() const noexcept;
+
+    /// @brief Returns the first preceding sibling that is an element; otherwise null.
+    /// @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-previouselementsibling
+    KRYS_NODISCARD RefPtr<Element> PreviousElementSibling() noexcept;
+
+    /// @brief Returns the first following sibling that is an element; otherwise null.
+    /// @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-nextelementsibling
+    KRYS_NODISCARD RefPtr<const Element> NextElementSibling() const noexcept;
+
+    /// @brief Returns the first following sibling that is an element; otherwise null.
+    /// @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-nextelementsibling
+    KRYS_NODISCARD RefPtr<Element> NextElementSibling() noexcept;
+
+#pragma endregion
+
+#pragma region NonDocumentTypeChildNode Mixin (HTML extensions) - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#NonDocumentTypeChildNode-partial
+
+    /// @brief Inserts before the node @p html, parsed as HTML in its parent's context, sanitized by @p
+    /// options (the default configuration if it gives none) with unsafe content removed.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-beforehtml
+    ExceptionOr<void> BeforeHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
+
+    /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-beforehtml
+    ExceptionOr<void> BeforeHTML(DOMStringView html) noexcept;
+
+    /// @brief Inserts after the node @p html, parsed as HTML in its parent's context, sanitized by @p options
+    /// (the default configuration if it gives none) with unsafe content removed.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-afterhtml
+    ExceptionOr<void> AfterHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
+
+    /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-afterhtml
+    ExceptionOr<void> AfterHTML(DOMStringView html) noexcept;
+
+    /// @brief Replaces the node with @p html, parsed as HTML in its parent's context, sanitized by @p options
+    /// (the default configuration if it gives none) with unsafe content removed.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-replacewithhtml
+    ExceptionOr<void> ReplaceWithHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
+
+    /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-replacewithhtml
+    ExceptionOr<void> ReplaceWithHTML(DOMStringView html) noexcept;
+
+    /// @brief Inserts before the node @p html, parsed as HTML in its parent's context; sanitized only if @p
+    /// options gives a sanitizer.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-beforehtmlunsafe
+    ExceptionOr<void> BeforeHTMLUnsafe(DOMStringView html,
+                                       const html::SetHTMLUnsafeOptions &options) noexcept;
+
+    /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-beforehtmlunsafe
+    ExceptionOr<void> BeforeHTMLUnsafe(DOMStringView html) noexcept;
+
+    /// @brief Inserts after the node @p html, parsed as HTML in its parent's context; sanitized only if @p
+    /// options gives a sanitizer.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-afterhtmlunsafe
+    ExceptionOr<void> AfterHTMLUnsafe(DOMStringView html, const html::SetHTMLUnsafeOptions &options) noexcept;
+
+    /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-afterhtmlunsafe
+    ExceptionOr<void> AfterHTMLUnsafe(DOMStringView html) noexcept;
+
+    /// @brief Replaces the node with @p html, parsed as HTML in its parent's context; sanitized only if @p
+    /// options gives a sanitizer.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-replacewithhtmlunsafe
+    ExceptionOr<void> ReplaceWithHTMLUnsafe(DOMStringView html,
+                                            const html::SetHTMLUnsafeOptions &options) noexcept;
+
+    /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-replacewithhtmlunsafe
+    ExceptionOr<void> ReplaceWithHTMLUnsafe(DOMStringView html) noexcept;
 
 #pragma endregion
 
@@ -132,79 +204,8 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region NonDocumentTypeChildNode (DOM Parsing) - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-parsing-and-serialization
-
-    /// @brief Inserts before the node @p html, parsed as HTML in its parent's context, sanitized by @p
-    /// options (the default configuration if it gives none) with unsafe content removed.
-    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-beforehtml
-    ExceptionOr<void> BeforeHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
-
-    /// @brief The same, with default options.
-    ExceptionOr<void> BeforeHTML(DOMStringView html) noexcept;
-
-    /// @brief Inserts after the node @p html, parsed as HTML in its parent's context, sanitized by @p options
-    /// (the default configuration if it gives none) with unsafe content removed.
-    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-afterhtml
-    ExceptionOr<void> AfterHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
-
-    /// @brief The same, with default options.
-    ExceptionOr<void> AfterHTML(DOMStringView html) noexcept;
-
-    /// @brief Replaces the node with @p html, parsed as HTML in its parent's context, sanitized by @p options
-    /// (the default configuration if it gives none) with unsafe content removed.
-    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-replacewithhtml
-    ExceptionOr<void> ReplaceWithHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
-
-    /// @brief The same, with default options.
-    ExceptionOr<void> ReplaceWithHTML(DOMStringView html) noexcept;
-
-    /// @brief Inserts before the node @p html, parsed as HTML in its parent's context; sanitized only if @p
-    /// options gives a sanitizer.
-    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-beforehtmlunsafe
-    ExceptionOr<void> BeforeHTMLUnsafe(DOMStringView html,
-                                       const html::SetHTMLUnsafeOptions &options) noexcept;
-
-    /// @brief The same, with default options.
-    ExceptionOr<void> BeforeHTMLUnsafe(DOMStringView html) noexcept;
-
-    /// @brief Inserts after the node @p html, parsed as HTML in its parent's context; sanitized only if @p
-    /// options gives a sanitizer.
-    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-afterhtmlunsafe
-    ExceptionOr<void> AfterHTMLUnsafe(DOMStringView html, const html::SetHTMLUnsafeOptions &options) noexcept;
-
-    /// @brief The same, with default options.
-    ExceptionOr<void> AfterHTMLUnsafe(DOMStringView html) noexcept;
-
-    /// @brief Replaces the node with @p html, parsed as HTML in its parent's context; sanitized only if @p
-    /// options gives a sanitizer.
-    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-replacewithhtmlunsafe
-    ExceptionOr<void> ReplaceWithHTMLUnsafe(DOMStringView html,
-                                            const html::SetHTMLUnsafeOptions &options) noexcept;
-
-    /// @brief The same, with default options.
-    ExceptionOr<void> ReplaceWithHTMLUnsafe(DOMStringView html) noexcept;
-
-#pragma endregion
-
-#pragma region NonDocumentTypeChildNode Mixin - https://dom.spec.whatwg.org/#interface-nondocumenttypechildnode
-
-    /// @brief Returns the first preceding sibling that is an element; otherwise null.
-    /// @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-previouselementsibling
-    KRYS_NODISCARD RefPtr<const Element> PreviousElementSibling() const noexcept;
-
-    /// @brief Returns the first preceding sibling that is an element; otherwise null.
-    /// @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-previouselementsibling
-    KRYS_NODISCARD RefPtr<Element> PreviousElementSibling() noexcept;
-
-    /// @brief Returns the first following sibling that is an element; otherwise null.
-    /// @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-nextelementsibling
-    KRYS_NODISCARD RefPtr<const Element> NextElementSibling() const noexcept;
-
-    /// @brief Returns the first following sibling that is an element; otherwise null.
-    /// @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-nextelementsibling
-    KRYS_NODISCARD RefPtr<Element> NextElementSibling() noexcept;
-
-#pragma endregion
+    /// @brief Whether the data is empty or only ASCII whitespace.
+    KRYS_NODISCARD bool ContainsOnlyASCIIWhitespace() const noexcept;
   };
 }
 

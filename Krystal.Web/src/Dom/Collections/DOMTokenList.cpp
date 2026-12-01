@@ -1,11 +1,11 @@
 ﻿#include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/Dom/Algorithms/ElementAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/OrderedSet.hpp"
+#include "Krystal.Web/Dom/Internals/OrderedSet.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 
 namespace krys::web
@@ -25,7 +25,7 @@ namespace krys::web
       new DOMTokenList(element, krys::move(attributeName), krys::move(isSupportedToken)));
   }
 
-#pragma region DOMTokenList - https://dom.spec.whatwg.org/#domtokenlist
+#pragma region DOMTokenList
 
   bool DOMTokenList::Contains(const DOMString &token) const noexcept
   {

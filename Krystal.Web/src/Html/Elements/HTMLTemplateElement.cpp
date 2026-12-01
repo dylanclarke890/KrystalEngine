@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLTemplateElement.hpp"
-#include "Krystal.Web/Dom/Algorithms/DocumentAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/Iterators/SubtreeRanges.hpp"
-#include "Krystal.Web/Dom/Algorithms/MutationAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/NodeAlgorithms.hpp"
+#include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/DocumentAlgorithms.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/NodeAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/ProcessingInstruction.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
 #include "Krystal.Web/Html/Attributes/EnumeratedAttributes.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 
@@ -75,6 +75,68 @@ namespace krys::web
   {
     html::Reflect<DOMString>(*this, u8"for", krys::move(value));
   }
+
+  DOMString HTMLTemplateElement::ShadowRootMode() const noexcept
+  {
+    return html::ReflectEnumerated<"shadowrootmode", HTMLTemplateElement>(*this);
+  }
+
+  void HTMLTemplateElement::ShadowRootMode(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"shadowrootmode", krys::move(value));
+  }
+
+  bool HTMLTemplateElement::ShadowRootDelegatesFocus() const noexcept
+  {
+    return html::Reflect<bool>(*this, u8"shadowrootdelegatesfocus");
+  }
+
+  void HTMLTemplateElement::ShadowRootDelegatesFocus(bool value) noexcept
+  {
+    html::Reflect<bool>(*this, u8"shadowrootdelegatesfocus", krys::move(value));
+  }
+
+  bool HTMLTemplateElement::ShadowRootSerialisable() const noexcept
+  {
+    return html::Reflect<bool>(*this, u8"shadowrootserializable");
+  }
+
+  void HTMLTemplateElement::ShadowRootSerialisable(bool value) noexcept
+  {
+    html::Reflect<bool>(*this, u8"shadowrootserializable", krys::move(value));
+  }
+
+  DOMString HTMLTemplateElement::ShadowRootSlotAssignment() const noexcept
+  {
+    return html::ReflectEnumerated<"shadowrootslotassignment", HTMLTemplateElement>(*this);
+  }
+
+  void HTMLTemplateElement::ShadowRootSlotAssignment(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"shadowrootslotassignment", krys::move(value));
+  }
+
+  bool HTMLTemplateElement::ShadowRootClonable() const noexcept
+  {
+    return html::Reflect<bool>(*this, u8"shadowrootclonable");
+  }
+
+  void HTMLTemplateElement::ShadowRootClonable(bool value) noexcept
+  {
+    html::Reflect<bool>(*this, u8"shadowrootclonable", krys::move(value));
+  }
+
+  DOMString HTMLTemplateElement::ShadowRootCustomElementRegistry() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"shadowrootcustomelementregistry").value_or(u8"");
+  }
+
+  void HTMLTemplateElement::ShadowRootCustomElementRegistry(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"shadowrootcustomelementregistry", krys::move(value));
+  }
+
+#pragma endregion
 
   void HTMLTemplateElement::SetTemplateContents(web::ShadowRoot &shadow) noexcept
   {
@@ -226,6 +288,16 @@ namespace krys::web
     return true;
   }
 
+  Maybe<DOMString> HTMLTemplateElement::ShadowRootReferenceTarget() const noexcept
+  {
+    return html::Reflect<Maybe<DOMString>>(*this, u8"shadowrootreferencetarget");
+  }
+
+  void HTMLTemplateElement::ShadowRootReferenceTarget(Maybe<DOMString> value) noexcept
+  {
+    html::Reflect<Maybe<DOMString>>(*this, u8"shadowrootreferencetarget", krys::move(value));
+  }
+
   // https://html.spec.whatwg.org/multipage/scripting.html#the-template-element:concept-node-adopt-ext
   void HTMLTemplateElement::OnAdopt(Document &oldDocument) noexcept
   {
@@ -261,76 +333,4 @@ namespace krys::web
       (void)dom::NodeAlgorithms::CloneNode(child, &copyContents.NodeDocument(), true, &copyContents);
     }
   }
-
-  DOMString HTMLTemplateElement::ShadowRootMode() const noexcept
-  {
-    return html::ReflectEnumerated<"shadowrootmode", HTMLTemplateElement>(*this);
-  }
-
-  void HTMLTemplateElement::ShadowRootMode(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"shadowrootmode", krys::move(value));
-  }
-
-  bool HTMLTemplateElement::ShadowRootDelegatesFocus() const noexcept
-  {
-    return html::Reflect<bool>(*this, u8"shadowrootdelegatesfocus");
-  }
-
-  void HTMLTemplateElement::ShadowRootDelegatesFocus(bool value) noexcept
-  {
-    html::Reflect<bool>(*this, u8"shadowrootdelegatesfocus", krys::move(value));
-  }
-
-  DOMString HTMLTemplateElement::ShadowRootSlotAssignment() const noexcept
-  {
-    return html::ReflectEnumerated<"shadowrootslotassignment", HTMLTemplateElement>(*this);
-  }
-
-  void HTMLTemplateElement::ShadowRootSlotAssignment(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"shadowrootslotassignment", krys::move(value));
-  }
-
-  bool HTMLTemplateElement::ShadowRootClonable() const noexcept
-  {
-    return html::Reflect<bool>(*this, u8"shadowrootclonable");
-  }
-
-  void HTMLTemplateElement::ShadowRootClonable(bool value) noexcept
-  {
-    html::Reflect<bool>(*this, u8"shadowrootclonable", krys::move(value));
-  }
-
-  bool HTMLTemplateElement::ShadowRootSerialisable() const noexcept
-  {
-    return html::Reflect<bool>(*this, u8"shadowrootserializable");
-  }
-
-  void HTMLTemplateElement::ShadowRootSerialisable(bool value) noexcept
-  {
-    html::Reflect<bool>(*this, u8"shadowrootserializable", krys::move(value));
-  }
-
-  Maybe<DOMString> HTMLTemplateElement::ShadowRootReferenceTarget() const noexcept
-  {
-    return html::Reflect<Maybe<DOMString>>(*this, u8"shadowrootreferencetarget");
-  }
-
-  void HTMLTemplateElement::ShadowRootReferenceTarget(Maybe<DOMString> value) noexcept
-  {
-    html::Reflect<Maybe<DOMString>>(*this, u8"shadowrootreferencetarget", krys::move(value));
-  }
-
-  DOMString HTMLTemplateElement::ShadowRootCustomElementRegistry() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"shadowrootcustomelementregistry").value_or(u8"");
-  }
-
-  void HTMLTemplateElement::ShadowRootCustomElementRegistry(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"shadowrootcustomelementregistry", krys::move(value));
-  }
-
-#pragma endregion
 }

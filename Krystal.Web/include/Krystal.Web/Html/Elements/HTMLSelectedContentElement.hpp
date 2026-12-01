@@ -1,12 +1,13 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 
 namespace krys::web
 {
   class HTMLSelectElement;
 
-  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#htmlselectedcontentelement
+  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-selectedcontent-element
   class HTMLSelectedContentElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLSelectedContentElement);
@@ -14,6 +15,8 @@ namespace krys::web
   private:
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#selectedcontent-disabled
     bool _disabled {false};
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#selectedcontent-cached-select
+    WeakPtr<HTMLSelectElement> _cachedSelect;
 
   public:
     HTMLSelectedContentElement(Document &document) noexcept;

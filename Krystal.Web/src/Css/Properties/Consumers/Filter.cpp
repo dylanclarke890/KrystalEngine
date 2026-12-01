@@ -493,7 +493,7 @@ namespace krys::web::css::parse_property
   Maybe<style::Filter> ParseFilterValueListOrNoneRaw(const CSSOMString &string, const ParserContext &context,
                                                      const Document &document, RenderStyle &style) noexcept
   {
-    InputStream inputStream {CSSOMString(string)};
+    InputStream inputStream {string};
     Tokenizer tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
     auto range = tokenizer.Tokens();

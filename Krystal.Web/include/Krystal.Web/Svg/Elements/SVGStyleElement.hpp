@@ -21,7 +21,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Html/Internals/InlineStyleSheetOwner.hpp"
+#include "Krystal.Web/Html/Elements/InlineStyleSheetOwner.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 
 namespace krys::web

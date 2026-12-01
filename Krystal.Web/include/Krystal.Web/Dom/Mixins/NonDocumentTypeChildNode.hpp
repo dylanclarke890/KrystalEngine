@@ -11,10 +11,12 @@ namespace krys::web
 
 namespace krys::web::dom::mixins
 {
-  /// @see https://dom.spec.whatwg.org/#nondocumenttypechildnode
+  /// @see https://dom.spec.whatwg.org/#interface-nondocumenttypechildnode
   class NonDocumentTypeChildNode
   {
   public:
+#pragma region NonDocumentTypeChildNode Mixin - https://dom.spec.whatwg.org/#nondocumenttypechildnode
+
     /// @brief Returns the first preceding sibling that is an element; otherwise null.
     /// @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-previouselementsibling
     KRYS_NODISCARD static RefPtr<Element> PreviousElementSibling(CharacterData &node) noexcept;
@@ -46,5 +48,7 @@ namespace krys::web::dom::mixins
     /// @brief Returns the first following sibling that is an element; otherwise null.
     /// @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-nextelementsibling
     KRYS_NODISCARD static RefPtr<const Element> NextElementSibling(const Element &node) noexcept;
+
+#pragma endregion
   };
 }

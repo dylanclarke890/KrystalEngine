@@ -241,6 +241,8 @@ namespace krys
       { _context->Events->Enqueue(CreateUnique<WindowFocusEvent>(window, focused)); },
       .OnDrag = [&](WindowHandle window, const DragInput &input) noexcept
       { _context->Input->OnDragEvent(window, input); },
+      .OnClipboardChange = [&](WindowHandle window) noexcept
+      { _context->Events->Enqueue(CreateUnique<SystemClipboardChangeEvent>(window)); },
     };
   }
 

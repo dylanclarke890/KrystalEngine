@@ -8,7 +8,7 @@ namespace krys::web
   {
   }
 
-#pragma region HTMLHtmlElement Obsolete members
+#pragma region HTMLHtmlElement (Obsolete methods)
 
   DOMString HTMLHtmlElement::Version() const noexcept
   {

@@ -116,13 +116,13 @@ namespace krys::web::tests
     SECTION("an attachment range")
     {
       // Over the first half of the scroll range: 50px of 200px is halfway through it.
-      animation->SetBindingsRangeEnd(u8"100px");
+      animation->SetRangeEnd(u8"100px");
       CHECK_FALSE(animation->Range().End.IsNormal());
       ScrollTo(fixture, 50);
       CHECK(fixture.Opacity(u8"box") == Catch::Approx(0.5f));
 
       // A range edge is read back as an offset in a range name.
-      auto rangeEnd = animation->BindingsRangeEnd();
+      auto rangeEnd = animation->RangeEnd();
       REQUIRE(std::holds_alternative<TimelineRangeOffset>(rangeEnd));
       auto &rangeEndOffset = std::get<TimelineRangeOffset>(rangeEnd);
       CHECK(rangeEndOffset.RangeName == u8"omitted");
@@ -130,7 +130,7 @@ namespace krys::web::tests
       REQUIRE(offset);
       CHECK(offset->Value() == 100);
       CHECK(offset->UnitEnum() == css::UnitType::px);
-      auto rangeStart = animation->BindingsRangeStart();
+      auto rangeStart = animation->RangeStart();
       REQUIRE(std::holds_alternative<DOMString>(rangeStart));
       CHECK(std::get<DOMString>(rangeStart) == u8"normal");
     }

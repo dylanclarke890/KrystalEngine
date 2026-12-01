@@ -20,6 +20,9 @@ namespace krys::web
 
 #pragma region HTMLCollection - https://dom.spec.whatwg.org/#htmlcollection
 
+    /// @see https://dom.spec.whatwg.org/#dom-htmlcollection-length
+    KRYS_NODISCARD virtual size_t Length() const noexcept = 0;
+
     /// @see https://dom.spec.whatwg.org/#dom-htmlcollection-item
     KRYS_NODISCARD virtual RefPtr<Element> Item(size_t index) noexcept = 0;
 
@@ -43,9 +46,6 @@ namespace krys::web
 
     /// @see https://dom.spec.whatwg.org/#dom-htmlcollection-nameditem-key
     KRYS_NODISCARD virtual RefPtr<const Element> operator[](DOMStringView name) const noexcept = 0;
-
-    /// @see https://dom.spec.whatwg.org/#dom-htmlcollection-length
-    KRYS_NODISCARD virtual size_t Length() const noexcept = 0;
 
 #pragma endregion
 

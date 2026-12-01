@@ -48,11 +48,15 @@ namespace krys::web
   public:
     ~StyledElement() noexcept override;
 
-#pragma region ElementCSSInlineStyle - https://drafts.csswg.org/cssom/#the-elementcssinlinestyle-mixin
+#pragma region ElementCSSInlineStyle Mixin - https://drafts.csswg.org/cssom/#elementcssinlinestyle
 
     /// @brief The CSSOM view of the inline style.
     /// @see https://drafts.csswg.org/cssom/#dom-elementcssinlinestyle-style
     KRYS_NODISCARD CSSStyleProperties &Style() noexcept;
+
+#pragma endregion
+
+#pragma region ElementCSSInlineStyle Mixin (CSS Typed OM extensions) - https://drafts.css-houdini.org/css-typed-om/#declared-stylepropertymap-objects
 
     /// @brief The inline style, as a property map.
     /// @see https://drafts.css-houdini.org/css-typed-om/#dom-elementcssinlinestyle-attributestylemap
@@ -167,7 +171,7 @@ namespace krys::web
 
     /// @brief Adds the hint @p property: @p value, parsed in the document's context, to @p style.
     void AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style, css::PropertyId property,
-                                              const CSSOMString &value) noexcept;
+                                              CSSOMStringView value) noexcept;
 
     /// @brief Adds the hint @p property: @p value to @p style.
     static void AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style,

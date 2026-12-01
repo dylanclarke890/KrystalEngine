@@ -5,10 +5,8 @@
 #include "Krystal.Web/Html/Elements/HTMLFormElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 
-namespace krys::web::html::tests
+namespace krys::web::tests
 {
-  using web::tests::FormFixture;
-
   namespace
   {
     KRYS_NODISCARD Ref<RadioNodeList> Radios(FormFixture &fixture, DOMStringView name) noexcept

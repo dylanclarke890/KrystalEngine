@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 4 The elements of HTML
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 32 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html semantics` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 32 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html semantics` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ## [4 The elements of HTML](https://html.spec.whatwg.org/multipage/semantics.html#semantics)
 
@@ -40,7 +40,7 @@ Status: reviewed (2026-11-01)
 
 #### [4.2.3 The base element](https://html.spec.whatwg.org/multipage/semantics.html#the-base-element)
 
-Status: reviewed (2026-11-01)
+Status: reviewed (2026-11-29)
 > `Document::ProcessBaseElement` (the frozen base URL of the first base element with an href, and the first base target), `HTMLBaseElement::Href`; getting an element's target is `HyperlinkAlgorithms::EffectiveTarget` and `HTMLFormElement::EffectiveTarget`.
 > Fixed: an empty `target` fell back to the base target, and a form's base target wasn't checked for dangling markup (DIFFERENCES.md, from upstream).
 <!-- definitions: attr-base-href attr-base-target frozen-base-url -->
@@ -59,9 +59,9 @@ Status: reviewed (2026-11-01)
   - 4. Set element's frozen base URL to urlRecord.
   - 5. Respond to base URL changes given document.
 
-- [x] [HTMLBaseElement.href](https://html.spec.whatwg.org/multipage/semantics.html#dom-base-href) — The href IDL attribute, on getting, must return the result of running the following algorithm:
-  - 1. Let document be element's node document.
-  - 2. Let url be the value of the href attribute of this element, if it has one, and the empty string otherwise.
+- [x] [HTMLBaseElement.href](https://html.spec.whatwg.org/multipage/semantics.html#dom-base-href) — The href getter steps are:
+  - 1. Let document be this's node document.
+  - 2. Let url be the value of this's href content attribute, if present, or the empty string otherwise.
   - 3. Let urlRecord be the result of parsing url with document's fallback base URL, and document's character encoding. (Thus, the base element isn't affected by other base elements or itself.)
   - 4. If urlRecord is failure, return url.
   - 5. Return the serialization of urlRecord.
@@ -211,32 +211,33 @@ Status: reviewed (2026-11-01)
 <!-- definitions: meta-author meta-description meta-generator -->
 
 - [x] [To find the application name to use given an ordered list of languages (e.g. Br…](https://html.spec.whatwg.org/multipage/semantics.html#meta-application-name) — To find the application name to use given an ordered list of languages (e.g. British English, American English, and English), user agents must run the following steps:
+  > n/a: no browser user interface to name the application in.
   - 1. Let languages be the list of languages.
   - 2. Let default language be the language of the Document's document element, if any, and if that language is not unknown.
   - 3. If there is a default language, and if it is not the same language as any of the languages in languages, append it to languages.
   - 4. Let winning language be the first language in languages for which there is a meta element in the Document where the name attribute value is an ASCII case-insensitive match for application-name and whose language is the language in question. If none of the languages have such a meta element, then return; there's no given application name.
   - 5. Return the value of the content attribute of the first meta element in the Document in tree order where the name attribute value is an ASCII case-insensitive match for application-name and whose language is winning language.
-  > n/a: no browser user interface to name the application in.
 
 - [x] [To obtain the list of keywords that the author has specified as applicable to t…](https://html.spec.whatwg.org/multipage/semantics.html#meta-keywords) — To obtain the list of keywords that the author has specified as applicable to the page, the user agent must run the following steps:
+  > n/a: nothing uses the keywords.
   - 1. Let keywords be an empty list.
   - 2. For each meta element with a name attribute and a content attribute and where the name attribute value is an ASCII case-insensitive match for keywords:
     - 2a. Split the value of the element's content attribute on commas.
     - 2b. Add the resulting tokens, if any, to keywords.
   - 3. Remove any duplicates from keywords.
   - 4. Return keywords. This is the list of keywords that the author has specified as applicable to the page.
-  > n/a: nothing uses the keywords.
 
 - [x] [If any meta element element is inserted into the document, or has its name or c…](https://html.spec.whatwg.org/multipage/semantics.html#meta-referrer) — If any meta element element is inserted into the document, or has its name or content attributes changed, user agents must run the following algorithm:
+  > n/a: no referrers until remote pages.
   - 1. If element is not in a document tree, then return.
   - 2. If element does not have a name attribute whose value is an ASCII case-insensitive match for "referrer", then return.
   - 3. If element does not have a content attribute, or that attribute's value is the empty string, then return.
   - 4. Let value be the value of element's content attribute, converted to ASCII lowercase.
   - 5. If value is one of the values given in the first column of the following table, then set value to the value given in the second column:
   - 6. If value is a referrer policy, then set element's node document's policy container's referrer policy to policy.
-  > n/a: no referrers until remote pages.
 
 - [x] [To obtain a page's theme color, user agents must run the following steps](https://html.spec.whatwg.org/multipage/semantics.html#meta-theme-color) — To obtain a page's theme color, user agents must run the following steps:
+  > n/a: no browser user interface to colour.
   - 1. Let candidate elements be the list of all meta elements that meet the following criteria, in tree order: the element is in a document tree;; the element has a name attribute, whose value is an ASCII case-insensitive match for theme-color; and; the element has a content attribute.
   - 2. For each element in candidate elements:
     - 2a. If element has a media attribute and the value of element's media attribute does not match the environment, then continue.
@@ -244,7 +245,6 @@ Status: reviewed (2026-11-01)
     - 2c. Let color be the result of parsing value.
     - 2d. If color is not failure, then return color.
   - 3. Return nothing (the page has no theme color).
-  > n/a: no browser user interface to colour.
 
 - [x] [To obtain a page's supported color-schemes, user agents must run the following…](https://html.spec.whatwg.org/multipage/semantics.html#meta-color-scheme) — To obtain a page's supported color-schemes, user agents must run the following steps:
   - 1. Let candidate elements be the list of all meta elements that meet the following criteria, in tree order: the element is in a document tree;; the element has a name attribute, whose value is an ASCII case-insensitive match for color-scheme; and; the element has a content attribute.
@@ -322,7 +322,7 @@ Status: n/a (documents are UTF-8 only; the parser's prescan reads the declaratio
 
 #### [4.2.6 The style element](https://html.spec.whatwg.org/multipage/semantics.html#the-style-element)
 
-Status: reviewed (2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLStyleElement` (`Disabled`, and the load and error events in `NotifyLoadedSheetAndAllCriticalSubresources`) and `InlineStyleSheetOwner::CreateSheet` (update a style block, run when the element is connected, its text changes or it finishes parsing). A style element blocks rendering in `HTMLStyleElement::PotentiallyBlockRendering` and is unblocked as its sheet is processed, not in the task that fires `load` (see `DIFFERENCES.md`).
 <!-- definitions: attr-style-media attr-style-blocking attr-style-title -->
 
@@ -335,15 +335,14 @@ Status: reviewed (2026-11-01)
   - 1. If this does not have an associated CSS style sheet, return.
   - 2. If the given value is true, set this's associated CSS style sheet's disabled flag. Otherwise, unset this's associated CSS style sheet's disabled flag.
 
-- [x] [update a style block](https://html.spec.whatwg.org/multipage/semantics.html#update-a-style-block) — The update a style block algorithm is as follows:
-  - 1. Let element be the style element.
-  - 2. If element has an associated CSS style sheet, remove the CSS style sheet in question.
-  - 3. If element is not connected, then return.
-  - 4. If element's type attribute is present and its value is neither the empty string nor an ASCII case-insensitive match for "text/css", then return.
-  - 5. If the Should element's inline behavior be blocked by Content Security Policy? algorithm returns "Blocked" when executed upon element, "style", and element's child text content, then return. [CSP]
-  - 6. Create a CSS style sheet with the following properties: typetext/cssowner nodeelementmedia The media attribute of element. title The title attribute of element, if element is in a document tree, or the empty string otherwise. alternate flagUnset.origin-clean flagSet.locationparent CSS style sheetowner CSS rulenulldisabled flagLeft at its default value.CSS rules Left uninitialized.
-  - 7. If element contributes a script-blocking style sheet, append element to its node document's script-blocking style sheet set.
-  - 8. If element's media attribute's value matches the environment and element is potentially render-blocking, then block rendering on element.
+- [x] [update a style block](https://html.spec.whatwg.org/multipage/semantics.html#update-a-style-block) — To update a style block, given a style element element:
+  - 1. If element has an associated CSS style sheet, remove the CSS style sheet in question.
+  - 2. If element is not connected, then return.
+  - 3. If element's type attribute is present and its value is neither the empty string nor an ASCII case-insensitive match for "text/css", then return.
+  - 4. If the Should element's inline behavior be blocked by Content Security Policy? algorithm returns "Blocked" when executed upon element, "style", and element's child text content, then return. [CSP]
+  - 5. Create a CSS style sheet with the following properties: typetext/cssowner nodeelementmedia The media attribute of element. title The title attribute of element, if element is in a document tree, or the empty string otherwise. alternate flagUnset.origin-clean flagSet.locationparent CSS style sheetowner CSS rulenulldisabled flagLeft at its default value.CSS rules Left uninitialized.
+  - 6. If element contributes a script-blocking style sheet, append element to its node document's script-blocking style sheet set.
+  - 7. If element's media attribute's value matches the environment and element is potentially render-blocking, then block rendering on element.
 
 - [x] [Once the attempts to obtain the style sheet's critical subresources, if any, ar…](https://html.spec.whatwg.org/multipage/semantics.html#update-a-style-block) — Once the attempts to obtain the style sheet's critical subresources, if any, are complete, or, if the style sheet has no critical subresources, once the style sheet has been parsed and processed, the user agent must run these steps:
   - 1. Let element be the style element associated with the style sheet in question.

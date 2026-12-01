@@ -4,7 +4,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#htmlmenuelement
+  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#the-menu-element
   class HTMLMenuElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLMenuElement);
@@ -12,7 +12,7 @@ namespace krys::web
   public:
     HTMLMenuElement(Document &document) noexcept;
 
-#pragma region HTMLMenuElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLMenuElement-partial
+#pragma region HTMLMenuElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLMenuElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-menu-compact
     KRYS_NODISCARD bool Compact() const noexcept;

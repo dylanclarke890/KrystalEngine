@@ -4,9 +4,11 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/Queue.hpp"
 #include "Krystal.Core/Macros.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Threading/TaskInbox.hpp"
+#include "Krystal.Core/Threading/WorkQueue.hpp"
 #include "Krystal.Core/Time/MonotonicTime.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -20,6 +22,7 @@ namespace krys
 namespace krys::web
 {
   class Document;
+  class PromiseBase;
 }
 
 namespace krys::web::html
@@ -44,7 +47,7 @@ namespace krys::web::html
     KRYS_NON_COPY_MOVABLE(EventLoop);
 
   public:
-    using Steps = Func<void()>;
+    using Steps = MoveOnlyFunc<void()>;
 
   private:
     /// @see https://html.spec.whatwg.org/multipage/webappapis.html#concept-task
@@ -73,6 +76,12 @@ namespace krys::web::html
 
     /// @brief Where jobs post back to the loop's thread.
     TaskInbox _inbox;
+
+    /// @brief The promises rejected while nothing handled them, whose windows are told at the next
+    /// microtask checkpoint if nothing has by then.
+    /// @note One list for every window, as there are no globals: each promise's document is its window's.
+    /// @see https://html.spec.whatwg.org/multipage/webappapis.html#about-to-be-notified-rejected-promises-list
+    List<Ref<web::PromiseBase>> _aboutToBeNotifiedRejectedPromises;
 
   public:
     EventLoop() noexcept;
@@ -143,9 +152,44 @@ namespace krys::web::html
       return _inbox;
     }
 
+    /// @brief Runs @p job on @p workQueue, then queues a task of @p document on @p source that calls
+    /// @p completion with what the job returned (if anything); the task is dropped if the document is gone
+    /// by then. The job may only use what it owns (see `WorkQueue`); the completion runs on the loop's
+    /// thread, where it may touch the DOM and settle promises.
+    /// @see https://html.spec.whatwg.org/multipage/infrastructure.html#in-parallel
+    template <Callable TJob, typename TCompletion>
+    void RunInParallel(WorkQueue &workQueue, TJob job, TaskSource source, web::Document &document,
+                       TCompletion completion, JobTraits traits = {}) noexcept
+    {
+      workQueue.Dispatch(
+        krys::move(job), _inbox,
+        [this, source, document = WeakDocument(document),
+         completion = krys::move(completion)]<typename... TResult>(TResult... result) mutable
+        {
+          QueueDocumentTask(source, krys::move(document),
+                            [completion = krys::move(completion), ... result = krys::move(result)]() mutable
+                            { completion(krys::move(result)...); });
+        },
+        traits);
+    }
+
+    /// @brief Notes @p promise, rejected while nothing handled it, as HostPromiseRejectionTracker's "reject"
+    /// operation does: unless something handles it by then, an `unhandledrejection` event is fired at its
+    /// window in a task after the next microtask checkpoint.
+    /// @see https://html.spec.whatwg.org/multipage/webappapis.html#the-hostpromiserejectiontracker-implementation
+    void TrackRejectedPromise(Ref<web::PromiseBase> promise) noexcept;
+
   private:
+    /// @see https://html.spec.whatwg.org/multipage/webappapis.html#notify-about-rejected-promises
+    void NotifyAboutRejectedPromises() noexcept;
+
     /// @brief Runs the completions posted to the inbox, then a microtask checkpoint if any ran.
     /// @return Whether any ran.
     bool DrainInbox() noexcept;
+
+    KRYS_NODISCARD static WeakPtr<web::Document> WeakDocument(web::Document &document) noexcept;
+
+    /// @brief Queues a task of @p document, dropped if it's gone.
+    void QueueDocumentTask(TaskSource source, WeakPtr<web::Document> &&document, Steps &&steps) noexcept;
   };
 }

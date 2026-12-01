@@ -32,13 +32,13 @@
 #include "Krystal.Web/Accessibility/AXSVGObject.hpp"
 #include "Krystal.Web/Accessibility/AXTableHelpers.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
-#include "Krystal.Web/Dom/Algorithms/Iterators/ComposedTreeIterator.hpp"
-#include "Krystal.Web/Dom/Algorithms/Iterators/SubtreeRanges.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
+#include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeIterator.hpp"
+#include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Html/Elements/HTMLAreaElement.hpp"
@@ -49,7 +49,7 @@
 #include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSummaryElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextAreaElement.hpp"
-#include "Krystal.Web/Html/Shadow/SpinButtonElement.hpp"
+#include "Krystal.Web/Html/Forms/ShadowControlParts/SpinButtonElement.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -76,10 +76,10 @@ namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD html::TagName RenderObjectTagName(const Node *node) noexcept
+    KRYS_NODISCARD TagName RenderObjectTagName(const Node *node) noexcept
     {
       auto *element = DynamicDowncast<HTMLElement>(node);
-      return element ? element->TagQualifiedName().TagName() : html::TagName::Unknown;
+      return element ? element->TagQualifiedName().TagName() : TagName::Unknown;
     }
 
     /// @brief Whether an alt text (on an image, or from CSS) includes the object or leaves it out: an empty
@@ -522,8 +522,7 @@ namespace krys::web
     {
       return AXRole::LineBreak;
     }
-    if (RenderObjectTagName(node) == html::TagName::img
-        && DynamicDowncast<Element>(node)->HasAttribute(u8"usemap"))
+    if (RenderObjectTagName(node) == TagName::img && DynamicDowncast<Element>(node)->HasAttribute(u8"usemap"))
     {
       return AXRole::ImageMap;
     }
@@ -612,7 +611,7 @@ namespace krys::web
     // handler or something suggesting the platform include it apart from one that's truly unknown.
     if (renderer->IsRenderInline()
         && (HasAttributesRequiredForInclusion() || (node && !node->EventListeners().empty())
-            || (RenderObjectTagName(node) == html::TagName::time && !GetAttribute(u8"datetime").empty())))
+            || (RenderObjectTagName(node) == TagName::time && !GetAttribute(u8"datetime").empty())))
     {
       return AXRole::Inline;
     }
@@ -657,7 +656,7 @@ namespace krys::web
       auto *parentElement = parentTable ? parentTable->GetElement() : nullptr;
       bool inTable =
         parentElement
-        && (RenderObjectTagName(parentElement) == html::TagName::table || ax::HasTableRole(*parentElement));
+        && (RenderObjectTagName(parentElement) == TagName::table || ax::HasTableRole(*parentElement));
       if (!inTable && !GetElement())
       {
         return true;
@@ -782,7 +781,7 @@ namespace krys::web
       // (https://github.com/w3c/aria/pull/2224).
       for (auto *ancestor = node ? node->ParentNode() : nullptr; ancestor; ancestor = ancestor->ParentNode())
       {
-        if (RenderObjectTagName(ancestor) == html::TagName::figure)
+        if (RenderObjectTagName(ancestor) == TagName::figure)
         {
           return false;
         }
@@ -829,7 +828,7 @@ namespace krys::web
     }
 
     // Labels aren't ignored: they title their controls.
-    if (RenderObjectTagName(node) == html::TagName::label)
+    if (RenderObjectTagName(node) == TagName::label)
     {
       return false;
     }
@@ -894,7 +893,7 @@ namespace krys::web
     }
 
     // A meter's render tree is a block (the meter) holding the meter renderer: the latter is exposed.
-    if (RenderObjectTagName(node) == html::TagName::meter)
+    if (RenderObjectTagName(node) == TagName::meter)
     {
       return true;
     }
@@ -909,7 +908,7 @@ namespace krys::web
     if (IsGenericFocusableElement() && node && node->FirstChild())
     {
       // The generic div a user agent renders within a text input is still ignored.
-      auto *shadowRoot = dom::TreeQueries::ContainingShadowRoot(*node);
+      auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(*node);
       if (shadowRoot && shadowRoot->Mode() == dom::ShadowRootMode::UserAgent
           && Is<HTMLInputElement>(shadowRoot->Host()))
       {
@@ -921,11 +920,11 @@ namespace krys::web
     // A span conveys nothing without other ARIA information, and exposing it (as a group) could make its
     // parent's text look like its own.
     auto tagName = RenderObjectTagName(node);
-    if (tagName == html::TagName::span)
+    if (tagName == TagName::span)
     {
       return true;
     }
-    if (tagName == html::TagName::dfn || IsStyleFormatGroup())
+    if (tagName == TagName::dfn || IsStyleFormatGroup())
     {
       return false;
     }
@@ -1209,7 +1208,8 @@ namespace krys::web
     {
       return AXNodeObject::ElementRect();
     }
-    // (The quads cover each of an inline's line boxes and a text's text boxes; Krystal.Web has no continuations.)
+    // (The quads cover each of an inline's line boxes and a text's text boxes; Krystal.Web has no
+    // continuations.)
     LayoutRect rect(renderer->AbsoluteBoundingBoxRect());
     // An SVG element's box is its bounding box, as for getBoundingClientRect (an SVG text renderer's quads
     // leave out where its text is).

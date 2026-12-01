@@ -30,11 +30,11 @@
  */
 
 #include "Krystal.Web/Html/Elements/HTMLOutputElement.hpp"
-#include "Krystal.Web/Dom/Algorithms/ElementAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/NodeAlgorithms.hpp"
 #include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/NodeAlgorithms.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 
 namespace krys::web
 {
@@ -44,18 +44,6 @@ namespace krys::web
   }
 
   HTMLOutputElement::~HTMLOutputElement() noexcept = default;
-
-  // https://html.spec.whatwg.org/multipage/form-elements.html#the-output-element:concept-form-reset-control
-  void HTMLOutputElement::Reset() noexcept
-  {
-    SetInteractedWithSinceLastFormSubmitEvent(false);
-
-    // 1. String replace all with this element's default value within this element.
-    (void)dom::NodeAlgorithms::StringReplaceAll(DefaultValue(), *this);
-
-    // 2. Set this element's default value override to null.
-    _defaultValueOverride = std::nullopt;
-  }
 
 #pragma region HTMLOutputElement
 
@@ -69,17 +57,6 @@ namespace krys::web
     return *_htmlFor;
   }
 
-  void HTMLOutputElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                             Maybe<DOMStringView> value,
-                                             const DOMStringAtom &namespaceURI) noexcept
-  {
-    HTMLFormControlElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI == null && localName == u8"for" && _htmlFor)
-    {
-      _htmlFor->AssociatedAttributeValueChanged();
-    }
-  }
-
   DOMString HTMLOutputElement::Name() const noexcept
   {
     return html::Reflect<DOMString>(*this, u8"name").value_or(u8"");
@@ -88,25 +65,6 @@ namespace krys::web
   void HTMLOutputElement::Name(DOMString value) noexcept
   {
     html::Reflect(*this, u8"name", krys::move(value));
-  }
-
-  // https://html.spec.whatwg.org/multipage/form-elements.html#dom-output-value
-  DOMString HTMLOutputElement::Value() const noexcept
-  {
-    // Return this's descendant text content.
-    return TextContent().value_or(DOMString());
-  }
-
-  // https://html.spec.whatwg.org/multipage/form-elements.html#dom-output-value
-  void HTMLOutputElement::Value(DOMString value) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-
-    // 1. Set this's default value override to its default value.
-    _defaultValueOverride = DefaultValue();
-
-    // 2. String replace all with the given value within this.
-    (void)dom::NodeAlgorithms::StringReplaceAll(krys::move(value), *this);
   }
 
   // https://html.spec.whatwg.org/multipage/form-elements.html#concept-output-default-value
@@ -135,5 +93,47 @@ namespace krys::web
     }
   }
 
+  // https://html.spec.whatwg.org/multipage/form-elements.html#dom-output-value
+  DOMString HTMLOutputElement::Value() const noexcept
+  {
+    // Return this's descendant text content.
+    return TextContent().value_or(DOMString());
+  }
+
+  // https://html.spec.whatwg.org/multipage/form-elements.html#dom-output-value
+  void HTMLOutputElement::Value(DOMString value) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+
+    // 1. Set this's default value override to its default value.
+    _defaultValueOverride = DefaultValue();
+
+    // 2. String replace all with the given value within this.
+    (void)dom::NodeAlgorithms::StringReplaceAll(krys::move(value), *this);
+  }
+
 #pragma endregion
+
+  // https://html.spec.whatwg.org/multipage/form-elements.html#the-output-element:concept-form-reset-control
+  void HTMLOutputElement::Reset() noexcept
+  {
+    SetInteractedWithSinceLastFormSubmitEvent(false);
+
+    // 1. String replace all with this element's default value within this element.
+    (void)dom::NodeAlgorithms::StringReplaceAll(DefaultValue(), *this);
+
+    // 2. Set this element's default value override to null.
+    _defaultValueOverride = std::nullopt;
+  }
+
+  void HTMLOutputElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                             Maybe<DOMStringView> value,
+                                             const DOMStringAtom &namespaceURI) noexcept
+  {
+    HTMLFormControlElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI == null && localName == u8"for" && _htmlFor)
+    {
+      _htmlFor->AssociatedAttributeValueChanged();
+    }
+  }
 }

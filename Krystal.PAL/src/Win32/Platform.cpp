@@ -3,6 +3,8 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.PAL/Clipboard.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -17,6 +19,7 @@
 #include <ole2.h>
 #include <shellapi.h>
 #include <shellscalingapi.h>
+#include <shlobj.h>
 #include <shlwapi.h>
 
 #pragma comment(lib, "Ole32.lib")
@@ -231,11 +234,6 @@ namespace krys::pal
       return format;
     }
 
-    KRYS_NODISCARD UINT RegisteredClipboardFormat(utf8_stringview name) noexcept
-    {
-      return ::RegisterClipboardFormatW(ToWide(name).c_str());
-    }
-
     // The HTML format: a header of byte offsets, then the markup between fragment markers in a document.
     // See https://learn.microsoft.com/windows/win32/dataxchg/html-clipboard-format.
     KRYS_NODISCARD std::string MarkupToCFHTML(utf8_stringview markup) noexcept
@@ -334,8 +332,12 @@ namespace krys::pal
     /// it.
     bool SetData(UINT format, HGLOBAL memory) noexcept
     {
-      if (!memory)
+      if (!format || !memory)
       {
+        if (memory)
+        {
+          ::GlobalFree(memory);
+        }
         return false;
       }
       if (!::SetClipboardData(format, memory))
@@ -347,24 +349,21 @@ namespace krys::pal
       return true;
     }
 
-    /// @brief The bytes of the clipboard's @p format, if it holds that format.
-    KRYS_NODISCARD Maybe<std::string> GetData(UINT format) noexcept
+    /// @brief The bytes of the open clipboard's @p format, if it holds that format in memory.
+    KRYS_NODISCARD Maybe<std::string> GetOpenClipboardBytes(UINT format) noexcept
     {
-      if (!format || !::IsClipboardFormatAvailable(format) || !::OpenClipboard(nullptr))
+      HANDLE memory = ::GetClipboardData(format);
+      if (!memory)
       {
         return {};
       }
-
-      Maybe<std::string> result;
-      if (HANDLE memory = ::GetClipboardData(format))
+      const auto *bytes = static_cast<const char *>(::GlobalLock(memory));
+      if (!bytes)
       {
-        if (const auto *bytes = static_cast<const char *>(::GlobalLock(memory)))
-        {
-          result = std::string(bytes, ::GlobalSize(memory));
-          ::GlobalUnlock(memory);
-        }
+        return {};
       }
-      ::CloseClipboard();
+      std::string result(bytes, ::GlobalSize(memory));
+      ::GlobalUnlock(memory);
       return result;
     }
 
@@ -382,16 +381,300 @@ namespace krys::pal
       }
       return paths;
     }
+
+    /// @brief The predefined formats the clipboard lists, by the names .NET gives them. Windows names only
+    /// the formats registered by name.
+    struct PredefinedClipboardFormat
+    {
+      UINT Format;
+      utf8_stringview Name;
+    };
+
+    constexpr PredefinedClipboardFormat PredefinedClipboardFormats[] {
+      {CF_UNICODETEXT, u8"UnicodeText"},
+      {CF_HDROP, u8"FileDrop"},
+      {CF_DIB, u8"DeviceIndependentBitmap"},
+    };
+
+    constexpr utf8_stringview HTMLClipboardFormatName = u8"HTML Format";
+
+    /// @brief The format named @p name, registering it if it's new.
+    KRYS_NODISCARD UINT ClipboardFormatFromName(utf8_stringview name) noexcept
+    {
+      for (const auto &predefined : PredefinedClipboardFormats)
+      {
+        if (predefined.Name == name)
+        {
+          return predefined.Format;
+        }
+      }
+      return ::RegisterClipboardFormatW(ToWide(name).c_str());
+    }
+
+    /// @brief The name of @p format, or none if the clipboard doesn't list it.
+    KRYS_NODISCARD Maybe<utf8_string> ClipboardFormatNameOf(UINT format) noexcept
+    {
+      for (const auto &predefined : PredefinedClipboardFormats)
+      {
+        if (predefined.Format == format)
+        {
+          return utf8_string(predefined.Name);
+        }
+      }
+      // Formats registered by name are numbered from 0xC000.
+      if (format < 0xC000)
+      {
+        return {};
+      }
+      wchar_t name[256];
+      const int length = ::GetClipboardFormatNameW(format, name, static_cast<int>(std::size(name)));
+      if (length <= 0)
+      {
+        return {};
+      }
+      return FromWide(name, length);
+    }
+
+    /// @brief The formats the open clipboard lists, with their names.
+    KRYS_NODISCARD List<Pair<UINT, utf8_string>> OpenClipboardFormats() noexcept
+    {
+      List<Pair<UINT, utf8_string>> formats;
+      for (UINT format = ::EnumClipboardFormats(0); format; format = ::EnumClipboardFormats(format))
+      {
+        if (auto name = ClipboardFormatNameOf(format))
+        {
+          formats.emplace_back(format, krys::move(*name));
+        }
+      }
+      return formats;
+    }
+
+    KRYS_NODISCARD List<uint8> ToBytes(utf8_stringview text) noexcept
+    {
+      const auto *bytes = reinterpret_cast<const uint8 *>(text.data());
+      return List<uint8>(bytes, bytes + text.size());
+    }
+
+    KRYS_NODISCARD utf8_stringview ToText(const List<uint8> &bytes) noexcept
+    {
+      return utf8_stringview(reinterpret_cast<const char8_t *>(bytes.data()), bytes.size());
+    }
+
+    /// @brief The open clipboard's @p format, in the form it's exchanged in.
+    KRYS_NODISCARD Maybe<List<uint8>> ReadOpenClipboardFormat(UINT format) noexcept
+    {
+      if (format == CF_HDROP)
+      {
+        auto drop = static_cast<HDROP>(::GetClipboardData(CF_HDROP));
+        if (!drop)
+        {
+          return {};
+        }
+        utf8_string paths;
+        for (auto &path : FilesFromDrop(drop))
+        {
+          if (!paths.empty())
+          {
+            paths.push_back(u8'\n');
+          }
+          paths += path;
+        }
+        return ToBytes(paths);
+      }
+
+      auto bytes = GetOpenClipboardBytes(format);
+      if (!bytes)
+      {
+        return {};
+      }
+      if (format == CF_UNICODETEXT)
+      {
+        const auto *wide = reinterpret_cast<const wchar_t *>(bytes->data());
+        const int wideLength = static_cast<int>(::wcsnlen(wide, bytes->size() / sizeof(wchar_t)));
+        return ToBytes(FromWindowsLineBreaks(FromWide(wide, wideLength)));
+      }
+      if (format == HTMLClipboardFormat())
+      {
+        std::string_view cfhtml(bytes->data(), ::strnlen(bytes->data(), bytes->size()));
+        return ToBytes(ExtractMarkupFromCFHTML(cfhtml));
+      }
+      return List<uint8>(bytes->begin(), bytes->end());
+    }
+
+    /// @brief A DROPFILES structure naming the files at the LF-separated @p paths.
+    KRYS_NODISCARD HGLOBAL CreateGlobalDrop(utf8_stringview paths) noexcept
+    {
+      // The paths follow the structure, each terminated, and the list ends with an empty one.
+      std::wstring list;
+      while (!paths.empty())
+      {
+        auto lineBreak = paths.find(u8'\n');
+        auto path = paths.substr(0, lineBreak);
+        if (!path.empty())
+        {
+          list += ToWide(path);
+          list.push_back(L'\0');
+        }
+        paths = lineBreak == utf8_stringview::npos ? utf8_stringview() : paths.substr(lineBreak + 1);
+      }
+      list.push_back(L'\0');
+
+      const size_t size = sizeof(DROPFILES) + list.size() * sizeof(wchar_t);
+      HGLOBAL memory = ::GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, size);
+      if (!memory)
+      {
+        return nullptr;
+      }
+      if (auto *drop = static_cast<DROPFILES *>(::GlobalLock(memory)))
+      {
+        drop->pFiles = sizeof(DROPFILES);
+        drop->fWide = TRUE;
+        std::memcpy(reinterpret_cast<char *>(drop) + sizeof(DROPFILES), list.data(),
+                    list.size() * sizeof(wchar_t));
+        ::GlobalUnlock(memory);
+      }
+      return memory;
+    }
+
+    /// @brief Memory holding @p data in the OS's form of @p format.
+    KRYS_NODISCARD HGLOBAL CreateGlobalForFormat(UINT format, const List<uint8> &data) noexcept;
+
+    /// @brief Rewrites the clipboard without the formats named @p removed or those @p added replace, then
+    /// with
+    /// @p added. Windows can't remove one format, so the clipboard is emptied and given back the ones that
+    /// stay.
+    bool RewriteClipboard(Span<const utf8_string> removed, Span<const ClipboardRepresentation> added,
+                          NativeHandle windowHandle) noexcept
+    {
+      if (!OpenClipboardForWriting(windowHandle))
+      {
+        return false;
+      }
+
+      auto replaced = [&](const utf8_string &name)
+      {
+        return std::ranges::find(removed, name) != removed.end()
+               || std::ranges::find(added, name, &ClipboardRepresentation::Name) != added.end();
+      };
+      List<Pair<UINT, std::string>> kept;
+      for (auto &[format, name] : OpenClipboardFormats())
+      {
+        if (replaced(name))
+        {
+          continue;
+        }
+        if (auto bytes = GetOpenClipboardBytes(format))
+        {
+          kept.emplace_back(format, krys::move(*bytes));
+        }
+      }
+
+      ::EmptyClipboard();
+      bool set = true;
+      for (auto &[format, bytes] : kept)
+      {
+        set &= SetData(format, CreateGlobal(bytes.data(), bytes.size()));
+      }
+      for (const auto &representation : added)
+      {
+        const UINT format = ClipboardFormatFromName(representation.Name);
+        set &= SetData(format, CreateGlobalForFormat(format, representation.Data));
+      }
+      ::CloseClipboard();
+      return set;
+    }
+
+    /// @brief Memory holding @p data in the OS's form of @p format.
+    KRYS_NODISCARD HGLOBAL CreateGlobalForFormat(UINT format, const List<uint8> &data) noexcept
+    {
+      if (format == CF_UNICODETEXT)
+      {
+        return CreateGlobalText(ToText(data));
+      }
+      if (format == CF_HDROP)
+      {
+        return CreateGlobalDrop(ToText(data));
+      }
+      if (format == HTMLClipboardFormat())
+      {
+        auto cfhtml = MarkupToCFHTML(ToText(data));
+        return CreateGlobal(cfhtml.c_str(), cfhtml.size() + 1);
+      }
+      return CreateGlobal(data.data(), data.size());
+    }
   }
 
-  bool SetClipboardText(utf8_stringview text, NativeHandle windowHandle) noexcept
+  ClipboardConvention GetClipboardConvention() noexcept
   {
-    ClipboardContent content;
-    content.Text = utf8_string(text);
-    return SetClipboardContent(content, windowHandle);
+    return ClipboardConvention::Windows;
   }
 
-  bool SetClipboardContent(const ClipboardContent &content, NativeHandle windowHandle) noexcept
+  utf8_stringview ClipboardFormatName(StandardClipboardFormat format) noexcept
+  {
+    switch (format)
+    {
+      case StandardClipboardFormat::Text:  return u8"UnicodeText";
+      case StandardClipboardFormat::HTML:  return HTMLClipboardFormatName;
+      case StandardClipboardFormat::PNG:   return u8"PNG";
+      case StandardClipboardFormat::Files: return u8"FileDrop";
+    }
+    krys_debug_assert(false);
+    return {};
+  }
+
+  uint64 GetClipboardChangeCount() noexcept
+  {
+    return ::GetClipboardSequenceNumber();
+  }
+
+  List<ClipboardItemInfo> GetClipboardItems() noexcept
+  {
+    if (!::OpenClipboard(nullptr))
+    {
+      return {};
+    }
+    ClipboardItemInfo item;
+    for (auto &[format, name] : OpenClipboardFormats())
+    {
+      item.RepresentationNames.push_back(krys::move(name));
+    }
+    ::CloseClipboard();
+
+    // Windows holds one item at most.
+    if (item.RepresentationNames.empty())
+    {
+      return {};
+    }
+    List<ClipboardItemInfo> items;
+    items.push_back(krys::move(item));
+    return items;
+  }
+
+  bool HasClipboardRepresentation(utf8_stringview name) noexcept
+  {
+    return ::IsClipboardFormatAvailable(ClipboardFormatFromName(name));
+  }
+
+  Maybe<List<uint8>> ReadClipboardRepresentation(utf8_stringview name, uint32 itemIndex,
+                                                 Maybe<uint64> changeCount) noexcept
+  {
+    const UINT format = ClipboardFormatFromName(name);
+    if (itemIndex != 0 || !format || !::IsClipboardFormatAvailable(format) || !::OpenClipboard(nullptr))
+    {
+      return {};
+    }
+
+    // Nothing can change the clipboard while it's open.
+    Maybe<List<uint8>> data;
+    if (!changeCount || *changeCount == ::GetClipboardSequenceNumber())
+    {
+      data = ReadOpenClipboardFormat(format);
+    }
+    ::CloseClipboard();
+    return data;
+  }
+
+  bool WriteClipboard(Span<const ClipboardItem> items, NativeHandle windowHandle) noexcept
   {
     if (!OpenClipboardForWriting(windowHandle))
     {
@@ -399,19 +682,15 @@ namespace krys::pal
     }
     ::EmptyClipboard();
 
+    // Windows holds one item at most.
     bool set = true;
-    if (content.Text)
+    if (!items.empty())
     {
-      set &= SetData(CF_UNICODETEXT, CreateGlobalText(*content.Text));
-    }
-    if (content.HTML)
-    {
-      auto cfhtml = MarkupToCFHTML(*content.HTML);
-      set &= SetData(HTMLClipboardFormat(), CreateGlobal(cfhtml.c_str(), cfhtml.size() + 1));
-    }
-    for (auto &[name, bytes] : content.Data)
-    {
-      set &= SetData(RegisteredClipboardFormat(name), CreateGlobal(bytes.data(), bytes.size()));
+      for (const auto &representation : items[0].Representations)
+      {
+        const UINT format = ClipboardFormatFromName(representation.Name);
+        set &= SetData(format, CreateGlobalForFormat(format, representation.Data));
+      }
     }
     ::CloseClipboard();
     return set;
@@ -428,74 +707,51 @@ namespace krys::pal
     return emptied;
   }
 
-  bool IsClipboardFormatAvailable(ClipboardFormat format) noexcept
+  bool RemoveClipboardRepresentations(Span<const utf8_string> names, NativeHandle windowHandle) noexcept
   {
-    switch (format)
-    {
-      case ClipboardFormat::Text:  return ::IsClipboardFormatAvailable(CF_UNICODETEXT);
-      case ClipboardFormat::HTML:  return ::IsClipboardFormatAvailable(HTMLClipboardFormat());
-      case ClipboardFormat::Files: return ::IsClipboardFormatAvailable(CF_HDROP);
-    }
-    return false;
+    return RewriteClipboard(names, {}, windowHandle);
   }
 
-  bool IsClipboardDataAvailable(utf8_stringview formatName) noexcept
+  bool SetClipboardRepresentations(Span<const ClipboardRepresentation> representations,
+                                   NativeHandle windowHandle) noexcept
   {
-    return ::IsClipboardFormatAvailable(RegisteredClipboardFormat(formatName));
+    return RewriteClipboard({}, representations, windowHandle);
+  }
+
+  bool SetClipboardText(utf8_stringview text, NativeHandle windowHandle) noexcept
+  {
+    ClipboardItem item;
+    item.Representations.push_back(
+      {utf8_string(ClipboardFormatName(StandardClipboardFormat::Text)), ToBytes(text)});
+    return WriteClipboard(Span<const ClipboardItem>(&item, 1), windowHandle);
   }
 
   Maybe<utf8_string> GetClipboardText() noexcept
   {
-    auto bytes = GetData(CF_UNICODETEXT);
-    if (!bytes)
+    auto data = ReadClipboardRepresentation(ClipboardFormatName(StandardClipboardFormat::Text));
+    if (!data)
     {
       return {};
     }
-    const auto *wide = reinterpret_cast<const wchar_t *>(bytes->data());
-    const int wideLength = static_cast<int>(::wcsnlen(wide, bytes->size() / sizeof(wchar_t)));
-    return FromWindowsLineBreaks(FromWide(wide, wideLength));
-  }
-
-  Maybe<utf8_string> GetClipboardHTML() noexcept
-  {
-    auto bytes = GetData(HTMLClipboardFormat());
-    if (!bytes)
-    {
-      return {};
-    }
-    std::string_view cfhtml(bytes->data(), ::strnlen(bytes->data(), bytes->size()));
-    return ExtractMarkupFromCFHTML(cfhtml);
+    return utf8_string(ToText(*data));
   }
 
   List<utf8_string> GetClipboardFiles() noexcept
   {
     List<utf8_string> paths;
-    if (!::IsClipboardFormatAvailable(CF_HDROP) || !::OpenClipboard(nullptr))
+    auto data = ReadClipboardRepresentation(ClipboardFormatName(StandardClipboardFormat::Files));
+    if (!data)
     {
       return paths;
     }
-
-    if (auto drop = static_cast<HDROP>(::GetClipboardData(CF_HDROP)))
+    auto text = ToText(*data);
+    while (!text.empty())
     {
-      paths = FilesFromDrop(drop);
+      auto lineBreak = text.find(u8'\n');
+      paths.emplace_back(text.substr(0, lineBreak));
+      text = lineBreak == utf8_stringview::npos ? utf8_stringview() : text.substr(lineBreak + 1);
     }
-    ::CloseClipboard();
     return paths;
-  }
-
-  Maybe<List<uint8>> GetClipboardData(utf8_stringview formatName) noexcept
-  {
-    auto bytes = GetData(RegisteredClipboardFormat(formatName));
-    if (!bytes)
-    {
-      return {};
-    }
-    return List<uint8>(bytes->begin(), bytes->end());
-  }
-
-  uint32 GetClipboardChangeCount() noexcept
-  {
-    return static_cast<uint32>(::GetClipboardSequenceNumber());
   }
 
   namespace

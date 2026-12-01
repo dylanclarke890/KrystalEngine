@@ -73,7 +73,6 @@
 
 namespace krys::web::svg::tests
 {
-  using html::TagName;
   using style::tests::ResolverFixture;
 
   namespace
@@ -200,11 +199,11 @@ namespace krys::web::svg::tests
 
   TEST_CASE("ParseTagName: SVG's tag names", "[HTML][TagName]")
   {
-    CHECK(html::ParseTagName(u8"clipPath") == TagName::clipPath);
-    CHECK(html::ParseTagName(u8"clippath") == TagName::Unknown);
-    CHECK(html::ParseTagName(u8"feSpecularLighting") == TagName::feSpecularLighting);
-    CHECK(html::ParseTagName(u8"switch") == TagName::switch_);
-    CHECK(html::ParseTagName(u8"tspan") == TagName::tspan);
-    CHECK(html::ParseTagName(u8"set") == TagName::set);
+    CHECK(ParseTagName(u8"clipPath") == TagName::clipPath);
+    CHECK(ParseTagName(u8"clippath") == TagName::Unknown);
+    CHECK(ParseTagName(u8"feSpecularLighting") == TagName::feSpecularLighting);
+    CHECK(ParseTagName(u8"switch") == TagName::switch_);
+    CHECK(ParseTagName(u8"tspan") == TagName::tspan);
+    CHECK(ParseTagName(u8"set") == TagName::set);
   }
 }

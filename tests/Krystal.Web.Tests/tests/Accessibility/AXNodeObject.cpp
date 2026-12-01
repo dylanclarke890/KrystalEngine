@@ -3,7 +3,7 @@
 #include "Krystal.Web.Tests/Accessibility/AXTestUtils.hpp"
 #include "Krystal.Web.Tests/Html/CustomElementTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Html/CustomElement/ElementInternals.hpp"
+#include "Krystal.Web/Html/CustomElements/ElementInternals.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 
 namespace krys::web::ax::tests

@@ -30,9 +30,9 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
-#include "Krystal.Web/Dom/Algorithms/ElementAlgorithms.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
-#include "Krystal.Web/Html/MicroParsers/Numbers.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/MathML/MathMLNames.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
@@ -69,7 +69,7 @@ namespace krys::web
 
   uint32 MathMLElement::ColSpan() const noexcept
   {
-    if (!HasTagName(html::TagName::mtd))
+    if (!HasTagName(TagName::mtd))
     {
       return 1u;
     }
@@ -79,7 +79,7 @@ namespace krys::web
 
   uint32 MathMLElement::RowSpan() const noexcept
   {
-    if (!HasTagName(html::TagName::mtd))
+    if (!HasTagName(TagName::mtd))
     {
       return 1u;
     }
@@ -104,7 +104,7 @@ namespace krys::web
   {
     if (name == MathMLNames::ColumnspanAttr() || name == MathMLNames::RowspanAttr())
     {
-      if (auto *cell = DynamicDowncast<RenderTableCell>(Renderer()); cell && HasTagName(html::TagName::mtd))
+      if (auto *cell = DynamicDowncast<RenderTableCell>(Renderer()); cell && HasTagName(TagName::mtd))
       {
         cell->ColSpanOrRowSpanChanged();
       }

@@ -25,15 +25,16 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGUseElement.hpp"
-#include "Krystal.Web/Dom/Algorithms/MutationAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/NodeAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
-#include "Krystal.Web/Dom/Internals/ElementFactory.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/NodeAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Dom/Nodes/ElementFactory.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
 #include "Krystal.Web/Loader/Cache/CachedSVGDocument.hpp"
@@ -64,11 +65,11 @@ namespace krys::web
 
     // Makes the SVG element @p localName, whose tag is @p tagName, in @p document.
     KRYS_NODISCARD Ref<SVGElement> CreateSVGElement(Document &document, utf8_stringview localName,
-                                                    html::TagName tagName) noexcept
+                                                    TagName tagName) noexcept
     {
       auto element = dom::ElementFactory::Create(
         document,
-        QualifiedName(infra::namespaces::SVG, null, DOMStringAtom(localName), tagName, html::Namespace::SVG));
+        QualifiedName(infra::namespaces::SVG, null, DOMStringAtom(localName), tagName, Namespace::SVG));
       return Downcast<SVGElement>(krys::move(element));
     }
 
@@ -281,8 +282,6 @@ namespace krys::web
   {
     KRYS_NODISCARD bool IsDisallowedElement(const SVGElement &element) noexcept
     {
-      using html::TagName;
-
       // Spec: "Any 'svg', 'symbol', 'g', graphics element or other 'use' is potentially a template object
       // that can be re-used (i.e., "instanced") in the SVG document via a 'use' element." "Graphics Element"
       // is defined as 'circle', 'ellipse', 'image', 'line', 'path', 'polygon', 'polyline', 'rect', 'text'
@@ -398,7 +397,6 @@ namespace krys::web
   {
     KRYS_NODISCARD bool IsDirectReference(const SVGElement &element) noexcept
     {
-      using html::TagName;
       switch (element.TagQualifiedName().TagName())
       {
         case TagName::circle:
@@ -499,7 +497,7 @@ namespace krys::web
         if (element && predicate(*element))
         {
           elements.push_back(ShareRef(*element));
-          node = dom::TreeQueries::NextSkippingChildren(*node, &subtree);
+          node = dom::TreeTraversal::NextSkippingChildren(*node, &subtree);
           continue;
         }
         node = dom::TreeQueries::Next(*node, &subtree);
@@ -694,7 +692,7 @@ namespace krys::web
         // 'use' element except for x, y, width, height and xlink:href are transferred to the generated 'g'
         // element.
 
-        Ref<SVGElement> replacementClone = CreateSVGElement(NodeDocument(), u8"g", html::TagName::g);
+        Ref<SVGElement> replacementClone = CreateSVGElement(NodeDocument(), u8"g", TagName::g);
 
         CloneDataAndChildren(*replacementClone, *originalClone);
 
@@ -733,7 +731,7 @@ namespace krys::web
         // the generated 'svg'. If attributes width and/or height are not specified, the generated
         // 'svg' element will use values of 100% for these attributes.
 
-        Ref<SVGElement> replacementClone = CreateSVGElement(NodeDocument(), u8"svg", html::TagName::svg);
+        Ref<SVGElement> replacementClone = CreateSVGElement(NodeDocument(), u8"svg", TagName::svg);
 
         CloneDataAndChildren(*replacementClone, *originalClone);
 

@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 4.10 Forms
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 14 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html forms` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 15 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html forms` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ### [4.10 Forms](https://html.spec.whatwg.org/multipage/forms.html#forms)
 
@@ -55,7 +55,7 @@ Status: reviewed (2026-11-01)
 
 #### [4.10.3 The form element](https://html.spec.whatwg.org/multipage/forms.html#the-form-element)
 
-Status: reviewed (2026-11-01)
+Status: reviewed (2026-11-29)
 > `HTMLFormElement`. The supported property names are only for scripts' enumeration; named items keep the past names map. Resetting does nothing in a document without a frame, as in upstream and Chrome. `img` elements aren't named items yet (see `KNOWN-ISSUES.md`).
 > Fixed: `autocomplete` wasn't limited to its known values, and `elements` was a new collection each time.
 <!-- definitions: attr-form-accept-charset attr-form-name attr-form-autocomplete attr-form-rel locked-for-reset -->
@@ -67,6 +67,7 @@ Status: reviewed (2026-11-01)
 - [x] [HTMLFormElement.length](https://html.spec.whatwg.org/multipage/forms.html#dom-form-length) — The length IDL attribute must return the number of nodes represented by the elements collection.
 
 - [x] [The supported property names consist of the names obtained from the following a…](https://html.spec.whatwg.org/multipage/forms.html#past-names-map) — The supported property names consist of the names obtained from the following algorithm, in the order obtained from this algorithm:
+  > Only for scripts' enumeration: there's no list of names, only `HTMLFormElement::IsSupportedPropertyName`.
   - 1. Let sourced names be an initially empty ordered list of tuples consisting of a string, an element, a source, where the source is either id, name, or past, and, if the source is past, an age.
   - 2. For each listed element candidate whose form owner is the form element, with the exception of any input elements whose type attribute is in the Image Button state:
     - 2a. If candidate has an id attribute, add an entry to sourced names with that id attribute's value as the string, candidate as the element, and id as the source.
@@ -79,7 +80,6 @@ Status: reviewed (2026-11-01)
   - 6. Remove any entries in sourced names that have the empty string as their name.
   - 7. Remove any entries in sourced names that have the same name as an earlier entry in the map.
   - 8. Return the list of names from sourced names, maintaining their relative order.
-  > Only for scripts' enumeration: there's no list of names, only `HTMLFormElement::IsSupportedPropertyName`.
 
 - [x] [To determine the value of a named property name for a form element, the user ag…](https://html.spec.whatwg.org/multipage/forms.html#past-names-map) — To determine the value of a named property name for a form element, the user agent must run the following steps:
   - 1. Let candidates be a live RadioNodeList object containing all the listed elements, whose form owner is the form element, that have either an id attribute or a name attribute equal to name, with the exception of input elements whose type attribute is in the Image Button state, in tree order.
@@ -88,6 +88,10 @@ Status: reviewed (2026-11-01)
   - 4. If candidates contains more than one node, return candidates.
   - 5. Otherwise, candidates contains exactly one node. Add a mapping from name to the node in candidates in the form element's past names map, replacing the previous entry with the same name, if any.
   - 6. Return the node in candidates.
+
+- [x] [The form HTML element removing steps, given removedNode, isSubtreeRoot, and old…](https://html.spec.whatwg.org/multipage/forms.html#the-form-element) — The form HTML element removing steps, given removedNode, isSubtreeRoot, and oldAncestor, are:
+  - 1. For each form-associated element element that is an inclusive descendant of oldAncestor's root and whose form owner is removedNode, in tree order:
+    - 1a. Reset the form owner of element.
 
 - [x] [HTMLFormElement.submit()](https://html.spec.whatwg.org/multipage/forms.html#dom-form-submit) — The submit() method steps are to submit this from this, with submitted from submit() method set to true.
 

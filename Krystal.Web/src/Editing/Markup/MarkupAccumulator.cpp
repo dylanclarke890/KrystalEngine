@@ -25,8 +25,7 @@
  */
 
 #include "Krystal.Web/Editing/Markup/MarkupAccumulator.hpp"
-#include "Krystal.Web/Dom/Algorithms/NameValidation.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
+#include "Krystal.Web/Dom/Internals/NameValidation.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/CDATASection.hpp"
 #include "Krystal.Web/Dom/Nodes/Comment.hpp"
@@ -38,6 +37,10 @@
 #include "Krystal.Web/Dom/Nodes/ProcessingInstruction.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementAlgorithms.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementRegistry.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTemplateElement.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
@@ -48,7 +51,7 @@
 
 namespace krys::web
 {
-  using dom::TreeQueries;
+  using dom::TreeTraversal;
 
   namespace
   {
@@ -87,26 +90,26 @@ namespace krys::web
       switch (element->TagQualifiedName().TagName())
       {
         // https://html.spec.whatwg.org/multipage/syntax.html#void-elements
-        case html::TagName::area:
-        case html::TagName::base:
-        case html::TagName::br:
-        case html::TagName::col:
-        case html::TagName::embed:
-        case html::TagName::hr:
-        case html::TagName::img:
-        case html::TagName::input:
-        case html::TagName::link:
-        case html::TagName::meta:
-        case html::TagName::source:
-        case html::TagName::track:
-        case html::TagName::wbr:
+        case TagName::area:
+        case TagName::base:
+        case TagName::br:
+        case TagName::col:
+        case TagName::embed:
+        case TagName::hr:
+        case TagName::img:
+        case TagName::input:
+        case TagName::link:
+        case TagName::meta:
+        case TagName::source:
+        case TagName::track:
+        case TagName::wbr:
         // https://html.spec.whatwg.org/multipage/parsing.html#serializes-as-void
-        case html::TagName::basefont:
-        case html::TagName::bgsound:
-        case html::TagName::frame:
-        case html::TagName::keygen:
-        case html::TagName::param:    return true;
-        default:                      break;
+        case TagName::basefont:
+        case TagName::bgsound:
+        case TagName::frame:
+        case TagName::keygen:
+        case TagName::param:    return true;
+        default:                break;
       }
 
       return false;
@@ -502,7 +505,7 @@ namespace krys::web
         if (ShouldIncludeShadowRoots())
         {
           auto *element = DynamicDowncast<Element>(*current);
-          auto *shadowRoot = element ? TreeQueries::GetShadowRoot(*element) : nullptr;
+          auto *shadowRoot = element ? TreeTraversal::GetShadowRoot(*element) : nullptr;
           if (shadowRoot && IncludeShadowRoot(*shadowRoot))
           {
             current = ShareRefPtr<const Node>(shadowRoot);
@@ -770,20 +773,20 @@ namespace krys::web
     {
       switch (element->TagQualifiedName().TagName())
       {
-        case html::TagName::noscript:
+        case TagName::noscript:
           if (!IsScriptEnabled(*element))
           {
             break;
           }
           KRYS_FALLTHROUGH;
-        case html::TagName::iframe:
-        case html::TagName::noembed:
-        case html::TagName::noframes:
-        case html::TagName::plaintext:
-        case html::TagName::script:
-        case html::TagName::style:
-        case html::TagName::xmp:       return EntityMaskInCDATA;
-        default:                       break;
+        case TagName::iframe:
+        case TagName::noembed:
+        case TagName::noframes:
+        case TagName::plaintext:
+        case TagName::script:
+        case TagName::style:
+        case TagName::xmp:       return EntityMaskInCDATA;
+        default:                 break;
       }
     }
     return EntityMaskInHTMLPCDATA;
@@ -812,6 +815,22 @@ namespace krys::web
       result.append(u8" is=\"");
       AppendAttributeValue(result, element.IsValue().View());
       result.push_back(u8'"');
+    }
+
+    // If all of the following are true: current node's namespace is the HTML namespace; current node does not
+    // have a customelementregistry attribute in no namespace in its attribute list; current node's custom
+    // element registry is not the result of getting the inherited custom element registry given current
+    // node; and current node's custom element registry is null or its is scoped is true, then append
+    // " customelementregistry=\"\"".
+    if (!InXMLFragmentSerialization() && element.NamespaceURI() == infra::namespaces::HTML
+        && !element.HasAttribute(u8"customelementregistry"))
+    {
+      auto *registry = element.CustomElementRegistry();
+      if (registry != html::CustomElementAlgorithms::InheritedCustomElementRegistry(element)
+          && (!registry || registry->IsScoped()))
+      {
+        result.append(u8" customelementregistry=\"\"");
+      }
     }
 
     // Give an opportunity to subclasses to add their own attributes.

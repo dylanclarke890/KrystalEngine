@@ -43,14 +43,14 @@ namespace krys::web
 
 #pragma region HTMLSourceElement
 
-  dom::USVString HTMLSourceElement::Src() const noexcept
+  USVString HTMLSourceElement::Src() const noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"src");
+    return html::ReflectUrl<USVString>(*this, u8"src");
   }
 
-  void HTMLSourceElement::Src(dom::USVString value) noexcept
+  void HTMLSourceElement::Src(USVString value) noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"src", krys::move(value));
+    return html::ReflectUrl<USVString>(*this, u8"src", krys::move(value));
   }
 
   DOMString HTMLSourceElement::Type() const noexcept
@@ -63,14 +63,14 @@ namespace krys::web
     html::Reflect<DOMString>(*this, u8"type", krys::move(value));
   }
 
-  dom::USVString HTMLSourceElement::SrcSet() const noexcept
+  USVString HTMLSourceElement::SrcSet() const noexcept
   {
-    return html::Reflect<dom::USVString>(*this, u8"srcset");
+    return html::Reflect<USVString>(*this, u8"srcset");
   }
 
-  void HTMLSourceElement::SrcSet(dom::USVString value) noexcept
+  void HTMLSourceElement::SrcSet(USVString value) noexcept
   {
-    return html::Reflect<dom::USVString>(*this, u8"srcset", krys::move(value));
+    return html::Reflect<USVString>(*this, u8"srcset", krys::move(value));
   }
 
   DOMString HTMLSourceElement::Sizes() const noexcept
@@ -123,6 +123,52 @@ namespace krys::web
         css::mq::MediaQueryParser::Parse(AttributeOrEmpty(u8"media"), css::ParserContext(document));
     }
     return *_cachedParsedMediaAttribute;
+  }
+
+  void HTMLSourceElement::UpdateInsertedIntoPicture(HTMLPictureElement &pictureElement) noexcept
+  {
+    _insertedIntoPicture = &pictureElement;
+
+    // The new source element only is a relevant mutation if it precedes any img element.
+    _shouldCallSourcesChanged = true;
+    for (const auto *node = PreviousSibling(); node; node = node->PreviousSibling())
+    {
+      if (Is<HTMLImageElement>(*node))
+      {
+        _shouldCallSourcesChanged = false;
+      }
+    }
+  }
+
+  void HTMLSourceElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                             Maybe<DOMStringView> value,
+                                             const DOMStringAtom &namespaceURI) noexcept
+  {
+    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI != null)
+    {
+      return;
+    }
+
+    if (localName == u8"type" || localName == u8"srcset" || localName == u8"sizes" || localName == u8"media")
+    {
+      if (localName == u8"media")
+      {
+        _cachedParsedMediaAttribute = null;
+      }
+      auto *pictureElement = DynamicDowncast<HTMLPictureElement>(ParentElement());
+      if (_shouldCallSourcesChanged && pictureElement)
+      {
+        pictureElement->SourcesChanged();
+      }
+    }
+    else if (localName == u8"width" || localName == u8"height")
+    {
+      if (auto *pictureElement = DynamicDowncast<HTMLPictureElement>(ParentElement()))
+      {
+        pictureElement->SourceDimensionAttributesChanged(*this);
+      }
+    }
   }
 
   // https://html.spec.whatwg.org/multipage/embedded-content.html#the-source-element:html-element-insertion-steps
@@ -201,52 +247,6 @@ namespace krys::web
     if (newPicture && newPicture != oldPicture && _shouldCallSourcesChanged)
     {
       newPicture->SourcesChanged();
-    }
-  }
-
-  void HTMLSourceElement::UpdateInsertedIntoPicture(HTMLPictureElement &pictureElement) noexcept
-  {
-    _insertedIntoPicture = &pictureElement;
-
-    // The new source element only is a relevant mutation if it precedes any img element.
-    _shouldCallSourcesChanged = true;
-    for (const auto *node = PreviousSibling(); node; node = node->PreviousSibling())
-    {
-      if (Is<HTMLImageElement>(*node))
-      {
-        _shouldCallSourcesChanged = false;
-      }
-    }
-  }
-
-  void HTMLSourceElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                             Maybe<DOMStringView> value,
-                                             const DOMStringAtom &namespaceURI) noexcept
-  {
-    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI != null)
-    {
-      return;
-    }
-
-    if (localName == u8"type" || localName == u8"srcset" || localName == u8"sizes" || localName == u8"media")
-    {
-      if (localName == u8"media")
-      {
-        _cachedParsedMediaAttribute = null;
-      }
-      auto *pictureElement = DynamicDowncast<HTMLPictureElement>(ParentElement());
-      if (_shouldCallSourcesChanged && pictureElement)
-      {
-        pictureElement->SourcesChanged();
-      }
-    }
-    else if (localName == u8"width" || localName == u8"height")
-    {
-      if (auto *pictureElement = DynamicDowncast<HTMLPictureElement>(ParentElement()))
-      {
-        pictureElement->SourceDimensionAttributesChanged(*this);
-      }
     }
   }
 }

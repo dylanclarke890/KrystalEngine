@@ -1,11 +1,11 @@
 ﻿#include "Krystal.Web/Dom/Nodes/Attr.hpp"
-#include "Krystal.Web/Dom/Algorithms/ElementAlgorithms.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 
 namespace krys::web
 {
-  Attr::Attr(Document &document, const QualifiedName &qualifiedName, DOMString value) noexcept
+  Attr::Attr(Document &document, const web::QualifiedName &qualifiedName, DOMString value) noexcept
       : Node(document, dom::NodeType::ATTRIBUTE_NODE, {}), _name {qualifiedName}, _value {krys::move(value)}
   {
     // 1. Let attribute be the result of creating a node that implements Attr, given document.
@@ -13,6 +13,8 @@ namespace krys::web
     //    value to value.
     // 3. Return attribute.
   }
+
+#pragma region Attr
 
   const DOMString &Attr::Value() const noexcept
   {
@@ -24,16 +26,20 @@ namespace krys::web
     return _value;
   }
 
-  Element *Attr::OwnerElement() const noexcept
-  {
-    return _ownerElement.get();
-  }
-
   void Attr::Value(DOMString value) noexcept
   {
     html::CEReactionsScope ceReactions;
     SetExistingAttributeValue(*this, krys::move(value));
   }
+
+  Element *Attr::OwnerElement() const noexcept
+  {
+    return _ownerElement.get();
+  }
+
+#pragma endregion
+
+#pragma region Node
 
   ExceptionOr<void> Attr::NodeValue(DOMString value) noexcept
   {
@@ -48,6 +54,8 @@ namespace krys::web
     SetExistingAttributeValue(*this, krys::move(value));
     return {};
   }
+
+#pragma endregion
 
   void Attr::SetExistingAttributeValue(Attr &attribute, DOMString value) noexcept
   {

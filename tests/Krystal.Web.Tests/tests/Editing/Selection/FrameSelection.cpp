@@ -9,10 +9,10 @@
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
@@ -579,7 +579,7 @@ namespace krys::web::tests
 
     SECTION("Sequential navigation places a caret in it")
     {
-      CHECK(html::FocusAlgorithms::SequentialNavigation(*fixture.Document, dom::FocusDirection::Forward));
+      CHECK(html::FocusAlgorithms::SequentialNavigation(*fixture.Document, html::FocusDirection::Forward));
       CHECK(fixture.Document->FocusedElement() == &host);
       CHECK(selection.IsCaret());
     }

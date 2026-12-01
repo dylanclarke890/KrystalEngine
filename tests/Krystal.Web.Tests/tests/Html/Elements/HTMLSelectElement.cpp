@@ -6,20 +6,20 @@
 #include "Krystal.Web/Css/CSSOM/CSSStyleRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Collections/HTMLOptionsCollection.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOptGroupElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Window.hpp"
-#include "Krystal.Web/Input/EventHandler.hpp"
-#include "Krystal.Web/Input/LegacyKeyCodes.hpp"
-#include "Krystal.Web/Input/PlatformKeyboardEvent.hpp"
-#include "Krystal.Web/Input/PlatformMouseEvent.hpp"
+#include "Krystal.Web/Input/Internals/EventHandler.hpp"
+#include "Krystal.Web/Input/UIEvents/LegacyKeyCodes.hpp"
+#include "Krystal.Web/Platform/Events/PlatformKeyboardEvent.hpp"
+#include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
 #include "Krystal.Web/Style/StyleAppearance.hpp"
@@ -349,7 +349,7 @@ namespace krys::web::tests
 
   TEST_CASE_METHOD(css::tests::ValueFixture,
                    "HTMLSelectElement: the selectedness setting algorithm selects the first enabled option",
-                   "[HTML][HTMLSelectElement][html:selectedness-setting-algorithm][html:ask-for-a-reset]"
+                   "[HTML][HTMLSelectElement][html:selectedness-setting-algorithm][html:dom-option-selected]"
                    "[html:reset-a-select's-selectedness][html:concept-select-size]")
   {
     EditorFixture fixture(
@@ -832,7 +832,7 @@ namespace krys::web::tests
     SECTION("removing a legend brings the label back")
     {
       auto &group = fixture.ById(u8"l");
-      REQUIRE_FALSE(group.RemoveChild(*dom::TreeQueries::FirstElementChild(group)).HasException());
+      REQUIRE_FALSE(group.RemoveChild(*dom::TreeTraversal::FirstElementChild(group)).HasException());
       CHECK(Dumps(fixture, u8"\"Hidden\""));
     }
   }

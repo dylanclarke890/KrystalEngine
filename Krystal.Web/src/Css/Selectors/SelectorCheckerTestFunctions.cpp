@@ -27,11 +27,11 @@
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
@@ -51,7 +51,7 @@ namespace krys::web::css
       return htmlElement ? DynamicDowncast<T>(*htmlElement) : nullptr;
     }
 
-    KRYS_NODISCARD bool IsHTMLElement(const Element &element, html::TagName tagName) noexcept
+    KRYS_NODISCARD bool IsHTMLElement(const Element &element, TagName tagName) noexcept
     {
       return Is<HTMLElement>(element) && element.TagQualifiedName().TagName() == tagName;
     }
@@ -66,7 +66,7 @@ namespace krys::web::css
   {
     KRYS_NODISCARD bool DoesShadowTreeContainFocusedElement(const Element &element) noexcept
     {
-      auto *shadowRoot = dom::TreeQueries::GetShadowRoot(element);
+      auto *shadowRoot = dom::TreeTraversal::GetShadowRoot(element);
       return shadowRoot && shadowRoot->ContainsFocusedElement();
     }
   }
@@ -89,7 +89,7 @@ namespace krys::web::css
   bool IsLink(const Element &element) noexcept
   {
     // Links in SVG images aren't links (shouldProhibitLinks).
-    if (IsHTMLElement(element, html::TagName::a) || IsHTMLElement(element, html::TagName::area))
+    if (IsHTMLElement(element, TagName::a) || IsHTMLElement(element, TagName::area))
     {
       return element.HasAttribute(u8"href") && !svg::IsInSVGImage(&element);
     }
@@ -293,7 +293,7 @@ namespace krys::web::css
     // list:
     DOMStringAtom xmlNamespace(infra::namespaces::XML);
     for (auto *ancestor = &element; ancestor;
-         ancestor = dom::TreeQueries::ParentOrShadowHostElement(*ancestor))
+         ancestor = dom::TreeTraversal::ParentOrShadowHostElement(*ancestor))
     {
       // If the node is an element that has a lang attribute in the XML namespace set: Use the value of that
       // attribute.

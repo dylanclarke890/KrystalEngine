@@ -17,7 +17,7 @@ namespace krys::web::css::tests
         return VariableData::Create(css::TokenRange(Span<const Token> {}), StrictParserContext());
       }
 
-      InputStream input {CSSOMString(css)};
+      InputStream input {css};
       Tokenizer tokenizer {input};
       REQUIRE(tokenizer.PumpTokenizer());
       return VariableData::Create(tokenizer.Tokens(), StrictParserContext());

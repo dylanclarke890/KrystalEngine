@@ -57,6 +57,8 @@ namespace krys::web::html
     return output;
   }
 
+#pragma region Path2D
+
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-path2d-addpath
   ExceptionOr<void> Path2D::AddPath(const Path2D &path, DOMMatrix2DInit transform) noexcept
   {
@@ -98,4 +100,6 @@ namespace krys::web::html
     _path.MoveTo(lastPoint);
     return {};
   }
+
+#pragma endregion
 }

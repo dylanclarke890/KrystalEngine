@@ -1,27 +1,28 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
-#include "Krystal.Web/Dom/Algorithms/ElementTextDirection.hpp"
-#include "Krystal.Web/Dom/Algorithms/EventDispatcher.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
+#include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
-#include "Krystal.Web/Dom/Internals/ElementFactory.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Dom/Nodes/ElementFactory.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
-#include "Krystal.Web/Dom/Nodes/TextDirectionState.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
+#include "Krystal.Web/Html/Elements/Algorithms/ElementTextDirection.hpp"
+#include "Krystal.Web/Html/Elements/Algorithms/TextDirectionState.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBRElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
-#include "Krystal.Web/Html/MicroParsers/Numbers.hpp"
-#include "Krystal.Web/Html/Parser/ParserIdioms.hpp"
-#include "Krystal.Web/Html/Shadow/TextControlInnerElements.hpp"
+#include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/ParserIdioms.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
@@ -29,6 +30,7 @@
 #include "Krystal.Web/Rendering/Selection/CaretRectComputation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include "Krystal.Web/SelectionApi/SelectionAlgorithms.hpp"
 #include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include <algorithm>
 #include <limits>
@@ -44,7 +46,7 @@ namespace krys::web
       Node *lastBrOrText = innerText;
       for (Node *node = innerText; node; node = dom::TreeQueries::Next(*node, innerText))
       {
-        if (IsHTMLElementOfType(node, html::TagName::br))
+        if (IsHTMLElementOfType(node, TagName::br))
         {
           if (!remainingCharactersToMoveForward)
           {
@@ -102,7 +104,7 @@ namespace krys::web
       DOMString result;
       for (Node *node = innerText.FirstChild(); node; node = dom::TreeQueries::Next(*node, &innerText))
       {
-        if (IsHTMLElementOfType(node, html::TagName::br))
+        if (IsHTMLElementOfType(node, TagName::br))
         {
           result.push_back(u8'\n');
         }
@@ -165,7 +167,7 @@ namespace krys::web
   }
 
   void HTMLTextFormControlElement::DispatchFocusEvent(EventTarget *relatedTarget,
-                                                      const dom::FocusOptions &options) noexcept
+                                                      const html::FocusOptions &options) noexcept
   {
     if (SupportsPlaceholder())
     {
@@ -682,7 +684,7 @@ namespace krys::web
     for (Node *node = innerText->FirstChild(); node; node = dom::TreeQueries::Next(*node, innerText.get()))
     {
       krys_debug_assert(!node->FirstChild());
-      krys_debug_assert(Is<Text>(*node) || IsHTMLElementOfType(node, html::TagName::br));
+      krys_debug_assert(Is<Text>(*node) || IsHTMLElementOfType(node, TagName::br));
 
       uint32 length = [&]
       {
@@ -741,24 +743,6 @@ namespace krys::web
     return previousSelectionStart != _cachedSelectionStart || previousSelectionEnd != _cachedSelectionEnd;
   }
 
-  void HTMLTextFormControlElement::ScheduleSelectionChangeEvent() noexcept
-  {
-    if (_hasScheduledSelectionChangeEvent)
-    {
-      return;
-    }
-
-    _hasScheduledSelectionChangeEvent = true;
-    html::EventLoop::Current().QueueTask(
-      html::TaskSource::UserInteraction, NodeDocument(),
-      [textControl = Ref<HTMLTextFormControlElement>(ShareRef(*this))]
-      {
-        textControl->_hasScheduledSelectionChangeEvent = false;
-        auto event = Event::Create(event_names::SelectionChange, true, false);
-        (void)dom::EventDispatcher::DispatchToTarget(*event, textControl.get());
-      });
-  }
-
   void HTMLTextFormControlElement::ScheduleSelectEvent() noexcept
   {
     html::EventLoop::Current().QueueTask(html::TaskSource::UserInteraction, NodeDocument(),
@@ -768,7 +752,7 @@ namespace krys::web
                                            (void)dom::EventDispatcher::DispatchToTarget(*event,
                                                                                         textControl.get());
                                          });
-    ScheduleSelectionChangeEvent();
+    SelectionAlgorithms::ScheduleSelectionChangeEvent(*this);
   }
 
   void HTMLTextFormControlElement::OnAttributeChanged(const DOMStringAtom &localName,
@@ -890,7 +874,7 @@ namespace krys::web
           index += length;
         }
       }
-      else if (IsHTMLElementOfType(node, html::TagName::br))
+      else if (IsHTMLElementOfType(node, TagName::br))
       {
         ++index;
       }
@@ -956,7 +940,7 @@ namespace krys::web
     DOMString result;
     for (Node *node = innerText->FirstChild(); node; node = dom::TreeQueries::Next(*node, innerText.get()))
     {
-      if (IsHTMLElementOfType(node, html::TagName::br))
+      if (IsHTMLElementOfType(node, TagName::br))
       {
         result.push_back(u8'\n');
       }
@@ -993,7 +977,7 @@ namespace krys::web
     {
       return nullptr;
     }
-    auto *ancestor = dom::TreeQueries::ShadowHost(*container);
+    auto *ancestor = dom::TreeTraversal::ShadowHost(*container);
     if (!ancestor)
     {
       return nullptr;
@@ -1056,13 +1040,13 @@ namespace krys::web
         {
           continue;
         }
-        switch (dom::ElementTextDirectionState(*element))
+        switch (html::ElementTextDirectionState(*element))
         {
-          case dom::TextDirectionState::RTL: return text::TextDirection::RTL;
-          case dom::TextDirectionState::LTR: return text::TextDirection::LTR;
-          case dom::TextDirectionState::Auto:
-            return dom::ComputeAutoDirectionality(*element).value_or(text::TextDirection::LTR);
-          case dom::TextDirectionState::Undefined: break;
+          case html::TextDirectionState::RTL: return text::TextDirection::RTL;
+          case html::TextDirectionState::LTR: return text::TextDirection::LTR;
+          case html::TextDirectionState::Auto:
+            return html::ComputeAutoDirectionality(*element).value_or(text::TextDirection::LTR);
+          case html::TextDirectionState::Undefined: break;
         }
       }
       return text::TextDirection::LTR;

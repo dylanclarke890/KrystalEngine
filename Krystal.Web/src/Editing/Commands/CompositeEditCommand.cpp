@@ -27,14 +27,16 @@
 #include "Krystal.Web/Editing/Commands/CompositeEditCommand.hpp"
 #include "Krystal.Web/Accessibility/AXObject.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Dom/Algorithms/NodeAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
+#include "Krystal.Web/Dom/Events/ScopedEventQueue.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/NodeAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Ranges/SimpleRange.hpp"
 #include "Krystal.Web/Dom/Ranges/StaticRange.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Commands/AppendNodeCommand.hpp"
 #include "Krystal.Web/Editing/Commands/ApplyStyleCommand.hpp"
 #include "Krystal.Web/Editing/Commands/DeleteFromTextNodeCommand.hpp"
@@ -61,10 +63,9 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
-#include "Krystal.Web/Html/DragAndDrop/DataTransfer.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
-#include "Krystal.Web/Html/Internals/ScopedEventQueue.hpp"
+#include "Krystal.Web/Html/Interaction/DragAndDrop/DataTransfer.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLogicalOrderTraversal.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
@@ -76,6 +77,7 @@
 namespace krys::web
 {
   using dom::TreeQueries;
+  using dom::TreeTraversal;
 
   namespace
   {
@@ -451,7 +453,7 @@ namespace krys::web
     {
       // The custom element reactions of the command's changes run once they're all made, rather than after
       // each of the DOM methods it calls, and then the events it queued are dispatched.
-      html::EventQueueScope eventQueue;
+      dom::EventQueueScope eventQueue;
       html::CEReactionsScope ceReactions;
       DoApply();
     }
@@ -619,7 +621,7 @@ namespace krys::web
   {
     krys_debug_assert(node);
     // FIXME: We should support other elements that can be removed.
-    if (!IsHTMLElementOfType(node, html::TagName::div))
+    if (!IsHTMLElementOfType(node, TagName::div))
     {
       return false;
     }
@@ -744,7 +746,7 @@ namespace krys::web
   void CompositeEditCommand::RemoveNode(
     web::Node &node, ShouldAssumeContentIsAlwaysEditable shouldAssumeContentIsAlwaysEditable) noexcept
   {
-    if (!node.NonShadowBoundaryParentNode())
+    if (!dom::TreeTraversal::NonShadowBoundaryParentNode(node))
     {
       return;
     }
@@ -835,7 +837,7 @@ namespace krys::web
   {
     Ref<Element> protectedFirst = ShareRef(first);
     Ref<Element> protectedSecond = ShareRef(second);
-    krys_debug_assert(!first.IsDescendantOf(&second) && &second != &first);
+    krys_debug_assert(!dom::TreeQueries::IsDescendant(first, &second) && &second != &first);
     if (first.NextSibling() != &second)
     {
       RemoveNode(second);
@@ -1297,7 +1299,7 @@ namespace krys::web
 
     Position pos = visiblePosition.DeepEquivalent().Downstream();
     if (!pos.GetContainerNode() || !Is<Text>(*pos.GetContainerNode())
-        || IsHTMLElementOfType(pos.DeprecatedNode(), html::TagName::br))
+        || IsHTMLElementOfType(pos.DeprecatedNode(), TagName::br))
     {
       return;
     }
@@ -1514,7 +1516,7 @@ namespace krys::web
 
     // We are certain that the position is at a line break, but it may be a br or a preserved newline.
     RefPtr<web::Node> anchorNode = ShareRefPtr(position.AnchorNode());
-    if (IsHTMLElementOfType(anchorNode.get(), html::TagName::br))
+    if (IsHTMLElementOfType(anchorNode.get(), TagName::br))
     {
       RemoveNode(*anchorNode);
       return;
@@ -1584,7 +1586,7 @@ namespace krys::web
       }
       else if (upstreamEnd.DeprecatedNode() && IsBlock(*upstreamEnd.DeprecatedNode()))
       {
-        if (!upstreamEnd.DeprecatedNode()->IsDescendantOf(upstreamStart.DeprecatedNode()))
+        if (!dom::TreeQueries::IsDescendant(*upstreamEnd.DeprecatedNode(), upstreamStart.DeprecatedNode()))
         {
           // If the paragraph end is a descendant of paragraph start, then we need to run
           // the rest of this function. If not, we can bail here.
@@ -1595,8 +1597,8 @@ namespace krys::web
       {
         // The visibleEnd. If it is an ancestor of the paragraph start, then
         // we can bail as we have a full block to work with.
-        if (upstreamStart.DeprecatedNode()->IsDescendantOf(
-              EnclosingBlock(ShareRefPtr(upstreamEnd.DeprecatedNode())).get()))
+        if (dom::TreeQueries::IsDescendant(*upstreamStart.DeprecatedNode(),
+                                           EnclosingBlock(ShareRefPtr(upstreamEnd.DeprecatedNode())).get()))
         {
           return nullptr;
         }
@@ -1615,13 +1617,12 @@ namespace krys::web
     }
     auto newBlock = InsertNewDefaultParagraphElementAt(upstreamStart);
 
-    bool endWasBr =
-      IsHTMLElementOfType(visibleParagraphEnd.DeepEquivalent().DeprecatedNode(), html::TagName::br);
+    bool endWasBr = IsHTMLElementOfType(visibleParagraphEnd.DeepEquivalent().DeprecatedNode(), TagName::br);
 
     MoveParagraphs(visibleParagraphStart, visibleParagraphEnd,
                    VisiblePosition(FirstPositionInNode(newBlock.get())));
 
-    if (newBlock->LastChild() && IsHTMLElementOfType(newBlock->LastChild(), html::TagName::br) && !endWasBr)
+    if (newBlock->LastChild() && IsHTMLElementOfType(newBlock->LastChild(), TagName::br) && !endWasBr)
     {
       RemoveNode(*newBlock->LastChild());
     }
@@ -1671,7 +1672,7 @@ namespace krys::web
     }
 
     if (start.DeprecatedNode() != outerNode && Is<Element>(*lastNode)
-        && start.AnchorNode()->IsDescendantOf(outerNode.get()))
+        && dom::TreeQueries::IsDescendant(*start.AnchorNode(), outerNode.get()))
     {
       List<RefPtr<web::Node>> ancestors;
 
@@ -1701,20 +1702,21 @@ namespace krys::web
     // cloning all the siblings until end.deprecatedNode() is reached.
 
     if (start.DeprecatedNode() != end.DeprecatedNode()
-        && !start.DeprecatedNode()->IsDescendantOf(end.DeprecatedNode()))
+        && !dom::TreeQueries::IsDescendant(*start.DeprecatedNode(), end.DeprecatedNode()))
     {
       // If end is not a descendant of outerNode we need to
       // find the first common ancestor to increase the scope
       // of our nextSibling traversal.
-      while (!end.DeprecatedNode()->IsDescendantOf(outerNode.get()) && outerNode->ParentNode())
+      while (!dom::TreeQueries::IsDescendant(*end.DeprecatedNode(), outerNode.get())
+             && outerNode->ParentNode())
       {
         outerNode = ShareRefPtr(outerNode->ParentNode());
       }
 
       RefPtr<web::Node> startNode = ShareRefPtr(start.DeprecatedNode());
       for (RefPtr<web::Node> node =
-             ShareRefPtr(TreeQueries::NextSkippingChildren(*startNode, outerNode.get()));
-           node; node = ShareRefPtr(TreeQueries::NextSkippingChildren(*node, outerNode.get())))
+             ShareRefPtr(TreeTraversal::NextSkippingChildren(*startNode, outerNode.get()));
+           node; node = ShareRefPtr(TreeTraversal::NextSkippingChildren(*node, outerNode.get())))
       {
         // Move lastNode up in the tree as much as node was moved up in the
         // tree by NodeTraversal::nextSkippingChildren, so that the relative depth between
@@ -1729,7 +1731,7 @@ namespace krys::web
         auto clonedNode = cloneNode(*node, true);
         InsertNodeAfter(*clonedNode, *lastNode);
         lastNode = krys::move(clonedNode);
-        if (node == end.DeprecatedNode() || end.DeprecatedNode()->IsDescendantOf(*node))
+        if (node == end.DeprecatedNode() || dom::TreeQueries::IsDescendant(*end.DeprecatedNode(), *node))
         {
           break;
         }
@@ -1754,7 +1756,7 @@ namespace krys::web
       RefPtr<web::Node> node = ShareRefPtr(position.DeprecatedNode());
       krys_debug_assert(node);
       // Normally deletion will leave a br as a placeholder.
-      if (IsHTMLElementOfType(node.get(), html::TagName::br))
+      if (IsHTMLElementOfType(node.get(), TagName::br))
       {
         RemoveNodeAndPruneAncestors(*node);
       }
@@ -2051,8 +2053,8 @@ namespace krys::web
     RefPtr<ContainerNode> listNode = ShareRefPtr(emptyListItem->ParentNode());
     // FIXME: Can't we do something better when the immediate parent wasn't a list node?
     if (!listNode
-        || (!IsHTMLElementOfType(listNode.get(), html::TagName::ul)
-            && !IsHTMLElementOfType(listNode.get(), html::TagName::ol))
+        || (!IsHTMLElementOfType(listNode.get(), TagName::ul)
+            && !IsHTMLElementOfType(listNode.get(), TagName::ol))
         || !listNode->HasEditableStyle() || listNode == emptyListItem->RootEditableElement())
     {
       return {};
@@ -2079,7 +2081,7 @@ namespace krys::web
     RefPtr<Element> newBlock;
     if (RefPtr<ContainerNode> blockEnclosingList = ShareRefPtr(listNode->ParentNode()))
     {
-      if (IsHTMLElementOfType(blockEnclosingList.get(), html::TagName::li))
+      if (IsHTMLElementOfType(blockEnclosingList.get(), TagName::li))
       {
         // listNode is inside another list item
         auto &liElement = Downcast<Element>(*blockEnclosingList);
@@ -2097,8 +2099,8 @@ namespace krys::web
         // If listNode does NOT appear at the end of the outer list item, then behave as if in a regular
         // paragraph.
       }
-      else if (IsHTMLElementOfType(blockEnclosingList.get(), html::TagName::ol)
-               || IsHTMLElementOfType(blockEnclosingList.get(), html::TagName::ul))
+      else if (IsHTMLElementOfType(blockEnclosingList.get(), TagName::ol)
+               || IsHTMLElementOfType(blockEnclosingList.get(), TagName::ul))
       {
         newBlock = CreateHTMLElement(*document, u8"li");
       }
@@ -2110,10 +2112,10 @@ namespace krys::web
 
     RefPtr<web::Node> previousListNode =
       Is<Element>(*emptyListItem)
-        ? ShareRefPtr<web::Node>(TreeQueries::PreviousElementSibling(*emptyListItem))
+        ? ShareRefPtr<web::Node>(TreeTraversal::PreviousElementSibling(*emptyListItem))
         : ShareRefPtr(emptyListItem->PreviousSibling());
     RefPtr<web::Node> nextListNode =
-      Is<Element>(*emptyListItem) ? ShareRefPtr<web::Node>(TreeQueries::NextElementSibling(*emptyListItem))
+      Is<Element>(*emptyListItem) ? ShareRefPtr<web::Node>(TreeTraversal::NextElementSibling(*emptyListItem))
                                   : ShareRefPtr(emptyListItem->NextSibling());
     if ((nextListNode && IsListItem(*nextListNode)) || IsListHTMLElement(nextListNode.get()))
     {
@@ -2199,7 +2201,7 @@ namespace krys::web
         // probably be safe to move the line break so that we could still avoid the anchor here.
         Position downstream(visiblePos.DeepEquivalent().Downstream());
         if (LineBreakExistsAtVisiblePosition(visiblePos)
-            && downstream.DeprecatedNode()->IsDescendantOf(enclosingAnchor.get()))
+            && dom::TreeQueries::IsDescendant(*downstream.DeprecatedNode(), enclosingAnchor.get()))
         {
           return original;
         }

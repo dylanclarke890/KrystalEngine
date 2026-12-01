@@ -139,19 +139,6 @@ namespace krys::web
     CopyAction,
   };
 
-  enum class ClipboardEventKind : uint8
-  {
-    Copy,
-    CopyFont,
-    Cut,
-    Paste,
-    PasteAsPlainText,
-    PasteFont,
-    BeforeCopy,
-    BeforeCut,
-    BeforePaste,
-  };
-
   /// @brief A document's editor: the commands that act on its selection (moving and extending it, selecting
   /// and copying), the keys bound to them, the clipboard, and the text an input method composes.
   // FIXME: Editing commands (typing, deleting, cutting, pasting, styling, undo and redo), the typing style,
@@ -254,29 +241,35 @@ namespace krys::web
 
     using PasteOption = EditorPasteOption;
 
-    bool CanDHTMLCut() noexcept;
-
-    bool CanDHTMLCopy() noexcept;
-
-    bool CanDHTMLPaste() noexcept;
-
     bool TryDHTMLCopy() noexcept;
 
     bool TryDHTMLCut() noexcept;
 
+    /// @brief Whether the selection is in an editable context, where it can be cut.
+    /// @see https://w3c.github.io/clipboard-apis/#editable-context
     KRYS_NODISCARD bool CanCut() const noexcept;
 
     KRYS_NODISCARD bool CanCopy() const noexcept;
 
     KRYS_NODISCARD bool CanPaste() const noexcept;
 
-    void Cut(FromMenuOrKeyBinding fromMenuOrKeyBinding = FromMenuOrKeyBinding::No) noexcept;
+    /// @brief Fires `cut`, then cuts the selection to the system clipboard unless the event was cancelled.
+    /// @return False if nothing could be cut.
+    /// @see https://w3c.github.io/clipboard-apis/#cut-action
+    bool Cut(FromMenuOrKeyBinding fromMenuOrKeyBinding = FromMenuOrKeyBinding::No) noexcept;
 
-    void Copy(FromMenuOrKeyBinding fromMenuOrKeyBinding = FromMenuOrKeyBinding::No) noexcept;
+    /// @brief Fires `copy`, then copies the selection to the system clipboard unless the event was
+    /// cancelled.
+    /// @see https://w3c.github.io/clipboard-apis/#copy-action
+    bool Copy(FromMenuOrKeyBinding fromMenuOrKeyBinding = FromMenuOrKeyBinding::No) noexcept;
 
-    void Paste(FromMenuOrKeyBinding fromMenuOrKeyBinding = FromMenuOrKeyBinding::No) noexcept;
+    /// @brief Fires `paste`, then pastes the system clipboard at the selection unless the event was
+    /// cancelled.
+    /// @return False if the event was cancelled, or there's nowhere to paste.
+    /// @see https://w3c.github.io/clipboard-apis/#paste-action
+    bool Paste(FromMenuOrKeyBinding fromMenuOrKeyBinding = FromMenuOrKeyBinding::No) noexcept;
 
-    void Paste(Pasteboard &pasteboard,
+    bool Paste(Pasteboard &pasteboard,
                FromMenuOrKeyBinding fromMenuOrKeyBinding = FromMenuOrKeyBinding::No) noexcept;
 
     void PasteAsPlainText(FromMenuOrKeyBinding fromMenuOrKeyBinding = FromMenuOrKeyBinding::No) noexcept;
@@ -582,11 +575,6 @@ namespace krys::web
     void CancelCompositionAndNotifyClient() noexcept;
 
     KRYS_NODISCARD utf8_string SelectedText(TextIteratorBehaviors behaviors) const noexcept;
-
-    bool DispatchClipboardEvent(RefPtr<Element> target, ClipboardEventKind kind) noexcept;
-
-    static bool DispatchClipboardEvent(const RefPtr<Element> &target, ClipboardEventKind kind,
-                                       const Ref<DataTransfer> &dataTransfer) noexcept;
 
     KRYS_NODISCARD RefPtr<Element> FindEventTargetFromSelection() const noexcept;
 

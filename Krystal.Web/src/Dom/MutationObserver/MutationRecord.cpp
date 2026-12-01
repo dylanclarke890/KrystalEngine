@@ -3,6 +3,8 @@
 
 namespace krys::web::dom
 {
+#pragma region MutationRecord
+
   RefPtr<Node> MutationRecord::PreviousSibling() const noexcept
   {
     return nullptr;
@@ -12,4 +14,6 @@ namespace krys::web::dom
   {
     return nullptr;
   }
+
+#pragma endregion
 }

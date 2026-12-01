@@ -51,6 +51,7 @@ namespace krys::web::html
   /// @brief An entry list: the name and value pairs a form submits.
   /// @see https://xhr.spec.whatwg.org/#interface-formdata
   // Entry lists are UTF-8 only (see DIFFERENCES.md).
+  /// @see https://xhr.spec.whatwg.org/#interface-formdata
   class DOMFormData : public RefCounted<DOMFormData>
   {
   public:
@@ -75,10 +76,7 @@ namespace krys::web::html
 
     KRYS_NODISCARD static Ref<DOMFormData> Create() noexcept;
 
-    KRYS_NODISCARD const List<Item> &Items() const noexcept
-    {
-      return _items;
-    }
+#pragma region FormData - https://xhr.spec.whatwg.org/#formdata
 
     /// @see https://xhr.spec.whatwg.org/#dom-formdata-append
     void Append(DOMStringView name, DOMStringView value) noexcept;
@@ -105,6 +103,13 @@ namespace krys::web::html
 
     /// @see https://xhr.spec.whatwg.org/#dom-formdata-set-blob
     void Set(DOMStringView name, Blob &blob, Maybe<DOMStringView> filename = std::nullopt) noexcept;
+
+#pragma endregion
+
+    KRYS_NODISCARD const List<Item> &Items() const noexcept
+    {
+      return _items;
+    }
 
     KRYS_NODISCARD Ref<DOMFormData> Clone() const noexcept;
 

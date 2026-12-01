@@ -7,10 +7,11 @@
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Events/UI/CompositionEvent.hpp"
-#include "Krystal.Web/Events/UI/InputEvent.hpp"
-#include "Krystal.Web/Events/UI/KeyboardEvent.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/Input/UIEvents/CompositionEvent.hpp"
+#include "Krystal.Web/Input/UIEvents/InputEvent.hpp"
+#include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
 #include "Krystal.Web/Loader/Cache/MemoryCache.hpp"
 #include <string>
 
@@ -225,5 +226,30 @@ namespace krys::boo::tests
       CHECK(log->Events[2] == "compositionstart ");
       CHECK(discarded == 0);
     }
+  }
+
+  TEST_CASE("View: the page's edit before the caret ends the composition", "[UI]")
+  {
+    View view({400, 300});
+    view.LoadHTML(u8"<!DOCTYPE html><div id=editable contenteditable style='width: 200px'></div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    int32 discarded = 0;
+    view.SetCompositionDiscardedHandler([&discarded] { ++discarded; });
+    auto &editor = view.Document().GetEditor();
+
+    auto &editable = Downcast<web::HTMLElement>(*view.Document().GetElementById(u8"editable"));
+    editable.Focus();
+    view.SetComposition(u8"ab", {}, 2);
+    auto *text = DynamicDowncast<web::Text>(editable.FirstChild());
+    REQUIRE(text);
+    REQUIRE(editor.HasComposition());
+
+    // The editor client hears of it once the edit is done.
+    REQUIRE(!text->InsertData(0, u8"z").HasException());
+    CHECK(editor.HasComposition());
+    web::html::EventLoop::Current().RunUntilIdle();
+    CHECK_FALSE(editor.HasComposition());
+    CHECK(discarded == 1);
   }
 }

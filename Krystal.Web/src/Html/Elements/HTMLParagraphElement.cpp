@@ -1,6 +1,5 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLParagraphElement.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 
 namespace krys::web
@@ -10,7 +9,7 @@ namespace krys::web
   {
   }
 
-#pragma region HTMLHeadingElement Obsolete members
+#pragma region HTMLParagraphElement (Obsolete methods)
 
   DOMString HTMLParagraphElement::Align() const noexcept
   {
@@ -24,13 +23,10 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
-
   void HTMLParagraphElement::CollectPresentationalHintsForAttribute(
     const DOMStringAtom &localName, const DOMStringAtom &namespaceURI, DOMStringView value,
     css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -53,12 +49,10 @@ namespace krys::web
       }
       else
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, ToCSSOMString(value));
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, value);
       }
       return;
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

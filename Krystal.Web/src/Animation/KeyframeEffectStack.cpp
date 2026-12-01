@@ -209,7 +209,7 @@ namespace krys::web
       if (keyframeRecomputationReason
           && *keyframeRecomputationReason == KeyframeEffect::RecomputationReason::LogicalPropertyChange)
       {
-        if (RefPtr timeline = ShareRefPtr(animation->Timeline()))
+        if (RefPtr timeline = ShareRefPtr(animation->TimelineIgnoringPendingStyle()))
         {
           timeline->AnimationTimingDidChange(*animation);
         }
@@ -231,7 +231,7 @@ namespace krys::web
     for (const auto &effect : SortedEffects())
     {
       // An effect that isn't in effect, such as an animation in its delay, has no value in the cascade.
-      if (effect && effect->Animation() && effect->GetComputedTiming().Progress)
+      if (effect && effect->Animation() && effect->GetComputedTimingIgnoringPendingStyle().Progress)
       {
         auto &properties = effect->Animation()->IsCSSTransition() ? transitioning : others;
         properties.insert(effect->AnimatedProperties().begin(), effect->AnimatedProperties().end());
@@ -373,13 +373,13 @@ namespace krys::web
 
   void KeyframeEffectStack::ApplyPendingAcceleratedActions() const noexcept
   {
-    bool hasActiveAcceleratedEffect =
-      std::ranges::any_of(_effects,
-                          [](const auto &effect)
-                          {
-                            return effect->CanBeAccelerated()
-                                   && effect->Animation()->GetPlayState() == WebAnimation::PlayState::Running;
-                          });
+    bool hasActiveAcceleratedEffect = std::ranges::any_of(
+      _effects,
+      [](const auto &effect)
+      {
+        return effect->CanBeAccelerated()
+               && effect->Animation()->PlayStateIgnoringPendingStyle() == WebAnimation::PlayState::Running;
+      });
 
     auto accelerationWasPrevented = false;
 

@@ -2,7 +2,7 @@
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Collections/HTMLTableRowsCollection.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableCellElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableSectionElement.hpp"
@@ -168,7 +168,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLTableRowElement Obsolete members
+#pragma region HTMLTableRowElement (Obsolete methods)
 
   DOMString HTMLTableRowElement::Align() const noexcept
   {

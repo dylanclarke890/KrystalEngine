@@ -1,6 +1,5 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLObjectElement.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 
 namespace krys::web
 {
@@ -14,68 +13,16 @@ namespace krys::web
     ClearForm();
   }
 
-  bool HTMLObjectElement::AppendFormData(html::DOMFormData &) noexcept
-  {
-    return false;
-  }
-
-  void HTMLObjectElement::OnInsert() noexcept
-  {
-    HTMLPlugInElement::OnInsert();
-    html::FormListedElement::ElementInsertedIntoAncestor(*this, IsConnected());
-    if (!IsConnected())
-    {
-      ResetFormOwner();
-    }
-  }
-
-  void HTMLObjectElement::OnPostConnection() noexcept
-  {
-    HTMLPlugInElement::OnPostConnection();
-    ResetFormOwner();
-  }
-
-  void HTMLObjectElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
-  {
-    HTMLPlugInElement::OnRemove(isSubtreeRoot, oldAncestor);
-    html::FormListedElement::ElementRemovedFromAncestor(*this, oldAncestor.IsConnected());
-  }
-
-  void HTMLObjectElement::OnMove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
-  {
-    HTMLPlugInElement::OnMove(isSubtreeRoot, oldAncestor);
-    html::FormListedElement::ElementRemovedFromAncestor(*this, false);
-    html::FormListedElement::ElementInsertedIntoAncestor(*this, IsConnected());
-    ResetFormOwner();
-  }
-
-  void HTMLObjectElement::OnAdopt(Document &oldDocument) noexcept
-  {
-    HTMLPlugInElement::OnAdopt(oldDocument);
-    html::FormListedElement::DidMoveToNewDocument();
-  }
-
-  void HTMLObjectElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                             Maybe<DOMStringView> value,
-                                             const DOMStringAtom &namespaceURI) noexcept
-  {
-    HTMLPlugInElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI == null)
-    {
-      html::FormListedElement::ParseAttribute(localName, value);
-    }
-  }
-
 #pragma region HTMLObjectElement
 
-  dom::USVString HTMLObjectElement::Data() const noexcept
+  USVString HTMLObjectElement::Data() const noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"data");
+    return html::ReflectUrl<USVString>(*this, u8"data");
   }
 
-  void HTMLObjectElement::Data(dom::USVString value) noexcept
+  void HTMLObjectElement::Data(USVString value) noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"data", krys::move(value));
+    return html::ReflectUrl<USVString>(*this, u8"data", krys::move(value));
   }
 
   DOMString HTMLObjectElement::Type() const noexcept
@@ -120,7 +67,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLObjectElement Obsolete members
+#pragma region HTMLObjectElement (Obsolete methods)
 
   DOMString HTMLObjectElement::Align() const noexcept
   {
@@ -234,7 +181,57 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
+  bool HTMLObjectElement::AppendFormData(html::DOMFormData &) noexcept
+  {
+    return false;
+  }
+
+  void HTMLObjectElement::OnInsert() noexcept
+  {
+    HTMLPlugInElement::OnInsert();
+    html::FormListedElement::ElementInsertedIntoAncestor(*this, IsConnected());
+    if (!IsConnected())
+    {
+      ResetFormOwner();
+    }
+  }
+
+  void HTMLObjectElement::OnPostConnection() noexcept
+  {
+    HTMLPlugInElement::OnPostConnection();
+    ResetFormOwner();
+  }
+
+  void HTMLObjectElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
+  {
+    HTMLPlugInElement::OnRemove(isSubtreeRoot, oldAncestor);
+    html::FormListedElement::ElementRemovedFromAncestor(*this, oldAncestor.IsConnected());
+  }
+
+  void HTMLObjectElement::OnMove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
+  {
+    HTMLPlugInElement::OnMove(isSubtreeRoot, oldAncestor);
+    html::FormListedElement::ElementRemovedFromAncestor(*this, false);
+    html::FormListedElement::ElementInsertedIntoAncestor(*this, IsConnected());
+    ResetFormOwner();
+  }
+
+  void HTMLObjectElement::OnAdopt(Document &oldDocument) noexcept
+  {
+    HTMLPlugInElement::OnAdopt(oldDocument);
+    html::FormListedElement::DidMoveToNewDocument();
+  }
+
+  void HTMLObjectElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                             Maybe<DOMStringView> value,
+                                             const DOMStringAtom &namespaceURI) noexcept
+  {
+    HTMLPlugInElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI == null)
+    {
+      html::FormListedElement::ParseAttribute(localName, value);
+    }
+  }
 
   bool HTMLObjectElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                              const DOMStringAtom &namespaceURI) const noexcept
@@ -251,7 +248,6 @@ namespace krys::web
                                                                  DOMStringView value,
                                                                  css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLPlugInElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -264,6 +260,4 @@ namespace krys::web
     }
     HTMLPlugInElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

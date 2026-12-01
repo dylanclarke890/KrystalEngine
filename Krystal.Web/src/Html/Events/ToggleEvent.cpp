@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Html/Events/ToggleEvent.hpp"
-#include "Krystal.Web/Dom/Algorithms/EventTargetAlgorithms.hpp"
+#include "Krystal.Web/Dom/Events/EventTargetAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 
@@ -22,6 +22,8 @@ namespace krys::web
     return event;
   }
 
+#pragma region ToggleEvent
+
   Element *ToggleEvent::Source() const noexcept
   {
     if (!_source)
@@ -38,4 +40,6 @@ namespace krys::web
     return DynamicDowncast<Element>(
       DynamicDowncast<Node>(dom::EventTargetAlgorithms::Retarget(_source.get(), *target)));
   }
+
+#pragma endregion
 }

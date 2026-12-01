@@ -2,9 +2,9 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Loader/NavigationTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleDeclaration.hpp"
-#include "Krystal.Web/Dom/Algorithms/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
+#include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -15,13 +15,13 @@
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
-#include "Krystal.Web/Input/EventHandler.hpp"
-#include "Krystal.Web/Input/PlatformKeyboardEvent.hpp"
-#include "Krystal.Web/Input/PlatformMouseEvent.hpp"
-#include "Krystal.Web/Page/DOMSelection.hpp"
+#include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/VisualViewport.hpp"
+#include "Krystal.Web/Platform/Events/PlatformKeyboardEvent.hpp"
+#include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
+#include "Krystal.Web/SelectionApi/Selection.hpp"
 #include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 
@@ -385,7 +385,8 @@ namespace krys::web::tests
     CHECK(scrolls == 0);
   }
 
-  TEST_CASE("A window's selection and computed styles", "[Page][Window]")
+  TEST_CASE("A window's selection and computed styles",
+            "[Page][Window][selection-api:dom-window-getselection]")
   {
     WindowFixture fixture(u8"<!DOCTYPE html><p id=text style='color: rgb(1, 2, 3)'>Text</p>");
     auto &window = fixture.Window();
@@ -434,17 +435,19 @@ namespace krys::web::tests
     auto &window = fixture.Window();
     auto &page = *fixture.Frame;
 
-    List<double> timestamps;
+    List<DOMHighResTimeStamp> timestamps;
     int32 nested = 0;
     auto first = window.RequestAnimationFrame(
-      [&](double timestamp)
+      [&](DOMHighResTimeStamp timestamp)
       {
         timestamps.push_back(timestamp);
         // Callbacks requested during a frame run in the next one.
-        (void)window.RequestAnimationFrame([&](double) { ++nested; });
+        (void)window.RequestAnimationFrame([&](DOMHighResTimeStamp) { ++nested; });
       });
-    auto second = window.RequestAnimationFrame([&](double timestamp) { timestamps.push_back(timestamp); });
-    auto cancelled = window.RequestAnimationFrame([&](double) { timestamps.push_back(-1); });
+    auto second =
+      window.RequestAnimationFrame([&](DOMHighResTimeStamp timestamp) { timestamps.push_back(timestamp); });
+    auto cancelled = window.RequestAnimationFrame([&](DOMHighResTimeStamp)
+                                                  { timestamps.push_back(DOMHighResTimeStamp(-1)); });
     CHECK(first > 0);
     CHECK(second == first + 1);
     window.CancelAnimationFrame(cancelled);
@@ -455,7 +458,7 @@ namespace krys::web::tests
     REQUIRE(timestamps.size() == 2);
     // Both see the frame's frozen timestamp: milliseconds since the window's time origin.
     CHECK(timestamps[0] == timestamps[1]);
-    CHECK(timestamps[0] >= 16);
+    CHECK(timestamps[0] >= 16ms);
     CHECK(nested == 0);
     CHECK(page.IsRenderingUpdateScheduled());
 

@@ -13,7 +13,7 @@ namespace krys::web
     Maybe<T> Detail;
   };
 
-  /// @see https://dom.spec.whatwg.org/#customevent
+  /// @see https://dom.spec.whatwg.org/#interface-customevent
   template <typename T>
   class CustomEvent : public Event
   {
@@ -24,25 +24,13 @@ namespace krys::web
     /// @brief The dictionary its constructor takes.
     using dictionary_type = CustomEventInit<T>;
 
-    /// @brief What identifies T, as `CustomEventDetailType` reports it.
-    KRYS_NODISCARD static const void *DetailType() noexcept
-    {
-      static const char type {};
-      return &type;
-    }
-
-    KRYS_NODISCARD const void *CustomEventDetailType() const noexcept final
-    {
-      return DetailType();
-    }
-
-#pragma region CustomEvent - https://dom.spec.whatwg.org/#customevent
-
     /// @see https://dom.spec.whatwg.org/#dom-customevent-customevent
     CustomEvent(DOMStringAtom type, const CustomEventInit<T> &eventInitDict = {}) noexcept
         : Event(krys::move(type), eventInitDict), _detail(eventInitDict.Detail)
     {
     }
+
+#pragma region CustomEvent - https://dom.spec.whatwg.org/#customevent
 
     /// @see https://dom.spec.whatwg.org/#dom-customevent-detail
     KRYS_NODISCARD Maybe<T> &Detail() noexcept
@@ -74,6 +62,19 @@ namespace krys::web
     }
 
 #pragma endregion
+    // FIXME: wtf is the below for??
+
+    /// @brief What identifies T, as `CustomEventDetailType` reports it.
+    KRYS_NODISCARD static const void *DetailType() noexcept
+    {
+      static const char type {};
+      return &type;
+    }
+
+    KRYS_NODISCARD const void *CustomEventDetailType() const noexcept final
+    {
+      return DetailType();
+    }
   };
 }
 

@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLMapElement.hpp"
-#include "Krystal.Web/Dom/Algorithms/Iterators/SubtreeRanges.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
+#include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Mixins/DocumentOrShadowRoot.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Elements/HTMLAreaElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLImageElement.hpp"
@@ -15,6 +15,26 @@ namespace krys::web
       : HTMLElement(document, html::HTMLElementInterface::Map)
   {
   }
+
+#pragma region HTMLMapElement
+
+  DOMString HTMLMapElement::Name() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"name").value_or(u8"");
+  }
+
+  void HTMLMapElement::Name(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"name", krys::move(value));
+  }
+
+  Ref<HTMLCollection> HTMLMapElement::Areas() noexcept
+  {
+    return CreateRef<LiveHTMLCollection>(*this,
+                                         [](const Element &element) { return Is<HTMLAreaElement>(element); });
+  }
+
+#pragma endregion
 
   bool HTMLMapElement::MapMouseEvent(LayoutPoint location, const LayoutSize &size,
                                      HitTestResult &result) noexcept
@@ -62,26 +82,6 @@ namespace krys::web
     }
     return nullptr;
   }
-
-#pragma region HTMLMapElement
-
-  DOMString HTMLMapElement::Name() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"name").value_or(u8"");
-  }
-
-  void HTMLMapElement::Name(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"name", krys::move(value));
-  }
-
-  Ref<HTMLCollection> HTMLMapElement::Areas() noexcept
-  {
-    return CreateRef<LiveHTMLCollection>(*this,
-                                         [](const Element &element) { return Is<HTMLAreaElement>(element); });
-  }
-
-#pragma endregion
 
   void HTMLMapElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
                                           Maybe<DOMStringView> value,

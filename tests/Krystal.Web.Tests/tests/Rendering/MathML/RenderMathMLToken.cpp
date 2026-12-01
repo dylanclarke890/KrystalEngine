@@ -31,7 +31,7 @@ namespace krys::web::tests
       auto &token = TokenById(fixture, u8"n");
       CHECK(token.LogicalWidth() == 20_lu);
       CHECK(token.MaxPreferredLogicalWidth() == 20_lu);
-      CHECK(token.GetElement().HasTagName(html::TagName::mn));
+      CHECK(token.GetElement().HasTagName(TagName::mn));
     }
 
     SECTION("Its children can be any renderer")

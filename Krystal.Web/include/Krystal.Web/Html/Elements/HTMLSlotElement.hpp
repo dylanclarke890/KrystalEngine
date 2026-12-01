@@ -30,7 +30,7 @@ namespace krys::web::html
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/scripting.html#htmlslotelement
+  /// @see https://html.spec.whatwg.org/multipage/scripting.html#the-slot-element
   /// @see https://dom.spec.whatwg.org/#concept-slot
   class HTMLSlotElement : public HTMLElement
   {
@@ -62,6 +62,13 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-slot-assignednodes
     KRYS_NODISCARD List<Ref<Node>> AssignedNodes(const html::AssignedNodesOptions &options) noexcept;
 
+    /// @brief The slot's assigned nodes, or null if it has none.
+    /// @see https://dom.spec.whatwg.org/#slot-assigned-nodes
+    KRYS_NODISCARD const List<WeakRef<Node>> *AssignedNodes() const noexcept
+    {
+      return _assignedNodes.empty() ? nullptr : &_assignedNodes;
+    }
+
     /// @brief `AssignedNodes(options)`, filtered to contain only elements.
     /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-slot-assignedelements
     KRYS_NODISCARD List<Ref<Element>>
@@ -72,13 +79,6 @@ namespace krys::web
     void Assign(const List<dom::ElementOrText> &nodes) noexcept;
 
 #pragma endregion
-
-    /// @brief The slot's assigned nodes, or null if it has none.
-    /// @see https://dom.spec.whatwg.org/#slot-assigned-nodes
-    KRYS_NODISCARD const List<WeakRef<Node>> *AssignedNodes() const noexcept
-    {
-      return _assignedNodes.empty() ? nullptr : &_assignedNodes;
-    }
 
   protected:
     void OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,

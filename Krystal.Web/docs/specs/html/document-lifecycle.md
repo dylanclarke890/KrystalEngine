@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 7.5 Document lifecycle
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 17 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html document-lifecycle` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 17 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html document-lifecycle` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ### [7.5 Document lifecycle](https://html.spec.whatwg.org/multipage/document-lifecycle.html#document-lifecycle)
 
@@ -13,54 +13,61 @@ Status: reviewed (2026-11-01)
 
 #### [7.5.1 Shared document creation infrastructure](https://html.spec.whatwg.org/multipage/document-lifecycle.html#shared-document-creation-infrastructure)
 
-Status: reviewed (2026-11-01)
+Status: reviewed (2026-11-29)
 > `DocumentWriter::Begin` creates the document (`DOMImplementation::CreateDocument` for the response's type), shows it in the frame, which gives it a new window, and starts its parser; the initial about:blank document's window isn't reused, as its origin would be opaque. Origins, policies, CSP and timing info are absent (see `KNOWN-ISSUES.md`).
 
 - [x] [create and initialize a Document object](https://html.spec.whatwg.org/multipage/document-lifecycle.html#initialise-the-document-object) — When loading a document using one of the below algorithms, we use the following steps to create and initialize a Document object, given a type type, content type contentType, and navigation params navigationParams:
-  - 1. Let browsingContext be the result of obtaining a browsing context to use for a navigation response given navigationParams.
-  - 2. Let permissionsPolicy be the result of creating a permissions policy from a response given navigationParams's navigable's container, navigationParams's origin, and navigationParams's response. [PERMISSIONSPOLICY]
-  - 3. Let creationURL be navigationParams's response's URL.
-  - 4. If navigationParams's request is non-null, then set creationURL to navigationParams's request's current URL.
-  - 5. Let window be null.
-  - 6. If browsingContext's active document's is initial about:blank is true, and browsingContext's active document's origin is same origin-domain with navigationParams's origin, then set window to browsingContext's active window.
-  - 7. Otherwise:
-    - 7a. Let oacHeader be the result of getting a structured field value given `Origin-Agent-Cluster` and "item" from navigationParams's response's header list.
-    - 7b. Let requestsOAC be true if oacHeader is not null and oacHeader[0] is the boolean true; otherwise false.
-    - 7c. If navigationParams's reserved environment is a non-secure context, then set requestsOAC to false.
-    - 7d. Let agent be the result of obtaining a similar-origin window agent given navigationParams's origin, browsingContext's group, and requestsOAC.
-    - 7e. Let realmExecutionContext be the result of creating a new realm given agent and the following customizations: For the global object, create a new Window object.; For the global this binding, use browsingContext's WindowProxy object.
-    - 7f. Set window to the global object of realmExecutionContext's Realm component.
-    - 7g. Let topLevelCreationURL be creationURL.
-    - 7h. Let topLevelOrigin be navigationParams's origin.
-    - 7i. If navigationParams's navigable's container is not null:
-      - 7i.i. Let parentEnvironment be navigationParams's navigable's container's relevant settings object.
-      - 7i.ii. Set topLevelCreationURL to parentEnvironment's top-level creation URL.
-      - 7i.iii. Set topLevelOrigin to parentEnvironment's top-level origin.
-    - 7j. Set up a window environment settings object with creationURL, realmExecutionContext, navigationParams's reserved environment, topLevelCreationURL, and topLevelOrigin.
-  - 8. Let loadTimingInfo be a new document load timing info with its navigation start time set to navigationParams's response's timing info's start time.
-  - 9. Let document be a new Document, with typetypecontent typecontentTypeoriginnavigationParams's originbrowsing contextbrowsingContext policy containernavigationParams's policy containerpermissions policypermissionsPolicyactive sandboxing flag setnavigationParams's final sandboxing flag setopener policynavigationParams's cross-origin opener policyload timing infoloadTimingInfowas created via cross-or…
-  - 10. Set window's associated Document to document.
-  - 11. Set document's internal ancestor origin objects list to the result of running the internal ancestor origin objects list creation steps given document and navigationParams's iframe element referrer policy.
-  - 12. Set document's ancestor origins list to the result of running the ancestor origins list creation steps given document.
-  - 13. Run CSP initialization for a Document given document. [CSP]
-  - 14. If navigationParams's request is non-null:
-    - 14a. Set document's referrer to the empty string.
-    - 14b. Let referrer be navigationParams's request's referrer.
-    - 14c. If referrer is a URL record, then set document's referrer to the serialization of referrer.
-  - 15. If navigationParams's fetch controller is not null:
-    - 15a. Let fullTimingInfo be the result of extracting the full timing info from navigationParams's fetch controller.
-    - 15b. Let redirectCount be 0.
-    - 15c. If navigationParams's response's redirect taint is "same-origin", or all of the following are true: navigationParams's request's client is null, or navigationParams's request's referrer is not "no-referrer", and; navigation TAO check given navigationParams's response and navigationParams's origin returns success, then set redirectCount to navigationParams's request's redirect count.
-    - 15d. Create the navigation timing entry for document, given fullTimingInfo, redirectCount, navigationTimingType, navigationParams's response's service worker timing info, and navigationParams's response's body info.
-  - 16. Create the navigation timing entry for document, with navigationParams's response's timing info, redirectCount, navigationParams's navigation timing type, and navigationParams's response's service worker timing info.
-  - 17. If navigationParams's response has a `Refresh` header:
-    - 17a. Let value be the isomorphic decoding of the value of the header.
-    - 17b. Run the shared declarative refresh steps with document and value.
-  - 18. If navigationParams's commit early hints is not null, then call navigationParams's commit early hints with document.
-  - 19. Process link headers given document, navigationParams's response, and "pre-media".
-  - 20. If navigationParams's navigable is a top-level traversable, then process the `Speculation-Rules` header given document and navigationParams's response.
-  - 21. Potentially free deferred fetch quota for document.
-  - 22. Return document.
+  - 1. Let unsafeNavigationStartTime be the unsafe shared current time.
+  - 2. Let navigable be navigationParams's navigable.
+  - 3. Let browsingContext be the result of obtaining a browsing context to use for a navigation response given navigationParams.
+  - 4. Let permissionsPolicy be the result of creating a permissions policy from a response given navigable's container, navigationParams's origin, and navigationParams's response. [PERMISSIONSPOLICY]
+  - 5. Let creationURL be navigationParams's response's URL.
+  - 6. If navigationParams's request is non-null, then set creationURL to navigationParams's request's current URL.
+  - 7. Let fetchTimingInfo be null.
+  - 8. If navigationParams's fetch controller is not null, then set fetchTimingInfo to the result of extracting the full timing info from navigationParams's fetch controller.
+  - 9. Let window be null.
+  - 10. If browsingContext's active document's is initial about:blank is true, and browsingContext's active document's origin is same origin-domain with navigationParams's origin, then set window to browsingContext's active window.
+  - 11. Otherwise:
+    - 11a. Let oacHeader be the result of getting a structured field value given `Origin-Agent-Cluster` and "item" from navigationParams's response's header list.
+    - 11b. Let requestsOAC be true if oacHeader is not null and oacHeader[0] is the boolean true; otherwise false.
+    - 11c. If navigationParams's reserved environment is a non-secure context, then set requestsOAC to false.
+    - 11d. Let agent be the result of obtaining a similar-origin window agent given navigationParams's origin, browsingContext's group, and requestsOAC.
+    - 11e. Let realmExecutionContext be the result of creating a new realm given agent and the following customizations: For the global object, create a new Window object.; For the global this binding, use browsingContext's WindowProxy object.
+    - 11f. Set window to the global object of realmExecutionContext's Realm component.
+    - 11g. Let topLevelCreationURL be creationURL.
+    - 11h. Let topLevelOrigin be navigationParams's origin.
+    - 11i. If navigable's container is not null:
+      - 11i.i. Let parentEnvironment be navigable's container's relevant settings object.
+      - 11i.ii. Set topLevelCreationURL to parentEnvironment's top-level creation URL.
+      - 11i.iii. Set topLevelOrigin to parentEnvironment's top-level origin.
+    - 11j. Set up a window environment settings object with creationURL, realmExecutionContext, navigationParams's reserved environment, topLevelCreationURL, and topLevelOrigin.
+  - 12. Let loadTimingInfo be a new document load timing info.
+  - 13. Let document be a new Document, with typetypecontent typecontentTypeoriginnavigationParams's originbrowsing contextbrowsingContext policy containernavigationParams's policy containerpermissions policypermissionsPolicyactive sandboxing flag setnavigationParams's final sandboxing flag setopener policynavigationParams's cross-origin opener policyload timing infoloadTimingInfowas created via cross-or…
+  - 14. Set window's associated Document to document.
+  - 15. If fetchTimingInfo is not null, then set loadTimingInfo's navigation start time to fetchTimingInfo's start time.
+  - 16. Otherwise, set loadTimingInfo's navigation start time to the result of coarsening unsafeNavigationStartTime given window's relevant settings object's cross-origin isolated capability.
+  - 17. Set document's internal ancestor origin objects list to the result of running the internal ancestor origin objects list creation steps given document and navigationParams's iframe element referrer policy.
+  - 18. Set document's ancestor origins list to the result of running the ancestor origins list creation steps given document.
+  - 19. Run CSP initialization for a Document given document. [CSP]
+  - 20. If navigationParams's request is non-null:
+    - 20a. Set document's referrer to the empty string.
+    - 20b. Let referrer be navigationParams's request's referrer.
+    - 20c. If referrer is a URL record, then set document's referrer to the serialization of referrer.
+  - 21. If fetchTimingInfo is not null:
+    - 21a. Let redirectCount be 0.
+    - 21b. If navigationParams's response's redirect taint is "same-origin", or all of the following are true: navigationParams's request's client is null, or navigationParams's request's referrer is not "no-referrer", and; navigation TAO check given navigationParams's response and navigationParams's origin returns success, then set redirectCount to navigationParams's request's redirect count.
+    - 21c. Create the navigation timing entry for document, given fetchTimingInfo, redirectCount, navigationParams's navigation timing type, navigationParams's response's service worker timing info, navigationParams's response's cache state, 0, and navigationParams's response's body info.
+  - 22. Otherwise:
+    - 22a. Let fallbackTimingInfo be a new fetch timing info whose start time is loadTimingInfo's navigation start time.
+    - 22b. Create the navigation timing entry for document, given fallbackTimingInfo, 0, navigationParams's navigation timing type, navigationParams's response's service worker timing info, navigationParams's response's cache state, 0, and navigationParams's response's body info.
+  - 23. If navigationParams's response has a `Refresh` header:
+    - 23a. Let value be the isomorphic decoding of the value of the header.
+    - 23b. Run the shared declarative refresh steps with document and value.
+  - 24. If navigationParams's commit early hints is not null, then call navigationParams's commit early hints with document.
+  - 25. Process link headers given document, navigationParams's response, and "pre-media".
+  - 26. If navigable is a top-level traversable, then process the `Speculation-Rules` header given document and navigationParams's response.
+  - 27. Potentially free deferred fetch quota for document.
+  - 28. Return document.
 
 - [x] [populate with html/head/body](https://html.spec.whatwg.org/multipage/document-lifecycle.html#populate-with-html/head/body) — To populate with html/head/body given a Document document:
   - 1. Let html be the result of creating an element given document, "html", and the HTML namespace.
@@ -72,13 +79,13 @@ Status: reviewed (2026-11-01)
 
 #### [7.5.2 Loading HTML documents](https://html.spec.whatwg.org/multipage/document-lifecycle.html#read-html)
 
-Status: reviewed (2026-11-01)
+Status: reviewed (2026-11-29)
 > An about:blank document is parsed from no data, which gives it `html`, `head` and `body` as it commits.
 
 - [x] [load an HTML document](https://html.spec.whatwg.org/multipage/document-lifecycle.html#navigate-html) — To load an HTML document, given navigation params navigationParams:
   - 1. Let document be the result of creating and initializing a Document object given "html", "text/html", and navigationParams.
   - 2. If document's URL is about:blank, then populate with html/head/body given document.
-  - 3. Otherwise, create an HTML parser whose allow declarative shadow roots is true and associate it with document. Each task that the networking task source places on the task queue while fetching runs must then fill the parser's input byte stream with the fetched bytes and cause the HTML parser to perform the appropriate processing of the input stream. The first task that the networking task source p…
+  - 3. Otherwise, create an HTML parser whose allow declarative shadow roots is true and associate it with document. Each task that the networking task source places on the task queue while fetching runs must then fill the parser's input byte stream with the fetched bytes, cause the HTML parser to perform the appropriate processing of the input stream, and flush pending text. The first task that the net…
   - 4. Return document.
 
 #### [7.5.3 Loading XML documents](https://html.spec.whatwg.org/multipage/document-lifecycle.html#read-xml)

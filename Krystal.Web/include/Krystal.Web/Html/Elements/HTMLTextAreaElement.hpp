@@ -6,7 +6,7 @@ namespace krys::web
 {
   class BeforeTextInsertedEvent;
 
-  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#htmltextareaelement
+  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-textarea-element
   class HTMLTextAreaElement : public HTMLTextFormControlElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLTextAreaElement);
@@ -60,11 +60,13 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-textarea-disabled
     void Disabled(bool value) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-textarea-maxlength
     using HTMLTextFormControlElement::MaxLength;
 
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-textarea-maxlength
     void MaxLength(int32 value) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-textarea-minlength
     using HTMLTextFormControlElement::MinLength;
 
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-textarea-minlength
@@ -123,6 +125,7 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-textarea-value
     KRYS_NODISCARD DOMString Value() const noexcept final;
 
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-textarea-value
     ExceptionOr<void>
       SetValue(DOMStringView value,
                html::TextFieldEventBehavior eventBehavior = html::TextFieldEventBehavior::DispatchNoEvent,
@@ -173,7 +176,7 @@ namespace krys::web
     /// @brief Focuses the text area, without clicking it.
     bool AccessKeyAction(bool sendMouseEvents) noexcept override;
 
-    void UpdateFocusAppearance(dom::SelectionRestorationMode restorationMode,
+    void UpdateFocusAppearance(html::SelectionRestorationMode restorationMode,
                                SelectionRevealMode revealMode = SelectionRevealMode::Reveal) noexcept final;
 
     void DefaultEventHandler(Event &event) noexcept final;

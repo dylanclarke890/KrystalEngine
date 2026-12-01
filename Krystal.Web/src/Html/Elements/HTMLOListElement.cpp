@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLOListElement.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
-#include "Krystal.Web/Html/MicroParsers/Numbers.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 
 namespace krys::web
@@ -10,6 +9,63 @@ namespace krys::web
       : HTMLElement(document, html::HTMLElementInterface::OList)
   {
   }
+
+#pragma region HTMLOListElement
+
+  uint32 HTMLOListElement::ItemCount() const noexcept
+  {
+    if (!_itemCount)
+    {
+      _itemCount = RenderListItem::ItemCountForOrderedList(*this);
+    }
+    return *_itemCount;
+  }
+
+  bool HTMLOListElement::Reversed() const noexcept
+  {
+    return html::Reflect<bool>(*this, u8"reversed");
+  }
+
+  void HTMLOListElement::Reversed(bool value) noexcept
+  {
+    html::Reflect<bool>(*this, u8"reversed", krys::move(value));
+  }
+
+  int32 HTMLOListElement::Start() const noexcept
+  {
+    return html::Reflect<int32, html::ReflectDefault<int32>(1)>(*this, u8"start");
+  }
+
+  void HTMLOListElement::Start(int32 value) noexcept
+  {
+    html::Reflect<int32>(*this, u8"start", krys::move(value));
+  }
+
+  DOMString HTMLOListElement::Type() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"type").value_or(u8"");
+  }
+
+  void HTMLOListElement::Type(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"type", krys::move(value));
+  }
+
+#pragma endregion
+
+#pragma region HTMLOListElement (Obsolete methods)
+
+  bool HTMLOListElement::Compact() const noexcept
+  {
+    return html::Reflect<bool>(*this, u8"compact");
+  }
+
+  void HTMLOListElement::Compact(bool value) noexcept
+  {
+    html::Reflect<bool>(*this, u8"compact", krys::move(value));
+  }
+
+#pragma endregion
 
   void HTMLOListElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
                                             Maybe<DOMStringView> value,
@@ -49,65 +105,6 @@ namespace krys::web
     HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
   }
 
-  uint32 HTMLOListElement::ItemCount() const noexcept
-  {
-    if (!_itemCount)
-    {
-      _itemCount = RenderListItem::ItemCountForOrderedList(*this);
-    }
-    return *_itemCount;
-  }
-
-#pragma region HTMLOListElement
-
-  bool HTMLOListElement::Reversed() const noexcept
-  {
-    return html::Reflect<bool>(*this, u8"reversed");
-  }
-
-  void HTMLOListElement::Reversed(bool value) noexcept
-  {
-    html::Reflect<bool>(*this, u8"reversed", krys::move(value));
-  }
-
-  int32 HTMLOListElement::Start() const noexcept
-  {
-    return html::Reflect<int32, html::ReflectDefault<int32>(1)>(*this, u8"start");
-  }
-
-  void HTMLOListElement::Start(int32 value) noexcept
-  {
-    html::Reflect<int32>(*this, u8"start", krys::move(value));
-  }
-
-  DOMString HTMLOListElement::Type() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"type").value_or(u8"");
-  }
-
-  void HTMLOListElement::Type(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"type", krys::move(value));
-  }
-
-#pragma endregion
-
-#pragma region HTMLOListElement Obsolete members
-
-  bool HTMLOListElement::Compact() const noexcept
-  {
-    return html::Reflect<bool>(*this, u8"compact");
-  }
-
-  void HTMLOListElement::Compact(bool value) noexcept
-  {
-    html::Reflect<bool>(*this, u8"compact", krys::move(value));
-  }
-
-#pragma endregion
-
-#pragma region Presentational hints
-
   bool HTMLOListElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                             const DOMStringAtom &namespaceURI) const noexcept
   {
@@ -123,7 +120,6 @@ namespace krys::web
                                                                 DOMStringView value,
                                                                 css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -155,6 +151,4 @@ namespace krys::web
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

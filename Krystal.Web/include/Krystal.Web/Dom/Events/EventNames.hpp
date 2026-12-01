@@ -27,6 +27,8 @@ namespace krys::web::event_names
   constexpr const char8 *Dispose = u8"dispose";
   constexpr const char8 *PageHide = u8"pagehide";
   constexpr const char8 *Unload = u8"unload";
+  constexpr const char8 *UnhandledRejection = u8"unhandledrejection";
+  constexpr const char8 *RejectionHandled = u8"rejectionhandled";
   constexpr const char8 *Error = u8"error";
   constexpr const char8 *Click = u8"click";
   constexpr const char8 *AuxClick = u8"auxclick";
@@ -58,12 +60,10 @@ namespace krys::web::event_names
   constexpr const char8 *Resize = u8"resize";
   constexpr const char8 *Scroll = u8"scroll";
   constexpr const char8 *ScrollEnd = u8"scrollend";
-  constexpr const char8 *BeforeCopy = u8"beforecopy";
   constexpr const char8 *Copy = u8"copy";
-  constexpr const char8 *BeforeCut = u8"beforecut";
   constexpr const char8 *Cut = u8"cut";
-  constexpr const char8 *BeforePaste = u8"beforepaste";
   constexpr const char8 *Paste = u8"paste";
+  constexpr const char8 *ClipboardChange = u8"clipboardchange";
   constexpr const char8 *DragStart = u8"dragstart";
   constexpr const char8 *Drag = u8"drag";
   constexpr const char8 *DragEnter = u8"dragenter";

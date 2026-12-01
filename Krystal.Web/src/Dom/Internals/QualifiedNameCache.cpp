@@ -49,8 +49,8 @@ namespace krys::web::dom
       return ShareRef(**it);
     }
 
-    auto tagName = localName.View().empty() ? html::TagName::Unknown : html::ParseTagName(localName.View());
-    auto tagNamespace = html::ParseNamespace(namespaceURI.View());
+    auto tagName = localName.View().empty() ? TagName::Unknown : ParseTagName(localName.View());
+    auto tagNamespace = ParseNamespace(namespaceURI.View());
 
     auto storage = CreateRef<QualifiedNameStorage>(namespaceURI, prefix, localName, tagName, tagNamespace);
 
@@ -61,9 +61,8 @@ namespace krys::web::dom
 
   Ref<QualifiedNameStorage> QualifiedNameCache::GetOrAdd(DOMStringAtom namespaceURI,
                                                          const DOMStringAtom &prefix,
-                                                         const DOMStringAtom &localName,
-                                                         html::TagName tagName,
-                                                         html::Namespace tagNamespace) noexcept
+                                                         const DOMStringAtom &localName, TagName tagName,
+                                                         Namespace tagNamespace) noexcept
   {
     // An empty namespace is no namespace.
     if (namespaceURI.View().empty())

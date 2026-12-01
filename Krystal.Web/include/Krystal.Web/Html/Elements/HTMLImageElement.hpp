@@ -24,6 +24,7 @@ namespace krys::web
   /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#htmlimageelement
   // FIXME: decode(), the legacy Image()
   // constructor, and re-selecting the source when the media queries it depends on change.
+  /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#the-img-element
   class HTMLImageElement : public HTMLElement, public html::FormAssociatedElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLImageElement);
@@ -39,27 +40,9 @@ namespace krys::web
     WeakPtr<HTMLSourceElement> _sourceElement;
 
   public:
-    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept override
-    {
-      return false;
-    }
-
-    KRYS_NODISCARD bool CanStartSelection() const noexcept override;
-
     HTMLImageElement(Document &document) noexcept;
 
     ~HTMLImageElement() noexcept override;
-
-    /// @brief An image is interactive content when it has a `usemap` attribute.
-    KRYS_NODISCARD bool IsInteractiveContent() const noexcept final
-    {
-      return HasAttribute(u8"usemap");
-    }
-
-    /// @brief The image map `usemap` names: the first `map` in the image's tree whose `id` or `name` is the
-    /// name after its `#`.
-    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#image-map
-    KRYS_NODISCARD HTMLMapElement *AssociatedMapElement() const noexcept;
 
 #pragma region HTMLImageElement - https://html.spec.whatwg.org/multipage/embedded-content.html#htmlimageelement
 
@@ -70,16 +53,16 @@ namespace krys::web
     void Alt(DOMString value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-src
-    KRYS_NODISCARD dom::USVString Src() const noexcept;
+    KRYS_NODISCARD USVString Src() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-src
-    void Src(dom::USVString value) noexcept;
+    void Src(USVString value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-srcset
-    KRYS_NODISCARD dom::USVString SrcSet() const noexcept;
+    KRYS_NODISCARD USVString SrcSet() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-srcset
-    void SrcSet(dom::USVString value) noexcept;
+    void SrcSet(USVString value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-sizes
     KRYS_NODISCARD DOMString Sizes() const noexcept;
@@ -104,10 +87,6 @@ namespace krys::web
 
     /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-ismap
     void IsMap(bool value) noexcept;
-
-    /// @brief Whether the image is a server-side image map: it has `ismap` and no client-side map
-    /// (`usemap`), so a link around it is followed with the coordinates clicked.
-    KRYS_NODISCARD bool IsServerMap() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-controls
     KRYS_NODISCARD bool Controls() const noexcept;
@@ -137,7 +116,7 @@ namespace krys::web
     KRYS_NODISCARD bool Complete() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-currentsrc
-    KRYS_NODISCARD dom::USVString CurrentSrc() const noexcept;
+    KRYS_NODISCARD USVString CurrentSrc() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-referrerpolicy
     KRYS_NODISCARD DOMString ReferrerPolicy() const noexcept;
@@ -150,10 +129,6 @@ namespace krys::web
 
     /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-decoding
     void Decoding(DOMString value) noexcept;
-
-    /// @brief The decoding hint `decoding` gives: synchronous, asynchronous, or the engine's choice.
-    /// @see https://html.spec.whatwg.org/multipage/images.html#image-decoding-hint
-    KRYS_NODISCARD DecodingMode GetDecodingMode() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-loading
     KRYS_NODISCARD DOMString Loading() const noexcept;
@@ -174,7 +149,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLImageElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLImageElement-partial
+#pragma region HTMLImageElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLImageElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-img-name
     KRYS_NODISCARD DOMString Name() const noexcept;
@@ -183,10 +158,10 @@ namespace krys::web
     void Name(DOMString value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-img-lowsrc
-    KRYS_NODISCARD dom::USVString LowSrc() const noexcept;
+    KRYS_NODISCARD USVString LowSrc() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-img-lowsrc
-    void LowSrc(dom::USVString value) noexcept;
+    void LowSrc(USVString value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-img-align
     KRYS_NODISCARD DOMString Align() const noexcept;
@@ -207,10 +182,10 @@ namespace krys::web
     void VSpace(uint32 value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-img-longdesc
-    KRYS_NODISCARD dom::USVString LongDesc() const noexcept;
+    KRYS_NODISCARD USVString LongDesc() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-img-longdesc
-    void LongDesc(dom::USVString value) noexcept;
+    void LongDesc(USVString value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-img-border
     KRYS_NODISCARD DOMString Border() const noexcept;
@@ -219,6 +194,32 @@ namespace krys::web
     void Border(DOMString value) noexcept;
 
 #pragma endregion
+
+    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept override
+    {
+      return false;
+    }
+
+    KRYS_NODISCARD bool CanStartSelection() const noexcept override;
+
+    /// @brief An image is interactive content when it has a `usemap` attribute.
+    KRYS_NODISCARD bool IsInteractiveContent() const noexcept final
+    {
+      return HasAttribute(u8"usemap");
+    }
+
+    /// @brief The image map `usemap` names: the first `map` in the image's tree whose `id` or `name` is the
+    /// name after its `#`.
+    /// @see https://html.spec.whatwg.org/multipage/image-maps.html#image-map
+    KRYS_NODISCARD HTMLMapElement *AssociatedMapElement() const noexcept;
+
+    /// @brief Whether the image is a server-side image map: it has `ismap` and no client-side map
+    /// (`usemap`), so a link around it is followed with the coordinates clicked.
+    KRYS_NODISCARD bool IsServerMap() const noexcept;
+
+    /// @brief The decoding hint `decoding` gives: synchronous, asynchronous, or the engine's choice.
+    /// @see https://html.spec.whatwg.org/multipage/images.html#image-decoding-hint
+    KRYS_NODISCARD DecodingMode GetDecodingMode() const noexcept;
 
     KRYS_NODISCARD bool IsReplaced(const RenderStyle *style = nullptr) const noexcept override;
 

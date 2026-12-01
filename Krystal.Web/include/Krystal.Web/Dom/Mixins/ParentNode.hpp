@@ -18,16 +18,11 @@ namespace krys::web
 
 namespace krys::web::dom::mixins
 {
-  /// @see https://dom.spec.whatwg.org/#parentnode
+  /// @see https://dom.spec.whatwg.org/#interface-parentnode
   class ParentNode
   {
   public:
-    /// @brief Converts a list of nodes or strings into a single node, which is either the single node in the
-    /// list or a DocumentFragment containing all the nodes in the list. If any of the items in the list are
-    /// strings, they are converted to Text nodes using the given document.
-    /// @see https://dom.spec.whatwg.org/#convert-nodes-into-a-node
-    KRYS_NODISCARD static ExceptionOr<Ref<Node>> ConvertNodesIntoNode(const List<NodeOrString> &nodes,
-                                                                      Document &document) noexcept;
+#pragma region ParentNode Mixin - https://dom.spec.whatwg.org/#parentnode
 
     /// @brief Returns the first child that is an element; otherwise null.
     /// @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
@@ -87,5 +82,14 @@ namespace krys::web::dom::mixins
     /// @see https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
     KRYS_NODISCARD static ExceptionOr<Ref<NodeList>> QuerySelectorAll(ContainerNode &node,
                                                                       DOMStringView selectors) noexcept;
+
+#pragma endregion
+
+    /// @brief Converts a list of nodes or strings into a single node, which is either the single node in the
+    /// list or a DocumentFragment containing all the nodes in the list. If any of the items in the list are
+    /// strings, they are converted to Text nodes using the given document.
+    /// @see https://dom.spec.whatwg.org/#convert-nodes-into-a-node
+    KRYS_NODISCARD static ExceptionOr<Ref<Node>> ConvertNodesIntoNode(const List<NodeOrString> &nodes,
+                                                                      Document &document) noexcept;
   };
 }

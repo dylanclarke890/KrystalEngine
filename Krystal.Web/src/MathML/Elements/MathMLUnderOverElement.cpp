@@ -71,8 +71,8 @@ namespace krys::web
 
   RenderPtr<RenderElement> MathMLUnderOverElement::CreateElementRenderer(RenderStyle &&style) noexcept
   {
-    krys_debug_assert(HasTagName(html::TagName::munder) || HasTagName(html::TagName::mover)
-                      || HasTagName(html::TagName::munderover));
+    krys_debug_assert(HasTagName(TagName::munder) || HasTagName(TagName::mover)
+                      || HasTagName(TagName::munderover));
     return CreateRenderer<RenderMathMLUnderOver>(*this, krys::move(style));
   }
 }

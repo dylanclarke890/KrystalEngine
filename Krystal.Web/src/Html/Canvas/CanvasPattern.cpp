@@ -44,34 +44,7 @@ namespace krys::web::html
 
   CanvasPattern::~CanvasPattern() noexcept = default;
 
-  bool CanvasPattern::ParseRepetitionType(DOMStringView type, bool &repeatX, bool &repeatY) noexcept
-  {
-    if (type.empty() || type == u8"repeat")
-    {
-      repeatX = true;
-      repeatY = true;
-      return true;
-    }
-    if (type == u8"no-repeat")
-    {
-      repeatX = false;
-      repeatY = false;
-      return true;
-    }
-    if (type == u8"repeat-x")
-    {
-      repeatX = true;
-      repeatY = false;
-      return true;
-    }
-    if (type == u8"repeat-y")
-    {
-      repeatX = false;
-      repeatY = true;
-      return true;
-    }
-    return false;
-  }
+#pragma region CanvasPattern
 
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-canvaspattern-settransform
   ExceptionOr<void> CanvasPattern::SetTransform(DOMMatrix2DInit matrixInit) noexcept
@@ -99,5 +72,36 @@ namespace krys::web::html
     _pattern->SetPatternSpaceTransform(
       {*matrixInit.M11, *matrixInit.M12, *matrixInit.M21, *matrixInit.M22, *matrixInit.M41, *matrixInit.M42});
     return {};
+  }
+
+#pragma endregion
+
+  bool CanvasPattern::ParseRepetitionType(DOMStringView type, bool &repeatX, bool &repeatY) noexcept
+  {
+    if (type.empty() || type == u8"repeat")
+    {
+      repeatX = true;
+      repeatY = true;
+      return true;
+    }
+    if (type == u8"no-repeat")
+    {
+      repeatX = false;
+      repeatY = false;
+      return true;
+    }
+    if (type == u8"repeat-x")
+    {
+      repeatX = true;
+      repeatY = false;
+      return true;
+    }
+    if (type == u8"repeat-y")
+    {
+      repeatX = false;
+      repeatY = true;
+      return true;
+    }
+    return false;
   }
 }

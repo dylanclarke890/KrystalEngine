@@ -2,18 +2,18 @@
 #include "Krystal.Core/Geometry/AffineTransform.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
-#include "Krystal.Web/Dom/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Events/Pointer/MouseEvent.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
-#include "Krystal.Web/Html/Algorithms/HyperlinkAlgorithms.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/Elements/Algorithms/HyperlinkAlgorithms.hpp"
 #include "Krystal.Web/Html/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLMapElement.hpp"
-#include "Krystal.Web/Html/MicroParsers/Numbers.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
+#include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
@@ -30,76 +30,138 @@ namespace krys::web
 
   HTMLAreaElement::~HTMLAreaElement() noexcept = default;
 
-  void HTMLAreaElement::ActivationBehavior(Event &event) noexcept
+#pragma region HTMLAreaElement
+
+  DOMString HTMLAreaElement::Alt() const noexcept
   {
-    html::HyperlinkAlgorithms::ActivationBehavior(*this, event);
+    return html::Reflect<DOMString>(*this, u8"alt").value_or(u8"");
   }
 
-  void HTMLAreaElement::DefaultEventHandler(Event &event) noexcept
+  void HTMLAreaElement::Alt(DOMString value) noexcept
   {
-    if (css::IsLink(*this))
-    {
-      if (Focused() && html::HyperlinkAlgorithms::IsEnterKeyKeydownEvent(event))
-      {
-        event.SetDefaultHandled();
-        (void)DispatchSimulatedClick(&event);
-        return;
-      }
-
-      if (event.Type() == event_names::AuxClick && MouseEvent::CanTriggerActivationBehavior(event))
-      {
-        html::HyperlinkAlgorithms::FollowTheHyperlink(*this, event);
-        return;
-      }
-    }
-
-    HTMLElement::DefaultEventHandler(event);
+    html::Reflect<DOMString>(*this, u8"alt", krys::move(value));
   }
 
-  void HTMLAreaElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                           Maybe<DOMStringView> value,
-                                           const DOMStringAtom &namespaceURI) noexcept
+  DOMString HTMLAreaElement::Coords() const noexcept
   {
-    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI != null)
-    {
-      return;
-    }
-
-    // The token lists follow their attributes.
-    if (localName == u8"rel" && _relList)
-    {
-      _relList->AssociatedAttributeValueChanged();
-    }
-
-    if (localName == u8"shape")
-    {
-      // The rectangle state is the missing and invalid value default, so rect and rectangle are left to it.
-      auto shape = value.value_or({});
-      if (text::IsASCIICaselessEqual(shape, u8"default"))
-      {
-        _shape = AreaShape::Default;
-      }
-      else if (text::IsASCIICaselessEqual(shape, u8"circle") || text::IsASCIICaselessEqual(shape, u8"circ"))
-      {
-        _shape = AreaShape::Circle;
-      }
-      else if (text::IsASCIICaselessEqual(shape, u8"poly") || text::IsASCIICaselessEqual(shape, u8"polygon"))
-      {
-        _shape = AreaShape::Poly;
-      }
-      else
-      {
-        _shape = AreaShape::Rect;
-      }
-      InvalidateCachedRegion();
-    }
-    else if (localName == u8"coords")
-    {
-      _coords = html::Numbers::ParseListOfFloatingPointNumbers(value.value_or({}));
-      InvalidateCachedRegion();
-    }
+    return html::Reflect<DOMString>(*this, u8"coords").value_or(u8"");
   }
+
+  void HTMLAreaElement::Coords(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"coords", krys::move(value));
+  }
+
+  DOMString HTMLAreaElement::Shape() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"shape").value_or(u8"");
+  }
+
+  void HTMLAreaElement::Shape(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"shape", krys::move(value));
+  }
+
+  DOMString HTMLAreaElement::Download() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"download").value_or(u8"");
+  }
+
+  void HTMLAreaElement::Download(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"download", krys::move(value));
+  }
+
+  USVString HTMLAreaElement::Ping() const noexcept
+  {
+    return html::Reflect<USVString>(*this, u8"ping");
+  }
+
+  void HTMLAreaElement::Ping(USVString value) noexcept
+  {
+    return html::Reflect<USVString>(*this, u8"ping", krys::move(value));
+  }
+
+  DOMString HTMLAreaElement::Rel() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"rel").value_or(u8"");
+  }
+
+  void HTMLAreaElement::Rel(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"rel", krys::move(value));
+  }
+
+  DOMTokenList &HTMLAreaElement::RelList() noexcept
+  {
+    if (!_relList)
+    {
+      _relList = DOMTokenList::Create(*this, u8"rel",
+                                      [](Document &, DOMStringView token)
+                                      {
+                                        return text::IsASCIICaselessEqual(token, u8"noreferrer")
+                                               || text::IsASCIICaselessEqual(token, u8"noopener")
+                                               || text::IsASCIICaselessEqual(token, u8"opener");
+                                      });
+    }
+
+    return *_relList;
+  }
+
+  DOMString HTMLAreaElement::ReferrerPolicy() const noexcept
+  {
+    return html::ReflectEnumerated<"referrerpolicy">(*this);
+  }
+
+  void HTMLAreaElement::ReferrerPolicy(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"referrerpolicy", krys::move(value));
+  }
+
+#pragma endregion
+
+#pragma region HTMLAreaElement (Obsolete methods)
+
+  bool HTMLAreaElement::NoHref() const noexcept
+  {
+    return html::Reflect<bool>(*this, u8"nohref");
+  }
+
+  void HTMLAreaElement::NoHref(bool value) noexcept
+  {
+    html::Reflect<bool>(*this, u8"nohref", krys::move(value));
+  }
+
+#pragma endregion
+
+#pragma region HTMLHyperlinkElementUtils Mixin
+
+  USVString HTMLAreaElement::Href() const noexcept
+  {
+    return html::ReflectUrl<USVString>(*this, u8"href");
+  }
+
+  void HTMLAreaElement::Href(USVString value) noexcept
+  {
+    html::ReflectUrl<USVString>(*this, u8"href", krys::move(value));
+  }
+
+  USVString HTMLAreaElement::ToString() const noexcept
+  {
+    return Href();
+  }
+
+  DOMString HTMLAreaElement::Target() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"target").value_or(u8"");
+  }
+
+  void HTMLAreaElement::Target(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"target", krys::move(value));
+  }
+
+#pragma endregion
 
   void HTMLAreaElement::InvalidateCachedRegion() noexcept
   {
@@ -253,7 +315,7 @@ namespace krys::web
     return nullptr;
   }
 
-  void HTMLAreaElement::SetFocus(bool value, dom::FocusVisibility visibility) noexcept
+  void HTMLAreaElement::SetFocus(bool value, html::FocusVisibility visibility) noexcept
   {
     if (Focused() == value)
     {
@@ -283,121 +345,75 @@ namespace krys::web
     return ImageElement();
   }
 
-#pragma region HTMLAreaElement
-
-  DOMString HTMLAreaElement::Alt() const noexcept
+  void HTMLAreaElement::ActivationBehavior(Event &event) noexcept
   {
-    return html::Reflect<DOMString>(*this, u8"alt").value_or(u8"");
+    html::HyperlinkAlgorithms::ActivationBehavior(*this, event);
   }
 
-  void HTMLAreaElement::Alt(DOMString value) noexcept
+  void HTMLAreaElement::DefaultEventHandler(Event &event) noexcept
   {
-    html::Reflect<DOMString>(*this, u8"alt", krys::move(value));
-  }
-
-  DOMString HTMLAreaElement::Coords() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"coords").value_or(u8"");
-  }
-
-  void HTMLAreaElement::Coords(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"coords", krys::move(value));
-  }
-
-  DOMString HTMLAreaElement::Shape() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"shape").value_or(u8"");
-  }
-
-  void HTMLAreaElement::Shape(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"shape", krys::move(value));
-  }
-
-  DOMString HTMLAreaElement::Target() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"target").value_or(u8"");
-  }
-
-  void HTMLAreaElement::Target(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"target", krys::move(value));
-  }
-
-  DOMString HTMLAreaElement::Download() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"download").value_or(u8"");
-  }
-
-  void HTMLAreaElement::Download(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"download", krys::move(value));
-  }
-
-  dom::USVString HTMLAreaElement::Ping() const noexcept
-  {
-    return html::Reflect<dom::USVString>(*this, u8"ping");
-  }
-
-  void HTMLAreaElement::Ping(dom::USVString value) noexcept
-  {
-    return html::Reflect<dom::USVString>(*this, u8"ping", krys::move(value));
-  }
-
-  DOMString HTMLAreaElement::Rel() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"rel").value_or(u8"");
-  }
-
-  void HTMLAreaElement::Rel(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"rel", krys::move(value));
-  }
-
-  DOMTokenList &HTMLAreaElement::RelList() noexcept
-  {
-    if (!_relList)
+    if (css::IsLink(*this))
     {
-      _relList = DOMTokenList::Create(*this, u8"rel",
-                                      [](Document &, DOMStringView token)
-                                      {
-                                        return text::IsASCIICaselessEqual(token, u8"noreferrer")
-                                               || text::IsASCIICaselessEqual(token, u8"noopener")
-                                               || text::IsASCIICaselessEqual(token, u8"opener");
-                                      });
+      if (Focused() && html::HyperlinkAlgorithms::IsEnterKeyKeydownEvent(event))
+      {
+        event.SetDefaultHandled();
+        (void)DispatchSimulatedClick(&event);
+        return;
+      }
+
+      if (event.Type() == event_names::AuxClick && MouseEvent::CanTriggerActivationBehavior(event))
+      {
+        html::HyperlinkAlgorithms::FollowTheHyperlink(*this, event);
+        return;
+      }
     }
 
-    return *_relList;
+    HTMLElement::DefaultEventHandler(event);
   }
 
-  DOMString HTMLAreaElement::ReferrerPolicy() const noexcept
+  void HTMLAreaElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                           Maybe<DOMStringView> value,
+                                           const DOMStringAtom &namespaceURI) noexcept
   {
-    return html::ReflectEnumerated<"referrerpolicy">(*this);
-  }
+    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI != null)
+    {
+      return;
+    }
 
-  void HTMLAreaElement::ReferrerPolicy(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"referrerpolicy", krys::move(value));
-  }
+    // The token lists follow their attributes.
+    if (localName == u8"rel" && _relList)
+    {
+      _relList->AssociatedAttributeValueChanged();
+    }
 
-#pragma endregion
-
-#pragma region HTMLHyperlinkElementUtils
-
-  dom::USVString HTMLAreaElement::Href() const noexcept
-  {
-    return html::ReflectUrl<dom::USVString>(*this, u8"href");
-  }
-
-  void HTMLAreaElement::Href(dom::USVString value) noexcept
-  {
-    html::ReflectUrl<dom::USVString>(*this, u8"href", krys::move(value));
-  }
-
-  dom::USVString HTMLAreaElement::ToString() const noexcept
-  {
-    return Href();
+    if (localName == u8"shape")
+    {
+      // The rectangle state is the missing and invalid value default, so rect and rectangle are left to it.
+      auto shape = value.value_or({});
+      if (text::IsASCIICaselessEqual(shape, u8"default"))
+      {
+        _shape = AreaShape::Default;
+      }
+      else if (text::IsASCIICaselessEqual(shape, u8"circle") || text::IsASCIICaselessEqual(shape, u8"circ"))
+      {
+        _shape = AreaShape::Circle;
+      }
+      else if (text::IsASCIICaselessEqual(shape, u8"poly") || text::IsASCIICaselessEqual(shape, u8"polygon"))
+      {
+        _shape = AreaShape::Poly;
+      }
+      else
+      {
+        _shape = AreaShape::Rect;
+      }
+      InvalidateCachedRegion();
+    }
+    else if (localName == u8"coords")
+    {
+      _coords = html::Numbers::ParseListOfFloatingPointNumbers(value.value_or({}));
+      InvalidateCachedRegion();
+    }
   }
 
   net::Url HTMLAreaElement::FullUrl() const noexcept
@@ -410,20 +426,4 @@ namespace krys::web
     html::CEReactionsScope ceReactions;
     html::HyperlinkAlgorithms::SetHref(*this, url);
   }
-
-#pragma endregion
-
-#pragma region HTMLAreaElement Obsolete members
-
-  bool HTMLAreaElement::NoHref() const noexcept
-  {
-    return html::Reflect<bool>(*this, u8"nohref");
-  }
-
-  void HTMLAreaElement::NoHref(bool value) noexcept
-  {
-    html::Reflect<bool>(*this, u8"nohref", krys::move(value));
-  }
-
-#pragma endregion
 }

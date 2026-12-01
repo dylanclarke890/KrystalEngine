@@ -25,10 +25,11 @@
 
 #include "Krystal.Web/Editing/Commands/DeleteSelectionCommand.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Ranges/SimpleRange.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/EditingStyle.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
@@ -43,12 +44,13 @@
 namespace krys::web
 {
   using dom::TreeQueries;
+  using dom::TreeTraversal;
 
   namespace
   {
     KRYS_NODISCARD bool IsTableRow(const web::Node &node) noexcept
     {
-      return IsHTMLElementOfType(&node, html::TagName::tr);
+      return IsHTMLElementOfType(&node, TagName::tr);
     }
 
     KRYS_NODISCARD bool IsTableCellEmpty(web::Node &cell) noexcept
@@ -292,11 +294,11 @@ namespace krys::web
     // For HRs, we'll get a position at (HR,1) when hitting delete from the beginning of the previous line, or
     // (HR,0) when forward deleting, but in these cases, we want to delete it, so manually expand the
     // selection
-    if (IsHTMLElementOfType(start.DeprecatedNode(), html::TagName::hr))
+    if (IsHTMLElementOfType(start.DeprecatedNode(), TagName::hr))
     {
       start = PositionBeforeNode(start.DeprecatedNode());
     }
-    else if (IsHTMLElementOfType(end.DeprecatedNode(), html::TagName::hr))
+    else if (IsHTMLElementOfType(end.DeprecatedNode(), TagName::hr))
     {
       end = PositionAfterNode(end.DeprecatedNode());
     }
@@ -339,13 +341,15 @@ namespace krys::web
         break;
       }
 
-      if (startSpecialContainer && startSpecialContainer->IsDescendantOf(endSpecialContainer.get()))
+      if (startSpecialContainer
+          && dom::TreeQueries::IsDescendant(*startSpecialContainer, endSpecialContainer.get()))
       {
         // Don't adjust the end yet, it is the end of a special element that contains the start
         // special element (which may or may not be fully selected).
         start = startBeforeSpecialElement;
       }
-      else if (endSpecialContainer && endSpecialContainer->IsDescendantOf(startSpecialContainer.get()))
+      else if (endSpecialContainer
+               && dom::TreeQueries::IsDescendant(*endSpecialContainer, startSpecialContainer.get()))
       {
         // Don't adjust the start yet, it is the start of a special element that contains the end
         // special element (which may or may not be fully selected).
@@ -581,8 +585,8 @@ namespace krys::web
     }
 
     auto *startNode = _selectionToDelete.Start().DeprecatedNode();
-    if (!Is<Text>(*startNode) && !IsHTMLElementOfType(startNode, html::TagName::img)
-        && !IsHTMLElementOfType(startNode, html::TagName::br))
+    if (!Is<Text>(*startNode) && !IsHTMLElementOfType(startNode, TagName::img)
+        && !IsHTMLElementOfType(startNode, TagName::br))
     {
       return;
     }
@@ -606,14 +610,14 @@ namespace krys::web
     }
 
     // Check for special-case where the selection contains only a BR on a line by itself after another BR.
-    bool upstreamStartIsBR = IsHTMLElementOfType(nodeAfterUpstreamStart.get(), html::TagName::br);
-    bool downstreamStartIsBR = IsHTMLElementOfType(nodeAfterDownstreamStart.get(), html::TagName::br);
+    bool upstreamStartIsBR = IsHTMLElementOfType(nodeAfterUpstreamStart.get(), TagName::br);
+    bool downstreamStartIsBR = IsHTMLElementOfType(nodeAfterDownstreamStart.get(), TagName::br);
     // We should consider that the BR is on a line by itself also when we have <br><br>. This test should be
     // true only when the two elements are siblings and should be false in a case like <div><br></div><br>.
     bool isBROnLineByItself =
       upstreamStartIsBR && downstreamStartIsBR
       && ((nodeAfterDownstreamStart == nodeAfterUpstreamEnd)
-          || (nodeAfterUpstreamEnd && IsHTMLElementOfType(nodeAfterUpstreamEnd.get(), html::TagName::br)
+          || (nodeAfterUpstreamEnd && IsHTMLElementOfType(nodeAfterUpstreamEnd.get(), TagName::br)
               && nodeAfterUpstreamEnd == nodeAfterUpstreamStart->NextSibling()));
 
     if (isBROnLineByItself)
@@ -627,7 +631,7 @@ namespace krys::web
     if (upstreamStartIsBR && downstreamStartIsBR
         && !(IsStartOfBlock(PositionBeforeNode(nodeAfterUpstreamStart.get()))
              && IsEndOfBlock(PositionAfterNode(nodeAfterDownstreamStart.get())))
-        && (!nodeAfterUpstreamEnd || IsHTMLElementOfType(nodeAfterUpstreamEnd.get(), html::TagName::br)
+        && (!nodeAfterUpstreamEnd || IsHTMLElementOfType(nodeAfterUpstreamEnd.get(), TagName::br)
             || nodeAfterUpstreamStart != nodeAfterUpstreamEnd->PreviousSibling()))
     {
       _startsAtEmptyLine = true;
@@ -686,7 +690,8 @@ namespace krys::web
 
     Ref<web::Node> protectedNode = ShareRef(node);
     if (_startRoot != _endRoot
-        && !(node.IsDescendantOf(_startRoot.get()) && node.IsDescendantOf(_endRoot.get())))
+        && !(dom::TreeQueries::IsDescendant(node, _startRoot.get())
+             && dom::TreeQueries::IsDescendant(node, _endRoot.get())))
     {
       // If a node is not in both the start and end editable roots, remove it only if its inside an editable
       // region.
@@ -728,7 +733,8 @@ namespace krys::web
           child = ShareRefPtr(TreeQueries::Next(*child, &*protectedNode));
           continue;
         }
-        RefPtr<web::Node> nextChild = ShareRefPtr(TreeQueries::NextSkippingChildren(*child, &*protectedNode));
+        RefPtr<web::Node> nextChild =
+          ShareRefPtr(TreeTraversal::NextSkippingChildren(*child, &*protectedNode));
         RemoveNodeUpdatingStates(*child, shouldAssumeContentIsAlwaysEditable);
         child = krys::move(nextChild);
       }
@@ -776,7 +782,7 @@ namespace krys::web
     {
       auto &node = *nodes;
       auto shouldMove =
-        IsHTMLElementOfType(&node, html::TagName::link) || IsHTMLElementOfType(&node, html::TagName::style);
+        IsHTMLElementOfType(&node, TagName::link) || IsHTMLElementOfType(&node, TagName::style);
       if (shouldMove)
       {
         nodes.AdvanceSkippingChildren();
@@ -813,7 +819,7 @@ namespace krys::web
 
     // Never remove the start block unless it's a table, in which case we won't merge content in.
     if (startNode == _startBlock && !startOffset && CanHaveChildrenForEditing(*startNode)
-        && !IsHTMLElementOfType(startNode.get(), html::TagName::table))
+        && !IsHTMLElementOfType(startNode.get(), TagName::table))
     {
       startOffset = 0;
       startNode = ShareRefPtr(TreeQueries::Next(*startNode));
@@ -839,7 +845,7 @@ namespace krys::web
 
     if (startOffset >= LastOffsetForEditing(*startNode))
     {
-      startNode = ShareRefPtr(TreeQueries::NextSkippingChildren(*startNode));
+      startNode = ShareRefPtr(TreeTraversal::NextSkippingChildren(*startNode));
       startOffset = 0;
     }
 
@@ -876,7 +882,7 @@ namespace krys::web
     else
     {
       bool startNodeWasDescendantOfEndNode =
-        _upstreamStart.DeprecatedNode()->IsDescendantOf(_downstreamEnd.DeprecatedNode());
+        dom::TreeQueries::IsDescendant(*_upstreamStart.DeprecatedNode(), _downstreamEnd.DeprecatedNode());
       // The selection to delete spans more than one node.
       RefPtr<web::Node> node = startNode;
 
@@ -918,12 +924,12 @@ namespace krys::web
           continue;
         }
 
-        if (!_downstreamEnd.DeprecatedNode()->IsDescendantOf(*node))
+        if (!dom::TreeQueries::IsDescendant(*_downstreamEnd.DeprecatedNode(), *node))
         {
           auto *parentNode = node->ParentNode();
           if (!parentNode || CanHaveChildrenForEditing(*parentNode))
           {
-            RefPtr<web::Node> nextNode = ShareRefPtr(TreeQueries::NextSkippingChildren(*node));
+            RefPtr<web::Node> nextNode = ShareRefPtr(TreeTraversal::NextSkippingChildren(*node));
             // if we just removed a node from the end container, update end position so the
             // check above will work
             UpdatePositionForNodeRemoval(_downstreamEnd, *node);
@@ -933,7 +939,7 @@ namespace krys::web
           }
         }
 
-        auto *lastDescendant = TreeQueries::DeepLastChild(*node);
+        auto *lastDescendant = TreeTraversal::DeepLastChild(*node);
         if (_downstreamEnd.DeprecatedNode() == lastDescendant
             && _downstreamEnd.DeprecatedEditingOffset() >= CaretMaxOffset(*lastDescendant))
         {
@@ -948,7 +954,8 @@ namespace krys::web
 
       if (!_downstreamEnd.IsNull() && !_downstreamEnd.IsOrphan()
           && startNode != _downstreamEnd.DeprecatedNode()
-          && !_upstreamStart.DeprecatedNode()->IsDescendantOf(_downstreamEnd.DeprecatedNode())
+          && !dom::TreeQueries::IsDescendant(*_upstreamStart.DeprecatedNode(),
+                                             _downstreamEnd.DeprecatedNode())
           && _downstreamEnd.DeprecatedEditingOffset() >= CaretMinOffset(*_downstreamEnd.DeprecatedNode()))
       {
         if (_downstreamEnd.AtLastEditingPositionForNode()
@@ -976,7 +983,8 @@ namespace krys::web
           else if (!(startNodeWasDescendantOfEndNode && !_upstreamStart.AnchorNode()->IsConnected()))
           {
             uint32 offset = 0;
-            if (_upstreamStart.DeprecatedNode()->IsDescendantOf(_downstreamEnd.DeprecatedNode()))
+            if (dom::TreeQueries::IsDescendant(*_upstreamStart.DeprecatedNode(),
+                                               _downstreamEnd.DeprecatedNode()))
             {
               auto *n = _upstreamStart.DeprecatedNode();
               while (n && n->ParentNode() != _downstreamEnd.DeprecatedNode())
@@ -985,7 +993,7 @@ namespace krys::web
               }
               if (n)
               {
-                offset = n->ComputeNodeIndex() + 1;
+                offset = static_cast<uint32>(dom::TreeQueries::Index(*n) + 1);
               }
             }
             RefPtr<web::Node> downstreamEndNode = ShareRefPtr(_downstreamEnd.DeprecatedNode());
@@ -1097,7 +1105,8 @@ namespace krys::web
 
     // We need to merge into m_upstreamStart's block, but it's been emptied out and collapsed by deletion.
     if (!mergeDestination.DeepEquivalent().DeprecatedNode()
-        || !mergeDestination.DeepEquivalent().DeprecatedNode()->IsDescendantOf(
+        || !dom::TreeQueries::IsDescendant(
+          *mergeDestination.DeepEquivalent().DeprecatedNode(),
           EnclosingBlock(ShareRefPtr(_upstreamStart.GetContainerNode())).get())
         || _startsAtEmptyLine)
     {
@@ -1125,8 +1134,7 @@ namespace krys::web
     if (!_startsAtEmptyLine && IsStartOfParagraph(mergeDestination)
         && startOfParagraphToMove.AbsoluteCaretBounds().X() > mergeDestination.AbsoluteCaretBounds().X())
     {
-      if (IsHTMLElementOfType(mergeDestination.DeepEquivalent().Downstream().DeprecatedNode(),
-                              html::TagName::br))
+      if (IsHTMLElementOfType(mergeDestination.DeepEquivalent().Downstream().DeprecatedNode(), TagName::br))
       {
         RefPtr<web::Node> nodeToRemove =
           ShareRefPtr(mergeDestination.DeepEquivalent().Downstream().DeprecatedNode());
@@ -1209,7 +1217,7 @@ namespace krys::web
       if (IsTableRowEmpty(*endTableRow))
       {
         // Don't remove m_endTableRow if it's where we're putting the ending selection.
-        if (!_endingPosition.DeprecatedNode()->IsDescendantOf(*endTableRow))
+        if (!dom::TreeQueries::IsDescendant(*_endingPosition.DeprecatedNode(), *endTableRow))
         {
           // FIXME: We probably shouldn't remove m_endTableRow unless it's fully selected, even if it is
           // empty. We'll need to start adjusting the selection endpoints during deletion to know whether or
@@ -1328,7 +1336,7 @@ namespace krys::web
       // handled elsewhere).
       if (auto table = IsLastPositionBeforeTable(_selectionToDelete.VisibleStart()))
       {
-        if (_selectionToDelete.End().DeprecatedNode()->IsDescendantOf(*table))
+        if (dom::TreeQueries::IsDescendant(*_selectionToDelete.End().DeprecatedNode(), *table))
         {
           _needPlaceholder = false;
         }

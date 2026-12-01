@@ -30,10 +30,11 @@
 #include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Web/Accessibility/AXObject.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/ClipboardApi/ClipboardEvent.hpp"
+#include "Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Dom/Algorithms/EventDispatcher.hpp"
+#include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
+#include "Krystal.Web/Dom/Events/ScopedEventQueue.hpp"
 #include "Krystal.Web/Dom/Nodes/CharacterData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
@@ -55,27 +56,25 @@
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Web/Editing/WritingDirection.hpp"
-#include "Krystal.Web/Events/UI/CompositionEvent.hpp"
-#include "Krystal.Web/Events/UI/InputEvent.hpp"
-#include "Krystal.Web/Events/UI/KeyboardEvent.hpp"
-#include "Krystal.Web/Events/UI/TextEvent.hpp"
-#include "Krystal.Web/Html/DragAndDrop/DataTransfer.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLEmbedElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLObjectElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
-#include "Krystal.Web/Html/Internals/ScopedEventQueue.hpp"
+#include "Krystal.Web/Html/Interaction/DragAndDrop/DataTransfer.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
-#include "Krystal.Web/Input/EventHandler.hpp"
+#include "Krystal.Web/Input/Internals/EventHandler.hpp"
+#include "Krystal.Web/Input/UIEvents/CompositionEvent.hpp"
+#include "Krystal.Web/Input/UIEvents/InputEvent.hpp"
+#include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
+#include "Krystal.Web/Input/UIEvents/TextEvent.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Page/Clients/EditorClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
-#include "Krystal.Web/Platform/Pasteboard/StaticPasteboard.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAlignment.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
@@ -87,24 +86,6 @@ namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD utf8_stringview EventNameForClipboardEvent(ClipboardEventKind kind) noexcept
-    {
-      switch (kind)
-      {
-        case ClipboardEventKind::Copy:
-        case ClipboardEventKind::CopyFont:         return event_names::Copy;
-        case ClipboardEventKind::Cut:              return event_names::Cut;
-        case ClipboardEventKind::Paste:
-        case ClipboardEventKind::PasteAsPlainText:
-        case ClipboardEventKind::PasteFont:        return event_names::Paste;
-        case ClipboardEventKind::BeforeCopy:       return event_names::BeforeCopy;
-        case ClipboardEventKind::BeforeCut:        return event_names::BeforeCut;
-        case ClipboardEventKind::BeforePaste:      return event_names::BeforePaste;
-      }
-      krys_debug_assert(false);
-      return {};
-    }
-
     KRYS_NODISCARD Maybe<DOMString> InputEventDataForEditingStyleAndAction(const css::StyleProperties *style,
                                                                            EditAction action) noexcept
     {
@@ -146,7 +127,7 @@ namespace krys::web
       auto event = InputEvent::Create(event_names::Input, element.NodeDocument().Window(), inputType, false,
                                       krys::move(data), krys::move(dataTransfer), targetRanges, 0,
                                       isInputMethodComposing);
-      html::ScopedEventQueue::DispatchOrQueue(krys::move(event), ShareRef(element));
+      dom::ScopedEventQueue::DispatchOrQueue(krys::move(event), ShareRef(element));
     }
 
     // By value: they keep the roots alive while script runs.
@@ -204,40 +185,6 @@ namespace krys::web
       }
       return data;
     }
-
-    KRYS_NODISCARD Ref<DataTransfer> CreateDataTransferForClipboardEvent(Document &document,
-                                                                         ClipboardEventKind kind) noexcept
-    {
-      using StoreMode = DataTransfer::StoreMode;
-      switch (kind)
-      {
-        case ClipboardEventKind::Copy:
-        case ClipboardEventKind::CopyFont:
-        case ClipboardEventKind::Cut:
-          return DataTransfer::CreateForCopyAndPaste(document, StoreMode::ReadWrite,
-                                                     CreateUnique<StaticPasteboard>());
-        case ClipboardEventKind::PasteAsPlainText:
-        {
-          auto plainTextType = u8"text/plain";
-          auto plainText = Pasteboard::CreateForCopyAndPaste()->ReadString(plainTextType);
-          auto pasteboard = CreateUnique<StaticPasteboard>();
-          pasteboard->WriteString(plainTextType, plainText);
-          return DataTransfer::CreateForCopyAndPaste(document, StoreMode::Readonly, krys::move(pasteboard));
-        }
-        case ClipboardEventKind::Paste:
-        case ClipboardEventKind::PasteFont:
-          return DataTransfer::CreateForCopyAndPaste(document, StoreMode::Readonly,
-                                                     Pasteboard::CreateForCopyAndPaste());
-        case ClipboardEventKind::BeforeCopy:
-        case ClipboardEventKind::BeforeCut:
-        case ClipboardEventKind::BeforePaste:
-          return DataTransfer::CreateForCopyAndPaste(document, StoreMode::Invalid,
-                                                     CreateUnique<StaticPasteboard>());
-      }
-      krys_debug_assert(false);
-      return DataTransfer::CreateForCopyAndPaste(document, StoreMode::Invalid,
-                                                 CreateUnique<StaticPasteboard>());
-    }
   }
 
   Editor::Editor(Document &document) noexcept : _document(document)
@@ -280,74 +227,6 @@ namespace krys::web
     }
   }
 
-  // Returns whether caller should continue with "the default processing", which is the same as
-  // the event handler NOT setting the return value to false
-  // https://w3c.github.io/clipboard-apis/#fire-a-clipboard-event
-  bool Editor::DispatchClipboardEvent(const RefPtr<Element> &target, ClipboardEventKind kind,
-                                      const Ref<DataTransfer> &dataTransfer) noexcept
-  {
-    // FIXME: Move the target selection code here.
-    if (!target)
-    {
-      return true;
-    }
-
-    auto event = ClipboardEvent::Create(DOMStringAtom(EventNameForClipboardEvent(kind)), Ref(dataTransfer));
-
-    (void)dom::EventDispatcher::DispatchToTarget(*event, target.get());
-    bool noDefaultProcessing = event->DefaultPrevented();
-    if (noDefaultProcessing && (kind == ClipboardEventKind::Copy || kind == ClipboardEventKind::Cut)
-        && dataTransfer->GetPasteboard().HasData())
-    {
-      dataTransfer->CommitToPasteboard(*Pasteboard::CreateForCopyAndPaste());
-    }
-
-    dataTransfer->MakeInvalidForSecurity();
-
-    return !noDefaultProcessing;
-  }
-
-  bool Editor::DispatchClipboardEvent(RefPtr<Element> target, ClipboardEventKind kind) noexcept
-  {
-    if (!target)
-    {
-      return true;
-    }
-
-    auto &document = target->NodeDocument();
-    return DispatchClipboardEvent(krys::move(target), kind,
-                                  CreateDataTransferForClipboardEvent(document, kind));
-  }
-
-  // WinIE uses onbeforecut and onbeforepaste to enables the cut and paste menu items.  They
-  // also send onbeforecopy, apparently for symmetry, but it doesn't affect the menu items.
-  // We need to use onbeforecopy as a real menu enabler because we allow elements that are not
-  // normally selectable to implement copy/paste (like divs, or a document body).
-
-  bool Editor::CanDHTMLCut() noexcept
-  {
-    if (_document.Selection().Selection().IsInPasswordField())
-    {
-      return false;
-    }
-
-    return !DispatchClipboardEvent(FindEventTargetFromSelection(), ClipboardEventKind::BeforeCut);
-  }
-
-  bool Editor::CanDHTMLCopy() noexcept
-  {
-    if (_document.Selection().Selection().IsInPasswordField())
-    {
-      return false;
-    }
-    return !DispatchClipboardEvent(FindEventTargetFromSelection(), ClipboardEventKind::BeforeCopy);
-  }
-
-  bool Editor::CanDHTMLPaste() noexcept
-  {
-    return !DispatchClipboardEvent(FindEventTargetFromSelection(), ClipboardEventKind::BeforePaste);
-  }
-
   bool Editor::CanCut() const noexcept
   {
     return CanCopy() && CanDelete();
@@ -373,7 +252,7 @@ namespace krys::web
       return false;
     }
 
-    return !DispatchClipboardEvent(FindEventTargetFromSelection(), ClipboardEventKind::Copy);
+    return !ClipboardAlgorithms::FireClipboardEvent(_document, ClipboardEventKind::Copy);
   }
 
   bool Editor::TryDHTMLCut() noexcept
@@ -383,7 +262,7 @@ namespace krys::web
       return false;
     }
 
-    return !DispatchClipboardEvent(FindEventTargetFromSelection(), ClipboardEventKind::Cut);
+    return !ClipboardAlgorithms::FireClipboardEvent(_document, ClipboardEventKind::Cut);
   }
 
   RefPtr<Element> Editor::FindEventTargetFrom(const VisibleSelection &selection) const noexcept
@@ -403,64 +282,135 @@ namespace krys::web
   }
 
   // FIXME: Beeping when there's nothing to cut (the system sound manager), once the host can.
-  void Editor::Cut(FromMenuOrKeyBinding fromMenuOrKeyBinding) noexcept
+  bool Editor::Cut(FromMenuOrKeyBinding fromMenuOrKeyBinding) noexcept
   {
     bool oldCopying =
       std::exchange(_copyingFromMenuOrKeyBinding, fromMenuOrKeyBinding == FromMenuOrKeyBinding::Yes);
-    if (TryDHTMLCut())
+
+    // 1. If the script-triggered flag is set, then
+    // 1a. If the script-may-access-clipboard flag is unset, then
+    // 1a.i. Return false from the cut action, terminate this algorithm
+    // (A script's cut command isn't supported unless it may access the clipboard, so it doesn't get here.)
+
+    // 2. Fire a clipboard event named cut
+    // (Not in a password field, whose text can't be cut, as in Chrome.)
+    bool result = true;
+    if (!TryDHTMLCut())
     {
-      // DHTML did the whole operation
-      _copyingFromMenuOrKeyBinding = oldCopying;
-      return;
+      // 3. If the event was not canceled, then
+      // 3a. If there is a selection in an editable context where cutting is enabled, then
+      if (CanCut())
+      {
+        // 3a.i. Copy the selected contents, if any, to the clipboard. Implementations should create alternate
+        //       text/html and text/plain clipboard formats when content in a web page is selected.
+        // 3a.ii. Remove the contents of the selection from the document and collapse the selection.
+        // 3a.iii. Fire a clipboard event named clipboardchange
+        // (Skipped: it's fired as the host says the system clipboard changed; DIFFERENCES.md.)
+        // 3a.iv. Queue tasks to fire any events that should fire due to the modification, see § 5.3
+        //        Integration with other scripts and events for details.
+        // (Deleting the selection fires them.)
+        PerformCutOrCopy(EditorActionSpecifier::CutAction);
+      }
+      // 3b. Else, if there is no selection or the context is not editable, then
+      else
+      {
+        // 3b.i. Return false
+        result = false;
+      }
     }
-    if (CanCut())
-    {
-      PerformCutOrCopy(EditorActionSpecifier::CutAction);
-    }
+    // 4. Else, if the event was canceled, then
+    // 4a. Call the write content to the clipboard algorithm, passing on the DataTransferItemList list items,
+    // a
+    //     clear-was-called flag and a types-to-clear list.
+    // 4b. Fire a clipboard event named clipboardchange
+    // (Firing the event writes the content, and clipboardchange is fired as the host says the system
+    // clipboard changed.)
     _copyingFromMenuOrKeyBinding = oldCopying;
+
+    // 5. Return true from the cut action
+    return result;
   }
 
   // FIXME: Beeping when there's nothing to copy (the system sound manager), once the host can.
-  void Editor::Copy(FromMenuOrKeyBinding fromMenuOrKeyBinding) noexcept
+  bool Editor::Copy(FromMenuOrKeyBinding fromMenuOrKeyBinding) noexcept
   {
     bool oldCopying =
       std::exchange(_copyingFromMenuOrKeyBinding, fromMenuOrKeyBinding == FromMenuOrKeyBinding::Yes);
-    if (TryDHTMLCopy())
+
+    // 1. If the script-triggered flag is set, then
+    // 1a. If the script-may-access-clipboard flag is unset, then
+    // 1a.i. Return false from the copy action, terminate this algorithm
+    // (A script's copy command isn't supported unless it may access the clipboard, so it doesn't get here.)
+
+    // 2. Fire a clipboard event named copy
+    // (Not in a password field, whose text can't be copied, as in Chrome.)
+    // 3. If the event was not canceled, then
+    if (!TryDHTMLCopy() && CanCopy())
     {
-      // DHTML did the whole operation
-      _copyingFromMenuOrKeyBinding = oldCopying;
-      return;
-    }
-    if (CanCopy())
-    {
+      // 3a. Copy the selected contents, if any, to the clipboard. Implementations should create alternate
+      //     text/html and text/plain clipboard formats when content in a web page is selected.
+      // 3b. Fire a clipboard event named clipboardchange
+      // (Skipped: it's fired as the host says the system clipboard changed; DIFFERENCES.md.)
       PerformCutOrCopy(EditorActionSpecifier::CopyAction);
     }
+    // 4. Else, if the event was canceled, then
+    // 4a. Call the write content to the clipboard algorithm, passing on the DataTransferItemList list items,
+    // a
+    //     clear-was-called flag and a types-to-clear list.
+    // (Firing the event writes the content.)
     _copyingFromMenuOrKeyBinding = oldCopying;
+
+    // 5. Return true from the copy action
+    return true;
   }
 
-  void Editor::Paste(FromMenuOrKeyBinding fromMenuOrKeyBinding) noexcept
+  bool Editor::Paste(FromMenuOrKeyBinding fromMenuOrKeyBinding) noexcept
   {
-    Paste(*Pasteboard::CreateForCopyAndPaste(), fromMenuOrKeyBinding);
+    return Paste(*Pasteboard::CreateForCopyAndPaste(), fromMenuOrKeyBinding);
   }
 
   // There are no spelling markers to update, as there's no text checking (see DIFFERENCES.md).
-  void Editor::Paste(Pasteboard &pasteboard, FromMenuOrKeyBinding fromMenuOrKeyBinding) noexcept
+  bool Editor::Paste(Pasteboard &pasteboard, FromMenuOrKeyBinding fromMenuOrKeyBinding) noexcept
   {
     bool oldPasting =
       std::exchange(_pastingFromMenuOrKeyBinding, fromMenuOrKeyBinding == FromMenuOrKeyBinding::Yes);
 
-    if (DispatchClipboardEvent(FindEventTargetFromSelection(), ClipboardEventKind::Paste) && CanPaste())
+    // 1. If the script-triggered flag is set, then
+    // 1a. If script-may-access-clipboard is unset, then
+    // 1a.i. Return false from the paste action, terminate this algorithm
+    // (A script's paste command isn't supported unless it may access the clipboard, so it doesn't get here.)
+
+    // 2. Fire a clipboard event named paste
+    bool result = false;
+    // 3. If the event was not canceled, then
+    if (ClipboardAlgorithms::FireClipboardEvent(_document, ClipboardEventKind::Paste))
     {
-      if (_document.Selection().Selection().IsContentRichlyEditable())
+      // 3a. If there is a selection or cursor in an editable context where pasting is enabled, then
+      if (CanPaste())
       {
-        PasteWithPasteboard(&pasteboard, {PasteOption::AllowPlainText});
+        // 3a.i. Insert the most suitable content found on the clipboard, if any, into the context.
+        // 3a.ii. Queue tasks to fire any events that should fire due to the modification, see § 5.3
+        //        Integration with other scripts and events for details.
+        // (Inserting the content fires them.)
+        if (_document.Selection().Selection().IsContentRichlyEditable())
+        {
+          PasteWithPasteboard(&pasteboard, {PasteOption::AllowPlainText});
+        }
+        else
+        {
+          PasteAsPlainTextWithPasteboard(pasteboard);
+        }
+
+        // 5. Return true from the action
+        result = true;
       }
-      else
-      {
-        PasteAsPlainTextWithPasteboard(pasteboard);
-      }
+      // 3b. Else
+      // 3b.i. Return false
     }
+    // 4. Else, if the event was canceled
+    // 4a. Return false
     _pastingFromMenuOrKeyBinding = oldPasting;
+    return result;
   }
 
   // There are no spelling markers to update, as there's no text checking (see DIFFERENCES.md).
@@ -469,7 +419,7 @@ namespace krys::web
     bool oldPasting =
       std::exchange(_pastingFromMenuOrKeyBinding, fromMenuOrKeyBinding == FromMenuOrKeyBinding::Yes);
 
-    if (DispatchClipboardEvent(FindEventTargetFromSelection(), ClipboardEventKind::PasteAsPlainText)
+    if (ClipboardAlgorithms::FireClipboardEvent(_document, ClipboardEventKind::PasteAsPlainText)
         && CanPaste())
     {
       PasteAsPlainTextWithPasteboard(*Pasteboard::CreateForCopyAndPaste());

@@ -47,6 +47,34 @@
 
 namespace krys::web::html
 {
+  static void NormaliseAngles(float &startAngle, float &endAngle, bool anticlockwise) noexcept
+  {
+    constexpr auto twoPiFloat = 2 * std::numbers::pi_v<float>;
+    float newStartAngle = std::fmod(startAngle, twoPiFloat);
+    if (newStartAngle < 0)
+    {
+      newStartAngle += twoPiFloat;
+    }
+
+    float delta = newStartAngle - startAngle;
+    startAngle = newStartAngle;
+    endAngle = endAngle + delta;
+    krys_debug_assert(
+      newStartAngle >= 0
+      && (newStartAngle < twoPiFloat || AreEssentiallyEqual<float>(newStartAngle, twoPiFloat)));
+
+    if (anticlockwise && startAngle - endAngle >= twoPiFloat)
+    {
+      endAngle = startAngle - twoPiFloat;
+    }
+    else if (!anticlockwise && endAngle - startAngle >= twoPiFloat)
+    {
+      endAngle = startAngle + twoPiFloat;
+    }
+  }
+
+#pragma region CanvasPath Mixin
+
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-closepath
   void CanvasPath::ClosePath() noexcept
   {
@@ -79,11 +107,6 @@ namespace krys::web::html
 
     // 2. Create a new subpath with the specified point as its first (and only) point.
     _path.MoveTo(PointF(x, y));
-  }
-
-  void CanvasPath::LineTo(PointF point) noexcept
-  {
-    LineTo(point.X(), point.Y());
   }
 
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-lineto
@@ -228,131 +251,6 @@ namespace krys::web::html
       _path.AddArcTo(p1, p2, r);
     }
 
-    return {};
-  }
-
-  static void NormaliseAngles(float &startAngle, float &endAngle, bool anticlockwise) noexcept
-  {
-    constexpr auto twoPiFloat = 2 * std::numbers::pi_v<float>;
-    float newStartAngle = std::fmod(startAngle, twoPiFloat);
-    if (newStartAngle < 0)
-    {
-      newStartAngle += twoPiFloat;
-    }
-
-    float delta = newStartAngle - startAngle;
-    startAngle = newStartAngle;
-    endAngle = endAngle + delta;
-    krys_debug_assert(
-      newStartAngle >= 0
-      && (newStartAngle < twoPiFloat || AreEssentiallyEqual<float>(newStartAngle, twoPiFloat)));
-
-    if (anticlockwise && startAngle - endAngle >= twoPiFloat)
-    {
-      endAngle = startAngle - twoPiFloat;
-    }
-    else if (!anticlockwise && endAngle - startAngle >= twoPiFloat)
-    {
-      endAngle = startAngle + twoPiFloat;
-    }
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-arc
-  // (The ellipse method steps with radius as both radii and no rotation.)
-  ExceptionOr<void> CanvasPath::Arc(float x, float y, float radius, float startAngle, float endAngle,
-                                    bool anticlockwise) noexcept
-  {
-    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(radius) || !std::isfinite(startAngle)
-        || !std::isfinite(endAngle))
-    {
-      return {};
-    }
-
-    if (radius < 0)
-    {
-      return Exception {ExceptionCode::IndexSizeError};
-    }
-
-    if (!HasInvertibleTransform()) KRYS_UNLIKELY
-    {
-      return {};
-    }
-
-    NormaliseAngles(startAngle, endAngle, anticlockwise);
-
-    if (!radius || startAngle == endAngle)
-    {
-      // The arc is empty but we still need to draw the connecting line.
-      LineTo(x + radius * std::cos(startAngle), y + radius * std::sin(startAngle));
-      return {};
-    }
-
-    _path.AddArc(PointF(x, y), radius, startAngle, endAngle,
-                 anticlockwise ? RotationDirection::Counterclockwise : RotationDirection::Clockwise);
-    return {};
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#ellipse-method-steps
-  ExceptionOr<void> CanvasPath::Ellipse(float x, float y, float radiusX, float radiusY, float rotation,
-                                        float startAngle, float endAngle, bool anticlockwise) noexcept
-  {
-    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(radiusX) || !std::isfinite(radiusY)
-        || !std::isfinite(rotation) || !std::isfinite(startAngle) || !std::isfinite(endAngle))
-    {
-      return {};
-    }
-
-    if (radiusX < 0 || radiusY < 0)
-    {
-      return Exception {ExceptionCode::IndexSizeError};
-    }
-
-    if (!HasInvertibleTransform()) KRYS_UNLIKELY
-    {
-      return {};
-    }
-
-    NormaliseAngles(startAngle, endAngle, anticlockwise);
-
-    if ((!radiusX && !radiusY) || startAngle == endAngle)
-    {
-      AffineTransform transform;
-      transform.Translate(x, y).RotateRadians(rotation);
-
-      LineTo(transform.MapPoint(PointF(radiusX * std::cos(startAngle), radiusY * std::sin(startAngle))));
-      return {};
-    }
-
-    if (!radiusX || !radiusY)
-    {
-      AffineTransform transform;
-      transform.Translate(x, y).RotateRadians(rotation);
-
-      LineTo(transform.MapPoint(PointF(radiusX * std::cos(startAngle), radiusY * std::sin(startAngle))));
-
-      if (!anticlockwise)
-      {
-        for (float angle = startAngle - std::fmod(startAngle, piOverTwoFloat) + piOverTwoFloat;
-             angle < endAngle; angle += piOverTwoFloat)
-        {
-          LineTo(transform.MapPoint(PointF(radiusX * std::cos(angle), radiusY * std::sin(angle))));
-        }
-      }
-      else
-      {
-        for (float angle = startAngle - std::fmod(startAngle, piOverTwoFloat); angle > endAngle;
-             angle -= piOverTwoFloat)
-        {
-          LineTo(transform.MapPoint(PointF(radiusX * std::cos(angle), radiusY * std::sin(angle))));
-        }
-      }
-
-      LineTo(transform.MapPoint(PointF(radiusX * std::cos(endAngle), radiusY * std::sin(endAngle))));
-      return {};
-    }
-
-    _path.AddEllipse(PointF(x, y), radiusX, radiusY, rotation, startAngle, endAngle,
-                     anticlockwise ? RotationDirection::Counterclockwise : RotationDirection::Clockwise);
     return {};
   }
 
@@ -622,5 +520,111 @@ namespace krys::web::html
     _path.MoveTo({x, y});
 
     return {};
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-arc
+  // (The ellipse method steps with radius as both radii and no rotation.)
+  ExceptionOr<void> CanvasPath::Arc(float x, float y, float radius, float startAngle, float endAngle,
+                                    bool anticlockwise) noexcept
+  {
+    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(radius) || !std::isfinite(startAngle)
+        || !std::isfinite(endAngle))
+    {
+      return {};
+    }
+
+    if (radius < 0)
+    {
+      return Exception {ExceptionCode::IndexSizeError};
+    }
+
+    if (!HasInvertibleTransform()) KRYS_UNLIKELY
+    {
+      return {};
+    }
+
+    NormaliseAngles(startAngle, endAngle, anticlockwise);
+
+    if (!radius || startAngle == endAngle)
+    {
+      // The arc is empty but we still need to draw the connecting line.
+      LineTo(x + radius * std::cos(startAngle), y + radius * std::sin(startAngle));
+      return {};
+    }
+
+    _path.AddArc(PointF(x, y), radius, startAngle, endAngle,
+                 anticlockwise ? RotationDirection::Counterclockwise : RotationDirection::Clockwise);
+    return {};
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#ellipse-method-steps
+  ExceptionOr<void> CanvasPath::Ellipse(float x, float y, float radiusX, float radiusY, float rotation,
+                                        float startAngle, float endAngle, bool anticlockwise) noexcept
+  {
+    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(radiusX) || !std::isfinite(radiusY)
+        || !std::isfinite(rotation) || !std::isfinite(startAngle) || !std::isfinite(endAngle))
+    {
+      return {};
+    }
+
+    if (radiusX < 0 || radiusY < 0)
+    {
+      return Exception {ExceptionCode::IndexSizeError};
+    }
+
+    if (!HasInvertibleTransform()) KRYS_UNLIKELY
+    {
+      return {};
+    }
+
+    NormaliseAngles(startAngle, endAngle, anticlockwise);
+
+    if ((!radiusX && !radiusY) || startAngle == endAngle)
+    {
+      AffineTransform transform;
+      transform.Translate(x, y).RotateRadians(rotation);
+
+      LineTo(transform.MapPoint(PointF(radiusX * std::cos(startAngle), radiusY * std::sin(startAngle))));
+      return {};
+    }
+
+    if (!radiusX || !radiusY)
+    {
+      AffineTransform transform;
+      transform.Translate(x, y).RotateRadians(rotation);
+
+      LineTo(transform.MapPoint(PointF(radiusX * std::cos(startAngle), radiusY * std::sin(startAngle))));
+
+      if (!anticlockwise)
+      {
+        for (float angle = startAngle - std::fmod(startAngle, piOverTwoFloat) + piOverTwoFloat;
+             angle < endAngle; angle += piOverTwoFloat)
+        {
+          LineTo(transform.MapPoint(PointF(radiusX * std::cos(angle), radiusY * std::sin(angle))));
+        }
+      }
+      else
+      {
+        for (float angle = startAngle - std::fmod(startAngle, piOverTwoFloat); angle > endAngle;
+             angle -= piOverTwoFloat)
+        {
+          LineTo(transform.MapPoint(PointF(radiusX * std::cos(angle), radiusY * std::sin(angle))));
+        }
+      }
+
+      LineTo(transform.MapPoint(PointF(radiusX * std::cos(endAngle), radiusY * std::sin(endAngle))));
+      return {};
+    }
+
+    _path.AddEllipse(PointF(x, y), radiusX, radiusY, rotation, startAngle, endAngle,
+                     anticlockwise ? RotationDirection::Counterclockwise : RotationDirection::Clockwise);
+    return {};
+  }
+
+#pragma endregion
+
+  void CanvasPath::LineTo(PointF point) noexcept
+  {
+    LineTo(point.X(), point.Y());
   }
 }

@@ -256,7 +256,6 @@ set(KRYSTAL_WEB_ACCESSIBILITY_SOURCES
 
 set(KRYSTAL_WEB_ANIMATION_HEADERS
   include/Krystal.Web/Animation/AnimationEffect.hpp
-  include/Krystal.Web/Animation/AnimationPromise.hpp
   include/Krystal.Web/Animation/CSSAnimation.hpp
   include/Krystal.Web/Animation/CSSTransition.hpp
   include/Krystal.Web/Animation/ElementAnimationRareData.hpp
@@ -302,7 +301,6 @@ set(KRYSTAL_WEB_ANIMATION_HEADERS
 
 set(KRYSTAL_WEB_ANIMATION_SOURCES
   src/Animation/AnimationEffect.cpp
-  src/Animation/AnimationPromise.cpp
   src/Animation/CSSAnimation.cpp
   src/Animation/CSSTransition.cpp
   src/Animation/ElementAnimationRareData.cpp
@@ -330,11 +328,20 @@ set(KRYSTAL_WEB_ANIMATION_SOURCES
 )
 
 set(KRYSTAL_WEB_CLIPBOARDAPI_HEADERS
+  include/Krystal.Web/ClipboardApi/Clipboard.hpp
+  include/Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp
+  include/Krystal.Web/ClipboardApi/ClipboardChangeEvent.hpp
   include/Krystal.Web/ClipboardApi/ClipboardEvent.hpp
+  include/Krystal.Web/ClipboardApi/ClipboardItem.hpp
+  include/Krystal.Web/ClipboardApi/SystemClipboard.hpp
 )
 
 set(KRYSTAL_WEB_CLIPBOARDAPI_SOURCES
+  src/ClipboardApi/Clipboard.cpp
+  src/ClipboardApi/ClipboardAlgorithms.cpp
+  src/ClipboardApi/ClipboardChangeEvent.cpp
   src/ClipboardApi/ClipboardEvent.cpp
+  src/ClipboardApi/ClipboardItem.cpp
 )
 
 set(KRYSTAL_WEB_CSS_HEADERS
@@ -1079,32 +1086,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
 
 set(KRYSTAL_WEB_DOM_HEADERS
   include/Krystal.Web/Dom/Abort/AbortAlgorithmHandle.hpp
+  include/Krystal.Web/Dom/Abort/AbortAlgorithms.hpp
   include/Krystal.Web/Dom/Abort/AbortController.hpp
   include/Krystal.Web/Dom/Abort/AbortSignal.hpp
-  include/Krystal.Web/Dom/Algorithms/AbortAlgorithms.hpp
-  include/Krystal.Web/Dom/Algorithms/DocumentAlgorithms.hpp
-  include/Krystal.Web/Dom/Algorithms/ElementAlgorithms.hpp
-  include/Krystal.Web/Dom/Algorithms/ElementTextDirection.hpp
-  include/Krystal.Web/Dom/Algorithms/EventDispatcher.hpp
-  include/Krystal.Web/Dom/Algorithms/EventTargetAlgorithms.hpp
-  include/Krystal.Web/Dom/Algorithms/ExtensibilityHooks.hpp
-  include/Krystal.Web/Dom/Algorithms/FindRevealAlgorithms.hpp
-  include/Krystal.Web/Dom/Algorithms/IteratorAlgorithms.hpp
-  include/Krystal.Web/Dom/Algorithms/Iterators/ComposedTreeAncestorIterator.hpp
-  include/Krystal.Web/Dom/Algorithms/Iterators/ComposedTreeIterator.hpp
-  include/Krystal.Web/Dom/Algorithms/Iterators/ElementAndTextDescendantIterator.hpp
-  include/Krystal.Web/Dom/Algorithms/Iterators/HTMLElementRanges.hpp
-  include/Krystal.Web/Dom/Algorithms/Iterators/SubtreeRanges.hpp
-  include/Krystal.Web/Dom/Algorithms/LiveRangeUpdater.hpp
-  include/Krystal.Web/Dom/Algorithms/MutationAlgorithms.hpp
-  include/Krystal.Web/Dom/Algorithms/MutationObserverAlgorithms.hpp
-  include/Krystal.Web/Dom/Algorithms/NameValidation.hpp
-  include/Krystal.Web/Dom/Algorithms/NodeAlgorithms.hpp
-  include/Krystal.Web/Dom/Algorithms/OrderedSet.hpp
-  include/Krystal.Web/Dom/Algorithms/SelectorQuery.hpp
-  include/Krystal.Web/Dom/Algorithms/SlotAlgorithms.hpp
-  include/Krystal.Web/Dom/Algorithms/TextAlgorithms.hpp
-  include/Krystal.Web/Dom/Algorithms/TreeQueries.hpp
   include/Krystal.Web/Dom/Collections/CollectionIndexCache.hpp
   include/Krystal.Web/Dom/Collections/DOMStringMap.hpp
   include/Krystal.Web/Dom/Collections/DOMTokenList.hpp
@@ -1112,32 +1096,43 @@ set(KRYSTAL_WEB_DOM_HEADERS
   include/Krystal.Web/Dom/Collections/LiveCollection.hpp
   include/Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp
   include/Krystal.Web/Dom/Collections/LiveNodeList.hpp
+  include/Krystal.Web/Dom/Collections/NamedNodeMap.hpp
   include/Krystal.Web/Dom/Collections/NodeList.hpp
   include/Krystal.Web/Dom/Collections/StaticHTMLCollection.hpp
   include/Krystal.Web/Dom/Collections/StaticNodeList.hpp
   include/Krystal.Web/Dom/Events/CustomEvent.hpp
   include/Krystal.Web/Dom/Events/Event.hpp
+  include/Krystal.Web/Dom/Events/EventDispatcher.hpp
+  include/Krystal.Web/Dom/Events/EventFactory.hpp
   include/Krystal.Web/Dom/Events/EventListener.hpp
   include/Krystal.Web/Dom/Events/EventListenerHandle.hpp
   include/Krystal.Web/Dom/Events/EventNames.hpp
   include/Krystal.Web/Dom/Events/EventPathItem.hpp
-  include/Krystal.Web/Dom/Events/EventSender.hpp
   include/Krystal.Web/Dom/Events/EventTarget.hpp
-  include/Krystal.Web/Dom/Internals/ElementFactory.hpp
-  include/Krystal.Web/Dom/Internals/ElementRareData.hpp
-  include/Krystal.Web/Dom/Internals/EventFactory.hpp
+  include/Krystal.Web/Dom/Events/EventTargetAlgorithms.hpp
+  include/Krystal.Web/Dom/Events/ScopedEventQueue.hpp
   include/Krystal.Web/Dom/Internals/IdTargetObserver.hpp
   include/Krystal.Web/Dom/Internals/IdTargetObserverRegistry.hpp
+  include/Krystal.Web/Dom/Internals/Iterators/ComposedTreeAncestorIterator.hpp
+  include/Krystal.Web/Dom/Internals/Iterators/ComposedTreeIterator.hpp
+  include/Krystal.Web/Dom/Internals/Iterators/ElementAndTextDescendantIterator.hpp
+  include/Krystal.Web/Dom/Internals/Iterators/HTMLElementRanges.hpp
+  include/Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp
+  include/Krystal.Web/Dom/Internals/NameValidation.hpp
+  include/Krystal.Web/Dom/Internals/OrderedSet.hpp
+  include/Krystal.Web/Dom/Internals/SelectorQuery.hpp
   include/Krystal.Web/Dom/Internals/TreeScopeOrderedMap.hpp
-  include/Krystal.Web/Dom/Internals/NodeRareData.hpp
   include/Krystal.Web/Dom/Internals/QualifiedNameCache.hpp
-  include/Krystal.Web/Dom/Internals/SmallNodeList.hpp
   include/Krystal.Web/Dom/Mixins/ChildNode.hpp
   include/Krystal.Web/Dom/Mixins/DocumentOrShadowRoot.hpp
   include/Krystal.Web/Dom/Mixins/NonDocumentTypeChildNode.hpp
   include/Krystal.Web/Dom/Mixins/NonElementParentNode.hpp
   include/Krystal.Web/Dom/Mixins/ParentNode.hpp
   include/Krystal.Web/Dom/Mixins/Slottable.hpp
+  include/Krystal.Web/Dom/Nodes/Algorithms/DocumentAlgorithms.hpp
+  include/Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp
+  include/Krystal.Web/Dom/Nodes/Algorithms/NodeAlgorithms.hpp
+  include/Krystal.Web/Dom/Nodes/Algorithms/TextAlgorithms.hpp
   include/Krystal.Web/Dom/Nodes/Attr.hpp
   include/Krystal.Web/Dom/Nodes/CDATASection.hpp
   include/Krystal.Web/Dom/Nodes/CharacterData.hpp
@@ -1148,88 +1143,81 @@ set(KRYSTAL_WEB_DOM_HEADERS
   include/Krystal.Web/Dom/Nodes/DocumentType.hpp
   include/Krystal.Web/Dom/Nodes/DOMImplementation.hpp
   include/Krystal.Web/Dom/Nodes/Element.hpp
-  include/Krystal.Web/Dom/Nodes/FocusOptions.hpp
-  include/Krystal.Web/Dom/Nodes/GetHTMLOptions.hpp
+  include/Krystal.Web/Dom/Nodes/ElementFactory.hpp
+  include/Krystal.Web/Dom/Nodes/ElementRareData.hpp
   include/Krystal.Web/Dom/Nodes/HTMLDocument.hpp
-  include/Krystal.Web/Dom/Nodes/NamedNodeMap.hpp
   include/Krystal.Web/Dom/Nodes/Node.hpp
-  include/Krystal.Web/Dom/Nodes/PointerLockOptions.hpp
+  include/Krystal.Web/Dom/Nodes/NodeRareData.hpp
   include/Krystal.Web/Dom/Nodes/ProcessingInstruction.hpp
   include/Krystal.Web/Dom/Nodes/PseudoElement.hpp
   include/Krystal.Web/Dom/Nodes/ShadowRoot.hpp
   include/Krystal.Web/Dom/Nodes/StyledElement.hpp
   include/Krystal.Web/Dom/Nodes/Text.hpp
-  include/Krystal.Web/Dom/Nodes/TextDirectionState.hpp
-  include/Krystal.Web/Dom/Nodes/XHTMLDocument.hpp
   include/Krystal.Web/Dom/Nodes/XMLDocument.hpp
   include/Krystal.Web/Dom/MutationObserver/AttributesMutationRecord.hpp
   include/Krystal.Web/Dom/MutationObserver/CharacterDataMutationRecord.hpp
   include/Krystal.Web/Dom/MutationObserver/ChildListMutationRecord.hpp
   include/Krystal.Web/Dom/MutationObserver/EmptyNodeMutationRecord.hpp
   include/Krystal.Web/Dom/MutationObserver/MutationObserver.hpp
+  include/Krystal.Web/Dom/MutationObserver/MutationObserverAlgorithms.hpp
   include/Krystal.Web/Dom/MutationObserver/MutationRecord.hpp
   include/Krystal.Web/Dom/MutationObserver/RegisteredObserver.hpp
   include/Krystal.Web/Dom/MutationObserver/TransientRegisteredObserver.hpp
   include/Krystal.Web/Dom/Ranges/AbstractRange.hpp
   include/Krystal.Web/Dom/Ranges/BoundaryPoint.hpp
+  include/Krystal.Web/Dom/Ranges/LiveRangeUpdater.hpp
   include/Krystal.Web/Dom/Ranges/Range.hpp
   include/Krystal.Web/Dom/Ranges/SimpleRange.hpp
   include/Krystal.Web/Dom/Ranges/StaticRange.hpp
+  include/Krystal.Web/Dom/Traversal/IteratorAlgorithms.hpp
   include/Krystal.Web/Dom/Traversal/NodeFilter.hpp
   include/Krystal.Web/Dom/Traversal/NodeIterator.hpp
   include/Krystal.Web/Dom/Traversal/Traverser.hpp
+  include/Krystal.Web/Dom/Traversal/TreeTraversal.hpp
   include/Krystal.Web/Dom/Traversal/TreeWalker.hpp
+  include/Krystal.Web/Dom/Trees/ExtensibilityHooks.hpp
+  include/Krystal.Web/Dom/Trees/MutationAlgorithms.hpp
+  include/Krystal.Web/Dom/Trees/SlotAlgorithms.hpp
+  include/Krystal.Web/Dom/Trees/TreeQueries.hpp
   include/Krystal.Web/Dom/Types/DOMHighResTimeStamp.hpp
   include/Krystal.Web/Dom/Types/DOMString.hpp
   include/Krystal.Web/Dom/Types/Exception.hpp
   include/Krystal.Web/Dom/Types/ExceptionOr.hpp
   include/Krystal.Web/Dom/Types/NodeOrString.hpp
+  include/Krystal.Web/Dom/Types/Promise.hpp
   include/Krystal.Web/Dom/Types/QualifiedName.hpp
+  include/Krystal.Web/Dom/Types/SmallNodeList.hpp
   include/Krystal.Web/Dom/Types/USVString.hpp
 )
 
 set(KRYSTAL_WEB_DOM_SOURCES
   src/Dom/Abort/AbortAlgorithmHandle.cpp
+  src/Dom/Abort/AbortAlgorithms.cpp
   src/Dom/Abort/AbortController.cpp
   src/Dom/Abort/AbortSignal.cpp
-  src/Dom/Algorithms/AbortAlgorithms.cpp
-  src/Dom/Algorithms/DocumentAlgorithms.cpp
-  src/Dom/Algorithms/ElementAlgorithms.cpp
-  src/Dom/Algorithms/ElementTextDirection.cpp
-  src/Dom/Algorithms/EventDispatcher.cpp
-  src/Dom/Algorithms/EventTargetAlgorithms.cpp
-  src/Dom/Algorithms/ExtensibilityHooks.cpp
-  src/Dom/Algorithms/FindRevealAlgorithms.cpp
-  src/Dom/Algorithms/IteratorAlgorithms.cpp
-  src/Dom/Algorithms/Iterators/ComposedTreeIterator.cpp
-  src/Dom/Algorithms/LiveRangeUpdater.cpp
-  src/Dom/Algorithms/MutationAlgorithms.cpp
-  src/Dom/Algorithms/MutationObserverAlgorithms.cpp
-  src/Dom/Algorithms/NameValidation.cpp
-  src/Dom/Algorithms/NodeAlgorithms.cpp
-  src/Dom/Algorithms/OrderedSet.cpp
-  src/Dom/Algorithms/SelectorQuery.cpp
-  src/Dom/Algorithms/SlotAlgorithms.cpp
-  src/Dom/Algorithms/TextAlgorithms.cpp
-  src/Dom/Algorithms/TreeQueries.cpp
   src/Dom/Collections/DOMStringMap.cpp
   src/Dom/Collections/DOMTokenList.cpp
   src/Dom/Collections/LiveCollection.cpp
   src/Dom/Collections/LiveHTMLCollection.cpp
   src/Dom/Collections/LiveNodeList.cpp
+  src/Dom/Collections/NamedNodeMap.cpp
   src/Dom/Collections/StaticHTMLCollection.cpp
   src/Dom/Collections/StaticNodeList.cpp
   src/Dom/Events/Event.cpp
+  src/Dom/Events/EventDispatcher.cpp
   src/Dom/Events/EventListener.cpp
   src/Dom/Events/EventListenerHandle.cpp
   src/Dom/Events/EventPathItem.cpp
   src/Dom/Events/EventTarget.cpp
-  src/Dom/Internals/ElementFactory.cpp
-  src/Dom/Internals/ElementRareData.cpp
+  src/Dom/Events/EventTargetAlgorithms.cpp
+  src/Dom/Events/ScopedEventQueue.cpp
   src/Dom/Internals/IdTargetObserver.cpp
   src/Dom/Internals/IdTargetObserverRegistry.cpp
+  src/Dom/Internals/Iterators/ComposedTreeIterator.cpp
+  src/Dom/Internals/NameValidation.cpp
+  src/Dom/Internals/OrderedSet.cpp
+  src/Dom/Internals/SelectorQuery.cpp
   src/Dom/Internals/TreeScopeOrderedMap.cpp
-  src/Dom/Internals/NodeRareData.cpp
   src/Dom/Internals/QualifiedNameCache.cpp
   src/Dom/Mixins/ChildNode.cpp
   src/Dom/Mixins/DocumentOrShadowRoot.cpp
@@ -1237,6 +1225,10 @@ set(KRYSTAL_WEB_DOM_SOURCES
   src/Dom/Mixins/NonElementParentNode.cpp
   src/Dom/Mixins/ParentNode.cpp
   src/Dom/Mixins/Slottable.cpp
+  src/Dom/Nodes/Algorithms/DocumentAlgorithms.cpp
+  src/Dom/Nodes/Algorithms/ElementAlgorithms.cpp
+  src/Dom/Nodes/Algorithms/NodeAlgorithms.cpp
+  src/Dom/Nodes/Algorithms/TextAlgorithms.cpp
   src/Dom/Nodes/Attr.cpp
   src/Dom/Nodes/CDATASection.cpp
   src/Dom/Nodes/CharacterData.cpp
@@ -1247,31 +1239,42 @@ set(KRYSTAL_WEB_DOM_SOURCES
   src/Dom/Nodes/DocumentType.cpp
   src/Dom/Nodes/DOMImplementation.cpp
   src/Dom/Nodes/Element.cpp
+  src/Dom/Nodes/ElementFactory.cpp
+  src/Dom/Nodes/ElementRareData.cpp
   src/Dom/Nodes/HTMLDocument.cpp
-  src/Dom/Nodes/NamedNodeMap.cpp
   src/Dom/Nodes/Node.cpp
+  src/Dom/Nodes/NodeRareData.cpp
   src/Dom/Nodes/ProcessingInstruction.cpp
   src/Dom/Nodes/PseudoElement.cpp
   src/Dom/Nodes/ShadowRoot.cpp
   src/Dom/Nodes/StyledElement.cpp
   src/Dom/Nodes/Text.cpp
-  src/Dom/Nodes/TextDirectionState.cpp
   src/Dom/MutationObserver/AttributesMutationRecord.cpp
   src/Dom/MutationObserver/CharacterDataMutationRecord.cpp
   src/Dom/MutationObserver/ChildListMutationRecord.cpp
   src/Dom/MutationObserver/EmptyNodeMutationRecord.cpp
   src/Dom/MutationObserver/MutationObserver.cpp
+  src/Dom/MutationObserver/MutationObserverAlgorithms.cpp
   src/Dom/MutationObserver/MutationRecord.cpp
   src/Dom/Ranges/BoundaryPoint.cpp
+  src/Dom/Ranges/LiveRangeUpdater.cpp
   src/Dom/Ranges/Range.cpp
   src/Dom/Ranges/SimpleRange.cpp
   src/Dom/Ranges/StaticRange.cpp
+  src/Dom/Traversal/IteratorAlgorithms.cpp
   src/Dom/Traversal/NodeIterator.cpp
+  src/Dom/Traversal/TreeTraversal.cpp
   src/Dom/Traversal/TreeWalker.cpp
+  src/Dom/Trees/ExtensibilityHooks.cpp
+  src/Dom/Trees/MutationAlgorithms.cpp
+  src/Dom/Trees/SlotAlgorithms.cpp
+  src/Dom/Trees/TreeQueries.cpp
+  src/Dom/Types/Promise.cpp
   src/Dom/Types/QualifiedName.cpp
 )
 
 set(KRYSTAL_WEB_EDITING_HEADERS
+  include/Krystal.Web/Editing/BeforeTextInsertedEvent.hpp
   include/Krystal.Web/Editing/CharacterRange.hpp
   include/Krystal.Web/Editing/Commands/AppendNodeCommand.hpp
   include/Krystal.Web/Editing/Commands/ApplyStyleCommand.hpp
@@ -1354,6 +1357,7 @@ set(KRYSTAL_WEB_EDITING_SOURCES
   src/Editing/Commands/TextInsertionBaseCommand.cpp
   src/Editing/Commands/TypingCommand.cpp
   src/Editing/Commands/WrapContentsInDummySpanCommand.cpp
+  src/Editing/BeforeTextInsertedEvent.cpp
   src/Editing/EditAction.cpp
   src/Editing/Editing.cpp
   src/Editing/EditingStyle.cpp
@@ -1377,41 +1381,14 @@ set(KRYSTAL_WEB_EDITING_SOURCES
 )
 
 set(KRYSTAL_WEB_EVENTS_HEADERS
-  include/Krystal.Web/Events/Pointer/MouseEvent.hpp
-  include/Krystal.Web/Events/Pointer/MouseRelatedEvent.hpp
-  include/Krystal.Web/Events/Pointer/PointerEvent.hpp
-  include/Krystal.Web/Events/Pointer/PointerEventTypeNames.hpp
-  include/Krystal.Web/Events/Pointer/WheelEvent.hpp
-  include/Krystal.Web/Events/Touch/Touch.hpp
-  include/Krystal.Web/Events/Touch/TouchEvent.hpp
-  include/Krystal.Web/Events/Touch/TouchList.hpp
-  include/Krystal.Web/Events/UI/CompositionEvent.hpp
-  include/Krystal.Web/Events/UI/FocusEvent.hpp
-  include/Krystal.Web/Events/UI/InputEvent.hpp
-  include/Krystal.Web/Events/UI/KeyboardEvent.hpp
-  include/Krystal.Web/Events/UI/TextEvent.hpp
-  include/Krystal.Web/Events/UI/UIEvent.hpp
-  include/Krystal.Web/Events/UI/UIEventWithKeyState.hpp
 )
 
 set(KRYSTAL_WEB_EVENTS_SOURCES
-  src/Events/Pointer/MouseEvent.cpp
-  src/Events/Pointer/MouseRelatedEvent.cpp
-  src/Events/Pointer/PointerEvent.cpp
-  src/Events/Pointer/PointerEventTypeNames.cpp
-  src/Events/Pointer/WheelEvent.cpp
-  src/Events/Touch/Touch.cpp
-  src/Events/Touch/TouchEvent.cpp
-  src/Events/Touch/TouchList.cpp
-  src/Events/UI/CompositionEvent.cpp
-  src/Events/UI/InputEvent.cpp
-  src/Events/UI/KeyboardEvent.cpp
-  src/Events/UI/TextEvent.cpp
-  src/Events/UI/UIEvent.cpp
 )
 
 set(KRYSTAL_WEB_FILEAPI_HEADERS
   include/Krystal.Web/FileApi/Blob.hpp
+  include/Krystal.Web/FileApi/BlobUrlStore.hpp
   include/Krystal.Web/FileApi/BlobPropertyBag.hpp
   include/Krystal.Web/FileApi/File.hpp
   include/Krystal.Web/FileApi/FileList.hpp
@@ -1419,6 +1396,7 @@ set(KRYSTAL_WEB_FILEAPI_HEADERS
 
 set(KRYSTAL_WEB_FILEAPI_SOURCES
   src/FileApi/Blob.cpp
+  src/FileApi/BlobUrlStore.cpp
   src/FileApi/File.cpp
   src/FileApi/FileList.cpp
 )
@@ -1808,14 +1786,6 @@ set(KRYSTAL_WEB_HISTORY_SOURCES
 )
 
 set(KRYSTAL_WEB_HTML_HEADERS
-  include/Krystal.Web/Html/Algorithms/CustomElementAlgorithms.hpp
-  include/Krystal.Web/Html/Algorithms/DOMTreeAccessors.hpp
-  include/Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp
-  include/Krystal.Web/Html/Algorithms/FormControlAlgorithms.hpp
-  include/Krystal.Web/Html/Algorithms/HTMLInsertionAlgorithms.hpp
-  include/Krystal.Web/Html/Algorithms/HyperlinkAlgorithms.hpp
-  include/Krystal.Web/Html/Algorithms/RenderBlocking.hpp
-  include/Krystal.Web/Html/AnimationFrames/AnimationFrameCallbacks.hpp
   include/Krystal.Web/Html/Attributes/EnumeratedAttributes.hpp
   include/Krystal.Web/Html/Attributes/EventHandlerAttributes.hpp
   include/Krystal.Web/Html/Attributes/ReflectAttribute.hpp
@@ -1847,33 +1817,36 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/Canvas/Path2D.hpp
   include/Krystal.Web/Html/Canvas/PredefinedColorSpace.hpp
   include/Krystal.Web/Html/Canvas/TextMetrics.hpp
-  include/Krystal.Web/Html/CloseWatcher/CloseWatcher.hpp
-  include/Krystal.Web/Html/CloseWatcher/CloseWatcherManager.hpp
   include/Krystal.Web/Html/Collections/HTMLFormControlsCollection.hpp
   include/Krystal.Web/Html/Collections/HTMLOptionsCollection.hpp
   include/Krystal.Web/Html/Collections/HTMLTableRowsCollection.hpp
   include/Krystal.Web/Html/Collections/LabelsNodeList.hpp
   include/Krystal.Web/Html/Collections/RadioNodeList.hpp
-  include/Krystal.Web/Html/CustomElement/CustomElement.hpp
-  include/Krystal.Web/Html/CustomElement/CustomElementFormValue.hpp
-  include/Krystal.Web/Html/CustomElement/CustomElementInterface.hpp
-  include/Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp
-  include/Krystal.Web/Html/CustomElement/CustomElementRegistry.hpp
-  include/Krystal.Web/Html/CustomElement/CustomStateSet.hpp
-  include/Krystal.Web/Html/CustomElement/ElementInternals.hpp
-  include/Krystal.Web/Html/CustomElement/FormAssociatedCustomElement.hpp
-  include/Krystal.Web/Html/CustomElement/ValidityStateFlags.hpp
-  include/Krystal.Web/Html/DragAndDrop/DataTransfer.hpp
-  include/Krystal.Web/Html/DragAndDrop/DataTransferItem.hpp
-  include/Krystal.Web/Html/DragAndDrop/DataTransferItemList.hpp
-  include/Krystal.Web/Html/DragAndDrop/DragEvent.hpp
+  include/Krystal.Web/Html/CustomElements/CustomElement.hpp
+  include/Krystal.Web/Html/CustomElements/CustomElementAlgorithms.hpp
+  include/Krystal.Web/Html/CustomElements/CustomElementFormValue.hpp
+  include/Krystal.Web/Html/CustomElements/CustomElementInterface.hpp
+  include/Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp
+  include/Krystal.Web/Html/CustomElements/CustomElementRegistry.hpp
+  include/Krystal.Web/Html/CustomElements/CustomStateSet.hpp
+  include/Krystal.Web/Html/CustomElements/ElementInternals.hpp
+  include/Krystal.Web/Html/CustomElements/FormAssociatedCustomElement.hpp
+  include/Krystal.Web/Html/CustomElements/ValidityStateFlags.hpp
+  include/Krystal.Web/Html/Documents/DOMTreeAccessors.hpp
+  include/Krystal.Web/Html/Documents/DocumentReadyState.hpp
+  include/Krystal.Web/Html/Documents/DocumentVisibilityState.hpp
+  include/Krystal.Web/Html/Documents/RenderBlocking.hpp
   include/Krystal.Web/Html/Events/CommandEvent.hpp
   include/Krystal.Web/Html/Events/FormDataEvent.hpp
   include/Krystal.Web/Html/Events/PageTransitionEvent.hpp
+  include/Krystal.Web/Html/Events/PromiseRejectionEvent.hpp
   include/Krystal.Web/Html/Events/SimulatedClick.hpp
   include/Krystal.Web/Html/Events/SubmitEvent.hpp
   include/Krystal.Web/Html/Events/ToggleEvent.hpp
   include/Krystal.Web/Html/Events/ToggleEventTask.hpp
+  include/Krystal.Web/Html/Elements/Algorithms/ElementTextDirection.hpp
+  include/Krystal.Web/Html/Elements/Algorithms/HyperlinkAlgorithms.hpp
+  include/Krystal.Web/Html/Elements/Algorithms/TextDirectionState.hpp
   include/Krystal.Web/Html/Elements/HTMLAnchorElement.hpp
   include/Krystal.Web/Html/Elements/HTMLAreaElement.hpp
   include/Krystal.Web/Html/Elements/HTMLAudioElement.hpp
@@ -1891,6 +1864,7 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/Elements/HTMLDivElement.hpp
   include/Krystal.Web/Html/Elements/HTMLDListElement.hpp
   include/Krystal.Web/Html/Elements/HTMLElement.hpp
+  include/Krystal.Web/Html/Elements/HTMLElementFactory.hpp
   include/Krystal.Web/Html/Elements/HTMLEmbedElement.hpp
   include/Krystal.Web/Html/Elements/HTMLFieldSetElement.hpp
   include/Krystal.Web/Html/Elements/HTMLFontElement.hpp
@@ -1953,12 +1927,59 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/Elements/HTMLUnknownElement.hpp
   include/Krystal.Web/Html/Elements/HTMLVideoElement.hpp
   include/Krystal.Web/Html/Elements/HTMLWBRElement.hpp
+  include/Krystal.Web/Html/Elements/InlineStyleSheetOwner.hpp
+  include/Krystal.Web/Html/EventLoop/AnimationFrameCallbacks.hpp
+  include/Krystal.Web/Html/EventLoop/DocumentTimer.hpp
   include/Krystal.Web/Html/EventLoop/EventLoop.hpp
+  include/Krystal.Web/Html/EventLoop/TaskSource.hpp
   include/Krystal.Web/Html/Forms/Autofill.hpp
   include/Krystal.Web/Html/Forms/DOMFormData.hpp
   include/Krystal.Web/Html/Forms/FormAssociatedElement.hpp
+  include/Krystal.Web/Html/Forms/FormControlAlgorithms.hpp
   include/Krystal.Web/Html/Forms/FormListedElement.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/BaseButtonInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/BaseCheckableInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/BaseClickableWithKeyInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/BaseDateAndTimeInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/BaseTextInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/ButtonInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/CheckboxInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/ColorInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/DateInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/DateTimeFieldsState.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/DateTimeLocalInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/EmailInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/FileInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/HiddenInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/ImageInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/InputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/InputTypeNames.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/MonthInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/NumberInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/PasswordInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/RadioInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/RangeInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/ResetInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/SearchInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/StepRange.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/SubmitInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/TelephoneInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/TextFieldInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/TextInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/TimeInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/UrlInputType.hpp
+  include/Krystal.Web/Html/Forms/InputTypes/WeekInputType.hpp
   include/Krystal.Web/Html/Forms/RadioButtonGroups.hpp
+  include/Krystal.Web/Html/Forms/ShadowControlParts/DataListButtonElement.hpp
+  include/Krystal.Web/Html/Forms/ShadowControlParts/DateTimeEditElement.hpp
+  include/Krystal.Web/Html/Forms/ShadowControlParts/DateTimeFieldElement.hpp
+  include/Krystal.Web/Html/Forms/ShadowControlParts/DateTimeFieldElements.hpp
+  include/Krystal.Web/Html/Forms/ShadowControlParts/DateTimeNumericFieldElement.hpp
+  include/Krystal.Web/Html/Forms/ShadowControlParts/DateTimeSymbolicFieldElement.hpp
+  include/Krystal.Web/Html/Forms/ShadowControlParts/ProgressShadowElement.hpp
+  include/Krystal.Web/Html/Forms/ShadowControlParts/SliderThumbElement.hpp
+  include/Krystal.Web/Html/Forms/ShadowControlParts/SpinButtonElement.hpp
+  include/Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp
   include/Krystal.Web/Html/Forms/TypeAhead.hpp
   include/Krystal.Web/Html/Forms/ValidatedFormListedElement.hpp
   include/Krystal.Web/Html/ImageData/ImageData.hpp
@@ -1969,95 +1990,52 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/Images/HTMLImageLoader.hpp
   include/Krystal.Web/Html/Images/ImageDocument.hpp
   include/Krystal.Web/Html/Images/LazyLoadImageObserver.hpp
-  include/Krystal.Web/Html/InputTypes/BaseButtonInputType.hpp
-  include/Krystal.Web/Html/InputTypes/BaseCheckableInputType.hpp
-  include/Krystal.Web/Html/InputTypes/BaseClickableWithKeyInputType.hpp
-  include/Krystal.Web/Html/InputTypes/BaseDateAndTimeInputType.hpp
-  include/Krystal.Web/Html/InputTypes/BaseTextInputType.hpp
-  include/Krystal.Web/Html/InputTypes/ButtonInputType.hpp
-  include/Krystal.Web/Html/InputTypes/CheckboxInputType.hpp
-  include/Krystal.Web/Html/InputTypes/ColorInputType.hpp
-  include/Krystal.Web/Html/InputTypes/DateInputType.hpp
-  include/Krystal.Web/Html/InputTypes/DateTimeFieldsState.hpp
-  include/Krystal.Web/Html/InputTypes/DateTimeLocalInputType.hpp
-  include/Krystal.Web/Html/InputTypes/EmailInputType.hpp
-  include/Krystal.Web/Html/InputTypes/FileInputType.hpp
-  include/Krystal.Web/Html/InputTypes/HiddenInputType.hpp
-  include/Krystal.Web/Html/InputTypes/ImageInputType.hpp
-  include/Krystal.Web/Html/InputTypes/InputType.hpp
-  include/Krystal.Web/Html/InputTypes/InputTypeNames.hpp
-  include/Krystal.Web/Html/InputTypes/MonthInputType.hpp
-  include/Krystal.Web/Html/InputTypes/NumberInputType.hpp
-  include/Krystal.Web/Html/InputTypes/PasswordInputType.hpp
-  include/Krystal.Web/Html/InputTypes/RadioInputType.hpp
-  include/Krystal.Web/Html/InputTypes/RangeInputType.hpp
-  include/Krystal.Web/Html/InputTypes/ResetInputType.hpp
-  include/Krystal.Web/Html/InputTypes/SearchInputType.hpp
-  include/Krystal.Web/Html/InputTypes/StepRange.hpp
-  include/Krystal.Web/Html/InputTypes/SubmitInputType.hpp
-  include/Krystal.Web/Html/InputTypes/TelephoneInputType.hpp
-  include/Krystal.Web/Html/InputTypes/TextFieldInputType.hpp
-  include/Krystal.Web/Html/InputTypes/TextInputType.hpp
-  include/Krystal.Web/Html/InputTypes/TimeInputType.hpp
-  include/Krystal.Web/Html/InputTypes/UrlInputType.hpp
-  include/Krystal.Web/Html/InputTypes/WeekInputType.hpp
-  include/Krystal.Web/Html/Internals/BeforeTextInsertedEvent.hpp
-  include/Krystal.Web/Html/Internals/ScopedEventQueue.hpp
-  include/Krystal.Web/Html/Internals/HTMLElementFactory.hpp
-  include/Krystal.Web/Html/Internals/InlineStyleSheetOwner.hpp
-  include/Krystal.Web/Html/Internals/PopoverData.hpp
-  include/Krystal.Web/Html/Internals/PresentationalHints.hpp
-  include/Krystal.Web/Html/Internals/UserActionElementSet.hpp
-  include/Krystal.Web/Html/MicroParsers/Dimensions.hpp
-  include/Krystal.Web/Html/MicroParsers/MicroParserError.hpp
-  include/Krystal.Web/Html/MicroParsers/MicroParserResult.hpp
-  include/Krystal.Web/Html/MicroParsers/Numbers.hpp
+  include/Krystal.Web/Html/Images/SrcsetParser.hpp
+  include/Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcher.hpp
+  include/Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcherManager.hpp
+  include/Krystal.Web/Html/Interaction/DragAndDrop/DataTransfer.hpp
+  include/Krystal.Web/Html/Interaction/DragAndDrop/DataTransferItem.hpp
+  include/Krystal.Web/Html/Interaction/DragAndDrop/DataTransferItemList.hpp
+  include/Krystal.Web/Html/Interaction/DragAndDrop/DragActions.hpp
+  include/Krystal.Web/Html/Interaction/DragAndDrop/DragClient.hpp
+  include/Krystal.Web/Html/Interaction/DragAndDrop/DragController.hpp
+  include/Krystal.Web/Html/Interaction/DragAndDrop/DragEvent.hpp
+  include/Krystal.Web/Html/Interaction/DragAndDrop/DragItem.hpp
+  include/Krystal.Web/Html/Interaction/DragAndDrop/DragState.hpp
+  include/Krystal.Web/Html/Interaction/FindRevealAlgorithms.hpp
+  include/Krystal.Web/Html/Interaction/PopoverData.hpp
+  include/Krystal.Web/Html/Interaction/UserActionElementSet.hpp
+  include/Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp
+  include/Krystal.Web/Html/Interaction/Focus/FocusOptions.hpp
+  include/Krystal.Web/Html/Microsyntaxes/Colors.hpp
+  include/Krystal.Web/Html/Microsyntaxes/Dimensions.hpp
+  include/Krystal.Web/Html/Microsyntaxes/MicroParserError.hpp
+  include/Krystal.Web/Html/Microsyntaxes/MicroParserResult.hpp
+  include/Krystal.Web/Html/Microsyntaxes/Numbers.hpp
+  include/Krystal.Web/Html/Microsyntaxes/ParserIdioms.hpp
   include/Krystal.Web/Html/Mixins/HTMLOrSVGOrMathMLElement.hpp
   include/Krystal.Web/Html/Mixins/UrlDecomposition.hpp
   include/Krystal.Web/Html/Parser/CharacterReference.hpp
   include/Krystal.Web/Html/Parser/DocumentParser.hpp
   include/Krystal.Web/Html/Parser/FormattingElementList.hpp
+  include/Krystal.Web/Html/Parser/GetHTMLOptions.hpp
   include/Krystal.Web/Html/Parser/InputStream.hpp
   include/Krystal.Web/Html/Parser/OpenElementStack.hpp
-  include/Krystal.Web/Html/Parser/ParserIdioms.hpp
-  include/Krystal.Web/Html/Parser/SrcsetParser.hpp
   include/Krystal.Web/Html/Parser/StackItem.hpp
   include/Krystal.Web/Html/Parser/Token.hpp
   include/Krystal.Web/Html/Parser/TokenAtom.hpp
   include/Krystal.Web/Html/Parser/Tokenizer.hpp
   include/Krystal.Web/Html/Parser/TreeBuilder.hpp
+  include/Krystal.Web/Html/Sanitizer/HTMLInsertionAlgorithms.hpp
   include/Krystal.Web/Html/Sanitizer/Sanitizer.hpp
   include/Krystal.Web/Html/Sanitizer/SanitizerAlgorithms.hpp
   include/Krystal.Web/Html/Sanitizer/SanitizerConfig.hpp
   include/Krystal.Web/Html/Sanitizer/SanitizerConstants.hpp
   include/Krystal.Web/Html/Sanitizer/SetHTMLOptions.hpp
-  include/Krystal.Web/Html/Shadow/DataListButtonElement.hpp
-  include/Krystal.Web/Html/Shadow/DateTimeEditElement.hpp
-  include/Krystal.Web/Html/Shadow/DateTimeFieldElement.hpp
-  include/Krystal.Web/Html/Shadow/DateTimeFieldElements.hpp
-  include/Krystal.Web/Html/Shadow/DateTimeNumericFieldElement.hpp
-  include/Krystal.Web/Html/Shadow/DateTimeSymbolicFieldElement.hpp
-  include/Krystal.Web/Html/Shadow/ProgressShadowElement.hpp
-  include/Krystal.Web/Html/Shadow/SliderThumbElement.hpp
-  include/Krystal.Web/Html/Shadow/SpinButtonElement.hpp
-  include/Krystal.Web/Html/Shadow/TextControlInnerElements.hpp
-  include/Krystal.Web/Html/EventLoop/TaskSource.hpp
-  include/Krystal.Web/Html/Timers/DocumentTimer.hpp
-  include/Krystal.Web/Html/Types/DocumentReadyState.hpp
-  include/Krystal.Web/Html/Types/DocumentVisibilityState.hpp
-  include/Krystal.Web/Html/Types/Namespace.hpp
-  include/Krystal.Web/Html/Types/TagName.hpp
   include/Krystal.Web/Html/Window.hpp
 )
 
 set(KRYSTAL_WEB_HTML_SOURCES
-  src/Html/Algorithms/CustomElementAlgorithms.cpp
-  src/Html/Algorithms/FocusAlgorithms.cpp
-  src/Html/Algorithms/FormControlAlgorithms.cpp
-  src/Html/Algorithms/HTMLInsertionAlgorithms.cpp
-  src/Html/Algorithms/HyperlinkAlgorithms.cpp
-  src/Html/Algorithms/RenderBlocking.cpp
-  src/Html/AnimationFrames/AnimationFrameCallbacks.cpp
   src/Html/Attributes/EventHandlerAttributes.cpp
   src/Html/Canvas/CanvasBase.cpp
   src/Html/Canvas/CanvasFilterContextSwitcher.cpp
@@ -2073,30 +2051,30 @@ set(KRYSTAL_WEB_HTML_SOURCES
   src/Html/Canvas/GPUBasedCanvasRenderingContext.cpp
   src/Html/Canvas/Path2D.cpp
   src/Html/Canvas/PredefinedColorSpace.cpp
-  src/Html/CloseWatcher/CloseWatcher.cpp
-  src/Html/CloseWatcher/CloseWatcherManager.cpp
   src/Html/Collections/HTMLFormControlsCollection.cpp
   src/Html/Collections/HTMLOptionsCollection.cpp
   src/Html/Collections/HTMLTableRowsCollection.cpp
   src/Html/Collections/LabelsNodeList.cpp
   src/Html/Collections/RadioNodeList.cpp
-  src/Html/CustomElement/CustomElementInterface.cpp
-  src/Html/CustomElement/CustomElementReactionQueue.cpp
-  src/Html/CustomElement/CustomElementRegistry.cpp
-  src/Html/CustomElement/CustomStateSet.cpp
-  src/Html/CustomElement/ElementInternals.cpp
-  src/Html/CustomElement/FormAssociatedCustomElement.cpp
-  src/Html/DragAndDrop/DataTransfer.cpp
-  src/Html/DragAndDrop/DataTransferItem.cpp
-  src/Html/DragAndDrop/DataTransferItemList.cpp
-  src/Html/DragAndDrop/DragEvent.cpp
+  src/Html/CustomElements/CustomElementAlgorithms.cpp
+  src/Html/CustomElements/CustomElementInterface.cpp
+  src/Html/CustomElements/CustomElementReactionQueue.cpp
+  src/Html/CustomElements/CustomElementRegistry.cpp
+  src/Html/CustomElements/CustomStateSet.cpp
+  src/Html/CustomElements/ElementInternals.cpp
+  src/Html/CustomElements/FormAssociatedCustomElement.cpp
+  src/Html/Documents/RenderBlocking.cpp
   src/Html/Events/CommandEvent.cpp
   src/Html/Events/FormDataEvent.cpp
   src/Html/Events/PageTransitionEvent.cpp
+  src/Html/Events/PromiseRejectionEvent.cpp
   src/Html/Events/SimulatedClick.cpp
   src/Html/Events/SubmitEvent.cpp
   src/Html/Events/ToggleEvent.cpp
   src/Html/Events/ToggleEventTask.cpp
+  src/Html/Elements/Algorithms/ElementTextDirection.cpp
+  src/Html/Elements/Algorithms/HyperlinkAlgorithms.cpp
+  src/Html/Elements/Algorithms/TextDirectionState.cpp
   src/Html/Elements/HTMLAnchorElement.cpp
   src/Html/Elements/HTMLAreaElement.cpp
   src/Html/Elements/HTMLAudioElement.cpp
@@ -2114,6 +2092,7 @@ set(KRYSTAL_WEB_HTML_SOURCES
   src/Html/Elements/HTMLDivElement.cpp
   src/Html/Elements/HTMLDListElement.cpp
   src/Html/Elements/HTMLElement.cpp
+  src/Html/Elements/HTMLElementFactory.cpp
   src/Html/Elements/HTMLEmbedElement.cpp
   src/Html/Elements/HTMLFieldSetElement.cpp
   src/Html/Elements/HTMLFontElement.cpp
@@ -2176,111 +2155,127 @@ set(KRYSTAL_WEB_HTML_SOURCES
   src/Html/Elements/HTMLUnknownElement.cpp
   src/Html/Elements/HTMLVideoElement.cpp
   src/Html/Elements/HTMLWBRElement.cpp
+  src/Html/Elements/InlineStyleSheetOwner.cpp
+  src/Html/EventLoop/AnimationFrameCallbacks.cpp
+  src/Html/EventLoop/DocumentTimer.cpp
   src/Html/EventLoop/EventLoop.cpp
   src/Html/Forms/Autofill.cpp
   src/Html/Forms/DOMFormData.cpp
   src/Html/Forms/FormAssociatedElement.cpp
+  src/Html/Forms/FormControlAlgorithms.cpp
   src/Html/Forms/FormListedElement.cpp
+  src/Html/Forms/InputTypes/BaseButtonInputType.cpp
+  src/Html/Forms/InputTypes/BaseCheckableInputType.cpp
+  src/Html/Forms/InputTypes/BaseClickableWithKeyInputType.cpp
+  src/Html/Forms/InputTypes/BaseDateAndTimeInputType.cpp
+  src/Html/Forms/InputTypes/BaseTextInputType.cpp
+  src/Html/Forms/InputTypes/CheckboxInputType.cpp
+  src/Html/Forms/InputTypes/ColorInputType.cpp
+  src/Html/Forms/InputTypes/DateInputType.cpp
+  src/Html/Forms/InputTypes/DateTimeLocalInputType.cpp
+  src/Html/Forms/InputTypes/EmailInputType.cpp
+  src/Html/Forms/InputTypes/FileInputType.cpp
+  src/Html/Forms/InputTypes/HiddenInputType.cpp
+  src/Html/Forms/InputTypes/ImageInputType.cpp
+  src/Html/Forms/InputTypes/InputType.cpp
+  src/Html/Forms/InputTypes/MonthInputType.cpp
+  src/Html/Forms/InputTypes/NumberInputType.cpp
+  src/Html/Forms/InputTypes/RadioInputType.cpp
+  src/Html/Forms/InputTypes/RangeInputType.cpp
+  src/Html/Forms/InputTypes/ResetInputType.cpp
+  src/Html/Forms/InputTypes/SearchInputType.cpp
+  src/Html/Forms/InputTypes/StepRange.cpp
+  src/Html/Forms/InputTypes/SubmitInputType.cpp
+  src/Html/Forms/InputTypes/TextFieldInputType.cpp
+  src/Html/Forms/InputTypes/TimeInputType.cpp
+  src/Html/Forms/InputTypes/UrlInputType.cpp
+  src/Html/Forms/InputTypes/WeekInputType.cpp
   src/Html/Forms/RadioButtonGroups.cpp
+  src/Html/Forms/ShadowControlParts/DataListButtonElement.cpp
+  src/Html/Forms/ShadowControlParts/DateTimeEditElement.cpp
+  src/Html/Forms/ShadowControlParts/DateTimeFieldElement.cpp
+  src/Html/Forms/ShadowControlParts/DateTimeFieldElements.cpp
+  src/Html/Forms/ShadowControlParts/DateTimeNumericFieldElement.cpp
+  src/Html/Forms/ShadowControlParts/DateTimeSymbolicFieldElement.cpp
+  src/Html/Forms/ShadowControlParts/ProgressShadowElement.cpp
+  src/Html/Forms/ShadowControlParts/SliderThumbElement.cpp
+  src/Html/Forms/ShadowControlParts/SpinButtonElement.cpp
+  src/Html/Forms/ShadowControlParts/TextControlInnerElements.cpp
   src/Html/Forms/TypeAhead.cpp
   src/Html/Forms/ValidatedFormListedElement.cpp
   src/Html/ImageData/ImageData.cpp
   src/Html/Images/HTMLImageLoader.cpp
   src/Html/Images/ImageDocument.cpp
   src/Html/Images/LazyLoadImageObserver.cpp
-  src/Html/InputTypes/BaseButtonInputType.cpp
-  src/Html/InputTypes/BaseCheckableInputType.cpp
-  src/Html/InputTypes/BaseClickableWithKeyInputType.cpp
-  src/Html/InputTypes/BaseDateAndTimeInputType.cpp
-  src/Html/InputTypes/BaseTextInputType.cpp
-  src/Html/InputTypes/CheckboxInputType.cpp
-  src/Html/InputTypes/ColorInputType.cpp
-  src/Html/InputTypes/DateInputType.cpp
-  src/Html/InputTypes/DateTimeLocalInputType.cpp
-  src/Html/InputTypes/EmailInputType.cpp
-  src/Html/InputTypes/FileInputType.cpp
-  src/Html/InputTypes/HiddenInputType.cpp
-  src/Html/InputTypes/ImageInputType.cpp
-  src/Html/InputTypes/InputType.cpp
-  src/Html/InputTypes/MonthInputType.cpp
-  src/Html/InputTypes/NumberInputType.cpp
-  src/Html/InputTypes/RadioInputType.cpp
-  src/Html/InputTypes/RangeInputType.cpp
-  src/Html/InputTypes/ResetInputType.cpp
-  src/Html/InputTypes/SearchInputType.cpp
-  src/Html/InputTypes/StepRange.cpp
-  src/Html/InputTypes/SubmitInputType.cpp
-  src/Html/InputTypes/TextFieldInputType.cpp
-  src/Html/InputTypes/TimeInputType.cpp
-  src/Html/InputTypes/UrlInputType.cpp
-  src/Html/InputTypes/WeekInputType.cpp
-  src/Html/Internals/BeforeTextInsertedEvent.cpp
-  src/Html/Internals/ScopedEventQueue.cpp
-  src/Html/Internals/HTMLElementFactory.cpp
-  src/Html/Internals/InlineStyleSheetOwner.cpp
-  src/Html/Internals/PopoverData.cpp
-  src/Html/Internals/UserActionElementSet.cpp
-  src/Html/MicroParsers/Numbers.cpp
+  src/Html/Images/SrcsetParser.cpp
+  src/Html/Interaction/CloseWatcher/CloseWatcher.cpp
+  src/Html/Interaction/CloseWatcher/CloseWatcherManager.cpp
+  src/Html/Interaction/DragAndDrop/DataTransfer.cpp
+  src/Html/Interaction/DragAndDrop/DataTransferItem.cpp
+  src/Html/Interaction/DragAndDrop/DataTransferItemList.cpp
+  src/Html/Interaction/DragAndDrop/DragController.cpp
+  src/Html/Interaction/DragAndDrop/DragEvent.cpp
+  src/Html/Interaction/FindRevealAlgorithms.cpp
+  src/Html/Interaction/PopoverData.cpp
+  src/Html/Interaction/UserActionElementSet.cpp
+  src/Html/Interaction/Focus/FocusAlgorithms.cpp
+  src/Html/Microsyntaxes/Colors.cpp
+  src/Html/Microsyntaxes/Numbers.cpp
+  src/Html/Microsyntaxes/ParserIdioms.cpp
   src/Html/Mixins/HTMLOrSVGOrMathMLElement.cpp
   src/Html/Mixins/UrlDecomposition.cpp
   src/Html/Parser/DocumentParser.cpp
   src/Html/Parser/FormattingElementList.cpp
   src/Html/Parser/OpenElementStack.cpp
-  src/Html/Parser/ParserIdioms.cpp
-  src/Html/Parser/SrcsetParser.cpp
   src/Html/Parser/TreeBuilder.cpp
+  src/Html/Sanitizer/HTMLInsertionAlgorithms.cpp
   src/Html/Sanitizer/Sanitizer.cpp
   src/Html/Sanitizer/SanitizerAlgorithms.cpp
   src/Html/Sanitizer/SanitizerConstants.cpp
-  src/Html/Shadow/DataListButtonElement.cpp
-  src/Html/Shadow/DateTimeEditElement.cpp
-  src/Html/Shadow/DateTimeFieldElement.cpp
-  src/Html/Shadow/DateTimeFieldElements.cpp
-  src/Html/Shadow/DateTimeNumericFieldElement.cpp
-  src/Html/Shadow/DateTimeSymbolicFieldElement.cpp
-  src/Html/Shadow/ProgressShadowElement.cpp
-  src/Html/Shadow/SliderThumbElement.cpp
-  src/Html/Shadow/SpinButtonElement.cpp
-  src/Html/Shadow/TextControlInnerElements.cpp
-  src/Html/Timers/DocumentTimer.cpp
   src/Html/Window.cpp
 )
 
 set(KRYSTAL_WEB_INFRA_HEADERS
   include/Krystal.Web/Infra/Namespaces.hpp
   include/Krystal.Web/Infra/StringAlgorithms.hpp
+  include/Krystal.Web/Infra/TagName.hpp
 )
 
 set(KRYSTAL_WEB_INPUT_HEADERS
-  include/Krystal.Web/Input/AutoscrollController.hpp
-  include/Krystal.Web/Input/EventHandler.hpp
-  include/Krystal.Web/Input/LegacyKeyCodes.hpp
-  include/Krystal.Web/Input/MouseEventTypes.hpp
-  include/Krystal.Web/Input/MouseEventWithHitTestResults.hpp
-  include/Krystal.Web/Input/PlatformEvent.hpp
-  include/Krystal.Web/Input/PlatformKeyboardEvent.hpp
-  include/Krystal.Web/Input/PlatformMouseEvent.hpp
-  include/Krystal.Web/Input/PlatformTouchEvent.hpp
-  include/Krystal.Web/Input/PlatformTouchPoint.hpp
-  include/Krystal.Web/Input/PlatformWheelEvent.hpp
-  include/Krystal.Web/Input/PointerCaptureController.hpp
-  include/Krystal.Web/Input/PointerCharacteristics.hpp
-  include/Krystal.Web/Input/PointerId.hpp
-  include/Krystal.Web/Input/PointerLockController.hpp
-  include/Krystal.Web/Input/SpatialNavigation.hpp
-  include/Krystal.Web/Input/WheelEventDeltaFilter.hpp
 )
 
 set(KRYSTAL_WEB_INPUT_SOURCES
-  src/Input/AutoscrollController.cpp
-  src/Input/EventHandler.cpp
-  src/Input/PointerCaptureController.cpp
-  src/Input/PointerLockController.cpp
-  src/Input/SpatialNavigation.cpp
-  src/Input/WheelEventDeltaFilter.cpp
 )
 
 set(KRYSTAL_WEB_INTERSECTIONOBSERVER_HEADERS
+  include/Krystal.Web/Input/Internals/AutoscrollController.hpp
+  include/Krystal.Web/Input/Internals/EventHandler.hpp
+  include/Krystal.Web/Input/Internals/MouseEventWithHitTestResults.hpp
+  include/Krystal.Web/Input/Internals/ScrollLatchingController.hpp
+  include/Krystal.Web/Input/Internals/WheelEventDeltaFilter.hpp
+  include/Krystal.Web/Input/PointerEvents/MouseEvent.hpp
+  include/Krystal.Web/Input/PointerEvents/MouseEventTypes.hpp
+  include/Krystal.Web/Input/PointerEvents/MouseRelatedEvent.hpp
+  include/Krystal.Web/Input/PointerEvents/PointerCaptureController.hpp
+  include/Krystal.Web/Input/PointerEvents/PointerCharacteristics.hpp
+  include/Krystal.Web/Input/PointerEvents/PointerEvent.hpp
+  include/Krystal.Web/Input/PointerEvents/PointerEventTypeNames.hpp
+  include/Krystal.Web/Input/PointerEvents/PointerId.hpp
+  include/Krystal.Web/Input/PointerEvents/WheelEvent.hpp
+  include/Krystal.Web/Input/PointerLock/PointerLockController.hpp
+  include/Krystal.Web/Input/PointerLock/PointerLockOptions.hpp
+  include/Krystal.Web/Input/SpatialNavigation/SpatialNavigation.hpp
+  include/Krystal.Web/Input/TouchEvents/Touch.hpp
+  include/Krystal.Web/Input/TouchEvents/TouchEvent.hpp
+  include/Krystal.Web/Input/TouchEvents/TouchList.hpp
+  include/Krystal.Web/Input/UIEvents/CompositionEvent.hpp
+  include/Krystal.Web/Input/UIEvents/FocusEvent.hpp
+  include/Krystal.Web/Input/UIEvents/InputEvent.hpp
+  include/Krystal.Web/Input/UIEvents/KeyboardEvent.hpp
+  include/Krystal.Web/Input/UIEvents/LegacyKeyCodes.hpp
+  include/Krystal.Web/Input/UIEvents/TextEvent.hpp
+  include/Krystal.Web/Input/UIEvents/UIEvent.hpp
+  include/Krystal.Web/Input/UIEvents/UIEventWithKeyState.hpp
   include/Krystal.Web/IntersectionObserver/IntersectionObserver.hpp
   include/Krystal.Web/IntersectionObserver/IntersectionObserverCallback.hpp
   include/Krystal.Web/IntersectionObserver/IntersectionObserverEntry.hpp
@@ -2288,6 +2283,26 @@ set(KRYSTAL_WEB_INTERSECTIONOBSERVER_HEADERS
 )
 
 set(KRYSTAL_WEB_INTERSECTIONOBSERVER_SOURCES
+  src/Input/Internals/AutoscrollController.cpp
+  src/Input/Internals/EventHandler.cpp
+  src/Input/Internals/ScrollLatchingController.cpp
+  src/Input/Internals/WheelEventDeltaFilter.cpp
+  src/Input/PointerEvents/MouseEvent.cpp
+  src/Input/PointerEvents/MouseRelatedEvent.cpp
+  src/Input/PointerEvents/PointerCaptureController.cpp
+  src/Input/PointerEvents/PointerEvent.cpp
+  src/Input/PointerEvents/PointerEventTypeNames.cpp
+  src/Input/PointerEvents/WheelEvent.cpp
+  src/Input/PointerLock/PointerLockController.cpp
+  src/Input/SpatialNavigation/SpatialNavigation.cpp
+  src/Input/TouchEvents/Touch.cpp
+  src/Input/TouchEvents/TouchEvent.cpp
+  src/Input/TouchEvents/TouchList.cpp
+  src/Input/UIEvents/CompositionEvent.cpp
+  src/Input/UIEvents/InputEvent.cpp
+  src/Input/UIEvents/KeyboardEvent.cpp
+  src/Input/UIEvents/TextEvent.cpp
+  src/Input/UIEvents/UIEvent.cpp
   src/IntersectionObserver/IntersectionObserver.cpp
   src/IntersectionObserver/IntersectionObserverEntry.cpp
 )
@@ -2555,13 +2570,7 @@ set(KRYSTAL_WEB_MATHML_SOURCES
 
 set(KRYSTAL_WEB_PAGE_HEADERS
   include/Krystal.Web/Page/Clients/WebClient.hpp
-  include/Krystal.Web/Page/Clients/DragClient.hpp
   include/Krystal.Web/Page/Clients/EditorClient.hpp
-  include/Krystal.Web/Page/DOMSelection.hpp
-  include/Krystal.Web/Page/Drag/DragActions.hpp
-  include/Krystal.Web/Page/Drag/DragController.hpp
-  include/Krystal.Web/Page/Drag/DragItem.hpp
-  include/Krystal.Web/Page/Drag/DragState.hpp
   include/Krystal.Web/Page/Frame.hpp
   include/Krystal.Web/Page/FrameSnapshotting.hpp
   include/Krystal.Web/Page/FrameView.hpp
@@ -2571,7 +2580,6 @@ set(KRYSTAL_WEB_PAGE_HEADERS
   include/Krystal.Web/Page/Scrolling/ScrollAnchoringController.hpp
   include/Krystal.Web/Page/Scrolling/ScrollBehavior.hpp
   include/Krystal.Web/Page/Scrolling/ScrollingConstraints.hpp
-  include/Krystal.Web/Page/Scrolling/ScrollLatchingController.hpp
   include/Krystal.Web/Page/Scrolling/ScrollOptions.hpp
   include/Krystal.Web/Page/Scrolling/ScrollSnapOffsetsInfo.hpp
   include/Krystal.Web/Page/Settings.hpp
@@ -2579,8 +2587,6 @@ set(KRYSTAL_WEB_PAGE_HEADERS
 )
 
 set(KRYSTAL_WEB_PAGE_SOURCES
-  src/Page/DOMSelection.cpp
-  src/Page/Drag/DragController.cpp
   src/Page/Frame.cpp
   src/Page/FrameSnapshotting.cpp
   src/Page/FrameView.cpp
@@ -2588,7 +2594,6 @@ set(KRYSTAL_WEB_PAGE_SOURCES
   src/Page/Scrolling/ScrollAnchoringController.cpp
   src/Page/Scrolling/ScrollBehavior.cpp
   src/Page/Scrolling/ScrollingConstraints.cpp
-  src/Page/Scrolling/ScrollLatchingController.cpp
   src/Page/Scrolling/ScrollSnapOffsetsInfo.cpp
   src/Page/Settings.cpp
   src/Page/VisualViewport.cpp
@@ -2608,6 +2613,12 @@ set(KRYSTAL_WEB_PLATFORM_HEADERS
   include/Krystal.Web/Platform/Choosers/PopupMenuClient.hpp
   include/Krystal.Web/Platform/Choosers/PopupMenuStyle.hpp
   include/Krystal.Web/Platform/Cursor.hpp
+  include/Krystal.Web/Platform/Events/PlatformEvent.hpp
+  include/Krystal.Web/Platform/Events/PlatformKeyboardEvent.hpp
+  include/Krystal.Web/Platform/Events/PlatformMouseEvent.hpp
+  include/Krystal.Web/Platform/Events/PlatformTouchEvent.hpp
+  include/Krystal.Web/Platform/Events/PlatformTouchPoint.hpp
+  include/Krystal.Web/Platform/Events/PlatformWheelEvent.hpp
   include/Krystal.Web/Platform/GraphicsClient.hpp
   include/Krystal.Web/Platform/DateComponents.hpp
   include/Krystal.Web/Platform/LocalizedStrings.hpp
@@ -2615,7 +2626,6 @@ set(KRYSTAL_WEB_PLATFORM_HEADERS
   include/Krystal.Web/Platform/Pasteboard/DragImage.hpp
   include/Krystal.Web/Platform/Pasteboard/Pasteboard.hpp
   include/Krystal.Web/Platform/Pasteboard/PasteboardCustomData.hpp
-  include/Krystal.Web/Platform/Pasteboard/PasteboardStrategy.hpp
   include/Krystal.Web/Platform/Pasteboard/SelectionData.hpp
   include/Krystal.Web/Platform/Pasteboard/StaticPasteboard.hpp
   include/Krystal.Web/Platform/PathStrokeStrategy.hpp
@@ -3158,6 +3168,16 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Updating/RenderTreePosition.cpp
   src/Rendering/Updating/RenderTreeUpdater.cpp
   src/Rendering/Updating/RenderTreeUpdaterGeneratedContent.cpp
+)
+
+set(KRYSTAL_WEB_SELECTIONAPI_HEADERS
+  include/Krystal.Web/SelectionApi/Selection.hpp
+  include/Krystal.Web/SelectionApi/SelectionAlgorithms.hpp
+)
+
+set(KRYSTAL_WEB_SELECTIONAPI_SOURCES
+  src/SelectionApi/Selection.cpp
+  src/SelectionApi/SelectionAlgorithms.cpp
 )
 
 set(KRYSTAL_WEB_STYLE_HEADERS
@@ -4197,7 +4217,7 @@ target_precompile_headers(Krystal.Web
     include/Krystal.Web/Css/Values/Primitives/PrimitiveNumeric.hpp
     include/Krystal.Web/Css/Values/Value.hpp
 
-    include/Krystal.Web/Dom/Algorithms/Iterators/SubtreeRanges.hpp
+    include/Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp
     include/Krystal.Web/Dom/Nodes/Attr.hpp
     include/Krystal.Web/Dom/Nodes/Document.hpp
     include/Krystal.Web/Dom/Nodes/Node.hpp
@@ -4206,7 +4226,6 @@ target_precompile_headers(Krystal.Web
     include/Krystal.Web/Dom/Types/DOMString.hpp
     include/Krystal.Web/Dom/Types/ExceptionOr.hpp
     include/Krystal.Web/Dom/Types/USVString.hpp
-    include/Krystal.Web/Html/Internals/PresentationalHints.hpp
 
     include/Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp
     include/Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp
@@ -4248,6 +4267,7 @@ target_sources(Krystal.Web
       ${KRYSTAL_WEB_PAGE_HEADERS}
       ${KRYSTAL_WEB_PLATFORM_HEADERS}
       ${KRYSTAL_WEB_RENDERING_HEADERS}
+      ${KRYSTAL_WEB_SELECTIONAPI_HEADERS}
       ${KRYSTAL_WEB_STYLE_HEADERS}
       ${KRYSTAL_WEB_SVG_HEADERS}
       ${KRYSTAL_WEB_TEXT_HEADERS}
@@ -4274,6 +4294,7 @@ target_sources(Krystal.Web
     ${KRYSTAL_WEB_PAGE_SOURCES}
     ${KRYSTAL_WEB_PLATFORM_SOURCES}
     ${KRYSTAL_WEB_RENDERING_SOURCES}
+    ${KRYSTAL_WEB_SELECTIONAPI_SOURCES}
     ${KRYSTAL_WEB_STYLE_SOURCES}
     ${KRYSTAL_WEB_SVG_SOURCES}
     ${KRYSTAL_WEB_TEXT_SOURCES}

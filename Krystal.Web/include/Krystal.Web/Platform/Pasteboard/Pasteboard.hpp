@@ -28,6 +28,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
@@ -135,18 +136,16 @@ namespace krys::web
                             Ref<SharedBuffer> &&buffer) noexcept = 0;
   };
 
-  /// @brief A pasteboard: the system clipboard, read and written through the host's pasteboard strategy, or
-  /// the data of a drag.
+  /// @brief A pasteboard: the system clipboard, read and written through the host's `SystemClipboard`, or the
+  /// data of a drag.
   // FIXME: Writing images, colours and buffers, with images on the pasteboard; the smart paste type, with
-  // writing it; reading items by index, with the async clipboard API.
+  // writing it.
   class Pasteboard
   {
     KRYS_NON_COPY_MOVABLE(Pasteboard);
 
   private:
     Maybe<SelectionData> _selectionData;
-    utf8_string _name;
-    int64 _changeCount {0};
 
   public:
     enum SmartReplaceOption : bool
@@ -162,10 +161,8 @@ namespace krys::web
       MayContainFilePaths,
     };
 
+    /// @brief The system clipboard.
     Pasteboard() noexcept = default;
-
-    /// @brief The system clipboard named @p name.
-    explicit Pasteboard(utf8_stringview name) noexcept;
 
     /// @brief A pasteboard holding @p selectionData.
     explicit Pasteboard(SelectionData &&selectionData) noexcept;
@@ -240,13 +237,6 @@ namespace krys::web
     /// with.
     virtual void SetDragImage(DragImage, const PointI &hotSpot) noexcept;
 
-    KRYS_NODISCARD int64 ChangeCount() const noexcept;
-
-    KRYS_NODISCARD const utf8_string &Name() const noexcept
-    {
-      return _name;
-    }
-
     /// @brief The data of a pasteboard made from it.
     KRYS_NODISCARD const SelectionData &GetSelectionData() const noexcept
     {
@@ -256,5 +246,8 @@ namespace krys::web
 
     /// @brief The pasteboard's @p type as bytes, or null.
     KRYS_NODISCARD RefPtr<SharedBuffer> ReadBuffer(utf8_stringview type) noexcept;
+
+    /// @brief Removes the MIME @p types from the system clipboard, keeping the rest.
+    void RemoveTypes(Span<const utf8_string> types) noexcept;
   };
 }

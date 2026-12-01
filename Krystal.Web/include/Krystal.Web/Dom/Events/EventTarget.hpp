@@ -41,7 +41,7 @@ namespace krys::web::dom
 
 namespace krys::web
 {
-  /// @see https://dom.spec.whatwg.org/#eventtarget
+  /// @see https://dom.spec.whatwg.org/#interface-eventtarget
   class EventTarget : public RefCounted<EventTarget>, public CanMakeWeakPtr<EventTarget>
   {
     KRYS_TYPE_CAST_TRAITS_ACCESS();
@@ -75,21 +75,11 @@ namespace krys::web
     }
 
   public:
+    EventTarget() noexcept = default;
+
     virtual ~EventTarget() noexcept = default;
 
-    /// @brief Drops a reference; the last one calls `RemovedLastRef`.
-    void SubRef() const noexcept
-    {
-      if (SubRefBase())
-      {
-        const_cast<EventTarget *>(this)->RemovedLastRef();
-      }
-    }
-
 #pragma region EventTarget - https://dom.spec.whatwg.org/#eventtarget
-
-    /// @see https://dom.spec.whatwg.org/#dom-eventtarget-eventtarget
-    EventTarget() noexcept = default;
 
     /// @see https://dom.spec.whatwg.org/#dom-eventtarget-addeventlistener
     /// @note The target holds its listeners' callbacks: a callback that holds a reference to the target (or
@@ -100,12 +90,14 @@ namespace krys::web
     /// @brief Adds a listener that calls @p callback, owned by the returned handle: destroying the handle
     /// removes the listener, unless it was released to the target.
     /// @note Listeners released to their target can still be removed together by a signal in @p options.
+    /// @see https://dom.spec.whatwg.org/#dom-eventtarget-addeventlistener
     KRYS_NODISCARD EventListenerHandle
       AddEventListener(const DOMStringAtom &type, Func<void(Event &)> &&callback,
                        const AddEventListenerOptionsOrBool &options = false) noexcept;
 
     /// @brief Adds a listener that calls @p callback for the events of type @p type that are a @p TEvent (a
     /// `MouseEvent`, a `KeyboardEvent`), owned by the returned handle.
+    /// @see https://dom.spec.whatwg.org/#dom-eventtarget-addeventlistener
     template <typename TEvent>
     requires(DerivedFrom<TEvent, Event> && !SameType<TEvent, Event>)
     KRYS_NODISCARD EventListenerHandle
@@ -130,6 +122,17 @@ namespace krys::web
 
     /// @see https://dom.spec.whatwg.org/#dom-eventtarget-dispatchevent
     ExceptionOr<bool> DispatchEvent(Event &event) noexcept;
+
+#pragma endregion
+
+    /// @brief Drops a reference; the last one calls `RemovedLastRef`.
+    void SubRef() const noexcept
+    {
+      if (SubRefBase())
+      {
+        const_cast<EventTarget *>(this)->RemovedLastRef();
+      }
+    }
 
     /// @brief The value of the target's own event handler @p name; null if it's not set.
     /// @see https://html.spec.whatwg.org/multipage/webappapis.html#getting-the-current-value-of-the-event-handler
@@ -221,8 +224,6 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma endregion
-
 #pragma region Type Checks
 
     KRYS_NODISCARD bool IsNode() const noexcept
@@ -234,10 +235,6 @@ namespace krys::web
     {
       return _eventTargetFlags.contains(dom::EventTargetFlag::IsWindow);
     }
-
-#pragma endregion
-
-#pragma region EventTarget Flags
 
 #pragma endregion
   };

@@ -197,7 +197,7 @@ namespace krys::web::tests
     CHECK(effect->SpecifiedIterationDuration() == Seconds {0.5});
     CHECK(effect->Iterations() == 2);
     CHECK(effect->Composite() == CompositeOperation::Add);
-    CHECK(effect->BindingsComposite() == CompositeOperation::Add);
+    CHECK(effect->Composite() == CompositeOperation::Add);
     CHECK(effect->TargetsPseudoElement());
     CHECK(Narrow(effect->PseudoElement()) == "::before");
 

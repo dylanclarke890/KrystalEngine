@@ -1,6 +1,5 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLDivElement.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 
 namespace krys::web
@@ -10,12 +9,7 @@ namespace krys::web
   {
   }
 
-  HTMLDivElement::HTMLDivElement(Document &document, dom::NodeFlags nodeFlags) noexcept
-      : HTMLElement(document, html::HTMLElementInterface::Div, u8"div", {}, nodeFlags)
-  {
-  }
-
-#pragma region HTMLDivElement Obsolete members
+#pragma region HTMLDivElement (Obsolete methods)
 
   DOMString HTMLDivElement::Align() const noexcept
   {
@@ -29,14 +23,16 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
+  HTMLDivElement::HTMLDivElement(Document &document, dom::NodeFlags nodeFlags) noexcept
+      : HTMLElement(document, html::HTMLElementInterface::Div, u8"div", {}, nodeFlags)
+  {
+  }
 
   void HTMLDivElement::CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                               const DOMStringAtom &namespaceURI,
                                                               DOMStringView value,
                                                               css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -59,12 +55,10 @@ namespace krys::web
       }
       else
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, ToCSSOMString(value));
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, value);
       }
       return;
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

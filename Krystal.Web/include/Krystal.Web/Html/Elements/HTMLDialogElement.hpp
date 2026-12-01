@@ -29,9 +29,9 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Html/CloseWatcher/CloseWatcher.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Events/ToggleEventTask.hpp"
+#include "Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcher.hpp"
 
 namespace krys::web
 {
@@ -56,8 +56,7 @@ namespace krys::web
     DOMString _returnValue;
     /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#is-modal
     bool _isModal {false};
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/interactive-elements.html#enable-close-watcher-for-requestclose()
+    /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#enable-close-watcher-for-requestclose()
     bool _enableCloseWatcherForRequestClose {false};
     /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#request-close-return-value
     Maybe<DOMString> _requestCloseReturnValue;
@@ -110,6 +109,10 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#dom-dialog-close
     void Close(Maybe<DOMString> returnValue = null) noexcept;
 
+    /// @brief Asks the dialog to close (`cancel` can refuse), invoked by @p source.
+    /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#dialog-request-close
+    void RequestCloseTheDialog(Maybe<DOMString> returnValue, Element *source) noexcept;
+
     /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#dom-dialog-requestclose
     void RequestClose(Maybe<DOMString> returnValue = null) noexcept;
 
@@ -137,10 +140,6 @@ namespace krys::web
     /// @brief Closes the dialog, setting its return value to @p result if there's one, invoked by @p source.
     /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#close-the-dialog
     void CloseTheDialog(Maybe<DOMString> result, Element *source) noexcept;
-
-    /// @brief Asks the dialog to close (`cancel` can refuse), invoked by @p source.
-    /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#dialog-request-close
-    void RequestCloseTheDialog(Maybe<DOMString> returnValue, Element *source) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#dialog-focusing-steps
     void RunFocusingSteps() noexcept;

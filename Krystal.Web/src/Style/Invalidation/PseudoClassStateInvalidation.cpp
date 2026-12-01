@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Style/Invalidation/PseudoClassStateInvalidation.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include <initializer_list>
@@ -14,13 +14,12 @@ namespace krys::web::style
   {
     using PseudoClass = css::SelectorPseudoClass;
 
-    KRYS_NODISCARD bool IsHTMLElement(const Element &element, html::TagName tagName) noexcept
+    KRYS_NODISCARD bool IsHTMLElement(const Element &element, TagName tagName) noexcept
     {
       return Is<HTMLElement>(element) && element.TagQualifiedName().TagName() == tagName;
     }
 
-    KRYS_NODISCARD bool IsOneOf(const Element &element,
-                                std::initializer_list<html::TagName> tagNames) noexcept
+    KRYS_NODISCARD bool IsOneOf(const Element &element, std::initializer_list<TagName> tagNames) noexcept
     {
       return Is<HTMLElement>(element)
              && std::ranges::find(tagNames, element.TagQualifiedName().TagName()) != tagNames.end();
@@ -80,15 +79,16 @@ namespace krys::web::style
     {
       auto visitChildren = [&](this auto &self, ContainerNode &container) -> void
       {
-        for (auto *child = dom::TreeQueries::FirstElementChild(container); child;
-             child = dom::TreeQueries::NextElementSibling(*child))
+        for (auto *child = dom::TreeTraversal::FirstElementChild(container); child;
+             child = dom::TreeTraversal::NextElementSibling(*child))
         {
           if (stop(*child))
           {
             continue;
           }
           function(*child);
-          if (auto *shadowRoot = dom::TreeQueries::GetShadowRoot(*child); shadowRoot && crossShadowBoundaries)
+          if (auto *shadowRoot = dom::TreeTraversal::GetShadowRoot(*child);
+              shadowRoot && crossShadowBoundaries)
           {
             self(*shadowRoot);
           }
@@ -96,7 +96,7 @@ namespace krys::web::style
         }
       };
 
-      if (auto *shadowRoot = dom::TreeQueries::GetShadowRoot(element); shadowRoot && crossShadowBoundaries)
+      if (auto *shadowRoot = dom::TreeTraversal::GetShadowRoot(element); shadowRoot && crossShadowBoundaries)
       {
         visitChildren(*shadowRoot);
       }
@@ -181,7 +181,7 @@ namespace krys::web::style
     if (localName == u8"href")
     {
       bool isLinkElement =
-        IsOneOf(element, {html::TagName::a, html::TagName::area})
+        IsOneOf(element, {TagName::a, TagName::area})
         || (element.NamespaceURI().View() == infra::namespaces::SVG && element.LocalName().View() == u8"a");
       if (presenceChanged && isLinkElement)
       {
@@ -215,7 +215,7 @@ namespace krys::web::style
     auto tagName = element.TagQualifiedName().TagName();
     if (localName == u8"type")
     {
-      if (tagName == html::TagName::input)
+      if (tagName == TagName::input)
       {
         // Telephone inputs are left-to-right.
         InvalidateAnyValue(invalidations, element, PseudoClass::Dir);
@@ -231,13 +231,13 @@ namespace krys::web::style
       }
       switch (tagName)
       {
-        case html::TagName::option: InvalidateDisabledStates(invalidations, element); break;
-        case html::TagName::optgroup:
+        case TagName::option: InvalidateDisabledStates(invalidations, element); break;
+        case TagName::optgroup:
           InvalidateDisabledStates(invalidations, element);
-          for (auto *child = dom::TreeQueries::FirstElementChild(element); child;
-               child = dom::TreeQueries::NextElementSibling(*child))
+          for (auto *child = dom::TreeTraversal::FirstElementChild(element); child;
+               child = dom::TreeTraversal::NextElementSibling(*child))
           {
-            if (IsHTMLElement(*child, html::TagName::option))
+            if (IsHTMLElement(*child, TagName::option))
             {
               InvalidateDisabledStates(invalidations, *child);
             }

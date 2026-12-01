@@ -1,6 +1,5 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLTableCaptionElement.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 
 namespace krys::web
 {
@@ -9,7 +8,7 @@ namespace krys::web
   {
   }
 
-#pragma region HTMLTableCaptionElement Obsolete members
+#pragma region HTMLTableCaptionElement (Obsolete methods)
 
   DOMString HTMLTableCaptionElement::Align() const noexcept
   {
@@ -23,13 +22,10 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
-
   void HTMLTableCaptionElement::CollectPresentationalHintsForAttribute(
     const DOMStringAtom &localName, const DOMStringAtom &namespaceURI, DOMStringView value,
     css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -39,12 +35,10 @@ namespace krys::web
     {
       if (!value.empty())
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::CaptionSide, ToCSSOMString(value));
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::CaptionSide, value);
       }
       return;
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

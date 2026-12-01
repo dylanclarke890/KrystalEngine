@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Memory/WeakPtr.hpp"
-#include "Krystal.Web/Dom/Events/EventSender.hpp"
 #include "Krystal.Web/Dom/Types/USVString.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Loader/Cache/CachedCSSStyleSheet.hpp"
@@ -26,14 +25,9 @@ namespace krys::web::style
   class Scope;
 }
 
-namespace krys::web::html
-{
-  using LinkEventSender = dom::EventSender<HTMLLinkElement>;
-}
-
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/semantics.html#htmllinkelement
+  /// @see https://html.spec.whatwg.org/multipage/semantics.html#the-link-element
   class HTMLLinkElement : public HTMLElement, public CachedStyleSheetClient
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLLinkElement);
@@ -70,7 +64,6 @@ namespace krys::web
     PendingSheetType _pendingSheetType {PendingSheetType::Unknown};
     bool _loading {false};
     bool _createdByParser {false};
-    bool _loadedResource {false};
     bool _isRenderBlocking {false};
 
   public:
@@ -81,10 +74,10 @@ namespace krys::web
 #pragma region HTMLLinkElement - https://html.spec.whatwg.org/multipage/semantics.html#htmllinkelement
 
     /// @see https://html.spec.whatwg.org/multipage/semantics.html#dom-link-href
-    KRYS_NODISCARD dom::USVString Href() const noexcept;
+    KRYS_NODISCARD USVString Href() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/semantics.html#dom-link-href
-    void Href(dom::USVString value) noexcept;
+    void Href(USVString value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/semantics.html#dom-link-crossorigin
     KRYS_NODISCARD Maybe<DOMString> CrossOrigin() const noexcept;
@@ -137,10 +130,10 @@ namespace krys::web
     KRYS_NODISCARD DOMTokenList &Sizes() noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/semantics.html#dom-link-imagesrcset
-    KRYS_NODISCARD dom::USVString ImageSrcset() const noexcept;
+    KRYS_NODISCARD USVString ImageSrcset() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/semantics.html#dom-link-imagesrcset
-    void ImageSrcset(dom::USVString value) noexcept;
+    void ImageSrcset(USVString value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/semantics.html#dom-link-imagesizes
     KRYS_NODISCARD DOMString ImageSizes() const noexcept;
@@ -171,7 +164,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLLinkElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLLinkElement-partial
+#pragma region HTMLLinkElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLLinkElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-link-charset
     KRYS_NODISCARD DOMString Charset() const noexcept;
@@ -193,7 +186,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region LinkStyle - https://drafts.csswg.org/cssom/#the-linkstyle-interface
+#pragma region LinkStyle Mixin - https://drafts.csswg.org/cssom/#linkstyle
 
     /// @brief The associated CSS style sheet, if any.
     /// @see https://drafts.csswg.org/cssom/#dom-linkstyle-sheet
@@ -231,12 +224,6 @@ namespace krys::web
       return _relIsIcon;
     }
 
-    /// @brief Fires the `load` or `error` event that was waiting to be dispatched.
-    void DispatchPendingEvent(html::LinkEventSender *eventSender, const StringAtom &eventType) noexcept;
-
-    /// @brief Dispatches the `load` and `error` events waiting to be dispatched soon, of every link.
-    static void DispatchPendingLoadEvents() noexcept;
-
     void OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
                             Maybe<DOMStringView> value, const DOMStringAtom &namespaceURI) noexcept override;
 
@@ -267,7 +254,8 @@ namespace krys::web
     /// @brief Disables or enables the sheet from script, loading or holding up rendering as that changes.
     void SetDisabledState(bool disabled) noexcept;
 
-    /// @brief Records the link types of the `rel` attribute that Krystal.Web uses: stylesheet, alternate and icon.
+    /// @brief Records the link types of the `rel` attribute that Krystal.Web uses: stylesheet, alternate and
+    /// icon.
     void ParseRel(DOMStringView value) noexcept;
 
     /// @brief Tells the document its icons may have changed.

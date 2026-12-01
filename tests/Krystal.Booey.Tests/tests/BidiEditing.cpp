@@ -6,14 +6,15 @@
 #include "Krystal.Web/Css/Geometry/DOMRectList.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
-#include "Krystal.Web/Page/DOMSelection.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
+#include "Krystal.Web/SelectionApi/Selection.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -63,7 +64,7 @@ namespace krys::boo::tests
             return std::string(id->begin(), id->end()) + path;
           }
         }
-        path = "/" + std::to_string(current->ComputeNodeIndex()) + path;
+        path = "/" + std::to_string(web::dom::TreeQueries::Index(*current)) + path;
         current = current->ParentNode();
       }
       return "?" + path;

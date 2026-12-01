@@ -30,11 +30,11 @@
 #include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Events/UI/KeyboardEvent.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDialogElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFormElement.hpp"
 #include "Krystal.Web/Html/Events/CommandEvent.hpp"
 #include "Krystal.Web/Html/Window.hpp"
+#include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarThemeAdwaita.hpp"
 #include <algorithm>
@@ -295,6 +295,17 @@ namespace krys
           if (_pageView)
           {
             _pageView->SetFocused(_focused);
+          }
+          return true;
+        });
+
+      // The page fires `clipboardchange` as the system clipboard changes.
+      _context->Events->On<SystemClipboardChangeEvent>(
+        [&](const auto &)
+        {
+          if (_pageView)
+          {
+            _pageView->SystemClipboardChanged();
           }
           return true;
         });
@@ -758,8 +769,8 @@ namespace krys
     /// @brief The page view and the page it shows.
     void CreatePage() noexcept
     {
-      // Krystal.Web's work that can leave the main thread runs on the application's workers, its file reads as
-      // jobs that may block.
+      // Krystal.Web's work that can leave the main thread runs on the application's workers, its file reads
+      // as jobs that may block.
       web::PlatformStrategies::Singleton().SetWorkQueue(_context->Jobs.get());
       _fileLoader = CreateUnique<boo::FileLoaderStrategy>(_context->Jobs.get());
       web::PlatformStrategies::Singleton().SetLoaderStrategy(_fileLoader.get());
@@ -878,8 +889,8 @@ namespace krys
               static_cast<uint8>(rgb & 255u), alpha};
     }
 
-    /// @brief A line of text on a baseline, left to right, placed by advances (Krystal.Web shapes text; this is
-    /// just for labels until it draws the editor).
+    /// @brief A line of text on a baseline, left to right, placed by advances (Krystal.Web shapes text; this
+    /// is just for labels until it draws the editor).
     void DrawText(const char32_t *text, float x, float baseline, float size, const gfx::Paint2D &paint,
                   bool bold = false) noexcept
     {

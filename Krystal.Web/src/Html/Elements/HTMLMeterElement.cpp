@@ -6,7 +6,7 @@
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDivElement.hpp"
-#include "Krystal.Web/Html/Parser/ParserIdioms.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/ParserIdioms.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderMeter.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
@@ -30,38 +30,6 @@ namespace krys::web
     return meter;
   }
 
-  RenderPtr<RenderElement> HTMLMeterElement::CreateElementRenderer(RenderStyle &&style) noexcept
-  {
-    if (!RenderTheme::Singleton().SupportsMeter(style.UsedAppearance()))
-    {
-      return RenderElement::CreateFor(*this, krys::move(style));
-    }
-
-    return CreateRenderer<RenderMeter>(*this, krys::move(style));
-  }
-
-  bool HTMLMeterElement::ChildShouldCreateRenderer(const Node &child) const noexcept
-  {
-    return !Is<RenderMeter>(Renderer()) && HTMLElement::ChildShouldCreateRenderer(child);
-  }
-
-  void HTMLMeterElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                            Maybe<DOMStringView> value,
-                                            const DOMStringAtom &namespaceURI) noexcept
-  {
-    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI != null)
-    {
-      return;
-    }
-
-    if (localName == u8"value" || localName == u8"min" || localName == u8"max" || localName == u8"low"
-        || localName == u8"high" || localName == u8"optimum")
-    {
-      DidElementStateChange();
-    }
-  }
-
 #pragma region HTMLMeterElement
 
   namespace
@@ -77,6 +45,17 @@ namespace krys::web
     {
       html::Reflect<double>(element, krys::move(name), krys::move(value));
     }
+  }
+
+  double HTMLMeterElement::Value() const noexcept
+  {
+    double value = ParseAttribute(*this, u8"value", 0);
+    return std::min(std::max(value, Min()), Max());
+  }
+
+  void HTMLMeterElement::Value(double value) noexcept
+  {
+    SetDoubleAttribute(*this, u8"value", value);
   }
 
   double HTMLMeterElement::Min() const noexcept
@@ -97,17 +76,6 @@ namespace krys::web
   void HTMLMeterElement::Max(double value) noexcept
   {
     SetDoubleAttribute(*this, u8"max", value);
-  }
-
-  double HTMLMeterElement::Value() const noexcept
-  {
-    double value = ParseAttribute(*this, u8"value", 0);
-    return std::min(std::max(value, Min()), Max());
-  }
-
-  void HTMLMeterElement::Value(double value) noexcept
-  {
-    SetDoubleAttribute(*this, u8"value", value);
   }
 
   double HTMLMeterElement::Low() const noexcept
@@ -144,6 +112,19 @@ namespace krys::web
   }
 
 #pragma endregion
+
+  double HTMLMeterElement::ValueRatio() const noexcept
+  {
+    double min = Min();
+    double max = Max();
+    double value = Value();
+
+    if (max <= min)
+    {
+      return 0;
+    }
+    return (value - min) / (max - min);
+  }
 
   HTMLMeterElement::GaugeRegion HTMLMeterElement::GetGaugeRegion() const noexcept
   {
@@ -190,17 +171,36 @@ namespace krys::web
     return GaugeRegion::Suboptimal;
   }
 
-  double HTMLMeterElement::ValueRatio() const noexcept
+  bool HTMLMeterElement::ChildShouldCreateRenderer(const Node &child) const noexcept
   {
-    double min = Min();
-    double max = Max();
-    double value = Value();
+    return !Is<RenderMeter>(Renderer()) && HTMLElement::ChildShouldCreateRenderer(child);
+  }
 
-    if (max <= min)
+  void HTMLMeterElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                            Maybe<DOMStringView> value,
+                                            const DOMStringAtom &namespaceURI) noexcept
+  {
+    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI != null)
     {
-      return 0;
+      return;
     }
-    return (value - min) / (max - min);
+
+    if (localName == u8"value" || localName == u8"min" || localName == u8"max" || localName == u8"low"
+        || localName == u8"high" || localName == u8"optimum")
+    {
+      DidElementStateChange();
+    }
+  }
+
+  RenderPtr<RenderElement> HTMLMeterElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  {
+    if (!RenderTheme::Singleton().SupportsMeter(style.UsedAppearance()))
+    {
+      return RenderElement::CreateFor(*this, krys::move(style));
+    }
+
+    return CreateRenderer<RenderMeter>(*this, krys::move(style));
   }
 
   namespace

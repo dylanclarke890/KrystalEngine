@@ -19,7 +19,7 @@ namespace krys::web::tests
 
   namespace
   {
-    using Type = layout::InlineItem::Type;
+    using ItemType = layout::InlineItem::Type;
 
     /// @brief A text item's content, or the type of a non-text item.
     KRYS_NODISCARD utf8_string Describe(const layout::InlineItem &item) noexcept
@@ -30,16 +30,16 @@ namespace krys::web::tests
       }
       switch (item.GetType())
       {
-        case Type::HardLineBreak:        return u8"<br>";
-        case Type::SoftLineBreak:        return u8"<\\n>";
-        case Type::WordBreakOpportunity: return u8"<wbr>";
-        case Type::AtomicInlineBox:      return u8"<atomic>";
-        case Type::InlineBoxStart:       return u8"<start>";
-        case Type::InlineBoxEnd:         return u8"<end>";
-        case Type::Float:                return u8"<float>";
-        case Type::Block:                return u8"<block>";
-        case Type::Opaque:               return u8"<opaque>";
-        case Type::Text:                 break;
+        case ItemType::HardLineBreak:        return u8"<br>";
+        case ItemType::SoftLineBreak:        return u8"<\\n>";
+        case ItemType::WordBreakOpportunity: return u8"<wbr>";
+        case ItemType::AtomicInlineBox:      return u8"<atomic>";
+        case ItemType::InlineBoxStart:       return u8"<start>";
+        case ItemType::InlineBoxEnd:         return u8"<end>";
+        case ItemType::Float:                return u8"<float>";
+        case ItemType::Block:                return u8"<block>";
+        case ItemType::Opaque:               return u8"<opaque>";
+        case ItemType::Text:                 break;
       }
       return u8"?";
     }

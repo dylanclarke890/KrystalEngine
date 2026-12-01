@@ -6,11 +6,11 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Elements/HTMLAreaElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLImageElement.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
-#include "Krystal.Web/Input/EventHandler.hpp"
+#include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
@@ -232,7 +232,7 @@ namespace krys::web::html::tests
       List<Element *> order;
       for (int32 i = 0; i < 5; ++i)
       {
-        REQUIRE(FocusAlgorithms::SequentialNavigation(document, dom::FocusDirection::Forward));
+        REQUIRE(FocusAlgorithms::SequentialNavigation(document, html::FocusDirection::Forward));
         order.push_back(document.FocusedElement());
       }
       CHECK(order

@@ -187,13 +187,70 @@ namespace krys::web::html
     return TopTextBaseline;
   }
 
-  CanvasRenderingContext2DBase::CanvasRenderingContext2DBase(CanvasBase &canvas, Type type,
-                                                             CanvasRenderingContext2DSettings &&settings,
-                                                             bool usesCSSCompatibilityParseMode) noexcept
-      : CanvasRenderingContext(canvas, type), _stateStack(1),
-        _usesCSSCompatibilityParseMode(usesCSSCompatibilityParseMode), _settings(krys::move(settings))
+  enum class ImageSizeType : uint8
   {
-    krys_debug_assert(Is2d());
+    AfterDevicePixelRatio,
+    BeforeDevicePixelRatio,
+  };
+
+  KRYS_NODISCARD static LayoutSize
+    Size(CachedImage *cachedImage, RenderElement *renderer,
+         ImageSizeType sizeType = ImageSizeType::BeforeDevicePixelRatio) noexcept
+  {
+    if (!cachedImage)
+    {
+      return {};
+    }
+    LayoutSize size = cachedImage->ImageSizeForRenderer(renderer, 1.0f); // FIXME: Not sure about this.
+    if (auto *renderImage = DynamicDowncast<RenderImage>(renderer);
+        sizeType == ImageSizeType::AfterDevicePixelRatio && renderImage && cachedImage->GetImage()
+        && !cachedImage->GetImage()->HasRelativeWidth())
+    {
+      size.Scale(renderImage->ImageDevicePixelRatio());
+    }
+    return size;
+  }
+
+  DOMString CanvasRenderingContext2DBase::State::FontString() const noexcept
+  {
+    if (!Font.Realized())
+    {
+      return DOMString(DefaultFont);
+    }
+
+    StringBuilder serializedFont;
+    const auto &font = Font.GetFontDescription();
+
+    auto italic = font.FontStyleSlope() ? utf8_stringview {u8"italic "} : utf8_stringview {};
+    auto smallCaps = font.VariantCaps() == web::FontVariantCaps::Small ? utf8_stringview {u8"small-caps "}
+                                                                       : utf8_stringview {};
+    serializedFont.Append(italic, smallCaps);
+    auto weight = static_cast<int32>(static_cast<float>(font.Weight()));
+    if (weight == static_cast<int32>(static_cast<float>(BoldWeightValue())))
+    {
+      serializedFont.Append(u8"bold ");
+    }
+    else if (weight != static_cast<int32>(static_cast<float>(NormalWeightValue())))
+    {
+      serializedFont.Append(weight, u8" ");
+    }
+    serializedFont.Append(font.ComputedSize(), u8"px");
+
+    for (uint32 i = 0; i < font.FamilyCount(); ++i)
+    {
+      auto family = font.FamilyAt(i).View();
+      // The generic families' internal names serialise as their keywords.
+      constexpr utf8_stringview internalPrefix = u8"-internal-";
+      if (family.starts_with(internalPrefix))
+      {
+        family = family.substr(internalPrefix.size());
+      }
+
+      auto separator = i ? utf8_stringview {u8", "} : utf8_stringview {u8" "};
+      serializedFont.Append(separator, css::SerialiseFontFamily(CSSOMString(family)));
+    }
+
+    return krys::move(serializedFont).ToString();
   }
 
   void CanvasRenderingContext2DBase::UnwindStateStack() noexcept
@@ -226,139 +283,58 @@ namespace krys::web::html
 #endif
   }
 
-  bool CanvasRenderingContext2DBase::IsAccelerated() const noexcept
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-createlineargradient
+  ExceptionOr<Ref<CanvasGradient>>
+    CanvasRenderingContext2DBase::CreateLinearGradient(float x0, float y0, float x1, float y1) noexcept
   {
-    // The buffer's mode is the drawing context's.
-    if (!GetCanvasBase().HasCreatedImageBuffer())
+    // (The arguments are doubles, so a non-finite one is a TypeError.)
+    if (!std::isfinite(x0) || !std::isfinite(y0) || !std::isfinite(x1) || !std::isfinite(y1))
     {
-      return false;
-    }
-    auto *buffer = GetCanvasBase().Buffer();
-    return buffer && buffer->GetRenderingMode() == RenderingMode::Accelerated;
-  }
-
-  bool CanvasRenderingContext2DBase::IsSurfaceBufferTransparentBlack(SurfaceBuffer) const noexcept
-  {
-    // Before the first draw (or first access to the drawing buffer), the drawing buffer is transparent black.
-    // Currently the canvas does not support alpha == false.
-    return !GetCanvasBase().HasCreatedImageBuffer();
-  }
-
-  RefPtr<GraphicsLayerContentsDisplayDelegate>
-    CanvasRenderingContext2DBase::LayerContentsDisplayDelegate() noexcept
-  {
-    if (auto *buffer = GetCanvasBase().Buffer())
-    {
-      return buffer->LayerContentsDisplayDelegate();
-    }
-    return nullptr;
-  }
-
-  bool CanvasRenderingContext2DBase::HasDeferredOperations() const noexcept
-  {
-    // Any draw may linger in the backend until it's flushed, holding references to the images it draws,
-    // which a 2D context can change. Lingering draws aren't held forever: the context takes part in the
-    // canvas preparation phase after any change.
-    return _hasDeferredOperations;
-  }
-
-  void CanvasRenderingContext2DBase::FlushDeferredOperations() noexcept
-  {
-    _hasDeferredOperations = false;
-    if (auto *buffer = GetCanvasBase().Buffer())
-    {
-      std::ignore = buffer->FlushDrawingContextAsync();
-    }
-  }
-
-  bool CanvasRenderingContext2DBase::NeedsPreparationForDisplay() const noexcept
-  {
-    return IsAccelerated();
-  }
-
-  void CanvasRenderingContext2DBase::PrepareForDisplay() noexcept
-  {
-    if (auto *buffer = GetCanvasBase().Buffer())
-    {
-      buffer->PrepareForDisplay();
-    }
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#reset-the-rendering-context-to-its-default-state
-  void CanvasRenderingContext2DBase::Reset() noexcept
-  {
-    // 3. Clear the context's drawing state stack.
-    UnwindStateStack();
-
-    // 4. Reset everything that drawing state consists of to their initial values.
-    krys_debug_assert(_stateStack.size() == 1);
-    _stateStack.front() = State();
-
-    // 2. Empty the list of subpaths in context's current default path.
-    _path.Clear();
-    _hasInvertibleTransform = true;
-    _unrealizedSaveCount = 0;
-    _hasDeferredOperations = false;
-    ClearAccumulatedDirtyRect();
-    // 1. Clear canvas's bitmap to transparent black.
-    if (auto *c = ExistingDrawingContext())
-    {
-      GetCanvasBase().ResetGraphicsContextState();
-      c->ClearRect(RectF {{}, SizeF(GetCanvasBase().Size())});
-      // The canvas is cleared: it's drawn.
-      DidDrawEntireCanvas(DefaultDidDrawOptions() | DidDrawOption::PreserveCachedContents);
-    }
-    _cachedContents.emplace<CachedContentsTransparent>();
-  }
-
-  CanvasRenderingContext2DBase::State::State() noexcept
-      : StrokeStyle(Color::black), FillStyle(Color::black), ShadowColor(Color::transparentBlack),
-
-        TransformInverse(AffineTransform {}), FilterString(u8"none"), Filter(css::keywords::None {}),
-        LetterSpacing(u8"0px"), WordSpacing(u8"0px"), UnparsedFont(DefaultFont), Lang(u8"inherit")
-  {
-  }
-
-  CanvasLineCap CanvasRenderingContext2DBase::State::GetCanvasLineCap() const noexcept
-  {
-    return ToCanvasLineCap(LineCap);
-  }
-
-  CanvasLineJoin CanvasRenderingContext2DBase::State::GetCanvasLineJoin() const noexcept
-  {
-    return ToCanvasLineJoin(LineJoin);
-  }
-
-  CanvasTextAlign CanvasRenderingContext2DBase::State::GetCanvasTextAlign() const noexcept
-  {
-    return ToCanvasTextAlign(TextAlign);
-  }
-
-  CanvasTextBaseline CanvasRenderingContext2DBase::State::GetCanvasTextBaseline() const noexcept
-  {
-    return ToCanvasTextBaseline(TextBaseline);
-  }
-
-  DOMString CanvasRenderingContext2DBase::State::GlobalCompositeOperationString() const noexcept
-  {
-    const auto name = CompositeOperatorName(GlobalComposite, GlobalBlend);
-    return DOMString(name.begin(), name.end());
-  }
-
-  DOMString CanvasRenderingContext2DBase::State::ShadowColorString() const noexcept
-  {
-    return SerialisationForHTML(ShadowColor);
-  }
-
-  void CanvasRenderingContext2DBase::RealizeSaves() noexcept
-  {
-    if (_unrealizedSaveCount)
-    {
-      RealizeSavesLoop();
+      return Exception {ExceptionCode::TypeError};
     }
 
-    // There's no console, so saving more than the limit is ignored without a message.
+    return CanvasGradient::Create(PointF(x0, y0), PointF(x1, y1));
   }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-createradialgradient
+  ExceptionOr<Ref<CanvasGradient>> CanvasRenderingContext2DBase::CreateRadialGradient(float x0, float y0,
+                                                                                      float r0, float x1,
+                                                                                      float y1,
+                                                                                      float r1) noexcept
+  {
+    // (The arguments are doubles, so a non-finite one is a TypeError.)
+    if (!std::isfinite(x0) || !std::isfinite(y0) || !std::isfinite(r0) || !std::isfinite(x1)
+        || !std::isfinite(y1) || !std::isfinite(r1))
+    {
+      return Exception {ExceptionCode::TypeError};
+    }
+
+    // 1. If r0 or r1 are negative, then throw an "IndexSizeError" DOMException.
+    if (r0 < 0 || r1 < 0)
+    {
+      return Exception {ExceptionCode::IndexSizeError};
+    }
+
+    return CanvasGradient::Create(PointF(x0, y0), r0, PointF(x1, y1), r1);
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-createconicgradient
+  ExceptionOr<Ref<CanvasGradient>>
+    CanvasRenderingContext2DBase::CreateConicGradient(float angleInRadians, float x, float y) noexcept
+  {
+    // (The arguments are doubles, so a non-finite one is a TypeError.)
+    if (!std::isfinite(angleInRadians) || !std::isfinite(x) || !std::isfinite(y))
+    {
+      return Exception {ExceptionCode::TypeError};
+    }
+
+    // Angle starts from x-axis for consistency within canvas methods. See
+    // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-createconicgradient
+    angleInRadians = NormaliseAngleInRadians(angleInRadians) + piOverTwoFloat;
+    return CanvasGradient::Create(PointF(x, y), angleInRadians);
+  }
+
+#pragma region CanvasState Mixin
 
   void CanvasRenderingContext2DBase::RealizeSavesLoop() noexcept
   {
@@ -410,312 +386,53 @@ namespace krys::web::html
     c->Restore();
   }
 
-  void CanvasRenderingContext2DBase::SetStrokeColorImpl(Color &&color, DOMString unparsedColor) noexcept
+  KRYS_NODISCARD static LayoutSize
+    Size(HTMLImageElement &element, ImageSizeType sizeType = ImageSizeType::BeforeDevicePixelRatio) noexcept
   {
-    krys_debug_assert(color.IsValid());
-    if (GetState().StrokeStyle.GetColor() == color)
-    {
-      return;
-    }
-
-    RealizeSaves();
-    if (auto *c = EffectiveDrawingContext())
-    {
-      c->SetStrokeColor(color);
-    }
-    auto &state = ModifiableState();
-    state.StrokeStyle = krys::move(color);
-    state.UnparsedStrokeColor = krys::move(unparsedColor);
+    return Size(element.GetCachedImage(), element.Renderer(), sizeType);
   }
 
-  void CanvasRenderingContext2DBase::SetFillColorImpl(Color &&color, DOMString unparsedColor) noexcept
+  KRYS_NODISCARD static LayoutSize
+    Size(SVGImageElement &element, ImageSizeType sizeType = ImageSizeType::BeforeDevicePixelRatio) noexcept
   {
-    krys_debug_assert(color.IsValid());
-    if (GetState().FillStyle.GetColor() == color)
-    {
-      return;
-    }
-
-    RealizeSaves();
-    if (auto *c = EffectiveDrawingContext())
-    {
-      c->SetFillColor(color);
-    }
-    auto &state = ModifiableState();
-    state.FillStyle = krys::move(color);
-    state.UnparsedFillColor = krys::move(unparsedColor);
+    return Size(element.GetCachedImage(), element.Renderer(), sizeType);
   }
 
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-linewidth
-  void CanvasRenderingContext2DBase::SetLineWidth(double width) noexcept
+  KRYS_NODISCARD static SizeF Size(CanvasBase &canvas) noexcept
   {
-    // On setting, zero, negative, infinite, and NaN values must be ignored, leaving the value unchanged.
-    if (!(std::isfinite(width) && width > 0))
-    {
-      return;
-    }
-    if (GetState().LineWidth == width)
-    {
-      return;
-    }
-    RealizeSaves();
-    ModifiableState().LineWidth = width;
-    GraphicsContext *c = EffectiveDrawingContext();
-    if (!c)
-    {
-      return;
-    }
-    c->SetStrokeThickness(static_cast<float>(width));
+    return SizeF(canvas.Size());
   }
 
-  void CanvasRenderingContext2DBase::SetLineCap(CanvasLineCap canvasLineCap) noexcept
+  // https://html.spec.whatwg.org/multipage/canvas.html#reset-the-rendering-context-to-its-default-state
+  void CanvasRenderingContext2DBase::Reset() noexcept
   {
-    auto lineCap = FromCanvasLineCap(canvasLineCap);
-    if (GetState().LineCap == lineCap)
+    // 3. Clear the context's drawing state stack.
+    UnwindStateStack();
+
+    // 4. Reset everything that drawing state consists of to their initial values.
+    krys_debug_assert(_stateStack.size() == 1);
+    _stateStack.front() = State();
+
+    // 2. Empty the list of subpaths in context's current default path.
+    _path.Clear();
+    _hasInvertibleTransform = true;
+    _unrealizedSaveCount = 0;
+    _hasDeferredOperations = false;
+    ClearAccumulatedDirtyRect();
+    // 1. Clear canvas's bitmap to transparent black.
+    if (auto *c = ExistingDrawingContext())
     {
-      return;
+      GetCanvasBase().ResetGraphicsContextState();
+      c->ClearRect(RectF {{}, SizeF(GetCanvasBase().Size())});
+      // The canvas is cleared: it's drawn.
+      DidDrawEntireCanvas(DefaultDidDrawOptions() | DidDrawOption::PreserveCachedContents);
     }
-    RealizeSaves();
-    ModifiableState().LineCap = lineCap;
-    GraphicsContext *c = EffectiveDrawingContext();
-    if (!c)
-    {
-      return;
-    }
-    c->SetLineCap(lineCap);
+    _cachedContents.emplace<CachedContentsTransparent>();
   }
 
-  void CanvasRenderingContext2DBase::SetLineJoin(CanvasLineJoin canvasLineJoin) noexcept
-  {
-    auto lineJoin = FromCanvasLineJoin(canvasLineJoin);
-    if (GetState().LineJoin == lineJoin)
-    {
-      return;
-    }
-    RealizeSaves();
-    ModifiableState().LineJoin = lineJoin;
-    GraphicsContext *c = EffectiveDrawingContext();
-    if (!c)
-    {
-      return;
-    }
-    c->SetLineJoin(lineJoin);
-  }
+#pragma endregion
 
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-miterlimit
-  void CanvasRenderingContext2DBase::SetMiterLimit(double limit) noexcept
-  {
-    // On setting, zero, negative, infinite, and NaN values must be ignored, leaving the value unchanged.
-    if (!(std::isfinite(limit) && limit > 0))
-    {
-      return;
-    }
-    if (GetState().MiterLimit == limit)
-    {
-      return;
-    }
-    RealizeSaves();
-    ModifiableState().MiterLimit = limit;
-    GraphicsContext *c = EffectiveDrawingContext();
-    if (!c)
-    {
-      return;
-    }
-    c->SetMiterLimit(static_cast<float>(limit));
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-shadowoffsetx
-  // (On setting, infinite and NaN values are ignored.)
-  void CanvasRenderingContext2DBase::SetShadowOffsetX(float x) noexcept
-  {
-    if (!std::isfinite(x))
-    {
-      return;
-    }
-    if (GetState().ShadowOffset.Width() == x)
-    {
-      return;
-    }
-    RealizeSaves();
-    ModifiableState().ShadowOffset.SetWidth(x);
-    ApplyShadow();
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-shadowoffsety
-  // (On setting, infinite and NaN values are ignored.)
-  void CanvasRenderingContext2DBase::SetShadowOffsetY(float y) noexcept
-  {
-    if (!std::isfinite(y))
-    {
-      return;
-    }
-    if (GetState().ShadowOffset.Height() == y)
-    {
-      return;
-    }
-    RealizeSaves();
-    ModifiableState().ShadowOffset.SetHeight(y);
-    ApplyShadow();
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-shadowblur
-  // (On setting, negative, infinite and NaN values are ignored.)
-  void CanvasRenderingContext2DBase::SetShadowBlur(float blur) noexcept
-  {
-    if (!(std::isfinite(blur) && blur >= 0))
-    {
-      return;
-    }
-    if (GetState().ShadowBlur == blur)
-    {
-      return;
-    }
-    RealizeSaves();
-    ModifiableState().ShadowBlur = blur;
-    ApplyShadow();
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-shadowcolor
-  void CanvasRenderingContext2DBase::SetShadowColor(DOMStringView colorString) noexcept
-  {
-    // 1. Let context be this's canvas attribute's value, if that is an element; otherwise null.
-    // 2. Let parsedValue be the result of parsing the given value with context if non-null.
-    Color color = ParseColor(colorString, GetCanvasBase());
-
-    // 3. If parsedValue is failure, then return.
-    if (!color.IsValid())
-    {
-      return;
-    }
-    if (GetState().ShadowColor == color)
-    {
-      return;
-    }
-
-    // 4. Set this's shadow color to parsedValue.
-    RealizeSaves();
-    ModifiableState().ShadowColor = color;
-    ApplyShadow();
-  }
-
-  KRYS_NODISCARD static bool LineDashSequenceIsValid(const List<double> &dash) noexcept
-  {
-    for (const auto value : dash)
-    {
-      if (!std::isfinite(value) || value < 0)
-      {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-setlinedash
-  void CanvasRenderingContext2DBase::SetLineDash(const List<double> &dash) noexcept
-  {
-    // 1. If any value in segments is not finite (e.g. an Infinity or a NaN value), or if any value is
-    //    negative (less than zero), then return (without throwing an exception; user agents could show a
-    //    message on a developer console, as that would be helpful for debugging).
-    if (!LineDashSequenceIsValid(dash))
-    {
-      return;
-    }
-
-    // 3. Let the object's dash list be segments.
-    RealizeSaves();
-    ModifiableState().LineDash = dash;
-
-    // 2. If the number of elements in segments is odd, then let segments be the concatenation of two copies
-    //    of segments.
-    if (dash.size() % 2)
-    {
-      auto &lineDash = ModifiableState().LineDash;
-      lineDash.insert(lineDash.end(), dash.begin(), dash.end());
-    }
-
-    ApplyLineDash();
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-linedashoffset
-  // (On setting, infinite and NaN values are ignored.)
-  void CanvasRenderingContext2DBase::SetLineDashOffset(double offset) noexcept
-  {
-    if (!std::isfinite(offset) || GetState().LineDashOffset == offset)
-    {
-      return;
-    }
-
-    RealizeSaves();
-    ModifiableState().LineDashOffset = offset;
-    ApplyLineDash();
-  }
-
-  void CanvasRenderingContext2DBase::ApplyLineDash() const noexcept
-  {
-    GraphicsContext *c = EffectiveDrawingContext();
-    if (!c)
-    {
-      return;
-    }
-    DashArray convertedLineDash(GetState().LineDash.size());
-    for (size_t i = 0; i < GetState().LineDash.size(); ++i)
-    {
-      convertedLineDash[i] = static_cast<DashArrayElement>(GetState().LineDash[i]);
-    }
-    c->SetLineDash(convertedLineDash, static_cast<float>(GetState().LineDashOffset));
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-globalalpha
-  void CanvasRenderingContext2DBase::SetGlobalAlpha(double alpha) noexcept
-  {
-    // 1. If the given value is either infinite, NaN, or not in the range 0.0 to 1.0, then return.
-    if (!(alpha >= 0 && alpha <= 1))
-    {
-      return;
-    }
-
-    // 2. Otherwise, set this's global alpha to the given value.
-    if (GetState().GlobalAlpha == alpha)
-    {
-      return;
-    }
-    RealizeSaves();
-    ModifiableState().GlobalAlpha = alpha;
-    GraphicsContext *c = EffectiveDrawingContext();
-    if (!c)
-    {
-      return;
-    }
-    c->SetAlpha(static_cast<float>(alpha));
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-globalcompositeoperation
-  void CanvasRenderingContext2DBase::SetGlobalCompositeOperation(DOMStringView operation) noexcept
-  {
-    // 1. If the given value is not identical to any of the values that the <blend-mode> or the
-    //    <composite-mode> properties are defined to take, then return.
-    CompositeOperator op = CompositeOperator::SourceOver;
-    BlendMode blendMode = BlendMode::Normal;
-    if (!ParseCompositeAndBlendOperator(operation, op, blendMode))
-    {
-      return;
-    }
-
-    // 2. Otherwise, set this's current compositing and blending operator to the given value.
-    if ((GetState().GlobalComposite == op) && (GetState().GlobalBlend == blendMode))
-    {
-      return;
-    }
-    RealizeSaves();
-    ModifiableState().GlobalComposite = op;
-    ModifiableState().GlobalBlend = blendMode;
-    GraphicsContext *c = EffectiveDrawingContext();
-    if (!c)
-    {
-      return;
-    }
-    c->SetCompositeOperation(op, blendMode);
-  }
+#pragma region CanvasTransform Mixin
 
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-scale
   // (Like the other transforms, nothing while the transform can't be inverted.)
@@ -945,12 +662,542 @@ namespace krys::web::html
     UpdateStateTransform({});
   }
 
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-beginpath
-  // (Empties the list of subpaths in this's current default path.)
-  void CanvasRenderingContext2DBase::BeginPath() noexcept
+#pragma endregion
+
+#pragma region CanvasCompositing Mixin
+
+  void CanvasRenderingContext2DBase::ApplyLineDash() const noexcept
   {
-    _path.Clear();
+    GraphicsContext *c = EffectiveDrawingContext();
+    if (!c)
+    {
+      return;
+    }
+    DashArray convertedLineDash(GetState().LineDash.size());
+    for (size_t i = 0; i < GetState().LineDash.size(); ++i)
+    {
+      convertedLineDash[i] = static_cast<DashArrayElement>(GetState().LineDash[i]);
+    }
+    c->SetLineDash(convertedLineDash, static_cast<float>(GetState().LineDashOffset));
   }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-globalalpha
+  void CanvasRenderingContext2DBase::SetGlobalAlpha(double alpha) noexcept
+  {
+    // 1. If the given value is either infinite, NaN, or not in the range 0.0 to 1.0, then return.
+    if (!(alpha >= 0 && alpha <= 1))
+    {
+      return;
+    }
+
+    // 2. Otherwise, set this's global alpha to the given value.
+    if (GetState().GlobalAlpha == alpha)
+    {
+      return;
+    }
+    RealizeSaves();
+    ModifiableState().GlobalAlpha = alpha;
+    GraphicsContext *c = EffectiveDrawingContext();
+    if (!c)
+    {
+      return;
+    }
+    c->SetAlpha(static_cast<float>(alpha));
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-globalcompositeoperation
+  void CanvasRenderingContext2DBase::SetGlobalCompositeOperation(DOMStringView operation) noexcept
+  {
+    // 1. If the given value is not identical to any of the values that the <blend-mode> or the
+    //    <composite-mode> properties are defined to take, then return.
+    CompositeOperator op = CompositeOperator::SourceOver;
+    BlendMode blendMode = BlendMode::Normal;
+    if (!ParseCompositeAndBlendOperator(operation, op, blendMode))
+    {
+      return;
+    }
+
+    // 2. Otherwise, set this's current compositing and blending operator to the given value.
+    if ((GetState().GlobalComposite == op) && (GetState().GlobalBlend == blendMode))
+    {
+      return;
+    }
+    RealizeSaves();
+    ModifiableState().GlobalComposite = op;
+    ModifiableState().GlobalBlend = blendMode;
+    GraphicsContext *c = EffectiveDrawingContext();
+    if (!c)
+    {
+      return;
+    }
+    c->SetCompositeOperation(op, blendMode);
+  }
+
+#pragma endregion
+
+#pragma region CanvasImageSmoothing Mixin
+
+  KRYS_NODISCARD static InterpolationQuality
+    SmoothingToInterpolationQuality(ImageSmoothingQuality quality) noexcept
+  {
+    switch (quality)
+    {
+      case ImageSmoothingQuality::Low:    return InterpolationQuality::Low;
+      case ImageSmoothingQuality::Medium: return InterpolationQuality::Medium;
+      case ImageSmoothingQuality::High:   return InterpolationQuality::High;
+    }
+
+    krys_debug_assert(false);
+    return InterpolationQuality::Low;
+  }
+
+  void CanvasRenderingContext2DBase::SetImageSmoothingEnabled(bool enabled) noexcept
+  {
+    if (enabled == GetState().ImageSmoothingEnabled)
+    {
+      return;
+    }
+
+    RealizeSaves();
+    ModifiableState().ImageSmoothingEnabled = enabled;
+    auto *c = EffectiveDrawingContext();
+    if (c)
+    {
+      c->SetImageInterpolationQuality(enabled
+                                        ? SmoothingToInterpolationQuality(GetState().ImageSmoothingQuality)
+                                        : InterpolationQuality::DoNotInterpolate);
+    }
+  }
+
+  RectF CanvasRenderingContext2DBase::InflatedStrokeRect(const RectF &rect) const noexcept
+  {
+    // Fast approximation of the stroke's bounding rect.
+    // This yields a slightly oversized rect but is very fast
+    // compared to Path::strokeBoundingRect().
+    static const float root2 = std::numbers::sqrt2_v<float>;
+    auto delta = static_cast<float>(GetState().LineWidth / 2);
+    if (GetState().LineJoin == web::LineJoin::Miter)
+    {
+      delta *= static_cast<float>(GetState().MiterLimit);
+    }
+    else if (GetState().LineCap == web::LineCap::Square)
+    {
+      delta *= root2;
+    }
+    auto inflatedStrokeRect = rect;
+    inflatedStrokeRect.Inflate(delta);
+    return inflatedStrokeRect;
+  }
+
+  void CanvasRenderingContext2DBase::SetImageSmoothingQuality(ImageSmoothingQuality quality) noexcept
+  {
+    if (quality == GetState().ImageSmoothingQuality)
+    {
+      return;
+    }
+
+    RealizeSaves();
+    ModifiableState().ImageSmoothingQuality = quality;
+
+    if (!GetState().ImageSmoothingEnabled)
+    {
+      return;
+    }
+
+    if (auto *context = EffectiveDrawingContext())
+    {
+      context->SetImageInterpolationQuality(SmoothingToInterpolationQuality(quality));
+    }
+  }
+
+#pragma endregion
+
+#pragma region CanvasFillStrokeStyles Mixin
+
+  KRYS_NODISCARD static CanvasRenderingContext2DBase::StyleVariant
+    ToStyleVariant(const CanvasStyle &style) noexcept
+  {
+    return style.Visit([](const DOMString &string) -> CanvasRenderingContext2DBase::StyleVariant
+                       { return string; },
+                       [](const Ref<CanvasGradient> &gradient) -> CanvasRenderingContext2DBase::StyleVariant
+                       { return RefPtr<CanvasGradient>(gradient); },
+                       [](const Ref<CanvasPattern> &pattern) -> CanvasRenderingContext2DBase::StyleVariant
+                       { return RefPtr<CanvasPattern>(pattern); });
+  }
+
+  bool CanvasRenderingContext2DBase::RectContainsCanvas(const RectF &rect) const noexcept
+  {
+    QuadF quad(rect);
+    QuadF canvasQuad(
+      RectF(0, 0, static_cast<float>(GetCanvasBase().Width()), static_cast<float>(GetCanvasBase().Height())));
+    return GetState().Transform.MapQuad(quad).ContainsQuad(canvasQuad);
+  }
+
+  CanvasRenderingContext2DBase::StyleVariant CanvasRenderingContext2DBase::StrokeStyle() const noexcept
+  {
+    return ToStyleVariant(GetState().StrokeStyle);
+  }
+
+  // FIXME: The HTML spec currently doesn't define how <length> units should be resolved, so we only
+  // allow units where the resolution is straightforward. See https://github.com/whatwg/html/issues/10893.
+  KRYS_NODISCARD static bool UnitAllowedForSpacing(css::LengthUnit lengthUnit) noexcept
+  {
+    using enum css::LengthUnit;
+
+    switch (lengthUnit)
+    {
+      case Px:
+      case Cm:
+      case Mm:
+      case Q:
+      case In:
+      case Pt:
+      case Pc:
+      case Em:
+      case QuirkyEm:
+      case Ex:
+      case Cap:
+      case Ch:
+      case Ic:
+      case Rcap:
+      case Rch:
+      case Rem:
+      case Rex:
+      case Ric:      return true;
+
+      case Lh:
+      case Rlh:
+      case Vw:
+      case Vh:
+      case Vmin:
+      case Vmax:
+      case Vb:
+      case Vi:
+      case Svw:
+      case Svh:
+      case Svmin:
+      case Svmax:
+      case Svb:
+      case Svi:
+      case Lvw:
+      case Lvh:
+      case Lvmin:
+      case Lvmax:
+      case Lvb:
+      case Lvi:
+      case Dvw:
+      case Dvh:
+      case Dvmin:
+      case Dvmax:
+      case Dvb:
+      case Dvi:
+      case Cqw:
+      case Cqh:
+      case Cqi:
+      case Cqb:
+      case Cqmin:
+      case Cqmax:    return false;
+    }
+
+    krys_assert(false);
+    return false;
+  }
+
+  namespace
+  {
+    struct ParsedSpacing
+    {
+      DOMString Serialised;
+      double Pixels;
+    };
+  }
+
+  /// @brief @p spacing parsed as a CSS length and resolved against @p fontCascade; empty if it isn't one, or
+  /// has a unit spacing doesn't allow.
+  KRYS_NODISCARD static Maybe<ParsedSpacing> ParseSpacing(DOMStringView spacing, css::PropertyId property,
+                                                          const FontCascade &fontCascade) noexcept
+  {
+    css::InputStream inputStream {spacing};
+    css::Tokenizer tokenizer(inputStream);
+    std::ignore = tokenizer.PumpTokenizer();
+    auto tokenRange = tokenizer.Tokens();
+    tokenRange.DiscardWhitespace();
+
+    auto parserContext = css::ParserContext {css::ParserMode::HTMLStandard};
+    auto parserState = css::PropertyParserState {.Context = parserContext};
+
+    auto parsedValue = css::MetaConsumer<css::Length<>>::Consume(tokenRange, parserState);
+    if (!parsedValue)
+    {
+      return null;
+    }
+    tokenRange.DiscardWhitespace();
+    if (!tokenRange.IsAtEnd())
+    {
+      return null;
+    }
+    auto rawLength = parsedValue->GetRaw();
+    if (!rawLength)
+    {
+      return null;
+    }
+    if (!UnitAllowedForSpacing(rawLength->Unit))
+    {
+      return null;
+    }
+
+    double pixels =
+      style::ComputeUnzoomedNonCalcLengthDouble(rawLength->Value, rawLength->Unit, property, &fontCascade);
+
+    StringBuilder serialised;
+    css::Serialise(serialised, css::DefaultSerialisationContext(), *rawLength);
+    return ParsedSpacing {.Serialised = krys::move(serialised).ToString(), .Pixels = pixels};
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-strokestyle
+  void CanvasRenderingContext2DBase::SetStrokeStyle(DOMString colorString) noexcept
+  {
+    if (colorString == GetState().UnparsedStrokeColor)
+    {
+      return;
+    }
+
+    // 1. If the given value is a string, then:
+    // 1a. Let context be this's canvas attribute's value, if that is an element; otherwise null.
+    // 1b. Let parsedValue be the result of parsing the given value with context if non-null.
+    auto color = ParseColor(colorString, GetCanvasBase());
+
+    // 1c. If parsedValue is failure, then return.
+    if (!color.IsValid())
+    {
+      return;
+    }
+
+    // 1d. Set this's stroke style to parsedValue.
+    // 1e. Return.
+
+    SetStrokeColorImpl(krys::move(color), krys::move(colorString));
+  }
+
+  // 2. If the given value is a CanvasPattern object that is marked as not origin-clean, then set this's
+  //    origin-clean flag to false. (Skipped: patterns are always origin-clean.)
+  // 3. Set this's stroke style to the given value.
+  void CanvasRenderingContext2DBase::SetStrokeStyle(Ref<CanvasGradient> &&gradient) noexcept
+  {
+    RealizeSaves();
+    if (auto *c = EffectiveDrawingContext())
+    {
+      c->SetStrokeGradient(ShareRef(gradient->GetGradient()));
+    }
+    auto &state = ModifiableState();
+    state.StrokeStyle = krys::move(gradient);
+    state.UnparsedStrokeColor = {};
+  }
+
+  void CanvasRenderingContext2DBase::SetStrokeStyle(Ref<CanvasPattern> &&pattern) noexcept
+  {
+    RealizeSaves();
+    if (auto *c = EffectiveDrawingContext())
+    {
+      c->SetStrokePattern(ShareRef(pattern->GetPattern()));
+    }
+    auto &state = ModifiableState();
+    state.StrokeStyle = krys::move(pattern);
+    state.UnparsedStrokeColor = {};
+  }
+
+  CanvasRenderingContext2DBase::StyleVariant CanvasRenderingContext2DBase::FillStyle() const noexcept
+  {
+    return ToStyleVariant(GetState().FillStyle);
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fillstyle
+  void CanvasRenderingContext2DBase::SetFillStyle(DOMString colorString) noexcept
+  {
+    if (colorString == GetState().UnparsedFillColor)
+    {
+      return;
+    }
+
+    // 1. If the given value is a string, then:
+    // 1a. Let context be this's canvas attribute's value, if that is an element; otherwise null.
+    // 1b. Let parsedValue be the result of parsing the given value with context if non-null.
+    auto color = ParseColor(colorString, GetCanvasBase());
+
+    // 1c. If parsedValue is failure, then return.
+    if (!color.IsValid())
+    {
+      return;
+    }
+
+    // 1d. Set this's fill style to parsedValue.
+    // 1e. Return.
+
+    SetFillColorImpl(krys::move(color), krys::move(colorString));
+  }
+
+  // 2. If the given value is a CanvasPattern object that is marked as not origin-clean, then set this's
+  //    origin-clean flag to false. (Skipped: patterns are always origin-clean.)
+  // 3. Set this's fill style to the given value.
+  void CanvasRenderingContext2DBase::SetFillStyle(Ref<CanvasGradient> &&gradient) noexcept
+  {
+    RealizeSaves();
+    if (auto *c = EffectiveDrawingContext())
+    {
+      c->SetFillGradient(ShareRef(gradient->GetGradient()));
+    }
+    auto &state = ModifiableState();
+    state.FillStyle = krys::move(gradient);
+    state.UnparsedFillColor = {};
+  }
+
+  void CanvasRenderingContext2DBase::SetFillStyle(Ref<CanvasPattern> &&pattern) noexcept
+  {
+    RealizeSaves();
+    if (auto *c = EffectiveDrawingContext())
+    {
+      c->SetFillPattern(ShareRef(pattern->GetPattern()));
+    }
+    auto &state = ModifiableState();
+    state.FillStyle = krys::move(pattern);
+    state.UnparsedFillColor = {};
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-createpattern
+  ExceptionOr<RefPtr<CanvasPattern>>
+    CanvasRenderingContext2DBase::CreatePattern(CanvasImageSource image, DOMStringView repetition) noexcept
+  {
+    // 4. If repetition is the empty string, then set it to "repeat".
+    // 5. If repetition is not identical to one of "repeat", "repeat-x", "repeat-y", or "no-repeat", then
+    //    throw a "SyntaxError" DOMException.
+    // (Before steps 1 to 3, which check the usability of image.)
+    bool repeatX, repeatY;
+    if (!CanvasPattern::ParseRepetitionType(repetition, repeatX, repeatY))
+    {
+      return Exception {ExceptionCode::SyntaxError};
+    }
+
+    return SwitchOn(image, [&](auto &element) -> ExceptionOr<RefPtr<CanvasPattern>>
+                    { return this->CreatePattern(*element, repeatX, repeatY); });
+  }
+
+#pragma endregion
+
+#pragma region CanvasShadowStyles Mixin
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-shadowoffsetx
+  // (On setting, infinite and NaN values are ignored.)
+  void CanvasRenderingContext2DBase::SetShadowOffsetX(float x) noexcept
+  {
+    if (!std::isfinite(x))
+    {
+      return;
+    }
+    if (GetState().ShadowOffset.Width() == x)
+    {
+      return;
+    }
+    RealizeSaves();
+    ModifiableState().ShadowOffset.SetWidth(x);
+    ApplyShadow();
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-shadowoffsety
+  // (On setting, infinite and NaN values are ignored.)
+  void CanvasRenderingContext2DBase::SetShadowOffsetY(float y) noexcept
+  {
+    if (!std::isfinite(y))
+    {
+      return;
+    }
+    if (GetState().ShadowOffset.Height() == y)
+    {
+      return;
+    }
+    RealizeSaves();
+    ModifiableState().ShadowOffset.SetHeight(y);
+    ApplyShadow();
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-shadowblur
+  // (On setting, negative, infinite and NaN values are ignored.)
+  void CanvasRenderingContext2DBase::SetShadowBlur(float blur) noexcept
+  {
+    if (!(std::isfinite(blur) && blur >= 0))
+    {
+      return;
+    }
+    if (GetState().ShadowBlur == blur)
+    {
+      return;
+    }
+    RealizeSaves();
+    ModifiableState().ShadowBlur = blur;
+    ApplyShadow();
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-shadowcolor
+  void CanvasRenderingContext2DBase::SetShadowColor(DOMStringView colorString) noexcept
+  {
+    // 1. Let context be this's canvas attribute's value, if that is an element; otherwise null.
+    // 2. Let parsedValue be the result of parsing the given value with context if non-null.
+    Color color = ParseColor(colorString, GetCanvasBase());
+
+    // 3. If parsedValue is failure, then return.
+    if (!color.IsValid())
+    {
+      return;
+    }
+    if (GetState().ShadowColor == color)
+    {
+      return;
+    }
+
+    // 4. Set this's shadow color to parsedValue.
+    RealizeSaves();
+    ModifiableState().ShadowColor = color;
+    ApplyShadow();
+  }
+
+#pragma endregion
+
+#pragma region CanvasFilters Mixin
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-filter
+  void CanvasRenderingContext2DBase::SetFilterString(DOMStringView filterString) noexcept
+  {
+    if (GetState().FilterString == filterString)
+    {
+      return;
+    }
+
+    // ("" is unparseable, and leaves the current filter unchanged.)
+    if (filterString.empty())
+    {
+      return;
+    }
+
+    // 1. If the given value is "none", then set this's current filter to "none" and return.
+    // 2. Let parsedValue be the result of parsing the given values as a <filter-value-list>. If any
+    //    property-independent style sheet syntax like 'inherit' or 'initial' is present, then this parsing
+    //    must return failure.
+    auto filter = SetFilterStringWithoutUpdatingStyle(filterString);
+
+    // 3. If parsedValue is failure, then return.
+    if (!filter)
+    {
+      return;
+    }
+
+    // 4. Set this's current filter to the given value.
+    RealizeSaves();
+    ModifiableState().FilterString = DOMString(filterString);
+    ModifiableState().Filter = krys::move(*filter);
+  }
+
+#pragma endregion
+
+#pragma region CanvasRect Mixin
 
   KRYS_NODISCARD static bool ValidateRectForCanvas(double &x, double &y, double &width,
                                                    double &height) noexcept
@@ -980,6 +1227,150 @@ namespace krys::web::html
     return true;
   }
 
+  KRYS_NODISCARD static WindRule ToWindRule(CanvasFillRule rule) noexcept
+  {
+    return rule == CanvasFillRule::Nonzero ? WindRule::NonZero : WindRule::EvenOdd;
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#is-point-in-path-steps
+  bool CanvasRenderingContext2DBase::IsPointInPathInternal(const Path &path, double x, double y,
+                                                           CanvasFillRule windingRule) noexcept
+  {
+    // 1. If x or y are infinite or NaN, then return false.
+    if (!std::isfinite(x) || !std::isfinite(y))
+    {
+      return false;
+    }
+
+    // 2. If the point given by the x and y coordinates, when treated as coordinates in the canvas coordinate
+    //    space unaffected by the current transformation, is inside the intended path for path as determined
+    //    by the fill rule indicated by fillRule, then return true.
+    // 3. Return false.
+    // (The point is mapped into the path's space instead.)
+
+    if (!EffectiveDrawingContext())
+    {
+      return false;
+    }
+    if (!HasInvertibleTransform()) KRYS_UNLIKELY
+    {
+      return false;
+    }
+
+    const auto &state = GetState();
+    auto transformedPoint = state.Transform.Inverse()
+                              .value_or(AffineTransform {})
+                              .MapPoint(PointF(static_cast<float>(x), static_cast<float>(y)));
+    krys_debug_assert(std::isfinite(transformedPoint.X()) && std::isfinite(transformedPoint.Y()));
+
+    return path.Contains(transformedPoint, ToWindRule(windingRule));
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#is-point-in-stroke-steps
+  bool CanvasRenderingContext2DBase::IsPointInStrokeInternal(const Path &path, double x, double y) noexcept
+  {
+    // 1. If x or y are infinite or NaN, then return false.
+    if (!std::isfinite(x) || !std::isfinite(y))
+    {
+      return false;
+    }
+
+    // 2. If the point given by the x and y coordinates, when treated as coordinates in the canvas coordinate
+    //    space unaffected by the current transformation, is inside the path that results from tracing the
+    //    intended path for path, using the nonzero winding rule, and using the CanvasPathDrawingStyles
+    //    interface's line styles, then return true.
+    // 3. Return false.
+
+    if (!EffectiveDrawingContext())
+    {
+      return false;
+    }
+    if (!HasInvertibleTransform()) KRYS_UNLIKELY
+    {
+      return false;
+    }
+
+    const auto &state = GetState();
+    auto transformedPoint = state.Transform.Inverse()
+                              .value_or(AffineTransform {})
+                              .MapPoint(PointF(static_cast<float>(x), static_cast<float>(y)));
+    krys_debug_assert(std::isfinite(transformedPoint.X()) && std::isfinite(transformedPoint.Y()));
+
+    return path.StrokeContains(transformedPoint,
+                               [&state](GraphicsContext &context)
+                               {
+                                 context.SetStrokeThickness(static_cast<float>(state.LineWidth));
+                                 context.SetLineCap(state.LineCap);
+                                 context.SetLineJoin(state.LineJoin);
+                                 context.SetMiterLimit(static_cast<float>(state.MiterLimit));
+                                 const auto &lineDash = state.LineDash;
+                                 DashArray convertedLineDash(lineDash.size());
+                                 for (size_t i = 0; i < lineDash.size(); ++i)
+                                 {
+                                   convertedLineDash[i] = static_cast<DashArrayElement>(lineDash[i]);
+                                 }
+                                 context.SetLineDash(convertedLineDash,
+                                                     static_cast<float>(state.LineDashOffset));
+                               });
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-clearrect
+  void CanvasRenderingContext2DBase::ClearRect(double x, double y, double width, double height) noexcept
+  {
+    // 1. If any of the arguments are infinite or NaN, then return.
+    // (Nor when both the width and height are zero, which clears nothing.)
+    if (!ValidateRectForCanvas(x, y, width, height))
+    {
+      return;
+    }
+    auto *context = EffectiveDrawingContext();
+    if (!context)
+    {
+      return;
+    }
+    if (!HasInvertibleTransform()) KRYS_UNLIKELY
+    {
+      return;
+    }
+    RectF rect(static_cast<float>(x), static_cast<float>(y), static_cast<float>(width),
+               static_cast<float>(height));
+
+    bool saved = false;
+    if (ShouldDrawShadows())
+    {
+      context->Save();
+      saved = true;
+      context->SetDropShadow({SizeF(), 0, Color::transparentBlack, ShadowRadiusMode::Legacy});
+    }
+    if (GetState().GlobalAlpha != 1)
+    {
+      if (!saved)
+      {
+        context->Save();
+        saved = true;
+      }
+      context->SetAlpha(1);
+    }
+    if (GetState().GlobalComposite != CompositeOperator::SourceOver)
+    {
+      if (!saved)
+      {
+        context->Save();
+        saved = true;
+      }
+      context->SetCompositeOperation(CompositeOperator::SourceOver);
+    }
+    // 2. Let pixels be the set of pixels in the specified rectangle that also intersect the current clipping
+    //    region.
+    // 3. Clear the pixels in pixels to a transparent black, erasing any previous image.
+    context->ClearRect(rect);
+    if (saved)
+    {
+      context->Restore();
+    }
+    DidDraw(rect, DefaultDidDrawOptionsWithoutPostProcessing());
+  }
+
   KRYS_NODISCARD static bool IsFullCanvasCompositeMode(CompositeOperator op) noexcept
   {
     // See 4.8.11.1.3 Compositing
@@ -989,9 +1380,152 @@ namespace krys::web::html
            || op == CompositeOperator::DestinationIn || op == CompositeOperator::DestinationAtop;
   }
 
-  KRYS_NODISCARD static WindRule ToWindRule(CanvasFillRule rule) noexcept
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fillrect
+  void CanvasRenderingContext2DBase::FillRect(double x, double y, double width, double height) noexcept
   {
-    return rule == CanvasFillRule::Nonzero ? WindRule::NonZero : WindRule::EvenOdd;
+    // 1. If any of the arguments are infinite or NaN, then return.
+    // 2. If either w or h are zero, then return.
+    if (!width || !height || !ValidateRectForCanvas(x, y, width, height))
+    {
+      return;
+    }
+
+    // 3. Paint the specified rectangular area using this's fill style.
+
+    RectF rect(static_cast<float>(x), static_cast<float>(y), static_cast<float>(width),
+               static_cast<float>(height));
+
+    auto targetSwitcher = CanvasFilterContextSwitcher::Create(*this, rect);
+
+    auto *c = EffectiveDrawingContext();
+    if (!c)
+    {
+      return;
+    }
+    if (!HasInvertibleTransform()) KRYS_UNLIKELY
+    {
+      return;
+    }
+
+    // from the HTML5 Canvas spec:
+    // If x0 = x1 and y0 = y1, then the linear gradient must paint nothing
+    // If x0 = x1 and y0 = y1 and r0 = r1, then the radial gradient must paint nothing
+    auto *gradient = c->FillGradient();
+    if (gradient && gradient->IsZeroSize())
+    {
+      return;
+    }
+
+    bool repaintEntireCanvas = false;
+    if (RectContainsCanvas(rect))
+    {
+      const bool needsCompositeLayer =
+        ShouldDrawShadows() && IsFullCanvasCompositeMode(GetState().GlobalComposite);
+      if (needsCompositeLayer)
+      {
+        BeginCompositeLayer();
+      }
+      c->FillRect(rect);
+      if (needsCompositeLayer)
+      {
+        EndCompositeLayer();
+      }
+      repaintEntireCanvas = true;
+    }
+    else if (IsFullCanvasCompositeMode(GetState().GlobalComposite))
+    {
+      BeginCompositeLayer();
+      c->FillRect(rect);
+      EndCompositeLayer();
+      repaintEntireCanvas = true;
+    }
+    else if (GetState().GlobalComposite == CompositeOperator::Copy)
+    {
+      ClearCanvas();
+      c->FillRect(rect);
+      repaintEntireCanvas = true;
+    }
+    else
+    {
+      c->FillRect(rect);
+    }
+
+    DidDraw(repaintEntireCanvas, targetSwitcher ? targetSwitcher->ExpandedBounds() : rect);
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-strokerect
+  void CanvasRenderingContext2DBase::StrokeRect(double x, double y, double width, double height) noexcept
+  {
+    // 1. If any of the arguments are infinite or NaN, then return.
+    // (Nor when both the width and height are zero, whose path traces to nothing.)
+    if (!ValidateRectForCanvas(x, y, width, height))
+    {
+      return;
+    }
+
+    // 2. Take the result of tracing the path described below, using the CanvasPathDrawingStyles interface's
+    //    line styles, and fill it with this's stroke style.
+
+    RectF rect(static_cast<float>(x), static_cast<float>(y), static_cast<float>(width),
+               static_cast<float>(height));
+    RectF inflatedStrokeRect = rect;
+    inflatedStrokeRect.Inflate(static_cast<float>(GetState().LineWidth / 2));
+
+    auto targetSwitcher = CanvasFilterContextSwitcher::Create(*this, inflatedStrokeRect);
+
+    auto *c = EffectiveDrawingContext();
+    if (!c)
+    {
+      return;
+    }
+    if (!HasInvertibleTransform()) KRYS_UNLIKELY
+    {
+      return;
+    }
+    if (!(GetState().LineWidth >= 0))
+    {
+      return;
+    }
+
+    // If gradient size is zero, then paint nothing.
+    auto *gradient = c->StrokeGradient();
+    if (gradient && gradient->IsZeroSize())
+    {
+      return;
+    }
+
+    const auto lineWidth = static_cast<float>(GetState().LineWidth);
+    bool repaintEntireCanvas = false;
+    if (IsFullCanvasCompositeMode(GetState().GlobalComposite))
+    {
+      BeginCompositeLayer();
+      c->StrokeRect(rect, lineWidth);
+      EndCompositeLayer();
+      repaintEntireCanvas = true;
+    }
+    else if (GetState().GlobalComposite == CompositeOperator::Copy)
+    {
+      ClearCanvas();
+      c->StrokeRect(rect, lineWidth);
+      repaintEntireCanvas = true;
+    }
+    else
+    {
+      c->StrokeRect(rect, lineWidth);
+    }
+
+    DidDraw(repaintEntireCanvas, targetSwitcher ? targetSwitcher->ExpandedBounds() : inflatedStrokeRect);
+  }
+
+#pragma endregion
+
+#pragma region CanvasDrawPath Mixin
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-beginpath
+  // (Empties the list of subpaths in this's current default path.)
+  void CanvasRenderingContext2DBase::BeginPath() noexcept
+  {
+    _path.Clear();
   }
 
   void CanvasRenderingContext2DBase::Fill(CanvasFillRule windingRule) noexcept
@@ -999,24 +1533,24 @@ namespace krys::web::html
     FillInternal(_path, windingRule);
   }
 
-  void CanvasRenderingContext2DBase::Stroke() noexcept
-  {
-    StrokeInternal(_path);
-  }
-
-  void CanvasRenderingContext2DBase::Clip(CanvasFillRule windingRule) noexcept
-  {
-    ClipInternal(_path, windingRule);
-  }
-
   void CanvasRenderingContext2DBase::Fill(const Path2D &path, CanvasFillRule windingRule) noexcept
   {
     FillInternal(path.GetPath(), windingRule);
   }
 
+  void CanvasRenderingContext2DBase::Stroke() noexcept
+  {
+    StrokeInternal(_path);
+  }
+
   void CanvasRenderingContext2DBase::Stroke(const Path2D &path) noexcept
   {
     StrokeInternal(path.GetPath());
+  }
+
+  void CanvasRenderingContext2DBase::Clip(CanvasFillRule windingRule) noexcept
+  {
+    ClipInternal(_path, windingRule);
   }
 
   void CanvasRenderingContext2DBase::Clip(const Path2D &path, CanvasFillRule windingRule) noexcept
@@ -1181,15 +1715,15 @@ namespace krys::web::html
     return IsPointInPathInternal(_path, x, y, windingRule);
   }
 
-  bool CanvasRenderingContext2DBase::IsPointInStroke(double x, double y) noexcept
-  {
-    return IsPointInStrokeInternal(_path, x, y);
-  }
-
   bool CanvasRenderingContext2DBase::IsPointInPath(const Path2D &path, double x, double y,
                                                    CanvasFillRule windingRule) noexcept
   {
     return IsPointInPathInternal(path.GetPath(), x, y, windingRule);
+  }
+
+  bool CanvasRenderingContext2DBase::IsPointInStroke(double x, double y) noexcept
+  {
+    return IsPointInStrokeInternal(_path, x, y);
   }
 
   bool CanvasRenderingContext2DBase::IsPointInStroke(const Path2D &path, double x, double y) noexcept
@@ -1197,540 +1731,15 @@ namespace krys::web::html
     return IsPointInStrokeInternal(path.GetPath(), x, y);
   }
 
-  // https://html.spec.whatwg.org/multipage/canvas.html#is-point-in-path-steps
-  bool CanvasRenderingContext2DBase::IsPointInPathInternal(const Path &path, double x, double y,
-                                                           CanvasFillRule windingRule) noexcept
+#pragma endregion
+
+#pragma region CanvasDrawImage Mixin
+
+  KRYS_NODISCARD static bool AreDrawImageRectsFinite(const RectF &srcRect, const RectF &dstRect) noexcept
   {
-    // 1. If x or y are infinite or NaN, then return false.
-    if (!std::isfinite(x) || !std::isfinite(y))
-    {
-      return false;
-    }
-
-    // 2. If the point given by the x and y coordinates, when treated as coordinates in the canvas coordinate
-    //    space unaffected by the current transformation, is inside the intended path for path as determined
-    //    by the fill rule indicated by fillRule, then return true.
-    // 3. Return false.
-    // (The point is mapped into the path's space instead.)
-
-    if (!EffectiveDrawingContext())
-    {
-      return false;
-    }
-    if (!HasInvertibleTransform()) KRYS_UNLIKELY
-    {
-      return false;
-    }
-
-    const auto &state = GetState();
-    auto transformedPoint = state.Transform.Inverse()
-                              .value_or(AffineTransform {})
-                              .MapPoint(PointF(static_cast<float>(x), static_cast<float>(y)));
-    krys_debug_assert(std::isfinite(transformedPoint.X()) && std::isfinite(transformedPoint.Y()));
-
-    return path.Contains(transformedPoint, ToWindRule(windingRule));
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#is-point-in-stroke-steps
-  bool CanvasRenderingContext2DBase::IsPointInStrokeInternal(const Path &path, double x, double y) noexcept
-  {
-    // 1. If x or y are infinite or NaN, then return false.
-    if (!std::isfinite(x) || !std::isfinite(y))
-    {
-      return false;
-    }
-
-    // 2. If the point given by the x and y coordinates, when treated as coordinates in the canvas coordinate
-    //    space unaffected by the current transformation, is inside the path that results from tracing the
-    //    intended path for path, using the nonzero winding rule, and using the CanvasPathDrawingStyles
-    //    interface's line styles, then return true.
-    // 3. Return false.
-
-    if (!EffectiveDrawingContext())
-    {
-      return false;
-    }
-    if (!HasInvertibleTransform()) KRYS_UNLIKELY
-    {
-      return false;
-    }
-
-    const auto &state = GetState();
-    auto transformedPoint = state.Transform.Inverse()
-                              .value_or(AffineTransform {})
-                              .MapPoint(PointF(static_cast<float>(x), static_cast<float>(y)));
-    krys_debug_assert(std::isfinite(transformedPoint.X()) && std::isfinite(transformedPoint.Y()));
-
-    return path.StrokeContains(transformedPoint,
-                               [&state](GraphicsContext &context)
-                               {
-                                 context.SetStrokeThickness(static_cast<float>(state.LineWidth));
-                                 context.SetLineCap(state.LineCap);
-                                 context.SetLineJoin(state.LineJoin);
-                                 context.SetMiterLimit(static_cast<float>(state.MiterLimit));
-                                 const auto &lineDash = state.LineDash;
-                                 DashArray convertedLineDash(lineDash.size());
-                                 for (size_t i = 0; i < lineDash.size(); ++i)
-                                 {
-                                   convertedLineDash[i] = static_cast<DashArrayElement>(lineDash[i]);
-                                 }
-                                 context.SetLineDash(convertedLineDash,
-                                                     static_cast<float>(state.LineDashOffset));
-                               });
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-clearrect
-  void CanvasRenderingContext2DBase::ClearRect(double x, double y, double width, double height) noexcept
-  {
-    // 1. If any of the arguments are infinite or NaN, then return.
-    // (Nor when both the width and height are zero, which clears nothing.)
-    if (!ValidateRectForCanvas(x, y, width, height))
-    {
-      return;
-    }
-    auto *context = EffectiveDrawingContext();
-    if (!context)
-    {
-      return;
-    }
-    if (!HasInvertibleTransform()) KRYS_UNLIKELY
-    {
-      return;
-    }
-    RectF rect(static_cast<float>(x), static_cast<float>(y), static_cast<float>(width),
-               static_cast<float>(height));
-
-    bool saved = false;
-    if (ShouldDrawShadows())
-    {
-      context->Save();
-      saved = true;
-      context->SetDropShadow({SizeF(), 0, Color::transparentBlack, ShadowRadiusMode::Legacy});
-    }
-    if (GetState().GlobalAlpha != 1)
-    {
-      if (!saved)
-      {
-        context->Save();
-        saved = true;
-      }
-      context->SetAlpha(1);
-    }
-    if (GetState().GlobalComposite != CompositeOperator::SourceOver)
-    {
-      if (!saved)
-      {
-        context->Save();
-        saved = true;
-      }
-      context->SetCompositeOperation(CompositeOperator::SourceOver);
-    }
-    // 2. Let pixels be the set of pixels in the specified rectangle that also intersect the current clipping
-    //    region.
-    // 3. Clear the pixels in pixels to a transparent black, erasing any previous image.
-    context->ClearRect(rect);
-    if (saved)
-    {
-      context->Restore();
-    }
-    DidDraw(rect, DefaultDidDrawOptionsWithoutPostProcessing());
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fillrect
-  void CanvasRenderingContext2DBase::FillRect(double x, double y, double width, double height) noexcept
-  {
-    // 1. If any of the arguments are infinite or NaN, then return.
-    // 2. If either w or h are zero, then return.
-    if (!width || !height || !ValidateRectForCanvas(x, y, width, height))
-    {
-      return;
-    }
-
-    // 3. Paint the specified rectangular area using this's fill style.
-
-    RectF rect(static_cast<float>(x), static_cast<float>(y), static_cast<float>(width),
-               static_cast<float>(height));
-
-    auto targetSwitcher = CanvasFilterContextSwitcher::Create(*this, rect);
-
-    auto *c = EffectiveDrawingContext();
-    if (!c)
-    {
-      return;
-    }
-    if (!HasInvertibleTransform()) KRYS_UNLIKELY
-    {
-      return;
-    }
-
-    // from the HTML5 Canvas spec:
-    // If x0 = x1 and y0 = y1, then the linear gradient must paint nothing
-    // If x0 = x1 and y0 = y1 and r0 = r1, then the radial gradient must paint nothing
-    auto *gradient = c->FillGradient();
-    if (gradient && gradient->IsZeroSize())
-    {
-      return;
-    }
-
-    bool repaintEntireCanvas = false;
-    if (RectContainsCanvas(rect))
-    {
-      const bool needsCompositeLayer =
-        ShouldDrawShadows() && IsFullCanvasCompositeMode(GetState().GlobalComposite);
-      if (needsCompositeLayer)
-      {
-        BeginCompositeLayer();
-      }
-      c->FillRect(rect);
-      if (needsCompositeLayer)
-      {
-        EndCompositeLayer();
-      }
-      repaintEntireCanvas = true;
-    }
-    else if (IsFullCanvasCompositeMode(GetState().GlobalComposite))
-    {
-      BeginCompositeLayer();
-      c->FillRect(rect);
-      EndCompositeLayer();
-      repaintEntireCanvas = true;
-    }
-    else if (GetState().GlobalComposite == CompositeOperator::Copy)
-    {
-      ClearCanvas();
-      c->FillRect(rect);
-      repaintEntireCanvas = true;
-    }
-    else
-    {
-      c->FillRect(rect);
-    }
-
-    DidDraw(repaintEntireCanvas, targetSwitcher ? targetSwitcher->ExpandedBounds() : rect);
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-strokerect
-  void CanvasRenderingContext2DBase::StrokeRect(double x, double y, double width, double height) noexcept
-  {
-    // 1. If any of the arguments are infinite or NaN, then return.
-    // (Nor when both the width and height are zero, whose path traces to nothing.)
-    if (!ValidateRectForCanvas(x, y, width, height))
-    {
-      return;
-    }
-
-    // 2. Take the result of tracing the path described below, using the CanvasPathDrawingStyles interface's
-    //    line styles, and fill it with this's stroke style.
-
-    RectF rect(static_cast<float>(x), static_cast<float>(y), static_cast<float>(width),
-               static_cast<float>(height));
-    RectF inflatedStrokeRect = rect;
-    inflatedStrokeRect.Inflate(static_cast<float>(GetState().LineWidth / 2));
-
-    auto targetSwitcher = CanvasFilterContextSwitcher::Create(*this, inflatedStrokeRect);
-
-    auto *c = EffectiveDrawingContext();
-    if (!c)
-    {
-      return;
-    }
-    if (!HasInvertibleTransform()) KRYS_UNLIKELY
-    {
-      return;
-    }
-    if (!(GetState().LineWidth >= 0))
-    {
-      return;
-    }
-
-    // If gradient size is zero, then paint nothing.
-    auto *gradient = c->StrokeGradient();
-    if (gradient && gradient->IsZeroSize())
-    {
-      return;
-    }
-
-    const auto lineWidth = static_cast<float>(GetState().LineWidth);
-    bool repaintEntireCanvas = false;
-    if (IsFullCanvasCompositeMode(GetState().GlobalComposite))
-    {
-      BeginCompositeLayer();
-      c->StrokeRect(rect, lineWidth);
-      EndCompositeLayer();
-      repaintEntireCanvas = true;
-    }
-    else if (GetState().GlobalComposite == CompositeOperator::Copy)
-    {
-      ClearCanvas();
-      c->StrokeRect(rect, lineWidth);
-      repaintEntireCanvas = true;
-    }
-    else
-    {
-      c->StrokeRect(rect, lineWidth);
-    }
-
-    DidDraw(repaintEntireCanvas, targetSwitcher ? targetSwitcher->ExpandedBounds() : inflatedStrokeRect);
-  }
-
-  void CanvasRenderingContext2DBase::SetShadow(const SizeF &offset, float blur, const Color &color) noexcept
-  {
-    if (GetState().ShadowOffset == offset && GetState().ShadowBlur == blur && GetState().ShadowColor == color)
-    {
-      return;
-    }
-    bool wasDrawingShadows = ShouldDrawShadows();
-    RealizeSaves();
-    ModifiableState().ShadowOffset = offset;
-    ModifiableState().ShadowBlur = blur;
-    ModifiableState().ShadowColor = color;
-    if (!wasDrawingShadows && !ShouldDrawShadows())
-    {
-      return;
-    }
-    ApplyShadow();
-  }
-
-  void CanvasRenderingContext2DBase::ApplyShadow() noexcept
-  {
-    auto *c = EffectiveDrawingContext();
-    if (!c)
-    {
-      return;
-    }
-
-    if (ShouldDrawShadows())
-    {
-      auto shadowOffset = c->PlatformShadowOffset(GetState().ShadowOffset);
-      c->SetDropShadow(
-        {shadowOffset, GetState().ShadowBlur, GetState().ShadowColor, ShadowRadiusMode::Legacy});
-    }
-    else
-    {
-      c->SetDropShadow({{}, 0, Color::transparentBlack, ShadowRadiusMode::Legacy});
-    }
-  }
-
-  bool CanvasRenderingContext2DBase::ShouldDrawShadows() const noexcept
-  {
-    return GetState().ShadowColor.IsVisible() && (GetState().ShadowBlur || !GetState().ShadowOffset.IsZero());
-  }
-
-  void CanvasRenderingContext2DBase::ClearCanvas() noexcept
-  {
-    auto *c = EffectiveDrawingContext();
-    if (!c)
-    {
-      return;
-    }
-
-    c->Save();
-    c->SetCTM(BaseTransform());
-    c->ClearRect(
-      RectF(0, 0, static_cast<float>(GetCanvasBase().Width()), static_cast<float>(GetCanvasBase().Height())));
-    c->Restore();
-  }
-
-  bool CanvasRenderingContext2DBase::RectContainsCanvas(const RectF &rect) const noexcept
-  {
-    QuadF quad(rect);
-    QuadF canvasQuad(
-      RectF(0, 0, static_cast<float>(GetCanvasBase().Width()), static_cast<float>(GetCanvasBase().Height())));
-    return GetState().Transform.MapQuad(quad).ContainsQuad(canvasQuad);
-  }
-
-  KRYS_NODISCARD static CanvasRenderingContext2DBase::StyleVariant
-    ToStyleVariant(const CanvasStyle &style) noexcept
-  {
-    return style.Visit([](const DOMString &string) -> CanvasRenderingContext2DBase::StyleVariant
-                       { return string; },
-                       [](const Ref<CanvasGradient> &gradient) -> CanvasRenderingContext2DBase::StyleVariant
-                       { return RefPtr<CanvasGradient>(gradient); },
-                       [](const Ref<CanvasPattern> &pattern) -> CanvasRenderingContext2DBase::StyleVariant
-                       { return RefPtr<CanvasPattern>(pattern); });
-  }
-
-  CanvasRenderingContext2DBase::StyleVariant CanvasRenderingContext2DBase::StrokeStyle() const noexcept
-  {
-    return ToStyleVariant(GetState().StrokeStyle);
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-strokestyle
-  void CanvasRenderingContext2DBase::SetStrokeStyle(DOMString colorString) noexcept
-  {
-    if (colorString == GetState().UnparsedStrokeColor)
-    {
-      return;
-    }
-
-    // 1. If the given value is a string, then:
-    // 1a. Let context be this's canvas attribute's value, if that is an element; otherwise null.
-    // 1b. Let parsedValue be the result of parsing the given value with context if non-null.
-    auto color = ParseColor(colorString, GetCanvasBase());
-
-    // 1c. If parsedValue is failure, then return.
-    if (!color.IsValid())
-    {
-      return;
-    }
-
-    // 1d. Set this's stroke style to parsedValue.
-    // 1e. Return.
-
-    SetStrokeColorImpl(krys::move(color), krys::move(colorString));
-  }
-
-  // 2. If the given value is a CanvasPattern object that is marked as not origin-clean, then set this's
-  //    origin-clean flag to false. (Skipped: patterns are always origin-clean.)
-  // 3. Set this's stroke style to the given value.
-  void CanvasRenderingContext2DBase::SetStrokeStyle(Ref<CanvasGradient> &&gradient) noexcept
-  {
-    RealizeSaves();
-    if (auto *c = EffectiveDrawingContext())
-    {
-      c->SetStrokeGradient(ShareRef(gradient->GetGradient()));
-    }
-    auto &state = ModifiableState();
-    state.StrokeStyle = krys::move(gradient);
-    state.UnparsedStrokeColor = {};
-  }
-
-  void CanvasRenderingContext2DBase::SetStrokeStyle(Ref<CanvasPattern> &&pattern) noexcept
-  {
-    RealizeSaves();
-    if (auto *c = EffectiveDrawingContext())
-    {
-      c->SetStrokePattern(ShareRef(pattern->GetPattern()));
-    }
-    auto &state = ModifiableState();
-    state.StrokeStyle = krys::move(pattern);
-    state.UnparsedStrokeColor = {};
-  }
-
-  CanvasRenderingContext2DBase::StyleVariant CanvasRenderingContext2DBase::FillStyle() const noexcept
-  {
-    return ToStyleVariant(GetState().FillStyle);
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fillstyle
-  void CanvasRenderingContext2DBase::SetFillStyle(DOMString colorString) noexcept
-  {
-    if (colorString == GetState().UnparsedFillColor)
-    {
-      return;
-    }
-
-    // 1. If the given value is a string, then:
-    // 1a. Let context be this's canvas attribute's value, if that is an element; otherwise null.
-    // 1b. Let parsedValue be the result of parsing the given value with context if non-null.
-    auto color = ParseColor(colorString, GetCanvasBase());
-
-    // 1c. If parsedValue is failure, then return.
-    if (!color.IsValid())
-    {
-      return;
-    }
-
-    // 1d. Set this's fill style to parsedValue.
-    // 1e. Return.
-
-    SetFillColorImpl(krys::move(color), krys::move(colorString));
-  }
-
-  // 2. If the given value is a CanvasPattern object that is marked as not origin-clean, then set this's
-  //    origin-clean flag to false. (Skipped: patterns are always origin-clean.)
-  // 3. Set this's fill style to the given value.
-  void CanvasRenderingContext2DBase::SetFillStyle(Ref<CanvasGradient> &&gradient) noexcept
-  {
-    RealizeSaves();
-    if (auto *c = EffectiveDrawingContext())
-    {
-      c->SetFillGradient(ShareRef(gradient->GetGradient()));
-    }
-    auto &state = ModifiableState();
-    state.FillStyle = krys::move(gradient);
-    state.UnparsedFillColor = {};
-  }
-
-  void CanvasRenderingContext2DBase::SetFillStyle(Ref<CanvasPattern> &&pattern) noexcept
-  {
-    RealizeSaves();
-    if (auto *c = EffectiveDrawingContext())
-    {
-      c->SetFillPattern(ShareRef(pattern->GetPattern()));
-    }
-    auto &state = ModifiableState();
-    state.FillStyle = krys::move(pattern);
-    state.UnparsedFillColor = {};
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-createlineargradient
-  ExceptionOr<Ref<CanvasGradient>>
-    CanvasRenderingContext2DBase::CreateLinearGradient(float x0, float y0, float x1, float y1) noexcept
-  {
-    // (The arguments are doubles, so a non-finite one is a TypeError.)
-    if (!std::isfinite(x0) || !std::isfinite(y0) || !std::isfinite(x1) || !std::isfinite(y1))
-    {
-      return Exception {ExceptionCode::TypeError};
-    }
-
-    return CanvasGradient::Create(PointF(x0, y0), PointF(x1, y1));
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-createradialgradient
-  ExceptionOr<Ref<CanvasGradient>> CanvasRenderingContext2DBase::CreateRadialGradient(float x0, float y0,
-                                                                                      float r0, float x1,
-                                                                                      float y1,
-                                                                                      float r1) noexcept
-  {
-    // (The arguments are doubles, so a non-finite one is a TypeError.)
-    if (!std::isfinite(x0) || !std::isfinite(y0) || !std::isfinite(r0) || !std::isfinite(x1)
-        || !std::isfinite(y1) || !std::isfinite(r1))
-    {
-      return Exception {ExceptionCode::TypeError};
-    }
-
-    // 1. If r0 or r1 are negative, then throw an "IndexSizeError" DOMException.
-    if (r0 < 0 || r1 < 0)
-    {
-      return Exception {ExceptionCode::IndexSizeError};
-    }
-
-    return CanvasGradient::Create(PointF(x0, y0), r0, PointF(x1, y1), r1);
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-createconicgradient
-  ExceptionOr<Ref<CanvasGradient>>
-    CanvasRenderingContext2DBase::CreateConicGradient(float angleInRadians, float x, float y) noexcept
-  {
-    // (The arguments are doubles, so a non-finite one is a TypeError.)
-    if (!std::isfinite(angleInRadians) || !std::isfinite(x) || !std::isfinite(y))
-    {
-      return Exception {ExceptionCode::TypeError};
-    }
-
-    // Angle starts from x-axis for consistency within canvas methods. See
-    // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-createconicgradient
-    angleInRadians = NormaliseAngleInRadians(angleInRadians) + piOverTwoFloat;
-    return CanvasGradient::Create(PointF(x, y), angleInRadians);
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-createpattern
-  ExceptionOr<RefPtr<CanvasPattern>>
-    CanvasRenderingContext2DBase::CreatePattern(CanvasImageSource image, DOMStringView repetition) noexcept
-  {
-    // 4. If repetition is the empty string, then set it to "repeat".
-    // 5. If repetition is not identical to one of "repeat", "repeat-x", "repeat-y", or "no-repeat", then
-    //    throw a "SyntaxError" DOMException.
-    // (Before steps 1 to 3, which check the usability of image.)
-    bool repeatX, repeatY;
-    if (!CanvasPattern::ParseRepetitionType(repetition, repeatX, repeatY))
-    {
-      return Exception {ExceptionCode::SyntaxError};
-    }
-
-    return SwitchOn(image, [&](auto &element) -> ExceptionOr<RefPtr<CanvasPattern>>
-                    { return this->CreatePattern(*element, repeatX, repeatY); });
+    return std::isfinite(srcRect.X()) && std::isfinite(srcRect.Y()) && std::isfinite(srcRect.Width())
+           && std::isfinite(srcRect.Height()) && std::isfinite(dstRect.X()) && std::isfinite(dstRect.Y())
+           && std::isfinite(dstRect.Width()) && std::isfinite(dstRect.Height());
   }
 
   ExceptionOr<RefPtr<CanvasPattern>> CanvasRenderingContext2DBase::CreatePattern(CachedImage &cachedImage,
@@ -1849,54 +1858,6 @@ namespace krys::web::html
       CanvasPattern::Create(SourceImage(Ref<NativeImage>(krys::move(nativeImage))), repeatX, repeatY)};
   }
 
-  enum class ImageSizeType : uint8
-  {
-    AfterDevicePixelRatio,
-    BeforeDevicePixelRatio,
-  };
-
-  KRYS_NODISCARD static LayoutSize
-    Size(CachedImage *cachedImage, RenderElement *renderer,
-         ImageSizeType sizeType = ImageSizeType::BeforeDevicePixelRatio) noexcept
-  {
-    if (!cachedImage)
-    {
-      return {};
-    }
-    LayoutSize size = cachedImage->ImageSizeForRenderer(renderer, 1.0f); // FIXME: Not sure about this.
-    if (auto *renderImage = DynamicDowncast<RenderImage>(renderer);
-        sizeType == ImageSizeType::AfterDevicePixelRatio && renderImage && cachedImage->GetImage()
-        && !cachedImage->GetImage()->HasRelativeWidth())
-    {
-      size.Scale(renderImage->ImageDevicePixelRatio());
-    }
-    return size;
-  }
-
-  KRYS_NODISCARD static LayoutSize
-    Size(HTMLImageElement &element, ImageSizeType sizeType = ImageSizeType::BeforeDevicePixelRatio) noexcept
-  {
-    return Size(element.GetCachedImage(), element.Renderer(), sizeType);
-  }
-
-  KRYS_NODISCARD static LayoutSize
-    Size(SVGImageElement &element, ImageSizeType sizeType = ImageSizeType::BeforeDevicePixelRatio) noexcept
-  {
-    return Size(element.GetCachedImage(), element.Renderer(), sizeType);
-  }
-
-  KRYS_NODISCARD static SizeF Size(CanvasBase &canvas) noexcept
-  {
-    return SizeF(canvas.Size());
-  }
-
-  KRYS_NODISCARD static bool AreDrawImageRectsFinite(const RectF &srcRect, const RectF &dstRect) noexcept
-  {
-    return std::isfinite(srcRect.X()) && std::isfinite(srcRect.Y()) && std::isfinite(srcRect.Width())
-           && std::isfinite(srcRect.Height()) && std::isfinite(dstRect.X()) && std::isfinite(dstRect.Y())
-           && std::isfinite(dstRect.Width()) && std::isfinite(dstRect.Height());
-  }
-
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-drawimage
   ExceptionOr<void> CanvasRenderingContext2DBase::DrawImage(CanvasImageSource image, float dx,
                                                             float dy) noexcept
@@ -1946,6 +1907,26 @@ namespace krys::web::html
     return SwitchOn(image, [&](auto &element) -> ExceptionOr<void>
                     { return this->DrawImage(*element, RectF {sx, sy, sw, sh}, RectF {dx, dy, dw, dh}); });
   }
+
+#pragma endregion
+
+#pragma region CanvasImageData Mixin
+
+  static void DrawImageToContext(Image &image, GraphicsContext &context, const RectF &dest, const RectF &src,
+                                 ImagePaintingOptions options) noexcept
+  {
+    std::ignore = context.DrawImage(image, dest, src, options);
+  }
+
+  static void DrawImageToContext(ImageBuffer &imageBuffer, GraphicsContext &context, const RectF &dest,
+                                 const RectF &src, ImagePaintingOptions options) noexcept
+  {
+    context.DrawImageBuffer(imageBuffer, dest, src, options);
+  }
+
+  // The area of image data a put of 60 by 60 pixels or less keeps, so that reading it back needn't read the
+  // buffer.
+  constexpr static uint32 PutImageDataCacheAreaLimit = 60 * 60;
 
   ExceptionOr<void> CanvasRenderingContext2DBase::DrawImage(HTMLImageElement &imageElement,
                                                             const RectF &srcRect,
@@ -2312,18 +2293,6 @@ namespace krys::web::html
     c->Restore();
   }
 
-  static void DrawImageToContext(Image &image, GraphicsContext &context, const RectF &dest, const RectF &src,
-                                 ImagePaintingOptions options) noexcept
-  {
-    std::ignore = context.DrawImage(image, dest, src, options);
-  }
-
-  static void DrawImageToContext(ImageBuffer &imageBuffer, GraphicsContext &context, const RectF &dest,
-                                 const RectF &src, ImagePaintingOptions options) noexcept
-  {
-    context.DrawImageBuffer(imageBuffer, dest, src, options);
-  }
-
   template <typename T>
   void CanvasRenderingContext2DBase::FullCanvasCompositedDrawImage(T &image, const RectF &dest,
                                                                    const RectF &src,
@@ -2363,10 +2332,6 @@ namespace krys::web::html
 
     CompositeBuffer(*buffer, bufferRect, op);
   }
-
-  // The area of image data a put of 60 by 60 pixels or less keeps, so that reading it back needn't read the
-  // buffer.
-  constexpr static uint32 PutImageDataCacheAreaLimit = 60 * 60;
 
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-createimagedata-imagedata
   ExceptionOr<Ref<ImageData>>
@@ -2412,17 +2377,33 @@ namespace krys::web::html
                              settings);
   }
 
-  void CanvasRenderingContext2DBase::EvictCachedImageData() noexcept
-  {
-    _cachedContents.emplace<CachedContentsUnknown>();
-  }
-
   CanvasRenderingContext2DBase::CachedContentsImageData::CachedContentsImageData(
     CanvasRenderingContext2DBase &context, Ref<ByteArrayPixelBuffer> imageData) noexcept
       : Pixels(krys::move(imageData)),
         EvictionTimer(CreateUnique<Timer>(context, &CanvasRenderingContext2DBase::EvictCachedImageData))
   {
     EvictionTimer->StartOneShot(std::chrono::seconds(5));
+  }
+
+  KRYS_NODISCARD static RectI ComputeImageDataRect(const ImageBuffer &buffer, SizeI sourceSize,
+                                                   RectI &destRect, PointI destOffset) noexcept
+  {
+    destRect.Intersect(RectI {{}, sourceSize});
+    destRect.MoveBy(destOffset);
+    destRect.Intersect(RectI {{}, buffer.TruncatedLogicalSize()});
+    if (destRect.IsEmpty())
+    {
+      return destRect;
+    }
+    RectI sourceRect {destRect};
+    sourceRect.MoveBy(-destOffset);
+    sourceRect.Intersect(RectI {{}, sourceSize});
+    return sourceRect;
+  }
+
+  void CanvasRenderingContext2DBase::EvictCachedImageData() noexcept
+  {
+    _cachedContents.emplace<CachedContentsUnknown>();
   }
 
   RefPtr<ByteArrayPixelBuffer> CanvasRenderingContext2DBase::CacheImageDataIfPossible(
@@ -2613,22 +2594,6 @@ namespace krys::web::html
     return PutImageData(data, dx, dy, 0, 0, data.Width(), data.Height());
   }
 
-  KRYS_NODISCARD static RectI ComputeImageDataRect(const ImageBuffer &buffer, SizeI sourceSize,
-                                                   RectI &destRect, PointI destOffset) noexcept
-  {
-    destRect.Intersect(RectI {{}, sourceSize});
-    destRect.MoveBy(destOffset);
-    destRect.Intersect(RectI {{}, buffer.TruncatedLogicalSize()});
-    if (destRect.IsEmpty())
-    {
-      return destRect;
-    }
-    RectI sourceRect {destRect};
-    sourceRect.MoveBy(-destOffset);
-    sourceRect.Intersect(RectI {{}, sourceSize});
-    return sourceRect;
-  }
-
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-putimagedata
   ExceptionOr<void> CanvasRenderingContext2DBase::PutImageData(ImageData &data, int32 dx, int32 dy,
                                                                int32 dirtyX, int32 dirtyY, int32 dirtyWidth,
@@ -2687,266 +2652,210 @@ namespace krys::web::html
     return {};
   }
 
-  void CanvasRenderingContext2DBase::DidDrawEntireCanvas(EnumSet<DidDrawOption> options) noexcept
+#pragma endregion
+
+#pragma region CanvasPathDrawingStyles Mixin
+
+  void CanvasRenderingContext2DBase::SetStrokeColorImpl(Color &&color, DOMString unparsedColor) noexcept
   {
-    DidDraw(BackingStoreBounds(), options);
+    krys_debug_assert(color.IsValid());
+    if (GetState().StrokeStyle.GetColor() == color)
+    {
+      return;
+    }
+
+    RealizeSaves();
+    if (auto *c = EffectiveDrawingContext())
+    {
+      c->SetStrokeColor(color);
+    }
+    auto &state = ModifiableState();
+    state.StrokeStyle = krys::move(color);
+    state.UnparsedStrokeColor = krys::move(unparsedColor);
   }
 
-  void CanvasRenderingContext2DBase::DidDraw(Maybe<RectF> rect, EnumSet<DidDrawOption> options) noexcept
+  void CanvasRenderingContext2DBase::SetFillColorImpl(Color &&color, DOMString unparsedColor) noexcept
   {
-    if (!options.contains(DidDrawOption::PreserveCachedContents))
-    {
-      _cachedContents.emplace<CachedContentsUnknown>();
-    }
-
-    auto *context = EffectiveDrawingContext();
-    if (!context)
+    krys_debug_assert(color.IsValid());
+    if (GetState().FillStyle.GetColor() == color)
     {
       return;
     }
 
-    _hasDeferredOperations = true;
-
-    if (!rect)
+    RealizeSaves();
+    if (auto *c = EffectiveDrawingContext())
     {
-      GetCanvasBase().DidDraw(null);
+      c->SetFillColor(color);
+    }
+    auto &state = ModifiableState();
+    state.FillStyle = krys::move(color);
+    state.UnparsedFillColor = krys::move(unparsedColor);
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-linewidth
+  void CanvasRenderingContext2DBase::SetLineWidth(double width) noexcept
+  {
+    // On setting, zero, negative, infinite, and NaN values must be ignored, leaving the value unchanged.
+    if (!(std::isfinite(width) && width > 0))
+    {
       return;
     }
-
-    auto dirtyRect = rect.value();
-    if (dirtyRect.IsEmpty())
+    if (GetState().LineWidth == width)
     {
       return;
     }
-
-    if (!HasInvertibleTransform()) KRYS_UNLIKELY
+    RealizeSaves();
+    ModifiableState().LineWidth = width;
+    GraphicsContext *c = EffectiveDrawingContext();
+    if (!c)
     {
       return;
     }
+    c->SetStrokeThickness(static_cast<float>(width));
+  }
 
-    if (options.contains(DidDrawOption::ApplyTransform))
+  void CanvasRenderingContext2DBase::SetLineCap(CanvasLineCap canvasLineCap) noexcept
+  {
+    auto lineCap = FromCanvasLineCap(canvasLineCap);
+    if (GetState().LineCap == lineCap)
     {
-      dirtyRect = GetState().Transform.MapRect(dirtyRect);
+      return;
     }
+    RealizeSaves();
+    ModifiableState().LineCap = lineCap;
+    GraphicsContext *c = EffectiveDrawingContext();
+    if (!c)
+    {
+      return;
+    }
+    c->SetLineCap(lineCap);
+  }
 
-    if (options.contains(DidDrawOption::ApplyShadow) && GetState().ShadowColor.IsVisible())
+  void CanvasRenderingContext2DBase::SetLineJoin(CanvasLineJoin canvasLineJoin) noexcept
+  {
+    auto lineJoin = FromCanvasLineJoin(canvasLineJoin);
+    if (GetState().LineJoin == lineJoin)
     {
-      // The shadow gets applied after transformation
-      auto shadowRect = dirtyRect;
-      shadowRect.Move(GetState().ShadowOffset);
-      shadowRect.Inflate(GetState().ShadowBlur);
-      dirtyRect.Unite(shadowRect);
+      return;
     }
+    RealizeSaves();
+    ModifiableState().LineJoin = lineJoin;
+    GraphicsContext *c = EffectiveDrawingContext();
+    if (!c)
+    {
+      return;
+    }
+    c->SetLineJoin(lineJoin);
+  }
 
-    // FIXME: This does not apply the clip because we have no way of reading the clip out of the
-    // GraphicsContext.
-    if (_dirtyRect.Contains(dirtyRect))
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-miterlimit
+  void CanvasRenderingContext2DBase::SetMiterLimit(double limit) noexcept
+  {
+    // On setting, zero, negative, infinite, and NaN values must be ignored, leaving the value unchanged.
+    if (!(std::isfinite(limit) && limit > 0))
     {
-      GetCanvasBase().DidDraw(null);
+      return;
     }
-    else
+    if (GetState().MiterLimit == limit)
     {
-      // Inflate dirty rect to cover antialiasing on image buffers.
-      if (context->ShouldAntialias())
+      return;
+    }
+    RealizeSaves();
+    ModifiableState().MiterLimit = limit;
+    GraphicsContext *c = EffectiveDrawingContext();
+    if (!c)
+    {
+      return;
+    }
+    c->SetMiterLimit(static_cast<float>(limit));
+  }
+
+  KRYS_NODISCARD static bool LineDashSequenceIsValid(const List<double> &dash) noexcept
+  {
+    for (const auto value : dash)
+    {
+      if (!std::isfinite(value) || value < 0)
       {
-        dirtyRect.Inflate(1);
+        return false;
       }
-      _dirtyRect.Unite(dirtyRect);
-      GetCanvasBase().DidDraw(_dirtyRect);
     }
+    return true;
   }
 
-  void CanvasRenderingContext2DBase::DidDraw(bool entireCanvas, const RectF &rect,
-                                             EnumSet<DidDrawOption> options) noexcept
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-setlinedash
+  void CanvasRenderingContext2DBase::SetLineDash(const List<double> &dash) noexcept
   {
-    DidDraw(entireCanvas, [&] { return rect; }, options);
-  }
-
-  template <typename TRectProvider>
-  void CanvasRenderingContext2DBase::DidDraw(bool entireCanvas, const TRectProvider &rectProvider,
-                                             EnumSet<DidDrawOption> options) noexcept
-  {
-    if (IsEntireBackingStoreDirty())
+    // 1. If any value in segments is not finite (e.g. an Infinity or a NaN value), or if any value is
+    //    negative (less than zero), then return (without throwing an exception; user agents could show a
+    //    message on a developer console, as that would be helpful for debugging).
+    if (!LineDashSequenceIsValid(dash))
     {
-      DidDraw(null, options);
+      return;
     }
-    else if (entireCanvas)
-    {
-      EnumSet<DidDrawOption> didDrawEntireCanvasOptions {DidDrawOption::ApplyClip};
-      if (options.contains(DidDrawOption::ApplyPostProcessing))
-      {
-        didDrawEntireCanvasOptions.Add(DidDrawOption::ApplyPostProcessing);
-      }
-      DidDrawEntireCanvas(didDrawEntireCanvasOptions);
-    }
-    else
-    {
-      DidDraw(Maybe<RectF>(rectProvider()), options);
-    }
-  }
 
-  void CanvasRenderingContext2DBase::ClearAccumulatedDirtyRect() noexcept
-  {
-    _dirtyRect = {};
-  }
-
-  bool CanvasRenderingContext2DBase::IsEntireBackingStoreDirty() const noexcept
-  {
-    return _dirtyRect == BackingStoreBounds();
-  }
-
-  const SmallList<CanvasRenderingContext2DBase::State, 1> &CanvasRenderingContext2DBase::StateStack() noexcept
-  {
+    // 3. Let the object's dash list be segments.
     RealizeSaves();
-    return _stateStack;
+    ModifiableState().LineDash = dash;
+
+    // 2. If the number of elements in segments is odd, then let segments be the concatenation of two copies
+    //    of segments.
+    if (dash.size() % 2)
+    {
+      auto &lineDash = ModifiableState().LineDash;
+      lineDash.insert(lineDash.end(), dash.begin(), dash.end());
+    }
+
+    ApplyLineDash();
   }
 
-  GraphicsContext *CanvasRenderingContext2DBase::DrawingContext() const noexcept
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-linedashoffset
+  // (On setting, infinite and NaN values are ignored.)
+  void CanvasRenderingContext2DBase::SetLineDashOffset(double offset) noexcept
   {
-    if (auto *buffer = GetCanvasBase().Buffer())
-    {
-      return &buffer->Context();
-    }
-    return nullptr;
-  }
-
-  GraphicsContext *CanvasRenderingContext2DBase::ExistingDrawingContext() const noexcept
-  {
-    if (!GetCanvasBase().HasCreatedImageBuffer())
-    {
-      return nullptr;
-    }
-    return DrawingContext();
-  }
-
-  GraphicsContext *CanvasRenderingContext2DBase::EffectiveDrawingContext() const noexcept
-  {
-    auto *context = DrawingContext();
-    if (!context)
-    {
-      return nullptr;
-    }
-    if (auto targetSwitcher = GetState().TargetSwitcher)
-    {
-      return targetSwitcher->DrawingContext();
-    }
-    return context;
-  }
-
-  RefPtr<Filter> CanvasRenderingContext2DBase::CreateFilter(const RectF &) const noexcept
-  {
-    return nullptr;
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-filter
-  void CanvasRenderingContext2DBase::SetFilterString(DOMStringView filterString) noexcept
-  {
-    if (GetState().FilterString == filterString)
-    {
-      return;
-    }
-
-    // ("" is unparseable, and leaves the current filter unchanged.)
-    if (filterString.empty())
-    {
-      return;
-    }
-
-    // 1. If the given value is "none", then set this's current filter to "none" and return.
-    // 2. Let parsedValue be the result of parsing the given values as a <filter-value-list>. If any
-    //    property-independent style sheet syntax like 'inherit' or 'initial' is present, then this parsing
-    //    must return failure.
-    auto filter = SetFilterStringWithoutUpdatingStyle(filterString);
-
-    // 3. If parsedValue is failure, then return.
-    if (!filter)
-    {
-      return;
-    }
-
-    // 4. Set this's current filter to the given value.
-    RealizeSaves();
-    ModifiableState().FilterString = DOMString(filterString);
-    ModifiableState().Filter = krys::move(*filter);
-  }
-
-  AffineTransform CanvasRenderingContext2DBase::BaseTransform() const noexcept
-  {
-    krys_debug_assert(GetCanvasBase().HasCreatedImageBuffer());
-    return GetCanvasBase().Buffer()->BaseTransform();
-  }
-
-  RectF CanvasRenderingContext2DBase::InflatedStrokeRect(const RectF &rect) const noexcept
-  {
-    // Fast approximation of the stroke's bounding rect.
-    // This yields a slightly oversized rect but is very fast
-    // compared to Path::strokeBoundingRect().
-    static const float root2 = std::numbers::sqrt2_v<float>;
-    auto delta = static_cast<float>(GetState().LineWidth / 2);
-    if (GetState().LineJoin == web::LineJoin::Miter)
-    {
-      delta *= static_cast<float>(GetState().MiterLimit);
-    }
-    else if (GetState().LineCap == web::LineCap::Square)
-    {
-      delta *= root2;
-    }
-    auto inflatedStrokeRect = rect;
-    inflatedStrokeRect.Inflate(delta);
-    return inflatedStrokeRect;
-  }
-
-  KRYS_NODISCARD static InterpolationQuality
-    SmoothingToInterpolationQuality(ImageSmoothingQuality quality) noexcept
-  {
-    switch (quality)
-    {
-      case ImageSmoothingQuality::Low:    return InterpolationQuality::Low;
-      case ImageSmoothingQuality::Medium: return InterpolationQuality::Medium;
-      case ImageSmoothingQuality::High:   return InterpolationQuality::High;
-    }
-
-    krys_debug_assert(false);
-    return InterpolationQuality::Low;
-  }
-
-  void CanvasRenderingContext2DBase::SetImageSmoothingQuality(ImageSmoothingQuality quality) noexcept
-  {
-    if (quality == GetState().ImageSmoothingQuality)
+    if (!std::isfinite(offset) || GetState().LineDashOffset == offset)
     {
       return;
     }
 
     RealizeSaves();
-    ModifiableState().ImageSmoothingQuality = quality;
-
-    if (!GetState().ImageSmoothingEnabled)
-    {
-      return;
-    }
-
-    if (auto *context = EffectiveDrawingContext())
-    {
-      context->SetImageInterpolationQuality(SmoothingToInterpolationQuality(quality));
-    }
+    ModifiableState().LineDashOffset = offset;
+    ApplyLineDash();
   }
 
-  void CanvasRenderingContext2DBase::SetImageSmoothingEnabled(bool enabled) noexcept
+#pragma endregion
+
+#pragma region CanvasTextDrawingStyles Mixin
+
+  void CanvasRenderingContext2DBase::UpdateFontForTextDrawingStyles() noexcept
   {
-    if (enabled == GetState().ImageSmoothingEnabled)
+    auto &font = ModifiableState().Font;
+    if (!font.Realized())
     {
       return;
     }
 
-    RealizeSaves();
-    ModifiableState().ImageSmoothingEnabled = enabled;
-    auto *c = EffectiveDrawingContext();
-    if (c)
+    auto fontDescription = FontCascadeDescription(font.GetFontDescription());
+    ApplyTextDrawingStyles(fontDescription);
+
+    auto &fontSelector = *font.GetFontCascade().GetFontSelector();
+    auto fontCascade = FontCascade(krys::move(fontDescription), font.GetFontCascade());
+    fontCascade.Update(ShareRefPtr(&fontSelector));
+    font.Initialize(fontSelector, fontCascade);
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-lang
+  // (The lang setter steps are to set this's language to the given value.)
+  void CanvasRenderingContext2DBase::SetLang(DOMStringView lang) noexcept
+  {
+    if (GetState().Lang == lang)
     {
-      c->SetImageInterpolationQuality(enabled
-                                        ? SmoothingToInterpolationQuality(GetState().ImageSmoothingQuality)
-                                        : InterpolationQuality::DoNotInterpolate);
+      return;
     }
+    // Set the font first: one set later would undo the styles set before it.
+    std::ignore = GetFontProxy();
+    RealizeSaves();
+    ModifiableState().Lang = DOMString(lang);
+    UpdateFontForTextDrawingStyles();
   }
 
   void CanvasRenderingContext2DBase::SetTextAlign(CanvasTextAlign canvasTextAlign) noexcept
@@ -2980,68 +2889,6 @@ namespace krys::web::html
 
     RealizeSaves();
     ModifiableState().Direction = direction;
-  }
-
-  void CanvasRenderingContext2DBase::UpdateStateTransform(const AffineTransform &transform) noexcept
-  {
-    auto &state = ModifiableState();
-    state.Transform = transform;
-    state.TransformInverse = transform.Inverse();
-    _hasInvertibleTransform = state.TransformInverse.has_value();
-  }
-
-  DestinationColorSpace CanvasRenderingContext2DBase::ColorSpace() const noexcept
-  {
-    return ToDestinationColorSpace(_settings.ColorSpace);
-  }
-
-  bool CanvasRenderingContext2DBase::WillReadFrequently() const noexcept
-  {
-    return _settings.WillReadFrequently;
-  }
-
-  // MARK: - Text
-
-  DOMString CanvasRenderingContext2DBase::State::FontString() const noexcept
-  {
-    if (!Font.Realized())
-    {
-      return DOMString(DefaultFont);
-    }
-
-    StringBuilder serializedFont;
-    const auto &font = Font.GetFontDescription();
-
-    auto italic = font.FontStyleSlope() ? utf8_stringview {u8"italic "} : utf8_stringview {};
-    auto smallCaps = font.VariantCaps() == web::FontVariantCaps::Small ? utf8_stringview {u8"small-caps "}
-                                                                       : utf8_stringview {};
-    serializedFont.Append(italic, smallCaps);
-    auto weight = static_cast<int32>(static_cast<float>(font.Weight()));
-    if (weight == static_cast<int32>(static_cast<float>(BoldWeightValue())))
-    {
-      serializedFont.Append(u8"bold ");
-    }
-    else if (weight != static_cast<int32>(static_cast<float>(NormalWeightValue())))
-    {
-      serializedFont.Append(weight, u8" ");
-    }
-    serializedFont.Append(font.ComputedSize(), u8"px");
-
-    for (uint32 i = 0; i < font.FamilyCount(); ++i)
-    {
-      auto family = font.FamilyAt(i).View();
-      // The generic families' internal names serialise as their keywords.
-      constexpr utf8_stringview internalPrefix = u8"-internal-";
-      if (family.starts_with(internalPrefix))
-      {
-        family = family.substr(internalPrefix.size());
-      }
-
-      auto separator = i ? utf8_stringview {u8", "} : utf8_stringview {u8" "};
-      serializedFont.Append(separator, css::SerialiseFontFamily(CSSOMString(family)));
-    }
-
-    return krys::move(serializedFont).ToString();
   }
 
   CanvasRenderingContext2DBase::FontProxy::~FontProxy() noexcept
@@ -3140,121 +2987,7 @@ namespace krys::web::html
     context.DrawBidiText(_font, run, point, action);
   }
 
-  // FIXME: The HTML spec currently doesn't define how <length> units should be resolved, so we only
-  // allow units where the resolution is straightforward. See https://github.com/whatwg/html/issues/10893.
-  KRYS_NODISCARD static bool UnitAllowedForSpacing(css::LengthUnit lengthUnit) noexcept
-  {
-    using enum css::LengthUnit;
-
-    switch (lengthUnit)
-    {
-      case Px:
-      case Cm:
-      case Mm:
-      case Q:
-      case In:
-      case Pt:
-      case Pc:
-      case Em:
-      case QuirkyEm:
-      case Ex:
-      case Cap:
-      case Ch:
-      case Ic:
-      case Rcap:
-      case Rch:
-      case Rem:
-      case Rex:
-      case Ric:      return true;
-
-      case Lh:
-      case Rlh:
-      case Vw:
-      case Vh:
-      case Vmin:
-      case Vmax:
-      case Vb:
-      case Vi:
-      case Svw:
-      case Svh:
-      case Svmin:
-      case Svmax:
-      case Svb:
-      case Svi:
-      case Lvw:
-      case Lvh:
-      case Lvmin:
-      case Lvmax:
-      case Lvb:
-      case Lvi:
-      case Dvw:
-      case Dvh:
-      case Dvmin:
-      case Dvmax:
-      case Dvb:
-      case Dvi:
-      case Cqw:
-      case Cqh:
-      case Cqi:
-      case Cqb:
-      case Cqmin:
-      case Cqmax:    return false;
-    }
-
-    krys_assert(false);
-    return false;
-  }
-
-  namespace
-  {
-    struct ParsedSpacing
-    {
-      DOMString Serialised;
-      double Pixels;
-    };
-  }
-
-  /// @brief @p spacing parsed as a CSS length and resolved against @p fontCascade; empty if it isn't one, or
-  /// has a unit spacing doesn't allow.
-  KRYS_NODISCARD static Maybe<ParsedSpacing> ParseSpacing(DOMStringView spacing, css::PropertyId property,
-                                                          const FontCascade &fontCascade) noexcept
-  {
-    css::InputStream inputStream {CSSOMString(spacing)};
-    css::Tokenizer tokenizer(inputStream);
-    std::ignore = tokenizer.PumpTokenizer();
-    auto tokenRange = tokenizer.Tokens();
-    tokenRange.DiscardWhitespace();
-
-    auto parserContext = css::ParserContext {css::ParserMode::HTMLStandard};
-    auto parserState = css::PropertyParserState {.Context = parserContext};
-
-    auto parsedValue = css::MetaConsumer<css::Length<>>::Consume(tokenRange, parserState);
-    if (!parsedValue)
-    {
-      return null;
-    }
-    tokenRange.DiscardWhitespace();
-    if (!tokenRange.IsAtEnd())
-    {
-      return null;
-    }
-    auto rawLength = parsedValue->GetRaw();
-    if (!rawLength)
-    {
-      return null;
-    }
-    if (!UnitAllowedForSpacing(rawLength->Unit))
-    {
-      return null;
-    }
-
-    double pixels =
-      style::ComputeUnzoomedNonCalcLengthDouble(rawLength->Value, rawLength->Unit, property, &fontCascade);
-
-    StringBuilder serialised;
-    css::Serialise(serialised, css::DefaultSerialisationContext(), *rawLength);
-    return ParsedSpacing {.Serialised = krys::move(serialised).ToString(), .Pixels = pixels};
-  }
+  // MARK: - Text
 
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-letterspacing
   void CanvasRenderingContext2DBase::SetLetterSpacing(DOMStringView letterSpacing) noexcept
@@ -3281,6 +3014,54 @@ namespace krys::web::html
     ModifiableState().Font.SetLetterSpacing(static_cast<float>(spacing->Pixels));
   }
 
+  void CanvasRenderingContext2DBase::SetFontKerning(CanvasFontKerning fontKerning) noexcept
+  {
+    if (GetState().FontKerning == fontKerning)
+    {
+      return;
+    }
+    std::ignore = GetFontProxy();
+    RealizeSaves();
+    ModifiableState().FontKerning = fontKerning;
+    UpdateFontForTextDrawingStyles();
+  }
+
+  void CanvasRenderingContext2DBase::SetFontStretch(CanvasFontStretch fontStretch) noexcept
+  {
+    if (GetState().FontStretch == fontStretch)
+    {
+      return;
+    }
+    std::ignore = GetFontProxy();
+    RealizeSaves();
+    ModifiableState().FontStretch = fontStretch;
+    UpdateFontForTextDrawingStyles();
+  }
+
+  void CanvasRenderingContext2DBase::SetFontVariantCaps(CanvasFontVariantCaps fontVariantCaps) noexcept
+  {
+    if (GetState().FontVariantCaps == fontVariantCaps)
+    {
+      return;
+    }
+    std::ignore = GetFontProxy();
+    RealizeSaves();
+    ModifiableState().FontVariantCaps = fontVariantCaps;
+    UpdateFontForTextDrawingStyles();
+  }
+
+  void CanvasRenderingContext2DBase::SetTextRendering(CanvasTextRendering textRendering) noexcept
+  {
+    if (GetState().TextRendering == textRendering)
+    {
+      return;
+    }
+    std::ignore = GetFontProxy();
+    RealizeSaves();
+    ModifiableState().TextRendering = textRendering;
+    UpdateFontForTextDrawingStyles();
+  }
+
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-wordspacing
   void CanvasRenderingContext2DBase::SetWordSpacing(DOMStringView wordSpacing) noexcept
   {
@@ -3302,6 +3083,521 @@ namespace krys::web::html
     // 3. Set this's word spacing to parsed.
     ModifiableState().WordSpacing = krys::move(spacing->Serialised);
     ModifiableState().Font.SetWordSpacing(static_cast<float>(spacing->Pixels));
+  }
+
+#pragma endregion
+
+  void CanvasRenderingContext2DBase::SetShadow(const SizeF &offset, float blur, const Color &color) noexcept
+  {
+    if (GetState().ShadowOffset == offset && GetState().ShadowBlur == blur && GetState().ShadowColor == color)
+    {
+      return;
+    }
+    bool wasDrawingShadows = ShouldDrawShadows();
+    RealizeSaves();
+    ModifiableState().ShadowOffset = offset;
+    ModifiableState().ShadowBlur = blur;
+    ModifiableState().ShadowColor = color;
+    if (!wasDrawingShadows && !ShouldDrawShadows())
+    {
+      return;
+    }
+    ApplyShadow();
+  }
+
+  void CanvasRenderingContext2DBase::ApplyShadow() noexcept
+  {
+    auto *c = EffectiveDrawingContext();
+    if (!c)
+    {
+      return;
+    }
+
+    if (ShouldDrawShadows())
+    {
+      auto shadowOffset = c->PlatformShadowOffset(GetState().ShadowOffset);
+      c->SetDropShadow(
+        {shadowOffset, GetState().ShadowBlur, GetState().ShadowColor, ShadowRadiusMode::Legacy});
+    }
+    else
+    {
+      c->SetDropShadow({{}, 0, Color::transparentBlack, ShadowRadiusMode::Legacy});
+    }
+  }
+
+  bool CanvasRenderingContext2DBase::ShouldDrawShadows() const noexcept
+  {
+    return GetState().ShadowColor.IsVisible() && (GetState().ShadowBlur || !GetState().ShadowOffset.IsZero());
+  }
+
+  void CanvasRenderingContext2DBase::ClearCanvas() noexcept
+  {
+    auto *c = EffectiveDrawingContext();
+    if (!c)
+    {
+      return;
+    }
+
+    c->Save();
+    c->SetCTM(BaseTransform());
+    c->ClearRect(
+      RectF(0, 0, static_cast<float>(GetCanvasBase().Width()), static_cast<float>(GetCanvasBase().Height())));
+    c->Restore();
+  }
+
+  bool CanvasRenderingContext2DBase::IsEntireBackingStoreDirty() const noexcept
+  {
+    return _dirtyRect == BackingStoreBounds();
+  }
+
+  const SmallList<CanvasRenderingContext2DBase::State, 1> &CanvasRenderingContext2DBase::StateStack() noexcept
+  {
+    RealizeSaves();
+    return _stateStack;
+  }
+
+  bool CanvasRenderingContext2DBase::IsAccelerated() const noexcept
+  {
+    // The buffer's mode is the drawing context's.
+    if (!GetCanvasBase().HasCreatedImageBuffer())
+    {
+      return false;
+    }
+    auto *buffer = GetCanvasBase().Buffer();
+    return buffer && buffer->GetRenderingMode() == RenderingMode::Accelerated;
+  }
+
+  bool CanvasRenderingContext2DBase::IsSurfaceBufferTransparentBlack(SurfaceBuffer) const noexcept
+  {
+    // Before the first draw (or first access to the drawing buffer), the drawing buffer is transparent black.
+    // Currently the canvas does not support alpha == false.
+    return !GetCanvasBase().HasCreatedImageBuffer();
+  }
+
+  RefPtr<GraphicsLayerContentsDisplayDelegate>
+    CanvasRenderingContext2DBase::LayerContentsDisplayDelegate() noexcept
+  {
+    if (auto *buffer = GetCanvasBase().Buffer())
+    {
+      return buffer->LayerContentsDisplayDelegate();
+    }
+    return nullptr;
+  }
+
+  bool CanvasRenderingContext2DBase::HasDeferredOperations() const noexcept
+  {
+    // Any draw may linger in the backend until it's flushed, holding references to the images it draws,
+    // which a 2D context can change. Lingering draws aren't held forever: the context takes part in the
+    // canvas preparation phase after any change.
+    return _hasDeferredOperations;
+  }
+
+  void CanvasRenderingContext2DBase::FlushDeferredOperations() noexcept
+  {
+    _hasDeferredOperations = false;
+    if (auto *buffer = GetCanvasBase().Buffer())
+    {
+      std::ignore = buffer->FlushDrawingContextAsync();
+    }
+  }
+
+  bool CanvasRenderingContext2DBase::NeedsPreparationForDisplay() const noexcept
+  {
+    return IsAccelerated();
+  }
+
+  void CanvasRenderingContext2DBase::PrepareForDisplay() noexcept
+  {
+    if (auto *buffer = GetCanvasBase().Buffer())
+    {
+      buffer->PrepareForDisplay();
+    }
+  }
+
+  void CanvasRenderingContext2DBase::ClearAccumulatedDirtyRect() noexcept
+  {
+    _dirtyRect = {};
+  }
+
+  DestinationColorSpace CanvasRenderingContext2DBase::ColorSpace() const noexcept
+  {
+    return ToDestinationColorSpace(_settings.ColorSpace);
+  }
+
+  bool CanvasRenderingContext2DBase::WillReadFrequently() const noexcept
+  {
+    return _settings.WillReadFrequently;
+  }
+
+  CanvasRenderingContext2DBase::CanvasRenderingContext2DBase(CanvasBase &canvas, Type type,
+                                                             CanvasRenderingContext2DSettings &&settings,
+                                                             bool usesCSSCompatibilityParseMode) noexcept
+      : CanvasRenderingContext(canvas, type), _stateStack(1),
+        _usesCSSCompatibilityParseMode(usesCSSCompatibilityParseMode), _settings(krys::move(settings))
+  {
+    krys_debug_assert(Is2d());
+  }
+
+  CanvasRenderingContext2DBase::State::State() noexcept
+      : StrokeStyle(Color::black), FillStyle(Color::black), ShadowColor(Color::transparentBlack),
+
+        TransformInverse(AffineTransform {}), FilterString(u8"none"), Filter(css::keywords::None {}),
+        LetterSpacing(u8"0px"), WordSpacing(u8"0px"), UnparsedFont(DefaultFont), Lang(u8"inherit")
+  {
+  }
+
+  CanvasLineCap CanvasRenderingContext2DBase::State::GetCanvasLineCap() const noexcept
+  {
+    return ToCanvasLineCap(LineCap);
+  }
+
+  CanvasLineJoin CanvasRenderingContext2DBase::State::GetCanvasLineJoin() const noexcept
+  {
+    return ToCanvasLineJoin(LineJoin);
+  }
+
+  CanvasTextAlign CanvasRenderingContext2DBase::State::GetCanvasTextAlign() const noexcept
+  {
+    return ToCanvasTextAlign(TextAlign);
+  }
+
+  CanvasTextBaseline CanvasRenderingContext2DBase::State::GetCanvasTextBaseline() const noexcept
+  {
+    return ToCanvasTextBaseline(TextBaseline);
+  }
+
+  DOMString CanvasRenderingContext2DBase::State::GlobalCompositeOperationString() const noexcept
+  {
+    const auto name = CompositeOperatorName(GlobalComposite, GlobalBlend);
+    return DOMString(name.begin(), name.end());
+  }
+
+  DOMString CanvasRenderingContext2DBase::State::ShadowColorString() const noexcept
+  {
+    return SerialisationForHTML(ShadowColor);
+  }
+
+  void CanvasRenderingContext2DBase::RealizeSaves() noexcept
+  {
+    if (_unrealizedSaveCount)
+    {
+      RealizeSavesLoop();
+    }
+
+    // There's no console, so saving more than the limit is ignored without a message.
+  }
+
+  GraphicsContext *CanvasRenderingContext2DBase::DrawingContext() const noexcept
+  {
+    if (auto *buffer = GetCanvasBase().Buffer())
+    {
+      return &buffer->Context();
+    }
+    return nullptr;
+  }
+
+  GraphicsContext *CanvasRenderingContext2DBase::EffectiveDrawingContext() const noexcept
+  {
+    auto *context = DrawingContext();
+    if (!context)
+    {
+      return nullptr;
+    }
+    if (auto targetSwitcher = GetState().TargetSwitcher)
+    {
+      return targetSwitcher->DrawingContext();
+    }
+    return context;
+  }
+
+  GraphicsContext *CanvasRenderingContext2DBase::ExistingDrawingContext() const noexcept
+  {
+    if (!GetCanvasBase().HasCreatedImageBuffer())
+    {
+      return nullptr;
+    }
+    return DrawingContext();
+  }
+
+  RefPtr<Filter> CanvasRenderingContext2DBase::CreateFilter(const RectF &) const noexcept
+  {
+    return nullptr;
+  }
+
+  AffineTransform CanvasRenderingContext2DBase::BaseTransform() const noexcept
+  {
+    krys_debug_assert(GetCanvasBase().HasCreatedImageBuffer());
+    return GetCanvasBase().Buffer()->BaseTransform();
+  }
+
+  void CanvasRenderingContext2DBase::DidDraw(Maybe<RectF> rect, EnumSet<DidDrawOption> options) noexcept
+  {
+    if (!options.contains(DidDrawOption::PreserveCachedContents))
+    {
+      _cachedContents.emplace<CachedContentsUnknown>();
+    }
+
+    auto *context = EffectiveDrawingContext();
+    if (!context)
+    {
+      return;
+    }
+
+    _hasDeferredOperations = true;
+
+    if (!rect)
+    {
+      GetCanvasBase().DidDraw(null);
+      return;
+    }
+
+    auto dirtyRect = rect.value();
+    if (dirtyRect.IsEmpty())
+    {
+      return;
+    }
+
+    if (!HasInvertibleTransform()) KRYS_UNLIKELY
+    {
+      return;
+    }
+
+    if (options.contains(DidDrawOption::ApplyTransform))
+    {
+      dirtyRect = GetState().Transform.MapRect(dirtyRect);
+    }
+
+    if (options.contains(DidDrawOption::ApplyShadow) && GetState().ShadowColor.IsVisible())
+    {
+      // The shadow gets applied after transformation
+      auto shadowRect = dirtyRect;
+      shadowRect.Move(GetState().ShadowOffset);
+      shadowRect.Inflate(GetState().ShadowBlur);
+      dirtyRect.Unite(shadowRect);
+    }
+
+    // FIXME: This does not apply the clip because we have no way of reading the clip out of the
+    // GraphicsContext.
+    if (_dirtyRect.Contains(dirtyRect))
+    {
+      GetCanvasBase().DidDraw(null);
+    }
+    else
+    {
+      // Inflate dirty rect to cover antialiasing on image buffers.
+      if (context->ShouldAntialias())
+      {
+        dirtyRect.Inflate(1);
+      }
+      _dirtyRect.Unite(dirtyRect);
+      GetCanvasBase().DidDraw(_dirtyRect);
+    }
+  }
+
+  void CanvasRenderingContext2DBase::DidDrawEntireCanvas(EnumSet<DidDrawOption> options) noexcept
+  {
+    DidDraw(BackingStoreBounds(), options);
+  }
+
+  void CanvasRenderingContext2DBase::DidDraw(bool entireCanvas, const RectF &rect,
+                                             EnumSet<DidDrawOption> options) noexcept
+  {
+    DidDraw(entireCanvas, [&] { return rect; }, options);
+  }
+
+  template <typename TRectProvider>
+  void CanvasRenderingContext2DBase::DidDraw(bool entireCanvas, const TRectProvider &rectProvider,
+                                             EnumSet<DidDrawOption> options) noexcept
+  {
+    if (IsEntireBackingStoreDirty())
+    {
+      DidDraw(null, options);
+    }
+    else if (entireCanvas)
+    {
+      EnumSet<DidDrawOption> didDrawEntireCanvasOptions {DidDrawOption::ApplyClip};
+      if (options.contains(DidDrawOption::ApplyPostProcessing))
+      {
+        didDrawEntireCanvasOptions.Add(DidDrawOption::ApplyPostProcessing);
+      }
+      DidDrawEntireCanvas(didDrawEntireCanvasOptions);
+    }
+    else
+    {
+      DidDraw(Maybe<RectF>(rectProvider()), options);
+    }
+  }
+
+  void CanvasRenderingContext2DBase::UpdateStateTransform(const AffineTransform &transform) noexcept
+  {
+    auto &state = ModifiableState();
+    state.Transform = transform;
+    state.TransformInverse = transform.Inverse();
+    _hasInvertibleTransform = state.TransformInverse.has_value();
+  }
+
+  bool CanvasRenderingContext2DBase::CanDrawText(double x, double y, bool fill,
+                                                 Maybe<double> maxWidth) noexcept
+  {
+    if (!GetFontProxy()->Realized())
+    {
+      return false;
+    }
+
+    auto *c = EffectiveDrawingContext();
+    if (!c)
+    {
+      return false;
+    }
+    if (!HasInvertibleTransform()) KRYS_UNLIKELY
+    {
+      return false;
+    }
+    if (!std::isfinite(x) || !std::isfinite(y))
+    {
+      return false;
+    }
+    if (maxWidth && (!std::isfinite(*maxWidth) || *maxWidth <= 0))
+    {
+      return false;
+    }
+
+    // If gradient size is zero, nothing would be painted.
+    auto *gradient = c->StrokeGradient();
+    if (!fill && gradient && gradient->IsZeroSize())
+    {
+      return false;
+    }
+
+    gradient = c->FillGradient();
+    if (fill && gradient && gradient->IsZeroSize())
+    {
+      return false;
+    }
+
+    return true;
+  }
+
+  void CanvasRenderingContext2DBase::DrawTextUnchecked(const TextRun &textRun, double x, double y, bool fill,
+                                                       Maybe<double> maxWidth) noexcept
+  {
+    const auto &measuringFontProxy = *GetFontProxy();
+
+    // FIXME: Need to turn off font smoothing.
+    float fontWidth = measuringFontProxy.Width(textRun);
+    const auto &fontMetrics = measuringFontProxy.MetricsOfPrimaryFont();
+
+    bool useMaxWidth = maxWidth && *maxWidth < fontWidth;
+    float width = useMaxWidth ? static_cast<float>(*maxWidth) : fontWidth;
+    auto location = PointF(static_cast<float>(x), static_cast<float>(y));
+    location += TextOffset(width, textRun.Direction());
+
+    // The slop built in to this mask rect matches the heuristic used in FontCGWin.cpp for GDI text.
+    auto textRect = RectF(
+      location.X() - static_cast<float>(fontMetrics.IntHeight()) / 2,
+      location.Y() - static_cast<float>(fontMetrics.IntAscent() + fontMetrics.IntLineGap()),
+      width + static_cast<float>(fontMetrics.IntHeight()), static_cast<float>(fontMetrics.IntLineSpacing()));
+    if (!fill)
+    {
+      textRect = InflatedStrokeRect(textRect);
+    }
+
+    auto targetSwitcher = CanvasFilterContextSwitcher::Create(*this, textRect);
+
+    // FIXME: Need to refetch fontProxy. CanvasFilterContextSwitcher might have called save().
+    auto *c = EffectiveDrawingContext();
+    const auto &fontProxy = *GetFontProxy();
+
+    c->SetTextDrawingMode(fill ? TextDrawingMode::Fill : TextDrawingMode::Stroke);
+
+    GraphicsContextStateSaver stateSaver(*c);
+    if (useMaxWidth)
+    {
+      c->Translate(location);
+      // We draw when fontWidth is 0 so compositing operations (eg, a "copy" op) still work.
+      c->Scale(SizeF((fontWidth > 0 ? (width / fontWidth) : 0), 1));
+      location = PointF();
+    }
+
+    bool repaintEntireCanvas = false;
+    if (IsFullCanvasCompositeMode(GetState().GlobalComposite))
+    {
+      BeginCompositeLayer();
+      fontProxy.DrawBidiText(*c, textRun, location,
+                             FontCascade::CustomFontNotReadyAction::UseFallbackIfFontNotReady);
+      EndCompositeLayer();
+      repaintEntireCanvas = true;
+    }
+    else if (GetState().GlobalComposite == CompositeOperator::Copy)
+    {
+      ClearCanvas();
+      fontProxy.DrawBidiText(*c, textRun, location,
+                             FontCascade::CustomFontNotReadyAction::UseFallbackIfFontNotReady);
+      repaintEntireCanvas = true;
+    }
+    else
+    {
+      fontProxy.DrawBidiText(*c, textRun, location,
+                             FontCascade::CustomFontNotReadyAction::UseFallbackIfFontNotReady);
+    }
+
+    DidDraw(repaintEntireCanvas, targetSwitcher ? targetSwitcher->ExpandedBounds() : textRect);
+  }
+
+  Ref<TextMetrics> CanvasRenderingContext2DBase::MeasureTextInternal(const TextRun &textRun) noexcept
+  {
+    auto metrics = TextMetrics::Create();
+
+    const auto &font = *GetFontProxy();
+    const auto &fontMetrics = font.MetricsOfPrimaryFont();
+
+    GlyphOverflow glyphOverflow;
+    glyphOverflow.ComputeBounds = true;
+    float fontWidth = font.Width(textRun, &glyphOverflow);
+    metrics->SetWidth(fontWidth);
+
+    auto offset = TextOffset(fontWidth, textRun.Direction());
+    auto ascent = fontMetrics.Ascent();
+    auto descent = fontMetrics.Descent();
+
+    metrics->SetActualBoundingBoxAscent(glyphOverflow.Top.ToFloat() - offset.Y());
+    metrics->SetActualBoundingBoxDescent(glyphOverflow.Bottom.ToFloat() + offset.Y());
+    metrics->SetFontBoundingBoxAscent(static_cast<float>(fontMetrics.IntAscent()) - offset.Y());
+    metrics->SetFontBoundingBoxDescent(static_cast<float>(fontMetrics.IntDescent()) + offset.Y());
+    metrics->SetEmHeightAscent(ascent - offset.Y());
+    metrics->SetEmHeightDescent(descent + offset.Y());
+    metrics->SetHangingBaseline(ascent - offset.Y());
+    metrics->SetAlphabeticBaseline(-offset.Y());
+    metrics->SetIdeographicBaseline(-descent - offset.Y());
+
+    metrics->SetActualBoundingBoxLeft(glyphOverflow.Left.ToFloat() - offset.X());
+    metrics->SetActualBoundingBoxRight(fontWidth + glyphOverflow.Right.ToFloat() + offset.X());
+
+    return metrics;
+  }
+
+  KRYS_NODISCARD static constexpr bool IsSpaceThatNeedsReplacing(char8 c) noexcept
+  {
+    // According to specification all space characters should be replaced with 0x0020 space character.
+    // http://www.whatwg.org/specs/web-apps/current-work/multipage/the-canvas-element.html#text-preparation-algorithm
+    // The space characters according to specification are : U+0020, U+0009, U+000A, U+000C, and U+000D.
+    // http://www.whatwg.org/specs/web-apps/current-work/multipage/common-microsyntaxes.html#space-character
+    // This function returns true for 0x000B also, so that this is backward compatible.
+    // Otherwise, the test LayoutTests/canvas/philip/tests/2d.text.draw.space.collapse.space.html will fail
+    return c == 0x0009 || c == 0x000A || c == 0x000B || c == 0x000C || c == 0x000D;
+  }
+
+  DOMString CanvasRenderingContext2DBase::NormalizeSpaces(DOMStringView text) noexcept
+  {
+    auto normalized = DOMString(text);
+    for (auto &c : normalized)
+    {
+      if (IsSpaceThatNeedsReplacing(c))
+      {
+        c = u8' ';
+      }
+    }
+    return normalized;
   }
 
   KRYS_NODISCARD static Kerning ToKerning(CanvasFontKerning fontKerning) noexcept
@@ -3421,250 +3717,6 @@ namespace krys::web::html
   StringAtom CanvasRenderingContext2DBase::InheritedLanguage() const noexcept
   {
     return StringAtom::Empty();
-  }
-
-  void CanvasRenderingContext2DBase::UpdateFontForTextDrawingStyles() noexcept
-  {
-    auto &font = ModifiableState().Font;
-    if (!font.Realized())
-    {
-      return;
-    }
-
-    auto fontDescription = FontCascadeDescription(font.GetFontDescription());
-    ApplyTextDrawingStyles(fontDescription);
-
-    auto &fontSelector = *font.GetFontCascade().GetFontSelector();
-    auto fontCascade = FontCascade(krys::move(fontDescription), font.GetFontCascade());
-    fontCascade.Update(ShareRefPtr(&fontSelector));
-    font.Initialize(fontSelector, fontCascade);
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-lang
-  // (The lang setter steps are to set this's language to the given value.)
-  void CanvasRenderingContext2DBase::SetLang(DOMStringView lang) noexcept
-  {
-    if (GetState().Lang == lang)
-    {
-      return;
-    }
-    // Set the font first: one set later would undo the styles set before it.
-    std::ignore = GetFontProxy();
-    RealizeSaves();
-    ModifiableState().Lang = DOMString(lang);
-    UpdateFontForTextDrawingStyles();
-  }
-
-  void CanvasRenderingContext2DBase::SetFontKerning(CanvasFontKerning fontKerning) noexcept
-  {
-    if (GetState().FontKerning == fontKerning)
-    {
-      return;
-    }
-    std::ignore = GetFontProxy();
-    RealizeSaves();
-    ModifiableState().FontKerning = fontKerning;
-    UpdateFontForTextDrawingStyles();
-  }
-
-  void CanvasRenderingContext2DBase::SetFontStretch(CanvasFontStretch fontStretch) noexcept
-  {
-    if (GetState().FontStretch == fontStretch)
-    {
-      return;
-    }
-    std::ignore = GetFontProxy();
-    RealizeSaves();
-    ModifiableState().FontStretch = fontStretch;
-    UpdateFontForTextDrawingStyles();
-  }
-
-  void CanvasRenderingContext2DBase::SetFontVariantCaps(CanvasFontVariantCaps fontVariantCaps) noexcept
-  {
-    if (GetState().FontVariantCaps == fontVariantCaps)
-    {
-      return;
-    }
-    std::ignore = GetFontProxy();
-    RealizeSaves();
-    ModifiableState().FontVariantCaps = fontVariantCaps;
-    UpdateFontForTextDrawingStyles();
-  }
-
-  void CanvasRenderingContext2DBase::SetTextRendering(CanvasTextRendering textRendering) noexcept
-  {
-    if (GetState().TextRendering == textRendering)
-    {
-      return;
-    }
-    std::ignore = GetFontProxy();
-    RealizeSaves();
-    ModifiableState().TextRendering = textRendering;
-    UpdateFontForTextDrawingStyles();
-  }
-
-  bool CanvasRenderingContext2DBase::CanDrawText(double x, double y, bool fill,
-                                                 Maybe<double> maxWidth) noexcept
-  {
-    if (!GetFontProxy()->Realized())
-    {
-      return false;
-    }
-
-    auto *c = EffectiveDrawingContext();
-    if (!c)
-    {
-      return false;
-    }
-    if (!HasInvertibleTransform()) KRYS_UNLIKELY
-    {
-      return false;
-    }
-    if (!std::isfinite(x) || !std::isfinite(y))
-    {
-      return false;
-    }
-    if (maxWidth && (!std::isfinite(*maxWidth) || *maxWidth <= 0))
-    {
-      return false;
-    }
-
-    // If gradient size is zero, nothing would be painted.
-    auto *gradient = c->StrokeGradient();
-    if (!fill && gradient && gradient->IsZeroSize())
-    {
-      return false;
-    }
-
-    gradient = c->FillGradient();
-    if (fill && gradient && gradient->IsZeroSize())
-    {
-      return false;
-    }
-
-    return true;
-  }
-
-  KRYS_NODISCARD static constexpr bool IsSpaceThatNeedsReplacing(char8 c) noexcept
-  {
-    // According to specification all space characters should be replaced with 0x0020 space character.
-    // http://www.whatwg.org/specs/web-apps/current-work/multipage/the-canvas-element.html#text-preparation-algorithm
-    // The space characters according to specification are : U+0020, U+0009, U+000A, U+000C, and U+000D.
-    // http://www.whatwg.org/specs/web-apps/current-work/multipage/common-microsyntaxes.html#space-character
-    // This function returns true for 0x000B also, so that this is backward compatible.
-    // Otherwise, the test LayoutTests/canvas/philip/tests/2d.text.draw.space.collapse.space.html will fail
-    return c == 0x0009 || c == 0x000A || c == 0x000B || c == 0x000C || c == 0x000D;
-  }
-
-  DOMString CanvasRenderingContext2DBase::NormalizeSpaces(DOMStringView text) noexcept
-  {
-    auto normalized = DOMString(text);
-    for (auto &c : normalized)
-    {
-      if (IsSpaceThatNeedsReplacing(c))
-      {
-        c = u8' ';
-      }
-    }
-    return normalized;
-  }
-
-  void CanvasRenderingContext2DBase::DrawTextUnchecked(const TextRun &textRun, double x, double y, bool fill,
-                                                       Maybe<double> maxWidth) noexcept
-  {
-    const auto &measuringFontProxy = *GetFontProxy();
-
-    // FIXME: Need to turn off font smoothing.
-    float fontWidth = measuringFontProxy.Width(textRun);
-    const auto &fontMetrics = measuringFontProxy.MetricsOfPrimaryFont();
-
-    bool useMaxWidth = maxWidth && *maxWidth < fontWidth;
-    float width = useMaxWidth ? static_cast<float>(*maxWidth) : fontWidth;
-    auto location = PointF(static_cast<float>(x), static_cast<float>(y));
-    location += TextOffset(width, textRun.Direction());
-
-    // The slop built in to this mask rect matches the heuristic used in FontCGWin.cpp for GDI text.
-    auto textRect = RectF(
-      location.X() - static_cast<float>(fontMetrics.IntHeight()) / 2,
-      location.Y() - static_cast<float>(fontMetrics.IntAscent() + fontMetrics.IntLineGap()),
-      width + static_cast<float>(fontMetrics.IntHeight()), static_cast<float>(fontMetrics.IntLineSpacing()));
-    if (!fill)
-    {
-      textRect = InflatedStrokeRect(textRect);
-    }
-
-    auto targetSwitcher = CanvasFilterContextSwitcher::Create(*this, textRect);
-
-    // FIXME: Need to refetch fontProxy. CanvasFilterContextSwitcher might have called save().
-    auto *c = EffectiveDrawingContext();
-    const auto &fontProxy = *GetFontProxy();
-
-    c->SetTextDrawingMode(fill ? TextDrawingMode::Fill : TextDrawingMode::Stroke);
-
-    GraphicsContextStateSaver stateSaver(*c);
-    if (useMaxWidth)
-    {
-      c->Translate(location);
-      // We draw when fontWidth is 0 so compositing operations (eg, a "copy" op) still work.
-      c->Scale(SizeF((fontWidth > 0 ? (width / fontWidth) : 0), 1));
-      location = PointF();
-    }
-
-    bool repaintEntireCanvas = false;
-    if (IsFullCanvasCompositeMode(GetState().GlobalComposite))
-    {
-      BeginCompositeLayer();
-      fontProxy.DrawBidiText(*c, textRun, location,
-                             FontCascade::CustomFontNotReadyAction::UseFallbackIfFontNotReady);
-      EndCompositeLayer();
-      repaintEntireCanvas = true;
-    }
-    else if (GetState().GlobalComposite == CompositeOperator::Copy)
-    {
-      ClearCanvas();
-      fontProxy.DrawBidiText(*c, textRun, location,
-                             FontCascade::CustomFontNotReadyAction::UseFallbackIfFontNotReady);
-      repaintEntireCanvas = true;
-    }
-    else
-    {
-      fontProxy.DrawBidiText(*c, textRun, location,
-                             FontCascade::CustomFontNotReadyAction::UseFallbackIfFontNotReady);
-    }
-
-    DidDraw(repaintEntireCanvas, targetSwitcher ? targetSwitcher->ExpandedBounds() : textRect);
-  }
-
-  Ref<TextMetrics> CanvasRenderingContext2DBase::MeasureTextInternal(const TextRun &textRun) noexcept
-  {
-    auto metrics = TextMetrics::Create();
-
-    const auto &font = *GetFontProxy();
-    const auto &fontMetrics = font.MetricsOfPrimaryFont();
-
-    GlyphOverflow glyphOverflow;
-    glyphOverflow.ComputeBounds = true;
-    float fontWidth = font.Width(textRun, &glyphOverflow);
-    metrics->SetWidth(fontWidth);
-
-    auto offset = TextOffset(fontWidth, textRun.Direction());
-    auto ascent = fontMetrics.Ascent();
-    auto descent = fontMetrics.Descent();
-
-    metrics->SetActualBoundingBoxAscent(glyphOverflow.Top.ToFloat() - offset.Y());
-    metrics->SetActualBoundingBoxDescent(glyphOverflow.Bottom.ToFloat() + offset.Y());
-    metrics->SetFontBoundingBoxAscent(static_cast<float>(fontMetrics.IntAscent()) - offset.Y());
-    metrics->SetFontBoundingBoxDescent(static_cast<float>(fontMetrics.IntDescent()) + offset.Y());
-    metrics->SetEmHeightAscent(ascent - offset.Y());
-    metrics->SetEmHeightDescent(descent + offset.Y());
-    metrics->SetHangingBaseline(ascent - offset.Y());
-    metrics->SetAlphabeticBaseline(-offset.Y());
-    metrics->SetIdeographicBaseline(-descent - offset.Y());
-
-    metrics->SetActualBoundingBoxLeft(glyphOverflow.Left.ToFloat() - offset.X());
-    metrics->SetActualBoundingBoxRight(fontWidth + glyphOverflow.Right.ToFloat() + offset.X());
-
-    return metrics;
   }
 
   PointF CanvasRenderingContext2DBase::TextOffset(float width, text::TextDirection direction) noexcept

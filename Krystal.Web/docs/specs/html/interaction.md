@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 6 User interaction
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 100 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html interaction` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 100 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html interaction` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ## [6 User interaction](https://html.spec.whatwg.org/multipage/interaction.html#editing)
 
@@ -123,13 +123,13 @@ Status: reviewed (2026-11-01)
 
 Status: reviewed (2026-11-01)
 > `Window`'s timestamps; the transient activation duration is 5 seconds.
-<!-- definitions: last-activation-timestamp last-history-action-activation-timestamp transient-activation-duration sticky-activation transient-activation history-action-activation -->
+<!-- definitions: last-activation-timestamp has-history-action-activation has-sticky-activation transient-activation-duration sticky-activation transient-activation history-action-activation -->
 
 - [x] [expired](https://html.spec.whatwg.org/multipage/interaction.html#activation-expiry) — The transient activation state is considered expired if it becomes false because the transient activation duration time has elapsed since the last user activation. Note that it can become false even before the expiry time through an activation consumption.
 
 #### [6.4.2 Processing model](https://html.spec.whatwg.org/multipage/interaction.html#user-activation-processing-model)
 
-Status: reviewed (2026-11-01)
+Status: reviewed (2026-11-29)
 > `Window::NotifyActivated` from `EventHandler` (presses, key downs other than Escape, touch ends), and the consume steps; there are no other frames' windows.
 
 - [x] [activation notification](https://html.spec.whatwg.org/multipage/interaction.html#activation-notification) — When a user interaction causes firing of an activation triggering input event in a Document document, the user agent must perform the following activation notification steps before dispatching the event:
@@ -137,9 +137,11 @@ Status: reviewed (2026-11-01)
   - 2. Let windows be « document's relevant global object ».
   - 3. Extend windows with the active window of each of document's ancestor navigables.
   - 4. Extend windows with the active window of each of document's descendant navigables, filtered to include only those navigables whose active document's origin is same origin with document's origin.
-  - 5. For each window in windows:
+  - 5. For each window of windows:
     - 5a. Set window's last activation timestamp to the current high resolution time.
-    - 5b. Notify the close watcher manager about user activation given window.
+    - 5b. Set window's has history-action activation to true.
+    - 5c. Set window's has sticky activation to true.
+    - 5d. Notify the close watcher manager about user activation given window.
 
 - [x] [activation triggering input event](https://html.spec.whatwg.org/multipage/interaction.html#activation-triggering-input-event) — An activation triggering input event is any event whose isTrusted attribute is true and whose type is one of:
 
@@ -148,14 +150,14 @@ Status: reviewed (2026-11-01)
   - 2. Let top be W's navigable's top-level traversable.
   - 3. Let navigables be the inclusive descendant navigables of top's active document.
   - 4. Let windows be the list of Window objects constructed by taking the active window of each item in navigables.
-  - 5. For each window in windows, if window's last activation timestamp is not positive infinity, then set window's last activation timestamp to negative infinity.
+  - 5. For each window of windows, if window's last activation timestamp is not positive infinity, then set window's last activation timestamp to negative infinity.
 
 - [x] [consume history-action user activation](https://html.spec.whatwg.org/multipage/interaction.html#consume-history-action-user-activation) — History-action activation-consuming APIs can consume history-action user activation by performing the following steps, given a Window W:
   - 1. If W's navigable is null, then return.
   - 2. Let top be W's navigable's top-level traversable.
   - 3. Let navigables be the inclusive descendant navigables of top's active document.
   - 4. Let windows be the list of Window objects constructed by taking the active window of each item in navigables.
-  - 5. For each window in windows, set window's last history-action activation timestamp to window's last activation timestamp.
+  - 5. For each window of windows, set window's has history-action activation to false.
 
 #### [6.4.3 APIs gated by user activation](https://html.spec.whatwg.org/multipage/interaction.html#user-activation-gated-apis)
 
@@ -299,7 +301,7 @@ Status: reviewed (2026-11-01)
 
 #### [6.6.4 Processing model](https://html.spec.whatwg.org/multipage/interaction.html#focus-processing-model)
 
-Status: reviewed (2026-11-01)
+Status: reviewed (2026-11-29)
 > `FocusAlgorithms`; the old focused element loses its focus before `blur` fires, and no events fire at the window (see `DIFFERENCES.md` and `KNOWN-ISSUES.md`).
 > Fixed: key events went nowhere in a document without a body and with nothing focused, rather than to the document element.
 
@@ -356,9 +358,8 @@ Status: reviewed (2026-11-01)
   - 3. If old focus target is an area element and one of its shapes is the currently focused area of a top-level traversable, or, if old focus target is an element with one or more scrollable regions, and one of them is the currently focused area of a top-level traversable, then let old focus target be that currently focused area of a top-level traversable.
   - 4. Let old chain be the current focus chain of the top-level traversable in which old focus target finds itself.
   - 5. If old focus target is not one of the entries in old chain, then return.
-  - 6. If old focus target is not a focusable area, then return.
-  - 7. Let topDocument be old chain's last entry.
-  - 8. If topDocument's node navigable has system focus, then run the focusing steps for topDocument's viewport. Otherwise, apply any relevant platform-specific conventions for removing system focus from topDocument's node navigable, and run the focus update steps given old chain, an empty list, and null.
+  - 6. Let topDocument be old chain's last entry.
+  - 7. If topDocument's node navigable has system focus, then run the focusing steps for topDocument's viewport. Otherwise, apply any relevant platform-specific conventions for removing system focus from topDocument's node navigable, and run the focus update steps given old chain, an empty list, and null.
 
 - [x] [focus update steps](https://html.spec.whatwg.org/multipage/interaction.html#focus-update-steps) — The focus update steps, given an old chain, a new chain, and a new focus target respectively, are as follows:
   - 1. If the last entry in old chain and the last entry in new chain are the same, pop the last entry from old chain and the last entry from new chain and redo this step.
@@ -392,12 +393,13 @@ Status: reviewed (2026-11-01)
     - 5b. If canHandle is true, then let target area handle the key event. This might include firing a click event at target node.
 
 - [x] [has focus steps](https://html.spec.whatwg.org/multipage/interaction.html#has-focus-steps) — The has focus steps, given a Document object target, are as follows:
-  - 1. If target's node navigable's top-level traversable does not have system focus, then return false.
-  - 2. Let candidate be target's node navigable's top-level traversable's active document.
-  - 3. While true:
-    - 3a. If candidate is target, then return true.
-    - 3b. If the focused area of candidate is a navigable container with a non-null content navigable, then set candidate to the active document of that navigable container's content navigable.
-    - 3c. Otherwise, return false.
+  - 1. If target's node navigable is null, then return false.
+  - 2. If target's node navigable's top-level traversable does not have system focus, then return false.
+  - 3. Let candidate be target's node navigable's top-level traversable's active document.
+  - 4. While true:
+    - 4a. If candidate is target, then return true.
+    - 4b. If the focused area of candidate is a navigable container with a non-null content navigable, then set candidate to the active document of that navigable container's content navigable.
+    - 4c. Otherwise, return false.
 
 #### [6.6.5 Sequential focus navigation](https://html.spec.whatwg.org/multipage/interaction.html#sequential-focus-navigation)
 
@@ -531,18 +533,19 @@ Status: reviewed (2026-11-01)
 
 #### [6.7.3 Processing model](https://html.spec.whatwg.org/multipage/interaction.html#keyboard-shortcuts-processing-model)
 
-Status: reviewed (2026-11-06)
+Status: reviewed (2026-11-29)
 > `Element::AssignedAccessKey`. The key is pressed with Alt, as `EventHandler::HandleAccessKey` looks for, and `HTMLElement::AccessKeyLabel` says.
+<!-- definitions: assigned-access-key -->
 
-- [x] [Whenever an element's accesskey attribute is set, changed, or removed, the user…](https://html.spec.whatwg.org/multipage/interaction.html#assigned-access-key) — Whenever an element's accesskey attribute is set, changed, or removed, the user agent must update the element's assigned access key by running the following steps:
-  - 1. If the element has no accesskey attribute, then skip to the fallback step below.
-  - 2. Otherwise, split the attribute's value on ASCII whitespace, and let keys be the resulting tokens.
+- [x] [update the assigned access key](https://html.spec.whatwg.org/multipage/interaction.html#update-the-assigned-access-key) — To update the assigned access key given an HTML element element:
+  - 1. If element has no accesskey attribute, then skip to the fallback step below.
+  - 2. Otherwise, let keys be the result of splitting element's accesskey attribute's value on ASCII whitespace.
   - 3. For each value in keys in turn, in the order the tokens appeared in the attribute's value, run the following substeps:
     - 3a. If the value is not a string exactly one code point in length, then skip the remainder of these steps for this value.
     - 3b. If the value does not correspond to a key on the system's keyboard, then skip the remainder of these steps for this value.
-    - 3c. If the user agent can find a mix of zero or more modifier keys that, combined with the key that corresponds to the value given in the attribute, can be used as the access key, then the user agent may assign that combination of keys as the element's assigned access key and return.
-  - 4. Fallback: Optionally, the user agent may assign a key combination of its choosing as the element's assigned access key and then return.
-  - 5. If this step is reached, the element has no assigned access key.
+    - 3c. If the user agent can find a mix of zero or more modifier keys that, combined with the key that corresponds to the value given in the attribute, can be used as the access key, then the user agent may assign that combination of keys as element's assigned access key and return.
+  - 4. Fallback: Optionally, the user agent may assign a key combination of its choosing as element's assigned access key and then return.
+  - 5. If this step is reached, element has no assigned access key.
 
 - [x] [HTMLElement.accessKeyLabel](https://html.spec.whatwg.org/multipage/interaction.html#dom-accesskeylabel) — The accessKeyLabel IDL attribute must return a string that represents the element's assigned access key, if any. If the element does not have one, then the IDL attribute must return the empty string.
 

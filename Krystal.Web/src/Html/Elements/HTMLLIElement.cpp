@@ -1,8 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLLIElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
-#include "Krystal.Web/Html/MicroParsers/Numbers.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "string"
 
 namespace krys::web
@@ -26,7 +25,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLLIElement Obsolete members
+#pragma region HTMLLIElement (Obsolete methods)
 
   DOMString HTMLLIElement::Type() const noexcept
   {
@@ -39,8 +38,6 @@ namespace krys::web
   }
 
 #pragma endregion
-
-#pragma region Presentational hints
 
   bool HTMLLIElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                          const DOMStringAtom &namespaceURI) const noexcept
@@ -57,7 +54,6 @@ namespace krys::web
                                                              DOMStringView value,
                                                              css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -121,6 +117,4 @@ namespace krys::web
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

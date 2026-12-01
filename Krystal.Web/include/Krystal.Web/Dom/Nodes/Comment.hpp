@@ -13,16 +13,12 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(Comment);
 
   public:
-#pragma region Comment - https://dom.spec.whatwg.org/#comment
-
     /// @brief Creates a comment node in @p document with the data.
     /// @see https://dom.spec.whatwg.org/#dom-comment-comment
     /// @see https://dom.spec.whatwg.org/#create-a-comment-node
     Comment(Document &document, DOMString data = u8"") noexcept;
 
-#pragma endregion
-
-#pragma region Node
+#pragma region Node - https://dom.spec.whatwg.org/#node
 
     /// @see https://dom.spec.whatwg.org/#dom-node-nodename
     KRYS_NODISCARD DOMString NodeName() const noexcept final

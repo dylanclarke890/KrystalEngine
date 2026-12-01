@@ -44,7 +44,7 @@ namespace krys
 namespace krys::web::html
 {
   /// @brief A rectangle of unpremultiplied pixels a 2D context reads and writes.
-  /// @see https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#imagedata
+  /// @see https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#the-imagedata-interface
   class ImageData final : public RefCounted<ImageData>
   {
   private:
@@ -89,6 +89,40 @@ namespace krys::web::html
 
     ~ImageData() noexcept;
 
+#pragma region ImageData - https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#imagedata
+
+    /// @see https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-imagedata-width
+    KRYS_NODISCARD int32 Width() const noexcept
+    {
+      return _size.Width();
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-imagedata-height
+    KRYS_NODISCARD int32 Height() const noexcept
+    {
+      return _size.Height();
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-imagedata-data
+    KRYS_NODISCARD const ImageDataArray &Data() const noexcept
+    {
+      return _data;
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-imagedata-pixelformat
+    KRYS_NODISCARD ImageDataPixelFormat PixelFormat() const noexcept
+    {
+      return _data.PixelFormat();
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-imagedata-colorspace
+    KRYS_NODISCARD PredefinedColorSpace ColorSpace() const noexcept
+    {
+      return _colorSpace;
+    }
+
+#pragma endregion
+
     KRYS_NODISCARD static PredefinedColorSpace
       ComputeColorSpace(Maybe<ImageDataSettings>,
                         PredefinedColorSpace defaultColorSpace = PredefinedColorSpace::SRGB) noexcept;
@@ -96,31 +130,6 @@ namespace krys::web::html
     KRYS_NODISCARD const SizeI &Size() const noexcept
     {
       return _size;
-    }
-
-    KRYS_NODISCARD int32 Width() const noexcept
-    {
-      return _size.Width();
-    }
-
-    KRYS_NODISCARD int32 Height() const noexcept
-    {
-      return _size.Height();
-    }
-
-    KRYS_NODISCARD const ImageDataArray &Data() const noexcept
-    {
-      return _data;
-    }
-
-    KRYS_NODISCARD PredefinedColorSpace ColorSpace() const noexcept
-    {
-      return _colorSpace;
-    }
-
-    KRYS_NODISCARD ImageDataPixelFormat PixelFormat() const noexcept
-    {
-      return _data.PixelFormat();
     }
 
     /// @brief A pixel buffer sharing the pixels.

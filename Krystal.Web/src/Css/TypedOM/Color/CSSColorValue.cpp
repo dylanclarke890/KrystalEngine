@@ -399,7 +399,7 @@ namespace krys::web
     // https://drafts.css-houdini.org/css-typed-om/#dom-csscolorvalue-parse
     // 1. Let result be the result of parsing cssText as a <color>. If result is a syntax error, throw a
     //    SyntaxError and abort this algorithm.
-    css::InputStream inputStream {CSSOMString(cssText)};
+    css::InputStream inputStream {cssText};
     css::Tokenizer tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
     auto tokens = tokenizer.Tokens();

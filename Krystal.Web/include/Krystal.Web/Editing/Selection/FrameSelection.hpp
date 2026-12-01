@@ -54,7 +54,6 @@ namespace krys::web::dom
 
 namespace krys::web
 {
-  class CharacterData;
   class Color;
   class Document;
   class EditingStyle;
@@ -309,7 +308,6 @@ namespace krys::web
     TextGranularity _granularity {TextGranularity::CharacterGranularity};
     RefPtr<Node> _previousCaretNode; // The last node which painted the caret. Retained for clearing the
                                      // old caret when it moves.
-    RefPtr<dom::Range> _associatedLiveRange;
     RefPtr<EditingStyle> _typingStyle;
     // The painted bounds of the caret in absolute coordinates
     RectI _absCaretBounds;
@@ -322,7 +320,8 @@ namespace krys::web
     bool _absCaretBoundsDirty {true};
     bool _focused {false};
     bool _alwaysAlignCursorOnScrollWhenRevealingSelection {false};
-    bool _hasScheduledSelectionChangeEventOnDocument {false};
+    /// @brief Whether a DOM mutation moved the selection since the editor client was last told it changed.
+    bool _editorClientNotificationPending {false};
     bool _shouldShowBlockCursor {false};
     bool _pendingSelectionUpdate {false};
 
@@ -444,11 +443,9 @@ namespace krys::web
       return _selection.IsAll(rule);
     }
 
-    /// @brief Moves the selection's end points out of @p node before it's removed.
+    /// @brief Shows nothing if an end point is still in @p node as it's removed (the live range's pre-remove
+    /// steps moved the range's out already), and clears the render tree's selection where it's in @p node.
     void NodeWillBeRemoved(Node &node) noexcept;
-
-    /// @brief Adjusts the selection's end points in @p node for its data replaced at @p offset.
-    void TextWasReplaced(CharacterData &node, uint32 offset, uint32 oldLength, uint32 newLength) noexcept;
 
     void SetFocused(bool isFocused) noexcept;
 
@@ -535,16 +532,19 @@ namespace krys::web
       return _shouldShowBlockCursor;
     }
 
-    /// @brief The live range the DOM's Selection gives out for the selection, made when it's first asked for.
-    KRYS_NODISCARD RefPtr<dom::Range> AssociatedLiveRange() noexcept;
-
-    void AssociateLiveRange(dom::Range &liveRange) noexcept;
-
+    /// @brief Empties the document's `Selection`, leaving this selection as it is.
     void DisassociateLiveRange() noexcept;
 
-    /// @brief Sets the selection from the associated live range, after its boundary points changed.
+    /// @brief Shows the document's `Selection`'s range, after script set it or its boundary points: nothing,
+    /// while it's outside the document.
     void UpdateFromAssociatedLiveRange() noexcept;
 
+    /// @brief Shows the document's `Selection`'s range as it is, after the DOM's mutation algorithms moved
+    /// it.
+    void UpdateFromMovedLiveRange() noexcept;
+
+    /// @brief Gives the document's `Selection` a new range for this selection, unless
+    /// @p shouldMaintainLiveRange: a change the user agent made (not script) associates a new range.
     void UpdateOrDisassociateLiveRange(bool shouldMaintainLiveRange) noexcept;
 
     KRYS_NODISCARD bool IsInDocumentTree() const noexcept;
@@ -630,8 +630,17 @@ namespace krys::web
 
     void SetNodeFlags(VisibleSelection &selection, bool value) noexcept;
 
-    void RespondToNodeModification(Node &node, bool anchorRemoved, bool focusRemoved, bool baseRemoved,
-                                   bool extentRemoved, bool startRemoved, bool endRemoved) noexcept;
+    /// @brief Sets the selection to the document's `Selection`'s range without validating it, which can't be
+    /// done mid-mutation, and clears the render tree's selection. False if the range isn't in the document.
+    KRYS_NODISCARD bool SetSelectionFromLiveRangeWithoutValidation() noexcept;
+
+    /// @brief Clears the render tree's selection, and schedules an update to set it again.
+    void ClearRenderTreeSelection() noexcept;
+
+    /// @brief Tells the editor client the selection changed, in a task: a DOM mutation moved it, and the
+    /// client can edit (ending an input method's composition), which can't be done mid-mutation. The
+    /// selection being set before then tells it instead.
+    void ScheduleEditorClientNotification() noexcept;
 
     void FocusedOrActiveStateChanged() noexcept;
   };

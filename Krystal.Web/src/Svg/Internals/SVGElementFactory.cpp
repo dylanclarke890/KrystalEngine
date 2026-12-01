@@ -66,10 +66,8 @@
 
 namespace krys::web
 {
-  RefPtr<SVGElement> SVGElementFactory::TryCreate(Document &document, html::TagName elementName) noexcept
+  RefPtr<SVGElement> SVGElementFactory::TryCreate(Document &document, TagName elementName) noexcept
   {
-    using html::TagName;
-
     switch (elementName)
     {
       case TagName::circle:

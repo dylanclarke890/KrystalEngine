@@ -1,17 +1,16 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Dom/Algorithms/Iterators/SubtreeRanges.hpp"
-#include "Krystal.Web/Dom/Algorithms/SlotAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
-#include "Krystal.Web/Dom/Internals/ElementFactory.hpp"
+#include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Dom/Nodes/ElementFactory.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
-#include "Krystal.Web/Events/Pointer/MouseEvent.hpp"
-#include "Krystal.Web/Html/Algorithms/FormControlAlgorithms.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/SlotAlgorithms.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDataListElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFormElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLHRElement.hpp"
@@ -19,8 +18,10 @@
 #include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSpanElement.hpp"
+#include "Krystal.Web/Html/Forms/FormControlAlgorithms.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
+#include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
@@ -36,48 +37,6 @@ namespace krys::web
              && (element->NamespaceURI().View() == infra::namespaces::HTML
                  || element->NamespaceURI().View() == infra::namespaces::SVG);
     }
-  }
-
-  bool HTMLOptionElement::RendererIsNeeded(const RenderStyle &style) noexcept
-  {
-    auto *select = OwnerSelectElement();
-    return select && select->ContentsUseBaseAppearance() && HTMLElement::RendererIsNeeded(style);
-  }
-
-  // https://html.spec.whatwg.org/multipage/rendering.html#the-select-element-2
-  // An option without a label renders as if its contents slot took its children, so only one with a label
-  // makes the tree, which stays if the label goes.
-  void HTMLOptionElement::DidAddUserAgentShadowRoot(web::ShadowRoot &root) noexcept
-  {
-    auto &document = NodeDocument();
-    auto contentsSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
-    _contentsSlot = CreateWeakPtr(contentsSlot.get());
-    auto labelElement = dom::ElementFactory::CreateHTMLElement<HTMLSpanElement>(document, u8"span");
-    _labelElement = CreateWeakPtr<Element>(labelElement.get());
-    (void)contentsSlot->AppendChild(*labelElement);
-    (void)root.AppendChild(*contentsSlot);
-  }
-
-  HTMLSlotElement *HTMLOptionElement::SlotForHostChild() const noexcept
-  {
-    return GetAttribute(u8"label").value_or(DOMString()).empty() ? _contentsSlot.get() : nullptr;
-  }
-
-  void HTMLOptionElement::DefaultEventHandler(Event &event) noexcept
-  {
-    auto *select = OwnerSelectElement();
-    if (select && select->ContentsUseBaseAppearance() && event.Type() == event_names::MouseUp)
-    {
-      // https://html.spec.whatwg.org/multipage/form-elements.html#concept-select-pick
-      // 3. If event is a MouseEvent and event's button attribute is not 0, then return.
-      if (auto *mouseEvent = DynamicDowncast<MouseEvent>(event); mouseEvent && mouseEvent->Button() == 0)
-      {
-        select->PickOption(*this);
-        event.SetDefaultHandled();
-        return;
-      }
-    }
-    HTMLElement::DefaultEventHandler(event);
   }
 
   HTMLOptionElement::HTMLOptionElement(Document &document) noexcept
@@ -115,6 +74,8 @@ namespace krys::web
     return element;
   }
 
+#pragma region HTMLOptionElement
+
   bool HTMLOptionElement::IsDisabledFormControl() const noexcept
   {
     if (OwnElementDisabled())
@@ -136,8 +97,6 @@ namespace krys::web
     }
     return false;
   }
-
-#pragma region HTMLOptionElement
 
   bool HTMLOptionElement::Disabled() const noexcept
   {
@@ -214,12 +173,11 @@ namespace krys::web
     // 1. Set this's selectedness to the given value.
     SetSelectedState(value);
 
-    // 3. Ask for a reset given this.
-    // https://html.spec.whatwg.org/#ask-for-a-reset
-    // 1. Let select be option's cached nearest ancestor select element.
-    // 2. If select is null, then return.
-    // 3. Run the selectedness setting algorithm given select.
-    // 4. Update a select's descendant selectedcontent elements given select.
+    // 3. Let select be this's cached nearest ancestor select element.
+    // 4. If select is null, then return.
+    // 5. Reset a select's selectedness given select and true.
+    // (The select's selection follows this option, and as hasChanged is true, its selectedcontent elements
+    // are updated.)
 
     if (RefPtr<HTMLSelectElement> select = ShareRefPtr(OwnerSelectElement()))
     {
@@ -293,9 +251,37 @@ namespace krys::web
 
 #pragma endregion
 
+  bool HTMLOptionElement::RendererIsNeeded(const RenderStyle &style) noexcept
+  {
+    auto *select = OwnerSelectElement();
+    return select && select->ContentsUseBaseAppearance() && HTMLElement::RendererIsNeeded(style);
+  }
+
+  void HTMLOptionElement::DefaultEventHandler(Event &event) noexcept
+  {
+    auto *select = OwnerSelectElement();
+    if (select && select->ContentsUseBaseAppearance() && event.Type() == event_names::MouseUp)
+    {
+      // https://html.spec.whatwg.org/multipage/form-elements.html#concept-select-pick
+      // 3. If event is a MouseEvent and event's button attribute is not 0, then return.
+      if (auto *mouseEvent = DynamicDowncast<MouseEvent>(event); mouseEvent && mouseEvent->Button() == 0)
+      {
+        select->PickOption(*this);
+        event.SetDefaultHandled();
+        return;
+      }
+    }
+    HTMLElement::DefaultEventHandler(event);
+  }
+
   HTMLSelectElement *HTMLOptionElement::OwnerSelectElement() const noexcept
   {
     return _ownerSelect.get();
+  }
+
+  HTMLSlotElement *HTMLOptionElement::SlotForHostChild() const noexcept
+  {
+    return GetAttribute(u8"label").value_or(DOMString()).empty() ? _contentsSlot.get() : nullptr;
   }
 
   DOMString HTMLOptionElement::TextIndentedToRespectGroupLabel() const noexcept
@@ -353,21 +339,31 @@ namespace krys::web
 
 #pragma region Extension Hooks
 
+  // https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element:html-element-insertion-steps
   void HTMLOptionElement::OnInsert() noexcept
   {
     HTMLElement::OnInsert();
-    if (_ownerSelect)
+
+    // 1. Let selects be the result of update an option's nearest ancestor select given insertedOption.
+    if (!_ownerSelect)
     {
-      return;
+      if (RefPtr<HTMLSelectElement> select = ShareRefPtr(
+            HTMLSelectElement::FindOwnerSelect(ParentNode(), HTMLSelectElement::ExcludeOptGroup::No)))
+      {
+        _ownerSelect = select;
+        select->InvalidateLiveCollectionCaches();
+        select->SetRecalcListItems();
+        select->OptionInserted(*this);
+      }
     }
 
-    if (RefPtr<HTMLSelectElement> select = ShareRefPtr(
-          HTMLSelectElement::FindOwnerSelect(ParentNode(), HTMLSelectElement::ExcludeOptGroup::No)))
+    // 2. If insertedOption is not connected, then return.
+    // 3. For each select of selects: queue an update of a select's descendant selectedcontent elements given
+    //    select.
+    // (Its select is the one that changed, if any did.)
+    if (RefPtr<HTMLSelectElement> select = ShareRefPtr(OwnerSelectElement()); select && IsConnected())
     {
-      _ownerSelect = select;
-      select->InvalidateLiveCollectionCaches();
-      select->SetRecalcListItems();
-      select->OptionInserted(*this);
+      html::FormControlAlgorithms::QueueUpdateDescendantSelectedContents(*select);
     }
   }
 
@@ -376,8 +372,34 @@ namespace krys::web
   {
     HTMLElement::OnPostConnection();
 
-    // Update descendant selectedcontent elements for an option given insertedOption.
-    html::FormControlAlgorithms::UpdateDescendantSelectedContentsForOption(*this);
+    // 1. Let select be insertedOption's cached nearest ancestor select element.
+    RefPtr<HTMLSelectElement> select = ShareRefPtr(OwnerSelectElement());
+
+    // 2. If select is null or select's pending selectedcontent update is false, then return.
+    if (!select || !select->PendingSelectedContentUpdate())
+    {
+      return;
+    }
+
+    // 3. Update a select's descendant selectedcontent elements given select.
+    html::FormControlAlgorithms::UpdateDescendantSelectedContents(*select);
+  }
+
+  void HTMLOptionElement::FinishParsingChildren() noexcept
+  {
+    HTMLElement::FinishParsingChildren();
+
+    // 1. Let select be option's cached nearest ancestor select element.
+    RefPtr<HTMLSelectElement> select = ShareRefPtr(OwnerSelectElement());
+
+    // 2. If select is null or option's selectedness is false, then return.
+    if (!select || !Selected())
+    {
+      return;
+    }
+
+    // 3. Update a select's descendant selectedcontent elements given select.
+    html::FormControlAlgorithms::UpdateDescendantSelectedContents(*select);
   }
 
   // https://html.spec.whatwg.org/multipage/form-elements.html#the-option-element:html-element-removing-steps
@@ -386,9 +408,9 @@ namespace krys::web
     HTMLElement::OnRemove(isSubtreeRoot, oldAncestor);
 
     // 1. Let selects be the result of update an option's nearest ancestor select given removedNode.
-    // 2. For each select of selects: queue a microtask to update a select's descendant selectedcontent
-    //    elements given select.
-    if (RefPtr<HTMLSelectElement> oldSelect = UpdateOwnerSelect(); oldSelect && _isSelected)
+    // 2. For each select of selects: queue an update of a select's descendant selectedcontent elements given
+    //    select.
+    if (RefPtr<HTMLSelectElement> oldSelect = UpdateOwnerSelect())
     {
       html::FormControlAlgorithms::QueueUpdateDescendantSelectedContents(*oldSelect);
     }
@@ -400,18 +422,13 @@ namespace krys::web
     HTMLElement::OnMove(isSubtreeRoot, oldAncestor);
 
     // 1. Let selects be the result of update an option's nearest ancestor select given movedNode.
-    // 2. For each select of selects: queue a microtask to update a select's descendant selectedcontent
-    //    elements given select.
-    RefPtr<HTMLSelectElement> oldSelect = UpdateOwnerSelect();
-    if (oldSelect && _isSelected)
+    // 2. For each select of selects: queue an update of a select's descendant selectedcontent elements given
+    //    select.
+    // (OnInsert finds the new select and queues its update.)
+    if (RefPtr<HTMLSelectElement> oldSelect = UpdateOwnerSelect())
     {
       html::FormControlAlgorithms::QueueUpdateDescendantSelectedContents(*oldSelect);
-    }
-    OnInsert();
-    if (RefPtr<HTMLSelectElement> newSelect = ShareRefPtr(OwnerSelectElement());
-        newSelect && newSelect != oldSelect && Selected())
-    {
-      html::FormControlAlgorithms::QueueUpdateDescendantSelectedContents(*newSelect);
+      OnInsert();
     }
   }
 
@@ -453,6 +470,36 @@ namespace krys::web
     }
 
     HTMLElement::OnChildrenChanged();
+  }
+
+  void HTMLOptionElement::NotifyAncestorDataLists() noexcept
+  {
+    List<Ref<HTMLDataListElement>> dataLists;
+    for (auto *ancestor = ParentElement(); ancestor; ancestor = ancestor->ParentElement())
+    {
+      if (auto *dataList = DynamicDowncast<HTMLDataListElement>(*ancestor))
+      {
+        dataLists.push_back(ShareRef(*dataList));
+      }
+    }
+    for (auto &dataList : dataLists)
+    {
+      dataList->OptionElementChildrenChanged();
+    }
+  }
+
+  // https://html.spec.whatwg.org/multipage/rendering.html#the-select-element-2
+  // An option without a label renders as if its contents slot took its children, so only one with a label
+  // makes the tree, which stays if the label goes.
+  void HTMLOptionElement::DidAddUserAgentShadowRoot(web::ShadowRoot &root) noexcept
+  {
+    auto &document = NodeDocument();
+    auto contentsSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
+    _contentsSlot = CreateWeakPtr(contentsSlot.get());
+    auto labelElement = dom::ElementFactory::CreateHTMLElement<HTMLSpanElement>(document, u8"span");
+    _labelElement = CreateWeakPtr<Element>(labelElement.get());
+    (void)contentsSlot->AppendChild(*labelElement);
+    (void)root.AppendChild(*contentsSlot);
   }
 
   void HTMLOptionElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
@@ -538,22 +585,6 @@ namespace krys::web
     }
   }
 
-  void HTMLOptionElement::NotifyAncestorDataLists() noexcept
-  {
-    List<Ref<HTMLDataListElement>> dataLists;
-    for (auto *ancestor = ParentElement(); ancestor; ancestor = ancestor->ParentElement())
-    {
-      if (auto *dataList = DynamicDowncast<HTMLDataListElement>(*ancestor))
-      {
-        dataLists.push_back(ShareRef(*dataList));
-      }
-    }
-    for (auto &dataList : dataLists)
-    {
-      dataList->OptionElementChildrenChanged();
-    }
-  }
-
 #pragma endregion
 
   // https://html.spec.whatwg.org/multipage/form-elements.html#get-html-aware-text-content
@@ -569,7 +600,7 @@ namespace krys::web
     // 2d. If descendant is an img element, then continue skipping all descendants of descendant.
     // (img elements have no children.)
     for (auto *node = FirstChild(); node; node = IsScriptElement(*node)
-                                                   ? dom::TreeQueries::NextSkippingChildren(*node, this)
+                                                   ? dom::TreeTraversal::NextSkippingChildren(*node, this)
                                                    : dom::TreeQueries::Next(*node, this))
     {
       // 2b. If descendant is a Text node, then set text to the concatenation of text and descendant's data.

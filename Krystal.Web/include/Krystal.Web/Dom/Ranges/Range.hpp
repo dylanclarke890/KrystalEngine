@@ -2,10 +2,15 @@
 
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Web/Css/Geometry/DOMRect.hpp"
-#include "Krystal.Web/Dom/Internals/SmallNodeList.hpp"
 #include "Krystal.Web/Dom/Ranges/AbstractRange.hpp"
 #include "Krystal.Web/Dom/Ranges/BoundaryPoint.hpp"
+#include "Krystal.Web/Dom/Types/SmallNodeList.hpp"
 #include <compare>
+
+namespace krys::web
+{
+  class Selection;
+}
 
 namespace krys::web::dom
 {
@@ -49,16 +54,11 @@ namespace krys::web::dom
   public:
     ~Range() noexcept override;
 
-    KRYS_NODISCARD bool IsLiveRange() const noexcept final
-    {
-      return true;
-    }
-
-#pragma region Range - https://dom.spec.whatwg.org/#range
-
     /// @brief A live range from @p start to @p end; `Document::CreateRange` is `new Range()`.
     /// @see https://dom.spec.whatwg.org/#dom-range-range
     Range(BoundaryPoint start, BoundaryPoint end) noexcept;
+
+#pragma region Range - https://dom.spec.whatwg.org/#range
 
     /// @see https://dom.spec.whatwg.org/#dom-range-commonancestorcontainer
     /// @see https://dom.spec.whatwg.org/#get-the-common-ancestor
@@ -131,17 +131,7 @@ namespace krys::web::dom
 
 #pragma endregion
 
-#pragma region Range (DOM Parsing) - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-range-createcontextualfragment
-
-    /// @brief @p markup parsed as the children of the start node (or its parent element, or a `body`).
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-range-createcontextualfragment
-    KRYS_NODISCARD ExceptionOr<Ref<DocumentFragment>>
-      CreateContextualFragment(DOMStringView markup) const noexcept;
-
-#pragma endregion
-
-#pragma region Range Extensions (CSSOM View) - https://drafts.csswg.org/cssom-view/#extensions-to-the-range-interface
+#pragma region Range (CSSOM View extensions) - https://drafts.csswg.org/cssom-view/#extensions-to-the-range-interface
 
     /// @brief The border boxes of the elements the range selects, and the boxes of its text.
     /// @see https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
@@ -153,35 +143,56 @@ namespace krys::web::dom
 
 #pragma endregion
 
+#pragma region Range (HTML extensions) - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#Range-partial
+
+    /// @brief @p markup parsed as the children of the start node (or its parent element, or a `body`).
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-range-createcontextualfragment
+    KRYS_NODISCARD ExceptionOr<Ref<DocumentFragment>>
+      CreateContextualFragment(DOMStringView markup) const noexcept;
+
+#pragma endregion
+
+    KRYS_NODISCARD bool IsLiveRange() const noexcept final
+    {
+      return true;
+    }
+
     /// @brief The union of @p range's client rects, ignoring empty ones.
     KRYS_NODISCARD static Ref<DOMRect> BoundingClientRect(const SimpleRange &range) noexcept;
 
-    /// @brief Whether this is the range associated with its document's selection, so changing its boundary
-    /// points changes the selection too.
+    /// @brief Whether this is the range associated with a selection, so changing its boundary points changes
+    /// the selection too.
     /// @see https://w3c.github.io/selection-api/#definition
     KRYS_NODISCARD bool IsAssociatedWithSelection() const noexcept
     {
-      return _isAssociatedWithSelection;
+      return _associatedSelection != nullptr;
     }
 
-    /// @brief Called by the selection as it takes this range as its own, or lets it go. A range is let go of
-    /// before it's destroyed.
-    void DidAssociateWithSelection() noexcept
+    /// @brief The selection this range is associated with, if any: it stays the selection's wherever script
+    /// moves it, even into another document.
+    KRYS_NODISCARD Selection *AssociatedSelection() const noexcept
     {
-      _isAssociatedWithSelection = true;
+      return _associatedSelection;
+    }
+
+    /// @brief Called by @p selection as it takes this range as its own. A range is let go of before it's
+    /// destroyed, or before either is.
+    void DidAssociateWithSelection(Selection &selection) noexcept
+    {
+      _associatedSelection = &selection;
     }
 
     void DidDisassociateFromSelection() noexcept
     {
-      _isAssociatedWithSelection = false;
+      _associatedSelection = nullptr;
     }
 
   private:
-    bool _isAssociatedWithSelection {false};
+    Selection *_associatedSelection {nullptr};
 
-    /// @brief Brings the document's selection up to date with the range's new boundary points, if it's the
-    /// selection's range.
-    void UpdateAssociatedSelection() noexcept;
+    /// @brief Tells the associated selection, if any, that script set the range's boundary points, if they're
+    /// no longer @p oldStart and @p oldEnd.
+    void UpdateAssociatedSelection(const BoundaryPoint &oldStart, const BoundaryPoint &oldEnd) noexcept;
 
     /// @see https://dom.spec.whatwg.org/#concept-range-bp-set
     KRYS_NODISCARD ExceptionOr<void> SetStartBoundaryPoint(Node &node, uint64 offset) noexcept;
@@ -203,6 +214,9 @@ namespace krys::web::dom
 
     KRYS_NODISCARD ExceptionOr<SmallNodeList> GetContainedChildren(Node *commonAncestor) const noexcept;
 
+    /// @brief Clones part of @p container and appends the clone to @p fragment, deleting that part of
+    /// @p container if @p deleteClonedContent says to.
+    /// @see https://dom.spec.whatwg.org/#clone-part-of-a-characterdata-node
     KRYS_NODISCARD static ExceptionOr<void>
       CloneCharacterDataContents(DocumentFragment &fragment, Node &container, size_t offset, size_t length,
                                  DeleteClonedContent deleteClonedContent) noexcept;

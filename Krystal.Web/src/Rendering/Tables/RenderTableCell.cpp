@@ -351,7 +351,7 @@ namespace krys::web
       return std::min<uint32>(cell->ColSpan(), MaxColumnIndex);
     }
     auto *mathMLElement = DynamicDowncast<MathMLElement>(*GetElement());
-    if (mathMLElement && mathMLElement->HasTagName(html::TagName::mtd))
+    if (mathMLElement && mathMLElement->HasTagName(TagName::mtd))
     {
       return std::min<uint32>(mathMLElement->ColSpan(), MaxColumnIndex);
     }
@@ -371,7 +371,7 @@ namespace krys::web
       return std::min<uint32>(rowSpan ? rowSpan : MaxRowspan, RenderTableRow::MaxRowIndex);
     }
     auto *mathMLElement = DynamicDowncast<MathMLElement>(*GetElement());
-    if (mathMLElement && mathMLElement->HasTagName(html::TagName::mtd))
+    if (mathMLElement && mathMLElement->HasTagName(TagName::mtd))
     {
       return std::min<uint32>(mathMLElement->RowSpan(), RenderTableRow::MaxRowIndex);
     }

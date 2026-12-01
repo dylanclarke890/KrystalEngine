@@ -12,10 +12,8 @@
 
 namespace krys::web
 {
-  RefPtr<MathMLElement> MathMLElementFactory::TryCreate(Document &document,
-                                                        html::TagName elementName) noexcept
+  RefPtr<MathMLElement> MathMLElementFactory::TryCreate(Document &document, TagName elementName) noexcept
   {
-    using html::TagName;
     using ScriptType = MathMLScriptsElement::ScriptType;
 
     switch (elementName)

@@ -4,7 +4,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#htmlolistelement
+  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#the-ol-element
   class HTMLOListElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLOListElement);
@@ -17,7 +17,7 @@ namespace krys::web
   public:
     HTMLOListElement(Document &document) noexcept;
 
-#pragma region HTMLOListElement https://html.spec.whatwg.org/multipage/grouping-content.html#htmlolistelement
+#pragma region HTMLOListElement - https://html.spec.whatwg.org/multipage/grouping-content.html#htmlolistelement
 
     /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#dom-ol-reversed
     KRYS_NODISCARD bool Reversed() const noexcept;
@@ -30,24 +30,6 @@ namespace krys::web
 
     /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#dom-ol-start
     void Start(int32 value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#dom-ol-type
-    KRYS_NODISCARD DOMString Type() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#dom-ol-type
-    void Type(DOMString value) noexcept;
-
-#pragma endregion
-
-#pragma region HTMLOListElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLOListElement-partial
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-ol-compact
-    KRYS_NODISCARD bool Compact() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-ol-compact
-    void Compact(bool value) noexcept;
-
-#pragma endregion
 
     /// @brief The value the list's numbering starts from: the start attribute, else the number of items for a
     /// reversed list, else 1.
@@ -73,6 +55,24 @@ namespace krys::web
       // 3. Return 1.
       return 1;
     }
+
+    /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#dom-ol-type
+    KRYS_NODISCARD DOMString Type() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#dom-ol-type
+    void Type(DOMString value) noexcept;
+
+#pragma endregion
+
+#pragma region HTMLOListElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLOListElement-partial
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-ol-compact
+    KRYS_NODISCARD bool Compact() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-ol-compact
+    void Compact(bool value) noexcept;
+
+#pragma endregion
 
     /// @brief Whether the list has a `reversed` attribute: its items count down.
     KRYS_NODISCARD bool IsReversed() const noexcept

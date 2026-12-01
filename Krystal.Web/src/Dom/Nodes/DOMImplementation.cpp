@@ -3,13 +3,12 @@
 #include "Krystal.Image/ImageDecoder.hpp"
 #include "Krystal.Net/MimeTypeRegistry.hpp"
 #include "Krystal.Net/Url.hpp"
-#include "Krystal.Web/Dom/Algorithms/DocumentAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/NameValidation.hpp"
-#include "Krystal.Web/Dom/Internals/ElementFactory.hpp"
+#include "Krystal.Web/Dom/Internals/NameValidation.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/DocumentAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentType.hpp"
+#include "Krystal.Web/Dom/Nodes/ElementFactory.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
-#include "Krystal.Web/Dom/Nodes/XHTMLDocument.hpp"
 #include "Krystal.Web/Dom/Nodes/XMLDocument.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Images/ImageDocument.hpp"
@@ -19,6 +18,8 @@
 
 namespace krys::web::dom
 {
+#pragma region DOMImplementation
+
   DOMImplementation::DOMImplementation(Document &document) noexcept : _document(CreateWeakRef(document))
   {
   }
@@ -58,7 +59,7 @@ namespace krys::web::dom
       RefPtr<XMLDocument> doc = nullptr;
       if (namespaceUri == infra::namespaces::HTML)
       {
-        doc = CreateRefPtr<XHTMLDocument>();
+        doc = CreateRefPtr<XMLDocument>();
         doc->_contentType = u8"application/xhtml+xml";
       }
       else if (namespaceUri == infra::namespaces::SVG)
@@ -186,7 +187,9 @@ namespace krys::web::dom
     return AdoptRef<Document>(*document.release());
   }
 
-  Ref<Document> DOMImplementation::CreateDocument(utf8_stringview contentType, const net::Url &url) noexcept
+#pragma endregion
+
+  Ref<Document> DOMImplementation::CreateDocument(DOMStringView contentType, const net::Url &url) noexcept
   {
     auto create = [&]() -> Ref<Document>
     {
@@ -194,24 +197,28 @@ namespace krys::web::dom
       {
         return CreateRef<HTMLDocument>();
       }
+
       if (text::IsASCIICaselessEqual(contentType, u8"application/xhtml+xml"))
       {
-        auto document = CreateRef<XHTMLDocument>();
+        auto document = CreateRef<XMLDocument>();
         document->_contentType = u8"application/xhtml+xml";
         return document;
       }
+
       if (text::IsASCIICaselessEqual(contentType, u8"image/svg+xml"))
       {
         auto document = CreateRef<SVGDocument>();
         document->_contentType = u8"image/svg+xml";
         return document;
       }
+
       if (net::MimeTypeRegistry::IsXMLMimeType(contentType))
       {
         auto document = CreateRef<XMLDocument>();
         document->_contentType = DOMString(contentType);
         return document;
       }
+
       // https://html.spec.whatwg.org/multipage/document-lifecycle.html#navigate-media
       if (img::ImageDecoder::SupportsMimeType(contentType))
       {
@@ -227,6 +234,7 @@ namespace krys::web::dom
       {
         document->_contentType = DOMString(contentType);
       }
+
       return document;
     };
 
@@ -235,6 +243,7 @@ namespace krys::web::dom
     {
       document->SetUrl(url);
     }
+
     return document;
   }
 }

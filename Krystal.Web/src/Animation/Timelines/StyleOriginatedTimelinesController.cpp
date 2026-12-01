@@ -498,12 +498,12 @@ namespace krys::web
       //     2. the name is not within scope and the timeline is null.
       if (nameIsWithinScope)
       {
-        protectedAnimation->SetTimeline(
+        protectedAnimation->SetTimelineWithoutOverridingStyle(
           ShareRefPtr<AnimationTimeline>(&InactiveNamedTimeline(timelineName->Value)));
       }
       else
       {
-        protectedAnimation->SetTimeline(nullptr);
+        protectedAnimation->SetTimelineWithoutOverridingStyle(nullptr);
       }
     }
     else
@@ -518,12 +518,12 @@ namespace krys::web
       {
         _cssAnimationsPendingAttachment.push_back(ShareRef(animation));
       }
-      protectedAnimation->SetTimeline(krys::move(timeline));
+      protectedAnimation->SetTimelineWithoutOverridingStyle(krys::move(timeline));
     }
 
     // Since we have no timeline defined for this name yet, we need to mark this animation as pending
     // attachment in case this name resolves in the future.
-    if (!protectedAnimation->Timeline())
+    if (!protectedAnimation->TimelineIgnoringPendingStyle())
     {
       _cssAnimationsPendingAttachment.push_back(ShareRef(animation));
     }

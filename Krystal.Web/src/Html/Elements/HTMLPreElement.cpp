@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLPreElement.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 
 namespace krys::web
 {
@@ -10,7 +9,7 @@ namespace krys::web
   {
   }
 
-#pragma region HTMLPreElement Obsolete members
+#pragma region HTMLPreElement (Obsolete methods)
 
   int32 HTMLPreElement::Width() const noexcept
   {
@@ -23,8 +22,6 @@ namespace krys::web
   }
 
 #pragma endregion
-
-#pragma region Presentational hints
 
   bool HTMLPreElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                           const DOMStringAtom &namespaceURI) const noexcept
@@ -41,7 +38,6 @@ namespace krys::web
                                                               DOMStringView value,
                                                               css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -55,6 +51,4 @@ namespace krys::web
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

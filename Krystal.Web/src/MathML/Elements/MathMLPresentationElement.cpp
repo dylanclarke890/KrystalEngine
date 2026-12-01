@@ -42,7 +42,7 @@ namespace krys::web
 
   RenderPtr<RenderElement> MathMLPresentationElement::CreateElementRenderer(RenderStyle &&style) noexcept
   {
-    if (HasTagName(html::TagName::mtable))
+    if (HasTagName(TagName::mtable))
     {
       return CreateRenderer<RenderMathMLTable>(*this, krys::move(style));
     }

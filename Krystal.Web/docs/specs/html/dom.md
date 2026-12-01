@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 3 Semantics, structure, and APIs of HTML documents
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 65 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html dom` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 65 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html dom` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ## [3 Semantics, structure, and APIs of HTML documents](https://html.spec.whatwg.org/multipage/dom.html#dom)
 
@@ -172,11 +172,11 @@ Status: reviewed (2026-11-01)
   > n/a: no scripting, so there is never a current script (removed).
 
 - [x] [To determine the value of a named property name for a Document, the user agent…](https://html.spec.whatwg.org/multipage/dom.html#dom-document-currentscript) — To determine the value of a named property name for a Document, the user agent must return the value obtained using the following steps:
+  > n/a: the named properties (`document[name]`) are only reachable from script.
   - 1. Let elements be the list of named elements with the name name that are in a document tree with the Document as their root.
   - 2. If elements has only one element, and that element is an iframe element, and that iframe element's content navigable is not null, then return the active WindowProxy of the element's content navigable.
   - 3. Otherwise, if elements has only one element, return that element.
   - 4. Otherwise, return an HTMLCollection rooted at the Document node, whose filter matches only named elements with the name name.
-  > n/a: the named properties (`document[name]`) are only reachable from script.
 
 - [x] [named element](https://html.spec.whatwg.org/multipage/dom.html#dom-document-nameditem-filter) — An element is a named element with the name name if name is not the empty string and any of the following are true:
   > n/a: only for the named properties, which are only reachable from script.
@@ -337,10 +337,10 @@ Status: reviewed (2026-11-01)
 <!-- definitions: attr-title -->
 
 - [x] [advisory information](https://html.spec.whatwg.org/multipage/dom.html#advisory-information) — The advisory information of an element is the value that the following algorithm returns, with the algorithm being aborted once a value is returned. When the algorithm returns the empty string, then there is no advisory information.
+  > Missing: nothing shows titles (KNOWN-ISSUES.md).
   - 1. If the element has a title attribute, then return the result of running normalize newlines on its value.
   - 2. If the element has a parent element, then return the parent element's advisory information.
   - 3. Return the empty string.
-  > Missing: nothing shows titles (KNOWN-ISSUES.md).
 
 ##### [3.2.6.2 The lang and xml:lang attributes](https://html.spec.whatwg.org/multipage/dom.html#the-lang-and-xml:lang-attributes)
 
@@ -431,9 +431,9 @@ Status: reviewed (2026-11-01)
   - 4. Return 'ltr'.
 
 - [x] [directionality of an attribute](https://html.spec.whatwg.org/multipage/dom.html#directionality-of-the-attribute) — The directionality of an attribute of an HTML element, which is used when the text of that attribute is to be included in the rendering in some manner, is determined as per the first appropriate set of steps from the following list:
+  > Missing for alt text with dir=auto (KNOWN-ISSUES.md); nothing else renders attribute text.
   - • If the attribute is a directionality-capable attribute and the element's dir attribute is in the Auto state: Find the first character (in logical order) of the attribute's value that is of bidirectional character type L, AL, or R. [BIDI] If such a character is found and it is of bidirectional character type AL or R, the directionality of the attribute is 'rtl'. Otherwise, the directionality of th…
   - • Otherwise: The directionality of the attribute is the same as the element's directionality.
-  > Missing for alt text with dir=auto (KNOWN-ISSUES.md); nothing else renders attribute text.
 
 - [x] [directionality-capable attributes](https://html.spec.whatwg.org/multipage/dom.html#directionality-capable-attribute) — The following attributes are directionality-capable attributes:
   > Only alt text is rendered (KNOWN-ISSUES.md).

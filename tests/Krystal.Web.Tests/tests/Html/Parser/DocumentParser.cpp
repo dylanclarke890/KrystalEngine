@@ -5,14 +5,16 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web.Tests/TestParserUtils.hpp"
-#include "Krystal.Web/Dom/Algorithms/Iterators/SubtreeRanges.hpp"
-#include "Krystal.Web/Dom/Internals/ElementFactory.hpp"
+#include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
+#include "Krystal.Web/Dom/MutationObserver/MutationObserver.hpp"
+#include "Krystal.Web/Dom/MutationObserver/MutationRecord.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/Comment.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentType.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/Dom/Nodes/ElementFactory.hpp"
 #include "Krystal.Web/Dom/Nodes/ProcessingInstruction.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
@@ -705,6 +707,35 @@ namespace krys::web::html::tests
 
 namespace krys::web::html::tests
 {
+  TEST_CASE("DocumentParser: characters are inserted together, as one text node, before the next token",
+            "[HTML][DocumentParser][html:insert-a-character][html:flush-pending-text]"
+            "[html:tree-construction-dispatcher]")
+  {
+    auto document = CreateRef<HTMLDocument>();
+    auto observer = CreateRef<dom::MutationObserver>(
+      [](const List<Ref<dom::MutationRecord>> &, dom::MutationObserver &) {});
+    REQUIRE_FALSE(observer->Observe(*document, {.ChildList = true, .CharacterData = true, .Subtree = true})
+                    .HasException());
+
+    // The character reference makes the tokenizer give three character tokens.
+    auto parser = CreateParser(*document, utf8_string(u8"<p>x&amp;y</p><p>z"));
+    parser->PumpTokenizer();
+
+    auto first = document->Body()->FirstElementChild();
+    REQUIRE(first);
+    REQUIRE(first->FirstChild());
+    CHECK(first->FirstChild() == first->LastChild());
+    CHECK(Downcast<Text>(*first->FirstChild()).Data() == u8"x&y");
+
+    // The text was inserted whole, not appended to, and the text at the end was inserted too.
+    auto records = observer->TakeRecords();
+    CHECK(
+      std::ranges::none_of(records, [](const auto &record) { return record->Type() == u8"characterData"; }));
+    auto last = document->Body()->LastElementChild();
+    REQUIRE(last->FirstChild());
+    CHECK(Downcast<Text>(*last->FirstChild()).Data() == u8"z");
+  }
+
   TEST_CASE("DocumentParser: adjusted foreign attributes get their namespace and prefix",
             "[HTML][DocumentParser][html:adjust-foreign-attributes][html:create-an-element-for-the-token]")
   {
@@ -784,10 +815,9 @@ namespace krys::web::html::tests
 KRYS_EXECUTE_HTML_PARSER_TEST_CASE("adoption-01.dat", "[html:adoption-agency-algorithm]");
 KRYS_EXECUTE_HTML_PARSER_TEST_CASE("adoption-02.dat", "[html:adoption-agency-algorithm]");
 
-KRYS_EXECUTE_HTML_PARSER_TEST_CASE(
-  "appropriate-end-tag-01.dat",
-  "[html:appropriate-end-tag-token][html:rcdata-end-tag-name-state][html:rawtext-"
-  "end-tag-name-state][html:script-data-end-tag-name-state]");
+KRYS_EXECUTE_HTML_PARSER_TEST_CASE("appropriate-end-tag-01.dat",
+                                   "[html:appropriate-end-tag-token][html:rcdata-end-tag-name-state]"
+                                   "[html:rawtext-end-tag-name-state][html:script-data-end-tag-name-state]");
 
 KRYS_EXECUTE_HTML_PARSER_TEST_CASE("blocks-01.dat", "[html:parsing-main-inbody]");
 

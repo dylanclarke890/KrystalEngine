@@ -3,18 +3,18 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
-#include "Krystal.Web/Html/DragAndDrop/DataTransfer.hpp"
+#include "Krystal.Web/Html/Interaction/DragAndDrop/DataTransfer.hpp"
 
 namespace krys::web
 {
   /// @see https://w3c.github.io/clipboard-apis/#dictdef-clipboardeventinit
   struct ClipboardEventInit : EventInit
   {
+    /// @see https://w3c.github.io/clipboard-apis/#clipboardeventinit-clipboarddata
     RefPtr<DataTransfer> ClipboardData;
   };
 
-  /// @brief A clipboard event: `copy`, `cut` and `paste`, and the legacy `beforecopy`, `beforecut` and
-  /// `beforepaste`.
+  /// @brief A clipboard event: `copy`, `cut` or `paste`.
   /// @see https://w3c.github.io/clipboard-apis/#clipboard-event-interfaces
   class ClipboardEvent final : public Event
   {
@@ -35,12 +35,13 @@ namespace krys::web
     KRYS_NODISCARD static Ref<ClipboardEvent> Create(const DOMStringAtom &type,
                                                      Ref<DataTransfer> &&dataTransfer) noexcept;
 
-    /// @see https://w3c.github.io/clipboard-apis/#dom-clipboardevent-clipboarddata
+    /// @see https://w3c.github.io/clipboard-apis/#clipboardevent-clipboarddata
     KRYS_NODISCARD DataTransfer *ClipboardData() const noexcept
     {
       return _clipboardData.get();
     }
 
+  protected:
     KRYS_NODISCARD bool IsClipboardEvent() const noexcept final
     {
       return true;

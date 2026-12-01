@@ -1,8 +1,9 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLFieldSetElement.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLLegendElement.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
@@ -34,7 +35,7 @@ namespace krys::web
         // A disabled fieldset's subtree follows that fieldset instead.
         if (Is<HTMLFieldSetElement>(*element) && element->HasAttribute(u8"disabled"))
         {
-          node = dom::TreeQueries::NextSkippingChildren(*node, &startNode);
+          node = dom::TreeTraversal::NextSkippingChildren(*node, &startNode);
         }
         else
         {
@@ -51,106 +52,27 @@ namespace krys::web
 
   HTMLFieldSetElement::~HTMLFieldSetElement() noexcept = default;
 
-  bool HTMLFieldSetElement::IsDisabledFormControl() const noexcept
+#pragma region HTMLFieldSetElement
+
+  bool HTMLFieldSetElement::Disabled() const noexcept
   {
-    // The fieldset element itself should never be considered disabled, it is only supposed to affect its
-    // descendants: https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#concept-fe-disabled
-    return false;
+    return html::Reflect<bool>(*this, u8"disabled");
   }
 
-  // https://html.spec.whatwg.org/multipage/semantics-other.html#concept-element-disabled
-  // https://html.spec.whatwg.org/multipage/form-elements.html#concept-fieldset-disabled
-  bool HTMLFieldSetElement::IsActuallyDisabled() const noexcept
+  void HTMLFieldSetElement::Disabled(bool value) noexcept
   {
-    return HTMLFormControlElement::IsDisabledFormControl();
+    html::CEReactionsScope ceReactions;
+    html::Reflect<bool>(*this, u8"disabled", krys::move(value));
   }
 
-  void HTMLFieldSetElement::DisabledStateChanged() noexcept
+  DOMString HTMLFieldSetElement::Name() const noexcept
   {
-    // The fieldset's own state is updated before its descendants restyle.
-    HTMLFormControlElement::DisabledStateChanged();
-
-    if (DisabledByAncestorFieldset())
-    {
-      return;
-    }
-
-    bool thisFieldsetIsDisabled = HasAttribute(u8"disabled");
-    bool hasSeenFirstLegendElement = false;
-    for (auto *child = dom::TreeQueries::FirstElementChild(*this); child;
-         child = dom::TreeQueries::NextElementSibling(*child))
-    {
-      auto *control = DynamicDowncast<HTMLElement>(*child);
-      if (!control)
-      {
-        continue;
-      }
-      if (!hasSeenFirstLegendElement && Is<HTMLLegendElement>(*control))
-      {
-        hasSeenFirstLegendElement = true;
-        UpdateFromControlElementsAncestorDisabledStateUnder(*control, false /* isDisabled */);
-        continue;
-      }
-      UpdateFromControlElementsAncestorDisabledStateUnder(*control, thisFieldsetIsDisabled);
-    }
+    return html::Reflect<DOMString>(*this, u8"name").value_or(u8"");
   }
 
-  void HTMLFieldSetElement::OnChildrenChanged() noexcept
+  void HTMLFieldSetElement::Name(DOMString value) noexcept
   {
-    HTMLFormControlElement::OnChildrenChanged();
-    if (!HasAttribute(u8"disabled"))
-    {
-      return;
-    }
-
-    auto *legend = Legend();
-    if (!legend)
-    {
-      return;
-    }
-
-    // We only care about the first legend element (in which form controls are not disabled by this element)
-    // changing here.
-    UpdateFromControlElementsAncestorDisabledStateUnder(*legend, false /* isDisabled */);
-    for (auto *sibling = dom::TreeQueries::NextElementSibling(*legend); sibling;
-         sibling = dom::TreeQueries::NextElementSibling(*sibling))
-    {
-      if (auto *otherLegend = DynamicDowncast<HTMLLegendElement>(*sibling))
-      {
-        UpdateFromControlElementsAncestorDisabledStateUnder(*otherLegend, true);
-      }
-    }
-  }
-
-  bool HTMLFieldSetElement::MatchesValidPseudoClass() const noexcept
-  {
-    return std::ranges::none_of(_invalidDescendants, [](auto &element) { return element.get() != nullptr; });
-  }
-
-  bool HTMLFieldSetElement::MatchesInvalidPseudoClass() const noexcept
-  {
-    return !MatchesValidPseudoClass();
-  }
-
-  RenderPtr<RenderElement> HTMLFieldSetElement::CreateElementRenderer(RenderStyle &&style) noexcept
-  {
-    // An inline or table display still gives a fieldset a block container.
-    return RenderElement::CreateFor(*this, krys::move(style),
-                                    {RenderElement::ConstructBlockLevelRendererFor::Inline,
-                                     RenderElement::ConstructBlockLevelRendererFor::TableOrTablePart});
-  }
-
-  HTMLLegendElement *HTMLFieldSetElement::Legend() const noexcept
-  {
-    for (auto *child = dom::TreeQueries::FirstElementChild(*this); child;
-         child = dom::TreeQueries::NextElementSibling(*child))
-    {
-      if (auto *legend = DynamicDowncast<HTMLLegendElement>(*child))
-      {
-        return const_cast<HTMLLegendElement *>(legend);
-      }
-    }
-    return nullptr;
+    return html::Reflect<DOMString>(*this, u8"name", krys::move(value));
   }
 
   Ref<HTMLCollection> HTMLFieldSetElement::Elements() noexcept
@@ -165,6 +87,21 @@ namespace krys::web
                                                                  { return element.IsFormListedElement(); });
     _elements = CreateWeakPtr<HTMLCollection>(elements.get());
     return elements;
+  }
+
+#pragma endregion
+
+  HTMLLegendElement *HTMLFieldSetElement::Legend() const noexcept
+  {
+    for (auto *child = dom::TreeTraversal::FirstElementChild(*this); child;
+         child = dom::TreeTraversal::NextElementSibling(*child))
+    {
+      if (auto *legend = DynamicDowncast<HTMLLegendElement>(*child))
+      {
+        return const_cast<HTMLLegendElement *>(legend);
+      }
+    }
+    return nullptr;
   }
 
   void HTMLFieldSetElement::AddInvalidDescendant(const HTMLElement &invalidFormControlElement) noexcept
@@ -216,28 +153,92 @@ namespace krys::web
     _invalidDescendants.erase(position);
   }
 
-#pragma region HTMLFieldSetElement
-
-  bool HTMLFieldSetElement::Disabled() const noexcept
+  RenderPtr<RenderElement> HTMLFieldSetElement::CreateElementRenderer(RenderStyle &&style) noexcept
   {
-    return html::Reflect<bool>(*this, u8"disabled");
+    // An inline or table display still gives a fieldset a block container.
+    return RenderElement::CreateFor(*this, krys::move(style),
+                                    {RenderElement::ConstructBlockLevelRendererFor::Inline,
+                                     RenderElement::ConstructBlockLevelRendererFor::TableOrTablePart});
   }
 
-  void HTMLFieldSetElement::Disabled(bool value) noexcept
+  bool HTMLFieldSetElement::IsDisabledFormControl() const noexcept
   {
-    html::CEReactionsScope ceReactions;
-    html::Reflect<bool>(*this, u8"disabled", krys::move(value));
+    // The fieldset element itself should never be considered disabled, it is only supposed to affect its
+    // descendants: https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#concept-fe-disabled
+    return false;
   }
 
-  DOMString HTMLFieldSetElement::Name() const noexcept
+  // https://html.spec.whatwg.org/multipage/semantics-other.html#concept-element-disabled
+  // https://html.spec.whatwg.org/multipage/form-elements.html#concept-fieldset-disabled
+  bool HTMLFieldSetElement::IsActuallyDisabled() const noexcept
   {
-    return html::Reflect<DOMString>(*this, u8"name").value_or(u8"");
+    return HTMLFormControlElement::IsDisabledFormControl();
   }
 
-  void HTMLFieldSetElement::Name(DOMString value) noexcept
+  bool HTMLFieldSetElement::MatchesValidPseudoClass() const noexcept
   {
-    return html::Reflect<DOMString>(*this, u8"name", krys::move(value));
+    return std::ranges::none_of(_invalidDescendants, [](auto &element) { return element.get() != nullptr; });
   }
 
-#pragma endregion
+  bool HTMLFieldSetElement::MatchesInvalidPseudoClass() const noexcept
+  {
+    return !MatchesValidPseudoClass();
+  }
+
+  void HTMLFieldSetElement::DisabledStateChanged() noexcept
+  {
+    // The fieldset's own state is updated before its descendants restyle.
+    HTMLFormControlElement::DisabledStateChanged();
+
+    if (DisabledByAncestorFieldset())
+    {
+      return;
+    }
+
+    bool thisFieldsetIsDisabled = HasAttribute(u8"disabled");
+    bool hasSeenFirstLegendElement = false;
+    for (auto *child = dom::TreeTraversal::FirstElementChild(*this); child;
+         child = dom::TreeTraversal::NextElementSibling(*child))
+    {
+      auto *control = DynamicDowncast<HTMLElement>(*child);
+      if (!control)
+      {
+        continue;
+      }
+      if (!hasSeenFirstLegendElement && Is<HTMLLegendElement>(*control))
+      {
+        hasSeenFirstLegendElement = true;
+        UpdateFromControlElementsAncestorDisabledStateUnder(*control, false /* isDisabled */);
+        continue;
+      }
+      UpdateFromControlElementsAncestorDisabledStateUnder(*control, thisFieldsetIsDisabled);
+    }
+  }
+
+  void HTMLFieldSetElement::OnChildrenChanged() noexcept
+  {
+    HTMLFormControlElement::OnChildrenChanged();
+    if (!HasAttribute(u8"disabled"))
+    {
+      return;
+    }
+
+    auto *legend = Legend();
+    if (!legend)
+    {
+      return;
+    }
+
+    // We only care about the first legend element (in which form controls are not disabled by this element)
+    // changing here.
+    UpdateFromControlElementsAncestorDisabledStateUnder(*legend, false /* isDisabled */);
+    for (auto *sibling = dom::TreeTraversal::NextElementSibling(*legend); sibling;
+         sibling = dom::TreeTraversal::NextElementSibling(*sibling))
+    {
+      if (auto *otherLegend = DynamicDowncast<HTMLLegendElement>(*sibling))
+      {
+        UpdateFromControlElementsAncestorDisabledStateUnder(*otherLegend, true);
+      }
+    }
+  }
 }

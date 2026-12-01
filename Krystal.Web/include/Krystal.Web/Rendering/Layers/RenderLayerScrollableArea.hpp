@@ -56,6 +56,7 @@
 
 namespace krys::web
 {
+  class GraphicsLayer;
   class RenderStyle;
 
   /// @brief The scrollable area of a layer whose box can scroll its overflow: its scroll position and

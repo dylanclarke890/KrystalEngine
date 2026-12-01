@@ -3,7 +3,10 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Time/ThreadTimers.hpp"
 #include "Krystal.Core/Time/Timer.hpp"
+#include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Dom/Types/Promise.hpp"
+#include "Krystal.Web/Html/Events/PromiseRejectionEvent.hpp"
 #include <algorithm>
 
 namespace krys::web::html
@@ -38,6 +41,17 @@ namespace krys::web::html
                             StoppedDocumentTask whenStopped) noexcept
   {
     _taskQueue.push_back({source, krys::move(steps), CreateWeakPtr(&document), true, whenStopped});
+  }
+
+  WeakPtr<web::Document> EventLoop::WeakDocument(web::Document &document) noexcept
+  {
+    return CreateWeakPtr(&document);
+  }
+
+  void EventLoop::QueueDocumentTask(TaskSource source, WeakPtr<web::Document> &&document,
+                                    Steps &&steps) noexcept
+  {
+    _taskQueue.push_back({source, krys::move(steps), krys::move(document), true});
   }
 
   namespace
@@ -95,10 +109,87 @@ namespace krys::web::html
       microtask();
     }
 
-    // NOTE: steps 4-6 (rejected promises, IndexedDB transactions, ClearKeptObjects) need scripting.
+    // 4. For each environment settings object settingsObject whose responsible event loop is this event loop,
+    //    notify about rejected promises given settingsObject's global object.
+    // (There's one list of them, as there are no globals.)
+    NotifyAboutRejectedPromises();
+
+    // NOTE: steps 5-6 (IndexedDB transactions, ClearKeptObjects) need scripting.
 
     // 7. Set the event loop's performing a microtask checkpoint to false.
     _performingMicrotaskCheckpoint = false;
+  }
+
+  void EventLoop::TrackRejectedPromise(Ref<web::PromiseBase> promise) noexcept
+  {
+    // https://html.spec.whatwg.org/multipage/webappapis.html#the-hostpromiserejectiontracker-implementation
+    // 6. If operation is "reject":
+    // 6a. Append promise to global's about-to-be-notified rejected promises list.
+    _aboutToBeNotifiedRejectedPromises.push_back(krys::move(promise));
+  }
+
+  // https://html.spec.whatwg.org/multipage/webappapis.html#notify-about-rejected-promises
+  void EventLoop::NotifyAboutRejectedPromises() noexcept
+  {
+    // 1. Let list be a clone of global's about-to-be-notified rejected promises list.
+    // 3. Empty global's about-to-be-notified rejected promises list.
+    auto list = std::exchange(_aboutToBeNotifiedRejectedPromises, {});
+    // (A promise handled since leaves the list, as HostPromiseRejectionTracker's "handle" operation removes
+    // it.)
+    std::erase_if(list, [](const Ref<web::PromiseBase> &promise) { return promise->IsHandled(); });
+
+    // 2. If list is empty, then return.
+    // 4. Queue a global task on the DOM manipulation task source given global to run the following step:
+    // (One for each document whose promises are in the list, as each stands in for a global; the promises of
+    // documents that are gone are dropped, as their tasks would be.)
+    while (!list.empty())
+    {
+      auto *document = list.front()->RelevantDocument();
+      List<Ref<web::PromiseBase>> promisesOfDocument;
+      List<Ref<web::PromiseBase>> rest;
+      for (const auto &promise : list)
+      {
+        (promise->RelevantDocument() == document ? promisesOfDocument : rest).push_back(promise);
+      }
+      list = krys::move(rest);
+      if (!document)
+      {
+        continue;
+      }
+
+      QueueTask(TaskSource::DOMManipulation, *document,
+                [promises = krys::move(promisesOfDocument)]
+                {
+                  // 4a. For each promise p of list:
+                  for (const auto &promise : promises)
+                  {
+                    // 4a.i. If p.[[PromiseIsHandled]] is true, then continue.
+                    if (promise->IsHandled())
+                    {
+                      continue;
+                    }
+
+                    // 4a.ii. Let notCanceled be the result of firing an event named unhandledrejection at
+                    //        global, using PromiseRejectionEvent, with the cancelable attribute initialized
+                    //        to true, the promise attribute initialized to p, and the reason attribute
+                    //        initialized to p.[[PromiseResult]].
+                    Ref document = ShareRef(*promise->RelevantDocument());
+                    document->DispatchWindowEvent(*web::PromiseRejectionEvent::Create(
+                      web::event_names::UnhandledRejection, *promise, true));
+
+                    // 4a.iii. If notCanceled is true, then the user agent may report p.[[PromiseResult]] to a
+                    //         developer console.
+                    // (There's no developer console.)
+
+                    // 4a.iv. If p.[[PromiseIsHandled]] is false, then append p to global's outstanding
+                    //        rejected promises weak set.
+                    if (!promise->IsHandled())
+                    {
+                      promise->_isOutstandingRejection = true;
+                    }
+                  }
+                });
+    }
   }
 
   bool EventLoop::RunNextTask() noexcept

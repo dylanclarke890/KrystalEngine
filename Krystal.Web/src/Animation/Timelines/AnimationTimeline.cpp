@@ -44,7 +44,7 @@ namespace krys::web
   {
     UpdateGlobalPosition(animation);
 
-    if (animation.Pending())
+    if (animation.PendingIgnoringPendingStyle())
     {
       if (auto *controller = Controller())
       {
@@ -54,7 +54,7 @@ namespace krys::web
 
     if (_animations.insert(ShareRef(animation)).second)
     {
-      RefPtr timeline = ShareRefPtr(animation.Timeline());
+      RefPtr timeline = ShareRefPtr(animation.TimelineIgnoringPendingStyle());
       if (timeline && timeline.get() != this)
       {
         timeline->RemoveAnimation(animation);
@@ -83,7 +83,8 @@ namespace krys::web
 
   void AnimationTimeline::RemoveAnimation(WebAnimation &animation) noexcept
   {
-    krys_debug_assert(!animation.Timeline() || animation.Timeline() == this);
+    krys_debug_assert(!animation.TimelineIgnoringPendingStyle()
+                      || animation.TimelineIgnoringPendingStyle() == this);
     Ref protectedAnimation = ShareRef(animation);
     _animations.erase(protectedAnimation);
     if (RefPtr keyframeEffect = ShareRefPtr(animation.GetKeyframeEffect()))

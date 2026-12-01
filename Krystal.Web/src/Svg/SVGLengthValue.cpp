@@ -393,7 +393,7 @@ namespace krys::web
     auto parserContext = css::ParserContext {css::ParserMode::SVGAttribute};
     auto parserState = css::PropertyParserState {.Context = parserContext};
 
-    css::InputStream input {CSSOMString(trimmedString)};
+    css::InputStream input {trimmedString};
     css::Tokenizer tokenizer {input};
     tokenizer.PumpTokenizer();
     auto tokenRange = tokenizer.Tokens();

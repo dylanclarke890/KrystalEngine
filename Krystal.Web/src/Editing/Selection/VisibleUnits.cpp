@@ -28,11 +28,12 @@
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Text/TextBoundaries.hpp"
 #include "Krystal.Text/TextBreakIterator.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Ranges/SimpleRange.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Selection/InlineRunAndOffset.hpp"
 #include "Krystal.Web/Editing/Selection/RenderedPosition.hpp"
@@ -53,7 +54,7 @@ namespace krys::web
     KRYS_NODISCARD bool IsHTMLBRElement(const Node &node) noexcept
     {
       auto *element = DynamicDowncast<HTMLElement>(node);
-      return element && element->TagQualifiedName().TagName() == html::TagName::br;
+      return element && element->TagQualifiedName().TagName() == TagName::br;
     }
 
     KRYS_NODISCARD RefPtr<Node> PreviousLeafWithSameEditability(Node *node,
@@ -1420,13 +1421,13 @@ namespace krys::web
     if (!lineBox)
     {
       // FIXME: We need do the same in previousLinePosition.
-      if (auto *child = node->TraverseToChildAt(static_cast<uint32>(p.DeprecatedEditingOffset())))
+      if (auto *child = dom::TreeTraversal::ChildAt(*node, static_cast<uint32>(p.DeprecatedEditingOffset())))
       {
         node = child;
       }
       else
       {
-        node = node->LastDescendant();
+        node = dom::TreeTraversal::DeepLastChild(*node);
       }
       Position position = NextLineCandidatePosition(node, visiblePosition, editableType);
       if (position.IsNotNull())
@@ -1527,9 +1528,9 @@ namespace krys::web
       {
         while (n && n->HasEditableStyle() != startNodeIsEditable)
         {
-          n = dom::TreeQueries::PreviousPostOrder(*n, startBlock);
+          n = dom::TreeTraversal::PreviousPostOrder(*n, startBlock);
         }
-        if (!n || !n->IsDescendantOf(highestRoot))
+        if (!n || !dom::TreeQueries::IsDescendant(*n, highestRoot))
         {
           break;
         }
@@ -1537,13 +1538,13 @@ namespace krys::web
       auto *r = n->Renderer();
       if (!r)
       {
-        n = dom::TreeQueries::PreviousPostOrder(*n, startBlock);
+        n = dom::TreeTraversal::PreviousPostOrder(*n, startBlock);
         continue;
       }
       const RenderStyle &style = r->Style();
       if (style.Visibility() != Visibility::Visible)
       {
-        n = dom::TreeQueries::PreviousPostOrder(*n, startBlock);
+        n = dom::TreeTraversal::PreviousPostOrder(*n, startBlock);
         continue;
       }
 
@@ -1576,17 +1577,18 @@ namespace krys::web
         }
         node = n;
         offset = 0;
-        n = dom::TreeQueries::PreviousPostOrder(*n, startBlock);
+        n = dom::TreeTraversal::PreviousPostOrder(*n, startBlock);
       }
       else if (EditingIgnoresContent(*n) || IsRenderedTable(n))
       {
         node = n;
         type = Position::AnchorType::PositionIsBeforeAnchor;
-        n = n->PreviousSibling() ? n->PreviousSibling() : dom::TreeQueries::PreviousPostOrder(*n, startBlock);
+        n =
+          n->PreviousSibling() ? n->PreviousSibling() : dom::TreeTraversal::PreviousPostOrder(*n, startBlock);
       }
       else
       {
-        n = dom::TreeQueries::PreviousPostOrder(*n, startBlock);
+        n = dom::TreeTraversal::PreviousPostOrder(*n, startBlock);
       }
     }
 
@@ -1613,7 +1615,7 @@ namespace krys::web
         {
           n = dom::TreeQueries::Next(*n, stayInsideBlock);
         }
-        if (!n || !n->IsDescendantOf(highestRoot))
+        if (!n || !dom::TreeQueries::IsDescendant(*n, highestRoot))
         {
           break;
         }
@@ -1665,7 +1667,7 @@ namespace krys::web
       {
         node = n;
         type = Position::AnchorType::PositionIsAfterAnchor;
-        n = dom::TreeQueries::NextSkippingChildren(*n, stayInsideBlock);
+        n = dom::TreeTraversal::NextSkippingChildren(*n, stayInsideBlock);
       }
       else
       {
@@ -1901,8 +1903,8 @@ namespace krys::web
     // when descending from the root element, so we construct the visible position directly from a
     // valid candidate.
     auto documentElement = node->NodeDocument().DocumentElement();
-    Position lastPosition =
-      CreateDeprecatedLegacyPosition(documentElement, documentElement->CountChildNodes());
+    Position lastPosition = CreateDeprecatedLegacyPosition(
+      documentElement, static_cast<uint32>(dom::TreeQueries::CountChildNodes(*documentElement)));
     Position lastCandidate = PreviousCandidate(lastPosition);
     if (lastCandidate.IsNull())
     {

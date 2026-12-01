@@ -41,6 +41,9 @@ class Spec:
     link_prefixes: tuple[str, ...]
     # Whether it has a checklist per page of its multipage edition, under page_dir, with an index in output.
     paged: bool = False
+    # Where to fetch it from, when url is ReSpec source that's only given its ids in a browser: W3C's spec
+    # generator renders it.
+    rendered_url: str = ""
 
     @property
     def tag(self) -> str:
@@ -62,32 +65,43 @@ class Spec:
         return [self.page_dir / f"{page}.md" for page in re.findall(rf"\]\({self.name}/([^)]+)\.md\)", index)]
 
 
-WHATWG_SPECS = {
+# The specifications named by a short name of their own, rather than a CSS module's.
+NAMED_SPECS = {
     "dom": Spec("dom", "DOM", "https://dom.spec.whatwg.org/", REPO_ROOT / "Krystal.Web/docs/specs/DOM.md",
                 ("https://dom.spec.whatwg.org/",)),
     "infra": Spec("infra", "Infra", "https://infra.spec.whatwg.org/", REPO_ROOT / "Krystal.Web/docs/specs/INFRA.md",
                   ("https://infra.spec.whatwg.org/",)),
     "html": Spec("html", "HTML", "https://html.spec.whatwg.org/", REPO_ROOT / "Krystal.Web/docs/specs/HTML.md",
                  ("https://html.spec.whatwg.org/",), paged=True),
+    "selection-api": Spec("selection-api", "Selection API", "https://w3c.github.io/selection-api/",
+                          REPO_ROOT / "Krystal.Web/docs/specs/SELECTION-API.md",
+                          ("https://w3c.github.io/selection-api/", "https://www.w3.org/TR/selection-api/"),
+                          rendered_url="https://www.w3.org/publications/spec-generator/?type=respec&url="
+                                       "https://w3c.github.io/selection-api/"),
+    "clipboard-apis": Spec("clipboard-apis", "Clipboard API and events", "https://w3c.github.io/clipboard-apis/",
+                           REPO_ROOT / "Krystal.Web/docs/specs/CLIPBOARD-APIS.md",
+                           ("https://w3c.github.io/clipboard-apis/", "https://www.w3.org/TR/clipboard-apis/")),
+    "fileapi": Spec("fileapi", "File API", "https://w3c.github.io/FileAPI/", REPO_ROOT / "Krystal.Web/docs/specs/FILEAPI.md",
+                    ("https://w3c.github.io/FileAPI/", "https://www.w3.org/TR/FileAPI/")),
 }
 
 
 def GetSpec(name: str) -> Spec:
-    """The specification called @p name: a WHATWG one, or a CSS module by its short name (`css-cascade-5`)."""
-    if name in WHATWG_SPECS:
-        return WHATWG_SPECS[name]
+    """The specification called @p name: a named one (`dom`, `selection-api`), or a CSS module by its short name (`css-cascade-5`)."""
+    if name in NAMED_SPECS:
+        return NAMED_SPECS[name]
     if re.fullmatch(r"(css|selectors|mediaqueries|cssom|compositing|filter-effects|motion|fill-stroke|"
                     r"scroll-animations|web-animations|resize-observer|pointerevents|uievents|geometry)[a-z0-9-]*", name):
         unversioned = re.sub(r"-\d+$", "", name)
         return Spec(name, name, f"https://drafts.csswg.org/{name}/", REPO_ROOT / f"Krystal.Web/docs/specs/css/{name}.md",
                     (f"https://drafts.csswg.org/{name}/", f"https://drafts.csswg.org/{unversioned}/",
                      f"https://www.w3.org/TR/{name}/", f"https://www.w3.org/TR/{unversioned}/"))
-    raise SystemExit(f"Unknown specification {name!r}: use dom, infra, html or a CSS module's short name.")
+    raise SystemExit(f"Unknown specification {name!r}: use dom, infra, html, selection-api, clipboard-apis, fileapi or a CSS module's short name.")
 
 
 def AllSpecs() -> list[Spec]:
     """Every specification that has a checklist."""
-    specs = [spec for spec in WHATWG_SPECS.values() if spec.output.exists()]
+    specs = [spec for spec in NAMED_SPECS.values() if spec.output.exists()]
     css = REPO_ROOT / "Krystal.Web/docs/specs/css"
     if css.is_dir():
         specs += [GetSpec(path.stem) for path in sorted(css.glob("*.md"))]
@@ -320,14 +334,27 @@ def Extract(root: Node) -> list[Section]:
     inside_steps = 0
     algorithm_div = None
     last_definition = ""
+    member_definitions = set()
 
     def Visit(node: Node):
         nonlocal inside_steps, algorithm_div, last_definition
         if IsSkipped(node):
             return
         if re.fullmatch(r"h[2-6]", node.tag) and node.attrs.get("id"):
-            sections.append(Section(node.attrs["id"], HeadingText(node), int(node.tag[1]), []))
-            last_definition = node.attrs["id"]
+            anchor = SectionAnchor(node)
+            sections.append(Section(anchor, HeadingText(node), int(node.tag[1]), []))
+            last_definition = anchor
+            return
+        if node.tag == "dt" and not inside_steps:
+            algorithm = MemberAt(node)
+            if algorithm:
+                sections[-1].algorithms.append(algorithm)
+                member_definitions.add(id(NextElement(node)))
+        if node.tag == "dd" and id(node) in member_definitions:
+            # Its algorithm is the term's, so only its definitions are left to collect.
+            for dfn in Descendants(node, stop=set()):
+                if dfn.tag == "dfn" and dfn.attrs.get("id"):
+                    sections[-1].definitions.append(dfn.attrs["id"])
             return
         if node.tag in ("p", "dd") and not inside_steps:
             in_algorithm_div = algorithm_div is not None
@@ -339,6 +366,12 @@ def Extract(root: Node) -> list[Section]:
         if node.tag == "dfn" and node.attrs.get("id"):
             last_definition = node.attrs["id"]
             sections[-1].definitions.append(node.attrs["id"])
+        if (node.tag in ("ol", "dl") and not inside_steps and algorithm_div is not None
+                and node.parent is algorithm_div):
+            algorithm = (HeadedAlgorithm(node, sections[-1]) if node.tag == "ol" else None) or LeadInAlgorithm(node)
+            if algorithm:
+                sections[-1].algorithms.append(algorithm)
+                algorithm_div = None
         is_div = node.tag == "div" and ("algorithm" in node.Classes() or "data-algorithm" in node.attrs)
         outer_div = algorithm_div
         if is_div:
@@ -349,11 +382,113 @@ def Extract(root: Node) -> list[Section]:
             Visit(child)
         inside_steps -= is_steps
         if is_div:
+            if algorithm_div is node:
+                # A div that's only a sentence, as in "The <dfn>createObjectURL(obj)</dfn> static method must return ...".
+                algorithm = ProseAlgorithm(node)
+                if algorithm:
+                    sections[-1].algorithms.append(algorithm)
             algorithm_div = outer_div
 
     for child in root.Elements():
         Visit(child)
     return [section for section in sections if section.anchor or section.algorithms]
+
+
+def HeadedAlgorithm(steps: Node, section: Section) -> Algorithm | None:
+    """The steps of an algorithm div that's headed by its own section, as Bikeshed's appendix algorithms are:
+    `<div class=algorithm><h3 id=...>name</h3><dl><dt>Input<dd>...</dl><ol>...`, introduced by its inputs and
+    outputs."""
+    div = steps.parent
+    heading = next((child for child in div.Elements() if re.fullmatch(r"h[2-6]", child.tag)), None)
+    if heading is None or SectionAnchor(heading) != section.anchor:
+        return None
+    parts = []
+    for child in div.Elements():
+        if child.tag == "dl":
+            term = ""
+            for item in child.Elements():
+                if item.tag == "dt":
+                    term = Collapse(Text(item))
+                elif item.tag == "dd":
+                    parts.append(f"{term}: {Collapse(Text(item))}")
+    intro = "; ".join(parts) or section.title
+    # The heading defines the algorithm, as in `<h3 id=to-fire-a-clipboard-event><dfn id=fire-a-clipboard-event>`.
+    dfn = next((child for child in Descendants(heading, stop=set()) if child.tag == "dfn" and child.attrs.get("id")),
+               None)
+    anchor = dfn.attrs["id"] if dfn is not None else section.anchor
+    return Algorithm(anchor, HeadingText(heading), Shorten(intro, MAX_INTRO), Steps(steps))
+
+
+def LeadInAlgorithm(steps: Node) -> Algorithm | None:
+    """The steps of an algorithm div introduced by its own text rather than a paragraph, as the File API's are:
+    `<div class=algorithm>To <dfn>process blob parts</dfn> ..., run the following steps: <ol>...`, or
+    `The <a href=#dom-blob-blob>Blob()</a> constructor ... must run the following steps: <ol>...`. A definition list
+    is the cases it switches on."""
+    div = steps.parent
+    lead_in = []
+    for child in div.children[:div.children.index(steps)]:
+        if isinstance(child, Node) and (re.fullmatch(r"h[2-6]|p|ol|ul|dl|div", child.tag) or IsSkipped(child)):
+            return None
+        lead_in.append(child)
+    intro = Collapse("".join(Text(child) for child in lead_in))
+    elements = [child for child in lead_in if isinstance(child, Node)]
+    inner = [node for child in elements for node in [child, *Descendants(child, stop=set())]]
+    dfn = next((node for node in inner if node.tag == "dfn" and node.attrs.get("id")), None)
+    # It ends by naming its steps, or opens by defining the algorithm ("To <dfn>obtain a blob object</dfn> ...").
+    if not (intro.endswith(":") or (dfn is not None and StartsWithDefinition(intro, dfn))):
+        return None
+    if dfn is not None:
+        anchor, name = dfn.attrs["id"], AlgorithmName(dfn)
+    else:
+        # It's under the member it links to first, as in "The <a href=#dom-blob-blob>Blob()</a> constructor".
+        link = next((node for node in inner if node.tag == "a" and node.attrs.get("href", "").startswith("#")), None)
+        if link is None:
+            return None
+        anchor, name = link.attrs["href"][1:], Collapse(Text(link, exclude=()))
+    return Algorithm(anchor, name, Shorten(intro, MAX_INTRO), Steps(steps) if steps.tag == "ol" else Cases(steps))
+
+
+def ProseAlgorithm(div: Node) -> Algorithm | None:
+    """An algorithm div that's one sentence defining an interface member, with no steps or paragraphs."""
+    if any(re.fullmatch(r"h[2-6]|p|ol|ul|dl|div", child.tag) for child in div.Elements()):
+        return None
+    dfn = FirstDefinition(div)
+    intro = Collapse(Text(div))
+    if dfn is None or not IsInterfaceMember(dfn, intro):
+        return None
+    return Algorithm(dfn.attrs["id"], AlgorithmName(dfn), Shorten(intro, MAX_PROSE), [])
+
+
+def SectionAnchor(heading: Node) -> str:
+    """@p heading's anchor: its section's id where it has one, as ReSpec's are (`#selection-interface`), whose headings
+    get generated ids (`#x3-selection-interface`)."""
+    parent = heading.parent
+    if parent is not None and "header-wrapper" in parent.Classes():
+        parent = parent.parent
+    if parent is not None and parent.tag == "section" and parent.attrs.get("id"):
+        return parent.attrs["id"]
+    return heading.attrs["id"]
+
+
+def MemberAt(term: Node) -> Algorithm | None:
+    """An interface member defined as a term and its description, as ReSpec's are: `<dt>The <dfn>addRange()</dfn>
+    method</dt><dd><ol>...` or `<dd><p>The method must follow these steps:</p><ol>...`, or a description saying what
+    it must do (`The attribute must return ...`)."""
+    dfn = FirstDefinition(term)
+    description = NextElement(term)
+    if not dfn or description is None or description.tag != "dd":
+        return None
+    first = next(iter(description.Elements()), None)
+    if first is not None and first.tag == "ol":
+        return Algorithm(dfn.attrs["id"], AlgorithmName(dfn), Collapse(Text(term)), Steps(first))
+    if first is not None and first.tag == "p":
+        intro = Collapse(Text(first))
+        following = NextElement(first)
+        if following is not None and following.tag == "ol" and intro.endswith(":"):
+            return Algorithm(dfn.attrs["id"], AlgorithmName(dfn), Shorten(intro, MAX_INTRO), Steps(following))
+        if IsInterfaceMember(dfn, intro):
+            return Algorithm(dfn.attrs["id"], AlgorithmName(dfn), Shorten(intro, MAX_PROSE), [])
+    return None
 
 
 def StartsWithDefinition(intro: str, dfn: Node) -> bool:
@@ -447,6 +582,11 @@ def Keys(anchors):
         yield anchor if counts[anchor] == 1 else f"{anchor}~{counts[anchor]}"
 
 
+# The header line naming the version of the specification a checklist was generated from.
+GENERATED_LINE = re.compile(r"^Generated from <[^>]+> \(([^)]*)\)")
+# What regenerating writes under an algorithm or section that changed since it was reviewed; ticking removes it.
+CHANGED_NOTE = "> changed since"
+REMOVED_NOTE = "> removed since"
 ALGORITHM_LINE = re.compile(r"^- \[([ xX])\] \[.*?\]\(.*?#([^)\s]+)\)")
 DEFAULT_STATUS = "Status: unreviewed"
 DEFINITIONS_PREFIX = "<!-- definitions:"
@@ -458,6 +598,13 @@ class Kept:
     checked: dict[str, bool]
     notes: dict[str, list[str]]
     section_notes: dict[str, list[str]]
+    # Each algorithm's text as last generated (its line after the checkbox, and its steps), to flag a change.
+    texts: dict[str, str] = dataclasses.field(default_factory=dict)
+    # Each algorithm's name, and the algorithms each section had, to flag one that's gone.
+    names: dict[str, str] = dataclasses.field(default_factory=dict)
+    section_algorithms: dict[str, list[str]] = dataclasses.field(default_factory=dict)
+    # The version of the specification the checklist was generated from.
+    version: str = ""
 
 
 def ReadKept(path: pathlib.Path) -> Kept:
@@ -467,6 +614,11 @@ def ReadKept(path: pathlib.Path) -> Kept:
     section = None
     algorithm = None
     lines = path.read_text(encoding="utf-8-sig").splitlines()
+    if len(lines) > 2 and (match := GENERATED_LINE.match(lines[2])):
+        kept.version = match.group(1)
+    elif len(lines) > 2 and (match := re.match(r"^Generated from <[^>]+> on ([\d-]+)", lines[2])):
+        # A checklist from before versions were recorded: the version of its day.
+        kept.version = f"the {match.group(1)} checklist"
     keys = Keys(DecodeAnchor(match.group(2)) for line in lines if (match := ALGORITHM_LINE.match(line)))
     for line in lines:
         if match := SECTION_HEADING.match(line):
@@ -476,8 +628,14 @@ def ReadKept(path: pathlib.Path) -> Kept:
         elif match := ALGORITHM_LINE.match(line):
             algorithm = next(keys)
             kept.checked[algorithm] = match.group(1) != " "
+            kept.texts[algorithm] = line[len("- [ ] "):]
+            kept.names[algorithm] = re.match(r"\[(.*?)\]\(", line[len("- [ ] "):]).group(1)
+            if section is not None:
+                kept.section_algorithms.setdefault(section, []).append(algorithm)
         elif algorithm and line.startswith("  >"):
             kept.notes.setdefault(algorithm, []).append(line)
+        elif algorithm and line.startswith("  ") and line.lstrip().startswith("- "):
+            kept.texts[algorithm] += "\n" + line
         elif section is not None and not algorithm and line.startswith(">"):
             kept.section_notes.setdefault(section, []).append(line)
         elif line.startswith("#"):
@@ -491,16 +649,24 @@ def WriteSteps(lines: list[str], steps: list[Step], indent: int):
         WriteSteps(lines, step.children, indent + 1)
 
 
+def Outdated(status: str) -> str:
+    """@p status, marked outdated if it says the section was reviewed or is in review."""
+    value = status.removeprefix("Status:").strip()
+    if value.startswith(("reviewed", "in review")):
+        return f"Status: outdated ({value.replace('(', '').replace(')', '')})"
+    return status
+
+
 def Render(spec: Spec, sections: list[Section], kept: Kept, page: str | None = None,
-           fragment_links: dict[str, str] | None = None) -> str:
+           fragment_links: dict[str, str] | None = None, version: str = "", flag: bool = True) -> str:
     total = sum(len(section.algorithms) for section in sections)
     title = f"{spec.title} review checklist" + (f": {sections[0].title}" if page else "")
     status = f"`python Krystal.Web/tools/spec_status.py {spec.name}{' ' + page if page else ''}`"
     lines = [
         f"# {title}",
         "",
-        f"Generated from <{spec.url}> on {datetime.date.today().isoformat()} by `Krystal.Web/tools/spec_checklist.py`: "
-        f"{total} algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each "
+        f"Generated from <{spec.url}> ({version or 'version unknown'}) on {datetime.date.today().isoformat()} by "
+        f"`Krystal.Web/tools/spec_checklist.py`: {total} algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each "
         f"algorithm's checkbox and the `>` notes under it. {status} reports where each algorithm is implemented and "
         "tested.",
         "",
@@ -512,8 +678,11 @@ def Render(spec: Spec, sections: list[Section], kept: Kept, page: str | None = N
         "algorithms still has definitions and requirements to check against the code: note where they live in `>` "
         "lines under its status, and tag their tests with the definition's or the section's anchor.",
         "",
-        "Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is "
-        "ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. "
+        "Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a "
+        "section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with "
+        "a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed "
+        "again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` "
+        "note. "
         f"`python Krystal.Web/tools/spec_status.py {spec.name} --tick <section anchor>` ticks a section's algorithms and sets its "
         "status.",
     ]
@@ -526,22 +695,50 @@ def Render(spec: Spec, sections: list[Section], kept: Kept, page: str | None = N
         anchor_page = (fragment_links or {}).get(anchor, page) or "index"
         return f"{spec.url}multipage/{anchor_page}.html#{EncodeAnchor(anchor)}"
 
-    keys = Keys(algorithm.anchor for section in sections for algorithm in section.algorithms)
+    since = kept.version or "the last checklist"
+    keys = list(Keys(algorithm.anchor for section in sections for algorithm in section.algorithms))
+    present = set(keys)
+    remaining = iter(keys)
     for section in sections:
+        rendered = []
+        changed = False
+        for algorithm in section.algorithms:
+            key = next(remaining)
+            heading = f"[{algorithm.name}]({Link(algorithm.anchor)}) — {algorithm.intro}"
+            steps = []
+            WriteSteps(steps, algorithm.steps, 1)
+            text = "\n".join([heading, *steps])
+            notes = list(kept.notes.get(key, []))
+            checked = kept.checked.get(key, False)
+            if not flag:
+                pass
+            elif key not in kept.texts:
+                # A new algorithm: only a change if the checklist existed before.
+                changed = changed or bool(kept.texts)
+            elif kept.texts[key] != text:
+                changed = True
+                checked = False
+                if not any(note.startswith("  " + CHANGED_NOTE) for note in notes):
+                    notes.append(f"  {CHANGED_NOTE} {since}: review it again.")
+            rendered += ["", f"- [{'x' if checked else ' '}] {heading}", *notes, *steps]
+        section_notes = list(kept.section_notes.get(section.anchor, []))
+        for key in kept.section_algorithms.get(section.anchor, []) if flag else []:
+            if key not in present:
+                changed = True
+                note = f"{REMOVED_NOTE} {since}: {kept.names.get(key, key)} (#{key})."
+                if note not in section_notes:
+                    section_notes.append(note)
+        status = kept.statuses.get(section.anchor, DEFAULT_STATUS)
+        if changed:
+            status = Outdated(status)
         lines += ["", f"{'#' * section.depth} [{section.title}]({Link(section.anchor)})", ""]
-        lines.append(kept.statuses.get(section.anchor, DEFAULT_STATUS))
-        lines += kept.section_notes.get(section.anchor, [])
+        lines.append(status)
+        lines += section_notes
         algorithm_anchors = {algorithm.anchor for algorithm in section.algorithms}
         definitions = [anchor for anchor in section.definitions if anchor not in algorithm_anchors]
         if definitions:
             lines.append(f"{DEFINITIONS_PREFIX} {' '.join(definitions)} -->")
-        for algorithm in section.algorithms:
-            key = next(keys)
-            box = "x" if kept.checked.get(key) else " "
-            lines += ["", f"- [{box}] [{algorithm.name}]({Link(algorithm.anchor)}) — "
-                          f"{algorithm.intro}"]
-            lines += kept.notes.get(key, [])
-            WriteSteps(lines, algorithm.steps, 1)
+        lines += rendered
     return "\n".join(lines) + "\n"
 
 
@@ -549,6 +746,24 @@ def Fetch(url: str) -> str:
     request = urllib.request.Request(url, headers={"User-Agent": "KrystalEngine spec_checklist"})
     with urllib.request.urlopen(request) as response:
         return response.read().decode("utf-8")
+
+
+def Version(spec: Spec, markup: str) -> str:
+    """The version of @p spec that @p markup is: a WHATWG standard's commit snapshot, a ReSpec draft's latest commit
+    (its rendering is dated the day it's rendered), or a Bikeshed draft's date."""
+    if match := re.search(r"commit-snapshots/([0-9a-f]{40})/", markup):
+        return f"{spec.url}commit-snapshots/{match.group(1)}/"
+    if spec.rendered_url and (repo := re.fullmatch(r"https://([\w-]+)\.github\.io/([\w-]+)/", spec.url)):
+        try:
+            commits = json.loads(Fetch(f"https://api.github.com/repos/{repo.group(1)}/{repo.group(2)}/commits?per_page=1"))
+            sha = commits[0]["sha"]
+            date = commits[0]["commit"]["committer"]["date"][:10]
+            return f"https://github.com/{repo.group(1)}/{repo.group(2)}/tree/{sha}, {date}"
+        except (OSError, ValueError, KeyError, IndexError):
+            return ""
+    if match := re.search(r'<time class="dt-updated" datetime="([\d-]+)"', markup):
+        return f"the {match.group(1)} draft"
+    return ""
 
 
 def Relative(path: pathlib.Path) -> str:
@@ -567,6 +782,10 @@ def MergeKept(paths) -> Kept:
         merged.checked.update(kept.checked)
         merged.notes.update(kept.notes)
         merged.section_notes.update(kept.section_notes)
+        merged.texts.update(kept.texts)
+        merged.names.update(kept.names)
+        merged.section_algorithms.update(kept.section_algorithms)
+        merged.version = merged.version or kept.version
     return merged
 
 
@@ -582,7 +801,8 @@ def Pages(sections: list[Section], fragment_links: dict[str, str]) -> dict[str, 
     return pages
 
 
-def GeneratePaged(spec: Spec, sections: list[Section], fragment_links_source: str | None) -> None:
+def GeneratePaged(spec: Spec, sections: list[Section], fragment_links_source: str | None, version: str,
+                  flag: bool) -> None:
     if fragment_links_source:
         links = json.loads(pathlib.Path(fragment_links_source).read_text(encoding="utf-8"))
     else:
@@ -595,7 +815,7 @@ def GeneratePaged(spec: Spec, sections: list[Section], fragment_links_source: st
     rows = []
     for page, page_sections in pages.items():
         path = spec.page_dir / f"{page}.md"
-        path.write_text(Render(spec, page_sections, kept, page, links), encoding="utf-8-sig", newline="\n")
+        path.write_text(Render(spec, page_sections, kept, page, links, version, flag), encoding="utf-8-sig", newline="\n")
         count = sum(len(section.algorithms) for section in page_sections)
         rows.append(f"| [{page_sections[0].title}]({spec.name}/{page}.md) | {len(page_sections)} | {count} |")
     for path in existing:
@@ -605,8 +825,8 @@ def GeneratePaged(spec: Spec, sections: list[Section], fragment_links_source: st
     lines = [
         f"# {spec.title} review checklists",
         "",
-        f"Generated from <{spec.url}> on {datetime.date.today().isoformat()} by `Krystal.Web/tools/spec_checklist.py`: "
-        f"{total} algorithms in {len(pages)} checklists, one per page of the multipage edition. Each is reviewed as "
+        f"Generated from <{spec.url}> ({version or 'version unknown'}) on {datetime.date.today().isoformat()} by "
+        f"`Krystal.Web/tools/spec_checklist.py`: {total} algorithms in {len(pages)} checklists, one per page of the multipage edition. Each is reviewed as "
         f"the DOM checklist is. `python Krystal.Web/tools/spec_status.py {spec.name}` reports each page's progress, and "
         f"`python Krystal.Web/tools/spec_status.py {spec.name} <page>` each of its sections'.",
         "",
@@ -618,32 +838,36 @@ def GeneratePaged(spec: Spec, sections: list[Section], fragment_links_source: st
     print(f"{Relative(spec.output)}: {len(pages)} pages, {len(sections)} sections, {total} algorithms")
 
 
-def Generate(spec: Spec, source: str | None, fragment_links: str | None = None) -> None:
-    markup = pathlib.Path(source).read_text(encoding="utf-8") if source else Fetch(spec.url)
+def Generate(spec: Spec, source: str | None, fragment_links: str | None = None, flag: bool = True) -> None:
+    markup = pathlib.Path(source).read_text(encoding="utf-8") if source else Fetch(spec.rendered_url or spec.url)
     builder = TreeBuilder()
     builder.feed(markup)
     builder.close()
     sections = Extract(builder.root)
+    version = Version(spec, markup)
     if spec.paged:
-        GeneratePaged(spec, sections, fragment_links)
+        GeneratePaged(spec, sections, fragment_links, version, flag)
         return
     kept = ReadKept(spec.output)
     spec.output.parent.mkdir(parents=True, exist_ok=True)
-    spec.output.write_text(Render(spec, sections, kept), encoding="utf-8-sig", newline="\n")
+    spec.output.write_text(Render(spec, sections, kept, version=version, flag=flag), encoding="utf-8-sig", newline="\n")
     total = sum(len(section.algorithms) for section in sections)
     print(f"{Relative(spec.output)}: {len(sections)} sections, {total} algorithms")
 
 
 def Main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("specs", nargs="+", help="dom, infra, html, or a CSS module's short name")
+    parser.add_argument("specs", nargs="+", help="dom, infra, html, selection-api, clipboard-apis, fileapi, or a CSS module's short name")
     parser.add_argument("--html", help="a saved copy of the specification to read instead of fetching it")
     parser.add_argument("--fragment-links", help="a saved copy of HTML's multipage/fragment-links.json")
+    parser.add_argument("--rebaseline", action="store_true",
+                        help="after changing how this tool reads specifications: regenerate without flagging what "
+                             "changed, since the specification didn't")
     args = parser.parse_args()
     if args.html and len(args.specs) != 1:
         raise SystemExit("--html takes one specification")
     for name in args.specs:
-        Generate(GetSpec(name), args.html, args.fragment_links)
+        Generate(GetSpec(name), args.html, args.fragment_links, not args.rebaseline)
 
 
 if __name__ == "__main__":

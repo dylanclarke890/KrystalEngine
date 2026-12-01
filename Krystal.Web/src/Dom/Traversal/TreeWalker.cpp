@@ -1,9 +1,11 @@
 ﻿#include "Krystal.Web/Dom/Traversal/TreeWalker.hpp"
-#include "Krystal.Web/Dom/Algorithms/IteratorAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
+#include "Krystal.Web/Dom/Traversal/IteratorAlgorithms.hpp"
 
 namespace krys::web
 {
+#pragma region TreeWalker
+
   TreeWalker::TreeWalker(Node &root, web::WhatToShow whatToShow, RefPtr<NodeFilter> filter) noexcept
       : dom::Traverser(root, whatToShow, krys::move(filter)), _currentNode(ShareRef(root))
   {
@@ -225,4 +227,6 @@ namespace krys::web
       }
     }
   }
+
+#pragma endregion
 }

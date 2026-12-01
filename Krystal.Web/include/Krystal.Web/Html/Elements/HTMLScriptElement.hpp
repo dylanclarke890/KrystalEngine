@@ -10,7 +10,7 @@ namespace krys::web::html
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/scripting.html#htmlscriptelement
+  /// @see https://html.spec.whatwg.org/multipage/scripting.html#the-script-element
   class HTMLScriptElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLScriptElement);
@@ -37,10 +37,10 @@ namespace krys::web
     void Type(DOMString value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-script-src
-    KRYS_NODISCARD dom::USVString Src() const noexcept;
+    KRYS_NODISCARD USVString Src() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-script-src
-    void Src(dom::USVString value) noexcept;
+    void Src(USVString value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-script-nomodule
     KRYS_NODISCARD bool NoModule() const noexcept;
@@ -98,7 +98,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLScriptElement Obsolete members  - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLScriptElement-partial
+#pragma region HTMLScriptElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLScriptElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-script-charset
     KRYS_NODISCARD DOMString Charset() const noexcept;

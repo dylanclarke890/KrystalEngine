@@ -45,6 +45,12 @@ namespace krys::web::html
     Rendering,
     /// @see https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timer-task-source
     Timer,
+    /// @see https://w3c.github.io/clipboard-apis/#clipboard-task-source
+    Clipboard,
+    /// @see https://w3c.github.io/permissions/#permission-task-source
+    Permission,
+    /// @see https://w3c.github.io/FileAPI/#fileReadingTaskSource
+    FileReading,
     /// @brief The user agent's own asynchronous work.
     InternalAsyncTask,
   };

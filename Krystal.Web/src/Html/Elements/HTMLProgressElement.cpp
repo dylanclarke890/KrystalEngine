@@ -2,8 +2,8 @@
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Parser/ParserIdioms.hpp"
-#include "Krystal.Web/Html/Shadow/ProgressShadowElement.hpp"
+#include "Krystal.Web/Html/Forms/ShadowControlParts/ProgressShadowElement.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/ParserIdioms.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderProgress.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
@@ -24,58 +24,6 @@ namespace krys::web
     auto progress = CreateRef<HTMLProgressElement>(document);
     progress->EnsureUserAgentShadowRoot();
     return progress;
-  }
-
-  RenderPtr<RenderElement> HTMLProgressElement::CreateElementRenderer(RenderStyle &&style) noexcept
-  {
-    if (!style.HasUsedAppearance())
-    {
-      return RenderElement::CreateFor(*this, krys::move(style));
-    }
-
-    return CreateRenderer<RenderProgress>(*this, krys::move(style));
-  }
-
-  RenderProgress *HTMLProgressElement::GetRenderProgress() const noexcept
-  {
-    if (auto *renderProgress = DynamicDowncast<RenderProgress>(Renderer()))
-    {
-      return renderProgress;
-    }
-
-    auto *root = UserAgentShadowRoot();
-    auto *inner = root ? root->FirstChild() : nullptr;
-    auto *renderer = inner ? inner->Renderer() : nullptr;
-    return renderer ? DynamicDowncast<RenderProgress>(*renderer) : nullptr;
-  }
-
-  void HTMLProgressElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                               Maybe<DOMStringView> value,
-                                               const DOMStringAtom &namespaceURI) noexcept
-  {
-    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI != null)
-    {
-      return;
-    }
-
-    if (localName == u8"value")
-    {
-      UpdateDeterminateState();
-      DidElementStateChange();
-    }
-    else if (localName == u8"max")
-    {
-      DidElementStateChange();
-    }
-  }
-
-  void HTMLProgressElement::DidAttachRenderers() noexcept
-  {
-    if (auto *renderer = GetRenderProgress())
-    {
-      renderer->UpdateFromElement();
-    }
   }
 
 #pragma region HTMLProgressElement
@@ -121,6 +69,63 @@ namespace krys::web
 
 #pragma endregion
 
+  bool HTMLProgressElement::MatchesIndeterminatePseudoClass() const noexcept
+  {
+    return !IsDeterminate();
+  }
+
+  RenderProgress *HTMLProgressElement::GetRenderProgress() const noexcept
+  {
+    if (auto *renderProgress = DynamicDowncast<RenderProgress>(Renderer()))
+    {
+      return renderProgress;
+    }
+
+    auto *root = UserAgentShadowRoot();
+    auto *inner = root ? root->FirstChild() : nullptr;
+    auto *renderer = inner ? inner->Renderer() : nullptr;
+    return renderer ? DynamicDowncast<RenderProgress>(*renderer) : nullptr;
+  }
+
+  void HTMLProgressElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                               Maybe<DOMStringView> value,
+                                               const DOMStringAtom &namespaceURI) noexcept
+  {
+    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI != null)
+    {
+      return;
+    }
+
+    if (localName == u8"value")
+    {
+      UpdateDeterminateState();
+      DidElementStateChange();
+    }
+    else if (localName == u8"max")
+    {
+      DidElementStateChange();
+    }
+  }
+
+  RenderPtr<RenderElement> HTMLProgressElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  {
+    if (!style.HasUsedAppearance())
+    {
+      return RenderElement::CreateFor(*this, krys::move(style));
+    }
+
+    return CreateRenderer<RenderProgress>(*this, krys::move(style));
+  }
+
+  void HTMLProgressElement::DidAttachRenderers() noexcept
+  {
+    if (auto *renderer = GetRenderProgress())
+    {
+      renderer->UpdateFromElement();
+    }
+  }
+
   void HTMLProgressElement::UpdateDeterminateState() noexcept
   {
     bool newIsDeterminate = HasAttribute(u8"value");
@@ -165,10 +170,5 @@ namespace krys::web
     _valueElement = CreateWeakPtr(valueElement.get());
 
     (void)inner->AppendChild(*bar);
-  }
-
-  bool HTMLProgressElement::MatchesIndeterminatePseudoClass() const noexcept
-  {
-    return !IsDeterminate();
   }
 }

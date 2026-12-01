@@ -30,10 +30,10 @@
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Html/Forms/FormListedElement.hpp"
 
-namespace krys::web::html
+namespace krys::web
 {
   RadioNodeList::RadioNodeList(ContainerNode &ownerNode, DOMStringView name,
-                               RadioNodeListCandidates candidates) noexcept
+                               html::RadioNodeListCandidates candidates) noexcept
       : LiveNodeList(
           ownerNode,
           [this](const Node &node)
@@ -56,6 +56,8 @@ namespace krys::web::html
       form->RadioNodeListDestroyed(_name, _candidates);
     }
   }
+
+#pragma region RadioNodeList
 
   DOMString RadioNodeList::Value() const noexcept
   {
@@ -105,9 +107,11 @@ namespace krys::web::html
     }
   }
 
+#pragma endregion
+
   bool RadioNodeList::ElementMatches(const Element &element) const noexcept
   {
-    if (_candidates == RadioNodeListCandidates::Images)
+    if (_candidates == html::RadioNodeListCandidates::Images)
     {
       auto *image = DynamicDowncast<HTMLImageElement>(element);
       return image && image->Form() == _ownerNode.get()

@@ -1,20 +1,20 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Html/CustomElementTestUtils.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Collections/NodeList.hpp"
 #include "Krystal.Web/Dom/MutationObserver/MutationObserver.hpp"
 #include "Krystal.Web/Dom/MutationObserver/MutationRecord.hpp"
 #include "Krystal.Web/Dom/Nodes/Comment.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Dom/Nodes/GetHTMLOptions.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Dom/Nodes/ProcessingInstruction.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Nodes/XMLDocument.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTemplateElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/Html/Parser/GetHTMLOptions.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include <string>
 
@@ -656,7 +656,7 @@ namespace krys::web::dom::tests
     auto host = result.Value()->GetElementById(u8"d");
     REQUIRE(host);
     CHECK_FALSE(host->HasChildNodes());
-    auto *closedShadow = TreeQueries::GetShadowRoot(*host);
+    auto *closedShadow = TreeTraversal::GetShadowRoot(*host);
     REQUIRE(closedShadow);
     CHECK(closedShadow->Mode() == ShadowRootMode::Closed);
   }

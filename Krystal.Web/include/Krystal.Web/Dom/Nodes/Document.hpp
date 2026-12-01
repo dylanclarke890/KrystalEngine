@@ -24,7 +24,6 @@
 #include "Krystal.Web/Dom/Mixins/DocumentOrShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/Dom/Nodes/DOMImplementation.hpp"
-#include "Krystal.Web/Dom/Nodes/FocusOptions.hpp"
 #include "Krystal.Web/Dom/Ranges/Range.hpp"
 #include "Krystal.Web/Dom/Traversal/NodeIterator.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
@@ -34,11 +33,12 @@
 #include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelector.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
-#include "Krystal.Web/Html/AnimationFrames/AnimationFrameCallbacks.hpp"
 #include "Krystal.Web/Html/Attributes/EventHandlerAttributes.hpp"
-#include "Krystal.Web/Html/Timers/DocumentTimer.hpp"
-#include "Krystal.Web/Html/Types/DocumentReadyState.hpp"
-#include "Krystal.Web/Html/Types/DocumentVisibilityState.hpp"
+#include "Krystal.Web/Html/Documents/DocumentReadyState.hpp"
+#include "Krystal.Web/Html/Documents/DocumentVisibilityState.hpp"
+#include "Krystal.Web/Html/EventLoop/AnimationFrameCallbacks.hpp"
+#include "Krystal.Web/Html/EventLoop/DocumentTimer.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusOptions.hpp"
 #include "Krystal.Web/Layout/LayoutOptions.hpp"
 #include "Krystal.Web/Page/RenderingUpdateStep.hpp"
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
@@ -122,9 +122,6 @@ namespace krys::web::dom
     /// @see https://dom.spec.whatwg.org/#concept-document-type
     IsHTMLDocument,
 
-    /// @brief Indicates the type of the document is 'xhtml'.
-    IsXHTMLDocument,
-
     /// @brief Indicates the type of the document is 'svg'.
     IsSVGDocument,
 
@@ -175,12 +172,12 @@ namespace krys::web::dom
   /// @see https://html.spec.whatwg.org/multipage/dom.html#load-timing-info
   struct DocumentLoadTimingInfo
   {
-    double DOMInteractiveTime {0};
-    double DOMContentLoadedEventStartTime {0};
-    double DOMContentLoadedEventEndTime {0};
-    double DOMCompleteTime {0};
-    double LoadEventStartTime {0};
-    double LoadEventEndTime {0};
+    DOMHighResTimeStamp DOMInteractiveTime {0};
+    DOMHighResTimeStamp DOMContentLoadedEventStartTime {0};
+    DOMHighResTimeStamp DOMContentLoadedEventEndTime {0};
+    DOMHighResTimeStamp DOMCompleteTime {0};
+    DOMHighResTimeStamp LoadEventStartTime {0};
+    DOMHighResTimeStamp LoadEventEndTime {0};
   };
 
   /// @see https://dom.spec.whatwg.org/#dictdef-elementcreationoptions
@@ -213,7 +210,6 @@ namespace krys::web
   class CDATASection;
   class CachedResourceLoader;
   class Comment;
-  class DOMSelection;
   class DocumentTimeline;
   class DocumentType;
   class Editor;
@@ -251,6 +247,7 @@ namespace krys::web
   class ResizeObserver;
   class SVGDocumentExtensions;
   class SVGElement;
+  class Selection;
   class ShadowRoot;
   class StyleOriginatedTimelinesController;
   class StyleSheetList;
@@ -264,6 +261,7 @@ namespace krys::web
 
   /// @brief A document: the root of a node tree. It's an XML document unless it's an `HTMLDocument`.
   /// @see https://dom.spec.whatwg.org/#concept-document
+  /// @see https://dom.spec.whatwg.org/#interface-document
   class Document : public ContainerNode, public DocumentOrShadowRoot, public FontSelectorClient
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(Document);
@@ -327,6 +325,19 @@ namespace krys::web
     /// @brief The target of the first `base` element with a `target` in the document tree.
     DOMString _baseTarget;
 
+    // The [SameObject] collections of the DOM tree accessors, while something holds them.
+    WeakPtr<HTMLCollection> _images;
+    WeakPtr<HTMLCollection> _embeds;
+    WeakPtr<HTMLCollection> _links;
+    WeakPtr<HTMLCollection> _forms;
+    WeakPtr<HTMLCollection> _scripts;
+    WeakPtr<HTMLCollection> _anchors;
+    WeakPtr<HTMLCollection> _applets;
+
+    UniquePtr<FrameSelection> _selection;
+    /// @brief The document's selection, made the first time it's asked for while the document is in a frame.
+    RefPtr<web::Selection> _domSelection;
+
     mutable UniquePtr<css::ParserContext> _cachedCSSParserContext;
     Ref<Settings> _settings;
 
@@ -335,18 +346,19 @@ namespace krys::web
     // The element the pointer was pressed on: the chain of its ancestors stays `:active` until it's released.
     RefPtr<Element> _activeElement;
     bool _isFocusedAndActive {true};
+    /// @see https://w3c.github.io/clipboard-apis/#document-clipboardchange-pending-flag
+    bool _clipboardChangePending {false};
     Maybe<dom::ReasonForSuspension> _reasonForSuspendingActiveDOMObjects;
     bool _isSuspended {false};
     List<WeakPtr<Element>> _documentSuspensionCallbackElements;
     bool _scheduledTasksAreSuspended {false};
     bool _activeDOMObjectsAreSuspended {false};
     bool _activeDOMObjectsAreStopped {false};
-    UniquePtr<FrameSelection> _selection;
     UniquePtr<web::Editor> _editor;
-    RefPtr<DOMSelection> _domSelection;
+
     // The focused area of the document: an element, or the viewport if null.
     RefPtr<Element> _focusedElement;
-    dom::FocusTrigger _latestFocusTrigger {dom::FocusTrigger::Other};
+    html::FocusTrigger _latestFocusTrigger {html::FocusTrigger::Other};
     // The scroll events to fire at the next scroll steps, in the order they were queued.
     List<std::pair<Ref<ContainerNode>, dom::ScrollEventType>> _pendingScrollEventTargets;
     // Where sequential focus navigation starts from when it's inside the focused area: unset if null.
@@ -388,8 +400,8 @@ namespace krys::web
     // The custom highlights (`CSS.highlights`), and the text fragments' highlights.
     RefPtr<HighlightRegistry> _highlightRegistry;
     RefPtr<HighlightRegistry> _fragmentHighlightRegistry;
-    dom::SequentialFocusNavigationStartingPointPosition _sequentialFocusNavigationStartingPointPosition {
-      dom::SequentialFocusNavigationStartingPointPosition::At};
+    html::SequentialFocusNavigationStartingPointPosition _sequentialFocusNavigationStartingPointPosition {
+      html::SequentialFocusNavigationStartingPointPosition::At};
 
     List<WeakPtr<ShadowRoot>> _inDocumentShadowRoots;
     RefPtr<StyleSheetList> _styleSheetList;
@@ -436,14 +448,7 @@ namespace krys::web
     List<Ref<html::DocumentTimer>> _timers;
     UniquePtr<html::AnimationFrameCallbacks> _animationFrameCallbacks;
     dom::DocumentLoadTimingInfo _loadTiming;
-    // The [SameObject] collections of the DOM tree accessors, while something holds them.
-    WeakPtr<HTMLCollection> _images;
-    WeakPtr<HTMLCollection> _embeds;
-    WeakPtr<HTMLCollection> _links;
-    WeakPtr<HTMLCollection> _forms;
-    WeakPtr<HTMLCollection> _scripts;
-    WeakPtr<HTMLCollection> _anchors;
-    WeakPtr<HTMLCollection> _applets;
+
     // The root of the render tree: a document has one while it's shown in a frame with a view.
     RenderPtr<web::RenderView> _renderView;
     bool _renderTreeBeingDestroyed {false};
@@ -486,9 +491,11 @@ namespace krys::web
     /// @brief The nodes that refer to this document (all of them but the document itself): it lives while any
     /// do, even with no references left.
     uint32 _referencingNodeCount {0};
+
     /// @brief How many live collections in the document have cached their items, by what invalidates them.
     Array<uint32, ToUnderlying(MaxEnumValue(dom::LiveCollectionInvalidation {})) + 1uz>
       _liveCollectionCacheCounts {};
+
     /// @brief Those with a cache that a change anywhere in the document could affect.
     List<dom::LiveCollection *> _ownerTreeLiveCollectionCaches;
 
@@ -496,34 +503,64 @@ namespace krys::web
     Document(dom::DocumentFlags flags) noexcept;
 
   public:
-    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept final
-    {
-      return true;
-    }
-
     ~Document() noexcept override;
-
-    /// @brief A node started referring to the document, which keeps it alive.
-    void IncrementReferencingNodeCount() noexcept
-    {
-      ++_referencingNodeCount;
-    }
-
-    /// @brief A node stopped referring to the document: the last one, once the document has no references,
-    /// deletes it.
-    void DecrementReferencingNodeCount() noexcept;
-
-#pragma region Document (DOM) - https://dom.spec.whatwg.org/#interface-document
 
     /// @see https://dom.spec.whatwg.org/#dom-document-document
     /// @see https://dom.spec.whatwg.org/#create-a-document
     Document() noexcept;
+
+    /// @see https://dom.spec.whatwg.org/#dom-document-createevent
+    KRYS_NODISCARD static ExceptionOr<Ref<Event>> CreateEvent(DOMStringView interface) noexcept;
+
+    /// @see https://dom.spec.whatwg.org/#dom-document-createnodeiterator
+    KRYS_NODISCARD static Ref<NodeIterator>
+      CreateNodeIterator(Node &root, WhatToShow whatToShow = ShowAll,
+                         RefPtr<NodeFilter> &&filter = nullptr) noexcept;
+
+    /// @see https://dom.spec.whatwg.org/#dom-document-createtreewalker
+    KRYS_NODISCARD static Ref<TreeWalker> CreateTreeWalker(Node &root, WhatToShow whatToShow = ShowAll,
+                                                           RefPtr<NodeFilter> &&filter = nullptr) noexcept;
+
+#pragma region Document - https://dom.spec.whatwg.org/#document
 
     /// @see https://dom.spec.whatwg.org/#dom-document-implementation
     KRYS_NODISCARD dom::DOMImplementation &Implementation() noexcept;
 
     /// @see https://dom.spec.whatwg.org/#dom-document-url
     KRYS_NODISCARD DOMString Url() const noexcept;
+
+    /// @brief The document's URL; `about:blank` until the host sets one.
+    /// @see https://dom.spec.whatwg.org/#concept-document-url
+    KRYS_NODISCARD const net::Url &GetUrl() const noexcept
+    {
+      return _url;
+    }
+
+    /// @brief Sets the document's URL. An empty URL becomes `about:blank`, and its fragment directive is
+    /// consumed.
+    /// @see https://html.spec.whatwg.org/multipage/urls-and-fetching.html#set-the-url
+    void SetUrl(net::Url url) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/urls-and-fetching.html#fallback-base-url
+    KRYS_NODISCARD const net::Url &FallbackBaseUrl() const noexcept;
+
+    /// @brief The document base URL, which getting the base URL returns: there's no base URL override.
+    /// @see https://html.spec.whatwg.org/multipage/urls-and-fetching.html#document-base-url
+    /// @see https://dom.spec.whatwg.org/#get-the-base-url
+    KRYS_NODISCARD const net::Url &BaseUrl() const noexcept
+    {
+      return _baseUrl;
+    }
+
+    /// @brief Parses @p url relative to the document base URL. As documents are always UTF-8, this is
+    /// both parsing and encoding-parsing a URL.
+    /// @see https://html.spec.whatwg.org/multipage/urls-and-fetching.html#encoding-parsing-a-url
+    /// @see https://html.spec.whatwg.org/multipage/urls-and-fetching.html#parse-a-url
+    KRYS_NODISCARD net::Url CompleteUrl(utf8_stringview url) const noexcept;
+
+    /// @brief Parses @p url relative to @p baseURL.
+    /// @see https://html.spec.whatwg.org/multipage/urls-and-fetching.html#encoding-parsing-a-url
+    KRYS_NODISCARD static net::Url CompleteUrl(utf8_stringview url, const net::Url &baseUrl) noexcept;
 
     /// @see https://dom.spec.whatwg.org/#dom-document-documenturi
     KRYS_NODISCARD DOMString DocumentURI() const noexcept;
@@ -541,14 +578,6 @@ namespace krys::web
     /// @note legacy alias of .characterSet
     /// @see https://dom.spec.whatwg.org/#dom-document-inputencoding
     KRYS_NODISCARD DOMString InputEncoding() const noexcept;
-
-    /// @brief The encoding the document's bytes were decoded with: UTF-8 unless its loader decoded it with
-    /// another.
-    /// @see https://dom.spec.whatwg.org/#concept-document-encoding
-    KRYS_NODISCARD const krys::text::ICodec &Encoding() const noexcept;
-
-    /// @brief Records the encoding the document's loader decodes it with.
-    void SetEncoding(const krys::text::ICodec &encoding) noexcept;
 
     /// @see https://dom.spec.whatwg.org/#dom-document-contenttype
     KRYS_NODISCARD DOMString ContentType() const noexcept;
@@ -615,24 +644,21 @@ namespace krys::web
     KRYS_NODISCARD ExceptionOr<Ref<Attr>> CreateAttributeNS(DOMStringAtom namespaceUri,
                                                             DOMStringAtom qualifiedName) noexcept;
 
-    /// @see https://dom.spec.whatwg.org/#dom-document-createevent
-    KRYS_NODISCARD static ExceptionOr<Ref<Event>> CreateEvent(DOMStringView interface) noexcept;
-
     /// @see https://dom.spec.whatwg.org/#dom-document-createrange
     KRYS_NODISCARD Ref<dom::Range> CreateRange() noexcept;
 
-    /// @see https://dom.spec.whatwg.org/#dom-document-createnodeiterator
-    KRYS_NODISCARD static Ref<NodeIterator>
-      CreateNodeIterator(Node &root, WhatToShow whatToShow = ShowAll,
-                         RefPtr<NodeFilter> &&filter = nullptr) noexcept;
+#pragma endregion
 
-    /// @see https://dom.spec.whatwg.org/#dom-document-createtreewalker
-    KRYS_NODISCARD static Ref<TreeWalker> CreateTreeWalker(Node &root, WhatToShow whatToShow = ShowAll,
-                                                           RefPtr<NodeFilter> &&filter = nullptr) noexcept;
+#pragma region Document (CSSOM View extensions) - https://drafts.csswg.org/cssom-view/#extensions-to-the-document-interface
+
+    /// @brief The element that scrolls the viewport: the root element, or in quirks mode the body unless it's
+    /// potentially scrollable.
+    /// @see https://drafts.csswg.org/cssom-view/#dom-document-scrollingelement
+    KRYS_NODISCARD RefPtr<Element> ScrollingElement() noexcept;
 
 #pragma endregion
 
-#pragma region Document (HTML) - https://html.spec.whatwg.org/multipage/dom.html#the-document-object
+#pragma region Document (HTML extensions) - https://html.spec.whatwg.org/multipage/obsolete.html#Document-partial
 
     /// @brief A new HTML document parsed from @p markup, with declarative shadow roots and the settings of
     /// @p context, the document of the caller; sanitized only if @p options gives a sanitizer.
@@ -641,6 +667,7 @@ namespace krys::web
       ParseHTMLUnsafe(Document &context, DOMStringView markup, html::ParseHTMLUnsafeOptions options) noexcept;
 
     /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-parsehtmlunsafe
     KRYS_NODISCARD static ExceptionOr<Ref<Document>> ParseHTMLUnsafe(Document &context,
                                                                      DOMStringView markup) noexcept;
 
@@ -652,19 +679,9 @@ namespace krys::web
                                                                const html::SetHTMLOptions &options) noexcept;
 
     /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-parsehtml
     KRYS_NODISCARD static ExceptionOr<Ref<Document>> ParseHTML(Document &context,
                                                                DOMStringView html) noexcept;
-
-    /// @brief Sets whether parsing into the document attaches declarative shadow roots.
-    /// @see https://dom.spec.whatwg.org/#document-allow-declarative-shadow-roots
-    void SetAllowDeclarativeShadowRoots(bool allow) noexcept
-    {
-      _allowDeclarativeShadowRoots = allow;
-    }
-
-    // resource metadata management -
-    // https://html.spec.whatwg.org/multipage/dom.html#resource-metadata-management (No domain, referrer or
-    // cookie: origins and HTTP semantics aren't planned; see OVERVIEW.md.)
 
     /// @brief When the document's source was last modified, in the user's local time zone, as
     /// `MM/DD/YYYY hh:mm:ss`.
@@ -673,6 +690,7 @@ namespace krys::web
 
     /// @brief When the document's source was last modified (its response's `Last-Modified`); unknown, the
     /// document's `lastModified` is the current time.
+    /// @see https://html.spec.whatwg.org/multipage/dom.html#dom-document-lastmodified
     void SetLastModified(Maybe<std::chrono::sys_seconds> lastModified) noexcept
     {
       _lastModified = lastModified;
@@ -683,8 +701,6 @@ namespace krys::web
     {
       return _currentDocumentReadiness;
     }
-
-    // DOM tree accessors - https://html.spec.whatwg.org/multipage/dom.html#dom-tree-accessors
 
     /// @see https://html.spec.whatwg.org/multipage/dom.html#document.title
     KRYS_NODISCARD DOMString Title() const noexcept;
@@ -700,16 +716,23 @@ namespace krys::web
 
     /// @brief The first body element child of the html element. The body element, which can also be a
     /// frameset element, is `BodyOrFrameset()`.
+    /// @see https://html.spec.whatwg.org/multipage/dom.html#dom-document-body
     KRYS_NODISCARD RefPtr<HTMLBodyElement> Body() noexcept;
 
     /// @brief The first body element child of the html element. The body element, which can also be a
     /// frameset element, is `BodyOrFrameset()`.
+    /// @see https://html.spec.whatwg.org/multipage/dom.html#dom-document-body
     KRYS_NODISCARD RefPtr<const HTMLBodyElement> Body() const noexcept;
 
     /// @brief Sets the body element to @p body; `HierarchyRequestError` if it isn't a body or frameset
     /// element, or if there's no body element and no document element to append it to.
     /// @see https://html.spec.whatwg.org/multipage/dom.html#dom-document-body
     ExceptionOr<void> SetBodyOrFrameset(HTMLElement &body) noexcept;
+
+    /// @brief The body element: the first body or frameset child of the html element.
+    /// @see https://html.spec.whatwg.org/multipage/dom.html#the-body-element-2
+    /// @see https://html.spec.whatwg.org/multipage/dom.html#dom-document-body
+    KRYS_NODISCARD HTMLElement *BodyOrFrameset() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/dom.html#dom-document-head
     KRYS_NODISCARD RefPtr<HTMLHeadElement> Head() noexcept;
@@ -735,84 +758,23 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/dom.html#dom-document-scripts
     KRYS_NODISCARD Ref<HTMLCollection> Scripts() noexcept;
 
-#pragma region Document Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#Document-partial
-
-    /// @brief The body element's `text` attribute, or empty if the body element isn't a body.
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-fgcolor
-    KRYS_NODISCARD DOMString FgColor() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-fgcolor
-    void FgColor(DOMString value) noexcept;
-
-    /// @brief The body element's `link` attribute, or empty if the body element isn't a body.
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-linkcolor
-    KRYS_NODISCARD DOMString LinkColor() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-linkcolor
-    void LinkColor(DOMString value) noexcept;
-
-    /// @brief The body element's `vlink` attribute, or empty if the body element isn't a body.
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-vlinkcolor
-    KRYS_NODISCARD DOMString VlinkColor() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-vlinkcolor
-    void VlinkColor(DOMString value) noexcept;
-
-    /// @brief The body element's `alink` attribute, or empty if the body element isn't a body.
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-alinkcolor
-    KRYS_NODISCARD DOMString AlinkColor() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-alinkcolor
-    void AlinkColor(DOMString value) noexcept;
-
-    /// @brief The body element's `bgcolor` attribute, or empty if the body element isn't a body.
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-bgcolor
-    KRYS_NODISCARD DOMString BgColor() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-bgcolor
-    void BgColor(DOMString value) noexcept;
-
-    /// @brief The `a` elements with `name` attributes.
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-anchors
-    KRYS_NODISCARD Ref<HTMLCollection> Anchors() noexcept;
-
-    /// @brief An empty collection, for historical reasons.
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-applets
-    KRYS_NODISCARD Ref<HTMLCollection> Applets() noexcept;
-
-#pragma endregion
-
     /// @brief The HTML elements whose `name` attribute is @p elementName, live, in tree order.
     /// @see https://html.spec.whatwg.org/multipage/dom.html#dom-document-getelementsbyname
     KRYS_NODISCARD Ref<NodeList> GetElementsByName(DOMStringView elementName) noexcept;
 
-    // dynamic markup insertion
-    // [CEReactions] Document open(optional DOMString unused1, optional DOMString unused2);
-    // WindowProxy? open(USVString url, DOMString name, DOMString features);
-    // [CEReactions] undefined close();
-    // [CEReactions] undefined write((TrustedHTML or DOMString)... text);
-    // [CEReactions] undefined writeln((TrustedHTML or DOMString)... text);
+    /// @brief The document's window while it's in a frame (its browsing context's `WindowProxy`); null
+    /// otherwise.
+    /// @see https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-document-defaultview
+    KRYS_NODISCARD web::Window *DefaultView() const noexcept;
 
-    // user interaction
-    // readonly attribute WindowProxy? defaultView;
-    // boolean hasFocus();
-
-    /// @brief The element whose assigned access key is @p key, ignoring ASCII case, in the composed tree. The
-    /// last in tree order wins, as in Chrome.
-    KRYS_NODISCARD RefPtr<Element> ElementForAccessKey(DOMStringView key) noexcept;
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-document-hasfocus
+    KRYS_NODISCARD bool HasFocus() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/interaction.html#designMode
     KRYS_NODISCARD DOMString DesignMode() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/interaction.html#designMode
     void DesignMode(DOMStringView value) noexcept;
-
-    /// @brief Whether the document's design mode is enabled, which makes its document tree editable.
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#design-mode-enabled
-    KRYS_NODISCARD bool InDesignMode() const noexcept
-    {
-      return _designModeEnabled;
-    }
 
     /// @brief Runs the editing command @p commandId (ASCII case-insensitive) with @p value, as script does.
     /// @return Whether it ran; false for an unknown, unsupported or disabled command, or, as in Chrome, when
@@ -855,33 +817,101 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-document-visibilitystate
     KRYS_NODISCARD html::DocumentVisibilityState VisibilityState() const noexcept;
 
-    /// @brief Hides the document as it's unloaded, firing `visibilitychange` straight away if it was visible.
-    /// It stays hidden.
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#update-the-visibility-state
-    void SetVisibilityHiddenDueToDismissal() noexcept;
-
-    /// @brief Fires `visibilitychange` in a task, as the page is shown or hidden.
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#update-the-visibility-state
-    void VisibilityStateChanged() noexcept;
-
     // special event handler IDL attributes that only apply to Document objects
+    /// @see https://html.spec.whatwg.org/multipage/webappapis.html#handler-onreadystatechange
     KRYS_DECLARE_EVENT_HANDLER(ReadyStateChange, u8"readystatechange")
+
+    /// @see https://html.spec.whatwg.org/multipage/webappapis.html#handler-onvisibilitychange
     KRYS_DECLARE_EVENT_HANDLER(VisibilityChange, u8"visibilitychange")
+
+    /// @brief The body element's `text` attribute, or empty if the body element isn't a body.
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-fgcolor
+    KRYS_NODISCARD DOMString FgColor() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-fgcolor
+    void FgColor(DOMString value) noexcept;
+
+    /// @brief The body element's `link` attribute, or empty if the body element isn't a body.
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-linkcolor
+    KRYS_NODISCARD DOMString LinkColor() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-linkcolor
+    void LinkColor(DOMString value) noexcept;
+
+    /// @brief The colour of `-webkit-link`: the `<body link>` colour, or the keyword's.
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-linkcolor
+    KRYS_NODISCARD web::Color LinkColor(const RenderStyle &style) const noexcept;
+
+    /// @brief Sets the colours of `<body link>` and `<body alink>`; the `Reset` forms go back to the
+    /// keywords'.
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-linkcolor
+    void SetLinkColor(const web::Color &color) noexcept
+    {
+      _linkColor = color;
+    }
+
+    /// @brief The body element's `vlink` attribute, or empty if the body element isn't a body.
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-vlinkcolor
+    KRYS_NODISCARD DOMString VlinkColor() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-vlinkcolor
+    void VlinkColor(DOMString value) noexcept;
+
+    /// @brief The body element's `alink` attribute, or empty if the body element isn't a body.
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-alinkcolor
+    KRYS_NODISCARD DOMString AlinkColor() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-alinkcolor
+    void AlinkColor(DOMString value) noexcept;
+
+    /// @brief The body element's `bgcolor` attribute, or empty if the body element isn't a body.
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-bgcolor
+    KRYS_NODISCARD DOMString BgColor() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-bgcolor
+    void BgColor(DOMString value) noexcept;
+
+    /// @brief The `a` elements with `name` attributes.
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-anchors
+    KRYS_NODISCARD Ref<HTMLCollection> Anchors() noexcept;
+
+    /// @brief An empty collection, for historical reasons.
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-applets
+    KRYS_NODISCARD Ref<HTMLCollection> Applets() noexcept;
 
 #pragma endregion
 
-#pragma region Document (Pointer Lock) - https://w3c.github.io/pointerlock/#extensions-to-the-document-interface
+#pragma region Document (Pointer Lock extensions) - https://w3c.github.io/pointerlock/#extensions-to-the-document-interface
+
+    /// @see https://w3c.github.io/pointerlock/#dom-document-onpointerlockchange
+    KRYS_DECLARE_EVENT_HANDLER(PointerLockChange, u8"pointerlockchange")
+
+    /// @see https://w3c.github.io/pointerlock/#dom-document-onpointerlockerror
+    KRYS_DECLARE_EVENT_HANDLER(PointerLockError, u8"pointerlockerror")
 
     /// @brief Unlocks the pointer, if an element of this document has it.
     /// @see https://w3c.github.io/pointerlock/#dom-document-exitpointerlock
     void ExitPointerLock() noexcept;
 
-    KRYS_DECLARE_EVENT_HANDLER(PointerLockChange, u8"pointerlockchange")
-    KRYS_DECLARE_EVENT_HANDLER(PointerLockError, u8"pointerlockerror")
+#pragma endregion
+
+#pragma region Document (Selection API extensions) - https://w3c.github.io/selection-api/#extensions-to-document-interface
+
+    /// @brief The document's selection; null unless the document is fully active (shown in a frame).
+    /// @see https://w3c.github.io/selection-api/#dom-document-getselection
+    KRYS_NODISCARD web::Selection *GetSelection() noexcept;
 
 #pragma endregion
 
-#pragma region Node - https://dom.spec.whatwg.org/#interface-node
+#pragma region Document (Web Animations extensions) - https://drafts.csswg.org/web-animations/#extensions-to-the-document-interface
+
+    /// @brief The document's default timeline, made on first use.
+    /// @see https://drafts.csswg.org/web-animations-1/#dom-document-timeline
+    KRYS_NODISCARD DocumentTimeline &Timeline() noexcept;
+
+#pragma endregion
+
+#pragma region Node - https://dom.spec.whatwg.org/#node
 
     /// @see https://dom.spec.whatwg.org/#dom-node-nodename
     KRYS_NODISCARD DOMString NodeName() const noexcept final
@@ -891,19 +921,140 @@ namespace krys::web
 
 #pragma endregion
 
+#pragma region NonElementParentNode Mixin - https://dom.spec.whatwg.org/#nonelementparentnode
+
+    /// @brief Returns the first element within node’s descendants whose ID is `elementId`.
+    /// @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
+    RefPtr<Element> GetElementById(DOMStringView elementId) noexcept;
+
+    /// @brief Returns the first element within node’s descendants whose ID is `elementId`.
+    /// @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
+    RefPtr<const Element> GetElementById(DOMStringView elementId) const noexcept;
+
+#pragma endregion
+
+#pragma region DocumentOrShadowRoot Mixin (CSSOM extensions) - https://drafts.csswg.org/cssom/#extensions-to-the-document-or-shadow-root-interface
+
+    /// @brief The style sheets of the document, in order.
+    /// @see https://drafts.csswg.org/cssom/#dom-documentorshadowroot-stylesheets
+    KRYS_NODISCARD StyleSheetList &StyleSheets() noexcept;
+
+#pragma endregion
+
+#pragma region DocumentOrShadowRoot Mixin (Web Animations extensions) - https://drafts.csswg.org/web-animations/#extensions-to-the-documentorshadowroot-interface-mixin
+
+    /// @brief The relevant animations whose effects target elements in the document (outside shadow trees),
+    /// in composite order.
+    /// @see https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
+    KRYS_NODISCARD List<RefPtr<WebAnimation>> GetAnimations() noexcept;
+
+#pragma endregion
+
+#pragma region ParentNode Mixin - https://dom.spec.whatwg.org/#parentnode
+
+    /// @brief Returns the child elements.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-children
+    KRYS_NODISCARD Ref<HTMLCollection> Children() noexcept;
+
+    /// @brief Returns the first child that is an element; otherwise null.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
+    KRYS_NODISCARD RefPtr<const Element> FirstElementChild() const noexcept;
+
+    /// @brief Returns the first child that is an element; otherwise null.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
+    KRYS_NODISCARD RefPtr<Element> FirstElementChild() noexcept;
+
+    /// @brief Returns the last child that is an element; otherwise null.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
+    KRYS_NODISCARD RefPtr<const Element> LastElementChild() const noexcept;
+
+    /// @brief Returns the last child that is an element; otherwise null.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
+    KRYS_NODISCARD RefPtr<Element> LastElementChild() noexcept;
+
+    /// @brief Returns the number of child elements.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
+    KRYS_NODISCARD size_t ChildElementCount() const noexcept;
+
+    /// @brief Inserts `nodes` before the first child of `this`, while replacing strings in `nodes` with
+    /// equivalent Text nodes.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-prepend
+    /// @throws HierarchyRequestError if the constraints of the node tree are violated.
+    ExceptionOr<void> Prepend(const List<dom::NodeOrString> &nodes) noexcept;
+
+    /// @brief Inserts `nodes` after the last child of `this`, while replacing strings in `nodes` with
+    /// equivalent Text nodes.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-append
+    /// @throws HierarchyRequestError if the constraints of the node tree are violated.
+    ExceptionOr<void> Append(const List<dom::NodeOrString> &nodes) noexcept;
+
+    /// @brief Replace all children of `this` with `nodes`, while replacing strings in `nodes` with equivalent
+    /// Text nodes.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
+    /// @throws HierarchyRequestError if the constraints of the node tree are violated.
+    ExceptionOr<void> ReplaceChildren(const List<dom::NodeOrString> &nodes) noexcept;
+
+    /// @brief Moves, without first removing, `movedNode` into `this` after `child` if `child` is non-null;
+    /// otherwise after the last child of node. This method preserves state associated with `movedNode`.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-movebefore
+    /// @throws HierarchyRequestError if the constraints of the node tree are violated, or the state
+    /// associated with the moved node cannot be preserved.
+    ExceptionOr<void> MoveBefore(Node &node, Node *child) noexcept;
+
+    /// @brief Returns the first element that is a descendant of `this` that matches `selectors`.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-queryselector
+    KRYS_NODISCARD ExceptionOr<RefPtr<Element>> QuerySelector(DOMStringView selectors) noexcept;
+
+    /// @brief Returns all element descendants of `this` that match `selectors`.
+    /// @see https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
+    KRYS_NODISCARD ExceptionOr<Ref<NodeList>> QuerySelectorAll(DOMStringView selectors) noexcept;
+
+#pragma endregion
+
+#pragma region GlobalEventHandlers Mixin - https://html.spec.whatwg.org/multipage/webappapis.html#globaleventhandlers
+
+    KRYS_GLOBAL_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
+
+    KRYS_DOCUMENT_AND_ELEMENT_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
+
+#pragma endregion
+
+#pragma region AnimationFrameProvider Mixin - https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#animationframeprovider
+
+    /// @see https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-animationframeprovider-requestanimationframe
+    int32 RequestAnimationFrame(FrameRequestCallback &&callback) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#animationframeprovider-cancelanimationframe
+    void CancelAnimationFrame(int32 id) noexcept;
+
+#pragma endregion
+
+#pragma region CSS (CSS Custom Highlight API extensions) - https://drafts.csswg.org/css-highlight-api/#registration
+
+    /// @brief The document's custom highlights, which `::highlight()` styles.
+    /// @see https://drafts.csswg.org/css-highlight-api-1/#dom-css-highlights
+    KRYS_NODISCARD HighlightRegistry &GetHighlightRegistry() noexcept;
+
+#pragma endregion
+
+    // resource metadata management -
+    // https://html.spec.whatwg.org/multipage/dom.html#resource-metadata-management (No domain, referrer or
+    // cookie: origins and HTTP semantics aren't planned; see OVERVIEW.md.)
+
+    // DOM tree accessors - https://html.spec.whatwg.org/multipage/dom.html#dom-tree-accessors
+
+    // dynamic markup insertion
+    // [CEReactions] Document open(optional DOMString unused1, optional DOMString unused2);
+    // WindowProxy? open(USVString url, DOMString name, DOMString features);
+    // [CEReactions] undefined close();
+    // [CEReactions] undefined write((TrustedHTML or DOMString)... text);
+    // [CEReactions] undefined writeln((TrustedHTML or DOMString)... text);
+
+    // user interaction
+    // readonly attribute WindowProxy? defaultView;
+    // boolean hasFocus();
+
 #pragma region Urls - https://html.spec.whatwg.org/multipage/urls-and-fetching.html#document-base-url
-
-    /// @brief The document's URL; `about:blank` until the host sets one.
-    /// @see https://dom.spec.whatwg.org/#concept-document-url
-    KRYS_NODISCARD const net::Url &GetUrl() const noexcept
-    {
-      return _url;
-    }
-
-    /// @brief Sets the document's URL. An empty URL becomes `about:blank`, and its fragment directive is
-    /// consumed.
-    /// @see https://html.spec.whatwg.org/multipage/urls-and-fetching.html#set-the-url
-    void SetUrl(net::Url url) noexcept;
 
     /// @brief The target of the first `base` element with a `target` attribute, or the empty string.
     /// @see https://html.spec.whatwg.org/#get-an-element's-target
@@ -911,66 +1062,6 @@ namespace krys::web
     {
       return _baseTarget;
     }
-
-    /// @see https://html.spec.whatwg.org/multipage/urls-and-fetching.html#fallback-base-url
-    KRYS_NODISCARD const net::Url &FallbackBaseUrl() const noexcept;
-
-    /// @brief The document base URL, which getting the base URL returns: there's no base URL override.
-    /// @see https://html.spec.whatwg.org/multipage/urls-and-fetching.html#document-base-url
-    /// @see https://dom.spec.whatwg.org/#get-the-base-url
-    KRYS_NODISCARD const net::Url &BaseUrl() const noexcept
-    {
-      return _baseUrl;
-    }
-
-    /// @brief Parses @p url relative to the document base URL. As documents are always UTF-8, this is
-    /// both parsing and encoding-parsing a URL.
-    /// @see https://html.spec.whatwg.org/multipage/urls-and-fetching.html#encoding-parsing-a-url
-    /// @see https://html.spec.whatwg.org/multipage/urls-and-fetching.html#parse-a-url
-    KRYS_NODISCARD net::Url CompleteUrl(utf8_stringview url) const noexcept;
-
-    /// @brief Parses @p url relative to @p baseURL.
-    /// @see https://html.spec.whatwg.org/multipage/urls-and-fetching.html#encoding-parsing-a-url
-    KRYS_NODISCARD static net::Url CompleteUrl(utf8_stringview url, const net::Url &baseUrl) noexcept;
-
-#pragma endregion
-
-#pragma region CSS
-
-    /// @brief The context the document's style sheets are parsed with: its base URL, mode and settings.
-    /// Cached until one of them changes.
-    KRYS_NODISCARD const css::ParserContext &CssParserContext() const noexcept;
-
-    /// @brief The document's settings: the defaults (`Settings::Default()`) unless the host gave it its own,
-    /// or those of the document that created it.
-    KRYS_NODISCARD Settings &GetSettings() const noexcept
-    {
-      return *_settings;
-    }
-
-    /// @brief Gives the document @p settings, and resolves its style again with them. Style sheets that were
-    /// already parsed aren't parsed again.
-    void SetSettings(Ref<Settings> &&settings) noexcept;
-
-    /// @brief The locale form controls in @p locale (a language tag, from a `lang` attribute) use: the user
-    /// interface's, unless @p locale is given and `Settings::LangAttributeAwareFormControlUIEnabled` is on.
-    KRYS_NODISCARD i18n::Locale &GetCachedLocale(utf8_stringview locale) const noexcept;
-
-    /// @brief Drops the cached CSS parser context, as something it was made from (the mode, the view)
-    /// changed.
-    void InvalidateCachedCSSParserContext() noexcept;
-
-    /// @brief The connected shadow roots among the document's shadow-including descendants.
-    KRYS_NODISCARD const List<WeakPtr<ShadowRoot>> &InDocumentShadowRoots() const noexcept
-    {
-      return _inDocumentShadowRoots;
-    }
-
-    /// @brief Adds a shadow root to `InDocumentShadowRoots()` as it's connected, or removes it as it's
-    /// disconnected.
-    void DidInsertInDocumentShadowRoot(ShadowRoot &shadowRoot) noexcept;
-
-    void DidRemoveInDocumentShadowRoot(ShadowRoot &shadowRoot) noexcept;
 
 #pragma endregion
 
@@ -982,7 +1073,7 @@ namespace krys::web
       return *_userActionElements;
     }
 
-    /// @brief The document's selection (upstream, its frame's).
+    /// @brief The document's selection.
     KRYS_NODISCARD FrameSelection &Selection() const noexcept
     {
       return *_selection;
@@ -997,11 +1088,6 @@ namespace krys::web
     /// @brief The identifier of the document's origin on pasteboards: a unique identifier, as documents have
     /// opaque origins.
     KRYS_NODISCARD const DOMString &OriginIdentifierForPasteboard() const noexcept;
-
-    /// @brief The script's view of the selection; null unless the document is fully active (shown in a
-    /// frame).
-    /// @see https://w3c.github.io/selection-api/#dom-document-getselection
-    KRYS_NODISCARD DOMSelection *GetSelection() noexcept;
 
     /// @brief The innermost element under the pointer that has a renderer, if any.
     KRYS_NODISCARD Element *HoveredElement() const noexcept
@@ -1046,6 +1132,19 @@ namespace krys::web
 
     /// @brief Sets whether the window has system focus, restyling what the focus pseudo-classes match.
     void SetFocusedAndActive(bool flag) noexcept;
+
+    /// @brief Whether the system clipboard changed while the window didn't have system focus, so it fires
+    /// `clipboardchange` once it does.
+    /// @see https://w3c.github.io/clipboard-apis/#document-clipboardchange-pending-flag
+    KRYS_NODISCARD bool IsClipboardChangePending() const noexcept
+    {
+      return _clipboardChangePending;
+    }
+
+    void SetClipboardChangePending(bool flag) noexcept
+    {
+      _clipboardChangePending = flag;
+    }
 
 #pragma endregion
 
@@ -1210,313 +1309,26 @@ namespace krys::web
       return _focusedElement.get();
     }
 
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-document-hasfocus
-    KRYS_NODISCARD bool HasFocus() const noexcept;
-
     /// @brief Sets the sequential focus navigation starting point to @p node (as when the user clicks it), or
     /// unsets it if @p node is null, the document or its document element (navigation then starts from the
     /// start of the document).
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/interaction.html#sequential-focus-navigation-starting-point
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#sequential-focus-navigation-starting-point
     void SetSequentialFocusNavigationStartingPoint(Node *node) noexcept;
 
     /// @brief The sequential focus navigation starting point, if it's set.
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/interaction.html#sequential-focus-navigation-starting-point
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#sequential-focus-navigation-starting-point
     KRYS_NODISCARD Node *SequentialFocusNavigationStartingPoint() const noexcept
     {
       return _sequentialFocusNavigationStartingPoint.get();
     }
 
-    /// @brief The document's target element, which `:target` matches; null if there's none.
-    /// @see https://html.spec.whatwg.org/multipage/browsing-the-web.html#target-element
-    KRYS_NODISCARD Element *CSSTarget() const noexcept;
-
-    /// @brief Makes @p newTarget (or nothing, if it's null) the document's target element, invalidating the
-    /// style of the old and new targets.
-    void SetCSSTarget(Element *newTarget) noexcept;
-
-    /// @brief The element the fragment @p name indicates: the element with the ID @p name, or else the first
-    /// `<a>` whose `name` is @p name (ASCII case-insensitively in quirks mode); null for an empty name.
-    /// @see https://html.spec.whatwg.org/multipage/browsing-the-web.html#find-a-potential-indicated-element
-    KRYS_NODISCARD Element *FindAnchor(DOMStringView name) const noexcept;
-
-    /// @brief Adds @p element, which mustn't be in it, to the top of the document's top layer. Use
-    /// `Element::AddToTopLayer`, which calls this.
-    /// @see https://drafts.csswg.org/css-position-4/#add-an-element-to-the-top-layer
-    void AddTopLayerElement(Element &element) noexcept;
-
-    /// @brief Removes @p element, which must be in it, from the document's top layer. Use
-    /// `Element::RemoveFromTopLayer`, which calls this.
-    /// @see https://drafts.csswg.org/css-position-4/#remove-an-element-from-the-top-layer-immediately
-    void RemoveTopLayerElement(Element &element) noexcept;
-
-    /// @brief The document's top layer, bottom to top.
-    /// @see https://drafts.csswg.org/css-position-4/#document-top-layer
-    KRYS_NODISCARD const ListHashSet<Ref<Element>> &TopLayerElements() const noexcept
-    {
-      return _topLayerElements;
-    }
-
-    /// @brief Whether the document's top layer has any elements.
-    KRYS_NODISCARD bool HasTopLayerElement() const noexcept
-    {
-      return !_topLayerElements.empty();
-    }
-
-    /// @brief Whether @p element is in the top layer's pending removals: it leaves the top layer once its
-    /// `overlay` is `none` (after any transition of it) or it isn't rendered.
-    /// @see https://drafts.csswg.org/css-position-4/#document-pending-top-layer-removals
-    KRYS_NODISCARD bool IsPendingTopLayerRemoval(const Element &element) const noexcept;
-
-    /// @brief Adds @p element, which must be in the top layer, to its pending removals. Use
-    /// `Element::RequestRemoveFromTopLayer`, which calls this.
-    void AddPendingTopLayerRemoval(Element &element) noexcept;
-
-    /// @brief Removes the elements pending removal whose `overlay` is `none` or that aren't rendered from the
-    /// top layer, in the rendering update.
-    /// @see https://drafts.csswg.org/css-position-4/#process-top-layer-removals
-    void ProcessTopLayerRemovals() noexcept;
-
-    /// @brief The topmost modal dialog in the top layer, which blocks the document: everything else is inert.
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#blocked-by-a-modal-dialog
-    KRYS_NODISCARD HTMLDialogElement *ActiveModalDialog() const noexcept;
-
-    /// @brief The open dialogs, in the order they opened.
-    /// @see https://html.spec.whatwg.org/multipage/dom.html#open-dialogs-list
-    KRYS_NODISCARD const ListHashSet<Ref<HTMLDialogElement>> &OpenDialogs() const noexcept
-    {
-      return _openDialogs;
-    }
-
-    /// @brief Adds a dialog to the open dialogs as it opens, or removes it as it closes.
-    void AddOpenDialog(HTMLDialogElement &dialog) noexcept;
-
-    void RemoveOpenDialog(HTMLDialogElement &dialog) noexcept;
-
-    /// @brief Closes what a press and release outside it light dismisses: the auto and hint popovers it
-    /// wasn't in or on an invoker of, and the topmost open dialog if its `closedby` is `any`. Run as @p event
-    /// (a trusted `pointerdown` or `pointerup`) is about to be dispatched at @p target.
-    /// @see https://html.spec.whatwg.org/#light-dismiss-activities
-    void HandleLightDismiss(const PointerEvent &event, Node &target) noexcept;
-
-    /// @brief The showing popovers opened as auto popovers, in top layer order.
-    /// @see https://html.spec.whatwg.org/#showing-auto-popover-list
-    KRYS_NODISCARD List<Ref<HTMLElement>> ShowingAutoPopoverList() const noexcept;
-
-    /// @brief The showing popovers opened as hint popovers, in top layer order.
-    /// @see https://html.spec.whatwg.org/multipage/popover.html#showing-hint-popover-list
-    KRYS_NODISCARD List<Ref<HTMLElement>> ShowingHintPopoverList() const noexcept;
-
-    /// @brief The last showing hint popover, else the last showing auto popover, if any.
-    /// @see https://html.spec.whatwg.org/#topmost-auto-popover
-    KRYS_NODISCARD HTMLElement *TopmostAutoOrHintPopover() const noexcept;
-
-    /// @brief Hides the showing hint popovers above @p endpoint (all of them if it isn't one), then the
-    /// showing auto popovers above it (or above the hint stack parent if it's a hint popover).
-    /// @see https://html.spec.whatwg.org/#hide-all-popovers-until
-    void HideAllPopoversUntil(HTMLElement *endpoint, html::FocusPreviousElement focusPreviousElement,
-                              html::FireEvents fireEvents) noexcept;
-
-    /// @brief Hides the showing popovers of @p stackType (`Auto` or `Hint`) above @p endpoint, newest first,
-    /// or all of them if it isn't one.
-    /// @see https://html.spec.whatwg.org/multipage/popover.html#hide-popover-stack-until
-    void HidePopoverStackUntil(HTMLElement *endpoint, html::PopoverState stackType,
-                               html::FocusPreviousElement focusPreviousElement,
-                               html::FireEvents fireEvents) noexcept;
-
-    /// @brief The popover a press on @p node is in, or on an invoker of, if it's a showing auto or hint
-    /// popover; the higher in the stacks of the two.
-    /// @see https://html.spec.whatwg.org/multipage/popover.html#topmost-clicked-popover
-    KRYS_NODISCARD RefPtr<HTMLElement> TopmostClickedPopover(Node &node) const noexcept;
-
-    /// @brief The showing auto popover the first showing hint popover opened from, if any.
-    /// @see https://html.spec.whatwg.org/multipage/popover.html#hint-stack-parent
-    KRYS_NODISCARD HTMLElement *HintStackParent() const noexcept;
-
-    /// @brief Sets it.
-    void SetHintStackParent(HTMLElement *element) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/popover.html#hiding-popover-nesting-count
-    KRYS_NODISCARD uint32 HidingPopoverNestingCount() const noexcept
-    {
-      return _hidingPopoverNestingCount;
-    }
-
-    /// @brief Counts the popovers being hidden.
-    void IncrementHidingPopoverNestingCount() noexcept
-    {
-      ++_hidingPopoverNestingCount;
-    }
-
-    void DecrementHidingPopoverNestingCount() noexcept
-    {
-      krys_debug_assert(_hidingPopoverNestingCount);
-      --_hidingPopoverNestingCount;
-    }
-
-    /// @see https://html.spec.whatwg.org/multipage/popover.html#showing-popover
-    KRYS_NODISCARD bool IsShowingPopover() const noexcept
-    {
-      return _isShowingPopover;
-    }
-
-    /// @brief Sets it.
-    void SetIsShowingPopover(bool value) noexcept
-    {
-      _isShowingPopover = value;
-    }
-
-    /// @brief Whether the style sheets that block rendering have loaded (or are being ignored).
-    KRYS_NODISCARD bool HaveStylesheetsLoaded() const noexcept;
-
-    /// @brief Sets whether the fragment is scrolled to once the pending style sheets have loaded.
-    void SetGotoAnchorNeededAfterStylesheetsLoad(bool value) noexcept
-    {
-      _gotoAnchorNeededAfterStylesheetsLoad = value;
-    }
-
-    /// @brief Run when the last pending style sheet has loaded: scrolls to the fragment if that waited for
-    /// it.
-    void DidRemoveAllPendingStylesheet() noexcept;
-
-    /// @brief Whether the document is its frame's (its navigable's active document).
-    /// @see https://html.spec.whatwg.org/multipage/document-sequences.html#fully-active
-    KRYS_NODISCARD bool IsFullyActive() const noexcept;
-
-    /// @brief The document's custom highlights, which `::highlight()` styles.
-    /// @see https://drafts.csswg.org/css-highlight-api-1/#dom-css-highlights
-    KRYS_NODISCARD HighlightRegistry &GetHighlightRegistry() noexcept;
-
-    /// @brief The same, if it's been made.
-    KRYS_NODISCARD HighlightRegistry *HighlightRegistryIfExists() const noexcept;
-
-    /// @brief The highlights of the target text, which `::target-text` styles: the host marks it, as there
-    /// are no text directives.
-    KRYS_NODISCARD HighlightRegistry &FragmentHighlightRegistry() noexcept;
-
-    /// @brief The same, if it's been made.
-    KRYS_NODISCARD HighlightRegistry *FragmentHighlightRegistryIfExists() const noexcept;
-
-    /// @brief Whether any highlight is registered, so text may need painting with highlights.
-    KRYS_NODISCARD bool HasHighlight() const noexcept;
-
-    /// @brief Works out where each highlight range's painting starts and ends, repainting what moved; run at
-    /// each rendering update.
-    void UpdateHighlightPositions() noexcept;
-
-    /// @brief Run when the parser stops parsing the document: its frame's loader scrolls to the fragment.
-    void FinishedParsing() noexcept;
-
-    /// @brief Whether the latest focus change the user made was by clicking.
-    KRYS_NODISCARD bool WasLastFocusByClick() const noexcept
-    {
-      return _latestFocusTrigger == dom::FocusTrigger::Click;
-    }
-
-    /// @brief The style of the initial containing block, which the document element inherits from.
-    /// @note This may end up differing from the used style of the initial containing block due to
-    /// adjustments.
-    // FIXME: Created on first use if the document hasn't resolved its style (style resolution keeps it up to
-    // date), as resolvers are used outside style resolution.
-    KRYS_NODISCARD const RenderStyle *InitialContainingBlockStyle() const noexcept;
-
-    /// @brief The used style of the initial containing block: its computed style, with the writing mode and
-    /// direction propagated from the document element or `<body>`.
-    // FIXME: The style of the render view.
-    KRYS_NODISCARD const RenderStyle &RenderViewStyle() const noexcept;
+#pragma endregion
 
     enum class ResolveStyleType : bool
     {
       Normal,
       Rebuild,
     };
-
-    /// @brief Resolves the styles of the elements that need resolving and applies them.
-    void ResolveStyle(ResolveStyleType type = ResolveStyleType::Normal) noexcept;
-
-    /// @brief Resolves style if anything needs resolving.
-    /// @return Whether style was resolved.
-    bool UpdateStyleIfNeeded() noexcept;
-
-    /// @brief Whether an element's style, or the style sheets, need updating.
-    KRYS_NODISCARD bool NeedsStyleRecalc() const noexcept;
-
-    /// @brief Whether style needs updating, and isn't being updated now.
-    KRYS_NODISCARD bool HasPendingStyleRecalc() const noexcept;
-
-    /// @brief Whether a full style rebuild is scheduled.
-    KRYS_NODISCARD bool HasPendingFullStyleRebuild() const noexcept;
-
-    /// @brief Schedules a style update that resolves every element's style again.
-    void ScheduleFullStyleRebuild() noexcept;
-
-    /// @brief Schedules a style update (on a timer with no delay), and a rendering update to paint it.
-    void ScheduleStyleRecalc() noexcept;
-
-    /// @brief Cancels the scheduled style update, once nothing needs restyling.
-    void UnscheduleStyleRecalc() noexcept;
-
-    /// @brief Whether style is being resolved.
-    KRYS_NODISCARD bool InStyleRecalc() const noexcept
-    {
-      return _inStyleRecalc;
-    }
-
-    /// @brief Records an element whose user agent shadow tree is to be updated before style is next resolved;
-    /// forgets it; or checks for it.
-    void AddElementWithPendingUserAgentShadowTreeUpdate(Element &element) noexcept;
-
-    void RemoveElementWithPendingUserAgentShadowTreeUpdate(Element &element) noexcept;
-
-    KRYS_NODISCARD bool HasElementWithPendingUserAgentShadowTreeUpdate(Element &element) const noexcept;
-
-    /// @brief Whether the document is laid out in the middle of a style update, for container queries.
-    KRYS_NODISCARD bool IsInStyleInterleavedLayout() const noexcept
-    {
-      return _isInStyleInterleavedLayout;
-    }
-
-    /// @brief Whether a style update is being applied to the render tree.
-    KRYS_NODISCARD bool InRenderTreeUpdate() const noexcept
-    {
-      return _inRenderTreeUpdate;
-    }
-
-    /// @brief Whether the style tree resolver is running; it sets this.
-    KRYS_NODISCARD bool IsResolvingTreeStyle() const noexcept
-    {
-      return _isResolvingTreeStyle;
-    }
-
-    void SetIsResolvingTreeStyle(bool value) noexcept
-    {
-      _isResolvingTreeStyle = value;
-    }
-
-    /// @brief Whether style is resolved without waiting for the pending style sheets.
-    KRYS_NODISCARD bool IsIgnoringPendingStylesheets() const noexcept
-    {
-      return _ignorePendingStylesheets;
-    }
-
-    /// @brief Records that elements were left unstyled while a sheet was pending, so that ignoring the
-    /// pending sheets restyles the document.
-    void SetHasNodesWithMissingStyle() noexcept
-    {
-      _hasNodesWithMissingStyle = true;
-    }
-
-    KRYS_NODISCARD bool HasNodesWithMissingStyle() const noexcept
-    {
-      return _hasNodesWithMissingStyle;
-    }
-
-    /// @brief The style of @p element (or of one of its pseudo-elements) inheriting from @p parentStyle,
-    /// resolved outside style resolution.
-    KRYS_NODISCARD UniquePtr<RenderStyle> StyleForElementIgnoringPendingStylesheets(
-      Element &element, const RenderStyle *parentStyle,
-      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier = null) noexcept;
 
 #pragma region Frame and layout
 
@@ -1529,11 +1341,6 @@ namespace krys::web
     /// @brief The document's window (its relevant global object), if it has been in a frame; it keeps it
     /// after leaving the frame.
     KRYS_NODISCARD web::Window *Window() const noexcept;
-
-    /// @brief The document's window while it's in a frame (its browsing context's `WindowProxy`); null
-    /// otherwise.
-    /// @see https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-document-defaultview
-    KRYS_NODISCARD web::Window *DefaultView() const noexcept;
 
     /// @brief Fires @p event at the document's window, if it has one.
     void DispatchWindowEvent(Event &event) noexcept;
@@ -1663,23 +1470,14 @@ namespace krys::web
     /// @brief Drops @p timer, which stopped.
     void RemoveTimer(html::DocumentTimer &timer) noexcept;
 
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-animationframeprovider-requestanimationframe
-    int32 RequestAnimationFrame(FrameRequestCallback &&callback) noexcept;
-
     /// @brief Suspends the document's animation frame callbacks, as its page is hidden.
     void SuspendAnimationFrameCallbacks() noexcept;
 
     /// @brief Resumes them.
     void ResumeAnimationFrameCallbacks() noexcept;
 
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#animationframeprovider-cancelanimationframe
-    void CancelAnimationFrame(int32 id) noexcept;
-
     /// @brief Runs the animation frame callbacks with the window's frozen timestamp.
-    /// @see
-    /// https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#run-the-animation-frame-callbacks
+    /// @see https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#run-the-animation-frame-callbacks
     void RunAnimationFrameCallbacks() noexcept;
 
     /// @brief Stops the document's timers and drops its animation frame callbacks and its tasks:
@@ -1878,18 +1676,8 @@ namespace krys::web
     UpdateLayoutResult UpdateLayoutIgnorePendingStylesheets(EnumSet<layout::LayoutOptions> layoutOptions = {},
                                                             const Element *context = nullptr) noexcept;
 
-    /// @brief The element that scrolls the viewport: the root element, or in quirks mode the body unless it's
-    /// potentially scrollable.
-    /// @see https://drafts.csswg.org/cssom-view/#dom-document-scrollingelement
-    KRYS_NODISCARD RefPtr<Element> ScrollingElement() noexcept;
-
     /// @brief The scrolling element, after updating layout in quirks mode.
     KRYS_NODISCARD RefPtr<Element> ScrollingElementForAPI() noexcept;
-
-    /// @brief The body element: the first body or frameset child of the html element.
-    /// @see https://html.spec.whatwg.org/multipage/dom.html#the-body-element-2
-    /// @see https://html.spec.whatwg.org/multipage/dom.html#dom-document-body
-    KRYS_NODISCARD HTMLElement *BodyOrFrameset() const noexcept;
 
     /// @brief Converts absolute quads (or rects) to the client coordinates of the CSSOM View APIs.
     void ConvertAbsoluteToClientQuads(List<QuadF> &quads, const RenderStyle &style) const noexcept;
@@ -1899,6 +1687,454 @@ namespace krys::web
     void ConvertAbsoluteToClientRect(RectF &rect, const RenderStyle &style) const noexcept;
 
 #pragma endregion
+
+#pragma region Media queries - https://drafts.csswg.org/cssom-view/#the-mediaquerylist-interface
+
+    /// @brief Evaluates the document's `MediaQueryList`s and dispatches their `change` events.
+    KRYS_NODISCARD css::MediaQueryMatcher &GetMediaQueryMatcher() noexcept;
+
+    /// @brief Re-evaluates the document's `MediaQueryList`s and fires `change` at each one whose result
+    /// changed. The host calls this after changing the media environment.
+    /// @see https://drafts.csswg.org/cssom-view/#evaluate-media-queries-and-report-changes
+    void EvaluateMediaQueriesAndReportChanges() noexcept;
+
+#pragma endregion
+
+#pragma region Mode - https://dom.spec.whatwg.org/#concept-document-mode
+
+    /// @see https://dom.spec.whatwg.org/#concept-document-quirks
+    KRYS_NODISCARD bool InQuirksMode() const noexcept
+    {
+      return _quirksMode == dom::QuirksMode::Quirks;
+    }
+
+    /// @see https://dom.spec.whatwg.org/#concept-document-limited-quirks
+    KRYS_NODISCARD bool InLimitedQuirksMode() const noexcept
+    {
+      return _quirksMode == dom::QuirksMode::LimitedQuirks;
+    }
+
+    /// @see https://dom.spec.whatwg.org/#concept-document-no-quirks
+    KRYS_NODISCARD bool InNoQuirksMode() const noexcept
+    {
+      return _quirksMode == dom::QuirksMode::NoQuirks;
+    }
+
+#pragma endregion
+
+#pragma region XML Declaration
+
+    /// @brief The XML declaration's encoding, version and standalone value (and whether it gave one), and
+    /// whether there was a declaration.
+    KRYS_NODISCARD const DOMString &XMLEncoding() const noexcept
+    {
+      return _xmlEncoding;
+    }
+
+    KRYS_NODISCARD const DOMString &XMLVersion() const noexcept
+    {
+      return _xmlVersion;
+    }
+
+    KRYS_NODISCARD bool XMLStandalone() const noexcept
+    {
+      return _xmlStandalone == StandaloneStatus::Standalone;
+    }
+
+    KRYS_NODISCARD StandaloneStatus XMLStandaloneStatus() const noexcept
+    {
+      return _xmlStandalone;
+    }
+
+    KRYS_NODISCARD bool HasXMLDeclaration() const noexcept
+    {
+      return _hasXMLDeclaration;
+    }
+
+    /// @brief Only to be set from the XML parser.
+    void SetXMLEncoding(DOMString encoding) noexcept
+    {
+      _xmlEncoding = krys::move(encoding);
+    }
+
+    ExceptionOr<void> SetXMLVersion(DOMString version) noexcept;
+
+    void SetXMLStandalone(bool standalone) noexcept
+    {
+      _xmlStandalone = standalone ? StandaloneStatus::Standalone : StandaloneStatus::NotStandalone;
+    }
+
+    void SetHasXMLDeclaration(bool hasXMLDeclaration) noexcept
+    {
+      _hasXMLDeclaration = hasXMLDeclaration;
+    }
+
+#pragma endregion
+
+    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept final
+    {
+      return true;
+    }
+
+    /// @brief A node started referring to the document, which keeps it alive.
+    void IncrementReferencingNodeCount() noexcept
+    {
+      ++_referencingNodeCount;
+    }
+
+    /// @brief A node stopped referring to the document: the last one, once the document has no references,
+    /// deletes it.
+    void DecrementReferencingNodeCount() noexcept;
+
+    /// @brief The encoding the document's bytes were decoded with: UTF-8 unless its loader decoded it with
+    /// another.
+    /// @see https://dom.spec.whatwg.org/#concept-document-encoding
+    KRYS_NODISCARD const krys::text::ICodec &Encoding() const noexcept;
+
+    /// @brief Records the encoding the document's loader decodes it with.
+    void SetEncoding(const krys::text::ICodec &encoding) noexcept;
+
+    /// @brief Sets whether parsing into the document attaches declarative shadow roots.
+    /// @see https://dom.spec.whatwg.org/#document-allow-declarative-shadow-roots
+    void SetAllowDeclarativeShadowRoots(bool allow) noexcept
+    {
+      _allowDeclarativeShadowRoots = allow;
+    }
+
+    /// @brief The element whose assigned access key is @p key, ignoring ASCII case, in the composed tree. The
+    /// last in tree order wins, as in Chrome.
+    KRYS_NODISCARD RefPtr<Element> ElementForAccessKey(DOMStringView key) noexcept;
+
+    /// @brief Whether the document's design mode is enabled, which makes its document tree editable.
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#design-mode-enabled
+    KRYS_NODISCARD bool InDesignMode() const noexcept
+    {
+      return _designModeEnabled;
+    }
+
+    /// @brief Hides the document as it's unloaded, firing `visibilitychange` straight away if it was visible.
+    /// It stays hidden.
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#update-the-visibility-state
+    void SetVisibilityHiddenDueToDismissal() noexcept;
+
+    /// @brief Fires `visibilitychange` in a task, as the page is shown or hidden.
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#update-the-visibility-state
+    void VisibilityStateChanged() noexcept;
+
+    /// @brief The context the document's style sheets are parsed with: its base URL, mode and settings.
+    /// Cached until one of them changes.
+    KRYS_NODISCARD const css::ParserContext &CssParserContext() const noexcept;
+
+    /// @brief The document's settings: the defaults (`Settings::Default()`) unless the host gave it its own,
+    /// or those of the document that created it.
+    KRYS_NODISCARD Settings &GetSettings() const noexcept
+    {
+      return *_settings;
+    }
+
+    /// @brief Gives the document @p settings, and resolves its style again with them. Style sheets that were
+    /// already parsed aren't parsed again.
+    void SetSettings(Ref<Settings> &&settings) noexcept;
+
+    /// @brief The locale form controls in @p locale (a language tag, from a `lang` attribute) use: the user
+    /// interface's, unless @p locale is given and `Settings::LangAttributeAwareFormControlUIEnabled` is on.
+    KRYS_NODISCARD i18n::Locale &GetCachedLocale(utf8_stringview locale) const noexcept;
+
+    /// @brief Drops the cached CSS parser context, as something it was made from (the mode, the view)
+    /// changed.
+    void InvalidateCachedCSSParserContext() noexcept;
+
+    /// @brief The connected shadow roots among the document's shadow-including descendants.
+    KRYS_NODISCARD const List<WeakPtr<ShadowRoot>> &InDocumentShadowRoots() const noexcept
+    {
+      return _inDocumentShadowRoots;
+    }
+
+    /// @brief Adds a shadow root to `InDocumentShadowRoots()` as it's connected, or removes it as it's
+    /// disconnected.
+    void DidInsertInDocumentShadowRoot(ShadowRoot &shadowRoot) noexcept;
+
+    void DidRemoveInDocumentShadowRoot(ShadowRoot &shadowRoot) noexcept;
+
+    /// @brief The document's target element, which `:target` matches; null if there's none.
+    /// @see https://html.spec.whatwg.org/multipage/browsing-the-web.html#target-element
+    KRYS_NODISCARD Element *CSSTarget() const noexcept;
+
+    /// @brief Makes @p newTarget (or nothing, if it's null) the document's target element, invalidating the
+    /// style of the old and new targets.
+    void SetCSSTarget(Element *newTarget) noexcept;
+
+    /// @brief The element the fragment @p name indicates: the element with the ID @p name, or else the first
+    /// `<a>` whose `name` is @p name (ASCII case-insensitively in quirks mode); null for an empty name.
+    /// @see https://html.spec.whatwg.org/multipage/browsing-the-web.html#find-a-potential-indicated-element
+    KRYS_NODISCARD Element *FindAnchor(DOMStringView name) const noexcept;
+
+    /// @brief Adds @p element, which mustn't be in it, to the top of the document's top layer. Use
+    /// `Element::AddToTopLayer`, which calls this.
+    /// @see https://drafts.csswg.org/css-position-4/#add-an-element-to-the-top-layer
+    void AddTopLayerElement(Element &element) noexcept;
+
+    /// @brief Removes @p element, which must be in it, from the document's top layer. Use
+    /// `Element::RemoveFromTopLayer`, which calls this.
+    /// @see https://drafts.csswg.org/css-position-4/#remove-an-element-from-the-top-layer-immediately
+    void RemoveTopLayerElement(Element &element) noexcept;
+
+    /// @brief The document's top layer, bottom to top.
+    /// @see https://drafts.csswg.org/css-position-4/#document-top-layer
+    KRYS_NODISCARD const ListHashSet<Ref<Element>> &TopLayerElements() const noexcept
+    {
+      return _topLayerElements;
+    }
+
+    /// @brief Whether the document's top layer has any elements.
+    KRYS_NODISCARD bool HasTopLayerElement() const noexcept
+    {
+      return !_topLayerElements.empty();
+    }
+
+    /// @brief Whether @p element is in the top layer's pending removals: it leaves the top layer once its
+    /// `overlay` is `none` (after any transition of it) or it isn't rendered.
+    /// @see https://drafts.csswg.org/css-position-4/#document-pending-top-layer-removals
+    KRYS_NODISCARD bool IsPendingTopLayerRemoval(const Element &element) const noexcept;
+
+    /// @brief Adds @p element, which must be in the top layer, to its pending removals. Use
+    /// `Element::RequestRemoveFromTopLayer`, which calls this.
+    void AddPendingTopLayerRemoval(Element &element) noexcept;
+
+    /// @brief Removes the elements pending removal whose `overlay` is `none` or that aren't rendered from the
+    /// top layer, in the rendering update.
+    /// @see https://drafts.csswg.org/css-position-4/#process-top-layer-removals
+    void ProcessTopLayerRemovals() noexcept;
+
+    /// @brief The topmost modal dialog in the top layer, which blocks the document: everything else is inert.
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#blocked-by-a-modal-dialog
+    KRYS_NODISCARD HTMLDialogElement *ActiveModalDialog() const noexcept;
+
+    /// @brief The open dialogs, in the order they opened.
+    /// @see https://html.spec.whatwg.org/multipage/dom.html#open-dialogs-list
+    KRYS_NODISCARD const ListHashSet<Ref<HTMLDialogElement>> &OpenDialogs() const noexcept
+    {
+      return _openDialogs;
+    }
+
+    /// @brief Adds a dialog to the open dialogs as it opens, or removes it as it closes.
+    void AddOpenDialog(HTMLDialogElement &dialog) noexcept;
+
+    void RemoveOpenDialog(HTMLDialogElement &dialog) noexcept;
+
+    /// @brief Closes what a press and release outside it light dismisses: the auto and hint popovers it
+    /// wasn't in or on an invoker of, and the topmost open dialog if its `closedby` is `any`. Run as @p event
+    /// (a trusted `pointerdown` or `pointerup`) is about to be dispatched at @p target.
+    /// @see https://html.spec.whatwg.org/#light-dismiss-activities
+    void HandleLightDismiss(const PointerEvent &event, Node &target) noexcept;
+
+    /// @brief The showing popovers opened as auto popovers, in top layer order.
+    /// @see https://html.spec.whatwg.org/#showing-auto-popover-list
+    KRYS_NODISCARD List<Ref<HTMLElement>> ShowingAutoPopoverList() const noexcept;
+
+    /// @brief The showing popovers opened as hint popovers, in top layer order.
+    /// @see https://html.spec.whatwg.org/multipage/popover.html#showing-hint-popover-list
+    KRYS_NODISCARD List<Ref<HTMLElement>> ShowingHintPopoverList() const noexcept;
+
+    /// @brief The last showing hint popover, else the last showing auto popover, if any.
+    /// @see https://html.spec.whatwg.org/#topmost-auto-popover
+    KRYS_NODISCARD HTMLElement *TopmostAutoOrHintPopover() const noexcept;
+
+    /// @brief Hides the showing hint popovers above @p endpoint (all of them if it isn't one), then the
+    /// showing auto popovers above it (or above the hint stack parent if it's a hint popover).
+    /// @see https://html.spec.whatwg.org/#hide-all-popovers-until
+    void HideAllPopoversUntil(HTMLElement *endpoint, html::FocusPreviousElement focusPreviousElement,
+                              html::FireEvents fireEvents) noexcept;
+
+    /// @brief Hides the showing popovers of @p stackType (`Auto` or `Hint`) above @p endpoint, newest first,
+    /// or all of them if it isn't one.
+    /// @see https://html.spec.whatwg.org/multipage/popover.html#hide-popover-stack-until
+    void HidePopoverStackUntil(HTMLElement *endpoint, html::PopoverState stackType,
+                               html::FocusPreviousElement focusPreviousElement,
+                               html::FireEvents fireEvents) noexcept;
+
+    /// @brief The popover a press on @p node is in, or on an invoker of, if it's a showing auto or hint
+    /// popover; the higher in the stacks of the two.
+    /// @see https://html.spec.whatwg.org/multipage/popover.html#topmost-clicked-popover
+    KRYS_NODISCARD RefPtr<HTMLElement> TopmostClickedPopover(Node &node) const noexcept;
+
+    /// @brief The showing auto popover the first showing hint popover opened from, if any.
+    /// @see https://html.spec.whatwg.org/multipage/popover.html#hint-stack-parent
+    KRYS_NODISCARD HTMLElement *HintStackParent() const noexcept;
+
+    /// @brief Sets it.
+    void SetHintStackParent(HTMLElement *element) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/popover.html#hiding-popover-nesting-count
+    KRYS_NODISCARD uint32 HidingPopoverNestingCount() const noexcept
+    {
+      return _hidingPopoverNestingCount;
+    }
+
+    /// @brief Counts the popovers being hidden.
+    void IncrementHidingPopoverNestingCount() noexcept
+    {
+      ++_hidingPopoverNestingCount;
+    }
+
+    void DecrementHidingPopoverNestingCount() noexcept
+    {
+      krys_debug_assert(_hidingPopoverNestingCount);
+      --_hidingPopoverNestingCount;
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/popover.html#showing-popover
+    KRYS_NODISCARD bool IsShowingPopover() const noexcept
+    {
+      return _isShowingPopover;
+    }
+
+    /// @brief Sets it.
+    void SetIsShowingPopover(bool value) noexcept
+    {
+      _isShowingPopover = value;
+    }
+
+    /// @brief Whether the style sheets that block rendering have loaded (or are being ignored).
+    KRYS_NODISCARD bool HaveStylesheetsLoaded() const noexcept;
+
+    /// @brief Sets whether the fragment is scrolled to once the pending style sheets have loaded.
+    void SetGotoAnchorNeededAfterStylesheetsLoad(bool value) noexcept
+    {
+      _gotoAnchorNeededAfterStylesheetsLoad = value;
+    }
+
+    /// @brief Run when the last pending style sheet has loaded: scrolls to the fragment if that waited for
+    /// it.
+    void DidRemoveAllPendingStylesheet() noexcept;
+
+    /// @brief Whether the document is its frame's (its navigable's active document).
+    /// @see https://html.spec.whatwg.org/multipage/document-sequences.html#fully-active
+    KRYS_NODISCARD bool IsFullyActive() const noexcept;
+
+    /// @brief The same, if it's been made.
+    KRYS_NODISCARD HighlightRegistry *HighlightRegistryIfExists() const noexcept;
+
+    /// @brief The highlights of the target text, which `::target-text` styles: the host marks it, as there
+    /// are no text directives.
+    KRYS_NODISCARD HighlightRegistry &FragmentHighlightRegistry() noexcept;
+
+    /// @brief The same, if it's been made.
+    KRYS_NODISCARD HighlightRegistry *FragmentHighlightRegistryIfExists() const noexcept;
+
+    /// @brief Whether any highlight is registered, so text may need painting with highlights.
+    KRYS_NODISCARD bool HasHighlight() const noexcept;
+
+    /// @brief Works out where each highlight range's painting starts and ends, repainting what moved; run at
+    /// each rendering update.
+    void UpdateHighlightPositions() noexcept;
+
+    /// @brief Run when the parser stops parsing the document: its frame's loader scrolls to the fragment.
+    void FinishedParsing() noexcept;
+
+    /// @brief Whether the latest focus change the user made was by clicking.
+    KRYS_NODISCARD bool WasLastFocusByClick() const noexcept
+    {
+      return _latestFocusTrigger == html::FocusTrigger::Click;
+    }
+
+    /// @brief The style of the initial containing block, which the document element inherits from.
+    /// @note This may end up differing from the used style of the initial containing block due to
+    /// adjustments.
+    // FIXME: Created on first use if the document hasn't resolved its style (style resolution keeps it up to
+    // date), as resolvers are used outside style resolution.
+    KRYS_NODISCARD const RenderStyle *InitialContainingBlockStyle() const noexcept;
+
+    /// @brief The used style of the initial containing block: its computed style, with the writing mode and
+    /// direction propagated from the document element or `<body>`.
+    // FIXME: The style of the render view.
+    KRYS_NODISCARD const RenderStyle &RenderViewStyle() const noexcept;
+
+    /// @brief Resolves the styles of the elements that need resolving and applies them.
+    void ResolveStyle(ResolveStyleType type = ResolveStyleType::Normal) noexcept;
+
+    /// @brief Resolves style if anything needs resolving.
+    /// @return Whether style was resolved.
+    bool UpdateStyleIfNeeded() noexcept;
+
+    /// @brief Whether an element's style, or the style sheets, need updating.
+    KRYS_NODISCARD bool NeedsStyleRecalc() const noexcept;
+
+    /// @brief Whether style needs updating, and isn't being updated now.
+    KRYS_NODISCARD bool HasPendingStyleRecalc() const noexcept;
+
+    /// @brief Whether a full style rebuild is scheduled.
+    KRYS_NODISCARD bool HasPendingFullStyleRebuild() const noexcept;
+
+    /// @brief Schedules a style update that resolves every element's style again.
+    void ScheduleFullStyleRebuild() noexcept;
+
+    /// @brief Schedules a style update (on a timer with no delay), and a rendering update to paint it.
+    void ScheduleStyleRecalc() noexcept;
+
+    /// @brief Cancels the scheduled style update, once nothing needs restyling.
+    void UnscheduleStyleRecalc() noexcept;
+
+    /// @brief Whether style is being resolved.
+    KRYS_NODISCARD bool InStyleRecalc() const noexcept
+    {
+      return _inStyleRecalc;
+    }
+
+    /// @brief Records an element whose user agent shadow tree is to be updated before style is next resolved;
+    /// forgets it; or checks for it.
+    void AddElementWithPendingUserAgentShadowTreeUpdate(Element &element) noexcept;
+
+    void RemoveElementWithPendingUserAgentShadowTreeUpdate(Element &element) noexcept;
+
+    KRYS_NODISCARD bool HasElementWithPendingUserAgentShadowTreeUpdate(Element &element) const noexcept;
+
+    /// @brief Whether the document is laid out in the middle of a style update, for container queries.
+    KRYS_NODISCARD bool IsInStyleInterleavedLayout() const noexcept
+    {
+      return _isInStyleInterleavedLayout;
+    }
+
+    /// @brief Whether a style update is being applied to the render tree.
+    KRYS_NODISCARD bool InRenderTreeUpdate() const noexcept
+    {
+      return _inRenderTreeUpdate;
+    }
+
+    /// @brief Whether the style tree resolver is running; it sets this.
+    KRYS_NODISCARD bool IsResolvingTreeStyle() const noexcept
+    {
+      return _isResolvingTreeStyle;
+    }
+
+    void SetIsResolvingTreeStyle(bool value) noexcept
+    {
+      _isResolvingTreeStyle = value;
+    }
+
+    /// @brief Whether style is resolved without waiting for the pending style sheets.
+    KRYS_NODISCARD bool IsIgnoringPendingStylesheets() const noexcept
+    {
+      return _ignorePendingStylesheets;
+    }
+
+    /// @brief Records that elements were left unstyled while a sheet was pending, so that ignoring the
+    /// pending sheets restyles the document.
+    void SetHasNodesWithMissingStyle() noexcept
+    {
+      _hasNodesWithMissingStyle = true;
+    }
+
+    KRYS_NODISCARD bool HasNodesWithMissingStyle() const noexcept
+    {
+      return _hasNodesWithMissingStyle;
+    }
+
+    /// @brief The style of @p element (or of one of its pseudo-elements) inheriting from @p parentStyle,
+    /// resolved outside style resolution.
+    KRYS_NODISCARD UniquePtr<RenderStyle> StyleForElementIgnoringPendingStylesheets(
+      Element &element, const RenderStyle *parentStyle,
+      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier = null) noexcept;
 
     /// @brief The document's font selector, which resolves the families its styles name.
     KRYS_NODISCARD css::CSSFontSelector &GetFontSelector() const noexcept;
@@ -1925,10 +2161,6 @@ namespace krys::web
 
     /// @brief Drops the matched declarations cache and resolves every style again.
     void InvalidateMatchedPropertiesCacheAndForceStyleRecalc() noexcept;
-
-    /// @brief The document's default timeline, made on first use.
-    /// @see https://drafts.csswg.org/web-animations-1/#dom-document-timeline
-    KRYS_NODISCARD DocumentTimeline &Timeline() noexcept;
 
     /// @brief The same, if it's been made.
     KRYS_NODISCARD DocumentTimeline *ExistingTimeline() const noexcept;
@@ -1995,11 +2227,6 @@ namespace krys::web
       return _hasPointerRawUpdateListener;
     }
 
-    /// @brief The relevant animations whose effects target elements in the document (outside shadow trees),
-    /// in composite order.
-    /// @see https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
-    KRYS_NODISCARD List<RefPtr<WebAnimation>> GetAnimations() noexcept;
-
     /// @brief The relevant animations whose effects target connected elements of the document for which
     /// @p function is true, in composite order.
     KRYS_NODISCARD List<RefPtr<WebAnimation>>
@@ -2061,18 +2288,8 @@ namespace krys::web
       _textColor = color;
     }
 
-    /// @brief The colour of `-webkit-link`: the `<body link>` colour, or the keyword's.
-    KRYS_NODISCARD web::Color LinkColor(const RenderStyle &style) const noexcept;
-
     /// @brief The colour of `-webkit-activelink`: the `<body alink>` colour, or the keyword's.
     KRYS_NODISCARD web::Color ActiveLinkColor(const RenderStyle &style) const noexcept;
-
-    /// @brief Sets the colours of `<body link>` and `<body alink>`; the `Reset` forms go back to the
-    /// keywords'.
-    void SetLinkColor(const web::Color &color) noexcept
-    {
-      _linkColor = color;
-    }
 
     void SetActiveLinkColor(const web::Color &color) noexcept
     {
@@ -2104,185 +2321,12 @@ namespace krys::web
     /// @brief The base value of a `random()` shared between the elements of the document (`element-shared`).
     KRYS_NODISCARD double LookupCSSRandomBaseValue(const css::calc::RandomCachingKey &key) const noexcept;
 
-#pragma region DocumentOrShadowRoot Mixin (CSSOM) - https://drafts.csswg.org/cssom/#extensions-to-the-document-or-shadow-root-interface
-
-    /// @brief The style sheets of the document, in order.
-    /// @see https://drafts.csswg.org/cssom/#dom-documentorshadowroot-stylesheets
-    KRYS_NODISCARD StyleSheetList &StyleSheets() noexcept;
-
     /// @brief The (cached) query for @p selectorString, as used by `querySelector()`, `matches()` and
     /// `closest()`.
     /// @return A `SyntaxError` if @p selectorString isn't a valid selector list.
     /// @see https://dom.spec.whatwg.org/#scope-match-a-selectors-string (steps 1 and 2)
     KRYS_NODISCARD ExceptionOr<dom::SelectorQuery &>
       SelectorQueryForString(DOMStringView selectorString) const noexcept;
-
-#pragma endregion
-
-#pragma region GlobalEventHandlers, DocumentAndElementEventHandlers - https://html.spec.whatwg.org/multipage/webappapis.html#event-handler-attributes
-
-    KRYS_GLOBAL_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
-    KRYS_DOCUMENT_AND_ELEMENT_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
-
-#pragma endregion
-
-#pragma region Media queries - https://drafts.csswg.org/cssom-view/#the-mediaquerylist-interface
-
-    /// @brief Evaluates the document's `MediaQueryList`s and dispatches their `change` events.
-    KRYS_NODISCARD css::MediaQueryMatcher &GetMediaQueryMatcher() noexcept;
-
-    /// @brief Re-evaluates the document's `MediaQueryList`s and fires `change` at each one whose result
-    /// changed. The host calls this after changing the media environment.
-    /// @see https://drafts.csswg.org/cssom-view/#evaluate-media-queries-and-report-changes
-    void EvaluateMediaQueriesAndReportChanges() noexcept;
-
-#pragma endregion
-
-#pragma endregion
-
-#pragma region Mode - https://dom.spec.whatwg.org/#concept-document-mode
-
-    /// @see https://dom.spec.whatwg.org/#concept-document-quirks
-    KRYS_NODISCARD bool InQuirksMode() const noexcept
-    {
-      return _quirksMode == dom::QuirksMode::Quirks;
-    }
-
-    /// @see https://dom.spec.whatwg.org/#concept-document-limited-quirks
-    KRYS_NODISCARD bool InLimitedQuirksMode() const noexcept
-    {
-      return _quirksMode == dom::QuirksMode::LimitedQuirks;
-    }
-
-    /// @see https://dom.spec.whatwg.org/#concept-document-no-quirks
-    KRYS_NODISCARD bool InNoQuirksMode() const noexcept
-    {
-      return _quirksMode == dom::QuirksMode::NoQuirks;
-    }
-
-#pragma endregion
-
-#pragma region ParentNode Mixin - https://dom.spec.whatwg.org/#parentnode
-
-    /// @brief Returns the child elements.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-children
-    KRYS_NODISCARD Ref<HTMLCollection> Children() noexcept;
-
-    /// @brief Returns the first child that is an element; otherwise null.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
-    KRYS_NODISCARD RefPtr<const Element> FirstElementChild() const noexcept;
-
-    /// @brief Returns the first child that is an element; otherwise null.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
-    KRYS_NODISCARD RefPtr<Element> FirstElementChild() noexcept;
-
-    /// @brief Returns the last child that is an element; otherwise null.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
-    KRYS_NODISCARD RefPtr<const Element> LastElementChild() const noexcept;
-
-    /// @brief Returns the last child that is an element; otherwise null.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
-    KRYS_NODISCARD RefPtr<Element> LastElementChild() noexcept;
-
-    /// @brief Returns the number of child elements.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
-    KRYS_NODISCARD size_t ChildElementCount() const noexcept;
-
-    /// @brief Inserts `nodes` before the first child of `this`, while replacing strings in `nodes` with
-    /// equivalent Text nodes.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-prepend
-    /// @throws HierarchyRequestError if the constraints of the node tree are violated.
-    ExceptionOr<void> Prepend(const List<dom::NodeOrString> &nodes) noexcept;
-
-    /// @brief Inserts `nodes` after the last child of `this`, while replacing strings in `nodes` with
-    /// equivalent Text nodes.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-append
-    /// @throws HierarchyRequestError if the constraints of the node tree are violated.
-    ExceptionOr<void> Append(const List<dom::NodeOrString> &nodes) noexcept;
-
-    /// @brief Replace all children of `this` with `nodes`, while replacing strings in `nodes` with equivalent
-    /// Text nodes.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
-    /// @throws HierarchyRequestError if the constraints of the node tree are violated.
-    ExceptionOr<void> ReplaceChildren(const List<dom::NodeOrString> &nodes) noexcept;
-
-    /// @brief Moves, without first removing, `movedNode` into `this` after `child` if `child` is non-null;
-    /// otherwise after the last child of node. This method preserves state associated with `movedNode`.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-movebefore
-    /// @throws HierarchyRequestError if the constraints of the node tree are violated, or the state
-    /// associated with the moved node cannot be preserved.
-    ExceptionOr<void> MoveBefore(Node &node, Node *child) noexcept;
-
-    /// @brief Returns the first element that is a descendant of `this` that matches `selectors`.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-queryselector
-    KRYS_NODISCARD ExceptionOr<RefPtr<Element>> QuerySelector(DOMStringView selectors) noexcept;
-
-    /// @brief Returns all element descendants of `this` that match `selectors`.
-    /// @see https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
-    KRYS_NODISCARD ExceptionOr<Ref<NodeList>> QuerySelectorAll(DOMStringView selectors) noexcept;
-
-#pragma endregion
-
-#pragma region NonElementParentNode Mixin - https://dom.spec.whatwg.org/#interface-nonelementparentnode
-
-    /// @brief Returns the first element within node’s descendants whose ID is `elementId`.
-    /// @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
-    RefPtr<Element> GetElementById(DOMStringView elementId) noexcept;
-
-    /// @brief Returns the first element within node’s descendants whose ID is `elementId`.
-    /// @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
-    RefPtr<const Element> GetElementById(DOMStringView elementId) const noexcept;
-
-#pragma endregion
-
-#pragma region XML Declaration
-
-    /// @brief The XML declaration's encoding, version and standalone value (and whether it gave one), and
-    /// whether there was a declaration.
-    KRYS_NODISCARD const DOMString &XMLEncoding() const noexcept
-    {
-      return _xmlEncoding;
-    }
-
-    KRYS_NODISCARD const DOMString &XMLVersion() const noexcept
-    {
-      return _xmlVersion;
-    }
-
-    KRYS_NODISCARD bool XMLStandalone() const noexcept
-    {
-      return _xmlStandalone == StandaloneStatus::Standalone;
-    }
-
-    KRYS_NODISCARD StandaloneStatus XMLStandaloneStatus() const noexcept
-    {
-      return _xmlStandalone;
-    }
-
-    KRYS_NODISCARD bool HasXMLDeclaration() const noexcept
-    {
-      return _hasXMLDeclaration;
-    }
-
-    /// @brief Only to be set from the XML parser.
-    void SetXMLEncoding(DOMString encoding) noexcept
-    {
-      _xmlEncoding = krys::move(encoding);
-    }
-
-    ExceptionOr<void> SetXMLVersion(DOMString version) noexcept;
-
-    void SetXMLStandalone(bool standalone) noexcept
-    {
-      _xmlStandalone = standalone ? StandaloneStatus::Standalone : StandaloneStatus::NotStandalone;
-    }
-
-    void SetHasXMLDeclaration(bool hasXMLDeclaration) noexcept
-    {
-      _hasXMLDeclaration = hasXMLDeclaration;
-    }
-
-#pragma endregion
 
   protected:
     /// @brief With nodes still referring to it, the document stops retaining its nodes (the elements it
@@ -2322,9 +2366,9 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/webappapis.html#concept-n-noscript
     KRYS_NODISCARD static bool IsScriptingDisabled() noexcept
     {
-      // SPEC-VIOLATION(HTML, DOM): We don't have global objects or JavaScript so we'll always return true
-      // here. A document is scripting-disabled if the document does not have a browsing context.
-
+      // Scripting is disabled for a node if it's disabled for the node's relevant settings object, or the
+      // node document's browsing context is null. It's only enabled for a settings object when the user agent
+      // supports scripting, which Krystal.Web doesn't, so it's disabled for every node.
       return true;
     }
 
@@ -2341,9 +2385,10 @@ namespace krys::web
       return _documentFlags.contains(dom::DocumentFlag::IsXMLDocument);
     }
 
+    /// @brief Whether the document is an XML document with the XHTML content type.
     KRYS_NODISCARD bool IsXHTMLDocument() const noexcept
     {
-      return _documentFlags.contains(dom::DocumentFlag::IsXHTMLDocument);
+      return _contentType == u8"application/xhtml+xml";
     }
 
     KRYS_NODISCARD bool IsSVGDocument() const noexcept
@@ -2355,10 +2400,6 @@ namespace krys::web
     {
       return _documentFlags.contains(dom::DocumentFlag::IsImageDocument);
     }
-
-#pragma endregion
-
-#pragma region Document Flags
 
 #pragma endregion
 

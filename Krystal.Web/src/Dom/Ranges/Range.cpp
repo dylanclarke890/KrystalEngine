@@ -1,53 +1,54 @@
 ﻿#include "Krystal.Web/Dom/Ranges/Range.hpp"
 #include "Krystal.Core/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Web/Css/Geometry/DOMRectList.hpp"
-#include "Krystal.Web/Dom/Algorithms/Iterators/SubtreeRanges.hpp"
-#include "Krystal.Web/Dom/Algorithms/LiveRangeUpdater.hpp"
-#include "Krystal.Web/Dom/Algorithms/MutationAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/NodeAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
-#include "Krystal.Web/Dom/Internals/ElementFactory.hpp"
+#include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/NodeAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/CharacterData.hpp"
 #include "Krystal.Web/Dom/Nodes/Comment.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentType.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/Dom/Nodes/ElementFactory.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Dom/Nodes/ProcessingInstruction.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
+#include "Krystal.Web/Dom/Ranges/LiveRangeUpdater.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
-#include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLHtmlElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
+#include "Krystal.Web/SelectionApi/Selection.hpp"
 
 namespace krys::web::dom
 {
   Range::~Range() noexcept
   {
     // The selection holds a reference to its range, so a range is only destroyed once the selection lets go.
-    krys_debug_assert(!_isAssociatedWithSelection);
+    krys_debug_assert(!_associatedSelection);
     LiveRangeUpdater::Destroyed(*this);
   }
 
-  void Range::UpdateAssociatedSelection() noexcept
+  void Range::UpdateAssociatedSelection(const BoundaryPoint &oldStart, const BoundaryPoint &oldEnd) noexcept
   {
-    if (_isAssociatedWithSelection)
+    if (_associatedSelection && (_start != oldStart || _end != oldEnd))
     {
-      _start.Container->NodeDocument().Selection().UpdateFromAssociatedLiveRange();
+      _associatedSelection->BoundaryPointsWereSet(oldStart, oldEnd);
     }
   }
-
-#pragma region Range
 
   Range::Range(BoundaryPoint start, BoundaryPoint end) noexcept
       : AbstractRange(krys::move(start), krys::move(end))
   {
     LiveRangeUpdater::Created(*this);
   }
+
+#pragma region Range
 
   Node *Range::CommonAncestorContainer() const noexcept
   {
@@ -56,8 +57,8 @@ namespace krys::web::dom
     // 2. While container is not an inclusive ancestor of range's end node: set container to container's
     //    parent.
     // 3. Return container.
-    krys_debug_assert(TreeQueries::SameRoot(*_start.Container, *_end.Container));
-    return TreeQueries::CommonAncestor(*_start.Container, *_end.Container);
+    krys_debug_assert(TreeTraversal::SameRoot(*_start.Container, *_end.Container));
+    return TreeTraversal::CommonAncestor(*_start.Container, *_end.Container);
   }
 
   ExceptionOr<void> Range::SetStart(Node &node, uint64 offset) noexcept
@@ -148,6 +149,8 @@ namespace krys::web::dom
 
   void Range::Collapse(bool toStart) noexcept
   {
+    auto oldStart = _start;
+    auto oldEnd = _end;
     // If toStart is true, set end to start; otherwise set start to end.
     if (toStart)
     {
@@ -157,7 +160,7 @@ namespace krys::web::dom
     {
       _start = _end;
     }
-    UpdateAssociatedSelection();
+    UpdateAssociatedSelection(oldStart, oldEnd);
   }
 
   ExceptionOr<void> Range::SelectNode(Node &node) noexcept
@@ -224,7 +227,7 @@ namespace krys::web::dom
     }
 
     // 2. If this's root is not sourceRange's root, then throw a "WrongDocumentError" DOMException.
-    if (!TreeQueries::SameRoot(*_start.Container, *other._start.Container))
+    if (!TreeTraversal::SameRoot(*_start.Container, *other._start.Container))
     {
       return Exception(ExceptionCode::WrongDocumentError);
     }
@@ -296,7 +299,7 @@ namespace krys::web::dom
       if (IsContained(*current))
       {
         nodesToRemove.emplace_back(ShareRef(*current));
-        current = TreeQueries::NextSkippingChildren(*current, root);
+        current = TreeTraversal::NextSkippingChildren(*current, root);
       }
       else
       {
@@ -403,9 +406,12 @@ namespace krys::web::dom
     {
       if (auto *characterData = DynamicDowncast<CharacterData>(originalStartNode))
       {
-        // 4a.-4d. Clone it with the data from originalStartOffset to originalEndOffset, append the clone to
-        //         fragment, and replace that data of originalStartNode with the empty string.
-        // 4e. Return fragment.
+        // 4a. Let clone be the result of cloning part of a CharacterData node given originalStartNode,
+        //     originalStartOffset, and originalEndOffset - originalStartOffset.
+        // 4b. Append clone to fragment.
+        // 4c. Replace data of originalStartNode with originalStartOffset, originalEndOffset -
+        //     originalStartOffset, and the empty string.
+        // 4d. Return fragment.
         auto cloneResult =
           CloneCharacterDataContents(*fragment, *originalStartNode, originalStartOffset,
                                      originalEndOffset - originalStartOffset, DeleteClonedContent::Yes);
@@ -421,7 +427,7 @@ namespace krys::web::dom
 
     // 5. Let commonAncestor be the result of getting the common ancestor of range.
     Ref<Node> commonAncestorRef =
-      ShareRef(*TreeQueries::CommonAncestor(*originalStartNode, *originalEndNode));
+      ShareRef(*TreeTraversal::CommonAncestor(*originalStartNode, *originalEndNode));
     auto *commonAncestor = commonAncestorRef.get();
 
     // 6. Let firstPartiallyContainedChild be null.
@@ -483,8 +489,11 @@ namespace krys::web::dom
     // 16. If firstPartiallyContainedChild is a CharacterData node:
     if (Is<CharacterData>(firstPartiallyContainedChild.get()))
     {
-      // 16a.-16d. Clone originalStartNode with its data from originalStartOffset to its end, append the clone
-      //           to fragment, and replace that data of originalStartNode with the empty string.
+      // 16a. Let clone be the result of cloning part of a CharacterData node given originalStartNode,
+      //      originalStartOffset, and originalStartNode's length - originalStartOffset.
+      // 16b. Append clone to fragment.
+      // 16c. Replace data of originalStartNode with originalStartOffset, originalStartNode's length -
+      //      originalStartOffset, and the empty string.
       auto length = TreeQueries::Length(*originalStartNode) - originalStartOffset;
       auto cloneResult = CloneCharacterDataContents(*fragment, *originalStartNode, originalStartOffset,
                                                     length, DeleteClonedContent::Yes);
@@ -509,7 +518,7 @@ namespace krys::web::dom
         return appendResult.ReleaseException();
       }
 
-      // 17c. Let subrange be a new live range whose start is (originalStartNode, originalStartOffset) and
+      // 17c. Let subrange be a new Range object whose start is (originalStartNode, originalStartOffset) and
       //      whose end is (firstPartiallyContainedChild, firstPartiallyContainedChild's length).
       auto subrange = CreateRef<Range>(BoundaryPoint {ShareRef(*originalStartNode), originalStartOffset},
                                        BoundaryPoint {ShareRef(*firstPartiallyContainedChild),
@@ -543,8 +552,10 @@ namespace krys::web::dom
     // 19. If lastPartiallyContainedChild is a CharacterData node:
     if (Is<CharacterData>(lastPartiallyContainedChild.get()))
     {
-      // 19a.-19d. Clone originalEndNode with its data up to originalEndOffset, append the clone to fragment,
-      //           and replace that data of originalEndNode with the empty string.
+      // 19a. Let clone be the result of cloning part of a CharacterData node given originalEndNode, 0, and
+      //      originalEndOffset.
+      // 19b. Append clone to fragment.
+      // 19c. Replace data of originalEndNode with 0, originalEndOffset, and the empty string.
       auto cloneResult = CloneCharacterDataContents(*fragment, *originalEndNode, 0uz, originalEndOffset,
                                                     DeleteClonedContent::Yes);
       if (cloneResult.HasException())
@@ -568,7 +579,7 @@ namespace krys::web::dom
         return appendResult.ReleaseException();
       }
 
-      // 20c. Let subrange be a new live range whose start is (lastPartiallyContainedChild, 0) and whose end
+      // 20c. Let subrange be a new Range object whose start is (lastPartiallyContainedChild, 0) and whose end
       //      is (originalEndNode, originalEndOffset).
       auto subrange = CreateRef<Range>(BoundaryPoint {ShareRef(*lastPartiallyContainedChild), 0uz},
                                        BoundaryPoint {ShareRef(*originalEndNode), originalEndOffset});
@@ -616,9 +627,10 @@ namespace krys::web::dom
     {
       if (auto *characterData = DynamicDowncast<CharacterData>(originalStartNode))
       {
-        // 4a.-4c. Clone it with the data from originalStartOffset to originalEndOffset, and append the clone
-        //         to fragment.
-        // 4d. Return fragment.
+        // 4a. Let clone be the result of cloning part of a CharacterData node given originalStartNode,
+        //     originalStartOffset, and originalEndOffset - originalStartOffset.
+        // 4b. Append clone to fragment.
+        // 4c. Return fragment.
         auto clone =
           CloneCharacterDataContents(*fragment, *originalStartNode, originalStartOffset,
                                      originalEndOffset - originalStartOffset, DeleteClonedContent::No);
@@ -633,14 +645,13 @@ namespace krys::web::dom
     }
 
     // 5. Let commonAncestor be the result of getting the common ancestor of range.
-    auto *commonAncestor = TreeQueries::CommonAncestor(*originalStartNode, *originalEndNode);
+    auto *commonAncestor = TreeTraversal::CommonAncestor(*originalStartNode, *originalEndNode);
     // 6.-7. Let firstPartiallyContainedChild be the first child of commonAncestor that is partially contained
     //       in range, if originalStartNode is not an inclusive ancestor of originalEndNode; otherwise null.
     auto *firstPartiallyContainedChild =
       FirstPartiallyContainedChild(*commonAncestor, *originalStartNode, *originalEndNode);
     // 8.-9. Let lastPartiallyContainedChild be the last child of commonAncestor that is partially contained
-    // in
-    //       range, if originalEndNode is not an inclusive ancestor of originalStartNode; otherwise null.
+    //       in range, if originalEndNode is not an inclusive ancestor of originalStartNode; otherwise null.
     auto *lastPartiallyContainedChild =
       LastPartiallyContainedChild(*commonAncestor, *originalStartNode, *originalEndNode);
 
@@ -653,8 +664,10 @@ namespace krys::web::dom
       return containedChildren.ReleaseException();
     }
 
-    // 12. If firstPartiallyContainedChild is a CharacterData node: clone originalStartNode with its data from
-    //     originalStartOffset to its end, and append the clone to fragment.
+    // 12. If firstPartiallyContainedChild is a CharacterData node:
+    // 12a. Let clone be the result of cloning part of a CharacterData node given originalStartNode,
+    //      originalStartOffset, and originalStartNode's length - originalStartOffset.
+    // 12b. Append clone to fragment.
     if (Is<CharacterData>(firstPartiallyContainedChild))
     {
       auto length = TreeQueries::Length(*originalStartNode) - originalStartOffset;
@@ -714,8 +727,10 @@ namespace krys::web::dom
       }
     }
 
-    // 15. If lastPartiallyContainedChild is a CharacterData node: clone originalEndNode with its data up to
-    //     originalEndOffset, and append the clone to fragment.
+    // 15. If lastPartiallyContainedChild is a CharacterData node:
+    // 15a. Let clone be the result of cloning part of a CharacterData node given originalEndNode, 0, and
+    //      originalEndOffset.
+    // 15b. Append clone to fragment.
     if (Is<CharacterData>(lastPartiallyContainedChild))
     {
       auto clone = CloneCharacterDataContents(*fragment, *originalEndNode, 0uz, originalEndOffset,
@@ -785,7 +800,7 @@ namespace krys::web::dom
     else
     {
       referenceNode =
-        ShareRefPtr(TreeQueries::ChildAt(Downcast<ContainerNode>(*_start.Container), _start.Offset));
+        ShareRefPtr(TreeTraversal::ChildAt(Downcast<ContainerNode>(*_start.Container), _start.Offset));
     }
 
     // 5. Let parent be range's start node if referenceNode is null; otherwise referenceNode's parent.
@@ -916,7 +931,7 @@ namespace krys::web::dom
 
   Ref<Range> Range::CloneRange() const noexcept
   {
-    // Return a new live range with the same start and end as this.
+    // Return a new Range object with the same start and end as this.
     auto start = BoundaryPoint {ShareRef(*StartContainer()), StartOffset()};
     auto end = BoundaryPoint {ShareRef(*EndContainer()), EndOffset()};
     return CreateRef<Range>(start, end);
@@ -925,7 +940,7 @@ namespace krys::web::dom
   ExceptionOr<bool> Range::IsPointInRange(Node &node, uint64 offset) const noexcept
   {
     // 1. If node's root is not this's root, then return false.
-    if (!TreeQueries::SameRoot(node, *_start.Container))
+    if (!TreeTraversal::SameRoot(node, *_start.Container))
     {
       return false;
     }
@@ -957,7 +972,7 @@ namespace krys::web::dom
   ExceptionOr<std::strong_ordering> Range::ComparePoint(Node &node, uint64 offset) const noexcept
   {
     // 1. If node's root is not this's root, then throw a "WrongDocumentError" DOMException.
-    if (!TreeQueries::SameRoot(node, *_start.Container))
+    if (!TreeTraversal::SameRoot(node, *_start.Container))
     {
       return ExceptionCode::WrongDocumentError;
     }
@@ -994,7 +1009,7 @@ namespace krys::web::dom
   bool Range::IntersectsNode(const Node &node) const noexcept
   {
     // 1. If node's root is not this's root, then return false.
-    if (!TreeQueries::SameRoot(node, *_start.Container))
+    if (!TreeTraversal::SameRoot(node, *_start.Container))
     {
       return false;
     }
@@ -1087,7 +1102,22 @@ namespace krys::web::dom
 
 #pragma endregion
 
-#pragma region Range (DOM Parsing)
+#pragma region Range (CSSOM View extensions)
+
+  Ref<DOMRectList> Range::GetClientRects() const noexcept
+  {
+    (void)_start.Container->NodeDocument().UpdateLayout();
+    return DOMRectList::Create(RenderObject::ClientBorderAndTextRects(CreateSimpleRange(*this)));
+  }
+
+  Ref<DOMRect> Range::GetBoundingClientRect() const noexcept
+  {
+    return BoundingClientRect(CreateSimpleRange(*this));
+  }
+
+#pragma endregion
+
+#pragma region Range (HTML extensions)
 
   // https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-range-createcontextualfragment
   ExceptionOr<Ref<DocumentFragment>> Range::CreateContextualFragment(DOMStringView markup) const noexcept
@@ -1129,21 +1159,6 @@ namespace krys::web::dom
 
 #pragma endregion
 
-#pragma region Range Extensions (CSSOM View)
-
-  Ref<DOMRectList> Range::GetClientRects() const noexcept
-  {
-    (void)_start.Container->NodeDocument().UpdateLayout();
-    return DOMRectList::Create(RenderObject::ClientBorderAndTextRects(CreateSimpleRange(*this)));
-  }
-
-  Ref<DOMRect> Range::GetBoundingClientRect() const noexcept
-  {
-    return BoundingClientRect(CreateSimpleRange(*this));
-  }
-
-#pragma endregion
-
   Ref<DOMRect> Range::BoundingClientRect(const SimpleRange &range) noexcept
   {
     (void)range.Start.GetDocument().UpdateLayout();
@@ -1172,12 +1187,14 @@ namespace krys::web::dom
       LiveRangeUpdater::RootChanged(_start.Container->NodeDocument(), node.NodeDocument(), *this);
     }
 
+    auto oldStart = _start;
+    auto oldEnd = _end;
     // 3. Let boundaryPoint be the boundary point (node, offset).
     BoundaryPoint boundaryPoint {ShareRef(node), offset};
 
     // 4a. If range's root is not node's root or boundaryPoint is after range's end, then set range's end to
     //     boundaryPoint.
-    if (!TreeQueries::SameRoot(node, *_start.Container)
+    if (!TreeTraversal::SameRoot(node, *_start.Container)
         || boundaryPoint.ComparePositionTo(_end) == std::strong_ordering::greater)
     {
       _end = boundaryPoint;
@@ -1185,7 +1202,7 @@ namespace krys::web::dom
 
     // 4b. Set range's start to boundaryPoint.
     _start = krys::move(boundaryPoint);
-    UpdateAssociatedSelection();
+    UpdateAssociatedSelection(oldStart, oldEnd);
     return {};
   }
 
@@ -1210,12 +1227,14 @@ namespace krys::web::dom
       LiveRangeUpdater::RootChanged(_start.Container->NodeDocument(), node.NodeDocument(), *this);
     }
 
+    auto oldStart = _start;
+    auto oldEnd = _end;
     // 3. Let boundaryPoint be the boundary point (node, offset).
     BoundaryPoint boundaryPoint {ShareRef(node), offset};
 
     // 4a. If range's root is not node's root or boundaryPoint is before range's start, then set range's start
     //     to boundaryPoint.
-    if (!TreeQueries::SameRoot(node, *_start.Container)
+    if (!TreeTraversal::SameRoot(node, *_start.Container)
         || boundaryPoint.ComparePositionTo(_start) == std::strong_ordering::less)
     {
       _start = boundaryPoint;
@@ -1223,7 +1242,7 @@ namespace krys::web::dom
 
     // 4b. Set range's end to boundaryPoint.
     _end = krys::move(boundaryPoint);
-    UpdateAssociatedSelection();
+    UpdateAssociatedSelection(oldStart, oldEnd);
     return {};
   }
 
@@ -1315,6 +1334,7 @@ namespace krys::web::dom
   {
     CharacterData &characterData = Downcast<CharacterData>(container);
 
+    // 1. Let clone be a clone of node.
     auto cloneResult = NodeAlgorithms::CloneNode(characterData);
     if (cloneResult.HasException())
     {
@@ -1327,6 +1347,10 @@ namespace krys::web::dom
       return data.ReleaseException();
     }
 
+    // 2. Set clone's data to the result of substringing data of node with offset and count.
+    // 3. If clone is a ProcessingInstruction node, then update attributes from data given clone.
+    // (Setting the data replaces it, which updates a ProcessingInstruction's attributes.)
+    // 4. Return clone.
     auto characterDataClone = Downcast<CharacterData>(cloneResult.Value().get());
     if (auto setDataResult = characterDataClone->Data(data.ReleaseValue()); setDataResult.HasException())
     {

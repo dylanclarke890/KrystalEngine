@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLHeadingElement.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/MicroParsers/Numbers.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -11,6 +11,20 @@ namespace krys::web
       : HTMLElement(document, html::HTMLElementInterface::Heading)
   {
   }
+
+#pragma region HTMLHeadingElement (Obsolete methods)
+
+  DOMString HTMLHeadingElement::Align() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"align").value_or(u8"");
+  }
+
+  void HTMLHeadingElement::Align(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"align", krys::move(value));
+  }
+
+#pragma endregion
 
   uint32 HTMLHeadingElement::ComputedHeadingLevel() const noexcept
   {
@@ -24,13 +38,13 @@ namespace krys::web
     uint64 level = 0;
     switch (TagQualifiedName().TagName())
     {
-      case html::TagName::h1: level = 1; break;
-      case html::TagName::h2: level = 2; break;
-      case html::TagName::h3: level = 3; break;
-      case html::TagName::h4: level = 4; break;
-      case html::TagName::h5: level = 5; break;
-      case html::TagName::h6: level = 6; break;
-      default:                break;
+      case TagName::h1: level = 1; break;
+      case TagName::h2: level = 2; break;
+      case TagName::h3: level = 3; break;
+      case TagName::h4: level = 4; break;
+      case TagName::h5: level = 5; break;
+      case TagName::h6: level = 6; break;
+      default:          break;
     }
 
     // 8. Assert: level is not 0.
@@ -91,24 +105,10 @@ namespace krys::web
       // 3e. If inclusiveAncestor's parent is a shadow root, then set inclusiveAncestor to that shadow root's
       //     host and continue.
       // 3f. Set inclusiveAncestor to inclusiveAncestor's parent element.
-      inclusiveAncestor = dom::TreeQueries::ParentOrShadowHostElement(*inclusiveAncestor);
+      inclusiveAncestor = dom::TreeTraversal::ParentOrShadowHostElement(*inclusiveAncestor);
     }
 
     // 4. Return offset.
     return offset;
   }
-
-#pragma region HTMLHeadingElement Obsolete members
-
-  DOMString HTMLHeadingElement::Align() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"align").value_or(u8"");
-  }
-
-  void HTMLHeadingElement::Align(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"align", krys::move(value));
-  }
-
-#pragma endregion
 }

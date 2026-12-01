@@ -29,11 +29,12 @@
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Ranges/SimpleRange.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/EditingStyle.hpp"
 #include "Krystal.Web/Editing/Markup/HTMLInterchange.hpp"
@@ -55,6 +56,7 @@ namespace krys::web
   using css::PropertyId;
   using css::ValueId;
   using dom::TreeQueries;
+  using dom::TreeTraversal;
 
   namespace
   {
@@ -82,7 +84,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsSpanWithoutAttributesOrUnstyledStyleSpan(const Element &element) noexcept
     {
-      return IsHTMLElementOfType(&element, html::TagName::span)
+      return IsHTMLElementOfType(&element, TagName::span)
              && HasNoAttributeOrOnlyStyleAttribute(Downcast<StyledElement>(element),
                                                    StyleAttributeShouldBeEmpty);
     }
@@ -145,7 +147,7 @@ namespace krys::web
         return true;
       }
 
-      RefPtr<web::Node> sibling = ShareRefPtr(TreeQueries::NextSkippingChildren(node));
+      RefPtr<web::Node> sibling = ShareRefPtr(TreeTraversal::NextSkippingChildren(node));
       for (RefPtr<web::Node> descendant = ShareRefPtr(node.FirstChild()); descendant && descendant != sibling;
            descendant = ShareRefPtr(TreeQueries::Next(*descendant)))
       {
@@ -200,7 +202,7 @@ namespace krys::web
 
   bool IsStyleSpanOrSpanWithOnlyStyleAttribute(const Element &element) noexcept
   {
-    return IsHTMLElementOfType(&element, html::TagName::span)
+    return IsHTMLElementOfType(&element, TagName::span)
            && HasNoAttributeOrOnlyStyleAttribute(Downcast<StyledElement>(element),
                                                  AllowNonEmptyStyleAttribute);
   }
@@ -208,7 +210,7 @@ namespace krys::web
   bool IsEmptyFontTag(const Element *element,
                       ShouldStyleAttributeBeEmpty shouldStyleAttributeBeEmpty) noexcept
   {
-    return IsHTMLElementOfType(element, html::TagName::font)
+    return IsHTMLElementOfType(element, TagName::font)
            && HasNoAttributeOrOnlyStyleAttribute(Downcast<StyledElement>(*element),
                                                  shouldStyleAttributeBeEmpty);
   }
@@ -779,13 +781,13 @@ namespace krys::web
     RefPtr<web::Node> pastEndNode = ShareRefPtr(end.DeprecatedNode());
     if (end.DeprecatedEditingOffset() >= CaretMaxOffset(*pastEndNode))
     {
-      pastEndNode = ShareRefPtr(TreeQueries::NextSkippingChildren(*pastEndNode));
+      pastEndNode = ShareRefPtr(TreeTraversal::NextSkippingChildren(*pastEndNode));
     }
 
     // FIXME: Callers should perform this operation on a Range that includes the br
     // if they want style applied to the empty line.
     // FIXME: Should this be using startNode instead of start.deprecatedNode()?
-    if (start == end && IsHTMLElementOfType(start.DeprecatedNode(), html::TagName::br))
+    if (start == end && IsHTMLElementOfType(start.DeprecatedNode(), TagName::br))
     {
       pastEndNode = ShareRefPtr(TreeQueries::Next(*start.DeprecatedNode()));
     }
@@ -836,7 +838,7 @@ namespace krys::web
           // This is a plaintext-only region. Only proceed if it's fully selected.
           // pastEndNode is the node after the last fully selected node, so if it's inside node then
           // node isn't fully selected.
-          if (pastEndNode && pastEndNode->IsDescendantOf(*node))
+          if (pastEndNode && dom::TreeQueries::IsDescendant(*pastEndNode, *node))
           {
             break;
           }
@@ -847,7 +849,7 @@ namespace krys::web
             (void)inlineStyle->MergeAndOverrideOnConflict(*otherStyle);
           }
           SetNodeAttribute(*element, u8"style", inlineStyle->AsText(css::DefaultSerialisationContext()));
-          next = ShareRefPtr(TreeQueries::NextSkippingChildren(*element));
+          next = ShareRefPtr(TreeTraversal::NextSkippingChildren(*element));
           continue;
         }
       }
@@ -866,7 +868,7 @@ namespace krys::web
         }
         if (EditingIgnoresContent(*node))
         {
-          next = ShareRefPtr(TreeQueries::NextSkippingChildren(*node));
+          next = ShareRefPtr(TreeTraversal::NextSkippingChildren(*node));
           continue;
         }
       }
@@ -875,15 +877,15 @@ namespace krys::web
       auto runEnd = node;
       RefPtr<web::Node> sibling = ShareRefPtr(node->NextSibling());
       while (sibling && sibling != pastEndNode && !sibling->Contains(pastEndNode)
-             && (!IsBlock(*sibling) || IsHTMLElementOfType(sibling.get(), html::TagName::br))
+             && (!IsBlock(*sibling) || IsHTMLElementOfType(sibling.get(), TagName::br))
              && !ContainsNonEditableRegion(*sibling))
       {
         runEnd = sibling;
         sibling = ShareRefPtr(runEnd->NextSibling());
       }
-      next = ShareRefPtr(TreeQueries::NextSkippingChildren(*runEnd));
+      next = ShareRefPtr(TreeTraversal::NextSkippingChildren(*runEnd));
 
-      RefPtr<web::Node> runPastEndNode = ShareRefPtr(TreeQueries::NextSkippingChildren(*runEnd));
+      RefPtr<web::Node> runPastEndNode = ShareRefPtr(TreeTraversal::NextSkippingChildren(*runEnd));
       if (!ShouldApplyInlineStyleToRun(style, runStart.get(), runPastEndNode.get()))
       {
         continue;
@@ -970,7 +972,7 @@ namespace krys::web
       if (EditingIgnoresContent(*node))
       {
         krys_debug_assert(!node->Contains(pastEndNode));
-        next = ShareRefPtr(TreeQueries::NextSkippingChildren(*node));
+        next = ShareRefPtr(TreeTraversal::NextSkippingChildren(*node));
       }
       else
       {
@@ -1170,7 +1172,7 @@ namespace krys::web
   {
     node.NodeDocument().UpdateStyleIfNeeded();
 
-    if (!style || style->IsEmpty() || !node.Renderer() || IsHTMLElementOfType(&node, html::TagName::iframe))
+    if (!style || style->IsEmpty() || !node.Renderer() || IsHTMLElementOfType(&node, TagName::iframe))
     {
       return;
     }
@@ -1332,7 +1334,7 @@ namespace krys::web
       if (EditingIgnoresContent(*node))
       {
         krys_debug_assert(node == end.DeprecatedNode() || !node->Contains(end.DeprecatedNode()));
-        next = ShareRefPtr(TreeQueries::NextSkippingChildren(*node));
+        next = ShareRefPtr(TreeTraversal::NextSkippingChildren(*node));
       }
       else
       {
@@ -1342,7 +1344,7 @@ namespace krys::web
       if (RefPtr<HTMLElement> element = DynamicDowncast<HTMLElement>(node);
           element && NodeFullySelected(*element, start, end))
       {
-        RefPtr<web::Node> prev = ShareRefPtr(TreeQueries::PreviousPostOrder(*element));
+        RefPtr<web::Node> prev = ShareRefPtr(TreeTraversal::PreviousPostOrder(*element));
         RefPtr<web::Node> nextAfterElement = ShareRefPtr(TreeQueries::Next(*element));
         RefPtr<EditingStyle> styleToPushDown;
         RefPtr<web::Node> childNode;
@@ -1552,7 +1554,7 @@ namespace krys::web
 
     // FIXME: Inconsistent that we use computeOffsetInContainerNode for start, but deprecatedEditingOffset for
     // end.
-    uint32 startOffset = startChild->ComputeNodeIndex();
+    auto startOffset = static_cast<uint32>(dom::TreeQueries::Index(*startChild));
     uint32 endOffset = static_cast<uint32>(end.DeprecatedEditingOffset())
                        + (startNode == end.DeprecatedNode() ? startOffset : 0);
     UpdateStartEnd(
@@ -1577,7 +1579,7 @@ namespace krys::web
       endNode = ShareRefPtr(end.DeprecatedNode()->ParentNode());
     }
 
-    if (IsHTMLElementOfType(endNode.get(), html::TagName::br))
+    if (IsHTMLElementOfType(endNode.get(), TagName::br))
     {
       return false;
     }
@@ -1604,7 +1606,8 @@ namespace krys::web
     MergeIdenticalElements(*element, *nextElement);
 
     bool shouldUpdateStart = start.GetContainerNode() == endNode;
-    uint32 endOffset = nextChild ? nextChild->ComputeNodeIndex() : nextElement->CountChildNodes();
+    auto endOffset = static_cast<uint32>(nextChild ? dom::TreeQueries::Index(*nextChild)
+                                                   : dom::TreeQueries::CountChildNodes(*nextElement));
     UpdateStartEnd(shouldUpdateStart ? Position(RefPtr<web::Node>(nextElement),
                                                 static_cast<uint32>(start.OffsetInContainerNode()),
                                                 Position::AnchorType::PositionIsOffsetInAnchor)

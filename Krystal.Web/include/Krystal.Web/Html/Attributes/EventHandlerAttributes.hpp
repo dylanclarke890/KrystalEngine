@@ -46,6 +46,9 @@ namespace krys::web::html
 /// @see https://html.spec.whatwg.org/multipage/webappapis.html#globaleventhandlers
 /// @see https://w3c.github.io/pointerevents/#extensions-to-the-globaleventhandlers-mixin
 /// @see https://w3c.github.io/touch-events/#extensions-to-the-globaleventhandlers-mixin
+/// @see https://w3c.github.io/selection-api/#extensions-to-globaleventhandlers-interface
+/// @see https://w3c.github.io/selection-api/#dom-globaleventhandlers-onselectstart
+/// @see https://w3c.github.io/selection-api/#dom-globaleventhandlers-onselectionchange
 #define KRYS_GLOBAL_EVENT_HANDLERS(X)                                                                        \
   X(Abort, u8"abort")                                                                                        \
   X(AnimationCancel, u8"animationcancel")                                                                    \
@@ -147,6 +150,8 @@ namespace krys::web::html
 #define KRYS_WINDOW_EVENT_HANDLERS(X)                                                                        \
   X(PageHide, u8"pagehide")                                                                                  \
   X(PageShow, u8"pageshow")                                                                                  \
+  X(RejectionHandled, u8"rejectionhandled")                                                                  \
+  X(UnhandledRejection, u8"unhandledrejection")                                                              \
   X(Unload, u8"unload")
 
 /// @brief The event handlers of documents and elements.

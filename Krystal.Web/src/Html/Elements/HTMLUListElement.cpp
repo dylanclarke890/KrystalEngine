@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLUListElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 
 namespace krys::web
 {
@@ -10,7 +9,7 @@ namespace krys::web
   {
   }
 
-#pragma region HTMLUListElement Obsolete members
+#pragma region HTMLUListElement (Obsolete methods)
 
   bool HTMLUListElement::Compact() const noexcept
   {
@@ -34,8 +33,6 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
-
   bool HTMLUListElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                             const DOMStringAtom &namespaceURI) const noexcept
   {
@@ -51,7 +48,6 @@ namespace krys::web
                                                                 DOMStringView value,
                                                                 css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -82,6 +78,4 @@ namespace krys::web
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

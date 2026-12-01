@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Dom/Abort/AbortSignal.hpp"
-#include "Krystal.Web/Dom/Algorithms/AbortAlgorithms.hpp"
+#include "Krystal.Web/Dom/Abort/AbortAlgorithms.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -8,6 +8,8 @@
 
 namespace krys::web
 {
+#pragma region AbortSignal
+
   Ref<AbortSignal> AbortSignal::Abort(Maybe<Exception> reason) noexcept
   {
     // 1. Let signal be a new AbortSignal object.
@@ -48,6 +50,8 @@ namespace krys::web
   {
     return dom::AbortAlgorithms::CreateDependentAbortSignal(signals);
   }
+
+#pragma endregion
 
   Exception AbortSignal::ReasonOrAbortError(Maybe<Exception> reason) noexcept
   {

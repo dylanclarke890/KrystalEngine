@@ -1,6 +1,5 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLFrameSetElement.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 
 namespace krys::web
 {
@@ -8,6 +7,8 @@ namespace krys::web
       : HTMLElement(document, html::HTMLElementInterface::FrameSet)
   {
   }
+
+#pragma region HTMLFrameSetElement
 
   DOMString HTMLFrameSetElement::Cols() const noexcept
   {
@@ -29,6 +30,8 @@ namespace krys::web
     html::Reflect<DOMString>(*this, u8"rows", krys::move(value));
   }
 
+#pragma endregion
+
   bool
     HTMLFrameSetElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                             const DOMStringAtom &namespaceURI) const noexcept
@@ -44,7 +47,6 @@ namespace krys::web
     const DOMStringAtom &localName, const DOMStringAtom &namespaceURI, DOMStringView value,
     css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);

@@ -15,7 +15,7 @@ namespace krys::web
   };
 
   /// @brief The `submit` event, with the button that submitted the form.
-  /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#submitevent
+  /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#the-submitevent-interface
   class SubmitEvent final : public Event
   {
   private:
@@ -31,11 +31,15 @@ namespace krys::web
     /// @brief A trusted `submit` event, which bubbles and can be cancelled.
     KRYS_NODISCARD static Ref<SubmitEvent> Create(RefPtr<HTMLElement> &&submitter) noexcept;
 
+#pragma region SubmitEvent - https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#submitevent
+
     /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-submitevent-submitter
     KRYS_NODISCARD HTMLElement *Submitter() const noexcept
     {
       return _submitter.get();
     }
+
+#pragma endregion
 
     KRYS_NODISCARD bool IsSubmitEvent() const noexcept final
     {

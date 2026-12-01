@@ -3,8 +3,7 @@
 #include "Krystal.Web/Css/Values/ColorValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
-#include "Krystal.Web/Html/MicroParsers/Numbers.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 
 namespace krys::web
@@ -14,7 +13,7 @@ namespace krys::web
   {
   }
 
-#pragma region HTMLHRElement Obsolete members
+#pragma region HTMLHRElement (Obsolete methods)
 
   DOMString HTMLHRElement::Align() const noexcept
   {
@@ -68,8 +67,6 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
-
   bool HTMLHRElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                          const DOMStringAtom &namespaceURI) const noexcept
   {
@@ -87,7 +84,6 @@ namespace krys::web
                                                              DOMStringView value,
                                                              css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -152,6 +148,4 @@ namespace krys::web
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

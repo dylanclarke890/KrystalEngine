@@ -174,7 +174,7 @@ namespace krys::web
       //   initial value be the parsed result.
       // - If parsed initial value is not computationally independent, throw a SyntaxError and exit this
       //   algorithm.
-      auto inputStream = css::InputStream(CSSOMString(*definition.InitialValue));
+      auto inputStream = css::InputStream(*definition.InitialValue);
       auto tokenizer = css::Tokenizer(inputStream);
       std::ignore = tokenizer.PumpTokenizer();
 

@@ -64,7 +64,7 @@ namespace krys::web
     /// owning element.
     void CancelFromStyle(WebAnimation::Silently silently = WebAnimation::Silently::No) noexcept;
 
-    void SetTimeline(RefPtr<AnimationTimeline> &&newTimeline) noexcept final;
+    void SetTimelineWithoutOverridingStyle(RefPtr<AnimationTimeline> &&newTimeline) noexcept final;
 
     void Cancel(WebAnimation::Silently silently = WebAnimation::Silently::No) noexcept final;
 
@@ -73,23 +73,23 @@ namespace krys::web
     KRYS_NODISCARD bool CanHaveGlobalPosition() noexcept final;
 
     // The Web Animations interface brings the animation up to date with its style first.
-    KRYS_NODISCARD Maybe<WebAnimationTime> BindingsStartTime() const noexcept final;
+    KRYS_NODISCARD Maybe<WebAnimationTime> StartTime() const noexcept final;
 
-    KRYS_NODISCARD Maybe<WebAnimationTime> BindingsCurrentTime() const noexcept final;
+    KRYS_NODISCARD Maybe<WebAnimationTime> CurrentTime() const noexcept final;
 
-    KRYS_NODISCARD WebAnimation::PlayState BindingsPlayState() const noexcept final;
+    KRYS_NODISCARD WebAnimation::PlayState GetPlayState() const noexcept final;
 
-    KRYS_NODISCARD WebAnimation::ReplaceState BindingsReplaceState() const noexcept final;
+    KRYS_NODISCARD WebAnimation::ReplaceState GetReplaceState() const noexcept final;
 
-    KRYS_NODISCARD bool BindingsPending() const noexcept final;
+    KRYS_NODISCARD bool Pending() const noexcept final;
 
-    void BindingsWhenReady(ReadyCallback onReady, ErrorCallback onError = nullptr) noexcept final;
+    KRYS_NODISCARD Promise<void> &Ready() noexcept final;
 
-    void BindingsWhenFinished(ReadyCallback onFinished, ErrorCallback onError = nullptr) noexcept final;
+    KRYS_NODISCARD Promise<void> &Finished() noexcept final;
 
-    ExceptionOr<void> BindingsPlay() noexcept override;
+    ExceptionOr<void> Play() noexcept override;
 
-    ExceptionOr<void> BindingsPause() noexcept override;
+    ExceptionOr<void> Pause() noexcept override;
 
     /// @brief Brings the animation up to date with the owning element's style.
     void FlushPendingStyleChanges() const noexcept;

@@ -31,7 +31,7 @@
 #include "Krystal.Web/Animation/Timelines/StyleOriginatedTimelinesController.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
-#include "Krystal.Web/Dom/Algorithms/EventDispatcher.hpp"
+#include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Window.hpp"
@@ -157,9 +157,9 @@ namespace krys::web
           continue;
         }
 
-        if (animation->Timeline() != timeline.get())
+        if (animation->TimelineIgnoringPendingStyle() != timeline.get())
         {
-          krys_debug_assert(!animation->Timeline());
+          krys_debug_assert(!animation->TimelineIgnoringPendingStyle());
           continue;
         }
 
@@ -174,7 +174,8 @@ namespace krys::web
 
         if (auto *transition = DynamicDowncast<CSSTransition>(animation.get()))
         {
-          if (!transition->NeedsTick() && transition->GetPlayState() == WebAnimation::PlayState::Finished
+          if (!transition->NeedsTick()
+              && transition->PlayStateIgnoringPendingStyle() == WebAnimation::PlayState::Finished
               && transition->OwningElement())
           {
             completedTransitions.push_back(ShareRef(*transition));
@@ -226,7 +227,7 @@ namespace krys::web
     {
       // An animation that was initially marked as irrelevant may have changed while we were sending events,
       // so redo the the check for whether it should be removed.
-      if (RefPtr timeline = ShareRefPtr(animation->Timeline()))
+      if (RefPtr timeline = ShareRefPtr(animation->TimelineIgnoringPendingStyle()))
       {
         if (!animation->IsRelevant() && !animation->NeedsTick())
         {
@@ -240,8 +241,8 @@ namespace krys::web
     // removed from the list of completed transitions otherwise.
     for (auto &completedTransition : completedTransitions)
     {
-      if (RefPtr documentTimeline =
-            ShareRefPtr(DynamicDowncast<DocumentTimeline>(completedTransition->Timeline())))
+      if (RefPtr documentTimeline = ShareRefPtr(
+            DynamicDowncast<DocumentTimeline>(completedTransition->TimelineIgnoringPendingStyle())))
       {
         documentTimeline->TransitionDidComplete(krys::move(completedTransition));
       }
@@ -314,7 +315,7 @@ namespace krys::web
   {
     // The window's high-resolution time: the host's time since its time origin.
     auto *window = _document.Window();
-    return window ? Seconds {std::chrono::duration<double, std::milli>(window->NowTimestamp())} : Seconds {0};
+    return window ? Seconds {window->NowTimestamp()} : Seconds {0};
   }
 
   Maybe<Seconds> AnimationTimelinesController::CurrentTime(UseCachedCurrentTime useCachedCurrentTime) noexcept
@@ -423,7 +424,8 @@ namespace krys::web
       {
         continue;
       }
-      if (pendingAnimation->Timeline() && pendingAnimation->Timeline()->IsMonotonic())
+      if (pendingAnimation->TimelineIgnoringPendingStyle()
+          && pendingAnimation->TimelineIgnoringPendingStyle()->IsMonotonic())
       {
         pendingAnimation->SetPendingStartTime(WebAnimationTime {*_lastCachedCurrentTime});
       }

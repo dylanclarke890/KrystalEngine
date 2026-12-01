@@ -29,8 +29,8 @@
 
 #include "Krystal.Web/Style/Adjuster.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLButtonElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDialogElement.hpp"
@@ -55,12 +55,12 @@ namespace krys::web::style
 {
   namespace
   {
-    KRYS_NODISCARD bool IsHTMLElement(const Element *element, html::TagName tagName) noexcept
+    KRYS_NODISCARD bool IsHTMLElement(const Element *element, TagName tagName) noexcept
     {
       return element && Is<HTMLElement>(*element) && element->TagQualifiedName().TagName() == tagName;
     }
 
-    KRYS_NODISCARD bool HasLocalName(const Element *element, html::TagName tagName) noexcept
+    KRYS_NODISCARD bool HasLocalName(const Element *element, TagName tagName) noexcept
     {
       return element && element->TagQualifiedName().TagName() == tagName;
     }
@@ -251,8 +251,8 @@ namespace krys::web::style
         case DisplayType::Ruby:
         case DisplayType::RubyBlock:
           // Test for localName so this also allows WebVTT ruby elements.
-          return !HasLocalName(element, html::TagName::ruby);
-        case DisplayType::RubyAnnotation: return !HasLocalName(element, html::TagName::rt);
+          return !HasLocalName(element, TagName::ruby);
+        case DisplayType::RubyAnnotation: return !HasLocalName(element, TagName::rt);
         case DisplayType::RubyBase:       krys_debug_assert(false); return false;
         default:                          return false;
       }
@@ -304,24 +304,24 @@ namespace krys::web::style
       // https://drafts.csswg.org/css-display-3/#unbox-html
       switch (element.TagQualifiedName().TagName())
       {
-        case html::TagName::br:
-        case html::TagName::wbr:
-        case html::TagName::meter:
-        case html::TagName::applet:
-        case html::TagName::progress:
-        case html::TagName::canvas:
-        case html::TagName::embed:
-        case html::TagName::object:
-        case html::TagName::audio:
-        case html::TagName::iframe:
-        case html::TagName::img:
-        case html::TagName::video:
-        case html::TagName::frame:
-        case html::TagName::frameset:
-        case html::TagName::input:
-        case html::TagName::textarea:
-        case html::TagName::select:   return true;
-        default:                      break;
+        case TagName::br:
+        case TagName::wbr:
+        case TagName::meter:
+        case TagName::applet:
+        case TagName::progress:
+        case TagName::canvas:
+        case TagName::embed:
+        case TagName::object:
+        case TagName::audio:
+        case TagName::iframe:
+        case TagName::img:
+        case TagName::video:
+        case TagName::frame:
+        case TagName::frameset:
+        case TagName::input:
+        case TagName::textarea:
+        case TagName::select:   return true;
+        default:                break;
       }
 
       return false;
@@ -446,8 +446,7 @@ namespace krys::web::style
       AdjustDisplayContentsStyle(style);
     }
 
-    if (IsHTMLElement(_element.get(), html::TagName::frame)
-        || IsHTMLElement(_element.get(), html::TagName::frameset))
+    if (IsHTMLElement(_element.get(), TagName::frame) || IsHTMLElement(_element.get(), TagName::frameset))
     {
       // Framesets ignore display, position and float properties.
       style.SetPosition(PositionType::Static);
@@ -462,7 +461,7 @@ namespace krys::web::style
       if (auto *element = _element.get())
       {
         // Tables never support the -webkit-* values for text-align and will reset back to the default.
-        if (IsHTMLElement(element, html::TagName::table)
+        if (IsHTMLElement(element, TagName::table)
             && (style.TextAlign() == TextAlign::WebKitLeft || style.TextAlign() == TextAlign::WebKitCenter
                 || style.TextAlign() == TextAlign::WebKitRight))
         {
@@ -471,13 +470,13 @@ namespace krys::web::style
 
         // Ruby text does not support float or position. This might change with evolution of the
         // specification.
-        if (IsHTMLElement(element, html::TagName::rt))
+        if (IsHTMLElement(element, TagName::rt))
         {
           style.SetPosition(PositionType::Static);
           style.SetFloating(Float::None);
         }
 
-        if (IsHTMLElement(element, html::TagName::legend))
+        if (IsHTMLElement(element, TagName::legend))
         {
           style.SetEffectiveDisplay(EquivalentBlockDisplay(style));
         }
@@ -625,7 +624,7 @@ namespace krys::web::style
     if (auto *element = _element.get())
     {
       // Textarea considers overflow visible as auto.
-      if (IsHTMLElement(element, html::TagName::textarea))
+      if (IsHTMLElement(element, TagName::textarea))
       {
         style.SetOverflowX(style.OverflowX() == Overflow::Visible ? Overflow::Auto : style.OverflowX());
         style.SetOverflowY(style.OverflowY() == Overflow::Visible ? Overflow::Auto : style.OverflowY());
@@ -646,7 +645,7 @@ namespace krys::web::style
         style.SetUserModify(UserModify::ReadOnly);
       }
 
-      if (IsHTMLElement(element, html::TagName::marquee))
+      if (IsHTMLElement(element, TagName::marquee))
       {
         // There is no marquee direction property, so marquees are horizontal.
         // Make horizontal marquees not wrap.
@@ -798,7 +797,7 @@ namespace krys::web::style
     // If a button element is the first child which is an element of a select element, then it is inert.
     if (auto *button = DynamicDowncast<HTMLButtonElement>(_element.get());
         button && Is<HTMLSelectElement>(button->ParentNode())
-        && dom::TreeQueries::FirstElementChild(*button->ParentNode()) == button)
+        && dom::TreeTraversal::FirstElementChild(*button->ParentNode()) == button)
     {
       style.SetEffectiveInert(true);
     }

@@ -1,12 +1,13 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLLabelElement.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
-#include "Krystal.Web/Events/Pointer/MouseEvent.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFormElement.hpp"
 #include "Krystal.Web/Html/Forms/ValidatedFormListedElement.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
+#include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
 
 namespace krys::web
 {
@@ -46,6 +47,32 @@ namespace krys::web
 
 #pragma region HTMLLabelElement
 
+  HTMLFormElement *HTMLLabelElement::Form() const noexcept
+  {
+    // 1. If the label element has no labeled control, then return null.
+    // 2. If the label element's labeled control is not a form-associated element, then return null.
+    // 3. Return the label element's labeled control's form owner (which can still be null).
+    // (Every labelable form-associated element is a validated listed element.)
+    if (auto element = Control())
+    {
+      if (auto *listedElement = element->AsValidatedFormListedElement())
+      {
+        return listedElement->Form();
+      }
+    }
+    return nullptr;
+  }
+
+  RefPtr<Element> HTMLLabelElement::FormForBindings() const noexcept
+  {
+    // 1. Let control be this's labeled control.
+    // 2. If control is null, then return null.
+    // 3. If control is not a form-associated element, then return null.
+    // 4. If control's form owner is null, then return null.
+    // 5. Return the result of retargeting control's form owner against this.
+    return RetargetForBindings(Form());
+  }
+
   DOMString HTMLLabelElement::HtmlFor() const noexcept
   {
     return html::Reflect<DOMString>(*this, u8"for").value_or(u8"");
@@ -54,15 +81,6 @@ namespace krys::web
   void HTMLLabelElement::HtmlFor(DOMString value) noexcept
   {
     html::Reflect<DOMString>(*this, u8"for", krys::move(value));
-  }
-
-  bool HTMLLabelElement::AccessKeyAction(bool sendMouseEvents) noexcept
-  {
-    if (auto control = Control())
-    {
-      return control->AccessKeyAction(sendMouseEvents);
-    }
-    return HTMLElement::AccessKeyAction(sendMouseEvents);
   }
 
   RefPtr<HTMLElement> HTMLLabelElement::Control() const noexcept
@@ -105,33 +123,16 @@ namespace krys::web
     return Downcast<HTMLElement>(RetargetForBindings(control.get()));
   }
 
-  HTMLFormElement *HTMLLabelElement::Form() const noexcept
-  {
-    // 1. If the label element has no labeled control, then return null.
-    // 2. If the label element's labeled control is not a form-associated element, then return null.
-    // 3. Return the label element's labeled control's form owner (which can still be null).
-    // (Every labelable form-associated element is a validated listed element.)
-    if (auto element = Control())
-    {
-      if (auto *listedElement = element->AsValidatedFormListedElement())
-      {
-        return listedElement->Form();
-      }
-    }
-    return nullptr;
-  }
-
-  RefPtr<Element> HTMLLabelElement::FormForBindings() const noexcept
-  {
-    // 1. Let control be this's labeled control.
-    // 2. If control is null, then return null.
-    // 3. If control is not a form-associated element, then return null.
-    // 4. If control's form owner is null, then return null.
-    // 5. Return the result of retargeting control's form owner against this.
-    return RetargetForBindings(Form());
-  }
-
 #pragma endregion
+
+  bool HTMLLabelElement::AccessKeyAction(bool sendMouseEvents) noexcept
+  {
+    if (auto control = Control())
+    {
+      return control->AccessKeyAction(sendMouseEvents);
+    }
+    return HTMLElement::AccessKeyAction(sendMouseEvents);
+  }
 
   void HTMLLabelElement::SetActive(bool down, style::InvalidationScope invalidationScope) noexcept
   {
@@ -180,7 +181,7 @@ namespace krys::web
       return false;
     }
 
-    for (auto *it = node; it && it != this; it = dom::TreeQueries::ParentOrShadowHostElement(*it))
+    for (auto *it = node; it && it != this; it = dom::TreeTraversal::ParentOrShadowHostElement(*it))
     {
       auto *element = DynamicDowncast<HTMLElement>(*it);
       if (element && element->IsInteractiveContent())
@@ -224,7 +225,7 @@ namespace krys::web
       (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets();
       if (html::FocusAlgorithms::IsFocusableArea(*control))
       {
-        control->Focus({.Trigger = dom::FocusTrigger::Click});
+        control->Focus({.Trigger = html::FocusTrigger::Click});
       }
 
       event.SetDefaultHandled();

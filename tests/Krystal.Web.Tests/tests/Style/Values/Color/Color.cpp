@@ -36,7 +36,7 @@ namespace krys::web::style::tests
     /// @brief Tokenizes `text` and consumes a colour from it; fails the test unless every token was consumed.
     css::Color ParseCSS(utf8_stringview text, const css::ParserContext &context = ColorFunctionsEnabled)
     {
-      css::InputStream input {CSSOMString(text)};
+      css::InputStream input {text};
       css::Tokenizer tokenizer {input};
       tokenizer.PumpTokenizer();
       auto tokens = tokenizer.Tokens();

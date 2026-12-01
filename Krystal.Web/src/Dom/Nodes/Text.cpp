@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Dom/Nodes/Text.hpp"
-#include "Krystal.Web/Dom/Algorithms/TextAlgorithms.hpp"
 #include "Krystal.Web/Dom/Mixins/Slottable.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/TextAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderCombineText.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
@@ -15,8 +15,6 @@ namespace krys::web
   {
   }
 
-#pragma region Text
-
   Text::Text(Document &document, DOMString data) noexcept
       : CharacterData(document, krys::move(data), dom::NodeType::TEXT_NODE)
   {
@@ -25,6 +23,8 @@ namespace krys::web
     // 2. Set text's data to data.
     // 3. Return text.
   }
+
+#pragma region Text
 
   ExceptionOr<Ref<Text>> Text::SplitText(size_t offset) noexcept
   {
@@ -55,7 +55,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Slottables
+#pragma region Slottable Mixin
 
   RefPtr<HTMLSlotElement> Text::AssignedSlot() noexcept
   {

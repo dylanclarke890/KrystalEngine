@@ -55,14 +55,12 @@ namespace krys::web::dom::tests
 
   TEST_CASE("QualifiedNameCache: QualifiedName with TagName and Namespace", "[HTML][QualifiedNameCache]")
   {
-    auto qn1 = QualifiedName(u8"http://www.w3.org/1999/xhtml", null, u8"div", html::TagName::div,
-                             html::Namespace::HTML);
-    auto qn2 = QualifiedName(u8"http://www.w3.org/1999/xhtml", null, u8"div", html::TagName::div,
-                             html::Namespace::HTML);
+    auto qn1 = QualifiedName(u8"http://www.w3.org/1999/xhtml", null, u8"div", TagName::div, Namespace::HTML);
+    auto qn2 = QualifiedName(u8"http://www.w3.org/1999/xhtml", null, u8"div", TagName::div, Namespace::HTML);
 
     REQUIRE(qn1 == qn2);
-    REQUIRE(qn1.TagName() == html::TagName::div);
-    REQUIRE(qn1.Namespace() == html::Namespace::HTML);
+    REQUIRE(qn1.TagName() == TagName::div);
+    REQUIRE(qn1.Namespace() == Namespace::HTML);
   }
 
   TEST_CASE("QualifiedNameCache: Storage properties are accessible", "[HTML][QualifiedNameCache]")

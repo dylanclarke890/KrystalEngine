@@ -39,11 +39,11 @@
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Ranges/SimpleRange.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Commands/ApplyStyleCommand.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
@@ -267,10 +267,10 @@ namespace krys::web
   protected:
     const PropertyId _propertyID;
     const RefPtr<css::PrimitiveValue> _primitiveValue;
-    const Maybe<html::TagName> _tagName;
+    const Maybe<TagName> _tagName;
 
   public:
-    HTMLElementEquivalent(PropertyId id, ValueId primitiveValue, html::TagName tagName) noexcept
+    HTMLElementEquivalent(PropertyId id, ValueId primitiveValue, TagName tagName) noexcept
         : _propertyID(id), _primitiveValue(css::PrimitiveValue::Create(primitiveValue)), _tagName(tagName)
     {
       krys_debug_assert(primitiveValue != ValueId::Invalid);
@@ -310,7 +310,7 @@ namespace krys::web
     {
     }
 
-    HTMLElementEquivalent(PropertyId id, html::TagName tagName) noexcept : _propertyID(id), _tagName(tagName)
+    HTMLElementEquivalent(PropertyId id, TagName tagName) noexcept : _propertyID(id), _tagName(tagName)
     {
     }
   };
@@ -321,7 +321,7 @@ namespace krys::web
     bool _isUnderline;
 
   public:
-    HTMLTextDecorationEquivalent(ValueId primitiveValue, html::TagName tagName) noexcept
+    HTMLTextDecorationEquivalent(ValueId primitiveValue, TagName tagName) noexcept
         : HTMLElementEquivalent(PropertyId::TextDecorationLine, primitiveValue, tagName),
           _isUnderline(primitiveValue == ValueId::Underline)
     {
@@ -417,7 +417,7 @@ namespace krys::web
   class HTMLFontWeightEquivalent : public HTMLElementEquivalent
   {
   public:
-    explicit HTMLFontWeightEquivalent(html::TagName tagName) noexcept
+    explicit HTMLFontWeightEquivalent(TagName tagName) noexcept
         : HTMLElementEquivalent(PropertyId::FontWeight, ValueId::Bold, tagName)
     {
     }
@@ -437,7 +437,7 @@ namespace krys::web
     DOMStringAtom _attrName;
 
   public:
-    HTMLAttributeEquivalent(PropertyId id, html::TagName tagName, DOMStringAtom attrName) noexcept
+    HTMLAttributeEquivalent(PropertyId id, TagName tagName, DOMStringAtom attrName) noexcept
         : HTMLElementEquivalent(id, tagName), _attrName(krys::move(attrName))
     {
     }
@@ -497,8 +497,7 @@ namespace krys::web
   class HTMLFontSizeEquivalent : public HTMLAttributeEquivalent
   {
   public:
-    HTMLFontSizeEquivalent() noexcept
-        : HTMLAttributeEquivalent(PropertyId::FontSize, html::TagName::font, u8"size")
+    HTMLFontSizeEquivalent() noexcept : HTMLAttributeEquivalent(PropertyId::FontSize, TagName::font, u8"size")
     {
     }
 
@@ -1271,17 +1270,17 @@ namespace krys::web
     KRYS_NODISCARD Span<const HTMLElementEquivalent *const> HTMLElementEquivalents() noexcept
     {
       static const HTMLElementEquivalent *const equivalents[] = {
-        new HTMLFontWeightEquivalent(html::TagName::b),
-        new HTMLFontWeightEquivalent(html::TagName::strong),
+        new HTMLFontWeightEquivalent(TagName::b),
+        new HTMLFontWeightEquivalent(TagName::strong),
 
-        new HTMLElementEquivalent(PropertyId::VerticalAlign, ValueId::Sub, html::TagName::sub),
-        new HTMLElementEquivalent(PropertyId::VerticalAlign, ValueId::Super, html::TagName::sup),
-        new HTMLElementEquivalent(PropertyId::FontStyle, ValueId::Italic, html::TagName::i),
-        new HTMLElementEquivalent(PropertyId::FontStyle, ValueId::Italic, html::TagName::em),
+        new HTMLElementEquivalent(PropertyId::VerticalAlign, ValueId::Sub, TagName::sub),
+        new HTMLElementEquivalent(PropertyId::VerticalAlign, ValueId::Super, TagName::sup),
+        new HTMLElementEquivalent(PropertyId::FontStyle, ValueId::Italic, TagName::i),
+        new HTMLElementEquivalent(PropertyId::FontStyle, ValueId::Italic, TagName::em),
 
-        new HTMLTextDecorationEquivalent(ValueId::Underline, html::TagName::u),
-        new HTMLTextDecorationEquivalent(ValueId::LineThrough, html::TagName::s),
-        new HTMLTextDecorationEquivalent(ValueId::LineThrough, html::TagName::strike),
+        new HTMLTextDecorationEquivalent(ValueId::Underline, TagName::u),
+        new HTMLTextDecorationEquivalent(ValueId::LineThrough, TagName::s),
+        new HTMLTextDecorationEquivalent(ValueId::LineThrough, TagName::strike),
       };
       return equivalents;
     }
@@ -1292,8 +1291,8 @@ namespace krys::web
         // ElementIsStyledSpanOrHTMLEquivalent depends on the fact each HTMLAttributeEquivalent matches
         // exactly
         // one attribute of exactly one element except dir.
-        new HTMLAttributeEquivalent(PropertyId::Color, html::TagName::font, u8"color"),
-        new HTMLAttributeEquivalent(PropertyId::FontFamily, html::TagName::font, u8"face"),
+        new HTMLAttributeEquivalent(PropertyId::Color, TagName::font, u8"color"),
+        new HTMLAttributeEquivalent(PropertyId::FontFamily, TagName::font, u8"face"),
         new HTMLFontSizeEquivalent,
 
         new HTMLAttributeEquivalent(PropertyId::Direction, u8"dir"),
@@ -1422,7 +1421,7 @@ namespace krys::web
   bool EditingStyle::ElementIsStyledSpanOrHTMLEquivalent(const Element &element) noexcept
   {
     bool elementIsSpanOrElementEquivalent = false;
-    if (IsHTMLElementOfType(&element, html::TagName::span))
+    if (IsHTMLElementOfType(&element, TagName::span))
     {
       elementIsSpanOrElementEquivalent = true;
     }

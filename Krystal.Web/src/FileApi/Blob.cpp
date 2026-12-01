@@ -35,6 +35,8 @@
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Dom/Types/Promise.hpp"
+#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include <filesystem>
 #include <fstream>
 #include <system_error>
@@ -102,8 +104,16 @@ namespace krys::web
       return result;
     }
 
+    /// @brief @p from with its line endings converted to native, on the bytes of its UTF-8 encoding (which
+    /// has CR and LF only as themselves).
+    /// @see https://w3c.github.io/FileAPI/#convert-line-endings-to-native
     KRYS_NODISCARD List<uint8> NormalizeLineEndingsToNative(List<uint8> &&from) noexcept
     {
+      // 1. Let native line ending be the code point U+000A LF.
+      // 2. If the underlying platform's conventions are to represent newlines as a carriage return and line
+      //    feed sequence, set native line ending to the code point U+000D CR followed by the code point
+      //    U+000A LF.
+      // 3.-8. (Each CRLF, CR and LF becomes the native line ending, and the rest is kept.)
 #if KRYS_OS(WINDOWS)
       return NormalizeLineEndingsToCRLF(krys::move(from));
 #else
@@ -185,19 +195,39 @@ namespace krys::web
       return memoryCost;
     }
 
+    /// @see https://w3c.github.io/FileAPI/#process-blob-parts
     KRYS_NODISCARD Ref<net::BlobData> BuildBlobData(List<BlobPartVariant> blobPartVariants,
                                                     EndingType endings, utf8_stringview contentType) noexcept
     {
+      // 1. Let bytes be an empty sequence of bytes.
       BlobBuilder builder(endings, contentType);
+
+      // 2. For each element in parts:
+      // 2a. If element is a USVString, run the following substeps:
+      // 2a.i. Let s be element.
+      // 2a.ii. If the endings member of options is "native", set s to the result of converting line endings
+      // to
+      //        native of element.
+      // 2a.iii. Append the result of UTF-8 encoding s to bytes.
+      // 2b. If element is a BufferSource, get a copy of the bytes held by the buffer source, and append those
+      //     bytes to bytes.
+      // 2c. If element is a Blob, append the bytes it represents to bytes.
+      // (BlobBuilder's Append overloads; a blob's bytes are referred to, not copied.)
       for (auto &blobPartVariant : blobPartVariants)
       {
         std::visit([&](auto &part) { builder.Append(krys::move(part)); }, blobPartVariant);
       }
+
+      // 3. Return bytes.
       return builder.Finalize();
     }
 
     /// @brief Appends @p length bytes of the file at @p path, from @p offset (to its end for
     /// `net::BlobDataItem::ToEndOfFile`), to @p bytes.
+    /// @return The read's error, if it fails: a `NotFoundError` if the file has gone, or a
+    /// `NotReadableError`.
+    /// @see https://w3c.github.io/FileAPI/#file-error-read
+    /// @see https://w3c.github.io/FileAPI/#failureReason
     KRYS_NODISCARD Maybe<Exception> ReadFileRange(utf8_stringview path, int64 offset, int64 length,
                                                   List<uint8> &bytes) noexcept
     {
@@ -258,6 +288,17 @@ namespace krys::web
 
   Ref<Blob> Blob::Create(List<BlobPartVariant> blobPartVariants, const BlobPropertyBag &propertyBag) noexcept
   {
+    // 1. If invoked with zero parameters, return a new Blob object consisting of 0 bytes, with size set to 0,
+    //    and with type set to the empty string.
+    // (That's Create().)
+    // 2. Let bytes be the result of processing blob parts given blobParts and options.
+    // 3. If the type member of the options argument is not the empty string, run the following sub-steps:
+    // 3a. Let t be the type dictionary member. If t contains any characters outside the range U+0020 to
+    //     U+007E, then set t to the empty string and return from these substeps.
+    // 3b. Convert every character in t to ASCII lowercase.
+    // 4. Return a Blob object referring to bytes as its associated byte sequence, with its size set to the
+    //    length of bytes, and its type set to the value of t from the substeps above.
+    // (The constructor normalizes the type, then processes the parts.)
     return AdoptRef(*new Blob(krys::move(blobPartVariants), propertyBag));
   }
 
@@ -268,10 +309,12 @@ namespace krys::web
 
   Ref<Blob> Blob::Create(Ref<SharedBuffer> &&buffer, utf8_stringview contentType) noexcept
   {
+    // A blob's type is printable ASCII in lowercase, whoever makes it.
     auto size = buffer->Size();
-    BlobBuilder builder(EndingType::Transparent, contentType);
+    auto type = NormalizedContentType(contentType);
+    BlobBuilder builder(EndingType::Transparent, type);
     builder.Append(krys::move(buffer));
-    return AdoptRef(*new Blob(builder.Finalize(), contentType, size, size));
+    return AdoptRef(*new Blob(builder.Finalize(), type, size, size));
   }
 
   uint64 Blob::Size() const noexcept
@@ -285,7 +328,7 @@ namespace krys::web
 
   bool Blob::IsValidContentType(utf8_stringview contentType) noexcept
   {
-    // FIXME: Do we really want to treat the empty string and null string as valid content types?
+    // The empty string is valid: it's the type of a blob with none.
     for (auto character : contentType)
     {
       if (character < 0x20 || character > 0x7E)
@@ -305,30 +348,118 @@ namespace krys::web
     return text::ToASCIILower(contentType);
   }
 
-  Ref<Blob> Blob::Slice(int64 start, int64 end, utf8_stringview contentType) const noexcept
+  Ref<Blob> Blob::Slice(Maybe<int64> start, Maybe<int64> end,
+                        Maybe<utf8_stringview> contentType) const noexcept
   {
-    uint64 sliceMemoryCost = 0;
-    if (auto totalMemoryCost = static_cast<uint64>(MemoryCost()))
-    {
-      uint64 positiveStart =
-        start > 0 ? std::min<uint64>(static_cast<uint64>(start), totalMemoryCost)
-                  : totalMemoryCost - std::min<uint64>(static_cast<uint64>(-start), totalMemoryCost);
-      uint64 positiveEnd = end > 0
-                             ? std::min<uint64>(static_cast<uint64>(end), totalMemoryCost)
-                             : totalMemoryCost - std::min<uint64>(static_cast<uint64>(-end), totalMemoryCost);
-      if (positiveStart < positiveEnd)
-      {
-        sliceMemoryCost = positiveEnd - positiveStart;
-      }
-      krys_debug_assert(sliceMemoryCost <= totalMemoryCost);
-    }
-    auto type = NormalizedContentType(contentType);
-    // The size isn't necessarily end - start, so it's computed when asked for.
-    return AdoptRef(*new Blob(_data->CreateSlice(start, end, type), type, std::nullopt,
-                              static_cast<size_t>(sliceMemoryCost)));
+    // 1. Let sliceStart, sliceEnd, and sliceContentType be null.
+    // 2. If start is given, set sliceStart to start.
+    // 3. If end is given, set sliceEnd to end.
+    // 4. If contentType is given, set sliceContentType to contentType.
+    // 5. Return the result of slice blob given this, sliceStart, sliceEnd, and sliceContentType.
+    return SliceBlob(start, end, contentType);
   }
 
-  ExceptionOr<List<uint8>> Blob::Bytes() const noexcept
+  Ref<Blob> Blob::SliceBlob(Maybe<int64> start, Maybe<int64> end,
+                            Maybe<utf8_stringview> contentType) const noexcept
+  {
+    // 1. Let originalSize be blob's size.
+    auto originalSize = static_cast<int64>(Size());
+
+    // 2. The start parameter, if non-null, is a value for the start point of a slice blob call, and must be
+    //    treated as a byte-order position, with the zeroth position representing the first byte. User agents
+    //    must normalize start according to the following:
+    // 2a. If start is null, let relativeStart be 0.
+    // 2b. If start is negative, let relativeStart be max((originalSize + start), 0).
+    // 2c. Otherwise, let relativeStart be min(start, originalSize).
+    int64 relativeStart = !start       ? 0
+                          : *start < 0 ? std::max<int64>(originalSize + *start, 0)
+                                       : std::min(*start, originalSize);
+
+    // 3. The end parameter, if non-null. is a value for the end point of a slice blob call. User agents must
+    //    normalize end according to the following:
+    // 3a. If end is null, let relativeEnd be originalSize.
+    // 3b. If end is negative, let relativeEnd be max((originalSize + end), 0).
+    // 3c. Otherwise, let relativeEnd be min(end, originalSize).
+    int64 relativeEnd = !end       ? originalSize
+                        : *end < 0 ? std::max<int64>(originalSize + *end, 0)
+                                   : std::min(*end, originalSize);
+
+    // 4. The contentType parameter, if non-null, is used to set the ASCII-encoded string in lower case
+    //    representing the media type of the Blob. User agents must normalize contentType according to the
+    //    following:
+    // 4a. If contentType is null, let relativeContentType be set to the empty string.
+    // 4b. Otherwise, let relativeContentType be set to contentType and run the substeps below:
+    // 4b.i. If relativeContentType contains any characters outside the range of U+0020 to U+007E, then set
+    //       relativeContentType to the empty string and return from these substeps.
+    // 4b.ii. Convert every character in relativeContentType to ASCII lowercase.
+    auto relativeContentType = contentType ? NormalizedContentType(*contentType) : utf8_string();
+
+    // 5. Let span be max((relativeEnd - relativeStart), 0).
+    auto span = std::max<int64>(relativeEnd - relativeStart, 0);
+
+    // 6. Return a new Blob object S with the following characteristics:
+    // 6a. S refers to span consecutive bytes from blob's associated byte sequence, beginning with the byte at
+    //     byte-order position relativeStart.
+    // 6b. S.size = span.
+    // 6c. S.type = relativeContentType.
+    // Of the memory the blob keeps, the slice keeps at most its span.
+    auto memoryCost = std::min(static_cast<size_t>(span), MemoryCost());
+    return AdoptRef(*new Blob(_data->CreateSlice(relativeStart, relativeStart + span, relativeContentType),
+                              relativeContentType, static_cast<uint64>(span), memoryCost));
+  }
+
+  Ref<Promise<List<uint8>>> Blob::Bytes(Document &document) const noexcept
+  {
+    // 1. Let stream be the result of calling get stream on this.
+    // 2. Let reader be the result of getting a reader from stream. If that threw an exception, return a new
+    //    promise rejected with that exception.
+    // 3. Let promise be the result of reading all bytes from stream with reader.
+    // (There are no streams: the bytes are read at once, and the promise settled in a task on the file
+    // reading task source, as the stream's chunks would be; DIFFERENCES.md.)
+    auto promise = Promise<List<uint8>>::Create(document);
+
+    // 4. Return the result of transforming promise by a fulfillment handler that returns a new Uint8Array
+    //    wrapping an ArrayBuffer containing its first argument.
+    // (The bytes themselves.)
+    html::EventLoop::Current().QueueTask(html::TaskSource::FileReading, document,
+                                         [promise, bytes = ReadBytes()]() mutable
+                                         {
+                                           if (bytes.HasException())
+                                           {
+                                             promise->Reject(bytes.ReleaseException());
+                                             return;
+                                           }
+                                           promise->Resolve(bytes.ReleaseValue());
+                                         });
+    return promise;
+  }
+
+  Ref<Promise<utf8_string>> Blob::Text(Document &document) const noexcept
+  {
+    // 1. Let stream be the result of calling get stream on this.
+    // 2. Let reader be the result of getting a reader from stream. If that threw an exception, return a new
+    //    promise rejected with that exception.
+    // 3. Let promise be the result of reading all bytes from stream with reader.
+    // (There are no streams: the bytes are read at once, and the promise settled in a task on the file
+    // reading task source, as the stream's chunks would be; DIFFERENCES.md.)
+    auto promise = Promise<utf8_string>::Create(document);
+
+    // 4. Return the result of transforming promise by a fulfillment handler that returns the result of
+    //    running UTF-8 decode on its first argument.
+    html::EventLoop::Current().QueueTask(html::TaskSource::FileReading, document,
+                                         [promise, text = ReadText()]() mutable
+                                         {
+                                           if (text.HasException())
+                                           {
+                                             promise->Reject(text.ReleaseException());
+                                             return;
+                                           }
+                                           promise->Resolve(text.ReleaseValue());
+                                         });
+    return promise;
+  }
+
+  ExceptionOr<List<uint8>> Blob::ReadBytes() const noexcept
   {
     List<uint8> bytes;
     for (auto &item : _data->Items())
@@ -347,9 +478,9 @@ namespace krys::web
     return bytes;
   }
 
-  ExceptionOr<utf8_string> Blob::Text() const noexcept
+  ExceptionOr<utf8_string> Blob::ReadText() const noexcept
   {
-    auto result = Bytes();
+    auto result = ReadBytes();
     if (result.HasException())
     {
       return result.ReleaseException();

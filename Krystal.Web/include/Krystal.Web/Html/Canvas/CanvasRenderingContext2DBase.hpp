@@ -95,7 +95,7 @@ namespace krys::web::html
     Variant<RefPtr<HTMLImageElement>, RefPtr<SVGImageElement>, RefPtr<HTMLCanvasElement>>;
 
   /// @brief The 2D context's state and drawing, shared by the contexts that draw like it.
-  /// @see https://html.spec.whatwg.org/multipage/canvas.html#canvasrenderingcontext2d
+  /// @see https://html.spec.whatwg.org/multipage/canvas.html#2dcontext
   class CanvasRenderingContext2DBase : public CanvasRenderingContext, public CanvasPath
   {
     friend class CanvasFilterContextSwitcher;
@@ -286,133 +286,26 @@ namespace krys::web::html
   public:
     ~CanvasRenderingContext2DBase() noexcept override;
 
-    /// @brief Whether the context has been lost; never, as there are no context loss events.
-    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-iscontextlost
-    KRYS_NODISCARD static constexpr bool IsContextLost() noexcept
-    {
-      return false;
-    }
+    KRYS_NODISCARD static ExceptionOr<Ref<CanvasGradient>> CreateLinearGradient(float x0, float y0, float x1,
+                                                                                float y1) noexcept;
 
+    KRYS_NODISCARD static ExceptionOr<Ref<CanvasGradient>>
+      CreateRadialGradient(float x0, float y0, float r0, float x1, float y1, float r1) noexcept;
+
+    KRYS_NODISCARD static ExceptionOr<Ref<CanvasGradient>> CreateConicGradient(float angleInRadians, float x,
+                                                                               float y) noexcept;
+
+#pragma region CanvasSettings Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvassettings
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-canvas-getcontextattributes
     KRYS_NODISCARD const CanvasRenderingContext2DSettings &GetContextAttributes() const noexcept
     {
       return _settings;
     }
 
-#pragma region CanvasPathDrawingStyles
-
-    KRYS_NODISCARD double LineWidth() const noexcept
-    {
-      return GetState().LineWidth;
-    }
-
-    void SetLineWidth(double) noexcept;
-
-    KRYS_NODISCARD CanvasLineCap LineCap() const noexcept
-    {
-      return GetState().GetCanvasLineCap();
-    }
-
-    void SetLineCap(CanvasLineCap) noexcept;
-
-    KRYS_NODISCARD CanvasLineJoin LineJoin() const noexcept
-    {
-      return GetState().GetCanvasLineJoin();
-    }
-
-    void SetLineJoin(CanvasLineJoin) noexcept;
-
-    KRYS_NODISCARD double MiterLimit() const noexcept
-    {
-      return GetState().MiterLimit;
-    }
-
-    void SetMiterLimit(double) noexcept;
-
-    KRYS_NODISCARD const List<double> &GetLineDash() const noexcept
-    {
-      return GetState().LineDash;
-    }
-
-    void SetLineDash(const List<double> &) noexcept;
-
-    KRYS_NODISCARD double LineDashOffset() const noexcept
-    {
-      return GetState().LineDashOffset;
-    }
-
-    void SetLineDashOffset(double) noexcept;
-
-    KRYS_NODISCARD const DOMString &LetterSpacing() const noexcept
-    {
-      return GetState().LetterSpacing;
-    }
-
-    /// @brief Sets the spacing added after each character, a CSS length; ignored if it isn't one, or uses
-    /// viewport, container or line-height units.
-    void SetLetterSpacing(DOMStringView) noexcept;
-
-    KRYS_NODISCARD const DOMString &WordSpacing() const noexcept
-    {
-      return GetState().WordSpacing;
-    }
-
-    /// @brief Sets the spacing added after each space, a CSS length; ignored if it isn't one, or uses
-    /// viewport, container or line-height units.
-    void SetWordSpacing(DOMStringView) noexcept;
-
 #pragma endregion
 
-#pragma region CanvasShadowStyles
-
-    KRYS_NODISCARD float ShadowOffsetX() const noexcept
-    {
-      return GetState().ShadowOffset.Width();
-    }
-
-    void SetShadowOffsetX(float) noexcept;
-
-    KRYS_NODISCARD float ShadowOffsetY() const noexcept
-    {
-      return GetState().ShadowOffset.Height();
-    }
-
-    void SetShadowOffsetY(float) noexcept;
-
-    KRYS_NODISCARD float ShadowBlur() const noexcept
-    {
-      return GetState().ShadowBlur;
-    }
-
-    void SetShadowBlur(float) noexcept;
-
-    KRYS_NODISCARD DOMString ShadowColor() const noexcept
-    {
-      return GetState().ShadowColorString();
-    }
-
-    void SetShadowColor(DOMStringView) noexcept;
-
-#pragma endregion
-
-#pragma region CanvasCompositing
-
-    KRYS_NODISCARD double GlobalAlpha() const noexcept
-    {
-      return GetState().GlobalAlpha;
-    }
-
-    void SetGlobalAlpha(double) noexcept;
-
-    KRYS_NODISCARD DOMString GlobalCompositeOperation() const noexcept
-    {
-      return GetState().GlobalCompositeOperationString();
-    }
-
-    void SetGlobalCompositeOperation(DOMStringView) noexcept;
-
-#pragma endregion
-
-#pragma region CanvasState
+#pragma region CanvasState Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvasstate
 
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-save
     /// @brief Pushes a copy of the current drawing state onto the drawing state stack (once something
@@ -428,132 +321,155 @@ namespace krys::web::html
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-reset
     void Reset() noexcept;
 
+    /// @brief Whether the context has been lost; never, as there are no context loss events.
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-iscontextlost
+    KRYS_NODISCARD static constexpr bool IsContextLost() noexcept
+    {
+      return false;
+    }
+
 #pragma endregion
 
-#pragma region CanvasTransform
+#pragma region CanvasTransform Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvastransform
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-scale
     void Scale(double sx, double sy) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-rotate
     void Rotate(double angleInRadians) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-translate
     void Translate(double tx, double ty) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-transform
     void Transform(double m11, double m12, double m21, double m22, double dx, double dy) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-gettransform
     KRYS_NODISCARD Ref<DOMMatrix> GetTransform() const noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-settransform
     void SetTransform(double m11, double m12, double m21, double m22, double dx, double dy) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-settransform
     ExceptionOr<void> SetTransform(DOMMatrix2DInit = {}) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-resettransform
     void ResetTransform() noexcept;
 
 #pragma endregion
 
-#pragma region CanvasDrawPath
+#pragma region CanvasCompositing Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvascompositing
 
-    void BeginPath() noexcept;
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-globalalpha
+    KRYS_NODISCARD double GlobalAlpha() const noexcept
+    {
+      return GetState().GlobalAlpha;
+    }
 
-    void Fill(CanvasFillRule = CanvasFillRule::Nonzero) noexcept;
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-globalalpha
+    void SetGlobalAlpha(double) noexcept;
 
-    void Stroke() noexcept;
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-globalcompositeoperation
+    KRYS_NODISCARD DOMString GlobalCompositeOperation() const noexcept
+    {
+      return GetState().GlobalCompositeOperationString();
+    }
 
-    void Clip(CanvasFillRule = CanvasFillRule::Nonzero) noexcept;
-
-    void Fill(const Path2D &, CanvasFillRule = CanvasFillRule::Nonzero) noexcept;
-
-    void Stroke(const Path2D &) noexcept;
-
-    void Clip(const Path2D &, CanvasFillRule = CanvasFillRule::Nonzero) noexcept;
-
-    KRYS_NODISCARD bool IsPointInPath(double x, double y, CanvasFillRule = CanvasFillRule::Nonzero) noexcept;
-
-    KRYS_NODISCARD bool IsPointInStroke(double x, double y) noexcept;
-
-    KRYS_NODISCARD bool IsPointInPath(const Path2D &, double x, double y,
-                                      CanvasFillRule = CanvasFillRule::Nonzero) noexcept;
-
-    KRYS_NODISCARD bool IsPointInStroke(const Path2D &, double x, double y) noexcept;
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-globalcompositeoperation
+    void SetGlobalCompositeOperation(DOMStringView) noexcept;
 
 #pragma endregion
 
-#pragma region CanvasRect
+#pragma region CanvasImageSmoothing Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvasimagesmoothing
 
-    void ClearRect(double x, double y, double width, double height) noexcept;
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-imagesmoothingenabled
+    KRYS_NODISCARD bool ImageSmoothingEnabled() const noexcept
+    {
+      return GetState().ImageSmoothingEnabled;
+    }
 
-    void FillRect(double x, double y, double width, double height) noexcept;
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-imagesmoothingenabled
+    void SetImageSmoothingEnabled(bool) noexcept;
 
-    void StrokeRect(double x, double y, double width, double height) noexcept;
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-imagesmoothingquality
+    void SetImageSmoothingQuality(ImageSmoothingQuality) noexcept;
 
 #pragma endregion
 
-#pragma region CanvasFillStrokeStyles
+#pragma region CanvasFillStrokeStyles Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvasfillstrokestyles
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-strokestyle
     KRYS_NODISCARD StyleVariant StrokeStyle() const noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-strokestyle
     void SetStrokeStyle(DOMString) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-strokestyle
     void SetStrokeStyle(Ref<CanvasGradient> &&) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-strokestyle
     void SetStrokeStyle(Ref<CanvasPattern> &&) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fillstyle
     KRYS_NODISCARD StyleVariant FillStyle() const noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fillstyle
     void SetFillStyle(DOMString) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fillstyle
     void SetFillStyle(Ref<CanvasGradient> &&) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fillstyle
     void SetFillStyle(Ref<CanvasPattern> &&) noexcept;
 
-    KRYS_NODISCARD static ExceptionOr<Ref<CanvasGradient>> CreateLinearGradient(float x0, float y0, float x1,
-                                                                                float y1) noexcept;
-
-    KRYS_NODISCARD static ExceptionOr<Ref<CanvasGradient>>
-      CreateRadialGradient(float x0, float y0, float r0, float x1, float y1, float r1) noexcept;
-
-    KRYS_NODISCARD static ExceptionOr<Ref<CanvasGradient>> CreateConicGradient(float angleInRadians, float x,
-                                                                               float y) noexcept;
-
     /// @brief A pattern of @p image repeated as @p repetition says; null if the image isn't ready yet.
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-createpattern
     KRYS_NODISCARD ExceptionOr<RefPtr<CanvasPattern>> CreatePattern(CanvasImageSource image,
                                                                     DOMStringView repetition) noexcept;
 
 #pragma endregion
 
-#pragma region CanvasDrawImage
+#pragma region CanvasShadowStyles Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvasshadowstyles
 
-    ExceptionOr<void> DrawImage(CanvasImageSource, float dx, float dy) noexcept;
-
-    ExceptionOr<void> DrawImage(CanvasImageSource, float dx, float dy, float dw, float dh) noexcept;
-
-    ExceptionOr<void> DrawImage(CanvasImageSource, float sx, float sy, float sw, float sh, float dx, float dy,
-                                float dw, float dh) noexcept;
-
-#pragma endregion
-
-#pragma region CanvasImageData
-
-    KRYS_NODISCARD ExceptionOr<Ref<ImageData>> CreateImageData(ImageData &) const noexcept;
-
-    KRYS_NODISCARD ExceptionOr<Ref<ImageData>> CreateImageData(int32 width, int32 height,
-                                                               Maybe<ImageDataSettings>) const noexcept;
-
-    KRYS_NODISCARD ExceptionOr<Ref<ImageData>> GetImageData(int32 sx, int32 sy, int32 sw, int32 sh,
-                                                            Maybe<ImageDataSettings>) const noexcept;
-
-    ExceptionOr<void> PutImageData(ImageData &, int32 dx, int32 dy) noexcept;
-
-    ExceptionOr<void> PutImageData(ImageData &, int32 dx, int32 dy, int32 dirtyX, int32 dirtyY,
-                                   int32 dirtyWidth, int32 dirtyHeight) noexcept;
-
-#pragma endregion
-
-#pragma region CanvasFilters
-
-    KRYS_NODISCARD const DOMString &FilterString() const noexcept
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-shadowoffsetx
+    KRYS_NODISCARD float ShadowOffsetX() const noexcept
     {
-      return GetState().FilterString;
+      return GetState().ShadowOffset.Width();
     }
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-shadowoffsetx
+    void SetShadowOffsetX(float) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-shadowoffsety
+    KRYS_NODISCARD float ShadowOffsetY() const noexcept
+    {
+      return GetState().ShadowOffset.Height();
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-shadowoffsety
+    void SetShadowOffsetY(float) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-shadowblur
+    KRYS_NODISCARD float ShadowBlur() const noexcept
+    {
+      return GetState().ShadowBlur;
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-shadowblur
+    void SetShadowBlur(float) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-shadowcolor
+    KRYS_NODISCARD DOMString ShadowColor() const noexcept
+    {
+      return GetState().ShadowColorString();
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-shadowcolor
+    void SetShadowColor(DOMStringView) noexcept;
+
+#pragma endregion
+
+#pragma region CanvasFilters Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvasfilters
 
     /// @brief Sets the filter, a CSS `filter` value; ignored if it isn't one (or is empty).
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-filter
@@ -561,46 +477,152 @@ namespace krys::web::html
 
 #pragma endregion
 
-#pragma region CanvasImageSmoothing
+#pragma region CanvasRect Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvasrect
 
-    KRYS_NODISCARD bool ImageSmoothingEnabled() const noexcept
-    {
-      return GetState().ImageSmoothingEnabled;
-    }
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-clearrect
+    void ClearRect(double x, double y, double width, double height) noexcept;
 
-    void SetImageSmoothingEnabled(bool) noexcept;
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fillrect
+    void FillRect(double x, double y, double width, double height) noexcept;
 
-    KRYS_NODISCARD ImageSmoothingQuality GetImageSmoothingQuality() const noexcept
-    {
-      return GetState().ImageSmoothingQuality;
-    }
-
-    void SetImageSmoothingQuality(ImageSmoothingQuality) noexcept;
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-strokerect
+    void StrokeRect(double x, double y, double width, double height) noexcept;
 
 #pragma endregion
 
-#pragma region CanvasTextDrawingStyles
+#pragma region CanvasDrawPath Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvasdrawpath
 
-    KRYS_NODISCARD CanvasTextAlign TextAlign() const noexcept
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-beginpath
+    void BeginPath() noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fill
+    void Fill(CanvasFillRule = CanvasFillRule::Nonzero) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fill
+    void Fill(const Path2D &, CanvasFillRule = CanvasFillRule::Nonzero) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-stroke
+    void Stroke() noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-stroke
+    void Stroke(const Path2D &) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-clip
+    void Clip(CanvasFillRule = CanvasFillRule::Nonzero) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-clip
+    void Clip(const Path2D &, CanvasFillRule = CanvasFillRule::Nonzero) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-ispointinpath
+    KRYS_NODISCARD bool IsPointInPath(double x, double y, CanvasFillRule = CanvasFillRule::Nonzero) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-ispointinpath
+    KRYS_NODISCARD bool IsPointInPath(const Path2D &, double x, double y,
+                                      CanvasFillRule = CanvasFillRule::Nonzero) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-ispointinstroke
+    KRYS_NODISCARD bool IsPointInStroke(double x, double y) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-ispointinstroke
+    KRYS_NODISCARD bool IsPointInStroke(const Path2D &, double x, double y) noexcept;
+
+#pragma endregion
+
+#pragma region CanvasDrawImage Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvasdrawimage
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-drawimage
+    ExceptionOr<void> DrawImage(CanvasImageSource, float dx, float dy) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-drawimage
+    ExceptionOr<void> DrawImage(CanvasImageSource, float dx, float dy, float dw, float dh) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-drawimage
+    ExceptionOr<void> DrawImage(CanvasImageSource, float sx, float sy, float sw, float sh, float dx, float dy,
+                                float dw, float dh) noexcept;
+
+#pragma endregion
+
+#pragma region CanvasImageData Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvasimagedata
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-createimagedata
+    KRYS_NODISCARD ExceptionOr<Ref<ImageData>> CreateImageData(ImageData &) const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-createimagedata
+    KRYS_NODISCARD ExceptionOr<Ref<ImageData>> CreateImageData(int32 width, int32 height,
+                                                               Maybe<ImageDataSettings>) const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-getimagedata
+    KRYS_NODISCARD ExceptionOr<Ref<ImageData>> GetImageData(int32 sx, int32 sy, int32 sw, int32 sh,
+                                                            Maybe<ImageDataSettings>) const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-putimagedata-short
+    ExceptionOr<void> PutImageData(ImageData &, int32 dx, int32 dy) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-putimagedata-short
+    ExceptionOr<void> PutImageData(ImageData &, int32 dx, int32 dy, int32 dirtyX, int32 dirtyY,
+                                   int32 dirtyWidth, int32 dirtyHeight) noexcept;
+
+#pragma endregion
+
+#pragma region CanvasPathDrawingStyles Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvaspathdrawingstyles
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-linewidth
+    KRYS_NODISCARD double LineWidth() const noexcept
     {
-      return GetState().GetCanvasTextAlign();
+      return GetState().LineWidth;
     }
 
-    void SetTextAlign(CanvasTextAlign) noexcept;
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-linewidth
+    void SetLineWidth(double) noexcept;
 
-    KRYS_NODISCARD CanvasTextBaseline TextBaseline() const noexcept
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-linecap
+    KRYS_NODISCARD CanvasLineCap LineCap() const noexcept
     {
-      return GetState().GetCanvasTextBaseline();
+      return GetState().GetCanvasLineCap();
     }
 
-    void SetTextBaseline(CanvasTextBaseline) noexcept;
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-linecap
+    void SetLineCap(CanvasLineCap) noexcept;
 
-    void SetDirection(Direction) noexcept;
-
-    KRYS_NODISCARD DOMString Font() const noexcept
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-linejoin
+    KRYS_NODISCARD CanvasLineJoin LineJoin() const noexcept
     {
-      return GetState().FontString();
+      return GetState().GetCanvasLineJoin();
     }
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-linejoin
+    void SetLineJoin(CanvasLineJoin) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-miterlimit
+    KRYS_NODISCARD double MiterLimit() const noexcept
+    {
+      return GetState().MiterLimit;
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-miterlimit
+    void SetMiterLimit(double) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-setlinedash
+    void SetLineDash(const List<double> &) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-getlinedash
+    KRYS_NODISCARD const List<double> &GetLineDash() const noexcept
+    {
+      return GetState().LineDash;
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-linedashoffset
+    KRYS_NODISCARD double LineDashOffset() const noexcept
+    {
+      return GetState().LineDashOffset;
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-linedashoffset
+    void SetLineDashOffset(double) noexcept;
+
+#pragma endregion
+
+#pragma region CanvasTextDrawingStyles Mixin - https://html.spec.whatwg.org/multipage/canvas.html#canvastextdrawingstyles
 
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-lang
     KRYS_NODISCARD const DOMString &Lang() const noexcept
@@ -608,7 +630,46 @@ namespace krys::web::html
       return GetState().Lang;
     }
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-lang
     void SetLang(DOMStringView) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-font
+    KRYS_NODISCARD DOMString Font() const noexcept
+    {
+      return GetState().FontString();
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textalign
+    KRYS_NODISCARD CanvasTextAlign TextAlign() const noexcept
+    {
+      return GetState().GetCanvasTextAlign();
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textalign
+    void SetTextAlign(CanvasTextAlign) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textbaseline
+    KRYS_NODISCARD CanvasTextBaseline TextBaseline() const noexcept
+    {
+      return GetState().GetCanvasTextBaseline();
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textbaseline
+    void SetTextBaseline(CanvasTextBaseline) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-direction
+    void SetDirection(Direction) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-letterspacing
+    KRYS_NODISCARD const DOMString &LetterSpacing() const noexcept
+    {
+      return GetState().LetterSpacing;
+    }
+
+    /// @brief Sets the spacing added after each character, a CSS length; ignored if it isn't one, or uses
+    /// viewport, container or line-height units.
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-letterspacing
+    void SetLetterSpacing(DOMStringView) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontkerning
     KRYS_NODISCARD CanvasFontKerning FontKerning() const noexcept
@@ -616,6 +677,7 @@ namespace krys::web::html
       return GetState().FontKerning;
     }
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontkerning
     void SetFontKerning(CanvasFontKerning) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch
@@ -624,6 +686,7 @@ namespace krys::web::html
       return GetState().FontStretch;
     }
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontstretch
     void SetFontStretch(CanvasFontStretch) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontvariantcaps
@@ -632,6 +695,7 @@ namespace krys::web::html
       return GetState().FontVariantCaps;
     }
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fontvariantcaps
     void SetFontVariantCaps(CanvasFontVariantCaps) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textrendering
@@ -640,9 +704,31 @@ namespace krys::web::html
       return GetState().TextRendering;
     }
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-textrendering
     void SetTextRendering(CanvasTextRendering) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-wordspacing
+    KRYS_NODISCARD const DOMString &WordSpacing() const noexcept
+    {
+      return GetState().WordSpacing;
+    }
+
+    /// @brief Sets the spacing added after each space, a CSS length; ignored if it isn't one, or uses
+    /// viewport, container or line-height units.
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-wordspacing
+    void SetWordSpacing(DOMStringView) noexcept;
+
 #pragma endregion
+
+    KRYS_NODISCARD const DOMString &FilterString() const noexcept
+    {
+      return GetState().FilterString;
+    }
+
+    KRYS_NODISCARD ImageSmoothingQuality GetImageSmoothingQuality() const noexcept
+    {
+      return GetState().ImageSmoothingQuality;
+    }
 
     /// @brief Clears the whole canvas to transparent black, whatever the transform and clip.
     /// @note Doesn't report the canvas drawn: the draws that use it do (scripts' equivalent is `ClearRect`).

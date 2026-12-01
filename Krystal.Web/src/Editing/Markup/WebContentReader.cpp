@@ -137,6 +137,8 @@ namespace krys::web
 
   // FIXME: Removing the attributes of subresource URLs that aren't HTTP or data URLs
   // (removeSubresourceURLAttributes), with URL attributes.
+  // A paste event's text/html data is read with it.
+  // @see https://w3c.github.io/clipboard-apis/#process-an-html-paste-event
   bool WebContentMarkupReader::ReadHTML(utf8_stringview markup) noexcept
   {
     auto *document = Frame().Document();
@@ -145,6 +147,19 @@ namespace krys::web
       return false;
     }
 
+    // 1. Let new-data be a new DataTransferItem with drag data item kind set to Plain Unicode string, drag
+    // data
+    //    item type string set to text/html or application/xhtml+xml accordingly.
+    // (The markup is the data of the paste's text/html item.)
+    // 2. Extract the markup from clipboard-part and use the relevant parser to construct a DOM tree.
+    // 3. If the markup's source URL is known, then resolve all relative URLs in HREF and SRC attributes using
+    //    the source URL as base URL, and set the respective attributes to the resolved absolute URL.
+    // (Skipped: the system clipboard's source URL isn't read; DIFFERENCES.md.)
+    // 4. If the markup's origin is from a local application, then check whether there are references to local
+    //    files and/or other parts of the OS clipboard's contents. ...
+    // (Skipped: references to local files aren't replaced with cid: URLs; DIFFERENCES.md.)
+    // 5. Serialize the processed DOM and update new-data with the resulting HTML code.
+    // Markup from another origin is parsed, sanitized and serialized; the page's own is given as it wrote it.
     if (ShouldSanitize())
     {
       _markup = SanitizeMarkup(markup, document, MSOListQuirks::Disabled).value_or(utf8_string());
@@ -154,6 +169,7 @@ namespace krys::web
       _markup = utf8_string(markup);
     }
 
+    // 6. Add new-data to clipboard-event-data's items.
     return !_markup.empty();
   }
 }

@@ -35,15 +35,16 @@
 #include "Krystal.Web/Loader/FrameLoader.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/Dom/Algorithms/DocumentAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/EventDispatcher.hpp"
+#include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/DocumentAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/FileApi/BlobUrlStore.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFormElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Window.hpp"
-#include "Krystal.Web/Input/EventHandler.hpp"
+#include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
 #include "Krystal.Web/Loader/DocumentLoader.hpp"
 #include "Krystal.Web/Loader/FormSubmission.hpp"
@@ -296,6 +297,11 @@ namespace krys::web
       }
       _wasUnloadEventEmitted = true;
     }
+
+    // 18. Run any unloading document cleanup steps for oldDocument that are defined by this specification and
+    //     other applicable specifications.
+    // (The File API's: its blob URLs are revoked.)
+    BlobUrlStore::DocumentWillUnload(*document);
   }
 
   void FrameLoader::DidBeginDocument() noexcept

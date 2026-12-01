@@ -8,6 +8,8 @@ namespace krys::web
   {
   }
 
+#pragma region HTMLDirectoryElement
+
   bool HTMLDirectoryElement::Compact() const noexcept
   {
     return html::Reflect<bool>(*this, u8"compact");
@@ -17,4 +19,6 @@ namespace krys::web
   {
     html::Reflect<bool>(*this, u8"compact", krys::move(value));
   }
+
+#pragma endregion
 }

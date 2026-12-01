@@ -1,9 +1,10 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLFontElement.hpp"
 #include "charconv"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
+#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
 
 namespace krys::web
 {
@@ -11,6 +12,8 @@ namespace krys::web
       : HTMLElement(document, html::HTMLElementInterface::Font)
   {
   }
+
+#pragma region HTMLFontElement
 
   DOMString HTMLFontElement::Color() const noexcept
   {
@@ -191,6 +194,8 @@ namespace krys::web
     }
   }
 
+#pragma endregion
+
   bool HTMLFontElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                            const DOMStringAtom &namespaceURI) const noexcept
   {
@@ -206,7 +211,6 @@ namespace krys::web
                                                                DOMStringView value,
                                                                css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);

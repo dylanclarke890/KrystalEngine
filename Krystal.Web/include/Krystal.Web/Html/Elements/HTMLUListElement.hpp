@@ -4,7 +4,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#htmlulistelement
+  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#the-ul-element
   class HTMLUListElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLUListElement);
@@ -12,7 +12,7 @@ namespace krys::web
   public:
     HTMLUListElement(Document &document) noexcept;
 
-#pragma region HTMLUListElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLUListElement-partial
+#pragma region HTMLUListElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLUListElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-ul-compact
     KRYS_NODISCARD bool Compact() const noexcept;

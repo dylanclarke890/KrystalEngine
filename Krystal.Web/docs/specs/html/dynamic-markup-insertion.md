@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 8.4 Dynamic markup insertion
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 84 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html dynamic-markup-insertion` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 104 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html dynamic-markup-insertion` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ### [8.4 Dynamic markup insertion](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dynamic-markup-insertion)
 
@@ -37,7 +37,7 @@ Status: n/a (there is no `document.open()`/`write()`: scripting isn't planned, s
   - 13. Set document's is initial about:blank to false.
   - 14. If document's iframe load in progress flag is set, then set document's mute iframe load flag.
   - 15. Set document to no-quirks mode.
-  - 16. Create an HTML parser whose allow declarative shadow roots is document's allow declarative shadow roots, and associate it with document. This is a script-created parser (meaning that it can be closed by the document.open() and document.close() methods, and that the tokenizer will wait for an explicit call to document.close() before emitting an end-of-file token). The encoding confidence is irrele…
+  - 16. Create an HTML parser whose allow declarative shadow roots is document's allow declarative shadow roots, and associate it with document. This is a script-created parser (meaning that it can be closed by the document.open() and document.close() methods, or by closing the stream when streaming HTML, and that the tokenizer will wait for an explicit call to document.close() or for the stream to be cl…
   - 17. Set the insertion point to point at just before the end of the input stream (which at this point will be empty).
   - 18. Update the current document readiness of document to "loading".
   - 19. Return document.
@@ -80,7 +80,7 @@ Status: n/a (there is no `document.open()`/`write()`: scripting isn't planned, s
     - 9a. If document's unload counter is greater than 0 or document's ignore-destructive-writes counter is greater than 0, then return.
     - 9b. Run the document open steps with document.
   - 10. Insert string into the input stream just before the insertion point.
-  - 11. If document's pending parsing-blocking script is null, then have the HTML parser process string, one code point at a time, processing resulting tokens as they are emitted, and stopping when the tokenizer reaches the insertion point or when the processing of the tokenizer is aborted by the tree construction stage (this can happen if a script end tag token is emitted by the tokenizer).
+  - 11. If document's pending parsing-blocking script is null, then have the HTML parser process string, one code point at a time, processing resulting tokens as they are emitted, and stopping when the tokenizer reaches the insertion point or when the processing of the tokenizer is aborted by the tree construction stage (this can happen if a script end tag token is emitted by the tokenizer), and then flu…
 
 - [x] [Document.document.write(...text)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-document-write) — The document.write(...text) method steps are to run the document write steps with this, text, false, and "Document write".
 
@@ -224,7 +224,143 @@ Status: reviewed (2026-11-01)
   - 5. Parse HTML from a string given document, compliantHTML, and sanitizerConfig.
   - 6. Return document.
 
-#### [8.5.3 HTML serialization methods](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#html-serialization-methods)
+#### [8.5.3 HTML streaming methods](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#html-streaming-methods)
+
+Status: unreviewed
+<!-- definitions: html-streaming-methods-2 -->
+
+- [ ] [Element.streamHTML(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-streamhtml) — Element's streamHTML(options) method steps are:
+  - 1. Let target be the target for HTML insertion given this.
+  - 2. Let stream be the result of running stream HTML given target, null, options, Safe, and this's relevant realm.
+  - 3. Replace all with null within target.
+  - 4. Return stream.
+
+- [ ] [Element.streamAppendHTML(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-streamappendhtml) — Element's streamAppendHTML(options) method steps are:
+  - 1. Let target be the target for HTML insertion given this.
+  - 2. If target is an html element, then throw a "HierarchyRequestError" DOMException.
+  - 3. Return the result of running stream HTML given target, null, options, Safe, and this's relevant realm.
+
+- [ ] [Element.streamPrependHTML(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-streamprependhtml) — Element's streamPrependHTML(options) method steps are:
+  - 1. Let target be the target for HTML insertion given this.
+  - 2. If target is an html element, then throw a "HierarchyRequestError" DOMException.
+  - 3. Return the result of running stream HTML given target, target's first child, options, Safe, and this's relevant realm.
+
+- [ ] [Element.streamHTMLUnsafe(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-streamhtmlunsafe) — Element's streamHTMLUnsafe(options) method steps are:
+  - 1. Let compliantOptions be the result of invoking the get trusted type compliant parser options algorithm with this's relevant global object, options, true, and "Element streamHTMLUnsafe".
+  - 2. Let target be the target for HTML insertion given this.
+  - 3. Let stream be the result of running stream HTML given target, null, compliantOptions, Unsafe, and this's relevant realm.
+  - 4. Replace all with null within target.
+  - 5. Return stream.
+
+- [ ] [Element.streamAppendHTMLUnsafe(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-streamappendhtmlunsafe) — Element's streamAppendHTMLUnsafe(options) method steps are:
+  - 1. Let compliantOptions be the result of invoking the get trusted type compliant parser options algorithm with this's relevant global object, options, true, and "Element streamAppendHTMLUnsafe".
+  - 2. Let target be the target for HTML insertion given this.
+  - 3. If target is an html element, then throw a "HierarchyRequestError" DOMException.
+  - 4. Return the result of running stream HTML given target, null, compliantOptions, Unsafe, and this's relevant realm.
+
+- [ ] [Element.streamPrependHTMLUnsafe(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-streamprependhtmlunsafe) — Element's streamPrependHTMLUnsafe(options) method steps are:
+  - 1. Let compliantOptions be the result of invoking the get trusted type compliant parser options algorithm with this's relevant global object, options, true, and "Element streamPrependHTMLUnsafe".
+  - 2. Let target be the target for HTML insertion given this.
+  - 3. If target is an html element, then throw a "HierarchyRequestError" DOMException.
+  - 4. Return the result of running stream HTML given target, target's first child, compliantOptions, Unsafe, and this's relevant realm.
+
+- [ ] [ShadowRoot.streamHTML(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-shadowroot-streamhtml) — ShadowRoot's streamHTML(options) method steps are:
+  - 1. Let stream be the result of running stream HTML given this, null, options, Safe, and this's relevant realm.
+  - 2. Replace all with null within this.
+  - 3. Return stream.
+
+- [ ] [ShadowRoot.streamAppendHTML(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-shadowroot-streamappendhtml) — ShadowRoot's streamAppendHTML(options) method steps are to return the result of running stream HTML given this, null, options, Safe, and this's relevant realm.
+
+- [ ] [ShadowRoot.streamPrependHTML(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-shadowroot-streamprependhtml) — ShadowRoot's streamPrependHTML(options) method steps are to return the result of running stream HTML given this, this's first child, options, Safe, and this's relevant realm.
+
+- [ ] [ShadowRoot.streamHTMLUnsafe(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-shadowroot-streamhtmlunsafe) — ShadowRoot's streamHTMLUnsafe(options) method steps are:
+  - 1. Let compliantOptions be the result of invoking the get trusted type compliant parser options algorithm with this's relevant global object, options, true, and "ShadowRoot streamHTMLUnsafe".
+  - 2. Let stream be the result of running stream HTML given this, null, compliantOptions, Unsafe, and this's relevant realm.
+  - 3. Replace all with null within this.
+  - 4. Return stream.
+
+- [ ] [ShadowRoot.streamAppendHTMLUnsafe(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-shadowroot-streamappendhtmlunsafe) — ShadowRoot's streamAppendHTMLUnsafe(options) method steps are:
+  - 1. Let compliantOptions be the result of invoking the get trusted type compliant parser options algorithm with this's relevant global object, options, true, and "ShadowRoot streamAppendHTMLUnsafe".
+  - 2. Return the result of running stream HTML given this, null, compliantOptions, Unsafe, and this's relevant realm.
+
+- [ ] [ShadowRoot.streamPrependHTMLUnsafe(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-shadowroot-streamprependhtmlunsafe) — ShadowRoot's streamPrependHTMLUnsafe(options) method steps are:
+  - 1. Let compliantOptions be the result of invoking the get trusted type compliant parser options algorithm with this's relevant global object, options, true, and "ShadowRoot streamPrependHTMLUnsafe".
+  - 2. Return the result of running stream HTML given this, this's first child, compliantOptions, Unsafe, and this's relevant realm.
+
+- [ ] [NonDocumentTypeChildNode.streamBeforeHTML(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-streambeforehtml) — NonDocumentTypeChildNode's streamBeforeHTML(options) method steps are:
+  - 1. Let parent be the parent for HTML streaming given this.
+  - 2. Return the result of running stream HTML given parent, this, options, Safe, and this's relevant realm.
+
+- [ ] [NonDocumentTypeChildNode.streamAfterHTML(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-streamafterhtml) — NonDocumentTypeChildNode's streamAfterHTML(options) method steps are:
+  - 1. Let parent be the parent for HTML streaming given this.
+  - 2. Return the result of running stream HTML given parent, this's next sibling, options, Safe, and this's relevant realm.
+
+- [ ] [NonDocumentTypeChildNode.streamReplaceWithHTML(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-streamreplacewithhtml) — NonDocumentTypeChildNode's streamReplaceWithHTML(options) method steps are:
+  - 1. Let parent be the parent for HTML streaming given this.
+  - 2. Let stream be the result of running stream HTML given parent, this's next sibling, options, Safe, and this's relevant realm.
+  - 3. Remove this.
+  - 4. Return stream.
+
+- [ ] [NonDocumentTypeChildNode.streamBeforeHTMLUnsafe(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-streambeforehtmlunsafe) — NonDocumentTypeChildNode's streamBeforeHTMLUnsafe(options) method steps are:
+  - 1. Let compliantOptions be the result of invoking the get trusted type compliant parser options algorithm with this's relevant global object, options, true, and "Node streamBeforeHTMLUnsafe".
+  - 2. Let parent be the parent for HTML streaming given this.
+  - 3. Return the result of running stream HTML given parent, this, compliantOptions, Unsafe, and this's relevant realm.
+
+- [ ] [NonDocumentTypeChildNode.streamAfterHTMLUnsafe(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-streamafterhtmlunsafe) — NonDocumentTypeChildNode's streamAfterHTMLUnsafe(options) method steps are:
+  - 1. Let compliantOptions be the result of invoking the get trusted type compliant parser options algorithm with this's relevant global object, options, true, and "Node streamAfterHTMLUnsafe".
+  - 2. Let parent be the parent for HTML streaming given this.
+  - 3. Return the result of running stream HTML given parent, this's next sibling, compliantOptions, Unsafe, and this's relevant realm.
+
+- [ ] [NonDocumentTypeChildNode.streamReplaceWithHTMLUnsafe(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-nondocumenttypechildnode-streamreplacewithhtmlunsafe) — NonDocumentTypeChildNode's streamReplaceWithHTMLUnsafe(options) method steps are:
+  - 1. Let compliantOptions be the result of invoking the get trusted type compliant parser options algorithm with this's relevant global object, options, true, and "Node streamReplaceWithHTMLUnsafe".
+  - 2. Let parent be the parent for HTML streaming given this.
+  - 3. Let stream be the result of running stream HTML given parent, this's next sibling, compliantOptions, Unsafe, and this's relevant realm.
+  - 4. Remove this.
+  - 5. Return stream.
+
+- [ ] [parent for HTML streaming](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#parent-for-html-streaming) — To get the parent for HTML streaming given a Node node:
+  - 1. Let parent be the parent for HTML insertion given node.
+  - 2. If parent is null or an html element, then throw a "HierarchyRequestError" DOMException.
+  - 3. Return parent.
+
+- [ ] [stream HTML](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#stream-html) — To stream HTML given an Element or DocumentFragment target, a Node or null referenceChild, a SetHTMLOptions or SetHTMLUnsafeOptions dictionary or a TrustedHTMLParserOptions object options, a fragment parser mode mode, and a realm realm:
+  - 1. Let context be the parser context element given target.
+  - 2. If context's local name is "script" and context's namespace is the HTML namespace or the SVG namespace, then throw a "NotSupportedError" DOMException.
+  - 3. Let safe be true if mode is Safe; otherwise false.
+  - 4. Let sanitizerConfig be the result of getting a sanitizer config from options given options and safe.
+  - 5. Let runScripts be options's runScripts if options is a TrustedHTMLParserOptions; otherwise options["runScripts"] with default false.
+  - 6. Assert: runScripts is false or mode is not Safe.
+  - 7. Let document be a Document node whose type is "html".
+  - 8. Let parser be the result of initializing an HTML fragment parser given document, target, (target, referenceChild), true, runScripts, and sanitizerConfig. parser is a script-created parser.
+  - 9. Let stream be a new WritableStream created in realm.
+  - 10. Let writeError be null.
+  - 11. If referenceChild is non-null, then set parser's invalid reference child steps to the following steps given a Node child:
+    - 11a. If child is not referenceChild, or referenceChild's parent is target, then return.
+    - 11b. Set parser's invalid reference child steps to null.
+    - 11c. Let error be a new "HierarchyRequestError" DOMException created in realm.
+    - 11d. Set writeError to error.
+    - 11e. Error stream with error.
+    - 11f. If parser's fragment parser close promise is non-null, then reject parser's fragment parser close promise with error and set parser's fragment parser close promise to null.
+    - 11g. Abort parser.
+  - 12. Let writeAlgorithm be the following steps given chunk:
+    - 12a. Let chunkString be the result of converting chunk to a DOMString. If this throws an exception e, catch it, abort parser, and return a promise rejected with e in realm.
+    - 12b. If referenceChild is non-null, referenceChild's parent is not target, and parser's invalid reference child steps are non-null, then run parser's invalid reference child steps given referenceChild.
+    - 12c. If writeError is non-null, then return a promise rejected with writeError in realm.
+    - 12d. Append chunkString to the end of parser's input stream, and run a fragment parser given parser. The encoding confidence is irrelevant.
+    - 12e. If writeError is non-null, then return a promise rejected with writeError in realm.
+    - 12f. Return a promise resolved with undefined in realm.
+  - 13. Let closeAlgorithm be the following steps:
+    - 13a. Let closePromise be a new promise created in realm.
+    - 13b. Set parser's fragment parser close promise to closePromise.
+    - 13c. Append an explicit "EOF" character to the end of parser's input stream, and run a fragment parser given parser.
+    - 13d. Return closePromise.
+  - 14. Let abortAlgorithm be the following steps given reason:
+    - 14a. Abort parser.
+    - 14b. Return a promise resolved with undefined in realm.
+  - 15. Set up stream with writeAlgorithm set to writeAlgorithm, closeAlgorithm set to closeAlgorithm, and abortAlgorithm set to abortAlgorithm.
+  - 16. Return stream.
+
+#### [8.5.4 HTML serialization methods](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#html-serialization-methods)
 
 Status: reviewed (2026-11-01)
 > `Element::GetHTML` and `ShadowRoot::GetHTML`.
@@ -233,16 +369,19 @@ Status: reviewed (2026-11-01)
 
 - [x] [ShadowRoot.getHTML(options)](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-shadowroot-gethtml) — ShadowRoot's getHTML(options) method steps are to return the result of HTML fragment serialization algorithm with this, options["serializableShadowRoots"], and options["shadowRoots"].
 
-#### [8.5.4 The innerHTML property](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#the-innerhtml-property)
+#### [8.5.5 The innerHTML property](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#the-innerhtml-property)
 
-Status: reviewed (2026-11-01)
+Status: reviewed (2026-11-29)
 > The fragment parsing and serializing algorithm steps (`HTMLInsertionAlgorithms.cpp`, `Editing/Markup/Markup.cpp`); `innerHTML` follows the existing markup code (see `DIFFERENCES.md`).
 <!-- definitions: fragment-parser-mode fragment-parser-mode-safe fragment-parser-mode-unsafe fragment-parser-mode-legacy -->
 
 - [x] [fragment serializing algorithm steps](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#fragment-serializing-algorithm-steps) — The fragment serializing algorithm steps, given an Element, Document, or DocumentFragment node and a boolean require well-formed, are:
   - 1. Let context document be node's node document.
   - 2. If context document is an HTML document, then return the result of HTML fragment serialization algorithm with node, false, and « ».
-  - 3. Return the XML serialization of node given require well-formed.
+  - 3. If node is a template element, then set node to node's template contents.
+  - 4. Let markup be the empty string.
+  - 5. For each child of node's children, append the XML serialization of child given require well-formed to markup.
+  - 6. Return markup.
 
 - [x] [target for HTML insertion](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#target-for-html-insertion) — To get the target for HTML insertion, given an Element element:
   - 1. If element is a template element, then return element's template contents.
@@ -271,22 +410,18 @@ Status: reviewed (2026-11-01)
 
 - [x] [parse HTML for insertion](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#parse-html-for-insertion) — To parse HTML for insertion, given an Element or DocumentFragment target, a string html, a SetHTMLOptions or SetHTMLUnsafeOptions dictionary, or a TrustedHTMLParserOptions object options, and a fragment parser mode mode:
   - 1. If mode is Safe:
-    - 1a. Let context be target if target is an Element; otherwise target's host.
-    - 1b. Assert: context is non-null.
-    - 1c. If all of the following are true: context's local name is "script"; and; context's namespace is the HTML namespace or the SVG namespace, then return null.
+    - 1a. Let context be the parser context element given target.
+    - 1b. If all of the following are true: context's local name is "script"; and; context's namespace is the HTML namespace or the SVG namespace, then return null.
   - 2. Return the result of invoking the fragment parsing algorithm steps given target, html, options, and mode.
 
 - [x] [fragment parsing algorithm steps](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#fragment-parsing-algorithm-steps) — The fragment parsing algorithm steps, given an Element or DocumentFragment target, a string markup, a SetHTMLOptions or SetHTMLUnsafeOptions dictionary, or a TrustedHTMLParserOptions object options, and a fragment parser mode mode, are:
   - 1. If mode is Legacy and target's node document is an XML document, then return the result of invoking the XML fragment parsing algorithm given target and markup.
   - 2. Let safe be true if mode is Safe; otherwise false.
   - 3. Let sanitizerConfig be the result of getting a sanitizer config from options given options and safe.
-  - 4. Let scriptingMode be Inert.
-  - 5. Let runScripts be options's runScripts if options is a TrustedHTMLParserOptions; otherwise options["runScripts"] with default false.
-  - 6. If runScripts is true:
-    - 6a. Assert: mode is not Safe.
-    - 6b. Set scriptingMode to Fragment.
-  - 7. Let allowDeclarativeShadowRoots be false if mode is Legacy; otherwise true.
-  - 8. Return the result of the HTML fragment parsing algorithm given target, markup, allowDeclarativeShadowRoots, scriptingMode, and sanitizerConfig.
+  - 4. Let runScripts be options's runScripts if options is a TrustedHTMLParserOptions; otherwise options["runScripts"] with default false.
+  - 5. Assert: runScripts is false or mode is not Safe.
+  - 6. Let allowDeclarativeShadowRoots be false if mode is Legacy; otherwise true.
+  - 7. Return the result of invoking the HTML fragment parsing algorithm given target, markup, allowDeclarativeShadowRoots, runScripts, and sanitizerConfig.
 
 - [x] [Element.innerHTML](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-innerhtml) — Element's innerHTML getter steps are to return the result of running fragment serializing algorithm steps with this and true.
 
@@ -301,7 +436,7 @@ Status: reviewed (2026-11-01)
   - 1. Let (compliantString, compliantOptions) be the result of invoking the get trusted type compliant input algorithm with this's relevant global object, the given value, a new SetHTMLUnsafeOptions dictionary, "ShadowRoot innerHTML", this's node document's type, and false.
   - 2. Filter and set HTML given this, compliantString, compliantOptions, and Legacy.
 
-#### [8.5.5 The outerHTML property](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#the-outerhtml-property)
+#### [8.5.6 The outerHTML property](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#the-outerhtml-property)
 
 Status: reviewed (2026-11-01)
 > `Element::SetOuterHTML` and `OuterHTML`.
@@ -319,7 +454,7 @@ Status: reviewed (2026-11-01)
   - 6. Let fragment be the result of invoking the fragment parsing algorithm steps given parent, compliantString, compliantOptions, and Legacy.
   - 7. Replace this with fragment within this's parent.
 
-#### [8.5.6 The insertAdjacentHTML() method](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#the-insertadjacenthtml%28%29-method)
+#### [8.5.7 The insertAdjacentHTML() method](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#the-insertadjacenthtml%28%29-method)
 
 Status: reviewed (2026-11-01)
 > `Element::InsertAdjacentHTML`.
@@ -334,7 +469,7 @@ Status: reviewed (2026-11-01)
   - 5. Let fragment be the result of invoking the fragment parsing algorithm steps given context, compliantString, compliantOptions, and Legacy.
   - 6. Use the first matching item from this list: If position is an ASCII case-insensitive match for the string "beforebegin" Insert fragment into this's parent before this. If position is an ASCII case-insensitive match for the string "afterbegin" Insert fragment into this before its first child. If position is an ASCII case-insensitive match for the string "beforeend" Append fragment to this. If posi…
 
-#### [8.5.7 The createContextualFragment() method](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#the-createcontextualfragment%28%29-method)
+#### [8.5.8 The createContextualFragment() method](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#the-createcontextualfragment%28%29-method)
 
 Status: reviewed (2026-11-01)
 > Fixed: added `Range::CreateContextualFragment`.
@@ -348,7 +483,7 @@ Status: reviewed (2026-11-01)
   - 6. If element is null or all of the following are true: element's node document is an HTML document;; element's local name is "html"; and; element's namespace is the HTML namespace, then set element to the result of creating an element given node's node document, "body", and the HTML namespace.
   - 7. Return the result of invoking the fragment parsing algorithm steps given element, compliantString, compliantOptions, and Legacy.
 
-#### [8.5.8 The XMLSerializer interface](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#the-xmlserializer-interface)
+#### [8.5.9 The XMLSerializer interface](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#the-xmlserializer-interface)
 
 Status: n/a (there is no `XMLSerializer`: `SerializeFragment` with `SerializationSyntax::XML` serializes a node as XML)
 

@@ -8,7 +8,7 @@ namespace krys::web
   {
   }
 
-#pragma region HTMLMenuElement Obsolete members
+#pragma region HTMLMenuElement (Obsolete methods)
 
   bool HTMLMenuElement::Compact() const noexcept
   {

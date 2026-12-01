@@ -9,27 +9,26 @@
 #include "Krystal.Web/Css/Values/RatioValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
-#include "Krystal.Web/Dom/Algorithms/ElementAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/EventDispatcher.hpp"
-#include "Krystal.Web/Dom/Algorithms/MutationAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/NodeAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
+#include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
-#include "Krystal.Web/Dom/Internals/ElementFactory.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/NodeAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
+#include "Krystal.Web/Dom/Nodes/ElementFactory.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
-#include "Krystal.Web/Dom/Nodes/TextDirectionState.hpp"
 #include "Krystal.Web/Dom/Ranges/SimpleRange.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
-#include "Krystal.Web/Html/Algorithms/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Attributes/EnumeratedAttributes.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/CloseWatcher/CloseWatcher.hpp"
 #include "Krystal.Web/Html/Collections/LabelsNodeList.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
-#include "Krystal.Web/Html/CustomElement/ElementInternals.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/ElementInternals.hpp"
+#include "Krystal.Web/Html/Elements/Algorithms/TextDirectionState.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBRElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLButtonElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDialogElement.hpp"
@@ -41,9 +40,12 @@
 #include "Krystal.Web/Html/Events/SimulatedClick.hpp"
 #include "Krystal.Web/Html/Events/ToggleEvent.hpp"
 #include "Krystal.Web/Html/Forms/FormAssociatedElement.hpp"
-#include "Krystal.Web/Html/Internals/PopoverData.hpp"
-#include "Krystal.Web/Html/MicroParsers/Dimensions.hpp"
-#include "Krystal.Web/Html/MicroParsers/Numbers.hpp"
+#include "Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcher.hpp"
+#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
+#include "Krystal.Web/Html/Interaction/PopoverData.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Colors.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Dimensions.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
@@ -103,35 +105,6 @@ namespace krys::web
     return IsTranslateEnabled(*this);
   }
 
-  bool HTMLElement::IsTranslateEnabled(const Element &element) noexcept
-  {
-    for (auto *ancestor = &element; ancestor; ancestor = ancestor->ParentElement())
-    {
-      // If an HTML element's translate attribute is in the Yes state, then the element's translation mode is
-      // in the translate-enabled state; otherwise, if the element's translate attribute is in the No state,
-      // then the element's translation mode is in the no-translate state.
-      if (auto *htmlElement = DynamicDowncast<HTMLElement>(*ancestor))
-      {
-        auto state = html::EnumeratedAttribute<"translate", HTMLElement>::ResolveState(
-          html::Reflect<DOMString>(*htmlElement, u8"translate"));
-        if (state == html::TranslateAttributeState::Yes)
-        {
-          return true;
-        }
-        if (state == html::TranslateAttributeState::No)
-        {
-          return false;
-        }
-      }
-
-      // Otherwise, either the element's translate attribute is in the Inherit state, or the element is not
-      // an HTML element and thus does not have a translate attribute; in either case, the element's
-      // translation mode is in the same state as its parent element's, if any, or in the translate-enabled
-      // state, if the element's parent element is null.
-    }
-    return true;
-  }
-
   void HTMLElement::Translate(bool value) noexcept
   {
     // On setting, it must set the content attribute's value to "yes" if the new value is true, and set the
@@ -167,12 +140,6 @@ namespace krys::web
     // 3. Return false.
     // (Any other value, and the missing value, is in the Hidden state.)
     return state == html::HiddenAttributeState::Hidden;
-  }
-
-  bool HTMLElement::IsHiddenUntilFound() const noexcept
-  {
-    return html::EnumeratedAttribute<"hidden", HTMLElement>::ResolveState(GetAttribute(u8"hidden"))
-           == html::HiddenAttributeState::UntilFound;
   }
 
   // https://html.spec.whatwg.org/multipage/interaction.html#dom-hidden
@@ -249,67 +216,6 @@ namespace krys::web
     html::Reflect<bool>(*this, u8"inert", krys::move(value));
   }
 
-  bool HTMLElement::CanBeActuallyDisabled() const noexcept
-  {
-    if (auto *customElement = DynamicDowncast<HTMLMaybeFormAssociatedCustomElement>(*this))
-    {
-      return customElement->IsFormAssociatedCustomElement();
-    }
-    return IsHTMLButtonElement() || IsHTMLInputElement() || IsHTMLSelectElement() || IsHTMLTextAreaElement()
-           || IsHTMLOptGroupElement() || IsHTMLOptionElement() || IsHTMLFieldSetElement();
-  }
-
-  // https://html.spec.whatwg.org/multipage/semantics-other.html#concept-element-disabled
-  bool HTMLElement::IsActuallyDisabled() const noexcept
-  {
-    // An element is said to be actually disabled if it is one of the following: a button, input, select or
-    // textarea element that is disabled; an optgroup element that has a disabled attribute or whose nearest
-    // ancestor select is disabled; an option element that is disabled or whose nearest ancestor select is
-    // disabled; a fieldset element that is a disabled fieldset (HTMLFieldSetElement's); a form-associated
-    // custom element that is disabled.
-    if (!CanBeActuallyDisabled())
-    {
-      return false;
-    }
-    if (IsDisabledFormControl())
-    {
-      return true;
-    }
-    if (IsHTMLOptGroupElement() || IsHTMLOptionElement())
-    {
-      for (auto *ancestor = ParentElement(); ancestor; ancestor = ancestor->ParentElement())
-      {
-        if (auto *select = DynamicDowncast<HTMLSelectElement>(*ancestor))
-        {
-          return select->IsDisabledFormControl();
-        }
-      }
-    }
-    return false;
-  }
-
-  bool HTMLElement::MatchesReadWritePseudoClass() const noexcept
-  {
-    return EditabilityFromContentEditableAttr(*this) != Node::Editability::ReadOnly;
-  }
-
-  RefPtr<NodeList> HTMLElement::Labels() noexcept
-  {
-    if (!IsLabelable())
-    {
-      return nullptr;
-    }
-
-    auto &cachedLabels = EnsureNodeRareData().LabelsNodeList();
-    if (auto labels = cachedLabels.lock())
-    {
-      return labels;
-    }
-    Ref<NodeList> labels = CreateRef<html::LabelsNodeList>(*this);
-    cachedLabels = CreateWeakPtr<NodeList>(labels.get());
-    return labels;
-  }
-
   // https://html.spec.whatwg.org/multipage/interaction.html#dom-click
   // 1. If this element is a form control that is disabled, then return.
   // 2. If this element's click in progress flag is set, then return.
@@ -333,14 +239,6 @@ namespace krys::web
   {
     html::CEReactionsScope ceReactions;
     html::Reflect<DOMString>(*this, u8"accesskey", krys::move(value));
-  }
-
-  bool HTMLElement::AccessKeyAction(bool sendMouseEvents) noexcept
-  {
-    (void)StyledElement::AccessKeyAction(sendMouseEvents);
-    return DispatchSimulatedClick(nullptr, sendMouseEvents
-                                             ? html::SimulatedClickMouseEventOptions::SendMouseUpDownEvents
-                                             : html::SimulatedClickMouseEventOptions::SendNoEvents);
   }
 
   DOMString HTMLElement::AccessKeyLabel() const noexcept
@@ -384,13 +282,13 @@ namespace krys::web
     {
       switch (element.TagQualifiedName().TagName())
       {
-        case html::TagName::button:
-        case html::TagName::fieldset:
-        case html::TagName::input:
-        case html::TagName::output:
-        case html::TagName::select:
-        case html::TagName::textarea: break;
-        default:                      return nullptr;
+        case TagName::button:
+        case TagName::fieldset:
+        case TagName::input:
+        case TagName::output:
+        case TagName::select:
+        case TagName::textarea: break;
+        default:                return nullptr;
       }
       auto *formAssociated = const_cast<HTMLElement &>(element).AsFormAssociatedElement();
       return formAssociated ? formAssociated->Form() : nullptr;
@@ -547,35 +445,6 @@ namespace krys::web
     // The setter steps are: if the given value is true, then the element's autocorrect attribute must be set
     // to "on"; otherwise it must be set to "off".
     dom::ElementAlgorithms::SetAttributeValue(*this, u8"autocorrect", value ? u8"on" : u8"off");
-  }
-
-  // https://html.spec.whatwg.org/multipage/interaction.html#dom-inputmode
-  // The inputMode IDL attribute must reflect the inputmode content attribute, limited to only known values.
-  DOMString HTMLElement::InputMode() const noexcept
-  {
-    return html::ReflectEnumerated<"inputmode">(*this);
-  }
-
-  // https://html.spec.whatwg.org/multipage/interaction.html#dom-inputmode
-  void HTMLElement::InputMode(DOMString value) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    dom::ElementAlgorithms::SetAttributeValue(*this, u8"inputmode", krys::move(value));
-  }
-
-  // https://html.spec.whatwg.org/multipage/interaction.html#dom-enterkeyhint
-  // The enterKeyHint IDL attribute must reflect the enterkeyhint content attribute, limited to only known
-  // values.
-  DOMString HTMLElement::EnterKeyHint() const noexcept
-  {
-    return html::ReflectEnumerated<"enterkeyhint">(*this);
-  }
-
-  // https://html.spec.whatwg.org/multipage/interaction.html#dom-enterkeyhint
-  void HTMLElement::EnterKeyHint(DOMString value) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    dom::ElementAlgorithms::SetAttributeValue(*this, u8"enterkeyhint", krys::move(value));
   }
 
   namespace
@@ -888,44 +757,18 @@ namespace krys::web
     html::Reflect<Maybe<DOMString>>(*this, u8"popover", krys::move(value));
   }
 
-  uint32 HTMLElement::HeadingOffset() const noexcept
-  {
-    return html::Reflect<uint32, html::ReflectRange<uint32>(0u, 8u)>(*this, u8"headingoffset");
-  }
-
-  void HTMLElement::HeadingOffset(uint32 value) noexcept
-  {
-    html::Reflect<uint32>(*this, u8"headingoffset", krys::move(value));
-  }
-
-  bool HTMLElement::HeadingReset() const noexcept
-  {
-    return html::Reflect<bool>(*this, u8"headingreset");
-  }
-
-  void HTMLElement::HeadingReset(bool value) noexcept
-  {
-    html::Reflect<bool>(*this, u8"headingreset", krys::move(value));
-  }
-
-#pragma endregion
-
-#pragma region Presentational hints
-
   namespace
   {
     KRYS_NODISCARD css::ValueId UnicodeBidiAttributeForDirAuto(const HTMLElement &element) noexcept
     {
       auto tagName = element.TagQualifiedName().TagName();
-      if (tagName == html::TagName::pre || tagName == html::TagName::textarea)
+      if (tagName == TagName::pre || tagName == TagName::textarea)
       {
         return css::ValueId::Plaintext;
       }
       return css::ValueId::Isolate;
     }
   }
-
-#pragma region Popovers
 
   namespace
   {
@@ -1156,6 +999,544 @@ namespace krys::web
     }
     return {};
   }
+
+  uint32 HTMLElement::HeadingOffset() const noexcept
+  {
+    return html::Reflect<uint32, html::ReflectRange<uint32>(0u, 8u)>(*this, u8"headingoffset");
+  }
+
+  void HTMLElement::HeadingOffset(uint32 value) noexcept
+  {
+    html::Reflect<uint32>(*this, u8"headingoffset", krys::move(value));
+  }
+
+  bool HTMLElement::HeadingReset() const noexcept
+  {
+    return html::Reflect<bool>(*this, u8"headingreset");
+  }
+
+  void HTMLElement::HeadingReset(bool value) noexcept
+  {
+    html::Reflect<bool>(*this, u8"headingreset", krys::move(value));
+  }
+
+#pragma endregion
+
+#pragma region ElementContentEditable Mixin
+
+  // https://html.spec.whatwg.org/multipage/interaction.html#dom-contenteditable
+  DOMString HTMLElement::ContentEditable() const noexcept
+  {
+    // The contentEditable IDL attribute, on getting, must return the string "true" if the content attribute
+    // is set to the True state, "plaintext-only" if the content attribute is set to the Plaintext-Only state,
+    // "false" if the content attribute is set to the False state, and "inherit" otherwise.
+    switch (html::EnumeratedAttribute<"contenteditable", HTMLElement>::ResolveState(
+      GetAttribute(u8"contenteditable")))
+    {
+      case html::ContentEditableAttributeState::True:          return u8"true";
+      case html::ContentEditableAttributeState::PlaintextOnly: return u8"plaintext-only";
+      case html::ContentEditableAttributeState::False:         return u8"false";
+      case html::ContentEditableAttributeState::Inherit:       return u8"inherit";
+    }
+    krys_unreachable();
+  }
+
+  // https://html.spec.whatwg.org/multipage/interaction.html#dom-contenteditable
+  ExceptionOr<void> HTMLElement::ContentEditable(DOMStringView value) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    // On setting, if the new value is an ASCII case-insensitive match for the string "inherit", then the
+    // content attribute must be removed, if the new value is an ASCII case-insensitive match for the string
+    // "true", then the content attribute must be set to the string "true", if the new value is an ASCII
+    // case-insensitive match for the string "plaintext-only", then the content attribute must be set to the
+    // string "plaintext-only", if the new value is an ASCII case-insensitive match for the string "false",
+    // then the content attribute must be set to the string "false", and otherwise the attribute setter must
+    // throw a "SyntaxError" DOMException.
+    if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"inherit"))
+    {
+      dom::ElementAlgorithms::RemoveAttributeByName(u8"contenteditable", *this);
+      return {};
+    }
+    for (auto keyword : {u8"true", u8"plaintext-only", u8"false"})
+    {
+      if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, keyword))
+      {
+        dom::ElementAlgorithms::SetAttributeValue(*this, u8"contenteditable", keyword);
+        return {};
+      }
+    }
+    return Exception {ExceptionCode::SyntaxError};
+  }
+
+  // https://html.spec.whatwg.org/multipage/interaction.html#dom-enterkeyhint
+  // The enterKeyHint IDL attribute must reflect the enterkeyhint content attribute, limited to only known
+  // values.
+  DOMString HTMLElement::EnterKeyHint() const noexcept
+  {
+    return html::ReflectEnumerated<"enterkeyhint">(*this);
+  }
+
+  // https://html.spec.whatwg.org/multipage/interaction.html#dom-enterkeyhint
+  void HTMLElement::EnterKeyHint(DOMString value) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    dom::ElementAlgorithms::SetAttributeValue(*this, u8"enterkeyhint", krys::move(value));
+  }
+
+  // https://html.spec.whatwg.org/multipage/interaction.html#dom-inputmode
+  // The inputMode IDL attribute must reflect the inputmode content attribute, limited to only known values.
+  DOMString HTMLElement::InputMode() const noexcept
+  {
+    return html::ReflectEnumerated<"inputmode">(*this);
+  }
+
+  // https://html.spec.whatwg.org/multipage/interaction.html#dom-inputmode
+  void HTMLElement::InputMode(DOMString value) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    dom::ElementAlgorithms::SetAttributeValue(*this, u8"inputmode", krys::move(value));
+  }
+
+#pragma endregion
+
+  bool HTMLElement::IsTranslateEnabled(const Element &element) noexcept
+  {
+    for (auto *ancestor = &element; ancestor; ancestor = ancestor->ParentElement())
+    {
+      // If an HTML element's translate attribute is in the Yes state, then the element's translation mode is
+      // in the translate-enabled state; otherwise, if the element's translate attribute is in the No state,
+      // then the element's translation mode is in the no-translate state.
+      if (auto *htmlElement = DynamicDowncast<HTMLElement>(*ancestor))
+      {
+        auto state = html::EnumeratedAttribute<"translate", HTMLElement>::ResolveState(
+          html::Reflect<DOMString>(*htmlElement, u8"translate"));
+        if (state == html::TranslateAttributeState::Yes)
+        {
+          return true;
+        }
+        if (state == html::TranslateAttributeState::No)
+        {
+          return false;
+        }
+      }
+
+      // Otherwise, either the element's translate attribute is in the Inherit state, or the element is not
+      // an HTML element and thus does not have a translate attribute; in either case, the element's
+      // translation mode is in the same state as its parent element's, if any, or in the translate-enabled
+      // state, if the element's parent element is null.
+    }
+    return true;
+  }
+
+  bool HTMLElement::IsHiddenUntilFound() const noexcept
+  {
+    return html::EnumeratedAttribute<"hidden", HTMLElement>::ResolveState(GetAttribute(u8"hidden"))
+           == html::HiddenAttributeState::UntilFound;
+  }
+
+  bool HTMLElement::AccessKeyAction(bool sendMouseEvents) noexcept
+  {
+    (void)StyledElement::AccessKeyAction(sendMouseEvents);
+    return DispatchSimulatedClick(nullptr, sendMouseEvents
+                                             ? html::SimulatedClickMouseEventOptions::SendMouseUpDownEvents
+                                             : html::SimulatedClickMouseEventOptions::SendNoEvents);
+  }
+
+  Node::Editability HTMLElement::EditabilityFromContentEditableAttr(const Node &node) noexcept
+  {
+    auto *startElement = DynamicDowncast<Element>(node);
+    if (!startElement)
+    {
+      startElement = node.ParentElement();
+    }
+    for (auto *element = startElement; element; element = element->ParentElement())
+    {
+      if (!Is<HTMLElement>(*element))
+      {
+        continue;
+      }
+      switch (html::EnumeratedAttribute<"contenteditable", HTMLElement>::ResolveState(
+        element->GetAttribute(u8"contenteditable")))
+      {
+        case html::ContentEditableAttributeState::True:          return Node::Editability::CanEditRichly;
+        case html::ContentEditableAttributeState::PlaintextOnly: return Node::Editability::CanEditPlainText;
+        case html::ContentEditableAttributeState::False:         return Node::Editability::ReadOnly;
+        case html::ContentEditableAttributeState::Inherit:       break;
+      }
+    }
+
+    auto *containingShadowRoot = dom::TreeTraversal::ContainingShadowRoot(node);
+    if (containingShadowRoot && containingShadowRoot->Mode() == dom::ShadowRootMode::UserAgent)
+    {
+      return Node::Editability::ReadOnly;
+    }
+
+    if (node.NodeDocument().InDesignMode() && node.IsInDocumentTree())
+    {
+      return Node::Editability::CanEditRichly;
+    }
+
+    return Node::Editability::ReadOnly;
+  }
+
+#pragma region Presentational hints
+
+  void HTMLElement::MapLanguageAttributeToLocale(DOMStringView value,
+                                                 css::MutableStyleProperties &style) noexcept
+  {
+    if (!value.empty())
+    {
+      // A string, so that the language isn't read as a keyword.
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::InternalLocale,
+                                           css::SerialiseString(CSSOMString(value)));
+    }
+    else
+    {
+      // An empty lang says the language is unknown.
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::InternalLocale, css::ValueId::Auto);
+    }
+  }
+
+  bool HTMLElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
+                                                       const DOMStringAtom &namespaceURI) const noexcept
+  {
+    if (namespaceURI == null)
+    {
+      if (localName == u8"align" || localName == u8"contenteditable" || localName == u8"hidden"
+          || localName == u8"lang" || localName == u8"draggable" || localName == u8"dir")
+      {
+        return true;
+      }
+    }
+    else if (namespaceURI == infra::namespaces::XML && localName == u8"lang")
+    {
+      return true;
+    }
+    return StyledElement::HasPresentationalHintsForAttribute(localName, namespaceURI);
+  }
+
+  void HTMLElement::CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
+                                                           const DOMStringAtom &namespaceURI,
+                                                           DOMStringView value,
+                                                           css::MutableStyleProperties &style) noexcept
+  {
+    if (namespaceURI == infra::namespaces::XML && localName == u8"lang")
+    {
+      MapLanguageAttributeToLocale(value, style);
+      return;
+    }
+    if (namespaceURI != null)
+    {
+      StyledElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
+      return;
+    }
+
+    if (localName == u8"align")
+    {
+      if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"middle"))
+      {
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, css::ValueId::Center);
+      }
+      else
+      {
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, value);
+      }
+    }
+    else if (localName == u8"contenteditable")
+    {
+      auto userModifyValue = css::ValueId::ReadWrite;
+      auto state = html::EnumeratedAttribute<"contenteditable", HTMLElement>::ResolveState(value);
+      switch (state)
+      {
+        case html::ContentEditableAttributeState::Inherit:
+        {
+          return;
+        }
+        case html::ContentEditableAttributeState::False:
+        {
+          userModifyValue = css::ValueId::ReadOnly;
+          break;
+        }
+        case html::ContentEditableAttributeState::PlaintextOnly:
+        case html::ContentEditableAttributeState::True:
+        {
+          if (state == html::ContentEditableAttributeState::PlaintextOnly)
+          {
+            userModifyValue = css::ValueId::ReadWritePlaintextOnly;
+          }
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::OverflowWrap, css::ValueId::BreakWord);
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::LineBreak,
+                                               css::ValueId::AfterWhiteSpace);
+          break;
+        }
+      }
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::InternalUserModify, userModifyValue);
+    }
+    else if (localName == u8"hidden")
+    {
+      // The hiddenUntilFoundEnabled setting is on by default.
+      if (html::EnumeratedAttribute<"hidden", HTMLElement>::ResolveState(value)
+          == html::HiddenAttributeState::UntilFound)
+      {
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::ContentVisibility, css::ValueId::Hidden);
+      }
+      else
+      {
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::Display, css::ValueId::None);
+      }
+    }
+    else if (localName == u8"draggable")
+    {
+      switch (html::EnumeratedAttribute<"draggable", HTMLElement>::ResolveState(value))
+      {
+        case html::DraggableAttributeState::True:
+        {
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::InternalUserDrag,
+                                               css::ValueId::Element);
+          break;
+        }
+        case html::DraggableAttributeState::False:
+        {
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::InternalUserDrag, css::ValueId::None);
+          break;
+        }
+        case html::DraggableAttributeState::Auto: break;
+      }
+    }
+    else if (localName == u8"dir")
+    {
+      switch (html::ParseTextDirectionState(value))
+      {
+        case html::TextDirectionState::Auto:
+        {
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::UnicodeBidi,
+                                               UnicodeBidiAttributeForDirAuto(*this));
+          break;
+        }
+        case html::TextDirectionState::LTR:
+        case html::TextDirectionState::RTL:
+        {
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::Direction, value);
+          auto tagName = TagQualifiedName().TagName();
+          if (tagName != TagName::bdi && tagName != TagName::bdo && tagName != TagName::output)
+          {
+            AddPropertyToPresentationalHintStyle(style, css::PropertyId::UnicodeBidi, css::ValueId::Isolate);
+          }
+          break;
+        }
+        case html::TextDirectionState::Undefined: break;
+      }
+    }
+    else if (localName == u8"lang")
+    {
+      // xml:lang wins over lang.
+      if (!HasAttributeNS(infra::namespaces::XML, u8"lang"))
+      {
+        MapLanguageAttributeToLocale(value, style);
+      }
+    }
+    else
+    {
+      StyledElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
+    }
+  }
+
+  uint32 HTMLElement::ParseBorderWidthAttribute(Maybe<DOMStringView> value) const noexcept
+  {
+    if (value)
+    {
+      if (auto borderWidth = html::Numbers::ParseNonNegativeInteger(*value);
+          borderWidth.Success() && borderWidth.Value <= std::numeric_limits<int32>::max())
+      {
+        return static_cast<uint32>(borderWidth.Value);
+      }
+    }
+
+    return TagQualifiedName().TagName() == TagName::table && value ? 1 : 0;
+  }
+
+  void HTMLElement::ApplyBorderAttributeToStyle(DOMStringView value,
+                                                css::MutableStyleProperties &style) noexcept
+  {
+    AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderWidth,
+                                         ParseBorderWidthAttribute(value), css::UnitType::px);
+    AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderStyle, css::ValueId::Solid);
+  }
+
+  void HTMLElement::AddParsedWidthAndHeightToAspectRatioList(double width, double height,
+                                                             css::MutableStyleProperties &style) noexcept
+  {
+    style.SetProperty(css::PropertyId::AspectRatio, css::ValueList::CreateSpaceSeparated(
+                                                      css::PrimitiveValue::Create(css::ValueId::Auto),
+                                                      css::RatioValue::Create(css::Ratio {width, height})));
+  }
+
+  void HTMLElement::ApplyAlignmentAttributeToStyle(DOMStringView alignment,
+                                                   css::MutableStyleProperties &style) noexcept
+  {
+    // Most keywords align vertically; left and right float the element.
+    auto floatValue = css::ValueId::Invalid;
+    auto verticalAlignValue = css::ValueId::Invalid;
+
+    // NOLINTBEGIN(bugprone-branch-clone): one branch per keyword.
+    if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"absmiddle")
+        || infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"abscenter"))
+    {
+      verticalAlignValue = css::ValueId::Middle;
+    }
+    else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"absbottom"))
+    {
+      verticalAlignValue = css::ValueId::Bottom;
+    }
+    else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"left"))
+    {
+      floatValue = css::ValueId::Left;
+      verticalAlignValue = css::ValueId::Top;
+    }
+    else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"right"))
+    {
+      floatValue = css::ValueId::Right;
+      verticalAlignValue = css::ValueId::Top;
+    }
+    else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"top"))
+    {
+      verticalAlignValue = css::ValueId::Top;
+    }
+    else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"middle"))
+    {
+      verticalAlignValue = css::ValueId::InternalBaselineMiddle;
+    }
+    else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"center"))
+    {
+      verticalAlignValue = css::ValueId::Middle;
+    }
+    else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"bottom"))
+    {
+      verticalAlignValue = css::ValueId::Baseline;
+    }
+    else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"texttop"))
+    {
+      verticalAlignValue = css::ValueId::TextTop;
+    }
+    // NOLINTEND(bugprone-branch-clone)
+
+    if (floatValue != css::ValueId::Invalid)
+    {
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::Float, floatValue);
+    }
+
+    if (verticalAlignValue != css::ValueId::Invalid)
+    {
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, verticalAlignValue);
+    }
+  }
+
+  void HTMLElement::ApplyAspectRatioFromWidthAndHeightAttributesToStyle(
+    DOMStringView widthAttribute, DOMStringView heightAttribute, css::MutableStyleProperties &style) noexcept
+  {
+    auto dimensionWidth = html::Dimensions::ParseHTMLDimension(widthAttribute);
+    if (!dimensionWidth || dimensionWidth->DimensionType != html::HTMLDimension::Type::Pixel)
+    {
+      return;
+    }
+    auto dimensionHeight = html::Dimensions::ParseHTMLDimension(heightAttribute);
+    if (!dimensionHeight || dimensionHeight->DimensionType != html::HTMLDimension::Type::Pixel)
+    {
+      return;
+    }
+
+    AddParsedWidthAndHeightToAspectRatioList(dimensionWidth->Number, dimensionHeight->Number, style);
+  }
+
+  void HTMLElement::ApplyAspectRatioWithoutDimensionalRulesFromWidthAndHeightAttributesToStyle(
+    DOMStringView widthAttribute, DOMStringView heightAttribute, css::MutableStyleProperties &style) noexcept
+  {
+    auto dimensionWidth = html::Numbers::ParseNonNegativeInteger(widthAttribute);
+    if (!dimensionWidth.Success())
+    {
+      return;
+    }
+    auto dimensionHeight = html::Numbers::ParseNonNegativeInteger(heightAttribute);
+    if (!dimensionHeight.Success())
+    {
+      return;
+    }
+
+    AddParsedWidthAndHeightToAspectRatioList(static_cast<double>(dimensionWidth.Value),
+                                             static_cast<double>(dimensionHeight.Value), style);
+  }
+
+  void HTMLElement::AddHTMLLengthToStyle(css::MutableStyleProperties &style, css::PropertyId property,
+                                         DOMStringView value, AllowPercentage allowPercentage,
+                                         UseCSSPXAsUnitType useCSSPX, IsMultiLength isMultiLength,
+                                         AllowZeroValue allowZeroValue) noexcept
+  {
+    // Without a zero value, these are the rules for parsing nonzero dimension values.
+    // @see
+    // https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#rules-for-parsing-non-zero-dimension-values
+    auto dimensionValue = isMultiLength == IsMultiLength::No ? html::Dimensions::ParseHTMLDimension(value)
+                                                             : html::Dimensions::ParseHTMLMultiLength(value);
+    if (!dimensionValue || (!dimensionValue->Number && allowZeroValue == AllowZeroValue::No))
+    {
+      return;
+    }
+    if (dimensionValue->DimensionType == html::HTMLDimension::Type::Percentage)
+    {
+      if (allowPercentage == AllowPercentage::Yes)
+      {
+        AddPropertyToPresentationalHintStyle(style, property, dimensionValue->Number,
+                                             css::UnitType::Percentage);
+      }
+      return;
+    }
+    if (useCSSPX == UseCSSPXAsUnitType::Yes)
+    {
+      AddPropertyToPresentationalHintStyle(style, property, dimensionValue->Number, css::UnitType::px);
+    }
+    else
+    {
+      AddPropertyToPresentationalHintStyle(style, property, dimensionValue->Number, css::UnitType::Number);
+    }
+  }
+
+  void HTMLElement::AddHTMLLengthToStyle(css::MutableStyleProperties &style, css::PropertyId property,
+                                         DOMStringView value, AllowZeroValue allowZeroValue) noexcept
+  {
+    AddHTMLLengthToStyle(style, property, value, AllowPercentage::Yes, UseCSSPXAsUnitType::Yes,
+                         IsMultiLength::No, allowZeroValue);
+  }
+
+  void HTMLElement::AddHTMLMultiLengthToStyle(css::MutableStyleProperties &style, css::PropertyId property,
+                                              DOMStringView value) noexcept
+  {
+    AddHTMLLengthToStyle(style, property, value, AllowPercentage::Yes, UseCSSPXAsUnitType::Yes,
+                         IsMultiLength::Yes);
+  }
+
+  void HTMLElement::AddHTMLPixelsToStyle(css::MutableStyleProperties &style, css::PropertyId property,
+                                         DOMStringView value) noexcept
+  {
+    AddHTMLLengthToStyle(style, property, value, AllowPercentage::No, UseCSSPXAsUnitType::Yes,
+                         IsMultiLength::No);
+  }
+
+  void HTMLElement::AddHTMLColorToStyle(css::MutableStyleProperties &style, css::PropertyId property,
+                                        DOMStringView attributeValue) noexcept
+  {
+    if (auto color = html::Colors::ParseLegacyColorValue(attributeValue))
+    {
+      style.SetProperty(property, css::ValuePool::MainThreadPool().CreateColorValue(web::Color(*color)));
+    }
+  }
+
+  DOMString HTMLElement::AttributeOrEmpty(DOMStringView localName) const noexcept
+  {
+    return GetAttribute(DOMStringAtom(localName)).value_or(DOMString {});
+  }
+
+#pragma endregion
+
+#pragma region Popovers
 
   // https://html.spec.whatwg.org/multipage/popover.html#hide-popover-algorithm
   ExceptionOr<void> HTMLElement::HidePopoverInternal(html::FocusPreviousElement focusPreviousElement,
@@ -1405,7 +1786,7 @@ namespace krys::web
     RefPtr<Node> control =
       HasAttribute(u8"autofocus")
         ? ShareRefPtr<Node>(this)
-        : ShareRefPtr(html::FocusAlgorithms::AutofocusDelegate(*this, dom::FocusTrigger::Other));
+        : ShareRefPtr(html::FocusAlgorithms::AutofocusDelegate(*this, html::FocusTrigger::Other));
     // 5. If control is null, then return.
     if (!control)
     {
@@ -1475,6 +1856,10 @@ namespace krys::web
 
     return false;
   }
+
+#pragma endregion
+
+#pragma region Extensibility Hooks
 
   bool HTMLElement::FirePopoverBeforeToggleEvent(html::ToggleState oldState, html::ToggleState newState,
                                                  bool cancelable, HTMLElement *source) noexcept
@@ -1574,584 +1959,67 @@ namespace krys::web
 
 #pragma endregion
 
-  // https://html.spec.whatwg.org/multipage/interaction.html#dom-contenteditable
-  DOMString HTMLElement::ContentEditable() const noexcept
+#pragma region Form Controls
+
+  bool HTMLElement::CanBeActuallyDisabled() const noexcept
   {
-    // The contentEditable IDL attribute, on getting, must return the string "true" if the content attribute
-    // is set to the True state, "plaintext-only" if the content attribute is set to the Plaintext-Only state,
-    // "false" if the content attribute is set to the False state, and "inherit" otherwise.
-    switch (html::EnumeratedAttribute<"contenteditable", HTMLElement>::ResolveState(
-      GetAttribute(u8"contenteditable")))
+    if (auto *customElement = DynamicDowncast<HTMLMaybeFormAssociatedCustomElement>(*this))
     {
-      case html::ContentEditableAttributeState::True:          return u8"true";
-      case html::ContentEditableAttributeState::PlaintextOnly: return u8"plaintext-only";
-      case html::ContentEditableAttributeState::False:         return u8"false";
-      case html::ContentEditableAttributeState::Inherit:       return u8"inherit";
+      return customElement->IsFormAssociatedCustomElement();
     }
-    krys_unreachable();
+    return IsHTMLButtonElement() || IsHTMLInputElement() || IsHTMLSelectElement() || IsHTMLTextAreaElement()
+           || IsHTMLOptGroupElement() || IsHTMLOptionElement() || IsHTMLFieldSetElement();
   }
 
-  // https://html.spec.whatwg.org/multipage/interaction.html#dom-contenteditable
-  ExceptionOr<void> HTMLElement::ContentEditable(DOMStringView value) noexcept
+  // https://html.spec.whatwg.org/multipage/semantics-other.html#concept-element-disabled
+  bool HTMLElement::IsActuallyDisabled() const noexcept
   {
-    html::CEReactionsScope ceReactions;
-    // On setting, if the new value is an ASCII case-insensitive match for the string "inherit", then the
-    // content attribute must be removed, if the new value is an ASCII case-insensitive match for the string
-    // "true", then the content attribute must be set to the string "true", if the new value is an ASCII
-    // case-insensitive match for the string "plaintext-only", then the content attribute must be set to the
-    // string "plaintext-only", if the new value is an ASCII case-insensitive match for the string "false",
-    // then the content attribute must be set to the string "false", and otherwise the attribute setter must
-    // throw a "SyntaxError" DOMException.
-    if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"inherit"))
+    // An element is said to be actually disabled if it is one of the following: a button, input, select or
+    // textarea element that is disabled; an optgroup element that has a disabled attribute or whose nearest
+    // ancestor select is disabled; an option element that is disabled or whose nearest ancestor select is
+    // disabled; a fieldset element that is a disabled fieldset (HTMLFieldSetElement's); a form-associated
+    // custom element that is disabled.
+    if (!CanBeActuallyDisabled())
     {
-      dom::ElementAlgorithms::RemoveAttributeByName(u8"contenteditable", *this);
-      return {};
+      return false;
     }
-    for (auto keyword : {u8"true", u8"plaintext-only", u8"false"})
-    {
-      if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, keyword))
-      {
-        dom::ElementAlgorithms::SetAttributeValue(*this, u8"contenteditable", keyword);
-        return {};
-      }
-    }
-    return Exception {ExceptionCode::SyntaxError};
-  }
-
-  Node::Editability HTMLElement::EditabilityFromContentEditableAttr(const Node &node) noexcept
-  {
-    auto *startElement = DynamicDowncast<Element>(node);
-    if (!startElement)
-    {
-      startElement = node.ParentElement();
-    }
-    for (auto *element = startElement; element; element = element->ParentElement())
-    {
-      if (!Is<HTMLElement>(*element))
-      {
-        continue;
-      }
-      switch (html::EnumeratedAttribute<"contenteditable", HTMLElement>::ResolveState(
-        element->GetAttribute(u8"contenteditable")))
-      {
-        case html::ContentEditableAttributeState::True:          return Node::Editability::CanEditRichly;
-        case html::ContentEditableAttributeState::PlaintextOnly: return Node::Editability::CanEditPlainText;
-        case html::ContentEditableAttributeState::False:         return Node::Editability::ReadOnly;
-        case html::ContentEditableAttributeState::Inherit:       break;
-      }
-    }
-
-    auto *containingShadowRoot = dom::TreeQueries::ContainingShadowRoot(node);
-    if (containingShadowRoot && containingShadowRoot->Mode() == dom::ShadowRootMode::UserAgent)
-    {
-      return Node::Editability::ReadOnly;
-    }
-
-    if (node.NodeDocument().InDesignMode() && node.IsInDocumentTree())
-    {
-      return Node::Editability::CanEditRichly;
-    }
-
-    return Node::Editability::ReadOnly;
-  }
-
-  DOMString HTMLElement::AttributeOrEmpty(DOMStringView localName) const noexcept
-  {
-    return GetAttribute(DOMStringAtom(localName)).value_or(DOMString {});
-  }
-
-  uint32 HTMLElement::ParseBorderWidthAttribute(Maybe<DOMStringView> value) const noexcept
-  {
-    if (value)
-    {
-      if (auto borderWidth = html::Numbers::ParseNonNegativeInteger(*value);
-          borderWidth.Success() && borderWidth.Value <= std::numeric_limits<int32>::max())
-      {
-        return static_cast<uint32>(borderWidth.Value);
-      }
-    }
-
-    return TagQualifiedName().TagName() == html::TagName::table && value ? 1 : 0;
-  }
-
-  void HTMLElement::ApplyBorderAttributeToStyle(DOMStringView value,
-                                                css::MutableStyleProperties &style) noexcept
-  {
-    AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderWidth,
-                                         ParseBorderWidthAttribute(value), css::UnitType::px);
-    AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderStyle, css::ValueId::Solid);
-  }
-
-  void HTMLElement::MapLanguageAttributeToLocale(DOMStringView value,
-                                                 css::MutableStyleProperties &style) noexcept
-  {
-    if (!value.empty())
-    {
-      // A string, so that the language isn't read as a keyword.
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::InternalLocale,
-                                           css::SerialiseString(CSSOMString(value)));
-    }
-    else
-    {
-      // An empty lang says the language is unknown.
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::InternalLocale, css::ValueId::Auto);
-    }
-  }
-
-  bool HTMLElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
-                                                       const DOMStringAtom &namespaceURI) const noexcept
-  {
-    if (namespaceURI == null)
-    {
-      if (localName == u8"align" || localName == u8"contenteditable" || localName == u8"hidden"
-          || localName == u8"lang" || localName == u8"draggable" || localName == u8"dir")
-      {
-        return true;
-      }
-    }
-    else if (namespaceURI == infra::namespaces::XML && localName == u8"lang")
+    if (IsDisabledFormControl())
     {
       return true;
     }
-    return StyledElement::HasPresentationalHintsForAttribute(localName, namespaceURI);
-  }
-
-  void HTMLElement::CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
-                                                           const DOMStringAtom &namespaceURI,
-                                                           DOMStringView value,
-                                                           css::MutableStyleProperties &style) noexcept
-  {
-    if (namespaceURI == infra::namespaces::XML && localName == u8"lang")
+    if (IsHTMLOptGroupElement() || IsHTMLOptionElement())
     {
-      MapLanguageAttributeToLocale(value, style);
-      return;
-    }
-    if (namespaceURI != null)
-    {
-      StyledElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
-      return;
-    }
-
-    if (localName == u8"align")
-    {
-      if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"middle"))
+      for (auto *ancestor = ParentElement(); ancestor; ancestor = ancestor->ParentElement())
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, css::ValueId::Center);
-      }
-      else
-      {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, CSSOMString(value));
-      }
-    }
-    else if (localName == u8"contenteditable")
-    {
-      auto userModifyValue = css::ValueId::ReadWrite;
-      auto state = html::EnumeratedAttribute<"contenteditable", HTMLElement>::ResolveState(value);
-      switch (state)
-      {
-        case html::ContentEditableAttributeState::Inherit:
+        if (auto *select = DynamicDowncast<HTMLSelectElement>(*ancestor))
         {
-          return;
-        }
-        case html::ContentEditableAttributeState::False:
-        {
-          userModifyValue = css::ValueId::ReadOnly;
-          break;
-        }
-        case html::ContentEditableAttributeState::PlaintextOnly:
-        case html::ContentEditableAttributeState::True:
-        {
-          if (state == html::ContentEditableAttributeState::PlaintextOnly)
-          {
-            userModifyValue = css::ValueId::ReadWritePlaintextOnly;
-          }
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::OverflowWrap, css::ValueId::BreakWord);
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::LineBreak,
-                                               css::ValueId::AfterWhiteSpace);
-          break;
+          return select->IsDisabledFormControl();
         }
       }
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::InternalUserModify, userModifyValue);
     }
-    else if (localName == u8"hidden")
-    {
-      // The hiddenUntilFoundEnabled setting is on by default.
-      if (html::EnumeratedAttribute<"hidden", HTMLElement>::ResolveState(value)
-          == html::HiddenAttributeState::UntilFound)
-      {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::ContentVisibility, css::ValueId::Hidden);
-      }
-      else
-      {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::Display, css::ValueId::None);
-      }
-    }
-    else if (localName == u8"draggable")
-    {
-      switch (html::EnumeratedAttribute<"draggable", HTMLElement>::ResolveState(value))
-      {
-        case html::DraggableAttributeState::True:
-        {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::InternalUserDrag,
-                                               css::ValueId::Element);
-          break;
-        }
-        case html::DraggableAttributeState::False:
-        {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::InternalUserDrag, css::ValueId::None);
-          break;
-        }
-        case html::DraggableAttributeState::Auto: break;
-      }
-    }
-    else if (localName == u8"dir")
-    {
-      switch (dom::ParseTextDirectionState(value))
-      {
-        case dom::TextDirectionState::Auto:
-        {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::UnicodeBidi,
-                                               UnicodeBidiAttributeForDirAuto(*this));
-          break;
-        }
-        case dom::TextDirectionState::LTR:
-        case dom::TextDirectionState::RTL:
-        {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::Direction, CSSOMString(value));
-          auto tagName = TagQualifiedName().TagName();
-          if (tagName != html::TagName::bdi && tagName != html::TagName::bdo
-              && tagName != html::TagName::output)
-          {
-            AddPropertyToPresentationalHintStyle(style, css::PropertyId::UnicodeBidi, css::ValueId::Isolate);
-          }
-          break;
-        }
-        case dom::TextDirectionState::Undefined: break;
-      }
-    }
-    else if (localName == u8"lang")
-    {
-      // xml:lang wins over lang.
-      if (!HasAttributeNS(infra::namespaces::XML, u8"lang"))
-      {
-        MapLanguageAttributeToLocale(value, style);
-      }
-    }
-    else
-    {
-      StyledElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
-    }
+    return false;
   }
 
-  void HTMLElement::ApplyAspectRatioFromWidthAndHeightAttributesToStyle(
-    DOMStringView widthAttribute, DOMStringView heightAttribute, css::MutableStyleProperties &style) noexcept
+  bool HTMLElement::MatchesReadWritePseudoClass() const noexcept
   {
-    auto dimensionWidth = html::Dimensions::ParseHTMLDimension(widthAttribute);
-    if (!dimensionWidth || dimensionWidth->DimensionType != html::HTMLDimension::Type::Pixel)
-    {
-      return;
-    }
-    auto dimensionHeight = html::Dimensions::ParseHTMLDimension(heightAttribute);
-    if (!dimensionHeight || dimensionHeight->DimensionType != html::HTMLDimension::Type::Pixel)
-    {
-      return;
-    }
-
-    AddParsedWidthAndHeightToAspectRatioList(dimensionWidth->Number, dimensionHeight->Number, style);
+    return EditabilityFromContentEditableAttr(*this) != Node::Editability::ReadOnly;
   }
 
-  void HTMLElement::ApplyAspectRatioWithoutDimensionalRulesFromWidthAndHeightAttributesToStyle(
-    DOMStringView widthAttribute, DOMStringView heightAttribute, css::MutableStyleProperties &style) noexcept
+  RefPtr<NodeList> HTMLElement::Labels() noexcept
   {
-    auto dimensionWidth = html::Numbers::ParseNonNegativeInteger(widthAttribute);
-    if (!dimensionWidth.Success())
+    if (!IsLabelable())
     {
-      return;
-    }
-    auto dimensionHeight = html::Numbers::ParseNonNegativeInteger(heightAttribute);
-    if (!dimensionHeight.Success())
-    {
-      return;
+      return nullptr;
     }
 
-    AddParsedWidthAndHeightToAspectRatioList(static_cast<double>(dimensionWidth.Value),
-                                             static_cast<double>(dimensionHeight.Value), style);
-  }
-
-  void HTMLElement::AddParsedWidthAndHeightToAspectRatioList(double width, double height,
-                                                             css::MutableStyleProperties &style) noexcept
-  {
-    style.SetProperty(css::PropertyId::AspectRatio, css::ValueList::CreateSpaceSeparated(
-                                                      css::PrimitiveValue::Create(css::ValueId::Auto),
-                                                      css::RatioValue::Create(css::Ratio {width, height})));
-  }
-
-  void HTMLElement::ApplyAlignmentAttributeToStyle(DOMStringView alignment,
-                                                   css::MutableStyleProperties &style) noexcept
-  {
-    // Most keywords align vertically; left and right float the element.
-    auto floatValue = css::ValueId::Invalid;
-    auto verticalAlignValue = css::ValueId::Invalid;
-
-    // NOLINTBEGIN(bugprone-branch-clone): one branch per keyword.
-    if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"absmiddle")
-        || infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"abscenter"))
+    auto &cachedLabels = EnsureNodeRareData().LabelsNodeList();
+    if (auto labels = cachedLabels.lock())
     {
-      verticalAlignValue = css::ValueId::Middle;
+      return labels;
     }
-    else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"absbottom"))
-    {
-      verticalAlignValue = css::ValueId::Bottom;
-    }
-    else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"left"))
-    {
-      floatValue = css::ValueId::Left;
-      verticalAlignValue = css::ValueId::Top;
-    }
-    else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"right"))
-    {
-      floatValue = css::ValueId::Right;
-      verticalAlignValue = css::ValueId::Top;
-    }
-    else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"top"))
-    {
-      verticalAlignValue = css::ValueId::Top;
-    }
-    else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"middle"))
-    {
-      verticalAlignValue = css::ValueId::InternalBaselineMiddle;
-    }
-    else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"center"))
-    {
-      verticalAlignValue = css::ValueId::Middle;
-    }
-    else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"bottom"))
-    {
-      verticalAlignValue = css::ValueId::Baseline;
-    }
-    else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"texttop"))
-    {
-      verticalAlignValue = css::ValueId::TextTop;
-    }
-    // NOLINTEND(bugprone-branch-clone)
-
-    if (floatValue != css::ValueId::Invalid)
-    {
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::Float, floatValue);
-    }
-
-    if (verticalAlignValue != css::ValueId::Invalid)
-    {
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, verticalAlignValue);
-    }
-  }
-
-  void HTMLElement::AddHTMLLengthToStyle(css::MutableStyleProperties &style, css::PropertyId property,
-                                         DOMStringView value, AllowPercentage allowPercentage,
-                                         UseCSSPXAsUnitType useCSSPX, IsMultiLength isMultiLength,
-                                         AllowZeroValue allowZeroValue) noexcept
-  {
-    // Without a zero value, these are the rules for parsing nonzero dimension values.
-    // @see
-    // https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#rules-for-parsing-non-zero-dimension-values
-    auto dimensionValue = isMultiLength == IsMultiLength::No ? html::Dimensions::ParseHTMLDimension(value)
-                                                             : html::Dimensions::ParseHTMLMultiLength(value);
-    if (!dimensionValue || (!dimensionValue->Number && allowZeroValue == AllowZeroValue::No))
-    {
-      return;
-    }
-    if (dimensionValue->DimensionType == html::HTMLDimension::Type::Percentage)
-    {
-      if (allowPercentage == AllowPercentage::Yes)
-      {
-        AddPropertyToPresentationalHintStyle(style, property, dimensionValue->Number,
-                                             css::UnitType::Percentage);
-      }
-      return;
-    }
-    if (useCSSPX == UseCSSPXAsUnitType::Yes)
-    {
-      AddPropertyToPresentationalHintStyle(style, property, dimensionValue->Number, css::UnitType::px);
-    }
-    else
-    {
-      AddPropertyToPresentationalHintStyle(style, property, dimensionValue->Number, css::UnitType::Number);
-    }
-  }
-
-  void HTMLElement::AddHTMLLengthToStyle(css::MutableStyleProperties &style, css::PropertyId property,
-                                         DOMStringView value, AllowZeroValue allowZeroValue) noexcept
-  {
-    AddHTMLLengthToStyle(style, property, value, AllowPercentage::Yes, UseCSSPXAsUnitType::Yes,
-                         IsMultiLength::No, allowZeroValue);
-  }
-
-  void HTMLElement::AddHTMLMultiLengthToStyle(css::MutableStyleProperties &style, css::PropertyId property,
-                                              DOMStringView value) noexcept
-  {
-    AddHTMLLengthToStyle(style, property, value, AllowPercentage::Yes, UseCSSPXAsUnitType::Yes,
-                         IsMultiLength::Yes);
-  }
-
-  void HTMLElement::AddHTMLPixelsToStyle(css::MutableStyleProperties &style, css::PropertyId property,
-                                         DOMStringView value) noexcept
-  {
-    AddHTMLLengthToStyle(style, property, value, AllowPercentage::No, UseCSSPXAsUnitType::Yes,
-                         IsMultiLength::No);
-  }
-
-  Maybe<SRGBA<uint8>> HTMLElement::ParseLegacyColorValue(DOMStringView string) noexcept
-  {
-    // 1. If input is the empty string, then return failure.
-    if (string.empty())
-    {
-      return {};
-    }
-
-    // 2. Strip leading and trailing ASCII whitespace from input.
-    string = infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(string);
-    // Steps 6 to 19 give black for what's left.
-    if (string.empty())
-    {
-      return web::Color::black;
-    }
-
-    // 3. If input is an ASCII case-insensitive match for "transparent", then return failure.
-    if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(string, u8"transparent"))
-    {
-      return {};
-    }
-
-    // 4. If input is an ASCII case-insensitive match for one of the named colors, then return the CSS color
-    //    corresponding to that keyword.
-    if (auto namedColor = css::ParserFastPaths::ParseNamedColor(string))
-    {
-      return namedColor;
-    }
-
-    // 5. If input's code point length is four, and the first character in input is U+0023 (#), and the last
-    //    three characters of input are all ASCII hex digits:
-    // 5a. Let result be a CSS color.
-    // 5b. Interpret the second character of input as a hexadecimal digit; let the red component of result be
-    //     the resulting number multiplied by 17.
-    // 5c. Interpret the third character of input as a hexadecimal digit; let the green component of result be
-    //     the resulting number multiplied by 17.
-    // 5d. Interpret the fourth character of input as a hexadecimal digit; let the blue component of result be
-    //     the resulting number multiplied by 17.
-    // 5e. Return result.
-    if (string.size() == 4 && string[0] == '#' && text::IsASCIIHexDigit(string[1])
-        && text::IsASCIIHexDigit(string[2]) && text::IsASCIIHexDigit(string[3]))
-    {
-      return SRGBA<uint8> {static_cast<uint8>(text::ToASCIIHexValue(string[1]) * 0x11),
-                           static_cast<uint8>(text::ToASCIIHexValue(string[2]) * 0x11),
-                           static_cast<uint8>(text::ToASCIIHexValue(string[3]) * 0x11)};
-    }
-
-    // 6. Replace any code points greater than U+FFFF in input (i.e., any characters that are not in the basic
-    //    multilingual plane) with "00".
-    // 7. If input's code point length is greater than 128, truncate input, leaving only the first 128
-    //    characters.
-    // 8. If the first character in input is U+0023 (#), then remove it.
-    // 9. Replace any character in input that is not an ASCII hex digit with U+0030 (0).
-    // The "#" is removed before truncating, so 128 digits follow it, as in other browsers.
-    constexpr size_t maxColorLength = 128;
-
-    // Room for the two 0s step 10 may add.
-    SmallList<char8, maxColorLength + 2> digitBuffer;
-
-    size_t i = 0;
-    if (string[0] == '#')
-    {
-      i = 1;
-    }
-    while (i < string.size() && digitBuffer.size() < maxColorLength)
-    {
-      auto lead = static_cast<uint8>(string[i]);
-      size_t length = lead < 0x80 ? 1 : lead < 0xE0 ? 2 : lead < 0xF0 ? 3 : 4;
-      if (length == 1 && text::IsASCIIHexDigit(string[i]))
-      {
-        digitBuffer.push_back(string[i]);
-      }
-      else
-      {
-        digitBuffer.push_back('0');
-        if (length == 4 && digitBuffer.size() < maxColorLength)
-        {
-          digitBuffer.push_back('0');
-        }
-      }
-      i += length;
-    }
-
-    if (digitBuffer.empty())
-    {
-      return web::Color::black;
-    }
-
-    // 10. While input's code point length is zero or not a multiple of three, append U+0030 (0) to input.
-    // Two zeros pad it at least that far; the components' length below leaves out any more.
-    digitBuffer.push_back('0');
-    digitBuffer.push_back('0');
-
-    // 11. Split input into three strings of equal code point length, to obtain three components. Let length
-    //     be the code point length that all of those components have (one third the code point length of
-    //     input).
-    // 15. Let result be a CSS color.
-    // 16. Interpret the first component as a hexadecimal number; let the red component of result be the
-    //     resulting number.
-    // 17. Interpret the second component as a hexadecimal number; let the green component of result be the
-    //     resulting number.
-    // 18. Interpret the third component as a hexadecimal number; let the blue component of result be the
-    //     resulting number.
-    // 19. Return result.
-    if (digitBuffer.size() < 6)
-    {
-      return SRGBA<uint8> {text::ToASCIIHexValue(digitBuffer[0]), text::ToASCIIHexValue(digitBuffer[1]),
-                           text::ToASCIIHexValue(digitBuffer[2])};
-    }
-
-    krys_debug_assert(digitBuffer.size() >= 6);
-    size_t componentLength = digitBuffer.size() / 3;
-
-    // 12. If length is greater than 8, then remove the leading length-8 characters in each component, and let
-    //     length be 8.
-    size_t componentSearchWindowLength = std::min<size_t>(componentLength, 8);
-    size_t redIndex = componentLength - componentSearchWindowLength;
-    size_t greenIndex = componentLength * 2 - componentSearchWindowLength;
-    size_t blueIndex = componentLength * 3 - componentSearchWindowLength;
-
-    // 13. While length is greater than two and the first character in each component is U+0030 (0), remove
-    //     that character and reduce length by one.
-    while (digitBuffer[redIndex] == '0' && digitBuffer[greenIndex] == '0' && digitBuffer[blueIndex] == '0'
-           && (componentLength - redIndex) > 2)
-    {
-      redIndex++;
-      greenIndex++;
-      blueIndex++;
-    }
-
-    // 14. If length is still greater than two, truncate each component, leaving only the first two characters
-    //     in each.
-    // 15.-19. (As above, with each component's first two characters.)
-    krys_debug_assert(redIndex + 1 < componentLength);
-    krys_debug_assert(greenIndex >= componentLength);
-    krys_debug_assert(greenIndex + 1 < componentLength * 2);
-    krys_debug_assert(blueIndex >= componentLength * 2);
-    krys_debug_assert(blueIndex + 1 < digitBuffer.size());
-
-    auto redValue = text::ToASCIIHexValue(digitBuffer[redIndex], digitBuffer[redIndex + 1]);
-    auto greenValue = text::ToASCIIHexValue(digitBuffer[greenIndex], digitBuffer[greenIndex + 1]);
-    auto blueValue = text::ToASCIIHexValue(digitBuffer[blueIndex], digitBuffer[blueIndex + 1]);
-    return SRGBA<uint8> {redValue, greenValue, blueValue};
-  }
-
-  void HTMLElement::AddHTMLColorToStyle(css::MutableStyleProperties &style, css::PropertyId property,
-                                        DOMStringView attributeValue) noexcept
-  {
-    if (auto color = ParseLegacyColorValue(attributeValue))
-    {
-      style.SetProperty(property, css::ValuePool::MainThreadPool().CreateColorValue(web::Color(*color)));
-    }
+    Ref<NodeList> labels = CreateRef<html::LabelsNodeList>(*this);
+    cachedLabels = CreateWeakPtr<NodeList>(labels.get());
+    return labels;
   }
 
 #pragma endregion

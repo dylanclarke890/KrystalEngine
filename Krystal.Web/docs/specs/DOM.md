@@ -1,10 +1,10 @@
 ﻿# DOM review checklist
 
-Generated from <https://dom.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 408 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py dom` reports where each algorithm is implemented and tested.
+Generated from <https://dom.spec.whatwg.org/> (https://dom.spec.whatwg.org/commit-snapshots/ddfb52fde44069e2f77b839bdf114eeefc87e3f7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 408 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py dom` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[dom:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py dom --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py dom --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ## [Abstract](https://dom.spec.whatwg.org/#abstract)
 
@@ -13,20 +13,20 @@ Status: n/a (front matter)
 ## [1. Infrastructure](https://dom.spec.whatwg.org/#infrastructure)
 
 Status: reviewed (2026-10-31)
-> Other applicable specifications hook in through `ExtensibilityHooks` (`Dom/Algorithms/ExtensibilityHooks.hpp`), whose hooks the DOM algorithms call; each hook is reviewed with its algorithm.
+> Other applicable specifications hook in through `ExtensibilityHooks` (`Dom/Trees/ExtensibilityHooks.hpp`), whose hooks the DOM algorithms call; each hook is reviewed with its algorithm.
 <!-- definitions: other-applicable-specifications -->
 
 ### [1.1. Trees](https://dom.spec.whatwg.org/#trees)
 
 Status: reviewed (2026-10-30)
-> Code: `TreeQueries`'s Trees region (`IsParent`, `IsChild`, `Root`, `IsDescendant` and the rest, `Index`), `TreeQueries::Next`/`Previous` for tree order, and `Node::ParentNode`, `FirstChild`, `LastChild`, `PreviousSibling` and `NextSibling`. Tests: `tests/Dom/Algorithms/TreeQueries.cpp`.
+> Code: `TreeQueries`'s Trees region (`IsParent`, `IsChild`, `Root`, `IsDescendant` and the rest, `Index`), `TreeQueries::Next`/`Previous` for tree order, and `Node::ParentNode`, `FirstChild`, `LastChild`, `PreviousSibling` and `NextSibling`. Tests: `tests/Dom/Trees/TreeQueries.cpp`.
 > `IsSibling` excludes the node itself, as "inclusive sibling" implies, though the definition alone doesn't.
 <!-- definitions: concept-tree concept-tree-order concept-tree-participate concept-tree-parent concept-tree-child concept-tree-root concept-tree-descendant concept-tree-inclusive-descendant concept-tree-ancestor concept-tree-inclusive-ancestor concept-tree-sibling concept-tree-inclusive-sibling concept-tree-preceding concept-tree-following concept-tree-first-child concept-tree-last-child concept-tree-previous-sibling concept-tree-next-sibling concept-tree-index -->
 
 ### [1.2. Ordered sets](https://dom.spec.whatwg.org/#ordered-sets)
 
 Status: reviewed (2026-10-30)
-> Code: `OrderedSet::Parser` and `OrderedSet::Serialiser`, over Infra's `StringAlgorithms::SplitOnWhitespace` and `Concatenate`. Tests: `tests/Dom/Algorithms/OrderedSet.cpp`.
+> Code: `OrderedSet::Parser` and `OrderedSet::Serialiser`, over Infra's `StringAlgorithms::SplitOnWhitespace` and `Concatenate`. Tests: `tests/Dom/Internals/OrderedSet.cpp`.
 
 - [x] [ordered set parser](https://dom.spec.whatwg.org/#concept-ordered-set-parser) — The ordered set parser takes a string input and then runs these steps:
   - 1. Let inputTokens be the result of splitting input on ASCII whitespace.
@@ -39,7 +39,7 @@ Status: reviewed (2026-10-30)
 ### [1.3. Selectors](https://dom.spec.whatwg.org/#selectors)
 
 Status: reviewed (2026-10-30)
-> Code: steps 1 and 2 in `Document::SelectorQueryForString` (shared with `matches()` and `closest()`, which parse the same way), step 3 in `SelectorDataList::Execute` behind `SelectorQuery::QueryAll`/`QueryFirst`. Tests: `tests/Dom/Algorithms/SelectorQuery.cpp`.
+> Code: steps 1 and 2 in `Document::SelectorQueryForString` (shared with `matches()` and `closest()`, which parse the same way), step 3 in `SelectorDataList::Execute` behind `SelectorQuery::QueryAll`/`QueryFirst`. Tests: `tests/Dom/Internals/SelectorQuery.cpp`.
 > Known issue: `:scope` with a fragment or shadow root as the scoping root. Difference: a document's `:scope` is its document element.
 
 - [x] [scope-match a selectors string](https://dom.spec.whatwg.org/#scope-match-a-selectors-string) — To scope-match a selectors string given a string selectors against a node node:
@@ -50,7 +50,7 @@ Status: reviewed (2026-10-30)
 ### [1.4. Name validation](https://dom.spec.whatwg.org/#namespaces)
 
 Status: reviewed (2026-10-30)
-> Code: `NameValidation` (`IsValidNamespacePrefix`, `IsValidAttributeLocalName`, `IsValidElementLocalName`, `IsValidDocTypeName`, `ValidateAndExtract`). Tests: `tests/Dom/Algorithms/NameValidation.cpp`.
+> Code: `NameValidation` (`IsValidNamespacePrefix`, `IsValidAttributeLocalName`, `IsValidElementLocalName`, `IsValidDocTypeName`, `ValidateAndExtract`). Tests: `tests/Dom/Internals/NameValidation.cpp`.
 <!-- definitions: valid-doctype-name -->
 
 - [x] [valid namespace prefix](https://dom.spec.whatwg.org/#valid-namespace-prefix) — A string is a valid namespace prefix if its length is at least 1 and it does not contain ASCII whitespace, U+0000 NULL, U+002F (/), or U+003E (>).
@@ -209,7 +209,7 @@ Status: reviewed (2026-10-30)
 ### [2.5. Constructing events](https://dom.spec.whatwg.org/#constructing-events)
 
 Status: reviewed (2026-10-30)
-> Code: the constructor and the inner event creation steps are `Event`'s constructor, with each derived interface's constructor initializing its own dictionary members and running its event constructing steps; create an event is `EventFactory::Create<TEvent>()`. `Event::Create` and the derived interfaces' `Create` functions make trusted events directly, as create an event followed by initializing their attributes. Tests: `tests/Dom/Events/Event.cpp`, `tests/Dom/Internals/EventFactory.cpp`.
+> Code: the constructor and the inner event creation steps are `Event`'s constructor, with each derived interface's constructor initializing its own dictionary members and running its event constructing steps; create an event is `EventFactory::Create<TEvent>()`. `Event::Create` and the derived interfaces' `Create` functions make trusted events directly, as create an event followed by initializing their attributes. Tests: `tests/Dom/Events/Event.cpp`, `tests/Dom/Events/EventFactory.cpp`.
 <!-- definitions: concept-event-constructor-ext -->
 
 - [x] [constructor (Event)](https://dom.spec.whatwg.org/#concept-event-constructor) — When a constructor of the Event interface, or of an interface that inherits from the Event interface, is invoked, these steps must be run, given the arguments type and eventInitDict:
@@ -240,7 +240,7 @@ Status: n/a (guidance for specification authors)
 ### [2.7. Interface EventTarget](https://dom.spec.whatwg.org/#interface-eventtarget)
 
 Status: reviewed (2026-10-30)
-> Code: `EventTarget` (the methods, the event listener list, get the parent and the activation behaviours), `EventTargetAlgorithms` (flatten, flatten more, default passive value, add, remove and remove all event listeners) and `EventListener`. Tests: `tests/Dom/Events/EventTarget.cpp`, `tests/Dom/Algorithms/EventTargetAlgorithms.cpp`.
+> Code: `EventTarget` (the methods, the event listener list, get the parent and the activation behaviours), `EventTargetAlgorithms` (flatten, flatten more, default passive value, add, remove and remove all event listeners) and `EventListener`. Tests: `tests/Dom/Events/EventTarget.cpp`, `tests/Dom/Events/EventTargetAlgorithms.cpp`.
 <!-- definitions: eventtarget-event-listener-list concept-event-listener event-listener-type event-listener-callback event-listener-capture event-listener-passive event-listener-once event-listener-signal event-listener-removed get-the-parent eventtarget-activation-behavior eventtarget-legacy-pre-activation-behavior eventtarget-legacy-canceled-activation-behavior -->
 
 - [x] [flatten (Event)](https://dom.spec.whatwg.org/#concept-flatten-options) — To flatten options, run these steps:
@@ -305,7 +305,7 @@ Status: n/a (service workers)
 ### [2.9. Dispatching events](https://dom.spec.whatwg.org/#dispatching-events)
 
 Status: reviewed (2026-10-30)
-> Code: `EventDispatcher` (`DispatchToTarget`, `AppendToEventPath`, `Invoke`, `InnerInvoke`); listeners are host code, so their global is the current target's window (`RelevantWindow`, `DIFFERENCES.md`). Default event handlers run after dispatch, as upstream (`DIFFERENCES.md`). Known issue: no Event Timing (inner invoke step 2l). Tests: `tests/Dom/Algorithms/EventDispatcher.cpp`, with the path's effects in `tests/Dom/Events/Event.cpp` and the window in `tests/Html/Window.cpp`.
+> Code: `EventDispatcher` (`DispatchToTarget`, `AppendToEventPath`, `Invoke`, `InnerInvoke`); listeners are host code, so their global is the current target's window (`RelevantWindow`, `DIFFERENCES.md`). Default event handlers run after dispatch, as upstream (`DIFFERENCES.md`). Known issue: no Event Timing (inner invoke step 2l). Tests: `tests/Dom/Events/EventDispatcher.cpp`, with the path's effects in `tests/Dom/Events/Event.cpp` and the window in `tests/Html/Window.cpp`.
 
 - [x] [dispatch](https://dom.spec.whatwg.org/#concept-event-dispatch) — To dispatch an event event to an EventTarget object target, with an optional legacy target override flag and an optional legacyOutputDidListenersThrowFlag:
   - 1. Set event’s dispatch flag.
@@ -419,7 +419,7 @@ Status: reviewed (2026-10-30)
 ### [2.10. Firing events](https://dom.spec.whatwg.org/#firing-events)
 
 Status: reviewed (2026-10-30)
-> Code: `EventDispatcher::FireEvent<TEvent>`, which takes the event's other IDL attributes as the dictionary its constructor takes and gives it to `EventFactory::Create`. Known issue: no task timing (steps 1 and 7). Tests: `tests/Dom/Algorithms/EventDispatcher.cpp`.
+> Code: `EventDispatcher::FireEvent<TEvent>`, which takes the event's other IDL attributes as the dictionary its constructor takes and gives it to `EventFactory::Create`. Known issue: no task timing (steps 1 and 7). Tests: `tests/Dom/Events/EventDispatcher.cpp`.
 
 - [x] [fire an event](https://dom.spec.whatwg.org/#concept-event-fire) — To fire an event named e at target, optionally using an eventConstructor, with a description of how IDL attributes are to be initialized, and a legacy target override flag, run these steps:
   - 1. Let recordingTimingAsTask be the result of calling start recording task time if needed given target’s relevant settings object.
@@ -436,7 +436,7 @@ Status: reviewed (2026-10-30)
 ### [2.11. Action versus occurrence](https://dom.spec.whatwg.org/#action-versus-occurrence)
 
 Status: reviewed (2026-10-30)
-> Krystal.Web's default event handlers (`DIFFERENCES.md`, from upstream) are the "default actions" model the section warns against, but they only act on the events the user agent dispatches for an ongoing action: keyboard events a script dispatches don't type or move focus, as in Chrome. Test: `tests/Dom/Algorithms/EventDispatcher.cpp` (`[dom:action-versus-occurrence]`).
+> Krystal.Web's default event handlers (`DIFFERENCES.md`, from upstream) are the "default actions" model the section warns against, but they only act on the events the user agent dispatches for an ongoing action: keyboard events a script dispatches don't type or move focus, as in Chrome. Test: `tests/Dom/Events/EventDispatcher.cpp` (`[dom:action-versus-occurrence]`).
 
 ## [3. Aborting ongoing activities](https://dom.spec.whatwg.org/#aborting-ongoing-activities)
 
@@ -462,7 +462,7 @@ Status: reviewed (2026-10-30)
 ### [3.2. Interface AbortSignal](https://dom.spec.whatwg.org/#interface-AbortSignal)
 
 Status: reviewed (2026-10-30)
-> Code: `AbortSignal`, with the algorithms in `AbortAlgorithms`. Tests: `tests/Dom/Abort/AbortSignal.cpp` and `tests/Dom/Algorithms/AbortAlgorithms.cpp`. `AbortSignal::Timeout` takes the document standing in for the global, and waits on one of its timers, which is held while the document is suspended.
+> Code: `AbortSignal`, with the algorithms in `AbortAlgorithms`. Tests: `tests/Dom/Abort/AbortSignal.cpp` and `tests/Dom/Abort/AbortAlgorithms.cpp`. `AbortSignal::Timeout` takes the document standing in for the global, and waits on one of its timers, which is held while the document is suspended.
 <!-- definitions: abortsignal-abort-reason abortsignal-abort-algorithms abortsignal-dependent abortsignal-source-signals abortsignal-dependent-signals dom-abortsignal-onabort abortsignal-onabort eventdef-abortsignal-abort abortsignal-aborted -->
 
 - [x] [AbortSignal.abort(reason)](https://dom.spec.whatwg.org/#dom-abortsignal-abort) — The static abort(reason) method steps are:
@@ -529,7 +529,7 @@ Status: reviewed (2026-10-31)
 ### [3.3. Using AbortController and AbortSignal objects in APIs](https://dom.spec.whatwg.org/#abortcontroller-api-integration)
 
 Status: reviewed (2026-10-31)
-> Guidance for APIs that take a signal; none of Krystal.Web's promise-like APIs takes one. The APIs that take a signal follow it: `addEventListener()` adds nothing for an aborted signal and otherwise removes the listener from an abort algorithm (`EventTargetAlgorithms::AddEventListener`), and `CloseWatcher` starts inactive for an aborted signal and is destroyed from an abort algorithm (`CloseWatcher::Create`). Each adds its own algorithm, so observers don't clash. Tests: `tests/Dom/Algorithms/EventTargetAlgorithms.cpp`, `tests/Html/CloseWatcher/CloseWatcher.cpp`.
+> Guidance for APIs that take a signal; none of Krystal.Web's promise-like APIs takes one. The APIs that take a signal follow it: `addEventListener()` adds nothing for an aborted signal and otherwise removes the listener from an abort algorithm (`EventTargetAlgorithms::AddEventListener`), and `CloseWatcher` starts inactive for an aborted signal and is destroyed from an abort algorithm (`CloseWatcher::Create`). Each adds its own algorithm, so observers don't clash. Tests: `tests/Dom/Events/EventTargetAlgorithms.cpp`, `tests/Html/Interaction/CloseWatcher/CloseWatcher.cpp`.
 
 ## [4. Nodes](https://dom.spec.whatwg.org/#nodes)
 
@@ -543,7 +543,7 @@ Status: reviewed (2026-10-31)
 ### [4.2. Node tree](https://dom.spec.whatwg.org/#node-trees)
 
 Status: reviewed (2026-10-31)
-> Nodes are `Node`, with the same interfaces beneath it; `Attr` derives from `Node` rather than `ContainerNode`, so it never has children. The node tree's constraints are kept by ensure pre-insert validity and replace (`MutationAlgorithms`). Length and empty are `TreeQueries::Length`/`IsEmpty` (`Node::Length` forwards); character data's length counts UTF-8 code units (`DIFFERENCES.md`). Tests: `tests/Dom/Algorithms/TreeQueries.cpp`, `tests/Dom/Algorithms/MutationAlgorithms.cpp`.
+> Nodes are `Node`, with the same interfaces beneath it; `Attr` derives from `Node` rather than `ContainerNode`, so it never has children. The node tree's constraints are kept by ensure pre-insert validity and replace (`MutationAlgorithms`). Length and empty are `TreeQueries::Length`/`IsEmpty` (`Node::Length` forwards); character data's length counts UTF-8 code units (`DIFFERENCES.md`). Tests: `tests/Dom/Trees/TreeQueries.cpp`, `tests/Dom/Trees/MutationAlgorithms.cpp`.
 <!-- definitions: concept-node concept-node-tree concept-node-empty -->
 
 - [x] [length (Node)](https://dom.spec.whatwg.org/#concept-node-length) — To determine the length of a node node, run these steps:
@@ -554,13 +554,13 @@ Status: reviewed (2026-10-31)
 #### [4.2.1. Document tree](https://dom.spec.whatwg.org/#document-trees)
 
 Status: reviewed (2026-10-31)
-> In a document tree is `Node::IsInDocumentTree` (connected and not in a shadow tree, which together mean the root is a document), with `TreeQueries::IsInDocumentTree` forwarding. The document element is the document's first element child (`Document::DocumentElement`, `TreeQueries::DocumentElement`). The deprecated "in a document" has no code of its own. Tests: `tests/Dom/Algorithms/TreeQueries.cpp`.
+> In a document tree is `Node::IsInDocumentTree` (connected and not in a shadow tree, which together mean the root is a document), with `TreeQueries::IsInDocumentTree` forwarding. The document element is the document's first element child (`Document::DocumentElement`, `TreeQueries::DocumentElement`). The deprecated "in a document" has no code of its own. Tests: `tests/Dom/Trees/TreeQueries.cpp`.
 <!-- definitions: concept-document-tree document-element in-a-document-tree in-a-document -->
 
 #### [4.2.2. Shadow tree](https://dom.spec.whatwg.org/#shadow-trees)
 
 Status: reviewed (2026-10-31)
-> In a shadow tree and connected are node flags kept up to date on insertion and removal (`Node::IsInShadowTree`, `Node::IsConnected`; `TreeQueries::IsInShadowTree` forwards). The light tree has no code of its own: it's the host's tree. Tests: `tests/Dom/Algorithms/TreeQueries.cpp`, `tests/Dom/Nodes/Node.cpp`.
+> In a shadow tree and connected are node flags kept up to date on insertion and removal (`Node::IsInShadowTree`, `Node::IsConnected`; `TreeQueries::IsInShadowTree` forwards). The light tree has no code of its own: it's the host's tree. Tests: `tests/Dom/Trees/TreeQueries.cpp`, `tests/Dom/Nodes/Node.cpp`.
 <!-- definitions: concept-shadow-tree concept-light-tree connected -->
 
 ##### [4.2.2.1. Slots](https://dom.spec.whatwg.org/#shadow-tree-slots)
@@ -581,7 +581,7 @@ Status: reviewed (2026-10-31)
 ##### [4.2.2.2. Slottables](https://dom.spec.whatwg.org/#light-tree-slotables)
 
 Status: reviewed (2026-10-31)
-> Slottables are `Element` and `Text` (`SlotAlgorithms::IsSlottable`), each with a name, an assigned slot and a manual slot assignment; `SlotAlgorithms::IsAssigned`/`GetAssignedSlot` read them. Text's name is always the empty string. HTML's `assign()` (`HTMLSlotElement::Assign`) sets the manual slot assignment. Tests: `tests/Dom/Algorithms/SlotAlgorithms.cpp`, `tests/Dom/Nodes/Element.cpp`, `tests/Html/Elements/HTMLSlotElement.cpp`.
+> Slottables are `Element` and `Text` (`SlotAlgorithms::IsSlottable`), each with a name, an assigned slot and a manual slot assignment; `SlotAlgorithms::IsAssigned`/`GetAssignedSlot` read them. Text's name is always the empty string. HTML's `assign()` (`HTMLSlotElement::Assign`) sets the manual slot assignment. Tests: `tests/Dom/Trees/SlotAlgorithms.cpp`, `tests/Dom/Nodes/Element.cpp`, `tests/Html/Elements/HTMLSlotElement.cpp`.
 <!-- definitions: concept-slotable slotable-assigned-slot slotable-assigned slottable-manual-slot-assignment -->
 
 - [x] [Use these attribute change steps to update a slottable’s name](https://dom.spec.whatwg.org/#slotable-name) — Use these attribute change steps to update a slottable’s name:
@@ -597,7 +597,7 @@ Status: reviewed (2026-10-31)
 ##### [4.2.2.3. Finding slots and slottables](https://dom.spec.whatwg.org/#finding-slots-and-slotables)
 
 Status: reviewed (2026-10-31)
-> Code: `SlotAlgorithms::FindSlot`, `FindSlottables` and `FindFlattenedSlottables`. A `<details>` element's user agent shadow root assigns by HTML's rendering rules (`DIFFERENCES.md`). Tests: `tests/Dom/Algorithms/SlotAlgorithms.cpp`, `tests/Html/Elements/HTMLSlotElement.cpp`.
+> Code: `SlotAlgorithms::FindSlot`, `FindSlottables` and `FindFlattenedSlottables`. A `<details>` element's user agent shadow root assigns by HTML's rendering rules (`DIFFERENCES.md`). Tests: `tests/Dom/Trees/SlotAlgorithms.cpp`, `tests/Html/Elements/HTMLSlotElement.cpp`.
 
 - [x] [find a slot](https://dom.spec.whatwg.org/#find-a-slot) — To find a slot for a given slottable slottable and an optional boolean open (default false):
   - 1. If slottable’s parent is null, then return null.
@@ -634,7 +634,7 @@ Status: reviewed (2026-10-31)
 ##### [4.2.2.4. Assigning slottables and slots](https://dom.spec.whatwg.org/#assigning-slotables-and-slots)
 
 Status: reviewed (2026-10-31)
-> Code: `SlotAlgorithms::AssignSlottables`, `AssignSlottablesForTree` and `AssignSlot`. Assign slottables also clears the assigned slot of a slottable the slot no longer finds (`DIFFERENCES.md`), and when the assigned nodes change it rebuilds the host's renderers and updates the slot's directionality. Tests: `tests/Dom/Algorithms/SlotAlgorithms.cpp`.
+> Code: `SlotAlgorithms::AssignSlottables`, `AssignSlottablesForTree` and `AssignSlot`. Assign slottables also clears the assigned slot of a slottable the slot no longer finds (`DIFFERENCES.md`), and when the assigned nodes change it rebuilds the host's renderers and updates the slot's directionality. Tests: `tests/Dom/Trees/SlotAlgorithms.cpp`.
 
 - [x] [assign slottables](https://dom.spec.whatwg.org/#assign-slotables) — To assign slottables for a slot slot:
   - 1. Let slottables be the result of finding slottables for slot.
@@ -651,7 +651,7 @@ Status: reviewed (2026-10-31)
 ##### [4.2.2.5. Signaling slot change](https://dom.spec.whatwg.org/#signaling-slot-change)
 
 Status: reviewed (2026-10-31)
-> Code: `SlotAlgorithms::SignalSlotChange`; the signal slots are a set in `MutationObserverAlgorithms`, process-wide rather than per agent (`DIFFERENCES.md`). Tests: `tests/Dom/Algorithms/SlotAlgorithms.cpp`.
+> Code: `SlotAlgorithms::SignalSlotChange`; the signal slots are a set in `MutationObserverAlgorithms`, process-wide rather than per agent (`DIFFERENCES.md`). Tests: `tests/Dom/Trees/SlotAlgorithms.cpp`.
 <!-- definitions: signal-slot-list -->
 
 - [x] [signal a slot change](https://dom.spec.whatwg.org/#signal-a-slot-change) — To signal a slot change, for a slot slot:
@@ -660,8 +660,8 @@ Status: reviewed (2026-10-31)
 
 #### [4.2.3. Mutation algorithms](https://dom.spec.whatwg.org/#mutation-algorithms)
 
-Status: reviewed (2026-10-31)
-> Code: `MutationAlgorithms`. The hooks other specifications define (insertion, post-connection, children changed, moving and removing steps) are dispatched from `ExtensibilityHooks`. Inserting or moving into a manual shadow root's host assigns a slot (`DIFFERENCES.md`). Tests: `tests/Dom/Algorithms/MutationAlgorithms.cpp`, `tests/Dom/Traversal/NodeIterator.cpp`.
+Status: reviewed (2026-11-29)
+> Code: `MutationAlgorithms`. The hooks other specifications define (insertion, post-connection, children changed, moving and removing steps) are dispatched from `ExtensibilityHooks`. Inserting or moving into a manual shadow root's host assigns a slot (`DIFFERENCES.md`). Tests: `tests/Dom/Trees/MutationAlgorithms.cpp`, `tests/Dom/Traversal/NodeIterator.cpp`.
 <!-- definitions: insert-suppressobservers remove-suppressobservers -->
 
 - [x] [ensure pre-insert validity](https://dom.spec.whatwg.org/#concept-node-ensure-pre-insertion-validity) — To ensure pre-insert validity given a node node, a node parent, null or a node child, and a list of nodes childrenToExclude:
@@ -715,13 +715,12 @@ Status: reviewed (2026-10-31)
     - 7e. If parent’s root is a shadow root, and parent is a slot whose assigned nodes is the empty list, then run signal a slot change for parent.
     - 7f. Run assign slottables for a tree with node’s root.
     - 7g. For each shadow-including inclusive descendant inclusiveDescendant of node, in shadow-including tree order:
-      - 7g.i. Run the insertion steps with inclusiveDescendant.
-      - 7g.ii. If inclusiveDescendant is not connected, then continue.
-      - 7g.iii. If inclusiveDescendant is an element and inclusiveDescendant’s custom element registry is non-null:
-        - 7g.iii.A. If inclusiveDescendant’s custom element registry’s is scoped is true, then append inclusiveDescendant’s node document to inclusiveDescendant’s custom element registry’s scoped document set.
-        - 7g.iii.B. If inclusiveDescendant is custom, then enqueue a custom element callback reaction with inclusiveDescendant, callback name "connectedCallback", and « ».
-        - 7g.iii.C. Otherwise, try to upgrade inclusiveDescendant.
-      - 7g.iv. Otherwise, if inclusiveDescendant is a shadow root, inclusiveDescendant’s custom element registry is non-null, and inclusiveDescendant’s custom element registry’s is scoped is true, then append inclusiveDescendant’s node document to inclusiveDescendant’s custom element registry’s scoped document set.
+      - 7g.i. If inclusiveDescendant is connected, inclusiveDescendant is an element, and inclusiveDescendant’s custom element registry is non-null:
+        - 7g.i.A. If inclusiveDescendant’s custom element registry’s is scoped is true, then append inclusiveDescendant’s node document to inclusiveDescendant’s custom element registry’s scoped document set.
+        - 7g.i.B. If inclusiveDescendant is custom, then enqueue a custom element callback reaction with inclusiveDescendant, callback name "connectedCallback", and « ».
+        - 7g.i.C. Otherwise, try to upgrade inclusiveDescendant.
+      - 7g.ii. Otherwise, if inclusiveDescendant is connected, inclusiveDescendant is a shadow root, inclusiveDescendant’s custom element registry is non-null, and inclusiveDescendant’s custom element registry’s is scoped is true, then append inclusiveDescendant’s node document to inclusiveDescendant’s custom element registry’s scoped document set.
+      - 7g.iii. Run the insertion steps with inclusiveDescendant.
   - 8. If suppressObservers is false, then queue a tree mutation record for parent with nodes, « », previousSibling, and child.
   - 9. Run the children changed steps for parent.
   - 10. Let staticNodeList be a list of nodes, initially « ».
@@ -764,8 +763,8 @@ Status: reviewed (2026-10-31)
   - 24. Run assign slottables for a tree with node’s root.
   - 25. For each shadow-including inclusive descendant inclusiveDescendant of node, in shadow-including tree order:
     - 25a. Let isSubtreeRoot be true if inclusiveDescendant is node; otherwise false.
-    - 25b. Run the moving steps with inclusiveDescendant, isSubtreeRoot, and oldParent.
-    - 25c. If inclusiveDescendant is custom and newParent is connected, then enqueue a custom element callback reaction with inclusiveDescendant, callback name "connectedMoveCallback", and « ».
+    - 25b. If inclusiveDescendant is custom and newParent is connected, then enqueue a custom element callback reaction with inclusiveDescendant, callback name "connectedMoveCallback", and « ».
+    - 25c. Run the moving steps with inclusiveDescendant, isSubtreeRoot, and oldParent.
   - 26. Queue a tree mutation record for oldParent with « », « node », oldPreviousSibling, and oldNextSibling.
   - 27. Queue a tree mutation record for newParent with « node », « », newPreviousSibling, and child.
 
@@ -813,12 +812,12 @@ Status: reviewed (2026-10-31)
   - 10. If node has an inclusive descendant that is a slot:
     - 10a. Run assign slottables for a tree with parent’s root.
     - 10b. Run assign slottables for a tree with node.
-  - 11. Run the removing steps with node, true, and parent.
-  - 12. Let isParentConnected be parent’s connected.
-  - 13. If node is custom and isParentConnected is true, then enqueue a custom element callback reaction with node, callback name "disconnectedCallback", and « ».
+  - 11. Let isParentConnected be parent’s connected.
+  - 12. If node is custom and isParentConnected is true, then enqueue a custom element callback reaction with node, callback name "disconnectedCallback", and « ».
+  - 13. Run the removing steps with node, true, and parent.
   - 14. For each shadow-including descendant descendant of node, in shadow-including tree order:
-    - 14a. Run the removing steps with descendant, false, and parent.
-    - 14b. If descendant is custom and isParentConnected is true, then enqueue a custom element callback reaction with descendant, callback name "disconnectedCallback", and « ».
+    - 14a. If descendant is custom and isParentConnected is true, then enqueue a custom element callback reaction with descendant, callback name "disconnectedCallback", and « ».
+    - 14b. Run the removing steps with descendant, false, and parent.
   - 15. Add transient registered observers given node and parent.
   - 16. If suppressObservers is false, then queue a tree mutation record for parent with « », « node », oldPreviousSibling, and oldNextSibling.
   - 17. Run the children changed steps for parent.
@@ -887,7 +886,7 @@ Status: reviewed (2026-10-31)
 #### [4.2.7. Mixin NonDocumentTypeChildNode](https://dom.spec.whatwg.org/#interface-nondocumenttypechildnode)
 
 Status: reviewed (2026-10-31)
-> Code: `mixins::NonDocumentTypeChildNode` over `TreeQueries::PreviousElementSibling`/`NextElementSibling`, which `Element` and `CharacterData` forward to; `DocumentType` doesn't have them. Tests: `tests/Dom/Mixins/NonDocumentTypeChildNode.cpp`.
+> Code: `mixins::NonDocumentTypeChildNode` over `TreeTraversal::PreviousElementSibling`/`NextElementSibling`, which `Element` and `CharacterData` forward to; `DocumentType` doesn't have them. Tests: `tests/Dom/Mixins/NonDocumentTypeChildNode.cpp`.
 
 - [x] [NonDocumentTypeChildNode.previousElementSibling](https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-previouselementsibling) — The previousElementSibling getter steps are to return the first preceding sibling that is an element; otherwise null.
 
@@ -1081,7 +1080,7 @@ Status: reviewed (2026-10-31)
 
 ### [4.4. Interface Node](https://dom.spec.whatwg.org/#interface-node)
 
-Status: reviewed (2026-10-31)
+Status: reviewed (2026-11-29)
 > `Node` (`Node.hpp`/`Node.cpp`); clone, equals, locate a namespace (prefix), string replace all and the element lists are in `NodeAlgorithms`. Create a node is each interface's constructor, which takes the node document.
 > `nodeName`, `nodeValue` and `textContent` are virtual, overridden per interface (`Element`, `Attr`, `CharacterData`, `Text`, `DocumentFragment` and so on); the base returns null and ignores setting, for documents and doctypes.
 > Equals compares node types rather than interfaces, and cloning a document skips its origin and base URL override (see `DIFFERENCES.md`).
@@ -1188,7 +1187,10 @@ Status: reviewed (2026-10-31)
   - 2. Let copy be the result of cloning a single node given node, document, and fallbackRegistry.
   - 3. Run any cloning steps defined for node in other applicable specifications and pass node, copy, and subtree as parameters.
   - 4. If parent is non-null, then append copy to parent.
-  - 5. If subtree is true, then for each child of node’s children, in tree order: clone a node given child with document set to document, subtree set to subtree, parent set to copy, and fallbackRegistry set to fallbackRegistry.
+  - 5. If subtree is true:
+    - 5a. Let childFallbackRegistry be fallbackRegistry.
+    - 5b. If node is an element, its custom element registry is null, and its keep custom element registry null is true, then set childFallbackRegistry to null.
+    - 5c. For each child of node’s children, in tree order: clone a node given child with document set to document, subtree set to subtree, parent set to copy, and fallbackRegistry set to childFallbackRegistry.
   - 6. If node is an element, node is a shadow host, and node’s shadow root’s clonable is true:
     - 6a. Assert: copy is not a shadow host.
     - 6b. Let shadowRootRegistry be node’s shadow root’s custom element registry.
@@ -1203,18 +1205,21 @@ Status: reviewed (2026-10-31)
   - 1. Let copy be null.
   - 2. If node is an element:
     - 2a. Let registry be node’s custom element registry.
-    - 2b. If registry is null, then set registry to fallbackRegistry.
+    - 2b. If registry is null and node’s keep custom element registry null is false, then set registry to fallbackRegistry.
     - 2c. If registry is a global custom element registry, then set registry to document’s custom element registry’s effective global custom element registry.
     - 2d. Set copy to the result of creating an element, given document, node’s local name, node’s namespace, node’s namespace prefix, node’s is value, false, and registry.
-    - 2e. For each attribute of node’s attribute list:
-      - 2e.i. Let copyAttribute be the result of cloning a single node given attribute, document, and null.
-      - 2e.ii. Append copyAttribute to copy.
+    - 2e. Set copy’s keep custom element registry null to node’s keep custom element registry null.
+    - 2f. For each attribute of node’s attribute list:
+      - 2f.i. Let copyAttribute be the result of cloning a single node given attribute, document, and null.
+      - 2f.ii. Append copyAttribute to copy.
   - 3. Otherwise, if node is a document, set copy to the result of creating a document that implements the same interfaces as node, given document’s relevant realm.
   - 4. Otherwise, set copy to the result of creating a node that implements the same interfaces as node, given document.
-  - 5. Fulfill these additional requirements, switching on the interface node implements: Document DocumentType Set copy’s name, public ID, and system ID to those of node. Attr Set copy’s namespace, namespace prefix, local name, and value to those of node. Text Comment Set copy’s data to that of node. ProcessingInstruction Set copy’s target and data to those of node. Otherwise Do nothing.
+  - 5. Fulfill these additional requirements, switching on the interface node implements: Document DocumentType Set copy’s name, public ID, and system ID to those of node. Attr Set copy’s namespace, namespace prefix, local name, and value to those of node. Text Comment Set copy’s data to that of node. ProcessingInstruction Otherwise Do nothing.
     - 5a. Set copy’s encoding, content type, URL, origin, type, mode, and allow declarative shadow roots, to those of node.
     - 5b. Set copy’s base URL override to the result of running node’s get the base URL.
     - 5c. If node’s custom element registry’s is scoped is true, then set copy’s custom element registry to node’s custom element registry.
+    - 5a. Set copy’s target and data to those of node.
+    - 5b. Update attributes from data given copy.
   - 6. Assert: copy is a node.
   - 7. If node is a document, then set document to copy.
   - 8. Set copy’s node document to document.
@@ -1316,11 +1321,11 @@ Status: reviewed (2026-10-31)
 - [x] [list of elements with class names classNames](https://dom.spec.whatwg.org/#concept-getelementsbyclassname) — The list of elements with class names classNames for a node root is the HTMLCollection returned by the following algorithm:
   - 1. Let classes be the result of running the ordered set parser on classNames.
   - 2. If classes is the empty set, return an empty HTMLCollection.
-  - 3. Return an HTMLCollection rooted at root, whose filter matches descendant elements that have all their classes in classes. The comparisons for the classes must be done in an ASCII case-insensitive manner if root’s node document’s mode is "quirks"; otherwise in an identical to manner.
+  - 3. Return an HTMLCollection rooted at root, whose filter matches descendant elements whose classes include every item in classes. The comparisons for the classes must be done in an ASCII case-insensitive manner if root’s node document’s mode is "quirks"; otherwise in an identical to manner.
 
 ### [4.5. Interface Document](https://dom.spec.whatwg.org/#interface-document)
 
-Status: reviewed (2026-10-31)
+Status: reviewed (2026-11-29)
 > `Document` (`Document.hpp`/`Document.cpp`); flatten element creation options, the internal createElementNS steps and adopt are in `DocumentAlgorithms`, the effective global registry in `CustomElementAlgorithms`. Create a document is the document constructors; an `HTMLDocument` is an HTML document (content type text/html), any other an XML document.
 > Documents have no origin and no base URL override, and adopt runs its per-node steps in three passes (see `DIFFERENCES.md`).
 <!-- definitions: concept-document concept-document-encoding concept-document-content-type concept-document-url concept-document-origin concept-document-type concept-document-mode document-allow-declarative-shadow-roots document-custom-element-registry xml-document html-document get-the-base-url document-base-url-override concept-document-no-quirks concept-document-quirks concept-document-limited-quirks dom-document-documenturi dom-document-charset dom-document-inputencoding concept-element-interface is-a-global-custom-element-registry -->
@@ -1411,7 +1416,7 @@ Status: reviewed (2026-10-31)
     - 3b. If inclusiveDescendant is a shadow root and if any of the following are true: inclusiveDescendant’s custom element registry is null and inclusiveDescendant’s keep custom element registry null is false; or; inclusiveDescendant’s custom element registry is a global custom element registry, then set inclusiveDescendant’s custom element registry to document’s custom element registry’s effective globa…
     - 3c. Otherwise, if inclusiveDescendant is an element:
       - 3c.i. Set the node document of each attribute in inclusiveDescendant’s attribute list to document.
-      - 3c.ii. If inclusiveDescendant’s custom element registry is null or inclusiveDescendant’s custom element registry’s is scoped is false:
+      - 3c.ii. If any of the following are true: inclusiveDescendant’s custom element registry is null and inclusiveDescendant’s keep custom element registry null is false; or; inclusiveDescendant’s custom element registry is a global custom element registry, then:
         - 3c.ii.A. Let registry be null.
         - 3c.ii.B. If inclusiveDescendant’s custom element registry is non-null, inclusiveDescendant’s parent is null, or inclusiveDescendant’s parent is an exclusive DocumentFragment node, then set registry to document’s custom element registry.
         - 3c.ii.C. Otherwise, set registry to the result of looking up a custom element registry given inclusiveDescendant’s parent.
@@ -1450,7 +1455,7 @@ Status: reviewed (2026-10-31)
   - 9. Unset event’s initialized flag.
   - 10. Return event.
 
-- [x] [Document.createRange()](https://dom.spec.whatwg.org/#dom-document-createrange) — The createRange() method steps are to return a new live range with (this, 0) as its start an end.
+- [x] [Document.createRange()](https://dom.spec.whatwg.org/#dom-document-createrange) — The createRange() method steps are to return a new Range object with (this, 0) as its start and end.
 
 - [x] [Document.createNodeIterator(root, whatToShow, filter)](https://dom.spec.whatwg.org/#dom-document-createnodeiterator) — The createNodeIterator(root, whatToShow, filter) method steps are:
   - 1. Let iterator be a new NodeIterator object.
@@ -1558,9 +1563,9 @@ Status: reviewed (2026-10-31)
 
 ### [4.9. Interface Element](https://dom.spec.whatwg.org/#interface-element)
 
-Status: reviewed (2026-10-31)
+Status: reviewed (2026-11-29)
 > `Element` (`Element.hpp`/`.cpp`) holds the qualified name (namespace, prefix and local name), attribute list, shadow root, registry, is value and custom element state; its definition is in its reaction queue. The attribute algorithms, attach a shadow root and insert adjacent are in `ElementAlgorithms`; create an element (with create an element internal folded in) is `ElementFactory::Create`. The ID is read from the `id` attribute, so its attribute change steps only notify the ID's observers. Customized built-in elements and Trusted Types aren't supported (see `DIFFERENCES.md`).
-<!-- definitions: concept-element concept-element-namespace concept-element-namespace-prefix concept-element-local-name element-custom-element-registry concept-element-custom-element-state concept-element-custom-element-definition concept-element-is-value concept-element-defined concept-element-custom concept-element-shadow-root element-shadow-host concept-element-qualified-name concept-element-attribute concept-element-attribute-has concept-element-attributes-change-ext parent-element concept-reflect concept-class dom-element-setattributenodens valid-shadow-host-name dom-element-webkitmatchesselector -->
+<!-- definitions: concept-element concept-element-namespace concept-element-namespace-prefix concept-element-local-name element-custom-element-registry element-keep-custom-element-registry-null concept-element-custom-element-state concept-element-custom-element-definition concept-element-is-value concept-element-defined concept-element-custom concept-element-shadow-root element-shadow-host concept-element-qualified-name concept-element-attribute concept-element-attribute-has concept-element-attributes-change-ext concept-id parent-element concept-reflect concept-class dom-element-setattributenodens valid-shadow-host-name dom-element-webkitmatchesselector -->
 
 - [x] [HTML-uppercased qualified name (Element)](https://dom.spec.whatwg.org/#element-html-uppercased-qualified-name) — An element’s HTML-uppercased qualified name is the return value of these steps:
   - 1. Let qualifiedName be this’s qualified name.
@@ -1682,10 +1687,6 @@ Status: reviewed (2026-10-31)
   - 1. Let attr be the result of getting an attribute given namespace, localName, and element.
   - 2. If attr is non-null, then remove attr.
   - 3. Return attr.
-
-- [x] [Use these attribute change steps to update an element’s ID](https://dom.spec.whatwg.org/#concept-id) — Use these attribute change steps to update an element’s ID:
-  - 1. If localName is id, namespace is null, and value is null or the empty string, then unset element’s ID.
-  - 2. Otherwise, if localName is id, namespace is null, then set element’s ID to value.
 
 - [x] [Element.namespaceURI](https://dom.spec.whatwg.org/#dom-element-namespaceuri) — The namespaceURI getter steps are to return this’s namespace.
 
@@ -1999,7 +2000,7 @@ Status: reviewed (2026-10-31)
 
 ### [4.13. Interface ProcessingInstruction](https://dom.spec.whatwg.org/#interface-processinginstruction)
 
-Status: reviewed (2026-10-31)
+Status: reviewed (2026-11-29)
 > `ProcessingInstruction` (`ProcessingInstruction.hpp`/`.cpp`) holds its target and attribute map; `ProcessingInstruction::Create` is create a processing instruction node and initialize, and stands in for the constructor (no global objects). The pseudo-attributes are parsed by `xml::ParsePseudoAttributes`. A clone also updates its attributes from its data (see `DIFFERENCES.md`).
 <!-- definitions: concept-pi-target concept-pi-attribute-map -->
 
@@ -2056,8 +2057,9 @@ Status: reviewed (2026-10-31)
   - 3. Update data from attributes given this.
 
 - [x] [ProcessingInstruction.removeAttribute(name)](https://dom.spec.whatwg.org/#dom-processinginstruction-removeattribute) — The removeAttribute(name) method steps are:
-  - 1. Remove this’s attribute map[name].
-  - 2. Update data from attributes given this.
+  - 1. If this’s attribute map[name] does not exist, then return.
+  - 2. Remove this’s attribute map[name].
+  - 3. Update data from attributes given this.
 
 - [x] [ProcessingInstruction.toggleAttribute(name, force)](https://dom.spec.whatwg.org/#dom-processinginstruction-toggleattribute) — The toggleAttribute(name, force) method steps are:
   - 1. If name is not a valid attribute local name, then throw an "InvalidCharacterError" DOMException.
@@ -2110,23 +2112,28 @@ Status: reviewed (2026-10-31)
 
 ### [5.3. Interface AbstractRange](https://dom.spec.whatwg.org/#interface-abstractrange)
 
-Status: reviewed (2026-10-31)
+Status: reviewed (2026-11-29)
 > `AbstractRange` (`AbstractRange.hpp`) holds the start and end boundary points, shared by `StaticRange` and `Range`; `Collapsed()` is both the getter and the definition.
-<!-- definitions: concept-range concept-range-start concept-range-end concept-range-start-node concept-range-start-offset concept-range-end-node concept-range-end-offset -->
+<!-- definitions: concept-range concept-range-start concept-range-end concept-range-start-node concept-range-start-offset concept-range-end-node concept-range-end-offset abstractrange-get-start-offset abstractrange-get-end-offset abstractrange-get-collapsed -->
 
 - [x] [collapsed (range)](https://dom.spec.whatwg.org/#range-collapsed) — A range is collapsed if its start node is its end node and its start offset is its end offset.
 
-- [x] [AbstractRange.startContainer](https://dom.spec.whatwg.org/#dom-range-startcontainer) — The startContainer getter steps are to return this’s start node.
+- [x] [AbstractRange.startOffset](https://dom.spec.whatwg.org/#dom-range-startoffset) — The startOffset getter steps are to return the result of running this’s get start offset.
 
-- [x] [AbstractRange.startOffset](https://dom.spec.whatwg.org/#dom-range-startoffset) — The startOffset getter steps are to return this’s start offset.
+- [x] [AbstractRange.endOffset](https://dom.spec.whatwg.org/#dom-range-endoffset) — The endOffset getter steps are to return the result of running this’s get end offset.
 
-- [x] [AbstractRange.endContainer](https://dom.spec.whatwg.org/#dom-range-endcontainer) — The endContainer getter steps are to return this’s end node.
+- [x] [AbstractRange.collapsed](https://dom.spec.whatwg.org/#dom-range-collapsed) — The collapsed getter steps are to return the result of running this’s get collapsed.
 
-- [x] [AbstractRange.endOffset](https://dom.spec.whatwg.org/#dom-range-endoffset) — The endOffset getter steps are to return this’s end offset.
+### [5.4. Interface NodeRange](https://dom.spec.whatwg.org/#interface-noderange)
 
-- [x] [AbstractRange.collapsed](https://dom.spec.whatwg.org/#dom-range-collapsed) — The collapsed getter steps are to return true if this is collapsed; otherwise false.
+Status: reviewed (2026-11-29)
+> `AbstractRange` is also `NodeRange`: every range here is one, so there is no separate class; its getters are the get start offset, get end offset and get collapsed steps.
 
-### [5.4. Interface StaticRange](https://dom.spec.whatwg.org/#interface-staticrange)
+- [x] [NodeRange.startContainer](https://dom.spec.whatwg.org/#dom-range-startcontainer) — The startContainer getter steps are to return this’s start node.
+
+- [x] [NodeRange.endContainer](https://dom.spec.whatwg.org/#dom-range-endcontainer) — The endContainer getter steps are to return this’s end node.
+
+### [5.5. Interface StaticRange](https://dom.spec.whatwg.org/#interface-staticrange)
 
 Status: reviewed (2026-10-31)
 > `StaticRange` (`StaticRange.hpp`/`.cpp`) is constructed from a `StaticRangeInit`, whose `Create` throws for a DocumentType or Attr node (step 1); `IsValid()` is valid.
@@ -2137,9 +2144,9 @@ Status: reviewed (2026-10-31)
 
 - [x] [valid (StaticRange)](https://dom.spec.whatwg.org/#staticrange-valid) — A StaticRange is valid if all of the following are true:
 
-### [5.5. Interface Range](https://dom.spec.whatwg.org/#interface-range)
+### [5.6. Interface Range](https://dom.spec.whatwg.org/#interface-range)
 
-Status: reviewed (2026-10-31)
+Status: reviewed (2026-11-29)
 > Live ranges, their root, contained/partially contained and the select, extract, clone and insert algorithms are in `Dom/Ranges/Range.hpp`/`.cpp`; the live range pre-remove steps are `LiveRangeUpdater::PreRemove`; `new Range()` is `Document::CreateRange`.
 <!-- definitions: concept-live-range concept-range-root contained partially-contained -->
 
@@ -2237,16 +2244,21 @@ Status: reviewed (2026-10-31)
   - 10. For each node of nodesToRemove, in tree order: remove node.
   - 11. If originalEndNode is a CharacterData node, then replace data of originalEndNode with 0, originalEndOffset, and the empty string.
 
+- [x] [clone part of a CharacterData node](https://dom.spec.whatwg.org/#clone-part-of-a-characterdata-node) — To clone part of a CharacterData node given a CharacterData node node, an integer offset, and an integer count:
+  - 1. Let clone be a clone of node.
+  - 2. Set clone’s data to the result of substringing data of node with offset and count.
+  - 3. If clone is a ProcessingInstruction node, then update attributes from data given clone.
+  - 4. Return clone.
+
 - [x] [extract (live range)](https://dom.spec.whatwg.org/#concept-range-extract) — To extract a live range range:
   - 1. Let fragment be the result of creating a document fragment given range’s start node’s node document.
   - 2. If range is collapsed, then return fragment.
   - 3. Let originalStartNode, originalStartOffset, originalEndNode, and originalEndOffset be range’s start node, start offset, end node, and end offset, respectively.
   - 4. If originalStartNode is originalEndNode and it is a CharacterData node:
-    - 4a. Let clone be a clone of originalStartNode.
-    - 4b. Set clone’s data to the result of substringing data of originalStartNode with originalStartOffset and originalEndOffset − originalStartOffset.
-    - 4c. Append clone to fragment.
-    - 4d. Replace data of originalStartNode with originalStartOffset, originalEndOffset − originalStartOffset, and the empty string.
-    - 4e. Return fragment.
+    - 4a. Let clone be the result of cloning part of a CharacterData node given originalStartNode, originalStartOffset, and originalEndOffset − originalStartOffset.
+    - 4b. Append clone to fragment.
+    - 4c. Replace data of originalStartNode with originalStartOffset, originalEndOffset − originalStartOffset, and the empty string.
+    - 4d. Return fragment.
   - 5. Let commonAncestor be the result of getting the common ancestor of range.
   - 6. Let firstPartiallyContainedChild be null.
   - 7. If originalStartNode is not an inclusive ancestor of originalEndNode, then set firstPartiallyContainedChild to the first child of commonAncestor that is partially contained in range.
@@ -2262,26 +2274,24 @@ Status: reviewed (2026-10-31)
     - 14c. Set newNode to the parent of referenceNode, and newOffset to referenceNode’s index + 1.
   - 15. Set range’s start and end to (newNode, newOffset).
   - 16. If firstPartiallyContainedChild is a CharacterData node:
-    - 16a. Let clone be a clone of originalStartNode.
-    - 16b. Set the data of clone to the result of substringing data of originalStartNode with originalStartOffset and originalStartNode’s length − originalStartOffset.
-    - 16c. Append clone to fragment.
-    - 16d. Replace data of originalStartNode with originalStartOffset, originalStartNode’s length − originalStartOffset, and the empty string.
+    - 16a. Let clone be the result of cloning part of a CharacterData node given originalStartNode, originalStartOffset, and originalStartNode’s length − originalStartOffset.
+    - 16b. Append clone to fragment.
+    - 16c. Replace data of originalStartNode with originalStartOffset, originalStartNode’s length − originalStartOffset, and the empty string.
   - 17. Otherwise, if firstPartiallyContainedChild is non-null:
     - 17a. Let clone be a clone of firstPartiallyContainedChild.
     - 17b. Append clone to fragment.
-    - 17c. Let subrange be a new live range whose start is (originalStartNode, originalStartOffset) and whose end is (firstPartiallyContainedChild, firstPartiallyContainedChild’s length).
+    - 17c. Let subrange be a new Range object whose start is (originalStartNode, originalStartOffset) and whose end is (firstPartiallyContainedChild, firstPartiallyContainedChild’s length).
     - 17d. Let subfragment be the result of extracting subrange.
     - 17e. Append subfragment to clone.
   - 18. For each contained child of containedChildren: append contained child to fragment.
   - 19. If lastPartiallyContainedChild is a CharacterData node:
-    - 19a. Let clone be a clone of originalEndNode.
-    - 19b. Set clone’s data to the result of substringing data of originalEndNode with 0 and originalEndOffset.
-    - 19c. Append clone to fragment.
-    - 19d. Replace data of originalEndNode with 0, originalEndOffset, and the empty string.
+    - 19a. Let clone be the result of cloning part of a CharacterData node given originalEndNode, 0, and originalEndOffset.
+    - 19b. Append clone to fragment.
+    - 19c. Replace data of originalEndNode with 0, originalEndOffset, and the empty string.
   - 20. Otherwise, if lastPartiallyContainedChild is non-null:
     - 20a. Let clone be a clone of lastPartiallyContainedChild.
     - 20b. Append clone to fragment.
-    - 20c. Let subrange be a new live range whose start is (lastPartiallyContainedChild, 0) and whose end is (originalEndNode, originalEndOffset).
+    - 20c. Let subrange be a new Range object whose start is (lastPartiallyContainedChild, 0) and whose end is (originalEndNode, originalEndOffset).
     - 20d. Let subfragment be the result of extracting subrange.
     - 20e. Append subfragment to clone.
   - 21. Return fragment.
@@ -2293,10 +2303,9 @@ Status: reviewed (2026-10-31)
   - 2. If range is collapsed, then return fragment.
   - 3. Let originalStartNode, originalStartOffset, originalEndNode, and originalEndOffset be range’s start node, start offset, end node, and end offset, respectively.
   - 4. If originalStartNode is originalEndNode and it is a CharacterData node:
-    - 4a. Let clone be a clone of originalStartNode.
-    - 4b. Set clone’s data to the result of substringing data of originalStartNode with originalStartOffset and originalEndOffset − originalStartOffset.
-    - 4c. Append clone to fragment.
-    - 4d. Return fragment.
+    - 4a. Let clone be the result of cloning part of a CharacterData node given originalStartNode, originalStartOffset, and originalEndOffset − originalStartOffset.
+    - 4b. Append clone to fragment.
+    - 4c. Return fragment.
   - 5. Let commonAncestor be the result of getting the common ancestor of range.
   - 6. Let firstPartiallyContainedChild be null.
   - 7. If originalStartNode is not an inclusive ancestor of originalEndNode, then set firstPartiallyContainedChild to the first child of commonAncestor that is partially contained in range.
@@ -2305,26 +2314,24 @@ Status: reviewed (2026-10-31)
   - 10. Let containedChildren be a list of all children of commonAncestor that are contained in range, in tree order.
   - 11. If any member of containedChildren is a doctype, then throw a "HierarchyRequestError" DOMException.
   - 12. If firstPartiallyContainedChild is a CharacterData node:
-    - 12a. Let clone be a clone of originalStartNode.
-    - 12b. Set the data of clone to the result of substringing data of originalStartNode with originalStartOffset and originalStartNode’s length − originalStartOffset.
-    - 12c. Append clone to fragment.
+    - 12a. Let clone be the result of cloning part of a CharacterData node given originalStartNode, originalStartOffset, and originalStartNode’s length − originalStartOffset.
+    - 12b. Append clone to fragment.
   - 13. Otherwise, if firstPartiallyContainedChild is non-null:
     - 13a. Let clone be a clone of firstPartiallyContainedChild.
     - 13b. Append clone to fragment.
-    - 13c. Let subrange be a new live range whose start is (originalStartNode, originalStartOffset) and whose end is (firstPartiallyContainedChild, firstPartiallyContainedChild’s length).
+    - 13c. Let subrange be a new Range object whose start is (originalStartNode, originalStartOffset) and whose end is (firstPartiallyContainedChild, firstPartiallyContainedChild’s length).
     - 13d. Let subfragment be the result of cloning the contents of subrange.
     - 13e. Append subfragment to clone.
   - 14. For each contained child of containedChildren:
     - 14a. Let clone be a clone of contained child with subtree set to true.
     - 14b. Append clone to fragment.
   - 15. If lastPartiallyContainedChild is a CharacterData node:
-    - 15a. Let clone be a clone of originalEndNode.
-    - 15b. Set clone’s data to the result of substringing data of originalEndNode with 0 and originalEndOffset.
-    - 15c. Append clone to fragment.
+    - 15a. Let clone be the result of cloning part of a CharacterData node given originalEndNode, 0, and originalEndOffset.
+    - 15b. Append clone to fragment.
   - 16. Otherwise, if lastPartiallyContainedChild is non-null:
     - 16a. Let clone be a clone of lastPartiallyContainedChild.
     - 16b. Append clone to fragment.
-    - 16c. Let subrange be a new live range whose start is (lastPartiallyContainedChild, 0) and whose end is (originalEndNode, originalEndOffset).
+    - 16c. Let subrange be a new Range object whose start is (lastPartiallyContainedChild, 0) and whose end is (originalEndNode, originalEndOffset).
     - 16d. Let subfragment be the result of cloning the contents of subrange.
     - 16e. Append subfragment to clone.
   - 17. Return fragment.
@@ -2357,7 +2364,7 @@ Status: reviewed (2026-10-31)
   - 6. Append fragment to newParent.
   - 7. Select newParent within this.
 
-- [x] [Range.cloneRange()](https://dom.spec.whatwg.org/#dom-range-clonerange) — The cloneRange() method steps are to return a new live range with the same start and end as this.
+- [x] [Range.cloneRange()](https://dom.spec.whatwg.org/#dom-range-clonerange) — The cloneRange() method steps are to return a new Range object with the same start and end as this.
 
 - [x] [Range.detach()](https://dom.spec.whatwg.org/#dom-range-detach) — The detach() method steps are to do nothing.
 

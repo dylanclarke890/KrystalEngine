@@ -1,15 +1,15 @@
 ﻿# HTML review checklist: 2.3 Common microsyntaxes
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 54 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html common-microsyntaxes` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 54 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html common-microsyntaxes` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ### [2.3 Common microsyntaxes](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#common-microsyntaxes)
 
 Status: reviewed (2026-11-01)
-> Headings only. The parsers are `Html/MicroParsers/` (`Numbers`, `Dimensions`), `Platform/DateComponents` and `HTMLElement::ParseLegacyColorValue`.
+> Headings only. The parsers are `Html/Microsyntaxes/` (`Numbers`, `Dimensions`, `Colors`) and `Platform/DateComponents`.
 
 #### [2.3.1 Common parser idioms](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#common-parser-idioms)
 
@@ -90,7 +90,7 @@ Status: reviewed (2026-11-01)
 ##### [2.3.4.3 Floating-point numbers](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#floating-point-numbers)
 
 Status: reviewed (2026-11-01)
-> `Numbers::ParseFloatingPoint`, rewritten to the steps: it keeps the digits and rounds the exact value once in conversion (`std::from_chars`). `IsValidFloatingPointNumber` and `ParseValidFloatingPoint`; the best representation is `SerializeForNumberType(double)` (`Html/Parser/ParserIdioms`).
+> `Numbers::ParseFloatingPoint`, rewritten to the steps: it keeps the digits and rounds the exact value once in conversion (`std::from_chars`). `IsValidFloatingPointNumber` and `ParseValidFloatingPoint`; the best representation is `SerializeForNumberType(double)` (`Html/Microsyntaxes/ParserIdioms`).
 > Fixed: `+-1` and `--1` parsed, values too small for a double were errors rather than zero, negative zero was returned, and `1.e5` was valid. The number input types' own parsers are upstream's (DIFFERENCES.md).
 
 - [x] [valid floating-point number](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#valid-floating-point-number) — A string is a valid floating-point number if it consists of:
@@ -564,7 +564,7 @@ Status: n/a (only the machine-readable values of time, ins and del use it, which
 #### [2.3.6 Legacy colors](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#colours)
 
 Status: reviewed (2026-11-01)
-> `HTMLElement::ParseLegacyColorValue`, which keeps 128 code points after a `#` (DIFFERENCES.md).
+> `Colors::ParseLegacyColorValue`, which keeps 128 code points after a `#` (DIFFERENCES.md).
 
 - [x] [rules for parsing a legacy color value](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#rules-for-parsing-a-legacy-colour-value) — Some obsolete legacy attributes parse colors using the rules for parsing a legacy color value, given a string input. They will return either a CSS color or failure.
   - 1. If input is the empty string, then return failure.

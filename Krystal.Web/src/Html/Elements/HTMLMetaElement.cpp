@@ -13,12 +13,12 @@ namespace krys::web
     return text::IsASCIICaselessEqual(nameValue, u8"color-scheme");
   }
 
-#pragma region HTMLMetaElement
-
   HTMLMetaElement::HTMLMetaElement(Document &document) noexcept
       : HTMLElement(document, html::HTMLElementInterface::Meta)
   {
   }
+
+#pragma region HTMLMetaElement
 
   DOMString HTMLMetaElement::Name() const noexcept
   {
@@ -62,7 +62,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLMetaElement Obsolete members
+#pragma region HTMLMetaElement (Obsolete methods)
 
   DOMString HTMLMetaElement::Scheme() const noexcept
   {
@@ -82,6 +82,16 @@ namespace krys::web
     Process();
   }
 
+  void HTMLMetaElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
+  {
+    HTMLElement::OnRemove(isSubtreeRoot, oldAncestor);
+    auto name = GetAttribute(u8"name");
+    if (oldAncestor.IsConnected() && name && IsNameColorScheme(*name))
+    {
+      oldAncestor.NodeDocument().MetaElementColorSchemeChanged();
+    }
+  }
+
   void HTMLMetaElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
                                            Maybe<DOMStringView> value,
                                            const DOMStringAtom &namespaceURI) noexcept
@@ -98,16 +108,6 @@ namespace krys::web
     else if (localName == u8"http-equiv" || localName == u8"content")
     {
       Process();
-    }
-  }
-
-  void HTMLMetaElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
-  {
-    HTMLElement::OnRemove(isSubtreeRoot, oldAncestor);
-    auto name = GetAttribute(u8"name");
-    if (oldAncestor.IsConnected() && name && IsNameColorScheme(*name))
-    {
-      oldAncestor.NodeDocument().MetaElementColorSchemeChanged();
     }
   }
 

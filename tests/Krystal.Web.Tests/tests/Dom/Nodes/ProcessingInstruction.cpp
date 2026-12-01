@@ -144,10 +144,10 @@ namespace krys::web::dom::tests
     CHECK(data.Node->Data() == u8"b=\"2\"");
     CHECK(data.Node->GetAttributeNames() == List<DOMString> {u8"b"});
 
-    // Removing one it doesn't have still rewrites the data.
+    // Removing one it doesn't have leaves the data as it is.
     REQUIRE_FALSE(data.Node->Data(u8"b = '2'").HasException());
     data.Node->RemoveAttribute(u8"missing");
-    CHECK(data.Node->Data() == u8"b=\"2\"");
+    CHECK(data.Node->Data() == u8"b = '2'");
   }
 
   TEST_CASE("ProcessingInstruction.toggleAttribute(): adds or removes it, as force says",

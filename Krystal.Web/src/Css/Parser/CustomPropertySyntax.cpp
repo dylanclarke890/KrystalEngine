@@ -142,7 +142,7 @@ namespace krys::web::css
 
     auto ident = [&]() -> CSSOMStringAtom
     {
-      InputStream input {CSSOMString(ConsumedSince(begin, buffer))};
+      InputStream input {ConsumedSince(begin, buffer)};
       Tokenizer tokenizer {input};
       tokenizer.PumpTokenizer();
 

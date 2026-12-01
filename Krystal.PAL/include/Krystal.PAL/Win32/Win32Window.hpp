@@ -56,6 +56,8 @@ namespace krys::pal::win32
     mutable bool _hasCaret {false};
     /// @brief The window's drop target, while the host takes drops.
     DropTarget *_dropTarget {nullptr};
+    /// @brief Whether the window listens for the clipboard's changes, while the host takes them.
+    bool _listensToClipboard {false};
     /// @brief The window's DirectManipulation viewport, while the host takes touchpad pans.
     DirectManipulationPan *_touchpadPan {nullptr};
     /// @brief The display the refresh rate was last read for, and its rate; a display change clears them.
@@ -184,6 +186,9 @@ namespace krys::pal::win32
 
     /// @brief Revokes the window's drop target, if it has one.
     void RevokeDropTarget() noexcept;
+
+    /// @brief Listens for the clipboard's changes if the host takes them, or stops if not.
+    void UpdateClipboardListener() noexcept;
 
     /// @brief Makes the window's DirectManipulation viewport if the host takes touchpad pans, or destroys it
     /// if not.

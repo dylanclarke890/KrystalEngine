@@ -27,20 +27,21 @@
 #include "Krystal.Web/Html/Parser/TreeBuilder.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
-#include "Krystal.Web/Dom/Algorithms/DocumentAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/ElementAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/MutationAlgorithms.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
-#include "Krystal.Web/Dom/Internals/ElementFactory.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/DocumentAlgorithms.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Comment.hpp"
 #include "Krystal.Web/Dom/Nodes/DocumentType.hpp"
+#include "Krystal.Web/Dom/Nodes/ElementFactory.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Dom/Nodes/ProcessingInstruction.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
-#include "Krystal.Web/Html/Algorithms/CustomElementAlgorithms.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementReactionQueue.hpp"
-#include "Krystal.Web/Html/CustomElement/CustomElementRegistry.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementAlgorithms.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementRegistry.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLHtmlElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
@@ -54,6 +55,7 @@
 #include "Krystal.Web/Html/Elements/HTMLTemplateElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Parser/Token.hpp"
+#include "Krystal.Web/Html/Parser/Tokenizer.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Svg/Elements/SVGScriptElement.hpp"
 
@@ -66,6 +68,14 @@ namespace krys::web::html
 
   void TreeBuilder::ProcessToken(TokenAtom token) noexcept
   {
+    // https://html.spec.whatwg.org/multipage/parsing.html#tree-construction-dispatcher
+    // As each token is emitted from the tokenizer, the user agent must first flush pending text if the token
+    // is not a character token, and then follow the appropriate steps [...].
+    if (token.Type() != TokenType::Character)
+    {
+      FlushPendingText();
+    }
+
     if (_ignoreNextNewline)
     {
       _ignoreNextNewline = false;
@@ -422,7 +432,7 @@ namespace krys::web::html
           }
 
           // 4. If node's tag name, converted to ASCII lowercase, is the same as the tag name of the token,
-          //    pop elements from the stack of open elements until node has been popped from the stack, and
+          //    repeatedly pop the current node off the stack of open elements until node has been popped, and
           //    then return.
           if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(nodeIt->Element().LocalName().View(),
                                                                  token.Name().View()))
@@ -933,31 +943,51 @@ namespace krys::web::html
           }
           case TagName::script:
           {
+            // 1. Create an element for the token in the HTML namespace, with the intended parent being the
+            //    target parent of the appropriate place for inserting a node.
             auto adjustedInsertionLocation = AppropriatePlaceToInsertNode();
 
             auto element = CreateElement(token.Name(), infra::namespaces::HTML, token.Attributes(),
                                          *adjustedInsertionLocation.Parent);
             auto &script = Downcast<HTMLScriptElement>(*element);
 
-            if (_scriptingMode != ParserScriptingMode::Fragment)
-            {
-              script._parserDocument = &_document;
-              script._forceAsync = false;
-            }
+            // 2. Set the element's parser document to the Document.
+            script._parserDocument = &_document;
 
+            // 3. Set the element's intended document to the parser's script target document if it is
+            //    non-null; otherwise the Document.
+            // (Skipped: scripts don't run, so they have no intended document.)
+
+            // 4. Set the element's force async to false.
+            script._forceAsync = false;
+
+            // 5. If the parser's script target document is the Document, then set the element's already
+            //    started to true. (fragment case)
+            // (A fragment parser whose scripts don't run (Inert) targets its own Document.)
             if (_scriptingMode == ParserScriptingMode::Inert)
             {
               script._alreadyStarted = true;
             }
 
-            // (There's no document.write(), so the script element's already started is never set for it.)
+            // 6. If the parser was invoked via the document.write() or document.writeln() methods, then
+            //    optionally set the script element's already started to true.
+            // (Skipped: there's no document.write().)
 
+            // 7. Insert an element at the adjusted insertion location with the newly created element.
             InsertElementAtAdjustedInsertionLocation(script, adjustedInsertionLocation);
+
+            // 8. Push the newly created element onto the stack of open elements so that it is the new
+            //    current node.
             _openElementStack.Push(
               {TagName::script, Namespace::HTML, script, krys::move(token.Attributes())});
 
+            // 9. Switch the tokenizer to the script data state.
             _tokenizer.State(TokenizerState::ScriptData);
+
+            // 10. Set the original insertion mode to the current insertion mode.
             _originalInsertionMode = _insertionMode;
+
+            // 11. Switch the insertion mode to "text".
             _insertionMode = InsertionMode::Text;
             return;
           }
@@ -1000,8 +1030,10 @@ namespace krys::web::html
               return; // ignore the token
             }
 
+            // 1. Generate all implied end tags thoroughly.
             _openElementStack.GenerateImpliedEndTagsThoroughly();
 
+            // 2. If the current node is not a template element, then this is a parse error.
             auto &currentNode = _openElementStack.Bottom();
             if (!(currentNode.Namespace() == Namespace::HTML && currentNode.TagName() == TagName::template_))
             {
@@ -1009,7 +1041,9 @@ namespace krys::web::html
             }
 
             // 3. Let template be the last template element in the stack of open elements.
-            // 4. If template's insertion target is not null:
+            // 4. If template's insertion target is not null and the parser's fragment parser abort requested
+            //    is false:
+            // (There's no fragment parser abort requested, as HTML isn't streamed.)
             auto templateIt = std::ranges::find_if(_openElementStack.rbegin(), _openElementStack.rend(),
                                                    [](const StackItem &item)
                                                    { return Is<HTMLTemplateElement>(item.Element()); });
@@ -1041,10 +1075,17 @@ namespace krys::web::html
               templateElement.ClearInsertionTarget();
             }
 
+            // 5. Repeatedly pop the current node off the stack of open elements until a template element has
+            //    been popped.
             _openElementStack.PopUntilPopped(TagName::template_, Namespace::HTML);
+
+            // 6. Clear the list of active formatting elements up to the last marker.
             _activeFormattingElements.ClearUpToLastMarker();
 
+            // 7. Pop the current template insertion mode off the stack of template insertion modes.
             _templateInsertionModes.pop_back();
+
+            // 8. Reset the insertion mode appropriately.
             ResetInsertionModeAppropriately();
 
             return;
@@ -3652,7 +3693,8 @@ namespace krys::web::html
           ParseError(token);
         }
 
-        // 2c. Pop all the nodes from the current node up to node, including node, then stop these steps.
+        // 2c. Repeatedly pop the current node off the stack of open elements until node has been popped, then
+        //     stop these steps.
         _openElementStack.PopUntilPopped(nodeEntry.Element());
         return;
       }
@@ -3672,54 +3714,131 @@ namespace krys::web::html
 
   void TreeBuilder::StopParsing() noexcept
   {
-    // https://html.spec.whatwg.org/multipage/parsing.html#the-end
-    // 1. (Skipped: there's no speculative HTML parser.)
-    // 2. (Skipped: there's no insertion point.)
-    // 4. Pop all the nodes off the stack of open elements.
+    // https://html.spec.whatwg.org/multipage/parsing.html#stop-parsing
+    // 1. If the active speculative HTML parser is not null, then stop the speculative HTML parser and return.
+    // (Skipped: there's no speculative HTML parser.)
+    // 2. If the parser's fragment parser abort requested is true, then return.
+    // (There's no fragment parser abort requested, as HTML isn't streamed.)
+    // 3. Set the insertion point to undefined.
+    // (Skipped: there's no insertion point.)
+
+    // 4. Update the current document readiness to "interactive".
+    dom::DocumentAlgorithms::UpdateCurrentDocumentReadiness(_document, DocumentReadyState::Interactive);
+
+    // 5. Repeatedly pop the current node off the stack of open elements until it is empty.
     _openElementStack.PopAll();
 
-    // 3., 5.-11. The document finishes parsing (a fragment's parser has nothing more to do): it updates its
-    // readiness to "interactive", fires DOMContentLoaded and goes on to its load event.
-    if (!_context.has_value())
+    // 6. If the parser's fragment context element is non-null (fragment case):
+    // 6a. If the parser's fragment parser close promise is non-null, then resolve the parser's fragment
+    // parser
+    //     close promise with undefined and set the parser's fragment parser close promise to null.
+    // (There's no fragment parser close promise, as HTML isn't streamed.)
+    // 6b. If the parser's Document's list of scripts that will execute when the document has finished parsing
+    //     is not empty, then queue a global task [...] to execute the deferred scripts given the parser's
+    //     Document.
+    // (Skipped: scripts don't run.)
+    // 6c. Return.
+    if (_context.has_value())
     {
-      _document.FinishedParsing();
+      return;
     }
+
+    // 7.-13. The document finishes parsing: it fires DOMContentLoaded and goes on to its load event.
+    _document.FinishedParsing();
   }
 
 #pragma endregion
 
 #pragma region Character Insertion
 
+  // https://html.spec.whatwg.org/multipage/parsing.html#insert-a-character
   void TreeBuilder::InsertCharacters(DOMString data) noexcept
   {
     // 1. Let data be the characters passed to the algorithm, or, if no characters were explicitly specified,
     //    the character of the character token being processed.
-    // 2. Let (targetParent, referenceChild) be the adjusted insertion location.
-    auto [parent, beforeSibling] = AdjustedInsertionLocation();
-
-    // 3. If targetParent is a Document node, then return.
-    if (Is<Document>(parent))
+    // 2. If data is the empty string, then return.
+    if (data.empty())
     {
       return;
     }
 
-    // 4. Let previousSibling be referenceChild's previous sibling if referenceChild is non-null; otherwise
-    //    targetParent's last child.
-    auto *previousSibling = beforeSibling ? beforeSibling->PreviousSibling() : parent->LastChild();
+    // 3. Let insertionLocation be the adjusted insertion location.
+    auto insertionLocation = AdjustedInsertionLocation();
 
-    // 5. If previousSibling is a Text node, then append data to previousSibling's data. Otherwise, let text
-    //    be the result of creating a text node given targetParent's node document and data, and insert text
-    //    into targetParent before referenceChild.
-    if (Is<Text>(previousSibling))
+    // 4. If the parser's pending text is non-null and its insertion location is not insertionLocation, then
+    //    flush pending text.
+    if (_pendingText
+        && (_pendingText->Parent.get() != insertionLocation.Parent
+            || _pendingText->BeforeSibling.get() != insertionLocation.BeforeSibling))
     {
-      auto &textNode = Downcast<Text>(*previousSibling);
-      textNode.AppendData(krys::move(data));
+      FlushPendingText();
+    }
+
+    // 5. Let (targetParent, referenceChild) be insertionLocation.
+    auto [targetParent, referenceChild] = insertionLocation;
+
+    // 6. If targetParent is a Document node, then return.
+    if (Is<Document>(targetParent))
+    {
+      return;
+    }
+
+    // 7. If the parser's fragment parser abort requested is true, or if referenceChild is non-null and
+    //    referenceChild's parent is not targetParent, then return.
+    // (There's no fragment parser abort requested, as HTML isn't streamed.)
+    if (referenceChild && referenceChild->ParentNode() != targetParent)
+    {
+      return;
+    }
+
+    // 8. If the parser's pending text is null, then set the parser's pending text to (insertionLocation,
+    //    data).
+    if (!_pendingText)
+    {
+      _pendingText.emplace(ShareRef(*targetParent), ShareRefPtr(referenceChild), krys::move(data));
+    }
+    // 9. Otherwise, append data to the parser's pending text's data.
+    else
+    {
+      _pendingText->Data.append(data);
+    }
+  }
+
+  // https://html.spec.whatwg.org/multipage/parsing.html#flush-pending-text
+  void TreeBuilder::FlushPendingText() noexcept
+  {
+    // 1. If the parser's pending text is null, then return.
+    if (!_pendingText)
+    {
+      return;
+    }
+
+    // 2. Let (insertionLocation, data) be the parser's pending text.
+    // 3. Set the parser's pending text to null.
+    auto pendingText = krys::move(*_pendingText);
+    _pendingText.reset();
+
+    // 4. Let (targetParent, referenceChild) be insertionLocation.
+    auto &targetParent = *pendingText.Parent;
+    auto *referenceChild = pendingText.BeforeSibling.get();
+
+    // 5. Let previousSibling be referenceChild's previous sibling if referenceChild is non-null; otherwise
+    //    targetParent's last child.
+    auto *previousSibling = referenceChild ? referenceChild->PreviousSibling() : targetParent.LastChild();
+
+    // 6. If previousSibling is a Text node, then replace data of previousSibling with previousSibling's
+    // data's
+    //    length, 0, and data. Otherwise, let text be the result of creating a text node given targetParent's
+    //    node document and data, and insert text into targetParent before referenceChild.
+    if (auto *text = DynamicDowncast<Text>(previousSibling))
+    {
+      text->AppendData(krys::move(pendingText.Data));
     }
     else
     {
-      auto textNode = CreateRef<Text>(parent->NodeDocument(), krys::move(data));
+      auto textNode = CreateRef<Text>(targetParent.NodeDocument(), krys::move(pendingText.Data));
       // We purposely ignore the error here if it happens.
-      (void)dom::MutationAlgorithms::Insert(*textNode, *parent, beforeSibling);
+      (void)dom::MutationAlgorithms::Insert(*textNode, targetParent, referenceChild);
     }
   }
 
@@ -3980,7 +4099,13 @@ namespace krys::web::html
     // 4. Assert: refChild is null.
     krys_debug_assert(!location.BeforeSibling);
 
-    // 5. Return the parser's insertion target redirection map[targetParent].
+    // 5. Let (redirectedParent, redirectedReferenceChild) be the parser's insertion target redirection
+    //    map[targetParent].
+    // 6. If redirectedReferenceChild is non-null, redirectedReferenceChild's parent is not redirectedParent,
+    //    and the parser's invalid reference child steps are non-null, then run the parser's invalid reference
+    //    child steps given redirectedReferenceChild.
+    // (There are no invalid reference child steps, as HTML isn't streamed.)
+    // 7. Return (redirectedParent, redirectedReferenceChild).
     return redirect->second;
   }
 
@@ -4004,7 +4129,7 @@ namespace krys::web::html
     //    inclusive ancestor of targetParent; or targetParent is a Document node that already has an element
     //    child, then return.
     if (element.ParentNode() || dom::TreeQueries::IsHostIncludingInclusiveAncestorOf(element, *parent)
-        || (Is<Document>(*parent) && dom::TreeQueries::FirstElementChild(*parent)))
+        || (Is<Document>(*parent) && dom::TreeTraversal::FirstElementChild(*parent)))
     {
       return;
     }
@@ -4046,28 +4171,32 @@ namespace krys::web::html
       }
     }
 
-    // 4. Assert: ensure pre-insert validity given element, targetParent, referenceChild, and « » does
-    //    not throw.
-    //    (Hosts can move nodes so that this would throw; insertion is skipped then.)
+    // 4. If the parser's fragment parser abort requested is true, or if referenceChild is non-null and
+    //    referenceChild's parent is not targetParent, then return.
+    // (There's no fragment parser abort requested, as HTML isn't streamed.)
+    if (beforeSibling && beforeSibling->ParentNode() != parent)
+    {
+      return;
+    }
+
+    // 5. Assert: ensure pre-insert validity given element, targetParent, referenceChild, and « » does not
+    //    throw.
+    // (Hosts can move nodes so that this would throw; insertion is skipped then.)
     if (auto result = dom::MutationAlgorithms::EnsurePreInsertValidity(element, *parent, beforeSibling);
         result.HasException())
     {
       return;
     }
 
-    // 5. If the parser's fragment context element is null, then push a new element queue onto element's
-    //    relevant agent's custom element reactions stack.
+    // 6. Push a new element queue onto element's relevant agent's custom element reactions stack.
     Maybe<CustomElementReactionStack> reactionStack;
-    if (!_context.has_value())
-    {
-      reactionStack.emplace();
-    }
+    reactionStack.emplace();
 
-    // 6. Insert element into targetParent before referenceChild.
+    // 7. Insert element into targetParent before referenceChild.
     (void)dom::MutationAlgorithms::Insert(element, *parent, beforeSibling);
 
-    // 7. If the parser's fragment context element is null, then pop the element queue from element's
-    //    relevant agent's custom element reactions stack, and invoke custom element reactions in that queue.
+    // 8. Pop the element queue from element's relevant agent's custom element reactions stack, and invoke
+    //    custom element reactions in that queue.
     reactionStack.reset();
   }
 
@@ -4139,11 +4268,13 @@ namespace krys::web::html
     _openElementStack.Push(
       StackItem(TagName::template_, Namespace::HTML, *element, krys::move(templateStartTag.Attributes())));
 
-    // 11. Let sanitizerAction be "Keep".
-    // 12. If the parser's parser sanitizer configuration is not null, then set sanitizerAction to the result
+    // 11. If the parser's fragment parser abort requested is true, then return.
+    // (There's no fragment parser abort requested, as HTML isn't streamed.)
+    // 12. Let sanitizerAction be "Keep".
+    // 13. If the parser's parser sanitizer configuration is not null, then set sanitizerAction to the result
     //     of getting the sanitizer action for an element name given template's local name, template's
     //     namespace, and the parser's parser sanitizer configuration.
-    // 13. Switch on sanitizerAction: "Remove", "Replace with children": return.
+    // 14. Switch on sanitizerAction: "Remove", "Replace with children": return.
     //     (A template element has no children (its parsed contents are placed in its template contents
     //     DocumentFragment), so replacing it with its children has the same effect as removing it.)
     if (SanitizerActionFor(templateElement.LocalName().View(), templateElement.NamespaceURI())
@@ -4153,25 +4284,35 @@ namespace krys::web::html
     }
 
     // "Keep":
-    // 13a. If template's shadowrootmode attribute is not in the None state:
+    // 14a. If template's shadowrootmode attribute is not in the None state:
     auto mode = DeclarativeShadowRootMode(templateElement);
     if (!mode)
     {
-      // 13b. Otherwise, if template has a for attribute:
+      // 14b. Otherwise, if template has a for attribute:
       if (templateElement.HasAttribute(u8"for"))
       {
-        // 13b.i. Let scope be the target parent of the adjusted insertion location given insertionLocation.
-        Ref<ContainerNode> scope = ShareRef(*AdjustedInsertionLocation(insertionLocation).Parent);
+        // 14b.i. Let (scope, referenceChild) be the adjusted insertion location given insertionLocation.
+        auto [scopeParent, referenceChild] = AdjustedInsertionLocation(insertionLocation);
+        Ref<ContainerNode> scope = ShareRef(*scopeParent);
 
-        // 13b.ii. If scope is the body element of its node document, then set scope to its parent.
-        if (auto *body = scope->NodeDocument().BodyOrFrameset(); body == scope.get() && body->ParentNode())
+        // 14b.ii. If referenceChild is non-null and referenceChild's parent is not scope, then return.
+        if (referenceChild && referenceChild->ParentNode() != scope.get())
+        {
+          return;
+        }
+
+        // 14b.iii. If scope is the body element of its node document and scope is in the stack of open
+        //          elements, then set scope to its parent.
+        if (auto *body = scope->NodeDocument().BodyOrFrameset();
+            body == scope.get() && body->ParentNode() && _openElementStack.Contains(*body))
         {
           scope = ShareRef(*body->ParentNode());
         }
 
-        // 13b.iii. Let success be the result of preparing content patching given scope and template.
-        // 13b.iv. If success is false, then insert an element at the adjusted insertion location with
-        //         template, insertionLocation, and true.
+        // 14b.iv. Let success be the result of preparing content patching given scope and template.
+        // 14b.v. If success is false, then insert an element at the adjusted insertion location with
+        // template,
+        //        insertionLocation, and true.
         if (!templateElement.PrepareContentPatching(*scope))
         {
           InsertElementAtAdjustedInsertionLocation(templateElement, insertionLocation, true);
@@ -4179,13 +4320,13 @@ namespace krys::web::html
         return;
       }
 
-      // 13c. Otherwise, insert an element at the adjusted insertion location with template,
+      // 14c. Otherwise, insert an element at the adjusted insertion location with template,
       //      insertionLocation, and true.
       InsertElementAtAdjustedInsertionLocation(templateElement, insertionLocation, true);
       return;
     }
 
-    // 13a.i. If any of the following are true: the parser's allow declarative shadow roots is false;
+    // 14a.i. If any of the following are true: the parser's allow declarative shadow roots is false;
     //        hostIsRoot is true; or the parser's insertion target redirection
     //        map[declarativeShadowHostElement] exists, then insert an element at the adjusted insertion
     //        location with template, insertionLocation, and true, and return. (The last condition applies
@@ -4199,19 +4340,19 @@ namespace krys::web::html
       return;
     }
 
-    // 13a.ii. Let mode be template's shadowrootmode attribute's value.
-    // 13a.iii. Let delegatesFocus be true if template has a shadowrootdelegatesfocus attribute; otherwise
+    // 14a.ii. Let mode be template's shadowrootmode attribute's value.
+    // 14a.iii. Let delegatesFocus be true if template has a shadowrootdelegatesfocus attribute; otherwise
     // false.
     auto delegatesFocus = templateElement.HasAttribute(u8"shadowrootdelegatesfocus")
                             ? dom::DelegatesFocus::Yes
                             : dom::DelegatesFocus::No;
 
-    // 13a.iv. Let serializable be true if template has a shadowrootserializable attribute; otherwise false.
+    // 14a.iv. Let serializable be true if template has a shadowrootserializable attribute; otherwise false.
     auto serializable = templateElement.HasAttribute(u8"shadowrootserializable") ? dom::Serialisable::Yes
                                                                                  : dom::Serialisable::No;
 
-    // 13a.v. Let slotAssignment be "named".
-    // 13a.vi. If template's shadowrootslotassignment attribute is in the Manual state, then set
+    // 14a.v. Let slotAssignment be "named".
+    // 14a.vi. If template's shadowrootslotassignment attribute is in the Manual state, then set
     //         slotAssignment to "manual".
     auto slotAssignment = dom::SlotAssignmentMode::Named;
     if (auto value = templateElement.GetAttribute(u8"shadowrootslotassignment");
@@ -4220,15 +4361,14 @@ namespace krys::web::html
       slotAssignment = dom::SlotAssignmentMode::Manual;
     }
 
-    // 13a.vii. Let clonable be true if template has a shadowrootclonable attribute; otherwise false.
+    // 14a.vii. Let clonable be true if template has a shadowrootclonable attribute; otherwise false.
     auto clonable =
       templateElement.HasAttribute(u8"shadowrootclonable") ? dom::Clonable::Yes : dom::Clonable::No;
 
-    // 13a.viii. Let referenceTarget be the value of template's shadowrootreferencetarget attribute if it has
-    //           one; otherwise null.
+    // (The reference target proposal's referenceTarget, which the specification doesn't have.)
     auto referenceTarget = templateElement.GetAttribute(u8"shadowrootreferencetarget");
 
-    // 13a.ix. If declarativeShadowHostElement is a shadow host, then insert an element at the adjusted
+    // 14a.viii. If declarativeShadowHostElement is a shadow host, then insert an element at the adjusted
     //           insertion location with template, insertionLocation, and true.
     if (dom::TreeQueries::IsShadowHost(*declarativeShadowHostElement))
     {
@@ -4236,17 +4376,19 @@ namespace krys::web::html
       return;
     }
 
-    // 13a.x.1. Let registry be null if template has a shadowrootcustomelementregistry attribute; otherwise
+    // 14a.ix. Otherwise:
+    // 14a.ix.A. Let registry be null if template has a shadowrootcustomelementregistry attribute; otherwise
     //           declarativeShadowHostElement's node document's custom element registry.
     bool keepRegistryNull = templateElement.HasAttribute(u8"shadowrootcustomelementregistry");
     CustomElementRegistry *registry =
       keepRegistryNull ? nullptr : declarativeShadowHostElement->NodeDocument().CustomElementRegistry();
 
-    // 13a.x.2. Attach a shadow root with declarativeShadowHostElement, mode, delegatesFocus, serializable,
-    //           slotAssignment, clonable, referenceTarget, and registry. If an exception is thrown, then
-    //           catch it and: insert an element at the adjusted insertion location with template,
-    //           insertionLocation, and true; the user agent may report an error to the developer console;
-    //           return.
+    // 14a.ix.B. Attach a shadow root with declarativeShadowHostElement, mode, delegatesFocus, serializable,
+    //           slotAssignment, clonable, and registry. If an exception is thrown, then catch it and:
+    // 14a.ix.B.1. Insert an element at the adjusted insertion location with template, insertionLocation, and
+    //             true.
+    // 14a.ix.B.2. The user agent may report an error to the developer console.
+    // 14a.ix.B.3. Return.
     if (auto result = dom::ElementAlgorithms::AttachShadowRoot(*declarativeShadowHostElement, *mode, clonable,
                                                                serializable, delegatesFocus, slotAssignment,
                                                                krys::move(referenceTarget), registry);
@@ -4256,19 +4398,19 @@ namespace krys::web::html
       return;
     }
 
-    // 13a.x.3. Let shadow be declarativeShadowHostElement's shadow root.
-    auto *shadow = dom::TreeQueries::GetShadowRoot(*declarativeShadowHostElement);
+    // 14a.ix.C. Let shadow be declarativeShadowHostElement's shadow root.
+    auto *shadow = dom::TreeTraversal::GetShadowRoot(*declarativeShadowHostElement);
 
-    // 13a.x.4. Set shadow's available to element internals to true.
+    // 14a.ix.D. Set shadow's available to element internals to true.
     shadow->_availableToElementInternals = true;
 
-    // 13a.x.5. Set shadow's declarative to true.
+    // 14a.ix.E. Set shadow's declarative to true.
     shadow->_declarative = true;
 
-    // 13a.x.6. Set template's template contents to shadow.
+    // 14a.ix.F. Set template's template contents to shadow.
     templateElement.SetTemplateContents(*shadow);
 
-    // 13a.x.7. If template has a shadowrootcustomelementregistry attribute, then set shadow's keep custom
+    // 14a.ix.G. If template has a shadowrootcustomelementregistry attribute, then set shadow's keep custom
     //           element registry null to true.
     //           (Attributes on template were sanitized when the element was created from the token.)
     if (keepRegistryNull)
@@ -4313,7 +4455,10 @@ namespace krys::web::html
   Ref<Element> TreeBuilder::InsertForeignElement(TokenAtom &token, const DOMStringAtom &namespaceURI,
                                                  bool onlyAddToElementStack) noexcept
   {
-    // 1. Let element be the result of creating an element for the token given token, namespace, and the
+    // 1. Flush pending text.
+    FlushPendingText();
+
+    // 2. Let element be the result of creating an element for the token given token, namespace, and the
     //    target parent of the appropriate place for inserting a node.
     auto [parent, beforeSibling] = AppropriatePlaceToInsertNode();
     auto element = CreateElement(token.Name(), namespaceURI, token.Attributes(), *parent);
@@ -4323,21 +4468,21 @@ namespace krys::web::html
     // come.
     element->BeginParsingChildren();
 
-    // 2. If onlyAddToElementStack is false, then run insert an element at the adjusted insertion location
-    //    with element.
+    // 3. Insert an element at the adjusted insertion location with element.
+    // (Unless onlyAddToElementStack, for a form element's parent's children in a template.)
     if (!onlyAddToElementStack)
     {
       InsertElementAtAdjustedInsertionLocation(*element);
     }
 
-    // 3. Push element onto the stack of open elements so that it is the new current node.
+    // 4. Push element onto the stack of open elements so that it is the new current node.
     auto tagName = ParseTagName(token.Name().View());
     auto tagNamespace = ParseNamespace(namespaceURI.View());
     StackItem stackItem(tagName, tagNamespace, *element, krys::move(token.Attributes()));
 
     _openElementStack.Push(krys::move(stackItem));
 
-    // 4. Return element.
+    // 5. Return element.
     return element;
   }
 
@@ -4359,10 +4504,18 @@ namespace krys::web::html
     // 3. Let (targetParent, referenceChild) be the adjusted insertion location given insertionLocation.
     auto [parent, beforeSibling] = AdjustedInsertionLocation(position);
 
-    // 4. Let comment be the result of creating a comment node given targetParent's node document and data.
+    // 4. If the parser's fragment parser abort requested is true, or if referenceChild is non-null and
+    //    referenceChild's parent is not targetParent, then return.
+    // (There's no fragment parser abort requested, as HTML isn't streamed.)
+    if (beforeSibling && beforeSibling->ParentNode() != parent)
+    {
+      return;
+    }
+
+    // 5. Let comment be the result of creating a comment node given targetParent's node document and data.
     auto commentNode = CreateRef<Comment>(parent->NodeDocument(), DOMString(data));
 
-    // 5. Insert comment into targetParent before referenceChild.
+    // 6. Insert comment into targetParent before referenceChild.
     // We purposely ignore the error here if it happens.
     (void)dom::MutationAlgorithms::Insert(*commentNode, *parent, beforeSibling);
   }
@@ -4386,14 +4539,22 @@ namespace krys::web::html
     // 4. Let (targetParent, referenceChild) be the adjusted insertion location given insertionLocation.
     auto [parent, beforeSibling] = AdjustedInsertionLocation(position);
 
-    // 5. Let pi be the result of creating a processing instruction node given targetParent's node document,
+    // 5. If the parser's fragment parser abort requested is true, or if referenceChild is non-null and
+    //    referenceChild's parent is not targetParent, then return.
+    // (There's no fragment parser abort requested, as HTML isn't streamed.)
+    if (beforeSibling && beforeSibling->ParentNode() != parent)
+    {
+      return;
+    }
+
+    // 6. Let pi be the result of creating a processing instruction node given targetParent's node document,
     //    piTarget, and data.
     // (The tokenizer only makes targets that are XML names, and data without "?>", so this can't throw.)
     auto pi = ProcessingInstruction::Create(parent->NodeDocument(), piTarget.ToString(),
                                             DOMString(token.ProcessingInstructionData()))
                 .ReleaseValue();
 
-    // 6. Insert pi into targetParent before referenceChild.
+    // 7. Insert pi into targetParent before referenceChild.
     (void)dom::MutationAlgorithms::Insert(*pi, *parent, beforeSibling);
   }
 
@@ -4436,166 +4597,243 @@ namespace krys::web::html
     _insertionMode = InsertionMode::Text;
   }
 
+  namespace
+  {
+    /// @brief A parsed attribute's local name, namespace and prefix, as the tree builder adjusted it.
+    struct ParsedAttributeQualifiedName
+    {
+      DOMStringView LocalName;
+      DOMStringAtom Namespace {null};
+      DOMStringAtom Prefix {null};
+    };
+
+    KRYS_NODISCARD ParsedAttributeQualifiedName QualifyParsedAttribute(const ParsedAttribute &attr) noexcept
+    {
+      if (attr.Flags == ParsedAttributeFlags {})
+      {
+        return {.LocalName = attr.NameView()};
+      }
+
+      ParsedAttributeQualifiedName qualified;
+      size_t prefixLength = 0uz;
+      if (attr.Flags.contains(ParsedAttributeFlag::IsXML))
+      {
+        qualified.Namespace = infra::namespaces::XML;
+        qualified.Prefix = infra::namespace_prefixes::XML;
+        prefixLength = 4uz; // xml + :
+      }
+
+      if (attr.Flags.contains(ParsedAttributeFlag::IsXLink))
+      {
+        qualified.Namespace = infra::namespaces::XLink;
+        qualified.Prefix = infra::namespace_prefixes::XLink;
+        prefixLength = 6uz; // xlink + :
+      }
+
+      if (attr.Flags.contains(ParsedAttributeFlag::IsXMLNS))
+      {
+        qualified.Namespace = infra::namespaces::XMLNS;
+
+        // xmlns:xlink has the xmlns prefix; xmlns has none.
+        if (attr.Flags.contains(ParsedAttributeFlag::HasPrefix))
+        {
+          qualified.Prefix = infra::namespace_prefixes::XMLNS;
+          prefixLength = 6uz; // xmlns + :
+        }
+      }
+
+      qualified.LocalName = attr.NameView().substr(prefixLength);
+      return qualified;
+    }
+  }
+
   Ref<Element> TreeBuilder::CreateElement(const DOMStringAtom &name, const DOMStringAtom &namespaceURI,
                                           const ParsedAttributeList &attributes,
                                           ContainerNode &intendedParent) noexcept
   {
     // https://html.spec.whatwg.org/multipage/parsing.html#create-an-element-for-the-token
-    // 1.-2. (There's no speculative parser.)
-    // 3. Let document be intendedParent's node document.
-    auto &document = intendedParent.NodeDocument();
+    // 1. If the active speculative HTML parser is not null, then return the result of creating a speculative
+    //    mock element given namespace, token's tag name, token's attributes, and the parser's Document (not
+    //    the isomorphic representation of it that the active speculative HTML parser parses into).
+    // (Skipped: there's no speculative HTML parser.)
 
-    // 4. Let localName be token's tag name.
-    // 5. Let sanitizerConfig be the parser's parser sanitizer configuration.
-    // 6. Let sanitizerAction be "Keep".
-    // 7. If sanitizerConfig is not null, then set sanitizerAction to the result of getting the sanitizer
-    // action for an element name given localName, namespace, and
-    //    sanitizerConfig.
-    auto sanitizerAction = SanitizerActionFor(name.View(), namespaceURI);
+    // 2. Let (targetParent, referenceChild) be the adjusted insertion location given (intendedParent, null).
+    auto [targetParent, referenceChild] =
+      AdjustedInsertionLocation(InsertionLocation {.Parent = &intendedParent});
 
-    // 8. Let is be the value of the "is" attribute in token, if such an attribute exists; otherwise null.
-    auto is = [&]() -> DOMStringAtom
+    // 3. Let isDropped be true if the parser's fragment parser abort requested is true, or if referenceChild
+    // is
+    //    non-null and referenceChild's parent is not targetParent; otherwise false.
+    // (There's no fragment parser abort requested, as HTML isn't streamed.)
+    bool isDropped = referenceChild && referenceChild->ParentNode() != targetParent;
+
+    // 4. Let sanitizerConfig be the parser's parser sanitizer configuration.
+    // 5. Let registry be null if isDropped is true; otherwise the result of looking up a custom element
+    //    registry given targetParent if targetParent is not intendedParent and targetParent is an Element or
+    //    a ShadowRoot; otherwise given intendedParent.
+    RefPtr<CustomElementRegistry> registry;
+    if (!isDropped)
     {
-      auto it = std::ranges::find_if(attributes,
-                                     [](const ParsedAttribute &attr) { return attr.NameView() == u8"is"; });
-
-      return it != std::ranges::end(attributes) ? DOMStringAtom(it->ValueView()) : null;
-    }();
-
-    // 9. If is is non-null, sanitizerConfig is non-null, and the result of checking if a sanitizer config
-    //    allows an attribute given "is", null, is, localName, namespace, and sanitizerConfig is false, then
-    //    set is to null.
-    if (is != null && _sanitizerConfig
-        && !SanitizerAlgorithms::AllowsAttribute(u8"is", null, is.View(), name.View(), namespaceURI,
-                                                 *_sanitizerConfig))
-    {
-      is = null;
+      auto &registryNode =
+        targetParent != &intendedParent && (Is<Element>(*targetParent) || Is<web::ShadowRoot>(*targetParent))
+          ? *targetParent
+          : intendedParent;
+      registry = ShareRefPtr(CustomElementAlgorithms::LookUpCustomElementRegistry(registryNode));
     }
 
-    // 10. Let registry be the result of looking up a custom element registry given intendedParent.
-    RefPtr<CustomElementRegistry> registry =
-      ShareRefPtr(CustomElementAlgorithms::LookUpCustomElementRegistry(intendedParent));
+    // 6. Let document be targetParent's node document.
+    auto &document = targetParent->NodeDocument();
 
-    // 11. Let creationRegistry be registry if sanitizerAction is "Keep"; otherwise null.
+    // 7. Let localName be token's tag name.
+    // 8. Let sanitizerAction be "Keep".
+    // 9. If sanitizerConfig is not null, then set sanitizerAction to the result of getting the sanitizer
+    //    action for an element name given localName, namespace, and sanitizerConfig.
+    auto sanitizerAction = SanitizerActionFor(name.View(), namespaceURI);
+
+    // 10. If sanitizerAction is not "Keep" or isDropped is true, then set document to document's appropriate
+    //     template contents owner document.
+    // (Skipped: there's no inert template contents owner document; see HTMLTemplateElement.)
+
+    // 11. Let attributes be a new list.
+    SmallList<const ParsedAttribute *, 10u> keptAttributes;
+
+    // 12. For each attribute of token's attributes:
+    for (auto &attr : attributes)
+    {
+      // 12a. If sanitizerConfig is not null:
+      // 12a.i. Let attrLocalName be attribute's local name if attribute is a namespaced attribute; otherwise
+      //        attribute's name.
+      // 12a.ii. Let attrNamespace be attribute's namespace if attribute is a namespaced attribute; otherwise
+      //         null.
+      // 12a.iii. If the result of checking if a sanitizer config allows an attribute given attrLocalName,
+      //          attrNamespace, attribute's value, localName, namespace, and sanitizerConfig is false, then
+      //          continue.
+      if (_sanitizerConfig)
+      {
+        auto qualified = QualifyParsedAttribute(attr);
+        if (!SanitizerAlgorithms::AllowsAttribute(qualified.LocalName, qualified.Namespace, attr.ValueView(),
+                                                  name.View(), namespaceURI, *_sanitizerConfig))
+        {
+          continue;
+        }
+      }
+
+      // 12b. Append attribute to attributes.
+      keptAttributes.push_back(&attr);
+    }
+
+    // 13. If document's browsing context is non-null, then optionally create a speculative mock element given
+    //     namespace, localName, attributes, and document.
+    // (Skipped: there are no speculative fetches.)
+
+    auto findAttribute = [&](DOMStringView attributeName) -> const ParsedAttribute *
+    {
+      auto it = std::ranges::find_if(
+        keptAttributes, [&](const ParsedAttribute *attr)
+        { return attr->Flags == ParsedAttributeFlags {} && attr->NameView() == attributeName; });
+      return it != keptAttributes.end() ? *it : nullptr;
+    };
+
+    // 14. Let is be the value of the "is" attribute in attributes, if such an attribute exists; otherwise
+    // null.
+    auto *isAttribute = findAttribute(u8"is");
+    DOMStringAtom is = isAttribute ? DOMStringAtom(isAttribute->ValueView()) : null;
+
+    // 15. Let keepRegistryNull be true if namespace is the HTML namespace and a customelementregistry
+    // attribute
+    //     exists in attributes; otherwise false.
+    bool keepRegistryNull =
+      namespaceURI == infra::namespaces::HTML && findAttribute(u8"customelementregistry");
+
+    // 16. If keepRegistryNull is true, then set registry to null.
+    if (keepRegistryNull)
+    {
+      registry = nullptr;
+    }
+
+    // 17. Let creationRegistry be registry if sanitizerAction is "Keep"; otherwise null.
     // (Elements that the sanitizer will remove or replace with their children are created with a null custom
     // element registry, so creating an element finds no custom element definition and no custom element
     // constructor runs for them.)
     auto *creationRegistry = sanitizerAction == SanitizerAction::Keep ? registry.get() : nullptr;
 
-    // 12. Let definition be null if sanitizerAction is not "Keep"; otherwise the result of looking up a
-    //     custom element definition given registry, namespace, localName, and is.
+    // 18. Let definition be null if creationRegistry is null; otherwise the result of looking up a custom
+    //     element definition given creationRegistry, namespace, localName, and is.
     // (Customized built-in elements aren't supported, so is isn't used.)
     auto *definition =
-      sanitizerAction == SanitizerAction::Keep
-        ? CustomElementAlgorithms::LookupCustomElementDefinition(registry.get(), namespaceURI, name)
+      creationRegistry
+        ? CustomElementAlgorithms::LookupCustomElementDefinition(creationRegistry, namespaceURI, name)
         : nullptr;
 
-    // 13. Let willExecuteScript be true if definition is non-null and the parser's fragment context element
+    // 19. Let willExecuteScript be true if definition is non-null and the parser's fragment context element
     //     is null; otherwise false.
     bool willExecuteScript = definition != nullptr && !_context.has_value();
 
     Maybe<CustomElementReactionStack> reactionStack;
-    // 14. If willExecuteScript is true:
+    // 20. If willExecuteScript is true:
     if (willExecuteScript)
     {
-      // 14a. Increment document's throw-on-dynamic-markup-insertion counter.
-      // 14b. If the JavaScript execution context stack is empty, then perform a microtask checkpoint.
+      // 20a. Increment document's throw-on-dynamic-markup-insertion counter.
+      // 20b. If the JavaScript execution context stack is empty, then perform a microtask checkpoint.
       EventLoop::Current().PerformMicrotaskCheckpoint();
-      // 14c. Push a new element queue onto document's relevant agent's custom element reactions stack.
+      // 20c. Push a new element queue onto document's relevant agent's custom element reactions stack.
       reactionStack.emplace();
     }
 
-    // 15. Let element be the result of creating an element given document, localName, namespace, prefix, is,
+    // 21. Let element be the result of creating an element given document, localName, namespace, prefix, is,
     //     willExecuteScript, and creationRegistry.
     auto element = dom::ElementFactory::Create(document, {namespaceURI, null, name}, is, willExecuteScript,
                                                creationRegistry);
 
-    // 16. If sanitizerAction is "Replace with children", then set element's custom element registry to
+    // 22. If sanitizerAction is "Replace with children", then set element's custom element registry to
     //     registry.
     if (sanitizerAction == SanitizerAction::ReplaceWithChildren)
     {
       element->SetCustomElementRegistry(krys::move(registry));
     }
-    // 17. For each attribute of token's attributes:
-    for (auto &attr : attributes)
-    {
-      if (attr.Flags == ParsedAttributeFlags {})
-      {
-        // 17a. If sanitizerConfig is not null: [...] if the result of checking if a sanitizer config allows
-        // an
-        //     attribute given attrLocalName, attrNamespace, attribute's value, localName, namespace, and
-        //     sanitizerConfig is false, then continue.
-        if (_sanitizerConfig
-            && !SanitizerAlgorithms::AllowsAttribute(attr.NameView(), null, attr.ValueView(), name.View(),
-                                                     namespaceURI, *_sanitizerConfig))
-        {
-          continue;
-        }
 
-        // 17b. Append attribute to element.
-        dom::ElementAlgorithms::SetAttributeValue(*element, DOMStringAtom(attr.NameView()),
-                                                  DOMString(attr.ValueView()));
+    // 23. If keepRegistryNull is true, then set element's keep custom element registry null to true.
+    if (keepRegistryNull)
+    {
+      element->SetKeepCustomElementRegistryNull(true);
+    }
+
+    // 24. For each attribute of attributes, append attribute to element.
+    for (auto *attr : keptAttributes)
+    {
+      auto qualified = QualifyParsedAttribute(*attr);
+      if (attr->Flags == ParsedAttributeFlags {})
+      {
+        dom::ElementAlgorithms::SetAttributeValue(*element, DOMStringAtom(qualified.LocalName),
+                                                  DOMString(attr->ValueView()));
       }
       else
       {
-        DOMStringAtom namespaceUri = null;
-        DOMStringAtom prefix = null;
-        size_t prefixLength = 0uz;
-
-        if (attr.Flags.contains(ParsedAttributeFlag::IsXML))
-        {
-          namespaceUri = infra::namespaces::XML;
-          prefix = infra::namespace_prefixes::XML;
-          prefixLength = 4uz; // xml + :
-        }
-
-        if (attr.Flags.contains(ParsedAttributeFlag::IsXLink))
-        {
-          namespaceUri = infra::namespaces::XLink;
-          prefix = infra::namespace_prefixes::XLink;
-          prefixLength = 6uz; // xlink + :
-        }
-
-        if (attr.Flags.contains(ParsedAttributeFlag::IsXMLNS))
-        {
-          namespaceUri = infra::namespaces::XMLNS;
-
-          // xmlns:xlink has the xmlns prefix; xmlns has none.
-          if (attr.Flags.contains(ParsedAttributeFlag::HasPrefix))
-          {
-            prefix = infra::namespace_prefixes::XMLNS;
-            prefixLength = 6uz; // xmlns + :
-          }
-        }
-
-        auto localName = attr.NameView().substr(prefixLength, attr.NameView().size() - prefixLength);
-        if (_sanitizerConfig
-            && !SanitizerAlgorithms::AllowsAttribute(localName, namespaceUri, attr.ValueView(), name.View(),
-                                                     namespaceURI, *_sanitizerConfig))
-        {
-          continue;
-        }
-        dom::ElementAlgorithms::SetAttributeValue(*element, DOMStringAtom(localName),
-                                                  DOMString(attr.ValueView()), prefix, namespaceUri);
+        dom::ElementAlgorithms::SetAttributeValue(*element, DOMStringAtom(qualified.LocalName),
+                                                  DOMString(attr->ValueView()), qualified.Prefix,
+                                                  qualified.Namespace);
       }
     }
 
-    // 18. If willExecuteScript is true: let queue be the result of popping from document's relevant
-    //     agent's custom element reactions stack, invoke custom element reactions in queue, and decrement
-    //     document's throw-on-dynamic-markup-insertion counter.
+    // 25. If willExecuteScript is true:
+    // 25a. Let queue be the result of popping from document's relevant agent's custom element reactions
+    // stack.
+    //      (This will be the same element queue as was pushed above.)
+    // 25b. Invoke custom element reactions in queue.
+    // 25c. Decrement document's throw-on-dynamic-markup-insertion counter.
     reactionStack.reset();
 
-    // 19. If element has an xmlns attribute in the XMLNS namespace whose value is not exactly the same as the
+    // 26. If element has an xmlns attribute in the XMLNS namespace whose value is not exactly the same as the
     //     element's namespace, that is a parse error. Similarly, if element has an xmlns:xlink attribute in
     //     the XMLNS namespace whose value is not the XLink Namespace, that is a parse error.
     // (Skipped: parse errors aren't reported.)
 
-    // 20. If element is a resettable element and not a form-associated custom element, then invoke its reset
+    // 27. If element is a resettable element and not a form-associated custom element, then invoke its reset
     //     algorithm.
-    // (Setting the attributes in step 17 has already put a resettable element in its reset state; resetting
+    // (Setting the attributes in step 24 has already put a resettable element in its reset state; resetting
     // it again here would also undo what its creation set up, such as a text field's selection.)
 
-    // 21. If element is a form-associated element and not a form-associated custom element, the form element
+    // 28. If element is a form-associated element and not a form-associated custom element, the form element
     //     pointer is not null, the parser is not parsing template contents, the parser's fragment context
     //     element is null, element is either not listed or doesn't have a form attribute, the intendedParent
     //     is in the same tree as the element pointed to by the form element pointer, and the parser's
@@ -4617,7 +4855,7 @@ namespace krys::web::html
       formAssociated->SetFormSetByParser(_form.get());
     }
 
-    // 22. Return element.
+    // 29. Return element.
     return element;
   }
 
@@ -4719,7 +4957,7 @@ namespace krys::web::html
       ParseError(token);
     }
 
-    // 3. Pop elements from the stack of open elements until a p element has been popped from the stack.
+    // 3. Repeatedly pop the current node off the stack of open elements until a p element has been popped.
     _openElementStack.PopUntilPopped(TagName::p, Namespace::HTML);
   }
 
@@ -5083,9 +5321,10 @@ namespace krys::web::html
       //     stack than formattingElement, and is an element in the special category. There might not be one.
       StackItem *furthestBlock = FurthestSpecialElementBlock(formattingElementNode);
 
-      // 4h. If there is no furthestBlock, then the UA must first pop all the nodes from the bottom of
-      //     the stack of open elements, from the current node up to and including formattingElement, then
-      //     remove formattingElement from the list of active formatting elements, and finally return.
+      // 4h. If there is no furthestBlock, then the UA must first repeatedly pop the current node off the
+      // stack
+      //     of open elements until formattingElement has been popped, then remove formattingElement from the
+      //     list of active formatting elements, and finally return.
       if (furthestBlock == nullptr)
       {
         _openElementStack.PopUntilPopped(formattingElementNode);
@@ -5131,10 +5370,23 @@ namespace krys::web::html
         pendingRedirects.push_back(ShareRef(furthestBlockNode));
       }
 
-      // 4n. Let innerLoopCounter be 0.
+      // 4n. Let (initialTarget, initialRefNode) be the adjusted insertion location given the appropriate
+      //     place for inserting a node given commonAncestor.
+      auto [initialTarget, initialRefNode] =
+        AdjustedInsertionLocation(AppropriatePlaceToInsertNode(&commonAncestor->Element()));
+
+      // 4o. If the parser's fragment parser abort requested is true, or if initialRefNode is non-null and
+      //     initialRefNode's parent is not initialTarget, then set lastNode to null.
+      // (There's no fragment parser abort requested, as HTML isn't streamed.)
+      if (initialRefNode && initialRefNode->ParentNode() != initialTarget)
+      {
+        lastNode = nullptr;
+      }
+
+      // 4p. Let innerLoopCounter be 0.
       size_t innerLoopCounter = 0uz;
 
-      // 4o. Let bookmarkMoved be false.
+      // 4q. Let bookmarkMoved be false.
       bool bookmarkMoved = false;
 
       auto ElementAbove = [&](Element &node) -> Element *
@@ -5144,13 +5396,13 @@ namespace krys::web::html
       };
       Element *immediatelyAbove = ElementAbove(*node);
 
-      // 4p. While true:
+      // 4r. While true:
       while (true)
       {
-        // 4p.i. Increment innerLoopCounter by 1.
+        // 4r.i. Increment innerLoopCounter by 1.
         ++innerLoopCounter;
 
-        // 4p.ii. Let node be the element immediately above node in the stack of open elements, or if
+        // 4r.ii. Let node be the element immediately above node in the stack of open elements, or if
         //        node is no longer in the stack of open elements (e.g. because it got removed by this
         //        algorithm), the element that was immediately above node in the stack of open elements before
         //        node was removed.
@@ -5160,21 +5412,21 @@ namespace krys::web::html
         // Fetch the next node now in case the stack item gets destroyed.
         immediatelyAbove = ElementAbove(*node);
 
-        // 4p.iii. If node is formattingElement, then break.
+        // 4r.iii. If node is formattingElement, then break.
         if (node == &formattingElementNode)
         {
           break;
         }
 
-        // 4p.iv. If innerLoopCounter is greater than 3 and node is in the list of active formatting
+        // 4r.iv. If innerLoopCounter is greater than 3 and node is in the list of active formatting
         //        elements, then remove node from the list of active formatting elements.
         if (innerLoopCounter > 3uz && _activeFormattingElements.Contains(*node))
         {
           _activeFormattingElements.RemoveAndUpdateBookmark(*node, bookmark);
         }
 
-        // 4p.v. If node is not in the list of active formatting elements, then remove node from the
-        //       stack of open elements and continue.
+        // 4r.v. If node is not in the list of active formatting elements, then remove an element from the
+        //       stack of open elements given node and continue.
         // We retrieve the entry for node here in case the previous step removes it.
         FormattingListEntry *nodeFormattingEntry = _activeFormattingElements.Find(*node);
         if (nodeFormattingEntry == nullptr)
@@ -5183,17 +5435,18 @@ namespace krys::web::html
           continue;
         }
 
-        // 4p.vi. Create an element for the token for which the element node was created, in the HTML
+        // 4r.vi. Create an element for the token for which the element node was created, in the HTML
         //        namespace, with commonAncestor as the intended parent; replace the entry for node in the
         //        list of active formatting elements with an entry for the new element, replace the entry for
-        //        node in the stack of open elements with an entry for the new element, and set node to the
-        //        new element.
+        //        node in the stack of open elements with an entry for the new element, finish parsing the
+        //        children of node, and set node to the new element.
         auto newElement = CreateElement(nodeFormattingEntry->Item(), &commonAncestor->Element());
         nodeFormattingEntry->Item().UpdateElement(*newElement);
         _openElementStack.Find(*node)->UpdateElement(*newElement);
+        OpenElementStack::FinishParsingChildren(*node);
         node = newElement.get();
 
-        // 4p.vii. If bookmarkMoved is false, then move the aforementioned bookmark to be immediately after
+        // 4r.vii. If bookmarkMoved is false, then move the aforementioned bookmark to be immediately after
         //         the new node in the list of active formatting elements, and set bookmarkMoved to true.
         if (!bookmarkMoved)
         {
@@ -5201,14 +5454,13 @@ namespace krys::web::html
           bookmarkMoved = true;
         }
 
-        // 4p.viii.-4p.ix. Let nodeAction be "Keep". If the parser's parser sanitizer configuration is not
-        // null, then
-        //                 set nodeAction to the result of getting the sanitizer action for an element name
-        //                 given node's local name, node's namespace, and the parser's parser sanitizer
-        //                 configuration.
+        // 4r.viii.-4r.ix. Let nodeAction be "Keep". If the parser's parser sanitizer configuration is not
+        //                 null, then set nodeAction to the result of getting the sanitizer action for an
+        //                 element name given node's local name, node's namespace, and the parser's parser
+        //                 sanitizer configuration.
         auto nodeAction = SanitizerActionFor(node->LocalName().View(), node->NamespaceURI());
 
-        // 4p.x. If nodeAction is not "Replace with children": for each replacedElement of pendingRedirects:
+        // 4r.x. If nodeAction is not "Replace with children": for each replacedElement of pendingRedirects:
         //       set the parser's insertion target redirection map[replacedElement] to (node, null); empty
         //       pendingRedirects.
         if (nodeAction != SanitizerAction::ReplaceWithChildren)
@@ -5220,7 +5472,7 @@ namespace krys::web::html
           pendingRedirects.clear();
         }
 
-        // 4p.xi. Switch on nodeAction:
+        // 4r.xi. Switch on nodeAction:
         switch (nodeAction)
         {
           // "Keep": if lastNode is non-null, then append lastNode to node. Set lastNode to node.
@@ -5253,38 +5505,42 @@ namespace krys::web::html
         }
       }
 
-      // 4q. Let insertionLocation be the appropriate place for inserting a node given commonAncestor.
+      // 4s. Let insertionLocation be the appropriate place for inserting a node given commonAncestor.
       auto insertionLocation = AppropriatePlaceToInsertNode(&commonAncestor->Element());
 
-      // 4r. Let (target, refNode) be the adjusted insertion location given insertionLocation.
+      // 4t. Let (target, refNode) be the adjusted insertion location given insertionLocation.
       auto [target, refNode] = AdjustedInsertionLocation(insertionLocation);
 
-      // 4s. For each replacedElement of pendingRedirects: set the parser's insertion target redirection
+      // 4u. For each replacedElement of pendingRedirects: set the parser's insertion target redirection
       //     map[replacedElement] to (target, refNode).
       for (auto &replacedElement : pendingRedirects)
       {
         RedirectInsertions(*replacedElement, {.Parent = target, .BeforeSibling = refNode});
       }
 
-      // 4t. If lastNode is non-null and lastNode's parent is non-null, then remove lastNode.
-      if (lastNode && lastNode->ParentNode())
+      // 4v. If lastNode is non-null, lastNode's parent is non-null, the parser's fragment parser abort
+      //     requested is false, and refNode is null or its parent is target, then remove lastNode.
+      // (There's no fragment parser abort requested, as HTML isn't streamed.)
+      if (lastNode && lastNode->ParentNode() && (!refNode || refNode->ParentNode() == target))
       {
         (void)dom::MutationAlgorithms::Remove(*lastNode);
       }
 
-      // 4u. If all of the following are true: lastNode is non-null; lastNode's parent is null; lastNode is
-      //     not a host-including inclusive ancestor of target; target is not a Document node, or it does not
-      //     have an element child; and refNode is null or its parent is target, then insert lastNode into
-      //     target before refNode.
+      // 4w. If all of the following are true: lastNode is non-null; lastNode's parent is null; the parser's
+      //     fragment parser abort requested is false; lastNode is not a host-including inclusive ancestor of
+      //     target; target is not a Document node, or it does not have an element child; and refNode is null
+      //     or its parent is target, then:
+      // 4w.i. Assert: ensure pre-insert validity given lastNode, target, refNode, and « » does not throw.
+      // 4w.ii. Insert lastNode into target before refNode.
       if (lastNode && !lastNode->ParentNode()
           && !dom::TreeQueries::IsHostIncludingInclusiveAncestorOf(*lastNode, *target)
-          && (!Is<Document>(*target) || !dom::TreeQueries::FirstElementChild(*target))
+          && (!Is<Document>(*target) || !dom::TreeTraversal::FirstElementChild(*target))
           && (!refNode || refNode->ParentNode() == target))
       {
         (void)dom::MutationAlgorithms::Insert(*lastNode, *target, refNode);
       }
 
-      // 4v. Let newElement be the result of creating an element for the token for which formattingElement
+      // 4x. Let newElement be the result of creating an element for the token for which formattingElement
       //     was created, in the HTML namespace, with furthestBlock as the intended parent.
       auto newElement = CreateElement(*formattingElement, &furthestBlockNode);
 
@@ -5294,33 +5550,40 @@ namespace krys::web::html
       auto newFormattingElementItem = StackItem(newTagName, newTagNamespace, *newElement, newTagAttributes);
       auto newStackItem = StackItem(newTagName, newTagNamespace, *newElement, krys::move(newTagAttributes));
 
-      // 4w. Remove formattingElement from the list of active formatting elements, and insert newElement
+      // 4y. Remove formattingElement from the list of active formatting elements, and insert newElement
       //     into the list of active formatting elements at the position of the aforementioned bookmark.
       _activeFormattingElements.RemoveAndUpdateBookmark(formattingElementNode, bookmark);
       _activeFormattingElements.InsertAtBookmark(krys::move(newFormattingElementItem), bookmark);
 
-      // 4x. Remove formattingElement from the stack of open elements, and insert newElement into the stack
-      //     of open elements immediately below the position of furthestBlock in that stack.
+      // 4z. Remove an element from the stack of open elements given formattingElement, and insert newElement
+      //     into the stack of open elements immediately below the position of furthestBlock in that stack.
       _openElementStack.Remove(formattingElementNode);
       _openElementStack.InsertBelow(krys::move(newStackItem), furthestBlockNode);
 
-      // 4y.-4z. Let sanitizerAction be "Keep". If the parser's parser sanitizer configuration is not null,
-      // then
-      //         set sanitizerAction to the result of getting the sanitizer action for an element name given
-      //         newElement's local name, newElement's namespace, and the parser's parser sanitizer
-      //         configuration.
-      // 4aa. Switch on sanitizerAction:
-      switch (SanitizerActionFor(newElement->LocalName().View(), newElement->NamespaceURI()))
+      // 4aa. Let sanitizerAction be "Keep".
+      // 4ab. If the parser's parser sanitizer configuration is not null, then set sanitizerAction to the
+      //      result of getting the sanitizer action for an element name given newElement's local name,
+      //      newElement's namespace, and the parser's parser sanitizer configuration.
+      auto sanitizerAction = SanitizerActionFor(newElement->LocalName().View(), newElement->NamespaceURI());
+
+      // 4ac. Let (newElementParent, newElementRefNode) be the adjusted insertion location given
+      //      (furthestBlock, null).
+      auto [newElementParent, newElementRefNode] =
+        AdjustedInsertionLocation(InsertionLocation {.Parent = &furthestBlockNode});
+
+      // 4ad. Switch on sanitizerAction:
+      switch (sanitizerAction)
       {
-        // "Replace with children": set the parser's insertion target redirection map[newElement] to the
-        // adjusted insertion location given (furthestBlock, null).
+        // "Replace with children": set the parser's insertion target redirection map[newElement] to
+        // (newElementParent, newElementRefNode).
         case SanitizerAction::ReplaceWithChildren:
         {
-          RedirectInsertions(*newElement,
-                             AdjustedInsertionLocation(InsertionLocation {.Parent = &furthestBlockNode}));
+          RedirectInsertions(*newElement, {.Parent = newElementParent, .BeforeSibling = newElementRefNode});
           break;
         }
-        // "Remove": take all of the child nodes of furthestBlock and append them to newElement.
+        // "Remove": if the parser's fragment parser abort requested is false, then take all of the child
+        // nodes of furthestBlock and append them to newElement. (There's no fragment parser abort requested,
+        // as HTML isn't streamed.)
         case SanitizerAction::Remove:
         {
           while (auto *child = furthestBlockNode.FirstChild())
@@ -5329,28 +5592,41 @@ namespace krys::web::html
           }
           break;
         }
-        // "Keep": take all of the child nodes of furthestBlock and append them to newElement. Let
-        // (newElementParent, newElementRefNode) be the adjusted insertion location given (furthestBlock,
-        // null). Insert newElement into newElementParent before newElementRefNode.
+        // "Keep": if the parser's fragment parser abort requested is false, newElementRefNode is null or its
+        // parent is newElementParent, and newElementParent is not a Document node or it does not have an
+        // element child:
+        // (There's no fragment parser abort requested, as HTML isn't streamed.)
         case SanitizerAction::Keep:
         {
+          if ((newElementRefNode && newElementRefNode->ParentNode() != newElementParent)
+              || (Is<Document>(*newElementParent)
+                  && dom::TreeTraversal::FirstElementChild(*newElementParent)))
+          {
+            break;
+          }
+
+          // 4ad.i. Take all of the child nodes of furthestBlock and append them to newElement.
           while (auto *child = furthestBlockNode.FirstChild())
           {
             (void)dom::MutationAlgorithms::Append(*child, *newElement);
           }
-          auto [newElementParent, newElementRefNode] =
-            AdjustedInsertionLocation(InsertionLocation {.Parent = &furthestBlockNode});
+
+          // 4ad.ii. Assert: ensure pre-insert validity given newElement, newElementParent, newElementRefNode,
+          //         and « » does not throw.
+          // 4ad.iii. Insert newElement into newElementParent before newElementRefNode.
           (void)dom::MutationAlgorithms::Insert(*newElement, *newElementParent, newElementRefNode);
           break;
         }
       }
 
-      // 4ab. Let belowNode be the element immediately below newElement in the stack of open elements, if
+      // 4ae. Let belowNode be the element immediately below newElement in the stack of open elements, if
       //      any; otherwise null.
-      // 4ac. While belowNode is non-null and the parser's insertion target redirection map[belowNode] exists:
-      //      set the parser's insertion target redirection map[belowNode] to the adjusted insertion location
-      //      given (newElement, null); set belowNode to the element immediately below belowNode in the stack
-      //      of open elements, if any; otherwise null.
+      // 4af. While belowNode is non-null and the parser's insertion target redirection map[belowNode] exists:
+      // 4af.i. Set the parser's insertion target redirection map[belowNode] to the adjusted insertion
+      // location
+      //        given (newElement, null).
+      // 4af.ii. Set belowNode to the element immediately below belowNode in the stack of open elements, if
+      //         any; otherwise null.
       // (Elements below furthestBlock in the stack that were replaced with their children now have newElement
       // between them and furthestBlock.)
       for (auto *below = _openElementStack.EntryAfter(*newElement);

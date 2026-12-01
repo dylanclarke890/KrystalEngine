@@ -78,7 +78,12 @@ namespace krys::web
   public:
     virtual ~NodeFilter() noexcept = default;
 
+#pragma region NodeFilter - https://dom.spec.whatwg.org/#callbackdef-nodefilter
+
     /// @brief Whether to accept, reject or skip the node.
+    /// @see https://dom.spec.whatwg.org/#dom-nodefilter-acceptnode
     KRYS_NODISCARD virtual ExceptionOr<FilterResult> AcceptNode(const Node &node) const noexcept = 0;
+
+#pragma endregion
   };
 }

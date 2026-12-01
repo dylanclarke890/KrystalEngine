@@ -4,7 +4,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/dom.html#htmlunknownelement
+  /// @see https://html.spec.whatwg.org/multipage/dom.html#elements-in-the-dom
   class HTMLUnknownElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLUnknownElement);

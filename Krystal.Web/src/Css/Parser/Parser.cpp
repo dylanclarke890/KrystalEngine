@@ -88,7 +88,7 @@ namespace krys::web::css
                  NestedContext nestedContext) noexcept
       : _context(context), _styleSheet(ShareRefPtr(styleSheet))
   {
-    InputStream input {CSSOMString(string)};
+    InputStream input {string};
     _tokenizer = CreateUnique<Tokenizer>(input);
     std::ignore = _tokenizer->PumpTokenizer();
 

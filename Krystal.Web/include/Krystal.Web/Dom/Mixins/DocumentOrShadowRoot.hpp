@@ -112,13 +112,7 @@ namespace krys::web
     ~DocumentOrShadowRoot() noexcept;
 
   public:
-    /// @brief The document or shadow root itself.
-    KRYS_NODISCARD ContainerNode &RootNode() const noexcept
-    {
-      return _rootNode;
-    }
-
-#pragma region DocumentOrShadowRoot Mixin (DOM) - https://dom.spec.whatwg.org/#mixin-documentorshadowroot
+#pragma region DocumentOrShadowRoot Mixin - https://dom.spec.whatwg.org/#documentorshadowroot
 
     /// @brief Returns node's CustomElementRegistry object, if any; otherwise null.
     /// @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-customelementregistry
@@ -131,19 +125,12 @@ namespace krys::web
       return _customElementRegistry.get();
     }
 
+    /// @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-customelementregistry
     void SetCustomElementRegistry(RefPtr<html::CustomElementRegistry> &&registry) noexcept;
 
 #pragma endregion
 
-#pragma region DocumentOrShadowRoot Mixin (HTML) - https://html.spec.whatwg.org/multipage/dom.html#documentorshadowroot
-
-    /// @brief Returns node's active element, if any; otherwise null.
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-documentorshadowroot-activeelement
-    KRYS_NODISCARD RefPtr<Element> ActiveElement() const noexcept;
-
-#pragma endregion
-
-#pragma region DocumentOrShadowRoot Mixin (CSSOM) - https://drafts.csswg.org/cssom/#extensions-to-the-document-or-shadow-root-interface
+#pragma region DocumentOrShadowRoot Mixin (CSSOM extensions) - https://drafts.csswg.org/cssom/#extensions-to-the-document-or-shadow-root-interface
 
     /// @brief The constructed style sheets this document or shadow root adopts, after its other style sheets.
     /// @see https://drafts.csswg.org/cssom/#dom-documentorshadowroot-adoptedstylesheets
@@ -156,7 +143,24 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region DocumentOrShadowRoot Extensions (CSSOM View) - https://drafts.csswg.org/cssom-view/#extensions-to-the-document-interface
+#pragma region DocumentOrShadowRoot Mixin (HTML extensions) - https://html.spec.whatwg.org/multipage/dom.html#documentorshadowroot
+
+    /// @brief Returns node's active element, if any; otherwise null.
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-documentorshadowroot-activeelement
+    KRYS_NODISCARD RefPtr<Element> ActiveElement() const noexcept;
+
+#pragma endregion
+
+#pragma region DocumentOrShadowRoot Mixin (Pointer Lock extensions) - https://w3c.github.io/pointerlock/#extensions-to-the-documentorshadowroot-mixin
+
+    /// @brief The element the pointer is locked to, retargeted against this; null if there's none, it's
+    /// still being locked, or it's in another document.
+    /// @see https://w3c.github.io/pointerlock/#dom-documentorshadowroot-pointerlockelement
+    KRYS_NODISCARD RefPtr<Element> PointerLockElement() const noexcept;
+
+#pragma endregion
+
+#pragma region Document (CSSOM View extensions) - https://drafts.csswg.org/cssom-view/#extensions-to-the-document-interface
 
     /// @brief The topmost element at the point (in CSS pixels, relative to the viewport), retargeted against
     /// this; null if the point is outside the viewport or hits nothing.
@@ -171,14 +175,42 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region DocumentOrShadowRoot Extensions (Pointer Lock) - https://w3c.github.io/pointerlock/#extensions-to-the-documentorshadowroot-mixin
+#pragma region SVG Pending Resources
 
-    /// @brief The element the pointer is locked to, retargeted against this; null if there's none, it's
-    /// still being locked, or it's in another document.
-    /// @see https://w3c.github.io/pointerlock/#dom-documentorshadowroot-pointerlockelement
-    KRYS_NODISCARD RefPtr<Element> PointerLockElement() const noexcept;
+    // An SVG element that refers to an id no element in this tree has yet waits for it as a pending resource;
+    // when an element takes the id, the waiting elements are rebuilt (SVGElement::BuildPendingResource).
+
+    void AddSVGResource(const DOMStringAtom &id, LegacyRenderSVGResourceContainer &) noexcept;
+
+    void RemoveSVGResource(const DOMStringAtom &id) noexcept;
+
+    KRYS_NODISCARD LegacyRenderSVGResourceContainer *
+      LookupLegacySVGResourceById(const DOMStringAtom &id) const noexcept;
+
+    void AddPendingSVGResource(const DOMStringAtom &id, SVGElement &element) noexcept;
+
+    KRYS_NODISCARD bool IsIdOfPendingSVGResource(const DOMStringAtom &id) const noexcept;
+
+    KRYS_NODISCARD bool IsPendingSVGResource(SVGElement &element, const DOMStringAtom &id) const noexcept;
+
+    void ClearHasPendingSVGResourcesIfPossible(SVGElement &element) noexcept;
+
+    void RemoveElementFromPendingSVGResources(SVGElement &element) noexcept;
+
+    List<WeakPtr<SVGElement>> RemovePendingSVGResource(const DOMStringAtom &id) noexcept;
+
+    void MarkPendingSVGResourcesForRemoval(const DOMStringAtom &id) noexcept;
+
+    KRYS_NODISCARD RefPtr<SVGElement>
+      TakeElementFromPendingSVGResourcesForRemovalMap(const DOMStringAtom &id) noexcept;
 
 #pragma endregion
+
+    /// @brief The document or shadow root itself.
+    KRYS_NODISCARD ContainerNode &RootNode() const noexcept
+    {
+      return _rootNode;
+    }
 
     /// @brief The node hit at @p clientPoint (in CSS pixels, relative to the viewport), if it's inside the
     /// viewport.
@@ -242,37 +274,6 @@ namespace krys::web
     {
       return *_styleScope;
     }
-
-#pragma region SVG Pending Resources
-
-    // An SVG element that refers to an id no element in this tree has yet waits for it as a pending resource;
-    // when an element takes the id, the waiting elements are rebuilt (SVGElement::BuildPendingResource).
-
-    void AddSVGResource(const DOMStringAtom &id, LegacyRenderSVGResourceContainer &) noexcept;
-
-    void RemoveSVGResource(const DOMStringAtom &id) noexcept;
-
-    KRYS_NODISCARD LegacyRenderSVGResourceContainer *
-      LookupLegacySVGResourceById(const DOMStringAtom &id) const noexcept;
-
-    void AddPendingSVGResource(const DOMStringAtom &id, SVGElement &element) noexcept;
-
-    KRYS_NODISCARD bool IsIdOfPendingSVGResource(const DOMStringAtom &id) const noexcept;
-
-    KRYS_NODISCARD bool IsPendingSVGResource(SVGElement &element, const DOMStringAtom &id) const noexcept;
-
-    void ClearHasPendingSVGResourcesIfPossible(SVGElement &element) noexcept;
-
-    void RemoveElementFromPendingSVGResources(SVGElement &element) noexcept;
-
-    List<WeakPtr<SVGElement>> RemovePendingSVGResource(const DOMStringAtom &id) noexcept;
-
-    void MarkPendingSVGResourcesForRemoval(const DOMStringAtom &id) noexcept;
-
-    KRYS_NODISCARD RefPtr<SVGElement>
-      TakeElementFromPendingSVGResourcesForRemovalMap(const DOMStringAtom &id) noexcept;
-
-#pragma endregion
 
   private:
     KRYS_NODISCARD SVGResourcesMap &GetSVGResourcesMap() const noexcept;

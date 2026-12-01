@@ -7,18 +7,14 @@
 #include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
 #include "Krystal.Web/Html/Forms/TypeAhead.hpp"
 
-namespace krys::web::html
-{
-  class HTMLOptionsCollection;
-}
-
 namespace krys::web
 {
   class HTMLCollection;
   class HTMLOptGroupElement;
+  class HTMLOptionsCollection;
   class KeyboardEvent;
 
-  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#htmlselectelement
+  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element
   class HTMLSelectElement : public HTMLFormControlElement, private html::TypeAheadDataSource
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLSelectElement);
@@ -73,6 +69,8 @@ namespace krys::web
     int32 _activeSelectionEndIndex {-1};
     bool _isProcessingUserDrivenChange {false};
     bool _multiple {false};
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#select-pending-selectedcontent-update
+    bool _pendingSelectedContentUpdate {false};
     bool _activeSelectionState {false};
     bool _allowsNonContiguousSelection {false};
     mutable bool _shouldRecalcListItems {false};
@@ -81,20 +79,6 @@ namespace krys::web
     explicit HTMLSelectElement(Document &document) noexcept;
 
     KRYS_NODISCARD static Ref<HTMLSelectElement> Create(Document &document) noexcept;
-
-    /// @brief The select whose list of options a child of @p startNode would be in, if any.
-    KRYS_NODISCARD static HTMLSelectElement *FindOwnerSelect(ContainerNode *startNode,
-                                                             ExcludeOptGroup excludeOptGroup) noexcept;
-
-    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept override
-    {
-      return false;
-    }
-
-    KRYS_NODISCARD bool CanStartSelection() const noexcept final
-    {
-      return false;
-    }
 
 #pragma region HTMLSelectElement - https://html.spec.whatwg.org/multipage/form-elements.html#htmlselectelement
 
@@ -148,7 +132,7 @@ namespace krys::web
     }
 
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-select-options
-    KRYS_NODISCARD Ref<html::HTMLOptionsCollection> Options() noexcept;
+    KRYS_NODISCARD Ref<HTMLOptionsCollection> Options() noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-select-length
     KRYS_NODISCARD uint32 Length() const noexcept;
@@ -166,6 +150,7 @@ namespace krys::web
     ExceptionOr<void> Add(const OptionOrOptGroupElement &element,
                           const Maybe<HTMLElementOrInt> &before = {}) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-select-remove
     using Element::Remove;
 
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-select-remove
@@ -196,6 +181,20 @@ namespace krys::web
     ExceptionOr<void> ShowPicker() noexcept;
 
 #pragma endregion
+
+    /// @brief The select whose list of options a child of @p startNode would be in, if any.
+    KRYS_NODISCARD static HTMLSelectElement *FindOwnerSelect(ContainerNode *startNode,
+                                                             ExcludeOptGroup excludeOptGroup) noexcept;
+
+    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept override
+    {
+      return false;
+    }
+
+    KRYS_NODISCARD bool CanStartSelection() const noexcept final
+    {
+      return false;
+    }
 
     /// @brief Whether the select is drawn as a drop-down (a menu list) rather than a list box.
     KRYS_NODISCARD bool UsesMenuList() const noexcept;
@@ -251,6 +250,18 @@ namespace krys::web
     /// @p hasChanged changed the selection.
     /// @see https://html.spec.whatwg.org/#reset-a-select's-selectedness
     void ResetSelectedness(bool hasChanged) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#select-pending-selectedcontent-update
+    KRYS_NODISCARD bool PendingSelectedContentUpdate() const noexcept
+    {
+      return _pendingSelectedContentUpdate;
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#select-pending-selectedcontent-update
+    void SetPendingSelectedContentUpdate(bool pending) noexcept
+    {
+      _pendingSelectedContentUpdate = pending;
+    }
 
     /// @brief Clears the cached `selectedOptions` collection.
     void InvalidateSelectedItems() noexcept;
@@ -350,7 +361,7 @@ namespace krys::web
 
     void DefaultEventHandler(Event &event) noexcept final;
 
-    void DispatchFocusEvent(EventTarget *relatedTarget, const dom::FocusOptions &options) noexcept final;
+    void DispatchFocusEvent(EventTarget *relatedTarget, const html::FocusOptions &options) noexcept final;
 
     void DispatchBlurEvent(EventTarget *relatedTarget) noexcept final;
 

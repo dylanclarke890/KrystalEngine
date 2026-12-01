@@ -26,18 +26,6 @@ namespace krys::web
     DocumentFragment(Document &document, dom::NodeFlags flags) noexcept;
 
   public:
-    /// @brief The host of a shadow root or a template's template contents; null otherwise.
-    /// @see https://dom.spec.whatwg.org/#concept-documentfragment-host
-    KRYS_NODISCARD Element *Host() const noexcept;
-
-    /// @brief Sets the host of a template's template contents.
-    void SetHost(Element &host) noexcept;
-
-    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept final
-    {
-      return true;
-    }
-
     /// @brief Creates a document fragment in @p document. There are no global objects, so new
     /// DocumentFragment() takes the document it would have had.
     /// @see https://dom.spec.whatwg.org/#create-a-document-fragment
@@ -57,6 +45,18 @@ namespace krys::web
 
     /// @see https://dom.spec.whatwg.org/#dom-node-textcontent
     ExceptionOr<void> TextContent(DOMString value) noexcept final;
+
+#pragma endregion
+
+#pragma region NonElementParentNode Mixin - https://dom.spec.whatwg.org/#nonelementparentnode
+
+    /// @brief Returns the first element within node’s descendants whose ID is `elementId`.
+    /// @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
+    RefPtr<Element> GetElementById(DOMStringView elementId) noexcept;
+
+    /// @brief Returns the first element within node’s descendants whose ID is `elementId`.
+    /// @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
+    RefPtr<const Element> GetElementById(DOMStringView elementId) const noexcept;
 
 #pragma endregion
 
@@ -121,17 +121,17 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region NonElementParentNode Mixin - https://dom.spec.whatwg.org/#interface-nonelementparentnode
+    /// @brief The host of a shadow root or a template's template contents; null otherwise.
+    /// @see https://dom.spec.whatwg.org/#concept-documentfragment-host
+    KRYS_NODISCARD Element *Host() const noexcept;
 
-    /// @brief Returns the first element within node’s descendants whose ID is `elementId`.
-    /// @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
-    RefPtr<Element> GetElementById(DOMStringView elementId) noexcept;
+    /// @brief Sets the host of a template's template contents.
+    void SetHost(Element &host) noexcept;
 
-    /// @brief Returns the first element within node’s descendants whose ID is `elementId`.
-    /// @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
-    RefPtr<const Element> GetElementById(DOMStringView elementId) const noexcept;
-
-#pragma endregion
+    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept final
+    {
+      return true;
+    }
   };
 }
 

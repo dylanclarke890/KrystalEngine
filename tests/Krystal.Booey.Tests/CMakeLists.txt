@@ -61,5 +61,6 @@ target_sources(Krystal.Booey.Tests
     tests/PathStrokerStrategy.cpp
     tests/Render2DConversions.cpp
     tests/Repaint.cpp
+    tests/SystemClipboard.cpp
     tests/TextureMapperAnimation.cpp
 )

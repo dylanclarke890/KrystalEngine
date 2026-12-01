@@ -19,7 +19,7 @@ namespace krys::web::css
     SourceLocation _currentLocation;
 
   public:
-    InputStream(CSSOMString input) noexcept : _data(FilterCodePoints(krys::move(input)))
+    explicit InputStream(CSSOMStringView input) noexcept : _data(FilterCodePoints(input))
     {
       krys_debug_assert(_data.empty() || _data.back() != EOFMarker);
     }
@@ -114,7 +114,7 @@ namespace krys::web::css
 
   private:
     /// @see https://drafts.csswg.org/css-syntax/#css-filter-code-points
-    static utf32_string FilterCodePoints(CSSOMString input) noexcept
+    static utf32_string FilterCodePoints(CSSOMStringView input) noexcept
     {
       utf8_string output;
       output.reserve(input.size());

@@ -27,17 +27,18 @@
 
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
+#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
-#include "Krystal.Web/Html/Shadow/TextControlInnerElements.hpp"
+#include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControl.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
@@ -58,7 +59,7 @@ namespace krys::web
   {
     constexpr char32 ObjectReplacementCharacter = 0xFFFC;
 
-    KRYS_NODISCARD bool IsHTMLElementOfType(const Node &node, html::TagName tagName) noexcept
+    KRYS_NODISCARD bool IsHTMLElementOfType(const Node &node, TagName tagName) noexcept
     {
       auto *element = DynamicDowncast<HTMLElement>(node);
       return element && element->TagQualifiedName().TagName() == tagName;
@@ -121,12 +122,12 @@ namespace krys::web
     {
       if (rangeEndOffset >= 0 && !Is<CharacterData>(rangeEndContainer))
       {
-        if (auto *next = rangeEndContainer.TraverseToChildAt(static_cast<uint32>(rangeEndOffset)))
+        if (auto *next = dom::TreeTraversal::ChildAt(rangeEndContainer, static_cast<uint32>(rangeEndOffset)))
         {
           return ShareRefPtr(next);
         }
       }
-      for (Node *node = &rangeEndContainer; node; node = node->ParentOrShadowHostNode())
+      for (Node *node = &rangeEndContainer; node; node = dom::TreeTraversal::ParentOrShadowHostNode(*node))
       {
         if (auto *next = node->NextSibling())
         {
@@ -151,7 +152,7 @@ namespace krys::web
       }
 
       // Quirk to keep copy/paste in the CodeMirror editor version used in Jenkins working.
-      if (IsHTMLElementOfType(node, html::TagName::textarea))
+      if (IsHTMLElementOfType(node, TagName::textarea))
       {
         return box->Size().IsEmpty();
       }
@@ -189,7 +190,8 @@ namespace krys::web
       // Put the nodes in a vector so we can iterate in reverse order.
       // FIXME: This (and TextIterator in general) should use ComposedTreeIterator.
       List<Node *> ancestry;
-      for (auto *parent = node.ParentOrShadowHostNode(); parent; parent = parent->ParentOrShadowHostNode())
+      for (auto *parent = dom::TreeTraversal::ParentOrShadowHostNode(node); parent;
+           parent = dom::TreeTraversal::ParentOrShadowHostNode(*parent))
       {
         ancestry.push_back(parent);
       }
@@ -232,15 +234,13 @@ namespace krys::web
 
     if (auto *element = DynamicDowncast<Element>(renderer->GetNode()))
     {
-      auto isFormControl = IsHTMLElementOfType(*element, html::TagName::button)
-                           || IsHTMLElementOfType(*element, html::TagName::fieldset)
-                           || IsHTMLElementOfType(*element, html::TagName::input)
-                           || IsHTMLElementOfType(*element, html::TagName::output)
-                           || IsHTMLElementOfType(*element, html::TagName::select)
-                           || IsHTMLElementOfType(*element, html::TagName::textarea);
-      if (isFormControl || IsHTMLElementOfType(*element, html::TagName::legend)
-          || IsHTMLElementOfType(*element, html::TagName::progress)
-          || IsHTMLElementOfType(*element, html::TagName::meter))
+      auto isFormControl =
+        IsHTMLElementOfType(*element, TagName::button) || IsHTMLElementOfType(*element, TagName::fieldset)
+        || IsHTMLElementOfType(*element, TagName::input) || IsHTMLElementOfType(*element, TagName::output)
+        || IsHTMLElementOfType(*element, TagName::select) || IsHTMLElementOfType(*element, TagName::textarea);
+      if (isFormControl || IsHTMLElementOfType(*element, TagName::legend)
+          || IsHTMLElementOfType(*element, TagName::progress)
+          || IsHTMLElementOfType(*element, TagName::meter))
       {
         return true;
       }
@@ -307,7 +307,7 @@ namespace krys::web
       {
         return point.Container.get();
       }
-      if (auto *child = point.Container->TraverseToChildAt(static_cast<uint32>(point.Offset)))
+      if (auto *child = dom::TreeTraversal::ChildAt(*point.Container, static_cast<uint32>(point.Offset)))
       {
         return child;
       }
@@ -315,7 +315,7 @@ namespace krys::web
       {
         return point.Container.get();
       }
-      return dom::TreeQueries::NextSkippingChildren(*point.Container);
+      return dom::TreeTraversal::NextSkippingChildren(*point.Container);
     }
   }
 
@@ -391,12 +391,12 @@ namespace krys::web
     KRYS_NODISCARD inline bool IsDescendantOf(TextIteratorBehaviors, Node &node,
                                               Node &possibleAncestor) noexcept
     {
-      return node.IsDescendantOf(&possibleAncestor);
+      return dom::TreeQueries::IsDescendant(node, &possibleAncestor);
     }
 
     KRYS_NODISCARD inline Node *ParentNodeOrShadowHost(TextIteratorBehaviors, Node &node) noexcept
     {
-      return node.ParentOrShadowHostNode();
+      return dom::TreeTraversal::ParentOrShadowHostNode(node);
     }
 
     KRYS_NODISCARD inline bool HasDisplayContents(Node &node) noexcept
@@ -907,7 +907,7 @@ namespace krys::web
     {
       if (auto innerTextElement = renderTextControl->TextFormControlElement().InnerTextElement())
       {
-        _currentNode = ShareRefPtr<Node>(dom::TreeQueries::ContainingShadowRoot(*innerTextElement));
+        _currentNode = ShareRefPtr<Node>(dom::TreeTraversal::ContainingShadowRoot(*innerTextElement));
         PushFullyClippedState(_fullyClippedStack, *_currentNode, _behaviors);
         _offset = 0;
         return false;
@@ -926,7 +926,7 @@ namespace krys::web
       }
 
       if (_behaviors.contains(TextIteratorBehavior::EmitsObjectReplacementCharactersForImages)
-          && IsHTMLElementOfType(*_currentNode, html::TagName::img))
+          && IsHTMLElementOfType(*_currentNode, TagName::img))
       {
         return true;
       }
@@ -997,24 +997,20 @@ namespace krys::web
     KRYS_NODISCARD bool ShouldEmitNewlineForNode(Node *node, bool emitsOriginalText) noexcept
     {
       auto *renderer = node->Renderer();
-      if (!(renderer ? renderer->IsBR() : IsHTMLElementOfType(*node, html::TagName::br)))
+      if (!(renderer ? renderer->IsBR() : IsHTMLElementOfType(*node, TagName::br)))
       {
         return false;
       }
-      auto *shadowHost = dom::TreeQueries::ShadowHost(*node);
+      auto *shadowHost = dom::TreeTraversal::ShadowHost(*node);
       return emitsOriginalText
-             || !(node->IsInShadowTree() && shadowHost
-                  && IsHTMLElementOfType(*shadowHost, html::TagName::input));
+             || !(node->IsInShadowTree() && shadowHost && IsHTMLElementOfType(*shadowHost, TagName::input));
     }
 
     KRYS_NODISCARD bool HasHeaderTag(const Node &element) noexcept
     {
-      return IsHTMLElementOfType(element, html::TagName::h1)
-             || IsHTMLElementOfType(element, html::TagName::h2)
-             || IsHTMLElementOfType(element, html::TagName::h3)
-             || IsHTMLElementOfType(element, html::TagName::h4)
-             || IsHTMLElementOfType(element, html::TagName::h5)
-             || IsHTMLElementOfType(element, html::TagName::h6);
+      return IsHTMLElementOfType(element, TagName::h1) || IsHTMLElementOfType(element, TagName::h2)
+             || IsHTMLElementOfType(element, TagName::h3) || IsHTMLElementOfType(element, TagName::h4)
+             || IsHTMLElementOfType(element, TagName::h5) || IsHTMLElementOfType(element, TagName::h6);
     }
 
     KRYS_NODISCARD bool ShouldEmitReplacementInsteadOfNode(const Node &) noexcept
@@ -1037,14 +1033,13 @@ namespace krys::web
       {
         return false;
       }
-      return HasHeaderTag(node) || IsHTMLElementOfType(node, html::TagName::blockquote)
-             || IsHTMLElementOfType(node, html::TagName::dd) || IsHTMLElementOfType(node, html::TagName::div)
-             || IsHTMLElementOfType(node, html::TagName::dl) || IsHTMLElementOfType(node, html::TagName::dt)
-             || IsHTMLElementOfType(node, html::TagName::hr) || IsHTMLElementOfType(node, html::TagName::li)
-             || IsHTMLElementOfType(node, html::TagName::listing)
-             || IsHTMLElementOfType(node, html::TagName::ol) || IsHTMLElementOfType(node, html::TagName::p)
-             || IsHTMLElementOfType(node, html::TagName::pre) || IsHTMLElementOfType(node, html::TagName::tr)
-             || IsHTMLElementOfType(node, html::TagName::ul);
+      return HasHeaderTag(node) || IsHTMLElementOfType(node, TagName::blockquote)
+             || IsHTMLElementOfType(node, TagName::dd) || IsHTMLElementOfType(node, TagName::div)
+             || IsHTMLElementOfType(node, TagName::dl) || IsHTMLElementOfType(node, TagName::dt)
+             || IsHTMLElementOfType(node, TagName::hr) || IsHTMLElementOfType(node, TagName::li)
+             || IsHTMLElementOfType(node, TagName::listing) || IsHTMLElementOfType(node, TagName::ol)
+             || IsHTMLElementOfType(node, TagName::p) || IsHTMLElementOfType(node, TagName::pre)
+             || IsHTMLElementOfType(node, TagName::tr) || IsHTMLElementOfType(node, TagName::ul);
     }
 
     // Need to make an exception for table cells, because they are blocks, but we
@@ -1092,7 +1087,7 @@ namespace krys::web
         return true;
       }
       Node *subsequentNode = &node;
-      while ((subsequentNode = dom::TreeQueries::NextSkippingChildren(*subsequentNode)))
+      while ((subsequentNode = dom::TreeTraversal::NextSkippingChildren(*subsequentNode)))
       {
         if (subsequentNode->Renderer())
         {
@@ -1121,7 +1116,7 @@ namespace krys::web
       }
 
       // NOTE: We only do this for a select set of nodes, and WinIE appears not to do this at all.
-      if (!HasHeaderTag(node) && !IsHTMLElementOfType(node, html::TagName::p))
+      if (!HasHeaderTag(node) && !IsHTMLElementOfType(node, TagName::p))
       {
         return false;
       }
@@ -1198,7 +1193,7 @@ namespace krys::web
     // If we are outside the start container's subtree, assume we need to emit.
     // FIXME: m_startContainer could be an inline block
     auto &currentNode = *_currentNode;
-    if (!currentNode.IsDescendantOf(_startContainer.get()))
+    if (!dom::TreeQueries::IsDescendant(currentNode, _startContainer.get()))
     {
       return true;
     }
@@ -1224,7 +1219,7 @@ namespace krys::web
 
     if (auto *renderBlockFlow = DynamicDowncast<RenderBlockFlow>(*currentNode.Renderer()))
     {
-      if (!renderBlockFlow->Height() && !IsHTMLElementOfType(currentNode, html::TagName::body))
+      if (!renderBlockFlow->Height() && !IsHTMLElementOfType(currentNode, TagName::body))
       {
         return false;
       }
@@ -1431,7 +1426,7 @@ namespace krys::web
     // Use the current run information, if we have it.
     if (_positionOffsetBaseNode)
     {
-      uint32 index = _positionOffsetBaseNode->ComputeNodeIndex();
+      auto index = static_cast<uint32>(dom::TreeQueries::Index(*_positionOffsetBaseNode));
       _positionStartOffset += static_cast<int32>(index);
       _positionEndOffset += static_cast<int32>(index);
       _positionOffsetBaseNode = nullptr;
@@ -1447,7 +1442,7 @@ namespace krys::web
     {
       return start.Container.get();
     }
-    return start.Container->TraverseToChildAt(static_cast<uint32>(start.Offset));
+    return dom::TreeTraversal::ChildAt(*start.Container, static_cast<uint32>(start.Offset));
   }
 
   // --------
@@ -1463,18 +1458,18 @@ namespace krys::web
 
     if (!Is<CharacterData>(*startNode))
     {
-      if (startOffset < startNode->CountChildNodes())
+      if (startOffset < dom::TreeQueries::CountChildNodes(*startNode))
       {
-        startNode = startNode->TraverseToChildAt(startOffset);
+        startNode = dom::TreeTraversal::ChildAt(*startNode, startOffset);
         startOffset = 0;
       }
     }
     if (!Is<CharacterData>(*endNode))
     {
-      if (endOffset > 0 && endOffset <= endNode->CountChildNodes())
+      if (endOffset > 0 && endOffset <= dom::TreeQueries::CountChildNodes(*endNode))
       {
-        endNode = endNode->TraverseToChildAt(endOffset - 1);
-        endOffset = endNode->Length();
+        endNode = dom::TreeTraversal::ChildAt(*endNode, endOffset - 1);
+        endOffset = static_cast<uint32>(dom::TreeQueries::Length(*endNode));
       }
     }
 
@@ -1561,7 +1556,7 @@ namespace krys::web
         // Exit all other containers.
         while (!_node->PreviousSibling())
         {
-          if (!AdvanceRespectingRange(_node->ParentOrShadowHostNode()))
+          if (!AdvanceRespectingRange(dom::TreeTraversal::ParentOrShadowHostNode(*_node)))
           {
             break;
           }
@@ -1682,7 +1677,7 @@ namespace krys::web
 
   bool SimplifiedBackwardsTextIterator::HandleReplacedElement() noexcept
   {
-    int32 index = static_cast<int32>(_node->ComputeNodeIndex());
+    int32 index = static_cast<int32>(dom::TreeQueries::Index(*_node));
     // We want replaced elements to behave like punctuation for boundary
     // finding, and to simply take up space for the selection preservation
     // code in moveParagraphs, so we use a comma. Unconditionally emit
@@ -1696,7 +1691,7 @@ namespace krys::web
     RefPtr<Node> currentNode = _node;
     if (ShouldEmitTabBeforeNode(*currentNode))
     {
-      int32 index = static_cast<int32>(currentNode->ComputeNodeIndex());
+      int32 index = static_cast<int32>(dom::TreeQueries::Index(*currentNode));
       EmitCharacter('\t', ShareRefPtr<Node>(currentNode->ParentNode()), index + 1, index + 1);
     }
     else if (ShouldEmitNewlineForNode(currentNode.get(),
@@ -1706,7 +1701,7 @@ namespace krys::web
       if (_lastCharacter != '\n')
       {
         // Corresponds to the same check in TextIterator::exitNode.
-        int32 index = static_cast<int32>(currentNode->ComputeNodeIndex());
+        int32 index = static_cast<int32>(dom::TreeQueries::Index(*currentNode));
         // The start of this emitted range is wrong. Ensuring correctness would require
         // VisiblePositions and so would be slow. previousBoundary expects this.
         EmitCharacter('\n', ShareRefPtr<Node>(currentNode->ParentNode()), index + 1, index + 1);

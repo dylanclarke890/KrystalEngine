@@ -80,7 +80,7 @@ namespace krys::web
 
   RenderPtr<RenderElement> MathMLSpaceElement::CreateElementRenderer(RenderStyle &&style) noexcept
   {
-    krys_debug_assert(HasTagName(html::TagName::mspace));
+    krys_debug_assert(HasTagName(TagName::mspace));
     return CreateRenderer<RenderMathMLSpace>(*this, krys::move(style));
   }
 }

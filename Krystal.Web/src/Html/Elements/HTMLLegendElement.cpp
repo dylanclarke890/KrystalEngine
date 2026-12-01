@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLLegendElement.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Elements/HTMLAnchorElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLButtonElement.hpp"
@@ -17,6 +17,36 @@ namespace krys::web
   }
 
 #pragma region HTMLLegendElement
+
+  HTMLFormElement *HTMLLegendElement::Form() const noexcept
+  {
+    // According to the specification, If the legend has a fieldset element as its parent, then the form
+    // attribute must return the same value as the form attribute on that fieldset element. Otherwise, it must
+    // return null.
+    auto *fieldset = DynamicDowncast<HTMLFieldSetElement>(ParentNode());
+    return fieldset ? fieldset->Form() : nullptr;
+  }
+
+  RefPtr<Element> HTMLLegendElement::FormForBindings() const noexcept
+  {
+    return RetargetForBindings(Form());
+  }
+
+#pragma endregion
+
+#pragma region HTMLLegendElement (Obsolete methods)
+
+  DOMString HTMLLegendElement::Align() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"align").value_or(u8"");
+  }
+
+  void HTMLLegendElement::Align(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"align", krys::move(value));
+  }
+
+#pragma endregion
 
   namespace
   {
@@ -82,34 +112,4 @@ namespace krys::web
     }
     return HTMLElement::AccessKeyAction(sendMouseEvents);
   }
-
-  HTMLFormElement *HTMLLegendElement::Form() const noexcept
-  {
-    // According to the specification, If the legend has a fieldset element as its parent, then the form
-    // attribute must return the same value as the form attribute on that fieldset element. Otherwise, it must
-    // return null.
-    auto *fieldset = DynamicDowncast<HTMLFieldSetElement>(ParentNode());
-    return fieldset ? fieldset->Form() : nullptr;
-  }
-
-  RefPtr<Element> HTMLLegendElement::FormForBindings() const noexcept
-  {
-    return RetargetForBindings(Form());
-  }
-
-#pragma endregion
-
-#pragma region HTMLLegendElement Obsolete members
-
-  DOMString HTMLLegendElement::Align() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"align").value_or(u8"");
-  }
-
-  void HTMLLegendElement::Align(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"align", krys::move(value));
-  }
-
-#pragma endregion
 }

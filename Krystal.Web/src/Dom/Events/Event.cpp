@@ -33,15 +33,20 @@ namespace krys::web
     // 3. Return event.
   }
 
-  dom::DOMHighResTimeStamp Event::TimeStampForBindings(const Document &document) const noexcept
+#pragma region Event
+
+  void Event::SetTarget(RefPtr<EventTarget> target) noexcept
   {
-    auto *window = document.Window();
-    if (!window)
+    if (_target == target)
     {
-      return 0;
+      return;
     }
-    return std::max(std::chrono::duration<double, std::milli>(_createTime - window->TimeOrigin()).count(),
-                    0.);
+
+    _target = krys::move(target);
+    if (_target)
+    {
+      ReceivedTarget();
+    }
   }
 
   List<Ref<EventTarget>> Event::ComposedPath() const noexcept
@@ -197,6 +202,30 @@ namespace krys::web
     return composedPath;
   }
 
+  DOMHighResTimeStamp Event::TimeStampForBindings(const Document &document) const noexcept
+  {
+    auto *window = document.Window();
+    if (!window)
+    {
+      return {};
+    }
+    return std::max<DOMHighResTimeStamp>(_createTime - window->TimeOrigin(), {});
+  }
+
+  void Event::InitEvent(DOMStringAtom type, bool bubbles, bool cancelable) noexcept
+  {
+    // 1. If this's dispatch flag is set, then return.
+    if (_dispatched)
+    {
+      return;
+    }
+
+    // 2. Initialize this with type, bubbles, and cancelable.
+    Initialize(*this, krys::move(type), bubbles, cancelable);
+  }
+
+#pragma endregion
+
   Ref<Event> Event::Create(const DOMStringAtom &type, bool canBubble, bool isCancelable,
                            bool isComposed) noexcept
   {
@@ -217,32 +246,6 @@ namespace krys::web
       }
     }
     _underlyingEvent = ShareRefPtr(underlyingEvent);
-  }
-
-  void Event::InitEvent(DOMStringAtom type, bool bubbles, bool cancelable) noexcept
-  {
-    // 1. If this's dispatch flag is set, then return.
-    if (_dispatched)
-    {
-      return;
-    }
-
-    // 2. Initialize this with type, bubbles, and cancelable.
-    Initialize(*this, krys::move(type), bubbles, cancelable);
-  }
-
-  void Event::SetTarget(RefPtr<EventTarget> target) noexcept
-  {
-    if (_target == target)
-    {
-      return;
-    }
-
-    _target = krys::move(target);
-    if (_target)
-    {
-      ReceivedTarget();
-    }
   }
 
   void Event::Initialize(Event &event, DOMStringAtom type, bool bubbles, bool cancelable) noexcept

@@ -48,7 +48,7 @@ namespace krys::web::css::tests
     /// @brief Tokenizes `css` and consumes a colour from it; null unless every token was consumed.
     Maybe<Color> Parse(utf8_stringview css, const ParseOptions &options = {})
     {
-      InputStream input {CSSOMString(css)};
+      InputStream input {css};
       Tokenizer tokenizer {input};
       tokenizer.PumpTokenizer();
       auto tokens = tokenizer.Tokens();
@@ -102,7 +102,7 @@ namespace krys::web::css::tests
 
     Maybe<DynamicRangeLimit> ParseDynamicRangeLimit(utf8_stringview css, const ParserContext &context)
     {
-      InputStream input {CSSOMString(css)};
+      InputStream input {css};
       Tokenizer tokenizer {input};
       tokenizer.PumpTokenizer();
       auto tokens = tokenizer.Tokens();
@@ -379,7 +379,7 @@ namespace krys::web::css::tests
 
     SECTION("A failed function doesn't consume anything")
     {
-      InputStream input {CSSOMString(u8"rgb(foo)")};
+      InputStream input {u8"rgb(foo)"};
       Tokenizer tokenizer {input};
       tokenizer.PumpTokenizer();
       auto tokens = tokenizer.Tokens();
@@ -413,7 +413,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(DeprecatedParseColorRawWithoutContext(u8"currentcolor").IsValid());
     CHECK_FALSE(DeprecatedParseColorRawWithoutContext(u8"blue,").IsValid());
 
-    InputStream input {CSSOMString(u8"color-mix(in srgb, white, black) red")};
+    InputStream input {u8"color-mix(in srgb, white, black) red"};
     Tokenizer tokenizer {input};
     tokenizer.PumpTokenizer();
     auto tokens = tokenizer.Tokens();
@@ -427,7 +427,7 @@ namespace krys::web::css::tests
   {
     auto parse = [](utf8_stringview css) -> Maybe<ColourInterpolationMethod>
     {
-      InputStream input {CSSOMString(css)};
+      InputStream input {css};
       Tokenizer tokenizer {input};
       tokenizer.PumpTokenizer();
       auto tokens = tokenizer.Tokens();
@@ -507,7 +507,7 @@ namespace krys::web::css::tests
     template <typename TConsume>
     RefPtr<Value> ConsumeValue(utf8_stringview css, const ParserContext &context, TConsume consume)
     {
-      InputStream input {CSSOMString(css)};
+      InputStream input {css};
       Tokenizer tokenizer {input};
       tokenizer.PumpTokenizer();
       auto tokens = tokenizer.Tokens();

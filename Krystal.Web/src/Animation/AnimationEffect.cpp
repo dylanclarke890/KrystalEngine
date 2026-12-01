@@ -51,7 +51,7 @@ namespace krys::web
     _timingDidMutate = true;
   }
 
-  EffectTiming AnimationEffect::GetBindingsTiming() const noexcept
+  EffectTiming AnimationEffect::GetTiming() const noexcept
   {
     if (RefPtr styleOriginatedAnimation = ShareRefPtr(DynamicDowncast<StyleOriginatedAnimation>(Animation())))
     {
@@ -87,12 +87,12 @@ namespace krys::web
     }
 
     RefPtr animation = ShareRefPtr(_animation.get());
-    RefPtr timeline = ShareRefPtr(animation->Timeline());
+    RefPtr timeline = ShareRefPtr(animation->TimelineIgnoringPendingStyle());
     return {
       .TimelineTime = timeline ? timeline->CurrentTime(useCachedCurrentTime) : null,
       .TimelineDuration = timeline ? timeline->Duration() : null,
-      .StartTime = animation->StartTime(),
-      .LocalTime = animation->CurrentTime(useCachedCurrentTime),
+      .StartTime = animation->StartTimeIgnoringPendingStyle(),
+      .LocalTime = animation->CurrentTimeIgnoringPendingStyle(useCachedCurrentTime),
       .EndpointInclusiveActiveInterval = endpointInclusiveActiveInterval,
       .PlaybackRate = animation->PlaybackRate(),
     };
@@ -104,16 +104,16 @@ namespace krys::web
     return _timing.GetBasicTiming(GetResolutionData());
   }
 
-  ComputedEffectTiming AnimationEffect::GetBindingsComputedTiming() noexcept
+  ComputedEffectTiming AnimationEffect::GetComputedTiming() noexcept
   {
     if (RefPtr styleOriginatedAnimation = ShareRefPtr(DynamicDowncast<StyleOriginatedAnimation>(Animation())))
     {
       styleOriginatedAnimation->FlushPendingStyleChanges();
     }
-    return GetComputedTiming();
+    return GetComputedTimingIgnoringPendingStyle();
   }
 
-  ComputedEffectTiming AnimationEffect::GetComputedTiming(
+  ComputedEffectTiming AnimationEffect::GetComputedTimingIgnoringPendingStyle(
     UseCachedCurrentTime useCachedCurrentTime,
     EndpointInclusiveActiveInterval endpointInclusiveActiveInterval) noexcept
   {
@@ -158,22 +158,23 @@ namespace krys::web
     return computedTiming;
   }
 
-  ExceptionOr<void> AnimationEffect::BindingsUpdateTiming(web::Document &document,
-                                                          const Maybe<OptionalEffectTiming> &timing) noexcept
+  ExceptionOr<void> AnimationEffect::UpdateTiming(web::Document &document,
+                                                  const Maybe<OptionalEffectTiming> &timing) noexcept
   {
-    auto retVal = UpdateTiming(document, timing);
+    auto retVal = UpdateTimingWithoutOverridingStyle(document, timing);
     if (!retVal.HasException() && timing)
     {
       if (RefPtr cssAnimation = ShareRefPtr(DynamicDowncast<CSSAnimation>(Animation())))
       {
-        cssAnimation->EffectTimingWasUpdatedUsingBindings(*timing);
+        cssAnimation->EffectTimingWasUpdatedFromAPI(*timing);
       }
     }
     return retVal;
   }
 
-  ExceptionOr<void> AnimationEffect::UpdateTiming(web::Document &document,
-                                                  const Maybe<OptionalEffectTiming> &timing) noexcept
+  ExceptionOr<void>
+    AnimationEffect::UpdateTimingWithoutOverridingStyle(web::Document &document,
+                                                        const Maybe<OptionalEffectTiming> &timing) noexcept
   {
     // 6.5.4. Updating the timing of an AnimationEffect
     // https://drafts.csswg.org/web-animations/#updating-animationeffect-timing
@@ -230,7 +231,7 @@ namespace krys::web
       {
         if (RefPtr animation = ShareRefPtr(_animation.get()))
         {
-          if (RefPtr timeline = ShareRefPtr(animation->Timeline()))
+          if (RefPtr timeline = ShareRefPtr(animation->TimelineIgnoringPendingStyle()))
           {
             if (timeline->IsProgressBased())
             {
@@ -473,7 +474,7 @@ namespace krys::web
         {
           return static_cast<Seconds>(EndTime() - *timing.LocalTime);
         }
-        if (auto iterationProgress = GetComputedTiming().SimpleIterationProgress)
+        if (auto iterationProgress = GetComputedTimingIgnoringPendingStyle().SimpleIterationProgress)
         {
           // In case we're in a range that uses a steps() timing function, we can compute the time until the
           // next step starts.
@@ -539,7 +540,7 @@ namespace krys::web
       {
         return null;
       }
-      RefPtr timeline = ShareRefPtr(animation->Timeline());
+      RefPtr timeline = ShareRefPtr(animation->TimelineIgnoringPendingStyle());
       if (!timeline)
       {
         return null;

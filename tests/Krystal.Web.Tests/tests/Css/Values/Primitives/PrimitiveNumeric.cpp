@@ -21,7 +21,7 @@ namespace krys::web::css::tests
   namespace
   {
     // calc(5em): a length that needs conversion data to resolve.
-    Ref<calc::Value> CreateEmCalc()
+    Ref<calc::Value> CreateEmLengthCalc()
     {
       return calc::Value::Create(Category::Length, All,
                                  calc::Tree {.Root = calc::CreateNumeric(5.0, UnitType::em),
@@ -82,7 +82,7 @@ namespace krys::web::css::tests
 
   TEST_CASE("PrimitiveNumeric(calc values)", "[CSS][Primitives][PrimitiveNumeric]")
   {
-    auto value = CreateEmCalc();
+    auto value = CreateEmLengthCalc();
     REQUIRE(value->HasOneRef());
 
     {
@@ -134,7 +134,7 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(LengthPercentage<> {50_css_percentage}) == u8"50%");
     CHECK(SerialiseForTest(AngleRaw<> {AngleUnit::Turn, 0.5}) == u8"0.5turn");
     CHECK(SerialiseForTest(SerialisableNumber {Limits<double>::infinity(), u8"px"}) == u8"infinity * 1px");
-    CHECK(SerialiseForTest(Length<> {Length<>::Calc {CreateEmCalc()}}) == u8"calc(5em)");
+    CHECK(SerialiseForTest(Length<> {Length<>::Calc {CreateEmLengthCalc()}}) == u8"calc(5em)");
   }
 
   TEST_CASE("PrimitiveNumeric(computed style dependencies)", "[CSS][Primitives][PrimitiveNumeric]")
@@ -157,7 +157,7 @@ namespace krys::web::css::tests
     CHECK(CollectComputedStyleDependencies(LengthPercentage<> {1_css_em}).Properties
           == List<PropertyId> {PropertyId::FontSize});
 
-    auto calc = CollectComputedStyleDependencies(Length<> {Length<>::Calc {CreateEmCalc()}});
+    auto calc = CollectComputedStyleDependencies(Length<> {Length<>::Calc {CreateEmLengthCalc()}});
     CHECK(calc.Properties == List<PropertyId> {PropertyId::FontSize});
   }
 
@@ -172,7 +172,7 @@ namespace krys::web::css::tests
 
     CHECK(VisitValueChildren(visitor, LengthRaw<> {LengthUnit::Px, 1.0}) == IterationStatus::Continue);
     CHECK(VisitValueChildren(visitor, Length<> {1_css_px}) == IterationStatus::Continue);
-    CHECK(VisitValueChildren(visitor, Length<> {Length<>::Calc {CreateEmCalc()}})
+    CHECK(VisitValueChildren(visitor, Length<> {Length<>::Calc {CreateEmLengthCalc()}})
           == IterationStatus::Continue);
     CHECK(visited == 0);
   }
@@ -216,7 +216,7 @@ namespace krys::web::css::tests
     CHECK(evaluated == Length<> {LengthRaw<> {LengthUnit::Px, 100.0}});
 
     // calc(5em) needs conversion data, so it stays a calc.
-    auto em = Length<> {Length<>::Calc {CreateEmCalc()}};
+    auto em = Length<> {Length<>::Calc {CreateEmLengthCalc()}};
     CHECK(EvaluateCalcIfNoConversionDataRequired(em, {}).IsCalc());
 
     // Symbols are resolved from the table.
@@ -262,7 +262,7 @@ namespace krys::web::css::tests
     CHECK(fromVariant == automatic);
 
     // Calc values are shared, not copied.
-    auto value = CreateEmCalc();
+    auto value = CreateEmLengthCalc();
     {
       LengthOrAuto calc {Length<>::Calc {*value}};
       CHECK(calc.IsCalc());

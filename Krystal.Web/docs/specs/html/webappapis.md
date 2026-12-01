@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 8 Web application APIs
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 137 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html webappapis` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 152 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html webappapis` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ## [8 Web application APIs](https://html.spec.whatwg.org/multipage/webappapis.html#webappapis)
 
@@ -36,7 +36,7 @@ Status: n/a (no JavaScript)
   - 4. Set agent's event loop to a new event loop.
   - 5. Return agent.
 
-- [x] [the realm's agent (realm)](https://html.spec.whatwg.org/multipage/infrastructure.html#realm's-agent) — For a realm realm, the agent whose [[Signifier]] is realm.[[AgentSignifier]] is the realm's agent.
+- [x] [the realm's agent (realm)](https://html.spec.whatwg.org/multipage/webappapis.html#realm's-agent) — For a realm realm, the agent whose [[Signifier]] is realm.[[AgentSignifier]] is the realm's agent.
 
 - [x] [relevant agent](https://html.spec.whatwg.org/multipage/webappapis.html#relevant-agent) — The relevant agent for a platform object platformObject is platformObject's relevant realm's agent.
 
@@ -280,7 +280,7 @@ Status: n/a (no JavaScript)
     - 5h. Run onComplete given script.
 
 - [x] [fetch a classic worker script](https://html.spec.whatwg.org/multipage/webappapis.html#fetch-a-classic-worker-script) — To fetch a classic worker script given a URL url, an environment settings object fetchClient, a destination destination, an environment settings object settingsObject, an algorithm onComplete, and an optional perform the fetch hook performFetch, run these steps. onComplete must be an algorithm acce…
-  - 1. Let request be a new request whose URL is url, client is fetchClient, destination is destination, initiator type is "other", mode is "same-origin", credentials mode is "same-origin", parser metadata is "not parser-inserted", and whose use-URL-credentials flag is set.
+  - 1. Let request be a new request whose URL is url, client is fetchClient, destination is destination, initiator type is "other", mode is "same-origin", credentials mode is "same-origin", parser metadata is "not-parser-inserted", and whose use-URL-credentials flag is set.
   - 2. If performFetch was given, run performFetch with request, true, and with processResponseConsumeBody as defined below. Otherwise, fetch request with processResponseConsumeBody set to processResponseConsumeBody as defined below. In both cases, let processResponseConsumeBody given response response and null, failure, or a byte sequence bodyBytes be the following algorithm:
     - 2a. Set response to response's unsafe response.
     - 2b. If any of the following are true: bodyBytes is null or failure; or; response's status is not an ok status, then run onComplete given null, and abort these steps.
@@ -292,7 +292,7 @@ Status: n/a (no JavaScript)
 - [x] [fetch a classic worker-imported script](https://html.spec.whatwg.org/multipage/webappapis.html#fetch-a-classic-worker-imported-script) — To fetch a classic worker-imported script given a URL url, an environment settings object settingsObject, and an optional perform the fetch hook performFetch, run these steps. The algorithm will return a classic script on success, or throw an exception on failure.
   - 1. Let response be null.
   - 2. Let bodyBytes be null.
-  - 3. Let request be a new request whose URL is url, client is settingsObject, destination is "script", initiator type is "other", parser metadata is "not parser-inserted", and whose use-URL-credentials flag is set.
+  - 3. Let request be a new request whose URL is url, client is settingsObject, destination is "script", initiator type is "other", parser metadata is "not-parser-inserted", and whose use-URL-credentials flag is set.
   - 4. If performFetch was given, run performFetch with request, true, and with processResponseConsumeBody as defined below. Otherwise, fetch request with processResponseConsumeBody set to processResponseConsumeBody as defined below. In both cases, let processResponseConsumeBody given response res and null, failure, or a byte sequence bb be the following algorithm:
     - 4a. Set bodyBytes to bb.
     - 4b. Set response to res.
@@ -850,21 +850,52 @@ Status: n/a (no JavaScript)
 
 Status: n/a (no JavaScript)
 
+- [ ] [8.1.6.1 HostEnsureCanAddPrivateElement(O)](https://html.spec.whatwg.org/multipage/webappapis.html#the-hostensurecanaddprivateelement-implementation) — 8.1.6.1 HostEnsureCanAddPrivateElement(O)
+  - 1. If O is a WindowProxy object, or implements Location, then return ThrowCompletion(a new TypeError).
+  - 2. Return NormalCompletion(unused).
+
 ##### [8.1.6.2 HostEnsureCanCompileStrings(realm, parameterStrings, bodyString, codeString, compilationType, parameterArgs, bodyArg)](https://html.spec.whatwg.org/multipage/webappapis.html#hostensurecancompilestrings%28realm,-parameterstrings,-bodystring,-codestring,-compilationtype,-parameterargs,-bodyarg%29)
 
 Status: n/a (no JavaScript)
+
+- [ ] [8.1.6.2 HostEnsureCanCompileStrings(realm, parameterStrings, bodyString, codeString, compilationType, parameterArgs, bodyArg)](https://html.spec.whatwg.org/multipage/webappapis.html#hostensurecancompilestrings%28realm,-parameterstrings,-bodystring,-codestring,-compilationtype,-parameterargs,-bodyarg%29) — 8.1.6.2 HostEnsureCanCompileStrings(realm, parameterStrings, bodyString, codeString, compilationType, parameterArgs, bodyArg)
+  - 1. Perform ? EnsureCSPDoesNotBlockStringCompilation(realm, parameterStrings, bodyString, codeString, compilationType, parameterArgs, bodyArg). [CSP]
 
 ##### [8.1.6.3 HostGetCodeForEval(argument)](https://html.spec.whatwg.org/multipage/webappapis.html#hostgetcodeforeval%28argument%29)
 
 Status: n/a (no JavaScript)
 
+- [ ] [8.1.6.3 HostGetCodeForEval(argument)](https://html.spec.whatwg.org/multipage/webappapis.html#hostgetcodeforeval%28argument%29) — 8.1.6.3 HostGetCodeForEval(argument)
+  - 1. If argument is a TrustedScript object, then return argument's data.
+  - 2. Otherwise, return no-code.
+
 ##### [8.1.6.4 HostPromiseRejectionTracker(promise, operation)](https://html.spec.whatwg.org/multipage/webappapis.html#the-hostpromiserejectiontracker-implementation)
 
 Status: n/a (no JavaScript)
 
+- [ ] [8.1.6.4 HostPromiseRejectionTracker(promise, operation)](https://html.spec.whatwg.org/multipage/webappapis.html#the-hostpromiserejectiontracker-implementation) — 8.1.6.4 HostPromiseRejectionTracker(promise, operation)
+  - 1. Let script be the running script.
+  - 2. If script is a classic script and script's muted errors is true, then return.
+  - 3. Let settingsObject be the current settings object.
+  - 4. If script is not null, then set settingsObject to script's settings object.
+  - 5. Let global be settingsObject's global object.
+  - 6. If operation is "reject":
+    - 6a. Append promise to global's about-to-be-notified rejected promises list.
+  - 7. If operation is "handle":
+    - 7a. If global's about-to-be-notified rejected promises list contains promise, then remove promise from that list and return.
+    - 7b. If global's outstanding rejected promises weak set does not contain promise, then return.
+    - 7c. Remove promise from global's outstanding rejected promises weak set.
+    - 7d. Queue a global task on the DOM manipulation task source given global to fire an event named rejectionhandled at global, using PromiseRejectionEvent, with the promise attribute initialized to promise, and the reason attribute initialized to promise.[[PromiseResult]].
+
 ##### [8.1.6.5 HostSystemUTCEpochNanoseconds(global)](https://html.spec.whatwg.org/multipage/webappapis.html#hostsystemutcepochnanoseconds)
 
 Status: n/a (no JavaScript)
+
+- [ ] [8.1.6.5 HostSystemUTCEpochNanoseconds(global)](https://html.spec.whatwg.org/multipage/webappapis.html#hostsystemutcepochnanoseconds) — 8.1.6.5 HostSystemUTCEpochNanoseconds(global)
+  - 1. Let settingsObject be global's relevant settings object.
+  - 2. Let time be settingsObject's current wall time.
+  - 3. Let ns be the number of nanoseconds from the Unix epoch to time, rounded to the nearest integer.
+  - 4. Return the result of clamping ns between nsMinInstant and nsMaxInstant.
 
 ##### [8.1.6.6 Job-related host hooks](https://html.spec.whatwg.org/multipage/webappapis.html#integration-with-javascript-jobs)
 
@@ -874,26 +905,69 @@ Status: n/a (no JavaScript)
 
 Status: n/a (no JavaScript)
 
+- [ ] [8.1.6.6.1 HostCallJobCallback(callback, V, argumentsList)](https://html.spec.whatwg.org/multipage/webappapis.html#hostcalljobcallback) — 8.1.6.6.1 HostCallJobCallback(callback, V, argumentsList)
+  - 1. Let incumbent settings be callback.[[HostDefined]].[[IncumbentSettings]].
+  - 2. Let script execution context be callback.[[HostDefined]].[[ActiveScriptContext]].
+  - 3. Prepare to run a callback with incumbent settings.
+  - 4. If script execution context is not null, then push script execution context onto the JavaScript execution context stack.
+  - 5. Let result be Call(callback.[[Callback]], V, argumentsList).
+  - 6. If script execution context is not null, then pop script execution context from the JavaScript execution context stack.
+  - 7. Clean up after running a callback with incumbent settings.
+  - 8. Return result.
+
 ###### [8.1.6.6.2 HostEnqueueFinalizationRegistryCleanupJob(finalizationRegistry)](https://html.spec.whatwg.org/multipage/webappapis.html#hostenqueuefinalizationregistrycleanupjob)
 
 Status: n/a (no JavaScript)
 <!-- definitions: javascript-engine-task-source -->
 
+- [ ] [8.1.6.6.2 HostEnqueueFinalizationRegistryCleanupJob(finalizationRegistry)](https://html.spec.whatwg.org/multipage/webappapis.html#hostenqueuefinalizationregistrycleanupjob) — 8.1.6.6.2 HostEnqueueFinalizationRegistryCleanupJob(finalizationRegistry)
+  - 1. Let global be finalizationRegistry.[[Realm]]'s global object.
+  - 2. Queue a global task on the JavaScript engine task source given global to perform the following steps:
+    - 2a. Let entry be finalizationRegistry.[[CleanupCallback]].[[Callback]].[[Realm]]'s environment settings object.
+    - 2b. Prepare to run script with entry.
+    - 2c. Let result be the result of performing CleanupFinalizationRegistry(finalizationRegistry).
+    - 2d. Clean up after running script with entry.
+    - 2e. If result is an abrupt completion, then report an exception given by result.[[Value]] for global.
+
 ###### [8.1.6.6.3 HostEnqueueGenericJob(job, realm)](https://html.spec.whatwg.org/multipage/webappapis.html#hostenqueuegenericjob)
 
 Status: n/a (no JavaScript)
+
+- [ ] [8.1.6.6.3 HostEnqueueGenericJob(job, realm)](https://html.spec.whatwg.org/multipage/webappapis.html#hostenqueuegenericjob) — 8.1.6.6.3 HostEnqueueGenericJob(job, realm)
+  - 1. Let global be realm's global object.
+  - 2. Queue a global task on the JavaScript engine task source given global to perform job().
 
 ###### [8.1.6.6.4 HostEnqueuePromiseJob(job, realm)](https://html.spec.whatwg.org/multipage/webappapis.html#hostenqueuepromisejob)
 
 Status: n/a (no JavaScript)
 
+- [ ] [8.1.6.6.4 HostEnqueuePromiseJob(job, realm)](https://html.spec.whatwg.org/multipage/webappapis.html#hostenqueuepromisejob) — 8.1.6.6.4 HostEnqueuePromiseJob(job, realm)
+  - 1. If realm is not null, then let job settings be the settings object for realm. Otherwise, let job settings be null.
+  - 2. Queue a microtask to perform the following steps:
+    - 2a. If job settings is not null, then prepare to run script with job settings.
+    - 2b. Let result be job().
+    - 2c. If job settings is not null, then clean up after running script with job settings.
+    - 2d. If result is an abrupt completion, then report an exception given by result.[[Value]] for realm's global object.
+
 ###### [8.1.6.6.5 HostEnqueueTimeoutJob(job, realm, milliseconds)](https://html.spec.whatwg.org/multipage/webappapis.html#hostenqueuetimeoutjob)
 
 Status: n/a (no JavaScript)
 
+- [ ] [8.1.6.6.5 HostEnqueueTimeoutJob(job, realm, milliseconds)](https://html.spec.whatwg.org/multipage/webappapis.html#hostenqueuetimeoutjob) — 8.1.6.6.5 HostEnqueueTimeoutJob(job, realm, milliseconds)
+  - 1. Let global be realm's global object.
+  - 2. Let timeoutStep be an algorithm step which queues a global task on the JavaScript engine task source given global to perform job().
+  - 3. Run steps after a timeout given global, "JavaScript", milliseconds, and timeoutStep.
+
 ###### [8.1.6.6.6 HostMakeJobCallback(callable)](https://html.spec.whatwg.org/multipage/webappapis.html#hostmakejobcallback)
 
 Status: n/a (no JavaScript)
+
+- [ ] [8.1.6.6.6 HostMakeJobCallback(callable)](https://html.spec.whatwg.org/multipage/webappapis.html#hostmakejobcallback) — 8.1.6.6.6 HostMakeJobCallback(callable)
+  - 1. Let incumbent settings be the incumbent settings object.
+  - 2. Let active script be the active script.
+  - 3. Let script execution context be null.
+  - 4. If active script is not null, set script execution context to a new JavaScript execution context, with its Function field set to null, its Realm field set to active script's settings object's realm, and its ScriptOrModule set to active script's record.
+  - 5. Return the JobCallback Record { [[Callback]]: callable, [[HostDefined]]: { [[IncumbentSettings]]: incumbent settings, [[ActiveScriptContext]]: script execution context } }.
 
 ##### [8.1.6.7 Module-related host hooks](https://html.spec.whatwg.org/multipage/webappapis.html#integration-with-the-javascript-module-system)
 
@@ -905,13 +979,79 @@ Status: n/a (no JavaScript)
 Status: n/a (no JavaScript)
 <!-- definitions: import-meta-url import-meta-resolve -->
 
+- [ ] [8.1.6.7.1 HostGetImportMetaProperties(moduleRecord)](https://html.spec.whatwg.org/multipage/webappapis.html#hostgetimportmetaproperties) — 8.1.6.7.1 HostGetImportMetaProperties(moduleRecord)
+  - 1. Let moduleScript be moduleRecord.[[HostDefined]].
+  - 2. Assert: moduleScript's base URL is not null, as moduleScript is a JavaScript module script.
+  - 3. Let urlString be moduleScript's base URL, serialized.
+  - 4. Let steps be the following steps, given the argument specifier:
+    - 4a. Set specifier to ? ToString(specifier).
+    - 4b. Let url be the result of resolving a module specifier given moduleScript and specifier.
+    - 4c. Return the serialization of url.
+  - 5. Let resolveFunction be ! CreateBuiltinFunction(steps, 1, "resolve", « »).
+  - 6. Return « Record { [[Key]]: "url", [[Value]]: urlString }, Record { [[Key]]: "resolve", [[Value]]: resolveFunction } ».
+
 ###### [8.1.6.7.2 HostGetSupportedImportAttributes()](https://html.spec.whatwg.org/multipage/webappapis.html#hostgetsupportedimportattributes)
 
 Status: n/a (no JavaScript)
 
+- [ ] [8.1.6.7.2 HostGetSupportedImportAttributes()](https://html.spec.whatwg.org/multipage/webappapis.html#hostgetsupportedimportattributes) — 8.1.6.7.2 HostGetSupportedImportAttributes()
+  - 1. Return « "type" ».
+
 ###### [8.1.6.7.3 HostLoadImportedModule(referrer, moduleRequest, loadState, payload)](https://html.spec.whatwg.org/multipage/webappapis.html#hostloadimportedmodule)
 
 Status: n/a (no JavaScript)
+
+- [ ] [8.1.6.7.3 HostLoadImportedModule(referrer, moduleRequest, loadState, payload)](https://html.spec.whatwg.org/multipage/webappapis.html#hostloadimportedmodule) — 8.1.6.7.3 HostLoadImportedModule(referrer, moduleRequest, loadState, payload)
+  - 1. Let settingsObject be the current settings object.
+  - 2. If settingsObject's global object implements WorkletGlobalScope or ServiceWorkerGlobalScope and loadState is undefined:
+    - 2a. Perform FinishLoadingImportedModule(referrer, moduleRequest, payload, ThrowCompletion(a new TypeError)).
+    - 2b. Return.
+  - 3. Let referencingScript be null.
+  - 4. Let originalFetchOptions be the default script fetch options.
+  - 5. Let fetchReferrer be "client".
+  - 6. If referrer is a Script Record or a Cyclic Module Record:
+    - 6a. Set referencingScript to referrer.[[HostDefined]].
+    - 6b. Set settingsObject to referencingScript's settings object.
+    - 6c. Set fetchReferrer to referencingScript's base URL.
+    - 6d. Set originalFetchOptions to referencingScript's fetch options.
+  - 7. If referrer is a Cyclic Module Record and moduleRequest is equal to the first element of referrer.[[RequestedModules]]:
+    - 7a. For each ModuleRequest record requested of referrer.[[RequestedModules]]:
+      - 7a.i. If requested.[[Attributes]] contains a Record entry such that entry.[[Key]] is not "type":
+        - 7a.i.A. Let error be a new SyntaxError exception.
+        - 7a.i.B. If loadState is not undefined and loadState.[[ErrorToRethrow]] is null, set loadState.[[ErrorToRethrow]] to error.
+        - 7a.i.C. Perform FinishLoadingImportedModule(referrer, moduleRequest, payload, ThrowCompletion(error)).
+        - 7a.i.D. Return.
+      - 7a.ii. Resolve a module specifier given referencingScript and requested.[[Specifier]], catching any exceptions. If they throw an exception, let resolutionError be the thrown exception.
+      - 7a.iii. If the previous step threw an exception:
+        - 7a.iii.A. If loadState is not undefined and loadState.[[ErrorToRethrow]] is null, set loadState.[[ErrorToRethrow]] to resolutionError.
+        - 7a.iii.B. Perform FinishLoadingImportedModule(referrer, moduleRequest, payload, ThrowCompletion(resolutionError)).
+        - 7a.iii.C. Return.
+      - 7a.iv. Let moduleType be the result of running the module type from module request steps given requested.
+      - 7a.v. If the result of running the module type allowed steps given moduleType and settingsObject is false:
+        - 7a.v.A. Let error be a new TypeError exception.
+        - 7a.v.B. If loadState is not undefined and loadState.[[ErrorToRethrow]] is null, set loadState.[[ErrorToRethrow]] to error.
+        - 7a.v.C. Perform FinishLoadingImportedModule(referrer, moduleRequest, payload, ThrowCompletion(error)).
+        - 7a.v.D. Return.
+  - 8. Let url be the result of resolving a module specifier given referencingScript and moduleRequest.[[Specifier]], catching any exceptions. If they throw an exception, let resolutionError be the thrown exception.
+  - 9. If the previous step threw an exception:
+    - 9a. If loadState is not undefined and loadState.[[ErrorToRethrow]] is null, set loadState.[[ErrorToRethrow]] to resolutionError.
+    - 9b. Perform FinishLoadingImportedModule(referrer, moduleRequest, payload, ThrowCompletion(resolutionError)).
+    - 9c. Return.
+  - 10. Let fetchOptions be the result of getting the descendant script fetch options given originalFetchOptions, url, and settingsObject.
+  - 11. Let destination be "script".
+  - 12. Let fetchClient be settingsObject.
+  - 13. If loadState is not undefined:
+    - 13a. Set destination to loadState.[[Destination]].
+    - 13b. Set fetchClient to loadState.[[FetchClient]].
+  - 14. Fetch a single imported module script given url, fetchClient, destination, fetchOptions, settingsObject, fetchReferrer, moduleRequest, and onSingleFetchComplete as defined below. If loadState is not undefined and loadState.[[PerformFetch]] is not null, pass loadState.[[PerformFetch]] along as well. onSingleFetchComplete given moduleScript is the following algorithm:
+    - 14a. Let completion be null.
+    - 14b. If moduleScript is null, then set completion to ThrowCompletion(a new TypeError).
+    - 14c. Otherwise, if moduleScript's parse error is not null:
+      - 14c.i. Let parseError be moduleScript's parse error.
+      - 14c.ii. Set completion to ThrowCompletion(parseError).
+      - 14c.iii. If loadState is not undefined and loadState.[[ErrorToRethrow]] is null, set loadState.[[ErrorToRethrow]] to parseError.
+    - 14d. Otherwise, set completion to NormalCompletion(moduleScript's record).
+    - 14e. Perform FinishLoadingImportedModule(referrer, moduleRequest, payload, completion).
 
 #### [8.1.7 Event loops](https://html.spec.whatwg.org/multipage/webappapis.html#event-loops)
 
@@ -1138,7 +1278,7 @@ Status: reviewed (2026-11-01)
 
 ##### [8.1.8.1 Event handlers](https://html.spec.whatwg.org/multipage/webappapis.html#event-handler-attributes)
 
-Status: reviewed (2026-11-01)
+Status: reviewed (2026-11-29)
 > Event handlers are C++ functions set with `SetOn<Name>()`; content attributes are inert (see `DIFFERENCES.md`).
 <!-- definitions: event-handlers event-handler-value event-handler-listener event-handler-name event-handler-target event-handler-map event-handler-content-attributes event-handler-event-type internal-raw-uncompiled-handler -->
 
@@ -1162,6 +1302,19 @@ Status: reviewed (2026-11-01)
     - 4b. Let eventHandler be handlerMap[name].
     - 4c. Set eventHandler's value to the given value.
     - 4d. Activate an event handler given eventTarget and name.
+
+- [x] [synchronize event handlers](https://html.spec.whatwg.org/multipage/webappapis.html#synchronize-event-handlers) — To synchronize event handlers given an element element, a string name, and a string or null value:
+  - 1. Let eventTarget be the result of determining the target of an event handler given element and name.
+  - 2. If eventTarget is null, then return.
+  - 3. If value is null:
+    - 3a. Deactivate an event handler given eventTarget and name.
+    - 3b. Return.
+  - 4. If the Should element's inline behavior be blocked by Content Security Policy? algorithm returns "Blocked" when executed upon element, "script attribute", and value, then return. [CSP]
+  - 5. Let handlerMap be eventTarget's event handler map.
+  - 6. Let eventHandler be handlerMap[name].
+  - 7. Let location be the script location that triggered the execution of these steps.
+  - 8. Set eventHandler's value to the internal raw uncompiled handler (value, location).
+  - 9. Activate an event handler given eventTarget and name.
 
 - [x] [deactivate an event handler](https://html.spec.whatwg.org/multipage/webappapis.html#deactivate-an-event-handler) — To deactivate an event handler given an EventTarget object eventTarget and a string name that is the name of an event handler, run these steps:
   - 1. Let handlerMap be eventTarget's event handler map.

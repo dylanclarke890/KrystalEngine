@@ -288,7 +288,7 @@ namespace krys::web::css::tests
   {
     auto parseCondition = [](utf8_stringview text) -> Maybe<std::string>
     {
-      InputStream inputStream {CSSOMString(text)};
+      InputStream inputStream {text};
       Tokenizer tokenizer(inputStream);
       std::ignore = tokenizer.PumpTokenizer();
       auto query = mq::MediaQueryParser::ParseCondition(tokenizer.Tokens(), StrictParserContext());

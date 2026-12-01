@@ -44,10 +44,8 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD bool IsClipperFilterMaskerTag(html::TagName tagName) noexcept
+    KRYS_NODISCARD bool IsClipperFilterMaskerTag(TagName tagName) noexcept
     {
-      using html::TagName;
-
       switch (tagName)
       {
         // "container elements": http://www.w3.org/TR/SVG11/intro.html#TermContainerElement
@@ -97,10 +95,8 @@ namespace krys::web
       }
     }
 
-    KRYS_NODISCARD bool IsMarkerTag(html::TagName tagName) noexcept
+    KRYS_NODISCARD bool IsMarkerTag(TagName tagName) noexcept
     {
-      using html::TagName;
-
       switch (tagName)
       {
         case TagName::line:
@@ -117,10 +113,8 @@ namespace krys::web
       }
     }
 
-    KRYS_NODISCARD bool IsFillAndStrokeTag(html::TagName tagName) noexcept
+    KRYS_NODISCARD bool IsFillAndStrokeTag(TagName tagName) noexcept
     {
-      using html::TagName;
-
       switch (tagName)
       {
         case TagName::circle:
@@ -143,10 +137,8 @@ namespace krys::web
       }
     }
 
-    KRYS_NODISCARD bool IsChainableResourceTag(html::TagName tagName) noexcept
+    KRYS_NODISCARD bool IsChainableResourceTag(TagName tagName) noexcept
     {
-      using html::TagName;
-
       switch (tagName)
       {
         case TagName::filter:

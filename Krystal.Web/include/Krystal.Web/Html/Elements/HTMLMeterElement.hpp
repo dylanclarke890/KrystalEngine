@@ -7,7 +7,7 @@ namespace krys::web
 {
   class RenderMeter;
 
-  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#htmlmeterelement
+  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-meter-element
   class HTMLMeterElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLMeterElement);
@@ -24,11 +24,6 @@ namespace krys::web
     WeakPtr<HTMLElement> _valueElement;
 
   public:
-    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept final
-    {
-      return false;
-    }
-
     explicit HTMLMeterElement(Document &document) noexcept;
 
     ~HTMLMeterElement() noexcept override;
@@ -73,9 +68,14 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-meter-optimum
     void Optimum(double value) noexcept;
 
+#pragma endregion
+
     // readonly attribute NodeList labels;
 
-#pragma endregion
+    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept final
+    {
+      return false;
+    }
 
     /// @brief Where the value lies between min and max, from 0 to 1; 0 if max isn't above min.
     KRYS_NODISCARD double ValueRatio() const noexcept;

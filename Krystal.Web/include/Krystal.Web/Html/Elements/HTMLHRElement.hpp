@@ -4,20 +4,15 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#htmlhrelement
+  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#the-hr-element
   class HTMLHRElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLHRElement);
 
   public:
-    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept final
-    {
-      return HasChildNodes() && HTMLElement::CanContainRangeEndPoint();
-    }
-
     HTMLHRElement(Document &document) noexcept;
 
-#pragma region HTMLHRElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLHRElement-partial
+#pragma region HTMLHRElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLHRElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-hr-align
     KRYS_NODISCARD DOMString Align() const noexcept;
@@ -50,6 +45,11 @@ namespace krys::web
     void Width(DOMString value) noexcept;
 
 #pragma endregion
+
+    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept final
+    {
+      return HasChildNodes() && HTMLElement::CanContainRangeEndPoint();
+    }
 
   protected:
     KRYS_NODISCARD bool

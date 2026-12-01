@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Dom/Traversal/NodeIterator.hpp"
-#include "Krystal.Web/Dom/Algorithms/IteratorAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Dom/Traversal/IteratorAlgorithms.hpp"
 
 namespace krys::web
 {
@@ -17,6 +17,8 @@ namespace krys::web
     std::erase(Root().NodeDocument().NodeIterators(), this);
   }
 
+#pragma region NodeIterator
+
   ExceptionOr<RefPtr<Node>> NodeIterator::NextNode() noexcept
   {
     return dom::IteratorAlgorithms::Traverse(*this, dom::TraversalNextOrPrev::Next);
@@ -26,4 +28,6 @@ namespace krys::web
   {
     return dom::IteratorAlgorithms::Traverse(*this, dom::TraversalNextOrPrev::Previous);
   }
+
+#pragma endregion
 }

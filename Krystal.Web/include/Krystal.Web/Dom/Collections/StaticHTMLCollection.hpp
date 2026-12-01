@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
-#include "Krystal.Web/Dom/Internals/SmallNodeList.hpp"
+#include "Krystal.Web/Dom/Types/SmallNodeList.hpp"
 
 namespace krys::web
 {
@@ -18,6 +18,9 @@ namespace krys::web
     explicit StaticHTMLCollection(dom::SmallElementList &&elements) noexcept;
 
 #pragma region HTMLCollection - https://dom.spec.whatwg.org/#htmlcollection
+
+    /// @see https://dom.spec.whatwg.org/#dom-htmlcollection-length
+    KRYS_NODISCARD size_t Length() const noexcept override;
 
     /// @see https://dom.spec.whatwg.org/#dom-htmlcollection-item
     KRYS_NODISCARD RefPtr<Element> Item(size_t index) noexcept override;
@@ -42,9 +45,6 @@ namespace krys::web
 
     /// @see https://dom.spec.whatwg.org/#dom-htmlcollection-nameditem-key
     KRYS_NODISCARD RefPtr<const Element> operator[](DOMStringView name) const noexcept override;
-
-    /// @see https://dom.spec.whatwg.org/#dom-htmlcollection-length
-    KRYS_NODISCARD size_t Length() const noexcept override;
 
 #pragma endregion
 

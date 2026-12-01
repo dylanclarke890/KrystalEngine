@@ -25,7 +25,7 @@ namespace krys::web::css::tests
     /// @brief Runs ConsumeType on `css` and returns the result and the remaining tokens' serialisation.
     Pair<Maybe<CustomPropertySyntax>, CSSOMString> ConsumeType(utf8_stringview css)
     {
-      InputStream input {CSSOMString(css)};
+      InputStream input {css};
       Tokenizer tokenizer {input};
       tokenizer.PumpTokenizer();
       auto tokens = tokenizer.Tokens();

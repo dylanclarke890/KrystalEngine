@@ -1,10 +1,10 @@
 ﻿# HTML review checklist: 2.4 URLs
 
-Generated from <https://html.spec.whatwg.org/> on 2026-10-31 by `Krystal.Web/tools/spec_checklist.py`: 27 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html urls-and-fetching` reports where each algorithm is implemented and tested.
+Generated from <https://html.spec.whatwg.org/> (https://html.spec.whatwg.org/commit-snapshots/30f7046075a1c19999caef3a52388f64d96acad7/) on 2026-11-29 by `Krystal.Web/tools/spec_checklist.py`: 27 algorithms. Regenerating keeps each section's status line and the `>` notes under it, and each algorithm's checkbox and the `>` notes under it. `python Krystal.Web/tools/spec_status.py html urls-and-fetching` reports where each algorithm is implemented and tested.
 
 Reviewing a section: find each algorithm's implementation (its `@see` link), label its steps as below (`// 1.`, `// 1a.`, `// 1a.i.` with the step's text), fix or record divergences (a step left out on purpose as `// 3. (Skipped: <reason>.)` with a `DIFFERENCES.md` entry, a bug as a `// FIXME:`, a `[!shouldfail]` test and a `KNOWN-ISSUES.md` entry), tag the tests that cover it (`[html:<anchor>]`), tick it, and set the section's status. A section without algorithms still has definitions and requirements to check against the code: note where they live in `>` lines under its status, and tag their tests with the definition's or the section's anchor.
 
-Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
+Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and `outdated (<status>)` for a section whose algorithms changed in the specification since: regenerating unticks a changed algorithm with a `> changed since` note, and notes one that's gone with `> removed since`, for the section to be reviewed again. An algorithm is ticked once it's reviewed; one that doesn't apply is ticked with a `> n/a: <reason>` note. `python Krystal.Web/tools/spec_status.py html --tick <section anchor>` ticks a section's algorithms and sets its status.
 
 ### [2.4 URLs](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#urls)
 
@@ -102,6 +102,13 @@ Status: n/a (later: remote pages, with responses, CORS and requests)
   - 4. If corsAttributeState is Anonymous, set credentialsMode to "same-origin".
   - 5. Return a new request whose URL is url, destination is destination, mode is mode, credentials mode is credentialsMode, and whose use-URL-credentials flag is set.
 
+- [ ] [match integrity metadata](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#match-integrity-metadata) — To match integrity metadata, given a string consumerIntegrityMetadata and a string existingIntegrityMetadata:
+  - 1. Let parsedConsumerIntegrityMetadata be the result of parsing consumerIntegrityMetadata.
+  - 2. Let parsedExistingIntegrityMetadata be the result of parsing existingIntegrityMetadata.
+  - 3. If parsedConsumerIntegrityMetadata is no metadata, then return true.
+  - 4. If parsedConsumerIntegrityMetadata is equal to parsedExistingIntegrityMetadata, then return true.
+  - 5. Return false.
+
 #### [2.5.2 Determining the type of a resource](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#content-type-sniffing)
 
 Status: reviewed (2026-11-01)
@@ -130,9 +137,9 @@ Status: reviewed (2026-11-01)
 - [x] [No CORS](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#attr-crossorigin-none) — The attribute's missing value default is the No CORS state, and its invalid value default and empty value default are both the Anonymous state.
 
 - [x] [CORS settings attribute credentials mode](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#cors-settings-attribute-credentials-mode) — For more modern features, where the request's mode is always "cors", certain CORS settings attributes have been repurposed to have a slightly different meaning, wherein they only impact the request's credentials mode. To perform this translation, we define the CORS settings attribute credentials mo…
+  > n/a: later, with remote pages.
   - • No CORS / Anonymous: "same-origin"
   - • Use Credentials: "include"
-  > n/a: later, with remote pages.
 
 #### [2.5.5 Referrer policy attributes](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#referrer-policy-attributes)
 
@@ -146,12 +153,6 @@ Status: n/a (no Content Security Policy)
 <!-- definitions: attr-nonce cryptographicnonce -->
 
 - [x] [HTMLOrSVGOrMathMLElement.nonce](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#dom-noncedelement-nonce) — The nonce IDL attribute must, on getting, return the value of this element's [[CryptographicNonce]]; and on setting, set this element's [[CryptographicNonce]] to the given value.
-
-- [x] [The following attribute change steps are used for the nonce content attribute](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#dom-noncedelement-nonce) — The following attribute change steps are used for the nonce content attribute:
-  - 1. If element does not include HTMLOrSVGOrMathMLElement, then return.
-  - 2. If localName is not nonce or namespace is not null, then return.
-  - 3. If value is null, then set element's [[CryptographicNonce]] to the empty string.
-  - 4. Otherwise, set element's [[CryptographicNonce]] to value.
 
 - [x] [Whenever an element including HTMLOrSVGOrMathMLElement becomes browsing-context…](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#dom-noncedelement-nonce) — Whenever an element including HTMLOrSVGOrMathMLElement becomes browsing-context connected, the user agent must execute the following steps on the element:
   - 1. Let CSP list be element's shadow-including root's policy container's CSP list.

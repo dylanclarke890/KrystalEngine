@@ -4,7 +4,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/semantics.html#htmlhtmlelement
+  /// @see https://html.spec.whatwg.org/multipage/semantics.html#the-html-element
   class HTMLHtmlElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLHtmlElement);
@@ -12,7 +12,7 @@ namespace krys::web
   public:
     HTMLHtmlElement(Document &document) noexcept;
 
-#pragma region HTMLHtmlElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLHtmlElement-partial
+#pragma region HTMLHtmlElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLHtmlElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-html-version
     KRYS_NODISCARD DOMString Version() const noexcept;

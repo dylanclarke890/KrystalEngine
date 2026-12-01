@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLDataListElement.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
 #include "Krystal.Web/Dom/Internals/IdTargetObserverRegistry.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
 
 namespace krys::web
@@ -10,6 +10,8 @@ namespace krys::web
       : HTMLElement(document, html::HTMLElementInterface::DataList)
   {
   }
+
+#pragma region HTMLDataListElement
 
   Ref<HTMLCollection> HTMLDataListElement::Options() noexcept
   {
@@ -24,6 +26,8 @@ namespace krys::web
     _options = CreateWeakPtr<HTMLCollection>(options.get());
     return options;
   }
+
+#pragma endregion
 
   List<Ref<HTMLOptionElement>> HTMLDataListElement::Suggestions() const noexcept
   {

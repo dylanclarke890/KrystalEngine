@@ -3,9 +3,9 @@
 #include "Krystal.Image/ImageDecoder.hpp"
 #include "Krystal.Web/Css/Parser/SizesAttributeParser.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryEvaluator.hpp"
-#include "Krystal.Web/Dom/Algorithms/Iterators/SubtreeRanges.hpp"
-#include "Krystal.Web/Dom/Algorithms/TreeQueries.hpp"
+#include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Html/Attributes/EnumeratedAttributes.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
@@ -14,9 +14,8 @@
 #include "Krystal.Web/Html/Elements/HTMLPictureElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSourceElement.hpp"
 #include "Krystal.Web/Html/Images/HTMLImageLoader.hpp"
-#include "Krystal.Web/Html/Internals/PresentationalHints.hpp"
-#include "Krystal.Web/Html/MicroParsers/Numbers.hpp"
-#include "Krystal.Web/Html/Parser/SrcsetParser.hpp"
+#include "Krystal.Web/Html/Images/SrcsetParser.hpp"
+#include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
@@ -69,41 +68,6 @@ namespace krys::web
     SetForm(nullptr);
   }
 
-  bool HTMLImageElement::CanStartSelection() const noexcept
-  {
-    if (ShadowRoot())
-    {
-      return HTMLElement::CanStartSelection();
-    }
-    return false;
-  }
-
-  void HTMLImageElement::ResetFormOwner() noexcept
-  {
-    SetForm(HTMLFormElement::FindClosestFormAncestor(*this));
-  }
-
-  void HTMLImageElement::SetFormInternal(HTMLFormElement *newForm) noexcept
-  {
-    if (auto *form = Form())
-    {
-      form->UnregisterImageElement(*this);
-    }
-    html::FormAssociatedElement::SetFormInternal(newForm);
-    if (newForm)
-    {
-      newForm->RegisterImageElement(*this);
-    }
-  }
-
-  void HTMLImageElement::FormOwnerRemovedFromTree(const Node &formRoot) noexcept
-  {
-    if (&dom::TreeQueries::Root(*this) != &formRoot)
-    {
-      SetForm(nullptr);
-    }
-  }
-
 #pragma region HTMLImageElement
 
   DOMString HTMLImageElement::Alt() const noexcept
@@ -116,24 +80,24 @@ namespace krys::web
     html::Reflect<DOMString>(*this, u8"alt", krys::move(value));
   }
 
-  dom::USVString HTMLImageElement::Src() const noexcept
+  USVString HTMLImageElement::Src() const noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"src");
+    return html::ReflectUrl<USVString>(*this, u8"src");
   }
 
-  void HTMLImageElement::Src(dom::USVString value) noexcept
+  void HTMLImageElement::Src(USVString value) noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"src", krys::move(value));
+    return html::ReflectUrl<USVString>(*this, u8"src", krys::move(value));
   }
 
-  dom::USVString HTMLImageElement::SrcSet() const noexcept
+  USVString HTMLImageElement::SrcSet() const noexcept
   {
-    return html::Reflect<dom::USVString>(*this, u8"srcset");
+    return html::Reflect<USVString>(*this, u8"srcset");
   }
 
-  void HTMLImageElement::SrcSet(dom::USVString value) noexcept
+  void HTMLImageElement::SrcSet(USVString value) noexcept
   {
-    return html::Reflect<dom::USVString>(*this, u8"srcset", krys::move(value));
+    return html::Reflect<USVString>(*this, u8"srcset", krys::move(value));
   }
 
   DOMString HTMLImageElement::Sizes() const noexcept
@@ -156,53 +120,6 @@ namespace krys::web
     html::Reflect<Maybe<DOMString>>(*this, u8"crossorigin", krys::move(value));
   }
 
-  HTMLMapElement *HTMLImageElement::AssociatedMapElement() const noexcept
-  {
-    // The rules for parsing a hash-name reference to a map element, given the image:
-    // https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#rules-for-parsing-a-hash-name-reference
-    auto usemap = GetAttribute(u8"usemap");
-    if (!usemap)
-    {
-      return nullptr;
-    }
-
-    // 1. If the string being parsed does not contain a U+0023 NUMBER SIGN character, or if the first such
-    //    character in the string is the last character in the string, then return null.
-    DOMStringView value = *usemap;
-    auto numberSign = value.find(u8'#');
-    if (numberSign == DOMStringView::npos || numberSign == value.size() - 1)
-    {
-      return nullptr;
-    }
-
-    // 2. Let s be the string from the character immediately after the first U+0023 NUMBER SIGN character in
-    //    the string being parsed up to the end of that string.
-    auto name = value.substr(numberSign + 1);
-
-    // 3. Return the first element of type type in scope's tree, in tree order, that has an id or name
-    //    attribute whose value is s, or null if there is no such element.
-    // The tree scope maps them; a tree outside one has to look.
-    if (IsConnected() || IsInShadowTree())
-    {
-      return TreeScope().FirstImageMap(name);
-    }
-
-    auto &root = dom::TreeQueries::Root(const_cast<HTMLImageElement &>(*this));
-    for (auto &node : dom::DescendantRange(root))
-    {
-      auto *map = DynamicDowncast<HTMLMapElement>(node);
-      if (!map)
-      {
-        continue;
-      }
-      if (map->Id() == name || map->Name() == name)
-      {
-        return map;
-      }
-    }
-    return nullptr;
-  }
-
   DOMString HTMLImageElement::UseMap() const noexcept
   {
     return html::Reflect<DOMString>(*this, u8"usemap").value_or(u8"");
@@ -221,27 +138,6 @@ namespace krys::web
   void HTMLImageElement::IsMap(bool value) noexcept
   {
     html::Reflect<bool>(*this, u8"ismap", krys::move(value));
-  }
-
-  bool HTMLImageElement::IsServerMap() const noexcept
-  {
-    if (!HasAttribute(u8"ismap"))
-    {
-      return false;
-    }
-
-    auto usemap = GetAttribute(u8"usemap");
-    if (!usemap)
-    {
-      return true;
-    }
-    // A usemap of the form #name refers to a map in the document.
-    if (usemap->starts_with(u8'#'))
-    {
-      return false;
-    }
-
-    return NodeDocument().CompleteUrl(*usemap).IsEmpty();
   }
 
   bool HTMLImageElement::Controls() const noexcept
@@ -362,10 +258,10 @@ namespace krys::web
     return _imageLoader->ImageComplete();
   }
 
-  dom::USVString HTMLImageElement::CurrentSrc() const noexcept
+  USVString HTMLImageElement::CurrentSrc() const noexcept
   {
     // The currentSrc IDL attribute must return the img element's current request's current URL.
-    return dom::USVString(CurrentUrl().String());
+    return USVString(CurrentUrl().String());
   }
 
   DOMString HTMLImageElement::ReferrerPolicy() const noexcept
@@ -386,20 +282,6 @@ namespace krys::web
   void HTMLImageElement::Decoding(DOMString value) noexcept
   {
     html::Reflect<DOMString>(*this, u8"decoding", krys::move(value));
-  }
-
-  DecodingMode HTMLImageElement::GetDecodingMode() const noexcept
-  {
-    auto decoding = Decoding();
-    if (decoding == u8"sync")
-    {
-      return DecodingMode::Synchronous;
-    }
-    if (decoding == u8"async")
-    {
-      return DecodingMode::Asynchronous;
-    }
-    return DecodingMode::Auto;
   }
 
   DOMString HTMLImageElement::Loading() const noexcept
@@ -429,7 +311,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLImageElement Obsolete members
+#pragma region HTMLImageElement (Obsolete methods)
 
   DOMString HTMLImageElement::Name() const noexcept
   {
@@ -441,14 +323,14 @@ namespace krys::web
     html::Reflect<DOMString>(*this, u8"name", krys::move(value));
   }
 
-  dom::USVString HTMLImageElement::LowSrc() const noexcept
+  USVString HTMLImageElement::LowSrc() const noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"lowsrc");
+    return html::ReflectUrl<USVString>(*this, u8"lowsrc");
   }
 
-  void HTMLImageElement::LowSrc(dom::USVString value) noexcept
+  void HTMLImageElement::LowSrc(USVString value) noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"lowsrc", krys::move(value));
+    return html::ReflectUrl<USVString>(*this, u8"lowsrc", krys::move(value));
   }
 
   DOMString HTMLImageElement::Align() const noexcept
@@ -481,14 +363,14 @@ namespace krys::web
     html::Reflect<uint32>(*this, u8"vspace", krys::move(value));
   }
 
-  dom::USVString HTMLImageElement::LongDesc() const noexcept
+  USVString HTMLImageElement::LongDesc() const noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"longdesc");
+    return html::ReflectUrl<USVString>(*this, u8"longdesc");
   }
 
-  void HTMLImageElement::LongDesc(dom::USVString value) noexcept
+  void HTMLImageElement::LongDesc(USVString value) noexcept
   {
-    return html::ReflectUrl<dom::USVString>(*this, u8"longdesc", krys::move(value));
+    return html::ReflectUrl<USVString>(*this, u8"longdesc", krys::move(value));
   }
 
   DOMString HTMLImageElement::Border() const noexcept
@@ -503,20 +385,100 @@ namespace krys::web
 
 #pragma endregion
 
+  bool HTMLImageElement::CanStartSelection() const noexcept
+  {
+    if (ShadowRoot())
+    {
+      return HTMLElement::CanStartSelection();
+    }
+    return false;
+  }
+
+  HTMLMapElement *HTMLImageElement::AssociatedMapElement() const noexcept
+  {
+    // The rules for parsing a hash-name reference to a map element, given the image:
+    // https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#rules-for-parsing-a-hash-name-reference
+    auto usemap = GetAttribute(u8"usemap");
+    if (!usemap)
+    {
+      return nullptr;
+    }
+
+    // 1. If the string being parsed does not contain a U+0023 NUMBER SIGN character, or if the first such
+    //    character in the string is the last character in the string, then return null.
+    DOMStringView value = *usemap;
+    auto numberSign = value.find(u8'#');
+    if (numberSign == DOMStringView::npos || numberSign == value.size() - 1)
+    {
+      return nullptr;
+    }
+
+    // 2. Let s be the string from the character immediately after the first U+0023 NUMBER SIGN character in
+    //    the string being parsed up to the end of that string.
+    auto name = value.substr(numberSign + 1);
+
+    // 3. Return the first element of type type in scope's tree, in tree order, that has an id or name
+    //    attribute whose value is s, or null if there is no such element.
+    // The tree scope maps them; a tree outside one has to look.
+    if (IsConnected() || IsInShadowTree())
+    {
+      return TreeScope().FirstImageMap(name);
+    }
+
+    auto &root = dom::TreeQueries::Root(const_cast<HTMLImageElement &>(*this));
+    for (auto &node : dom::DescendantRange(root))
+    {
+      auto *map = DynamicDowncast<HTMLMapElement>(node);
+      if (!map)
+      {
+        continue;
+      }
+      if (map->Id() == name || map->Name() == name)
+      {
+        return map;
+      }
+    }
+    return nullptr;
+  }
+
+  bool HTMLImageElement::IsServerMap() const noexcept
+  {
+    if (!HasAttribute(u8"ismap"))
+    {
+      return false;
+    }
+
+    auto usemap = GetAttribute(u8"usemap");
+    if (!usemap)
+    {
+      return true;
+    }
+    // A usemap of the form #name refers to a map in the document.
+    if (usemap->starts_with(u8'#'))
+    {
+      return false;
+    }
+
+    return NodeDocument().CompleteUrl(*usemap).IsEmpty();
+  }
+
+  DecodingMode HTMLImageElement::GetDecodingMode() const noexcept
+  {
+    auto decoding = Decoding();
+    if (decoding == u8"sync")
+    {
+      return DecodingMode::Synchronous;
+    }
+    if (decoding == u8"async")
+    {
+      return DecodingMode::Asynchronous;
+    }
+    return DecodingMode::Auto;
+  }
+
   bool HTMLImageElement::IsReplaced(const RenderStyle *style) const noexcept
   {
     return !style || !style->HasContent();
-  }
-
-#pragma region Loading
-
-  Maybe<DOMString> HTMLImageElement::ImageSourceUrl() const noexcept
-  {
-    if (_bestFitImageUrl.empty())
-    {
-      return GetAttribute(u8"src");
-    }
-    return _bestFitImageUrl;
   }
 
   Maybe<DOMString> HTMLImageElement::AltText() const noexcept
@@ -577,6 +539,15 @@ namespace krys::web
     return attributeValue && infra::StringAlgorithms::ASCIICaseInsensitiveMatch(*attributeValue, u8"lazy");
   }
 
+  Maybe<DOMString> HTMLImageElement::ImageSourceUrl() const noexcept
+  {
+    if (_bestFitImageUrl.empty())
+    {
+      return GetAttribute(u8"src");
+    }
+    return _bestFitImageUrl;
+  }
+
   HTMLPictureElement *HTMLImageElement::PictureElement() const noexcept
   {
     return _pictureElement.get();
@@ -613,6 +584,39 @@ namespace krys::web
     return HasAttribute(u8"srcset") || PictureElement();
   }
 
+  RenderPtr<RenderElement> HTMLImageElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  {
+    if (style.HasContent())
+    {
+      return RenderElement::CreateFor(*this, krys::move(style));
+    }
+
+    return CreateRenderer<RenderImage>(RenderObject::Type::Image, *this, krys::move(style), nullptr,
+                                       _imageDevicePixelRatio);
+  }
+
+  void HTMLImageElement::DidAttachRenderers() noexcept
+  {
+    auto *renderImage = DynamicDowncast<RenderImage>(Renderer());
+    if (!renderImage)
+    {
+      return;
+    }
+
+    auto &renderImageResource = renderImage->ImageResource();
+    if (renderImageResource.GetCachedImage())
+    {
+      return;
+    }
+    renderImageResource.SetCachedImage(CachedResourceHandle<CachedImage>(_imageLoader->Image()));
+
+    // Without an image (no src), the renderer is sized for the alt text.
+    if (!_imageLoader->Image() && !renderImageResource.GetCachedImage())
+    {
+      (void)renderImage->SetImageSizeForAltText();
+    }
+  }
+
   float HTMLImageElement::EffectiveImageDevicePixelRatio() const noexcept
   {
     if (!_imageLoader->Image())
@@ -644,12 +648,16 @@ namespace krys::web
     }
   }
 
-  // Steps 3 and 5b to 5l of updating the source set, for the picture's source elements:
+  // Steps 3, 4 and 5b to 5o of updating the source set, for the picture's source elements:
   // https://html.spec.whatwg.org/multipage/images.html#update-the-source-set
   html::ImageCandidate HTMLImageElement::BestFitSourceFromPictureElement() noexcept
   {
-    // 3. If el is an img element whose parent node is a picture element, then replace the contents of
-    //    elements with el's parent node's child elements, retaining relative order.
+    // 3. Let img be el if el is an img element, otherwise null.
+    // 4. If img is not null:
+    // 4a. Set img's dimension attribute source to img.
+    // (SelectImageSource clears the source element when no source is chosen.)
+    // 4b. If img's parent node is a picture element, then replace the contents of elements with img's parent
+    //     node's child elements, retaining relative order.
     auto *picture = PictureElement();
     if (!picture)
     {
@@ -658,7 +666,7 @@ namespace krys::web
 
     html::ImageCandidate candidate;
 
-    // 5. For each child in elements:
+    // 5. For each child of elements:
     // 5a. If child is el: (SelectImageSource, with the img's own attributes.)
     for (auto *child = picture->FirstChild(); child && child != this; child = child->NextSibling())
     {
@@ -678,7 +686,7 @@ namespace krys::web
         continue;
       }
 
-      // 5h. If child has a type attribute, and its value is an unknown or unsupported MIME type, continue to
+      // 5k. If child has a type attribute, and its value is an unknown or unsupported MIME type, continue to
       //     the next child.
       if (auto typeAttribute = source->GetAttribute(u8"type"))
       {
@@ -705,21 +713,29 @@ namespace krys::web
         continue;
       }
 
-      // 5g. Parse child's sizes attribute with img, and let source set's source size be the returned value.
-      css::SizesAttributeParser sizesParser(source->GetAttribute(u8"sizes").value_or(DOMString()), document);
+      // 5g. Let childSizes be null.
+      // 5h. If child has a sizes attribute, then set childSizes to that attribute's value.
+      // 5i. Otherwise, if img has a sizes attribute, then set childSizes to that attribute's value.
+      auto childSizes = source->GetAttribute(u8"sizes");
+      if (!childSizes)
+      {
+        childSizes = GetAttribute(u8"sizes");
+      }
+
+      // 5j. Set source set's source size to the result of parsing childSizes with img.
+      css::SizesAttributeParser sizesParser(childSizes.value_or(DOMString()), document);
       auto sourceSize = sizesParser.Length();
 
       // 5d. Parse child's srcset attribute and let source set be the returned source set.
-      // 5j. Normalize the source densities of source set.
+      // 5m. Normalize the source densities of source set.
       // (And select an image from it.)
       candidate = html::BestFitSourceForImageAttributes(document.DeviceScaleFactor(), null,
                                                         DOMStringView(*srcset), sourceSize);
 
-      // 5i. If child has width or height attributes, set el's dimension attribute source to child. Otherwise,
-      //     set el's dimension attribute source to el.
+      // 5l. If child has width or height attributes, set el's dimension attribute source to child.
       // (The source element is the dimension attribute source when it has them.)
-      // 5k. Set el's source set to source set.
-      // 5l. Return.
+      // 5n. Set el's source set to source set.
+      // 5o. Return.
       if (!candidate.IsEmpty())
       {
         SetSourceElement(source);
@@ -762,8 +778,8 @@ namespace krys::web
           DOMStringView(*srcsetAttribute), sourceSize);
       }
     }
-    // 2. If el's source set is empty, return null as the URL and undefined as the pixel density.
-    // 3. Return the result of selecting an image from el's source set.
+    // 2. Return the result of selecting an image source from a source set given el's source set and el's node
+    //    document.
     SetBestFitUrlAndDPRFromImageCandidate(candidate);
 
     // Then update the image data.
@@ -816,6 +832,14 @@ namespace krys::web
       {
         LoadDeferredImage();
       }
+    }
+  }
+
+  void HTMLImageElement::FormOwnerRemovedFromTree(const Node &formRoot) noexcept
+  {
+    if (&dom::TreeQueries::Root(*this) != &formRoot)
+    {
+      SetForm(nullptr);
     }
   }
 
@@ -890,43 +914,6 @@ namespace krys::web
     }
   }
 
-  RenderPtr<RenderElement> HTMLImageElement::CreateElementRenderer(RenderStyle &&style) noexcept
-  {
-    if (style.HasContent())
-    {
-      return RenderElement::CreateFor(*this, krys::move(style));
-    }
-
-    return CreateRenderer<RenderImage>(RenderObject::Type::Image, *this, krys::move(style), nullptr,
-                                       _imageDevicePixelRatio);
-  }
-
-  void HTMLImageElement::DidAttachRenderers() noexcept
-  {
-    auto *renderImage = DynamicDowncast<RenderImage>(Renderer());
-    if (!renderImage)
-    {
-      return;
-    }
-
-    auto &renderImageResource = renderImage->ImageResource();
-    if (renderImageResource.GetCachedImage())
-    {
-      return;
-    }
-    renderImageResource.SetCachedImage(CachedResourceHandle<CachedImage>(_imageLoader->Image()));
-
-    // Without an image (no src), the renderer is sized for the alt text.
-    if (!_imageLoader->Image() && !renderImageResource.GetCachedImage())
-    {
-      (void)renderImage->SetImageSizeForAltText();
-    }
-  }
-
-#pragma endregion
-
-#pragma region Presentational hints
-
   bool HTMLImageElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                             const DOMStringAtom &namespaceURI) const noexcept
   {
@@ -944,7 +931,6 @@ namespace krys::web
                                                                 DOMStringView value,
                                                                 css::MutableStyleProperties &style) noexcept
   {
-    using namespace html::presentational_hints;
     if (namespaceURI != null)
     {
       HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -986,7 +972,7 @@ namespace krys::web
     }
     if (localName == u8"valign")
     {
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, ToCSSOMString(value));
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, value);
       return;
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
@@ -1036,5 +1022,21 @@ namespace krys::web
     }
   }
 
-#pragma endregion
+  void HTMLImageElement::ResetFormOwner() noexcept
+  {
+    SetForm(HTMLFormElement::FindClosestFormAncestor(*this));
+  }
+
+  void HTMLImageElement::SetFormInternal(HTMLFormElement *newForm) noexcept
+  {
+    if (auto *form = Form())
+    {
+      form->UnregisterImageElement(*this);
+    }
+    html::FormAssociatedElement::SetFormInternal(newForm);
+    if (newForm)
+    {
+      newForm->RegisterImageElement(*this);
+    }
+  }
 }

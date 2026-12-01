@@ -31,7 +31,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
-#include "Krystal.Web/Html/Types/TagName.hpp"
+#include "Krystal.Web/Infra/TagName.hpp"
 #include <utility>
 
 namespace krys::web::style
@@ -59,7 +59,7 @@ namespace krys::web
     KRYS_NON_COPY_MOVABLE(ReferencedSVGResources);
 
   public:
-    using SVGQualifiedNames = List<html::TagName>;
+    using SVGQualifiedNames = List<TagName>;
     using SVGElementIdentifierAndTagPairs = List<std::pair<DOMStringAtom, SVGQualifiedNames>>;
 
   private:
@@ -88,7 +88,7 @@ namespace krys::web
 
   private:
     KRYS_NODISCARD static RefPtr<SVGElement>
-      ElementForResourceID(DocumentOrShadowRoot &, const DOMStringAtom &resourceID, html::TagName) noexcept;
+      ElementForResourceID(DocumentOrShadowRoot &, const DOMStringAtom &resourceID, TagName) noexcept;
 
     KRYS_NODISCARD static RefPtr<SVGElement> ElementForResourceIDs(DocumentOrShadowRoot &,
                                                                    const DOMStringAtom &resourceID,

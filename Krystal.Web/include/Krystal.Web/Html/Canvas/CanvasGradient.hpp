@@ -41,7 +41,7 @@ namespace krys::web
 namespace krys::web::html
 {
   /// @brief A gradient a 2D context fills or strokes with.
-  /// @see https://html.spec.whatwg.org/multipage/canvas.html#canvasgradient
+  /// @see https://html.spec.whatwg.org/multipage/canvas.html#2dcontext
   class CanvasGradient : public RefCounted<CanvasGradient>
   {
   private:
@@ -58,6 +58,13 @@ namespace krys::web::html
 
     ~CanvasGradient() noexcept;
 
+#pragma region CanvasGradient - https://html.spec.whatwg.org/multipage/canvas.html#canvasgradient
+
+    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-canvasgradient-addcolorstop
+    ExceptionOr<void> AddColorStop(double value, DOMStringView color) noexcept;
+
+#pragma endregion
+
     KRYS_NODISCARD Gradient &GetGradient() noexcept
     {
       return *_gradient;
@@ -67,9 +74,6 @@ namespace krys::web::html
     {
       return *_gradient;
     }
-
-    /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-canvasgradient-addcolorstop
-    ExceptionOr<void> AddColorStop(double value, DOMStringView color) noexcept;
 
   private:
     CanvasGradient(const PointF &p0, const PointF &p1) noexcept;

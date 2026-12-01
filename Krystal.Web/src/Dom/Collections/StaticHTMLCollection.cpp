@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Dom/Collections/StaticHTMLCollection.hpp"
-#include "Krystal.Web/Dom/Algorithms/ElementAlgorithms.hpp"
+#include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
@@ -11,7 +11,12 @@ namespace krys::web
   {
   }
 
-#pragma region HTMLCollection - https://dom.spec.whatwg.org/#htmlcollection
+#pragma region HTMLCollection
+
+  size_t StaticHTMLCollection::Length() const noexcept
+  {
+    return _elements.size();
+  }
 
   RefPtr<Element> StaticHTMLCollection::Item(size_t index) noexcept
   {
@@ -79,11 +84,6 @@ namespace krys::web
   RefPtr<const Element> StaticHTMLCollection::operator[](DOMStringView name) const noexcept
   {
     return NamedItem(name);
-  }
-
-  size_t StaticHTMLCollection::Length() const noexcept
-  {
-    return _elements.size();
   }
 
 #pragma endregion

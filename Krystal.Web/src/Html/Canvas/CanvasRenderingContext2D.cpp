@@ -38,6 +38,7 @@
 #include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Html/Canvas/Path2D.hpp"
@@ -71,88 +72,16 @@ namespace krys::web::html
 
   CanvasRenderingContext2D::~CanvasRenderingContext2D() noexcept = default;
 
+#pragma region CanvasRenderingContext2D
+
   HTMLCanvasElement &CanvasRenderingContext2D::Canvas() const noexcept
   {
     return Downcast<HTMLCanvasElement>(GetCanvasBase());
   }
 
-  Maybe<style::Filter>
-    CanvasRenderingContext2D::SetFilterStringWithoutUpdatingStyle(DOMStringView filterString) noexcept
-  {
-    auto &canvas = Canvas();
-    auto &document = canvas.NodeDocument();
-    document.UpdateStyleIfNeeded();
+#pragma endregion
 
-    const auto *style = canvas.ComputedStyle();
-    if (!style)
-    {
-      return null;
-    }
-
-    auto parserContext = css::ParserContext(css::StrictToParserMode(!UsesCSSCompatibilityParseMode()));
-    return css::parse_property::ParseFilterValueListOrNoneRaw(CSSOMString(filterString), parserContext,
-                                                              document, const_cast<RenderStyle &>(*style));
-  }
-
-  RefPtr<Filter> CanvasRenderingContext2D::CreateFilter(const RectF &bounds) const noexcept
-  {
-    if (bounds.IsEmpty())
-    {
-      return nullptr;
-    }
-
-    auto *context = EffectiveDrawingContext();
-    if (!context)
-    {
-      return nullptr;
-    }
-
-    auto *renderer = Canvas().Renderer();
-    if (!renderer)
-    {
-      return nullptr;
-    }
-
-    auto *frame = Canvas().NodeDocument().Frame();
-    if (!frame)
-    {
-      return nullptr;
-    }
-
-    auto outsets = CalculateFilterOutsets(bounds);
-    auto filterRegion = bounds + ToFloatBoxExtent(outsets);
-
-    auto preferredFilterRenderingModes = frame->PreferredFilterRenderingModes(*context);
-    auto filter = CSSFilterRenderer::Create(*renderer, GetState().Filter,
-                                            {
-                                              .ReferenceBox = bounds,
-                                              .FilterRegion = filterRegion,
-                                              .Scale = {1, 1},
-                                            },
-                                            preferredFilterRenderingModes, *context);
-    if (!filter)
-    {
-      return nullptr;
-    }
-
-    return filter;
-  }
-
-  IntOutsets CanvasRenderingContext2D::CalculateFilterOutsets(const RectF &bounds) const noexcept
-  {
-    if (GetState().Filter.IsNone())
-    {
-      return {};
-    }
-
-    auto *renderer = Canvas().Renderer();
-    if (!renderer)
-    {
-      return {};
-    }
-
-    return CSSFilterRenderer::CalculateOutsets(*renderer, GetState().Filter, bounds);
-  }
+#pragma region CanvasUserInterface Mixin
 
   void CanvasRenderingContext2D::DrawFocusIfNeeded(Element &element) noexcept
   {
@@ -164,6 +93,41 @@ namespace krys::web::html
     DrawFocusIfNeededInternal(path.GetPath(), element);
   }
 
+#pragma endregion
+
+#pragma region CanvasText Mixin
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-filltext
+  void CanvasRenderingContext2D::FillText(DOMStringView text, double x, double y,
+                                          Maybe<double> maxWidth) noexcept
+  {
+    DrawTextInternal(text, x, y, true, maxWidth);
+  }
+
+  void CanvasRenderingContext2D::StrokeText(DOMStringView text, double x, double y,
+                                            Maybe<double> maxWidth) noexcept
+  {
+    DrawTextInternal(text, x, y, false, maxWidth);
+  }
+
+  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-measuretext
+  // (Runs the text preparation algorithm and returns a TextMetrics object with the glyphs' measurements.)
+  Ref<TextMetrics> CanvasRenderingContext2D::MeasureText(DOMStringView text) noexcept
+  {
+    Canvas().NodeDocument().UpdateStyleIfNeeded();
+
+    auto normalizedText = NormalizeSpaces(text);
+    const RenderStyle *computedStyle;
+    auto direction = ToTextDirection(GetState().Direction, &computedStyle);
+    bool override = computedStyle && IsOverride(computedStyle->UnicodeBidi());
+    TextRun textRun(normalizedText, 0, 0, ExpansionBehavior::AllowRightOnly(), direction, override, true);
+    return MeasureTextInternal(textRun);
+  }
+
+#pragma endregion
+
+#pragma region CanvasTextDrawingStyles Mixin
+
   // https://html.spec.whatwg.org/multipage/canvas.html#draw-focus-if-needed
   void CanvasRenderingContext2D::DrawFocusIfNeededInternal(const Path &path, Element &element) noexcept
   {
@@ -171,8 +135,8 @@ namespace krys::web::html
     // (Nor is an empty path drawn.)
     auto *context = EffectiveDrawingContext();
     auto &canvas = Canvas();
-    if (!element.Focused() || !HasInvertibleTransform() || path.IsEmpty() || !element.IsDescendantOf(canvas)
-        || !context)
+    if (!element.Focused() || !HasInvertibleTransform() || path.IsEmpty()
+        || !dom::TreeQueries::IsDescendant(element, canvas) || !context)
     {
       return;
     }
@@ -291,32 +255,7 @@ namespace krys::web::html
                                                                              : CanvasDirection::Ltr;
   }
 
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-filltext
-  void CanvasRenderingContext2D::FillText(DOMStringView text, double x, double y,
-                                          Maybe<double> maxWidth) noexcept
-  {
-    DrawTextInternal(text, x, y, true, maxWidth);
-  }
-
-  void CanvasRenderingContext2D::StrokeText(DOMStringView text, double x, double y,
-                                            Maybe<double> maxWidth) noexcept
-  {
-    DrawTextInternal(text, x, y, false, maxWidth);
-  }
-
-  // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-measuretext
-  // (Runs the text preparation algorithm and returns a TextMetrics object with the glyphs' measurements.)
-  Ref<TextMetrics> CanvasRenderingContext2D::MeasureText(DOMStringView text) noexcept
-  {
-    Canvas().NodeDocument().UpdateStyleIfNeeded();
-
-    auto normalizedText = NormalizeSpaces(text);
-    const RenderStyle *computedStyle;
-    auto direction = ToTextDirection(GetState().Direction, &computedStyle);
-    bool override = computedStyle && IsOverride(computedStyle->UnicodeBidi());
-    TextRun textRun(normalizedText, 0, 0, ExpansionBehavior::AllowRightOnly(), direction, override, true);
-    return MeasureTextInternal(textRun);
-  }
+#pragma endregion
 
   auto CanvasRenderingContext2D::GetFontProxy() noexcept -> const FontProxy *
   {
@@ -326,6 +265,84 @@ namespace krys::web::html
       SetFontWithoutUpdatingStyle(GetState().UnparsedFont);
     }
     return &GetState().Font;
+  }
+
+  Maybe<style::Filter>
+    CanvasRenderingContext2D::SetFilterStringWithoutUpdatingStyle(DOMStringView filterString) noexcept
+  {
+    auto &canvas = Canvas();
+    auto &document = canvas.NodeDocument();
+    document.UpdateStyleIfNeeded();
+
+    const auto *style = canvas.ComputedStyle();
+    if (!style)
+    {
+      return null;
+    }
+
+    auto parserContext = css::ParserContext(css::StrictToParserMode(!UsesCSSCompatibilityParseMode()));
+    return css::parse_property::ParseFilterValueListOrNoneRaw(CSSOMString(filterString), parserContext,
+                                                              document, const_cast<RenderStyle &>(*style));
+  }
+
+  RefPtr<Filter> CanvasRenderingContext2D::CreateFilter(const RectF &bounds) const noexcept
+  {
+    if (bounds.IsEmpty())
+    {
+      return nullptr;
+    }
+
+    auto *context = EffectiveDrawingContext();
+    if (!context)
+    {
+      return nullptr;
+    }
+
+    auto *renderer = Canvas().Renderer();
+    if (!renderer)
+    {
+      return nullptr;
+    }
+
+    auto *frame = Canvas().NodeDocument().Frame();
+    if (!frame)
+    {
+      return nullptr;
+    }
+
+    auto outsets = CalculateFilterOutsets(bounds);
+    auto filterRegion = bounds + ToFloatBoxExtent(outsets);
+
+    auto preferredFilterRenderingModes = frame->PreferredFilterRenderingModes(*context);
+    auto filter = CSSFilterRenderer::Create(*renderer, GetState().Filter,
+                                            {
+                                              .ReferenceBox = bounds,
+                                              .FilterRegion = filterRegion,
+                                              .Scale = {1, 1},
+                                            },
+                                            preferredFilterRenderingModes, *context);
+    if (!filter)
+    {
+      return nullptr;
+    }
+
+    return filter;
+  }
+
+  IntOutsets CanvasRenderingContext2D::CalculateFilterOutsets(const RectF &bounds) const noexcept
+  {
+    if (GetState().Filter.IsNone())
+    {
+      return {};
+    }
+
+    auto *renderer = Canvas().Renderer();
+    if (!renderer)
+    {
+      return {};
+    }
+
+    return CSSFilterRenderer::CalculateOutsets(*renderer, GetState().Filter, bounds);
   }
 
   StringAtom CanvasRenderingContext2D::InheritedLanguage() const noexcept

@@ -61,32 +61,12 @@ namespace krys::web::html
     return ImageDataArray(dom::Uint8ClampedArray::Create(optionalBytes), pixelFormat);
   }
 
-  PredefinedColorSpace ImageData::ComputeColorSpace(Maybe<ImageDataSettings> settings,
-                                                    PredefinedColorSpace defaultColorSpace) noexcept
-  {
-    if (settings && settings->ColorSpace)
-    {
-      return *settings->ColorSpace;
-    }
-    return defaultColorSpace;
-  }
-
   Ref<ImageData> ImageData::Create(const Ref<ByteArrayPixelBuffer> &pixelBuffer,
                                    Maybe<ImageDataPixelFormat> overridingPixelFormat) noexcept
   {
     auto colorSpace = ToPredefinedColorSpace(pixelBuffer->Format().ColorSpace);
     return AdoptRef(*new ImageData(pixelBuffer->Size(), ImageDataArray(pixelBuffer->TakeData()),
                                    colorSpace.value_or(PredefinedColorSpace::SRGB), overridingPixelFormat));
-  }
-
-  RefPtr<ImageData> ImageData::Create(RefPtr<ByteArrayPixelBuffer> &&pixelBuffer,
-                                      Maybe<ImageDataPixelFormat> overridingPixelFormat) noexcept
-  {
-    if (!pixelBuffer)
-    {
-      return nullptr;
-    }
-    return Create(krys::move(pixelBuffer), overridingPixelFormat);
   }
 
   RefPtr<ImageData> ImageData::Create(const Ref<PixelBuffer> &pixelBuffer,
@@ -97,6 +77,16 @@ namespace krys::web::html
       return Create(ShareRef(*byteArray), overridingPixelFormat);
     }
     return nullptr;
+  }
+
+  RefPtr<ImageData> ImageData::Create(RefPtr<ByteArrayPixelBuffer> &&pixelBuffer,
+                                      Maybe<ImageDataPixelFormat> overridingPixelFormat) noexcept
+  {
+    if (!pixelBuffer)
+    {
+      return nullptr;
+    }
+    return Create(krys::move(pixelBuffer), overridingPixelFormat);
   }
 
   RefPtr<ImageData> ImageData::Create(const SizeI &size, PredefinedColorSpace colorSpace,
@@ -241,6 +231,16 @@ namespace krys::web::html
   }
 
   ImageData::~ImageData() noexcept = default;
+
+  PredefinedColorSpace ImageData::ComputeColorSpace(Maybe<ImageDataSettings> settings,
+                                                    PredefinedColorSpace defaultColorSpace) noexcept
+  {
+    if (settings && settings->ColorSpace)
+    {
+      return *settings->ColorSpace;
+    }
+    return defaultColorSpace;
+  }
 
   Ref<ByteArrayPixelBuffer> ImageData::GetByteArrayPixelBuffer() const noexcept
   {

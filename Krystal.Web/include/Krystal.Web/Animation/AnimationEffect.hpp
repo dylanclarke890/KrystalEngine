@@ -68,31 +68,31 @@ namespace krys::web
     /// @brief The specified timing, as `getTiming()` returns it: the style of a style-originated animation is
     /// brought up to date first.
     /// @see https://drafts.csswg.org/web-animations-1/#dom-animationeffect-gettiming
-    KRYS_NODISCARD EffectTiming GetBindingsTiming() const noexcept;
+    KRYS_NODISCARD EffectTiming GetTiming() const noexcept;
 
     KRYS_NODISCARD BasicEffectTiming GetBasicTiming() noexcept;
 
     /// @brief The timing at the current time, as `getComputedTiming()` returns it: the style of a
     /// style-originated animation is brought up to date first.
     /// @see https://drafts.csswg.org/web-animations-1/#dom-animationeffect-getcomputedtiming
-    KRYS_NODISCARD ComputedEffectTiming GetBindingsComputedTiming() noexcept;
+    KRYS_NODISCARD ComputedEffectTiming GetComputedTiming() noexcept;
 
-    KRYS_NODISCARD ComputedEffectTiming
-      GetComputedTiming(UseCachedCurrentTime useCachedCurrentTime = UseCachedCurrentTime::Yes,
-                        EndpointInclusiveActiveInterval endpointInclusiveActiveInterval =
-                          EndpointInclusiveActiveInterval::No) noexcept;
+    KRYS_NODISCARD ComputedEffectTiming GetComputedTimingIgnoringPendingStyle(
+      UseCachedCurrentTime useCachedCurrentTime = UseCachedCurrentTime::Yes,
+      EndpointInclusiveActiveInterval endpointInclusiveActiveInterval =
+        EndpointInclusiveActiveInterval::No) noexcept;
 
     /// @brief Updates the timing properties present in @p timing, as `updateTiming()` does: those of a CSS
     /// animation then no longer follow its style.
     /// @see https://drafts.csswg.org/web-animations-1/#dom-animationeffect-updatetiming
-    ExceptionOr<void> BindingsUpdateTiming(web::Document &document,
-                                           const Maybe<OptionalEffectTiming> &timing) noexcept;
+    ExceptionOr<void> UpdateTiming(web::Document &document,
+                                   const Maybe<OptionalEffectTiming> &timing) noexcept;
 
     /// @brief Updates the timing properties present in @p timing.
     /// @return A `TypeError` if a value is invalid, leaving every property unchanged.
     /// @see https://drafts.csswg.org/web-animations-1/#updating-animationeffect-timing
-    ExceptionOr<void> UpdateTiming(web::Document &document,
-                                   const Maybe<OptionalEffectTiming> &timing) noexcept;
+    ExceptionOr<void> UpdateTimingWithoutOverridingStyle(web::Document &document,
+                                                         const Maybe<OptionalEffectTiming> &timing) noexcept;
 
     virtual void AnimationDidTick() noexcept
     {

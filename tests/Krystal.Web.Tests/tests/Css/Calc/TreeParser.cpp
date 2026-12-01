@@ -43,7 +43,7 @@ namespace krys::web::css::calc::tests
 
     Parsed Parse(utf8_stringview css, const ParseOptions &options = {})
     {
-      InputStream input {CSSOMString(css)};
+      InputStream input {css};
       Tokenizer tokenizer {input};
       REQUIRE(tokenizer.PumpTokenizer());
 
@@ -68,7 +68,7 @@ namespace krys::web::css::calc::tests
     }
 
     // Catch2 can't print UTF-8 strings, so serialise to `std::string` for readable failures.
-    std::string Serialise(utf8_stringview css, const ParseOptions &options = {})
+    std::string SerialisedCalc(utf8_stringview css, const ParseOptions &options = {})
     {
       auto value = ParseValue(css, options);
       if (!value)
@@ -104,16 +104,16 @@ namespace krys::web::css::calc::tests
 
   TEST_CASE("TreeParser(Arithmetic)", "[CSS][Calc][TreeParser]")
   {
-    CHECK(Serialise(u8"calc(1px + 2px)") == "calc(3px)");
-    CHECK(Serialise(u8"calc(1px - 2px)") == "calc(-1px)");
-    CHECK(Serialise(u8"calc(10px / 4)") == "calc(2.5px)");
-    CHECK(Serialise(u8"calc((1px + 2px) * 2)") == "calc(6px)");
-    CHECK(Serialise(u8"calc(1in + 4px)") == "calc(100px)");
-    CHECK(Serialise(u8"calc(2 * 3)", WithCategory(css::Category::Number)) == "calc(6)");
-    CHECK(Serialise(u8"calc(1px + 2em)") == "calc(2em + 1px)");
-    CHECK(Serialise(u8"calc(50% + 10px)", WithCategory(css::Category::LengthPercentage))
+    CHECK(SerialisedCalc(u8"calc(1px + 2px)") == "calc(3px)");
+    CHECK(SerialisedCalc(u8"calc(1px - 2px)") == "calc(-1px)");
+    CHECK(SerialisedCalc(u8"calc(10px / 4)") == "calc(2.5px)");
+    CHECK(SerialisedCalc(u8"calc((1px + 2px) * 2)") == "calc(6px)");
+    CHECK(SerialisedCalc(u8"calc(1in + 4px)") == "calc(100px)");
+    CHECK(SerialisedCalc(u8"calc(2 * 3)", WithCategory(css::Category::Number)) == "calc(6)");
+    CHECK(SerialisedCalc(u8"calc(1px + 2em)") == "calc(2em + 1px)");
+    CHECK(SerialisedCalc(u8"calc(50% + 10px)", WithCategory(css::Category::LengthPercentage))
           == "calc(50% + 10px)");
-    CHECK(Serialise(u8"CALC(1PX + 2Px)") == "calc(3px)");
+    CHECK(SerialisedCalc(u8"CALC(1PX + 2Px)") == "calc(3px)");
   }
 
   TEST_CASE("TreeParser(Whitespace)", "[CSS][Calc][TreeParser]")
@@ -122,8 +122,8 @@ namespace krys::web::css::calc::tests
     CHECK_FALSE(ParseValue(u8"calc(1px+ 2px)"));
     CHECK_FALSE(ParseValue(u8"calc(1px +2px)"));
     CHECK_FALSE(ParseValue(u8"calc(1px -2px)"));
-    CHECK(Serialise(u8"calc(2px*3)") == "calc(6px)");
-    CHECK(Serialise(u8"calc( 1px  +  2px )") == "calc(3px)");
+    CHECK(SerialisedCalc(u8"calc(2px*3)") == "calc(6px)");
+    CHECK(SerialisedCalc(u8"calc( 1px  +  2px )") == "calc(3px)");
   }
 
   TEST_CASE("TreeParser(TypeChecking)", "[CSS][Calc][TreeParser]")
@@ -180,10 +180,10 @@ namespace krys::web::css::calc::tests
     auto number = WithCategory(css::Category::Number);
     CHECK(Evaluate(u8"calc(pi)", number) == Catch::Approx(3.14159265358979));
     CHECK(Evaluate(u8"calc(e)", number) == Catch::Approx(2.71828182845905));
-    CHECK(Serialise(u8"calc(infinity)", number) == "calc(infinity)");
-    CHECK(Serialise(u8"calc(-infinity)", number) == "calc(-infinity)");
-    CHECK(Serialise(u8"calc(NaN)", number) == "calc(NaN)");
-    CHECK(Serialise(u8"calc(1px * infinity)") == "calc(infinity * 1px)");
+    CHECK(SerialisedCalc(u8"calc(infinity)", number) == "calc(infinity)");
+    CHECK(SerialisedCalc(u8"calc(-infinity)", number) == "calc(-infinity)");
+    CHECK(SerialisedCalc(u8"calc(NaN)", number) == "calc(NaN)");
+    CHECK(SerialisedCalc(u8"calc(1px * infinity)") == "calc(infinity * 1px)");
 
     auto value = ParseValue(u8"calc(pi)", number);
     REQUIRE(value);
@@ -200,7 +200,7 @@ namespace krys::web::css::calc::tests
     auto in = ParseValue(u8"calc(1in + 1px)");
     REQUIRE(in);
     CHECK_FALSE(in->RequiresConversionData());
-    CHECK(Serialise(u8"calc(1in + 1px)") == "calc(97px)");
+    CHECK(SerialisedCalc(u8"calc(1in + 1px)") == "calc(97px)");
 
     auto px = ParseValue(u8"calc(1px + 1px)");
     REQUIRE(px);
@@ -229,15 +229,15 @@ namespace krys::web::css::calc::tests
 
   TEST_CASE("TreeParser(MinMaxClamp)", "[CSS][Calc][TreeParser]")
   {
-    CHECK(Serialise(u8"min(1px, 2px)") == "calc(1px)");
-    CHECK(Serialise(u8"max(1px, 2px, 3px)") == "calc(3px)");
-    CHECK(Serialise(u8"max(1px, 1em)") == "max(1px, 1em)");
-    CHECK(Serialise(u8"calc(min(1px, 2px) + 1px)") == "calc(2px)");
-    CHECK(Serialise(u8"clamp(1px, 5px, 3px)") == "calc(3px)");
-    CHECK(Serialise(u8"clamp(none, 5px, 3px)") == "calc(3px)");
-    CHECK(Serialise(u8"clamp(4px, 1px, none)") == "calc(4px)");
-    CHECK(Serialise(u8"clamp(none, 2px, none)") == "calc(2px)");
-    CHECK(Serialise(u8"clamp(1px, 1em, 3px)") == "clamp(1px, 1em, 3px)");
+    CHECK(SerialisedCalc(u8"min(1px, 2px)") == "calc(1px)");
+    CHECK(SerialisedCalc(u8"max(1px, 2px, 3px)") == "calc(3px)");
+    CHECK(SerialisedCalc(u8"max(1px, 1em)") == "max(1px, 1em)");
+    CHECK(SerialisedCalc(u8"calc(min(1px, 2px) + 1px)") == "calc(2px)");
+    CHECK(SerialisedCalc(u8"clamp(1px, 5px, 3px)") == "calc(3px)");
+    CHECK(SerialisedCalc(u8"clamp(none, 5px, 3px)") == "calc(3px)");
+    CHECK(SerialisedCalc(u8"clamp(4px, 1px, none)") == "calc(4px)");
+    CHECK(SerialisedCalc(u8"clamp(none, 2px, none)") == "calc(2px)");
+    CHECK(SerialisedCalc(u8"clamp(1px, 1em, 3px)") == "clamp(1px, 1em, 3px)");
 
     CHECK_FALSE(ParseValue(u8"min()"));
     CHECK_FALSE(ParseValue(u8"min(1px 2px)"));
@@ -251,11 +251,11 @@ namespace krys::web::css::calc::tests
   {
     auto number = WithCategory(css::Category::Number);
     CHECK(Evaluate(u8"round(2.5)", number) == 3.0);
-    CHECK(Serialise(u8"round(down, 7px, 2px)") == "calc(6px)");
-    CHECK(Serialise(u8"round(up, 7px, 2px)") == "calc(8px)");
-    CHECK(Serialise(u8"round(to-zero, -7px, 2px)") == "calc(-6px)");
-    CHECK(Serialise(u8"round(nearest, 7px, 2px)") == "calc(8px)");
-    CHECK(Serialise(u8"round(up, 1em, 2px)") == "round(up, 1em, 2px)");
+    CHECK(SerialisedCalc(u8"round(down, 7px, 2px)") == "calc(6px)");
+    CHECK(SerialisedCalc(u8"round(up, 7px, 2px)") == "calc(8px)");
+    CHECK(SerialisedCalc(u8"round(to-zero, -7px, 2px)") == "calc(-6px)");
+    CHECK(SerialisedCalc(u8"round(nearest, 7px, 2px)") == "calc(8px)");
+    CHECK(SerialisedCalc(u8"round(up, 1em, 2px)") == "round(up, 1em, 2px)");
 
     // A single argument must be a number.
     CHECK_FALSE(ParseValue(u8"round(7px)"));
@@ -270,7 +270,7 @@ namespace krys::web::css::calc::tests
     CHECK(Evaluate(u8"mod(7, 3)", number) == 1.0);
     CHECK(Evaluate(u8"rem(-7, 3)", number) == -1.0);
     CHECK(Evaluate(u8"mod(-7, 3)", number) == 2.0);
-    CHECK(Serialise(u8"mod(7px, 3px)") == "calc(1px)");
+    CHECK(SerialisedCalc(u8"mod(7px, 3px)") == "calc(1px)");
 
     CHECK_FALSE(ParseValue(u8"mod(7px)"));
     CHECK_FALSE(ParseValue(u8"mod(7px, 3s)"));
@@ -304,7 +304,7 @@ namespace krys::web::css::calc::tests
     CHECK(Evaluate(u8"log(8, 2)", number) == Catch::Approx(3.0));
     CHECK(Evaluate(u8"log(e)", number) == Catch::Approx(1.0));
     CHECK(Evaluate(u8"exp(0)", number) == 1.0);
-    CHECK(Serialise(u8"hypot(3px, 4px)") == "calc(5px)");
+    CHECK(SerialisedCalc(u8"hypot(3px, 4px)") == "calc(5px)");
 
     CHECK_FALSE(ParseValue(u8"pow(2)", number));
     CHECK_FALSE(ParseValue(u8"pow(2px, 2)"));
@@ -315,10 +315,10 @@ namespace krys::web::css::calc::tests
 
   TEST_CASE("TreeParser(SignRelatedFunctions)", "[CSS][Calc][TreeParser]")
   {
-    CHECK(Serialise(u8"abs(-2px)") == "calc(2px)");
+    CHECK(SerialisedCalc(u8"abs(-2px)") == "calc(2px)");
     CHECK(Evaluate(u8"sign(-3px)", WithCategory(css::Category::Number)) == -1.0);
-    CHECK(Serialise(u8"abs(1em)") == "calc(1em)");
-    CHECK(Serialise(u8"abs(1em + 1px)") == "abs(1em + 1px)");
+    CHECK(SerialisedCalc(u8"abs(1em)") == "calc(1em)");
+    CHECK(SerialisedCalc(u8"abs(1em + 1px)") == "abs(1em + 1px)");
     CHECK_FALSE(ParseValue(u8"sign(-3px)"));
   }
 
