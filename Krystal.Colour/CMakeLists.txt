@@ -30,7 +30,6 @@ target_sources(Krystal.Colour
       include
     FILES
       include/Krystal.Colour/AlphaPremultiplication.hpp
-      include/Krystal.Colour/BlendMode.hpp
       include/Krystal.Colour/ColourComponents.hpp
       include/Krystal.Colour/ColourConversion.hpp
       include/Krystal.Colour/ColourInterpolation.hpp
@@ -44,7 +43,6 @@ target_sources(Krystal.Colour
       include/Krystal.Colour/ColourTransferFunctions.hpp
       include/Krystal.Colour/ColourTypes.hpp
       include/Krystal.Colour/ColourUtilities.hpp
-      include/Krystal.Colour/GradientSpreadMethod.hpp
 
   PRIVATE
     src/ColourConversion.cpp

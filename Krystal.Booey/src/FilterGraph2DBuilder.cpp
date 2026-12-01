@@ -61,11 +61,10 @@ namespace krys::boo
       return rect;
     }
 
-    KRYS_NODISCARD gfx::FilterColourSpace2D
-      ToColourSpace(const web::DestinationColorSpace &colorSpace) noexcept
+    KRYS_NODISCARD FilterColourSpace ToColourSpace(const web::DestinationColorSpace &colorSpace) noexcept
     {
-      return colorSpace == web::DestinationColorSpace::LinearSRGB() ? gfx::FilterColourSpace2D::LinearSRGB
-                                                                    : gfx::FilterColourSpace2D::SRGB;
+      return colorSpace == web::DestinationColorSpace::LinearSRGB() ? FilterColourSpace::LinearSRGB
+                                                                    : FilterColourSpace::SRGB;
     }
 
     KRYS_NODISCARD ColourSpace ToColourSpaceOf(const web::DestinationColorSpace &colorSpace) noexcept
@@ -84,51 +83,47 @@ namespace krys::boo
     }
 
     /// @brief A node over @p result's pixels, in its colour space.
-    KRYS_NODISCARD gfx::FilterNode2D NodeFor(gfx::FilterNode2D::Kind kind,
-                                             const web::FilterImage &result) noexcept
+    KRYS_NODISCARD FilterNode NodeFor(FilterNode::Kind kind, const web::FilterImage &result) noexcept
     {
       return {.Type = kind,
               .Region = WithNonNegativeSize(result.AbsoluteImageRect()),
               .ColourSpace = ToColourSpace(result.ColorSpace())};
     }
 
-    KRYS_NODISCARD gfx::FilterEdgeMode2D ToEdgeMode(web::EdgeModeType edgeMode) noexcept
+    KRYS_NODISCARD FilterEdgeMode ToEdgeMode(web::EdgeModeType edgeMode) noexcept
     {
       switch (edgeMode)
       {
-        case web::EdgeModeType::Duplicate: return gfx::FilterEdgeMode2D::Duplicate;
-        case web::EdgeModeType::Wrap:      return gfx::FilterEdgeMode2D::Wrap;
-        default:                           return gfx::FilterEdgeMode2D::None;
+        case web::EdgeModeType::Duplicate: return FilterEdgeMode::Duplicate;
+        case web::EdgeModeType::Wrap:      return FilterEdgeMode::Wrap;
+        default:                           return FilterEdgeMode::None;
       }
     }
 
-    KRYS_NODISCARD gfx::FilterChannel2D ToChannel(web::ChannelSelectorType channel) noexcept
+    KRYS_NODISCARD FilterChannel ToChannel(web::ChannelSelectorType channel) noexcept
     {
       switch (channel)
       {
-        case web::ChannelSelectorType::CHANNEL_R: return gfx::FilterChannel2D::Red;
-        case web::ChannelSelectorType::CHANNEL_G: return gfx::FilterChannel2D::Green;
-        case web::ChannelSelectorType::CHANNEL_B: return gfx::FilterChannel2D::Blue;
-        default:                                  return gfx::FilterChannel2D::Alpha;
+        case web::ChannelSelectorType::CHANNEL_R: return FilterChannel::Red;
+        case web::ChannelSelectorType::CHANNEL_G: return FilterChannel::Green;
+        case web::ChannelSelectorType::CHANNEL_B: return FilterChannel::Blue;
+        default:                                  return FilterChannel::Alpha;
       }
     }
 
-    KRYS_NODISCARD gfx::FilterCompositeOperator2D ToOperator(web::CompositeOperationType type) noexcept
+    KRYS_NODISCARD FilterCompositeOperator ToOperator(web::CompositeOperationType type) noexcept
     {
       switch (type)
       {
-        case web::CompositeOperationType::FECOMPOSITE_OPERATOR_IN: return gfx::FilterCompositeOperator2D::In;
-        case web::CompositeOperationType::FECOMPOSITE_OPERATOR_OUT:
-          return gfx::FilterCompositeOperator2D::Out;
-        case web::CompositeOperationType::FECOMPOSITE_OPERATOR_ATOP:
-          return gfx::FilterCompositeOperator2D::Atop;
-        case web::CompositeOperationType::FECOMPOSITE_OPERATOR_XOR:
-          return gfx::FilterCompositeOperator2D::Xor;
+        case web::CompositeOperationType::FECOMPOSITE_OPERATOR_IN:   return FilterCompositeOperator::In;
+        case web::CompositeOperationType::FECOMPOSITE_OPERATOR_OUT:  return FilterCompositeOperator::Out;
+        case web::CompositeOperationType::FECOMPOSITE_OPERATOR_ATOP: return FilterCompositeOperator::Atop;
+        case web::CompositeOperationType::FECOMPOSITE_OPERATOR_XOR:  return FilterCompositeOperator::Xor;
         case web::CompositeOperationType::FECOMPOSITE_OPERATOR_ARITHMETIC:
-          return gfx::FilterCompositeOperator2D::Arithmetic;
+          return FilterCompositeOperator::Arithmetic;
         case web::CompositeOperationType::FECOMPOSITE_OPERATOR_LIGHTER:
-          return gfx::FilterCompositeOperator2D::Lighter;
-        default: return gfx::FilterCompositeOperator2D::Over;
+          return FilterCompositeOperator::Lighter;
+        default: return FilterCompositeOperator::Over;
       }
     }
 
@@ -167,7 +162,7 @@ namespace krys::boo
         default: break;
       }
       // The identity.
-      return gfx::FilterNode2D {}.Matrix;
+      return FilterNode {}.Matrix;
     }
   }
 
@@ -195,23 +190,23 @@ namespace krys::boo
 
     // The result is drawn in sRGB; the last node is the graph's result.
     const bool isLastNode =
-      input->Type == gfx::FilterInput2D::Kind::Node && input->Index + 1u == _graph.Nodes.size();
-    if (isLastNode && _graph.Nodes.back().ColourSpace == gfx::FilterColourSpace2D::SRGB)
+      input->Type == FilterInput::Kind::Node && input->Index + 1u == _graph.Nodes.size();
+    if (isLastNode && _graph.Nodes.back().ColourSpace == FilterColourSpace::SRGB)
     {
       return true;
     }
-    AddNode({.Type = gfx::FilterNode2D::Kind::Offset,
+    AddNode({.Type = FilterNode::Kind::Offset,
              .Inputs = {*input},
              .Region = WithNonNegativeSize(result.AbsoluteImageRect()),
-             .ColourSpace = gfx::FilterColourSpace2D::SRGB});
+             .ColourSpace = FilterColourSpace::SRGB});
     return true;
   }
 
-  Maybe<gfx::FilterInput2D> FilterGraph2DBuilder::InputFor(web::FilterImage &image) noexcept
+  Maybe<FilterInput> FilterGraph2DBuilder::InputFor(web::FilterImage &image) noexcept
   {
     if (auto node = image.AcceleratedImage())
     {
-      return gfx::FilterInput2D::Node(*node);
+      return FilterInput::Node(*node);
     }
     if (auto *buffer = image.GetImageBuffer())
     {
@@ -220,13 +215,12 @@ namespace krys::boo
     return null;
   }
 
-  Maybe<gfx::FilterInput2D> FilterGraph2DBuilder::SourceFor(web::ImageBuffer &buffer,
-                                                            const RectI &region) noexcept
+  Maybe<FilterInput> FilterGraph2DBuilder::SourceFor(web::ImageBuffer &buffer, const RectI &region) noexcept
   {
     const auto identifier = buffer.GetRenderingResourceIdentifier().ToUInt64();
     if (auto it = _sources.find(identifier); it != _sources.end())
     {
-      return gfx::FilterInput2D::Source(it->second);
+      return FilterInput::Source(it->second);
     }
 
     const auto texture = _imageBuffers.Render(buffer, _commands);
@@ -235,12 +229,13 @@ namespace krys::boo
       return null;
     }
     const auto index = static_cast<uint32>(_graph.Sources.size());
-    _graph.Sources.push_back({.Texture = texture, .Region = region});
+    _graph.Sources.push_back({.Region = region});
+    _sourceTextures.push_back(texture);
     _sources.emplace(identifier, index);
-    return gfx::FilterInput2D::Source(index);
+    return FilterInput::Source(index);
   }
 
-  uint32 FilterGraph2DBuilder::AddNode(gfx::FilterNode2D &&node) noexcept
+  uint32 FilterGraph2DBuilder::AddNode(FilterNode &&node) noexcept
   {
     _graph.Nodes.push_back(krys::move(node));
     return static_cast<uint32>(_graph.Nodes.size() - 1u);
@@ -250,7 +245,7 @@ namespace krys::boo
                                    Span<const Ref<web::FilterImage>> inputs,
                                    web::FilterImage &result) noexcept
   {
-    List<gfx::FilterInput2D> reads;
+    List<FilterInput> reads;
     reads.reserve(inputs.size());
     for (const auto &input : inputs)
     {
@@ -263,7 +258,7 @@ namespace krys::boo
     }
     auto readAt = [&](size_t index)
     {
-      return index < reads.size() ? reads[index] : gfx::FilterInput2D {};
+      return index < reads.size() ? reads[index] : FilterInput {};
     };
 
     const auto scaledSize = [&](float width, float height)
@@ -271,7 +266,7 @@ namespace krys::boo
       return filter.ScaledByFilterScale(filter.ResolvedSize({width, height}));
     };
 
-    using Kind = gfx::FilterNode2D::Kind;
+    using Kind = FilterNode::Kind;
     auto node = NodeFor(Kind::Offset, result);
     node.Inputs = {readAt(0u), readAt(1u)};
 
@@ -409,18 +404,18 @@ namespace krys::boo
 
         const auto stdDeviation = scaledSize(shadow.StdDeviationX(), shadow.StdDeviationY());
         auto blur = NodeFor(Kind::Blur, result);
-        blur.Inputs = {gfx::FilterInput2D::Node(alphaIndex)};
+        blur.Inputs = {FilterInput::Node(alphaIndex)};
         blur.StandardDeviation = {stdDeviation.Width(), stdDeviation.Height()};
         const auto blurIndex = AddNode(krys::move(blur));
 
         const auto offset = scaledSize(shadow.Dx(), shadow.Dy());
         auto moved = NodeFor(Kind::Offset, result);
-        moved.Inputs = {gfx::FilterInput2D::Node(blurIndex)};
+        moved.Inputs = {FilterInput::Node(blurIndex)};
         moved.Offset = {offset.Width(), offset.Height()};
         const auto movedIndex = AddNode(krys::move(moved));
 
         node.Type = Kind::Composite;
-        node.Inputs = {readAt(0u), gfx::FilterInput2D::Node(movedIndex)};
+        node.Inputs = {readAt(0u), FilterInput::Node(movedIndex)};
         break;
       }
 
@@ -457,7 +452,7 @@ namespace krys::boo
           case web::LightType::LS_DISTANT:
           {
             const auto &vector = paintingData.InitialLightingData.LightVector;
-            node.Light.Type = gfx::FilterLight2D::Kind::Distant;
+            node.Light.Type = FilterLight::Kind::Distant;
             node.Light.Vector = {vector.X(), vector.Y(), vector.Z()};
             break;
           }
@@ -469,11 +464,11 @@ namespace krys::boo
             node.Light.Vector = {position.X(), position.Y(), position.Z()};
             if (light.Type() == web::LightType::LS_POINT)
             {
-              node.Light.Type = gfx::FilterLight2D::Kind::Point;
+              node.Light.Type = FilterLight::Kind::Point;
               break;
             }
             const auto &direction = paintingData.DirectionVector;
-            node.Light.Type = gfx::FilterLight2D::Kind::Spot;
+            node.Light.Type = FilterLight::Kind::Spot;
             node.Light.Direction = {direction.X(), direction.Y(), direction.Z()};
             node.Light.SpecularExponent = Downcast<web::SpotLightSource>(light).SpecularExponent();
             node.Light.ConeCutOff = paintingData.ConeCutOffLimit;
@@ -524,7 +519,7 @@ namespace krys::boo
         {
           auto over = NodeFor(Kind::Composite, result);
           over.Inputs = {reads[i], node.Inputs[0]};
-          node.Inputs = {gfx::FilterInput2D::Node(AddNode(krys::move(over)))};
+          node.Inputs = {FilterInput::Node(AddNode(krys::move(over)))};
         }
         if (reads.size() > 1u)
         {

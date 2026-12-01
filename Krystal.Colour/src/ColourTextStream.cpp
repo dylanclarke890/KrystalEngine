@@ -90,22 +90,6 @@ namespace krys
     return ts;
   }
 
-  TextStream &operator<<(TextStream &ts, BlendMode blendMode) noexcept
-  {
-    return ts << BlendModeName(blendMode);
-  }
-
-  TextStream &operator<<(TextStream &ts, GradientSpreadMethod spreadMethod) noexcept
-  {
-    switch (spreadMethod)
-    {
-      case GradientSpreadMethod::Pad:     ts << "pad"; break;
-      case GradientSpreadMethod::Reflect: ts << "reflect"; break;
-      case GradientSpreadMethod::Repeat:  ts << "repeat"; break;
-    }
-    return ts;
-  }
-
   TextStream &operator<<(TextStream &ts, ColourInterpolationColourSpace interpolationColorSpace) noexcept
   {
     switch (interpolationColorSpace)

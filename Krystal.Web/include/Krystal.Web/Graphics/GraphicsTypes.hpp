@@ -25,10 +25,10 @@
 
 #pragma once
 
-#include "Krystal.Colour/BlendMode.hpp"
-#include "Krystal.Colour/GradientSpreadMethod.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Enum.hpp"
+#include "Krystal.Paint/BlendMode.hpp"
+#include "Krystal.Paint/GradientSpreadMethod.hpp"
 #include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Paths/WindRule.hpp"
 

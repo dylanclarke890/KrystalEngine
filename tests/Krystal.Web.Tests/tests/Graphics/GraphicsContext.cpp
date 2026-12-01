@@ -4,6 +4,7 @@
 #include "Krystal.Colour/ColourTextStream.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Maths/Geometry/Segment.hpp"
+#include "Krystal.Paint/PaintTextStream.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"

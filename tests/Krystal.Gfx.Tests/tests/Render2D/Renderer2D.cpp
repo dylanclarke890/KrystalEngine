@@ -1553,7 +1553,7 @@ namespace krys::gfx::tests
       [&](Renderer2D &renderer)
       {
         renderer.BeginLayer(1.f, BlendMode::Normal,
-                            LayerFilter2D::LuminanceToAlpha(FilterColourSpace2D::LinearSRGB));
+                            LayerFilter2D::LuminanceToAlpha(FilterColourSpace::LinearSRGB));
         renderer.FillRect({0.f, 0.f, 1.f, 1.f}, SRGBA<uint8> {128, 128, 128});
         renderer.FillRect({1.f, 0.f, 1.f, 1.f}, SRGBA<uint8> {128, 128, 128, 128});
         renderer.EndLayer();

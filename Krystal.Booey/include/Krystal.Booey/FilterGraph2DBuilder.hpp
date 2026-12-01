@@ -3,12 +3,14 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Gfx/CommandBuffer.hpp"
-#include "Krystal.Gfx/Render2D/FilterGraph2D.hpp"
+#include "Krystal.Gfx/Handles.hpp"
+#include "Krystal.Paint/FilterGraph.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffectApplier.hpp"
 
 namespace krys::web
@@ -32,7 +34,9 @@ namespace krys::boo
   private:
     ImageBufferTextures &_imageBuffers;
     gfx::CommandBuffer &_commands;
-    gfx::FilterGraph2D _graph;
+    FilterGraph _graph;
+    /// @brief The textures of the graph's sources, in order.
+    List<gfx::TextureHandle> _sourceTextures;
     /// @brief The graph's sources, by the rendering resource identifier of the image buffer each holds.
     HashMap<uint64, uint32> _sources;
     /// @brief The image buffers `feImage` effects drew into, kept until the graph is rendered.
@@ -51,9 +55,15 @@ namespace krys::boo
     /// @return Whether there's a graph to render.
     KRYS_NODISCARD bool Finish(web::FilterImage &result) noexcept;
 
-    KRYS_NODISCARD const gfx::FilterGraph2D &Graph() const noexcept
+    KRYS_NODISCARD const FilterGraph &Graph() const noexcept
     {
       return _graph;
+    }
+
+    /// @brief The textures the graph's sources read, in order.
+    KRYS_NODISCARD Span<const gfx::TextureHandle> SourceTextures() const noexcept
+    {
+      return _sourceTextures;
     }
 
     /// @brief Appends @p effect's nodes, computing @p result from @p inputs.
@@ -63,13 +73,12 @@ namespace krys::boo
 
   private:
     /// @brief What reads @p image: the node computing it, or a source holding its image buffer.
-    KRYS_NODISCARD Maybe<gfx::FilterInput2D> InputFor(web::FilterImage &image) noexcept;
+    KRYS_NODISCARD Maybe<FilterInput> InputFor(web::FilterImage &image) noexcept;
 
     /// @brief A source holding @p buffer over @p region.
-    KRYS_NODISCARD Maybe<gfx::FilterInput2D> SourceFor(web::ImageBuffer &buffer,
-                                                       const RectI &region) noexcept;
+    KRYS_NODISCARD Maybe<FilterInput> SourceFor(web::ImageBuffer &buffer, const RectI &region) noexcept;
 
     /// @brief Appends @p node, returning its index.
-    uint32 AddNode(gfx::FilterNode2D &&node) noexcept;
+    uint32 AddNode(FilterNode &&node) noexcept;
   };
 }

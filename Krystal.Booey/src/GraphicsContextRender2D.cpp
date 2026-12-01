@@ -1015,7 +1015,7 @@ namespace krys::boo
       return;
     }
 
-    auto rendered = filters->Render(*commands, builder.Graph());
+    auto rendered = filters->Render(*commands, builder.Graph(), builder.SourceTextures());
     if (!rendered)
     {
       return;

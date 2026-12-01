@@ -2,13 +2,13 @@
 
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Colour/ColourTypes.hpp"
-#include "Krystal.Colour/GradientSpreadMethod.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Maths/Vector.hpp"
+#include "Krystal.Paint/GradientSpreadMethod.hpp"
 
 namespace krys::gfx
 {

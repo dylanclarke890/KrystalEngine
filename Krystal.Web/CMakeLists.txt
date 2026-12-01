@@ -5,6 +5,7 @@ target_link_libraries(Krystal.Web
     Krystal.Core
     Krystal.Colour
     Krystal.Maths
+    Krystal.Paint
 )
 
 set_target_properties(Krystal.Web

@@ -5,6 +5,7 @@ target_link_libraries(Krystal.Booey
     Krystal.Core
     Krystal.Colour
     Krystal.Maths
+    Krystal.Paint
     Krystal.Web
     Krystal.Gfx
     Krystal.PAL

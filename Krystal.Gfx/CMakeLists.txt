@@ -5,6 +5,7 @@ target_link_libraries(Krystal.Gfx
     Krystal.Core
     Krystal.Colour
     Krystal.Maths
+    Krystal.Paint
     Krystal.Text
 
   PRIVATE
@@ -68,7 +69,6 @@ target_sources(Krystal.Gfx
       include/Krystal.Gfx/Render2D/AtlasPages.hpp
       include/Krystal.Gfx/Render2D/CoverageBlur.hpp
       include/Krystal.Gfx/Render2D/Dashing.hpp
-      include/Krystal.Gfx/Render2D/FilterGraph2D.hpp
       include/Krystal.Gfx/Render2D/FilterRenderer2D.hpp
       include/Krystal.Gfx/Render2D/Flattening.hpp
       include/Krystal.Gfx/Render2D/FontFace2D.hpp

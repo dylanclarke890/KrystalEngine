@@ -27,6 +27,7 @@
 #include "Krystal.Colour/ColourTextStream.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Paint/PaintTextStream.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlPart.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"

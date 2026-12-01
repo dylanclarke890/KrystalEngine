@@ -80,8 +80,8 @@ namespace krys::boo
       renderer->BeginLayer(1.f, BlendMode::Normal,
                            gfx::LayerFilter2D::LuminanceToAlpha(
                              backend->LuminanceMaskColorSpace() == web::DestinationColorSpace::LinearSRGB()
-                               ? gfx::FilterColourSpace2D::LinearSRGB
-                               : gfx::FilterColourSpace2D::SRGB));
+                               ? FilterColourSpace::LinearSRGB
+                               : FilterColourSpace::SRGB));
     }
     {
       GraphicsContextRender2D context(

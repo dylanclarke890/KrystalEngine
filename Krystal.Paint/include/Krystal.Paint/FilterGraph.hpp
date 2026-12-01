@@ -1,24 +1,28 @@
 ﻿#pragma once
 
-#include "Krystal.Colour/BlendMode.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Gfx/Handles.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Paint/BlendMode.hpp"
 
-namespace krys::gfx
+namespace krys
 {
   /// @brief The colour space a filter node computes in, and its result is in.
-  enum class FilterColourSpace2D : uint8
+  enum class FilterColourSpace : uint8
   {
     SRGB,
     LinearSRGB,
   };
 
+  consteval FilterColourSpace MaxEnumValue(FilterColourSpace) noexcept
+  {
+    return FilterColourSpace::LinearSRGB;
+  }
+
   /// @brief What a filter node reads past the edges of its region.
-  enum class FilterEdgeMode2D : uint8
+  enum class FilterEdgeMode : uint8
   {
     /// @brief Transparent black.
     None,
@@ -28,8 +32,13 @@ namespace krys::gfx
     Wrap,
   };
 
+  consteval FilterEdgeMode MaxEnumValue(FilterEdgeMode) noexcept
+  {
+    return FilterEdgeMode::Wrap;
+  }
+
   /// @brief A colour channel, as a displacement map selects one.
-  enum class FilterChannel2D : uint8
+  enum class FilterChannel : uint8
   {
     Red,
     Green,
@@ -37,9 +46,14 @@ namespace krys::gfx
     Alpha,
   };
 
+  consteval FilterChannel MaxEnumValue(FilterChannel) noexcept
+  {
+    return FilterChannel::Alpha;
+  }
+
   /// @brief How two filter inputs combine, as SVG's `feComposite` operators: the first input is the source
   /// and the second the destination, both premultiplied.
-  enum class FilterCompositeOperator2D : uint8
+  enum class FilterCompositeOperator : uint8
   {
     Over,
     In,
@@ -47,12 +61,17 @@ namespace krys::gfx
     Atop,
     Xor,
     Lighter,
-    /// @brief k1 * i1 * i2 + k2 * i1 + k3 * i2 + k4, with `FilterNode2D::K`.
+    /// @brief k1 * i1 * i2 + k2 * i1 + k3 * i2 + k4, with `FilterNode::K`.
     Arithmetic,
   };
 
+  consteval FilterCompositeOperator MaxEnumValue(FilterCompositeOperator) noexcept
+  {
+    return FilterCompositeOperator::Arithmetic;
+  }
+
   /// @brief What a filter node reads: one of the graph's sources, or an earlier node's result.
-  struct FilterInput2D
+  struct FilterInput
   {
     enum class Kind : uint8
     {
@@ -61,34 +80,39 @@ namespace krys::gfx
       Node,
     };
 
+    friend consteval Kind MaxEnumValue(Kind) noexcept
+    {
+      return Kind::Node;
+    }
+
     Kind Type {Kind::None};
     uint32 Index {0u};
 
-    KRYS_NODISCARD static constexpr FilterInput2D Source(uint32 index) noexcept
+    KRYS_NODISCARD static constexpr FilterInput Source(uint32 index) noexcept
     {
       return {.Type = Kind::Source, .Index = index};
     }
 
-    KRYS_NODISCARD static constexpr FilterInput2D Node(uint32 index) noexcept
+    KRYS_NODISCARD static constexpr FilterInput Node(uint32 index) noexcept
     {
       return {.Type = Kind::Node, .Index = index};
     }
   };
 
-  /// @brief A texture a filter graph reads, its texel (0, 0) at the top-left of `Region`, in the graph's
-  /// pixels. Texels outside the region read as transparent.
-  struct FilterSource2D
+  /// @brief An image a filter graph reads, its pixel (0, 0) at the top-left of `Region`, in the graph's
+  /// pixels. Pixels outside the region read as transparent. The image itself is given to the renderer with
+  /// the graph, in the order of the graph's sources.
+  struct FilterSource
   {
-    TextureHandle Texture {};
     RectI Region {};
-    FilterColourSpace2D ColourSpace {FilterColourSpace2D::SRGB};
-    /// @brief Whether the texels' colours are multiplied by their alpha.
+    FilterColourSpace ColourSpace {FilterColourSpace::SRGB};
+    /// @brief Whether the pixels' colours are multiplied by their alpha.
     bool Premultiplied {true};
   };
 
   /// @brief The light of a lighting node: in the direction of a distant light, or at a point, spreading in
   /// all directions or in a spot's cone.
-  struct FilterLight2D
+  struct FilterLight
   {
     enum class Kind : uint8
     {
@@ -96,6 +120,11 @@ namespace krys::gfx
       Point,
       Spot,
     };
+
+    friend consteval Kind MaxEnumValue(Kind) noexcept
+    {
+      return Kind::Spot;
+    }
 
     Kind Type {Kind::Distant};
     /// @brief A distant light: the unit vector towards it. A point or spot: where it is, in pixels from the
@@ -113,7 +142,7 @@ namespace krys::gfx
 
   /// @brief One step of a filter graph, which writes a texture over its region. Inputs read outside their
   /// own regions as transparent.
-  struct FilterNode2D
+  struct FilterNode
   {
     enum class Kind : uint8
     {
@@ -147,11 +176,16 @@ namespace krys::gfx
       Tile,
     };
 
+    friend consteval Kind MaxEnumValue(Kind) noexcept
+    {
+      return Kind::Tile;
+    }
+
     Kind Type {Kind::Offset};
-    Array<FilterInput2D, 2> Inputs {};
+    Array<FilterInput, 2> Inputs {};
     /// @brief The pixels the node writes, in the graph's pixels.
     RectI Region {};
-    FilterColourSpace2D ColourSpace {FilterColourSpace2D::SRGB};
+    FilterColourSpace ColourSpace {FilterColourSpace::SRGB};
 
     /// @brief `ColourMatrix`: four rows of five, each row's last value added, on colours from 0 to 1.
     Array<float, 20> Matrix {1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f,
@@ -164,7 +198,7 @@ namespace krys::gfx
     /// @brief `Flood`: premultiplied, from 0 to 1, in the node's colour space.
     Array<float, 4> Colour {};
     BlendMode Blend {BlendMode::Normal};
-    FilterCompositeOperator2D Operator {FilterCompositeOperator2D::Over};
+    FilterCompositeOperator Operator {FilterCompositeOperator::Over};
     Array<float, 4> K {};
 
     /// @brief `ConvolveMatrix`: the kernel's columns and rows, its values row by row, and the pixel it's
@@ -177,7 +211,7 @@ namespace krys::gfx
     float Bias {0.f};
     bool PreserveAlpha {false};
     /// @brief `ConvolveMatrix` and `Blur`: what's read past the region's edges.
-    FilterEdgeMode2D EdgeMode {FilterEdgeMode2D::None};
+    FilterEdgeMode EdgeMode {FilterEdgeMode::None};
 
     /// @brief `Morphology`: in whole pixels.
     Array<int32, 2> Radius {};
@@ -186,8 +220,8 @@ namespace krys::gfx
     Array<float, 2> StandardDeviation {};
 
     /// @brief `DisplacementMap`: the second input's channels that move pixels across and down.
-    FilterChannel2D XChannel {FilterChannel2D::Alpha};
-    FilterChannel2D YChannel {FilterChannel2D::Alpha};
+    FilterChannel XChannel {FilterChannel::Alpha};
+    FilterChannel YChannel {FilterChannel::Alpha};
 
     /// @brief Lighting: the alpha surface's height scale, the constants and exponent, the light's colour (in
     /// the node's colour space, from 0 to 1) and the light.
@@ -196,7 +230,7 @@ namespace krys::gfx
     float SpecularConstant {1.f};
     float SpecularExponent {1.f};
     Array<float, 3> LightingColour {1.f, 1.f, 1.f};
-    FilterLight2D Light {};
+    FilterLight Light {};
 
     /// @brief `Turbulence`: fractal noise rather than turbulence, the base frequencies (in user units), the
     /// octaves and seed, whether tiles stitch, the tile they stitch (in user units), and the graph's pixels
@@ -215,18 +249,9 @@ namespace krys::gfx
 
   /// @brief A filter: nodes in the order they're evaluated, each reading sources or earlier nodes; the last
   /// node's result is the filter's.
-  struct FilterGraph2D
+  struct FilterGraph
   {
-    List<FilterSource2D> Sources;
-    List<FilterNode2D> Nodes;
-  };
-
-  /// @brief A filter's result: a premultiplied texture whose texel (0, 0) is the top-left of `Region`, and
-  /// the result's colour space.
-  struct FilterResult2D
-  {
-    TextureHandle Texture {};
-    RectI Region {};
-    FilterColourSpace2D ColourSpace {FilterColourSpace2D::SRGB};
+    List<FilterSource> Sources;
+    List<FilterNode> Nodes;
   };
 }

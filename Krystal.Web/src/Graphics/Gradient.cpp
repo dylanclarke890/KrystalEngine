@@ -30,6 +30,7 @@
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Paint/PaintTextStream.hpp"
 
 namespace krys::web
 {

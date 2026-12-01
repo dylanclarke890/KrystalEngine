@@ -23,9 +23,9 @@
 
 #pragma once
 
-#include "Krystal.Colour/BlendMode.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Paint/BlendMode.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
 
 namespace krys::web

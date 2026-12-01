@@ -1,0 +1,40 @@
+﻿add_library(Krystal.Paint STATIC)
+
+target_link_libraries(Krystal.Paint
+  PUBLIC
+    Krystal.Core
+    Krystal.Colour
+    Krystal.Maths
+)
+
+set_target_properties(Krystal.Paint
+  PROPERTIES
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF
+    COMPILE_WARNING_AS_ERROR ON
+)
+
+target_compile_features(Krystal.Paint
+  PUBLIC
+    cxx_std_23
+)
+
+target_compile_options(Krystal.Paint
+  PRIVATE
+    $<$<CXX_COMPILER_ID:MSVC>:/W4 /MP /utf-8>
+)
+
+target_sources(Krystal.Paint
+  PUBLIC
+    FILE_SET HEADERS
+    BASE_DIRS
+      include
+    FILES
+      include/Krystal.Paint/BlendMode.hpp
+      include/Krystal.Paint/FilterGraph.hpp
+      include/Krystal.Paint/GradientSpreadMethod.hpp
+      include/Krystal.Paint/PaintTextStream.hpp
+
+  PRIVATE
+    src/PaintTextStream.cpp
+)

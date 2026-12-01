@@ -2512,7 +2512,7 @@ void main()
       {
         instance.Flags |= PremultipliedMatrix;
       }
-      if (layer.Filter->MatrixColourSpace == FilterColourSpace2D::LinearSRGB)
+      if (layer.Filter->MatrixColourSpace == FilterColourSpace::LinearSRGB)
       {
         instance.Flags |= LinearMatrix;
       }

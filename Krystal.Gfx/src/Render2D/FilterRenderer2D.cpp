@@ -731,13 +731,13 @@ void main()
     }
 
     /// @brief How an input in `from` is read by a node in `to`.
-    KRYS_NODISCARD uint32 ReadFlagsFor(FilterColourSpace2D from, FilterColourSpace2D to,
+    KRYS_NODISCARD uint32 ReadFlagsFor(FilterColourSpace from, FilterColourSpace to,
                                        bool premultiplied) noexcept
     {
       uint32 flags = premultiplied ? 0u : ReadStraight;
       if (from != to)
       {
-        flags |= to == FilterColourSpace2D::LinearSRGB ? ReadToLinear : ReadToSrgb;
+        flags |= to == FilterColourSpace::LinearSRGB ? ReadToLinear : ReadToSrgb;
       }
       return flags;
     }
@@ -842,9 +842,10 @@ void main()
     return {};
   }
 
-  Maybe<FilterResult2D> FilterRenderer2D::Render(CommandBuffer &commands, const FilterGraph2D &graph) noexcept
+  Maybe<FilterResult2D> FilterRenderer2D::Render(CommandBuffer &commands, const FilterGraph &graph,
+                                                 Span<const TextureHandle> sources) noexcept
   {
-    if (graph.Nodes.empty())
+    if (graph.Nodes.empty() || sources.size() < graph.Sources.size())
     {
       return null;
     }
@@ -866,7 +867,7 @@ void main()
     {
       TextureHandle Texture {};
       RectI Region {};
-      FilterColourSpace2D ColourSpace {FilterColourSpace2D::SRGB};
+      FilterColourSpace ColourSpace {FilterColourSpace::SRGB};
     };
 
     List<NodeResult> results(graph.Nodes.size());
@@ -879,22 +880,22 @@ void main()
       uint32 Flags {0u};
     };
 
-    auto readOf = [&](const FilterInput2D &input, FilterColourSpace2D space) -> Read
+    auto readOf = [&](const FilterInput &input, FilterColourSpace space) -> Read
     {
       switch (input.Type)
       {
-        case FilterInput2D::Kind::Source:
+        case FilterInput::Kind::Source:
         {
           if (input.Index >= graph.Sources.size())
           {
             break;
           }
           const auto &source = graph.Sources[input.Index];
-          return {.Texture = source.Texture,
+          return {.Texture = sources[input.Index],
                   .Region = source.Region,
                   .Flags = ReadFlagsFor(source.ColourSpace, space, source.Premultiplied)};
         }
-        case FilterInput2D::Kind::Node:
+        case FilterInput::Kind::Node:
         {
           if (input.Index >= results.size() || !results[input.Index].Texture.IsValid())
           {
@@ -905,7 +906,7 @@ void main()
                   .Region = result.Region,
                   .Flags = ReadFlagsFor(result.ColourSpace, space, true)};
         }
-        case FilterInput2D::Kind::None: break;
+        case FilterInput::Kind::None: break;
       }
       return {.Texture = _transparentTexture, .Region = {}, .Flags = 0u};
     };
@@ -964,7 +965,7 @@ void main()
 
       switch (node.Type)
       {
-        case FilterNode2D::Kind::ColourMatrix:
+        case FilterNode::Kind::ColourMatrix:
         {
           for (uint32 row = 0u; row < 4u; ++row)
           {
@@ -976,7 +977,7 @@ void main()
           }
           break;
         }
-        case FilterNode2D::Kind::ComponentTransfer:
+        case FilterNode::Kind::ComponentTransfer:
         {
           for (size_t i = 0u; i < 256u; ++i)
           {
@@ -989,14 +990,14 @@ void main()
           }
           break;
         }
-        case FilterNode2D::Kind::Offset: uniforms.P0 = {node.Offset[0], node.Offset[1], 0.f, 0.f}; break;
-        case FilterNode2D::Kind::Flood:  uniforms.P0 = node.Colour; break;
-        case FilterNode2D::Kind::Blend:  uniforms.Mode[1] = static_cast<uint32>(node.Blend); break;
-        case FilterNode2D::Kind::Composite:
+        case FilterNode::Kind::Offset: uniforms.P0 = {node.Offset[0], node.Offset[1], 0.f, 0.f}; break;
+        case FilterNode::Kind::Flood:  uniforms.P0 = node.Colour; break;
+        case FilterNode::Kind::Blend:  uniforms.Mode[1] = static_cast<uint32>(node.Blend); break;
+        case FilterNode::Kind::Composite:
           uniforms.Mode[1] = static_cast<uint32>(node.Operator);
           uniforms.P0 = node.K;
           break;
-        case FilterNode2D::Kind::ConvolveMatrix:
+        case FilterNode::Kind::ConvolveMatrix:
         {
           const size_t count = static_cast<size_t>(node.Order[0]) * node.Order[1];
           if (count == 0u || count > MaxKernelValues || node.Kernel.size() < count || node.Divisor == 0.f)
@@ -1013,8 +1014,8 @@ void main()
           }
           break;
         }
-        case FilterNode2D::Kind::Morphology:
-        case FilterNode2D::Kind::Blur:
+        case FilterNode::Kind::Morphology:
+        case FilterNode::Kind::Blur:
         {
           // Two passes, across into a scratch texture over the region, then down from it.
           const auto scratch = AcquireTexture(node.Region.Width(), node.Region.Height());
@@ -1022,7 +1023,7 @@ void main()
           {
             continue;
           }
-          if (node.Type == FilterNode2D::Kind::Morphology)
+          if (node.Type == FilterNode::Kind::Morphology)
           {
             uniforms.Mode[1] = node.Dilate ? 1u : 0u;
             uniforms.P0 = {static_cast<float>(node.Radius[0]), static_cast<float>(node.Radius[1]), 0.f, 0.f};
@@ -1043,13 +1044,13 @@ void main()
           recordPass(result.Texture, down, scratch, {}, {});
           continue;
         }
-        case FilterNode2D::Kind::DisplacementMap:
+        case FilterNode::Kind::DisplacementMap:
           uniforms.Mode[1] = static_cast<uint32>(node.XChannel);
           uniforms.Mode[2] = static_cast<uint32>(node.YChannel);
           uniforms.P0 = {node.Offset[0], node.Offset[1], 0.f, 0.f};
           break;
-        case FilterNode2D::Kind::DiffuseLighting:
-        case FilterNode2D::Kind::SpecularLighting:
+        case FilterNode::Kind::DiffuseLighting:
+        case FilterNode::Kind::SpecularLighting:
           uniforms.Mode[1] = static_cast<uint32>(node.Light.Type);
           uniforms.P0 = {node.SurfaceScale, node.DiffuseConstant, node.SpecularConstant,
                          node.SpecularExponent};
@@ -1059,7 +1060,7 @@ void main()
                          node.Light.SpecularExponent};
           uniforms.Matrix[0] = {node.Light.ConeCutOff, node.Light.ConeFullLight, 0.f, 0.f};
           break;
-        case FilterNode2D::Kind::Turbulence:
+        case FilterNode::Kind::Turbulence:
         {
           // Stitching adjusts the frequencies so the tile's edges join.
           auto frequency = node.BaseFrequency;
@@ -1094,7 +1095,7 @@ void main()
           turbulence = TurbulenceTableFor(node.Seed);
           break;
         }
-        case FilterNode2D::Kind::Tile:
+        case FilterNode::Kind::Tile:
           if (node.TileRect.IsEmpty())
           {
             continue;

@@ -21,7 +21,7 @@ Krystal.Booey is the only module that knows both Krystal.Web and Krystal.Gfx: it
 - Krystal.Web's graphics layers are `GraphicsLayerTextureMapper`s composited by `TextureMapperLayer` (`Compositing/`); the view keeps the painted page in tiles and repaints only damage.
 - Image buffers: `ImageBufferRender2DBackend` is the accelerated buffer (canvas bitmaps). It records into a display list and renders into the texture it keeps when next drawn; readbacks render at once and use `Device::ReadTexture`. `ImageBufferTextures` renders and uploads images through renderers that record into the replay's command buffer ahead of its passes; textures are pooled by size across replays, which is safe because OpenGL runs commands in order. `AcceleratedImageBuffers` renders outside a paint, waiting for the GPU before and after because transient memory belongs to the host's frames.
 - External images (engine textures through a `<canvas>`'s `"krystal-texture"` context, canvas snapshots) are `TextureImage`s drawn without a copy.
-- `FilterGraph2DBuilder` is Krystal.Web's accelerated filter backend, turning each effect into `FilterGraph2D` nodes.
+- `FilterGraph2DBuilder` is Krystal.Web's accelerated filter backend, turning each effect into nodes of a Krystal.Paint `FilterGraph` and keeping the textures its sources read.
 - `FontFaceCache` maps a Krystal.Web `Font` to a `FontFace2D`, one per FreeType face, synthetic bold or oblique, and palette (index and overridden colours), shared by every size.
 - Controls use the Adwaita theme behind `RenderTheme`'s interface, so another theme can replace it.
 

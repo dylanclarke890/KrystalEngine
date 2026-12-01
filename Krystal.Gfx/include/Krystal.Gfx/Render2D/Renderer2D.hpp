@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include "Krystal.Colour/AlphaPremultiplication.hpp"
-#include "Krystal.Colour/BlendMode.hpp"
 #include "Krystal.Colour/ColourTypes.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
@@ -17,7 +16,6 @@
 #include "Krystal.Gfx/Formats.hpp"
 #include "Krystal.Gfx/Handles.hpp"
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
-#include "Krystal.Gfx/Render2D/FilterGraph2D.hpp"
 #include "Krystal.Gfx/Render2D/FontFace2D.hpp"
 #include "Krystal.Gfx/Render2D/GlyphAtlas.hpp"
 #include "Krystal.Gfx/Render2D/Gradient2D.hpp"
@@ -29,6 +27,8 @@
 #include "Krystal.Gfx/Render2D/StrokeStyle.hpp"
 #include "Krystal.Gfx/Sampler.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Paint/BlendMode.hpp"
+#include "Krystal.Paint/FilterGraph.hpp"
 
 namespace krys::gfx
 {
@@ -117,7 +117,7 @@ namespace krys::gfx
     bool MatrixOnPremultiplied {false};
     /// @brief For `ColourMatrix`: the colour space the matrix applies in. In linear sRGB, the colours are
     /// converted to linear light first, and the matrix's result is kept as it is.
-    FilterColourSpace2D MatrixColourSpace {FilterColourSpace2D::SRGB};
+    FilterColourSpace MatrixColourSpace {FilterColourSpace::SRGB};
     float BlurRadius {0.f};
     /// @brief For `Blur`: what it reads past the edges of the layer, which are its clip when it has one.
     EdgeMode2D BlurEdgeMode {EdgeMode2D::None};
@@ -133,7 +133,7 @@ namespace krys::gfx
     /// the alpha), and the colour is black, as Skia's luma colour filter. The luminance is of the colour in
     /// @p colourSpace: linear sRGB for SVG's `color-interpolation: linearRGB`.
     KRYS_NODISCARD static LayerFilter2D
-      LuminanceToAlpha(FilterColourSpace2D colourSpace = FilterColourSpace2D::SRGB) noexcept
+      LuminanceToAlpha(FilterColourSpace colourSpace = FilterColourSpace::SRGB) noexcept
     {
       return {.Type = Kind::ColourMatrix,
               .Matrix = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f,     0.f,     0.f,     0.f, 0.f,
