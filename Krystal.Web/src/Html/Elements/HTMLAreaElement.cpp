@@ -7,12 +7,12 @@
 #include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/Algorithms/HyperlinkAlgorithms.hpp"
 #include "Krystal.Web/Html/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLMapElement.hpp"
 #include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
+#include "Krystal.Web/Html/Mixins/HyperlinkElementUtils.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
@@ -130,6 +130,125 @@ namespace krys::web
   void HTMLAreaElement::NoHref(bool value) noexcept
   {
     html::Reflect<bool>(*this, u8"nohref", krys::move(value));
+  }
+
+#pragma endregion
+
+#pragma region HyperlinkElementUtils Mixin
+
+  USVString HTMLAreaElement::Origin() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Origin(*this);
+  }
+
+  USVString HTMLAreaElement::Protocol() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Protocol(*this);
+  }
+
+  void HTMLAreaElement::Protocol(DOMStringView value) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Protocol(*this, value);
+  }
+
+  USVString HTMLAreaElement::Username() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Username(*this);
+  }
+
+  void HTMLAreaElement::Username(DOMStringView user) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Username(*this, user);
+  }
+
+  USVString HTMLAreaElement::Password() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Password(*this);
+  }
+
+  void HTMLAreaElement::Password(DOMStringView password) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Password(*this, password);
+  }
+
+  USVString HTMLAreaElement::Host() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Host(*this);
+  }
+
+  void HTMLAreaElement::Host(DOMStringView value) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Host(*this, value);
+  }
+
+  USVString HTMLAreaElement::Hostname() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Hostname(*this);
+  }
+
+  void HTMLAreaElement::Hostname(DOMStringView host) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Hostname(*this, host);
+  }
+
+  USVString HTMLAreaElement::Port() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Port(*this);
+  }
+
+  void HTMLAreaElement::Port(DOMStringView value) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Port(*this, value);
+  }
+
+  USVString HTMLAreaElement::Pathname() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Pathname(*this);
+  }
+
+  void HTMLAreaElement::Pathname(DOMStringView value) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Pathname(*this, value);
+  }
+
+  USVString HTMLAreaElement::Search() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Search(*this);
+  }
+
+  void HTMLAreaElement::Search(DOMStringView value) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Search(*this, value);
+  }
+
+  USVString HTMLAreaElement::Hash() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Hash(*this);
+  }
+
+  void HTMLAreaElement::Hash(DOMStringView value) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Hash(*this, value);
+  }
+
+  DOMString HTMLAreaElement::HrefLang() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::HrefLang(*this);
+  }
+
+  void HTMLAreaElement::HrefLang(DOMString value) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::HrefLang(*this, krys::move(value));
+  }
+
+  DOMString HTMLAreaElement::Type() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Type(*this);
+  }
+
+  void HTMLAreaElement::Type(DOMString value) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Type(*this, krys::move(value));
   }
 
 #pragma endregion
@@ -414,16 +533,5 @@ namespace krys::web
       _coords = html::Numbers::ParseListOfFloatingPointNumbers(value.value_or({}));
       InvalidateCachedRegion();
     }
-  }
-
-  net::Url HTMLAreaElement::FullUrl() const noexcept
-  {
-    return html::HyperlinkAlgorithms::Href(*this);
-  }
-
-  void HTMLAreaElement::SetFullUrl(const net::Url &url) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    html::HyperlinkAlgorithms::SetHref(*this, url);
   }
 }

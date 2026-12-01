@@ -2014,7 +2014,7 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/Microsyntaxes/Numbers.hpp
   include/Krystal.Web/Html/Microsyntaxes/ParserIdioms.hpp
   include/Krystal.Web/Html/Mixins/HTMLOrSVGOrMathMLElement.hpp
-  include/Krystal.Web/Html/Mixins/UrlDecomposition.hpp
+  include/Krystal.Web/Html/Mixins/HyperlinkElementUtils.hpp
   include/Krystal.Web/Html/Parser/CharacterReference.hpp
   include/Krystal.Web/Html/Parser/DocumentParser.hpp
   include/Krystal.Web/Html/Parser/FormattingElementList.hpp
@@ -2223,7 +2223,7 @@ set(KRYSTAL_WEB_HTML_SOURCES
   src/Html/Microsyntaxes/Numbers.cpp
   src/Html/Microsyntaxes/ParserIdioms.cpp
   src/Html/Mixins/HTMLOrSVGOrMathMLElement.cpp
-  src/Html/Mixins/UrlDecomposition.cpp
+  src/Html/Mixins/HyperlinkElementUtils.cpp
   src/Html/Parser/DocumentParser.cpp
   src/Html/Parser/FormattingElementList.cpp
   src/Html/Parser/OpenElementStack.cpp

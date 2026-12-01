@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Html/Mixins/UrlDecomposition.hpp"
+﻿#include "Krystal.Web/Html/Mixins/HyperlinkElementUtils.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web.Tests/Loader/NavigationTestUtils.hpp"
@@ -10,8 +10,8 @@ namespace krys::web::html::tests
   using web::tests::NavigationFixture;
   using web::tests::Str;
 
-  TEST_CASE("HTMLHyperlinkElementUtils: the parts of a link's URL",
-            "[HTML][URLDecomposition][html:dom-hyperlink-origin]"
+  TEST_CASE("HyperlinkElementUtils: the parts of a link's URL",
+            "[HTML][HyperlinkElementUtils][html:dom-hyperlink-origin]"
             "[html:dom-hyperlink-protocol][html:dom-hyperlink-username][html:dom-hyperlink-password]"
             "[html:dom-hyperlink-host][html:dom-hyperlink-hostname]"
             "[html:dom-hyperlink-port][html:dom-hyperlink-pathname][html:dom-hyperlink-search]"
@@ -60,8 +60,8 @@ namespace krys::web::html::tests
     CHECK(Str(fixture.Get<HTMLAnchorElement>(u8"js").Protocol()) == "javascript:");
   }
 
-  TEST_CASE("HTMLHyperlinkElementUtils: changing the parts of a link's URL",
-            "[HTML][URLDecomposition][html:dom-hyperlink-origin]"
+  TEST_CASE("HyperlinkElementUtils: changing the parts of a link's URL",
+            "[HTML][HyperlinkElementUtils][html:dom-hyperlink-origin]"
             "[html:dom-hyperlink-protocol][html:dom-hyperlink-username][html:dom-hyperlink-password]"
             "[html:dom-hyperlink-host][html:dom-hyperlink-hostname]"
             "[html:dom-hyperlink-port][html:dom-hyperlink-pathname][html:dom-hyperlink-search]"
@@ -136,8 +136,8 @@ namespace krys::web::html::tests
     CHECK(Str(a.Href()) == "https://example.com/dir/rel/ative");
   }
 
-  TEST_CASE("HTMLHyperlinkElementUtils: a null URL, and a URL with an opaque path",
-            "[HTML][URLDecomposition][html:dom-hyperlink-origin]"
+  TEST_CASE("HyperlinkElementUtils: a null URL, and a URL with an opaque path",
+            "[HTML][HyperlinkElementUtils][html:dom-hyperlink-origin]"
             "[html:dom-hyperlink-protocol][html:dom-hyperlink-username][html:dom-hyperlink-password]"
             "[html:dom-hyperlink-host][html:dom-hyperlink-hostname]"
             "[html:dom-hyperlink-port][html:dom-hyperlink-pathname][html:dom-hyperlink-search]"
@@ -220,12 +220,28 @@ namespace krys::web::html::tests
     CHECK(attr(u8"empty") == "https://h.test:5/a%20b?a%20b#a%20b");
   }
 
-  TEST_CASE("URLDecomposition::SerializedOrigin",
-            "[HTML][URLDecomposition][html:ascii-serialisation-of-an-origin][html:concept-origin]")
+  TEST_CASE("HyperlinkElementUtils: hreflang and type", "[HTML][HyperlinkElementUtils][html:dom-a-hreflang]"
+                                                        "[html:dom-a-type]")
+  {
+    NavigationFixture fixture(u8R"(<map><area id=area hreflang=fr type="text/html"><area id=bare></map>)");
+    auto &area = fixture.Get<HTMLAreaElement>(u8"area");
+    CHECK(Str(area.HrefLang()) == "fr");
+    CHECK(Str(area.Type()) == "text/html");
+
+    auto &bare = fixture.Get<HTMLAreaElement>(u8"bare");
+    CHECK(Str(bare.HrefLang()).empty());
+    bare.HrefLang(u8"de");
+    bare.Type(u8"text/plain");
+    CHECK(bare.GetAttribute(u8"hreflang") == u8"de");
+    CHECK(bare.GetAttribute(u8"type") == u8"text/plain");
+  }
+
+  TEST_CASE("HyperlinkElementUtils::SerializedOrigin",
+            "[HTML][HyperlinkElementUtils][html:ascii-serialisation-of-an-origin][html:concept-origin]")
   {
     auto origin = [](utf8_stringview url)
     {
-      return Str(UrlDecomposition::SerializedOrigin(net::Url(url)));
+      return Str(mixins::HyperlinkElementUtils::SerializedOrigin(net::Url(url)));
     };
     CHECK(origin(u8"https://example.com:8443/a?b#c") == "https://example.com:8443");
     CHECK(origin(u8"http://example.com:80/") == "http://example.com");
@@ -237,19 +253,19 @@ namespace krys::web::html::tests
     CHECK(origin(u8"about:blank") == "null");
   }
 
-  TEST_CASE("URLDecomposition::ParsePort", "[HTML][URLDecomposition]")
+  TEST_CASE("HyperlinkElementUtils::ParsePort", "[HTML][HyperlinkElementUtils]")
   {
-    CHECK(UrlDecomposition::ParsePort(u8"8080", u8"https") == Maybe<uint16>(8'080));
-    CHECK(UrlDecomposition::ParsePort(u8"80abc", u8"https") == Maybe<uint16>(80));
-    CHECK(UrlDecomposition::ParsePort(u8"8\t0", u8"https") == Maybe<uint16>(80));
+    CHECK(mixins::HyperlinkElementUtils::ParsePort(u8"8080", u8"https") == Maybe<uint16>(8'080));
+    CHECK(mixins::HyperlinkElementUtils::ParsePort(u8"80abc", u8"https") == Maybe<uint16>(80));
+    CHECK(mixins::HyperlinkElementUtils::ParsePort(u8"8\t0", u8"https") == Maybe<uint16>(80));
     // The scheme's default port, and no digits at all, parse as no port.
-    auto defaultPort = UrlDecomposition::ParsePort(u8"443", u8"https");
+    auto defaultPort = mixins::HyperlinkElementUtils::ParsePort(u8"443", u8"https");
     REQUIRE(defaultPort.has_value());
     CHECK_FALSE(defaultPort->has_value());
-    auto empty = UrlDecomposition::ParsePort(u8"", u8"https");
+    auto empty = mixins::HyperlinkElementUtils::ParsePort(u8"", u8"https");
     REQUIRE(empty.has_value());
     CHECK_FALSE(empty->has_value());
-    CHECK_FALSE(UrlDecomposition::ParsePort(u8"abc", u8"https").has_value());
-    CHECK_FALSE(UrlDecomposition::ParsePort(u8"65536", u8"https").has_value());
+    CHECK_FALSE(mixins::HyperlinkElementUtils::ParsePort(u8"abc", u8"https").has_value());
+    CHECK_FALSE(mixins::HyperlinkElementUtils::ParsePort(u8"65536", u8"https").has_value());
   }
 }
