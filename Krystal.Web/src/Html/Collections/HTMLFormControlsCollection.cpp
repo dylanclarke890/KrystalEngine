@@ -15,6 +15,46 @@ namespace krys::web
   {
   }
 
+#pragma region HTMLFormControlsCollection
+
+  RefPtr<Element> HTMLFormControlsCollection::NamedItem(DOMStringView name) noexcept
+  {
+    auto namedItems = NamedItems(name);
+    return namedItems.empty() ? nullptr : RefPtr<Element>(namedItems.front());
+  }
+
+  Maybe<Variant<RefPtr<RadioNodeList>, RefPtr<Element>>>
+    HTMLFormControlsCollection::NamedItemOrItems(DOMStringView name) const noexcept
+  {
+    // 1. If name is the empty string, return null and stop the algorithm. (NamedItems.)
+    auto namedItems = NamedItems(name);
+
+    // 3. Otherwise, if there are no nodes in the collection that have either an id attribute or a name
+    //    attribute equal to name, then return null and stop the algorithm.
+    if (namedItems.empty())
+    {
+      return std::nullopt;
+    }
+
+    // 2. If, at the time the method is called, there is exactly one node in the collection that has either an
+    //    id attribute or a name attribute equal to name, then return that node and stop the algorithm.
+    if (namedItems.size() == 1)
+    {
+      return Variant<RefPtr<RadioNodeList>, RefPtr<Element>> {RefPtr<Element>(namedItems[0])};
+    }
+
+    // 4. Otherwise, create a new RadioNodeList object representing a live view of the
+    //    HTMLFormControlsCollection object, further filtered so that the only nodes in the RadioNodeList
+    //    object are those that have either an id attribute or a name attribute equal to name. The nodes in
+    //    the RadioNodeList object must be sorted in tree order.
+    // 5. Return that RadioNodeList object.
+    // (The form keeps one per name, so the same one is returned while it lives.)
+    return Variant<RefPtr<RadioNodeList>, RefPtr<Element>> {
+      RefPtr<RadioNodeList>(_ownerNode->RadioNodeListForName(name))};
+  }
+
+#pragma endregion
+
   void HTMLFormControlsCollection::InvalidateCache() noexcept
   {
     _cachedElement = nullptr;
@@ -22,40 +62,6 @@ namespace krys::web
     _itemsById.clear();
     _itemsByName.clear();
     LiveHTMLCollection::InvalidateCache();
-  }
-
-  HTMLElement *HTMLFormControlsCollection::EnumeratableFrom(size_t offset) const noexcept
-  {
-    auto &elements = _ownerNode->ListedElements();
-    for (size_t i = offset; i < elements.size(); ++i)
-    {
-      auto *element = elements[i].get();
-      if (element && element->AsFormListedElement()->IsEnumeratable())
-      {
-        _cachedElement = element;
-        _cachedElementOffset = i;
-        return element;
-      }
-    }
-    return nullptr;
-  }
-
-  Element *HTMLFormControlsCollection::CollectionBegin() const noexcept
-  {
-    return EnumeratableFrom(0);
-  }
-
-  Element *HTMLFormControlsCollection::CollectionNext(Element &element) const noexcept
-  {
-    if (_cachedElement == &element)
-    {
-      return EnumeratableFrom(_cachedElementOffset + 1);
-    }
-
-    auto &elements = _ownerNode->ListedElements();
-    auto position = std::ranges::find_if(elements, [&](auto &listed) { return listed.get() == &element; });
-    krys_debug_assert(position != elements.end());
-    return EnumeratableFrom(static_cast<size_t>(position - elements.begin()) + 1);
   }
 
   List<Ref<Element>> HTMLFormControlsCollection::NamedItems(DOMStringView name) const noexcept
@@ -100,39 +106,37 @@ namespace krys::web
     return result;
   }
 
-  RefPtr<Element> HTMLFormControlsCollection::NamedItem(DOMStringView name) noexcept
+  HTMLElement *HTMLFormControlsCollection::EnumeratableFrom(size_t offset) const noexcept
   {
-    auto namedItems = NamedItems(name);
-    return namedItems.empty() ? nullptr : RefPtr<Element>(namedItems.front());
+    auto &elements = _ownerNode->ListedElements();
+    for (size_t i = offset; i < elements.size(); ++i)
+    {
+      auto *element = elements[i].get();
+      if (element && element->AsFormListedElement()->IsEnumeratable())
+      {
+        _cachedElement = element;
+        _cachedElementOffset = i;
+        return element;
+      }
+    }
+    return nullptr;
   }
 
-  Maybe<Variant<RefPtr<RadioNodeList>, RefPtr<Element>>>
-    HTMLFormControlsCollection::NamedItemOrItems(DOMStringView name) const noexcept
+  Element *HTMLFormControlsCollection::CollectionBegin() const noexcept
   {
-    // 1. If name is the empty string, return null and stop the algorithm. (NamedItems.)
-    auto namedItems = NamedItems(name);
+    return EnumeratableFrom(0);
+  }
 
-    // 3. Otherwise, if there are no nodes in the collection that have either an id attribute or a name
-    //    attribute equal to name, then return null and stop the algorithm.
-    if (namedItems.empty())
+  Element *HTMLFormControlsCollection::CollectionNext(Element &element) const noexcept
+  {
+    if (_cachedElement == &element)
     {
-      return std::nullopt;
+      return EnumeratableFrom(_cachedElementOffset + 1);
     }
 
-    // 2. If, at the time the method is called, there is exactly one node in the collection that has either an
-    //    id attribute or a name attribute equal to name, then return that node and stop the algorithm.
-    if (namedItems.size() == 1)
-    {
-      return Variant<RefPtr<RadioNodeList>, RefPtr<Element>> {RefPtr<Element>(namedItems[0])};
-    }
-
-    // 4. Otherwise, create a new RadioNodeList object representing a live view of the
-    //    HTMLFormControlsCollection object, further filtered so that the only nodes in the RadioNodeList
-    //    object are those that have either an id attribute or a name attribute equal to name. The nodes in
-    //    the RadioNodeList object must be sorted in tree order.
-    // 5. Return that RadioNodeList object.
-    // (The form keeps one per name, so the same one is returned while it lives.)
-    return Variant<RefPtr<RadioNodeList>, RefPtr<Element>> {
-      RefPtr<RadioNodeList>(_ownerNode->RadioNodeListForName(name))};
+    auto &elements = _ownerNode->ListedElements();
+    auto position = std::ranges::find_if(elements, [&](auto &listed) { return listed.get() == &element; });
+    krys_debug_assert(position != elements.end());
+    return EnumeratableFrom(static_cast<size_t>(position - elements.begin()) + 1);
   }
 }

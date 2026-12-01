@@ -9,7 +9,7 @@ namespace krys::web
   {
   }
 
-#pragma region HTMLHeadingElement Obsolete members
+#pragma region HTMLParagraphElement (Obsolete methods)
 
   DOMString HTMLParagraphElement::Align() const noexcept
   {
@@ -22,8 +22,6 @@ namespace krys::web
   }
 
 #pragma endregion
-
-#pragma region Presentational hints
 
   void HTMLParagraphElement::CollectPresentationalHintsForAttribute(
     const DOMStringAtom &localName, const DOMStringAtom &namespaceURI, DOMStringView value,
@@ -57,6 +55,4 @@ namespace krys::web
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

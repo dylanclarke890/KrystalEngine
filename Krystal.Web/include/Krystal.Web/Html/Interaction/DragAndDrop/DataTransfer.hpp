@@ -29,7 +29,7 @@ namespace krys::web
   class DataTransferItemList;
 
   /// @brief The data of a drag, a clipboard event or an input event, and what a page may do with it.
-  /// @see https://html.spec.whatwg.org/multipage/dnd.html#datatransfer
+  /// @see https://html.spec.whatwg.org/multipage/dnd.html#the-datatransfer-interface
   class DataTransfer final : public RefCounted<DataTransfer>, public CanMakeWeakPtr<DataTransfer>
   {
     KRYS_NON_COPY_MOVABLE(DataTransfer);
@@ -92,10 +92,10 @@ namespace krys::web
   public:
     ~DataTransfer() noexcept;
 
-#pragma region DataTransfer - https://html.spec.whatwg.org/multipage/dnd.html#datatransfer
-
     /// @see https://html.spec.whatwg.org/multipage/dnd.html#dom-datatransfer
     KRYS_NODISCARD static Ref<DataTransfer> Create() noexcept;
+
+#pragma region DataTransfer - https://html.spec.whatwg.org/multipage/dnd.html#datatransfer
 
     /// @see https://html.spec.whatwg.org/multipage/dnd.html#dom-datatransfer-dropeffect
     KRYS_NODISCARD DOMString DropEffect() const noexcept;

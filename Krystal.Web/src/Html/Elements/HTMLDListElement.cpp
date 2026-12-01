@@ -8,7 +8,7 @@ namespace krys::web
   {
   }
 
-#pragma region HTMLDListElement Obsolete members
+#pragma region HTMLDListElement (Obsolete methods)
 
   bool HTMLDListElement::Compact() const noexcept
   {

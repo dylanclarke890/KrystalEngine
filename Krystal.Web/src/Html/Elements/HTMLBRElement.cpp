@@ -11,17 +11,7 @@ namespace krys::web
   {
   }
 
-  RenderPtr<RenderElement> HTMLBRElement::CreateElementRenderer(RenderStyle &&style) noexcept
-  {
-    if (RenderElement::IsContentDataSupported(style.Content()))
-    {
-      return RenderElement::CreateFor(*this, krys::move(style));
-    }
-
-    return CreateRenderer<RenderLineBreak>(*this, krys::move(style));
-  }
-
-#pragma region HTMLBRElement Obsolete members
+#pragma region HTMLBRElement (Obsolete methods)
 
   DOMString HTMLBRElement::Clear() const noexcept
   {
@@ -35,7 +25,15 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
+  RenderPtr<RenderElement> HTMLBRElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  {
+    if (RenderElement::IsContentDataSupported(style.Content()))
+    {
+      return RenderElement::CreateFor(*this, krys::move(style));
+    }
+
+    return CreateRenderer<RenderLineBreak>(*this, krys::move(style));
+  }
 
   bool HTMLBRElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                          const DOMStringAtom &namespaceURI) const noexcept
@@ -75,6 +73,4 @@ namespace krys::web
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

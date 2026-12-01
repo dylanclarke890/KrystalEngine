@@ -12,27 +12,6 @@ namespace krys::web
 
 #pragma region HTMLTableColElement
 
-  void HTMLTableColElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                               Maybe<DOMStringView> value,
-                                               const DOMStringAtom &namespaceURI) noexcept
-  {
-    HTMLTablePartElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI != null)
-    {
-      return;
-    }
-
-    if (localName == u8"span")
-    {
-      if (auto *col = DynamicDowncast<RenderTableCol>(Renderer()))
-      {
-        col->UpdateFromElement();
-      }
-    }
-    // A width change needs nothing here: it's a presentational hint, so the column is styled and laid out
-    // again.
-  }
-
   uint32 HTMLTableColElement::Span() const noexcept
   {
     return html::Reflect<uint32, html::ReflectDefault<uint32> {1}, html::ReflectRange<uint32> {1u, 1'000u}>(
@@ -46,7 +25,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLTableColElement Obsolete members
+#pragma region HTMLTableColElement (Obsolete methods)
 
   DOMString HTMLTableColElement::Align() const noexcept
   {
@@ -100,7 +79,39 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
+  const css::MutableStyleProperties *HTMLTableColElement::AdditionalPresentationalHintStyle() const noexcept
+  {
+    if (TagQualifiedName().TagName() != TagName::colgroup)
+    {
+      return nullptr;
+    }
+    if (const auto *table = FindParentTable())
+    {
+      return table->AdditionalGroupStyle(false);
+    }
+    return nullptr;
+  }
+
+  void HTMLTableColElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                               Maybe<DOMStringView> value,
+                                               const DOMStringAtom &namespaceURI) noexcept
+  {
+    HTMLTablePartElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI != null)
+    {
+      return;
+    }
+
+    if (localName == u8"span")
+    {
+      if (auto *col = DynamicDowncast<RenderTableCol>(Renderer()))
+      {
+        col->UpdateFromElement();
+      }
+    }
+    // A width change needs nothing here: it's a presentational hint, so the column is styled and laid out
+    // again.
+  }
 
   bool
     HTMLTableColElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
@@ -134,19 +145,4 @@ namespace krys::web
     }
     HTMLTablePartElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-  const css::MutableStyleProperties *HTMLTableColElement::AdditionalPresentationalHintStyle() const noexcept
-  {
-    if (TagQualifiedName().TagName() != TagName::colgroup)
-    {
-      return nullptr;
-    }
-    if (const auto *table = FindParentTable())
-    {
-      return table->AdditionalGroupStyle(false);
-    }
-    return nullptr;
-  }
-
-#pragma endregion
 }

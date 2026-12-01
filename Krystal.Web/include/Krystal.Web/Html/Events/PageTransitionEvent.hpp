@@ -13,7 +13,7 @@ namespace krys::web
   };
 
   /// @brief `pageshow` and `pagehide`: a document is shown or hidden as its frame navigates.
-  /// @see https://html.spec.whatwg.org/multipage/nav-history-apis.html#pagetransitionevent
+  /// @see https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-pagetransitionevent-interface
   class PageTransitionEvent final : public Event
   {
   private:
@@ -29,12 +29,16 @@ namespace krys::web
     /// @brief A trusted page transition event, which bubbles and is cancelable.
     KRYS_NODISCARD static Ref<PageTransitionEvent> Create(const DOMStringAtom &type, bool persisted) noexcept;
 
+#pragma region PageTransitionEvent - https://html.spec.whatwg.org/multipage/nav-history-apis.html#pagetransitionevent
+
     /// @brief Whether the document comes from, or goes into, the back/forward cache.
     /// @see https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-pagetransitionevent-persisted
     KRYS_NODISCARD bool Persisted() const noexcept
     {
       return _persisted;
     }
+
+#pragma endregion
 
     KRYS_NODISCARD bool IsPageTransitionEvent() const noexcept final
     {

@@ -8,7 +8,7 @@ namespace krys::web
   {
   }
 
-#pragma region HTMLTableCaptionElement Obsolete members
+#pragma region HTMLTableCaptionElement (Obsolete methods)
 
   DOMString HTMLTableCaptionElement::Align() const noexcept
   {
@@ -21,8 +21,6 @@ namespace krys::web
   }
 
 #pragma endregion
-
-#pragma region Presentational hints
 
   void HTMLTableCaptionElement::CollectPresentationalHintsForAttribute(
     const DOMStringAtom &localName, const DOMStringAtom &namespaceURI, DOMStringView value,
@@ -43,6 +41,4 @@ namespace krys::web
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

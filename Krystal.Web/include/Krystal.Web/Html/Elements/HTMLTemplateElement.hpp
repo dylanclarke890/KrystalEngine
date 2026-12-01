@@ -5,7 +5,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/scripting.html#htmltemplateelement
+  /// @see https://html.spec.whatwg.org/multipage/scripting.html#the-template-element
   class HTMLTemplateElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLTemplateElement);
@@ -25,6 +25,50 @@ namespace krys::web
 
     /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-content
     RefPtr<DocumentFragment> Content() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-htmlfor
+    KRYS_NODISCARD DOMString HtmlFor() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-htmlfor
+    void HtmlFor(DOMString value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootmode
+    KRYS_NODISCARD DOMString ShadowRootMode() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootmode
+    void ShadowRootMode(DOMString value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootdelegatesfocus
+    KRYS_NODISCARD bool ShadowRootDelegatesFocus() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootdelegatesfocus
+    void ShadowRootDelegatesFocus(bool value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootserializable
+    KRYS_NODISCARD bool ShadowRootSerialisable() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootserializable
+    void ShadowRootSerialisable(bool value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootslotassignment
+    KRYS_NODISCARD DOMString ShadowRootSlotAssignment() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootslotassignment
+    void ShadowRootSlotAssignment(DOMString value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootclonable
+    KRYS_NODISCARD bool ShadowRootClonable() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootclonable
+    void ShadowRootClonable(bool value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootcustomelementregistry
+    KRYS_NODISCARD DOMString ShadowRootCustomElementRegistry() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootcustomelementregistry
+    void ShadowRootCustomElementRegistry(DOMString value) noexcept;
+
+#pragma endregion
 
     /// @brief The template contents: a document fragment, or the shadow root of the host a declarative shadow
     /// root was attached to (the template element is then never inserted).
@@ -65,42 +109,6 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/scripting.html#prepare-content-patching
     KRYS_NODISCARD bool PrepareContentPatching(ContainerNode &scope) noexcept;
 
-    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-htmlfor
-    KRYS_NODISCARD DOMString HtmlFor() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-htmlfor
-    void HtmlFor(DOMString value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootmode
-    KRYS_NODISCARD DOMString ShadowRootMode() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootmode
-    void ShadowRootMode(DOMString value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootdelegatesfocus
-    KRYS_NODISCARD bool ShadowRootDelegatesFocus() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootdelegatesfocus
-    void ShadowRootDelegatesFocus(bool value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootslotassignment
-    KRYS_NODISCARD DOMString ShadowRootSlotAssignment() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootslotassignment
-    void ShadowRootSlotAssignment(DOMString value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootclonable
-    KRYS_NODISCARD bool ShadowRootClonable() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootclonable
-    void ShadowRootClonable(bool value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootserializable
-    KRYS_NODISCARD bool ShadowRootSerialisable() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootserializable
-    void ShadowRootSerialisable(bool value) noexcept;
-
     /// @brief The `shadowrootreferencetarget` attribute: the reference target of the declarative shadow root
     /// the template makes, or null without one.
     /// @see https://html.spec.whatwg.org/#dom-template-shadowrootreferencetarget
@@ -108,14 +116,6 @@ namespace krys::web
 
     /// @see https://html.spec.whatwg.org/#dom-template-shadowrootreferencetarget
     void ShadowRootReferenceTarget(Maybe<DOMString> value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootcustomelementregistry
-    KRYS_NODISCARD DOMString ShadowRootCustomElementRegistry() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/scripting.html#dom-template-shadowrootcustomelementregistry
-    void ShadowRootCustomElementRegistry(DOMString value) noexcept;
-
-#pragma endregion
 
   protected:
     void OnAdopt(Document &oldDocument) noexcept override;

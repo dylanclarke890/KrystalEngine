@@ -25,6 +25,90 @@ namespace krys::web
     UpdateAttributesFromData();
   }
 
+  void ProcessingInstruction::UpdateAttributesFromData() noexcept
+  {
+    // 1. Clear pi's attribute map.
+    _attributeMap.clear();
+
+    // 2. Let result be the parsing result of invoking the rules for parsing pseudo-attributes from a string
+    //    given pi's data.
+    auto result = xml::ParsePseudoAttributes(Data());
+
+    // 3. If result is an error, then return.
+    if (!result)
+    {
+      return;
+    }
+
+    // 4. For each pseudo-attribute pseudoAttr of result: set pi's attribute map[pseudoAttr's name] to
+    //    pseudoAttr's value.
+    _attributeMap = krys::move(*result);
+  }
+
+  void ProcessingInstruction::UpdateDataFromAttributes() noexcept
+  {
+    // 1. Let data be the empty string.
+    DOMString data;
+
+    // 2. For each name -> value of pi's attribute map:
+    for (auto &[name, value] : _attributeMap)
+    {
+      // 2a. If data is not the empty string, then append U+0020 SPACE to data.
+      if (!data.empty())
+      {
+        data += u8' ';
+      }
+
+      // 2b. Append name to data.
+      // 2c. Append U+003D (=) to data.
+      // 2d. Append U+0022 (") to data.
+      data += name;
+      data += u8"=\"";
+
+      // 2e. Replace any U+0026 (&) in value with "&amp;".
+      // 2f. Replace any U+003C (<) in value with "&lt;".
+      // 2g. Replace any U+003E (>) in value with "&gt;".
+      // 2h. Replace any U+0022 (") in value with "&quot;".
+      // 2i. Append value to data.
+      for (auto ch : value)
+      {
+        switch (ch)
+        {
+          case u8'&': data += u8"&amp;"; break;
+          case u8'<': data += u8"&lt;"; break;
+          case u8'>': data += u8"&gt;"; break;
+          case u8'"': data += u8"&quot;"; break;
+          default:    data += ch; break;
+        }
+      }
+
+      // 2j. Append U+0022 (") to data.
+      data += u8'"';
+    }
+
+    // 3. Replace data of pi with 0, pi's length, data, and true.
+    (void)dom::TextAlgorithms::Replace(*this, 0uz, Length(), krys::move(data), true);
+  }
+
+  ProcessingInstruction::~ProcessingInstruction() noexcept
+  {
+    // The sheet and the load may outlive the node, so they let go of it.
+    if (RefPtr<CSSStyleSheet> sheet = _sheet)
+    {
+      sheet->ClearOwnerNode();
+    }
+
+    if (CachedResourceHandle cachedSheet = _cachedSheet)
+    {
+      cachedSheet->RemoveClient(*this);
+    }
+
+    if (IsConnected())
+    {
+      NodeDocument().StyleScope().RemoveStyleSheetCandidateNode(*this);
+    }
+  }
+
   ExceptionOr<Ref<ProcessingInstruction>> ProcessingInstruction::Create(Document &document, DOMString target,
                                                                         DOMString data) noexcept
   {
@@ -48,6 +132,8 @@ namespace krys::web
     return AdoptRef<ProcessingInstruction>(
       *new ProcessingInstruction(document, krys::move(target), krys::move(data)));
   }
+
+#pragma region ProcessingInstruction
 
   List<DOMString> ProcessingInstruction::GetAttributeNames() const noexcept
   {
@@ -156,94 +242,16 @@ namespace krys::web
     return std::ranges::find(_attributeMap, name, &xml::PseudoAttribute::Name) != _attributeMap.end();
   }
 
-  void ProcessingInstruction::UpdateAttributesFromData() noexcept
-  {
-    // 1. Clear pi's attribute map.
-    _attributeMap.clear();
+#pragma endregion
 
-    // 2. Let result be the parsing result of invoking the rules for parsing pseudo-attributes from a string
-    //    given pi's data.
-    auto result = xml::ParsePseudoAttributes(Data());
-
-    // 3. If result is an error, then return.
-    if (!result)
-    {
-      return;
-    }
-
-    // 4. For each pseudo-attribute pseudoAttr of result: set pi's attribute map[pseudoAttr's name] to
-    //    pseudoAttr's value.
-    _attributeMap = krys::move(*result);
-  }
-
-  void ProcessingInstruction::UpdateDataFromAttributes() noexcept
-  {
-    // 1. Let data be the empty string.
-    DOMString data;
-
-    // 2. For each name -> value of pi's attribute map:
-    for (auto &[name, value] : _attributeMap)
-    {
-      // 2a. If data is not the empty string, then append U+0020 SPACE to data.
-      if (!data.empty())
-      {
-        data += u8' ';
-      }
-
-      // 2b. Append name to data.
-      // 2c. Append U+003D (=) to data.
-      // 2d. Append U+0022 (") to data.
-      data += name;
-      data += u8"=\"";
-
-      // 2e. Replace any U+0026 (&) in value with "&amp;".
-      // 2f. Replace any U+003C (<) in value with "&lt;".
-      // 2g. Replace any U+003E (>) in value with "&gt;".
-      // 2h. Replace any U+0022 (") in value with "&quot;".
-      // 2i. Append value to data.
-      for (auto ch : value)
-      {
-        switch (ch)
-        {
-          case u8'&': data += u8"&amp;"; break;
-          case u8'<': data += u8"&lt;"; break;
-          case u8'>': data += u8"&gt;"; break;
-          case u8'"': data += u8"&quot;"; break;
-          default:    data += ch; break;
-        }
-      }
-
-      // 2j. Append U+0022 (") to data.
-      data += u8'"';
-    }
-
-    // 3. Replace data of pi with 0, pi's length, data, and true.
-    (void)dom::TextAlgorithms::Replace(*this, 0uz, Length(), krys::move(data), true);
-  }
-
-  ProcessingInstruction::~ProcessingInstruction() noexcept
-  {
-    // The sheet and the load may outlive the node, so they let go of it.
-    if (RefPtr<CSSStyleSheet> sheet = _sheet)
-    {
-      sheet->ClearOwnerNode();
-    }
-
-    if (CachedResourceHandle cachedSheet = _cachedSheet)
-    {
-      cachedSheet->RemoveClient(*this);
-    }
-
-    if (IsConnected())
-    {
-      NodeDocument().StyleScope().RemoveStyleSheetCandidateNode(*this);
-    }
-  }
+#pragma region LinkStyle Mixin
 
   CSSStyleSheet *ProcessingInstruction::Sheet() const noexcept
   {
     return _sheet.get();
   }
+
+#pragma endregion
 
   void ProcessingInstruction::CheckStyleSheet() noexcept
   {
@@ -323,58 +331,6 @@ namespace krys::web
     }
   }
 
-  bool ProcessingInstruction::IsLoading() const noexcept
-  {
-    // Loading until the sheet has arrived and its own imports have loaded.
-    if (_loading)
-    {
-      return true;
-    }
-    return _sheet && _sheet->IsLoading();
-  }
-
-  bool ProcessingInstruction::SheetLoaded() noexcept
-  {
-    // Once nothing is loading, the document stops waiting for the sheet.
-    if (!IsLoading())
-    {
-      auto &styleScope = NodeDocument().StyleScope();
-      if (styleScope.HasPendingSheet(*this))
-      {
-        styleScope.RemovePendingSheet(*this);
-      }
-      return true;
-    }
-    return false;
-  }
-
-  void ProcessingInstruction::SetCSSStyleSheet(const utf8_string &href, const net::Url &baseUrl,
-                                               utf8_stringview charset,
-                                               const CachedCSSStyleSheet *sheet) noexcept
-  {
-    if (!IsConnected())
-    {
-      krys_debug_assert(!_sheet);
-      return;
-    }
-
-    krys_debug_assert(sheet);
-
-    Ref<Document> document = ShareRef(NodeDocument());
-    krys_debug_assert(_isCSS);
-    css::ParserContext parserContext(*document, baseUrl, charset);
-
-    auto cssSheet =
-      CSSStyleSheet::Create(css::StyleSheetContents::Create(CSSOMString(href), parserContext), *this, true);
-    cssSheet->SetDisabled(_alternate);
-    cssSheet->SetTitle(CSSOMString(_title));
-    cssSheet->SetMediaQueries(css::mq::MediaQueryParser::Parse(_media, document->CssParserContext()));
-
-    _sheet = krys::move(cssSheet);
-
-    ParseStyleSheet(sheet->SheetText().value_or(utf8_string()));
-  }
-
   void ProcessingInstruction::ParseStyleSheet(const utf8_string &sheet) noexcept
   {
     Ref<CSSStyleSheet> styleSheet = ShareRef(*_sheet);
@@ -431,5 +387,57 @@ namespace krys::web
     }
 
     styleScope.DidChangeActiveStyleSheetCandidates();
+  }
+
+  void ProcessingInstruction::SetCSSStyleSheet(const utf8_string &href, const net::Url &baseUrl,
+                                               utf8_stringview charset,
+                                               const CachedCSSStyleSheet *sheet) noexcept
+  {
+    if (!IsConnected())
+    {
+      krys_debug_assert(!_sheet);
+      return;
+    }
+
+    krys_debug_assert(sheet);
+
+    Ref<Document> document = ShareRef(NodeDocument());
+    krys_debug_assert(_isCSS);
+    css::ParserContext parserContext(*document, baseUrl, charset);
+
+    auto cssSheet =
+      CSSStyleSheet::Create(css::StyleSheetContents::Create(CSSOMString(href), parserContext), *this, true);
+    cssSheet->SetDisabled(_alternate);
+    cssSheet->SetTitle(CSSOMString(_title));
+    cssSheet->SetMediaQueries(css::mq::MediaQueryParser::Parse(_media, document->CssParserContext()));
+
+    _sheet = krys::move(cssSheet);
+
+    ParseStyleSheet(sheet->SheetText().value_or(utf8_string()));
+  }
+
+  bool ProcessingInstruction::IsLoading() const noexcept
+  {
+    // Loading until the sheet has arrived and its own imports have loaded.
+    if (_loading)
+    {
+      return true;
+    }
+    return _sheet && _sheet->IsLoading();
+  }
+
+  bool ProcessingInstruction::SheetLoaded() noexcept
+  {
+    // Once nothing is loading, the document stops waiting for the sheet.
+    if (!IsLoading())
+    {
+      auto &styleScope = NodeDocument().StyleScope();
+      if (styleScope.HasPendingSheet(*this))
+      {
+        styleScope.RemovePendingSheet(*this);
+      }
+      return true;
+    }
+    return false;
   }
 }

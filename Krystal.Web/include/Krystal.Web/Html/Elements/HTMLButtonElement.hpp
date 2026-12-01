@@ -5,7 +5,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#htmlbuttonelement
+  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element
   class HTMLButtonElement : public HTMLFormControlElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLButtonElement);
@@ -22,14 +22,7 @@ namespace krys::web
     bool _isActivatedSubmit {false};
 
   public:
-    KRYS_NODISCARD bool CanStartSelection() const noexcept final
-    {
-      return false;
-    }
-
     HTMLButtonElement(Document &document) noexcept;
-
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept override;
 
 #pragma region HTMLButtonElement - https://html.spec.whatwg.org/multipage/form-elements.html#htmlbuttonelement
 
@@ -44,6 +37,10 @@ namespace krys::web
 
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-button-commandforelement
     void CommandForElementForBindings(web::Element *element) noexcept;
+
+    /// @brief The element the button sends its command: its `commandfor` element.
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#attr-button-commandfor
+    KRYS_NODISCARD RefPtr<web::Element> CommandForElement() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-button-disabled
     KRYS_NODISCARD bool Disabled() const noexcept;
@@ -69,6 +66,7 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/#dom-button-formmethod
     void FormMethod(DOMString value) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-button-formnovalidate
     using HTMLFormControlElement::FormNoValidate;
 
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-button-formnovalidate
@@ -100,6 +98,13 @@ namespace krys::web
 
 #pragma endregion
 
+    KRYS_NODISCARD bool CanStartSelection() const noexcept final
+    {
+      return false;
+    }
+
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept override;
+
     KRYS_NODISCARD DOMString FormControlType() const noexcept final;
 
     KRYS_NODISCARD bool IsEnumeratable() const noexcept final
@@ -126,10 +131,6 @@ namespace krys::web
     void SetActivatedSubmit(bool flag) noexcept final;
 
     KRYS_NODISCARD bool IsSubmitButton() const noexcept final;
-
-    /// @brief The element the button sends its command: its `commandfor` element.
-    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#attr-button-commandfor
-    KRYS_NODISCARD RefPtr<web::Element> CommandForElement() const noexcept;
 
     /// @brief The state of the button's `command` attribute.
     KRYS_NODISCARD dom::CommandType GetCommandType() const noexcept;

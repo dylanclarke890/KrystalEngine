@@ -35,7 +35,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#htmloutputelement
+  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-output-element
   class HTMLOutputElement : public HTMLFormControlElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLOutputElement);
@@ -45,11 +45,6 @@ namespace krys::web
     Maybe<DOMString> _defaultValueOverride;
 
   public:
-    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept final
-    {
-      return false;
-    }
-
     HTMLOutputElement(Document &document) noexcept;
 
     ~HTMLOutputElement() noexcept override;
@@ -84,6 +79,11 @@ namespace krys::web
     void Value(DOMString value) noexcept;
 
 #pragma endregion
+
+    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept final
+    {
+      return false;
+    }
 
     KRYS_NODISCARD DOMString FormControlType() const noexcept final
     {

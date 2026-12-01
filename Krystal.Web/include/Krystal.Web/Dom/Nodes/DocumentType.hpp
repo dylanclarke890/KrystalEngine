@@ -37,7 +37,7 @@ namespace krys::web
                  DOMString systemId = {}) noexcept;
 
   public:
-#pragma region DocumentType
+#pragma region DocumentType - https://dom.spec.whatwg.org/#documenttype
 
     /// @see https://dom.spec.whatwg.org/#dom-documenttype-name
     KRYS_NODISCARD const DOMString &Name() const noexcept

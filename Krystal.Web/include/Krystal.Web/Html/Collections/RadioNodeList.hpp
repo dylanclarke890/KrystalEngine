@@ -46,7 +46,7 @@ namespace krys::web
 
   /// @brief The listed elements of a form with an ID or name, as its named getter returns them when there are
   /// several.
-  /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#radionodelist
+  /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#the-htmlformcontrolscollection-interface
   class RadioNodeList final : public LiveNodeList
   {
   private:
@@ -61,11 +61,15 @@ namespace krys::web
 
     ~RadioNodeList() noexcept override;
 
+#pragma region RadioNodeList - https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#radionodelist
+
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#dom-radionodelist-value
     KRYS_NODISCARD DOMString Value() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#dom-radionodelist-value
     void SetValue(DOMStringView value) noexcept;
+
+#pragma endregion
 
     KRYS_NODISCARD bool ElementMatches(const Element &element) const noexcept;
   };

@@ -4,7 +4,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#htmlparagraphelement
+  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#the-p-element
   class HTMLParagraphElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLParagraphElement);
@@ -12,7 +12,7 @@ namespace krys::web
   public:
     HTMLParagraphElement(Document &document) noexcept;
 
-#pragma region HTMLParagraphElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLParagraphElement-partial
+#pragma region HTMLParagraphElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLParagraphElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-p-align
     KRYS_NODISCARD DOMString Align() const noexcept;

@@ -85,10 +85,7 @@ namespace krys::web::html
 
   CustomElementRegistry::~CustomElementRegistry() noexcept = default;
 
-  web::Document *CustomElementRegistry::Document() const noexcept
-  {
-    return _document.get();
-  }
+#pragma region CustomElementRegistry
 
   // https://html.spec.whatwg.org/multipage/custom-elements.html#dom-customelementregistry-define
   ExceptionOr<void> CustomElementRegistry::Define(const DOMStringAtom &name, CustomElementFactory &&factory,
@@ -140,65 +137,6 @@ namespace krys::web::html
     //     disableShadow.
     AddElementDefinition(CustomElementInterface::Create(name, krys::move(factory), krys::move(options)));
     return {};
-  }
-
-  void
-    CustomElementRegistry::AddElementDefinition(const Ref<CustomElementInterface> &elementInterface) noexcept
-  {
-    // 16. Append definition to this's custom element definition set.
-    auto localName = elementInterface->Name().LocalName();
-    krys_debug_assert(!_nameMap.contains(localName));
-    _nameMap.emplace(localName, elementInterface);
-
-    // 18. Otherwise, upgrade particular elements within a document given this, this's relevant global
-    //     object's associated Document, definition, localName, and name.
-    if (auto *document = Document()) // Global custom element registry
-    {
-      EnqueueUpgradeInShadowIncludingTreeOrder(*document, *elementInterface, *this);
-    }
-
-    // 17. If this's is scoped is true, then for each document of this's scoped document set: upgrade
-    //     particular elements within a document given this, document, definition, and localName.
-    for (auto &document : _scopedDocumentSet)
-    {
-      if (document)
-      {
-        EnqueueUpgradeInShadowIncludingTreeOrder(*document, *elementInterface, *this);
-      }
-    }
-
-    // 19. If this's when-defined promise map[name] exists:
-    // 19a. Resolve this's when-defined promise map[name] with constructor.
-    // 19b. Remove this's when-defined promise map[name].
-    // (Its callbacks are called in a microtask, as a resolved promise's reactions would be.)
-    if (auto it = _whenDefinedMap.find(localName); it != _whenDefinedMap.end())
-    {
-      auto callbacks = krys::move(it->second);
-      _whenDefinedMap.erase(it);
-      EventLoop::Current().QueueMicrotask(
-        [callbacks = krys::move(callbacks), elementInterface = elementInterface]() mutable
-        {
-          for (auto &callback : callbacks)
-          {
-            callback(*elementInterface);
-          }
-        });
-    }
-  }
-
-  CustomElementInterface *CustomElementRegistry::FindInterface(const QualifiedName &name) const noexcept
-  {
-    if (name.NamespaceURI() != infra::namespaces::HTML)
-    {
-      return nullptr;
-    }
-    return FindInterface(name.LocalName());
-  }
-
-  CustomElementInterface *CustomElementRegistry::FindInterface(const DOMStringAtom &name) const noexcept
-  {
-    auto it = _nameMap.find(name);
-    return it != _nameMap.end() ? it->second.get() : nullptr;
   }
 
   // https://html.spec.whatwg.org/multipage/custom-elements.html#dom-customelementregistry-get
@@ -353,6 +291,13 @@ namespace krys::web::html
     return {};
   }
 
+#pragma endregion
+
+  web::Document *CustomElementRegistry::Document() const noexcept
+  {
+    return _document.get();
+  }
+
   void CustomElementRegistry::AppendToScopedDocumentSet(web::Document &document) noexcept
   {
     krys_debug_assert(IsScoped());
@@ -365,5 +310,64 @@ namespace krys::web::html
     }
     std::erase_if(_scopedDocumentSet, [](const WeakPtr<web::Document> &member) { return !member; });
     _scopedDocumentSet.push_back(CreateWeakPtr(&document));
+  }
+
+  CustomElementInterface *CustomElementRegistry::FindInterface(const DOMStringAtom &name) const noexcept
+  {
+    auto it = _nameMap.find(name);
+    return it != _nameMap.end() ? it->second.get() : nullptr;
+  }
+
+  void
+    CustomElementRegistry::AddElementDefinition(const Ref<CustomElementInterface> &elementInterface) noexcept
+  {
+    // 16. Append definition to this's custom element definition set.
+    auto localName = elementInterface->Name().LocalName();
+    krys_debug_assert(!_nameMap.contains(localName));
+    _nameMap.emplace(localName, elementInterface);
+
+    // 18. Otherwise, upgrade particular elements within a document given this, this's relevant global
+    //     object's associated Document, definition, localName, and name.
+    if (auto *document = Document()) // Global custom element registry
+    {
+      EnqueueUpgradeInShadowIncludingTreeOrder(*document, *elementInterface, *this);
+    }
+
+    // 17. If this's is scoped is true, then for each document of this's scoped document set: upgrade
+    //     particular elements within a document given this, document, definition, and localName.
+    for (auto &document : _scopedDocumentSet)
+    {
+      if (document)
+      {
+        EnqueueUpgradeInShadowIncludingTreeOrder(*document, *elementInterface, *this);
+      }
+    }
+
+    // 19. If this's when-defined promise map[name] exists:
+    // 19a. Resolve this's when-defined promise map[name] with constructor.
+    // 19b. Remove this's when-defined promise map[name].
+    // (Its callbacks are called in a microtask, as a resolved promise's reactions would be.)
+    if (auto it = _whenDefinedMap.find(localName); it != _whenDefinedMap.end())
+    {
+      auto callbacks = krys::move(it->second);
+      _whenDefinedMap.erase(it);
+      EventLoop::Current().QueueMicrotask(
+        [callbacks = krys::move(callbacks), elementInterface = elementInterface]() mutable
+        {
+          for (auto &callback : callbacks)
+          {
+            callback(*elementInterface);
+          }
+        });
+    }
+  }
+
+  CustomElementInterface *CustomElementRegistry::FindInterface(const QualifiedName &name) const noexcept
+  {
+    if (name.NamespaceURI() != infra::namespaces::HTML)
+    {
+      return nullptr;
+    }
+    return FindInterface(name.LocalName());
   }
 }

@@ -13,6 +13,9 @@ namespace krys::web
                              auto *option = DynamicDowncast<HTMLOptionElement>(element);
                              return option && option->OwnerSelectElement() == &select;
                            }),
+
+#pragma region HTMLOptionsCollection
+
         _selectElement(ShareRef(select))
   {
   }
@@ -56,4 +59,6 @@ namespace krys::web
   {
     _selectElement->SelectedIndex(index);
   }
+
+#pragma endregion
 }

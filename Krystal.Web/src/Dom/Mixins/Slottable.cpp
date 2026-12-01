@@ -8,6 +8,8 @@
 
 namespace krys::web::dom::mixins
 {
+#pragma region Slottable Mixin
+
   RefPtr<HTMLSlotElement> Slottable::AssignedSlot(Text &node) noexcept
   {
     return ShareRefPtr(SlotAlgorithms::FindSlot(node, true));
@@ -17,4 +19,6 @@ namespace krys::web::dom::mixins
   {
     return ShareRefPtr(SlotAlgorithms::FindSlot(node, true));
   }
+
+#pragma endregion
 }

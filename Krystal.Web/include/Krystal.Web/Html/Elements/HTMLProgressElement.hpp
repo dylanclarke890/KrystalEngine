@@ -12,7 +12,7 @@ namespace krys::web
 {
   class RenderProgress;
 
-  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#htmlprogresselement
+  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-progress-element
   class HTMLProgressElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLProgressElement);
@@ -26,25 +26,11 @@ namespace krys::web
     bool _isDeterminate {false};
 
   public:
-    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept final
-    {
-      return false;
-    }
-
     explicit HTMLProgressElement(Document &document) noexcept;
 
     ~HTMLProgressElement() noexcept override;
 
     KRYS_NODISCARD static Ref<HTMLProgressElement> Create(Document &document) noexcept;
-
-    /// @brief A progress bar without a valid value is indeterminate.
-    KRYS_NODISCARD bool MatchesIndeterminatePseudoClass() const noexcept final;
-
-    /// @brief Whether the progress bar has a value attribute (without one, it's indeterminate).
-    KRYS_NODISCARD bool IsDeterminate() const noexcept
-    {
-      return _isDeterminate;
-    }
 
 #pragma region HTMLProgressElement - https://html.spec.whatwg.org/multipage/form-elements.html#htmlprogresselement
 
@@ -63,9 +49,23 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-progress-position
     KRYS_NODISCARD double Position() const noexcept;
 
+#pragma endregion
+
     // readonly attribute NodeList labels;
 
-#pragma endregion
+    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept final
+    {
+      return false;
+    }
+
+    /// @brief A progress bar without a valid value is indeterminate.
+    KRYS_NODISCARD bool MatchesIndeterminatePseudoClass() const noexcept final;
+
+    /// @brief Whether the progress bar has a value attribute (without one, it's indeterminate).
+    KRYS_NODISCARD bool IsDeterminate() const noexcept
+    {
+      return _isDeterminate;
+    }
 
   protected:
     void OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,

@@ -4,7 +4,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/obsolete.html#htmlframesetelement
+  /// @see https://html.spec.whatwg.org/multipage/obsolete.html#frames
   class HTMLFrameSetElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLFrameSetElement);
@@ -12,12 +12,7 @@ namespace krys::web
   public:
     HTMLFrameSetElement(Document &document) noexcept;
 
-#pragma region WindowEventHandlers - https://html.spec.whatwg.org/multipage/webappapis.html#windoweventhandlers
-
-    /// @note The body and frameset elements' window event handlers are their document's window's.
-    KRYS_WINDOW_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
-
-#pragma endregion
+#pragma region HTMLFrameSetElement - https://html.spec.whatwg.org/multipage/obsolete.html#htmlframesetelement
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-frameset-cols
     KRYS_NODISCARD DOMString Cols() const noexcept;
@@ -30,6 +25,15 @@ namespace krys::web
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-frameset-rows
     void Rows(DOMString value) noexcept;
+
+#pragma endregion
+
+#pragma region WindowEventHandlers Mixin - https://html.spec.whatwg.org/multipage/webappapis.html#windoweventhandlers
+
+    /// @note The body and frameset elements' window event handlers are their document's window's.
+    KRYS_WINDOW_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
+
+#pragma endregion
 
   protected:
     KRYS_NODISCARD bool

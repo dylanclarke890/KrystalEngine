@@ -54,16 +54,11 @@ namespace krys::web::dom
   public:
     ~Range() noexcept override;
 
-    KRYS_NODISCARD bool IsLiveRange() const noexcept final
-    {
-      return true;
-    }
-
-#pragma region Range - https://dom.spec.whatwg.org/#range
-
     /// @brief A live range from @p start to @p end; `Document::CreateRange` is `new Range()`.
     /// @see https://dom.spec.whatwg.org/#dom-range-range
     Range(BoundaryPoint start, BoundaryPoint end) noexcept;
+
+#pragma region Range - https://dom.spec.whatwg.org/#range
 
     /// @see https://dom.spec.whatwg.org/#dom-range-commonancestorcontainer
     /// @see https://dom.spec.whatwg.org/#get-the-common-ancestor
@@ -136,16 +131,7 @@ namespace krys::web::dom
 
 #pragma endregion
 
-#pragma region Range (DOM Parsing) - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-range-createcontextualfragment
-
-    /// @brief @p markup parsed as the children of the start node (or its parent element, or a `body`).
-    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-range-createcontextualfragment
-    KRYS_NODISCARD ExceptionOr<Ref<DocumentFragment>>
-      CreateContextualFragment(DOMStringView markup) const noexcept;
-
-#pragma endregion
-
-#pragma region Range Extensions (CSSOM View) - https://drafts.csswg.org/cssom-view/#extensions-to-the-range-interface
+#pragma region Range (CSSOM View extensions) - https://drafts.csswg.org/cssom-view/#extensions-to-the-range-interface
 
     /// @brief The border boxes of the elements the range selects, and the boxes of its text.
     /// @see https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
@@ -156,6 +142,20 @@ namespace krys::web::dom
     KRYS_NODISCARD Ref<DOMRect> GetBoundingClientRect() const noexcept;
 
 #pragma endregion
+
+#pragma region Range (HTML extensions) - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#Range-partial
+
+    /// @brief @p markup parsed as the children of the start node (or its parent element, or a `body`).
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-range-createcontextualfragment
+    KRYS_NODISCARD ExceptionOr<Ref<DocumentFragment>>
+      CreateContextualFragment(DOMStringView markup) const noexcept;
+
+#pragma endregion
+
+    KRYS_NODISCARD bool IsLiveRange() const noexcept final
+    {
+      return true;
+    }
 
     /// @brief The union of @p range's client rects, ignoring empty ones.
     KRYS_NODISCARD static Ref<DOMRect> BoundingClientRect(const SimpleRange &range) noexcept;

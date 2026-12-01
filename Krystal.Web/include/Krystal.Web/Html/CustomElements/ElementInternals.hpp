@@ -61,7 +61,7 @@ namespace krys::web::html
   /// @brief What a custom element's behaviour reaches its element through: its closed shadow root, its
   /// custom states, its default ARIA semantics, and, for a form-associated custom element, its form value,
   /// validity and labels.
-  /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#elementinternals
+  /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#the-elementinternals-interface
   class KRYS_EMPTY_BASE_CLASS ElementInternals : public RefCounted<ElementInternals>,
                                                  public ax::mixins::ARIAMixin<ElementInternals>
   {
@@ -85,22 +85,21 @@ namespace krys::web::html
       return CreateRef<ElementInternals>(element);
     }
 
-    /// @brief The element whose internals these are; null once it's gone.
-    KRYS_NODISCARD HTMLElement *Element() const noexcept;
+#pragma region ElementInternals - https://html.spec.whatwg.org/multipage/custom-elements.html#elementinternals
 
     /// @brief The element's shadow root, open or closed, if it was attached while the element was a custom
     /// element.
     /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#dom-elementinternals-shadowroot
     KRYS_NODISCARD RefPtr<web::ShadowRoot> ShadowRoot() const noexcept;
 
-    /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-elementinternals-form
-    KRYS_NODISCARD ExceptionOr<RefPtr<web::Element>> Form() const noexcept;
-
     /// @brief Sets the value the element submits with its form, and the state it restores (by default its
     /// value).
     /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#dom-elementinternals-setformvalue
     ExceptionOr<void> SetFormValue(CustomElementFormValue &&value,
                                    Maybe<CustomElementFormValue> &&state = null) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-elementinternals-form
+    KRYS_NODISCARD ExceptionOr<RefPtr<web::Element>> Form() const noexcept;
 
     /// @brief Sets the element's validity: invalid with @p message if any of @p flags is set.
     /// @param validationAnchor Where the validation message points (a shadow-including descendant of the
@@ -118,17 +117,22 @@ namespace krys::web::html
     /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#dom-elementinternals-validationmessage
     KRYS_NODISCARD ExceptionOr<DOMString> ValidationMessage() const noexcept;
 
-    /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-elementinternals-reportvalidity
-    ExceptionOr<bool> ReportValidity() noexcept;
-
     /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-elementinternals-checkvalidity
     ExceptionOr<bool> CheckValidity() noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-elementinternals-reportvalidity
+    ExceptionOr<bool> ReportValidity() noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/forms.html#dom-elementinternals-labels
     KRYS_NODISCARD ExceptionOr<RefPtr<NodeList>> Labels() noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#dom-elementinternals-states
     KRYS_NODISCARD CustomStateSet &States() noexcept;
+
+#pragma endregion
+
+    /// @brief The element whose internals these are; null once it's gone.
+    KRYS_NODISCARD HTMLElement *Element() const noexcept;
 
     /// @brief The value the target element's ARIA defaults give @p name (an ARIA attribute's content
     /// attribute name), if the internals set one.

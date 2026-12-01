@@ -265,13 +265,13 @@ namespace krys::web
     }
   }
 
-#pragma region DataTransfer
-
   Ref<DataTransfer> DataTransfer::Create() noexcept
   {
     return AdoptRef(*new DataTransfer(StoreMode::ReadWrite, CreateUnique<StaticPasteboard>(),
                                       Type::CopyAndPaste, u8"none"));
   }
+
+#pragma region DataTransfer
 
   DOMString DataTransfer::DropEffect() const noexcept
   {
@@ -761,13 +761,6 @@ namespace krys::web
     _fileList->Append(newItem->GetFile());
   }
 
-  void DataTransfer::UpdateFileList(Document *) noexcept
-  {
-    krys_debug_assert(CanWriteData());
-
-    _fileList->_files = FilesFromPasteboardAndItemList();
-  }
-
   DOMString DataTransfer::ReadStringFromPasteboard(Document &document, DOMStringView lowercaseType,
                                                    WebContentReadingPolicy policy) const noexcept
   {
@@ -957,5 +950,12 @@ namespace krys::web
     {
       _storeMode = StoreMode::Protected;
     }
+  }
+
+  void DataTransfer::UpdateFileList(Document *) noexcept
+  {
+    krys_debug_assert(CanWriteData());
+
+    _fileList->_files = FilesFromPasteboardAndItemList();
   }
 }

@@ -29,7 +29,7 @@ namespace krys::web
   class HTMLDataListElement;
   class HTMLOptionElement;
 
-  /// @see https://html.spec.whatwg.org/multipage/input.html#htmlinputelement
+  /// @see https://html.spec.whatwg.org/multipage/input.html#the-input-element
   class HTMLInputElement : public HTMLTextFormControlElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLInputElement);
@@ -67,9 +67,6 @@ namespace krys::web
     html::InputElementClickState _clickHandlingState;
 
   public:
-    /// @brief Only text fields can start a selection.
-    KRYS_NODISCARD bool CanStartSelection() const noexcept final;
-
     HTMLInputElement(Document &document) noexcept;
 
     ~HTMLInputElement() noexcept override;
@@ -120,6 +117,7 @@ namespace krys::web
     }
 
     /// @brief Sets the checkedness, and makes it dirty.
+    /// @see https://html.spec.whatwg.org/multipage/input.html#dom-input-checked
     void SetChecked(bool isChecked,
                     html::WasSetByJavaScript wasCheckedByJavaScript = html::WasSetByJavaScript::Yes) noexcept;
 
@@ -151,22 +149,6 @@ namespace krys::web
     void SetFiles(RefPtr<FileList> &&files,
                   html::WasSetByJavaScript wasSetByJavaScript = html::WasSetByJavaScript::No) noexcept;
 
-    /// @brief Takes a file input's files from @p dragData, dropped on it.
-    /// @return Whether it took any.
-    bool ReceiveDroppedFiles(const DragData &dragData) noexcept;
-
-    /// @brief Whether a drag over the input carries files it would take.
-    KRYS_NODISCARD bool CanReceiveDroppedFiles() const noexcept
-    {
-      return _canReceiveDroppedFiles;
-    }
-
-    /// @brief Sets whether a file input is a drop target for the files being dragged, updating its look.
-    void SetCanReceiveDroppedFiles(bool canReceiveDroppedFiles) noexcept;
-
-    /// @brief A file input's text for its files, given with them by the host's chooser.
-    KRYS_NODISCARD DOMString DisplayString() const noexcept;
-
     /// @see https://html.spec.whatwg.org/#dom-input-formaction
     KRYS_NODISCARD USVString FormAction() const noexcept;
 
@@ -185,6 +167,7 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/#dom-input-formmethod
     void FormMethod(DOMString value) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/input.html#dom-fs-formnovalidate
     using HTMLTextFormControlElement::FormNoValidate;
 
     /// @see https://html.spec.whatwg.org/#dom-input-formnovalidate
@@ -215,6 +198,7 @@ namespace krys::web
     }
 
     /// @brief Sets the indeterminate flag, restyling :indeterminate.
+    /// @see https://html.spec.whatwg.org/multipage/input.html#dom-input-indeterminate
     void SetIndeterminate(bool newValue) noexcept;
 
     /// @brief The datalist giving the input's suggestions (its suggestions source element): the `list`
@@ -227,21 +211,13 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/input.html#dom-input-list
     KRYS_NODISCARD RefPtr<web::Element> ListForBindings() const noexcept;
 
-    /// @brief The input's datalist (its `list`) or its suggestions may have changed.
-    void DataListMayHaveChanged() noexcept;
-
-    /// @brief @p option's value as a number, if it's a valid value for the input.
-    KRYS_NODISCARD Maybe<double> ListOptionValueAsDouble(const HTMLOptionElement &option) const noexcept;
-
-    /// @brief The value of the datalist suggestion closest to @p value, for a slider's thumb to snap to.
-    KRYS_NODISCARD Maybe<Decimal> FindClosestTickMarkValue(const Decimal &value) noexcept;
-
     /// @see https://html.spec.whatwg.org/multipage/input.html#dom-input-max
     KRYS_NODISCARD DOMString Max() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/input.html#dom-input-max
     void Max(DOMString value) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/input.html#dom-input-maxlength
     using HTMLTextFormControlElement::MaxLength;
 
     /// @see https://html.spec.whatwg.org/multipage/input.html#dom-input-maxlength
@@ -253,6 +229,7 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/input.html#dom-input-min
     void Min(DOMString value) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/input.html#dom-input-minlength
     using HTMLTextFormControlElement::MinLength;
 
     /// @see https://html.spec.whatwg.org/multipage/input.html#dom-input-minlength
@@ -322,8 +299,6 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/input.html#dom-input-type
     void Type(DOMString value) noexcept;
 
-    KRYS_NODISCARD bool IsReplaced(const RenderStyle * = nullptr) const noexcept override;
-
     /// @see https://html.spec.whatwg.org/multipage/input.html#dom-input-defaultvalue
     KRYS_NODISCARD DOMString DefaultValue() const noexcept;
 
@@ -340,14 +315,12 @@ namespace krys::web
       return SetValue(value);
     }
 
+    /// @see https://html.spec.whatwg.org/multipage/input.html#dom-input-value
     ExceptionOr<void>
       SetValue(DOMStringView value,
                html::TextFieldEventBehavior eventBehavior = html::TextFieldEventBehavior::DispatchNoEvent,
                html::TextControlSetValueSelection selection =
                  html::TextControlSetValueSelection::SetSelectionToEnd) noexcept final;
-
-    /// @brief Sets the value as the user would, firing `input` and `change`.
-    void SetValueForUser(DOMStringView value) noexcept;
 
     /// @brief The value as milliseconds since the epoch (NaN if it isn't a date), as `valueAsDate` exposes
     /// it.
@@ -401,10 +374,7 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/#dom-textarea/input-selectiondirection
     ExceptionOr<void> SetSelectionDirectionForBindings(DOMStringView direction) noexcept;
 
-    /// @see https://html.spec.whatwg.org/#dom-textarea/input-setselectionrange
-    ExceptionOr<void> SetSelectionRangeForBindings(uint32 start, uint32 end,
-                                                   DOMStringView direction = {}) noexcept;
-
+    /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-textarea/input-setrangetext
     using HTMLTextFormControlElement::SetRangeText;
 
     /// @brief Throws `InvalidStateError` if the type has no selection.
@@ -412,13 +382,66 @@ namespace krys::web
     ExceptionOr<void> SetRangeText(DOMStringView replacement, uint32 start, uint32 end,
                                    DOMStringView selectionMode) noexcept final;
 
+    /// @see https://html.spec.whatwg.org/#dom-textarea/input-setselectionrange
+    ExceptionOr<void> SetSelectionRangeForBindings(uint32 start, uint32 end,
+                                                   DOMStringView direction = {}) noexcept;
+
     /// @see https://html.spec.whatwg.org/multipage/input.html#dom-input-showpicker
     ExceptionOr<void> ShowPicker() noexcept;
 
-    /// @brief Whether the type's picker is showing.
-    KRYS_NODISCARD bool IsPresentingAttachedView() const noexcept;
+#pragma endregion
+
+#pragma region HTMLInputElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLInputElement-partial
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-input-align
+    KRYS_NODISCARD DOMString Align() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-input-align
+    void Align(DOMString value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-input-usemap
+    KRYS_NODISCARD DOMString UseMap() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-input-usemap
+    void UseMap(DOMString value) noexcept;
 
 #pragma endregion
+
+    /// @brief Only text fields can start a selection.
+    KRYS_NODISCARD bool CanStartSelection() const noexcept final;
+
+    /// @brief Takes a file input's files from @p dragData, dropped on it.
+    /// @return Whether it took any.
+    bool ReceiveDroppedFiles(const DragData &dragData) noexcept;
+
+    /// @brief Whether a drag over the input carries files it would take.
+    KRYS_NODISCARD bool CanReceiveDroppedFiles() const noexcept
+    {
+      return _canReceiveDroppedFiles;
+    }
+
+    /// @brief Sets whether a file input is a drop target for the files being dragged, updating its look.
+    void SetCanReceiveDroppedFiles(bool canReceiveDroppedFiles) noexcept;
+
+    /// @brief A file input's text for its files, given with them by the host's chooser.
+    KRYS_NODISCARD DOMString DisplayString() const noexcept;
+
+    /// @brief The input's datalist (its `list`) or its suggestions may have changed.
+    void DataListMayHaveChanged() noexcept;
+
+    /// @brief @p option's value as a number, if it's a valid value for the input.
+    KRYS_NODISCARD Maybe<double> ListOptionValueAsDouble(const HTMLOptionElement &option) const noexcept;
+
+    /// @brief The value of the datalist suggestion closest to @p value, for a slider's thumb to snap to.
+    KRYS_NODISCARD Maybe<Decimal> FindClosestTickMarkValue(const Decimal &value) noexcept;
+
+    KRYS_NODISCARD bool IsReplaced(const RenderStyle * = nullptr) const noexcept override;
+
+    /// @brief Sets the value as the user would, firing `input` and `change`.
+    void SetValueForUser(DOMStringView value) noexcept;
+
+    /// @brief Whether the type's picker is showing.
+    KRYS_NODISCARD bool IsPresentingAttachedView() const noexcept;
 
     // The validity states.
     KRYS_NODISCARD bool HasBadInput() const noexcept final;
@@ -716,22 +739,6 @@ namespace krys::web
     void LegacyCanceledActivationBehavior(Event &event) noexcept final;
 
     void DefaultEventHandler(Event &event) noexcept final;
-
-#pragma region HTMLInputElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLInputElement-partial
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-input-align
-    KRYS_NODISCARD DOMString Align() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-input-align
-    void Align(DOMString value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-input-usemap
-    KRYS_NODISCARD DOMString UseMap() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-input-usemap
-    void UseMap(DOMString value) noexcept;
-
-#pragma endregion
 
   protected:
     KRYS_NODISCARD bool

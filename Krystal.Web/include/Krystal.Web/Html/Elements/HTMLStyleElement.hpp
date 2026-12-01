@@ -47,7 +47,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLStyleElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLStyleElement-partial
+#pragma region HTMLStyleElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLStyleElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-style-type
     KRYS_NODISCARD DOMString Type() const noexcept;
@@ -57,7 +57,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region LinkStyle - https://drafts.csswg.org/cssom/#the-linkstyle-interface
+#pragma region LinkStyle Mixin - https://drafts.csswg.org/cssom/#linkstyle
 
     /// @brief The associated CSS style sheet, if any.
     /// @see https://drafts.csswg.org/cssom/#dom-linkstyle-sheet

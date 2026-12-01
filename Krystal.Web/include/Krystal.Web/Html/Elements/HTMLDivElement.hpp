@@ -4,7 +4,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#htmldivelement
+  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#the-div-element
   class HTMLDivElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLDivElement);
@@ -12,7 +12,7 @@ namespace krys::web
   public:
     HTMLDivElement(Document &document) noexcept;
 
-#pragma region HTMLDivElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLDivElement-partial
+#pragma region HTMLDivElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLDivElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-div-align
     KRYS_NODISCARD DOMString Align() const noexcept;

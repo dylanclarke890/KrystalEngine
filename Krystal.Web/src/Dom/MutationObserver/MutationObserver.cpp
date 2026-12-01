@@ -17,6 +17,8 @@ namespace krys::web::dom
   {
   }
 
+#pragma region MutationObserver
+
   ExceptionOr<void> MutationObserver::Observe(Node &target, const MutationObserverInit &initOptions) noexcept
   {
     MutationObserverInit options = initOptions;
@@ -132,4 +134,6 @@ namespace krys::web::dom
     // 3. Return records.
     return records;
   }
+
+#pragma endregion
 }

@@ -3,12 +3,12 @@
 
 namespace krys::web
 {
-#pragma region HTMLEmbedElement
-
   HTMLEmbedElement::HTMLEmbedElement(Document &document) noexcept
       : HTMLPlugInElement(document, html::HTMLElementInterface::Embed)
   {
   }
+
+#pragma region HTMLEmbedElement
 
   USVString HTMLEmbedElement::Src() const noexcept
   {
@@ -52,7 +52,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLEmbedElement Obsolete members
+#pragma region HTMLEmbedElement (Obsolete methods)
 
   DOMString HTMLEmbedElement::Align() const noexcept
   {
@@ -76,8 +76,6 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
-
   void HTMLEmbedElement::CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                                 const DOMStringAtom &namespaceURI,
                                                                 DOMStringView value,
@@ -96,6 +94,4 @@ namespace krys::web
     }
     HTMLPlugInElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

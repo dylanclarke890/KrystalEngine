@@ -93,8 +93,6 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
-
   bool HTMLVideoElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                             const DOMStringAtom &namespaceURI) const noexcept
   {
@@ -129,6 +127,4 @@ namespace krys::web
     }
     HTMLMediaElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

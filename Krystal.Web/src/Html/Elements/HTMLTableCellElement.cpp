@@ -7,32 +7,6 @@
 
 namespace krys::web
 {
-  HTMLTableCellElement::HTMLTableCellElement(Document &document) noexcept
-      : HTMLTablePartElement(document, html::HTMLElementInterface::TableCell)
-  {
-  }
-
-#pragma region HTMLTableCellElement
-
-  void HTMLTableCellElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                                Maybe<DOMStringView> value,
-                                                const DOMStringAtom &namespaceURI) noexcept
-  {
-    HTMLTablePartElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI != null)
-    {
-      return;
-    }
-
-    if (localName == u8"rowspan" || localName == u8"colspan")
-    {
-      if (auto *tableCell = DynamicDowncast<RenderTableCell>(Renderer()))
-      {
-        tableCell->ColSpanOrRowSpanChanged();
-      }
-    }
-  }
-
   /// @see https://html.spec.whatwg.org/multipage/tables.html#attr-th-scope
   template <>
   struct html::EnumeratedAttributeTraits<"scope", HTMLTableCellElement>
@@ -47,6 +21,13 @@ namespace krys::web
     constexpr static State MissingValueDefault = State::Auto;
     constexpr static State InvalidValueDefault = State::Auto;
   };
+
+  HTMLTableCellElement::HTMLTableCellElement(Document &document) noexcept
+      : HTMLTablePartElement(document, html::HTMLElementInterface::TableCell)
+  {
+  }
+
+#pragma region HTMLTableCellElement
 
   uint32 HTMLTableCellElement::ColSpan() const noexcept
   {
@@ -80,6 +61,24 @@ namespace krys::web
     html::Reflect<DOMString>(*this, u8"headers", krys::move(value));
   }
 
+  int32 HTMLTableCellElement::CellIndex() const noexcept
+  {
+    if (!html::AsTableElement<HTMLTableRowElement>(ParentNode()))
+    {
+      return -1;
+    }
+
+    int32 index = 0;
+    for (auto *sibling = PreviousSibling(); sibling; sibling = sibling->PreviousSibling())
+    {
+      if (html::AsTableElement<HTMLTableCellElement>(sibling))
+      {
+        ++index;
+      }
+    }
+    return index;
+  }
+
   DOMString HTMLTableCellElement::Scope() const noexcept
   {
     return html::ReflectEnumerated<"scope", HTMLTableCellElement>(*this);
@@ -100,27 +99,9 @@ namespace krys::web
     html::Reflect<DOMString>(*this, u8"abbr", krys::move(value));
   }
 
-  int32 HTMLTableCellElement::CellIndex() const noexcept
-  {
-    if (!html::AsTableElement<HTMLTableRowElement>(ParentNode()))
-    {
-      return -1;
-    }
-
-    int32 index = 0;
-    for (auto *sibling = PreviousSibling(); sibling; sibling = sibling->PreviousSibling())
-    {
-      if (html::AsTableElement<HTMLTableCellElement>(sibling))
-      {
-        ++index;
-      }
-    }
-    return index;
-  }
-
 #pragma endregion
 
-#pragma region HTMLTableCellElement Obsolete members
+#pragma region HTMLTableCellElement (Obsolete methods)
 
   DOMString HTMLTableCellElement::Align() const noexcept
   {
@@ -214,7 +195,33 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
+  const css::MutableStyleProperties *HTMLTableCellElement::AdditionalPresentationalHintStyle() const noexcept
+  {
+    if (const auto *table = FindParentTable())
+    {
+      return table->AdditionalCellStyle();
+    }
+    return nullptr;
+  }
+
+  void HTMLTableCellElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                                Maybe<DOMStringView> value,
+                                                const DOMStringAtom &namespaceURI) noexcept
+  {
+    HTMLTablePartElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI != null)
+    {
+      return;
+    }
+
+    if (localName == u8"rowspan" || localName == u8"colspan")
+    {
+      if (auto *tableCell = DynamicDowncast<RenderTableCell>(Renderer()))
+      {
+        tableCell->ColSpanOrRowSpanChanged();
+      }
+    }
+  }
 
   bool
     HTMLTableCellElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
@@ -258,15 +265,4 @@ namespace krys::web
     }
     HTMLTablePartElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-  const css::MutableStyleProperties *HTMLTableCellElement::AdditionalPresentationalHintStyle() const noexcept
-  {
-    if (const auto *table = FindParentTable())
-    {
-      return table->AdditionalCellStyle();
-    }
-    return nullptr;
-  }
-
-#pragma endregion
 }

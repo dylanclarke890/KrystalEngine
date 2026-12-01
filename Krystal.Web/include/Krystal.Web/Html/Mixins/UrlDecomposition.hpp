@@ -39,11 +39,18 @@ namespace krys::web::html
   /// @brief The parts of a URL, read and written through an element's URL: the members of
   /// `HTMLHyperlinkElementUtils` other than `href`.
   /// @see https://html.spec.whatwg.org/multipage/links.html#htmlhyperlinkelementutils
+  /// @see https://html.spec.whatwg.org/multipage/links.html#api-for-hyperlink-elements
   class UrlDecomposition
   {
   public:
+#pragma region HyperlinkElementUtils Mixin - https://html.spec.whatwg.org/multipage/links.html#hyperlinkelementutils
+
     /// @see https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-origin
     KRYS_NODISCARD USVString Origin() const noexcept;
+
+    /// @brief The serialization of @p url's origin: `null` for an opaque origin.
+    /// @see https://html.spec.whatwg.org/multipage/browsers.html#ascii-serialisation-of-an-origin
+    KRYS_NODISCARD static USVString SerializedOrigin(const net::Url &url) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-protocol
     KRYS_NODISCARD USVString Protocol() const noexcept;
@@ -99,15 +106,13 @@ namespace krys::web::html
     /// @see https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-hash
     void Hash(DOMStringView value) noexcept;
 
+#pragma endregion
+
     /// @brief Parses @p string as the port of a URL with the scheme @p protocol (the URL standard's port
     /// state with a state override).
     /// @return Null if it doesn't parse; a null port for no port (or the scheme's default port).
     KRYS_NODISCARD static Maybe<Maybe<uint16>> ParsePort(DOMStringView string,
                                                          DOMStringView protocol) noexcept;
-
-    /// @brief The serialization of @p url's origin: `null` for an opaque origin.
-    /// @see https://html.spec.whatwg.org/multipage/browsers.html#ascii-serialisation-of-an-origin
-    KRYS_NODISCARD static USVString SerializedOrigin(const net::Url &url) noexcept;
 
   protected:
     UrlDecomposition() noexcept = default;

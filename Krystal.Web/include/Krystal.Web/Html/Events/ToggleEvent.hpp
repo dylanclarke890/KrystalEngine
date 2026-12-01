@@ -39,6 +39,8 @@ namespace krys::web
     KRYS_NODISCARD static Ref<ToggleEvent> Create(const DOMStringAtom &type, const ToggleEventInit &init,
                                                   bool isCancelable) noexcept;
 
+#pragma region ToggleEvent - https://html.spec.whatwg.org/multipage/interaction.html#toggleevent
+
     /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-toggleevent-oldstate
     KRYS_NODISCARD const DOMString &OldState() const noexcept
     {
@@ -54,6 +56,8 @@ namespace krys::web
     /// @brief The element that toggled the target (a button), retargeted against the current target.
     /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-toggleevent-source
     KRYS_NODISCARD Element *Source() const noexcept;
+
+#pragma endregion
 
     KRYS_NODISCARD bool IsToggleEvent() const noexcept final
     {

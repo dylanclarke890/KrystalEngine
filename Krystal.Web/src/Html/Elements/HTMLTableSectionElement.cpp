@@ -92,7 +92,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLTableSectionElement Obsolete members
+#pragma region HTMLTableSectionElement (Obsolete methods)
 
   DOMString HTMLTableSectionElement::Align() const noexcept
   {
@@ -136,8 +136,6 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
-
   const css::MutableStyleProperties *
     HTMLTableSectionElement::AdditionalPresentationalHintStyle() const noexcept
   {
@@ -148,6 +146,4 @@ namespace krys::web
     }
     return table->AdditionalGroupStyle(true);
   }
-
-#pragma endregion
 }

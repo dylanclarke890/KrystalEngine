@@ -5,7 +5,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#htmlquoteelement
+  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#the-blockquote-element
   class HTMLQuoteElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLQuoteElement);

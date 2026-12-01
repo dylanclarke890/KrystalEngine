@@ -20,7 +20,7 @@ namespace krys::web
     // 3. Return doctype.
   }
 
-#pragma region ChildNode
+#pragma region ChildNode Mixin
 
   ExceptionOr<void> DocumentType::Before(const List<dom::NodeOrString> &nodes) noexcept
   {

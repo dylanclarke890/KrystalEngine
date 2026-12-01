@@ -139,7 +139,7 @@ namespace krys::web::html
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/dom.html#htmlelement
+  /// @see https://html.spec.whatwg.org/multipage/dom.html#elements-in-the-dom
   class HTMLElement : public StyledElement
   {
     KRYS_TYPE_CAST_TRAITS_ACCESS();
@@ -180,12 +180,6 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/dom.html#dom-translate
     KRYS_NODISCARD bool Translate() const noexcept;
 
-    /// @brief Whether @p element's translation mode is translate-enabled, rather than no-translate: the
-    /// state of the nearest inclusive ancestor HTML element whose `translate` attribute is `yes` or `no`, or
-    /// translate-enabled if there's none.
-    /// @see https://html.spec.whatwg.org/multipage/dom.html#translation-mode
-    KRYS_NODISCARD static bool IsTranslateEnabled(const Element &element) noexcept;
-
     /// @see https://html.spec.whatwg.org/multipage/dom.html#dom-translate
     void Translate(bool value) noexcept;
 
@@ -207,9 +201,6 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-hidden
     void Hidden(double value) noexcept;
 
-    /// @brief Whether the `hidden` attribute is in the hidden until found state.
-    KRYS_NODISCARD bool IsHiddenUntilFound() const noexcept;
-
     /// @see https://html.spec.whatwg.org/multipage/dom.html#dom-inert
     KRYS_NODISCARD bool Inert() const noexcept;
 
@@ -227,14 +218,6 @@ namespace krys::web
 
     /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-accesskeylabel
     KRYS_NODISCARD DOMString AccessKeyLabel() const noexcept;
-
-    /// @brief The state of the `contenteditable` attribute: `true`, `plaintext-only`, `false` or `inherit`.
-    /// @note `isContentEditable` is `Node::IsContentEditable`.
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-contenteditable
-    KRYS_NODISCARD DOMString ContentEditable() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-contenteditable
-    ExceptionOr<void> ContentEditable(DOMStringView value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/dnd.html#dom-draggable
     KRYS_NODISCARD bool Draggable() const noexcept;
@@ -265,18 +248,6 @@ namespace krys::web
 
     /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-autocorrect
     void Autocorrect(bool value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-inputmode
-    KRYS_NODISCARD DOMString InputMode() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-inputmode
-    void InputMode(DOMString value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-enterkeyhint
-    KRYS_NODISCARD DOMString EnterKeyHint() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-enterkeyhint
-    void EnterKeyHint(DOMString value) noexcept;
 
     /// @brief The element's rendered text: its text as laid out, with line breaks and tabs for its boxes, or
     /// its descendant text content if it isn't being rendered.
@@ -326,6 +297,11 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/popover.html#dom-popover
     void Popover(Maybe<DOMString> value) noexcept;
 
+    /// @brief Shows the popover, invoked by @p source; the exceptions of `ShowPopover` are returned only if
+    /// @p throwExceptions.
+    /// @see https://html.spec.whatwg.org/multipage/popover.html#show-popover
+    ExceptionOr<void> ShowPopoverInternal(HTMLElement *source, bool throwExceptions = true) noexcept;
+
     /// @see https://html.spec.whatwg.org/multipage/dom.html#dom-headingoffset
     KRYS_NODISCARD uint32 HeadingOffset() const noexcept;
 
@@ -340,19 +316,39 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLOrSVGOrMathMLElement Mixin - https://html.spec.whatwg.org/#htmlorsvgormathmlelement
+#pragma region GlobalEventHandlers Mixin - https://html.spec.whatwg.org/multipage/webappapis.html#globaleventhandlers
 
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-tabindex
-    KRYS_NODISCARD int32 TabIndex() const noexcept
-    {
-      return html::mixins::HTMLOrSVGOrMathMLElement::TabIndex(*this);
-    }
+    KRYS_GLOBAL_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
 
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-tabindex
-    void TabIndex(int32 value) noexcept
-    {
-      html::mixins::HTMLOrSVGOrMathMLElement::TabIndex(*this, value);
-    }
+    KRYS_DOCUMENT_AND_ELEMENT_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
+
+#pragma endregion
+
+#pragma region ElementContentEditable Mixin - https://html.spec.whatwg.org/multipage/interaction.html#elementcontenteditable
+
+    /// @brief The state of the `contenteditable` attribute: `true`, `plaintext-only`, `false` or `inherit`.
+    /// @note `isContentEditable` is `Node::IsContentEditable`.
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-contenteditable
+    KRYS_NODISCARD DOMString ContentEditable() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-contenteditable
+    ExceptionOr<void> ContentEditable(DOMStringView value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-enterkeyhint
+    KRYS_NODISCARD DOMString EnterKeyHint() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-enterkeyhint
+    void EnterKeyHint(DOMString value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-inputmode
+    KRYS_NODISCARD DOMString InputMode() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-inputmode
+    void InputMode(DOMString value) noexcept;
+
+#pragma endregion
+
+#pragma region HTMLOrSVGOrMathMLElement Mixin - https://html.spec.whatwg.org/multipage/dom.html#htmlorsvgelement
 
     /// @see https://html.spec.whatwg.org/multipage/dom.html#dom-fe-autofocus
     KRYS_NODISCARD bool Autofocus() const noexcept
@@ -366,15 +362,23 @@ namespace krys::web
       html::mixins::HTMLOrSVGOrMathMLElement::Autofocus(*this, value);
     }
 
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-tabindex
+    KRYS_NODISCARD int32 TabIndex() const noexcept
+    {
+      return html::mixins::HTMLOrSVGOrMathMLElement::TabIndex(*this);
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-tabindex
+    void TabIndex(int32 value) noexcept
+    {
+      html::mixins::HTMLOrSVGOrMathMLElement::TabIndex(*this, value);
+    }
+
     /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-focus
     void Focus(const html::FocusOptions &options = {}) noexcept
     {
       html::mixins::HTMLOrSVGOrMathMLElement::Focus(*this, options);
     }
-
-    /// @brief Runs the element's access key action: focuses it if it's focusable, then clicks it.
-    /// @return Whether the click was dispatched.
-    bool AccessKeyAction(bool sendMouseEvents) noexcept override;
 
     /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-blur
     void Blur() noexcept
@@ -384,15 +388,21 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region GlobalEventHandlers, DocumentAndElementEventHandlers - https://html.spec.whatwg.org/multipage/webappapis.html#event-handler-attributes
-
-    KRYS_GLOBAL_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
-    KRYS_DOCUMENT_AND_ELEMENT_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
-
-#pragma endregion
-
     // FIXME: HTMLElement mixins:
     // HTMLElement includes ElementContentEditable;
+
+    /// @brief Whether @p element's translation mode is translate-enabled, rather than no-translate: the
+    /// state of the nearest inclusive ancestor HTML element whose `translate` attribute is `yes` or `no`, or
+    /// translate-enabled if there's none.
+    /// @see https://html.spec.whatwg.org/multipage/dom.html#translation-mode
+    KRYS_NODISCARD static bool IsTranslateEnabled(const Element &element) noexcept;
+
+    /// @brief Whether the `hidden` attribute is in the hidden until found state.
+    KRYS_NODISCARD bool IsHiddenUntilFound() const noexcept;
+
+    /// @brief Runs the element's access key action: focuses it if it's focusable, then clicks it.
+    /// @return Whether the click was dispatched.
+    bool AccessKeyAction(bool sendMouseEvents) noexcept override;
 
     /// @brief The editability of @p node from the `contenteditable` attributes of it and its ancestors, for
     /// nodes in shadow trees (whose style isn't used for editability).
@@ -464,18 +474,9 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLElement Flags
-
-#pragma endregion
-
 #pragma region Popovers
 
   public:
-    /// @brief Shows the popover, invoked by @p source; the exceptions of `ShowPopover` are returned only if
-    /// @p throwExceptions.
-    /// @see https://html.spec.whatwg.org/multipage/popover.html#show-popover
-    ExceptionOr<void> ShowPopoverInternal(HTMLElement *source, bool throwExceptions = true) noexcept;
-
     /// @brief Hides the popover, and the popovers above it in its stack; the exceptions of `HidePopover` are
     /// returned only if @p throwExceptions.
     /// @param source The element that hid it, which `beforetoggle` and `toggle` carry.

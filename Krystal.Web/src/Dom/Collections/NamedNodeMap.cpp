@@ -17,6 +17,8 @@ namespace krys::web
 
   NamedNodeMap::~NamedNodeMap() noexcept = default;
 
+#pragma region NamedNodeMap
+
   size_t NamedNodeMap::Length() const noexcept
   {
     // Return the attribute list's size.
@@ -42,6 +44,16 @@ namespace krys::web
     return const_cast<NamedNodeMap *>(this)->Item(index);
   }
 
+  RefPtr<Attr> NamedNodeMap::operator[](size_t index) noexcept
+  {
+    return Item(index);
+  }
+
+  KRYS_NODISCARD RefPtr<const Attr> NamedNodeMap::operator[](size_t index) const noexcept
+  {
+    return Item(index);
+  }
+
   RefPtr<Attr> NamedNodeMap::GetNamedItem(DOMStringAtom qualifiedName) noexcept
   {
     return ShareRefPtr(
@@ -51,6 +63,16 @@ namespace krys::web
   KRYS_NODISCARD RefPtr<const Attr> NamedNodeMap::GetNamedItem(DOMStringAtom qualifiedName) const noexcept
   {
     return const_cast<NamedNodeMap *>(this)->GetNamedItem(krys::move(qualifiedName));
+  }
+
+  RefPtr<Attr> NamedNodeMap::operator[](DOMStringAtom qualifiedName) noexcept
+  {
+    return GetNamedItem(krys::move(qualifiedName));
+  }
+
+  RefPtr<const Attr> NamedNodeMap::operator[](DOMStringAtom qualifiedName) const noexcept
+  {
+    return GetNamedItem(krys::move(qualifiedName));
   }
 
   RefPtr<Attr> NamedNodeMap::GetNamedItemNS(DOMStringAtom attrNamespace, DOMStringAtom localName) noexcept
@@ -109,25 +131,7 @@ namespace krys::web
     return ShareRef(*attr);
   }
 
-  RefPtr<Attr> NamedNodeMap::operator[](size_t index) noexcept
-  {
-    return Item(index);
-  }
-
-  KRYS_NODISCARD RefPtr<const Attr> NamedNodeMap::operator[](size_t index) const noexcept
-  {
-    return Item(index);
-  }
-
-  RefPtr<Attr> NamedNodeMap::operator[](DOMStringAtom qualifiedName) noexcept
-  {
-    return GetNamedItem(krys::move(qualifiedName));
-  }
-
-  RefPtr<const Attr> NamedNodeMap::operator[](DOMStringAtom qualifiedName) const noexcept
-  {
-    return GetNamedItem(krys::move(qualifiedName));
-  }
+#pragma endregion
 
   List<DOMString> NamedNodeMap::SupportedPropertyNames() const noexcept
   {

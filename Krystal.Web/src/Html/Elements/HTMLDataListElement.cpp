@@ -11,6 +11,8 @@ namespace krys::web
   {
   }
 
+#pragma region HTMLDataListElement
+
   Ref<HTMLCollection> HTMLDataListElement::Options() noexcept
   {
     if (auto *options = _options.get())
@@ -24,6 +26,8 @@ namespace krys::web
     _options = CreateWeakPtr<HTMLCollection>(options.get());
     return options;
   }
+
+#pragma endregion
 
   List<Ref<HTMLOptionElement>> HTMLDataListElement::Suggestions() const noexcept
   {

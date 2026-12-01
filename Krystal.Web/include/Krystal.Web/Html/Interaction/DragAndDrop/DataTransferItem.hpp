@@ -48,6 +48,7 @@ namespace krys::web
   /// @brief One of a data transfer's items: a string of a type, or a file.
   /// @see https://html.spec.whatwg.org/multipage/dnd.html#the-datatransferitem-interface
   // FIXME: Entries (getAsEntry), with the file system API.
+  /// @see https://html.spec.whatwg.org/multipage/dnd.html#the-datatransferitem-interface
   class DataTransferItem final : public RefCounted<DataTransferItem>
   {
   public:
@@ -76,12 +77,7 @@ namespace krys::web
     KRYS_NODISCARD static Ref<DataTransferItem> Create(WeakPtr<DataTransferItemList> &&list,
                                                        DOMStringView type, Ref<File> &&file) noexcept;
 
-    KRYS_NODISCARD RefPtr<File> GetFile() const noexcept;
-
-    /// @brief Detaches the item from its list, after which it has no type and gives no data.
-    void ClearListAndPutIntoDisabledMode() noexcept;
-
-    KRYS_NODISCARD bool IsFile() const noexcept;
+#pragma region DataTransferItem - https://html.spec.whatwg.org/multipage/dnd.html#datatransferitem
 
     /// @see https://html.spec.whatwg.org/multipage/dnd.html#dom-datatransferitem-kind
     KRYS_NODISCARD DOMString GetKind() const noexcept;
@@ -96,6 +92,15 @@ namespace krys::web
 
     /// @see https://html.spec.whatwg.org/multipage/dnd.html#dom-datatransferitem-getasfile
     KRYS_NODISCARD RefPtr<File> GetAsFile() const noexcept;
+
+#pragma endregion
+
+    KRYS_NODISCARD RefPtr<File> GetFile() const noexcept;
+
+    /// @brief Detaches the item from its list, after which it has no type and gives no data.
+    void ClearListAndPutIntoDisabledMode() noexcept;
+
+    KRYS_NODISCARD bool IsFile() const noexcept;
 
   private:
     KRYS_NODISCARD bool IsInDisabledMode() const noexcept

@@ -27,7 +27,7 @@ namespace krys::web::style
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/semantics.html#htmllinkelement
+  /// @see https://html.spec.whatwg.org/multipage/semantics.html#the-link-element
   class HTMLLinkElement : public HTMLElement, public CachedStyleSheetClient
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLLinkElement);
@@ -164,7 +164,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLLinkElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLLinkElement-partial
+#pragma region HTMLLinkElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLLinkElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-link-charset
     KRYS_NODISCARD DOMString Charset() const noexcept;
@@ -186,7 +186,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region LinkStyle - https://drafts.csswg.org/cssom/#the-linkstyle-interface
+#pragma region LinkStyle Mixin - https://drafts.csswg.org/cssom/#linkstyle
 
     /// @brief The associated CSS style sheet, if any.
     /// @see https://drafts.csswg.org/cssom/#dom-linkstyle-sheet
@@ -254,7 +254,8 @@ namespace krys::web
     /// @brief Disables or enables the sheet from script, loading or holding up rendering as that changes.
     void SetDisabledState(bool disabled) noexcept;
 
-    /// @brief Records the link types of the `rel` attribute that Krystal.Web uses: stylesheet, alternate and icon.
+    /// @brief Records the link types of the `rel` attribute that Krystal.Web uses: stylesheet, alternate and
+    /// icon.
     void ParseRel(DOMStringView value) noexcept;
 
     /// @brief Tells the document its icons may have changed.

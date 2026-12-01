@@ -4,7 +4,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/tables.html#htmltablecolelement
+  /// @see https://html.spec.whatwg.org/multipage/tables.html#the-colgroup-element
   class HTMLTableColElement : public HTMLTablePartElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLTableColElement);
@@ -22,7 +22,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLTableColElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLTableColElement-partial
+#pragma region HTMLTableColElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLTableColElement-partial
 
     /// @see https://html.spec.whatwg.org/#dom-colgroup-align
     KRYS_NODISCARD DOMString Align() const noexcept;

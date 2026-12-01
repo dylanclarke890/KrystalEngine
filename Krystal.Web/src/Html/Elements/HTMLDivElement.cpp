@@ -9,12 +9,7 @@ namespace krys::web
   {
   }
 
-  HTMLDivElement::HTMLDivElement(Document &document, dom::NodeFlags nodeFlags) noexcept
-      : HTMLElement(document, html::HTMLElementInterface::Div, u8"div", {}, nodeFlags)
-  {
-  }
-
-#pragma region HTMLDivElement Obsolete members
+#pragma region HTMLDivElement (Obsolete methods)
 
   DOMString HTMLDivElement::Align() const noexcept
   {
@@ -28,7 +23,10 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
+  HTMLDivElement::HTMLDivElement(Document &document, dom::NodeFlags nodeFlags) noexcept
+      : HTMLElement(document, html::HTMLElementInterface::Div, u8"div", {}, nodeFlags)
+  {
+  }
 
   void HTMLDivElement::CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                               const DOMStringAtom &namespaceURI,
@@ -63,6 +61,4 @@ namespace krys::web
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

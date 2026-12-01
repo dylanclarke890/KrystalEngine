@@ -40,29 +40,7 @@ namespace krys::web::dom
   public:
     virtual ~AbstractRange() noexcept = default;
 
-    /// @brief Whether it's a live `Range`, which follows changes to the tree.
-    KRYS_NODISCARD virtual bool IsLiveRange() const noexcept
-    {
-      return false;
-    }
-
-    KRYS_NODISCARD const BoundaryPoint &StartBoundaryPoint() const noexcept
-    {
-      return _start;
-    }
-
-    KRYS_NODISCARD const BoundaryPoint &EndBoundaryPoint() const noexcept
-    {
-      return _end;
-    }
-
 #pragma region AbstractRange - https://dom.spec.whatwg.org/#abstractrange
-
-    /// @see https://dom.spec.whatwg.org/#dom-range-startcontainer
-    KRYS_NODISCARD Node *StartContainer() const noexcept
-    {
-      return _start.Container.get();
-    }
 
     /// @brief Its start offset (a `NodeRange`'s get start offset).
     /// @see https://dom.spec.whatwg.org/#dom-range-startoffset
@@ -70,12 +48,6 @@ namespace krys::web::dom
     KRYS_NODISCARD uint64 StartOffset() const noexcept
     {
       return _start.Offset;
-    }
-
-    /// @see https://dom.spec.whatwg.org/#dom-range-endcontainer
-    KRYS_NODISCARD Node *EndContainer() const noexcept
-    {
-      return _end.Container.get();
     }
 
     /// @brief Its end offset (a `NodeRange`'s get end offset).
@@ -96,6 +68,38 @@ namespace krys::web::dom
     }
 
 #pragma endregion
+
+#pragma region NodeRange - https://dom.spec.whatwg.org/#noderange
+
+    /// @see https://dom.spec.whatwg.org/#dom-range-startcontainer
+    KRYS_NODISCARD Node *StartContainer() const noexcept
+    {
+      return _start.Container.get();
+    }
+
+    /// @see https://dom.spec.whatwg.org/#dom-range-endcontainer
+    KRYS_NODISCARD Node *EndContainer() const noexcept
+    {
+      return _end.Container.get();
+    }
+
+#pragma endregion
+
+    /// @brief Whether it's a live `Range`, which follows changes to the tree.
+    KRYS_NODISCARD virtual bool IsLiveRange() const noexcept
+    {
+      return false;
+    }
+
+    KRYS_NODISCARD const BoundaryPoint &StartBoundaryPoint() const noexcept
+    {
+      return _start;
+    }
+
+    KRYS_NODISCARD const BoundaryPoint &EndBoundaryPoint() const noexcept
+    {
+      return _end;
+    }
   };
 
   /// @brief The boundary points of @p range, as they are now.

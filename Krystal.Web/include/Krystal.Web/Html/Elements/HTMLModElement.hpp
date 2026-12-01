@@ -5,7 +5,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/edits.html#htmlmodelement
+  /// @see https://html.spec.whatwg.org/multipage/edits.html#attributes-common-to-ins-and-del-elements
   class HTMLModElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLModElement);

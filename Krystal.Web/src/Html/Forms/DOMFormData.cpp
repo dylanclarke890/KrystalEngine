@@ -73,12 +73,7 @@ namespace krys::web::html
     return CreateRef<DOMFormData>();
   }
 
-  Ref<DOMFormData> DOMFormData::Clone() const noexcept
-  {
-    auto newFormData = Create();
-    newFormData->_items = _items;
-    return newFormData;
-  }
+#pragma region FormData
 
   namespace
   {
@@ -159,6 +154,15 @@ namespace krys::web::html
   void DOMFormData::Set(DOMStringView name, Blob &blob, Maybe<DOMStringView> filename) noexcept
   {
     Set(name, CreateFileEntry(name, blob, filename));
+  }
+
+#pragma endregion
+
+  Ref<DOMFormData> DOMFormData::Clone() const noexcept
+  {
+    auto newFormData = Create();
+    newFormData->_items = _items;
+    return newFormData;
   }
 
   void DOMFormData::Set(DOMStringView name, Item &&item) noexcept

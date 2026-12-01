@@ -9,7 +9,7 @@ namespace krys::web
   {
   }
 
-#pragma region HTMLPreElement Obsolete members
+#pragma region HTMLPreElement (Obsolete methods)
 
   int32 HTMLPreElement::Width() const noexcept
   {
@@ -22,8 +22,6 @@ namespace krys::web
   }
 
 #pragma endregion
-
-#pragma region Presentational hints
 
   bool HTMLPreElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                           const DOMStringAtom &namespaceURI) const noexcept
@@ -53,6 +51,4 @@ namespace krys::web
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

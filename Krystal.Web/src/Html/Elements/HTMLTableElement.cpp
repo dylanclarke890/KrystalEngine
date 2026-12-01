@@ -413,7 +413,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLTableElement Obsolete members
+#pragma region HTMLTableElement (Obsolete methods)
 
   DOMString HTMLTableElement::Align() const noexcept
   {
@@ -506,8 +506,6 @@ namespace krys::web
   }
 
 #pragma endregion
-
-#pragma region Presentational hints
 
   namespace
   {
@@ -621,6 +619,140 @@ namespace krys::web
       }
       return style;
     }
+  }
+
+  const css::MutableStyleProperties *HTMLTableElement::AdditionalPresentationalHintStyle() const noexcept
+  {
+    if (_frameAttr)
+    {
+      return nullptr;
+    }
+
+    if (!_borderAttr)
+    {
+      // A hidden border wins the conflicts with the cells' borders, so the rules alone show.
+      if (_rulesAttr != TableRules::Unset)
+      {
+        static NeverDestroyed<Ref<css::MutableStyleProperties>> solidBorderStyle =
+          CreateBorderStyle(css::ValueId::Hidden);
+        return solidBorderStyle->get();
+      }
+      return nullptr;
+    }
+
+    static NeverDestroyed<Ref<css::MutableStyleProperties>> outsetBorderStyle =
+      CreateBorderStyle(css::ValueId::Outset);
+    return outsetBorderStyle->get();
+  }
+
+  auto HTMLTableElement::GetCellBorders() const noexcept -> CellBorders
+  {
+    switch (_rulesAttr)
+    {
+      case TableRules::None:
+      case TableRules::Groups:
+      {
+        return CellBorders::No;
+      }
+      case TableRules::All:
+      {
+        return CellBorders::Solid;
+      }
+      case TableRules::Cols:
+      {
+        return CellBorders::SolidColsOnly;
+      }
+      case TableRules::Rows:
+      {
+        return CellBorders::SolidRowsOnly;
+      }
+      case TableRules::Unset:
+      {
+        if (!_borderAttr)
+        {
+          return CellBorders::No;
+        }
+        return CellBorders::Inset;
+      }
+    }
+    krys_unreachable();
+  }
+
+  Ref<css::MutableStyleProperties> HTMLTableElement::CreateSharedCellStyle() const noexcept
+  {
+    auto style = css::MutableStyleProperties::Create();
+
+    switch (GetCellBorders())
+    {
+      case CellBorders::SolidColsOnly:
+      {
+        style->SetProperty(css::PropertyId::BorderLeftWidth, css::ValueId::Thin);
+        style->SetProperty(css::PropertyId::BorderRightWidth, css::ValueId::Thin);
+        style->SetProperty(css::PropertyId::BorderLeftStyle, css::ValueId::Solid);
+        style->SetProperty(css::PropertyId::BorderRightStyle, css::ValueId::Solid);
+        style->SetProperty(css::PropertyId::BorderColor, css::PrimitiveValue::Create(css::ValueId::Inherit));
+        break;
+      }
+      case CellBorders::SolidRowsOnly:
+      {
+        style->SetProperty(css::PropertyId::BorderTopWidth, css::ValueId::Thin);
+        style->SetProperty(css::PropertyId::BorderBottomWidth, css::ValueId::Thin);
+        style->SetProperty(css::PropertyId::BorderTopStyle, css::ValueId::Solid);
+        style->SetProperty(css::PropertyId::BorderBottomStyle, css::ValueId::Solid);
+        style->SetProperty(css::PropertyId::BorderColor, css::PrimitiveValue::Create(css::ValueId::Inherit));
+        break;
+      }
+      case CellBorders::Solid:
+      {
+        style->SetProperty(css::PropertyId::BorderWidth, css::PrimitiveValue::Create(1, css::UnitType::px));
+        style->SetProperty(css::PropertyId::BorderStyle, css::PrimitiveValue::Create(css::ValueId::Solid));
+        style->SetProperty(css::PropertyId::BorderColor, css::PrimitiveValue::Create(css::ValueId::Inherit));
+        break;
+      }
+      case CellBorders::Inset:
+      {
+        style->SetProperty(css::PropertyId::BorderWidth, css::PrimitiveValue::Create(1, css::UnitType::px));
+        style->SetProperty(css::PropertyId::BorderStyle, css::PrimitiveValue::Create(css::ValueId::Inset));
+        style->SetProperty(css::PropertyId::BorderColor, css::PrimitiveValue::Create(css::ValueId::Inherit));
+        break;
+      }
+      case CellBorders::No:
+      {
+        // rules=none leaves the cells' own borders.
+        break;
+      }
+    }
+
+    if (_padding)
+    {
+      style->SetProperty(css::PropertyId::Padding, css::PrimitiveValue::Create(_padding, css::UnitType::px));
+    }
+
+    return style;
+  }
+
+  const css::MutableStyleProperties *HTMLTableElement::AdditionalCellStyle() const noexcept
+  {
+    if (!_sharedCellStyle)
+    {
+      _sharedCellStyle = CreateSharedCellStyle();
+    }
+    return _sharedCellStyle.get();
+  }
+
+  const css::MutableStyleProperties *HTMLTableElement::AdditionalGroupStyle(bool rows) const noexcept
+  {
+    if (_rulesAttr != TableRules::Groups)
+    {
+      return nullptr;
+    }
+    if (rows)
+    {
+      static NeverDestroyed<Ref<css::MutableStyleProperties>> rowBorderStyle = CreateGroupBorderStyle(true);
+      return rowBorderStyle->get();
+    }
+    static NeverDestroyed<Ref<css::MutableStyleProperties>> columnBorderStyle = CreateGroupBorderStyle(false);
+    return columnBorderStyle->get();
   }
 
   bool HTMLTableElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
@@ -829,140 +961,4 @@ namespace krys::web
       }
     }
   }
-
-  const css::MutableStyleProperties *HTMLTableElement::AdditionalPresentationalHintStyle() const noexcept
-  {
-    if (_frameAttr)
-    {
-      return nullptr;
-    }
-
-    if (!_borderAttr)
-    {
-      // A hidden border wins the conflicts with the cells' borders, so the rules alone show.
-      if (_rulesAttr != TableRules::Unset)
-      {
-        static NeverDestroyed<Ref<css::MutableStyleProperties>> solidBorderStyle =
-          CreateBorderStyle(css::ValueId::Hidden);
-        return solidBorderStyle->get();
-      }
-      return nullptr;
-    }
-
-    static NeverDestroyed<Ref<css::MutableStyleProperties>> outsetBorderStyle =
-      CreateBorderStyle(css::ValueId::Outset);
-    return outsetBorderStyle->get();
-  }
-
-  auto HTMLTableElement::GetCellBorders() const noexcept -> CellBorders
-  {
-    switch (_rulesAttr)
-    {
-      case TableRules::None:
-      case TableRules::Groups:
-      {
-        return CellBorders::No;
-      }
-      case TableRules::All:
-      {
-        return CellBorders::Solid;
-      }
-      case TableRules::Cols:
-      {
-        return CellBorders::SolidColsOnly;
-      }
-      case TableRules::Rows:
-      {
-        return CellBorders::SolidRowsOnly;
-      }
-      case TableRules::Unset:
-      {
-        if (!_borderAttr)
-        {
-          return CellBorders::No;
-        }
-        return CellBorders::Inset;
-      }
-    }
-    krys_unreachable();
-  }
-
-  Ref<css::MutableStyleProperties> HTMLTableElement::CreateSharedCellStyle() const noexcept
-  {
-    auto style = css::MutableStyleProperties::Create();
-
-    switch (GetCellBorders())
-    {
-      case CellBorders::SolidColsOnly:
-      {
-        style->SetProperty(css::PropertyId::BorderLeftWidth, css::ValueId::Thin);
-        style->SetProperty(css::PropertyId::BorderRightWidth, css::ValueId::Thin);
-        style->SetProperty(css::PropertyId::BorderLeftStyle, css::ValueId::Solid);
-        style->SetProperty(css::PropertyId::BorderRightStyle, css::ValueId::Solid);
-        style->SetProperty(css::PropertyId::BorderColor, css::PrimitiveValue::Create(css::ValueId::Inherit));
-        break;
-      }
-      case CellBorders::SolidRowsOnly:
-      {
-        style->SetProperty(css::PropertyId::BorderTopWidth, css::ValueId::Thin);
-        style->SetProperty(css::PropertyId::BorderBottomWidth, css::ValueId::Thin);
-        style->SetProperty(css::PropertyId::BorderTopStyle, css::ValueId::Solid);
-        style->SetProperty(css::PropertyId::BorderBottomStyle, css::ValueId::Solid);
-        style->SetProperty(css::PropertyId::BorderColor, css::PrimitiveValue::Create(css::ValueId::Inherit));
-        break;
-      }
-      case CellBorders::Solid:
-      {
-        style->SetProperty(css::PropertyId::BorderWidth, css::PrimitiveValue::Create(1, css::UnitType::px));
-        style->SetProperty(css::PropertyId::BorderStyle, css::PrimitiveValue::Create(css::ValueId::Solid));
-        style->SetProperty(css::PropertyId::BorderColor, css::PrimitiveValue::Create(css::ValueId::Inherit));
-        break;
-      }
-      case CellBorders::Inset:
-      {
-        style->SetProperty(css::PropertyId::BorderWidth, css::PrimitiveValue::Create(1, css::UnitType::px));
-        style->SetProperty(css::PropertyId::BorderStyle, css::PrimitiveValue::Create(css::ValueId::Inset));
-        style->SetProperty(css::PropertyId::BorderColor, css::PrimitiveValue::Create(css::ValueId::Inherit));
-        break;
-      }
-      case CellBorders::No:
-      {
-        // rules=none leaves the cells' own borders.
-        break;
-      }
-    }
-
-    if (_padding)
-    {
-      style->SetProperty(css::PropertyId::Padding, css::PrimitiveValue::Create(_padding, css::UnitType::px));
-    }
-
-    return style;
-  }
-
-  const css::MutableStyleProperties *HTMLTableElement::AdditionalCellStyle() const noexcept
-  {
-    if (!_sharedCellStyle)
-    {
-      _sharedCellStyle = CreateSharedCellStyle();
-    }
-    return _sharedCellStyle.get();
-  }
-
-  const css::MutableStyleProperties *HTMLTableElement::AdditionalGroupStyle(bool rows) const noexcept
-  {
-    if (_rulesAttr != TableRules::Groups)
-    {
-      return nullptr;
-    }
-    if (rows)
-    {
-      static NeverDestroyed<Ref<css::MutableStyleProperties>> rowBorderStyle = CreateGroupBorderStyle(true);
-      return rowBorderStyle->get();
-    }
-    static NeverDestroyed<Ref<css::MutableStyleProperties>> columnBorderStyle = CreateGroupBorderStyle(false);
-    return columnBorderStyle->get();
-  }
-
-#pragma endregion
 }

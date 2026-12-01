@@ -13,58 +13,6 @@ namespace krys::web
     ClearForm();
   }
 
-  bool HTMLObjectElement::AppendFormData(html::DOMFormData &) noexcept
-  {
-    return false;
-  }
-
-  void HTMLObjectElement::OnInsert() noexcept
-  {
-    HTMLPlugInElement::OnInsert();
-    html::FormListedElement::ElementInsertedIntoAncestor(*this, IsConnected());
-    if (!IsConnected())
-    {
-      ResetFormOwner();
-    }
-  }
-
-  void HTMLObjectElement::OnPostConnection() noexcept
-  {
-    HTMLPlugInElement::OnPostConnection();
-    ResetFormOwner();
-  }
-
-  void HTMLObjectElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
-  {
-    HTMLPlugInElement::OnRemove(isSubtreeRoot, oldAncestor);
-    html::FormListedElement::ElementRemovedFromAncestor(*this, oldAncestor.IsConnected());
-  }
-
-  void HTMLObjectElement::OnMove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
-  {
-    HTMLPlugInElement::OnMove(isSubtreeRoot, oldAncestor);
-    html::FormListedElement::ElementRemovedFromAncestor(*this, false);
-    html::FormListedElement::ElementInsertedIntoAncestor(*this, IsConnected());
-    ResetFormOwner();
-  }
-
-  void HTMLObjectElement::OnAdopt(Document &oldDocument) noexcept
-  {
-    HTMLPlugInElement::OnAdopt(oldDocument);
-    html::FormListedElement::DidMoveToNewDocument();
-  }
-
-  void HTMLObjectElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                             Maybe<DOMStringView> value,
-                                             const DOMStringAtom &namespaceURI) noexcept
-  {
-    HTMLPlugInElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI == null)
-    {
-      html::FormListedElement::ParseAttribute(localName, value);
-    }
-  }
-
 #pragma region HTMLObjectElement
 
   USVString HTMLObjectElement::Data() const noexcept
@@ -119,7 +67,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLObjectElement Obsolete members
+#pragma region HTMLObjectElement (Obsolete methods)
 
   DOMString HTMLObjectElement::Align() const noexcept
   {
@@ -233,7 +181,57 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Presentational hints
+  bool HTMLObjectElement::AppendFormData(html::DOMFormData &) noexcept
+  {
+    return false;
+  }
+
+  void HTMLObjectElement::OnInsert() noexcept
+  {
+    HTMLPlugInElement::OnInsert();
+    html::FormListedElement::ElementInsertedIntoAncestor(*this, IsConnected());
+    if (!IsConnected())
+    {
+      ResetFormOwner();
+    }
+  }
+
+  void HTMLObjectElement::OnPostConnection() noexcept
+  {
+    HTMLPlugInElement::OnPostConnection();
+    ResetFormOwner();
+  }
+
+  void HTMLObjectElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
+  {
+    HTMLPlugInElement::OnRemove(isSubtreeRoot, oldAncestor);
+    html::FormListedElement::ElementRemovedFromAncestor(*this, oldAncestor.IsConnected());
+  }
+
+  void HTMLObjectElement::OnMove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
+  {
+    HTMLPlugInElement::OnMove(isSubtreeRoot, oldAncestor);
+    html::FormListedElement::ElementRemovedFromAncestor(*this, false);
+    html::FormListedElement::ElementInsertedIntoAncestor(*this, IsConnected());
+    ResetFormOwner();
+  }
+
+  void HTMLObjectElement::OnAdopt(Document &oldDocument) noexcept
+  {
+    HTMLPlugInElement::OnAdopt(oldDocument);
+    html::FormListedElement::DidMoveToNewDocument();
+  }
+
+  void HTMLObjectElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                             Maybe<DOMStringView> value,
+                                             const DOMStringAtom &namespaceURI) noexcept
+  {
+    HTMLPlugInElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI == null)
+    {
+      html::FormListedElement::ParseAttribute(localName, value);
+    }
+  }
 
   bool HTMLObjectElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                              const DOMStringAtom &namespaceURI) const noexcept
@@ -262,6 +260,4 @@ namespace krys::web
     }
     HTMLPlugInElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

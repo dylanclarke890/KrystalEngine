@@ -168,7 +168,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLTableRowElement Obsolete members
+#pragma region HTMLTableRowElement (Obsolete methods)
 
   DOMString HTMLTableRowElement::Align() const noexcept
   {

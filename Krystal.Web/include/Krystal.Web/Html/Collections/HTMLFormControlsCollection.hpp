@@ -10,7 +10,7 @@ namespace krys::web
   class RadioNodeList;
 
   /// @brief A form's `elements`: its listed elements, wherever they are in the tree.
-  /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#htmlformcontrolscollection
+  /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#the-htmlformcontrolscollection-interface
   class HTMLFormControlsCollection final : public LiveHTMLCollection
   {
   private:
@@ -26,19 +26,25 @@ namespace krys::web
   public:
     explicit HTMLFormControlsCollection(HTMLFormElement &ownerNode) noexcept;
 
+#pragma region HTMLFormControlsCollection - https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#htmlformcontrolscollection
+
+    /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#dom-htmlformcontrolscollection-nameditem
     using LiveHTMLCollection::NamedItem;
 
+    /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#dom-htmlformcontrolscollection-nameditem
     KRYS_NODISCARD RefPtr<Element> NamedItem(DOMStringView name) noexcept override;
-
-    void InvalidateCache() noexcept override;
-
-    /// @brief The elements whose ID or name is @p name: those by ID first, then those by name.
-    KRYS_NODISCARD List<Ref<Element>> NamedItems(DOMStringView name) const noexcept;
 
     /// @brief The element whose ID or name is @p name, or a RadioNodeList of them if there are several.
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#dom-htmlformcontrolscollection-nameditem
     KRYS_NODISCARD Maybe<Variant<RefPtr<RadioNodeList>, RefPtr<Element>>>
       NamedItemOrItems(DOMStringView name) const noexcept;
+
+#pragma endregion
+
+    void InvalidateCache() noexcept override;
+
+    /// @brief The elements whose ID or name is @p name: those by ID first, then those by name.
+    KRYS_NODISCARD List<Ref<Element>> NamedItems(DOMStringView name) const noexcept;
 
     KRYS_NODISCARD HTMLFormElement &OwnerNode() const noexcept
     {

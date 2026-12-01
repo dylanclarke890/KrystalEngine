@@ -107,15 +107,6 @@ namespace krys::web
     _inputType->DetachFromElement();
   }
 
-  bool HTMLInputElement::CanStartSelection() const noexcept
-  {
-    if (!IsTextField())
-    {
-      return false;
-    }
-    return HTMLTextFormControlElement::CanStartSelection();
-  }
-
 #pragma region HTMLInputElement
 
   DOMString HTMLInputElement::Accept() const noexcept
@@ -236,6 +227,24 @@ namespace krys::web
     html::Reflect<bool>(*this, u8"disabled", krys::move(value));
   }
 
+  FileList *HTMLInputElement::Files() noexcept
+  {
+    if (_inputType->IsFileUpload())
+    {
+      return &static_cast<html::FileInputType &>(*_inputType).Files();
+    }
+    return nullptr;
+  }
+
+  void HTMLInputElement::SetFiles(RefPtr<FileList> &&files,
+                                  html::WasSetByJavaScript wasSetByJavaScript) noexcept
+  {
+    if (_inputType->IsFileUpload())
+    {
+      static_cast<html::FileInputType &>(*_inputType).SetFiles(krys::move(files), wasSetByJavaScript);
+    }
+  }
+
   USVString HTMLInputElement::FormAction() const noexcept
   {
     // https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-fs-formaction
@@ -325,6 +334,25 @@ namespace krys::web
     {
       cache->ValueChanged(*this);
     }
+  }
+
+  RefPtr<HTMLDataListElement> HTMLInputElement::List() const noexcept
+  {
+    if (!_hasNonEmptyList || !_inputType->ShouldRespectListAttribute())
+    {
+      return nullptr;
+    }
+    // The suggestions source element is the input element's resolved list target element, if that is a
+    // datalist element.
+    return DynamicDowncast<HTMLDataListElement>(ResolvedElementForAttribute(u8"list"));
+  }
+
+  RefPtr<web::Element> HTMLInputElement::ListForBindings() const noexcept
+  {
+    // The getter steps are to return the result of retargeting this's suggestions source element against
+    // this, if there is one; otherwise null.
+    auto list = List();
+    return RetargetForBindings(list.get());
   }
 
   DOMString HTMLInputElement::Max() const noexcept
@@ -467,11 +495,6 @@ namespace krys::web
     (void)SetAttribute(u8"type", krys::move(value));
   }
 
-  bool HTMLInputElement::IsReplaced(const RenderStyle *) const noexcept
-  {
-    return _inputType && _inputType->IsImageButton();
-  }
-
   DOMString HTMLInputElement::DefaultValue() const noexcept
   {
     return GetAttribute(u8"value").value_or(DOMString());
@@ -539,19 +562,6 @@ namespace krys::web
     return {};
   }
 
-  void HTMLInputElement::SetValueForUser(DOMStringView value) noexcept
-  {
-    (void)SetValue(value, html::TextFieldEventBehavior::DispatchInputAndChangeEvent);
-  }
-
-  void HTMLInputElement::SetValueInternal(DOMStringView sanitizedValue,
-                                          html::TextFieldEventBehavior eventBehavior) noexcept
-  {
-    _valueIfDirty = DOMString(sanitizedValue);
-    _wasModifiedByUser = eventBehavior != html::TextFieldEventBehavior::DispatchNoEvent;
-    UpdateValidity();
-  }
-
   double HTMLInputElement::ValueAsDate() const noexcept
   {
     return _inputType->ValueAsDate();
@@ -610,697 +620,6 @@ namespace krys::web
     }
 
     return _inputType->ValidationMessage();
-  }
-
-#pragma endregion
-
-#pragma region Validity
-
-  bool HTMLInputElement::HasBadInput() const noexcept
-  {
-    return _inputType->HasBadInput();
-  }
-
-  bool HTMLInputElement::PatternMismatch() const noexcept
-  {
-    return _inputType->PatternMismatch(Value());
-  }
-
-  bool HTMLInputElement::RangeUnderflow() const noexcept
-  {
-    return _inputType->RangeUnderflow(Value());
-  }
-
-  bool HTMLInputElement::RangeOverflow() const noexcept
-  {
-    return _inputType->RangeOverflow(Value());
-  }
-
-  bool HTMLInputElement::StepMismatch() const noexcept
-  {
-    return _inputType->StepMismatch(Value());
-  }
-
-  bool HTMLInputElement::TooShort() const noexcept
-  {
-    return TooShort(Value(), CheckDirtyFlag);
-  }
-
-  bool HTMLInputElement::TooLong() const noexcept
-  {
-    return TooLong(Value(), CheckDirtyFlag);
-  }
-
-  bool HTMLInputElement::TypeMismatch() const noexcept
-  {
-    return _inputType->TypeMismatch();
-  }
-
-  bool HTMLInputElement::ValueMissing() const noexcept
-  {
-    return _inputType->ValueMissing(Value());
-  }
-
-  bool HTMLInputElement::ComputeValidity() const noexcept
-  {
-    auto value = Value();
-    bool someError = _inputType->IsInvalid(value) || TooShort(value, CheckDirtyFlag)
-                     || TooLong(value, CheckDirtyFlag) || CustomError();
-    return !someError;
-  }
-
-  bool HTMLInputElement::TooShort(DOMStringView value, NeedsToCheckDirtyFlag check) const noexcept
-  {
-    if (!SupportsMinLength())
-    {
-      return false;
-    }
-
-    int32 min = MinLength();
-    if (min <= 0)
-    {
-      return false;
-    }
-
-    if (check == CheckDirtyFlag)
-    {
-      // Return false for the default value or a value set by a script even if it is shorter than minLength.
-      if (!HasDirtyValue() || !_wasModifiedByUser)
-      {
-        return false;
-      }
-    }
-
-    // An empty value is never too short.
-    if (value.empty())
-    {
-      return false;
-    }
-
-    return LengthForAPIValue(value) < static_cast<size_t>(min);
-  }
-
-  bool HTMLInputElement::TooLong(DOMStringView value, NeedsToCheckDirtyFlag check) const noexcept
-  {
-    if (!SupportsMaxLength())
-    {
-      return false;
-    }
-    uint32 max = EffectiveMaxLength();
-    if (check == CheckDirtyFlag)
-    {
-      // Return false for the default value or a value set by a script even if it is longer than maxLength.
-      if (!HasDirtyValue() || !_wasModifiedByUser)
-      {
-        return false;
-      }
-    }
-    return LengthForAPIValue(value) > max;
-  }
-
-  bool HTMLInputElement::IsValidValue(DOMStringView value) const noexcept
-  {
-    if (!_inputType->IsValidValue(value))
-    {
-      return false;
-    }
-
-    return !TooShort(value, IgnoreDirtyFlag) && !TooLong(value, IgnoreDirtyFlag);
-  }
-
-  double HTMLInputElement::Minimum() const noexcept
-  {
-    return _inputType->Minimum();
-  }
-
-  double HTMLInputElement::Maximum() const noexcept
-  {
-    return _inputType->Maximum();
-  }
-
-  bool HTMLInputElement::GetAllowedValueStep(Decimal *step) const noexcept
-  {
-    return _inputType->GetAllowedValueStep(step);
-  }
-
-  html::StepRange HTMLInputElement::CreateStepRange(html::AnyStepHandling anyStepHandling) const noexcept
-  {
-    return _inputType->CreateStepRange(anyStepHandling);
-  }
-
-  bool HTMLInputElement::IsInRange() const noexcept
-  {
-    return WillValidate() && _inputType->IsInRange(Value());
-  }
-
-  bool HTMLInputElement::IsOutOfRange() const noexcept
-  {
-    return WillValidate() && _inputType->IsOutOfRange(Value());
-  }
-
-  bool HTMLInputElement::ComputeWillValidate() const noexcept
-  {
-    return _inputType->SupportsValidation() && HTMLTextFormControlElement::ComputeWillValidate();
-  }
-
-  void HTMLInputElement::RequiredStateChanged() noexcept
-  {
-    HTMLTextFormControlElement::RequiredStateChanged();
-    if (auto *buttons = RadioButtonGroups())
-    {
-      buttons->RequiredStateChanged(*this);
-    }
-    _inputType->RequiredStateChanged();
-  }
-
-  bool HTMLInputElement::IsRequiredFormControl() const noexcept
-  {
-    return _inputType->SupportsRequired() && IsRequired();
-  }
-
-#pragma endregion
-
-#pragma region Type queries
-
-  bool HTMLInputElement::IsSteppable() const noexcept
-  {
-    return _inputType->IsSteppable();
-  }
-
-  bool HTMLInputElement::IsTextButton() const noexcept
-  {
-    return _inputType->IsTextButton();
-  }
-
-  bool HTMLInputElement::IsRadioButton() const noexcept
-  {
-    return _inputType->IsRadioButton();
-  }
-
-  bool HTMLInputElement::IsTextField() const noexcept
-  {
-    return _inputType->IsTextField();
-  }
-
-  bool HTMLInputElement::ShouldUseInputMethod() noexcept
-  {
-    return _inputType->ShouldUseInputMethod();
-  }
-
-  bool HTMLInputElement::IsSearchField() const noexcept
-  {
-    return _inputType->IsSearchField();
-  }
-
-  bool HTMLInputElement::IsInputTypeHidden() const noexcept
-  {
-    return _inputType->IsHiddenType();
-  }
-
-  bool HTMLInputElement::IsPasswordField() const noexcept
-  {
-    return _inputType->IsPasswordField();
-  }
-
-  bool HTMLInputElement::IsCheckbox() const noexcept
-  {
-    return _inputType->IsCheckbox();
-  }
-
-  bool HTMLInputElement::IsRangeControl() const noexcept
-  {
-    return _inputType->IsRangeControl();
-  }
-
-  bool HTMLInputElement::IsColorControl() const noexcept
-  {
-    return _inputType->IsColorControl();
-  }
-
-  bool HTMLInputElement::IsTextType() const noexcept
-  {
-    return _inputType->IsTextType();
-  }
-
-  bool HTMLInputElement::IsEmailField() const noexcept
-  {
-    return _inputType->IsEmailField();
-  }
-
-  bool HTMLInputElement::IsFileUpload() const noexcept
-  {
-    return _inputType->IsFileUpload();
-  }
-
-  FileList *HTMLInputElement::Files() noexcept
-  {
-    if (_inputType->IsFileUpload())
-    {
-      return &static_cast<html::FileInputType &>(*_inputType).Files();
-    }
-    return nullptr;
-  }
-
-  void HTMLInputElement::SetFiles(RefPtr<FileList> &&files,
-                                  html::WasSetByJavaScript wasSetByJavaScript) noexcept
-  {
-    if (_inputType->IsFileUpload())
-    {
-      static_cast<html::FileInputType &>(*_inputType).SetFiles(krys::move(files), wasSetByJavaScript);
-    }
-  }
-
-  bool HTMLInputElement::ReceiveDroppedFiles(const DragData &dragData) noexcept
-  {
-    return _inputType->ReceiveDroppedFiles(dragData);
-  }
-
-  void HTMLInputElement::SetCanReceiveDroppedFiles(bool canReceiveDroppedFiles) noexcept
-  {
-    if (_canReceiveDroppedFiles == canReceiveDroppedFiles)
-    {
-      return;
-    }
-    _canReceiveDroppedFiles = canReceiveDroppedFiles;
-    if (auto *renderer = Renderer())
-    {
-      renderer->UpdateFromElement();
-    }
-  }
-
-  DOMString HTMLInputElement::DisplayString() const noexcept
-  {
-    return _inputType->DisplayString();
-  }
-
-  bool HTMLInputElement::IsImageButton() const noexcept
-  {
-    return _inputType->IsImageButton();
-  }
-
-  html::HTMLImageLoader &HTMLInputElement::EnsureImageLoader() noexcept
-  {
-    if (!_imageLoader)
-    {
-      _imageLoader = CreateUnique<html::HTMLImageLoader>(*this);
-    }
-    return *_imageLoader;
-  }
-
-  DOMString HTMLInputElement::AltText() const noexcept
-  {
-    for (auto name : {u8"alt", u8"title", u8"value"})
-    {
-      if (auto text = GetAttribute(name))
-      {
-        return krys::move(*text);
-      }
-    }
-    return SubmitButtonDefaultLabel();
-  }
-
-  bool HTMLInputElement::IsNumberField() const noexcept
-  {
-    return _inputType->IsNumberField();
-  }
-
-  bool HTMLInputElement::IsSubmitButton() const noexcept
-  {
-    return _inputType->IsSubmitButton();
-  }
-
-  bool HTMLInputElement::IsTelephoneField() const noexcept
-  {
-    return _inputType->IsTelephoneField();
-  }
-
-  bool HTMLInputElement::DirAutoUsesValue() const noexcept
-  {
-    return _inputType->DirAutoUsesValue();
-  }
-
-  bool HTMLInputElement::IsUrlField() const noexcept
-  {
-    return _inputType->IsUrlField();
-  }
-
-  bool HTMLInputElement::IsDateField() const noexcept
-  {
-    return _inputType->IsDateField();
-  }
-
-  bool HTMLInputElement::IsDateTimeLocalField() const noexcept
-  {
-    return _inputType->IsDateTimeLocalField();
-  }
-
-  bool HTMLInputElement::IsMonthField() const noexcept
-  {
-    return _inputType->IsMonthField();
-  }
-
-  bool HTMLInputElement::IsTimeField() const noexcept
-  {
-    return _inputType->IsTimeField();
-  }
-
-  bool HTMLInputElement::IsWeekField() const noexcept
-  {
-    return _inputType->IsWeekField();
-  }
-
-  DateComponentsType HTMLInputElement::DateType() const noexcept
-  {
-    return _inputType->DateType();
-  }
-
-  bool HTMLInputElement::IsEnumeratable() const noexcept
-  {
-    return _inputType->IsEnumeratable();
-  }
-
-  bool HTMLInputElement::IsLabelable() const noexcept
-  {
-    return _inputType->IsLabelable();
-  }
-
-  bool HTMLInputElement::IsInteractiveContent() const noexcept
-  {
-    return _inputType->IsInteractiveContent();
-  }
-
-  bool HTMLInputElement::SupportsReadOnly() const noexcept
-  {
-    return _inputType->SupportsReadOnly();
-  }
-
-  bool HTMLInputElement::SupportsPlaceholder() const noexcept
-  {
-    return _inputType->SupportsPlaceholder();
-  }
-
-  bool HTMLInputElement::IsEmptyValue() const noexcept
-  {
-    return _inputType->IsEmptyValue();
-  }
-
-  void HTMLInputElement::UpdatePlaceholderText() noexcept
-  {
-    _inputType->UpdatePlaceholderText();
-  }
-
-  void HTMLInputElement::SubtreeHasChanged() noexcept
-  {
-    _inputType->SubtreeHasChanged();
-    // When typing in an input field, childrenChanged is not called, so we need to force the directionality
-    // check.
-    if (SelfOrPrecedingNodesAffectDirAuto())
-    {
-      UpdateEffectiveTextDirection();
-    }
-  }
-
-  void HTMLInputElement::HandleFocusEvent(Node *oldFocusedNode) noexcept
-  {
-    _inputType->HandleFocusEvent(oldFocusedNode);
-
-    InvalidateStyleOnFocusChangeIfNeeded();
-  }
-
-  void HTMLInputElement::HandleBlurEvent() noexcept
-  {
-    _inputType->HandleBlurEvent();
-
-    InvalidateStyleOnFocusChangeIfNeeded();
-  }
-
-  void HTMLInputElement::InvalidateStyleOnFocusChangeIfNeeded() noexcept
-  {
-    if (!IsTextField())
-    {
-      return;
-    }
-    // An ellipsis shows only while the field isn't focused, so its subtree restyles.
-    if (auto *style = ExistingComputedStyle(); style && style->TextOverflow() == TextOverflow::Ellipsis)
-    {
-      InvalidateStyleForSubtreeInternal();
-    }
-  }
-
-  bool HTMLInputElement::AccessKeyAction(bool sendMouseEvents) noexcept
-  {
-    if (IsInputTypeHidden())
-    {
-      return false;
-    }
-    if (IsDateField() || IsDateTimeLocalField() || IsMonthField() || IsTimeField() || IsWeekField())
-    {
-      // NOLINTNEXTLINE(bugprone-parent-virtual-call): focus only, without HTMLElement's simulated click.
-      return web::Element::AccessKeyAction(sendMouseEvents);
-    }
-    return HTMLTextFormControlElement::AccessKeyAction(sendMouseEvents);
-  }
-
-  void HTMLInputElement::UpdateFocusAppearance(html::SelectionRestorationMode restorationMode,
-                                               SelectionRevealMode revealMode) noexcept
-  {
-    if (IsTextField())
-    {
-      if (restorationMode == html::SelectionRestorationMode::RestoreOrSelectAll && HasCachedSelection())
-      {
-        RestoreCachedSelection(revealMode);
-      }
-      else
-      {
-        SetDefaultSelectionAfterFocus(restorationMode, revealMode);
-      }
-    }
-    else
-    {
-      HTMLTextFormControlElement::UpdateFocusAppearance(restorationMode, revealMode);
-    }
-  }
-
-  void HTMLInputElement::SetDefaultSelectionAfterFocus(html::SelectionRestorationMode restorationMode,
-                                                       SelectionRevealMode revealMode) noexcept
-  {
-    krys_debug_assert(IsTextField());
-    uint32 start = 0;
-    auto direction = html::TextFieldSelectionDirection::SelectionHasNoDirection;
-    if (NodeDocument().Frame()
-        && NodeDocument().GetEditor().Behavior().ShouldMoveSelectionToEndWhenFocusingTextInput())
-    {
-      start = std::numeric_limits<uint32>::max();
-      direction = html::TextFieldSelectionDirection::SelectionHasForwardDirection;
-    }
-    uint32 end = restorationMode == html::SelectionRestorationMode::PlaceCaretAtStart
-                   ? start
-                   : std::numeric_limits<uint32>::max();
-    SetSelectionRange(start, end, direction, revealMode);
-  }
-
-  void HTMLInputElement::EndEditing() noexcept
-  {
-    if (!IsTextField())
-    {
-      return;
-    }
-
-    if (NodeDocument().Frame())
-    {
-      NodeDocument().GetEditor().TextFieldDidEndEditing(*this);
-    }
-  }
-
-  void HTMLInputElement::DidBlur() noexcept
-  {
-    _inputType->ElementDidBlur();
-  }
-
-  void HTMLInputElement::DidDetachRenderers() noexcept
-  {
-    SetFormControlValueMatchesRenderer(false);
-    _inputType->Detach();
-  }
-
-  ExceptionOr<void> HTMLInputElement::ShowPicker() noexcept
-  {
-    if (!NodeDocument().Frame())
-    {
-      return {};
-    }
-
-    if (!IsMutable())
-    {
-      return Exception(ExceptionCode::InvalidStateError,
-                       u8"Input showPicker() cannot be used on immutable controls.");
-    }
-
-    auto *window = NodeDocument().Window();
-    if (!window || !window->ConsumeTransientActivation())
-    {
-      return Exception(ExceptionCode::NotAllowedError, u8"Input showPicker() requires a user gesture.");
-    }
-
-    _inputType->ShowPicker();
-    return {};
-  }
-
-  bool HTMLInputElement::IsPresentingAttachedView() const noexcept
-  {
-    return _inputType->IsPresentingAttachedView();
-  }
-
-  void HTMLInputElement::SetValueFromRenderer(DOMStringView value) noexcept
-  {
-    krys_debug_assert(!IsFileUpload());
-
-    // A lone line break is the inner text's placeholder for an empty value.
-    _valueIfDirty = value == u8"\n" ? DOMString {} : DOMString(value);
-
-    SetFormControlValueMatchesRenderer(true);
-    _wasModifiedByUser = true;
-
-    // A text field's input event comes from editing; other controls fire it here.
-    if (!IsTextField())
-    {
-      dom::ScopedEventQueue::DispatchOrQueue(Event::Create(event_names::Input, true, false, true),
-                                             ShareRef(*this));
-    }
-
-    UpdateValidity();
-  }
-
-  RenderPtr<RenderElement> HTMLInputElement::CreateElementRenderer(RenderStyle &&style) noexcept
-  {
-    return _inputType->CreateInputRenderer(krys::move(style));
-  }
-
-  void HTMLInputElement::DidAttachRenderers() noexcept
-  {
-    HTMLTextFormControlElement::DidAttachRenderers();
-
-    _inputType->Attach();
-
-    if (NodeDocument().FocusedElement() == this)
-    {
-      html::EventLoop::Current().QueueTask(
-        html::TaskSource::UserInteraction, NodeDocument(),
-        [weakThis = CreateWeakPtr(this)]
-        {
-          RefPtr<HTMLInputElement> protectedThis = ShareRefPtr(weakThis.get());
-          if (!protectedThis || protectedThis->NodeDocument().FocusedElement() != protectedThis)
-          {
-            return;
-          }
-          protectedThis->UpdateFocusAppearance(html::SelectionRestorationMode::RestoreOrSelectAll,
-                                               SelectionRevealMode::Reveal);
-        });
-    }
-  }
-
-  HTMLElement *HTMLInputElement::ContainerElement() const noexcept
-  {
-    return _inputType->ContainerElement();
-  }
-
-  RefPtr<html::TextControlInnerTextElement> HTMLInputElement::InnerTextElement() const noexcept
-  {
-    return _inputType->InnerTextElement();
-  }
-
-  RefPtr<html::TextControlInnerTextElement>
-    HTMLInputElement::InnerTextElementCreatingShadowSubtreeIfNeeded() noexcept
-  {
-    return _inputType->InnerTextElementCreatingShadowSubtreeIfNeeded();
-  }
-
-  HTMLElement *HTMLInputElement::InnerBlockElement() const noexcept
-  {
-    return _inputType->InnerBlockElement();
-  }
-
-  HTMLElement *HTMLInputElement::InnerSpinButtonElement() const noexcept
-  {
-    return _inputType->InnerSpinButtonElement();
-  }
-
-  HTMLElement *HTMLInputElement::SliderThumbElement() const noexcept
-  {
-    return _inputType->SliderThumbElement();
-  }
-
-  HTMLElement *HTMLInputElement::SliderTrackElement() const noexcept
-  {
-    return _inputType->SliderTrackElement();
-  }
-
-  HTMLElement *HTMLInputElement::DataListButtonElement() const noexcept
-  {
-    return _inputType->DataListButtonElement();
-  }
-
-  HTMLElement *HTMLInputElement::ResultsButtonElement() const noexcept
-  {
-    return _inputType->ResultsButtonElement();
-  }
-
-  HTMLElement *HTMLInputElement::CancelButtonElement() const noexcept
-  {
-    return _inputType->CancelButtonElement();
-  }
-
-  HTMLElement *HTMLInputElement::PlaceholderElement() const noexcept
-  {
-    return _inputType->PlaceholderElement();
-  }
-
-  bool HTMLInputElement::SizeShouldIncludeDecoration(int32 &preferredSize) const noexcept
-  {
-    return _inputType->SizeShouldIncludeDecoration(DefaultSize, preferredSize);
-  }
-
-  float HTMLInputElement::DecorationWidth(float inputWidth) const noexcept
-  {
-    return _inputType->DecorationWidth(inputWidth);
-  }
-
-  bool HTMLInputElement::ShouldTruncateText(const RenderStyle &style) const noexcept
-  {
-    if (!IsTextField())
-    {
-      return false;
-    }
-    return NodeDocument().FocusedElement() != this && style.TextOverflow() == TextOverflow::Ellipsis;
-  }
-
-  RenderStyle HTMLInputElement::CreateInnerTextStyle(const RenderStyle &style) noexcept
-  {
-    auto textBlockStyle = RenderStyle::Create();
-    textBlockStyle.InheritFrom(style);
-    AdjustInnerTextStyle(style, textBlockStyle);
-
-    textBlockStyle.SetWhiteSpaceCollapse(WhiteSpaceCollapse::Preserve);
-    textBlockStyle.SetTextWrapMode(TextWrapMode::NoWrap);
-    textBlockStyle.SetOverflowWrap(OverflowWrap::Normal);
-    textBlockStyle.SetOverflowX(Overflow::Hidden);
-    textBlockStyle.SetOverflowY(Overflow::Hidden);
-    textBlockStyle.SetTextOverflow(ShouldTruncateText(style) ? TextOverflow::Ellipsis : TextOverflow::Clip);
-
-    textBlockStyle.SetDisplay(DisplayType::Block);
-
-    return textBlockStyle;
-  }
-
-  ExceptionOr<void> HTMLInputElement::SetRangeText(DOMStringView replacement, uint32 start, uint32 end,
-                                                   DOMStringView selectionMode) noexcept
-  {
-    if (!_inputType->SupportsSelectionAPI())
-    {
-      return Exception {ExceptionCode::InvalidStateError};
-    }
-
-    return HTMLTextFormControlElement::SetRangeText(replacement, start, end, selectionMode);
   }
 
   Maybe<uint32> HTMLInputElement::SelectionStartForBindings() const noexcept
@@ -1366,6 +685,17 @@ namespace krys::web
     return {};
   }
 
+  ExceptionOr<void> HTMLInputElement::SetRangeText(DOMStringView replacement, uint32 start, uint32 end,
+                                                   DOMStringView selectionMode) noexcept
+  {
+    if (!_inputType->SupportsSelectionAPI())
+    {
+      return Exception {ExceptionCode::InvalidStateError};
+    }
+
+    return HTMLTextFormControlElement::SetRangeText(replacement, start, end, selectionMode);
+  }
+
   ExceptionOr<void> HTMLInputElement::SetSelectionRangeForBindings(uint32 start, uint32 end,
                                                                    DOMStringView direction) noexcept
   {
@@ -1378,14 +708,373 @@ namespace krys::web
     return {};
   }
 
-  DOMString HTMLInputElement::FormControlType() const noexcept
+  ExceptionOr<void> HTMLInputElement::ShowPicker() noexcept
   {
-    return DOMString(_inputType->FormControlType());
+    if (!NodeDocument().Frame())
+    {
+      return {};
+    }
+
+    if (!IsMutable())
+    {
+      return Exception(ExceptionCode::InvalidStateError,
+                       u8"Input showPicker() cannot be used on immutable controls.");
+    }
+
+    auto *window = NodeDocument().Window();
+    if (!window || !window->ConsumeTransientActivation())
+    {
+      return Exception(ExceptionCode::NotAllowedError, u8"Input showPicker() requires a user gesture.");
+    }
+
+    _inputType->ShowPicker();
+    return {};
   }
 
 #pragma endregion
 
-#pragma region Pseudo-classes
+#pragma region HTMLInputElement (Obsolete methods)
+
+  DOMString HTMLInputElement::Align() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"align").value_or(u8"");
+  }
+
+  void HTMLInputElement::Align(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"align", krys::move(value));
+  }
+
+  DOMString HTMLInputElement::UseMap() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"usemap").value_or(u8"");
+  }
+
+  void HTMLInputElement::UseMap(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"usemap", krys::move(value));
+  }
+
+#pragma endregion
+
+  bool HTMLInputElement::CanStartSelection() const noexcept
+  {
+    if (!IsTextField())
+    {
+      return false;
+    }
+    return HTMLTextFormControlElement::CanStartSelection();
+  }
+
+  bool HTMLInputElement::ReceiveDroppedFiles(const DragData &dragData) noexcept
+  {
+    return _inputType->ReceiveDroppedFiles(dragData);
+  }
+
+  void HTMLInputElement::SetCanReceiveDroppedFiles(bool canReceiveDroppedFiles) noexcept
+  {
+    if (_canReceiveDroppedFiles == canReceiveDroppedFiles)
+    {
+      return;
+    }
+    _canReceiveDroppedFiles = canReceiveDroppedFiles;
+    if (auto *renderer = Renderer())
+    {
+      renderer->UpdateFromElement();
+    }
+  }
+
+  DOMString HTMLInputElement::DisplayString() const noexcept
+  {
+    return _inputType->DisplayString();
+  }
+
+  void HTMLInputElement::DataListMayHaveChanged() noexcept
+  {
+    Ref<html::InputType> protectedInputType = ShareRef(*_inputType);
+    protectedInputType->DataListMayHaveChanged();
+  }
+
+  Maybe<double> HTMLInputElement::ListOptionValueAsDouble(const HTMLOptionElement &option) const noexcept
+  {
+    auto value = option.Value();
+    if (!IsValidValue(value))
+    {
+      return {};
+    }
+    return html::ParseToDoubleForNumberType(SanitizeValue(DOMStringView(value)).value_or(DOMString()));
+  }
+
+  Maybe<Decimal> HTMLInputElement::FindClosestTickMarkValue(const Decimal &value) noexcept
+  {
+    return _inputType->FindClosestTickMarkValue(value);
+  }
+
+  bool HTMLInputElement::IsReplaced(const RenderStyle *) const noexcept
+  {
+    return _inputType && _inputType->IsImageButton();
+  }
+
+  void HTMLInputElement::SetValueForUser(DOMStringView value) noexcept
+  {
+    (void)SetValue(value, html::TextFieldEventBehavior::DispatchInputAndChangeEvent);
+  }
+
+  bool HTMLInputElement::IsPresentingAttachedView() const noexcept
+  {
+    return _inputType->IsPresentingAttachedView();
+  }
+
+  bool HTMLInputElement::HasBadInput() const noexcept
+  {
+    return _inputType->HasBadInput();
+  }
+
+  bool HTMLInputElement::PatternMismatch() const noexcept
+  {
+    return _inputType->PatternMismatch(Value());
+  }
+
+  bool HTMLInputElement::RangeUnderflow() const noexcept
+  {
+    return _inputType->RangeUnderflow(Value());
+  }
+
+  bool HTMLInputElement::RangeOverflow() const noexcept
+  {
+    return _inputType->RangeOverflow(Value());
+  }
+
+  bool HTMLInputElement::StepMismatch() const noexcept
+  {
+    return _inputType->StepMismatch(Value());
+  }
+
+  bool HTMLInputElement::TooShort() const noexcept
+  {
+    return TooShort(Value(), CheckDirtyFlag);
+  }
+
+  bool HTMLInputElement::TooLong() const noexcept
+  {
+    return TooLong(Value(), CheckDirtyFlag);
+  }
+
+  bool HTMLInputElement::TypeMismatch() const noexcept
+  {
+    return _inputType->TypeMismatch();
+  }
+
+  bool HTMLInputElement::ValueMissing() const noexcept
+  {
+    return _inputType->ValueMissing(Value());
+  }
+
+  bool HTMLInputElement::ComputeValidity() const noexcept
+  {
+    auto value = Value();
+    bool someError = _inputType->IsInvalid(value) || TooShort(value, CheckDirtyFlag)
+                     || TooLong(value, CheckDirtyFlag) || CustomError();
+    return !someError;
+  }
+
+  double HTMLInputElement::Minimum() const noexcept
+  {
+    return _inputType->Minimum();
+  }
+
+  double HTMLInputElement::Maximum() const noexcept
+  {
+    return _inputType->Maximum();
+  }
+
+  bool HTMLInputElement::GetAllowedValueStep(Decimal *step) const noexcept
+  {
+    return _inputType->GetAllowedValueStep(step);
+  }
+
+  html::StepRange HTMLInputElement::CreateStepRange(html::AnyStepHandling anyStepHandling) const noexcept
+  {
+    return _inputType->CreateStepRange(anyStepHandling);
+  }
+
+  void HTMLInputElement::InvalidateStyleOnFocusChangeIfNeeded() noexcept
+  {
+    if (!IsTextField())
+    {
+      return;
+    }
+    // An ellipsis shows only while the field isn't focused, so its subtree restyles.
+    if (auto *style = ExistingComputedStyle(); style && style->TextOverflow() == TextOverflow::Ellipsis)
+    {
+      InvalidateStyleForSubtreeInternal();
+    }
+  }
+
+  bool HTMLInputElement::AccessKeyAction(bool sendMouseEvents) noexcept
+  {
+    if (IsInputTypeHidden())
+    {
+      return false;
+    }
+    if (IsDateField() || IsDateTimeLocalField() || IsMonthField() || IsTimeField() || IsWeekField())
+    {
+      // NOLINTNEXTLINE(bugprone-parent-virtual-call): focus only, without HTMLElement's simulated click.
+      return web::Element::AccessKeyAction(sendMouseEvents);
+    }
+    return HTMLTextFormControlElement::AccessKeyAction(sendMouseEvents);
+  }
+
+  bool HTMLInputElement::IsSteppable() const noexcept
+  {
+    return _inputType->IsSteppable();
+  }
+
+  bool HTMLInputElement::IsTextButton() const noexcept
+  {
+    return _inputType->IsTextButton();
+  }
+
+  bool HTMLInputElement::IsRadioButton() const noexcept
+  {
+    return _inputType->IsRadioButton();
+  }
+
+  bool HTMLInputElement::IsTextField() const noexcept
+  {
+    return _inputType->IsTextField();
+  }
+
+  bool HTMLInputElement::ShouldUseInputMethod() noexcept
+  {
+    return _inputType->ShouldUseInputMethod();
+  }
+
+  bool HTMLInputElement::DirAutoUsesValue() const noexcept
+  {
+    return _inputType->DirAutoUsesValue();
+  }
+
+  bool HTMLInputElement::IsSearchField() const noexcept
+  {
+    return _inputType->IsSearchField();
+  }
+
+  bool HTMLInputElement::IsInputTypeHidden() const noexcept
+  {
+    return _inputType->IsHiddenType();
+  }
+
+  bool HTMLInputElement::IsPasswordField() const noexcept
+  {
+    return _inputType->IsPasswordField();
+  }
+
+  bool HTMLInputElement::IsCheckbox() const noexcept
+  {
+    return _inputType->IsCheckbox();
+  }
+
+  bool HTMLInputElement::IsRangeControl() const noexcept
+  {
+    return _inputType->IsRangeControl();
+  }
+
+  bool HTMLInputElement::IsColorControl() const noexcept
+  {
+    return _inputType->IsColorControl();
+  }
+
+  bool HTMLInputElement::IsTextType() const noexcept
+  {
+    return _inputType->IsTextType();
+  }
+
+  bool HTMLInputElement::IsEmailField() const noexcept
+  {
+    return _inputType->IsEmailField();
+  }
+
+  bool HTMLInputElement::IsFileUpload() const noexcept
+  {
+    return _inputType->IsFileUpload();
+  }
+
+  bool HTMLInputElement::IsImageButton() const noexcept
+  {
+    return _inputType->IsImageButton();
+  }
+
+  html::HTMLImageLoader &HTMLInputElement::EnsureImageLoader() noexcept
+  {
+    if (!_imageLoader)
+    {
+      _imageLoader = CreateUnique<html::HTMLImageLoader>(*this);
+    }
+    return *_imageLoader;
+  }
+
+  DOMString HTMLInputElement::AltText() const noexcept
+  {
+    for (auto name : {u8"alt", u8"title", u8"value"})
+    {
+      if (auto text = GetAttribute(name))
+      {
+        return krys::move(*text);
+      }
+    }
+    return SubmitButtonDefaultLabel();
+  }
+
+  bool HTMLInputElement::IsNumberField() const noexcept
+  {
+    return _inputType->IsNumberField();
+  }
+
+  bool HTMLInputElement::IsSubmitButton() const noexcept
+  {
+    return _inputType->IsSubmitButton();
+  }
+
+  bool HTMLInputElement::IsTelephoneField() const noexcept
+  {
+    return _inputType->IsTelephoneField();
+  }
+
+  bool HTMLInputElement::IsUrlField() const noexcept
+  {
+    return _inputType->IsUrlField();
+  }
+
+  bool HTMLInputElement::IsDateField() const noexcept
+  {
+    return _inputType->IsDateField();
+  }
+
+  bool HTMLInputElement::IsDateTimeLocalField() const noexcept
+  {
+    return _inputType->IsDateTimeLocalField();
+  }
+
+  bool HTMLInputElement::IsMonthField() const noexcept
+  {
+    return _inputType->IsMonthField();
+  }
+
+  bool HTMLInputElement::IsTimeField() const noexcept
+  {
+    return _inputType->IsTimeField();
+  }
+
+  bool HTMLInputElement::IsWeekField() const noexcept
+  {
+    return _inputType->IsWeekField();
+  }
+
+  DateComponentsType HTMLInputElement::DateType() const noexcept
+  {
+    return _inputType->DateType();
+  }
 
   bool HTMLInputElement::MatchesCheckedPseudoClass() const noexcept
   {
@@ -1395,20 +1084,6 @@ namespace krys::web
   bool HTMLInputElement::MatchesIndeterminatePseudoClass() const noexcept
   {
     return _inputType->MatchesIndeterminatePseudoClass();
-  }
-
-  bool HTMLInputElement::MatchesDefaultPseudoClass() const noexcept
-  {
-    if (_inputType->CanBeSuccessfulSubmitButton())
-    {
-      return !IsDisabledFormControl() && Form() && Form()->DefaultButton() == this;
-    }
-    return _inputType->IsCheckable() && _isDefaultChecked;
-  }
-
-  bool HTMLInputElement::MatchesReadWritePseudoClass() const noexcept
-  {
-    return SupportsReadOnly() && IsMutable();
   }
 
   void HTMLInputElement::SetDefaultCheckedState(bool isDefaultChecked) noexcept
@@ -1426,9 +1101,64 @@ namespace krys::web
     _isDefaultChecked = isDefaultChecked;
   }
 
-#pragma endregion
+  bool HTMLInputElement::TooShort(DOMStringView value, NeedsToCheckDirtyFlag check) const noexcept
+  {
+    if (!SupportsMinLength())
+    {
+      return false;
+    }
 
-#pragma region Value
+    int32 min = MinLength();
+    if (min <= 0)
+    {
+      return false;
+    }
+
+    if (check == CheckDirtyFlag)
+    {
+      // Return false for the default value or a value set by a script even if it is shorter than minLength.
+      if (!HasDirtyValue() || !_wasModifiedByUser)
+      {
+        return false;
+      }
+    }
+
+    // An empty value is never too short.
+    if (value.empty())
+    {
+      return false;
+    }
+
+    return LengthForAPIValue(value) < static_cast<size_t>(min);
+  }
+
+  bool HTMLInputElement::TooLong(DOMStringView value, NeedsToCheckDirtyFlag check) const noexcept
+  {
+    if (!SupportsMaxLength())
+    {
+      return false;
+    }
+    uint32 max = EffectiveMaxLength();
+    if (check == CheckDirtyFlag)
+    {
+      // Return false for the default value or a value set by a script even if it is longer than maxLength.
+      if (!HasDirtyValue() || !_wasModifiedByUser)
+      {
+        return false;
+      }
+    }
+    return LengthForAPIValue(value) > max;
+  }
+
+  bool HTMLInputElement::IsValidValue(DOMStringView value) const noexcept
+  {
+    if (!_inputType->IsValidValue(value))
+    {
+      return false;
+    }
+
+    return !TooShort(value, IgnoreDirtyFlag) && !TooLong(value, IgnoreDirtyFlag);
+  }
 
   Maybe<DOMString> HTMLInputElement::SanitizeValue(Maybe<DOMStringView> value) const noexcept
   {
@@ -1470,121 +1200,6 @@ namespace krys::web
     // to unsigned.
     return std::min<uint32>(static_cast<uint32>(MaxLength()), MaxEffectiveLength);
   }
-
-  void HTMLInputElement::MaxLengthAttributeChanged(Maybe<DOMStringView> newValue) noexcept
-  {
-    uint32 oldEffectiveMaxLength = EffectiveMaxLength();
-    InternalSetMaxLength(ParseLengthAttribute(newValue));
-    if (oldEffectiveMaxLength != EffectiveMaxLength())
-    {
-      UpdateValueIfNeeded();
-    }
-
-    UpdateValidity();
-  }
-
-  void HTMLInputElement::MinLengthAttributeChanged(Maybe<DOMStringView> newValue) noexcept
-  {
-    int32 oldMinLength = MinLength();
-    InternalSetMinLength(ParseLengthAttribute(newValue));
-    if (oldMinLength != MinLength())
-    {
-      UpdateValueIfNeeded();
-    }
-
-    UpdateValidity();
-  }
-
-  void HTMLInputElement::UpdateValueIfNeeded() noexcept
-  {
-    auto newValue = SanitizeValue(_valueIfDirty ? Maybe<DOMStringView>(*_valueIfDirty) : std::nullopt);
-    krys_debug_assert(_valueIfDirty || !newValue);
-    if (newValue != _valueIfDirty)
-    {
-      (void)SetValue(newValue.value_or(DOMString()));
-    }
-  }
-
-#pragma endregion
-
-#pragma region Forms
-
-  Maybe<DOMString> HTMLInputElement::ResultForDialogSubmit() const noexcept
-  {
-    return _inputType->ResultForDialogSubmit();
-  }
-
-  bool HTMLInputElement::AppendFormData(html::DOMFormData &formData) noexcept
-  {
-    Ref<html::InputType> protectedInputType = ShareRef(*_inputType);
-    return _inputType->IsFormDataAppendable() && _inputType->AppendFormData(formData);
-  }
-
-  bool HTMLInputElement::IsSuccessfulSubmitButton() const noexcept
-  {
-    // HTML spec says that buttons must have names to be considered successful. However, other browsers do not
-    // impose this constraint. So we do not.
-    return _inputType->CanBeSuccessfulSubmitButton();
-  }
-
-  void HTMLInputElement::Reset() noexcept
-  {
-    if (_inputType->StoresValueSeparateFromAttribute())
-    {
-      // Setting the value to null drops the dirty value, so the value follows the attribute again; the inner
-      // editor took the empty value set, so it's given the attribute's.
-      (void)SetValue({});
-      _valueIfDirty = std::nullopt;
-      SetFormControlValueMatchesRenderer(false);
-      if (_inputType->HasCreatedShadowSubtree())
-      {
-        _inputType->UpdateInnerTextValue();
-      }
-      UpdatePlaceholderVisibility();
-      UpdateValidity();
-    }
-
-    SetInteractedWithSinceLastFormSubmitEvent(false);
-    SetChecked(HasAttribute(u8"checked"));
-    _dirtyCheckednessFlag = false;
-  }
-
-  bool HTMLInputElement::ShouldAutocomplete() const noexcept
-  {
-    if (_autocomplete != Uninitialized)
-    {
-      return _autocomplete == On;
-    }
-    return HTMLTextFormControlElement::ShouldAutocomplete();
-  }
-
-  void HTMLInputElement::WillChangeForm() noexcept
-  {
-    RemoveFromRadioButtonGroup();
-    HTMLTextFormControlElement::WillChangeForm();
-  }
-
-  void HTMLInputElement::DidChangeForm() noexcept
-  {
-    HTMLTextFormControlElement::DidChangeForm();
-    AddToRadioButtonGroup();
-  }
-
-  void HTMLInputElement::DisabledStateChanged() noexcept
-  {
-    HTMLTextFormControlElement::DisabledStateChanged();
-    _inputType->DisabledStateChanged();
-  }
-
-  void HTMLInputElement::ReadOnlyStateChanged() noexcept
-  {
-    HTMLTextFormControlElement::ReadOnlyStateChanged();
-    _inputType->ReadOnlyStateChanged();
-  }
-
-#pragma endregion
-
-#pragma region Radio buttons
 
   krys::List<Ref<HTMLInputElement>> HTMLInputElement::RadioButtonGroup() const noexcept
   {
@@ -1651,443 +1266,62 @@ namespace krys::web
     return nullptr;
   }
 
-  void HTMLInputElement::AddToRadioButtonGroup() noexcept
+  void HTMLInputElement::SetValueInternal(DOMStringView sanitizedValue,
+                                          html::TextFieldEventBehavior eventBehavior) noexcept
   {
-    if (auto *buttons = RadioButtonGroups())
-    {
-      buttons->AddButton(*this);
-    }
+    _valueIfDirty = DOMString(sanitizedValue);
+    _wasModifiedByUser = eventBehavior != html::TextFieldEventBehavior::DispatchNoEvent;
+    UpdateValidity();
   }
 
-  void HTMLInputElement::RemoveFromRadioButtonGroup() noexcept
+  void HTMLInputElement::SetValueFromRenderer(DOMStringView value) noexcept
   {
-    if (auto *buttons = RadioButtonGroups())
+    krys_debug_assert(!IsFileUpload());
+
+    // A lone line break is the inner text's placeholder for an empty value.
+    _valueIfDirty = value == u8"\n" ? DOMString {} : DOMString(value);
+
+    SetFormControlValueMatchesRenderer(true);
+    _wasModifiedByUser = true;
+
+    // A text field's input event comes from editing; other controls fire it here.
+    if (!IsTextField())
     {
-      buttons->RemoveButton(*this);
-    }
-  }
-
-#pragma endregion
-
-#pragma region Type changes
-
-  void HTMLInputElement::UpdateType(DOMStringView typeAttributeValue) noexcept
-  {
-    krys_debug_assert(_inputType);
-    auto newType = html::InputType::CreateIfDifferent(*this, typeAttributeValue, _inputType.get());
-    if (!newType)
-    {
-      return;
-    }
-    krys_debug_assert(_inputType->GetType() != newType->GetType());
-
-    style::PseudoClassChangeInvalidation defaultInvalidation(*this, css::SelectorPseudoClass::Default,
-                                                             style::PseudoClassChangeInvalidation::AnyValue);
-
-    RemoveFromRadioButtonGroup();
-
-    bool didSupportReadOnly = _inputType->SupportsReadOnly();
-    bool willSupportReadOnly = newType->SupportsReadOnly();
-    Maybe<style::PseudoClassChangeInvalidation> readWriteInvalidation;
-
-    bool didStoreValue = _inputType->StoresValueSeparateFromAttribute();
-    bool willStoreValue = newType->StoresValueSeparateFromAttribute();
-    bool didRespectHeightAndWidth = _inputType->ShouldRespectHeightAndWidthAttributes();
-    bool wasImageButton = _inputType->IsImageButton();
-    bool wasSuccessfulSubmitButtonCandidate = _inputType->CanBeSuccessfulSubmitButton();
-
-    // https://html.spec.whatwg.org/multipage/input.html#input-type-change
-    // 1. If the previous state of the element's type attribute put the value IDL attribute in the value mode,
-    //    and the element's value is not the empty string, and the new state of the element's type attribute
-    //    puts the value IDL attribute in either the default mode or the default/on mode, then set the
-    //    element's value content attribute to the element's value.
-    if (didStoreValue && !willStoreValue)
-    {
-      if (auto dirtyValue = std::exchange(_valueIfDirty, std::nullopt); dirtyValue && !dirtyValue->empty())
-      {
-        (void)SetAttribute(u8"value", krys::move(*dirtyValue));
-      }
-    }
-
-    _inputType->RemoveShadowSubtree();
-    _inputType->DetachFromElement();
-    auto oldType = _inputType->GetType();
-
-    bool didDirAutoUseValue = _inputType->DirAutoUsesValue();
-
-    // 7. Let previouslySelectable be true if setRangeText() previously applied to the element, and false
-    //    otherwise.
-    bool previouslySelectable = _inputType->SupportsSelectionAPI();
-
-    // 4. Update the element's rendering and behavior to the new state's.
-    _inputType = krys::move(newType);
-
-    // 2. Otherwise, if the previous state of the element's type attribute put the value IDL attribute in any
-    //    mode other than the value mode, and the new state of the element's type attribute puts the value IDL
-    //    attribute in the value mode, then set the value of the element to the value of the value content
-    //    attribute, if there is one, or the empty string otherwise, and then set the control's dirty value
-    //    flag to false.
-    // 6. Invoke the value sanitization algorithm, if one is defined for the type attribute's new state.
-    // (Both at once, and the filename mode's value of step 3 is its own.)
-    // 3. Otherwise, if the previous state of the element's type attribute put the value IDL attribute in any
-    //    mode other than the filename mode, and the new state of the element's type attribute puts the value
-    //    IDL attribute in the filename mode, then set the value of the element to the empty string.
-    if (!didStoreValue && willStoreValue)
-    {
-      auto valueAttribute = GetAttribute(u8"value");
-      _valueIfDirty = SanitizeValue(valueAttribute ? Maybe<DOMStringView>(*valueAttribute) : std::nullopt);
-    }
-    else
-    {
-      UpdateValueIfNeeded();
-    }
-    _inputType->CreateShadowSubtreeIfNeeded();
-
-    // https://html.spec.whatwg.org/multipage/dom.html#auto-directionality
-    if (oldType == html::InputType::Type::Telephone
-        || _inputType->GetType() == html::InputType::Type::Telephone
-        || (HasAutoTextDirectionState() && didDirAutoUseValue != _inputType->DirAutoUsesValue()))
-    {
-      UpdateEffectiveTextDirection();
-    }
-
-    if (didSupportReadOnly != willSupportReadOnly && HasAttribute(u8"readonly")) KRYS_UNLIKELY
-    {
-      readWriteInvalidation.emplace(*this, std::initializer_list<Pair<css::SelectorPseudoClass, bool>> {
-                                             {css::SelectorPseudoClass::ReadWrite, !willSupportReadOnly},
-                                             {css::SelectorPseudoClass::ReadOnly, willSupportReadOnly},
-                                           });
-      ReadOnlyStateChanged();
-    }
-
-    UpdateWillValidateAndValidity();
-
-    SetFormControlValueMatchesRenderer(false);
-
-    _wasModifiedByUser = false;
-
-    if (didRespectHeightAndWidth != _inputType->ShouldRespectHeightAndWidthAttributes()
-        || wasImageButton != _inputType->IsImageButton())
-    {
-      // The presentational hints of the width, height, align, border, vspace and hspace attributes depend on
-      // the type.
-      InvalidatePresentationalHintStyle();
-    }
-
-    if (auto *form = Form();
-        form && wasSuccessfulSubmitButtonCandidate != _inputType->CanBeSuccessfulSubmitButton())
-    {
-      form->ResetDefaultButton();
-    }
-
-    // 5. Signal a type change for the element.
-    // (Removing it from its radio button group above, and adding it again in RunPostTypeUpdateTasks.)
-    RunPostTypeUpdateTasks();
-    _inputType->DidBecomeElementType();
-
-    // 8. Let nowSelectable be true if setRangeText() now applies to the element, and false otherwise.
-    bool nowSelectable = _inputType->SupportsSelectionAPI();
-    // 9. If previouslySelectable is false and nowSelectable is true, set the element's text entry cursor
-    //    position to the beginning of the text control, and set its selection direction to "none".
-    if (!previouslySelectable && nowSelectable)
-    {
-      auto direction = html::TextFieldSelectionDirection::SelectionHasNoDirection;
-      // https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#set-the-selection-direction
-      if (IsTextField() && NodeDocument().Frame()
-          && NodeDocument().GetEditor().Behavior().ShouldConsiderSelectionAsDirectional())
-      {
-        direction = html::TextFieldSelectionDirection::SelectionHasForwardDirection;
-      }
-      CacheSelection(0, 0, direction);
+      dom::ScopedEventQueue::DispatchOrQueue(Event::Create(event_names::Input, true, false, true),
+                                             ShareRef(*this));
     }
 
     UpdateValidity();
-    UpdatePlaceholderVisibility();
   }
 
-  void HTMLInputElement::RunPostTypeUpdateTasks() noexcept
+  void HTMLInputElement::SetDefaultSelectionAfterFocus(html::SelectionRestorationMode restorationMode,
+                                                       SelectionRevealMode revealMode) noexcept
   {
-    krys_debug_assert(_inputType);
-
-    if (_inputType->HasActivationBehavior())
+    krys_debug_assert(IsTextField());
+    uint32 start = 0;
+    auto direction = html::TextFieldSelectionDirection::SelectionHasNoDirection;
+    if (NodeDocument().Frame()
+        && NodeDocument().GetEditor().Behavior().ShouldMoveSelectionToEndWhenFocusingTextInput())
     {
-      _eventTargetFlags.Add(dom::EventTargetFlag::HasActivationBehavior);
+      start = std::numeric_limits<uint32>::max();
+      direction = html::TextFieldSelectionDirection::SelectionHasForwardDirection;
     }
-    else
-    {
-      _eventTargetFlags.Remove(dom::EventTargetFlag::HasActivationBehavior);
-    }
-
-    if (Renderer())
-    {
-      InvalidateStyleAndRenderersForSubtree();
-    }
-
-    if (NodeDocument().FocusedElement() == this)
-    {
-      UpdateFocusAppearance(html::SelectionRestorationMode::RestoreOrSelectAll, SelectionRevealMode::Reveal);
-    }
-
-    SetChangedSinceLastFormControlChangeEvent(false);
-
-    AddToRadioButtonGroup();
+    uint32 end = restorationMode == html::SelectionRestorationMode::PlaceCaretAtStart
+                   ? start
+                   : std::numeric_limits<uint32>::max();
+    SetSelectionRange(start, end, direction, revealMode);
   }
 
-#pragma endregion
-
-#pragma region DOM hooks
-
-  void HTMLInputElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                            Maybe<DOMStringView> value,
-                                            const DOMStringAtom &namespaceURI) noexcept
+  void HTMLInputElement::EndEditing() noexcept
   {
-    if (oldValue == value)
+    if (!IsTextField())
     {
       return;
     }
 
-    krys_debug_assert(_inputType);
-    Ref<html::InputType> protectedInputType = ShareRef(*_inputType);
-
-    HTMLTextFormControlElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI != null)
+    if (NodeDocument().Frame())
     {
-      return;
-    }
-
-    if (localName == u8"type")
-    {
-      UpdateType(value.value_or(DOMStringView()));
-    }
-    else if (localName == u8"value")
-    {
-      // We only need to invalidate if the form is looking at the default value right now.
-      if (!HasDirtyValue())
-      {
-        UpdatePlaceholderVisibility();
-        InvalidateStyleForSubtree();
-        SetFormControlValueMatchesRenderer(false);
-      }
-      UpdateValidity();
-      if (SelfOrPrecedingNodesAffectDirAuto())
-      {
-        UpdateEffectiveTextDirection();
-      }
-    }
-    else if (localName == u8"name")
-    {
-      RemoveFromRadioButtonGroup();
-      _name = DOMString(value.value_or(DOMStringView()));
-      AddToRadioButtonGroup();
-    }
-    else if (localName == u8"checked")
-    {
-      SetDefaultCheckedState(value.has_value());
-      if (!_dirtyCheckednessFlag)
-      {
-        SetChecked(value.has_value());
-        // The checked attribute doesn't make the checkedness dirty.
-        _dirtyCheckednessFlag = false;
-      }
-    }
-    else if (localName == u8"autocomplete")
-    {
-      auto newValue = value.value_or(DOMStringView());
-      if (text::IsASCIICaselessEqual(newValue, u8"off"))
-      {
-        _autocomplete = Off;
-      }
-      else
-      {
-        _autocomplete = newValue.empty() ? Uninitialized : On;
-      }
-    }
-    else if (localName == u8"maxlength")
-    {
-      MaxLengthAttributeChanged(value);
-    }
-    else if (localName == u8"minlength")
-    {
-      MinLengthAttributeChanged(value);
-    }
-    else if (localName == u8"size")
-    {
-      uint32 oldSize = _size;
-      _size = LimitToOnlyHTMLNonNegativeNumbersGreaterThanZero(value, DefaultSize);
-      if (_size != oldSize)
-      {
-        if (auto *renderer = Renderer())
-        {
-          renderer->SetNeedsLayoutAndPreferredWidthsUpdate();
-        }
-      }
-    }
-    else if (localName == u8"max" || localName == u8"min" || localName == u8"multiple"
-             || localName == u8"pattern" || localName == u8"step")
-    {
-      UpdateValidity();
-    }
-    else if (localName == u8"alpha" || localName == u8"colorspace")
-    {
-      if (IsColorControl())
-      {
-        UpdateValueIfNeeded();
-        UpdateValidity();
-      }
-    }
-    else if (localName == u8"list")
-    {
-      _hasNonEmptyList = value && !value->empty();
-      if (_hasNonEmptyList)
-      {
-        ResetListAttributeTargetObserver();
-        DataListMayHaveChanged();
-      }
-    }
-
-    _inputType->AttributeChanged(localName);
-  }
-
-  void HTMLInputElement::OnInsert() noexcept
-  {
-    HTMLTextFormControlElement::OnInsert();
-    ResetListAttributeTargetObserver();
-    if (IsRadioButton())
-    {
-      UpdateValidity();
-    }
-    if (IsConnected() && _inputType->NeedsShadowSubtree() && !_inputType->HasCreatedShadowSubtree()
-        && !_hasPendingUserAgentShadowTreeUpdate)
-    {
-      NodeDocument().AddElementWithPendingUserAgentShadowTreeUpdate(*this);
-      _hasPendingUserAgentShadowTreeUpdate = true;
-    }
-    if (!IsConnected())
-    {
-      AddToRadioButtonGroup();
-    }
-  }
-
-  void HTMLInputElement::OnPostConnection() noexcept
-  {
-    HTMLTextFormControlElement::OnPostConnection();
-    if (!Form())
-    {
-      AddToRadioButtonGroup();
-    }
-  }
-
-  void HTMLInputElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
-  {
-    HTMLTextFormControlElement::OnRemove(isSubtreeRoot, oldAncestor);
-    bool disconnectedFromDocument = oldAncestor.IsConnected();
-    bool treeScopeChanged = &oldAncestor.TreeScope() != &TreeScope();
-    if (treeScopeChanged && IsRadioButton())
-    {
-      oldAncestor.TreeScope().RadioButtonGroups().RemoveButton(*this);
-    }
-    if (disconnectedFromDocument && !Form())
-    {
-      RemoveFromRadioButtonGroup();
-    }
-    if (disconnectedFromDocument && _hasPendingUserAgentShadowTreeUpdate)
-    {
-      NodeDocument().RemoveElementWithPendingUserAgentShadowTreeUpdate(*this);
-      _hasPendingUserAgentShadowTreeUpdate = false;
-    }
-    krys_debug_assert(!IsConnected());
-    if (disconnectedFromDocument && !Form() && IsRadioButton())
-    {
-      UpdateValidity();
-    }
-    ResetListAttributeTargetObserver();
-  }
-
-  RefPtr<HTMLDataListElement> HTMLInputElement::List() const noexcept
-  {
-    if (!_hasNonEmptyList || !_inputType->ShouldRespectListAttribute())
-    {
-      return nullptr;
-    }
-    // The suggestions source element is the input element's resolved list target element, if that is a
-    // datalist element.
-    return DynamicDowncast<HTMLDataListElement>(ResolvedElementForAttribute(u8"list"));
-  }
-
-  RefPtr<web::Element> HTMLInputElement::ListForBindings() const noexcept
-  {
-    // The getter steps are to return the result of retargeting this's suggestions source element against
-    // this, if there is one; otherwise null.
-    auto list = List();
-    return RetargetForBindings(list.get());
-  }
-
-  void HTMLInputElement::DataListMayHaveChanged() noexcept
-  {
-    Ref<html::InputType> protectedInputType = ShareRef(*_inputType);
-    protectedInputType->DataListMayHaveChanged();
-  }
-
-  Maybe<double> HTMLInputElement::ListOptionValueAsDouble(const HTMLOptionElement &option) const noexcept
-  {
-    auto value = option.Value();
-    if (!IsValidValue(value))
-    {
-      return {};
-    }
-    return html::ParseToDoubleForNumberType(SanitizeValue(DOMStringView(value)).value_or(DOMString()));
-  }
-
-  Maybe<Decimal> HTMLInputElement::FindClosestTickMarkValue(const Decimal &value) noexcept
-  {
-    return _inputType->FindClosestTickMarkValue(value);
-  }
-
-  void HTMLInputElement::ResetListAttributeTargetObserver() noexcept
-  {
-    if (IsConnected())
-    {
-      if (auto list = GetAttribute(u8"list"))
-      {
-        _listAttributeTargetObserver =
-          CreateUnique<html::ListAttributeTargetObserver>(DOMStringAtom(*list), *this);
-        return;
-      }
-    }
-    _listAttributeTargetObserver = nullptr;
-  }
-
-  void HTMLInputElement::OnAdopt(Document &oldDocument) noexcept
-  {
-    HTMLTextFormControlElement::OnAdopt(oldDocument);
-    if (_imageLoader)
-    {
-      _imageLoader->ElementDidMoveToNewDocument(oldDocument);
-    }
-    // A document without a browsing context loads no images, so it may only start now.
-    if (IsImageButton())
-    {
-      EnsureImageLoader().UpdateFromElement();
-    }
-  }
-
-  void HTMLInputElement::OnClone(Node &copy, bool subtree) noexcept
-  {
-    HTMLTextFormControlElement::OnClone(copy, subtree);
-
-    auto &clone = Downcast<HTMLInputElement>(copy);
-    clone._valueIfDirty = _valueIfDirty;
-    clone._wasModifiedByUser = false;
-    clone.SetChecked(_isChecked);
-    clone._isDefaultChecked = _isDefaultChecked;
-    clone._dirtyCheckednessFlag = _dirtyCheckednessFlag;
-    clone._isIndeterminate = _isIndeterminate;
-
-    clone.UpdateValidity();
-    clone.SetFormControlValueMatchesRenderer(false);
-    if (clone._inputType->HasCreatedShadowSubtree())
-    {
-      clone._inputType->UpdateInnerTextValue();
+      NodeDocument().GetEditor().TextFieldDidEndEditing(*this);
     }
   }
 
@@ -2099,14 +1333,304 @@ namespace krys::web
     _inputType->CreateShadowSubtreeIfNeeded();
   }
 
+  HTMLElement *HTMLInputElement::ContainerElement() const noexcept
+  {
+    return _inputType->ContainerElement();
+  }
+
+  HTMLElement *HTMLInputElement::InnerBlockElement() const noexcept
+  {
+    return _inputType->InnerBlockElement();
+  }
+
+  HTMLElement *HTMLInputElement::InnerSpinButtonElement() const noexcept
+  {
+    return _inputType->InnerSpinButtonElement();
+  }
+
+  HTMLElement *HTMLInputElement::DataListButtonElement() const noexcept
+  {
+    return _inputType->DataListButtonElement();
+  }
+
+  HTMLElement *HTMLInputElement::SliderThumbElement() const noexcept
+  {
+    return _inputType->SliderThumbElement();
+  }
+
+  HTMLElement *HTMLInputElement::SliderTrackElement() const noexcept
+  {
+    return _inputType->SliderTrackElement();
+  }
+
+  HTMLElement *HTMLInputElement::ResultsButtonElement() const noexcept
+  {
+    return _inputType->ResultsButtonElement();
+  }
+
+  HTMLElement *HTMLInputElement::CancelButtonElement() const noexcept
+  {
+    return _inputType->CancelButtonElement();
+  }
+
+  HTMLElement *HTMLInputElement::PlaceholderElement() const noexcept
+  {
+    return _inputType->PlaceholderElement();
+  }
+
+  RefPtr<html::TextControlInnerTextElement> HTMLInputElement::InnerTextElement() const noexcept
+  {
+    return _inputType->InnerTextElement();
+  }
+
+  RefPtr<html::TextControlInnerTextElement>
+    HTMLInputElement::InnerTextElementCreatingShadowSubtreeIfNeeded() noexcept
+  {
+    return _inputType->InnerTextElementCreatingShadowSubtreeIfNeeded();
+  }
+
+  RenderStyle HTMLInputElement::CreateInnerTextStyle(const RenderStyle &style) noexcept
+  {
+    auto textBlockStyle = RenderStyle::Create();
+    textBlockStyle.InheritFrom(style);
+    AdjustInnerTextStyle(style, textBlockStyle);
+
+    textBlockStyle.SetWhiteSpaceCollapse(WhiteSpaceCollapse::Preserve);
+    textBlockStyle.SetTextWrapMode(TextWrapMode::NoWrap);
+    textBlockStyle.SetOverflowWrap(OverflowWrap::Normal);
+    textBlockStyle.SetOverflowX(Overflow::Hidden);
+    textBlockStyle.SetOverflowY(Overflow::Hidden);
+    textBlockStyle.SetTextOverflow(ShouldTruncateText(style) ? TextOverflow::Ellipsis : TextOverflow::Clip);
+
+    textBlockStyle.SetDisplay(DisplayType::Block);
+
+    return textBlockStyle;
+  }
+
+  bool HTMLInputElement::ShouldTruncateText(const RenderStyle &style) const noexcept
+  {
+    if (!IsTextField())
+    {
+      return false;
+    }
+    return NodeDocument().FocusedElement() != this && style.TextOverflow() == TextOverflow::Ellipsis;
+  }
+
+  bool HTMLInputElement::SizeShouldIncludeDecoration(int32 &preferredSize) const noexcept
+  {
+    return _inputType->SizeShouldIncludeDecoration(DefaultSize, preferredSize);
+  }
+
+  float HTMLInputElement::DecorationWidth(float inputWidth) const noexcept
+  {
+    return _inputType->DecorationWidth(inputWidth);
+  }
+
+  RenderPtr<RenderElement> HTMLInputElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  {
+    return _inputType->CreateInputRenderer(krys::move(style));
+  }
+
+  void HTMLInputElement::DidAttachRenderers() noexcept
+  {
+    HTMLTextFormControlElement::DidAttachRenderers();
+
+    _inputType->Attach();
+
+    if (NodeDocument().FocusedElement() == this)
+    {
+      html::EventLoop::Current().QueueTask(
+        html::TaskSource::UserInteraction, NodeDocument(),
+        [weakThis = CreateWeakPtr(this)]
+        {
+          RefPtr<HTMLInputElement> protectedThis = ShareRefPtr(weakThis.get());
+          if (!protectedThis || protectedThis->NodeDocument().FocusedElement() != protectedThis)
+          {
+            return;
+          }
+          protectedThis->UpdateFocusAppearance(html::SelectionRestorationMode::RestoreOrSelectAll,
+                                               SelectionRevealMode::Reveal);
+        });
+    }
+  }
+
+  void HTMLInputElement::DidDetachRenderers() noexcept
+  {
+    SetFormControlValueMatchesRenderer(false);
+    _inputType->Detach();
+  }
+
+  void HTMLInputElement::UpdateFocusAppearance(html::SelectionRestorationMode restorationMode,
+                                               SelectionRevealMode revealMode) noexcept
+  {
+    if (IsTextField())
+    {
+      if (restorationMode == html::SelectionRestorationMode::RestoreOrSelectAll && HasCachedSelection())
+      {
+        RestoreCachedSelection(revealMode);
+      }
+      else
+      {
+        SetDefaultSelectionAfterFocus(restorationMode, revealMode);
+      }
+    }
+    else
+    {
+      HTMLTextFormControlElement::UpdateFocusAppearance(restorationMode, revealMode);
+    }
+  }
+
+  void HTMLInputElement::DidBlur() noexcept
+  {
+    _inputType->ElementDidBlur();
+  }
+
+  bool HTMLInputElement::MatchesReadWritePseudoClass() const noexcept
+  {
+    return SupportsReadOnly() && IsMutable();
+  }
+
+  void HTMLInputElement::MaxLengthAttributeChanged(Maybe<DOMStringView> newValue) noexcept
+  {
+    uint32 oldEffectiveMaxLength = EffectiveMaxLength();
+    InternalSetMaxLength(ParseLengthAttribute(newValue));
+    if (oldEffectiveMaxLength != EffectiveMaxLength())
+    {
+      UpdateValueIfNeeded();
+    }
+
+    UpdateValidity();
+  }
+
+  void HTMLInputElement::MinLengthAttributeChanged(Maybe<DOMStringView> newValue) noexcept
+  {
+    int32 oldMinLength = MinLength();
+    InternalSetMinLength(ParseLengthAttribute(newValue));
+    if (oldMinLength != MinLength())
+    {
+      UpdateValueIfNeeded();
+    }
+
+    UpdateValidity();
+  }
+
+  void HTMLInputElement::UpdateValueIfNeeded() noexcept
+  {
+    auto newValue = SanitizeValue(_valueIfDirty ? Maybe<DOMStringView>(*_valueIfDirty) : std::nullopt);
+    krys_debug_assert(_valueIfDirty || !newValue);
+    if (newValue != _valueIfDirty)
+    {
+      (void)SetValue(newValue.value_or(DOMString()));
+    }
+  }
+
+  Maybe<DOMString> HTMLInputElement::ResultForDialogSubmit() const noexcept
+  {
+    return _inputType->ResultForDialogSubmit();
+  }
+
+  DOMString HTMLInputElement::FormControlType() const noexcept
+  {
+    return DOMString(_inputType->FormControlType());
+  }
+
+  bool HTMLInputElement::AppendFormData(html::DOMFormData &formData) noexcept
+  {
+    Ref<html::InputType> protectedInputType = ShareRef(*_inputType);
+    return _inputType->IsFormDataAppendable() && _inputType->AppendFormData(formData);
+  }
+
+  bool HTMLInputElement::IsSuccessfulSubmitButton() const noexcept
+  {
+    // HTML spec says that buttons must have names to be considered successful. However, other browsers do not
+    // impose this constraint. So we do not.
+    return _inputType->CanBeSuccessfulSubmitButton();
+  }
+
+  bool HTMLInputElement::MatchesDefaultPseudoClass() const noexcept
+  {
+    if (_inputType->CanBeSuccessfulSubmitButton())
+    {
+      return !IsDisabledFormControl() && Form() && Form()->DefaultButton() == this;
+    }
+    return _inputType->IsCheckable() && _isDefaultChecked;
+  }
+
+  void HTMLInputElement::Reset() noexcept
+  {
+    if (_inputType->StoresValueSeparateFromAttribute())
+    {
+      // Setting the value to null drops the dirty value, so the value follows the attribute again; the inner
+      // editor took the empty value set, so it's given the attribute's.
+      (void)SetValue({});
+      _valueIfDirty = std::nullopt;
+      SetFormControlValueMatchesRenderer(false);
+      if (_inputType->HasCreatedShadowSubtree())
+      {
+        _inputType->UpdateInnerTextValue();
+      }
+      UpdatePlaceholderVisibility();
+      UpdateValidity();
+    }
+
+    SetInteractedWithSinceLastFormSubmitEvent(false);
+    SetChecked(HasAttribute(u8"checked"));
+    _dirtyCheckednessFlag = false;
+  }
+
+  bool HTMLInputElement::IsInRange() const noexcept
+  {
+    return WillValidate() && _inputType->IsInRange(Value());
+  }
+
+  bool HTMLInputElement::IsOutOfRange() const noexcept
+  {
+    return WillValidate() && _inputType->IsOutOfRange(Value());
+  }
+
+  bool HTMLInputElement::SupportsReadOnly() const noexcept
+  {
+    return _inputType->SupportsReadOnly();
+  }
+
+  bool HTMLInputElement::SupportsPlaceholder() const noexcept
+  {
+    return _inputType->SupportsPlaceholder();
+  }
+
+  bool HTMLInputElement::IsEnumeratable() const noexcept
+  {
+    return _inputType->IsEnumeratable();
+  }
+
+  bool HTMLInputElement::IsLabelable() const noexcept
+  {
+    return _inputType->IsLabelable();
+  }
+
+  bool HTMLInputElement::IsInteractiveContent() const noexcept
+  {
+    return _inputType->IsInteractiveContent();
+  }
+
+  bool HTMLInputElement::IsRequiredFormControl() const noexcept
+  {
+    return _inputType->SupportsRequired() && IsRequired();
+  }
+
+  bool HTMLInputElement::ShouldAutocomplete() const noexcept
+  {
+    if (_autocomplete != Uninitialized)
+    {
+      return _autocomplete == On;
+    }
+    return HTMLTextFormControlElement::ShouldAutocomplete();
+  }
+
   bool HTMLInputElement::RendererIsNeeded(const RenderStyle &style) noexcept
   {
     return _inputType->RendererIsNeeded() && HTMLTextFormControlElement::RendererIsNeeded(style);
   }
-
-#pragma endregion
-
-#pragma region Events
 
   // https://html.spec.whatwg.org/multipage/input.html#the-input-element:legacy-pre-activation-behavior
   void HTMLInputElement::LegacyPreActivationBehavior(Event &event) noexcept
@@ -2290,34 +1814,6 @@ namespace krys::web
     }
   }
 
-#pragma endregion
-
-#pragma region HTMLInputElement Obsolete members
-
-  DOMString HTMLInputElement::Align() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"align").value_or(u8"");
-  }
-
-  void HTMLInputElement::Align(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"align", krys::move(value));
-  }
-
-  DOMString HTMLInputElement::UseMap() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"usemap").value_or(u8"");
-  }
-
-  void HTMLInputElement::UseMap(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"usemap", krys::move(value));
-  }
-
-#pragma endregion
-
-#pragma region Presentational hints
-
   bool HTMLInputElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                             const DOMStringAtom &namespaceURI) const noexcept
   {
@@ -2409,5 +1905,469 @@ namespace krys::web
     HTMLTextFormControlElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
 
-#pragma endregion
+  void HTMLInputElement::OnInsert() noexcept
+  {
+    HTMLTextFormControlElement::OnInsert();
+    ResetListAttributeTargetObserver();
+    if (IsRadioButton())
+    {
+      UpdateValidity();
+    }
+    if (IsConnected() && _inputType->NeedsShadowSubtree() && !_inputType->HasCreatedShadowSubtree()
+        && !_hasPendingUserAgentShadowTreeUpdate)
+    {
+      NodeDocument().AddElementWithPendingUserAgentShadowTreeUpdate(*this);
+      _hasPendingUserAgentShadowTreeUpdate = true;
+    }
+    if (!IsConnected())
+    {
+      AddToRadioButtonGroup();
+    }
+  }
+
+  void HTMLInputElement::OnPostConnection() noexcept
+  {
+    HTMLTextFormControlElement::OnPostConnection();
+    if (!Form())
+    {
+      AddToRadioButtonGroup();
+    }
+  }
+
+  void HTMLInputElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
+  {
+    HTMLTextFormControlElement::OnRemove(isSubtreeRoot, oldAncestor);
+    bool disconnectedFromDocument = oldAncestor.IsConnected();
+    bool treeScopeChanged = &oldAncestor.TreeScope() != &TreeScope();
+    if (treeScopeChanged && IsRadioButton())
+    {
+      oldAncestor.TreeScope().RadioButtonGroups().RemoveButton(*this);
+    }
+    if (disconnectedFromDocument && !Form())
+    {
+      RemoveFromRadioButtonGroup();
+    }
+    if (disconnectedFromDocument && _hasPendingUserAgentShadowTreeUpdate)
+    {
+      NodeDocument().RemoveElementWithPendingUserAgentShadowTreeUpdate(*this);
+      _hasPendingUserAgentShadowTreeUpdate = false;
+    }
+    krys_debug_assert(!IsConnected());
+    if (disconnectedFromDocument && !Form() && IsRadioButton())
+    {
+      UpdateValidity();
+    }
+    ResetListAttributeTargetObserver();
+  }
+
+  void HTMLInputElement::ResetListAttributeTargetObserver() noexcept
+  {
+    if (IsConnected())
+    {
+      if (auto list = GetAttribute(u8"list"))
+      {
+        _listAttributeTargetObserver =
+          CreateUnique<html::ListAttributeTargetObserver>(DOMStringAtom(*list), *this);
+        return;
+      }
+    }
+    _listAttributeTargetObserver = nullptr;
+  }
+
+  void HTMLInputElement::OnAdopt(Document &oldDocument) noexcept
+  {
+    HTMLTextFormControlElement::OnAdopt(oldDocument);
+    if (_imageLoader)
+    {
+      _imageLoader->ElementDidMoveToNewDocument(oldDocument);
+    }
+    // A document without a browsing context loads no images, so it may only start now.
+    if (IsImageButton())
+    {
+      EnsureImageLoader().UpdateFromElement();
+    }
+  }
+
+  void HTMLInputElement::AddToRadioButtonGroup() noexcept
+  {
+    if (auto *buttons = RadioButtonGroups())
+    {
+      buttons->AddButton(*this);
+    }
+  }
+
+  void HTMLInputElement::RemoveFromRadioButtonGroup() noexcept
+  {
+    if (auto *buttons = RadioButtonGroups())
+    {
+      buttons->RemoveButton(*this);
+    }
+  }
+
+  void HTMLInputElement::UpdateType(DOMStringView typeAttributeValue) noexcept
+  {
+    krys_debug_assert(_inputType);
+    auto newType = html::InputType::CreateIfDifferent(*this, typeAttributeValue, _inputType.get());
+    if (!newType)
+    {
+      return;
+    }
+    krys_debug_assert(_inputType->GetType() != newType->GetType());
+
+    style::PseudoClassChangeInvalidation defaultInvalidation(*this, css::SelectorPseudoClass::Default,
+                                                             style::PseudoClassChangeInvalidation::AnyValue);
+
+    RemoveFromRadioButtonGroup();
+
+    bool didSupportReadOnly = _inputType->SupportsReadOnly();
+    bool willSupportReadOnly = newType->SupportsReadOnly();
+    Maybe<style::PseudoClassChangeInvalidation> readWriteInvalidation;
+
+    bool didStoreValue = _inputType->StoresValueSeparateFromAttribute();
+    bool willStoreValue = newType->StoresValueSeparateFromAttribute();
+    bool didRespectHeightAndWidth = _inputType->ShouldRespectHeightAndWidthAttributes();
+    bool wasImageButton = _inputType->IsImageButton();
+    bool wasSuccessfulSubmitButtonCandidate = _inputType->CanBeSuccessfulSubmitButton();
+
+    // https://html.spec.whatwg.org/multipage/input.html#input-type-change
+    // 1. If the previous state of the element's type attribute put the value IDL attribute in the value mode,
+    //    and the element's value is not the empty string, and the new state of the element's type attribute
+    //    puts the value IDL attribute in either the default mode or the default/on mode, then set the
+    //    element's value content attribute to the element's value.
+    if (didStoreValue && !willStoreValue)
+    {
+      if (auto dirtyValue = std::exchange(_valueIfDirty, std::nullopt); dirtyValue && !dirtyValue->empty())
+      {
+        (void)SetAttribute(u8"value", krys::move(*dirtyValue));
+      }
+    }
+
+    _inputType->RemoveShadowSubtree();
+    _inputType->DetachFromElement();
+    auto oldType = _inputType->GetType();
+
+    bool didDirAutoUseValue = _inputType->DirAutoUsesValue();
+
+    // 7. Let previouslySelectable be true if setRangeText() previously applied to the element, and false
+    //    otherwise.
+    bool previouslySelectable = _inputType->SupportsSelectionAPI();
+
+    // 4. Update the element's rendering and behavior to the new state's.
+    _inputType = krys::move(newType);
+
+    // 2. Otherwise, if the previous state of the element's type attribute put the value IDL attribute in any
+    //    mode other than the value mode, and the new state of the element's type attribute puts the value IDL
+    //    attribute in the value mode, then set the value of the element to the value of the value content
+    //    attribute, if there is one, or the empty string otherwise, and then set the control's dirty value
+    //    flag to false.
+    // 6. Invoke the value sanitization algorithm, if one is defined for the type attribute's new state.
+    // (Both at once, and the filename mode's value of step 3 is its own.)
+    // 3. Otherwise, if the previous state of the element's type attribute put the value IDL attribute in any
+    //    mode other than the filename mode, and the new state of the element's type attribute puts the value
+    //    IDL attribute in the filename mode, then set the value of the element to the empty string.
+    if (!didStoreValue && willStoreValue)
+    {
+      auto valueAttribute = GetAttribute(u8"value");
+      _valueIfDirty = SanitizeValue(valueAttribute ? Maybe<DOMStringView>(*valueAttribute) : std::nullopt);
+    }
+    else
+    {
+      UpdateValueIfNeeded();
+    }
+    _inputType->CreateShadowSubtreeIfNeeded();
+
+    // https://html.spec.whatwg.org/multipage/dom.html#auto-directionality
+    if (oldType == html::InputType::Type::Telephone
+        || _inputType->GetType() == html::InputType::Type::Telephone
+        || (HasAutoTextDirectionState() && didDirAutoUseValue != _inputType->DirAutoUsesValue()))
+    {
+      UpdateEffectiveTextDirection();
+    }
+
+    if (didSupportReadOnly != willSupportReadOnly && HasAttribute(u8"readonly")) KRYS_UNLIKELY
+    {
+      readWriteInvalidation.emplace(*this, std::initializer_list<Pair<css::SelectorPseudoClass, bool>> {
+                                             {css::SelectorPseudoClass::ReadWrite, !willSupportReadOnly},
+                                             {css::SelectorPseudoClass::ReadOnly, willSupportReadOnly},
+                                           });
+      ReadOnlyStateChanged();
+    }
+
+    UpdateWillValidateAndValidity();
+
+    SetFormControlValueMatchesRenderer(false);
+
+    _wasModifiedByUser = false;
+
+    if (didRespectHeightAndWidth != _inputType->ShouldRespectHeightAndWidthAttributes()
+        || wasImageButton != _inputType->IsImageButton())
+    {
+      // The presentational hints of the width, height, align, border, vspace and hspace attributes depend on
+      // the type.
+      InvalidatePresentationalHintStyle();
+    }
+
+    if (auto *form = Form();
+        form && wasSuccessfulSubmitButtonCandidate != _inputType->CanBeSuccessfulSubmitButton())
+    {
+      form->ResetDefaultButton();
+    }
+
+    // 5. Signal a type change for the element.
+    // (Removing it from its radio button group above, and adding it again in RunPostTypeUpdateTasks.)
+    RunPostTypeUpdateTasks();
+    _inputType->DidBecomeElementType();
+
+    // 8. Let nowSelectable be true if setRangeText() now applies to the element, and false otherwise.
+    bool nowSelectable = _inputType->SupportsSelectionAPI();
+    // 9. If previouslySelectable is false and nowSelectable is true, set the element's text entry cursor
+    //    position to the beginning of the text control, and set its selection direction to "none".
+    if (!previouslySelectable && nowSelectable)
+    {
+      auto direction = html::TextFieldSelectionDirection::SelectionHasNoDirection;
+      // https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#set-the-selection-direction
+      if (IsTextField() && NodeDocument().Frame()
+          && NodeDocument().GetEditor().Behavior().ShouldConsiderSelectionAsDirectional())
+      {
+        direction = html::TextFieldSelectionDirection::SelectionHasForwardDirection;
+      }
+      CacheSelection(0, 0, direction);
+    }
+
+    UpdateValidity();
+    UpdatePlaceholderVisibility();
+  }
+
+  void HTMLInputElement::RunPostTypeUpdateTasks() noexcept
+  {
+    krys_debug_assert(_inputType);
+
+    if (_inputType->HasActivationBehavior())
+    {
+      _eventTargetFlags.Add(dom::EventTargetFlag::HasActivationBehavior);
+    }
+    else
+    {
+      _eventTargetFlags.Remove(dom::EventTargetFlag::HasActivationBehavior);
+    }
+
+    if (Renderer())
+    {
+      InvalidateStyleAndRenderersForSubtree();
+    }
+
+    if (NodeDocument().FocusedElement() == this)
+    {
+      UpdateFocusAppearance(html::SelectionRestorationMode::RestoreOrSelectAll, SelectionRevealMode::Reveal);
+    }
+
+    SetChangedSinceLastFormControlChangeEvent(false);
+
+    AddToRadioButtonGroup();
+  }
+
+  void HTMLInputElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                            Maybe<DOMStringView> value,
+                                            const DOMStringAtom &namespaceURI) noexcept
+  {
+    if (oldValue == value)
+    {
+      return;
+    }
+
+    krys_debug_assert(_inputType);
+    Ref<html::InputType> protectedInputType = ShareRef(*_inputType);
+
+    HTMLTextFormControlElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI != null)
+    {
+      return;
+    }
+
+    if (localName == u8"type")
+    {
+      UpdateType(value.value_or(DOMStringView()));
+    }
+    else if (localName == u8"value")
+    {
+      // We only need to invalidate if the form is looking at the default value right now.
+      if (!HasDirtyValue())
+      {
+        UpdatePlaceholderVisibility();
+        InvalidateStyleForSubtree();
+        SetFormControlValueMatchesRenderer(false);
+      }
+      UpdateValidity();
+      if (SelfOrPrecedingNodesAffectDirAuto())
+      {
+        UpdateEffectiveTextDirection();
+      }
+    }
+    else if (localName == u8"name")
+    {
+      RemoveFromRadioButtonGroup();
+      _name = DOMString(value.value_or(DOMStringView()));
+      AddToRadioButtonGroup();
+    }
+    else if (localName == u8"checked")
+    {
+      SetDefaultCheckedState(value.has_value());
+      if (!_dirtyCheckednessFlag)
+      {
+        SetChecked(value.has_value());
+        // The checked attribute doesn't make the checkedness dirty.
+        _dirtyCheckednessFlag = false;
+      }
+    }
+    else if (localName == u8"autocomplete")
+    {
+      auto newValue = value.value_or(DOMStringView());
+      if (text::IsASCIICaselessEqual(newValue, u8"off"))
+      {
+        _autocomplete = Off;
+      }
+      else
+      {
+        _autocomplete = newValue.empty() ? Uninitialized : On;
+      }
+    }
+    else if (localName == u8"maxlength")
+    {
+      MaxLengthAttributeChanged(value);
+    }
+    else if (localName == u8"minlength")
+    {
+      MinLengthAttributeChanged(value);
+    }
+    else if (localName == u8"size")
+    {
+      uint32 oldSize = _size;
+      _size = LimitToOnlyHTMLNonNegativeNumbersGreaterThanZero(value, DefaultSize);
+      if (_size != oldSize)
+      {
+        if (auto *renderer = Renderer())
+        {
+          renderer->SetNeedsLayoutAndPreferredWidthsUpdate();
+        }
+      }
+    }
+    else if (localName == u8"max" || localName == u8"min" || localName == u8"multiple"
+             || localName == u8"pattern" || localName == u8"step")
+    {
+      UpdateValidity();
+    }
+    else if (localName == u8"alpha" || localName == u8"colorspace")
+    {
+      if (IsColorControl())
+      {
+        UpdateValueIfNeeded();
+        UpdateValidity();
+      }
+    }
+    else if (localName == u8"list")
+    {
+      _hasNonEmptyList = value && !value->empty();
+      if (_hasNonEmptyList)
+      {
+        ResetListAttributeTargetObserver();
+        DataListMayHaveChanged();
+      }
+    }
+
+    _inputType->AttributeChanged(localName);
+  }
+
+  void HTMLInputElement::OnClone(Node &copy, bool subtree) noexcept
+  {
+    HTMLTextFormControlElement::OnClone(copy, subtree);
+
+    auto &clone = Downcast<HTMLInputElement>(copy);
+    clone._valueIfDirty = _valueIfDirty;
+    clone._wasModifiedByUser = false;
+    clone.SetChecked(_isChecked);
+    clone._isDefaultChecked = _isDefaultChecked;
+    clone._dirtyCheckednessFlag = _dirtyCheckednessFlag;
+    clone._isIndeterminate = _isIndeterminate;
+
+    clone.UpdateValidity();
+    clone.SetFormControlValueMatchesRenderer(false);
+    if (clone._inputType->HasCreatedShadowSubtree())
+    {
+      clone._inputType->UpdateInnerTextValue();
+    }
+  }
+
+  bool HTMLInputElement::IsEmptyValue() const noexcept
+  {
+    return _inputType->IsEmptyValue();
+  }
+
+  void HTMLInputElement::UpdatePlaceholderText() noexcept
+  {
+    _inputType->UpdatePlaceholderText();
+  }
+
+  void HTMLInputElement::SubtreeHasChanged() noexcept
+  {
+    _inputType->SubtreeHasChanged();
+    // When typing in an input field, childrenChanged is not called, so we need to force the directionality
+    // check.
+    if (SelfOrPrecedingNodesAffectDirAuto())
+    {
+      UpdateEffectiveTextDirection();
+    }
+  }
+
+  void HTMLInputElement::HandleFocusEvent(Node *oldFocusedNode) noexcept
+  {
+    _inputType->HandleFocusEvent(oldFocusedNode);
+
+    InvalidateStyleOnFocusChangeIfNeeded();
+  }
+
+  void HTMLInputElement::HandleBlurEvent() noexcept
+  {
+    _inputType->HandleBlurEvent();
+
+    InvalidateStyleOnFocusChangeIfNeeded();
+  }
+
+  void HTMLInputElement::WillChangeForm() noexcept
+  {
+    RemoveFromRadioButtonGroup();
+    HTMLTextFormControlElement::WillChangeForm();
+  }
+
+  void HTMLInputElement::DidChangeForm() noexcept
+  {
+    HTMLTextFormControlElement::DidChangeForm();
+    AddToRadioButtonGroup();
+  }
+
+  bool HTMLInputElement::ComputeWillValidate() const noexcept
+  {
+    return _inputType->SupportsValidation() && HTMLTextFormControlElement::ComputeWillValidate();
+  }
+
+  void HTMLInputElement::RequiredStateChanged() noexcept
+  {
+    HTMLTextFormControlElement::RequiredStateChanged();
+    if (auto *buttons = RadioButtonGroups())
+    {
+      buttons->RequiredStateChanged(*this);
+    }
+    _inputType->RequiredStateChanged();
+  }
+
+  void HTMLInputElement::DisabledStateChanged() noexcept
+  {
+    HTMLTextFormControlElement::DisabledStateChanged();
+    _inputType->DisabledStateChanged();
+  }
+
+  void HTMLInputElement::ReadOnlyStateChanged() noexcept
+  {
+    HTMLTextFormControlElement::ReadOnlyStateChanged();
+    _inputType->ReadOnlyStateChanged();
+  }
 }

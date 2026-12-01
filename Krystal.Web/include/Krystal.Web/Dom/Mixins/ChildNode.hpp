@@ -12,10 +12,12 @@ namespace krys::web
 
 namespace krys::web::dom::mixins
 {
-  /// @see https://dom.spec.whatwg.org/#childnode
+  /// @see https://dom.spec.whatwg.org/#interface-childnode
   class ChildNode
   {
   public:
+#pragma region ChildNode Mixin - https://dom.spec.whatwg.org/#childnode
+
     /// @brief Inserts `nodes` just before `node`, while replacing strings in `nodes` with equivalent Text
     /// nodes.
     /// @throws HierarchyRequestError if the constraints of the node tree are violated.
@@ -36,5 +38,7 @@ namespace krys::web::dom::mixins
     /// @brief Removes `node`.
     /// @see https://dom.spec.whatwg.org/#dom-childnode-remove
     KRYS_NODISCARD static ExceptionOr<void> Remove(Node &node) noexcept;
+
+#pragma endregion
   };
 }

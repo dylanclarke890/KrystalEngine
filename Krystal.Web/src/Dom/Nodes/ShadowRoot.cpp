@@ -76,26 +76,6 @@ namespace krys::web
 
 #pragma region ShadowRoot
 
-  void ShadowRoot::SetReferenceTarget(Maybe<DOMString> referenceTarget) noexcept
-  {
-    if (_referenceTarget == referenceTarget)
-    {
-      return;
-    }
-    // The setter steps are to set this's reference target to the given value.
-    _referenceTarget = krys::move(referenceTarget);
-
-    // When a shadow root shadow's reference target changes and shadow's host has an ID, the user agent must
-    // reset the form owners with a form attribute given shadow's host's root and « shadow's host's ID ».
-    NotifyHostIdTargetObservers();
-
-    // References to the host, accessibility's relations among them, go somewhere else.
-    if (auto *cache = NodeDocument().ExistingAXObjectCache())
-    {
-      cache->RelationsNeedUpdate();
-    }
-  }
-
   Element *ShadowRoot::Host() const noexcept
   {
     if (auto host = _host.lock())
@@ -231,7 +211,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region DocumentOrShadowRoot Mixin (CSSOM)
+#pragma region DocumentOrShadowRoot Mixin (CSSOM extensions)
 
   StyleSheetList &ShadowRoot::StyleSheets() noexcept
   {
@@ -244,7 +224,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region DocumentOrShadowRoot Mixin (Web Animations)
+#pragma region DocumentOrShadowRoot Mixin (Web Animations extensions)
 
   List<RefPtr<WebAnimation>> ShadowRoot::GetAnimations() noexcept
   {
@@ -253,6 +233,26 @@ namespace krys::web
   }
 
 #pragma endregion
+
+  void ShadowRoot::SetReferenceTarget(Maybe<DOMString> referenceTarget) noexcept
+  {
+    if (_referenceTarget == referenceTarget)
+    {
+      return;
+    }
+    // The setter steps are to set this's reference target to the given value.
+    _referenceTarget = krys::move(referenceTarget);
+
+    // When a shadow root shadow's reference target changes and shadow's host has an ID, the user agent must
+    // reset the form owners with a form attribute given shadow's host's root and « shadow's host's ID ».
+    NotifyHostIdTargetObservers();
+
+    // References to the host, accessibility's relations among them, go somewhere else.
+    if (auto *cache = NodeDocument().ExistingAXObjectCache())
+    {
+      cache->RelationsNeedUpdate();
+    }
+  }
 
   void ShadowRoot::NotifyHostIdTargetObservers() noexcept
   {

@@ -6,7 +6,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/text-level-semantics.html#htmlanchorelement
+  /// @see https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-a-element
   class HTMLAnchorElement : public HTMLElement, public html::UrlDecomposition
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLAnchorElement);
@@ -18,37 +18,11 @@ namespace krys::web
     bool _wasShiftKeyDownOnMouseDown {false};
 
   public:
-    /// @brief Links start a selection only when editable.
-    KRYS_NODISCARD bool CanStartSelection() const noexcept final;
-
     HTMLAnchorElement(Document &document) noexcept;
 
     ~HTMLAnchorElement() noexcept override;
 
-    /// @brief Follows the link, if it is one.
-    /// @see https://html.spec.whatwg.org/#the-a-element:activation-behaviour
-    void ActivationBehavior(Event &event) noexcept override;
-
-    /// @brief Follows a focused link on Enter (as a simulated click), and on a click of the middle button.
-    void DefaultEventHandler(Event &event) noexcept override;
-
-    /// @brief Whether the link is followed by a click with or without @p shiftKey: always outside editable
-    /// content, and inside it as `Settings::EditableLinkBehavior` says.
-    KRYS_NODISCARD bool TreatLinkAsLive(bool shiftKey) const noexcept;
-
-    /// @brief Whether the element is a link that acts as one for the last mouse press on it.
-    KRYS_NODISCARD bool IsLiveLink() const noexcept;
-
-    /// @brief A link is interactive content.
-    KRYS_NODISCARD bool IsInteractiveContent() const noexcept override;
-
 #pragma region HTMLAnchorElement - https://html.spec.whatwg.org/multipage/text-level-semantics.html#htmlanchorelement
-
-    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-a-target
-    KRYS_NODISCARD DOMString Target() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-a-target
-    void Target(DOMString value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/text-level-semantics.html#dom-a-download
     KRYS_NODISCARD DOMString Download() const noexcept;
@@ -71,18 +45,6 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/text-level-semantics.html#dom-a-rellist
     KRYS_NODISCARD DOMTokenList &RelList() noexcept;
 
-    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-a-hreflang
-    KRYS_NODISCARD DOMString HrefLang() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-a-hreflang
-    void HrefLang(DOMString value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-a-type
-    KRYS_NODISCARD DOMString Type() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-a-type
-    void Type(DOMString value) noexcept;
-
     /// @see https://html.spec.whatwg.org/multipage/text-level-semantics.html#dom-a-text
     KRYS_NODISCARD DOMString Text() const noexcept;
 
@@ -97,21 +59,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLHyperlinkElementUtils - https://html.spec.whatwg.org/multipage/links.html#htmlhyperlinkelementutils
-
-    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-href
-    KRYS_NODISCARD USVString Href() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-href
-    void Href(USVString value) noexcept;
-
-    /// @brief The `href` stringifier.
-    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-href
-    KRYS_NODISCARD USVString ToString() const noexcept;
-
-#pragma endregion
-
-#pragma region HTMLAnchorElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLAnchorElement-partial
+#pragma region HTMLAnchorElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLAnchorElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-a-coords
     KRYS_NODISCARD DOMString Coords() const noexcept;
@@ -144,6 +92,62 @@ namespace krys::web
     void Shape(DOMString value) noexcept;
 
 #pragma endregion
+
+#pragma region HyperlinkElementUtils Mixin - https://html.spec.whatwg.org/multipage/links.html#hyperlinkelementutils
+
+    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-a-hreflang
+    KRYS_NODISCARD DOMString HrefLang() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-a-hreflang
+    void HrefLang(DOMString value) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-a-type
+    KRYS_NODISCARD DOMString Type() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-a-type
+    void Type(DOMString value) noexcept;
+
+#pragma endregion
+
+#pragma region HTMLHyperlinkElementUtils Mixin - https://html.spec.whatwg.org/multipage/links.html#htmlhyperlinkelementutils
+
+    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-href
+    KRYS_NODISCARD USVString Href() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-href
+    void Href(USVString value) noexcept;
+
+    /// @brief The `href` stringifier.
+    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-href
+    KRYS_NODISCARD USVString ToString() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-a-target
+    KRYS_NODISCARD DOMString Target() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/links.html#dom-a-target
+    void Target(DOMString value) noexcept;
+
+#pragma endregion
+
+    /// @brief Links start a selection only when editable.
+    KRYS_NODISCARD bool CanStartSelection() const noexcept final;
+
+    /// @brief Follows the link, if it is one.
+    /// @see https://html.spec.whatwg.org/#the-a-element:activation-behaviour
+    void ActivationBehavior(Event &event) noexcept override;
+
+    /// @brief Follows a focused link on Enter (as a simulated click), and on a click of the middle button.
+    void DefaultEventHandler(Event &event) noexcept override;
+
+    /// @brief Whether the link is followed by a click with or without @p shiftKey: always outside editable
+    /// content, and inside it as `Settings::EditableLinkBehavior` says.
+    KRYS_NODISCARD bool TreatLinkAsLive(bool shiftKey) const noexcept;
+
+    /// @brief Whether the element is a link that acts as one for the last mouse press on it.
+    KRYS_NODISCARD bool IsLiveLink() const noexcept;
+
+    /// @brief A link is interactive content.
+    KRYS_NODISCARD bool IsInteractiveContent() const noexcept override;
 
   protected:
     void OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,

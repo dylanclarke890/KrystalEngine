@@ -54,35 +54,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region ChildNode
-
-  ExceptionOr<void> CharacterData::Before(const List<dom::NodeOrString> &nodes) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    return dom::mixins::ChildNode::Before(*this, nodes);
-  }
-
-  ExceptionOr<void> CharacterData::After(const List<dom::NodeOrString> &nodes) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    return dom::mixins::ChildNode::After(*this, nodes);
-  }
-
-  ExceptionOr<void> CharacterData::ReplaceWith(const List<dom::NodeOrString> &nodes) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    return dom::mixins::ChildNode::ReplaceWith(*this, nodes);
-  }
-
-  ExceptionOr<void> CharacterData::Remove() noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    return dom::mixins::ChildNode::Remove(*this);
-  }
-
-#pragma endregion
-
-#pragma region NonDocumentTypeChildNode
+#pragma region NonDocumentTypeChildNode Mixin
 
   RefPtr<const Element> CharacterData::PreviousElementSibling() const noexcept
   {
@@ -106,7 +78,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region NonDocumentTypeChildNode (HTML extensions)
+#pragma region NonDocumentTypeChildNode Mixin (HTML extensions)
 
   ExceptionOr<void> CharacterData::BeforeHTML(DOMStringView html,
                                               const html::SetHTMLOptions &options) noexcept
@@ -183,6 +155,34 @@ namespace krys::web
   ExceptionOr<void> CharacterData::ReplaceWithHTMLUnsafe(DOMStringView html) noexcept
   {
     return ReplaceWithHTMLUnsafe(html, {});
+  }
+
+#pragma endregion
+
+#pragma region ChildNode Mixin
+
+  ExceptionOr<void> CharacterData::Before(const List<dom::NodeOrString> &nodes) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    return dom::mixins::ChildNode::Before(*this, nodes);
+  }
+
+  ExceptionOr<void> CharacterData::After(const List<dom::NodeOrString> &nodes) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    return dom::mixins::ChildNode::After(*this, nodes);
+  }
+
+  ExceptionOr<void> CharacterData::ReplaceWith(const List<dom::NodeOrString> &nodes) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    return dom::mixins::ChildNode::ReplaceWith(*this, nodes);
+  }
+
+  ExceptionOr<void> CharacterData::Remove() noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    return dom::mixins::ChildNode::Remove(*this);
   }
 
 #pragma endregion

@@ -67,6 +67,33 @@ namespace krys::web
 
     ~DataTransferItemList() noexcept;
 
+#pragma region DataTransferItemList - https://html.spec.whatwg.org/multipage/dnd.html#datatransferitemlist
+
+    /// @see https://html.spec.whatwg.org/multipage/dnd.html#dom-datatransferitemlist-length
+    KRYS_NODISCARD uint32 Length() const noexcept;
+
+    KRYS_NODISCARD RefPtr<DataTransferItem> Item(uint32 index) noexcept;
+
+    /// @brief Adds the string @p data of @p type.
+    /// @return The new item, null if the data transfer can't be written; `NotSupportedError` if it has a
+    /// string of that type.
+    /// @see https://html.spec.whatwg.org/multipage/dnd.html#dom-datatransferitemlist-add
+    KRYS_NODISCARD ExceptionOr<RefPtr<DataTransferItem>> Add(Document &document, DOMStringView data,
+                                                             DOMStringView type) noexcept;
+
+    /// @brief Adds @p file.
+    /// @return The new item, or null if the data transfer can't be written.
+    /// @see https://html.spec.whatwg.org/multipage/dnd.html#dom-datatransferitemlist-add
+    RefPtr<DataTransferItem> Add(Ref<File> &&file) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/dnd.html#dom-datatransferitemlist-remove
+    ExceptionOr<void> Remove(uint32 index) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/dnd.html#dom-datatransferitemlist-clear
+    void Clear() noexcept;
+
+#pragma endregion
+
     // DataTransfer owns DataTransferItemList, and DataTransfer is kept alive as long as DataTransferItemList
     // is alive.
     void AddRef() const noexcept;
@@ -80,29 +107,7 @@ namespace krys::web
       return _dataTransfer;
     }
 
-    /// @see https://html.spec.whatwg.org/multipage/dnd.html#dom-datatransferitemlist-length
-    KRYS_NODISCARD uint32 Length() const noexcept;
-
-    KRYS_NODISCARD RefPtr<DataTransferItem> Item(uint32 index) noexcept;
-
     KRYS_NODISCARD bool IsSupportedPropertyIndex(uint32 index) noexcept;
-
-    /// @brief Adds the string @p data of @p type.
-    /// @return The new item, null if the data transfer can't be written; `NotSupportedError` if it has a
-    /// string of that type.
-    /// @see https://html.spec.whatwg.org/multipage/dnd.html#dom-datatransferitemlist-add
-    KRYS_NODISCARD ExceptionOr<RefPtr<DataTransferItem>> Add(Document &document, DOMStringView data,
-                                                             DOMStringView type) noexcept;
-
-    /// @brief Adds @p file.
-    /// @return The new item, or null if the data transfer can't be written.
-    RefPtr<DataTransferItem> Add(Ref<File> &&file) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/dnd.html#dom-datatransferitemlist-remove
-    ExceptionOr<void> Remove(uint32 index) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/dnd.html#dom-datatransferitemlist-clear
-    void Clear() noexcept;
 
     /// @brief Removes the string item of @p type, or all the string items if none.
     void DidClearStringData(const Maybe<DOMString> &type) noexcept;

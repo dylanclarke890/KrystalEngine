@@ -105,27 +105,11 @@ namespace krys::web
     /// @brief A window for @p document, which must be in a frame.
     KRYS_NODISCARD static Ref<web::Window> Create(web::Document &document) noexcept;
 
+#pragma region Window - https://html.spec.whatwg.org/multipage/nav-history-apis.html#window
+
     /// @brief The window's document (its associated `Document`), unless it has been destroyed.
     /// @see https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window
     KRYS_NODISCARD web::Document *Document() const noexcept;
-
-    /// @brief The frame showing the window's document (its navigable), if any.
-    KRYS_NODISCARD web::Frame *Frame() const noexcept;
-
-    /// @brief Whether the window's document is the one its frame shows.
-    KRYS_NODISCARD bool IsCurrentlyDisplayedInFrame() const noexcept;
-
-    /// @brief The window's custom element registry, made with the window and given to its document.
-    KRYS_NODISCARD html::CustomElementRegistry &EnsureCustomElementRegistry() noexcept;
-
-#pragma region The current browsing context - https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-window-object
-
-    /// @brief The window's close watchers.
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#close-watcher-manager
-    KRYS_NODISCARD html::CloseWatcherManager &GetCloseWatcherManager() const noexcept;
-
-    /// @brief The window's close watcher manager, if it was made.
-    KRYS_NODISCARD html::CloseWatcherManager *CloseWatcherManagerIfExists() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#dom-window-customelements
     KRYS_NODISCARD html::CustomElementRegistry &CustomElements() noexcept
@@ -137,10 +121,6 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-window-focus
     void Focus() noexcept;
 
-#pragma endregion
-
-#pragma region Named access - https://html.spec.whatwg.org/multipage/nav-history-apis.html#named-access-on-the-window-object
-
     /// @brief The document's named objects of name @p name (`embed`, `form`, `img` and `object` elements by
     /// their `name`, and HTML elements by their ID): the element if there's one, an `HTMLCollection` of them
     /// if there are several, nothing if there are none.
@@ -148,20 +128,19 @@ namespace krys::web
     KRYS_NODISCARD Maybe<Variant<RefPtr<Element>, RefPtr<HTMLCollection>>>
       NamedItem(DOMStringView name) const noexcept;
 
-    /// @brief The names `NamedItem` finds something for, in tree order.
-    /// @see https://html.spec.whatwg.org/multipage/nav-history-apis.html#named-access-on-the-window-object
-    KRYS_NODISCARD List<DOMString> SupportedPropertyNames() const noexcept;
+#pragma endregion
+
+#pragma region Window (CSSOM extensions) - https://drafts.csswg.org/cssom/#extensions-to-the-window-interface
+
+    /// @brief The resolved values of @p element's properties, or of its pseudo-element @p pseudoElement (such
+    /// as `::before`).
+    /// @see https://drafts.csswg.org/cssom/#dom-window-getcomputedstyle
+    KRYS_NODISCARD static Ref<CSSStyleDeclaration>
+      GetComputedStyle(Element &element, const CSSOMString &pseudoElement = {}) noexcept;
 
 #pragma endregion
 
-#pragma region GlobalEventHandlers, WindowEventHandlers - https://html.spec.whatwg.org/multipage/webappapis.html#event-handler-attributes
-
-    KRYS_GLOBAL_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
-    KRYS_WINDOW_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
-
-#pragma endregion
-
-#pragma region CSSOM View - https://drafts.csswg.org/cssom-view/#extensions-to-the-window-interface
+#pragma region Window (CSSOM View extensions) - https://drafts.csswg.org/cssom-view/#extensions-to-the-window-interface
 
     /// @brief A new `MediaQueryList` for @p query, evaluated against the window's document; null if the
     /// document has been destroyed.
@@ -170,9 +149,6 @@ namespace krys::web
 
     /// @see https://drafts.csswg.org/cssom-view/#dom-window-visualviewport
     KRYS_NODISCARD VisualViewport &GetVisualViewport() const noexcept;
-
-    /// @brief The window's visual viewport, if something asked for it.
-    KRYS_NODISCARD VisualViewport *OptionalVisualViewport() const noexcept;
 
     /// @brief The viewport's width, with its scrollbar, in CSS pixels.
     /// @see https://drafts.csswg.org/cssom-view/#dom-window-innerwidth
@@ -207,10 +183,6 @@ namespace krys::web
     /// @see https://drafts.csswg.org/cssom-view/#dom-window-scroll
     void ScrollTo(double x, double y) const noexcept;
 
-    /// @brief As `ScrollTo`, choosing the snap position by @p snapPointSelectionMethod.
-    void ScrollTo(const ScrollToOptions &options,
-                  ScrollSnapPointSelectionMethod snapPointSelectionMethod) const noexcept;
-
     /// @see https://drafts.csswg.org/cssom-view/#dom-window-scroll
     void Scroll(const ScrollToOptions &options = {}) const noexcept
     {
@@ -223,6 +195,11 @@ namespace krys::web
       ScrollTo(x, y);
     }
 
+    /// @brief As `ScrollTo`, choosing the snap position by @p snapPointSelectionMethod.
+    /// @see https://drafts.csswg.org/cssom-view/#dom-window-scrollto
+    void ScrollTo(const ScrollToOptions &options,
+                  ScrollSnapPointSelectionMethod snapPointSelectionMethod) const noexcept;
+
     /// @brief Scrolls the viewport by @p options' offsets, in CSS pixels.
     /// @see https://drafts.csswg.org/cssom-view/#dom-window-scrollby
     void ScrollBy(const ScrollToOptions &options = {}) const noexcept;
@@ -233,6 +210,71 @@ namespace krys::web
     /// @brief Device pixels per CSS pixel, with the page zoom.
     /// @see https://drafts.csswg.org/cssom-view/#dom-window-devicepixelratio
     KRYS_NODISCARD double DevicePixelRatio() const noexcept;
+
+#pragma endregion
+
+#pragma region Window (Selection API extensions) - https://w3c.github.io/selection-api/#extensions-to-window-interface
+
+    /// @brief The document's selection, while the window's document is its frame's.
+    /// @see https://w3c.github.io/selection-api/#dom-window-getselection
+    KRYS_NODISCARD Selection *GetSelection() const noexcept;
+
+#pragma endregion
+
+#pragma region GlobalEventHandlers Mixin - https://html.spec.whatwg.org/multipage/webappapis.html#globaleventhandlers
+
+    KRYS_GLOBAL_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
+
+#pragma endregion
+
+#pragma region WindowEventHandlers Mixin - https://html.spec.whatwg.org/multipage/webappapis.html#windoweventhandlers
+
+    KRYS_WINDOW_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
+
+#pragma endregion
+
+#pragma region WindowOrWorkerGlobalScope Mixin - https://html.spec.whatwg.org/multipage/webappapis.html#windoworworkerglobalscope
+
+    /// @see https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#dom-queuemicrotask
+    static void QueueMicrotask(Func<void()> &&callback) noexcept;
+
+#pragma endregion
+
+#pragma region AnimationFrameProvider Mixin - https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#animationframeprovider
+
+    /// @brief Calls @p callback in the next rendering update, with its timestamp.
+    /// @return The callback's handle, positive; 0 if the window has no document.
+    /// @see https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-animationframeprovider-requestanimationframe
+    int32 RequestAnimationFrame(FrameRequestCallback &&callback) noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#animationframeprovider-cancelanimationframe
+    void CancelAnimationFrame(int32 handle) noexcept;
+
+#pragma endregion
+
+#pragma region The current browsing context - https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-window-object
+
+    /// @brief The window's close watchers.
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#close-watcher-manager
+    KRYS_NODISCARD html::CloseWatcherManager &GetCloseWatcherManager() const noexcept;
+
+    /// @brief The window's close watcher manager, if it was made.
+    KRYS_NODISCARD html::CloseWatcherManager *CloseWatcherManagerIfExists() const noexcept;
+
+#pragma endregion
+
+#pragma region Named access - https://html.spec.whatwg.org/multipage/nav-history-apis.html#named-access-on-the-window-object
+
+    /// @brief The names `NamedItem` finds something for, in tree order.
+    /// @see https://html.spec.whatwg.org/multipage/nav-history-apis.html#named-access-on-the-window-object
+    KRYS_NODISCARD List<DOMString> SupportedPropertyNames() const noexcept;
+
+#pragma endregion
+
+#pragma region CSSOM View - https://drafts.csswg.org/cssom-view/#extensions-to-the-window-interface
+
+    /// @brief The window's visual viewport, if something asked for it.
+    KRYS_NODISCARD VisualViewport *OptionalVisualViewport() const noexcept;
 
 #pragma endregion
 
@@ -266,23 +308,28 @@ namespace krys::web
 
 #pragma endregion
 
-    /// @brief Calls @p function with each window that exists.
-    static void ForEachWindow(const Func<void(web::Window &)> &function) noexcept;
+#pragma region Clipboard API - https://w3c.github.io/clipboard-apis/#navigator-interface
 
-    /// @see https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#dom-queuemicrotask
-    static void QueueMicrotask(Func<void()> &&callback) noexcept;
-
-#pragma region Animation frames - https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#animation-frames
-
-    /// @brief Calls @p callback in the next rendering update, with its timestamp.
-    /// @return The callback's handle, positive; 0 if the window has no document.
-    /// @see https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-animationframeprovider-requestanimationframe
-    int32 RequestAnimationFrame(FrameRequestCallback &&callback) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#animationframeprovider-cancelanimationframe
-    void CancelAnimationFrame(int32 handle) noexcept;
+    /// @brief The window's clipboard, which reads and writes the system clipboard when asked; null while the
+    /// window has no document.
+    /// @note The specification has it on the navigator (`navigator.clipboard`), which there isn't one of
+    /// (DIFFERENCES.md).
+    /// @see https://w3c.github.io/clipboard-apis/#h-navigator-clipboard
+    KRYS_NODISCARD web::Clipboard *GetClipboard() const noexcept;
 
 #pragma endregion
+
+    /// @brief The frame showing the window's document (its navigable), if any.
+    KRYS_NODISCARD web::Frame *Frame() const noexcept;
+
+    /// @brief Whether the window's document is the one its frame shows.
+    KRYS_NODISCARD bool IsCurrentlyDisplayedInFrame() const noexcept;
+
+    /// @brief The window's custom element registry, made with the window and given to its document.
+    KRYS_NODISCARD html::CustomElementRegistry &EnsureCustomElementRegistry() noexcept;
+
+    /// @brief Calls @p function with each window that exists.
+    static void ForEachWindow(const Func<void(web::Window &)> &function) noexcept;
 
     /// @brief Milliseconds since the window's time origin, in the host's time.
     /// @see https://w3c.github.io/hr-time/#dfn-current-high-resolution-time
@@ -301,31 +348,6 @@ namespace krys::web
 
     /// @brief The frozen timestamp during a rendering update; the current one otherwise.
     KRYS_NODISCARD DOMHighResTimeStamp FrozenNowTimestamp() const noexcept;
-
-    /// @brief The resolved values of @p element's properties, or of its pseudo-element @p pseudoElement (such
-    /// as `::before`).
-    /// @see https://drafts.csswg.org/cssom/#dom-window-getcomputedstyle
-    KRYS_NODISCARD static Ref<CSSStyleDeclaration>
-      GetComputedStyle(Element &element, const CSSOMString &pseudoElement = {}) noexcept;
-
-#pragma region Clipboard API - https://w3c.github.io/clipboard-apis/#navigator-interface
-
-    /// @brief The window's clipboard, which reads and writes the system clipboard when asked; null while the
-    /// window has no document.
-    /// @note The specification has it on the navigator (`navigator.clipboard`), which there isn't one of
-    /// (DIFFERENCES.md).
-    /// @see https://w3c.github.io/clipboard-apis/#h-navigator-clipboard
-    KRYS_NODISCARD web::Clipboard *GetClipboard() const noexcept;
-
-#pragma endregion
-
-#pragma region Selection API - https://w3c.github.io/selection-api/#extensions-to-window-interface
-
-    /// @brief The document's selection, while the window's document is its frame's.
-    /// @see https://w3c.github.io/selection-api/#dom-window-getselection
-    KRYS_NODISCARD Selection *GetSelection() const noexcept;
-
-#pragma endregion
 
   protected:
     void DidAddEventListener(const EventListener &listener) noexcept final;

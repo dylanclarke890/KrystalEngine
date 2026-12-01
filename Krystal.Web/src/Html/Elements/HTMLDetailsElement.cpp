@@ -60,32 +60,48 @@ namespace krys::web
 
 #pragma endregion
 
-  void HTMLDetailsElement::DidAddUserAgentShadowRoot(web::ShadowRoot &root) noexcept
+  List<Ref<HTMLDetailsElement>> HTMLDetailsElement::OtherElementsInNameGroup() noexcept
   {
-    auto &document = NodeDocument();
+    List<Ref<HTMLDetailsElement>> otherElementsInNameGroup;
+    auto detailsElementName = GetAttribute(u8"name");
+    for (auto &descendant : dom::DescendantRange(dom::TreeQueries::Root(*this)))
+    {
+      auto *element = DynamicDowncast<HTMLDetailsElement>(descendant);
+      if (element && element != this && element->GetAttribute(u8"name") == detailsElementName)
+      {
+        otherElementsInNameGroup.push_back(ShareRef(*element));
+      }
+    }
+    return otherElementsInNameGroup;
+  }
 
-    auto summarySlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
-    summarySlot->Name(DOMString(SummarySlotName));
+  // https://html.spec.whatwg.org/multipage/interactive-elements.html#ensure-details-exclusivity-by-closing-the-given-element-if-needed
+  void HTMLDetailsElement::EnsureDetailsExclusivityAfterMutation() noexcept
+  {
+    // 1. If element does not have an open attribute, then return.
+    // 2. If element does not have a name attribute, or its name attribute is the empty string, then return.
+    if (HasAttribute(u8"open") && !GetAttribute(u8"name").value_or(DOMString()).empty())
+    {
+      // 3. Let groupMembers be a list of elements, containing all elements in element's details name group
+      //    except for element, in tree order.
+      // 4. For each element otherElement of groupMembers:
+      for (auto &otherDetailsElement : OtherElementsInNameGroup())
+      {
+        // 4a. If the open attribute is set on otherElement:
+        // 4a.i. Remove the open attribute on element.
+        // 4a.ii. Break.
+        if (otherDetailsElement->HasAttribute(u8"open"))
+        {
+          ToggleOpen();
+          break;
+        }
+      }
+    }
+  }
 
-    auto defaultSummary = dom::ElementFactory::CreateHTMLElement<HTMLSummaryElement>(document, u8"summary");
-    (void)defaultSummary->AppendChild(*CreateRef<Text>(document, DOMString(DefaultDetailsSummaryText())));
-    _defaultSummary = CreateWeakPtr(defaultSummary.get());
-
-    (void)summarySlot->AppendChild(*defaultSummary);
-    (void)root.AppendChild(*summarySlot);
-    _summarySlot = CreateWeakPtr(summarySlot.get());
-
-    auto defaultSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
-    defaultSlot->SetUserAgentPart(css::user_agent_parts::DetailsContent());
-    krys_debug_assert(!HasAttribute(u8"open"));
-    (void)defaultSlot->SetInlineStyleProperty(css::PropertyId::ContentVisibility, css::ValueId::Hidden);
-    (void)defaultSlot->SetInlineStyleProperty(css::PropertyId::Display, css::ValueId::Block);
-    (void)root.AppendChild(*defaultSlot);
-    _defaultSlot = krys::move(defaultSlot);
-
-    auto style = document.CreateElementNS(infra::namespaces::HTML, u8"style").ReleaseValue();
-    (void)style->TextContent(DOMString(css::DetailsElementShadowUserAgentStyleSheet));
-    (void)root.AppendChild(*style);
+  void HTMLDetailsElement::ToggleOpen() noexcept
+  {
+    Open(!HasAttribute(u8"open"));
   }
 
   // https://html.spec.whatwg.org/multipage/interactive-elements.html#summary-for-its-parent-details
@@ -110,6 +126,19 @@ namespace krys::web
     }
 
     return dom::SlotAlgorithms::GetAssignedSlot(summary) == summarySlot;
+  }
+
+  // https://html.spec.whatwg.org/multipage/interactive-elements.html#queue-a-details-toggle-event-task
+  void HTMLDetailsElement::QueueDetailsToggleEventTask(html::ToggleState oldState,
+                                                       html::ToggleState newState) noexcept
+  {
+    // (The task tracker is a ToggleEventTask, which coalesces the queued events.)
+    if (!_toggleEventTask)
+    {
+      _toggleEventTask = html::ToggleEventTask::Create(*this);
+    }
+
+    _toggleEventTask->Queue(oldState, newState);
   }
 
   HTMLSlotElement *HTMLDetailsElement::SlotForHostChild(const Node &child) const noexcept
@@ -143,18 +172,7 @@ namespace krys::web
     }
   }
 
-  // https://html.spec.whatwg.org/multipage/interactive-elements.html#queue-a-details-toggle-event-task
-  void HTMLDetailsElement::QueueDetailsToggleEventTask(html::ToggleState oldState,
-                                                       html::ToggleState newState) noexcept
-  {
-    // (The task tracker is a ToggleEventTask, which coalesces the queued events.)
-    if (!_toggleEventTask)
-    {
-      _toggleEventTask = html::ToggleEventTask::Create(*this);
-    }
-
-    _toggleEventTask->Queue(oldState, newState);
-  }
+#pragma region Extensibility Hooks
 
   void HTMLDetailsElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
                                               Maybe<DOMStringView> value,
@@ -240,47 +258,33 @@ namespace krys::web
     EnsureDetailsExclusivityAfterMutation();
   }
 
-  List<Ref<HTMLDetailsElement>> HTMLDetailsElement::OtherElementsInNameGroup() noexcept
-  {
-    List<Ref<HTMLDetailsElement>> otherElementsInNameGroup;
-    auto detailsElementName = GetAttribute(u8"name");
-    for (auto &descendant : dom::DescendantRange(dom::TreeQueries::Root(*this)))
-    {
-      auto *element = DynamicDowncast<HTMLDetailsElement>(descendant);
-      if (element && element != this && element->GetAttribute(u8"name") == detailsElementName)
-      {
-        otherElementsInNameGroup.push_back(ShareRef(*element));
-      }
-    }
-    return otherElementsInNameGroup;
-  }
+#pragma endregion
 
-  // https://html.spec.whatwg.org/multipage/interactive-elements.html#ensure-details-exclusivity-by-closing-the-given-element-if-needed
-  void HTMLDetailsElement::EnsureDetailsExclusivityAfterMutation() noexcept
+  void HTMLDetailsElement::DidAddUserAgentShadowRoot(web::ShadowRoot &root) noexcept
   {
-    // 1. If element does not have an open attribute, then return.
-    // 2. If element does not have a name attribute, or its name attribute is the empty string, then return.
-    if (HasAttribute(u8"open") && !GetAttribute(u8"name").value_or(DOMString()).empty())
-    {
-      // 3. Let groupMembers be a list of elements, containing all elements in element's details name group
-      //    except for element, in tree order.
-      // 4. For each element otherElement of groupMembers:
-      for (auto &otherDetailsElement : OtherElementsInNameGroup())
-      {
-        // 4a. If the open attribute is set on otherElement:
-        // 4a.i. Remove the open attribute on element.
-        // 4a.ii. Break.
-        if (otherDetailsElement->HasAttribute(u8"open"))
-        {
-          ToggleOpen();
-          break;
-        }
-      }
-    }
-  }
+    auto &document = NodeDocument();
 
-  void HTMLDetailsElement::ToggleOpen() noexcept
-  {
-    Open(!HasAttribute(u8"open"));
+    auto summarySlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
+    summarySlot->Name(DOMString(SummarySlotName));
+
+    auto defaultSummary = dom::ElementFactory::CreateHTMLElement<HTMLSummaryElement>(document, u8"summary");
+    (void)defaultSummary->AppendChild(*CreateRef<Text>(document, DOMString(DefaultDetailsSummaryText())));
+    _defaultSummary = CreateWeakPtr(defaultSummary.get());
+
+    (void)summarySlot->AppendChild(*defaultSummary);
+    (void)root.AppendChild(*summarySlot);
+    _summarySlot = CreateWeakPtr(summarySlot.get());
+
+    auto defaultSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
+    defaultSlot->SetUserAgentPart(css::user_agent_parts::DetailsContent());
+    krys_debug_assert(!HasAttribute(u8"open"));
+    (void)defaultSlot->SetInlineStyleProperty(css::PropertyId::ContentVisibility, css::ValueId::Hidden);
+    (void)defaultSlot->SetInlineStyleProperty(css::PropertyId::Display, css::ValueId::Block);
+    (void)root.AppendChild(*defaultSlot);
+    _defaultSlot = krys::move(defaultSlot);
+
+    auto style = document.CreateElementNS(infra::namespaces::HTML, u8"style").ReleaseValue();
+    (void)style->TextContent(DOMString(css::DetailsElementShadowUserAgentStyleSheet));
+    (void)root.AppendChild(*style);
   }
 }

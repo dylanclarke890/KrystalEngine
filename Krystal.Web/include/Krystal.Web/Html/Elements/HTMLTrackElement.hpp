@@ -23,7 +23,7 @@ namespace krys::web::html
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/media.html#htmltrackelement
+  /// @see https://html.spec.whatwg.org/multipage/media.html#the-track-element
   class HTMLTrackElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLTrackElement);
@@ -72,10 +72,10 @@ namespace krys::web
       return _readyState;
     }
 
+#pragma endregion
+
     // FIXME: Implement Track().
     // readonly attribute TextTrack track;
-
-#pragma endregion
   };
 }
 

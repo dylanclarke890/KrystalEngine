@@ -36,7 +36,7 @@
 namespace krys::web::html
 {
   /// @brief A path that can be built once and filled, stroked or clipped to by 2D contexts.
-  /// @see https://html.spec.whatwg.org/multipage/canvas.html#path2d
+  /// @see https://html.spec.whatwg.org/multipage/canvas.html#2dcontext
   class Path2D final : public RefCounted<Path2D>, public CanvasPath
   {
   public:
@@ -60,8 +60,12 @@ namespace krys::web::html
 
     ~Path2D() noexcept override = default;
 
+#pragma region Path2D - https://html.spec.whatwg.org/multipage/canvas.html#path2d
+
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-path2d-addpath
     ExceptionOr<void> AddPath(const Path2D &path, DOMMatrix2DInit transform = {}) noexcept;
+
+#pragma endregion
 
     KRYS_NODISCARD const Path &GetPath() const noexcept
     {

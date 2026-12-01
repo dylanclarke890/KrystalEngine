@@ -102,24 +102,7 @@ namespace krys::web::html
     return watcher;
   }
 
-  // https://html.spec.whatwg.org/multipage/interaction.html#establish-a-close-watcher
-  Ref<CloseWatcher> CloseWatcher::Establish(Document &document, CancelAction &&cancelAction,
-                                            CloseAction &&closeAction,
-                                            GetEnabledState &&getEnabledState) noexcept
-  {
-    // 1. Assert: window's associated Document is fully active.
-    krys_debug_assert(document.IsFullyActive());
-
-    // 2. Let closeWatcher be a new close watcher, with window window, cancel action cancelAction, close
-    //    action closeAction, is running cancel action false, get enabled state getEnabledState.
-    // 3. Let manager be window's close watcher manager.
-    // 4.-6. (CloseWatcherManager::Add.)
-    // 7. Return closeWatcher.
-    auto watcher = CreateRef<CloseWatcher>(document, krys::move(cancelAction), krys::move(closeAction),
-                                           krys::move(getEnabledState));
-    document.Window()->GetCloseWatcherManager().Add(watcher);
-    return watcher;
-  }
+#pragma region CloseWatcher
 
   // https://html.spec.whatwg.org/multipage/interaction.html#dom-closewatcher-requestclose
   // The requestClose() method steps are to request to close this's internal close watcher with false.
@@ -217,5 +200,26 @@ namespace krys::web::html
     _active = false;
 
     _signalAlgorithm.Remove();
+  }
+
+#pragma endregion
+
+  // https://html.spec.whatwg.org/multipage/interaction.html#establish-a-close-watcher
+  Ref<CloseWatcher> CloseWatcher::Establish(Document &document, CancelAction &&cancelAction,
+                                            CloseAction &&closeAction,
+                                            GetEnabledState &&getEnabledState) noexcept
+  {
+    // 1. Assert: window's associated Document is fully active.
+    krys_debug_assert(document.IsFullyActive());
+
+    // 2. Let closeWatcher be a new close watcher, with window window, cancel action cancelAction, close
+    //    action closeAction, is running cancel action false, get enabled state getEnabledState.
+    // 3. Let manager be window's close watcher manager.
+    // 4.-6. (CloseWatcherManager::Add.)
+    // 7. Return closeWatcher.
+    auto watcher = CreateRef<CloseWatcher>(document, krys::move(cancelAction), krys::move(closeAction),
+                                           krys::move(getEnabledState));
+    document.Window()->GetCloseWatcherManager().Add(watcher);
+    return watcher;
   }
 }

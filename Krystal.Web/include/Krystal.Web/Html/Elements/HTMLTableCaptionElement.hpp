@@ -4,7 +4,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/tables.html#htmltablecaptionelement
+  /// @see https://html.spec.whatwg.org/multipage/tables.html#the-caption-element
   class HTMLTableCaptionElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLTableCaptionElement);
@@ -12,7 +12,7 @@ namespace krys::web
   public:
     HTMLTableCaptionElement(Document &document) noexcept;
 
-#pragma region HTMLTableCaptionElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLTableCaptionElement-partial
+#pragma region HTMLTableCaptionElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLTableCaptionElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-caption-align
     KRYS_NODISCARD DOMString Align() const noexcept;

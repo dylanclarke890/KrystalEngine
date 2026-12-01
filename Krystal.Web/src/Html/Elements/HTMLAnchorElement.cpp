@@ -24,95 +24,7 @@ namespace krys::web
 
   HTMLAnchorElement::~HTMLAnchorElement() noexcept = default;
 
-  namespace
-  {
-    KRYS_NODISCARD bool IsShiftKeyDown(const Event &event) noexcept
-    {
-      const auto *mouseEvent = DynamicDowncast<MouseEvent>(event);
-      return mouseEvent && mouseEvent->ShiftKey();
-    }
-  }
-
-  void HTMLAnchorElement::ActivationBehavior(Event &event) noexcept
-  {
-    if (!TreatLinkAsLive(IsShiftKeyDown(event)))
-    {
-      return;
-    }
-    html::HyperlinkAlgorithms::ActivationBehavior(*this, event);
-  }
-
-  bool HTMLAnchorElement::TreatLinkAsLive(bool shiftKey) const noexcept
-  {
-    return !HasEditableStyle()
-           || IsEditableLinkLive(NodeDocument().GetSettings().EditableLinkBehavior, shiftKey);
-  }
-
-  bool HTMLAnchorElement::IsLiveLink() const noexcept
-  {
-    return css::IsLink(*this) && TreatLinkAsLive(_wasShiftKeyDownOnMouseDown);
-  }
-
-  void HTMLAnchorElement::DefaultEventHandler(Event &event) noexcept
-  {
-    if (css::IsLink(*this))
-    {
-      // The shift key at the press is kept for the drag it may start; a drag comes after the mouse leaves, so
-      // it's cleared when the mouse comes over the link again.
-      if (event.Type() == event_names::MouseDown)
-      {
-        _wasShiftKeyDownOnMouseDown = IsShiftKeyDown(event);
-      }
-      else if (event.Type() == event_names::MouseOver)
-      {
-        _wasShiftKeyDownOnMouseDown = false;
-      }
-
-      if (Focused() && html::HyperlinkAlgorithms::IsEnterKeyKeydownEvent(event) && TreatLinkAsLive(false))
-      {
-        event.SetDefaultHandled();
-        (void)DispatchSimulatedClick(&event);
-        return;
-      }
-
-      // A click is followed as the activation behaviour; other buttons' clicks (the middle button opening the
-      // link elsewhere) are followed here, and the host decides from the button.
-      if (event.Type() == event_names::AuxClick && MouseEvent::CanTriggerActivationBehavior(event)
-          && TreatLinkAsLive(IsShiftKeyDown(event)))
-      {
-        html::HyperlinkAlgorithms::FollowTheHyperlink(*this, event);
-        return;
-      }
-    }
-
-    HTMLElement::DefaultEventHandler(event);
-  }
-
-  bool HTMLAnchorElement::IsInteractiveContent() const noexcept
-  {
-    return css::IsLink(*this);
-  }
-
-  bool HTMLAnchorElement::CanStartSelection() const noexcept
-  {
-    if (!css::IsLink(*this))
-    {
-      return HTMLElement::CanStartSelection();
-    }
-    return HasEditableStyle();
-  }
-
 #pragma region HTMLAnchorElement
-
-  DOMString HTMLAnchorElement::Target() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"target").value_or(u8"");
-  }
-
-  void HTMLAnchorElement::Target(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"target", krys::move(value));
-  }
 
   DOMString HTMLAnchorElement::Download() const noexcept
   {
@@ -160,37 +72,6 @@ namespace krys::web
     return *_relList;
   }
 
-  void HTMLAnchorElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                             Maybe<DOMStringView> value,
-                                             const DOMStringAtom &namespaceURI) noexcept
-  {
-    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI == null && localName == u8"rel" && _relList)
-    {
-      _relList->AssociatedAttributeValueChanged();
-    }
-  }
-
-  DOMString HTMLAnchorElement::HrefLang() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"hreflang").value_or(u8"");
-  }
-
-  void HTMLAnchorElement::HrefLang(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"hreflang", krys::move(value));
-  }
-
-  DOMString HTMLAnchorElement::Type() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"type").value_or(u8"");
-  }
-
-  void HTMLAnchorElement::Type(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"type", krys::move(value));
-  }
-
   DOMString HTMLAnchorElement::Text() const noexcept
   {
     return dom::TextAlgorithms::DescendantTextContent(*this);
@@ -214,37 +95,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLHyperlinkElementUtils
-
-  USVString HTMLAnchorElement::Href() const noexcept
-  {
-    return html::ReflectUrl<USVString>(*this, u8"href");
-  }
-
-  void HTMLAnchorElement::Href(USVString value) noexcept
-  {
-    html::ReflectUrl<USVString>(*this, u8"href", krys::move(value));
-  }
-
-  USVString HTMLAnchorElement::ToString() const noexcept
-  {
-    return Href();
-  }
-
-  net::Url HTMLAnchorElement::FullUrl() const noexcept
-  {
-    return html::HyperlinkAlgorithms::Href(*this);
-  }
-
-  void HTMLAnchorElement::SetFullUrl(const net::Url &url) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    html::HyperlinkAlgorithms::SetHref(*this, url);
-  }
-
-#pragma endregion
-
-#pragma region HTMLAnchorElement Obsolete members
+#pragma region HTMLAnchorElement (Obsolete methods)
 
   DOMString HTMLAnchorElement::Coords() const noexcept
   {
@@ -297,4 +148,157 @@ namespace krys::web
   }
 
 #pragma endregion
+
+#pragma region HyperlinkElementUtils Mixin
+
+  DOMString HTMLAnchorElement::HrefLang() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"hreflang").value_or(u8"");
+  }
+
+  void HTMLAnchorElement::HrefLang(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"hreflang", krys::move(value));
+  }
+
+  DOMString HTMLAnchorElement::Type() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"type").value_or(u8"");
+  }
+
+  void HTMLAnchorElement::Type(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"type", krys::move(value));
+  }
+
+#pragma endregion
+
+#pragma region HTMLHyperlinkElementUtils Mixin
+
+  USVString HTMLAnchorElement::Href() const noexcept
+  {
+    return html::ReflectUrl<USVString>(*this, u8"href");
+  }
+
+  void HTMLAnchorElement::Href(USVString value) noexcept
+  {
+    html::ReflectUrl<USVString>(*this, u8"href", krys::move(value));
+  }
+
+  USVString HTMLAnchorElement::ToString() const noexcept
+  {
+    return Href();
+  }
+
+  DOMString HTMLAnchorElement::Target() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"target").value_or(u8"");
+  }
+
+  void HTMLAnchorElement::Target(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"target", krys::move(value));
+  }
+
+#pragma endregion
+
+  bool HTMLAnchorElement::CanStartSelection() const noexcept
+  {
+    if (!css::IsLink(*this))
+    {
+      return HTMLElement::CanStartSelection();
+    }
+    return HasEditableStyle();
+  }
+
+  namespace
+  {
+    KRYS_NODISCARD bool IsShiftKeyDown(const Event &event) noexcept
+    {
+      const auto *mouseEvent = DynamicDowncast<MouseEvent>(event);
+      return mouseEvent && mouseEvent->ShiftKey();
+    }
+  }
+
+  void HTMLAnchorElement::ActivationBehavior(Event &event) noexcept
+  {
+    if (!TreatLinkAsLive(IsShiftKeyDown(event)))
+    {
+      return;
+    }
+    html::HyperlinkAlgorithms::ActivationBehavior(*this, event);
+  }
+
+  void HTMLAnchorElement::DefaultEventHandler(Event &event) noexcept
+  {
+    if (css::IsLink(*this))
+    {
+      // The shift key at the press is kept for the drag it may start; a drag comes after the mouse leaves, so
+      // it's cleared when the mouse comes over the link again.
+      if (event.Type() == event_names::MouseDown)
+      {
+        _wasShiftKeyDownOnMouseDown = IsShiftKeyDown(event);
+      }
+      else if (event.Type() == event_names::MouseOver)
+      {
+        _wasShiftKeyDownOnMouseDown = false;
+      }
+
+      if (Focused() && html::HyperlinkAlgorithms::IsEnterKeyKeydownEvent(event) && TreatLinkAsLive(false))
+      {
+        event.SetDefaultHandled();
+        (void)DispatchSimulatedClick(&event);
+        return;
+      }
+
+      // A click is followed as the activation behaviour; other buttons' clicks (the middle button opening the
+      // link elsewhere) are followed here, and the host decides from the button.
+      if (event.Type() == event_names::AuxClick && MouseEvent::CanTriggerActivationBehavior(event)
+          && TreatLinkAsLive(IsShiftKeyDown(event)))
+      {
+        html::HyperlinkAlgorithms::FollowTheHyperlink(*this, event);
+        return;
+      }
+    }
+
+    HTMLElement::DefaultEventHandler(event);
+  }
+
+  bool HTMLAnchorElement::TreatLinkAsLive(bool shiftKey) const noexcept
+  {
+    return !HasEditableStyle()
+           || IsEditableLinkLive(NodeDocument().GetSettings().EditableLinkBehavior, shiftKey);
+  }
+
+  bool HTMLAnchorElement::IsLiveLink() const noexcept
+  {
+    return css::IsLink(*this) && TreatLinkAsLive(_wasShiftKeyDownOnMouseDown);
+  }
+
+  bool HTMLAnchorElement::IsInteractiveContent() const noexcept
+  {
+    return css::IsLink(*this);
+  }
+
+  void HTMLAnchorElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                             Maybe<DOMStringView> value,
+                                             const DOMStringAtom &namespaceURI) noexcept
+  {
+    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI == null && localName == u8"rel" && _relList)
+    {
+      _relList->AssociatedAttributeValueChanged();
+    }
+  }
+
+  net::Url HTMLAnchorElement::FullUrl() const noexcept
+  {
+    return html::HyperlinkAlgorithms::Href(*this);
+  }
+
+  void HTMLAnchorElement::SetFullUrl(const net::Url &url) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    html::HyperlinkAlgorithms::SetHref(*this, url);
+  }
 }

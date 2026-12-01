@@ -98,6 +98,263 @@ namespace krys::web
     }
   }
 
+  DocumentOrShadowRoot::DocumentOrShadowRoot(ContainerNode &rootNode,
+                                             html::CustomElementRegistry *registry) noexcept
+      : _rootNode(rootNode), _customElementRegistry(ShareRefPtr(registry)),
+        _idTargetObserverRegistry(CreateUnique<dom::IdTargetObserverRegistry>()),
+        _radioButtonGroups(CreateUnique<html::RadioButtonGroups>())
+  {
+  }
+
+  DocumentOrShadowRoot::~DocumentOrShadowRoot() noexcept = default;
+
+#pragma region DocumentOrShadowRoot Mixin
+
+  void DocumentOrShadowRoot::SetCustomElementRegistry(RefPtr<html::CustomElementRegistry> &&registry) noexcept
+  {
+    _customElementRegistry = krys::move(registry);
+  }
+
+#pragma endregion
+
+#pragma region DocumentOrShadowRoot Mixin (CSSOM extensions)
+
+  CSSStyleSheetObservableArray &DocumentOrShadowRoot::AdoptedStyleSheets() noexcept
+  {
+    if (!_adoptedStyleSheets) KRYS_UNLIKELY
+    {
+      _adoptedStyleSheets = CreateUnique<CSSStyleSheetObservableArray>(_rootNode);
+    }
+    return *_adoptedStyleSheets;
+  }
+
+  ExceptionOr<void> DocumentOrShadowRoot::SetAdoptedStyleSheets(List<Ref<CSSStyleSheet>> &&sheets) noexcept
+  {
+    if (!_adoptedStyleSheets && sheets.empty())
+    {
+      return {};
+    }
+    return AdoptedStyleSheets().SetSheets(krys::move(sheets));
+  }
+
+#pragma endregion
+
+#pragma region DocumentOrShadowRoot Mixin (HTML extensions)
+
+  // https://html.spec.whatwg.org/multipage/interaction.html#dom-documentorshadowroot-activeelement
+  RefPtr<Element> DocumentOrShadowRoot::ActiveElement() const noexcept
+  {
+    // 1. Let candidate be this's node document's focused area's DOM anchor.
+    auto &document = _rootNode.NodeDocument();
+    Node *candidate = document.FocusedElement();
+    if (!candidate)
+    {
+      candidate = &document;
+    }
+
+    // 2. Set candidate to the result of retargeting candidate against this.
+    auto *retargeted = DynamicDowncast<Node>(dom::EventTargetAlgorithms::Retarget(candidate, _rootNode));
+    if (!retargeted)
+    {
+      return nullptr;
+    }
+
+    // 3. If candidate's root is not this, then return null.
+    if (&dom::TreeQueries::Root(*retargeted) != &_rootNode)
+    {
+      return nullptr;
+    }
+
+    // 4. If candidate is not a Document object, then return candidate.
+    if (!Is<Document>(*retargeted))
+    {
+      return ShareRefPtr(Downcast<Element>(retargeted));
+    }
+
+    // 5. If candidate has a body element, then return that body element.
+    if (auto body = document.Body())
+    {
+      return body;
+    }
+
+    // 6. If candidate's document element is non-null, then return that document element.
+    return document.DocumentElement();
+  }
+
+#pragma endregion
+
+#pragma region DocumentOrShadowRoot Mixin (Pointer Lock extensions)
+
+  RefPtr<Element> DocumentOrShadowRoot::PointerLockElement() const noexcept
+  {
+    auto &document = _rootNode.NodeDocument();
+    auto *frame = document.Frame();
+    if (!frame || frame->GetPointerLockController().LockPending())
+    {
+      return nullptr;
+    }
+    auto *element = frame->GetPointerLockController().GetElement();
+    if (!element || &element->NodeDocument() != &document)
+    {
+      return nullptr;
+    }
+
+    // The element retargeted against this, if that's in this tree.
+    auto *retargeted = DynamicDowncast<Node>(dom::EventTargetAlgorithms::Retarget(element, _rootNode));
+    if (!retargeted || &dom::TreeQueries::Root(*retargeted) != &_rootNode)
+    {
+      return nullptr;
+    }
+    return ShareRefPtr(DynamicDowncast<Element>(*retargeted));
+  }
+
+#pragma endregion
+
+#pragma region Document (CSSOM View extensions)
+
+  namespace
+  {
+    KRYS_NODISCARD Maybe<LayoutPoint> AbsolutePointIfNotClipped(Document &document,
+                                                                const LayoutPoint &clientPoint) noexcept
+    {
+      if (!document.Frame() || !document.View())
+      {
+        return null;
+      }
+
+      // FIXME: The visual viewport (clientCoordinatesRelativeToLayoutViewport) comes with visual viewports.
+
+      auto *frame = document.Frame();
+      auto *view = document.View();
+      float scaleFactor = frame->PageZoomFactor() * frame->FrameScaleFactor();
+
+      LayoutPoint absolutePoint = clientPoint;
+      absolutePoint.Scale(scaleFactor);
+      absolutePoint.MoveBy(view->ContentsScrollPosition());
+
+      LayoutRect visibleRect = view->VisibleContentRect();
+      if (visibleRect.Contains(absolutePoint))
+      {
+        return absolutePoint;
+      }
+      return null;
+    }
+
+    /// @brief @p node retargeted against @p scope, or null if it isn't a node.
+    KRYS_NODISCARD RefPtr<Node> RetargetToScope(Node &node, ContainerNode &scope) noexcept
+    {
+      return ShareRefPtr(DynamicDowncast<Node>(dom::EventTargetAlgorithms::Retarget(&node, scope)));
+    }
+  }
+
+  RefPtr<Element> DocumentOrShadowRoot::ElementFromPoint(double clientX, double clientY,
+                                                         HitTestSource source) noexcept
+  {
+    if (!_rootNode.NodeDocument().HasLivingRenderTree())
+    {
+      return nullptr;
+    }
+
+    auto node = NodeFromPoint(LayoutPoint(PointD(clientX, clientY)), nullptr, source);
+    if (!node)
+    {
+      return nullptr;
+    }
+
+    node = RetargetToScope(*node, _rootNode);
+    while (node && !Is<Element>(*node))
+    {
+      node = ShareRefPtr(node->ParentInComposedTree());
+      if (!node)
+      {
+        break;
+      }
+      node = RetargetToScope(*node, _rootNode);
+    }
+
+    return DynamicDowncast<Element>(krys::move(node));
+  }
+
+  List<RefPtr<Element>> DocumentOrShadowRoot::ElementsFromPoint(double clientX, double clientY,
+                                                                HitTestSource source) noexcept
+  {
+    List<RefPtr<Element>> elements;
+
+    Ref document = ShareRef(_rootNode.NodeDocument());
+    if (!document->HasLivingRenderTree())
+    {
+      return elements;
+    }
+
+    auto absolutePoint = AbsolutePointIfNotClipped(*document, LayoutPoint(PointD(clientX, clientY)));
+    if (!absolutePoint)
+    {
+      return elements;
+    }
+
+    constexpr static EnumSet<HitTestRequest::Type> hitTypes {
+      HitTestRequest::Type::ReadOnly, HitTestRequest::Type::Active,
+      HitTestRequest::Type::DisallowUserAgentShadowContent, HitTestRequest::Type::CollectMultipleElements,
+      HitTestRequest::Type::IncludeAllElementsUnderPoint};
+
+    HitTestResult result {absolutePoint.value()};
+    document->HitTest(HitTestRequest(source, hitTypes), result);
+
+    RefPtr<Node> lastNode;
+    auto &nodeSet = result.ListBasedTestResult();
+    elements.reserve(nodeSet.size());
+    for (auto &listBasedNode : nodeSet)
+    {
+      RefPtr<Node> node = RetargetToScope(*listBasedNode, _rootNode);
+      while (node && !Is<Element>(*node))
+      {
+        node = ShareRefPtr(node->ParentInComposedTree());
+        if (!node)
+        {
+          break;
+        }
+        node = RetargetToScope(*node, _rootNode);
+      }
+
+      if (!node)
+      {
+        continue;
+      }
+
+      if (auto *pseudoElement = DynamicDowncast<PseudoElement>(*node))
+      {
+        node = ShareRefPtr(pseudoElement->HostElement());
+      }
+
+      // Prune duplicate entries. A pseudo ::before content above its parent
+      // node should only result in one entry.
+      if (node == lastNode)
+      {
+        continue;
+      }
+
+      elements.push_back(DynamicDowncast<Element>(node));
+      lastNode = node;
+    }
+
+    if (auto *rootDocument = DynamicDowncast<Document>(_rootNode))
+    {
+      if (RefPtr rootElement = rootDocument->DocumentElement())
+      {
+        if (elements.empty() || elements.back() != rootElement)
+        {
+          elements.push_back(rootElement);
+        }
+      }
+    }
+
+    return elements;
+  }
+
+#pragma endregion
+
+#pragma region SVG Pending Resources
+
   SVGResourcesMap &DocumentOrShadowRoot::GetSVGResourcesMap() const noexcept
   {
     if (!_svgResourcesMap)
@@ -302,15 +559,46 @@ namespace krys::web
     return firstElement;
   }
 
-  DocumentOrShadowRoot::DocumentOrShadowRoot(ContainerNode &rootNode,
-                                             html::CustomElementRegistry *registry) noexcept
-      : _rootNode(rootNode), _customElementRegistry(ShareRefPtr(registry)),
-        _idTargetObserverRegistry(CreateUnique<dom::IdTargetObserverRegistry>()),
-        _radioButtonGroups(CreateUnique<html::RadioButtonGroups>())
+#pragma endregion
+
+  RefPtr<Node> DocumentOrShadowRoot::NodeFromPoint(const LayoutPoint &clientPoint, LayoutPoint *localPoint,
+                                                   HitTestSource source) noexcept
   {
+    Ref document = ShareRef(_rootNode.NodeDocument());
+    auto absolutePoint = AbsolutePointIfNotClipped(*document, clientPoint);
+    if (!absolutePoint)
+    {
+      return nullptr;
+    }
+
+    HitTestResult result(absolutePoint.value());
+    document->HitTest(HitTestRequest(source, HitTestRequest::DefaultTypes), result);
+    if (localPoint)
+    {
+      *localPoint = result.LocalPoint();
+    }
+    return ShareRefPtr(result.InnerNode());
   }
 
-  DocumentOrShadowRoot::~DocumentOrShadowRoot() noexcept = default;
+  Span<const Ref<CSSStyleSheet>> DocumentOrShadowRoot::GetAdoptedStyleSheets() const noexcept
+  {
+    if (!_adoptedStyleSheets)
+    {
+      return {};
+    }
+    return _adoptedStyleSheets->Sheets();
+  }
+
+  void DocumentOrShadowRoot::NotifyIdTargetObservers(Element &element, const DOMStringAtom &id) noexcept
+  {
+    IdTargetObserverRegistry().NotifyObservers(element, id);
+
+    if (auto *shadowRoot = DynamicDowncast<ShadowRoot>(RootNode());
+        shadowRoot && shadowRoot->ReferenceTarget() && id.View() == *shadowRoot->ReferenceTarget())
+    {
+      shadowRoot->NotifyHostIdTargetObservers();
+    }
+  }
 
   namespace
   {
@@ -344,17 +632,6 @@ namespace krys::web
     }
   }
 
-  void DocumentOrShadowRoot::NotifyIdTargetObservers(Element &element, const DOMStringAtom &id) noexcept
-  {
-    IdTargetObserverRegistry().NotifyObservers(element, id);
-
-    if (auto *shadowRoot = DynamicDowncast<ShadowRoot>(RootNode());
-        shadowRoot && shadowRoot->ReferenceTarget() && id.View() == *shadowRoot->ReferenceTarget())
-    {
-      shadowRoot->NotifyHostIdTargetObservers();
-    }
-  }
-
   void DocumentOrShadowRoot::ElementsWithIdChangedOrder(DOMStringAtom id) noexcept
   {
     if (_elementsById)
@@ -375,6 +652,15 @@ namespace krys::web
       return nullptr;
     }
     return _elementsById->First(DOMStringAtom(id), _rootNode, ElementHasId);
+  }
+
+  Span<Element *const> DocumentOrShadowRoot::AllElementsWithId(DOMStringView id) const noexcept
+  {
+    if (!_elementsById || id.empty())
+    {
+      return {};
+    }
+    return _elementsById->All(DOMStringAtom(id), _rootNode, ElementHasId);
   }
 
   void DocumentOrShadowRoot::AddImageMap(DOMStringAtom name, HTMLMapElement &map) noexcept
@@ -411,279 +697,5 @@ namespace krys::web
     }
     return static_cast<HTMLMapElement *>(
       _imageMapsByName->First(DOMStringAtom(name), _rootNode, ElementIsImageMapNamed));
-  }
-
-  Span<Element *const> DocumentOrShadowRoot::AllElementsWithId(DOMStringView id) const noexcept
-  {
-    if (!_elementsById || id.empty())
-    {
-      return {};
-    }
-    return _elementsById->All(DOMStringAtom(id), _rootNode, ElementHasId);
-  }
-
-#pragma region DocumentOrShadowRoot Mixin (DOM)
-
-  void DocumentOrShadowRoot::SetCustomElementRegistry(RefPtr<html::CustomElementRegistry> &&registry) noexcept
-  {
-    _customElementRegistry = krys::move(registry);
-  }
-
-#pragma endregion
-
-#pragma region DocumentOrShadowRoot Mixin (HTML)
-
-  RefPtr<Element> DocumentOrShadowRoot::PointerLockElement() const noexcept
-  {
-    auto &document = _rootNode.NodeDocument();
-    auto *frame = document.Frame();
-    if (!frame || frame->GetPointerLockController().LockPending())
-    {
-      return nullptr;
-    }
-    auto *element = frame->GetPointerLockController().GetElement();
-    if (!element || &element->NodeDocument() != &document)
-    {
-      return nullptr;
-    }
-
-    // The element retargeted against this, if that's in this tree.
-    auto *retargeted = DynamicDowncast<Node>(dom::EventTargetAlgorithms::Retarget(element, _rootNode));
-    if (!retargeted || &dom::TreeQueries::Root(*retargeted) != &_rootNode)
-    {
-      return nullptr;
-    }
-    return ShareRefPtr(DynamicDowncast<Element>(*retargeted));
-  }
-
-  // https://html.spec.whatwg.org/multipage/interaction.html#dom-documentorshadowroot-activeelement
-  RefPtr<Element> DocumentOrShadowRoot::ActiveElement() const noexcept
-  {
-    // 1. Let candidate be this's node document's focused area's DOM anchor.
-    auto &document = _rootNode.NodeDocument();
-    Node *candidate = document.FocusedElement();
-    if (!candidate)
-    {
-      candidate = &document;
-    }
-
-    // 2. Set candidate to the result of retargeting candidate against this.
-    auto *retargeted = DynamicDowncast<Node>(dom::EventTargetAlgorithms::Retarget(candidate, _rootNode));
-    if (!retargeted)
-    {
-      return nullptr;
-    }
-
-    // 3. If candidate's root is not this, then return null.
-    if (&dom::TreeQueries::Root(*retargeted) != &_rootNode)
-    {
-      return nullptr;
-    }
-
-    // 4. If candidate is not a Document object, then return candidate.
-    if (!Is<Document>(*retargeted))
-    {
-      return ShareRefPtr(Downcast<Element>(retargeted));
-    }
-
-    // 5. If candidate has a body element, then return that body element.
-    if (auto body = document.Body())
-    {
-      return body;
-    }
-
-    // 6. If candidate's document element is non-null, then return that document element.
-    return document.DocumentElement();
-  }
-
-#pragma endregion
-
-#pragma region DocumentOrShadowRoot Mixin (CSSOM)
-
-  CSSStyleSheetObservableArray &DocumentOrShadowRoot::AdoptedStyleSheets() noexcept
-  {
-    if (!_adoptedStyleSheets) KRYS_UNLIKELY
-    {
-      _adoptedStyleSheets = CreateUnique<CSSStyleSheetObservableArray>(_rootNode);
-    }
-    return *_adoptedStyleSheets;
-  }
-
-  ExceptionOr<void> DocumentOrShadowRoot::SetAdoptedStyleSheets(List<Ref<CSSStyleSheet>> &&sheets) noexcept
-  {
-    if (!_adoptedStyleSheets && sheets.empty())
-    {
-      return {};
-    }
-    return AdoptedStyleSheets().SetSheets(krys::move(sheets));
-  }
-
-#pragma endregion
-
-  Span<const Ref<CSSStyleSheet>> DocumentOrShadowRoot::GetAdoptedStyleSheets() const noexcept
-  {
-    if (!_adoptedStyleSheets)
-    {
-      return {};
-    }
-    return _adoptedStyleSheets->Sheets();
-  }
-
-  namespace
-  {
-    KRYS_NODISCARD Maybe<LayoutPoint> AbsolutePointIfNotClipped(Document &document,
-                                                                const LayoutPoint &clientPoint) noexcept
-    {
-      if (!document.Frame() || !document.View())
-      {
-        return null;
-      }
-
-      // FIXME: The visual viewport (clientCoordinatesRelativeToLayoutViewport) comes with visual viewports.
-
-      auto *frame = document.Frame();
-      auto *view = document.View();
-      float scaleFactor = frame->PageZoomFactor() * frame->FrameScaleFactor();
-
-      LayoutPoint absolutePoint = clientPoint;
-      absolutePoint.Scale(scaleFactor);
-      absolutePoint.MoveBy(view->ContentsScrollPosition());
-
-      LayoutRect visibleRect = view->VisibleContentRect();
-      if (visibleRect.Contains(absolutePoint))
-      {
-        return absolutePoint;
-      }
-      return null;
-    }
-
-    /// @brief @p node retargeted against @p scope, or null if it isn't a node.
-    KRYS_NODISCARD RefPtr<Node> RetargetToScope(Node &node, ContainerNode &scope) noexcept
-    {
-      return ShareRefPtr(DynamicDowncast<Node>(dom::EventTargetAlgorithms::Retarget(&node, scope)));
-    }
-  }
-
-  RefPtr<Node> DocumentOrShadowRoot::NodeFromPoint(const LayoutPoint &clientPoint, LayoutPoint *localPoint,
-                                                   HitTestSource source) noexcept
-  {
-    Ref document = ShareRef(_rootNode.NodeDocument());
-    auto absolutePoint = AbsolutePointIfNotClipped(*document, clientPoint);
-    if (!absolutePoint)
-    {
-      return nullptr;
-    }
-
-    HitTestResult result(absolutePoint.value());
-    document->HitTest(HitTestRequest(source, HitTestRequest::DefaultTypes), result);
-    if (localPoint)
-    {
-      *localPoint = result.LocalPoint();
-    }
-    return ShareRefPtr(result.InnerNode());
-  }
-
-  RefPtr<Element> DocumentOrShadowRoot::ElementFromPoint(double clientX, double clientY,
-                                                         HitTestSource source) noexcept
-  {
-    if (!_rootNode.NodeDocument().HasLivingRenderTree())
-    {
-      return nullptr;
-    }
-
-    auto node = NodeFromPoint(LayoutPoint(PointD(clientX, clientY)), nullptr, source);
-    if (!node)
-    {
-      return nullptr;
-    }
-
-    node = RetargetToScope(*node, _rootNode);
-    while (node && !Is<Element>(*node))
-    {
-      node = ShareRefPtr(node->ParentInComposedTree());
-      if (!node)
-      {
-        break;
-      }
-      node = RetargetToScope(*node, _rootNode);
-    }
-
-    return DynamicDowncast<Element>(krys::move(node));
-  }
-
-  List<RefPtr<Element>> DocumentOrShadowRoot::ElementsFromPoint(double clientX, double clientY,
-                                                                HitTestSource source) noexcept
-  {
-    List<RefPtr<Element>> elements;
-
-    Ref document = ShareRef(_rootNode.NodeDocument());
-    if (!document->HasLivingRenderTree())
-    {
-      return elements;
-    }
-
-    auto absolutePoint = AbsolutePointIfNotClipped(*document, LayoutPoint(PointD(clientX, clientY)));
-    if (!absolutePoint)
-    {
-      return elements;
-    }
-
-    constexpr static EnumSet<HitTestRequest::Type> hitTypes {
-      HitTestRequest::Type::ReadOnly, HitTestRequest::Type::Active,
-      HitTestRequest::Type::DisallowUserAgentShadowContent, HitTestRequest::Type::CollectMultipleElements,
-      HitTestRequest::Type::IncludeAllElementsUnderPoint};
-
-    HitTestResult result {absolutePoint.value()};
-    document->HitTest(HitTestRequest(source, hitTypes), result);
-
-    RefPtr<Node> lastNode;
-    auto &nodeSet = result.ListBasedTestResult();
-    elements.reserve(nodeSet.size());
-    for (auto &listBasedNode : nodeSet)
-    {
-      RefPtr<Node> node = RetargetToScope(*listBasedNode, _rootNode);
-      while (node && !Is<Element>(*node))
-      {
-        node = ShareRefPtr(node->ParentInComposedTree());
-        if (!node)
-        {
-          break;
-        }
-        node = RetargetToScope(*node, _rootNode);
-      }
-
-      if (!node)
-      {
-        continue;
-      }
-
-      if (auto *pseudoElement = DynamicDowncast<PseudoElement>(*node))
-      {
-        node = ShareRefPtr(pseudoElement->HostElement());
-      }
-
-      // Prune duplicate entries. A pseudo ::before content above its parent
-      // node should only result in one entry.
-      if (node == lastNode)
-      {
-        continue;
-      }
-
-      elements.push_back(DynamicDowncast<Element>(node));
-      lastNode = node;
-    }
-
-    if (auto *rootDocument = DynamicDowncast<Document>(_rootNode))
-    {
-      if (RefPtr rootElement = rootDocument->DocumentElement())
-      {
-        if (elements.empty() || elements.back() != rootElement)
-        {
-          elements.push_back(rootElement);
-        }
-      }
-    }
-
-    return elements;
   }
 }

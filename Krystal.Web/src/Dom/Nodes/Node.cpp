@@ -52,6 +52,24 @@ namespace krys::web
     }
   }
 
+  void Node::SetNodeDocument(Document &document) noexcept
+  {
+    krys_debug_assert(!IsDocumentNode());
+    if (_nodeDocument == &document)
+    {
+      return;
+    }
+    // The old document counts them.
+    InvalidateLiveCollectionCaches();
+    // The new document is counted first: dropping the old one's count may delete it.
+    document.IncrementReferencingNodeCount();
+    std::exchange(_nodeDocument, &document)->DecrementReferencingNodeCount();
+    for (const auto &listener : EventListeners())
+    {
+      document.AddListenerTypeIfNeeded(listener->Type());
+    }
+  }
+
   Node::~Node() noexcept
   {
     // willBeDeletedFrom: the document's accessibility cache lets go of the node's object. (A document's own
@@ -71,144 +89,6 @@ namespace krys::web
     if (!IsDocumentNode())
     {
       _nodeDocument->DecrementReferencingNodeCount();
-    }
-  }
-
-  void Node::InvalidateLiveCollectionCaches() noexcept
-  {
-    if (_nodeRareData)
-    {
-      _nodeRareData->InvalidateLiveCollectionCaches();
-    }
-  }
-
-  void Node::InvalidateLiveCollectionCachesInAncestors() noexcept
-  {
-    if (auto &document = NodeDocument(); document.HasLiveCollectionCaches())
-    {
-      for (auto *node = this; node; node = node->ParentNode())
-      {
-        node->InvalidateLiveCollectionCaches();
-      }
-      document.InvalidateOwnerTreeLiveCollectionCaches();
-    }
-  }
-
-  void Node::InvalidateLiveCollectionCachesForChildChange(const Node &child) noexcept
-  {
-    if (Is<Element>(child))
-    {
-      InvalidateLiveCollectionCachesInAncestors();
-    }
-    else if (_nodeRareData)
-    {
-      _nodeRareData->InvalidateChildNodeListCache();
-    }
-  }
-
-  void Node::InvalidateLiveCollectionCachesForAttribute(DOMStringView localName) noexcept
-  {
-    if (auto &document = NodeDocument(); document.HasLiveCollectionCachesForAttribute(localName))
-    {
-      for (auto *node = this; node; node = node->ParentNode())
-      {
-        if (node->_nodeRareData)
-        {
-          node->_nodeRareData->InvalidateLiveCollectionCachesForAttribute(localName);
-        }
-      }
-      document.InvalidateOwnerTreeLiveCollectionCachesForAttribute(localName);
-    }
-  }
-
-  void Node::SetNodeDocument(Document &document) noexcept
-  {
-    krys_debug_assert(!IsDocumentNode());
-    if (_nodeDocument == &document)
-    {
-      return;
-    }
-    // The old document counts them.
-    InvalidateLiveCollectionCaches();
-    // The new document is counted first: dropping the old one's count may delete it.
-    document.IncrementReferencingNodeCount();
-    std::exchange(_nodeDocument, &document)->DecrementReferencingNodeCount();
-    for (const auto &listener : EventListeners())
-    {
-      document.AddListenerTypeIfNeeded(listener->Type());
-    }
-  }
-
-  void Node::DidAddEventListener(const EventListener &listener) noexcept
-  {
-    EventTarget::DidAddEventListener(listener);
-    NodeDocument().AddListenerTypeIfNeeded(listener.Type());
-  }
-
-  DocumentOrShadowRoot &Node::TreeScope() const noexcept
-  {
-    if (_containingShadowRoot)
-    {
-      return *_containingShadowRoot;
-    }
-    return NodeDocument();
-  }
-
-  DocumentOrShadowRoot &Node::TreeScopeForSVGReferences() const noexcept
-  {
-    if (auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(*this);
-        shadowRoot && shadowRoot->Mode() == dom::ShadowRootMode::UserAgent)
-    {
-      if (auto *host = DynamicDowncast<SVGElement>(shadowRoot->Host()); host && Is<SVGUseElement>(*host))
-      {
-        return host->TreeScope();
-      }
-    }
-    return TreeScope();
-  }
-
-  web::RenderBox *Node::GetRenderBox() const noexcept
-  {
-    return DynamicDowncast<web::RenderBox>(_renderer);
-  }
-
-  bool Node::IsInUserAgentShadowTree() const noexcept
-  {
-    if (!IsInShadowTree())
-    {
-      return false;
-    }
-    auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(*this);
-    return shadowRoot && shadowRoot->Mode() == dom::ShadowRootMode::UserAgent;
-  }
-
-  text::TextDirection Node::EffectiveTextDirection() const noexcept
-  {
-    if (UsesEffectiveTextDirection())
-    {
-      return _nodeFlags.contains(dom::NodeFlag::EffectiveTextDirectionIsRTL) ? text::TextDirection::RTL
-                                                                             : text::TextDirection::LTR;
-    }
-
-    // The document element's directionality, if it's an HTML element that keeps one.
-    auto documentElement = NodeDocument().DocumentElement();
-    if (documentElement && documentElement.get() != this && documentElement->IsHTMLElement()
-        && documentElement->UsesEffectiveTextDirection())
-    {
-      return documentElement->EffectiveTextDirection();
-    }
-    return text::TextDirection::LTR;
-  }
-
-  void Node::SetEffectiveTextDirection(text::TextDirection direction) noexcept
-  {
-    if (direction == text::TextDirection::RTL)
-    {
-      _nodeFlags.Add(dom::NodeFlag::EffectiveTextDirectionIsRTL);
-    }
-    else
-    {
-      _nodeFlags.Remove(dom::NodeFlag::EffectiveTextDirectionIsRTL);
     }
   }
 
@@ -247,30 +127,6 @@ namespace krys::web
   Ref<NodeList> Node::ChildNodes() noexcept
   {
     return EnsureNodeRareData().ChildNodes(*this);
-  }
-
-  bool Node::HasEverPaintedImages() const noexcept
-  {
-    return _nodeRareData && _nodeRareData->HasEverPaintedImages();
-  }
-
-  void Node::SetHasEverPaintedImages(bool hasEverPaintedImages) noexcept
-  {
-    if (!hasEverPaintedImages && !_nodeRareData)
-    {
-      return;
-    }
-    EnsureNodeRareData().SetHasEverPaintedImages(hasEverPaintedImages);
-  }
-
-  dom::NodeRareData &Node::EnsureNodeRareData() noexcept
-  {
-    if (_nodeRareData == nullptr)
-    {
-      _nodeRareData = IsElementNode() ? UniquePtr<dom::NodeRareData> {CreateUnique<dom::ElementRareData>()}
-                                      : CreateUnique<dom::NodeRareData>();
-    }
-    return *_nodeRareData;
   }
 
   Node *Node::FirstChild() const noexcept
@@ -614,6 +470,17 @@ namespace krys::web
     return Exception {ExceptionCode::HierarchyRequestError};
   }
 
+  ExceptionOr<Node &> Node::AppendChild(Node &newChild) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    if (auto *containerNode = DynamicDowncast<ContainerNode>(*this))
+    {
+      return dom::MutationAlgorithms::Append(newChild, *containerNode);
+    }
+
+    return Exception {ExceptionCode::HierarchyRequestError};
+  }
+
   ExceptionOr<Node &> Node::ReplaceChild(Node &newChild, Node &oldChild) noexcept
   {
     html::CEReactionsScope ceReactions;
@@ -636,20 +503,44 @@ namespace krys::web
     return Exception {ExceptionCode::NotFoundError};
   }
 
-  ExceptionOr<Node &> Node::AppendChild(Node &newChild) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    if (auto *containerNode = DynamicDowncast<ContainerNode>(*this))
-    {
-      return dom::MutationAlgorithms::Append(newChild, *containerNode);
-    }
-
-    return Exception {ExceptionCode::HierarchyRequestError};
-  }
-
 #pragma endregion
 
 #pragma region Style
+
+  text::TextDirection Node::EffectiveTextDirection() const noexcept
+  {
+    if (UsesEffectiveTextDirection())
+    {
+      return _nodeFlags.contains(dom::NodeFlag::EffectiveTextDirectionIsRTL) ? text::TextDirection::RTL
+                                                                             : text::TextDirection::LTR;
+    }
+
+    // The document element's directionality, if it's an HTML element that keeps one.
+    auto documentElement = NodeDocument().DocumentElement();
+    if (documentElement && documentElement.get() != this && documentElement->IsHTMLElement()
+        && documentElement->UsesEffectiveTextDirection())
+    {
+      return documentElement->EffectiveTextDirection();
+    }
+    return text::TextDirection::LTR;
+  }
+
+  void Node::SetEffectiveTextDirection(text::TextDirection direction) noexcept
+  {
+    if (direction == text::TextDirection::RTL)
+    {
+      _nodeFlags.Add(dom::NodeFlag::EffectiveTextDirectionIsRTL);
+    }
+    else
+    {
+      _nodeFlags.Remove(dom::NodeFlag::EffectiveTextDirectionIsRTL);
+    }
+  }
+
+  web::RenderBox *Node::GetRenderBox() const noexcept
+  {
+    return DynamicDowncast<web::RenderBox>(_renderer);
+  }
 
   const RenderStyle *Node::GetRenderStyle() const noexcept
   {
@@ -723,6 +614,8 @@ namespace krys::web
     return false;
   }
 
+#pragma endregion
+
 #pragma region Editing
 
   bool Node::IsContentEditable() const noexcept
@@ -735,6 +628,12 @@ namespace krys::web
   {
     return ComputeEditability(UserSelectAllTreatment::NotEditable, ShouldUpdateStyle::Update)
            == Editability::CanEditRichly;
+  }
+
+  Node::Editability Node::ComputeEditability(UserSelectAllTreatment treatment,
+                                             ShouldUpdateStyle shouldUpdateStyle) const noexcept
+  {
+    return ComputeEditabilityWithStyle(nullptr, treatment, shouldUpdateStyle);
   }
 
   namespace
@@ -816,12 +715,6 @@ namespace krys::web
     return ComputeEditabilityFromComputedStyle(*style, treatment);
   }
 
-  Node::Editability Node::ComputeEditability(UserSelectAllTreatment treatment,
-                                             ShouldUpdateStyle shouldUpdateStyle) const noexcept
-  {
-    return ComputeEditabilityWithStyle(nullptr, treatment, shouldUpdateStyle);
-  }
-
   bool Node::IsRootEditableElement() const noexcept
   {
     return HasEditableStyle() && IsElementNode()
@@ -845,6 +738,27 @@ namespace krys::web
       }
     }
     return result;
+  }
+
+  bool Node::CanStartSelection() const noexcept
+  {
+    if (HasEditableStyle())
+    {
+      return true;
+    }
+
+    if (auto *renderer = Renderer())
+    {
+      const RenderStyle &style = renderer->Style();
+
+      // A selection can start in `user-select: none` content, but on a draggable element, dragging wins.
+      if (style.UserDrag() == UserDrag::Element && style.UsedUserSelect() == UserSelect::None)
+      {
+        return false;
+      }
+    }
+    auto *parent = dom::TreeTraversal::ParentOrShadowHostNode(*this);
+    return parent ? parent->CanStartSelection() : true;
   }
 
   void Node::DefaultEventHandler(Event &event) noexcept
@@ -885,28 +799,181 @@ namespace krys::web
     }
   }
 
-  bool Node::CanStartSelection() const noexcept
+#pragma endregion
+
+  EventTarget *Node::GetParent(Event &event) const noexcept
   {
-    if (HasEditableStyle())
+    (void)event;
+
+    if (dom::SlotAlgorithms::IsAssigned(*this))
     {
-      return true;
+      return dom::SlotAlgorithms::GetAssignedSlot(*this);
     }
 
-    if (auto *renderer = Renderer())
-    {
-      const RenderStyle &style = renderer->Style();
+    return ParentNode();
+  }
 
-      // A selection can start in `user-select: none` content, but on a draggable element, dragging wins.
-      if (style.UserDrag() == UserDrag::Element && style.UsedUserSelect() == UserSelect::None)
+  void Node::DidAddEventListener(const EventListener &listener) noexcept
+  {
+    EventTarget::DidAddEventListener(listener);
+    NodeDocument().AddListenerTypeIfNeeded(listener.Type());
+  }
+
+#pragma region Tree Scope
+
+  DocumentOrShadowRoot &Node::TreeScope() const noexcept
+  {
+    if (_containingShadowRoot)
+    {
+      return *_containingShadowRoot;
+    }
+    return NodeDocument();
+  }
+
+  DocumentOrShadowRoot &Node::TreeScopeForSVGReferences() const noexcept
+  {
+    if (auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(*this);
+        shadowRoot && shadowRoot->Mode() == dom::ShadowRootMode::UserAgent)
+    {
+      if (auto *host = DynamicDowncast<SVGElement>(shadowRoot->Host()); host && Is<SVGUseElement>(*host))
       {
-        return false;
+        return host->TreeScope();
       }
     }
-    auto *parent = dom::TreeTraversal::ParentOrShadowHostNode(*this);
-    return parent ? parent->CanStartSelection() : true;
+    return TreeScope();
+  }
+
+  bool Node::IsInUserAgentShadowTree() const noexcept
+  {
+    if (!IsInShadowTree())
+    {
+      return false;
+    }
+    auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(*this);
+    return shadowRoot && shadowRoot->Mode() == dom::ShadowRootMode::UserAgent;
   }
 
 #pragma endregion
+
+  void Node::InvalidateLiveCollectionCaches() noexcept
+  {
+    if (_nodeRareData)
+    {
+      _nodeRareData->InvalidateLiveCollectionCaches();
+    }
+  }
+
+  void Node::InvalidateLiveCollectionCachesInAncestors() noexcept
+  {
+    if (auto &document = NodeDocument(); document.HasLiveCollectionCaches())
+    {
+      for (auto *node = this; node; node = node->ParentNode())
+      {
+        node->InvalidateLiveCollectionCaches();
+      }
+      document.InvalidateOwnerTreeLiveCollectionCaches();
+    }
+  }
+
+  void Node::InvalidateLiveCollectionCachesForChildChange(const Node &child) noexcept
+  {
+    if (Is<Element>(child))
+    {
+      InvalidateLiveCollectionCachesInAncestors();
+    }
+    else if (_nodeRareData)
+    {
+      _nodeRareData->InvalidateChildNodeListCache();
+    }
+  }
+
+  void Node::InvalidateLiveCollectionCachesForAttribute(DOMStringView localName) noexcept
+  {
+    if (auto &document = NodeDocument(); document.HasLiveCollectionCachesForAttribute(localName))
+    {
+      for (auto *node = this; node; node = node->ParentNode())
+      {
+        if (node->_nodeRareData)
+        {
+          node->_nodeRareData->InvalidateLiveCollectionCachesForAttribute(localName);
+        }
+      }
+      document.InvalidateOwnerTreeLiveCollectionCachesForAttribute(localName);
+    }
+  }
+
+  bool Node::HasEverPaintedImages() const noexcept
+  {
+    return _nodeRareData && _nodeRareData->HasEverPaintedImages();
+  }
+
+  void Node::SetHasEverPaintedImages(bool hasEverPaintedImages) noexcept
+  {
+    if (!hasEverPaintedImages && !_nodeRareData)
+    {
+      return;
+    }
+    EnsureNodeRareData().SetHasEverPaintedImages(hasEverPaintedImages);
+  }
+
+  dom::NodeRareData &Node::EnsureNodeRareData() noexcept
+  {
+    if (_nodeRareData == nullptr)
+    {
+      _nodeRareData = IsElementNode() ? UniquePtr<dom::NodeRareData> {CreateUnique<dom::ElementRareData>()}
+                                      : CreateUnique<dom::NodeRareData>();
+    }
+    return *_nodeRareData;
+  }
+
+#pragma region Registered Observers
+
+  List<Ref<dom::RegisteredObserver>> &Node::RegisteredObservers() noexcept
+  {
+    return EnsureNodeRareData().RegisteredObservers();
+  }
+
+  List<Ref<dom::TransientRegisteredObserver>> &Node::TransientRegisteredObservers() noexcept
+  {
+    return EnsureNodeRareData().TransientRegisteredObservers();
+  }
+
+#pragma endregion
+
+#pragma region Style Invalidation
+
+  void Node::InvalidateStyle(style::Validity validity, style::InvalidationMode mode) noexcept
+  {
+    // FIXME: Every connected node is in a rendered document; documents without a browsing context are styled
+    // too.
+    if (!IsConnected())
+    {
+      return;
+    }
+
+    // The render tree update is applying style, and drops what it invalidates itself: anchored elements as an
+    // anchor's renderer restyles, and elements whose animations it cancels as it tears renderers down.
+    if (NodeDocument().InRenderTreeUpdate())
+    {
+      return;
+    }
+
+    if (validity != style::Validity::Valid)
+    {
+      _nodeFlags.Add(dom::NodeFlag::IsComputedStyleInvalid);
+    }
+
+    // An invalid node's ancestors are already marked, except for a node just inserted.
+    bool markAncestors =
+      StyleValidity() == style::Validity::Valid || mode == style::InvalidationMode::InsertedIntoAncestor;
+
+    AdjustStyleValidity(validity, mode);
+
+    if (markAncestors)
+    {
+      UpdateAncestorsForStyleRecalc();
+    }
+  }
 
   void Node::AdjustStyleValidity(style::Validity validity, style::InvalidationMode mode) noexcept
   {
@@ -972,62 +1039,7 @@ namespace krys::web
     }
   }
 
-  void Node::InvalidateStyle(style::Validity validity, style::InvalidationMode mode) noexcept
-  {
-    // FIXME: Every connected node is in a rendered document; documents without a browsing context are styled
-    // too.
-    if (!IsConnected())
-    {
-      return;
-    }
-
-    // The render tree update is applying style, and drops what it invalidates itself: anchored elements as an
-    // anchor's renderer restyles, and elements whose animations it cancels as it tears renderers down.
-    if (NodeDocument().InRenderTreeUpdate())
-    {
-      return;
-    }
-
-    if (validity != style::Validity::Valid)
-    {
-      _nodeFlags.Add(dom::NodeFlag::IsComputedStyleInvalid);
-    }
-
-    // An invalid node's ancestors are already marked, except for a node just inserted.
-    bool markAncestors =
-      StyleValidity() == style::Validity::Valid || mode == style::InvalidationMode::InsertedIntoAncestor;
-
-    AdjustStyleValidity(validity, mode);
-
-    if (markAncestors)
-    {
-      UpdateAncestorsForStyleRecalc();
-    }
-  }
-
 #pragma endregion
-
-  EventTarget *Node::GetParent(Event &event) const noexcept
-  {
-    (void)event;
-
-    if (dom::SlotAlgorithms::IsAssigned(*this))
-    {
-      return dom::SlotAlgorithms::GetAssignedSlot(*this);
-    }
-
-    return ParentNode();
-  }
-
-  List<Ref<dom::RegisteredObserver>> &Node::RegisteredObservers() noexcept
-  {
-    return EnsureNodeRareData().RegisteredObservers();
-  }
-
-  List<Ref<dom::TransientRegisteredObserver>> &Node::TransientRegisteredObservers() noexcept
-  {
-    return EnsureNodeRareData().TransientRegisteredObservers();
-  }
 
   template <>
   ContainerNode *dom::Parent<dom::TreeType::Tree>(const Node &node) noexcept

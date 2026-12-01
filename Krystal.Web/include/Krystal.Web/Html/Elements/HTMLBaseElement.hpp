@@ -5,7 +5,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/semantics.html#htmlbaseelement
+  /// @see https://html.spec.whatwg.org/multipage/semantics.html#the-base-element
   class HTMLBaseElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLBaseElement);

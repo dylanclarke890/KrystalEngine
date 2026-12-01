@@ -47,7 +47,7 @@ namespace krys::web::html
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/media.html#htmlmediaelement
+  /// @see https://html.spec.whatwg.org/multipage/media.html#media-elements
   class HTMLMediaElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLMediaElement);

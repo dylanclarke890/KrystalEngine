@@ -7,6 +7,8 @@
 
 namespace krys::web::dom::mixins
 {
+#pragma region NonDocumentTypeChildNode Mixin
+
   RefPtr<Element> NonDocumentTypeChildNode::PreviousElementSibling(CharacterData &node) noexcept
   {
     return ShareRefPtr(TreeTraversal::PreviousElementSibling(node));
@@ -46,4 +48,6 @@ namespace krys::web::dom::mixins
   {
     return ShareRefPtr(TreeTraversal::NextElementSibling(node));
   }
+
+#pragma endregion
 }

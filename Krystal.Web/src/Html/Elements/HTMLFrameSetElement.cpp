@@ -8,6 +8,8 @@ namespace krys::web
   {
   }
 
+#pragma region HTMLFrameSetElement
+
   DOMString HTMLFrameSetElement::Cols() const noexcept
   {
     return html::Reflect<DOMString>(*this, u8"cols").value_or(u8"");
@@ -27,6 +29,8 @@ namespace krys::web
   {
     html::Reflect<DOMString>(*this, u8"rows", krys::move(value));
   }
+
+#pragma endregion
 
   bool
     HTMLFrameSetElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,

@@ -34,6 +34,8 @@ namespace krys::web::dom::mixins
     }
   }
 
+#pragma region ChildNode Mixin
+
   ExceptionOr<void> ChildNode::Before(Node &childNode, const List<NodeOrString> &nodes) noexcept
   {
     // 1. Let parent be this's parent.
@@ -159,4 +161,6 @@ namespace krys::web::dom::mixins
     // 2. Remove this.
     return MutationAlgorithms::Remove(node, SuppressObservers::No);
   }
+
+#pragma endregion
 }

@@ -41,282 +41,7 @@ namespace krys::web
     _eventTargetFlags.Add(dom::EventTargetFlag::HasActivationBehavior);
   }
 
-  RenderPtr<RenderElement> HTMLButtonElement::CreateElementRenderer(RenderStyle &&style) noexcept
-  {
-    // A flex or grid button lays its contents out as such; otherwise it's a button box.
-    // https://html.spec.whatwg.org/multipage/rendering.html#button-layout
-    if (style.IsDisplayFlexibleOrGridFormattingContextBox())
-    {
-      return HTMLFormControlElement::CreateElementRenderer(krys::move(style));
-    }
-    return CreateRenderer<RenderButton>(*this, krys::move(style));
-  }
-
-  DOMString HTMLButtonElement::FormControlType() const noexcept
-  {
-    switch (_type)
-    {
-      case ButtonType::Submit: return u8"submit";
-      case ButtonType::Button: return u8"button";
-      case ButtonType::Reset:  return u8"reset";
-    }
-    krys_unreachable();
-  }
-
-  void HTMLButtonElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                             Maybe<DOMStringView> value,
-                                             const DOMStringAtom &namespaceURI) noexcept
-  {
-    HTMLFormControlElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI != null)
-    {
-      return;
-    }
-    if (localName == u8"type")
-    {
-      ComputeType(value.value_or(DOMStringView()));
-    }
-    else if (localName == u8"command" || localName == u8"commandfor")
-    {
-      ComputeType(GetAttribute(u8"type").value_or(DOMString()));
-    }
-  }
-
-  // https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element:activation-behaviour
-  void HTMLButtonElement::ActivationBehavior(Event &event) noexcept
-  {
-    // 1. If element is disabled, then return.
-    if (IsDisabledFormControl())
-    {
-      return;
-    }
-
-    // 2. If element's node document is not fully active, then return.
-    if (!NodeDocument().IsFullyActive())
-    {
-      return;
-    }
-
-    // 3. If element has a form owner:
-    if (Form())
-    {
-      // Update layout before processing form actions in case the style changes the form or button
-      // relationships.
-      (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets();
-      if (RefPtr<HTMLFormElement> currentForm = ShareRefPtr(Form()))
-      {
-        // 3a. If element is a submit button, then submit element's form owner from element with
-        //     userInvolvement set to event's user navigation involvement, and return.
-        if (_type == ButtonType::Submit)
-        {
-          currentForm->SubmitIfPossible(&event, this);
-        }
-        // 3b. If element's type attribute is in the Reset Button state, then reset element's form owner, and
-        //     return.
-        if (_type == ButtonType::Reset)
-        {
-          currentForm->Reset();
-        }
-      }
-      if (_type == ButtonType::Submit || _type == ButtonType::Reset)
-      {
-        event.SetDefaultHandled();
-        return;
-      }
-
-      // 3c. If element's type attribute is in the Auto state, then return.
-      if (_type == ButtonType::Button
-          && !text::IsASCIICaselessEqual(DOMStringView(GetAttribute(u8"type").value_or(DOMString())),
-                                         u8"button"))
-      {
-        return;
-      }
-    }
-
-    // 4. Let target be the result of running element's get the commandfor-associated element.
-    // 5. If target is not null:
-    if (CommandForElement())
-    {
-      HandleCommand();
-      return;
-    }
-
-    // 6. Otherwise, run the popover target attribute activation behavior given element and event's target.
-    HandlePopoverTargetAction(event.Target().get());
-  }
-
-  void HTMLButtonElement::DefaultEventHandler(Event &event) noexcept
-  {
-    if (auto *keyboardEvent = DynamicDowncast<KeyboardEvent>(event))
-    {
-      if (keyboardEvent->Type() == event_names::KeyDown && keyboardEvent->Key() == u8" ")
-      {
-        SetActive(true);
-        // No SetDefaultHandled(): a keypress follows.
-        return;
-      }
-      if (keyboardEvent->Type() == event_names::KeyPress)
-      {
-        switch (keyboardEvent->CharCode())
-        {
-          case '\r':
-            (void)DispatchSimulatedClick(keyboardEvent);
-            keyboardEvent->SetDefaultHandled();
-            return;
-          case ' ':
-            // The space bar's keypress doesn't scroll the page: the keyup activates the button.
-            keyboardEvent->SetDefaultHandled();
-            return;
-          default: break;
-        }
-      }
-      if (keyboardEvent->Type() == event_names::KeyUp && keyboardEvent->Key() == u8" ")
-      {
-        if (Active())
-        {
-          (void)DispatchSimulatedClick(keyboardEvent);
-        }
-        keyboardEvent->SetDefaultHandled();
-        return;
-      }
-    }
-
-    HTMLFormControlElement::DefaultEventHandler(event);
-  }
-
-  bool HTMLButtonElement::IsSuccessfulSubmitButton() const noexcept
-  {
-    // Any submit button, named or not, can submit its form (only a named one adds an entry).
-    return _type == ButtonType::Submit;
-  }
-
-  bool HTMLButtonElement::MatchesDefaultPseudoClass() const noexcept
-  {
-    auto *form = Form();
-    return IsSuccessfulSubmitButton() && form && form->DefaultButton() == this;
-  }
-
-  bool HTMLButtonElement::IsActivatedSubmit() const noexcept
-  {
-    return _isActivatedSubmit;
-  }
-
-  void HTMLButtonElement::SetActivatedSubmit(bool flag) noexcept
-  {
-    _isActivatedSubmit = flag;
-  }
-
-  bool HTMLButtonElement::AppendFormData(html::DOMFormData &formData) noexcept
-  {
-    if (_type != ButtonType::Submit || Name().empty() || !_isActivatedSubmit)
-    {
-      return false;
-    }
-    formData.Append(Name(), Value());
-    return true;
-  }
-
-  bool HTMLButtonElement::ComputeWillValidate() const noexcept
-  {
-    return _type == ButtonType::Submit && HTMLFormControlElement::ComputeWillValidate();
-  }
-
-  bool HTMLButtonElement::IsSubmitButton() const noexcept
-  {
-    return _type == ButtonType::Submit;
-  }
-
-  void HTMLButtonElement::OnInsert() noexcept
-  {
-    HTMLFormControlElement::OnInsert();
-    UpdateTypeForParent();
-  }
-
-  void HTMLButtonElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
-  {
-    HTMLFormControlElement::OnRemove(isSubtreeRoot, oldAncestor);
-    UpdateTypeForParent();
-  }
-
-  void HTMLButtonElement::OnMove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
-  {
-    HTMLFormControlElement::OnMove(isSubtreeRoot, oldAncestor);
-    UpdateTypeForParent();
-  }
-
-  void HTMLButtonElement::UpdateTypeForParent() noexcept
-  {
-    ComputeType(GetAttribute(u8"type").value_or(DOMString()));
-  }
-
-  // https://html.spec.whatwg.org/multipage/forms.html#concept-submit-button
-  void HTMLButtonElement::ComputeType(DOMStringView typeAttributeValue) noexcept
-  {
-    auto oldType = _type;
-    // NOLINTBEGIN(bugprone-branch-clone): the keywords' states, then the missing and invalid value defaults.
-    if (text::IsASCIICaselessEqual(typeAttributeValue, u8"reset"))
-    {
-      _type = ButtonType::Reset;
-    }
-    else if (text::IsASCIICaselessEqual(typeAttributeValue, u8"button"))
-    {
-      _type = ButtonType::Button;
-    }
-    else if (text::IsASCIICaselessEqual(typeAttributeValue, u8"submit"))
-    {
-      _type = ButtonType::Submit;
-    }
-    else if (HasAttribute(u8"command") || HasAttribute(u8"commandfor") || Is<HTMLSelectElement>(ParentNode()))
-    {
-      _type = ButtonType::Button;
-    }
-    else
-    {
-      _type = ButtonType::Submit;
-    }
-    // NOLINTEND(bugprone-branch-clone)
-
-    if (oldType != _type)
-    {
-      UpdateWillValidateAndValidity();
-      if (auto *currentForm = Form();
-          currentForm && (oldType == ButtonType::Submit || _type == ButtonType::Submit))
-      {
-        currentForm->ResetDefaultButton();
-      }
-    }
-  }
-
-  RefPtr<web::Element> HTMLButtonElement::CommandForElement() const noexcept
-  {
-    return ResolvedElementForAttribute(u8"commandfor");
-  }
-
-  // https://html.spec.whatwg.org/multipage/form-elements.html#attr-button-command
-  dom::CommandType HTMLButtonElement::GetCommandType() const noexcept
-  {
-    auto action = GetAttribute(u8"command");
-    if (!action || action->empty())
-    {
-      return dom::CommandType::Invalid;
-    }
-
-    for (const auto &[keyword, type] : CommandKeywords)
-    {
-      if (text::IsASCIICaselessEqual(DOMStringView(*action), DOMStringView(keyword)))
-      {
-        return type;
-      }
-    }
-
-    // A custom command keyword is a string that starts with "--".
-    if (action->starts_with(u8"--"))
-    {
-      return dom::CommandType::Custom;
-    }
-
-    return dom::CommandType::Invalid;
-  }
+#pragma region HTMLButtonElement
 
   void HTMLButtonElement::HandleCommand() noexcept
   {
@@ -385,8 +110,6 @@ namespace krys::web
     (void)invokee->HandleCommandInternal(*this, command);
   }
 
-#pragma region HTMLButtonElement
-
   // https://html.spec.whatwg.org/multipage/form-elements.html#dom-button-command
   DOMString HTMLButtonElement::Command() const noexcept
   {
@@ -427,6 +150,54 @@ namespace krys::web
   {
     html::CEReactionsScope ceReactions;
     SetElementAttribute(u8"commandfor", element);
+  }
+
+  void HTMLButtonElement::UpdateTypeForParent() noexcept
+  {
+    ComputeType(GetAttribute(u8"type").value_or(DOMString()));
+  }
+
+  // https://html.spec.whatwg.org/multipage/forms.html#concept-submit-button
+  void HTMLButtonElement::ComputeType(DOMStringView typeAttributeValue) noexcept
+  {
+    auto oldType = _type;
+    // NOLINTBEGIN(bugprone-branch-clone): the keywords' states, then the missing and invalid value defaults.
+    if (text::IsASCIICaselessEqual(typeAttributeValue, u8"reset"))
+    {
+      _type = ButtonType::Reset;
+    }
+    else if (text::IsASCIICaselessEqual(typeAttributeValue, u8"button"))
+    {
+      _type = ButtonType::Button;
+    }
+    else if (text::IsASCIICaselessEqual(typeAttributeValue, u8"submit"))
+    {
+      _type = ButtonType::Submit;
+    }
+    else if (HasAttribute(u8"command") || HasAttribute(u8"commandfor") || Is<HTMLSelectElement>(ParentNode()))
+    {
+      _type = ButtonType::Button;
+    }
+    else
+    {
+      _type = ButtonType::Submit;
+    }
+    // NOLINTEND(bugprone-branch-clone)
+
+    if (oldType != _type)
+    {
+      UpdateWillValidateAndValidity();
+      if (auto *currentForm = Form();
+          currentForm && (oldType == ButtonType::Submit || _type == ButtonType::Submit))
+      {
+        currentForm->ResetDefaultButton();
+      }
+    }
+  }
+
+  RefPtr<web::Element> HTMLButtonElement::CommandForElement() const noexcept
+  {
+    return ResolvedElementForAttribute(u8"commandfor");
   }
 
   bool HTMLButtonElement::Disabled() const noexcept
@@ -536,4 +307,233 @@ namespace krys::web
   }
 
 #pragma endregion
+
+  RenderPtr<RenderElement> HTMLButtonElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  {
+    // A flex or grid button lays its contents out as such; otherwise it's a button box.
+    // https://html.spec.whatwg.org/multipage/rendering.html#button-layout
+    if (style.IsDisplayFlexibleOrGridFormattingContextBox())
+    {
+      return HTMLFormControlElement::CreateElementRenderer(krys::move(style));
+    }
+    return CreateRenderer<RenderButton>(*this, krys::move(style));
+  }
+
+  DOMString HTMLButtonElement::FormControlType() const noexcept
+  {
+    switch (_type)
+    {
+      case ButtonType::Submit: return u8"submit";
+      case ButtonType::Button: return u8"button";
+      case ButtonType::Reset:  return u8"reset";
+    }
+    krys_unreachable();
+  }
+
+  bool HTMLButtonElement::IsSuccessfulSubmitButton() const noexcept
+  {
+    // Any submit button, named or not, can submit its form (only a named one adds an entry).
+    return _type == ButtonType::Submit;
+  }
+
+  bool HTMLButtonElement::MatchesDefaultPseudoClass() const noexcept
+  {
+    auto *form = Form();
+    return IsSuccessfulSubmitButton() && form && form->DefaultButton() == this;
+  }
+
+  bool HTMLButtonElement::IsActivatedSubmit() const noexcept
+  {
+    return _isActivatedSubmit;
+  }
+
+  void HTMLButtonElement::SetActivatedSubmit(bool flag) noexcept
+  {
+    _isActivatedSubmit = flag;
+  }
+
+  bool HTMLButtonElement::IsSubmitButton() const noexcept
+  {
+    return _type == ButtonType::Submit;
+  }
+
+  // https://html.spec.whatwg.org/multipage/form-elements.html#attr-button-command
+  dom::CommandType HTMLButtonElement::GetCommandType() const noexcept
+  {
+    auto action = GetAttribute(u8"command");
+    if (!action || action->empty())
+    {
+      return dom::CommandType::Invalid;
+    }
+
+    for (const auto &[keyword, type] : CommandKeywords)
+    {
+      if (text::IsASCIICaselessEqual(DOMStringView(*action), DOMStringView(keyword)))
+      {
+        return type;
+      }
+    }
+
+    // A custom command keyword is a string that starts with "--".
+    if (action->starts_with(u8"--"))
+    {
+      return dom::CommandType::Custom;
+    }
+
+    return dom::CommandType::Invalid;
+  }
+
+  bool HTMLButtonElement::AppendFormData(html::DOMFormData &formData) noexcept
+  {
+    if (_type != ButtonType::Submit || Name().empty() || !_isActivatedSubmit)
+    {
+      return false;
+    }
+    formData.Append(Name(), Value());
+    return true;
+  }
+
+  // https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element:activation-behaviour
+  void HTMLButtonElement::ActivationBehavior(Event &event) noexcept
+  {
+    // 1. If element is disabled, then return.
+    if (IsDisabledFormControl())
+    {
+      return;
+    }
+
+    // 2. If element's node document is not fully active, then return.
+    if (!NodeDocument().IsFullyActive())
+    {
+      return;
+    }
+
+    // 3. If element has a form owner:
+    if (Form())
+    {
+      // Update layout before processing form actions in case the style changes the form or button
+      // relationships.
+      (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets();
+      if (RefPtr<HTMLFormElement> currentForm = ShareRefPtr(Form()))
+      {
+        // 3a. If element is a submit button, then submit element's form owner from element with
+        //     userInvolvement set to event's user navigation involvement, and return.
+        if (_type == ButtonType::Submit)
+        {
+          currentForm->SubmitIfPossible(&event, this);
+        }
+        // 3b. If element's type attribute is in the Reset Button state, then reset element's form owner, and
+        //     return.
+        if (_type == ButtonType::Reset)
+        {
+          currentForm->Reset();
+        }
+      }
+      if (_type == ButtonType::Submit || _type == ButtonType::Reset)
+      {
+        event.SetDefaultHandled();
+        return;
+      }
+
+      // 3c. If element's type attribute is in the Auto state, then return.
+      if (_type == ButtonType::Button
+          && !text::IsASCIICaselessEqual(DOMStringView(GetAttribute(u8"type").value_or(DOMString())),
+                                         u8"button"))
+      {
+        return;
+      }
+    }
+
+    // 4. Let target be the result of running element's get the commandfor-associated element.
+    // 5. If target is not null:
+    if (CommandForElement())
+    {
+      HandleCommand();
+      return;
+    }
+
+    // 6. Otherwise, run the popover target attribute activation behavior given element and event's target.
+    HandlePopoverTargetAction(event.Target().get());
+  }
+
+  void HTMLButtonElement::DefaultEventHandler(Event &event) noexcept
+  {
+    if (auto *keyboardEvent = DynamicDowncast<KeyboardEvent>(event))
+    {
+      if (keyboardEvent->Type() == event_names::KeyDown && keyboardEvent->Key() == u8" ")
+      {
+        SetActive(true);
+        // No SetDefaultHandled(): a keypress follows.
+        return;
+      }
+      if (keyboardEvent->Type() == event_names::KeyPress)
+      {
+        switch (keyboardEvent->CharCode())
+        {
+          case '\r':
+            (void)DispatchSimulatedClick(keyboardEvent);
+            keyboardEvent->SetDefaultHandled();
+            return;
+          case ' ':
+            // The space bar's keypress doesn't scroll the page: the keyup activates the button.
+            keyboardEvent->SetDefaultHandled();
+            return;
+          default: break;
+        }
+      }
+      if (keyboardEvent->Type() == event_names::KeyUp && keyboardEvent->Key() == u8" ")
+      {
+        if (Active())
+        {
+          (void)DispatchSimulatedClick(keyboardEvent);
+        }
+        keyboardEvent->SetDefaultHandled();
+        return;
+      }
+    }
+
+    HTMLFormControlElement::DefaultEventHandler(event);
+  }
+
+  bool HTMLButtonElement::ComputeWillValidate() const noexcept
+  {
+    return _type == ButtonType::Submit && HTMLFormControlElement::ComputeWillValidate();
+  }
+
+  void HTMLButtonElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                             Maybe<DOMStringView> value,
+                                             const DOMStringAtom &namespaceURI) noexcept
+  {
+    HTMLFormControlElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI != null)
+    {
+      return;
+    }
+    if (localName == u8"type")
+    {
+      ComputeType(value.value_or(DOMStringView()));
+    }
+    else if (localName == u8"command" || localName == u8"commandfor")
+    {
+      ComputeType(GetAttribute(u8"type").value_or(DOMString()));
+    }
+  }
+
+  void HTMLButtonElement::OnInsert() noexcept
+  {
+    HTMLFormControlElement::OnInsert();
+    UpdateTypeForParent();
+  }
+
+  void HTMLButtonElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
+  {
+    HTMLFormControlElement::OnRemove(isSubtreeRoot, oldAncestor);
+    UpdateTypeForParent();
+  }
+
+  void HTMLButtonElement::OnMove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
+  {
+    HTMLFormControlElement::OnMove(isSubtreeRoot, oldAncestor);
+    UpdateTypeForParent();
+  }
 }

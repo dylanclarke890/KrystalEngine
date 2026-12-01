@@ -12,46 +12,7 @@
 
 namespace krys::web::dom::mixins
 {
-  ExceptionOr<Ref<Node>> ParentNode::ConvertNodesIntoNode(const List<NodeOrString> &nodes,
-                                                          Document &document) noexcept
-  {
-    // 1. Replace each string in nodes with the result of creating a text node given document and the string.
-    SmallNodeList nodeList;
-    for (auto &nodeOrString : nodes)
-    {
-      if (std::holds_alternative<DOMString>(nodeOrString))
-      {
-        DOMString copy = std::get<DOMString>(nodeOrString);
-        nodeList.emplace_back(document.CreateTextNode(krys::move(copy)));
-      }
-      else
-      {
-        nodeList.push_back(std::get<Ref<Node>>(nodeOrString));
-      }
-    }
-
-    // 2. If nodes's size is 1, then return nodes[0].
-    if (nodeList.size() == 1uz)
-    {
-      return nodeList[0];
-    }
-
-    // 3. Let fragment be the result of creating a document fragment given document.
-    Ref<Node> fragment = CreateRef<DocumentFragment>(document);
-
-    // 4. For each node of nodes: append node to fragment.
-    for (auto &node : nodeList)
-    {
-      if (auto result = MutationAlgorithms::Append(*node, Downcast<ContainerNode>(*fragment));
-          result.HasException())
-      {
-        return result.ReleaseException();
-      }
-    }
-
-    // 5. Return fragment.
-    return fragment;
-  }
+#pragma region ParentNode Mixin
 
   RefPtr<Element> ParentNode::FirstElementChild(ContainerNode &node) noexcept
   {
@@ -174,5 +135,48 @@ namespace krys::web::dom::mixins
       return query.ReleaseException();
     }
     return query.Value().QueryAll(parent);
+  }
+
+#pragma endregion
+
+  ExceptionOr<Ref<Node>> ParentNode::ConvertNodesIntoNode(const List<NodeOrString> &nodes,
+                                                          Document &document) noexcept
+  {
+    // 1. Replace each string in nodes with the result of creating a text node given document and the string.
+    SmallNodeList nodeList;
+    for (auto &nodeOrString : nodes)
+    {
+      if (std::holds_alternative<DOMString>(nodeOrString))
+      {
+        DOMString copy = std::get<DOMString>(nodeOrString);
+        nodeList.emplace_back(document.CreateTextNode(krys::move(copy)));
+      }
+      else
+      {
+        nodeList.push_back(std::get<Ref<Node>>(nodeOrString));
+      }
+    }
+
+    // 2. If nodes's size is 1, then return nodes[0].
+    if (nodeList.size() == 1uz)
+    {
+      return nodeList[0];
+    }
+
+    // 3. Let fragment be the result of creating a document fragment given document.
+    Ref<Node> fragment = CreateRef<DocumentFragment>(document);
+
+    // 4. For each node of nodes: append node to fragment.
+    for (auto &node : nodeList)
+    {
+      if (auto result = MutationAlgorithms::Append(*node, Downcast<ContainerNode>(*fragment));
+          result.HasException())
+      {
+        return result.ReleaseException();
+      }
+    }
+
+    // 5. Return fragment.
+    return fragment;
   }
 }

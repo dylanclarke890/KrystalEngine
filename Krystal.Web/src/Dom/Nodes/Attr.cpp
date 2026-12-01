@@ -14,6 +14,8 @@ namespace krys::web
     // 3. Return attribute.
   }
 
+#pragma region Attr
+
   const DOMString &Attr::Value() const noexcept
   {
     if (auto *element = _ownerElement.get())
@@ -24,16 +26,20 @@ namespace krys::web
     return _value;
   }
 
-  Element *Attr::OwnerElement() const noexcept
-  {
-    return _ownerElement.get();
-  }
-
   void Attr::Value(DOMString value) noexcept
   {
     html::CEReactionsScope ceReactions;
     SetExistingAttributeValue(*this, krys::move(value));
   }
+
+  Element *Attr::OwnerElement() const noexcept
+  {
+    return _ownerElement.get();
+  }
+
+#pragma endregion
+
+#pragma region Node
 
   ExceptionOr<void> Attr::NodeValue(DOMString value) noexcept
   {
@@ -48,6 +54,8 @@ namespace krys::web
     SetExistingAttributeValue(*this, krys::move(value));
     return {};
   }
+
+#pragma endregion
 
   void Attr::SetExistingAttributeValue(Attr &attribute, DOMString value) noexcept
   {

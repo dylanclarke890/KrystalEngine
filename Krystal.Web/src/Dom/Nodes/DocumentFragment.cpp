@@ -35,7 +35,21 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region ParentNode
+#pragma region NonElementParentNode Mixin
+
+  RefPtr<Element> DocumentFragment::GetElementById(DOMStringView elementId) noexcept
+  {
+    return dom::mixins::NonElementParentNode::GetElementById(*this, elementId);
+  }
+
+  RefPtr<const Element> DocumentFragment::GetElementById(DOMStringView elementId) const noexcept
+  {
+    return dom::mixins::NonElementParentNode::GetElementById(*this, elementId);
+  }
+
+#pragma endregion
+
+#pragma region ParentNode Mixin
 
   Ref<HTMLCollection> DocumentFragment::Children() noexcept
   {
@@ -99,20 +113,6 @@ namespace krys::web
   ExceptionOr<Ref<NodeList>> DocumentFragment::QuerySelectorAll(DOMStringView selectors) noexcept
   {
     return dom::mixins::ParentNode::QuerySelectorAll(*this, selectors);
-  }
-
-#pragma endregion
-
-#pragma region NonElementParentNode
-
-  RefPtr<Element> DocumentFragment::GetElementById(DOMStringView elementId) noexcept
-  {
-    return dom::mixins::NonElementParentNode::GetElementById(*this, elementId);
-  }
-
-  RefPtr<const Element> DocumentFragment::GetElementById(DOMStringView elementId) const noexcept
-  {
-    return dom::mixins::NonElementParentNode::GetElementById(*this, elementId);
   }
 
 #pragma endregion

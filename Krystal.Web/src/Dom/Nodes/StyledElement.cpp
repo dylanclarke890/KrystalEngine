@@ -26,12 +26,16 @@ namespace krys::web
 
   StyledElement::~StyledElement() noexcept = default;
 
-#pragma region ElementCSSInlineStyle
+#pragma region ElementCSSInlineStyle Mixin
 
   CSSStyleProperties &StyledElement::Style() noexcept
   {
     return EnsureMutableInlineStyle()->EnsureInlineCSSStyleProperties(*this);
   }
+
+#pragma endregion
+
+#pragma region ElementCSSInlineStyle Mixin (CSS Typed OM extensions)
 
   StylePropertyMap &StyledElement::AttributeStyleMap() noexcept
   {
@@ -45,26 +49,11 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region The style attribute
+#pragma region Inline style
 
-  void StyledElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                         Maybe<DOMStringView> value,
-                                         const DOMStringAtom &namespaceURI) noexcept
+  const css::StyleProperties *StyledElement::InlineStyle() const noexcept
   {
-    Element::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (oldValue == value)
-    {
-      return;
-    }
-    if (localName == u8"style" && namespaceURI == null)
-    {
-      StyleAttributeChanged(value);
-    }
-    else if (HasPresentationalHintsForAttribute(localName, namespaceURI))
-    {
-      _presentationalHintStyleIsDirty = true;
-      InvalidateStyleInternal();
-    }
+    return _inlineStyle.get();
   }
 
   void StyledElement::StyleAttributeChanged(Maybe<DOMStringView> newStyleString) noexcept
@@ -159,15 +148,6 @@ namespace krys::web
     {
       SynchronizeStyleAttributeWithInvalidation();
     }
-  }
-
-#pragma endregion
-
-#pragma region Inline style
-
-  const css::StyleProperties *StyledElement::InlineStyle() const noexcept
-  {
-    return _inlineStyle.get();
   }
 
   Ref<css::MutableStyleProperties> StyledElement::EnsureMutableInlineStyle() noexcept
@@ -285,10 +265,7 @@ namespace krys::web
     return _presentationalHintStyle.get();
   }
 
-  void StyledElement::InvalidatePresentationalHintStyle() noexcept
-  {
-    _presentationalHintStyleIsDirty = true;
-  }
+#pragma endregion
 
   void StyledElement::RebuildPresentationalHintStyle() noexcept
   {
@@ -362,5 +339,28 @@ namespace krys::web
     style.SetProperty(property, krys::move(value));
   }
 
-#pragma endregion
+  void StyledElement::InvalidatePresentationalHintStyle() noexcept
+  {
+    _presentationalHintStyleIsDirty = true;
+  }
+
+  void StyledElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                         Maybe<DOMStringView> value,
+                                         const DOMStringAtom &namespaceURI) noexcept
+  {
+    Element::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (oldValue == value)
+    {
+      return;
+    }
+    if (localName == u8"style" && namespaceURI == null)
+    {
+      StyleAttributeChanged(value);
+    }
+    else if (HasPresentationalHintsForAttribute(localName, namespaceURI))
+    {
+      _presentationalHintStyleIsDirty = true;
+      InvalidateStyleInternal();
+    }
+  }
 }

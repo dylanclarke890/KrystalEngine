@@ -13,6 +13,8 @@
 
 namespace krys::web
 {
+#pragma region EventTarget
+
   void EventTarget::AddEventListener(const DOMStringAtom &type, Ref<EventListenerCallback> callback,
                                      const AddEventListenerOptionsOrBool &optionsOrBool) noexcept
   {
@@ -39,19 +41,6 @@ namespace krys::web
     return EventListenerHandle(*this, *listener);
   }
 
-  bool EventTarget::HasEventListener(DOMStringAtom type) const noexcept
-  {
-    return std::ranges::any_of(_eventListenerList, [&](const Ref<EventListener> &listener)
-                               { return !listener->Removed() && listener->Type() == type; });
-  }
-
-  bool EventTarget::HasCapturingEventListener(DOMStringAtom type) const noexcept
-  {
-    return std::ranges::any_of(
-      _eventListenerList, [&](const Ref<EventListener> &listener)
-      { return !listener->Removed() && listener->Capture() && listener->Type() == type; });
-  }
-
   void EventTarget::RemoveEventListener(DOMStringAtom type, Ref<EventListenerCallback> callback,
                                         const EventListenerOptionsOrBool &optionsOrBool) noexcept
   {
@@ -72,6 +61,24 @@ namespace krys::web
       dom::EventTargetAlgorithms::RemoveEventListener(*this, **existing);
     }
   }
+
+  ExceptionOr<bool> EventTarget::DispatchEvent(Event &event) noexcept
+  {
+    // 1. If event's dispatch flag is set, or if its initialized flag is not set, then throw an
+    // "InvalidStateError" DOMException.
+    if (event._dispatched || !event._initialized)
+    {
+      return Exception(ExceptionCode::InvalidStateError);
+    }
+
+    // 2. Initialize event's isTrusted attribute to false.
+    event._isTrusted = false;
+
+    // 3. Return the result of dispatching event to this.
+    return dom::EventDispatcher::DispatchToTarget(event, this);
+  }
+
+#pragma endregion
 
   const Func<void(Event &)> *EventTarget::EventHandlerValue(DOMStringAtom name) const noexcept
   {
@@ -157,19 +164,16 @@ namespace krys::web
     (void)dom::EventTargetAlgorithms::AddEventListener(*this, *listener);
   }
 
-  ExceptionOr<bool> EventTarget::DispatchEvent(Event &event) noexcept
+  bool EventTarget::HasEventListener(DOMStringAtom type) const noexcept
   {
-    // 1. If event's dispatch flag is set, or if its initialized flag is not set, then throw an
-    // "InvalidStateError" DOMException.
-    if (event._dispatched || !event._initialized)
-    {
-      return Exception(ExceptionCode::InvalidStateError);
-    }
+    return std::ranges::any_of(_eventListenerList, [&](const Ref<EventListener> &listener)
+                               { return !listener->Removed() && listener->Type() == type; });
+  }
 
-    // 2. Initialize event's isTrusted attribute to false.
-    event._isTrusted = false;
-
-    // 3. Return the result of dispatching event to this.
-    return dom::EventDispatcher::DispatchToTarget(event, this);
+  bool EventTarget::HasCapturingEventListener(DOMStringAtom type) const noexcept
+  {
+    return std::ranges::any_of(
+      _eventListenerList, [&](const Ref<EventListener> &listener)
+      { return !listener->Removed() && listener->Capture() && listener->Type() == type; });
   }
 }

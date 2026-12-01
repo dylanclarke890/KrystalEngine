@@ -19,6 +19,8 @@ namespace krys::web
     return event;
   }
 
+#pragma region CommandEvent
+
   Element *CommandEvent::Source() const noexcept
   {
     if (!_source)
@@ -35,4 +37,6 @@ namespace krys::web
     return DynamicDowncast<Element>(
       DynamicDowncast<Node>(dom::EventTargetAlgorithms::Retarget(_source.get(), *target)));
   }
+
+#pragma endregion
 }

@@ -45,12 +45,12 @@ namespace krys::web
     Text(Document &document, DOMString data, CDATAConstructorTag) noexcept;
 
   public:
-#pragma region Text - https://dom.spec.whatwg.org/#text
-
     /// @brief Creates a text node in @p document with the data.
     /// @see https://dom.spec.whatwg.org/#dom-text-text
     /// @see https://dom.spec.whatwg.org/#create-a-text-node
     Text(Document &document, DOMString data = u8"") noexcept;
+
+#pragma region Text - https://dom.spec.whatwg.org/#text
 
     /// @see https://dom.spec.whatwg.org/#dom-text-splittext
     KRYS_NODISCARD ExceptionOr<Ref<Text>> SplitText(size_t offset) noexcept;

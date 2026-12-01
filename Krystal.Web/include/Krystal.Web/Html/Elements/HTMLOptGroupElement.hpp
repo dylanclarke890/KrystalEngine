@@ -7,7 +7,7 @@ namespace krys::web
 {
   class HTMLSelectElement;
 
-  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#htmloptgroupelement
+  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-optgroup-element
   class HTMLOptGroupElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLOptGroupElement);
@@ -27,16 +27,6 @@ namespace krys::web
 
     KRYS_NODISCARD static Ref<HTMLOptGroupElement> Create(Document &document) noexcept;
 
-    /// @brief The slot of the shadow tree that takes @p child: a first child element that's a legend takes
-    /// the legend slot, which otherwise shows the label, and the other children the contents slot.
-    /// @see https://html.spec.whatwg.org/multipage/rendering.html#the-select-element-2
-    KRYS_NODISCARD HTMLSlotElement *SlotForHostChild(const Node &child) const noexcept;
-
-    KRYS_NODISCARD bool IsDisabledFormControl() const noexcept final
-    {
-      return _isDisabled;
-    }
-
 #pragma region HTMLOptGroupElement - https://html.spec.whatwg.org/multipage/form-elements.html#htmloptgroupelement
 
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-optgroup-disabled
@@ -52,6 +42,16 @@ namespace krys::web
     void Label(DOMString value) noexcept;
 
 #pragma endregion
+
+    /// @brief The slot of the shadow tree that takes @p child: a first child element that's a legend takes
+    /// the legend slot, which otherwise shows the label, and the other children the contents slot.
+    /// @see https://html.spec.whatwg.org/multipage/rendering.html#the-select-element-2
+    KRYS_NODISCARD HTMLSlotElement *SlotForHostChild(const Node &child) const noexcept;
+
+    KRYS_NODISCARD bool IsDisabledFormControl() const noexcept final
+    {
+      return _isDisabled;
+    }
 
     /// @brief The `label` attribute, with its white space stripped and collapsed.
     KRYS_NODISCARD DOMString GroupLabelText() const noexcept;

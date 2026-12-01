@@ -16,6 +16,26 @@ namespace krys::web
   {
   }
 
+#pragma region HTMLMapElement
+
+  DOMString HTMLMapElement::Name() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"name").value_or(u8"");
+  }
+
+  void HTMLMapElement::Name(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"name", krys::move(value));
+  }
+
+  Ref<HTMLCollection> HTMLMapElement::Areas() noexcept
+  {
+    return CreateRef<LiveHTMLCollection>(*this,
+                                         [](const Element &element) { return Is<HTMLAreaElement>(element); });
+  }
+
+#pragma endregion
+
   bool HTMLMapElement::MapMouseEvent(LayoutPoint location, const LayoutSize &size,
                                      HitTestResult &result) noexcept
   {
@@ -62,26 +82,6 @@ namespace krys::web
     }
     return nullptr;
   }
-
-#pragma region HTMLMapElement
-
-  DOMString HTMLMapElement::Name() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"name").value_or(u8"");
-  }
-
-  void HTMLMapElement::Name(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"name", krys::move(value));
-  }
-
-  Ref<HTMLCollection> HTMLMapElement::Areas() noexcept
-  {
-    return CreateRef<LiveHTMLCollection>(*this,
-                                         [](const Element &element) { return Is<HTMLAreaElement>(element); });
-  }
-
-#pragma endregion
 
   void HTMLMapElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
                                           Maybe<DOMStringView> value,

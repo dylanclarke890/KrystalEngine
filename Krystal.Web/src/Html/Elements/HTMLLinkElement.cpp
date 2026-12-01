@@ -82,7 +82,277 @@ namespace krys::web
     }
   }
 
-#pragma region Style sheet loading
+#pragma region HTMLLinkElement
+
+  USVString HTMLLinkElement::Href() const noexcept
+  {
+    return html::ReflectUrl<USVString>(*this, u8"href");
+  }
+
+  void HTMLLinkElement::Href(USVString value) noexcept
+  {
+    return html::ReflectUrl<USVString>(*this, u8"href", krys::move(value));
+  }
+
+  Maybe<DOMString> HTMLLinkElement::CrossOrigin() const noexcept
+  {
+    return html::ReflectEnumerated<"crossorigin", HTMLElement, Maybe<DOMString>>(*this);
+  }
+
+  void HTMLLinkElement::CrossOrigin(Maybe<DOMString> value) noexcept
+  {
+    html::Reflect<Maybe<DOMString>>(*this, u8"crossorigin", krys::move(value));
+  }
+
+  DOMString HTMLLinkElement::Rel() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"rel").value_or(u8"");
+  }
+
+  void HTMLLinkElement::Rel(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"rel", krys::move(value));
+  }
+
+  DOMString HTMLLinkElement::As() const noexcept
+  {
+    // The as IDL attribute must reflect the as content attribute, limited to only known values.
+    return html::ReflectEnumerated<"as", HTMLLinkElement>(*this);
+  }
+
+  void HTMLLinkElement::As(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"as", krys::move(value));
+  }
+
+  KRYS_NODISCARD DOMTokenList &HTMLLinkElement::RelList() noexcept
+  {
+    if (!_relList)
+    {
+      _relList = DOMTokenList::Create(*this, u8"rel",
+                                      // The link types Krystal.Web processes.
+                                      [](Document &, DOMStringView token)
+                                      {
+                                        return text::IsASCIICaselessEqual(token, u8"stylesheet")
+                                               || text::IsASCIICaselessEqual(token, u8"alternate")
+                                               || text::IsASCIICaselessEqual(token, u8"icon");
+                                      });
+    }
+
+    return *_relList;
+  }
+
+  DOMString HTMLLinkElement::Media() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"media").value_or(u8"");
+  }
+
+  void HTMLLinkElement::Media(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"media", krys::move(value));
+  }
+
+  DOMString HTMLLinkElement::Integrity() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"integrity").value_or(u8"");
+  }
+
+  void HTMLLinkElement::Integrity(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"integrity", krys::move(value));
+  }
+
+  DOMString HTMLLinkElement::HrefLang() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"hreflang").value_or(u8"");
+  }
+
+  void HTMLLinkElement::HrefLang(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"hreflang", krys::move(value));
+  }
+
+  DOMString HTMLLinkElement::Type() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"type").value_or(u8"");
+  }
+
+  void HTMLLinkElement::Type(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"type", krys::move(value));
+  }
+
+  KRYS_NODISCARD DOMTokenList &HTMLLinkElement::Sizes() noexcept
+  {
+    if (!_sizes)
+    {
+      _sizes = DOMTokenList::Create(*this, u8"sizes");
+    }
+
+    return *_sizes;
+  }
+
+  USVString HTMLLinkElement::ImageSrcset() const noexcept
+  {
+    return html::Reflect<USVString>(*this, u8"imagesrcset");
+  }
+
+  void HTMLLinkElement::ImageSrcset(USVString value) noexcept
+  {
+    return html::Reflect<USVString>(*this, u8"imagesrcset", krys::move(value));
+  }
+
+  DOMString HTMLLinkElement::ImageSizes() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"imagesizes").value_or(u8"");
+  }
+
+  void HTMLLinkElement::ImageSizes(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"imagesizes", krys::move(value));
+  }
+
+  DOMString HTMLLinkElement::ReferrerPolicy() const noexcept
+  {
+    return html::ReflectEnumerated<"referrerpolicy">(*this);
+  }
+
+  void HTMLLinkElement::ReferrerPolicy(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"referrerpolicy", krys::move(value));
+  }
+
+  KRYS_NODISCARD DOMTokenList &HTMLLinkElement::Blocking() noexcept
+  {
+    if (!_blocking)
+    {
+      _blocking = DOMTokenList::Create(*this, u8"blocking", [](Document &, DOMStringView token)
+                                       { return text::IsASCIICaselessEqual(token, u8"render"); });
+    }
+
+    return *_blocking;
+  }
+
+  bool HTMLLinkElement::Disabled() const noexcept
+  {
+    return html::Reflect<bool>(*this, u8"disabled");
+  }
+
+  void HTMLLinkElement::Disabled(bool value) noexcept
+  {
+    html::Reflect<bool>(*this, u8"disabled", krys::move(value));
+  }
+
+  DOMString HTMLLinkElement::FetchPriority() const noexcept
+  {
+    return html::ReflectEnumerated<"fetchpriority">(*this);
+  }
+
+  void HTMLLinkElement::FetchPriority(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"fetchpriority", krys::move(value));
+  }
+
+#pragma endregion
+
+#pragma region HTMLLinkElement (Obsolete methods)
+
+  DOMString HTMLLinkElement::Charset() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"charset").value_or(u8"");
+  }
+
+  void HTMLLinkElement::Charset(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"charset", krys::move(value));
+  }
+
+  DOMString HTMLLinkElement::Rev() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"rev").value_or(u8"");
+  }
+
+  void HTMLLinkElement::Rev(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"rev", krys::move(value));
+  }
+
+  DOMString HTMLLinkElement::Target() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"target").value_or(u8"");
+  }
+
+  void HTMLLinkElement::Target(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"target", krys::move(value));
+  }
+
+#pragma endregion
+
+#pragma region LinkStyle Mixin
+
+  void HTMLLinkElement::AddPendingSheet(PendingSheetType type) noexcept
+  {
+    if (type <= _pendingSheetType)
+    {
+      return;
+    }
+    _pendingSheetType = type;
+
+    if (_pendingSheetType == PendingSheetType::Inactive)
+    {
+      return;
+    }
+    if (auto *styleScope = _styleScope.get())
+    {
+      styleScope->AddPendingSheet(*this);
+    }
+  }
+
+  void HTMLLinkElement::RemovePendingSheet() noexcept
+  {
+    PendingSheetType type = _pendingSheetType;
+    _pendingSheetType = PendingSheetType::Unknown;
+
+    if (type == PendingSheetType::Unknown)
+    {
+      return;
+    }
+
+    auto *styleScope = _styleScope.get();
+    if (!styleScope)
+    {
+      return;
+    }
+    if (type == PendingSheetType::Inactive)
+    {
+      // An inactive sheet doesn't hold up rendering; the scope only lists it in document.styleSheets.
+      styleScope->DidChangeActiveStyleSheetCandidates();
+      return;
+    }
+
+    styleScope->RemovePendingSheet(*this);
+  }
+
+  CSSStyleSheet *HTMLLinkElement::Sheet() const noexcept
+  {
+    return _sheet.get();
+  }
+
+#pragma endregion
+
+  bool HTMLLinkElement::StyleSheetIsLoading() const noexcept
+  {
+    if (_loading)
+    {
+      return true;
+    }
+    if (!_sheet)
+    {
+      return false;
+    }
+    return _sheet->Contents().IsLoading();
+  }
 
   void HTMLLinkElement::SetDisabledState(bool disabled) noexcept
   {
@@ -503,6 +773,56 @@ namespace krys::web
     HTMLElement::FinishParsingChildren();
   }
 
+  bool HTMLLinkElement::MediaAttributeMatches() const noexcept
+  {
+    if (_media.empty())
+    {
+      return true;
+    }
+
+    auto &document = NodeDocument();
+    Maybe<RenderStyle> documentStyle;
+    if (document.HasLivingRenderTree())
+    {
+      documentStyle = style::ResolveForDocument(document);
+    }
+    auto mediaQueryList = css::mq::MediaQueryParser::Parse(_media, document.CssParserContext());
+
+    auto *frameView = document.View();
+    krys_debug_assert(frameView);
+    css::mq::MediaQueryEvaluator evaluator(frameView ? frameView->MediaType() : CSSOMStringAtom(u8"screen"),
+                                           document, documentStyle ? &*documentStyle : nullptr);
+    return evaluator.Evaluate(mediaQueryList);
+  }
+
+  bool HTMLLinkElement::SheetLoaded() noexcept
+  {
+    if (!StyleSheetIsLoading())
+    {
+      RemovePendingSheet();
+      return true;
+    }
+    return false;
+  }
+
+  void HTMLLinkElement::NotifyLoadedSheetAndAllCriticalSubresources(bool errorOccurred) noexcept
+  {
+    // https://html.spec.whatwg.org/multipage/links.html#link-type-stylesheet:process-the-linked-resource
+    // 4b. Fire an event named load at el.
+    // 5. Otherwise, fire an event named error at el.
+    // (In an element task on the networking task source, which the fetch processes its response in.)
+    html::EventLoop::Current().QueueTask(
+      html::TaskSource::Networking, NodeDocument(), [element = ShareRef(*this), success = !errorOccurred]
+      { dom::EventDispatcher::FireEvent(success ? event_names::Load : event_names::Error, *element); });
+  }
+
+  void HTMLLinkElement::StartLoadingDynamicSheet() noexcept
+  {
+    // A link has at most one sheet pending.
+    krys_debug_assert(_pendingSheetType < PendingSheetType::Active);
+    AddPendingSheet(PendingSheetType::Active);
+  }
+
   void HTMLLinkElement::InitializeStyleSheet(Ref<css::StyleSheetContents> &&styleSheet,
                                              const css::ParserContext &context) noexcept
   {
@@ -580,328 +900,4 @@ namespace krys::web
       const_cast<CachedCSSStyleSheet *>(cachedStyleSheet)->SaveParsedStyleSheet(krys::move(styleSheet));
     }
   }
-
-  bool HTMLLinkElement::StyleSheetIsLoading() const noexcept
-  {
-    if (_loading)
-    {
-      return true;
-    }
-    if (!_sheet)
-    {
-      return false;
-    }
-    return _sheet->Contents().IsLoading();
-  }
-
-  bool HTMLLinkElement::MediaAttributeMatches() const noexcept
-  {
-    if (_media.empty())
-    {
-      return true;
-    }
-
-    auto &document = NodeDocument();
-    Maybe<RenderStyle> documentStyle;
-    if (document.HasLivingRenderTree())
-    {
-      documentStyle = style::ResolveForDocument(document);
-    }
-    auto mediaQueryList = css::mq::MediaQueryParser::Parse(_media, document.CssParserContext());
-
-    auto *frameView = document.View();
-    krys_debug_assert(frameView);
-    css::mq::MediaQueryEvaluator evaluator(frameView ? frameView->MediaType() : CSSOMStringAtom(u8"screen"),
-                                           document, documentStyle ? &*documentStyle : nullptr);
-    return evaluator.Evaluate(mediaQueryList);
-  }
-
-  bool HTMLLinkElement::SheetLoaded() noexcept
-  {
-    if (!StyleSheetIsLoading())
-    {
-      RemovePendingSheet();
-      return true;
-    }
-    return false;
-  }
-
-  void HTMLLinkElement::NotifyLoadedSheetAndAllCriticalSubresources(bool errorOccurred) noexcept
-  {
-    // https://html.spec.whatwg.org/multipage/links.html#link-type-stylesheet:process-the-linked-resource
-    // 4b. Fire an event named load at el.
-    // 5. Otherwise, fire an event named error at el.
-    // (In an element task on the networking task source, which the fetch processes its response in.)
-    html::EventLoop::Current().QueueTask(
-      html::TaskSource::Networking, NodeDocument(), [element = ShareRef(*this), success = !errorOccurred]
-      { dom::EventDispatcher::FireEvent(success ? event_names::Load : event_names::Error, *element); });
-  }
-
-  void HTMLLinkElement::StartLoadingDynamicSheet() noexcept
-  {
-    // A link has at most one sheet pending.
-    krys_debug_assert(_pendingSheetType < PendingSheetType::Active);
-    AddPendingSheet(PendingSheetType::Active);
-  }
-
-  void HTMLLinkElement::AddPendingSheet(PendingSheetType type) noexcept
-  {
-    if (type <= _pendingSheetType)
-    {
-      return;
-    }
-    _pendingSheetType = type;
-
-    if (_pendingSheetType == PendingSheetType::Inactive)
-    {
-      return;
-    }
-    if (auto *styleScope = _styleScope.get())
-    {
-      styleScope->AddPendingSheet(*this);
-    }
-  }
-
-  void HTMLLinkElement::RemovePendingSheet() noexcept
-  {
-    PendingSheetType type = _pendingSheetType;
-    _pendingSheetType = PendingSheetType::Unknown;
-
-    if (type == PendingSheetType::Unknown)
-    {
-      return;
-    }
-
-    auto *styleScope = _styleScope.get();
-    if (!styleScope)
-    {
-      return;
-    }
-    if (type == PendingSheetType::Inactive)
-    {
-      // An inactive sheet doesn't hold up rendering; the scope only lists it in document.styleSheets.
-      styleScope->DidChangeActiveStyleSheetCandidates();
-      return;
-    }
-
-    styleScope->RemovePendingSheet(*this);
-  }
-
-#pragma endregion
-
-#pragma region LinkStyle
-
-  CSSStyleSheet *HTMLLinkElement::Sheet() const noexcept
-  {
-    return _sheet.get();
-  }
-
-#pragma endregion
-
-#pragma region HTMLLinkElement
-
-  USVString HTMLLinkElement::Href() const noexcept
-  {
-    return html::ReflectUrl<USVString>(*this, u8"href");
-  }
-
-  void HTMLLinkElement::Href(USVString value) noexcept
-  {
-    return html::ReflectUrl<USVString>(*this, u8"href", krys::move(value));
-  }
-
-  Maybe<DOMString> HTMLLinkElement::CrossOrigin() const noexcept
-  {
-    return html::ReflectEnumerated<"crossorigin", HTMLElement, Maybe<DOMString>>(*this);
-  }
-
-  void HTMLLinkElement::CrossOrigin(Maybe<DOMString> value) noexcept
-  {
-    html::Reflect<Maybe<DOMString>>(*this, u8"crossorigin", krys::move(value));
-  }
-
-  DOMString HTMLLinkElement::Rel() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"rel").value_or(u8"");
-  }
-
-  void HTMLLinkElement::Rel(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"rel", krys::move(value));
-  }
-
-  DOMString HTMLLinkElement::As() const noexcept
-  {
-    // The as IDL attribute must reflect the as content attribute, limited to only known values.
-    return html::ReflectEnumerated<"as", HTMLLinkElement>(*this);
-  }
-
-  void HTMLLinkElement::As(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"as", krys::move(value));
-  }
-
-  KRYS_NODISCARD DOMTokenList &HTMLLinkElement::RelList() noexcept
-  {
-    if (!_relList)
-    {
-      _relList = DOMTokenList::Create(*this, u8"rel",
-                                      // The link types Krystal.Web processes.
-                                      [](Document &, DOMStringView token)
-                                      {
-                                        return text::IsASCIICaselessEqual(token, u8"stylesheet")
-                                               || text::IsASCIICaselessEqual(token, u8"alternate")
-                                               || text::IsASCIICaselessEqual(token, u8"icon");
-                                      });
-    }
-
-    return *_relList;
-  }
-
-  DOMString HTMLLinkElement::Media() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"media").value_or(u8"");
-  }
-
-  void HTMLLinkElement::Media(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"media", krys::move(value));
-  }
-
-  DOMString HTMLLinkElement::Integrity() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"integrity").value_or(u8"");
-  }
-
-  void HTMLLinkElement::Integrity(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"integrity", krys::move(value));
-  }
-
-  DOMString HTMLLinkElement::HrefLang() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"hreflang").value_or(u8"");
-  }
-
-  void HTMLLinkElement::HrefLang(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"hreflang", krys::move(value));
-  }
-
-  DOMString HTMLLinkElement::Type() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"type").value_or(u8"");
-  }
-
-  void HTMLLinkElement::Type(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"type", krys::move(value));
-  }
-
-  KRYS_NODISCARD DOMTokenList &HTMLLinkElement::Sizes() noexcept
-  {
-    if (!_sizes)
-    {
-      _sizes = DOMTokenList::Create(*this, u8"sizes");
-    }
-
-    return *_sizes;
-  }
-
-  USVString HTMLLinkElement::ImageSrcset() const noexcept
-  {
-    return html::Reflect<USVString>(*this, u8"imagesrcset");
-  }
-
-  void HTMLLinkElement::ImageSrcset(USVString value) noexcept
-  {
-    return html::Reflect<USVString>(*this, u8"imagesrcset", krys::move(value));
-  }
-
-  DOMString HTMLLinkElement::ImageSizes() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"imagesizes").value_or(u8"");
-  }
-
-  void HTMLLinkElement::ImageSizes(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"imagesizes", krys::move(value));
-  }
-
-  DOMString HTMLLinkElement::ReferrerPolicy() const noexcept
-  {
-    return html::ReflectEnumerated<"referrerpolicy">(*this);
-  }
-
-  void HTMLLinkElement::ReferrerPolicy(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"referrerpolicy", krys::move(value));
-  }
-
-  KRYS_NODISCARD DOMTokenList &HTMLLinkElement::Blocking() noexcept
-  {
-    if (!_blocking)
-    {
-      _blocking = DOMTokenList::Create(*this, u8"blocking", [](Document &, DOMStringView token)
-                                       { return text::IsASCIICaselessEqual(token, u8"render"); });
-    }
-
-    return *_blocking;
-  }
-
-  bool HTMLLinkElement::Disabled() const noexcept
-  {
-    return html::Reflect<bool>(*this, u8"disabled");
-  }
-
-  void HTMLLinkElement::Disabled(bool value) noexcept
-  {
-    html::Reflect<bool>(*this, u8"disabled", krys::move(value));
-  }
-
-  DOMString HTMLLinkElement::FetchPriority() const noexcept
-  {
-    return html::ReflectEnumerated<"fetchpriority">(*this);
-  }
-
-  void HTMLLinkElement::FetchPriority(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"fetchpriority", krys::move(value));
-  }
-
-#pragma endregion
-
-#pragma region HTMLLinkElement Obsolete members
-
-  DOMString HTMLLinkElement::Charset() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"charset").value_or(u8"");
-  }
-
-  void HTMLLinkElement::Charset(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"charset", krys::move(value));
-  }
-
-  DOMString HTMLLinkElement::Rev() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"rev").value_or(u8"");
-  }
-
-  void HTMLLinkElement::Rev(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"rev", krys::move(value));
-  }
-
-  DOMString HTMLLinkElement::Target() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"target").value_or(u8"");
-  }
-
-  void HTMLLinkElement::Target(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"target", krys::move(value));
-  }
-
-#pragma endregion
 }

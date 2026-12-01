@@ -4,7 +4,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#htmlpreelement
+  /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#the-pre-element
   class HTMLPreElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLPreElement);
@@ -12,7 +12,7 @@ namespace krys::web
   public:
     HTMLPreElement(Document &document) noexcept;
 
-#pragma region HTMLPreElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLPreElement-partial
+#pragma region HTMLPreElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLPreElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-pre-width
     KRYS_NODISCARD int32 Width() const noexcept;

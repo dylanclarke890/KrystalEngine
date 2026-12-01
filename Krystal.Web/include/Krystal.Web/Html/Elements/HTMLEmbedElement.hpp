@@ -5,23 +5,13 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/iframe-embed-object.html#htmlembedelement
+  /// @see https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-embed-element
   class HTMLEmbedElement : public HTMLPlugInElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLEmbedElement);
 
   public:
     HTMLEmbedElement(Document &document) noexcept;
-
-    KRYS_NODISCARD bool IsInteractiveContent() const noexcept final
-    {
-      return true;
-    }
-
-    KRYS_NODISCARD bool IsReplaced(const RenderStyle * = nullptr) const noexcept override
-    {
-      return true;
-    }
 
 #pragma region HTMLEmbedElement - https://html.spec.whatwg.org/multipage/iframe-embed-object.html#htmlembedelement
 
@@ -49,12 +39,9 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/iframe-embed-object.html#dom-embed-height
     void Height(DOMString value) noexcept;
 
-    // (No `getSVGDocument()`: an embed loads no nested document, as subframes aren't planned; see
-    // OVERVIEW.md.)
-
 #pragma endregion
 
-#pragma region HTMLEmbedElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLEmbedElement-partial
+#pragma region HTMLEmbedElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLEmbedElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-embed-align
     KRYS_NODISCARD DOMString Align() const noexcept;
@@ -69,6 +56,19 @@ namespace krys::web
     void Name(DOMString value) noexcept;
 
 #pragma endregion
+
+    // (No `getSVGDocument()`: an embed loads no nested document, as subframes aren't planned; see
+    // OVERVIEW.md.)
+
+    KRYS_NODISCARD bool IsInteractiveContent() const noexcept final
+    {
+      return true;
+    }
+
+    KRYS_NODISCARD bool IsReplaced(const RenderStyle * = nullptr) const noexcept override
+    {
+      return true;
+    }
 
   protected:
     void CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,

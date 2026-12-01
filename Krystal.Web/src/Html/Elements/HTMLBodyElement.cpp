@@ -12,7 +12,7 @@ namespace krys::web
   {
   }
 
-#pragma region HTMLBodyElement Obsolete members
+#pragma region HTMLBodyElement (Obsolete methods)
 
   DOMString HTMLBodyElement::Text() const noexcept
   {
@@ -75,8 +75,6 @@ namespace krys::web
   }
 
 #pragma endregion
-
-#pragma region Presentational hints
 
   bool HTMLBodyElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                            const DOMStringAtom &namespaceURI) const noexcept
@@ -175,6 +173,4 @@ namespace krys::web
 
     HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
   }
-
-#pragma endregion
 }

@@ -57,6 +57,8 @@ namespace krys::web
     }
   }
 
+#pragma region RadioNodeList
+
   DOMString RadioNodeList::Value() const noexcept
   {
     // 1. Let element be the first element in tree order represented by the RadioNodeList object that is an
@@ -104,6 +106,8 @@ namespace krys::web
       }
     }
   }
+
+#pragma endregion
 
   bool RadioNodeList::ElementMatches(const Element &element) const noexcept
   {

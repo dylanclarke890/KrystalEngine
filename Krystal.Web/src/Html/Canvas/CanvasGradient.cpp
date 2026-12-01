@@ -68,6 +68,8 @@ namespace krys::web::html
 
   CanvasGradient::~CanvasGradient() noexcept = default;
 
+#pragma region CanvasGradient
+
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-canvasgradient-addcolorstop
   ExceptionOr<void> CanvasGradient::AddColorStop(double value, DOMStringView colorString) noexcept
   {
@@ -96,4 +98,6 @@ namespace krys::web::html
     _gradient->AddColorStop({static_cast<float>(value), krys::move(color)});
     return {};
   }
+
+#pragma endregion
 }

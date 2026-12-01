@@ -9,7 +9,7 @@ namespace krys::web
   {
   }
 
-#pragma region HTMLUListElement Obsolete members
+#pragma region HTMLUListElement (Obsolete methods)
 
   bool HTMLUListElement::Compact() const noexcept
   {
@@ -32,8 +32,6 @@ namespace krys::web
   }
 
 #pragma endregion
-
-#pragma region Presentational hints
 
   bool HTMLUListElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                             const DOMStringAtom &namespaceURI) const noexcept
@@ -80,6 +78,4 @@ namespace krys::web
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

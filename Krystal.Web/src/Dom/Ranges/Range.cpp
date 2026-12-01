@@ -42,13 +42,13 @@ namespace krys::web::dom
     }
   }
 
-#pragma region Range
-
   Range::Range(BoundaryPoint start, BoundaryPoint end) noexcept
       : AbstractRange(krys::move(start), krys::move(end))
   {
     LiveRangeUpdater::Created(*this);
   }
+
+#pragma region Range
 
   Node *Range::CommonAncestorContainer() const noexcept
   {
@@ -1102,7 +1102,22 @@ namespace krys::web::dom
 
 #pragma endregion
 
-#pragma region Range (DOM Parsing)
+#pragma region Range (CSSOM View extensions)
+
+  Ref<DOMRectList> Range::GetClientRects() const noexcept
+  {
+    (void)_start.Container->NodeDocument().UpdateLayout();
+    return DOMRectList::Create(RenderObject::ClientBorderAndTextRects(CreateSimpleRange(*this)));
+  }
+
+  Ref<DOMRect> Range::GetBoundingClientRect() const noexcept
+  {
+    return BoundingClientRect(CreateSimpleRange(*this));
+  }
+
+#pragma endregion
+
+#pragma region Range (HTML extensions)
 
   // https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-range-createcontextualfragment
   ExceptionOr<Ref<DocumentFragment>> Range::CreateContextualFragment(DOMStringView markup) const noexcept
@@ -1140,21 +1155,6 @@ namespace krys::web::dom
     // 7. Return the result of invoking the fragment parsing algorithm steps given element, compliantString,
     //    compliantOptions, and Legacy.
     return ::krys::web::CreateContextualFragment(*element, markup);
-  }
-
-#pragma endregion
-
-#pragma region Range Extensions (CSSOM View)
-
-  Ref<DOMRectList> Range::GetClientRects() const noexcept
-  {
-    (void)_start.Container->NodeDocument().UpdateLayout();
-    return DOMRectList::Create(RenderObject::ClientBorderAndTextRects(CreateSimpleRange(*this)));
-  }
-
-  Ref<DOMRect> Range::GetBoundingClientRect() const noexcept
-  {
-    return BoundingClientRect(CreateSimpleRange(*this));
   }
 
 #pragma endregion

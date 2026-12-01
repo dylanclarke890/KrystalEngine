@@ -25,7 +25,7 @@ namespace krys::web
       new DOMTokenList(element, krys::move(attributeName), krys::move(isSupportedToken)));
   }
 
-#pragma region DOMTokenList - https://dom.spec.whatwg.org/#domtokenlist
+#pragma region DOMTokenList
 
   bool DOMTokenList::Contains(const DOMString &token) const noexcept
   {

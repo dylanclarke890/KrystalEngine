@@ -26,58 +26,6 @@ namespace krys::web
     return progress;
   }
 
-  RenderPtr<RenderElement> HTMLProgressElement::CreateElementRenderer(RenderStyle &&style) noexcept
-  {
-    if (!style.HasUsedAppearance())
-    {
-      return RenderElement::CreateFor(*this, krys::move(style));
-    }
-
-    return CreateRenderer<RenderProgress>(*this, krys::move(style));
-  }
-
-  RenderProgress *HTMLProgressElement::GetRenderProgress() const noexcept
-  {
-    if (auto *renderProgress = DynamicDowncast<RenderProgress>(Renderer()))
-    {
-      return renderProgress;
-    }
-
-    auto *root = UserAgentShadowRoot();
-    auto *inner = root ? root->FirstChild() : nullptr;
-    auto *renderer = inner ? inner->Renderer() : nullptr;
-    return renderer ? DynamicDowncast<RenderProgress>(*renderer) : nullptr;
-  }
-
-  void HTMLProgressElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                               Maybe<DOMStringView> value,
-                                               const DOMStringAtom &namespaceURI) noexcept
-  {
-    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI != null)
-    {
-      return;
-    }
-
-    if (localName == u8"value")
-    {
-      UpdateDeterminateState();
-      DidElementStateChange();
-    }
-    else if (localName == u8"max")
-    {
-      DidElementStateChange();
-    }
-  }
-
-  void HTMLProgressElement::DidAttachRenderers() noexcept
-  {
-    if (auto *renderer = GetRenderProgress())
-    {
-      renderer->UpdateFromElement();
-    }
-  }
-
 #pragma region HTMLProgressElement
 
   // https://html.spec.whatwg.org/multipage/form-elements.html#dom-progress-value
@@ -120,6 +68,63 @@ namespace krys::web
   }
 
 #pragma endregion
+
+  bool HTMLProgressElement::MatchesIndeterminatePseudoClass() const noexcept
+  {
+    return !IsDeterminate();
+  }
+
+  RenderProgress *HTMLProgressElement::GetRenderProgress() const noexcept
+  {
+    if (auto *renderProgress = DynamicDowncast<RenderProgress>(Renderer()))
+    {
+      return renderProgress;
+    }
+
+    auto *root = UserAgentShadowRoot();
+    auto *inner = root ? root->FirstChild() : nullptr;
+    auto *renderer = inner ? inner->Renderer() : nullptr;
+    return renderer ? DynamicDowncast<RenderProgress>(*renderer) : nullptr;
+  }
+
+  void HTMLProgressElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                               Maybe<DOMStringView> value,
+                                               const DOMStringAtom &namespaceURI) noexcept
+  {
+    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI != null)
+    {
+      return;
+    }
+
+    if (localName == u8"value")
+    {
+      UpdateDeterminateState();
+      DidElementStateChange();
+    }
+    else if (localName == u8"max")
+    {
+      DidElementStateChange();
+    }
+  }
+
+  RenderPtr<RenderElement> HTMLProgressElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  {
+    if (!style.HasUsedAppearance())
+    {
+      return RenderElement::CreateFor(*this, krys::move(style));
+    }
+
+    return CreateRenderer<RenderProgress>(*this, krys::move(style));
+  }
+
+  void HTMLProgressElement::DidAttachRenderers() noexcept
+  {
+    if (auto *renderer = GetRenderProgress())
+    {
+      renderer->UpdateFromElement();
+    }
+  }
 
   void HTMLProgressElement::UpdateDeterminateState() noexcept
   {
@@ -165,10 +170,5 @@ namespace krys::web
     _valueElement = CreateWeakPtr(valueElement.get());
 
     (void)inner->AppendChild(*bar);
-  }
-
-  bool HTMLProgressElement::MatchesIndeterminatePseudoClass() const noexcept
-  {
-    return !IsDeterminate();
   }
 }

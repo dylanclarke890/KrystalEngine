@@ -48,6 +48,7 @@ namespace krys::web::html
   /// close action. A watcher made with `Create` fires `cancel` and `close` at itself; dialogs and popovers
   /// establish their own with their own actions.
   /// @see https://html.spec.whatwg.org/#close-watchers
+  /// @see https://html.spec.whatwg.org/multipage/interaction.html#the-closewatcher-interface
   class CloseWatcher final : public EventTarget
   {
   public:
@@ -86,23 +87,7 @@ namespace krys::web::html
     /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-closewatcher
     static ExceptionOr<Ref<CloseWatcher>> Create(Document &document, const Options &options = {}) noexcept;
 
-    /// @brief A close watcher of @p document's window, which must be fully active, with the given actions.
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#establish-a-close-watcher
-    static Ref<CloseWatcher> Establish(Document &document, CancelAction &&cancelAction,
-                                       CloseAction &&closeAction, GetEnabledState &&getEnabledState) noexcept;
-
-    /// @brief Whether the watcher is still in its window's close watcher manager.
-    /// @see https://html.spec.whatwg.org/#close-watcher-is-active
-    KRYS_NODISCARD bool IsActive() const noexcept
-    {
-      return _active;
-    }
-
-    /// @see https://html.spec.whatwg.org/multipage/interaction.html#close-watcher-get-enabled-state
-    KRYS_NODISCARD bool IsEnabled() const noexcept
-    {
-      return _getEnabledState();
-    }
+#pragma region CloseWatcher - https://html.spec.whatwg.org/multipage/interaction.html#closewatcher
 
     /// @brief Requests to close the watcher; its cancel action can always refuse.
     /// @see https://html.spec.whatwg.org/multipage/interaction.html#dom-closewatcher-requestclose
@@ -120,7 +105,30 @@ namespace krys::web::html
     /// @see https://html.spec.whatwg.org/multipage/interaction.html#close-watcher-destroy
     void Destroy() noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#handler-closewatcher-oncancel
     KRYS_DECLARE_EVENT_HANDLER(Cancel, u8"cancel")
+
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#handler-closewatcher-onclose
     KRYS_DECLARE_EVENT_HANDLER(Close, u8"close")
+
+#pragma endregion
+
+    /// @brief A close watcher of @p document's window, which must be fully active, with the given actions.
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#establish-a-close-watcher
+    static Ref<CloseWatcher> Establish(Document &document, CancelAction &&cancelAction,
+                                       CloseAction &&closeAction, GetEnabledState &&getEnabledState) noexcept;
+
+    /// @brief Whether the watcher is still in its window's close watcher manager.
+    /// @see https://html.spec.whatwg.org/#close-watcher-is-active
+    KRYS_NODISCARD bool IsActive() const noexcept
+    {
+      return _active;
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/interaction.html#close-watcher-get-enabled-state
+    KRYS_NODISCARD bool IsEnabled() const noexcept
+    {
+      return _getEnabledState();
+    }
   };
 }

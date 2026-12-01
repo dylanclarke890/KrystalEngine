@@ -39,11 +39,15 @@ namespace krys::web
              double force, SyntheticClickType syntheticClickType,
              DataTransfer *dataTransfer = nullptr) noexcept;
 
+#pragma region DragEvent - https://html.spec.whatwg.org/multipage/dnd.html#dragevent
+
     /// @see https://html.spec.whatwg.org/multipage/dnd.html#dom-dragevent-datatransfer
     KRYS_NODISCARD DataTransfer *GetDataTransfer() const noexcept
     {
       return _dataTransfer.get();
     }
+
+#pragma endregion
 
     KRYS_NODISCARD bool IsDragEvent() const noexcept final
     {

@@ -35,6 +35,13 @@ namespace krys::web::html
 
   CustomStateSet::~CustomStateSet() noexcept = default;
 
+  Ref<CustomStateSet> CustomStateSet::Create(Element &element) noexcept
+  {
+    return CreateRef<CustomStateSet>(element);
+  }
+
+#pragma region CustomStateSet
+
   bool CustomStateSet::Add(const DOMStringAtom &state) noexcept
   {
     Maybe<style::PseudoClassChangeInvalidation> styleInvalidation;
@@ -81,8 +88,5 @@ namespace krys::web::html
     return _states.size();
   }
 
-  Ref<CustomStateSet> CustomStateSet::Create(Element &element) noexcept
-  {
-    return CreateRef<CustomStateSet>(element);
-  }
+#pragma endregion
 }

@@ -43,10 +43,7 @@ namespace krys::web::html
 
   ElementInternals::~ElementInternals() noexcept = default;
 
-  HTMLElement *ElementInternals::Element() const noexcept
-  {
-    return _target.get();
-  }
+#pragma region ElementInternals
 
   HTMLElement *ElementInternals::TargetElement() noexcept
   {
@@ -76,20 +73,6 @@ namespace krys::web::html
     return ShareRefPtr(shadowRoot);
   }
 
-  ExceptionOr<RefPtr<web::Element>> ElementInternals::Form() const noexcept
-  {
-    // 1. Let element be this's target element.
-    // 2. If element is not a form-associated custom element, then throw a "NotSupportedError" DOMException.
-    auto *element = ElementAsFormAssociatedCustom();
-    if (!element)
-    {
-      return Exception {ExceptionCode::NotSupportedError};
-    }
-    // 3. If element's form owner is null, then return null.
-    // 4. Return the result of retargeting element's form owner against element.
-    return element->FormForBindings();
-  }
-
   // https://html.spec.whatwg.org/multipage/custom-elements.html#dom-elementinternals-setformvalue
   // 1. Let element be this's target element.
   // 2. If element is not a form-associated custom element, then throw a "NotSupportedError" DOMException.
@@ -103,6 +86,20 @@ namespace krys::web::html
       return {};
     }
     return Exception {ExceptionCode::NotSupportedError};
+  }
+
+  ExceptionOr<RefPtr<web::Element>> ElementInternals::Form() const noexcept
+  {
+    // 1. Let element be this's target element.
+    // 2. If element is not a form-associated custom element, then throw a "NotSupportedError" DOMException.
+    auto *element = ElementAsFormAssociatedCustom();
+    if (!element)
+    {
+      return Exception {ExceptionCode::NotSupportedError};
+    }
+    // 3. If element's form owner is null, then return null.
+    // 4. Return the result of retargeting element's form owner against element.
+    return element->FormForBindings();
   }
 
   ExceptionOr<void> ElementInternals::SetValidity(ValidityStateFlags flags, DOMString message,
@@ -142,20 +139,20 @@ namespace krys::web::html
     return Exception {ExceptionCode::NotSupportedError};
   }
 
-  ExceptionOr<bool> ElementInternals::ReportValidity() noexcept
-  {
-    if (auto *element = ElementAsFormAssociatedCustom())
-    {
-      return element->ReportValidity();
-    }
-    return Exception {ExceptionCode::NotSupportedError};
-  }
-
   ExceptionOr<bool> ElementInternals::CheckValidity() noexcept
   {
     if (auto *element = ElementAsFormAssociatedCustom())
     {
       return element->CheckValidity();
+    }
+    return Exception {ExceptionCode::NotSupportedError};
+  }
+
+  ExceptionOr<bool> ElementInternals::ReportValidity() noexcept
+  {
+    if (auto *element = ElementAsFormAssociatedCustom())
+    {
+      return element->ReportValidity();
     }
     return Exception {ExceptionCode::NotSupportedError};
   }
@@ -174,6 +171,13 @@ namespace krys::web::html
   CustomStateSet &ElementInternals::States() noexcept
   {
     return _target->EnsureCustomStateSet();
+  }
+
+#pragma endregion
+
+  HTMLElement *ElementInternals::Element() const noexcept
+  {
+    return _target.get();
   }
 
   Maybe<DOMString> ElementInternals::InternalContentAttribute(const DOMStringAtom &name) const noexcept

@@ -9,7 +9,7 @@
 namespace krys::web::html
 {
   /// @brief A sanitizer configuration that can be modified and given to the HTML insertion methods.
-  /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#sanitizer
+  /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#the-sanitizer-interface
   class Sanitizer final : public RefCounted<Sanitizer>
   {
     friend class SanitizerAlgorithms;
@@ -30,15 +30,11 @@ namespace krys::web::html
     /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-sanitizer-constructor
     KRYS_NODISCARD static ExceptionOr<Ref<Sanitizer>> Create(const SanitizerConfig &configuration) noexcept;
 
+#pragma region Sanitizer - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#sanitizer
+
     /// @brief A copy of the configuration, with its lists sorted.
     /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-sanitizer-get
     KRYS_NODISCARD SanitizerConfig Get() const noexcept;
-
-    /// @brief The configuration itself, which is valid.
-    KRYS_NODISCARD const SanitizerConfig &Configuration() const noexcept
-    {
-      return _configuration;
-    }
 
     /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-sanitizer-allowelement
     bool AllowElement(SanitizerElementNamespaceWithAttributes element) noexcept;
@@ -72,5 +68,13 @@ namespace krys::web::html
 
     /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-sanitizer-removeunsafe
     bool RemoveUnsafe() noexcept;
+
+#pragma endregion
+
+    /// @brief The configuration itself, which is valid.
+    KRYS_NODISCARD const SanitizerConfig &Configuration() const noexcept
+    {
+      return _configuration;
+    }
   };
 }

@@ -31,7 +31,7 @@
 namespace krys::web
 {
   // FIXME: The poster frame (its loading, events and renderer) and decoded video, with a host media player.
-  /// @see https://html.spec.whatwg.org/multipage/media.html#htmlvideoelement
+  /// @see https://html.spec.whatwg.org/multipage/media.html#the-video-element
   class HTMLVideoElement : public HTMLMediaElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLVideoElement);

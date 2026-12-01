@@ -125,6 +125,52 @@ namespace krys::web
     return *_cachedParsedMediaAttribute;
   }
 
+  void HTMLSourceElement::UpdateInsertedIntoPicture(HTMLPictureElement &pictureElement) noexcept
+  {
+    _insertedIntoPicture = &pictureElement;
+
+    // The new source element only is a relevant mutation if it precedes any img element.
+    _shouldCallSourcesChanged = true;
+    for (const auto *node = PreviousSibling(); node; node = node->PreviousSibling())
+    {
+      if (Is<HTMLImageElement>(*node))
+      {
+        _shouldCallSourcesChanged = false;
+      }
+    }
+  }
+
+  void HTMLSourceElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                             Maybe<DOMStringView> value,
+                                             const DOMStringAtom &namespaceURI) noexcept
+  {
+    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI != null)
+    {
+      return;
+    }
+
+    if (localName == u8"type" || localName == u8"srcset" || localName == u8"sizes" || localName == u8"media")
+    {
+      if (localName == u8"media")
+      {
+        _cachedParsedMediaAttribute = null;
+      }
+      auto *pictureElement = DynamicDowncast<HTMLPictureElement>(ParentElement());
+      if (_shouldCallSourcesChanged && pictureElement)
+      {
+        pictureElement->SourcesChanged();
+      }
+    }
+    else if (localName == u8"width" || localName == u8"height")
+    {
+      if (auto *pictureElement = DynamicDowncast<HTMLPictureElement>(ParentElement()))
+      {
+        pictureElement->SourceDimensionAttributesChanged(*this);
+      }
+    }
+  }
+
   // https://html.spec.whatwg.org/multipage/embedded-content.html#the-source-element:html-element-insertion-steps
   void HTMLSourceElement::OnInsert() noexcept
   {
@@ -201,52 +247,6 @@ namespace krys::web
     if (newPicture && newPicture != oldPicture && _shouldCallSourcesChanged)
     {
       newPicture->SourcesChanged();
-    }
-  }
-
-  void HTMLSourceElement::UpdateInsertedIntoPicture(HTMLPictureElement &pictureElement) noexcept
-  {
-    _insertedIntoPicture = &pictureElement;
-
-    // The new source element only is a relevant mutation if it precedes any img element.
-    _shouldCallSourcesChanged = true;
-    for (const auto *node = PreviousSibling(); node; node = node->PreviousSibling())
-    {
-      if (Is<HTMLImageElement>(*node))
-      {
-        _shouldCallSourcesChanged = false;
-      }
-    }
-  }
-
-  void HTMLSourceElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                             Maybe<DOMStringView> value,
-                                             const DOMStringAtom &namespaceURI) noexcept
-  {
-    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI != null)
-    {
-      return;
-    }
-
-    if (localName == u8"type" || localName == u8"srcset" || localName == u8"sizes" || localName == u8"media")
-    {
-      if (localName == u8"media")
-      {
-        _cachedParsedMediaAttribute = null;
-      }
-      auto *pictureElement = DynamicDowncast<HTMLPictureElement>(ParentElement());
-      if (_shouldCallSourcesChanged && pictureElement)
-      {
-        pictureElement->SourcesChanged();
-      }
-    }
-    else if (localName == u8"width" || localName == u8"height")
-    {
-      if (auto *pictureElement = DynamicDowncast<HTMLPictureElement>(ParentElement()))
-      {
-        pictureElement->SourceDimensionAttributesChanged(*this);
-      }
     }
   }
 }

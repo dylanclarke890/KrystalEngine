@@ -30,6 +30,26 @@
 
 namespace krys::web::html
 {
+  // The steps are those of HTMLHyperlinkElementUtils, whose url is FullUrl(): an invalid URL is a null one,
+  // and reinitializing the url is computing it again.
+
+#pragma region HyperlinkElementUtils Mixin
+
+  USVString UrlDecomposition::Origin() const noexcept
+  {
+    // 1. Reinitialize url.
+    auto fullUrl = FullUrl();
+
+    // 2. If this's url is null, return the empty string.
+    if (!fullUrl.IsValid())
+    {
+      return {};
+    }
+
+    // 3. Return the serialization of this's url's origin.
+    return SerializedOrigin(fullUrl);
+  }
+
   USVString UrlDecomposition::SerializedOrigin(const net::Url &url) noexcept
   {
     // https://url.spec.whatwg.org/#concept-url-origin
@@ -69,24 +89,6 @@ namespace krys::web::html
 
     // 1. If origin is an opaque origin, then return "null".
     return USVString(u8"null");
-  }
-
-  // The steps are those of HTMLHyperlinkElementUtils, whose url is FullUrl(): an invalid URL is a null one,
-  // and reinitializing the url is computing it again.
-
-  USVString UrlDecomposition::Origin() const noexcept
-  {
-    // 1. Reinitialize url.
-    auto fullUrl = FullUrl();
-
-    // 2. If this's url is null, return the empty string.
-    if (!fullUrl.IsValid())
-    {
-      return {};
-    }
-
-    // 3. Return the serialization of this's url's origin.
-    return SerializedOrigin(fullUrl);
   }
 
   USVString UrlDecomposition::Protocol() const noexcept
@@ -268,41 +270,6 @@ namespace krys::web::html
     return USVString(utf8_string(reinterpret_cast<const char8_t *>(std::to_string(*port).c_str())));
   }
 
-  Maybe<Maybe<uint16>> UrlDecomposition::ParsePort(DOMStringView string, DOMStringView protocol) noexcept
-  {
-    // https://url.spec.whatwg.org/#port-state with state override given.
-    uint32 port {0};
-    bool foundDigit = false;
-    for (auto c : string)
-    {
-      // https://infra.spec.whatwg.org/#ascii-tab-or-newline
-      if (c == u8'\t' || c == u8'\n' || c == u8'\r')
-      {
-        continue;
-      }
-      if (text::IsASCIIDigit(c))
-      {
-        port = port * 10 + static_cast<uint32>(c - u8'0');
-        foundDigit = true;
-        if (port > std::numeric_limits<uint16>::max())
-        {
-          return std::nullopt;
-        }
-        continue;
-      }
-      if (!foundDigit)
-      {
-        return std::nullopt;
-      }
-      break;
-    }
-    if (!foundDigit || net::IsDefaultPortForProtocol(static_cast<uint16>(port), protocol))
-    {
-      return Maybe<uint16>();
-    }
-    return Maybe<uint16>(static_cast<uint16>(port));
-  }
-
   void UrlDecomposition::Port(DOMStringView value) noexcept
   {
     // 1. Reinitialize url.
@@ -452,5 +419,42 @@ namespace krys::web::html
 
     // 6. Update href.
     SetFullUrl(fullUrl);
+  }
+
+#pragma endregion
+
+  Maybe<Maybe<uint16>> UrlDecomposition::ParsePort(DOMStringView string, DOMStringView protocol) noexcept
+  {
+    // https://url.spec.whatwg.org/#port-state with state override given.
+    uint32 port {0};
+    bool foundDigit = false;
+    for (auto c : string)
+    {
+      // https://infra.spec.whatwg.org/#ascii-tab-or-newline
+      if (c == u8'\t' || c == u8'\n' || c == u8'\r')
+      {
+        continue;
+      }
+      if (text::IsASCIIDigit(c))
+      {
+        port = port * 10 + static_cast<uint32>(c - u8'0');
+        foundDigit = true;
+        if (port > std::numeric_limits<uint16>::max())
+        {
+          return std::nullopt;
+        }
+        continue;
+      }
+      if (!foundDigit)
+      {
+        return std::nullopt;
+      }
+      break;
+    }
+    if (!foundDigit || net::IsDefaultPortForProtocol(static_cast<uint16>(port), protocol))
+    {
+      return Maybe<uint16>();
+    }
+    return Maybe<uint16>(static_cast<uint16>(port));
   }
 }

@@ -13,6 +13,8 @@ namespace krys::web
   {
   }
 
+#pragma region HTMLFontElement
+
   DOMString HTMLFontElement::Color() const noexcept
   {
     return html::Reflect<DOMString>(*this, u8"color").value_or(u8"");
@@ -191,6 +193,8 @@ namespace krys::web
       }
     }
   }
+
+#pragma endregion
 
   bool HTMLFontElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                            const DOMStringAtom &namespaceURI) const noexcept

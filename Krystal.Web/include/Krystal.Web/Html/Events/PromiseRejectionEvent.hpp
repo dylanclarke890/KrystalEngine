@@ -20,7 +20,7 @@ namespace krys::web
   /// @brief Fired at a window when a promise of its realm is rejected and nothing has handled it by the task
   /// after the next microtask checkpoint (`unhandledrejection`, cancelable), and when one it was told of is
   /// handled later (`rejectionhandled`).
-  /// @see https://html.spec.whatwg.org/multipage/webappapis.html#promiserejectionevent
+  /// @see https://html.spec.whatwg.org/multipage/webappapis.html#unhandled-promise-rejections
   class PromiseRejectionEvent final : public Event
   {
   private:
@@ -38,6 +38,8 @@ namespace krys::web
     KRYS_NODISCARD static Ref<PromiseRejectionEvent> Create(const DOMStringAtom &type, PromiseBase &promise,
                                                             bool isCancelable) noexcept;
 
+#pragma region PromiseRejectionEvent - https://html.spec.whatwg.org/multipage/webappapis.html#promiserejectionevent
+
     /// @brief The promise it's about: one a listener can handle, or mark as handled.
     /// @see https://html.spec.whatwg.org/multipage/webappapis.html#dom-promiserejectionevent-promise
     KRYS_NODISCARD PromiseBase &Promise() const noexcept
@@ -51,6 +53,8 @@ namespace krys::web
     {
       return _reason;
     }
+
+#pragma endregion
 
     KRYS_NODISCARD bool IsPromiseRejectionEvent() const noexcept final
     {

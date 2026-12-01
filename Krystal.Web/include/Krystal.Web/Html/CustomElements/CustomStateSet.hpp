@@ -38,7 +38,7 @@ namespace krys::web
 namespace krys::web::html
 {
   /// @brief The custom states of a custom element, which `:state()` matches; set through its internals.
-  /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#customstateset
+  /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#custom-state-pseudo-class
   class CustomStateSet : public RefCounted<CustomStateSet>
   {
   private:
@@ -52,6 +52,8 @@ namespace krys::web::html
 
     KRYS_NODISCARD static Ref<CustomStateSet> Create(Element &element) noexcept;
 
+#pragma region CustomStateSet - https://html.spec.whatwg.org/multipage/custom-elements.html#customstateset
+
     /// @return Whether @p state wasn't in the set.
     bool Add(const DOMStringAtom &state) noexcept;
 
@@ -63,6 +65,8 @@ namespace krys::web::html
     KRYS_NODISCARD bool Has(const DOMStringAtom &state) const noexcept;
 
     KRYS_NODISCARD size_t Size() const noexcept;
+
+#pragma endregion
 
     /// @brief The states, in the order they were added.
     KRYS_NODISCARD const ListHashSet<DOMStringAtom> &States() const noexcept

@@ -59,6 +59,7 @@ namespace krys::web
   };
 
   /// @see https://dom.spec.whatwg.org/#concept-event-listener
+  /// @see https://dom.spec.whatwg.org/#interface-eventtarget
   class EventListener : public RefCounted<EventListener>, public CanMakeWeakPtr<EventListener>
   {
     friend class dom::EventTargetAlgorithms;

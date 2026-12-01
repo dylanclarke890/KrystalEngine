@@ -178,6 +178,12 @@ namespace krys::web
       return _delegatesFocus;
     }
 
+    /// @see https://dom.spec.whatwg.org/#dom-shadowroot-serializable
+    KRYS_NODISCARD bool Serialisable() const noexcept
+    {
+      return _serializable;
+    }
+
     /// @see https://dom.spec.whatwg.org/#dom-shadowroot-slotassignment
     KRYS_NODISCARD dom::SlotAssignmentMode SlotAssignment() const noexcept
     {
@@ -190,23 +196,6 @@ namespace krys::web
       return _clonable;
     }
 
-    /// @see https://dom.spec.whatwg.org/#dom-shadowroot-serializable
-    KRYS_NODISCARD bool Serialisable() const noexcept
-    {
-      return _serializable;
-    }
-
-    /// @brief The ID of the element in the shadow tree that references to the host (a label's `for`, a
-    /// button's `commandfor`) go to, or null for the host itself.
-    /// @see https://dom.spec.whatwg.org/#dom-shadowroot-referencetarget
-    KRYS_NODISCARD const Maybe<DOMString> &ReferenceTarget() const noexcept
-    {
-      return _referenceTarget;
-    }
-
-    /// @see https://dom.spec.whatwg.org/#dom-shadowroot-referencetarget
-    void SetReferenceTarget(Maybe<DOMString> referenceTarget) noexcept;
-
     /// @see https://dom.spec.whatwg.org/#dom-shadowroot-host
     KRYS_NODISCARD Element *Host() const noexcept;
 
@@ -216,7 +205,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region ShadowRoot (HTML extensions) - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-parsing-and-serialization
+#pragma region ShadowRoot (HTML extensions) - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#ShadowRoot-partial
 
     /// @brief Replaces the shadow root's children with @p html, parsed as HTML in its host's context,
     /// sanitized by @p options (the default configuration if it gives none) with unsafe content removed.
@@ -224,6 +213,7 @@ namespace krys::web
     ExceptionOr<void> SetHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
 
     /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-shadowroot-sethtml
     ExceptionOr<void> SetHTML(DOMStringView html) noexcept;
 
     /// @brief Appends @p html, parsed as HTML in the host's context, sanitized by @p options (the default
@@ -232,6 +222,7 @@ namespace krys::web
     ExceptionOr<void> AppendHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
 
     /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-shadowroot-appendhtml
     ExceptionOr<void> AppendHTML(DOMStringView html) noexcept;
 
     /// @brief Prepends @p html, parsed as HTML in the host's context, sanitized by @p options (the default
@@ -240,6 +231,7 @@ namespace krys::web
     ExceptionOr<void> PrependHTML(DOMStringView html, const html::SetHTMLOptions &options) noexcept;
 
     /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-shadowroot-prependhtml
     ExceptionOr<void> PrependHTML(DOMStringView html) noexcept;
 
     /// @brief Replaces the shadow root's children with @p html, parsed as HTML in its host's context;
@@ -248,6 +240,7 @@ namespace krys::web
     ExceptionOr<void> SetHTMLUnsafe(DOMStringView html, const html::SetHTMLUnsafeOptions &options) noexcept;
 
     /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-shadowroot-sethtmlunsafe
     ExceptionOr<void> SetHTMLUnsafe(DOMStringView html) noexcept;
 
     /// @brief Appends @p html, parsed as HTML in the host's context; sanitized only if @p options gives a
@@ -257,6 +250,7 @@ namespace krys::web
                                        const html::SetHTMLUnsafeOptions &options) noexcept;
 
     /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-shadowroot-appendhtmlunsafe
     ExceptionOr<void> AppendHTMLUnsafe(DOMStringView html) noexcept;
 
     /// @brief Prepends @p html, parsed as HTML in the host's context; sanitized only if @p options gives a
@@ -266,6 +260,7 @@ namespace krys::web
                                         const html::SetHTMLUnsafeOptions &options) noexcept;
 
     /// @brief The same, with default options.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-shadowroot-prependhtmlunsafe
     ExceptionOr<void> PrependHTMLUnsafe(DOMStringView html) noexcept;
 
     /// @brief The shadow root's children serialised as HTML, with the shadow roots @p options asks for.
@@ -274,6 +269,7 @@ namespace krys::web
 
     /// @brief The same, with no shadow roots.
     /// @note An overload rather than a default argument, which would need ShadowRoot's definition here.
+    /// @see https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-shadowroot-gethtml
     KRYS_NODISCARD DOMString GetHTML() const noexcept;
 
     /// @brief The children serialized; in an XML document, an `InvalidStateError` if they can't be serialized
@@ -286,7 +282,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region DocumentOrShadowRoot Mixin (CSSOM) - https://drafts.csswg.org/cssom/#extensions-to-the-document-or-shadow-root-interface
+#pragma region DocumentOrShadowRoot Mixin (CSSOM extensions) - https://drafts.csswg.org/cssom/#extensions-to-the-document-or-shadow-root-interface
 
     /// @brief The style sheets of the shadow root, in order.
     /// @see https://drafts.csswg.org/cssom/#dom-documentorshadowroot-stylesheets
@@ -294,13 +290,24 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region DocumentOrShadowRoot Mixin (Web Animations) - https://drafts.csswg.org/web-animations-1/#extensions-to-the-documentorshadowroot-interface-mixin
+#pragma region DocumentOrShadowRoot Mixin (Web Animations extensions) - https://drafts.csswg.org/web-animations-1/#extensions-to-the-documentorshadowroot-interface-mixin
 
     /// @brief The relevant animations whose effects target elements in this shadow tree, in composite order.
     /// @see https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
     KRYS_NODISCARD List<RefPtr<WebAnimation>> GetAnimations() noexcept;
 
 #pragma endregion
+
+    /// @brief The ID of the element in the shadow tree that references to the host (a label's `for`, a
+    /// button's `commandfor`) go to, or null for the host itself.
+    /// @see https://dom.spec.whatwg.org/#dom-shadowroot-referencetarget
+    KRYS_NODISCARD const Maybe<DOMString> &ReferenceTarget() const noexcept
+    {
+      return _referenceTarget;
+    }
+
+    /// @see https://dom.spec.whatwg.org/#dom-shadowroot-referencetarget
+    void SetReferenceTarget(Maybe<DOMString> referenceTarget) noexcept;
 
     /// @brief Whether the shadow root was attached while its host was a custom element, so that the host's
     /// internals expose it.

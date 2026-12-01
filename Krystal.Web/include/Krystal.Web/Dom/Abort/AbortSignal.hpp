@@ -20,7 +20,7 @@ namespace krys::web
   class AbortAlgorithmHandle;
   class Document;
 
-  /// @see https://dom.spec.whatwg.org/#abortsignal
+  /// @see https://dom.spec.whatwg.org/#interface-AbortSignal
   class AbortSignal : public EventTarget
   {
     friend class AbortAlgorithmHandle;
@@ -57,7 +57,7 @@ namespace krys::web
     bool _dependent {false};
 
   public:
-#pragma region Abort Signal - https://dom.spec.whatwg.org/#abortsignal
+#pragma region AbortSignal - https://dom.spec.whatwg.org/#abortsignal
 
     /// @see https://dom.spec.whatwg.org/#dom-abortsignal-abort
     static Ref<AbortSignal> Abort(Maybe<Exception> reason = null) noexcept;

@@ -50,7 +50,8 @@ namespace krys::web
     NotAllowedError,
     OptOutError,
 
-    /// @brief The simple exceptions Krystal.Web throws, which are ECMAScript errors rather than `DOMException`s.
+    /// @brief The simple exceptions Krystal.Web throws, which are ECMAScript errors rather than
+    /// `DOMException`s.
     /// @see https://webidl.spec.whatwg.org/#dfn-simple-exception
     RangeError,
     TypeError,
@@ -64,6 +65,7 @@ namespace krys::web
   /// @brief An exception an algorithm throws, as the error of an `ExceptionOr`: its code and an optional
   /// message for whoever reads it.
   /// @see https://webidl.spec.whatwg.org/#idl-exceptions
+  /// @see https://webidl.spec.whatwg.org/#idl-DOMException
   class Exception
   {
   private:
@@ -76,14 +78,20 @@ namespace krys::web
     {
     }
 
+#pragma region DOMException - https://webidl.spec.whatwg.org/#idl-DOMException
+
+    /// @see https://webidl.spec.whatwg.org/#dom-domexception-message
+    KRYS_NODISCARD const utf8_string &Message() const noexcept
+    {
+      return _message;
+    }
+
+    /// @see https://webidl.spec.whatwg.org/#dom-domexception-code
     KRYS_NODISCARD ExceptionCode Code() const noexcept
     {
       return _code;
     }
 
-    KRYS_NODISCARD const utf8_string &Message() const noexcept
-    {
-      return _message;
-    }
+#pragma endregion
   };
 }

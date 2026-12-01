@@ -12,6 +12,20 @@ namespace krys::web
   {
   }
 
+#pragma region HTMLHeadingElement (Obsolete methods)
+
+  DOMString HTMLHeadingElement::Align() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"align").value_or(u8"");
+  }
+
+  void HTMLHeadingElement::Align(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"align", krys::move(value));
+  }
+
+#pragma endregion
+
   uint32 HTMLHeadingElement::ComputedHeadingLevel() const noexcept
   {
     // 1. Let level be 0.
@@ -97,18 +111,4 @@ namespace krys::web
     // 4. Return offset.
     return offset;
   }
-
-#pragma region HTMLHeadingElement Obsolete members
-
-  DOMString HTMLHeadingElement::Align() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"align").value_or(u8"");
-  }
-
-  void HTMLHeadingElement::Align(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"align", krys::move(value));
-  }
-
-#pragma endregion
 }

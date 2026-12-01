@@ -6,7 +6,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/iframe-embed-object.html#htmlobjectelement
+  /// @see https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-object-element
   class HTMLObjectElement : public HTMLPlugInElement, public html::FormListedElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLObjectElement);
@@ -18,11 +18,6 @@ namespace krys::web
     HTMLObjectElement(Document &document) noexcept;
 
     ~HTMLObjectElement() noexcept override;
-
-    KRYS_NODISCARD bool IsReplaced(const RenderStyle * = nullptr) const noexcept override
-    {
-      return true;
-    }
 
 #pragma region HTMLObjectElement - https://html.spec.whatwg.org/multipage/iframe-embed-object.html#htmlobjectelement
 
@@ -56,9 +51,6 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/iframe-embed-object.html#dom-object-height
     void Height(DOMString value) noexcept;
 
-    // (No `contentDocument`, `contentWindow` or `getSVGDocument()`: an object loads no nested document, as
-    // subframes aren't planned; see OVERVIEW.md.)
-
     /// @brief Objects are never candidates for constraint validation.
     /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-cva-willvalidate
     KRYS_NODISCARD bool WillValidate() const noexcept final
@@ -80,7 +72,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLObjectElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLObjectElement-partial
+#pragma region HTMLObjectElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLObjectElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-object-align
     KRYS_NODISCARD DOMString Align() const noexcept;
@@ -149,6 +141,14 @@ namespace krys::web
     void Border(DOMString value) noexcept;
 
 #pragma endregion
+
+    // (No `contentDocument`, `contentWindow` or `getSVGDocument()`: an object loads no nested document, as
+    // subframes aren't planned; see OVERVIEW.md.)
+
+    KRYS_NODISCARD bool IsReplaced(const RenderStyle * = nullptr) const noexcept override
+    {
+      return true;
+    }
 
     KRYS_NODISCARD bool IsFormListedElement() const noexcept final
     {

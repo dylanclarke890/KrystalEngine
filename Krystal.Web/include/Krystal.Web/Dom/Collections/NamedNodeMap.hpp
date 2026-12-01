@@ -42,11 +42,23 @@ namespace krys::web
     /// @see https://dom.spec.whatwg.org/#dom-namednodemap-item
     KRYS_NODISCARD RefPtr<const Attr> Item(size_t index) const noexcept;
 
+    /// @see https://dom.spec.whatwg.org/#dom-namednodemap-item
+    KRYS_NODISCARD RefPtr<Attr> operator[](size_t index) noexcept;
+
+    /// @see https://dom.spec.whatwg.org/#dom-namednodemap-item
+    KRYS_NODISCARD RefPtr<const Attr> operator[](size_t index) const noexcept;
+
     /// @see https://dom.spec.whatwg.org/#dom-namednodemap-getnameditem
     KRYS_NODISCARD RefPtr<Attr> GetNamedItem(DOMStringAtom qualifiedName) noexcept;
 
     /// @see https://dom.spec.whatwg.org/#dom-namednodemap-getnameditem
     KRYS_NODISCARD RefPtr<const Attr> GetNamedItem(DOMStringAtom qualifiedName) const noexcept;
+
+    /// @see https://dom.spec.whatwg.org/#dom-namednodemap-getnameditem
+    KRYS_NODISCARD RefPtr<Attr> operator[](DOMStringAtom qualifiedName) noexcept;
+
+    /// @see https://dom.spec.whatwg.org/#dom-namednodemap-getnameditem
+    KRYS_NODISCARD RefPtr<const Attr> operator[](DOMStringAtom qualifiedName) const noexcept;
 
     /// @see https://dom.spec.whatwg.org/#dom-namednodemap-getnameditemns
     KRYS_NODISCARD RefPtr<Attr> GetNamedItemNS(DOMStringAtom attrNamespace, DOMStringAtom localName) noexcept;
@@ -66,18 +78,6 @@ namespace krys::web
 
     /// @see https://dom.spec.whatwg.org/#dom-namednodemap-removenameditemns
     ExceptionOr<Ref<Attr>> RemoveNamedItemNS(DOMStringAtom attrNamespace, DOMStringAtom localName) noexcept;
-
-    /// @see https://dom.spec.whatwg.org/#dom-namednodemap-item
-    KRYS_NODISCARD RefPtr<Attr> operator[](size_t index) noexcept;
-
-    /// @see https://dom.spec.whatwg.org/#dom-namednodemap-item
-    KRYS_NODISCARD RefPtr<const Attr> operator[](size_t index) const noexcept;
-
-    /// @see https://dom.spec.whatwg.org/#dom-namednodemap-getnameditem
-    KRYS_NODISCARD RefPtr<Attr> operator[](DOMStringAtom qualifiedName) noexcept;
-
-    /// @see https://dom.spec.whatwg.org/#dom-namednodemap-getnameditem
-    KRYS_NODISCARD RefPtr<const Attr> operator[](DOMStringAtom qualifiedName) const noexcept;
 
 #pragma endregion
 

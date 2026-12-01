@@ -9,7 +9,7 @@ namespace krys::web
   class HTMLCollection;
   class HTMLOptionElement;
 
-  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#htmldatalistelement
+  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-datalist-element
   class HTMLDataListElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLDataListElement);
@@ -21,9 +21,13 @@ namespace krys::web
   public:
     HTMLDataListElement(Document &document) noexcept;
 
+#pragma region HTMLDataListElement - https://html.spec.whatwg.org/multipage/form-elements.html#htmldatalistelement
+
     /// @brief The option elements that are descendants of the datalist.
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-datalist-options
     KRYS_NODISCARD Ref<HTMLCollection> Options() noexcept;
+
+#pragma endregion
 
     /// @brief The options that are suggestions: those that aren't disabled and have a value, in tree order.
     /// @see https://html.spec.whatwg.org/multipage/input.html#concept-input-list

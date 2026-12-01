@@ -57,29 +57,11 @@ namespace krys::web
 
   DataTransferItemList::~DataTransferItemList() noexcept = default;
 
-  void DataTransferItemList::AddRef() const noexcept
-  {
-    _dataTransfer.AddRef();
-  }
-
-  void DataTransferItemList::SubRef() const noexcept
-  {
-    _dataTransfer.SubRef();
-  }
-
-  uint32 DataTransferItemList::GetRefCount() const noexcept
-  {
-    return _dataTransfer.GetRefCount();
-  }
+#pragma region DataTransferItemList
 
   uint32 DataTransferItemList::Length() const noexcept
   {
     return static_cast<uint32>(EnsureItems().size());
-  }
-
-  bool DataTransferItemList::IsSupportedPropertyIndex(uint32 index) noexcept
-  {
-    return index < EnsureItems().size();
   }
 
   RefPtr<DataTransferItem> DataTransferItemList::Item(uint32 index) noexcept
@@ -210,6 +192,28 @@ namespace krys::web
     {
       _dataTransfer.UpdateFileList(_document.get());
     }
+  }
+
+#pragma endregion
+
+  void DataTransferItemList::AddRef() const noexcept
+  {
+    _dataTransfer.AddRef();
+  }
+
+  void DataTransferItemList::SubRef() const noexcept
+  {
+    _dataTransfer.SubRef();
+  }
+
+  uint32 DataTransferItemList::GetRefCount() const noexcept
+  {
+    return _dataTransfer.GetRefCount();
+  }
+
+  bool DataTransferItemList::IsSupportedPropertyIndex(uint32 index) noexcept
+  {
+    return index < EnsureItems().size();
   }
 
   List<Ref<DataTransferItem>> &DataTransferItemList::EnsureItems() const noexcept

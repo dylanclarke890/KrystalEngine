@@ -37,11 +37,15 @@ namespace krys::web
                                                     bool isCancelable, bool isComposed,
                                                     Ref<html::DOMFormData> &&formData) noexcept;
 
+#pragma region FormDataEvent - https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#formdataevent
+
     /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-formdataevent-formdata
     KRYS_NODISCARD html::DOMFormData &FormData() const noexcept
     {
       return *_formData;
     }
+
+#pragma endregion
 
     KRYS_NODISCARD bool IsFormDataEvent() const noexcept final
     {

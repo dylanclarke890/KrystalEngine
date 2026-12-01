@@ -25,7 +25,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLLIElement Obsolete members
+#pragma region HTMLLIElement (Obsolete methods)
 
   DOMString HTMLLIElement::Type() const noexcept
   {
@@ -38,8 +38,6 @@ namespace krys::web
   }
 
 #pragma endregion
-
-#pragma region Presentational hints
 
   bool HTMLLIElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
                                                          const DOMStringAtom &namespaceURI) const noexcept
@@ -119,6 +117,4 @@ namespace krys::web
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
-
-#pragma endregion
 }

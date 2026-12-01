@@ -13,6 +13,25 @@
 
 namespace krys::web::html::mixins
 {
+#pragma region HTMLOrSVGOrMathMLElement Mixin
+
+  bool HTMLOrSVGOrMathMLElement::Autofocus(const Element &element) noexcept
+  {
+    return element.HasAttribute(u8"autofocus");
+  }
+
+  void HTMLOrSVGOrMathMLElement::Autofocus(Element &element, bool value) noexcept
+  {
+    if (value)
+    {
+      dom::ElementAlgorithms::SetAttributeValue(element, u8"autofocus", u8"");
+    }
+    else
+    {
+      element.RemoveAttribute(u8"autofocus");
+    }
+  }
+
   // https://html.spec.whatwg.org/multipage/interaction.html#dom-tabindex
   int32 HTMLOrSVGOrMathMLElement::TabIndex(const Element &element) noexcept
   {
@@ -64,23 +83,6 @@ namespace krys::web::html::mixins
     CEReactionsScope ceReactions;
     auto string = std::to_string(value);
     dom::ElementAlgorithms::SetAttributeValue(element, u8"tabindex", DOMString(string.begin(), string.end()));
-  }
-
-  bool HTMLOrSVGOrMathMLElement::Autofocus(const Element &element) noexcept
-  {
-    return element.HasAttribute(u8"autofocus");
-  }
-
-  void HTMLOrSVGOrMathMLElement::Autofocus(Element &element, bool value) noexcept
-  {
-    if (value)
-    {
-      dom::ElementAlgorithms::SetAttributeValue(element, u8"autofocus", u8"");
-    }
-    else
-    {
-      element.RemoveAttribute(u8"autofocus");
-    }
   }
 
   // https://html.spec.whatwg.org/multipage/interaction.html#dom-focus
@@ -136,4 +138,6 @@ namespace krys::web::html::mixins
   {
     FocusAlgorithms::UnfocusingSteps(element);
   }
+
+#pragma endregion
 }

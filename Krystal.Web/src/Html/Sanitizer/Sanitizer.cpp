@@ -99,6 +99,8 @@ namespace krys::web::html
     return sanitizer;
   }
 
+#pragma region Sanitizer
+
   SanitizerConfig Sanitizer::Get() const noexcept
   {
     // 1. Let config be this's configuration.
@@ -535,4 +537,6 @@ namespace krys::web::html
     // Return the result of removing unsafe from this's configuration.
     return SanitizerAlgorithms::RemoveUnsafe(_configuration);
   }
+
+#pragma endregion
 }

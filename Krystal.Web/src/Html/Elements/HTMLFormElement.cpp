@@ -225,6 +225,34 @@ namespace krys::web
     html::Reflect<DOMString>(*this, u8"target", krys::move(value));
   }
 
+  DOMString HTMLFormElement::EffectiveTarget(const Event *event,
+                                             HTMLFormControlElement *overrideSubmitter) const noexcept
+  {
+    // The submitter's formtarget is the target given to get an element's target:
+    // https://html.spec.whatwg.org/#get-an-element's-target
+    // 1. If target is null:
+    // 1a. If element has a target attribute, then set target to that attribute's value.
+    // 1b. Otherwise, if element's node document contains a base element with a target attribute, set target
+    //     to the value of the target attribute of the first such base element.
+    // 2. If target is not null, and contains an ASCII tab or newline and a U+003C (<), then set target to
+    //    "_blank".
+    // 3. Return target.
+    if (auto *submitter = overrideSubmitter ? overrideSubmitter : FindSubmitter(event))
+    {
+      if (auto targetValue = submitter->GetAttribute(u8"formtarget"))
+      {
+        return MakeTargetBlankIfHasDanglingMarkup(*targetValue);
+      }
+    }
+
+    if (auto targetValue = GetAttribute(u8"target"))
+    {
+      return MakeTargetBlankIfHasDanglingMarkup(*targetValue);
+    }
+
+    return MakeTargetBlankIfHasDanglingMarkup(NodeDocument().BaseTarget());
+  }
+
   DOMString HTMLFormElement::Rel() const noexcept
   {
     return html::Reflect<DOMString>(*this, u8"rel").value_or(u8"");
@@ -420,311 +448,84 @@ namespace krys::web
     return ValidateInteractively();
   }
 
-  // https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#interactively-validate-the-constraints
-  bool HTMLFormElement::ValidateInteractively() noexcept
+#pragma endregion
+
+  List<Ref<Element>> HTMLFormElement::NamedElements(DOMStringView name) noexcept
   {
-    for (auto &element : CopyValidatedListedElementsVector())
+    if (name.empty())
     {
-      element->AsValidatedFormListedElement()->HideVisibleValidationMessage();
+      return {};
     }
 
-    // 1. Statically validate the constraints of form, and let unhandled invalid controls be the list of
-    //    elements returned if the result was negative.
-    // 2. If the result was positive, then return that result.
-    List<Ref<HTMLElement>> unhandledInvalidControls;
-    if (!CheckInvalidControlsAndCollectUnhandled(unhandledInvalidControls))
+    // https://html.spec.whatwg.org/multipage/forms.html#dom-form-nameditem
+    auto namedItems = Elements()->NamedItems(name);
+    if (namedItems.empty())
     {
-      return true;
+      namedItems = NamedImages(name);
     }
 
-    // 3. Report the problems with the constraints of at least one of the elements given in unhandled invalid
-    //    controls to the user.
-
-    // The form has invalid controls, so the submission is aborted and a validation message is shown on a
-    // focusable control.
-    Ref<HTMLFormElement> protectedThis = ShareRef(*this);
-
-    // The first focusable invalid control is focused, with its validation message.
-    bool shouldFocus = true;
-    for (auto &element : unhandledInvalidControls)
+    auto *elementFromPast = ElementFromPastNamesMap(name);
+    if (namedItems.size() == 1 && namedItems.front().get() != elementFromPast)
     {
-      auto *control = element->AsValidatedFormListedElement();
-      if (auto *validationAnchor = control->FocusableValidationAnchorElement())
-      {
-        if (shouldFocus)
-        {
-          shouldFocus = false;
-          control->FocusAndShowValidationMessage(*validationAnchor);
-        }
-      }
-      else
-      {
-        control->ReportNonFocusableControlError();
-      }
+      AddToPastNamesMap(*Downcast<HTMLElement>(*namedItems.front()).AsFormAssociatedElement(), name);
+    }
+    else if (elementFromPast && namedItems.empty())
+    {
+      namedItems.emplace_back(ShareRef(*elementFromPast));
     }
 
-    // 4. Return a negative result.
-    return false;
+    return namedItems;
   }
 
-  void HTMLFormElement::SubmitImplicitly(Event &event, bool fromImplicitSubmissionTrigger) noexcept
+  bool HTMLFormElement::IsSupportedPropertyName(DOMStringView name) noexcept
   {
-    uint32 submissionTriggerCount = 0;
-    for (auto &element : CopyListedElementsVector())
-    {
-      auto *formElement = DynamicDowncast<HTMLFormControlElement>(*element);
-      if (!formElement)
-      {
-        continue;
-      }
-      if (formElement->IsSuccessfulSubmitButton())
-      {
-        (void)formElement->DispatchSimulatedClick(&event);
-        return;
-      }
-      if (formElement->CanTriggerImplicitSubmission())
-      {
-        ++submissionTriggerCount;
-      }
-    }
+    return !name.empty()
+           && (Elements()->NamedItem(name) || !NamedImages(name).empty() || ElementFromPastNamesMap(name));
+  }
 
-    if (!submissionTriggerCount)
-    {
-      return;
-    }
+  bool HTMLFormElement::ShouldAutocomplete() const noexcept
+  {
+    auto autocomplete = GetAttribute(u8"autocomplete");
+    return !autocomplete || !text::IsASCIICaselessEqual(DOMStringView(*autocomplete), u8"off");
+  }
 
-    // Without a submit button, only a form with a single field that blocks implicit submission submits.
-    if (fromImplicitSubmissionTrigger && submissionTriggerCount == 1)
+  void HTMLFormElement::RegisterImageElement(HTMLImageElement &element) noexcept
+  {
+    InvalidateLiveCollectionCaches();
+    _imageElements.push_back(CreateWeakPtr<HTMLImageElement>(&element));
+  }
+
+  void HTMLFormElement::UnregisterImageElement(HTMLImageElement &element) noexcept
+  {
+    InvalidateLiveCollectionCaches();
+    RemoveFromPastNamesMap(element);
+    auto position =
+      std::ranges::find_if(_imageElements, [&](auto &image) { return image.get() == &element; });
+    krys_debug_assert(position != _imageElements.end());
+    if (position != _imageElements.end())
     {
-      SubmitIfPossible(&event);
+      _imageElements.erase(position);
     }
   }
 
-  void HTMLFormElement::SubmitIfPossible(Event *event, HTMLFormControlElement *submitter,
-                                         FormSubmissionTrigger trigger) noexcept
+  List<Ref<Element>> HTMLFormElement::NamedImages(DOMStringView name) const noexcept
   {
-    // https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#form-submission-algorithm
-    if (!IsConnected())
+    List<Ref<Element>> images;
+    if (name.empty())
     {
-      return;
+      return images;
     }
-
-    auto *frame = NodeDocument().Frame();
-    if (_isSubmittingOrPreparingForSubmission || !frame)
+    for (auto &image : _imageElements)
     {
-      return;
-    }
-
-    _isSubmittingOrPreparingForSubmission = true;
-    _shouldSubmit = false;
-
-    for (auto &element : CopyListedElementsVector())
-    {
-      if (auto *formControlElement = DynamicDowncast<HTMLFormControlElement>(*element))
+      auto *element = image.get();
+      if (element && (element->GetAttribute(u8"id") == name || element->GetAttribute(u8"name") == name))
       {
-        formControlElement->SetInteractedWithSinceLastFormSubmitEvent(true);
+        images.push_back(ShareRef<Element>(*element));
       }
     }
-
-    bool shouldValidate = NodeDocument().Frame()
-                          && NodeDocument().GetSettings().InteractiveFormValidationEnabled && !NoValidate();
-    if (shouldValidate)
-    {
-      auto *submitElement = submitter ? submitter : FindSubmitter(event);
-      if (submitElement && submitElement->FormNoValidate())
-      {
-        shouldValidate = false;
-      }
-    }
-
-    // Interactive validation comes before the submit event.
-    if (shouldValidate && !ValidateInteractively())
-    {
-      _isSubmittingOrPreparingForSubmission = false;
-      return;
-    }
-
-    Ref<HTMLFormElement> protectedThis = ShareRef(*this);
-
-    // Let relatedTarget be form if the result of retargeting submitterButton against form is form; otherwise
-    // submitterButton. Fire submit, composed, with relatedTarget set to relatedTarget.
-    auto submitEvent = SubmitEvent::Create(ShareRefPtr(static_cast<HTMLElement *>(submitter)));
-    (void)dom::EventDispatcher::DispatchFromSource(*submitEvent, *this, submitter);
-
-    // Event handling could have resulted in _shouldSubmit becoming true as a side effect, too.
-    if (!submitEvent->DefaultPrevented())
-    {
-      _shouldSubmit = true;
-    }
-
-    _isSubmittingOrPreparingForSubmission = false;
-
-    if (!_shouldSubmit)
-    {
-      return;
-    }
-
-    if (auto plannedFormSubmission = std::exchange(_plannedFormSubmission, nullptr))
-    {
-      plannedFormSubmission->Cancel();
-    }
-
-    Submit(event, trigger, submitter);
-  }
-
-  void HTMLFormElement::Submit(Event *event, FormSubmissionTrigger trigger,
-                               HTMLFormControlElement *submitter) noexcept
-  {
-    // SubmitIfPossible also checks this, but some paths bypass it.
-    if (!IsConnected())
-    {
-      return;
-    }
-
-    if (_isConstructingEntryList)
-    {
-      return;
-    }
-
-    auto *frame = NodeDocument().Frame();
-    if (!frame || !frame->View())
-    {
-      return;
-    }
-
-    if (trigger != FormSubmissionTrigger::SubmittedByJavaScript && _isSubmittingOrPreparingForSubmission)
-    {
-      _shouldSubmit = true;
-      return;
-    }
-
-    _isSubmittingOrPreparingForSubmission = true;
-
-    if (event && !submitter)
-    {
-      // A submit event handler might have added a submit button to a form submitted implicitly without one,
-      // so it's searched for again.
-      for (auto &element : CopyListedElementsVector())
-      {
-        if (auto *control = DynamicDowncast<HTMLFormControlElement>(*element);
-            control && control->IsSuccessfulSubmitButton())
-        {
-          submitter = control;
-          break;
-        }
-      }
-    }
-
-    Ref<HTMLFormElement> protectedThis = ShareRef(*this); // Form submission can execute arbitrary JavaScript.
-
-    auto formSubmission = FormSubmission::Create(*this, submitter, _attributes, event, trigger);
-
-    if (!IsConnected())
-    {
-      return;
-    }
-
-    _plannedFormSubmission = CreateWeakPtr(formSubmission.get());
-
-    if (formSubmission->GetMethod() == FormSubmission::Method::Dialog)
-    {
-      SubmitDialog(krys::move(formSubmission));
-    }
-    else
-    {
-      frame->Loader().SubmitForm(krys::move(formSubmission));
-    }
-
-    _shouldSubmit = false;
-    _isSubmittingOrPreparingForSubmission = false;
-  }
-
-  // A dialog method submission closes the form's nearest dialog ancestor, if it's open, with the
-  // submission's return value.
-  // https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#form-submission-algorithm
-  void HTMLFormElement::SubmitDialog(const Ref<FormSubmission> &formSubmission) noexcept
-  {
-    RefPtr<HTMLDialogElement> dialog;
-    for (auto *ancestor = ParentElement(); ancestor; ancestor = ancestor->ParentElement())
-    {
-      if (auto *candidate = DynamicDowncast<HTMLDialogElement>(*ancestor))
-      {
-        dialog = ShareRefPtr(candidate);
-        break;
-      }
-    }
-
-    if (!dialog || !dialog->Open())
-    {
-      return;
-    }
-
-    dialog->CloseTheDialog(formSubmission->ReturnValue(), nullptr);
-  }
-
-  void HTMLFormElement::OnInsert() noexcept
-  {
-    HTMLElement::OnInsert();
-  }
-
-  void HTMLFormElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
-  {
-    // Not the root node, as the tree scope flags are out of date.
-    auto &root = dom::TreeQueries::Root(*this);
-    for (auto &element : CopyListedElementsVector())
-    {
-      element->AsFormListedElement()->FormOwnerRemovedFromTree(root);
-    }
-
-    auto images = _imageElements;
-    for (auto &image : images)
-    {
-      if (RefPtr<HTMLImageElement> element = ShareRefPtr(image.get()))
-      {
-        element->FormOwnerRemovedFromTree(root);
-      }
-    }
-
-    HTMLElement::OnRemove(isSubtreeRoot, oldAncestor);
-  }
-
-  void HTMLFormElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                           Maybe<DOMStringView> value,
-                                           const DOMStringAtom &namespaceURI) noexcept
-  {
-    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI != null)
-    {
-      return;
-    }
-
-    // The token lists follow their attributes.
-    if (localName == u8"rel" && _relList)
-    {
-      _relList->AssociatedAttributeValueChanged();
-    }
-
-    auto newValue = value.value_or(DOMStringView());
-    if (localName == u8"action")
-    {
-      _attributes.ParseAction(newValue);
-    }
-    else if (localName == u8"target")
-    {
-      _attributes.SetTarget(newValue);
-    }
-    else if (localName == u8"method")
-    {
-      _attributes.UpdateMethodType(newValue);
-    }
-    else if (localName == u8"enctype")
-    {
-      _attributes.UpdateEncodingType(newValue);
-    }
-    else if (localName == u8"accept-charset")
-    {
-      _attributes.SetAcceptCharset(newValue);
-    }
+    std::ranges::sort(images,
+                      [](const auto &a, const auto &b) { return std::is_lt(dom::TreeOrder(*a, *b)); });
+    return images;
   }
 
   uint32 HTMLFormElement::FormElementIndexWithFormAttribute(Element &element, uint32 rangeStart,
@@ -932,32 +733,156 @@ namespace krys::web
     _invalidFormControls.erase(position);
   }
 
-  DOMString HTMLFormElement::EffectiveTarget(const Event *event,
-                                             HTMLFormControlElement *overrideSubmitter) const noexcept
+  void HTMLFormElement::SubmitIfPossible(Event *event, HTMLFormControlElement *submitter,
+                                         FormSubmissionTrigger trigger) noexcept
   {
-    // The submitter's formtarget is the target given to get an element's target:
-    // https://html.spec.whatwg.org/#get-an-element's-target
-    // 1. If target is null:
-    // 1a. If element has a target attribute, then set target to that attribute's value.
-    // 1b. Otherwise, if element's node document contains a base element with a target attribute, set target
-    //     to the value of the target attribute of the first such base element.
-    // 2. If target is not null, and contains an ASCII tab or newline and a U+003C (<), then set target to
-    //    "_blank".
-    // 3. Return target.
-    if (auto *submitter = overrideSubmitter ? overrideSubmitter : FindSubmitter(event))
+    // https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#form-submission-algorithm
+    if (!IsConnected())
     {
-      if (auto targetValue = submitter->GetAttribute(u8"formtarget"))
+      return;
+    }
+
+    auto *frame = NodeDocument().Frame();
+    if (_isSubmittingOrPreparingForSubmission || !frame)
+    {
+      return;
+    }
+
+    _isSubmittingOrPreparingForSubmission = true;
+    _shouldSubmit = false;
+
+    for (auto &element : CopyListedElementsVector())
+    {
+      if (auto *formControlElement = DynamicDowncast<HTMLFormControlElement>(*element))
       {
-        return MakeTargetBlankIfHasDanglingMarkup(*targetValue);
+        formControlElement->SetInteractedWithSinceLastFormSubmitEvent(true);
       }
     }
 
-    if (auto targetValue = GetAttribute(u8"target"))
+    bool shouldValidate = NodeDocument().Frame()
+                          && NodeDocument().GetSettings().InteractiveFormValidationEnabled && !NoValidate();
+    if (shouldValidate)
     {
-      return MakeTargetBlankIfHasDanglingMarkup(*targetValue);
+      auto *submitElement = submitter ? submitter : FindSubmitter(event);
+      if (submitElement && submitElement->FormNoValidate())
+      {
+        shouldValidate = false;
+      }
     }
 
-    return MakeTargetBlankIfHasDanglingMarkup(NodeDocument().BaseTarget());
+    // Interactive validation comes before the submit event.
+    if (shouldValidate && !ValidateInteractively())
+    {
+      _isSubmittingOrPreparingForSubmission = false;
+      return;
+    }
+
+    Ref<HTMLFormElement> protectedThis = ShareRef(*this);
+
+    // Let relatedTarget be form if the result of retargeting submitterButton against form is form; otherwise
+    // submitterButton. Fire submit, composed, with relatedTarget set to relatedTarget.
+    auto submitEvent = SubmitEvent::Create(ShareRefPtr(static_cast<HTMLElement *>(submitter)));
+    (void)dom::EventDispatcher::DispatchFromSource(*submitEvent, *this, submitter);
+
+    // Event handling could have resulted in _shouldSubmit becoming true as a side effect, too.
+    if (!submitEvent->DefaultPrevented())
+    {
+      _shouldSubmit = true;
+    }
+
+    _isSubmittingOrPreparingForSubmission = false;
+
+    if (!_shouldSubmit)
+    {
+      return;
+    }
+
+    if (auto plannedFormSubmission = std::exchange(_plannedFormSubmission, nullptr))
+    {
+      plannedFormSubmission->Cancel();
+    }
+
+    Submit(event, trigger, submitter);
+  }
+
+  // https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#interactively-validate-the-constraints
+  bool HTMLFormElement::ValidateInteractively() noexcept
+  {
+    for (auto &element : CopyValidatedListedElementsVector())
+    {
+      element->AsValidatedFormListedElement()->HideVisibleValidationMessage();
+    }
+
+    // 1. Statically validate the constraints of form, and let unhandled invalid controls be the list of
+    //    elements returned if the result was negative.
+    // 2. If the result was positive, then return that result.
+    List<Ref<HTMLElement>> unhandledInvalidControls;
+    if (!CheckInvalidControlsAndCollectUnhandled(unhandledInvalidControls))
+    {
+      return true;
+    }
+
+    // 3. Report the problems with the constraints of at least one of the elements given in unhandled invalid
+    //    controls to the user.
+
+    // The form has invalid controls, so the submission is aborted and a validation message is shown on a
+    // focusable control.
+    Ref<HTMLFormElement> protectedThis = ShareRef(*this);
+
+    // The first focusable invalid control is focused, with its validation message.
+    bool shouldFocus = true;
+    for (auto &element : unhandledInvalidControls)
+    {
+      auto *control = element->AsValidatedFormListedElement();
+      if (auto *validationAnchor = control->FocusableValidationAnchorElement())
+      {
+        if (shouldFocus)
+        {
+          shouldFocus = false;
+          control->FocusAndShowValidationMessage(*validationAnchor);
+        }
+      }
+      else
+      {
+        control->ReportNonFocusableControlError();
+      }
+    }
+
+    // 4. Return a negative result.
+    return false;
+  }
+
+  void HTMLFormElement::SubmitImplicitly(Event &event, bool fromImplicitSubmissionTrigger) noexcept
+  {
+    uint32 submissionTriggerCount = 0;
+    for (auto &element : CopyListedElementsVector())
+    {
+      auto *formElement = DynamicDowncast<HTMLFormControlElement>(*element);
+      if (!formElement)
+      {
+        continue;
+      }
+      if (formElement->IsSuccessfulSubmitButton())
+      {
+        (void)formElement->DispatchSimulatedClick(&event);
+        return;
+      }
+      if (formElement->CanTriggerImplicitSubmission())
+      {
+        ++submissionTriggerCount;
+      }
+    }
+
+    if (!submissionTriggerCount)
+    {
+      return;
+    }
+
+    // Without a submit button, only a form with a single field that blocks implicit submission submits.
+    if (fromImplicitSubmissionTrigger && submissionTriggerCount == 1)
+    {
+      SubmitIfPossible(&event);
+    }
   }
 
   HTMLFormControlElement *HTMLFormElement::FindSubmitter(const Event *event) noexcept
@@ -1035,88 +960,6 @@ namespace krys::web
     }
   }
 
-  HTMLElement *HTMLFormElement::ElementFromPastNamesMap(DOMStringView pastName) const noexcept
-  {
-    if (pastName.empty() || _pastNamesMap.empty())
-    {
-      return nullptr;
-    }
-
-    auto entry = _pastNamesMap.find(DOMStringAtom(pastName));
-    return entry != _pastNamesMap.end() ? entry->second.get() : nullptr;
-  }
-
-  void HTMLFormElement::AddToPastNamesMap(html::FormAssociatedElement &element,
-                                          DOMStringView pastName) noexcept
-  {
-    krys_debug_assert(element.Form() == this);
-    if (pastName.empty())
-    {
-      return;
-    }
-    _pastNamesMap[DOMStringAtom(pastName)] = CreateWeakPtr(&element.AsHTMLElement());
-  }
-
-  void HTMLFormElement::RemoveFromPastNamesMap(html::FormAssociatedElement &item) noexcept
-  {
-    if (_pastNamesMap.empty())
-    {
-      return;
-    }
-
-    auto *element = &item.AsHTMLElement();
-    std::erase_if(_pastNamesMap, [&](auto &entry) { return entry.second.get() == element; });
-  }
-
-  bool HTMLFormElement::MatchesValidPseudoClass() const noexcept
-  {
-    return std::ranges::none_of(_invalidFormControls, [](auto &control) { return control.get() != nullptr; });
-  }
-
-  bool HTMLFormElement::MatchesInvalidPseudoClass() const noexcept
-  {
-    return !MatchesValidPseudoClass();
-  }
-
-  List<Ref<Element>> HTMLFormElement::NamedElements(DOMStringView name) noexcept
-  {
-    if (name.empty())
-    {
-      return {};
-    }
-
-    // https://html.spec.whatwg.org/multipage/forms.html#dom-form-nameditem
-    auto namedItems = Elements()->NamedItems(name);
-    if (namedItems.empty())
-    {
-      namedItems = NamedImages(name);
-    }
-
-    auto *elementFromPast = ElementFromPastNamesMap(name);
-    if (namedItems.size() == 1 && namedItems.front().get() != elementFromPast)
-    {
-      AddToPastNamesMap(*Downcast<HTMLElement>(*namedItems.front()).AsFormAssociatedElement(), name);
-    }
-    else if (elementFromPast && namedItems.empty())
-    {
-      namedItems.emplace_back(ShareRef(*elementFromPast));
-    }
-
-    return namedItems;
-  }
-
-  bool HTMLFormElement::IsSupportedPropertyName(DOMStringView name) noexcept
-  {
-    return !name.empty()
-           && (Elements()->NamedItem(name) || !NamedImages(name).empty() || ElementFromPastNamesMap(name));
-  }
-
-  bool HTMLFormElement::ShouldAutocomplete() const noexcept
-  {
-    auto autocomplete = GetAttribute(u8"autocomplete");
-    return !autocomplete || !text::IsASCIICaselessEqual(DOMStringView(*autocomplete), u8"off");
-  }
-
   List<Ref<HTMLElement>> HTMLFormElement::CopyListedElementsVector() const noexcept
   {
     List<Ref<HTMLElement>> elements;
@@ -1153,74 +996,6 @@ namespace krys::web
       }
     }
     return nullptr;
-  }
-
-  Ref<RadioNodeList> HTMLFormElement::RadioNodeListForName(DOMStringView name) noexcept
-  {
-    return RadioNodeListForName(name, html::RadioNodeListCandidates::ListedElements);
-  }
-
-  Ref<RadioNodeList> HTMLFormElement::RadioNodeListForName(DOMStringView name,
-                                                           html::RadioNodeListCandidates candidates) noexcept
-  {
-    auto &lists =
-      candidates == html::RadioNodeListCandidates::Images ? _imageRadioNodeLists : _radioNodeLists;
-    auto &cached = lists[DOMString(name)];
-    if (auto *list = cached.get())
-    {
-      return ShareRef(static_cast<RadioNodeList &>(*list));
-    }
-
-    auto list = CreateRef<RadioNodeList>(*this, name, candidates);
-    cached = CreateWeakPtr<NodeList>(list.get());
-    return list;
-  }
-
-  void HTMLFormElement::RadioNodeListDestroyed(DOMStringView name,
-                                               html::RadioNodeListCandidates candidates) noexcept
-  {
-    auto &lists =
-      candidates == html::RadioNodeListCandidates::Images ? _imageRadioNodeLists : _radioNodeLists;
-    lists.erase(DOMString(name));
-  }
-
-  void HTMLFormElement::RegisterImageElement(HTMLImageElement &element) noexcept
-  {
-    InvalidateLiveCollectionCaches();
-    _imageElements.push_back(CreateWeakPtr<HTMLImageElement>(&element));
-  }
-
-  void HTMLFormElement::UnregisterImageElement(HTMLImageElement &element) noexcept
-  {
-    InvalidateLiveCollectionCaches();
-    RemoveFromPastNamesMap(element);
-    auto position =
-      std::ranges::find_if(_imageElements, [&](auto &image) { return image.get() == &element; });
-    krys_debug_assert(position != _imageElements.end());
-    if (position != _imageElements.end())
-    {
-      _imageElements.erase(position);
-    }
-  }
-
-  List<Ref<Element>> HTMLFormElement::NamedImages(DOMStringView name) const noexcept
-  {
-    List<Ref<Element>> images;
-    if (name.empty())
-    {
-      return images;
-    }
-    for (auto &image : _imageElements)
-    {
-      auto *element = image.get();
-      if (element && (element->GetAttribute(u8"id") == name || element->GetAttribute(u8"name") == name))
-      {
-        images.push_back(ShareRef<Element>(*element));
-      }
-    }
-    std::ranges::sort(images,
-                      [](const auto &a, const auto &b) { return std::is_lt(dom::TreeOrder(*a, *b)); });
-    return images;
   }
 
   RefPtr<html::DOMFormData>
@@ -1293,5 +1068,230 @@ namespace krys::web
     return domFormData->Clone();
   }
 
-#pragma endregion
+  void HTMLFormElement::RadioNodeListDestroyed(DOMStringView name,
+                                               html::RadioNodeListCandidates candidates) noexcept
+  {
+    auto &lists =
+      candidates == html::RadioNodeListCandidates::Images ? _imageRadioNodeLists : _radioNodeLists;
+    lists.erase(DOMString(name));
+  }
+
+  Ref<RadioNodeList> HTMLFormElement::RadioNodeListForName(DOMStringView name) noexcept
+  {
+    return RadioNodeListForName(name, html::RadioNodeListCandidates::ListedElements);
+  }
+
+  Ref<RadioNodeList> HTMLFormElement::RadioNodeListForName(DOMStringView name,
+                                                           html::RadioNodeListCandidates candidates) noexcept
+  {
+    auto &lists =
+      candidates == html::RadioNodeListCandidates::Images ? _imageRadioNodeLists : _radioNodeLists;
+    auto &cached = lists[DOMString(name)];
+    if (auto *list = cached.get())
+    {
+      return ShareRef(static_cast<RadioNodeList &>(*list));
+    }
+
+    auto list = CreateRef<RadioNodeList>(*this, name, candidates);
+    cached = CreateWeakPtr<NodeList>(list.get());
+    return list;
+  }
+
+  HTMLElement *HTMLFormElement::ElementFromPastNamesMap(DOMStringView pastName) const noexcept
+  {
+    if (pastName.empty() || _pastNamesMap.empty())
+    {
+      return nullptr;
+    }
+
+    auto entry = _pastNamesMap.find(DOMStringAtom(pastName));
+    return entry != _pastNamesMap.end() ? entry->second.get() : nullptr;
+  }
+
+  void HTMLFormElement::AddToPastNamesMap(html::FormAssociatedElement &element,
+                                          DOMStringView pastName) noexcept
+  {
+    krys_debug_assert(element.Form() == this);
+    if (pastName.empty())
+    {
+      return;
+    }
+    _pastNamesMap[DOMStringAtom(pastName)] = CreateWeakPtr(&element.AsHTMLElement());
+  }
+
+  void HTMLFormElement::RemoveFromPastNamesMap(html::FormAssociatedElement &item) noexcept
+  {
+    if (_pastNamesMap.empty())
+    {
+      return;
+    }
+
+    auto *element = &item.AsHTMLElement();
+    std::erase_if(_pastNamesMap, [&](auto &entry) { return entry.second.get() == element; });
+  }
+
+  bool HTMLFormElement::MatchesValidPseudoClass() const noexcept
+  {
+    return std::ranges::none_of(_invalidFormControls, [](auto &control) { return control.get() != nullptr; });
+  }
+
+  bool HTMLFormElement::MatchesInvalidPseudoClass() const noexcept
+  {
+    return !MatchesValidPseudoClass();
+  }
+
+  void HTMLFormElement::Submit(Event *event, FormSubmissionTrigger trigger,
+                               HTMLFormControlElement *submitter) noexcept
+  {
+    // SubmitIfPossible also checks this, but some paths bypass it.
+    if (!IsConnected())
+    {
+      return;
+    }
+
+    if (_isConstructingEntryList)
+    {
+      return;
+    }
+
+    auto *frame = NodeDocument().Frame();
+    if (!frame || !frame->View())
+    {
+      return;
+    }
+
+    if (trigger != FormSubmissionTrigger::SubmittedByJavaScript && _isSubmittingOrPreparingForSubmission)
+    {
+      _shouldSubmit = true;
+      return;
+    }
+
+    _isSubmittingOrPreparingForSubmission = true;
+
+    if (event && !submitter)
+    {
+      // A submit event handler might have added a submit button to a form submitted implicitly without one,
+      // so it's searched for again.
+      for (auto &element : CopyListedElementsVector())
+      {
+        if (auto *control = DynamicDowncast<HTMLFormControlElement>(*element);
+            control && control->IsSuccessfulSubmitButton())
+        {
+          submitter = control;
+          break;
+        }
+      }
+    }
+
+    Ref<HTMLFormElement> protectedThis = ShareRef(*this); // Form submission can execute arbitrary JavaScript.
+
+    auto formSubmission = FormSubmission::Create(*this, submitter, _attributes, event, trigger);
+
+    if (!IsConnected())
+    {
+      return;
+    }
+
+    _plannedFormSubmission = CreateWeakPtr(formSubmission.get());
+
+    if (formSubmission->GetMethod() == FormSubmission::Method::Dialog)
+    {
+      SubmitDialog(krys::move(formSubmission));
+    }
+    else
+    {
+      frame->Loader().SubmitForm(krys::move(formSubmission));
+    }
+
+    _shouldSubmit = false;
+    _isSubmittingOrPreparingForSubmission = false;
+  }
+
+  // A dialog method submission closes the form's nearest dialog ancestor, if it's open, with the
+  // submission's return value.
+  // https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#form-submission-algorithm
+  void HTMLFormElement::SubmitDialog(const Ref<FormSubmission> &formSubmission) noexcept
+  {
+    RefPtr<HTMLDialogElement> dialog;
+    for (auto *ancestor = ParentElement(); ancestor; ancestor = ancestor->ParentElement())
+    {
+      if (auto *candidate = DynamicDowncast<HTMLDialogElement>(*ancestor))
+      {
+        dialog = ShareRefPtr(candidate);
+        break;
+      }
+    }
+
+    if (!dialog || !dialog->Open())
+    {
+      return;
+    }
+
+    dialog->CloseTheDialog(formSubmission->ReturnValue(), nullptr);
+  }
+
+  void HTMLFormElement::OnInsert() noexcept
+  {
+    HTMLElement::OnInsert();
+  }
+
+  void HTMLFormElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
+  {
+    // Not the root node, as the tree scope flags are out of date.
+    auto &root = dom::TreeQueries::Root(*this);
+    for (auto &element : CopyListedElementsVector())
+    {
+      element->AsFormListedElement()->FormOwnerRemovedFromTree(root);
+    }
+
+    auto images = _imageElements;
+    for (auto &image : images)
+    {
+      if (RefPtr<HTMLImageElement> element = ShareRefPtr(image.get()))
+      {
+        element->FormOwnerRemovedFromTree(root);
+      }
+    }
+
+    HTMLElement::OnRemove(isSubtreeRoot, oldAncestor);
+  }
+
+  void HTMLFormElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                           Maybe<DOMStringView> value,
+                                           const DOMStringAtom &namespaceURI) noexcept
+  {
+    HTMLElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI != null)
+    {
+      return;
+    }
+
+    // The token lists follow their attributes.
+    if (localName == u8"rel" && _relList)
+    {
+      _relList->AssociatedAttributeValueChanged();
+    }
+
+    auto newValue = value.value_or(DOMStringView());
+    if (localName == u8"action")
+    {
+      _attributes.ParseAction(newValue);
+    }
+    else if (localName == u8"target")
+    {
+      _attributes.SetTarget(newValue);
+    }
+    else if (localName == u8"method")
+    {
+      _attributes.UpdateMethodType(newValue);
+    }
+    else if (localName == u8"enctype")
+    {
+      _attributes.UpdateEncodingType(newValue);
+    }
+    else if (localName == u8"accept-charset")
+    {
+      _attributes.SetAcceptCharset(newValue);
+    }
+  }
 }

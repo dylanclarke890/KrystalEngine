@@ -5,28 +5,13 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/iframe-embed-object.html#htmliframeelement
+  /// @see https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-iframe-element
   class HTMLIFrameElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLIFrameElement);
 
   public:
-    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept final
-    {
-      return false;
-    }
-
     HTMLIFrameElement(Document &document) noexcept;
-
-    KRYS_NODISCARD bool IsInteractiveContent() const noexcept final
-    {
-      return true;
-    }
-
-    KRYS_NODISCARD bool IsReplaced(const RenderStyle * = nullptr) const noexcept override
-    {
-      return true;
-    }
 
 #pragma region HTMLIFrameElement - https://html.spec.whatwg.org/multipage/iframe-embed-object.html#htmliframeelement
 
@@ -41,12 +26,6 @@ namespace krys::web
 
     /// @see https://html.spec.whatwg.org/multipage/iframe-embed-object.html#dom-iframe-srcdoc
     void SrcDoc(DOMString value) noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-sizes
-    KRYS_NODISCARD DOMString Sizes() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-sizes
-    void Sizes(DOMString value) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/iframe-embed-object.html#dom-iframe-name
     KRYS_NODISCARD DOMString Name() const noexcept;
@@ -92,7 +71,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region HTMLIFrameElement Obsolete members - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLIFrameElement-partial
+#pragma region HTMLIFrameElement (Obsolete methods) - https://html.spec.whatwg.org/multipage/obsolete.html#HTMLIFrameElement-partial
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-iframe-align
     KRYS_NODISCARD DOMString Align() const noexcept;
@@ -118,19 +97,40 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-iframe-longdesc
     void LongDesc(USVString value) noexcept;
 
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-iframe-marginwidth
-    KRYS_NODISCARD DOMString MarginWidth() const noexcept;
-
-    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-iframe-marginwidth
-    void MarginWidth(DOMString value) noexcept;
-
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-iframe-marginheight
     KRYS_NODISCARD DOMString MarginHeight() const noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-iframe-marginheight
     void MarginHeight(DOMString value) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-iframe-marginwidth
+    KRYS_NODISCARD DOMString MarginWidth() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-iframe-marginwidth
+    void MarginWidth(DOMString value) noexcept;
+
 #pragma endregion
+
+    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept final
+    {
+      return false;
+    }
+
+    KRYS_NODISCARD bool IsInteractiveContent() const noexcept final
+    {
+      return true;
+    }
+
+    KRYS_NODISCARD bool IsReplaced(const RenderStyle * = nullptr) const noexcept override
+    {
+      return true;
+    }
+
+    /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-sizes
+    KRYS_NODISCARD DOMString Sizes() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-sizes
+    void Sizes(DOMString value) noexcept;
 
   protected:
     KRYS_NODISCARD bool

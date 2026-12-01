@@ -24,7 +24,7 @@ namespace krys::web
   class HTMLImageElement;
   class RadioNodeList;
 
-  /// @see https://html.spec.whatwg.org/multipage/forms.html#htmlformelement
+  /// @see https://html.spec.whatwg.org/multipage/forms.html#the-form-element
   class HTMLFormElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLFormElement);
@@ -113,6 +113,12 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/#dom-form-target
     void Target(DOMString value) noexcept;
 
+    /// @brief The browsing context name the form submits to: the submitter's `formtarget`, the form's
+    /// `target`, or the document's base target, with `_blank` for a target with dangling markup.
+    /// @see https://html.spec.whatwg.org/#get-an-element's-target
+    KRYS_NODISCARD DOMString EffectiveTarget(const Event *event,
+                                             HTMLFormControlElement *submitter) const noexcept;
+
     /// @see https://html.spec.whatwg.org/multipage/forms.html#dom-form-rel
     KRYS_NODISCARD DOMString Rel() const noexcept;
 
@@ -149,6 +155,17 @@ namespace krys::web
 
     /// @see https://html.spec.whatwg.org/multipage/forms.html#dom-form-reportvalidity
     bool ReportValidity() noexcept;
+
+#pragma endregion
+
+#pragma region Element - https://dom.spec.whatwg.org/#element
+
+    /// @brief The form's submission attributes: action, method, enctype, target and the rest.
+    /// @see https://dom.spec.whatwg.org/#dom-element-attributes
+    KRYS_NODISCARD const FormSubmission::Attributes &Attributes() const noexcept
+    {
+      return _attributes;
+    }
 
 #pragma endregion
 
@@ -190,12 +207,6 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission
     void SubmitImplicitly(Event &event, bool fromImplicitSubmissionTrigger) noexcept;
 
-    /// @brief The browsing context name the form submits to: the submitter's `formtarget`, the form's
-    /// `target`, or the document's base target, with `_blank` for a target with dangling markup.
-    /// @see https://html.spec.whatwg.org/#get-an-element's-target
-    KRYS_NODISCARD DOMString EffectiveTarget(const Event *event,
-                                             HTMLFormControlElement *submitter) const noexcept;
-
     /// @brief The form control the event that submits the form was targeted at, if any.
     KRYS_NODISCARD static HTMLFormControlElement *FindSubmitter(const Event *event) noexcept;
 
@@ -227,12 +238,6 @@ namespace krys::web
       ConstructEntryList(const RefPtr<HTMLFormControlElement> &submitter,
                          const Ref<html::DOMFormData> &domFormData,
                          List<Pair<DOMString, DOMString>> *formValues) noexcept;
-
-    /// @brief The form's submission attributes: action, method, enctype, target and the rest.
-    KRYS_NODISCARD const FormSubmission::Attributes &Attributes() const noexcept
-    {
-      return _attributes;
-    }
 
     /// @brief The form's listed elements, in tree order.
     KRYS_NODISCARD const List<WeakPtr<HTMLElement>> &ListedElements() const noexcept

@@ -109,6 +109,10 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#dom-dialog-close
     void Close(Maybe<DOMString> returnValue = null) noexcept;
 
+    /// @brief Asks the dialog to close (`cancel` can refuse), invoked by @p source.
+    /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#dialog-request-close
+    void RequestCloseTheDialog(Maybe<DOMString> returnValue, Element *source) noexcept;
+
     /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#dom-dialog-requestclose
     void RequestClose(Maybe<DOMString> returnValue = null) noexcept;
 
@@ -136,10 +140,6 @@ namespace krys::web
     /// @brief Closes the dialog, setting its return value to @p result if there's one, invoked by @p source.
     /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#close-the-dialog
     void CloseTheDialog(Maybe<DOMString> result, Element *source) noexcept;
-
-    /// @brief Asks the dialog to close (`cancel` can refuse), invoked by @p source.
-    /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#dialog-request-close
-    void RequestCloseTheDialog(Maybe<DOMString> returnValue, Element *source) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/interactive-elements.html#dialog-focusing-steps
     void RunFocusingSteps() noexcept;

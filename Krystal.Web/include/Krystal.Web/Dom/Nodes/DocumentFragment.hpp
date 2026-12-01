@@ -48,6 +48,18 @@ namespace krys::web
 
 #pragma endregion
 
+#pragma region NonElementParentNode Mixin - https://dom.spec.whatwg.org/#nonelementparentnode
+
+    /// @brief Returns the first element within node’s descendants whose ID is `elementId`.
+    /// @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
+    RefPtr<Element> GetElementById(DOMStringView elementId) noexcept;
+
+    /// @brief Returns the first element within node’s descendants whose ID is `elementId`.
+    /// @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
+    RefPtr<const Element> GetElementById(DOMStringView elementId) const noexcept;
+
+#pragma endregion
+
 #pragma region ParentNode Mixin - https://dom.spec.whatwg.org/#parentnode
 
     /// @brief Returns the child elements.
@@ -106,18 +118,6 @@ namespace krys::web
     /// @brief Returns all element descendants of `this` that match `selectors`.
     /// @see https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
     KRYS_NODISCARD ExceptionOr<Ref<NodeList>> QuerySelectorAll(DOMStringView selectors) noexcept;
-
-#pragma endregion
-
-#pragma region NonElementParentNode Mixin - https://dom.spec.whatwg.org/#interface-nonelementparentnode
-
-    /// @brief Returns the first element within node’s descendants whose ID is `elementId`.
-    /// @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
-    RefPtr<Element> GetElementById(DOMStringView elementId) noexcept;
-
-    /// @brief Returns the first element within node’s descendants whose ID is `elementId`.
-    /// @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
-    RefPtr<const Element> GetElementById(DOMStringView elementId) const noexcept;
 
 #pragma endregion
 

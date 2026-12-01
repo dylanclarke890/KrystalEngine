@@ -39,18 +39,6 @@
 
 namespace krys::web
 {
-  Ref<DataTransferItem> DataTransferItem::Create(WeakPtr<DataTransferItemList> &&list, DOMStringView type,
-                                                 Kind kind) noexcept
-  {
-    return AdoptRef(*new DataTransferItem(krys::move(list), type, kind));
-  }
-
-  Ref<DataTransferItem> DataTransferItem::Create(WeakPtr<DataTransferItemList> &&list, DOMStringView type,
-                                                 Ref<File> &&file) noexcept
-  {
-    return AdoptRef(*new DataTransferItem(krys::move(list), type, krys::move(file)));
-  }
-
   DataTransferItem::DataTransferItem(WeakPtr<DataTransferItemList> &&list, DOMStringView type,
                                      Kind kind) noexcept
       : _list(krys::move(list)), _type(type), _kind(kind)
@@ -65,15 +53,19 @@ namespace krys::web
 
   DataTransferItem::~DataTransferItem() noexcept = default;
 
-  void DataTransferItem::ClearListAndPutIntoDisabledMode() noexcept
+  Ref<DataTransferItem> DataTransferItem::Create(WeakPtr<DataTransferItemList> &&list, DOMStringView type,
+                                                 Kind kind) noexcept
   {
-    _list = nullptr;
+    return AdoptRef(*new DataTransferItem(krys::move(list), type, kind));
   }
 
-  bool DataTransferItem::IsFile() const noexcept
+  Ref<DataTransferItem> DataTransferItem::Create(WeakPtr<DataTransferItemList> &&list, DOMStringView type,
+                                                 Ref<File> &&file) noexcept
   {
-    return _kind == Kind::File;
+    return AdoptRef(*new DataTransferItem(krys::move(list), type, krys::move(file)));
   }
+
+#pragma region DataTransferItem
 
   // https://html.spec.whatwg.org/multipage/dnd.html#dom-datatransferitem-kind
   DOMString DataTransferItem::GetKind() const noexcept
@@ -147,8 +139,20 @@ namespace krys::web
     return _file;
   }
 
+#pragma endregion
+
   RefPtr<File> DataTransferItem::GetFile() const noexcept
   {
     return _file;
+  }
+
+  void DataTransferItem::ClearListAndPutIntoDisabledMode() noexcept
+  {
+    _list = nullptr;
+  }
+
+  bool DataTransferItem::IsFile() const noexcept
+  {
+    return _kind == Kind::File;
   }
 }

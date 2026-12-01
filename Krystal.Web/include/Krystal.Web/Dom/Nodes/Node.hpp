@@ -401,24 +401,16 @@ namespace krys::web
     /// @see https://dom.spec.whatwg.org/#dom-node-insertbefore
     ExceptionOr<Node &> InsertBefore(Node &newChild, Node *refChild) noexcept;
 
+    /// @see https://dom.spec.whatwg.org/#dom-node-appendchild
+    ExceptionOr<Node &> AppendChild(Node &newChild) noexcept;
+
     /// @see https://dom.spec.whatwg.org/#dom-node-replacechild
     ExceptionOr<Node &> ReplaceChild(Node &newChild, Node &oldChild) noexcept;
 
     /// @see https://dom.spec.whatwg.org/#dom-node-removechild
     ExceptionOr<Node &> RemoveChild(Node &child) noexcept;
 
-    /// @see https://dom.spec.whatwg.org/#dom-node-appendchild
-    ExceptionOr<Node &> AppendChild(Node &newChild) noexcept;
-
 #pragma endregion
-
-    /// @brief Helper function to get the node document of a node. This is the same as OwnerDocument except it
-    /// always returns the document, even for documents themselves.
-    /// @see https://dom.spec.whatwg.org/#concept-node-document
-    KRYS_NODISCARD Document &NodeDocument() const noexcept
-    {
-      return *_nodeDocument;
-    }
 
 #pragma region Style
 
@@ -693,6 +685,14 @@ namespace krys::web
     }
 
 #pragma endregion
+
+    /// @brief Helper function to get the node document of a node. This is the same as OwnerDocument except it
+    /// always returns the document, even for documents themselves.
+    /// @see https://dom.spec.whatwg.org/#concept-node-document
+    KRYS_NODISCARD Document &NodeDocument() const noexcept
+    {
+      return *_nodeDocument;
+    }
 
   protected:
     /// @see https://dom.spec.whatwg.org/#get-the-parent

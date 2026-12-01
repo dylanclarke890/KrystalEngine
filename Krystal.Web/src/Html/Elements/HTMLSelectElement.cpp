@@ -125,179 +125,537 @@ namespace krys::web
     return select;
   }
 
-  // https://html.spec.whatwg.org/multipage/rendering.html#the-select-element-2
-  void HTMLSelectElement::DidAddUserAgentShadowRoot(web::ShadowRoot &root) noexcept
+#pragma region HTMLSelectElement
+
+  // https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-fe-autocomplete
+  DOMString HTMLSelectElement::Autocomplete() const noexcept
   {
-    auto &document = NodeDocument();
-
-    auto selectButtonSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
-    _selectButtonSlot = CreateWeakPtr(selectButtonSlot.get());
-    auto fallbackButtonText = dom::ElementFactory::CreateHTMLElement<HTMLDivElement>(document, u8"div");
-    _selectFallbackButtonText = CreateWeakPtr<web::Element>(fallbackButtonText.get());
-    (void)selectButtonSlot->AppendChild(*fallbackButtonText);
-    (void)root.AppendChild(*selectButtonSlot);
-
-    auto selectPopover = CreateRef<SelectPopoverElement>(document);
-    selectPopover->SetUserAgentPart(css::user_agent_parts::InternalSelectPicker());
-    // As an auto popover but without the attribute, whose styles would reach the options of a native select.
-    selectPopover->EnsurePopoverData().SetPopoverState(html::PopoverState::Auto);
-    _selectPopover = CreateWeakPtr<HTMLElement>(selectPopover.get());
-    auto selectPopoverSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
-    _selectPopoverSlot = CreateWeakPtr(selectPopoverSlot.get());
-    (void)selectPopover->AppendChild(*selectPopoverSlot);
-    (void)root.AppendChild(*selectPopover);
-
-    auto selectListBoxSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
-    _selectListBoxSlot = CreateWeakPtr(selectListBoxSlot.get());
-    (void)root.AppendChild(*selectListBoxSlot);
+    // Return the element's IDL-exposed autofill value.
+    return html::AutofillData::Create(*this).IDLExposedValue;
   }
 
-  HTMLSlotElement *HTMLSelectElement::SlotForHostChild(const Node &child) const noexcept
+  void HTMLSelectElement::Autocomplete(DOMString value) noexcept
   {
-    krys_debug_assert(child.ParentNode() == this);
-    if (!UsesMenuList())
-    {
-      return _selectListBoxSlot.get();
-    }
-    if (Is<HTMLButtonElement>(child) && dom::TreeTraversal::FirstElementChild(*this) == &child)
-    {
-      return _selectButtonSlot.get();
-    }
-    return _selectPopoverSlot.get();
+    html::Reflect<DOMString>(*this, u8"autocomplete", krys::move(value));
   }
 
-  void HTMLSelectElement::ReassignSlots() noexcept
+  bool HTMLSelectElement::Disabled() const noexcept
   {
-    // Only for what the slots' names can't say. Inserting and removing other children assigns them already,
-    // and reassigning during a removal would walk the composed tree through a slot that's still to hear of
-    // it.
-    auto *firstChild = dom::TreeTraversal::FirstElementChild(*this);
-    auto *selectButton =
-      UsesMenuList() && firstChild && Is<HTMLButtonElement>(*firstChild) ? firstChild : nullptr;
-    if (selectButton == _selectButton.get() && UsesMenuList() == _slotsAreForMenuList)
-    {
-      return;
-    }
-    _selectButton = CreateWeakPtr(selectButton);
-    _slotsAreForMenuList = UsesMenuList();
-    if (auto *root = UserAgentShadowRoot())
-    {
-      dom::SlotAlgorithms::AssignSlottablesForTree(*root);
-    }
+    return html::Reflect<bool>(*this, u8"disabled");
   }
 
-  bool HTMLSelectElement::SetContentsUseBaseAppearance(bool value) noexcept
+  void HTMLSelectElement::Disabled(bool value) noexcept
   {
-    if (_contentsUseBaseAppearance == value)
-    {
-      return false;
-    }
-    _contentsUseBaseAppearance = value;
-    if (!value && IsPickerOpen())
-    {
-      (void)_selectPopover->HidePopoverInternal(html::FocusPreviousElement::No, html::FireEvents::No, false,
-                                                nullptr);
-    }
-    return true;
+    html::Reflect<bool>(*this, u8"disabled", krys::move(value));
   }
 
-  bool HTMLSelectElement::IsPickerOpen() const noexcept
+  void HTMLSelectElement::Multiple(bool value) noexcept
   {
-    auto *selectPopover = _selectPopover.get();
-    return selectPopover && selectPopover->IsPopoverShowing();
+    html::Reflect<bool>(*this, u8"multiple", krys::move(value));
   }
 
-  void HTMLSelectElement::CloneSelectedOptionIntoSelectButton() noexcept
+  DOMString HTMLSelectElement::Name() const noexcept
   {
-    // 1. Let option be the first element of select's option list whose selectedness is set to true, if such
-    //    an element exists; otherwise null.
-    auto *option = FirstSelectedOption();
-    // 2. Let text be the empty string.
-    // 3. If option is not null, then set text to option's label.
-    DOMString text = option ? DOMString(option->Label()) : DOMString();
-    // 4. Set select's select fallback button text to text.
-    if (auto *fallbackButtonText = _selectFallbackButtonText.get();
-        fallbackButtonText && fallbackButtonText->TextContent().value_or(DOMString()) != text)
-    {
-      (void)fallbackButtonText->TextContent(krys::move(text));
-    }
+    return html::Reflect<DOMString>(*this, u8"name").value_or(u8"");
   }
 
-  // https://html.spec.whatwg.org/multipage/form-elements.html#select-open-picker
-  void HTMLSelectElement::OpenPicker(bool byKeyboard) noexcept
+  void HTMLSelectElement::Name(DOMString value) noexcept
   {
-    auto *selectPopover = _selectPopover.get();
-    if (!selectPopover || IsPickerOpen())
-    {
-      return;
-    }
-    // 3. Run the show popover algorithm given select's select popover, false, and select.
-    (void)selectPopover->ShowPopoverInternal(this, false);
+    html::Reflect<DOMString>(*this, u8"name", krys::move(value));
+  }
 
-    // The focus goes to the selected option, for the keys to move on from.
-    if (!IsPickerOpen())
+  bool HTMLSelectElement::Required() const noexcept
+  {
+    return html::Reflect<bool>(*this, u8"required");
+  }
+
+  void HTMLSelectElement::Required(bool value) noexcept
+  {
+    html::Reflect<bool>(*this, u8"required", krys::move(value));
+  }
+
+  void HTMLSelectElement::Size(uint32 value) noexcept
+  {
+    html::Reflect<uint32>(*this, u8"size", krys::move(value));
+  }
+
+  Ref<HTMLOptionsCollection> HTMLSelectElement::Options() noexcept
+  {
+    if (auto *options = _options.get())
     {
-      return;
+      // Only ever an HTMLOptionsCollection.
+      return ShareRef(static_cast<HTMLOptionsCollection &>(*options));
     }
-    (void)NodeDocument().UpdateLayout();
-    auto *option = FirstSelectedOption();
-    if (!option || option->IsDisabledFormControl())
+    auto options = CreateRef<HTMLOptionsCollection>(*this);
+    _options = CreateWeakPtr<HTMLCollection>(options.get());
+    return options;
+  }
+
+  uint32 HTMLSelectElement::Length() const noexcept
+  {
+    uint32 options = 0;
+    for (auto &item : ListItems())
     {
-      for (auto &item : ListItems())
+      if (Is<HTMLOptionElement>(*item))
       {
-        option = DynamicDowncast<HTMLOptionElement>(item.get());
-        if (option && !option->IsDisabledFormControl())
-        {
-          break;
-        }
-        option = nullptr;
+        ++options;
       }
     }
-    if (option)
-    {
-      // As for any focus by the mouse, it isn't shown after a press.
-      html::FocusOptions focusOptions;
-      focusOptions.FocusVisible = byKeyboard;
-      option->Focus(focusOptions);
-    }
+    return options;
   }
 
-  void HTMLSelectElement::ClosePicker() noexcept
+  ExceptionOr<void> HTMLSelectElement::AppendNewOptionElements(uint32 count) noexcept
   {
-    if (!IsPickerOpen())
+    // 1. Let fragment be the result of creating a document fragment given select's node document.
+    auto fragment = CreateRef<DocumentFragment>(NodeDocument());
+
+    // 2. Append count new option elements to fragment.
+    for (uint32 i = 0; i < count; ++i)
+    {
+      auto result = fragment->AppendChild(
+        *dom::ElementFactory::CreateHTMLElement<HTMLOptionElement>(NodeDocument(), u8"option"));
+      if (result.HasException())
+      {
+        return result.ReleaseException();
+      }
+    }
+
+    // 3. Append fragment to select.
+    auto result = AppendChild(*fragment);
+    if (result.HasException())
+    {
+      return result.ReleaseException();
+    }
+    return {};
+  }
+
+  ExceptionOr<void> HTMLSelectElement::Length(uint32 newLength) noexcept
+  {
+    // The options collection's length setter, which this acts like.
+    html::CEReactionsScope ceReactions;
+
+    // 1. Let current be the number of nodes represented by the collection.
+    uint32 current = Length();
+
+    // 2. If the given value is greater than current:
+    if (newLength > current)
+    {
+      // 2a. If the given value is greater than 100,000, then return.
+      if (newLength > MaxSelectItems)
+      {
+        return {};
+      }
+
+      // 2b. Let n be value − current.
+      // 2c. Append new option elements to the select element on which this is rooted given n.
+      return AppendNewOptionElements(newLength - current);
+    }
+
+    // 3. If the given value is less than current:
+    // 3a. Let n be current − value.
+    // 3b. Remove the last n nodes in the collection from their parent nodes.
+    {
+      // Removing children fires mutation events, which might mutate the DOM further, so we first copy out a
+      // list of elements that we intend to remove then attempt to remove them one at a time.
+      List<Ref<HTMLOptionElement>> itemsToRemove;
+      uint32 optionIndex = 0;
+      for (auto &item : ListItems())
+      {
+        auto *option = DynamicDowncast<HTMLOptionElement>(item.get());
+        if (option && optionIndex++ >= newLength)
+        {
+          krys_debug_assert(item->ParentNode());
+          itemsToRemove.push_back(ShareRef(*option));
+        }
+      }
+
+      for (auto &item : itemsToRemove)
+      {
+        (void)item->Remove();
+      }
+    }
+    return {};
+  }
+
+  HTMLOptionElement *HTMLSelectElement::Item(uint32 index) const noexcept
+  {
+    int32 listIndex = OptionToListIndex(static_cast<int32>(index));
+    if (listIndex < 0)
+    {
+      return nullptr;
+    }
+    return &Downcast<HTMLOptionElement>(*ListItems()[static_cast<size_t>(listIndex)]);
+  }
+
+  HTMLOptionElement *HTMLSelectElement::NamedItem(DOMStringView name) const noexcept
+  {
+    if (name.empty())
+    {
+      return nullptr;
+    }
+    for (auto &item : ListItems())
+    {
+      if (auto *option = DynamicDowncast<HTMLOptionElement>(item.get()))
+      {
+        if (option->GetAttribute(u8"id") == name || option->GetAttribute(u8"name") == name)
+        {
+          return option;
+        }
+      }
+    }
+    return nullptr;
+  }
+
+  ExceptionOr<void> HTMLSelectElement::Add(const OptionOrOptGroupElement &element,
+                                           const Maybe<HTMLElementOrInt> &before) noexcept
+  {
+    // The options collection's add(element, before), which this acts like.
+    html::CEReactionsScope ceReactions;
+    Ref<HTMLElement> toInsert = std::visit([](const auto &htmlElement) -> Ref<HTMLElement>
+                                           { return ShareRef<HTMLElement>(*htmlElement); }, element);
+    RefPtr<HTMLElement> beforeElement;
+    if (before && std::holds_alternative<RefPtr<HTMLElement>>(*before))
+    {
+      beforeElement = std::get<RefPtr<HTMLElement>>(*before);
+    }
+
+    // 1. If element is an ancestor of the select element on which this is rooted, then throw a
+    //    "HierarchyRequestError" DOMException.
+    if (dom::TreeQueries::IsAncestor(*toInsert, *this))
+    {
+      return ExceptionCode::HierarchyRequestError;
+    }
+
+    // 2. If before is an element, but that element isn't a descendant of the select element on which this is
+    //    rooted, then throw a "NotFoundError" DOMException.
+    if (beforeElement && !dom::TreeQueries::IsDescendant(*beforeElement, *this))
+    {
+      return ExceptionCode::NotFoundError;
+    }
+
+    // 3. If element and before are the same element, then return.
+    if (beforeElement.get() == toInsert.get())
+    {
+      return {};
+    }
+
+    // 4. Let reference be null.
+    // 5. If before is a node, then set reference to before. Otherwise, if before is an integer and there is a
+    //    beforeth node in this, then set reference to that node.
+    RefPtr<HTMLElement> reference = beforeElement;
+    if (before && std::holds_alternative<int32>(*before) && std::get<int32>(*before) >= 0)
+    {
+      reference = ShareRefPtr<HTMLElement>(Item(static_cast<uint32>(std::get<int32>(*before))));
+    }
+
+    // 6. Let parent be reference's parent node if reference is not null; otherwise the select element on
+    //    which this is rooted.
+    Ref<ContainerNode> parent =
+      reference ? ShareRef(*reference->ParentNode()) : ShareRef<ContainerNode>(*this);
+
+    // 7. Pre-insert element into parent node before reference.
+    auto result = parent->InsertBefore(*toInsert, reference.get());
+    if (result.HasException())
+    {
+      return result.ReleaseException();
+    }
+    return {};
+  }
+
+  void HTMLSelectElement::Remove(int32 optionIndex) noexcept
+  {
+    // To remove an option from the options collection given index:
+    // https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#htmloptionscollection-remove-an-option
+    html::CEReactionsScope ceReactions;
+
+    // 1. If the number of nodes represented by collection is 0, then return.
+    // 2. If index is not a number greater than or equal to 0 and less than the number of nodes represented by
+    //    collection, then return.
+    int32 listIndex = OptionToListIndex(optionIndex);
+    if (listIndex < 0)
     {
       return;
     }
-    (void)_selectPopover->HidePopoverInternal(html::FocusPreviousElement::No, html::FireEvents::Yes, false,
-                                              nullptr);
-    // The options are this element's children, so the popover doesn't see that the focus was inside it.
-    auto *focused = NodeDocument().FocusedElement();
-    if (focused && focused != this && Contains(focused))
+
+    // 3. Let element be the indexth element in collection.
+    // 4. Remove element from its parent node.
+    Ref<HTMLElement> item = ShareRef(*ListItems()[static_cast<size_t>(listIndex)]);
+    (void)item->Remove();
+  }
+
+  ExceptionOr<void> HTMLSelectElement::SetItem(uint32 index, HTMLOptionElement *option) noexcept
+  {
+    // Setting a new or existing indexed property of the options collection.
+    html::CEReactionsScope ceReactions;
+
+    // 1. If value is null, then remove an option from collection given index and return.
+    if (!option)
     {
-      Focus();
+      Remove(static_cast<int32>(index));
+      return {};
+    }
+
+    // 2. Let length be the number of nodes represented by collection.
+    uint32 length = Length();
+
+    // 3. Let delta be index − length.
+    int64 delta = static_cast<int64>(index) - static_cast<int64>(length);
+
+    // 4. If delta is greater than 0, then append new option elements to the select element on which
+    //    collection is rooted given delta.
+    if (delta > 0)
+    {
+      // An index past the limit the length setter has does nothing, as in other browsers.
+      if (index >= MaxSelectItems)
+      {
+        return {};
+      }
+      auto result = AppendNewOptionElements(static_cast<uint32>(delta));
+      if (result.HasException())
+      {
+        return result;
+      }
+    }
+
+    // 5. If delta is greater than or equal to 0, then append value to the select element on which collection
+    //    is rooted. Otherwise, replace the indexth element in collection by value.
+    if (delta >= 0)
+    {
+      auto result = AppendChild(*option);
+      if (result.HasException())
+      {
+        return result.ReleaseException();
+      }
+      if (option->Selected())
+      {
+        OptionSelectionStateChanged(*option, true);
+      }
+    }
+    else
+    {
+      Ref<HTMLOptionElement> item = ShareRef(*Item(index));
+      auto result = item->ParentNode()->ReplaceChild(*option, *item);
+      if (result.HasException())
+      {
+        return result.ReleaseException();
+      }
+    }
+
+    return {};
+  }
+
+  Ref<HTMLCollection> HTMLSelectElement::SelectedOptions() noexcept
+  {
+    if (auto *selectedOptions = _selectedOptions.get())
+    {
+      return ShareRef(*selectedOptions);
+    }
+    Ref<LiveHTMLCollection> selectedOptions = CreateRef<SelectedOptionsCollection>(*this);
+    _selectedOptions = CreateWeakPtr<HTMLCollection>(selectedOptions.get());
+    return selectedOptions;
+  }
+
+  void HTMLSelectElement::RecalcListItems(bool updateSelectedStates,
+                                          html::AllowStyleInvalidation allowStyleInvalidation) const noexcept
+  {
+    _listItems.clear();
+
+    _shouldRecalcListItems = false;
+
+    // https://html.spec.whatwg.org/multipage/form-elements.html#selectedness-setting-algorithm
+    // (Steps 4 to 6, while finding the list of options; an option selected for being the first enabled one
+    // is deselected by a later selected one.)
+    RefPtr<HTMLOptionElement> foundSelected;
+    auto handleOptionElement = [&](HTMLOptionElement &option)
+    {
+      _listItems.emplace_back(CreateWeakPtr(&option));
+      if (updateSelectedStates && !_multiple)
+      {
+        if (option.SelectedWithoutUpdate())
+        {
+          if (foundSelected)
+          {
+            foundSelected->SetSelectedState(false, allowStyleInvalidation);
+          }
+          foundSelected = ShareRef(option);
+        }
+        else if (_size <= 1 && !foundSelected && !option.IsDisabledFormControl())
+        {
+          foundSelected = ShareRef(option);
+          foundSelected->SetSelectedState(true, allowStyleInvalidation);
+        }
+      }
+    };
+
+    auto &select = const_cast<HTMLSelectElement &>(*this);
+    for (auto *node = dom::TreeQueries::Next(select, &select); node;)
+    {
+      auto *descendant = DynamicDowncast<HTMLElement>(*node);
+      if (!descendant)
+      {
+        node = dom::TreeQueries::Next(*node, &select);
+        continue;
+      }
+      if (auto *option = DynamicDowncast<HTMLOptionElement>(*descendant))
+      {
+        handleOptionElement(*option);
+        node = dom::TreeTraversal::NextSkippingChildren(*node, &select);
+        continue;
+      }
+      if (Is<HTMLOptGroupElement>(*descendant))
+      {
+        _listItems.push_back(CreateWeakPtr(descendant));
+        for (auto *optGroupNode = dom::TreeQueries::Next(*descendant, descendant); optGroupNode;)
+        {
+          auto *optGroupDescendant = DynamicDowncast<HTMLElement>(*optGroupNode);
+          if (!optGroupDescendant)
+          {
+            optGroupNode = dom::TreeQueries::Next(*optGroupNode, descendant);
+            continue;
+          }
+          if (auto *option = DynamicDowncast<HTMLOptionElement>(*optGroupDescendant))
+          {
+            handleOptionElement(*option);
+            optGroupNode = dom::TreeTraversal::NextSkippingChildren(*optGroupNode, descendant);
+            continue;
+          }
+          if (Is<HTMLOptGroupElement>(*optGroupDescendant) || Is<HTMLDataListElement>(*optGroupDescendant)
+              || Is<HTMLSelectElement>(*optGroupDescendant) || Is<HTMLHRElement>(*optGroupDescendant))
+          {
+            optGroupNode = dom::TreeTraversal::NextSkippingChildren(*optGroupNode, descendant);
+            continue;
+          }
+          optGroupNode = dom::TreeQueries::Next(*optGroupNode, descendant);
+        }
+        node = dom::TreeTraversal::NextSkippingChildren(*node, &select);
+        continue;
+      }
+      if (Is<HTMLHRElement>(*descendant))
+      {
+        _listItems.push_back(CreateWeakPtr(descendant));
+        node = dom::TreeTraversal::NextSkippingChildren(*node, &select);
+        continue;
+      }
+      if (Is<HTMLDataListElement>(*descendant) || Is<HTMLSelectElement>(*descendant))
+      {
+        node = dom::TreeTraversal::NextSkippingChildren(*node, &select);
+        continue;
+      }
+      node = dom::TreeQueries::Next(*node, &select);
     }
   }
 
-  // https://html.spec.whatwg.org/multipage/form-elements.html#concept-select-pick
-  void HTMLSelectElement::PickOption(HTMLOptionElement &option) noexcept
+  int32 HTMLSelectElement::SelectedIndex() const noexcept
   {
-    // 1. If select has the multiple attribute or select is disabled, then return.
-    if (_multiple || IsDisabledFormControl())
+    int32 index = 0;
+
+    // The first selected option's index.
+    for (auto &element : ListItems())
     {
-      return;
+      if (auto *option = DynamicDowncast<HTMLOptionElement>(element.get()))
+      {
+        if (option->Selected())
+        {
+          return index;
+        }
+        ++index;
+      }
     }
-    // (Steps 2 and 3 are the callers'. Disabled options can't be picked.)
-    if (!option.IsDisabledFormControl())
-    {
-      // 4. Set option's selectedness to true.
-      // 5. Set option's dirtiness to true.
-      // 6. Send select update notifications given select.
-      OptionSelectedByUser(option.Index(), true);
-    }
-    // 7. If select is being rendered as a drop-down box with base appearance, then run the hide popover
-    //    algorithm given select's select popover.
-    ClosePicker();
+
+    return -1;
   }
+
+  // https://html.spec.whatwg.org/multipage/form-elements.html#set-the-selected-index
+  void HTMLSelectElement::SelectedIndex(int32 index) noexcept
+  {
+    // 1. Let firstMatchingOption be null.
+    // 2. For each option of select's list of options:
+    // 2a. Set option's selectedness to false.
+    // 2b. If firstMatchingOption is null and option's index is equal to value, then set firstMatchingOption
+    //     to option.
+    // 3. If firstMatchingOption is not null, then set firstMatchingOption's selectedness to true and set
+    //    firstMatchingOption's dirtiness to true.
+    SelectOption(index, {SelectOptionFlag::DeselectOtherOptions, SelectOptionFlag::MakeOptionDirty});
+
+    // 4. Update a select's descendant selectedcontent elements given select.
+    html::FormControlAlgorithms::UpdateDescendantSelectedContents(*this);
+  }
+
+  DOMString HTMLSelectElement::Value() const noexcept
+  {
+    for (auto &item : ListItems())
+    {
+      if (auto *option = DynamicDowncast<HTMLOptionElement>(item.get()))
+      {
+        if (option->Selected())
+        {
+          return option->Value();
+        }
+      }
+    }
+    return {};
+  }
+
+  // https://html.spec.whatwg.org/multipage/form-elements.html#dom-select-value
+  void HTMLSelectElement::Value(DOMStringView value) noexcept
+  {
+    // 1. Let firstMatchingOption be null.
+    // 2. For each option of this's list of options:
+    // 2a. Set option's selectedness to false.
+    // 2b. If firstMatchingOption is null and option's value is equal to the given value, then set
+    //     firstMatchingOption to option.
+    // 3. If firstMatchingOption is not null, then set firstMatchingOption's selectedness to true and set
+    //    firstMatchingOption's dirtiness to true.
+    // 4. Update a select's descendant selectedcontent elements given this.
+    // (Selecting the matching option's index, or none.)
+    int32 optionIndex = 0;
+    for (auto &item : ListItems())
+    {
+      if (auto *option = DynamicDowncast<HTMLOptionElement>(item.get()))
+      {
+        if (option->Value() == value)
+        {
+          SelectedIndex(optionIndex);
+          return;
+        }
+        ++optionIndex;
+      }
+    }
+
+    SelectedIndex(-1);
+  }
+
+  ExceptionOr<void> HTMLSelectElement::ShowPicker() noexcept
+  {
+    if (!NodeDocument().Frame())
+    {
+      return {};
+    }
+
+    if (!IsMutable())
+    {
+      return Exception(ExceptionCode::InvalidStateError,
+                       u8"Select showPicker() cannot be used on immutable controls.");
+    }
+
+    auto *window = NodeDocument().Window();
+    if (!window || !window->ConsumeTransientActivation())
+    {
+      return Exception(ExceptionCode::NotAllowedError, u8"Select showPicker() requires a user gesture.");
+    }
+
+    if (_contentsUseBaseAppearance)
+    {
+      OpenPicker(true);
+    }
+    else
+    {
+      ShowPopup();
+    }
+    return {};
+  }
+
+#pragma endregion
 
   // https://html.spec.whatwg.org/multipage/form-elements.html#focus-another-option
   void HTMLSelectElement::FocusOptionForKey(DOMStringView key) noexcept
@@ -449,18 +807,54 @@ namespace krys::web
     return FindOwnerSelect(startNode->ParentNode(), excludeOptGroup);
   }
 
-  void HTMLSelectElement::DidRecalcStyle(EnumSet<style::Change> styleChange) noexcept
+  bool HTMLSelectElement::UsesMenuList() const noexcept
   {
-    // Even though the options didn't necessarily change, we will call SetOptionsChangedOnRenderer for its
-    // side effect of recomputing the width of the element. We need to do that if the style change included a
-    // change in zoom level.
-    SetOptionsChangedOnRenderer();
-    HTMLFormControlElement::DidRecalcStyle(styleChange);
+    if (RenderTheme::Singleton().DelegatesMenuListRendering())
+    {
+      return true;
+    }
+
+    return !_multiple && _size <= 1;
   }
 
-  DOMString HTMLSelectElement::FormControlType() const noexcept
+  void HTMLSelectElement::SetOptionsChangedOnRenderer() noexcept
   {
-    return _multiple ? u8"select-multiple" : u8"select-one";
+    if (auto *renderMenuList = DynamicDowncast<RenderMenuList>(Renderer()))
+    {
+      renderMenuList->SetOptionsChanged(true);
+    }
+    else if (auto *renderListBox = DynamicDowncast<RenderListBox>(Renderer()))
+    {
+      renderListBox->SetOptionsChanged(true);
+    }
+  }
+
+  void HTMLSelectElement::ShowPopup() noexcept
+  {
+    if (auto *renderMenuList = DynamicDowncast<RenderMenuList>(Renderer()))
+    {
+      // ShowPopup() may run script and cause the renderer to get destroyed.
+      renderMenuList->ShowPopup();
+    }
+  }
+
+  const List<WeakPtr<HTMLElement>> &HTMLSelectElement::ListItems() const noexcept
+  {
+    if (_shouldRecalcListItems)
+    {
+      RecalcListItems();
+    }
+    else
+    {
+#if KRYS_DEBUG
+      auto items = _listItems;
+      RecalcListItems(false);
+      krys_debug_assert(
+        std::ranges::equal(items, _listItems, [](auto &a, auto &b) { return a.get() == b.get(); }));
+#endif
+    }
+
+    return _listItems;
   }
 
   void HTMLSelectElement::OptionSelectedByUser(int32 optionIndex, bool dispatchChangeEvent,
@@ -498,326 +892,216 @@ namespace krys::web
     SelectOption(optionIndex, flags);
   }
 
-  // https://html.spec.whatwg.org/multipage/form-elements.html#placeholder-label-option
-  bool HTMLSelectElement::HasPlaceholderLabelOption() const noexcept
+  void HTMLSelectElement::OptionElementChildrenChanged() noexcept
   {
-    // The select element has no placeholder label option if it has an attribute "multiple" specified or a
-    // display size of non-1.
-    //
-    // The condition "Size() > 1" is used rather than "Size() != 1" because Size() is 0 when the size
-    // attribute is absent or invalid, in which case the display size is the default: 1 for non-multiple
-    // select elements and 4 for multiple ones.
-    if (Multiple() || Size() > 1)
-    {
-      return false;
-    }
+    SetOptionsChangedOnRenderer();
+    InvalidateStyleForSubtree();
+    UpdateValidity();
+    CloneSelectedOptionIntoSelectButton();
+  }
 
-    // The first option element in the list of options, if its value is the empty string and it has no
-    // ancestor optgroup in between itself and the select element.
-    auto *option = Item(0);
-    if (!option || !option->Value().empty())
+  HTMLSlotElement *HTMLSelectElement::SlotForHostChild(const Node &child) const noexcept
+  {
+    krys_debug_assert(child.ParentNode() == this);
+    if (!UsesMenuList())
+    {
+      return _selectListBoxSlot.get();
+    }
+    if (Is<HTMLButtonElement>(child) && dom::TreeTraversal::FirstElementChild(*this) == &child)
+    {
+      return _selectButtonSlot.get();
+    }
+    return _selectPopoverSlot.get();
+  }
+
+  void HTMLSelectElement::ReassignSlots() noexcept
+  {
+    // Only for what the slots' names can't say. Inserting and removing other children assigns them already,
+    // and reassigning during a removal would walk the composed tree through a slot that's still to hear of
+    // it.
+    auto *firstChild = dom::TreeTraversal::FirstElementChild(*this);
+    auto *selectButton =
+      UsesMenuList() && firstChild && Is<HTMLButtonElement>(*firstChild) ? firstChild : nullptr;
+    if (selectButton == _selectButton.get() && UsesMenuList() == _slotsAreForMenuList)
+    {
+      return;
+    }
+    _selectButton = CreateWeakPtr(selectButton);
+    _slotsAreForMenuList = UsesMenuList();
+    if (auto *root = UserAgentShadowRoot())
+    {
+      dom::SlotAlgorithms::AssignSlottablesForTree(*root);
+    }
+  }
+
+  bool HTMLSelectElement::SetContentsUseBaseAppearance(bool value) noexcept
+  {
+    if (_contentsUseBaseAppearance == value)
     {
       return false;
     }
-    for (auto *ancestor = option->ParentNode(); ancestor && ancestor != this;
-         ancestor = ancestor->ParentNode())
+    _contentsUseBaseAppearance = value;
+    if (!value && IsPickerOpen())
     {
-      if (Is<HTMLOptGroupElement>(*ancestor))
-      {
-        return false;
-      }
+      (void)_selectPopover->HidePopoverInternal(html::FocusPreviousElement::No, html::FireEvents::No, false,
+                                                nullptr);
     }
     return true;
   }
 
-  bool HTMLSelectElement::ValueMissing() const noexcept
+  bool HTMLSelectElement::IsPickerOpen() const noexcept
   {
-    if (!WillValidate())
-    {
-      return false;
-    }
-
-    if (!IsRequired())
-    {
-      return false;
-    }
-
-    int32 firstSelectionIndex = SelectedIndex();
-
-    // If a non-placeholder label option is selected (firstSelectionIndex > 0), it's not value-missing.
-    return firstSelectionIndex < 0 || (!firstSelectionIndex && HasPlaceholderLabelOption());
+    auto *selectPopover = _selectPopover.get();
+    return selectPopover && selectPopover->IsPopoverShowing();
   }
 
-  bool HTMLSelectElement::UsesMenuList() const noexcept
+  // https://html.spec.whatwg.org/multipage/form-elements.html#select-open-picker
+  void HTMLSelectElement::OpenPicker(bool byKeyboard) noexcept
   {
-    if (RenderTheme::Singleton().DelegatesMenuListRendering())
+    auto *selectPopover = _selectPopover.get();
+    if (!selectPopover || IsPickerOpen())
     {
-      return true;
+      return;
     }
+    // 3. Run the show popover algorithm given select's select popover, false, and select.
+    (void)selectPopover->ShowPopoverInternal(this, false);
 
-    return !_multiple && _size <= 1;
+    // The focus goes to the selected option, for the keys to move on from.
+    if (!IsPickerOpen())
+    {
+      return;
+    }
+    (void)NodeDocument().UpdateLayout();
+    auto *option = FirstSelectedOption();
+    if (!option || option->IsDisabledFormControl())
+    {
+      for (auto &item : ListItems())
+      {
+        option = DynamicDowncast<HTMLOptionElement>(item.get());
+        if (option && !option->IsDisabledFormControl())
+        {
+          break;
+        }
+        option = nullptr;
+      }
+    }
+    if (option)
+    {
+      // As for any focus by the mouse, it isn't shown after a press.
+      html::FocusOptions focusOptions;
+      focusOptions.FocusVisible = byKeyboard;
+      option->Focus(focusOptions);
+    }
   }
 
-  int32 HTMLSelectElement::ActiveSelectionStartListIndex() const noexcept
+  void HTMLSelectElement::ClosePicker() noexcept
   {
-    if (_activeSelectionAnchorIndex >= 0)
+    if (!IsPickerOpen())
     {
-      return _activeSelectionAnchorIndex;
+      return;
     }
-    return OptionToListIndex(SelectedIndex());
+    (void)_selectPopover->HidePopoverInternal(html::FocusPreviousElement::No, html::FireEvents::Yes, false,
+                                              nullptr);
+    // The options are this element's children, so the popover doesn't see that the focus was inside it.
+    auto *focused = NodeDocument().FocusedElement();
+    if (focused && focused != this && Contains(focused))
+    {
+      Focus();
+    }
   }
 
-  int32 HTMLSelectElement::ActiveSelectionEndListIndex() const noexcept
+  // https://html.spec.whatwg.org/multipage/form-elements.html#concept-select-pick
+  void HTMLSelectElement::PickOption(HTMLOptionElement &option) noexcept
   {
-    if (_activeSelectionEndIndex >= 0)
+    // 1. If select has the multiple attribute or select is disabled, then return.
+    if (_multiple || IsDisabledFormControl())
     {
-      return _activeSelectionEndIndex;
+      return;
     }
-    return LastSelectedListIndex();
+    // (Steps 2 and 3 are the callers'. Disabled options can't be picked.)
+    if (!option.IsDisabledFormControl())
+    {
+      // 4. Set option's selectedness to true.
+      // 5. Set option's dirtiness to true.
+      // 6. Send select update notifications given select.
+      OptionSelectedByUser(option.Index(), true);
+    }
+    // 7. If select is being rendered as a drop-down box with base appearance, then run the hide popover
+    //    algorithm given select's select popover.
+    ClosePicker();
   }
 
-  ExceptionOr<void> HTMLSelectElement::Add(const OptionOrOptGroupElement &element,
-                                           const Maybe<HTMLElementOrInt> &before) noexcept
+  void HTMLSelectElement::CloneSelectedOptionIntoSelectButton() noexcept
   {
-    // The options collection's add(element, before), which this acts like.
-    html::CEReactionsScope ceReactions;
-    Ref<HTMLElement> toInsert = std::visit([](const auto &htmlElement) -> Ref<HTMLElement>
-                                           { return ShareRef<HTMLElement>(*htmlElement); }, element);
-    RefPtr<HTMLElement> beforeElement;
-    if (before && std::holds_alternative<RefPtr<HTMLElement>>(*before))
+    // 1. Let option be the first element of select's option list whose selectedness is set to true, if such
+    //    an element exists; otherwise null.
+    auto *option = FirstSelectedOption();
+    // 2. Let text be the empty string.
+    // 3. If option is not null, then set text to option's label.
+    DOMString text = option ? DOMString(option->Label()) : DOMString();
+    // 4. Set select's select fallback button text to text.
+    if (auto *fallbackButtonText = _selectFallbackButtonText.get();
+        fallbackButtonText && fallbackButtonText->TextContent().value_or(DOMString()) != text)
     {
-      beforeElement = std::get<RefPtr<HTMLElement>>(*before);
+      (void)fallbackButtonText->TextContent(krys::move(text));
     }
-
-    // 1. If element is an ancestor of the select element on which this is rooted, then throw a
-    //    "HierarchyRequestError" DOMException.
-    if (dom::TreeQueries::IsAncestor(*toInsert, *this))
-    {
-      return ExceptionCode::HierarchyRequestError;
-    }
-
-    // 2. If before is an element, but that element isn't a descendant of the select element on which this is
-    //    rooted, then throw a "NotFoundError" DOMException.
-    if (beforeElement && !dom::TreeQueries::IsDescendant(*beforeElement, *this))
-    {
-      return ExceptionCode::NotFoundError;
-    }
-
-    // 3. If element and before are the same element, then return.
-    if (beforeElement.get() == toInsert.get())
-    {
-      return {};
-    }
-
-    // 4. Let reference be null.
-    // 5. If before is a node, then set reference to before. Otherwise, if before is an integer and there is a
-    //    beforeth node in this, then set reference to that node.
-    RefPtr<HTMLElement> reference = beforeElement;
-    if (before && std::holds_alternative<int32>(*before) && std::get<int32>(*before) >= 0)
-    {
-      reference = ShareRefPtr<HTMLElement>(Item(static_cast<uint32>(std::get<int32>(*before))));
-    }
-
-    // 6. Let parent be reference's parent node if reference is not null; otherwise the select element on
-    //    which this is rooted.
-    Ref<ContainerNode> parent =
-      reference ? ShareRef(*reference->ParentNode()) : ShareRef<ContainerNode>(*this);
-
-    // 7. Pre-insert element into parent node before reference.
-    auto result = parent->InsertBefore(*toInsert, reference.get());
-    if (result.HasException())
-    {
-      return result.ReleaseException();
-    }
-    return {};
   }
 
-  void HTMLSelectElement::Remove(int32 optionIndex) noexcept
+  HTMLOptionElement *HTMLSelectElement::FirstSelectedOption() const noexcept
   {
-    // To remove an option from the options collection given index:
-    // https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#htmloptionscollection-remove-an-option
-    html::CEReactionsScope ceReactions;
+    int32 index = SelectedIndex();
+    return index >= 0 ? Item(static_cast<uint32>(index)) : nullptr;
+  }
 
-    // 1. If the number of nodes represented by collection is 0, then return.
-    // 2. If index is not a number greater than or equal to 0 and less than the number of nodes represented by
-    //    collection, then return.
-    int32 listIndex = OptionToListIndex(optionIndex);
-    if (listIndex < 0)
+  void HTMLSelectElement::SetRecalcListItems() noexcept
+  {
+    _shouldRecalcListItems = true;
+    // A change to the options drops the anchor of the user's range selection.
+    _activeSelectionAnchorIndex = -1;
+    SetOptionsChangedOnRenderer();
+    InvalidateStyleForSubtree();
+    InvalidateSelectedItems();
+
+    auto &document = NodeDocument();
+    if (this == document.FocusedElement())
+    {
+      if (auto *frame = document.Frame())
+      {
+        frame->GetWebClient().FocusedSelectElementDidChangeOptions(*this);
+      }
+    }
+  }
+
+  void HTMLSelectElement::ResetSelectedness(bool hasChanged) noexcept
+  {
+    // 1. If the result of running the selectedness setting algorithm given select is true, then set
+    //    hasChanged to true.
+    // (Running it while finding the list of options again, and comparing the selected option.)
+    RefPtr<HTMLOptionElement> previouslySelected = ShareRefPtr(FirstSelectedOption());
+    SetRecalcListItems();
+    UpdateListItemSelectedStates();
+    UpdateValidity();
+    if (FirstSelectedOption() != previouslySelected.get())
+    {
+      hasChanged = true;
+    }
+
+    // 2. If hasChanged is false, then return.
+    if (!hasChanged)
     {
       return;
     }
 
-    // 3. Let element be the indexth element in collection.
-    // 4. Remove element from its parent node.
-    Ref<HTMLElement> item = ShareRef(*ListItems()[static_cast<size_t>(listIndex)]);
-    (void)item->Remove();
+    // 3. Update a select's descendant selectedcontent elements given select.
+    html::FormControlAlgorithms::UpdateDescendantSelectedContents(*this);
   }
 
-  DOMString HTMLSelectElement::Value() const noexcept
-  {
-    for (auto &item : ListItems())
-    {
-      if (auto *option = DynamicDowncast<HTMLOptionElement>(item.get()))
-      {
-        if (option->Selected())
-        {
-          return option->Value();
-        }
-      }
-    }
-    return {};
-  }
-
-  // https://html.spec.whatwg.org/multipage/form-elements.html#dom-select-value
-  void HTMLSelectElement::Value(DOMStringView value) noexcept
-  {
-    // 1. Let firstMatchingOption be null.
-    // 2. For each option of this's list of options:
-    // 2a. Set option's selectedness to false.
-    // 2b. If firstMatchingOption is null and option's value is equal to the given value, then set
-    //     firstMatchingOption to option.
-    // 3. If firstMatchingOption is not null, then set firstMatchingOption's selectedness to true and set
-    //    firstMatchingOption's dirtiness to true.
-    // 4. Update a select's descendant selectedcontent elements given this.
-    // (Selecting the matching option's index, or none.)
-    int32 optionIndex = 0;
-    for (auto &item : ListItems())
-    {
-      if (auto *option = DynamicDowncast<HTMLOptionElement>(item.get()))
-      {
-        if (option->Value() == value)
-        {
-          SelectedIndex(optionIndex);
-          return;
-        }
-        ++optionIndex;
-      }
-    }
-
-    SelectedIndex(-1);
-  }
-
-  void HTMLSelectElement::DisabledStateChanged() noexcept
-  {
-    HTMLFormControlElement::DisabledStateChanged();
-  }
-
-  void HTMLSelectElement::WillChangeDisabledState(
-    bool newDisabled, List<UniquePtr<style::PseudoClassChangeInvalidation>> &invalidations) noexcept
-  {
-    // The options and optgroups are actually disabled while the select is, unless they're disabled anyway.
-    // https://html.spec.whatwg.org/multipage/semantics-other.html#concept-element-disabled
-    for (auto &weakItem : ListItems())
-    {
-      auto *item = weakItem.get();
-      if (!item || !(Is<HTMLOptionElement>(*item) || Is<HTMLOptGroupElement>(*item))
-          || item->IsDisabledFormControl())
-      {
-        continue;
-      }
-      invalidations.push_back(CreateUnique<style::PseudoClassChangeInvalidation>(
-        *item, std::initializer_list<Pair<css::SelectorPseudoClass, bool>> {
-                 {css::SelectorPseudoClass::Disabled, newDisabled},
-                 {css::SelectorPseudoClass::Enabled, !newDisabled},
-               }));
-    }
-  }
-
-  void HTMLSelectElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
-                                             Maybe<DOMStringView> value,
-                                             const DOMStringAtom &namespaceURI) noexcept
-  {
-    HTMLFormControlElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
-    if (namespaceURI != null)
-    {
-      return;
-    }
-    if (localName == u8"size" || localName == u8"multiple")
-    {
-      ReassignSlots();
-    }
-
-    if (localName == u8"size")
-    {
-      uint32 oldSize = _size;
-      uint32 size = LimitToOnlyHTMLNonNegative(value);
-
-      // The items' selectedness is settled before the size changes how the select draws.
-      if (oldSize != size)
-      {
-        UpdateListItemSelectedStates();
-      }
-
-      _size = size;
-      UpdateValidity();
-      if (_size != oldSize)
-      {
-        InvalidateStyleAndRenderersForSubtree();
-
-        // Whenever a select element's size attribute is set, changed, or removed, reset a select's
-        // selectedness given the select element and false.
-        ResetSelectedness(false);
-      }
-    }
-    else if (localName == u8"multiple")
-    {
-      ParseMultipleAttribute(value.has_value());
-    }
-  }
-
-  bool HTMLSelectElement::CanSelectAll() const noexcept
-  {
-    return !UsesMenuList();
-  }
-
-  RenderPtr<RenderElement> HTMLSelectElement::CreateElementRenderer(RenderStyle &&style) noexcept
-  {
-    if (UsesMenuList())
-    {
-      if (style.UsedAppearance() == StyleAppearance::BaseSelect)
-      {
-        return HTMLFormControlElement::CreateElementRenderer(krys::move(style));
-      }
-      return CreateRenderer<RenderMenuList>(*this, krys::move(style));
-    }
-    return CreateRenderer<RenderListBox>(*this, krys::move(style));
-  }
-
-  bool HTMLSelectElement::ChildShouldCreateRenderer(const Node &child) const noexcept
-  {
-    if (!HTMLFormControlElement::ChildShouldCreateRenderer(child))
-    {
-      return false;
-    }
-    if (!UsesMenuList())
-    {
-      return Is<HTMLOptionElement>(child) || Is<HTMLOptGroupElement>(child)
-             || &child == _selectListBoxSlot.get();
-    }
-    return _contentsUseBaseAppearance;
-  }
-
-  Ref<HTMLCollection> HTMLSelectElement::SelectedOptions() noexcept
+  void HTMLSelectElement::InvalidateSelectedItems() noexcept
   {
     if (auto *selectedOptions = _selectedOptions.get())
     {
-      return ShareRef(*selectedOptions);
+      static_cast<LiveHTMLCollection *>(selectedOptions)->InvalidateCache();
     }
-    Ref<LiveHTMLCollection> selectedOptions = CreateRef<SelectedOptionsCollection>(*this);
-    _selectedOptions = CreateWeakPtr<HTMLCollection>(selectedOptions.get());
-    return selectedOptions;
-  }
-
-  Ref<HTMLOptionsCollection> HTMLSelectElement::Options() noexcept
-  {
-    if (auto *options = _options.get())
-    {
-      // Only ever an HTMLOptionsCollection.
-      return ShareRef(static_cast<HTMLOptionsCollection &>(*options));
-    }
-    auto options = CreateRef<HTMLOptionsCollection>(*this);
-    _options = CreateWeakPtr<HTMLCollection>(options.get());
-    return options;
   }
 
   void HTMLSelectElement::UpdateListItemSelectedStates(
@@ -865,185 +1149,91 @@ namespace krys::web
     ScrollToSelection();
   }
 
-  void HTMLSelectElement::OnChildrenChanged() noexcept
+  void HTMLSelectElement::TypeAheadFind(KeyboardEvent &event) noexcept
   {
-    ReassignSlots();
-    SetRecalcListItems();
-    UpdateValidity();
-    _lastOnChangeSelection.clear();
-
-    HTMLFormControlElement::OnChildrenChanged();
-  }
-
-  void HTMLSelectElement::OptionElementChildrenChanged() noexcept
-  {
-    SetOptionsChangedOnRenderer();
-    InvalidateStyleForSubtree();
-    UpdateValidity();
-    CloneSelectedOptionIntoSelectButton();
-  }
-
-  HTMLOptionElement *HTMLSelectElement::NamedItem(DOMStringView name) const noexcept
-  {
-    if (name.empty())
+    int32 index = _typeAhead.HandleEvent(
+      event, {html::TypeAhead::MatchMode::MatchPrefix, html::TypeAhead::MatchMode::CycleFirstChar});
+    if (index < 0)
     {
-      return nullptr;
+      return;
     }
-    for (auto &item : ListItems())
+    SelectOption(ListToOptionIndex(index),
+                 {SelectOptionFlag::DeselectOtherOptions, SelectOptionFlag::DispatchChangeEvent,
+                  SelectOptionFlag::UserDriven});
+    if (!UsesMenuList())
     {
-      if (auto *option = DynamicDowncast<HTMLOptionElement>(item.get()))
+      ListBoxOnChange();
+    }
+  }
+
+  void HTMLSelectElement::AccessKeySetSelectedIndex(int32 index) noexcept
+  {
+    // The select is focused first.
+    if (!Focused())
+    {
+      (void)AccessKeyAction(false);
+    }
+
+    // The option's selectedness toggles.
+    auto &items = ListItems();
+    int32 listIndex = OptionToListIndex(index);
+    if (listIndex >= 0)
+    {
+      if (auto *option = DynamicDowncast<HTMLOptionElement>(items[static_cast<size_t>(listIndex)].get()))
       {
-        if (option->GetAttribute(u8"id") == name || option->GetAttribute(u8"name") == name)
+        if (option->Selected())
         {
-          return option;
+          option->SetSelectedState(false);
+        }
+        else
+        {
+          SelectOption(index, {SelectOptionFlag::DispatchChangeEvent, SelectOptionFlag::UserDriven});
         }
       }
     }
-    return nullptr;
-  }
 
-  HTMLOptionElement *HTMLSelectElement::Item(uint32 index) const noexcept
-  {
-    int32 listIndex = OptionToListIndex(static_cast<int32>(index));
-    if (listIndex < 0)
+    if (UsesMenuList())
     {
-      return nullptr;
-    }
-    return &Downcast<HTMLOptionElement>(*ListItems()[static_cast<size_t>(listIndex)]);
-  }
-
-  ExceptionOr<void> HTMLSelectElement::SetItem(uint32 index, HTMLOptionElement *option) noexcept
-  {
-    // Setting a new or existing indexed property of the options collection.
-    html::CEReactionsScope ceReactions;
-
-    // 1. If value is null, then remove an option from collection given index and return.
-    if (!option)
-    {
-      Remove(static_cast<int32>(index));
-      return {};
-    }
-
-    // 2. Let length be the number of nodes represented by collection.
-    uint32 length = Length();
-
-    // 3. Let delta be index − length.
-    int64 delta = static_cast<int64>(index) - static_cast<int64>(length);
-
-    // 4. If delta is greater than 0, then append new option elements to the select element on which
-    //    collection is rooted given delta.
-    if (delta > 0)
-    {
-      // An index past the limit the length setter has does nothing, as in other browsers.
-      if (index >= MaxSelectItems)
-      {
-        return {};
-      }
-      auto result = AppendNewOptionElements(static_cast<uint32>(delta));
-      if (result.HasException())
-      {
-        return result;
-      }
-    }
-
-    // 5. If delta is greater than or equal to 0, then append value to the select element on which collection
-    //    is rooted. Otherwise, replace the indexth element in collection by value.
-    if (delta >= 0)
-    {
-      auto result = AppendChild(*option);
-      if (result.HasException())
-      {
-        return result.ReleaseException();
-      }
-      if (option->Selected())
-      {
-        OptionSelectionStateChanged(*option, true);
-      }
+      DispatchChangeEventForMenuList();
     }
     else
     {
-      Ref<HTMLOptionElement> item = ShareRef(*Item(index));
-      auto result = item->ParentNode()->ReplaceChild(*option, *item);
-      if (result.HasException())
-      {
-        return result.ReleaseException();
-      }
+      ListBoxOnChange();
     }
 
-    return {};
+    ScrollToSelection();
   }
 
-  ExceptionOr<void> HTMLSelectElement::AppendNewOptionElements(uint32 count) noexcept
+  void HTMLSelectElement::DispatchChangeEventForMenuList() noexcept
   {
-    // 1. Let fragment be the result of creating a document fragment given select's node document.
-    auto fragment = CreateRef<DocumentFragment>(NodeDocument());
+    krys_debug_assert(UsesMenuList());
 
-    // 2. Append count new option elements to fragment.
-    for (uint32 i = 0; i < count; ++i)
+    int32 selected = SelectedIndex();
+    if (_lastOnChangeIndex != selected && _isProcessingUserDrivenChange)
     {
-      auto result = fragment->AppendChild(
-        *dom::ElementFactory::CreateHTMLElement<HTMLOptionElement>(NodeDocument(), u8"option"));
-      if (result.HasException())
-      {
-        return result.ReleaseException();
-      }
+      _lastOnChangeIndex = selected;
+      _isProcessingUserDrivenChange = false;
+      DispatchFormControlInputEvent();
+      DispatchFormControlChangeEvent();
     }
-
-    // 3. Append fragment to select.
-    auto result = AppendChild(*fragment);
-    if (result.HasException())
-    {
-      return result.ReleaseException();
-    }
-    return {};
   }
 
-  ExceptionOr<void> HTMLSelectElement::Length(uint32 newLength) noexcept
+  void HTMLSelectElement::ScrollToSelection() noexcept
   {
-    // The options collection's length setter, which this acts like.
-    html::CEReactionsScope ceReactions;
-
-    // 1. Let current be the number of nodes represented by the collection.
-    uint32 current = Length();
-
-    // 2. If the given value is greater than current:
-    if (newLength > current)
+    if (UsesMenuList())
     {
-      // 2a. If the given value is greater than 100,000, then return.
-      if (newLength > MaxSelectItems)
-      {
-        return {};
-      }
-
-      // 2b. Let n be value − current.
-      // 2c. Append new option elements to the select element on which this is rooted given n.
-      return AppendNewOptionElements(newLength - current);
+      return;
     }
 
-    // 3. If the given value is less than current:
-    // 3a. Let n be current − value.
-    // 3b. Remove the last n nodes in the collection from their parent nodes.
+    if (auto *renderer = DynamicDowncast<RenderListBox>(Renderer()))
     {
-      // Removing children fires mutation events, which might mutate the DOM further, so we first copy out a
-      // list of elements that we intend to remove then attempt to remove them one at a time.
-      List<Ref<HTMLOptionElement>> itemsToRemove;
-      uint32 optionIndex = 0;
-      for (auto &item : ListItems())
-      {
-        auto *option = DynamicDowncast<HTMLOptionElement>(item.get());
-        if (option && optionIndex++ >= newLength)
-        {
-          krys_debug_assert(item->ParentNode());
-          itemsToRemove.push_back(ShareRef(*option));
-        }
-      }
-
-      for (auto &item : itemsToRemove)
-      {
-        (void)item->Remove();
-      }
+      renderer->SelectionChanged();
     }
-    return {};
+  }
+
+  bool HTMLSelectElement::CanSelectAll() const noexcept
+  {
+    return !UsesMenuList();
   }
 
   // Returns the first valid item `skip` items from `listIndex` in `direction` if there is one. Otherwise, it
@@ -1147,75 +1337,26 @@ namespace krys::web
     UpdateValidity();
   }
 
-  void HTMLSelectElement::SaveLastSelection() noexcept
+  int32 HTMLSelectElement::ListToOptionIndex(int32 listIndex) const noexcept
   {
-    if (UsesMenuList())
-    {
-      _lastOnChangeIndex = SelectedIndex();
-      return;
-    }
-
-    _lastOnChangeSelection.clear();
-    for (auto &element : ListItems())
-    {
-      auto *option = DynamicDowncast<HTMLOptionElement>(element.get());
-      _lastOnChangeSelection.push_back(option && option->Selected());
-    }
-  }
-
-  void HTMLSelectElement::SetActiveSelectionAnchorIndex(int32 index) noexcept
-  {
-    _activeSelectionAnchorIndex = index;
-
-    // Cache the selection state so we can restore the old selection as the new selection pivots around this
-    // anchor index.
-    _cachedStateForActiveSelection.clear();
-    for (auto &element : ListItems())
-    {
-      auto *option = DynamicDowncast<HTMLOptionElement>(element.get());
-      _cachedStateForActiveSelection.push_back(option && option->Selected());
-    }
-  }
-
-  void HTMLSelectElement::SetActiveSelectionEndIndex(int32 index) noexcept
-  {
-    _activeSelectionEndIndex = index;
-  }
-
-  void HTMLSelectElement::UpdateListBoxSelection(bool deselectOtherOptions) noexcept
-  {
-    krys_debug_assert(Renderer());
-    krys_debug_assert(ListItems().empty() || _activeSelectionAnchorIndex >= 0);
-
-    auto start = static_cast<uint32>(std::min(_activeSelectionAnchorIndex, _activeSelectionEndIndex));
-    auto end = static_cast<uint32>(std::max(_activeSelectionAnchorIndex, _activeSelectionEndIndex));
-
     auto &items = ListItems();
-    for (uint32 i = 0; i < items.size(); ++i)
+    if (listIndex < 0 || listIndex >= static_cast<int32>(items.size())
+        || !Is<HTMLOptionElement>(*items[static_cast<size_t>(listIndex)]))
     {
-      auto *element = DynamicDowncast<HTMLOptionElement>(items[i].get());
-      if (!element || element->IsDisabledFormControl())
-      {
-        continue;
-      }
+      return -1;
+    }
 
-      if (i >= start && i <= end)
+    // Optgroups and hrs in the list don't count.
+    int32 optionIndex = 0;
+    for (int32 i = 0; i < listIndex; ++i)
+    {
+      if (Is<HTMLOptionElement>(*items[static_cast<size_t>(i)]))
       {
-        element->SetSelectedState(_activeSelectionState);
-      }
-      else if (deselectOtherOptions || i >= _cachedStateForActiveSelection.size())
-      {
-        element->SetSelectedState(false);
-      }
-      else
-      {
-        element->SetSelectedState(_cachedStateForActiveSelection[i]);
+        ++optionIndex;
       }
     }
 
-    InvalidateSelectedItems();
-    ScrollToSelection();
-    UpdateValidity();
+    return optionIndex;
   }
 
   void HTMLSelectElement::ListBoxOnChange() noexcept
@@ -1248,274 +1389,6 @@ namespace krys::web
     {
       DispatchFormControlInputEvent();
       DispatchFormControlChangeEvent();
-    }
-  }
-
-  void HTMLSelectElement::DispatchChangeEventForMenuList() noexcept
-  {
-    krys_debug_assert(UsesMenuList());
-
-    int32 selected = SelectedIndex();
-    if (_lastOnChangeIndex != selected && _isProcessingUserDrivenChange)
-    {
-      _lastOnChangeIndex = selected;
-      _isProcessingUserDrivenChange = false;
-      DispatchFormControlInputEvent();
-      DispatchFormControlChangeEvent();
-    }
-  }
-
-  void HTMLSelectElement::ScrollToSelection() noexcept
-  {
-    if (UsesMenuList())
-    {
-      return;
-    }
-
-    if (auto *renderer = DynamicDowncast<RenderListBox>(Renderer()))
-    {
-      renderer->SelectionChanged();
-    }
-  }
-
-  void HTMLSelectElement::SetOptionsChangedOnRenderer() noexcept
-  {
-    if (auto *renderMenuList = DynamicDowncast<RenderMenuList>(Renderer()))
-    {
-      renderMenuList->SetOptionsChanged(true);
-    }
-    else if (auto *renderListBox = DynamicDowncast<RenderListBox>(Renderer()))
-    {
-      renderListBox->SetOptionsChanged(true);
-    }
-  }
-
-  void HTMLSelectElement::ShowPopup() noexcept
-  {
-    if (auto *renderMenuList = DynamicDowncast<RenderMenuList>(Renderer()))
-    {
-      // ShowPopup() may run script and cause the renderer to get destroyed.
-      renderMenuList->ShowPopup();
-    }
-  }
-
-  const List<WeakPtr<HTMLElement>> &HTMLSelectElement::ListItems() const noexcept
-  {
-    if (_shouldRecalcListItems)
-    {
-      RecalcListItems();
-    }
-    else
-    {
-#if KRYS_DEBUG
-      auto items = _listItems;
-      RecalcListItems(false);
-      krys_debug_assert(
-        std::ranges::equal(items, _listItems, [](auto &a, auto &b) { return a.get() == b.get(); }));
-#endif
-    }
-
-    return _listItems;
-  }
-
-  void HTMLSelectElement::InvalidateSelectedItems() noexcept
-  {
-    if (auto *selectedOptions = _selectedOptions.get())
-    {
-      static_cast<LiveHTMLCollection *>(selectedOptions)->InvalidateCache();
-    }
-  }
-
-  void HTMLSelectElement::ResetSelectedness(bool hasChanged) noexcept
-  {
-    // 1. If the result of running the selectedness setting algorithm given select is true, then set
-    //    hasChanged to true.
-    // (Running it while finding the list of options again, and comparing the selected option.)
-    RefPtr<HTMLOptionElement> previouslySelected = ShareRefPtr(FirstSelectedOption());
-    SetRecalcListItems();
-    UpdateListItemSelectedStates();
-    UpdateValidity();
-    if (FirstSelectedOption() != previouslySelected.get())
-    {
-      hasChanged = true;
-    }
-
-    // 2. If hasChanged is false, then return.
-    if (!hasChanged)
-    {
-      return;
-    }
-
-    // 3. Update a select's descendant selectedcontent elements given select.
-    html::FormControlAlgorithms::UpdateDescendantSelectedContents(*this);
-  }
-
-  HTMLOptionElement *HTMLSelectElement::FirstSelectedOption() const noexcept
-  {
-    int32 index = SelectedIndex();
-    return index >= 0 ? Item(static_cast<uint32>(index)) : nullptr;
-  }
-
-  void HTMLSelectElement::SetRecalcListItems() noexcept
-  {
-    _shouldRecalcListItems = true;
-    // A change to the options drops the anchor of the user's range selection.
-    _activeSelectionAnchorIndex = -1;
-    SetOptionsChangedOnRenderer();
-    InvalidateStyleForSubtree();
-    InvalidateSelectedItems();
-
-    auto &document = NodeDocument();
-    if (this == document.FocusedElement())
-    {
-      if (auto *frame = document.Frame())
-      {
-        frame->GetWebClient().FocusedSelectElementDidChangeOptions(*this);
-      }
-    }
-  }
-
-  void HTMLSelectElement::RecalcListItems(bool updateSelectedStates,
-                                          html::AllowStyleInvalidation allowStyleInvalidation) const noexcept
-  {
-    _listItems.clear();
-
-    _shouldRecalcListItems = false;
-
-    // https://html.spec.whatwg.org/multipage/form-elements.html#selectedness-setting-algorithm
-    // (Steps 4 to 6, while finding the list of options; an option selected for being the first enabled one
-    // is deselected by a later selected one.)
-    RefPtr<HTMLOptionElement> foundSelected;
-    auto handleOptionElement = [&](HTMLOptionElement &option)
-    {
-      _listItems.emplace_back(CreateWeakPtr(&option));
-      if (updateSelectedStates && !_multiple)
-      {
-        if (option.SelectedWithoutUpdate())
-        {
-          if (foundSelected)
-          {
-            foundSelected->SetSelectedState(false, allowStyleInvalidation);
-          }
-          foundSelected = ShareRef(option);
-        }
-        else if (_size <= 1 && !foundSelected && !option.IsDisabledFormControl())
-        {
-          foundSelected = ShareRef(option);
-          foundSelected->SetSelectedState(true, allowStyleInvalidation);
-        }
-      }
-    };
-
-    auto &select = const_cast<HTMLSelectElement &>(*this);
-    for (auto *node = dom::TreeQueries::Next(select, &select); node;)
-    {
-      auto *descendant = DynamicDowncast<HTMLElement>(*node);
-      if (!descendant)
-      {
-        node = dom::TreeQueries::Next(*node, &select);
-        continue;
-      }
-      if (auto *option = DynamicDowncast<HTMLOptionElement>(*descendant))
-      {
-        handleOptionElement(*option);
-        node = dom::TreeTraversal::NextSkippingChildren(*node, &select);
-        continue;
-      }
-      if (Is<HTMLOptGroupElement>(*descendant))
-      {
-        _listItems.push_back(CreateWeakPtr(descendant));
-        for (auto *optGroupNode = dom::TreeQueries::Next(*descendant, descendant); optGroupNode;)
-        {
-          auto *optGroupDescendant = DynamicDowncast<HTMLElement>(*optGroupNode);
-          if (!optGroupDescendant)
-          {
-            optGroupNode = dom::TreeQueries::Next(*optGroupNode, descendant);
-            continue;
-          }
-          if (auto *option = DynamicDowncast<HTMLOptionElement>(*optGroupDescendant))
-          {
-            handleOptionElement(*option);
-            optGroupNode = dom::TreeTraversal::NextSkippingChildren(*optGroupNode, descendant);
-            continue;
-          }
-          if (Is<HTMLOptGroupElement>(*optGroupDescendant) || Is<HTMLDataListElement>(*optGroupDescendant)
-              || Is<HTMLSelectElement>(*optGroupDescendant) || Is<HTMLHRElement>(*optGroupDescendant))
-          {
-            optGroupNode = dom::TreeTraversal::NextSkippingChildren(*optGroupNode, descendant);
-            continue;
-          }
-          optGroupNode = dom::TreeQueries::Next(*optGroupNode, descendant);
-        }
-        node = dom::TreeTraversal::NextSkippingChildren(*node, &select);
-        continue;
-      }
-      if (Is<HTMLHRElement>(*descendant))
-      {
-        _listItems.push_back(CreateWeakPtr(descendant));
-        node = dom::TreeTraversal::NextSkippingChildren(*node, &select);
-        continue;
-      }
-      if (Is<HTMLDataListElement>(*descendant) || Is<HTMLSelectElement>(*descendant))
-      {
-        node = dom::TreeTraversal::NextSkippingChildren(*node, &select);
-        continue;
-      }
-      node = dom::TreeQueries::Next(*node, &select);
-    }
-  }
-
-  int32 HTMLSelectElement::SelectedIndex() const noexcept
-  {
-    int32 index = 0;
-
-    // The first selected option's index.
-    for (auto &element : ListItems())
-    {
-      if (auto *option = DynamicDowncast<HTMLOptionElement>(element.get()))
-      {
-        if (option->Selected())
-        {
-          return index;
-        }
-        ++index;
-      }
-    }
-
-    return -1;
-  }
-
-  // https://html.spec.whatwg.org/multipage/form-elements.html#set-the-selected-index
-  void HTMLSelectElement::SelectedIndex(int32 index) noexcept
-  {
-    // 1. Let firstMatchingOption be null.
-    // 2. For each option of select's list of options:
-    // 2a. Set option's selectedness to false.
-    // 2b. If firstMatchingOption is null and option's index is equal to value, then set firstMatchingOption
-    //     to option.
-    // 3. If firstMatchingOption is not null, then set firstMatchingOption's selectedness to true and set
-    //    firstMatchingOption's dirtiness to true.
-    SelectOption(index, {SelectOptionFlag::DeselectOtherOptions, SelectOptionFlag::MakeOptionDirty});
-
-    // 4. Update a select's descendant selectedcontent elements given select.
-    html::FormControlAlgorithms::UpdateDescendantSelectedContents(*this);
-  }
-
-  void HTMLSelectElement::OptionSelectionStateChanged(HTMLOptionElement &option,
-                                                      bool optionIsSelected) noexcept
-  {
-    krys_debug_assert(option.OwnerSelectElement() == this);
-    if (optionIsSelected)
-    {
-      SelectOption(option.Index());
-    }
-    else if (!UsesMenuList())
-    {
-      SelectOption(-1);
-    }
-    else
-    {
-      SelectOption(NextSelectableListIndex(-1));
     }
   }
 
@@ -1614,49 +1487,166 @@ namespace krys::web
     return -1;
   }
 
-  int32 HTMLSelectElement::ListToOptionIndex(int32 listIndex) const noexcept
+  int32 HTMLSelectElement::ActiveSelectionStartListIndex() const noexcept
   {
-    auto &items = ListItems();
-    if (listIndex < 0 || listIndex >= static_cast<int32>(items.size())
-        || !Is<HTMLOptionElement>(*items[static_cast<size_t>(listIndex)]))
+    if (_activeSelectionAnchorIndex >= 0)
     {
-      return -1;
+      return _activeSelectionAnchorIndex;
+    }
+    return OptionToListIndex(SelectedIndex());
+  }
+
+  int32 HTMLSelectElement::ActiveSelectionEndListIndex() const noexcept
+  {
+    if (_activeSelectionEndIndex >= 0)
+    {
+      return _activeSelectionEndIndex;
+    }
+    return LastSelectedListIndex();
+  }
+
+  void HTMLSelectElement::SaveLastSelection() noexcept
+  {
+    if (UsesMenuList())
+    {
+      _lastOnChangeIndex = SelectedIndex();
+      return;
     }
 
-    // Optgroups and hrs in the list don't count.
-    int32 optionIndex = 0;
-    for (int32 i = 0; i < listIndex; ++i)
+    _lastOnChangeSelection.clear();
+    for (auto &element : ListItems())
     {
-      if (Is<HTMLOptionElement>(*items[static_cast<size_t>(i)]))
+      auto *option = DynamicDowncast<HTMLOptionElement>(element.get());
+      _lastOnChangeSelection.push_back(option && option->Selected());
+    }
+  }
+
+  void HTMLSelectElement::SetActiveSelectionAnchorIndex(int32 index) noexcept
+  {
+    _activeSelectionAnchorIndex = index;
+
+    // Cache the selection state so we can restore the old selection as the new selection pivots around this
+    // anchor index.
+    _cachedStateForActiveSelection.clear();
+    for (auto &element : ListItems())
+    {
+      auto *option = DynamicDowncast<HTMLOptionElement>(element.get());
+      _cachedStateForActiveSelection.push_back(option && option->Selected());
+    }
+  }
+
+  void HTMLSelectElement::SetActiveSelectionEndIndex(int32 index) noexcept
+  {
+    _activeSelectionEndIndex = index;
+  }
+
+  void HTMLSelectElement::UpdateListBoxSelection(bool deselectOtherOptions) noexcept
+  {
+    krys_debug_assert(Renderer());
+    krys_debug_assert(ListItems().empty() || _activeSelectionAnchorIndex >= 0);
+
+    auto start = static_cast<uint32>(std::min(_activeSelectionAnchorIndex, _activeSelectionEndIndex));
+    auto end = static_cast<uint32>(std::max(_activeSelectionAnchorIndex, _activeSelectionEndIndex));
+
+    auto &items = ListItems();
+    for (uint32 i = 0; i < items.size(); ++i)
+    {
+      auto *element = DynamicDowncast<HTMLOptionElement>(items[i].get());
+      if (!element || element->IsDisabledFormControl())
       {
-        ++optionIndex;
+        continue;
+      }
+
+      if (i >= start && i <= end)
+      {
+        element->SetSelectedState(_activeSelectionState);
+      }
+      else if (deselectOtherOptions || i >= _cachedStateForActiveSelection.size())
+      {
+        element->SetSelectedState(false);
+      }
+      else
+      {
+        element->SetSelectedState(_cachedStateForActiveSelection[i]);
       }
     }
 
-    return optionIndex;
+    InvalidateSelectedItems();
+    ScrollToSelection();
+    UpdateValidity();
   }
 
-  void HTMLSelectElement::DispatchFocusEvent(EventTarget *relatedTarget,
-                                             const html::FocusOptions &options) noexcept
+  void HTMLSelectElement::OptionSelectionStateChanged(HTMLOptionElement &option,
+                                                      bool optionIsSelected) noexcept
   {
-    // Save the selection so it can be compared to the new selection when dispatching change events during
-    // blur event dispatch.
-    if (UsesMenuList())
+    krys_debug_assert(option.OwnerSelectElement() == this);
+    if (optionIsSelected)
     {
-      SaveLastSelection();
+      SelectOption(option.Index());
     }
-    HTMLFormControlElement::DispatchFocusEvent(relatedTarget, options);
+    else if (!UsesMenuList())
+    {
+      SelectOption(-1);
+    }
+    else
+    {
+      SelectOption(NextSelectableListIndex(-1));
+    }
   }
 
-  void HTMLSelectElement::DispatchBlurEvent(EventTarget *relatedTarget) noexcept
+  DOMString HTMLSelectElement::FormControlType() const noexcept
   {
-    // We only need to fire change events here for menu lists, because we fire change events for list boxes
-    // whenever the selection change is actually made. This matches other browsers' behavior.
-    if (UsesMenuList())
+    return _multiple ? u8"select-multiple" : u8"select-one";
+  }
+
+  // https://html.spec.whatwg.org/multipage/form-elements.html#placeholder-label-option
+  bool HTMLSelectElement::HasPlaceholderLabelOption() const noexcept
+  {
+    // The select element has no placeholder label option if it has an attribute "multiple" specified or a
+    // display size of non-1.
+    //
+    // The condition "Size() > 1" is used rather than "Size() != 1" because Size() is 0 when the size
+    // attribute is absent or invalid, in which case the display size is the default: 1 for non-multiple
+    // select elements and 4 for multiple ones.
+    if (Multiple() || Size() > 1)
     {
-      DispatchChangeEventForMenuList();
+      return false;
     }
-    HTMLFormControlElement::DispatchBlurEvent(relatedTarget);
+
+    // The first option element in the list of options, if its value is the empty string and it has no
+    // ancestor optgroup in between itself and the select element.
+    auto *option = Item(0);
+    if (!option || !option->Value().empty())
+    {
+      return false;
+    }
+    for (auto *ancestor = option->ParentNode(); ancestor && ancestor != this;
+         ancestor = ancestor->ParentNode())
+    {
+      if (Is<HTMLOptGroupElement>(*ancestor))
+      {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  bool HTMLSelectElement::ValueMissing() const noexcept
+  {
+    if (!WillValidate())
+    {
+      return false;
+    }
+
+    if (!IsRequired())
+    {
+      return false;
+    }
+
+    int32 firstSelectionIndex = SelectedIndex();
+
+    // If a non-placeholder label option is selected (firstSelectionIndex > 0), it's not value-missing.
+    return firstSelectionIndex < 0 || (!firstSelectionIndex && HasPlaceholderLabelOption());
   }
 
   void HTMLSelectElement::DeselectItemsWithoutValidation(HTMLElement *elementToExclude) noexcept
@@ -1781,6 +1771,42 @@ namespace krys::web
     SetOptionsChangedOnRenderer();
     InvalidateStyleForSubtree();
     UpdateValidity();
+  }
+
+  RenderPtr<RenderElement> HTMLSelectElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  {
+    if (UsesMenuList())
+    {
+      if (style.UsedAppearance() == StyleAppearance::BaseSelect)
+      {
+        return HTMLFormControlElement::CreateElementRenderer(krys::move(style));
+      }
+      return CreateRenderer<RenderMenuList>(*this, krys::move(style));
+    }
+    return CreateRenderer<RenderListBox>(*this, krys::move(style));
+  }
+
+  bool HTMLSelectElement::ChildShouldCreateRenderer(const Node &child) const noexcept
+  {
+    if (!HTMLFormControlElement::ChildShouldCreateRenderer(child))
+    {
+      return false;
+    }
+    if (!UsesMenuList())
+    {
+      return Is<HTMLOptionElement>(child) || Is<HTMLOptGroupElement>(child)
+             || &child == _selectListBoxSlot.get();
+    }
+    return _contentsUseBaseAppearance;
+  }
+
+  void HTMLSelectElement::DidRecalcStyle(EnumSet<style::Change> styleChange) noexcept
+  {
+    // Even though the options didn't necessarily change, we will call SetOptionsChangedOnRenderer for its
+    // side effect of recomputing the width of the element. We need to do that if the style change included a
+    // change in zoom level.
+    SetOptionsChangedOnRenderer();
+    HTMLFormControlElement::DidRecalcStyle(styleChange);
   }
 
   bool HTMLSelectElement::PlatformHandleKeydownEvent(KeyboardEvent &event) noexcept
@@ -2392,6 +2418,136 @@ namespace krys::web
     HTMLFormControlElement::DefaultEventHandler(event);
   }
 
+  void HTMLSelectElement::DispatchFocusEvent(EventTarget *relatedTarget,
+                                             const html::FocusOptions &options) noexcept
+  {
+    // Save the selection so it can be compared to the new selection when dispatching change events during
+    // blur event dispatch.
+    if (UsesMenuList())
+    {
+      SaveLastSelection();
+    }
+    HTMLFormControlElement::DispatchFocusEvent(relatedTarget, options);
+  }
+
+  void HTMLSelectElement::DispatchBlurEvent(EventTarget *relatedTarget) noexcept
+  {
+    // We only need to fire change events here for menu lists, because we fire change events for list boxes
+    // whenever the selection change is actually made. This matches other browsers' behavior.
+    if (UsesMenuList())
+    {
+      DispatchChangeEventForMenuList();
+    }
+    HTMLFormControlElement::DispatchBlurEvent(relatedTarget);
+  }
+
+  void HTMLSelectElement::OnChildrenChanged() noexcept
+  {
+    ReassignSlots();
+    SetRecalcListItems();
+    UpdateValidity();
+    _lastOnChangeSelection.clear();
+
+    HTMLFormControlElement::OnChildrenChanged();
+  }
+
+  void HTMLSelectElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
+                                             Maybe<DOMStringView> value,
+                                             const DOMStringAtom &namespaceURI) noexcept
+  {
+    HTMLFormControlElement::OnAttributeChanged(localName, oldValue, value, namespaceURI);
+    if (namespaceURI != null)
+    {
+      return;
+    }
+    if (localName == u8"size" || localName == u8"multiple")
+    {
+      ReassignSlots();
+    }
+
+    if (localName == u8"size")
+    {
+      uint32 oldSize = _size;
+      uint32 size = LimitToOnlyHTMLNonNegative(value);
+
+      // The items' selectedness is settled before the size changes how the select draws.
+      if (oldSize != size)
+      {
+        UpdateListItemSelectedStates();
+      }
+
+      _size = size;
+      UpdateValidity();
+      if (_size != oldSize)
+      {
+        InvalidateStyleAndRenderersForSubtree();
+
+        // Whenever a select element's size attribute is set, changed, or removed, reset a select's
+        // selectedness given the select element and false.
+        ResetSelectedness(false);
+      }
+    }
+    else if (localName == u8"multiple")
+    {
+      ParseMultipleAttribute(value.has_value());
+    }
+  }
+
+  void HTMLSelectElement::DisabledStateChanged() noexcept
+  {
+    HTMLFormControlElement::DisabledStateChanged();
+  }
+
+  void HTMLSelectElement::WillChangeDisabledState(
+    bool newDisabled, List<UniquePtr<style::PseudoClassChangeInvalidation>> &invalidations) noexcept
+  {
+    // The options and optgroups are actually disabled while the select is, unless they're disabled anyway.
+    // https://html.spec.whatwg.org/multipage/semantics-other.html#concept-element-disabled
+    for (auto &weakItem : ListItems())
+    {
+      auto *item = weakItem.get();
+      if (!item || !(Is<HTMLOptionElement>(*item) || Is<HTMLOptGroupElement>(*item))
+          || item->IsDisabledFormControl())
+      {
+        continue;
+      }
+      invalidations.push_back(CreateUnique<style::PseudoClassChangeInvalidation>(
+        *item, std::initializer_list<Pair<css::SelectorPseudoClass, bool>> {
+                 {css::SelectorPseudoClass::Disabled, newDisabled},
+                 {css::SelectorPseudoClass::Enabled, !newDisabled},
+               }));
+    }
+  }
+
+  // https://html.spec.whatwg.org/multipage/rendering.html#the-select-element-2
+  void HTMLSelectElement::DidAddUserAgentShadowRoot(web::ShadowRoot &root) noexcept
+  {
+    auto &document = NodeDocument();
+
+    auto selectButtonSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
+    _selectButtonSlot = CreateWeakPtr(selectButtonSlot.get());
+    auto fallbackButtonText = dom::ElementFactory::CreateHTMLElement<HTMLDivElement>(document, u8"div");
+    _selectFallbackButtonText = CreateWeakPtr<web::Element>(fallbackButtonText.get());
+    (void)selectButtonSlot->AppendChild(*fallbackButtonText);
+    (void)root.AppendChild(*selectButtonSlot);
+
+    auto selectPopover = CreateRef<SelectPopoverElement>(document);
+    selectPopover->SetUserAgentPart(css::user_agent_parts::InternalSelectPicker());
+    // As an auto popover but without the attribute, whose styles would reach the options of a native select.
+    selectPopover->EnsurePopoverData().SetPopoverState(html::PopoverState::Auto);
+    _selectPopover = CreateWeakPtr<HTMLElement>(selectPopover.get());
+    auto selectPopoverSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
+    _selectPopoverSlot = CreateWeakPtr(selectPopoverSlot.get());
+    (void)selectPopover->AppendChild(*selectPopoverSlot);
+    (void)root.AppendChild(*selectPopover);
+
+    auto selectListBoxSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
+    _selectListBoxSlot = CreateWeakPtr(selectListBoxSlot.get());
+    (void)root.AppendChild(*selectListBoxSlot);
+  }
+
+#pragma region TypeAheadDataSource
+
   int32 HTMLSelectElement::LastSelectedListIndex() const noexcept
   {
     auto &items = ListItems();
@@ -2405,8 +2561,6 @@ namespace krys::web
     }
     return -1;
   }
-
-#pragma region TypeAheadDataSource
 
   int32 HTMLSelectElement::IndexOfSelectedOption() const noexcept
   {
@@ -2426,160 +2580,6 @@ namespace krys::web
       return {};
     }
     return option->TextIndentedToRespectGroupLabel();
-  }
-
-#pragma endregion
-
-  void HTMLSelectElement::TypeAheadFind(KeyboardEvent &event) noexcept
-  {
-    int32 index = _typeAhead.HandleEvent(
-      event, {html::TypeAhead::MatchMode::MatchPrefix, html::TypeAhead::MatchMode::CycleFirstChar});
-    if (index < 0)
-    {
-      return;
-    }
-    SelectOption(ListToOptionIndex(index),
-                 {SelectOptionFlag::DeselectOtherOptions, SelectOptionFlag::DispatchChangeEvent,
-                  SelectOptionFlag::UserDriven});
-    if (!UsesMenuList())
-    {
-      ListBoxOnChange();
-    }
-  }
-
-  void HTMLSelectElement::AccessKeySetSelectedIndex(int32 index) noexcept
-  {
-    // The select is focused first.
-    if (!Focused())
-    {
-      (void)AccessKeyAction(false);
-    }
-
-    // The option's selectedness toggles.
-    auto &items = ListItems();
-    int32 listIndex = OptionToListIndex(index);
-    if (listIndex >= 0)
-    {
-      if (auto *option = DynamicDowncast<HTMLOptionElement>(items[static_cast<size_t>(listIndex)].get()))
-      {
-        if (option->Selected())
-        {
-          option->SetSelectedState(false);
-        }
-        else
-        {
-          SelectOption(index, {SelectOptionFlag::DispatchChangeEvent, SelectOptionFlag::UserDriven});
-        }
-      }
-    }
-
-    if (UsesMenuList())
-    {
-      DispatchChangeEventForMenuList();
-    }
-    else
-    {
-      ListBoxOnChange();
-    }
-
-    ScrollToSelection();
-  }
-
-  uint32 HTMLSelectElement::Length() const noexcept
-  {
-    uint32 options = 0;
-    for (auto &item : ListItems())
-    {
-      if (Is<HTMLOptionElement>(*item))
-      {
-        ++options;
-      }
-    }
-    return options;
-  }
-
-  ExceptionOr<void> HTMLSelectElement::ShowPicker() noexcept
-  {
-    if (!NodeDocument().Frame())
-    {
-      return {};
-    }
-
-    if (!IsMutable())
-    {
-      return Exception(ExceptionCode::InvalidStateError,
-                       u8"Select showPicker() cannot be used on immutable controls.");
-    }
-
-    auto *window = NodeDocument().Window();
-    if (!window || !window->ConsumeTransientActivation())
-    {
-      return Exception(ExceptionCode::NotAllowedError, u8"Select showPicker() requires a user gesture.");
-    }
-
-    if (_contentsUseBaseAppearance)
-    {
-      OpenPicker(true);
-    }
-    else
-    {
-      ShowPopup();
-    }
-    return {};
-  }
-
-#pragma region HTMLSelectElement
-
-  // https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-fe-autocomplete
-  DOMString HTMLSelectElement::Autocomplete() const noexcept
-  {
-    // Return the element's IDL-exposed autofill value.
-    return html::AutofillData::Create(*this).IDLExposedValue;
-  }
-
-  void HTMLSelectElement::Autocomplete(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"autocomplete", krys::move(value));
-  }
-
-  bool HTMLSelectElement::Disabled() const noexcept
-  {
-    return html::Reflect<bool>(*this, u8"disabled");
-  }
-
-  void HTMLSelectElement::Disabled(bool value) noexcept
-  {
-    html::Reflect<bool>(*this, u8"disabled", krys::move(value));
-  }
-
-  void HTMLSelectElement::Multiple(bool value) noexcept
-  {
-    html::Reflect<bool>(*this, u8"multiple", krys::move(value));
-  }
-
-  DOMString HTMLSelectElement::Name() const noexcept
-  {
-    return html::Reflect<DOMString>(*this, u8"name").value_or(u8"");
-  }
-
-  void HTMLSelectElement::Name(DOMString value) noexcept
-  {
-    html::Reflect<DOMString>(*this, u8"name", krys::move(value));
-  }
-
-  bool HTMLSelectElement::Required() const noexcept
-  {
-    return html::Reflect<bool>(*this, u8"required");
-  }
-
-  void HTMLSelectElement::Required(bool value) noexcept
-  {
-    html::Reflect<bool>(*this, u8"required", krys::move(value));
-  }
-
-  void HTMLSelectElement::Size(uint32 value) noexcept
-  {
-    html::Reflect<uint32>(*this, u8"size", krys::move(value));
   }
 
 #pragma endregion

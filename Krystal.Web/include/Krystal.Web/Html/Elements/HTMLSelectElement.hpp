@@ -14,7 +14,7 @@ namespace krys::web
   class HTMLOptionsCollection;
   class KeyboardEvent;
 
-  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#htmlselectelement
+  /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element
   class HTMLSelectElement : public HTMLFormControlElement, private html::TypeAheadDataSource
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLSelectElement);
@@ -79,20 +79,6 @@ namespace krys::web
     explicit HTMLSelectElement(Document &document) noexcept;
 
     KRYS_NODISCARD static Ref<HTMLSelectElement> Create(Document &document) noexcept;
-
-    /// @brief The select whose list of options a child of @p startNode would be in, if any.
-    KRYS_NODISCARD static HTMLSelectElement *FindOwnerSelect(ContainerNode *startNode,
-                                                             ExcludeOptGroup excludeOptGroup) noexcept;
-
-    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept override
-    {
-      return false;
-    }
-
-    KRYS_NODISCARD bool CanStartSelection() const noexcept final
-    {
-      return false;
-    }
 
 #pragma region HTMLSelectElement - https://html.spec.whatwg.org/multipage/form-elements.html#htmlselectelement
 
@@ -164,6 +150,7 @@ namespace krys::web
     ExceptionOr<void> Add(const OptionOrOptGroupElement &element,
                           const Maybe<HTMLElementOrInt> &before = {}) noexcept;
 
+    /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-select-remove
     using Element::Remove;
 
     /// @see https://html.spec.whatwg.org/multipage/form-elements.html#dom-select-remove
@@ -194,6 +181,20 @@ namespace krys::web
     ExceptionOr<void> ShowPicker() noexcept;
 
 #pragma endregion
+
+    /// @brief The select whose list of options a child of @p startNode would be in, if any.
+    KRYS_NODISCARD static HTMLSelectElement *FindOwnerSelect(ContainerNode *startNode,
+                                                             ExcludeOptGroup excludeOptGroup) noexcept;
+
+    KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept override
+    {
+      return false;
+    }
+
+    KRYS_NODISCARD bool CanStartSelection() const noexcept final
+    {
+      return false;
+    }
 
     /// @brief Whether the select is drawn as a drop-down (a menu list) rather than a list box.
     KRYS_NODISCARD bool UsesMenuList() const noexcept;

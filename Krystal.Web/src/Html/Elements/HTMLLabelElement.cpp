@@ -47,6 +47,32 @@ namespace krys::web
 
 #pragma region HTMLLabelElement
 
+  HTMLFormElement *HTMLLabelElement::Form() const noexcept
+  {
+    // 1. If the label element has no labeled control, then return null.
+    // 2. If the label element's labeled control is not a form-associated element, then return null.
+    // 3. Return the label element's labeled control's form owner (which can still be null).
+    // (Every labelable form-associated element is a validated listed element.)
+    if (auto element = Control())
+    {
+      if (auto *listedElement = element->AsValidatedFormListedElement())
+      {
+        return listedElement->Form();
+      }
+    }
+    return nullptr;
+  }
+
+  RefPtr<Element> HTMLLabelElement::FormForBindings() const noexcept
+  {
+    // 1. Let control be this's labeled control.
+    // 2. If control is null, then return null.
+    // 3. If control is not a form-associated element, then return null.
+    // 4. If control's form owner is null, then return null.
+    // 5. Return the result of retargeting control's form owner against this.
+    return RetargetForBindings(Form());
+  }
+
   DOMString HTMLLabelElement::HtmlFor() const noexcept
   {
     return html::Reflect<DOMString>(*this, u8"for").value_or(u8"");
@@ -55,15 +81,6 @@ namespace krys::web
   void HTMLLabelElement::HtmlFor(DOMString value) noexcept
   {
     html::Reflect<DOMString>(*this, u8"for", krys::move(value));
-  }
-
-  bool HTMLLabelElement::AccessKeyAction(bool sendMouseEvents) noexcept
-  {
-    if (auto control = Control())
-    {
-      return control->AccessKeyAction(sendMouseEvents);
-    }
-    return HTMLElement::AccessKeyAction(sendMouseEvents);
   }
 
   RefPtr<HTMLElement> HTMLLabelElement::Control() const noexcept
@@ -106,33 +123,16 @@ namespace krys::web
     return Downcast<HTMLElement>(RetargetForBindings(control.get()));
   }
 
-  HTMLFormElement *HTMLLabelElement::Form() const noexcept
-  {
-    // 1. If the label element has no labeled control, then return null.
-    // 2. If the label element's labeled control is not a form-associated element, then return null.
-    // 3. Return the label element's labeled control's form owner (which can still be null).
-    // (Every labelable form-associated element is a validated listed element.)
-    if (auto element = Control())
-    {
-      if (auto *listedElement = element->AsValidatedFormListedElement())
-      {
-        return listedElement->Form();
-      }
-    }
-    return nullptr;
-  }
-
-  RefPtr<Element> HTMLLabelElement::FormForBindings() const noexcept
-  {
-    // 1. Let control be this's labeled control.
-    // 2. If control is null, then return null.
-    // 3. If control is not a form-associated element, then return null.
-    // 4. If control's form owner is null, then return null.
-    // 5. Return the result of retargeting control's form owner against this.
-    return RetargetForBindings(Form());
-  }
-
 #pragma endregion
+
+  bool HTMLLabelElement::AccessKeyAction(bool sendMouseEvents) noexcept
+  {
+    if (auto control = Control())
+    {
+      return control->AccessKeyAction(sendMouseEvents);
+    }
+    return HTMLElement::AccessKeyAction(sendMouseEvents);
+  }
 
   void HTMLLabelElement::SetActive(bool down, style::InvalidationScope invalidationScope) noexcept
   {

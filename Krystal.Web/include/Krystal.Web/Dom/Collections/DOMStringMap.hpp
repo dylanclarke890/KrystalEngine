@@ -11,7 +11,7 @@ namespace krys::web
   class Element;
 
   /// @brief An element's `data-*` attributes, named as properties: `data-foo-bar` is `fooBar`.
-  /// @see https://html.spec.whatwg.org/multipage/dom.html#domstringmap
+  /// @see https://html.spec.whatwg.org/multipage/dom.html#embedding-custom-non-visible-data-with-the-data-*-attributes
   class DOMStringMap
   {
     KRYS_NON_COPY_MOVABLE(DOMStringMap);

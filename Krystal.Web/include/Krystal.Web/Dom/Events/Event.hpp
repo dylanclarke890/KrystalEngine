@@ -49,7 +49,7 @@ namespace krys::web
   };
 
   /// @see https://dom.spec.whatwg.org/#concept-event
-  /// @see https://dom.spec.whatwg.org/#event
+  /// @see https://dom.spec.whatwg.org/#interface-event
   class Event : public RefCounted<Event>
   {
     friend class web::Document;
@@ -110,8 +110,6 @@ namespace krys::web
 
     virtual ~Event() noexcept = default;
 
-#pragma region Event - https://dom.spec.whatwg.org/#event
-
     /// @note A derived interface's constructor initializes its own dictionary members and runs its event
     /// constructing steps.
     /// @see https://dom.spec.whatwg.org/#dom-event-event
@@ -119,6 +117,8 @@ namespace krys::web
     /// @see https://dom.spec.whatwg.org/#inner-event-creation-steps
     /// @see https://dom.spec.whatwg.org/#concept-event-constructor-ext
     Event(DOMStringAtom type, const EventInit &eventInitDict = {}) noexcept;
+
+#pragma region Event - https://dom.spec.whatwg.org/#event
 
     /// @see https://dom.spec.whatwg.org/#dom-event-type
     KRYS_NODISCARD const DOMStringAtom &Type() const noexcept KRYS_LIFETIME_BOUND
@@ -131,6 +131,10 @@ namespace krys::web
     {
       return _target;
     }
+
+    /// @brief Sets the event's target, telling the event if it's a new one.
+    /// @see https://dom.spec.whatwg.org/#dom-event-target
+    void SetTarget(RefPtr<EventTarget> target) noexcept;
 
     /// @note Legacy.
     /// @see https://dom.spec.whatwg.org/#dom-event-srcelement
@@ -238,6 +242,7 @@ namespace krys::web
     }
 
     /// @brief When the event was created, in the host's time.
+    /// @see https://dom.spec.whatwg.org/#dom-event-timestamp
     KRYS_NODISCARD MonotonicTime::duration TimeStamp() const noexcept
     {
       return _createTime;
@@ -294,8 +299,6 @@ namespace krys::web
     /// chain, which would make the chain a loop.
     void SetUnderlyingEvent(Event *underlyingEvent) noexcept;
 
-#pragma region Event - https://dom.spec.whatwg.org/#event
-
   protected:
     /// @see https://dom.spec.whatwg.org/#event-relatedtarget
     virtual RefPtr<EventTarget> RelatedTarget() const noexcept
@@ -326,12 +329,7 @@ namespace krys::web
     {
     }
 
-#pragma endregion
-
   public:
-    /// @brief Sets the event's target, telling the event if it's a new one.
-    void SetTarget(RefPtr<EventTarget> target) noexcept;
-
 #pragma region Type Checks
 
     KRYS_NODISCARD virtual bool IsUIEvent() const noexcept

@@ -45,7 +45,7 @@ namespace krys::web::html
 {
   /// @brief The custom element definitions of a document (its global registry) or of the trees that use a
   /// scoped registry, defined from C++.
-  /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#customelementregistry
+  /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#custom-elements-api
   class CustomElementRegistry : public RefCounted<CustomElementRegistry>
   {
   public:
@@ -83,14 +83,7 @@ namespace krys::web::html
       return CreateRef<CustomElementRegistry>();
     }
 
-    /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#is-scoped
-    KRYS_NODISCARD bool IsScoped() const noexcept
-    {
-      return _isScoped;
-    }
-
-    /// @brief The document whose global registry this is; null for a scoped registry.
-    KRYS_NODISCARD web::Document *Document() const noexcept;
+#pragma region CustomElementRegistry - https://html.spec.whatwg.org/multipage/custom-elements.html#customelementregistry
 
     /// @brief Defines @p name as a custom element whose behaviour @p factory creates, and upgrades the
     /// elements already waiting for it.
@@ -117,6 +110,17 @@ namespace krys::web::html
     /// @brief Gives @p root and its descendants that have a null registry this one, and upgrades them.
     /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#dom-customelementregistry-initialize
     ExceptionOr<void> Initialize(Node &root) noexcept;
+
+#pragma endregion
+
+    /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#is-scoped
+    KRYS_NODISCARD bool IsScoped() const noexcept
+    {
+      return _isScoped;
+    }
+
+    /// @brief The document whose global registry this is; null for a scoped registry.
+    KRYS_NODISCARD web::Document *Document() const noexcept;
 
     /// @brief Remembers that @p document has trees using this (scoped) registry, so that they upgrade when
     /// a definition is added.

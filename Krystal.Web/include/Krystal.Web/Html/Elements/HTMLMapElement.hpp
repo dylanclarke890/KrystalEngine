@@ -8,21 +8,13 @@ namespace krys::web
   class HTMLImageElement;
   class HitTestResult;
 
-  /// @see https://html.spec.whatwg.org/multipage/image-maps.html#htmlmapelement
+  /// @see https://html.spec.whatwg.org/multipage/image-maps.html#the-map-element
   class HTMLMapElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLMapElement);
 
   public:
     HTMLMapElement(Document &document) noexcept;
-
-    /// @brief Hit tests the map's areas at @p location in an image of @p size: the first area whose shape
-    /// contains it, or else the first default area, becomes the result's inner node and link.
-    /// @return Whether an area was hit.
-    bool MapMouseEvent(LayoutPoint location, const LayoutSize &size, HitTestResult &result) noexcept;
-
-    /// @brief The first image in the map's tree that uses it.
-    KRYS_NODISCARD RefPtr<HTMLImageElement> ImageElement() const noexcept;
 
 #pragma region HTMLMapElement - https://html.spec.whatwg.org/multipage/image-maps.html#htmlmapelement
 
@@ -36,6 +28,14 @@ namespace krys::web
     KRYS_NODISCARD Ref<HTMLCollection> Areas() noexcept;
 
 #pragma endregion
+
+    /// @brief Hit tests the map's areas at @p location in an image of @p size: the first area whose shape
+    /// contains it, or else the first default area, becomes the result's inner node and link.
+    /// @return Whether an area was hit.
+    bool MapMouseEvent(LayoutPoint location, const LayoutSize &size, HitTestResult &result) noexcept;
+
+    /// @brief The first image in the map's tree that uses it.
+    KRYS_NODISCARD RefPtr<HTMLImageElement> ImageElement() const noexcept;
 
   protected:
     void OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,

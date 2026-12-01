@@ -33,7 +33,7 @@ namespace krys::web::dom
     explicit DOMImplementation(Document &document) noexcept;
 
   public:
-#pragma region DOMImplementation - https://dom.spec.whatwg.org/#interface-domimplementation
+#pragma region DOMImplementation - https://dom.spec.whatwg.org/#domimplementation
 
     /// @brief Returns a doctype, with the given `name`, `publicId`, and `systemId`.
     /// @throws InvalidCharacterError if `name` is not a valid doctype name.

@@ -4,7 +4,7 @@
 
 namespace krys::web
 {
-  /// @see https://html.spec.whatwg.org/multipage/semantics.html#htmltitleelement
+  /// @see https://html.spec.whatwg.org/multipage/semantics.html#the-title-element
   class HTMLTitleElement : public HTMLElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLTitleElement);

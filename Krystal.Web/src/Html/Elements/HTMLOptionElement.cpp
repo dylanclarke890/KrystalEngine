@@ -39,48 +39,6 @@ namespace krys::web
     }
   }
 
-  bool HTMLOptionElement::RendererIsNeeded(const RenderStyle &style) noexcept
-  {
-    auto *select = OwnerSelectElement();
-    return select && select->ContentsUseBaseAppearance() && HTMLElement::RendererIsNeeded(style);
-  }
-
-  // https://html.spec.whatwg.org/multipage/rendering.html#the-select-element-2
-  // An option without a label renders as if its contents slot took its children, so only one with a label
-  // makes the tree, which stays if the label goes.
-  void HTMLOptionElement::DidAddUserAgentShadowRoot(web::ShadowRoot &root) noexcept
-  {
-    auto &document = NodeDocument();
-    auto contentsSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
-    _contentsSlot = CreateWeakPtr(contentsSlot.get());
-    auto labelElement = dom::ElementFactory::CreateHTMLElement<HTMLSpanElement>(document, u8"span");
-    _labelElement = CreateWeakPtr<Element>(labelElement.get());
-    (void)contentsSlot->AppendChild(*labelElement);
-    (void)root.AppendChild(*contentsSlot);
-  }
-
-  HTMLSlotElement *HTMLOptionElement::SlotForHostChild() const noexcept
-  {
-    return GetAttribute(u8"label").value_or(DOMString()).empty() ? _contentsSlot.get() : nullptr;
-  }
-
-  void HTMLOptionElement::DefaultEventHandler(Event &event) noexcept
-  {
-    auto *select = OwnerSelectElement();
-    if (select && select->ContentsUseBaseAppearance() && event.Type() == event_names::MouseUp)
-    {
-      // https://html.spec.whatwg.org/multipage/form-elements.html#concept-select-pick
-      // 3. If event is a MouseEvent and event's button attribute is not 0, then return.
-      if (auto *mouseEvent = DynamicDowncast<MouseEvent>(event); mouseEvent && mouseEvent->Button() == 0)
-      {
-        select->PickOption(*this);
-        event.SetDefaultHandled();
-        return;
-      }
-    }
-    HTMLElement::DefaultEventHandler(event);
-  }
-
   HTMLOptionElement::HTMLOptionElement(Document &document) noexcept
       : HTMLElement(document, html::HTMLElementInterface::Option)
   {
@@ -116,6 +74,8 @@ namespace krys::web
     return element;
   }
 
+#pragma region HTMLOptionElement
+
   bool HTMLOptionElement::IsDisabledFormControl() const noexcept
   {
     if (OwnElementDisabled())
@@ -137,8 +97,6 @@ namespace krys::web
     }
     return false;
   }
-
-#pragma region HTMLOptionElement
 
   bool HTMLOptionElement::Disabled() const noexcept
   {
@@ -293,9 +251,37 @@ namespace krys::web
 
 #pragma endregion
 
+  bool HTMLOptionElement::RendererIsNeeded(const RenderStyle &style) noexcept
+  {
+    auto *select = OwnerSelectElement();
+    return select && select->ContentsUseBaseAppearance() && HTMLElement::RendererIsNeeded(style);
+  }
+
+  void HTMLOptionElement::DefaultEventHandler(Event &event) noexcept
+  {
+    auto *select = OwnerSelectElement();
+    if (select && select->ContentsUseBaseAppearance() && event.Type() == event_names::MouseUp)
+    {
+      // https://html.spec.whatwg.org/multipage/form-elements.html#concept-select-pick
+      // 3. If event is a MouseEvent and event's button attribute is not 0, then return.
+      if (auto *mouseEvent = DynamicDowncast<MouseEvent>(event); mouseEvent && mouseEvent->Button() == 0)
+      {
+        select->PickOption(*this);
+        event.SetDefaultHandled();
+        return;
+      }
+    }
+    HTMLElement::DefaultEventHandler(event);
+  }
+
   HTMLSelectElement *HTMLOptionElement::OwnerSelectElement() const noexcept
   {
     return _ownerSelect.get();
+  }
+
+  HTMLSlotElement *HTMLOptionElement::SlotForHostChild() const noexcept
+  {
+    return GetAttribute(u8"label").value_or(DOMString()).empty() ? _contentsSlot.get() : nullptr;
   }
 
   DOMString HTMLOptionElement::TextIndentedToRespectGroupLabel() const noexcept
@@ -486,6 +472,36 @@ namespace krys::web
     HTMLElement::OnChildrenChanged();
   }
 
+  void HTMLOptionElement::NotifyAncestorDataLists() noexcept
+  {
+    List<Ref<HTMLDataListElement>> dataLists;
+    for (auto *ancestor = ParentElement(); ancestor; ancestor = ancestor->ParentElement())
+    {
+      if (auto *dataList = DynamicDowncast<HTMLDataListElement>(*ancestor))
+      {
+        dataLists.push_back(ShareRef(*dataList));
+      }
+    }
+    for (auto &dataList : dataLists)
+    {
+      dataList->OptionElementChildrenChanged();
+    }
+  }
+
+  // https://html.spec.whatwg.org/multipage/rendering.html#the-select-element-2
+  // An option without a label renders as if its contents slot took its children, so only one with a label
+  // makes the tree, which stays if the label goes.
+  void HTMLOptionElement::DidAddUserAgentShadowRoot(web::ShadowRoot &root) noexcept
+  {
+    auto &document = NodeDocument();
+    auto contentsSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
+    _contentsSlot = CreateWeakPtr(contentsSlot.get());
+    auto labelElement = dom::ElementFactory::CreateHTMLElement<HTMLSpanElement>(document, u8"span");
+    _labelElement = CreateWeakPtr<Element>(labelElement.get());
+    (void)contentsSlot->AppendChild(*labelElement);
+    (void)root.AppendChild(*contentsSlot);
+  }
+
   void HTMLOptionElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
                                              Maybe<DOMStringView> value,
                                              const DOMStringAtom &namespaceURI) noexcept
@@ -566,22 +582,6 @@ namespace krys::web
     else if (localName == u8"value")
     {
       NotifyAncestorDataLists();
-    }
-  }
-
-  void HTMLOptionElement::NotifyAncestorDataLists() noexcept
-  {
-    List<Ref<HTMLDataListElement>> dataLists;
-    for (auto *ancestor = ParentElement(); ancestor; ancestor = ancestor->ParentElement())
-    {
-      if (auto *dataList = DynamicDowncast<HTMLDataListElement>(*ancestor))
-      {
-        dataLists.push_back(ShareRef(*dataList));
-      }
-    }
-    for (auto &dataList : dataLists)
-    {
-      dataList->OptionElementChildrenChanged();
     }
   }
 
