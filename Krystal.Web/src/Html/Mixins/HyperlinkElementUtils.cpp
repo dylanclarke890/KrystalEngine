@@ -1,44 +1,23 @@
-﻿/*
- * Copyright (C) 2014-2025 Apple Inc. All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions
- * are met:
- *
- * 1.  Redistributions of source code must retain the above copyright
- *     notice, this list of conditions and the following disclaimer.
- * 2.  Redistributions in binary form must reproduce the above copyright
- *     notice, this list of conditions and the following disclaimer in the
- *     documentation and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY APPLE AND ITS CONTRIBUTORS "AS IS" AND ANY
- * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL APPLE OR ITS CONTRIBUTORS BE LIABLE FOR ANY
- * DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
- * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
-#include "Krystal.Web/Html/Mixins/UrlDecomposition.hpp"
+﻿#include "Krystal.Web/Html/Mixins/HyperlinkElementUtils.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Net/Url.hpp"
+#include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
+#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/Html/Elements/Algorithms/HyperlinkAlgorithms.hpp"
+#include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include <limits>
 
-namespace krys::web::html
+namespace krys::web::html::mixins
 {
-  // The steps are those of HTMLHyperlinkElementUtils, whose url is FullUrl(): an invalid URL is a null one,
-  // and reinitializing the url is computing it again.
+  // An element's url is HyperlinkAlgorithms::Href: an invalid URL is a null one, and reinitializing the
+  // url is computing it again.
 
 #pragma region HyperlinkElementUtils Mixin
 
-  USVString UrlDecomposition::Origin() const noexcept
+  USVString HyperlinkElementUtils::Origin(const HTMLElement &element) noexcept
   {
     // 1. Reinitialize url.
-    auto fullUrl = FullUrl();
+    auto fullUrl = html::HyperlinkAlgorithms::Href(element);
 
     // 2. If this's url is null, return the empty string.
     if (!fullUrl.IsValid())
@@ -50,7 +29,7 @@ namespace krys::web::html
     return SerializedOrigin(fullUrl);
   }
 
-  USVString UrlDecomposition::SerializedOrigin(const net::Url &url) noexcept
+  USVString HyperlinkElementUtils::SerializedOrigin(const net::Url &url) noexcept
   {
     // https://url.spec.whatwg.org/#concept-url-origin
     if (url.ProtocolIsBlob())
@@ -91,10 +70,10 @@ namespace krys::web::html
     return USVString(u8"null");
   }
 
-  USVString UrlDecomposition::Protocol() const noexcept
+  USVString HyperlinkElementUtils::Protocol(const HTMLElement &element) noexcept
   {
     // 1. Reinitialize url.
-    auto fullUrl = FullUrl();
+    auto fullUrl = html::HyperlinkAlgorithms::Href(element);
     if (net::ProtocolIsJavaScript(fullUrl.String()))
     {
       return USVString(u8"javascript:");
@@ -108,10 +87,10 @@ namespace krys::web::html
     return result;
   }
 
-  void UrlDecomposition::Protocol(DOMStringView value) noexcept
+  void HyperlinkElementUtils::Protocol(HTMLElement &element, DOMStringView value) noexcept
   {
     // 1. Reinitialize url.
-    auto copy = FullUrl();
+    auto copy = html::HyperlinkAlgorithms::Href(element);
 
     // 2. If this's url is null, then return.
     if (!copy.IsValid())
@@ -124,22 +103,22 @@ namespace krys::web::html
     copy.SetProtocol(value);
 
     // 4. Update href.
-    SetFullUrl(copy);
+    UpdateHref(element, copy);
   }
 
-  USVString UrlDecomposition::Username() const noexcept
+  USVString HyperlinkElementUtils::Username(const HTMLElement &element) noexcept
   {
     // 1. Reinitialize url.
     // 2. If this's url is null, return the empty string.
     // 3. Return this's url's username.
-    return USVString(FullUrl().EncodedUser());
+    return USVString(html::HyperlinkAlgorithms::Href(element).EncodedUser());
   }
 
-  void UrlDecomposition::Username(DOMStringView user) noexcept
+  void HyperlinkElementUtils::Username(HTMLElement &element, DOMStringView user) noexcept
   {
     // 1. Reinitialize url.
     // 2. Let url be this's url.
-    auto fullUrl = FullUrl();
+    auto fullUrl = html::HyperlinkAlgorithms::Href(element);
 
     // 3. If url is null or url cannot have a username/password/port, then return.
     if (!fullUrl.IsValid() || fullUrl.Host().empty() || fullUrl.ProtocolIsFile())
@@ -151,23 +130,23 @@ namespace krys::web::html
     fullUrl.SetUser(user);
 
     // 5. Update href.
-    SetFullUrl(fullUrl);
+    UpdateHref(element, fullUrl);
   }
 
-  USVString UrlDecomposition::Password() const noexcept
+  USVString HyperlinkElementUtils::Password(const HTMLElement &element) noexcept
   {
     // 1. Reinitialize url.
     // 2. Let url be this's url.
     // 3. If url is null, then return the empty string.
     // 4. Return url's password.
-    return USVString(FullUrl().EncodedPassword());
+    return USVString(html::HyperlinkAlgorithms::Href(element).EncodedPassword());
   }
 
-  void UrlDecomposition::Password(DOMStringView password) noexcept
+  void HyperlinkElementUtils::Password(HTMLElement &element, DOMStringView password) noexcept
   {
     // 1. Reinitialize url.
     // 2. Let url be this's url.
-    auto fullUrl = FullUrl();
+    auto fullUrl = html::HyperlinkAlgorithms::Href(element);
 
     // 3. If url is null or url cannot have a username/password/port, then return.
     if (!fullUrl.IsValid() || fullUrl.Host().empty() || fullUrl.ProtocolIsFile())
@@ -179,24 +158,24 @@ namespace krys::web::html
     fullUrl.SetPassword(password);
 
     // 5. Update href.
-    SetFullUrl(fullUrl);
+    UpdateHref(element, fullUrl);
   }
 
-  USVString UrlDecomposition::Host() const noexcept
+  USVString HyperlinkElementUtils::Host(const HTMLElement &element) noexcept
   {
     // 1. Reinitialize url.
     // 2. Let url be this's url.
     // 3. If url or url's host is null, return the empty string.
     // 4. If url's port is null, return url's host, serialized.
     // 5. Return url's host, serialized, followed by ":" and url's port, serialized.
-    return USVString(FullUrl().HostAndPort());
+    return USVString(html::HyperlinkAlgorithms::Href(element).HostAndPort());
   }
 
-  void UrlDecomposition::Host(DOMStringView value) noexcept
+  void HyperlinkElementUtils::Host(HTMLElement &element, DOMStringView value) noexcept
   {
     // 1. Reinitialize url.
     // 2. Let url be this's url.
-    auto fullUrl = FullUrl();
+    auto fullUrl = html::HyperlinkAlgorithms::Href(element);
 
     // 3. If url is null or url has an opaque path, then return.
     if (!fullUrl.IsValid() || fullUrl.HasOpaquePath())
@@ -215,24 +194,24 @@ namespace krys::web::html
     // 5. Update href.
     if (fullUrl.IsValid())
     {
-      SetFullUrl(fullUrl);
+      UpdateHref(element, fullUrl);
     }
   }
 
-  USVString UrlDecomposition::Hostname() const noexcept
+  USVString HyperlinkElementUtils::Hostname(const HTMLElement &element) noexcept
   {
     // 1. Reinitialize url.
     // 2. Let url be this's url.
     // 3. If url or url's host is null, return the empty string.
     // 4. Return url's host, serialized.
-    return USVString(FullUrl().Host());
+    return USVString(html::HyperlinkAlgorithms::Href(element).Host());
   }
 
-  void UrlDecomposition::Hostname(DOMStringView host) noexcept
+  void HyperlinkElementUtils::Hostname(HTMLElement &element, DOMStringView host) noexcept
   {
     // 1. Reinitialize url.
     // 2. Let url be this's url.
-    auto fullUrl = FullUrl();
+    auto fullUrl = html::HyperlinkAlgorithms::Href(element);
 
     // 3. If url is null or url has an opaque path, then return.
     if (!fullUrl.IsValid() || fullUrl.HasOpaquePath())
@@ -251,16 +230,16 @@ namespace krys::web::html
     // 5. Update href.
     if (fullUrl.IsValid())
     {
-      SetFullUrl(fullUrl);
+      UpdateHref(element, fullUrl);
     }
   }
 
-  USVString UrlDecomposition::Port() const noexcept
+  USVString HyperlinkElementUtils::Port(const HTMLElement &element) noexcept
   {
     // 1. Reinitialize url.
     // 2. Let url be this's url.
     // 3. If url or url's port is null, return the empty string.
-    auto port = FullUrl().Port();
+    auto port = html::HyperlinkAlgorithms::Href(element).Port();
     if (!port)
     {
       return {};
@@ -270,11 +249,11 @@ namespace krys::web::html
     return USVString(utf8_string(reinterpret_cast<const char8_t *>(std::to_string(*port).c_str())));
   }
 
-  void UrlDecomposition::Port(DOMStringView value) noexcept
+  void HyperlinkElementUtils::Port(HTMLElement &element, DOMStringView value) noexcept
   {
     // 1. Reinitialize url.
     // 2. Let url be this's url.
-    auto fullUrl = FullUrl();
+    auto fullUrl = html::HyperlinkAlgorithms::Href(element);
 
     // 3. If url is null or url cannot have a username/password/port, then return.
     if (!fullUrl.IsValid() || fullUrl.Host().empty() || fullUrl.ProtocolIsFile())
@@ -293,23 +272,23 @@ namespace krys::web::html
     fullUrl.SetPort(*port);
 
     // 6. Update href.
-    SetFullUrl(fullUrl);
+    UpdateHref(element, fullUrl);
   }
 
-  USVString UrlDecomposition::Pathname() const noexcept
+  USVString HyperlinkElementUtils::Pathname(const HTMLElement &element) noexcept
   {
     // 1. Reinitialize url.
     // 2. Let url be this's url.
     // 3. If url is null, then return the empty string.
     // 4. Return the result of URL path serializing url.
-    return USVString(FullUrl().Path());
+    return USVString(html::HyperlinkAlgorithms::Href(element).Path());
   }
 
-  void UrlDecomposition::Pathname(DOMStringView value) noexcept
+  void HyperlinkElementUtils::Pathname(HTMLElement &element, DOMStringView value) noexcept
   {
     // 1. Reinitialize url.
     // 2. Let url be this's url.
-    auto fullUrl = FullUrl();
+    auto fullUrl = html::HyperlinkAlgorithms::Href(element);
 
     // 3. If url is null or url has an opaque path, then return.
     if (!fullUrl.IsValid() || fullUrl.HasOpaquePath())
@@ -322,24 +301,24 @@ namespace krys::web::html
     fullUrl.SetPath(value);
 
     // 6. Update href.
-    SetFullUrl(fullUrl);
+    UpdateHref(element, fullUrl);
   }
 
-  USVString UrlDecomposition::Search() const noexcept
+  USVString HyperlinkElementUtils::Search(const HTMLElement &element) noexcept
   {
     // 1. Reinitialize url.
     // 2. Let url be this's url.
     // 3. If url is null, or url's query is either null or the empty string, return the empty string.
     // 4. Return "?", followed by url's query.
-    auto fullUrl = FullUrl();
+    auto fullUrl = html::HyperlinkAlgorithms::Href(element);
     return fullUrl.Query().empty() ? USVString() : USVString(fullUrl.QueryWithLeadingQuestionMark());
   }
 
-  void UrlDecomposition::Search(DOMStringView value) noexcept
+  void HyperlinkElementUtils::Search(HTMLElement &element, DOMStringView value) noexcept
   {
     // 1. Reinitialize url.
     // 2. Let url be this's url.
-    auto fullUrl = FullUrl();
+    auto fullUrl = html::HyperlinkAlgorithms::Href(element);
 
     // 3. If url is null, terminate these steps.
     if (!fullUrl.IsValid())
@@ -376,26 +355,26 @@ namespace krys::web::html
     }
 
     // 6. Update href.
-    SetFullUrl(fullUrl);
+    UpdateHref(element, fullUrl);
   }
 
-  USVString UrlDecomposition::Hash() const noexcept
+  USVString HyperlinkElementUtils::Hash(const HTMLElement &element) noexcept
   {
     // 1. Reinitialize url.
     // 2. Let url be this's url.
     // 3. If url is null, or url's fragment is either null or the empty string, return the empty string.
     // 4. Return "#", followed by url's fragment.
-    auto fullUrl = FullUrl();
+    auto fullUrl = html::HyperlinkAlgorithms::Href(element);
     return fullUrl.FragmentIdentifier().empty()
              ? USVString()
              : USVString(fullUrl.FragmentIdentifierWithLeadingNumberSign());
   }
 
-  void UrlDecomposition::Hash(DOMStringView value) noexcept
+  void HyperlinkElementUtils::Hash(HTMLElement &element, DOMStringView value) noexcept
   {
     // 1. Reinitialize url.
     // 2. Let url be this's url.
-    auto fullUrl = FullUrl();
+    auto fullUrl = html::HyperlinkAlgorithms::Href(element);
 
     // 3. If url is null, then return.
     if (!fullUrl.IsValid())
@@ -418,12 +397,32 @@ namespace krys::web::html
     }
 
     // 6. Update href.
-    SetFullUrl(fullUrl);
+    UpdateHref(element, fullUrl);
+  }
+
+  DOMString HyperlinkElementUtils::HrefLang(const HTMLElement &element) noexcept
+  {
+    return html::Reflect<DOMString>(element, u8"hreflang").value_or(u8"");
+  }
+
+  void HyperlinkElementUtils::HrefLang(HTMLElement &element, DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(element, u8"hreflang", krys::move(value));
+  }
+
+  DOMString HyperlinkElementUtils::Type(const HTMLElement &element) noexcept
+  {
+    return html::Reflect<DOMString>(element, u8"type").value_or(u8"");
+  }
+
+  void HyperlinkElementUtils::Type(HTMLElement &element, DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(element, u8"type", krys::move(value));
   }
 
 #pragma endregion
 
-  Maybe<Maybe<uint16>> UrlDecomposition::ParsePort(DOMStringView string, DOMStringView protocol) noexcept
+  Maybe<Maybe<uint16>> HyperlinkElementUtils::ParsePort(DOMStringView string, DOMStringView protocol) noexcept
   {
     // https://url.spec.whatwg.org/#port-state with state override given.
     uint32 port {0};
@@ -456,5 +455,11 @@ namespace krys::web::html
       return Maybe<uint16>();
     }
     return Maybe<uint16>(static_cast<uint16>(port));
+  }
+
+  void HyperlinkElementUtils::UpdateHref(HTMLElement &element, const net::Url &url) noexcept
+  {
+    html::CEReactionsScope ceReactions;
+    html::HyperlinkAlgorithms::SetHref(element, url);
   }
 }

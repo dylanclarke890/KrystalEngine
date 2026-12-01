@@ -388,9 +388,6 @@ namespace krys::web
 
 #pragma endregion
 
-    // FIXME: HTMLElement mixins:
-    // HTMLElement includes ElementContentEditable;
-
     /// @brief Whether @p element's translation mode is translate-enabled, rather than no-translate: the
     /// state of the nearest inclusive ancestor HTML element whose `translate` attribute is `yes` or `no`, or
     /// translate-enabled if there's none.

@@ -9,6 +9,7 @@
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/Elements/Algorithms/HyperlinkAlgorithms.hpp"
+#include "Krystal.Web/Html/Mixins/HyperlinkElementUtils.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 
@@ -151,24 +152,119 @@ namespace krys::web
 
 #pragma region HyperlinkElementUtils Mixin
 
+  USVString HTMLAnchorElement::Origin() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Origin(*this);
+  }
+
+  USVString HTMLAnchorElement::Protocol() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Protocol(*this);
+  }
+
+  void HTMLAnchorElement::Protocol(DOMStringView value) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Protocol(*this, value);
+  }
+
+  USVString HTMLAnchorElement::Username() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Username(*this);
+  }
+
+  void HTMLAnchorElement::Username(DOMStringView user) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Username(*this, user);
+  }
+
+  USVString HTMLAnchorElement::Password() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Password(*this);
+  }
+
+  void HTMLAnchorElement::Password(DOMStringView password) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Password(*this, password);
+  }
+
+  USVString HTMLAnchorElement::Host() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Host(*this);
+  }
+
+  void HTMLAnchorElement::Host(DOMStringView value) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Host(*this, value);
+  }
+
+  USVString HTMLAnchorElement::Hostname() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Hostname(*this);
+  }
+
+  void HTMLAnchorElement::Hostname(DOMStringView host) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Hostname(*this, host);
+  }
+
+  USVString HTMLAnchorElement::Port() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Port(*this);
+  }
+
+  void HTMLAnchorElement::Port(DOMStringView value) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Port(*this, value);
+  }
+
+  USVString HTMLAnchorElement::Pathname() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Pathname(*this);
+  }
+
+  void HTMLAnchorElement::Pathname(DOMStringView value) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Pathname(*this, value);
+  }
+
+  USVString HTMLAnchorElement::Search() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Search(*this);
+  }
+
+  void HTMLAnchorElement::Search(DOMStringView value) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Search(*this, value);
+  }
+
+  USVString HTMLAnchorElement::Hash() const noexcept
+  {
+    return html::mixins::HyperlinkElementUtils::Hash(*this);
+  }
+
+  void HTMLAnchorElement::Hash(DOMStringView value) noexcept
+  {
+    html::mixins::HyperlinkElementUtils::Hash(*this, value);
+  }
+
   DOMString HTMLAnchorElement::HrefLang() const noexcept
   {
-    return html::Reflect<DOMString>(*this, u8"hreflang").value_or(u8"");
+    return html::mixins::HyperlinkElementUtils::HrefLang(*this);
   }
 
   void HTMLAnchorElement::HrefLang(DOMString value) noexcept
   {
-    html::Reflect<DOMString>(*this, u8"hreflang", krys::move(value));
+    html::mixins::HyperlinkElementUtils::HrefLang(*this, krys::move(value));
   }
 
   DOMString HTMLAnchorElement::Type() const noexcept
   {
-    return html::Reflect<DOMString>(*this, u8"type").value_or(u8"");
+    return html::mixins::HyperlinkElementUtils::Type(*this);
   }
 
   void HTMLAnchorElement::Type(DOMString value) noexcept
   {
-    html::Reflect<DOMString>(*this, u8"type", krys::move(value));
+    html::mixins::HyperlinkElementUtils::Type(*this, krys::move(value));
   }
 
 #pragma endregion
@@ -289,16 +385,5 @@ namespace krys::web
     {
       _relList->AssociatedAttributeValueChanged();
     }
-  }
-
-  net::Url HTMLAnchorElement::FullUrl() const noexcept
-  {
-    return html::HyperlinkAlgorithms::Href(*this);
-  }
-
-  void HTMLAnchorElement::SetFullUrl(const net::Url &url) noexcept
-  {
-    html::CEReactionsScope ceReactions;
-    html::HyperlinkAlgorithms::SetHref(*this, url);
   }
 }

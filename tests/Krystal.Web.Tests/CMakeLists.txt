@@ -625,7 +625,7 @@ set(KRYSTAL_WEB_TESTS_HTML_SOURCES
   tests/Html/Microsyntaxes/Colors.cpp
   tests/Html/Microsyntaxes/Dimensions.cpp
   tests/Html/Microsyntaxes/Numbers.cpp
-  tests/Html/Mixins/UrlDecomposition.cpp
+  tests/Html/Mixins/HyperlinkElementUtils.cpp
   tests/Html/Parser/CharacterReference.cpp
   tests/Html/Parser/DocumentParser.cpp
   tests/Html/Parser/InputStream.cpp
