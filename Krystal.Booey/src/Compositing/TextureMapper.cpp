@@ -326,7 +326,7 @@ namespace krys::boo
     {
       web::Path path;
       path.AddRoundedRect(targetRect);
-      _renderer->ClipPath(ToPath2D(path), gfx::FillRule::NonZero);
+      _renderer->ClipPath(ToPath2D(path), FillRule::NonZero);
     }
 
     auto bounds = EnclosingRectI(modelViewMatrix.MapQuad(QuadF(targetRect.Rect())).BoundingBox());

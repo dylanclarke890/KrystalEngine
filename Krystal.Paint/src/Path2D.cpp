@@ -1,9 +1,9 @@
-﻿#include "Krystal.Gfx/Render2D/Path2D.hpp"
+﻿#include "Krystal.Paint/Path2D.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
 
-namespace krys::gfx
+namespace krys
 {
   namespace
   {

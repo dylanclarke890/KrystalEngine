@@ -3,7 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 
-namespace krys::gfx
+namespace krys
 {
   /// @brief The radius of each corner of a rounded rectangle, in pixels.
   struct CornerRadii2D

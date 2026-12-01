@@ -1399,7 +1399,7 @@ void main()
     AddInstance(instance, transform, {}, {}, paint.Gradient, paint.Pattern);
   }
 
-  void Renderer2D::StrokePath(const Path2D &path, const StrokeStyle &style, const Paint2D &paint) noexcept
+  void Renderer2D::StrokePath(const Path2D &path, const StrokeStyle2D &style, const Paint2D &paint) noexcept
   {
     krys_debug_assert_msg(_commands != nullptr, "StrokePath outside Begin and End.");
     if (IsInvisible(paint) || path.IsEmpty() || _state.Clip.IsEmpty())
@@ -1413,7 +1413,7 @@ void main()
     }
   }
 
-  void Renderer2D::StrokeLine(Vec2f from, Vec2f to, const StrokeStyle &style, const Paint2D &paint) noexcept
+  void Renderer2D::StrokeLine(Vec2f from, Vec2f to, const StrokeStyle2D &style, const Paint2D &paint) noexcept
   {
     krys_debug_assert_msg(_commands != nullptr, "StrokeLine outside Begin and End.");
     if (IsInvisible(paint) || _state.Clip.IsEmpty())

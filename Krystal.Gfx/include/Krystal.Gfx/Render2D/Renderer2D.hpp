@@ -18,17 +18,17 @@
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
 #include "Krystal.Gfx/Render2D/FontFace2D.hpp"
 #include "Krystal.Gfx/Render2D/GlyphAtlas.hpp"
-#include "Krystal.Gfx/Render2D/Gradient2D.hpp"
+#include "Krystal.Gfx/Render2D/GradientFlattening.hpp"
 #include "Krystal.Gfx/Render2D/MaskAtlas.hpp"
 #include "Krystal.Gfx/Render2D/Paint2D.hpp"
-#include "Krystal.Gfx/Render2D/Path2D.hpp"
 #include "Krystal.Gfx/Render2D/PathStroker.hpp"
-#include "Krystal.Gfx/Render2D/RoundedRect2D.hpp"
-#include "Krystal.Gfx/Render2D/StrokeStyle.hpp"
 #include "Krystal.Gfx/Sampler.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Paint/BlendMode.hpp"
 #include "Krystal.Paint/FilterGraph.hpp"
+#include "Krystal.Paint/Path2D.hpp"
+#include "Krystal.Paint/RoundedRect2D.hpp"
+#include "Krystal.Paint/StrokeStyle2D.hpp"
 
 namespace krys::gfx
 {
@@ -764,12 +764,12 @@ namespace krys::gfx
 
     /// @brief Strokes a path. The stroke's outline is filled through a cached coverage mask, as `FillPath`
     /// fills; the outline is worked out on every call.
-    void StrokePath(const Path2D &path, const StrokeStyle &style, const Paint2D &paint) noexcept;
+    void StrokePath(const Path2D &path, const StrokeStyle2D &style, const Paint2D &paint) noexcept;
 
     /// @brief Strokes a straight line, with its caps and dashes, without a mask: each dash is a rect (a
     /// rounded one under round caps, so dots are circles) under the line's transform. The style's join
     /// and miter limit don't apply. A gradient is in the current coordinates, not the line's.
-    void StrokeLine(Vec2f from, Vec2f to, const StrokeStyle &style, const Paint2D &paint) noexcept;
+    void StrokeLine(Vec2f from, Vec2f to, const StrokeStyle2D &style, const Paint2D &paint) noexcept;
 
     /// @brief Draws glyphs of `face` at `size` pixels per em (in the current coordinates), each with its pen
     /// at `origin` plus its position, on the baseline. Pens snap to a quarter of a target pixel across and a

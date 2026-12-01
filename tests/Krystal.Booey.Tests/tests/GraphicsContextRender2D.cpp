@@ -25,8 +25,8 @@ namespace krys::boo::tests
   {
     using Pixel = Array<uint8, 4>;
 
-    /// @brief Draws into a target twice, recorded through Krystal.Web and replayed, and directly with Render2D, so
-    /// the two can be compared pixel for pixel.
+    /// @brief Draws into a target twice, recorded through Krystal.Web and replayed, and directly with
+    /// Render2D, so the two can be compared pixel for pixel.
     class ReplayFixture
     {
     protected:
@@ -164,9 +164,9 @@ namespace krys::boo::tests
         [&](gfx::Renderer2D &renderer)
         {
           renderer.FillRoundedRect(*ToCircularRoundedRect(circular), SRGBA<uint8> {0, 255, 0, 255});
-          gfx::Path2D path;
+          Path2D path;
           AddRoundedRect(path, elliptical);
-          renderer.FillPath(path, gfx::FillRule::NonZero, SRGBA<uint8> {0, 255, 0, 255});
+          renderer.FillPath(path, FillRule::NonZero, SRGBA<uint8> {0, 255, 0, 255});
         });
       CHECK(replayed == direct);
     }
@@ -187,7 +187,7 @@ namespace krys::boo::tests
         });
       const auto gradient2D = ToGradient2D(*gradient);
       auto direct = Draw([&](gfx::Renderer2D &renderer)
-                         { renderer.FillPath(ToPath2D(Star()), gfx::FillRule::EvenOdd, gradient2D); });
+                         { renderer.FillPath(ToPath2D(Star()), FillRule::EvenOdd, gradient2D); });
       CHECK(Painted(direct));
       CHECK(replayed == direct);
     }
@@ -226,18 +226,18 @@ namespace krys::boo::tests
       {
         renderer.StrokePath(ToPath2D(Star()),
                             {.Width = 3,
-                             .Cap = gfx::LineCap::Round,
-                             .Join = gfx::LineJoin::Bevel,
+                             .Cap = LineCap::Round,
+                             .Join = LineJoin::Bevel,
                              .MiterLimit = 4,
                              .Dashes = {6, 3, 2, 6, 3, 2},
                              .DashOffset = 1},
                             SRGBA<uint8> {255, 0, 0, 255});
-        gfx::Path2D rect;
+        Path2D rect;
         rect.AddRect({50, 10, 30, 30});
         renderer.StrokePath(rect,
                             {.Width = 2,
-                             .Cap = gfx::LineCap::Round,
-                             .Join = gfx::LineJoin::Bevel,
+                             .Cap = LineCap::Round,
+                             .Join = LineJoin::Bevel,
                              .MiterLimit = 4,
                              .Dashes = {6, 3, 2, 6, 3, 2},
                              .DashOffset = 1},
@@ -547,8 +547,8 @@ namespace krys::boo::tests
         ring.AddRoundedRect(RectF {10, 10, 30, 20}, SizeF(2, 2));
         const auto path = ToPath2D(ring);
         renderer.BeginLayer(0.8f);
-        renderer.ClipOutPath(path, gfx::FillRule::NonZero);
-        renderer.StrokePath(path, {.Width = 4, .Cap = gfx::LineCap::Round, .Join = gfx::LineJoin::Round},
+        renderer.ClipOutPath(path, FillRule::NonZero);
+        renderer.StrokePath(path, {.Width = 4, .Cap = LineCap::Round, .Join = LineJoin::Round},
                             SRGBA<uint8> {131, 56, 236, 255});
         renderer.EndLayer();
       });

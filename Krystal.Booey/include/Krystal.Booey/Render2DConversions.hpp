@@ -1,12 +1,12 @@
 ﻿#pragma once
 
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
-#include "Krystal.Gfx/Render2D/Gradient2D.hpp"
-#include "Krystal.Gfx/Render2D/Path2D.hpp"
-#include "Krystal.Gfx/Render2D/RoundedRect2D.hpp"
-#include "Krystal.Gfx/Render2D/StrokeStyle.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Paint/Gradient2D.hpp"
+#include "Krystal.Paint/Path2D.hpp"
+#include "Krystal.Paint/RoundedRect2D.hpp"
+#include "Krystal.Paint/StrokeStyle2D.hpp"
 #include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
@@ -25,31 +25,31 @@ namespace krys::boo
     return {point.X(), point.Y()};
   }
 
-  KRYS_NODISCARD constexpr gfx::FillRule ToFillRule(web::WindRule rule) noexcept
+  KRYS_NODISCARD constexpr FillRule ToFillRule(web::WindRule rule) noexcept
   {
-    return rule == web::WindRule::EvenOdd ? gfx::FillRule::EvenOdd : gfx::FillRule::NonZero;
+    return rule == web::WindRule::EvenOdd ? FillRule::EvenOdd : FillRule::NonZero;
   }
 
-  KRYS_NODISCARD constexpr gfx::LineCap ToLineCap(web::LineCap cap) noexcept
+  KRYS_NODISCARD constexpr LineCap ToLineCap(web::LineCap cap) noexcept
   {
     switch (cap)
     {
-      case web::LineCap::Butt:   return gfx::LineCap::Butt;
-      case web::LineCap::Round:  return gfx::LineCap::Round;
-      case web::LineCap::Square: return gfx::LineCap::Square;
+      case web::LineCap::Butt:   return LineCap::Butt;
+      case web::LineCap::Round:  return LineCap::Round;
+      case web::LineCap::Square: return LineCap::Square;
     }
-    return gfx::LineCap::Butt;
+    return LineCap::Butt;
   }
 
-  KRYS_NODISCARD constexpr gfx::LineJoin ToLineJoin(web::LineJoin join) noexcept
+  KRYS_NODISCARD constexpr LineJoin ToLineJoin(web::LineJoin join) noexcept
   {
     switch (join)
     {
-      case web::LineJoin::Miter: return gfx::LineJoin::Miter;
-      case web::LineJoin::Round: return gfx::LineJoin::Round;
-      case web::LineJoin::Bevel: return gfx::LineJoin::Bevel;
+      case web::LineJoin::Miter: return LineJoin::Miter;
+      case web::LineJoin::Round: return LineJoin::Round;
+      case web::LineJoin::Bevel: return LineJoin::Bevel;
     }
-    return gfx::LineJoin::Miter;
+    return LineJoin::Miter;
   }
 
   /// @brief A colour as Render2D paints it: 8-bit sRGB with straight alpha, multiplied by @p alpha. Colours
@@ -60,14 +60,14 @@ namespace krys::boo
   /// sixteenth of a pixel of it.
   /// @note Snapping a box to device pixels scales its radii with it, so a box's circular corners come out a
   /// little elliptical (16 by 15.99, say); drawn as paths, each such box costs a coverage mask.
-  KRYS_NODISCARD Maybe<gfx::RoundedRect2D> ToCircularRoundedRect(const web::FloatRoundedRect &rect) noexcept;
+  KRYS_NODISCARD Maybe<RoundedRect2D> ToCircularRoundedRect(const web::FloatRoundedRect &rect) noexcept;
 
   /// @brief Adds a rounded rect, its corners elliptical, as a closed contour.
-  void AddRoundedRect(gfx::Path2D &path, const web::FloatRoundedRect &rect) noexcept;
+  void AddRoundedRect(Path2D &path, const web::FloatRoundedRect &rect) noexcept;
 
   /// @brief A path's segments as a `Path2D`: arcs, ellipses and rounded rects become curves.
-  KRYS_NODISCARD gfx::Path2D ToPath2D(const web::Path &path) noexcept;
+  KRYS_NODISCARD Path2D ToPath2D(const web::Path &path) noexcept;
 
   /// @brief A gradient as Render2D paints it, its stops' alpha multiplied by @p alpha.
-  KRYS_NODISCARD gfx::Gradient2D ToGradient2D(const web::Gradient &gradient, float alpha = 1.f) noexcept;
+  KRYS_NODISCARD Gradient2D ToGradient2D(const web::Gradient &gradient, float alpha = 1.f) noexcept;
 }

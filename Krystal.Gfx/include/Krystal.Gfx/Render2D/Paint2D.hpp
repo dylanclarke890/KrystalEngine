@@ -5,9 +5,9 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Gfx/Handles.hpp"
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
-#include "Krystal.Gfx/Render2D/Gradient2D.hpp"
 #include "Krystal.Gfx/Sampler.hpp"
 #include "Krystal.Maths/Vector.hpp"
+#include "Krystal.Paint/Gradient2D.hpp"
 
 namespace krys::gfx
 {

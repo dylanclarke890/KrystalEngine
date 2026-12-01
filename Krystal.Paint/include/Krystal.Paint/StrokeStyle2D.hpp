@@ -3,7 +3,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Numeric.hpp"
 
-namespace krys::gfx
+namespace krys
 {
   /// @brief How a stroke's open ends are drawn.
   enum class LineCap : uint8
@@ -28,7 +28,7 @@ namespace krys::gfx
   };
 
   /// @brief How a path is stroked, with the meanings canvas and SVG give these settings.
-  struct StrokeStyle
+  struct StrokeStyle2D
   {
     /// @brief The stroke's width, in the path's coordinates. 0 strokes a hairline one target pixel wide.
     float Width {1.f};

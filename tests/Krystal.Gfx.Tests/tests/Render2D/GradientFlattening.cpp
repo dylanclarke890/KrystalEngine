@@ -1,4 +1,4 @@
-﻿#include "Krystal.Gfx/Render2D/Gradient2D.hpp"
+﻿#include "Krystal.Gfx/Render2D/GradientFlattening.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Colour/ColourConversion.hpp"
 #include "Krystal.Colour/ColourInterpolation.hpp"
@@ -235,14 +235,5 @@ namespace krys::gfx::tests
                                           {.Offset = 1.f, .Colour = {0.f, 0.f, 1.f, 1.f}}};
     // Half red, then a quarter each of red and blue as it fades.
     CHECK(Distance(detail::AverageFlatStops(stops), {0.75f, 0.f, 0.25f, 1.f}) < 1e-6f);
-  }
-
-  TEST_CASE("Gradient2D: knows when it has no size", "[Gfx][Render2D]")
-  {
-    CHECK(Gradient2D {.Shape = LinearGradient2D {{1.f, 2.f}, {1.f, 2.f}}}.IsZeroSize());
-    CHECK_FALSE(Gradient2D {.Shape = LinearGradient2D {{1.f, 2.f}, {1.f, 3.f}}}.IsZeroSize());
-    CHECK(Gradient2D {.Shape = RadialGradient2D {{1.f, 2.f}, {1.f, 2.f}, 3.f, 3.f}}.IsZeroSize());
-    CHECK_FALSE(Gradient2D {.Shape = RadialGradient2D {{1.f, 2.f}, {1.f, 2.f}, 0.f, 3.f}}.IsZeroSize());
-    CHECK_FALSE(Gradient2D {.Shape = ConicGradient2D {}}.IsZeroSize());
   }
 }

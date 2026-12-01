@@ -9,8 +9,8 @@
 #include "Krystal.Core/Types/Expected.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
-#include "Krystal.Gfx/Render2D/Path2D.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Paint/Path2D.hpp"
 #include "Krystal.Text/FreeTypeFace.hpp"
 
 // FreeType's own declaration of a size handle.

@@ -1,4 +1,4 @@
-﻿#include "Krystal.Gfx/Render2D/Gradient2D.hpp"
+﻿#include "Krystal.Gfx/Render2D/GradientFlattening.hpp"
 #include "Krystal.Colour/ColourConversion.hpp"
 #include "Krystal.Colour/ColourInterpolation.hpp"
 #include "Krystal.Core/Concepts.hpp"
@@ -6,22 +6,6 @@
 #include "Krystal.Core/Visitor.hpp"
 #include <algorithm>
 #include <cmath>
-
-namespace krys::gfx
-{
-  bool Gradient2D::IsZeroSize() const noexcept
-  {
-    return SwitchOn(
-      Shape, [](const LinearGradient2D &data)
-      { return data.Point0.x == data.Point1.x && data.Point0.y == data.Point1.y; },
-      [](const RadialGradient2D &data)
-      {
-        return data.Point0.x == data.Point1.x && data.Point0.y == data.Point1.y
-               && data.StartRadius == data.EndRadius;
-      },
-      [](const ConicGradient2D &) { return false; });
-  }
-}
 
 namespace krys::gfx::detail
 {

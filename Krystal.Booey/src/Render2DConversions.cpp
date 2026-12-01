@@ -22,7 +22,7 @@ namespace krys::boo
             static_cast<uint8>(std::lround(static_cast<float>(opacity) * std::max(alpha, 0.f)))};
   }
 
-  Maybe<gfx::RoundedRect2D> ToCircularRoundedRect(const web::FloatRoundedRect &rect) noexcept
+  Maybe<RoundedRect2D> ToCircularRoundedRect(const web::FloatRoundedRect &rect) noexcept
   {
     // A corner this close to circular is drawn as the circle between its radii: no point of its curve moves
     // by more than half the difference, a thirty-second of a pixel.
@@ -42,14 +42,14 @@ namespace krys::boo
     {
       return (corner.Width() + corner.Height()) / 2.f;
     };
-    return gfx::RoundedRect2D {.Rect = rect.Rect(),
-                               .Radii = {.TopLeft = radius(radii.TopLeft()),
-                                         .TopRight = radius(radii.TopRight()),
-                                         .BottomRight = radius(radii.BottomRight()),
-                                         .BottomLeft = radius(radii.BottomLeft())}};
+    return RoundedRect2D {.Rect = rect.Rect(),
+                          .Radii = {.TopLeft = radius(radii.TopLeft()),
+                                    .TopRight = radius(radii.TopRight()),
+                                    .BottomRight = radius(radii.BottomRight()),
+                                    .BottomLeft = radius(radii.BottomLeft())}};
   }
 
-  void AddRoundedRect(gfx::Path2D &path, const web::FloatRoundedRect &rect) noexcept
+  void AddRoundedRect(Path2D &path, const web::FloatRoundedRect &rect) noexcept
   {
     const auto &radii = rect.GetRadii();
     auto toVec = [](const SizeF &size)
@@ -66,7 +66,7 @@ namespace krys::boo
     class PathBuilder
     {
     private:
-      gfx::Path2D _path;
+      Path2D _path;
       PointF _currentPoint;
       PointF _lastMoveToPoint;
       bool _hasCurrentPoint {false};
@@ -79,7 +79,7 @@ namespace krys::boo
         _hasCurrentPoint = true;
       }
 
-      KRYS_NODISCARD gfx::Path2D Take() noexcept
+      KRYS_NODISCARD Path2D Take() noexcept
       {
         return krys::move(_path);
       }
@@ -240,7 +240,7 @@ namespace krys::boo
         }
 
         // Made about the origin, then rotated and moved into place.
-        gfx::Path2D arc;
+        Path2D arc;
         arc.AddArc({}, {radiusX, radiusY}, startAngle, endAngle, anticlockwise);
         const auto transform = AffineTransform::CreateTranslation(SizeF(centre.X(), centre.Y()))
                                * AffineTransform().RotateRadians(rotation);
@@ -250,7 +250,7 @@ namespace krys::boo
         {
           switch (verb)
           {
-            case gfx::PathVerb::MoveTo:
+            case PathVerb::MoveTo:
               if (_hasCurrentPoint)
               {
                 _path.LineTo(gfx::MapPoint(transform, points[index]));
@@ -261,51 +261,51 @@ namespace krys::boo
               }
               index += 1;
               break;
-            case gfx::PathVerb::LineTo:
+            case PathVerb::LineTo:
               _path.LineTo(gfx::MapPoint(transform, points[index]));
               index += 1;
               break;
-            case gfx::PathVerb::QuadTo:
+            case PathVerb::QuadTo:
               _path.QuadTo(gfx::MapPoint(transform, points[index]),
                            gfx::MapPoint(transform, points[index + 1]));
               index += 2;
               break;
-            case gfx::PathVerb::CubicTo:
+            case PathVerb::CubicTo:
               _path.CubicTo(gfx::MapPoint(transform, points[index]),
                             gfx::MapPoint(transform, points[index + 1]),
                             gfx::MapPoint(transform, points[index + 2]));
               index += 3;
               break;
-            case gfx::PathVerb::Close: _path.Close(); break;
+            case PathVerb::Close: _path.Close(); break;
           }
         }
       }
     };
   }
 
-  gfx::Path2D ToPath2D(const web::Path &path) noexcept
+  Path2D ToPath2D(const web::Path &path) noexcept
   {
     PathBuilder builder;
     path.ApplySegments([&](const web::PathSegment &segment) { builder.Add(segment); });
     return builder.Take();
   }
 
-  gfx::Gradient2D ToGradient2D(const web::Gradient &gradient, float alpha) noexcept
+  Gradient2D ToGradient2D(const web::Gradient &gradient, float alpha) noexcept
   {
-    gfx::Gradient2D result;
+    Gradient2D result;
     std::visit(
       CreateVisitor([&](const web::Gradient::LinearData &data)
-                    { result.Shape = gfx::LinearGradient2D {ToVec2f(data.Point0), ToVec2f(data.Point1)}; },
+                    { result.Shape = LinearGradient2D {ToVec2f(data.Point0), ToVec2f(data.Point1)}; },
                     [&](const web::Gradient::RadialData &data)
                     {
-                      result.Shape = gfx::RadialGradient2D {.Point0 = ToVec2f(data.Point0),
-                                                            .Point1 = ToVec2f(data.Point1),
-                                                            .StartRadius = data.StartRadius,
-                                                            .EndRadius = data.EndRadius,
-                                                            .AspectRatio = data.AspectRatio};
+                      result.Shape = RadialGradient2D {.Point0 = ToVec2f(data.Point0),
+                                                       .Point1 = ToVec2f(data.Point1),
+                                                       .StartRadius = data.StartRadius,
+                                                       .EndRadius = data.EndRadius,
+                                                       .AspectRatio = data.AspectRatio};
                     },
                     [&](const web::Gradient::ConicData &data)
-                    { result.Shape = gfx::ConicGradient2D {ToVec2f(data.Point0), data.AngleRadians}; }),
+                    { result.Shape = ConicGradient2D {ToVec2f(data.Point0), data.AngleRadians}; }),
       gradient.GetData());
 
     for (const auto &stop : gradient.Stops().Stops())

@@ -6,9 +6,9 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
-#include "Krystal.Gfx/Render2D/Path2D.hpp"
-#include "Krystal.Gfx/Render2D/StrokeStyle.hpp"
 #include "Krystal.Maths/Vector.hpp"
+#include "Krystal.Paint/Path2D.hpp"
+#include "Krystal.Paint/StrokeStyle2D.hpp"
 
 namespace krys::gfx
 {
@@ -38,7 +38,7 @@ namespace krys::gfx
     List<float> _dashes;
 
     Path2D *_outline {nullptr};
-    const StrokeStyle *_style {nullptr};
+    const StrokeStyle2D *_style {nullptr};
     float _halfWidth {0.f};
     float _tolerance {0.f};
     float _maxTurn {0.f};
@@ -54,7 +54,7 @@ namespace krys::gfx
 
     /// @brief The outline of `path` stroked with `style`, to fill under `FillRule::NonZero` with
     /// `transform`. Empty when nothing would show.
-    KRYS_NODISCARD Path2D Stroke(const Path2D &path, const StrokeStyle &style,
+    KRYS_NODISCARD Path2D Stroke(const Path2D &path, const StrokeStyle2D &style,
                                  const AffineTransform &transform) noexcept;
 
   private:

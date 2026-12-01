@@ -12,7 +12,7 @@ namespace krys::gfx::tests
     constexpr float Tolerance = PathRasteriser::FlatteningTolerance;
 
     /// @brief The area the stroke covers, in square target pixels.
-    KRYS_NODISCARD float StrokedArea(const Path2D &path, const StrokeStyle &style,
+    KRYS_NODISCARD float StrokedArea(const Path2D &path, const StrokeStyle2D &style,
                                      const AffineTransform &transform = {})
     {
       PathStroker stroker;

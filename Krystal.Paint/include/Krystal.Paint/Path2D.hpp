@@ -8,7 +8,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Vector.hpp"
 
-namespace krys::gfx
+namespace krys
 {
   /// @brief Which points a path fills when its contours overlap or nest.
   enum class FillRule : uint8

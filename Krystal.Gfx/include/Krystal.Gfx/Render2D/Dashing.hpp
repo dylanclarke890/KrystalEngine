@@ -4,7 +4,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Gfx/Render2D/StrokeStyle.hpp"
+#include "Krystal.Paint/StrokeStyle2D.hpp"
 #include <cmath>
 
 /// @brief Dash patterns, shared by the stroker and straight lines.
@@ -15,7 +15,7 @@ namespace krys::gfx::detail
 
   /// @brief The style's pattern, repeated to an even length since dashes and gaps alternate; empty when the
   /// style strokes solid (no pattern, a negative or non-finite length, or nothing but zeros).
-  inline void PrepareDashes(const StrokeStyle &style, List<float> &pattern) noexcept
+  inline void PrepareDashes(const StrokeStyle2D &style, List<float> &pattern) noexcept
   {
     pattern.clear();
     float length = 0.f;

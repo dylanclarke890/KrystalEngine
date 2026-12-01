@@ -67,8 +67,7 @@ target_sources(Krystal.Gfx.Tests
     tests/Render2D/FontFace2D.cpp
     tests/Render2D/GlyphAtlas.cpp
     tests/Render2D/Golden.cpp
-    tests/Render2D/Gradient2D.cpp
-    tests/Render2D/Path2D.cpp
+    tests/Render2D/GradientFlattening.cpp
     tests/Render2D/PathRasteriser.cpp
     tests/Render2D/PathStroker.cpp
     tests/Render2D/Renderer2D.cpp

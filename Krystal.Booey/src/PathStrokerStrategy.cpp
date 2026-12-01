@@ -11,7 +11,7 @@ namespace krys::boo
     // Calls @p function with each line of @p outline's contours, closing each one; curves are split into
     // lines.
     template <typename TFunction>
-    void ForEachEdge(const gfx::Path2D &outline, TFunction function) noexcept
+    void ForEachEdge(const Path2D &outline, TFunction function) noexcept
     {
       constexpr int32 curveSteps = 16;
       auto points = outline.Points();
@@ -33,16 +33,16 @@ namespace krys::boo
       {
         switch (verb)
         {
-          case gfx::PathVerb::MoveTo:
+          case PathVerb::MoveTo:
             closeContour();
             current = contourStart = points[index++];
             inContour = true;
             break;
-          case gfx::PathVerb::LineTo:
+          case PathVerb::LineTo:
             function(current, points[index]);
             current = points[index++];
             break;
-          case gfx::PathVerb::QuadTo:
+          case PathVerb::QuadTo:
           {
             auto control = points[index];
             auto end = points[index + 1];
@@ -59,7 +59,7 @@ namespace krys::boo
             current = end;
             break;
           }
-          case gfx::PathVerb::CubicTo:
+          case PathVerb::CubicTo:
           {
             auto control1 = points[index];
             auto control2 = points[index + 1];
@@ -78,7 +78,7 @@ namespace krys::boo
             current = end;
             break;
           }
-          case gfx::PathVerb::Close:
+          case PathVerb::Close:
             closeContour();
             inContour = false;
             break;
@@ -88,14 +88,14 @@ namespace krys::boo
     }
   }
 
-  gfx::Path2D PathStrokerStrategy::Outline(const web::Path &path, const web::PathStrokeStyle &style) noexcept
+  Path2D PathStrokerStrategy::Outline(const web::Path &path, const web::PathStrokeStyle &style) noexcept
   {
-    gfx::StrokeStyle strokeStyle {.Width = style.Thickness,
-                                  .Cap = ToLineCap(style.Cap),
-                                  .Join = ToLineJoin(style.Join),
-                                  .MiterLimit = style.MiterLimit,
-                                  .Dashes = List<float>(style.Dashes.begin(), style.Dashes.end()),
-                                  .DashOffset = style.DashOffset};
+    StrokeStyle2D strokeStyle {.Width = style.Thickness,
+                               .Cap = ToLineCap(style.Cap),
+                               .Join = ToLineJoin(style.Join),
+                               .MiterLimit = style.MiterLimit,
+                               .Dashes = List<float>(style.Dashes.begin(), style.Dashes.end()),
+                               .DashOffset = style.DashOffset};
     return _stroker.Stroke(ToPath2D(path), strokeStyle, AffineTransform());
   }
 

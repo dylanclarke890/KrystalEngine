@@ -5,8 +5,8 @@
 
 namespace krys::boo
 {
-  /// @brief Turns Krystal.Web's strokes into geometry with Render2D's stroker, the one that draws them: a point is
-  /// inside a stroke when it's inside the stroke's outline, and a stroke's bounds are its outline's.
+  /// @brief Turns Krystal.Web's strokes into geometry with Render2D's stroker, the one that draws them: a
+  /// point is inside a stroke when it's inside the stroke's outline, and a stroke's bounds are its outline's.
   class PathStrokerStrategy final : public web::PathStrokeStrategy
   {
   private:
@@ -21,6 +21,6 @@ namespace krys::boo
 
   private:
     /// @brief The outline of @p path stroked with @p style, in the path's coordinates.
-    KRYS_NODISCARD gfx::Path2D Outline(const web::Path &path, const web::PathStrokeStyle &style) noexcept;
+    KRYS_NODISCARD Path2D Outline(const web::Path &path, const web::PathStrokeStyle &style) noexcept;
   };
 }

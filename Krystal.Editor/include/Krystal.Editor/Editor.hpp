@@ -871,10 +871,10 @@ namespace krys
       _renderer->Restore();
     }
 
-    KRYS_NODISCARD static gfx::RoundedRect2D Rounded(float x, float y, float width, float height,
-                                                     float radius) noexcept
+    KRYS_NODISCARD static RoundedRect2D Rounded(float x, float y, float width, float height,
+                                                float radius) noexcept
     {
-      return {{x, y, width, height}, gfx::CornerRadii2D::Uniform(radius)};
+      return {{x, y, width, height}, CornerRadii2D::Uniform(radius)};
     }
 
     KRYS_NODISCARD static ExtendedSRGBA<float> Hex(uint32 rgb) noexcept

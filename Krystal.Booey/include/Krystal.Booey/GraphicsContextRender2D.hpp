@@ -7,10 +7,10 @@
 
 namespace krys::boo
 {
-  /// @brief A graphics context that draws through Render2D, so display lists recorded by Krystal.Web replay into a
-  /// window or texture. Drawing follows the Skia backend's: brushes become paints multiplied by the context's
-  /// alpha, drop shadows and blend modes apply to each draw, and lines, rects and text lines are drawn as
-  /// Skia draws them.
+  /// @brief A graphics context that draws through Render2D, so display lists recorded by Krystal.Web replay
+  /// into a window or texture. Drawing follows the Skia backend's: brushes become paints multiplied by the
+  /// context's alpha, drop shadows and blend modes apply to each draw, and lines, rects and text lines are
+  /// drawn as Skia draws them.
   /// @note Draws between `Renderer2D::Begin` and `End`; the renderer's state is saved on construction and
   /// restored on destruction. Resetting the clip brings back the renderer's clip at construction.
   class GraphicsContextRender2D final : public web::GraphicsContext
@@ -18,8 +18,8 @@ namespace krys::boo
   private:
     struct StrokeState
     {
-      gfx::LineCap Cap {gfx::LineCap::Butt};
-      gfx::LineJoin Join {gfx::LineJoin::Miter};
+      krys::LineCap Cap {krys::LineCap::Butt};
+      krys::LineJoin Join {krys::LineJoin::Miter};
       float MiterLimit {4.f};
       List<float> Dashes;
       float DashOffset {0.f};
@@ -189,7 +189,7 @@ namespace krys::boo
     struct Brush
     {
       SRGBA<uint8> Colour {};
-      Maybe<gfx::Gradient2D> Gradient;
+      Maybe<Gradient2D> Gradient;
       AffineTransform GradientSpace {};
       Maybe<gfx::ImagePattern2D> Pattern;
 
@@ -211,7 +211,7 @@ namespace krys::boo
 
     KRYS_NODISCARD Brush StrokeBrushPaint() const noexcept;
 
-    KRYS_NODISCARD gfx::StrokeStyle CurrentStrokeStyle(float width) const noexcept;
+    KRYS_NODISCARD StrokeStyle2D CurrentStrokeStyle(float width) const noexcept;
 
     /// @brief How images are sampled at the context's interpolation quality, as Skia's sampling options.
     KRYS_NODISCARD gfx::SamplerFilter ImageFilter() const noexcept;
@@ -233,7 +233,7 @@ namespace krys::boo
     /// @brief Sets an image draw's blend mode and operator from @p options.
     void PrepareImageDraw(const web::ImagePaintingOptions &options) noexcept;
 
-    void FillShape(const gfx::Path2D &path, gfx::FillRule rule, const gfx::Paint2D &paint) noexcept;
+    void FillShape(const Path2D &path, krys::FillRule rule, const gfx::Paint2D &paint) noexcept;
 
     void IntersectClipBounds(const RectF &rect) noexcept;
 

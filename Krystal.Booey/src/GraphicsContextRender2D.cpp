@@ -92,7 +92,7 @@ namespace krys::boo
     // Creates a path comprising of two triangle waves separated by some empty space in Y axis.
     // The empty space can be filled, thus forming an elegant triangle wave.
     // Such triangle wave can be used e.g. as an error underline for text.
-    KRYS_NODISCARD gfx::Path2D CreateErrorUnderlinePath(const RectF &boundaries) noexcept
+    KRYS_NODISCARD Path2D CreateErrorUnderlinePath(const RectF &boundaries) noexcept
     {
       const double y = boundaries.Y();
       double width = boundaries.Width();
@@ -115,7 +115,7 @@ namespace krys::boo
       {
         return Vec2f {static_cast<float>(px), static_cast<float>(py)};
       };
-      gfx::Path2D path;
+      Path2D path;
 
       // Bottom triangle wave, left to right.
       path.MoveTo(point(x - halfSquare, top + halfSquare));
@@ -305,10 +305,10 @@ namespace krys::boo
   // This method is only used to draw the little circles used in lists.
   void GraphicsContextRender2D::DrawEllipse(const RectF &boundaries) noexcept
   {
-    gfx::Path2D path;
+    Path2D path;
     path.AddEllipse(ToVec2f(boundaries.Center()), {boundaries.Width() / 2.f, boundaries.Height() / 2.f});
     PrepareDraw();
-    FillShape(path, gfx::FillRule::NonZero, FillBrushPaint().Paint());
+    FillShape(path, krys::FillRule::NonZero, FillBrushPaint().Paint());
   }
 
   void GraphicsContextRender2D::FillPath(const web::Path &path) noexcept
@@ -364,9 +364,9 @@ namespace krys::boo
       return;
     }
 
-    gfx::Path2D path;
+    Path2D path;
     AddRoundedRect(path, rect);
-    _renderer.FillPath(path, gfx::FillRule::NonZero, ToColour(color));
+    _renderer.FillPath(path, krys::FillRule::NonZero, ToColour(color));
   }
 
   void GraphicsContextRender2D::FillRectWithRoundedHole(const RectF &outerRect,
@@ -386,10 +386,10 @@ namespace krys::boo
         return;
       }
 
-      gfx::Path2D path;
+      Path2D path;
       path.AddRect(outerRect);
       AddRoundedRect(path, roundedHoleRect);
-      _renderer.FillPath(path, gfx::FillRule::EvenOdd, ToColour(color));
+      _renderer.FillPath(path, krys::FillRule::EvenOdd, ToColour(color));
     };
 
     // With a shadow (an inset one), only the shadow is drawn: the shape is moved out of view and its shadow
@@ -435,7 +435,7 @@ namespace krys::boo
 
   void GraphicsContextRender2D::StrokeRect(const RectF &boundaries, float lineWidth) noexcept
   {
-    gfx::Path2D path;
+    Path2D path;
     path.AddRect(boundaries);
     PrepareDraw();
     _renderer.StrokePath(path, CurrentStrokeStyle(lineWidth), StrokeBrushPaint().Paint());
@@ -495,9 +495,9 @@ namespace krys::boo
       return;
     }
 
-    gfx::Path2D path;
+    Path2D path;
     AddRoundedRect(path, rect);
-    _renderer.ClipPath(path, gfx::FillRule::NonZero);
+    _renderer.ClipPath(path, krys::FillRule::NonZero);
   }
 
   void GraphicsContextRender2D::ClipOut(const RectF &rect) noexcept
@@ -507,7 +507,7 @@ namespace krys::boo
 
   void GraphicsContextRender2D::ClipOut(const web::Path &path) noexcept
   {
-    _renderer.ClipOutPath(ToPath2D(path), gfx::FillRule::NonZero);
+    _renderer.ClipOutPath(ToPath2D(path), krys::FillRule::NonZero);
   }
 
   void GraphicsContextRender2D::ClipOutRoundedRect(const web::FloatRoundedRect &rect) noexcept
@@ -518,9 +518,9 @@ namespace krys::boo
       return;
     }
 
-    gfx::Path2D path;
+    Path2D path;
     AddRoundedRect(path, rect);
-    _renderer.ClipOutPath(path, gfx::FillRule::NonZero);
+    _renderer.ClipOutPath(path, krys::FillRule::NonZero);
   }
 
   void GraphicsContextRender2D::ClipPath(const web::Path &path, web::WindRule clipRule) noexcept
@@ -564,7 +564,7 @@ namespace krys::boo
   }
 
   /// @brief Appends @p path to @p into, moved by @p offset.
-  static void AppendTranslated(gfx::Path2D &into, const gfx::Path2D &path, Vec2f offset) noexcept
+  static void AppendTranslated(Path2D &into, const Path2D &path, Vec2f offset) noexcept
   {
     auto points = path.Points();
     size_t next = 0;
@@ -572,23 +572,23 @@ namespace krys::boo
     {
       switch (verb)
       {
-        case gfx::PathVerb::MoveTo:
+        case PathVerb::MoveTo:
           into.MoveTo(points[next] + offset);
           next += 1;
           break;
-        case gfx::PathVerb::LineTo:
+        case PathVerb::LineTo:
           into.LineTo(points[next] + offset);
           next += 1;
           break;
-        case gfx::PathVerb::QuadTo:
+        case PathVerb::QuadTo:
           into.QuadTo(points[next] + offset, points[next + 1] + offset);
           next += 2;
           break;
-        case gfx::PathVerb::CubicTo:
+        case PathVerb::CubicTo:
           into.CubicTo(points[next] + offset, points[next + 1] + offset, points[next + 2] + offset);
           next += 3;
           break;
-        case gfx::PathVerb::Close: into.Close(); break;
+        case PathVerb::Close: into.Close(); break;
       }
     }
   }
@@ -644,7 +644,7 @@ namespace krys::boo
     if (stroke)
     {
       // Stroked glyphs are their outlines, stroked as one path.
-      gfx::Path2D outlines;
+      Path2D outlines;
       for (size_t i = 0; i < glyphIndices.size(); ++i)
       {
         AppendTranslated(outlines, face->GlyphPath(glyphIndices[i], size), ToVec2f(position) + positions[i]);
@@ -683,7 +683,7 @@ namespace krys::boo
     }
 
     PrepareDraw(false);
-    _renderer.FillPath(CreateErrorUnderlinePath(boundaries), gfx::FillRule::NonZero, ToColour(style.Color));
+    _renderer.FillPath(CreateErrorUnderlinePath(boundaries), krys::FillRule::NonZero, ToColour(style.Color));
   }
 
   void GraphicsContextRender2D::BeginTransparencyLayer(float opacity) noexcept
@@ -767,9 +767,9 @@ namespace krys::boo
     PrepareDraw(false);
     const auto path2D = ToPath2D(path);
     _renderer.BeginLayer(color.AlphaAsFloat());
-    _renderer.ClipOutPath(path2D, gfx::FillRule::NonZero);
+    _renderer.ClipOutPath(path2D, krys::FillRule::NonZero);
     _renderer.StrokePath(
-      path2D, {.Width = focusLineWidth * 2, .Cap = gfx::LineCap::Round, .Join = gfx::LineJoin::Round},
+      path2D, {.Width = focusLineWidth * 2, .Cap = krys::LineCap::Round, .Join = krys::LineJoin::Round},
       ToColour(color.OpaqueColor()));
     _renderer.EndLayer();
   }
@@ -877,7 +877,7 @@ namespace krys::boo
               .RepeatY = pattern.RepeatY()}};
   }
 
-  gfx::StrokeStyle GraphicsContextRender2D::CurrentStrokeStyle(float width) const noexcept
+  StrokeStyle2D GraphicsContextRender2D::CurrentStrokeStyle(float width) const noexcept
   {
     return {.Width = width,
             .Cap = _stroke.Cap,
@@ -1162,7 +1162,7 @@ namespace krys::boo
     }
   }
 
-  void GraphicsContextRender2D::FillShape(const gfx::Path2D &path, gfx::FillRule rule,
+  void GraphicsContextRender2D::FillShape(const Path2D &path, krys::FillRule rule,
                                           const gfx::Paint2D &paint) noexcept
   {
     _renderer.FillPath(path, rule, paint);

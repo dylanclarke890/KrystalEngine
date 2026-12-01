@@ -989,7 +989,7 @@ namespace krys::gfx::tests
     {
       Vec2f From;
       Vec2f To;
-      StrokeStyle Style;
+      StrokeStyle2D Style;
       int Tolerance;
     };
 

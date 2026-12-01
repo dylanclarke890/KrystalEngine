@@ -32,7 +32,7 @@ namespace krys::boo::tests
     REQUIRE(rect.has_value());
     CHECK(rect->Rect == RectF {0, 0, 20, 10});
     // Krystal.Web's radii are top-left, top-right, bottom-left, bottom-right.
-    CHECK(rect->Radii == gfx::CornerRadii2D {.TopLeft = 2, .TopRight = 3, .BottomRight = 5, .BottomLeft = 4});
+    CHECK(rect->Radii == CornerRadii2D {.TopLeft = 2, .TopRight = 3, .BottomRight = 5, .BottomLeft = 4});
 
     const web::FloatRoundedRect elliptical({0, 0, 20, 10}, {2, 4}, {3, 3}, {4, 4}, {5, 5});
     CHECK_FALSE(ToCircularRoundedRect(elliptical).has_value());
@@ -59,8 +59,8 @@ namespace krys::boo::tests
       path.CloseSubpath();
       const auto converted = ToPath2D(path);
       CHECK(converted.Verbs().size() == 5u);
-      CHECK(converted.Verbs()[2] == gfx::PathVerb::QuadTo);
-      CHECK(converted.Verbs()[4] == gfx::PathVerb::Close);
+      CHECK(converted.Verbs()[2] == PathVerb::QuadTo);
+      CHECK(converted.Verbs()[4] == PathVerb::Close);
       CHECK(converted.Points()[0] == Vec2f {1, 2});
       CHECK(converted.Points()[1] == Vec2f {10, 2});
     }
@@ -72,7 +72,7 @@ namespace krys::boo::tests
       path.AddArcTo({10, 0}, {10, 10}, 4);
       const auto converted = ToPath2D(path);
       // A line to the first tangent point, then the quarter circle to the second.
-      REQUIRE(converted.Verbs()[1] == gfx::PathVerb::LineTo);
+      REQUIRE(converted.Verbs()[1] == PathVerb::LineTo);
       CHECK(Near(converted.Points()[1], {6, 0}));
       CHECK(Near(converted.Points().back(), {10, 4}));
     }
@@ -128,7 +128,7 @@ namespace krys::boo::tests
       size_t closes = 0;
       for (const auto verb : converted.Verbs())
       {
-        closes += verb == gfx::PathVerb::Close ? 1u : 0u;
+        closes += verb == PathVerb::Close ? 1u : 0u;
       }
       CHECK(closes == 2u);
     }
@@ -144,7 +144,7 @@ namespace krys::boo::tests
     gradient->AddColorStop({1, web::Color(SRGBA<uint8> {0, 0, 255, 128})});
 
     const auto converted = ToGradient2D(*gradient, 0.5f);
-    const auto &radial = std::get<gfx::RadialGradient2D>(converted.Shape);
+    const auto &radial = std::get<RadialGradient2D>(converted.Shape);
     CHECK(radial.Point0 == Vec2f {1, 2});
     CHECK(radial.Point1 == Vec2f {3, 4});
     CHECK(radial.StartRadius == 5);

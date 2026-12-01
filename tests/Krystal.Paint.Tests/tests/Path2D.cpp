@@ -1,8 +1,8 @@
-﻿#include "Krystal.Gfx/Render2D/Path2D.hpp"
+﻿#include "Krystal.Paint/Path2D.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 
-namespace krys::gfx::tests
+namespace krys::tests
 {
   namespace
   {
@@ -17,7 +17,7 @@ namespace krys::gfx::tests
     }
   }
 
-  TEST_CASE("Path2D: records segments and their points", "[Gfx][Render2D]")
+  TEST_CASE("Path2D: records segments and their points", "[Paint]")
   {
     Path2D path;
     CHECK(path.IsEmpty());
@@ -38,7 +38,7 @@ namespace krys::gfx::tests
     CHECK(path.IsEmpty());
   }
 
-  TEST_CASE("Path2D: starts contours where segments need them", "[Gfx][Render2D]")
+  TEST_CASE("Path2D: starts contours where segments need them", "[Paint]")
   {
     // A line without a current point starts a contour at its point.
     Path2D path;
@@ -62,7 +62,7 @@ namespace krys::gfx::tests
     CHECK(VerbsOf(path).size() == 7u);
   }
 
-  TEST_CASE("Path2D: builds shapes", "[Gfx][Render2D]")
+  TEST_CASE("Path2D: builds shapes", "[Paint]")
   {
     Path2D rect;
     rect.AddRect({1.f, 2.f, 3.f, 4.f});
@@ -90,7 +90,7 @@ namespace krys::gfx::tests
     CHECK(Same(ellipse.Points()[3], {0.f, 1.f}));
   }
 
-  TEST_CASE("Path2D: compares by its segments", "[Gfx][Render2D]")
+  TEST_CASE("Path2D: compares by its segments", "[Paint]")
   {
     Path2D a;
     a.AddRect({0.f, 0.f, 1.f, 1.f});
