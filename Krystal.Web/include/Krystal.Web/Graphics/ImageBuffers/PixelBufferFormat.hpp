@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Colour/AlphaPremultiplication.hpp"
+#include "Krystal.Colour/AlphaPremultiplication.hpp"
 #include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/PixelFormat.hpp"
 

@@ -25,8 +25,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 

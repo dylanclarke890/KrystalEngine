@@ -21,7 +21,7 @@
 #include "Krystal.Booey/Compositing/GraphicsLayerTextureMapper.hpp"
 #include "Krystal.Booey/Compositing/PlatformLayerDisplayDelegate.hpp"
 #include "Krystal.Booey/Compositing/TextureMapper.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"

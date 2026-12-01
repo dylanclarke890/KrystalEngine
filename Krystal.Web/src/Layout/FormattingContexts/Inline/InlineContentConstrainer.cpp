@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineContentConstrainer.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBuilder.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineTextItem.hpp"

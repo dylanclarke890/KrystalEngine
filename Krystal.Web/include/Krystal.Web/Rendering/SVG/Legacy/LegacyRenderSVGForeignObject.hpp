@@ -20,8 +20,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGBlock.hpp"
 
 namespace krys::web

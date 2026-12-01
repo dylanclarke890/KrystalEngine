@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Paths/PathElement.hpp"
 #include "Krystal.Web/Graphics/Paths/RotationDirection.hpp"

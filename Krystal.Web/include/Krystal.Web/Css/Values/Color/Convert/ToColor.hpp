@@ -25,8 +25,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Colour/ColourConversion.hpp"
-#include "Krystal.Core/Colour/ColourTypes.hpp"
+#include "Krystal.Colour/ColourConversion.hpp"
+#include "Krystal.Colour/ColourTypes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Graphics/Color/Color.hpp"

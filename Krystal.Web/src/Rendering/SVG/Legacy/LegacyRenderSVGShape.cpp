@@ -27,8 +27,8 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGShape.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"

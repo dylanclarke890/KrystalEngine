@@ -2,8 +2,8 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
-#include "Krystal.Core/Maths/Vector.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Vector.hpp"
 
 namespace krys::gfx
 {

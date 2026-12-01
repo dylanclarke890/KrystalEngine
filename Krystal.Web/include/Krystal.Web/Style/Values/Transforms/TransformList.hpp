@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/GeometryForward.hpp"
+#include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Style/Values/Transforms/TransformFunction.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"

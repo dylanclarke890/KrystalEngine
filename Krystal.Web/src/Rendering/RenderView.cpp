@@ -19,8 +19,8 @@
  */
 
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
-#include "Krystal.Core/Geometry/Region.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Maths/Geometry/Region.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"

@@ -29,8 +29,8 @@
  */
 
 #include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include <algorithm>
 #include <cmath>

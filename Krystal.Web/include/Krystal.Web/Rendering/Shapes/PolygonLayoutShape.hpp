@@ -29,8 +29,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Polygon.hpp"
 #include "Krystal.Core/Macros.hpp"
+#include "Krystal.Maths/Geometry/Polygon.hpp"
 #include "Krystal.Web/Rendering/Shapes/LayoutShape.hpp"
 #include "Krystal.Web/Rendering/Shapes/ShapeInterval.hpp"
 

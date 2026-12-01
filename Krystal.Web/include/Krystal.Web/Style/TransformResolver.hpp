@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
-#include "Krystal.Core/Geometry/GeometryForward.hpp"
+#include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Web/Style/Computed/ComputedStyle.hpp"
 
 namespace krys

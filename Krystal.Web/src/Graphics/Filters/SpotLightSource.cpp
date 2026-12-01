@@ -32,8 +32,8 @@
  */
 
 #include "Krystal.Web/Graphics/Filters/SpotLightSource.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
 #include <algorithm>

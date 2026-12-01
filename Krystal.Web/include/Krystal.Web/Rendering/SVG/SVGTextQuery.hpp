@@ -21,7 +21,7 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorSVGTextBox.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextFragment.hpp"

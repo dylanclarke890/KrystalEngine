@@ -27,8 +27,8 @@
 #pragma once
 
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 
 namespace krys::img
 {

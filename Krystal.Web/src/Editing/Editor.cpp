@@ -26,8 +26,8 @@
  */
 
 #include "Krystal.Web/Editing/Editor.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Accessibility/AXObject.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp"

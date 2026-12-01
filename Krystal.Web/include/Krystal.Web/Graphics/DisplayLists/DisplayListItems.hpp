@@ -25,9 +25,9 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Segment.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Func.hpp"
+#include "Krystal.Maths/Geometry/Segment.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlStyle.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItem.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"

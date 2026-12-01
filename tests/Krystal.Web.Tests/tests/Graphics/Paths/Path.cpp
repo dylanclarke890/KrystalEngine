@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web.Tests/Graphics/TestPathStrokeStrategy.hpp"
 #include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"

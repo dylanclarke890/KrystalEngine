@@ -22,9 +22,9 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Svg/SVGMatrix.hpp"
 

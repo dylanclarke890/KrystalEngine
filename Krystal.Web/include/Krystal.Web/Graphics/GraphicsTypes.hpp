@@ -25,8 +25,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Colour/BlendMode.hpp"
-#include "Krystal.Core/Colour/GradientSpreadMethod.hpp"
+#include "Krystal.Colour/BlendMode.hpp"
+#include "Krystal.Colour/GradientSpreadMethod.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Web/Graphics/Color/Color.hpp"

@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
-#include "Krystal.Core/Geometry/GeometryUtilities.hpp"
+#include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Color/ColorLuminance.hpp"
 #include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"

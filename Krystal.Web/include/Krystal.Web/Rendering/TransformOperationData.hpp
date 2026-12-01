@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
 
 namespace krys::web

@@ -22,8 +22,8 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 
 namespace krys::web

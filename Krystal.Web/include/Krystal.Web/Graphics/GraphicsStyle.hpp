@@ -26,8 +26,8 @@
 #pragma once
 
 #include "Krystal.Core/Containers/Array.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/Color/Color.hpp"
 
 namespace krys

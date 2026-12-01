@@ -3,6 +3,8 @@
 target_link_libraries(Krystal.Booey
   PUBLIC
     Krystal.Core
+    Krystal.Colour
+    Krystal.Maths
     Krystal.Web
     Krystal.Gfx
     Krystal.PAL

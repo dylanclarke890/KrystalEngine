@@ -30,9 +30,9 @@
 #pragma once
 
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
-#include "Krystal.Core/Geometry/Region.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Region.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include <algorithm>
 

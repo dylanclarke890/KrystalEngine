@@ -1,11 +1,11 @@
 ﻿#pragma once
 
 #include "Krystal.Booey/Compositing/BitmapTexturePool.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
-#include "Krystal.Core/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Expected.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"

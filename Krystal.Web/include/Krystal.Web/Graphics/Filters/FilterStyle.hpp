@@ -26,8 +26,8 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/GraphicsStyle.hpp"
 
 namespace krys::web

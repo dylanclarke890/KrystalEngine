@@ -24,7 +24,7 @@
 
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGBlock.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextChunk.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutAttributesBuilder.hpp"

@@ -25,7 +25,7 @@
  */
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLMenclose.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"

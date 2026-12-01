@@ -25,7 +25,7 @@
  */
 
 #include "Krystal.Web/Page/Scrolling/ScrollSnapOffsetsInfo.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAnimator.hpp"

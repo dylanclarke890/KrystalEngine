@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Colour/ColourInterpolationMethod.hpp"
+#include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 

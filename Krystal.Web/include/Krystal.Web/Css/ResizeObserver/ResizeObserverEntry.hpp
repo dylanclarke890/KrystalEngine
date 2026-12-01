@@ -26,9 +26,9 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/Geometry/DOMRectReadOnly.hpp"
 #include "Krystal.Web/Css/ResizeObserver/ResizeObserverSize.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"

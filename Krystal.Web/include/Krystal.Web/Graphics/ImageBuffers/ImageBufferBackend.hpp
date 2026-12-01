@@ -27,10 +27,10 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/PixelBufferFormat.hpp"
 #include "Krystal.Web/Graphics/RenderingMode.hpp"
 

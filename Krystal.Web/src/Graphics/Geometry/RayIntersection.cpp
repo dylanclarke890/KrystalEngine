@@ -25,8 +25,8 @@
  */
 
 #include "Krystal.Web/Graphics/Geometry/RayIntersection.hpp"
-#include "Krystal.Core/Geometry/GeometryUtilities.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include <cmath>
 

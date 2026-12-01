@@ -22,8 +22,8 @@
  */
 
 #include "Krystal.Web/Svg/Internals/SVGPathParser.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathByteStreamBuilder.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathSource.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathStringBuilder.hpp"

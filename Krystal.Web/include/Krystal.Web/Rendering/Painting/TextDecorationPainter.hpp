@@ -24,7 +24,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"

@@ -28,13 +28,13 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Strings/String.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferBackend.hpp"
 #include "Krystal.Web/Graphics/RenderingResourceIdentifier.hpp"
 #include <utility>

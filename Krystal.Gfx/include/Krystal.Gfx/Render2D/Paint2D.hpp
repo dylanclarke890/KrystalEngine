@@ -1,13 +1,13 @@
 ﻿#pragma once
 
+#include "Krystal.Colour/AlphaPremultiplication.hpp"
+#include "Krystal.Colour/ColourTypes.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Colour/AlphaPremultiplication.hpp"
-#include "Krystal.Core/Colour/ColourTypes.hpp"
-#include "Krystal.Core/Maths/Vector.hpp"
 #include "Krystal.Gfx/Handles.hpp"
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
 #include "Krystal.Gfx/Render2D/Gradient2D.hpp"
 #include "Krystal.Gfx/Sampler.hpp"
+#include "Krystal.Maths/Vector.hpp"
 
 namespace krys::gfx
 {

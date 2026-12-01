@@ -1,12 +1,12 @@
 ﻿#pragma once
 
+#include "Krystal.Colour/BlendMode.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Colour/BlendMode.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Gfx/Handles.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 
 namespace krys::gfx
 {

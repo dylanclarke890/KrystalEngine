@@ -22,8 +22,8 @@
 #include "Krystal.Web/Svg/SVGTransformable.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
 #include "Krystal.Core/Strings/ParsingUtilities.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Svg/Internals/SVGParserUtilities.hpp"
 #include "Krystal.Web/Svg/SVGTransform.hpp"
 

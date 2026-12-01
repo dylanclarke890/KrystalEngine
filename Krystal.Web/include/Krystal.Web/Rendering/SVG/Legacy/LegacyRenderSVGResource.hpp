@@ -24,7 +24,7 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Rendering/RepaintRectCalculation.hpp"
 
 namespace krys::web

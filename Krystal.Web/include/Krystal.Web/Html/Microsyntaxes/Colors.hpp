@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Colour/ColourTypes.hpp"
+#include "Krystal.Colour/ColourTypes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 

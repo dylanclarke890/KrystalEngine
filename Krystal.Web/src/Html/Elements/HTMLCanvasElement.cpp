@@ -26,8 +26,8 @@
  */
 
 #include "Krystal.Web/Html/Elements/HTMLCanvasElement.hpp"
-#include "Krystal.Core/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"

@@ -1,8 +1,8 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Maths/Vector.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Maths/Vector.hpp"
 #include <algorithm>
 #include <cmath>
 

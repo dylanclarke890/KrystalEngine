@@ -1,10 +1,10 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Input/PointerEvents/PointerCharacteristics.hpp"
 #include "Krystal.Web/Input/PointerLock/PointerLockController.hpp"
@@ -36,9 +36,9 @@ namespace krys::web
   /// @brief What a page asks of its host: repainting and rendering updates, the pickers and popups its
   /// controls open, accessibility notifications, the screen and pointing devices media features describe,
   /// pointer lock, and its graphics layers and buffers. Every member has a default for a host without it.
-  // FIXME: The rest of the Krystal.Web client: tooltips, cursors, scrolling the host's view, search popups and the
-  // other compositing hooks (layer flushes, compositing triggers, display refresh monitors), once there are
-  // any.
+  // FIXME: The rest of the Krystal.Web client: tooltips, cursors, scrolling the host's view, search popups
+  // and the other compositing hooks (layer flushes, compositing triggers, display refresh monitors), once
+  // there are any.
   class WebClient : public GraphicsClient
   {
     KRYS_NON_COPY_MOVABLE(WebClient);

@@ -23,9 +23,9 @@
  */
 
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Web/Css/Counter/CounterStyle.hpp"
 #include "Krystal.Web/Css/Counter/CounterStyleRegistry.hpp"

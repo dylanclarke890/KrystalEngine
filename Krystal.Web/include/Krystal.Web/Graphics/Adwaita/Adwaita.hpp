@@ -27,8 +27,8 @@
 #pragma once
 
 #include "Krystal.Core/Containers/Span.hpp"
-#include "Krystal.Core/Geometry/GeometryForward.hpp"
 #include "Krystal.Core/Time/MonotonicTime.hpp"
+#include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Web/Graphics/Color/Color.hpp"
 #include <chrono>
 

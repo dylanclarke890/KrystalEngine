@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 
 namespace krys::web

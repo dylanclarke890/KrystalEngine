@@ -21,9 +21,9 @@
  */
 
 #include "Krystal.Web/Svg/Graphics/Filters/SVGFilterRenderer.hpp"
-#include "Krystal.Core/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterImage.hpp"

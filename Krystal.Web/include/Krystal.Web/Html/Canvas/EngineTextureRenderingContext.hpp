@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Html/Canvas/GPUBasedCanvasRenderingContext.hpp"
 
 namespace krys::web::html

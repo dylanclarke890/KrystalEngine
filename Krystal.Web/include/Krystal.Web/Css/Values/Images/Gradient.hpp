@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Colour/AlphaPremultiplication.hpp"
+#include "Krystal.Colour/AlphaPremultiplication.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"

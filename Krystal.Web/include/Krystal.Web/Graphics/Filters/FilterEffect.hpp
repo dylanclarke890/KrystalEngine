@@ -23,8 +23,8 @@
 #pragma once
 
 #include "Krystal.Core/Containers/Span.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffectApplier.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffectGeometry.hpp"

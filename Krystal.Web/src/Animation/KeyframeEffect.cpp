@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
-#include "Krystal.Core/Geometry/GeometryUtilities.hpp"
+#include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Web/Animation/CSSAnimation.hpp"
 #include "Krystal.Web/Animation/CSSTransition.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"

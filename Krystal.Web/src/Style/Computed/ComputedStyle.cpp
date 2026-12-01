@@ -26,7 +26,7 @@
 #include "Krystal.Web/Style/Computed/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/Computed/ComputedStyle+SettersInlines.hpp"
 
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"

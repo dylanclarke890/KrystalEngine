@@ -22,7 +22,7 @@
  */
 
 #include "Krystal.Web/Graphics/Filters/FEColorMatrix.hpp"
-#include "Krystal.Core/Colour/ColourMatrix.hpp"
+#include "Krystal.Colour/ColourMatrix.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include <algorithm>

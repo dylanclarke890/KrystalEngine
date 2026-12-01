@@ -24,11 +24,11 @@
  */
 
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Text/CaseMapping.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/Hyphenation.hpp"

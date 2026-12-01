@@ -4,7 +4,6 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -14,6 +13,7 @@
 #include "Krystal.Gfx/Render2D/AtlasPages.hpp"
 #include "Krystal.Gfx/Render2D/Path2D.hpp"
 #include "Krystal.Gfx/Render2D/PathRasteriser.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 
 namespace krys::gfx
 {

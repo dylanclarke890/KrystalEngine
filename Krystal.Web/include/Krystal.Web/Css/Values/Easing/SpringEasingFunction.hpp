@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 

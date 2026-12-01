@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Graphics/Paths/PathStream.hpp"
 
-#include "Krystal.Core/Geometry/GeometryUtilities.hpp"
+#include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 
 namespace krys::web
 {

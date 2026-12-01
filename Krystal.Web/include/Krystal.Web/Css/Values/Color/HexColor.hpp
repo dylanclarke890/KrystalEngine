@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Colour/ColourTypes.hpp"
+#include "Krystal.Colour/ColourTypes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Graphics/Color/Color.hpp"

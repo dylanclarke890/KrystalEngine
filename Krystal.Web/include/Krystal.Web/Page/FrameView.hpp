@@ -3,10 +3,6 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
-#include "Krystal.Core/Geometry/Region.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
@@ -16,6 +12,10 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Time/Timer.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Region.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/Types/CSSOMString.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/Graphics/Color/Color.hpp"
@@ -965,8 +965,8 @@ namespace krys::web
 
     KRYS_NODISCARD RectI ContentsToWindow(const RectI &rect) const noexcept;
 
-    /// @brief Where @p rect, in the contents' (absolute) coordinates, is on the screen, as the Krystal.Web client
-    /// maps it; empty without a page.
+    /// @brief Where @p rect, in the contents' (absolute) coordinates, is on the screen, as the Krystal.Web
+    /// client maps it; empty without a page.
     KRYS_NODISCARD RectI ContentsToScreen(const RectI &rect) const noexcept;
 
     /// @brief Where @p point, on the screen, is in the contents' (absolute) coordinates; the origin without a

@@ -26,8 +26,8 @@
  */
 
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Net/MimeTypeRegistry.hpp"
 #include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ByteArrayPixelBuffer.hpp"

@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include <cmath>
 
 namespace krys::web

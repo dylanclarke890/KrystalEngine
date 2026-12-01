@@ -27,8 +27,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Graphics/Images/SourceImage.hpp"
 
 namespace krys

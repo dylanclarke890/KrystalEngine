@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Core/Maths/Random.hpp"
+#include "Krystal.Maths/Random.hpp"
 #include "Krystal.Web/Css/Parser/ParserContext.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"

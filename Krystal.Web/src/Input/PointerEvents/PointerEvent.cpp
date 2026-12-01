@@ -26,8 +26,8 @@
 #include "Krystal.Web/Input/PointerEvents/PointerEvent.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Debug.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Platform/Events/PlatformTouchEvent.hpp"
 #include <algorithm>
 #include <cmath>

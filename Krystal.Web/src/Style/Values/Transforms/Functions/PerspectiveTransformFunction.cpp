@@ -31,7 +31,7 @@
 
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
 
 namespace krys::web::style
 {

@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 
 namespace krys::web
 {

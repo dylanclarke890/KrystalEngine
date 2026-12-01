@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Graphics/Gradient.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Image/ImageOrientation.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 
 namespace krys::web::tests
 {

@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Size.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/Queries/GenericMediaQueryTypes.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"

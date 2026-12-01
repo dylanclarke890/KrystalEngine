@@ -23,8 +23,8 @@
  */
 
 #include "Krystal.Web/Graphics/Filters/FEConvolveMatrix.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 
 namespace krys::web

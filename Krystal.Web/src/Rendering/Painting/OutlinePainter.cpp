@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
-#include "Krystal.Core/Geometry/PointGraph.hpp"
+#include "Krystal.Maths/Geometry/PointGraph.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"

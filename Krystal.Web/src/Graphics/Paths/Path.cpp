@@ -28,9 +28,9 @@
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include "Krystal.Web/Graphics/Paths/PathImpl.hpp"
 
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Graphics/NullGraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Paths/PathStream.hpp"
 #include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"

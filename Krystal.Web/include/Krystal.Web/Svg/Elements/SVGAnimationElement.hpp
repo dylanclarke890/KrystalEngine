@@ -25,8 +25,8 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Maths/UnitBezier.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/UnitBezier.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Svg/Animation/SVGSMILElement.hpp"
 #include "Krystal.Web/Svg/Properties/SVGAttributeAnimator.hpp"

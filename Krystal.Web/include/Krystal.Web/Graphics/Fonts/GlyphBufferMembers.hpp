@@ -29,8 +29,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/Fonts/Glyph.hpp"
 
 namespace krys::web

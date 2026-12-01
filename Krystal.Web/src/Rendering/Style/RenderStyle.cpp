@@ -24,8 +24,8 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"

@@ -28,7 +28,7 @@
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "Krystal.Web/Css/Parser/ParserFastPaths.hpp"
-#include "Krystal.Core/Colour/ColourUtilities.hpp"
+#include "Krystal.Colour/ColourUtilities.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Parser/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Parser/ParserContext.hpp"

@@ -20,7 +20,7 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGGraphicsElement.hpp"
-#include "Krystal.Core/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"

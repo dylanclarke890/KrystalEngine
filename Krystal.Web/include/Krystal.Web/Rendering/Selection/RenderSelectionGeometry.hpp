@@ -26,8 +26,8 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
 #include "Krystal.Core/Macros.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Rendering/Painting/GapRects.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"

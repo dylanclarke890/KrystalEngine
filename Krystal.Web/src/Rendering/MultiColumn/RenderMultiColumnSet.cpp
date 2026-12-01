@@ -25,7 +25,7 @@
  */
 
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSet.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"

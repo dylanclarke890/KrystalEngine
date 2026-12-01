@@ -28,7 +28,7 @@
  */
 
 #include "Krystal.Web/Rendering/Fragmentation/RenderFragmentedFlow.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"

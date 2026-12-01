@@ -20,7 +20,7 @@
  */
 
 #include "Krystal.Web/Svg/SVGLengthValue.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Parser/InputStream.hpp"
 #include "Krystal.Web/Css/Parser/ParserContext.hpp"
 #include "Krystal.Web/Css/Parser/Tokenizer.hpp"

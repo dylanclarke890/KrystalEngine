@@ -26,9 +26,9 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Maths/CompositeOperation.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/CompositeOperation.hpp"
+#include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Graphics/Animation/IterationCompositeOperation.hpp"
 #include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"

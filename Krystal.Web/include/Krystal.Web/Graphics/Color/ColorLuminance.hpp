@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Colour/ColourLuminance.hpp"
+#include "Krystal.Colour/ColourLuminance.hpp"
 
 namespace krys::web
 {

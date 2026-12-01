@@ -27,8 +27,8 @@
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
-#include "Krystal.Core/Maths/CompositeOperation.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Maths/CompositeOperation.hpp"
 #include "Krystal.Web/Animation/AnimationEffect.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectOptions.hpp"
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"

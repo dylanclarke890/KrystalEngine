@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
-#include "Krystal.Core/Colour/ColourTypes.hpp"
-#include "Krystal.Core/Colour/ColourUtilities.hpp"
+#include "Krystal.Colour/ColourTypes.hpp"
+#include "Krystal.Colour/ColourUtilities.hpp"
 #include "Krystal.Web/Graphics/Color/Color.hpp"
 
 namespace krys::web

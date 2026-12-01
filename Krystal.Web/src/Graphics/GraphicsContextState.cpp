@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Graphics/GraphicsContextState.hpp"
-#include "Krystal.Core/Colour/ColourTextStream.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
+#include "Krystal.Colour/ColourTextStream.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 
 namespace krys::web
 {

@@ -24,8 +24,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImageResource.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
 

@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Colour/ColourInterpolation.hpp"
+#include "Krystal.Colour/ColourInterpolation.hpp"
 
 namespace krys::web
 {

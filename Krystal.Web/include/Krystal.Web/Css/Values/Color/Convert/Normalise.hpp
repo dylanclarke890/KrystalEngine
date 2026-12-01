@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Colour/ColourNormalization.hpp"
+#include "Krystal.Colour/ColourNormalization.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"

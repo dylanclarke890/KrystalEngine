@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Graphics/GradientColorStops.hpp"
 #include "Krystal.Web/Svg/Elements/SVGGradientElement.hpp"
 #include "Krystal.Web/Svg/SVGUnitTypes.hpp"

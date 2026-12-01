@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/Calc/CalcType.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericCategory.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 

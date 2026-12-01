@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Values/NumberFormatting.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include <limits>
 #include <numbers>
 

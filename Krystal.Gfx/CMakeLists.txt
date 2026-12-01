@@ -3,6 +3,8 @@
 target_link_libraries(Krystal.Gfx 
   PUBLIC
     Krystal.Core
+    Krystal.Colour
+    Krystal.Maths
     Krystal.Text
 
   PRIVATE

@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Svg/Properties/SVGPropertyTraits.hpp"
 #include "Krystal.Web/Svg/Properties/SVGValueProperty.hpp"

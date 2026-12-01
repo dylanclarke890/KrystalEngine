@@ -21,8 +21,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Macros.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Dom/Types/QualifiedName.hpp"
 #include "Krystal.Web/Svg/Properties/SVGAnimatedPropertyImpl.hpp"
 #include "Krystal.Web/Svg/SVGPreserveAspectRatio.hpp"

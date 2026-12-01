@@ -1,13 +1,12 @@
 ﻿#pragma once
 
+#include "Krystal.Colour/AlphaPremultiplication.hpp"
+#include "Krystal.Colour/BlendMode.hpp"
+#include "Krystal.Colour/ColourTypes.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Colour/AlphaPremultiplication.hpp"
-#include "Krystal.Core/Colour/BlendMode.hpp"
-#include "Krystal.Core/Colour/ColourTypes.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
@@ -29,6 +28,7 @@
 #include "Krystal.Gfx/Render2D/RoundedRect2D.hpp"
 #include "Krystal.Gfx/Render2D/StrokeStyle.hpp"
 #include "Krystal.Gfx/Sampler.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 
 namespace krys::gfx
 {

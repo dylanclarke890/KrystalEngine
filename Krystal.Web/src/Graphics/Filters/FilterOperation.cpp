@@ -25,9 +25,9 @@
 
 #include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 
-#include "Krystal.Core/Colour/ColourConversion.hpp"
-#include "Krystal.Core/Colour/ColourMatrix.hpp"
-#include "Krystal.Core/Colour/ColourTypes.hpp"
+#include "Krystal.Colour/ColourConversion.hpp"
+#include "Krystal.Colour/ColourMatrix.hpp"
+#include "Krystal.Colour/ColourTypes.hpp"
 #include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
 #include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
 #include "Krystal.Web/Graphics/Filters/FEDropShadow.hpp"

@@ -20,7 +20,7 @@
  */
 
 #include "Krystal.Web/Rendering/RenderLineBreak.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/TextAffinity.hpp"
 #include "Krystal.Web/Html/Elements/HTMLWBRElement.hpp"

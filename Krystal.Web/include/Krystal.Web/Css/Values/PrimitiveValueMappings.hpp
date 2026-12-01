@@ -32,8 +32,8 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Maths/CompositeOperation.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Maths/CompositeOperation.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"

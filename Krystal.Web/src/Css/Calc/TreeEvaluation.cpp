@@ -23,8 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Calc/TreeEvaluation.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Utils/Apply.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Calc/Executor.hpp"
 #include "Krystal.Web/Css/Calc/RandomCachingKey.hpp"
 #include "Krystal.Web/Css/Calc/SymbolTable.hpp"

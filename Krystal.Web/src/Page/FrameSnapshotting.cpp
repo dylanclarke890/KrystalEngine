@@ -28,7 +28,7 @@
  */
 
 #include "Krystal.Web/Page/FrameSnapshotting.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"

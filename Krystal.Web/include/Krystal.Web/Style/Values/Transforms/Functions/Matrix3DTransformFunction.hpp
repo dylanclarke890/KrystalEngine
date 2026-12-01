@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Style/Values/Transforms/Functions/TransformFunctionBase.hpp"
 

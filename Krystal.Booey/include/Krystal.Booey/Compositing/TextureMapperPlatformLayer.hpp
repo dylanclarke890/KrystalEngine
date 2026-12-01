@@ -19,8 +19,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Rect.hpp"
-#include "Krystal.Core/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Graphics/Color/Color.hpp"
 
 namespace krys::boo

@@ -20,8 +20,8 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 
 namespace krys::web
 {

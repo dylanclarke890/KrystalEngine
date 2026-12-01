@@ -27,11 +27,11 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Text/Script.hpp"
 #include "Krystal.Web/Css/Values/Primitives/Range.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontPalette.hpp"

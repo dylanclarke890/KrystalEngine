@@ -29,9 +29,9 @@
 
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Parser/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Parser/Tokenizer.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"

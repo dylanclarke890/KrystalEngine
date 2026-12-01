@@ -25,9 +25,9 @@
 
 #pragma once
 
-#include "Krystal.Core/Colour/ColourConversion.hpp"
-#include "Krystal.Core/Colour/ColourSpace.hpp"
-#include "Krystal.Core/Colour/ColourUtilities.hpp"
+#include "Krystal.Colour/ColourConversion.hpp"
+#include "Krystal.Colour/ColourSpace.hpp"
+#include "Krystal.Colour/ColourUtilities.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"

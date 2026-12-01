@@ -20,8 +20,8 @@
 #pragma once
 
 #include "Krystal.Booey/Compositing/BitmapTexture.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
-#include "Krystal.Core/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 
 namespace krys::web
 {

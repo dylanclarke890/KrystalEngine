@@ -25,11 +25,11 @@
  */
 
 #include "Krystal.Web/Graphics/Gradient.hpp"
-#include "Krystal.Core/Colour/ColourTextStream.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Colour/ColourTextStream.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 
 namespace krys::web
 {

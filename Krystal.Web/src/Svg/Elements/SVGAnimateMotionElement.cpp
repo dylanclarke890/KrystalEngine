@@ -21,7 +21,7 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGAnimateMotionElement.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"

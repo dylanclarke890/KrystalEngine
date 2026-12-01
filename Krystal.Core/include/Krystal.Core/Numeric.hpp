@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 
 namespace krys
 {
@@ -40,4 +41,7 @@ namespace krys
   using sllong = signed long long;
 
   using std::size_t;
+
+  template <typename T>
+  using Limits = std::numeric_limits<T>;
 }

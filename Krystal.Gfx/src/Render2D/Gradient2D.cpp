@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Gfx/Render2D/Gradient2D.hpp"
-#include "Krystal.Core/Colour/ColourConversion.hpp"
-#include "Krystal.Core/Colour/ColourInterpolation.hpp"
+#include "Krystal.Colour/ColourConversion.hpp"
+#include "Krystal.Colour/ColourInterpolation.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Visitor.hpp"

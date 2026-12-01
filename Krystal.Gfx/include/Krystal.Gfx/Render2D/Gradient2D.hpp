@@ -1,14 +1,14 @@
 ﻿#pragma once
 
+#include "Krystal.Colour/ColourInterpolationMethod.hpp"
+#include "Krystal.Colour/ColourTypes.hpp"
+#include "Krystal.Colour/GradientSpreadMethod.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Colour/ColourInterpolationMethod.hpp"
-#include "Krystal.Core/Colour/ColourTypes.hpp"
-#include "Krystal.Core/Colour/GradientSpreadMethod.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Maths/Vector.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Maths/Vector.hpp"
 
 namespace krys::gfx
 {

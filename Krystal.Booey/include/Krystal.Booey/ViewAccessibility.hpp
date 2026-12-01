@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Geometry/Point.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.PAL/Accessibility.hpp"
 
 namespace krys::pal
@@ -23,8 +23,8 @@ namespace krys::boo
   class View;
 
   /// @brief Exposes a view's page to assistive technology through the window showing it: the page's
-  /// accessibility tree (Krystal.Web's, turned on the first time it's asked for) as Krystal.PAL's nodes, with the
-  /// page's notifications passed on as the window's events.
+  /// accessibility tree (Krystal.Web's, turned on the first time it's asked for) as Krystal.PAL's nodes, with
+  /// the page's notifications passed on as the window's events.
   /// @note Nodes are the page's accessibility objects, by ID; a node's bounds are in the window's client
   /// area, where the view's top left is at the origin the host gives. While an overlay (a menu list's
   /// popup, a picker) is shown, its page's tree is the root's last child, its nodes' IDs marked as the

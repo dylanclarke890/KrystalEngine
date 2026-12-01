@@ -26,8 +26,8 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include <algorithm>
 
 namespace krys::web::css

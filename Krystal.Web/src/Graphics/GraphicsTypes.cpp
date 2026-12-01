@@ -26,7 +26,7 @@
  */
 
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
-#include "Krystal.Core/Colour/ColourTextStream.hpp"
+#include "Krystal.Colour/ColourTextStream.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 
 namespace krys::web

@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Gfx/Render2D/Gradient2D.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Core/Colour/ColourConversion.hpp"
-#include "Krystal.Core/Colour/ColourInterpolation.hpp"
+#include "Krystal.Colour/ColourConversion.hpp"
+#include "Krystal.Colour/ColourInterpolation.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include <algorithm>
 #include <cmath>

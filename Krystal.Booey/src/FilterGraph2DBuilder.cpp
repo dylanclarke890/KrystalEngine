@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Booey/FilterGraph2DBuilder.hpp"
 #include "Krystal.Booey/ImageBufferTextures.hpp"
-#include "Krystal.Core/Colour/ColourMatrix.hpp"
+#include "Krystal.Colour/ColourMatrix.hpp"
 #include "Krystal.Web/Graphics/Filters/DistantLightSource.hpp"
 #include "Krystal.Web/Graphics/Filters/FEBlend.hpp"
 #include "Krystal.Web/Graphics/Filters/FEColorMatrix.hpp"

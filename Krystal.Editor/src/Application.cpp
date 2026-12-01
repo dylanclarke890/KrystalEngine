@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Editor/Application.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/IO/Backends/NativeFileBackend.hpp"
-#include "Krystal.Core/Maths/Random.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Time/MonotonicTime.hpp"
 #include "Krystal.Core/Utils/ScopedProfiler.hpp"
+#include "Krystal.Maths/Random.hpp"
 #include "Krystal.PAL/Input/Input.hpp"
 #include "Krystal.PAL/Platform.hpp"
 #include <thread>

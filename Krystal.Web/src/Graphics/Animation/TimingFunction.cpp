@@ -24,10 +24,10 @@
  */
 
 #include "Krystal.Web/Graphics/Animation/TimingFunction.hpp"
-#include "Krystal.Core/Maths/SpringSolver.hpp"
-#include "Krystal.Core/Maths/UnitBezier.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Maths/SpringSolver.hpp"
+#include "Krystal.Maths/UnitBezier.hpp"
 #include "Krystal.Web/Css/Values/NumberFormatting.hpp"
 #include <algorithm>
 #include <cmath>

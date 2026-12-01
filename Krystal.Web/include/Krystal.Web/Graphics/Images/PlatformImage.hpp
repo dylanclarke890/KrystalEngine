@@ -27,18 +27,18 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Image/PixelData.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 
 namespace krys::web
 {
-  /// @brief An image the host holds outside Krystal.Web, such as a texture on its GPU: only the host's renderer
-  /// can draw it, and Krystal.Web can't read its pixels.
+  /// @brief An image the host holds outside Krystal.Web, such as a texture on its GPU: only the host's
+  /// renderer can draw it, and Krystal.Web can't read its pixels.
   class ExternalImage : public RefCounted<ExternalImage>
   {
     KRYS_NON_COPY_MOVABLE(ExternalImage);

@@ -25,8 +25,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Point.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Css/Types/CSSOMString.hpp"
 #include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"

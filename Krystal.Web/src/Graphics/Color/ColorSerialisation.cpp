@@ -24,12 +24,12 @@
  */
 
 #include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
+#include "Krystal.Colour/ColourNormalization.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Core/Colour/ColourNormalization.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Values/NumberFormatting.hpp"
 #include "Krystal.Web/Graphics/Color/Color.hpp"
 #include <charconv>

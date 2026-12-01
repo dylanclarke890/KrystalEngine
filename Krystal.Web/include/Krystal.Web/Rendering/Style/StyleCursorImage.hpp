@@ -24,8 +24,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Point.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Rendering/Style/StyleMultiImage.hpp"
 
 namespace krys::web

@@ -22,7 +22,7 @@
 #include "Krystal.Booey/Compositing/TextureMapperLayer.hpp"
 #include "Krystal.Booey/Compositing/TextureMapperPlatformLayer.hpp"
 #include "Krystal.Booey/Compositing/TextureMapperTiledBackingStore.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFactory.hpp"

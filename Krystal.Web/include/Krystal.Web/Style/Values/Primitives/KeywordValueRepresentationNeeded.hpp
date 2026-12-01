@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Maths/CompositeOperation.hpp"
+#include "Krystal.Maths/CompositeOperation.hpp"
 #include "Krystal.Web/Css/Values/Concepts.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"

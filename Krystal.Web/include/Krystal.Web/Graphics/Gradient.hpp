@@ -27,10 +27,10 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Point.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp"
 #include "Krystal.Web/Graphics/GradientColorStops.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
