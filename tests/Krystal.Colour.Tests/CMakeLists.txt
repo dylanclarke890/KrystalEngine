@@ -28,6 +28,7 @@ catch_discover_tests(Krystal.Colour.Tests)
 target_sources(Krystal.Colour.Tests
   PRIVATE
     tests/Colour.cpp
+    tests/ColourBlending.cpp
     tests/ColourConversion.cpp
     tests/ColourInterpolation.cpp
     tests/ColourSerialisation.cpp

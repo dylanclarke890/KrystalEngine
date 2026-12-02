@@ -23,10 +23,10 @@
  */
 
 #include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
+#include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
 #include "Krystal.Web/Html/Elements/HTMLHRElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOptGroupElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"

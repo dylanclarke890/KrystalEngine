@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
@@ -15,7 +16,6 @@
 #include "Krystal.Web/Editing/Selection/TemporarySelectionChange.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"

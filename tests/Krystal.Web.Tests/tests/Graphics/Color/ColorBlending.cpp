@@ -8,22 +8,6 @@ namespace krys::web::tests
 {
   using Catch::Approx;
 
-  TEST_CASE("ColorBlending: BlendSourceOver", "[Graphics][Color][Blending]")
-  {
-    // Opaque sources and invisible backdrops return the source.
-    CHECK(BlendSourceOver(Colour::white, Colour::red) == Colour {Colour::red});
-    CHECK(BlendSourceOver(Colour {}, SRGBA<uint8> {255, 0, 0, 128})
-          == Colour {SRGBA<uint8> {255, 0, 0, 128}});
-
-    // Invisible sources return the backdrop.
-    CHECK(BlendSourceOver(Colour::white, SRGBA<uint8> {255, 0, 0, 0}) == Colour {Colour::white});
-
-    CHECK(SerialisationForCss(BlendSourceOver(Colour::white, SRGBA<uint8> {255, 0, 0, 128}))
-          == u8"rgb(255, 127, 127)");
-    CHECK(SerialisationForCss(BlendSourceOver(SRGBA<uint8> {0, 0, 255, 128}, SRGBA<uint8> {255, 0, 0, 128}))
-          == u8"rgba(170, 0, 84, 0.75)");
-  }
-
   TEST_CASE("ColorBlending: BlendWithWhite", "[Graphics][Color][Blending]")
   {
     CHECK(SerialisationForCss(BlendWithWhite(Colour::red)) == u8"rgba(255, 0, 0, 0.8)");

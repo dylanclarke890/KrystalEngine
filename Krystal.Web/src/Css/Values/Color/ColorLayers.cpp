@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/Css/Values/Color/ColorLayers.hpp"
+#include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorLayersResolver.hpp"

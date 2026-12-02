@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
+#include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/ListHashSet.hpp"
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"

@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Css/Values/Color/Color.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web.Tests/Css/ColorTestUtils.hpp"

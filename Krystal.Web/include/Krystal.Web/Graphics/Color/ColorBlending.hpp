@@ -38,9 +38,6 @@ namespace krys::web
 
   // NOTE: These functions do a lossy conversion to 8-bit sRGBA before blending.
 
-  /// @brief An implementation of Porter-Duff's "source-over" equation.
-  KRYS_NODISCARD Colour BlendSourceOver(const Colour &backdrop, const Colour &source) noexcept;
-
   /// @brief Bespoke "whitening" algorithm used by RenderTheme::transformSelectionBackgroundColor.
   /// @note This is a no-op if the color to blend with isn't opaque, which is likely not what you were
   /// expecting.

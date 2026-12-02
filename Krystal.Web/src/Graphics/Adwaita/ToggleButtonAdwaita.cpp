@@ -26,9 +26,9 @@
  */
 
 #include "Krystal.Web/Graphics/Adwaita/ToggleButtonAdwaita.hpp"
+#include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"

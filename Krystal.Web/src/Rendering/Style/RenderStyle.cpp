@@ -22,6 +22,7 @@
  */
 
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
+#include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
@@ -34,7 +35,6 @@
 #include "Krystal.Web/Css/Values/Color/KeywordColor.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
 #include "Krystal.Web/Graphics/Transforms/ScaleTransformOperation.hpp"

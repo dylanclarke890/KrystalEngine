@@ -31,6 +31,7 @@ target_sources(Krystal.Colour
     FILES
       include/Krystal.Colour/AlphaPremultiplication.hpp
       include/Krystal.Colour/Colour.hpp
+      include/Krystal.Colour/ColourBlending.hpp
       include/Krystal.Colour/ColourComponents.hpp
       include/Krystal.Colour/ColourFlags.hpp
       include/Krystal.Colour/ColourConversion.hpp
@@ -50,6 +51,7 @@ target_sources(Krystal.Colour
 
   PRIVATE
     src/Colour.cpp
+    src/ColourBlending.cpp
     src/ColourConversion.cpp
     src/ColourInterpolation.cpp
     src/ColourLuminance.cpp

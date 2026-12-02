@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Values/Color/ColorLayersResolver.hpp"
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
+#include "Krystal.Colour/ColourBlending.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -193,7 +193,7 @@ namespace krys::web::css
       }
       else if (colorLayers.BlendMode == BlendMode::Normal)
       {
-        resultingColor = web::BlendSourceOver(color, *resultingColor);
+        resultingColor = krys::BlendSourceOver(color, *resultingColor);
       }
       else
       {

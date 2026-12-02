@@ -20,6 +20,7 @@
  */
 
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
