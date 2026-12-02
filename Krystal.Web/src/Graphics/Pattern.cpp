@@ -28,6 +28,7 @@
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
+#include <cmath>
 
 namespace krys::web
 {
@@ -73,5 +74,47 @@ namespace krys::web
     ts.DumpProperty(u8"tile-size", pattern.TileImage().Size());
     ts.DumpProperty(u8"pattern-space-transform", pattern.PatternSpaceTransform());
     return ts;
+  }
+
+  PatternTiling Pattern::Tiling() const noexcept
+  {
+    const auto size = _tileImage.Size();
+    return {.PatternSpace = _parameters.PatternSpaceTransform,
+            .TileSize = SizeF(size),
+            .RepeatX = _parameters.RepeatX,
+            .RepeatY = _parameters.RepeatY};
+  }
+
+  DrawnPatternTiling TilingForDrawnPattern(const SizeF &imageSize, const RectF &destRect,
+                                           const RectF &tileRect, const AffineTransform &patternTransform,
+                                           const PointF &phase, const SizeF &spacing) noexcept
+  {
+    // As Skia's: the shader places the tile at the phase, moved by the tile's place in the image under the
+    // pattern transform's scale.
+    PointF phaseOffset(tileRect.Location());
+    phaseOffset.Scale(static_cast<float>(patternTransform.A()), static_cast<float>(patternTransform.D()));
+    phaseOffset.MoveBy(phase);
+
+    // Spacing is in the destination's units; the pattern's is in the tile's.
+    DrawnPatternTiling drawn {
+      .Tiling = {.PatternSpace = AffineTransform::CreateTranslation(SizeF(phaseOffset.X(), phaseOffset.Y()))
+                                 * patternTransform,
+                 .TileSize = tileRect.Size(),
+                 .Spacing = {spacing.Width() / static_cast<float>(patternTransform.A()),
+                             spacing.Height() / static_cast<float>(patternTransform.D())}}};
+
+    if (!spacing.IsZero() || tileRect.Size() != imageSize)
+    {
+      drawn.TileSource = tileRect;
+      return drawn;
+    }
+
+    if (const auto inverse = drawn.Tiling.PatternSpace.Inverse())
+    {
+      const auto bounds = inverse->MapRect(destRect);
+      drawn.Tiling.RepeatX = bounds.X() < 0.f || std::trunc(bounds.MaxX()) > imageSize.Width();
+      drawn.Tiling.RepeatY = bounds.Y() < 0.f || std::trunc(bounds.MaxY()) > imageSize.Height();
+    }
+    return drawn;
   }
 }

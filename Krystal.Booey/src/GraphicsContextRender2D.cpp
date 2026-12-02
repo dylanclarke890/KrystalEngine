@@ -36,6 +36,7 @@
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Pattern.hpp"
 #include <cmath>
 #include <limits>
 #include <numbers>
@@ -772,7 +773,6 @@ namespace krys::boo
   GraphicsContextRender2D::Brush
     GraphicsContextRender2D::PatternBrushPaint(const web::Pattern &pattern) const noexcept
   {
-    // As Skia's: the whole tile image is the tile, placed by the pattern space transform.
     auto *commands = _renderer.GetCommandBuffer();
     if (!_imageBuffers || !commands)
     {
@@ -791,15 +791,8 @@ namespace krys::boo
     {
       return {};
     }
-    const auto size = pattern.TileImage().Size();
     return {.Pattern = gfx::ImagePattern2D {
-              .Texture = texture,
-              .PatternSpace = pattern.PatternSpaceTransform(),
-              .TileSize = {static_cast<float>(size.Width()), static_cast<float>(size.Height())},
-              .Filter = ImageFilter(),
-              .Opacity = Alpha(),
-              .RepeatX = pattern.RepeatX(),
-              .RepeatY = pattern.RepeatY()}};
+              .Texture = texture, .Tiling = pattern.Tiling(), .Filter = ImageFilter(), .Opacity = Alpha()}};
   }
 
   StrokeStyle GraphicsContextRender2D::CurrentStrokeStyle(float width) const noexcept
@@ -1006,47 +999,14 @@ namespace krys::boo
                                                    web::ImagePaintingOptions options,
                                                    gfx::CommandBuffer &commands) noexcept
   {
-    // As Skia's: the shader places the tile at the phase, moved by the tile's place in the image under the
-    // pattern transform's scale. The tile is the whole texture, so a tile that's part of the image (or has
-    // spacing after it) is copied into a texture of its own, its size rounded out to whole texels.
-    PointF phaseOffset(tileRect.Location());
-    phaseOffset.Scale(static_cast<float>(patternTransform.A()), static_cast<float>(patternTransform.D()));
-    phaseOffset.MoveBy(phase);
-    const auto shaderMatrix =
-      AffineTransform::CreateTranslation(SizeF(phaseOffset.X(), phaseOffset.Y())) * patternTransform;
-
+    // The tile is the whole texture, so a tile that's part of the image (or has spacing after it) is copied
+    // into a texture of its own.
+    const auto drawn = web::TilingForDrawnPattern(size, destRect, tileRect, patternTransform, phase, spacing);
     auto tileTexture = texture;
-    bool repeatX = true;
-    bool repeatY = true;
-    if (spacing.IsZero() && tileRect.Size() == size)
+    if (drawn.TileSource)
     {
-      // Repeat only along an axis the destination reaches past the image on; otherwise clamp, so a tile
-      // scaled to fit the destination exactly doesn't filter in the texels at its other end.
-      if (const auto inverse = shaderMatrix.Inverse())
-      {
-        const auto corners = {gfx::MapPoint(*inverse, {destRect.X(), destRect.Y()}),
-                              gfx::MapPoint(*inverse, {destRect.MaxX(), destRect.Y()}),
-                              gfx::MapPoint(*inverse, {destRect.X(), destRect.MaxY()}),
-                              gfx::MapPoint(*inverse, {destRect.MaxX(), destRect.MaxY()})};
-        float left = std::numeric_limits<float>::max();
-        float top = left;
-        float right = std::numeric_limits<float>::lowest();
-        float bottom = right;
-        for (const auto &corner : corners)
-        {
-          left = std::min(left, corner.x);
-          top = std::min(top, corner.y);
-          right = std::max(right, corner.x);
-          bottom = std::max(bottom, corner.y);
-        }
-        repeatX = left < 0.f || std::trunc(right) > size.Width();
-        repeatY = top < 0.f || std::trunc(bottom) > size.Height();
-      }
-    }
-    else
-    {
-      const auto enclosing = EnclosingRectI(tileRect);
-      tileTexture = _imageBuffers->Copy(texture, tileRect, static_cast<uint32>(enclosing.Width()),
+      const auto enclosing = EnclosingRectI(*drawn.TileSource);
+      tileTexture = _imageBuffers->Copy(texture, *drawn.TileSource, static_cast<uint32>(enclosing.Width()),
                                         static_cast<uint32>(enclosing.Height()), commands);
       if (!tileTexture.IsValid())
       {
@@ -1056,17 +1016,8 @@ namespace krys::boo
 
     web::InterpolationQualityMaintainer interpolationQualityForThisScope(*this,
                                                                          options.GetInterpolationQuality());
-    // Spacing is in the destination's units; the pattern's is in the tile's.
     const gfx::ImagePattern2D pattern {
-      .Texture = tileTexture,
-      .PatternSpace = shaderMatrix,
-      .TileSize = {tileRect.Width(), tileRect.Height()},
-      .Spacing = {spacing.Width() / static_cast<float>(patternTransform.A()),
-                  spacing.Height() / static_cast<float>(patternTransform.D())},
-      .Filter = ImageFilter(),
-      .Opacity = Alpha(),
-      .RepeatX = repeatX,
-      .RepeatY = repeatY};
+      .Texture = tileTexture, .Tiling = drawn.Tiling, .Filter = ImageFilter(), .Opacity = Alpha()};
 
     PrepareDraw();
     _renderer.Save();

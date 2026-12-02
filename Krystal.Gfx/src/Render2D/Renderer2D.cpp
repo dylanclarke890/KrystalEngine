@@ -2022,16 +2022,17 @@ void main()
 
   Maybe<Renderer2D::ResolvedPaint> Renderer2D::ResolvePattern(const ImagePattern2D &pattern) noexcept
   {
+    const auto &tiling = pattern.Tiling;
     // NOLINTNEXTLINE(bugprone-incorrect-roundings): never negative.
     const auto alpha = static_cast<uint8>(std::clamp(pattern.Opacity, 0.f, 1.f) * 255.f + 0.5f);
     const auto desc = _device->GetTextureDesc(pattern.Texture);
     krys_debug_assert_msg(desc.has_value(), "Painting with a stale or invalid texture.");
-    if (alpha == 0u || !desc || !(pattern.TileSize.x > 0.f) || !(pattern.TileSize.y > 0.f)
-        || pattern.Spacing.x < 0.f || pattern.Spacing.y < 0.f)
+    if (alpha == 0u || !desc || !(tiling.TileSize.Width() > 0.f) || !(tiling.TileSize.Height() > 0.f)
+        || tiling.Spacing.Width() < 0.f || tiling.Spacing.Height() < 0.f)
     {
       return {};
     }
-    const auto inverse = (_state.Transform * pattern.PatternSpace).Inverse();
+    const auto inverse = (_state.Transform * tiling.PatternSpace).Inverse();
     if (!inverse)
     {
       return {};
@@ -2041,10 +2042,11 @@ void main()
       .Texture = pattern.Texture,
       .Sampler = pattern.Filter == SamplerFilter::Nearest ? _nearestRepeatSampler : _linearRepeatSampler,
       .Inverse = *inverse,
-      .TileAndSpacing = {pattern.TileSize.x, pattern.TileSize.y, pattern.Spacing.x, pattern.Spacing.y},
+      .TileAndSpacing = {tiling.TileSize.Width(), tiling.TileSize.Height(), tiling.Spacing.Width(),
+                         tiling.Spacing.Height()},
       .Flags = (pattern.Alpha == AlphaPremultiplication::Unpremultiplied ? PatternStraightAlpha : 0u)
                | (IsSrgbFormat(desc->Format) ? PatternLinearTexels : 0u)
-               | (pattern.RepeatX ? 0u : PatternClampX) | (pattern.RepeatY ? 0u : PatternClampY)};
+               | (tiling.RepeatX ? 0u : PatternClampX) | (tiling.RepeatY ? 0u : PatternClampY)};
     const ResolvedPaint resolved {.Colour = {255u, 255u, 255u, alpha}, .Gradient = NoGradient, .Pattern = 0u};
 
     // Draws in a row with the same pattern share it, and so a batch.

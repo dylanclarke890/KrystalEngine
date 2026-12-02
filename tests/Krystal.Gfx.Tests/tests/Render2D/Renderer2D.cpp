@@ -2898,7 +2898,7 @@ namespace krys::gfx::tests
     SECTION("Tiles repeat from pattern space's origin, as the image drawn tile by tile")
     {
       const ImagePattern2D pattern {
-        .Texture = image, .TileSize = {2.f, 2.f}, .Filter = SamplerFilter::Nearest};
+        .Texture = image, .Tiling = {.TileSize = {2.f, 2.f}}, .Filter = SamplerFilter::Nearest};
       Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 8.f, 8.f}, pattern); });
       const auto patterned = Read();
       Draw(
@@ -2917,11 +2917,12 @@ namespace krys::gfx::tests
 
     SECTION("Pattern space moves and scales the tiles")
     {
-      const ImagePattern2D pattern {.Texture = image,
-                                    .PatternSpace = AffineTransform::CreateTranslation(SizeF(1.f, 0.f))
-                                                    * AffineTransform::CreateScale(SizeF(2.f, 2.f)),
-                                    .TileSize = {2.f, 2.f},
-                                    .Filter = SamplerFilter::Nearest};
+      const ImagePattern2D pattern {
+        .Texture = image,
+        .Tiling = {.PatternSpace = AffineTransform::CreateTranslation(SizeF(1.f, 0.f))
+                                   * AffineTransform::CreateScale(SizeF(2.f, 2.f)),
+                   .TileSize = {2.f, 2.f}},
+        .Filter = SamplerFilter::Nearest};
       Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 8.f, 8.f}, pattern); });
       auto pixels = Read();
       // Each texel covers two by two pixels; the tile starts at x = 1, so x = 0 is the tile before's last
@@ -2937,8 +2938,9 @@ namespace krys::gfx::tests
 
     SECTION("Spacing leaves transparent gaps between tiles")
     {
-      const ImagePattern2D pattern {
-        .Texture = image, .TileSize = {2.f, 2.f}, .Spacing = {2.f, 0.f}, .Filter = SamplerFilter::Nearest};
+      const ImagePattern2D pattern {.Texture = image,
+                                    .Tiling = {.TileSize = {2.f, 2.f}, .Spacing = {2.f, 0.f}},
+                                    .Filter = SamplerFilter::Nearest};
       Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 8.f, 8.f}, pattern); });
       auto pixels = Read();
       CHECK(At(pixels, 0u, 0u) == Red);
@@ -2955,10 +2957,11 @@ namespace krys::gfx::tests
       // show; as a pattern, every pixel is the tile's colour.
       constexpr Array<Pixel, 4> blue {Blue, Blue, Blue, Blue};
       auto uniform = Image(2u, 2u, blue);
-      const ImagePattern2D pattern {.Texture = uniform,
-                                    .PatternSpace = AffineTransform::CreateTranslation(SizeF(0.3f, 0.7f))
-                                                    * AffineTransform::CreateScale(SizeF(0.76f, 0.61f)),
-                                    .TileSize = {2.f, 2.f}};
+      const ImagePattern2D pattern {
+        .Texture = uniform,
+        .Tiling = {.PatternSpace = AffineTransform::CreateTranslation(SizeF(0.3f, 0.7f))
+                                   * AffineTransform::CreateScale(SizeF(0.76f, 0.61f)),
+                   .TileSize = {2.f, 2.f}}};
       Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 8.f, 8.f}, pattern); });
       for (const auto &pixel : Read())
       {
@@ -2974,11 +2977,12 @@ namespace krys::gfx::tests
       auto row = Image(2u, 1u, redBlue);
       auto first = [&](bool repeat)
       {
-        const ImagePattern2D pattern {.Texture = row,
-                                      .PatternSpace = AffineTransform::CreateScale(SizeF(4.f, 8.f)),
-                                      .TileSize = {2.f, 1.f},
-                                      .RepeatX = repeat,
-                                      .RepeatY = repeat};
+        const ImagePattern2D pattern {
+          .Texture = row,
+          .Tiling = {.PatternSpace = AffineTransform::CreateScale(SizeF(4.f, 8.f)),
+                     .TileSize = {2.f, 1.f},
+                     .RepeatX = repeat,
+                     .RepeatY = repeat}};
         Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 8.f, 8.f}, pattern); });
         return At(Read(), 0u, 0u);
       };
@@ -2988,8 +2992,10 @@ namespace krys::gfx::tests
 
     SECTION("Patterns paint paths and fade by their opacity")
     {
-      const ImagePattern2D pattern {
-        .Texture = image, .TileSize = {2.f, 2.f}, .Filter = SamplerFilter::Nearest, .Opacity = 0.5f};
+      const ImagePattern2D pattern {.Texture = image,
+                                    .Tiling = {.TileSize = {2.f, 2.f}},
+                                    .Filter = SamplerFilter::Nearest,
+                                    .Opacity = 0.5f};
       Path path;
       path.AddRect({0.f, 0.f, 4.f, 4.f});
       Draw([&](Renderer2D &renderer) { renderer.FillPath(path, WindRule::NonZero, pattern); });

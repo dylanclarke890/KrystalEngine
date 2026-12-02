@@ -8,6 +8,7 @@
 #include "Krystal.Gfx/Sampler.hpp"
 #include "Krystal.Maths/Vector.hpp"
 #include "Krystal.Paint/Gradient.hpp"
+#include "Krystal.Paint/PatternTiling.hpp"
 
 namespace krys::gfx
 {
@@ -15,21 +16,13 @@ namespace krys::gfx
   struct ImagePattern2D
   {
     TextureHandle Texture {};
-    /// @brief Maps pattern space into the draw's coordinates. In pattern space, a tile is `TileSize` and
-    /// tiles repeat every `TileSize` + `Spacing` from the origin, in both directions.
-    AffineTransform PatternSpace {};
-    Vec2f TileSize;
-    /// @brief The transparent gap after each tile.
-    Vec2f Spacing;
+    /// @brief How the texture, the whole of which is the tile, is laid out.
+    PatternTiling Tiling {};
     SamplerFilter Filter {SamplerFilter::Linear};
     /// @brief Whether the texture's colours are already multiplied by their alpha.
     AlphaPremultiplication Alpha {AlphaPremultiplication::Premultiplied};
     /// @brief Multiplies the pattern's alpha, from 0 to 1.
     float Opacity {1.f};
-    /// @brief Whether filtering wraps across the tile's edges along each axis; otherwise it clamps to them,
-    /// for a tile that fills what it paints without repeating.
-    bool RepeatX {true};
-    bool RepeatY {true};
   };
 
   /// @brief What a fill or stroke paints with: a colour, a gradient or a repeated image.
