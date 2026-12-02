@@ -44,35 +44,6 @@ namespace krys::boo
 {
   namespace
   {
-    /// @brief The operator Render2D draws @p op with, blending with @p blendMode as Skia does: a blend mode
-    /// other than normal blends over. Plus darker and difference aren't Porter-Duff operators: they draw
-    /// over.
-    KRYS_NODISCARD CompositeOperator ToCompositeOperator2D(web::CompositeOperator op,
-                                                           web::BlendMode blendMode) noexcept
-    {
-      using Op = CompositeOperator;
-      if (blendMode != web::BlendMode::Normal)
-      {
-        return Op::SourceOver;
-      }
-      switch (op)
-      {
-        case web::CompositeOperator::Clear:           return Op::Clear;
-        case web::CompositeOperator::Copy:            return Op::Copy;
-        case web::CompositeOperator::SourceIn:        return Op::SourceIn;
-        case web::CompositeOperator::SourceOut:       return Op::SourceOut;
-        case web::CompositeOperator::SourceAtop:      return Op::SourceAtop;
-        case web::CompositeOperator::DestinationOver: return Op::DestinationOver;
-        case web::CompositeOperator::DestinationIn:   return Op::DestinationIn;
-        case web::CompositeOperator::DestinationOut:  return Op::DestinationOut;
-        case web::CompositeOperator::DestinationAtop: return Op::DestinationAtop;
-        case web::CompositeOperator::XOR:             return Op::Xor;
-        case web::CompositeOperator::PlusLighter:     return Op::PlusLighter;
-        // FIXME: Plus darker and difference as compositing operators, once Render2D has them.
-        default:                                      return Op::SourceOver;
-      }
-    }
-
     KRYS_NODISCARD bool IsValidDashArray(const web::DashArray &dashArray) noexcept
     {
       // See 'dom-context-2d-setlinedash': if the array contains not finite or negative values, return.
@@ -224,7 +195,7 @@ namespace krys::boo
     krys_debug_assert(!rect.IsEmpty());
     PrepareDraw();
     _renderer.FillRect(rect, FillBrushPaint().Paint());
-    if (GetStrokeStyle() == web::StrokeStyle::NoStroke)
+    if (GetStrokeStyle() == web::LineStyle::NoStroke)
     {
       return;
     }
@@ -245,7 +216,7 @@ namespace krys::boo
   // This is only used to draw borders, so we should not draw shadows.
   void GraphicsContextRender2D::DrawLine(const PointF &point1, const PointF &point2) noexcept
   {
-    if (GetStrokeStyle() == web::StrokeStyle::NoStroke)
+    if (GetStrokeStyle() == web::LineStyle::NoStroke)
     {
       return;
     }
@@ -261,7 +232,7 @@ namespace krys::boo
     style.Dashes.clear();
     float cornerWidth = 0;
 
-    if (GetStrokeStyle() == web::StrokeStyle::DashedStroke)
+    if (GetStrokeStyle() == web::LineStyle::DashedStroke)
     {
       // From end to end, with no room for dashes leaving it solid.
       if (auto pattern = DashPatternForStrokeLength(strokeWidth, StrokeThickness(), false))
@@ -270,7 +241,7 @@ namespace krys::boo
         style.DashOffset = 0;
       }
     }
-    else if (GetStrokeStyle() == web::StrokeStyle::DottedStroke)
+    else if (GetStrokeStyle() == web::LineStyle::DottedStroke)
     {
       // Figure out end points to ensure we always paint corners.
       cornerWidth = DashedLineCornerWidthForStrokeWidth(strokeWidth);
@@ -308,7 +279,7 @@ namespace krys::boo
     Path path;
     path.AddEllipse(ToVec2f(boundaries.Center()), {boundaries.Width() / 2.f, boundaries.Height() / 2.f});
     PrepareDraw();
-    FillShape(path, krys::FillRule::NonZero, FillBrushPaint().Paint());
+    FillShape(path, WindRule::NonZero, FillBrushPaint().Paint());
   }
 
   void GraphicsContextRender2D::FillPath(const web::Path &path) noexcept
@@ -319,7 +290,7 @@ namespace krys::boo
     }
 
     PrepareDraw();
-    FillShape(ToPath(path), ToFillRule(FillRule()), FillBrushPaint().Paint());
+    FillShape(ToPath(path), FillRule(), FillBrushPaint().Paint());
   }
 
   void GraphicsContextRender2D::StrokePath(const web::Path &path) noexcept
@@ -366,7 +337,7 @@ namespace krys::boo
 
     Path path;
     AddRoundedRect(path, rect);
-    _renderer.FillPath(path, krys::FillRule::NonZero, ToColour(color));
+    _renderer.FillPath(path, WindRule::NonZero, ToColour(color));
   }
 
   void GraphicsContextRender2D::FillRectWithRoundedHole(const RectF &outerRect,
@@ -389,7 +360,7 @@ namespace krys::boo
       Path path;
       path.AddRect(outerRect);
       AddRoundedRect(path, roundedHoleRect);
-      _renderer.FillPath(path, krys::FillRule::EvenOdd, ToColour(color));
+      _renderer.FillPath(path, WindRule::EvenOdd, ToColour(color));
     };
 
     // With a shadow (an inset one), only the shadow is drawn: the shape is moved out of view and its shadow
@@ -441,9 +412,9 @@ namespace krys::boo
     _renderer.StrokePath(path, CurrentStrokeStyle(lineWidth), StrokeBrushPaint().Paint());
   }
 
-  void GraphicsContextRender2D::SetLineCap(web::LineCap lineCap) noexcept
+  void GraphicsContextRender2D::SetLineCap(LineCap lineCap) noexcept
   {
-    _stroke.Cap = ToLineCap(lineCap);
+    _stroke.Cap = lineCap;
   }
 
   void GraphicsContextRender2D::SetLineDash(const web::DashArray &dashArray, float dashOffset) noexcept
@@ -464,9 +435,9 @@ namespace krys::boo
     _stroke.DashOffset = dashOffset;
   }
 
-  void GraphicsContextRender2D::SetLineJoin(web::LineJoin lineJoin) noexcept
+  void GraphicsContextRender2D::SetLineJoin(LineJoin lineJoin) noexcept
   {
-    _stroke.Join = ToLineJoin(lineJoin);
+    _stroke.Join = lineJoin;
   }
 
   void GraphicsContextRender2D::SetMiterLimit(float miter) noexcept
@@ -497,7 +468,7 @@ namespace krys::boo
 
     Path path;
     AddRoundedRect(path, rect);
-    _renderer.ClipPath(path, krys::FillRule::NonZero);
+    _renderer.ClipPath(path, WindRule::NonZero);
   }
 
   void GraphicsContextRender2D::ClipOut(const RectF &rect) noexcept
@@ -507,7 +478,7 @@ namespace krys::boo
 
   void GraphicsContextRender2D::ClipOut(const web::Path &path) noexcept
   {
-    _renderer.ClipOutPath(ToPath(path), krys::FillRule::NonZero);
+    _renderer.ClipOutPath(ToPath(path), WindRule::NonZero);
   }
 
   void GraphicsContextRender2D::ClipOutRoundedRect(const web::FloatRoundedRect &rect) noexcept
@@ -520,13 +491,13 @@ namespace krys::boo
 
     Path path;
     AddRoundedRect(path, rect);
-    _renderer.ClipOutPath(path, krys::FillRule::NonZero);
+    _renderer.ClipOutPath(path, WindRule::NonZero);
   }
 
-  void GraphicsContextRender2D::ClipPath(const web::Path &path, web::WindRule clipRule) noexcept
+  void GraphicsContextRender2D::ClipPath(const web::Path &path, WindRule clipRule) noexcept
   {
     IntersectClipBounds(path.FastBoundingRect());
-    _renderer.ClipPath(ToPath(path), ToFillRule(clipRule));
+    _renderer.ClipPath(ToPath(path), clipRule);
   }
 
   void GraphicsContextRender2D::ClipToImageBuffer(web::ImageBuffer &image, const RectF &destination) noexcept
@@ -663,7 +634,7 @@ namespace krys::boo
 
   void GraphicsContextRender2D::DrawLinesForText(const PointF &origin, float thickness,
                                                  Span<const SegmentF> lineSegments, bool printing,
-                                                 bool doubleUnderlines, web::StrokeStyle strokeStyle) noexcept
+                                                 bool doubleUnderlines, web::LineStyle strokeStyle) noexcept
   {
     auto [rects, strokeColor] = ComputeRectsAndStrokeColorForLinesForText(
       origin, thickness, lineSegments, printing, doubleUnderlines, strokeStyle);
@@ -683,7 +654,7 @@ namespace krys::boo
     }
 
     PrepareDraw(false);
-    _renderer.FillPath(CreateErrorUnderlinePath(boundaries), krys::FillRule::NonZero, ToColour(style.Color));
+    _renderer.FillPath(CreateErrorUnderlinePath(boundaries), WindRule::NonZero, ToColour(style.Color));
   }
 
   void GraphicsContextRender2D::BeginTransparencyLayer(float opacity) noexcept
@@ -722,17 +693,17 @@ namespace krys::boo
     SetStyle(null);
   }
 
-  void GraphicsContextRender2D::BeginTransparencyLayer(web::CompositeOperator operation,
+  void GraphicsContextRender2D::BeginTransparencyLayer(CompositeOperator operation,
                                                        web::BlendMode blendMode) noexcept
   {
     GraphicsContext::BeginTransparencyLayer(operation, blendMode);
-    _layerStack.push_back({web::CompositeMode {operation, blendMode}});
+    _layerStack.push_back({CompositeMode {operation, blendMode}});
     _clipBoundsStack.push_back(_clipBounds);
-    _renderer.SetCompositeOperator(ToCompositeOperator2D(operation, blendMode));
+    _renderer.SetCompositeOperator(operation);
     _renderer.BeginLayer(1.f, blendMode);
     // When on transparency layer, we don't want to blend operations as when layer ends, we blend it as a
     // whole.
-    SetCompositeMode({web::CompositeOperator::SourceOver, BlendMode::Normal});
+    SetCompositeMode({CompositeOperator::SourceOver, BlendMode::Normal});
   }
 
   void GraphicsContextRender2D::EndTransparencyLayer() noexcept
@@ -766,7 +737,7 @@ namespace krys::boo
     PrepareDraw(false);
     const auto path2D = ToPath(path);
     _renderer.BeginLayer(color.AlphaAsFloat());
-    _renderer.ClipOutPath(path2D, krys::FillRule::NonZero);
+    _renderer.ClipOutPath(path2D, WindRule::NonZero);
     _renderer.StrokePath(
       path2D, {.Width = focusLineWidth * 2, .Cap = krys::LineCap::Round, .Join = krys::LineJoin::Round},
       ToColour(color.OpaqueColour()));
@@ -1139,14 +1110,13 @@ namespace krys::boo
   void GraphicsContextRender2D::PrepareImageDraw(const web::ImagePaintingOptions &options) noexcept
   {
     _renderer.SetBlendMode(options.GetBlendMode());
-    _renderer.SetCompositeOperator(
-      ToCompositeOperator2D(options.GetCompositeOperator(), options.GetBlendMode()));
+    _renderer.SetCompositeOperator(options.GetCompositeOperator());
   }
 
   void GraphicsContextRender2D::PrepareDraw(bool shadow) noexcept
   {
     _renderer.SetBlendMode(GetBlendMode());
-    _renderer.SetCompositeOperator(ToCompositeOperator2D(CompositeOperation(), GetBlendMode()));
+    _renderer.SetCompositeOperator(CompositeOperation());
     _renderer.SetShadowsIgnoreTransforms(ShadowsIgnoreTransforms());
     if (shadow && HasDropShadow())
     {
@@ -1161,8 +1131,7 @@ namespace krys::boo
     }
   }
 
-  void GraphicsContextRender2D::FillShape(const Path &path, krys::FillRule rule,
-                                          const gfx::Paint2D &paint) noexcept
+  void GraphicsContextRender2D::FillShape(const Path &path, WindRule rule, const gfx::Paint2D &paint) noexcept
   {
     _renderer.FillPath(path, rule, paint);
   }

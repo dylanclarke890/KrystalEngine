@@ -1596,7 +1596,7 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Paths/PathStream.hpp
   include/Krystal.Web/Graphics/Paths/PathTraversalState.hpp
   include/Krystal.Web/Graphics/Paths/RotationDirection.hpp
-  include/Krystal.Web/Graphics/Paths/WindRule.hpp
+  include/Krystal.Paint/WindRule.hpp
   include/Krystal.Web/Graphics/Pattern.hpp
   include/Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp
   include/Krystal.Web/Graphics/RenderingMode.hpp

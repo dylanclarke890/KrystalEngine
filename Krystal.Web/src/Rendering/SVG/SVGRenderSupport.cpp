@@ -711,7 +711,7 @@ namespace krys::web
     const auto &dashes = style.StrokeDashArray();
     if (dashes.IsNone())
     {
-      context.SetStrokeStyle(StrokeStyle::SolidStroke);
+      context.SetStrokeStyle(LineStyle::SolidStroke);
     }
     else
     {
@@ -753,7 +753,7 @@ namespace krys::web
       }
       else
       {
-        context.SetStrokeStyle(StrokeStyle::SolidStroke);
+        context.SetStrokeStyle(LineStyle::SolidStroke);
       }
     }
   }

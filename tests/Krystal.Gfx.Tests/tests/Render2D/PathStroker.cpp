@@ -19,7 +19,7 @@ namespace krys::gfx::tests
       PathRasteriser rasteriser;
       const auto outline = stroker.Stroke(path, style, transform);
       const auto mask =
-        rasteriser.Rasterise(outline, transform, FillRule::NonZero, {-1'000, -1'000, 2'000u, 2'000u});
+        rasteriser.Rasterise(outline, transform, WindRule::NonZero, {-1'000, -1'000, 2'000u, 2'000u});
       float sum = 0.f;
       for (const auto value : mask.Coverage)
       {

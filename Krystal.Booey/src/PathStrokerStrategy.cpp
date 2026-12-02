@@ -91,8 +91,8 @@ namespace krys::boo
   Path PathStrokerStrategy::Outline(const web::Path &path, const web::PathStrokeStyle &style) noexcept
   {
     StrokeStyle strokeStyle {.Width = style.Thickness,
-                             .Cap = ToLineCap(style.Cap),
-                             .Join = ToLineJoin(style.Join),
+                             .Cap = style.Cap,
+                             .Join = style.Join,
                              .MiterLimit = style.MiterLimit,
                              .Dashes = List<float>(style.Dashes.begin(), style.Dashes.end()),
                              .DashOffset = style.DashOffset};

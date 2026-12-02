@@ -29,8 +29,11 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Paint/BlendMode.hpp"
+#include "Krystal.Paint/CompositeOperator.hpp"
 #include "Krystal.Paint/GradientSpreadMethod.hpp"
-#include "Krystal.Web/Graphics/Paths/WindRule.hpp"
+#include "Krystal.Paint/PaintTextStream.hpp"
+#include "Krystal.Paint/StrokeStyle.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 
 namespace krys
 {
@@ -39,33 +42,13 @@ namespace krys
 
 namespace krys::web
 {
-  enum class CompositeOperator : uint8
-  {
-    Clear,
-    Copy,
-    SourceOver,
-    SourceIn,
-    SourceOut,
-    SourceAtop,
-    DestinationOver,
-    DestinationIn,
-    DestinationOut,
-    DestinationAtop,
-    XOR,
-    PlusDarker,
-    PlusLighter,
-    Difference,
-  };
-
+  // Krystal.Paint's, named in Krystal.Web as `web::` too (the CSS value mappings qualify their types so).
   using krys::BlendMode;
-
-  struct CompositeMode
-  {
-    CompositeOperator Operation;
-    web::BlendMode BlendMode;
-
-    KRYS_NODISCARD constexpr bool operator==(const CompositeMode &) const noexcept = default;
-  };
+  using krys::CompositeMode;
+  using krys::CompositeOperator;
+  using krys::LineCap;
+  using krys::LineJoin;
+  using krys::WindRule;
 
   enum class DocumentMarkerLineStyleMode : uint8
   {
@@ -105,20 +88,6 @@ namespace krys::web
     High,
   };
 
-  enum class LineCap : uint8
-  {
-    Butt,
-    Round,
-    Square,
-  };
-
-  enum class LineJoin : uint8
-  {
-    Miter,
-    Round,
-    Bevel,
-  };
-
   enum HorizontalAlignment
   {
     AlignLeft,
@@ -126,7 +95,8 @@ namespace krys::web
     AlignHCenter,
   };
 
-  enum class StrokeStyle : uint8
+  /// @brief How a border, outline or text decoration line is drawn.
+  enum class LineStyle : uint8
   {
     NoStroke,
     SolidStroke,
@@ -181,19 +151,9 @@ namespace krys::web
   bool ParseCompositeAndBlendOperator(utf8_stringview name, CompositeOperator &op,
                                       BlendMode &blendOp) noexcept;
 
-  TextStream &operator<<(TextStream &ts, CompositeOperator op) noexcept;
-
-  TextStream &operator<<(TextStream &ts, CompositeMode compositeMode) noexcept;
-
   TextStream &operator<<(TextStream &ts, InterpolationQuality interpolationQuality) noexcept;
 
-  TextStream &operator<<(TextStream &ts, WindRule rule) noexcept;
-
-  TextStream &operator<<(TextStream &ts, LineCap capStyle) noexcept;
-
-  TextStream &operator<<(TextStream &ts, LineJoin joinStyle) noexcept;
-
-  TextStream &operator<<(TextStream &ts, StrokeStyle strokeStyle) noexcept;
+  TextStream &operator<<(TextStream &ts, LineStyle lineStyle) noexcept;
 
   TextStream &operator<<(TextStream &ts, TextDrawingMode textDrawingMode) noexcept;
 }

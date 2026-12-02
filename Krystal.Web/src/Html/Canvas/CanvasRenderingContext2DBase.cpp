@@ -776,11 +776,11 @@ namespace krys::web::html
     // compared to Path::strokeBoundingRect().
     static const float root2 = std::numbers::sqrt2_v<float>;
     auto delta = static_cast<float>(GetState().LineWidth / 2);
-    if (GetState().LineJoin == web::LineJoin::Miter)
+    if (GetState().LineJoin == LineJoin::Miter)
     {
       delta *= static_cast<float>(GetState().MiterLimit);
     }
-    else if (GetState().LineCap == web::LineCap::Square)
+    else if (GetState().LineCap == LineCap::Square)
     {
       delta *= root2;
     }

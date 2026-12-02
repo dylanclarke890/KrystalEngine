@@ -287,7 +287,7 @@ namespace krys::web::display_list
   }
 
   void RecorderImpl::DrawLinesForText(const PointF &point, float thickness, Span<const SegmentF> lineSegments,
-                                      bool printing, bool doubleLines, web::StrokeStyle style) noexcept
+                                      bool printing, bool doubleLines, web::LineStyle style) noexcept
   {
     AppendStateChangeItemIfNecessary();
     _items.emplace_back(

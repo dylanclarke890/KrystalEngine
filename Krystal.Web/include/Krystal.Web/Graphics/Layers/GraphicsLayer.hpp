@@ -40,6 +40,7 @@
 #include "Krystal.Maths/Geometry/Point3.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
 #include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
@@ -47,7 +48,6 @@
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp"
 #include "Krystal.Web/Graphics/Layers/PlatformLayerIdentifier.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
-#include "Krystal.Web/Graphics/Paths/WindRule.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 
 namespace krys

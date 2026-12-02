@@ -32,30 +32,30 @@
 
 namespace krys::web
 {
-  KRYS_NODISCARD static StrokeStyle
+  KRYS_NODISCARD static LineStyle
     TextDecorationStyleToStrokeStyle(TextDecorationStyle decorationStyle) noexcept
   {
-    StrokeStyle strokeStyle = StrokeStyle::SolidStroke;
+    LineStyle strokeStyle = LineStyle::SolidStroke;
     switch (decorationStyle)
     {
-      case TextDecorationStyle::Solid:  strokeStyle = StrokeStyle::SolidStroke; break;
-      case TextDecorationStyle::Double: strokeStyle = StrokeStyle::DoubleStroke; break;
-      case TextDecorationStyle::Dotted: strokeStyle = StrokeStyle::DottedStroke; break;
-      case TextDecorationStyle::Dashed: strokeStyle = StrokeStyle::DashedStroke; break;
-      case TextDecorationStyle::Wavy:   strokeStyle = StrokeStyle::WavyStroke; break;
+      case TextDecorationStyle::Solid:  strokeStyle = LineStyle::SolidStroke; break;
+      case TextDecorationStyle::Double: strokeStyle = LineStyle::DoubleStroke; break;
+      case TextDecorationStyle::Dotted: strokeStyle = LineStyle::DottedStroke; break;
+      case TextDecorationStyle::Dashed: strokeStyle = LineStyle::DashedStroke; break;
+      case TextDecorationStyle::Wavy:   strokeStyle = LineStyle::WavyStroke; break;
     }
 
     return strokeStyle;
   }
 
   static void AdjustLineToPixelBoundaries(PointF &p1, PointF &p2, float strokeWidth,
-                                          StrokeStyle penStyle) noexcept
+                                          LineStyle penStyle) noexcept
   {
     // For odd widths, we add in 0.5 to the appropriate x/y so that the float arithmetic
     // works out. For example, with a border width of 3, we are passed (y1+y2)/2, e.g.,
     // (50+53)/2 = 103/2 = 51 when we want 51.5. It is always true that an even width gave
     // us a perfect position, but an odd width gave us a position that is off by exactly 0.5.
-    if (penStyle == StrokeStyle::DottedStroke || penStyle == StrokeStyle::DashedStroke)
+    if (penStyle == LineStyle::DottedStroke || penStyle == LineStyle::DashedStroke)
     {
       if (p1.X() == p2.X())
       {
@@ -115,7 +115,7 @@ namespace krys::web
    */
   static void StrokeWavyTextDecoration(GraphicsContext &context, const RectF &rect, bool isPrinting,
                                        WavyStrokeParameters wavyStrokeParameters,
-                                       StrokeStyle strokeStyle) noexcept
+                                       LineStyle strokeStyle) noexcept
   {
     if (rect.IsEmpty() || !wavyStrokeParameters.Step)
     {

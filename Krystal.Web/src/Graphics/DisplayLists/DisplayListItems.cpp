@@ -850,7 +850,7 @@ namespace krys::web::display_list
   }
 
   DrawLinesForText::DrawLinesForText(const PointF &point, Span<const SegmentF> lineSegments, float thickness,
-                                     bool printing, bool doubleLines, web::StrokeStyle style) noexcept
+                                     bool printing, bool doubleLines, web::LineStyle style) noexcept
       : _point(point), _lineSegments(lineSegments.begin(), lineSegments.end()), _thickness(thickness),
         _printing(printing), _doubleLines(doubleLines), _style(style)
   {

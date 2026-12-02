@@ -136,7 +136,7 @@ namespace krys::web::style
   template <>
   struct WindRuleComputation<Path>
   {
-    KRYS_NODISCARD web::WindRule operator()(const Path &) noexcept;
+    KRYS_NODISCARD WindRule operator()(const Path &) noexcept;
   };
 
   // MARK: - Blending

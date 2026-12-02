@@ -97,7 +97,7 @@ namespace krys::gfx
     }
   }
 
-  MaskLocation MaskAtlas::GetMask(const Path &path, const AffineTransform &transform, FillRule rule,
+  MaskLocation MaskAtlas::GetMask(const Path &path, const AffineTransform &transform, WindRule rule,
                                   const RectI &clip, float blur) noexcept
   {
     Collect();

@@ -78,7 +78,7 @@ namespace krys::gfx
 
     /// @brief Rasterises `path`, mapped into pixels by `transform`, within `clip`. Paths with non-finite
     /// points cover nothing.
-    KRYS_NODISCARD CoverageMask Rasterise(const Path &path, const AffineTransform &transform, FillRule rule,
+    KRYS_NODISCARD CoverageMask Rasterise(const Path &path, const AffineTransform &transform, WindRule rule,
                                           const RectI &clip) noexcept;
 
   private:

@@ -258,12 +258,12 @@ namespace krys::web
                            GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeThickness));
     }
 
-    KRYS_NODISCARD web::StrokeStyle GetStrokeStyle() const noexcept
+    KRYS_NODISCARD web::LineStyle GetStrokeStyle() const noexcept
     {
       return _state.GetStrokeStyle();
     }
 
-    void SetStrokeStyle(web::StrokeStyle style) noexcept
+    void SetStrokeStyle(web::LineStyle style) noexcept
     {
       _state.SetStrokeStyle(style);
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeStyle));
@@ -307,7 +307,7 @@ namespace krys::web
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::Style));
     }
 
-    KRYS_NODISCARD web::CompositeMode GetCompositeMode() const noexcept
+    KRYS_NODISCARD CompositeMode GetCompositeMode() const noexcept
     {
       return _state.GetCompositeMode();
     }
@@ -322,7 +322,7 @@ namespace krys::web
       return GetCompositeMode().BlendMode;
     }
 
-    void SetCompositeMode(web::CompositeMode compositeMode) noexcept
+    void SetCompositeMode(CompositeMode compositeMode) noexcept
     {
       _state.SetCompositeMode(compositeMode);
       DidUpdateSingleState(_state,
@@ -654,12 +654,12 @@ namespace krys::web
     KRYS_NODISCARD RectF ComputeUnderlineBoundsForText(const RectF &, bool printing) noexcept;
 
     void DrawLineForText(const RectF &, bool isPrinting, bool doubleUnderlines = false,
-                         web::StrokeStyle = web::StrokeStyle::SolidStroke) noexcept;
+                         web::LineStyle = web::LineStyle::SolidStroke) noexcept;
 
     // The `origin` defines the line origin point.
     // The `lineSegments` defines the start and end offset of each segment along the line.
     virtual void DrawLinesForText(const PointF &origin, float thickness, Span<const SegmentF> lineSegments,
-                                  bool isPrinting, bool doubleLines, web::StrokeStyle) noexcept = 0;
+                                  bool isPrinting, bool doubleLines, web::LineStyle) noexcept = 0;
 
     virtual void DrawDotsForDocumentMarker(const RectF &, DocumentMarkerLineStyle) noexcept = 0;
 
@@ -811,7 +811,7 @@ namespace krys::web
 
     KRYS_NODISCARD RectsAndStrokeColor
       ComputeRectsAndStrokeColorForLinesForText(const PointF &origin, float thickness, Span<const SegmentF>,
-                                                bool isPrinting, bool doubleLines, web::StrokeStyle) noexcept;
+                                                bool isPrinting, bool doubleLines, web::LineStyle) noexcept;
   };
 }
 

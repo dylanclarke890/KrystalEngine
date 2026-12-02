@@ -112,7 +112,7 @@ namespace krys::web::tests
     SECTION("A solid line is a rect, its top rounded down to the next device pixel")
     {
       auto result = context.ComputeRectsAndStrokeColorForLinesForText({0, 10.3f}, 1, segment, false, false,
-                                                                      StrokeStyle::SolidStroke);
+                                                                      LineStyle::SolidStroke);
       REQUIRE(result.Rects.size() == 1u);
       CHECK(result.Rects[0] == RectF(0, 11, 10, 1));
       CHECK(result.StrokeColor == Colour::black);
@@ -121,7 +121,7 @@ namespace krys::web::tests
     SECTION("A dashed line has dashes twice its thickness")
     {
       auto result = context.ComputeRectsAndStrokeColorForLinesForText({0, 10}, 1, segment, false, false,
-                                                                      StrokeStyle::DashedStroke);
+                                                                      LineStyle::DashedStroke);
       REQUIRE(result.Rects.size() == 3u);
       CHECK(result.Rects[0] == RectF(0, 10, 2, 1));
       CHECK(result.Rects[1] == RectF(4, 10, 2, 1));
@@ -131,7 +131,7 @@ namespace krys::web::tests
     SECTION("A double line has a second line a line's height below")
     {
       auto result = context.ComputeRectsAndStrokeColorForLinesForText({0, 10}, 2, segment, false, true,
-                                                                      StrokeStyle::SolidStroke);
+                                                                      LineStyle::SolidStroke);
       REQUIRE(result.Rects.size() == 2u);
       CHECK(result.Rects[1] == RectF(0, 14, 10, 2));
     }
@@ -140,7 +140,7 @@ namespace krys::web::tests
     {
       context.Scale(0.5f);
       auto result = context.ComputeRectsAndStrokeColorForLinesForText({0, 10}, 1, segment, false, false,
-                                                                      StrokeStyle::SolidStroke);
+                                                                      LineStyle::SolidStroke);
       CHECK(result.StrokeColor.AlphaAsFloat() == Catch::Approx(0.5f).margin(0.01f));
     }
   }
@@ -200,7 +200,7 @@ namespace krys::web::tests
     CHECK(ToText(CompositeOperator::DestinationOut) == u8"destination-out");
     CHECK(ToText(BlendMode::ColorDodge) == u8"color-dodge");
     CHECK(ToText(LineCap::Square) == u8"SQUARE");
-    CHECK(ToText(StrokeStyle::DashedStroke) == u8"dashed-stroke");
+    CHECK(ToText(LineStyle::DashedStroke) == u8"dashed-stroke");
     CHECK(ToText(Colour(Colour::red)) == u8"#FF0000");
     CHECK(ToText(GraphicsContextState::Change::DropShadow) == u8"drop-shadow");
   }

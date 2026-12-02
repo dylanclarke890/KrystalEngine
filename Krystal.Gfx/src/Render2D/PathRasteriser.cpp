@@ -13,7 +13,7 @@ namespace krys::gfx
     }
   }
 
-  CoverageMask PathRasteriser::Rasterise(const Path &path, const AffineTransform &transform, FillRule rule,
+  CoverageMask PathRasteriser::Rasterise(const Path &path, const AffineTransform &transform, WindRule rule,
                                          const RectI &clip) noexcept
   {
     _edges.clear();
@@ -94,7 +94,7 @@ namespace krys::gfx
         for (size_t i = 0u; i + 1u < _crossings.size(); ++i)
         {
           winding += _crossings[i].Winding;
-          const bool inside = rule == FillRule::NonZero ? winding != 0 : (winding & 1) != 0;
+          const bool inside = rule == WindRule::NonZero ? winding != 0 : (winding & 1) != 0;
           if (inside)
           {
             AccumulateSpan(_crossings[i].X, _crossings[i + 1u].X, weight, left, right);

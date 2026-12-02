@@ -45,4 +45,65 @@ namespace krys
     }
     return ts;
   }
+
+  TextStream &operator<<(TextStream &ts, CompositeOperator op) noexcept
+  {
+    switch (op)
+    {
+      case CompositeOperator::Clear:           ts << "clear"; break;
+      case CompositeOperator::Copy:            ts << "copy"; break;
+      case CompositeOperator::SourceOver:      ts << "source-over"; break;
+      case CompositeOperator::SourceIn:        ts << "source-in"; break;
+      case CompositeOperator::SourceOut:       ts << "source-out"; break;
+      case CompositeOperator::SourceAtop:      ts << "source-atop"; break;
+      case CompositeOperator::DestinationOver: ts << "destination-over"; break;
+      case CompositeOperator::DestinationIn:   ts << "destination-in"; break;
+      case CompositeOperator::DestinationOut:  ts << "destination-out"; break;
+      case CompositeOperator::DestinationAtop: ts << "destination-atop"; break;
+      case CompositeOperator::Xor:             ts << "xor"; break;
+      case CompositeOperator::PlusDarker:      ts << "darker"; break;
+      case CompositeOperator::PlusLighter:     ts << "lighter"; break;
+      case CompositeOperator::Difference:      ts << "difference"; break;
+    }
+    return ts;
+  }
+
+  TextStream &operator<<(TextStream &ts, CompositeMode compositeMode) noexcept
+  {
+    ts.DumpProperty(u8"composite-operation", compositeMode.Operation);
+    ts.DumpProperty(u8"blend-mode", compositeMode.BlendMode);
+    return ts;
+  }
+
+  TextStream &operator<<(TextStream &ts, WindRule rule) noexcept
+  {
+    switch (rule)
+    {
+      case WindRule::NonZero: ts << "NON-ZERO"; break;
+      case WindRule::EvenOdd: ts << "EVEN-ODD"; break;
+    }
+    return ts;
+  }
+
+  TextStream &operator<<(TextStream &ts, LineCap capStyle) noexcept
+  {
+    switch (capStyle)
+    {
+      case LineCap::Butt:   ts << "BUTT"; break;
+      case LineCap::Round:  ts << "ROUND"; break;
+      case LineCap::Square: ts << "SQUARE"; break;
+    }
+    return ts;
+  }
+
+  TextStream &operator<<(TextStream &ts, LineJoin joinStyle) noexcept
+  {
+    switch (joinStyle)
+    {
+      case LineJoin::Miter: ts << "MITER"; break;
+      case LineJoin::Round: ts << "ROUND"; break;
+      case LineJoin::Bevel: ts << "BEVEL"; break;
+    }
+    return ts;
+  }
 }

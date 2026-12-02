@@ -8,9 +8,9 @@
 #include "Krystal.Paint/Path.hpp"
 #include "Krystal.Paint/RoundedRect.hpp"
 #include "Krystal.Paint/StrokeStyle.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
-#include "Krystal.Web/Graphics/Paths/WindRule.hpp"
 
 namespace krys::web
 {
@@ -23,33 +23,6 @@ namespace krys::boo
   KRYS_NODISCARD constexpr Vec2f ToVec2f(const PointF &point) noexcept
   {
     return {point.X(), point.Y()};
-  }
-
-  KRYS_NODISCARD constexpr FillRule ToFillRule(web::WindRule rule) noexcept
-  {
-    return rule == web::WindRule::EvenOdd ? FillRule::EvenOdd : FillRule::NonZero;
-  }
-
-  KRYS_NODISCARD constexpr LineCap ToLineCap(web::LineCap cap) noexcept
-  {
-    switch (cap)
-    {
-      case web::LineCap::Butt:   return LineCap::Butt;
-      case web::LineCap::Round:  return LineCap::Round;
-      case web::LineCap::Square: return LineCap::Square;
-    }
-    return LineCap::Butt;
-  }
-
-  KRYS_NODISCARD constexpr LineJoin ToLineJoin(web::LineJoin join) noexcept
-  {
-    switch (join)
-    {
-      case web::LineJoin::Miter: return LineJoin::Miter;
-      case web::LineJoin::Round: return LineJoin::Round;
-      case web::LineJoin::Bevel: return LineJoin::Bevel;
-    }
-    return LineJoin::Miter;
   }
 
   /// @brief A colour as Render2D paints it: 8-bit sRGB with straight alpha, multiplied by @p alpha. Colours

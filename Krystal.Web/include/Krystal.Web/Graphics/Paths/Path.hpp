@@ -29,10 +29,10 @@
 
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/DataRef.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Graphics/Paths/PathElement.hpp"
 #include "Krystal.Web/Graphics/Paths/PathImpl.hpp"
 #include "Krystal.Web/Graphics/Paths/PathSegment.hpp"
-#include "Krystal.Web/Graphics/Paths/WindRule.hpp"
 #include <variant>
 
 namespace krys

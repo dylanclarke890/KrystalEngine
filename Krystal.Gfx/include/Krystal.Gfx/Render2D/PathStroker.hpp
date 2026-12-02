@@ -16,7 +16,7 @@ namespace krys::gfx
   ///
   /// The path is flattened into polylines, dashed if the style has dashes, and every piece of the stroke
   /// becomes a polygon of its own: a rect along each line, a join at each corner and a cap at each open end.
-  /// The polygons all wind the same way, so filling the outline under `FillRule::NonZero` merges them.
+  /// The polygons all wind the same way, so filling the outline under `WindRule::NonZero` merges them.
   ///
   /// The outline is in the path's coordinates, to fill with the same transform; the transform only sets
   /// how finely curves, joins and caps are flattened, so that they stay within the rasteriser's tolerance
@@ -52,7 +52,7 @@ namespace krys::gfx
 
     ~PathStroker() noexcept = default;
 
-    /// @brief The outline of `path` stroked with `style`, to fill under `FillRule::NonZero` with
+    /// @brief The outline of `path` stroked with `style`, to fill under `WindRule::NonZero` with
     /// `transform`. Empty when nothing would show.
     KRYS_NODISCARD Path Stroke(const Path &path, const StrokeStyle &style,
                                const AffineTransform &transform) noexcept;

@@ -34,13 +34,13 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/CompositeOperation.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
-#include "Krystal.Web/Graphics/Paths/WindRule.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/PositionTryOrder.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
@@ -212,7 +212,7 @@ namespace krys::web
       case CompositeOperator::SourceOver: return css::ValueId::Add;
       case CompositeOperator::SourceIn:   return css::ValueId::Intersect;
       case CompositeOperator::SourceOut:  return css::ValueId::Subtract;
-      case CompositeOperator::XOR:        return css::ValueId::Exclude;
+      case CompositeOperator::Xor:        return css::ValueId::Exclude;
       default:                            break;
     }
     krys_debug_assert_msg(false, "Unexpected value");
@@ -233,7 +233,7 @@ namespace krys::web
       case CompositeOperator::DestinationIn:   return css::ValueId::DestinationIn;
       case CompositeOperator::DestinationOut:  return css::ValueId::DestinationOut;
       case CompositeOperator::DestinationAtop: return css::ValueId::DestinationAtop;
-      case CompositeOperator::XOR:             return css::ValueId::Xor;
+      case CompositeOperator::Xor:             return css::ValueId::Xor;
       case CompositeOperator::PlusDarker:      return css::ValueId::PlusDarker;
       case CompositeOperator::PlusLighter:     return css::ValueId::PlusLighter;
       case CompositeOperator::Difference:      break;
@@ -261,7 +261,7 @@ namespace krys::web
       case css::ValueId::DestinationOut:  return CompositeOperator::DestinationOut;
       case css::ValueId::DestinationAtop: return CompositeOperator::DestinationAtop;
       case css::ValueId::Xor:
-      case css::ValueId::Exclude:         return CompositeOperator::XOR;
+      case css::ValueId::Exclude:         return CompositeOperator::Xor;
       case css::ValueId::PlusDarker:      return CompositeOperator::PlusDarker;
       case css::ValueId::PlusLighter:     return CompositeOperator::PlusLighter;
       default:                            break;

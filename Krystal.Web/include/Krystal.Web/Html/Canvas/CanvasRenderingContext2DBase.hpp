@@ -188,8 +188,8 @@ namespace krys::web::html
       CanvasStyle StrokeStyle;
       CanvasStyle FillStyle;
       double LineWidth {1};
-      web::LineCap LineCap {web::LineCap::Butt};
-      web::LineJoin LineJoin {web::LineJoin::Miter};
+      LineCap LineCap {LineCap::Butt};
+      LineJoin LineJoin {LineJoin::Miter};
       double MiterLimit {10};
       SizeF ShadowOffset;
       float ShadowBlur {0};

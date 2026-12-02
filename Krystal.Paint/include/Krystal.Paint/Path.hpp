@@ -7,18 +7,10 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Vector.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 
 namespace krys
 {
-  /// @brief Which points a path fills when its contours overlap or nest.
-  enum class FillRule : uint8
-  {
-    /// @brief Inside wherever the contours wind around the point a non-zero number of times.
-    NonZero,
-    /// @brief Inside wherever a ray from the point crosses the contours an odd number of times.
-    EvenOdd,
-  };
-
   enum class PathVerb : uint8
   {
     /// @brief Starts a contour at one point.

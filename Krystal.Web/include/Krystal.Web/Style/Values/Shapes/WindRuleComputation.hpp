@@ -24,16 +24,16 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Paths/WindRule.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::style
 {
-  // All types that want to expose a generated web::WindRule must specialize WindRuleComputation the following
+  // All types that want to expose a generated WindRule must specialize WindRuleComputation the following
   // member function:
   //
   //    template<> struct krys::web::style::WindRuleComputation<StyleType> {
-  //        web::WindRule operator()(const StyleType&);
+  //        WindRule operator()(const StyleType&);
   //    };
 
   template <typename StyleType>
@@ -42,7 +42,7 @@ namespace krys::web::style
   struct WindRuleComputationInvoker
   {
     template <typename StyleType>
-    KRYS_NODISCARD web::WindRule operator()(const StyleType &value) const noexcept
+    KRYS_NODISCARD WindRule operator()(const StyleType &value) const noexcept
     {
       return WindRuleComputation<StyleType> {}(value);
     }
@@ -54,7 +54,7 @@ namespace krys::web::style
   template <css::ValueId Name, typename StyleType>
   struct WindRuleComputation<css::FunctionNotation<Name, StyleType>>
   {
-    KRYS_NODISCARD web::WindRule operator()(const css::FunctionNotation<Name, StyleType> &value) noexcept
+    KRYS_NODISCARD WindRule operator()(const css::FunctionNotation<Name, StyleType> &value) noexcept
     {
       return krys::web::style::ComputeWindRule(value.Parameters);
     }

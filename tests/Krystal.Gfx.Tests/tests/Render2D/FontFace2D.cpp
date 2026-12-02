@@ -238,7 +238,7 @@ namespace krys::gfx::tests
     REQUIRE(bitmap.has_value());
     PathRasteriser rasteriser;
     const auto mask =
-      rasteriser.Rasterise(path, AffineTransform(), FillRule::NonZero, {-100, -100, 200u, 200u});
+      rasteriser.Rasterise(path, AffineTransform(), WindRule::NonZero, {-100, -100, 200u, 200u});
     double area = 0.0;
     for (const auto value : mask.Coverage)
     {

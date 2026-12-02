@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Paths/WindRule.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/SVGRenderStyleDefs.hpp"
 #include "Krystal.Web/Style/Values/SVG/SVGGlyphOrientationHorizontal.hpp"

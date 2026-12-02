@@ -656,10 +656,10 @@ namespace krys::gfx::tests
     UseTarget(8u, 8u);
     const auto triangle = Triangle(0.f);
     Draw([&](Renderer2D &renderer)
-         { renderer.FillPath(triangle, FillRule::NonZero, SRGBA<uint8> {255, 0, 0}); });
+         { renderer.FillPath(triangle, WindRule::NonZero, SRGBA<uint8> {255, 0, 0}); });
 
     PathRasteriser rasteriser;
-    const auto expected = rasteriser.Rasterise(triangle, {}, FillRule::NonZero, {0, 0, 8u, 8u});
+    const auto expected = rasteriser.Rasterise(triangle, {}, WindRule::NonZero, {0, 0, 8u, 8u});
     auto pixels = Read();
     for (int32 y = 0; y < 8; ++y)
     {
@@ -682,7 +682,7 @@ namespace krys::gfx::tests
       nested.AddRect({0.f, 0.f, 8.f, 8.f});
       nested.AddRect({2.f, 2.f, 4.f, 4.f});
       Draw([&](Renderer2D &renderer)
-           { renderer.FillPath(nested, FillRule::EvenOdd, SRGBA<uint8> {255, 0, 0}); });
+           { renderer.FillPath(nested, WindRule::EvenOdd, SRGBA<uint8> {255, 0, 0}); });
 
       auto pixels = Read();
       CHECK(At(pixels, 0u, 0u) == Red);
@@ -699,10 +699,10 @@ namespace krys::gfx::tests
           renderer.Save();
           renderer.Translate(2.f, 1.f);
           renderer.Scale(2.f, 2.f);
-          renderer.FillPath(square, FillRule::NonZero, SRGBA<uint8> {255, 0, 0});
+          renderer.FillPath(square, WindRule::NonZero, SRGBA<uint8> {255, 0, 0});
           renderer.Restore();
           renderer.Translate(0.5f, 6.f);
-          renderer.FillPath(square, FillRule::NonZero, SRGBA<uint8> {255, 0, 0});
+          renderer.FillPath(square, WindRule::NonZero, SRGBA<uint8> {255, 0, 0});
         });
 
       auto pixels = Read();
@@ -723,7 +723,7 @@ namespace krys::gfx::tests
           renderer.FillRect({0.f, 0.f, 8.f, 8.f}, SRGBA<uint8> {0, 0, 255});
           renderer.Save();
           renderer.ClipRect({0.f, 0.f, 2.f, 8.f});
-          renderer.FillPath(square, FillRule::NonZero, SRGBA<uint8> {255, 0, 0});
+          renderer.FillPath(square, WindRule::NonZero, SRGBA<uint8> {255, 0, 0});
           renderer.Restore();
           renderer.FillRect({0.f, 0.f, 1.f, 1.f}, SRGBA<uint8> {0, 255, 0});
         });
@@ -745,9 +745,9 @@ namespace krys::gfx::tests
     Draw(
       [&](Renderer2D &renderer)
       {
-        renderer.FillPath(triangle, FillRule::NonZero, red);
+        renderer.FillPath(triangle, WindRule::NonZero, red);
         renderer.Translate(8.f, 0.f);
-        renderer.FillPath(triangle, FillRule::NonZero, red);
+        renderer.FillPath(triangle, WindRule::NonZero, red);
       });
     CHECK(_renderer->GetStats().MasksRasterised == 1u);
     CHECK(_renderer->GetStats().MaskCacheHits == 1u);
@@ -756,7 +756,7 @@ namespace krys::gfx::tests
     CHECK(At(pixels, 9u, 1u) == Red);
 
     // Masks outlive the frame.
-    Draw([&](Renderer2D &renderer) { renderer.FillPath(triangle, FillRule::NonZero, red); });
+    Draw([&](Renderer2D &renderer) { renderer.FillPath(triangle, WindRule::NonZero, red); });
     CHECK(_renderer->GetStats().MasksRasterised == 0u);
     CHECK(_renderer->GetStats().MaskCacheHits == 1u);
 
@@ -764,10 +764,10 @@ namespace krys::gfx::tests
     Draw(
       [&](Renderer2D &renderer)
       {
-        renderer.FillPath(triangle, FillRule::EvenOdd, red);
-        renderer.FillPath(Triangle(0.f, 7.f), FillRule::NonZero, red);
+        renderer.FillPath(triangle, WindRule::EvenOdd, red);
+        renderer.FillPath(Triangle(0.f, 7.f), WindRule::NonZero, red);
         renderer.Translate(0.5f, 0.f);
-        renderer.FillPath(triangle, FillRule::NonZero, red);
+        renderer.FillPath(triangle, WindRule::NonZero, red);
       });
     CHECK(_renderer->GetStats().MasksRasterised == 3u);
     CHECK(_renderer->GetStats().MaskCacheHits == 0u);
@@ -787,7 +787,7 @@ namespace krys::gfx::tests
         {
           for (int i = 0; i < 6; ++i)
           {
-            renderer.FillPath(Triangle(static_cast<float>(i) * 8.f), FillRule::NonZero, red);
+            renderer.FillPath(Triangle(static_cast<float>(i) * 8.f), WindRule::NonZero, red);
           }
         });
       CHECK(_renderer->GetStats().MasksRasterised == 6u);
@@ -805,19 +805,19 @@ namespace krys::gfx::tests
         {
           for (int i = 0; i < 4; ++i)
           {
-            renderer.FillPath(Triangle(static_cast<float>(i) * 8.f), FillRule::NonZero, red);
+            renderer.FillPath(Triangle(static_cast<float>(i) * 8.f), WindRule::NonZero, red);
           }
         });
       // The fifth triangle clears the page, so the first has to be rasterised again.
-      Draw([&](Renderer2D &renderer) { renderer.FillPath(Triangle(32.f), FillRule::NonZero, red); });
-      Draw([&](Renderer2D &renderer) { renderer.FillPath(Triangle(0.f), FillRule::NonZero, red); });
+      Draw([&](Renderer2D &renderer) { renderer.FillPath(Triangle(32.f), WindRule::NonZero, red); });
+      Draw([&](Renderer2D &renderer) { renderer.FillPath(Triangle(0.f), WindRule::NonZero, red); });
       CHECK(_renderer->GetStats().MasksRasterised == 1u);
       CHECK(At(Read(), 1u, 1u) == Red);
     }
 
     SECTION("Masks larger than a page entry get textures of their own")
     {
-      Draw([&](Renderer2D &renderer) { renderer.FillPath(Triangle(0.f, 16.f), FillRule::NonZero, red); });
+      Draw([&](Renderer2D &renderer) { renderer.FillPath(Triangle(0.f, 16.f), WindRule::NonZero, red); });
       auto pixels = Read();
       CHECK(At(pixels, 1u, 1u) == Red);
       CHECK(At(pixels, 1u, 13u) == Red);
@@ -1164,7 +1164,7 @@ namespace krys::gfx::tests
         renderer.ClipOutRect({0.f, 0.f, 8.f, 4.f});
         Path square;
         square.AddRect({0.f, 0.f, 4.f, 8.f});
-        renderer.FillPath(square, FillRule::NonZero, red);
+        renderer.FillPath(square, WindRule::NonZero, red);
         renderer.StrokeLine({4.f, 0.f}, {4.f, 8.f}, {.Width = 2.f}, red);
       });
 
@@ -1219,8 +1219,8 @@ namespace krys::gfx::tests
     right.LineTo({8.f, 8.f});
     right.LineTo({0.f, 0.f});
     right.Close();
-    const auto leftCoverage = rasteriser.Rasterise(left, {}, FillRule::NonZero, target);
-    const auto rightCoverage = rasteriser.Rasterise(right, {}, FillRule::NonZero, target);
+    const auto leftCoverage = rasteriser.Rasterise(left, {}, WindRule::NonZero, target);
+    const auto rightCoverage = rasteriser.Rasterise(right, {}, WindRule::NonZero, target);
     auto coverage = [](const CoverageMask &mask, int32 x, int32 y) -> int
     {
       const auto &bounds = mask.Bounds;
@@ -1251,7 +1251,7 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.ClipPath(left, FillRule::NonZero);
+          renderer.ClipPath(left, WindRule::NonZero);
           renderer.FillRect({0.f, 0.f, 8.f, 8.f}, red);
         });
       checkPixels([&](int32 x, int32 y) { return coverage(leftCoverage, x, y); }, 1);
@@ -1262,7 +1262,7 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.ClipOutPath(left, FillRule::NonZero);
+          renderer.ClipOutPath(left, WindRule::NonZero);
           renderer.FillRect({0.f, 0.f, 8.f, 8.f}, red);
         });
       checkPixels([&](int32 x, int32 y) { return 255 - coverage(leftCoverage, x, y); }, 1);
@@ -1273,8 +1273,8 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.ClipPath(left, FillRule::NonZero);
-          renderer.ClipPath(right, FillRule::NonZero);
+          renderer.ClipPath(left, WindRule::NonZero);
+          renderer.ClipPath(right, WindRule::NonZero);
           renderer.FillRect({0.f, 0.f, 8.f, 8.f}, red);
         });
       checkPixels([&](int32 x, int32 y)
@@ -1283,8 +1283,8 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.ClipPath(left, FillRule::NonZero);
-          renderer.ClipOutPath(right, FillRule::NonZero);
+          renderer.ClipPath(left, WindRule::NonZero);
+          renderer.ClipOutPath(right, WindRule::NonZero);
           renderer.FillRect({0.f, 0.f, 8.f, 8.f}, red);
         });
       checkPixels([&](int32 x, int32 y)
@@ -1308,7 +1308,7 @@ namespace krys::gfx::tests
         {
           renderer.ClipRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii::Uniform(4.f)});
           renderer.Scale(2.f, 2.f);
-          renderer.ClipPath(ring, FillRule::EvenOdd);
+          renderer.ClipPath(ring, WindRule::EvenOdd);
           renderer.FillRect({0.f, 0.f, 4.f, 4.f}, red);
         });
 
@@ -1326,7 +1326,7 @@ namespace krys::gfx::tests
         [&](Renderer2D &renderer)
         {
           renderer.Save();
-          renderer.ClipPath(Triangle(0.f), FillRule::NonZero);
+          renderer.ClipPath(Triangle(0.f), WindRule::NonZero);
           renderer.Restore();
           renderer.FillRect({0.f, 0.f, 8.f, 8.f}, red);
         });
@@ -1344,7 +1344,7 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.ClipPath(line, FillRule::NonZero);
+          renderer.ClipPath(line, WindRule::NonZero);
           renderer.FillRect({0.f, 0.f, 8.f, 8.f}, red);
         });
       for (const auto &pixel : Read())
@@ -1355,8 +1355,8 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.ClipOutPath(Path {}, FillRule::NonZero);
-          renderer.ClipOutPath(line, FillRule::NonZero);
+          renderer.ClipOutPath(Path {}, WindRule::NonZero);
+          renderer.ClipOutPath(line, WindRule::NonZero);
           renderer.FillRect({0.f, 0.f, 8.f, 8.f}, red);
         });
       for (const auto &pixel : Read())
@@ -2264,7 +2264,7 @@ namespace krys::gfx::tests
     {
       Path path;
       path.AddRect({0.f, 0.f, 16.f, 2.f});
-      Draw([&](Renderer2D &renderer) { renderer.FillPath(path, FillRule::NonZero, gradient); });
+      Draw([&](Renderer2D &renderer) { renderer.FillPath(path, WindRule::NonZero, gradient); });
       CHECK(GreyMismatches(Read(), _width, GradientSpreadMethod::Pad, alongX) == 0u);
     }
 
@@ -2658,7 +2658,7 @@ namespace krys::gfx::tests
         [&](Renderer2D &renderer)
         {
           ShadowOnly(renderer, blur,
-                     [&](Renderer2D &r) { r.FillPath(path, FillRule::NonZero, SRGBA<uint8> {255, 0, 0}); });
+                     [&](Renderer2D &r) { r.FillPath(path, WindRule::NonZero, SRGBA<uint8> {255, 0, 0}); });
         });
       const double sigma = blur / 2.0;
       CHECK(AlphaMismatches(Read(), _width, 2, [&](double x, double y)
@@ -2817,7 +2817,7 @@ namespace krys::gfx::tests
         .Texture = image, .TileSize = {2.f, 2.f}, .Filter = SamplerFilter::Nearest, .Opacity = 0.5f};
       Path path;
       path.AddRect({0.f, 0.f, 4.f, 4.f});
-      Draw([&](Renderer2D &renderer) { renderer.FillPath(path, FillRule::NonZero, pattern); });
+      Draw([&](Renderer2D &renderer) { renderer.FillPath(path, WindRule::NonZero, pattern); });
       auto pixels = Read();
       CHECK(Near(At(pixels, 0u, 0u), {128, 0, 0, 128}));
       CHECK(Near(At(pixels, 3u, 3u), {128, 128, 128, 128}));

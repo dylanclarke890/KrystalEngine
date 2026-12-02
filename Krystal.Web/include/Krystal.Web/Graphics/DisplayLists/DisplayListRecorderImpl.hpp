@@ -105,7 +105,7 @@ namespace krys::web::display_list
     void DrawLine(const PointF &point1, const PointF &point2) noexcept final;
 
     void DrawLinesForText(const PointF &, float thickness, Span<const SegmentF>, bool isPrinting,
-                          bool doubleLines, web::StrokeStyle) noexcept final;
+                          bool doubleLines, web::LineStyle) noexcept final;
 
     void DrawDotsForDocumentMarker(const RectF &, DocumentMarkerLineStyle) noexcept final;
 

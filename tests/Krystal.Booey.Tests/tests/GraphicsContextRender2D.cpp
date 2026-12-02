@@ -166,7 +166,7 @@ namespace krys::boo::tests
           renderer.FillRoundedRect(*ToCircularRoundedRect(circular), SRGBA<uint8> {0, 255, 0, 255});
           Path path;
           AddRoundedRect(path, elliptical);
-          renderer.FillPath(path, FillRule::NonZero, SRGBA<uint8> {0, 255, 0, 255});
+          renderer.FillPath(path, WindRule::NonZero, SRGBA<uint8> {0, 255, 0, 255});
         });
       CHECK(replayed == direct);
     }
@@ -181,13 +181,13 @@ namespace krys::boo::tests
       auto replayed = Replayed(
         [&](web::GraphicsContext &context)
         {
-          context.SetFillRule(web::WindRule::EvenOdd);
+          context.SetFillRule(WindRule::EvenOdd);
           context.SetFillGradient(Ref<web::Gradient>(gradient));
           context.FillPath(Star());
         });
       const auto gradient2D = ToGradient(*gradient);
       auto direct = Draw([&](gfx::Renderer2D &renderer)
-                         { renderer.FillPath(ToPath(Star()), FillRule::EvenOdd, gradient2D); });
+                         { renderer.FillPath(ToPath(Star()), WindRule::EvenOdd, gradient2D); });
       CHECK(Painted(direct));
       CHECK(replayed == direct);
     }
@@ -214,8 +214,8 @@ namespace krys::boo::tests
       {
         context.SetStrokeColor(Colour::red);
         context.SetStrokeThickness(3);
-        context.SetLineCap(web::LineCap::Round);
-        context.SetLineJoin(web::LineJoin::Bevel);
+        context.SetLineCap(LineCap::Round);
+        context.SetLineJoin(LineJoin::Bevel);
         // An odd dash array repeats.
         context.SetLineDash({6, 3, 2}, 1);
         context.StrokePath(Star());
@@ -330,7 +330,7 @@ namespace krys::boo::tests
           context.FillRect({10, 10, 30, 30}, Colour::blue);
           context.FillRect({20, 20, 30, 30}, Colour::blue);
           context.EndTransparencyLayer();
-          context.BeginTransparencyLayer(web::CompositeOperator::SourceOver, BlendMode::Multiply);
+          context.BeginTransparencyLayer(CompositeOperator::SourceOver, BlendMode::Multiply);
           context.FillRect({40, 5, 30, 30}, Colour::magenta);
           context.EndTransparencyLayer();
         });
@@ -356,11 +356,11 @@ namespace krys::boo::tests
         [](web::GraphicsContext &context)
         {
           context.FillRect({0, 0, 60, 40}, Colour::yellow);
-          context.SetCompositeOperation(web::CompositeOperator::DestinationOut);
+          context.SetCompositeOperation(CompositeOperator::DestinationOut);
           context.FillRect({10, 10, 10, 10}, Colour::blue);
-          context.SetCompositeOperation(web::CompositeOperator::DestinationIn);
+          context.SetCompositeOperation(CompositeOperator::DestinationIn);
           context.BeginTransparencyLayer(1.f);
-          context.SetCompositeOperation(web::CompositeOperator::SourceOver);
+          context.SetCompositeOperation(CompositeOperator::SourceOver);
           context.FillRect({5, 5, 40, 20}, Colour::black);
           context.EndTransparencyLayer();
         });
@@ -443,7 +443,7 @@ namespace krys::boo::tests
         {
           context.SetStrokeColor(Colour::red);
           const SegmentF segments[] {{0, 30}};
-          context.DrawLinesForText({5, 10}, 2, segments, false, true, web::StrokeStyle::SolidStroke);
+          context.DrawLinesForText({5, 10}, 2, segments, false, true, web::LineStyle::SolidStroke);
         });
       auto direct = Draw(
         [](gfx::Renderer2D &renderer)
@@ -462,7 +462,7 @@ namespace krys::boo::tests
         {
           context.SetStrokeColor(Colour::black);
           context.SetStrokeThickness(4);
-          context.SetStrokeStyle(web::StrokeStyle::DottedStroke);
+          context.SetStrokeStyle(web::LineStyle::DottedStroke);
           context.DrawLine({0, 8}, {80, 12});
         });
       auto painted = [&](uint32 x, uint32 y)
@@ -547,7 +547,7 @@ namespace krys::boo::tests
         ring.AddRoundedRect(RectF {10, 10, 30, 20}, SizeF(2, 2));
         const auto path = ToPath(ring);
         renderer.BeginLayer(0.8f);
-        renderer.ClipOutPath(path, FillRule::NonZero);
+        renderer.ClipOutPath(path, WindRule::NonZero);
         renderer.StrokePath(path, {.Width = 4, .Cap = LineCap::Round, .Join = LineJoin::Round},
                             SRGBA<uint8> {131, 56, 236, 255});
         renderer.EndLayer();

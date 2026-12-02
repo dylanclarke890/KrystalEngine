@@ -37,7 +37,7 @@ namespace krys::gfx::tests
       return path;
     }
 
-    KRYS_NODISCARD CoverageMask Rasterise(const Path &path, FillRule rule = FillRule::NonZero,
+    KRYS_NODISCARD CoverageMask Rasterise(const Path &path, WindRule rule = WindRule::NonZero,
                                           const AffineTransform &transform = {},
                                           const RectI &clip = Everywhere)
     {
@@ -90,9 +90,9 @@ namespace krys::gfx::tests
     Path nested;
     nested.AddRect({0.f, 0.f, 4.f, 4.f});
     nested.AddRect({1.f, 1.f, 2.f, 2.f});
-    CHECK(Rasterise(nested, FillRule::NonZero).At(2, 2) == 255u);
-    CHECK(Rasterise(nested, FillRule::EvenOdd).At(2, 2) == 0u);
-    CHECK(Rasterise(nested, FillRule::EvenOdd).At(0, 0) == 255u);
+    CHECK(Rasterise(nested, WindRule::NonZero).At(2, 2) == 255u);
+    CHECK(Rasterise(nested, WindRule::EvenOdd).At(2, 2) == 0u);
+    CHECK(Rasterise(nested, WindRule::EvenOdd).At(0, 0) == 255u);
 
     // The inner square wound the other way cancels the outer one under both rules.
     Path reversed;
@@ -102,8 +102,8 @@ namespace krys::gfx::tests
     reversed.LineTo({3.f, 3.f});
     reversed.LineTo({3.f, 1.f});
     reversed.Close();
-    CHECK(Rasterise(reversed, FillRule::NonZero).At(2, 2) == 0u);
-    CHECK(Rasterise(reversed, FillRule::NonZero).At(0, 0) == 255u);
+    CHECK(Rasterise(reversed, WindRule::NonZero).At(2, 2) == 0u);
+    CHECK(Rasterise(reversed, WindRule::NonZero).At(0, 0) == 255u);
   }
 
   TEST_CASE("PathRasteriser: flattens curves", "[Gfx][Render2D]")
@@ -159,7 +159,7 @@ namespace krys::gfx::tests
 
   TEST_CASE("PathRasteriser: maps the path into pixels and clips it", "[Gfx][Render2D]")
   {
-    auto transformed = Rasterise(Rect(0.f, 0.f, 1.f, 1.f), FillRule::NonZero,
+    auto transformed = Rasterise(Rect(0.f, 0.f, 1.f, 1.f), WindRule::NonZero,
                                  AffineTransform::CreateTranslation(SizeF(1.f, 1.f))
                                    * AffineTransform::CreateScale(SizeF(3.f, 2.f)));
     CHECK(transformed.Bounds == RectI {1, 1, 3u, 2u});
@@ -167,11 +167,11 @@ namespace krys::gfx::tests
 
     // Edges outside the clip still decide what's inside it.
     constexpr RectI clip {2, 2, 3u, 3u};
-    auto clipped = Rasterise(Rect(0.f, 0.f, 8.f, 8.f), FillRule::NonZero, {}, clip);
+    auto clipped = Rasterise(Rect(0.f, 0.f, 8.f, 8.f), WindRule::NonZero, {}, clip);
     CHECK(clipped.Bounds == clip);
     CHECK(Area(clipped) == 9.f);
 
-    CHECK(Rasterise(Rect(0.f, 0.f, 8.f, 8.f), FillRule::NonZero, {}, {20, 0, 4u, 4u}).Bounds.IsEmpty());
+    CHECK(Rasterise(Rect(0.f, 0.f, 8.f, 8.f), WindRule::NonZero, {}, {20, 0, 4u, 4u}).Bounds.IsEmpty());
   }
 
   TEST_CASE("PathRasteriser: covers nothing for empty and invalid paths", "[Gfx][Render2D]")

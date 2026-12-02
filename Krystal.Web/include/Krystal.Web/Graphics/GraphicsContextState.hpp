@@ -26,9 +26,9 @@
 #pragma once
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Graphics/GraphicsStyle.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
-#include "Krystal.Web/Graphics/Paths/WindRule.hpp"
 #include "Krystal.Web/Graphics/SourceBrush.hpp"
 
 namespace krys
@@ -107,9 +107,9 @@ namespace krys::web
     ChangeFlags _changeFlags;
     float _strokeThickness {0};
     WindRule _fillRule {WindRule::NonZero};
-    web::StrokeStyle _strokeStyle {web::StrokeStyle::SolidStroke};
+    web::LineStyle _strokeStyle {web::LineStyle::SolidStroke};
 
-    web::CompositeMode _compositeMode {CompositeOperator::SourceOver, BlendMode::Normal};
+    CompositeMode _compositeMode {CompositeOperator::SourceOver, BlendMode::Normal};
     Maybe<GraphicsDropShadow> _dropShadow;
     Maybe<GraphicsStyle> _style;
 
@@ -227,22 +227,22 @@ namespace krys::web
       SetProperty(Change::StrokeThickness, &GraphicsContextState::_strokeThickness, strokeThickness);
     }
 
-    KRYS_NODISCARD web::StrokeStyle GetStrokeStyle() const noexcept
+    KRYS_NODISCARD web::LineStyle GetStrokeStyle() const noexcept
     {
       return _strokeStyle;
     }
 
-    void SetStrokeStyle(web::StrokeStyle strokeStyle) noexcept
+    void SetStrokeStyle(web::LineStyle strokeStyle) noexcept
     {
       SetProperty(Change::StrokeStyle, &GraphicsContextState::_strokeStyle, strokeStyle);
     }
 
-    KRYS_NODISCARD const web::CompositeMode &GetCompositeMode() const noexcept
+    KRYS_NODISCARD const CompositeMode &GetCompositeMode() const noexcept
     {
       return _compositeMode;
     }
 
-    void SetCompositeMode(web::CompositeMode compositeMode) noexcept
+    void SetCompositeMode(CompositeMode compositeMode) noexcept
     {
       SetProperty(Change::CompositeMode, &GraphicsContextState::_compositeMode, compositeMode);
     }

@@ -494,12 +494,12 @@ namespace krys::web::display_list
   {
   private:
     web::Path _path;
-    web::WindRule _windRule;
+    WindRule _windRule;
 
   public:
     constexpr static std::string_view Name = "clip-path";
 
-    ClipPath(web::Path path, web::WindRule windRule) noexcept : _path(krys::move(path)), _windRule(windRule)
+    ClipPath(web::Path path, WindRule windRule) noexcept : _path(krys::move(path)), _windRule(windRule)
     {
     }
 
@@ -508,7 +508,7 @@ namespace krys::web::display_list
       return _path;
     }
 
-    KRYS_NODISCARD web::WindRule GetWindRule() const noexcept
+    KRYS_NODISCARD WindRule GetWindRule() const noexcept
     {
       return _windRule;
     }
@@ -988,17 +988,17 @@ namespace krys::web::display_list
   class BeginTransparencyLayerWithCompositeMode
   {
   private:
-    web::CompositeMode _compositeMode;
+    CompositeMode _compositeMode;
 
   public:
     constexpr static std::string_view Name = "begin-transparency-layer-with-composite-mode";
 
-    explicit BeginTransparencyLayerWithCompositeMode(web::CompositeMode compositeMode) noexcept
+    explicit BeginTransparencyLayerWithCompositeMode(CompositeMode compositeMode) noexcept
         : _compositeMode(compositeMode)
     {
     }
 
-    KRYS_NODISCARD web::CompositeMode GetCompositeMode() const noexcept
+    KRYS_NODISCARD CompositeMode GetCompositeMode() const noexcept
     {
       return _compositeMode;
     }
@@ -1084,13 +1084,13 @@ namespace krys::web::display_list
     float _thickness;
     bool _printing;
     bool _doubleLines;
-    web::StrokeStyle _style;
+    web::LineStyle _style;
 
   public:
     constexpr static std::string_view Name = "draw-lines-for-text";
 
     DrawLinesForText(const PointF &, Span<const SegmentF> lineSegments, float thickness, bool printing,
-                     bool doubleLines, web::StrokeStyle) noexcept;
+                     bool doubleLines, web::LineStyle) noexcept;
 
     KRYS_NODISCARD PointF Point() const noexcept
     {
@@ -1117,7 +1117,7 @@ namespace krys::web::display_list
       return _doubleLines;
     }
 
-    KRYS_NODISCARD web::StrokeStyle Style() const noexcept
+    KRYS_NODISCARD web::LineStyle Style() const noexcept
     {
       return _style;
     }

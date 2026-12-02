@@ -72,7 +72,7 @@ namespace krys::web::style
 
   // MARK: - Wind Rule
 
-  web::WindRule WindRuleComputation<Polygon>::operator()(const Polygon &value) noexcept
+  WindRule WindRuleComputation<Polygon>::operator()(const Polygon &value) noexcept
   {
     return (!value.FillRule || std::holds_alternative<css::keywords::Nonzero>(*value.FillRule))
              ? WindRule::NonZero

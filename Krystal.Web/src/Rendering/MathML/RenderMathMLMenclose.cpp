@@ -259,7 +259,7 @@ namespace krys::web
     GraphicsContextStateSaver stateSaver(paintInfo.Context());
 
     paintInfo.Context().SetStrokeThickness(thickness);
-    paintInfo.Context().SetStrokeStyle(StrokeStyle::SolidStroke);
+    paintInfo.Context().SetStrokeStyle(LineStyle::SolidStroke);
     paintInfo.Context().SetStrokeColor(Style().ColorResolvingCurrentColor(css::PropertyId::Color));
     paintInfo.Context().SetFillColor(Colour::transparentBlack);
     paintInfo.ApplyTransform(AffineTransform().Translate(PointF(paintOffset + Location())));

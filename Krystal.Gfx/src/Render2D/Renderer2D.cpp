@@ -1222,17 +1222,17 @@ void main()
     AddClip(rect, true);
   }
 
-  void Renderer2D::ClipPath(const Path &path, FillRule rule) noexcept
+  void Renderer2D::ClipPath(const Path &path, WindRule rule) noexcept
   {
     AddPathClip(path, rule, false);
   }
 
-  void Renderer2D::ClipOutPath(const Path &path, FillRule rule) noexcept
+  void Renderer2D::ClipOutPath(const Path &path, WindRule rule) noexcept
   {
     AddPathClip(path, rule, true);
   }
 
-  void Renderer2D::AddPathClip(const Path &path, FillRule rule, bool out) noexcept
+  void Renderer2D::AddPathClip(const Path &path, WindRule rule, bool out) noexcept
   {
     // Clipping to nothing leaves nothing; clipping nothing out changes nothing.
     if (path.IsEmpty() || _state.Clip.IsEmpty() || !_state.Transform.Inverse())
@@ -1415,7 +1415,7 @@ void main()
     const auto outline = _stroker.Stroke(path, style, _state.Transform);
     if (!outline.IsEmpty())
     {
-      FillPath(outline, FillRule::NonZero, paint);
+      FillPath(outline, WindRule::NonZero, paint);
     }
   }
 
@@ -1572,7 +1572,7 @@ void main()
                 options.Filter == SamplerFilter::Nearest ? _nearestSampler : _linearSampler);
   }
 
-  void Renderer2D::FillPath(const Path &path, FillRule rule, const Paint2D &paint) noexcept
+  void Renderer2D::FillPath(const Path &path, WindRule rule, const Paint2D &paint) noexcept
   {
     krys_debug_assert_msg(_commands != nullptr, "FillPath outside Begin and End.");
     if (IsInvisible(paint) || path.IsEmpty() || _state.Clip.IsEmpty())
@@ -1589,7 +1589,7 @@ void main()
     FillPathMask(path, _state.Transform, rule, *resolved);
   }
 
-  void Renderer2D::FillPathMask(const Path &path, const AffineTransform &geometry, FillRule rule,
+  void Renderer2D::FillPathMask(const Path &path, const AffineTransform &geometry, WindRule rule,
                                 const ResolvedPaint &paint) noexcept
   {
     // The shadow's mask is the path's, moved and blurred in target pixels. It can show where the path
@@ -1666,7 +1666,7 @@ void main()
       {
         const auto at = pen(i);
         FillPathMask(path, transform * AffineTransform::CreateTranslation(SizeF(at.x, at.y)),
-                     FillRule::NonZero, *resolved);
+                     WindRule::NonZero, *resolved);
       }
     };
 
@@ -1725,7 +1725,7 @@ void main()
           {
             AddMask(_masks.GetMask(
                       path, shadow->Transform * AffineTransform::CreateTranslation(SizeF(from.x, from.y)),
-                      FillRule::NonZero, _state.Clip, shadow->PixelSigma),
+                      WindRule::NonZero, _state.Clip, shadow->PixelSigma),
                     shadow->Colour, NoGradient);
           }
         }
@@ -1742,7 +1742,7 @@ void main()
         if (!path.IsEmpty())
         {
           AddMask(_masks.GetMask(path, transform * AffineTransform::CreateTranslation(SizeF(at.x, at.y)),
-                                 FillRule::NonZero, _state.Clip),
+                                 WindRule::NonZero, _state.Clip),
                   resolved->Colour, resolved->Gradient, resolved->Pattern);
         }
       }
@@ -2154,13 +2154,24 @@ void main()
     return mode != BlendMode::Normal && mode != BlendMode::PlusLighter && mode != BlendMode::PlusDarker;
   }
 
-  CompositeOperator Renderer2D::PipelineOperator(const Batch &batch) noexcept
+  CompositeOperator Renderer2D::EffectiveOperator(CompositeOperator op, BlendMode blend) noexcept
   {
-    if (batch.Blend == BlendMode::PlusLighter)
+    if (blend == BlendMode::PlusLighter)
     {
       return CompositeOperator::PlusLighter;
     }
-    return batch.Blend == BlendMode::Normal ? batch.Operator : CompositeOperator::SourceOver;
+    // FIXME: Plus darker and difference as compositing operators.
+    if (blend != BlendMode::Normal || op == CompositeOperator::PlusDarker
+        || op == CompositeOperator::Difference)
+    {
+      return CompositeOperator::SourceOver;
+    }
+    return op;
+  }
+
+  CompositeOperator Renderer2D::PipelineOperator(const Batch &batch) noexcept
+  {
+    return EffectiveOperator(batch.Operator, batch.Blend);
   }
 
   bool Renderer2D::ClearsUncovered(CompositeOperator op) noexcept
@@ -2461,7 +2472,7 @@ void main()
     layer.Bounds = Intersection(Inflate(layer.Bounds, BlurReach(sigma)), reachable);
     // An operator that clears where the source is transparent covers all of the clip, drawn or not, as a
     // saved layer restored with it does.
-    const bool clears = ClearsUncovered(layer.Operator);
+    const bool clears = ClearsUncovered(EffectiveOperator(layer.Operator, layer.Blend));
     if (clears)
     {
       layer.Bounds = layer.Clip;

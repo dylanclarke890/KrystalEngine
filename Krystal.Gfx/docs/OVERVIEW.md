@@ -26,7 +26,7 @@ Krystal.Gfx holds the render hardware interface (the RHI, `krys::gfx`) and Rende
 
 ### Bugs
 
-- `BlendMode::PlusDarker` isn't supported by `Renderer2D`: it asserts in debug builds and draws as `Normal`. `CompositeOperator` has no `PlusDarker` or `Difference` (FIXME).
+- `BlendMode::PlusDarker` isn't supported by `Renderer2D`: it asserts in debug builds and draws as `Normal`. `CompositeOperator::PlusDarker` and `Difference` draw as `SourceOver` (FIXME).
 - `MaskAtlas` and `GlyphAtlas` only clear whole pages, so a page with one mask drawn every frame keeps its stale masks until the atlas is destroyed. Single masks are not freed and pages are not compacted.
 - A mask shadow is cached under its fractional position like any mask, so a shadow moving by fractions of a pixel is rasterised and blurred on the CPU every frame.
 - Gradients are flattened on every draw, with no cache (513 interpolations per span per draw for a gradient in a non-sRGB space). `StrokePath` also works out the stroke outline on every call, before the mask cache is looked up.

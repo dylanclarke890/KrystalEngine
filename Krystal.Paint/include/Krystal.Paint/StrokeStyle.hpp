@@ -16,6 +16,11 @@ namespace krys
     Square,
   };
 
+  consteval LineCap MaxEnumValue(LineCap) noexcept
+  {
+    return LineCap::Square;
+  }
+
   /// @brief How a stroke turns its corners.
   enum class LineJoin : uint8
   {
@@ -26,6 +31,11 @@ namespace krys
     /// @brief The outer edges joined by a straight line.
     Bevel,
   };
+
+  consteval LineJoin MaxEnumValue(LineJoin) noexcept
+  {
+    return LineJoin::Bevel;
+  }
 
   /// @brief How a path is stroked, with the meanings canvas and SVG give these settings.
   struct StrokeStyle

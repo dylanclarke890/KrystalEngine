@@ -27,12 +27,12 @@ namespace krys::boo::tests
     CHECK(bounds.Height() == Approx(4));
 
     // Square caps go on for half the width.
-    style.Cap = web::LineCap::Square;
+    style.Cap = LineCap::Square;
     CHECK(strategy.StrokeContains(line, {8.5f, 10}, style));
     CHECK(strategy.StrokeBoundingRect(line, style).X() == Approx(8));
 
     // Gaps between dashes aren't inside the stroke.
-    style.Cap = web::LineCap::Butt;
+    style.Cap = LineCap::Butt;
     style.Dashes = web::DashArray {5, 5};
     CHECK(strategy.StrokeContains(line, {12, 10}, style));
     CHECK_FALSE(strategy.StrokeContains(line, {17, 10}, style));
@@ -42,10 +42,10 @@ namespace krys::boo::tests
     corner.MoveTo({0, 20});
     corner.AddLineTo({20, 0});
     corner.AddLineTo({40, 20});
-    web::PathStrokeStyle cornerStyle {.Thickness = 4, .Join = web::LineJoin::Miter};
+    web::PathStrokeStyle cornerStyle {.Thickness = 4, .Join = LineJoin::Miter};
     CHECK(strategy.StrokeContains(corner, {20, -2.5f}, cornerStyle));
     CHECK(strategy.StrokeBoundingRect(corner, cornerStyle).Y() < -2.5f);
-    cornerStyle.Join = web::LineJoin::Bevel;
+    cornerStyle.Join = LineJoin::Bevel;
     CHECK_FALSE(strategy.StrokeContains(corner, {20, -2.5f}, cornerStyle));
 
     // An empty path has no stroke.

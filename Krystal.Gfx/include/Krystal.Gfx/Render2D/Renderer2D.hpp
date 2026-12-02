@@ -226,7 +226,7 @@ namespace krys::gfx
     {
       Path Path {};
       AffineTransform Transform {};
-      FillRule Rule {FillRule::NonZero};
+      WindRule Rule {WindRule::NonZero};
       bool Out {false};
     };
 
@@ -490,7 +490,8 @@ namespace krys::gfx
     };
 
     /// @brief What every pass of a frame draws with.
-    constexpr static size_t CompositeOperatorCount = static_cast<size_t>(CompositeOperator::PlusLighter) + 1u;
+    constexpr static size_t CompositeOperatorCount =
+      static_cast<size_t>(MaxEnumValue(CompositeOperator {})) + 1u;
 
     struct FrameResources
     {
@@ -627,10 +628,10 @@ namespace krys::gfx
     /// @brief Intersects the clip with a path in the current coordinates, through its coverage mask.
     /// @note One path clip at a time uses its cached mask; nesting a second multiplies their coverage on the
     /// CPU into a mask over the clip's bounds, made again every frame.
-    void ClipPath(const Path &path, FillRule rule) noexcept;
+    void ClipPath(const Path &path, WindRule rule) noexcept;
 
     /// @brief Clips out a path in the current coordinates.
-    void ClipOutPath(const Path &path, FillRule rule) noexcept;
+    void ClipOutPath(const Path &path, WindRule rule) noexcept;
 
     /// @brief A clip as it was at some point in a frame: its bounds and its shape clips.
     struct ClipState
@@ -655,7 +656,7 @@ namespace krys::gfx
     /// @brief Fills a rect except for a rounded rect inside it: a border's usual shape. Its radii are
     /// constrained as `FillRoundedRect`'s are.
     /// @note Holes have circular corners. For elliptical ones, fill a path with the rect and the hole under
-    /// `FillRule::EvenOdd`.
+    /// `WindRule::EvenOdd`.
     void FillRectWithRoundedHole(const RectF &rect, const RoundedRect &hole, const Paint2D &paint) noexcept;
 
     /// @brief Draws the `source` texels of a texture into `destination`, scaling to fit.
@@ -664,7 +665,7 @@ namespace krys::gfx
 
     /// @brief Fills a path under the fill rule. The path is rasterised on the CPU into a coverage mask, which
     /// is cached, so drawing the same path again (or moved by whole pixels) costs only the draw.
-    void FillPath(const Path &path, FillRule rule, const Paint2D &paint) noexcept;
+    void FillPath(const Path &path, WindRule rule, const Paint2D &paint) noexcept;
 
     /// @brief Strokes a path. The stroke's outline is filled through a cached coverage mask, as `FillPath`
     /// fills; the outline is worked out on every call.
@@ -746,7 +747,12 @@ namespace krys::gfx
 
     KRYS_NODISCARD Expected<PipelineHandle> GetPipeline(TextureFormat format, CompositeOperator op) noexcept;
 
-    /// @brief The operator a batch's pipeline blends with: its blend mode's when that isn't `Normal`.
+    /// @brief The operator drawing with @p op and @p blend blends with: source-over under a blend mode other
+    /// than `Normal` (plus lighter under `PlusLighter`), and for `PlusDarker` and `Difference`, which aren't
+    /// Porter-Duff operators.
+    KRYS_NODISCARD static CompositeOperator EffectiveOperator(CompositeOperator op, BlendMode blend) noexcept;
+
+    /// @brief The operator a batch's pipeline blends with.
     KRYS_NODISCARD static CompositeOperator PipelineOperator(const Batch &batch) noexcept;
 
     /// @brief Whether @p op changes what's beneath where the source is transparent.
@@ -794,7 +800,7 @@ namespace krys::gfx
     /// @brief Fills a path through its mask under `geometry` (which may differ from the current transform,
     /// as a glyph's outline is placed at its pen), with its shadow, the paint resolved in the current
     /// coordinates.
-    void FillPathMask(const Path &path, const AffineTransform &geometry, FillRule rule,
+    void FillPathMask(const Path &path, const AffineTransform &geometry, WindRule rule,
                       const ResolvedPaint &paint) noexcept;
 
     /// @brief Whether a paint certainly shows nothing, before the work of resolving it.
@@ -814,7 +820,7 @@ namespace krys::gfx
     void AddClip(RoundedRect shape, bool out) noexcept;
 
     /// @brief Adds a path clip to the current chain, in a new chain.
-    void AddPathClip(const Path &path, FillRule rule, bool out) noexcept;
+    void AddPathClip(const Path &path, WindRule rule, bool out) noexcept;
 
     /// @brief The target pixels an instance's quad reaches under `transform` (grown by a pixel for its
     /// antialiased edge), within the clip.

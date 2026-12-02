@@ -505,7 +505,7 @@ namespace krys::web
   }
 
   void GraphicsContext::DrawLineForText(const RectF &rect, bool isPrinting, bool doubleUnderlines,
-                                        web::StrokeStyle style) noexcept
+                                        web::LineStyle style) noexcept
   {
     SegmentF line[1] {{0, rect.Width()}};
     DrawLinesForText(rect.Location(), rect.Height(), line, isPrinting, doubleUnderlines, style);
@@ -597,7 +597,7 @@ namespace krys::web
   float GraphicsContext::DashedLineCornerWidthForStrokeWidth(float strokeWidth) const noexcept
   {
     float thickness = StrokeThickness();
-    return GetStrokeStyle() == web::StrokeStyle::DottedStroke
+    return GetStrokeStyle() == web::LineStyle::DottedStroke
              ? thickness
              : std::min(2.0f * thickness, std::max(thickness, strokeWidth / 3.0f));
   }
@@ -605,7 +605,7 @@ namespace krys::web
   float GraphicsContext::DashedLinePatternWidthForStrokeWidth(float strokeWidth) const noexcept
   {
     float thickness = StrokeThickness();
-    return GetStrokeStyle() == web::StrokeStyle::DottedStroke
+    return GetStrokeStyle() == web::LineStyle::DottedStroke
              ? thickness
              : std::min(3.0f * thickness, std::max(thickness, strokeWidth / 3.0f));
   }
@@ -664,7 +664,7 @@ namespace krys::web
   auto GraphicsContext::ComputeRectsAndStrokeColorForLinesForText(const PointF &point, float thickness,
                                                                   Span<const SegmentF> lineSegments,
                                                                   bool isPrinting, bool doubleLines,
-                                                                  web::StrokeStyle strokeStyle) noexcept
+                                                                  web::LineStyle strokeStyle) noexcept
     -> RectsAndStrokeColor
   {
     RectsAndStrokeColor result;
@@ -687,10 +687,10 @@ namespace krys::web
     float dashWidth = 0;
     switch (strokeStyle)
     {
-      case web::StrokeStyle::DottedStroke: dashWidth = bounds.Height(); break;
-      case web::StrokeStyle::DashedStroke: dashWidth = 2 * bounds.Height(); break;
-      case web::StrokeStyle::SolidStroke:
-      default:                             break;
+      case web::LineStyle::DottedStroke: dashWidth = bounds.Height(); break;
+      case web::LineStyle::DashedStroke: dashWidth = 2 * bounds.Height(); break;
+      case web::LineStyle::SolidStroke:
+      default:                           break;
     }
 
     if (dashWidth)

@@ -27,7 +27,7 @@ namespace krys::boo
 
     struct LayerState
     {
-      Maybe<web::CompositeMode> CompositeMode;
+      Maybe<CompositeMode> CompositeMode;
     };
 
     // A clip to an image buffer's alpha: a layer that the image masks when the state it was made in ends.
@@ -107,11 +107,11 @@ namespace krys::boo
 
     void StrokeRect(const RectF &, float lineWidth) noexcept override;
 
-    void SetLineCap(web::LineCap) noexcept override;
+    void SetLineCap(LineCap) noexcept override;
 
     void SetLineDash(const web::DashArray &, float dashOffset) noexcept override;
 
-    void SetLineJoin(web::LineJoin) noexcept override;
+    void SetLineJoin(LineJoin) noexcept override;
 
     void SetMiterLimit(float) noexcept override;
 
@@ -127,7 +127,7 @@ namespace krys::boo
 
     void ClipOutRoundedRect(const web::FloatRoundedRect &) noexcept override;
 
-    void ClipPath(const web::Path &, web::WindRule = web::WindRule::EvenOdd) noexcept override;
+    void ClipPath(const web::Path &, WindRule = WindRule::EvenOdd) noexcept override;
 
     KRYS_NODISCARD RectI ClipBounds() const noexcept override;
 
@@ -137,13 +137,13 @@ namespace krys::boo
                     const PointF &, web::FontSmoothingMode) noexcept override;
 
     void DrawLinesForText(const PointF &origin, float thickness, Span<const SegmentF> lineSegments,
-                          bool isPrinting, bool doubleUnderlines, web::StrokeStyle) noexcept override;
+                          bool isPrinting, bool doubleUnderlines, web::LineStyle) noexcept override;
 
     void DrawDotsForDocumentMarker(const RectF &, web::DocumentMarkerLineStyle) noexcept override;
 
     void BeginTransparencyLayer(float opacity) noexcept override;
 
-    void BeginTransparencyLayer(web::CompositeOperator, web::BlendMode = BlendMode::Normal) noexcept override;
+    void BeginTransparencyLayer(CompositeOperator, web::BlendMode = BlendMode::Normal) noexcept override;
 
     void EndTransparencyLayer() noexcept override;
 
@@ -233,7 +233,7 @@ namespace krys::boo
     /// @brief Sets an image draw's blend mode and operator from @p options.
     void PrepareImageDraw(const web::ImagePaintingOptions &options) noexcept;
 
-    void FillShape(const Path &path, krys::FillRule rule, const gfx::Paint2D &paint) noexcept;
+    void FillShape(const Path &path, WindRule rule, const gfx::Paint2D &paint) noexcept;
 
     void IntersectClipBounds(const RectF &rect) noexcept;
 

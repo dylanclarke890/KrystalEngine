@@ -25,10 +25,10 @@
 #pragma once
 
 #include "Krystal.Maths/CompositeOperation.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Css/Values/Concepts.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
-#include "Krystal.Web/Graphics/Paths/WindRule.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/StyleAppearance.hpp"

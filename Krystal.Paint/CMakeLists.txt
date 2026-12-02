@@ -41,6 +41,7 @@ target_sources(Krystal.Paint
       include/Krystal.Paint/Path.hpp
       include/Krystal.Paint/RoundedRect.hpp
       include/Krystal.Paint/StrokeStyle.hpp
+      include/Krystal.Paint/WindRule.hpp
 
   PRIVATE
     src/Gradient.cpp

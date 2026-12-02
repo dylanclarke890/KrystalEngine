@@ -138,7 +138,7 @@ namespace krys::web
     }
 
     void DrawLinesForText(const PointF &, float, Span<const SegmentF>, bool, bool,
-                          web::StrokeStyle) noexcept final
+                          web::LineStyle) noexcept final
     {
     }
 
