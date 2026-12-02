@@ -25,6 +25,7 @@
 #include "Krystal.Web/Graphics/Filters/FEOffset.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
 
 namespace krys::web
@@ -110,5 +111,14 @@ namespace krys::web
     ts << u8" dx=\"" << Dx() << u8"\" dy=\"" << Dy() << u8'"';
     ts << u8"]\n";
     return ts;
+  }
+
+  bool FEOffset::BuildFilterNode(FilterGraphBuilder &, const Filter &filter, Span<const Ref<FilterImage>>,
+                                 Span<const FilterInput>, const FilterImage &,
+                                 FilterNode &node) const noexcept
+  {
+    const auto offset = filter.ScaledByFilterScale(filter.ResolvedSize({Dx(), Dy()}));
+    node.Offset = {offset.Width(), offset.Height()};
+    return true;
   }
 }

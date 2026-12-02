@@ -64,6 +64,10 @@ namespace krys::web
     }
 
   private:
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
     FEFlood(Colour floodColor, float floodOpacity, const DestinationColorSpace &colorSpace) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override

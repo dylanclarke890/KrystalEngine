@@ -126,6 +126,10 @@ namespace krys::web
     bool SetTableValues(ComponentTransferChannel channel, List<float> &&values) noexcept;
 
   private:
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
     FEComponentTransfer(const ComponentTransferFunction &redFunction,
                         const ComponentTransferFunction &greenFunction,
                         const ComponentTransferFunction &blueFunction,

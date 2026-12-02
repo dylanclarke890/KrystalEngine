@@ -99,6 +99,10 @@ namespace krys::web
     bool SetStitchTiles(bool stitch) noexcept;
 
   private:
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
     FETurbulence(TurbulenceType type, float baseFrequencyX, float baseFrequencyY, int32 numOctaves,
                  float seed, bool stitchTiles, const DestinationColorSpace &colorSpace) noexcept;
 

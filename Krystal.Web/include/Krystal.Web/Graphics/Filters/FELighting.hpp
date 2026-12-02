@@ -100,6 +100,10 @@ namespace krys::web
     }
 
   protected:
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
     FELighting(Type type, Colour lightingColor, float surfaceScale, float diffuseConstant,
                float specularConstant, float specularExponent, float kernelUnitLengthX,
                float kernelUnitLengthY, Ref<LightSource> &&lightSource,

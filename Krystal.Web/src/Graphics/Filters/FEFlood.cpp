@@ -22,10 +22,12 @@
  */
 
 #include "Krystal.Web/Graphics/Filters/FEFlood.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 
 namespace krys::web
 {
@@ -82,5 +84,16 @@ namespace krys::web
     ts << u8" flood-opacity=\"" << FloodOpacity() << u8'"';
     ts << u8"]\n";
     return ts;
+  }
+
+  bool FEFlood::BuildFilterNode(FilterGraphBuilder &, const Filter &, Span<const Ref<FilterImage>>,
+                                Span<const FilterInput>, const FilterImage &result,
+                                FilterNode &node) const noexcept
+  {
+    auto colour = FilterGraphBuilder::ComponentsOf(FloodColor(), result.ColorSpace());
+    colour[3] *= std::clamp(FloodOpacity(), 0.f, 1.f);
+    node.Type = FilterNode::Kind::Flood;
+    node.Colour = {colour[0] * colour[3], colour[1] * colour[3], colour[2] * colour[3], colour[3]};
+    return true;
   }
 }

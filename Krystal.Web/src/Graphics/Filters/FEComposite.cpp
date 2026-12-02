@@ -25,6 +25,7 @@
 #include "Krystal.Web/Graphics/Filters/FEComposite.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 
 namespace krys::web
 {
@@ -150,5 +151,36 @@ namespace krys::web
     }
     ts << u8"]\n";
     return ts;
+  }
+
+  bool FEComposite::BuildFilterNode(FilterGraphBuilder &, const Filter &, Span<const Ref<FilterImage>>,
+                                    Span<const FilterInput>, const FilterImage &,
+                                    FilterNode &node) const noexcept
+  {
+    node.Type = FilterNode::Kind::Composite;
+    switch (Operation())
+    {
+      case CompositeOperationType::FECOMPOSITE_OPERATOR_IN:
+        node.Operator = FilterCompositeOperator::In;
+        break;
+      case CompositeOperationType::FECOMPOSITE_OPERATOR_OUT:
+        node.Operator = FilterCompositeOperator::Out;
+        break;
+      case CompositeOperationType::FECOMPOSITE_OPERATOR_ATOP:
+        node.Operator = FilterCompositeOperator::Atop;
+        break;
+      case CompositeOperationType::FECOMPOSITE_OPERATOR_XOR:
+        node.Operator = FilterCompositeOperator::Xor;
+        break;
+      case CompositeOperationType::FECOMPOSITE_OPERATOR_ARITHMETIC:
+        node.Operator = FilterCompositeOperator::Arithmetic;
+        break;
+      case CompositeOperationType::FECOMPOSITE_OPERATOR_LIGHTER:
+        node.Operator = FilterCompositeOperator::Lighter;
+        break;
+      default: node.Operator = FilterCompositeOperator::Over; break;
+    }
+    node.K = {K1(), K2(), K3(), K4()};
+    return true;
   }
 }

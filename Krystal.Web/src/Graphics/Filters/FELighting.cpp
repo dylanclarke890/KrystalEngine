@@ -27,9 +27,12 @@
  */
 
 #include "Krystal.Web/Graphics/Filters/FELighting.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
+#include "Krystal.Web/Graphics/Filters/SpotLightSource.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -99,5 +102,53 @@ namespace krys::web
                                        const RectF &primitiveSubregion) const noexcept
   {
     return filter.MaxEffectRect(primitiveSubregion);
+  }
+
+  bool FELighting::BuildFilterNode(FilterGraphBuilder &, const Filter &filter, Span<const Ref<FilterImage>>,
+                                   Span<const FilterInput>, const FilterImage &result,
+                                   FilterNode &node) const noexcept
+  {
+    const auto colour = FilterGraphBuilder::ComponentsOf(LightingColor(), result.ColorSpace());
+    node.Type = FilterType() == FilterFunction::Type::FEDiffuseLighting ? FilterNode::Kind::DiffuseLighting
+                                                                        : FilterNode::Kind::SpecularLighting;
+    node.SurfaceScale = SurfaceScale();
+    node.DiffuseConstant = DiffuseConstant();
+    node.SpecularConstant = SpecularConstant();
+    node.SpecularExponent = SpecularExponent();
+    node.LightingColour = {colour[0], colour[1], colour[2]};
+
+    const auto &light = GetLightSource();
+    LightSource::PaintingData paintingData;
+    light.InitPaintingData(filter, result, paintingData);
+    switch (light.Type())
+    {
+      case LightType::LS_DISTANT:
+      {
+        const auto &vector = paintingData.InitialLightingData.LightVector;
+        node.Light.Type = FilterLight::Kind::Distant;
+        node.Light.Vector = {vector.X(), vector.Y(), vector.Z()};
+        break;
+      }
+      case LightType::LS_POINT:
+      case LightType::LS_SPOT:
+      {
+        // The light's position in the result's pixels: its vector from the result's origin at height 0.
+        const auto position = light.ComputePixelLightingData(paintingData, 0, 0, 0.f).LightVector;
+        node.Light.Vector = {position.X(), position.Y(), position.Z()};
+        if (light.Type() == LightType::LS_POINT)
+        {
+          node.Light.Type = FilterLight::Kind::Point;
+          break;
+        }
+        const auto &direction = paintingData.DirectionVector;
+        node.Light.Type = FilterLight::Kind::Spot;
+        node.Light.Direction = {direction.X(), direction.Y(), direction.Z()};
+        node.Light.SpecularExponent = Downcast<SpotLightSource>(light).SpecularExponent();
+        node.Light.ConeCutOff = paintingData.ConeCutOffLimit;
+        node.Light.ConeFullLight = paintingData.ConeFullLight;
+        break;
+      }
+    }
+    return true;
   }
 }

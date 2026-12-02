@@ -30,6 +30,11 @@
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
 
+namespace krys
+{
+  enum class FilterEdgeMode : uint8;
+}
+
 namespace krys::web
 {
   /// @brief How a filter primitive reads past its input's edges.
@@ -40,6 +45,9 @@ namespace krys::web
     Wrap,
     None,
   };
+
+  /// @brief The edge mode as a filter graph node reads past its region; none for an unknown one.
+  KRYS_NODISCARD FilterEdgeMode ToFilterEdgeMode(EdgeModeType edgeMode) noexcept;
 
   /// @brief The convolve matrix filter effect: a kernel convolved with its input.
   class FEConvolveMatrix final : public FilterEffect
@@ -120,6 +128,10 @@ namespace krys::web
     bool SetPreserveAlpha(bool preserveAlpha) noexcept;
 
   private:
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
     FEConvolveMatrix(const SizeI &kernelSize, float divisor, float bias, const PointI &targetOffset,
                      EdgeModeType edgeMode, const PointF &kernelUnitLength, bool preserveAlpha,
                      const List<float> &kernelMatrix, const DestinationColorSpace &colorSpace) noexcept;

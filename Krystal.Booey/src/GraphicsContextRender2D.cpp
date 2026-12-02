@@ -24,10 +24,10 @@
  */
 
 #include "Krystal.Booey/GraphicsContextRender2D.hpp"
-#include "Krystal.Booey/FilterGraph2DBuilder.hpp"
 #include "Krystal.Booey/ImageBufferTextures.hpp"
 #include "Krystal.Booey/Render2DConversions.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterResults.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
@@ -931,7 +931,7 @@ namespace krys::boo
     }
 
     // The effects' results are nodes of the graph rather than pixels, so the results are this draw's own.
-    FilterGraph2DBuilder builder(*_imageBuffers, *commands);
+    web::FilterGraphBuilder builder;
     web::FilterResults results([&](const web::FilterEffect &effect)
                                { return builder.CreateApplier(effect); });
     auto result = filter.Apply(sourceImage, sourceImageRect, results);
@@ -940,7 +940,20 @@ namespace krys::boo
       return;
     }
 
-    auto rendered = filters->Render(*commands, builder.Graph(), builder.SourceTextures());
+    // The image buffers the graph reads, rendered.
+    List<gfx::TextureHandle> sources;
+    sources.reserve(builder.SourceImages().size());
+    for (const auto &image : builder.SourceImages())
+    {
+      const auto texture = _imageBuffers->Render(*image, *commands);
+      if (!texture.IsValid())
+      {
+        return;
+      }
+      sources.push_back(texture);
+    }
+
+    auto rendered = filters->Render(*commands, builder.Graph(), sources);
     if (!rendered)
     {
       return;

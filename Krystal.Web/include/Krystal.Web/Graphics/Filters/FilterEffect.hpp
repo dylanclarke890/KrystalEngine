@@ -31,13 +31,22 @@
 #include "Krystal.Web/Graphics/Filters/FilterEffectGeometry.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunction.hpp"
 
+namespace krys
+{
+  struct FilterInput;
+  struct FilterNode;
+}
+
 namespace krys::web
 {
   class Filter;
+  class FilterGraphBuilder;
 
   /// @brief One filter primitive.
   class FilterEffect : public FilterFunction
   {
+    friend class FilterGraphBuilder;
+
   protected:
     DestinationColorSpace _operatingColorSpace {DestinationColorSpace::SRGB()};
 
@@ -128,6 +137,15 @@ namespace krys::web
     {
       return null;
     }
+
+    /// @brief Fills @p node, a copy of @p reads (what reads @p inputs) over @p result's pixels in its colour
+    /// space, to compute the effect in the accelerated backend; nodes it reads first are added through @p
+    /// builder.
+    /// @return Whether the effect can be computed so.
+    KRYS_NODISCARD virtual bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                                Span<const Ref<FilterImage>> inputs,
+                                                Span<const FilterInput> reads, const FilterImage &result,
+                                                FilterNode &node) const noexcept;
 
     KRYS_NODISCARD RefPtr<FilterImage> Apply(const Filter &filter, FilterImage &input,
                                              FilterResults &results) noexcept override;

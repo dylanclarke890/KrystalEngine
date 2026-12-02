@@ -26,6 +26,7 @@
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 
 namespace krys::web
 {
@@ -171,5 +172,32 @@ namespace krys::web
 
     ts << u8"]\n";
     return ts;
+  }
+
+  FilterEdgeMode ToFilterEdgeMode(EdgeModeType edgeMode) noexcept
+  {
+    switch (edgeMode)
+    {
+      case EdgeModeType::Duplicate: return FilterEdgeMode::Duplicate;
+      case EdgeModeType::Wrap:      return FilterEdgeMode::Wrap;
+      default:                      return FilterEdgeMode::None;
+    }
+  }
+
+  bool FEConvolveMatrix::BuildFilterNode(FilterGraphBuilder &, const Filter &, Span<const Ref<FilterImage>>,
+                                         Span<const FilterInput>, const FilterImage &,
+                                         FilterNode &node) const noexcept
+  {
+    const auto kernelSize = KernelSize();
+    node.Type = FilterNode::Kind::ConvolveMatrix;
+    node.Order = {static_cast<uint32>(std::max(kernelSize.Width(), 0)),
+                  static_cast<uint32>(std::max(kernelSize.Height(), 0))};
+    node.Kernel = Kernel();
+    node.Target = {TargetOffset().X(), TargetOffset().Y()};
+    node.Divisor = Divisor();
+    node.Bias = Bias();
+    node.PreserveAlpha = PreserveAlpha();
+    node.EdgeMode = ToFilterEdgeMode(EdgeMode());
+    return true;
   }
 }

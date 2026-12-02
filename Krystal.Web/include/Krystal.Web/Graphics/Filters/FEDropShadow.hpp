@@ -93,6 +93,10 @@ namespace krys::web
                                                       const SizeF &stdDeviation) noexcept;
 
   private:
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
     FEDropShadow(float stdX, float stdY, float dx, float dy, Colour shadowColor,
                  float shadowOpacity) noexcept;
 

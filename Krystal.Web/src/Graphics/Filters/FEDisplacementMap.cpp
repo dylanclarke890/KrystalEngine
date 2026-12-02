@@ -25,6 +25,7 @@
 #include "Krystal.Web/Graphics/Filters/FEDisplacementMap.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
 
 namespace krys::web
@@ -138,5 +139,27 @@ namespace krys::web
 
     ts << u8"]\n";
     return ts;
+  }
+
+  bool FEDisplacementMap::BuildFilterNode(FilterGraphBuilder &, const Filter &filter,
+                                          Span<const Ref<FilterImage>>, Span<const FilterInput>,
+                                          const FilterImage &, FilterNode &node) const noexcept
+  {
+    auto channel = [](ChannelSelectorType selector)
+    {
+      switch (selector)
+      {
+        case ChannelSelectorType::CHANNEL_R: return FilterChannel::Red;
+        case ChannelSelectorType::CHANNEL_G: return FilterChannel::Green;
+        case ChannelSelectorType::CHANNEL_B: return FilterChannel::Blue;
+        default:                             return FilterChannel::Alpha;
+      }
+    };
+    const auto scale = filter.ScaledByFilterScale(filter.ResolvedSize({Scale(), Scale()}));
+    node.Type = FilterNode::Kind::DisplacementMap;
+    node.Offset = {scale.Width(), scale.Height()};
+    node.XChannel = channel(XChannelSelector());
+    node.YChannel = channel(YChannelSelector());
+    return true;
   }
 }

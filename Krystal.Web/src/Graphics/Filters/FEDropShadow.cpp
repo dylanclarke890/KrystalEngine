@@ -19,11 +19,13 @@
  */
 
 #include "Krystal.Web/Graphics/Filters/FEDropShadow.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Filters/FEGaussianBlur.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -171,5 +173,53 @@ namespace krys::web
 
     ts << u8"]\n";
     return ts;
+  }
+
+  bool FEDropShadow::BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                     Span<const Ref<FilterImage>>, Span<const FilterInput> reads,
+                                     const FilterImage &result, FilterNode &node) const noexcept
+  {
+    // The input's alpha in the shadow's colour, blurred and moved, under the input.
+    const auto colour = FilterGraphBuilder::ComponentsOf(ShadowColor(), result.ColorSpace());
+    auto alpha = node;
+    alpha.Type = FilterNode::Kind::ColourMatrix;
+    alpha.Matrix = {0.f,
+                    0.f,
+                    0.f,
+                    0.f,
+                    colour[0],
+                    0.f,
+                    0.f,
+                    0.f,
+                    0.f,
+                    colour[1],
+                    0.f,
+                    0.f,
+                    0.f,
+                    0.f,
+                    colour[2],
+                    0.f,
+                    0.f,
+                    0.f,
+                    colour[3] * ShadowOpacity(),
+                    0.f};
+    const auto alphaIndex = builder.AddNode(krys::move(alpha));
+
+    const auto stdDeviation =
+      filter.ScaledByFilterScale(filter.ResolvedSize({StdDeviationX(), StdDeviationY()}));
+    auto blur = FilterGraphBuilder::NodeFor(FilterNode::Kind::Blur, result);
+    blur.Inputs = {FilterInput::Node(alphaIndex)};
+    blur.StandardDeviation = {stdDeviation.Width(), stdDeviation.Height()};
+    const auto blurIndex = builder.AddNode(krys::move(blur));
+
+    const auto offset = filter.ScaledByFilterScale(filter.ResolvedSize({Dx(), Dy()}));
+    auto moved = FilterGraphBuilder::NodeFor(FilterNode::Kind::Offset, result);
+    moved.Inputs = {FilterInput::Node(blurIndex)};
+    moved.Offset = {offset.Width(), offset.Height()};
+    const auto movedIndex = builder.AddNode(krys::move(moved));
+
+    node.Type = FilterNode::Kind::Composite;
+    node.Inputs = {reads.empty() ? FilterInput {} : reads[0], FilterInput::Node(movedIndex)};
+    return true;
   }
 }

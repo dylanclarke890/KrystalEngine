@@ -49,7 +49,6 @@ target_sources(Krystal.Booey
       include/Krystal.Booey/EditorClient.hpp
       include/Krystal.Booey/FileLoaderStrategy.hpp
       include/Krystal.Booey/FontFaceCache.hpp
-      include/Krystal.Booey/FilterGraph2DBuilder.hpp
       include/Krystal.Booey/GraphicsContextRender2D.hpp
       include/Krystal.Booey/EngineTexture.hpp
       include/Krystal.Booey/ImageBufferRender2DBackend.hpp
@@ -81,7 +80,6 @@ target_sources(Krystal.Booey
     src/EditorClient.cpp
     src/FileLoaderStrategy.cpp
     src/FontFaceCache.cpp
-    src/FilterGraph2DBuilder.cpp
     src/GraphicsContextRender2D.cpp
     src/EngineTexture.cpp
     src/ImageBufferRender2DBackend.cpp

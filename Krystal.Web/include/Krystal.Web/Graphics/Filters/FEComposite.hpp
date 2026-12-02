@@ -93,6 +93,10 @@ namespace krys::web
     bool SetK4(float k4) noexcept;
 
   private:
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
     FEComposite(const CompositeOperationType &type, float k1, float k2, float k3, float k4,
                 const DestinationColorSpace &colorSpace) noexcept;
 

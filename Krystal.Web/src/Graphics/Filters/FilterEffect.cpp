@@ -149,6 +149,13 @@ namespace krys::web
     return filter.ClipToMaxEffectRect(imageRect, primitiveSubregion);
   }
 
+  bool FilterEffect::BuildFilterNode(FilterGraphBuilder &, const Filter &, Span<const Ref<FilterImage>>,
+                                     Span<const FilterInput>, const FilterImage &,
+                                     FilterNode &) const noexcept
+  {
+    return false;
+  }
+
   UniquePtr<FilterEffectApplier> FilterEffect::CreateApplier(const Filter &filter,
                                                              const FilterResults &results) const noexcept
   {

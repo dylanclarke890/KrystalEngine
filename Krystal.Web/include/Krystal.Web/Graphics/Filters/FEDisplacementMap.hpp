@@ -78,6 +78,10 @@ namespace krys::web
     KRYS_NODISCARD static IntOutsets CalculateOutsets(const SizeF &maxDisplacement) noexcept;
 
   private:
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
     FEDisplacementMap(ChannelSelectorType xChannelSelector, ChannelSelectorType yChannelSelector, float scale,
                       const DestinationColorSpace &colorSpace) noexcept;
 

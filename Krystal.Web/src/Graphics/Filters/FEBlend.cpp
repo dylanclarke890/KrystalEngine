@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Graphics/Filters/FEBlend.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 
 namespace krys::web
@@ -70,5 +71,13 @@ namespace krys::web
     }
     ts << u8"\"]\n";
     return ts;
+  }
+
+  bool FEBlend::BuildFilterNode(FilterGraphBuilder &, const Filter &, Span<const Ref<FilterImage>>,
+                                Span<const FilterInput>, const FilterImage &, FilterNode &node) const noexcept
+  {
+    node.Type = FilterNode::Kind::Blend;
+    node.Blend = GetBlendMode();
+    return true;
   }
 }

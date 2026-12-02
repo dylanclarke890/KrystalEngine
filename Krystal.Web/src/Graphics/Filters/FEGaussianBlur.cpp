@@ -28,6 +28,7 @@
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -191,5 +192,17 @@ namespace krys::web
 
     ts << u8"]\n";
     return ts;
+  }
+
+  bool FEGaussianBlur::BuildFilterNode(FilterGraphBuilder &, const Filter &filter,
+                                       Span<const Ref<FilterImage>>, Span<const FilterInput>,
+                                       const FilterImage &, FilterNode &node) const noexcept
+  {
+    const auto stdDeviation =
+      filter.ScaledByFilterScale(filter.ResolvedSize({StdDeviationX(), StdDeviationY()}));
+    node.Type = FilterNode::Kind::Blur;
+    node.StandardDeviation = {stdDeviation.Width(), stdDeviation.Height()};
+    node.EdgeMode = ToFilterEdgeMode(EdgeMode());
+    return true;
   }
 }

@@ -24,6 +24,10 @@
 #include "Krystal.Web/Graphics/Filters/FEImage.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
+#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
+#include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 
 namespace krys::web
 {
@@ -78,5 +82,44 @@ namespace krys::web
 
     ts << u8"]\n";
     return ts;
+  }
+
+  bool FEImage::BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                Span<const Ref<FilterImage>>, Span<const FilterInput>,
+                                const FilterImage &result, FilterNode &node) const noexcept
+  {
+    // The image drawn into a buffer over the result, as it's drawn in software.
+    const auto absoluteImageRect = result.AbsoluteImageRect();
+    auto buffer = ImageBuffer::Create(SizeF(absoluteImageRect.Size()), 1);
+    if (!buffer)
+    {
+      return false;
+    }
+    auto &context = buffer->Context();
+    const auto &sourceImage = GetSourceImage();
+    const auto primitiveSubregion = result.PrimitiveSubregion();
+    if (auto *nativeImage = sourceImage.NativeImageIfExists())
+    {
+      auto imageRect = primitiveSubregion;
+      auto srcRect = SourceImageRect();
+      PreserveAspectRatio().TransformRect(imageRect, srcRect);
+      imageRect.Scale(filter.FilterScale());
+      imageRect = RectF(RectI(imageRect) - absoluteImageRect.Location());
+      context.DrawNativeImage(*nativeImage, imageRect, srcRect);
+    }
+    else if (auto *imageBuffer = sourceImage.ImageBufferIfExists())
+    {
+      auto imageRect = primitiveSubregion;
+      imageRect.MoveBy(SourceImageRect().Location());
+      imageRect.Scale(filter.FilterScale());
+      imageRect = RectF(RectI(imageRect) - absoluteImageRect.Location());
+      context.DrawImageBuffer(*imageBuffer, imageRect.Location());
+    }
+    else
+    {
+      return false;
+    }
+    node.Inputs = {builder.SourceFor(*buffer, FilterGraphBuilder::Region(absoluteImageRect))};
+    return true;
   }
 }

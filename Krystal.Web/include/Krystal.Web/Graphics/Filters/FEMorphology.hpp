@@ -72,6 +72,10 @@ namespace krys::web
     bool SetRadiusY(float radiusY) noexcept;
 
   private:
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
     FEMorphology(MorphologyOperatorType type, float radiusX, float radiusY,
                  const DestinationColorSpace &colorSpace) noexcept;
 
