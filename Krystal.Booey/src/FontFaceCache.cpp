@@ -4,7 +4,7 @@
 
 namespace krys::boo
 {
-  const gfx::FontFace2D *FontFaceCache::FaceFor(const web::Font &font) noexcept
+  const text::FontFace *FontFaceCache::FaceFor(const web::Font &font) noexcept
   {
     const auto &platformData = font.PlatformData();
     auto *face = platformData.Face();
@@ -16,7 +16,7 @@ namespace krys::boo
     const bool bold = platformData.SyntheticBold();
     const bool oblique = platformData.SyntheticOblique();
     const uint32 paletteIndex = platformData.PaletteIndex();
-    List<gfx::PaletteColour> overrides;
+    List<text::PaletteColour> overrides;
     for (const auto &[index, colour] : platformData.PaletteOverrides())
     {
       auto [r, g, b, a] = colour.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
@@ -31,10 +31,10 @@ namespace krys::boo
       }
     }
 
-    auto created = gfx::FontFace2D::Create(ShareRef(*face), {.SyntheticBold = bold,
-                                                             .SyntheticOblique = oblique,
-                                                             .PaletteIndex = paletteIndex,
-                                                             .PaletteOverrides = overrides});
+    auto created = text::FontFace::Create(ShareRef(*face), {.SyntheticBold = bold,
+                                                            .SyntheticOblique = oblique,
+                                                            .PaletteIndex = paletteIndex,
+                                                            .PaletteOverrides = overrides});
     if (!created)
     {
       return nullptr;

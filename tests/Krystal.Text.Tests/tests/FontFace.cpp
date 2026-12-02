@@ -1,7 +1,6 @@
-﻿#include "Krystal.Gfx/Render2D/FontFace2D.hpp"
+﻿#include "Krystal.Text/FontFace.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Gfx/Render2D/PathRasteriser.hpp"
 #include <cmath>
 #include <cstring>
 #include <filesystem>
@@ -11,7 +10,7 @@
 #include <numbers>
 #include FT_FREETYPE_H
 
-namespace krys::gfx::tests
+namespace krys::text::tests
 {
   namespace
   {
@@ -30,7 +29,7 @@ namespace krys::gfx::tests
       static const auto face = []
       {
         auto created = text::FreeTypeFace::Create(
-          ReadFont(std::filesystem::path {KRYS_GFX_TESTS_FONTS_DIR} / "LiberationSans-Regular.ttf"), 0);
+          ReadFont(std::filesystem::path {KRYS_TEXT_TESTS_FONTS_DIR} / "LiberationSans-Regular.ttf"), 0);
         REQUIRE(created);
         Ref<text::FreeTypeFace> result = krys::move(created);
         return result;
@@ -38,9 +37,9 @@ namespace krys::gfx::tests
       return face;
     }
 
-    KRYS_NODISCARD UniquePtr<FontFace2D> Face(const FontFace2DOptions &options = {})
+    KRYS_NODISCARD UniquePtr<FontFace> Face(const FontFaceOptions &options = {})
     {
-      auto face = FontFace2D::Create(LiberationSans(), options);
+      auto face = FontFace::Create(LiberationSans(), options);
       REQUIRE(face.has_value());
       return krys::move(*face);
     }
@@ -75,13 +74,13 @@ namespace krys::gfx::tests
     }
   }
 
-  TEST_CASE("FontFace2D: rasterises as FreeType does", "[Gfx][Render2D]")
+  TEST_CASE("FontFace: rasterises as FreeType does", "[Text][FontFace]")
   {
     // The same face, opened and rendered with FreeType directly.
     FT_Library library = nullptr;
     REQUIRE(FT_Init_FreeType(&library) == 0);
     const auto data =
-      ReadFont(std::filesystem::path {KRYS_GFX_TESTS_FONTS_DIR} / "LiberationSans-Regular.ttf");
+      ReadFont(std::filesystem::path {KRYS_TEXT_TESTS_FONTS_DIR} / "LiberationSans-Regular.ttf");
     FT_Face reference = nullptr;
     REQUIRE(FT_New_Memory_Face(library, reinterpret_cast<const FT_Byte *>(data->Bytes().data()),
                                static_cast<FT_Long>(data->Bytes().size()), 0, &reference)
@@ -121,7 +120,7 @@ namespace krys::gfx::tests
     FT_Done_FreeType(library);
   }
 
-  TEST_CASE("FontFace2D: places glyphs on the baseline and within the pixel", "[Gfx][Render2D]")
+  TEST_CASE("FontFace: places glyphs on the baseline and within the pixel", "[Text][FontFace]")
   {
     auto face = Face();
     const uint32 h = face->GlyphIndex(U'H');
@@ -150,7 +149,7 @@ namespace krys::gfx::tests
     CHECK_FALSE(face->Rasterise(h, std::numeric_limits<float>::quiet_NaN(), 0.f).has_value());
   }
 
-  TEST_CASE("FontFace2D: hints vertically only by default", "[Gfx][Render2D]")
+  TEST_CASE("FontFace: hints vertically only by default", "[Text][FontFace]")
   {
     const auto unhinted = Face({.Hinting = FontHinting::None});
     const auto slight = Face({.Hinting = FontHinting::Slight});
@@ -179,7 +178,7 @@ namespace krys::gfx::tests
     CHECK(both->Pixels != snapped->Pixels);
   }
 
-  TEST_CASE("FontFace2D: synthesises bold and oblique", "[Gfx][Render2D]")
+  TEST_CASE("FontFace: synthesises bold and oblique", "[Text][FontFace]")
   {
     const auto regular = Face({.Hinting = FontHinting::None});
     const auto bold = Face({.Hinting = FontHinting::None, .SyntheticBold = true});
@@ -201,7 +200,7 @@ namespace krys::gfx::tests
     CHECK(top - bottom > static_cast<float>(rows) * 0.5f * 0.25f * 0.9f);
   }
 
-  TEST_CASE("FontFace2D: rasterises under a transform", "[Gfx][Render2D]")
+  TEST_CASE("FontFace: rasterises under a transform", "[Text][FontFace]")
   {
     const auto face = Face({.Hinting = FontHinting::None});
     const uint32 l = face->GlyphIndex(U'l');
@@ -220,7 +219,7 @@ namespace krys::gfx::tests
           <= 1);
   }
 
-  TEST_CASE("FontFace2D: measures and outlines glyphs", "[Gfx][Render2D]")
+  TEST_CASE("FontFace: measures and outlines glyphs", "[Text][FontFace]")
   {
     const auto face = Face({.Hinting = FontHinting::None});
     const uint32 h = face->GlyphIndex(U'H');
@@ -236,20 +235,27 @@ namespace krys::gfx::tests
     REQUIRE_FALSE(path.IsEmpty());
     const auto bitmap = face->Rasterise(face->GlyphIndex(U'g'), 40.f, 0.f);
     REQUIRE(bitmap.has_value());
-    PathRasteriser rasteriser;
-    const auto mask =
-      rasteriser.Rasterise(path, AffineTransform(), WindRule::NonZero, {-100, -100, 200u, 200u});
+    // The area inside the outline, sampled at each pixel's centre.
     double area = 0.0;
-    for (const auto value : mask.Coverage)
+    for (int32 y = -100; y < 100; ++y)
     {
-      area += value / 255.0;
+      for (int32 x = -100; x < 100; ++x)
+      {
+        area += path.Contains({static_cast<float>(x) + 0.5f, static_cast<float>(y) + 0.5f}) ? 1.0 : 0.0;
+      }
     }
     CHECK(std::abs(area - Total(*bitmap)) < Total(*bitmap) * 0.02);
-    CHECK(mask.Bounds.Y() == bitmap->Bounds.Y());
-    CHECK(mask.Bounds.X() == bitmap->Bounds.X());
+
+    // The outline's points (control points included) reach as far as the glyph's pixels, give or take one.
+    const auto bounds = path.FastBoundingRect();
+    const auto &pixels = bitmap->Bounds;
+    CHECK(std::abs(std::floor(bounds.X()) - static_cast<float>(pixels.X())) <= 1.f);
+    CHECK(std::abs(std::floor(bounds.Y()) - static_cast<float>(pixels.Y())) <= 1.f);
+    CHECK(std::abs(std::ceil(bounds.MaxX()) - static_cast<float>(pixels.MaxX())) <= 1.f);
+    CHECK(std::abs(std::ceil(bounds.MaxY()) - static_cast<float>(pixels.MaxY())) <= 1.f);
   }
 
-  TEST_CASE("FontFace2D: rasterises colour glyphs as RGBA", "[Gfx][Render2D]")
+  TEST_CASE("FontFace: rasterises colour glyphs as RGBA", "[Text][FontFace]")
   {
     const std::filesystem::path emoji = "C:/Windows/Fonts/seguiemj.ttf";
     if (!std::filesystem::exists(emoji))
@@ -258,7 +264,7 @@ namespace krys::gfx::tests
     }
     auto created = text::FreeTypeFace::Create(ReadFont(emoji), 0);
     REQUIRE(created);
-    auto face = FontFace2D::Create(Ref<text::FreeTypeFace> {krys::move(created)});
+    auto face = FontFace::Create(Ref<text::FreeTypeFace> {krys::move(created)});
     REQUIRE(face.has_value());
     const auto bitmap = (*face)->Rasterise((*face)->GlyphIndex(U'\U0001F600'), 32.f, 0.f);
     REQUIRE(bitmap.has_value());

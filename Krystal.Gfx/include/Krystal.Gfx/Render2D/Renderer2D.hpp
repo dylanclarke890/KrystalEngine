@@ -16,7 +16,6 @@
 #include "Krystal.Gfx/Formats.hpp"
 #include "Krystal.Gfx/Handles.hpp"
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
-#include "Krystal.Gfx/Render2D/FontFace2D.hpp"
 #include "Krystal.Gfx/Render2D/GlyphAtlas.hpp"
 #include "Krystal.Gfx/Render2D/GradientFlattening.hpp"
 #include "Krystal.Gfx/Render2D/MaskAtlas.hpp"
@@ -32,6 +31,7 @@
 #include "Krystal.Paint/Path.hpp"
 #include "Krystal.Paint/PathStroker.hpp"
 #include "Krystal.Paint/StrokeStyle.hpp"
+#include "Krystal.Text/FontFace.hpp"
 
 namespace krys::gfx
 {
@@ -721,7 +721,7 @@ namespace krys::gfx
     /// as outlines instead. Colour glyphs keep their colours, taking only the paint's alpha.
     /// @note Shadows follow each glyph: its coverage (a colour glyph's alpha) in the shadow's colour, blurred
     /// from the glyph's own bitmap for a blurred shadow.
-    void DrawGlyphs(const FontFace2D &face, float size, Span<const uint32> glyphs,
+    void DrawGlyphs(const text::FontFace &face, float size, Span<const uint32> glyphs,
                     Span<const Vec2f> positions, Vec2f origin, const Paint2D &paint) noexcept;
 
     /// @brief Draws the whole of a texture into `destination`.

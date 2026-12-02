@@ -33,7 +33,7 @@ namespace krys::gfx::tests
     protected:
       UniquePtr<Device> _device;
       UniquePtr<Renderer2D> _renderer;
-      UniquePtr<FontFace2D> _face;
+      UniquePtr<text::FontFace> _face;
       TextureHandle _target {};
       uint32 _width {64u};
       uint32 _height {32u};
@@ -44,7 +44,7 @@ namespace krys::gfx::tests
         auto renderer = Renderer2D::Create(*_device);
         REQUIRE(renderer.has_value());
         _renderer = krys::move(*renderer);
-        auto face = FontFace2D::Create(
+        auto face = text::FontFace::Create(
           ReadFace(std::filesystem::path {KRYS_GFX_TESTS_FONTS_DIR} / "LiberationSans-Regular.ttf"));
         REQUIRE(face.has_value());
         _face = krys::move(*face);
@@ -115,7 +115,8 @@ namespace krys::gfx::tests
 
       /// @brief Checks the target holds `bitmap`'s coverage in red, with its pen's pixel at (x, y), and
       /// nothing else.
-      KRYS_NODISCARD bool Shows(const List<Pixel> &pixels, const GlyphBitmap &bitmap, int32 x, int32 y) const
+      KRYS_NODISCARD bool Shows(const List<Pixel> &pixels, const text::GlyphBitmap &bitmap, int32 x,
+                                int32 y) const
       {
         for (int32 row = 0; row < static_cast<int32>(_height); ++row)
         {
@@ -407,7 +408,7 @@ namespace krys::gfx::tests
     {
       SKIP("No colour font on this machine.");
     }
-    auto face = FontFace2D::Create(ReadFace(emoji));
+    auto face = text::FontFace::Create(ReadFace(emoji));
     REQUIRE(face.has_value());
     UseTarget(48u, 48u);
     const uint32 glyphs[] {(*face)->GlyphIndex(U'\U0001F600')};
@@ -431,7 +432,7 @@ namespace krys::gfx::tests
     {
       SKIP("No colour font on this machine.");
     }
-    auto face = FontFace2D::Create(ReadFace(emoji));
+    auto face = text::FontFace::Create(ReadFace(emoji));
     REQUIRE(face.has_value());
     UseTarget(96u, 48u);
     const uint32 glyphs[] {(*face)->GlyphIndex(U'\U0001F600')};

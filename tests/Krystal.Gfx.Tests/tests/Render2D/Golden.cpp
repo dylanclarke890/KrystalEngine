@@ -280,7 +280,7 @@ namespace krys::gfx::tests
     }
 
     /// @brief Liberation Sans, as the text scene draws it; made once.
-    KRYS_NODISCARD const FontFace2D &LiberationSans()
+    KRYS_NODISCARD const text::FontFace &LiberationSans()
     {
       static const auto face = []
       {
@@ -292,7 +292,7 @@ namespace krys::gfx::tests
         std::memcpy(data.data(), bytes.data(), bytes.size());
         auto opened = text::FreeTypeFace::Create(text::FontFileData::Create(krys::move(data)), 0);
         REQUIRE(opened);
-        auto created = FontFace2D::Create(Ref<text::FreeTypeFace> {krys::move(opened)});
+        auto created = text::FontFace::Create(Ref<text::FreeTypeFace> {krys::move(opened)});
         REQUIRE(created.has_value());
         return krys::move(*created);
       }();

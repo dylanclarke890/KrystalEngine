@@ -57,8 +57,8 @@ namespace krys
     uint32 _width {0u};
     uint32 _height {0u};
     UniquePtr<gfx::Renderer2D> _renderer;
-    UniquePtr<gfx::FontFace2D> _font;
-    UniquePtr<gfx::FontFace2D> _boldFont;
+    UniquePtr<text::FontFace> _font;
+    UniquePtr<text::FontFace> _boldFont;
     /// @brief Krystal.Web's loader, which reads files on the application's workers.
     UniquePtr<boo::FileLoaderStrategy> _fileLoader;
     UniquePtr<boo::View> _pageView;
@@ -156,11 +156,11 @@ namespace krys
         return;
       }
       Ref<text::FreeTypeFace> shared {krys::move(face)};
-      if (auto font = gfx::FontFace2D::Create(shared))
+      if (auto font = text::FontFace::Create(shared))
       {
         _font = krys::move(*font);
       }
-      if (auto font = gfx::FontFace2D::Create(shared, {.SyntheticBold = true}))
+      if (auto font = text::FontFace::Create(shared, {.SyntheticBold = true}))
       {
         _boldFont = krys::move(*font);
       }

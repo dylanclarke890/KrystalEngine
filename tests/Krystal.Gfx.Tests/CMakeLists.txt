@@ -64,7 +64,6 @@ target_sources(Krystal.Gfx.Tests
     tests/Render2D/AffineTransformFloats.cpp
     tests/Render2D/CoverageBlur.cpp
     tests/Render2D/FilterRenderer2D.cpp
-    tests/Render2D/FontFace2D.cpp
     tests/Render2D/GlyphAtlas.cpp
     tests/Render2D/Golden.cpp
     tests/Render2D/GradientFlattening.cpp

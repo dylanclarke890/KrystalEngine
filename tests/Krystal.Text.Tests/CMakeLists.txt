@@ -47,6 +47,7 @@ target_sources(Krystal.Text.Tests
     tests/Encodings/Atari.cpp
     tests/Encodings/ISO-8859.cpp
     tests/Encodings/Windows.cpp
+    tests/FontFace.cpp
     tests/FreeTypeFace.cpp
     tests/Regex.cpp
     tests/TextBreakIterator.cpp

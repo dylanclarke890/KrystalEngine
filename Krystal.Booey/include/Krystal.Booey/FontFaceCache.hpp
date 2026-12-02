@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Gfx/Render2D/FontFace2D.hpp"
+#include "Krystal.Text/FontFace.hpp"
 
 namespace krys::web
 {
@@ -11,8 +11,8 @@ namespace krys::web
 
 namespace krys::boo
 {
-  /// @brief The Render2D faces Krystal.Web's fonts are drawn with: one per FreeType face and synthetic bold and
-  /// oblique, shared by every size.
+  /// @brief The Render2D faces Krystal.Web's fonts are drawn with: one per FreeType face and synthetic bold
+  /// and oblique, shared by every size.
   class FontFaceCache
   {
     KRYS_NON_COPYABLE(FontFaceCache);
@@ -24,8 +24,8 @@ namespace krys::boo
       bool SyntheticBold;
       bool SyntheticOblique;
       uint32 PaletteIndex;
-      List<gfx::PaletteColour> PaletteOverrides;
-      UniquePtr<gfx::FontFace2D> Face2D;
+      List<text::PaletteColour> PaletteOverrides;
+      UniquePtr<text::FontFace> Face2D;
     };
 
     List<Entry> _entries;
@@ -35,7 +35,7 @@ namespace krys::boo
 
     /// @brief The face @p font is drawn with, made on first use; null if the font has no face or it can't be
     /// drawn.
-    KRYS_NODISCARD const gfx::FontFace2D *FaceFor(const web::Font &font) noexcept;
+    KRYS_NODISCARD const text::FontFace *FaceFor(const web::Font &font) noexcept;
 
     KRYS_NODISCARD size_t Size() const noexcept
     {

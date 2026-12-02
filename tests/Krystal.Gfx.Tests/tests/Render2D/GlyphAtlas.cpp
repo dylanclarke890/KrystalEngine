@@ -12,7 +12,7 @@ namespace krys::gfx::tests
 {
   namespace
   {
-    KRYS_NODISCARD UniquePtr<FontFace2D> LiberationSansFace()
+    KRYS_NODISCARD UniquePtr<text::FontFace> LiberationSansFace()
     {
       std::ifstream file(std::filesystem::path {KRYS_GFX_TESTS_FONTS_DIR} / "LiberationSans-Regular.ttf",
                          std::ios::binary);
@@ -22,7 +22,7 @@ namespace krys::gfx::tests
       std::memcpy(data.data(), bytes.data(), bytes.size());
       auto face = text::FreeTypeFace::Create(text::FontFileData::Create(krys::move(data)), 0);
       REQUIRE(face);
-      auto created = FontFace2D::Create(Ref<text::FreeTypeFace> {krys::move(face)});
+      auto created = text::FontFace::Create(Ref<text::FreeTypeFace> {krys::move(face)});
       REQUIRE(created.has_value());
       return krys::move(*created);
     }

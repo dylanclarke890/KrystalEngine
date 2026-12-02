@@ -1,4 +1,4 @@
-﻿#include "Krystal.Gfx/Render2D/FontFace2D.hpp"
+﻿#include "Krystal.Text/FontFace.hpp"
 #include "Krystal.Core/Move.hpp"
 #include <atomic>
 #include <cmath>
@@ -9,7 +9,7 @@
 #include FT_OUTLINE_H
 #include FT_SIZES_H
 
-namespace krys::gfx
+namespace krys::text
 {
   namespace
   {
@@ -44,7 +44,7 @@ namespace krys::gfx
     };
 
     /// @brief Selects @p options's palette on the shared @p face, for its colour glyphs.
-    void SelectPalette(FT_Face face, const FontFace2DOptions &options) noexcept
+    void SelectPalette(FT_Face face, const FontFaceOptions &options) noexcept
     {
       // Selecting reloads the palette from the font, so another face's overrides don't stay.
       FT_Color *palette = nullptr;
@@ -69,40 +69,40 @@ namespace krys::gfx
     }
   }
 
-  Expected<UniquePtr<FontFace2D>> FontFace2D::Create(Ref<text::FreeTypeFace> face,
-                                                     const FontFace2DOptions &options) noexcept
+  Expected<UniquePtr<FontFace>> FontFace::Create(Ref<text::FreeTypeFace> face,
+                                                 const FontFaceOptions &options) noexcept
   {
     FT_Size size = nullptr;
     if (FT_New_Size(face->Face(), &size))
     {
       return Unexpected<string>("FreeType couldn't make a size for the face.");
     }
-    return CreateUnique<FontFace2D>(krys::move(face), options, size);
+    return CreateUnique<FontFace>(krys::move(face), options, size);
   }
 
-  FontFace2D::FontFace2D(Ref<text::FreeTypeFace> &&face, FontFace2DOptions options, FT_Size size) noexcept
+  FontFace::FontFace(Ref<text::FreeTypeFace> &&face, FontFaceOptions options, FT_Size size) noexcept
       : _face(krys::move(face)), _options(krys::move(options)), _size(size)
   {
     static std::atomic<uint64> nextId {1u};
     _id = nextId.fetch_add(1u, std::memory_order_relaxed);
   }
 
-  FontFace2D::~FontFace2D() noexcept
+  FontFace::~FontFace() noexcept
   {
     FT_Done_Size(_size);
   }
 
-  bool FontFace2D::HasColour() const noexcept
+  bool FontFace::HasColour() const noexcept
   {
     return FT_HAS_COLOR(_face->Face());
   }
 
-  uint32 FontFace2D::GlyphIndex(char32 codePoint) const noexcept
+  uint32 FontFace::GlyphIndex(char32 codePoint) const noexcept
   {
     return _face->GlyphIndex(codePoint);
   }
 
-  float FontFace2D::Advance(uint32 glyph, float size) const noexcept
+  float FontFace::Advance(uint32 glyph, float size) const noexcept
   {
     FT_Fixed advance = 0;
     if (FT_Get_Advance(_face->Face(), glyph, FT_LOAD_NO_SCALE, &advance))
@@ -112,7 +112,7 @@ namespace krys::gfx
     return static_cast<float>(advance) * size / static_cast<float>(_face->UnitsPerEm());
   }
 
-  bool FontFace2D::UseSize(float size) const noexcept
+  bool FontFace::UseSize(float size) const noexcept
   {
     FT_Face face = _face->Face();
     if (FT_Activate_Size(_size))
@@ -133,8 +133,8 @@ namespace krys::gfx
     return true;
   }
 
-  Maybe<GlyphBitmap> FontFace2D::Rasterise(uint32 glyph, float size, float subpixel,
-                                           const AffineTransform &linear) const noexcept
+  Maybe<GlyphBitmap> FontFace::Rasterise(uint32 glyph, float size, float subpixel,
+                                         const AffineTransform &linear) const noexcept
   {
     if (!(size > 0.f) || !std::isfinite(size) || !std::isfinite(subpixel) || !UseSize(size))
     {
@@ -225,7 +225,7 @@ namespace krys::gfx
     return result;
   }
 
-  Path FontFace2D::GlyphPath(uint32 glyph, float size) const noexcept
+  Path FontFace::GlyphPath(uint32 glyph, float size) const noexcept
   {
     FT_Face face = _face->Face();
     if (!(size > 0.f) || !std::isfinite(size)

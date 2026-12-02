@@ -10,8 +10,8 @@
 #include "Krystal.Gfx/Handles.hpp"
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
 #include "Krystal.Gfx/Render2D/AtlasPages.hpp"
-#include "Krystal.Gfx/Render2D/FontFace2D.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Text/FontFace.hpp"
 #include <utility>
 
 namespace krys::gfx
@@ -32,7 +32,7 @@ namespace krys::gfx
     /// @brief The R8 or RGBA texture holding it; invalid for a glyph with no pixels, such as a space.
     TextureHandle Texture {};
     RectI Texels {};
-    /// @brief The pixels it covers relative to the pixel the pen is in, y down (see `GlyphBitmap`).
+    /// @brief The pixels it covers relative to the pixel the pen is in, y down (see `text::GlyphBitmap`).
     RectI Bounds {};
     bool Colour {false};
   };
@@ -105,7 +105,7 @@ namespace krys::gfx
     ///
     /// With a `blur` (standard deviations across and down, in pixels), it's the glyph's coverage blurred, for
     /// shadows: a colour glyph's alpha, so always coverage, its bounds grown by the blur's reach.
-    KRYS_NODISCARD Maybe<GlyphLocation> GetGlyph(const FontFace2D &face, uint32 glyph, float size,
+    KRYS_NODISCARD Maybe<GlyphLocation> GetGlyph(const text::FontFace &face, uint32 glyph, float size,
                                                  uint32 subpixel, const AffineTransform &linear = {},
                                                  Array<float, 2> blur = {}) noexcept;
 

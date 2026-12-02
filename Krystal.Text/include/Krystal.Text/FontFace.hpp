@@ -8,7 +8,7 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Expected.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Paint/Path.hpp"
 #include "Krystal.Text/FreeTypeFace.hpp"
@@ -16,7 +16,7 @@
 // FreeType's own declaration of a size handle.
 using FT_Size = struct FT_SizeRec_ *;
 
-namespace krys::gfx
+namespace krys::text
 {
   /// @brief How far glyphs' outlines are fitted to the pixel grid.
   enum class FontHinting : uint8
@@ -42,7 +42,7 @@ namespace krys::gfx
     KRYS_NODISCARD bool operator==(const PaletteColour &) const noexcept = default;
   };
 
-  struct FontFace2DOptions
+  struct FontFaceOptions
   {
     FontHinting Hinting {FontHinting::Slight};
     /// @brief Thickens glyphs, for a bold the face doesn't have.
@@ -68,36 +68,36 @@ namespace krys::gfx
     bool Colour {false};
   };
 
-  /// @brief A face of a font as Render2D draws it: Krystal.Text's face with hinting and synthetic styles,
+  /// @brief A face of a font as it's drawn: a FreeType face with hinting and synthetic styles,
   /// rasterising glyphs with FreeType into 8-bit coverage (or RGBA, for colour glyphs).
   /// @attention Not thread-safe: it sets its own FreeType size on the shared face as it rasterises.
-  class FontFace2D
+  class FontFace
   {
-    KRYS_NON_COPY_MOVABLE(FontFace2D);
+    KRYS_NON_COPY_MOVABLE(FontFace);
 
   private:
     Ref<text::FreeTypeFace> _face;
-    FontFace2DOptions _options;
+    FontFaceOptions _options;
     uint64 _id;
     FT_Size _size {nullptr};
     /// @brief The pixels per em `_size` is set to, or 0.
     mutable float _sizeInPixels {0.f};
 
   public:
-    KRYS_NODISCARD static Expected<UniquePtr<FontFace2D>>
-      Create(Ref<text::FreeTypeFace> face, const FontFace2DOptions &options = {}) noexcept;
+    KRYS_NODISCARD static Expected<UniquePtr<FontFace>> Create(Ref<text::FreeTypeFace> face,
+                                                               const FontFaceOptions &options = {}) noexcept;
 
     /// @brief Use `Create`.
-    FontFace2D(Ref<text::FreeTypeFace> &&face, FontFace2DOptions options, FT_Size size) noexcept;
+    FontFace(Ref<text::FreeTypeFace> &&face, FontFaceOptions options, FT_Size size) noexcept;
 
-    ~FontFace2D() noexcept;
+    ~FontFace() noexcept;
 
     KRYS_NODISCARD const text::FreeTypeFace &Face() const noexcept
     {
       return *_face;
     }
 
-    KRYS_NODISCARD const FontFace2DOptions &Options() const noexcept
+    KRYS_NODISCARD const FontFaceOptions &Options() const noexcept
     {
       return _options;
     }
