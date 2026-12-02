@@ -121,7 +121,7 @@ namespace krys::boo
     }
   }
 
-  GraphicsContextRender2D::GraphicsContextRender2D(gfx::Renderer2D &renderer, FontFaceCache &fonts,
+  GraphicsContextRender2D::GraphicsContextRender2D(gfx::Renderer2D &renderer, text::FontFaceCache &fonts,
                                                    const RectF &bounds,
                                                    ImageBufferTextures *imageBuffers) noexcept
       : _renderer(renderer), _fonts(fonts), _imageBuffers(imageBuffers), _clipBounds(bounds),
@@ -483,7 +483,9 @@ namespace krys::boo
     {
       return;
     }
-    const auto *face = _fonts.FaceFor(font);
+    auto *freeTypeFace = font.PlatformData().Face();
+    const auto *face =
+      freeTypeFace ? _fonts.FaceFor(*freeTypeFace, font.PlatformData().FaceOptions()) : nullptr;
     if (!face)
     {
       return;

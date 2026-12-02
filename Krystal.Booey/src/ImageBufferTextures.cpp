@@ -11,7 +11,7 @@
 
 namespace krys::boo
 {
-  ImageBufferTextures::ImageBufferTextures(gfx::Device &device, FontFaceCache &fonts) noexcept
+  ImageBufferTextures::ImageBufferTextures(gfx::Device &device, text::FontFaceCache &fonts) noexcept
       : _device(device), _fonts(fonts)
   {
   }

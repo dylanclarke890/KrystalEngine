@@ -48,7 +48,6 @@ target_sources(Krystal.Booey
       include/Krystal.Booey/Compositing/TextureMapperTiledBackingStore.hpp
       include/Krystal.Booey/EditorClient.hpp
       include/Krystal.Booey/FileLoaderStrategy.hpp
-      include/Krystal.Booey/FontFaceCache.hpp
       include/Krystal.Booey/GraphicsContextRender2D.hpp
       include/Krystal.Booey/EngineTexture.hpp
       include/Krystal.Booey/ImageBufferRender2DBackend.hpp
@@ -77,7 +76,6 @@ target_sources(Krystal.Booey
     src/Compositing/TextureMapperTiledBackingStore.cpp
     src/EditorClient.cpp
     src/FileLoaderStrategy.cpp
-    src/FontFaceCache.cpp
     src/GraphicsContextRender2D.cpp
     src/EngineTexture.cpp
     src/ImageBufferRender2DBackend.cpp

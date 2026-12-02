@@ -160,7 +160,7 @@ namespace krys
       {
         _font = krys::move(*font);
       }
-      if (auto font = text::FontFace::Create(shared, {.SyntheticBold = true}))
+      if (auto font = text::FontFace::Create(shared, {.Synthetic = {.Bold = true}}))
       {
         _boldFont = krys::move(*font);
       }

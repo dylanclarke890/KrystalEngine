@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-#include "Krystal.Booey/FontFaceCache.hpp"
 #include "Krystal.Booey/ImageBufferTextures.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
+#include "Krystal.Text/FontFaceCache.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 
 namespace krys::boo
@@ -31,7 +31,7 @@ namespace krys::boo
     };
 
     gfx::Renderer2D &_renderer;
-    FontFaceCache &_fonts;
+    text::FontFaceCache &_fonts;
     ImageBufferTextures *_imageBuffers;
     List<LayerState> _layerStack;
     // Clip bounds in target pixels, for `ClipBounds`.
@@ -46,7 +46,7 @@ namespace krys::boo
     /// @param bounds The target's rect, in its pixels, the initial clip bounds.
     /// @param imageBuffers Renders the image buffers and uploads the native images drawn; without it, they
     /// draw nothing.
-    GraphicsContextRender2D(gfx::Renderer2D &renderer, FontFaceCache &fonts, const RectF &bounds,
+    GraphicsContextRender2D(gfx::Renderer2D &renderer, text::FontFaceCache &fonts, const RectF &bounds,
                             ImageBufferTextures *imageBuffers = nullptr) noexcept;
 
     ~GraphicsContextRender2D() noexcept override;

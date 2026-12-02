@@ -2,10 +2,10 @@
 #include "Krystal.Booey/Compositing/GraphicsLayerTextureMapper.hpp"
 #include "Krystal.Booey/Compositing/TextureMapper.hpp"
 #include "Krystal.Booey/EngineTexture.hpp"
-#include "Krystal.Booey/FontFaceCache.hpp"
 #include "Krystal.Gfx.Tests/Golden.hpp"
 #include "Krystal.Gfx.Tests/TestDevice.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
+#include "Krystal.Text/FontFaceCache.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
@@ -89,7 +89,7 @@ namespace krys::boo::tests
     public:
       UniquePtr<gfx::Device> Device;
       UniquePtr<gfx::Renderer2D> Renderer;
-      FontFaceCache Fonts;
+      text::FontFaceCache Fonts;
       UniquePtr<TextureMapper> Compositor;
       GraphicsLayerFactoryTextureMapper Factory;
       TestClient Client;

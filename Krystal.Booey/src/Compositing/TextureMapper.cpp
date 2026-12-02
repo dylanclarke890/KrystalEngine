@@ -88,7 +88,8 @@ namespace krys::boo
     }
   }
 
-  Expected<UniquePtr<TextureMapper>> TextureMapper::Create(gfx::Device &device, FontFaceCache &fonts) noexcept
+  Expected<UniquePtr<TextureMapper>> TextureMapper::Create(gfx::Device &device,
+                                                           text::FontFaceCache &fonts) noexcept
   {
     auto contentsRenderer = gfx::Renderer2D::Create(device);
     if (!contentsRenderer)
@@ -98,7 +99,7 @@ namespace krys::boo
     return UniquePtr<TextureMapper>(new TextureMapper(device, fonts, krys::move(*contentsRenderer)));
   }
 
-  TextureMapper::TextureMapper(gfx::Device &device, FontFaceCache &fonts,
+  TextureMapper::TextureMapper(gfx::Device &device, text::FontFaceCache &fonts,
                                UniquePtr<gfx::Renderer2D> &&contentsRenderer) noexcept
       : _device(device), _fonts(fonts), _contentsRenderer(krys::move(contentsRenderer)), _texturePool(device)
   {

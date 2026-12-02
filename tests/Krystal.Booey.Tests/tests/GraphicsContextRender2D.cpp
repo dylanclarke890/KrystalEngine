@@ -31,7 +31,7 @@ namespace krys::boo::tests
     protected:
       UniquePtr<gfx::Device> _device;
       UniquePtr<gfx::Renderer2D> _renderer;
-      FontFaceCache _fonts;
+      text::FontFaceCache _fonts;
       UniquePtr<ImageBufferTextures> _imageBuffers;
       gfx::TextureHandle _target {};
       constexpr static uint32 Width = 96u;
@@ -532,7 +532,7 @@ namespace krys::boo::tests
         context.DrawGlyphs(*font, glyphs, advances, {6, 30}, web::FontSmoothingMode::Antialiased);
       });
 
-    const auto *face = _fonts.FaceFor(*font);
+    const auto *face = _fonts.FaceFor(*font->PlatformData().Face(), font->PlatformData().FaceOptions());
     REQUIRE(face);
     auto direct = Draw(
       [&](gfx::Renderer2D &renderer)

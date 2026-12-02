@@ -42,18 +42,42 @@ namespace krys::text
     KRYS_NODISCARD bool operator==(const PaletteColour &) const noexcept = default;
   };
 
+  /// @brief Styles a face is drawn in that it doesn't have.
+  struct SyntheticStyle
+  {
+    /// @brief How much a synthetic bold thickens glyphs, as a fraction of the em.
+    constexpr static float BoldStrength = 1.f / 24.f;
+    /// @brief How far a synthetic oblique leans: its rightward shift per unit of height, a quarter (about 14
+    /// degrees), as Chrome's.
+    constexpr static float ObliqueSlant = 0.25f;
+
+    /// @brief Thickens glyphs, for a bold the face doesn't have.
+    bool Bold {false};
+    /// @brief Slants glyphs, for an italic the face doesn't have.
+    bool Oblique {false};
+
+    KRYS_NODISCARD bool operator==(const SyntheticStyle &) const noexcept = default;
+  };
+
+  /// @brief The colours a colour font's glyphs are drawn in: one of its palettes (`CPAL`), with entries
+  /// replaced.
+  struct FacePalette
+  {
+    uint32 Index {0};
+    /// @brief Colours replacing entries of that palette; later ones win, and entries it doesn't have are
+    /// ignored.
+    List<PaletteColour> Overrides;
+
+    KRYS_NODISCARD bool operator==(const FacePalette &) const noexcept = default;
+  };
+
   struct FontFaceOptions
   {
     FontHinting Hinting {FontHinting::Slight};
-    /// @brief Thickens glyphs, for a bold the face doesn't have.
-    bool SyntheticBold {false};
-    /// @brief Slants glyphs by a quarter (about 14 degrees), for an italic the face doesn't have.
-    bool SyntheticOblique {false};
-    /// @brief The palette (`CPAL`) colour glyphs are drawn with.
-    uint32 PaletteIndex {0};
-    /// @brief Colours replacing entries of that palette; later ones win, and entries it doesn't have are
-    /// ignored.
-    List<PaletteColour> PaletteOverrides;
+    SyntheticStyle Synthetic;
+    FacePalette Palette;
+
+    KRYS_NODISCARD bool operator==(const FontFaceOptions &) const noexcept = default;
   };
 
   /// @brief A glyph rasterised for drawing.

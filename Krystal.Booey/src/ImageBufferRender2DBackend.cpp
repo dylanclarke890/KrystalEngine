@@ -142,7 +142,7 @@ namespace krys::boo
                                        destination);
   }
 
-  gfx::TextureHandle ImageBufferRender2DBackend::Render(gfx::Renderer2D &renderer, FontFaceCache &fonts,
+  gfx::TextureHandle ImageBufferRender2DBackend::Render(gfx::Renderer2D &renderer, text::FontFaceCache &fonts,
                                                         ImageBufferTextures &imageBuffers,
                                                         gfx::CommandBuffer &commands) noexcept
   {
@@ -377,7 +377,7 @@ namespace krys::boo
     _host = nullptr;
   }
 
-  AcceleratedImageBuffers::AcceleratedImageBuffers(FontFaceCache &fonts) noexcept : _fonts(fonts)
+  AcceleratedImageBuffers::AcceleratedImageBuffers(text::FontFaceCache &fonts) noexcept : _fonts(fonts)
   {
   }
 

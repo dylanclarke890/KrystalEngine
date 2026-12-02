@@ -18,9 +18,13 @@ namespace krys::web
   class Image;
 }
 
-namespace krys::boo
+namespace krys::text
 {
   class FontFaceCache;
+}
+
+namespace krys::boo
+{
   class ImageBufferRender2DBackend;
   class ImageBufferTextures;
 
@@ -46,7 +50,7 @@ namespace krys::boo
 
   private:
     gfx::Device &_device;
-    FontFaceCache &_fonts;
+    text::FontFaceCache &_fonts;
     /// @brief Paints layers' contents into their textures.
     UniquePtr<gfx::Renderer2D> _contentsRenderer;
     UniquePtr<ImageBufferTextures> _imageBuffers;
@@ -67,7 +71,7 @@ namespace krys::boo
 
   public:
     KRYS_NODISCARD static Expected<UniquePtr<TextureMapper>> Create(gfx::Device &device,
-                                                                    FontFaceCache &fonts) noexcept;
+                                                                    text::FontFaceCache &fonts) noexcept;
 
     ~TextureMapper() noexcept;
 
@@ -155,7 +159,7 @@ namespace krys::boo
                         const PointI &sourceOffset) noexcept;
 
   private:
-    TextureMapper(gfx::Device &device, FontFaceCache &fonts,
+    TextureMapper(gfx::Device &device, text::FontFaceCache &fonts,
                   UniquePtr<gfx::Renderer2D> &&contentsRenderer) noexcept;
 
     /// @brief Draws under `matrix`, from the view's coordinates, after the base transform.

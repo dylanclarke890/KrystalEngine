@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include "Krystal.Booey/Compositing/TextureMapper.hpp"
-#include "Krystal.Booey/FontFaceCache.hpp"
 #include "Krystal.Booey/ImageBufferRender2DBackend.hpp"
 #include "Krystal.Booey/ImageBufferTextures.hpp"
 #include "Krystal.Booey/Overlay.hpp"
@@ -29,6 +28,7 @@
 #include "Krystal.PAL/Input/TextInput.hpp"
 #include "Krystal.PAL/Input/TouchpadPan.hpp"
 #include "Krystal.PAL/Platform.hpp"
+#include "Krystal.Text/FontFaceCache.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Editing/WritingDirection.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
@@ -156,7 +156,7 @@ namespace krys::boo
     UniquePtr<AcceleratedImageBuffers> _acceleratedImageBuffers {
       CreateUnique<AcceleratedImageBuffers>(_fonts)};
     Ref<web::Frame> _frame;
-    FontFaceCache _fonts;
+    text::FontFaceCache _fonts;
     /// @brief Made on the first replay, with the renderer's device.
     UniquePtr<ImageBufferTextures> _imageBuffers;
     /// @brief Composites the page's layer tree: made on the first paint, with the renderer's device.
@@ -731,7 +731,7 @@ namespace krys::boo
       return *_frame;
     }
 
-    KRYS_NODISCARD FontFaceCache &Fonts() noexcept
+    KRYS_NODISCARD text::FontFaceCache &Fonts() noexcept
     {
       return _fonts;
     }

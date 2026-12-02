@@ -14,7 +14,6 @@ namespace krys::text
   namespace
   {
     /// @brief How far synthetic oblique slants glyphs: x moves by this much of y.
-    constexpr float ObliqueSlant = 0.25f;
 
     KRYS_NODISCARD FT_Fixed ToFixed(float value) noexcept
     {
@@ -24,7 +23,8 @@ namespace krys::text
     /// @brief Thickens an outline as synthetic bold does: by a 24th of the em, as Skia does.
     void Embolden(FT_Outline &outline, FT_Pos emSize) noexcept
     {
-      FT_Outline_Embolden(&outline, emSize / 24);
+      FT_Outline_Embolden(&outline,
+                          static_cast<FT_Pos>(static_cast<float>(emSize) * SyntheticStyle::BoldStrength));
     }
 
     /// @brief Builds a `Path` from a FreeType outline in font units, scaled to pixels and slanted.
@@ -48,7 +48,7 @@ namespace krys::text
     {
       // Selecting reloads the palette from the font, so another face's overrides don't stay.
       FT_Color *palette = nullptr;
-      if (FT_Palette_Select(face, static_cast<FT_UShort>(options.PaletteIndex), &palette) != 0 || !palette)
+      if (FT_Palette_Select(face, static_cast<FT_UShort>(options.Palette.Index), &palette) != 0 || !palette)
       {
         return;
       }
@@ -58,7 +58,7 @@ namespace krys::text
       {
         return;
       }
-      for (const auto &colour : options.PaletteOverrides)
+      for (const auto &colour : options.Palette.Overrides)
       {
         if (colour.Index < data.num_palette_entries)
         {
@@ -144,7 +144,7 @@ namespace krys::text
 
     // FreeType's y points up: the transform is flipped into it, and the slant applied before it.
     const bool transformed = linear.A() != 1.f || linear.B() != 0.f || linear.C() != 0.f || linear.D() != 1.f;
-    const float slant = _options.SyntheticOblique ? ObliqueSlant : 0.f;
+    const float slant = _options.Synthetic.Oblique ? SyntheticStyle::ObliqueSlant : 0.f;
     FT_Matrix matrix {.xx = ToFixed(static_cast<float>(linear.A())),
                       .xy = ToFixed(static_cast<float>(-linear.C() + linear.A() * slant)),
                       .yx = ToFixed(static_cast<float>(-linear.B())),
@@ -176,7 +176,7 @@ namespace krys::text
     }
 
     FT_GlyphSlot slot = face->glyph;
-    if (_options.SyntheticBold && slot->format == FT_GLYPH_FORMAT_OUTLINE)
+    if (_options.Synthetic.Bold && slot->format == FT_GLYPH_FORMAT_OUTLINE)
     {
       Embolden(slot->outline, FT_MulFix(face->units_per_EM, face->size->metrics.y_scale));
     }
@@ -236,7 +236,7 @@ namespace krys::text
     }
 
     FT_Outline &outline = face->glyph->outline;
-    if (_options.SyntheticBold)
+    if (_options.Synthetic.Bold)
     {
       // In font units, the em is the units per em.
       Embolden(outline, static_cast<FT_Pos>(face->units_per_EM));
@@ -244,7 +244,7 @@ namespace krys::text
 
     OutlineBuilder builder {.Path = {},
                             .Scale = size / static_cast<float>(face->units_per_EM),
-                            .Slant = _options.SyntheticOblique ? ObliqueSlant : 0.f,
+                            .Slant = _options.Synthetic.Oblique ? SyntheticStyle::ObliqueSlant : 0.f,
                             .Open = false};
     FT_Outline_Funcs functions {};
     functions.move_to = [](const FT_Vector *to, void *user)

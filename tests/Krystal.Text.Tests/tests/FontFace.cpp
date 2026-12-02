@@ -181,8 +181,8 @@ namespace krys::text::tests
   TEST_CASE("FontFace: synthesises bold and oblique", "[Text][FontFace]")
   {
     const auto regular = Face({.Hinting = FontHinting::None});
-    const auto bold = Face({.Hinting = FontHinting::None, .SyntheticBold = true});
-    const auto oblique = Face({.Hinting = FontHinting::None, .SyntheticOblique = true});
+    const auto bold = Face({.Hinting = FontHinting::None, .Synthetic = {.Bold = true}});
+    const auto oblique = Face({.Hinting = FontHinting::None, .Synthetic = {.Oblique = true}});
     const uint32 l = regular->GlyphIndex(U'l');
 
     const auto thin = regular->Rasterise(l, 48.f, 0.f);
