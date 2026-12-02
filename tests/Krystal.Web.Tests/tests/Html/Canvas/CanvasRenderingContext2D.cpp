@@ -423,7 +423,7 @@ namespace krys::web::tests
 
     // A conic gradient's angle starts from the x-axis.
     auto conic = context.CreateConicGradient(0, 50, 50).ReleaseValue();
-    CHECK(std::get<Gradient::ConicData>(conic->GetGradient().GetData()).AngleRadians
+    CHECK(std::get<ConicGradient>(conic->GetGradient().Get().Shape).AngleRadians
           == Catch::Approx(std::numbers::pi / 2));
 
     SECTION("patterns")

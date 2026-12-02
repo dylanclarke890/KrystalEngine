@@ -173,11 +173,9 @@ namespace krys::boo::tests
 
     SECTION("Paths with the fill rule, and gradients")
     {
-      auto gradient =
-        web::Gradient::Create(web::Gradient::LinearData {{0, 0}, {40, 0}},
-                              {ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Premultiplied});
-      gradient->AddColorStop({0, Colour::red});
-      gradient->AddColorStop({1, Colour::blue});
+      auto gradient = web::Gradient::Create({.Shape = LinearGradient {{0, 0}, {40, 0}}});
+      gradient->AddColorStop(web::ToGradientStop(0, Colour::red));
+      gradient->AddColorStop(web::ToGradientStop(1, Colour::blue));
       auto replayed = Replayed(
         [&](web::GraphicsContext &context)
         {
@@ -185,9 +183,26 @@ namespace krys::boo::tests
           context.SetFillGradient(Ref<web::Gradient>(gradient));
           context.FillPath(Star());
         });
-      const auto gradient2D = ToGradient(*gradient);
       auto direct = Draw([&](gfx::Renderer2D &renderer)
-                         { renderer.FillPath(ToPath(Star()), WindRule::EvenOdd, gradient2D); });
+                         { renderer.FillPath(ToPath(Star()), WindRule::EvenOdd, gradient->Get()); });
+      CHECK(Painted(direct));
+      CHECK(replayed == direct);
+    }
+
+    SECTION("A gradient at the context's alpha")
+    {
+      auto gradient = web::Gradient::Create({.Shape = LinearGradient {{0, 0}, {40, 0}}});
+      gradient->AddColorStop(web::ToGradientStop(0, Colour::red));
+      gradient->AddColorStop(web::ToGradientStop(1, Colour::blue));
+      auto replayed = Replayed(
+        [&](web::GraphicsContext &context)
+        {
+          context.SetAlpha(0.5f);
+          context.SetFillGradient(Ref<web::Gradient>(gradient));
+          context.FillRect({4, 4, 40, 20});
+        });
+      auto direct = Draw([&](gfx::Renderer2D &renderer)
+                         { renderer.FillRect({4, 4, 40, 20}, gfx::Paint2D(gradient->Get(), {}, 0.5f)); });
       CHECK(Painted(direct));
       CHECK(replayed == direct);
     }

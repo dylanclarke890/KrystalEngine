@@ -29,102 +29,54 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Maths/Geometry/Point.hpp"
-#include "Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp"
-#include "Krystal.Web/Graphics/GradientColorStops.hpp"
-#include "Krystal.Web/Graphics/GraphicsTypes.hpp"
+#include "Krystal.Maths/Geometry/GeometryForward.hpp"
+#include "Krystal.Paint/Gradient.hpp"
 
 namespace krys
 {
+  class Colour;
   class TextStream;
 }
 
 namespace krys::web
 {
-  /// @brief A linear, radial or conic gradient: its geometry, colour stops, interpolation and spread.
-  /// FIXME: Drawing (`fill`, the platform shaders and patterns) and the rendering resource observers come
-  /// with the graphics backend.
+  /// @brief A gradient shared by what draws with it: Krystal.Paint's description, which a canvas gradient
+  /// adds stops to after it's handed out, and a hash for caches drawn from it.
   class Gradient final : public ThreadSafeRefCounted<Gradient>
   {
-  public:
-    struct LinearData
-    {
-      PointF Point0;
-      PointF Point1;
-    };
-
-    struct RadialData
-    {
-      PointF Point0;
-      PointF Point1;
-      float StartRadius;
-      float EndRadius;
-      float AspectRatio; // For elliptical gradient, width / height.
-    };
-
-    struct ConicData
-    {
-      PointF Point0;
-      float AngleRadians;
-    };
-
-    using Data = Variant<LinearData, RadialData, ConicData>;
-
   private:
-    Data _data;
-    ColourInterpolationMethod _colorInterpolationMethod;
-    GradientSpreadMethod _spreadMethod;
-    GradientColorStops _stops;
+    krys::Gradient _gradient;
     mutable uint32 _cachedHash {0};
-    bool _isTransient {true};
 
   public:
-    /// @param isTransient Whether the gradient is drawn only a few times, so a backend needn't cache for it.
-    KRYS_NODISCARD static Ref<Gradient> Create(Data &&, ColourInterpolationMethod,
-                                               GradientSpreadMethod = GradientSpreadMethod::Pad,
-                                               GradientColorStops && = {}, bool isTransient = true) noexcept;
+    KRYS_NODISCARD static Ref<Gradient> Create(krys::Gradient gradient) noexcept;
 
     ~Gradient() noexcept;
 
-    KRYS_NODISCARD const Data &GetData() const noexcept
+    /// @brief The gradient as Krystal.Paint describes it, its stops in the order they were added.
+    KRYS_NODISCARD const krys::Gradient &Get() const noexcept KRYS_LIFETIME_BOUND
     {
-      return _data;
+      return _gradient;
     }
 
-    KRYS_NODISCARD ColourInterpolationMethod GetColorInterpolationMethod() const noexcept
+    void AddColorStop(GradientStop stop) noexcept;
+
+    KRYS_NODISCARD bool IsZeroSize() const noexcept
     {
-      return _colorInterpolationMethod;
+      return _gradient.IsZeroSize();
     }
-
-    KRYS_NODISCARD GradientSpreadMethod SpreadMethod() const noexcept
-    {
-      return _spreadMethod;
-    }
-
-    KRYS_NODISCARD const GradientColorStops &Stops() const noexcept
-    {
-      return _stops;
-    }
-
-    KRYS_NODISCARD bool IsTransient() const noexcept
-    {
-      return _isTransient;
-    }
-
-    void AddColorStop(GradientColorStop &&) noexcept;
-
-    KRYS_NODISCARD bool IsZeroSize() const noexcept;
 
     void AdjustParametersForTiledDrawing(SizeF &, RectF &, const SizeF &spacing) noexcept;
 
-    /// @brief A hash of the geometry, interpolation, spread and stops, for caches drawn from the gradient.
+    /// @brief A hash of the shape, interpolation, spread and stops, for caches drawn from the gradient.
     KRYS_NODISCARD uint32 Hash() const noexcept;
 
   private:
-    Gradient(Data &&, ColourInterpolationMethod, GradientSpreadMethod, GradientColorStops &&,
-             bool isTransient) noexcept;
+    explicit Gradient(krys::Gradient gradient) noexcept;
   };
+
+  /// @brief A stop of @p colour at @p offset, the colour in extended sRGB, which keeps colours outside sRGB.
+  KRYS_NODISCARD GradientStop ToGradientStop(float offset, const Colour &colour) noexcept;
 
   TextStream &operator<<(TextStream &ts, const Gradient &gradient) noexcept;
 }

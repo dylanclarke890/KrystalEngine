@@ -36,11 +36,12 @@ namespace krys::web::tests
 
     KRYS_NODISCARD Ref<Gradient> RedToBlue()
     {
-      auto gradient =
-        Gradient::Create(Gradient::LinearData {{0, 0}, {10, 0}},
-                         {ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Unpremultiplied});
-      gradient->AddColorStop({0, Colour::red});
-      gradient->AddColorStop({1, Colour::blue});
+      auto gradient = Gradient::Create(
+        {.Shape = LinearGradient {{0, 0}, {10, 0}},
+         .Interpolation = {.ColourSpace = ColourInterpolationMethod::SRGB {},
+                           .AlphaPremultiplication = AlphaPremultiplication::Unpremultiplied}});
+      gradient->AddColorStop(ToGradientStop(0, Colour::red));
+      gradient->AddColorStop(ToGradientStop(1, Colour::blue));
       return gradient;
     }
 
@@ -127,9 +128,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (10,0))
-    (color-interpolation-method sRGB unpremultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB unpremultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (begin-transparency-layer
   (opacity 0.50))
 (draw-lines-for-text

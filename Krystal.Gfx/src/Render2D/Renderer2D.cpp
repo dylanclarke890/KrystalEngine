@@ -1855,7 +1855,7 @@ void main()
     // paint's alpha. A shadow is coverage in its colour: a colour glyph's alpha.
     const bool image = glyph.Colour && !shadow;
     const uint32 mask = glyph.Colour ? AlphaMask : Mask;
-    const uint8 alpha = paint.Gradient != NoGradient ? 255u : paint.Colour[3];
+    const uint8 alpha = paint.Colour[3];
     AddInstance(
       {.Rect = {static_cast<float>(x + bounds.X()), static_cast<float>(y + bounds.Y()),
                 static_cast<float>(bounds.Width()), static_cast<float>(bounds.Height())},
@@ -1975,7 +1975,7 @@ void main()
     }
     const auto &shadow = *_state.DropShadow;
     const auto colour = shadow.Colour.Resolved();
-    const uint32 paintAlpha = paint.Gradient != NoGradient ? 255u : paint.Colour[3];
+    const uint32 paintAlpha = paint.Colour[3];
     const auto alpha = static_cast<uint8>((colour.Alpha * paintAlpha + 127u) / 255u);
     const auto blur =
       detail::ValidBlur({shadow.BlurRadius.Width() * 0.5f, shadow.BlurRadius.Height() * 0.5f});
@@ -2015,7 +2015,8 @@ void main()
       return !pattern->Texture.IsValid() || !(pattern->Opacity > 0.f);
     }
     const auto *gradient = paint.GetGradient();
-    return gradient != nullptr ? gradient->Stops.empty() : paint.GetColour().Resolved().Alpha == 0u;
+    return gradient != nullptr ? gradient->Stops.empty() || !(paint.GetGradientOpacity() > 0.f)
+                               : paint.GetColour().Resolved().Alpha == 0u;
   }
 
   Maybe<Renderer2D::ResolvedPaint> Renderer2D::ResolvePattern(const ImagePattern2D &pattern) noexcept
@@ -2081,9 +2082,24 @@ void main()
                             .Gradient = NoGradient};
     }
 
-    // A premultiplied colour, as an instance's straight colour.
-    auto solid = [](const Array<float, 4> &colour) -> Maybe<ResolvedPaint>
+    // The gradient's opacity is its instances' alpha (the shader multiplies the gradient by their colour), or
+    // scales a solid colour it comes down to.
+    const float opacity =
+      std::isfinite(paint.GetGradientOpacity()) ? std::clamp(paint.GetGradientOpacity(), 0.f, 1.f) : 0.f;
+    // NOLINTNEXTLINE(bugprone-incorrect-roundings): never negative.
+    const auto opacityAlpha = static_cast<uint8>(opacity * 255.f + 0.5f);
+    if (opacityAlpha == 0u)
     {
+      return {};
+    }
+
+    // A premultiplied colour, as an instance's straight colour.
+    auto solid = [opacity](Array<float, 4> colour) -> Maybe<ResolvedPaint>
+    {
+      for (auto &component : colour)
+      {
+        component *= opacity;
+      }
       // NOLINTNEXTLINE(bugprone-incorrect-roundings): never negative.
       const auto alpha = static_cast<uint8>(std::clamp(colour[3], 0.f, 1.f) * 255.f + 0.5f);
       if (alpha == 0u)
@@ -2119,16 +2135,16 @@ void main()
       [&](const LinearGradient &linear)
       {
         // The line runs along x from 0 to 1, and y across it.
-        const float dx = linear.Point1.x - linear.Point0.x;
-        const float dy = linear.Point1.y - linear.Point0.y;
+        const float dx = linear.Point1.X() - linear.Point0.X();
+        const float dy = linear.Point1.Y() - linear.Point0.Y();
         degenerate = !(std::sqrt(dx * dx + dy * dy) > degenerateThreshold);
-        shape = AffineTransform(dx, dy, -dy, dx, linear.Point0.x, linear.Point0.y);
+        shape = AffineTransform(dx, dy, -dy, dx, linear.Point0.X(), linear.Point0.Y());
       },
       [&](const RadialGradient &radial)
       {
         // Elliptical gradients squash circles vertically about the first centre, which is the origin.
         const float aspectRatio = radial.AspectRatio;
-        shape = AffineTransform::CreateTranslation(SizeF(radial.Point0.x, radial.Point0.y))
+        shape = AffineTransform::CreateTranslation(SizeF(radial.Point0.X(), radial.Point0.Y()))
                 * AffineTransform::CreateScale(SizeF(1.f, aspectRatio != 1.f ? 1.f / aspectRatio : 1.f));
         auto radius = [](float value)
         {
@@ -2136,8 +2152,8 @@ void main()
         };
         const float startRadius = radius(radial.StartRadius);
         const float endRadius = radius(radial.EndRadius);
-        const float dx = radial.Point1.x - radial.Point0.x;
-        const float dy = radial.Point1.y - radial.Point0.y;
+        const float dx = radial.Point1.X() - radial.Point0.X();
+        const float dy = radial.Point1.Y() - radial.Point0.Y();
         data.Shape = RadialShape;
         data.Radial = {dx, dy, startRadius, endRadius};
 
@@ -2165,7 +2181,7 @@ void main()
       {
         // Upright at the start angle, then clockwise: from x in the shape's space.
         data.Shape = ConicShape;
-        shape = AffineTransform::CreateTranslation(SizeF(conic.Point0.x, conic.Point0.y))
+        shape = AffineTransform::CreateTranslation(SizeF(conic.Point0.X(), conic.Point0.Y()))
                 * AffineTransform().RotateRadians(conic.AngleRadians - 1.57079632679f);
       });
 
@@ -2192,13 +2208,13 @@ void main()
           && last.Radial == data.Radial && last.StopCount == data.StopCount
           && std::equal(_flattened.begin(), _flattened.end(), _gradientStops.begin() + last.FirstStop))
       {
-        return ResolvedPaint {.Colour = {255u, 255u, 255u, 255u},
+        return ResolvedPaint {.Colour = {255u, 255u, 255u, opacityAlpha},
                               .Gradient = static_cast<uint32>(_gradients.size() - 1u)};
       }
     }
     _gradientStops.insert(_gradientStops.end(), _flattened.begin(), _flattened.end());
     _gradients.push_back(data);
-    return ResolvedPaint {.Colour = {255u, 255u, 255u, 255u},
+    return ResolvedPaint {.Colour = {255u, 255u, 255u, opacityAlpha},
                           .Gradient = static_cast<uint32>(_gradients.size() - 1u)};
   }
 

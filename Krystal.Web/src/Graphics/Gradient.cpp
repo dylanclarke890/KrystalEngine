@@ -25,7 +25,7 @@
  */
 
 #include "Krystal.Web/Graphics/Gradient.hpp"
-#include "Krystal.Colour/ColourTextStream.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Core/Visitor.hpp"
@@ -34,18 +34,12 @@
 
 namespace krys::web
 {
-  Ref<Gradient> Gradient::Create(Data &&data, ColourInterpolationMethod colorInterpolationMethod,
-                                 GradientSpreadMethod spreadMethod, GradientColorStops &&stops,
-                                 bool isTransient) noexcept
+  Ref<Gradient> Gradient::Create(krys::Gradient gradient) noexcept
   {
-    return AdoptRef(*new Gradient(krys::move(data), colorInterpolationMethod, spreadMethod, krys::move(stops),
-                                  isTransient));
+    return AdoptRef(*new Gradient(krys::move(gradient)));
   }
 
-  Gradient::Gradient(Data &&data, ColourInterpolationMethod colorInterpolationMethod,
-                     GradientSpreadMethod spreadMethod, GradientColorStops &&stops, bool isTransient) noexcept
-      : _data {krys::move(data)}, _colorInterpolationMethod {colorInterpolationMethod},
-        _spreadMethod {spreadMethod}, _stops {krys::move(stops)}, _isTransient {isTransient}
+  Gradient::Gradient(krys::Gradient gradient) noexcept : _gradient {krys::move(gradient)}
   {
   }
 
@@ -64,8 +58,8 @@ namespace krys::web
     }
 
     krys::SwitchOn(
-      _data,
-      [&](const LinearData &data)
+      _gradient.Shape,
+      [&](const LinearGradient &data)
       {
         if (data.Point0.X() == data.Point1.X())
         {
@@ -83,25 +77,12 @@ namespace krys::web
         srcRect.SetHeight(1);
         srcRect.SetY(0);
       },
-      [](const RadialData &) {}, [](const ConicData &) {});
+      [](const RadialGradient &) {}, [](const ConicGradient &) {});
   }
 
-  bool Gradient::IsZeroSize() const noexcept
+  void Gradient::AddColorStop(GradientStop stop) noexcept
   {
-    return krys::SwitchOn(
-      _data, [](const LinearData &data)
-      { return data.Point0.X() == data.Point1.X() && data.Point0.Y() == data.Point1.Y(); },
-      [](const RadialData &data)
-      {
-        return data.Point0.X() == data.Point1.X() && data.Point0.Y() == data.Point1.Y()
-               && data.StartRadius == data.EndRadius;
-      },
-      [](const ConicData &) { return false; });
-  }
-
-  void Gradient::AddColorStop(GradientColorStop &&stop) noexcept
-  {
-    _stops.AddColorStop(krys::move(stop));
+    _gradient.Stops.push_back(stop);
     _cachedHash = 0;
   }
 
@@ -118,22 +99,22 @@ namespace krys::web
         return combine(combine(hash, value.X()), value.Y());
       };
 
-      size_t hash = std::visit(
-        CreateVisitor(
-          [&](const LinearData &data) { return point(point(1u, data.Point0), data.Point1); },
-          [&](const RadialData &data)
-          {
-            return combine(
-              combine(combine(point(point(2u, data.Point0), data.Point1), data.StartRadius), data.EndRadius),
-              data.AspectRatio);
-          },
-          [&](const ConicData &data) { return combine(point(3u, data.Point0), data.AngleRadians); }),
-        _data);
-      hash = CombineFastHashes(hash, _colorInterpolationMethod, _spreadMethod);
-      for (const auto &stop : _stops.GetSorted().Stops())
+      size_t hash = krys::SwitchOn(
+        _gradient.Shape,
+        [&](const LinearGradient &data) { return point(point(1u, data.Point0), data.Point1); },
+        [&](const RadialGradient &data)
+        {
+          return combine(
+            combine(combine(point(point(2u, data.Point0), data.Point1), data.StartRadius), data.EndRadius),
+            data.AspectRatio);
+        },
+        [&](const ConicGradient &data) { return combine(point(3u, data.Point0), data.AngleRadians); });
+      hash = CombineFastHashes(hash, _gradient.Interpolation, _gradient.Spread);
+      for (const auto &stop : _gradient.Stops)
       {
         hash = combine(hash, stop.Offset);
-        hash = CombineFastHashes(hash, stop.Color);
+        const auto [red, green, blue, alpha] = stop.Colour.Unresolved();
+        hash = combine(combine(combine(combine(hash, red), green), blue), alpha);
       }
       // Zero means the hash isn't computed yet.
       _cachedHash = static_cast<uint32>(hash) | 1u;
@@ -141,31 +122,14 @@ namespace krys::web
     return _cachedHash;
   }
 
+  GradientStop ToGradientStop(float offset, const Colour &colour) noexcept
+  {
+    const auto [red, green, blue, alpha] = colour.ToColourTypeLossy<ExtendedSRGBA<float>>().Resolved();
+    return {.Offset = offset, .Colour = {red, green, blue, alpha}};
+  }
+
   TextStream &operator<<(TextStream &ts, const Gradient &gradient) noexcept
   {
-    std::visit(CreateVisitor(
-                 [&](const Gradient::LinearData &data)
-                 {
-                   ts.DumpProperty(u8"p0", data.Point0);
-                   ts.DumpProperty(u8"p1", data.Point1);
-                 },
-                 [&](const Gradient::RadialData &data)
-                 {
-                   ts.DumpProperty(u8"p0", data.Point0);
-                   ts.DumpProperty(u8"p1", data.Point1);
-                   ts.DumpProperty(u8"start-radius", data.StartRadius);
-                   ts.DumpProperty(u8"end-radius", data.EndRadius);
-                   ts.DumpProperty(u8"aspect-ratio", data.AspectRatio);
-                 },
-                 [&](const Gradient::ConicData &data)
-                 {
-                   ts.DumpProperty(u8"p0", data.Point0);
-                   ts.DumpProperty(u8"angle-radians", data.AngleRadians);
-                 }),
-               gradient.GetData());
-    ts.DumpProperty(u8"color-interpolation-method", gradient.GetColorInterpolationMethod());
-    ts.DumpProperty(u8"spread-method", gradient.SpreadMethod());
-    ts.DumpProperty(u8"stops", gradient.Stops());
-    return ts;
+    return ts << gradient.Get();
   }
 }

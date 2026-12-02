@@ -59,9 +59,11 @@ namespace krys::web
 
   Ref<Gradient> LegacyRenderSVGResourceLinearGradient::BuildGradient() const noexcept
   {
-    return Gradient::Create(Gradient::LinearData {StartPoint(_attributes), EndPoint(_attributes)},
-                            {ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Unpremultiplied},
-                            PlatformSpreadMethodFromSVGType(_attributes.SpreadMethod()),
-                            GradientColorStops {_attributes.Stops()}, false);
+    return Gradient::Create(
+      {.Shape = LinearGradient {StartPoint(_attributes), EndPoint(_attributes)},
+       .Stops = _attributes.Stops(),
+       .Spread = PlatformSpreadMethodFromSVGType(_attributes.SpreadMethod()),
+       .Interpolation = {.ColourSpace = ColourInterpolationMethod::SRGB {},
+                         .AlphaPremultiplication = AlphaPremultiplication::Unpremultiplied}});
   }
 }

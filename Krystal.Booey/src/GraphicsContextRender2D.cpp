@@ -321,8 +321,7 @@ namespace krys::boo
                                          RequiresClipToRect) noexcept
   {
     PrepareDraw();
-    const auto gradient2D = ToGradient(gradient, Alpha());
-    _renderer.FillRect(boundaries, gfx::Paint2D(gradient2D, gradientSpaceTransform));
+    _renderer.FillRect(boundaries, gfx::Paint2D(gradient.Get(), gradientSpaceTransform, Alpha()));
   }
 
   void GraphicsContextRender2D::FillRoundedRectImpl(const RoundedRect &rect, const Colour &color) noexcept
@@ -747,7 +746,9 @@ namespace krys::boo
     }
     if (auto *gradient = brush.GetGradient())
     {
-      return {.Gradient = ToGradient(*gradient, Alpha()), .GradientSpace = brush.GradientSpaceTransform()};
+      return {.Gradient = ShareRefPtr(gradient),
+              .GradientSpace = brush.GradientSpaceTransform(),
+              .GradientOpacity = Alpha()};
     }
     return {.Colour = ToColour(brush.GetColor(), Alpha())};
   }
@@ -761,7 +762,9 @@ namespace krys::boo
     }
     if (auto *gradient = brush.GetGradient())
     {
-      return {.Gradient = ToGradient(*gradient, Alpha()), .GradientSpace = brush.GradientSpaceTransform()};
+      return {.Gradient = ShareRefPtr(gradient),
+              .GradientSpace = brush.GradientSpaceTransform(),
+              .GradientOpacity = Alpha()};
     }
     return {.Colour = ToColour(brush.GetColor(), Alpha())};
   }

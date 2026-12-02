@@ -6,13 +6,9 @@ namespace krys
   bool Gradient::IsZeroSize() const noexcept
   {
     return SwitchOn(
-      Shape, [](const LinearGradient &data)
-      { return data.Point0.x == data.Point1.x && data.Point0.y == data.Point1.y; },
+      Shape, [](const LinearGradient &data) { return data.Point0 == data.Point1; },
       [](const RadialGradient &data)
-      {
-        return data.Point0.x == data.Point1.x && data.Point0.y == data.Point1.y
-               && data.StartRadius == data.EndRadius;
-      },
+      { return data.Point0 == data.Point1 && data.StartRadius == data.EndRadius; },
       [](const ConicGradient &) { return false; });
   }
 }

@@ -40,6 +40,7 @@ namespace krys::gfx
     SRGBA<uint8> _colour {};
     const Gradient *_gradient {nullptr};
     AffineTransform _gradientSpace {};
+    float _gradientOpacity {1.f};
     const ImagePattern2D *_pattern {nullptr};
 
   public:
@@ -48,9 +49,11 @@ namespace krys::gfx
     {
     }
 
-    /// @brief A gradient, its coordinates mapped into the draw's by `gradientSpace`.
-    constexpr Paint2D(const Gradient &gradient, const AffineTransform &gradientSpace = {}) noexcept
-        : _gradient(&gradient), _gradientSpace(gradientSpace)
+    /// @brief A gradient, its coordinates mapped into the draw's by `gradientSpace`, its alpha multiplied by
+    /// `opacity` (from 0 to 1).
+    constexpr Paint2D(const Gradient &gradient, const AffineTransform &gradientSpace = {},
+                      float opacity = 1.f) noexcept
+        : _gradient(&gradient), _gradientSpace(gradientSpace), _gradientOpacity(opacity)
     {
     }
 
@@ -80,6 +83,12 @@ namespace krys::gfx
     KRYS_NODISCARD constexpr const AffineTransform &GetGradientSpace() const noexcept
     {
       return _gradientSpace;
+    }
+
+    /// @brief What the gradient's alpha is multiplied by, from 0 to 1.
+    KRYS_NODISCARD constexpr float GetGradientOpacity() const noexcept
+    {
+      return _gradientOpacity;
     }
   };
 }

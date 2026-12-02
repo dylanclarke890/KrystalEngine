@@ -124,9 +124,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,10))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore))");
   }
 

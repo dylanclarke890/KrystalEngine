@@ -111,30 +111,4 @@ namespace krys::boo::tests
       CHECK(closes == 2u);
     }
   }
-
-  TEST_CASE("Render2D conversions: gradients", "[UI]")
-  {
-    auto gradient =
-      web::Gradient::Create(web::Gradient::RadialData {{1, 2}, {3, 4}, 5, 6, 0.5f},
-                            {ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied},
-                            GradientSpreadMethod::Reflect);
-    gradient->AddColorStop({0.25f, Colour::red});
-    gradient->AddColorStop({1, Colour(SRGBA<uint8> {0, 0, 255, 128})});
-
-    const auto converted = ToGradient(*gradient, 0.5f);
-    const auto &radial = std::get<RadialGradient>(converted.Shape);
-    CHECK(radial.Point0 == Vec2f {1, 2});
-    CHECK(radial.Point1 == Vec2f {3, 4});
-    CHECK(radial.StartRadius == 5);
-    CHECK(radial.EndRadius == 6);
-    CHECK(radial.AspectRatio == 0.5f);
-    CHECK(converted.Spread == GradientSpreadMethod::Reflect);
-    CHECK(std::holds_alternative<ColourInterpolationMethod::OKLab>(converted.Interpolation.ColourSpace));
-    REQUIRE(converted.Stops.size() == 2u);
-    CHECK(converted.Stops[0].Offset == 0.25f);
-    CHECK(converted.Stops[0].Colour.Resolved().Red == Catch::Approx(1.f));
-    // The context's alpha multiplies each stop's.
-    CHECK(converted.Stops[0].Colour.Resolved().Alpha == Catch::Approx(0.5f));
-    CHECK(converted.Stops[1].Colour.Resolved().Alpha == Catch::Approx(0.25f).margin(0.01f));
-  }
 }

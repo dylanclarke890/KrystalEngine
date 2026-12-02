@@ -251,32 +251,4 @@ namespace krys::boo
     path.ApplySegments([&](const web::PathSegment &segment) { builder.Add(segment); });
     return builder.Take();
   }
-
-  Gradient ToGradient(const web::Gradient &gradient, float alpha) noexcept
-  {
-    Gradient result;
-    std::visit(CreateVisitor([&](const web::Gradient::LinearData &data)
-                             { result.Shape = LinearGradient {ToVec2f(data.Point0), ToVec2f(data.Point1)}; },
-                             [&](const web::Gradient::RadialData &data)
-                             {
-                               result.Shape = RadialGradient {.Point0 = ToVec2f(data.Point0),
-                                                              .Point1 = ToVec2f(data.Point1),
-                                                              .StartRadius = data.StartRadius,
-                                                              .EndRadius = data.EndRadius,
-                                                              .AspectRatio = data.AspectRatio};
-                             },
-                             [&](const web::Gradient::ConicData &data)
-                             { result.Shape = ConicGradient {ToVec2f(data.Point0), data.AngleRadians}; }),
-               gradient.GetData());
-
-    for (const auto &stop : gradient.Stops().Stops())
-    {
-      const auto [red, green, blue, opacity] =
-        stop.Color.ToColourTypeLossy<ExtendedSRGBA<float>>().Resolved();
-      result.Stops.push_back({.Offset = stop.Offset, .Colour = {red, green, blue, opacity * alpha}});
-    }
-    result.Spread = gradient.SpreadMethod();
-    result.Interpolation = gradient.GetColorInterpolationMethod();
-    return result;
-  }
 }

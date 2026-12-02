@@ -60,7 +60,9 @@ layer at (0,0) size 800x104
       u8R"html(<rect x=10 y=10 width=40 height=20 fill="url(#g)" fill-opacity=0.5 /></svg></body>)html");
     CAPTURE(css::tests::ToNarrow(painted));
     CHECK(Contains(painted, u8"(gradient-space-transform {m=((40.00,0.00)(0.00,20.00)) t=(10.00,10.00)})"));
-    CHECK(Contains(painted, u8"(stops [#FF0000 at 0.60, #0000FF at 0.60, #00FF00 at 1.00])"));
+    CHECK(Contains(
+      painted,
+      u8"(stops [color(srgb 1 0 0) at 0.60, color(srgb 0 0 1) at 0.60, color(srgb 0 1 0) at 1.00])"));
     CHECK(Contains(painted, u8"(alpha 0.50)"));
     CHECK(Contains(painted, u8"(fill-rect\n  (rect at (10,10) size 40x20)"));
   }

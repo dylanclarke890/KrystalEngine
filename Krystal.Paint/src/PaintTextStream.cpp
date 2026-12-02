@@ -27,9 +27,12 @@
 
 #include "Krystal.Paint/PaintTextStream.hpp"
 #include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourTextStream.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Paint/DropShadow.hpp"
+#include "Krystal.Paint/Gradient.hpp"
 #include "Krystal.Paint/LayerFilter.hpp"
 
 namespace krys
@@ -129,6 +132,39 @@ namespace krys
       case FilterEdgeMode::Duplicate: ts << "duplicate"; break;
       case FilterEdgeMode::Wrap:      ts << "wrap"; break;
     }
+    return ts;
+  }
+
+  TextStream &operator<<(TextStream &ts, const GradientStop &stop) noexcept
+  {
+    return ts << Colour {stop.Colour} << " at " << stop.Offset;
+  }
+
+  TextStream &operator<<(TextStream &ts, const Gradient &gradient) noexcept
+  {
+    SwitchOn(
+      gradient.Shape,
+      [&](const LinearGradient &linear)
+      {
+        ts.DumpProperty(u8"p0", linear.Point0);
+        ts.DumpProperty(u8"p1", linear.Point1);
+      },
+      [&](const RadialGradient &radial)
+      {
+        ts.DumpProperty(u8"p0", radial.Point0);
+        ts.DumpProperty(u8"p1", radial.Point1);
+        ts.DumpProperty(u8"start-radius", radial.StartRadius);
+        ts.DumpProperty(u8"end-radius", radial.EndRadius);
+        ts.DumpProperty(u8"aspect-ratio", radial.AspectRatio);
+      },
+      [&](const ConicGradient &conic)
+      {
+        ts.DumpProperty(u8"p0", conic.Point0);
+        ts.DumpProperty(u8"angle-radians", conic.AngleRadians);
+      });
+    ts.DumpProperty(u8"interpolation", gradient.Interpolation);
+    ts.DumpProperty(u8"spread", gradient.Spread);
+    ts.DumpProperty(u8"stops", Span<const GradientStop> {gradient.Stops});
     return ts;
   }
 

@@ -189,8 +189,10 @@ namespace krys::boo
     struct Brush
     {
       SRGBA<uint8> Colour {};
-      Maybe<Gradient> Gradient;
+      RefPtr<web::Gradient> Gradient;
       AffineTransform GradientSpace {};
+      /// @brief The context's alpha, which multiplies the gradient's.
+      float GradientOpacity {1.f};
       Maybe<gfx::ImagePattern2D> Pattern;
 
       KRYS_NODISCARD gfx::Paint2D Paint() const noexcept
@@ -199,7 +201,8 @@ namespace krys::boo
         {
           return gfx::Paint2D(*Pattern);
         }
-        return Gradient ? gfx::Paint2D(*Gradient, GradientSpace) : gfx::Paint2D(Colour);
+        return Gradient ? gfx::Paint2D(Gradient->Get(), GradientSpace, GradientOpacity)
+                        : gfx::Paint2D(Colour);
       }
     };
 

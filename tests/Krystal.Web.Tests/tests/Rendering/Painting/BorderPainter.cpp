@@ -352,9 +352,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (save)
 (clip
@@ -370,9 +370,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (save)
 (clip
@@ -388,9 +388,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (save)
 (clip
@@ -406,9 +406,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (save)
 (clip
@@ -424,9 +424,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (save)
 (clip
@@ -442,9 +442,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (save)
 (clip
@@ -460,9 +460,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (save)
 (clip
@@ -478,9 +478,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore))");
 
     CHECK(Painted(u8"<style>body{margin:0}div{width:20px;height:10px;border:5px "
@@ -496,9 +496,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (draw-pattern-imagebuffer
   (pattern-transform {m=((0.56,0.00)(0.00,0.63)) t=(0.00,0.00)})
@@ -522,9 +522,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (save)
 (clip
@@ -542,9 +542,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (draw-pattern-imagebuffer
   (pattern-transform {m=((0.56,0.00)(0.00,0.63)) t=(0.00,0.00)})
@@ -568,9 +568,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (draw-pattern-imagebuffer
   (pattern-transform {m=((0.83,0.00)(0.00,0.83)) t=(0.00,0.00)})

@@ -19,8 +19,9 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
-#include "Krystal.Web/Graphics/GradientColorStops.hpp"
+#include "Krystal.Paint/Gradient.hpp"
 #include "Krystal.Web/Svg/Elements/SVGGradientElement.hpp"
 #include "Krystal.Web/Svg/SVGUnitTypes.hpp"
 
@@ -32,7 +33,7 @@ namespace krys::web::svg
   private:
     // Properties
     AffineTransform _gradientTransform;
-    GradientColorStops _stops;
+    List<GradientStop> _stops;
 
     SVGSpreadMethodType _spreadMethod {SVGSpreadMethodPad};
     SVGUnitTypes::SVGUnitType _gradientUnits {SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX};
@@ -58,7 +59,7 @@ namespace krys::web::svg
       return _gradientTransform;
     }
 
-    KRYS_NODISCARD const GradientColorStops &Stops() const noexcept
+    KRYS_NODISCARD const List<GradientStop> &Stops() const noexcept
     {
       return _stops;
     }
@@ -81,7 +82,7 @@ namespace krys::web::svg
       _gradientTransformSet = true;
     }
 
-    void SetStops(GradientColorStops &&value) noexcept
+    void SetStops(List<GradientStop> value) noexcept
     {
       _stops = krys::move(value);
     }
@@ -103,7 +104,7 @@ namespace krys::web::svg
 
     KRYS_NODISCARD bool HasStops() const noexcept
     {
-      return !_stops.IsEmpty();
+      return !_stops.empty();
     }
   };
 }

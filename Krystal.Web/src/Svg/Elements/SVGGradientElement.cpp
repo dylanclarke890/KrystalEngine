@@ -22,7 +22,7 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGGradientElement.hpp"
-#include "Krystal.Web/Graphics/GradientColorStops.hpp"
+#include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Svg/Elements/SVGStopElement.hpp"
 #include "Krystal.Web/Svg/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/Svg/SVGNames.hpp"
@@ -108,9 +108,9 @@ namespace krys::web
     InvalidateGradientResource();
   }
 
-  GradientColorStops SVGGradientElement::BuildStops() noexcept
+  List<GradientStop> SVGGradientElement::BuildStops() noexcept
   {
-    GradientColorStops stops;
+    List<GradientStop> stops;
     float previousOffset = 0.0f;
     for (auto *child = FirstChild(); child; child = child->NextSibling())
     {
@@ -122,7 +122,7 @@ namespace krys::web
       }
       auto monotonicallyIncreasingOffset = std::clamp(stop->Offset(), previousOffset, 1.0f);
       previousOffset = monotonicallyIncreasingOffset;
-      stops.AddColorStop({monotonicallyIncreasingOffset, stop->StopColorIncludingOpacity()});
+      stops.push_back(ToGradientStop(monotonicallyIncreasingOffset, stop->StopColorIncludingOpacity()));
     }
     return stops;
   }

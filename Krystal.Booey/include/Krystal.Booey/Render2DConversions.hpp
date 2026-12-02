@@ -30,7 +30,4 @@ namespace krys::boo
 
   /// @brief A path's segments as a `Path`: arcs, ellipses and rounded rects become curves.
   KRYS_NODISCARD Path ToPath(const web::Path &path) noexcept;
-
-  /// @brief A gradient as Render2D paints it, its stops' alpha multiplied by @p alpha.
-  KRYS_NODISCARD Gradient ToGradient(const web::Gradient &gradient, float alpha = 1.f) noexcept;
 }

@@ -170,14 +170,14 @@ namespace krys::web::style::tests
       CHECK(IsOpaque(gradient, Style));
 
       auto platform = CreatePlatformGradient(gradient, {100, 50}, Style);
-      const auto &data = std::get<web::Gradient::LinearData>(platform->GetData());
+      const auto &data = std::get<krys::LinearGradient>(platform->Get().Shape);
       CHECK(data.Point0 == PointF {0, 0});
       CHECK(data.Point1 == PointF {0, 50});
-      REQUIRE(platform->Stops().size() == 2);
-      CHECK(platform->Stops().Stops()[0].Offset == 0);
-      CHECK(platform->Stops().Stops()[0].Color == styleRed);
-      CHECK(platform->Stops().Stops()[1].Offset == 1);
-      CHECK(platform->SpreadMethod() == GradientSpreadMethod::Pad);
+      REQUIRE(platform->Get().Stops.size() == 2);
+      CHECK(platform->Get().Stops[0].Offset == 0);
+      CHECK(platform->Get().Stops[0].Colour == ToGradientStop(0, styleRed).Colour);
+      CHECK(platform->Get().Stops[1].Offset == 1);
+      CHECK(platform->Get().Spread == GradientSpreadMethod::Pad);
     }
 
     SECTION("stop positions")
@@ -188,11 +188,11 @@ namespace krys::web::style::tests
                                                            Stop(styleRed, 80.0f), Stop(styleBlue, 40.0f)}}};
       Gradient gradient {css::FunctionNotation<css::ValueId::LinearGradient, LinearGradient> {linear}};
       auto platform = CreatePlatformGradient(gradient, {100, 100}, Style);
-      REQUIRE(platform->Stops().size() == 4);
-      CHECK(platform->Stops().Stops()[0].Offset == 0);
-      CHECK(platform->Stops().Stops()[1].Offset == Approx(0.4));
-      CHECK(platform->Stops().Stops()[2].Offset == Approx(0.8));
-      CHECK(platform->Stops().Stops()[3].Offset == Approx(0.8));
+      REQUIRE(platform->Get().Stops.size() == 4);
+      CHECK(platform->Get().Stops[0].Offset == 0);
+      CHECK(platform->Get().Stops[1].Offset == Approx(0.4));
+      CHECK(platform->Get().Stops[2].Offset == Approx(0.8));
+      CHECK(platform->Get().Stops[3].Offset == Approx(0.8));
     }
 
     SECTION("repeating")
@@ -203,8 +203,8 @@ namespace krys::web::style::tests
         css::FunctionNotation<css::ValueId::RepeatingLinearGradient, LinearGradient> {linear}};
       auto platform = CreatePlatformGradient(gradient, {100, 100}, Style);
       // The stops repeat to fill the gradient line.
-      REQUIRE(platform->Stops().size() > 2);
-      CHECK(platform->Stops().Stops().back().Offset >= 1);
+      REQUIRE(platform->Get().Stops.size() > 2);
+      CHECK(platform->Get().Stops.back().Offset >= 1);
     }
 
     SECTION("current colour")
@@ -219,7 +219,7 @@ namespace krys::web::style::tests
       CHECK_FALSE(StopsAreCacheable(gradient));
       Style.SetColor(Colour {styleRed});
       auto platform = CreatePlatformGradient(gradient, {10, 10}, Style);
-      CHECK(platform->Stops().Stops()[0].Color == styleRed);
+      CHECK(platform->Get().Stops[0].Colour == ToGradientStop(0, styleRed).Colour);
     }
   }
 

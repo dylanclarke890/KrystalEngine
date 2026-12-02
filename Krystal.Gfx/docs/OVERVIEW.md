@@ -33,7 +33,7 @@ Krystal.Gfx holds the render hardware interface (the RHI, `krys::gfx`) and Rende
 - Each batch that copies the backdrop costs a pass split and a copy, and overlapping blended draws copy once each. A draw's reach is a bounding box, so nearby draws may not share a copy.
 - A clip chain holds at most 16 shape clips; more assert and the extra clip is dropped. If a frame's transient memory runs out, its draws are dropped (an assert in debug builds).
 - Antialiasing is approximate in places. The analytic rounded-box shadow is within about 2 colour steps of numerical integration. Shadows and layer blurs take a deviation across and one down; a transform that turns by other than a right angle, or skews, maps a blur to the closest one along the axes (`MapBlurRadius`), not the turned Gaussian. Analytic coverage on curves and diagonals can differ from true area by up to a tenth of a pixel's coverage, and rects thinner than a pixel come out heavier than their true coverage. Flattened gradient colours are within a quarter of a step of the interpolation at the samples and up to half a step at clamping kinks.
-- Images cast no drop shadows, and a gradient's shadow uses its shape's coverage as if opaque. `LayerFilter::DropShadow` covers CSS `drop-shadow()` filters.
+- Images cast no drop shadows, and a gradient's shadow uses its shape's coverage at the paint's opacity, as if its stops were opaque. `LayerFilter::DropShadow` covers CSS `drop-shadow()` filters.
 
 ### Missing
 

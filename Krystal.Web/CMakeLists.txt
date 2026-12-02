@@ -1524,8 +1524,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Geometry/RectCorners.hpp
   include/Krystal.Web/Graphics/Geometry/RectEdges.hpp
   include/Krystal.Web/Graphics/Gradient.hpp
-  include/Krystal.Web/Graphics/GradientColorStop.hpp
-  include/Krystal.Web/Graphics/GradientColorStops.hpp
   include/Krystal.Web/Graphics/GraphicsContext.hpp
   include/Krystal.Web/Graphics/GraphicsContextState.hpp
   include/Krystal.Web/Graphics/GraphicsContextStateSaver.hpp
@@ -1700,8 +1698,6 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Geometry/LayoutUnit.cpp
   src/Graphics/Geometry/RayIntersection.cpp
   src/Graphics/Gradient.cpp
-  src/Graphics/GradientColorStop.cpp
-  src/Graphics/GradientColorStops.cpp
   src/Graphics/GraphicsContext.cpp
   src/Graphics/GraphicsContextState.cpp
   src/Graphics/GraphicsContextSwitcher.cpp

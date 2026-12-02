@@ -2074,12 +2074,12 @@ namespace krys::gfx::tests
     }
 
     /// @brief The largest offset whose circle, with a radius that isn't negative, passes through the point.
-    KRYS_NODISCARD Maybe<double> ConicalOffset(double x, double y, Vec2f c0, float r0, Vec2f c1, float r1)
+    KRYS_NODISCARD Maybe<double> ConicalOffset(double x, double y, PointF c0, float r0, PointF c1, float r1)
     {
-      const double cdx = c1.x - c0.x;
-      const double cdy = c1.y - c0.y;
-      const double px = x - c0.x;
-      const double py = y - c0.y;
+      const double cdx = c1.X() - c0.X();
+      const double cdy = c1.Y() - c0.Y();
+      const double px = x - c0.X();
+      const double py = y - c0.Y();
       const double dr = static_cast<double>(r1) - r0;
       const double a = cdx * cdx + cdy * cdy - dr * dr;
       const double b = px * cdx + py * cdy + r0 * dr;
@@ -2155,6 +2155,58 @@ namespace krys::gfx::tests
     CHECK(At(pixels, 7u, 0u) == Blue);
   }
 
+  TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: fades gradients by their opacity", "[Gfx][Render2D][GPU]")
+  {
+    // A gradient at half opacity draws as the gradient with its stops at half alpha, and its shadow at half
+    // alpha (a gradient's own stops' alpha doesn't reach its shadow); a gradient that comes down to one
+    // colour fades the same way, and at no opacity nothing draws.
+    UseTarget(16u, 8u);
+    auto gradient = [](float alpha)
+    {
+      return Gradient {.Shape = LinearGradient {{0.f, 0.f}, {16.f, 0.f}},
+                       .Stops = {{.Offset = 0.f, .Colour = {1.f, 0.f, 0.f, alpha}},
+                                 {.Offset = 1.f, .Colour = {0.f, 0.f, 1.f, alpha}}}};
+    };
+    auto draw = [&](const Paint2D &paint)
+    {
+      Draw(
+        [&](Renderer2D &renderer)
+        {
+          renderer.SetDropShadow({.Offset = {0.f, 4.f}, .BlurRadius = {}, .Colour = SRGBA<uint8> {0, 0, 0}});
+          renderer.FillRect({0.f, 0.f, 16.f, 4.f}, paint);
+        });
+      return Read();
+    };
+    // The top half, the gradient's own pixels.
+    auto near = [](const List<Pixel> &a, const List<Pixel> &b)
+    {
+      for (size_t i = 0u; i < 16u * 4u; ++i)
+      {
+        for (size_t c = 0u; c < 4u; ++c)
+        {
+          if (std::abs(int(a[i][c]) - int(b[i][c])) > 1)
+          {
+            return false;
+          }
+        }
+      }
+      return true;
+    };
+
+    const auto halfStops = gradient(0.5f);
+    const auto opaque = gradient(1.f);
+    const auto faded = draw(Paint2D(opaque, {}, 0.5f));
+    CHECK(near(faded, draw(halfStops)));
+    CHECK(Near(At(faded, 8u, 6u), {0, 0, 0, 128}));
+
+    const Gradient single {.Shape = LinearGradient {{0.f, 0.f}, {16.f, 0.f}},
+                           .Stops = {{.Offset = 0.f, .Colour = {1.f, 0.f, 0.f, 1.f}}}};
+    CHECK(Near(At(draw(Paint2D(single, {}, 0.5f)), 8u, 2u), {128, 0, 0, 128}));
+
+    const auto none = draw(Paint2D(opaque, {}, 0.f));
+    CHECK(std::all_of(none.begin(), none.end(), [](const Pixel &pixel) { return pixel == Clear; }));
+  }
+
   TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: fills radial gradients", "[Gfx][Render2D][GPU]")
   {
     UseTarget(16u, 16u);
@@ -2183,8 +2235,8 @@ namespace krys::gfx::tests
 
     SECTION("Two circles: a focal point inside the end circle")
     {
-      const Vec2f c0 {5.f, 8.f};
-      const Vec2f c1 {8.f, 8.f};
+      const PointF c0 {5.f, 8.f};
+      const PointF c1 {8.f, 8.f};
       const auto gradient = Greys(RadialGradient {c0, c1, 0.f, 7.f});
       Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 16.f, 16.f}, gradient); });
       CHECK(GreyMismatches(Read(), _width, GradientSpreadMethod::Pad,
@@ -2194,8 +2246,8 @@ namespace krys::gfx::tests
 
     SECTION("Two circles: a start circle larger than the end")
     {
-      const Vec2f c0 {6.f, 6.f};
-      const Vec2f c1 {9.f, 10.f};
+      const PointF c0 {6.f, 6.f};
+      const PointF c1 {9.f, 10.f};
       const auto gradient = Greys(RadialGradient {c0, c1, 7.f, 2.f}, GradientSpreadMethod::Reflect);
       Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 16.f, 16.f}, gradient); });
       CHECK(GreyMismatches(Read(), _width, GradientSpreadMethod::Reflect,
@@ -2205,8 +2257,8 @@ namespace krys::gfx::tests
 
     SECTION("Two circles of one size: a strip, with nothing beside it")
     {
-      const Vec2f c0 {2.f, 8.f};
-      const Vec2f c1 {14.f, 8.f};
+      const PointF c0 {2.f, 8.f};
+      const PointF c1 {14.f, 8.f};
       const auto gradient = Greys(RadialGradient {c0, c1, 2.f, 2.f});
       Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 16.f, 16.f}, gradient); });
       auto pixels = Read();

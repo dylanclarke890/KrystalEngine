@@ -6,7 +6,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Maths/Vector.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Paint/GradientSpreadMethod.hpp"
 
 namespace krys
@@ -14,8 +14,10 @@ namespace krys
   /// @brief A gradient along the line from `Point0` (offset 0) to `Point1` (offset 1).
   struct LinearGradient
   {
-    Vec2f Point0;
-    Vec2f Point1;
+    PointF Point0;
+    PointF Point1;
+
+    KRYS_NODISCARD bool operator==(const LinearGradient &) const noexcept = default;
   };
 
   /// @brief A gradient between two circles: offset 0 is the circle at `Point0` with `StartRadius`, offset 1
@@ -23,20 +25,24 @@ namespace krys
   /// overlap, the one with the largest offset shows; where none reaches, nothing does.
   struct RadialGradient
   {
-    Vec2f Point0;
-    Vec2f Point1;
+    PointF Point0;
+    PointF Point1;
     float StartRadius {0.f};
     float EndRadius {0.f};
     /// @brief For an elliptical gradient, its width over its height: the circles are squashed vertically
     /// about `Point0`.
     float AspectRatio {1.f};
+
+    KRYS_NODISCARD bool operator==(const RadialGradient &) const noexcept = default;
   };
 
   /// @brief A gradient around `Point0`, clockwise from `AngleRadians` (0 points up) all the way round.
   struct ConicGradient
   {
-    Vec2f Point0;
+    PointF Point0;
     float AngleRadians {0.f};
+
+    KRYS_NODISCARD bool operator==(const ConicGradient &) const noexcept = default;
   };
 
   struct GradientStop
@@ -45,6 +51,8 @@ namespace krys
     float Offset {0.f};
     /// @brief Straight alpha; components outside 0 to 1 hold colours outside sRGB until they're interpolated.
     ExtendedSRGBA<float> Colour {};
+
+    KRYS_NODISCARD bool operator==(const GradientStop &) const noexcept = default;
   };
 
   /// @brief A gradient for `Paint2D`: a shape, colour stops, how it carries on past its ends and how its
@@ -63,5 +71,7 @@ namespace krys
     /// @brief Whether the shape has no extent: a line between equal points, or circles with equal centres and
     /// radii.
     KRYS_NODISCARD bool IsZeroSize() const noexcept;
+
+    KRYS_NODISCARD bool operator==(const Gradient &) const noexcept = default;
   };
 }

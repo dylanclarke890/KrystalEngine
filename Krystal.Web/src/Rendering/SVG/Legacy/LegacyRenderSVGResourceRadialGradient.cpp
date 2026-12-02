@@ -74,10 +74,15 @@ namespace krys::web
 
   Ref<Gradient> LegacyRenderSVGResourceRadialGradient::BuildGradient() const noexcept
   {
-    return Gradient::Create(Gradient::RadialData {FocalPoint(_attributes), CenterPoint(_attributes),
-                                                  FocalRadius(_attributes), Radius(_attributes), 1},
-                            {ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Unpremultiplied},
-                            PlatformSpreadMethodFromSVGType(_attributes.SpreadMethod()),
-                            GradientColorStops {_attributes.Stops()}, false);
+    return Gradient::Create(
+      {.Shape = RadialGradient {.Point0 = FocalPoint(_attributes),
+                                .Point1 = CenterPoint(_attributes),
+                                .StartRadius = FocalRadius(_attributes),
+                                .EndRadius = Radius(_attributes),
+                                .AspectRatio = 1.f},
+       .Stops = _attributes.Stops(),
+       .Spread = PlatformSpreadMethodFromSVGType(_attributes.SpreadMethod()),
+       .Interpolation = {.ColourSpace = ColourInterpolationMethod::SRGB {},
+                         .AlphaPremultiplication = AlphaPremultiplication::Unpremultiplied}});
   }
 }

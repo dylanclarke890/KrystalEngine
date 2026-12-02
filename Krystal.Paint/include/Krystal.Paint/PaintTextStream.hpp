@@ -10,6 +10,8 @@ namespace krys
 {
   class TextStream;
   struct DropShadow;
+  struct Gradient;
+  struct GradientStop;
   enum class FilterColourSpace : uint8;
   enum class FilterEdgeMode : uint8;
   struct LayerFilter;
@@ -31,6 +33,12 @@ namespace krys
   TextStream &operator<<(TextStream &ts, FilterColourSpace colourSpace) noexcept;
 
   TextStream &operator<<(TextStream &ts, FilterEdgeMode edgeMode) noexcept;
+
+  /// @brief Writes the stop as its colour at its offset.
+  TextStream &operator<<(TextStream &ts, const GradientStop &stop) noexcept;
+
+  /// @brief Writes the gradient's shape, interpolation, spread and stops as properties.
+  TextStream &operator<<(TextStream &ts, const Gradient &gradient) noexcept;
 
   /// @brief Writes the shadow's offset, blur radius and colour as properties.
   TextStream &operator<<(TextStream &ts, const DropShadow &shadow) noexcept;
