@@ -27,7 +27,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
 
 namespace krys::web::style
 {

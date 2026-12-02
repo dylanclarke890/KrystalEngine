@@ -1,33 +1,6 @@
-﻿/*
- * Copyright (C) 2003-2020 Apple Inc. All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions
- * are met:
- * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright
- *    notice, this list of conditions and the following disclaimer in the
- *    documentation and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
- * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
- * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
- * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
- * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
- * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
- * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
- * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
- * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
-#include "Krystal.Colour/Colour.hpp"
+﻿#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
 #include "Krystal.Colour/ColourInterpolation.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
 
 namespace krys::web
 {
@@ -52,55 +25,6 @@ namespace krys::web
           }
         });
     }
-  }
-
-  Colour BlendWithWhite(const Colour &color) noexcept
-  {
-    constexpr int32 startAlpha = 153; // 60%
-    constexpr int32 endAlpha = 204;   // 80%;
-    constexpr int32 alphaIncrement = 17;
-
-    auto BlendComponent = [](int32 c, int32 a) -> int32
-    {
-      float alpha = a / 255.0f;
-      int32 whiteBlend = 255 - a;
-      c -= whiteBlend;
-      return static_cast<int32>(c / alpha);
-    };
-
-    // If the color contains alpha already, we leave it alone.
-    if (!color.IsOpaque())
-    {
-      return color;
-    }
-
-    auto [existingR, existingG, existingB, existingAlpha] =
-      color.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
-
-    SRGBA<uint8> result;
-    for (int32 alpha = startAlpha; alpha <= endAlpha; alpha += alphaIncrement)
-    {
-      // We have a solid color.  Convert to an equivalent color that looks the same when blended with white
-      // at the current alpha.  Try using less transparency if the numbers end up being negative.
-      int32 r = BlendComponent(existingR, alpha);
-      int32 g = BlendComponent(existingG, alpha);
-      int32 b = BlendComponent(existingB, alpha);
-
-      result = CreateFromComponentsClamping<SRGBA<uint8>>(r, g, b, alpha);
-
-      if (r >= 0 && g >= 0 && b >= 0)
-      {
-        break;
-      }
-    }
-
-    // FIXME: Why is preserving the semantic bit desired and/or correct here?
-    if (color.IsSemantic())
-    {
-      return {result, ColourFlag::Semantic};
-    }
-
-    return result;
   }
 
   Colour Blend(const Colour &from, const Colour &to, const BlendingContext &context) noexcept
@@ -182,8 +106,8 @@ namespace krys::web
     auto [toRed, toGreen, toBlue, toAlpha] = to.ToColourTypeLossy<SRGBA<float>>().Resolved();
 
     auto blended = CreateFromComponentsClamping<SRGBA<float>>(
-      web::Blend(fromRed, toRed, context), web::Blend(fromGreen, toGreen, context),
-      web::Blend(fromBlue, toBlue, context), web::Blend(fromAlpha, toAlpha, context));
+      Blend(fromRed, toRed, context), Blend(fromGreen, toGreen, context), Blend(fromBlue, toBlue, context),
+      Blend(fromAlpha, toAlpha, context));
 
     return ConvertColour<SRGBA<uint8>>(blended);
   }

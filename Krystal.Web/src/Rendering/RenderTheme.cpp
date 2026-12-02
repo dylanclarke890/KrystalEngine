@@ -30,7 +30,6 @@
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
 #include "Krystal.Web/Graphics/Controls/ButtonPart.hpp"
 #include "Krystal.Web/Graphics/Controls/ColorWellPart.hpp"
 #include "Krystal.Web/Graphics/Controls/InnerSpinButtonPart.hpp"
@@ -946,6 +945,60 @@ namespace krys::web
         TransformSelectionBackgroundColor(PlatformInactiveSelectionBackgroundColor(options), options);
     }
     return cache.InactiveSelectionBackgroundColor;
+  }
+
+  namespace
+  {
+    /// @brief WebKit's whitening of selection backgrounds: an opaque colour becomes the most transparent
+    /// one (60% to 80%) that looks the same over white; other colours are left alone.
+    KRYS_NODISCARD Colour BlendWithWhite(const Colour &color) noexcept
+    {
+      constexpr int32 startAlpha = 153; // 60%
+      constexpr int32 endAlpha = 204;   // 80%;
+      constexpr int32 alphaIncrement = 17;
+
+      auto BlendComponent = [](int32 c, int32 a) -> int32
+      {
+        float alpha = a / 255.0f;
+        int32 whiteBlend = 255 - a;
+        c -= whiteBlend;
+        return static_cast<int32>(c / alpha);
+      };
+
+      // If the color contains alpha already, we leave it alone.
+      if (!color.IsOpaque())
+      {
+        return color;
+      }
+
+      auto [existingR, existingG, existingB, existingAlpha] =
+        color.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
+
+      SRGBA<uint8> result;
+      for (int32 alpha = startAlpha; alpha <= endAlpha; alpha += alphaIncrement)
+      {
+        // We have a solid color.  Convert to an equivalent color that looks the same when blended with white
+        // at the current alpha.  Try using less transparency if the numbers end up being negative.
+        int32 r = BlendComponent(existingR, alpha);
+        int32 g = BlendComponent(existingG, alpha);
+        int32 b = BlendComponent(existingB, alpha);
+
+        result = CreateFromComponentsClamping<SRGBA<uint8>>(r, g, b, alpha);
+
+        if (r >= 0 && g >= 0 && b >= 0)
+        {
+          break;
+        }
+      }
+
+      // FIXME: Why is preserving the semantic bit desired and/or correct here?
+      if (color.IsSemantic())
+      {
+        return {result, ColourFlag::Semantic};
+      }
+
+      return result;
+    }
   }
 
   Colour RenderTheme::TransformSelectionBackgroundColor(const Colour &color,

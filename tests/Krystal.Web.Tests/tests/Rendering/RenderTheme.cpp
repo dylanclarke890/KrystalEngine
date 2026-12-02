@@ -86,6 +86,16 @@ namespace krys::web::tests
             Colour(SRGBA<uint8> {52, 132, 228}).ColourWithAlphaMultipliedBy(0.3f), {})));
     CHECK_FALSE(theme.ActiveSelectionForegroundColor({}).IsValid());
 
+    // Selection backgrounds are whitened: an opaque colour becomes the most transparent (60% to 80%) that
+    // looks the same over white, keeping its semantic flag; translucent ones are left alone.
+    CHECK(Components(theme.TransformSelectionBackgroundColor(Colour::red, {}))
+          == SRGBA<uint8> {255, 0, 0, 204});
+    CHECK(theme.TransformSelectionBackgroundColor(Colour::white, {}).AlphaByte() == 153);
+    CHECK(Components(theme.TransformSelectionBackgroundColor(SRGBA<uint8> {1, 2, 3, 4}, {}))
+          == SRGBA<uint8> {1, 2, 3, 4});
+    CHECK(
+      theme.TransformSelectionBackgroundColor(Colour {Colour::red, ColourFlag::Semantic}, {}).IsSemantic());
+
     // The focus ring is the accent colour at 80%.
     CHECK(Components(theme.FocusRingColor({})) == SRGBA<uint8> {52, 132, 228, 204});
 

@@ -178,4 +178,12 @@ namespace krys::web
   {
     return LayoutPoint(Blend(from.X(), to.X(), context), Blend(from.Y(), to.Y(), context));
   }
+
+  /// @brief Blends colours for animation: legacy sRGB colours in premultiplied sRGB, others in OKLab, as CSS
+  /// Color 4 interpolates them; @p context's composite operation adds them instead.
+  KRYS_NODISCARD Colour Blend(const Colour &from, const Colour &to, const BlendingContext &context) noexcept;
+
+  /// @brief Blends colours' 8-bit sRGB components for animation, without premultiplying.
+  KRYS_NODISCARD Colour BlendWithoutPremultiply(const Colour &from, const Colour &to,
+                                                const BlendingContext &context) noexcept;
 }
