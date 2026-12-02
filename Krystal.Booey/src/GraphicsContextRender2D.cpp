@@ -736,8 +736,10 @@ namespace krys::boo
     {
       return {};
     }
-    return {.Pattern = gfx::ImagePattern2D {
-              .Texture = texture, .Tiling = pattern.Tiling(), .Filter = ImageFilter(), .Opacity = Alpha()}};
+    return {.Pattern = gfx::ImagePattern2D {.Texture = texture,
+                                            .Tiling = pattern.Tiling(),
+                                            .Interpolation = ImageInterpolationQuality(),
+                                            .Opacity = Alpha()}};
   }
 
   StrokeStyle GraphicsContextRender2D::CurrentStrokeStyle(float width) const noexcept
@@ -745,14 +747,6 @@ namespace krys::boo
     auto style = GetStrokeStyle();
     style.Width = width;
     return style;
-  }
-
-  gfx::SamplerFilter GraphicsContextRender2D::ImageFilter() const noexcept
-  {
-    // Skia samples without interpolating only when asked not to.
-    return ImageInterpolationQuality() == web::InterpolationQuality::DoNotInterpolate
-             ? gfx::SamplerFilter::Nearest
-             : gfx::SamplerFilter::Linear;
   }
 
   void GraphicsContextRender2D::DrawNativeImage(web::NativeImage &image, const RectF &destRect,
@@ -930,7 +924,7 @@ namespace krys::boo
     _renderer.Save();
     PrepareImageDraw(options);
     _renderer.DrawImage(texture, source, destination,
-                        {.Filter = ImageFilter(), .Alpha = alpha, .Opacity = Alpha()});
+                        {.Interpolation = ImageInterpolationQuality(), .Alpha = alpha, .Opacity = Alpha()});
     _renderer.Restore();
   }
 
@@ -958,8 +952,10 @@ namespace krys::boo
 
     web::InterpolationQualityMaintainer interpolationQualityForThisScope(*this,
                                                                          options.GetInterpolationQuality());
-    const gfx::ImagePattern2D pattern {
-      .Texture = tileTexture, .Tiling = drawn.Tiling, .Filter = ImageFilter(), .Opacity = Alpha()};
+    const gfx::ImagePattern2D pattern {.Texture = tileTexture,
+                                       .Tiling = drawn.Tiling,
+                                       .Interpolation = ImageInterpolationQuality(),
+                                       .Opacity = Alpha()};
 
     PrepareDraw();
     _renderer.Save();
@@ -1010,7 +1006,7 @@ namespace krys::boo
       _renderer.SetBlendMode(BlendMode::Normal);
       _renderer.SetCompositeOperator(CompositeOperator::DestinationIn);
       _renderer.ClearDropShadow();
-      _renderer.DrawImage(clip.Texture, clip.Destination, {.Filter = ImageFilter()});
+      _renderer.DrawImage(clip.Texture, clip.Destination, {.Interpolation = ImageInterpolationQuality()});
       _renderer.EndLayer();
     }
   }

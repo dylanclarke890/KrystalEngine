@@ -1658,7 +1658,8 @@ void main()
                  .Colour = {255u, 255u, 255u, alpha},
                  .Flags = flags},
                 _state.Transform, texture,
-                options.Filter == SamplerFilter::Nearest ? _nearestSampler : _linearSampler);
+                options.Interpolation == InterpolationQuality::DoNotInterpolate ? _nearestSampler
+                                                                                : _linearSampler);
   }
 
   void Renderer2D::FillPath(const Path &path, WindRule rule, const Paint2D &paint) noexcept
@@ -2040,7 +2041,8 @@ void main()
 
     PatternData data {
       .Texture = pattern.Texture,
-      .Sampler = pattern.Filter == SamplerFilter::Nearest ? _nearestRepeatSampler : _linearRepeatSampler,
+      .Sampler = pattern.Interpolation == InterpolationQuality::DoNotInterpolate ? _nearestRepeatSampler
+                                                                                 : _linearRepeatSampler,
       .Inverse = *inverse,
       .TileAndSpacing = {tiling.TileSize.Width(), tiling.TileSize.Height(), tiling.Spacing.Width(),
                          tiling.Spacing.Height()},

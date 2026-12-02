@@ -221,26 +221,27 @@ namespace krys::boo
 
   namespace
   {
-    KRYS_NODISCARD constexpr gfx::SamplerFilter
-      ToSamplerFilter(web::GraphicsLayerScalingFilter filter) noexcept
+    KRYS_NODISCARD constexpr InterpolationQuality
+      ToInterpolationQuality(web::GraphicsLayerScalingFilter filter) noexcept
     {
       // Render2D has no mipmaps, so trilinear filtering is linear.
-      return filter == web::GraphicsLayerScalingFilter::Nearest ? gfx::SamplerFilter::Nearest
-                                                                : gfx::SamplerFilter::Linear;
+      return filter == web::GraphicsLayerScalingFilter::Nearest ? InterpolationQuality::DoNotInterpolate
+                                                                : InterpolationQuality::Default;
     }
   }
 
-  gfx::SamplerFilter TextureMapper::ScalingFilter(const SizeI &textureSize, const RectF &targetRect,
-                                                  const TransformationMatrix &modelViewMatrix) const noexcept
+  InterpolationQuality
+    TextureMapper::ScalingFilter(const SizeI &textureSize, const RectF &targetRect,
+                                 const TransformationMatrix &modelViewMatrix) const noexcept
   {
     if (_minificationFilter == _magnificationFilter)
     {
-      return ToSamplerFilter(_magnificationFilter);
+      return ToInterpolationQuality(_magnificationFilter);
     }
     auto shown = modelViewMatrix.MapRect(targetRect);
     bool magnified = shown.Width() >= static_cast<float>(textureSize.Width())
                      && shown.Height() >= static_cast<float>(textureSize.Height());
-    return ToSamplerFilter(magnified ? _magnificationFilter : _minificationFilter);
+    return ToInterpolationQuality(magnified ? _magnificationFilter : _minificationFilter);
   }
 
   void TextureMapper::DrawTexture(const BitmapTexture &texture, const RectF &targetRect,
@@ -257,7 +258,7 @@ namespace krys::boo
     SetTransform(modelViewMatrix);
     _renderer->DrawImage(
       texture.Handle(), targetRect,
-      {.Filter = ScalingFilter(texture.Size(), targetRect, modelViewMatrix), .Opacity = opacity});
+      {.Interpolation = ScalingFilter(texture.Size(), targetRect, modelViewMatrix), .Opacity = opacity});
     _renderer->Restore();
   }
 
@@ -273,7 +274,7 @@ namespace krys::boo
     _renderer->Save();
     SetTransform(modelViewMatrix);
     _renderer->DrawImage(texture, targetRect,
-                         {.Filter = ScalingFilter(textureSize, targetRect, modelViewMatrix),
+                         {.Interpolation = ScalingFilter(textureSize, targetRect, modelViewMatrix),
                           .Alpha = alpha,
                           .Opacity = opacity});
     _renderer->Restore();

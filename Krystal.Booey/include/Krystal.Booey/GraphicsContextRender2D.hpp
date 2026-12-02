@@ -197,9 +197,6 @@ namespace krys::boo
 
     KRYS_NODISCARD StrokeStyle CurrentStrokeStyle(float width) const noexcept;
 
-    /// @brief How images are sampled at the context's interpolation quality, as Skia's sampling options.
-    KRYS_NODISCARD gfx::SamplerFilter ImageFilter() const noexcept;
-
     /// @brief Draws @p source of @p texture into @p destination, as an image is drawn.
     void DrawTexture(gfx::TextureHandle texture, const RectF &source, const RectF &destination,
                      web::ImagePaintingOptions options,

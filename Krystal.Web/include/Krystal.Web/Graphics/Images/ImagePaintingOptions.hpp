@@ -51,7 +51,7 @@ namespace krys::web
       std::is_same_v<Type, CompositeOperator> || std::is_same_v<Type, krys::BlendMode>
       || std::is_same_v<Type, img::ImageOrientation>
       || std::is_same_v<Type, img::ImageOrientation::Orientation>
-      || std::is_same_v<Type, web::InterpolationQuality> || std::is_same_v<Type, DecodingMode>
+      || std::is_same_v<Type, InterpolationQuality> || std::is_same_v<Type, DecodingMode>
       || std::is_same_v<Type, AllowImageSubsampling> || std::is_same_v<Type, ShowDebugBackground>;
 
   private:
@@ -59,7 +59,7 @@ namespace krys::web
     krys::BlendMode _blendMode {krys::BlendMode::Normal};
     web::DecodingMode _decodingMode {web::DecodingMode::Synchronous};
     img::ImageOrientation _orientation {img::ImageOrientation::Orientation::None};
-    web::InterpolationQuality _interpolationQuality {web::InterpolationQuality::Default};
+    InterpolationQuality _interpolationQuality {InterpolationQuality::Default};
     web::AllowImageSubsampling _allowImageSubsampling {web::AllowImageSubsampling::No};
     web::ShowDebugBackground _showDebugBackground {web::ShowDebugBackground::No};
 
@@ -113,7 +113,7 @@ namespace krys::web
       return _orientation;
     }
 
-    KRYS_NODISCARD web::InterpolationQuality GetInterpolationQuality() const noexcept
+    KRYS_NODISCARD InterpolationQuality GetInterpolationQuality() const noexcept
     {
       return _interpolationQuality;
     }
@@ -149,7 +149,7 @@ namespace krys::web
       _orientation = orientation;
     }
 
-    void SetOption(web::InterpolationQuality interpolationQuality) noexcept
+    void SetOption(InterpolationQuality interpolationQuality) noexcept
     {
       _interpolationQuality = interpolationQuality;
     }

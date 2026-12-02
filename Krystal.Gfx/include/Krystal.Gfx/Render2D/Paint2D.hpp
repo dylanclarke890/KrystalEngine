@@ -8,6 +8,7 @@
 #include "Krystal.Gfx/Sampler.hpp"
 #include "Krystal.Maths/Vector.hpp"
 #include "Krystal.Paint/Gradient.hpp"
+#include "Krystal.Paint/InterpolationQuality.hpp"
 #include "Krystal.Paint/PatternTiling.hpp"
 
 namespace krys::gfx
@@ -18,7 +19,8 @@ namespace krys::gfx
     TextureHandle Texture {};
     /// @brief How the texture, the whole of which is the tile, is laid out.
     PatternTiling Tiling {};
-    SamplerFilter Filter {SamplerFilter::Linear};
+    /// @brief Not interpolating samples the nearest texel; every other quality filters linearly.
+    InterpolationQuality Interpolation {InterpolationQuality::Default};
     /// @brief Whether the texture's colours are already multiplied by their alpha.
     AlphaPremultiplication Alpha {AlphaPremultiplication::Premultiplied};
     /// @brief Multiplies the pattern's alpha, from 0 to 1.

@@ -107,19 +107,6 @@ namespace krys::web
     return compositeOperatorNames[static_cast<uint32>(op)];
   }
 
-  TextStream &operator<<(TextStream &ts, InterpolationQuality interpolationQuality) noexcept
-  {
-    switch (interpolationQuality)
-    {
-      case InterpolationQuality::Default:          ts << "default"; break;
-      case InterpolationQuality::DoNotInterpolate: ts << "do-not-interpolate"; break;
-      case InterpolationQuality::Low:              ts << "low"; break;
-      case InterpolationQuality::Medium:           ts << "medium"; break;
-      case InterpolationQuality::High:             ts << "high"; break;
-    }
-    return ts;
-  }
-
   TextStream &operator<<(TextStream &ts, LineStyle lineStyle) noexcept
   {
     switch (lineStyle)

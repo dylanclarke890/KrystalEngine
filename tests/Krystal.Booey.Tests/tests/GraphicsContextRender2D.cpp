@@ -595,7 +595,7 @@ namespace krys::boo::tests
           record(context,
                  [](web::GraphicsContext &context, web::ImageBuffer &buffer)
                  {
-                   context.SetImageInterpolationQuality(web::InterpolationQuality::DoNotInterpolate);
+                   context.SetImageInterpolationQuality(InterpolationQuality::DoNotInterpolate);
                    context.DrawImageBuffer(buffer, RectF {0, 0, 8, 4});
                  });
         });
@@ -614,7 +614,7 @@ namespace krys::boo::tests
           record(context,
                  [](web::GraphicsContext &context, web::ImageBuffer &buffer)
                  {
-                   context.SetImageInterpolationQuality(web::InterpolationQuality::DoNotInterpolate);
+                   context.SetImageInterpolationQuality(InterpolationQuality::DoNotInterpolate);
                    buffer.ConvertToLuminanceMask();
                    context.DrawImageBuffer(buffer, RectF {0, 0, 4, 2});
                  });
@@ -633,7 +633,7 @@ namespace krys::boo::tests
           record(context,
                  [](web::GraphicsContext &context, web::ImageBuffer &buffer)
                  {
-                   context.SetImageInterpolationQuality(web::InterpolationQuality::DoNotInterpolate);
+                   context.SetImageInterpolationQuality(InterpolationQuality::DoNotInterpolate);
                    context.DrawPattern(buffer, {0, 0, 12, 2}, {2, 0, 2, 2}, {}, {-1, 0}, {1, 0});
                  });
         });
@@ -670,7 +670,7 @@ namespace krys::boo::tests
       auto replayed = Replayed(
         [&](web::GraphicsContext &context)
         {
-          context.SetImageInterpolationQuality(web::InterpolationQuality::DoNotInterpolate);
+          context.SetImageInterpolationQuality(InterpolationQuality::DoNotInterpolate);
           context.DrawNativeImage(*image, {0, 0, 8, 4}, {0, 0, 4, 2});
         });
       CHECK(replayed[0] == red);
@@ -687,7 +687,7 @@ namespace krys::boo::tests
       auto replayed = Replayed(
         [&](web::GraphicsContext &context)
         {
-          context.SetImageInterpolationQuality(web::InterpolationQuality::DoNotInterpolate);
+          context.SetImageInterpolationQuality(InterpolationQuality::DoNotInterpolate);
           context.DrawNativeImage(
             *image, {0, 0, 4, 8}, {0, 0, 2, 4},
             web::ImagePaintingOptions {img::ImageOrientation::Orientation::OriginRightTop});
@@ -705,7 +705,7 @@ namespace krys::boo::tests
       auto replayed = Replayed(
         [&](web::GraphicsContext &context)
         {
-          context.SetImageInterpolationQuality(web::InterpolationQuality::DoNotInterpolate);
+          context.SetImageInterpolationQuality(InterpolationQuality::DoNotInterpolate);
           context.DrawNativeImage(*translucent, {0, 0, 2, 1}, {0, 0, 2, 1});
         });
       CHECK(replayed[0][3] >= 127u);
@@ -719,7 +719,7 @@ namespace krys::boo::tests
       auto replayed = Replayed(
         [&](web::GraphicsContext &context)
         {
-          context.SetImageInterpolationQuality(web::InterpolationQuality::DoNotInterpolate);
+          context.SetImageInterpolationQuality(InterpolationQuality::DoNotInterpolate);
           context.DrawPattern(*image, {0, 0, 12, 2}, {2, 0, 2, 2}, {}, {-1, 0}, {1, 0});
         });
       CHECK(replayed[0][3] == 0u);

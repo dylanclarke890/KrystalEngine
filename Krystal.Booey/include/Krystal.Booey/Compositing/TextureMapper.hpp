@@ -162,7 +162,7 @@ namespace krys::boo
     void SetTransform(const TransformationMatrix &matrix) noexcept;
 
     /// @brief How a texture of @p textureSize drawn into @p targetRect is sampled.
-    KRYS_NODISCARD gfx::SamplerFilter
+    KRYS_NODISCARD InterpolationQuality
       ScalingFilter(const SizeI &textureSize, const RectF &targetRect,
                     const TransformationMatrix &modelViewMatrix) const noexcept;
 

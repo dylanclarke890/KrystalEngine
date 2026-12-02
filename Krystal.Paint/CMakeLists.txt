@@ -35,6 +35,7 @@ target_sources(Krystal.Paint
       include/Krystal.Paint/DropShadow.hpp
       include/Krystal.Paint/FilterGraph.hpp
       include/Krystal.Paint/Gradient.hpp
+      include/Krystal.Paint/InterpolationQuality.hpp
       include/Krystal.Paint/GradientSpreadMethod.hpp
       include/Krystal.Paint/LayerFilter.hpp
       include/Krystal.Paint/PaintTextStream.hpp

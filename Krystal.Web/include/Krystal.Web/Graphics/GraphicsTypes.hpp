@@ -31,6 +31,7 @@
 #include "Krystal.Paint/BlendMode.hpp"
 #include "Krystal.Paint/CompositeOperator.hpp"
 #include "Krystal.Paint/GradientSpreadMethod.hpp"
+#include "Krystal.Paint/InterpolationQuality.hpp"
 #include "Krystal.Paint/PaintTextStream.hpp"
 #include "Krystal.Paint/StrokeStyle.hpp"
 #include "Krystal.Paint/WindRule.hpp"
@@ -58,27 +59,6 @@ namespace krys::web
   };
 
   using krys::GradientSpreadMethod;
-
-  // InterpolationQuality::Default
-  // For ImagePaintingOptions, it means:
-  //  - Use context image interpolation quality.
-  // For GraphicsContext CG it means:
-  //  - If the CGImage has shouldInterpolate == true, use High
-  //  - Else use None
-  // For GraphicsContext Cairo it means:
-  //  - Use Medium
-  //
-  // FIXME: Remove InterpolationQuality::Default since it does not mean what it should
-  // obviously mean and because the CG context behavior is unusable in general case where
-  // the draw call sites cannot track where the native images are generated from.
-  enum class InterpolationQuality : uint8
-  {
-    Default,
-    DoNotInterpolate,
-    Low,
-    Medium,
-    High,
-  };
 
   enum HorizontalAlignment
   {
@@ -142,8 +122,6 @@ namespace krys::web
   /// @return False, leaving both as they are, if @p name is neither.
   bool ParseCompositeAndBlendOperator(utf8_stringview name, CompositeOperator &op,
                                       BlendMode &blendOp) noexcept;
-
-  TextStream &operator<<(TextStream &ts, InterpolationQuality interpolationQuality) noexcept;
 
   TextStream &operator<<(TextStream &ts, LineStyle lineStyle) noexcept;
 

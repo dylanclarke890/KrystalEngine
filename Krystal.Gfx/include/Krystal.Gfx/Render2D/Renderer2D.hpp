@@ -84,7 +84,8 @@ namespace krys::gfx
   /// @brief How `Renderer2D::DrawImage` samples and blends an image.
   struct ImageOptions
   {
-    SamplerFilter Filter {SamplerFilter::Linear};
+    /// @brief Not interpolating samples the nearest texel; every other quality filters linearly.
+    InterpolationQuality Interpolation {InterpolationQuality::Default};
     /// @brief Whether the texture's colours are already multiplied by their alpha.
     AlphaPremultiplication Alpha {AlphaPremultiplication::Premultiplied};
     /// @brief Multiplies the image's alpha, from 0 to 1.
