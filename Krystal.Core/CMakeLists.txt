@@ -87,12 +87,6 @@ target_sources(Krystal.Core
       include/Krystal.Core/TypeTraits.hpp
       include/Krystal.Core/Visitor.hpp
 
-      # Commands
-      include/Krystal.Core/Commands/CommandArena.hpp
-      include/Krystal.Core/Commands/CommandList.hpp
-      include/Krystal.Core/Commands/CommandListReader.hpp
-      include/Krystal.Core/Commands/CommandType.hpp
-
       # Containers
       include/Krystal.Core/Containers/Array.hpp
       include/Krystal.Core/Containers/BloomFilter.hpp

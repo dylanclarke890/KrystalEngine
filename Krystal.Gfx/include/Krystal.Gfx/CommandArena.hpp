@@ -1,15 +1,15 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Commands/CommandType.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Utils/ByteUtils.hpp"
+#include "Krystal.Gfx/CommandType.hpp"
 
-namespace krys
+namespace krys::gfx
 {
   struct CommandHeader
   {
