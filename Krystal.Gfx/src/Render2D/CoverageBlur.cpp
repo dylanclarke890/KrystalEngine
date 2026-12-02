@@ -86,6 +86,31 @@ namespace krys::gfx::detail
       }
       line.swap(scratch);
     }
+
+    /// @brief For a blur below `BoxBlurSigma`, each pixel's weight: the Gaussian's mass over the pixel, not
+    /// its value at the centre, which is exact for even coverage; empty for box blurs.
+    KRYS_NODISCARD List<float> GaussianKernel(float sigma, uint32 extent) noexcept
+    {
+      List<float> kernel;
+      if (extent == 0u || sigma >= BoxBlurSigma)
+      {
+        return kernel;
+      }
+      kernel.resize(2u * extent + 1u);
+      const float k = 1.f / (sigma * std::numbers::sqrt2_v<float>);
+      float total = 0.f;
+      for (uint32 i = 0u; i < kernel.size(); ++i)
+      {
+        const float x = static_cast<float>(i) - static_cast<float>(extent);
+        kernel[i] = 0.5f * (std::erf((x + 0.5f) * k) - std::erf((x - 0.5f) * k));
+        total += kernel[i];
+      }
+      for (auto &weight : kernel)
+      {
+        weight /= total;
+      }
+      return kernel;
+    }
   }
 
   uint32 BlurExtent(float sigma) noexcept
@@ -101,73 +126,73 @@ namespace krys::gfx::detail
     return 3u * (BoxSize(sigma) / 2u);
   }
 
-  CoverageMask BlurCoverage(const CoverageMask &mask, float sigma) noexcept
+  Array<float, 2> ValidBlur(Array<float, 2> sigma) noexcept
   {
-    const uint32 extent = BlurExtent(sigma);
-    if (extent == 0u || mask.Bounds.IsEmpty())
+    for (auto &deviation : sigma)
+    {
+      deviation = deviation > 0.f && std::isfinite(deviation) ? deviation : 0.f;
+    }
+    return sigma;
+  }
+
+  CoverageMask BlurCoverage(const CoverageMask &mask, Array<float, 2> sigma) noexcept
+  {
+    const uint32 extentX = BlurExtent(sigma[0]);
+    const uint32 extentY = BlurExtent(sigma[1]);
+    if ((extentX == 0u && extentY == 0u) || mask.Bounds.IsEmpty())
     {
       return mask;
     }
-
-    List<float> kernel;
-    if (sigma < BoxBlurSigma)
-    {
-      kernel.resize(2u * extent + 1u);
-      float total = 0.f;
-      for (uint32 i = 0u; i < kernel.size(); ++i)
-      {
-        // The Gaussian's mass over the pixel, not its value at the centre: exact for even coverage.
-        const float x = static_cast<float>(i) - static_cast<float>(extent);
-        const float k = 1.f / (sigma * std::numbers::sqrt2_v<float>);
-        kernel[i] = 0.5f * (std::erf((x + 0.5f) * k) - std::erf((x - 0.5f) * k));
-        total += kernel[i];
-      }
-      for (auto &weight : kernel)
-      {
-        weight /= total;
-      }
-    }
+    const auto kernelX = GaussianKernel(sigma[0], extentX);
+    const auto kernelY = GaussianKernel(sigma[1], extentY);
 
     const uint32 maskWidth = static_cast<uint32>(mask.Bounds.Width());
     const uint32 maskHeight = static_cast<uint32>(mask.Bounds.Height());
-    const uint32 width = maskWidth + 2u * extent;
-    const uint32 height = maskHeight + 2u * extent;
+    const uint32 width = maskWidth + 2u * extentX;
+    const uint32 height = maskHeight + 2u * extentY;
     List<float> values(static_cast<size_t>(width) * height, 0.f);
     for (uint32 y = 0u; y < maskHeight; ++y)
     {
       for (uint32 x = 0u; x < maskWidth; ++x)
       {
-        values[static_cast<size_t>(y + extent) * width + x + extent] =
+        values[static_cast<size_t>(y + extentY) * width + x + extentX] =
           static_cast<float>(mask.Coverage[static_cast<size_t>(y) * maskWidth + x]) / 255.f;
       }
     }
 
-    // Rows, then columns: a Gaussian is separable, and so is each box.
+    // Rows, then columns: a Gaussian is separable, and so is each box; an axis without a blur is left as it
+    // is.
     List<float> line;
     List<float> scratch;
-    for (uint32 y = extent; y < extent + maskHeight; ++y)
+    if (extentX > 0u)
     {
-      line.assign(values.begin() + static_cast<int64>(y) * width,
-                  values.begin() + static_cast<int64>(y + 1u) * width);
-      BlurLine(line, scratch, sigma, kernel);
-      std::copy(line.begin(), line.end(), values.begin() + static_cast<int64>(y) * width);
-    }
-    for (uint32 x = 0u; x < width; ++x)
-    {
-      line.resize(height);
-      for (uint32 y = 0u; y < height; ++y)
+      for (uint32 y = extentY; y < extentY + maskHeight; ++y)
       {
-        line[y] = values[static_cast<size_t>(y) * width + x];
+        line.assign(values.begin() + static_cast<int64>(y) * width,
+                    values.begin() + static_cast<int64>(y + 1u) * width);
+        BlurLine(line, scratch, sigma[0], kernelX);
+        std::copy(line.begin(), line.end(), values.begin() + static_cast<int64>(y) * width);
       }
-      BlurLine(line, scratch, sigma, kernel);
-      for (uint32 y = 0u; y < height; ++y)
+    }
+    if (extentY > 0u)
+    {
+      for (uint32 x = 0u; x < width; ++x)
       {
-        values[static_cast<size_t>(y) * width + x] = line[y];
+        line.resize(height);
+        for (uint32 y = 0u; y < height; ++y)
+        {
+          line[y] = values[static_cast<size_t>(y) * width + x];
+        }
+        BlurLine(line, scratch, sigma[1], kernelY);
+        for (uint32 y = 0u; y < height; ++y)
+        {
+          values[static_cast<size_t>(y) * width + x] = line[y];
+        }
       }
     }
 
-    CoverageMask blurred {.Bounds = {mask.Bounds.X() - static_cast<int32>(extent),
-                                     mask.Bounds.Y() - static_cast<int32>(extent), static_cast<int32>(width),
+    CoverageMask blurred {.Bounds = {mask.Bounds.X() - static_cast<int32>(extentX),
+                                     mask.Bounds.Y() - static_cast<int32>(extentY), static_cast<int32>(width),
                                      static_cast<int32>(height)},
                           .Coverage = {}};
     blurred.Coverage.resize(values.size());

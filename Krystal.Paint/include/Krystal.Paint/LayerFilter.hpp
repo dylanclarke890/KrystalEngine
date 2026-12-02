@@ -3,6 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Paint/DropShadow.hpp"
 #include "Krystal.Paint/FilterGraph.hpp"
 
@@ -34,8 +35,9 @@ namespace krys
     /// @brief For `ColourMatrix`: the colour space the matrix applies in. In linear sRGB, the colours are
     /// converted to linear light first, and the matrix's result is kept as it is.
     FilterColourSpace MatrixColourSpace {FilterColourSpace::SRGB};
-    /// @brief For `Blur`: twice the standard deviation, as CSS's blur radius is, in target pixels.
-    float BlurRadius {0.f};
+    /// @brief For `Blur`: twice the standard deviation across and down, as CSS's blur radius is, in target
+    /// pixels.
+    SizeF BlurRadius {};
     /// @brief For `Blur`: what it reads past the edges of the layer, which are its clip when it has one.
     FilterEdgeMode BlurEdgeMode {FilterEdgeMode::None};
     /// @brief For `DropShadow`: the shadow of what's drawn, its offset and blur in target pixels.
@@ -59,7 +61,14 @@ namespace krys
               .MatrixColourSpace = colourSpace};
     }
 
+    /// @brief A blur as even across as down.
     KRYS_NODISCARD static LayerFilter Blur(float blurRadius,
+                                           FilterEdgeMode edgeMode = FilterEdgeMode::None) noexcept
+    {
+      return Blur(SizeF {blurRadius, blurRadius}, edgeMode);
+    }
+
+    KRYS_NODISCARD static LayerFilter Blur(SizeF blurRadius,
                                            FilterEdgeMode edgeMode = FilterEdgeMode::None) noexcept
     {
       return {.Type = Kind::Blur, .BlurRadius = blurRadius, .BlurEdgeMode = edgeMode};
@@ -69,5 +78,7 @@ namespace krys
     {
       return {.Type = Kind::DropShadow, .Shadow = shadow};
     }
+
+    KRYS_NODISCARD bool operator==(const LayerFilter &) const noexcept = default;
   };
 }

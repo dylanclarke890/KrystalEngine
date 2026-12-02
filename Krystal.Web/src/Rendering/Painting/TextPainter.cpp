@@ -72,7 +72,9 @@ namespace krys::web
 
     if (!_avoidDrawingShadow)
     {
-      context.SetDropShadow({shadowOffset, shadowRadius, shadowColor});
+      context.SetDropShadow({.Offset = shadowOffset,
+                             .BlurRadius = {shadowRadius, shadowRadius},
+                             .Colour = shadowColor.ToColourTypeLossy<SRGBA<uint8>>()});
     }
   }
 

@@ -70,7 +70,10 @@ namespace krys::gfx
     {
       mix(std::bit_cast<uint32>(value));
     }
-    mix(std::bit_cast<uint32>(key.Blur));
+    for (const auto value : key.Blur)
+    {
+      mix(std::bit_cast<uint32>(value));
+    }
     return seed;
   }
 
@@ -98,10 +101,10 @@ namespace krys::gfx
   }
 
   MaskLocation MaskAtlas::GetMask(const Path &path, const AffineTransform &transform, WindRule rule,
-                                  const RectI &clip, float blur) noexcept
+                                  const RectI &clip, Array<float, 2> blur) noexcept
   {
     Collect();
-    blur = blur > 0.f && std::isfinite(blur) ? blur : 0.f;
+    blur = detail::ValidBlur(blur);
     const uint64 frame = _device->FrameNumber();
 
     // The whole-pixel part of the translation moves the mask; the rest shapes it.
@@ -142,17 +145,19 @@ namespace krys::gfx
 
     // Masks too large for a texture are rasterised within the clip (and as far around it as a blur reaches
     // into it) and kept for this frame only.
-    const auto extent = detail::BlurExtent(blur);
+    const auto extentX = detail::BlurExtent(blur[0]);
+    const auto extentY = detail::BlurExtent(blur[1]);
     const auto largest = static_cast<float>(std::min(_device->Limits().MaxTextureSize, 4'096u));
-    const float spread = 2.f + 2.f * static_cast<float>(extent);
-    if (bounds->Width() + spread > largest || bounds->Height() + spread > largest)
+    const float spreadX = 2.f + 2.f * static_cast<float>(extentX);
+    const float spreadY = 2.f + 2.f * static_cast<float>(extentY);
+    if (bounds->Width() + spreadX > largest || bounds->Height() + spreadY > largest)
     {
       auto localClip =
-        Offset(clip, -offsetX - static_cast<int32>(extent), -offsetY - static_cast<int32>(extent));
-      localClip.Expand(2 * static_cast<int32>(extent), 2 * static_cast<int32>(extent));
+        Offset(clip, -offsetX - static_cast<int32>(extentX), -offsetY - static_cast<int32>(extentY));
+      localClip.Expand(2 * static_cast<int32>(extentX), 2 * static_cast<int32>(extentY));
       auto mask = _rasteriser.Rasterise(path, shape, rule, localClip);
       ++_stats.Rasterised;
-      if (extent > 0u)
+      if (extentX > 0u || extentY > 0u)
       {
         mask = detail::BlurCoverage(mask, blur);
       }
@@ -163,7 +168,7 @@ namespace krys::gfx
     constexpr RectI everywhere {-(1 << 24), -(1 << 24), 1u << 25, 1u << 25};
     auto mask = _rasteriser.Rasterise(path, shape, rule, everywhere);
     ++_stats.Rasterised;
-    if (extent > 0u)
+    if (extentX > 0u || extentY > 0u)
     {
       mask = detail::BlurCoverage(mask, blur);
     }

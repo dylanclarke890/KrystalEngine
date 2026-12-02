@@ -33,7 +33,8 @@ namespace krys::gfx::tests
       clipOut.SetRect(
         {box.Rect().X() + 1.f, box.Rect().Y() + 1.f, box.Rect().Width() - 2.f, box.Rect().Height() - 2.f});
       renderer.ClipOutRoundedRect(clipOut);
-      renderer.SetDropShadow({.Offset = {offset.x - Away, offset.y}, .BlurRadius = blur, .Colour = colour});
+      renderer.SetDropShadow(
+        {.Offset = {offset.x - Away, offset.y}, .BlurRadius = {blur, blur}, .Colour = colour});
       box.Move({Away, 0.f});
       renderer.FillRoundedRect(box, Black);
       renderer.Restore();
@@ -46,7 +47,8 @@ namespace krys::gfx::tests
     {
       renderer.Save();
       renderer.ClipRoundedRect(box);
-      renderer.SetDropShadow({.Offset = {offset.x - Away, offset.y}, .BlurRadius = blur, .Colour = colour});
+      renderer.SetDropShadow(
+        {.Offset = {offset.x - Away, offset.y}, .BlurRadius = {blur, blur}, .Colour = colour});
       renderer.Translate(Away, 0.f);
       const float reach = blur + std::abs(offset.x) + std::abs(offset.y) + 2.f;
       const auto &rect = box.Rect();
@@ -182,8 +184,8 @@ namespace krys::gfx::tests
       // blur(4px): a standard deviation of 4, a blur radius of 8.
       tile(8u, LayerFilter::Blur(8.f));
       // drop-shadow(4px 4px 3px ...): its third length is the standard deviation, a blur radius of 6.
-      tile(9u,
-           LayerFilter::DropShadow({.Offset = {4.f, 4.f}, .BlurRadius = 6.f, .Colour = Rgb(0x000000, 153)}));
+      tile(9u, LayerFilter::DropShadow(
+                 {.Offset = {4.f, 4.f}, .BlurRadius = {6.f, 6.f}, .Colour = Rgb(0x000000, 153)}));
       tile(10u, LayerFilter::ColourMatrix(Linear(1.f - 2.f * 0.6f, 0.6f)));
 
       // grayscale(1) blur(2px): the blur is applied last, so its layer is outermost.

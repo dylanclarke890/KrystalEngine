@@ -43,6 +43,7 @@ target_sources(Krystal.Paint
       include/Krystal.Paint/WindRule.hpp
 
   PRIVATE
+    src/DropShadow.cpp
     src/Gradient.cpp
     src/PaintTextStream.cpp
     src/Path.cpp

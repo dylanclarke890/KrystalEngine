@@ -2497,7 +2497,7 @@ namespace krys::gfx::tests
 
     /// @brief Draws only the shadow of a fill, as `box-shadow` does: the fill is moved out of the clip and
     /// the shadow's offset brings it back.
-    void ShadowOnly(Renderer2D &renderer, float blur, auto &&fill)
+    void ShadowOnly(Renderer2D &renderer, SizeF blur, auto &&fill)
     {
       renderer.Save();
       renderer.ClipRect({0.f, 0.f, 32.f, 32.f});
@@ -2522,7 +2522,8 @@ namespace krys::gfx::tests
         Draw(
           [&](Renderer2D &renderer)
           {
-            ShadowOnly(renderer, blur, [&](Renderer2D &r) { r.FillRect(rect, SRGBA<uint8> {255, 0, 0}); });
+            ShadowOnly(renderer, {blur, blur},
+                       [&](Renderer2D &r) { r.FillRect(rect, SRGBA<uint8> {255, 0, 0}); });
           });
         const double sigma = blur / 2.0;
         CHECK(
@@ -2541,7 +2542,7 @@ namespace krys::gfx::tests
           [&](Renderer2D &renderer)
           {
             ShadowOnly(
-              renderer, blur, [&](Renderer2D &r)
+              renderer, {blur, blur}, [&](Renderer2D &r)
               { r.FillRoundedRect(RoundedRect(rect, RoundedRect::Radii(6.f)), SRGBA<uint8> {255, 0, 0}); });
           });
         CHECK(AlphaMismatches(Read(), _width, 2, [&](double x, double y)
@@ -2562,7 +2563,8 @@ namespace krys::gfx::tests
       [&](Renderer2D &renderer)
       {
         renderer.ClipRoundedRect(RoundedRect(box, RoundedRect::Radii(5.f)));
-        renderer.SetDropShadow({.Offset = {-97.f, 3.f}, .BlurRadius = 6.f, .Colour = SRGBA<uint8> {0, 0, 0}});
+        renderer.SetDropShadow(
+          {.Offset = {-97.f, 3.f}, .BlurRadius = {6.f, 6.f}, .Colour = SRGBA<uint8> {0, 0, 0}});
         renderer.Translate(100.f, 0.f);
         renderer.FillRectWithRoundedHole({-20.f, -20.f, 72.f, 72.f},
                                          RoundedRect(box, RoundedRect::Radii(5.f)), SRGBA<uint8> {255, 0, 0});
@@ -2584,6 +2586,93 @@ namespace krys::gfx::tests
                             return std::max(outer - BlurredRoundedRect(x, y, hole, 5.0, sigma), 0.0);
                           })
           == 0u);
+  }
+
+  TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: blurs shadows unevenly", "[Gfx][Render2D][GPU]")
+  {
+    // A shadow blurred more across than down is the rect's mass under a Gaussian with a deviation along each
+    // axis, whether it's drawn analytically or through a mask; with no blur down, its top and bottom stay
+    // sharp.
+    UseTarget(32u, 32u);
+    const RectF rect {8.f, 6.f, 16.f, 20.f};
+    const SRGBA<uint8> red {255, 0, 0};
+    auto expected = [&](double sigmaX, double sigmaY)
+    {
+      return [=](double x, double y)
+      {
+        const double down =
+          sigmaY > 0.0 ? GaussianMass(6.0, 26.0, y, sigmaY) : (y > 6.0 && y < 26.0 ? 1.0 : 0.0);
+        return GaussianMass(8.0, 24.0, x, sigmaX) * down;
+      };
+    };
+
+    SECTION("A rect")
+    {
+      Draw([&](Renderer2D &renderer)
+           { ShadowOnly(renderer, {8.f, 2.f}, [&](Renderer2D &r) { r.FillRect(rect, red); }); });
+      CHECK(AlphaMismatches(Read(), _width, 1, expected(4.0, 1.0)) == 0u);
+      Draw([&](Renderer2D &renderer)
+           { ShadowOnly(renderer, {8.f, 0.f}, [&](Renderer2D &r) { r.FillRect(rect, red); }); });
+      CHECK(AlphaMismatches(Read(), _width, 1, expected(4.0, 0.0)) == 0u);
+    }
+
+    SECTION("A path's mask")
+    {
+      Path path;
+      path.AddRect(rect);
+      Draw(
+        [&](Renderer2D &renderer)
+        {
+          ShadowOnly(renderer, {8.f, 2.f}, [&](Renderer2D &r) { r.FillPath(path, WindRule::NonZero, red); });
+        });
+      CHECK(AlphaMismatches(Read(), _width, 2, expected(4.0, 1.0)) == 0u);
+    }
+
+    SECTION("An even blur under a transform that stretches across")
+    {
+      // In coordinates scaled twice across, a blur of 4 is 8 pixels across and 4 down.
+      Draw(
+        [&](Renderer2D &renderer)
+        {
+          renderer.ClipRect({0.f, 0.f, 32.f, 32.f});
+          renderer.Scale(2.f, 1.f);
+          renderer.SetDropShadow(
+            {.Offset = {-50.f, 0.f}, .BlurRadius = {4.f, 4.f}, .Colour = SRGBA<uint8> {0, 0, 0}});
+          renderer.FillRect({54.f, 6.f, 8.f, 20.f}, red);
+        });
+      CHECK(AlphaMismatches(Read(), _width, 1, expected(4.0, 2.0)) == 0u);
+    }
+  }
+
+  TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: blurs layers unevenly", "[Gfx][Render2D][GPU]")
+  {
+    // Blurred only across, a layer and a layer's shadow spread to the left and right of what's drawn, and
+    // not above or below it.
+    UseTarget(32u, 32u);
+    auto draw = [&](const LayerFilter &filter)
+    {
+      Draw(
+        [&](Renderer2D &renderer)
+        {
+          renderer.BeginLayer(1.f, BlendMode::Normal, filter);
+          renderer.FillRect({8.f, 8.f, 16.f, 16.f}, SRGBA<uint8> {255, 0, 0});
+          renderer.EndLayer();
+        });
+      return Read();
+    };
+
+    for (const auto &filter :
+         {LayerFilter::Blur(SizeF {8.f, 0.f}),
+          LayerFilter::DropShadow(
+            {.Offset = {}, .BlurRadius = {8.f, 0.f}, .Colour = SRGBA<uint8> {0, 0, 255}})})
+    {
+      INFO("type " << static_cast<int>(filter.Type));
+      const auto pixels = draw(filter);
+      CHECK(At(pixels, 5u, 16u)[3] > 20u);
+      CHECK(At(pixels, 26u, 16u)[3] > 20u);
+      CHECK(At(pixels, 16u, 7u) == Clear);
+      CHECK(At(pixels, 16u, 24u) == Clear);
+    }
   }
 
   TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: places shadows by their offset and the transform",
@@ -2652,7 +2741,7 @@ namespace krys::gfx::tests
           CHECK(renderer.GetDropShadow().has_value());
           renderer.Restore();
           CHECK_FALSE(renderer.GetDropShadow().has_value());
-          renderer.SetDropShadow({.Offset = {}, .BlurRadius = 0.f, .Colour = blue});
+          renderer.SetDropShadow({.Offset = {}, .BlurRadius = {0.f, 0.f}, .Colour = blue});
           renderer.FillRect({0.f, 0.f, 2.f, 2.f}, SRGBA<uint8> {255, 0, 0});
           renderer.SetDropShadow({.Offset = {2.f, 0.f}, .Colour = blue});
           renderer.ClearDropShadow();
@@ -2691,7 +2780,7 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          ShadowOnly(renderer, blur,
+          ShadowOnly(renderer, {blur, blur},
                      [&](Renderer2D &r) { r.FillPath(path, WindRule::NonZero, SRGBA<uint8> {255, 0, 0}); });
         });
       const double sigma = blur / 2.0;
@@ -2707,14 +2796,14 @@ namespace krys::gfx::tests
     Draw(
       [&](Renderer2D &renderer)
       {
-        ShadowOnly(renderer, 4.f,
+        ShadowOnly(renderer, {4.f, 4.f},
                    [&](Renderer2D &r) { r.StrokePath(line, {.Width = 4.f}, SRGBA<uint8> {255, 0, 0}); });
       });
     const auto stroked = Read();
     Draw(
       [&](Renderer2D &renderer)
       {
-        ShadowOnly(renderer, 4.f, [&](Renderer2D &r)
+        ShadowOnly(renderer, {4.f, 4.f}, [&](Renderer2D &r)
                    { r.StrokeLine({8.f, 16.f}, {24.f, 16.f}, {.Width = 4.f}, SRGBA<uint8> {255, 0, 0}); });
       });
     const auto straight = Read();

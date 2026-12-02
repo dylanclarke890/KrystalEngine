@@ -338,7 +338,8 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.SetDropShadow({.Offset = {0.f, 0.f}, .BlurRadius = 6.f, .Colour = SRGBA<uint8> {0, 0, 0}});
+          renderer.SetDropShadow(
+            {.Offset = {0.f, 0.f}, .BlurRadius = {6.f, 6.f}, .Colour = SRGBA<uint8> {0, 0, 0}});
           renderer.DrawGlyphs(*_face, 24.f, glyphs, positions, {16.f, 32.f}, SRGBA<uint8> {255, 0, 0, 0});
         });
       // A transparent paint casts no shadow.
@@ -346,14 +347,16 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.SetDropShadow({.Offset = {0.f, 0.f}, .BlurRadius = 6.f, .Colour = SRGBA<uint8> {0, 0, 0}});
+          renderer.SetDropShadow(
+            {.Offset = {0.f, 0.f}, .BlurRadius = {6.f, 6.f}, .Colour = SRGBA<uint8> {0, 0, 0}});
           renderer.Translate(1'000.f, 0.f);
           renderer.SetDropShadow(
-            {.Offset = {-1'000.f, 0.f}, .BlurRadius = 6.f, .Colour = SRGBA<uint8> {0, 0, 0}});
+            {.Offset = {-1'000.f, 0.f}, .BlurRadius = {6.f, 6.f}, .Colour = SRGBA<uint8> {0, 0, 0}});
           renderer.DrawGlyphs(*_face, 24.f, glyphs, positions, {16.f, 32.f}, Red);
         });
       // Exactly the glyph's own coverage blurred, at its pen.
-      const auto blurred = detail::BlurCoverage({.Bounds = bitmap->Bounds, .Coverage = bitmap->Pixels}, 3.f);
+      const auto blurred =
+        detail::BlurCoverage({.Bounds = bitmap->Bounds, .Coverage = bitmap->Pixels}, {3.f, 3.f});
       const auto pixels = Read();
       bool same = true;
       for (uint32 row = 0u; row < _height; ++row)
@@ -468,7 +471,7 @@ namespace krys::gfx::tests
         {
           renderer.Translate(1'000.f, 0.f);
           renderer.SetDropShadow(
-            {.Offset = {-1'000.f, 0.f}, .BlurRadius = 6.f, .Colour = SRGBA<uint8> {0, 0, 0}});
+            {.Offset = {-1'000.f, 0.f}, .BlurRadius = {6.f, 6.f}, .Colour = SRGBA<uint8> {0, 0, 0}});
           renderer.DrawGlyphs(**face, 32.f, glyphs, positions, {24.f, 38.f}, SRGBA<uint8> {0, 0, 0});
         });
       double expected = 0.0;

@@ -63,7 +63,7 @@ namespace krys::web::tests
     recorder.SetFillColor(Colour::red);
     recorder.FillRect({0, 0, 10, 10});
     recorder.FillRect({0, 0, 10, 10}, Colour::blue);
-    recorder.SetDropShadow({.Offset = {2, 3}, .Radius = 4, .Color = Colour::black});
+    recorder.SetDropShadow({.Offset = {2, 3}, .BlurRadius = {4, 4}, .Colour = SRGBA<uint8> {0, 0, 0}});
     recorder.FillRoundedRect(RoundedRect({0, 0, 20, 20}, {5, 5}, {5, 5}, {5, 5}, {5, 5}), Colour::green);
     recorder.Restore();
 
@@ -84,10 +84,8 @@ namespace krys::web::tests
   (change-flags [drop-shadow])
   (drop-shadow 
     (offset width=2 height=3)
-    (radius 4.00)
-    (color #000000)
-    (shadows-use-legacy-radius 0)
-    (opacity 1.00)))
+    (blur-radius width=4 height=4)
+    (colour #000000)))
 (fill-rounded-rect
   (rect at (0,0) size 20x20
     (top-left width=5 height=5)

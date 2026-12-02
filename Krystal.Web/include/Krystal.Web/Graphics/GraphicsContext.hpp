@@ -273,12 +273,12 @@ namespace krys::web
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::LineStyle));
     }
 
-    KRYS_NODISCARD Maybe<GraphicsDropShadow> DropShadow() const noexcept
+    KRYS_NODISCARD Maybe<krys::DropShadow> DropShadow() const noexcept
     {
       return _state.DropShadow();
     }
 
-    void SetDropShadow(const GraphicsDropShadow &dropShadow) noexcept
+    void SetDropShadow(const krys::DropShadow &dropShadow) noexcept
     {
       _state.SetDropShadow(dropShadow);
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::DropShadow));
@@ -300,15 +300,16 @@ namespace krys::web
       return DropShadow() && DropShadow()->HasOutsets();
     }
 
-    KRYS_NODISCARD Maybe<GraphicsStyle> Style() const noexcept
+    /// @brief The filter the next transparency layer is composited with, in the current coordinates.
+    KRYS_NODISCARD Maybe<krys::LayerFilter> GetLayerFilter() const noexcept
     {
-      return _state.Style();
+      return _state.GetLayerFilter();
     }
 
-    void SetStyle(const Maybe<GraphicsStyle> &style) noexcept
+    void SetLayerFilter(const Maybe<krys::LayerFilter> &layerFilter) noexcept
     {
-      _state.SetStyle(style);
-      DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::Style));
+      _state.SetLayerFilter(layerFilter);
+      DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::LayerFilter));
     }
 
     KRYS_NODISCARD CompositeMode GetCompositeMode() const noexcept

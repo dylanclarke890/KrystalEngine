@@ -87,7 +87,7 @@ namespace krys::web
 
       case Change::CompositeMode:   mergeChange(&GraphicsContextState::_compositeMode); break;
       case Change::DropShadow:      mergeChange(&GraphicsContextState::_dropShadow); break;
-      case Change::Style:           mergeChange(&GraphicsContextState::_style); break;
+      case Change::LayerFilter:     mergeChange(&GraphicsContextState::_layerFilter); break;
 
       case Change::Alpha:           mergeChange(&GraphicsContextState::_alpha); break;
       case Change::TextDrawingMode: mergeChange(&GraphicsContextState::_textDrawingMode); break;
@@ -128,7 +128,7 @@ namespace krys::web
 
     mergeChange(Change::CompositeMode, &GraphicsContextState::_compositeMode);
     mergeChange(Change::DropShadow, &GraphicsContextState::_dropShadow);
-    mergeChange(Change::Style, &GraphicsContextState::_style);
+    mergeChange(Change::LayerFilter, &GraphicsContextState::_layerFilter);
 
     mergeChange(Change::Alpha, &GraphicsContextState::_alpha);
     mergeChange(Change::ImageInterpolationQuality, &GraphicsContextState::_imageInterpolationQuality);
@@ -155,7 +155,7 @@ namespace krys::web
         case Change::LineStyle:                   return u8"line-style";
         case Change::CompositeMode:               return u8"composite-mode";
         case Change::DropShadow:                  return u8"drop-shadow";
-        case Change::Style:                       return u8"style";
+        case Change::LayerFilter:                 return u8"layer-filter";
         case Change::Alpha:                       return u8"alpha";
         case Change::ImageInterpolationQuality:   return u8"image-interpolation-quality";
         case Change::TextDrawingMode:             return u8"text-drawing-mode";
@@ -191,7 +191,7 @@ namespace krys::web
 
     dump(Change::CompositeMode, &GraphicsContextState::_compositeMode);
     dump(Change::DropShadow, &GraphicsContextState::_dropShadow);
-    dump(Change::Style, &GraphicsContextState::_style);
+    dump(Change::LayerFilter, &GraphicsContextState::_layerFilter);
 
     dump(Change::Alpha, &GraphicsContextState::_alpha);
     dump(Change::ImageInterpolationQuality, &GraphicsContextState::_imageInterpolationQuality);

@@ -148,22 +148,22 @@ namespace krys::web
     return modes & preferredFilterRenderingModes;
   }
 
-  Maybe<GraphicsStyle> FEColorMatrix::CreateGraphicsStyle(GraphicsContext &, const Filter &) const noexcept
+  Maybe<LayerFilter> FEColorMatrix::CreateLayerFilter(GraphicsContext &, const Filter &) const noexcept
   {
     switch (_type)
     {
       case ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX:
       {
         krys_assert(_values.size() == 20u);
-        GraphicsColorMatrix result {};
-        std::copy_n(_values.begin(), std::min<size_t>(_values.size(), 20u), result.Values.begin());
-        return result;
+        Array<float, 20> matrix {};
+        std::copy_n(_values.begin(), std::min<size_t>(_values.size(), 20u), matrix.begin());
+        return LayerFilter::ColourMatrix(matrix);
       }
       case ColorMatrixType::FECOLORMATRIX_TYPE_SATURATE:
-        return GraphicsColorMatrix {ColourMatrix<5, 4>(SaturationColourMatrix(_values[0])).data()};
+        return LayerFilter::ColourMatrix(ColourMatrix<5, 4>(SaturationColourMatrix(_values[0])).data());
 
       case ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE:
-        return GraphicsColorMatrix {ColourMatrix<5, 4>(HueRotateColourMatrix(_values[0])).data()};
+        return LayerFilter::ColourMatrix(ColourMatrix<5, 4>(HueRotateColourMatrix(_values[0])).data());
 
       default: krys_debug_assert(false); break;
     }

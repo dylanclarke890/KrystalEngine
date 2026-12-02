@@ -76,10 +76,12 @@ namespace krys::web
     {
       const auto &zoomFactor = lineStyle.UsedZoomForLength();
       auto &shadow = shadows[0];
-      context.SetDropShadow({LayoutSize(LayoutUnit(shadow.Location.x().ResolveZoom(zoomFactor)),
-                                        LayoutUnit(shadow.Location.y().ResolveZoom(zoomFactor))),
-                             shadow.Blur.ResolveZoom(zoomFactor),
-                             lineStyle.ColorResolvingCurrentColor(shadow.Color), ShadowRadiusMode::Default});
+      const float blur = shadow.Blur.ResolveZoom(zoomFactor);
+      context.SetDropShadow(
+        {.Offset = SizeF(LayoutSize(LayoutUnit(shadow.Location.x().ResolveZoom(zoomFactor)),
+                                    LayoutUnit(shadow.Location.y().ResolveZoom(zoomFactor)))),
+         .BlurRadius = {blur, blur},
+         .Colour = lineStyle.ColorResolvingCurrentColor(shadow.Color).ToColourTypeLossy<SRGBA<uint8>>()});
       setShadow = true;
     }
 

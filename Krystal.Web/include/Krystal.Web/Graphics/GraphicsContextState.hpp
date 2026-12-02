@@ -26,8 +26,9 @@
 #pragma once
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Paint/DropShadow.hpp"
+#include "Krystal.Paint/LayerFilter.hpp"
 #include "Krystal.Paint/WindRule.hpp"
-#include "Krystal.Web/Graphics/GraphicsStyle.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Graphics/SourceBrush.hpp"
 
@@ -50,7 +51,7 @@ namespace krys::web
 
     CompositeMode,
     DropShadow,
-    Style,
+    LayerFilter,
 
     Alpha,
     TextDrawingMode,
@@ -110,8 +111,8 @@ namespace krys::web
     web::LineStyle _lineStyle {web::LineStyle::Solid};
 
     CompositeMode _compositeMode {CompositeOperator::SourceOver, BlendMode::Normal};
-    Maybe<GraphicsDropShadow> _dropShadow;
-    Maybe<GraphicsStyle> _style;
+    Maybe<krys::DropShadow> _dropShadow;
+    Maybe<krys::LayerFilter> _layerFilter;
 
     float _alpha {1};
     InterpolationQuality _imageInterpolationQuality {InterpolationQuality::Default};
@@ -247,24 +248,25 @@ namespace krys::web
       SetProperty(Change::CompositeMode, &GraphicsContextState::_compositeMode, compositeMode);
     }
 
-    KRYS_NODISCARD const Maybe<GraphicsDropShadow> &DropShadow() const noexcept
+    KRYS_NODISCARD const Maybe<krys::DropShadow> &DropShadow() const noexcept
     {
       return _dropShadow;
     }
 
-    void SetDropShadow(const Maybe<GraphicsDropShadow> &dropShadow) noexcept
+    void SetDropShadow(const Maybe<krys::DropShadow> &dropShadow) noexcept
     {
       SetProperty(Change::DropShadow, &GraphicsContextState::_dropShadow, dropShadow);
     }
 
-    KRYS_NODISCARD const Maybe<GraphicsStyle> &Style() const noexcept
+    /// @brief The filter the next transparency layer is composited with, in the current coordinates.
+    KRYS_NODISCARD const Maybe<krys::LayerFilter> &GetLayerFilter() const noexcept
     {
-      return _style;
+      return _layerFilter;
     }
 
-    void SetStyle(const Maybe<GraphicsStyle> &style) noexcept
+    void SetLayerFilter(const Maybe<krys::LayerFilter> &layerFilter) noexcept
     {
-      SetProperty(Change::Style, &GraphicsContextState::_style, style);
+      SetProperty(Change::LayerFilter, &GraphicsContextState::_layerFilter, layerFilter);
     }
 
     KRYS_NODISCARD float Alpha() const noexcept

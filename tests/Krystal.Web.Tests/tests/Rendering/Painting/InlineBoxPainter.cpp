@@ -259,10 +259,8 @@ namespace krys::web::tests
   (change-flags [drop-shadow])
   (drop-shadow 
     (offset width=2 height=2)
-    (radius 0.00)
-    (color #FF0000)
-    (shadows-use-legacy-radius 0)
-    (opacity 1.00)))
+    (blur-radius width=0 height=0)
+    (colour #FF0000)))
 (fill-composited-rect
   (rect at (0,0) size 55x17)
   (color #FFFFFF)

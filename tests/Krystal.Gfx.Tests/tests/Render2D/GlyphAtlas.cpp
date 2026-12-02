@@ -70,7 +70,7 @@ namespace krys::gfx::tests
     CHECK(atlas.Stats().Rasterised == 5u);
 
     // A blurred glyph, for shadows, is another: coverage grown by the blur's reach.
-    const auto blurred = atlas.GetGlyph(*face, a, 16.f, 0u, {}, 2.f);
+    const auto blurred = atlas.GetGlyph(*face, a, 16.f, 0u, {}, {2.f, 2.f});
     REQUIRE(blurred.has_value());
     CHECK_FALSE(blurred->Colour);
     CHECK(blurred->Bounds.Width() == first->Bounds.Width() + 2 * static_cast<int32>(detail::BlurExtent(2.f)));

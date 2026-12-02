@@ -165,22 +165,20 @@ namespace krys::web
   EnumSet<FilterRenderingMode> FEGaussianBlur::SupportedFilterRenderingModes(
     EnumSet<FilterRenderingMode> preferredFilterRenderingModes) const noexcept
   {
-    // The accelerated backend blurs with any edge mode. The graphics context blurs by one standard deviation,
-    // the same along both axes.
+    // The accelerated backend blurs with any edge mode, the graphics context only without one.
     EnumSet<FilterRenderingMode> modes = FilterRenderingMode::Accelerated;
-    if (_stdX == _stdY && _edgeMode == EdgeModeType::None)
+    if (_edgeMode == EdgeModeType::None)
     {
       modes.Add(FilterRenderingMode::GraphicsContext);
     }
     return modes & preferredFilterRenderingModes;
   }
 
-  Maybe<GraphicsStyle> FEGaussianBlur::CreateGraphicsStyle(GraphicsContext &,
-                                                           const Filter &filter) const noexcept
+  Maybe<LayerFilter> FEGaussianBlur::CreateLayerFilter(GraphicsContext &, const Filter &filter) const noexcept
   {
-    // The blur radius, twice the standard deviation, as shadows have it.
+    // The blur radius, twice the standard deviations, as shadows have it.
     auto stdDeviation = filter.ResolvedSize({_stdX, _stdY});
-    return GraphicsGaussianBlur {stdDeviation * 2.f};
+    return LayerFilter::Blur(stdDeviation * 2.f);
   }
 
   TextStream &FEGaussianBlur::ExternalRepresentation(TextStream &ts,

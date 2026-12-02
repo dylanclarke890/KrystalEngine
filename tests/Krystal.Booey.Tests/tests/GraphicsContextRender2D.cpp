@@ -287,7 +287,7 @@ namespace krys::boo::tests
           // Clearing ignores the alpha and shadow, and keeps to the transform and clip.
           context.Save();
           context.SetAlpha(0.5f);
-          context.SetDropShadow({.Offset = {4, 4}, .Radius = 2, .Color = Colour::red});
+          context.SetDropShadow({.Offset = {4, 4}, .BlurRadius = {2, 2}, .Colour = SRGBA<uint8> {255, 0, 0}});
           context.Translate(5, 5);
           context.Clip({0, 0, 20, 30});
           context.ClearRect({10, 10, 40, 10});
@@ -400,13 +400,14 @@ namespace krys::boo::tests
         [](web::GraphicsContext &context)
         {
           context.SetDropShadow(
-            {.Offset = {4, 6}, .Radius = 6, .Color = Colour(SRGBA<uint8> {0, 0, 0, 128})});
+            {.Offset = {4, 6}, .BlurRadius = {6, 6}, .Colour = SRGBA<uint8> {0, 0, 0, 128}});
           context.FillRect({10, 10, 30, 20}, Colour::white);
         });
       auto direct = Draw(
         [](gfx::Renderer2D &renderer)
         {
-          renderer.SetDropShadow({.Offset = {4, 6}, .BlurRadius = 6, .Colour = SRGBA<uint8> {0, 0, 0, 128}});
+          renderer.SetDropShadow(
+            {.Offset = {4, 6}, .BlurRadius = {6, 6}, .Colour = SRGBA<uint8> {0, 0, 0, 128}});
           renderer.FillRect({10, 10, 30, 20}, SRGBA<uint8> {255, 255, 255, 255});
         });
       CHECK(replayed == direct);
@@ -419,7 +420,7 @@ namespace krys::boo::tests
         [&](web::GraphicsContext &context)
         {
           context.ClipRoundedRect(hole);
-          context.SetDropShadow({.Offset = {0, 3}, .Radius = 8, .Color = Colour::black});
+          context.SetDropShadow({.Offset = {0, 3}, .BlurRadius = {8, 8}, .Colour = SRGBA<uint8> {0, 0, 0}});
           context.FillRectWithRoundedHole({0, 0, 60, 50}, hole, Colour::black);
         });
       // Inside the hole, the shadow is all there is; outside it, the clip leaves nothing.

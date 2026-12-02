@@ -76,9 +76,10 @@ namespace krys::boo
         case Type::DropShadow:
         {
           const auto &shadow = Downcast<web::DropShadowFilterOperation>(operation);
+          const float blur = static_cast<float>(shadow.StdDeviation()) * 2.f * scale;
           return LayerFilter::DropShadow(
             {.Offset = {static_cast<float>(shadow.X()) * scale, static_cast<float>(shadow.Y()) * scale},
-             .BlurRadius = static_cast<float>(shadow.StdDeviation()) * 2.f * scale,
+             .BlurRadius = {blur, blur},
              .Colour = ToColour(shadow.GetColor())});
         }
         default:

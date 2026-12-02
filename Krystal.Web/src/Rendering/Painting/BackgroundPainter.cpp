@@ -229,8 +229,11 @@ namespace krys::web
         const auto &zoomFactor = style.UsedZoomForLength();
         SizeF shadowOffset(shadow.Location.x().ResolveZoom(zoomFactor),
                            shadow.Location.y().ResolveZoom(zoomFactor));
-        context.SetDropShadow({shadowOffset, shadow.Blur.ResolveZoom(zoomFactor),
-                               style.ColorResolvingCurrentColor(shadow.Color), ShadowRadiusMode::Default});
+        const float blur = shadow.Blur.ResolveZoom(zoomFactor);
+        context.SetDropShadow(
+          {.Offset = shadowOffset,
+           .BlurRadius = {blur, blur},
+           .Colour = style.ColorResolvingCurrentColor(shadow.Color).ToColourTypeLossy<SRGBA<uint8>>()});
         break;
       }
     }
@@ -1183,7 +1186,9 @@ namespace krys::web
                                             RoundToDevicePixel(shadowRectOrigin.Y(), deviceScaleFactor));
         SizeF snappedShadowOffset = snappedShadowOrigin - pixelSnappedFillRect.Location();
 
-        context.SetDropShadow({snappedShadowOffset, shadowRadius, shadowColor, ShadowRadiusMode::Default});
+        context.SetDropShadow({.Offset = snappedShadowOffset,
+                               .BlurRadius = {shadowRadius, shadowRadius},
+                               .Colour = shadowColor.ToColourTypeLossy<SRGBA<uint8>>()});
 
         adjustedBorderShape.ClipOutOuterShape(context, deviceScaleFactor);
 
@@ -1279,7 +1284,9 @@ namespace krys::web
         shadowOffset -= extraOffset;
 
         auto snappedShadowOffset = RoundSizeToDevicePixels(shadowOffset, deviceScaleFactor);
-        context.SetDropShadow({snappedShadowOffset, shadowRadius, shadowColor, ShadowRadiusMode::Default});
+        context.SetDropShadow({.Offset = snappedShadowOffset,
+                               .BlurRadius = {shadowRadius, shadowRadius},
+                               .Colour = shadowColor.ToColourTypeLossy<SRGBA<uint8>>()});
 
         shapeForInnerHole.FillRectWithInnerHoleShape(context, shadowCastingRect, fillColor,
                                                      deviceScaleFactor);

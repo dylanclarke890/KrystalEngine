@@ -1340,7 +1340,7 @@ namespace krys::web::html
     {
       context->Save();
       saved = true;
-      context->SetDropShadow({SizeF(), 0, Colour::transparentBlack, ShadowRadiusMode::Legacy});
+      context->SetDropShadow({});
     }
     if (GetState().GlobalAlpha != 1)
     {
@@ -3116,12 +3116,14 @@ namespace krys::web::html
     if (ShouldDrawShadows())
     {
       auto shadowOffset = c->PlatformShadowOffset(GetState().ShadowOffset);
-      c->SetDropShadow(
-        {shadowOffset, GetState().ShadowBlur, GetState().ShadowColor, ShadowRadiusMode::Legacy});
+      const float blur = GetState().ShadowBlur;
+      c->SetDropShadow({.Offset = shadowOffset,
+                        .BlurRadius = {blur, blur},
+                        .Colour = GetState().ShadowColor.ToColourTypeLossy<SRGBA<uint8>>()});
     }
     else
     {
-      c->SetDropShadow({{}, 0, Colour::transparentBlack, ShadowRadiusMode::Legacy});
+      c->SetDropShadow({});
     }
   }
 

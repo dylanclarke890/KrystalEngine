@@ -107,8 +107,8 @@ namespace krys::web
     KRYS_NODISCARD EnumSet<FilterRenderingMode> SupportedFilterRenderingModes(
       EnumSet<FilterRenderingMode> preferredFilterRenderingModes) const noexcept override;
 
-    KRYS_NODISCARD Maybe<GraphicsStyle> CreateGraphicsStyle(GraphicsContext &context,
-                                                            const Filter &filter) const noexcept override;
+    KRYS_NODISCARD Maybe<LayerFilter> CreateLayerFilter(GraphicsContext &context,
+                                                        const Filter &filter) const noexcept override;
 
     TextStream &ExternalRepresentation(TextStream &ts,
                                        FilterRepresentation representation) const noexcept override;

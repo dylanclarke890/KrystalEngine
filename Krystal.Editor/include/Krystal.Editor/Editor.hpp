@@ -919,12 +919,14 @@ namespace krys
         .Shape = LinearGradient {{0.f, 0.f}, {width, 0.f}},
         .Stops = {{.Offset = 0.f, .Colour = Hex(0x4F6DF5)}, {.Offset = 1.f, .Colour = Hex(0xB04FF5)}}};
       _renderer->Save();
-      _renderer->SetDropShadow({.Offset = {0.f, 2.f}, .BlurRadius = 10.f, .Colour = Rgb(0x2A2050, 70)});
+      _renderer->SetDropShadow(
+        {.Offset = {0.f, 2.f}, .BlurRadius = {10.f, 10.f}, .Colour = Rgb(0x2A2050, 70)});
       _renderer->FillRect({0.f, 0.f, width, 56.f}, header);
       _renderer->Restore();
       _renderer->FillRoundedRect(Rounded(20.f, 16.f, 24.f, 24.f, 12.f), Rgb(0xFFFFFF));
       _renderer->Save();
-      _renderer->SetDropShadow({.Offset = {0.f, 1.f}, .BlurRadius = 4.f, .Colour = Rgb(0x1A1040, 120)});
+      _renderer->SetDropShadow(
+        {.Offset = {0.f, 1.f}, .BlurRadius = {4.f, 4.f}, .Colour = Rgb(0x1A1040, 120)});
       DrawText(U"Krystal", 56.f, 36.f, 22.f, Rgb(0xFFFFFF), true);
       _renderer->Restore();
       DrawText(U"F5 reloads the page", width - 150.f, 34.f, 13.f, Rgb(0xFFFFFF, 170));

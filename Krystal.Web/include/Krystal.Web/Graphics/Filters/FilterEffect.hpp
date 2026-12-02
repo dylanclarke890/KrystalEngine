@@ -25,11 +25,11 @@
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Paint/LayerFilter.hpp"
 #include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffectApplier.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffectGeometry.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunction.hpp"
-#include "Krystal.Web/Graphics/GraphicsStyle.hpp"
 
 namespace krys::web
 {
@@ -123,8 +123,8 @@ namespace krys::web
     KRYS_NODISCARD UniquePtr<FilterEffectApplier> CreateApplier(const Filter &filter,
                                                                 const FilterResults &results) const noexcept;
 
-    KRYS_NODISCARD virtual Maybe<GraphicsStyle> CreateGraphicsStyle(GraphicsContext &,
-                                                                    const Filter &) const noexcept
+    KRYS_NODISCARD virtual Maybe<LayerFilter> CreateLayerFilter(GraphicsContext &,
+                                                                const Filter &) const noexcept
     {
       return null;
     }

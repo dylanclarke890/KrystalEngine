@@ -1530,7 +1530,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/GraphicsContextState.hpp
   include/Krystal.Web/Graphics/GraphicsContextStateSaver.hpp
   include/Krystal.Web/Graphics/GraphicsContextSwitcher.hpp
-  include/Krystal.Web/Graphics/GraphicsStyle.hpp
   include/Krystal.Web/Graphics/GraphicsTypes.hpp
   include/Krystal.Web/Graphics/ImageBuffers/ByteArrayPixelBuffer.hpp
   include/Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp
@@ -1706,7 +1705,6 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/GraphicsContext.cpp
   src/Graphics/GraphicsContextState.cpp
   src/Graphics/GraphicsContextSwitcher.cpp
-  src/Graphics/GraphicsStyle.cpp
   src/Graphics/GraphicsTypes.cpp
   src/Graphics/ImageBuffers/ByteArrayPixelBuffer.cpp
   src/Graphics/ImageBuffers/ImageBuffer.cpp

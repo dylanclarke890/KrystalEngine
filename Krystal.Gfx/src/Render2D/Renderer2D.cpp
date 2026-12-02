@@ -4,6 +4,7 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Gfx/Render2D/CoverageBlur.hpp"
 #include "Krystal.Gfx/Render2D/Dashing.hpp"
 #include <algorithm>
 #include <cmath>
@@ -58,7 +59,7 @@ void main()
   vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
   vec2 halfSize = a_Rect.zw * 0.5;
   // A shadow's quad reaches three standard deviations further, where its blur fades out.
-  float blurReach = (a_Flags & 64u) != 0u ? 3.0 * a_UV.x : 0.0;
+  vec2 blurReach = (a_Flags & 64u) != 0u ? 3.0 * a_UV.xy : vec2(0.0);
   vec2 position = (corner * 2.0 - 1.0) * (halfSize + pixelInLocal + blurReach);
   vec2 local = a_Rect.xy + halfSize + position;
   vec2 pixel = linear * local + a_Translation;
@@ -448,25 +449,25 @@ float GaussianMass(float low, float high, float p, float sigma)
   return 0.5 * (Erf((high - p) * k) - Erf((low - p) * k));
 }
 
-// A rounded box (centred on the origin, y down) blurred by a Gaussian, at p. A plain box is exact: the
-// blur's mass over it in x times that in y. With rounded corners, rows within four standard deviations of p
-// are taken in sixteen bands, each weighted by the Gaussian's mass over it and as wide as the box is
-// halfway down it.
-float BlurredBox(vec2 p, vec2 halfSize, vec4 radii, float sigma)
+// A rounded box (centred on the origin, y down) blurred by a Gaussian with standard deviations sigma across
+// and down, at p. A plain box is exact: the blur's mass over it in x times that in y. With rounded corners,
+// rows within four standard deviations of p are taken in sixteen bands, each weighted by the Gaussian's mass
+// over it and as wide as the box is halfway down it.
+float BlurredBox(vec2 p, vec2 halfSize, vec4 radii, vec2 sigma)
 {
   if (radii == vec4(0.0))
   {
-    return GaussianMass(-halfSize.x, halfSize.x, p.x, sigma) * GaussianMass(-halfSize.y, halfSize.y, p.y, sigma);
+    return GaussianMass(-halfSize.x, halfSize.x, p.x, sigma.x) * GaussianMass(-halfSize.y, halfSize.y, p.y, sigma.y);
   }
 
-  float low = max(-halfSize.y, p.y - 4.0 * sigma);
-  float high = min(halfSize.y, p.y + 4.0 * sigma);
+  float low = max(-halfSize.y, p.y - 4.0 * sigma.y);
+  float high = min(halfSize.y, p.y + 4.0 * sigma.y);
   if (low >= high)
   {
     return 0.0;
   }
   float band = (high - low) / 16.0;
-  float k = 0.70710678 / sigma;
+  float k = 0.70710678 / sigma.y;
   float previous = Erf((low - p.y) * k);
   float total = 0.0;
   for (int i = 0; i < 16; ++i)
@@ -482,7 +483,7 @@ float BlurredBox(vec2 p, vec2 halfSize, vec4 radii, float sigma)
     float fromEdge = halfSize.y - abs(y);
     float leftInset = fromEdge < left ? left - sqrt(max(left * left - (left - fromEdge) * (left - fromEdge), 0.0)) : 0.0;
     float rightInset = fromEdge < right ? right - sqrt(max(right * right - (right - fromEdge) * (right - fromEdge), 0.0)) : 0.0;
-    total += weight * GaussianMass(-halfSize.x + leftInset, halfSize.x - rightInset, p.x, sigma);
+    total += weight * GaussianMass(-halfSize.x + leftInset, halfSize.x - rightInset, p.x, sigma.x);
   }
   return total;
 }
@@ -598,7 +599,8 @@ void main()
   if ((v_Flags & Shadow) != 0u)
   {
     // Blurring is linear, so a box with a hole blurs as the box's blur less the hole's.
-    float sigma = v_UVRect.x;
+    // An axis without a blur has a tiny one: a sharp edge across it.
+    vec2 sigma = max(v_UVRect.xy, vec2(1e-4));
     coverage = BlurredBox(v_Position, v_HalfSize, v_Radii, sigma);
     if ((v_Flags & Hole) != 0u)
     {
@@ -755,14 +757,39 @@ void main()
       return sigma > 0.f ? std::min(static_cast<int32>(std::ceil(3.f * sigma)), maxBlurReach) : 0;
     }
 
-    /// @brief The rect grown by `amount` pixels on every side.
-    KRYS_NODISCARD RectI Inflate(const RectI &rect, int32 amount) noexcept
+    /// @brief Standard deviations across and down mapped by the linear part of `transform`, as blur radii
+    /// are.
+    KRYS_NODISCARD Array<float, 2> MapDeviations(const AffineTransform &transform,
+                                                 Array<float, 2> sigma) noexcept
+    {
+      const auto mapped = MapBlurRadius(transform, SizeF {sigma[0], sigma[1]});
+      return {mapped.Width(), mapped.Height()};
+    }
+
+    /// @brief The rect grown by `across` pixels on the left and right and `down` on the top and bottom.
+    KRYS_NODISCARD RectI Inflate(const RectI &rect, int32 across, int32 down) noexcept
     {
       if (rect.IsEmpty())
       {
         return rect;
       }
-      return {rect.X() - amount, rect.Y() - amount, rect.Width() + 2 * amount, rect.Height() + 2 * amount};
+      return {rect.X() - across, rect.Y() - down, rect.Width() + 2 * across, rect.Height() + 2 * down};
+    }
+
+    /// @brief The standard deviations across and down of a layer filter's blur, or its shadow's, in target
+    /// pixels.
+    KRYS_NODISCARD Array<float, 2> LayerBlur(const LayerFilter &filter) noexcept
+    {
+      SizeF radius;
+      if (filter.Type == LayerFilter::Kind::Blur)
+      {
+        radius = filter.BlurRadius;
+      }
+      else if (filter.Type == LayerFilter::Kind::DropShadow)
+      {
+        radius = filter.Shadow.BlurRadius;
+      }
+      return detail::ValidBlur({radius.Width() / 2.f, radius.Height() / 2.f});
     }
 
     /// @brief Clamps negative radii to zero and scales radii that don't fit down together, as CSS does.
@@ -1448,9 +1475,9 @@ void main()
     if (const auto shadow = PlaceShadow(transform, paint))
     {
       auto cast = instance;
-      cast.UV = {shadow->Sigma, 0.f, 0.f, 0.f};
+      cast.UV = {shadow->Sigma[0], shadow->Sigma[1], 0.f, 0.f};
       cast.Colour = shadow->Colour;
-      cast.Flags = shadow->Sigma > 0.f ? Shadow : 0u;
+      cast.Flags = shadow->IsBlurred() ? Shadow : 0u;
       AddInstance(cast, shadow->Transform, {}, {});
     }
     AddInstance(instance, transform, {}, {}, paint.Gradient, paint.Pattern);
@@ -1580,9 +1607,9 @@ void main()
     if (const auto shadow = PlaceShadow(_state.Transform, *resolved))
     {
       auto cast = instance;
-      cast.UV = {shadow->Sigma, 0.f, 0.f, 0.f};
+      cast.UV = {shadow->Sigma[0], shadow->Sigma[1], 0.f, 0.f};
       cast.Colour = shadow->Colour;
-      cast.Flags = shadow->Sigma > 0.f ? Hole | Shadow : Hole;
+      cast.Flags = shadow->IsBlurred() ? Hole | Shadow : Hole;
       AddInstance(cast, shadow->Transform, {}, {});
     }
     AddInstance(instance, _state.Transform, {}, {}, resolved->Gradient, resolved->Pattern);
@@ -1752,7 +1779,8 @@ void main()
 
     // A glyph from the atlas, its pen in target pixels snapped to a quarter across and a whole pixel down;
     // false when the atlas has no room for it.
-    auto drawGlyph = [&](uint32 glyph, Vec2f at, const ResolvedPaint &glyphPaint, float blur, bool shadow)
+    auto drawGlyph =
+      [&](uint32 glyph, Vec2f at, const ResolvedPaint &glyphPaint, Array<float, 2> blur, bool shadow)
     {
       const auto [x, quarter] = GlyphAtlas::SnapPen(at.x);
       const auto y = static_cast<int32>(std::lround(at.y));
@@ -1795,7 +1823,7 @@ void main()
 
     for (size_t i = 0u; i < count; ++i)
     {
-      if (!drawGlyph(glyphs[i], MapPoint(transform, pen(i)), *resolved, 0.f, false))
+      if (!drawGlyph(glyphs[i], MapPoint(transform, pen(i)), *resolved, {}, false))
       {
         // No room in the atlas (or too large for a page): the glyph's outline instead.
         const auto path = face.GlyphPath(glyphs[i], size);
@@ -1949,34 +1977,33 @@ void main()
     const auto colour = shadow.Colour.Resolved();
     const uint32 paintAlpha = paint.Gradient != NoGradient ? 255u : paint.Colour[3];
     const auto alpha = static_cast<uint8>((colour.Alpha * paintAlpha + 127u) / 255u);
-    const float radius = std::isfinite(shadow.BlurRadius) ? std::max(shadow.BlurRadius, 0.f) : 0.f;
-    Vec2f offset = shadow.Offset;
+    const auto blur =
+      detail::ValidBlur({shadow.BlurRadius.Width() * 0.5f, shadow.BlurRadius.Height() * 0.5f});
+    Vec2f offset {shadow.Offset.Width(), shadow.Offset.Height()};
     if (alpha == 0u || !std::isfinite(offset.x) || !std::isfinite(offset.y)
-        || (offset.x == 0.f && offset.y == 0.f && radius == 0.f))
+        || (offset.x == 0.f && offset.y == 0.f && blur[0] == 0.f && blur[1] == 0.f))
     {
       return {};
     }
 
     // The offset and blur are in the current coordinates unless shadows ignore transforms; the blur is
-    // measured in the shape's own units for the shader, and in target pixels for masks (where a transform
-    // that stretches unevenly is taken by its average scale).
+    // measured in the shape's own units for the shader, and in target pixels for masks.
     const auto &current = _state.Transform;
-    const float currentScale = std::sqrt(std::abs(static_cast<float>(current.Determinant())));
-    const float localScale = std::sqrt(std::abs(static_cast<float>(transform.Determinant())));
-    if (!(currentScale > 0.f) || !(localScale > 0.f))
+    const auto local = transform.Inverse();
+    if (!local || !current.IsInvertible())
     {
       return {};
     }
-    float pixelSigma = radius * 0.5f;
+    auto pixelSigma = blur;
     if (!_state.ShadowsIgnoreTransforms)
     {
       // The linear part only: the offset is a distance, not a position.
       offset = MapPoint(AffineTransform(current.A(), current.B(), current.C(), current.D(), 0, 0), offset);
-      pixelSigma *= currentScale;
+      pixelSigma = MapDeviations(current, blur);
     }
     return ShadowPlacement {.Transform =
                               AffineTransform::CreateTranslation(SizeF(offset.x, offset.y)) * transform,
-                            .Sigma = pixelSigma / localScale,
+                            .Sigma = MapDeviations(*local, pixelSigma),
                             .PixelSigma = pixelSigma,
                             .Colour = {colour.Red, colour.Green, colour.Blue, alpha}};
   }
@@ -2410,22 +2437,22 @@ void main()
       if (layer.Filter && layer.Filter->Type != LayerFilter::Kind::ColourMatrix)
       {
         const bool shadow = layer.Filter->Type == LayerFilter::Kind::DropShadow;
-        const float sigma = (shadow ? layer.Filter->Shadow.BlurRadius : layer.Filter->BlurRadius) / 2.f;
+        const auto sigma = LayerBlur(*layer.Filter);
         const auto destination = shadow ? layer.ShadowTexture : layer.Texture;
         const RectI region {0, 0, layer.Bounds.Width(), layer.Bounds.Height()};
         if (!destination.IsValid())
         {
           continue;
         }
-        if (sigma <= 0.f)
+        const TextureRegion copied {.X = 0u,
+                                    .Y = 0u,
+                                    .Width = static_cast<uint32>(region.Width()),
+                                    .Height = static_cast<uint32>(region.Height())};
+        if (sigma[0] == 0.f && sigma[1] == 0.f)
         {
           // A sharp shadow is the layer's alpha as it is.
           if (shadow)
           {
-            const TextureRegion copied {.X = 0u,
-                                        .Y = 0u,
-                                        .Width = static_cast<uint32>(region.Width()),
-                                        .Height = static_cast<uint32>(region.Height())};
             commands.BlitTexture(layer.Texture, copied, destination, copied, SamplerFilter::Nearest);
           }
           continue;
@@ -2436,8 +2463,20 @@ void main()
           continue;
         }
         const auto edgeMode = shadow ? FilterEdgeMode::None : layer.Filter->BlurEdgeMode;
-        RecordBlur(commands, resources, layer.Texture, scratch, region, {1.f, 0.f}, sigma, edgeMode);
-        RecordBlur(commands, resources, scratch, destination, region, {0.f, 1.f}, sigma, edgeMode);
+        // An axis without a blur is copied across as it is.
+        auto pass = [&](TextureHandle from, TextureHandle to, Array<float, 2> direction, float deviation)
+        {
+          if (deviation > 0.f)
+          {
+            RecordBlur(commands, resources, from, to, region, direction, deviation, edgeMode);
+          }
+          else
+          {
+            commands.BlitTexture(from, copied, to, copied, SamplerFilter::Nearest);
+          }
+        };
+        pass(layer.Texture, scratch, {1.f, 0.f}, sigma[0]);
+        pass(scratch, destination, {0.f, 1.f}, sigma[1]);
       }
     }
 
@@ -2509,15 +2548,7 @@ void main()
   {
     auto &layer = _layers[index];
     // A blur or a shadow reaches past what's drawn, within the clip the layer began with.
-    float sigma = 0.f;
-    if (layer.Filter && layer.Filter->Type == LayerFilter::Kind::Blur)
-    {
-      sigma = layer.Filter->BlurRadius / 2.f;
-    }
-    else if (layer.Filter && layer.Filter->Type == LayerFilter::Kind::DropShadow)
-    {
-      sigma = layer.Filter->Shadow.BlurRadius / 2.f;
-    }
+    const auto sigma = layer.Filter ? LayerBlur(*layer.Filter) : Array<float, 2> {};
     auto reachable = layer.Clip;
     if (layer.Filter && layer.Filter->Type == LayerFilter::Kind::DropShadow && !layer.Clip.IsEmpty())
     {
@@ -2525,12 +2556,12 @@ void main()
       // moved: its source reaches the clip moved back by the shadow's offset.
       const auto &offset = layer.Filter->Shadow.Offset;
       const auto &clip = layer.Clip;
-      reachable = UnionRect(clip, ToPixelRect(static_cast<float>(clip.X()) - offset[0],
-                                              static_cast<float>(clip.Y()) - offset[1],
-                                              static_cast<float>(clip.MaxX()) - offset[0],
-                                              static_cast<float>(clip.MaxY()) - offset[1]));
+      reachable = UnionRect(clip, ToPixelRect(static_cast<float>(clip.X()) - offset.Width(),
+                                              static_cast<float>(clip.Y()) - offset.Height(),
+                                              static_cast<float>(clip.MaxX()) - offset.Width(),
+                                              static_cast<float>(clip.MaxY()) - offset.Height()));
     }
-    layer.Bounds = Intersection(Inflate(layer.Bounds, BlurReach(sigma)), reachable);
+    layer.Bounds = Intersection(Inflate(layer.Bounds, BlurReach(sigma[0]), BlurReach(sigma[1])), reachable);
     // An operator that clears where the source is transparent covers all of the clip, drawn or not, as a
     // saved layer restored with it does.
     const bool clears = ClearsUncovered(EffectiveOperator(layer.Operator, layer.Blend));
@@ -2605,7 +2636,7 @@ void main()
       {
         const auto &shadow = layer.Filter->Shadow;
         auto &cast = _rects[layer.ShadowInstance];
-        cast.Rect = {instance.Rect[0] + shadow.Offset[0], instance.Rect[1] + shadow.Offset[1],
+        cast.Rect = {instance.Rect[0] + shadow.Offset.Width(), instance.Rect[1] + shadow.Offset.Height(),
                      instance.Rect[2], instance.Rect[3]};
         cast.UV = instance.UV;
         const auto colour = shadow.Colour.Resolved();

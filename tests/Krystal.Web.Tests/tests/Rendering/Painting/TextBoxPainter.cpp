@@ -61,10 +61,8 @@ namespace krys::web::tests
   (change-flags [drop-shadow])
   (drop-shadow 
     (offset width=1 height=-308)
-    (radius 0.00)
-    (color #008000)
-    (shadows-use-legacy-radius 0)
-    (opacity 1.00)))
+    (blur-radius width=0 height=0)
+    (colour #008000)))
 (draw-glyphs
   (local-anchor (0,327))
   (font-smoothing-mode auto)
@@ -74,10 +72,8 @@ namespace krys::web::tests
   (change-flags [drop-shadow])
   (drop-shadow 
     (offset width=2 height=3)
-    (radius 4.00)
-    (color #FF0000)
-    (shadows-use-legacy-radius 0)
-    (opacity 1.00)))
+    (blur-radius width=4 height=4)
+    (colour #FF0000)))
 (draw-glyphs
   (local-anchor (0,18))
   (font-smoothing-mode auto)

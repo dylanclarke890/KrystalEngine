@@ -140,27 +140,22 @@ namespace krys::web
   EnumSet<FilterRenderingMode> FEDropShadow::SupportedFilterRenderingModes(
     EnumSet<FilterRenderingMode> preferredFilterRenderingModes) const noexcept
   {
-    // The accelerated backend draws any shadow. The graphics context blurs a shadow by one standard
-    // deviation, the same along both axes.
-    EnumSet<FilterRenderingMode> modes = FilterRenderingMode::Accelerated;
-    if (_stdX == _stdY)
-    {
-      modes.Add(FilterRenderingMode::GraphicsContext);
-    }
-    return modes & preferredFilterRenderingModes;
+    // Both draw any shadow.
+    return EnumSet<FilterRenderingMode> {FilterRenderingMode::Accelerated,
+                                         FilterRenderingMode::GraphicsContext}
+           & preferredFilterRenderingModes;
   }
 
-  Maybe<GraphicsStyle> FEDropShadow::CreateGraphicsStyle(GraphicsContext &,
-                                                         const Filter &filter) const noexcept
+  Maybe<LayerFilter> FEDropShadow::CreateLayerFilter(GraphicsContext &, const Filter &filter) const noexcept
   {
-    krys_debug_assert(_stdX == _stdY);
-
-    // The blur radius, twice the standard deviation, as shadows have it.
+    // The blur radius, twice the standard deviations, as shadows have it.
     auto offset = filter.ResolvedSize({_dx, _dy});
     auto stdDeviation = filter.ResolvedSize({_stdX, _stdY});
 
-    return GraphicsDropShadow {offset, stdDeviation.Width() * 2.f, _shadowColor, ShadowRadiusMode::Default,
-                               _shadowOpacity};
+    return LayerFilter::DropShadow(
+      {.Offset = offset,
+       .BlurRadius = stdDeviation * 2.f,
+       .Colour = _shadowColor.ColourWithAlphaMultipliedBy(_shadowOpacity).ToColourTypeLossy<SRGBA<uint8>>()});
   }
 
   TextStream &FEDropShadow::ExternalRepresentation(TextStream &ts,

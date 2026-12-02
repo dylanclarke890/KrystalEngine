@@ -334,8 +334,10 @@ namespace krys::web
 
         auto shadowOffset = TextBoxPainter::RotateShadowOffset(shadow.Location, _writingMode, zoomFactor);
         shadowOffset.Expand(0, -extraOffset);
-        _context.SetDropShadow(
-          {shadowOffset, shadow.Blur.ResolveZoom(zoomFactor), shadowColor, ShadowRadiusMode::Default});
+        const float blur = shadow.Blur.ResolveZoom(zoomFactor);
+        _context.SetDropShadow({.Offset = shadowOffset,
+                                .BlurRadius = {blur, blur},
+                                .Colour = shadowColor.ToColourTypeLossy<SRGBA<uint8>>()});
 
         draw(&shadow);
       }

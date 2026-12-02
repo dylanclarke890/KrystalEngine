@@ -391,10 +391,15 @@ namespace krys::gfx
     struct ShadowPlacement
     {
       AffineTransform Transform {};
-      /// @brief The standard deviation in the shape's local units, and in target pixels.
-      float Sigma {0.f};
-      float PixelSigma {0.f};
+      /// @brief The standard deviations across and down in the shape's local units, and in target pixels.
+      Array<float, 2> Sigma {};
+      Array<float, 2> PixelSigma {};
       Array<uint8, 4> Colour {};
+
+      KRYS_NODISCARD bool IsBlurred() const noexcept
+      {
+        return Sigma[0] > 0.f || Sigma[1] > 0.f;
+      }
     };
 
     /// @brief A paint ready for an instance: its colour (white for a gradient, white at the opacity for a

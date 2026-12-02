@@ -29,7 +29,7 @@ namespace krys::web::tests
       auto painted = fixture.Painted();
       CAPTURE(css::tests::ToNarrow(painted));
       CHECK(Contains(painted, u8"(rect at (4,4) size 42x32)"));
-      CHECK(Contains(painted, u8"(radius width=4 height=4)"));
+      CHECK(Contains(painted, u8"(blur-radius width=4 height=4)"));
       CHECK(Contains(painted, u8"(rect at (10,10) size 30x20)"));
 
       auto outsets = SVGRenderingContext::CSSFilterOutsets(*fixture.ById(u8"r").Renderer());
@@ -42,7 +42,7 @@ namespace krys::web::tests
       auto painted = fixture.Painted();
       CAPTURE(css::tests::ToNarrow(painted));
       CHECK(Contains(painted, u8"(rect at (10,10) size 32x22)"));
-      CHECK(Contains(painted, u8"(color #FF0000)"));
+      CHECK(Contains(painted, u8"(colour #FF0000)"));
     }
 
     SECTION("an identity is drawn unfiltered")

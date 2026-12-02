@@ -367,9 +367,7 @@ namespace krys::boo
     }
     _renderer.Save();
     _renderer.SetTransform(AffineTransform::CreateTranslation(SizeF(away, 0.f)) * transform);
-    _renderer.SetDropShadow({.Offset = {shadow.Offset.Width(), shadow.Offset.Height()},
-                             .BlurRadius = shadow.Radius,
-                             .Colour = ToColour(shadow.Color)});
+    _renderer.SetDropShadow(shadow);
     fill();
     _renderer.Restore();
   }
@@ -630,33 +628,21 @@ namespace krys::boo
     _clipBoundsStack.push_back(_clipBounds);
     PrepareDraw(false);
 
-    const auto &style = Style();
-    if (!style)
+    auto filter = GetLayerFilter();
+    if (!filter)
     {
       _renderer.BeginLayer(opacity);
       return;
     }
 
-    // The style filters the layer as it's composited, in target pixels; what's drawn inside isn't styled.
+    // The filter applies to the layer as it's composited, in target pixels, its offset and blurs mapped there
+    // from the current coordinates; what's drawn inside isn't filtered.
     const auto ctm = GetCTM();
-    const float scale = static_cast<float>((ctm.XScale() + ctm.YScale()) / 2.);
-    const auto filter = krys::SwitchOn(
-      *style, [](const web::GraphicsColorMatrix &matrix) { return LayerFilter::ColourMatrix(matrix.Values); },
-      [&](const web::GraphicsGaussianBlur &blur)
-      {
-        // A layer blurs evenly: an uneven blur uses the larger radius.
-        return LayerFilter::Blur(std::max(blur.Radius.Width(), blur.Radius.Height()) * scale);
-      },
-      [&](const web::GraphicsDropShadow &shadow)
-      {
-        const auto offset = ctm.MapSize(shadow.Offset);
-        return LayerFilter::DropShadow(
-          {.Offset = {offset.Width(), offset.Height()},
-           .BlurRadius = shadow.Radius * scale,
-           .Colour = ToColour(shadow.Color.ColourWithAlphaMultipliedBy(shadow.Opacity))});
-      });
-    _renderer.BeginLayer(opacity, _renderer.GetBlendMode(), filter);
-    SetStyle(null);
+    filter->BlurRadius = MapBlurRadius(ctm, filter->BlurRadius);
+    filter->Shadow.Offset = ctm.MapSize(filter->Shadow.Offset);
+    filter->Shadow.BlurRadius = MapBlurRadius(ctm, filter->Shadow.BlurRadius);
+    _renderer.BeginLayer(opacity, _renderer.GetBlendMode(), *filter);
+    SetLayerFilter(null);
   }
 
   void GraphicsContextRender2D::BeginTransparencyLayer(CompositeOperator operation,
@@ -1086,10 +1072,7 @@ namespace krys::boo
     _renderer.SetShadowsIgnoreTransforms(ShadowsIgnoreTransforms());
     if (shadow && HasDropShadow())
     {
-      const auto &dropShadow = *DropShadow();
-      _renderer.SetDropShadow({.Offset = {dropShadow.Offset.Width(), dropShadow.Offset.Height()},
-                               .BlurRadius = dropShadow.Radius,
-                               .Colour = ToColour(dropShadow.Color)});
+      _renderer.SetDropShadow(*DropShadow());
     }
     else
     {

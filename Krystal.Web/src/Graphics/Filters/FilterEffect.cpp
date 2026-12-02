@@ -238,8 +238,7 @@ namespace krys::web
       CalculatePrimitiveSubregion(filter, Span<const RectF> {&input.PrimitiveSubregion, 1u}, geometry);
     auto imageRect = CalculateImageRect(filter, Span<const RectF> {&input.ImageRect, 1u}, primitiveSubregion);
 
-    auto style = CreateGraphicsStyle(context, filter);
-    return FilterStyle {style, primitiveSubregion, imageRect};
+    return FilterStyle {CreateLayerFilter(context, filter), primitiveSubregion, imageRect};
   }
 
   TextStream &FilterEffect::ExternalRepresentation(TextStream &ts,

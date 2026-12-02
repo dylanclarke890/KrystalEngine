@@ -26,7 +26,11 @@
  */
 
 #include "Krystal.Paint/PaintTextStream.hpp"
+#include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Paint/DropShadow.hpp"
+#include "Krystal.Paint/LayerFilter.hpp"
 
 namespace krys
 {
@@ -103,6 +107,58 @@ namespace krys
       case LineJoin::Miter: ts << "MITER"; break;
       case LineJoin::Round: ts << "ROUND"; break;
       case LineJoin::Bevel: ts << "BEVEL"; break;
+    }
+    return ts;
+  }
+
+  TextStream &operator<<(TextStream &ts, FilterColourSpace colourSpace) noexcept
+  {
+    switch (colourSpace)
+    {
+      case FilterColourSpace::SRGB:       ts << "srgb"; break;
+      case FilterColourSpace::LinearSRGB: ts << "linear-srgb"; break;
+    }
+    return ts;
+  }
+
+  TextStream &operator<<(TextStream &ts, FilterEdgeMode edgeMode) noexcept
+  {
+    switch (edgeMode)
+    {
+      case FilterEdgeMode::None:      ts << "none"; break;
+      case FilterEdgeMode::Duplicate: ts << "duplicate"; break;
+      case FilterEdgeMode::Wrap:      ts << "wrap"; break;
+    }
+    return ts;
+  }
+
+  TextStream &operator<<(TextStream &ts, const DropShadow &shadow) noexcept
+  {
+    ts.DumpProperty(u8"offset", shadow.Offset);
+    ts.DumpProperty(u8"blur-radius", shadow.BlurRadius);
+    ts.DumpProperty(u8"colour", Colour {shadow.Colour});
+    return ts;
+  }
+
+  TextStream &operator<<(TextStream &ts, const LayerFilter &filter) noexcept
+  {
+    switch (filter.Type)
+    {
+      case LayerFilter::Kind::ColourMatrix:
+        ts.DumpProperty(u8"type", u8"colour-matrix");
+        ts.DumpProperty(u8"values", Span<const float> {filter.Matrix});
+        ts.DumpProperty(u8"on-premultiplied", filter.MatrixOnPremultiplied);
+        ts.DumpProperty(u8"colour-space", filter.MatrixColourSpace);
+        break;
+      case LayerFilter::Kind::Blur:
+        ts.DumpProperty(u8"type", u8"blur");
+        ts.DumpProperty(u8"blur-radius", filter.BlurRadius);
+        ts.DumpProperty(u8"edge-mode", filter.BlurEdgeMode);
+        break;
+      case LayerFilter::Kind::DropShadow:
+        ts.DumpProperty(u8"type", u8"drop-shadow");
+        ts << filter.Shadow;
+        break;
     }
     return ts;
   }
