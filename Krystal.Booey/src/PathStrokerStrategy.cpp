@@ -11,7 +11,7 @@ namespace krys::boo
     // Calls @p function with each line of @p outline's contours, closing each one; curves are split into
     // lines.
     template <typename TFunction>
-    void ForEachEdge(const Path2D &outline, TFunction function) noexcept
+    void ForEachEdge(const Path &outline, TFunction function) noexcept
     {
       constexpr int32 curveSteps = 16;
       auto points = outline.Points();
@@ -88,15 +88,15 @@ namespace krys::boo
     }
   }
 
-  Path2D PathStrokerStrategy::Outline(const web::Path &path, const web::PathStrokeStyle &style) noexcept
+  Path PathStrokerStrategy::Outline(const web::Path &path, const web::PathStrokeStyle &style) noexcept
   {
-    StrokeStyle2D strokeStyle {.Width = style.Thickness,
-                               .Cap = ToLineCap(style.Cap),
-                               .Join = ToLineJoin(style.Join),
-                               .MiterLimit = style.MiterLimit,
-                               .Dashes = List<float>(style.Dashes.begin(), style.Dashes.end()),
-                               .DashOffset = style.DashOffset};
-    return _stroker.Stroke(ToPath2D(path), strokeStyle, AffineTransform());
+    StrokeStyle strokeStyle {.Width = style.Thickness,
+                             .Cap = ToLineCap(style.Cap),
+                             .Join = ToLineJoin(style.Join),
+                             .MiterLimit = style.MiterLimit,
+                             .Dashes = List<float>(style.Dashes.begin(), style.Dashes.end()),
+                             .DashOffset = style.DashOffset};
+    return _stroker.Stroke(ToPath(path), strokeStyle, AffineTransform());
   }
 
   bool PathStrokerStrategy::StrokeContains(const web::Path &path, const PointF &point,

@@ -12,7 +12,7 @@ namespace krys::gfx
   {
     /// @brief Bounds of every point of the path once transformed. Curves stay within their control points,
     /// so this contains the path; it's cheap enough to check a mask's size before rasterising it.
-    KRYS_NODISCARD Maybe<RectF> ControlBounds(const Path2D &path, const AffineTransform &transform) noexcept
+    KRYS_NODISCARD Maybe<RectF> ControlBounds(const Path &path, const AffineTransform &transform) noexcept
     {
       const auto points = path.Points();
       if (points.empty())
@@ -97,7 +97,7 @@ namespace krys::gfx
     }
   }
 
-  MaskLocation MaskAtlas::GetMask(const Path2D &path, const AffineTransform &transform, FillRule rule,
+  MaskLocation MaskAtlas::GetMask(const Path &path, const AffineTransform &transform, FillRule rule,
                                   const RectI &clip, float blur) noexcept
   {
     Collect();

@@ -22,7 +22,7 @@ namespace krys::boo
             static_cast<uint8>(std::lround(static_cast<float>(opacity) * std::max(alpha, 0.f)))};
   }
 
-  Maybe<RoundedRect2D> ToCircularRoundedRect(const web::FloatRoundedRect &rect) noexcept
+  Maybe<RoundedRect> ToCircularRoundedRect(const web::FloatRoundedRect &rect) noexcept
   {
     // A corner this close to circular is drawn as the circle between its radii: no point of its curve moves
     // by more than half the difference, a thirty-second of a pixel.
@@ -42,14 +42,14 @@ namespace krys::boo
     {
       return (corner.Width() + corner.Height()) / 2.f;
     };
-    return RoundedRect2D {.Rect = rect.Rect(),
-                          .Radii = {.TopLeft = radius(radii.TopLeft()),
-                                    .TopRight = radius(radii.TopRight()),
-                                    .BottomRight = radius(radii.BottomRight()),
-                                    .BottomLeft = radius(radii.BottomLeft())}};
+    return RoundedRect {.Rect = rect.Rect(),
+                        .Radii = {.TopLeft = radius(radii.TopLeft()),
+                                  .TopRight = radius(radii.TopRight()),
+                                  .BottomRight = radius(radii.BottomRight()),
+                                  .BottomLeft = radius(radii.BottomLeft())}};
   }
 
-  void AddRoundedRect(Path2D &path, const web::FloatRoundedRect &rect) noexcept
+  void AddRoundedRect(Path &path, const web::FloatRoundedRect &rect) noexcept
   {
     const auto &radii = rect.GetRadii();
     auto toVec = [](const SizeF &size)
@@ -62,11 +62,11 @@ namespace krys::boo
 
   namespace
   {
-    /// @brief Builds a `Path2D` from a path's segments, as upstream's Skia path does.
+    /// @brief Builds a `Path` from a path's segments, as upstream's Skia path does.
     class PathBuilder
     {
     private:
-      Path2D _path;
+      Path _path;
       PointF _currentPoint;
       PointF _lastMoveToPoint;
       bool _hasCurrentPoint {false};
@@ -79,7 +79,7 @@ namespace krys::boo
         _hasCurrentPoint = true;
       }
 
-      KRYS_NODISCARD Path2D Take() noexcept
+      KRYS_NODISCARD Path Take() noexcept
       {
         return krys::move(_path);
       }
@@ -240,7 +240,7 @@ namespace krys::boo
         }
 
         // Made about the origin, then rotated and moved into place.
-        Path2D arc;
+        Path arc;
         arc.AddArc({}, {radiusX, radiusY}, startAngle, endAngle, anticlockwise);
         const auto transform = AffineTransform::CreateTranslation(SizeF(centre.X(), centre.Y()))
                                * AffineTransform().RotateRadians(rotation);
@@ -283,30 +283,29 @@ namespace krys::boo
     };
   }
 
-  Path2D ToPath2D(const web::Path &path) noexcept
+  Path ToPath(const web::Path &path) noexcept
   {
     PathBuilder builder;
     path.ApplySegments([&](const web::PathSegment &segment) { builder.Add(segment); });
     return builder.Take();
   }
 
-  Gradient2D ToGradient2D(const web::Gradient &gradient, float alpha) noexcept
+  Gradient ToGradient(const web::Gradient &gradient, float alpha) noexcept
   {
-    Gradient2D result;
-    std::visit(
-      CreateVisitor([&](const web::Gradient::LinearData &data)
-                    { result.Shape = LinearGradient2D {ToVec2f(data.Point0), ToVec2f(data.Point1)}; },
-                    [&](const web::Gradient::RadialData &data)
-                    {
-                      result.Shape = RadialGradient2D {.Point0 = ToVec2f(data.Point0),
-                                                       .Point1 = ToVec2f(data.Point1),
-                                                       .StartRadius = data.StartRadius,
-                                                       .EndRadius = data.EndRadius,
-                                                       .AspectRatio = data.AspectRatio};
-                    },
-                    [&](const web::Gradient::ConicData &data)
-                    { result.Shape = ConicGradient2D {ToVec2f(data.Point0), data.AngleRadians}; }),
-      gradient.GetData());
+    Gradient result;
+    std::visit(CreateVisitor([&](const web::Gradient::LinearData &data)
+                             { result.Shape = LinearGradient {ToVec2f(data.Point0), ToVec2f(data.Point1)}; },
+                             [&](const web::Gradient::RadialData &data)
+                             {
+                               result.Shape = RadialGradient {.Point0 = ToVec2f(data.Point0),
+                                                              .Point1 = ToVec2f(data.Point1),
+                                                              .StartRadius = data.StartRadius,
+                                                              .EndRadius = data.EndRadius,
+                                                              .AspectRatio = data.AspectRatio};
+                             },
+                             [&](const web::Gradient::ConicData &data)
+                             { result.Shape = ConicGradient {ToVec2f(data.Point0), data.AngleRadians}; }),
+               gradient.GetData());
 
     for (const auto &stop : gradient.Stops().Stops())
     {

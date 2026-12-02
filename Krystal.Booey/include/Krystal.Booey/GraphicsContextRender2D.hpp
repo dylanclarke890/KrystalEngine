@@ -189,7 +189,7 @@ namespace krys::boo
     struct Brush
     {
       SRGBA<uint8> Colour {};
-      Maybe<Gradient2D> Gradient;
+      Maybe<Gradient> Gradient;
       AffineTransform GradientSpace {};
       Maybe<gfx::ImagePattern2D> Pattern;
 
@@ -211,7 +211,7 @@ namespace krys::boo
 
     KRYS_NODISCARD Brush StrokeBrushPaint() const noexcept;
 
-    KRYS_NODISCARD StrokeStyle2D CurrentStrokeStyle(float width) const noexcept;
+    KRYS_NODISCARD StrokeStyle CurrentStrokeStyle(float width) const noexcept;
 
     /// @brief How images are sampled at the context's interpolation quality, as Skia's sampling options.
     KRYS_NODISCARD gfx::SamplerFilter ImageFilter() const noexcept;
@@ -233,7 +233,7 @@ namespace krys::boo
     /// @brief Sets an image draw's blend mode and operator from @p options.
     void PrepareImageDraw(const web::ImagePaintingOptions &options) noexcept;
 
-    void FillShape(const Path2D &path, krys::FillRule rule, const gfx::Paint2D &paint) noexcept;
+    void FillShape(const Path &path, krys::FillRule rule, const gfx::Paint2D &paint) noexcept;
 
     void IntersectClipBounds(const RectF &rect) noexcept;
 

@@ -766,7 +766,7 @@ void main()
     }
 
     /// @brief Clamps negative radii to zero and scales radii that don't fit down together, as CSS does.
-    KRYS_NODISCARD CornerRadii2D ConstrainRadii(const RectF &rect, CornerRadii2D radii) noexcept
+    KRYS_NODISCARD CornerRadii ConstrainRadii(const RectF &rect, CornerRadii radii) noexcept
     {
       radii.TopLeft = std::max(radii.TopLeft, 0.f);
       radii.TopRight = std::max(radii.TopRight, 0.f);
@@ -1202,9 +1202,9 @@ void main()
     _state.Chain = clip.Chain;
   }
 
-  void Renderer2D::ClipRoundedRect(const RoundedRect2D &rect) noexcept
+  void Renderer2D::ClipRoundedRect(const RoundedRect &rect) noexcept
   {
-    if (rect.Radii == CornerRadii2D {})
+    if (rect.Radii == CornerRadii {})
     {
       ClipRect(rect.Rect);
       return;
@@ -1217,22 +1217,22 @@ void main()
     AddClip({.Rect = rect, .Radii = {}}, true);
   }
 
-  void Renderer2D::ClipOutRoundedRect(const RoundedRect2D &rect) noexcept
+  void Renderer2D::ClipOutRoundedRect(const RoundedRect &rect) noexcept
   {
     AddClip(rect, true);
   }
 
-  void Renderer2D::ClipPath(const Path2D &path, FillRule rule) noexcept
+  void Renderer2D::ClipPath(const Path &path, FillRule rule) noexcept
   {
     AddPathClip(path, rule, false);
   }
 
-  void Renderer2D::ClipOutPath(const Path2D &path, FillRule rule) noexcept
+  void Renderer2D::ClipOutPath(const Path &path, FillRule rule) noexcept
   {
     AddPathClip(path, rule, true);
   }
 
-  void Renderer2D::AddPathClip(const Path2D &path, FillRule rule, bool out) noexcept
+  void Renderer2D::AddPathClip(const Path &path, FillRule rule, bool out) noexcept
   {
     // Clipping to nothing leaves nothing; clipping nothing out changes nothing.
     if (path.IsEmpty() || _state.Clip.IsEmpty() || !_state.Transform.Inverse())
@@ -1304,7 +1304,7 @@ void main()
     _state.Chain = static_cast<uint32>(_chains.size() - 1u);
   }
 
-  void Renderer2D::AddClip(RoundedRect2D shape, bool out) noexcept
+  void Renderer2D::AddClip(RoundedRect shape, bool out) noexcept
   {
     // Clipping to nothing leaves nothing; clipping nothing out changes nothing.
     const auto inverse = _state.Transform.Inverse();
@@ -1361,7 +1361,7 @@ void main()
     FillRoundedRect({.Rect = rect, .Radii = {}}, paint);
   }
 
-  void Renderer2D::FillRoundedRect(const RoundedRect2D &roundedRect, const Paint2D &paint) noexcept
+  void Renderer2D::FillRoundedRect(const RoundedRect &roundedRect, const Paint2D &paint) noexcept
   {
     krys_debug_assert_msg(_commands != nullptr, "FillRoundedRect outside Begin and End.");
     const auto &rect = roundedRect.Rect;
@@ -1376,7 +1376,7 @@ void main()
     }
   }
 
-  void Renderer2D::AddRoundedRect(const RoundedRect2D &roundedRect, const ResolvedPaint &paint,
+  void Renderer2D::AddRoundedRect(const RoundedRect &roundedRect, const ResolvedPaint &paint,
                                   const AffineTransform &transform) noexcept
   {
     const auto &rect = roundedRect.Rect;
@@ -1405,7 +1405,7 @@ void main()
     AddInstance(instance, transform, {}, {}, paint.Gradient, paint.Pattern);
   }
 
-  void Renderer2D::StrokePath(const Path2D &path, const StrokeStyle2D &style, const Paint2D &paint) noexcept
+  void Renderer2D::StrokePath(const Path &path, const StrokeStyle &style, const Paint2D &paint) noexcept
   {
     krys_debug_assert_msg(_commands != nullptr, "StrokePath outside Begin and End.");
     if (IsInvisible(paint) || path.IsEmpty() || _state.Clip.IsEmpty())
@@ -1419,7 +1419,7 @@ void main()
     }
   }
 
-  void Renderer2D::StrokeLine(Vec2f from, Vec2f to, const StrokeStyle2D &style, const Paint2D &paint) noexcept
+  void Renderer2D::StrokeLine(Vec2f from, Vec2f to, const StrokeStyle &style, const Paint2D &paint) noexcept
   {
     krys_debug_assert_msg(_commands != nullptr, "StrokeLine outside Begin and End.");
     if (IsInvisible(paint) || _state.Clip.IsEmpty())
@@ -1455,7 +1455,7 @@ void main()
     auto addDash = [&](float start, float end)
     {
       AddRoundedRect({.Rect = {start - extension, -halfWidth, end - start + 2.f * extension, 2.f * halfWidth},
-                      .Radii = CornerRadii2D::Uniform(radius)},
+                      .Radii = CornerRadii::Uniform(radius)},
                      *resolved, transform);
     };
 
@@ -1485,7 +1485,7 @@ void main()
     }
   }
 
-  void Renderer2D::FillRectWithRoundedHole(const RectF &rect, const RoundedRect2D &hole,
+  void Renderer2D::FillRectWithRoundedHole(const RectF &rect, const RoundedRect &hole,
                                            const Paint2D &paint) noexcept
   {
     krys_debug_assert_msg(_commands != nullptr, "FillRectWithRoundedHole outside Begin and End.");
@@ -1572,7 +1572,7 @@ void main()
                 options.Filter == SamplerFilter::Nearest ? _nearestSampler : _linearSampler);
   }
 
-  void Renderer2D::FillPath(const Path2D &path, FillRule rule, const Paint2D &paint) noexcept
+  void Renderer2D::FillPath(const Path &path, FillRule rule, const Paint2D &paint) noexcept
   {
     krys_debug_assert_msg(_commands != nullptr, "FillPath outside Begin and End.");
     if (IsInvisible(paint) || path.IsEmpty() || _state.Clip.IsEmpty())
@@ -1589,7 +1589,7 @@ void main()
     FillPathMask(path, _state.Transform, rule, *resolved);
   }
 
-  void Renderer2D::FillPathMask(const Path2D &path, const AffineTransform &geometry, FillRule rule,
+  void Renderer2D::FillPathMask(const Path &path, const AffineTransform &geometry, FillRule rule,
                                 const ResolvedPaint &paint) noexcept
   {
     // The shadow's mask is the path's, moved and blurred in target pixels. It can show where the path
@@ -2028,7 +2028,7 @@ void main()
     bool degenerate = false;
     SwitchOn(
       gradient->Shape,
-      [&](const LinearGradient2D &linear)
+      [&](const LinearGradient &linear)
       {
         // The line runs along x from 0 to 1, and y across it.
         const float dx = linear.Point1.x - linear.Point0.x;
@@ -2036,7 +2036,7 @@ void main()
         degenerate = !(std::sqrt(dx * dx + dy * dy) > degenerateThreshold);
         shape = AffineTransform(dx, dy, -dy, dx, linear.Point0.x, linear.Point0.y);
       },
-      [&](const RadialGradient2D &radial)
+      [&](const RadialGradient &radial)
       {
         // Elliptical gradients squash circles vertically about the first centre, which is the origin.
         const float aspectRatio = radial.AspectRatio;
@@ -2073,7 +2073,7 @@ void main()
           }
         }
       },
-      [&](const ConicGradient2D &conic)
+      [&](const ConicGradient &conic)
       {
         // Upright at the start angle, then clockwise: from x in the shape's space.
         data.Shape = ConicShape;

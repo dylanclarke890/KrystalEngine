@@ -21,6 +21,6 @@ namespace krys::boo
 
   private:
     /// @brief The outline of @p path stroked with @p style, in the path's coordinates.
-    KRYS_NODISCARD Path2D Outline(const web::Path &path, const web::PathStrokeStyle &style) noexcept;
+    KRYS_NODISCARD Path Outline(const web::Path &path, const web::PathStrokeStyle &style) noexcept;
   };
 }

@@ -4,7 +4,7 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Paint/Gradient2D.hpp"
+#include "Krystal.Paint/Gradient.hpp"
 
 /// @brief Gradient stops flattened for the shader.
 namespace krys::gfx::detail
@@ -27,7 +27,7 @@ namespace krys::gfx::detail
   /// @brief Flattens the gradient's stops into stops that are linear in premultiplied encoded sRGB, within
   /// `GradientTolerance` of the gradient's own interpolation, and at most `MaxGradientStops` of them (the
   /// tolerance grows until they fit). Empty when the gradient has no stops.
-  void FlattenGradientStops(const Gradient2D &gradient, List<FlatGradientStop> &stops) noexcept;
+  void FlattenGradientStops(const Gradient &gradient, List<FlatGradientStop> &stops) noexcept;
 
   /// @brief The flattened stops' colour at `offset`, padded past their ends; at a hard stop, the later one's.
   KRYS_NODISCARD Array<float, 4> EvaluateFlatStops(const List<FlatGradientStop> &stops,

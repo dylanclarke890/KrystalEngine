@@ -28,7 +28,7 @@ namespace krys
   };
 
   /// @brief How a path is stroked, with the meanings canvas and SVG give these settings.
-  struct StrokeStyle2D
+  struct StrokeStyle
   {
     /// @brief The stroke's width, in the path's coordinates. 0 strokes a hairline one target pixel wide.
     float Width {1.f};

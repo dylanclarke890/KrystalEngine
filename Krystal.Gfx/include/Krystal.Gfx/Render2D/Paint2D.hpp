@@ -7,7 +7,7 @@
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
 #include "Krystal.Gfx/Sampler.hpp"
 #include "Krystal.Maths/Vector.hpp"
-#include "Krystal.Paint/Gradient2D.hpp"
+#include "Krystal.Paint/Gradient.hpp"
 
 namespace krys::gfx
 {
@@ -38,7 +38,7 @@ namespace krys::gfx
   class Paint2D
   {
     SRGBA<uint8> _colour {};
-    const Gradient2D *_gradient {nullptr};
+    const Gradient *_gradient {nullptr};
     AffineTransform _gradientSpace {};
     const ImagePattern2D *_pattern {nullptr};
 
@@ -49,7 +49,7 @@ namespace krys::gfx
     }
 
     /// @brief A gradient, its coordinates mapped into the draw's by `gradientSpace`.
-    constexpr Paint2D(const Gradient2D &gradient, const AffineTransform &gradientSpace = {}) noexcept
+    constexpr Paint2D(const Gradient &gradient, const AffineTransform &gradientSpace = {}) noexcept
         : _gradient(&gradient), _gradientSpace(gradientSpace)
     {
     }
@@ -65,7 +65,7 @@ namespace krys::gfx
     }
 
     /// @brief The gradient, or null for a solid colour.
-    KRYS_NODISCARD constexpr const Gradient2D *GetGradient() const noexcept
+    KRYS_NODISCARD constexpr const Gradient *GetGradient() const noexcept
     {
       return _gradient;
     }

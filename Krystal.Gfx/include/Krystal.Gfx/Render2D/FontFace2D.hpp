@@ -10,7 +10,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Paint/Path2D.hpp"
+#include "Krystal.Paint/Path.hpp"
 #include "Krystal.Text/FreeTypeFace.hpp"
 
 // FreeType's own declaration of a size handle.
@@ -123,7 +123,7 @@ namespace krys::gfx
 
     /// @brief The outline of `glyph` at `size` pixels per em, the pen at the origin, y pointing down, with
     /// the synthetic styles; unhinted. Empty for a glyph without one.
-    KRYS_NODISCARD Path2D GlyphPath(uint32 glyph, float size) const noexcept;
+    KRYS_NODISCARD Path GlyphPath(uint32 glyph, float size) const noexcept;
 
     /// @brief Whether the face has colour glyphs, which come only as bitmaps.
     KRYS_NODISCARD bool HasColour() const noexcept;

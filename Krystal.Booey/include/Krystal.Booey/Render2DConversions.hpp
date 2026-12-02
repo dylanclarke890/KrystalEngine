@@ -3,10 +3,10 @@
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Paint/Gradient2D.hpp"
-#include "Krystal.Paint/Path2D.hpp"
-#include "Krystal.Paint/RoundedRect2D.hpp"
-#include "Krystal.Paint/StrokeStyle2D.hpp"
+#include "Krystal.Paint/Gradient.hpp"
+#include "Krystal.Paint/Path.hpp"
+#include "Krystal.Paint/RoundedRect.hpp"
+#include "Krystal.Paint/StrokeStyle.hpp"
 #include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
@@ -60,14 +60,14 @@ namespace krys::boo
   /// sixteenth of a pixel of it.
   /// @note Snapping a box to device pixels scales its radii with it, so a box's circular corners come out a
   /// little elliptical (16 by 15.99, say); drawn as paths, each such box costs a coverage mask.
-  KRYS_NODISCARD Maybe<RoundedRect2D> ToCircularRoundedRect(const web::FloatRoundedRect &rect) noexcept;
+  KRYS_NODISCARD Maybe<RoundedRect> ToCircularRoundedRect(const web::FloatRoundedRect &rect) noexcept;
 
   /// @brief Adds a rounded rect, its corners elliptical, as a closed contour.
-  void AddRoundedRect(Path2D &path, const web::FloatRoundedRect &rect) noexcept;
+  void AddRoundedRect(Path &path, const web::FloatRoundedRect &rect) noexcept;
 
-  /// @brief A path's segments as a `Path2D`: arcs, ellipses and rounded rects become curves.
-  KRYS_NODISCARD Path2D ToPath2D(const web::Path &path) noexcept;
+  /// @brief A path's segments as a `Path`: arcs, ellipses and rounded rects become curves.
+  KRYS_NODISCARD Path ToPath(const web::Path &path) noexcept;
 
   /// @brief A gradient as Render2D paints it, its stops' alpha multiplied by @p alpha.
-  KRYS_NODISCARD Gradient2D ToGradient2D(const web::Gradient &gradient, float alpha = 1.f) noexcept;
+  KRYS_NODISCARD Gradient ToGradient(const web::Gradient &gradient, float alpha = 1.f) noexcept;
 }

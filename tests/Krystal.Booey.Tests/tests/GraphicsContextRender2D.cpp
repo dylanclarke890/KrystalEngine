@@ -164,7 +164,7 @@ namespace krys::boo::tests
         [&](gfx::Renderer2D &renderer)
         {
           renderer.FillRoundedRect(*ToCircularRoundedRect(circular), SRGBA<uint8> {0, 255, 0, 255});
-          Path2D path;
+          Path path;
           AddRoundedRect(path, elliptical);
           renderer.FillPath(path, FillRule::NonZero, SRGBA<uint8> {0, 255, 0, 255});
         });
@@ -185,9 +185,9 @@ namespace krys::boo::tests
           context.SetFillGradient(Ref<web::Gradient>(gradient));
           context.FillPath(Star());
         });
-      const auto gradient2D = ToGradient2D(*gradient);
+      const auto gradient2D = ToGradient(*gradient);
       auto direct = Draw([&](gfx::Renderer2D &renderer)
-                         { renderer.FillPath(ToPath2D(Star()), FillRule::EvenOdd, gradient2D); });
+                         { renderer.FillPath(ToPath(Star()), FillRule::EvenOdd, gradient2D); });
       CHECK(Painted(direct));
       CHECK(replayed == direct);
     }
@@ -224,7 +224,7 @@ namespace krys::boo::tests
     auto direct = Draw(
       [](gfx::Renderer2D &renderer)
       {
-        renderer.StrokePath(ToPath2D(Star()),
+        renderer.StrokePath(ToPath(Star()),
                             {.Width = 3,
                              .Cap = LineCap::Round,
                              .Join = LineJoin::Bevel,
@@ -232,7 +232,7 @@ namespace krys::boo::tests
                              .Dashes = {6, 3, 2, 6, 3, 2},
                              .DashOffset = 1},
                             SRGBA<uint8> {255, 0, 0, 255});
-        Path2D rect;
+        Path rect;
         rect.AddRect({50, 10, 30, 30});
         renderer.StrokePath(rect,
                             {.Width = 2,
@@ -545,7 +545,7 @@ namespace krys::boo::tests
         // A ring two units wide outside the rect, its corners rounded by 2, at the colour's alpha.
         web::Path ring;
         ring.AddRoundedRect(RectF {10, 10, 30, 20}, SizeF(2, 2));
-        const auto path = ToPath2D(ring);
+        const auto path = ToPath(ring);
         renderer.BeginLayer(0.8f);
         renderer.ClipOutPath(path, FillRule::NonZero);
         renderer.StrokePath(path, {.Width = 4, .Cap = LineCap::Round, .Join = LineJoin::Round},

@@ -91,10 +91,10 @@ namespace krys::gfx
     }
   }
 
-  Path2D PathStroker::Stroke(const Path2D &path, const StrokeStyle2D &style,
-                             const AffineTransform &transform) noexcept
+  Path PathStroker::Stroke(const Path &path, const StrokeStyle &style,
+                           const AffineTransform &transform) noexcept
   {
-    Path2D outline;
+    Path outline;
     const float stretch = MaxStretch(transform);
     if (path.IsEmpty() || !(stretch > 0.f) || !std::isfinite(stretch))
     {

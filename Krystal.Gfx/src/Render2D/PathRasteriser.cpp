@@ -13,7 +13,7 @@ namespace krys::gfx
     }
   }
 
-  CoverageMask PathRasteriser::Rasterise(const Path2D &path, const AffineTransform &transform, FillRule rule,
+  CoverageMask PathRasteriser::Rasterise(const Path &path, const AffineTransform &transform, FillRule rule,
                                          const RectI &clip) noexcept
   {
     _edges.clear();
@@ -113,7 +113,7 @@ namespace krys::gfx
     return mask;
   }
 
-  bool PathRasteriser::BuildEdges(const Path2D &path, const AffineTransform &transform) noexcept
+  bool PathRasteriser::BuildEdges(const Path &path, const AffineTransform &transform) noexcept
   {
     const auto points = path.Points();
     size_t next = 0u;

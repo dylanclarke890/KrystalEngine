@@ -12,7 +12,7 @@ namespace krys::gfx::tests
     constexpr float Tolerance = PathRasteriser::FlatteningTolerance;
 
     /// @brief The area the stroke covers, in square target pixels.
-    KRYS_NODISCARD float StrokedArea(const Path2D &path, const StrokeStyle2D &style,
+    KRYS_NODISCARD float StrokedArea(const Path &path, const StrokeStyle &style,
                                      const AffineTransform &transform = {})
     {
       PathStroker stroker;
@@ -28,17 +28,17 @@ namespace krys::gfx::tests
       return sum / 255.f;
     }
 
-    KRYS_NODISCARD Path2D Line(Vec2f from, Vec2f to)
+    KRYS_NODISCARD Path Line(Vec2f from, Vec2f to)
     {
-      Path2D path;
+      Path path;
       path.MoveTo(from);
       path.LineTo(to);
       return path;
     }
 
-    KRYS_NODISCARD Path2D Square()
+    KRYS_NODISCARD Path Square()
     {
-      Path2D path;
+      Path path;
       path.AddRect({0.f, 0.f, 10.f, 10.f});
       return path;
     }
@@ -78,7 +78,7 @@ namespace krys::gfx::tests
     CHECK(StrokedArea(square, {.Width = 2.f, .Join = LineJoin::Miter, .MiterLimit = 1.5f}) == 80.f);
 
     // An open corner: two 10-by-2 strokes overlapping by one pixel, and the miter's one-pixel square.
-    Path2D corner;
+    Path corner;
     corner.MoveTo({0.f, 0.f});
     corner.LineTo({10.f, 0.f});
     corner.LineTo({10.f, 10.f});
@@ -126,12 +126,12 @@ namespace krys::gfx::tests
 
   TEST_CASE("PathStroker: strokes curves", "[Gfx][Render2D]")
   {
-    Path2D circle;
+    Path circle;
     circle.AddEllipse({20.f, 20.f}, {10.f, 10.f});
     CHECK_THAT(StrokedArea(circle, {.Width = 2.f}), WithinFlattening(Pi * (121.f - 81.f), 2.f * Pi * 20.f));
 
     // A stroke much wider than the curve is tight keeps its outer edge on the circle too.
-    Path2D small;
+    Path small;
     small.AddEllipse({20.f, 20.f}, {5.f, 5.f});
     CHECK_THAT(StrokedArea(small, {.Width = 8.f}), WithinFlattening(Pi * (81.f - 1.f), 2.f * Pi * 10.f));
   }
@@ -159,7 +159,7 @@ namespace krys::gfx::tests
     CHECK(StrokedArea(point, {.Width = 4.f}) == 0.f);
 
     // A move alone draws nothing.
-    Path2D move;
+    Path move;
     move.MoveTo({5.f, 5.f});
     PathStroker stroker;
     CHECK(stroker.Stroke(move, {.Width = 4.f, .Cap = LineCap::Round}, {}).IsEmpty());

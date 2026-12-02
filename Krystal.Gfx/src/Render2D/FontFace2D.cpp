@@ -27,10 +27,10 @@ namespace krys::gfx
       FT_Outline_Embolden(&outline, emSize / 24);
     }
 
-    /// @brief Builds a `Path2D` from a FreeType outline in font units, scaled to pixels and slanted.
+    /// @brief Builds a `Path` from a FreeType outline in font units, scaled to pixels and slanted.
     struct OutlineBuilder
     {
-      Path2D Path {};
+      Path Path {};
       float Scale {1.f};
       float Slant {0.f};
       bool Open {false};
@@ -225,7 +225,7 @@ namespace krys::gfx
     return result;
   }
 
-  Path2D FontFace2D::GlyphPath(uint32 glyph, float size) const noexcept
+  Path FontFace2D::GlyphPath(uint32 glyph, float size) const noexcept
   {
     FT_Face face = _face->Face();
     if (!(size > 0.f) || !std::isfinite(size)

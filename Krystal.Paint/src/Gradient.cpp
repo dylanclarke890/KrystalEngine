@@ -1,18 +1,18 @@
-﻿#include "Krystal.Paint/Gradient2D.hpp"
+﻿#include "Krystal.Paint/Gradient.hpp"
 #include "Krystal.Core/Visitor.hpp"
 
 namespace krys
 {
-  bool Gradient2D::IsZeroSize() const noexcept
+  bool Gradient::IsZeroSize() const noexcept
   {
     return SwitchOn(
-      Shape, [](const LinearGradient2D &data)
+      Shape, [](const LinearGradient &data)
       { return data.Point0.x == data.Point1.x && data.Point0.y == data.Point1.y; },
-      [](const RadialGradient2D &data)
+      [](const RadialGradient &data)
       {
         return data.Point0.x == data.Point1.x && data.Point0.y == data.Point1.y
                && data.StartRadius == data.EndRadius;
       },
-      [](const ConicGradient2D &) { return false; });
+      [](const ConicGradient &) { return false; });
   }
 }

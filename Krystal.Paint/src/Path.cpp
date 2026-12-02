@@ -1,4 +1,4 @@
-﻿#include "Krystal.Paint/Path2D.hpp"
+﻿#include "Krystal.Paint/Path.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -11,7 +11,7 @@ namespace krys
     constexpr float QuarterArcControl = 0.5522847498f;
   }
 
-  void Path2D::MoveTo(Vec2f point) noexcept
+  void Path::MoveTo(Vec2f point) noexcept
   {
     _verbs.push_back(PathVerb::MoveTo);
     _points.push_back(point);
@@ -19,14 +19,14 @@ namespace krys
     _hasCurrentPoint = true;
   }
 
-  void Path2D::LineTo(Vec2f point) noexcept
+  void Path::LineTo(Vec2f point) noexcept
   {
     EnsureContour(point);
     _verbs.push_back(PathVerb::LineTo);
     _points.push_back(point);
   }
 
-  void Path2D::QuadTo(Vec2f control, Vec2f end) noexcept
+  void Path::QuadTo(Vec2f control, Vec2f end) noexcept
   {
     EnsureContour(control);
     _verbs.push_back(PathVerb::QuadTo);
@@ -34,7 +34,7 @@ namespace krys
     _points.push_back(end);
   }
 
-  void Path2D::CubicTo(Vec2f control1, Vec2f control2, Vec2f end) noexcept
+  void Path::CubicTo(Vec2f control1, Vec2f control2, Vec2f end) noexcept
   {
     EnsureContour(control1);
     _verbs.push_back(PathVerb::CubicTo);
@@ -43,7 +43,7 @@ namespace krys
     _points.push_back(end);
   }
 
-  void Path2D::Close() noexcept
+  void Path::Close() noexcept
   {
     if (!_hasCurrentPoint || _verbs.back() == PathVerb::Close)
     {
@@ -54,7 +54,7 @@ namespace krys
     _hasCurrentPoint = false;
   }
 
-  void Path2D::AddRect(const RectF &rect) noexcept
+  void Path::AddRect(const RectF &rect) noexcept
   {
     MoveTo({rect.X(), rect.Y()});
     LineTo({rect.X() + rect.Width(), rect.Y()});
@@ -63,7 +63,7 @@ namespace krys
     Close();
   }
 
-  void Path2D::AddRoundedRect(const RectF &rect, const Array<Vec2f, 4> &radii) noexcept
+  void Path::AddRoundedRect(const RectF &rect, const Array<Vec2f, 4> &radii) noexcept
   {
     Array<Vec2f, 4> r {};
     for (size_t i = 0u; i < 4u; ++i)
@@ -120,7 +120,7 @@ namespace krys
     Close();
   }
 
-  void Path2D::AddEllipse(Vec2f centre, Vec2f radii) noexcept
+  void Path::AddEllipse(Vec2f centre, Vec2f radii) noexcept
   {
     const float k = QuarterArcControl;
     const float x = centre.x;
@@ -136,8 +136,7 @@ namespace krys
     Close();
   }
 
-  void Path2D::AddArc(Vec2f centre, Vec2f radii, float startAngle, float endAngle,
-                      bool anticlockwise) noexcept
+  void Path::AddArc(Vec2f centre, Vec2f radii, float startAngle, float endAngle, bool anticlockwise) noexcept
   {
     constexpr float fullTurn = 2.f * std::numbers::pi_v<float>;
 
@@ -194,7 +193,7 @@ namespace krys
     }
   }
 
-  void Path2D::Clear() noexcept
+  void Path::Clear() noexcept
   {
     _verbs.clear();
     _points.clear();
@@ -202,7 +201,7 @@ namespace krys
     _hasCurrentPoint = false;
   }
 
-  bool Path2D::operator==(const Path2D &other) const noexcept
+  bool Path::operator==(const Path &other) const noexcept
   {
     if (_verbs != other._verbs || _points.size() != other._points.size())
     {
@@ -218,7 +217,7 @@ namespace krys
     return true;
   }
 
-  void Path2D::EnsureContour(Vec2f point) noexcept
+  void Path::EnsureContour(Vec2f point) noexcept
   {
     if (!_hasCurrentPoint)
     {

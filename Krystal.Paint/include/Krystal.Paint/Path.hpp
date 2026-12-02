@@ -37,7 +37,7 @@ namespace krys
   ///
   /// A segment added without a current point starts a contour at its first point. Filling closes every
   /// contour, whether or not it ends with `Close`.
-  class Path2D
+  class Path
   {
   private:
     List<PathVerb> _verbs;
@@ -93,7 +93,7 @@ namespace krys
       return _points;
     }
 
-    KRYS_NODISCARD bool operator==(const Path2D &other) const noexcept;
+    KRYS_NODISCARD bool operator==(const Path &other) const noexcept;
 
   private:
     /// @brief Starts a contour at `point` if there's no current point.

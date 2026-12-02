@@ -34,16 +34,16 @@ target_sources(Krystal.Paint
       include/Krystal.Paint/CompositeOperator.hpp
       include/Krystal.Paint/DropShadow.hpp
       include/Krystal.Paint/FilterGraph.hpp
-      include/Krystal.Paint/Gradient2D.hpp
+      include/Krystal.Paint/Gradient.hpp
       include/Krystal.Paint/GradientSpreadMethod.hpp
       include/Krystal.Paint/LayerFilter.hpp
       include/Krystal.Paint/PaintTextStream.hpp
-      include/Krystal.Paint/Path2D.hpp
-      include/Krystal.Paint/RoundedRect2D.hpp
-      include/Krystal.Paint/StrokeStyle2D.hpp
+      include/Krystal.Paint/Path.hpp
+      include/Krystal.Paint/RoundedRect.hpp
+      include/Krystal.Paint/StrokeStyle.hpp
 
   PRIVATE
-    src/Gradient2D.cpp
+    src/Gradient.cpp
     src/PaintTextStream.cpp
-    src/Path2D.cpp
+    src/Path.cpp
 )

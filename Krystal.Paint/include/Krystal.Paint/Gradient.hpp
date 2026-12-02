@@ -12,7 +12,7 @@
 namespace krys
 {
   /// @brief A gradient along the line from `Point0` (offset 0) to `Point1` (offset 1).
-  struct LinearGradient2D
+  struct LinearGradient
   {
     Vec2f Point0;
     Vec2f Point1;
@@ -21,7 +21,7 @@ namespace krys
   /// @brief A gradient between two circles: offset 0 is the circle at `Point0` with `StartRadius`, offset 1
   /// the one at `Point1` with `EndRadius`, and each offset between is the circle between them. Where circles
   /// overlap, the one with the largest offset shows; where none reaches, nothing does.
-  struct RadialGradient2D
+  struct RadialGradient
   {
     Vec2f Point0;
     Vec2f Point1;
@@ -33,13 +33,13 @@ namespace krys
   };
 
   /// @brief A gradient around `Point0`, clockwise from `AngleRadians` (0 points up) all the way round.
-  struct ConicGradient2D
+  struct ConicGradient
   {
     Vec2f Point0;
     float AngleRadians {0.f};
   };
 
-  struct GradientStop2D
+  struct GradientStop
   {
     /// @brief Where the stop is, from 0 to 1.
     float Offset {0.f};
@@ -52,10 +52,10 @@ namespace krys
   ///
   /// Stops are sorted by offset, keeping the order of stops at the same offset (a hard stop), and offsets are
   /// clamped to 0 to 1. Before the first stop and after the last, their colours carry on.
-  struct Gradient2D
+  struct Gradient
   {
-    Variant<LinearGradient2D, RadialGradient2D, ConicGradient2D> Shape {LinearGradient2D {}};
-    List<GradientStop2D> Stops;
+    Variant<LinearGradient, RadialGradient, ConicGradient> Shape {LinearGradient {}};
+    List<GradientStop> Stops;
     GradientSpreadMethod Spread {GradientSpreadMethod::Pad};
     ColourInterpolationMethod Interpolation {.ColourSpace = ColourInterpolationMethod::SRGB {},
                                              .AlphaPremultiplication = AlphaPremultiplication::Premultiplied};

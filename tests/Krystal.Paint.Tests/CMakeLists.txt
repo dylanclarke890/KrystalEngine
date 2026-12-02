@@ -27,6 +27,6 @@ catch_discover_tests(Krystal.Paint.Tests)
 
 target_sources(Krystal.Paint.Tests
   PRIVATE
-    tests/Gradient2D.cpp
-    tests/Path2D.cpp
+    tests/Gradient.cpp
+    tests/Path.cpp
 )

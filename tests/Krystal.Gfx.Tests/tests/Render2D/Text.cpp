@@ -228,9 +228,9 @@ namespace krys::gfx::tests
 
     SECTION("A gradient across the glyph")
     {
-      const Gradient2D gradient {.Shape = LinearGradient2D {{12.f, 0.f}, {44.f, 0.f}},
-                                 .Stops = {{.Offset = 0.f, .Colour = {1.f, 0.f, 0.f, 1.f}},
-                                           {.Offset = 1.f, .Colour = {0.f, 0.f, 1.f, 1.f}}}};
+      const Gradient gradient {.Shape = LinearGradient {{12.f, 0.f}, {44.f, 0.f}},
+                               .Stops = {{.Offset = 0.f, .Colour = {1.f, 0.f, 0.f, 1.f}},
+                                         {.Offset = 1.f, .Colour = {0.f, 0.f, 1.f, 1.f}}}};
       Draw([&](Renderer2D &renderer)
            { renderer.DrawGlyphs(*_face, 40.f, glyphs, positions, {12.f, 48.f}, gradient); });
       const auto pixels = Read();
@@ -380,9 +380,9 @@ namespace krys::gfx::tests
     UseTarget(320u, 320u);
     const uint32 glyphs[] {_face->GlyphIndex(U'l')};
     const Vec2f positions[] {{0.f, 0.f}};
-    const Gradient2D gradient {.Shape = LinearGradient2D {{0.f, 0.f}, {320.f, 0.f}},
-                               .Stops = {{.Offset = 0.f, .Colour = {1.f, 0.f, 0.f, 1.f}},
-                                         {.Offset = 1.f, .Colour = {0.f, 0.f, 1.f, 1.f}}}};
+    const Gradient gradient {.Shape = LinearGradient {{0.f, 0.f}, {320.f, 0.f}},
+                             .Stops = {{.Offset = 0.f, .Colour = {1.f, 0.f, 0.f, 1.f}},
+                                       {.Offset = 1.f, .Colour = {0.f, 0.f, 1.f, 1.f}}}};
     Draw([&](Renderer2D &renderer)
          { renderer.DrawGlyphs(*_face, 300.f, glyphs, positions, {100.f, 290.f}, gradient); });
     CHECK(_renderer->GetStats().MasksRasterised == 1u);

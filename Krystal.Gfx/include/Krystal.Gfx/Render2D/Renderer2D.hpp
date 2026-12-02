@@ -29,9 +29,9 @@
 #include "Krystal.Paint/DropShadow.hpp"
 #include "Krystal.Paint/FilterGraph.hpp"
 #include "Krystal.Paint/LayerFilter.hpp"
-#include "Krystal.Paint/Path2D.hpp"
-#include "Krystal.Paint/RoundedRect2D.hpp"
-#include "Krystal.Paint/StrokeStyle2D.hpp"
+#include "Krystal.Paint/Path.hpp"
+#include "Krystal.Paint/RoundedRect.hpp"
+#include "Krystal.Paint/StrokeStyle.hpp"
 
 namespace krys::gfx
 {
@@ -215,7 +215,7 @@ namespace krys::gfx
     /// @brief A clip to a rounded rect, or out of one, in the coordinates of the transform it was made under.
     struct ClipShape
     {
-      RoundedRect2D Shape {};
+      RoundedRect Shape {};
       /// @brief Maps target pixels into the shape's coordinates.
       AffineTransform Inverse {};
       bool Out {false};
@@ -224,7 +224,7 @@ namespace krys::gfx
     /// @brief A clip to a path, or out of one, under the transform it was made under.
     struct PathClip
     {
-      Path2D Path {};
+      Path Path {};
       AffineTransform Transform {};
       FillRule Rule {FillRule::NonZero};
       bool Out {false};
@@ -616,21 +616,21 @@ namespace krys::gfx
 
     /// @brief Intersects the clip with a rounded rect in the current coordinates, its radii constrained as
     /// `FillRoundedRect`'s are.
-    void ClipRoundedRect(const RoundedRect2D &rect) noexcept;
+    void ClipRoundedRect(const RoundedRect &rect) noexcept;
 
     /// @brief Clips out a rect in the current coordinates: later draws skip it.
     void ClipOutRect(const RectF &rect) noexcept;
 
     /// @brief Clips out a rounded rect in the current coordinates.
-    void ClipOutRoundedRect(const RoundedRect2D &rect) noexcept;
+    void ClipOutRoundedRect(const RoundedRect &rect) noexcept;
 
     /// @brief Intersects the clip with a path in the current coordinates, through its coverage mask.
     /// @note One path clip at a time uses its cached mask; nesting a second multiplies their coverage on the
     /// CPU into a mask over the clip's bounds, made again every frame.
-    void ClipPath(const Path2D &path, FillRule rule) noexcept;
+    void ClipPath(const Path &path, FillRule rule) noexcept;
 
     /// @brief Clips out a path in the current coordinates.
-    void ClipOutPath(const Path2D &path, FillRule rule) noexcept;
+    void ClipOutPath(const Path &path, FillRule rule) noexcept;
 
     /// @brief A clip as it was at some point in a frame: its bounds and its shape clips.
     struct ClipState
@@ -650,13 +650,13 @@ namespace krys::gfx
 
     /// @brief Fills a rounded rect. Negative radii are treated as zero, and radii that don't fit are scaled
     /// down together until they do, as CSS does for `border-radius`.
-    void FillRoundedRect(const RoundedRect2D &rect, const Paint2D &paint) noexcept;
+    void FillRoundedRect(const RoundedRect &rect, const Paint2D &paint) noexcept;
 
     /// @brief Fills a rect except for a rounded rect inside it: a border's usual shape. Its radii are
     /// constrained as `FillRoundedRect`'s are.
     /// @note Holes have circular corners. For elliptical ones, fill a path with the rect and the hole under
     /// `FillRule::EvenOdd`.
-    void FillRectWithRoundedHole(const RectF &rect, const RoundedRect2D &hole, const Paint2D &paint) noexcept;
+    void FillRectWithRoundedHole(const RectF &rect, const RoundedRect &hole, const Paint2D &paint) noexcept;
 
     /// @brief Draws the `source` texels of a texture into `destination`, scaling to fit.
     void DrawImage(TextureHandle texture, const RectF &source, const RectF &destination,
@@ -664,16 +664,16 @@ namespace krys::gfx
 
     /// @brief Fills a path under the fill rule. The path is rasterised on the CPU into a coverage mask, which
     /// is cached, so drawing the same path again (or moved by whole pixels) costs only the draw.
-    void FillPath(const Path2D &path, FillRule rule, const Paint2D &paint) noexcept;
+    void FillPath(const Path &path, FillRule rule, const Paint2D &paint) noexcept;
 
     /// @brief Strokes a path. The stroke's outline is filled through a cached coverage mask, as `FillPath`
     /// fills; the outline is worked out on every call.
-    void StrokePath(const Path2D &path, const StrokeStyle2D &style, const Paint2D &paint) noexcept;
+    void StrokePath(const Path &path, const StrokeStyle &style, const Paint2D &paint) noexcept;
 
     /// @brief Strokes a straight line, with its caps and dashes, without a mask: each dash is a rect (a
     /// rounded one under round caps, so dots are circles) under the line's transform. The style's join
     /// and miter limit don't apply. A gradient is in the current coordinates, not the line's.
-    void StrokeLine(Vec2f from, Vec2f to, const StrokeStyle2D &style, const Paint2D &paint) noexcept;
+    void StrokeLine(Vec2f from, Vec2f to, const StrokeStyle &style, const Paint2D &paint) noexcept;
 
     /// @brief Draws glyphs of `face` at `size` pixels per em (in the current coordinates), each with its pen
     /// at `origin` plus its position, on the baseline. Pens snap to a quarter of a target pixel across and a
@@ -761,7 +761,7 @@ namespace krys::gfx
                     FilterEdgeMode edgeMode) noexcept;
 
     /// @brief Adds a rounded rect in `transform`'s coordinates, its radii constrained.
-    void AddRoundedRect(const RoundedRect2D &rect, const ResolvedPaint &paint,
+    void AddRoundedRect(const RoundedRect &rect, const ResolvedPaint &paint,
                         const AffineTransform &transform) noexcept;
 
     /// @brief Fills in the instance's transform and adds it to the batch it can join, or a new one; skips it
@@ -794,7 +794,7 @@ namespace krys::gfx
     /// @brief Fills a path through its mask under `geometry` (which may differ from the current transform,
     /// as a glyph's outline is placed at its pen), with its shadow, the paint resolved in the current
     /// coordinates.
-    void FillPathMask(const Path2D &path, const AffineTransform &geometry, FillRule rule,
+    void FillPathMask(const Path &path, const AffineTransform &geometry, FillRule rule,
                       const ResolvedPaint &paint) noexcept;
 
     /// @brief Whether a paint certainly shows nothing, before the work of resolving it.
@@ -811,10 +811,10 @@ namespace krys::gfx
     void RecordPass(CommandBuffer &commands, const Pass &pass, const FrameResources &resources) noexcept;
 
     /// @brief Adds a shape clip to the current chain, in a new chain.
-    void AddClip(RoundedRect2D shape, bool out) noexcept;
+    void AddClip(RoundedRect shape, bool out) noexcept;
 
     /// @brief Adds a path clip to the current chain, in a new chain.
-    void AddPathClip(const Path2D &path, FillRule rule, bool out) noexcept;
+    void AddPathClip(const Path &path, FillRule rule, bool out) noexcept;
 
     /// @brief The target pixels an instance's quad reaches under `transform` (grown by a pixel for its
     /// antialiased edge), within the clip.

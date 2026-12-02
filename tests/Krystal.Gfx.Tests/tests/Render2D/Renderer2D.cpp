@@ -284,8 +284,7 @@ namespace krys::gfx::tests
     Draw(
       [](Renderer2D &renderer)
       {
-        renderer.FillRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii2D::Uniform(4.f)},
-                                 SRGBA<uint8> {255, 0, 0});
+        renderer.FillRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii::Uniform(4.f)}, SRGBA<uint8> {255, 0, 0});
       });
 
     auto circle = Read();
@@ -300,7 +299,7 @@ namespace krys::gfx::tests
       Draw(
         [](Renderer2D &renderer)
         {
-          renderer.FillRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii2D::Uniform(100.f)},
+          renderer.FillRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii::Uniform(100.f)},
                                    SRGBA<uint8> {255, 0, 0});
         });
       CHECK(Read() == circle);
@@ -640,9 +639,9 @@ namespace krys::gfx::tests
   namespace
   {
     /// @brief A right triangle with its right angle at (x, 0) and legs of `size` along the axes.
-    KRYS_NODISCARD Path2D Triangle(float x, float size = 8.f)
+    KRYS_NODISCARD Path Triangle(float x, float size = 8.f)
     {
-      Path2D path;
+      Path path;
       path.MoveTo({x, 0.f});
       path.LineTo({x + size, 0.f});
       path.LineTo({x, size});
@@ -679,7 +678,7 @@ namespace krys::gfx::tests
 
     SECTION("Fill rules")
     {
-      Path2D nested;
+      Path nested;
       nested.AddRect({0.f, 0.f, 8.f, 8.f});
       nested.AddRect({2.f, 2.f, 4.f, 4.f});
       Draw([&](Renderer2D &renderer)
@@ -692,7 +691,7 @@ namespace krys::gfx::tests
 
     SECTION("Transforms, including fractions of a pixel")
     {
-      Path2D square;
+      Path square;
       square.AddRect({0.f, 0.f, 1.f, 1.f});
       Draw(
         [&](Renderer2D &renderer)
@@ -716,7 +715,7 @@ namespace krys::gfx::tests
 
     SECTION("Clips, in painter's order with rects")
     {
-      Path2D square;
+      Path square;
       square.AddRect({0.f, 0.f, 8.f, 8.f});
       Draw(
         [&](Renderer2D &renderer)
@@ -852,7 +851,7 @@ namespace krys::gfx::tests
         [&](Renderer2D &renderer)
         {
           renderer.FillRectWithRoundedHole({0.f, 0.f, 8.f, 8.f},
-                                           {{1.f, 1.f, 6.f, 6.f}, CornerRadii2D::Uniform(3.f)}, red);
+                                           {{1.f, 1.f, 6.f, 6.f}, CornerRadii::Uniform(3.f)}, red);
         });
 
       auto circle = Read();
@@ -868,7 +867,7 @@ namespace krys::gfx::tests
         [&](Renderer2D &renderer)
         {
           renderer.FillRectWithRoundedHole({0.f, 0.f, 8.f, 8.f},
-                                           {{1.f, 1.f, 6.f, 6.f}, CornerRadii2D::Uniform(100.f)}, red);
+                                           {{1.f, 1.f, 6.f, 6.f}, CornerRadii::Uniform(100.f)}, red);
         });
       CHECK(Read() == circle);
     }
@@ -906,7 +905,7 @@ namespace krys::gfx::tests
   {
     // A 2-wide stroke round the square from 2 to 10 covers 1 to 11, less the inside from 3 to 9.
     UseTarget(12u, 12u);
-    Path2D square;
+    Path square;
     square.AddRect({2.f, 2.f, 8.f, 8.f});
     Draw([&](Renderer2D &renderer)
          { renderer.StrokePath(square, {.Width = 2.f}, SRGBA<uint8> {255, 0, 0}); });
@@ -989,7 +988,7 @@ namespace krys::gfx::tests
     {
       Vec2f From;
       Vec2f To;
-      StrokeStyle2D Style;
+      StrokeStyle Style;
       int Tolerance;
     };
 
@@ -1009,7 +1008,7 @@ namespace krys::gfx::tests
       Draw([&](Renderer2D &renderer) { renderer.StrokeLine(item.From, item.To, item.Style, red); });
       auto line = Read();
 
-      Path2D path;
+      Path path;
       path.MoveTo(item.From);
       path.LineTo(item.To);
       Draw([&](Renderer2D &renderer) { renderer.StrokePath(path, item.Style, red); });
@@ -1056,12 +1055,12 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.ClipRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii2D::Uniform(4.f)});
+          renderer.ClipRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii::Uniform(4.f)});
           renderer.FillRect({0.f, 0.f, 8.f, 8.f}, red);
         });
       auto clipped = Read();
       Draw([&](Renderer2D &renderer)
-           { renderer.FillRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii2D::Uniform(4.f)}, red); });
+           { renderer.FillRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii::Uniform(4.f)}, red); });
       CHECK(SameImage(clipped, Read()));
       CHECK(At(clipped, 0u, 0u) == Clear);
     }
@@ -1095,7 +1094,7 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.ClipOutRoundedRect({{1.f, 1.f, 6.f, 6.f}, CornerRadii2D::Uniform(3.f)});
+          renderer.ClipOutRoundedRect({{1.f, 1.f, 6.f, 6.f}, CornerRadii::Uniform(3.f)});
           renderer.FillRect({0.f, 0.f, 8.f, 8.f}, red);
         });
       auto clipped = Read();
@@ -1103,7 +1102,7 @@ namespace krys::gfx::tests
         [&](Renderer2D &renderer)
         {
           renderer.FillRectWithRoundedHole({0.f, 0.f, 8.f, 8.f},
-                                           {{1.f, 1.f, 6.f, 6.f}, CornerRadii2D::Uniform(3.f)}, red);
+                                           {{1.f, 1.f, 6.f, 6.f}, CornerRadii::Uniform(3.f)}, red);
         });
       CHECK(SameImage(clipped, Read()));
     }
@@ -1135,7 +1134,7 @@ namespace krys::gfx::tests
       [&](Renderer2D &renderer)
       {
         renderer.Save();
-        renderer.ClipRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii2D::Uniform(4.f)});
+        renderer.ClipRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii::Uniform(4.f)});
         renderer.Save();
         renderer.ClipOutRect({3.f, 3.f, 2.f, 2.f});
         renderer.FillRect({0.f, 0.f, 8.f, 8.f}, SRGBA<uint8> {255, 0, 0});
@@ -1163,7 +1162,7 @@ namespace krys::gfx::tests
       [&](Renderer2D &renderer)
       {
         renderer.ClipOutRect({0.f, 0.f, 8.f, 4.f});
-        Path2D square;
+        Path square;
         square.AddRect({0.f, 0.f, 4.f, 8.f});
         renderer.FillPath(square, FillRule::NonZero, red);
         renderer.StrokeLine({4.f, 0.f}, {4.f, 8.f}, {.Width = 2.f}, red);
@@ -1185,7 +1184,7 @@ namespace krys::gfx::tests
     Draw(
       [&](Renderer2D &renderer)
       {
-        renderer.ClipRoundedRect({{1.f, 1.f, 0.f, 2.f}, CornerRadii2D::Uniform(1.f)});
+        renderer.ClipRoundedRect({{1.f, 1.f, 0.f, 2.f}, CornerRadii::Uniform(1.f)});
         renderer.FillRect({0.f, 0.f, 4.f, 4.f}, red);
       });
     for (const auto &pixel : Read())
@@ -1196,7 +1195,7 @@ namespace krys::gfx::tests
     Draw(
       [&](Renderer2D &renderer)
       {
-        renderer.ClipOutRoundedRect({{1.f, 1.f, 0.f, 2.f}, CornerRadii2D::Uniform(1.f)});
+        renderer.ClipOutRoundedRect({{1.f, 1.f, 0.f, 2.f}, CornerRadii::Uniform(1.f)});
         renderer.FillRect({0.f, 0.f, 4.f, 4.f}, red);
       });
     for (const auto &pixel : Read())
@@ -1215,7 +1214,7 @@ namespace krys::gfx::tests
 
     // A triangle and its mirror image, overlapping in the middle.
     const auto left = Triangle(0.f);
-    Path2D right;
+    Path right;
     right.MoveTo({8.f, 0.f});
     right.LineTo({8.f, 8.f});
     right.LineTo({0.f, 0.f});
@@ -1301,13 +1300,13 @@ namespace krys::gfx::tests
 
     SECTION("Shape clips, fill rules and transforms")
     {
-      Path2D ring;
+      Path ring;
       ring.AddRect({0.f, 0.f, 4.f, 4.f});
       ring.AddRect({1.f, 1.f, 2.f, 2.f});
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.ClipRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii2D::Uniform(4.f)});
+          renderer.ClipRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii::Uniform(4.f)});
           renderer.Scale(2.f, 2.f);
           renderer.ClipPath(ring, FillRule::EvenOdd);
           renderer.FillRect({0.f, 0.f, 4.f, 4.f}, red);
@@ -1339,7 +1338,7 @@ namespace krys::gfx::tests
 
     SECTION("Empty paths")
     {
-      Path2D line;
+      Path line;
       line.MoveTo({1.f, 1.f});
       line.LineTo({6.f, 6.f});
       Draw(
@@ -1356,7 +1355,7 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.ClipOutPath(Path2D {}, FillRule::NonZero);
+          renderer.ClipOutPath(Path {}, FillRule::NonZero);
           renderer.ClipOutPath(line, FillRule::NonZero);
           renderer.FillRect({0.f, 0.f, 8.f, 8.f}, red);
         });
@@ -1634,13 +1633,13 @@ namespace krys::gfx::tests
     {
       renderer.FillRect({0.f, 0.f, 8.f, 8.f}, SRGBA<uint8> {0, 0, 255});
       renderer.Save();
-      renderer.ClipRoundedRect({{1.f, 1.f, 6.f, 6.f}, CornerRadii2D::Uniform(3.f)});
+      renderer.ClipRoundedRect({{1.f, 1.f, 6.f, 6.f}, CornerRadii::Uniform(3.f)});
       if (layer)
       {
         renderer.BeginLayer(1.f);
       }
       renderer.FillRect({0.f, 0.f, 8.f, 8.f}, SRGBA<uint8> {255, 0, 0, 200});
-      renderer.FillRoundedRect({{2.f, 2.f, 4.f, 4.f}, CornerRadii2D::Uniform(1.5f)},
+      renderer.FillRoundedRect({{2.f, 2.f, 4.f, 4.f}, CornerRadii::Uniform(1.5f)},
                                SRGBA<uint8> {0, 255, 0, 160});
       if (layer)
       {
@@ -1977,11 +1976,11 @@ namespace krys::gfx::tests
 
   namespace
   {
-    using GradientShape2D = decltype(Gradient2D::Shape);
+    using GradientShape2D = decltype(Gradient::Shape);
 
     /// @brief Black at offset 0 to white at 1.
-    KRYS_NODISCARD Gradient2D Greys(GradientShape2D shape,
-                                    GradientSpreadMethod spread = GradientSpreadMethod::Pad)
+    KRYS_NODISCARD Gradient Greys(GradientShape2D shape,
+                                  GradientSpreadMethod spread = GradientSpreadMethod::Pad)
     {
       return {.Shape = shape,
               .Stops = {{.Offset = 0.f, .Colour = {0.f, 0.f, 0.f, 1.f}},
@@ -2088,19 +2087,19 @@ namespace krys::gfx::tests
     {
       INFO("spread " << int(spread));
       // The line runs over a quarter of the target, so the rest is padded or repeated.
-      const auto gradient = Greys(LinearGradient2D {{0.f, 0.f}, {4.f, 0.f}}, spread);
+      const auto gradient = Greys(LinearGradient {{0.f, 0.f}, {4.f, 0.f}}, spread);
       Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 16.f, 2.f}, gradient); });
       CHECK(GreyMismatches(Read(), _width, spread, [](double x, double) -> Maybe<double> { return x / 4.0; })
             == 0u);
     }
 
     // Down the target, and backwards along a diagonal.
-    const auto down = Greys(LinearGradient2D {{0.f, 0.f}, {0.f, 2.f}});
+    const auto down = Greys(LinearGradient {{0.f, 0.f}, {0.f, 2.f}});
     Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 16.f, 2.f}, down); });
     CHECK(GreyMismatches(Read(), _width, GradientSpreadMethod::Pad,
                          [](double, double y) -> Maybe<double> { return y / 2.0; })
           == 0u);
-    const auto diagonal = Greys(LinearGradient2D {{16.f, 2.f}, {0.f, 0.f}});
+    const auto diagonal = Greys(LinearGradient {{16.f, 2.f}, {0.f, 0.f}});
     Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 16.f, 2.f}, diagonal); });
     CHECK(GreyMismatches(Read(), _width, GradientSpreadMethod::Pad, [](double x, double y) -> Maybe<double>
                          { return ((16.0 - x) * 16.0 + (2.0 - y) * 2.0) / (16.0 * 16.0 + 2.0 * 2.0); })
@@ -2110,11 +2109,11 @@ namespace krys::gfx::tests
   TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: keeps gradients' hard stops sharp", "[Gfx][Render2D][GPU]")
   {
     UseTarget(8u, 1u);
-    const Gradient2D gradient {.Shape = LinearGradient2D {{0.f, 0.f}, {8.f, 0.f}},
-                               .Stops = {{.Offset = 0.f, .Colour = {1.f, 0.f, 0.f, 1.f}},
-                                         {.Offset = 0.5f, .Colour = {1.f, 0.f, 0.f, 1.f}},
-                                         {.Offset = 0.5f, .Colour = {0.f, 0.f, 1.f, 1.f}},
-                                         {.Offset = 1.f, .Colour = {0.f, 0.f, 1.f, 1.f}}}};
+    const Gradient gradient {.Shape = LinearGradient {{0.f, 0.f}, {8.f, 0.f}},
+                             .Stops = {{.Offset = 0.f, .Colour = {1.f, 0.f, 0.f, 1.f}},
+                                       {.Offset = 0.5f, .Colour = {1.f, 0.f, 0.f, 1.f}},
+                                       {.Offset = 0.5f, .Colour = {0.f, 0.f, 1.f, 1.f}},
+                                       {.Offset = 1.f, .Colour = {0.f, 0.f, 1.f, 1.f}}}};
     Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 8.f, 1.f}, gradient); });
     auto pixels = Read();
     CHECK(At(pixels, 0u, 0u) == Red);
@@ -2132,7 +2131,7 @@ namespace krys::gfx::tests
       for (const auto spread : {GradientSpreadMethod::Pad, GradientSpreadMethod::Repeat})
       {
         INFO("spread " << int(spread));
-        const auto gradient = Greys(RadialGradient2D {{8.f, 8.f}, {8.f, 8.f}, 0.f, 6.f}, spread);
+        const auto gradient = Greys(RadialGradient {{8.f, 8.f}, {8.f, 8.f}, 0.f, 6.f}, spread);
         Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 16.f, 16.f}, gradient); });
         CHECK(GreyMismatches(Read(), _width, spread, [](double x, double y) -> Maybe<double>
                              { return std::hypot(x - 8.0, y - 8.0) / 6.0; })
@@ -2142,7 +2141,7 @@ namespace krys::gfx::tests
 
     SECTION("Elliptical, squashed vertically about the centre")
     {
-      const auto gradient = Greys(RadialGradient2D {{8.f, 8.f}, {8.f, 8.f}, 0.f, 8.f, 2.f});
+      const auto gradient = Greys(RadialGradient {{8.f, 8.f}, {8.f, 8.f}, 0.f, 8.f, 2.f});
       Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 16.f, 16.f}, gradient); });
       CHECK(GreyMismatches(Read(), _width, GradientSpreadMethod::Pad, [](double x, double y) -> Maybe<double>
                            { return std::hypot(x - 8.0, (y - 8.0) * 2.0) / 8.0; })
@@ -2153,7 +2152,7 @@ namespace krys::gfx::tests
     {
       const Vec2f c0 {5.f, 8.f};
       const Vec2f c1 {8.f, 8.f};
-      const auto gradient = Greys(RadialGradient2D {c0, c1, 0.f, 7.f});
+      const auto gradient = Greys(RadialGradient {c0, c1, 0.f, 7.f});
       Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 16.f, 16.f}, gradient); });
       CHECK(GreyMismatches(Read(), _width, GradientSpreadMethod::Pad,
                            [&](double x, double y) { return ConicalOffset(x, y, c0, 0.f, c1, 7.f); })
@@ -2164,7 +2163,7 @@ namespace krys::gfx::tests
     {
       const Vec2f c0 {6.f, 6.f};
       const Vec2f c1 {9.f, 10.f};
-      const auto gradient = Greys(RadialGradient2D {c0, c1, 7.f, 2.f}, GradientSpreadMethod::Reflect);
+      const auto gradient = Greys(RadialGradient {c0, c1, 7.f, 2.f}, GradientSpreadMethod::Reflect);
       Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 16.f, 16.f}, gradient); });
       CHECK(GreyMismatches(Read(), _width, GradientSpreadMethod::Reflect,
                            [&](double x, double y) { return ConicalOffset(x, y, c0, 7.f, c1, 2.f); })
@@ -2175,7 +2174,7 @@ namespace krys::gfx::tests
     {
       const Vec2f c0 {2.f, 8.f};
       const Vec2f c1 {14.f, 8.f};
-      const auto gradient = Greys(RadialGradient2D {c0, c1, 2.f, 2.f});
+      const auto gradient = Greys(RadialGradient {c0, c1, 2.f, 2.f});
       Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 16.f, 16.f}, gradient); });
       auto pixels = Read();
       CHECK(At(pixels, 8u, 1u) == Clear);
@@ -2202,7 +2201,7 @@ namespace krys::gfx::tests
     for (const float angle : {0.f, std::numbers::pi_v<float> / 2.f, -1.f})
     {
       INFO("angle " << angle);
-      const auto gradient = Greys(ConicGradient2D {{8.f, 8.f}, angle});
+      const auto gradient = Greys(ConicGradient {{8.f, 8.f}, angle});
       Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 16.f, 16.f}, gradient); });
       CHECK(GreyMismatches(Read(), _width, GradientSpreadMethod::Pad,
                            [&](double x, double y) -> Maybe<double>
@@ -2228,7 +2227,7 @@ namespace krys::gfx::tests
   {
     UseTarget(16u, 2u);
     // Local x is target x less 2, halved; the gradient's coordinates are a further 1 along.
-    const auto gradient = Greys(LinearGradient2D {{0.f, 0.f}, {4.f, 0.f}});
+    const auto gradient = Greys(LinearGradient {{0.f, 0.f}, {4.f, 0.f}});
     Draw(
       [&](Renderer2D &renderer)
       {
@@ -2255,7 +2254,7 @@ namespace krys::gfx::tests
                    "[Gfx][Render2D][GPU]")
   {
     UseTarget(16u, 2u);
-    const auto gradient = Greys(LinearGradient2D {{0.f, 0.f}, {16.f, 0.f}});
+    const auto gradient = Greys(LinearGradient {{0.f, 0.f}, {16.f, 0.f}});
     auto alongX = [](double x, double) -> Maybe<double>
     {
       return x / 16.0;
@@ -2263,7 +2262,7 @@ namespace krys::gfx::tests
 
     SECTION("Paths")
     {
-      Path2D path;
+      Path path;
       path.AddRect({0.f, 0.f, 16.f, 2.f});
       Draw([&](Renderer2D &renderer) { renderer.FillPath(path, FillRule::NonZero, gradient); });
       CHECK(GreyMismatches(Read(), _width, GradientSpreadMethod::Pad, alongX) == 0u);
@@ -2274,7 +2273,7 @@ namespace krys::gfx::tests
       Draw([&](Renderer2D &renderer)
            { renderer.StrokeLine({16.f, 1.f}, {0.f, 1.f}, {.Width = 2.f}, gradient); });
       CHECK(GreyMismatches(Read(), _width, GradientSpreadMethod::Pad, alongX) == 0u);
-      Path2D path;
+      Path path;
       path.MoveTo({16.f, 1.f});
       path.LineTo({0.f, 1.f});
       Draw([&](Renderer2D &renderer) { renderer.StrokePath(path, {.Width = 2.f}, gradient); });
@@ -2286,7 +2285,7 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.ClipRoundedRect({{4.f, 0.f, 12.f, 2.f}, CornerRadii2D::Uniform(0.5f)});
+          renderer.ClipRoundedRect({{4.f, 0.f, 12.f, 2.f}, CornerRadii::Uniform(0.5f)});
           renderer.BeginLayer(1.f);
           renderer.FillRect({0.f, 0.f, 16.f, 2.f}, gradient);
           renderer.EndLayer();
@@ -2309,32 +2308,32 @@ namespace krys::gfx::tests
                    "[Gfx][Render2D][GPU]")
   {
     UseTarget(16u, 16u);
-    auto fill = [&](const Gradient2D &gradient)
+    auto fill = [&](const Gradient &gradient)
     {
       Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 16.f, 16.f}, gradient); });
       return Read();
     };
 
     // A line of no length is the last colour when padded and the average otherwise.
-    auto pixels = fill(Greys(LinearGradient2D {{4.f, 4.f}, {4.f, 4.f}}));
+    auto pixels = fill(Greys(LinearGradient {{4.f, 4.f}, {4.f, 4.f}}));
     CHECK(At(pixels, 0u, 0u) == White);
     CHECK(At(pixels, 15u, 15u) == White);
-    pixels = fill(Greys(LinearGradient2D {{4.f, 4.f}, {4.f, 4.f}}, GradientSpreadMethod::Repeat));
+    pixels = fill(Greys(LinearGradient {{4.f, 4.f}, {4.f, 4.f}}, GradientSpreadMethod::Repeat));
     CHECK(Near(At(pixels, 0u, 0u), {128, 128, 128, 255}));
 
     // Coinciding circles, padded: the first colour inside them and the last outside.
-    pixels = fill(Greys(RadialGradient2D {{8.f, 8.f}, {8.f, 8.f}, 4.f, 4.f}));
+    pixels = fill(Greys(RadialGradient {{8.f, 8.f}, {8.f, 8.f}, 4.f, 4.f}));
     CHECK(At(pixels, 8u, 8u) == Pixel {0, 0, 0, 255});
     CHECK(At(pixels, 1u, 1u) == White);
-    pixels = fill(Greys(RadialGradient2D {{8.f, 8.f}, {8.f, 8.f}, 4.f, 4.f}, GradientSpreadMethod::Reflect));
+    pixels = fill(Greys(RadialGradient {{8.f, 8.f}, {8.f, 8.f}, 4.f, 4.f}, GradientSpreadMethod::Reflect));
     CHECK(Near(At(pixels, 8u, 8u), {128, 128, 128, 255}));
 
     // One stop is a solid fill, none is nothing.
-    pixels = fill({.Shape = LinearGradient2D {{0.f, 0.f}, {16.f, 0.f}},
+    pixels = fill({.Shape = LinearGradient {{0.f, 0.f}, {16.f, 0.f}},
                    .Stops = {{.Offset = 0.5f, .Colour = {0.f, 0.f, 1.f, 1.f}}}});
     CHECK(At(pixels, 0u, 0u) == Blue);
     CHECK(At(pixels, 15u, 15u) == Blue);
-    pixels = fill({.Shape = LinearGradient2D {{0.f, 0.f}, {16.f, 0.f}}});
+    pixels = fill({.Shape = LinearGradient {{0.f, 0.f}, {16.f, 0.f}}});
     CHECK(At(pixels, 0u, 0u) == Clear);
   }
 
@@ -2342,8 +2341,8 @@ namespace krys::gfx::tests
                    "[Gfx][Render2D][GPU]")
   {
     UseTarget(16u, 2u);
-    const auto gradient = Greys(LinearGradient2D {{0.f, 0.f}, {16.f, 0.f}});
-    const auto other = Greys(LinearGradient2D {{16.f, 0.f}, {0.f, 0.f}});
+    const auto gradient = Greys(LinearGradient {{0.f, 0.f}, {16.f, 0.f}});
+    const auto other = Greys(LinearGradient {{16.f, 0.f}, {0.f, 0.f}});
     Draw(
       [&](Renderer2D &renderer)
       {
@@ -2376,9 +2375,9 @@ namespace krys::gfx::tests
     // threshold).
     UseTarget(8u, 8u);
     const float level = 100.25f / 255.f;
-    const Gradient2D gradient {.Shape = LinearGradient2D {{0.f, 0.f}, {8.f, 0.f}},
-                               .Stops = {{.Offset = 0.f, .Colour = {level, level, level, 1.f}},
-                                         {.Offset = 1.f, .Colour = {level, level, level, 1.f}}}};
+    const Gradient gradient {.Shape = LinearGradient {{0.f, 0.f}, {8.f, 0.f}},
+                             .Stops = {{.Offset = 0.f, .Colour = {level, level, level, 1.f}},
+                                       {.Offset = 1.f, .Colour = {level, level, level, 1.f}}}};
     Draw([&](Renderer2D &renderer) { renderer.FillRect({0.f, 0.f, 8.f, 8.f}, gradient); });
     uint32 lower = 0u;
     uint32 upper = 0u;
@@ -2509,7 +2508,7 @@ namespace krys::gfx::tests
           [&](Renderer2D &renderer)
           {
             ShadowOnly(renderer, blur, [&](Renderer2D &r)
-                       { r.FillRoundedRect({rect, CornerRadii2D::Uniform(6.f)}, SRGBA<uint8> {255, 0, 0}); });
+                       { r.FillRoundedRect({rect, CornerRadii::Uniform(6.f)}, SRGBA<uint8> {255, 0, 0}); });
           });
         CHECK(AlphaMismatches(Read(), _width, 2, [&](double x, double y)
                               { return BlurredRoundedRect(x, y, rect, 6.0, blur / 2.0); })
@@ -2528,10 +2527,10 @@ namespace krys::gfx::tests
     Draw(
       [&](Renderer2D &renderer)
       {
-        renderer.ClipRoundedRect({box, CornerRadii2D::Uniform(5.f)});
+        renderer.ClipRoundedRect({box, CornerRadii::Uniform(5.f)});
         renderer.SetDropShadow({.Offset = {-97.f, 3.f}, .BlurRadius = 6.f, .Colour = SRGBA<uint8> {0, 0, 0}});
         renderer.Translate(100.f, 0.f);
-        renderer.FillRectWithRoundedHole({-20.f, -20.f, 72.f, 72.f}, {box, CornerRadii2D::Uniform(5.f)},
+        renderer.FillRectWithRoundedHole({-20.f, -20.f, 72.f, 72.f}, {box, CornerRadii::Uniform(5.f)},
                                          SRGBA<uint8> {255, 0, 0});
       });
     CHECK(AlphaMismatches(Read(), _width, 2,
@@ -2648,7 +2647,7 @@ namespace krys::gfx::tests
   {
     UseTarget(32u, 32u);
     const RectF rect {8.f, 6.f, 16.f, 20.f};
-    Path2D path;
+    Path path;
     path.AddRect(rect);
 
     // Masks are blurred in whole pixels, so they're compared a little more loosely.
@@ -2668,7 +2667,7 @@ namespace krys::gfx::tests
     }
 
     // A stroke's shadow is its outline's; a straight line's is its rect's.
-    Path2D line;
+    Path line;
     line.MoveTo({8.f, 16.f});
     line.LineTo({24.f, 16.f});
     Draw(
@@ -2816,7 +2815,7 @@ namespace krys::gfx::tests
     {
       const ImagePattern2D pattern {
         .Texture = image, .TileSize = {2.f, 2.f}, .Filter = SamplerFilter::Nearest, .Opacity = 0.5f};
-      Path2D path;
+      Path path;
       path.AddRect({0.f, 0.f, 4.f, 4.f});
       Draw([&](Renderer2D &renderer) { renderer.FillPath(path, FillRule::NonZero, pattern); });
       auto pixels = Read();

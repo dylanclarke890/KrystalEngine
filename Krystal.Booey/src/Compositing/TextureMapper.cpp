@@ -153,7 +153,7 @@ namespace krys::boo
     path.AddRect(targetRect);
     _renderer->Save();
     SetTransform(modelViewMatrix);
-    _renderer->StrokePath(ToPath2D(path), {.Width = width}, gfx::Paint2D(ToColour(color)));
+    _renderer->StrokePath(ToPath(path), {.Width = width}, gfx::Paint2D(ToColour(color)));
     _renderer->Restore();
   }
 
@@ -322,7 +322,7 @@ namespace krys::boo
     {
       web::Path path;
       path.AddRoundedRect(targetRect);
-      _renderer->ClipPath(ToPath2D(path), FillRule::NonZero);
+      _renderer->ClipPath(ToPath(path), FillRule::NonZero);
     }
 
     auto bounds = EnclosingRectI(modelViewMatrix.MapQuad(QuadF(targetRect.Rect())).BoundingBox());

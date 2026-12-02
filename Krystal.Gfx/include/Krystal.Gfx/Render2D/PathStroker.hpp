@@ -7,8 +7,8 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
 #include "Krystal.Maths/Vector.hpp"
-#include "Krystal.Paint/Path2D.hpp"
-#include "Krystal.Paint/StrokeStyle2D.hpp"
+#include "Krystal.Paint/Path.hpp"
+#include "Krystal.Paint/StrokeStyle.hpp"
 
 namespace krys::gfx
 {
@@ -37,8 +37,8 @@ namespace krys::gfx
     List<Vec2f> _polygon;
     List<float> _dashes;
 
-    Path2D *_outline {nullptr};
-    const StrokeStyle2D *_style {nullptr};
+    Path *_outline {nullptr};
+    const StrokeStyle *_style {nullptr};
     float _halfWidth {0.f};
     float _tolerance {0.f};
     float _maxTurn {0.f};
@@ -54,8 +54,8 @@ namespace krys::gfx
 
     /// @brief The outline of `path` stroked with `style`, to fill under `FillRule::NonZero` with
     /// `transform`. Empty when nothing would show.
-    KRYS_NODISCARD Path2D Stroke(const Path2D &path, const StrokeStyle2D &style,
-                                 const AffineTransform &transform) noexcept;
+    KRYS_NODISCARD Path Stroke(const Path &path, const StrokeStyle &style,
+                               const AffineTransform &transform) noexcept;
 
   private:
     /// @brief Adds a point to the contour, merging it with the last if they're the same.

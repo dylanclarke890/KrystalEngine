@@ -106,7 +106,7 @@ namespace krys::gfx::detail
 
     /// @brief Adds the stops after the first, span by span, interpolating in `space`.
     template <typename TSpace>
-    void FlattenSpans(const TSpace &space, AlphaPremultiplication alpha, const List<GradientStop2D> &sorted,
+    void FlattenSpans(const TSpace &space, AlphaPremultiplication alpha, const List<GradientStop> &sorted,
                       float tolerance, List<Array<float, 4>> &samples, List<FlatGradientStop> &stops) noexcept
     {
       using ColourType = typename TSpace::ColourType;
@@ -158,7 +158,7 @@ namespace krys::gfx::detail
     }
   }
 
-  void FlattenGradientStops(const Gradient2D &gradient, List<FlatGradientStop> &stops) noexcept
+  void FlattenGradientStops(const Gradient &gradient, List<FlatGradientStop> &stops) noexcept
   {
     stops.clear();
     if (gradient.Stops.empty())
@@ -166,13 +166,13 @@ namespace krys::gfx::detail
       return;
     }
 
-    List<GradientStop2D> sorted = gradient.Stops;
+    List<GradientStop> sorted = gradient.Stops;
     for (auto &stop : sorted)
     {
       stop.Offset = std::isnan(stop.Offset) ? 0.f : std::clamp(stop.Offset, 0.f, 1.f);
     }
     std::stable_sort(sorted.begin(), sorted.end(),
-                     [](const GradientStop2D &a, const GradientStop2D &b) { return a.Offset < b.Offset; });
+                     [](const GradientStop &a, const GradientStop &b) { return a.Offset < b.Offset; });
 
     // A tolerance of 1, a channel's whole range, splits nothing, leaving only the gradient's own stops.
     float tolerance = GradientTolerance;

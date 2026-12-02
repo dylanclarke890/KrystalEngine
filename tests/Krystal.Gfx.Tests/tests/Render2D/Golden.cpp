@@ -26,7 +26,7 @@ namespace krys::gfx::tests
 
     /// @brief An outer `box-shadow`: the box's shape, moved out of view, casts it, clipped out of the box. An
     /// opaque box is clipped out a pixel inside its edge, so the shadow carries on under its antialiasing.
-    void BoxShadow(Renderer2D &renderer, RoundedRect2D box, Vec2f offset, float blur, SRGBA<uint8> colour)
+    void BoxShadow(Renderer2D &renderer, RoundedRect box, Vec2f offset, float blur, SRGBA<uint8> colour)
     {
       renderer.Save();
       auto clipOut = box;
@@ -41,7 +41,7 @@ namespace krys::gfx::tests
 
     /// @brief An inset `box-shadow`: a rect with the box as its hole, moved out of view, casts it, clipped to
     /// the box.
-    void InsetShadow(Renderer2D &renderer, const RoundedRect2D &box, Vec2f offset, float blur,
+    void InsetShadow(Renderer2D &renderer, const RoundedRect &box, Vec2f offset, float blur,
                      SRGBA<uint8> colour)
     {
       renderer.Save();
@@ -56,9 +56,9 @@ namespace krys::gfx::tests
       renderer.Restore();
     }
 
-    KRYS_NODISCARD RoundedRect2D Box(float x, float y, float width, float height, float radius)
+    KRYS_NODISCARD RoundedRect Box(float x, float y, float width, float height, float radius)
     {
-      return {{x, y, width, height}, CornerRadii2D::Uniform(radius)};
+      return {{x, y, width, height}, CornerRadii::Uniform(radius)};
     }
 
     KRYS_NODISCARD ExtendedSRGBA<float> Hex(uint32 rgb)
@@ -201,15 +201,15 @@ namespace krys::gfx::tests
       renderer.FillRect({0.f, 0.f, 360.f, 260.f}, Rgb(0xFFFFFF));
 
       // A header: linear-gradient(to right, ...).
-      const Gradient2D header {
-        .Shape = LinearGradient2D {{0.f, 20.f}, {360.f, 20.f}},
+      const Gradient header {
+        .Shape = LinearGradient {{0.f, 20.f}, {360.f, 20.f}},
         .Stops = {{.Offset = 0.f, .Colour = Hex(0x4F6DF5)}, {.Offset = 1.f, .Colour = Hex(0xB04FF5)}}};
       renderer.FillRect({0.f, 0.f, 360.f, 40.f}, header);
 
       // A card with a radial-gradient background (positioned in its padding box) and a 3px border.
       const auto card = Box(16.f, 56.f, 140.f, 100.f, 10.f);
-      const Gradient2D glow {
-        .Shape = RadialGradient2D {{59.f, 99.f}, {59.f, 99.f}, 0.f, 50.f},
+      const Gradient glow {
+        .Shape = RadialGradient {{59.f, 99.f}, {59.f, 99.f}, 0.f, 50.f},
         .Stops = {{.Offset = 0.f, .Colour = Hex(0xFFFFFF)}, {.Offset = 1.f, .Colour = Hex(0x99CCCC)}}};
       renderer.Save();
       renderer.ClipRoundedRect(card);
@@ -219,7 +219,7 @@ namespace krys::gfx::tests
 
       // conic-gradient(from 45deg, red, yellow, lime, aqua, blue, magenta, red) in a circle.
       const uint32 hues[] {0xFF0000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF, 0xFF0000};
-      Gradient2D wheel {.Shape = ConicGradient2D {{226.f, 106.f}, std::numbers::pi_v<float> / 4.f}};
+      Gradient wheel {.Shape = ConicGradient {{226.f, 106.f}, std::numbers::pi_v<float> / 4.f}};
       for (uint32 i = 0u; i < 7u; ++i)
       {
         wheel.Stops.push_back({.Offset = static_cast<float>(i) / 6.f, .Colour = Hex(hues[i])});
@@ -255,7 +255,7 @@ namespace krys::gfx::tests
       renderer.Restore();
 
       // An SVG polyline, 3px with round joins.
-      Path2D zigzag;
+      Path zigzag;
       zigzag.MoveTo({181.f, 252.f});
       zigzag.LineTo({221.f, 228.f});
       zigzag.LineTo({261.f, 252.f});
@@ -269,11 +269,11 @@ namespace krys::gfx::tests
     void ConicScene(Renderer2D &renderer)
     {
       renderer.FillRect({0.f, 0.f, 200.f, 200.f}, Rgb(0xFFFFFF));
-      const Gradient2D wheel {.Shape = ConicGradient2D {{100.f, 100.f}, 0.f},
-                              .Stops = {{.Offset = 0.f, .Colour = Hex(0xEF476F)},
-                                        {.Offset = 0.33f, .Colour = Hex(0xFFD166)},
-                                        {.Offset = 0.66f, .Colour = Hex(0x06D6A0)},
-                                        {.Offset = 1.f, .Colour = Hex(0xEF476F)}}};
+      const Gradient wheel {.Shape = ConicGradient {{100.f, 100.f}, 0.f},
+                            .Stops = {{.Offset = 0.f, .Colour = Hex(0xEF476F)},
+                                      {.Offset = 0.33f, .Colour = Hex(0xFFD166)},
+                                      {.Offset = 0.66f, .Colour = Hex(0x06D6A0)},
+                                      {.Offset = 1.f, .Colour = Hex(0xEF476F)}}};
       renderer.FillRoundedRect(Box(10.f, 10.f, 180.f, 180.f, 90.f), wheel);
     }
 

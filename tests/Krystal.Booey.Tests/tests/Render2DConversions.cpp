@@ -32,7 +32,7 @@ namespace krys::boo::tests
     REQUIRE(rect.has_value());
     CHECK(rect->Rect == RectF {0, 0, 20, 10});
     // Krystal.Web's radii are top-left, top-right, bottom-left, bottom-right.
-    CHECK(rect->Radii == CornerRadii2D {.TopLeft = 2, .TopRight = 3, .BottomRight = 5, .BottomLeft = 4});
+    CHECK(rect->Radii == CornerRadii {.TopLeft = 2, .TopRight = 3, .BottomRight = 5, .BottomLeft = 4});
 
     const web::FloatRoundedRect elliptical({0, 0, 20, 10}, {2, 4}, {3, 3}, {4, 4}, {5, 5});
     CHECK_FALSE(ToCircularRoundedRect(elliptical).has_value());
@@ -57,7 +57,7 @@ namespace krys::boo::tests
       path.AddQuadCurveTo({10, 10}, {1, 10});
       path.AddBezierCurveTo({0, 8}, {0, 4}, {1, 2});
       path.CloseSubpath();
-      const auto converted = ToPath2D(path);
+      const auto converted = ToPath(path);
       CHECK(converted.Verbs().size() == 5u);
       CHECK(converted.Verbs()[2] == PathVerb::QuadTo);
       CHECK(converted.Verbs()[4] == PathVerb::Close);
@@ -70,7 +70,7 @@ namespace krys::boo::tests
       web::Path path;
       path.MoveTo({0, 0});
       path.AddArcTo({10, 0}, {10, 10}, 4);
-      const auto converted = ToPath2D(path);
+      const auto converted = ToPath(path);
       // A line to the first tangent point, then the quarter circle to the second.
       REQUIRE(converted.Verbs()[1] == PathVerb::LineTo);
       CHECK(Near(converted.Points()[1], {6, 0}));
@@ -82,7 +82,7 @@ namespace krys::boo::tests
       web::Path path;
       path.MoveTo({0, 0});
       path.AddArcTo({10, 0}, {20, 0}, 4);
-      const auto converted = ToPath2D(path);
+      const auto converted = ToPath(path);
       REQUIRE(converted.Verbs().size() == 2u);
       CHECK(converted.Points()[1] == Vec2f {10, 0});
     }
@@ -91,14 +91,14 @@ namespace krys::boo::tests
     {
       web::Path clockwise;
       clockwise.AddArc({10, 10}, 5, 0, std::numbers::pi_v<float> / 2, web::RotationDirection::Clockwise);
-      auto converted = ToPath2D(clockwise);
+      auto converted = ToPath(clockwise);
       CHECK(Near(converted.Points().front(), {15, 10}));
       CHECK(Near(converted.Points().back(), {10, 15}));
 
       web::Path anticlockwise;
       anticlockwise.AddArc({10, 10}, 5, 0, std::numbers::pi_v<float> / 2,
                            web::RotationDirection::Counterclockwise);
-      converted = ToPath2D(anticlockwise);
+      converted = ToPath(anticlockwise);
       CHECK(Near(converted.Points().back(), {10, 15}));
       // The long way round passes through the top.
       bool passesTop = false;
@@ -114,7 +114,7 @@ namespace krys::boo::tests
       web::Path path;
       path.AddEllipse({10, 10}, 8, 2, std::numbers::pi_v<float> / 2, 0, 2 * std::numbers::pi_v<float>,
                       web::RotationDirection::Clockwise);
-      const auto converted = ToPath2D(path);
+      const auto converted = ToPath(path);
       // The long axis is now vertical: it starts 8 below the centre.
       CHECK(Near(converted.Points().front(), {10, 18}));
     }
@@ -124,7 +124,7 @@ namespace krys::boo::tests
       web::Path path;
       path.AddRect({0, 0, 10, 10});
       path.AddRoundedRect(web::FloatRoundedRect({20, 0, 10, 10}, {2, 4}, {2, 4}, {2, 4}, {2, 4}));
-      const auto converted = ToPath2D(path);
+      const auto converted = ToPath(path);
       size_t closes = 0;
       for (const auto verb : converted.Verbs())
       {
@@ -143,8 +143,8 @@ namespace krys::boo::tests
     gradient->AddColorStop({0.25f, web::Color::red});
     gradient->AddColorStop({1, web::Color(SRGBA<uint8> {0, 0, 255, 128})});
 
-    const auto converted = ToGradient2D(*gradient, 0.5f);
-    const auto &radial = std::get<RadialGradient2D>(converted.Shape);
+    const auto converted = ToGradient(*gradient, 0.5f);
+    const auto &radial = std::get<RadialGradient>(converted.Shape);
     CHECK(radial.Point0 == Vec2f {1, 2});
     CHECK(radial.Point1 == Vec2f {3, 4});
     CHECK(radial.StartRadius == 5);

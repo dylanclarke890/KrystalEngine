@@ -37,7 +37,7 @@ Krystal.Gfx holds the render hardware interface (the RHI, `krys::gfx`) and Rende
 
 ### Missing
 
-- Elliptical corners: `RoundedRect2D`/`CornerRadii2D` and the analytic rounded hole are circular per corner, so elliptical corners are drawn by the caller as paths.
+- Elliptical corners: `RoundedRect`/`CornerRadii` and the analytic rounded hole are circular per corner, so elliptical corners are drawn by the caller as paths.
 - Blurs read only what is inside the clip and reach at most 256 px; blur edge modes are `None` and `Duplicate` only.
 - Coverage-correct antialiased edges for unbounded operators on draws.
 - Text contrast and gamma adjustment (Skia's) and DirectWrite-like rendering.

@@ -871,10 +871,10 @@ namespace krys
       _renderer->Restore();
     }
 
-    KRYS_NODISCARD static RoundedRect2D Rounded(float x, float y, float width, float height,
-                                                float radius) noexcept
+    KRYS_NODISCARD static RoundedRect Rounded(float x, float y, float width, float height,
+                                              float radius) noexcept
     {
-      return {{x, y, width, height}, CornerRadii2D::Uniform(radius)};
+      return {{x, y, width, height}, CornerRadii::Uniform(radius)};
     }
 
     KRYS_NODISCARD static ExtendedSRGBA<float> Hex(uint32 rgb) noexcept
@@ -915,8 +915,8 @@ namespace krys
     {
       using namespace gfx;
       const float width = static_cast<float>(_width);
-      const Gradient2D header {
-        .Shape = LinearGradient2D {{0.f, 0.f}, {width, 0.f}},
+      const Gradient header {
+        .Shape = LinearGradient {{0.f, 0.f}, {width, 0.f}},
         .Stops = {{.Offset = 0.f, .Colour = Hex(0x4F6DF5)}, {.Offset = 1.f, .Colour = Hex(0xB04FF5)}}};
       _renderer->Save();
       _renderer->SetDropShadow({.Offset = {0.f, 2.f}, .BlurRadius = 10.f, .Colour = Rgb(0x2A2050, 70)});

@@ -49,8 +49,8 @@ namespace krys::gfx::tests
         });
     }
 
-    KRYS_NODISCARD Gradient2D TwoStops(const ColourInterpolationMethod &method,
-                                       const ExtendedSRGBA<float> &from, const ExtendedSRGBA<float> &to)
+    KRYS_NODISCARD Gradient TwoStops(const ColourInterpolationMethod &method,
+                                     const ExtendedSRGBA<float> &from, const ExtendedSRGBA<float> &to)
     {
       return {.Stops = {{.Offset = 0.f, .Colour = from}, {.Offset = 1.f, .Colour = to}},
               .Interpolation = method};
@@ -58,7 +58,7 @@ namespace krys::gfx::tests
 
     /// @brief The largest gap between the flattened stops and Core's interpolation, over many offsets (not
     /// the ones flattening samples).
-    KRYS_NODISCARD float LargestError(const Gradient2D &gradient, const List<detail::FlatGradientStop> &stops)
+    KRYS_NODISCARD float LargestError(const Gradient &gradient, const List<detail::FlatGradientStop> &stops)
     {
       float error = 0.f;
       for (uint32 i = 0u; i <= 999u; ++i)
@@ -76,7 +76,7 @@ namespace krys::gfx::tests
                                                              AlphaPremultiplication::Premultiplied};
   }
 
-  TEST_CASE("Gradient2D: sRGB with premultiplied alpha flattens to its own stops", "[Gfx][Render2D]")
+  TEST_CASE("Gradient: sRGB with premultiplied alpha flattens to its own stops", "[Gfx][Render2D]")
   {
     // Interpolating premultiplied sRGB is already linear there, translucent stops and all.
     const auto gradient = TwoStops(SrgbPremultiplied, {1.f, 0.f, 0.f, 1.f}, {0.f, 0.f, 1.f, 0.25f});
@@ -89,7 +89,7 @@ namespace krys::gfx::tests
     CHECK(LargestError(gradient, stops) < 1e-5f);
   }
 
-  TEST_CASE("Gradient2D: flattens other interpolations within the tolerance", "[Gfx][Render2D]")
+  TEST_CASE("Gradient: flattens other interpolations within the tolerance", "[Gfx][Render2D]")
   {
     using Method = ColourInterpolationMethod;
 
@@ -148,16 +148,16 @@ namespace krys::gfx::tests
     }
   }
 
-  TEST_CASE("Gradient2D: keeps hard stops", "[Gfx][Render2D]")
+  TEST_CASE("Gradient: keeps hard stops", "[Gfx][Render2D]")
   {
     const ExtendedSRGBA<float> red {1.f, 0.f, 0.f, 1.f};
     const ExtendedSRGBA<float> green {0.f, 1.f, 0.f, 1.f};
     const ExtendedSRGBA<float> blue {0.f, 0.f, 1.f, 1.f};
-    const Gradient2D gradient {.Stops = {{.Offset = 0.f, .Colour = red},
-                                         {.Offset = 0.5f, .Colour = red},
-                                         {.Offset = 0.5f, .Colour = green},
-                                         {.Offset = 0.5f, .Colour = blue},
-                                         {.Offset = 1.f, .Colour = blue}}};
+    const Gradient gradient {.Stops = {{.Offset = 0.f, .Colour = red},
+                                       {.Offset = 0.5f, .Colour = red},
+                                       {.Offset = 0.5f, .Colour = green},
+                                       {.Offset = 0.5f, .Colour = blue},
+                                       {.Offset = 1.f, .Colour = blue}}};
     List<detail::FlatGradientStop> stops;
     detail::FlattenGradientStops(gradient, stops);
 
@@ -168,7 +168,7 @@ namespace krys::gfx::tests
     CHECK(Distance(detail::EvaluateFlatStops(stops, 0.75f), {0.f, 0.f, 1.f, 1.f}) < 1e-6f);
   }
 
-  TEST_CASE("Gradient2D: sorts and clamps stops, and pads past the ends", "[Gfx][Render2D]")
+  TEST_CASE("Gradient: sorts and clamps stops, and pads past the ends", "[Gfx][Render2D]")
   {
     const ExtendedSRGBA<float> red {1.f, 0.f, 0.f, 1.f};
     const ExtendedSRGBA<float> blue {0.f, 0.f, 1.f, 1.f};
@@ -203,10 +203,10 @@ namespace krys::gfx::tests
     CHECK(stops.empty());
   }
 
-  TEST_CASE("Gradient2D: keeps to the stop limit", "[Gfx][Render2D]")
+  TEST_CASE("Gradient: keeps to the stop limit", "[Gfx][Render2D]")
   {
     // More stops than fit are sampled evenly.
-    Gradient2D many {};
+    Gradient many {};
     for (uint32 i = 0u; i < 300u; ++i)
     {
       const float level = static_cast<float>(i % 2u);
@@ -217,7 +217,7 @@ namespace krys::gfx::tests
     CHECK(stops.size() == detail::MaxGradientStops);
 
     // A gradient that would split into too many fits by splitting less.
-    Gradient2D hues {
+    Gradient hues {
       .Interpolation = {.ColourSpace = ColourInterpolationMethod::HSL {HueInterpolationMethod::Longer},
                         .AlphaPremultiplication = AlphaPremultiplication::Premultiplied}};
     for (uint32 i = 0u; i < 40u; ++i)
@@ -229,7 +229,7 @@ namespace krys::gfx::tests
     CHECK(stops.size() <= detail::MaxGradientStops);
   }
 
-  TEST_CASE("Gradient2D: averages flattened stops", "[Gfx][Render2D]")
+  TEST_CASE("Gradient: averages flattened stops", "[Gfx][Render2D]")
   {
     List<detail::FlatGradientStop> stops {{.Offset = 0.5f, .Colour = {1.f, 0.f, 0.f, 1.f}},
                                           {.Offset = 1.f, .Colour = {0.f, 0.f, 1.f, 1.f}}};
