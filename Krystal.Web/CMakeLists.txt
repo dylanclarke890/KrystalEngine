@@ -44,10 +44,6 @@ target_link_libraries(Krystal.Web PUBLIC Krystal.Text)
 # Image decoders and encoders
 target_link_libraries(Krystal.Web PUBLIC Krystal.Image)
 
-# Third-party - FreeType (metrics and glyphs)
-find_package(Freetype REQUIRED)
-target_link_libraries(Krystal.Web PRIVATE Freetype::Freetype)
-
 # Third-party - HarfBuzz (shaping)
 find_package(harfbuzz CONFIG REQUIRED)
 target_link_libraries(Krystal.Web PRIVATE harfbuzz::harfbuzz)

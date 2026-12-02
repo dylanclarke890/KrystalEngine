@@ -13,8 +13,6 @@ namespace krys::text
 {
   namespace
   {
-    /// @brief How far synthetic oblique slants glyphs: x moves by this much of y.
-
     KRYS_NODISCARD FT_Fixed ToFixed(float value) noexcept
     {
       return static_cast<FT_Fixed>(std::lround(static_cast<double>(value) * 65'536.0));
@@ -26,22 +24,6 @@ namespace krys::text
       FT_Outline_Embolden(&outline,
                           static_cast<FT_Pos>(static_cast<float>(emSize) * SyntheticStyle::BoldStrength));
     }
-
-    /// @brief Builds a `Path` from a FreeType outline in font units, scaled to pixels and slanted.
-    struct OutlineBuilder
-    {
-      Path Path {};
-      float Scale {1.f};
-      float Slant {0.f};
-      bool Open {false};
-
-      KRYS_NODISCARD Vec2f Map(const FT_Vector &point) const noexcept
-      {
-        const float x = static_cast<float>(point.x);
-        const float y = static_cast<float>(point.y);
-        return {(x + Slant * y) * Scale, -y * Scale};
-      }
-    };
 
     /// @brief Selects @p options's palette on the shared @p face, for its colour glyphs.
     void SelectPalette(FT_Face face, const FontFaceOptions &options) noexcept
@@ -227,64 +209,6 @@ namespace krys::text
 
   Path FontFace::GlyphPath(uint32 glyph, float size) const noexcept
   {
-    FT_Face face = _face->Face();
-    if (!(size > 0.f) || !std::isfinite(size)
-        || FT_Load_Glyph(face, glyph, FT_LOAD_NO_SCALE | FT_LOAD_NO_HINTING | FT_LOAD_NO_BITMAP)
-        || face->glyph->format != FT_GLYPH_FORMAT_OUTLINE)
-    {
-      return {};
-    }
-
-    FT_Outline &outline = face->glyph->outline;
-    if (_options.Synthetic.Bold)
-    {
-      // In font units, the em is the units per em.
-      Embolden(outline, static_cast<FT_Pos>(face->units_per_EM));
-    }
-
-    OutlineBuilder builder {.Path = {},
-                            .Scale = size / static_cast<float>(face->units_per_EM),
-                            .Slant = _options.Synthetic.Oblique ? SyntheticStyle::ObliqueSlant : 0.f,
-                            .Open = false};
-    FT_Outline_Funcs functions {};
-    functions.move_to = [](const FT_Vector *to, void *user)
-    {
-      auto &b = *static_cast<OutlineBuilder *>(user);
-      if (b.Open)
-      {
-        b.Path.Close();
-      }
-      b.Path.MoveTo(b.Map(*to));
-      b.Open = true;
-      return 0;
-    };
-    functions.line_to = [](const FT_Vector *to, void *user)
-    {
-      auto &b = *static_cast<OutlineBuilder *>(user);
-      b.Path.LineTo(b.Map(*to));
-      return 0;
-    };
-    functions.conic_to = [](const FT_Vector *control, const FT_Vector *to, void *user)
-    {
-      auto &b = *static_cast<OutlineBuilder *>(user);
-      b.Path.QuadTo(b.Map(*control), b.Map(*to));
-      return 0;
-    };
-    functions.cubic_to =
-      [](const FT_Vector *control1, const FT_Vector *control2, const FT_Vector *to, void *user)
-    {
-      auto &b = *static_cast<OutlineBuilder *>(user);
-      b.Path.CubicTo(b.Map(*control1), b.Map(*control2), b.Map(*to));
-      return 0;
-    };
-    if (FT_Outline_Decompose(&outline, &functions, &builder))
-    {
-      return {};
-    }
-    if (builder.Open)
-    {
-      builder.Path.Close();
-    }
-    return krys::move(builder.Path);
+    return _face->GlyphOutline(glyph, size, _options.Synthetic);
   }
 }

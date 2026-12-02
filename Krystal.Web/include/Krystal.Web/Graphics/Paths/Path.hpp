@@ -121,6 +121,9 @@ namespace krys::web
     /// curves.
     KRYS_NODISCARD krys::Path PaintPath() const noexcept;
 
+    /// @brief A path of @p path's lines and curves.
+    KRYS_NODISCARD static Path FromPaintPath(const krys::Path &path) noexcept;
+
     /// @brief Whether @p point is inside the path stroked as @p strokeStyleApplier sets up a graphics
     /// context, as Krystal.Paint's stroker strokes it.
     KRYS_NODISCARD bool

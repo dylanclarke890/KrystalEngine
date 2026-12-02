@@ -423,6 +423,41 @@ namespace krys::web
     return builder.Take();
   }
 
+  Path Path::FromPaintPath(const krys::Path &path) noexcept
+  {
+    Path result;
+    const auto points = path.Points();
+    size_t index = 0u;
+    auto next = [&]
+    {
+      const auto point = points[index++];
+      return PointF(point.x, point.y);
+    };
+    for (const auto verb : path.Verbs())
+    {
+      switch (verb)
+      {
+        case PathVerb::MoveTo: result.MoveTo(next()); break;
+        case PathVerb::LineTo: result.AddLineTo(next()); break;
+        case PathVerb::QuadTo:
+        {
+          const auto control = next();
+          result.AddQuadCurveTo(control, next());
+          break;
+        }
+        case PathVerb::CubicTo:
+        {
+          const auto control1 = next();
+          const auto control2 = next();
+          result.AddBezierCurveTo(control1, control2, next());
+          break;
+        }
+        case PathVerb::Close: result.CloseSubpath(); break;
+      }
+    }
+    return result;
+  }
+
   void Path::ApplyElements(const PathElementApplier &applier) const noexcept
   {
     if (IsEmpty())

@@ -106,6 +106,11 @@ namespace krys::web
       return _size;
     }
 
+    KRYS_NODISCARD const text::SyntheticStyle &Synthetic() const noexcept
+    {
+      return _synthetic;
+    }
+
     KRYS_NODISCARD bool SyntheticBold() const noexcept
     {
       return _synthetic.Bold;

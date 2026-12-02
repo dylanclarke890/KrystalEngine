@@ -1,11 +1,14 @@
 ﻿#include "Krystal.Text/FreeTypeFace.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Paint/Path.hpp"
 #include <algorithm>
 #include <cmath>
 #include <ft2build.h>
 #include FT_FREETYPE_H
 #include FT_MULTIPLE_MASTERS_H
+#include FT_ADVANCES_H
+#include FT_OUTLINE_H
 #include FT_TRUETYPE_TABLES_H
 
 namespace krys::text
@@ -259,5 +262,146 @@ namespace krys::text
       return null;
     }
     return table;
+  }
+
+  namespace
+  {
+    /// @brief Builds a `Path` from a FreeType outline in font units, scaled to pixels and slanted.
+    struct OutlineBuilder
+    {
+      Path Path {};
+      float Scale {1.f};
+      float Slant {0.f};
+      bool Open {false};
+
+      KRYS_NODISCARD Vec2f Map(const FT_Vector &point) const noexcept
+      {
+        const float x = static_cast<float>(point.x);
+        const float y = static_cast<float>(point.y);
+        return {(x + Slant * y) * Scale, -y * Scale};
+      }
+    };
+  }
+
+  FaceMetrics FreeTypeFace::Metrics() const noexcept
+  {
+    FT_Face face = _face;
+    FaceMetrics metrics {.Ascent = static_cast<float>(face->ascender),
+                         .Descent = -static_cast<float>(face->descender),
+                         .LineGap = static_cast<float>(face->height - face->ascender + face->descender),
+                         .UnderlinePosition = static_cast<float>(face->underline_position),
+                         .UnderlineThickness = static_cast<float>(face->underline_thickness)};
+
+    // The OS/2 table's typographic metrics when its USE_TYPO_METRICS flag says to use them.
+    if (auto *os2 = static_cast<TT_OS2 *>(FT_Get_Sfnt_Table(face, FT_SFNT_OS2));
+        os2 && os2->version != 0xFFFF)
+    {
+      constexpr FT_UShort useTypoMetrics = 1 << 7;
+      if (os2->fsSelection & useTypoMetrics)
+      {
+        metrics.Ascent = static_cast<float>(os2->sTypoAscender);
+        metrics.Descent = -static_cast<float>(os2->sTypoDescender);
+        metrics.LineGap = static_cast<float>(os2->sTypoLineGap);
+      }
+      metrics.CapHeight = static_cast<float>(os2->sCapHeight);
+      metrics.XHeight = static_cast<float>(os2->sxHeight);
+    }
+    return metrics;
+  }
+
+  Maybe<RectF> FreeTypeFace::GlyphBounds(uint32 glyph, GlyphOrientation orientation) const noexcept
+  {
+    FT_Int32 flags = FT_LOAD_NO_SCALE | FT_LOAD_NO_HINTING | FT_LOAD_NO_BITMAP;
+    if (orientation == GlyphOrientation::Vertical)
+    {
+      flags |= FT_LOAD_VERTICAL_LAYOUT;
+    }
+    if (FT_Load_Glyph(_face, glyph, flags))
+    {
+      return null;
+    }
+    const auto &metrics = _face->glyph->metrics;
+    return RectF(static_cast<float>(metrics.horiBearingX), static_cast<float>(metrics.horiBearingY),
+                 static_cast<float>(metrics.width), static_cast<float>(metrics.height));
+  }
+
+  Maybe<float> FreeTypeFace::GlyphAdvance(uint32 glyph, GlyphOrientation orientation) const noexcept
+  {
+    FT_Int32 flags = FT_LOAD_NO_SCALE;
+    if (orientation == GlyphOrientation::Vertical)
+    {
+      flags |= FT_LOAD_VERTICAL_LAYOUT;
+    }
+    FT_Fixed advance = 0;
+    if (FT_Get_Advance(_face, glyph, flags, &advance))
+    {
+      return null;
+    }
+    return static_cast<float>(advance);
+  }
+
+  Path FreeTypeFace::GlyphOutline(uint32 glyph, float size, const SyntheticStyle &synthetic) const noexcept
+  {
+    FT_Face face = _face;
+    if (!(size > 0.f) || !std::isfinite(size)
+        || FT_Load_Glyph(face, glyph, FT_LOAD_NO_SCALE | FT_LOAD_NO_HINTING | FT_LOAD_NO_BITMAP)
+        || face->glyph->format != FT_GLYPH_FORMAT_OUTLINE)
+    {
+      return {};
+    }
+
+    FT_Outline &outline = face->glyph->outline;
+    if (synthetic.Bold)
+    {
+      // In font units, the em is the units per em.
+      const auto strength =
+        static_cast<FT_Pos>(static_cast<float>(face->units_per_EM) * SyntheticStyle::BoldStrength);
+      FT_Outline_Embolden(&outline, strength);
+    }
+
+    OutlineBuilder builder {.Path = {},
+                            .Scale = size / static_cast<float>(face->units_per_EM),
+                            .Slant = synthetic.Oblique ? SyntheticStyle::ObliqueSlant : 0.f,
+                            .Open = false};
+    FT_Outline_Funcs functions {};
+    functions.move_to = [](const FT_Vector *to, void *user)
+    {
+      auto &b = *static_cast<OutlineBuilder *>(user);
+      if (b.Open)
+      {
+        b.Path.Close();
+      }
+      b.Path.MoveTo(b.Map(*to));
+      b.Open = true;
+      return 0;
+    };
+    functions.line_to = [](const FT_Vector *to, void *user)
+    {
+      auto &b = *static_cast<OutlineBuilder *>(user);
+      b.Path.LineTo(b.Map(*to));
+      return 0;
+    };
+    functions.conic_to = [](const FT_Vector *control, const FT_Vector *to, void *user)
+    {
+      auto &b = *static_cast<OutlineBuilder *>(user);
+      b.Path.QuadTo(b.Map(*control), b.Map(*to));
+      return 0;
+    };
+    functions.cubic_to =
+      [](const FT_Vector *control1, const FT_Vector *control2, const FT_Vector *to, void *user)
+    {
+      auto &b = *static_cast<OutlineBuilder *>(user);
+      b.Path.CubicTo(b.Map(*control1), b.Map(*control2), b.Map(*to));
+      return 0;
+    };
+    if (FT_Outline_Decompose(&outline, &functions, &builder))
+    {
+      return {};
+    }
+    if (builder.Open)
+    {
+      builder.Path.Close();
+    }
+    return krys::move(builder.Path);
   }
 }

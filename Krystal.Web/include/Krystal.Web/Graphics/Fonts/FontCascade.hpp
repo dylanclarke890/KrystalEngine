@@ -427,11 +427,6 @@ namespace krys::web
       _useBackslashAsYenSymbol = ComputeUseBackslashAsYenSymbol();
     }
 
-    KRYS_NODISCARD constexpr static float SyntheticObliqueAngle() noexcept
-    {
-      return 14;
-    }
-
     KRYS_NODISCARD static bool IsInvisibleReplacementObjectCharacter(char32 character) noexcept
     {
       if (character != text::ObjectReplacementCharacter)

@@ -42,23 +42,6 @@ namespace krys::text
     KRYS_NODISCARD bool operator==(const PaletteColour &) const noexcept = default;
   };
 
-  /// @brief Styles a face is drawn in that it doesn't have.
-  struct SyntheticStyle
-  {
-    /// @brief How much a synthetic bold thickens glyphs, as a fraction of the em.
-    constexpr static float BoldStrength = 1.f / 24.f;
-    /// @brief How far a synthetic oblique leans: its rightward shift per unit of height, a quarter (about 14
-    /// degrees), as Chrome's.
-    constexpr static float ObliqueSlant = 0.25f;
-
-    /// @brief Thickens glyphs, for a bold the face doesn't have.
-    bool Bold {false};
-    /// @brief Slants glyphs, for an italic the face doesn't have.
-    bool Oblique {false};
-
-    KRYS_NODISCARD bool operator==(const SyntheticStyle &) const noexcept = default;
-  };
-
   /// @brief The colours a colour font's glyphs are drawn in: one of its palettes (`CPAL`), with entries
   /// replaced.
   struct FacePalette
