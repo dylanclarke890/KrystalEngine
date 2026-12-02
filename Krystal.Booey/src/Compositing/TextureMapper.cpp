@@ -80,7 +80,7 @@ namespace krys::boo
           return LayerFilter::DropShadow(
             {.Offset = {static_cast<float>(shadow.X()) * scale, static_cast<float>(shadow.Y()) * scale},
              .BlurRadius = {blur, blur},
-             .Colour = ToColour(shadow.GetColor())});
+             .Colour = shadow.GetColor().ToColourTypeLossy<SRGBA<uint8>>()});
         }
         default:
           // FIXME: Reference filters; the rest are identities.
@@ -154,7 +154,7 @@ namespace krys::boo
     path.AddRect(targetRect);
     _renderer->Save();
     SetTransform(modelViewMatrix);
-    _renderer->StrokePath(path.PaintPath(), {.Width = width}, gfx::Paint2D(ToColour(color)));
+    _renderer->StrokePath(path.PaintPath(), {.Width = width}, gfx::Paint2D(color));
     _renderer->Restore();
   }
 
@@ -190,7 +190,7 @@ namespace krys::boo
     _renderer->Save();
     SetTransform(modelViewMatrix);
     auto boxColor = color.IsVisible() ? color : Colour(Colour::black);
-    _renderer->FillRect({targetPoint.X(), targetPoint.Y(), width, height}, gfx::Paint2D(ToColour(boxColor)));
+    _renderer->FillRect({targetPoint.X(), targetPoint.Y(), width, height}, gfx::Paint2D(boxColor));
 
     gfx::Paint2D white(SRGBA<uint8> {255, 255, 255, 255});
     float x = targetPoint.X() + Padding;
@@ -290,7 +290,7 @@ namespace krys::boo
 
     _renderer->Save();
     SetTransform(matrix);
-    _renderer->FillRect(rect, gfx::Paint2D(ToColour(color)));
+    _renderer->FillRect(rect, gfx::Paint2D(color));
     _renderer->Restore();
   }
 

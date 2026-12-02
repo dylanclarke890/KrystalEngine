@@ -58,7 +58,6 @@ target_sources(Krystal.Booey.Tests
     tests/Golden.cpp
     tests/GraphicsContextRender2D.cpp
     tests/View.cpp
-    tests/Render2DConversions.cpp
     tests/Repaint.cpp
     tests/SystemClipboard.cpp
     tests/TextureMapperAnimation.cpp

@@ -249,7 +249,7 @@ namespace krys::boo
     const auto centeredPoints = CenterLineAndCutOffCorners(isVertical, cornerWidth, point1, point2);
     PrepareDraw(false);
     _renderer.StrokeLine(ToVec2f(centeredPoints[0]), ToVec2f(centeredPoints[1]), style,
-                         ToColour(StrokeColor(), Alpha()));
+                         gfx::Paint2D(StrokeColor(), Alpha()));
   }
 
   // This method is only used to draw the little circles used in lists.
@@ -292,7 +292,7 @@ namespace krys::boo
   void GraphicsContextRender2D::FillRect(const RectF &boundaries, const Colour &fillColor) noexcept
   {
     PrepareDraw();
-    _renderer.FillRect(boundaries, ToColour(fillColor));
+    _renderer.FillRect(boundaries, gfx::Paint2D(fillColor));
   }
 
   void GraphicsContextRender2D::FillRect(const RectF &boundaries, web::Gradient &gradient,
@@ -306,7 +306,7 @@ namespace krys::boo
   void GraphicsContextRender2D::FillRoundedRectImpl(const RoundedRect &rect, const Colour &color) noexcept
   {
     PrepareDraw();
-    _renderer.FillRoundedRect(rect, ToColour(color));
+    _renderer.FillRoundedRect(rect, gfx::Paint2D(color));
   }
 
   void GraphicsContextRender2D::FillRectWithRoundedHole(const RectF &outerRect,
@@ -320,7 +320,7 @@ namespace krys::boo
 
     auto fill = [&]
     {
-      _renderer.FillRectWithRoundedHole(outerRect, roundedHoleRect, ToColour(color));
+      _renderer.FillRectWithRoundedHole(outerRect, roundedHoleRect, gfx::Paint2D(color));
     };
 
     // With a shadow (an inset one), only the shadow is drawn: the shape is moved out of view and its shadow
@@ -563,7 +563,7 @@ namespace krys::boo
     }
 
     PrepareDraw(false);
-    _renderer.FillPath(CreateErrorUnderlinePath(boundaries), WindRule::NonZero, ToColour(style.Color));
+    _renderer.FillPath(CreateErrorUnderlinePath(boundaries), WindRule::NonZero, gfx::Paint2D(style.Color));
   }
 
   void GraphicsContextRender2D::BeginTransparencyLayer(float opacity) noexcept
@@ -637,7 +637,7 @@ namespace krys::boo
     _renderer.ClipOutPath(path2D, WindRule::NonZero);
     _renderer.StrokePath(
       path2D, {.Width = focusLineWidth * 2, .Cap = krys::LineCap::Round, .Join = krys::LineJoin::Round},
-      ToColour(color.OpaqueColour()));
+      gfx::Paint2D(color.OpaqueColour()));
     _renderer.EndLayer();
   }
 
@@ -694,9 +694,9 @@ namespace krys::boo
     {
       return {.Gradient = ShareRefPtr(gradient),
               .GradientSpace = brush.GradientSpaceTransform(),
-              .GradientOpacity = Alpha()};
+              .Opacity = Alpha()};
     }
-    return {.Colour = ToColour(brush.GetColor(), Alpha())};
+    return {.Colour = brush.GetColor(), .Opacity = Alpha()};
   }
 
   GraphicsContextRender2D::Brush GraphicsContextRender2D::StrokeBrushPaint() const noexcept
@@ -710,9 +710,9 @@ namespace krys::boo
     {
       return {.Gradient = ShareRefPtr(gradient),
               .GradientSpace = brush.GradientSpaceTransform(),
-              .GradientOpacity = Alpha()};
+              .Opacity = Alpha()};
     }
-    return {.Colour = ToColour(brush.GetColor(), Alpha())};
+    return {.Colour = brush.GetColor(), .Opacity = Alpha()};
   }
 
   GraphicsContextRender2D::Brush

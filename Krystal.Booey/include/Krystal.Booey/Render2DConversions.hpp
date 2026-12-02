@@ -21,8 +21,4 @@ namespace krys::boo
   {
     return {point.X(), point.Y()};
   }
-
-  /// @brief A colour as Render2D paints it: 8-bit sRGB with straight alpha, multiplied by @p alpha. Colours
-  /// in other spaces are converted, clamping to sRGB's gamut; an invalid colour is transparent.
-  KRYS_NODISCARD SRGBA<uint8> ToColour(const Colour &color, float alpha = 1.f) noexcept;
 }

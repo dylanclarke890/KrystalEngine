@@ -90,7 +90,6 @@ target_sources(Krystal.Booey
     src/Overlay.cpp
     src/PopupMenuOverlay.cpp
     src/ValidationMessageOverlay.cpp
-    src/Render2DConversions.cpp
     src/SystemClipboard.cpp
     src/View.cpp
     src/ViewAccessibility.cpp

@@ -11,6 +11,11 @@
 #include "Krystal.Paint/InterpolationQuality.hpp"
 #include "Krystal.Paint/PatternTiling.hpp"
 
+namespace krys
+{
+  class Colour;
+}
+
 namespace krys::gfx
 {
   /// @brief An image repeated over what it paints: the whole texture is one tile.
@@ -43,6 +48,10 @@ namespace krys::gfx
     constexpr Paint2D(SRGBA<uint8> colour) noexcept : _colour(colour)
     {
     }
+
+    /// @brief A solid colour, converted to 8-bit sRGB (clamping to its gamut), its alpha multiplied by @p
+    /// opacity (from 0 to 1). An invalid colour is transparent.
+    explicit Paint2D(const Colour &colour, float opacity = 1.f) noexcept;
 
     /// @brief A gradient, its coordinates mapped into the draw's by `gradientSpace`, its alpha multiplied by
     /// `opacity` (from 0 to 1).

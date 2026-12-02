@@ -90,6 +90,7 @@ target_sources(Krystal.Gfx
     src/Render2D/CoverageBlur.cpp
     src/Render2D/FilterRenderer2D.cpp
     src/Render2D/FontFace2D.cpp
+    src/Render2D/Paint2D.cpp
     src/Render2D/GlyphAtlas.cpp
     src/Render2D/GradientFlattening.cpp
     src/Render2D/MaskAtlas.cpp

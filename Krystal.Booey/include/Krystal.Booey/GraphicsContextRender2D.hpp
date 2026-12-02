@@ -169,11 +169,11 @@ namespace krys::boo
     /// @brief A fill or stroke's paint, keeping the gradient it refers to alive.
     struct Brush
     {
-      SRGBA<uint8> Colour {};
+      krys::Colour Colour;
       RefPtr<web::Gradient> Gradient;
       AffineTransform GradientSpace {};
-      /// @brief The context's alpha, which multiplies the gradient's.
-      float GradientOpacity {1.f};
+      /// @brief The context's alpha, which multiplies the colour's or the gradient's.
+      float Opacity {1.f};
       Maybe<gfx::ImagePattern2D> Pattern;
 
       KRYS_NODISCARD gfx::Paint2D Paint() const noexcept
@@ -182,8 +182,8 @@ namespace krys::boo
         {
           return gfx::Paint2D(*Pattern);
         }
-        return Gradient ? gfx::Paint2D(Gradient->Get(), GradientSpace, GradientOpacity)
-                        : gfx::Paint2D(Colour);
+        return Gradient ? gfx::Paint2D(Gradient->Get(), GradientSpace, Opacity)
+                        : gfx::Paint2D(Colour, Opacity);
       }
     };
 
