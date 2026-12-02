@@ -457,14 +457,14 @@ namespace krys::boo
                      {
                        context.SetTextDrawingMode(web::TextDrawingMode::Fill);
 
-                       RectI sourceRect(targetRect);
-                       sourceRect.SetLocation(offset);
+                       // In unrounded layer coordinates, so a tile's pixels are painted whole and line up
+                       // with its neighbours' at any scale.
+                       RectF sourceRect(PointF(offset), SizeF(targetRect.Size()));
                        sourceRect.Scale(1 / scale);
                        context.ApplyDeviceScaleFactor(scale);
-                       context.Translate(static_cast<float>(-sourceRect.X()),
-                                         static_cast<float>(-sourceRect.Y()));
+                       context.Translate(-sourceRect.X(), -sourceRect.Y());
 
-                       sourceLayer.PaintGraphicsLayerContents(context, RectF(sourceRect));
+                       sourceLayer.PaintGraphicsLayerContents(context, sourceRect);
                      });
   }
 
