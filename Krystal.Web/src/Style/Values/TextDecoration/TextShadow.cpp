@@ -29,7 +29,7 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/TextShadowPropertyValue.hpp"
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
+#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Borders/ShadowInterpolation.hpp"
@@ -128,7 +128,7 @@ namespace krys::web::style
     static const TextShadow &ShadowForInterpolation(const TextShadow &)
     {
       static NeverDestroyed<const TextShadow> defaultShadowData {TextShadow {
-        .Color = {web::Color::transparentBlack},
+        .Color = {Colour::transparentBlack},
         .Location = {{0}, {0}},
         .Blur = {0},
       }};

@@ -30,14 +30,18 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Geometry/GeometryForward.hpp"
+#include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
+namespace krys
+{
+  class Colour;
+  class RoundedRect;
+}
+
 namespace krys::web
 {
-  class Color;
-  class FloatRoundedRect;
   class GraphicsContext;
   class Path;
   class RenderStyle;
@@ -106,10 +110,9 @@ namespace krys::web
 
     KRYS_NODISCARD LayoutRoundedRect DeprecatedInnerRoundedRect() const noexcept;
 
-    KRYS_NODISCARD FloatRoundedRect DeprecatedPixelSnappedRoundedRect(float deviceScaleFactor) const noexcept;
+    KRYS_NODISCARD RoundedRect DeprecatedPixelSnappedRoundedRect(float deviceScaleFactor) const noexcept;
 
-    KRYS_NODISCARD FloatRoundedRect
-      DeprecatedPixelSnappedInnerRoundedRect(float deviceScaleFactor) const noexcept;
+    KRYS_NODISCARD RoundedRect DeprecatedPixelSnappedInnerRoundedRect(float deviceScaleFactor) const noexcept;
 
     /// @brief Whether @p rect is entirely inside the shape, without impinging on any of the corners.
     KRYS_NODISCARD bool InnerShapeContains(const LayoutRect &rect) const noexcept;
@@ -175,11 +178,11 @@ namespace krys::web
 
     void ClipOutInnerShape(GraphicsContext &, float deviceScaleFactor) const noexcept;
 
-    void FillOuterShape(GraphicsContext &, const Color &, float deviceScaleFactor) const noexcept;
+    void FillOuterShape(GraphicsContext &, const Colour &, float deviceScaleFactor) const noexcept;
 
-    void FillInnerShape(GraphicsContext &, const Color &, float deviceScaleFactor) const noexcept;
+    void FillInnerShape(GraphicsContext &, const Colour &, float deviceScaleFactor) const noexcept;
 
-    void FillRectWithInnerHoleShape(GraphicsContext &, const LayoutRect &outerRect, const Color &,
+    void FillRectWithInnerHoleShape(GraphicsContext &, const LayoutRect &outerRect, const Colour &,
                                     float deviceScaleFactor) const noexcept;
 
   private:

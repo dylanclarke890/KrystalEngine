@@ -124,9 +124,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,10))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore))");
   }
 
@@ -204,10 +204,8 @@ namespace krys::web::tests
   (change-flags [drop-shadow])
   (drop-shadow 
     (offset width=-27 height=3)
-    (radius 4.00)
-    (color #00000080)
-    (shadows-use-legacy-radius 0)
-    (opacity 1.00)))
+    (blur-radius width=4 height=4)
+    (colour #00000080)))
 (clip-out
   (rect at (10,10) size 20x10))
 (fill-rect-with-color
@@ -225,10 +223,8 @@ namespace krys::web::tests
   (change-flags [drop-shadow])
   (drop-shadow 
     (offset width=-27 height=0)
-    (radius 0.00)
-    (color #0000FF)
-    (shadows-use-legacy-radius 0)
-    (opacity 1.00)))
+    (blur-radius width=0 height=0)
+    (colour #0000FF)))
 (clip-out-rounded-rect
   (rect at (10,10) size 20x10
     (top-left width=4 height=4)
@@ -270,10 +266,8 @@ namespace krys::web::tests
   (change-flags [drop-shadow])
   (drop-shadow 
     (offset width=-47 height=2)
-    (radius 4.00)
-    (color #000000)
-    (shadows-use-legacy-radius 0)
-    (opacity 1.00)))
+    (blur-radius width=4 height=4)
+    (colour #000000)))
 (fill-rect-with-rounded-hole
   (rect at (2,2) size 34x24)
   (rounded-hole-rect at (10,10) size 20x10
@@ -404,7 +398,7 @@ namespace krys::web::tests
                           u8"transparent;background:green border-area}</style><div></div>");
     auto mask = dotted.find(u8"(begin-transparency-layer");
     REQUIRE(mask != utf8_string::npos);
-    auto border = dotted.find(u8"(stroke-style dotted-stroke)", mask);
+    auto border = dotted.find(u8"(line-style dotted)", mask);
     auto sourceIn = dotted.find(u8"(composite-operation source-in)", mask);
     CHECK(border < sourceIn);
     CHECK(sourceIn < dotted.find(u8"(color #008000)", mask));

@@ -31,7 +31,7 @@
 
 namespace krys::web
 {
-  using SVGColorAnimator = SVGPrimitivePropertyAnimator<Color, SVGAnimationColorFunction>;
+  using SVGColorAnimator = SVGPrimitivePropertyAnimator<Colour, SVGAnimationColorFunction>;
   using SVGNumberAnimator = SVGPrimitivePropertyAnimator<float, SVGAnimationNumberFunction>;
   using SVGStringAnimator = SVGPrimitivePropertyAnimator<DOMString, SVGAnimationStringFunction>;
 }

@@ -26,8 +26,8 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Maths/Extras.hpp"
 
 namespace krys::web::style
 {

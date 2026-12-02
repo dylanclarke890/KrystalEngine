@@ -32,7 +32,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"

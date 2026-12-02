@@ -22,10 +22,10 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/InlineTextBoxStyle.hpp"
@@ -57,7 +57,7 @@ namespace krys::web
     {
       struct DecorationStyleAndColor
       {
-        Color DecorationColor;
+        Colour DecorationColor;
         TextDecorationStyle DecorationStyle {TextDecorationStyle::Solid};
       };
 
@@ -104,8 +104,8 @@ namespace krys::web
                                     const Styles &decorationStyle) noexcept;
 
     /// @brief The colour decorations are painted in with @p style.
-    KRYS_NODISCARD static Color DecorationColor(const RenderStyle &style,
-                                                EnumSet<PaintBehavior> paintBehavior = {}) noexcept;
+    KRYS_NODISCARD static Colour DecorationColor(const RenderStyle &style,
+                                                 EnumSet<PaintBehavior> paintBehavior = {}) noexcept;
 
     /// @brief The colour and style of each of @p requestedDecorations as they apply to @p renderer: from it
     /// and the ancestors they propagate from.
@@ -124,6 +124,6 @@ namespace krys::web
 
   private:
     void PaintLineThrough(const ForegroundDecorationGeometry &foregroundDecorationGeometry,
-                          const Color &color, const Styles &decorationStyle) noexcept;
+                          const Colour &color, const Styles &decorationStyle) noexcept;
   };
 }

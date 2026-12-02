@@ -3,6 +3,8 @@
 target_link_libraries(Krystal.Text
   PUBLIC
     Krystal.Core
+    Krystal.Maths
+    Krystal.Paint
 )
 
 set_target_properties(Krystal.Text
@@ -46,6 +48,8 @@ target_sources(Krystal.Text
       include/Krystal.Text/CaseMapping.hpp
       include/Krystal.Text/CharacterProperties.hpp
       include/Krystal.Text/EncodingRegistry.hpp
+      include/Krystal.Text/FontFace.hpp
+      include/Krystal.Text/FontFaceCache.hpp
       include/Krystal.Text/Encodings/All.hpp
       include/Krystal.Text/Encodings/ASCII.hpp
       include/Krystal.Text/Encodings/Atari.hpp
@@ -84,6 +88,8 @@ target_sources(Krystal.Text
     src/Bidi.cpp
     src/CaseMapping.cpp
     src/CharacterProperties.cpp
+    src/FontFace.cpp
+    src/FontFaceCache.cpp
     src/FreeTypeFace.cpp
     src/HarfBuzz.cpp
     src/Hyphenation.cpp

@@ -22,34 +22,43 @@
 
 #pragma once
 
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Paint/LayerFilter.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffectApplier.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffectGeometry.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunction.hpp"
-#include "Krystal.Web/Graphics/GraphicsStyle.hpp"
+
+namespace krys
+{
+  struct FilterInput;
+  struct FilterNode;
+}
 
 namespace krys::web
 {
   class Filter;
+  class FilterGraphBuilder;
 
   /// @brief One filter primitive.
   class FilterEffect : public FilterFunction
   {
+    friend class FilterGraphBuilder;
+
   protected:
-    DestinationColorSpace _operatingColorSpace {DestinationColorSpace::SRGB()};
+    DestinationColourSpace _operatingColorSpace {DestinationColourSpace::SRGB};
 
   public:
     KRYS_NODISCARD virtual bool operator==(const FilterEffect &other) const noexcept;
 
-    KRYS_NODISCARD const DestinationColorSpace &OperatingColorSpace() const noexcept
+    KRYS_NODISCARD DestinationColourSpace OperatingColorSpace() const noexcept
     {
       return _operatingColorSpace;
     }
 
-    virtual void SetOperatingColorSpace(const DestinationColorSpace &colorSpace) noexcept
+    virtual void SetOperatingColorSpace(DestinationColourSpace colorSpace) noexcept
     {
       _operatingColorSpace = colorSpace;
     }
@@ -79,7 +88,7 @@ namespace krys::web
 
   protected:
     explicit FilterEffect(Type type,
-                          const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+                          DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     template <typename FilterEffectType>
     KRYS_NODISCARD static bool AreEqual(const FilterEffectType &a, const FilterEffect &b) noexcept
@@ -111,7 +120,7 @@ namespace krys::web
       return true;
     }
 
-    KRYS_NODISCARD virtual const DestinationColorSpace &
+    KRYS_NODISCARD virtual DestinationColourSpace
       ResultColorSpace(Span<const Ref<FilterImage>>) const noexcept
     {
       return _operatingColorSpace;
@@ -123,11 +132,20 @@ namespace krys::web
     KRYS_NODISCARD UniquePtr<FilterEffectApplier> CreateApplier(const Filter &filter,
                                                                 const FilterResults &results) const noexcept;
 
-    KRYS_NODISCARD virtual Maybe<GraphicsStyle> CreateGraphicsStyle(GraphicsContext &,
-                                                                    const Filter &) const noexcept
+    KRYS_NODISCARD virtual Maybe<LayerFilter> CreateLayerFilter(GraphicsContext &,
+                                                                const Filter &) const noexcept
     {
       return null;
     }
+
+    /// @brief Fills @p node, a copy of @p reads (what reads @p inputs) over @p result's pixels in its colour
+    /// space, to compute the effect in the accelerated backend; nodes it reads first are added through @p
+    /// builder.
+    /// @return Whether the effect can be computed so.
+    KRYS_NODISCARD virtual bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                                Span<const Ref<FilterImage>> inputs,
+                                                Span<const FilterInput> reads, const FilterImage &result,
+                                                FilterNode &node) const noexcept;
 
     KRYS_NODISCARD RefPtr<FilterImage> Apply(const Filter &filter, FilterImage &input,
                                              FilterResults &results) noexcept override;

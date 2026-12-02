@@ -26,12 +26,13 @@
 #include "Krystal.Web/Graphics/Filters/FETurbulence.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 
 namespace krys::web
 {
   Ref<FETurbulence> FETurbulence::Create(TurbulenceType type, float baseFrequencyX, float baseFrequencyY,
                                          int32 numOctaves, float seed, bool stitchTiles,
-                                         const DestinationColorSpace &colorSpace) noexcept
+                                         DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(
       *new FETurbulence(type, baseFrequencyX, baseFrequencyY, numOctaves, seed, stitchTiles, colorSpace));
@@ -39,7 +40,7 @@ namespace krys::web
 
   FETurbulence::FETurbulence(TurbulenceType type, float baseFrequencyX, float baseFrequencyY,
                              int32 numOctaves, float seed, bool stitchTiles,
-                             const DestinationColorSpace &colorSpace) noexcept
+                             DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FETurbulence, colorSpace), _type(type),
         _baseFrequencyX(baseFrequencyX), _baseFrequencyY(baseFrequencyY), _numOctaves(numOctaves),
         _seed(seed), _stitchTiles(stitchTiles)
@@ -147,5 +148,21 @@ namespace krys::web
 
     ts << u8"]\n";
     return ts;
+  }
+
+  bool FETurbulence::BuildFilterNode(FilterGraphBuilder &, const Filter &filter, Span<const Ref<FilterImage>>,
+                                     Span<const FilterInput>, const FilterImage &result,
+                                     FilterNode &node) const noexcept
+  {
+    const auto tileSize = result.PrimitiveSubregion().Size();
+    node.Type = FilterNode::Kind::Turbulence;
+    node.FractalNoise = GetType() == TurbulenceType::FractalNoise;
+    node.BaseFrequency = {BaseFrequencyX(), BaseFrequencyY()};
+    node.Octaves = static_cast<uint32>(std::max(NumOctaves(), 0));
+    node.Seed = static_cast<int32>(Seed());
+    node.StitchTiles = StitchTiles();
+    node.StitchTileSize = {tileSize.Width(), tileSize.Height()};
+    node.Scale = {filter.FilterScale().Width(), filter.FilterScale().Height()};
+    return true;
   }
 }

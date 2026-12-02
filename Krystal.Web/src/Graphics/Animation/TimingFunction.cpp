@@ -24,11 +24,11 @@
  */
 
 #include "Krystal.Web/Graphics/Animation/TimingFunction.hpp"
-#include "Krystal.Core/Maths/SpringSolver.hpp"
-#include "Krystal.Core/Maths/UnitBezier.hpp"
+#include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
-#include "Krystal.Web/Css/Values/NumberFormatting.hpp"
+#include "Krystal.Maths/SpringSolver.hpp"
+#include "Krystal.Maths/UnitBezier.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -54,9 +54,9 @@ namespace krys::web
             }
 
             const auto &point = function.Points()[i];
-            FormatCSSNumber(ts, point.Value);
+            FormatCssNumber(ts, point.Value);
             ts.Append(u8' ');
-            FormatCSSNumber(ts, point.Progress * 100.0);
+            FormatCssNumber(ts, point.Progress * 100.0);
             ts.Append(u8'%');
           }
           ts.Append(u8')');
@@ -66,13 +66,13 @@ namespace krys::web
         {
           const auto &function = Downcast<CubicBezierTimingFunction>(timingFunction);
           ts.Append(u8"cubic-bezier(");
-          FormatCSSNumber(ts, function.X1());
+          FormatCssNumber(ts, function.X1());
           ts.Append(u8", ");
-          FormatCSSNumber(ts, function.Y1());
+          FormatCssNumber(ts, function.Y1());
           ts.Append(u8", ");
-          FormatCSSNumber(ts, function.X2());
+          FormatCssNumber(ts, function.X2());
           ts.Append(u8", ");
-          FormatCSSNumber(ts, function.Y2());
+          FormatCssNumber(ts, function.Y2());
           ts.Append(u8')');
           break;
         }
@@ -80,7 +80,7 @@ namespace krys::web
         {
           const auto &function = Downcast<StepsTimingFunction>(timingFunction);
           ts.Append(u8"steps(");
-          FormatCSSNumber(ts, function.NumberOfSteps());
+          FormatCssNumber(ts, function.NumberOfSteps());
           if (auto stepPosition = function.GetStepPosition())
           {
             ts.Append(u8", ");
@@ -101,13 +101,13 @@ namespace krys::web
         {
           const auto &function = Downcast<SpringTimingFunction>(timingFunction);
           ts.Append(u8"spring(");
-          FormatCSSNumber(ts, function.Mass());
+          FormatCssNumber(ts, function.Mass());
           ts.Append(u8' ');
-          FormatCSSNumber(ts, function.Stiffness());
+          FormatCssNumber(ts, function.Stiffness());
           ts.Append(u8' ');
-          FormatCSSNumber(ts, function.Damping());
+          FormatCssNumber(ts, function.Damping());
           ts.Append(u8' ');
-          FormatCSSNumber(ts, function.InitialVelocity());
+          FormatCssNumber(ts, function.InitialVelocity());
           ts.Append(u8')');
           break;
         }
@@ -192,7 +192,7 @@ namespace krys::web
       {
         StringBuilder result;
         result.Append(u8"steps(");
-        FormatCSSNumber(result, function->NumberOfSteps());
+        FormatCssNumber(result, function->NumberOfSteps());
         result.Append(u8')');
         return krys::move(result).ToString();
       }
@@ -288,7 +288,7 @@ namespace krys::web
           }
 
           const auto &point = function.Points()[i];
-          ts << point.Value << ' ' << FormatCSSNumber(point.Progress * 100.0) << '%';
+          ts << point.Value << ' ' << FormatCssNumber(point.Progress * 100.0) << '%';
         }
         ts << ')';
         break;
@@ -296,8 +296,8 @@ namespace krys::web
       case TimingFunction::Type::CubicBezierFunction:
       {
         const auto &function = Downcast<CubicBezierTimingFunction>(timingFunction);
-        ts << "cubic-bezier(" << FormatCSSNumber(function.X1()) << ", " << FormatCSSNumber(function.Y1())
-           << ", " << FormatCSSNumber(function.X2()) << ", " << FormatCSSNumber(function.Y2()) << ')';
+        ts << "cubic-bezier(" << FormatCssNumber(function.X1()) << ", " << FormatCssNumber(function.Y1())
+           << ", " << FormatCssNumber(function.X2()) << ", " << FormatCssNumber(function.Y2()) << ')';
         break;
       }
       case TimingFunction::Type::StepsFunction:
@@ -323,8 +323,8 @@ namespace krys::web
       case TimingFunction::Type::SpringFunction:
       {
         const auto &function = Downcast<SpringTimingFunction>(timingFunction);
-        ts << "spring(" << FormatCSSNumber(function.Mass()) << ' ' << FormatCSSNumber(function.Stiffness())
-           << ' ' << FormatCSSNumber(function.Damping()) << ' ' << FormatCSSNumber(function.InitialVelocity())
+        ts << "spring(" << FormatCssNumber(function.Mass()) << ' ' << FormatCssNumber(function.Stiffness())
+           << ' ' << FormatCssNumber(function.Damping()) << ' ' << FormatCssNumber(function.InitialVelocity())
            << ')';
         break;
       }

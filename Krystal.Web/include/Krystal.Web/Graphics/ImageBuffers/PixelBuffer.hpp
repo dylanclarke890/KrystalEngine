@@ -27,11 +27,11 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/PixelBufferFormat.hpp"
 
 namespace krys::web

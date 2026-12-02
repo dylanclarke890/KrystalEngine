@@ -3,15 +3,15 @@
 #include "Krystal.Booey/GraphicsContextRender2D.hpp"
 #include "Krystal.Booey/ImageBufferRender2DBackend.hpp"
 #include "Krystal.Booey/TextureImage.hpp"
-#include "Krystal.Core/Colour/ColourTypes.hpp"
-#include "Krystal.Core/Colour/ColourUtilities.hpp"
+#include "Krystal.Colour/ColourTypes.hpp"
+#include "Krystal.Colour/ColourUtilities.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferDisplayListBackend.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 
 namespace krys::boo
 {
-  ImageBufferTextures::ImageBufferTextures(gfx::Device &device, FontFaceCache &fonts) noexcept
+  ImageBufferTextures::ImageBufferTextures(gfx::Device &device, text::FontFaceCache &fonts) noexcept
       : _device(device), _fonts(fonts)
   {
   }
@@ -77,11 +77,11 @@ namespace krys::boo
     // A luminance mask's drawing goes through a layer that turns its luminance into alpha.
     if (backend->IsLuminanceMask())
     {
-      renderer->BeginLayer(1.f, BlendMode::Normal,
-                           gfx::LayerFilter2D::LuminanceToAlpha(
-                             backend->LuminanceMaskColorSpace() == web::DestinationColorSpace::LinearSRGB()
-                               ? gfx::FilterColourSpace2D::LinearSRGB
-                               : gfx::FilterColourSpace2D::SRGB));
+      renderer->BeginLayer(
+        1.f, BlendMode::Normal,
+        LayerFilter::LuminanceToAlpha(backend->LuminanceMaskColorSpace() == DestinationColourSpace::LinearSRGB
+                                        ? FilterColourSpace::LinearSRGB
+                                        : FilterColourSpace::SRGB));
     }
     {
       GraphicsContextRender2D context(

@@ -22,16 +22,17 @@
 #include "Krystal.Web/Graphics/Filters/FETile.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
 
 namespace krys::web
 {
-  Ref<FETile> FETile::Create(const DestinationColorSpace &colorSpace) noexcept
+  Ref<FETile> FETile::Create(DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new FETile(colorSpace));
   }
 
-  FETile::FETile(const DestinationColorSpace &colorSpace) noexcept
+  FETile::FETile(DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FETile, colorSpace)
   {
   }
@@ -54,5 +55,20 @@ namespace krys::web
     FilterEffect::ExternalRepresentation(ts, representation);
     ts << u8"]\n";
     return ts;
+  }
+
+  bool FETile::BuildFilterNode(FilterGraphBuilder &, const Filter &filter,
+                               Span<const Ref<FilterImage>> inputs, Span<const FilterInput>,
+                               const FilterImage &, FilterNode &node) const noexcept
+  {
+    if (inputs.empty())
+    {
+      return false;
+    }
+    auto tileRect = inputs[0]->MaxEffectRect(filter);
+    tileRect.Scale(filter.FilterScale());
+    node.Type = FilterNode::Kind::Tile;
+    node.TileRect = FilterGraphBuilder::Region(EnclosingRectI(tileRect));
+    return true;
   }
 }

@@ -22,10 +22,10 @@
 #include "Krystal.Booey/Compositing/TextureMapperBackingStore.hpp"
 #include "Krystal.Booey/Compositing/TextureMapperTile.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 
 namespace krys::web
 {
@@ -65,10 +65,10 @@ namespace krys::boo
     void PaintToTextureMapper(TextureMapper &textureMapper, const RectF &targetRect,
                               const TransformationMatrix &transform, float opacity) noexcept override;
 
-    void DrawBorder(TextureMapper &textureMapper, const web::Color &borderColor, float borderWidth,
+    void DrawBorder(TextureMapper &textureMapper, const Colour &borderColor, float borderWidth,
                     const RectF &targetRect, const TransformationMatrix &transform) noexcept override;
 
-    void DrawRepaintCounter(TextureMapper &textureMapper, int32 repaintCount, const web::Color &borderColor,
+    void DrawRepaintCounter(TextureMapper &textureMapper, int32 repaintCount, const Colour &borderColor,
                             const RectF &targetRect, const TransformationMatrix &transform) noexcept override;
 
     void UpdateContentsScale(float scale) noexcept;

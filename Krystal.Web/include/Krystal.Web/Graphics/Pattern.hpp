@@ -27,8 +27,10 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Paint/PatternTiling.hpp"
 #include "Krystal.Web/Graphics/Images/SourceImage.hpp"
 
 namespace krys
@@ -91,9 +93,33 @@ namespace krys::web
       return _parameters.RepeatY;
     }
 
+    /// @brief How the tile is laid out: the whole tile image is the tile, placed by the pattern space
+    /// transform.
+    KRYS_NODISCARD PatternTiling Tiling() const noexcept;
+
   private:
     Pattern(SourceImage &&, const Parameters &) noexcept;
   };
 
   TextStream &operator<<(TextStream &, const Pattern &) noexcept;
+
+  /// @brief How @ref GraphicsContext::DrawPattern lays out an image's tile.
+  struct DrawnPatternTiling
+  {
+    PatternTiling Tiling;
+    /// @brief The part of the image that's the tile, when it isn't the whole image or there's spacing after
+    /// it: the renderer copies it into an image of its own, its size rounded out to whole pixels, which is
+    /// then the whole tile.
+    Maybe<RectF> TileSource;
+  };
+
+  /// @brief How drawing @p tileRect of an image of @p imageSize as a pattern over @p destRect lays it out:
+  /// the tile placed at @p phase, moved by its place in the image under @p patternTransform's scale, with
+  /// @p spacing (in the destination's units) after each tile. A tile that's the whole image repeats only
+  /// along an axis the destination reaches past it on, so one scaled to fit exactly doesn't filter in the
+  /// texels at its other end.
+  KRYS_NODISCARD DrawnPatternTiling TilingForDrawnPattern(const SizeF &imageSize, const RectF &destRect,
+                                                          const RectF &tileRect,
+                                                          const AffineTransform &patternTransform,
+                                                          const PointF &phase, const SizeF &spacing) noexcept;
 }

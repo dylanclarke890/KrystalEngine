@@ -27,8 +27,8 @@
 
 #include "Krystal.Web/Graphics/Transforms/LayoutTransforms.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
-#include "Krystal.Core/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include <algorithm>

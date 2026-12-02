@@ -35,10 +35,10 @@ namespace krys::web
   public:
     ButtonControlAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
 
-    void Draw(GraphicsContext &, const FloatRoundedRect &borderRect, float deviceScaleFactor,
+    void Draw(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
               const ControlStyle &) noexcept override;
 
-    static void DrawButton(GraphicsContext &, const FloatRoundedRect &borderRect, float deviceScaleFactor,
+    static void DrawButton(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
                            const ControlStyle &) noexcept;
   };
 }

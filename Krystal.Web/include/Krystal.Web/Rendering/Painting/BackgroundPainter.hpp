@@ -30,9 +30,13 @@
 #include "Krystal.Web/Style/Values/Backgrounds/BackgroundLayers.hpp"
 #include "Krystal.Web/Style/Values/Borders/Shadow.hpp"
 
+namespace krys
+{
+  class RoundedRect;
+}
+
 namespace krys::web
 {
-  class FloatRoundedRect;
   class GraphicsContext;
   struct PaintInfo;
   class RenderView;
@@ -106,20 +110,20 @@ namespace krys::web
 
     void PaintBackground(const LayoutRect &, BleedAvoidance) const noexcept;
 
-    void PaintFillLayers(const Color &, const style::BackgroundLayers &, const LayoutRect &, BleedAvoidance,
+    void PaintFillLayers(const Colour &, const style::BackgroundLayers &, const LayoutRect &, BleedAvoidance,
                          CompositeOperator, RenderElement *backgroundObject = nullptr) const noexcept;
 
-    void PaintFillLayer(const Color &, const FillLayerToPaint<style::BackgroundLayer> &, const LayoutRect &,
+    void PaintFillLayer(const Colour &, const FillLayerToPaint<style::BackgroundLayer> &, const LayoutRect &,
                         BleedAvoidance, const inline_iterator::InlineBoxIterator &,
                         const LayoutRect &backgroundImageStrip = {},
                         CompositeOperator = CompositeOperator::SourceOver,
                         RenderElement *backgroundObject = nullptr,
                         BaseBackgroundColorUsage = BaseBackgroundColorUse) const noexcept;
 
-    void PaintFillLayers(const Color &, const style::MaskLayers &, const LayoutRect &, BleedAvoidance,
+    void PaintFillLayers(const Colour &, const style::MaskLayers &, const LayoutRect &, BleedAvoidance,
                          CompositeOperator, RenderElement *backgroundObject = nullptr) const noexcept;
 
-    void PaintFillLayer(const Color &, const FillLayerToPaint<style::MaskLayer> &, const LayoutRect &,
+    void PaintFillLayer(const Colour &, const FillLayerToPaint<style::MaskLayer> &, const LayoutRect &,
                         BleedAvoidance, const inline_iterator::InlineBoxIterator &,
                         const LayoutRect &backgroundImageStrip = {},
                         CompositeOperator = CompositeOperator::SourceOver,
@@ -142,7 +146,7 @@ namespace krys::web
                                       const LayoutPoint &paintOffset, const LayoutRect &borderBoxRect,
                                       Maybe<FillBox> overrideOrigin = std::nullopt) noexcept;
 
-    static void ClipRoundedInnerRect(GraphicsContext &, const FloatRoundedRect &clipRect) noexcept;
+    static void ClipRoundedInnerRect(GraphicsContext &, const RoundedRect &clipRect) noexcept;
 
     KRYS_NODISCARD static bool
       BoxShadowShouldBeAppliedToBackground(const RenderBoxModelObject &, const LayoutPoint &paintOffset,
@@ -153,11 +157,11 @@ namespace krys::web
     void PaintRootBoxFillLayers() const noexcept;
 
     template <typename TLayers>
-    void PaintFillLayersImpl(const Color &, const TLayers &, const LayoutRect &, BleedAvoidance,
+    void PaintFillLayersImpl(const Colour &, const TLayers &, const LayoutRect &, BleedAvoidance,
                              CompositeOperator, RenderElement *backgroundObject = nullptr) const noexcept;
 
     template <typename TLayer>
-    void PaintFillLayerImpl(const Color &, const FillLayerToPaint<TLayer> &, const LayoutRect &,
+    void PaintFillLayerImpl(const Colour &, const FillLayerToPaint<TLayer> &, const LayoutRect &,
                             BleedAvoidance, const inline_iterator::InlineBoxIterator &,
                             const LayoutRect &backgroundImageStrip = {},
                             CompositeOperator = CompositeOperator::SourceOver,

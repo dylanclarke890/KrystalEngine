@@ -1525,7 +1525,7 @@ namespace krys::web
   {
     if (auto color = html::Colors::ParseLegacyColorValue(attributeValue))
     {
-      style.SetProperty(property, css::ValuePool::MainThreadPool().CreateColorValue(web::Color(*color)));
+      style.SetProperty(property, css::ValuePool::MainThreadPool().CreateColorValue(Colour(*color)));
     }
   }
 

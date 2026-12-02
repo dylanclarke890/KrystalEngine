@@ -31,9 +31,9 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Geometry/Point3.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Maths/Geometry/Point3.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web

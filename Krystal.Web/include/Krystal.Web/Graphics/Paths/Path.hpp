@@ -29,15 +29,16 @@
 
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/DataRef.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Graphics/Paths/PathElement.hpp"
 #include "Krystal.Web/Graphics/Paths/PathImpl.hpp"
 #include "Krystal.Web/Graphics/Paths/PathSegment.hpp"
-#include "Krystal.Web/Graphics/Paths/WindRule.hpp"
 #include <variant>
 
 namespace krys
 {
   class AffineTransform;
+  class Path;
   class TextStream;
 }
 
@@ -93,7 +94,7 @@ namespace krys::web
 
     void AddRect(const RectF &) noexcept;
 
-    void AddRoundedRect(const FloatRoundedRect &,
+    void AddRoundedRect(const RoundedRect &,
                         PathRoundedRect::Strategy = PathRoundedRect::Strategy::PreferNative) noexcept;
 
     void AddRoundedRect(const RectF &, const SizeF &roundingRadii,
@@ -116,8 +117,15 @@ namespace krys::web
     /// @brief Whether @p point is inside the path, filled with @p rule; curves are flattened into lines.
     KRYS_NODISCARD bool Contains(const PointF &point, WindRule rule = WindRule::NonZero) const noexcept;
 
+    /// @brief The path as Krystal.Paint's, which renderers draw: arcs, ellipses and rounded rects become
+    /// curves.
+    KRYS_NODISCARD krys::Path PaintPath() const noexcept;
+
+    /// @brief A path of @p path's lines and curves.
+    KRYS_NODISCARD static Path FromPaintPath(const krys::Path &path) noexcept;
+
     /// @brief Whether @p point is inside the path stroked as @p strokeStyleApplier sets up a graphics
-    /// context, as the host's @ref PathStrokeStrategy strokes it.
+    /// context, as Krystal.Paint's stroker strokes it.
     KRYS_NODISCARD bool
       StrokeContains(const PointF &point,
                      const Func<void(GraphicsContext &)> &strokeStyleApplier) const noexcept;
@@ -167,7 +175,7 @@ namespace krys::web
     KRYS_NODISCARD RectF BoundingRect() const noexcept;
 
     /// @brief The bounds of the path stroked as @p strokeStyleApplier sets up a graphics context (a solid
-    /// stroke 1 wide without one), as the host's @ref PathStrokeStrategy strokes it.
+    /// stroke 1 wide without one), as Krystal.Paint's stroker strokes it.
     KRYS_NODISCARD RectF
       StrokeBoundingRect(const Func<void(GraphicsContext &)> &strokeStyleApplier = {}) const noexcept;
 

@@ -25,10 +25,10 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Point.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Css/Types/CSSOMString.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 
 namespace krys::web
@@ -396,7 +396,7 @@ namespace krys::web
   {
   public:
     KRYS_NODISCARD static Ref<DropShadowFilterOperation> Create(const PointI &location, int stdDeviation,
-                                                                const Color &color) noexcept
+                                                                const Colour &color) noexcept
     {
       return AdoptRef(*new DropShadowFilterOperation(location, stdDeviation, color));
     }
@@ -406,7 +406,7 @@ namespace krys::web
       return AdoptRef(*new DropShadowFilterOperation(Location(), StdDeviation(), _color));
     }
 
-    const Color &GetColor() const
+    const Colour &GetColor() const
     {
       return _color;
     }
@@ -417,12 +417,12 @@ namespace krys::web
   private:
     KRYS_NODISCARD bool Equals(const FilterOperation &) const noexcept override;
 
-    DropShadowFilterOperation(const PointI &location, int stdDeviation, Color color) noexcept
+    DropShadowFilterOperation(const PointI &location, int stdDeviation, Colour color) noexcept
         : DropShadowFilterOperationBase(Type::DropShadow, location, stdDeviation), _color(krys::move(color))
     {
     }
 
-    Color _color;
+    Colour _color;
   };
 }
 

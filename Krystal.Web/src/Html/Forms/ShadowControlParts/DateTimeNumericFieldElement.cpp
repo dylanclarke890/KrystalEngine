@@ -41,7 +41,7 @@ namespace krys::web::html
 {
   namespace
   {
-    constexpr MonotonicTime::duration TypeAheadTimeout = std::chrono::seconds(1);
+    constexpr MonotonicTime::duration DigitTypeAheadTimeout = std::chrono::seconds(1);
 
     /// @brief @p value in decimal, zero padded to @p width digits.
     KRYS_NODISCARD DOMString PadNumber(int value, size_t width) noexcept
@@ -199,7 +199,7 @@ namespace krys::web::html
     auto timeSinceLastDigitChar = keyboardEvent.TimeStamp() - _lastDigitCharTime;
     _lastDigitCharTime = keyboardEvent.TimeStamp();
 
-    if (timeSinceLastDigitChar > TypeAheadTimeout)
+    if (timeSinceLastDigitChar > DigitTypeAheadTimeout)
     {
       _typeAheadBuffer.clear();
     }

@@ -520,7 +520,7 @@ namespace krys::web::style
   template <>
   struct WindRuleComputation<Shape>
   {
-    KRYS_NODISCARD web::WindRule operator()(const Shape &) noexcept;
+    KRYS_NODISCARD WindRule operator()(const Shape &) noexcept;
   };
 
   template <>

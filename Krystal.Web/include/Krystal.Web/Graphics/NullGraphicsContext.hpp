@@ -117,11 +117,11 @@ namespace krys::web
     {
     }
 
-    void FillRect(const RectF &, const Color &) noexcept final
+    void FillRect(const RectF &, const Colour &) noexcept final
     {
     }
 
-    void FillRoundedRectImpl(const FloatRoundedRect &, const Color &) noexcept final
+    void FillRoundedRectImpl(const RoundedRect &, const Colour &) noexcept final
     {
     }
 
@@ -138,23 +138,7 @@ namespace krys::web
     }
 
     void DrawLinesForText(const PointF &, float, Span<const SegmentF>, bool, bool,
-                          web::StrokeStyle) noexcept final
-    {
-    }
-
-    void SetLineCap(LineCap) noexcept override
-    {
-    }
-
-    void SetLineDash(const DashArray &, float) noexcept override
-    {
-    }
-
-    void SetLineJoin(LineJoin) noexcept override
-    {
-    }
-
-    void SetMiterLimit(float) noexcept override
+                          web::LineStyle) noexcept final
     {
     }
 
@@ -212,7 +196,7 @@ namespace krys::web
     {
     }
 
-    void DrawRaisedEllipse(const RectF &, const Color &, const Color &) noexcept final
+    void DrawRaisedEllipse(const RectF &, const Colour &, const Colour &) noexcept final
     {
     }
 
@@ -229,19 +213,19 @@ namespace krys::web
     {
     }
 
-    void DrawFocusRing(const Path &, float, const Color &) noexcept final
+    void DrawFocusRing(const Path &, float, const Colour &) noexcept final
     {
     }
 
-    void DrawFocusRing(const List<RectF> &, float, float, const Color &) noexcept final
+    void DrawFocusRing(const List<RectF> &, float, float, const Colour &) noexcept final
     {
     }
 
-    void ClipRoundedRect(const FloatRoundedRect &) noexcept final
+    void ClipRoundedRect(const RoundedRect &) noexcept final
     {
     }
 
-    void ClipOutRoundedRect(const FloatRoundedRect &) noexcept final
+    void ClipOutRoundedRect(const RoundedRect &) noexcept final
     {
     }
 
@@ -249,17 +233,17 @@ namespace krys::web
     {
     }
 
-    void FillRect(const RectF &, const Color &, CompositeOperator,
-                  web::BlendMode = BlendMode::Normal) noexcept final
+    void FillRect(const RectF &, const Colour &, CompositeOperator,
+                  krys::BlendMode = BlendMode::Normal) noexcept final
     {
     }
 
-    void FillRoundedRect(const FloatRoundedRect &, const Color &,
-                         web::BlendMode = BlendMode::Normal) noexcept final
+    void FillRoundedRect(const RoundedRect &, const Colour &,
+                         krys::BlendMode = BlendMode::Normal) noexcept final
     {
     }
 
-    void FillRectWithRoundedHole(const RectF &, const FloatRoundedRect &, const Color &) noexcept final
+    void FillRectWithRoundedHole(const RectF &, const RoundedRect &, const Colour &) noexcept final
     {
     }
 

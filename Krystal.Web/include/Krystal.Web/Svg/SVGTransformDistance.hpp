@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Svg/SVGTransformValue.hpp"
 
 namespace krys::web

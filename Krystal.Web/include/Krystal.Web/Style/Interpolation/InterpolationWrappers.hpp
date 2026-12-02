@@ -266,16 +266,15 @@ namespace krys::web::style::interpolation
 
   // MARK: - Color Property Wrappers
 
-  class ColorWrapper final : public WrapperWithGetter<const web::Color &>
+  class ColorWrapper final : public WrapperWithGetter<const Colour &>
   {
   private:
-    void (RenderStyleProperties::*_setter)(web::Color &&) noexcept;
+    void (RenderStyleProperties::*_setter)(Colour &&) noexcept;
 
   public:
-    ColorWrapper(css::PropertyId property,
-                 const web::Color &(RenderStyleProperties::*getter)() const noexcept,
-                 void (RenderStyleProperties::*setter)(web::Color &&) noexcept) noexcept
-        : WrapperWithGetter<const web::Color &>(property, getter), _setter(setter)
+    ColorWrapper(css::PropertyId property, const Colour &(RenderStyleProperties::*getter)() const noexcept,
+                 void (RenderStyleProperties::*setter)(Colour &&) noexcept) noexcept
+        : WrapperWithGetter<const Colour &>(property, getter), _setter(setter)
     {
     }
 

@@ -27,15 +27,15 @@
 #pragma once
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
-#include "Krystal.Core/Geometry/GeometryForward.hpp"
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Maths/Geometry/GeometryForward.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
-#include "Krystal.Web/Graphics/Paths/WindRule.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
@@ -48,12 +48,12 @@
 
 namespace krys
 {
+  class Colour;
   class TransformationMatrix;
 }
 
 namespace krys::web
 {
-  class Color;
   class Element;
   class FontCascade;
   class FontCascadeDescription;

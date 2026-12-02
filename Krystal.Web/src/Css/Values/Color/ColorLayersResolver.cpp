@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Values/Color/ColorLayersResolver.hpp"
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
+#include "Krystal.Colour/ColourBlending.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -157,16 +157,16 @@ namespace krys::web::css
 
     /// @brief @p source, blended with @p mode, composited over @p backdrop.
     /// @see https://drafts.fxtf.org/compositing/#blending
-    KRYS_NODISCARD web::Color BlendColorLayer(BlendMode mode, const web::Color &backdrop,
-                                              const web::Color &source) noexcept
+    KRYS_NODISCARD Colour BlendColorLayer(BlendMode mode, const Colour &backdrop,
+                                          const Colour &source) noexcept
     {
-      auto [bR, bG, bB, ab] = backdrop.ToColorTypeLossy<SRGBA<float>>().Resolved();
-      auto [sR, sG, sB, as] = source.ToColorTypeLossy<SRGBA<float>>().Resolved();
+      auto [bR, bG, bB, ab] = backdrop.ToColourTypeLossy<SRGBA<float>>().Resolved();
+      auto [sR, sG, sB, as] = source.ToColourTypeLossy<SRGBA<float>>().Resolved();
 
       float ao = as + ab * (1.0f - as);
       if (ao <= 0.0f)
       {
-        return web::Color(SRGBA<float> {0.0f, 0.0f, 0.0f, 0.0f});
+        return Colour(SRGBA<float> {0.0f, 0.0f, 0.0f, 0.0f});
       }
 
       // Cs = (1 - ab) x Cs + ab x B(Cb, Cs), then Co = as x Cs + ab x Cb x (1 - as).
@@ -175,16 +175,16 @@ namespace krys::web::css
       {
         return (as * ((1.0f - ab) * cs + ab * b) + ab * cb * (1.0f - as)) / ao;
       };
-      return web::Color(SRGBA<float> {composite(bR, sR, blended.R), composite(bG, sG, blended.G),
-                                      composite(bB, sB, blended.B), ao});
+      return Colour(SRGBA<float> {composite(bR, sR, blended.R), composite(bG, sG, blended.G),
+                                  composite(bB, sB, blended.B), ao});
     }
   }
 
-  web::Color BlendSourceOver(const ColorLayersResolver &colorLayers) noexcept
+  Colour BlendSourceOver(const ColorLayersResolver &colorLayers) noexcept
   {
     krys_debug_assert(!colorLayers.Colors.empty());
 
-    Maybe<web::Color> resultingColor;
+    Maybe<Colour> resultingColor;
     for (const auto &color : colorLayers.Colors)
     {
       if (!resultingColor)
@@ -193,7 +193,7 @@ namespace krys::web::css
       }
       else if (colorLayers.BlendMode == BlendMode::Normal)
       {
-        resultingColor = web::BlendSourceOver(color, *resultingColor);
+        resultingColor = krys::BlendSourceOver(color, *resultingColor);
       }
       else
       {

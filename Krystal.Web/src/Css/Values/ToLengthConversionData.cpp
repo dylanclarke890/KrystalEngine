@@ -29,8 +29,8 @@
  */
 
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/Font/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"

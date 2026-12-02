@@ -21,15 +21,15 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Time/MonotonicTime.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlStyle.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Platform/Choosers/PopupMenuStyle.hpp"
@@ -73,34 +73,34 @@ namespace krys::web
   protected:
     struct ColorCache
     {
-      HashMap<int32, Color> SystemStyleColors;
+      HashMap<int32, Colour> SystemStyleColors;
 
-      Color SystemLinkColor;
-      Color SystemActiveLinkColor;
-      Color SystemFocusRingColor;
-      Color SystemControlAccentColor;
+      Colour SystemLinkColor;
+      Colour SystemActiveLinkColor;
+      Colour SystemFocusRingColor;
+      Colour SystemControlAccentColor;
 
-      Color ActiveSelectionBackgroundColor;
-      Color InactiveSelectionBackgroundColor;
-      Color ActiveSelectionForegroundColor;
-      Color InactiveSelectionForegroundColor;
+      Colour ActiveSelectionBackgroundColor;
+      Colour InactiveSelectionBackgroundColor;
+      Colour ActiveSelectionForegroundColor;
+      Colour InactiveSelectionForegroundColor;
 
-      Color ActiveListBoxSelectionBackgroundColor;
-      Color InactiveListBoxSelectionBackgroundColor;
-      Color ActiveListBoxSelectionForegroundColor;
-      Color InactiveListBoxSelectionForegroundColor;
+      Colour ActiveListBoxSelectionBackgroundColor;
+      Colour InactiveListBoxSelectionBackgroundColor;
+      Colour ActiveListBoxSelectionForegroundColor;
+      Colour InactiveListBoxSelectionForegroundColor;
 
-      Color TextSearchHighlightColor;
-      Color AnnotationHighlightBackgroundColor;
-      Color AnnotationHighlightForegroundColor;
+      Colour TextSearchHighlightColor;
+      Colour AnnotationHighlightBackgroundColor;
+      Colour AnnotationHighlightForegroundColor;
 
-      Color DefaultButtonTextColor;
-      Color DefaultSubmitButtonTextColor;
+      Colour DefaultButtonTextColor;
+      Colour DefaultSubmitButtonTextColor;
 
-      Color SpellingMarkerColor;
-      Color DictationAlternativesMarkerColor;
-      Color AutocorrectionReplacementMarkerColor;
-      Color GrammarMarkerColor;
+      Colour SpellingMarkerColor;
+      Colour DictationAlternativesMarkerColor;
+      Colour AutocorrectionReplacementMarkerColor;
+      Colour GrammarMarkerColor;
     };
 
   private:
@@ -248,47 +248,47 @@ namespace krys::web
     }
 
     // Text selection colors.
-    KRYS_NODISCARD Color ActiveSelectionBackgroundColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour ActiveSelectionBackgroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD Color InactiveSelectionBackgroundColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour InactiveSelectionBackgroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color TransformSelectionBackgroundColor(const Color &,
-                                                                   style::ColorOptions) const noexcept;
+    KRYS_NODISCARD virtual Colour TransformSelectionBackgroundColor(const Colour &,
+                                                                    style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD Color ActiveSelectionForegroundColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour ActiveSelectionForegroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD Color InactiveSelectionForegroundColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour InactiveSelectionForegroundColor(style::ColorOptions) const noexcept;
 
     // List box selection colors
-    KRYS_NODISCARD Color ActiveListBoxSelectionBackgroundColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour ActiveListBoxSelectionBackgroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD Color ActiveListBoxSelectionForegroundColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour ActiveListBoxSelectionForegroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD Color InactiveListBoxSelectionBackgroundColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour InactiveListBoxSelectionBackgroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD Color InactiveListBoxSelectionForegroundColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour InactiveListBoxSelectionForegroundColor(style::ColorOptions) const noexcept;
 
     // Highlighting color for search matches.
-    KRYS_NODISCARD Color TextSearchHighlightColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour TextSearchHighlightColor(style::ColorOptions) const noexcept;
 
     // Default highlighting color for app highlights.
-    KRYS_NODISCARD Color AnnotationHighlightBackgroundColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour AnnotationHighlightBackgroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD Color AnnotationHighlightForegroundColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour AnnotationHighlightForegroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD Color DefaultButtonTextColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour DefaultButtonTextColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD static Color DatePlaceholderTextColor(const Color &textColor,
-                                                         const Color &backgroundColor) noexcept;
+    KRYS_NODISCARD static Colour DatePlaceholderTextColor(const Colour &textColor,
+                                                          const Colour &backgroundColor) noexcept;
 
-    KRYS_NODISCARD Color DocumentMarkerLineColor(const RenderText &,
-                                                 DocumentMarkerLineStyleMode) const noexcept;
+    KRYS_NODISCARD Colour DocumentMarkerLineColor(const RenderText &,
+                                                  DocumentMarkerLineStyleMode) const noexcept;
 
-    KRYS_NODISCARD Color FocusRingColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour FocusRingColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color PlatformFocusRingColor(style::ColorOptions) const noexcept
+    KRYS_NODISCARD virtual Colour PlatformFocusRingColor(style::ColorOptions) const noexcept
     {
-      return Color::black;
+      return Colour::black;
     }
 
     KRYS_NODISCARD static float PlatformFocusRingWidth() noexcept
@@ -310,7 +310,7 @@ namespace krys::web
     }
 
     // System fonts and colors for CSS.
-    KRYS_NODISCARD virtual Color SystemColor(css::ValueId, style::ColorOptions) const noexcept;
+    KRYS_NODISCARD virtual Colour SystemColor(css::ValueId, style::ColorOptions) const noexcept;
 
     KRYS_NODISCARD virtual int32 MinimumMenuListSize(const RenderStyle &) const noexcept
     {
@@ -387,7 +387,7 @@ namespace krys::web
     {
     }
 
-    virtual void SetColorWellSwatchBackground(web::HTMLElement &, Color) noexcept;
+    virtual void SetColorWellSwatchBackground(web::HTMLElement &, Colour) noexcept;
 
     // Functions for <select> elements.
     KRYS_NODISCARD virtual bool DelegatesMenuListRendering() const noexcept
@@ -447,9 +447,9 @@ namespace krys::web
     {
     }
 
-    KRYS_NODISCARD virtual Color SubmitButtonTextColor(const RenderText &) const noexcept
+    KRYS_NODISCARD virtual Colour SubmitButtonTextColor(const RenderText &) const noexcept
     {
-      return Color::black;
+      return Colour::black;
     }
 
     KRYS_NODISCARD virtual bool MayNeedBleedAvoidance(const RenderStyle &) const noexcept
@@ -501,41 +501,44 @@ namespace krys::web
     }
 
     // The platform selection color.
-    KRYS_NODISCARD virtual Color PlatformActiveSelectionBackgroundColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD virtual Colour PlatformActiveSelectionBackgroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color PlatformInactiveSelectionBackgroundColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD virtual Colour
+      PlatformInactiveSelectionBackgroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color PlatformActiveSelectionForegroundColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD virtual Colour PlatformActiveSelectionForegroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color PlatformInactiveSelectionForegroundColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD virtual Colour
+      PlatformInactiveSelectionForegroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color
+    KRYS_NODISCARD virtual Colour
       PlatformActiveListBoxSelectionBackgroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color
+    KRYS_NODISCARD virtual Colour
       PlatformInactiveListBoxSelectionBackgroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color
+    KRYS_NODISCARD virtual Colour
       PlatformActiveListBoxSelectionForegroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color
+    KRYS_NODISCARD virtual Colour
       PlatformInactiveListBoxSelectionForegroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color PlatformTextSearchHighlightColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD virtual Colour PlatformTextSearchHighlightColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color
+    KRYS_NODISCARD virtual Colour
       PlatformAnnotationHighlightBackgroundColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color PlatformDefaultButtonTextColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD virtual Colour PlatformDefaultButtonTextColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color PlatformSpellingMarkerColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD virtual Colour PlatformSpellingMarkerColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color PlatformDictationAlternativesMarkerColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD virtual Colour
+      PlatformDictationAlternativesMarkerColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color
+    KRYS_NODISCARD virtual Colour
       PlatformAutocorrectionReplacementMarkerColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color PlatformGrammarMarkerColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD virtual Colour PlatformGrammarMarkerColor(style::ColorOptions) const noexcept;
 
     KRYS_NODISCARD virtual bool SupportsSelectionForegroundColors(style::ColorOptions) const noexcept
     {
@@ -786,7 +789,7 @@ namespace krys::web
 
     KRYS_NODISCARD virtual ColorCache &GetColorCache(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual Color AutocorrectionReplacementMarkerColor(const RenderText &) const noexcept;
+    KRYS_NODISCARD virtual Colour AutocorrectionReplacementMarkerColor(const RenderText &) const noexcept;
 
     KRYS_NODISCARD virtual style::MinimumSizePair MinimumControlSize(StyleAppearance, const FontCascade &,
                                                                      const style::MinimumSizePair &,
@@ -807,10 +810,10 @@ namespace krys::web
                                                                      const web::Element *,
                                                                      StyleAppearance) noexcept;
 
-    KRYS_NODISCARD Color SpellingMarkerColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour SpellingMarkerColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD Color DictationAlternativesMarkerColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour DictationAlternativesMarkerColor(style::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD Color GrammarMarkerColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour GrammarMarkerColor(style::ColorOptions) const noexcept;
   };
 }

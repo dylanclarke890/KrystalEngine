@@ -36,14 +36,14 @@ namespace krys::web
   public:
     ToggleButtonAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
 
-    void Draw(GraphicsContext &, const FloatRoundedRect &borderRect, float deviceScaleFactor,
+    void Draw(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
               const ControlStyle &) noexcept override;
 
   private:
-    static void DrawCheckbox(GraphicsContext &, const FloatRoundedRect &borderRect, float deviceScaleFactor,
+    static void DrawCheckbox(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
                              const ControlStyle &) noexcept;
 
-    static void DrawRadio(GraphicsContext &, const FloatRoundedRect &borderRect, float deviceScaleFactor,
+    static void DrawRadio(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
                           const ControlStyle &) noexcept;
   };
 }

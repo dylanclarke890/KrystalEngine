@@ -20,6 +20,7 @@
 
 #pragma once
 
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
@@ -30,7 +31,6 @@
 
 namespace krys::web
 {
-  class DestinationColorSpace;
   class ImageBuffer;
   class SVGMaskElement;
 
@@ -87,7 +87,7 @@ namespace krys::web
       return u8"RenderSVGResourceMasker";
     }
 
-    KRYS_NODISCARD bool DrawContentIntoMaskImage(MaskerData *, const DestinationColorSpace &,
+    KRYS_NODISCARD bool DrawContentIntoMaskImage(MaskerData *, DestinationColourSpace,
                                                  RenderObject *) noexcept;
 
     void CalculateMaskContentRepaintRect(RepaintRectCalculation) noexcept;

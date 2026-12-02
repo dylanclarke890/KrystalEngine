@@ -27,7 +27,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Maths/CompositeOperation.hpp"
+#include "Krystal.Maths/CompositeOperation.hpp"
 #include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 

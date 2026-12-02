@@ -72,7 +72,9 @@ namespace krys::web
 
     if (!_avoidDrawingShadow)
     {
-      context.SetDropShadow({shadowOffset, shadowRadius, shadowColor});
+      context.SetDropShadow({.Offset = shadowOffset,
+                             .BlurRadius = {shadowRadius, shadowRadius},
+                             .Colour = shadowColor.ToColourTypeLossy<SRGBA<uint8>>()});
     }
   }
 
@@ -148,12 +150,12 @@ namespace krys::web
       return;
     }
 
-    Color fillColor = _context.FillColor();
+    Colour fillColor = _context.FillColor();
     bool opaque = fillColor.IsOpaque();
     bool lastShadowIterationShouldDrawText = !stroked && opaque;
     if (!opaque)
     {
-      _context.SetFillColor(Color::black);
+      _context.SetFillColor(Colour::black);
     }
     for (const auto &shadow : *shadows)
     {

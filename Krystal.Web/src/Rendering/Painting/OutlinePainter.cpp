@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
-#include "Krystal.Core/Geometry/PointGraph.hpp"
+#include "Krystal.Maths/Geometry/PointGraph.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
@@ -58,13 +58,13 @@ namespace krys::web
     // (usePlatformFocusRingColorForOutlineStyleAuto is false), and shrink-wrapped around rounded boxes, as on
     // Cocoa, GTK and WPE (useShrinkWrappedFocusRingForOutlineStyleAuto is true).
     void DrawFocusRing(GraphicsContext &context, const Path &path, const RenderStyle &style,
-                       const Color &color) noexcept
+                       const Colour &color) noexcept
     {
       context.DrawFocusRing(path, style::Evaluate<float>(style.OutlineWidth(), style::ZoomNeeded {}), color);
     }
 
     void DrawFocusRing(GraphicsContext &context, const List<RectF> &rects, const RenderStyle &style,
-                       const Color &color) noexcept
+                       const Colour &color) noexcept
     {
       context.DrawFocusRing(rects, style::Evaluate<float>(style.OutlineOffset(), style::ZoomNeeded {}),
                             style::Evaluate<float>(style.OutlineWidth(), style::ZoomNeeded {}), color);
@@ -259,12 +259,12 @@ namespace krys::web
     if (useTransparencyLayer)
     {
       graphicsContext.BeginTransparencyLayer(outlineColor.AlphaAsFloat());
-      outlineColor = outlineColor.OpaqueColor();
+      outlineColor = outlineColor.OpaqueColour();
     }
 
     graphicsContext.SetStrokeColor(outlineColor);
     graphicsContext.SetStrokeThickness(outlineWidth);
-    graphicsContext.SetStrokeStyle(StrokeStyle::SolidStroke);
+    graphicsContext.SetLineStyle(LineStyle::Solid);
     graphicsContext.StrokePath(path);
 
     if (useTransparencyLayer)
@@ -635,8 +635,8 @@ namespace krys::web
       return std::make_pair(cp1, cp2);
     }
 
-    KRYS_NODISCARD FloatRoundedRect::Radii
-      AdjustedRadiiForHuggingCurve(const FloatRoundedRect::Radii &inputRadii, float outlineOffset) noexcept
+    KRYS_NODISCARD RoundedRect::Radii AdjustedRadiiForHuggingCurve(const RoundedRect::Radii &inputRadii,
+                                                                   float outlineOffset) noexcept
     {
       // This adjusts the radius so that it follows the border curve even when offset is present.
       auto adjustedRadius = [outlineOffset](const SizeF &radius)
@@ -704,7 +704,7 @@ namespace krys::web
     auto roundedRect = [&radii, outlineOffset, deviceScaleFactor](const RectF &rect)
     {
       auto adjustedRadii = AdjustedRadiiForHuggingCurve(
-        style::Evaluate<FloatRoundedRect::Radii>(radii, rect.Size(), style::ZoomNeeded {}), outlineOffset);
+        style::Evaluate<RoundedRect::Radii>(radii, rect.Size(), style::ZoomNeeded {}), outlineOffset);
       adjustedRadii.Scale(CalcBorderRadiiConstraintScaleFor(rect, adjustedRadii));
 
       LayoutRoundedRect layoutRoundedRect(
@@ -744,9 +744,9 @@ namespace krys::web
     auto lastLineRect = isLeftToRight ? rects.at(rects.size() - 1) : rects.at(0);
     // Adjust radius so that it matches the box border.
     auto firstLineRadii =
-      style::Evaluate<FloatRoundedRect::Radii>(radii, firstLineRect.Size(), style::ZoomNeeded {});
+      style::Evaluate<RoundedRect::Radii>(radii, firstLineRect.Size(), style::ZoomNeeded {});
     auto lastLineRadii =
-      style::Evaluate<FloatRoundedRect::Radii>(radii, lastLineRect.Size(), style::ZoomNeeded {});
+      style::Evaluate<RoundedRect::Radii>(radii, lastLineRect.Size(), style::ZoomNeeded {});
     firstLineRadii.Scale(CalcBorderRadiiConstraintScaleFor(firstLineRect, firstLineRadii));
     lastLineRadii.Scale(CalcBorderRadiiConstraintScaleFor(lastLineRect, lastLineRadii));
 

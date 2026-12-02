@@ -36,7 +36,7 @@ namespace krys::web
   {
   private:
     LayoutUnit _width;
-    Color _color;
+    Colour _color;
     uint8 _style : 4;      // BorderStyle
     uint8 _precedence : 3; // BorderPrecedence
     uint8 _transparent : 1;
@@ -48,7 +48,7 @@ namespace krys::web
     {
     }
 
-    CollapsedBorderValue(const BorderValue &border, Color color, BorderPrecedence precedence,
+    CollapsedBorderValue(const BorderValue &border, Colour color, BorderPrecedence precedence,
                          const style::ZoomFactor) noexcept
         : _width(border.NonZero() ? style::Evaluate<LayoutUnit>(border.Width, style::ZoomNeeded {}) : 0_lu),
           _color(krys::move(color)), _style(border.Style), _precedence(static_cast<uint8>(precedence)),
@@ -71,7 +71,7 @@ namespace krys::web
       return Precedence() != BorderPrecedence::Off;
     }
 
-    KRYS_NODISCARD const Color &GetColor() const noexcept
+    KRYS_NODISCARD const Colour &GetColor() const noexcept
     {
       return _color;
     }

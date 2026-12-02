@@ -18,8 +18,8 @@
  */
 
 #include "Krystal.Web/Svg/SVGTransformDistance.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include <cmath>
 
 namespace krys::web

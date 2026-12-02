@@ -47,7 +47,7 @@ namespace krys::web
       return _frame.Size();
     }
 
-    KRYS_NODISCARD Maybe<Color> SinglePixelSolidColor() const noexcept final
+    KRYS_NODISCARD Maybe<Colour> SinglePixelSolidColor() const noexcept final
     {
       return _frame.GetNativeImage()->SinglePixelSolidColor();
     }

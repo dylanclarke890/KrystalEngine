@@ -2,7 +2,6 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Graphics/TestPathStrokeStrategy.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/SVG/LegacySVGTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
@@ -53,7 +52,7 @@ layer at (0,0) size 800x104
         RenderSVGPath {line} at (0,0) size 101x51 [stroke={[type=SOLID] [color=#000000]}] [fill={[type=SOLID] [color=#000000]}] [x1=0.00] [y1=0.00] [x2=100.00] [y2=50.00]
         RenderSVGPath {polyline} at (0,0) size 21x11 [stroke={[type=SOLID] [color=#000000] [line join=BEVEL]}] [points="0 0 10 10 20 0"]
         RenderSVGPath {polygon} at (0,0) size 20x10 [fill={[type=SOLID] [color=#000000]}] [clip rule=EVEN-ODD] [points="0 0 10 10 20 0"]
-        RenderSVGPath {path} at (14,14) size 22x22 [transform={m=((1.00,0.00)(0.00,1.00)) t=(5.00,5.00)}] [stroke={[type=SOLID] [color=#000000] [path length=100.00]}] [fill={[type=SOLID] [color=#000000]}] [data="M 10 10 L 30 10 L 30 30 Z"]
+        RenderSVGPath {path} at (13,14) size 23x23 [transform={m=((1.00,0.00)(0.00,1.00)) t=(5.00,5.00)}] [stroke={[type=SOLID] [color=#000000] [path length=100.00]}] [fill={[type=SOLID] [color=#000000]}] [data="M 10 10 L 30 10 L 30 30 Z"]
         RenderSVGRect {rect} at (0,0) size 0x0 [fill={[type=SOLID] [color=#000000]}] [x=0.00] [y=0.00] [width=0.00] [height=10.00]
 )");
   }
@@ -103,16 +102,11 @@ layer at (0,0) size 800x104
     CHECK(lineRepaintRect.X() == Catch::Approx(-std::numbers::sqrt2_v<float>));
     CHECK(lineRepaintRect.Width() == Catch::Approx(10 + 2 * std::numbers::sqrt2_v<float>));
 
-    // The accurate stroke box comes from the host's stroker.
-    {
-      PathStrokeStrategyScope scope;
-      fixture.Document->GetElementById(u8"path")->Renderer()->SetNeedsBoundariesUpdate();
-      fixture.Document->GetElementById(u8"path")->Renderer()->SetNeedsLayout();
-      (void)fixture.Document->UpdateLayout();
-      CHECK(AsObject(path).StrokeBoundingBox() == RectF(-1, -1, 22, 22));
-      CHECK(scope.Strategy.LastStyle.Thickness == 2);
-      CHECK(scope.Strategy.LastStyle.Cap == LineCap::Square);
-    }
+    // The stroke box is the stroke's outline's: square caps reach past the ends.
+    fixture.Document->GetElementById(u8"path")->Renderer()->SetNeedsBoundariesUpdate();
+    fixture.Document->GetElementById(u8"path")->Renderer()->SetNeedsLayout();
+    (void)fixture.Document->UpdateLayout();
+    CHECK(AsObject(path).StrokeBoundingBox() == RectF(-1, -1, 22, 22));
 
     // A zero length subpath with round caps is drawn as a dot, which counts in the stroke box.
     auto &dot = RendererById<LegacyRenderSVGPath>(*fixture.Document, u8"dot");
@@ -178,14 +172,9 @@ layer at (0,0) size 800x104
       (void)paths.Document->UpdateLayout();
       auto *pathsSvg = paths.Document->QuerySelector(u8"svg").ReleaseValue().get();
 
-      // Without the host's stroker, nothing is inside a stroke.
-      CHECK(paths.Document->ElementFromPoint(100, 52).get() == pathsSvg);
-
-      PathStrokeStrategyScope scope;
       CHECK(paths.Document->ElementFromPoint(100, 52).get()
             == paths.Document->GetElementById(u8"open").get());
       CHECK(paths.Document->ElementFromPoint(100, 58).get() == pathsSvg);
-      CHECK(scope.Strategy.LastStyle.Thickness == 10);
     }
   }
 
@@ -210,12 +199,6 @@ layer at (0,0) size 800x104
 (fill-rect
   (rect at (10,10) size 20x20)
   (requiresClipToRect 1))
-(set-line-cap
-  (line-cap BUTT))
-(set-line-join
-  (line-join MITER))
-(set-miter-limit
-  (mitre-limit 4.00))
 (set-inline-stroke
   (color #0000FF)
   (thickness 2.00))

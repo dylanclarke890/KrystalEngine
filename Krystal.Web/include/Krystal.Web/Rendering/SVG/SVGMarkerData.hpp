@@ -20,7 +20,7 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include "Krystal.Web/Graphics/Paths/PathElement.hpp"
 #include <array>

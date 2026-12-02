@@ -39,8 +39,7 @@ namespace krys::web
                                      FontWidthVariant widthVariant,
                                      TextRenderingMode textRenderingMode) noexcept
       : _face(krys::move(face)), _size(size), _orientation(orientation), _widthVariant(widthVariant),
-        _textRenderingMode(textRenderingMode), _syntheticBold(syntheticBold),
-        _syntheticOblique(syntheticOblique)
+        _textRenderingMode(textRenderingMode), _synthetic {.Bold = syntheticBold, .Oblique = syntheticOblique}
   {
   }
 
@@ -62,7 +61,7 @@ namespace krys::web
                                                                bool syntheticOblique) noexcept
   {
     FontPlatformData copy(source);
-    copy._syntheticOblique = syntheticOblique;
+    copy._synthetic.Oblique = syntheticOblique;
     return copy;
   }
 
@@ -137,8 +136,7 @@ namespace krys::web
   {
     _fontFaceFeatures = context.FontFaceFeatures() ? *context.FontFaceFeatures() : FontFeatureSettings();
     _fontFeatureValues = context.GetFontFeatureValues();
-    _paletteIndex = 0;
-    _paletteOverrides.clear();
+    _palette = {};
 
     auto *face = _face ? _face->HarfBuzzFace() : nullptr;
     const uint32 count = face ? hb_ot_color_palette_get_count(face) : 0u;
@@ -167,8 +165,8 @@ namespace krys::web
     switch (description.GetFontPalette().PaletteType)
     {
       case FontPalette::Type::Normal: break;
-      case FontPalette::Type::Light:  _paletteIndex = resolve(FontPaletteIndex::Type::Light); break;
-      case FontPalette::Type::Dark:   _paletteIndex = resolve(FontPaletteIndex::Type::Dark); break;
+      case FontPalette::Type::Light:  _palette.Index = resolve(FontPaletteIndex::Type::Light); break;
+      case FontPalette::Type::Dark:   _palette.Index = resolve(FontPaletteIndex::Type::Dark); break;
       case FontPalette::Type::Custom:
       {
         // A name no `@font-palette-values` rule gives this family is `normal`.
@@ -179,15 +177,16 @@ namespace krys::web
         }
         if (auto base = values->BasePalette())
         {
-          _paletteIndex = resolve(*base);
+          _palette.Index = resolve(*base);
         }
         // Entries the palette doesn't have are ignored.
-        const uint32 entries = hb_ot_color_palette_get_colors(face, _paletteIndex, 0, nullptr, nullptr);
+        const uint32 entries = hb_ot_color_palette_get_colors(face, _palette.Index, 0, nullptr, nullptr);
         for (const auto &[index, colour] : values->OverrideColors())
         {
           if (index < entries)
           {
-            _paletteOverrides.emplace_back(index, colour);
+            const auto [r, g, b, a] = colour.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
+            _palette.Overrides.push_back({.Index = index, .R = r, .G = g, .B = b, .A = a});
           }
         }
         break;
@@ -199,17 +198,16 @@ namespace krys::web
   {
     return CombineFastHashes(static_cast<const void *>(_face.get()), _size, static_cast<uint8>(_orientation),
                              static_cast<uint8>(_widthVariant), static_cast<uint8>(_textRenderingMode),
-                             _syntheticBold, _syntheticOblique, _paletteIndex, _paletteOverrides.size(),
+                             _synthetic.Bold, _synthetic.Oblique, _palette.Index, _palette.Overrides.size(),
                              _fontFaceFeatures.size(), static_cast<const void *>(_fontFeatureValues.get()));
   }
 
   bool FontPlatformData::operator==(const FontPlatformData &other) const noexcept
   {
-    return _face == other._face && _size == other._size && _syntheticBold == other._syntheticBold
-           && _syntheticOblique == other._syntheticOblique && _isColorBitmapFont == other._isColorBitmapFont
-           && _orientation == other._orientation && _widthVariant == other._widthVariant
-           && _textRenderingMode == other._textRenderingMode && _paletteIndex == other._paletteIndex
-           && _paletteOverrides == other._paletteOverrides && _fontFaceFeatures == other._fontFaceFeatures
+    return _face == other._face && _size == other._size && _synthetic == other._synthetic
+           && _isColorBitmapFont == other._isColorBitmapFont && _orientation == other._orientation
+           && _widthVariant == other._widthVariant && _textRenderingMode == other._textRenderingMode
+           && _palette == other._palette && _fontFaceFeatures == other._fontFaceFeatures
            && _fontFeatureValues == other._fontFeatureValues;
   }
 
@@ -244,11 +242,11 @@ namespace krys::web
   {
     StringBuilder description;
     description.Append(FamilyName(), u8' ', _size, u8"px");
-    if (_syntheticBold)
+    if (_synthetic.Bold)
     {
       description.Append(u8" synthetic-bold");
     }
-    if (_syntheticOblique)
+    if (_synthetic.Oblique)
     {
       description.Append(u8" synthetic-oblique");
     }

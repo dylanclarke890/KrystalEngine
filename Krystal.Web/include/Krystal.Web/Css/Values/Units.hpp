@@ -2,10 +2,10 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericCategory.hpp"
 
 namespace krys::web::css

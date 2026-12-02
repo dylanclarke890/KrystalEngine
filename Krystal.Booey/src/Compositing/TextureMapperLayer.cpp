@@ -272,7 +272,7 @@ namespace krys::boo
       else
       {
         clipTransform.Translate(_state.BoundsOrigin.X(), _state.BoundsOrigin.Y());
-        options.TextureMapper.BeginClip(clipTransform, web::FloatRoundedRect(LayerRect()));
+        options.TextureMapper.BeginClip(clipTransform, RoundedRect(LayerRect()));
       }
 
       // If as a result of beginClip(), the clipping area is empty, it means that the intersection of the
@@ -357,11 +357,11 @@ namespace krys::boo
       TransformationMatrix clipTransform;
       clipTransform.Multiply(options.Transform);
       clipTransform.Multiply(_layerTransforms.Combined);
-      options.TextureMapper.BeginClip(clipTransform, web::FloatRoundedRect(LayerRect()));
+      options.TextureMapper.BeginClip(clipTransform, RoundedRect(LayerRect()));
       options.TextureMapper.BeginGroup(options.Opacity, BlendMode::Normal, {});
     }
     options.TextureMapper.BeginGroup(hasMask ? 1.f : options.Opacity, BlendMode::Normal, _currentFilters,
-                                     _isBackdrop ? gfx::EdgeMode2D::Duplicate : gfx::EdgeMode2D::None);
+                                     _isBackdrop ? FilterEdgeMode::Duplicate : FilterEdgeMode::None);
     {
       SetForScope scopedOpacity(options.Opacity, 1.f);
       if (_isBackdrop)
@@ -509,7 +509,7 @@ namespace krys::boo
     }
   }
 
-  void TextureMapperLayer::SetBackdropFiltersRect(const web::FloatRoundedRect &backdropFiltersRect) noexcept
+  void TextureMapperLayer::SetBackdropFiltersRect(const RoundedRect &backdropFiltersRect) noexcept
   {
     _state.BackdropFiltersRect = backdropFiltersRect;
   }
@@ -564,7 +564,7 @@ namespace krys::boo
     _state.ContentsTilePhase = phase;
   }
 
-  void TextureMapperLayer::SetContentsClippingRect(const web::FloatRoundedRect &contentsClippingRect) noexcept
+  void TextureMapperLayer::SetContentsClippingRect(const RoundedRect &contentsClippingRect) noexcept
   {
     _state.ContentsClippingRect = contentsClippingRect;
   }
@@ -611,12 +611,12 @@ namespace krys::boo
     _state.Opacity = opacity;
   }
 
-  void TextureMapperLayer::SetSolidColor(const web::Color &color) noexcept
+  void TextureMapperLayer::SetSolidColor(const Colour &color) noexcept
   {
     _state.SolidColor = color;
   }
 
-  void TextureMapperLayer::SetBackgroundColor(const web::Color &color) noexcept
+  void TextureMapperLayer::SetBackgroundColor(const Colour &color) noexcept
   {
     _state.BackgroundColor = color;
   }

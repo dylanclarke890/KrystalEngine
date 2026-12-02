@@ -1628,7 +1628,7 @@ namespace krys::web
     SetBodyColorAttribute(*this, u8"link", krys::move(value));
   }
 
-  web::Color Document::LinkColor(const RenderStyle &style) const noexcept
+  Colour Document::LinkColor(const RenderStyle &style) const noexcept
   {
     if (_linkColor.IsValid())
     {
@@ -5119,7 +5119,7 @@ namespace krys::web
     return *_exposedComputedCSSPropertyIds;
   }
 
-  web::Color Document::ActiveLinkColor(const RenderStyle &style) const noexcept
+  Colour Document::ActiveLinkColor(const RenderStyle &style) const noexcept
   {
     if (_activeLinkColor.IsValid())
     {

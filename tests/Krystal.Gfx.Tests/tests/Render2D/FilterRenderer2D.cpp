@@ -58,9 +58,10 @@ namespace krys::gfx::tests
         }
       }
 
-      /// @brief A source holding `texels`, rows from the top, over `region`.
-      KRYS_NODISCARD FilterSource2D Source(const RectI &region, Span<const FilterPixel> texels,
-                                           bool premultiplied = true)
+      /// @brief A source holding `texels`, rows from the top, over `region`. Sources are rendered with the
+      /// images made for them, so they're added to the graph in the order they're made.
+      KRYS_NODISCARD FilterSource Source(const RectI &region, Span<const FilterPixel> texels,
+                                         bool premultiplied = true)
       {
         auto image = _device->CreateTexture({.Format = TextureFormat::RGBA8Unorm,
                                              .Width = static_cast<uint32>(region.Width()),
@@ -71,15 +72,15 @@ namespace krys::gfx::tests
           *image, TextureRegion::Whole2D(region.Width(), region.Height()),
           Span<const byte>(reinterpret_cast<const byte *>(texels.data()), texels.size_bytes()));
         _images.push_back(*image);
-        return {.Texture = *image, .Region = region, .Premultiplied = premultiplied};
+        return {.Region = region, .Premultiplied = premultiplied};
       }
 
       /// @brief Renders `graph` and reads its result, rows from the top.
-      KRYS_NODISCARD List<FilterPixel> Run(const FilterGraph2D &graph)
+      KRYS_NODISCARD List<FilterPixel> Run(const FilterGraph &graph)
       {
         _device->BeginFrame();
         auto &commands = _device->GetCommandBuffer();
-        auto result = _renderer->Render(commands, graph);
+        auto result = _renderer->Render(commands, graph, _images);
         _device->Submit(commands);
         _device->EndFrame();
         REQUIRE(result.has_value());
@@ -113,16 +114,16 @@ namespace krys::gfx::tests
   {
     _device->BeginFrame();
     auto &commands = _device->GetCommandBuffer();
-    CHECK_FALSE(_renderer->Render(commands, {}).has_value());
+    CHECK_FALSE(_renderer->Render(commands, {}, {}).has_value());
     _device->Submit(commands);
     _device->EndFrame();
   }
 
   TEST_CASE_METHOD(FilterRenderer2DFixture, "FilterRenderer2D: flood fills its region", "[Render2D][Filter]")
   {
-    FilterGraph2D graph;
+    FilterGraph graph;
     graph.Nodes.push_back(
-      {.Type = FilterNode2D::Kind::Flood, .Region = {5, 7, 3u, 2u}, .Colour = {0.f, 0.5f, 0.f, 0.5f}});
+      {.Type = FilterNode::Kind::Flood, .Region = {5, 7, 3u, 2u}, .Colour = {0.f, 0.5f, 0.f, 0.5f}});
     const auto pixels = Run(graph);
     CHECK(_region.X() == 5);
     CHECK(_region.Y() == 7);
@@ -135,14 +136,14 @@ namespace krys::gfx::tests
   TEST_CASE_METHOD(FilterRenderer2DFixture, "FilterRenderer2D: offset moves the input, and reads its region",
                    "[Render2D][Filter]")
   {
-    FilterGraph2D graph;
+    FilterGraph graph;
     const auto texels = OnePixel(0u, 0u, FilterRed);
     graph.Sources.push_back(Source({10, 20, 4u, 4u}, texels));
 
     SECTION("by whole pixels")
     {
-      graph.Nodes.push_back({.Type = FilterNode2D::Kind::Offset,
-                             .Inputs = {FilterInput2D::Source(0u)},
+      graph.Nodes.push_back({.Type = FilterNode::Kind::Offset,
+                             .Inputs = {FilterInput::Source(0u)},
                              .Region = {10, 20, 4u, 4u},
                              .Offset = {2.f, 1.f}});
       const auto pixels = Run(graph);
@@ -151,8 +152,8 @@ namespace krys::gfx::tests
     }
     SECTION("by half a pixel")
     {
-      graph.Nodes.push_back({.Type = FilterNode2D::Kind::Offset,
-                             .Inputs = {FilterInput2D::Source(0u)},
+      graph.Nodes.push_back({.Type = FilterNode::Kind::Offset,
+                             .Inputs = {FilterInput::Source(0u)},
                              .Region = {10, 20, 4u, 4u},
                              .Offset = {0.5f, 0.f}});
       const auto pixels = Run(graph);
@@ -161,9 +162,8 @@ namespace krys::gfx::tests
     }
     SECTION("outside the source is transparent")
     {
-      graph.Nodes.push_back({.Type = FilterNode2D::Kind::Offset,
-                             .Inputs = {FilterInput2D::Source(0u)},
-                             .Region = {6, 20, 4u, 4u}});
+      graph.Nodes.push_back(
+        {.Type = FilterNode::Kind::Offset, .Inputs = {FilterInput::Source(0u)}, .Region = {6, 20, 4u, 4u}});
       const auto pixels = Run(graph);
       for (const auto &pixel : pixels)
       {
@@ -175,14 +175,14 @@ namespace krys::gfx::tests
   TEST_CASE_METHOD(FilterRenderer2DFixture, "FilterRenderer2D: colour matrix and component transfer",
                    "[Render2D][Filter]")
   {
-    FilterGraph2D graph;
+    FilterGraph graph;
     const List<FilterPixel> texels(16u, {255, 0, 0, 128});
     graph.Sources.push_back(Source(Square, texels, false));
 
     SECTION("the matrix moves red to green on straight colours")
     {
-      FilterNode2D node {
-        .Type = FilterNode2D::Kind::ColourMatrix, .Inputs = {FilterInput2D::Source(0u)}, .Region = Square};
+      FilterNode node {
+        .Type = FilterNode::Kind::ColourMatrix, .Inputs = {FilterInput::Source(0u)}, .Region = Square};
       node.Matrix = {0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f,
                      0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f};
       graph.Nodes.push_back(node);
@@ -190,9 +190,8 @@ namespace krys::gfx::tests
     }
     SECTION("the table inverts each channel")
     {
-      FilterNode2D node {.Type = FilterNode2D::Kind::ComponentTransfer,
-                         .Inputs = {FilterInput2D::Source(0u)},
-                         .Region = Square};
+      FilterNode node {
+        .Type = FilterNode::Kind::ComponentTransfer, .Inputs = {FilterInput::Source(0u)}, .Region = Square};
       for (uint32 i = 0u; i < 256u; ++i)
       {
         const auto inverse = static_cast<uint8>(255u - i);
@@ -207,13 +206,13 @@ namespace krys::gfx::tests
   TEST_CASE_METHOD(FilterRenderer2DFixture, "FilterRenderer2D: inputs convert between colour spaces",
                    "[Render2D][Filter]")
   {
-    FilterGraph2D graph;
+    FilterGraph graph;
     const List<FilterPixel> texels(16u, {128, 128, 128, 255});
     graph.Sources.push_back(Source(Square, texels));
-    graph.Nodes.push_back({.Type = FilterNode2D::Kind::Offset,
-                           .Inputs = {FilterInput2D::Source(0u)},
+    graph.Nodes.push_back({.Type = FilterNode::Kind::Offset,
+                           .Inputs = {FilterInput::Source(0u)},
                            .Region = Square,
-                           .ColourSpace = FilterColourSpace2D::LinearSRGB});
+                           .ColourSpace = FilterColourSpace::LinearSRGB});
 
     SECTION("to linear")
     {
@@ -222,7 +221,7 @@ namespace krys::gfx::tests
     SECTION("and back")
     {
       graph.Nodes.push_back(
-        {.Type = FilterNode2D::Kind::Offset, .Inputs = {FilterInput2D::Node(0u)}, .Region = Square});
+        {.Type = FilterNode::Kind::Offset, .Inputs = {FilterInput::Node(0u)}, .Region = Square});
       // Linear 8-bit values lose some precision.
       CHECK(FilterNear(Run(graph)[0], {128, 128, 128, 255}, 3));
     }
@@ -230,7 +229,7 @@ namespace krys::gfx::tests
 
   TEST_CASE_METHOD(FilterRenderer2DFixture, "FilterRenderer2D: blend and composite", "[Render2D][Filter]")
   {
-    FilterGraph2D graph;
+    FilterGraph graph;
     const List<FilterPixel> red(16u, FilterRed);
     const auto green = OnePixel(1u, 1u, FilterGreen);
     graph.Sources.push_back(Source(Square, red));
@@ -238,8 +237,8 @@ namespace krys::gfx::tests
 
     SECTION("multiply")
     {
-      graph.Nodes.push_back({.Type = FilterNode2D::Kind::Blend,
-                             .Inputs = {FilterInput2D::Source(0u), FilterInput2D::Source(1u)},
+      graph.Nodes.push_back({.Type = FilterNode::Kind::Blend,
+                             .Inputs = {FilterInput::Source(0u), FilterInput::Source(1u)},
                              .Region = Square,
                              .Blend = BlendMode::Multiply});
       const auto pixels = Run(graph);
@@ -248,20 +247,20 @@ namespace krys::gfx::tests
     }
     SECTION("in")
     {
-      graph.Nodes.push_back({.Type = FilterNode2D::Kind::Composite,
-                             .Inputs = {FilterInput2D::Source(0u), FilterInput2D::Source(1u)},
+      graph.Nodes.push_back({.Type = FilterNode::Kind::Composite,
+                             .Inputs = {FilterInput::Source(0u), FilterInput::Source(1u)},
                              .Region = Square,
-                             .Operator = FilterCompositeOperator2D::In});
+                             .Operator = FilterCompositeOperator::In});
       const auto pixels = Run(graph);
       CHECK(FilterNear(At(pixels, 1u, 1u), FilterRed));
       CHECK(FilterNear(At(pixels, 0u, 0u), FilterClear));
     }
     SECTION("arithmetic")
     {
-      graph.Nodes.push_back({.Type = FilterNode2D::Kind::Composite,
-                             .Inputs = {FilterInput2D::Source(0u), FilterInput2D::Source(1u)},
+      graph.Nodes.push_back({.Type = FilterNode::Kind::Composite,
+                             .Inputs = {FilterInput::Source(0u), FilterInput::Source(1u)},
                              .Region = Square,
-                             .Operator = FilterCompositeOperator2D::Arithmetic,
+                             .Operator = FilterCompositeOperator::Arithmetic,
                              .K = {0.f, 0.5f, 0.5f, 0.f}});
       const auto pixels = Run(graph);
       CHECK(FilterNear(At(pixels, 1u, 1u), {128, 128, 0, 255}));
@@ -272,12 +271,12 @@ namespace krys::gfx::tests
   TEST_CASE_METHOD(FilterRenderer2DFixture, "FilterRenderer2D: blur spreads and keeps its total",
                    "[Render2D][Filter]")
   {
-    FilterGraph2D graph;
+    FilterGraph graph;
     List<FilterPixel> texels(81u, FilterClear);
     texels[4u * 9u + 4u] = FilterWhite;
     graph.Sources.push_back(Source({0, 0, 9u, 9u}, texels));
-    graph.Nodes.push_back({.Type = FilterNode2D::Kind::Blur,
-                           .Inputs = {FilterInput2D::Source(0u)},
+    graph.Nodes.push_back({.Type = FilterNode::Kind::Blur,
+                           .Inputs = {FilterInput::Source(0u)},
                            .Region = {0, 0, 9u, 9u},
                            .StandardDeviation = {1.f, 1.f}});
     const auto pixels = Run(graph);
@@ -298,13 +297,13 @@ namespace krys::gfx::tests
   TEST_CASE_METHOD(FilterRenderer2DFixture, "FilterRenderer2D: morphology dilates and erodes",
                    "[Render2D][Filter]")
   {
-    FilterGraph2D graph;
+    FilterGraph graph;
     List<FilterPixel> texels(25u, FilterClear);
     texels[2u * 5u + 2u] = FilterRed;
     const RectI region {0, 0, 5u, 5u};
     graph.Sources.push_back(Source(region, texels));
-    graph.Nodes.push_back({.Type = FilterNode2D::Kind::Morphology,
-                           .Inputs = {FilterInput2D::Source(0u)},
+    graph.Nodes.push_back({.Type = FilterNode::Kind::Morphology,
+                           .Inputs = {FilterInput::Source(0u)},
                            .Region = region,
                            .Radius = {1, 1},
                            .Dilate = true});
@@ -318,8 +317,8 @@ namespace krys::gfx::tests
     }
     SECTION("eroding that square leaves the pixel")
     {
-      graph.Nodes.push_back({.Type = FilterNode2D::Kind::Morphology,
-                             .Inputs = {FilterInput2D::Node(0u)},
+      graph.Nodes.push_back({.Type = FilterNode::Kind::Morphology,
+                             .Inputs = {FilterInput::Node(0u)},
                              .Region = region,
                              .Radius = {1, 1}});
       const auto pixels = Run(graph);
@@ -330,11 +329,11 @@ namespace krys::gfx::tests
 
   TEST_CASE_METHOD(FilterRenderer2DFixture, "FilterRenderer2D: convolve matrix", "[Render2D][Filter]")
   {
-    FilterGraph2D graph;
+    FilterGraph graph;
     const auto texels = OnePixel(1u, 1u, FilterRed);
     graph.Sources.push_back(Source(Square, texels));
-    FilterNode2D node {
-      .Type = FilterNode2D::Kind::ConvolveMatrix, .Inputs = {FilterInput2D::Source(0u)}, .Region = Square};
+    FilterNode node {
+      .Type = FilterNode::Kind::ConvolveMatrix, .Inputs = {FilterInput::Source(0u)}, .Region = Square};
 
     SECTION("an identity kernel copies")
     {
@@ -357,7 +356,7 @@ namespace krys::gfx::tests
 
   TEST_CASE_METHOD(FilterRenderer2DFixture, "FilterRenderer2D: displacement map", "[Render2D][Filter]")
   {
-    FilterGraph2D graph;
+    FilterGraph graph;
     const auto texels = OnePixel(1u, 1u, FilterRed);
     graph.Sources.push_back(Source(Square, texels));
 
@@ -365,24 +364,24 @@ namespace krys::gfx::tests
     {
       const List<FilterPixel> map(16u, {128, 128, 128, 255});
       graph.Sources.push_back(Source(Square, map));
-      graph.Nodes.push_back({.Type = FilterNode2D::Kind::DisplacementMap,
-                             .Inputs = {FilterInput2D::Source(0u), FilterInput2D::Source(1u)},
+      graph.Nodes.push_back({.Type = FilterNode::Kind::DisplacementMap,
+                             .Inputs = {FilterInput::Source(0u), FilterInput::Source(1u)},
                              .Region = Square,
                              .Offset = {2.f, 2.f},
-                             .XChannel = FilterChannel2D::Red,
-                             .YChannel = FilterChannel2D::Green});
+                             .XChannel = FilterChannel::Red,
+                             .YChannel = FilterChannel::Green});
       CHECK(FilterNear(At(Run(graph), 1u, 1u), FilterRed));
     }
     SECTION("a full channel reads further along")
     {
       const List<FilterPixel> map(16u, {255, 128, 0, 255});
       graph.Sources.push_back(Source(Square, map));
-      graph.Nodes.push_back({.Type = FilterNode2D::Kind::DisplacementMap,
-                             .Inputs = {FilterInput2D::Source(0u), FilterInput2D::Source(1u)},
+      graph.Nodes.push_back({.Type = FilterNode::Kind::DisplacementMap,
+                             .Inputs = {FilterInput::Source(0u), FilterInput::Source(1u)},
                              .Region = Square,
                              .Offset = {2.f, 2.f},
-                             .XChannel = FilterChannel2D::Red,
-                             .YChannel = FilterChannel2D::Green});
+                             .XChannel = FilterChannel::Red,
+                             .YChannel = FilterChannel::Green});
       const auto pixels = Run(graph);
       CHECK(FilterNear(At(pixels, 0u, 1u), FilterRed));
       CHECK(FilterNear(At(pixels, 1u, 1u), FilterClear));
@@ -391,11 +390,11 @@ namespace krys::gfx::tests
 
   TEST_CASE_METHOD(FilterRenderer2DFixture, "FilterRenderer2D: lighting", "[Render2D][Filter]")
   {
-    FilterGraph2D graph;
+    FilterGraph graph;
     const List<FilterPixel> texels(16u, FilterWhite);
     graph.Sources.push_back(Source(Square, texels));
-    FilterNode2D node {
-      .Type = FilterNode2D::Kind::DiffuseLighting, .Inputs = {FilterInput2D::Source(0u)}, .Region = Square};
+    FilterNode node {
+      .Type = FilterNode::Kind::DiffuseLighting, .Inputs = {FilterInput::Source(0u)}, .Region = Square};
     node.LightingColour = {1.f, 0.5f, 0.f};
 
     SECTION("a distant light overhead lights a flat surface fully")
@@ -413,7 +412,7 @@ namespace krys::gfx::tests
     }
     SECTION("specular alpha is the brightest channel")
     {
-      node.Type = FilterNode2D::Kind::SpecularLighting;
+      node.Type = FilterNode::Kind::SpecularLighting;
       graph.Nodes.push_back(node);
       CHECK(FilterNear(At(Run(graph), 1u, 1u), {255, 128, 0, 255}));
     }
@@ -422,9 +421,9 @@ namespace krys::gfx::tests
   TEST_CASE_METHOD(FilterRenderer2DFixture, "FilterRenderer2D: turbulence is repeatable",
                    "[Render2D][Filter]")
   {
-    FilterGraph2D graph;
+    FilterGraph graph;
     const RectI region {0, 0, 16u, 16u};
-    graph.Nodes.push_back({.Type = FilterNode2D::Kind::Turbulence,
+    graph.Nodes.push_back({.Type = FilterNode::Kind::Turbulence,
                            .Region = region,
                            .FractalNoise = true,
                            .BaseFrequency = {0.1f, 0.1f},
@@ -447,13 +446,13 @@ namespace krys::gfx::tests
 
   TEST_CASE_METHOD(FilterRenderer2DFixture, "FilterRenderer2D: tile repeats its rect", "[Render2D][Filter]")
   {
-    FilterGraph2D graph;
+    FilterGraph graph;
     const auto texels = OnePixel(1u, 1u, FilterRed);
     graph.Sources.push_back(Source(Square, texels));
     graph.Nodes.push_back(
-      {.Type = FilterNode2D::Kind::Offset, .Inputs = {FilterInput2D::Source(0u)}, .Region = Square});
-    graph.Nodes.push_back({.Type = FilterNode2D::Kind::Tile,
-                           .Inputs = {FilterInput2D::Node(0u)},
+      {.Type = FilterNode::Kind::Offset, .Inputs = {FilterInput::Source(0u)}, .Region = Square});
+    graph.Nodes.push_back({.Type = FilterNode::Kind::Tile,
+                           .Inputs = {FilterInput::Node(0u)},
                            .Region = {0, 0, 8u, 8u},
                            .TileRect = {1, 1, 2u, 2u}});
     const auto pixels = Run(graph);

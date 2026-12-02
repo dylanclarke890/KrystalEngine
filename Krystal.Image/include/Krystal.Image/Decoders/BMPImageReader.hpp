@@ -30,8 +30,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Point.hpp"
 #include "Krystal.Image/ImageDecoder.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include <array>
 #include <cstring>
 

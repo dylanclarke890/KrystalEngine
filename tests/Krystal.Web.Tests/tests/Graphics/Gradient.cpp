@@ -1,47 +1,42 @@
 ﻿#include "Krystal.Web/Graphics/Gradient.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Image/ImageOrientation.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 
 namespace krys::web::tests
 {
-  TEST_CASE("GradientColorStops", "[Graphics][Gradient]")
+  TEST_CASE("Gradient: stops", "[Graphics][Gradient]")
   {
-    GradientColorStops stops;
-    CHECK(stops.IsEmpty());
+    // A stop's colour is kept in extended sRGB, so a colour outside sRGB keeps its components.
+    const auto red = ToGradientStop(0.5f, Colour::red);
+    CHECK(red.Offset == 0.5f);
+    CHECK(red.Colour == ExtendedSRGBA<float> {1, 0, 0, 1});
+    const auto [r, g, b, a] = ToGradientStop(1, Colour {DisplayP3<float> {1, 0, 0, 0.5f}}).Colour.Resolved();
+    CHECK(r > 1.f);
+    CHECK(g < 0.f);
+    CHECK(a == 0.5f);
 
-    stops.AddColorStop({0.5f, Color::white});
-    stops.AddColorStop({0.25f, Color::black});
-    stops.AddColorStop({1, Color::white});
-    REQUIRE(stops.size() == 3);
-
-    // Stops are sorted on demand, keeping the order of equal offsets.
-    const auto &sorted = stops.GetSorted();
-    CHECK(sorted.Stops()[0].Offset == 0.25f);
-    CHECK(sorted.Stops()[1].Offset == 0.5f);
-    CHECK(sorted.Stops()[2].Offset == 1);
-
-    auto mapped = sorted.MapColors([](const Color &) { return Color {Color::black}; });
-    CHECK(mapped.Stops()[1].Color == Color::black);
-    CHECK(mapped.Stops()[1].Offset == 0.5f);
+    // Stops are kept in the order they're added (the renderer sorts them), and each changes the hash.
+    auto gradient = Gradient::Create({.Shape = LinearGradient {{0, 0}, {0, 100}}});
+    const auto empty = gradient->Hash();
+    gradient->AddColorStop(ToGradientStop(1, Colour::white));
+    gradient->AddColorStop(ToGradientStop(0.25f, Colour::black));
+    REQUIRE(gradient->Get().Stops.size() == 2u);
+    CHECK(gradient->Get().Stops[0].Offset == 1);
+    CHECK(gradient->Get().Stops[1].Offset == 0.25f);
+    CHECK(gradient->Hash() != empty);
   }
 
   TEST_CASE("Gradient", "[Graphics][Gradient]")
   {
-    auto method =
-      ColourInterpolationMethod {ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Premultiplied};
-
-    auto linear = Gradient::Create(Gradient::LinearData {{0, 0}, {0, 100}}, method);
+    auto linear = Gradient::Create({.Shape = LinearGradient {{0, 0}, {0, 100}}});
     CHECK_FALSE(linear->IsZeroSize());
-    CHECK(linear->SpreadMethod() == GradientSpreadMethod::Pad);
-    CHECK(linear->IsTransient());
-    linear->AddColorStop({0, Color::black});
-    CHECK(linear->Stops().size() == 1);
 
-    CHECK(Gradient::Create(Gradient::LinearData {{10, 10}, {10, 10}}, method)->IsZeroSize());
-    CHECK(Gradient::Create(Gradient::RadialData {{5, 5}, {5, 5}, 2, 2, 1}, method)->IsZeroSize());
-    CHECK_FALSE(Gradient::Create(Gradient::RadialData {{5, 5}, {5, 5}, 0, 2, 1}, method)->IsZeroSize());
-    CHECK_FALSE(Gradient::Create(Gradient::ConicData {{5, 5}, 0}, method)->IsZeroSize());
+    CHECK(Gradient::Create({.Shape = LinearGradient {{10, 10}, {10, 10}}})->IsZeroSize());
+    CHECK(Gradient::Create({.Shape = RadialGradient {{5, 5}, {5, 5}, 2, 2, 1}})->IsZeroSize());
+    CHECK_FALSE(Gradient::Create({.Shape = RadialGradient {{5, 5}, {5, 5}, 0, 2, 1}})->IsZeroSize());
+    CHECK_FALSE(Gradient::Create({.Shape = ConicGradient {{5, 5}, 0}})->IsZeroSize());
 
     SECTION("tiled drawing")
     {
@@ -58,7 +53,7 @@ namespace krys::web::tests
       linear->AdjustParametersForTiledDrawing(spacedSize, spacedRect, {2, 2});
       CHECK(spacedSize == SizeF {100, 100});
 
-      auto horizontal = Gradient::Create(Gradient::LinearData {{0, 0}, {100, 0}}, method);
+      auto horizontal = Gradient::Create({.Shape = LinearGradient {{0, 0}, {100, 0}}});
       SizeF horizontalSize {100, 100};
       RectF horizontalRect {10, 10, 50, 50};
       horizontal->AdjustParametersForTiledDrawing(horizontalSize, horizontalRect, {});

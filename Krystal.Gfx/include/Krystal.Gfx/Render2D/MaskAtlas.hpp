@@ -4,7 +4,6 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -12,8 +11,9 @@
 #include "Krystal.Gfx/Handles.hpp"
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
 #include "Krystal.Gfx/Render2D/AtlasPages.hpp"
-#include "Krystal.Gfx/Render2D/Path2D.hpp"
 #include "Krystal.Gfx/Render2D/PathRasteriser.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Paint/Path.hpp"
 
 namespace krys::gfx
 {
@@ -68,12 +68,12 @@ namespace krys::gfx
 
     struct Key
     {
-      Path2D Path;
+      Path Path;
       Array<float, 4> Linear;
       Array<float, 2> Fraction;
-      FillRule Rule;
-      /// @brief The blur's standard deviation, in pixels; 0 for none.
-      float Blur;
+      WindRule Rule;
+      /// @brief The blur's standard deviations across and down, in pixels; 0 for none.
+      Array<float, 2> Blur;
 
       KRYS_NODISCARD bool operator==(const Key &) const noexcept = default;
     };
@@ -118,10 +118,10 @@ namespace krys::gfx
     ~MaskAtlas() noexcept;
 
     /// @brief The mask of `path`, mapped into target pixels by `transform` and blurred by a Gaussian with
-    /// standard deviation `blur` pixels (for shadows), rasterising it if it isn't cached. `clip` only limits
-    /// masks too large to cache.
-    KRYS_NODISCARD MaskLocation GetMask(const Path2D &path, const AffineTransform &transform, FillRule rule,
-                                        const RectI &clip, float blur = 0.f) noexcept;
+    /// standard deviations `blur` pixels across and down (for shadows), rasterising it if it isn't cached.
+    /// `clip` only limits masks too large to cache.
+    KRYS_NODISCARD MaskLocation GetMask(const Path &path, const AffineTransform &transform, WindRule rule,
+                                        const RectI &clip, Array<float, 2> blur = {}) noexcept;
 
     /// @brief Uploads a mask made elsewhere into a texture of its own, kept for this frame only.
     KRYS_NODISCARD MaskLocation UploadTransient(const CoverageMask &mask) noexcept;

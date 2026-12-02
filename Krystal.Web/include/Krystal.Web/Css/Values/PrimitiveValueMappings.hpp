@@ -32,15 +32,15 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Maths/CompositeOperation.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Maths/CompositeOperation.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
-#include "Krystal.Web/Graphics/Paths/WindRule.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/PositionTryOrder.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
@@ -88,7 +88,7 @@ namespace krys::web
 #define KRYS_EMIT_FROM_VALUE_ID_SWITCH_CASE(VALUE)                                                           \
   case css::ValueId::VALUE: return KRYS_MAPPING_TYPE::VALUE;
 #define KRYS_EMIT_VALUE_REPRESENTATION_SWITCH_CASE(VALUE)                                                    \
-  case web::KRYS_MAPPING_TYPE::VALUE: return visitor(css::keywords::VALUE {});
+  case KRYS_MAPPING_TYPE::VALUE: return visitor(css::keywords::VALUE {});
 
 #define KRYS_DEFINE_TO_VALUE_ID_FUNCTION                                                                     \
   KRYS_NODISCARD constexpr css::ValueId ToValueId(KRYS_MAPPING_TYPE value) noexcept                          \
@@ -116,10 +116,10 @@ namespace krys::web
 
 #define KRYS_DEFINE_VALUE_REPRESENTATION_FUNCTION                                                            \
   template <>                                                                                                \
-  struct style::ValueRepresentation<web::KRYS_MAPPING_TYPE>                                                  \
+  struct style::ValueRepresentation<KRYS_MAPPING_TYPE>                                                       \
   {                                                                                                          \
     template <typename... F>                                                                                 \
-    constexpr decltype(auto) operator()(web::KRYS_MAPPING_TYPE value, F &&...f) noexcept                     \
+    constexpr decltype(auto) operator()(KRYS_MAPPING_TYPE value, F &&...f) noexcept                          \
     {                                                                                                        \
       auto visitor = krys::CreateVisitor(std::forward<F>(f)...);                                             \
       switch (value)                                                                                         \
@@ -212,7 +212,7 @@ namespace krys::web
       case CompositeOperator::SourceOver: return css::ValueId::Add;
       case CompositeOperator::SourceIn:   return css::ValueId::Intersect;
       case CompositeOperator::SourceOut:  return css::ValueId::Subtract;
-      case CompositeOperator::XOR:        return css::ValueId::Exclude;
+      case CompositeOperator::Xor:        return css::ValueId::Exclude;
       default:                            break;
     }
     krys_debug_assert_msg(false, "Unexpected value");
@@ -233,7 +233,7 @@ namespace krys::web
       case CompositeOperator::DestinationIn:   return css::ValueId::DestinationIn;
       case CompositeOperator::DestinationOut:  return css::ValueId::DestinationOut;
       case CompositeOperator::DestinationAtop: return css::ValueId::DestinationAtop;
-      case CompositeOperator::XOR:             return css::ValueId::Xor;
+      case CompositeOperator::Xor:             return css::ValueId::Xor;
       case CompositeOperator::PlusDarker:      return css::ValueId::PlusDarker;
       case CompositeOperator::PlusLighter:     return css::ValueId::PlusLighter;
       case CompositeOperator::Difference:      break;
@@ -261,7 +261,7 @@ namespace krys::web
       case css::ValueId::DestinationOut:  return CompositeOperator::DestinationOut;
       case css::ValueId::DestinationAtop: return CompositeOperator::DestinationAtop;
       case css::ValueId::Xor:
-      case css::ValueId::Exclude:         return CompositeOperator::XOR;
+      case css::ValueId::Exclude:         return CompositeOperator::Xor;
       case css::ValueId::PlusDarker:      return CompositeOperator::PlusDarker;
       case css::ValueId::PlusLighter:     return CompositeOperator::PlusLighter;
       default:                            break;
@@ -1713,7 +1713,7 @@ namespace krys::web
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE TextSpacingTrim::TrimType
+#define KRYS_MAPPING_TYPE web::TextSpacingTrim::TrimType
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(SpaceAll) CASE(TrimAll) CASE(Auto)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE

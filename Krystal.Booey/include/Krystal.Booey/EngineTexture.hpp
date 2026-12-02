@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Colour/AlphaPremultiplication.hpp"
+#include "Krystal.Colour/AlphaPremultiplication.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Gfx/Handles.hpp"
 #include "Krystal.Web/Html/Canvas/EngineTexture.hpp"

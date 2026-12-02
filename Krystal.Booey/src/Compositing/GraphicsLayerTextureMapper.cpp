@@ -21,7 +21,7 @@
 #include "Krystal.Booey/Compositing/GraphicsLayerTextureMapper.hpp"
 #include "Krystal.Booey/Compositing/PlatformLayerDisplayDelegate.hpp"
 #include "Krystal.Booey/Compositing/TextureMapper.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
@@ -329,7 +329,7 @@ namespace krys::boo
     NotifyChange(BackfaceVisibilityChange);
   }
 
-  void GraphicsLayerTextureMapper::SetBackgroundColor(const web::Color &value) noexcept
+  void GraphicsLayerTextureMapper::SetBackgroundColor(const Colour &value) noexcept
   {
     if (value == BackgroundColor())
     {
@@ -359,7 +359,7 @@ namespace krys::boo
     NotifyChange(ContentsRectChange);
   }
 
-  void GraphicsLayerTextureMapper::SetContentsClippingRect(const web::FloatRoundedRect &rect) noexcept
+  void GraphicsLayerTextureMapper::SetContentsClippingRect(const RoundedRect &rect) noexcept
   {
     if (rect == _contentsClippingRect)
     {
@@ -381,7 +381,7 @@ namespace krys::boo
     NotifyChange(ContentsRectChange);
   }
 
-  void GraphicsLayerTextureMapper::SetContentsToSolidColor(const web::Color &color) noexcept
+  void GraphicsLayerTextureMapper::SetContentsToSolidColor(const Colour &color) noexcept
   {
     if (color == _solidColor)
     {
@@ -530,7 +530,7 @@ namespace krys::boo
     }
   }
 
-  void GraphicsLayerTextureMapper::SetDebugBorder(const web::Color &color, float width) noexcept
+  void GraphicsLayerTextureMapper::SetDebugBorder(const Colour &color, float width) noexcept
   {
     _debugBorderColor = color;
     _debugBorderWidth = width;
@@ -1012,8 +1012,7 @@ namespace krys::boo
     return canCompositeFilters;
   }
 
-  void GraphicsLayerTextureMapper::SetBackdropFiltersRect(
-    const web::FloatRoundedRect &backdropFiltersRect) noexcept
+  void GraphicsLayerTextureMapper::SetBackdropFiltersRect(const RoundedRect &backdropFiltersRect) noexcept
   {
     if (_backdropFiltersRect == backdropFiltersRect)
     {

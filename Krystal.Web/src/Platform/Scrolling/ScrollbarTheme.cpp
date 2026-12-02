@@ -39,7 +39,7 @@ namespace krys::web
   void ScrollbarTheme::DefaultPaintScrollCorner(ScrollableArea &, GraphicsContext &context,
                                                 const RectI &cornerRect) noexcept
   {
-    context.FillRect(RectF(cornerRect), Color::white);
+    context.FillRect(RectF(cornerRect), Colour::white);
   }
 
   ScrollbarButtonPressAction ScrollbarTheme::HandleMousePressEvent(Scrollbar &,

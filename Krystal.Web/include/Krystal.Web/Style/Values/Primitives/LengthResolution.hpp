@@ -25,8 +25,8 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Values/Primitives/Range.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include <cmath>

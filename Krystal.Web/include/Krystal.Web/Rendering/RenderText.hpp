@@ -25,11 +25,11 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Style/Difference.hpp"
@@ -206,11 +206,11 @@ namespace krys::web
 
     KRYS_NODISCARD int32 NextOffset(int32 current) const noexcept final;
 
-    KRYS_NODISCARD Color SelectionBackgroundColor() const noexcept;
+    KRYS_NODISCARD Colour SelectionBackgroundColor() const noexcept;
 
-    KRYS_NODISCARD Color SelectionForegroundColor() const noexcept;
+    KRYS_NODISCARD Colour SelectionForegroundColor() const noexcept;
 
-    KRYS_NODISCARD Color SelectionEmphasisMarkColor() const noexcept;
+    KRYS_NODISCARD Colour SelectionEmphasisMarkColor() const noexcept;
 
     KRYS_NODISCARD UniquePtr<RenderStyle> SelectionPseudoStyle() const noexcept;
 

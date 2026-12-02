@@ -20,8 +20,8 @@
  */
 
 #include "Krystal.Web/Svg/SVGAngleValue.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Svg/Internals/SVGParserUtilities.hpp"
 

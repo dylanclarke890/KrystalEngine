@@ -20,18 +20,18 @@
 #pragma once
 
 #include "Krystal.Booey/Compositing/TextureMapperAnimation.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Geometry/Point3.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
-#include "Krystal.Core/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Core/Memory/CanMakeCheckedPtr.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Time/MonotonicTime.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Point3.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp"
 
 namespace krys::boo
@@ -65,15 +65,15 @@ namespace krys::boo
       RectF ContentsRect;
       SizeF ContentsTileSize;
       SizeF ContentsTilePhase;
-      web::FloatRoundedRect ContentsClippingRect;
+      RoundedRect ContentsClippingRect;
       WeakPtr<TextureMapperLayer> MaskLayer;
       WeakPtr<TextureMapperLayer> ReplicaLayer;
       WeakPtr<TextureMapperLayer> BackdropLayer;
-      web::FloatRoundedRect BackdropFiltersRect;
-      web::Color SolidColor;
-      web::Color BackgroundColor;
+      RoundedRect BackdropFiltersRect;
+      Colour SolidColor;
+      Colour BackgroundColor;
       web::FilterOperations Filters;
-      web::Color DebugBorderColor;
+      Colour DebugBorderColor;
       float DebugBorderWidth {0};
       int32 RepaintCount {0};
       web::GraphicsLayerScalingFilter ContentsMinificationFilter {web::GraphicsLayerScalingFilter::Linear};
@@ -128,7 +128,7 @@ namespace krys::boo
 
     void SetBackdropLayer(TextureMapperLayer *backdropLayer) noexcept;
 
-    void SetBackdropFiltersRect(const web::FloatRoundedRect &backdropFiltersRect) noexcept;
+    void SetBackdropFiltersRect(const RoundedRect &backdropFiltersRect) noexcept;
 
     void SetPosition(const PointF &position) noexcept;
 
@@ -192,15 +192,15 @@ namespace krys::boo
 
     void SetOpacity(float opacity) noexcept;
 
-    void SetSolidColor(const web::Color &color) noexcept;
+    void SetSolidColor(const Colour &color) noexcept;
 
-    void SetBackgroundColor(const web::Color &color) noexcept;
+    void SetBackgroundColor(const Colour &color) noexcept;
 
     void SetContentsTileSize(const SizeF &size) noexcept;
 
     void SetContentsTilePhase(const SizeF &phase) noexcept;
 
-    void SetContentsClippingRect(const web::FloatRoundedRect &contentsClippingRect) noexcept;
+    void SetContentsClippingRect(const RoundedRect &contentsClippingRect) noexcept;
 
     void SetContentsRectClipsDescendants(bool clips) noexcept;
 
@@ -216,7 +216,7 @@ namespace krys::boo
       _state.ShowDebugBorders = showDebugBorder;
     }
 
-    void SetDebugBorderColor(web::Color debugBorderColor) noexcept
+    void SetDebugBorderColor(Colour debugBorderColor) noexcept
     {
       _state.DebugBorderColor = krys::move(debugBorderColor);
     }

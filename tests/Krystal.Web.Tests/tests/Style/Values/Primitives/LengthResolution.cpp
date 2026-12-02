@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/Primitives/Units.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"

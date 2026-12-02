@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Style/Calc/Tree.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericCategory.hpp"
 #include "Krystal.Web/Style/Calc/TreeCopy.hpp"
 #include "Krystal.Web/Style/Calc/TreeEvaluation.hpp"

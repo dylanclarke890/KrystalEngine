@@ -33,7 +33,7 @@ namespace krys::boo
                               const TransformationMatrix &modelViewMatrix,
                               float opacity) noexcept override = 0;
 
-    virtual void DrawRepaintCounter(TextureMapper &, int32, const web::Color &, const RectF &,
+    virtual void DrawRepaintCounter(TextureMapper &, int32, const Colour &, const RectF &,
                                     const TransformationMatrix &) noexcept
     {
     }
@@ -46,10 +46,10 @@ namespace krys::boo
   class TextureMapperSolidColorLayer : public TextureMapperBackingStore
   {
   private:
-    web::Color _color;
+    Colour _color;
 
   public:
-    void SetColor(web::Color color) noexcept
+    void SetColor(Colour color) noexcept
     {
       _color = krys::move(color);
     }

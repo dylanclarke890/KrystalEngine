@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Rendering/MotionPath.hpp"
-#include "Krystal.Core/Geometry/GeometryUtilities.hpp"
-#include "Krystal.Core/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Graphics/Geometry/RayIntersection.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
@@ -53,9 +53,9 @@ namespace krys::web
       return PointF(PointF(offsetFromContainingBlock) - referenceRect.Location());
     }
 
-    KRYS_NODISCARD FloatRoundedRect
-      ContainingBlockRectForRenderer(const RenderObject &renderer, const RenderBlock &container,
-                                     const style::OffsetPath &offsetPath) noexcept
+    KRYS_NODISCARD RoundedRect ContainingBlockRectForRenderer(const RenderObject &renderer,
+                                                              const RenderBlock &container,
+                                                              const style::OffsetPath &offsetPath) noexcept
     {
       if (auto box = offsetPath.TryBox())
       {
@@ -67,8 +67,8 @@ namespace krys::web
       auto referenceBox =
         offsetPath.SwitchOn([](const css::keywords::None &) { return CSSBoxType::BoxMissing; },
                             [](const auto &path) { return path.ReferenceBox(); });
-      return FloatRoundedRect {SnapRectToDevicePixelsIfNeeded(container.ReferenceBoxRect(referenceBox),
-                                                              Downcast<RenderLayerModelObject>(renderer))};
+      return RoundedRect {SnapRectToDevicePixelsIfNeeded(container.ReferenceBoxRect(referenceBox),
+                                                         Downcast<RenderLayerModelObject>(renderer))};
     }
 
     KRYS_NODISCARD PointF NormalPositionForOffsetPath(const style::OffsetPath &offsetPath,
@@ -285,7 +285,7 @@ namespace krys::web
     return path;
   }
 
-  KRYS_NODISCARD static FloatRoundedRect OffsetRectForData(const MotionPathData &data) noexcept
+  KRYS_NODISCARD static RoundedRect OffsetRectForData(const MotionPathData &data) noexcept
   {
     auto rect = data.ContainingBlockBoundingRect;
     auto shiftedPoint = data.OffsetFromContainingBlock;

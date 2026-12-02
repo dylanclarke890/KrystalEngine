@@ -24,13 +24,13 @@
  */
 
 #include "Krystal.Web/Platform/Pasteboard/DragImage.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Css/Font/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascadeDescription.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
@@ -244,7 +244,7 @@ namespace krys::web
     }
 
     void DrawTextAtPoint(GraphicsContext &context, utf8_stringview text, const PointI &point,
-                         const FontCascade &font, const Color &color) noexcept
+                         const FontCascade &font, const Colour &color) noexcept
     {
       TextRun run(text);
 
@@ -253,8 +253,8 @@ namespace krys::web
     }
 
     void DrawDoubledTextAtPoint(GraphicsContext &context, utf8_stringview text, const PointI &point,
-                                const FontCascade &font, const Color &topColor,
-                                const Color &bottomColor) noexcept
+                                const FontCascade &font, const Colour &topColor,
+                                const Colour &bottomColor) noexcept
     {
       GraphicsContextStateSaver stateSaver(context);
 
@@ -332,10 +332,10 @@ namespace krys::web
     constexpr auto backgroundColor = SRGBA<uint8> {140, 140, 140};
     const SizeF radii(DragLabelRadius, DragLabelRadius);
     RectI rect(0, 0, imageSize.Width(), imageSize.Height());
-    context.FillRoundedRect(FloatRoundedRect(RectF(rect), radii, radii, radii, radii), backgroundColor);
+    context.FillRoundedRect(RoundedRect(RectF(rect), radii, radii, radii, radii), backgroundColor);
 
     // Draw the text
-    constexpr auto topColor = Color::black;                         // original alpha = 0.75
+    constexpr auto topColor = Colour::black;                        // original alpha = 0.75
     constexpr auto bottomColor = SRGBA<uint8> {255, 255, 255, 127}; // original alpha = 0.5
     if (drawUrlString)
     {

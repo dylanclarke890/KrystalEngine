@@ -71,7 +71,7 @@ namespace krys::web::style
   template <>
   struct WindRuleComputation<Polygon>
   {
-    KRYS_NODISCARD web::WindRule operator()(const Polygon &) noexcept;
+    KRYS_NODISCARD WindRule operator()(const Polygon &) noexcept;
   };
 
   template <>

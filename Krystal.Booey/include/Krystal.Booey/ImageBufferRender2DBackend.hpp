@@ -26,10 +26,14 @@ namespace krys::web
   class NativeImage;
 }
 
+namespace krys::text
+{
+  class FontFaceCache;
+}
+
 namespace krys::boo
 {
   class AcceleratedImageBuffers;
-  class FontFaceCache;
   class ImageBufferRender2DBackend;
   class ImageBufferTextures;
 
@@ -155,10 +159,6 @@ namespace krys::boo
       bool ResetsClip {false};
       bool IsTransparencyLayer {false};
       List<ClipEntry> Clips;
-      Maybe<web::display_list::SetLineCap> LineCap;
-      Maybe<web::display_list::SetLineDash> LineDash;
-      Maybe<web::display_list::SetLineJoin> LineJoin;
-      Maybe<web::display_list::SetMiterLimit> MiterLimit;
     };
 
     Recorder _drawingContext;
@@ -200,7 +200,7 @@ namespace krys::boo
 
     /// @brief Renders what's been flushed into the texture with @p renderer, recording into @p commands,
     /// and returns the texture; invalid if it can't be made.
-    KRYS_NODISCARD gfx::TextureHandle Render(gfx::Renderer2D &renderer, FontFaceCache &fonts,
+    KRYS_NODISCARD gfx::TextureHandle Render(gfx::Renderer2D &renderer, text::FontFaceCache &fonts,
                                              ImageBufferTextures &imageBuffers,
                                              gfx::CommandBuffer &commands) noexcept;
 
@@ -234,7 +234,7 @@ namespace krys::boo
     KRYS_NON_COPY_MOVABLE(AcceleratedImageBuffers);
 
   private:
-    FontFaceCache &_fonts;
+    text::FontFaceCache &_fonts;
     List<WeakPtr<ImageBufferRender2DBackend>> _backends;
     List<WeakPtr<ImageBufferSnapshot>> _snapshots;
     /// @brief The textures of snapshots that are gone, which recorded commands may still draw.
@@ -245,7 +245,7 @@ namespace krys::boo
     UniquePtr<gfx::Renderer2D> _copier;
 
   public:
-    explicit AcceleratedImageBuffers(FontFaceCache &fonts) noexcept;
+    explicit AcceleratedImageBuffers(text::FontFaceCache &fonts) noexcept;
 
     ~AcceleratedImageBuffers() noexcept;
 

@@ -20,7 +20,7 @@
  */
 
 #include "Krystal.Web/Svg/SVGFitToViewBox.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Internals/SVGParserUtilities.hpp"
 #include "Krystal.Web/Svg/Properties/SVGPropertyOwnerRegistry.hpp"

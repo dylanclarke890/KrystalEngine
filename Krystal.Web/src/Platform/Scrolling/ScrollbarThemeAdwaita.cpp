@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Platform/Scrolling/ScrollbarThemeAdwaita.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
-#include "Krystal.Web/Graphics/Color/ColorLuminance.hpp"
+#include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -64,7 +64,7 @@ namespace krys::web
 
     /// @brief A thumb colour's shade for hovering and pressing: lighter for a dark colour, darker for a light
     /// one.
-    KRYS_NODISCARD Color ThumbStateColor(const Color &color, bool darkThumb) noexcept
+    KRYS_NODISCARD Colour ThumbStateColor(const Colour &color, bool darkThumb) noexcept
     {
       return darkThumb ? color.Lightened() : color.Darkened();
     }
@@ -171,12 +171,12 @@ namespace krys::web
       return true;
     }
 
-    Color overlayThumbBorderColor;
-    Color overlayTroughBorderColor;
-    Color overlayTroughColor;
-    Color thumbHoveredColor;
-    Color thumbPressedColor;
-    Color thumbColor;
+    Colour overlayThumbBorderColor;
+    Colour overlayTroughBorderColor;
+    Colour overlayTroughColor;
+    Colour thumbHoveredColor;
+    Colour thumbPressedColor;
+    Colour thumbColor;
 
     if (scrollbar.GetScrollableArea().UseDarkAppearanceForScrollbars())
     {

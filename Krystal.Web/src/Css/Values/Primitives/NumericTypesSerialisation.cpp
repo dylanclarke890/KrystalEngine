@@ -24,8 +24,8 @@
 
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/NumberFormatting.hpp"
 #include <cmath>
 #include <limits>
 
@@ -73,7 +73,7 @@ namespace krys::web::css
       return;
     }
 
-    FormatCSSNumber(builder, number.Value);
+    FormatCssNumber(builder, number.Value);
     builder.Append(number.Suffix);
   }
 

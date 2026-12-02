@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/RenderTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"

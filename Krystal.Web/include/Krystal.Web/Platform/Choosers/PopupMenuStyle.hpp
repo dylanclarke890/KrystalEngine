@@ -25,9 +25,9 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/String.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
@@ -58,8 +58,8 @@ namespace krys::web
     };
 
   private:
-    Color _foregroundColor;
-    Color _backgroundColor;
+    Colour _foregroundColor;
+    Colour _backgroundColor;
     FontCascade _font;
     utf8_string _language;
     bool _visible;
@@ -72,7 +72,7 @@ namespace krys::web
     Size _menuSize;
 
   public:
-    PopupMenuStyle(Color foreground, Color background, const FontCascade &font, utf8_string language,
+    PopupMenuStyle(Colour foreground, Colour background, const FontCascade &font, utf8_string language,
                    bool visible, bool isDisplayNone, bool hasDefaultAppearance,
                    text::TextDirection textDirection, bool hasTextDirectionOverride,
                    BackgroundColorType backgroundColorType = BackgroundColorType::DefaultBackgroundColor,
@@ -85,12 +85,12 @@ namespace krys::web
     {
     }
 
-    KRYS_NODISCARD const Color &ForegroundColor() const noexcept
+    KRYS_NODISCARD const Colour &ForegroundColor() const noexcept
     {
       return _foregroundColor;
     }
 
-    KRYS_NODISCARD const Color &BackgroundColor() const noexcept
+    KRYS_NODISCARD const Colour &BackgroundColor() const noexcept
     {
       return _backgroundColor;
     }

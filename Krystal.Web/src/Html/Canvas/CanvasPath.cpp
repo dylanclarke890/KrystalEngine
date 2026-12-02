@@ -34,13 +34,13 @@
 
 #include "Krystal.Web/Html/Canvas/CanvasPath.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -465,7 +465,7 @@ namespace krys::web::html
     // (Its clockwise substeps are Path::AddRoundedRect's.)
     if (clockwise)
     {
-      _path.AddRoundedRect(FloatRoundedRect {
+      _path.AddRoundedRect(RoundedRect {
         RectF(x, y, width, height),
         {upperLeft.X(), upperLeft.Y()},
         {upperRight.X(), upperRight.Y()},

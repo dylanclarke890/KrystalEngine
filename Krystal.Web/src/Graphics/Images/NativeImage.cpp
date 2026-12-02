@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
-#include "Krystal.Core/Colour/ColourTypes.hpp"
-#include "Krystal.Core/Colour/ColourUtilities.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
+#include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourTypes.hpp"
+#include "Krystal.Colour/ColourUtilities.hpp"
 
 namespace krys::web
 {
@@ -68,7 +68,7 @@ namespace krys::web
     return true;
   }
 
-  Maybe<Color> NativeImage::SinglePixelSolidColor() const noexcept
+  Maybe<Colour> NativeImage::SinglePixelSolidColor() const noexcept
   {
     if (Size() != SizeI(1, 1) || _platformImage->External())
     {
@@ -80,7 +80,7 @@ namespace krys::web
     {
       pixel = Unpremultiplied(pixel);
     }
-    return Color(pixel);
+    return Colour(pixel);
   }
 
   void NativeImage::ReplacePlatformImage(PlatformImagePtr &&platformImage) noexcept

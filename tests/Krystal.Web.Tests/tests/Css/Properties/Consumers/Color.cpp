@@ -1,5 +1,8 @@
 ﻿#include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourInterpolationMethod.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Parser/InputStream.hpp"
 #include "Krystal.Web/Css/Parser/ParserContext.hpp"
@@ -16,9 +19,6 @@
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
-#include "Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -76,16 +76,16 @@ namespace krys::web::css::tests
       return color ? SerialiseToNarrow(*color) : std::string("<invalid>");
     }
 
-    web::Color Resolve(const Color &color)
+    Colour Resolve(const Color &color)
     {
       PlatformColorResolutionState state;
       return CreateColor(color, state);
     }
 
     /// @brief The colour as 8-bit sRGB, converting out-of-line colours.
-    SRGBA<uint8> Bytes(const web::Color &color)
+    SRGBA<uint8> Bytes(const Colour &color)
     {
-      return color.ToColorTypeLossy<SRGBA<uint8>>();
+      return color.ToColourTypeLossy<SRGBA<uint8>>();
     }
 
     SRGBA<uint8> Bytes(utf8_stringview css, const ParseOptions &options = {})
@@ -278,7 +278,7 @@ namespace krys::web::css::tests
       auto lab = Parse(u8"lab(calc(25 * 2) 0 0)");
       REQUIRE(lab);
       CHECK_FALSE(lab->IsResolved());
-      auto resolved = SerialisationForCSS(Resolve(*lab));
+      auto resolved = SerialisationForCss(Resolve(*lab));
       CHECK(std::string(resolved.begin(), resolved.end()) == "lab(50 0 0)");
     }
 
@@ -395,7 +395,7 @@ namespace krys::web::css::tests
     ParserContext context {ParserMode::HTMLStandard};
 
     PlatformColorResolutionState state;
-    CHECK(ParseColorRawGeneral(u8"  red ", context, {}, state) == web::Color::red);
+    CHECK(ParseColorRawGeneral(u8"  red ", context, {}, state) == Colour::red);
     CHECK(Bytes(ParseColorRawGeneral(u8"rgb(from red b g r)", context, {}, state))
           == SRGBA<uint8> {0, 0, 255});
     CHECK_FALSE(ParseColorRawGeneral(u8"red blue", context, {}, state).IsValid());
@@ -403,13 +403,13 @@ namespace krys::web::css::tests
     CHECK_FALSE(ParseColorRawGeneral(u8"   ", context, {}, state).IsValid());
     CHECK_FALSE(DeprecatedParseColorRawWithoutContext(u8"").IsValid());
 
-    CHECK(ParseColorRawSimple(u8"#00ff00", context) == web::Color::green);
+    CHECK(ParseColorRawSimple(u8"#00ff00", context) == Colour::green);
     CHECK_FALSE(ParseColorRawSimple(u8"rgb(0 255 0)", context).IsValid());
-    CHECK(ParseColorRaw(u8"rgb(0 255 0)", context) == web::Color::green);
-    CHECK(ParseColorRaw(u8"lime", context) == web::Color::green);
+    CHECK(ParseColorRaw(u8"rgb(0 255 0)", context) == Colour::green);
+    CHECK(ParseColorRaw(u8"lime", context) == Colour::green);
 
-    CHECK(DeprecatedParseColorRawWithoutContext(u8"blue") == web::Color::blue);
-    CHECK(DeprecatedParseColorRawWithoutContext(u8"hwb(240 0% 0%)") == web::Color::blue);
+    CHECK(DeprecatedParseColorRawWithoutContext(u8"blue") == Colour::blue);
+    CHECK(DeprecatedParseColorRawWithoutContext(u8"hwb(240 0% 0%)") == Colour::blue);
     CHECK_FALSE(DeprecatedParseColorRawWithoutContext(u8"currentcolor").IsValid());
     CHECK_FALSE(DeprecatedParseColorRawWithoutContext(u8"blue,").IsValid());
 

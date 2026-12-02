@@ -19,22 +19,24 @@
  */
 
 #include "Krystal.Web/Graphics/Filters/FEDropShadow.hpp"
+#include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Graphics/Filters/FEGaussianBlur.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 #include <algorithm>
 
 namespace krys::web
 {
-  Ref<FEDropShadow> FEDropShadow::Create(float stdX, float stdY, float dx, float dy, const Color &shadowColor,
-                                         float shadowOpacity) noexcept
+  Ref<FEDropShadow> FEDropShadow::Create(float stdX, float stdY, float dx, float dy,
+                                         const Colour &shadowColor, float shadowOpacity) noexcept
   {
     return AdoptRef(*new FEDropShadow(stdX, stdY, dx, dy, shadowColor, shadowOpacity));
   }
 
-  FEDropShadow::FEDropShadow(float stdX, float stdY, float dx, float dy, Color shadowColor,
+  FEDropShadow::FEDropShadow(float stdX, float stdY, float dx, float dy, Colour shadowColor,
                              float shadowOpacity) noexcept
       : FilterEffect(FilterEffect::Type::FEDropShadow), _stdX(stdX), _stdY(stdY), _dx(dx), _dy(dy),
         _shadowColor(krys::move(shadowColor)), _shadowOpacity(shadowOpacity)
@@ -88,7 +90,7 @@ namespace krys::web
     return true;
   }
 
-  bool FEDropShadow::SetShadowColor(const Color &shadowColor) noexcept
+  bool FEDropShadow::SetShadowColor(const Colour &shadowColor) noexcept
   {
     if (_shadowColor == shadowColor)
     {
@@ -140,27 +142,22 @@ namespace krys::web
   EnumSet<FilterRenderingMode> FEDropShadow::SupportedFilterRenderingModes(
     EnumSet<FilterRenderingMode> preferredFilterRenderingModes) const noexcept
   {
-    // The accelerated backend draws any shadow. The graphics context blurs a shadow by one standard
-    // deviation, the same along both axes.
-    EnumSet<FilterRenderingMode> modes = FilterRenderingMode::Accelerated;
-    if (_stdX == _stdY)
-    {
-      modes.Add(FilterRenderingMode::GraphicsContext);
-    }
-    return modes & preferredFilterRenderingModes;
+    // Both draw any shadow.
+    return EnumSet<FilterRenderingMode> {FilterRenderingMode::Accelerated,
+                                         FilterRenderingMode::GraphicsContext}
+           & preferredFilterRenderingModes;
   }
 
-  Maybe<GraphicsStyle> FEDropShadow::CreateGraphicsStyle(GraphicsContext &,
-                                                         const Filter &filter) const noexcept
+  Maybe<LayerFilter> FEDropShadow::CreateLayerFilter(GraphicsContext &, const Filter &filter) const noexcept
   {
-    krys_debug_assert(_stdX == _stdY);
-
-    // The blur radius, twice the standard deviation, as shadows have it.
+    // The blur radius, twice the standard deviations, as shadows have it.
     auto offset = filter.ResolvedSize({_dx, _dy});
     auto stdDeviation = filter.ResolvedSize({_stdX, _stdY});
 
-    return GraphicsDropShadow {offset, stdDeviation.Width() * 2.f, _shadowColor, ShadowRadiusMode::Default,
-                               _shadowOpacity};
+    return LayerFilter::DropShadow(
+      {.Offset = offset,
+       .BlurRadius = stdDeviation * 2.f,
+       .Colour = _shadowColor.ColourWithAlphaMultipliedBy(_shadowOpacity).ToColourTypeLossy<SRGBA<uint8>>()});
   }
 
   TextStream &FEDropShadow::ExternalRepresentation(TextStream &ts,
@@ -176,5 +173,53 @@ namespace krys::web
 
     ts << u8"]\n";
     return ts;
+  }
+
+  bool FEDropShadow::BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                     Span<const Ref<FilterImage>>, Span<const FilterInput> reads,
+                                     const FilterImage &result, FilterNode &node) const noexcept
+  {
+    // The input's alpha in the shadow's colour, blurred and moved, under the input.
+    const auto colour = FilterGraphBuilder::ComponentsOf(ShadowColor(), result.ColorSpace());
+    auto alpha = node;
+    alpha.Type = FilterNode::Kind::ColourMatrix;
+    alpha.Matrix = {0.f,
+                    0.f,
+                    0.f,
+                    0.f,
+                    colour[0],
+                    0.f,
+                    0.f,
+                    0.f,
+                    0.f,
+                    colour[1],
+                    0.f,
+                    0.f,
+                    0.f,
+                    0.f,
+                    colour[2],
+                    0.f,
+                    0.f,
+                    0.f,
+                    colour[3] * ShadowOpacity(),
+                    0.f};
+    const auto alphaIndex = builder.AddNode(krys::move(alpha));
+
+    const auto stdDeviation =
+      filter.ScaledByFilterScale(filter.ResolvedSize({StdDeviationX(), StdDeviationY()}));
+    auto blur = FilterGraphBuilder::NodeFor(FilterNode::Kind::Blur, result);
+    blur.Inputs = {FilterInput::Node(alphaIndex)};
+    blur.StandardDeviation = {stdDeviation.Width(), stdDeviation.Height()};
+    const auto blurIndex = builder.AddNode(krys::move(blur));
+
+    const auto offset = filter.ScaledByFilterScale(filter.ResolvedSize({Dx(), Dy()}));
+    auto moved = FilterGraphBuilder::NodeFor(FilterNode::Kind::Offset, result);
+    moved.Inputs = {FilterInput::Node(blurIndex)};
+    moved.Offset = {offset.Width(), offset.Height()};
+    const auto movedIndex = builder.AddNode(krys::move(moved));
+
+    node.Type = FilterNode::Kind::Composite;
+    node.Inputs = {reads.empty() ? FilterInput {} : reads[0], FilterInput::Node(movedIndex)};
+    return true;
   }
 }

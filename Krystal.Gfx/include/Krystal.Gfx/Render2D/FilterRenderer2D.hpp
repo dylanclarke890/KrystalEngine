@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Expected.hpp"
@@ -10,10 +11,19 @@
 #include "Krystal.Gfx/Device.hpp"
 #include "Krystal.Gfx/Formats.hpp"
 #include "Krystal.Gfx/Handles.hpp"
-#include "Krystal.Gfx/Render2D/FilterGraph2D.hpp"
+#include "Krystal.Paint/FilterGraph.hpp"
 
 namespace krys::gfx
 {
+  /// @brief A filter's result: a premultiplied texture whose texel (0, 0) is the top-left of `Region`, and
+  /// the result's colour space.
+  struct FilterResult2D
+  {
+    TextureHandle Texture {};
+    RectI Region {};
+    FilterColourSpace ColourSpace {FilterColourSpace::SRGB};
+  };
+
   /// @brief Evaluates filter graphs on the GPU: each node is a pass (a blur or morphology two) into a texture
   /// of its own.
   ///
@@ -62,9 +72,10 @@ namespace krys::gfx
 
     ~FilterRenderer2D() noexcept;
 
-    /// @brief Records `graph`'s passes into `commands`; nothing when the graph has no nodes or its result is
-    /// empty.
-    KRYS_NODISCARD Maybe<FilterResult2D> Render(CommandBuffer &commands, const FilterGraph2D &graph) noexcept;
+    /// @brief Records `graph`'s passes into `commands`, reading `sources` as the graph's sources (a texture
+    /// each, in order); nothing when the graph has no nodes, its result is empty, or a source is missing.
+    KRYS_NODISCARD Maybe<FilterResult2D> Render(CommandBuffer &commands, const FilterGraph &graph,
+                                                Span<const TextureHandle> sources) noexcept;
 
   private:
     KRYS_NODISCARD Expected<void> Initialise() noexcept;

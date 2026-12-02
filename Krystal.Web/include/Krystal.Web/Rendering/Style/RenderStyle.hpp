@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/GeometryForward.hpp"
+#include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleProperties.hpp"
@@ -254,7 +254,7 @@ namespace krys::web
 
     KRYS_NODISCARD float UsedStrokeWidth(const SizeI &viewportSize) const noexcept;
 
-    KRYS_NODISCARD web::Color UsedStrokeColor() const noexcept;
+    KRYS_NODISCARD Colour UsedStrokeColor() const noexcept;
 
     KRYS_NODISCARD inline web::PointerEvents UsedPointerEvents() const noexcept;
 
@@ -270,14 +270,14 @@ namespace krys::web
 
     KRYS_NODISCARD inline float UsedPerspective() const noexcept;
 
-    KRYS_NODISCARD web::Color UsedScrollbarThumbColor() const noexcept;
+    KRYS_NODISCARD Colour UsedScrollbarThumbColor() const noexcept;
 
-    KRYS_NODISCARD web::Color UsedScrollbarTrackColor() const noexcept;
+    KRYS_NODISCARD Colour UsedScrollbarTrackColor() const noexcept;
 
     /// @brief The thumb and track colours of `scrollbar-color`, or nothing for `auto`.
     KRYS_NODISCARD Maybe<web::ScrollbarColor> UsedScrollbarColor() const noexcept;
 
-    KRYS_NODISCARD web::Color UsedAccentColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour UsedAccentColor(style::ColorOptions) const noexcept;
     // FIXME: `usedFloat()` and `usedClear()` (logical left/right, block-relative) come with the renderers.
 
     // MARK: - has*()
@@ -465,9 +465,9 @@ namespace krys::web
 
     // Resolves the currentColor keyword, but must not be used for the "color" property which has a different
     // semantic.
-    KRYS_NODISCARD web::Color ColorResolvingCurrentColor(css::PropertyId colorProperty) const noexcept;
+    KRYS_NODISCARD Colour ColorResolvingCurrentColor(css::PropertyId colorProperty) const noexcept;
 
-    KRYS_NODISCARD web::Color ColorResolvingCurrentColor(const style::Color &) const noexcept;
+    KRYS_NODISCARD Colour ColorResolvingCurrentColor(const style::Color &) const noexcept;
 
   private:
     // This constructor is used to implement the replace operation.

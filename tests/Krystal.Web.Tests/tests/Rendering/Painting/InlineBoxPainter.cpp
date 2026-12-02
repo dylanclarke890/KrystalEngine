@@ -22,10 +22,10 @@ namespace krys::web::tests
   (composite-operation source-over)
   (blend-mode normal))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #FF0000))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (13,-2) size 21x2)
@@ -40,10 +40,10 @@ namespace krys::web::tests
   (rect at (32,-2) size 2x21)
   (border-thickness 1.00))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #000000))
-  (stroke-style solid-stroke)
+  (line-style solid)
   (should-antialias 1))
 (draw-glyphs
   (local-anchor (15.34,14))
@@ -68,10 +68,10 @@ namespace krys::web::tests
   (composite-operation source-over)
   (blend-mode normal))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #FF0000))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (0,-2) size 32x2)
@@ -83,10 +83,10 @@ namespace krys::web::tests
   (rect at (0,-2) size 2x21)
   (border-thickness 1.00))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #000000))
-  (stroke-style solid-stroke)
+  (line-style solid)
   (should-antialias 1))
 (draw-glyphs
   (local-anchor (5,14))
@@ -98,10 +98,10 @@ namespace krys::web::tests
   (composite-operation source-over)
   (blend-mode normal))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #FF0000))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (0,16) size 27x2)
@@ -110,10 +110,10 @@ namespace krys::web::tests
   (rect at (0,35) size 27x2)
   (border-thickness 1.00))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #000000))
-  (stroke-style solid-stroke)
+  (line-style solid)
   (should-antialias 1))
 (draw-glyphs
   (local-anchor (0,32))
@@ -125,10 +125,10 @@ namespace krys::web::tests
   (composite-operation source-over)
   (blend-mode normal))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #FF0000))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (0,34) size 29x2)
@@ -140,10 +140,10 @@ namespace krys::web::tests
   (rect at (27,34) size 2x21)
   (border-thickness 1.00))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #000000))
-  (stroke-style solid-stroke)
+  (line-style solid)
   (should-antialias 1))
 (draw-glyphs
   (local-anchor (0,50))
@@ -163,10 +163,10 @@ namespace krys::web::tests
   (composite-operation source-over)
   (blend-mode normal))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #FF0000))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (0,-2) size 31x2)
@@ -181,10 +181,10 @@ namespace krys::web::tests
   (rect at (29,-2) size 2x21)
   (border-thickness 1.00))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #000000))
-  (stroke-style solid-stroke)
+  (line-style solid)
   (should-antialias 1))
 (draw-glyphs
   (local-anchor (2,14))
@@ -196,10 +196,10 @@ namespace krys::web::tests
   (composite-operation source-over)
   (blend-mode normal))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #FF0000))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (0,16) size 31x2)
@@ -214,10 +214,10 @@ namespace krys::web::tests
   (rect at (29,16) size 2x21)
   (border-thickness 1.00))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #000000))
-  (stroke-style solid-stroke)
+  (line-style solid)
   (should-antialias 1))
 (draw-glyphs
   (local-anchor (2,32))
@@ -259,10 +259,8 @@ namespace krys::web::tests
   (change-flags [drop-shadow])
   (drop-shadow 
     (offset width=2 height=2)
-    (radius 0.00)
-    (color #FF0000)
-    (shadows-use-legacy-radius 0)
-    (opacity 1.00)))
+    (blur-radius width=0 height=0)
+    (colour #FF0000)))
 (fill-composited-rect
   (rect at (0,0) size 55x17)
   (color #FFFFFF)

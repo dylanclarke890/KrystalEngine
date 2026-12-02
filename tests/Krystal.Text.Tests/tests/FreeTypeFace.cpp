@@ -1,6 +1,8 @@
 ﻿#include "Krystal.Text/FreeTypeFace.hpp"
+#include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Paint/Path.hpp"
 #include <cstring>
 #include <filesystem>
 #include <freetype/freetype.h>
@@ -84,5 +86,54 @@ namespace krys::text::tests
     CHECK(FreeTypeFace::FaceCount(*data) == 0u);
     CHECK_FALSE(FreeTypeFace::Create(data, 0));
     CHECK_FALSE(FreeTypeFace::Create(LiberationSans(), 1));
+  }
+
+  TEST_CASE("FreeTypeFace: measures and outlines glyphs", "[Text]")
+  {
+    auto face = FreeTypeFace::Create(LiberationSans(), 0);
+    REQUIRE(face);
+    const auto h = face->GlyphIndex(U'H');
+
+    // Metrics are in font units: the ascent above the baseline and the descent below it, both positive.
+    const auto metrics = face->Metrics();
+    CHECK(metrics.Ascent > 0.f);
+    CHECK(metrics.Descent > 0.f);
+    CHECK(metrics.UnderlinePosition < 0.f);
+    CHECK(metrics.UnderlineThickness > 0.f);
+    REQUIRE(metrics.CapHeight);
+    CHECK(*metrics.CapHeight > 0.f);
+
+    // H sits on the baseline (y pointing up) and reaches the cap height.
+    const auto bounds = face->GlyphBounds(h, GlyphOrientation::Horizontal);
+    REQUIRE(bounds);
+    CHECK(bounds->Y() == *metrics.CapHeight);
+    const auto advance = face->GlyphAdvance(h, GlyphOrientation::Horizontal);
+    REQUIRE(advance);
+    CHECK(*advance > bounds->Width());
+
+    // The outline is in pixels with y pointing down: H's top is the cap height above the baseline.
+    const float size = static_cast<float>(face->UnitsPerEm());
+    const auto outline = face->GlyphOutline(h, size, {});
+    const auto box = outline.FastBoundingRect();
+    CHECK(box.Y() == -*metrics.CapHeight);
+    CHECK(box.MaxY() == 0.f);
+
+    // A synthetic oblique slants it right by a quarter of the height; a synthetic bold thickens it.
+    const auto oblique = face->GlyphOutline(h, size, {.Oblique = true}).FastBoundingRect();
+    CHECK(oblique.MaxX() - box.MaxX() == *metrics.CapHeight * SyntheticStyle::ObliqueSlant);
+    const auto bold = face->GlyphOutline(h, size, {.Bold = true}).FastBoundingRect();
+    CHECK(bold.Width() > box.Width());
+
+    CHECK(face->GlyphOutline(face->GlyphIndex(U' '), size, {}).IsEmpty());
+
+    // Bounds measure the synthetic styles too, as the outline has them.
+    const auto obliqueBounds = face->GlyphBounds(h, GlyphOrientation::Horizontal, {.Oblique = true});
+    REQUIRE(obliqueBounds);
+    CHECK(obliqueBounds->Width() - bounds->Width()
+          == Catch::Approx(*metrics.CapHeight * SyntheticStyle::ObliqueSlant).margin(1.0));
+    const auto boldBounds = face->GlyphBounds(h, GlyphOrientation::Horizontal, {.Bold = true});
+    REQUIRE(boldBounds);
+    CHECK(boldBounds->Width() > bounds->Width());
+    CHECK(boldBounds->Y() > bounds->Y());
   }
 }

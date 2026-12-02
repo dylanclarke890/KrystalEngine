@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Graphics/Controls/ControlPart.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 
 namespace krys::web
@@ -71,8 +71,8 @@ namespace krys::web
     return platformControl->RectForBounds(bounds, style);
   }
 
-  void ControlPart::Draw(GraphicsContext &context, const FloatRoundedRect &borderRect,
-                         float deviceScaleFactor, const ControlStyle &style) const noexcept
+  void ControlPart::Draw(GraphicsContext &context, const RoundedRect &borderRect, float deviceScaleFactor,
+                         const ControlStyle &style) const noexcept
   {
     auto *platformControl = GetPlatformControl();
     if (!platformControl)

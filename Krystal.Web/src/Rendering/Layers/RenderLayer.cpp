@@ -47,10 +47,10 @@
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleAttributeMutationScope.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -5631,7 +5631,9 @@ namespace krys::web
         auto shapeRect = ComputeRoundedRectForBoxShape(box->ReferenceBox(), *renderBox)
                            .PixelSnappedRoundedRectForPainting(Renderer().GetDocument().DeviceScaleFactor());
         shapeRect.Move(SizeF(offsetFromRoot));
-        return {shapeRect.GetPath(), WindRule::NonZero};
+        Path path;
+        path.AddRoundedRect(shapeRect);
+        return {path, WindRule::NonZero};
       }
     }
 

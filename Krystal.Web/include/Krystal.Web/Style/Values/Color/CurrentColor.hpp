@@ -26,10 +26,10 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Types/CSSOMString.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 
 namespace krys::web::css
 {
@@ -44,7 +44,7 @@ namespace krys::web::style
     KRYS_NODISCARD constexpr bool operator==(const CurrentColor &) const noexcept = default;
   };
 
-  KRYS_NODISCARD inline web::Color ResolveColor(const CurrentColor &, const web::Color &currentColor) noexcept
+  KRYS_NODISCARD inline Colour ResolveColor(const CurrentColor &, const Colour &currentColor) noexcept
   {
     return currentColor;
   }

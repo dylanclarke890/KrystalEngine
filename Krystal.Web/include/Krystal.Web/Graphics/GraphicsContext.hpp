@@ -27,11 +27,11 @@
 #pragma once
 
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
-#include "Krystal.Core/Geometry/Segment.hpp"
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Segment.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/GlyphBufferMembers.hpp"
@@ -39,14 +39,17 @@
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Images/ImagePaintingOptions.hpp"
-#include "Krystal.Web/Graphics/Paths/DashArray.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
+
+namespace krys
+{
+  class RoundedRect;
+}
 
 namespace krys::web
 {
   class Filter;
   class FilterResults;
-  class FloatRoundedRect;
   class Font;
   class FontCascade;
   class Gradient;
@@ -142,7 +145,7 @@ namespace krys::web
       return _state.FillBrush();
     }
 
-    KRYS_NODISCARD const Color &FillColor() const noexcept
+    KRYS_NODISCARD const Colour &FillColor() const noexcept
     {
       return FillBrush().GetColor();
     }
@@ -168,7 +171,7 @@ namespace krys::web
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::FillBrush));
     }
 
-    void SetFillColor(const Color &color) noexcept
+    void SetFillColor(const Colour &color) noexcept
     {
       _state.SetFillColor(color);
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::FillBrush));
@@ -202,7 +205,7 @@ namespace krys::web
       return _state.StrokeBrush();
     }
 
-    KRYS_NODISCARD const Color &StrokeColor() const noexcept
+    KRYS_NODISCARD const Colour &StrokeColor() const noexcept
     {
       return StrokeBrush().GetColor();
     }
@@ -228,7 +231,7 @@ namespace krys::web
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeBrush));
     }
 
-    void SetStrokeColor(const Color &color) noexcept
+    void SetStrokeColor(const Colour &color) noexcept
     {
       _state.SetStrokeColor(color);
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeBrush));
@@ -258,23 +261,56 @@ namespace krys::web
                            GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeThickness));
     }
 
-    KRYS_NODISCARD web::StrokeStyle GetStrokeStyle() const noexcept
+    /// @brief How strokes are drawn: the stroke thickness as its width, and its caps, joins, miter limit and
+    /// dashes.
+    KRYS_NODISCARD const StrokeStyle &GetStrokeStyle() const noexcept
     {
       return _state.GetStrokeStyle();
     }
 
-    void SetStrokeStyle(web::StrokeStyle style) noexcept
+    void SetLineCap(LineCap lineCap) noexcept
     {
-      _state.SetStrokeStyle(style);
+      _state.SetLineCap(lineCap);
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeStyle));
     }
 
-    KRYS_NODISCARD Maybe<GraphicsDropShadow> DropShadow() const noexcept
+    void SetLineJoin(LineJoin lineJoin) noexcept
+    {
+      _state.SetLineJoin(lineJoin);
+      DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeStyle));
+    }
+
+    void SetMiterLimit(float miterLimit) noexcept
+    {
+      _state.SetMiterLimit(miterLimit);
+      DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeStyle));
+    }
+
+    /// @brief Alternating dash and gap lengths, starting @p dashOffset into the pattern; none for a solid
+    /// stroke.
+    void SetLineDash(List<float> dashes, float dashOffset) noexcept
+    {
+      _state.SetLineDash(krys::move(dashes), dashOffset);
+      DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeStyle));
+    }
+
+    KRYS_NODISCARD web::LineStyle GetLineStyle() const noexcept
+    {
+      return _state.GetLineStyle();
+    }
+
+    void SetLineStyle(web::LineStyle style) noexcept
+    {
+      _state.SetLineStyle(style);
+      DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::LineStyle));
+    }
+
+    KRYS_NODISCARD Maybe<krys::DropShadow> DropShadow() const noexcept
     {
       return _state.DropShadow();
     }
 
-    void SetDropShadow(const GraphicsDropShadow &dropShadow) noexcept
+    void SetDropShadow(const krys::DropShadow &dropShadow) noexcept
     {
       _state.SetDropShadow(dropShadow);
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::DropShadow));
@@ -296,18 +332,19 @@ namespace krys::web
       return DropShadow() && DropShadow()->HasOutsets();
     }
 
-    KRYS_NODISCARD Maybe<GraphicsStyle> Style() const noexcept
+    /// @brief The filter the next transparency layer is composited with, in the current coordinates.
+    KRYS_NODISCARD Maybe<krys::LayerFilter> GetLayerFilter() const noexcept
     {
-      return _state.Style();
+      return _state.GetLayerFilter();
     }
 
-    void SetStyle(const Maybe<GraphicsStyle> &style) noexcept
+    void SetLayerFilter(const Maybe<krys::LayerFilter> &layerFilter) noexcept
     {
-      _state.SetStyle(style);
-      DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::Style));
+      _state.SetLayerFilter(layerFilter);
+      DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::LayerFilter));
     }
 
-    KRYS_NODISCARD web::CompositeMode GetCompositeMode() const noexcept
+    KRYS_NODISCARD CompositeMode GetCompositeMode() const noexcept
     {
       return _state.GetCompositeMode();
     }
@@ -317,12 +354,12 @@ namespace krys::web
       return GetCompositeMode().Operation;
     }
 
-    KRYS_NODISCARD web::BlendMode GetBlendMode() const noexcept
+    KRYS_NODISCARD krys::BlendMode GetBlendMode() const noexcept
     {
       return GetCompositeMode().BlendMode;
     }
 
-    void SetCompositeMode(web::CompositeMode compositeMode) noexcept
+    void SetCompositeMode(CompositeMode compositeMode) noexcept
     {
       _state.SetCompositeMode(compositeMode);
       DidUpdateSingleState(_state,
@@ -330,7 +367,7 @@ namespace krys::web
     }
 
     void SetCompositeOperation(CompositeOperator operation,
-                               web::BlendMode blendMode = BlendMode::Normal) noexcept
+                               krys::BlendMode blendMode = BlendMode::Normal) noexcept
     {
       SetCompositeMode({operation, blendMode});
     }
@@ -483,8 +520,8 @@ namespace krys::web
 
     virtual void DrawEllipse(const RectF &) noexcept = 0;
 
-    virtual void DrawRaisedEllipse(const RectF &, const Color &ellipseColor,
-                                   const Color &shadowColor) noexcept;
+    virtual void DrawRaisedEllipse(const RectF &, const Colour &ellipseColor,
+                                   const Colour &shadowColor) noexcept;
 
     virtual void FillPath(const Path &) noexcept = 0;
 
@@ -504,35 +541,27 @@ namespace krys::web
 
     virtual void FillRect(const RectF &, RequiresClipToRect = RequiresClipToRect::Yes) noexcept = 0;
 
-    virtual void FillRect(const RectF &, const Color &) noexcept = 0;
+    virtual void FillRect(const RectF &, const Colour &) noexcept = 0;
 
     virtual void FillRect(const RectF &, Gradient &, const AffineTransform &,
                           RequiresClipToRect = RequiresClipToRect::Yes) noexcept = 0;
 
     virtual void FillRect(const RectF &, Gradient &) noexcept;
 
-    virtual void FillRect(const RectF &, const Color &, CompositeOperator,
-                          web::BlendMode = BlendMode::Normal) noexcept;
+    virtual void FillRect(const RectF &, const Colour &, CompositeOperator,
+                          krys::BlendMode = BlendMode::Normal) noexcept;
 
-    virtual void FillRoundedRectImpl(const FloatRoundedRect &, const Color &) noexcept = 0;
+    virtual void FillRoundedRectImpl(const RoundedRect &, const Colour &) noexcept = 0;
 
-    virtual void FillRoundedRect(const FloatRoundedRect &, const Color &,
-                                 web::BlendMode = BlendMode::Normal) noexcept;
+    virtual void FillRoundedRect(const RoundedRect &, const Colour &,
+                                 krys::BlendMode = BlendMode::Normal) noexcept;
 
-    virtual void FillRectWithRoundedHole(const RectF &, const FloatRoundedRect &roundedHoleRect,
-                                         const Color &) noexcept;
+    virtual void FillRectWithRoundedHole(const RectF &, const RoundedRect &roundedHoleRect,
+                                         const Colour &) noexcept;
 
     virtual void ClearRect(const RectF &) noexcept = 0;
 
     virtual void StrokeRect(const RectF &, float lineWidth) noexcept = 0;
-
-    virtual void SetLineCap(LineCap) noexcept = 0;
-
-    virtual void SetLineDash(const DashArray &, float dashOffset) noexcept = 0;
-
-    virtual void SetLineJoin(LineJoin) noexcept = 0;
-
-    virtual void SetMiterLimit(float) noexcept = 0;
 
     // Images
 
@@ -612,13 +641,13 @@ namespace krys::web
 
     virtual void Clip(const RectF &) noexcept = 0;
 
-    virtual void ClipRoundedRect(const FloatRoundedRect &) noexcept;
+    virtual void ClipRoundedRect(const RoundedRect &) noexcept;
 
     virtual void ClipOut(const RectF &) noexcept = 0;
 
     virtual void ClipOut(const Path &) noexcept = 0;
 
-    virtual void ClipOutRoundedRect(const FloatRoundedRect &) noexcept;
+    virtual void ClipOutRoundedRect(const RoundedRect &) noexcept;
 
     virtual void ClipPath(const Path &, WindRule = WindRule::EvenOdd) noexcept = 0;
 
@@ -648,18 +677,18 @@ namespace krys::web
     virtual void DrawDisplayList(const display_list::DisplayList &) noexcept;
 
     /// @brief Draws a form control as the theme does.
-    virtual void DrawControlPart(ControlPart &, const FloatRoundedRect &borderRect, float deviceScaleFactor,
+    virtual void DrawControlPart(ControlPart &, const RoundedRect &borderRect, float deviceScaleFactor,
                                  const ControlStyle &) noexcept;
 
     KRYS_NODISCARD RectF ComputeUnderlineBoundsForText(const RectF &, bool printing) noexcept;
 
     void DrawLineForText(const RectF &, bool isPrinting, bool doubleUnderlines = false,
-                         web::StrokeStyle = web::StrokeStyle::SolidStroke) noexcept;
+                         web::LineStyle = web::LineStyle::Solid) noexcept;
 
     // The `origin` defines the line origin point.
     // The `lineSegments` defines the start and end offset of each segment along the line.
     virtual void DrawLinesForText(const PointF &origin, float thickness, Span<const SegmentF> lineSegments,
-                                  bool isPrinting, bool doubleLines, web::StrokeStyle) noexcept = 0;
+                                  bool isPrinting, bool doubleLines, web::LineStyle) noexcept = 0;
 
     virtual void DrawDotsForDocumentMarker(const RectF &, DocumentMarkerLineStyle) noexcept = 0;
 
@@ -667,7 +696,7 @@ namespace krys::web
 
     virtual void BeginTransparencyLayer(float opacity) noexcept;
 
-    virtual void BeginTransparencyLayer(CompositeOperator, web::BlendMode = BlendMode::Normal) noexcept;
+    virtual void BeginTransparencyLayer(CompositeOperator, krys::BlendMode = BlendMode::Normal) noexcept;
 
     virtual void EndTransparencyLayer() noexcept;
 
@@ -678,10 +707,10 @@ namespace krys::web
 
     // Focus Rings
 
-    virtual void DrawFocusRing(const Path &, float outlineWidth, const Color &) noexcept = 0;
+    virtual void DrawFocusRing(const Path &, float outlineWidth, const Colour &) noexcept = 0;
 
     virtual void DrawFocusRing(const List<RectF> &, float outlineOffset, float outlineWidth,
-                               const Color &) noexcept = 0;
+                               const Colour &) noexcept = 0;
 
     // Transforms
 
@@ -791,7 +820,7 @@ namespace krys::web
                                      FontSmoothingMode) noexcept;
 
     KRYS_NODISCARD RectF ComputeLineBoundsAndAntialiasingModeForText(const RectF &, bool printing,
-                                                                     Color &) const noexcept;
+                                                                     Colour &) const noexcept;
 
     KRYS_NODISCARD float DashedLineCornerWidthForStrokeWidth(float) const noexcept;
 
@@ -806,12 +835,12 @@ namespace krys::web
     struct RectsAndStrokeColor
     {
       SmallList<RectF, 4> Rects;
-      Color StrokeColor;
+      Colour StrokeColor;
     };
 
     KRYS_NODISCARD RectsAndStrokeColor
       ComputeRectsAndStrokeColorForLinesForText(const PointF &origin, float thickness, Span<const SegmentF>,
-                                                bool isPrinting, bool doubleLines, web::StrokeStyle) noexcept;
+                                                bool isPrinting, bool doubleLines, web::LineStyle) noexcept;
   };
 }
 

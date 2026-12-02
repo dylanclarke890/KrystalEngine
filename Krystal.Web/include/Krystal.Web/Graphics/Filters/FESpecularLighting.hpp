@@ -31,9 +31,9 @@ namespace krys::web
   {
   public:
     KRYS_NODISCARD static Ref<FESpecularLighting>
-      Create(const Color &lightingColor, float surfaceScale, float specularConstant, float specularExponent,
+      Create(const Colour &lightingColor, float surfaceScale, float specularConstant, float specularExponent,
              float kernelUnitLengthX, float kernelUnitLengthY, Ref<LightSource> &&lightSource,
-             const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+             DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     KRYS_NODISCARD bool operator==(const FESpecularLighting &other) const noexcept
     {
@@ -58,9 +58,9 @@ namespace krys::web
                                        FilterRepresentation representation) const noexcept override;
 
   private:
-    FESpecularLighting(const Color &lightingColor, float surfaceScale, float specularConstant,
+    FESpecularLighting(const Colour &lightingColor, float surfaceScale, float specularConstant,
                        float specularExponent, float kernelUnitLengthX, float kernelUnitLengthY,
-                       Ref<LightSource> &&lightSource, const DestinationColorSpace &colorSpace) noexcept;
+                       Ref<LightSource> &&lightSource, DestinationColourSpace colorSpace) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override
     {

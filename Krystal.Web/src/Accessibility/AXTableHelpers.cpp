@@ -24,11 +24,11 @@
  */
 
 #include "Krystal.Web/Accessibility/AXTableHelpers.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Web/Accessibility/AXObject.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableCaptionElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableCellElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"
@@ -99,7 +99,7 @@ namespace krys::web::ax
       return element.ExistingComputedStyle();
     }
 
-    KRYS_NODISCARD Color BackgroundColorOf(const RenderStyle &style) noexcept
+    KRYS_NODISCARD Colour BackgroundColorOf(const RenderStyle &style) noexcept
     {
       return style.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
     }
@@ -284,7 +284,7 @@ namespace krys::web::ax
     };
 
     // Store the background color of the table to check against cell's background colors.
-    Color tableBackgroundColor = Color::white;
+    Colour tableBackgroundColor = Colour::white;
     bool tableHasBorderSpacing = false;
     if (const auto *tableStyle = StyleFrom(table))
     {
@@ -304,7 +304,7 @@ namespace krys::web::ax
     uint32 cellsWithRightBorder = 0;
 
     HashMap<const web::Node *, uint32> cellCountForEachRow;
-    std::array<Color, 5> alternatingRowColors;
+    std::array<Colour, 5> alternatingRowColors;
     uint32 alternatingRowColorCount = 0;
     uint32 rowCount = 0;
     uint32 maxColumnCount = 0;
@@ -431,7 +431,7 @@ namespace krys::web::ax
             return true;
           }
 
-          Color cellColor = Color::white;
+          Colour cellColor = Colour::white;
           if (const auto *cellStyle = StyleFrom(*cell))
           {
             if (cellStyle->EmptyCells() == EmptyCell::Hide)

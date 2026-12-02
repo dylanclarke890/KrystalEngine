@@ -110,6 +110,6 @@ namespace krys::web::style
   template <>
   struct WindRuleComputation<BasicShape>
   {
-    KRYS_NODISCARD web::WindRule operator()(const BasicShape &) noexcept;
+    KRYS_NODISCARD WindRule operator()(const BasicShape &) noexcept;
   };
 }

@@ -11,8 +11,8 @@ namespace krys::web::tests
       Painted(u8"<style>body{margin:0}div{width:20px;height:10px;border:2px solid black}</style><div></div>")
       == Canvas() + u8R"(
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style no-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (0,0) size 24x2)
@@ -27,18 +27,18 @@ namespace krys::web::tests
   (rect at (22,0) size 2x14)
   (border-thickness 1.00))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1)))");
 
     CHECK(Painted(u8"<style>body{margin:0}div{width:20px;height:10px;border:4px solid;border-color:red green "
                   u8"blue yellow}</style><div></div>")
           == Canvas() + u8R"(
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #FF0000))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (0,0) size 28x4)
@@ -57,8 +57,8 @@ namespace krys::web::tests
 (fill-path
   (path move to (24,4), add line to (24,14), add line to (28,18), add line to (28,0), close subpath))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1)))");
   }
 
@@ -101,9 +101,9 @@ namespace krys::web::tests
       Painted(u8"<style>body{margin:0}div{width:30px;height:10px;border:2px dashed black}</style><div></div>")
       == Canvas() + u8R"(
 (set-state
-  (change-flags [stroke-thickness, stroke-style, should-antialias])
+  (change-flags [stroke-thickness, line-style, should-antialias])
   (stroke-thickness 2.00)
-  (stroke-style dashed-stroke)
+  (line-style dashed)
   (should-antialias 0))
 (draw-line
   (point-1 (0,0))
@@ -118,8 +118,8 @@ namespace krys::web::tests
   (point-1 (32,0))
   (point-2 (34,14)))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1)))");
 
     CHECK(Painted(u8"<style>body{margin:0}div{width:30px;height:20px;border:3px dotted "
@@ -145,13 +145,15 @@ namespace krys::web::tests
 (clip-path
   (path move to (0,0), add line to (15,15), add line to (21,15), add line to (36,0), close subpath)
   (wind-rule NON-ZERO))
-(set-line-dash
-  (dash-array [3.00, 3.00])
-  (dash-offset 3.00))
 (set-state
-  (change-flags [stroke-thickness, stroke-style, should-antialias])
+  (change-flags [stroke-thickness, stroke-style, line-style, should-antialias])
   (stroke-thickness 6.60)
-  (stroke-style dotted-stroke)
+  (line-cap BUTT)
+  (line-join MITER)
+  (miter-limit 4.00)
+  (dash-array [3.00, 3.00])
+  (dash-offset 3.00)
+  (line-style dotted)
   (should-antialias 1))
 (stroke-path
   (path add rounded rect at (0,0) size 36x26
@@ -167,13 +169,15 @@ namespace krys::web::tests
 (clip-path
   (path move to (0,26), add line to (15,11), add line to (21,11), add line to (36,26), close subpath)
   (wind-rule NON-ZERO))
-(set-line-dash
-  (dash-array [3.00, 3.00])
-  (dash-offset 3.00))
 (set-state
-  (change-flags [stroke-thickness, stroke-style, should-antialias])
+  (change-flags [stroke-thickness, stroke-style, line-style, should-antialias])
   (stroke-thickness 6.60)
-  (stroke-style dotted-stroke)
+  (line-cap BUTT)
+  (line-join MITER)
+  (miter-limit 4.00)
+  (dash-array [3.00, 3.00])
+  (dash-offset 3.00)
+  (line-style dotted)
   (should-antialias 1))
 (stroke-path
   (path add rounded rect at (0,0) size 36x26
@@ -189,13 +193,15 @@ namespace krys::web::tests
 (clip-path
   (path move to (0,0), add line to (15,15), add line to (15,11), add line to (0,26), close subpath)
   (wind-rule NON-ZERO))
-(set-line-dash
-  (dash-array [3.00, 3.00])
-  (dash-offset 3.00))
 (set-state
-  (change-flags [stroke-thickness, stroke-style, should-antialias])
+  (change-flags [stroke-thickness, stroke-style, line-style, should-antialias])
   (stroke-thickness 6.60)
-  (stroke-style dotted-stroke)
+  (line-cap BUTT)
+  (line-join MITER)
+  (miter-limit 4.00)
+  (dash-array [3.00, 3.00])
+  (dash-offset 3.00)
+  (line-style dotted)
   (should-antialias 1))
 (stroke-path
   (path add rounded rect at (0,0) size 36x26
@@ -211,13 +217,15 @@ namespace krys::web::tests
 (clip-path
   (path move to (36,0), add line to (21,15), add line to (21,11), add line to (36,26), close subpath)
   (wind-rule NON-ZERO))
-(set-line-dash
-  (dash-array [3.00, 3.00])
-  (dash-offset 3.00))
 (set-state
-  (change-flags [stroke-thickness, stroke-style, should-antialias])
+  (change-flags [stroke-thickness, stroke-style, line-style, should-antialias])
   (stroke-thickness 6.60)
-  (stroke-style dotted-stroke)
+  (line-cap BUTT)
+  (line-join MITER)
+  (miter-limit 4.00)
+  (dash-array [3.00, 3.00])
+  (dash-offset 3.00)
+  (line-style dotted)
   (should-antialias 1))
 (stroke-path
   (path add rounded rect at (0,0) size 36x26
@@ -236,8 +244,8 @@ namespace krys::web::tests
       Painted(u8"<style>body{margin:0}div{width:20px;height:10px;border:6px double black}</style><div></div>")
       == Canvas() + u8R"(
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style no-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style none)
   (should-antialias 0))
 (fill-path
   (path move to (0,0), add line to (2,2), add line to (30,2), add line to (32,0), close subpath))
@@ -256,18 +264,18 @@ namespace krys::web::tests
 (fill-path
   (path move to (30,2), add line to (30,20), add line to (32,22), add line to (32,0), close subpath))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1)))");
 
     CHECK(
       Painted(u8"<style>body{margin:0}div{width:20px;height:10px;border:4px groove #888}</style><div></div>")
       == Canvas() + u8R"(
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #343434))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (0,0) size 28x2)
@@ -304,18 +312,18 @@ namespace krys::web::tests
 (fill-path
   (path move to (26,2), add line to (26,16), add line to (28,18), add line to (28,0), close subpath))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1)))");
 
     CHECK(
       Painted(u8"<style>body{margin:0}div{width:20px;height:10px;border:4px inset #888}</style><div></div>")
       == Canvas() + u8R"(
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #343434))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (0,0) size 28x4)
@@ -334,8 +342,8 @@ namespace krys::web::tests
 (fill-path
   (path move to (24,4), add line to (24,18), add line to (28,18), add line to (28,0), close subpath))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1)))");
   }
 
@@ -352,9 +360,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (save)
 (clip
@@ -370,9 +378,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (save)
 (clip
@@ -388,9 +396,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (save)
 (clip
@@ -406,9 +414,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (save)
 (clip
@@ -424,9 +432,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (save)
 (clip
@@ -442,9 +450,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (save)
 (clip
@@ -460,9 +468,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (save)
 (clip
@@ -478,9 +486,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore))");
 
     CHECK(Painted(u8"<style>body{margin:0}div{width:20px;height:10px;border:5px "
@@ -496,9 +504,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (draw-pattern-imagebuffer
   (pattern-transform {m=((0.56,0.00)(0.00,0.63)) t=(0.00,0.00)})
@@ -522,9 +530,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (save)
 (clip
@@ -542,9 +550,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (draw-pattern-imagebuffer
   (pattern-transform {m=((0.56,0.00)(0.00,0.63)) t=(0.00,0.00)})
@@ -568,9 +576,9 @@ namespace krys::web::tests
   (gradient 
     (p0 (0,0))
     (p1 (0,20))
-    (color-interpolation-method sRGB premultiplied)
-    (spread-method pad)
-    (stops [#FF0000 at 0.00, #0000FF at 1.00])))
+    (interpolation sRGB premultiplied)
+    (spread pad)
+    (stops [color(srgb 1 0 0) at 0.00, color(srgb 0 0 1) at 1.00])))
 (restore)
 (draw-pattern-imagebuffer
   (pattern-transform {m=((0.83,0.00)(0.00,0.83)) t=(0.00,0.00)})

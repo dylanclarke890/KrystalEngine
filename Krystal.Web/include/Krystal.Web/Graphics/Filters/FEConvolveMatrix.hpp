@@ -25,10 +25,15 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
+
+namespace krys
+{
+  enum class FilterEdgeMode : uint8;
+}
 
 namespace krys::web
 {
@@ -40,6 +45,9 @@ namespace krys::web
     Wrap,
     None,
   };
+
+  /// @brief The edge mode as a filter graph node reads past its region; none for an unknown one.
+  KRYS_NODISCARD FilterEdgeMode ToFilterEdgeMode(EdgeModeType edgeMode) noexcept;
 
   /// @brief The convolve matrix filter effect: a kernel convolved with its input.
   class FEConvolveMatrix final : public FilterEffect
@@ -59,7 +67,7 @@ namespace krys::web
       Create(const SizeI &kernelSize, float divisor, float bias, const PointI &targetOffset,
              EdgeModeType edgeMode, const PointF &kernelUnitLength, bool preserveAlpha,
              const List<float> &kernelMatrix,
-             const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+             DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     KRYS_NODISCARD bool operator==(const FEConvolveMatrix &other) const noexcept;
 
@@ -120,9 +128,13 @@ namespace krys::web
     bool SetPreserveAlpha(bool preserveAlpha) noexcept;
 
   private:
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
     FEConvolveMatrix(const SizeI &kernelSize, float divisor, float bias, const PointI &targetOffset,
                      EdgeModeType edgeMode, const PointF &kernelUnitLength, bool preserveAlpha,
-                     const List<float> &kernelMatrix, const DestinationColorSpace &colorSpace) noexcept;
+                     const List<float> &kernelMatrix, DestinationColourSpace colorSpace) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override
     {

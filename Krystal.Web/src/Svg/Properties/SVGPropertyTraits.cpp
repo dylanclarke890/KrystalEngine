@@ -24,13 +24,13 @@
  */
 
 #include "Krystal.Web/Svg/Properties/SVGPropertyTraits.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringToIntegerConversion.hpp"
 #include "Krystal.Web/Css/Parser/ParserContext.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/ColorInlines.hpp"
 #include "Krystal.Web/Css/Values/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
@@ -50,7 +50,7 @@ namespace krys::web
       {
       }
 
-      KRYS_NODISCARD Color CurrentColor() const noexcept override
+      KRYS_NODISCARD Colour CurrentColor() const noexcept override
       {
         if (auto *renderer = Element->Renderer())
         {
@@ -61,7 +61,7 @@ namespace krys::web
     };
   }
 
-  Color SVGPropertyTraits<Color>::FromString(SVGElement &targetElement, DOMStringView string) noexcept
+  Colour SVGPropertyTraits<Colour>::FromString(SVGElement &targetElement, DOMStringView string) noexcept
   {
     using namespace css::parse_property;
 
@@ -87,8 +87,8 @@ namespace krys::web
     return text::ParseInteger<int32>(string).value_or(0);
   }
 
-  DOMString SVGPropertyTraits<Color>::ToString(const Color &type) noexcept
+  DOMString SVGPropertyTraits<Colour>::ToString(const Colour &type) noexcept
   {
-    return SerialisationForHTML(type);
+    return SerialisationForHtml(type);
   }
 }

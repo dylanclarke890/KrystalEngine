@@ -25,13 +25,13 @@
 
 #pragma once
 
+#include "Krystal.Colour/ColourTypes.hpp"
+#include "Krystal.Colour/ColourUtilities.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Colour/ColourTypes.hpp"
-#include "Krystal.Core/Colour/ColourUtilities.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Image/PixelData.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include <algorithm>
 
 namespace krys::img

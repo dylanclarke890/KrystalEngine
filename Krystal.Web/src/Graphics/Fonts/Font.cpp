@@ -38,11 +38,6 @@
 #include "Krystal.Web/Graphics/Fonts/SystemFallbackFontCache.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include <cmath>
-#include <ft2build.h>
-#include FT_FREETYPE_H
-#include FT_ADVANCES_H
-#include FT_TRUETYPE_TABLES_H
-#include FT_OUTLINE_H
 
 namespace krys::web
 {
@@ -561,22 +556,10 @@ namespace krys::web
     return face && face->UnitsPerEm() ? platformData.Size() / static_cast<float>(face->UnitsPerEm()) : 0;
   }
 
-  /// @brief The ink bounds of @p glyph in font units, with y pointing up, or null if FreeType can't load it.
-  KRYS_NODISCARD static Maybe<RectF> GlyphBoundsInFontUnits(FT_Face face, Glyph glyph,
-                                                            FontOrientation orientation) noexcept
+  KRYS_NODISCARD static text::GlyphOrientation ToGlyphOrientation(FontOrientation orientation) noexcept
   {
-    FT_Int32 flags = FT_LOAD_NO_SCALE | FT_LOAD_NO_HINTING | FT_LOAD_NO_BITMAP;
-    if (orientation == FontOrientation::Vertical)
-    {
-      flags |= FT_LOAD_VERTICAL_LAYOUT;
-    }
-    if (FT_Load_Glyph(face, glyph, flags))
-    {
-      return null;
-    }
-    auto &metrics = face->glyph->metrics;
-    return RectF(static_cast<float>(metrics.horiBearingX), static_cast<float>(metrics.horiBearingY),
-                 static_cast<float>(metrics.width), static_cast<float>(metrics.height));
+    return orientation == FontOrientation::Vertical ? text::GlyphOrientation::Vertical
+                                                    : text::GlyphOrientation::Horizontal;
   }
 
   void Font::PlatformInit() noexcept
@@ -587,47 +570,39 @@ namespace krys::web
     }
 
     auto &freeTypeFace = *_platformData.Face();
-    FT_Face face = freeTypeFace.Face();
+    const auto faceMetrics = freeTypeFace.Metrics();
     float scale = Scale(_platformData);
 
     // Unhinted metrics, so that the sum of ascent and descent isn't larger than the line height.
-    float ascent = static_cast<float>(face->ascender) * scale;
-    float descent = -static_cast<float>(face->descender) * scale;
-    float lineGap = static_cast<float>(face->height - face->ascender + face->descender) * scale;
+    float ascent = faceMetrics.Ascent * scale;
+    float descent = faceMetrics.Descent * scale;
+    float lineGap = faceMetrics.LineGap * scale;
     Maybe<float> capHeight;
     Maybe<float> xHeight;
-    Maybe<unsigned> unitsPerEm = face->units_per_EM;
+    if (faceMetrics.CapHeight)
+    {
+      capHeight = *faceMetrics.CapHeight * scale;
+    }
+    if (faceMetrics.XHeight)
+    {
+      xHeight = *faceMetrics.XHeight * scale;
+    }
+    Maybe<unsigned> unitsPerEm = freeTypeFace.UnitsPerEm();
     Maybe<float> underlinePosition;
     Maybe<float> underlineThickness;
 
-    // If the USE_TYPO_METRICS flag is set in the OS/2 table then we use typo metrics instead.
-    if (auto *os2Table = static_cast<TT_OS2 *>(FT_Get_Sfnt_Table(face, FT_SFNT_OS2));
-        os2Table && os2Table->version != 0xFFFF)
-    {
-      constexpr FT_UShort useTypoMetricsMask = 1 << 7;
-      if (os2Table->fsSelection & useTypoMetricsMask)
-      {
-        ascent = static_cast<float>(os2Table->sTypoAscender) * scale;
-        descent = -static_cast<float>(os2Table->sTypoDescender) * scale;
-        lineGap = static_cast<float>(os2Table->sTypoLineGap) * scale;
-      }
-      capHeight = static_cast<float>(os2Table->sCapHeight) * scale;
-      xHeight = static_cast<float>(os2Table->sxHeight) * scale;
-    }
-
     // The scale factor of the font matrix is the font's size (a synthetic oblique skew doesn't change it).
-    underlinePosition =
-      -((static_cast<float>(face->underline_position) + static_cast<float>(face->underline_thickness) / 2.f)
-        / static_cast<float>(*unitsPerEm))
-      * _platformData.Size();
-    underlineThickness = (static_cast<float>(face->underline_thickness) / static_cast<float>(*unitsPerEm))
-                         * _platformData.Size();
+    underlinePosition = -((faceMetrics.UnderlinePosition + faceMetrics.UnderlineThickness / 2.f)
+                          / static_cast<float>(*unitsPerEm))
+                        * _platformData.Size();
+    underlineThickness =
+      (faceMetrics.UnderlineThickness / static_cast<float>(*unitsPerEm)) * _platformData.Size();
 
     // We approximate capHeight and xHeight from the glyphs' extents unless the OS/2 table has them.
     auto heightOfCharacter = [&](char32 character) -> float
     {
-      auto bounds = GlyphBoundsInFontUnits(face, static_cast<Glyph>(freeTypeFace.GlyphIndex(character)),
-                                           _platformData.Orientation());
+      auto bounds = freeTypeFace.GlyphBounds(freeTypeFace.GlyphIndex(character),
+                                             ToGlyphOrientation(_platformData.Orientation()));
       if (!bounds)
       {
         return 0;
@@ -736,7 +711,8 @@ namespace krys::web
       return RectF();
     }
 
-    auto bounds = GlyphBoundsInFontUnits(_platformData.Face()->Face(), glyph, _platformData.Orientation());
+    auto bounds = _platformData.Face()->GlyphBounds(glyph, ToGlyphOrientation(_platformData.Orientation()),
+                                                    _platformData.Synthetic());
     if (!bounds)
     {
       return RectF();
@@ -748,16 +724,6 @@ namespace krys::web
     float top = -bounds->Y() * scale;
     float width = bounds->Width() * scale;
     float height = bounds->Height() * scale;
-
-    if (_platformData.SyntheticOblique())
-    {
-      // A synthetic oblique skews the glyph to the right as it rises.
-      float skew = std::tan(FontCascade::SyntheticObliqueAngle() * std::numbers::pi_v<float> / 180.f);
-      float shiftAtTop = -top * skew;
-      float shiftAtBottom = -(top + height) * skew;
-      left += std::min(shiftAtTop, shiftAtBottom);
-      width += std::abs(shiftAtTop - shiftAtBottom);
-    }
 
     return RectF(left, top, width, height);
   }
@@ -783,89 +749,12 @@ namespace krys::web
 
   Path Font::PlatformPathForGlyph(Glyph glyph) const noexcept
   {
-    Path path;
     auto *face = _platformData.Face();
     if (!_platformData.Size() || !face)
     {
-      return path;
-    }
-
-    // The outline in font units, unhinted, as the glyph's bounds are measured.
-    FT_Face ftFace = face->Face();
-    if (FT_Load_Glyph(ftFace, glyph, FT_LOAD_NO_SCALE | FT_LOAD_NO_BITMAP)
-        || ftFace->glyph->format != FT_GLYPH_FORMAT_OUTLINE)
-    {
-      return path;
-    }
-    FT_Outline &outline = ftFace->glyph->outline;
-    if (_platformData.SyntheticBold())
-    {
-      // Emboldened by a 24th of the em, as glyphs are drawn.
-      auto strength = static_cast<FT_Pos>(face->UnitsPerEm() / 24);
-      FT_Outline_EmboldenXY(&outline, strength, strength);
-    }
-
-    // Font units have y pointing up; the path has it pointing down, from the baseline.
-    float scale = Scale(_platformData);
-    float skew = _platformData.SyntheticOblique()
-                   ? std::tan(FontCascade::SyntheticObliqueAngle() * std::numbers::pi_v<float> / 180.f)
-                   : 0.f;
-
-    struct Decomposer
-    {
-      Path &Target;
-      float Scale;
-      float Skew;
-      bool Open {false};
-
-      KRYS_NODISCARD PointF Map(const FT_Vector *v) const noexcept
-      {
-        float x = static_cast<float>(v->x) * Scale;
-        float y = -static_cast<float>(v->y) * Scale;
-        return {x - y * Skew, y};
-      }
-    } decomposer {path, scale, skew};
-
-    FT_Outline_Funcs funcs {};
-    funcs.move_to = [](const FT_Vector *to, void *user) -> int
-    {
-      auto &d = *static_cast<Decomposer *>(user);
-      if (d.Open)
-      {
-        d.Target.CloseSubpath();
-      }
-      d.Target.MoveTo(d.Map(to));
-      d.Open = true;
-      return 0;
-    };
-    funcs.line_to = [](const FT_Vector *to, void *user) -> int
-    {
-      auto &d = *static_cast<Decomposer *>(user);
-      d.Target.AddLineTo(d.Map(to));
-      return 0;
-    };
-    funcs.conic_to = [](const FT_Vector *control, const FT_Vector *to, void *user) -> int
-    {
-      auto &d = *static_cast<Decomposer *>(user);
-      d.Target.AddQuadCurveTo(d.Map(control), d.Map(to));
-      return 0;
-    };
-    funcs.cubic_to = [](const FT_Vector *control1, const FT_Vector *control2, const FT_Vector *to,
-                        void *user) -> int
-    {
-      auto &d = *static_cast<Decomposer *>(user);
-      d.Target.AddBezierCurveTo(d.Map(control1), d.Map(control2), d.Map(to));
-      return 0;
-    };
-    if (FT_Outline_Decompose(&outline, &funcs, &decomposer))
-    {
       return Path();
     }
-    if (decomposer.Open)
-    {
-      path.CloseSubpath();
-    }
-    return path;
+    return Path::FromPaintPath(face->GlyphOutline(glyph, _platformData.Size(), _platformData.Synthetic()));
   }
 
   float Font::PlatformWidthForGlyph(Glyph glyph) const noexcept
@@ -875,17 +764,13 @@ namespace krys::web
       return 0;
     }
 
-    FT_Int32 flags = FT_LOAD_NO_SCALE;
-    if (_platformData.Orientation() == FontOrientation::Vertical)
-    {
-      flags |= FT_LOAD_VERTICAL_LAYOUT;
-    }
-    FT_Fixed advance = 0;
-    if (FT_Get_Advance(_platformData.Face()->Face(), glyph, flags, &advance))
+    const auto advance =
+      _platformData.Face()->GlyphAdvance(glyph, ToGlyphOrientation(_platformData.Orientation()));
+    if (!advance)
     {
       return _spaceWidth;
     }
-    float width = static_cast<float>(advance) * Scale(_platformData);
+    float width = *advance * Scale(_platformData);
     return width ? width : _spaceWidth;
   }
 

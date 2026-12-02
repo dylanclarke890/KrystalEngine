@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/Style/Values/Color/ColorLayers.hpp"
+#include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorLayersResolver.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
@@ -36,12 +37,12 @@ namespace krys::web::style
 {
   namespace
   {
-    KRYS_NODISCARD List<web::Color> ResolveLayers(const ColorLayers &colorLayers,
-                                                  const web::Color &currentColor) noexcept
+    KRYS_NODISCARD List<Colour> ResolveLayers(const ColorLayers &colorLayers,
+                                              const Colour &currentColor) noexcept
     {
       // FIXME: This should be made into a lazy transformed range to avoid the unnecessary temporary
       // allocation.
-      List<web::Color> colors;
+      List<Colour> colors;
       colors.reserve(colorLayers.Colors.size());
       for (const auto &color : colorLayers.Colors)
       {
@@ -70,7 +71,7 @@ namespace krys::web::style
     }
 
     // FIXME: This should be made into a lazy transformed range to avoid the unnecessary temporary allocation.
-    List<web::Color> resolvedColors;
+    List<Colour> resolvedColors;
     resolvedColors.reserve(colors.size());
     for (const auto &color : colors)
     {
@@ -83,7 +84,7 @@ namespace krys::web::style
 
   // MARK: Resolve
 
-  web::Color ResolveColor(const ColorLayers &colorLayers, const web::Color &currentColor) noexcept
+  Colour ResolveColor(const ColorLayers &colorLayers, const Colour &currentColor) noexcept
   {
     return css::BlendSourceOver(css::ColorLayersResolver {
       .BlendMode = colorLayers.BlendMode, .Colors = ResolveLayers(colorLayers, currentColor)});

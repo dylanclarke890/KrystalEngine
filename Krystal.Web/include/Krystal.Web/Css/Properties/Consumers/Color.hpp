@@ -32,9 +32,9 @@
 #include "Krystal.Web/Css/Values/Color/ColorType.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
-namespace krys::web
+namespace krys
 {
-  class Color;
+  class Colour;
 }
 
 namespace krys::web::css
@@ -69,33 +69,30 @@ namespace krys::web::css
                                               const ColorParsingOptions &options = {}) noexcept;
 
     // MARK: <color> consuming (raw)
-    KRYS_NODISCARD web::Color ConsumeColorRaw(TokenRange &tokens, PropertyParserState &state,
-                                              const ColorParsingOptions &options,
-                                              PlatformColorResolutionState &eagerResolutionState) noexcept;
+    KRYS_NODISCARD Colour ConsumeColorRaw(TokenRange &tokens, PropertyParserState &state,
+                                          const ColorParsingOptions &options,
+                                          PlatformColorResolutionState &eagerResolutionState) noexcept;
 
     // MARK: <color> parsing (raw)
 
     /// @brief Parse with default options.
     /// @note Callers must include `ColorInlines.hpp` to use this.
-    KRYS_NODISCARD web::Color ParseColorRaw(CSSOMStringView string, const ParserContext &context) noexcept;
+    KRYS_NODISCARD Colour ParseColorRaw(CSSOMStringView string, const ParserContext &context) noexcept;
 
     /// @brief Fast variant to be used when you need to pass parsing options. If the result is invalid,
     /// callers should call `ParseColorRawGeneral()`.
     /// @note Callers must include `ColorInlines.hpp` to use this.
-    KRYS_NODISCARD web::Color ParseColorRawSimple(CSSOMStringView string,
-                                                  const ParserContext &context) noexcept;
+    KRYS_NODISCARD Colour ParseColorRawSimple(CSSOMStringView string, const ParserContext &context) noexcept;
 
     /// @brief Parse with specific options.
-    KRYS_NODISCARD web::Color
-      ParseColorRawGeneral(CSSOMStringView string, const ParserContext &context,
-                           const ColorParsingOptions &options,
-                           PlatformColorResolutionState &eagerResolutionState) noexcept;
+    KRYS_NODISCARD Colour ParseColorRawGeneral(CSSOMStringView string, const ParserContext &context,
+                                               const ColorParsingOptions &options,
+                                               PlatformColorResolutionState &eagerResolutionState) noexcept;
 
     // FIXME: All callers are not getting the right Settings, keyword resolution and calc resolution
     // when using this function and should switch to parseColorRaw().
-    KRYS_NODISCARD web::Color
-      DeprecatedParseColorRawWithoutContext(CSSOMStringView string,
-                                            const ColorParsingOptions &options = {}) noexcept;
+    KRYS_NODISCARD Colour DeprecatedParseColorRawWithoutContext(
+      CSSOMStringView string, const ColorParsingOptions &options = {}) noexcept;
 
     // MARK: <dynamic-range-limit> (unresolved)
     KRYS_NODISCARD Maybe<DynamicRangeLimit>

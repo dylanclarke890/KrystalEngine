@@ -43,13 +43,13 @@ namespace krys::web
     const inline_iterator::LineBox &_lineBox;
     PaintInfo &_paintInfo;
     LayoutPoint _paintOffset;
-    Color _selectionForegroundColor;
-    Color _selectionBackgroundColor;
+    Colour _selectionForegroundColor;
+    Colour _selectionBackgroundColor;
 
   public:
     EllipsisBoxPainter(const inline_iterator::LineBox &lineBox, PaintInfo &paintInfo,
-                       const LayoutPoint &paintOffset, Color selectionForegroundColor,
-                       Color selectionBackgroundColor) noexcept;
+                       const LayoutPoint &paintOffset, Colour selectionForegroundColor,
+                       Colour selectionBackgroundColor) noexcept;
 
     void Paint() noexcept;
 

@@ -25,12 +25,9 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Geometry/Point3.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
-#include "Krystal.Core/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
@@ -39,15 +36,18 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Point3.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerClient.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp"
 #include "Krystal.Web/Graphics/Layers/PlatformLayerIdentifier.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
-#include "Krystal.Web/Graphics/Paths/WindRule.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 
 namespace krys
@@ -118,7 +118,7 @@ namespace krys::web
     UniquePtr<TransformationMatrix> _transform;
     UniquePtr<TransformationMatrix> _childrenTransform;
 
-    Color _backgroundColor;
+    Colour _backgroundColor;
     float _opacity {1};
     float _zPosition {0};
 
@@ -173,12 +173,12 @@ namespace krys::web
     PointF _replicatedLayerPosition;           // For a replica layer, the position of the replica.
 
     RectF _contentsRect;
-    FloatRoundedRect _contentsClippingRect;
+    RoundedRect _contentsClippingRect;
     SizeF _contentsTilePhase;
     SizeF _contentsTileSize;
     ScalingFilter _contentsMinificationFilter {ScalingFilter::Linear};
     ScalingFilter _contentsMagnificationFilter {ScalingFilter::Linear};
-    FloatRoundedRect _backdropFiltersRect;
+    RoundedRect _backdropFiltersRect;
     Maybe<RectF> _animationExtent;
 
   public:
@@ -501,12 +501,12 @@ namespace krys::web
 
     // The color used to paint the layer background. Pass an invalid color to remove it. Note that this covers
     // the entire layer. Use setContentsToSolidColor() if the color should only cover the contentsRect.
-    KRYS_NODISCARD const Color &BackgroundColor() const noexcept
+    KRYS_NODISCARD const Colour &BackgroundColor() const noexcept
     {
       return _backgroundColor;
     }
 
-    virtual void SetBackgroundColor(const Color &color) noexcept;
+    virtual void SetBackgroundColor(const Colour &color) noexcept;
 
     // opaque means that we know the layer contents have no alpha
     KRYS_NODISCARD bool ContentsOpaque() const noexcept
@@ -555,12 +555,12 @@ namespace krys::web
       return true;
     }
 
-    virtual void SetBackdropFiltersRect(const FloatRoundedRect &backdropFiltersRect) noexcept
+    virtual void SetBackdropFiltersRect(const RoundedRect &backdropFiltersRect) noexcept
     {
       _backdropFiltersRect = backdropFiltersRect;
     }
 
-    KRYS_NODISCARD const FloatRoundedRect &BackdropFiltersRect() const noexcept
+    KRYS_NODISCARD const RoundedRect &BackdropFiltersRect() const noexcept
     {
       return _backdropFiltersRect;
     }
@@ -636,12 +636,12 @@ namespace krys::web
     }
 
     // Set a rounded rect that will be used to clip the layer contents.
-    KRYS_NODISCARD FloatRoundedRect ContentsClippingRect() const noexcept
+    KRYS_NODISCARD RoundedRect ContentsClippingRect() const noexcept
     {
       return _contentsClippingRect;
     }
 
-    virtual void SetContentsClippingRect(const FloatRoundedRect &roundedRect) noexcept
+    virtual void SetContentsClippingRect(const RoundedRect &roundedRect) noexcept
     {
       _contentsClippingRect = roundedRect;
     }
@@ -719,7 +719,7 @@ namespace krys::web
     }
 
     // Pass an invalid color to remove the contents layer.
-    virtual void SetContentsToSolidColor(const Color &) noexcept
+    virtual void SetContentsToSolidColor(const Colour &) noexcept
     {
     }
 
@@ -814,11 +814,11 @@ namespace krys::web
       return ++_repaintCount;
     }
 
-    virtual void SetDebugBackgroundColor(const Color &) noexcept
+    virtual void SetDebugBackgroundColor(const Colour &) noexcept
     {
     }
 
-    virtual void SetDebugBorder(const Color &, float /*borderWidth*/) noexcept
+    virtual void SetDebugBorder(const Colour &, float /*borderWidth*/) noexcept
     {
     }
 
@@ -1070,7 +1070,7 @@ namespace krys::web
     {
     }
 
-    virtual void GetDebugBorderInfo(Color &color, float &width) const noexcept;
+    virtual void GetDebugBorderInfo(Colour &color, float &width) const noexcept;
   };
 
   TextStream &operator<<(TextStream &ts, const List<PlatformLayerIdentifier> &layers) noexcept;

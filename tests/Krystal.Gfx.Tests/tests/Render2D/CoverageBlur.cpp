@@ -59,10 +59,30 @@ namespace krys::gfx::tests
     CHECK(detail::BlurExtent(10.f) == 3u * 9u);
 
     const auto square = Square(8u);
-    CHECK(detail::BlurCoverage(square, 0.f).Bounds == square.Bounds);
-    const auto blurred = detail::BlurCoverage(square, 4.f);
+    CHECK(detail::BlurCoverage(square, {0.f, 0.f}).Bounds == square.Bounds);
+    const auto blurred = detail::BlurCoverage(square, {4.f, 4.f});
     CHECK(blurred.Bounds == RectI {-12, -12, 32u, 32u});
     CHECK(blurred.Coverage.size() == 32u * 32u);
+  }
+
+  TEST_CASE("CoverageBlur: blurs each axis by its own deviation", "[Gfx][Render2D]")
+  {
+    const auto square = Square(8u);
+    const auto uneven = detail::BlurCoverage(square, {4.f, 1.f});
+    CHECK(uneven.Bounds == RectI {-12, -3, 32u, 14u});
+
+    // Blurred only across: every row is the square's blurred across, and nothing spreads down.
+    const auto across = detail::BlurCoverage(square, {4.f, 0.f});
+    REQUIRE(across.Bounds == RectI {-12, 0, 32u, 8u});
+    double error = 0.0;
+    for (int32 y = 0; y < 8; ++y)
+    {
+      for (int32 x = -12; x < 20; ++x)
+      {
+        error = std::max(error, std::abs(across.At(x, y) - GaussianMass(0.0, 8.0, x + 0.5, 4.0) * 255.0));
+      }
+    }
+    CHECK(error < 1.5);
   }
 
   TEST_CASE("CoverageBlur: keeps the coverage's total", "[Gfx][Render2D]")
@@ -72,7 +92,7 @@ namespace krys::gfx::tests
       INFO("sigma " << sigma);
       const auto square = Square(10u);
       // Each pixel rounds by at most half a step.
-      const auto blurred = detail::BlurCoverage(square, sigma);
+      const auto blurred = detail::BlurCoverage(square, {sigma, sigma});
       CHECK(std::abs(Total(blurred) - Total(square)) < blurred.Coverage.size() * 0.5 / 255.0);
     }
   }
@@ -85,8 +105,8 @@ namespace krys::gfx::tests
     {
       INFO("sigma " << sigma);
       const uint32 size = static_cast<uint32>(4.f * sigma) + 8u;
-      CHECK(LargestError(detail::BlurCoverage(Square(size), sigma), size, sigma) < 1.5);
+      CHECK(LargestError(detail::BlurCoverage(Square(size), {sigma, sigma}), size, sigma) < 1.5);
     }
-    CHECK(LargestError(detail::BlurCoverage(Square(48u), 10.f), 48.0, 10.0) < 8.0);
+    CHECK(LargestError(detail::BlurCoverage(Square(48u), {10.f, 10.f}), 48.0, 10.0) < 8.0);
   }
 }

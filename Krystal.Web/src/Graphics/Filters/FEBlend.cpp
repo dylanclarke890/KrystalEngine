@@ -25,16 +25,17 @@
 
 #include "Krystal.Web/Graphics/Filters/FEBlend.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 
 namespace krys::web
 {
-  Ref<FEBlend> FEBlend::Create(BlendMode mode, const DestinationColorSpace &colorSpace) noexcept
+  Ref<FEBlend> FEBlend::Create(BlendMode mode, DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new FEBlend(mode, colorSpace));
   }
 
-  FEBlend::FEBlend(BlendMode mode, const DestinationColorSpace &colorSpace) noexcept
+  FEBlend::FEBlend(BlendMode mode, DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FEBlend, colorSpace), _mode(mode)
   {
   }
@@ -70,5 +71,13 @@ namespace krys::web
     }
     ts << u8"\"]\n";
     return ts;
+  }
+
+  bool FEBlend::BuildFilterNode(FilterGraphBuilder &, const Filter &, Span<const Ref<FilterImage>>,
+                                Span<const FilterInput>, const FilterImage &, FilterNode &node) const noexcept
+  {
+    node.Type = FilterNode::Kind::Blend;
+    node.Blend = GetBlendMode();
+    return true;
   }
 }

@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/Html/Interaction/PopoverData.hpp"
+#include "Krystal.Web/Html/Events/ToggleEventTask.hpp"
 #include "Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcher.hpp"
 
 namespace krys::web::html

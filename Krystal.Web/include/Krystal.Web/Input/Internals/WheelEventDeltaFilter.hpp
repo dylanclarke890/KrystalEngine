@@ -27,8 +27,8 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Macros.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 
 namespace krys::web
 {

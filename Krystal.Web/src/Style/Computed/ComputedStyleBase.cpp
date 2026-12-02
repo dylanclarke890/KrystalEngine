@@ -26,13 +26,12 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/Computed/ComputedStyleBase+SettersInlines.hpp"
 
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
 #include "Krystal.Web/Graphics/Transforms/ScaleTransformOperation.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
@@ -40,7 +39,7 @@
 #include "Krystal.Web/Rendering/Style/StyleInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
 
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include "Krystal.Web/Style/Resolver.hpp"

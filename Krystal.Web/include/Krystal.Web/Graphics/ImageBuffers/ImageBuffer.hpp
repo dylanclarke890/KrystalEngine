@@ -27,21 +27,21 @@
 
 #pragma once
 
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Strings/String.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferBackend.hpp"
 #include "Krystal.Web/Graphics/RenderingResourceIdentifier.hpp"
 #include <utility>
 
 namespace krys::web
 {
-  class DestinationColorSpace;
   class GraphicsClient;
   class GraphicsContext;
   class GraphicsLayerContentsDisplayDelegate;
@@ -81,7 +81,7 @@ namespace krys::web
     /// backend size is empty.
     KRYS_NODISCARD static RefPtr<ImageBuffer> Create(const SizeF &size, RenderingMode mode,
                                                      RenderingPurpose purpose, float resolutionScale,
-                                                     const DestinationColorSpace &colorSpace,
+                                                     DestinationColourSpace colorSpace,
                                                      GraphicsClient *graphicsClient = nullptr) noexcept;
 
     /// @brief An unaccelerated buffer for no purpose in particular, in sRGB.
@@ -176,7 +176,7 @@ namespace krys::web
     /// @brief Turns what's drawn into a luminance mask (for `mask-mode: luminance`).
     /// @brief Turns what's drawn into a luminance mask: alpha is the luminance of the colours, converted to
     /// @p colorSpace (linear sRGB for SVG's `color-interpolation: linearRGB`), times the alpha.
-    void ConvertToLuminanceMask(const DestinationColorSpace &colorSpace) noexcept;
+    void ConvertToLuminanceMask(DestinationColourSpace colorSpace) noexcept;
 
     void ConvertToLuminanceMask() noexcept;
 

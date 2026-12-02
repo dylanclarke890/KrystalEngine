@@ -259,8 +259,8 @@ namespace krys::web::html::tests
     {
       auto document = ResolverFixture::Parse(u8"<body link=red vlink=#00f alink=lime>");
       auto style = RenderStyle::Create();
-      CHECK(document->LinkColor(style) == web::Color(SRGBA<uint8> {255, 0, 0}));
-      CHECK(document->ActiveLinkColor(style) == web::Color(SRGBA<uint8> {0, 255, 0}));
+      CHECK(document->LinkColor(style) == Colour(SRGBA<uint8> {255, 0, 0}));
+      CHECK(document->ActiveLinkColor(style) == Colour(SRGBA<uint8> {0, 255, 0}));
 
       document->Body()->RemoveAttribute(u8"link");
       CHECK(document->LinkColor(style) == css::ColorFromKeyword(css::ValueId::WebkitLink, {}));
@@ -292,6 +292,6 @@ namespace krys::web::html::tests
 
     // The user agent's `:link { color: -webkit-link }` resolves to the <body link> colour.
     auto link = fixture.Resolve(fixture.ById(u8"link"));
-    CHECK(link.Style->Color() == style::Color(web::Color(SRGBA<uint8> {255, 0, 0})));
+    CHECK(link.Style->Color() == style::Color(Colour(SRGBA<uint8> {255, 0, 0})));
   }
 }

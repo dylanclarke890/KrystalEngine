@@ -217,7 +217,7 @@ namespace krys::web::tests
     child->SetOpacity(0.5f);
     child->SetBlendMode(BlendMode::Multiply);
     child->SetDrawsContent(true);
-    child->SetBackgroundColor(Color {SRGBA<uint8> {255, 0, 0}});
+    child->SetBackgroundColor(Colour {SRGBA<uint8> {255, 0, 0}});
     TransformationMatrix transform;
     transform.Translate(2, 3);
     child->SetTransform(transform);

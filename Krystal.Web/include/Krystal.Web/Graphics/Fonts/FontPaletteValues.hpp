@@ -25,13 +25,13 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 
 namespace krys::web
 {
@@ -82,7 +82,7 @@ namespace krys::web
   class FontPaletteValues
   {
   public:
-    using OverriddenColor = Pair<uint32, Color>;
+    using OverriddenColor = Pair<uint32, Colour>;
 
   private:
     Maybe<FontPaletteIndex> _basePalette;

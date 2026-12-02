@@ -345,7 +345,7 @@ namespace krys::web
     GraphicsContextStateSaver stateSaver(info.Context());
 
     info.Context().SetStrokeThickness(thickness);
-    info.Context().SetStrokeStyle(StrokeStyle::SolidStroke);
+    info.Context().SetLineStyle(LineStyle::Solid);
     info.Context().SetStrokeColor(Style().ColorResolvingCurrentColor(css::PropertyId::Color));
     // MathML Core says the fraction bar takes the full width of the content box.
     auto endPoint = RoundPointToDevicePixels(

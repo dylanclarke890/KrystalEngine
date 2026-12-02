@@ -21,7 +21,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Svg/Elements/SVGGraphicsElement.hpp"
 #include "Krystal.Web/Svg/SVGFitToViewBox.hpp"
 #include "Krystal.Web/Svg/SVGPoint.hpp"

@@ -26,13 +26,17 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlStyle.hpp"
+
+namespace krys
+{
+  class RoundedRect;
+}
 
 namespace krys::web
 {
   class ControlPart;
-  class FloatRoundedRect;
   class GraphicsContext;
 
   /// @brief A theme's drawing of a control part: sizes it and draws it.
@@ -66,7 +70,7 @@ namespace krys::web
       return bounds;
     }
 
-    virtual void Draw(GraphicsContext &, const FloatRoundedRect &, float, const ControlStyle &) noexcept
+    virtual void Draw(GraphicsContext &, const RoundedRect &, float, const ControlStyle &) noexcept
     {
     }
   };

@@ -26,19 +26,20 @@
 #include "Krystal.Web/Graphics/Filters/FEMorphology.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
 #include <algorithm>
 
 namespace krys::web
 {
   Ref<FEMorphology> FEMorphology::Create(MorphologyOperatorType type, float radiusX, float radiusY,
-                                         const DestinationColorSpace &colorSpace) noexcept
+                                         DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new FEMorphology(type, radiusX, radiusY, colorSpace));
   }
 
   FEMorphology::FEMorphology(MorphologyOperatorType type, float radiusX, float radiusY,
-                             const DestinationColorSpace &colorSpace) noexcept
+                             DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FEMorphology, colorSpace), _type(type),
         _radiusX(std::max(0.0f, radiusX)), _radiusY(std::max(0.0f, radiusY))
   {
@@ -120,5 +121,17 @@ namespace krys::web
 
     ts << u8"]\n";
     return ts;
+  }
+
+  bool FEMorphology::BuildFilterNode(FilterGraphBuilder &, const Filter &filter, Span<const Ref<FilterImage>>,
+                                     Span<const FilterInput>, const FilterImage &,
+                                     FilterNode &node) const noexcept
+  {
+    const auto radius = filter.ScaledByFilterScale(filter.ResolvedSize({RadiusX(), RadiusY()}));
+    node.Type = FilterNode::Kind::Morphology;
+    node.Radius = {static_cast<int32>(std::floor(radius.Width())),
+                   static_cast<int32>(std::floor(radius.Height()))};
+    node.Dilate = MorphologyOperator() == MorphologyOperatorType::Dilate;
+    return true;
   }
 }

@@ -28,7 +28,8 @@
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "Krystal.Web/Css/Parser/ParserFastPaths.hpp"
-#include "Krystal.Core/Colour/ColourUtilities.hpp"
+#include "Krystal.Colour/ColourUtilities.hpp"
+#include "Krystal.Colour/NamedColours.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Parser/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Parser/ParserContext.hpp"
@@ -51,7 +52,6 @@
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/TransformListValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
-#include "Krystal.Web/Graphics/Color/NamedColors.hpp"
 #include <array>
 #include <charconv>
 #include <cmath>
@@ -839,13 +839,7 @@ namespace krys::web::css
         buffer[i] = text::ToASCIILower(character);
       }
 
-      auto namedColor = FindColor(std::u8string_view {buffer.data(), characters.size()});
-      if (!namedColor)
-      {
-        return null;
-      }
-
-      return AsSRGBA(packed_colour::ARGB {namedColor->ARGBValue});
+      return FindNamedColour(utf8_stringview {buffer.data(), characters.size()});
     }
   }
 

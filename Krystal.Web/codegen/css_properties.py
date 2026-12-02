@@ -9651,7 +9651,7 @@ class GenerateStyleExtractorGenerated:
                     "Krystal.Web/Css/Properties/Property.hpp",
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp",
-                    "Krystal.Web/Graphics/Color/ColorSerialisation.hpp",
+                    "Krystal.Colour/ColourSerialisation.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
                     "Krystal.Web/Style/Extractor/ExtractorCustom.hpp",
                     "Krystal.Web/Style/Extractor/ExtractorState.hpp",

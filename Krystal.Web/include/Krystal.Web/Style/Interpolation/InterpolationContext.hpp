@@ -47,7 +47,7 @@ namespace krys::web::style::interpolation
     Context(AnimatableCSSProperty property, double progress, bool isDiscrete,
             krys::CompositeOperation compositeOperation,
             web::IterationCompositeOperation iterationCompositeOperation, double currentIteration,
-            web::Color fromColor, web::Color toColor, const interpolation::Client &client) noexcept
+            Colour fromColor, Colour toColor, const interpolation::Client &client) noexcept
         : BlendingContext(progress, isDiscrete, compositeOperation, iterationCompositeOperation,
                           currentIteration, krys::move(fromColor), krys::move(toColor)),
           Client(client), Property(krys::move(property))

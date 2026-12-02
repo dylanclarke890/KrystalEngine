@@ -27,22 +27,22 @@
 
 namespace krys::web
 {
-  Ref<FESpecularLighting> FESpecularLighting::Create(const Color &lightingColor, float surfaceScale,
+  Ref<FESpecularLighting> FESpecularLighting::Create(const Colour &lightingColor, float surfaceScale,
                                                      float specularConstant, float specularExponent,
                                                      float kernelUnitLengthX, float kernelUnitLengthY,
                                                      Ref<LightSource> &&lightSource,
-                                                     const DestinationColorSpace &colorSpace) noexcept
+                                                     DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new FESpecularLighting(lightingColor, surfaceScale, specularConstant, specularExponent,
                                             kernelUnitLengthX, kernelUnitLengthY, krys::move(lightSource),
                                             colorSpace));
   }
 
-  FESpecularLighting::FESpecularLighting(const Color &lightingColor, float surfaceScale,
+  FESpecularLighting::FESpecularLighting(const Colour &lightingColor, float surfaceScale,
                                          float specularConstant, float specularExponent,
                                          float kernelUnitLengthX, float kernelUnitLengthY,
                                          Ref<LightSource> &&lightSource,
-                                         const DestinationColorSpace &colorSpace) noexcept
+                                         DestinationColourSpace colorSpace) noexcept
       : FELighting(FilterEffect::Type::FESpecularLighting, lightingColor, surfaceScale, 0, specularConstant,
                    specularExponent, kernelUnitLengthX, kernelUnitLengthY, krys::move(lightSource),
                    colorSpace)

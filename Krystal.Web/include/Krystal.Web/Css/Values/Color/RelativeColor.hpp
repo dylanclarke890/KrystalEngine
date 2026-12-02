@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Color/Color.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorDescriptors.hpp"
@@ -35,7 +36,6 @@
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesEvaluateCalc.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesValueVisitation.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 
 namespace krys::web::css
 {
@@ -68,8 +68,8 @@ namespace krys::web::css
   }
 
   template <typename Descriptor>
-  KRYS_NODISCARD web::Color CreateColor(const RelativeColor<Descriptor> &unresolved,
-                                        PlatformColorResolutionState &state) noexcept
+  KRYS_NODISCARD Colour CreateColor(const RelativeColor<Descriptor> &unresolved,
+                                    PlatformColorResolutionState &state) noexcept
   {
     PlatformColorResolutionStateNester nester {state};
 
@@ -118,7 +118,7 @@ namespace krys::web::css
         builder.Append(u8"color(from ");
         Serialise(builder, context, value.Origin);
         builder.Append(u8' ');
-        builder.Append(web::Serialisation(ColourSpaceFor<typename D::ColorType>));
+        builder.Append(CssName(ColourSpaceFor<typename D::ColorType>));
       }
       else
       {

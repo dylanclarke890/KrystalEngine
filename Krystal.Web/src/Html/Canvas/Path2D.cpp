@@ -26,7 +26,7 @@
  */
 
 #include "Krystal.Web/Html/Canvas/Path2D.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Css/Geometry/DOMMatrixReadOnly.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 #include <cmath>

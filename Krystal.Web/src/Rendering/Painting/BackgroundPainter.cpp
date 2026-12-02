@@ -24,10 +24,10 @@
  */
 
 #include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
+#include "Krystal.Colour/ColourBlending.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
@@ -141,7 +141,7 @@ namespace krys::web
            || documentElementRenderer->HasBackground() || documentElementRenderer != renderer.Parent();
   }
 
-  void BackgroundPainter::PaintFillLayers(const Color &color, const style::BackgroundLayers &fillLayerList,
+  void BackgroundPainter::PaintFillLayers(const Colour &color, const style::BackgroundLayers &fillLayerList,
                                           const LayoutRect &rect, BleedAvoidance bleedAvoidance,
                                           CompositeOperator op,
                                           RenderElement *backgroundObject) const noexcept
@@ -149,7 +149,7 @@ namespace krys::web
     PaintFillLayersImpl(color, fillLayerList, rect, bleedAvoidance, op, backgroundObject);
   }
 
-  void BackgroundPainter::PaintFillLayers(const Color &color, const style::MaskLayers &fillLayerList,
+  void BackgroundPainter::PaintFillLayers(const Colour &color, const style::MaskLayers &fillLayerList,
                                           const LayoutRect &rect, BleedAvoidance bleedAvoidance,
                                           CompositeOperator op,
                                           RenderElement *backgroundObject) const noexcept
@@ -158,7 +158,7 @@ namespace krys::web
   }
 
   template <typename TLayers>
-  void BackgroundPainter::PaintFillLayersImpl(const Color &color, const TLayers &fillLayers,
+  void BackgroundPainter::PaintFillLayersImpl(const Colour &color, const TLayers &fillLayers,
                                               const LayoutRect &rect, BleedAvoidance bleedAvoidance,
                                               CompositeOperator op,
                                               RenderElement *backgroundObject) const noexcept
@@ -229,14 +229,17 @@ namespace krys::web
         const auto &zoomFactor = style.UsedZoomForLength();
         SizeF shadowOffset(shadow.Location.x().ResolveZoom(zoomFactor),
                            shadow.Location.y().ResolveZoom(zoomFactor));
-        context.SetDropShadow({shadowOffset, shadow.Blur.ResolveZoom(zoomFactor),
-                               style.ColorResolvingCurrentColor(shadow.Color), ShadowRadiusMode::Default});
+        const float blur = shadow.Blur.ResolveZoom(zoomFactor);
+        context.SetDropShadow(
+          {.Offset = shadowOffset,
+           .BlurRadius = {blur, blur},
+           .Colour = style.ColorResolvingCurrentColor(shadow.Color).ToColourTypeLossy<SRGBA<uint8>>()});
         break;
       }
     }
   }
 
-  void BackgroundPainter::PaintFillLayer(const Color &color,
+  void BackgroundPainter::PaintFillLayer(const Colour &color,
                                          const FillLayerToPaint<style::BackgroundLayer> &layer,
                                          const LayoutRect &rect, BleedAvoidance bleedAvoidance,
                                          const inline_iterator::InlineBoxIterator &inlineBoxIterator,
@@ -248,7 +251,7 @@ namespace krys::web
                        backgroundObject, baseBgColorUsage);
   }
 
-  void BackgroundPainter::PaintFillLayer(const Color &color, const FillLayerToPaint<style::MaskLayer> &layer,
+  void BackgroundPainter::PaintFillLayer(const Colour &color, const FillLayerToPaint<style::MaskLayer> &layer,
                                          const LayoutRect &rect, BleedAvoidance bleedAvoidance,
                                          const inline_iterator::InlineBoxIterator &inlineBoxIterator,
                                          const LayoutRect &backgroundImageStrip, CompositeOperator op,
@@ -260,7 +263,7 @@ namespace krys::web
   }
 
   template <typename TLayer>
-  void BackgroundPainter::PaintFillLayerImpl(const Color &color, const FillLayerToPaint<TLayer> &layer,
+  void BackgroundPainter::PaintFillLayerImpl(const Colour &color, const FillLayerToPaint<TLayer> &layer,
                                              const LayoutRect &rect, BleedAvoidance bleedAvoidance,
                                              const inline_iterator::InlineBoxIterator &inlineBoxIterator,
                                              const LayoutRect &backgroundImageStrip, CompositeOperator op,
@@ -287,7 +290,7 @@ namespace krys::web
     bool isBorderFill = layerClip == FillBox::BorderBox;
     bool isRoot = _renderer.IsDocumentElementRenderer();
 
-    Color bgColor = color;
+    Colour bgColor = color;
     auto bgImage = layer.Layer.GetImage().TryStyleImage();
     bool shouldPaintBackgroundImage = bgImage && bgImage->CanRender(&_renderer, style.UsedZoom());
 
@@ -547,7 +550,7 @@ namespace krys::web
         }
 
         // If we have an alpha and we are painting the root element, blend with the base background color.
-        Color baseColor;
+        Colour baseColor;
         bool shouldClearBackground = false;
         if ((baseBgColorUsage != BaseBackgroundColorSkip) && isOpaqueRoot)
         {
@@ -646,8 +649,7 @@ namespace krys::web
     }
   }
 
-  void BackgroundPainter::ClipRoundedInnerRect(GraphicsContext &context,
-                                               const FloatRoundedRect &clipRect) noexcept
+  void BackgroundPainter::ClipRoundedInnerRect(GraphicsContext &context, const RoundedRect &clipRect) noexcept
   {
     if (!clipRect.IsRenderable()) KRYS_UNLIKELY
     {
@@ -1184,7 +1186,9 @@ namespace krys::web
                                             RoundToDevicePixel(shadowRectOrigin.Y(), deviceScaleFactor));
         SizeF snappedShadowOffset = snappedShadowOrigin - pixelSnappedFillRect.Location();
 
-        context.SetDropShadow({snappedShadowOffset, shadowRadius, shadowColor, ShadowRadiusMode::Default});
+        context.SetDropShadow({.Offset = snappedShadowOffset,
+                               .BlurRadius = {shadowRadius, shadowRadius},
+                               .Colour = shadowColor.ToColourTypeLossy<SRGBA<uint8>>()});
 
         adjustedBorderShape.ClipOutOuterShape(context, deviceScaleFactor);
 
@@ -1197,16 +1201,16 @@ namespace krys::web
 
           if (influenceShape.OuterShapeContains(_paintInfo.Rect))
           {
-            context.FillRect(shadowShape.SnappedOuterRect(deviceScaleFactor), Color::black);
+            context.FillRect(shadowShape.SnappedOuterRect(deviceScaleFactor), Colour::black);
           }
           else
           {
-            shadowShape.FillOuterShape(context, Color::black, deviceScaleFactor);
+            shadowShape.FillOuterShape(context, Colour::black, deviceScaleFactor);
           }
         }
         else
         {
-          context.FillRect(pixelSnappedFillRect, Color::black);
+          context.FillRect(pixelSnappedFillRect, Colour::black);
         }
       }
       else
@@ -1264,7 +1268,7 @@ namespace krys::web
           return UnionRect(bounds, offsetBounds);
         };
 
-        auto fillColor = shadowColor.OpaqueColor();
+        auto fillColor = shadowColor.OpaqueColour();
         auto shadowCastingRect = areaCastingShadowInHole(borderShape.InnerEdgeRect(), shadowPaintingExtent,
                                                          shadowSpread, shadowOffset);
 
@@ -1280,7 +1284,9 @@ namespace krys::web
         shadowOffset -= extraOffset;
 
         auto snappedShadowOffset = RoundSizeToDevicePixels(shadowOffset, deviceScaleFactor);
-        context.SetDropShadow({snappedShadowOffset, shadowRadius, shadowColor, ShadowRadiusMode::Default});
+        context.SetDropShadow({.Offset = snappedShadowOffset,
+                               .BlurRadius = {shadowRadius, shadowRadius},
+                               .Colour = shadowColor.ToColourTypeLossy<SRGBA<uint8>>()});
 
         shapeForInnerHole.FillRectWithInnerHoleShape(context, shadowCastingRect, fillColor,
                                                      deviceScaleFactor);
@@ -1329,7 +1335,7 @@ namespace krys::web
       return false;
     }
 
-    Color backgroundColor = style.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
+    Colour backgroundColor = style.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
     if (!backgroundColor.IsOpaque())
     {
       return false;

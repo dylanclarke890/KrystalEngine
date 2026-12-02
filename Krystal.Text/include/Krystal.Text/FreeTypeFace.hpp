@@ -9,13 +9,65 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Text/HarfBuzz.hpp"
 
 // FreeType's own declarations of these handles.
 using FT_Face = struct FT_FaceRec_ *;
 
+namespace krys
+{
+  class Path;
+}
+
 namespace krys::text
 {
+  /// @brief Styles a face is drawn in that it doesn't have.
+  struct SyntheticStyle
+  {
+    /// @brief How much a synthetic bold thickens glyphs, as a fraction of the em.
+    constexpr static float BoldStrength = 1.f / 24.f;
+    /// @brief How far a synthetic oblique leans: its rightward shift per unit of height, a quarter (about 14
+    /// degrees), as Chrome's.
+    constexpr static float ObliqueSlant = 0.25f;
+
+    /// @brief Thickens glyphs, for a bold the face doesn't have.
+    bool Bold {false};
+    /// @brief Slants glyphs, for an italic the face doesn't have.
+    bool Oblique {false};
+
+    KRYS_NODISCARD bool operator==(const SyntheticStyle &) const noexcept = default;
+  };
+
+  /// @brief Whether glyphs are laid out across or down.
+  enum class GlyphOrientation : uint8
+  {
+    Horizontal,
+    Vertical,
+  };
+
+  consteval GlyphOrientation MaxEnumValue(GlyphOrientation) noexcept
+  {
+    return GlyphOrientation::Vertical;
+  }
+
+  /// @brief A face's vertical metrics and underline, in font units.
+  struct FaceMetrics
+  {
+    /// @brief How far the face reaches above the baseline: the OS/2 table's typographic ascender when it says
+    /// to use those, otherwise the face's.
+    float Ascent {0};
+    /// @brief How far it reaches below the baseline, as a positive distance.
+    float Descent {0};
+    float LineGap {0};
+    /// @brief From the OS/2 table, when it has them.
+    Maybe<float> CapHeight;
+    Maybe<float> XHeight;
+    /// @brief The underline's top, above the baseline (so negative below it), and its thickness.
+    float UnderlinePosition {0};
+    float UnderlineThickness {0};
+  };
+
   /// @brief The style a face says it has.
   struct FaceStyle
   {
@@ -173,5 +225,21 @@ namespace krys::text
 
     /// @brief The contents of the OpenType table @p tag, or null if the face doesn't have it.
     KRYS_NODISCARD Maybe<List<byte>> OpenTypeTable(uint32 tag) const noexcept;
+
+    KRYS_NODISCARD FaceMetrics Metrics() const noexcept;
+
+    /// @brief The ink bounds of @p glyph in @p synthetic, in font units with y pointing up (the rect's y is
+    /// its top), unhinted and laid out along @p orientation; null if FreeType can't load it.
+    KRYS_NODISCARD Maybe<RectF> GlyphBounds(uint32 glyph, GlyphOrientation orientation,
+                                            const SyntheticStyle &synthetic = {}) const noexcept;
+
+    /// @brief How far the pen moves after @p glyph along @p orientation, in font units; null if FreeType
+    /// can't tell.
+    KRYS_NODISCARD Maybe<float> GlyphAdvance(uint32 glyph, GlyphOrientation orientation) const noexcept;
+
+    /// @brief The outline of @p glyph at @p size pixels per em in @p synthetic, the pen at the origin and y
+    /// pointing down; unhinted. Empty for a glyph without one.
+    KRYS_NODISCARD Path GlyphOutline(uint32 glyph, float size,
+                                     const SyntheticStyle &synthetic) const noexcept;
   };
 }

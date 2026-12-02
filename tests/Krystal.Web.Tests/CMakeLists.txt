@@ -350,7 +350,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/ImageSetOptionValue.cpp
   tests/Css/Values/ImageSetValue.cpp
   tests/Css/Values/ImageValue.cpp
-  tests/Css/Values/NumberFormatting.cpp
   tests/Css/Values/OffsetRotateValue.cpp
   tests/Css/Values/PaintImageValue.cpp
   tests/Css/Values/PathValue.cpp
@@ -490,18 +489,14 @@ set(KRYSTAL_WEB_TESTS_FILEAPI_SOURCES
 
 set(KRYSTAL_WEB_TESTS_GRAPHICS_HEADERS
   include/Krystal.Web.Tests/Graphics/TestAcceleratedImageBuffers.hpp
-  include/Krystal.Web.Tests/Graphics/TestPathStrokeStrategy.hpp
 )
 
 set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
+  tests/Graphics/Animation/AnimationUtilities.cpp
   tests/Graphics/Animation/TimingFunction.cpp
-  tests/Graphics/Color/Color.cpp
-  tests/Graphics/Color/ColorBlending.cpp
-  tests/Graphics/Color/ColorInterpolation.cpp
-  tests/Graphics/Color/ColorSerialisation.cpp
-  tests/Graphics/Color/NamedColors.cpp
   tests/Graphics/DisplayLists/DisplayListRecorder.cpp
   tests/Graphics/Filters/FilterEffect.cpp
+  tests/Graphics/Filters/FilterGraphBuilder.cpp
   tests/Graphics/Filters/FilterOperations.cpp
   tests/Graphics/Fonts/Font.cpp
   tests/Graphics/Fonts/FontCache.cpp
@@ -522,7 +517,7 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Geometry/LayoutSize.cpp
   tests/Graphics/Geometry/LayoutUnit.cpp
   tests/Graphics/Geometry/RayIntersection.cpp
-  tests/Graphics/Geometry/RoundedRect.cpp
+  tests/Graphics/Geometry/LayoutRoundedRect.cpp
   tests/Graphics/ImageBuffers/ImageBuffer.cpp
   tests/Graphics/ImageBuffers/ImageBufferUtilities.cpp
   tests/Graphics/ImageBuffers/PixelBuffer.cpp

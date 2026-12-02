@@ -29,7 +29,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Rendering/Shapes/LayoutShape.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
@@ -46,10 +46,10 @@ namespace krys::web
   class BoxLayoutShape final : public LayoutShape
   {
   private:
-    FloatRoundedRect _bounds;
+    RoundedRect _bounds;
 
   public:
-    explicit BoxLayoutShape(const FloatRoundedRect &bounds) noexcept : _bounds(bounds)
+    explicit BoxLayoutShape(const RoundedRect &bounds) noexcept : _bounds(bounds)
     {
     }
 
@@ -64,6 +64,6 @@ namespace krys::web
                                                    LayoutUnit logicalHeight) const noexcept override;
 
   private:
-    KRYS_NODISCARD FloatRoundedRect ShapeMarginBounds() const noexcept;
+    KRYS_NODISCARD RoundedRect ShapeMarginBounds() const noexcept;
   };
 }

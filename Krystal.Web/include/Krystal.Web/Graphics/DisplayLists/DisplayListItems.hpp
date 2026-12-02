@@ -25,18 +25,17 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Segment.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Func.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Maths/Geometry/Segment.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlStyle.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItem.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/GlyphBufferMembers.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
-#include "Krystal.Web/Graphics/Paths/DashArray.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include "Krystal.Web/Style/StyleAppearance.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
@@ -198,11 +197,11 @@ namespace krys::web::display_list
     }
 
     explicit SetInlineFillColor(SRGBA<uint8> colorData) noexcept
-        : _colorData(*web::Color(colorData).TryGetAsPackedInline())
+        : _colorData(*Colour(colorData).TryGetAsPackedInline())
     {
     }
 
-    KRYS_NODISCARD web::Color GetColor() const noexcept
+    KRYS_NODISCARD Colour GetColor() const noexcept
     {
       return {AsSRGBA(ColorData())};
     }
@@ -240,9 +239,9 @@ namespace krys::web::display_list
     {
     }
 
-    KRYS_NODISCARD Maybe<web::Color> GetColor() const noexcept
+    KRYS_NODISCARD Maybe<Colour> GetColor() const noexcept
     {
-      return _colorData ? Maybe<web::Color>(AsSRGBA(*_colorData)) : std::nullopt;
+      return _colorData ? Maybe<Colour>(AsSRGBA(*_colorData)) : std::nullopt;
     }
 
     KRYS_NODISCARD Maybe<packed_colour::RGBA> ColorData() const noexcept
@@ -285,101 +284,6 @@ namespace krys::web::display_list
     void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
   };
 
-  class SetLineCap
-  {
-  private:
-    LineCap _lineCap;
-
-  public:
-    constexpr static std::string_view Name = "set-line-cap";
-
-    explicit SetLineCap(LineCap lineCap) noexcept : _lineCap(lineCap)
-    {
-    }
-
-    KRYS_NODISCARD LineCap GetLineCap() const noexcept
-    {
-      return _lineCap;
-    }
-
-    void Apply(GraphicsContext &) const noexcept;
-
-    void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
-  };
-
-  class SetLineDash
-  {
-  private:
-    DashArray _dashArray;
-    float _dashOffset;
-
-  public:
-    constexpr static std::string_view Name = "set-line-dash";
-
-    SetLineDash(DashArray dashArray, float dashOffset) noexcept
-        : _dashArray(krys::move(dashArray)), _dashOffset(dashOffset)
-    {
-    }
-
-    KRYS_NODISCARD const DashArray &GetDashArray() const noexcept
-    {
-      return _dashArray;
-    }
-
-    KRYS_NODISCARD float DashOffset() const noexcept
-    {
-      return _dashOffset;
-    }
-
-    void Apply(GraphicsContext &) const noexcept;
-
-    void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
-  };
-
-  class SetLineJoin
-  {
-  private:
-    LineJoin _lineJoin;
-
-  public:
-    constexpr static std::string_view Name = "set-line-join";
-
-    explicit SetLineJoin(LineJoin lineJoin) noexcept : _lineJoin(lineJoin)
-    {
-    }
-
-    KRYS_NODISCARD LineJoin GetLineJoin() const noexcept
-    {
-      return _lineJoin;
-    }
-
-    void Apply(GraphicsContext &) const noexcept;
-
-    void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
-  };
-
-  class SetMiterLimit
-  {
-  private:
-    float _miterLimit;
-
-  public:
-    constexpr static std::string_view Name = "set-miter-limit";
-
-    explicit SetMiterLimit(float miterLimit) noexcept : _miterLimit(miterLimit)
-    {
-    }
-
-    KRYS_NODISCARD float MiterLimit() const noexcept
-    {
-      return _miterLimit;
-    }
-
-    void Apply(GraphicsContext &) const noexcept;
-
-    void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
-  };
-
   class Clip
   {
   private:
@@ -405,16 +309,16 @@ namespace krys::web::display_list
   class ClipRoundedRect
   {
   private:
-    FloatRoundedRect _rect;
+    krys::RoundedRect _rect;
 
   public:
     constexpr static std::string_view Name = "clip-rounded-rect";
 
-    explicit ClipRoundedRect(const FloatRoundedRect &rect) noexcept : _rect(rect)
+    explicit ClipRoundedRect(const krys::RoundedRect &rect) noexcept : _rect(rect)
     {
     }
 
-    KRYS_NODISCARD const FloatRoundedRect &Rect() const noexcept
+    KRYS_NODISCARD const krys::RoundedRect &Rect() const noexcept
     {
       return _rect;
     }
@@ -449,16 +353,16 @@ namespace krys::web::display_list
   class ClipOutRoundedRect
   {
   private:
-    FloatRoundedRect _rect;
+    krys::RoundedRect _rect;
 
   public:
     constexpr static std::string_view Name = "clip-out-rounded-rect";
 
-    explicit ClipOutRoundedRect(const FloatRoundedRect &rect) noexcept : _rect(rect)
+    explicit ClipOutRoundedRect(const krys::RoundedRect &rect) noexcept : _rect(rect)
     {
     }
 
-    KRYS_NODISCARD const FloatRoundedRect &Rect() const noexcept
+    KRYS_NODISCARD const krys::RoundedRect &Rect() const noexcept
     {
       return _rect;
     }
@@ -494,12 +398,12 @@ namespace krys::web::display_list
   {
   private:
     web::Path _path;
-    web::WindRule _windRule;
+    WindRule _windRule;
 
   public:
     constexpr static std::string_view Name = "clip-path";
 
-    ClipPath(web::Path path, web::WindRule windRule) noexcept : _path(krys::move(path)), _windRule(windRule)
+    ClipPath(web::Path path, WindRule windRule) noexcept : _path(krys::move(path)), _windRule(windRule)
     {
     }
 
@@ -508,7 +412,7 @@ namespace krys::web::display_list
       return _path;
     }
 
-    KRYS_NODISCARD web::WindRule GetWindRule() const noexcept
+    KRYS_NODISCARD WindRule GetWindRule() const noexcept
     {
       return _windRule;
     }
@@ -585,14 +489,14 @@ namespace krys::web::display_list
   {
   private:
     Ref<ControlPart> _part;
-    FloatRoundedRect _borderRect;
+    krys::RoundedRect _borderRect;
     float _deviceScaleFactor;
     ControlStyle _style;
 
   public:
     constexpr static std::string_view Name = "draw-control-part";
 
-    DrawControlPart(ControlPart &, const FloatRoundedRect &borderRect, float deviceScaleFactor,
+    DrawControlPart(ControlPart &, const krys::RoundedRect &borderRect, float deviceScaleFactor,
                     ControlStyle) noexcept;
 
     DrawControlPart(const DrawControlPart &) noexcept;
@@ -607,7 +511,7 @@ namespace krys::web::display_list
 
     KRYS_NODISCARD ControlPart &Part() const noexcept;
 
-    KRYS_NODISCARD FloatRoundedRect BorderRect() const noexcept
+    KRYS_NODISCARD krys::RoundedRect BorderRect() const noexcept
     {
       return _borderRect;
     }
@@ -988,17 +892,17 @@ namespace krys::web::display_list
   class BeginTransparencyLayerWithCompositeMode
   {
   private:
-    web::CompositeMode _compositeMode;
+    CompositeMode _compositeMode;
 
   public:
     constexpr static std::string_view Name = "begin-transparency-layer-with-composite-mode";
 
-    explicit BeginTransparencyLayerWithCompositeMode(web::CompositeMode compositeMode) noexcept
+    explicit BeginTransparencyLayerWithCompositeMode(CompositeMode compositeMode) noexcept
         : _compositeMode(compositeMode)
     {
     }
 
-    KRYS_NODISCARD web::CompositeMode GetCompositeMode() const noexcept
+    KRYS_NODISCARD CompositeMode GetCompositeMode() const noexcept
     {
       return _compositeMode;
     }
@@ -1084,13 +988,13 @@ namespace krys::web::display_list
     float _thickness;
     bool _printing;
     bool _doubleLines;
-    web::StrokeStyle _style;
+    web::LineStyle _style;
 
   public:
     constexpr static std::string_view Name = "draw-lines-for-text";
 
     DrawLinesForText(const PointF &, Span<const SegmentF> lineSegments, float thickness, bool printing,
-                     bool doubleLines, web::StrokeStyle) noexcept;
+                     bool doubleLines, web::LineStyle) noexcept;
 
     KRYS_NODISCARD PointF Point() const noexcept
     {
@@ -1117,7 +1021,7 @@ namespace krys::web::display_list
       return _doubleLines;
     }
 
-    KRYS_NODISCARD web::StrokeStyle Style() const noexcept
+    KRYS_NODISCARD web::LineStyle Style() const noexcept
     {
       return _style;
     }
@@ -1205,12 +1109,12 @@ namespace krys::web::display_list
   private:
     web::Path _path;
     float _outlineWidth;
-    web::Color _color;
+    Colour _color;
 
   public:
     constexpr static std::string_view Name = "draw-focus-ring-path";
 
-    DrawFocusRingPath(web::Path path, float outlineWidth, web::Color color) noexcept
+    DrawFocusRingPath(web::Path path, float outlineWidth, Colour color) noexcept
         : _path(krys::move(path)), _outlineWidth(outlineWidth), _color(krys::move(color))
     {
     }
@@ -1225,7 +1129,7 @@ namespace krys::web::display_list
       return _outlineWidth;
     }
 
-    KRYS_NODISCARD const web::Color &GetColor() const noexcept
+    KRYS_NODISCARD const Colour &GetColor() const noexcept
     {
       return _color;
     }
@@ -1241,13 +1145,13 @@ namespace krys::web::display_list
     List<RectF> _rects;
     float _outlineOffset;
     float _outlineWidth;
-    web::Color _color;
+    Colour _color;
 
   public:
     constexpr static std::string_view Name = "draw-focus-ring-rects";
 
     DrawFocusRingRects(const List<RectF> &rects, float outlineOffset, float outlineWidth,
-                       web::Color color) noexcept
+                       Colour color) noexcept
         : _rects(rects), _outlineOffset(outlineOffset), _outlineWidth(outlineWidth), _color(krys::move(color))
     {
     }
@@ -1267,7 +1171,7 @@ namespace krys::web::display_list
       return _outlineWidth;
     }
 
-    KRYS_NODISCARD const web::Color &GetColor() const noexcept
+    KRYS_NODISCARD const Colour &GetColor() const noexcept
     {
       return _color;
     }
@@ -1310,12 +1214,12 @@ namespace krys::web::display_list
   {
   private:
     RectF _rect;
-    web::Color _color;
+    Colour _color;
 
   public:
     constexpr static std::string_view Name = "fill-rect-with-color";
 
-    FillRectWithColor(RectF rect, web::Color color) noexcept : _rect(rect), _color(krys::move(color))
+    FillRectWithColor(RectF rect, Colour color) noexcept : _rect(rect), _color(krys::move(color))
     {
     }
 
@@ -1324,7 +1228,7 @@ namespace krys::web::display_list
       return _rect;
     }
 
-    KRYS_NODISCARD const web::Color &GetColor() const noexcept
+    KRYS_NODISCARD const Colour &GetColor() const noexcept
     {
       return _color;
     }
@@ -1408,14 +1312,14 @@ namespace krys::web::display_list
   {
   private:
     RectF _rect;
-    web::Color _color;
+    Colour _color;
     CompositeOperator _op;
-    web::BlendMode _blendMode;
+    krys::BlendMode _blendMode;
 
   public:
     constexpr static std::string_view Name = "fill-composited-rect";
 
-    FillCompositedRect(RectF rect, web::Color color, CompositeOperator op, web::BlendMode blendMode) noexcept
+    FillCompositedRect(RectF rect, Colour color, CompositeOperator op, krys::BlendMode blendMode) noexcept
         : _rect(rect), _color(krys::move(color)), _op(op), _blendMode(blendMode)
     {
     }
@@ -1425,7 +1329,7 @@ namespace krys::web::display_list
       return _rect;
     }
 
-    KRYS_NODISCARD const web::Color &GetColor() const noexcept
+    KRYS_NODISCARD const Colour &GetColor() const noexcept
     {
       return _color;
     }
@@ -1435,7 +1339,7 @@ namespace krys::web::display_list
       return _op;
     }
 
-    KRYS_NODISCARD web::BlendMode GetBlendMode() const noexcept
+    KRYS_NODISCARD krys::BlendMode GetBlendMode() const noexcept
     {
       return _blendMode;
     }
@@ -1448,29 +1352,29 @@ namespace krys::web::display_list
   class FillRoundedRect
   {
   private:
-    FloatRoundedRect _rect;
-    web::Color _color;
-    web::BlendMode _blendMode;
+    krys::RoundedRect _rect;
+    Colour _color;
+    krys::BlendMode _blendMode;
 
   public:
     constexpr static std::string_view Name = "fill-rounded-rect";
 
-    FillRoundedRect(const FloatRoundedRect &rect, web::Color color, web::BlendMode blendMode) noexcept
+    FillRoundedRect(const krys::RoundedRect &rect, Colour color, krys::BlendMode blendMode) noexcept
         : _rect(rect), _color(krys::move(color)), _blendMode(blendMode)
     {
     }
 
-    KRYS_NODISCARD const FloatRoundedRect &RoundedRect() const noexcept
+    KRYS_NODISCARD const krys::RoundedRect &RoundedRect() const noexcept
     {
       return _rect;
     }
 
-    KRYS_NODISCARD const web::Color &GetColor() const noexcept
+    KRYS_NODISCARD const Colour &GetColor() const noexcept
     {
       return _color;
     }
 
-    KRYS_NODISCARD web::BlendMode GetBlendMode() const noexcept
+    KRYS_NODISCARD krys::BlendMode GetBlendMode() const noexcept
     {
       return _blendMode;
     }
@@ -1484,14 +1388,14 @@ namespace krys::web::display_list
   {
   private:
     RectF _rect;
-    FloatRoundedRect _roundedHoleRect;
-    web::Color _color;
+    krys::RoundedRect _roundedHoleRect;
+    Colour _color;
 
   public:
     constexpr static std::string_view Name = "fill-rect-with-rounded-hole";
 
-    FillRectWithRoundedHole(const RectF &rect, const FloatRoundedRect &roundedHoleRect,
-                            web::Color color) noexcept
+    FillRectWithRoundedHole(const RectF &rect, const krys::RoundedRect &roundedHoleRect,
+                            Colour color) noexcept
         : _rect(rect), _roundedHoleRect(roundedHoleRect), _color(krys::move(color))
     {
     }
@@ -1501,12 +1405,12 @@ namespace krys::web::display_list
       return _rect;
     }
 
-    KRYS_NODISCARD const FloatRoundedRect &RoundedHoleRect() const noexcept
+    KRYS_NODISCARD const krys::RoundedRect &RoundedHoleRect() const noexcept
     {
       return _roundedHoleRect;
     }
 
-    KRYS_NODISCARD const web::Color &GetColor() const noexcept
+    KRYS_NODISCARD const Colour &GetColor() const noexcept
     {
       return _color;
     }

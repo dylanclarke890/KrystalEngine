@@ -31,7 +31,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Color/Color.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Web/Html/Forms/InputTypes/BaseClickableWithKeyInputType.hpp"
 #include "Krystal.Web/Html/Forms/InputTypes/InputTypeNames.hpp"
 #include "Krystal.Web/Platform/Choosers/ColorChooser.hpp"
@@ -71,7 +71,7 @@ namespace krys::web::html
     KRYS_NODISCARD DOMString SanitizeValue(DOMStringView proposedValue) const noexcept final;
 
     /// @brief The value as a colour.
-    KRYS_NODISCARD Color ValueAsColor() const noexcept;
+    KRYS_NODISCARD Colour ValueAsColor() const noexcept;
 
     void Detach() noexcept final;
 
@@ -80,10 +80,10 @@ namespace krys::web::html
 
     KRYS_NODISCARD bool IsElementRTL() const noexcept final;
 
-    KRYS_NODISCARD List<Color> SuggestedColors() const noexcept final;
+    KRYS_NODISCARD List<Colour> SuggestedColors() const noexcept final;
 
   private:
-    void DidChooseColor(const Color &color) noexcept final;
+    void DidChooseColor(const Colour &color) noexcept final;
 
     void DidEndChooser() noexcept final;
 

@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Booey/GraphicsContextRender2D.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Booey/Render2DConversions.hpp"
 #include "Krystal.Gfx.Tests/TestDevice.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
 #include "Krystal.Web/Graphics/Filters/DistantLightSource.hpp"
 #include "Krystal.Web/Graphics/Filters/FEColorMatrix.hpp"
@@ -11,7 +11,6 @@
 #include "Krystal.Web/Graphics/Filters/SourceGraphic.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextSwitcher.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
@@ -25,14 +24,14 @@ namespace krys::boo::tests
   {
     using Pixel = Array<uint8, 4>;
 
-    /// @brief Draws into a target twice, recorded through Krystal.Web and replayed, and directly with Render2D, so
-    /// the two can be compared pixel for pixel.
+    /// @brief Draws into a target twice, recorded through Krystal.Web and replayed, and directly with
+    /// Render2D, so the two can be compared pixel for pixel.
     class ReplayFixture
     {
     protected:
       UniquePtr<gfx::Device> _device;
       UniquePtr<gfx::Renderer2D> _renderer;
-      FontFaceCache _fonts;
+      text::FontFaceCache _fonts;
       UniquePtr<ImageBufferTextures> _imageBuffers;
       gfx::TextureHandle _target {};
       constexpr static uint32 Width = 96u;
@@ -135,8 +134,8 @@ namespace krys::boo::tests
       auto replayed = Replayed(
         [](web::GraphicsContext &context)
         {
-          context.FillRect({4, 4, 20, 10}, web::Color::red);
-          context.SetFillColor(web::Color::blue);
+          context.FillRect({4, 4, 20, 10}, Colour::red);
+          context.SetFillColor(Colour::blue);
           context.SetAlpha(0.5f);
           context.FillRect({10, 20, 30, 10});
         });
@@ -152,57 +151,69 @@ namespace krys::boo::tests
 
     SECTION("Rounded rects: circular corners analytically, elliptical ones as paths")
     {
-      const web::FloatRoundedRect circular({4, 4, 30, 20}, {6, 6}, {6, 6}, {6, 6}, {6, 6});
-      const web::FloatRoundedRect elliptical({40, 4, 40, 30}, {12, 6}, {12, 6}, {12, 6}, {12, 6});
+      const RoundedRect circular({4, 4, 30, 20}, {6, 6}, {6, 6}, {6, 6}, {6, 6});
+      const RoundedRect elliptical({40, 4, 40, 30}, {12, 6}, {12, 6}, {12, 6}, {12, 6});
       auto replayed = Replayed(
         [&](web::GraphicsContext &context)
         {
-          context.FillRoundedRect(circular, web::Color::green);
-          context.FillRoundedRect(elliptical, web::Color::green);
+          context.FillRoundedRect(circular, Colour::green);
+          context.FillRoundedRect(elliptical, Colour::green);
         });
       auto direct = Draw(
         [&](gfx::Renderer2D &renderer)
         {
-          renderer.FillRoundedRect(*ToCircularRoundedRect(circular), SRGBA<uint8> {0, 255, 0, 255});
-          gfx::Path2D path;
-          AddRoundedRect(path, elliptical);
-          renderer.FillPath(path, gfx::FillRule::NonZero, SRGBA<uint8> {0, 255, 0, 255});
+          renderer.FillRoundedRect(circular, SRGBA<uint8> {0, 255, 0, 255});
+          Path path;
+          path.AddRoundedRect(elliptical);
+          renderer.FillPath(path, WindRule::NonZero, SRGBA<uint8> {0, 255, 0, 255});
         });
       CHECK(replayed == direct);
     }
 
     SECTION("Paths with the fill rule, and gradients")
     {
-      auto gradient =
-        web::Gradient::Create(web::Gradient::LinearData {{0, 0}, {40, 0}},
-                              {ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Premultiplied});
-      gradient->AddColorStop({0, web::Color::red});
-      gradient->AddColorStop({1, web::Color::blue});
+      auto gradient = web::Gradient::Create({.Shape = LinearGradient {{0, 0}, {40, 0}}});
+      gradient->AddColorStop(web::ToGradientStop(0, Colour::red));
+      gradient->AddColorStop(web::ToGradientStop(1, Colour::blue));
       auto replayed = Replayed(
         [&](web::GraphicsContext &context)
         {
-          context.SetFillRule(web::WindRule::EvenOdd);
+          context.SetFillRule(WindRule::EvenOdd);
           context.SetFillGradient(Ref<web::Gradient>(gradient));
           context.FillPath(Star());
         });
-      const auto gradient2D = ToGradient2D(*gradient);
       auto direct = Draw([&](gfx::Renderer2D &renderer)
-                         { renderer.FillPath(ToPath2D(Star()), gfx::FillRule::EvenOdd, gradient2D); });
+                         { renderer.FillPath(Star().PaintPath(), WindRule::EvenOdd, gradient->Get()); });
+      CHECK(Painted(direct));
+      CHECK(replayed == direct);
+    }
+
+    SECTION("A gradient at the context's alpha")
+    {
+      auto gradient = web::Gradient::Create({.Shape = LinearGradient {{0, 0}, {40, 0}}});
+      gradient->AddColorStop(web::ToGradientStop(0, Colour::red));
+      gradient->AddColorStop(web::ToGradientStop(1, Colour::blue));
+      auto replayed = Replayed(
+        [&](web::GraphicsContext &context)
+        {
+          context.SetAlpha(0.5f);
+          context.SetFillGradient(Ref<web::Gradient>(gradient));
+          context.FillRect({4, 4, 40, 20});
+        });
+      auto direct = Draw([&](gfx::Renderer2D &renderer)
+                         { renderer.FillRect({4, 4, 40, 20}, gfx::Paint2D(gradient->Get(), {}, 0.5f)); });
       CHECK(Painted(direct));
       CHECK(replayed == direct);
     }
 
     SECTION("A rect with a rounded hole")
     {
-      const web::FloatRoundedRect hole({10, 10, 30, 20}, {5, 5}, {5, 5}, {5, 5}, {5, 5});
+      const RoundedRect hole({10, 10, 30, 20}, {5, 5}, {5, 5}, {5, 5}, {5, 5});
       auto replayed = Replayed([&](web::GraphicsContext &context)
-                               { context.FillRectWithRoundedHole({4, 4, 42, 32}, hole, web::Color::black); });
-      auto direct = Draw(
-        [&](gfx::Renderer2D &renderer)
-        {
-          renderer.FillRectWithRoundedHole({4, 4, 42, 32}, *ToCircularRoundedRect(hole),
-                                           SRGBA<uint8> {0, 0, 0, 255});
-        });
+                               { context.FillRectWithRoundedHole({4, 4, 42, 32}, hole, Colour::black); });
+      auto direct =
+        Draw([&](gfx::Renderer2D &renderer)
+             { renderer.FillRectWithRoundedHole({4, 4, 42, 32}, hole, SRGBA<uint8> {0, 0, 0, 255}); });
       CHECK(replayed == direct);
     }
   }
@@ -212,10 +223,10 @@ namespace krys::boo::tests
     auto replayed = Replayed(
       [](web::GraphicsContext &context)
       {
-        context.SetStrokeColor(web::Color::red);
+        context.SetStrokeColor(Colour::red);
         context.SetStrokeThickness(3);
-        context.SetLineCap(web::LineCap::Round);
-        context.SetLineJoin(web::LineJoin::Bevel);
+        context.SetLineCap(LineCap::Round);
+        context.SetLineJoin(LineJoin::Bevel);
         // An odd dash array repeats.
         context.SetLineDash({6, 3, 2}, 1);
         context.StrokePath(Star());
@@ -224,20 +235,20 @@ namespace krys::boo::tests
     auto direct = Draw(
       [](gfx::Renderer2D &renderer)
       {
-        renderer.StrokePath(ToPath2D(Star()),
+        renderer.StrokePath(Star().PaintPath(),
                             {.Width = 3,
-                             .Cap = gfx::LineCap::Round,
-                             .Join = gfx::LineJoin::Bevel,
+                             .Cap = LineCap::Round,
+                             .Join = LineJoin::Bevel,
                              .MiterLimit = 4,
                              .Dashes = {6, 3, 2, 6, 3, 2},
                              .DashOffset = 1},
                             SRGBA<uint8> {255, 0, 0, 255});
-        gfx::Path2D rect;
+        Path rect;
         rect.AddRect({50, 10, 30, 30});
         renderer.StrokePath(rect,
                             {.Width = 2,
-                             .Cap = gfx::LineCap::Round,
-                             .Join = gfx::LineJoin::Bevel,
+                             .Cap = LineCap::Round,
+                             .Join = LineJoin::Bevel,
                              .MiterLimit = 4,
                              .Dashes = {6, 3, 2, 6, 3, 2},
                              .DashOffset = 1},
@@ -251,7 +262,7 @@ namespace krys::boo::tests
   {
     SECTION("Transforms and clips")
     {
-      const web::FloatRoundedRect clip({0, 0, 30, 30}, {8, 8}, {8, 8}, {8, 8}, {8, 8});
+      const RoundedRect clip({0, 0, 30, 30}, {8, 8}, {8, 8}, {8, 8}, {8, 8});
       auto replayed = Replayed(
         [&](web::GraphicsContext &context)
         {
@@ -260,10 +271,10 @@ namespace krys::boo::tests
           context.Rotate(0.2f);
           context.ClipRoundedRect(clip);
           context.ClipOut(RectF {10, 10, 5, 5});
-          context.FillRect({0, 0, 40, 40}, web::Color::blue);
+          context.FillRect({0, 0, 40, 40}, Colour::blue);
           context.Restore();
           context.Clip({50, 0, 20, 20});
-          context.FillRect({40, 0, 60, 60}, web::Color::red);
+          context.FillRect({40, 0, 60, 60}, Colour::red);
         });
       auto direct = Draw(
         [&](gfx::Renderer2D &renderer)
@@ -271,7 +282,7 @@ namespace krys::boo::tests
           renderer.Save();
           renderer.Translate(10, 5);
           renderer.Rotate(0.2f);
-          renderer.ClipRoundedRect(*ToCircularRoundedRect(clip));
+          renderer.ClipRoundedRect(clip);
           renderer.ClipOutRect({10, 10, 5, 5});
           renderer.FillRect({0, 0, 40, 40}, SRGBA<uint8> {0, 0, 255, 255});
           renderer.Restore();
@@ -286,11 +297,11 @@ namespace krys::boo::tests
       auto replayed = Replayed(
         [](web::GraphicsContext &context)
         {
-          context.FillRect({0, 0, 60, 40}, web::Color::blue);
+          context.FillRect({0, 0, 60, 40}, Colour::blue);
           // Clearing ignores the alpha and shadow, and keeps to the transform and clip.
           context.Save();
           context.SetAlpha(0.5f);
-          context.SetDropShadow({.Offset = {4, 4}, .Radius = 2, .Color = web::Color::red});
+          context.SetDropShadow({.Offset = {4, 4}, .BlurRadius = {2, 2}, .Colour = SRGBA<uint8> {255, 0, 0}});
           context.Translate(5, 5);
           context.Clip({0, 0, 20, 30});
           context.ClearRect({10, 10, 40, 10});
@@ -299,7 +310,7 @@ namespace krys::boo::tests
           context.Save();
           context.Clip({0, 0, 10, 10});
           context.ResetClip();
-          context.FillRect({60, 0, 20, 20}, web::Color::red);
+          context.FillRect({60, 0, 20, 20}, Colour::red);
           context.Restore();
         });
       auto direct = Draw(
@@ -309,7 +320,7 @@ namespace krys::boo::tests
           renderer.Save();
           renderer.Translate(5, 5);
           renderer.ClipRect({0, 0, 20, 30});
-          renderer.SetCompositeOperator(gfx::CompositeOperator2D::Clear);
+          renderer.SetCompositeOperator(CompositeOperator::Clear);
           renderer.FillRect({10, 10, 40, 10}, SRGBA<uint8> {0, 0, 0, 255});
           renderer.Restore();
           renderer.FillRect({60, 0, 20, 20}, SRGBA<uint8> {255, 0, 0, 255});
@@ -325,13 +336,13 @@ namespace krys::boo::tests
       auto replayed = Replayed(
         [](web::GraphicsContext &context)
         {
-          context.FillRect({0, 0, 60, 40}, web::Color::yellow);
+          context.FillRect({0, 0, 60, 40}, Colour::yellow);
           context.BeginTransparencyLayer(0.5f);
-          context.FillRect({10, 10, 30, 30}, web::Color::blue);
-          context.FillRect({20, 20, 30, 30}, web::Color::blue);
+          context.FillRect({10, 10, 30, 30}, Colour::blue);
+          context.FillRect({20, 20, 30, 30}, Colour::blue);
           context.EndTransparencyLayer();
-          context.BeginTransparencyLayer(web::CompositeOperator::SourceOver, BlendMode::Multiply);
-          context.FillRect({40, 5, 30, 30}, web::Color::magenta);
+          context.BeginTransparencyLayer(CompositeOperator::SourceOver, BlendMode::Multiply);
+          context.FillRect({40, 5, 30, 30}, Colour::magenta);
           context.EndTransparencyLayer();
         });
       auto direct = Draw(
@@ -355,22 +366,22 @@ namespace krys::boo::tests
       auto replayed = Replayed(
         [](web::GraphicsContext &context)
         {
-          context.FillRect({0, 0, 60, 40}, web::Color::yellow);
-          context.SetCompositeOperation(web::CompositeOperator::DestinationOut);
-          context.FillRect({10, 10, 10, 10}, web::Color::blue);
-          context.SetCompositeOperation(web::CompositeOperator::DestinationIn);
+          context.FillRect({0, 0, 60, 40}, Colour::yellow);
+          context.SetCompositeOperation(CompositeOperator::DestinationOut);
+          context.FillRect({10, 10, 10, 10}, Colour::blue);
+          context.SetCompositeOperation(CompositeOperator::DestinationIn);
           context.BeginTransparencyLayer(1.f);
-          context.SetCompositeOperation(web::CompositeOperator::SourceOver);
-          context.FillRect({5, 5, 40, 20}, web::Color::black);
+          context.SetCompositeOperation(CompositeOperator::SourceOver);
+          context.FillRect({5, 5, 40, 20}, Colour::black);
           context.EndTransparencyLayer();
         });
       auto direct = Draw(
         [](gfx::Renderer2D &renderer)
         {
           renderer.FillRect({0, 0, 60, 40}, SRGBA<uint8> {255, 255, 0, 255});
-          renderer.SetCompositeOperator(gfx::CompositeOperator2D::DestinationOut);
+          renderer.SetCompositeOperator(CompositeOperator::DestinationOut);
           renderer.FillRect({10, 10, 10, 10}, SRGBA<uint8> {0, 0, 255, 255});
-          renderer.SetCompositeOperator(gfx::CompositeOperator2D::DestinationIn);
+          renderer.SetCompositeOperator(CompositeOperator::DestinationIn);
           renderer.BeginLayer(1.f);
           renderer.FillRect({5, 5, 40, 20}, SRGBA<uint8> {0, 0, 0, 255});
           renderer.EndLayer();
@@ -403,13 +414,14 @@ namespace krys::boo::tests
         [](web::GraphicsContext &context)
         {
           context.SetDropShadow(
-            {.Offset = {4, 6}, .Radius = 6, .Color = web::Color(SRGBA<uint8> {0, 0, 0, 128})});
-          context.FillRect({10, 10, 30, 20}, web::Color::white);
+            {.Offset = {4, 6}, .BlurRadius = {6, 6}, .Colour = SRGBA<uint8> {0, 0, 0, 128}});
+          context.FillRect({10, 10, 30, 20}, Colour::white);
         });
       auto direct = Draw(
         [](gfx::Renderer2D &renderer)
         {
-          renderer.SetDropShadow({.Offset = {4, 6}, .BlurRadius = 6, .Colour = SRGBA<uint8> {0, 0, 0, 128}});
+          renderer.SetDropShadow(
+            {.Offset = {4, 6}, .BlurRadius = {6, 6}, .Colour = SRGBA<uint8> {0, 0, 0, 128}});
           renderer.FillRect({10, 10, 30, 20}, SRGBA<uint8> {255, 255, 255, 255});
         });
       CHECK(replayed == direct);
@@ -417,13 +429,13 @@ namespace krys::boo::tests
 
     SECTION("A rect with a rounded hole and a shadow draws only the shadow")
     {
-      const web::FloatRoundedRect hole({10, 10, 40, 30}, {6, 6}, {6, 6}, {6, 6}, {6, 6});
+      const RoundedRect hole({10, 10, 40, 30}, {6, 6}, {6, 6}, {6, 6}, {6, 6});
       auto withShadow = Replayed(
         [&](web::GraphicsContext &context)
         {
           context.ClipRoundedRect(hole);
-          context.SetDropShadow({.Offset = {0, 3}, .Radius = 8, .Color = web::Color::black});
-          context.FillRectWithRoundedHole({0, 0, 60, 50}, hole, web::Color::black);
+          context.SetDropShadow({.Offset = {0, 3}, .BlurRadius = {8, 8}, .Colour = SRGBA<uint8> {0, 0, 0}});
+          context.FillRectWithRoundedHole({0, 0, 60, 50}, hole, Colour::black);
         });
       // Inside the hole, the shadow is all there is; outside it, the clip leaves nothing.
       CHECK(Painted(withShadow));
@@ -441,9 +453,9 @@ namespace krys::boo::tests
       auto replayed = Replayed(
         [](web::GraphicsContext &context)
         {
-          context.SetStrokeColor(web::Color::red);
+          context.SetStrokeColor(Colour::red);
           const SegmentF segments[] {{0, 30}};
-          context.DrawLinesForText({5, 10}, 2, segments, false, true, web::StrokeStyle::SolidStroke);
+          context.DrawLinesForText({5, 10}, 2, segments, false, true, web::LineStyle::Solid);
         });
       auto direct = Draw(
         [](gfx::Renderer2D &renderer)
@@ -460,9 +472,9 @@ namespace krys::boo::tests
       auto replayed = Replayed(
         [](web::GraphicsContext &context)
         {
-          context.SetStrokeColor(web::Color::black);
+          context.SetStrokeColor(Colour::black);
           context.SetStrokeThickness(4);
-          context.SetStrokeStyle(web::StrokeStyle::DottedStroke);
+          context.SetLineStyle(web::LineStyle::Dotted);
           context.DrawLine({0, 8}, {80, 12});
         });
       auto painted = [&](uint32 x, uint32 y)
@@ -516,11 +528,11 @@ namespace krys::boo::tests
     auto replayed = Replayed(
       [&](web::GraphicsContext &context)
       {
-        context.SetFillColor(web::Color::blue);
+        context.SetFillColor(Colour::blue);
         context.DrawGlyphs(*font, glyphs, advances, {6, 30}, web::FontSmoothingMode::Antialiased);
       });
 
-    const auto *face = _fonts.FaceFor(*font);
+    const auto *face = _fonts.FaceFor(*font->PlatformData().Face(), font->PlatformData().FaceOptions());
     REQUIRE(face);
     auto direct = Draw(
       [&](gfx::Renderer2D &renderer)
@@ -536,7 +548,7 @@ namespace krys::boo::tests
 
   TEST_CASE_METHOD(ReplayFixture, "GraphicsContextRender2D: focus rings", "[UI][GPU]")
   {
-    const web::Color colour(SRGBA<uint8> {131, 56, 236, 204});
+    const Colour colour(SRGBA<uint8> {131, 56, 236, 204});
     auto replayed = Replayed([&](web::GraphicsContext &context)
                              { context.DrawFocusRing(List<RectF> {{10, 10, 30, 20}}, 0, 3, colour); });
     auto direct = Draw(
@@ -545,10 +557,10 @@ namespace krys::boo::tests
         // A ring two units wide outside the rect, its corners rounded by 2, at the colour's alpha.
         web::Path ring;
         ring.AddRoundedRect(RectF {10, 10, 30, 20}, SizeF(2, 2));
-        const auto path = ToPath2D(ring);
+        const auto path = ring.PaintPath();
         renderer.BeginLayer(0.8f);
-        renderer.ClipOutPath(path, gfx::FillRule::NonZero);
-        renderer.StrokePath(path, {.Width = 4, .Cap = gfx::LineCap::Round, .Join = gfx::LineJoin::Round},
+        renderer.ClipOutPath(path, WindRule::NonZero);
+        renderer.StrokePath(path, {.Width = 4, .Cap = LineCap::Round, .Join = LineJoin::Round},
                             SRGBA<uint8> {131, 56, 236, 255});
         renderer.EndLayer();
       });
@@ -567,8 +579,8 @@ namespace krys::boo::tests
     {
       auto buffer = context.CreateImageBuffer({4, 2});
       REQUIRE(buffer);
-      buffer->Context().FillRect({0, 0, 2, 2}, web::Color(SRGBA<uint8> {255, 0, 0}));
-      buffer->Context().FillRect({2, 0, 2, 2}, web::Color(SRGBA<uint8> {0, 0, 255}));
+      buffer->Context().FillRect({0, 0, 2, 2}, Colour(SRGBA<uint8> {255, 0, 0}));
+      buffer->Context().FillRect({2, 0, 2, 2}, Colour(SRGBA<uint8> {0, 0, 255}));
       draw(context, *buffer);
     };
     constexpr Pixel red {255, 0, 0, 255};
@@ -582,7 +594,7 @@ namespace krys::boo::tests
           record(context,
                  [](web::GraphicsContext &context, web::ImageBuffer &buffer)
                  {
-                   context.SetImageInterpolationQuality(web::InterpolationQuality::DoNotInterpolate);
+                   context.SetImageInterpolationQuality(InterpolationQuality::DoNotInterpolate);
                    context.DrawImageBuffer(buffer, RectF {0, 0, 8, 4});
                  });
         });
@@ -601,7 +613,7 @@ namespace krys::boo::tests
           record(context,
                  [](web::GraphicsContext &context, web::ImageBuffer &buffer)
                  {
-                   context.SetImageInterpolationQuality(web::InterpolationQuality::DoNotInterpolate);
+                   context.SetImageInterpolationQuality(InterpolationQuality::DoNotInterpolate);
                    buffer.ConvertToLuminanceMask();
                    context.DrawImageBuffer(buffer, RectF {0, 0, 4, 2});
                  });
@@ -620,7 +632,7 @@ namespace krys::boo::tests
           record(context,
                  [](web::GraphicsContext &context, web::ImageBuffer &buffer)
                  {
-                   context.SetImageInterpolationQuality(web::InterpolationQuality::DoNotInterpolate);
+                   context.SetImageInterpolationQuality(InterpolationQuality::DoNotInterpolate);
                    context.DrawPattern(buffer, {0, 0, 12, 2}, {2, 0, 2, 2}, {}, {-1, 0}, {1, 0});
                  });
         });
@@ -657,7 +669,7 @@ namespace krys::boo::tests
       auto replayed = Replayed(
         [&](web::GraphicsContext &context)
         {
-          context.SetImageInterpolationQuality(web::InterpolationQuality::DoNotInterpolate);
+          context.SetImageInterpolationQuality(InterpolationQuality::DoNotInterpolate);
           context.DrawNativeImage(*image, {0, 0, 8, 4}, {0, 0, 4, 2});
         });
       CHECK(replayed[0] == red);
@@ -674,7 +686,7 @@ namespace krys::boo::tests
       auto replayed = Replayed(
         [&](web::GraphicsContext &context)
         {
-          context.SetImageInterpolationQuality(web::InterpolationQuality::DoNotInterpolate);
+          context.SetImageInterpolationQuality(InterpolationQuality::DoNotInterpolate);
           context.DrawNativeImage(
             *image, {0, 0, 4, 8}, {0, 0, 2, 4},
             web::ImagePaintingOptions {img::ImageOrientation::Orientation::OriginRightTop});
@@ -692,7 +704,7 @@ namespace krys::boo::tests
       auto replayed = Replayed(
         [&](web::GraphicsContext &context)
         {
-          context.SetImageInterpolationQuality(web::InterpolationQuality::DoNotInterpolate);
+          context.SetImageInterpolationQuality(InterpolationQuality::DoNotInterpolate);
           context.DrawNativeImage(*translucent, {0, 0, 2, 1}, {0, 0, 2, 1});
         });
       CHECK(replayed[0][3] >= 127u);
@@ -706,7 +718,7 @@ namespace krys::boo::tests
       auto replayed = Replayed(
         [&](web::GraphicsContext &context)
         {
-          context.SetImageInterpolationQuality(web::InterpolationQuality::DoNotInterpolate);
+          context.SetImageInterpolationQuality(InterpolationQuality::DoNotInterpolate);
           context.DrawPattern(*image, {0, 0, 12, 2}, {2, 0, 2, 2}, {}, {-1, 0}, {1, 0});
         });
       CHECK(replayed[0][3] == 0u);
@@ -735,7 +747,7 @@ namespace krys::boo::tests
           auto switcher = web::GraphicsContextSwitcher::Create(context, region, RefPtr<web::Filter>(filter));
           REQUIRE(switcher);
           switcher->BeginClipAndDrawSourceImage(context, region, region);
-          switcher->DrawingContext(context)->FillRect({0, 0, 8, 8}, web::Color(SRGBA<uint8> {255, 0, 0}));
+          switcher->DrawingContext(context)->FillRect({0, 0, 8, 8}, Colour(SRGBA<uint8> {255, 0, 0}));
           switcher->EndClipAndDrawSourceImage(context);
         });
     };
@@ -768,8 +780,8 @@ namespace krys::boo::tests
 
     SECTION("Diffuse lighting from overhead lights the whole region")
     {
-      auto replayed = filtered({web::FEDiffuseLighting::Create(web::Color(SRGBA<uint8> {0, 255, 0}), 1, 1, 0,
-                                                               0, web::DistantLightSource::Create(0, 90))});
+      auto replayed = filtered({web::FEDiffuseLighting::Create(Colour(SRGBA<uint8> {0, 255, 0}), 1, 1, 0, 0,
+                                                               web::DistantLightSource::Create(0, 90))});
       CHECK(replayed[20 * Width + 20] == Pixel {0, 255, 0, 255});
       CHECK(replayed[40 * Width + 40] == clear);
     }
@@ -777,7 +789,7 @@ namespace krys::boo::tests
     SECTION("Effects in linear RGB convert back to sRGB")
     {
       auto offset = web::FEOffset::Create(0, 0);
-      offset->SetOperatingColorSpace(web::DestinationColorSpace::LinearSRGB());
+      offset->SetOperatingColorSpace(DestinationColourSpace::LinearSRGB);
       auto replayed = filtered({krys::move(offset)});
       CHECK(replayed[Width + 1][0] >= 252u);
       CHECK(replayed[Width + 1][3] == 255u);

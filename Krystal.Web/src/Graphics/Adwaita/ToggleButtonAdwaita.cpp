@@ -26,9 +26,9 @@
  */
 
 #include "Krystal.Web/Graphics/Adwaita/ToggleButtonAdwaita.hpp"
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
-#include "Krystal.Web/Graphics/Color/ColorLuminance.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Colour/ColourBlending.hpp"
+#include "Krystal.Colour/ColourLuminance.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -40,7 +40,7 @@ namespace krys::web
   namespace
   {
     // A square as large as fits, centred in the control's rect.
-    KRYS_NODISCARD RectF ButtonRect(const FloatRoundedRect &borderRect) noexcept
+    KRYS_NODISCARD RectF ButtonRect(const RoundedRect &borderRect) noexcept
     {
       RectF fieldRect = borderRect.Rect();
       if (fieldRect.Width() != fieldRect.Height())
@@ -65,7 +65,7 @@ namespace krys::web
   {
   }
 
-  void ToggleButtonAdwaita::Draw(GraphicsContext &graphicsContext, const FloatRoundedRect &borderRect,
+  void ToggleButtonAdwaita::Draw(GraphicsContext &graphicsContext, const RoundedRect &borderRect,
                                  float deviceScaleFactor, const ControlStyle &style) noexcept
   {
     if (_owningPart.GetType() == StyleAppearance::Checkbox)
@@ -78,7 +78,7 @@ namespace krys::web
     }
   }
 
-  void ToggleButtonAdwaita::DrawCheckbox(GraphicsContext &graphicsContext, const FloatRoundedRect &borderRect,
+  void ToggleButtonAdwaita::DrawCheckbox(GraphicsContext &graphicsContext, const RoundedRect &borderRect,
                                          float /*deviceScaleFactor*/, const ControlStyle &style) noexcept
   {
     GraphicsContextStateSaver stateSaver(graphicsContext);
@@ -99,10 +99,10 @@ namespace krys::web
       toggleBorderHoverColor = ToggleBorderHoveredColorLight;
     }
 
-    Color accentColor = AccentColor(style);
-    Color foregroundColor =
-      RelativeLuminance(accentColor) > 0.5 ? Color(SRGBA<uint8> {0, 0, 0, 204}) : Color::white;
-    Color accentHoverColor = BlendSourceOver(accentColor, foregroundColor.ColorWithAlphaMultipliedBy(0.1f));
+    Colour accentColor = AccentColor(style);
+    Colour foregroundColor =
+      RelativeLuminance(accentColor) > 0.5 ? Colour(SRGBA<uint8> {0, 0, 0, 204}) : Colour::white;
+    Colour accentHoverColor = BlendSourceOver(accentColor, foregroundColor.ColourWithAlphaMultipliedBy(0.1f));
 
     if (!style.States.contains(ControlStyle::State::Enabled))
     {
@@ -183,7 +183,7 @@ namespace krys::web
     }
   }
 
-  void ToggleButtonAdwaita::DrawRadio(GraphicsContext &graphicsContext, const FloatRoundedRect &borderRect,
+  void ToggleButtonAdwaita::DrawRadio(GraphicsContext &graphicsContext, const RoundedRect &borderRect,
                                       float /*deviceScaleFactor*/, const ControlStyle &style) noexcept
   {
     GraphicsContextStateSaver stateSaver(graphicsContext);
@@ -204,10 +204,10 @@ namespace krys::web
       toggleBorderHoverColor = ToggleBorderHoveredColorLight;
     }
 
-    Color accentColor = AccentColor(style);
-    Color foregroundColor =
-      RelativeLuminance(accentColor) > 0.5 ? Color(SRGBA<uint8> {0, 0, 0, 204}) : Color::white;
-    Color accentHoverColor = BlendSourceOver(accentColor, foregroundColor.ColorWithAlphaMultipliedBy(0.1f));
+    Colour accentColor = AccentColor(style);
+    Colour foregroundColor =
+      RelativeLuminance(accentColor) > 0.5 ? Colour(SRGBA<uint8> {0, 0, 0, 204}) : Colour::white;
+    Colour accentHoverColor = BlendSourceOver(accentColor, foregroundColor.ColourWithAlphaMultipliedBy(0.1f));
 
     if (!style.States.contains(ControlStyle::State::Enabled))
     {

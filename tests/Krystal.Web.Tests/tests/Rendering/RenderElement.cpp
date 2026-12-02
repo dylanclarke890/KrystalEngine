@@ -10,8 +10,8 @@ namespace krys::web::tests
 
   namespace
   {
-    const Color BlueColor {Color::blue};
-    const Color RedColor {Color::red};
+    const Colour BlueColor {Colour::blue};
+    const Colour RedColor {Colour::red};
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "RenderElement: elements get renderers",

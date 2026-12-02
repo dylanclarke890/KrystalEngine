@@ -2,11 +2,12 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
-#include "Krystal.Gfx/Render2D/Path2D.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Paint/Path.hpp"
+#include "Krystal.Paint/PathFlattening.hpp"
 
 namespace krys::gfx
 {
@@ -66,7 +67,7 @@ namespace krys::gfx
   public:
     constexpr static uint32 SubScanlines = 16u;
     /// @brief The furthest a flattened curve strays from the curve, in pixels.
-    constexpr static float FlatteningTolerance = 0.02f;
+    constexpr static float FlatteningTolerance = PathFlatteningTolerance;
 
     PathRasteriser() noexcept = default;
 
@@ -78,12 +79,12 @@ namespace krys::gfx
 
     /// @brief Rasterises `path`, mapped into pixels by `transform`, within `clip`. Paths with non-finite
     /// points cover nothing.
-    KRYS_NODISCARD CoverageMask Rasterise(const Path2D &path, const AffineTransform &transform, FillRule rule,
+    KRYS_NODISCARD CoverageMask Rasterise(const Path &path, const AffineTransform &transform, WindRule rule,
                                           const RectI &clip) noexcept;
 
   private:
     /// @brief Flattens the transformed path into `_edges`; false if a point isn't finite.
-    KRYS_NODISCARD bool BuildEdges(const Path2D &path, const AffineTransform &transform) noexcept;
+    KRYS_NODISCARD bool BuildEdges(const Path &path, const AffineTransform &transform) noexcept;
 
     void AddLine(Vec2f from, Vec2f to) noexcept;
 

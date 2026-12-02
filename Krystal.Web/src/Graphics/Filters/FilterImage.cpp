@@ -30,8 +30,7 @@ namespace krys::web
 {
   Ref<FilterImage> FilterImage::Create(const RectF &primitiveSubregion, const RectF &imageRect,
                                        const RectI &absoluteImageRect, bool isAlphaImage,
-                                       bool isValidPremultiplied,
-                                       const DestinationColorSpace &colorSpace) noexcept
+                                       bool isValidPremultiplied, DestinationColourSpace colorSpace) noexcept
   {
     krys_debug_assert(!ImageBuffer::SizeNeedsClamping(SizeF(absoluteImageRect.Size())));
     return AdoptRef(*new FilterImage(primitiveSubregion, imageRect, absoluteImageRect, isAlphaImage,
@@ -48,7 +47,7 @@ namespace krys::web
 
   FilterImage::FilterImage(const RectF &primitiveSubregion, const RectF &imageRect,
                            const RectI &absoluteImageRect, bool isAlphaImage, bool isValidPremultiplied,
-                           const DestinationColorSpace &colorSpace) noexcept
+                           DestinationColourSpace colorSpace) noexcept
       : _primitiveSubregion(primitiveSubregion), _imageRect(imageRect), _absoluteImageRect(absoluteImageRect),
         _isAlphaImage(isAlphaImage), _isValidPremultiplied(isValidPremultiplied), _colorSpace(colorSpace)
   {
@@ -57,7 +56,7 @@ namespace krys::web
   FilterImage::FilterImage(const RectF &primitiveSubregion, const RectF &imageRect,
                            const RectI &absoluteImageRect, Ref<ImageBuffer> &&imageBuffer) noexcept
       : _primitiveSubregion(primitiveSubregion), _imageRect(imageRect), _absoluteImageRect(absoluteImageRect),
-        _colorSpace(DestinationColorSpace::SRGB()), _imageBuffer(krys::move(imageBuffer))
+        _colorSpace(DestinationColourSpace::SRGB), _imageBuffer(krys::move(imageBuffer))
   {
   }
 

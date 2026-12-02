@@ -3,6 +3,9 @@
 target_link_libraries(Krystal.Booey
   PUBLIC
     Krystal.Core
+    Krystal.Colour
+    Krystal.Maths
+    Krystal.Paint
     Krystal.Web
     Krystal.Gfx
     Krystal.PAL
@@ -45,8 +48,6 @@ target_sources(Krystal.Booey
       include/Krystal.Booey/Compositing/TextureMapperTiledBackingStore.hpp
       include/Krystal.Booey/EditorClient.hpp
       include/Krystal.Booey/FileLoaderStrategy.hpp
-      include/Krystal.Booey/FontFaceCache.hpp
-      include/Krystal.Booey/FilterGraph2DBuilder.hpp
       include/Krystal.Booey/GraphicsContextRender2D.hpp
       include/Krystal.Booey/EngineTexture.hpp
       include/Krystal.Booey/ImageBufferRender2DBackend.hpp
@@ -58,8 +59,6 @@ target_sources(Krystal.Booey
       include/Krystal.Booey/DateTimeChooserOverlay.hpp
       include/Krystal.Booey/Overlay.hpp
       include/Krystal.Booey/PopupMenuOverlay.hpp
-      include/Krystal.Booey/PathStrokerStrategy.hpp
-      include/Krystal.Booey/Render2DConversions.hpp
       include/Krystal.Booey/SystemClipboard.hpp
       include/Krystal.Booey/ValidationMessageOverlay.hpp
       include/Krystal.Booey/View.hpp
@@ -77,8 +76,6 @@ target_sources(Krystal.Booey
     src/Compositing/TextureMapperTiledBackingStore.cpp
     src/EditorClient.cpp
     src/FileLoaderStrategy.cpp
-    src/FontFaceCache.cpp
-    src/FilterGraph2DBuilder.cpp
     src/GraphicsContextRender2D.cpp
     src/EngineTexture.cpp
     src/ImageBufferRender2DBackend.cpp
@@ -89,9 +86,7 @@ target_sources(Krystal.Booey
     src/DateTimeChooserOverlay.cpp
     src/Overlay.cpp
     src/PopupMenuOverlay.cpp
-    src/PathStrokerStrategy.cpp
     src/ValidationMessageOverlay.cpp
-    src/Render2DConversions.cpp
     src/SystemClipboard.cpp
     src/View.cpp
     src/ViewAccessibility.cpp

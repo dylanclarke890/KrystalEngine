@@ -26,8 +26,8 @@
  */
 
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"

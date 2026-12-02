@@ -21,16 +21,20 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Properties/SVGAnimatedPropertyImpl.hpp"
 #include "Krystal.Web/Svg/SVGTransformList.hpp"
 #include "Krystal.Web/Svg/SVGUnitTypes.hpp"
 #include "Krystal.Web/Svg/SVGURIReference.hpp"
 
+namespace krys
+{
+  struct GradientStop;
+}
+
 namespace krys::web
 {
-  class GradientColorStops;
-
   enum SVGSpreadMethodType : uint8
   {
     SVGSpreadMethodUnknown = 0,
@@ -111,7 +115,7 @@ namespace krys::web
       SVG_SPREADMETHOD_REPEAT = SVGSpreadMethodRepeat,
     };
 
-    KRYS_NODISCARD GradientColorStops BuildStops() noexcept;
+    KRYS_NODISCARD List<GradientStop> BuildStops() noexcept;
 
     using PropertyRegistry = SVGPropertyOwnerRegistry<SVGGradientElement, SVGElement, SVGURIReference>;
 

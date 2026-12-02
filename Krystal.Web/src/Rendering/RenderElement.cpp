@@ -1755,7 +1755,7 @@ namespace krys::web
 
 #pragma region Selection
 
-  Color RenderElement::SelectionColor(css::PropertyId colorProperty) const noexcept
+  Colour RenderElement::SelectionColor(css::PropertyId colorProperty) const noexcept
   {
     // If the element is unselectable, or we are only painting the selection,
     // don't override the foreground color with the selection foreground color.
@@ -1768,7 +1768,7 @@ namespace krys::web
 
     if (auto pseudoStyle = SelectionPseudoStyle())
     {
-      Color color = pseudoStyle->ColorResolvingCurrentColor(colorProperty);
+      Colour color = pseudoStyle->ColorResolvingCurrentColor(colorProperty);
       if (!color.IsValid())
       {
         color = pseudoStyle->ColorResolvingCurrentColor(css::PropertyId::Color);
@@ -1859,17 +1859,17 @@ namespace krys::web
     return TextSegmentPseudoStyle(PseudoElementType::TargetText);
   }
 
-  Color RenderElement::SelectionForegroundColor() const noexcept
+  Colour RenderElement::SelectionForegroundColor() const noexcept
   {
     return SelectionColor(css::PropertyId::Color);
   }
 
-  Color RenderElement::SelectionEmphasisMarkColor() const noexcept
+  Colour RenderElement::SelectionEmphasisMarkColor() const noexcept
   {
     return SelectionColor(css::PropertyId::TextEmphasisColor);
   }
 
-  Color RenderElement::SelectionBackgroundColor() const noexcept
+  Colour RenderElement::SelectionBackgroundColor() const noexcept
   {
     if (Style().UsedUserSelect() == UserSelect::None)
     {

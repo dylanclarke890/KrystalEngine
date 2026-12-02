@@ -24,12 +24,12 @@
  */
 
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFactory.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
@@ -568,7 +568,7 @@ namespace krys::web
     }
   }
 
-  void GraphicsLayer::SetBackgroundColor(const Color &color) noexcept
+  void GraphicsLayer::SetBackgroundColor(const Colour &color) noexcept
   {
     krys_debug_assert(_type != Type::Structural);
     _backgroundColor = color;
@@ -701,7 +701,7 @@ namespace krys::web
   {
   }
 
-  void GraphicsLayer::GetDebugBorderInfo(Color &color, float &width) const noexcept
+  void GraphicsLayer::GetDebugBorderInfo(Colour &color, float &width) const noexcept
   {
     width = 2;
 
@@ -744,7 +744,7 @@ namespace krys::web
       return;
     }
 
-    Color borderColor;
+    Colour borderColor;
     float width = 0;
     GetDebugBorderInfo(borderColor, width);
     SetDebugBorder(borderColor, width);

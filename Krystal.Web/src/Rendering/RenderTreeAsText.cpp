@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Rendering/RenderTreeAsText.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/HexNumber.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
@@ -31,7 +32,6 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
@@ -218,20 +218,20 @@ namespace krys::web
 
       if (renderElement->Parent())
       {
-        Color color = renderElement->Style().ColorResolvingCurrentColor(css::PropertyId::Color);
-        if (!EqualIgnoringSemanticColor(
+        Colour color = renderElement->Style().ColorResolvingCurrentColor(css::PropertyId::Color);
+        if (!EqualIgnoringSemanticColour(
               renderElement->Parent()->Style().ColorResolvingCurrentColor(css::PropertyId::Color), color))
         {
           ts << " [color=" << SerialisationForRenderTreeAsText(color) << ']';
         }
 
         // Do not dump invalid or transparent backgrounds, since that is the default.
-        Color backgroundColor =
+        Colour backgroundColor =
           renderElement->Style().ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
-        if (!EqualIgnoringSemanticColor(
+        if (!EqualIgnoringSemanticColour(
               renderElement->Parent()->Style().ColorResolvingCurrentColor(css::PropertyId::BackgroundColor),
               backgroundColor)
-            && backgroundColor != Color(Color::transparentBlack))
+            && backgroundColor != Colour(Colour::transparentBlack))
         {
           ts << " [bgcolor=" << SerialisationForRenderTreeAsText(backgroundColor) << ']';
         }

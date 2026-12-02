@@ -73,16 +73,16 @@ namespace krys::web::svg::tests
 
     // The stop's colour includes its opacity, and resolves currentcolor.
     CHECK(ById<SVGStopElement>(*fixture.Document, u8"a").StopColorIncludingOpacity()
-          == Color(Color::red).ColorWithAlphaMultipliedBy(0.5f));
-    CHECK(ById<SVGStopElement>(*fixture.Document, u8"b").StopColorIncludingOpacity() == Color(Color::blue));
+          == Colour(Colour::red).ColourWithAlphaMultipliedBy(0.5f));
+    CHECK(ById<SVGStopElement>(*fixture.Document, u8"b").StopColorIncludingOpacity() == Colour(Colour::blue));
 
     // The gradient's stops are its child stops, their offsets clamped to increase and to at most 1.
     auto stops = ById<SVGLinearGradientElement>(*fixture.Document, u8"g").BuildStops();
-    REQUIRE(stops.Stops().size() == 4);
-    CHECK(stops.Stops()[0].Offset == 0.5f);
-    CHECK(stops.Stops()[1].Offset == 0.5f);
-    CHECK(stops.Stops()[2].Offset == 0.5f);
-    CHECK(stops.Stops()[3].Offset == 1);
+    REQUIRE(stops.size() == 4);
+    CHECK(stops[0].Offset == 0.5f);
+    CHECK(stops[1].Offset == 0.5f);
+    CHECK(stops[2].Offset == 0.5f);
+    CHECK(stops[3].Offset == 1);
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "SVGGradientElement: collected attributes",
@@ -106,13 +106,13 @@ namespace krys::web::svg::tests
     CHECK(radial.Cy().ValueAsString() == u8"0.4");
     CHECK(radial.R().ValueAsString() == u8"0.2");
     CHECK(radial.Fx().ValueAsString() == u8"0.1");
-    CHECK(radial.Stops().Stops().size() == 2);
+    CHECK(radial.Stops().size() == 2);
 
     LinearGradientAttributes linear;
     CHECK(ById<SVGLinearGradientElement>(*fixture.Document, u8"linear").CollectGradientAttributes(linear));
     CHECK(linear.X1().ValueAsString() == u8"0.3");
     CHECK(linear.SpreadMethod() == SVGSpreadMethodRepeat);
-    CHECK(linear.Stops().Stops().size() == 1);
+    CHECK(linear.Stops().size() == 1);
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "SVGPatternElement: attributes", "[SVG][SVGPatternElement]")

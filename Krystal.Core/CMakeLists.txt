@@ -60,9 +60,6 @@ target_precompile_headers(Krystal.Core PRIVATE
   <utility>
   <vector>
   "include/Krystal.Core/Memory/IntrusivePtr.hpp"
-  "include/Krystal.Core/Maths/Matrix.hpp"
-  "include/Krystal.Core/Maths/Quaternion.hpp"
-  "include/Krystal.Core/Maths/Vector.hpp"
 )
 
 target_sources(Krystal.Core
@@ -89,24 +86,6 @@ target_sources(Krystal.Core
       include/Krystal.Core/TypeCast.hpp
       include/Krystal.Core/TypeTraits.hpp
       include/Krystal.Core/Visitor.hpp
-
-      # Colour
-      include/Krystal.Core/Colour/AlphaPremultiplication.hpp
-      include/Krystal.Core/Colour/BlendMode.hpp
-      include/Krystal.Core/Colour/ColourComponents.hpp
-      include/Krystal.Core/Colour/ColourConversion.hpp
-      include/Krystal.Core/Colour/ColourInterpolation.hpp
-      include/Krystal.Core/Colour/ColourInterpolationMethod.hpp
-      include/Krystal.Core/Colour/ColourLuminance.hpp
-      include/Krystal.Core/Colour/ColourMatrix.hpp
-      include/Krystal.Core/Colour/ColourModels.hpp
-      include/Krystal.Core/Colour/ColourNormalization.hpp
-      include/Krystal.Core/Colour/ColourSpace.hpp
-      include/Krystal.Core/Colour/ColourTextStream.hpp
-      include/Krystal.Core/Colour/ColourTransferFunctions.hpp
-      include/Krystal.Core/Colour/ColourTypes.hpp
-      include/Krystal.Core/Colour/ColourUtilities.hpp
-      include/Krystal.Core/Colour/GradientSpreadMethod.hpp
 
       # Commands
       include/Krystal.Core/Commands/CommandArena.hpp
@@ -142,22 +121,6 @@ target_sources(Krystal.Core
       include/Krystal.Core/Events/Event.hpp
       include/Krystal.Core/Events/EventManager.hpp
 
-      # Geometry
-      include/Krystal.Core/Geometry/AffineTransform.hpp
-      include/Krystal.Core/Geometry/GeometryForward.hpp
-      include/Krystal.Core/Geometry/GeometryUtilities.hpp
-      include/Krystal.Core/Geometry/Point.hpp
-      include/Krystal.Core/Geometry/Point3.hpp
-      include/Krystal.Core/Geometry/PointGraph.hpp
-      include/Krystal.Core/Geometry/Polygon.hpp
-      include/Krystal.Core/Geometry/Quad.hpp
-      include/Krystal.Core/Geometry/Rect.hpp
-      include/Krystal.Core/Geometry/RectHash.hpp
-      include/Krystal.Core/Geometry/Region.hpp
-      include/Krystal.Core/Geometry/Segment.hpp
-      include/Krystal.Core/Geometry/Size.hpp
-      include/Krystal.Core/Geometry/TransformationMatrix.hpp
-
       # IO
       include/Krystal.Core/IO/Backends/NativeFileBackend.hpp
       include/Krystal.Core/IO/Streams/MemoryStream.hpp
@@ -171,36 +134,6 @@ target_sources(Krystal.Core
       
       # Log
       include/Krystal.Core/Log/ILogger.hpp
-
-      # Maths
-      include/Krystal.Core/Maths/Extras.hpp
-      include/Krystal.Core/Maths/Clamp.hpp
-      include/Krystal.Core/Maths/Clipspace.hpp
-      include/Krystal.Core/Maths/Compare.hpp
-      include/Krystal.Core/Maths/CompositeOperation.hpp
-      include/Krystal.Core/Maths/Conventions.hpp
-      include/Krystal.Core/Maths/Convert.hpp
-      include/Krystal.Core/Maths/Easing.hpp
-      include/Krystal.Core/Maths/EulerAngles.hpp
-      include/Krystal.Core/Maths/Format.hpp
-      include/Krystal.Core/Maths/Gauss.hpp
-      include/Krystal.Core/Maths/Hash.hpp
-      include/Krystal.Core/Maths/Interpolate.hpp
-      include/Krystal.Core/Maths/Maths.hpp
-      include/Krystal.Core/Maths/Matrix.hpp
-      include/Krystal.Core/Maths/MortonCodes.hpp
-      include/Krystal.Core/Maths/MovingAverage.hpp
-      include/Krystal.Core/Maths/Packing.hpp
-      include/Krystal.Core/Maths/Project.hpp
-      include/Krystal.Core/Maths/Quaternion.hpp
-      include/Krystal.Core/Maths/Random.hpp
-      include/Krystal.Core/Maths/Round.hpp
-      include/Krystal.Core/Maths/SpringSolver.hpp
-      include/Krystal.Core/Maths/Swizzle.hpp
-      include/Krystal.Core/Maths/Traits.hpp
-      include/Krystal.Core/Maths/Transform.hpp
-      include/Krystal.Core/Maths/UnitBezier.hpp
-      include/Krystal.Core/Maths/Vector.hpp
 
       # Memory
       include/Krystal.Core/Memory/AlignedStorage.hpp
@@ -243,13 +176,12 @@ target_sources(Krystal.Core
       include/Krystal.Core/Serialisation/Types/HashMap.hpp
       include/Krystal.Core/Serialisation/Types/List.hpp
       include/Krystal.Core/Serialisation/Types/Pair.hpp
-      include/Krystal.Core/Serialisation/Types/Quaternion.hpp
-      include/Krystal.Core/Serialisation/Types/Vector.hpp
 
       # Strings
       include/Krystal.Core/Strings/ASCII.hpp
       include/Krystal.Core/Strings/CodePointIterator.hpp
       include/Krystal.Core/Strings/HexNumber.hpp
+      include/Krystal.Core/Strings/NumberFormatting.hpp
       include/Krystal.Core/Strings/ParsingUtilities.hpp
       include/Krystal.Core/Strings/String.hpp
       include/Krystal.Core/Strings/StringAtom.hpp
@@ -306,29 +238,10 @@ target_sources(Krystal.Core
       include/Krystal.Core/Utils/Tags.hpp
 
   PRIVATE
-    # Colour
-    src/Colour/ColourConversion.cpp
-    src/Colour/ColourInterpolation.cpp
-    src/Colour/ColourTextStream.cpp
-
     # Detection
     
     # Events
     src/Events/EventManager.cpp
-    
-    # Geometry
-    src/Geometry/AffineTransform.cpp
-    src/Geometry/GeometryUtilities.cpp
-    src/Geometry/Point.cpp
-    src/Geometry/Point3.cpp
-    src/Geometry/PointGraph.cpp
-    src/Geometry/Polygon.cpp
-    src/Geometry/Quad.cpp
-    src/Geometry/Rect.cpp
-    src/Geometry/Region.cpp
-    src/Geometry/Segment.cpp
-    src/Geometry/Size.cpp
-    src/Geometry/TransformationMatrix.cpp
     
     # IO
     src/IO/Backends/NativeFileBackend.cpp
@@ -338,9 +251,6 @@ target_sources(Krystal.Core
     
     # Log
     src/Log/SpdlogLogger.cpp
-    
-    # Maths
-    src/Maths/Easing.cpp
     
     # Threading
     src/Threading/JobSequence.cpp
@@ -362,6 +272,7 @@ target_sources(Krystal.Core
     src/Utils/ScopedProfiler.cpp
 
     # Strings
+    src/Strings/NumberFormatting.cpp
     src/Strings/StringBuilder.cpp
     src/Strings/TextStream.cpp
 )

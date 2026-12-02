@@ -29,8 +29,8 @@
  */
 
 #include "Krystal.Web/Graphics/Filters/DistantLightSource.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include <cmath>
 
 namespace krys::web

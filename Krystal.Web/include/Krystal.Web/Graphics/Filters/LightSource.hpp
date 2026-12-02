@@ -26,9 +26,9 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Geometry/Point3.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Maths/Geometry/Point3.hpp"
 
 namespace krys
 {

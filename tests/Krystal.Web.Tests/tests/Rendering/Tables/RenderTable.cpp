@@ -290,10 +290,10 @@ layer at (0,0) size 800x10
   (composite-operation source-over)
   (blend-mode normal))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #FF0000))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (0,0) size 60x2)
@@ -308,8 +308,8 @@ layer at (0,0) size 800x10
   (rect at (58,0) size 2x40)
   (border-thickness 1.00))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1))
 (fill-composited-rect
   (rect at (6,6) size 22x12)
@@ -317,10 +317,10 @@ layer at (0,0) size 800x10
   (composite-operation source-over)
   (blend-mode normal))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #0000FF))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (6,6) size 22x1)
@@ -335,8 +335,8 @@ layer at (0,0) size 800x10
   (rect at (27,6) size 1x12)
   (border-thickness 1.00))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1))
 (fill-composited-rect
   (rect at (32,6) size 22x12)
@@ -344,8 +344,8 @@ layer at (0,0) size 800x10
   (composite-operation source-over)
   (blend-mode normal))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style no-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (32,6) size 22x1)
@@ -360,8 +360,8 @@ layer at (0,0) size 800x10
   (rect at (53,6) size 1x12)
   (border-thickness 1.00))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1))
 (fill-composited-rect
   (rect at (6,22) size 22x12)
@@ -369,8 +369,8 @@ layer at (0,0) size 800x10
   (composite-operation source-over)
   (blend-mode normal))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style no-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (6,22) size 22x1)
@@ -385,8 +385,8 @@ layer at (0,0) size 800x10
   (rect at (27,22) size 1x12)
   (border-thickness 1.00))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1))
 (fill-composited-rect
   (rect at (32,22) size 22x12)
@@ -394,8 +394,8 @@ layer at (0,0) size 800x10
   (composite-operation source-over)
   (blend-mode normal))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style no-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (32,22) size 22x1)
@@ -410,8 +410,8 @@ layer at (0,0) size 800x10
   (rect at (53,22) size 1x12)
   (border-thickness 1.00))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1)))");
   }
 
@@ -424,10 +424,10 @@ layer at (0,0) size 800x10
               u8"green}</style><table><tr><td></td><td class=w></td></tr><tr><td></td><td></td></tr></table>")
       == Canvas() + u8R"(
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #0000FF))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (25,15) size 1x18)
@@ -462,11 +462,11 @@ layer at (0,0) size 800x10
   (rect at (0,1) size 3x17)
   (border-thickness 1.00))
 (set-state
-  (change-flags [stroke-brush, stroke-thickness, stroke-style])
+  (change-flags [stroke-brush, stroke-thickness, line-style])
   (stroke-brush 
     (color #008000))
   (stroke-thickness 5.00)
-  (stroke-style dashed-stroke))
+  (line-style dashed))
 (draw-line
   (point-1 (25,15))
   (point-2 (52,20)))
@@ -486,8 +486,8 @@ layer at (0,0) size 800x10
   (point-1 (23,1))
   (point-2 (28,18)))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1)))");
 
     CHECK(Painted(u8"<style>body{margin:0}table{border-collapse:collapse}tbody{border:4px solid "
@@ -495,8 +495,8 @@ layer at (0,0) size 800x10
                   u8"black}</style><table><tbody><tr><td></td><td></td></tr></tbody></table>")
           == Canvas() + u8R"(
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style no-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (24,0) size 1x18)
@@ -525,8 +525,8 @@ layer at (0,0) size 800x10
   (rect at (0,0) size 4x18)
   (border-thickness 1.00))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1)))");
   }
 
@@ -545,10 +545,10 @@ layer at (0,0) size 800x10
 (clip
   (rect at (0,0) size 28x18))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #FF0000))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (0,0) size 28x4)
@@ -563,8 +563,8 @@ layer at (0,0) size 800x10
   (rect at (24,0) size 4x18)
   (border-thickness 1.00))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1))
 (restore)
 (save)
@@ -671,10 +671,10 @@ layer at (0,0) size 800x10
   (composite-operation source-over)
   (blend-mode normal))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #000000))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (26,2) size 22x1)
@@ -689,8 +689,8 @@ layer at (0,0) size 800x10
   (rect at (47,2) size 1x12)
   (border-thickness 1.00))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1)))");
   }
 
@@ -706,8 +706,8 @@ layer at (0,0) size 800x10
   (composite-operation source-over)
   (blend-mode normal))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style no-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (0,0) size 22x1)
@@ -722,8 +722,8 @@ layer at (0,0) size 800x10
   (rect at (21,0) size 1x24)
   (border-thickness 1.00))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1))
 (fill-composited-rect
   (rect at (22,0) size 44x12)
@@ -731,8 +731,8 @@ layer at (0,0) size 800x10
   (composite-operation source-over)
   (blend-mode normal))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style no-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (22,0) size 44x1)
@@ -771,8 +771,8 @@ layer at (0,0) size 800x10
   (rect at (65,12) size 1x12)
   (border-thickness 1.00))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1)))");
   }
 
@@ -800,10 +800,10 @@ layer at (0,0) size 800x10
                   u8"outline:2px solid green}</style><table><tr><td></td><td></td></tr></table>")
           == Canvas() + u8R"(
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #008000))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (-2,-2) size 44x2)
@@ -818,8 +818,8 @@ layer at (0,0) size 800x10
   (rect at (40,-2) size 2x14)
   (border-thickness 1.00))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1)))");
   }
 }

@@ -26,10 +26,10 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
-#include "Krystal.Core/Geometry/GeometryForward.hpp"
 #include "Krystal.Core/Time/MonotonicTime.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
+#include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include <chrono>
 
 namespace krys::web
@@ -49,7 +49,7 @@ namespace krys::web::adwaita
 
   constexpr int32 TextFieldBorderSize = 1;
   constexpr auto TextFieldBorderColorLight = SRGBA<uint8> {0, 0, 0, 50};
-  constexpr auto TextFieldBackgroundColorLight = Color::white;
+  constexpr auto TextFieldBackgroundColorLight = Colour::white;
   constexpr auto TextFieldBorderColorDark = SRGBA<uint8> {255, 255, 255, 50};
   constexpr auto TextFieldBackgroundColorDark = SRGBA<uint8> {45, 45, 45};
 
@@ -72,7 +72,7 @@ namespace krys::web::adwaita
   constexpr int32 SliderThumbSize = 20;
   constexpr int32 SliderThumbBorderSize = 1;
   constexpr auto SliderThumbBorderColorLight = SRGBA<uint8> {0, 0, 0, 50};
-  constexpr auto SliderThumbBackgroundColorLight = Color::white;
+  constexpr auto SliderThumbBackgroundColorLight = Colour::white;
   constexpr auto SliderThumbBackgroundHoveredColorLight = SRGBA<uint8> {244, 244, 244};
   constexpr auto SliderThumbBackgroundDisabledColorLight = SRGBA<uint8> {244, 244, 244};
   constexpr auto SliderThumbBorderColorDark = SRGBA<uint8> {0, 0, 0, 50};
@@ -104,7 +104,7 @@ namespace krys::web::adwaita
   constexpr int32 ToggleFocusOffset = 1;
 
   constexpr auto SpinButtonBorderColorLight = SRGBA<uint8> {0, 0, 0, 25};
-  constexpr auto SpinButtonBackgroundColorLight = Color::white;
+  constexpr auto SpinButtonBackgroundColorLight = Colour::white;
   constexpr auto SpinButtonBackgroundHoveredColorLight = SRGBA<uint8> {0, 0, 0, 50};
   constexpr auto SpinButtonBackgroundPressedColorLight = SRGBA<uint8> {0, 0, 0, 70};
   constexpr auto SpinButtonBorderColorDark = SRGBA<uint8> {255, 255, 255, 25};
@@ -118,12 +118,12 @@ namespace krys::web::adwaita
     Yes,
   };
 
-  void PaintFocus(GraphicsContext &, const RectF &, int32 offset, const Color &,
+  void PaintFocus(GraphicsContext &, const RectF &, int32 offset, const Colour &,
                   PaintRounded = PaintRounded::No) noexcept;
 
-  void PaintFocus(GraphicsContext &, const Path &, const Color &) noexcept;
+  void PaintFocus(GraphicsContext &, const Path &, const Colour &) noexcept;
 
-  void PaintFocus(GraphicsContext &, Span<const RectF>, const Color &,
+  void PaintFocus(GraphicsContext &, Span<const RectF>, const Colour &,
                   PaintRounded = PaintRounded::No) noexcept;
 
   enum class ArrowDirection : uint8
@@ -134,18 +134,18 @@ namespace krys::web::adwaita
 
   void PaintArrow(GraphicsContext &, const RectF &, ArrowDirection, bool useDarkAppearance) noexcept;
 
-  KRYS_NODISCARD inline Color FocusColor(const Color &accentColor) noexcept
+  KRYS_NODISCARD inline Colour FocusColor(const Colour &accentColor) noexcept
   {
-    return accentColor.ColorWithAlphaMultipliedBy(static_cast<float>(FocusRingOpacity));
+    return accentColor.ColourWithAlphaMultipliedBy(static_cast<float>(FocusRingOpacity));
   }
 
   /// @brief The accent colour of controls whose `accent-color` is `auto`, focus rings and selections:
   /// Adwaita's blue unless set.
-  KRYS_NODISCARD Color SystemAccentColor() noexcept;
+  KRYS_NODISCARD Colour SystemAccentColor() noexcept;
 
   /// @brief Sets the accent colour. Use `RenderThemeAdwaita::SetAccentColor`, which also invalidates the
   /// theme's cached colours.
-  void SetSystemAccentColor(const Color &color) noexcept;
+  void SetSystemAccentColor(const Colour &color) noexcept;
 
-  KRYS_NODISCARD Color SystemFocusRingColor() noexcept;
+  KRYS_NODISCARD Colour SystemFocusRingColor() noexcept;
 }

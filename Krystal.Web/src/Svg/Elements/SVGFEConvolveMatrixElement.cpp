@@ -19,8 +19,8 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGFEConvolveMatrixElement.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Strings/StringToIntegerConversion.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Svg/Internals/SVGParserUtilities.hpp"
 #include "Krystal.Web/Svg/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/Svg/SVGNames.hpp"

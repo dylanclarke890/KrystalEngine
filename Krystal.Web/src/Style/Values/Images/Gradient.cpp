@@ -28,11 +28,10 @@
 #include "Krystal.Web/Style/Values/Images/Gradient.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
-#include "Krystal.Core/Geometry/GeometryUtilities.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
-#include "Krystal.Web/Graphics/Color/ColorInterpolation.hpp"
+#include "Krystal.Colour/ColourInterpolation.hpp"
+#include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
-#include "Krystal.Web/Graphics/GradientColorStop.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
@@ -102,14 +101,14 @@ namespace krys::web::style
 
   // MARK: - Platform Gradient Resolution
 
-  KRYS_NODISCARD static web::Color ResolveColorStopColor(const Color &styleColor,
-                                                         const RenderStyle &style) noexcept
+  KRYS_NODISCARD static Colour ResolveColorStopColor(const Color &styleColor,
+                                                     const RenderStyle &style) noexcept
   {
     return style.ColorResolvingCurrentColor(styleColor);
   }
 
-  KRYS_NODISCARD static web::Color ResolveColorStopColor(const Markable<Color> &styleColor,
-                                                         const RenderStyle &style) noexcept
+  KRYS_NODISCARD static Colour ResolveColorStopColor(const Markable<Color> &styleColor,
+                                                     const RenderStyle &style) noexcept
   {
     if (!styleColor)
     {
@@ -168,7 +167,7 @@ namespace krys::web::style
 
   struct ResolvedGradientStop
   {
-    web::Color Color;
+    Colour Color;
     Maybe<float> Offset;
 
     KRYS_NODISCARD bool IsSpecified() const noexcept
@@ -185,7 +184,7 @@ namespace krys::web::style
   class LinearGradientAdapter
   {
   public:
-    explicit LinearGradientAdapter(web::Gradient::LinearData &data) noexcept : _data(data)
+    explicit LinearGradientAdapter(krys::LinearGradient &data) noexcept : _data(data)
     {
     }
 
@@ -231,14 +230,13 @@ namespace krys::web::style
     }
 
   private:
-    web::Gradient::LinearData &_data;
+    krys::LinearGradient &_data;
   };
 
   class RadialGradientAdapter
   {
   public:
-    explicit RadialGradientAdapter(web::Gradient::RadialData &data, SizeF size) noexcept
-        : _data(data), _size(size)
+    explicit RadialGradientAdapter(krys::RadialGradient &data, SizeF size) noexcept : _data(data), _size(size)
     {
     }
 
@@ -288,7 +286,7 @@ namespace krys::web::style
           float nextOffset = *stops[firstZeroOrGreaterIndex].Offset;
 
           float interStopProportion = -prevOffset / (nextOffset - prevOffset);
-          auto blendedColor = InterpolateColors(
+          auto blendedColor = InterpolateColours(
             colorInterpolationMethod, stops[firstZeroOrGreaterIndex - 1].Color, 1.0f - interStopProportion,
             stops[firstZeroOrGreaterIndex].Color, interStopProportion);
 
@@ -319,7 +317,7 @@ namespace krys::web::style
     }
 
   private:
-    web::Gradient::RadialData &_data;
+    krys::RadialGradient &_data;
     SizeF _size;
   };
 
@@ -363,8 +361,8 @@ namespace krys::web::style
 
           float interStopProportion = -previousOffset / (nextOffset - previousOffset);
           auto blendedColor =
-            InterpolateColors(colorInterpolationMethod, stops[index - 1].Color, 1.0f - interStopProportion,
-                              stops[index].Color, interStopProportion);
+            InterpolateColours(colorInterpolationMethod, stops[index - 1].Color, 1.0f - interStopProportion,
+                               stops[index].Color, interStopProportion);
 
           // Clamp the positions to 0 and set the color.
           for (size_t i = 0; i < index; ++i)
@@ -403,8 +401,8 @@ namespace krys::web::style
 
           float interStopProportion = (1 - previousOffset) / (nextOffset - previousOffset);
           auto blendedColor =
-            InterpolateColors(colorInterpolationMethod, stops[index].Color, 1.0f - interStopProportion,
-                              stops[index + 1].Color, interStopProportion);
+            InterpolateColours(colorInterpolationMethod, stops[index].Color, 1.0f - interStopProportion,
+                               stops[index + 1].Color, interStopProportion);
 
           // Clamp the positions to 1 and set the color.
           for (size_t i = index + 1; i < numberOfStops; ++i)
@@ -426,7 +424,7 @@ namespace krys::web::style
   };
 
   template <typename GradientAdapter, typename StyleGradient>
-  KRYS_NODISCARD GradientColorStops ComputeStops(GradientAdapter &gradientAdapter,
+  KRYS_NODISCARD List<GradientStop> ComputeStops(GradientAdapter &gradientAdapter,
                                                  const StyleGradient &styleGradient,
                                                  const RenderStyle &style) noexcept
   {
@@ -603,8 +601,8 @@ namespace krys::web::style
       {
         float relativeOffset = (*newStops[y].Offset - offset1) / (offset2 - offset1);
         float multiplier = std::pow(relativeOffset, std::log(.5f) / std::log(midpoint));
-        newStops[y].Color = InterpolateColors(styleGradient.Parameters.ColourInterpolationMethod.Method,
-                                              color1, 1.0f - multiplier, color2, multiplier);
+        newStops[y].Color = InterpolateColours(styleGradient.Parameters.ColourInterpolationMethod.Method,
+                                               color1, 1.0f - multiplier, color2, multiplier);
       }
 
       stops.erase(stops.begin() + static_cast<ptrdiff_t>(x));
@@ -766,13 +764,13 @@ namespace krys::web::style
         stops, styleGradient.Parameters.ColourInterpolationMethod.Method);
     }
 
-    GradientColorStops::StopVector result;
+    List<GradientStop> result;
     result.reserve(stops.size());
     for (const auto &stop : stops)
     {
-      result.push_back({*stop.Offset, stop.Color});
+      result.push_back(ToGradientStop(*stop.Offset, stop.Color));
     }
-    return GradientColorStops::Sorted {krys::move(result)};
+    return result;
   }
 
   KRYS_NODISCARD static inline float PositionFromValue(const LengthWrapperBaseDerived auto &coordinate,
@@ -1006,12 +1004,14 @@ namespace krys::web::style
         return EndPointsFromAngle(angle, size);
       });
 
-    web::Gradient::LinearData data {point0, point1};
+    krys::LinearGradient data {point0, point1};
     LinearGradientAdapter adapter {data};
     auto stops = ComputeStops(adapter, linear, style);
 
-    return web::Gradient::Create(krys::move(data), linear.Parameters.ColourInterpolationMethod.Method,
-                                 GradientSpreadMethod::Pad, krys::move(stops));
+    return web::Gradient::Create({.Shape = data,
+                                  .Stops = krys::move(stops),
+                                  .Spread = GradientSpreadMethod::Pad,
+                                  .Interpolation = linear.Parameters.ColourInterpolationMethod.Method});
   }
 
   // MARK: - Radial create.
@@ -1106,21 +1106,31 @@ namespace krys::web::style
         auto centerPoint = computeCenterPoint(ellipse.Position);
         auto [endRadius, aspectRatio] = computeEllipseRadii(ellipse.Size, centerPoint);
 
-        return web::Gradient::RadialData {centerPoint, centerPoint, 0, endRadius, aspectRatio};
+        return krys::RadialGradient {.Point0 = centerPoint,
+                                     .Point1 = centerPoint,
+                                     .StartRadius = 0.f,
+                                     .EndRadius = endRadius,
+                                     .AspectRatio = aspectRatio};
       },
       [&](const RadialGradient::Circle &circle)
       {
         auto centerPoint = computeCenterPoint(circle.Position);
         auto [endRadius, aspectRatio] = computeCircleRadius(circle.Size, centerPoint);
 
-        return web::Gradient::RadialData {centerPoint, centerPoint, 0, endRadius, aspectRatio};
+        return krys::RadialGradient {.Point0 = centerPoint,
+                                     .Point1 = centerPoint,
+                                     .StartRadius = 0.f,
+                                     .EndRadius = endRadius,
+                                     .AspectRatio = aspectRatio};
       });
 
     RadialGradientAdapter adapter {data, size};
     auto stops = ComputeStops(adapter, radial, style);
 
-    return web::Gradient::Create(krys::move(data), radial.Parameters.ColourInterpolationMethod.Method,
-                                 GradientSpreadMethod::Pad, krys::move(stops));
+    return web::Gradient::Create({.Shape = data,
+                                  .Stops = krys::move(stops),
+                                  .Spread = GradientSpreadMethod::Pad,
+                                  .Interpolation = radial.Parameters.ColourInterpolationMethod.Method});
   }
 
   // MARK: - Conic create.
@@ -1143,12 +1153,14 @@ namespace krys::web::style
                                *conic.Parameters.GradientBox.Angle))
                            : 0;
 
-    web::Gradient::ConicData data {centerPoint, angleRadians};
+    krys::ConicGradient data {centerPoint, angleRadians};
     ConicGradientAdapter adapter;
     auto stops = ComputeStops(adapter, conic, style);
 
-    return web::Gradient::Create(krys::move(data), conic.Parameters.ColourInterpolationMethod.Method,
-                                 GradientSpreadMethod::Pad, krys::move(stops));
+    return web::Gradient::Create({.Shape = data,
+                                  .Stops = krys::move(stops),
+                                  .Spread = GradientSpreadMethod::Pad,
+                                  .Interpolation = conic.Parameters.ColourInterpolationMethod.Method});
   }
 
   // MARK: - createPlatformGradient

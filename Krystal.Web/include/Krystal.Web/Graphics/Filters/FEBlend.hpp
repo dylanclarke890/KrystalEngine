@@ -24,8 +24,8 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Colour/BlendMode.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Paint/BlendMode.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
 
 namespace krys::web
@@ -38,8 +38,7 @@ namespace krys::web
 
   public:
     KRYS_NODISCARD static Ref<FEBlend>
-      Create(BlendMode mode,
-             const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+      Create(BlendMode mode, DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     KRYS_NODISCARD bool operator==(const FEBlend &other) const noexcept;
 
@@ -51,7 +50,11 @@ namespace krys::web
     bool SetBlendMode(BlendMode mode) noexcept;
 
   private:
-    FEBlend(BlendMode mode, const DestinationColorSpace &colorSpace) noexcept;
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
+    FEBlend(BlendMode mode, DestinationColourSpace colorSpace) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override
     {

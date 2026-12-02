@@ -26,10 +26,10 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include "Krystal.Core/Containers/TinyLRUCache.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
-#include "Krystal.Core/Geometry/GeometryUtilities.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Values/PathValue.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -158,7 +158,7 @@ namespace krys::web::style
 
   // MARK: - Wind Rule
 
-  web::WindRule WindRuleComputation<Path>::operator()(const Path &value) noexcept
+  WindRule WindRuleComputation<Path>::operator()(const Path &value) noexcept
   {
     return (!value.FillRule || std::holds_alternative<css::keywords::Nonzero>(*value.FillRule))
              ? WindRule::NonZero

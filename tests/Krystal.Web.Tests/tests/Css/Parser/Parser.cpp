@@ -419,7 +419,7 @@ namespace krys::web::css::tests
       REQUIRE(palette.OverrideColors().size() == 2);
       CHECK(palette.OverrideColors()[0].first == 0);
       CHECK(palette.OverrideColors()[1].first == 3);
-      CHECK(palette.OverrideColors()[1].second == web::Color(web::Color::blue));
+      CHECK(palette.OverrideColors()[1].second == Colour(Colour::blue));
     }
 
     SECTION("@font-feature-values")

@@ -26,9 +26,9 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Types/CompactVariant.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Values/Primitives/PrimitiveNumeric.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Concepts.hpp"
 #include "Krystal.Web/Style/Values/Primitives/PrimitiveNumericForward.hpp"

@@ -26,39 +26,41 @@ namespace krys::gfx::tests
 
     /// @brief An outer `box-shadow`: the box's shape, moved out of view, casts it, clipped out of the box. An
     /// opaque box is clipped out a pixel inside its edge, so the shadow carries on under its antialiasing.
-    void BoxShadow(Renderer2D &renderer, RoundedRect2D box, Vec2f offset, float blur, SRGBA<uint8> colour)
+    void BoxShadow(Renderer2D &renderer, RoundedRect box, Vec2f offset, float blur, SRGBA<uint8> colour)
     {
       renderer.Save();
       auto clipOut = box;
-      clipOut.Rect = {box.Rect.X() + 1.f, box.Rect.Y() + 1.f, box.Rect.Width() - 2.f,
-                      box.Rect.Height() - 2.f};
+      clipOut.SetRect(
+        {box.Rect().X() + 1.f, box.Rect().Y() + 1.f, box.Rect().Width() - 2.f, box.Rect().Height() - 2.f});
       renderer.ClipOutRoundedRect(clipOut);
-      renderer.SetDropShadow({.Offset = {offset.x - Away, offset.y}, .BlurRadius = blur, .Colour = colour});
-      box.Rect.Move(Away, 0.f);
+      renderer.SetDropShadow(
+        {.Offset = {offset.x - Away, offset.y}, .BlurRadius = {blur, blur}, .Colour = colour});
+      box.Move({Away, 0.f});
       renderer.FillRoundedRect(box, Black);
       renderer.Restore();
     }
 
     /// @brief An inset `box-shadow`: a rect with the box as its hole, moved out of view, casts it, clipped to
     /// the box.
-    void InsetShadow(Renderer2D &renderer, const RoundedRect2D &box, Vec2f offset, float blur,
+    void InsetShadow(Renderer2D &renderer, const RoundedRect &box, Vec2f offset, float blur,
                      SRGBA<uint8> colour)
     {
       renderer.Save();
       renderer.ClipRoundedRect(box);
-      renderer.SetDropShadow({.Offset = {offset.x - Away, offset.y}, .BlurRadius = blur, .Colour = colour});
+      renderer.SetDropShadow(
+        {.Offset = {offset.x - Away, offset.y}, .BlurRadius = {blur, blur}, .Colour = colour});
       renderer.Translate(Away, 0.f);
       const float reach = blur + std::abs(offset.x) + std::abs(offset.y) + 2.f;
-      const auto &rect = box.Rect;
+      const auto &rect = box.Rect();
       renderer.FillRectWithRoundedHole(
         {rect.X() - reach, rect.Y() - reach, rect.Width() + 2.f * reach, rect.Height() + 2.f * reach}, box,
         Black);
       renderer.Restore();
     }
 
-    KRYS_NODISCARD RoundedRect2D Box(float x, float y, float width, float height, float radius)
+    KRYS_NODISCARD RoundedRect Box(float x, float y, float width, float height, float radius)
     {
-      return {{x, y, width, height}, CornerRadii2D::Uniform(radius)};
+      return RoundedRect({x, y, width, height}, RoundedRect::Radii(radius));
     }
 
     KRYS_NODISCARD ExtendedSRGBA<float> Hex(uint32 rgb)
@@ -161,7 +163,7 @@ namespace krys::gfx::tests
         renderer.FillRect({x + 14.f, y + 14.f, 36.f, 36.f}, Rgb(0xE04848));
         renderer.FillRoundedRect(Box(x + 30.f, y + 30.f, 36.f, 36.f, 18.f), Rgb(0x3C64DC));
       };
-      auto tile = [&](uint32 index, const LayerFilter2D &filter)
+      auto tile = [&](uint32 index, const LayerFilter &filter)
       {
         const float x = static_cast<float>(index % 4u) * 80.f;
         // NOLINTNEXTLINE(bugprone-integer-division): the row.
@@ -171,24 +173,24 @@ namespace krys::gfx::tests
         renderer.EndLayer();
       };
 
-      tile(0u, LayerFilter2D::ColourMatrix(Grayscale(1.f)));
-      tile(1u, LayerFilter2D::ColourMatrix(Sepia(1.f)));
-      tile(2u, LayerFilter2D::ColourMatrix(Saturate(3.f)));
-      tile(3u, LayerFilter2D::ColourMatrix(HueRotate(90.f)));
-      tile(4u, LayerFilter2D::ColourMatrix(Linear(-1.f, 1.f)));
-      tile(5u, LayerFilter2D::ColourMatrix(Linear(1.5f, 0.f)));
-      tile(6u, LayerFilter2D::ColourMatrix(Linear(2.f, -0.5f)));
-      tile(7u, LayerFilter2D::ColourMatrix(Rows({1.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 1.f}, 0.5f)));
+      tile(0u, LayerFilter::ColourMatrix(Grayscale(1.f)));
+      tile(1u, LayerFilter::ColourMatrix(Sepia(1.f)));
+      tile(2u, LayerFilter::ColourMatrix(Saturate(3.f)));
+      tile(3u, LayerFilter::ColourMatrix(HueRotate(90.f)));
+      tile(4u, LayerFilter::ColourMatrix(Linear(-1.f, 1.f)));
+      tile(5u, LayerFilter::ColourMatrix(Linear(1.5f, 0.f)));
+      tile(6u, LayerFilter::ColourMatrix(Linear(2.f, -0.5f)));
+      tile(7u, LayerFilter::ColourMatrix(Rows({1.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 1.f}, 0.5f)));
       // blur(4px): a standard deviation of 4, a blur radius of 8.
-      tile(8u, LayerFilter2D::Blur(8.f));
+      tile(8u, LayerFilter::Blur(8.f));
       // drop-shadow(4px 4px 3px ...): its third length is the standard deviation, a blur radius of 6.
-      tile(9u, LayerFilter2D::DropShadow(
-                 {.Offset = {4.f, 4.f}, .BlurRadius = 6.f, .Colour = Rgb(0x000000, 153)}));
-      tile(10u, LayerFilter2D::ColourMatrix(Linear(1.f - 2.f * 0.6f, 0.6f)));
+      tile(9u, LayerFilter::DropShadow(
+                 {.Offset = {4.f, 4.f}, .BlurRadius = {6.f, 6.f}, .Colour = Rgb(0x000000, 153)}));
+      tile(10u, LayerFilter::ColourMatrix(Linear(1.f - 2.f * 0.6f, 0.6f)));
 
       // grayscale(1) blur(2px): the blur is applied last, so its layer is outermost.
-      renderer.BeginLayer(1.f, BlendMode::Normal, LayerFilter2D::Blur(4.f));
-      renderer.BeginLayer(1.f, BlendMode::Normal, LayerFilter2D::ColourMatrix(Grayscale(1.f)));
+      renderer.BeginLayer(1.f, BlendMode::Normal, LayerFilter::Blur(4.f));
+      renderer.BeginLayer(1.f, BlendMode::Normal, LayerFilter::ColourMatrix(Grayscale(1.f)));
       content(240.f, 160.f);
       renderer.EndLayer();
       renderer.EndLayer();
@@ -201,25 +203,25 @@ namespace krys::gfx::tests
       renderer.FillRect({0.f, 0.f, 360.f, 260.f}, Rgb(0xFFFFFF));
 
       // A header: linear-gradient(to right, ...).
-      const Gradient2D header {
-        .Shape = LinearGradient2D {{0.f, 20.f}, {360.f, 20.f}},
+      const Gradient header {
+        .Shape = LinearGradient {{0.f, 20.f}, {360.f, 20.f}},
         .Stops = {{.Offset = 0.f, .Colour = Hex(0x4F6DF5)}, {.Offset = 1.f, .Colour = Hex(0xB04FF5)}}};
       renderer.FillRect({0.f, 0.f, 360.f, 40.f}, header);
 
       // A card with a radial-gradient background (positioned in its padding box) and a 3px border.
       const auto card = Box(16.f, 56.f, 140.f, 100.f, 10.f);
-      const Gradient2D glow {
-        .Shape = RadialGradient2D {{59.f, 99.f}, {59.f, 99.f}, 0.f, 50.f},
+      const Gradient glow {
+        .Shape = RadialGradient {{59.f, 99.f}, {59.f, 99.f}, 0.f, 50.f},
         .Stops = {{.Offset = 0.f, .Colour = Hex(0xFFFFFF)}, {.Offset = 1.f, .Colour = Hex(0x99CCCC)}}};
       renderer.Save();
       renderer.ClipRoundedRect(card);
-      renderer.FillRect(card.Rect, glow);
-      renderer.FillRectWithRoundedHole(card.Rect, Box(19.f, 59.f, 134.f, 94.f, 7.f), Rgb(0x33AA77));
+      renderer.FillRect(card.Rect(), glow);
+      renderer.FillRectWithRoundedHole(card.Rect(), Box(19.f, 59.f, 134.f, 94.f, 7.f), Rgb(0x33AA77));
       renderer.Restore();
 
       // conic-gradient(from 45deg, red, yellow, lime, aqua, blue, magenta, red) in a circle.
       const uint32 hues[] {0xFF0000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF, 0xFF0000};
-      Gradient2D wheel {.Shape = ConicGradient2D {{226.f, 106.f}, std::numbers::pi_v<float> / 4.f}};
+      Gradient wheel {.Shape = ConicGradient {{226.f, 106.f}, std::numbers::pi_v<float> / 4.f}};
       for (uint32 i = 0u; i < 7u; ++i)
       {
         wheel.Stops.push_back({.Offset = static_cast<float>(i) / 6.f, .Colour = Hex(hues[i])});
@@ -237,7 +239,7 @@ namespace krys::gfx::tests
       const auto clip = Box(16.f, 172.f, 140.f, 72.f, 14.f);
       renderer.Save();
       renderer.ClipRoundedRect(clip);
-      renderer.FillRect(clip.Rect, Rgb(0x222233));
+      renderer.FillRect(clip.Rect(), Rgb(0x222233));
       renderer.FillRect({76.f, 200.f, 120.f, 60.f}, Rgb(0xF5A623));
       renderer.Restore();
 
@@ -255,7 +257,7 @@ namespace krys::gfx::tests
       renderer.Restore();
 
       // An SVG polyline, 3px with round joins.
-      Path2D zigzag;
+      Path zigzag;
       zigzag.MoveTo({181.f, 252.f});
       zigzag.LineTo({221.f, 228.f});
       zigzag.LineTo({261.f, 252.f});
@@ -269,16 +271,16 @@ namespace krys::gfx::tests
     void ConicScene(Renderer2D &renderer)
     {
       renderer.FillRect({0.f, 0.f, 200.f, 200.f}, Rgb(0xFFFFFF));
-      const Gradient2D wheel {.Shape = ConicGradient2D {{100.f, 100.f}, 0.f},
-                              .Stops = {{.Offset = 0.f, .Colour = Hex(0xEF476F)},
-                                        {.Offset = 0.33f, .Colour = Hex(0xFFD166)},
-                                        {.Offset = 0.66f, .Colour = Hex(0x06D6A0)},
-                                        {.Offset = 1.f, .Colour = Hex(0xEF476F)}}};
+      const Gradient wheel {.Shape = ConicGradient {{100.f, 100.f}, 0.f},
+                            .Stops = {{.Offset = 0.f, .Colour = Hex(0xEF476F)},
+                                      {.Offset = 0.33f, .Colour = Hex(0xFFD166)},
+                                      {.Offset = 0.66f, .Colour = Hex(0x06D6A0)},
+                                      {.Offset = 1.f, .Colour = Hex(0xEF476F)}}};
       renderer.FillRoundedRect(Box(10.f, 10.f, 180.f, 180.f, 90.f), wheel);
     }
 
     /// @brief Liberation Sans, as the text scene draws it; made once.
-    KRYS_NODISCARD const FontFace2D &LiberationSans()
+    KRYS_NODISCARD const text::FontFace &LiberationSans()
     {
       static const auto face = []
       {
@@ -290,7 +292,7 @@ namespace krys::gfx::tests
         std::memcpy(data.data(), bytes.data(), bytes.size());
         auto opened = text::FreeTypeFace::Create(text::FontFileData::Create(krys::move(data)), 0);
         REQUIRE(opened);
-        auto created = FontFace2D::Create(Ref<text::FreeTypeFace> {krys::move(opened)});
+        auto created = text::FontFace::Create(Ref<text::FreeTypeFace> {krys::move(opened)});
         REQUIRE(created.has_value());
         return krys::move(*created);
       }();

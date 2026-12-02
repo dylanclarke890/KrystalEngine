@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferBackend.hpp"
@@ -58,9 +58,9 @@ namespace krys::web::tests
     {
     }
 
-    KRYS_NODISCARD RefPtr<ImageBuffer>
-      CreateImageBuffer(const SizeF &size, RenderingMode mode, RenderingPurpose purpose,
-                        float resolutionScale, const DestinationColorSpace &) const noexcept override
+    KRYS_NODISCARD RefPtr<ImageBuffer> CreateImageBuffer(const SizeF &size, RenderingMode mode,
+                                                         RenderingPurpose purpose, float resolutionScale,
+                                                         DestinationColourSpace) const noexcept override
     {
       if (mode != RenderingMode::Accelerated)
       {

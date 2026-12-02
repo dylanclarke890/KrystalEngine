@@ -33,7 +33,7 @@ namespace krys::gfx::tests
     protected:
       UniquePtr<Device> _device;
       UniquePtr<Renderer2D> _renderer;
-      UniquePtr<FontFace2D> _face;
+      UniquePtr<text::FontFace> _face;
       TextureHandle _target {};
       uint32 _width {64u};
       uint32 _height {32u};
@@ -44,7 +44,7 @@ namespace krys::gfx::tests
         auto renderer = Renderer2D::Create(*_device);
         REQUIRE(renderer.has_value());
         _renderer = krys::move(*renderer);
-        auto face = FontFace2D::Create(
+        auto face = text::FontFace::Create(
           ReadFace(std::filesystem::path {KRYS_GFX_TESTS_FONTS_DIR} / "LiberationSans-Regular.ttf"));
         REQUIRE(face.has_value());
         _face = krys::move(*face);
@@ -115,7 +115,8 @@ namespace krys::gfx::tests
 
       /// @brief Checks the target holds `bitmap`'s coverage in red, with its pen's pixel at (x, y), and
       /// nothing else.
-      KRYS_NODISCARD bool Shows(const List<Pixel> &pixels, const GlyphBitmap &bitmap, int32 x, int32 y) const
+      KRYS_NODISCARD bool Shows(const List<Pixel> &pixels, const text::GlyphBitmap &bitmap, int32 x,
+                                int32 y) const
       {
         for (int32 row = 0; row < static_cast<int32>(_height); ++row)
         {
@@ -228,9 +229,9 @@ namespace krys::gfx::tests
 
     SECTION("A gradient across the glyph")
     {
-      const Gradient2D gradient {.Shape = LinearGradient2D {{12.f, 0.f}, {44.f, 0.f}},
-                                 .Stops = {{.Offset = 0.f, .Colour = {1.f, 0.f, 0.f, 1.f}},
-                                           {.Offset = 1.f, .Colour = {0.f, 0.f, 1.f, 1.f}}}};
+      const Gradient gradient {.Shape = LinearGradient {{12.f, 0.f}, {44.f, 0.f}},
+                               .Stops = {{.Offset = 0.f, .Colour = {1.f, 0.f, 0.f, 1.f}},
+                                         {.Offset = 1.f, .Colour = {0.f, 0.f, 1.f, 1.f}}}};
       Draw([&](Renderer2D &renderer)
            { renderer.DrawGlyphs(*_face, 40.f, glyphs, positions, {12.f, 48.f}, gradient); });
       const auto pixels = Read();
@@ -299,6 +300,28 @@ namespace krys::gfx::tests
     CHECK(std::abs(Total(Read(), 3) - expected) < expected * 0.02);
   }
 
+  TEST_CASE_METHOD(TextFixture, "Renderer2D: strokes glyphs' outlines", "[Gfx][Render2D][GPU]")
+  {
+    UseTarget(320u, 320u);
+    const uint32 glyphs[] {_face->GlyphIndex(U'l')};
+    const Vec2f positions[] {{0.f, 0.f}};
+    Draw([&](Renderer2D &renderer)
+         { renderer.StrokeGlyphs(*_face, 300.f, glyphs, positions, {100.f, 290.f}, {.Width = 2.f}, Red); });
+    // An l is a stem: stroked, its edges are painted and its middle, wider than the stroke, isn't.
+    const auto bitmap = _face->Rasterise(glyphs[0], 300.f, 0.f);
+    REQUIRE(bitmap.has_value());
+    const auto pixels = Read();
+    const int32 middleX = 100 + bitmap->Bounds.X() + bitmap->Bounds.Width() / 2;
+    const int32 middleY = 290 + bitmap->Bounds.Y() + bitmap->Bounds.Height() / 2;
+    auto red = [&](int32 x, int32 y)
+    {
+      return pixels[static_cast<size_t>(y) * 320u + static_cast<size_t>(x)][0];
+    };
+    CHECK(red(middleX, middleY) == 0u);
+    CHECK(red(100 + bitmap->Bounds.X(), middleY) > 0u);
+    CHECK(red(100 + bitmap->Bounds.MaxX() - 1, middleY) > 0u);
+  }
+
   TEST_CASE_METHOD(TextFixture, "Renderer2D: casts text shadows", "[Gfx][Render2D][GPU]")
   {
     UseTarget(64u, 48u);
@@ -338,7 +361,8 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.SetDropShadow({.Offset = {0.f, 0.f}, .BlurRadius = 6.f, .Colour = SRGBA<uint8> {0, 0, 0}});
+          renderer.SetDropShadow(
+            {.Offset = {0.f, 0.f}, .BlurRadius = {6.f, 6.f}, .Colour = SRGBA<uint8> {0, 0, 0}});
           renderer.DrawGlyphs(*_face, 24.f, glyphs, positions, {16.f, 32.f}, SRGBA<uint8> {255, 0, 0, 0});
         });
       // A transparent paint casts no shadow.
@@ -346,14 +370,16 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.SetDropShadow({.Offset = {0.f, 0.f}, .BlurRadius = 6.f, .Colour = SRGBA<uint8> {0, 0, 0}});
+          renderer.SetDropShadow(
+            {.Offset = {0.f, 0.f}, .BlurRadius = {6.f, 6.f}, .Colour = SRGBA<uint8> {0, 0, 0}});
           renderer.Translate(1'000.f, 0.f);
           renderer.SetDropShadow(
-            {.Offset = {-1'000.f, 0.f}, .BlurRadius = 6.f, .Colour = SRGBA<uint8> {0, 0, 0}});
+            {.Offset = {-1'000.f, 0.f}, .BlurRadius = {6.f, 6.f}, .Colour = SRGBA<uint8> {0, 0, 0}});
           renderer.DrawGlyphs(*_face, 24.f, glyphs, positions, {16.f, 32.f}, Red);
         });
       // Exactly the glyph's own coverage blurred, at its pen.
-      const auto blurred = detail::BlurCoverage({.Bounds = bitmap->Bounds, .Coverage = bitmap->Pixels}, 3.f);
+      const auto blurred =
+        detail::BlurCoverage({.Bounds = bitmap->Bounds, .Coverage = bitmap->Pixels}, {3.f, 3.f});
       const auto pixels = Read();
       bool same = true;
       for (uint32 row = 0u; row < _height; ++row)
@@ -380,9 +406,9 @@ namespace krys::gfx::tests
     UseTarget(320u, 320u);
     const uint32 glyphs[] {_face->GlyphIndex(U'l')};
     const Vec2f positions[] {{0.f, 0.f}};
-    const Gradient2D gradient {.Shape = LinearGradient2D {{0.f, 0.f}, {320.f, 0.f}},
-                               .Stops = {{.Offset = 0.f, .Colour = {1.f, 0.f, 0.f, 1.f}},
-                                         {.Offset = 1.f, .Colour = {0.f, 0.f, 1.f, 1.f}}}};
+    const Gradient gradient {.Shape = LinearGradient {{0.f, 0.f}, {320.f, 0.f}},
+                             .Stops = {{.Offset = 0.f, .Colour = {1.f, 0.f, 0.f, 1.f}},
+                                       {.Offset = 1.f, .Colour = {0.f, 0.f, 1.f, 1.f}}}};
     Draw([&](Renderer2D &renderer)
          { renderer.DrawGlyphs(*_face, 300.f, glyphs, positions, {100.f, 290.f}, gradient); });
     CHECK(_renderer->GetStats().MasksRasterised == 1u);
@@ -404,7 +430,7 @@ namespace krys::gfx::tests
     {
       SKIP("No colour font on this machine.");
     }
-    auto face = FontFace2D::Create(ReadFace(emoji));
+    auto face = text::FontFace::Create(ReadFace(emoji));
     REQUIRE(face.has_value());
     UseTarget(48u, 48u);
     const uint32 glyphs[] {(*face)->GlyphIndex(U'\U0001F600')};
@@ -428,7 +454,7 @@ namespace krys::gfx::tests
     {
       SKIP("No colour font on this machine.");
     }
-    auto face = FontFace2D::Create(ReadFace(emoji));
+    auto face = text::FontFace::Create(ReadFace(emoji));
     REQUIRE(face.has_value());
     UseTarget(96u, 48u);
     const uint32 glyphs[] {(*face)->GlyphIndex(U'\U0001F600')};
@@ -468,7 +494,7 @@ namespace krys::gfx::tests
         {
           renderer.Translate(1'000.f, 0.f);
           renderer.SetDropShadow(
-            {.Offset = {-1'000.f, 0.f}, .BlurRadius = 6.f, .Colour = SRGBA<uint8> {0, 0, 0}});
+            {.Offset = {-1'000.f, 0.f}, .BlurRadius = {6.f, 6.f}, .Colour = SRGBA<uint8> {0, 0, 0}});
           renderer.DrawGlyphs(**face, 32.f, glyphs, positions, {24.f, 38.f}, SRGBA<uint8> {0, 0, 0});
         });
       double expected = 0.0;

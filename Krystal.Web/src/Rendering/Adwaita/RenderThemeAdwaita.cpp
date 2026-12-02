@@ -115,12 +115,12 @@ namespace krys::web
     return element.IsPasswordField();
   }
 
-  Color RenderThemeAdwaita::PlatformActiveSelectionBackgroundColor(style::ColorOptions) const noexcept
+  Colour RenderThemeAdwaita::PlatformActiveSelectionBackgroundColor(style::ColorOptions) const noexcept
   {
-    return SystemAccentColor().ColorWithAlphaMultipliedBy(0.3f);
+    return SystemAccentColor().ColourWithAlphaMultipliedBy(0.3f);
   }
 
-  Color
+  Colour
     RenderThemeAdwaita::PlatformInactiveSelectionBackgroundColor(style::ColorOptions options) const noexcept
   {
     if (options.contains(style::ColorOption::UseDarkAppearance))
@@ -130,41 +130,41 @@ namespace krys::web
     return SRGBA<uint8> {0, 0, 0, 25};
   }
 
-  Color RenderThemeAdwaita::PlatformActiveSelectionForegroundColor(style::ColorOptions) const noexcept
+  Colour RenderThemeAdwaita::PlatformActiveSelectionForegroundColor(style::ColorOptions) const noexcept
   {
     return {};
   }
 
-  Color RenderThemeAdwaita::PlatformInactiveSelectionForegroundColor(style::ColorOptions) const noexcept
+  Colour RenderThemeAdwaita::PlatformInactiveSelectionForegroundColor(style::ColorOptions) const noexcept
   {
     return {};
   }
 
-  Color RenderThemeAdwaita::PlatformActiveListBoxSelectionBackgroundColor(
+  Colour RenderThemeAdwaita::PlatformActiveListBoxSelectionBackgroundColor(
     style::ColorOptions options) const noexcept
   {
-    return PlatformActiveListBoxSelectionForegroundColor(options).ColorWithAlpha(0.15f);
+    return PlatformActiveListBoxSelectionForegroundColor(options).ColourWithAlpha(0.15f);
   }
 
-  Color RenderThemeAdwaita::PlatformInactiveListBoxSelectionBackgroundColor(
+  Colour RenderThemeAdwaita::PlatformInactiveListBoxSelectionBackgroundColor(
     style::ColorOptions options) const noexcept
   {
-    return PlatformInactiveListBoxSelectionForegroundColor(options).ColorWithAlpha(0.15f);
+    return PlatformInactiveListBoxSelectionForegroundColor(options).ColourWithAlpha(0.15f);
   }
 
-  Color RenderThemeAdwaita::PlatformActiveListBoxSelectionForegroundColor(
+  Colour RenderThemeAdwaita::PlatformActiveListBoxSelectionForegroundColor(
     style::ColorOptions options) const noexcept
   {
-    return options.contains(style::ColorOption::UseDarkAppearance) ? Color::white : Color::black;
+    return options.contains(style::ColorOption::UseDarkAppearance) ? Colour::white : Colour::black;
   }
 
-  Color RenderThemeAdwaita::PlatformInactiveListBoxSelectionForegroundColor(
+  Colour RenderThemeAdwaita::PlatformInactiveListBoxSelectionForegroundColor(
     style::ColorOptions options) const noexcept
   {
     return PlatformActiveListBoxSelectionForegroundColor(options);
   }
 
-  Color RenderThemeAdwaita::PlatformFocusRingColor(style::ColorOptions) const noexcept
+  Colour RenderThemeAdwaita::PlatformFocusRingColor(style::ColorOptions) const noexcept
   {
     return SystemFocusRingColor();
   }
@@ -174,7 +174,7 @@ namespace krys::web
     return css::ThemeAdwaitaUserAgentStyleSheet;
   }
 
-  Color RenderThemeAdwaita::SystemColor(ValueId cssValueID, style::ColorOptions options) const noexcept
+  Colour RenderThemeAdwaita::SystemColor(ValueId cssValueID, style::ColorOptions options) const noexcept
   {
     const bool useDarkAppearance = options.contains(style::ColorOption::UseDarkAppearance);
 
@@ -184,45 +184,45 @@ namespace krys::web
       case ValueId::Buttontext:
         if (useDarkAppearance)
         {
-          return {ButtonTextColorDark, ColorFlag::Semantic};
+          return {ButtonTextColorDark, ColourFlag::Semantic};
         }
-        return {ButtonTextColorLight, ColorFlag::Semantic};
+        return {ButtonTextColorLight, ColourFlag::Semantic};
 
       case ValueId::Graytext:
         if (useDarkAppearance)
         {
-          return {ButtonTextDisabledColorDark, ColorFlag::Semantic};
+          return {ButtonTextDisabledColorDark, ColourFlag::Semantic};
         }
-        return {ButtonTextDisabledColorLight, ColorFlag::Semantic};
+        return {ButtonTextDisabledColorLight, ColourFlag::Semantic};
 
       case ValueId::Canvas:
         if (useDarkAppearance)
         {
-          return {SRGBA<uint8> {30, 30, 30}, ColorFlag::Semantic};
+          return {SRGBA<uint8> {30, 30, 30}, ColourFlag::Semantic};
         }
-        return {Color::white, ColorFlag::Semantic};
+        return {Colour::white, ColourFlag::Semantic};
 
       case ValueId::Field:
         if (useDarkAppearance)
         {
-          return {TextFieldBackgroundColorDark, ColorFlag::Semantic};
+          return {TextFieldBackgroundColorDark, ColourFlag::Semantic};
         }
-        return {TextFieldBackgroundColorLight, ColorFlag::Semantic};
+        return {TextFieldBackgroundColorLight, ColourFlag::Semantic};
 
       case ValueId::Canvastext:
       case ValueId::Fieldtext:
       case ValueId::Text:
         if (useDarkAppearance)
         {
-          return {Color::white, ColorFlag::Semantic};
+          return {Colour::white, ColourFlag::Semantic};
         }
-        return {Color::black, ColorFlag::Semantic};
+        return {Colour::black, ColourFlag::Semantic};
 
       case ValueId::Highlight:
         // Hardcoded to avoid exposing a user appearance preference to the web for fingerprinting.
-        return {SRGBA<uint8> {52, 132, 228}, ColorFlag::Semantic};
+        return {SRGBA<uint8> {52, 132, 228}, ColourFlag::Semantic};
 
-      case ValueId::Highlighttext: return {Color::white, ColorFlag::Semantic};
+      case ValueId::Highlighttext: return {Colour::white, ColourFlag::Semantic};
 
       default:                     return RenderTheme::SystemColor(cssValueID, options);
     }
@@ -440,7 +440,7 @@ namespace krys::web
     return RenderTheme::ControlBorder(appearance, font, zoomedBox, zoomFactor, element);
   }
 
-  void RenderThemeAdwaita::SetAccentColor(const Color &color) noexcept
+  void RenderThemeAdwaita::SetAccentColor(const Colour &color) noexcept
   {
     if (SystemAccentColor() == color)
     {

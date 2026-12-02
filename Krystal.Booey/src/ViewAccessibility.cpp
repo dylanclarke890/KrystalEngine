@@ -154,9 +154,9 @@ namespace krys::boo
     }
 
     /// @brief @p color as 0xAARRGGBB.
-    KRYS_NODISCARD uint32 ToARGB(const web::Color &color) noexcept
+    KRYS_NODISCARD uint32 ToARGB(const Colour &color) noexcept
     {
-      auto [r, g, b, a] = color.ToColorTypeLossy<SRGBA<uint8>>().Resolved();
+      auto [r, g, b, a] = color.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
       return (static_cast<uint32>(a) << 24) | (static_cast<uint32>(r) << 16) | (static_cast<uint32>(g) << 8)
              | b;
     }

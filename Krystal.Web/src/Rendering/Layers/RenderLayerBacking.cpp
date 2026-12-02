@@ -736,7 +736,7 @@ namespace krys::web
       return;
     }
 
-    FloatRoundedRect backdropFiltersRect;
+    RoundedRect backdropFiltersRect;
     if (renderBox->Style().HasBorderRadius() && !renderBox->HasClip())
     {
       auto borderShape = BorderShape::ShapeForBorderRect(renderBox->Style(), renderBox->BorderBoxRect());
@@ -752,7 +752,7 @@ namespace krys::web
         boxRect.Intersect(renderBox->ClipRect({}));
       }
       boxRect.Move(ContentOffsetInCompositingLayer());
-      backdropFiltersRect = FloatRoundedRect(SnapRectToDevicePixels(boxRect, DeviceScaleFactor()));
+      backdropFiltersRect = RoundedRect(SnapRectToDevicePixels(boxRect, DeviceScaleFactor()));
     }
 
     _graphicsLayer->SetBackdropFiltersRect(backdropFiltersRect);
@@ -1069,7 +1069,7 @@ namespace krys::web
       // If it's scrollable, it has to be a box.
       auto &renderBox = Downcast<RenderBox>(Renderer());
       auto borderShape = BorderShape::ShapeForBorderRect(renderBox.Style(), renderBox.BorderBoxRect());
-      FloatRoundedRect contentsClippingRect =
+      RoundedRect contentsClippingRect =
         borderShape.DeprecatedPixelSnappedInnerRoundedRect(DeviceScaleFactor());
       needsDescendantsClippingLayer = contentsClippingRect.IsRounded();
     }
@@ -1551,7 +1551,7 @@ namespace krys::web
           return contentsClippingRect;
         }
 
-        return FloatRoundedRect {RectF {{}, SizeF(snappedClippingGraphicsLayer.SnappedRect.Size())}};
+        return RoundedRect {RectF {{}, SizeF(snappedClippingGraphicsLayer.SnappedRect.Size())}};
       };
 
       clipLayer->SetContentsClippingRect(computeMasksToBoundsRect());
@@ -2155,7 +2155,7 @@ namespace krys::web
 
       clipRect.SetLocation({});
       roundedClipRect.SetRect(clipRect);
-      entry.ClippingLayer->SetContentsClippingRect(FloatRoundedRect(roundedClipRect));
+      entry.ClippingLayer->SetContentsClippingRect(RoundedRect(roundedClipRect));
       entry.ClippingLayer->SetContentsRectClipsDescendants(true);
 
       lastClipLayerRect = snappedClippingLayerRect;
@@ -2403,7 +2403,7 @@ namespace krys::web
       {
         RectI barRect = RectI(PointI(), scrollbarRect.Size());
         layer.SetContentsRect(RectF(barRect));
-        layer.SetContentsClippingRect(FloatRoundedRect(RectF(barRect)));
+        layer.SetContentsClippingRect(RoundedRect(RectF(barRect)));
       }
     };
 
@@ -2772,7 +2772,7 @@ namespace krys::web
     }
   }
 
-  Color RenderLayerBacking::RendererBackgroundColor() const noexcept
+  Colour RenderLayerBacking::RendererBackgroundColor() const noexcept
   {
     const RenderElement *backgroundRenderer = nullptr;
     if (Renderer().IsDocumentElementRenderer())
@@ -2794,7 +2794,7 @@ namespace krys::web
     if (_backgroundLayer && !_backgroundLayerPaintsFixedRootBackground
         && !contentsInfo.PaintsBoxDecorations())
     {
-      _graphicsLayer->SetContentsToSolidColor(Color());
+      _graphicsLayer->SetContentsToSolidColor(Colour());
       _backgroundLayer->SetContentsToSolidColor(RendererBackgroundColor());
 
       RectF contentsRect = BackgroundBoxForSimpleContainerPainting();
@@ -2802,24 +2802,24 @@ namespace krys::web
       // overflow areas of the root.
       contentsRect.Inflate(contentsRect.Size());
       _backgroundLayer->SetContentsRect(contentsRect);
-      _backgroundLayer->SetContentsClippingRect(FloatRoundedRect(contentsRect));
+      _backgroundLayer->SetContentsClippingRect(RoundedRect(contentsRect));
       return;
     }
 
     if (!contentsInfo.IsSimpleContainer()
         || (Is<RenderBox>(Renderer()) && !BackgroundPainter::PaintsOwnBackground(*GetRenderBox())))
     {
-      _graphicsLayer->SetContentsToSolidColor(Color());
+      _graphicsLayer->SetContentsToSolidColor(Colour());
       return;
     }
 
-    Color backgroundColor = RendererBackgroundColor();
+    Colour backgroundColor = RendererBackgroundColor();
 
     // An unset (invalid) color will remove the solid color.
     _graphicsLayer->SetContentsToSolidColor(backgroundColor);
     RectF contentsRect = BackgroundBoxForSimpleContainerPainting();
     _graphicsLayer->SetContentsRect(contentsRect);
-    _graphicsLayer->SetContentsClippingRect(FloatRoundedRect(contentsRect));
+    _graphicsLayer->SetContentsClippingRect(RoundedRect(contentsRect));
     didUpdateContentsRect = true;
   }
 
@@ -2852,7 +2852,7 @@ namespace krys::web
     _graphicsLayer->SetContentsTileSize(geometry.TileSize);
     _graphicsLayer->SetContentsTilePhase(geometry.Phase);
     _graphicsLayer->SetContentsRect(RectF(geometry.DestinationRect));
-    _graphicsLayer->SetContentsClippingRect(FloatRoundedRect(RectF(geometry.DestinationRect)));
+    _graphicsLayer->SetContentsClippingRect(RoundedRect(RectF(geometry.DestinationRect)));
     _graphicsLayer->SetContentsToImage(
       backgroundLayer.GetImage().TryStyleImage()->GetCachedImage()->GetImage());
 
@@ -2866,7 +2866,7 @@ namespace krys::web
       return;
     }
 
-    Color backgroundColor;
+    Colour backgroundColor;
     bool viewIsTransparent = Compositor().ViewHasTransparentBackground(&backgroundColor);
 
     if (_backgroundLayerPaintsFixedRootBackground && _backgroundLayer)
@@ -2877,7 +2877,7 @@ namespace krys::web
         _backgroundLayer->SetContentsOpaque(!viewIsTransparent);
       }
 
-      _graphicsLayer->SetBackgroundColor(Color());
+      _graphicsLayer->SetBackgroundColor(Colour());
       _graphicsLayer->SetContentsOpaque(false);
     }
     else if (_isMainFrameRenderViewLayer)

@@ -3,6 +3,9 @@
 target_link_libraries(Krystal.Gfx 
   PUBLIC
     Krystal.Core
+    Krystal.Colour
+    Krystal.Maths
+    Krystal.Paint
     Krystal.Text
 
   PRIVATE
@@ -65,21 +68,13 @@ target_sources(Krystal.Gfx
       include/Krystal.Gfx/Render2D/AffineTransformFloats.hpp
       include/Krystal.Gfx/Render2D/AtlasPages.hpp
       include/Krystal.Gfx/Render2D/CoverageBlur.hpp
-      include/Krystal.Gfx/Render2D/Dashing.hpp
-      include/Krystal.Gfx/Render2D/FilterGraph2D.hpp
       include/Krystal.Gfx/Render2D/FilterRenderer2D.hpp
-      include/Krystal.Gfx/Render2D/Flattening.hpp
-      include/Krystal.Gfx/Render2D/FontFace2D.hpp
       include/Krystal.Gfx/Render2D/GlyphAtlas.hpp
-      include/Krystal.Gfx/Render2D/Gradient2D.hpp
+      include/Krystal.Gfx/Render2D/GradientFlattening.hpp
       include/Krystal.Gfx/Render2D/MaskAtlas.hpp
       include/Krystal.Gfx/Render2D/Paint2D.hpp
-      include/Krystal.Gfx/Render2D/Path2D.hpp
       include/Krystal.Gfx/Render2D/PathRasteriser.hpp
-      include/Krystal.Gfx/Render2D/PathStroker.hpp
       include/Krystal.Gfx/Render2D/Renderer2D.hpp
-      include/Krystal.Gfx/Render2D/RoundedRect2D.hpp
-      include/Krystal.Gfx/Render2D/StrokeStyle.hpp
 
   PRIVATE
     src/CommandBuffer.cpp
@@ -93,13 +88,11 @@ target_sources(Krystal.Gfx
     src/Render2D/AtlasPages.cpp
     src/Render2D/CoverageBlur.cpp
     src/Render2D/FilterRenderer2D.cpp
-    src/Render2D/FontFace2D.cpp
+    src/Render2D/Paint2D.cpp
     src/Render2D/GlyphAtlas.cpp
-    src/Render2D/Gradient2D.cpp
+    src/Render2D/GradientFlattening.cpp
     src/Render2D/MaskAtlas.cpp
-    src/Render2D/Path2D.cpp
     src/Render2D/PathRasteriser.cpp
-    src/Render2D/PathStroker.cpp
     src/Render2D/Renderer2D.cpp
 )
 

@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Graphics/Transforms/PerspectiveTransformOperation.hpp"
 
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
 #include <cmath>
 

@@ -27,8 +27,8 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseEventTypes.hpp"
 #include "Krystal.Web/Input/PointerEvents/PointerEventTypeNames.hpp"
 #include "Krystal.Web/Input/PointerEvents/PointerId.hpp"

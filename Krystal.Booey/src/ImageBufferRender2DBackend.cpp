@@ -2,11 +2,11 @@
 #include "Krystal.Booey/Compositing/TextureMapper.hpp"
 #include "Krystal.Booey/GraphicsContextRender2D.hpp"
 #include "Krystal.Booey/ImageBufferTextures.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Gfx/CommandBuffer.hpp"
 #include "Krystal.Gfx/Device.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
+#include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
@@ -142,7 +142,7 @@ namespace krys::boo
                                        destination);
   }
 
-  gfx::TextureHandle ImageBufferRender2DBackend::Render(gfx::Renderer2D &renderer, FontFaceCache &fonts,
+  gfx::TextureHandle ImageBufferRender2DBackend::Render(gfx::Renderer2D &renderer, text::FontFaceCache &fonts,
                                                         ImageBufferTextures &imageBuffers,
                                                         gfx::CommandBuffer &commands) noexcept
   {
@@ -259,23 +259,6 @@ namespace krys::boo
         items.emplace_back(dl::SetState(state));
       }
       below = &level.State;
-
-      if (level.LineCap)
-      {
-        items.emplace_back(*level.LineCap);
-      }
-      if (level.LineDash)
-      {
-        items.emplace_back(*level.LineDash);
-      }
-      if (level.LineJoin)
-      {
-        items.emplace_back(*level.LineJoin);
-      }
-      if (level.MiterLimit)
-      {
-        items.emplace_back(*level.MiterLimit);
-      }
     }
     return items;
   }
@@ -353,22 +336,6 @@ namespace krys::boo
           {
             level.Clips.push_back({.Ctm = level.Ctm, .Clip = item});
           }
-          else if constexpr (SameType<T, dl::SetLineCap>)
-          {
-            level.LineCap = value;
-          }
-          else if constexpr (SameType<T, dl::SetLineDash>)
-          {
-            level.LineDash = value;
-          }
-          else if constexpr (SameType<T, dl::SetLineJoin>)
-          {
-            level.LineJoin = value;
-          }
-          else if constexpr (SameType<T, dl::SetMiterLimit>)
-          {
-            level.MiterLimit = value;
-          }
         },
         item);
     }
@@ -410,7 +377,7 @@ namespace krys::boo
     _host = nullptr;
   }
 
-  AcceleratedImageBuffers::AcceleratedImageBuffers(FontFaceCache &fonts) noexcept : _fonts(fonts)
+  AcceleratedImageBuffers::AcceleratedImageBuffers(text::FontFaceCache &fonts) noexcept : _fonts(fonts)
   {
   }
 

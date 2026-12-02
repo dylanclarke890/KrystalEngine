@@ -24,7 +24,7 @@
 #pragma once
 
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathConsumer.hpp"
 
 namespace krys::web

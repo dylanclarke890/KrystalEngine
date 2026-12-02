@@ -25,8 +25,8 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/SVG/SVGPaintOrder.hpp"
@@ -42,9 +42,9 @@ namespace krys::web
   /// @brief The colours and stroke text is painted with.
   struct TextPaintStyle
   {
-    Color FillColor;
-    Color StrokeColor;
-    Color EmphasisMarkColor;
+    Colour FillColor;
+    Colour StrokeColor;
+    Colour EmphasisMarkColor;
     float StrokeWidth {0};
     bool HasExplicitlySetFillColor {false};
     style::SVGPaintOrder PaintOrder {css::keywords::Normal {}};
@@ -54,14 +54,14 @@ namespace krys::web
 
     TextPaintStyle() noexcept = default;
 
-    explicit TextPaintStyle(const Color &color) noexcept;
+    explicit TextPaintStyle(const Colour &color) noexcept;
 
     KRYS_NODISCARD bool operator==(const TextPaintStyle &other) const noexcept;
   };
 
   /// @brief Whether @p textColor reads against @p backgroundColor (a contrast ratio of 4.5:1 or more).
-  KRYS_NODISCARD bool TextColorIsLegibleAgainstBackgroundColor(const Color &textColor,
-                                                               const Color &backgroundColor) noexcept;
+  KRYS_NODISCARD bool TextColorIsLegibleAgainstBackgroundColor(const Colour &textColor,
+                                                               const Colour &backgroundColor) noexcept;
 
   /// @brief How @p renderer's text is painted on a line styled @p lineStyle.
   KRYS_NODISCARD TextPaintStyle ComputeTextPaintStyle(const RenderText &renderer,

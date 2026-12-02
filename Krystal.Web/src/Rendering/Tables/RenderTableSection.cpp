@@ -1443,7 +1443,7 @@ namespace krys::web
         return *border;
       }
     }
-    return CollapsedBorderValue(BorderValue(), Color(), BorderPrecedence::Cell,
+    return CollapsedBorderValue(BorderValue(), Colour(), BorderPrecedence::Cell,
                                 cell.Style().UsedZoomForLength());
   }
 

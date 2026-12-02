@@ -26,17 +26,17 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Graphics/GraphicsStyle.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Paint/LayerFilter.hpp"
 
 namespace krys::web
 {
-  /// @brief One filter primitive applied by the graphics context: the style its transparency layer is
+  /// @brief One filter primitive applied by the graphics context: the filter its transparency layer is
   /// composited with, and where the primitive's result goes.
   struct FilterStyle
   {
-    Maybe<GraphicsStyle> Style;
+    Maybe<LayerFilter> Filter;
     RectF PrimitiveSubregion;
     RectF ImageRect;
   };

@@ -26,7 +26,7 @@
  */
 
 #include "Krystal.Web/Graphics/Adwaita/SliderTrackAdwaita.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -40,7 +40,7 @@ namespace krys::web
   {
   }
 
-  void SliderTrackAdwaita::Draw(GraphicsContext &graphicsContext, const FloatRoundedRect &borderRect,
+  void SliderTrackAdwaita::Draw(GraphicsContext &graphicsContext, const RoundedRect &borderRect,
                                 float /*deviceScaleFactor*/, const ControlStyle &style) noexcept
   {
     auto &sliderTrackPart = OwningSliderTrackPart();
@@ -86,7 +86,7 @@ namespace krys::web
     path.Clear();
 
     RectF rangeRect = fieldRect;
-    FloatRoundedRect::Radii corners;
+    RoundedRect::Radii corners;
     if (isHorizontal)
     {
       float offset = rangeRect.Width() * static_cast<float>(sliderTrackPart.ThumbPosition());
@@ -122,7 +122,7 @@ namespace krys::web
       }
     }
 
-    path.AddRoundedRect(FloatRoundedRect(rangeRect, corners));
+    path.AddRoundedRect(RoundedRect(rangeRect, corners));
     graphicsContext.SetFillRule(WindRule::NonZero);
     graphicsContext.SetFillColor(AccentColor(style));
     graphicsContext.FillPath(path);
@@ -132,8 +132,8 @@ namespace krys::web
     if (style.States.contains(ControlStyle::State::Focused))
     {
       // Sliders support accent-color, so we want to color their focus rings too
-      Color focusRingColor =
-        AccentColor(style).ColorWithAlphaMultipliedBy(static_cast<float>(FocusRingOpacity));
+      Colour focusRingColor =
+        AccentColor(style).ColourWithAlphaMultipliedBy(static_cast<float>(FocusRingOpacity));
       PaintFocus(graphicsContext, fieldRect, SliderTrackFocusOffset, focusRingColor, PaintRounded::Yes);
     }
 

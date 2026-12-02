@@ -57,8 +57,8 @@ namespace krys
     uint32 _width {0u};
     uint32 _height {0u};
     UniquePtr<gfx::Renderer2D> _renderer;
-    UniquePtr<gfx::FontFace2D> _font;
-    UniquePtr<gfx::FontFace2D> _boldFont;
+    UniquePtr<text::FontFace> _font;
+    UniquePtr<text::FontFace> _boldFont;
     /// @brief Krystal.Web's loader, which reads files on the application's workers.
     UniquePtr<boo::FileLoaderStrategy> _fileLoader;
     UniquePtr<boo::View> _pageView;
@@ -156,11 +156,11 @@ namespace krys
         return;
       }
       Ref<text::FreeTypeFace> shared {krys::move(face)};
-      if (auto font = gfx::FontFace2D::Create(shared))
+      if (auto font = text::FontFace::Create(shared))
       {
         _font = krys::move(*font);
       }
-      if (auto font = gfx::FontFace2D::Create(shared, {.SyntheticBold = true}))
+      if (auto font = text::FontFace::Create(shared, {.Synthetic = {.Bold = true}}))
       {
         _boldFont = krys::move(*font);
       }
@@ -871,10 +871,10 @@ namespace krys
       _renderer->Restore();
     }
 
-    KRYS_NODISCARD static gfx::RoundedRect2D Rounded(float x, float y, float width, float height,
-                                                     float radius) noexcept
+    KRYS_NODISCARD static RoundedRect Rounded(float x, float y, float width, float height,
+                                              float radius) noexcept
     {
-      return {{x, y, width, height}, gfx::CornerRadii2D::Uniform(radius)};
+      return RoundedRect({x, y, width, height}, RoundedRect::Radii(radius));
     }
 
     KRYS_NODISCARD static ExtendedSRGBA<float> Hex(uint32 rgb) noexcept
@@ -915,16 +915,18 @@ namespace krys
     {
       using namespace gfx;
       const float width = static_cast<float>(_width);
-      const Gradient2D header {
-        .Shape = LinearGradient2D {{0.f, 0.f}, {width, 0.f}},
+      const Gradient header {
+        .Shape = LinearGradient {{0.f, 0.f}, {width, 0.f}},
         .Stops = {{.Offset = 0.f, .Colour = Hex(0x4F6DF5)}, {.Offset = 1.f, .Colour = Hex(0xB04FF5)}}};
       _renderer->Save();
-      _renderer->SetDropShadow({.Offset = {0.f, 2.f}, .BlurRadius = 10.f, .Colour = Rgb(0x2A2050, 70)});
+      _renderer->SetDropShadow(
+        {.Offset = {0.f, 2.f}, .BlurRadius = {10.f, 10.f}, .Colour = Rgb(0x2A2050, 70)});
       _renderer->FillRect({0.f, 0.f, width, 56.f}, header);
       _renderer->Restore();
       _renderer->FillRoundedRect(Rounded(20.f, 16.f, 24.f, 24.f, 12.f), Rgb(0xFFFFFF));
       _renderer->Save();
-      _renderer->SetDropShadow({.Offset = {0.f, 1.f}, .BlurRadius = 4.f, .Colour = Rgb(0x1A1040, 120)});
+      _renderer->SetDropShadow(
+        {.Offset = {0.f, 1.f}, .BlurRadius = {4.f, 4.f}, .Colour = Rgb(0x1A1040, 120)});
       DrawText(U"Krystal", 56.f, 36.f, 22.f, Rgb(0xFFFFFF), true);
       _renderer->Restore();
       DrawText(U"F5 reloads the page", width - 150.f, 34.f, 13.f, Rgb(0xFFFFFF, 170));

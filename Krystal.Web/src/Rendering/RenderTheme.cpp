@@ -20,6 +20,9 @@
  */
 
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Colour/ColourBlending.hpp"
+#include "Krystal.Colour/ColourLuminance.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Css/Values/Color/ContrastColorResolver.hpp"
@@ -27,9 +30,6 @@
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
-#include "Krystal.Web/Graphics/Color/ColorLuminance.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Graphics/Controls/ButtonPart.hpp"
 #include "Krystal.Web/Graphics/Controls/ColorWellPart.hpp"
 #include "Krystal.Web/Graphics/Controls/InnerSpinButtonPart.hpp"
@@ -925,7 +925,7 @@ namespace krys::web
     }
   }
 
-  Color RenderTheme::ActiveSelectionBackgroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::ActiveSelectionBackgroundColor(style::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.ActiveSelectionBackgroundColor.IsValid())
@@ -936,7 +936,7 @@ namespace krys::web
     return cache.ActiveSelectionBackgroundColor;
   }
 
-  Color RenderTheme::InactiveSelectionBackgroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::InactiveSelectionBackgroundColor(style::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.InactiveSelectionBackgroundColor.IsValid())
@@ -947,12 +947,67 @@ namespace krys::web
     return cache.InactiveSelectionBackgroundColor;
   }
 
-  Color RenderTheme::TransformSelectionBackgroundColor(const Color &color, style::ColorOptions) const noexcept
+  namespace
+  {
+    /// @brief WebKit's whitening of selection backgrounds: an opaque colour becomes the most transparent
+    /// one (60% to 80%) that looks the same over white; other colours are left alone.
+    KRYS_NODISCARD Colour BlendWithWhite(const Colour &color) noexcept
+    {
+      constexpr int32 startAlpha = 153; // 60%
+      constexpr int32 endAlpha = 204;   // 80%;
+      constexpr int32 alphaIncrement = 17;
+
+      auto BlendComponent = [](int32 c, int32 a) -> int32
+      {
+        float alpha = a / 255.0f;
+        int32 whiteBlend = 255 - a;
+        c -= whiteBlend;
+        return static_cast<int32>(c / alpha);
+      };
+
+      // If the color contains alpha already, we leave it alone.
+      if (!color.IsOpaque())
+      {
+        return color;
+      }
+
+      auto [existingR, existingG, existingB, existingAlpha] =
+        color.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
+
+      SRGBA<uint8> result;
+      for (int32 alpha = startAlpha; alpha <= endAlpha; alpha += alphaIncrement)
+      {
+        // We have a solid color.  Convert to an equivalent color that looks the same when blended with white
+        // at the current alpha.  Try using less transparency if the numbers end up being negative.
+        int32 r = BlendComponent(existingR, alpha);
+        int32 g = BlendComponent(existingG, alpha);
+        int32 b = BlendComponent(existingB, alpha);
+
+        result = CreateFromComponentsClamping<SRGBA<uint8>>(r, g, b, alpha);
+
+        if (r >= 0 && g >= 0 && b >= 0)
+        {
+          break;
+        }
+      }
+
+      // FIXME: Why is preserving the semantic bit desired and/or correct here?
+      if (color.IsSemantic())
+      {
+        return {result, ColourFlag::Semantic};
+      }
+
+      return result;
+    }
+  }
+
+  Colour RenderTheme::TransformSelectionBackgroundColor(const Colour &color,
+                                                        style::ColorOptions) const noexcept
   {
     return BlendWithWhite(color);
   }
 
-  Color RenderTheme::ActiveSelectionForegroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::ActiveSelectionForegroundColor(style::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.ActiveSelectionForegroundColor.IsValid() && SupportsSelectionForegroundColors(options))
@@ -962,7 +1017,7 @@ namespace krys::web
     return cache.ActiveSelectionForegroundColor;
   }
 
-  Color RenderTheme::InactiveSelectionForegroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::InactiveSelectionForegroundColor(style::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.InactiveSelectionForegroundColor.IsValid() && SupportsSelectionForegroundColors(options))
@@ -972,7 +1027,7 @@ namespace krys::web
     return cache.InactiveSelectionForegroundColor;
   }
 
-  Color RenderTheme::ActiveListBoxSelectionBackgroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::ActiveListBoxSelectionBackgroundColor(style::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.ActiveListBoxSelectionBackgroundColor.IsValid())
@@ -982,7 +1037,7 @@ namespace krys::web
     return cache.ActiveListBoxSelectionBackgroundColor;
   }
 
-  Color RenderTheme::InactiveListBoxSelectionBackgroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::InactiveListBoxSelectionBackgroundColor(style::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.InactiveListBoxSelectionBackgroundColor.IsValid())
@@ -993,7 +1048,7 @@ namespace krys::web
     return cache.InactiveListBoxSelectionBackgroundColor;
   }
 
-  Color RenderTheme::ActiveListBoxSelectionForegroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::ActiveListBoxSelectionForegroundColor(style::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.ActiveListBoxSelectionForegroundColor.IsValid()
@@ -1004,7 +1059,7 @@ namespace krys::web
     return cache.ActiveListBoxSelectionForegroundColor;
   }
 
-  Color RenderTheme::InactiveListBoxSelectionForegroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::InactiveListBoxSelectionForegroundColor(style::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.InactiveListBoxSelectionForegroundColor.IsValid()
@@ -1016,48 +1071,50 @@ namespace krys::web
     return cache.InactiveListBoxSelectionForegroundColor;
   }
 
-  Color RenderTheme::PlatformActiveSelectionBackgroundColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformActiveSelectionBackgroundColor(style::ColorOptions) const noexcept
   {
     // Use a blue color by default if the platform theme doesn't define anything.
-    return Color::blue;
+    return Colour::blue;
   }
 
-  Color RenderTheme::PlatformActiveSelectionForegroundColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformActiveSelectionForegroundColor(style::ColorOptions) const noexcept
   {
     // Use a white color by default if the platform theme doesn't define anything.
-    return Color::white;
+    return Colour::white;
   }
 
-  Color RenderTheme::PlatformInactiveSelectionBackgroundColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformInactiveSelectionBackgroundColor(style::ColorOptions) const noexcept
   {
     // Use a grey color by default if the platform theme doesn't define anything.
     // This color matches Firefox's inactive color.
     return SRGBA<uint8> {176, 176, 176};
   }
 
-  Color RenderTheme::PlatformInactiveSelectionForegroundColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformInactiveSelectionForegroundColor(style::ColorOptions) const noexcept
   {
     // Use a black color by default.
-    return Color::black;
+    return Colour::black;
   }
 
-  Color RenderTheme::PlatformActiveListBoxSelectionBackgroundColor(style::ColorOptions options) const noexcept
+  Colour
+    RenderTheme::PlatformActiveListBoxSelectionBackgroundColor(style::ColorOptions options) const noexcept
   {
     return PlatformActiveSelectionBackgroundColor(options);
   }
 
-  Color RenderTheme::PlatformActiveListBoxSelectionForegroundColor(style::ColorOptions options) const noexcept
+  Colour
+    RenderTheme::PlatformActiveListBoxSelectionForegroundColor(style::ColorOptions options) const noexcept
   {
     return PlatformActiveSelectionForegroundColor(options);
   }
 
-  Color
+  Colour
     RenderTheme::PlatformInactiveListBoxSelectionBackgroundColor(style::ColorOptions options) const noexcept
   {
     return PlatformInactiveSelectionBackgroundColor(options);
   }
 
-  Color
+  Colour
     RenderTheme::PlatformInactiveListBoxSelectionForegroundColor(style::ColorOptions options) const noexcept
   {
     return PlatformInactiveSelectionForegroundColor(options);
@@ -1538,9 +1595,9 @@ namespace krys::web
         PointF(resizerCornerRect.X().ToFloat(), resizerCornerRect.MaxY().ToFloat() - cornerResizerSize);
     }
 
-    auto dark = Color(SRGBA<uint8> {0, 0, 0, 0x99});
-    auto light = Color(SRGBA<uint8> {255, 255, 255, 0x99});
-    auto pixel = [&](int32 x, int32 y, const Color &color)
+    auto dark = Colour(SRGBA<uint8> {0, 0, 0, 0x99});
+    auto light = Colour(SRGBA<uint8> {255, 255, 255, 0x99});
+    auto pixel = [&](int32 x, int32 y, const Colour &color)
     {
       auto column = flip ? static_cast<int32>(cornerResizerSize) - 1 - x : x;
       context.FillRect(RectF(origin.X() + column, origin.Y() + y, 1, 1), color);
@@ -1573,9 +1630,9 @@ namespace krys::web
     context.Clip(RectF(resizerAbsRect));
     LayoutRect largerCorner = resizerAbsRect;
     largerCorner.SetSize(LayoutSize(largerCorner.Width() + 1_lu, largerCorner.Height() + 1_lu));
-    context.SetStrokeColor(Color(SRGBA<uint8> {217, 217, 217}));
+    context.SetStrokeColor(Colour(SRGBA<uint8> {217, 217, 217}));
     context.SetStrokeThickness(1.0f);
-    context.SetFillColor(Color::transparentBlack);
+    context.SetFillColor(Colour::transparentBlack);
     context.DrawRect(RectF(SnappedRectI(largerCorner)));
   }
 
@@ -1584,13 +1641,13 @@ namespace krys::web
     return inputElement.IsSteppable() && !inputElement.IsRangeControl();
   }
 
-  void RenderTheme::SetColorWellSwatchBackground(web::HTMLElement &swatch, Color color) noexcept
+  void RenderTheme::SetColorWellSwatchBackground(web::HTMLElement &swatch, Colour color) noexcept
   {
     if (!color.IsOpaque())
     {
-      color = BlendSourceOver(Color::white, color);
+      color = BlendSourceOver(Colour::white, color);
     }
-    (void)swatch.SetInlineStyleProperty(css::PropertyId::BackgroundColor, SerialisationForHTML(color));
+    (void)swatch.SetInlineStyleProperty(css::PropertyId::BackgroundColor, SerialisationForHtml(color));
   }
 
   void RenderTheme::AdjustSliderThumbStyle(RenderStyle &style, const web::Element *element) const noexcept
@@ -1622,18 +1679,18 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD Color DefaultLinkColor(bool useDarkAppearance) noexcept
+    KRYS_NODISCARD Colour DefaultLinkColor(bool useDarkAppearance) noexcept
     {
       return useDarkAppearance ? SRGBA<uint8> {158, 158, 255} : SRGBA<uint8> {0, 0, 238};
     }
 
-    KRYS_NODISCARD Color DefaultVisitedLinkColor(bool useDarkAppearance) noexcept
+    KRYS_NODISCARD Colour DefaultVisitedLinkColor(bool useDarkAppearance) noexcept
     {
       return useDarkAppearance ? SRGBA<uint8> {208, 173, 240} : SRGBA<uint8> {85, 26, 139};
     }
   }
 
-  Color RenderTheme::SystemColor(ValueId cssValueId, style::ColorOptions options) const noexcept
+  Colour RenderTheme::SystemColor(ValueId cssValueId, style::ColorOptions options) const noexcept
   {
     auto useDarkAppearance = options.contains(style::ColorOption::UseDarkAppearance);
 
@@ -1644,11 +1701,11 @@ namespace krys::web
     {
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-canvas
       // Background of application content or documents.
-      case ValueId::Canvas:      return Color::white;
+      case ValueId::Canvas:      return Colour::white;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-canvastext
       // Text in application content or documents.
-      case ValueId::Canvastext:  return Color::black;
+      case ValueId::Canvastext:  return Colour::black;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-linktext
       // Text in non-active, non-visited links. For light backgrounds, traditionally blue.
@@ -1662,27 +1719,27 @@ namespace krys::web
       // Text in active links. For light backgrounds, traditionally red.
       case ValueId::Activetext:
       case ValueId::WebkitActivelink: // Non-standard addition.
-        return useDarkAppearance ? SRGBA<uint8> {255, 158, 158} : Color::red;
+        return useDarkAppearance ? SRGBA<uint8> {255, 158, 158} : Colour::red;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-buttonface
       // The face background color for push buttons.
-      case ValueId::Buttonface:          return Color::lightGray;
+      case ValueId::Buttonface:          return Colour::lightGray;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-buttontext
       // Text on push buttons.
-      case ValueId::Buttontext:          return Color::black;
+      case ValueId::Buttontext:          return Colour::black;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-buttonborder
       // The base border color for push buttons.
-      case ValueId::Buttonborder:        return Color::white;
+      case ValueId::Buttonborder:        return Colour::white;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-field
       // Background of input fields.
-      case ValueId::Field:               return Color::white;
+      case ValueId::Field:               return Colour::white;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-fieldtext
       // Text in input fields.
-      case ValueId::Fieldtext:           return Color::black;
+      case ValueId::Fieldtext:           return Colour::black;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-highlight
       // Background of selected text, for example from ::selection.
@@ -1690,27 +1747,27 @@ namespace krys::web
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-highlighttext
       // Text of selected text.
-      case ValueId::Highlighttext:       return Color::black;
+      case ValueId::Highlighttext:       return Colour::black;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-selecteditem
       // Background of selected items, for example a selected checkbox.
-      case ValueId::Selecteditem:        return Color::lightGray;
+      case ValueId::Selecteditem:        return Colour::lightGray;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-selecteditemtext
       // Text of selected items.
-      case ValueId::Selecteditemtext:    return Color::black;
+      case ValueId::Selecteditemtext:    return Colour::black;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-mark
       // Background of text that has been specially marked (such as by the HTML mark element).
-      case ValueId::Mark:                return Color::yellow;
+      case ValueId::Mark:                return Colour::yellow;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-marktext
       // Text that has been specially marked (such as by the HTML mark element).
-      case ValueId::Marktext:            return Color::black;
+      case ValueId::Marktext:            return Colour::black;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-graytext
       // Disabled text. (Often, but not necessarily, gray.)
-      case ValueId::Graytext:            return Color::darkGray;
+      case ValueId::Graytext:            return Colour::darkGray;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-accentcolor
       // Background of accented user interface controls.
@@ -1718,13 +1775,13 @@ namespace krys::web
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-accentcolortext
       // Text of accented user interface controls.
-      case ValueId::Accentcolortext:     return Color::black;
+      case ValueId::Accentcolortext:     return Colour::black;
 
       // Non-standard addition.
-      case ValueId::Activebuttontext:    return Color::black;
+      case ValueId::Activebuttontext:    return Colour::black;
 
       // Non-standard addition.
-      case ValueId::Text:                return Color::black;
+      case ValueId::Text:                return Colour::black;
 
       // Non-standard addition.
       case ValueId::WebkitLink:          return DefaultLinkColor(useDarkAppearance);
@@ -1842,7 +1899,7 @@ namespace krys::web
     // NOLINTEND(bugprone-branch-clone)
   }
 
-  Color RenderTheme::TextSearchHighlightColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::TextSearchHighlightColor(style::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.TextSearchHighlightColor.IsValid())
@@ -1852,12 +1909,12 @@ namespace krys::web
     return cache.TextSearchHighlightColor;
   }
 
-  Color RenderTheme::PlatformTextSearchHighlightColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformTextSearchHighlightColor(style::ColorOptions) const noexcept
   {
-    return Color::yellow;
+    return Colour::yellow;
   }
 
-  Color RenderTheme::AnnotationHighlightBackgroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::AnnotationHighlightBackgroundColor(style::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.AnnotationHighlightBackgroundColor.IsValid())
@@ -1868,12 +1925,12 @@ namespace krys::web
     return cache.AnnotationHighlightBackgroundColor;
   }
 
-  Color RenderTheme::PlatformAnnotationHighlightBackgroundColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformAnnotationHighlightBackgroundColor(style::ColorOptions) const noexcept
   {
-    return Color::yellow;
+    return Colour::yellow;
   }
 
-  Color RenderTheme::AnnotationHighlightForegroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::AnnotationHighlightForegroundColor(style::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.AnnotationHighlightForegroundColor.IsValid())
@@ -1884,7 +1941,7 @@ namespace krys::web
     return cache.AnnotationHighlightForegroundColor;
   }
 
-  Color RenderTheme::DefaultButtonTextColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::DefaultButtonTextColor(style::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.DefaultButtonTextColor.IsValid())
@@ -1894,7 +1951,7 @@ namespace krys::web
     return cache.DefaultButtonTextColor;
   }
 
-  Color RenderTheme::PlatformDefaultButtonTextColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::PlatformDefaultButtonTextColor(style::ColorOptions options) const noexcept
   {
     return SystemColor(ValueId::Activebuttontext, options);
   }
@@ -1902,11 +1959,12 @@ namespace krys::web
   // Value chosen to return dark gray for both white on black and black on white.
   constexpr float DatePlaceholderColorLightnessAdjustmentFactor = 0.66f;
 
-  Color RenderTheme::DatePlaceholderTextColor(const Color &textColor, const Color &backgroundColor) noexcept
+  Colour RenderTheme::DatePlaceholderTextColor(const Colour &textColor,
+                                               const Colour &backgroundColor) noexcept
   {
     // FIXME: Consider using LCHA<float> rather than HSLA<float> for better perceptual results and to avoid
     // clamping to sRGB gamut, which is what HSLA does.
-    auto hsla = textColor.ToColorTypeLossy<HSLA<float>>().Resolved();
+    auto hsla = textColor.ToColourTypeLossy<HSLA<float>>().Resolved();
     if (RelativeLuminance(textColor) < RelativeLuminance(backgroundColor))
     {
       hsla.Lightness += DatePlaceholderColorLightnessAdjustmentFactor * (100.0f - hsla.Lightness);
@@ -1921,7 +1979,7 @@ namespace krys::web
     return ConvertColour<SRGBA<float>>(hsla);
   }
 
-  Color RenderTheme::SpellingMarkerColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::SpellingMarkerColor(style::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.SpellingMarkerColor.IsValid())
@@ -1931,12 +1989,12 @@ namespace krys::web
     return cache.SpellingMarkerColor;
   }
 
-  Color RenderTheme::PlatformSpellingMarkerColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformSpellingMarkerColor(style::ColorOptions) const noexcept
   {
-    return Color::red;
+    return Colour::red;
   }
 
-  Color RenderTheme::DictationAlternativesMarkerColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::DictationAlternativesMarkerColor(style::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.DictationAlternativesMarkerColor.IsValid())
@@ -1946,12 +2004,12 @@ namespace krys::web
     return cache.DictationAlternativesMarkerColor;
   }
 
-  Color RenderTheme::PlatformDictationAlternativesMarkerColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformDictationAlternativesMarkerColor(style::ColorOptions) const noexcept
   {
-    return Color::green;
+    return Colour::green;
   }
 
-  Color RenderTheme::AutocorrectionReplacementMarkerColor(const RenderText &renderer) const noexcept
+  Colour RenderTheme::AutocorrectionReplacementMarkerColor(const RenderText &renderer) const noexcept
   {
     auto options = renderer.StyleColorOptions();
     auto &cache = GetColorCache(options);
@@ -1962,12 +2020,12 @@ namespace krys::web
     return cache.AutocorrectionReplacementMarkerColor;
   }
 
-  Color RenderTheme::PlatformAutocorrectionReplacementMarkerColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformAutocorrectionReplacementMarkerColor(style::ColorOptions) const noexcept
   {
-    return Color::green;
+    return Colour::green;
   }
 
-  Color RenderTheme::GrammarMarkerColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::GrammarMarkerColor(style::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.GrammarMarkerColor.IsValid())
@@ -1977,13 +2035,13 @@ namespace krys::web
     return cache.GrammarMarkerColor;
   }
 
-  Color RenderTheme::PlatformGrammarMarkerColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformGrammarMarkerColor(style::ColorOptions) const noexcept
   {
-    return Color::green;
+    return Colour::green;
   }
 
-  Color RenderTheme::DocumentMarkerLineColor(const RenderText &renderer,
-                                             DocumentMarkerLineStyleMode mode) const noexcept
+  Colour RenderTheme::DocumentMarkerLineColor(const RenderText &renderer,
+                                              DocumentMarkerLineStyleMode mode) const noexcept
   {
     auto options = renderer.StyleColorOptions();
 
@@ -1999,7 +2057,7 @@ namespace krys::web
     }
 
     krys_debug_assert(false);
-    return Color::transparentBlack;
+    return Colour::transparentBlack;
   }
 
   utf8_string RenderTheme::FileListDefaultLabel(bool multipleFilesAllowed) const noexcept
@@ -2037,7 +2095,7 @@ namespace krys::web
     return StringTruncator::CenterTruncate(string, static_cast<float>(width), font);
   }
 
-  Color RenderTheme::FocusRingColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::FocusRingColor(style::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.SystemFocusRingColor.IsValid())

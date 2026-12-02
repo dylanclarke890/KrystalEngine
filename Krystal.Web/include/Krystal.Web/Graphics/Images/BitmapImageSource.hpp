@@ -317,7 +317,7 @@ namespace krys::web
       return _descriptor.Orientation();
     }
 
-    KRYS_NODISCARD Maybe<Color> SinglePixelSolidColor() const noexcept final
+    KRYS_NODISCARD Maybe<Colour> SinglePixelSolidColor() const noexcept final
     {
       return _descriptor.SinglePixelSolidColor();
     }

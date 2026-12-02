@@ -125,7 +125,7 @@ namespace krys::web::style
                          UsedAppearance, static_cast<unsigned>(appearance));
   }
 
-  inline void ComputedStyleProperties::SetBlendMode(web::BlendMode mode) noexcept
+  inline void ComputedStyleProperties::SetBlendMode(krys::BlendMode mode) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, RareData, EffectiveBlendMode, static_cast<unsigned>(mode));
     KRYS_SET(_rareInheritedData, IsInSubtreeWithBlendMode, mode != BlendMode::Normal);

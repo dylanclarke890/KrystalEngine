@@ -66,16 +66,16 @@ namespace krys::web::style::tests
   {
     SECTION("currentcolor resolves to the parent's colour")
     {
-      ParentStyle.SetColor(web::Color {web::Color::blue});
+      ParentStyle.SetColor(Colour {Colour::blue});
       Apply(PropertyId::Color, u8"currentcolor");
-      CHECK(Style.Color() == web::Color {web::Color::blue});
+      CHECK(Style.Color() == Colour {Colour::blue});
       CHECK(Style.DisallowsFastPathInheritance());
     }
 
     SECTION("Author colours are explicitly set")
     {
       Apply(PropertyId::Color, u8"red");
-      CHECK(Style.Color() == web::Color {web::Color::red});
+      CHECK(Style.Color() == Colour {Colour::red});
       // Without a current property, the origin isn't the author's.
       CHECK_FALSE(Style.HasExplicitlySetColor());
 
@@ -86,9 +86,9 @@ namespace krys::web::style::tests
 
     SECTION("Inherited")
     {
-      ParentStyle.SetColor(web::Color {web::Color::blue});
+      ParentStyle.SetColor(Colour {Colour::blue});
       ApplyInherit(PropertyId::Color);
-      CHECK(Style.Color() == web::Color {web::Color::blue});
+      CHECK(Style.Color() == Colour {Colour::blue});
     }
 
     SECTION("caret-color: auto")

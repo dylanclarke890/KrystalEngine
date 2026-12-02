@@ -26,7 +26,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Colour/AlphaPremultiplication.hpp"
+#include "Krystal.Colour/AlphaPremultiplication.hpp"
+#include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -35,7 +36,6 @@
 #include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Primitives/Position.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
-#include "Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp"
 
 namespace krys::web::css
 {

@@ -11,15 +11,15 @@ namespace krys::web::tests
 
   namespace
   {
-    const web::Color Red {SRGBA<uint8> {255, 0, 0}};
-    const web::Color Blue {SRGBA<uint8> {0, 0, 255}};
+    const Colour Red {SRGBA<uint8> {255, 0, 0}};
+    const Colour Blue {SRGBA<uint8> {0, 0, 255}};
   }
 
   TEST_CASE("RenderStyle: initial values", "[Rendering][Style][RenderStyle]")
   {
     auto style = RenderStyle::Create();
     CHECK(style.Display() == DisplayType::Inline);
-    CHECK(style.Color() == web::Color {web::Color::black});
+    CHECK(style.Color() == Colour {Colour::black});
     CHECK(style.Opacity() == ComputedStyle::InitialOpacity());
     CHECK(style.Width() == ComputedStyle::InitialWidth());
     CHECK(style.MarginLeft() == ComputedStyle::InitialMarginLeft());
@@ -44,7 +44,7 @@ namespace krys::web::tests
     CHECK(style.Display() == DisplayType::Block);
     CHECK(style.OriginalDisplay() == DisplayType::Block);
 
-    style.SetColor(web::Color {Red});
+    style.SetColor(Colour {Red});
     style.SetHasExplicitlySetColor(true);
     CHECK(style.Color() == Red);
     CHECK(style.HasExplicitlySetColor());
@@ -60,10 +60,10 @@ namespace krys::web::tests
 
     // Border edges are stored together per edge.
     style.SetBorderTopStyle(BorderStyle::Solid);
-    style.SetBorderTopColor(style::Color {web::Color {Blue}});
+    style.SetBorderTopColor(style::Color {Colour {Blue}});
     CHECK(static_cast<BorderStyle>(style.BorderTopStyle()) == BorderStyle::Solid);
-    CHECK(style.BorderTopColor() == style::Color {web::Color {Blue}});
-    CHECK(style.BorderTop().Color == style::Color {web::Color {Blue}});
+    CHECK(style.BorderTopColor() == style::Color {Colour {Blue}});
+    CHECK(style.BorderTop().Color == style::Color {Colour {Blue}});
     CHECK(style.HasBorder());
 
     // Flags that aren't properties.
@@ -119,7 +119,7 @@ namespace krys::web::tests
   TEST_CASE("RenderStyle: inheritance", "[Rendering][Style][RenderStyle]")
   {
     auto parent = RenderStyle::Create();
-    parent.SetColor(web::Color {Red});
+    parent.SetColor(Colour {Red});
     parent.SetWidth(style::PreferredSize {10_css_px});
     parent.SetDirection(text::TextDirection::RTL);
 
@@ -134,7 +134,7 @@ namespace krys::web::tests
     auto copy = RenderStyle::Create();
     copy.CopyNonInheritedFrom(parent);
     CHECK(copy.Width() == style::PreferredSize {10_css_px});
-    CHECK(copy.Color() == web::Color {web::Color::black});
+    CHECK(copy.Color() == Colour {Colour::black});
     CHECK(copy.NonInheritedEqual(parent));
 
     auto anonymous = RenderStyle::CreateAnonymousStyleWithDisplay(parent, DisplayType::Block);
@@ -156,7 +156,7 @@ namespace krys::web::tests
 
     auto before = RenderStyle::CreatePtr();
     before->SetPseudoElementIdentifier(style::PseudoElementIdentifier {PseudoElementType::Before});
-    before->SetColor(web::Color {Blue});
+    before->SetColor(Colour {Blue});
     auto *cached = style.AddCachedPseudoStyle(krys::move(before));
     REQUIRE(cached);
     CHECK(style.HasCachedPseudoStyles());
@@ -180,7 +180,7 @@ namespace krys::web::tests
   TEST_CASE("RenderStyle: colours", "[Rendering][Style][RenderStyle]")
   {
     auto style = RenderStyle::Create();
-    style.SetColor(web::Color {Red});
+    style.SetColor(Colour {Red});
 
     // `currentcolor` resolves to `color`.
     CHECK(style.ColorResolvingCurrentColor(css::PropertyId::BorderTopColor) == Red);
@@ -191,7 +191,7 @@ namespace krys::web::tests
     CHECK(style.UsedStrokeColor() == Red);
     CHECK(style.UsedStrokeWidth(SizeI {100, 100}) == 0);
 
-    style.SetBorderTopColor(style::Color {web::Color {Blue}});
+    style.SetBorderTopColor(style::Color {Colour {Blue}});
     CHECK(style.ColorResolvingCurrentColor(css::PropertyId::BorderTopColor) == Blue);
     // Logical properties resolve through the writing mode.
     CHECK(style.ColorResolvingCurrentColor(css::PropertyId::BorderBlockStartColor) == Blue);

@@ -24,14 +24,14 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Color/Color.hpp"
+#include "Krystal.Colour/Colour.hpp"
 
 namespace krys::web::css
 {
   struct ContrastColorResolver
   {
-    web::Color Color {};
+    Colour Color {};
   };
 
-  KRYS_NODISCARD web::Color Resolve(const ContrastColorResolver &resolver) noexcept;
+  KRYS_NODISCARD Colour Resolve(const ContrastColorResolver &resolver) noexcept;
 }

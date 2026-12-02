@@ -19,7 +19,7 @@ namespace krys::web::style::tests
 
     SECTION("Values")
     {
-      CHECK(ComputedStyle::InitialColor() == web::Color {web::Color::black});
+      CHECK(ComputedStyle::InitialColor() == Colour {Colour::black});
       CHECK(ComputedStyle::InitialOpacity() == Opacity {1});
       CHECK(ComputedStyle::InitialWidth() == PreferredSize {css::keywords::Auto {}});
       CHECK(ComputedStyle::InitialBorderTopWidth() == LineWidth {LineWidth::Length {3.0f}});

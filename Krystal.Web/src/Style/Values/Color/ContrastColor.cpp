@@ -47,7 +47,7 @@ namespace krys::web::style
 
   // MARK: - Resolve
 
-  web::Color ResolveColor(const ContrastColor &contrastColor, const web::Color &currentColor) noexcept
+  Colour ResolveColor(const ContrastColor &contrastColor, const Colour &currentColor) noexcept
   {
     return css::Resolve(css::ContrastColorResolver {contrastColor.Color.ResolveColor(currentColor)});
   }

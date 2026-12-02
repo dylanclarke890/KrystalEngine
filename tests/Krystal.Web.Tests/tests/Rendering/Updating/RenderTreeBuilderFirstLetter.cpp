@@ -15,8 +15,8 @@ namespace krys::web::tests
 
   namespace
   {
-    const Color LetterRed {Color::red};
-    const Color LetterBlue {Color::blue};
+    const Colour LetterRed {Colour::red};
+    const Colour LetterBlue {Colour::blue};
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTreeBuilder::FirstLetter: first-letter renderers",

@@ -1,9 +1,10 @@
 ﻿#include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Core/Colour/ColourTextStream.hpp"
-#include "Krystal.Core/Geometry/Segment.hpp"
+#include "Krystal.Colour/ColourTextStream.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Maths/Geometry/Segment.hpp"
+#include "Krystal.Paint/PaintTextStream.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
@@ -42,7 +43,7 @@ namespace krys::web::tests
 
     SECTION("Setting a property to its value isn't a change")
     {
-      state.SetFillColor(Color::black);
+      state.SetFillColor(Colour::black);
       state.SetAlpha(1);
       CHECK(state.Changes().empty());
       state.SetAlpha(0.5f);
@@ -111,16 +112,16 @@ namespace krys::web::tests
     SECTION("A solid line is a rect, its top rounded down to the next device pixel")
     {
       auto result = context.ComputeRectsAndStrokeColorForLinesForText({0, 10.3f}, 1, segment, false, false,
-                                                                      StrokeStyle::SolidStroke);
+                                                                      LineStyle::Solid);
       REQUIRE(result.Rects.size() == 1u);
       CHECK(result.Rects[0] == RectF(0, 11, 10, 1));
-      CHECK(result.StrokeColor == Color::black);
+      CHECK(result.StrokeColor == Colour::black);
     }
 
     SECTION("A dashed line has dashes twice its thickness")
     {
       auto result = context.ComputeRectsAndStrokeColorForLinesForText({0, 10}, 1, segment, false, false,
-                                                                      StrokeStyle::DashedStroke);
+                                                                      LineStyle::Dashed);
       REQUIRE(result.Rects.size() == 3u);
       CHECK(result.Rects[0] == RectF(0, 10, 2, 1));
       CHECK(result.Rects[1] == RectF(4, 10, 2, 1));
@@ -129,8 +130,8 @@ namespace krys::web::tests
 
     SECTION("A double line has a second line a line's height below")
     {
-      auto result = context.ComputeRectsAndStrokeColorForLinesForText({0, 10}, 2, segment, false, true,
-                                                                      StrokeStyle::SolidStroke);
+      auto result =
+        context.ComputeRectsAndStrokeColorForLinesForText({0, 10}, 2, segment, false, true, LineStyle::Solid);
       REQUIRE(result.Rects.size() == 2u);
       CHECK(result.Rects[1] == RectF(0, 14, 10, 2));
     }
@@ -139,7 +140,7 @@ namespace krys::web::tests
     {
       context.Scale(0.5f);
       auto result = context.ComputeRectsAndStrokeColorForLinesForText({0, 10}, 1, segment, false, false,
-                                                                      StrokeStyle::SolidStroke);
+                                                                      LineStyle::Solid);
       CHECK(result.StrokeColor.AlphaAsFloat() == Catch::Approx(0.5f).margin(0.01f));
     }
   }
@@ -174,7 +175,7 @@ namespace krys::web::tests
     CHECK(context.PaintingDisabled());
     CHECK(!context.PerformingPaintInvalidation());
     context.Translate(10, 10);
-    context.FillRect({0, 0, 10, 10}, Color::red);
+    context.FillRect({0, 0, 10, 10}, Colour::red);
     CHECK(context.GetCTM().IsIdentity());
     CHECK(context.ClipBounds().IsEmpty());
 
@@ -199,8 +200,8 @@ namespace krys::web::tests
     CHECK(ToText(CompositeOperator::DestinationOut) == u8"destination-out");
     CHECK(ToText(BlendMode::ColorDodge) == u8"color-dodge");
     CHECK(ToText(LineCap::Square) == u8"SQUARE");
-    CHECK(ToText(StrokeStyle::DashedStroke) == u8"dashed-stroke");
-    CHECK(ToText(Color(Color::red)) == u8"#FF0000");
+    CHECK(ToText(LineStyle::Dashed) == u8"dashed");
+    CHECK(ToText(Colour(Colour::red)) == u8"#FF0000");
     CHECK(ToText(GraphicsContextState::Change::DropShadow) == u8"drop-shadow");
   }
 

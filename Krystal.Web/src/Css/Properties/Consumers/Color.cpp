@@ -24,6 +24,9 @@
  */
 
 #include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
+#include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourInterpolationMethod.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web/Css/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Parser/InputStream.hpp"
@@ -65,8 +68,6 @@
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
-#include "Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include <string>
 
@@ -1164,7 +1165,7 @@ namespace krys::web::css::parse_property
       }
       if (auto hex = color->Hex())
       {
-        return state.Pool.CreateColorValue(web::Color {hex->Value});
+        return state.Pool.CreateColorValue(Colour {hex->Value});
       }
       if (auto resolved = color->Resolved())
       {
@@ -1179,9 +1180,9 @@ namespace krys::web::css::parse_property
 
   // MARK: - Raw consuming entry points
 
-  web::Color ConsumeColorRaw(TokenRange &tokens, PropertyParserState &propertyParserState,
-                             const ColorParsingOptions &options,
-                             PlatformColorResolutionState &eagerResolutionState) noexcept
+  Colour ConsumeColorRaw(TokenRange &tokens, PropertyParserState &propertyParserState,
+                         const ColorParsingOptions &options,
+                         PlatformColorResolutionState &eagerResolutionState) noexcept
   {
     ColorParserState state {propertyParserState, options};
 
@@ -1194,9 +1195,9 @@ namespace krys::web::css::parse_property
 
   // MARK: - Raw parsing entry points
 
-  web::Color ParseColorRawGeneral(CSSOMStringView string, const ParserContext &context,
-                                  const ColorParsingOptions &options,
-                                  PlatformColorResolutionState &eagerResolutionState) noexcept
+  Colour ParseColorRawGeneral(CSSOMStringView string, const ParserContext &context,
+                              const ColorParsingOptions &options,
+                              PlatformColorResolutionState &eagerResolutionState) noexcept
   {
     InputStream input {string};
     Tokenizer tokenizer {input};
@@ -1220,8 +1221,8 @@ namespace krys::web::css::parse_property
     return CreateColor(*result, eagerResolutionState);
   }
 
-  web::Color DeprecatedParseColorRawWithoutContext(CSSOMStringView string,
-                                                   const ColorParsingOptions &options) noexcept
+  Colour DeprecatedParseColorRawWithoutContext(CSSOMStringView string,
+                                               const ColorParsingOptions &options) noexcept
   {
     const auto &context = StrictParserContext();
     if (auto color = ParserFastPaths::ParseSimpleColor(string, context))

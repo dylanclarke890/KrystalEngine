@@ -10,8 +10,8 @@ namespace krys::web::tests
 {
   namespace
   {
-    constexpr auto Red = web::Color::red;
-    constexpr auto Blue = web::Color::blue;
+    constexpr auto Red = Colour::red;
+    constexpr auto Blue = Colour::blue;
 
     /// @brief A page showing paragraphs coloured `light-dark(red, blue)`, one for each `color-scheme`.
     struct ColorSchemeFixture : LoadFixture
@@ -41,7 +41,7 @@ namespace krys::web::tests
         Document().UpdateStyleIfNeeded();
         auto *style = ById(id).GetRenderStyle();
         REQUIRE(style);
-        return style->Color().ToColorTypeLossy<SRGBA<uint8>>();
+        return style->Color().ToColourTypeLossy<SRGBA<uint8>>();
       }
 
       void SetHostDark(bool dark) noexcept

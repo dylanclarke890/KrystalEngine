@@ -1,10 +1,10 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Input/PointerEvents/PointerCharacteristics.hpp"
 #include "Krystal.Web/Input/PointerLock/PointerLockController.hpp"
@@ -16,13 +16,17 @@
 #include "Krystal.Web/Platform/GraphicsClient.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 
+namespace krys
+{
+  class Colour;
+}
+
 namespace krys::web
 {
   enum class AXDetachmentType : uint8;
   enum class AXNotification : uint8;
   class AXObject;
   enum class AXTextChange : uint8;
-  class Color;
   class ColorChooserClient;
   class DataListSuggestionsClient;
   class DateTimeChooserClient;
@@ -36,9 +40,9 @@ namespace krys::web
   /// @brief What a page asks of its host: repainting and rendering updates, the pickers and popups its
   /// controls open, accessibility notifications, the screen and pointing devices media features describe,
   /// pointer lock, and its graphics layers and buffers. Every member has a default for a host without it.
-  // FIXME: The rest of the Krystal.Web client: tooltips, cursors, scrolling the host's view, search popups and the
-  // other compositing hooks (layer flushes, compositing triggers, display refresh monitors), once there are
-  // any.
+  // FIXME: The rest of the Krystal.Web client: tooltips, cursors, scrolling the host's view, search popups
+  // and the other compositing hooks (layer flushes, compositing triggers, display refresh monitors), once
+  // there are any.
   class WebClient : public GraphicsClient
   {
     KRYS_NON_COPY_MOVABLE(WebClient);
@@ -118,8 +122,7 @@ namespace krys::web
     /// the buffer gets one of the page's (a display list).
     KRYS_NODISCARD RefPtr<ImageBuffer>
       CreateImageBuffer(const SizeF &size, RenderingMode mode, RenderingPurpose purpose,
-                        float resolutionScale,
-                        const DestinationColorSpace &colorSpace) const noexcept override
+                        float resolutionScale, DestinationColourSpace colorSpace) const noexcept override
     {
       (void)size;
       (void)mode;
@@ -159,7 +162,7 @@ namespace krys::web
     /// @brief Makes and shows the picker a colour input chooses its colour in, with @p initialColor chosen; a
     /// host that doesn't override this has no colour pickers.
     KRYS_NODISCARD virtual RefPtr<ColorChooser> CreateColorChooser(ColorChooserClient &client,
-                                                                   const Color &initialColor) noexcept
+                                                                   const Colour &initialColor) noexcept
     {
       (void)client;
       (void)initialColor;

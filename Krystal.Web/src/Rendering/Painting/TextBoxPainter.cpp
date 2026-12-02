@@ -398,7 +398,7 @@ namespace krys::web
   }
 
   void TextBoxPainter::PaintBackgroundFillForRange(uint32 startOffset, uint32 endOffset,
-                                                   const Color &color) noexcept
+                                                   const Colour &color) noexcept
   {
     if (startOffset >= endOffset)
     {

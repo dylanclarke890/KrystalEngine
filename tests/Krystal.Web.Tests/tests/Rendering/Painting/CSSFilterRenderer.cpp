@@ -18,12 +18,12 @@ namespace krys::web::tests
   {
     using Catch::Approx;
 
-    /// @brief The style @p filterStyle draws with, which must be a `T`.
-    template <typename T>
-    KRYS_NODISCARD const T &StyleOf(const FilterStyle &filterStyle) noexcept
+    /// @brief The layer filter @p filterStyle draws with, which must be a @p kind.
+    KRYS_NODISCARD const LayerFilter &FilterOf(const FilterStyle &filterStyle,
+                                               LayerFilter::Kind kind) noexcept
     {
-      krys_assert(filterStyle.Style && HoldsAlternative<T>(*filterStyle.Style));
-      return std::get<T>(*filterStyle.Style);
+      krys_assert(filterStyle.Filter && filterStyle.Filter->Type == kind);
+      return *filterStyle.Filter;
     }
 
     /// @brief A document with a 40x30 box `#box` styled with @p filter, laid out.
@@ -98,7 +98,7 @@ namespace krys::web::tests
           == EnumSet<FilterRenderingMode> {FilterRenderingMode::GraphicsContext});
   }
 
-  TEST_CASE("CSSFilterRenderer: draws with a style per function, the last outermost",
+  TEST_CASE("CSSFilterRenderer: draws with a layer filter per function, the last outermost",
             "[Rendering][CSSFilterRenderer]")
   {
     SECTION("a chain")
@@ -107,18 +107,18 @@ namespace krys::web::tests
       auto styles = fixture.Styles();
       REQUIRE(styles.size() == 3u);
 
-      REQUIRE((styles[0].Style && HoldsAlternative<GraphicsDropShadow>(*styles[0].Style)));
-      const auto &shadow = StyleOf<GraphicsDropShadow>(styles[0]);
+      REQUIRE((styles[0].Filter && styles[0].Filter->Type == LayerFilter::Kind::DropShadow));
+      const auto &shadow = FilterOf(styles[0], LayerFilter::Kind::DropShadow).Shadow;
       CHECK(shadow.Offset == SizeF {4, 5});
       // Shadows' blur radii are twice the standard deviation.
-      CHECK(shadow.Radius == 4.f);
-      CHECK(shadow.Color == Color {SRGBA<uint8> {0, 0, 255}});
+      CHECK(shadow.BlurRadius == SizeF {4, 4});
+      CHECK(shadow.Colour == SRGBA<uint8> {0, 0, 255});
 
-      REQUIRE((styles[1].Style && HoldsAlternative<GraphicsGaussianBlur>(*styles[1].Style)));
-      CHECK(StyleOf<GraphicsGaussianBlur>(styles[1]).Radius == SizeF {6, 6});
+      REQUIRE((styles[1].Filter && styles[1].Filter->Type == LayerFilter::Kind::Blur));
+      CHECK(FilterOf(styles[1], LayerFilter::Kind::Blur).BlurRadius == SizeF {6, 6});
 
-      REQUIRE((styles[2].Style && HoldsAlternative<GraphicsColorMatrix>(*styles[2].Style)));
-      const auto &values = StyleOf<GraphicsColorMatrix>(styles[2]).Values;
+      REQUIRE((styles[2].Filter && styles[2].Filter->Type == LayerFilter::Kind::ColourMatrix));
+      const auto &values = FilterOf(styles[2], LayerFilter::Kind::ColourMatrix).Matrix;
       // saturate(0) is the luminance in every channel.
       CHECK(values[0] == Approx(0.213f));
       CHECK(values[1] == Approx(0.715f));
@@ -133,18 +133,18 @@ namespace krys::web::tests
       REQUIRE(styles.size() == 4u);
       for (const auto &style : styles)
       {
-        CHECK((style.Style && HoldsAlternative<GraphicsColorMatrix>(*style.Style)));
+        CHECK((style.Filter && style.Filter->Type == LayerFilter::Kind::ColourMatrix));
       }
       // opacity(0.25), outermost, scales alpha.
-      CHECK(StyleOf<GraphicsColorMatrix>(styles[0]).Values[18] == Approx(0.25f));
+      CHECK(FilterOf(styles[0], LayerFilter::Kind::ColourMatrix).Matrix[18] == Approx(0.25f));
       // invert(1): 1 - c.
-      CHECK(StyleOf<GraphicsColorMatrix>(styles[1]).Values[0] == Approx(-1.f));
-      CHECK(StyleOf<GraphicsColorMatrix>(styles[1]).Values[4] == Approx(1.f));
+      CHECK(FilterOf(styles[1], LayerFilter::Kind::ColourMatrix).Matrix[0] == Approx(-1.f));
+      CHECK(FilterOf(styles[1], LayerFilter::Kind::ColourMatrix).Matrix[4] == Approx(1.f));
       // contrast(0.5): 0.5c + 0.25.
-      CHECK(StyleOf<GraphicsColorMatrix>(styles[2]).Values[0] == Approx(0.5f));
-      CHECK(StyleOf<GraphicsColorMatrix>(styles[2]).Values[4] == Approx(0.25f));
+      CHECK(FilterOf(styles[2], LayerFilter::Kind::ColourMatrix).Matrix[0] == Approx(0.5f));
+      CHECK(FilterOf(styles[2], LayerFilter::Kind::ColourMatrix).Matrix[4] == Approx(0.25f));
       // brightness(2): 2c.
-      CHECK(StyleOf<GraphicsColorMatrix>(styles[3]).Values[0] == Approx(2.f));
+      CHECK(FilterOf(styles[3], LayerFilter::Kind::ColourMatrix).Matrix[0] == Approx(2.f));
     }
 
     SECTION("identity functions in a chain still build their effects")
@@ -152,7 +152,7 @@ namespace krys::web::tests
       FilterFixture fixture(u8"blur(0) saturate(1) grayscale(1)");
       auto styles = fixture.Styles();
       REQUIRE(styles.size() == 3u);
-      CHECK(StyleOf<GraphicsGaussianBlur>(styles[2]).Radius == SizeF {});
+      CHECK(FilterOf(styles[2], LayerFilter::Kind::Blur).BlurRadius == SizeF {});
     }
   }
 
@@ -197,7 +197,7 @@ namespace krys::web::tests
   TEST_CASE("RenderLayer: paints its contents through its filter", "[Rendering][RenderLayer][Filters]")
   {
     // A transparency layer per function, the last outermost, each clipped to what it paints (the box grown by
-    // the blur's reach) and composited with its function's style.
+    // the blur's reach) and composited with its function's layer filter.
     FilterFixture fixture(u8"blur(2px) sepia(1)");
     CHECK(fixture.Painted()
           == Canvas()
@@ -209,22 +209,27 @@ namespace krys::web::tests
 (clip
   (rect at (-6,-6) size 52x42))
 (set-state
-  (change-flags [style])
-  (style)"
+  (change-flags [layer-filter])
+  (layer-filter)"
                  u8" "
                  u8R"(
-    (values [0.39, 0.77, 0.19, 0.00, 0.00, 0.35, 0.69, 0.17, 0.00, 0.00, 0.27, 0.53, 0.13, 0.00, 0.00, 0.00, 0.00, 0.00, 1.00, 0.00])))
+    (type colour-matrix)
+    (values [0.39, 0.77, 0.19, 0.00, 0.00, 0.35, 0.69, 0.17, 0.00, 0.00, 0.27, 0.53, 0.13, 0.00, 0.00, 0.00, 0.00, 0.00, 1.00, 0.00])
+    (on-premultiplied 0)
+    (colour-space srgb)))
 (begin-transparency-layer
   (opacity 1.00))
 (save)
 (clip
   (rect at (-6,-6) size 52x42))
 (set-state
-  (change-flags [style])
-  (style)"
+  (change-flags [layer-filter])
+  (layer-filter)"
                  u8" "
                  u8R"(
-    (radius width=4 height=4)))
+    (type blur)
+    (blur-radius width=4 height=4)
+    (edge-mode none)))
 (begin-transparency-layer
   (opacity 1.00))
 (fill-composited-rect

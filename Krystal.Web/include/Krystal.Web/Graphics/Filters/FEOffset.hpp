@@ -23,8 +23,8 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 
@@ -39,8 +39,7 @@ namespace krys::web
 
   public:
     KRYS_NODISCARD static Ref<FEOffset>
-      Create(float dx, float dy,
-             const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+      Create(float dx, float dy, DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     KRYS_NODISCARD bool operator==(const FEOffset &other) const noexcept;
 
@@ -61,7 +60,11 @@ namespace krys::web
     KRYS_NODISCARD static IntOutsets CalculateOutsets(const SizeF &offset) noexcept;
 
   private:
-    FEOffset(float dx, float dy, const DestinationColorSpace &colorSpace) noexcept;
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
+    FEOffset(float dx, float dy, DestinationColourSpace colorSpace) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override
     {

@@ -28,11 +28,11 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
@@ -52,9 +52,13 @@ namespace krys::web::dom
   class Range;
 }
 
+namespace krys
+{
+  class Colour;
+}
+
 namespace krys::web
 {
-  class Color;
   class Document;
   class EditingStyle;
   class Element;
@@ -148,7 +152,8 @@ namespace krys::web
     CaretVisibility _caretVisibility;
 
   public:
-    KRYS_NODISCARD static Color ComputeCaretColor(const RenderStyle &elementStyle, const Node *node) noexcept;
+    KRYS_NODISCARD static Colour ComputeCaretColor(const RenderStyle &elementStyle,
+                                                   const Node *node) noexcept;
 
   protected:
     explicit CaretBase(CaretVisibility visibility = CaretVisibility::Hidden) noexcept;

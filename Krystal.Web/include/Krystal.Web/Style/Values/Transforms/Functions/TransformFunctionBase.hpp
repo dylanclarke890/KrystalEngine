@@ -25,8 +25,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Size.hpp"
-#include "Krystal.Core/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperation.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

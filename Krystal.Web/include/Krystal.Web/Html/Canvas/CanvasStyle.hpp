@@ -26,10 +26,10 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasGradient.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasPattern.hpp"
 
@@ -41,16 +41,16 @@ namespace krys::web::html
   class CanvasStyle
   {
   private:
-    Variant<Color, Ref<CanvasGradient>, Ref<CanvasPattern>> _style;
+    Variant<Colour, Ref<CanvasGradient>, Ref<CanvasPattern>> _style;
 
   public:
-    CanvasStyle(Color) noexcept;
+    CanvasStyle(Colour) noexcept;
 
     CanvasStyle(Ref<CanvasGradient> &&) noexcept;
 
     CanvasStyle(Ref<CanvasPattern> &&) noexcept;
 
-    KRYS_NODISCARD Color GetColor() const noexcept;
+    KRYS_NODISCARD Colour GetColor() const noexcept;
 
     KRYS_NODISCARD DOMString ColorString() const noexcept;
 
@@ -64,7 +64,7 @@ namespace krys::web::html
     {
       auto visitor = CreateVisitor(std::forward<F>(f)...);
       return SwitchOn(
-        _style, [&](const Color &color) { return visitor(SerialisationForHTML(color)); },
+        _style, [&](const Colour &color) { return visitor(SerialisationForHtml(color)); },
         [&](const Ref<CanvasGradient> &gradient) { return visitor(gradient); },
         [&](const Ref<CanvasPattern> &pattern) { return visitor(pattern); });
     }
@@ -73,13 +73,13 @@ namespace krys::web::html
   /// @brief Parses @p colorString as a CSS colour for @p canvasBase; `currentcolor` is the canvas's `color`
   /// (from its inline style), or black.
   /// @return The invalid colour if it doesn't parse.
-  KRYS_NODISCARD Color ParseColor(DOMStringView colorString, CanvasBase &canvasBase) noexcept;
+  KRYS_NODISCARD Colour ParseColor(DOMStringView colorString, CanvasBase &canvasBase) noexcept;
 
   /// @brief Parses @p colorString as a CSS colour in standards mode, with `currentcolor` as black.
   /// @return The invalid colour if it doesn't parse.
-  KRYS_NODISCARD Color ParseColor(DOMStringView colorString) noexcept;
+  KRYS_NODISCARD Colour ParseColor(DOMStringView colorString) noexcept;
 
-  inline CanvasStyle::CanvasStyle(Color color) noexcept : _style(krys::move(color))
+  inline CanvasStyle::CanvasStyle(Colour color) noexcept : _style(krys::move(color))
   {
   }
 
@@ -111,16 +111,16 @@ namespace krys::web::html
 
   inline DOMString CanvasStyle::ColorString() const noexcept
   {
-    if (!std::holds_alternative<Color>(_style))
+    if (!std::holds_alternative<Colour>(_style))
     {
       return {};
     }
-    return SerialisationForHTML(std::get<Color>(_style));
+    return SerialisationForHtml(std::get<Colour>(_style));
   }
 
-  inline Color CanvasStyle::GetColor() const noexcept
+  inline Colour CanvasStyle::GetColor() const noexcept
   {
-    if (const auto *color = std::get_if<Color>(&_style))
+    if (const auto *color = std::get_if<Colour>(&_style))
     {
       return *color;
     }

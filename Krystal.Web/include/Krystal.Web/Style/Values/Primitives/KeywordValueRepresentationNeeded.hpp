@@ -24,11 +24,11 @@
 
 #pragma once
 
-#include "Krystal.Core/Maths/CompositeOperation.hpp"
+#include "Krystal.Maths/CompositeOperation.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Css/Values/Concepts.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
-#include "Krystal.Web/Graphics/Paths/WindRule.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/StyleAppearance.hpp"
@@ -50,7 +50,6 @@ namespace krys::web::css
   KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(BreakBetween)
   KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(CSSBoxType)
   KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(CursorType)
-  KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(CompositeOperator)
   KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(DisplayType)
   KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(FillAttachment)
   KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(FillBox)
@@ -71,15 +70,20 @@ namespace krys::web::css
   KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(StyleWritingMode)
   KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(StyleAppearance)
   KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(TextCombine)
-  template <> // Krystal.Text's, so not through the macro, which names Krystal.Web's types.
-  constexpr inline bool EnumHasValueRepresentation<text::TextDirection> = false;
   KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(TextEmphasisMark)
   KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(TextJustify)
   KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(TextWrapMode)
   KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(TransformStyle3D)
   KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(UnicodeBidi)
   KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(UserSelect)
-  KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE(WindRule)
+
+  // Other modules' types, so not through the macro, which names Krystal.Web's types.
+  template <>
+  constexpr inline bool EnumHasValueRepresentation<CompositeOperator> = false;
+  template <>
+  constexpr inline bool EnumHasValueRepresentation<text::TextDirection> = false;
+  template <>
+  constexpr inline bool EnumHasValueRepresentation<WindRule> = false;
 }
 
 #undef KRYS_DEFINE_ENUM_NEEDS_VALUE_REPRESENTATION_CONFORMANCE

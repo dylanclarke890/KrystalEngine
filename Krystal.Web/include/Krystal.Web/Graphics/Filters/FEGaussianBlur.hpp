@@ -23,8 +23,8 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/Filters/FEConvolveMatrix.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
@@ -76,6 +76,10 @@ namespace krys::web
     KRYS_NODISCARD static IntOutsets CalculateOutsets(const SizeF &stdDeviation) noexcept;
 
   private:
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
     FEGaussianBlur(float x, float y, EdgeModeType edgeMode) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override
@@ -91,8 +95,8 @@ namespace krys::web
     KRYS_NODISCARD EnumSet<FilterRenderingMode> SupportedFilterRenderingModes(
       EnumSet<FilterRenderingMode> preferredFilterRenderingModes) const noexcept override;
 
-    KRYS_NODISCARD Maybe<GraphicsStyle> CreateGraphicsStyle(GraphicsContext &context,
-                                                            const Filter &filter) const noexcept override;
+    KRYS_NODISCARD Maybe<LayerFilter> CreateLayerFilter(GraphicsContext &context,
+                                                        const Filter &filter) const noexcept override;
 
     TextStream &ExternalRepresentation(TextStream &ts,
                                        FilterRepresentation representation) const noexcept override;

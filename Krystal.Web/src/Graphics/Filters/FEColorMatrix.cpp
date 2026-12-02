@@ -22,9 +22,10 @@
  */
 
 #include "Krystal.Web/Graphics/Filters/FEColorMatrix.hpp"
-#include "Krystal.Core/Colour/ColourMatrix.hpp"
+#include "Krystal.Colour/ColourMatrix.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -148,27 +149,15 @@ namespace krys::web
     return modes & preferredFilterRenderingModes;
   }
 
-  Maybe<GraphicsStyle> FEColorMatrix::CreateGraphicsStyle(GraphicsContext &, const Filter &) const noexcept
+  Maybe<LayerFilter> FEColorMatrix::CreateLayerFilter(GraphicsContext &, const Filter &) const noexcept
   {
     switch (_type)
     {
       case ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX:
-      {
-        krys_assert(_values.size() == 20u);
-        GraphicsColorMatrix result {};
-        std::copy_n(_values.begin(), std::min<size_t>(_values.size(), 20u), result.Values.begin());
-        return result;
-      }
       case ColorMatrixType::FECOLORMATRIX_TYPE_SATURATE:
-        return GraphicsColorMatrix {ColourMatrix<5, 4>(SaturationColourMatrix(_values[0])).data()};
-
-      case ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE:
-        return GraphicsColorMatrix {ColourMatrix<5, 4>(HueRotateColourMatrix(_values[0])).data()};
-
-      default: krys_debug_assert(false); break;
+      case ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE: return LayerFilter::ColourMatrix(MatrixRows());
+      default:                                            krys_debug_assert(false); return null;
     }
-
-    return null;
   }
 
   namespace
@@ -215,5 +204,41 @@ namespace krys::web
 
     ts << u8"]\n";
     return ts;
+  }
+
+  Array<float, 20> FEColorMatrix::MatrixRows() const noexcept
+  {
+    switch (_type)
+    {
+      case ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX:
+      {
+        if (_values.size() != 20u)
+        {
+          break;
+        }
+        Array<float, 20> rows {};
+        std::copy_n(_values.begin(), 20u, rows.begin());
+        return rows;
+      }
+      case ColorMatrixType::FECOLORMATRIX_TYPE_SATURATE:
+        return ColourMatrix<5, 4>(SaturationColourMatrix(_values.empty() ? 1.f : _values[0])).data();
+      case ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE:
+        return ColourMatrix<5, 4>(HueRotateColourMatrix(_values.empty() ? 0.f : _values[0])).data();
+      case ColorMatrixType::FECOLORMATRIX_TYPE_LUMINANCETOALPHA:
+        return {0.f, 0.f, 0.f, 0.f, 0.f, 0.f,     0.f,     0.f,     0.f, 0.f,
+                0.f, 0.f, 0.f, 0.f, 0.f, 0.2125f, 0.7154f, 0.0721f, 0.f, 0.f};
+      default: break;
+    }
+    // The identity.
+    return LayerFilter {}.Matrix;
+  }
+
+  bool FEColorMatrix::BuildFilterNode(FilterGraphBuilder &, const Filter &, Span<const Ref<FilterImage>>,
+                                      Span<const FilterInput>, const FilterImage &,
+                                      FilterNode &node) const noexcept
+  {
+    node.Type = FilterNode::Kind::ColourMatrix;
+    node.Matrix = MatrixRows();
+    return true;
   }
 }

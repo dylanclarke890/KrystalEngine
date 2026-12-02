@@ -51,8 +51,7 @@ namespace krys::web
   public:
     KRYS_NODISCARD static Ref<FETurbulence>
       Create(TurbulenceType type, float baseFrequencyX, float baseFrequencyY, int32 numOctaves, float seed,
-             bool stitchTiles,
-             const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+             bool stitchTiles, DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     KRYS_NODISCARD bool operator==(const FETurbulence &other) const noexcept;
 
@@ -99,8 +98,12 @@ namespace krys::web
     bool SetStitchTiles(bool stitch) noexcept;
 
   private:
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
     FETurbulence(TurbulenceType type, float baseFrequencyX, float baseFrequencyY, int32 numOctaves,
-                 float seed, bool stitchTiles, const DestinationColorSpace &colorSpace) noexcept;
+                 float seed, bool stitchTiles, DestinationColourSpace colorSpace) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override
     {

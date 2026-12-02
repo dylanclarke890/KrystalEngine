@@ -25,8 +25,8 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
@@ -42,7 +42,7 @@ namespace krys::web
   class BorderEdge
   {
   private:
-    web::Color _color;
+    Colour _color;
     LayoutUnit _width;
     float _flooredToDevicePixelWidth {0};
     float _devicePixelRatio {1};
@@ -53,7 +53,7 @@ namespace krys::web
   public:
     BorderEdge() noexcept = default;
 
-    BorderEdge(float edgeWidth, web::Color edgeColor, BorderStyle edgeStyle, bool edgeIsTransparent,
+    BorderEdge(float edgeWidth, Colour edgeColor, BorderStyle edgeStyle, bool edgeIsTransparent,
                bool edgeIsPresent, float devicePixelRatio) noexcept;
 
     KRYS_NODISCARD BorderStyle Style() const noexcept
@@ -66,7 +66,7 @@ namespace krys::web
       return _width;
     }
 
-    KRYS_NODISCARD const web::Color &GetColor() const noexcept
+    KRYS_NODISCARD const Colour &GetColor() const noexcept
     {
       return _color;
     }
@@ -128,7 +128,7 @@ namespace krys::web
   KRYS_NODISCARD inline bool EdgesShareColor(const BorderEdge &firstEdge,
                                              const BorderEdge &secondEdge) noexcept
   {
-    return EqualIgnoringSemanticColor(firstEdge.GetColor(), secondEdge.GetColor());
+    return EqualIgnoringSemanticColour(firstEdge.GetColor(), secondEdge.GetColor());
   }
 
   KRYS_NODISCARD inline bool IncludesAdjacentEdges(EnumSet<BoxSide> sides) noexcept

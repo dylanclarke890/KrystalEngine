@@ -15,7 +15,7 @@ namespace krys::web::style::tests
 
   namespace
   {
-    const web::Color Red {web::Color::red};
+    const Colour Red {Colour::red};
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "Invalidator: style sheet changes", "[Style][Invalidator]")

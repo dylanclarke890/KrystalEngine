@@ -101,6 +101,6 @@ namespace krys::web::tests
     REQUIRE(style);
     CHECK(style->Display() == DisplayType::GridLanes);
     CHECK(ResolverFixture::Serialised(*style, style->Width()) == "1px");
-    CHECK(style->Color() == web::Color::white);
+    CHECK(style->Color() == Colour::white);
   }
 }

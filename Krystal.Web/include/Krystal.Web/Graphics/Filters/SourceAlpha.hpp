@@ -31,7 +31,7 @@ namespace krys::web
   {
   public:
     KRYS_NODISCARD static Ref<SourceAlpha>
-      Create(const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+      Create(DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     KRYS_NODISCARD static utf8_stringview EffectName() noexcept
     {
@@ -39,7 +39,11 @@ namespace krys::web
     }
 
   private:
-    explicit SourceAlpha(const DestinationColorSpace &colorSpace) noexcept;
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
+    explicit SourceAlpha(DestinationColourSpace colorSpace) noexcept;
 
     TextStream &ExternalRepresentation(TextStream &ts,
                                        FilterRepresentation representation) const noexcept override;

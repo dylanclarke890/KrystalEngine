@@ -3,7 +3,6 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Image.Tests/TestImages.hpp"
 #include "Krystal.Web.Tests/Graphics/TestAcceleratedImageBuffers.hpp"
-#include "Krystal.Web.Tests/Graphics/TestPathStrokeStrategy.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
@@ -376,7 +375,6 @@ namespace krys::web::tests
 
     SECTION("strokes follow the line width")
     {
-      PathStrokeStrategyScope stroker;
       context.ResetTransform();
       auto line = html::Path2D::Create(u8"M 0 50 L 100 50");
       CHECK(context.IsPointInStroke(*line, 50, 50));
@@ -423,7 +421,7 @@ namespace krys::web::tests
 
     // A conic gradient's angle starts from the x-axis.
     auto conic = context.CreateConicGradient(0, 50, 50).ReleaseValue();
-    CHECK(std::get<Gradient::ConicData>(conic->GetGradient().GetData()).AngleRadians
+    CHECK(std::get<ConicGradient>(conic->GetGradient().Get().Shape).AngleRadians
           == Catch::Approx(std::numbers::pi / 2));
 
     SECTION("patterns")

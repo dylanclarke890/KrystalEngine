@@ -373,7 +373,7 @@
         "render-style-has-explicitly-set-storage-container": "struct",
         "render-style-storage-path": ["_inheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "web::Color",
+        "render-style-type": "Colour",
         "parser-grammar": "<color>"
       },
       "status": {
@@ -2070,7 +2070,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "BlendMode",
-        "coordinated-value-list-property-item-type": "web::BlendMode",
+        "coordinated-value-list-property-item-type": "krys::BlendMode",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -3981,7 +3981,7 @@
         "render-style-storage-path": ["_svgStyle", "InheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::WindRule",
+        "render-style-type": "WindRule",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -4552,7 +4552,7 @@
         "render-style-storage-path": ["_svgStyle", "InheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::WindRule",
+        "render-style-type": "WindRule",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -5701,7 +5701,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Composite",
-        "coordinated-value-list-property-item-type": "web::CompositeOperator",
+        "coordinated-value-list-property-item-type": "CompositeOperator",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "parser-grammar": "<single-mask-composite>#"
@@ -7343,7 +7343,7 @@
         "render-style-name-for-methods": "CapStyle",
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::LineCap",
+        "render-style-type": "LineCap",
         "parser-grammar": "<<values>>"
       },
       "status": "supported",
@@ -7361,7 +7361,7 @@
         "render-style-name-for-methods": "JoinStyle",
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::LineJoin",
+        "render-style-type": "LineJoin",
         "parser-grammar": "<<values>>",
         "comment": "SVG 2's values: Fill and Stroke 3's [ crop | arcs | miter ] || [ bevel | round | fallback ] isn't supported."
       },
@@ -8805,7 +8805,7 @@
         "render-style-storage-name": "EffectiveBlendMode",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::BlendMode",
+        "render-style-type": "krys::BlendMode",
         "parser-grammar": "<<values>>"
       },
       "specification": {

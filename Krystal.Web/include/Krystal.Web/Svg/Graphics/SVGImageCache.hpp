@@ -20,9 +20,9 @@
 #pragma once
 
 #include "Krystal.Core/Containers/HashMap.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"

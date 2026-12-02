@@ -25,13 +25,13 @@
 
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlPart.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -117,8 +117,8 @@ namespace krys::web
     DidUpdateState(_state);
   }
 
-  void GraphicsContext::DrawRaisedEllipse(const RectF &rect, const Color &ellipseColor,
-                                          const Color &shadowColor) noexcept
+  void GraphicsContext::DrawRaisedEllipse(const RectF &rect, const Colour &ellipseColor,
+                                          const Colour &shadowColor) noexcept
   {
     Save();
 
@@ -140,7 +140,7 @@ namespace krys::web
     ++_transparencyLayerCount;
   }
 
-  void GraphicsContext::BeginTransparencyLayer(CompositeOperator, web::BlendMode) noexcept
+  void GraphicsContext::BeginTransparencyLayer(CompositeOperator, krys::BlendMode) noexcept
   {
     ++_transparencyLayerCount;
   }
@@ -388,14 +388,14 @@ namespace krys::web
                            ImagePaintingOptions {options.GetCompositeOperator()});
   }
 
-  void GraphicsContext::ClipRoundedRect(const FloatRoundedRect &rect) noexcept
+  void GraphicsContext::ClipRoundedRect(const RoundedRect &rect) noexcept
   {
     Path path;
     path.AddRoundedRect(rect);
     ClipPath(path);
   }
 
-  void GraphicsContext::ClipOutRoundedRect(const FloatRoundedRect &rect) noexcept
+  void GraphicsContext::ClipOutRoundedRect(const RoundedRect &rect) noexcept
   {
     if (!rect.IsRounded())
     {
@@ -420,8 +420,8 @@ namespace krys::web
     FillRect(rect, gradient, FillGradientSpaceTransform());
   }
 
-  void GraphicsContext::FillRect(const RectF &rect, const Color &color, CompositeOperator op,
-                                 web::BlendMode blendMode) noexcept
+  void GraphicsContext::FillRect(const RectF &rect, const Colour &color, CompositeOperator op,
+                                 krys::BlendMode blendMode) noexcept
   {
     CompositeOperator previousOperator = CompositeOperation();
     SetCompositeOperation(op, blendMode);
@@ -429,8 +429,8 @@ namespace krys::web
     SetCompositeOperation(previousOperator);
   }
 
-  void GraphicsContext::FillRoundedRect(const FloatRoundedRect &rect, const Color &color,
-                                        web::BlendMode blendMode) noexcept
+  void GraphicsContext::FillRoundedRect(const RoundedRect &rect, const Colour &color,
+                                        krys::BlendMode blendMode) noexcept
   {
     if (rect.IsRounded())
     {
@@ -444,8 +444,8 @@ namespace krys::web
     }
   }
 
-  void GraphicsContext::FillRectWithRoundedHole(const RectF &rect, const FloatRoundedRect &roundedHoleRect,
-                                                const Color &color) noexcept
+  void GraphicsContext::FillRectWithRoundedHole(const RectF &rect, const RoundedRect &roundedHoleRect,
+                                                const Colour &color) noexcept
   {
     Path path;
     path.AddRect(rect);
@@ -460,7 +460,7 @@ namespace krys::web
     }
 
     WindRule oldFillRule = FillRule();
-    Color oldFillColor = FillColor();
+    Colour oldFillColor = FillColor();
 
     SetFillRule(WindRule::EvenOdd);
     SetFillColor(color);
@@ -505,13 +505,13 @@ namespace krys::web
   }
 
   void GraphicsContext::DrawLineForText(const RectF &rect, bool isPrinting, bool doubleUnderlines,
-                                        web::StrokeStyle style) noexcept
+                                        web::LineStyle style) noexcept
   {
     SegmentF line[1] {{0, rect.Width()}};
     DrawLinesForText(rect.Location(), rect.Height(), line, isPrinting, doubleUnderlines, style);
   }
 
-  void GraphicsContext::DrawControlPart(ControlPart &part, const FloatRoundedRect &borderRect,
+  void GraphicsContext::DrawControlPart(ControlPart &part, const RoundedRect &borderRect,
                                         float deviceScaleFactor, const ControlStyle &style) noexcept
   {
     part.Draw(*this, borderRect, deviceScaleFactor, style);
@@ -527,12 +527,12 @@ namespace krys::web
 
   RectF GraphicsContext::ComputeUnderlineBoundsForText(const RectF &rect, bool printing) noexcept
   {
-    Color dummyColor;
+    Colour dummyColor;
     return ComputeLineBoundsAndAntialiasingModeForText(rect, printing, dummyColor);
   }
 
   RectF GraphicsContext::ComputeLineBoundsAndAntialiasingModeForText(const RectF &rect, bool printing,
-                                                                     Color &color) const noexcept
+                                                                     Colour &color) const noexcept
   {
     PointF origin = rect.Location();
     float thickness = std::max(rect.Height(), 0.5f);
@@ -552,7 +552,7 @@ namespace krys::web
       // effect, an alpha is applied to the underline color when text is at small scales.
       static const float minimumUnderlineAlpha = 0.4f;
       float shade = scale > minimumUnderlineAlpha ? scale : minimumUnderlineAlpha;
-      color = color.ColorWithAlphaMultipliedBy(shade);
+      color = color.ColourWithAlphaMultipliedBy(shade);
     }
 
     PointF devicePoint = transform.MapPoint(rect.Location());
@@ -597,7 +597,7 @@ namespace krys::web
   float GraphicsContext::DashedLineCornerWidthForStrokeWidth(float strokeWidth) const noexcept
   {
     float thickness = StrokeThickness();
-    return GetStrokeStyle() == web::StrokeStyle::DottedStroke
+    return GetLineStyle() == web::LineStyle::Dotted
              ? thickness
              : std::min(2.0f * thickness, std::max(thickness, strokeWidth / 3.0f));
   }
@@ -605,7 +605,7 @@ namespace krys::web
   float GraphicsContext::DashedLinePatternWidthForStrokeWidth(float strokeWidth) const noexcept
   {
     float thickness = StrokeThickness();
-    return GetStrokeStyle() == web::StrokeStyle::DottedStroke
+    return GetLineStyle() == web::LineStyle::Dotted
              ? thickness
              : std::min(3.0f * thickness, std::max(thickness, strokeWidth / 3.0f));
   }
@@ -664,7 +664,7 @@ namespace krys::web
   auto GraphicsContext::ComputeRectsAndStrokeColorForLinesForText(const PointF &point, float thickness,
                                                                   Span<const SegmentF> lineSegments,
                                                                   bool isPrinting, bool doubleLines,
-                                                                  web::StrokeStyle strokeStyle) noexcept
+                                                                  web::LineStyle lineStyle) noexcept
     -> RectsAndStrokeColor
   {
     RectsAndStrokeColor result;
@@ -685,12 +685,12 @@ namespace krys::web
     rects.reserve((doubleLines ? 2 : 1) * lineSegments.size());
 
     float dashWidth = 0;
-    switch (strokeStyle)
+    switch (lineStyle)
     {
-      case web::StrokeStyle::DottedStroke: dashWidth = bounds.Height(); break;
-      case web::StrokeStyle::DashedStroke: dashWidth = 2 * bounds.Height(); break;
-      case web::StrokeStyle::SolidStroke:
-      default:                             break;
+      case web::LineStyle::Dotted: dashWidth = bounds.Height(); break;
+      case web::LineStyle::Dashed: dashWidth = 2 * bounds.Height(); break;
+      case web::LineStyle::Solid:
+      default:                     break;
     }
 
     if (dashWidth)

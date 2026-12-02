@@ -1,12 +1,12 @@
 ﻿#include <utility>
 
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web.Tests/Html/InputTypeTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Html/Forms/InputTypes/ColorInputType.hpp"
 #include "Krystal.Web/Html/Window.hpp"
@@ -22,22 +22,22 @@ namespace krys::web::tests
     struct RecordingColorChooser final : ColorChooser
     {
       ColorChooserClient *Client {nullptr};
-      Color Selected;
+      Colour Selected;
       int32 Reattached {0};
       bool Ended {false};
 
-      RecordingColorChooser(ColorChooserClient &client, Color initialColor) noexcept
+      RecordingColorChooser(ColorChooserClient &client, Colour initialColor) noexcept
           : Client(&client), Selected(krys::move(initialColor))
       {
       }
 
-      void ReattachColorChooser(const Color &color) noexcept final
+      void ReattachColorChooser(const Colour &color) noexcept final
       {
         Selected = color;
         ++Reattached;
       }
 
-      void SetSelectedColor(const Color &color) noexcept final
+      void SetSelectedColor(const Colour &color) noexcept final
       {
         Selected = color;
       }
@@ -66,7 +66,7 @@ namespace krys::web::tests
       }
 
       KRYS_NODISCARD RefPtr<ColorChooser> CreateColorChooser(ColorChooserClient &client,
-                                                             const Color &initialColor) noexcept final
+                                                             const Colour &initialColor) noexcept final
       {
         Chooser = CreateRef<RecordingColorChooser>(client, initialColor);
         return Chooser;
@@ -103,7 +103,7 @@ namespace krys::web::tests
     // It's drawn with the colour.
     (void)fixture.Document->UpdateLayout();
     REQUIRE(swatch.Renderer());
-    CHECK(SerialisationForCSS(
+    CHECK(SerialisationForCss(
             swatch.Renderer()->Style().ColorResolvingCurrentColor(css::PropertyId::BackgroundColor))
           == u8"rgb(0, 0, 255)");
   }
@@ -163,7 +163,7 @@ namespace krys::web::tests
     {
       UserClick(input);
       REQUIRE(client->Chooser);
-      CHECK(SerialisationForHTML(client->Chooser->Selected) == u8"#336699");
+      CHECK(SerialisationForHtml(client->Chooser->Selected) == u8"#336699");
       CHECK(input.IsPresentingAttachedView());
 
       // Choosing a colour sets the value, firing input and change.
@@ -179,7 +179,7 @@ namespace krys::web::tests
 
       // Setting the value tells the chooser; showing it again reattaches it.
       (void)input.SetValue(u8"#00ff00");
-      CHECK(SerialisationForHTML(client->Chooser->Selected) == u8"#00ff00");
+      CHECK(SerialisationForHtml(client->Chooser->Selected) == u8"#00ff00");
       CHECK_FALSE(ShowPicker(input).HasException());
       CHECK(client->Chooser->Reattached == 1);
     }

@@ -26,18 +26,22 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Geometry/GeometryForward.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Time/MonotonicTime.hpp"
 #include "Krystal.Core/Time/Timer.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
+
+namespace krys
+{
+  class Colour;
+}
 
 namespace krys::web
 {
   class CaretAnimator;
-  class Color;
   class Document;
   class Frame;
   class GraphicsContext;
@@ -123,7 +127,7 @@ namespace krys::web
       return _presentationProperties;
     }
 
-    virtual void Paint(GraphicsContext &context, const RectF &caret, const Color &color,
+    virtual void Paint(GraphicsContext &context, const RectF &caret, const Colour &color,
                        const LayoutPoint &paintOffset) const noexcept;
 
     KRYS_NODISCARD virtual LayoutRect CaretRepaintRectForLocalRect(LayoutRect rect) const noexcept;

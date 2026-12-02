@@ -1,6 +1,6 @@
 ﻿#include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Core/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
@@ -33,7 +33,7 @@ namespace krys::web::style::tests
     {
       return TransformOperationData {
         RectF {0, 0, 20, 20},
-        MotionPathData {.ContainingBlockBoundingRect = FloatRoundedRect {RectF {0, 0, 200, 100}},
+        MotionPathData {.ContainingBlockBoundingRect = RoundedRect {RectF {0, 0, 200, 100}},
                         .OffsetFromContainingBlock = PointF {0, 0},
                         .UsedStartingPosition = PointF {100, 50}}};
     }

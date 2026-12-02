@@ -72,6 +72,14 @@ namespace krys::web
     KRYS_NODISCARD static List<float> NormalizedFloats(const List<float> &values) noexcept;
 
   private:
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
+    /// @brief The matrix, four rows of five, as `feColorMatrix`'s type and values give it; the identity for
+    /// an unknown type or a matrix without 20 values.
+    KRYS_NODISCARD Array<float, 20> MatrixRows() const noexcept;
+
     FEColorMatrix(ColorMatrixType type, List<float> &&values) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override
@@ -84,8 +92,8 @@ namespace krys::web
     KRYS_NODISCARD EnumSet<FilterRenderingMode> SupportedFilterRenderingModes(
       EnumSet<FilterRenderingMode> preferredFilterRenderingModes) const noexcept override;
 
-    KRYS_NODISCARD Maybe<GraphicsStyle> CreateGraphicsStyle(GraphicsContext &context,
-                                                            const Filter &filter) const noexcept override;
+    KRYS_NODISCARD Maybe<LayerFilter> CreateLayerFilter(GraphicsContext &context,
+                                                        const Filter &filter) const noexcept override;
 
     TextStream &ExternalRepresentation(TextStream &ts,
                                        FilterRepresentation representation) const noexcept override;

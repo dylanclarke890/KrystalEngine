@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Css/Properties/StyleProperties.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Types/IterationStatus.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
@@ -14,7 +15,6 @@
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include <algorithm>
 #include <bitset>
 
@@ -130,7 +130,7 @@ namespace krys::web::css
     return SerialiseShorthandValue(DefaultSerialisationContext(), property).value_or(CSSOMString());
   }
 
-  Maybe<web::Color> StyleProperties::PropertyAsColor(PropertyId property) const noexcept
+  Maybe<Colour> StyleProperties::PropertyAsColor(PropertyId property) const noexcept
   {
     auto value = GetPropertyCSSValue(property);
     if (!value)

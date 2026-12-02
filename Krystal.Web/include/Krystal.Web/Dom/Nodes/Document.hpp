@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/FixedList.hpp"
@@ -7,9 +8,6 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
@@ -17,6 +15,9 @@
 #include "Krystal.Core/Time/Timer.hpp"
 #include "Krystal.Core/Types/BoolOr.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Css/Containment/ContentRelevancy.hpp"
 #include "Krystal.Web/Css/Types/CSSOMString.hpp"
@@ -30,7 +31,6 @@
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Dom/Types/NodeOrString.hpp"
 #include "Krystal.Web/Dom/Types/USVString.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelector.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Html/Attributes/EventHandlerAttributes.hpp"
@@ -483,9 +483,9 @@ namespace krys::web
     bool _hasNodesWithMissingStyle {false};
     Maybe<FixedList<css::PropertyId>> _exposedComputedCSSPropertyIds;
 
-    web::Color _textColor {web::Color::black};
-    web::Color _linkColor;
-    web::Color _activeLinkColor;
+    Colour _textColor {Colour::black};
+    Colour _linkColor;
+    Colour _activeLinkColor;
     // The colour schemes from the document's `<meta name="color-scheme">`.
     EnumSet<web::ColorScheme> _colorScheme;
     /// @brief The nodes that refer to this document (all of them but the document itself): it lives while any
@@ -840,12 +840,12 @@ namespace krys::web
 
     /// @brief The colour of `-webkit-link`: the `<body link>` colour, or the keyword's.
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-linkcolor
-    KRYS_NODISCARD web::Color LinkColor(const RenderStyle &style) const noexcept;
+    KRYS_NODISCARD Colour LinkColor(const RenderStyle &style) const noexcept;
 
     /// @brief Sets the colours of `<body link>` and `<body alink>`; the `Reset` forms go back to the
     /// keywords'.
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-linkcolor
-    void SetLinkColor(const web::Color &color) noexcept
+    void SetLinkColor(const Colour &color) noexcept
     {
       _linkColor = color;
     }
@@ -1639,7 +1639,7 @@ namespace krys::web
 
     /// @brief How a background colour is composited: over what's beneath it.
     KRYS_NODISCARD static CompositeOperator
-      CompositeOperatorForBackgroundColor(const Color &, const RenderElement &) noexcept
+      CompositeOperatorForBackgroundColor(const Colour &, const RenderElement &) noexcept
     {
       return CompositeOperator::SourceOver;
     }
@@ -2277,21 +2277,21 @@ namespace krys::web
 
     /// @brief The colour of `-internal-document-text-color`: the `<body>` element's colour, as of its last
     /// style resolution, or black.
-    KRYS_NODISCARD const web::Color &TextColor() const noexcept
+    KRYS_NODISCARD const Colour &TextColor() const noexcept
     {
       return _textColor;
     }
 
     /// @brief Sets it.
-    void SetTextColor(const web::Color &color) noexcept
+    void SetTextColor(const Colour &color) noexcept
     {
       _textColor = color;
     }
 
     /// @brief The colour of `-webkit-activelink`: the `<body alink>` colour, or the keyword's.
-    KRYS_NODISCARD web::Color ActiveLinkColor(const RenderStyle &style) const noexcept;
+    KRYS_NODISCARD Colour ActiveLinkColor(const RenderStyle &style) const noexcept;
 
-    void SetActiveLinkColor(const web::Color &color) noexcept
+    void SetActiveLinkColor(const Colour &color) noexcept
     {
       _activeLinkColor = color;
     }

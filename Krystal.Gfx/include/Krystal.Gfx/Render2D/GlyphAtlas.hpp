@@ -3,7 +3,6 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -11,7 +10,8 @@
 #include "Krystal.Gfx/Handles.hpp"
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
 #include "Krystal.Gfx/Render2D/AtlasPages.hpp"
-#include "Krystal.Gfx/Render2D/FontFace2D.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Text/FontFace.hpp"
 #include <utility>
 
 namespace krys::gfx
@@ -32,7 +32,7 @@ namespace krys::gfx
     /// @brief The R8 or RGBA texture holding it; invalid for a glyph with no pixels, such as a space.
     TextureHandle Texture {};
     RectI Texels {};
-    /// @brief The pixels it covers relative to the pixel the pen is in, y down (see `GlyphBitmap`).
+    /// @brief The pixels it covers relative to the pixel the pen is in, y down (see `text::GlyphBitmap`).
     RectI Bounds {};
     bool Colour {false};
   };
@@ -67,7 +67,7 @@ namespace krys::gfx
       float Size;
       uint32 Subpixel;
       Array<float, 4> Linear;
-      float Blur;
+      Array<float, 2> Blur;
 
       KRYS_NODISCARD bool operator==(const Key &) const noexcept = default;
     };
@@ -103,11 +103,11 @@ namespace krys::gfx
     /// pixel's left edge, under `linear` (its translation is ignored); rasterised if it isn't cached. Nothing
     /// if FreeType can't load it, or there's no room for it: draw it as a path instead.
     ///
-    /// With a `blur` (a standard deviation in pixels), it's the glyph's coverage blurred, for shadows: a
-    /// colour glyph's alpha, so always coverage, its bounds grown by the blur's reach.
-    KRYS_NODISCARD Maybe<GlyphLocation> GetGlyph(const FontFace2D &face, uint32 glyph, float size,
+    /// With a `blur` (standard deviations across and down, in pixels), it's the glyph's coverage blurred, for
+    /// shadows: a colour glyph's alpha, so always coverage, its bounds grown by the blur's reach.
+    KRYS_NODISCARD Maybe<GlyphLocation> GetGlyph(const text::FontFace &face, uint32 glyph, float size,
                                                  uint32 subpixel, const AffineTransform &linear = {},
-                                                 float blur = 0.f) noexcept;
+                                                 Array<float, 2> blur = {}) noexcept;
 
     /// @brief Splits a pen's x into the whole pixel it's in and its quarter within it, rounding to the
     /// nearest quarter (a pen that rounds up to the next pixel is in that pixel, at quarter 0).

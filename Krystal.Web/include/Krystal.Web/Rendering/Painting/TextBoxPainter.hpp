@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
@@ -129,7 +129,7 @@ namespace krys::web
     /// selection.
     KRYS_NODISCARD LayoutRect SelectionRectForRange(uint32 startOffset, uint32 endOffset) const noexcept;
 
-    void PaintBackgroundFillForRange(uint32 startOffset, uint32 endOffset, const Color &color) noexcept;
+    void PaintBackgroundFillForRange(uint32 startOffset, uint32 endOffset, const Colour &color) noexcept;
 
     KRYS_NODISCARD bool ComputeHaveSelection() const noexcept;
 

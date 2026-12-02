@@ -357,7 +357,7 @@ namespace krys::web::css::tests
     SECTION("FontPaletteValuesRule")
     {
       List<FontPaletteValues::OverriddenColor> colors;
-      colors.emplace_back(1u, web::Color::black);
+      colors.emplace_back(1u, Colour::black);
       auto rule =
         FontPaletteValuesRule::Create(u8"--p", {CSSOMStringAtom(u8"Bixa")},
                                       FontPaletteIndex(FontPaletteIndex::Type::Dark), krys::move(colors));

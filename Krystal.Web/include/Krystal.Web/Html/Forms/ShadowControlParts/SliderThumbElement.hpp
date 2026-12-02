@@ -31,7 +31,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDivElement.hpp"
 

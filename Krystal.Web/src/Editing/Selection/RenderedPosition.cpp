@@ -29,8 +29,8 @@
  */
 
 #include "Krystal.Web/Editing/Selection/RenderedPosition.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Editing/Selection/InlineRunAndOffset.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"

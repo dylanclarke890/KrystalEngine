@@ -193,7 +193,7 @@ namespace krys::web::html::tests
       CHECK(fixture.ById(u8"d").HasFocusWithin());
       CHECK(records == List<std::string> {"focus:a(null)", "focusin:a(null)"});
       document.UpdateStyleIfNeeded();
-      CHECK(a.GetRenderStyle()->Color() == web::Color(web::Color::blue));
+      CHECK(a.GetRenderStyle()->Color() == Colour(Colour::blue));
 
       records.clear();
       b.Focus();
@@ -247,7 +247,7 @@ namespace krys::web::html::tests
       // The focused area stays, but `:focus` doesn't match.
       CHECK(document.ActiveElement() == &a);
       document.UpdateStyleIfNeeded();
-      CHECK(a.GetRenderStyle()->Color() != web::Color(web::Color::blue));
+      CHECK(a.GetRenderStyle()->Color() != Colour(Colour::blue));
       document.SetFocusedAndActive(true);
     }
 
@@ -327,7 +327,7 @@ namespace krys::web::html::tests
       CHECK(document.ActiveElement() == &host);
       CHECK(shadow->ActiveElement() == first.get());
       document.UpdateStyleIfNeeded();
-      CHECK(host.GetRenderStyle()->Color() == web::Color(web::Color::blue));
+      CHECK(host.GetRenderStyle()->Color() == Colour(Colour::blue));
 
       // Focusing the host again keeps the focus where it is.
       HTML(*second).Focus();

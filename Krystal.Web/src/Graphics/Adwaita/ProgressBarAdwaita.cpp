@@ -26,7 +26,7 @@
  */
 
 #include "Krystal.Web/Graphics/Adwaita/ProgressBarAdwaita.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -52,7 +52,7 @@ namespace krys::web
   {
   }
 
-  void ProgressBarAdwaita::Draw(GraphicsContext &graphicsContext, const FloatRoundedRect &borderRect,
+  void ProgressBarAdwaita::Draw(GraphicsContext &graphicsContext, const RoundedRect &borderRect,
                                 float /*deviceScaleFactor*/, const ControlStyle &style) noexcept
   {
     GraphicsContextStateSaver stateSaver(graphicsContext);

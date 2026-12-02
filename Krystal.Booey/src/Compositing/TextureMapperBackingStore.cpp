@@ -22,7 +22,7 @@
 
 namespace krys::boo
 {
-  void TextureMapperPlatformLayer::DrawBorder(TextureMapper &textureMapper, const web::Color &color,
+  void TextureMapperPlatformLayer::DrawBorder(TextureMapper &textureMapper, const Colour &color,
                                               float borderWidth, const RectF &targetRect,
                                               const TransformationMatrix &transform) noexcept
   {
@@ -40,6 +40,6 @@ namespace krys::boo
                                                           const TransformationMatrix &transform,
                                                           float opacity) noexcept
   {
-    textureMapper.DrawSolidColor(targetRect, transform, _color.ColorWithAlphaMultipliedBy(opacity), true);
+    textureMapper.DrawSolidColor(targetRect, transform, _color.ColourWithAlphaMultipliedBy(opacity), true);
   }
 }

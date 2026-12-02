@@ -28,9 +28,9 @@
  */
 
 #include "Krystal.Web/Css/TypedOM/Transform/CSSTransformValue.hpp"
-#include "Krystal.Core/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Core/Maths/Matrix.hpp"
-#include "Krystal.Core/Maths/Transform.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Maths/Matrix.hpp"
+#include "Krystal.Maths/Transform.hpp"
 #include "Krystal.Web/Css/Geometry/DOMMatrix.hpp"
 #include "Krystal.Web/Css/TypedOM/Transform/CSSMatrixComponent.hpp"
 #include "Krystal.Web/Css/TypedOM/Transform/CSSPerspective.hpp"

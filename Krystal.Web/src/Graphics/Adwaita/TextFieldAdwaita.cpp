@@ -26,7 +26,7 @@
  */
 
 #include "Krystal.Web/Graphics/Adwaita/TextFieldAdwaita.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -40,7 +40,7 @@ namespace krys::web
   {
   }
 
-  void TextFieldAdwaita::Draw(GraphicsContext &graphicsContext, const FloatRoundedRect &borderRect,
+  void TextFieldAdwaita::Draw(GraphicsContext &graphicsContext, const RoundedRect &borderRect,
                               float /*deviceScaleFactor*/, const ControlStyle &style) noexcept
   {
     GraphicsContextStateSaver stateSaver(graphicsContext);

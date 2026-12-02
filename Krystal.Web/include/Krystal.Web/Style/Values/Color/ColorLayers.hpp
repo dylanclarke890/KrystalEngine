@@ -39,7 +39,7 @@ namespace krys::web::style
   /// `currentcolor`.
   struct ColorLayers
   {
-    web::BlendMode BlendMode;
+    krys::BlendMode BlendMode;
     css::CommaSeparatedList<Color> Colors;
 
     KRYS_NODISCARD bool operator==(const ColorLayers &) const noexcept = default;
@@ -47,8 +47,7 @@ namespace krys::web::style
 
   KRYS_NODISCARD Color ToStyleColor(const css::ColorLayers &unresolved, ColorResolutionState &state) noexcept;
 
-  KRYS_NODISCARD web::Color ResolveColor(const ColorLayers &colorLayers,
-                                         const web::Color &currentColor) noexcept;
+  KRYS_NODISCARD Colour ResolveColor(const ColorLayers &colorLayers, const Colour &currentColor) noexcept;
 
   KRYS_NODISCARD bool ContainsCurrentColor(const ColorLayers &colorLayers) noexcept;
 

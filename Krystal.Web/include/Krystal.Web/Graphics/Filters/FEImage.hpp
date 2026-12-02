@@ -67,6 +67,10 @@ namespace krys::web
     }
 
   private:
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
     FEImage(SourceImage &&sourceImage, const RectF &sourceImageRect,
             const SVGPreserveAspectRatioValue &preserveAspectRatio) noexcept;
 
@@ -80,8 +84,8 @@ namespace krys::web
       return 0u;
     }
 
-    // FEImage results are always in DestinationColorSpace::SRGB()
-    void SetOperatingColorSpace(const DestinationColorSpace &) noexcept override
+    // FEImage results are always in DestinationColourSpace::SRGB
+    void SetOperatingColorSpace(DestinationColourSpace) noexcept override
     {
     }
 

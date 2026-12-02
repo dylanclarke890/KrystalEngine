@@ -24,9 +24,10 @@
  */
 
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
-#include "Krystal.Core/Colour/ColourTextStream.hpp"
+#include "Krystal.Colour/ColourTextStream.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Paint/PaintTextStream.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlPart.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
@@ -94,47 +95,6 @@ namespace krys::web::display_list
   void ConcatenateCTM::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
   {
     ts.DumpProperty(u8"ctm", Transform());
-  }
-
-  void SetLineCap::Apply(GraphicsContext &context) const noexcept
-  {
-    context.SetLineCap(_lineCap);
-  }
-
-  void SetLineCap::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
-  {
-    ts.DumpProperty(u8"line-cap", GetLineCap());
-  }
-
-  void SetLineDash::Apply(GraphicsContext &context) const noexcept
-  {
-    context.SetLineDash(_dashArray, _dashOffset);
-  }
-
-  void SetLineDash::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
-  {
-    ts.DumpProperty(u8"dash-array", List<DashArrayElement> {GetDashArray().begin(), GetDashArray().end()});
-    ts.DumpProperty(u8"dash-offset", DashOffset());
-  }
-
-  void SetLineJoin::Apply(GraphicsContext &context) const noexcept
-  {
-    context.SetLineJoin(_lineJoin);
-  }
-
-  void SetLineJoin::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
-  {
-    ts.DumpProperty(u8"line-join", GetLineJoin());
-  }
-
-  void SetMiterLimit::Apply(GraphicsContext &context) const noexcept
-  {
-    context.SetMiterLimit(_miterLimit);
-  }
-
-  void SetMiterLimit::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
-  {
-    ts.DumpProperty(u8"mitre-limit", MiterLimit());
   }
 
   void Clip::Apply(GraphicsContext &context) const noexcept
@@ -526,7 +486,7 @@ namespace krys::web::display_list
     ts.DumpProperty(u8"length", Length());
   }
 
-  DrawControlPart::DrawControlPart(ControlPart &part, const FloatRoundedRect &borderRect,
+  DrawControlPart::DrawControlPart(ControlPart &part, const krys::RoundedRect &borderRect,
                                    float deviceScaleFactor, ControlStyle style) noexcept
       : _part(ShareRef(part)), _borderRect(borderRect), _deviceScaleFactor(deviceScaleFactor),
         _style(krys::move(style))
@@ -849,7 +809,7 @@ namespace krys::web::display_list
   }
 
   DrawLinesForText::DrawLinesForText(const PointF &point, Span<const SegmentF> lineSegments, float thickness,
-                                     bool printing, bool doubleLines, web::StrokeStyle style) noexcept
+                                     bool printing, bool doubleLines, web::LineStyle style) noexcept
       : _point(point), _lineSegments(lineSegments.begin(), lineSegments.end()), _thickness(thickness),
         _printing(printing), _doubleLines(doubleLines), _style(style)
   {

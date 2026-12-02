@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Maths/CompositeOperation.hpp"
+#include "Krystal.Maths/CompositeOperation.hpp"
 #include "Krystal.Web/Animation/Timing/EffectTiming.hpp"
 #include "Krystal.Web/Graphics/Animation/IterationCompositeOperation.hpp"
 

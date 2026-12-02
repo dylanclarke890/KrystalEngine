@@ -30,9 +30,9 @@
 #include "Krystal.Web/Css/Values/Color/Color.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 
-namespace krys::web
+namespace krys
 {
-  class Color;
+  class Colour;
 }
 
 namespace krys::web::css
@@ -49,14 +49,14 @@ namespace krys::web::css
 
     explicit ColorValue(css::Color color) noexcept;
 
-    explicit ColorValue(web::Color color) noexcept;
+    explicit ColorValue(Colour color) noexcept;
 
-    ColorValue(StaticValueTag, web::Color color) noexcept;
+    ColorValue(StaticValueTag, Colour color) noexcept;
 
   public:
     KRYS_NODISCARD static Ref<ColorValue> Create(css::Color color) noexcept;
 
-    KRYS_NODISCARD static Ref<ColorValue> Create(web::Color color) noexcept;
+    KRYS_NODISCARD static Ref<ColorValue> Create(Colour color) noexcept;
 
     KRYS_NODISCARD const css::Color &GetColor() const noexcept
     {
@@ -72,7 +72,7 @@ namespace krys::web::css
 
     /// @brief The absolute colour of a `ColorValue` or an absolute colour keyword; otherwise an invalid
     /// colour.
-    KRYS_NODISCARD static web::Color GetAbsoluteColor(const Value &value) noexcept;
+    KRYS_NODISCARD static Colour GetAbsoluteColor(const Value &value) noexcept;
   };
 }
 

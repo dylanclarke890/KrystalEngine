@@ -26,9 +26,9 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Concepts.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Values/Primitives/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericRaw.hpp"
 #include "Krystal.Web/Css/Values/Primitives/PrimitiveKeywordList.hpp"

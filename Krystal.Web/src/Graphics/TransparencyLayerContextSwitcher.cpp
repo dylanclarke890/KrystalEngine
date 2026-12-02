@@ -51,7 +51,7 @@ namespace krys::web
     {
       destinationContext.Save();
       destinationContext.Clip(Intersection(filterStyle.ImageRect, clipRect));
-      destinationContext.SetStyle(filterStyle.Style);
+      destinationContext.SetLayerFilter(filterStyle.Filter);
       destinationContext.BeginTransparencyLayer(1);
     }
   }
@@ -66,7 +66,7 @@ namespace krys::web
     {
       destinationContext.Save();
       destinationContext.Clip(filterStyle.ImageRect);
-      destinationContext.SetStyle(filterStyle.Style);
+      destinationContext.SetLayerFilter(filterStyle.Filter);
       destinationContext.BeginTransparencyLayer(1);
     }
   }

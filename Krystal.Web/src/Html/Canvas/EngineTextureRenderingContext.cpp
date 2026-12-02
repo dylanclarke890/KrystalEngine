@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Html/Canvas/EngineTextureRenderingContext.hpp"
-#include "Krystal.Core/Geometry/GeometryUtilities.hpp"
+#include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp"
 #include "Krystal.Web/Html/Canvas/EngineTexture.hpp"

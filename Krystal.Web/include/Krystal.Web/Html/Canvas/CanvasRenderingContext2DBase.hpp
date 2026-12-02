@@ -25,19 +25,19 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Time/Timer.hpp"
 #include "Krystal.Image/ImageOrientation.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/Geometry/DOMMatrix2DInit.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelector.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
@@ -188,12 +188,12 @@ namespace krys::web::html
       CanvasStyle StrokeStyle;
       CanvasStyle FillStyle;
       double LineWidth {1};
-      web::LineCap LineCap {web::LineCap::Butt};
-      web::LineJoin LineJoin {web::LineJoin::Miter};
+      LineCap LineCap {LineCap::Butt};
+      LineJoin LineJoin {LineJoin::Miter};
       double MiterLimit {10};
       SizeF ShadowOffset;
       float ShadowBlur {0};
-      Color ShadowColor;
+      Colour ShadowColor;
       double GlobalAlpha {1};
       CompositeOperator GlobalComposite {CompositeOperator::SourceOver};
       BlendMode GlobalBlend {BlendMode::Normal};
@@ -755,7 +755,7 @@ namespace krys::web::html
 
     void ClearAccumulatedDirtyRect() noexcept final;
 
-    KRYS_NODISCARD DestinationColorSpace ColorSpace() const noexcept final;
+    KRYS_NODISCARD DestinationColourSpace ColorSpace() const noexcept final;
 
     KRYS_NODISCARD bool WillReadFrequently() const noexcept final;
 
@@ -865,7 +865,7 @@ namespace krys::web::html
 
     void ApplyLineDash() const noexcept;
 
-    void SetShadow(const SizeF &offset, float blur, const Color &) noexcept;
+    void SetShadow(const SizeF &offset, float blur, const Colour &) noexcept;
 
     void ApplyShadow() noexcept;
 
@@ -882,9 +882,9 @@ namespace krys::web::html
 
     void RealizeSavesLoop() noexcept;
 
-    void SetStrokeColorImpl(Color &&color, DOMString unparsedColor = {}) noexcept;
+    void SetStrokeColorImpl(Colour &&color, DOMString unparsedColor = {}) noexcept;
 
-    void SetFillColorImpl(Color &&color, DOMString unparsedColor = {}) noexcept;
+    void SetFillColorImpl(Colour &&color, DOMString unparsedColor = {}) noexcept;
 
     void BeginCompositeLayer() noexcept;
 

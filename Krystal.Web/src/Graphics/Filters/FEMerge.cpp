@@ -22,15 +22,16 @@
 
 #include "Krystal.Web/Graphics/Filters/FEMerge.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 
 namespace krys::web
 {
-  Ref<FEMerge> FEMerge::Create(uint32 numberOfEffectInputs, const DestinationColorSpace &colorSpace) noexcept
+  Ref<FEMerge> FEMerge::Create(uint32 numberOfEffectInputs, DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new FEMerge(numberOfEffectInputs, colorSpace));
   }
 
-  FEMerge::FEMerge(uint32 numberOfEffectInputs, const DestinationColorSpace &colorSpace) noexcept
+  FEMerge::FEMerge(uint32 numberOfEffectInputs, DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FEMerge, colorSpace), _numberOfEffectInputs(numberOfEffectInputs)
   {
   }
@@ -48,5 +49,30 @@ namespace krys::web
     ts << u8" mergeNodes=\"" << _numberOfEffectInputs << u8'"';
     ts << u8"]\n";
     return ts;
+  }
+
+  bool FEMerge::BuildFilterNode(FilterGraphBuilder &builder, const Filter &, Span<const Ref<FilterImage>>,
+                                Span<const FilterInput> reads, const FilterImage &result,
+                                FilterNode &node) const noexcept
+  {
+    // The inputs drawn over one another, the first lowest.
+    if (reads.empty())
+    {
+      node.Type = FilterNode::Kind::Flood;
+      return true;
+    }
+    auto below = reads[0];
+    for (size_t i = 1u; i + 1u < reads.size(); ++i)
+    {
+      auto over = FilterGraphBuilder::NodeFor(FilterNode::Kind::Composite, result);
+      over.Inputs = {reads[i], below};
+      below = FilterInput::Node(builder.AddNode(krys::move(over)));
+    }
+    if (reads.size() > 1u)
+    {
+      node.Type = FilterNode::Kind::Composite;
+      node.Inputs = {reads.back(), below};
+    }
+    return true;
   }
 }

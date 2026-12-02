@@ -24,11 +24,11 @@
  */
 
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
+#include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
-#include "Krystal.Core/Geometry/GeometryUtilities.hpp"
+#include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Color/ColorLuminance.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
@@ -345,7 +345,8 @@ namespace krys::web
       {
         firstVisibleSide = boxSide;
       }
-      else if (!EqualIgnoringSemanticColor(currEdge.GetColor(), sides.Edges.At(*firstVisibleSide).GetColor()))
+      else if (!EqualIgnoringSemanticColour(currEdge.GetColor(),
+                                            sides.Edges.At(*firstVisibleSide).GetColor()))
       {
         allEdgesShareColor = false;
       }
@@ -548,7 +549,7 @@ namespace krys::web
     while (!edgesToDraw.empty())
     {
       // Find undrawn edges sharing a color.
-      Color commonColor;
+      Colour commonColor;
 
       EnumSet<BoxSide> commonColorEdgeSet;
       for (auto side : paintOrderSides)
@@ -567,7 +568,7 @@ namespace krys::web
         }
         else
         {
-          includeEdge = EqualIgnoringSemanticColor(edge.GetColor(), commonColor);
+          includeEdge = EqualIgnoringSemanticColour(edge.GetColor(), commonColor);
         }
 
         if (includeEdge)
@@ -580,7 +581,7 @@ namespace krys::web
       if (useTransparencyLayer)
       {
         _paintInfo.Context().BeginTransparencyLayer(commonColor.AlphaAsFloat());
-        commonColor = commonColor.OpaqueColor();
+        commonColor = commonColor.OpaqueColour();
       }
 
       PaintBorderSides(borderShape, sides, commonColorEdgeSet, antialias, &commonColor);
@@ -747,7 +748,7 @@ namespace krys::web
 
   void BorderPainter::PaintBorderSides(const BorderShape &borderShape, const Sides &sides,
                                        EnumSet<BoxSide> edgesToDraw, bool antialias,
-                                       const Color *overrideColor) const noexcept
+                                       const Colour *overrideColor) const noexcept
   {
     Path roundedPath;
     if (!sides.OuterEdgeIsRectangular)
@@ -820,7 +821,7 @@ namespace krys::web
   void BorderPainter::PaintOneBorderSide(const BorderShape &borderShape, const Sides &sides,
                                          const LayoutRect &sideRect, BoxSide side, BoxSide adjacentSide1,
                                          BoxSide adjacentSide2, const Path *path, bool antialias,
-                                         const Color *overrideColor) const noexcept
+                                         const Colour *overrideColor) const noexcept
   {
     const auto &edgeToRender = sides.Edges.At(side);
     krys_debug_assert(edgeToRender.WidthForPainting());
@@ -833,7 +834,7 @@ namespace krys::web
     bool adjacentSide1StylesMatch = ColorsMatchAtCorner(side, adjacentSide1, sides.Edges);
     bool adjacentSide2StylesMatch = ColorsMatchAtCorner(side, adjacentSide2, sides.Edges);
 
-    const Color &colorToPaint = overrideColor ? *overrideColor : edgeToRender.GetColor();
+    const Colour &colorToPaint = overrideColor ? *overrideColor : edgeToRender.GetColor();
 
     auto &graphicsContext = _paintInfo.Context();
 
@@ -876,7 +877,7 @@ namespace krys::web
 
   void BorderPainter::DrawBoxSideFromPath(const BorderShape &borderShape, const Path &borderPath,
                                           const BorderEdges &edges, float thickness, float drawThickness,
-                                          BoxSide side, Color color, BorderStyle borderStyle,
+                                          BoxSide side, Colour color, BorderStyle borderStyle,
                                           BleedAvoidance bleedAvoidance) const noexcept
   {
     if (thickness <= 0)
@@ -905,8 +906,8 @@ namespace krys::web
         // The extra multiplier is so that the clipping mask can antialias
         // the edges to prevent jaggies.
         graphicsContext.SetStrokeThickness(drawThickness * 2 * 1.1f);
-        graphicsContext.SetStrokeStyle(borderStyle == BorderStyle::Dashed ? StrokeStyle::DashedStroke
-                                                                          : StrokeStyle::DottedStroke);
+        graphicsContext.SetLineStyle(borderStyle == BorderStyle::Dashed ? LineStyle::Dashed
+                                                                        : LineStyle::Dotted);
 
         if (borderStyle == BorderStyle::Dashed)
         {
@@ -922,11 +923,11 @@ namespace krys::web
           auto centerlineRect = centerline.Rect();
           Contract(centerlineRect, FloatBoxExtent {top, right, bottom, left});
           Path centerlinePath;
-          centerlinePath.AddRoundedRect(FloatRoundedRect(centerlineRect, centerlineRadii));
+          centerlinePath.AddRoundedRect(RoundedRect(centerlineRect, centerlineRadii));
           if (auto pattern =
                 GraphicsContext::DashPatternForStrokeLength(centerlinePath.Length(), thickness, true))
           {
-            graphicsContext.SetLineDash(DashArray {pattern->Dash, pattern->Gap}, 0);
+            graphicsContext.SetLineDash({pattern->Dash, pattern->Gap}, 0);
           }
           graphicsContext.SetStrokeThickness(drawThickness * 1.1f);
           graphicsContext.StrokePath(centerlinePath);
@@ -952,7 +953,7 @@ namespace krys::web
             gapLength += (dashLength / numberOfGaps);
           }
 
-          graphicsContext.SetLineDash(DashArray {dashLength, gapLength}, dashLength);
+          graphicsContext.SetLineDash({dashLength, gapLength}, dashLength);
         }
 
         // FIXME: stroking the border path causes issues with tight corners:
@@ -1037,7 +1038,7 @@ namespace krys::web
       default:                  break;
     }
 
-    graphicsContext.SetStrokeStyle(StrokeStyle::NoStroke);
+    graphicsContext.SetLineStyle(LineStyle::None);
     graphicsContext.SetFillColor(color);
 
     auto borderRect = borderShape.SnappedOuterRect(Document().DeviceScaleFactor());
@@ -1175,7 +1176,7 @@ namespace krys::web
   }
 
   void BorderPainter::DrawLineForBoxSide(GraphicsContext &graphicsContext, const web::Document &document,
-                                         const RectF &rect, BoxSide side, Color color,
+                                         const RectF &rect, BoxSide side, Colour color,
                                          BorderStyle borderStyle, float adjacentWidth1, float adjacentWidth2,
                                          bool antialias) noexcept
   {
@@ -1237,16 +1238,16 @@ namespace krys::web
       case BorderStyle::Dashed:
       {
         bool wasAntialiased = graphicsContext.ShouldAntialias();
-        StrokeStyle oldStrokeStyle = graphicsContext.GetStrokeStyle();
+        LineStyle oldLineStyle = graphicsContext.GetLineStyle();
         graphicsContext.SetShouldAntialias(antialias);
         graphicsContext.SetStrokeColor(color);
         graphicsContext.SetStrokeThickness(thickness);
-        graphicsContext.SetStrokeStyle(borderStyle == BorderStyle::Dashed ? StrokeStyle::DashedStroke
-                                                                          : StrokeStyle::DottedStroke);
+        graphicsContext.SetLineStyle(borderStyle == BorderStyle::Dashed ? LineStyle::Dashed
+                                                                        : LineStyle::Dotted);
         graphicsContext.DrawLine(RoundPointToDevicePixels(LayoutPoint(PointF(x1, y1)), deviceScaleFactor),
                                  RoundPointToDevicePixels(LayoutPoint(PointF(x2, y2)), deviceScaleFactor));
         graphicsContext.SetShouldAntialias(wasAntialiased);
-        graphicsContext.SetStrokeStyle(oldStrokeStyle);
+        graphicsContext.SetLineStyle(oldLineStyle);
         break;
       }
       case BorderStyle::Double:
@@ -1256,8 +1257,8 @@ namespace krys::web
 
         if (!adjacentWidth1 && !adjacentWidth2)
         {
-          StrokeStyle oldStrokeStyle = graphicsContext.GetStrokeStyle();
-          graphicsContext.SetStrokeStyle(StrokeStyle::NoStroke);
+          LineStyle oldLineStyle = graphicsContext.GetLineStyle();
+          graphicsContext.SetLineStyle(LineStyle::None);
           graphicsContext.SetFillColor(color);
 
           bool wasAntialiased = graphicsContext.ShouldAntialias();
@@ -1282,7 +1283,7 @@ namespace krys::web
           }
 
           graphicsContext.SetShouldAntialias(wasAntialiased);
-          graphicsContext.SetStrokeStyle(oldStrokeStyle);
+          graphicsContext.SetLineStyle(oldLineStyle);
         }
         else
         {
@@ -1457,19 +1458,19 @@ namespace krys::web
       case BorderStyle::Outset: color = CalculateBorderStyleColor(borderStyle, side, color); [[fallthrough]];
       case BorderStyle::Solid:
       {
-        StrokeStyle oldStrokeStyle = graphicsContext.GetStrokeStyle();
+        LineStyle oldLineStyle = graphicsContext.GetLineStyle();
         krys_debug_assert(x2 >= x1);
         krys_debug_assert(y2 >= y1);
         if (!adjacentWidth1 && !adjacentWidth2)
         {
-          graphicsContext.SetStrokeStyle(StrokeStyle::NoStroke);
+          graphicsContext.SetLineStyle(LineStyle::None);
           graphicsContext.SetFillColor(color);
           bool wasAntialiased = graphicsContext.ShouldAntialias();
           graphicsContext.SetShouldAntialias(antialias);
           drawBorderRect(
             SnapRectToDevicePixels(LayoutRect(RectF(x1, y1, x2 - x1, y2 - y1)), deviceScaleFactor));
           graphicsContext.SetShouldAntialias(wasAntialiased);
-          graphicsContext.SetStrokeStyle(oldStrokeStyle);
+          graphicsContext.SetLineStyle(oldLineStyle);
           return;
         }
 
@@ -1509,14 +1510,14 @@ namespace krys::web
             break;
         }
 
-        graphicsContext.SetStrokeStyle(StrokeStyle::NoStroke);
+        graphicsContext.SetLineStyle(LineStyle::None);
         graphicsContext.SetFillColor(color);
         bool wasAntialiased = graphicsContext.ShouldAntialias();
         graphicsContext.SetShouldAntialias(antialias);
         graphicsContext.FillPath(Path(quad));
         graphicsContext.SetShouldAntialias(wasAntialiased);
 
-        graphicsContext.SetStrokeStyle(oldStrokeStyle);
+        graphicsContext.SetLineStyle(oldLineStyle);
         break;
       }
     }
@@ -1544,8 +1545,8 @@ namespace krys::web
 
   // This never changes the alpha of the color, so it's OK that callers don't check for
   // PaintBehavior::ForceBlackBorder.
-  Color BorderPainter::CalculateBorderStyleColor(const BorderStyle &style, const BoxSide &side,
-                                                 const Color &color) noexcept
+  Colour BorderPainter::CalculateBorderStyleColor(const BorderStyle &style, const BoxSide &side,
+                                                  const Colour &color) noexcept
   {
     krys_debug_assert(style == BorderStyle::Inset || style == BorderStyle::Outset);
 

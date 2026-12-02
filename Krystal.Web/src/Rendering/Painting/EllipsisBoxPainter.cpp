@@ -33,8 +33,8 @@
 namespace krys::web
 {
   EllipsisBoxPainter::EllipsisBoxPainter(const inline_iterator::LineBox &lineBox, PaintInfo &paintInfo,
-                                         const LayoutPoint &paintOffset, Color selectionForegroundColor,
-                                         Color selectionBackgroundColor) noexcept
+                                         const LayoutPoint &paintOffset, Colour selectionForegroundColor,
+                                         Colour selectionBackgroundColor) noexcept
       : _lineBox(lineBox), _paintInfo(paintInfo), _paintOffset(paintOffset),
         _selectionForegroundColor(krys::move(selectionForegroundColor)),
         _selectionBackgroundColor(krys::move(selectionBackgroundColor))
@@ -76,10 +76,12 @@ namespace krys::web
     {
       const auto &zoomFactor = lineStyle.UsedZoomForLength();
       auto &shadow = shadows[0];
-      context.SetDropShadow({LayoutSize(LayoutUnit(shadow.Location.x().ResolveZoom(zoomFactor)),
-                                        LayoutUnit(shadow.Location.y().ResolveZoom(zoomFactor))),
-                             shadow.Blur.ResolveZoom(zoomFactor),
-                             lineStyle.ColorResolvingCurrentColor(shadow.Color), ShadowRadiusMode::Default});
+      const float blur = shadow.Blur.ResolveZoom(zoomFactor);
+      context.SetDropShadow(
+        {.Offset = SizeF(LayoutSize(LayoutUnit(shadow.Location.x().ResolveZoom(zoomFactor)),
+                                    LayoutUnit(shadow.Location.y().ResolveZoom(zoomFactor)))),
+         .BlurRadius = {blur, blur},
+         .Colour = lineStyle.ColorResolvingCurrentColor(shadow.Color).ToColourTypeLossy<SRGBA<uint8>>()});
       setShadow = true;
     }
 
@@ -127,7 +129,7 @@ namespace krys::web
     // If the text color ends up being the same as the selection background, invert the selection background.
     if (textColor == backgroundColor)
     {
-      backgroundColor = backgroundColor.InvertedColorWithAlpha(1.0);
+      backgroundColor = backgroundColor.InvertedColourWithAlpha(1.0);
     }
 
     GraphicsContextStateSaver stateSaver {context};

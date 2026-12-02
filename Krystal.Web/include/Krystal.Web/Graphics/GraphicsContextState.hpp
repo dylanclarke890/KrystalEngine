@@ -26,9 +26,10 @@
 #pragma once
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
-#include "Krystal.Web/Graphics/GraphicsStyle.hpp"
+#include "Krystal.Paint/DropShadow.hpp"
+#include "Krystal.Paint/LayerFilter.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
-#include "Krystal.Web/Graphics/Paths/WindRule.hpp"
 #include "Krystal.Web/Graphics/SourceBrush.hpp"
 
 namespace krys
@@ -46,11 +47,13 @@ namespace krys::web
 
     StrokeBrush,
     StrokeThickness,
+    /// @brief The stroke style's caps, joins, miter limit and dashes; its width is the stroke thickness.
     StrokeStyle,
+    LineStyle,
 
     CompositeMode,
     DropShadow,
-    Style,
+    LayerFilter,
 
     Alpha,
     TextDrawingMode,
@@ -102,16 +105,18 @@ namespace krys::web
     };
 
   private:
-    SourceBrush _fillBrush {web::Color::black};
-    SourceBrush _strokeBrush {web::Color::black};
+    SourceBrush _fillBrush {Colour::black};
+    SourceBrush _strokeBrush {Colour::black};
     ChangeFlags _changeFlags;
-    float _strokeThickness {0};
+    /// @brief How strokes are drawn; its width is the stroke thickness. The miter limit starts at 4, as
+    /// SVG's.
+    krys::StrokeStyle _strokeStyle {.Width = 0.f, .MiterLimit = 4.f};
     WindRule _fillRule {WindRule::NonZero};
-    web::StrokeStyle _strokeStyle {web::StrokeStyle::SolidStroke};
+    web::LineStyle _lineStyle {web::LineStyle::Solid};
 
-    web::CompositeMode _compositeMode {CompositeOperator::SourceOver, BlendMode::Normal};
-    Maybe<GraphicsDropShadow> _dropShadow;
-    Maybe<GraphicsStyle> _style;
+    CompositeMode _compositeMode {CompositeOperator::SourceOver, BlendMode::Normal};
+    Maybe<krys::DropShadow> _dropShadow;
+    Maybe<krys::LayerFilter> _layerFilter;
 
     float _alpha {1};
     InterpolationQuality _imageInterpolationQuality {InterpolationQuality::Default};
@@ -158,7 +163,7 @@ namespace krys::web
       SetProperty(Change::FillBrush, &GraphicsContextState::_fillBrush, brush);
     }
 
-    void SetFillColor(const web::Color &color) noexcept
+    void SetFillColor(const Colour &color) noexcept
     {
       SetProperty(Change::FillBrush, &GraphicsContextState::_fillBrush, SourceBrush {color});
     }
@@ -200,7 +205,7 @@ namespace krys::web
       SetProperty(Change::StrokeBrush, &GraphicsContextState::_strokeBrush, brush);
     }
 
-    void SetStrokeColor(const web::Color &color) noexcept
+    void SetStrokeColor(const Colour &color) noexcept
     {
       SetProperty(Change::StrokeBrush, &GraphicsContextState::_strokeBrush, SourceBrush {color});
     }
@@ -219,52 +224,81 @@ namespace krys::web
 
     KRYS_NODISCARD float StrokeThickness() const noexcept
     {
-      return _strokeThickness;
+      return _strokeStyle.Width;
     }
 
     void SetStrokeThickness(float strokeThickness) noexcept
     {
-      SetProperty(Change::StrokeThickness, &GraphicsContextState::_strokeThickness, strokeThickness);
+      SetStrokeStyleProperty(Change::StrokeThickness, &krys::StrokeStyle::Width, strokeThickness);
     }
 
-    KRYS_NODISCARD web::StrokeStyle GetStrokeStyle() const noexcept
+    KRYS_NODISCARD const krys::StrokeStyle &GetStrokeStyle() const noexcept
     {
       return _strokeStyle;
     }
 
-    void SetStrokeStyle(web::StrokeStyle strokeStyle) noexcept
+    void SetLineCap(LineCap lineCap) noexcept
     {
-      SetProperty(Change::StrokeStyle, &GraphicsContextState::_strokeStyle, strokeStyle);
+      SetStrokeStyleProperty(Change::StrokeStyle, &krys::StrokeStyle::Cap, lineCap);
     }
 
-    KRYS_NODISCARD const web::CompositeMode &GetCompositeMode() const noexcept
+    void SetLineJoin(LineJoin lineJoin) noexcept
+    {
+      SetStrokeStyleProperty(Change::StrokeStyle, &krys::StrokeStyle::Join, lineJoin);
+    }
+
+    void SetMiterLimit(float miterLimit) noexcept
+    {
+      SetStrokeStyleProperty(Change::StrokeStyle, &krys::StrokeStyle::MiterLimit, miterLimit);
+    }
+
+    /// @brief Alternating dash and gap lengths, starting @p dashOffset into the pattern; none for a solid
+    /// stroke.
+    void SetLineDash(List<float> dashes, float dashOffset) noexcept
+    {
+      SetStrokeStyleProperty(Change::StrokeStyle, &krys::StrokeStyle::Dashes, krys::move(dashes));
+      SetStrokeStyleProperty(Change::StrokeStyle, &krys::StrokeStyle::DashOffset, dashOffset);
+    }
+
+    KRYS_NODISCARD web::LineStyle GetLineStyle() const noexcept
+    {
+      return _lineStyle;
+    }
+
+    void SetLineStyle(web::LineStyle lineStyle) noexcept
+    {
+      SetProperty(Change::LineStyle, &GraphicsContextState::_lineStyle, lineStyle);
+    }
+
+    KRYS_NODISCARD const CompositeMode &GetCompositeMode() const noexcept
     {
       return _compositeMode;
     }
 
-    void SetCompositeMode(web::CompositeMode compositeMode) noexcept
+    void SetCompositeMode(CompositeMode compositeMode) noexcept
     {
       SetProperty(Change::CompositeMode, &GraphicsContextState::_compositeMode, compositeMode);
     }
 
-    KRYS_NODISCARD const Maybe<GraphicsDropShadow> &DropShadow() const noexcept
+    KRYS_NODISCARD const Maybe<krys::DropShadow> &DropShadow() const noexcept
     {
       return _dropShadow;
     }
 
-    void SetDropShadow(const Maybe<GraphicsDropShadow> &dropShadow) noexcept
+    void SetDropShadow(const Maybe<krys::DropShadow> &dropShadow) noexcept
     {
       SetProperty(Change::DropShadow, &GraphicsContextState::_dropShadow, dropShadow);
     }
 
-    KRYS_NODISCARD const Maybe<GraphicsStyle> &Style() const noexcept
+    /// @brief The filter the next transparency layer is composited with, in the current coordinates.
+    KRYS_NODISCARD const Maybe<krys::LayerFilter> &GetLayerFilter() const noexcept
     {
-      return _style;
+      return _layerFilter;
     }
 
-    void SetStyle(const Maybe<GraphicsStyle> &style) noexcept
+    void SetLayerFilter(const Maybe<krys::LayerFilter> &layerFilter) noexcept
     {
-      SetProperty(Change::Style, &GraphicsContextState::_style, style);
+      SetProperty(Change::LayerFilter, &GraphicsContextState::_layerFilter, layerFilter);
     }
 
     KRYS_NODISCARD float Alpha() const noexcept
@@ -374,6 +408,17 @@ namespace krys::web
         return;
       }
       this->*property = value;
+      _changeFlags.Add(change);
+    }
+
+    template <typename T>
+    void SetStrokeStyleProperty(Change change, T krys::StrokeStyle::*property, T value) noexcept
+    {
+      if (_strokeStyle.*property == value)
+      {
+        return;
+      }
+      _strokeStyle.*property = krys::move(value);
       _changeFlags.Add(change);
     }
   };

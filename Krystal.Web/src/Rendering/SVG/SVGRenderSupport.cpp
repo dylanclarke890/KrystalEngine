@@ -26,9 +26,9 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
-#include "Krystal.Core/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderAncestorIterator.hpp"
@@ -594,7 +594,9 @@ namespace krys::web
         {
           return false;
         }
-        return FloatRoundedRect {referenceBox}.GetPath().Contains(point);
+        Path path;
+        path.AddRoundedRect(RoundedRect {referenceBox});
+        return path.Contains(point);
       }
       return true;
     }
@@ -619,7 +621,9 @@ namespace krys::web
     else if (auto box = clipPath.TryBox())
     {
       auto referenceBox = ClipPathReferenceBox(renderer, box->ReferenceBox());
-      context.ClipPath(FloatRoundedRect {referenceBox}.GetPath());
+      Path path;
+      path.AddRoundedRect(RoundedRect {referenceBox});
+      context.ClipPath(path);
     }
   }
 
@@ -711,7 +715,7 @@ namespace krys::web
     const auto &dashes = style.StrokeDashArray();
     if (dashes.IsNone())
     {
-      context.SetStrokeStyle(StrokeStyle::SolidStroke);
+      context.SetLineStyle(LineStyle::Solid);
     }
     else
     {
@@ -732,28 +736,28 @@ namespace krys::web
 
       bool canSetLineDash = false;
       auto dashArray =
-        DashArray(std::from_range, dashes
-                                     | std::views::transform(
-                                       [&](const auto &dash) -> DashArrayElement
-                                       {
-                                         auto value = lengthContext.ValueForLength(dash, style::ZoomNeeded {})
-                                                      * scaleFactor;
-                                         if (value > 0)
-                                         {
-                                           canSetLineDash = true;
-                                         }
-                                         return value;
-                                       }));
+        List<float>(std::from_range,
+                    dashes
+                      | std::views::transform(
+                        [&](const auto &dash) -> float
+                        {
+                          auto value = lengthContext.ValueForLength(dash, style::ZoomNeeded {}) * scaleFactor;
+                          if (value > 0)
+                          {
+                            canSetLineDash = true;
+                          }
+                          return value;
+                        }));
 
       if (canSetLineDash)
       {
-        context.SetLineDash(dashArray,
+        context.SetLineDash(krys::move(dashArray),
                             lengthContext.ValueForLength(style.StrokeDashOffset(), style::ZoomNeeded {})
                               * scaleFactor);
       }
       else
       {
-        context.SetStrokeStyle(StrokeStyle::SolidStroke);
+        context.SetLineStyle(LineStyle::Solid);
       }
     }
   }

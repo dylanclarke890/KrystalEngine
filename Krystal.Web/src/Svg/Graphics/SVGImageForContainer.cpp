@@ -18,8 +18,8 @@
  */
 
 #include "Krystal.Web/Svg/Graphics/SVGImageForContainer.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 
 namespace krys::web

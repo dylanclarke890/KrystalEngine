@@ -19,9 +19,9 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Rect.hpp"
-#include "Krystal.Core/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
+#include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 
 namespace krys::boo
 {
@@ -53,7 +53,7 @@ namespace krys::boo
                                       const TransformationMatrix &modelViewMatrix = {},
                                       float opacity = 1.0) noexcept = 0;
 
-    virtual void DrawBorder(TextureMapper &textureMapper, const web::Color &color, float borderWidth,
+    virtual void DrawBorder(TextureMapper &textureMapper, const Colour &color, float borderWidth,
                             const RectF &targetRect, const TransformationMatrix &transform) noexcept;
 
     void SetClient(Client *client) noexcept

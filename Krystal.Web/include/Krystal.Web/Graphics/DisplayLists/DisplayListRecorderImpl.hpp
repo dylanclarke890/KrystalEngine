@@ -70,25 +70,17 @@ namespace krys::web::display_list
 
     void ConcatCTM(const AffineTransform &) noexcept final;
 
-    void SetLineCap(LineCap) noexcept final;
-
-    void SetLineDash(const DashArray &, float dashOffset) noexcept final;
-
-    void SetLineJoin(LineJoin) noexcept final;
-
-    void SetMiterLimit(float) noexcept final;
-
     void ResetClip() noexcept final;
 
     void Clip(const RectF &) noexcept final;
 
-    void ClipRoundedRect(const FloatRoundedRect &) noexcept final;
+    void ClipRoundedRect(const RoundedRect &) noexcept final;
 
     void ClipOut(const RectF &) noexcept final;
 
     void ClipOut(const Path &) noexcept final;
 
-    void ClipOutRoundedRect(const FloatRoundedRect &) noexcept final;
+    void ClipOutRoundedRect(const RoundedRect &) noexcept final;
 
     void ClipPath(const Path &, WindRule = WindRule::EvenOdd) noexcept final;
 
@@ -96,7 +88,7 @@ namespace krys::web::display_list
 
     void BeginTransparencyLayer(float) noexcept final;
 
-    void BeginTransparencyLayer(CompositeOperator, web::BlendMode = BlendMode::Normal) noexcept final;
+    void BeginTransparencyLayer(CompositeOperator, krys::BlendMode = BlendMode::Normal) noexcept final;
 
     void EndTransparencyLayer() noexcept final;
 
@@ -105,7 +97,7 @@ namespace krys::web::display_list
     void DrawLine(const PointF &point1, const PointF &point2) noexcept final;
 
     void DrawLinesForText(const PointF &, float thickness, Span<const SegmentF>, bool isPrinting,
-                          bool doubleLines, web::StrokeStyle) noexcept final;
+                          bool doubleLines, web::LineStyle) noexcept final;
 
     void DrawDotsForDocumentMarker(const RectF &, DocumentMarkerLineStyle) noexcept final;
 
@@ -113,10 +105,10 @@ namespace krys::web::display_list
 
     void DrawPath(const Path &) noexcept final;
 
-    void DrawFocusRing(const Path &, float outlineWidth, const Color &) noexcept final;
+    void DrawFocusRing(const Path &, float outlineWidth, const Colour &) noexcept final;
 
     void DrawFocusRing(const List<RectF> &, float outlineOffset, float outlineWidth,
-                       const Color &) noexcept final;
+                       const Colour &) noexcept final;
 
     void FillEllipse(const RectF &) noexcept final;
 
@@ -124,20 +116,20 @@ namespace krys::web::display_list
 
     void FillRect(const RectF &, RequiresClipToRect = RequiresClipToRect::Yes) noexcept final;
 
-    void FillRect(const RectF &, const Color &) noexcept final;
+    void FillRect(const RectF &, const Colour &) noexcept final;
 
     void FillRect(const RectF &, Gradient &) noexcept final;
 
     void FillRect(const RectF &, Gradient &, const AffineTransform &,
                   RequiresClipToRect = RequiresClipToRect::Yes) noexcept final;
 
-    void FillRect(const RectF &, const Color &, CompositeOperator,
-                  web::BlendMode = BlendMode::Normal) noexcept final;
+    void FillRect(const RectF &, const Colour &, CompositeOperator,
+                  krys::BlendMode = BlendMode::Normal) noexcept final;
 
-    void FillRoundedRect(const FloatRoundedRect &, const Color &,
-                         web::BlendMode = BlendMode::Normal) noexcept final;
+    void FillRoundedRect(const RoundedRect &, const Colour &,
+                         krys::BlendMode = BlendMode::Normal) noexcept final;
 
-    void FillRectWithRoundedHole(const RectF &, const FloatRoundedRect &, const Color &) noexcept final;
+    void FillRectWithRoundedHole(const RectF &, const RoundedRect &, const Colour &) noexcept final;
 
     void DrawGlyphs(const Font &, Span<const GlyphBufferGlyph>, Span<const GlyphBufferAdvance>,
                     const PointF &localAnchor, FontSmoothingMode) noexcept final;
@@ -147,7 +139,7 @@ namespace krys::web::display_list
 
     void DrawDisplayList(const DisplayList &) noexcept final;
 
-    void DrawControlPart(ControlPart &, const FloatRoundedRect &borderRect, float deviceScaleFactor,
+    void DrawControlPart(ControlPart &, const RoundedRect &borderRect, float deviceScaleFactor,
                          const ControlStyle &) noexcept final;
 
     void DrawNativeImage(NativeImage &, const RectF &destRect, const RectF &srcRect,

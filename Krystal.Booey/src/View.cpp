@@ -7,10 +7,10 @@
 #include "Krystal.Booey/FileLoaderStrategy.hpp"
 #include "Krystal.Booey/GraphicsContextRender2D.hpp"
 #include "Krystal.Booey/Input.hpp"
-#include "Krystal.Booey/PathStrokerStrategy.hpp"
 #include "Krystal.Booey/PopupMenuOverlay.hpp"
 #include "Krystal.Booey/SystemClipboard.hpp"
 #include "Krystal.Booey/ValidationMessageOverlay.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
 #include "Krystal.Net/Url.hpp"
@@ -21,7 +21,6 @@
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
@@ -165,9 +164,10 @@ namespace krys::boo
       _rootLayer = layer ? &Downcast<GraphicsLayerTextureMapper>(*layer) : nullptr;
     }
 
-    KRYS_NODISCARD RefPtr<web::ImageBuffer>
-      CreateImageBuffer(const SizeF &size, web::RenderingMode mode, web::RenderingPurpose purpose,
-                        float resolutionScale, const web::DestinationColorSpace &) const noexcept override
+    KRYS_NODISCARD RefPtr<web::ImageBuffer> CreateImageBuffer(const SizeF &size, web::RenderingMode mode,
+                                                              web::RenderingPurpose purpose,
+                                                              float resolutionScale,
+                                                              DestinationColourSpace) const noexcept override
     {
       // Accelerated buffers draw into textures with Render2D; the rest record into display lists.
       // FIXME: The colour space (sRGB, 8 bits a channel).
@@ -193,8 +193,8 @@ namespace krys::boo
       return CreateRef<PopupMenuOverlay>(*_view, client);
     }
 
-    KRYS_NODISCARD RefPtr<web::ColorChooser>
-      CreateColorChooser(web::ColorChooserClient &client, const web::Color &initialColor) noexcept override
+    KRYS_NODISCARD RefPtr<web::ColorChooser> CreateColorChooser(web::ColorChooserClient &client,
+                                                                const Colour &initialColor) noexcept override
     {
       if (!_view)
       {
@@ -606,11 +606,6 @@ namespace krys::boo
     {
       static SystemClipboard systemClipboard;
       strategies.SetSystemClipboard(&systemClipboard);
-    }
-    if (!strategies.GetPathStrokeStrategy())
-    {
-      static PathStrokerStrategy pathStroker;
-      strategies.SetPathStrokeStrategy(&pathStroker);
     }
 
     _webClient->SetView(this);

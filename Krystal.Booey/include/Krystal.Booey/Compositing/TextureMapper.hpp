@@ -1,13 +1,13 @@
 ﻿#pragma once
 
 #include "Krystal.Booey/Compositing/BitmapTexturePool.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
-#include "Krystal.Core/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Expected.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp"
 
@@ -18,9 +18,13 @@ namespace krys::web
   class Image;
 }
 
-namespace krys::boo
+namespace krys::text
 {
   class FontFaceCache;
+}
+
+namespace krys::boo
+{
   class ImageBufferRender2DBackend;
   class ImageBufferTextures;
 
@@ -46,7 +50,7 @@ namespace krys::boo
 
   private:
     gfx::Device &_device;
-    FontFaceCache &_fonts;
+    text::FontFaceCache &_fonts;
     /// @brief Paints layers' contents into their textures.
     UniquePtr<gfx::Renderer2D> _contentsRenderer;
     UniquePtr<ImageBufferTextures> _imageBuffers;
@@ -67,7 +71,7 @@ namespace krys::boo
 
   public:
     KRYS_NODISCARD static Expected<UniquePtr<TextureMapper>> Create(gfx::Device &device,
-                                                                    FontFaceCache &fonts) noexcept;
+                                                                    text::FontFaceCache &fonts) noexcept;
 
     ~TextureMapper() noexcept;
 
@@ -82,10 +86,10 @@ namespace krys::boo
 
     void EndPainting() noexcept;
 
-    void DrawBorder(const web::Color &color, float borderWidth, const RectF &targetRect,
+    void DrawBorder(const Colour &color, float borderWidth, const RectF &targetRect,
                     const TransformationMatrix &modelViewMatrix) noexcept;
 
-    void DrawNumber(int32 number, const web::Color &color, const PointF &targetPoint,
+    void DrawNumber(int32 number, const Colour &color, const PointF &targetPoint,
                     const TransformationMatrix &modelViewMatrix) noexcept;
 
     void DrawTexture(const BitmapTexture &texture, const RectF &target,
@@ -101,10 +105,10 @@ namespace krys::boo
     /// of the frame's passes; invalid if it can't be. Between `BeginPainting` and `EndPainting`.
     KRYS_NODISCARD gfx::TextureHandle RenderImageBuffer(ImageBufferRender2DBackend &backend) noexcept;
 
-    void DrawSolidColor(const RectF &rect, const TransformationMatrix &matrix, const web::Color &color,
+    void DrawSolidColor(const RectF &rect, const TransformationMatrix &matrix, const Colour &color,
                         bool isBlendingAllowed) noexcept;
 
-    void BeginClip(const TransformationMatrix &modelViewMatrix, const web::FloatRoundedRect &rect) noexcept;
+    void BeginClip(const TransformationMatrix &modelViewMatrix, const RoundedRect &rect) noexcept;
 
     void EndClip() noexcept;
 
@@ -118,7 +122,7 @@ namespace krys::boo
     void SetMaskMode(bool maskMode) noexcept;
 
     void BeginGroup(float opacity, BlendMode blendMode, const web::FilterOperations &filters,
-                    gfx::EdgeMode2D blurEdgeMode = gfx::EdgeMode2D::None) noexcept;
+                    FilterEdgeMode blurEdgeMode = FilterEdgeMode::None) noexcept;
 
     void EndGroup() noexcept;
 
@@ -155,14 +159,14 @@ namespace krys::boo
                         const PointI &sourceOffset) noexcept;
 
   private:
-    TextureMapper(gfx::Device &device, FontFaceCache &fonts,
+    TextureMapper(gfx::Device &device, text::FontFaceCache &fonts,
                   UniquePtr<gfx::Renderer2D> &&contentsRenderer) noexcept;
 
     /// @brief Draws under `matrix`, from the view's coordinates, after the base transform.
     void SetTransform(const TransformationMatrix &matrix) noexcept;
 
     /// @brief How a texture of @p textureSize drawn into @p targetRect is sampled.
-    KRYS_NODISCARD gfx::SamplerFilter
+    KRYS_NODISCARD InterpolationQuality
       ScalingFilter(const SizeI &textureSize, const RectF &targetRect,
                     const TransformationMatrix &modelViewMatrix) const noexcept;
 

@@ -26,8 +26,8 @@
  */
 
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
-#include "Krystal.Core/Geometry/GeometryUtilities.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -462,9 +462,9 @@ namespace krys::web
 
     // Draw an outline rect where the image should be.
     GraphicsContext &context = paintInfo.Context();
-    context.SetStrokeStyle(StrokeStyle::SolidStroke);
-    context.SetStrokeColor(Color::lightGray);
-    context.SetFillColor(Color::transparentBlack);
+    context.SetLineStyle(LineStyle::Solid);
+    context.SetStrokeColor(Colour::lightGray);
+    context.SetFillColor(Colour::transparentBlack);
     context.DrawRect(SnapRectToDevicePixels(LayoutRect({paintOffset.X() + leftBorder + leftPadding,
                                                         paintOffset.Y() + topBorder + topPadding},
                                                        contentSize),

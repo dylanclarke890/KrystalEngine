@@ -21,14 +21,14 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Dom/Types/QualifiedName.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Svg/Internals/SVGParserUtilities.hpp"
 #include <cmath>
 #include <utility>
@@ -68,16 +68,16 @@ namespace krys::web
   };
 
   template <>
-  struct SVGPropertyTraits<Color>
+  struct SVGPropertyTraits<Colour>
   {
-    KRYS_NODISCARD static Color InitialValue() noexcept
+    KRYS_NODISCARD static Colour InitialValue() noexcept
     {
-      return Color();
+      return Colour();
     }
 
-    KRYS_NODISCARD static Color FromString(SVGElement &, DOMStringView) noexcept;
+    KRYS_NODISCARD static Colour FromString(SVGElement &, DOMStringView) noexcept;
 
-    KRYS_NODISCARD static DOMString ToString(const Color &) noexcept;
+    KRYS_NODISCARD static DOMString ToString(const Colour &) noexcept;
   };
 
   template <>

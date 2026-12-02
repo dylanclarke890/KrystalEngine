@@ -22,9 +22,9 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
 
 namespace krys::web
@@ -33,22 +33,22 @@ namespace krys::web
   class FEFlood final : public FilterEffect
   {
   private:
-    Color _floodColor;
+    Colour _floodColor;
     float _floodOpacity;
 
   public:
     KRYS_NODISCARD static Ref<FEFlood>
-      Create(const Color &floodColor, float floodOpacity,
-             const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+      Create(const Colour &floodColor, float floodOpacity,
+             DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     KRYS_NODISCARD bool operator==(const FEFlood &other) const noexcept;
 
-    KRYS_NODISCARD const Color &FloodColor() const noexcept
+    KRYS_NODISCARD const Colour &FloodColor() const noexcept
     {
       return _floodColor;
     }
 
-    bool SetFloodColor(const Color &color) noexcept;
+    bool SetFloodColor(const Colour &color) noexcept;
 
     KRYS_NODISCARD float FloodOpacity() const noexcept
     {
@@ -59,12 +59,16 @@ namespace krys::web
 
     // feFlood does not perform color interpolation of any kind, so the result is always in the current
     // color space regardless of the value of color-interpolation-filters.
-    void SetOperatingColorSpace(const DestinationColorSpace &) noexcept override
+    void SetOperatingColorSpace(DestinationColourSpace) noexcept override
     {
     }
 
   private:
-    FEFlood(Color floodColor, float floodOpacity, const DestinationColorSpace &colorSpace) noexcept;
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
+    FEFlood(Colour floodColor, float floodOpacity, DestinationColourSpace colorSpace) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override
     {

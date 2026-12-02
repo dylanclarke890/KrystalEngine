@@ -373,7 +373,7 @@ namespace krys::web
     GraphicsContextStateSaver stateSaver(info.Context());
 
     info.Context().SetStrokeThickness(ruleThickness);
-    info.Context().SetStrokeStyle(StrokeStyle::SolidStroke);
+    info.Context().SetLineStyle(LineStyle::Solid);
     info.Context().SetStrokeColor(Style().ColorResolvingCurrentColor(css::PropertyId::Color));
     LayoutPoint ruleOffsetFrom =
       paintOffset + Location() + LayoutPoint(0_lu, _radicalOperatorTop + ruleThickness / 2);

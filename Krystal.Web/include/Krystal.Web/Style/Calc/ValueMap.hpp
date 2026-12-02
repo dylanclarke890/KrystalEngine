@@ -28,10 +28,10 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Style/Calc/Value.hpp"
 
 namespace krys::web::style::calc

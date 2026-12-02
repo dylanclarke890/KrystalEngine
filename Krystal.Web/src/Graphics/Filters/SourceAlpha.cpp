@@ -20,15 +20,16 @@
 
 #include "Krystal.Web/Graphics/Filters/SourceAlpha.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 
 namespace krys::web
 {
-  Ref<SourceAlpha> SourceAlpha::Create(const DestinationColorSpace &colorSpace) noexcept
+  Ref<SourceAlpha> SourceAlpha::Create(DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new SourceAlpha(colorSpace));
   }
 
-  SourceAlpha::SourceAlpha(const DestinationColorSpace &colorSpace) noexcept
+  SourceAlpha::SourceAlpha(DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::SourceAlpha, colorSpace)
   {
   }
@@ -37,5 +38,15 @@ namespace krys::web
   {
     ts << Indent << u8"[SourceAlpha]\n";
     return ts;
+  }
+
+  bool SourceAlpha::BuildFilterNode(FilterGraphBuilder &, const Filter &, Span<const Ref<FilterImage>>,
+                                    Span<const FilterInput>, const FilterImage &,
+                                    FilterNode &node) const noexcept
+  {
+    node.Type = FilterNode::Kind::ColourMatrix;
+    node.Matrix = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+                   0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f};
+    return true;
   }
 }

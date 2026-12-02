@@ -12,7 +12,7 @@ namespace krys::web::tests
       for (auto mode : {RenderingMode::Unaccelerated, RenderingMode::Accelerated, RenderingMode::DisplayList})
       {
         auto buffer =
-          ImageBuffer::Create({10, 20}, mode, RenderingPurpose::Canvas, 2, DestinationColorSpace::SRGB());
+          ImageBuffer::Create({10, 20}, mode, RenderingPurpose::Canvas, 2, DestinationColourSpace::SRGB);
         REQUIRE(buffer);
         CHECK(buffer->GetRenderingMode() == RenderingMode::DisplayList);
         CHECK(buffer->Purpose() == RenderingPurpose::Canvas);
@@ -21,14 +21,14 @@ namespace krys::web::tests
       }
       CHECK(ImageBuffer::Create({10, 20}, 1)->Purpose() == RenderingPurpose::Unspecified);
       CHECK_FALSE(ImageBuffer::Create({0, 20}, RenderingMode::Accelerated, RenderingPurpose::Canvas, 1,
-                                      DestinationColorSpace::SRGB()));
+                                      DestinationColourSpace::SRGB));
     }
 
     SECTION("the host makes the modes it has backends for")
     {
       AcceleratingWebClient client;
       auto accelerated = ImageBuffer::Create({10, 20}, RenderingMode::Accelerated, RenderingPurpose::Canvas,
-                                             1, DestinationColorSpace::SRGB(), &client);
+                                             1, DestinationColourSpace::SRGB, &client);
       REQUIRE(accelerated);
       CHECK(client.BuffersMade == 1);
       CHECK(accelerated->GetRenderingMode() == RenderingMode::Accelerated);
@@ -44,7 +44,7 @@ namespace krys::web::tests
 
       // The host has no unaccelerated backend: the page's display list is used.
       auto unaccelerated = ImageBuffer::Create({10, 20}, RenderingMode::Unaccelerated, RenderingPurpose::DOM,
-                                               1, DestinationColorSpace::SRGB(), &client);
+                                               1, DestinationColourSpace::SRGB, &client);
       REQUIRE(unaccelerated);
       CHECK(client.BuffersMade == 1);
       CHECK(unaccelerated->GetRenderingMode() == RenderingMode::DisplayList);

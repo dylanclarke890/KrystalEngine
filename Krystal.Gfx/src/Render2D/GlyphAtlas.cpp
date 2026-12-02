@@ -21,7 +21,10 @@ namespace krys::gfx
     {
       mix(std::bit_cast<uint32>(value));
     }
-    mix(std::bit_cast<uint32>(key.Blur));
+    for (const auto value : key.Blur)
+    {
+      mix(std::bit_cast<uint32>(value));
+    }
     return seed;
   }
 
@@ -37,11 +40,12 @@ namespace krys::gfx
   {
   }
 
-  Maybe<GlyphLocation> GlyphAtlas::GetGlyph(const FontFace2D &face, uint32 glyph, float size, uint32 subpixel,
-                                            const AffineTransform &linear, float blur) noexcept
+  Maybe<GlyphLocation> GlyphAtlas::GetGlyph(const text::FontFace &face, uint32 glyph, float size,
+                                            uint32 subpixel, const AffineTransform &linear,
+                                            Array<float, 2> blur) noexcept
   {
     subpixel %= SubpixelPositions;
-    blur = blur > 0.f && std::isfinite(blur) ? blur : 0.f;
+    blur = detail::ValidBlur(blur);
     const Key key {.Face = face.Id(),
                    .Glyph = glyph,
                    .Size = size,
@@ -77,7 +81,7 @@ namespace krys::gfx
     ++_stats.Rasterised;
 
     // A shadow's glyph is coverage (a colour glyph's alpha), blurred.
-    if (blur > 0.f && !bitmap->Bounds.IsEmpty())
+    if ((blur[0] > 0.f || blur[1] > 0.f) && !bitmap->Bounds.IsEmpty())
     {
       CoverageMask coverage {.Bounds = bitmap->Bounds, .Coverage = {}};
       if (bitmap->Colour)

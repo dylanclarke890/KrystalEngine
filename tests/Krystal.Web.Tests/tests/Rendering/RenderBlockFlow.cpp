@@ -158,7 +158,7 @@ layer at (0,0) size 800x600
     fixture.Document->UpdateStyleIfNeeded();
     REQUIRE(parent.FirstChild() == anonymous);
     CHECK(anonymous->Style().ColorResolvingCurrentColor(css::PropertyId::Color)
-          == Color(SRGBA<uint8> {255, 0, 0}));
+          == Colour(SRGBA<uint8> {255, 0, 0}));
   }
 
   TEST_CASE("RenderBlockFlow: paints floats over block backgrounds", "[Rendering][RenderBlockFlow][Painting]")

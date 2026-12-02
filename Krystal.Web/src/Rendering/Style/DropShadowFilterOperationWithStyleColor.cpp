@@ -27,7 +27,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
 
 namespace krys::web::style
 {
@@ -63,7 +62,7 @@ namespace krys::web::style
     {
       return DropShadowFilterOperationWithStyleColor::Create(
         web::Blend(_location, PointI(), context), web::Blend(_stdDeviation, 0, context),
-        web::Blend(toColor, web::Color::transparentBlack, context));
+        web::Blend(toColor, Colour::transparentBlack, context));
     }
 
     const auto *fromOperation = Downcast<DropShadowFilterOperationWithStyleColor>(from);
@@ -71,7 +70,7 @@ namespace krys::web::style
     int fromStdDeviation = fromOperation ? fromOperation->StdDeviation() : 0;
 
     auto fromColor = fromOperation ? fromOperation->StyleColor().ResolveColor(context.FromCurrentColor)
-                                   : web::Color::transparentBlack;
+                                   : Colour::transparentBlack;
 
     return DropShadowFilterOperationWithStyleColor::Create(
       web::Blend(fromLocation, _location, context),

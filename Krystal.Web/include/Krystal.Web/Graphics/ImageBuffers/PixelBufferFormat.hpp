@@ -25,8 +25,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Colour/AlphaPremultiplication.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
+#include "Krystal.Colour/AlphaPremultiplication.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/PixelFormat.hpp"
 
 namespace krys
@@ -42,7 +42,7 @@ namespace krys::web
   {
     AlphaPremultiplication AlphaFormat;
     PixelFormat Format;
-    DestinationColorSpace ColorSpace;
+    DestinationColourSpace ColorSpace;
 
     KRYS_NODISCARD bool operator==(const PixelBufferFormat &) const noexcept = default;
   };

@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Geometry/GeometryForward.hpp"
+#include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Web/Graphics/Images/ImageTypes.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceClient.hpp"
 

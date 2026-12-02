@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Style/Values/Grid/GridTemplateList.hpp"
 
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Values/GridAutoRepeatValue.hpp"
 #include "Krystal.Web/Css/Values/GridIntegerRepeatValue.hpp"
 #include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"

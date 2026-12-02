@@ -25,14 +25,14 @@
 
 #pragma once
 
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Geometry/GeometryForward.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Maths/Geometry/GeometryForward.hpp"
 
 namespace krys::web
 {
-  class DestinationColorSpace;
   class ImageBuffer;
   enum class RenderingMode : uint8;
   enum class RenderingPurpose : uint8;
@@ -52,8 +52,8 @@ namespace krys::web
 
   private:
     // Called by passing GraphicsClient into ImageBuffer functions.
-    KRYS_NODISCARD virtual RefPtr<ImageBuffer>
-      CreateImageBuffer(const SizeF &, RenderingMode, RenderingPurpose, float resolutionScale,
-                        const DestinationColorSpace &) const noexcept = 0;
+    KRYS_NODISCARD virtual RefPtr<ImageBuffer> CreateImageBuffer(const SizeF &, RenderingMode,
+                                                                 RenderingPurpose, float resolutionScale,
+                                                                 DestinationColourSpace) const noexcept = 0;
   };
 }

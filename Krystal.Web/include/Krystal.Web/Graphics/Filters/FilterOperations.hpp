@@ -27,8 +27,8 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Maths/CompositeOperation.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Maths/CompositeOperation.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 #include <algorithm>
 

@@ -25,11 +25,11 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Web/Css/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Values/Color/Convert/ToColor.hpp"
 #include "Krystal.Web/Css/Values/Color/Convert/ToTypedColor.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 
 namespace krys::web::css
@@ -44,8 +44,8 @@ namespace krys::web::css
   };
 
   template <typename D>
-  KRYS_NODISCARD web::Color Resolve(const AbsoluteColorResolver<D> &absolute,
-                                    const ToLengthConversionData &conversionData) noexcept
+  KRYS_NODISCARD Colour Resolve(const AbsoluteColorResolver<D> &absolute,
+                                const ToLengthConversionData &conversionData) noexcept
   {
     // Evaluated any calc values to their corresponding channel value.
     auto components =
@@ -57,14 +57,14 @@ namespace krys::web::css
     // Normalize values into their numeric form, forming a validated typed color.
     auto typedColor = ConvertToTypedColor<D>(components, 1.0);
 
-    // Convert the validated typed color into a `web::Color`,
+    // Convert the validated typed color into a `Colour`,
     return ConvertToColor<D, ColorFunctionForm::Absolute>(typedColor, absolute.NestingLevel);
   }
 
   // This resolve function should only be called if the components have been checked and don't require
   // conversion data to be resolved.
   template <typename D>
-  KRYS_NODISCARD web::Color ResolveNoConversionDataRequired(const AbsoluteColorResolver<D> &absolute) noexcept
+  KRYS_NODISCARD Colour ResolveNoConversionDataRequired(const AbsoluteColorResolver<D> &absolute) noexcept
   {
     krys_debug_assert(!ComponentsRequireConversionData<D>(absolute.Components));
 
@@ -78,7 +78,7 @@ namespace krys::web::css
     // Normalize values into their numeric form, forming a validated typed color.
     auto typedColor = ConvertToTypedColor<D>(components, 1.0);
 
-    // Convert the validated typed color into a `web::Color`,
+    // Convert the validated typed color into a `Colour`,
     return ConvertToColor<D, ColorFunctionForm::Absolute>(typedColor, absolute.NestingLevel);
   }
 }

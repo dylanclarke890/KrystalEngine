@@ -25,7 +25,7 @@
  */
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLMenclose.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
@@ -259,9 +259,9 @@ namespace krys::web
     GraphicsContextStateSaver stateSaver(paintInfo.Context());
 
     paintInfo.Context().SetStrokeThickness(thickness);
-    paintInfo.Context().SetStrokeStyle(StrokeStyle::SolidStroke);
+    paintInfo.Context().SetLineStyle(LineStyle::Solid);
     paintInfo.Context().SetStrokeColor(Style().ColorResolvingCurrentColor(css::PropertyId::Color));
-    paintInfo.Context().SetFillColor(Color::transparentBlack);
+    paintInfo.Context().SetFillColor(Colour::transparentBlack);
     paintInfo.ApplyTransform(AffineTransform().Translate(PointF(paintOffset + Location())));
 
     // In the MathML in HTML5 implementation note, the "left" notation is described as follows:

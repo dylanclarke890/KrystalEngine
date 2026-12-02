@@ -24,8 +24,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/Values/Primitives/Position.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"

@@ -24,12 +24,16 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Rendering/RepaintRectCalculation.hpp"
+
+namespace krys
+{
+  class Colour;
+}
 
 namespace krys::web
 {
-  class Color;
   class GraphicsContext;
   class LegacyRenderSVGResourceSolidColor;
   class Path;
@@ -111,10 +115,10 @@ namespace krys::web
     // Helper utilities used in the render tree to access resources used for painting shapes/text (gradients &
     // patterns & solid colors only)
     KRYS_NODISCARD static LegacyRenderSVGResource *FillPaintingResource(RenderElement &, const RenderStyle &,
-                                                                        Color &fallbackColor) noexcept;
+                                                                        Colour &fallbackColor) noexcept;
 
     KRYS_NODISCARD static LegacyRenderSVGResource *
-      StrokePaintingResource(RenderElement &, const RenderStyle &, Color &fallbackColor) noexcept;
+      StrokePaintingResource(RenderElement &, const RenderStyle &, Colour &fallbackColor) noexcept;
 
     KRYS_NODISCARD static LegacyRenderSVGResourceSolidColor *SharedSolidPaintingResource() noexcept;
 

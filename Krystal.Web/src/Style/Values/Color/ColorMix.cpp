@@ -25,11 +25,11 @@
  */
 
 #include "Krystal.Web/Style/Values/Color/ColorMix.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorMixResolver.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 
@@ -70,7 +70,7 @@ namespace krys::web::style
 
   // MARK: - Resolve
 
-  web::Color ResolveColor(const ColorMix &colorMix, const web::Color &currentColor) noexcept
+  Colour ResolveColor(const ColorMix &colorMix, const Colour &currentColor) noexcept
   {
     return css::Mix(css::ColorMixResolver {
       colorMix.ColourInterpolationMethod,
@@ -175,7 +175,7 @@ namespace krys::web::style
     if (colorMix.ColourInterpolationMethod != css::DefaultInterpolationMethodForColorMix)
     {
       builder.Append(u8"in ");
-      web::SerialisationForCSS(builder, colorMix.ColourInterpolationMethod);
+      krys::SerialisationForCss(builder, colorMix.ColourInterpolationMethod);
       builder.Append(u8", ");
     }
 

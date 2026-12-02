@@ -28,7 +28,7 @@
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "Krystal.Web/Css/Parser/SizesCalcParser.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Parser/SizesAttributeParser.hpp"
 #include "Krystal.Web/Css/Values/Primitives/Units.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"

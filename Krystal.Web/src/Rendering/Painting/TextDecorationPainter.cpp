@@ -32,30 +32,29 @@
 
 namespace krys::web
 {
-  KRYS_NODISCARD static StrokeStyle
-    TextDecorationStyleToStrokeStyle(TextDecorationStyle decorationStyle) noexcept
+  KRYS_NODISCARD static LineStyle TextDecorationStyleToLineStyle(TextDecorationStyle decorationStyle) noexcept
   {
-    StrokeStyle strokeStyle = StrokeStyle::SolidStroke;
+    LineStyle lineStyle = LineStyle::Solid;
     switch (decorationStyle)
     {
-      case TextDecorationStyle::Solid:  strokeStyle = StrokeStyle::SolidStroke; break;
-      case TextDecorationStyle::Double: strokeStyle = StrokeStyle::DoubleStroke; break;
-      case TextDecorationStyle::Dotted: strokeStyle = StrokeStyle::DottedStroke; break;
-      case TextDecorationStyle::Dashed: strokeStyle = StrokeStyle::DashedStroke; break;
-      case TextDecorationStyle::Wavy:   strokeStyle = StrokeStyle::WavyStroke; break;
+      case TextDecorationStyle::Solid:  lineStyle = LineStyle::Solid; break;
+      case TextDecorationStyle::Double: lineStyle = LineStyle::Double; break;
+      case TextDecorationStyle::Dotted: lineStyle = LineStyle::Dotted; break;
+      case TextDecorationStyle::Dashed: lineStyle = LineStyle::Dashed; break;
+      case TextDecorationStyle::Wavy:   lineStyle = LineStyle::Wavy; break;
     }
 
-    return strokeStyle;
+    return lineStyle;
   }
 
   static void AdjustLineToPixelBoundaries(PointF &p1, PointF &p2, float strokeWidth,
-                                          StrokeStyle penStyle) noexcept
+                                          LineStyle lineStyle) noexcept
   {
     // For odd widths, we add in 0.5 to the appropriate x/y so that the float arithmetic
     // works out. For example, with a border width of 3, we are passed (y1+y2)/2, e.g.,
     // (50+53)/2 = 103/2 = 51 when we want 51.5. It is always true that an even width gave
     // us a perfect position, but an odd width gave us a position that is off by exactly 0.5.
-    if (penStyle == StrokeStyle::DottedStroke || penStyle == StrokeStyle::DashedStroke)
+    if (lineStyle == LineStyle::Dotted || lineStyle == LineStyle::Dashed)
     {
       if (p1.X() == p2.X())
       {
@@ -115,7 +114,7 @@ namespace krys::web
    */
   static void StrokeWavyTextDecoration(GraphicsContext &context, const RectF &rect, bool isPrinting,
                                        WavyStrokeParameters wavyStrokeParameters,
-                                       StrokeStyle strokeStyle) noexcept
+                                       LineStyle lineStyle) noexcept
   {
     if (rect.IsEmpty() || !wavyStrokeParameters.Step)
     {
@@ -130,7 +129,7 @@ namespace krys::web
     p1.SetX(p1.X() - 2 * wavyStrokeParameters.Step);
     p2.SetX(p2.X() + 2 * wavyStrokeParameters.Step);
 
-    AdjustLineToPixelBoundaries(p1, p2, rect.Height(), context.GetStrokeStyle());
+    AdjustLineToPixelBoundaries(p1, p2, rect.Height(), context.GetLineStyle());
 
     krys_debug_assert(p1.Y() == p2.Y());
     float x1 = std::min(p1.X(), p2.X());
@@ -140,7 +139,7 @@ namespace krys::web
     constexpr uint32 maxTextDecorationWaves = 1'024;
     if (wavyStrokeParameters.Step < 1 || (x2 - x1) / (2 * wavyStrokeParameters.Step) > maxTextDecorationWaves)
     {
-      context.DrawLineForText(rect, isPrinting, false, strokeStyle);
+      context.DrawLineForText(rect, isPrinting, false, lineStyle);
       return;
     }
 
@@ -198,15 +197,15 @@ namespace krys::web
     using Flag = style::TextDecorationLine::Flag;
 
     auto paintDecoration =
-      [&](Flag decoration, TextDecorationStyle underlineStyle, const Color &color, const RectF &rect)
+      [&](Flag decoration, TextDecorationStyle underlineStyle, const Colour &color, const RectF &rect)
     {
       _context.SetStrokeColor(color);
 
-      auto strokeStyle = TextDecorationStyleToStrokeStyle(underlineStyle);
+      auto lineStyle = TextDecorationStyleToLineStyle(underlineStyle);
 
       if (underlineStyle == TextDecorationStyle::Wavy)
       {
-        StrokeWavyTextDecoration(_context, rect, _isPrinting, decorationGeometry.WavyParameters, strokeStyle);
+        StrokeWavyTextDecoration(_context, rect, _isPrinting, decorationGeometry.WavyParameters, lineStyle);
       }
       else if (decoration == Flag::Underline || decoration == Flag::Overline)
       {
@@ -228,12 +227,12 @@ namespace krys::web
               // We don't use underlineBoundingBox here because drawLinesForText() will run
               // computeUnderlineBoundsForText() internally.
               _context.DrawLinesForText(rect.Location(), rect.Height(), boundaries, _isPrinting,
-                                        underlineStyle == TextDecorationStyle::Double, strokeStyle);
+                                        underlineStyle == TextDecorationStyle::Double, lineStyle);
             }
             else
             {
               _context.DrawLineForText(rect, _isPrinting, underlineStyle == TextDecorationStyle::Double,
-                                       strokeStyle);
+                                       lineStyle);
             }
           }
         }
@@ -241,7 +240,7 @@ namespace krys::web
         {
           // FIXME: Need to support text-decoration-skip: none.
           _context.DrawLineForText(rect, _isPrinting, underlineStyle == TextDecorationStyle::Double,
-                                   strokeStyle);
+                                   lineStyle);
         }
       }
       else
@@ -312,7 +311,7 @@ namespace krys::web
         PaintLineThrough({boxOrigin, decorationGeometry.TextBoxWidth,
                           decorationGeometry.TextDecorationThickness, decorationGeometry.LinethroughCenter,
                           decorationGeometry.WavyParameters},
-                         Color::transparentBlack, decorationStyle);
+                         Colour::transparentBlack, decorationStyle);
       }
     };
 
@@ -335,8 +334,10 @@ namespace krys::web
 
         auto shadowOffset = TextBoxPainter::RotateShadowOffset(shadow.Location, _writingMode, zoomFactor);
         shadowOffset.Expand(0, -extraOffset);
-        _context.SetDropShadow(
-          {shadowOffset, shadow.Blur.ResolveZoom(zoomFactor), shadowColor, ShadowRadiusMode::Default});
+        const float blur = shadow.Blur.ResolveZoom(zoomFactor);
+        _context.SetDropShadow({.Offset = shadowOffset,
+                                .BlurRadius = {blur, blur},
+                                .Colour = shadowColor.ToColourTypeLossy<SRGBA<uint8>>()});
 
         draw(&shadow);
       }
@@ -361,7 +362,7 @@ namespace krys::web
 
   void
     TextDecorationPainter::PaintLineThrough(const ForegroundDecorationGeometry &foregroundDecorationGeometry,
-                                            const Color &color, const Styles &decorationStyle) noexcept
+                                            const Colour &color, const Styles &decorationStyle) noexcept
   {
     auto rect = RectF {foregroundDecorationGeometry.BoxOrigin,
                        SizeF {foregroundDecorationGeometry.TextBoxWidth,
@@ -370,17 +371,17 @@ namespace krys::web
 
     _context.SetStrokeColor(color);
 
-    TextDecorationStyle lineStyle = decorationStyle.Linethrough.DecorationStyle;
-    auto strokeStyle = TextDecorationStyleToStrokeStyle(lineStyle);
+    TextDecorationStyle linethroughStyle = decorationStyle.Linethrough.DecorationStyle;
+    auto lineStyle = TextDecorationStyleToLineStyle(linethroughStyle);
 
-    if (lineStyle == TextDecorationStyle::Wavy)
+    if (linethroughStyle == TextDecorationStyle::Wavy)
     {
       StrokeWavyTextDecoration(_context, rect, _isPrinting, foregroundDecorationGeometry.WavyParameters,
-                               strokeStyle);
+                               lineStyle);
     }
     else
     {
-      _context.DrawLineForText(rect, _isPrinting, lineStyle == TextDecorationStyle::Double, strokeStyle);
+      _context.DrawLineForText(rect, _isPrinting, linethroughStyle == TextDecorationStyle::Double, lineStyle);
     }
   }
 
@@ -458,17 +459,17 @@ namespace krys::web
     }
   }
 
-  Color TextDecorationPainter::DecorationColor(const RenderStyle &style,
-                                               EnumSet<PaintBehavior> paintBehavior) noexcept
+  Colour TextDecorationPainter::DecorationColor(const RenderStyle &style,
+                                                EnumSet<PaintBehavior> paintBehavior) noexcept
   {
     if (paintBehavior.contains(PaintBehavior::ForceBlackText))
     {
-      return Color::black;
+      return Colour::black;
     }
 
     if (paintBehavior.contains(PaintBehavior::ForceWhiteText))
     {
-      return Color::white;
+      return Colour::white;
     }
 
     return style.ColorResolvingCurrentColor(css::PropertyId::TextDecorationColor);

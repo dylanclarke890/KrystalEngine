@@ -26,7 +26,7 @@
  */
 
 #include "Krystal.Web/Graphics/Adwaita/ButtonControlAdwaita.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -41,13 +41,13 @@ namespace krys::web
   {
   }
 
-  void ButtonControlAdwaita::Draw(GraphicsContext &graphicsContext, const FloatRoundedRect &borderRect,
+  void ButtonControlAdwaita::Draw(GraphicsContext &graphicsContext, const RoundedRect &borderRect,
                                   float deviceScaleFactor, const ControlStyle &style) noexcept
   {
     DrawButton(graphicsContext, borderRect, deviceScaleFactor, style);
   }
 
-  void ButtonControlAdwaita::DrawButton(GraphicsContext &graphicsContext, const FloatRoundedRect &borderRect,
+  void ButtonControlAdwaita::DrawButton(GraphicsContext &graphicsContext, const RoundedRect &borderRect,
                                         float /*deviceScaleFactor*/, const ControlStyle &style) noexcept
   {
     GraphicsContextStateSaver stateSaver(graphicsContext);

@@ -12,7 +12,7 @@
 
 namespace krys::web::style::tests
 {
-  inline const web::Color Blue {web::Color::blue};
+  inline const Colour Blue {Colour::blue};
 
   /// @brief @p string as an atom.
   KRYS_NODISCARD inline CSSOMStringAtom Atom(utf8_stringview string) noexcept

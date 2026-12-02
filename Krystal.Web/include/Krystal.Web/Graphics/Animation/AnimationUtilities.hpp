@@ -25,12 +25,12 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Maths/CompositeOperation.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/CompositeOperation.hpp"
+#include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Graphics/Animation/IterationCompositeOperation.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include <cmath>
@@ -45,15 +45,15 @@ namespace krys::web
     krys::CompositeOperation CompositeOperation {krys::CompositeOperation::Replace};
     web::IterationCompositeOperation IterationCompositeOperation {web::IterationCompositeOperation::Replace};
     double CurrentIteration {0};
-    Color FromCurrentColor {};
-    Color ToCurrentColor {};
+    Colour FromCurrentColor {};
+    Colour ToCurrentColor {};
 
     BlendingContext(double progress = 0, bool isDiscrete = false,
                     krys::CompositeOperation compositeOperation = krys::CompositeOperation::Replace,
                     web::IterationCompositeOperation iterationCompositeOperation =
                       web::IterationCompositeOperation::Replace,
-                    double currentIteration = 0, Color fromCurrentColor = {},
-                    Color toCurrentColor = {}) noexcept
+                    double currentIteration = 0, Colour fromCurrentColor = {},
+                    Colour toCurrentColor = {}) noexcept
         : Progress(progress), IsDiscrete(isDiscrete), CompositeOperation(compositeOperation),
           IterationCompositeOperation(iterationCompositeOperation), CurrentIteration(currentIteration),
           FromCurrentColor(krys::move(fromCurrentColor)), ToCurrentColor(krys::move(toCurrentColor))
@@ -178,4 +178,12 @@ namespace krys::web
   {
     return LayoutPoint(Blend(from.X(), to.X(), context), Blend(from.Y(), to.Y(), context));
   }
+
+  /// @brief Blends colours for animation: legacy sRGB colours in premultiplied sRGB, others in OKLab, as CSS
+  /// Color 4 interpolates them; @p context's composite operation adds them instead.
+  KRYS_NODISCARD Colour Blend(const Colour &from, const Colour &to, const BlendingContext &context) noexcept;
+
+  /// @brief Blends colours' 8-bit sRGB components for animation, without premultiplying.
+  KRYS_NODISCARD Colour BlendWithoutPremultiply(const Colour &from, const Colour &to,
+                                                const BlendingContext &context) noexcept;
 }

@@ -26,7 +26,7 @@
  */
 
 #include "Krystal.Web/Svg/Graphics/SVGImage.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"

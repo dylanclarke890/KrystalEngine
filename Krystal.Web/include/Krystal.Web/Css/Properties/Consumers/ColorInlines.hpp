@@ -24,23 +24,22 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Web/Css/Parser/ParserFastPaths.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
 #include "Krystal.Web/Css/Values/Color/PlatformColorResolutionState.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 
 namespace krys::web::css::parse_property
 {
   // MARK: <color> parsing (raw)
 
-  KRYS_NODISCARD inline web::Color ParseColorRawSimple(CSSOMStringView string,
-                                                       const ParserContext &context) noexcept
+  KRYS_NODISCARD inline Colour ParseColorRawSimple(CSSOMStringView string,
+                                                   const ParserContext &context) noexcept
   {
     return ParserFastPaths::ParseSimpleColor(string, context);
   }
 
-  KRYS_NODISCARD inline web::Color ParseColorRaw(CSSOMStringView string,
-                                                 const ParserContext &context) noexcept
+  KRYS_NODISCARD inline Colour ParseColorRaw(CSSOMStringView string, const ParserContext &context) noexcept
   {
     auto color = ParseColorRawSimple(string, context);
     if (color.IsValid())

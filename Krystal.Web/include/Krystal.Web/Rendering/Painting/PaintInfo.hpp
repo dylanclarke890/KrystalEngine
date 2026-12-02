@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/ListHashSet.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
@@ -118,9 +118,9 @@ namespace krys::web
       return PaintBehavior.contains(web::PaintBehavior::ForceWhiteText);
     }
 
-    KRYS_NODISCARD Color ForcedTextColor() const noexcept
+    KRYS_NODISCARD Colour ForcedTextColor() const noexcept
     {
-      return ForceBlackText() ? Color::black : Color::white;
+      return ForceBlackText() ? Colour::black : Colour::white;
     }
 
     KRYS_NODISCARD bool SkipRootBackground() const noexcept

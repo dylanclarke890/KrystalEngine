@@ -23,13 +23,13 @@
  */
 
 #include "Krystal.Web/Css/Values/ColorValue.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Web/Css/Values/Color/KeywordColor.hpp"
 #include "Krystal.Web/Css/Values/Color/ResolvedColor.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 
 namespace krys::web::css
 {
@@ -38,7 +38,7 @@ namespace krys::web::css
     return AdoptRef(*new ColorValue(krys::move(color)));
   }
 
-  Ref<ColorValue> ColorValue::Create(web::Color color) noexcept
+  Ref<ColorValue> ColorValue::Create(Colour color) noexcept
   {
     return AdoptRef(*new ColorValue(krys::move(color)));
   }
@@ -47,17 +47,17 @@ namespace krys::web::css
   {
   }
 
-  ColorValue::ColorValue(web::Color color) noexcept
+  ColorValue::ColorValue(Colour color) noexcept
       : ColorValue(css::Color {css::ResolvedColor {krys::move(color)}})
   {
   }
 
-  ColorValue::ColorValue(StaticValueTag, web::Color color) noexcept : ColorValue(krys::move(color))
+  ColorValue::ColorValue(StaticValueTag, Colour color) noexcept : ColorValue(krys::move(color))
   {
     MakeStatic();
   }
 
-  web::Color ColorValue::GetAbsoluteColor(const Value &value) noexcept
+  Colour ColorValue::GetAbsoluteColor(const Value &value) noexcept
   {
     if (auto *color = DynamicDowncast<ColorValue>(value))
     {

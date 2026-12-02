@@ -13,14 +13,18 @@ namespace krys::web
   class NativeImage;
 }
 
-namespace krys::boo
+namespace krys::text
 {
   class FontFaceCache;
+}
+
+namespace krys::boo
+{
   class ImageBufferRender2DBackend;
 
-  /// @brief Renders Krystal.Web's image buffers into textures for a replay to draw, through renderers of its own
-  /// that record into the replay's command buffer ahead of its passes: a buffer that records into a display
-  /// list once per replay, and an accelerated buffer into the texture it keeps.
+  /// @brief Renders Krystal.Web's image buffers into textures for a replay to draw, through renderers of its
+  /// own that record into the replay's command buffer ahead of its passes: a buffer that records into a
+  /// display list once per replay, and an accelerated buffer into the texture it keeps.
   /// @note Textures are pooled by size and reused by later replays: the device runs its commands in order, so
   /// a texture drawn in one replay is done with before the next draws into it again (OpenGL).
   /// @note Also uploads native images (decoded pixels) into textures, kept for as long as the images live.
@@ -38,7 +42,7 @@ namespace krys::boo
     };
 
     gfx::Device &_device;
-    FontFaceCache &_fonts;
+    text::FontFaceCache &_fonts;
     /// @brief One renderer per level of image buffers drawn inside image buffers.
     List<UniquePtr<gfx::Renderer2D>> _renderers;
     size_t _depth {0u};
@@ -58,7 +62,7 @@ namespace krys::boo
     UniquePtr<gfx::FilterRenderer2D> _filters;
 
   public:
-    ImageBufferTextures(gfx::Device &device, FontFaceCache &fonts) noexcept;
+    ImageBufferTextures(gfx::Device &device, text::FontFaceCache &fonts) noexcept;
 
     ~ImageBufferTextures() noexcept;
 

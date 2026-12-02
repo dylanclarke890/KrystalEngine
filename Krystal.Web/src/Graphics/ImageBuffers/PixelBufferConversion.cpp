@@ -24,10 +24,10 @@
  */
 
 #include "Krystal.Web/Graphics/ImageBuffers/PixelBufferConversion.hpp"
-#include "Krystal.Core/Colour/ColourConversion.hpp"
-#include "Krystal.Core/Colour/ColourTypes.hpp"
+#include "Krystal.Colour/ColourConversion.hpp"
+#include "Krystal.Colour/ColourTypes.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
-#include "Krystal.Core/Geometry/Size.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -164,7 +164,7 @@ namespace krys::web
     /// @brief The components of @p colour, converted to @p destination.
     template <typename TColour>
     KRYS_NODISCARD Array<float, 3> ConvertFrom(const TColour &colour,
-                                               DestinationColorSpace::Space destination) noexcept
+                                               DestinationColourSpace destination) noexcept
     {
       auto components = [](const auto &converted)
       {
@@ -174,26 +174,24 @@ namespace krys::web
       };
       switch (destination)
       {
-        case DestinationColorSpace::Space::SRGB: return components(ConvertColour<SRGBA<float>>(colour));
-        case DestinationColorSpace::Space::LinearSRGB:
-          return components(ConvertColour<LinearSRGBA<float>>(colour));
-        case DestinationColorSpace::Space::DisplayP3:
-          return components(ConvertColour<DisplayP3<float>>(colour));
+        case DestinationColourSpace::SRGB:       return components(ConvertColour<SRGBA<float>>(colour));
+        case DestinationColourSpace::LinearSRGB: return components(ConvertColour<LinearSRGBA<float>>(colour));
+        case DestinationColourSpace::DisplayP3:  return components(ConvertColour<DisplayP3<float>>(colour));
       }
       return components(ConvertColour<SRGBA<float>>(colour));
     }
 
     /// @brief @p rgb, a straight colour in @p source, in @p destination.
-    KRYS_NODISCARD Array<float, 3> ConvertColorSpace(Array<float, 3> rgb, DestinationColorSpace::Space source,
-                                                     DestinationColorSpace::Space destination) noexcept
+    KRYS_NODISCARD Array<float, 3> ConvertColorSpace(Array<float, 3> rgb, DestinationColourSpace source,
+                                                     DestinationColourSpace destination) noexcept
     {
       switch (source)
       {
-        case DestinationColorSpace::Space::SRGB:
+        case DestinationColourSpace::SRGB:
           return ConvertFrom(SRGBA<float> {rgb[0], rgb[1], rgb[2], 1.f}, destination);
-        case DestinationColorSpace::Space::LinearSRGB:
+        case DestinationColourSpace::LinearSRGB:
           return ConvertFrom(LinearSRGBA<float> {rgb[0], rgb[1], rgb[2], 1.f}, destination);
-        case DestinationColorSpace::Space::DisplayP3:
+        case DestinationColourSpace::DisplayP3:
           return ConvertFrom(DisplayP3<float> {rgb[0], rgb[1], rgb[2], 1.f}, destination);
       }
       return rgb;
@@ -213,8 +211,8 @@ namespace krys::web
       const bool sourceIsPremultiplied = source.Format.AlphaFormat == AlphaPremultiplication::Premultiplied;
       const bool destinationIsPremultiplied =
         destination.Format.AlphaFormat == AlphaPremultiplication::Premultiplied;
-      const auto sourceSpace = source.Format.ColorSpace.GetSpace();
-      const auto destinationSpace = destination.Format.ColorSpace.GetSpace();
+      const auto sourceSpace = source.Format.ColorSpace;
+      const auto destinationSpace = destination.Format.ColorSpace;
 
       for (int32 y = 0; y < destinationSize.Height(); ++y)
       {

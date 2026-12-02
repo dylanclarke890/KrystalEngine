@@ -24,6 +24,7 @@
 
 #include "Krystal.Web/Graphics/Filters/FEComponentTransfer.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -33,7 +34,7 @@ namespace krys::web
                                                        const ComponentTransferFunction &greenFunction,
                                                        const ComponentTransferFunction &blueFunction,
                                                        const ComponentTransferFunction &alphaFunction,
-                                                       const DestinationColorSpace &colorSpace) noexcept
+                                                       DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(
       *new FEComponentTransfer(redFunction, greenFunction, blueFunction, alphaFunction, colorSpace));
@@ -48,7 +49,7 @@ namespace krys::web
                                            const ComponentTransferFunction &greenFunction,
                                            const ComponentTransferFunction &blueFunction,
                                            const ComponentTransferFunction &alphaFunction,
-                                           const DestinationColorSpace &colorSpace) noexcept
+                                           DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FEComponentTransfer, colorSpace),
         _functions {redFunction, greenFunction, blueFunction, alphaFunction}
   {
@@ -271,5 +272,21 @@ namespace krys::web
     }
 
     return values;
+  }
+
+  bool FEComponentTransfer::BuildFilterNode(FilterGraphBuilder &, const Filter &,
+                                            Span<const Ref<FilterImage>>, Span<const FilterInput>,
+                                            const FilterImage &, FilterNode &node) const noexcept
+  {
+    const Array<LookupTable, 4> tables {
+      ComputeLookupTable(RedFunction()), ComputeLookupTable(GreenFunction()),
+      ComputeLookupTable(BlueFunction()), ComputeLookupTable(AlphaFunction())};
+    node.Type = FilterNode::Kind::ComponentTransfer;
+    node.Table.resize(256u);
+    for (size_t i = 0u; i < 256u; ++i)
+    {
+      node.Table[i] = {tables[0][i], tables[1][i], tables[2][i], tables[3][i]};
+    }
+    return true;
   }
 }

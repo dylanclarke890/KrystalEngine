@@ -25,8 +25,8 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include <compare>
 #include <utility>
 
@@ -45,7 +45,7 @@ namespace krys::web
     uint32 StartOffset {0};
     uint32 EndOffset {0};
     CompositionUnderlineColor UnderlineColor {CompositionUnderlineColor::TextColor};
-    web::Color Color;
+    Colour Color;
     bool Thick {false};
 
     friend std::strong_ordering operator<=>(const CompositionUnderline &a,

@@ -20,6 +20,7 @@
 
 #include "Krystal.Web/Graphics/Filters/SourceGraphic.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 
 namespace krys::web
 {
@@ -45,5 +46,13 @@ namespace krys::web
   {
     ts << Indent << u8"[SourceGraphic]\n";
     return ts;
+  }
+
+  bool SourceGraphic::BuildFilterNode(FilterGraphBuilder &, const Filter &, Span<const Ref<FilterImage>>,
+                                      Span<const FilterInput>, const FilterImage &,
+                                      FilterNode &) const noexcept
+  {
+    // A copy of the source, in the effect's colour space.
+    return true;
   }
 }

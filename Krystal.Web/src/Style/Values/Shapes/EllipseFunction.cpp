@@ -25,8 +25,8 @@
 #include "Krystal.Web/Style/Values/Shapes/EllipseFunction.hpp"
 
 #include "Krystal.Core/Containers/TinyLRUCache.hpp"
-#include "Krystal.Core/Geometry/GeometryUtilities.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include "Krystal.Web/Style/Values/Images/Gradient.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapperBlending.hpp"

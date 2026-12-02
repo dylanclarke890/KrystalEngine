@@ -22,6 +22,7 @@
  */
 
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
+#include "Krystal.Colour/ColourTextStream.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterResults.hpp"
@@ -29,7 +30,7 @@
 
 namespace krys::web
 {
-  FilterEffect::FilterEffect(Type type, const DestinationColorSpace &colorSpace) noexcept
+  FilterEffect::FilterEffect(Type type, DestinationColourSpace colorSpace) noexcept
       : FilterFunction(type), _operatingColorSpace(colorSpace)
   {
   }
@@ -149,6 +150,13 @@ namespace krys::web
     return filter.ClipToMaxEffectRect(imageRect, primitiveSubregion);
   }
 
+  bool FilterEffect::BuildFilterNode(FilterGraphBuilder &, const Filter &, Span<const Ref<FilterImage>>,
+                                     Span<const FilterInput>, const FilterImage &,
+                                     FilterNode &) const noexcept
+  {
+    return false;
+  }
+
   UniquePtr<FilterEffectApplier> FilterEffect::CreateApplier(const Filter &filter,
                                                              const FilterResults &results) const noexcept
   {
@@ -238,8 +246,7 @@ namespace krys::web
       CalculatePrimitiveSubregion(filter, Span<const RectF> {&input.PrimitiveSubregion, 1u}, geometry);
     auto imageRect = CalculateImageRect(filter, Span<const RectF> {&input.ImageRect, 1u}, primitiveSubregion);
 
-    auto style = CreateGraphicsStyle(context, filter);
-    return FilterStyle {style, primitiveSubregion, imageRect};
+    return FilterStyle {CreateLayerFilter(context, filter), primitiveSubregion, imageRect};
   }
 
   TextStream &FilterEffect::ExternalRepresentation(TextStream &ts,

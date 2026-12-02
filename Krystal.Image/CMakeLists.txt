@@ -3,6 +3,8 @@
 target_link_libraries(Krystal.Image
   PUBLIC
     Krystal.Core
+    Krystal.Colour
+    Krystal.Maths
 )
 
 set_target_properties(Krystal.Image

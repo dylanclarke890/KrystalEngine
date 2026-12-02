@@ -27,9 +27,9 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineRect.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"

@@ -27,10 +27,10 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Geometry/Segment.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Segment.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascadeDescription.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascadeFonts.hpp"
@@ -425,11 +425,6 @@ namespace krys::web
     void UpdateUseBackslashAsYenSymbol() noexcept
     {
       _useBackslashAsYenSymbol = ComputeUseBackslashAsYenSymbol();
-    }
-
-    KRYS_NODISCARD constexpr static float SyntheticObliqueAngle() noexcept
-    {
-      return 14;
     }
 
     KRYS_NODISCARD static bool IsInvisibleReplacementObjectCharacter(char32 character) noexcept

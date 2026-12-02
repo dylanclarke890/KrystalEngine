@@ -83,7 +83,7 @@ namespace krys::web
     KRYS_NODISCARD static Ref<FEComponentTransfer>
       Create(const ComponentTransferFunction &redFunction, const ComponentTransferFunction &greenFunction,
              const ComponentTransferFunction &blueFunction, const ComponentTransferFunction &alphaFunction,
-             const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+             DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     KRYS_NODISCARD static Ref<FEComponentTransfer> Create(ComponentTransferFunctions &&functions) noexcept;
 
@@ -126,11 +126,15 @@ namespace krys::web
     bool SetTableValues(ComponentTransferChannel channel, List<float> &&values) noexcept;
 
   private:
+    KRYS_NODISCARD bool BuildFilterNode(FilterGraphBuilder &builder, const Filter &filter,
+                                        Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
+                                        const FilterImage &result, FilterNode &node) const noexcept override;
+
     FEComponentTransfer(const ComponentTransferFunction &redFunction,
                         const ComponentTransferFunction &greenFunction,
                         const ComponentTransferFunction &blueFunction,
                         const ComponentTransferFunction &alphaFunction,
-                        const DestinationColorSpace &colorSpace) noexcept;
+                        DestinationColourSpace colorSpace) noexcept;
 
     explicit FEComponentTransfer(ComponentTransferFunctions &&functions) noexcept;
 

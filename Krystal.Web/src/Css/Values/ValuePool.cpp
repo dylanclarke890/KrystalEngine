@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Core/Maths/Random.hpp"
+#include "Krystal.Maths/Random.hpp"
 #include "Krystal.Web/Css/Parser/ParserContext.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
@@ -53,8 +53,8 @@ namespace krys::web::css
 
   StaticValuePool::StaticValuePool() noexcept
       : _implicitInitialValue(Value::StaticValue, PrimitiveValue::CreateImplicitInitialValue),
-        _transparentColor(Value::StaticValue, web::Color::transparentBlack),
-        _whiteColor(Value::StaticValue, web::Color::white), _blackColor(Value::StaticValue, web::Color::black)
+        _transparentColor(Value::StaticValue, Colour::transparentBlack),
+        _whiteColor(Value::StaticValue, Colour::white), _blackColor(Value::StaticValue, Colour::black)
   {
     for (auto keyword : AllValueKeywords())
     {
@@ -87,19 +87,19 @@ namespace krys::web::css
 
   ValuePool::~ValuePool() noexcept = default;
 
-  Ref<ColorValue> ValuePool::CreateColorValue(const web::Color &color) noexcept
+  Ref<ColorValue> ValuePool::CreateColorValue(const Colour &color) noexcept
   {
     // These are the empty and deleted values of the hash table.
-    if (color == web::Color::transparentBlack)
+    if (color == Colour::transparentBlack)
     {
       return ShareRef(CommonValuePool->_transparentColor);
     }
-    if (color == web::Color::white)
+    if (color == Colour::white)
     {
       return ShareRef(CommonValuePool->_whiteColor);
     }
     // Just because it is common.
-    if (color == web::Color::black)
+    if (color == Colour::black)
     {
       return ShareRef(CommonValuePool->_blackColor);
     }

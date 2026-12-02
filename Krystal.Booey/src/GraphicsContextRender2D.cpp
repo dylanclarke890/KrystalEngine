@@ -24,10 +24,9 @@
  */
 
 #include "Krystal.Booey/GraphicsContextRender2D.hpp"
-#include "Krystal.Booey/FilterGraph2DBuilder.hpp"
 #include "Krystal.Booey/ImageBufferTextures.hpp"
-#include "Krystal.Booey/Render2DConversions.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterResults.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
@@ -36,6 +35,7 @@
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Pattern.hpp"
 #include <cmath>
 #include <limits>
 #include <numbers>
@@ -44,55 +44,10 @@ namespace krys::boo
 {
   namespace
   {
-    /// @brief The operator Render2D draws @p op with, blending with @p blendMode as Skia does: a blend mode
-    /// other than normal blends over. Plus darker and difference aren't Porter-Duff operators: they draw
-    /// over.
-    KRYS_NODISCARD gfx::CompositeOperator2D ToCompositeOperator2D(web::CompositeOperator op,
-                                                                  web::BlendMode blendMode) noexcept
-    {
-      using Op = gfx::CompositeOperator2D;
-      if (blendMode != web::BlendMode::Normal)
-      {
-        return Op::SourceOver;
-      }
-      switch (op)
-      {
-        case web::CompositeOperator::Clear:           return Op::Clear;
-        case web::CompositeOperator::Copy:            return Op::Copy;
-        case web::CompositeOperator::SourceIn:        return Op::SourceIn;
-        case web::CompositeOperator::SourceOut:       return Op::SourceOut;
-        case web::CompositeOperator::SourceAtop:      return Op::SourceAtop;
-        case web::CompositeOperator::DestinationOver: return Op::DestinationOver;
-        case web::CompositeOperator::DestinationIn:   return Op::DestinationIn;
-        case web::CompositeOperator::DestinationOut:  return Op::DestinationOut;
-        case web::CompositeOperator::DestinationAtop: return Op::DestinationAtop;
-        case web::CompositeOperator::XOR:             return Op::Xor;
-        case web::CompositeOperator::PlusLighter:     return Op::PlusLighter;
-        // FIXME: Plus darker and difference as compositing operators, once Render2D has them.
-        default:                                      return Op::SourceOver;
-      }
-    }
-
-    KRYS_NODISCARD bool IsValidDashArray(const web::DashArray &dashArray) noexcept
-    {
-      // See 'dom-context-2d-setlinedash': if the array contains not finite or negative values, return.
-      web::DashArrayElement total = 0;
-      for (const auto &dash : dashArray)
-      {
-        if (dash < 0 || !std::isfinite(dash))
-        {
-          return false;
-        }
-        total += dash;
-      }
-      // Nothing to be done for all-zero or empty arrays.
-      return total > 0;
-    }
-
     // Creates a path comprising of two triangle waves separated by some empty space in Y axis.
     // The empty space can be filled, thus forming an elegant triangle wave.
     // Such triangle wave can be used e.g. as an error underline for text.
-    KRYS_NODISCARD gfx::Path2D CreateErrorUnderlinePath(const RectF &boundaries) noexcept
+    KRYS_NODISCARD Path CreateErrorUnderlinePath(const RectF &boundaries) noexcept
     {
       const double y = boundaries.Y();
       double width = boundaries.Width();
@@ -115,7 +70,7 @@ namespace krys::boo
       {
         return Vec2f {static_cast<float>(px), static_cast<float>(py)};
       };
-      gfx::Path2D path;
+      Path path;
 
       // Bottom triangle wave, left to right.
       path.MoveTo(point(x - halfSquare, top + halfSquare));
@@ -166,7 +121,7 @@ namespace krys::boo
     }
   }
 
-  GraphicsContextRender2D::GraphicsContextRender2D(gfx::Renderer2D &renderer, FontFaceCache &fonts,
+  GraphicsContextRender2D::GraphicsContextRender2D(gfx::Renderer2D &renderer, text::FontFaceCache &fonts,
                                                    const RectF &bounds,
                                                    ImageBufferTextures *imageBuffers) noexcept
       : _renderer(renderer), _fonts(fonts), _imageBuffers(imageBuffers), _clipBounds(bounds),
@@ -189,7 +144,6 @@ namespace krys::boo
   void GraphicsContextRender2D::Save(web::GraphicsContextState::Purpose purpose) noexcept
   {
     GraphicsContext::Save(purpose);
-    _strokeStack.push_back(_stroke);
     _clipBoundsStack.push_back(_clipBounds);
     _renderer.Save();
   }
@@ -204,11 +158,6 @@ namespace krys::boo
     EndImageClips();
     GraphicsContext::Restore(purpose);
 
-    if (!_strokeStack.empty())
-    {
-      _stroke = krys::move(_strokeStack.back());
-      _strokeStack.pop_back();
-    }
     if (!_clipBoundsStack.empty())
     {
       _clipBounds = _clipBoundsStack.back();
@@ -224,7 +173,7 @@ namespace krys::boo
     krys_debug_assert(!rect.IsEmpty());
     PrepareDraw();
     _renderer.FillRect(rect, FillBrushPaint().Paint());
-    if (GetStrokeStyle() == web::StrokeStyle::NoStroke)
+    if (GetLineStyle() == web::LineStyle::None)
     {
       return;
     }
@@ -245,7 +194,7 @@ namespace krys::boo
   // This is only used to draw borders, so we should not draw shadows.
   void GraphicsContextRender2D::DrawLine(const PointF &point1, const PointF &point2) noexcept
   {
-    if (GetStrokeStyle() == web::StrokeStyle::NoStroke)
+    if (GetLineStyle() == web::LineStyle::None)
     {
       return;
     }
@@ -261,7 +210,7 @@ namespace krys::boo
     style.Dashes.clear();
     float cornerWidth = 0;
 
-    if (GetStrokeStyle() == web::StrokeStyle::DashedStroke)
+    if (GetLineStyle() == web::LineStyle::Dashed)
     {
       // From end to end, with no room for dashes leaving it solid.
       if (auto pattern = DashPatternForStrokeLength(strokeWidth, StrokeThickness(), false))
@@ -270,7 +219,7 @@ namespace krys::boo
         style.DashOffset = 0;
       }
     }
-    else if (GetStrokeStyle() == web::StrokeStyle::DottedStroke)
+    else if (GetLineStyle() == web::LineStyle::Dotted)
     {
       // Figure out end points to ensure we always paint corners.
       cornerWidth = DashedLineCornerWidthForStrokeWidth(strokeWidth);
@@ -298,17 +247,17 @@ namespace krys::boo
 
     const auto centeredPoints = CenterLineAndCutOffCorners(isVertical, cornerWidth, point1, point2);
     PrepareDraw(false);
-    _renderer.StrokeLine(ToVec2f(centeredPoints[0]), ToVec2f(centeredPoints[1]), style,
-                         ToColour(StrokeColor(), Alpha()));
+    _renderer.StrokeLine(centeredPoints[0].ToVec2f(), centeredPoints[1].ToVec2f(), style,
+                         gfx::Paint2D(StrokeColor(), Alpha()));
   }
 
   // This method is only used to draw the little circles used in lists.
   void GraphicsContextRender2D::DrawEllipse(const RectF &boundaries) noexcept
   {
-    gfx::Path2D path;
-    path.AddEllipse(ToVec2f(boundaries.Center()), {boundaries.Width() / 2.f, boundaries.Height() / 2.f});
+    Path path;
+    path.AddEllipse(boundaries.Center().ToVec2f(), {boundaries.Width() / 2.f, boundaries.Height() / 2.f});
     PrepareDraw();
-    FillShape(path, gfx::FillRule::NonZero, FillBrushPaint().Paint());
+    FillShape(path, WindRule::NonZero, FillBrushPaint().Paint());
   }
 
   void GraphicsContextRender2D::FillPath(const web::Path &path) noexcept
@@ -319,7 +268,7 @@ namespace krys::boo
     }
 
     PrepareDraw();
-    FillShape(ToPath2D(path), ToFillRule(FillRule()), FillBrushPaint().Paint());
+    FillShape(path.PaintPath(), FillRule(), FillBrushPaint().Paint());
   }
 
   void GraphicsContextRender2D::StrokePath(const web::Path &path) noexcept
@@ -330,7 +279,7 @@ namespace krys::boo
     }
 
     PrepareDraw();
-    _renderer.StrokePath(ToPath2D(path), CurrentStrokeStyle(StrokeThickness()), StrokeBrushPaint().Paint());
+    _renderer.StrokePath(path.PaintPath(), CurrentStrokeStyle(StrokeThickness()), StrokeBrushPaint().Paint());
   }
 
   void GraphicsContextRender2D::FillRect(const RectF &boundaries, RequiresClipToRect) noexcept
@@ -339,10 +288,10 @@ namespace krys::boo
     _renderer.FillRect(boundaries, FillBrushPaint().Paint());
   }
 
-  void GraphicsContextRender2D::FillRect(const RectF &boundaries, const web::Color &fillColor) noexcept
+  void GraphicsContextRender2D::FillRect(const RectF &boundaries, const Colour &fillColor) noexcept
   {
     PrepareDraw();
-    _renderer.FillRect(boundaries, ToColour(fillColor));
+    _renderer.FillRect(boundaries, gfx::Paint2D(fillColor));
   }
 
   void GraphicsContextRender2D::FillRect(const RectF &boundaries, web::Gradient &gradient,
@@ -350,28 +299,18 @@ namespace krys::boo
                                          RequiresClipToRect) noexcept
   {
     PrepareDraw();
-    const auto gradient2D = ToGradient2D(gradient, Alpha());
-    _renderer.FillRect(boundaries, gfx::Paint2D(gradient2D, gradientSpaceTransform));
+    _renderer.FillRect(boundaries, gfx::Paint2D(gradient.Get(), gradientSpaceTransform, Alpha()));
   }
 
-  void GraphicsContextRender2D::FillRoundedRectImpl(const web::FloatRoundedRect &rect,
-                                                    const web::Color &color) noexcept
+  void GraphicsContextRender2D::FillRoundedRectImpl(const RoundedRect &rect, const Colour &color) noexcept
   {
     PrepareDraw();
-    if (auto circular = ToCircularRoundedRect(rect))
-    {
-      _renderer.FillRoundedRect(*circular, ToColour(color));
-      return;
-    }
-
-    gfx::Path2D path;
-    AddRoundedRect(path, rect);
-    _renderer.FillPath(path, gfx::FillRule::NonZero, ToColour(color));
+    _renderer.FillRoundedRect(rect, gfx::Paint2D(color));
   }
 
   void GraphicsContextRender2D::FillRectWithRoundedHole(const RectF &outerRect,
-                                                        const web::FloatRoundedRect &roundedHoleRect,
-                                                        const web::Color &color) noexcept
+                                                        const RoundedRect &roundedHoleRect,
+                                                        const Colour &color) noexcept
   {
     if (!color.IsValid())
     {
@@ -380,16 +319,7 @@ namespace krys::boo
 
     auto fill = [&]
     {
-      if (auto circular = ToCircularRoundedRect(roundedHoleRect))
-      {
-        _renderer.FillRectWithRoundedHole(outerRect, *circular, ToColour(color));
-        return;
-      }
-
-      gfx::Path2D path;
-      path.AddRect(outerRect);
-      AddRoundedRect(path, roundedHoleRect);
-      _renderer.FillPath(path, gfx::FillRule::EvenOdd, ToColour(color));
+      _renderer.FillRectWithRoundedHole(outerRect, roundedHoleRect, gfx::Paint2D(color));
     };
 
     // With a shadow (an inset one), only the shadow is drawn: the shape is moved out of view and its shadow
@@ -414,9 +344,7 @@ namespace krys::boo
     }
     _renderer.Save();
     _renderer.SetTransform(AffineTransform::CreateTranslation(SizeF(away, 0.f)) * transform);
-    _renderer.SetDropShadow({.Offset = {shadow.Offset.Width(), shadow.Offset.Height()},
-                             .BlurRadius = shadow.Radius,
-                             .Colour = ToColour(shadow.Color)});
+    _renderer.SetDropShadow(shadow);
     fill();
     _renderer.Restore();
   }
@@ -428,50 +356,17 @@ namespace krys::boo
     _renderer.Save();
     _renderer.ClearDropShadow();
     _renderer.SetBlendMode(BlendMode::Normal);
-    _renderer.SetCompositeOperator(gfx::CompositeOperator2D::Clear);
+    _renderer.SetCompositeOperator(CompositeOperator::Clear);
     _renderer.FillRect(rect, SRGBA<uint8> {0, 0, 0, 255});
     _renderer.Restore();
   }
 
   void GraphicsContextRender2D::StrokeRect(const RectF &boundaries, float lineWidth) noexcept
   {
-    gfx::Path2D path;
+    Path path;
     path.AddRect(boundaries);
     PrepareDraw();
     _renderer.StrokePath(path, CurrentStrokeStyle(lineWidth), StrokeBrushPaint().Paint());
-  }
-
-  void GraphicsContextRender2D::SetLineCap(web::LineCap lineCap) noexcept
-  {
-    _stroke.Cap = ToLineCap(lineCap);
-  }
-
-  void GraphicsContextRender2D::SetLineDash(const web::DashArray &dashArray, float dashOffset) noexcept
-  {
-    _stroke.Dashes.clear();
-    _stroke.DashOffset = 0.f;
-    if (!IsValidDashArray(dashArray))
-    {
-      return;
-    }
-
-    // Repeat the array to ensure even number of dash array elements, see e.g. 'stroke-dasharray' spec.
-    const size_t repeats = dashArray.size() % 2 == 1 ? 2 : 1;
-    for (size_t i = 0; i < repeats; ++i)
-    {
-      _stroke.Dashes.append_range(dashArray);
-    }
-    _stroke.DashOffset = dashOffset;
-  }
-
-  void GraphicsContextRender2D::SetLineJoin(web::LineJoin lineJoin) noexcept
-  {
-    _stroke.Join = ToLineJoin(lineJoin);
-  }
-
-  void GraphicsContextRender2D::SetMiterLimit(float miter) noexcept
-  {
-    _stroke.MiterLimit = miter;
   }
 
   void GraphicsContextRender2D::ResetClip() noexcept
@@ -486,18 +381,10 @@ namespace krys::boo
     _renderer.ClipRect(rect);
   }
 
-  void GraphicsContextRender2D::ClipRoundedRect(const web::FloatRoundedRect &rect) noexcept
+  void GraphicsContextRender2D::ClipRoundedRect(const RoundedRect &rect) noexcept
   {
     IntersectClipBounds(rect.Rect());
-    if (auto circular = ToCircularRoundedRect(rect))
-    {
-      _renderer.ClipRoundedRect(*circular);
-      return;
-    }
-
-    gfx::Path2D path;
-    AddRoundedRect(path, rect);
-    _renderer.ClipPath(path, gfx::FillRule::NonZero);
+    _renderer.ClipRoundedRect(rect);
   }
 
   void GraphicsContextRender2D::ClipOut(const RectF &rect) noexcept
@@ -507,26 +394,18 @@ namespace krys::boo
 
   void GraphicsContextRender2D::ClipOut(const web::Path &path) noexcept
   {
-    _renderer.ClipOutPath(ToPath2D(path), gfx::FillRule::NonZero);
+    _renderer.ClipOutPath(path.PaintPath(), WindRule::NonZero);
   }
 
-  void GraphicsContextRender2D::ClipOutRoundedRect(const web::FloatRoundedRect &rect) noexcept
+  void GraphicsContextRender2D::ClipOutRoundedRect(const RoundedRect &rect) noexcept
   {
-    if (auto circular = ToCircularRoundedRect(rect))
-    {
-      _renderer.ClipOutRoundedRect(*circular);
-      return;
-    }
-
-    gfx::Path2D path;
-    AddRoundedRect(path, rect);
-    _renderer.ClipOutPath(path, gfx::FillRule::NonZero);
+    _renderer.ClipOutRoundedRect(rect);
   }
 
-  void GraphicsContextRender2D::ClipPath(const web::Path &path, web::WindRule clipRule) noexcept
+  void GraphicsContextRender2D::ClipPath(const web::Path &path, WindRule clipRule) noexcept
   {
     IntersectClipBounds(path.FastBoundingRect());
-    _renderer.ClipPath(ToPath2D(path), ToFillRule(clipRule));
+    _renderer.ClipPath(path.PaintPath(), clipRule);
   }
 
   void GraphicsContextRender2D::ClipToImageBuffer(web::ImageBuffer &image, const RectF &destination) noexcept
@@ -564,35 +443,6 @@ namespace krys::boo
   }
 
   /// @brief Appends @p path to @p into, moved by @p offset.
-  static void AppendTranslated(gfx::Path2D &into, const gfx::Path2D &path, Vec2f offset) noexcept
-  {
-    auto points = path.Points();
-    size_t next = 0;
-    for (auto verb : path.Verbs())
-    {
-      switch (verb)
-      {
-        case gfx::PathVerb::MoveTo:
-          into.MoveTo(points[next] + offset);
-          next += 1;
-          break;
-        case gfx::PathVerb::LineTo:
-          into.LineTo(points[next] + offset);
-          next += 1;
-          break;
-        case gfx::PathVerb::QuadTo:
-          into.QuadTo(points[next] + offset, points[next + 1] + offset);
-          next += 2;
-          break;
-        case gfx::PathVerb::CubicTo:
-          into.CubicTo(points[next] + offset, points[next + 1] + offset, points[next + 2] + offset);
-          next += 3;
-          break;
-        case gfx::PathVerb::Close: into.Close(); break;
-      }
-    }
-  }
-
   void GraphicsContextRender2D::DrawGlyphs(const web::Font &font, Span<const web::GlyphBufferGlyph> glyphs,
                                            Span<const web::GlyphBufferAdvance> advances,
                                            const PointF &position, web::FontSmoothingMode) noexcept
@@ -604,7 +454,9 @@ namespace krys::boo
     {
       return;
     }
-    const auto *face = _fonts.FaceFor(font);
+    auto *freeTypeFace = font.PlatformData().Face();
+    const auto *face =
+      freeTypeFace ? _fonts.FaceFor(*freeTypeFace, font.PlatformData().FaceOptions()) : nullptr;
     if (!face)
     {
       return;
@@ -639,20 +491,13 @@ namespace krys::boo
     const float size = font.PlatformData().Size();
     if (fill)
     {
-      _renderer.DrawGlyphs(*face, size, glyphIndices, positions, ToVec2f(position), FillBrushPaint().Paint());
+      _renderer.DrawGlyphs(*face, size, glyphIndices, positions, position.ToVec2f(),
+                           FillBrushPaint().Paint());
     }
     if (stroke)
     {
-      // Stroked glyphs are their outlines, stroked as one path.
-      gfx::Path2D outlines;
-      for (size_t i = 0; i < glyphIndices.size(); ++i)
-      {
-        AppendTranslated(outlines, face->GlyphPath(glyphIndices[i], size), ToVec2f(position) + positions[i]);
-      }
-      if (!outlines.IsEmpty())
-      {
-        _renderer.StrokePath(outlines, CurrentStrokeStyle(StrokeThickness()), StrokeBrushPaint().Paint());
-      }
+      _renderer.StrokeGlyphs(*face, size, glyphIndices, positions, position.ToVec2f(),
+                             CurrentStrokeStyle(StrokeThickness()), StrokeBrushPaint().Paint());
     }
 
     if (isVertical)
@@ -663,10 +508,10 @@ namespace krys::boo
 
   void GraphicsContextRender2D::DrawLinesForText(const PointF &origin, float thickness,
                                                  Span<const SegmentF> lineSegments, bool printing,
-                                                 bool doubleUnderlines, web::StrokeStyle strokeStyle) noexcept
+                                                 bool doubleUnderlines, web::LineStyle lineStyle) noexcept
   {
     auto [rects, strokeColor] = ComputeRectsAndStrokeColorForLinesForText(
-      origin, thickness, lineSegments, printing, doubleUnderlines, strokeStyle);
+      origin, thickness, lineSegments, printing, doubleUnderlines, lineStyle);
     for (auto &rect : rects)
     {
       FillRect(rect, strokeColor);
@@ -683,7 +528,7 @@ namespace krys::boo
     }
 
     PrepareDraw(false);
-    _renderer.FillPath(CreateErrorUnderlinePath(boundaries), gfx::FillRule::NonZero, ToColour(style.Color));
+    _renderer.FillPath(CreateErrorUnderlinePath(boundaries), WindRule::NonZero, gfx::Paint2D(style.Color));
   }
 
   void GraphicsContextRender2D::BeginTransparencyLayer(float opacity) noexcept
@@ -693,47 +538,34 @@ namespace krys::boo
     _clipBoundsStack.push_back(_clipBounds);
     PrepareDraw(false);
 
-    const auto &style = Style();
-    if (!style)
+    auto filter = GetLayerFilter();
+    if (!filter)
     {
       _renderer.BeginLayer(opacity);
       return;
     }
 
-    // The style filters the layer as it's composited, in target pixels; what's drawn inside isn't styled.
+    // The filter applies to the layer as it's composited, in target pixels, its offset and blurs mapped there
+    // from the current coordinates; what's drawn inside isn't filtered.
     const auto ctm = GetCTM();
-    const float scale = static_cast<float>((ctm.XScale() + ctm.YScale()) / 2.);
-    const auto filter = krys::SwitchOn(
-      *style,
-      [](const web::GraphicsColorMatrix &matrix) { return gfx::LayerFilter2D::ColourMatrix(matrix.Values); },
-      [&](const web::GraphicsGaussianBlur &blur)
-      {
-        // A layer blurs evenly: an uneven blur uses the larger radius.
-        return gfx::LayerFilter2D::Blur(std::max(blur.Radius.Width(), blur.Radius.Height()) * scale);
-      },
-      [&](const web::GraphicsDropShadow &shadow)
-      {
-        const auto offset = ctm.MapSize(shadow.Offset);
-        return gfx::LayerFilter2D::DropShadow(
-          {.Offset = {offset.Width(), offset.Height()},
-           .BlurRadius = shadow.Radius * scale,
-           .Colour = ToColour(shadow.Color.ColorWithAlphaMultipliedBy(shadow.Opacity))});
-      });
-    _renderer.BeginLayer(opacity, _renderer.GetBlendMode(), filter);
-    SetStyle(null);
+    filter->BlurRadius = MapBlurRadius(ctm, filter->BlurRadius);
+    filter->Shadow.Offset = ctm.MapSize(filter->Shadow.Offset);
+    filter->Shadow.BlurRadius = MapBlurRadius(ctm, filter->Shadow.BlurRadius);
+    _renderer.BeginLayer(opacity, _renderer.GetBlendMode(), *filter);
+    SetLayerFilter(null);
   }
 
-  void GraphicsContextRender2D::BeginTransparencyLayer(web::CompositeOperator operation,
-                                                       web::BlendMode blendMode) noexcept
+  void GraphicsContextRender2D::BeginTransparencyLayer(CompositeOperator operation,
+                                                       krys::BlendMode blendMode) noexcept
   {
     GraphicsContext::BeginTransparencyLayer(operation, blendMode);
-    _layerStack.push_back({web::CompositeMode {operation, blendMode}});
+    _layerStack.push_back({CompositeMode {operation, blendMode}});
     _clipBoundsStack.push_back(_clipBounds);
-    _renderer.SetCompositeOperator(ToCompositeOperator2D(operation, blendMode));
+    _renderer.SetCompositeOperator(operation);
     _renderer.BeginLayer(1.f, blendMode);
     // When on transparency layer, we don't want to blend operations as when layer ends, we blend it as a
     // whole.
-    SetCompositeMode({web::CompositeOperator::SourceOver, BlendMode::Normal});
+    SetCompositeMode({CompositeOperator::SourceOver, BlendMode::Normal});
   }
 
   void GraphicsContextRender2D::EndTransparencyLayer() noexcept
@@ -757,7 +589,7 @@ namespace krys::boo
     }
   }
 
-  void GraphicsContextRender2D::DrawFocusRing(const web::Path &path, float, const web::Color &color) noexcept
+  void GraphicsContextRender2D::DrawFocusRing(const web::Path &path, float, const Colour &color) noexcept
   {
     // As the Adwaita theme paints focus (Skia's backend draws nothing without it): a ring of a fixed width
     // outside the path, with round joins, at the colour's alpha. Adwaita strokes the path twice as wide and
@@ -765,17 +597,17 @@ namespace krys::boo
     constexpr float focusLineWidth = 2.f;
 
     PrepareDraw(false);
-    const auto path2D = ToPath2D(path);
+    const auto path2D = path.PaintPath();
     _renderer.BeginLayer(color.AlphaAsFloat());
-    _renderer.ClipOutPath(path2D, gfx::FillRule::NonZero);
+    _renderer.ClipOutPath(path2D, WindRule::NonZero);
     _renderer.StrokePath(
-      path2D, {.Width = focusLineWidth * 2, .Cap = gfx::LineCap::Round, .Join = gfx::LineJoin::Round},
-      ToColour(color.OpaqueColor()));
+      path2D, {.Width = focusLineWidth * 2, .Cap = krys::LineCap::Round, .Join = krys::LineJoin::Round},
+      gfx::Paint2D(color.OpaqueColour()));
     _renderer.EndLayer();
   }
 
   void GraphicsContextRender2D::DrawFocusRing(const List<RectF> &rects, float, float outlineWidth,
-                                              const web::Color &color) noexcept
+                                              const Colour &color) noexcept
   {
     // Adwaita rounds each rect's corners by 2.
     web::Path path;
@@ -825,9 +657,11 @@ namespace krys::boo
     }
     if (auto *gradient = brush.GetGradient())
     {
-      return {.Gradient = ToGradient2D(*gradient, Alpha()), .GradientSpace = brush.GradientSpaceTransform()};
+      return {.Gradient = ShareRefPtr(gradient),
+              .GradientSpace = brush.GradientSpaceTransform(),
+              .Opacity = Alpha()};
     }
-    return {.Colour = ToColour(brush.GetColor(), Alpha())};
+    return {.Colour = brush.GetColor(), .Opacity = Alpha()};
   }
 
   GraphicsContextRender2D::Brush GraphicsContextRender2D::StrokeBrushPaint() const noexcept
@@ -839,15 +673,16 @@ namespace krys::boo
     }
     if (auto *gradient = brush.GetGradient())
     {
-      return {.Gradient = ToGradient2D(*gradient, Alpha()), .GradientSpace = brush.GradientSpaceTransform()};
+      return {.Gradient = ShareRefPtr(gradient),
+              .GradientSpace = brush.GradientSpaceTransform(),
+              .Opacity = Alpha()};
     }
-    return {.Colour = ToColour(brush.GetColor(), Alpha())};
+    return {.Colour = brush.GetColor(), .Opacity = Alpha()};
   }
 
   GraphicsContextRender2D::Brush
     GraphicsContextRender2D::PatternBrushPaint(const web::Pattern &pattern) const noexcept
   {
-    // As Skia's: the whole tile image is the tile, placed by the pattern space transform.
     auto *commands = _renderer.GetCommandBuffer();
     if (!_imageBuffers || !commands)
     {
@@ -866,33 +701,17 @@ namespace krys::boo
     {
       return {};
     }
-    const auto size = pattern.TileImage().Size();
-    return {.Pattern = gfx::ImagePattern2D {
-              .Texture = texture,
-              .PatternSpace = pattern.PatternSpaceTransform(),
-              .TileSize = {static_cast<float>(size.Width()), static_cast<float>(size.Height())},
-              .Filter = ImageFilter(),
-              .Opacity = Alpha(),
-              .RepeatX = pattern.RepeatX(),
-              .RepeatY = pattern.RepeatY()}};
+    return {.Pattern = gfx::ImagePattern2D {.Texture = texture,
+                                            .Tiling = pattern.Tiling(),
+                                            .Interpolation = ImageInterpolationQuality(),
+                                            .Opacity = Alpha()}};
   }
 
-  gfx::StrokeStyle GraphicsContextRender2D::CurrentStrokeStyle(float width) const noexcept
+  StrokeStyle GraphicsContextRender2D::CurrentStrokeStyle(float width) const noexcept
   {
-    return {.Width = width,
-            .Cap = _stroke.Cap,
-            .Join = _stroke.Join,
-            .MiterLimit = _stroke.MiterLimit,
-            .Dashes = _stroke.Dashes,
-            .DashOffset = _stroke.DashOffset};
-  }
-
-  gfx::SamplerFilter GraphicsContextRender2D::ImageFilter() const noexcept
-  {
-    // Skia samples without interpolating only when asked not to.
-    return ImageInterpolationQuality() == web::InterpolationQuality::DoNotInterpolate
-             ? gfx::SamplerFilter::Nearest
-             : gfx::SamplerFilter::Linear;
+    auto style = GetStrokeStyle();
+    style.Width = width;
+    return style;
   }
 
   void GraphicsContextRender2D::DrawNativeImage(web::NativeImage &image, const RectF &destRect,
@@ -1006,7 +825,7 @@ namespace krys::boo
     }
 
     // The effects' results are nodes of the graph rather than pixels, so the results are this draw's own.
-    FilterGraph2DBuilder builder(*_imageBuffers, *commands);
+    web::FilterGraphBuilder builder;
     web::FilterResults results([&](const web::FilterEffect &effect)
                                { return builder.CreateApplier(effect); });
     auto result = filter.Apply(sourceImage, sourceImageRect, results);
@@ -1015,7 +834,20 @@ namespace krys::boo
       return;
     }
 
-    auto rendered = filters->Render(*commands, builder.Graph());
+    // The image buffers the graph reads, rendered.
+    List<gfx::TextureHandle> sources;
+    sources.reserve(builder.SourceImages().size());
+    for (const auto &image : builder.SourceImages())
+    {
+      const auto texture = _imageBuffers->Render(*image, *commands);
+      if (!texture.IsValid())
+      {
+        return;
+      }
+      sources.push_back(texture);
+    }
+
+    auto rendered = filters->Render(*commands, builder.Graph(), sources);
     if (!rendered)
     {
       return;
@@ -1057,7 +889,7 @@ namespace krys::boo
     _renderer.Save();
     PrepareImageDraw(options);
     _renderer.DrawImage(texture, source, destination,
-                        {.Filter = ImageFilter(), .Alpha = alpha, .Opacity = Alpha()});
+                        {.Interpolation = ImageInterpolationQuality(), .Alpha = alpha, .Opacity = Alpha()});
     _renderer.Restore();
   }
 
@@ -1068,47 +900,14 @@ namespace krys::boo
                                                    web::ImagePaintingOptions options,
                                                    gfx::CommandBuffer &commands) noexcept
   {
-    // As Skia's: the shader places the tile at the phase, moved by the tile's place in the image under the
-    // pattern transform's scale. The tile is the whole texture, so a tile that's part of the image (or has
-    // spacing after it) is copied into a texture of its own, its size rounded out to whole texels.
-    PointF phaseOffset(tileRect.Location());
-    phaseOffset.Scale(static_cast<float>(patternTransform.A()), static_cast<float>(patternTransform.D()));
-    phaseOffset.MoveBy(phase);
-    const auto shaderMatrix =
-      AffineTransform::CreateTranslation(SizeF(phaseOffset.X(), phaseOffset.Y())) * patternTransform;
-
+    // The tile is the whole texture, so a tile that's part of the image (or has spacing after it) is copied
+    // into a texture of its own.
+    const auto drawn = web::TilingForDrawnPattern(size, destRect, tileRect, patternTransform, phase, spacing);
     auto tileTexture = texture;
-    bool repeatX = true;
-    bool repeatY = true;
-    if (spacing.IsZero() && tileRect.Size() == size)
+    if (drawn.TileSource)
     {
-      // Repeat only along an axis the destination reaches past the image on; otherwise clamp, so a tile
-      // scaled to fit the destination exactly doesn't filter in the texels at its other end.
-      if (const auto inverse = shaderMatrix.Inverse())
-      {
-        const auto corners = {gfx::MapPoint(*inverse, {destRect.X(), destRect.Y()}),
-                              gfx::MapPoint(*inverse, {destRect.MaxX(), destRect.Y()}),
-                              gfx::MapPoint(*inverse, {destRect.X(), destRect.MaxY()}),
-                              gfx::MapPoint(*inverse, {destRect.MaxX(), destRect.MaxY()})};
-        float left = std::numeric_limits<float>::max();
-        float top = left;
-        float right = std::numeric_limits<float>::lowest();
-        float bottom = right;
-        for (const auto &corner : corners)
-        {
-          left = std::min(left, corner.x);
-          top = std::min(top, corner.y);
-          right = std::max(right, corner.x);
-          bottom = std::max(bottom, corner.y);
-        }
-        repeatX = left < 0.f || std::trunc(right) > size.Width();
-        repeatY = top < 0.f || std::trunc(bottom) > size.Height();
-      }
-    }
-    else
-    {
-      const auto enclosing = EnclosingRectI(tileRect);
-      tileTexture = _imageBuffers->Copy(texture, tileRect, static_cast<uint32>(enclosing.Width()),
+      const auto enclosing = EnclosingRectI(*drawn.TileSource);
+      tileTexture = _imageBuffers->Copy(texture, *drawn.TileSource, static_cast<uint32>(enclosing.Width()),
                                         static_cast<uint32>(enclosing.Height()), commands);
       if (!tileTexture.IsValid())
       {
@@ -1118,17 +917,10 @@ namespace krys::boo
 
     web::InterpolationQualityMaintainer interpolationQualityForThisScope(*this,
                                                                          options.GetInterpolationQuality());
-    // Spacing is in the destination's units; the pattern's is in the tile's.
-    const gfx::ImagePattern2D pattern {
-      .Texture = tileTexture,
-      .PatternSpace = shaderMatrix,
-      .TileSize = {tileRect.Width(), tileRect.Height()},
-      .Spacing = {spacing.Width() / static_cast<float>(patternTransform.A()),
-                  spacing.Height() / static_cast<float>(patternTransform.D())},
-      .Filter = ImageFilter(),
-      .Opacity = Alpha(),
-      .RepeatX = repeatX,
-      .RepeatY = repeatY};
+    const gfx::ImagePattern2D pattern {.Texture = tileTexture,
+                                       .Tiling = drawn.Tiling,
+                                       .Interpolation = ImageInterpolationQuality(),
+                                       .Opacity = Alpha()};
 
     PrepareDraw();
     _renderer.Save();
@@ -1140,21 +932,17 @@ namespace krys::boo
   void GraphicsContextRender2D::PrepareImageDraw(const web::ImagePaintingOptions &options) noexcept
   {
     _renderer.SetBlendMode(options.GetBlendMode());
-    _renderer.SetCompositeOperator(
-      ToCompositeOperator2D(options.GetCompositeOperator(), options.GetBlendMode()));
+    _renderer.SetCompositeOperator(options.GetCompositeOperator());
   }
 
   void GraphicsContextRender2D::PrepareDraw(bool shadow) noexcept
   {
     _renderer.SetBlendMode(GetBlendMode());
-    _renderer.SetCompositeOperator(ToCompositeOperator2D(CompositeOperation(), GetBlendMode()));
+    _renderer.SetCompositeOperator(CompositeOperation());
     _renderer.SetShadowsIgnoreTransforms(ShadowsIgnoreTransforms());
     if (shadow && HasDropShadow())
     {
-      const auto &dropShadow = *DropShadow();
-      _renderer.SetDropShadow({.Offset = {dropShadow.Offset.Width(), dropShadow.Offset.Height()},
-                               .BlurRadius = dropShadow.Radius,
-                               .Colour = ToColour(dropShadow.Color)});
+      _renderer.SetDropShadow(*DropShadow());
     }
     else
     {
@@ -1162,8 +950,7 @@ namespace krys::boo
     }
   }
 
-  void GraphicsContextRender2D::FillShape(const gfx::Path2D &path, gfx::FillRule rule,
-                                          const gfx::Paint2D &paint) noexcept
+  void GraphicsContextRender2D::FillShape(const Path &path, WindRule rule, const gfx::Paint2D &paint) noexcept
   {
     _renderer.FillPath(path, rule, paint);
   }
@@ -1182,9 +969,9 @@ namespace krys::boo
       _imageClips.pop_back();
       _renderer.SetTransform(clip.Transform);
       _renderer.SetBlendMode(BlendMode::Normal);
-      _renderer.SetCompositeOperator(gfx::CompositeOperator2D::DestinationIn);
+      _renderer.SetCompositeOperator(CompositeOperator::DestinationIn);
       _renderer.ClearDropShadow();
-      _renderer.DrawImage(clip.Texture, clip.Destination, {.Filter = ImageFilter()});
+      _renderer.DrawImage(clip.Texture, clip.Destination, {.Interpolation = ImageInterpolationQuality()});
       _renderer.EndLayer();
     }
   }

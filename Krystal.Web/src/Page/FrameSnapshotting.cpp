@@ -28,7 +28,7 @@
  */
 
 #include "Krystal.Web/Page/FrameSnapshotting.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
@@ -50,7 +50,7 @@ namespace krys::web
       const web::Frame &Frame;
       const web::Node *Node;
       const EnumSet<web::PaintBehavior> PaintBehavior;
-      const web::Color BackgroundColor;
+      const Colour BackgroundColor;
 
       ScopedFramePaintingState(web::Frame &frame, web::Node *node) noexcept
           : Frame(frame), Node(node), PaintBehavior(frame.View()->GetPaintBehavior()),
@@ -198,7 +198,7 @@ namespace krys::web
 
     ScopedFramePaintingState state(frame, &node);
 
-    frame.View()->SetBaseBackgroundColor(Color::transparentBlack);
+    frame.View()->SetBaseBackgroundColor(Colour::transparentBlack);
     frame.View()->SetSubtreeToPaint(&node);
 
     LayoutRect topLevelRect;

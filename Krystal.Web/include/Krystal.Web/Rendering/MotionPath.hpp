@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys
@@ -50,7 +50,7 @@ namespace krys::web
   /// @brief Where an element sits relative to the containing block its motion path is resolved against.
   struct MotionPathData
   {
-    FloatRoundedRect ContainingBlockBoundingRect;
+    RoundedRect ContainingBlockBoundingRect;
     PointF OffsetFromContainingBlock;
     PointF UsedStartingPosition;
   };

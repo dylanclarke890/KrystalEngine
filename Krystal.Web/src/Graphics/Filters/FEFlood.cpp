@@ -22,20 +22,22 @@
  */
 
 #include "Krystal.Web/Graphics/Filters/FEFlood.hpp"
+#include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 
 namespace krys::web
 {
-  Ref<FEFlood> FEFlood::Create(const Color &floodColor, float floodOpacity,
-                               const DestinationColorSpace &colorSpace) noexcept
+  Ref<FEFlood> FEFlood::Create(const Colour &floodColor, float floodOpacity,
+                               DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new FEFlood(floodColor, floodOpacity, colorSpace));
   }
 
-  FEFlood::FEFlood(Color floodColor, float floodOpacity, const DestinationColorSpace &colorSpace) noexcept
+  FEFlood::FEFlood(Colour floodColor, float floodOpacity, DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FEFlood, colorSpace), _floodColor(krys::move(floodColor)),
         _floodOpacity(floodOpacity)
   {
@@ -47,7 +49,7 @@ namespace krys::web
            && _floodOpacity == other._floodOpacity;
   }
 
-  bool FEFlood::SetFloodColor(const Color &color) noexcept
+  bool FEFlood::SetFloodColor(const Colour &color) noexcept
   {
     if (_floodColor == color)
     {
@@ -82,5 +84,16 @@ namespace krys::web
     ts << u8" flood-opacity=\"" << FloodOpacity() << u8'"';
     ts << u8"]\n";
     return ts;
+  }
+
+  bool FEFlood::BuildFilterNode(FilterGraphBuilder &, const Filter &, Span<const Ref<FilterImage>>,
+                                Span<const FilterInput>, const FilterImage &result,
+                                FilterNode &node) const noexcept
+  {
+    auto colour = FilterGraphBuilder::ComponentsOf(FloodColor(), result.ColorSpace());
+    colour[3] *= std::clamp(FloodOpacity(), 0.f, 1.f);
+    node.Type = FilterNode::Kind::Flood;
+    node.Colour = {colour[0] * colour[3], colour[1] * colour[3], colour[2] * colour[3], colour[3]};
+    return true;
   }
 }

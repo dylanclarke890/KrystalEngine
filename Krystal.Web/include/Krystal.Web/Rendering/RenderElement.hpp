@@ -23,13 +23,13 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Time/MonotonicTime.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Image/ImageOrientation.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
@@ -396,7 +396,7 @@ namespace krys::web
     /// @brief The element whose content this renderer renders: the host of a pseudo-element.
     KRYS_NODISCARD Element *GeneratingElement() const noexcept;
 
-    KRYS_NODISCARD Color SelectionColor(css::PropertyId colorProperty) const noexcept;
+    KRYS_NODISCARD Colour SelectionColor(css::PropertyId colorProperty) const noexcept;
 
     KRYS_NODISCARD UniquePtr<RenderStyle> SelectionPseudoStyle() const noexcept;
 
@@ -413,11 +413,11 @@ namespace krys::web
     KRYS_NODISCARD RenderElement *RendererForPseudoStyleAcrossShadowBoundary() const noexcept;
 
     // Obtains the selection colors that should be used when painting a selection.
-    KRYS_NODISCARD Color SelectionBackgroundColor() const noexcept;
+    KRYS_NODISCARD Colour SelectionBackgroundColor() const noexcept;
 
-    KRYS_NODISCARD Color SelectionForegroundColor() const noexcept;
+    KRYS_NODISCARD Colour SelectionForegroundColor() const noexcept;
 
-    KRYS_NODISCARD Color SelectionEmphasisMarkColor() const noexcept;
+    KRYS_NODISCARD Colour SelectionEmphasisMarkColor() const noexcept;
 
     KRYS_NODISCARD Overflow EffectiveOverflowX() const noexcept;
 

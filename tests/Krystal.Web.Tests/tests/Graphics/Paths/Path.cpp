@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
-#include "Krystal.Web.Tests/Graphics/TestPathStrokeStrategy.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Paint/Path.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
 #include <cmath>
@@ -103,15 +103,13 @@ namespace krys::web::tests
       CHECK(ellipse.BoundingRect() == RectF {0, 0, 20, 10});
 
       Path rounded;
-      rounded.AddRoundedRect(FloatRoundedRect {RectF {0, 0, 40, 20}, FloatRoundedRect::Radii {5}},
+      rounded.AddRoundedRect(RoundedRect {RectF {0, 0, 40, 20}, RoundedRect::Radii {5}},
                              PathRoundedRect::Strategy::PreferBezier);
       CHECK(rounded.BoundingRect() == RectF {0, 0, 40, 20});
-      CHECK(FloatRoundedRect {RectF {0, 0, 40, 20}, FloatRoundedRect::Radii {5}}.GetPath().BoundingRect()
-            == RectF {0, 0, 40, 20});
 
       // Radii that don't fit make a plain rect.
       Path oversized;
-      oversized.AddRoundedRect(FloatRoundedRect {RectF {0, 0, 10, 10}, FloatRoundedRect::Radii {20}});
+      oversized.AddRoundedRect(RoundedRect {RectF {0, 0, 10, 10}, RoundedRect::Radii {20}});
       REQUIRE(oversized.SingleSegment());
       CHECK(std::holds_alternative<PathRect>(oversized.SingleSegment()->GetData()));
 
@@ -186,7 +184,7 @@ namespace krys::web::tests
       CHECK_FALSE(ellipse.Contains({2, 2}));
 
       Path rounded;
-      rounded.AddRoundedRect(FloatRoundedRect({0, 0, 40, 40}, FloatRoundedRect::Radii(10)));
+      rounded.AddRoundedRect(RoundedRect({0, 0, 40, 40}, RoundedRect::Radii(10)));
       CHECK(rounded.Contains({20, 1}));
       CHECK_FALSE(rounded.Contains({1, 1}));
     }
@@ -204,37 +202,27 @@ namespace krys::web::tests
       context.SetLineCap(LineCap::Round);
       context.SetLineJoin(LineJoin::Bevel);
       context.SetMiterLimit(2);
-      context.SetLineDash(DashArray {3, 1}, 2);
+      context.SetLineDash({3, 1}, 2);
     };
 
-    SECTION("without the host's stroker, nothing is inside a stroke and its bounds are estimated")
-    {
-      CHECK_FALSE(line.StrokeContains({30, 10}, applier));
-      CHECK(line.StrokeBoundingRect(applier) == RectF(8, 8, 44, 4));
-      // Without an applier, the stroke is a solid one 1 wide.
-      CHECK(line.StrokeBoundingRect() == RectF(9.5f, 9.5f, 41, 1));
-    }
+    // The applier's style is the one stroked: 4 wide, dashed 3 on and 1 off from 2 in, with round caps.
+    CHECK(line.StrokeContains({30, 11}, applier));
+    CHECK_FALSE(line.StrokeContains({30, 13}, applier));
+    const auto bounds = line.StrokeBoundingRect(applier);
+    CHECK(bounds.X() == Catch::Approx(8).margin(0.05));
+    CHECK(bounds.Y() == Catch::Approx(8).margin(0.05));
+    CHECK(bounds.MaxX() == Catch::Approx(52).margin(0.05));
+    CHECK(bounds.MaxY() == Catch::Approx(12).margin(0.05));
 
-    SECTION("the host's stroker is asked with the style the applier set")
-    {
-      PathStrokeStrategyScope scope;
-      CHECK(line.StrokeContains({30, 11}, applier));
-      CHECK_FALSE(line.StrokeContains({30, 13}, applier));
-      const auto &style = scope.Strategy.LastStyle;
-      CHECK(style.Thickness == 4);
-      CHECK(style.Cap == LineCap::Round);
-      CHECK(style.Join == LineJoin::Bevel);
-      CHECK(style.MiterLimit == 2);
-      CHECK(style.Dashes == DashArray {3, 1});
-      CHECK(style.DashOffset == 2);
+    // Without an applier, the stroke is a solid one 1 wide, with butt caps.
+    auto nothing = [](GraphicsContext &) {};
+    CHECK(line.StrokeContains({30, 10.4f}, nothing));
+    CHECK_FALSE(line.StrokeContains({30, 10.6f}, nothing));
+    CHECK(line.StrokeBoundingRect() == RectF(10, 9.5f, 40, 1));
 
-      CHECK(line.StrokeBoundingRect() == RectF(9.5f, 9.5f, 41, 1));
-      CHECK(scope.Strategy.LastStyle.Dashes.empty());
-
-      // An empty path has no stroke.
-      CHECK_FALSE(Path().StrokeContains({0, 0}, applier));
-      CHECK(Path().StrokeBoundingRect(applier) == RectF());
-    }
+    // An empty path has no stroke.
+    CHECK_FALSE(Path().StrokeContains({0, 0}, applier));
+    CHECK(Path().StrokeBoundingRect(applier) == RectF());
   }
 
   TEST_CASE("Path: transforming segments that can't be transformed themselves", "[Graphics][Path]")
@@ -342,6 +330,101 @@ namespace krys::web::tests
       Path path;
       path.AddPath(rect, AffineTransform::CreateTranslation({5, 0}));
       CHECK(path.FastBoundingRect() == RectF(5, 0, 10, 10));
+    }
+  }
+
+  namespace
+  {
+    KRYS_NODISCARD bool PaintPointNear(Vec2f a, Vec2f b, float tolerance = 1e-3f)
+    {
+      return std::abs(a.x - b.x) <= tolerance && std::abs(a.y - b.y) <= tolerance;
+    }
+  }
+
+  TEST_CASE("Path: as Krystal.Paint's path", "[Graphics][Path]")
+  {
+    SECTION("Lines and curves keep their points")
+    {
+      Path path;
+      path.MoveTo({1, 2});
+      path.AddLineTo({10, 2});
+      path.AddQuadCurveTo({10, 10}, {1, 10});
+      path.AddBezierCurveTo({0, 8}, {0, 4}, {1, 2});
+      path.CloseSubpath();
+      const auto converted = path.PaintPath();
+      CHECK(converted.Verbs().size() == 5u);
+      CHECK(converted.Verbs()[2] == PathVerb::QuadTo);
+      CHECK(converted.Verbs()[4] == PathVerb::Close);
+      CHECK(converted.Points()[0] == Vec2f {1, 2});
+      CHECK(converted.Points()[1] == Vec2f {10, 2});
+    }
+
+    SECTION("An arc to a corner turns at the corner, tangent to both lines")
+    {
+      Path path;
+      path.MoveTo({0, 0});
+      path.AddArcTo({10, 0}, {10, 10}, 4);
+      const auto converted = path.PaintPath();
+      // A line to the first tangent point, then the quarter circle to the second.
+      REQUIRE(converted.Verbs()[1] == PathVerb::LineTo);
+      CHECK(PaintPointNear(converted.Points()[1], {6, 0}));
+      CHECK(PaintPointNear(converted.Points().back(), {10, 4}));
+    }
+
+    SECTION("An arc to a straight line is a line to the corner")
+    {
+      Path path;
+      path.MoveTo({0, 0});
+      path.AddArcTo({10, 0}, {20, 0}, 4);
+      const auto converted = path.PaintPath();
+      REQUIRE(converted.Verbs().size() == 2u);
+      CHECK(converted.Points()[1] == Vec2f {10, 0});
+    }
+
+    SECTION("Arcs run clockwise or anticlockwise from their start angle")
+    {
+      Path clockwise;
+      clockwise.AddArc({10, 10}, 5, 0, std::numbers::pi_v<float> / 2, RotationDirection::Clockwise);
+      auto converted = clockwise.PaintPath();
+      CHECK(PaintPointNear(converted.Points().front(), {15, 10}));
+      CHECK(PaintPointNear(converted.Points().back(), {10, 15}));
+
+      Path anticlockwise;
+      anticlockwise.AddArc({10, 10}, 5, 0, std::numbers::pi_v<float> / 2,
+                           RotationDirection::Counterclockwise);
+      converted = anticlockwise.PaintPath();
+      CHECK(PaintPointNear(converted.Points().back(), {10, 15}));
+      // The long way round passes through the top.
+      bool passesTop = false;
+      for (const auto point : converted.Points())
+      {
+        passesTop = passesTop || point.y < 6.f;
+      }
+      CHECK(passesTop);
+    }
+
+    SECTION("A rotated ellipse is rotated about its centre")
+    {
+      Path path;
+      path.AddEllipse({10, 10}, 8, 2, std::numbers::pi_v<float> / 2, 0, 2 * std::numbers::pi_v<float>,
+                      RotationDirection::Clockwise);
+      const auto converted = path.PaintPath();
+      // The long axis is now vertical: it starts 8 below the centre.
+      CHECK(PaintPointNear(converted.Points().front(), {10, 18}));
+    }
+
+    SECTION("Rects and rounded rects become closed contours")
+    {
+      Path path;
+      path.AddRect({0, 0, 10, 10});
+      path.AddRoundedRect(RoundedRect({20, 0, 10, 10}, {2, 4}, {2, 4}, {2, 4}, {2, 4}));
+      const auto converted = path.PaintPath();
+      size_t closes = 0;
+      for (const auto verb : converted.Verbs())
+      {
+        closes += verb == PathVerb::Close ? 1u : 0u;
+      }
+      CHECK(closes == 2u);
     }
   }
 }

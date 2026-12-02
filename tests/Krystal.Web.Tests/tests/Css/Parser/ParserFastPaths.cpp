@@ -27,6 +27,7 @@ namespace krys::web::css::tests
     CHECK(ParserFastPaths::ParseNamedColor(u8"ReBeccaPurple") == SRGBA<uint8> {102, 51, 153});
     CHECK(ParserFastPaths::ParseNamedColor(u8"transparent") == SRGBA<uint8> {0, 0, 0, 0});
     CHECK_FALSE(ParserFastPaths::ParseNamedColor(u8"currentcolor"));
+    CHECK_FALSE(ParserFastPaths::ParseNamedColor(u8"alpha"));
     CHECK_FALSE(ParserFastPaths::ParseNamedColor(u8"réd"));
     CHECK_FALSE(ParserFastPaths::ParseNamedColor(
       u8"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));

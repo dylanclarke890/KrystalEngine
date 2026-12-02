@@ -14,7 +14,7 @@ namespace krys::web::css::calc::tests
     CSSOMString SerialiseTree(Child &&root, Stage stage = Stage::Specified, css::Range range = All)
     {
       auto tree = Tree {.Root = krys::move(root), .Type = Type::CreateLength(), .Stage = stage};
-      return SerialisationForCSS(tree,
+      return SerialisationForCss(tree,
                                  {.Range = range, .SerialisationContext = DefaultSerialisationContext()});
     }
   }
@@ -102,7 +102,7 @@ namespace krys::web::css::calc::tests
     CHECK(SerialiseTree(Child {SiblingCount {}}) == u8"sibling-count()");
 
     // Serialising a child directly skips the math function.
-    CHECK(SerialisationForCSS(OperationNode(Add(Num(1.0, UnitType::px), Num(2.0, UnitType::px))),
+    CHECK(SerialisationForCss(OperationNode(Add(Num(1.0, UnitType::px), Num(2.0, UnitType::px))),
                               {.Range = All, .SerialisationContext = DefaultSerialisationContext()})
           == u8"(1px + 2px)");
   }

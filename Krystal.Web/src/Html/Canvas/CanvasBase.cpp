@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Html/Canvas/CanvasBase.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
@@ -149,7 +149,7 @@ namespace krys::web::html
     const auto renderingMode =
       ShouldAccelerate(area) ? RenderingMode::Accelerated : RenderingMode::Unaccelerated;
     // FIXME: The context's pixel format (sRGB, 8 bits a channel).
-    auto colorSpace = context ? context->ColorSpace() : DestinationColorSpace::SRGB();
+    auto colorSpace = context ? context->ColorSpace() : DestinationColourSpace::SRGB;
 
     auto *document = CanvasDocument();
     return ImageBuffer::Create(SizeF(_size), renderingMode, RenderingPurpose::Canvas, 1, colorSpace,

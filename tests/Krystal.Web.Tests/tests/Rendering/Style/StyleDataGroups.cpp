@@ -74,7 +74,7 @@ namespace krys::web::tests
   TEST_CASE("Style data groups: fast path inheritance", "[Rendering][Style]")
   {
     auto parent = StyleInheritedData::Create();
-    parent->Color = web::Color {web::Color::white};
+    parent->Color = Colour {Colour::white};
     parent->LineHeight = style::LineHeight {20_css_px};
 
     auto child = StyleInheritedData::Create();
@@ -83,7 +83,7 @@ namespace krys::web::tests
 
     child->FastPathInheritFrom(*parent);
     CHECK(child->FastPathInheritedEqual(*parent));
-    CHECK(child->Color == web::Color {web::Color::white});
+    CHECK(child->Color == Colour {Colour::white});
     // The line height isn't inherited through the fast path.
     CHECK_FALSE(child->NonFastPathInheritedEqual(*parent));
   }
@@ -106,9 +106,9 @@ namespace krys::web::tests
     CHECK(border.BorderWidth().Top() == border.Top().Width);
     CHECK(border.BorderBottomWidth() == style::LineWidth {0_css_px});
 
-    border.Colors().SetLeft(style::Color {web::Color {web::Color::black}});
-    CHECK(border.Left().Color == style::Color {web::Color {web::Color::black}});
-    CHECK(std::as_const(border).Colors().Left() == style::Color {web::Color {web::Color::black}});
+    border.Colors().SetLeft(style::Color {Colour {Colour::black}});
+    CHECK(border.Left().Color == style::Color {Colour {Colour::black}});
+    CHECK(std::as_const(border).Colors().Left() == style::Color {Colour {Colour::black}});
     // Only the visible top edge uses the current colour.
     CHECK(border.ContainsCurrentColor());
 

@@ -19,7 +19,7 @@ namespace krys::web::tests
 
     BorderValue solid;
     solid.Style = static_cast<uint8>(BorderStyle::Solid);
-    solid.Color = style::Color {web::Color {web::Color::black}};
+    solid.Color = style::Color {Colour {Colour::black}};
     CHECK(solid.NonZero());
     CHECK(solid.HasVisibleStyle());
     CHECK(solid.IsVisible());
@@ -27,7 +27,7 @@ namespace krys::web::tests
 
     // Transparent and hidden borders aren't visible.
     auto transparent = solid;
-    transparent.Color = style::Color {web::Color {web::Color::transparentBlack}};
+    transparent.Color = style::Color {Colour {Colour::transparentBlack}};
     CHECK(transparent.IsTransparent());
     CHECK_FALSE(transparent.IsVisible());
 
@@ -45,7 +45,7 @@ namespace krys::web::tests
       CHECK_FALSE(none.Exists());
       CHECK(none.Width() == LayoutUnit {});
 
-      CollapsedBorderValue cell {solid, web::Color {web::Color::black}, BorderPrecedence::Cell,
+      CollapsedBorderValue cell {solid, Colour {Colour::black}, BorderPrecedence::Cell,
                                  style::ZoomFactor {1, 1}};
       CHECK(cell.Exists());
       CHECK(cell.Style() == BorderStyle::Solid);
@@ -53,15 +53,15 @@ namespace krys::web::tests
       CHECK(cell.Precedence() == BorderPrecedence::Cell);
       CHECK_FALSE(cell.IsTransparent());
 
-      CollapsedBorderValue row {solid, web::Color {web::Color::white}, BorderPrecedence::Row,
+      CollapsedBorderValue row {solid, Colour {Colour::white}, BorderPrecedence::Row,
                                 style::ZoomFactor {1, 1}};
       CHECK_FALSE(cell.IsSameIgnoringColor(row));
-      CollapsedBorderValue otherCell {solid, web::Color {web::Color::white}, BorderPrecedence::Cell,
+      CollapsedBorderValue otherCell {solid, Colour {Colour::white}, BorderPrecedence::Cell,
                                       style::ZoomFactor {1, 1}};
       CHECK(cell.IsSameIgnoringColor(otherCell));
 
       // Hidden borders have no width.
-      CHECK(CollapsedBorderValue {hidden, web::Color {web::Color::black}, BorderPrecedence::Cell,
+      CHECK(CollapsedBorderValue {hidden, Colour {Colour::black}, BorderPrecedence::Cell,
                                   style::ZoomFactor {1, 1}}
               .Width()
             == LayoutUnit {});
@@ -80,7 +80,7 @@ namespace krys::web::tests
 
     OutlineValue outline;
     outline.OutlineStyle = static_cast<uint8>(OutlineStyle::Auto);
-    outline.OutlineColor = style::Color {web::Color {web::Color::black}};
+    outline.OutlineColor = style::Color {Colour {Colour::black}};
     CHECK(outline.IsVisible());
 
     CHECK(ToBorderStyle(OutlineStyle::Dashed) == BorderStyle::Dashed);

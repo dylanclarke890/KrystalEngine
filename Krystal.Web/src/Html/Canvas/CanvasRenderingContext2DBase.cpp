@@ -31,12 +31,13 @@
  */
 
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2DBase.hpp"
-#include "Krystal.Core/Geometry/GeometryUtilities.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Geometry/DOMMatrix.hpp"
 #include "Krystal.Web/Css/Parser/InputStream.hpp"
@@ -48,7 +49,6 @@
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
@@ -59,7 +59,6 @@
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Images/SourceImage.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp"
-#include "Krystal.Web/Graphics/Paths/DashArray.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include "Krystal.Web/Graphics/Pattern.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasFilterContextSwitcher.hpp"
@@ -673,12 +672,10 @@ namespace krys::web::html
     {
       return;
     }
-    DashArray convertedLineDash(GetState().LineDash.size());
-    for (size_t i = 0; i < GetState().LineDash.size(); ++i)
-    {
-      convertedLineDash[i] = static_cast<DashArrayElement>(GetState().LineDash[i]);
-    }
-    c->SetLineDash(convertedLineDash, static_cast<float>(GetState().LineDashOffset));
+    List<float> convertedLineDash(
+      std::from_range,
+      GetState().LineDash | std::views::transform([](double dash) { return static_cast<float>(dash); }));
+    c->SetLineDash(krys::move(convertedLineDash), static_cast<float>(GetState().LineDashOffset));
   }
 
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-globalalpha
@@ -776,11 +773,11 @@ namespace krys::web::html
     // compared to Path::strokeBoundingRect().
     static const float root2 = std::numbers::sqrt2_v<float>;
     auto delta = static_cast<float>(GetState().LineWidth / 2);
-    if (GetState().LineJoin == web::LineJoin::Miter)
+    if (GetState().LineJoin == LineJoin::Miter)
     {
       delta *= static_cast<float>(GetState().MiterLimit);
     }
-    else if (GetState().LineCap == web::LineCap::Square)
+    else if (GetState().LineCap == LineCap::Square)
     {
       delta *= root2;
     }
@@ -1141,7 +1138,7 @@ namespace krys::web::html
   {
     // 1. Let context be this's canvas attribute's value, if that is an element; otherwise null.
     // 2. Let parsedValue be the result of parsing the given value with context if non-null.
-    Color color = ParseColor(colorString, GetCanvasBase());
+    Colour color = ParseColor(colorString, GetCanvasBase());
 
     // 3. If parsedValue is failure, then return.
     if (!color.IsValid())
@@ -1296,22 +1293,20 @@ namespace krys::web::html
                               .MapPoint(PointF(static_cast<float>(x), static_cast<float>(y)));
     krys_debug_assert(std::isfinite(transformedPoint.X()) && std::isfinite(transformedPoint.Y()));
 
-    return path.StrokeContains(transformedPoint,
-                               [&state](GraphicsContext &context)
-                               {
-                                 context.SetStrokeThickness(static_cast<float>(state.LineWidth));
-                                 context.SetLineCap(state.LineCap);
-                                 context.SetLineJoin(state.LineJoin);
-                                 context.SetMiterLimit(static_cast<float>(state.MiterLimit));
-                                 const auto &lineDash = state.LineDash;
-                                 DashArray convertedLineDash(lineDash.size());
-                                 for (size_t i = 0; i < lineDash.size(); ++i)
-                                 {
-                                   convertedLineDash[i] = static_cast<DashArrayElement>(lineDash[i]);
-                                 }
-                                 context.SetLineDash(convertedLineDash,
-                                                     static_cast<float>(state.LineDashOffset));
-                               });
+    return path.StrokeContains(
+      transformedPoint,
+      [&state](GraphicsContext &context)
+      {
+        context.SetStrokeThickness(static_cast<float>(state.LineWidth));
+        context.SetLineCap(state.LineCap);
+        context.SetLineJoin(state.LineJoin);
+        context.SetMiterLimit(static_cast<float>(state.MiterLimit));
+        const auto &lineDash = state.LineDash;
+        List<float> convertedLineDash(
+          std::from_range,
+          lineDash | std::views::transform([](double dash) { return static_cast<float>(dash); }));
+        context.SetLineDash(krys::move(convertedLineDash), static_cast<float>(state.LineDashOffset));
+      });
   }
 
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-clearrect
@@ -1340,7 +1335,7 @@ namespace krys::web::html
     {
       context->Save();
       saved = true;
-      context->SetDropShadow({SizeF(), 0, Color::transparentBlack, ShadowRadiusMode::Legacy});
+      context->SetDropShadow({});
     }
     if (GetState().GlobalAlpha != 1)
     {
@@ -2440,7 +2435,7 @@ namespace krys::web::html
     // This computation can be used for cache retrieval as well as the real putImageData.
     // We're not doing RGBA -> BGRA swizzle here, as that is not needed for cache retrieval and
     // the swizzle copy can be made at the putImageData copy site.
-    auto colorSpace = ToDestinationColorSpace(imageData.ColorSpace());
+    auto colorSpace = ToDestinationColourSpace(imageData.ColorSpace());
     uint32 bytesPerRow = static_cast<uint32>(size.Width()) * 4u;
     PixelBufferFormat cachedFormat {AlphaPremultiplication::Premultiplied, PixelFormat::RGBA8, colorSpace};
     auto cachedBuffer = ByteArrayPixelBuffer::TryCreate(cachedFormat, size);
@@ -2570,14 +2565,14 @@ namespace krys::web::html
     }
 
     PixelBufferFormat format {AlphaPremultiplication::Unpremultiplied, outputPixelFormat,
-                              ToDestinationColorSpace(computedColorSpace)};
+                              ToDestinationColourSpace(computedColorSpace)};
     RefPtr<PixelBuffer> pixelBuffer = buffer->GetPixelBuffer(format, imageDataRect);
     if (!pixelBuffer)
     {
       return Exception {ExceptionCode::InvalidStateError};
     }
 
-    krys_debug_assert(pixelBuffer->Format().ColorSpace == ToDestinationColorSpace(computedColorSpace));
+    krys_debug_assert(pixelBuffer->Format().ColorSpace == ToDestinationColourSpace(computedColorSpace));
 
     if (auto imageData =
           ImageData::Create(Ref<PixelBuffer>(krys::move(pixelBuffer)), outputImageDataPixelFormat))
@@ -2656,7 +2651,7 @@ namespace krys::web::html
 
 #pragma region CanvasPathDrawingStyles Mixin
 
-  void CanvasRenderingContext2DBase::SetStrokeColorImpl(Color &&color, DOMString unparsedColor) noexcept
+  void CanvasRenderingContext2DBase::SetStrokeColorImpl(Colour &&color, DOMString unparsedColor) noexcept
   {
     krys_debug_assert(color.IsValid());
     if (GetState().StrokeStyle.GetColor() == color)
@@ -2674,7 +2669,7 @@ namespace krys::web::html
     state.UnparsedStrokeColor = krys::move(unparsedColor);
   }
 
-  void CanvasRenderingContext2DBase::SetFillColorImpl(Color &&color, DOMString unparsedColor) noexcept
+  void CanvasRenderingContext2DBase::SetFillColorImpl(Colour &&color, DOMString unparsedColor) noexcept
   {
     krys_debug_assert(color.IsValid());
     if (GetState().FillStyle.GetColor() == color)
@@ -3087,7 +3082,7 @@ namespace krys::web::html
 
 #pragma endregion
 
-  void CanvasRenderingContext2DBase::SetShadow(const SizeF &offset, float blur, const Color &color) noexcept
+  void CanvasRenderingContext2DBase::SetShadow(const SizeF &offset, float blur, const Colour &color) noexcept
   {
     if (GetState().ShadowOffset == offset && GetState().ShadowBlur == blur && GetState().ShadowColor == color)
     {
@@ -3116,12 +3111,14 @@ namespace krys::web::html
     if (ShouldDrawShadows())
     {
       auto shadowOffset = c->PlatformShadowOffset(GetState().ShadowOffset);
-      c->SetDropShadow(
-        {shadowOffset, GetState().ShadowBlur, GetState().ShadowColor, ShadowRadiusMode::Legacy});
+      const float blur = GetState().ShadowBlur;
+      c->SetDropShadow({.Offset = shadowOffset,
+                        .BlurRadius = {blur, blur},
+                        .Colour = GetState().ShadowColor.ToColourTypeLossy<SRGBA<uint8>>()});
     }
     else
     {
-      c->SetDropShadow({{}, 0, Color::transparentBlack, ShadowRadiusMode::Legacy});
+      c->SetDropShadow({});
     }
   }
 
@@ -3219,9 +3216,9 @@ namespace krys::web::html
     _dirtyRect = {};
   }
 
-  DestinationColorSpace CanvasRenderingContext2DBase::ColorSpace() const noexcept
+  DestinationColourSpace CanvasRenderingContext2DBase::ColorSpace() const noexcept
   {
-    return ToDestinationColorSpace(_settings.ColorSpace);
+    return ToDestinationColourSpace(_settings.ColorSpace);
   }
 
   bool CanvasRenderingContext2DBase::WillReadFrequently() const noexcept
@@ -3239,7 +3236,7 @@ namespace krys::web::html
   }
 
   CanvasRenderingContext2DBase::State::State() noexcept
-      : StrokeStyle(Color::black), FillStyle(Color::black), ShadowColor(Color::transparentBlack),
+      : StrokeStyle(Colour::black), FillStyle(Colour::black), ShadowColor(Colour::transparentBlack),
 
         TransformInverse(AffineTransform {}), FilterString(u8"none"), Filter(css::keywords::None {}),
         LetterSpacing(u8"0px"), WordSpacing(u8"0px"), UnparsedFont(DefaultFont), Lang(u8"inherit")
@@ -3274,7 +3271,7 @@ namespace krys::web::html
 
   DOMString CanvasRenderingContext2DBase::State::ShadowColorString() const noexcept
   {
-    return SerialisationForHTML(ShadowColor);
+    return SerialisationForHtml(ShadowColor);
   }
 
   void CanvasRenderingContext2DBase::RealizeSaves() noexcept

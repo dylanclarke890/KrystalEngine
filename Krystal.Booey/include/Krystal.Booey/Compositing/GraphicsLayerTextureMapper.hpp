@@ -22,7 +22,7 @@
 #include "Krystal.Booey/Compositing/TextureMapperLayer.hpp"
 #include "Krystal.Booey/Compositing/TextureMapperPlatformLayer.hpp"
 #include "Krystal.Booey/Compositing/TextureMapperTiledBackingStore.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFactory.hpp"
@@ -84,8 +84,8 @@ namespace krys::boo
 
     uint32 _changeMask {NoChanges};
     bool _needsDisplay {false};
-    web::Color _solidColor;
-    web::Color _debugBorderColor;
+    Colour _solidColor;
+    Colour _debugBorderColor;
     float _debugBorderWidth {0};
     TextureMapperPlatformLayer *_contentsLayer {nullptr};
     // Keeps the platform layer it shows alive.
@@ -148,7 +148,7 @@ namespace krys::boo
 
     void SetBackfaceVisibility(bool value) noexcept override;
 
-    void SetBackgroundColor(const web::Color &value) noexcept override;
+    void SetBackgroundColor(const Colour &value) noexcept override;
 
     void SetOpacity(float value) noexcept override;
 
@@ -156,7 +156,7 @@ namespace krys::boo
 
     bool SetBackdropFilters(const web::FilterOperations &filters) noexcept override;
 
-    void SetBackdropFiltersRect(const web::FloatRoundedRect &backdropFiltersRect) noexcept override;
+    void SetBackdropFiltersRect(const RoundedRect &backdropFiltersRect) noexcept override;
 
     void SetNeedsDisplay() noexcept override;
 
@@ -167,13 +167,13 @@ namespace krys::boo
 
     void SetContentsRect(const RectF &value) noexcept override;
 
-    void SetContentsClippingRect(const web::FloatRoundedRect &rect) noexcept override;
+    void SetContentsClippingRect(const RoundedRect &rect) noexcept override;
 
     void SetContentsRectClipsDescendants(bool contentsRectClipsDescendants) noexcept override;
 
     void SetContentsToImage(web::Image *image) noexcept override;
 
-    void SetContentsToSolidColor(const web::Color &color) noexcept override;
+    void SetContentsToSolidColor(const Colour &color) noexcept override;
 
     void SetContentsToPlatformLayer(TextureMapperPlatformLayer *platformLayer,
                                     ContentsLayerPurpose purpose) noexcept;
@@ -200,7 +200,7 @@ namespace krys::boo
 
     void SetShowDebugBorder(bool show) noexcept override;
 
-    void SetDebugBorder(const web::Color &color, float width) noexcept override;
+    void SetDebugBorder(const Colour &color, float width) noexcept override;
 
     void SetShowRepaintCounter(bool show) noexcept override;
 
@@ -215,7 +215,7 @@ namespace krys::boo
       return *_layer;
     }
 
-    KRYS_NODISCARD web::Color DebugBorderColor() const noexcept
+    KRYS_NODISCARD Colour DebugBorderColor() const noexcept
     {
       return _debugBorderColor;
     }

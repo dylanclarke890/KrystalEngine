@@ -24,13 +24,13 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Size.hpp"
-#include "Krystal.Core/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Core/Maths/CompositeOperation.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/CompositeOperation.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 
 namespace krys::web
 {

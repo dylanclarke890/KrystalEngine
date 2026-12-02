@@ -23,9 +23,9 @@
  */
 
 #include "Krystal.Web/Css/Calc/TreeSimplification.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Calc/Executor.hpp"
 #include "Krystal.Web/Css/Calc/RandomCachingKey.hpp"
 #include "Krystal.Web/Css/Calc/SymbolTable.hpp"

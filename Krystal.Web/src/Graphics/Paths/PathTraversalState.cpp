@@ -21,8 +21,8 @@
 #include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
 
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Geometry/GeometryUtilities.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 
 namespace krys::web
 {

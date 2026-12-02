@@ -1,10 +1,9 @@
 ﻿#include "Krystal.Booey/Compositing/TextureMapper.hpp"
 #include "Krystal.Booey/GraphicsContextRender2D.hpp"
 #include "Krystal.Booey/ImageBufferTextures.hpp"
-#include "Krystal.Booey/Render2DConversions.hpp"
-#include "Krystal.Core/Colour/ColourMatrix.hpp"
+#include "Krystal.Colour/ColourMatrix.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
-#include "Krystal.Core/Geometry/Quad.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
@@ -31,9 +30,8 @@ namespace krys::boo
 
     /// @brief The layer filter `operation` is, if Render2D can apply it, at @p scale target pixels a layer
     /// pixel (its blurs and offsets are in target pixels).
-    KRYS_NODISCARD Maybe<gfx::LayerFilter2D> LayerFilterFor(const web::FilterOperation &operation,
-                                                            gfx::EdgeMode2D blurEdgeMode,
-                                                            float scale) noexcept
+    KRYS_NODISCARD Maybe<LayerFilter> LayerFilterFor(const web::FilterOperation &operation,
+                                                     FilterEdgeMode blurEdgeMode, float scale) noexcept
     {
       using Type = web::FilterOperation::Type;
       switch (operation.GetType())
@@ -47,12 +45,10 @@ namespace krys::boo
             static_cast<float>(Downcast<web::BasicColorMatrixFilterOperation>(operation).Amount());
           switch (operation.GetType())
           {
-            case Type::Grayscale:
-              return gfx::LayerFilter2D::ColourMatrix(RowsOf(GrayscaleColourMatrix(amount)));
-            case Type::Sepia: return gfx::LayerFilter2D::ColourMatrix(RowsOf(SepiaColourMatrix(amount)));
-            case Type::Saturate:
-              return gfx::LayerFilter2D::ColourMatrix(RowsOf(SaturationColourMatrix(amount)));
-            default: return gfx::LayerFilter2D::ColourMatrix(RowsOf(HueRotateColourMatrix(amount)));
+            case Type::Grayscale: return LayerFilter::ColourMatrix(RowsOf(GrayscaleColourMatrix(amount)));
+            case Type::Sepia:     return LayerFilter::ColourMatrix(RowsOf(SepiaColourMatrix(amount)));
+            case Type::Saturate:  return LayerFilter::ColourMatrix(RowsOf(SaturationColourMatrix(amount)));
+            default:              return LayerFilter::ColourMatrix(RowsOf(HueRotateColourMatrix(amount)));
           }
         }
         case Type::Invert:
@@ -64,26 +60,26 @@ namespace krys::boo
             static_cast<float>(Downcast<web::BasicComponentTransferFilterOperation>(operation).Amount());
           switch (operation.GetType())
           {
-            case Type::Invert:  return gfx::LayerFilter2D::ColourMatrix(RowsOf(InvertColourMatrix(amount)));
-            case Type::Opacity: return gfx::LayerFilter2D::ColourMatrix(RowsOf(OpacityColourMatrix(amount)));
-            case Type::Brightness:
-              return gfx::LayerFilter2D::ColourMatrix(RowsOf(BrightnessColourMatrix(amount)));
-            default: return gfx::LayerFilter2D::ColourMatrix(RowsOf(ContrastColourMatrix(amount)));
+            case Type::Invert:     return LayerFilter::ColourMatrix(RowsOf(InvertColourMatrix(amount)));
+            case Type::Opacity:    return LayerFilter::ColourMatrix(RowsOf(OpacityColourMatrix(amount)));
+            case Type::Brightness: return LayerFilter::ColourMatrix(RowsOf(BrightnessColourMatrix(amount)));
+            default:               return LayerFilter::ColourMatrix(RowsOf(ContrastColourMatrix(amount)));
           }
         }
         case Type::Blur:
         {
           // A layer filter's blur radius is twice the standard deviation.
-          return gfx::LayerFilter2D::Blur(
-            Downcast<web::BlurFilterOperation>(operation).StdDeviation() * 2.f * scale, blurEdgeMode);
+          return LayerFilter::Blur(Downcast<web::BlurFilterOperation>(operation).StdDeviation() * 2.f * scale,
+                                   blurEdgeMode);
         }
         case Type::DropShadow:
         {
           const auto &shadow = Downcast<web::DropShadowFilterOperation>(operation);
-          return gfx::LayerFilter2D::DropShadow(
+          const float blur = static_cast<float>(shadow.StdDeviation()) * 2.f * scale;
+          return LayerFilter::DropShadow(
             {.Offset = {static_cast<float>(shadow.X()) * scale, static_cast<float>(shadow.Y()) * scale},
-             .BlurRadius = static_cast<float>(shadow.StdDeviation()) * 2.f * scale,
-             .Colour = ToColour(shadow.GetColor())});
+             .BlurRadius = {blur, blur},
+             .Colour = shadow.GetColor().ToColourTypeLossy<SRGBA<uint8>>()});
         }
         default:
           // FIXME: Reference filters; the rest are identities.
@@ -92,7 +88,8 @@ namespace krys::boo
     }
   }
 
-  Expected<UniquePtr<TextureMapper>> TextureMapper::Create(gfx::Device &device, FontFaceCache &fonts) noexcept
+  Expected<UniquePtr<TextureMapper>> TextureMapper::Create(gfx::Device &device,
+                                                           text::FontFaceCache &fonts) noexcept
   {
     auto contentsRenderer = gfx::Renderer2D::Create(device);
     if (!contentsRenderer)
@@ -102,7 +99,7 @@ namespace krys::boo
     return UniquePtr<TextureMapper>(new TextureMapper(device, fonts, krys::move(*contentsRenderer)));
   }
 
-  TextureMapper::TextureMapper(gfx::Device &device, FontFaceCache &fonts,
+  TextureMapper::TextureMapper(gfx::Device &device, text::FontFaceCache &fonts,
                                UniquePtr<gfx::Renderer2D> &&contentsRenderer) noexcept
       : _device(device), _fonts(fonts), _contentsRenderer(krys::move(contentsRenderer)), _texturePool(device)
   {
@@ -145,7 +142,7 @@ namespace krys::boo
     _renderer->SetTransform(_baseTransform * matrix.ToAffineTransform());
   }
 
-  void TextureMapper::DrawBorder(const web::Color &color, float width, const RectF &targetRect,
+  void TextureMapper::DrawBorder(const Colour &color, float width, const RectF &targetRect,
                                  const TransformationMatrix &modelViewMatrix) noexcept
   {
     if (ClipBounds().IsEmpty())
@@ -157,7 +154,7 @@ namespace krys::boo
     path.AddRect(targetRect);
     _renderer->Save();
     SetTransform(modelViewMatrix);
-    _renderer->StrokePath(ToPath2D(path), {.Width = width}, gfx::Paint2D(ToColour(color)));
+    _renderer->StrokePath(path.PaintPath(), {.Width = width}, gfx::Paint2D(color));
     _renderer->Restore();
   }
 
@@ -168,7 +165,7 @@ namespace krys::boo
     constexpr Array<uint8, 10> DigitSegments {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
   }
 
-  void TextureMapper::DrawNumber(int32 number, const web::Color &color, const PointF &targetPoint,
+  void TextureMapper::DrawNumber(int32 number, const Colour &color, const PointF &targetPoint,
                                  const TransformationMatrix &modelViewMatrix) noexcept
   {
     if (ClipBounds().IsEmpty())
@@ -192,8 +189,8 @@ namespace krys::boo
 
     _renderer->Save();
     SetTransform(modelViewMatrix);
-    auto boxColor = color.IsVisible() ? color : web::Color(web::Color::black);
-    _renderer->FillRect({targetPoint.X(), targetPoint.Y(), width, height}, gfx::Paint2D(ToColour(boxColor)));
+    auto boxColor = color.IsVisible() ? color : Colour(Colour::black);
+    _renderer->FillRect({targetPoint.X(), targetPoint.Y(), width, height}, gfx::Paint2D(boxColor));
 
     gfx::Paint2D white(SRGBA<uint8> {255, 255, 255, 255});
     float x = targetPoint.X() + Padding;
@@ -224,26 +221,27 @@ namespace krys::boo
 
   namespace
   {
-    KRYS_NODISCARD constexpr gfx::SamplerFilter
-      ToSamplerFilter(web::GraphicsLayerScalingFilter filter) noexcept
+    KRYS_NODISCARD constexpr InterpolationQuality
+      ToInterpolationQuality(web::GraphicsLayerScalingFilter filter) noexcept
     {
       // Render2D has no mipmaps, so trilinear filtering is linear.
-      return filter == web::GraphicsLayerScalingFilter::Nearest ? gfx::SamplerFilter::Nearest
-                                                                : gfx::SamplerFilter::Linear;
+      return filter == web::GraphicsLayerScalingFilter::Nearest ? InterpolationQuality::DoNotInterpolate
+                                                                : InterpolationQuality::Default;
     }
   }
 
-  gfx::SamplerFilter TextureMapper::ScalingFilter(const SizeI &textureSize, const RectF &targetRect,
-                                                  const TransformationMatrix &modelViewMatrix) const noexcept
+  InterpolationQuality
+    TextureMapper::ScalingFilter(const SizeI &textureSize, const RectF &targetRect,
+                                 const TransformationMatrix &modelViewMatrix) const noexcept
   {
     if (_minificationFilter == _magnificationFilter)
     {
-      return ToSamplerFilter(_magnificationFilter);
+      return ToInterpolationQuality(_magnificationFilter);
     }
     auto shown = modelViewMatrix.MapRect(targetRect);
     bool magnified = shown.Width() >= static_cast<float>(textureSize.Width())
                      && shown.Height() >= static_cast<float>(textureSize.Height());
-    return ToSamplerFilter(magnified ? _magnificationFilter : _minificationFilter);
+    return ToInterpolationQuality(magnified ? _magnificationFilter : _minificationFilter);
   }
 
   void TextureMapper::DrawTexture(const BitmapTexture &texture, const RectF &targetRect,
@@ -260,7 +258,7 @@ namespace krys::boo
     SetTransform(modelViewMatrix);
     _renderer->DrawImage(
       texture.Handle(), targetRect,
-      {.Filter = ScalingFilter(texture.Size(), targetRect, modelViewMatrix), .Opacity = opacity});
+      {.Interpolation = ScalingFilter(texture.Size(), targetRect, modelViewMatrix), .Opacity = opacity});
     _renderer->Restore();
   }
 
@@ -276,14 +274,14 @@ namespace krys::boo
     _renderer->Save();
     SetTransform(modelViewMatrix);
     _renderer->DrawImage(texture, targetRect,
-                         {.Filter = ScalingFilter(textureSize, targetRect, modelViewMatrix),
+                         {.Interpolation = ScalingFilter(textureSize, targetRect, modelViewMatrix),
                           .Alpha = alpha,
                           .Opacity = opacity});
     _renderer->Restore();
   }
 
   void TextureMapper::DrawSolidColor(const RectF &rect, const TransformationMatrix &matrix,
-                                     const web::Color &color, bool) noexcept
+                                     const Colour &color, bool) noexcept
   {
     if (ClipBounds().IsEmpty())
     {
@@ -292,12 +290,12 @@ namespace krys::boo
 
     _renderer->Save();
     SetTransform(matrix);
-    _renderer->FillRect(rect, gfx::Paint2D(ToColour(color)));
+    _renderer->FillRect(rect, gfx::Paint2D(color));
     _renderer->Restore();
   }
 
   void TextureMapper::BeginClip(const TransformationMatrix &modelViewMatrix,
-                                const web::FloatRoundedRect &targetRect) noexcept
+                                const RoundedRect &targetRect) noexcept
   {
     _renderer->Save();
     SetTransform(modelViewMatrix);
@@ -318,15 +316,9 @@ namespace krys::boo
         _renderer->ClipRect(targetRect.Rect());
       }
     }
-    else if (auto circular = ToCircularRoundedRect(targetRect))
-    {
-      _renderer->ClipRoundedRect(*circular);
-    }
     else
     {
-      web::Path path;
-      path.AddRoundedRect(targetRect);
-      _renderer->ClipPath(ToPath2D(path), gfx::FillRule::NonZero);
+      _renderer->ClipRoundedRect(targetRect);
     }
 
     auto bounds = EnclosingRectI(modelViewMatrix.MapQuad(QuadF(targetRect.Rect())).BoundingBox());
@@ -348,12 +340,12 @@ namespace krys::boo
 
   void TextureMapper::SetMaskMode(bool maskMode) noexcept
   {
-    _renderer->SetCompositeOperator(maskMode ? gfx::CompositeOperator2D::DestinationIn
-                                             : gfx::CompositeOperator2D::SourceOver);
+    _renderer->SetCompositeOperator(maskMode ? CompositeOperator::DestinationIn
+                                             : CompositeOperator::SourceOver);
   }
 
   void TextureMapper::BeginGroup(float opacity, BlendMode blendMode, const web::FilterOperations &filters,
-                                 gfx::EdgeMode2D blurEdgeMode) noexcept
+                                 FilterEdgeMode blurEdgeMode) noexcept
   {
     // The group is composited at its opacity after its filters: its layer is outermost, then a layer per
     // filter, the last outermost.
@@ -466,14 +458,14 @@ namespace krys::boo
                      {
                        context.SetTextDrawingMode(web::TextDrawingMode::Fill);
 
-                       RectI sourceRect(targetRect);
-                       sourceRect.SetLocation(offset);
+                       // In unrounded layer coordinates, so a tile's pixels are painted whole and line up
+                       // with its neighbours' at any scale.
+                       RectF sourceRect(PointF(offset), SizeF(targetRect.Size()));
                        sourceRect.Scale(1 / scale);
                        context.ApplyDeviceScaleFactor(scale);
-                       context.Translate(static_cast<float>(-sourceRect.X()),
-                                         static_cast<float>(-sourceRect.Y()));
+                       context.Translate(-sourceRect.X(), -sourceRect.Y());
 
-                       sourceLayer.PaintGraphicsLayerContents(context, RectF(sourceRect));
+                       sourceLayer.PaintGraphicsLayerContents(context, sourceRect);
                      });
   }
 

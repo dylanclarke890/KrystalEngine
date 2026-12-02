@@ -216,8 +216,8 @@ namespace krys::web::tests
       auto painted = fixture.Painted();
       auto colours = ScrollableAreaOf(fixture, u8"box")->ScrollbarColorStyle();
       REQUIRE(colours);
-      CHECK(colours->ThumbColor == Color(SRGBA<uint8> {255, 0, 0}));
-      CHECK(colours->TrackColor == Color(SRGBA<uint8> {0, 0, 255}));
+      CHECK(colours->ThumbColor == Colour(SRGBA<uint8> {255, 0, 0}));
+      CHECK(colours->TrackColor == Colour(SRGBA<uint8> {0, 0, 255}));
 
       // The vertical track, the horizontal track and the corner between them.
       CHECK(painted.contains(u8"(rect at (79,0) size 21x59)"));
@@ -239,7 +239,7 @@ namespace krys::web::tests
       (void)fixture.Painted();
       auto colours = fixture.Document->View()->ScrollbarColorStyle();
       REQUIRE(colours);
-      CHECK(colours->TrackColor == Color(SRGBA<uint8> {0, 0, 255}));
+      CHECK(colours->TrackColor == Colour(SRGBA<uint8> {0, 0, 255}));
     }
   }
 

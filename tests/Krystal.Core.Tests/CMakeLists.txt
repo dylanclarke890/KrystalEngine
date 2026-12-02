@@ -60,10 +60,6 @@ target_sources(Krystal.Core.Tests
   # Hashing
 	PRIVATE tests/Hashing/FastHash.cpp
 
-  # Colour
-	PRIVATE tests/Colour/ColourConversion.cpp
-	PRIVATE tests/Colour/ColourInterpolation.cpp
-	PRIVATE tests/Colour/ColourUtilities.cpp
 
   # Strings
 	PRIVATE tests/Strings/ASCII.cpp
@@ -71,6 +67,7 @@ target_sources(Krystal.Core.Tests
 	PRIVATE tests/Strings/StringAtom.cpp
 	PRIVATE tests/Strings/StringBuilder.cpp
 	PRIVATE tests/Strings/StringToIntegerConversion.cpp
+	PRIVATE tests/Strings/NumberFormatting.cpp
 	PRIVATE tests/Strings/ParsingUtilities.cpp
 	PRIVATE tests/Strings/TextStream.cpp
 	PRIVATE tests/Strings/Unicode.cpp
@@ -100,20 +97,6 @@ target_sources(Krystal.Core.Tests
   # Commands
 	PRIVATE tests/Commands/Command.cpp
 	
-  # Geometry
-	PRIVATE tests/Geometry/AffineTransform.cpp
-	PRIVATE tests/Geometry/GeometryUtilities.cpp
-	PRIVATE tests/Geometry/Point.cpp
-	PRIVATE tests/Geometry/Point3.cpp
-	PRIVATE tests/Geometry/PointGraph.cpp
-	PRIVATE tests/Geometry/Polygon.cpp
-	PRIVATE tests/Geometry/Quad.cpp
-	PRIVATE tests/Geometry/Rect.cpp
-	PRIVATE tests/Geometry/Region.cpp
-	PRIVATE tests/Geometry/Segment.cpp
-	PRIVATE tests/Geometry/Size.cpp
-	PRIVATE tests/Geometry/TransformationMatrix.cpp
-
   # IO
   PRIVATE tests/IO/Backends/NativeFileBackend.cpp
 	PRIVATE tests/IO/Streams/NativeFileStream.cpp
@@ -121,32 +104,11 @@ target_sources(Krystal.Core.Tests
 	PRIVATE tests/IO/Path.cpp
 	PRIVATE tests/IO/VirtualFileSystem.cpp
 
-  # Maths
-	PRIVATE tests/Maths/Clamp.cpp
-	PRIVATE tests/Maths/Clipspace.cpp
-	PRIVATE tests/Maths/Compare.cpp
-	PRIVATE tests/Maths/Convert.cpp
-	PRIVATE tests/Maths/Easing.cpp
-	PRIVATE tests/Maths/Interpolate.cpp
-	PRIVATE tests/Maths/Maths.cpp
-	PRIVATE tests/Maths/Matrix.cpp
-	PRIVATE tests/Maths/MortonCodes.cpp
-	PRIVATE tests/Maths/Packing.cpp
-	PRIVATE tests/Maths/Project.cpp
-	PRIVATE tests/Maths/Quaternion.cpp
-	PRIVATE tests/Maths/Round.cpp
-	PRIVATE tests/Maths/Swizzle.cpp
-	PRIVATE tests/Maths/Traits.cpp
-	PRIVATE tests/Maths/Transform.cpp
-	PRIVATE tests/Maths/Vector.cpp
-
   # Serialisation
 	PRIVATE tests/Serialisation/Types/Array.cpp
 	PRIVATE tests/Serialisation/Types/HashMap.cpp
 	PRIVATE tests/Serialisation/Types/List.cpp
 	PRIVATE tests/Serialisation/Types/Pair.cpp
-	PRIVATE tests/Serialisation/Types/Quaternion.cpp
-	PRIVATE tests/Serialisation/Types/Vector.cpp
 
 	PRIVATE tests/Serialisation/Access.cpp
 	PRIVATE tests/Serialisation/Builtins.cpp

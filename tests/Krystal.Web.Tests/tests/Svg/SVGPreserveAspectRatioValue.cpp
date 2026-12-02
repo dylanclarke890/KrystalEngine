@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Svg/SVGPreserveAspectRatioValue.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Core/Geometry/AffineTransform.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web::svg::tests

@@ -20,8 +20,8 @@ namespace krys::web::tests
 
   namespace
   {
-    const web::Color Blue {web::Color::blue};
-    const web::Color Black {web::Color::black};
+    const Colour Blue {Colour::blue};
+    const Colour Black {Colour::black};
 
     /// @brief A parsed document shown in a page's main frame, with an 800x600 view.
     struct FrameViewFixture : ResolverFixture
@@ -323,7 +323,7 @@ namespace krys::web::tests
     document.UpdateLayout();
     CHECK(layoutContext.DidFirstLayout());
     CHECK_FALSE(layoutContext.NeedsLayout());
-    CHECK(EqualIgnoringSemanticColor(fixture.Rendered(u8"p").Color(), Black));
+    CHECK(EqualIgnoringSemanticColour(fixture.Rendered(u8"p").Color(), Black));
 
     fixture.View().Resize({1'200, 600});
     CHECK(layoutContext.IsLayoutPending());
@@ -331,7 +331,7 @@ namespace krys::web::tests
 
     // Style updates alone don't re-evaluate media queries for viewport changes; layout does.
     document.UpdateStyleIfNeeded();
-    CHECK(EqualIgnoringSemanticColor(fixture.Rendered(u8"p").Color(), Black));
+    CHECK(EqualIgnoringSemanticColour(fixture.Rendered(u8"p").Color(), Black));
 
     CHECK(document.UpdateLayout() == Document::UpdateLayoutResult::ChangesDone);
     CHECK_FALSE(layoutContext.IsLayoutPending());
@@ -373,7 +373,7 @@ namespace krys::web::tests
     </style><p id=p>x</p>)"};
     auto &document = *fixture.Document;
     document.UpdateStyleIfNeeded();
-    CHECK(EqualIgnoringSemanticColor(fixture.Rendered(u8"p").Color(), Black));
+    CHECK(EqualIgnoringSemanticColour(fixture.Rendered(u8"p").Color(), Black));
 
     auto paged = document.Window()->MatchMedia(u8"(overflow-block: paged)");
     CHECK_FALSE(paged->Matches());
@@ -388,7 +388,7 @@ namespace krys::web::tests
 
     fixture.View().SetMediaType(u8"screen");
     document.UpdateStyleIfNeeded();
-    CHECK(EqualIgnoringSemanticColor(fixture.Rendered(u8"p").Color(), Black));
+    CHECK(EqualIgnoringSemanticColour(fixture.Rendered(u8"p").Color(), Black));
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "Page: dark appearance and device scale factor", "[Page][Frame]")
@@ -399,7 +399,7 @@ namespace krys::web::tests
     </style><p id=p>x</p><div id=set></div>)"};
     auto &document = *fixture.Document;
     document.UpdateStyleIfNeeded();
-    CHECK(EqualIgnoringSemanticColor(fixture.Rendered(u8"p").Color(), Black));
+    CHECK(EqualIgnoringSemanticColour(fixture.Rendered(u8"p").Color(), Black));
     CHECK(document.RenderViewStyle().DeviceScaleFactor() == 1);
     auto imageSet = [&]() -> StyleImageSet &
     {

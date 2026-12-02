@@ -19,8 +19,8 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
 
 namespace krys::web
@@ -29,7 +29,7 @@ namespace krys::web
   class LegacyRenderSVGResourceSolidColor final : public LegacyRenderSVGResource
   {
   private:
-    Color _color;
+    Colour _color;
 
   public:
     LegacyRenderSVGResourceSolidColor() noexcept = default;
@@ -66,12 +66,12 @@ namespace krys::web
       return RenderSVGResourceType::SolidColorResourceType;
     }
 
-    KRYS_NODISCARD const Color &GetColor() const noexcept
+    KRYS_NODISCARD const Colour &GetColor() const noexcept
     {
       return _color;
     }
 
-    void SetColor(const Color &color) noexcept
+    void SetColor(const Colour &color) noexcept
     {
       _color = color;
     }

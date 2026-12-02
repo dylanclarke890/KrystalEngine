@@ -125,7 +125,7 @@ namespace krys::web
     return LayoutRect(marginBounds);
   }
 
-  FloatRoundedRect BoxLayoutShape::ShapeMarginBounds() const noexcept
+  RoundedRect BoxLayoutShape::ShapeMarginBounds() const noexcept
   {
     auto shapeMargin = this->ShapeMargin();
     if (!shapeMargin)
@@ -133,7 +133,7 @@ namespace krys::web
       return _bounds;
     }
 
-    auto marginBounds = FloatRoundedRect {_bounds};
+    auto marginBounds = RoundedRect {_bounds};
     marginBounds.Inflate(shapeMargin);
     auto expandedRadii = marginBounds.GetRadii();
     expandedRadii.ExpandEvenIfZero(shapeMargin);
@@ -144,7 +144,7 @@ namespace krys::web
   LineSegment BoxLayoutShape::GetExcludedInterval(LayoutUnit logicalTop,
                                                   LayoutUnit logicalHeight) const noexcept
   {
-    const FloatRoundedRect &marginBounds = ShapeMarginBounds();
+    const RoundedRect &marginBounds = ShapeMarginBounds();
     if (marginBounds.IsEmpty() || !LineOverlapsShapeMarginBounds(logicalTop, logicalHeight))
     {
       return LineSegment();

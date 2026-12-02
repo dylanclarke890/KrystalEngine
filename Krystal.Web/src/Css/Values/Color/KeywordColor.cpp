@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Css/Values/Color/KeywordColor.hpp"
+#include "Krystal.Colour/NamedColours.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Color/PlatformColorResolutionState.hpp"
-#include "Krystal.Web/Graphics/Color/NamedColors.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 
 namespace krys::web::css
@@ -84,21 +84,21 @@ namespace krys::web::css
     return IsAbsoluteColorKeyword(id) || IsCurrentColorKeyword(id) || IsSystemColorKeyword(id);
   }
 
-  web::Color ColorFromAbsoluteKeyword(ValueId keyword) noexcept
+  Colour ColorFromAbsoluteKeyword(ValueId keyword) noexcept
   {
     krys_debug_assert(IsAbsoluteColorKeyword(keyword));
 
     // FIXME: Investigate if this should be a constexpr map for performance.
 
-    if (auto namedColor = FindColor(ToString(keyword)))
+    if (auto namedColor = FindNamedColour(ToString(keyword)))
     {
-      return AsSRGBA(packed_colour::ARGB {namedColor->ARGBValue});
+      return *namedColor;
     }
     krys_debug_assert_msg(false, "Every absolute colour keyword is a named colour.");
     return {};
   }
 
-  web::Color ColorFromKeyword(ValueId keyword, style::ColorOptions options) noexcept
+  Colour ColorFromKeyword(ValueId keyword, style::ColorOptions options) noexcept
   {
     if (IsAbsoluteColorKeyword(keyword))
     {
@@ -108,7 +108,7 @@ namespace krys::web::css
     return RenderTheme::Singleton().SystemColor(keyword, options);
   }
 
-  web::Color CreateColor(const KeywordColor &unresolved, PlatformColorResolutionState &state) noexcept
+  Colour CreateColor(const KeywordColor &unresolved, PlatformColorResolutionState &state) noexcept
   {
     switch (unresolved.Value)
     {

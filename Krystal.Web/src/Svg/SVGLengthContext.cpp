@@ -22,7 +22,7 @@
  */
 
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"

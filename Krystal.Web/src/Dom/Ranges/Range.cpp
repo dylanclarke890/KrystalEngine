@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Dom/Ranges/Range.hpp"
-#include "Krystal.Core/Geometry/GeometryUtilities.hpp"
+#include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Web/Css/Geometry/DOMRectList.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Algorithms/NodeAlgorithms.hpp"

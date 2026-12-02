@@ -4,7 +4,8 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Gfx/Render2D/Dashing.hpp"
+#include "Krystal.Gfx/Render2D/CoverageBlur.hpp"
+#include "Krystal.Paint/PathDashing.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -58,7 +59,7 @@ void main()
   vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
   vec2 halfSize = a_Rect.zw * 0.5;
   // A shadow's quad reaches three standard deviations further, where its blur fades out.
-  float blurReach = (a_Flags & 64u) != 0u ? 3.0 * a_UV.x : 0.0;
+  vec2 blurReach = (a_Flags & 64u) != 0u ? 3.0 * a_UV.xy : vec2(0.0);
   vec2 position = (corner * 2.0 - 1.0) * (halfSize + pixelInLocal + blurReach);
   vec2 local = a_Rect.xy + halfSize + position;
   vec2 pixel = linear * local + a_Translation;
@@ -448,25 +449,25 @@ float GaussianMass(float low, float high, float p, float sigma)
   return 0.5 * (Erf((high - p) * k) - Erf((low - p) * k));
 }
 
-// A rounded box (centred on the origin, y down) blurred by a Gaussian, at p. A plain box is exact: the
-// blur's mass over it in x times that in y. With rounded corners, rows within four standard deviations of p
-// are taken in sixteen bands, each weighted by the Gaussian's mass over it and as wide as the box is
-// halfway down it.
-float BlurredBox(vec2 p, vec2 halfSize, vec4 radii, float sigma)
+// A rounded box (centred on the origin, y down) blurred by a Gaussian with standard deviations sigma across
+// and down, at p. A plain box is exact: the blur's mass over it in x times that in y. With rounded corners,
+// rows within four standard deviations of p are taken in sixteen bands, each weighted by the Gaussian's mass
+// over it and as wide as the box is halfway down it.
+float BlurredBox(vec2 p, vec2 halfSize, vec4 radii, vec2 sigma)
 {
   if (radii == vec4(0.0))
   {
-    return GaussianMass(-halfSize.x, halfSize.x, p.x, sigma) * GaussianMass(-halfSize.y, halfSize.y, p.y, sigma);
+    return GaussianMass(-halfSize.x, halfSize.x, p.x, sigma.x) * GaussianMass(-halfSize.y, halfSize.y, p.y, sigma.y);
   }
 
-  float low = max(-halfSize.y, p.y - 4.0 * sigma);
-  float high = min(halfSize.y, p.y + 4.0 * sigma);
+  float low = max(-halfSize.y, p.y - 4.0 * sigma.y);
+  float high = min(halfSize.y, p.y + 4.0 * sigma.y);
   if (low >= high)
   {
     return 0.0;
   }
   float band = (high - low) / 16.0;
-  float k = 0.70710678 / sigma;
+  float k = 0.70710678 / sigma.y;
   float previous = Erf((low - p.y) * k);
   float total = 0.0;
   for (int i = 0; i < 16; ++i)
@@ -482,7 +483,7 @@ float BlurredBox(vec2 p, vec2 halfSize, vec4 radii, float sigma)
     float fromEdge = halfSize.y - abs(y);
     float leftInset = fromEdge < left ? left - sqrt(max(left * left - (left - fromEdge) * (left - fromEdge), 0.0)) : 0.0;
     float rightInset = fromEdge < right ? right - sqrt(max(right * right - (right - fromEdge) * (right - fromEdge), 0.0)) : 0.0;
-    total += weight * GaussianMass(-halfSize.x + leftInset, halfSize.x - rightInset, p.x, sigma);
+    total += weight * GaussianMass(-halfSize.x + leftInset, halfSize.x - rightInset, p.x, sigma.x);
   }
   return total;
 }
@@ -598,7 +599,8 @@ void main()
   if ((v_Flags & Shadow) != 0u)
   {
     // Blurring is linear, so a box with a hole blurs as the box's blur less the hole's.
-    float sigma = v_UVRect.x;
+    // An axis without a blur has a tiny one: a sharp edge across it.
+    vec2 sigma = max(v_UVRect.xy, vec2(1e-4));
     coverage = BlurredBox(v_Position, v_HalfSize, v_Radii, sigma);
     if ((v_Flags & Hole) != 0u)
     {
@@ -673,7 +675,7 @@ void main()
 )";
 
     // Blurs a layer's texture along one axis: a Gaussian over the texels of the region, premultiplied. Texels
-    // outside the region are transparent, or the nearest edge texel.
+    // outside the region read as the edge mode says.
     constexpr const char8_t *BlurVertexSource = u8R"(#version 450
 layout(binding = 0, std140) uniform Blur
 {
@@ -682,7 +684,7 @@ layout(binding = 0, std140) uniform Blur
   vec2 u_Direction;   // 1, 0 across; 0, 1 down
   float u_Sigma;      // the standard deviation, in texels
   int u_Reach;        // how many texels either side are read
-  int u_Duplicate;    // 1 when texels outside the region read the nearest edge texel
+  int u_EdgeMode;     // what texels outside the region read: 0 transparent, 1 the nearest edge texel, 2 the region repeated
 };
 
 layout(location = 0) out vec2 v_Texel;
@@ -705,7 +707,7 @@ layout(binding = 0, std140) uniform Blur
   vec2 u_Direction;
   float u_Sigma;
   int u_Reach;
-  int u_Duplicate;
+  int u_EdgeMode;
 };
 
 layout(binding = 0) uniform sampler2D u_Source;
@@ -727,9 +729,15 @@ void main()
     float weight = exp(float(i * i) * k);
     total += weight;
     ivec2 at = texel + step * i;
-    if (u_Duplicate != 0)
+    if (u_EdgeMode == 1)
     {
       at = clamp(at, low, high - 1);
+    }
+    else if (u_EdgeMode == 2)
+    {
+      ivec2 d = at - low;
+      d -= ivec2(u_Region.zw) * ivec2(floor(vec2(d) / u_Region.zw));
+      at = low + d;
     }
     if (all(greaterThanEqual(at, low)) && all(lessThan(at, high)))
     {
@@ -749,18 +757,43 @@ void main()
       return sigma > 0.f ? std::min(static_cast<int32>(std::ceil(3.f * sigma)), maxBlurReach) : 0;
     }
 
-    /// @brief The rect grown by `amount` pixels on every side.
-    KRYS_NODISCARD RectI Inflate(const RectI &rect, int32 amount) noexcept
+    /// @brief Standard deviations across and down mapped by the linear part of `transform`, as blur radii
+    /// are.
+    KRYS_NODISCARD Array<float, 2> MapDeviations(const AffineTransform &transform,
+                                                 Array<float, 2> sigma) noexcept
+    {
+      const auto mapped = MapBlurRadius(transform, SizeF {sigma[0], sigma[1]});
+      return {mapped.Width(), mapped.Height()};
+    }
+
+    /// @brief The rect grown by `across` pixels on the left and right and `down` on the top and bottom.
+    KRYS_NODISCARD RectI Inflate(const RectI &rect, int32 across, int32 down) noexcept
     {
       if (rect.IsEmpty())
       {
         return rect;
       }
-      return {rect.X() - amount, rect.Y() - amount, rect.Width() + 2 * amount, rect.Height() + 2 * amount};
+      return {rect.X() - across, rect.Y() - down, rect.Width() + 2 * across, rect.Height() + 2 * down};
+    }
+
+    /// @brief The standard deviations across and down of a layer filter's blur, or its shadow's, in target
+    /// pixels.
+    KRYS_NODISCARD Array<float, 2> LayerBlur(const LayerFilter &filter) noexcept
+    {
+      SizeF radius;
+      if (filter.Type == LayerFilter::Kind::Blur)
+      {
+        radius = filter.BlurRadius;
+      }
+      else if (filter.Type == LayerFilter::Kind::DropShadow)
+      {
+        radius = filter.Shadow.BlurRadius;
+      }
+      return detail::ValidBlur({radius.Width() / 2.f, radius.Height() / 2.f});
     }
 
     /// @brief Clamps negative radii to zero and scales radii that don't fit down together, as CSS does.
-    KRYS_NODISCARD CornerRadii2D ConstrainRadii(const RectF &rect, CornerRadii2D radii) noexcept
+    KRYS_NODISCARD CornerRadii ConstrainRadii(const RectF &rect, CornerRadii radii) noexcept
     {
       radii.TopLeft = std::max(radii.TopLeft, 0.f);
       radii.TopRight = std::max(radii.TopRight, 0.f);
@@ -799,6 +832,33 @@ void main()
       return Unexpected<string>(result.error());
     }
     return renderer;
+  }
+
+  Maybe<CircularRoundedRect> ToCircularRoundedRect(const RoundedRect &rect) noexcept
+  {
+    // A corner this close to circular is drawn as the circle between its radii: no point of its curve moves
+    // by more than half the difference, a thirty-second of a pixel.
+    constexpr float circularCornerTolerance = 1.f / 16.f;
+
+    const auto &radii = rect.GetRadii();
+    auto circular = [](const SizeF &radius)
+    {
+      return std::abs(radius.Width() - radius.Height()) <= circularCornerTolerance;
+    };
+    if (!circular(radii.TopLeft()) || !circular(radii.TopRight()) || !circular(radii.BottomRight())
+        || !circular(radii.BottomLeft()))
+    {
+      return std::nullopt;
+    }
+    auto radius = [](const SizeF &corner)
+    {
+      return (corner.Width() + corner.Height()) / 2.f;
+    };
+    return CircularRoundedRect {.Rect = rect.Rect(),
+                                .Radii = {.TopLeft = radius(radii.TopLeft()),
+                                          .TopRight = radius(radii.TopRight()),
+                                          .BottomRight = radius(radii.BottomRight()),
+                                          .BottomLeft = radius(radii.BottomLeft())}};
   }
 
   Renderer2D::Renderer2D(Device &device, const Renderer2DDesc &desc) noexcept
@@ -970,7 +1030,7 @@ void main()
                   });
   }
 
-  void Renderer2D::SetDropShadow(const DropShadow2D &shadow) noexcept
+  void Renderer2D::SetDropShadow(const DropShadow &shadow) noexcept
   {
     _state.DropShadow = shadow;
   }
@@ -980,7 +1040,7 @@ void main()
     _state.DropShadow = {};
   }
 
-  const Maybe<DropShadow2D> &Renderer2D::GetDropShadow() const noexcept
+  const Maybe<DropShadow> &Renderer2D::GetDropShadow() const noexcept
   {
     return _state.DropShadow;
   }
@@ -1006,12 +1066,12 @@ void main()
     return _state.Blend;
   }
 
-  void Renderer2D::SetCompositeOperator(CompositeOperator2D op) noexcept
+  void Renderer2D::SetCompositeOperator(CompositeOperator op) noexcept
   {
     _state.Operator = op;
   }
 
-  CompositeOperator2D Renderer2D::GetCompositeOperator() const noexcept
+  CompositeOperator Renderer2D::GetCompositeOperator() const noexcept
   {
     return _state.Operator;
   }
@@ -1035,10 +1095,10 @@ void main()
                        .SaveDepth = _savedStates.size()});
     _currentLayer = static_cast<uint32>(_layers.size() - 1u);
     _state.Blend = BlendMode::Normal;
-    _state.Operator = CompositeOperator2D::SourceOver;
+    _state.Operator = CompositeOperator::SourceOver;
   }
 
-  void Renderer2D::BeginLayer(float opacity, BlendMode blend, const LayerFilter2D &filter) noexcept
+  void Renderer2D::BeginLayer(float opacity, BlendMode blend, const LayerFilter &filter) noexcept
   {
     BeginLayer(opacity, blend);
     _layers[_currentLayer].Filter = filter;
@@ -1066,7 +1126,7 @@ void main()
       return;
     }
     auto &layer = _layers[index];
-    if (layer.Filter && layer.Filter->Type == LayerFilter2D::Kind::DropShadow)
+    if (layer.Filter && layer.Filter->Type == LayerFilter::Kind::DropShadow)
     {
       // The shadow is composited beneath the layer, from its own texture.
       layer.ShadowBatch = static_cast<uint32>(_batches.size());
@@ -1196,14 +1256,22 @@ void main()
     _state.Chain = clip.Chain;
   }
 
-  void Renderer2D::ClipRoundedRect(const RoundedRect2D &rect) noexcept
+  void Renderer2D::ClipRoundedRect(const RoundedRect &rect) noexcept
   {
-    if (rect.Radii == CornerRadii2D {})
+    const auto circular = ToCircularRoundedRect(rect);
+    if (!circular)
     {
-      ClipRect(rect.Rect);
+      Path path;
+      path.AddRoundedRect(rect);
+      ClipPath(path, WindRule::NonZero);
       return;
     }
-    AddClip(rect, false);
+    if (circular->Radii == CornerRadii {})
+    {
+      ClipRect(circular->Rect);
+      return;
+    }
+    AddClip(*circular, false);
   }
 
   void Renderer2D::ClipOutRect(const RectF &rect) noexcept
@@ -1211,22 +1279,30 @@ void main()
     AddClip({.Rect = rect, .Radii = {}}, true);
   }
 
-  void Renderer2D::ClipOutRoundedRect(const RoundedRect2D &rect) noexcept
+  void Renderer2D::ClipOutRoundedRect(const RoundedRect &rect) noexcept
   {
-    AddClip(rect, true);
+    const auto circular = ToCircularRoundedRect(rect);
+    if (!circular)
+    {
+      Path path;
+      path.AddRoundedRect(rect);
+      ClipOutPath(path, WindRule::NonZero);
+      return;
+    }
+    AddClip(*circular, true);
   }
 
-  void Renderer2D::ClipPath(const Path2D &path, FillRule rule) noexcept
+  void Renderer2D::ClipPath(const Path &path, WindRule rule) noexcept
   {
     AddPathClip(path, rule, false);
   }
 
-  void Renderer2D::ClipOutPath(const Path2D &path, FillRule rule) noexcept
+  void Renderer2D::ClipOutPath(const Path &path, WindRule rule) noexcept
   {
     AddPathClip(path, rule, true);
   }
 
-  void Renderer2D::AddPathClip(const Path2D &path, FillRule rule, bool out) noexcept
+  void Renderer2D::AddPathClip(const Path &path, WindRule rule, bool out) noexcept
   {
     // Clipping to nothing leaves nothing; clipping nothing out changes nothing.
     if (path.IsEmpty() || _state.Clip.IsEmpty() || !_state.Transform.Inverse())
@@ -1298,7 +1374,7 @@ void main()
     _state.Chain = static_cast<uint32>(_chains.size() - 1u);
   }
 
-  void Renderer2D::AddClip(RoundedRect2D shape, bool out) noexcept
+  void Renderer2D::AddClip(CircularRoundedRect shape, bool out) noexcept
   {
     // Clipping to nothing leaves nothing; clipping nothing out changes nothing.
     const auto inverse = _state.Transform.Inverse();
@@ -1352,25 +1428,33 @@ void main()
 
   void Renderer2D::FillRect(const RectF &rect, const Paint2D &paint) noexcept
   {
-    FillRoundedRect({.Rect = rect, .Radii = {}}, paint);
+    FillRoundedRect(RoundedRect(rect), paint);
   }
 
-  void Renderer2D::FillRoundedRect(const RoundedRect2D &roundedRect, const Paint2D &paint) noexcept
+  void Renderer2D::FillRoundedRect(const RoundedRect &roundedRect, const Paint2D &paint) noexcept
   {
     krys_debug_assert_msg(_commands != nullptr, "FillRoundedRect outside Begin and End.");
-    const auto &rect = roundedRect.Rect;
+    const auto &rect = roundedRect.Rect();
     if (rect.Width() <= 0.f || rect.Height() <= 0.f || _state.Clip.IsEmpty())
     {
       return;
     }
 
+    const auto circular = ToCircularRoundedRect(roundedRect);
+    if (!circular)
+    {
+      Path path;
+      path.AddRoundedRect(roundedRect);
+      FillPath(path, WindRule::NonZero, paint);
+      return;
+    }
     if (const auto resolved = ResolvePaint(paint))
     {
-      AddRoundedRect(roundedRect, *resolved, _state.Transform);
+      AddRoundedRect(*circular, *resolved, _state.Transform);
     }
   }
 
-  void Renderer2D::AddRoundedRect(const RoundedRect2D &roundedRect, const ResolvedPaint &paint,
+  void Renderer2D::AddRoundedRect(const CircularRoundedRect &roundedRect, const ResolvedPaint &paint,
                                   const AffineTransform &transform) noexcept
   {
     const auto &rect = roundedRect.Rect;
@@ -1391,15 +1475,15 @@ void main()
     if (const auto shadow = PlaceShadow(transform, paint))
     {
       auto cast = instance;
-      cast.UV = {shadow->Sigma, 0.f, 0.f, 0.f};
+      cast.UV = {shadow->Sigma[0], shadow->Sigma[1], 0.f, 0.f};
       cast.Colour = shadow->Colour;
-      cast.Flags = shadow->Sigma > 0.f ? Shadow : 0u;
+      cast.Flags = shadow->IsBlurred() ? Shadow : 0u;
       AddInstance(cast, shadow->Transform, {}, {});
     }
     AddInstance(instance, transform, {}, {}, paint.Gradient, paint.Pattern);
   }
 
-  void Renderer2D::StrokePath(const Path2D &path, const StrokeStyle &style, const Paint2D &paint) noexcept
+  void Renderer2D::StrokePath(const Path &path, const StrokeStyle &style, const Paint2D &paint) noexcept
   {
     krys_debug_assert_msg(_commands != nullptr, "StrokePath outside Begin and End.");
     if (IsInvisible(paint) || path.IsEmpty() || _state.Clip.IsEmpty())
@@ -1409,7 +1493,7 @@ void main()
     const auto outline = _stroker.Stroke(path, style, _state.Transform);
     if (!outline.IsEmpty())
     {
-      FillPath(outline, FillRule::NonZero, paint);
+      FillPath(outline, WindRule::NonZero, paint);
     }
   }
 
@@ -1449,19 +1533,20 @@ void main()
     auto addDash = [&](float start, float end)
     {
       AddRoundedRect({.Rect = {start - extension, -halfWidth, end - start + 2.f * extension, 2.f * halfWidth},
-                      .Radii = CornerRadii2D::Uniform(radius)},
+                      .Radii = CornerRadii::Uniform(radius)},
                      *resolved, transform);
     };
 
-    detail::PrepareDashes(style, _dashes);
-    if (_dashes.empty() || length / detail::PatternLength(_dashes) > static_cast<float>(detail::MaxDashes))
+    krys::detail::PrepareDashes(style, _dashes);
+    if (_dashes.empty()
+        || length / krys::detail::PatternLength(_dashes) > static_cast<float>(krys::detail::MaxDashes))
     {
       addDash(0.f, length);
       return;
     }
 
     // As the stroker does: a dash ending exactly at the end is followed there by any dash starting there.
-    auto position = detail::StartDashes(_dashes, style.DashOffset);
+    auto position = krys::detail::StartDashes(_dashes, style.DashOffset);
     float start = 0.f;
     for (;;)
     {
@@ -1479,11 +1564,11 @@ void main()
     }
   }
 
-  void Renderer2D::FillRectWithRoundedHole(const RectF &rect, const RoundedRect2D &hole,
+  void Renderer2D::FillRectWithRoundedHole(const RectF &rect, const RoundedRect &hole,
                                            const Paint2D &paint) noexcept
   {
     krys_debug_assert_msg(_commands != nullptr, "FillRectWithRoundedHole outside Begin and End.");
-    const auto &holeRect = hole.Rect;
+    const auto &holeRect = hole.Rect();
     if (holeRect.Width() <= 0.f || holeRect.Height() <= 0.f)
     {
       FillRect(rect, paint);
@@ -1494,13 +1579,23 @@ void main()
       return;
     }
 
+    const auto circular = ToCircularRoundedRect(hole);
+    if (!circular)
+    {
+      Path path;
+      path.AddRect(rect);
+      path.AddRoundedRect(hole);
+      FillPath(path, WindRule::EvenOdd, paint);
+      return;
+    }
+
     const auto resolved = ResolvePaint(paint);
     if (!resolved)
     {
       return;
     }
 
-    const auto radii = ConstrainRadii(holeRect, hole.Radii);
+    const auto radii = ConstrainRadii(holeRect, circular->Radii);
     RectInstance instance {.Rect = {rect.X(), rect.Y(), rect.Width(), rect.Height()},
                            .Radii = {},
                            .Linear = {},
@@ -1513,9 +1608,9 @@ void main()
     if (const auto shadow = PlaceShadow(_state.Transform, *resolved))
     {
       auto cast = instance;
-      cast.UV = {shadow->Sigma, 0.f, 0.f, 0.f};
+      cast.UV = {shadow->Sigma[0], shadow->Sigma[1], 0.f, 0.f};
       cast.Colour = shadow->Colour;
-      cast.Flags = shadow->Sigma > 0.f ? Hole | Shadow : Hole;
+      cast.Flags = shadow->IsBlurred() ? Hole | Shadow : Hole;
       AddInstance(cast, shadow->Transform, {}, {});
     }
     AddInstance(instance, _state.Transform, {}, {}, resolved->Gradient, resolved->Pattern);
@@ -1563,10 +1658,11 @@ void main()
                  .Colour = {255u, 255u, 255u, alpha},
                  .Flags = flags},
                 _state.Transform, texture,
-                options.Filter == SamplerFilter::Nearest ? _nearestSampler : _linearSampler);
+                options.Interpolation == InterpolationQuality::DoNotInterpolate ? _nearestSampler
+                                                                                : _linearSampler);
   }
 
-  void Renderer2D::FillPath(const Path2D &path, FillRule rule, const Paint2D &paint) noexcept
+  void Renderer2D::FillPath(const Path &path, WindRule rule, const Paint2D &paint) noexcept
   {
     krys_debug_assert_msg(_commands != nullptr, "FillPath outside Begin and End.");
     if (IsInvisible(paint) || path.IsEmpty() || _state.Clip.IsEmpty())
@@ -1583,7 +1679,7 @@ void main()
     FillPathMask(path, _state.Transform, rule, *resolved);
   }
 
-  void Renderer2D::FillPathMask(const Path2D &path, const AffineTransform &geometry, FillRule rule,
+  void Renderer2D::FillPathMask(const Path &path, const AffineTransform &geometry, WindRule rule,
                                 const ResolvedPaint &paint) noexcept
   {
     // The shadow's mask is the path's, moved and blurred in target pixels. It can show where the path
@@ -1629,7 +1725,22 @@ void main()
       AffineTransform(), mask.Texture, _nearestSampler, gradient, pattern);
   }
 
-  void Renderer2D::DrawGlyphs(const FontFace2D &face, float size, Span<const uint32> glyphs,
+  void Renderer2D::StrokeGlyphs(const text::FontFace &face, float size, Span<const uint32> glyphs,
+                                Span<const Vec2f> positions, Vec2f origin, const StrokeStyle &style,
+                                const Paint2D &paint) noexcept
+  {
+    Path outlines;
+    for (size_t i = 0u; i < std::min(glyphs.size(), positions.size()); ++i)
+    {
+      outlines.AddPath(face.GlyphPath(glyphs[i], size), origin + positions[i]);
+    }
+    if (!outlines.IsEmpty())
+    {
+      StrokePath(outlines, style, paint);
+    }
+  }
+
+  void Renderer2D::DrawGlyphs(const text::FontFace &face, float size, Span<const uint32> glyphs,
                               Span<const Vec2f> positions, Vec2f origin, const Paint2D &paint) noexcept
   {
     krys_debug_assert_msg(_commands != nullptr, "DrawGlyphs outside Begin and End.");
@@ -1660,7 +1771,7 @@ void main()
       {
         const auto at = pen(i);
         FillPathMask(path, transform * AffineTransform::CreateTranslation(SizeF(at.x, at.y)),
-                     FillRule::NonZero, *resolved);
+                     WindRule::NonZero, *resolved);
       }
     };
 
@@ -1685,7 +1796,8 @@ void main()
 
     // A glyph from the atlas, its pen in target pixels snapped to a quarter across and a whole pixel down;
     // false when the atlas has no room for it.
-    auto drawGlyph = [&](uint32 glyph, Vec2f at, const ResolvedPaint &glyphPaint, float blur, bool shadow)
+    auto drawGlyph =
+      [&](uint32 glyph, Vec2f at, const ResolvedPaint &glyphPaint, Array<float, 2> blur, bool shadow)
     {
       const auto [x, quarter] = GlyphAtlas::SnapPen(at.x);
       const auto y = static_cast<int32>(std::lround(at.y));
@@ -1719,7 +1831,7 @@ void main()
           {
             AddMask(_masks.GetMask(
                       path, shadow->Transform * AffineTransform::CreateTranslation(SizeF(from.x, from.y)),
-                      FillRule::NonZero, _state.Clip, shadow->PixelSigma),
+                      WindRule::NonZero, _state.Clip, shadow->PixelSigma),
                     shadow->Colour, NoGradient);
           }
         }
@@ -1728,7 +1840,7 @@ void main()
 
     for (size_t i = 0u; i < count; ++i)
     {
-      if (!drawGlyph(glyphs[i], MapPoint(transform, pen(i)), *resolved, 0.f, false))
+      if (!drawGlyph(glyphs[i], MapPoint(transform, pen(i)), *resolved, {}, false))
       {
         // No room in the atlas (or too large for a page): the glyph's outline instead.
         const auto path = face.GlyphPath(glyphs[i], size);
@@ -1736,7 +1848,7 @@ void main()
         if (!path.IsEmpty())
         {
           AddMask(_masks.GetMask(path, transform * AffineTransform::CreateTranslation(SizeF(at.x, at.y)),
-                                 FillRule::NonZero, _state.Clip),
+                                 WindRule::NonZero, _state.Clip),
                   resolved->Colour, resolved->Gradient, resolved->Pattern);
         }
       }
@@ -1760,7 +1872,7 @@ void main()
     // paint's alpha. A shadow is coverage in its colour: a colour glyph's alpha.
     const bool image = glyph.Colour && !shadow;
     const uint32 mask = glyph.Colour ? AlphaMask : Mask;
-    const uint8 alpha = paint.Gradient != NoGradient ? 255u : paint.Colour[3];
+    const uint8 alpha = paint.Colour[3];
     AddInstance(
       {.Rect = {static_cast<float>(x + bounds.X()), static_cast<float>(y + bounds.Y()),
                 static_cast<float>(bounds.Width()), static_cast<float>(bounds.Height())},
@@ -1880,36 +1992,35 @@ void main()
     }
     const auto &shadow = *_state.DropShadow;
     const auto colour = shadow.Colour.Resolved();
-    const uint32 paintAlpha = paint.Gradient != NoGradient ? 255u : paint.Colour[3];
+    const uint32 paintAlpha = paint.Colour[3];
     const auto alpha = static_cast<uint8>((colour.Alpha * paintAlpha + 127u) / 255u);
-    const float radius = std::isfinite(shadow.BlurRadius) ? std::max(shadow.BlurRadius, 0.f) : 0.f;
-    Vec2f offset = shadow.Offset;
+    const auto blur =
+      detail::ValidBlur({shadow.BlurRadius.Width() * 0.5f, shadow.BlurRadius.Height() * 0.5f});
+    Vec2f offset {shadow.Offset.Width(), shadow.Offset.Height()};
     if (alpha == 0u || !std::isfinite(offset.x) || !std::isfinite(offset.y)
-        || (offset.x == 0.f && offset.y == 0.f && radius == 0.f))
+        || (offset.x == 0.f && offset.y == 0.f && blur[0] == 0.f && blur[1] == 0.f))
     {
       return {};
     }
 
     // The offset and blur are in the current coordinates unless shadows ignore transforms; the blur is
-    // measured in the shape's own units for the shader, and in target pixels for masks (where a transform
-    // that stretches unevenly is taken by its average scale).
+    // measured in the shape's own units for the shader, and in target pixels for masks.
     const auto &current = _state.Transform;
-    const float currentScale = std::sqrt(std::abs(static_cast<float>(current.Determinant())));
-    const float localScale = std::sqrt(std::abs(static_cast<float>(transform.Determinant())));
-    if (!(currentScale > 0.f) || !(localScale > 0.f))
+    const auto local = transform.Inverse();
+    if (!local || !current.IsInvertible())
     {
       return {};
     }
-    float pixelSigma = radius * 0.5f;
+    auto pixelSigma = blur;
     if (!_state.ShadowsIgnoreTransforms)
     {
       // The linear part only: the offset is a distance, not a position.
       offset = MapPoint(AffineTransform(current.A(), current.B(), current.C(), current.D(), 0, 0), offset);
-      pixelSigma *= currentScale;
+      pixelSigma = MapDeviations(current, blur);
     }
     return ShadowPlacement {.Transform =
                               AffineTransform::CreateTranslation(SizeF(offset.x, offset.y)) * transform,
-                            .Sigma = pixelSigma / localScale,
+                            .Sigma = MapDeviations(*local, pixelSigma),
                             .PixelSigma = pixelSigma,
                             .Colour = {colour.Red, colour.Green, colour.Blue, alpha}};
   }
@@ -1921,21 +2032,23 @@ void main()
       return !pattern->Texture.IsValid() || !(pattern->Opacity > 0.f);
     }
     const auto *gradient = paint.GetGradient();
-    return gradient != nullptr ? gradient->Stops.empty() : paint.GetColour().Resolved().Alpha == 0u;
+    return gradient != nullptr ? gradient->Stops.empty() || !(paint.GetGradientOpacity() > 0.f)
+                               : paint.GetColour().Resolved().Alpha == 0u;
   }
 
   Maybe<Renderer2D::ResolvedPaint> Renderer2D::ResolvePattern(const ImagePattern2D &pattern) noexcept
   {
+    const auto &tiling = pattern.Tiling;
     // NOLINTNEXTLINE(bugprone-incorrect-roundings): never negative.
     const auto alpha = static_cast<uint8>(std::clamp(pattern.Opacity, 0.f, 1.f) * 255.f + 0.5f);
     const auto desc = _device->GetTextureDesc(pattern.Texture);
     krys_debug_assert_msg(desc.has_value(), "Painting with a stale or invalid texture.");
-    if (alpha == 0u || !desc || !(pattern.TileSize.x > 0.f) || !(pattern.TileSize.y > 0.f)
-        || pattern.Spacing.x < 0.f || pattern.Spacing.y < 0.f)
+    if (alpha == 0u || !desc || !(tiling.TileSize.Width() > 0.f) || !(tiling.TileSize.Height() > 0.f)
+        || tiling.Spacing.Width() < 0.f || tiling.Spacing.Height() < 0.f)
     {
       return {};
     }
-    const auto inverse = (_state.Transform * pattern.PatternSpace).Inverse();
+    const auto inverse = (_state.Transform * tiling.PatternSpace).Inverse();
     if (!inverse)
     {
       return {};
@@ -1943,12 +2056,14 @@ void main()
 
     PatternData data {
       .Texture = pattern.Texture,
-      .Sampler = pattern.Filter == SamplerFilter::Nearest ? _nearestRepeatSampler : _linearRepeatSampler,
+      .Sampler = pattern.Interpolation == InterpolationQuality::DoNotInterpolate ? _nearestRepeatSampler
+                                                                                 : _linearRepeatSampler,
       .Inverse = *inverse,
-      .TileAndSpacing = {pattern.TileSize.x, pattern.TileSize.y, pattern.Spacing.x, pattern.Spacing.y},
+      .TileAndSpacing = {tiling.TileSize.Width(), tiling.TileSize.Height(), tiling.Spacing.Width(),
+                         tiling.Spacing.Height()},
       .Flags = (pattern.Alpha == AlphaPremultiplication::Unpremultiplied ? PatternStraightAlpha : 0u)
                | (IsSrgbFormat(desc->Format) ? PatternLinearTexels : 0u)
-               | (pattern.RepeatX ? 0u : PatternClampX) | (pattern.RepeatY ? 0u : PatternClampY)};
+               | (tiling.RepeatX ? 0u : PatternClampX) | (tiling.RepeatY ? 0u : PatternClampY)};
     const ResolvedPaint resolved {.Colour = {255u, 255u, 255u, alpha}, .Gradient = NoGradient, .Pattern = 0u};
 
     // Draws in a row with the same pattern share it, and so a batch.
@@ -1987,9 +2102,24 @@ void main()
                             .Gradient = NoGradient};
     }
 
-    // A premultiplied colour, as an instance's straight colour.
-    auto solid = [](const Array<float, 4> &colour) -> Maybe<ResolvedPaint>
+    // The gradient's opacity is its instances' alpha (the shader multiplies the gradient by their colour), or
+    // scales a solid colour it comes down to.
+    const float opacity =
+      std::isfinite(paint.GetGradientOpacity()) ? std::clamp(paint.GetGradientOpacity(), 0.f, 1.f) : 0.f;
+    // NOLINTNEXTLINE(bugprone-incorrect-roundings): never negative.
+    const auto opacityAlpha = static_cast<uint8>(opacity * 255.f + 0.5f);
+    if (opacityAlpha == 0u)
     {
+      return {};
+    }
+
+    // A premultiplied colour, as an instance's straight colour.
+    auto solid = [opacity](Array<float, 4> colour) -> Maybe<ResolvedPaint>
+    {
+      for (auto &component : colour)
+      {
+        component *= opacity;
+      }
       // NOLINTNEXTLINE(bugprone-incorrect-roundings): never negative.
       const auto alpha = static_cast<uint8>(std::clamp(colour[3], 0.f, 1.f) * 255.f + 0.5f);
       if (alpha == 0u)
@@ -2022,19 +2152,19 @@ void main()
     bool degenerate = false;
     SwitchOn(
       gradient->Shape,
-      [&](const LinearGradient2D &linear)
+      [&](const LinearGradient &linear)
       {
         // The line runs along x from 0 to 1, and y across it.
-        const float dx = linear.Point1.x - linear.Point0.x;
-        const float dy = linear.Point1.y - linear.Point0.y;
+        const float dx = linear.Point1.X() - linear.Point0.X();
+        const float dy = linear.Point1.Y() - linear.Point0.Y();
         degenerate = !(std::sqrt(dx * dx + dy * dy) > degenerateThreshold);
-        shape = AffineTransform(dx, dy, -dy, dx, linear.Point0.x, linear.Point0.y);
+        shape = AffineTransform(dx, dy, -dy, dx, linear.Point0.X(), linear.Point0.Y());
       },
-      [&](const RadialGradient2D &radial)
+      [&](const RadialGradient &radial)
       {
         // Elliptical gradients squash circles vertically about the first centre, which is the origin.
         const float aspectRatio = radial.AspectRatio;
-        shape = AffineTransform::CreateTranslation(SizeF(radial.Point0.x, radial.Point0.y))
+        shape = AffineTransform::CreateTranslation(SizeF(radial.Point0.X(), radial.Point0.Y()))
                 * AffineTransform::CreateScale(SizeF(1.f, aspectRatio != 1.f ? 1.f / aspectRatio : 1.f));
         auto radius = [](float value)
         {
@@ -2042,8 +2172,8 @@ void main()
         };
         const float startRadius = radius(radial.StartRadius);
         const float endRadius = radius(radial.EndRadius);
-        const float dx = radial.Point1.x - radial.Point0.x;
-        const float dy = radial.Point1.y - radial.Point0.y;
+        const float dx = radial.Point1.X() - radial.Point0.X();
+        const float dy = radial.Point1.Y() - radial.Point0.Y();
         data.Shape = RadialShape;
         data.Radial = {dx, dy, startRadius, endRadius};
 
@@ -2067,11 +2197,11 @@ void main()
           }
         }
       },
-      [&](const ConicGradient2D &conic)
+      [&](const ConicGradient &conic)
       {
         // Upright at the start angle, then clockwise: from x in the shape's space.
         data.Shape = ConicShape;
-        shape = AffineTransform::CreateTranslation(SizeF(conic.Point0.x, conic.Point0.y))
+        shape = AffineTransform::CreateTranslation(SizeF(conic.Point0.X(), conic.Point0.Y()))
                 * AffineTransform().RotateRadians(conic.AngleRadians - 1.57079632679f);
       });
 
@@ -2098,13 +2228,13 @@ void main()
           && last.Radial == data.Radial && last.StopCount == data.StopCount
           && std::equal(_flattened.begin(), _flattened.end(), _gradientStops.begin() + last.FirstStop))
       {
-        return ResolvedPaint {.Colour = {255u, 255u, 255u, 255u},
+        return ResolvedPaint {.Colour = {255u, 255u, 255u, opacityAlpha},
                               .Gradient = static_cast<uint32>(_gradients.size() - 1u)};
       }
     }
     _gradientStops.insert(_gradientStops.end(), _flattened.begin(), _flattened.end());
     _gradients.push_back(data);
-    return ResolvedPaint {.Colour = {255u, 255u, 255u, 255u},
+    return ResolvedPaint {.Colour = {255u, 255u, 255u, opacityAlpha},
                           .Gradient = static_cast<uint32>(_gradients.size() - 1u)};
   }
 
@@ -2148,26 +2278,37 @@ void main()
     return mode != BlendMode::Normal && mode != BlendMode::PlusLighter && mode != BlendMode::PlusDarker;
   }
 
-  CompositeOperator2D Renderer2D::PipelineOperator(const Batch &batch) noexcept
+  CompositeOperator Renderer2D::EffectiveOperator(CompositeOperator op, BlendMode blend) noexcept
   {
-    if (batch.Blend == BlendMode::PlusLighter)
+    if (blend == BlendMode::PlusLighter)
     {
-      return CompositeOperator2D::PlusLighter;
+      return CompositeOperator::PlusLighter;
     }
-    return batch.Blend == BlendMode::Normal ? batch.Operator : CompositeOperator2D::SourceOver;
+    // FIXME: Plus darker and difference as compositing operators.
+    if (blend != BlendMode::Normal || op == CompositeOperator::PlusDarker
+        || op == CompositeOperator::Difference)
+    {
+      return CompositeOperator::SourceOver;
+    }
+    return op;
   }
 
-  bool Renderer2D::ClearsUncovered(CompositeOperator2D op) noexcept
+  CompositeOperator Renderer2D::PipelineOperator(const Batch &batch) noexcept
+  {
+    return EffectiveOperator(batch.Operator, batch.Blend);
+  }
+
+  bool Renderer2D::ClearsUncovered(CompositeOperator op) noexcept
   {
     switch (op)
     {
-      case CompositeOperator2D::Clear:
-      case CompositeOperator2D::Copy:
-      case CompositeOperator2D::SourceIn:
-      case CompositeOperator2D::SourceOut:
-      case CompositeOperator2D::DestinationIn:
-      case CompositeOperator2D::DestinationAtop: return true;
-      default:                                   return false;
+      case CompositeOperator::Clear:
+      case CompositeOperator::Copy:
+      case CompositeOperator::SourceIn:
+      case CompositeOperator::SourceOut:
+      case CompositeOperator::DestinationIn:
+      case CompositeOperator::DestinationAtop: return true;
+      default:                                 return false;
     }
   }
 
@@ -2265,7 +2406,7 @@ void main()
     if (!_rects.empty() && _target.Width > 0u && _target.Height > 0u)
     {
       // Source over is always made: each pass binds it first.
-      usesOperator[static_cast<size_t>(CompositeOperator2D::SourceOver)] = true;
+      usesOperator[static_cast<size_t>(CompositeOperator::SourceOver)] = true;
       Maybe<string> failure;
       for (size_t op = 0u; op < CompositeOperatorCount; ++op)
       {
@@ -2273,7 +2414,7 @@ void main()
         {
           continue;
         }
-        if (auto created = GetPipeline(_target.Format, static_cast<CompositeOperator2D>(op)))
+        if (auto created = GetPipeline(_target.Format, static_cast<CompositeOperator>(op)))
         {
           resources.Pipelines[op] = *created;
         }
@@ -2290,10 +2431,10 @@ void main()
       }
       else if (resources.Instances.IsValid())
       {
-        resources.Pipeline = resources.Pipelines[static_cast<size_t>(CompositeOperator2D::SourceOver)];
+        resources.Pipeline = resources.Pipelines[static_cast<size_t>(CompositeOperator::SourceOver)];
         if (std::ranges::any_of(
               _layers, [](const Layer &layer)
-              { return layer.Filter && layer.Filter->Type != LayerFilter2D::Kind::ColourMatrix; }))
+              { return layer.Filter && layer.Filter->Type != LayerFilter::Kind::ColourMatrix; }))
         {
           if (auto blur = GetBlurPipeline(_target.Format))
           {
@@ -2329,25 +2470,25 @@ void main()
 
       // A blur is two passes, across into a scratch texture and down: back into the layer's texture, or a
       // shadow's into its own.
-      if (layer.Filter && layer.Filter->Type != LayerFilter2D::Kind::ColourMatrix)
+      if (layer.Filter && layer.Filter->Type != LayerFilter::Kind::ColourMatrix)
       {
-        const bool shadow = layer.Filter->Type == LayerFilter2D::Kind::DropShadow;
-        const float sigma = (shadow ? layer.Filter->Shadow.BlurRadius : layer.Filter->BlurRadius) / 2.f;
+        const bool shadow = layer.Filter->Type == LayerFilter::Kind::DropShadow;
+        const auto sigma = LayerBlur(*layer.Filter);
         const auto destination = shadow ? layer.ShadowTexture : layer.Texture;
         const RectI region {0, 0, layer.Bounds.Width(), layer.Bounds.Height()};
         if (!destination.IsValid())
         {
           continue;
         }
-        if (sigma <= 0.f)
+        const TextureRegion copied {.X = 0u,
+                                    .Y = 0u,
+                                    .Width = static_cast<uint32>(region.Width()),
+                                    .Height = static_cast<uint32>(region.Height())};
+        if (sigma[0] == 0.f && sigma[1] == 0.f)
         {
           // A sharp shadow is the layer's alpha as it is.
           if (shadow)
           {
-            const TextureRegion copied {.X = 0u,
-                                        .Y = 0u,
-                                        .Width = static_cast<uint32>(region.Width()),
-                                        .Height = static_cast<uint32>(region.Height())};
             commands.BlitTexture(layer.Texture, copied, destination, copied, SamplerFilter::Nearest);
           }
           continue;
@@ -2357,9 +2498,21 @@ void main()
         {
           continue;
         }
-        const auto edgeMode = shadow ? EdgeMode2D::None : layer.Filter->BlurEdgeMode;
-        RecordBlur(commands, resources, layer.Texture, scratch, region, {1.f, 0.f}, sigma, edgeMode);
-        RecordBlur(commands, resources, scratch, destination, region, {0.f, 1.f}, sigma, edgeMode);
+        const auto edgeMode = shadow ? FilterEdgeMode::None : layer.Filter->BlurEdgeMode;
+        // An axis without a blur is copied across as it is.
+        auto pass = [&](TextureHandle from, TextureHandle to, Array<float, 2> direction, float deviation)
+        {
+          if (deviation > 0.f)
+          {
+            RecordBlur(commands, resources, from, to, region, direction, deviation, edgeMode);
+          }
+          else
+          {
+            commands.BlitTexture(from, copied, to, copied, SamplerFilter::Nearest);
+          }
+        };
+        pass(layer.Texture, scratch, {1.f, 0.f}, sigma[0]);
+        pass(scratch, destination, {0.f, 1.f}, sigma[1]);
       }
     }
 
@@ -2431,31 +2584,23 @@ void main()
   {
     auto &layer = _layers[index];
     // A blur or a shadow reaches past what's drawn, within the clip the layer began with.
-    float sigma = 0.f;
-    if (layer.Filter && layer.Filter->Type == LayerFilter2D::Kind::Blur)
-    {
-      sigma = layer.Filter->BlurRadius / 2.f;
-    }
-    else if (layer.Filter && layer.Filter->Type == LayerFilter2D::Kind::DropShadow)
-    {
-      sigma = layer.Filter->Shadow.BlurRadius / 2.f;
-    }
+    const auto sigma = layer.Filter ? LayerBlur(*layer.Filter) : Array<float, 2> {};
     auto reachable = layer.Clip;
-    if (layer.Filter && layer.Filter->Type == LayerFilter2D::Kind::DropShadow && !layer.Clip.IsEmpty())
+    if (layer.Filter && layer.Filter->Type == LayerFilter::Kind::DropShadow && !layer.Clip.IsEmpty())
     {
       // A shadow is cast from what's drawn just outside the clip too, where it lands inside the clip once
       // moved: its source reaches the clip moved back by the shadow's offset.
       const auto &offset = layer.Filter->Shadow.Offset;
       const auto &clip = layer.Clip;
-      reachable = UnionRect(clip, ToPixelRect(static_cast<float>(clip.X()) - offset[0],
-                                              static_cast<float>(clip.Y()) - offset[1],
-                                              static_cast<float>(clip.MaxX()) - offset[0],
-                                              static_cast<float>(clip.MaxY()) - offset[1]));
+      reachable = UnionRect(clip, ToPixelRect(static_cast<float>(clip.X()) - offset.Width(),
+                                              static_cast<float>(clip.Y()) - offset.Height(),
+                                              static_cast<float>(clip.MaxX()) - offset.Width(),
+                                              static_cast<float>(clip.MaxY()) - offset.Height()));
     }
-    layer.Bounds = Intersection(Inflate(layer.Bounds, BlurReach(sigma)), reachable);
+    layer.Bounds = Intersection(Inflate(layer.Bounds, BlurReach(sigma[0]), BlurReach(sigma[1])), reachable);
     // An operator that clears where the source is transparent covers all of the clip, drawn or not, as a
     // saved layer restored with it does.
-    const bool clears = ClearsUncovered(layer.Operator);
+    const bool clears = ClearsUncovered(EffectiveOperator(layer.Operator, layer.Blend));
     if (clears)
     {
       layer.Bounds = layer.Clip;
@@ -2492,7 +2637,7 @@ void main()
     {
       batch.Backdrop = Intersection(bounds, batch.Scissor);
     }
-    if (layer.Filter && layer.Filter->Type == LayerFilter2D::Kind::ColourMatrix)
+    if (layer.Filter && layer.Filter->Type == LayerFilter::Kind::ColourMatrix)
     {
       // feColorMatrix's rows, as the shader's column-major matrix and offset.
       const auto &m = layer.Filter->Matrix;
@@ -2512,14 +2657,14 @@ void main()
       {
         instance.Flags |= PremultipliedMatrix;
       }
-      if (layer.Filter->MatrixColourSpace == FilterColourSpace2D::LinearSRGB)
+      if (layer.Filter->MatrixColourSpace == FilterColourSpace::LinearSRGB)
       {
         instance.Flags |= LinearMatrix;
       }
     }
 
     auto composited = bounds;
-    if (layer.Filter && layer.Filter->Type == LayerFilter2D::Kind::DropShadow)
+    if (layer.Filter && layer.Filter->Type == LayerFilter::Kind::DropShadow)
     {
       // The shadow is the layer's alpha, blurred, in the shadow's colour, moved by its offset.
       layer.ShadowTexture = AcquireLayerTexture(bounds.Width(), bounds.Height());
@@ -2527,7 +2672,7 @@ void main()
       {
         const auto &shadow = layer.Filter->Shadow;
         auto &cast = _rects[layer.ShadowInstance];
-        cast.Rect = {instance.Rect[0] + shadow.Offset[0], instance.Rect[1] + shadow.Offset[1],
+        cast.Rect = {instance.Rect[0] + shadow.Offset.Width(), instance.Rect[1] + shadow.Offset.Height(),
                      instance.Rect[2], instance.Rect[3]};
         cast.UV = instance.UV;
         const auto colour = shadow.Colour.Resolved();
@@ -2839,7 +2984,7 @@ void main()
     commands.EndRenderPass();
   }
 
-  Expected<PipelineHandle> Renderer2D::GetPipeline(TextureFormat format, CompositeOperator2D op) noexcept
+  Expected<PipelineHandle> Renderer2D::GetPipeline(TextureFormat format, CompositeOperator op) noexcept
   {
     for (const auto &entry : _pipelines)
     {
@@ -2851,28 +2996,26 @@ void main()
 
     // The Porter-Duff operators on premultiplied colours: the source's and the destination's factors, the
     // same for colour and alpha. Plus lighter is the sum of the premultiplied colours, clamped.
-    auto factors = [](CompositeOperator2D op) -> Pair<BlendFactor, BlendFactor>
+    auto factors = [](CompositeOperator op) -> Pair<BlendFactor, BlendFactor>
     {
       switch (op)
       {
-        case CompositeOperator2D::Clear:    return {BlendFactor::Zero, BlendFactor::Zero};
-        case CompositeOperator2D::Copy:     return {BlendFactor::One, BlendFactor::Zero};
-        case CompositeOperator2D::SourceIn: return {BlendFactor::DestinationAlpha, BlendFactor::Zero};
-        case CompositeOperator2D::SourceOut:
-          return {BlendFactor::OneMinusDestinationAlpha, BlendFactor::Zero};
-        case CompositeOperator2D::SourceAtop:
+        case CompositeOperator::Clear:     return {BlendFactor::Zero, BlendFactor::Zero};
+        case CompositeOperator::Copy:      return {BlendFactor::One, BlendFactor::Zero};
+        case CompositeOperator::SourceIn:  return {BlendFactor::DestinationAlpha, BlendFactor::Zero};
+        case CompositeOperator::SourceOut: return {BlendFactor::OneMinusDestinationAlpha, BlendFactor::Zero};
+        case CompositeOperator::SourceAtop:
           return {BlendFactor::DestinationAlpha, BlendFactor::OneMinusSourceAlpha};
-        case CompositeOperator2D::DestinationOver:
+        case CompositeOperator::DestinationOver:
           return {BlendFactor::OneMinusDestinationAlpha, BlendFactor::One};
-        case CompositeOperator2D::DestinationIn: return {BlendFactor::Zero, BlendFactor::SourceAlpha};
-        case CompositeOperator2D::DestinationOut:
-          return {BlendFactor::Zero, BlendFactor::OneMinusSourceAlpha};
-        case CompositeOperator2D::DestinationAtop:
+        case CompositeOperator::DestinationIn:  return {BlendFactor::Zero, BlendFactor::SourceAlpha};
+        case CompositeOperator::DestinationOut: return {BlendFactor::Zero, BlendFactor::OneMinusSourceAlpha};
+        case CompositeOperator::DestinationAtop:
           return {BlendFactor::OneMinusDestinationAlpha, BlendFactor::SourceAlpha};
-        case CompositeOperator2D::Xor:
+        case CompositeOperator::Xor:
           return {BlendFactor::OneMinusDestinationAlpha, BlendFactor::OneMinusSourceAlpha};
-        case CompositeOperator2D::PlusLighter: return {BlendFactor::One, BlendFactor::One};
-        default:                               return {BlendFactor::One, BlendFactor::OneMinusSourceAlpha};
+        case CompositeOperator::PlusLighter: return {BlendFactor::One, BlendFactor::One};
+        default:                             return {BlendFactor::One, BlendFactor::OneMinusSourceAlpha};
       }
     };
     const auto [source, destination] = factors(op);
@@ -2944,7 +3087,7 @@ void main()
 
   void Renderer2D::RecordBlur(CommandBuffer &commands, const FrameResources &resources, TextureHandle source,
                               TextureHandle destination, const RectI &region, Array<float, 2> direction,
-                              float sigma, EdgeMode2D edgeMode) noexcept
+                              float sigma, FilterEdgeMode edgeMode) noexcept
   {
     const auto desc = _device->GetTextureDesc(destination);
     if (!resources.BlurPipeline.IsValid() || !desc || region.IsEmpty())
@@ -2963,7 +3106,7 @@ void main()
       .Direction = direction,
       .Sigma = sigma,
       .Reach = BlurReach(sigma),
-      .Duplicate = edgeMode == EdgeMode2D::Duplicate ? 1 : 0,
+      .EdgeMode = static_cast<int32>(edgeMode),
       .Padding = 0.f};
     std::memcpy(block.Data.data(), &uniforms, sizeof(uniforms));
 

@@ -28,7 +28,7 @@
  */
 
 #include "Krystal.Web/Rendering/Shapes/LayoutShape.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
 #include "Krystal.Web/Rendering/Shapes/PolygonLayoutShape.hpp"
 #include "Krystal.Web/Rendering/Shapes/RectangleLayoutShape.hpp"
@@ -38,7 +38,7 @@ namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD Ref<LayoutShape> CreateInsetShape(const FloatRoundedRect &bounds) noexcept
+    KRYS_NODISCARD Ref<LayoutShape> CreateInsetShape(const RoundedRect &bounds) noexcept
     {
       krys_debug_assert(bounds.Rect().Width() >= 0 && bounds.Rect().Height() >= 0);
       return AdoptRef(*new BoxLayoutShape(bounds));
@@ -190,7 +190,7 @@ namespace krys::web
                                                        boxSize, style::ZoomNeeded {}),
                                 writingMode);
         auto cornerRadii =
-          FloatRoundedRect::Radii(topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius);
+          RoundedRect::Radii(topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius);
         if (ShouldFlipStartAndEndPoints(writingMode))
         {
           cornerRadii = {cornerRadii.TopRight(), cornerRadii.TopLeft(), cornerRadii.BottomRight(),
@@ -198,7 +198,7 @@ namespace krys::web
         }
 
         cornerRadii.Scale(CalcBorderRadiiConstraintScaleFor(logicalRect, cornerRadii));
-        return CreateInsetShape(FloatRoundedRect {logicalRect, cornerRadii});
+        return CreateInsetShape(RoundedRect {logicalRect, cornerRadii});
       },
       [&](const style::PolygonFunction &polygon) -> Ref<LayoutShape>
       {
@@ -230,7 +230,7 @@ namespace krys::web
   {
     krys_debug_assert(roundedRect.Rect().Width() >= 0 && roundedRect.Rect().Height() >= 0);
 
-    FloatRoundedRect bounds {roundedRect};
+    RoundedRect bounds {roundedRect};
     auto shape = AdoptRef(*new BoxLayoutShape(bounds));
     shape->_writingMode = writingMode;
     shape->_margin = logicalMargin;

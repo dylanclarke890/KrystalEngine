@@ -26,10 +26,10 @@
 
 #pragma once
 
+#include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorMix.hpp"
-#include "Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp"
 #include "Krystal.Web/Style/Values/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 
@@ -60,7 +60,7 @@ namespace krys::web::style
 
   KRYS_NODISCARD Color ToStyleColor(const css::ColorMix &unresolved, ColorResolutionState &state) noexcept;
 
-  KRYS_NODISCARD web::Color ResolveColor(const ColorMix &colorMix, const web::Color &currentColor) noexcept;
+  KRYS_NODISCARD Colour ResolveColor(const ColorMix &colorMix, const Colour &currentColor) noexcept;
 
   KRYS_NODISCARD bool ContainsCurrentColor(const ColorMix &colorMix) noexcept;
 

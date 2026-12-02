@@ -31,6 +31,7 @@
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Utils/Tags.hpp"
+#include "Krystal.Text/FontFace.hpp"
 #include "Krystal.Text/FreeTypeFace.hpp"
 #include "Krystal.Text/HarfBuzz.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontFeatureValues.hpp"
@@ -55,13 +56,11 @@ namespace krys::web
     FontOrientation _orientation {FontOrientation::Horizontal};
     FontWidthVariant _widthVariant {FontWidthVariant::RegularWidth};
     TextRenderingMode _textRenderingMode {TextRenderingMode::Auto};
-    bool _syntheticBold {false};
-    bool _syntheticOblique {false};
+    text::SyntheticStyle _synthetic;
     bool _isColorBitmapFont {false};
     FontFeatureSettings _fontFaceFeatures;
     RefPtr<FontFeatureValues> _fontFeatureValues;
-    uint32 _paletteIndex {0};
-    List<FontPaletteValues::OverriddenColor> _paletteOverrides;
+    text::FacePalette _palette;
 
   public:
     FontPlatformData() noexcept;
@@ -107,14 +106,19 @@ namespace krys::web
       return _size;
     }
 
+    KRYS_NODISCARD const text::SyntheticStyle &Synthetic() const noexcept
+    {
+      return _synthetic;
+    }
+
     KRYS_NODISCARD bool SyntheticBold() const noexcept
     {
-      return _syntheticBold;
+      return _synthetic.Bold;
     }
 
     KRYS_NODISCARD bool SyntheticOblique() const noexcept
     {
-      return _syntheticOblique;
+      return _synthetic.Oblique;
     }
 
     KRYS_NODISCARD bool IsColorBitmapFont() const noexcept
@@ -166,13 +170,20 @@ namespace krys::web
     /// @brief The palette (`CPAL`) colour glyphs are drawn with.
     KRYS_NODISCARD uint32 PaletteIndex() const noexcept
     {
-      return _paletteIndex;
+      return _palette.Index;
     }
 
     /// @brief Colours replacing entries of that palette, each an entry the palette has; later ones win.
-    KRYS_NODISCARD const List<FontPaletteValues::OverriddenColor> &PaletteOverrides() const noexcept
+    /// @brief The colours replacing entries of the palette, in 8-bit sRGB.
+    KRYS_NODISCARD const List<text::PaletteColour> &PaletteOverrides() const noexcept
     {
-      return _paletteOverrides;
+      return _palette.Overrides;
+    }
+
+    /// @brief How the face is drawn: its synthetic styles and palette, with the default hinting.
+    KRYS_NODISCARD text::FontFaceOptions FaceOptions() const noexcept
+    {
+      return {.Synthetic = _synthetic, .Palette = _palette};
     }
 
     KRYS_NODISCARD size_t Hash() const noexcept;

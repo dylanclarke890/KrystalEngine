@@ -25,10 +25,10 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Point.hpp"
-#include "Krystal.Core/Geometry/Rect.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Html/Interaction/DragAndDrop/DragActions.hpp"
 #include "Krystal.Web/Platform/Pasteboard/DragImage.hpp"

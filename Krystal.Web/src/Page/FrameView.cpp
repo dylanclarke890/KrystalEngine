@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
@@ -15,7 +16,6 @@
 #include "Krystal.Web/Editing/Selection/TemporarySelectionChange.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
-#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
@@ -597,7 +597,7 @@ namespace krys::web
     InvalidateRect(rect);
   }
 
-  web::Color FrameView::DocumentBackgroundColor() const noexcept
+  Colour FrameView::DocumentBackgroundColor() const noexcept
   {
     // The root's and the body's background colours over the view's base colour; background images aren't
     // taken into account. An invalid colour when there's nothing to go on.
@@ -605,14 +605,14 @@ namespace krys::web
     auto *backgroundDocument = Frame().Document();
     if (!backgroundDocument)
     {
-      return web::Color();
+      return Colour();
     }
 
     auto *htmlElement = backgroundDocument->DocumentElement().get();
     auto *bodyElement = backgroundDocument->BodyOrFrameset();
 
-    web::Color htmlBackgroundColor;
-    web::Color bodyBackgroundColor;
+    Colour htmlBackgroundColor;
+    Colour bodyBackgroundColor;
     if (htmlElement && htmlElement->Renderer())
     {
       htmlBackgroundColor =
@@ -628,7 +628,7 @@ namespace krys::web
     {
       if (!htmlBackgroundColor.IsValid())
       {
-        return web::Color();
+        return Colour();
       }
       return BlendSourceOver(BaseBackgroundColor(), htmlBackgroundColor);
     }
@@ -883,9 +883,9 @@ namespace krys::web
     SetNeedsCompositingConfigurationUpdate();
   }
 
-  void FrameView::SetBaseBackgroundColor(const web::Color &backgroundColor) noexcept
+  void FrameView::SetBaseBackgroundColor(const Colour &backgroundColor) noexcept
   {
-    _baseBackgroundColor = backgroundColor.IsValid() ? backgroundColor : web::Color(web::Color::white);
+    _baseBackgroundColor = backgroundColor.IsValid() ? backgroundColor : Colour(Colour::white);
     RecalculateScrollbarOverlayStyle();
   }
 
@@ -934,16 +934,16 @@ namespace krys::web
     {
       GraphicsContextStateSaver stateSaver(context);
       // A light disc with a dot: the place the mouse pans the page from.
-      auto disc = [&](float radius, const Color &color)
+      auto disc = [&](float radius, const Colour &color)
       {
         context.SetFillColor(color);
         context.FillEllipse(RectF(static_cast<float>(_panScrollIconPosition->X()) - radius,
                                   static_cast<float>(_panScrollIconPosition->Y()) - radius, radius * 2,
                                   radius * 2));
       };
-      disc(PanScrollIconSize / 2.0f, Color::black);
-      disc(PanScrollIconSize / 2.0f - 1, Color::white);
-      disc(2, Color::black);
+      disc(PanScrollIconSize / 2.0f, Colour::black);
+      disc(PanScrollIconSize / 2.0f - 1, Colour::white);
+      disc(2, Colour::black);
     }
   }
 
@@ -1041,7 +1041,7 @@ namespace krys::web
     }
 
     // Without a root element, the base background colour, unless the view is transparent.
-    Color color = IsTransparent() ? Color() : BaseBackgroundColor();
+    Colour color = IsTransparent() ? Colour() : BaseBackgroundColor();
     if (auto *renderView = GetRenderView())
     {
       if (auto *rootBackground = renderView->RendererForRootBackground())

@@ -32,7 +32,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Html/Forms/InputTypes/BaseButtonInputType.hpp"
 #include "Krystal.Web/Html/Forms/InputTypes/InputTypeNames.hpp"
 

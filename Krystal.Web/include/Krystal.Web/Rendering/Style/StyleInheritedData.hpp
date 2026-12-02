@@ -59,7 +59,7 @@ namespace krys::web
     style::LineHeight LineHeight;
 
     DataRef<StyleFontData> FontData;
-    web::Color Color;
+    Colour Color;
 
   private:
     StyleInheritedData() noexcept;

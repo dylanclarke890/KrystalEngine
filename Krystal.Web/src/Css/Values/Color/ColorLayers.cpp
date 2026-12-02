@@ -25,20 +25,21 @@
  */
 
 #include "Krystal.Web/Css/Values/Color/ColorLayers.hpp"
+#include "Krystal.Colour/ColourBlending.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorLayersResolver.hpp"
 #include "Krystal.Web/Css/Values/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 
 namespace krys::web::css
 {
-  web::Color CreateColor(const ColorLayers &value, PlatformColorResolutionState &state) noexcept
+  Colour CreateColor(const ColorLayers &value, PlatformColorResolutionState &state) noexcept
   {
     PlatformColorResolutionStateNester nester {state};
 
     // FIXME: This should be made into a lazy transformed range to avoid the unnecessary temporary allocation.
-    List<web::Color> colors;
+    List<Colour> colors;
     colors.reserve(value.Colors.size());
     for (const auto &color : value.Colors)
     {

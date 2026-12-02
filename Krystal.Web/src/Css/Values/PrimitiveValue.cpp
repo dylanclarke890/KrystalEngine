@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
-#include "Krystal.Core/Maths/Extras.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Calc/Value.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"

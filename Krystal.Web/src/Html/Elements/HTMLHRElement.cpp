@@ -125,8 +125,7 @@ namespace krys::web
       if (!HasAttribute(u8"color"))
       {
         AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderStyle, css::ValueId::Solid);
-        auto darkGrayValue =
-          css::ValuePool::MainThreadPool().CreateColorValue(web::Color(web::Color::darkGray));
+        auto darkGrayValue = css::ValuePool::MainThreadPool().CreateColorValue(Colour(Colour::darkGray));
         style.SetProperty(css::PropertyId::BorderColor, darkGrayValue);
         style.SetProperty(css::PropertyId::BackgroundColor, krys::move(darkGrayValue));
       }
