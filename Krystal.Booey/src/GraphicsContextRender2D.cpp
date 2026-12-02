@@ -25,7 +25,6 @@
 
 #include "Krystal.Booey/GraphicsContextRender2D.hpp"
 #include "Krystal.Booey/ImageBufferTextures.hpp"
-#include "Krystal.Booey/Render2DConversions.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
@@ -248,7 +247,7 @@ namespace krys::boo
 
     const auto centeredPoints = CenterLineAndCutOffCorners(isVertical, cornerWidth, point1, point2);
     PrepareDraw(false);
-    _renderer.StrokeLine(ToVec2f(centeredPoints[0]), ToVec2f(centeredPoints[1]), style,
+    _renderer.StrokeLine(centeredPoints[0].ToVec2f(), centeredPoints[1].ToVec2f(), style,
                          gfx::Paint2D(StrokeColor(), Alpha()));
   }
 
@@ -256,7 +255,7 @@ namespace krys::boo
   void GraphicsContextRender2D::DrawEllipse(const RectF &boundaries) noexcept
   {
     Path path;
-    path.AddEllipse(ToVec2f(boundaries.Center()), {boundaries.Width() / 2.f, boundaries.Height() / 2.f});
+    path.AddEllipse(boundaries.Center().ToVec2f(), {boundaries.Width() / 2.f, boundaries.Height() / 2.f});
     PrepareDraw();
     FillShape(path, WindRule::NonZero, FillBrushPaint().Paint());
   }
@@ -519,7 +518,8 @@ namespace krys::boo
     const float size = font.PlatformData().Size();
     if (fill)
     {
-      _renderer.DrawGlyphs(*face, size, glyphIndices, positions, ToVec2f(position), FillBrushPaint().Paint());
+      _renderer.DrawGlyphs(*face, size, glyphIndices, positions, position.ToVec2f(),
+                           FillBrushPaint().Paint());
     }
     if (stroke)
     {
@@ -527,7 +527,7 @@ namespace krys::boo
       Path outlines;
       for (size_t i = 0; i < glyphIndices.size(); ++i)
       {
-        AppendTranslated(outlines, face->GlyphPath(glyphIndices[i], size), ToVec2f(position) + positions[i]);
+        AppendTranslated(outlines, face->GlyphPath(glyphIndices[i], size), position.ToVec2f() + positions[i]);
       }
       if (!outlines.IsEmpty())
       {

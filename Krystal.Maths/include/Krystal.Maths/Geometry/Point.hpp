@@ -81,6 +81,7 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Maths/Vector.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -127,6 +128,13 @@ namespace krys
     requires SameType<T, float>
     {
       return Point(static_cast<float>(x), static_cast<float>(y));
+    }
+
+    /// @brief The point as a vector.
+    KRYS_NODISCARD constexpr Vec2f ToVec2f() const noexcept
+    requires SameType<T, float>
+    {
+      return {_x, _y};
     }
 
     KRYS_NODISCARD constexpr static Point NanPoint() noexcept

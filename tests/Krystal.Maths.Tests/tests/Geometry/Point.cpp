@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "catch2/matchers/catch_matchers_floating_point.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Maths/Vector.hpp"
 #include <numbers>
 
 namespace krys::tests
@@ -277,5 +278,10 @@ namespace krys::tests
     CHECK(FlooredPointI(PointD(1.7, -1.2)) == PointI(1, -2));
     CHECK(RoundedPointI(PointD(1.5, -1.2)) == PointI(2, -1));
     CHECK(RoundedPointI(PointD(1e20, -1e20)) == PointI(Limits<int>::max(), Limits<int>::min()));
+  }
+
+  TEST_CASE("PointF: as a vector", "[Geometry][PointF]")
+  {
+    CHECK(PointF(1.5f, -2.f).ToVec2f() == Vec2f {1.5f, -2.f});
   }
 }

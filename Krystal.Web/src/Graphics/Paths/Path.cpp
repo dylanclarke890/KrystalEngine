@@ -40,11 +40,6 @@ namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD constexpr Vec2f ToVec2f(const PointF &point) noexcept
-    {
-      return {point.X(), point.Y()};
-    }
-
     /// @brief Builds Krystal.Paint's path from a path's segments.
     class PaintPathBuilder
     {
@@ -65,27 +60,27 @@ namespace krys::web
     private:
       void AddData(const PathMoveTo &data) noexcept
       {
-        _path.MoveTo(ToVec2f(data.Point));
+        _path.MoveTo(data.Point.ToVec2f());
       }
 
       void AddData(const PathLineTo &data) noexcept
       {
-        _path.LineTo(ToVec2f(data.Point));
+        _path.LineTo(data.Point.ToVec2f());
       }
 
       void AddData(const PathQuadCurveTo &data) noexcept
       {
-        _path.QuadTo(ToVec2f(data.ControlPoint), ToVec2f(data.EndPoint));
+        _path.QuadTo(data.ControlPoint.ToVec2f(), data.EndPoint.ToVec2f());
       }
 
       void AddData(const PathBezierCurveTo &data) noexcept
       {
-        _path.CubicTo(ToVec2f(data.ControlPoint1), ToVec2f(data.ControlPoint2), ToVec2f(data.EndPoint));
+        _path.CubicTo(data.ControlPoint1.ToVec2f(), data.ControlPoint2.ToVec2f(), data.EndPoint.ToVec2f());
       }
 
       void AddData(const PathArcTo &data) noexcept
       {
-        _path.AddArcTo(ToVec2f(data.ControlPoint1), ToVec2f(data.ControlPoint2), data.Radius);
+        _path.AddArcTo(data.ControlPoint1.ToVec2f(), data.ControlPoint2.ToVec2f(), data.Radius);
       }
 
       void AddData(const PathArc &data) noexcept
@@ -109,7 +104,7 @@ namespace krys::web
       void AddData(const PathEllipseInRect &data) noexcept
       {
         const auto &rect = data.Rect;
-        _path.AddEllipse(ToVec2f(rect.Center()), {rect.Width() / 2.f, rect.Height() / 2.f});
+        _path.AddEllipse(rect.Center().ToVec2f(), {rect.Width() / 2.f, rect.Height() / 2.f});
       }
 
       void AddData(const PathRect &data) noexcept
@@ -131,26 +126,26 @@ namespace krys::web
 
       void AddData(const PathDataLine &data) noexcept
       {
-        _path.MoveTo(ToVec2f(data.Start()));
-        _path.LineTo(ToVec2f(data.End()));
+        _path.MoveTo(data.Start().ToVec2f());
+        _path.LineTo(data.End().ToVec2f());
       }
 
       void AddData(const PathDataQuadCurve &data) noexcept
       {
-        _path.MoveTo(ToVec2f(data.Start));
-        _path.QuadTo(ToVec2f(data.ControlPoint), ToVec2f(data.EndPoint));
+        _path.MoveTo(data.Start.ToVec2f());
+        _path.QuadTo(data.ControlPoint.ToVec2f(), data.EndPoint.ToVec2f());
       }
 
       void AddData(const PathDataBezierCurve &data) noexcept
       {
-        _path.MoveTo(ToVec2f(data.Start));
-        _path.CubicTo(ToVec2f(data.ControlPoint1), ToVec2f(data.ControlPoint2), ToVec2f(data.EndPoint));
+        _path.MoveTo(data.Start.ToVec2f());
+        _path.CubicTo(data.ControlPoint1.ToVec2f(), data.ControlPoint2.ToVec2f(), data.EndPoint.ToVec2f());
       }
 
       void AddData(const PathDataArc &data) noexcept
       {
-        _path.MoveTo(ToVec2f(data.Start));
-        _path.AddArcTo(ToVec2f(data.ControlPoint1), ToVec2f(data.ControlPoint2), data.Radius);
+        _path.MoveTo(data.Start.ToVec2f());
+        _path.AddArcTo(data.ControlPoint1.ToVec2f(), data.ControlPoint2.ToVec2f(), data.Radius);
       }
 
       void AddData(const PathCloseSubpath &) noexcept
@@ -161,7 +156,7 @@ namespace krys::web
       void AddEllipse(const PointF &centre, float radiusX, float radiusY, float rotation, float startAngle,
                       float endAngle, RotationDirection direction) noexcept
       {
-        _path.AddArc(ToVec2f(centre), {radiusX, radiusY}, startAngle, endAngle,
+        _path.AddArc(centre.ToVec2f(), {radiusX, radiusY}, startAngle, endAngle,
                      direction == RotationDirection::Counterclockwise, rotation);
       }
     };
@@ -418,7 +413,7 @@ namespace krys::web
       return false;
     }
 
-    return PaintPath().Contains(ToVec2f(point), rule);
+    return PaintPath().Contains(point.ToVec2f(), rule);
   }
 
   krys::Path Path::PaintPath() const noexcept
@@ -752,7 +747,7 @@ namespace krys::web
 
     PathStroker stroker;
     return stroker.Stroke(PaintPath(), CollectStrokeStyle(strokeStyleApplier), {})
-      .Contains(ToVec2f(point), WindRule::NonZero);
+      .Contains(point.ToVec2f(), WindRule::NonZero);
   }
 
   RectF Path::StrokeBoundingRect(const Func<void(GraphicsContext &)> &strokeStyleApplier) const noexcept
