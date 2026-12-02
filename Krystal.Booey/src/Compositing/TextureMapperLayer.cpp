@@ -361,7 +361,7 @@ namespace krys::boo
       options.TextureMapper.BeginGroup(options.Opacity, BlendMode::Normal, {});
     }
     options.TextureMapper.BeginGroup(hasMask ? 1.f : options.Opacity, BlendMode::Normal, _currentFilters,
-                                     _isBackdrop ? gfx::EdgeMode2D::Duplicate : gfx::EdgeMode2D::None);
+                                     _isBackdrop ? FilterEdgeMode::Duplicate : FilterEdgeMode::None);
     {
       SetForScope scopedOpacity(options.Opacity, 1.f);
       if (_isBackdrop)

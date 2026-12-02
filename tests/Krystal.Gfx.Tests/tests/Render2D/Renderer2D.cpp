@@ -1445,7 +1445,7 @@ namespace krys::gfx::tests
     // bounded: 0, which the source doesn't cover, keeps the blue, and 3 stays clear.
     struct Expected
     {
-      CompositeOperator2D Operator;
+      CompositeOperator Operator;
       Pixel OverBlue;
       Pixel OverClear;
     };
@@ -1455,18 +1455,18 @@ namespace krys::gfx::tests
     const Pixel opaqueBlue {0, 0, 255, 255};
     const Pixel halfBlue {0, 0, 128, 128};
     const Expected cases[] = {
-      {CompositeOperator2D::SourceOver, {128, 0, 128, 255}, source},
-      {CompositeOperator2D::Clear, none, none},
-      {CompositeOperator2D::Copy, source, source},
-      {CompositeOperator2D::SourceIn, source, none},
-      {CompositeOperator2D::SourceOut, none, source},
-      {CompositeOperator2D::SourceAtop, {128, 0, 128, 255}, none},
-      {CompositeOperator2D::DestinationOver, opaqueBlue, source},
-      {CompositeOperator2D::DestinationIn, halfBlue, none},
-      {CompositeOperator2D::DestinationOut, halfBlue, none},
-      {CompositeOperator2D::DestinationAtop, halfBlue, source},
-      {CompositeOperator2D::Xor, halfBlue, source},
-      {CompositeOperator2D::PlusLighter, {128, 0, 255, 255}, source},
+      {CompositeOperator::SourceOver, {128, 0, 128, 255}, source},
+      {CompositeOperator::Clear, none, none},
+      {CompositeOperator::Copy, source, source},
+      {CompositeOperator::SourceIn, source, none},
+      {CompositeOperator::SourceOut, none, source},
+      {CompositeOperator::SourceAtop, {128, 0, 128, 255}, none},
+      {CompositeOperator::DestinationOver, opaqueBlue, source},
+      {CompositeOperator::DestinationIn, halfBlue, none},
+      {CompositeOperator::DestinationOut, halfBlue, none},
+      {CompositeOperator::DestinationAtop, halfBlue, source},
+      {CompositeOperator::Xor, halfBlue, source},
+      {CompositeOperator::PlusLighter, {128, 0, 255, 255}, source},
     };
     for (const auto &expected : cases)
     {
@@ -1504,10 +1504,10 @@ namespace krys::gfx::tests
           {
             renderer.ClipRect({0.f, 0.f, 3.f, 1.f});
           }
-          renderer.SetCompositeOperator(CompositeOperator2D::DestinationIn);
+          renderer.SetCompositeOperator(CompositeOperator::DestinationIn);
           renderer.BeginLayer(1.f);
           // Inside the layer, draws are source over again.
-          CHECK(renderer.GetCompositeOperator() == CompositeOperator2D::SourceOver);
+          CHECK(renderer.GetCompositeOperator() == CompositeOperator::SourceOver);
           renderer.FillRect({1.f, 0.f, 1.f, 1.f}, red);
           renderer.EndLayer();
         });
@@ -1533,7 +1533,7 @@ namespace krys::gfx::tests
     Draw(
       [&](Renderer2D &renderer)
       {
-        renderer.BeginLayer(1.f, BlendMode::Normal, LayerFilter2D::LuminanceToAlpha());
+        renderer.BeginLayer(1.f, BlendMode::Normal, LayerFilter::LuminanceToAlpha());
         renderer.FillRect({0.f, 0.f, 1.f, 1.f}, SRGBA<uint8> {255, 255, 255, 128});
         renderer.FillRect({1.f, 0.f, 1.f, 1.f}, SRGBA<uint8> {0, 255, 0});
         renderer.EndLayer();
@@ -1553,7 +1553,7 @@ namespace krys::gfx::tests
       [&](Renderer2D &renderer)
       {
         renderer.BeginLayer(1.f, BlendMode::Normal,
-                            LayerFilter2D::LuminanceToAlpha(FilterColourSpace::LinearSRGB));
+                            LayerFilter::LuminanceToAlpha(FilterColourSpace::LinearSRGB));
         renderer.FillRect({0.f, 0.f, 1.f, 1.f}, SRGBA<uint8> {128, 128, 128});
         renderer.FillRect({1.f, 0.f, 1.f, 1.f}, SRGBA<uint8> {128, 128, 128, 128});
         renderer.EndLayer();
@@ -1574,26 +1574,55 @@ namespace krys::gfx::tests
 
     // A solid red layer, clipped to the middle and blurred: with transparent edges the blur fades towards the
     // clip's edges, and with duplicated ones it stays solid up to them. Nothing shows outside the clip.
-    auto draw = [&](EdgeMode2D edgeMode)
+    auto draw = [&](FilterEdgeMode edgeMode)
     {
       Draw(
         [&](Renderer2D &renderer)
         {
           renderer.ClipRect({4.f, 4.f, 8.f, 8.f});
-          renderer.BeginLayer(1.f, BlendMode::Normal, LayerFilter2D::Blur(4.f, edgeMode));
+          renderer.BeginLayer(1.f, BlendMode::Normal, LayerFilter::Blur(4.f, edgeMode));
           renderer.FillRect({0.f, 0.f, 16.f, 16.f}, red);
           renderer.EndLayer();
         });
       return Read();
     };
 
-    auto faded = draw(EdgeMode2D::None);
+    auto faded = draw(FilterEdgeMode::None);
     CHECK(At(faded, 4u, 4u)[3] < 200u);
-    auto solid = draw(EdgeMode2D::Duplicate);
+    auto solid = draw(FilterEdgeMode::Duplicate);
     CHECK(Near(At(solid, 4u, 4u), {255, 0, 0, 255}));
     CHECK(Near(At(solid, 11u, 7u), {255, 0, 0, 255}));
     CHECK(At(solid, 3u, 4u) == Clear);
     CHECK(At(solid, 12u, 12u) == Clear);
+  }
+
+  TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: blurs a layer with wrapped edges", "[Gfx][Render2D][GPU]")
+  {
+    UseTarget(16u, 16u);
+
+    // Red in the clip's left half and blue in its right, blurred: wrapped, the left edge reads the blue of
+    // the right one and stays opaque; duplicated, it reads only the red past it.
+    auto draw = [&](FilterEdgeMode edgeMode)
+    {
+      Draw(
+        [&](Renderer2D &renderer)
+        {
+          renderer.ClipRect({4.f, 4.f, 8.f, 8.f});
+          renderer.BeginLayer(1.f, BlendMode::Normal, LayerFilter::Blur(4.f, edgeMode));
+          renderer.FillRect({0.f, 0.f, 8.f, 16.f}, SRGBA<uint8> {255, 0, 0});
+          renderer.FillRect({8.f, 0.f, 8.f, 16.f}, SRGBA<uint8> {0, 0, 255});
+          renderer.EndLayer();
+        });
+      return Read();
+    };
+
+    auto wrapped = draw(FilterEdgeMode::Wrap);
+    CHECK(At(wrapped, 4u, 8u)[2] > 40u);
+    CHECK(At(wrapped, 11u, 8u)[0] > 40u);
+    CHECK(At(wrapped, 4u, 8u)[3] > 250u);
+    CHECK(At(wrapped, 3u, 8u) == Clear);
+    auto duplicated = draw(FilterEdgeMode::Duplicate);
+    CHECK(At(wrapped, 4u, 8u)[2] > At(duplicated, 4u, 8u)[2] + 30u);
   }
 
   TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: draws the same through an opaque layer",

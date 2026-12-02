@@ -673,7 +673,7 @@ void main()
 )";
 
     // Blurs a layer's texture along one axis: a Gaussian over the texels of the region, premultiplied. Texels
-    // outside the region are transparent, or the nearest edge texel.
+    // outside the region read as the edge mode says.
     constexpr const char8_t *BlurVertexSource = u8R"(#version 450
 layout(binding = 0, std140) uniform Blur
 {
@@ -682,7 +682,7 @@ layout(binding = 0, std140) uniform Blur
   vec2 u_Direction;   // 1, 0 across; 0, 1 down
   float u_Sigma;      // the standard deviation, in texels
   int u_Reach;        // how many texels either side are read
-  int u_Duplicate;    // 1 when texels outside the region read the nearest edge texel
+  int u_EdgeMode;     // what texels outside the region read: 0 transparent, 1 the nearest edge texel, 2 the region repeated
 };
 
 layout(location = 0) out vec2 v_Texel;
@@ -705,7 +705,7 @@ layout(binding = 0, std140) uniform Blur
   vec2 u_Direction;
   float u_Sigma;
   int u_Reach;
-  int u_Duplicate;
+  int u_EdgeMode;
 };
 
 layout(binding = 0) uniform sampler2D u_Source;
@@ -727,9 +727,15 @@ void main()
     float weight = exp(float(i * i) * k);
     total += weight;
     ivec2 at = texel + step * i;
-    if (u_Duplicate != 0)
+    if (u_EdgeMode == 1)
     {
       at = clamp(at, low, high - 1);
+    }
+    else if (u_EdgeMode == 2)
+    {
+      ivec2 d = at - low;
+      d -= ivec2(u_Region.zw) * ivec2(floor(vec2(d) / u_Region.zw));
+      at = low + d;
     }
     if (all(greaterThanEqual(at, low)) && all(lessThan(at, high)))
     {
@@ -970,7 +976,7 @@ void main()
                   });
   }
 
-  void Renderer2D::SetDropShadow(const DropShadow2D &shadow) noexcept
+  void Renderer2D::SetDropShadow(const DropShadow &shadow) noexcept
   {
     _state.DropShadow = shadow;
   }
@@ -980,7 +986,7 @@ void main()
     _state.DropShadow = {};
   }
 
-  const Maybe<DropShadow2D> &Renderer2D::GetDropShadow() const noexcept
+  const Maybe<DropShadow> &Renderer2D::GetDropShadow() const noexcept
   {
     return _state.DropShadow;
   }
@@ -1006,12 +1012,12 @@ void main()
     return _state.Blend;
   }
 
-  void Renderer2D::SetCompositeOperator(CompositeOperator2D op) noexcept
+  void Renderer2D::SetCompositeOperator(CompositeOperator op) noexcept
   {
     _state.Operator = op;
   }
 
-  CompositeOperator2D Renderer2D::GetCompositeOperator() const noexcept
+  CompositeOperator Renderer2D::GetCompositeOperator() const noexcept
   {
     return _state.Operator;
   }
@@ -1035,10 +1041,10 @@ void main()
                        .SaveDepth = _savedStates.size()});
     _currentLayer = static_cast<uint32>(_layers.size() - 1u);
     _state.Blend = BlendMode::Normal;
-    _state.Operator = CompositeOperator2D::SourceOver;
+    _state.Operator = CompositeOperator::SourceOver;
   }
 
-  void Renderer2D::BeginLayer(float opacity, BlendMode blend, const LayerFilter2D &filter) noexcept
+  void Renderer2D::BeginLayer(float opacity, BlendMode blend, const LayerFilter &filter) noexcept
   {
     BeginLayer(opacity, blend);
     _layers[_currentLayer].Filter = filter;
@@ -1066,7 +1072,7 @@ void main()
       return;
     }
     auto &layer = _layers[index];
-    if (layer.Filter && layer.Filter->Type == LayerFilter2D::Kind::DropShadow)
+    if (layer.Filter && layer.Filter->Type == LayerFilter::Kind::DropShadow)
     {
       // The shadow is composited beneath the layer, from its own texture.
       layer.ShadowBatch = static_cast<uint32>(_batches.size());
@@ -2148,26 +2154,26 @@ void main()
     return mode != BlendMode::Normal && mode != BlendMode::PlusLighter && mode != BlendMode::PlusDarker;
   }
 
-  CompositeOperator2D Renderer2D::PipelineOperator(const Batch &batch) noexcept
+  CompositeOperator Renderer2D::PipelineOperator(const Batch &batch) noexcept
   {
     if (batch.Blend == BlendMode::PlusLighter)
     {
-      return CompositeOperator2D::PlusLighter;
+      return CompositeOperator::PlusLighter;
     }
-    return batch.Blend == BlendMode::Normal ? batch.Operator : CompositeOperator2D::SourceOver;
+    return batch.Blend == BlendMode::Normal ? batch.Operator : CompositeOperator::SourceOver;
   }
 
-  bool Renderer2D::ClearsUncovered(CompositeOperator2D op) noexcept
+  bool Renderer2D::ClearsUncovered(CompositeOperator op) noexcept
   {
     switch (op)
     {
-      case CompositeOperator2D::Clear:
-      case CompositeOperator2D::Copy:
-      case CompositeOperator2D::SourceIn:
-      case CompositeOperator2D::SourceOut:
-      case CompositeOperator2D::DestinationIn:
-      case CompositeOperator2D::DestinationAtop: return true;
-      default:                                   return false;
+      case CompositeOperator::Clear:
+      case CompositeOperator::Copy:
+      case CompositeOperator::SourceIn:
+      case CompositeOperator::SourceOut:
+      case CompositeOperator::DestinationIn:
+      case CompositeOperator::DestinationAtop: return true;
+      default:                                 return false;
     }
   }
 
@@ -2265,7 +2271,7 @@ void main()
     if (!_rects.empty() && _target.Width > 0u && _target.Height > 0u)
     {
       // Source over is always made: each pass binds it first.
-      usesOperator[static_cast<size_t>(CompositeOperator2D::SourceOver)] = true;
+      usesOperator[static_cast<size_t>(CompositeOperator::SourceOver)] = true;
       Maybe<string> failure;
       for (size_t op = 0u; op < CompositeOperatorCount; ++op)
       {
@@ -2273,7 +2279,7 @@ void main()
         {
           continue;
         }
-        if (auto created = GetPipeline(_target.Format, static_cast<CompositeOperator2D>(op)))
+        if (auto created = GetPipeline(_target.Format, static_cast<CompositeOperator>(op)))
         {
           resources.Pipelines[op] = *created;
         }
@@ -2290,10 +2296,10 @@ void main()
       }
       else if (resources.Instances.IsValid())
       {
-        resources.Pipeline = resources.Pipelines[static_cast<size_t>(CompositeOperator2D::SourceOver)];
+        resources.Pipeline = resources.Pipelines[static_cast<size_t>(CompositeOperator::SourceOver)];
         if (std::ranges::any_of(
               _layers, [](const Layer &layer)
-              { return layer.Filter && layer.Filter->Type != LayerFilter2D::Kind::ColourMatrix; }))
+              { return layer.Filter && layer.Filter->Type != LayerFilter::Kind::ColourMatrix; }))
         {
           if (auto blur = GetBlurPipeline(_target.Format))
           {
@@ -2329,9 +2335,9 @@ void main()
 
       // A blur is two passes, across into a scratch texture and down: back into the layer's texture, or a
       // shadow's into its own.
-      if (layer.Filter && layer.Filter->Type != LayerFilter2D::Kind::ColourMatrix)
+      if (layer.Filter && layer.Filter->Type != LayerFilter::Kind::ColourMatrix)
       {
-        const bool shadow = layer.Filter->Type == LayerFilter2D::Kind::DropShadow;
+        const bool shadow = layer.Filter->Type == LayerFilter::Kind::DropShadow;
         const float sigma = (shadow ? layer.Filter->Shadow.BlurRadius : layer.Filter->BlurRadius) / 2.f;
         const auto destination = shadow ? layer.ShadowTexture : layer.Texture;
         const RectI region {0, 0, layer.Bounds.Width(), layer.Bounds.Height()};
@@ -2357,7 +2363,7 @@ void main()
         {
           continue;
         }
-        const auto edgeMode = shadow ? EdgeMode2D::None : layer.Filter->BlurEdgeMode;
+        const auto edgeMode = shadow ? FilterEdgeMode::None : layer.Filter->BlurEdgeMode;
         RecordBlur(commands, resources, layer.Texture, scratch, region, {1.f, 0.f}, sigma, edgeMode);
         RecordBlur(commands, resources, scratch, destination, region, {0.f, 1.f}, sigma, edgeMode);
       }
@@ -2432,16 +2438,16 @@ void main()
     auto &layer = _layers[index];
     // A blur or a shadow reaches past what's drawn, within the clip the layer began with.
     float sigma = 0.f;
-    if (layer.Filter && layer.Filter->Type == LayerFilter2D::Kind::Blur)
+    if (layer.Filter && layer.Filter->Type == LayerFilter::Kind::Blur)
     {
       sigma = layer.Filter->BlurRadius / 2.f;
     }
-    else if (layer.Filter && layer.Filter->Type == LayerFilter2D::Kind::DropShadow)
+    else if (layer.Filter && layer.Filter->Type == LayerFilter::Kind::DropShadow)
     {
       sigma = layer.Filter->Shadow.BlurRadius / 2.f;
     }
     auto reachable = layer.Clip;
-    if (layer.Filter && layer.Filter->Type == LayerFilter2D::Kind::DropShadow && !layer.Clip.IsEmpty())
+    if (layer.Filter && layer.Filter->Type == LayerFilter::Kind::DropShadow && !layer.Clip.IsEmpty())
     {
       // A shadow is cast from what's drawn just outside the clip too, where it lands inside the clip once
       // moved: its source reaches the clip moved back by the shadow's offset.
@@ -2492,7 +2498,7 @@ void main()
     {
       batch.Backdrop = Intersection(bounds, batch.Scissor);
     }
-    if (layer.Filter && layer.Filter->Type == LayerFilter2D::Kind::ColourMatrix)
+    if (layer.Filter && layer.Filter->Type == LayerFilter::Kind::ColourMatrix)
     {
       // feColorMatrix's rows, as the shader's column-major matrix and offset.
       const auto &m = layer.Filter->Matrix;
@@ -2519,7 +2525,7 @@ void main()
     }
 
     auto composited = bounds;
-    if (layer.Filter && layer.Filter->Type == LayerFilter2D::Kind::DropShadow)
+    if (layer.Filter && layer.Filter->Type == LayerFilter::Kind::DropShadow)
     {
       // The shadow is the layer's alpha, blurred, in the shadow's colour, moved by its offset.
       layer.ShadowTexture = AcquireLayerTexture(bounds.Width(), bounds.Height());
@@ -2839,7 +2845,7 @@ void main()
     commands.EndRenderPass();
   }
 
-  Expected<PipelineHandle> Renderer2D::GetPipeline(TextureFormat format, CompositeOperator2D op) noexcept
+  Expected<PipelineHandle> Renderer2D::GetPipeline(TextureFormat format, CompositeOperator op) noexcept
   {
     for (const auto &entry : _pipelines)
     {
@@ -2851,28 +2857,26 @@ void main()
 
     // The Porter-Duff operators on premultiplied colours: the source's and the destination's factors, the
     // same for colour and alpha. Plus lighter is the sum of the premultiplied colours, clamped.
-    auto factors = [](CompositeOperator2D op) -> Pair<BlendFactor, BlendFactor>
+    auto factors = [](CompositeOperator op) -> Pair<BlendFactor, BlendFactor>
     {
       switch (op)
       {
-        case CompositeOperator2D::Clear:    return {BlendFactor::Zero, BlendFactor::Zero};
-        case CompositeOperator2D::Copy:     return {BlendFactor::One, BlendFactor::Zero};
-        case CompositeOperator2D::SourceIn: return {BlendFactor::DestinationAlpha, BlendFactor::Zero};
-        case CompositeOperator2D::SourceOut:
-          return {BlendFactor::OneMinusDestinationAlpha, BlendFactor::Zero};
-        case CompositeOperator2D::SourceAtop:
+        case CompositeOperator::Clear:     return {BlendFactor::Zero, BlendFactor::Zero};
+        case CompositeOperator::Copy:      return {BlendFactor::One, BlendFactor::Zero};
+        case CompositeOperator::SourceIn:  return {BlendFactor::DestinationAlpha, BlendFactor::Zero};
+        case CompositeOperator::SourceOut: return {BlendFactor::OneMinusDestinationAlpha, BlendFactor::Zero};
+        case CompositeOperator::SourceAtop:
           return {BlendFactor::DestinationAlpha, BlendFactor::OneMinusSourceAlpha};
-        case CompositeOperator2D::DestinationOver:
+        case CompositeOperator::DestinationOver:
           return {BlendFactor::OneMinusDestinationAlpha, BlendFactor::One};
-        case CompositeOperator2D::DestinationIn: return {BlendFactor::Zero, BlendFactor::SourceAlpha};
-        case CompositeOperator2D::DestinationOut:
-          return {BlendFactor::Zero, BlendFactor::OneMinusSourceAlpha};
-        case CompositeOperator2D::DestinationAtop:
+        case CompositeOperator::DestinationIn:  return {BlendFactor::Zero, BlendFactor::SourceAlpha};
+        case CompositeOperator::DestinationOut: return {BlendFactor::Zero, BlendFactor::OneMinusSourceAlpha};
+        case CompositeOperator::DestinationAtop:
           return {BlendFactor::OneMinusDestinationAlpha, BlendFactor::SourceAlpha};
-        case CompositeOperator2D::Xor:
+        case CompositeOperator::Xor:
           return {BlendFactor::OneMinusDestinationAlpha, BlendFactor::OneMinusSourceAlpha};
-        case CompositeOperator2D::PlusLighter: return {BlendFactor::One, BlendFactor::One};
-        default:                               return {BlendFactor::One, BlendFactor::OneMinusSourceAlpha};
+        case CompositeOperator::PlusLighter: return {BlendFactor::One, BlendFactor::One};
+        default:                             return {BlendFactor::One, BlendFactor::OneMinusSourceAlpha};
       }
     };
     const auto [source, destination] = factors(op);
@@ -2944,7 +2948,7 @@ void main()
 
   void Renderer2D::RecordBlur(CommandBuffer &commands, const FrameResources &resources, TextureHandle source,
                               TextureHandle destination, const RectI &region, Array<float, 2> direction,
-                              float sigma, EdgeMode2D edgeMode) noexcept
+                              float sigma, FilterEdgeMode edgeMode) noexcept
   {
     const auto desc = _device->GetTextureDesc(destination);
     if (!resources.BlurPipeline.IsValid() || !desc || region.IsEmpty())
@@ -2963,7 +2967,7 @@ void main()
       .Direction = direction,
       .Sigma = sigma,
       .Reach = BlurReach(sigma),
-      .Duplicate = edgeMode == EdgeMode2D::Duplicate ? 1 : 0,
+      .EdgeMode = static_cast<int32>(edgeMode),
       .Padding = 0.f};
     std::memcpy(block.Data.data(), &uniforms, sizeof(uniforms));
 

@@ -25,7 +25,10 @@
 #include "Krystal.Gfx/Sampler.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Paint/BlendMode.hpp"
+#include "Krystal.Paint/CompositeOperator.hpp"
+#include "Krystal.Paint/DropShadow.hpp"
 #include "Krystal.Paint/FilterGraph.hpp"
+#include "Krystal.Paint/LayerFilter.hpp"
 #include "Krystal.Paint/Path2D.hpp"
 #include "Krystal.Paint/RoundedRect2D.hpp"
 #include "Krystal.Paint/StrokeStyle2D.hpp"
@@ -54,104 +57,6 @@ namespace krys::gfx
     AlphaPremultiplication Alpha {AlphaPremultiplication::Premultiplied};
     /// @brief Multiplies the image's alpha, from 0 to 1.
     float Opacity {1.f};
-  };
-
-  /// @brief A shadow cast by fills and strokes: a blurred, offset copy of each shape in one colour, drawn
-  /// beneath it.
-  struct DropShadow2D
-  {
-    /// @brief In the current coordinates, or in target pixels when shadows ignore transforms.
-    Vec2f Offset;
-    /// @brief Twice the standard deviation of the Gaussian blur, as CSS's shadow blur radius is; 0 for a
-    /// sharp shadow.
-    float BlurRadius {0.f};
-    /// @brief sRGB with straight alpha; multiplied by the alpha of a solid paint.
-    SRGBA<uint8> Colour {};
-  };
-
-  /// @brief How a draw or a layer combines with what's beneath it: the Porter-Duff operators on premultiplied
-  /// colours, the source being what's drawn and the destination what's beneath.
-  enum class CompositeOperator2D : uint8
-  {
-    SourceOver,
-    Clear,
-    Copy,
-    SourceIn,
-    SourceOut,
-    SourceAtop,
-    DestinationOver,
-    DestinationIn,
-    DestinationOut,
-    DestinationAtop,
-    Xor,
-    PlusLighter,
-  };
-
-  /// @brief What a layer's blur reads past the edges of what the layer holds.
-  enum class EdgeMode2D : uint8
-  {
-    /// @brief Transparent black, as SVG's `edgeMode="none"`: the blur fades out at the edges.
-    None,
-    /// @brief The nearest edge pixel, as SVG's `edgeMode="duplicate"`: the blur stays solid to the edges.
-    Duplicate,
-  };
-
-  /// @brief What a layer does to what's drawn in it when it's composited: a colour matrix, a Gaussian blur,
-  /// or a shadow cast beneath it.
-  struct LayerFilter2D
-  {
-    enum class Kind : uint8
-    {
-      ColourMatrix,
-      Blur,
-      DropShadow,
-    };
-
-    Kind Type {Kind::ColourMatrix};
-    /// @brief For `ColourMatrix`: four rows of five, applied to straight-alpha colours from 0 to 1 as SVG's
-    /// `feColorMatrix` is: each row's last value is added. The result is clamped. With
-    /// `MatrixOnPremultiplied`, it's applied to the premultiplied colours and gives premultiplied colours.
-    Array<float, 20> Matrix {1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f,
-                             0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f};
-    /// @brief For `Blur`: twice the standard deviation, as CSS's blur radius is, in target pixels.
-    bool MatrixOnPremultiplied {false};
-    /// @brief For `ColourMatrix`: the colour space the matrix applies in. In linear sRGB, the colours are
-    /// converted to linear light first, and the matrix's result is kept as it is.
-    FilterColourSpace MatrixColourSpace {FilterColourSpace::SRGB};
-    float BlurRadius {0.f};
-    /// @brief For `Blur`: what it reads past the edges of the layer, which are its clip when it has one.
-    EdgeMode2D BlurEdgeMode {EdgeMode2D::None};
-    /// @brief For `DropShadow`: the shadow of what's drawn, its offset and blur in target pixels.
-    DropShadow2D Shadow {};
-
-    KRYS_NODISCARD static LayerFilter2D ColourMatrix(const Array<float, 20> &matrix) noexcept
-    {
-      return {.Type = Kind::ColourMatrix, .Matrix = matrix};
-    }
-
-    /// @brief A luminance mask: alpha is the luminance of the premultiplied colour (so the luminance times
-    /// the alpha), and the colour is black, as Skia's luma colour filter. The luminance is of the colour in
-    /// @p colourSpace: linear sRGB for SVG's `color-interpolation: linearRGB`.
-    KRYS_NODISCARD static LayerFilter2D
-      LuminanceToAlpha(FilterColourSpace colourSpace = FilterColourSpace::SRGB) noexcept
-    {
-      return {.Type = Kind::ColourMatrix,
-              .Matrix = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f,     0.f,     0.f,     0.f, 0.f,
-                         0.f, 0.f, 0.f, 0.f, 0.f, 0.2125f, 0.7154f, 0.0721f, 0.f, 0.f},
-              .MatrixOnPremultiplied = true,
-              .MatrixColourSpace = colourSpace};
-    }
-
-    KRYS_NODISCARD static LayerFilter2D Blur(float blurRadius,
-                                             EdgeMode2D edgeMode = EdgeMode2D::None) noexcept
-    {
-      return {.Type = Kind::Blur, .BlurRadius = blurRadius, .BlurEdgeMode = edgeMode};
-    }
-
-    KRYS_NODISCARD static LayerFilter2D DropShadow(const DropShadow2D &shadow) noexcept
-    {
-      return {.Type = Kind::DropShadow, .Shadow = shadow};
-    }
   };
 
   struct Renderer2DDesc
@@ -301,8 +206,8 @@ namespace krys::gfx
       /// @brief The shape clips in effect, an index into the frame's chains, or `NoChain`.
       uint32 Chain {NoChain};
       BlendMode Blend {BlendMode::Normal};
-      CompositeOperator2D Operator {CompositeOperator2D::SourceOver};
-      Maybe<DropShadow2D> DropShadow;
+      CompositeOperator Operator {CompositeOperator::SourceOver};
+      Maybe<krys::DropShadow> DropShadow;
       /// @brief Whether shadows' offsets and blurs are in target pixels rather than the current coordinates.
       bool ShadowsIgnoreTransforms {false};
     };
@@ -484,7 +389,7 @@ namespace krys::gfx
       /// @brief The layer this batch composites, whose texture is only known at `End`; or `NoLayer`.
       uint32 Composite {NoLayer};
       BlendMode Blend {BlendMode::Normal};
-      CompositeOperator2D Operator {CompositeOperator2D::SourceOver};
+      CompositeOperator Operator {CompositeOperator::SourceOver};
       /// @brief For a blend mode that reads what's beneath: the target pixels its instances reach, copied
       /// before it's drawn.
       RectI Backdrop {};
@@ -504,7 +409,7 @@ namespace krys::gfx
       uint32 Parent {NoLayer};
       float Opacity {1.f};
       BlendMode Blend {BlendMode::Normal};
-      CompositeOperator2D Operator {CompositeOperator2D::SourceOver};
+      CompositeOperator Operator {CompositeOperator::SourceOver};
       /// @brief The clip when it began: nothing in it shows outside.
       RectI Clip {};
       /// @brief The target pixels its draws reach; at `End`, within the clip, its texture's extent.
@@ -517,7 +422,7 @@ namespace krys::gfx
       bool HasComposite {false};
       TextureHandle Texture {};
       /// @brief What it does to its contents as it's composited.
-      Maybe<LayerFilter2D> Filter;
+      Maybe<LayerFilter> Filter;
       /// @brief A drop shadow's composite, before the layer's in the parent, and its blurred texture.
       uint32 ShadowInstance {0u};
       uint32 ShadowBatch {0u};
@@ -567,8 +472,8 @@ namespace krys::gfx
       Array<float, 2> Direction;
       float Sigma;
       int32 Reach;
-      /// @brief 1 when texels outside the region read the nearest edge texel (`EdgeMode2D::Duplicate`).
-      int32 Duplicate;
+      /// @brief The `FilterEdgeMode`.
+      int32 EdgeMode;
       float Padding;
     };
 
@@ -585,14 +490,13 @@ namespace krys::gfx
     };
 
     /// @brief What every pass of a frame draws with.
-    constexpr static size_t CompositeOperatorCount =
-      static_cast<size_t>(CompositeOperator2D::PlusLighter) + 1u;
+    constexpr static size_t CompositeOperatorCount = static_cast<size_t>(CompositeOperator::PlusLighter) + 1u;
 
     struct FrameResources
     {
       /// @brief Source over, which each pass binds first.
       PipelineHandle Pipeline {};
-      /// @brief The pipeline of each operator the frame's batches draw with, by `CompositeOperator2D`.
+      /// @brief The pipeline of each operator the frame's batches draw with, by `CompositeOperator`.
       Array<PipelineHandle, CompositeOperatorCount> Pipelines {};
       TransientAllocation Instances {};
       /// @brief Where blend modes copy what's beneath them, laid out as the pass they're in.
@@ -605,7 +509,7 @@ namespace krys::gfx
     {
       TextureFormat Format {TextureFormat::Undefined};
       /// @brief How it blends what it draws with what's beneath.
-      CompositeOperator2D Operator {CompositeOperator2D::SourceOver};
+      CompositeOperator Operator {CompositeOperator::SourceOver};
       PipelineHandle Pipeline {};
     };
 
@@ -788,11 +692,11 @@ namespace krys::gfx
     /// @brief Sets the shadow later fills and strokes cast; images cast none. A shadow with no offset and no
     /// blur casts nothing.
     /// @note A gradient's shadow is its shape's, as if the gradient were opaque.
-    void SetDropShadow(const DropShadow2D &shadow) noexcept;
+    void SetDropShadow(const DropShadow &shadow) noexcept;
 
     void ClearDropShadow() noexcept;
 
-    KRYS_NODISCARD const Maybe<DropShadow2D> &GetDropShadow() const noexcept;
+    KRYS_NODISCARD const Maybe<DropShadow> &GetDropShadow() const noexcept;
 
     /// @brief Whether shadows' offsets and blurs are in target pixels (as canvas has them) rather than the
     /// current coordinates.
@@ -811,9 +715,9 @@ namespace krys::gfx
     /// composited with an operator covers its whole clip, so an operator that clears where the source is
     /// transparent (`Copy`, `SourceIn`, `SourceOut`, `DestinationIn`, `DestinationAtop`, `Clear`) clears all
     /// of the clip the layer doesn't draw. With a blend mode other than `Normal`, draws blend over.
-    void SetCompositeOperator(CompositeOperator2D op) noexcept;
+    void SetCompositeOperator(CompositeOperator op) noexcept;
 
-    KRYS_NODISCARD CompositeOperator2D GetCompositeOperator() const noexcept;
+    KRYS_NODISCARD CompositeOperator GetCompositeOperator() const noexcept;
 
     /// @brief Saves the drawing state and starts drawing into a layer, composited by `EndLayer` at
     /// `opacity` (from 0 to 1) with the current blend mode and operator. Inside the layer, the blend mode is
@@ -826,7 +730,7 @@ namespace krys::gfx
     /// @brief Starts a layer as `BeginLayer(opacity, blend)` does, whose contents go through `filter` as it's
     /// composited. A blur or a shadow reaches past what's drawn by three standard deviations (and the
     /// shadow's offset), within the clip the layer began with.
-    void BeginLayer(float opacity, BlendMode blend, const LayerFilter2D &filter) noexcept;
+    void BeginLayer(float opacity, BlendMode blend, const LayerFilter &filter) noexcept;
 
     /// @brief Composites the current layer into what's beneath it and restores the drawing state saved by
     /// `BeginLayer`.
@@ -840,14 +744,13 @@ namespace krys::gfx
   private:
     KRYS_NODISCARD Expected<void> Initialise() noexcept;
 
-    KRYS_NODISCARD Expected<PipelineHandle> GetPipeline(TextureFormat format,
-                                                        CompositeOperator2D op) noexcept;
+    KRYS_NODISCARD Expected<PipelineHandle> GetPipeline(TextureFormat format, CompositeOperator op) noexcept;
 
     /// @brief The operator a batch's pipeline blends with: its blend mode's when that isn't `Normal`.
-    KRYS_NODISCARD static CompositeOperator2D PipelineOperator(const Batch &batch) noexcept;
+    KRYS_NODISCARD static CompositeOperator PipelineOperator(const Batch &batch) noexcept;
 
     /// @brief Whether @p op changes what's beneath where the source is transparent.
-    KRYS_NODISCARD static bool ClearsUncovered(CompositeOperator2D op) noexcept;
+    KRYS_NODISCARD static bool ClearsUncovered(CompositeOperator op) noexcept;
 
     KRYS_NODISCARD Expected<PipelineHandle> GetBlurPipeline(TextureFormat format) noexcept;
 
@@ -855,7 +758,7 @@ namespace krys::gfx
     /// `source` into the same texels of `destination`; nothing outside `region` is read.
     void RecordBlur(CommandBuffer &commands, const FrameResources &resources, TextureHandle source,
                     TextureHandle destination, const RectI &region, Array<float, 2> direction, float sigma,
-                    EdgeMode2D edgeMode) noexcept;
+                    FilterEdgeMode edgeMode) noexcept;
 
     /// @brief Adds a rounded rect in `transform`'s coordinates, its radii constrained.
     void AddRoundedRect(const RoundedRect2D &rect, const ResolvedPaint &paint,

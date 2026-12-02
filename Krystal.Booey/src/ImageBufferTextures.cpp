@@ -78,10 +78,10 @@ namespace krys::boo
     if (backend->IsLuminanceMask())
     {
       renderer->BeginLayer(1.f, BlendMode::Normal,
-                           gfx::LayerFilter2D::LuminanceToAlpha(
-                             backend->LuminanceMaskColorSpace() == web::DestinationColorSpace::LinearSRGB()
-                               ? FilterColourSpace::LinearSRGB
-                               : FilterColourSpace::SRGB));
+                           LayerFilter::LuminanceToAlpha(backend->LuminanceMaskColorSpace()
+                                                             == web::DestinationColorSpace::LinearSRGB()
+                                                           ? FilterColourSpace::LinearSRGB
+                                                           : FilterColourSpace::SRGB));
     }
     {
       GraphicsContextRender2D context(

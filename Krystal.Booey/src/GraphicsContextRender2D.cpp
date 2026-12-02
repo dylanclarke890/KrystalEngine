@@ -47,10 +47,10 @@ namespace krys::boo
     /// @brief The operator Render2D draws @p op with, blending with @p blendMode as Skia does: a blend mode
     /// other than normal blends over. Plus darker and difference aren't Porter-Duff operators: they draw
     /// over.
-    KRYS_NODISCARD gfx::CompositeOperator2D ToCompositeOperator2D(web::CompositeOperator op,
-                                                                  web::BlendMode blendMode) noexcept
+    KRYS_NODISCARD CompositeOperator ToCompositeOperator2D(web::CompositeOperator op,
+                                                           web::BlendMode blendMode) noexcept
     {
-      using Op = gfx::CompositeOperator2D;
+      using Op = CompositeOperator;
       if (blendMode != web::BlendMode::Normal)
       {
         return Op::SourceOver;
@@ -428,7 +428,7 @@ namespace krys::boo
     _renderer.Save();
     _renderer.ClearDropShadow();
     _renderer.SetBlendMode(BlendMode::Normal);
-    _renderer.SetCompositeOperator(gfx::CompositeOperator2D::Clear);
+    _renderer.SetCompositeOperator(CompositeOperator::Clear);
     _renderer.FillRect(rect, SRGBA<uint8> {0, 0, 0, 255});
     _renderer.Restore();
   }
@@ -704,17 +704,16 @@ namespace krys::boo
     const auto ctm = GetCTM();
     const float scale = static_cast<float>((ctm.XScale() + ctm.YScale()) / 2.);
     const auto filter = krys::SwitchOn(
-      *style,
-      [](const web::GraphicsColorMatrix &matrix) { return gfx::LayerFilter2D::ColourMatrix(matrix.Values); },
+      *style, [](const web::GraphicsColorMatrix &matrix) { return LayerFilter::ColourMatrix(matrix.Values); },
       [&](const web::GraphicsGaussianBlur &blur)
       {
         // A layer blurs evenly: an uneven blur uses the larger radius.
-        return gfx::LayerFilter2D::Blur(std::max(blur.Radius.Width(), blur.Radius.Height()) * scale);
+        return LayerFilter::Blur(std::max(blur.Radius.Width(), blur.Radius.Height()) * scale);
       },
       [&](const web::GraphicsDropShadow &shadow)
       {
         const auto offset = ctm.MapSize(shadow.Offset);
-        return gfx::LayerFilter2D::DropShadow(
+        return LayerFilter::DropShadow(
           {.Offset = {offset.Width(), offset.Height()},
            .BlurRadius = shadow.Radius * scale,
            .Colour = ToColour(shadow.Color.ColorWithAlphaMultipliedBy(shadow.Opacity))});
@@ -1182,7 +1181,7 @@ namespace krys::boo
       _imageClips.pop_back();
       _renderer.SetTransform(clip.Transform);
       _renderer.SetBlendMode(BlendMode::Normal);
-      _renderer.SetCompositeOperator(gfx::CompositeOperator2D::DestinationIn);
+      _renderer.SetCompositeOperator(CompositeOperator::DestinationIn);
       _renderer.ClearDropShadow();
       _renderer.DrawImage(clip.Texture, clip.Destination, {.Filter = ImageFilter()});
       _renderer.EndLayer();

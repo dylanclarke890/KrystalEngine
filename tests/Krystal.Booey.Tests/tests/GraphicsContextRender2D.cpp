@@ -309,7 +309,7 @@ namespace krys::boo::tests
           renderer.Save();
           renderer.Translate(5, 5);
           renderer.ClipRect({0, 0, 20, 30});
-          renderer.SetCompositeOperator(gfx::CompositeOperator2D::Clear);
+          renderer.SetCompositeOperator(CompositeOperator::Clear);
           renderer.FillRect({10, 10, 40, 10}, SRGBA<uint8> {0, 0, 0, 255});
           renderer.Restore();
           renderer.FillRect({60, 0, 20, 20}, SRGBA<uint8> {255, 0, 0, 255});
@@ -368,9 +368,9 @@ namespace krys::boo::tests
         [](gfx::Renderer2D &renderer)
         {
           renderer.FillRect({0, 0, 60, 40}, SRGBA<uint8> {255, 255, 0, 255});
-          renderer.SetCompositeOperator(gfx::CompositeOperator2D::DestinationOut);
+          renderer.SetCompositeOperator(CompositeOperator::DestinationOut);
           renderer.FillRect({10, 10, 10, 10}, SRGBA<uint8> {0, 0, 255, 255});
-          renderer.SetCompositeOperator(gfx::CompositeOperator2D::DestinationIn);
+          renderer.SetCompositeOperator(CompositeOperator::DestinationIn);
           renderer.BeginLayer(1.f);
           renderer.FillRect({5, 5, 40, 20}, SRGBA<uint8> {0, 0, 0, 255});
           renderer.EndLayer();

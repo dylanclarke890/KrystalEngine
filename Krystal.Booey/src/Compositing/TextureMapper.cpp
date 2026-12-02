@@ -31,9 +31,8 @@ namespace krys::boo
 
     /// @brief The layer filter `operation` is, if Render2D can apply it, at @p scale target pixels a layer
     /// pixel (its blurs and offsets are in target pixels).
-    KRYS_NODISCARD Maybe<gfx::LayerFilter2D> LayerFilterFor(const web::FilterOperation &operation,
-                                                            gfx::EdgeMode2D blurEdgeMode,
-                                                            float scale) noexcept
+    KRYS_NODISCARD Maybe<LayerFilter> LayerFilterFor(const web::FilterOperation &operation,
+                                                     FilterEdgeMode blurEdgeMode, float scale) noexcept
     {
       using Type = web::FilterOperation::Type;
       switch (operation.GetType())
@@ -47,12 +46,10 @@ namespace krys::boo
             static_cast<float>(Downcast<web::BasicColorMatrixFilterOperation>(operation).Amount());
           switch (operation.GetType())
           {
-            case Type::Grayscale:
-              return gfx::LayerFilter2D::ColourMatrix(RowsOf(GrayscaleColourMatrix(amount)));
-            case Type::Sepia: return gfx::LayerFilter2D::ColourMatrix(RowsOf(SepiaColourMatrix(amount)));
-            case Type::Saturate:
-              return gfx::LayerFilter2D::ColourMatrix(RowsOf(SaturationColourMatrix(amount)));
-            default: return gfx::LayerFilter2D::ColourMatrix(RowsOf(HueRotateColourMatrix(amount)));
+            case Type::Grayscale: return LayerFilter::ColourMatrix(RowsOf(GrayscaleColourMatrix(amount)));
+            case Type::Sepia:     return LayerFilter::ColourMatrix(RowsOf(SepiaColourMatrix(amount)));
+            case Type::Saturate:  return LayerFilter::ColourMatrix(RowsOf(SaturationColourMatrix(amount)));
+            default:              return LayerFilter::ColourMatrix(RowsOf(HueRotateColourMatrix(amount)));
           }
         }
         case Type::Invert:
@@ -64,23 +61,22 @@ namespace krys::boo
             static_cast<float>(Downcast<web::BasicComponentTransferFilterOperation>(operation).Amount());
           switch (operation.GetType())
           {
-            case Type::Invert:  return gfx::LayerFilter2D::ColourMatrix(RowsOf(InvertColourMatrix(amount)));
-            case Type::Opacity: return gfx::LayerFilter2D::ColourMatrix(RowsOf(OpacityColourMatrix(amount)));
-            case Type::Brightness:
-              return gfx::LayerFilter2D::ColourMatrix(RowsOf(BrightnessColourMatrix(amount)));
-            default: return gfx::LayerFilter2D::ColourMatrix(RowsOf(ContrastColourMatrix(amount)));
+            case Type::Invert:     return LayerFilter::ColourMatrix(RowsOf(InvertColourMatrix(amount)));
+            case Type::Opacity:    return LayerFilter::ColourMatrix(RowsOf(OpacityColourMatrix(amount)));
+            case Type::Brightness: return LayerFilter::ColourMatrix(RowsOf(BrightnessColourMatrix(amount)));
+            default:               return LayerFilter::ColourMatrix(RowsOf(ContrastColourMatrix(amount)));
           }
         }
         case Type::Blur:
         {
           // A layer filter's blur radius is twice the standard deviation.
-          return gfx::LayerFilter2D::Blur(
-            Downcast<web::BlurFilterOperation>(operation).StdDeviation() * 2.f * scale, blurEdgeMode);
+          return LayerFilter::Blur(Downcast<web::BlurFilterOperation>(operation).StdDeviation() * 2.f * scale,
+                                   blurEdgeMode);
         }
         case Type::DropShadow:
         {
           const auto &shadow = Downcast<web::DropShadowFilterOperation>(operation);
-          return gfx::LayerFilter2D::DropShadow(
+          return LayerFilter::DropShadow(
             {.Offset = {static_cast<float>(shadow.X()) * scale, static_cast<float>(shadow.Y()) * scale},
              .BlurRadius = static_cast<float>(shadow.StdDeviation()) * 2.f * scale,
              .Colour = ToColour(shadow.GetColor())});
@@ -348,12 +344,12 @@ namespace krys::boo
 
   void TextureMapper::SetMaskMode(bool maskMode) noexcept
   {
-    _renderer->SetCompositeOperator(maskMode ? gfx::CompositeOperator2D::DestinationIn
-                                             : gfx::CompositeOperator2D::SourceOver);
+    _renderer->SetCompositeOperator(maskMode ? CompositeOperator::DestinationIn
+                                             : CompositeOperator::SourceOver);
   }
 
   void TextureMapper::BeginGroup(float opacity, BlendMode blendMode, const web::FilterOperations &filters,
-                                 gfx::EdgeMode2D blurEdgeMode) noexcept
+                                 FilterEdgeMode blurEdgeMode) noexcept
   {
     // The group is composited at its opacity after its filters: its layer is outermost, then a layer per
     // filter, the last outermost.

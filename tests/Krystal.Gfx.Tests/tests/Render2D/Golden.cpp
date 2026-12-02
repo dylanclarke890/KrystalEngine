@@ -161,7 +161,7 @@ namespace krys::gfx::tests
         renderer.FillRect({x + 14.f, y + 14.f, 36.f, 36.f}, Rgb(0xE04848));
         renderer.FillRoundedRect(Box(x + 30.f, y + 30.f, 36.f, 36.f, 18.f), Rgb(0x3C64DC));
       };
-      auto tile = [&](uint32 index, const LayerFilter2D &filter)
+      auto tile = [&](uint32 index, const LayerFilter &filter)
       {
         const float x = static_cast<float>(index % 4u) * 80.f;
         // NOLINTNEXTLINE(bugprone-integer-division): the row.
@@ -171,24 +171,24 @@ namespace krys::gfx::tests
         renderer.EndLayer();
       };
 
-      tile(0u, LayerFilter2D::ColourMatrix(Grayscale(1.f)));
-      tile(1u, LayerFilter2D::ColourMatrix(Sepia(1.f)));
-      tile(2u, LayerFilter2D::ColourMatrix(Saturate(3.f)));
-      tile(3u, LayerFilter2D::ColourMatrix(HueRotate(90.f)));
-      tile(4u, LayerFilter2D::ColourMatrix(Linear(-1.f, 1.f)));
-      tile(5u, LayerFilter2D::ColourMatrix(Linear(1.5f, 0.f)));
-      tile(6u, LayerFilter2D::ColourMatrix(Linear(2.f, -0.5f)));
-      tile(7u, LayerFilter2D::ColourMatrix(Rows({1.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 1.f}, 0.5f)));
+      tile(0u, LayerFilter::ColourMatrix(Grayscale(1.f)));
+      tile(1u, LayerFilter::ColourMatrix(Sepia(1.f)));
+      tile(2u, LayerFilter::ColourMatrix(Saturate(3.f)));
+      tile(3u, LayerFilter::ColourMatrix(HueRotate(90.f)));
+      tile(4u, LayerFilter::ColourMatrix(Linear(-1.f, 1.f)));
+      tile(5u, LayerFilter::ColourMatrix(Linear(1.5f, 0.f)));
+      tile(6u, LayerFilter::ColourMatrix(Linear(2.f, -0.5f)));
+      tile(7u, LayerFilter::ColourMatrix(Rows({1.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 1.f}, 0.5f)));
       // blur(4px): a standard deviation of 4, a blur radius of 8.
-      tile(8u, LayerFilter2D::Blur(8.f));
+      tile(8u, LayerFilter::Blur(8.f));
       // drop-shadow(4px 4px 3px ...): its third length is the standard deviation, a blur radius of 6.
-      tile(9u, LayerFilter2D::DropShadow(
-                 {.Offset = {4.f, 4.f}, .BlurRadius = 6.f, .Colour = Rgb(0x000000, 153)}));
-      tile(10u, LayerFilter2D::ColourMatrix(Linear(1.f - 2.f * 0.6f, 0.6f)));
+      tile(9u,
+           LayerFilter::DropShadow({.Offset = {4.f, 4.f}, .BlurRadius = 6.f, .Colour = Rgb(0x000000, 153)}));
+      tile(10u, LayerFilter::ColourMatrix(Linear(1.f - 2.f * 0.6f, 0.6f)));
 
       // grayscale(1) blur(2px): the blur is applied last, so its layer is outermost.
-      renderer.BeginLayer(1.f, BlendMode::Normal, LayerFilter2D::Blur(4.f));
-      renderer.BeginLayer(1.f, BlendMode::Normal, LayerFilter2D::ColourMatrix(Grayscale(1.f)));
+      renderer.BeginLayer(1.f, BlendMode::Normal, LayerFilter::Blur(4.f));
+      renderer.BeginLayer(1.f, BlendMode::Normal, LayerFilter::ColourMatrix(Grayscale(1.f)));
       content(240.f, 160.f);
       renderer.EndLayer();
       renderer.EndLayer();

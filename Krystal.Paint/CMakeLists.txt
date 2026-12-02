@@ -31,9 +31,12 @@ target_sources(Krystal.Paint
       include
     FILES
       include/Krystal.Paint/BlendMode.hpp
+      include/Krystal.Paint/CompositeOperator.hpp
+      include/Krystal.Paint/DropShadow.hpp
       include/Krystal.Paint/FilterGraph.hpp
       include/Krystal.Paint/Gradient2D.hpp
       include/Krystal.Paint/GradientSpreadMethod.hpp
+      include/Krystal.Paint/LayerFilter.hpp
       include/Krystal.Paint/PaintTextStream.hpp
       include/Krystal.Paint/Path2D.hpp
       include/Krystal.Paint/RoundedRect2D.hpp

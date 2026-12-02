@@ -118,7 +118,7 @@ namespace krys::boo
     void SetMaskMode(bool maskMode) noexcept;
 
     void BeginGroup(float opacity, BlendMode blendMode, const web::FilterOperations &filters,
-                    gfx::EdgeMode2D blurEdgeMode = gfx::EdgeMode2D::None) noexcept;
+                    FilterEdgeMode blurEdgeMode = FilterEdgeMode::None) noexcept;
 
     void EndGroup() noexcept;
 
