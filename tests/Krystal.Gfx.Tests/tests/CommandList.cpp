@@ -1,9 +1,9 @@
-﻿#include "catch2/catch_test_macros.hpp"
-#include "Krystal.Core/Commands/CommandArena.hpp"
-#include "Krystal.Core/Commands/CommandList.hpp"
-#include "Krystal.Core/Commands/CommandListReader.hpp"
+﻿#include "Krystal.Gfx/CommandList.hpp"
+#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Gfx/CommandArena.hpp"
+#include "Krystal.Gfx/CommandListReader.hpp"
 
-namespace krys::tests
+namespace krys::gfx::tests
 {
   struct Command
   {

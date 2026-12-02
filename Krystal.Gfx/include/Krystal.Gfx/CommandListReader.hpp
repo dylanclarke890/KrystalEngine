@@ -1,12 +1,12 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Commands/CommandArena.hpp"
-#include "Krystal.Core/Commands/CommandList.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Utils/ByteUtils.hpp"
+#include "Krystal.Gfx/CommandArena.hpp"
+#include "Krystal.Gfx/CommandList.hpp"
 
-namespace krys
+namespace krys::gfx
 {
   /// @brief Reads commands from a CommandList sequentially.
   class CommandListReader

@@ -32,7 +32,6 @@ target_sources(Krystal.PAL
       include/Krystal.PAL/CursorShapes.hpp
       include/Krystal.PAL/Display.hpp
       include/Krystal.PAL/DragAndDrop.hpp
-      include/Krystal.PAL/Events.hpp
       include/Krystal.PAL/IWindow.hpp
       include/Krystal.PAL/Platform.hpp
       include/Krystal.PAL/Input/Gamepad.hpp
@@ -47,7 +46,7 @@ target_sources(Krystal.PAL
       include/Krystal.PAL/Input/TouchpadPan.hpp
 
 	PRIVATE 
-    src/Events.cpp
+    src/IWindow.cpp
     src/Input/Input.cpp
     src/Input/Keyboard.cpp
     src/Input/Mouse.cpp

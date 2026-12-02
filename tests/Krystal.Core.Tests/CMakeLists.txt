@@ -94,9 +94,6 @@ target_sources(Krystal.Core.Tests
   # Time
 	PRIVATE tests/Time/Timer.cpp
 
-  # Commands
-	PRIVATE tests/Commands/Command.cpp
-	
   # IO
   PRIVATE tests/IO/Backends/NativeFileBackend.cpp
 	PRIVATE tests/IO/Streams/NativeFileStream.cpp

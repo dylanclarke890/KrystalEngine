@@ -3,8 +3,16 @@
 
 namespace krys::pal
 {
-  Input::Input(EventManager *events, UniquePtr<GamepadBackend> gamepads) noexcept
-      : _events(events), _gamepadBackend(krys::move(gamepads))
+  void GamepadListener::OnGamepadConnection(uint32, bool) noexcept
+  {
+  }
+
+  void GamepadListener::OnGamepadButton(uint32, GamepadButton, GamepadButtonState) noexcept
+  {
+  }
+
+  Input::Input(GamepadListener *gamepadListener, UniquePtr<GamepadBackend> gamepads) noexcept
+      : _gamepadListener(gamepadListener), _gamepadBackend(krys::move(gamepads))
   {
     if (_gamepadBackend)
     {
@@ -104,7 +112,10 @@ namespace krys::pal
           auto slot = pad._slot;
           pad = Gamepad();
           pad._slot = slot;
-          _events->Enqueue(CreateUnique<GamepadConnectionEvent>(slot, false));
+          if (_gamepadListener)
+          {
+            _gamepadListener->OnGamepadConnection(slot, false);
+          }
         }
         continue;
       }
@@ -114,7 +125,10 @@ namespace krys::pal
       {
         pad._connected = true;
         pad._name = _gamepadBackend->Name(pad._slot);
-        _events->Enqueue(CreateUnique<GamepadConnectionEvent>(pad._slot, true));
+        if (_gamepadListener)
+        {
+          _gamepadListener->OnGamepadConnection(pad._slot, true);
+        }
       }
       if (connected || reading->PacketNumber != pad._packetNumber)
       {
@@ -132,19 +146,24 @@ namespace krys::pal
         if (down && !wasDown)
         {
           pad._pressed.Add(button);
-          _events->Enqueue(CreateUnique<GamepadButtonEvent>(pad._slot, button, GamepadButtonState::Pressed));
+          if (_gamepadListener)
+          {
+            _gamepadListener->OnGamepadButton(pad._slot, button, GamepadButtonState::Pressed);
+          }
         }
         else if (!down && wasDown)
         {
           pad._released.Add(button);
-          _events->Enqueue(CreateUnique<GamepadButtonEvent>(pad._slot, button, GamepadButtonState::Released));
+          if (_gamepadListener)
+          {
+            _gamepadListener->OnGamepadButton(pad._slot, button, GamepadButtonState::Released);
+          }
         }
       }
     }
   }
 
-  void Input::OnKeyboardEvent(WindowHandle window, Key key, KeyState state, KeyModifiers modifiers,
-                              const KeyText &text) noexcept
+  void Input::TrackKey(Key key, KeyState state) noexcept
   {
     switch (state)
     {
@@ -152,77 +171,40 @@ namespace krys::pal
       case KeyState::Held:     _keyboard._held.emplace(key); break;
       case KeyState::Released: _keyboard._released.emplace(key); break;
     }
-
-    _events->Enqueue(CreateUnique<KeyboardEvent>(window, key, state, modifiers, text));
   }
 
-  void Input::OnTextEvent(WindowHandle window, const utf8_string &text) noexcept
-  {
-    _events->Enqueue(CreateUnique<TextInputEvent>(window, text));
-  }
-
-  void Input::OnCompositionEvent(WindowHandle window, const CompositionInput &input) noexcept
-  {
-    _events->Enqueue(CreateUnique<CompositionInputEvent>(window, input));
-  }
-
-  void Input::OnMouseButtonEvent(WindowHandle window, MouseButton btn, MouseButtonState state,
-                                 KeyModifiers modifiers) noexcept
+  void Input::TrackMouseButton(MouseButton button, MouseButtonState state) noexcept
   {
     switch (state)
     {
-      case MouseButtonState::Pressed:  _mouse._pressed |= btn; break;
-      case MouseButtonState::Released: _mouse._released |= btn; break;
+      case MouseButtonState::Pressed:  _mouse._pressed |= button; break;
+      case MouseButtonState::Released: _mouse._released |= button; break;
     }
-
-    _events->Enqueue(CreateUnique<MouseButtonEvent>(window, btn, state, modifiers));
   }
 
-  void Input::OnMouseMoveEvent(WindowHandle window, float dx, float dy, float clientX, float clientY,
-                               KeyModifiers modifiers) noexcept
+  void Input::TrackMouseMove(float deltaX, float deltaY, float clientX, float clientY) noexcept
   {
-    _mouse._deltaX += dx;
-    _mouse._deltaY += dy;
-    _mouse._clientX = clientX;
-    _mouse._clientY = clientY;
-
-    _events->Enqueue(CreateUnique<MouseMoveEvent>(window, dx, dy, clientX, clientY, modifiers));
+    _mouse._deltaX += deltaX;
+    _mouse._deltaY += deltaY;
+    TrackCursor(clientX, clientY);
   }
 
-  void Input::OnLockedMouseMoveEvent(WindowHandle window, float dx, float dy, float rawDx, float rawDy,
-                                     KeyModifiers modifiers) noexcept
+  void Input::TrackLockedMouseMove(float rawDeltaX, float rawDeltaY) noexcept
   {
-    // The cursor doesn't move while the pointer is locked.
-    _mouse._deltaX += rawDx;
-    _mouse._deltaY += rawDy;
-
-    _events->Enqueue(CreateUnique<LockedMouseMoveEvent>(window, dx, dy, rawDx, rawDy, modifiers));
+    _mouse._deltaX += rawDeltaX;
+    _mouse._deltaY += rawDeltaY;
   }
 
-  void Input::OnMouseScrollEvent(WindowHandle window, float deltaX, float deltaY, float clientX,
-                                 float clientY, KeyModifiers modifiers) noexcept
+  void Input::TrackMouseScroll(float deltaX, float deltaY, float clientX, float clientY) noexcept
   {
     _mouse._scrollDelta += deltaY;
     _mouse._horizontalScrollDelta += deltaX;
+    TrackCursor(clientX, clientY);
+  }
+
+  void Input::TrackCursor(float clientX, float clientY) noexcept
+  {
     _mouse._clientX = clientX;
     _mouse._clientY = clientY;
-    _events->Enqueue(CreateUnique<MouseScrollEvent>(window, deltaX, deltaY, clientX, clientY, modifiers));
-  }
-
-  void Input::OnPointerEvent(WindowHandle window, const PointerInput &input) noexcept
-  {
-    _events->Enqueue(CreateUnique<PointerInputEvent>(window, input));
-  }
-
-  void Input::OnTouchpadPanEvent(WindowHandle window, const TouchpadPanInput &input) noexcept
-  {
-    _mouse._clientX = input.ClientX;
-    _mouse._clientY = input.ClientY;
-    _events->Enqueue(CreateUnique<TouchpadPanEvent>(window, input));
-  }
-
-  void Input::OnDragEvent(WindowHandle window, const DragInput &input) noexcept
-  {
-    _events->Enqueue(CreateUnique<DragInputEvent>(window, input));
   }
 }

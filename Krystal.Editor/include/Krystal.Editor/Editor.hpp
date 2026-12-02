@@ -24,7 +24,6 @@
 #include "Krystal.Editor/PageTextInput.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
 #include "Krystal.PAL/CursorShapes.hpp"
-#include "Krystal.PAL/Events.hpp"
 #include "Krystal.PAL/Input/Keys.hpp"
 #include "Krystal.Text/FreeTypeFace.hpp"
 #include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
@@ -105,7 +104,6 @@ namespace krys
     {
       _context->Logger->SetLevel(log::Level::Info);
       _context->Logger->Info("Initialising Krystal Editor...");
-      BindEvents();
 
       auto renderer = gfx::Renderer2D::Create(*_context->Device);
       if (!renderer)
@@ -166,282 +164,240 @@ namespace krys
       }
     }
 
-    void BindEvents() noexcept
+    void OnKey(pal::WindowHandle, pal::Key key, pal::KeyState state, pal::KeyModifiers modifiers,
+               const pal::KeyText &text) noexcept override
     {
-      using namespace pal;
+      if (state == pal::KeyState::Pressed)
+      {
+        _context->Logger->Info("Key Pressed '{}'", key);
+      }
 
-      _context->Events->On<KeyboardEvent>(
-        [&](const auto &event)
+      if (key == pal::Key::F5 && state == pal::KeyState::Pressed)
+      {
+        // Reloading loads the page's style sheets and images again, so edits to them show.
+        if (_pageView)
         {
-          if (event.State() == pal::KeyState::Pressed)
-          {
-            _context->Logger->Info("Key Pressed '{}'", event.Key());
-          }
+          _pageView->Reload();
+        }
+      }
 
-          if (event.Key() == pal::Key::F5 && event.State() == pal::KeyState::Pressed)
-          {
-            // Reloading loads the page's style sheets and images again, so edits to them show.
-            if (_pageView)
-            {
-              _pageView->Reload();
-            }
-          }
+      // Escape cancels a drag in the page rather than quitting.
+      if (key == pal::Key::Escape && !(_pageView && _pageView->IsDragging()))
+      {
+        _context->Logger->Info("ESC key pressed, quitting application...");
+        Stop();
+        return;
+      }
 
-          // Escape cancels a drag in the page rather than quitting.
-          if (event.Key() == pal::Key::Escape && !(_pageView && _pageView->IsDragging()))
-          {
-            _context->Logger->Info("ESC key pressed, quitting application...");
-            Stop();
-            return true;
-          }
-
-          // The other keys go to the page view's focused element.
-          if (_pageView && event.Key() != pal::Key::F5)
-          {
-            if (event.State() == pal::KeyState::Released)
-            {
-              (void)_pageView->KeyReleased(event.Key(), event.Modifiers());
-            }
-            else
-            {
-              (void)_pageView->KeyPressed(event.Key(), event.Modifiers(), event.Text(),
-                                          event.State() == pal::KeyState::Held);
-            }
-            // The keys change a drag's cursor.
-            UpdateCursor();
-          }
-          return true;
-        });
-
-      // Text typed without a key press, and the input method's composition, go to the page view.
-      _context->Events->On<TextInputEvent>(
-        [&](const auto &event)
+      // The other keys go to the page view's focused element.
+      if (_pageView && key != pal::Key::F5)
+      {
+        if (state == pal::KeyState::Released)
         {
-          if (_pageView)
-          {
-            (void)_pageView->InsertText(event.Text());
-          }
-          return true;
-        });
-
-      _context->Events->On<CompositionInputEvent>(
-        [&](const auto &event)
+          (void)_pageView->KeyReleased(key, modifiers);
+        }
+        else
         {
-          if (!_pageView)
-          {
-            return true;
-          }
-          const auto &input = event.Input();
-          switch (input.Action)
-          {
-            case CompositionAction::Updated:
-              _pageView->SetComposition(input.Text, input.Clauses, input.Caret);
-              break;
-            case CompositionAction::Committed: _pageView->ConfirmComposition(input.Text); break;
-            default:                           break;
-          }
-          return true;
-        });
+          (void)_pageView->KeyPressed(key, modifiers, text, state == pal::KeyState::Held);
+        }
+        // The keys change a drag's cursor.
+        UpdateCursor();
+      }
+    }
 
-      _context->Events->On<WindowDPIChangeEvent>(
-        [&](const auto &event)
-        {
-          if (_pageView)
-          {
-            _pageView->SetDeviceScaleFactor(static_cast<float>(event.DPI()) / 96.f);
-          }
-          return true;
-        });
+    // Text typed without a key press, and the input method's composition, go to the page view.
+    void OnText(pal::WindowHandle, const utf8_string &text) noexcept override
+    {
+      if (_pageView)
+      {
+        (void)_pageView->InsertText(text);
+      }
+    }
 
-      _context->Events->On<WindowResizeEvent>(
-        [&](const auto &event)
-        {
-          _width = event.Width();
-          _height = event.Height();
-          if (_pageView)
-          {
-            _pageView->Resize(PageSize());
-          }
-          return true;
-        });
+    void OnComposition(pal::WindowHandle, const pal::CompositionInput &input) noexcept override
+    {
+      if (!_pageView)
+      {
+        return;
+      }
+      switch (input.Action)
+      {
+        case pal::CompositionAction::Updated:
+          _pageView->SetComposition(input.Text, input.Clauses, input.Caret);
+          break;
+        case pal::CompositionAction::Committed: _pageView->ConfirmComposition(input.Text); break;
+        default:                                break;
+      }
+    }
 
-      // The page is hidden while the window is minimised.
-      _context->Events->On<WindowMinimiseEvent>(
-        [&](const auto &)
-        {
-          if (_pageView)
-          {
-            _pageView->SetVisible(false);
-          }
-          return true;
-        });
+    void OnDPIChange(pal::WindowHandle, uint32 dpi) noexcept override
+    {
+      if (_pageView)
+      {
+        _pageView->SetDeviceScaleFactor(static_cast<float>(dpi) / 96.f);
+      }
+    }
 
-      _context->Events->On<WindowRestoreEvent>(
-        [&](const auto &)
-        {
-          if (_pageView)
-          {
-            _pageView->SetVisible(true);
-          }
-          return true;
-        });
+    void OnResize(pal::WindowHandle, uint32 width, uint32 height) noexcept override
+    {
+      _width = width;
+      _height = height;
+      if (_pageView)
+      {
+        _pageView->Resize(PageSize());
+      }
+    }
 
-      // `:focus` matches, and the focused element gets `focus` and `blur`, as the window gains and loses
-      // focus.
-      _context->Events->On<WindowFocusEvent>(
-        [&](const auto &event)
-        {
-          _focused = event.Focused();
-          if (_pageView)
-          {
-            _pageView->SetFocused(_focused);
-          }
-          return true;
-        });
+    // The page is hidden while the window is minimised.
+    void OnMinimise(pal::WindowHandle) noexcept override
+    {
+      if (_pageView)
+      {
+        _pageView->SetVisible(false);
+      }
+    }
 
-      // The page fires `clipboardchange` as the system clipboard changes.
-      _context->Events->On<SystemClipboardChangeEvent>(
-        [&](const auto &)
-        {
-          if (_pageView)
-          {
-            _pageView->SystemClipboardChanged();
-          }
-          return true;
-        });
+    void OnRestore(pal::WindowHandle) noexcept override
+    {
+      if (_pageView)
+      {
+        _pageView->SetVisible(true);
+      }
+    }
 
-      // The page view's mouse: mouse events, hover and active state and the cursor follow it.
-      _context->Events->On<MouseMoveEvent>(
-        [&](const auto &event)
-        {
-          _pointer =
-            PointI(static_cast<int32>(event.ClientX()), static_cast<int32>(event.ClientY() - HeaderHeight));
-          if (_pageView)
-          {
-            if (_pointer.Y() < 0)
-            {
-              _pageView->MouseLeft();
-            }
-            else
-            {
-              _pageView->MouseMoved(_pointer, event.Modifiers());
-            }
-          }
-          UpdateCursor();
-          return true;
-        });
+    // `:focus` matches, and the focused element gets `focus` and `blur`, as the window gains and loses
+    // focus.
+    void OnFocusChange(pal::WindowHandle, bool focused) noexcept override
+    {
+      _focused = focused;
+      if (_pageView)
+      {
+        _pageView->SetFocused(_focused);
+      }
+    }
 
-      // While the page has locked the pointer, the mouse's movement goes to it instead.
-      _context->Events->On<LockedMouseMoveEvent>(
-        [&](const auto &event)
-        {
-          if (_pageView)
-          {
-            _pageView->LockedMouseMoved(PointD(event.DeltaX(), event.DeltaY()),
-                                        PointD(event.RawDeltaX(), event.RawDeltaY()), event.Modifiers());
-          }
-          return true;
-        });
+    // The page fires `clipboardchange` as the system clipboard changes.
+    void OnClipboardChange(pal::WindowHandle) noexcept override
+    {
+      if (_pageView)
+      {
+        _pageView->SystemClipboardChanged();
+      }
+    }
 
-      _context->Events->On<MouseButtonEvent>(
-        [&](const auto &event)
+    // The page view's mouse: mouse events, hover and active state and the cursor follow it.
+    void OnMouseMove(pal::WindowHandle, float, float, float clientX, float clientY,
+                     pal::KeyModifiers modifiers) noexcept override
+    {
+      _pointer = PointI(static_cast<int32>(clientX), static_cast<int32>(clientY - HeaderHeight));
+      if (_pageView)
+      {
+        if (_pointer.Y() < 0)
         {
-          if (!_pageView)
-          {
-            return true;
-          }
-          if (event.IsPressed() && _pointer.Y() >= 0)
-          {
-            _pageView->MousePressed(_pointer, event.Button(), event.Modifiers());
-          }
-          else if (event.WasReleased())
-          {
-            _pageView->MouseReleased(_pointer, event.Button(), event.Modifiers());
-          }
-          UpdateCursor();
-          return true;
-        });
+          _pageView->MouseLeft();
+        }
+        else
+        {
+          _pageView->MouseMoved(_pointer, modifiers);
+        }
+      }
+      UpdateCursor();
+    }
 
-      // Pens and touches go to the page view as pointer events (a pen's with its compatibility mouse events,
-      // a touch's with touch events).
-      _context->Events->On<PointerInputEvent>(
-        [&](const auto &event)
-        {
-          if (!_pageView)
-          {
-            return true;
-          }
-          auto &input = event.Input();
-          PointD point(input.ClientX, input.ClientY - HeaderHeight);
-          if (input.Type == pal::PointerType::Pen)
-          {
-            _pageView->PenInput(point, input);
-            UpdateCursor();
-          }
-          else
-          {
-            (void)_pageView->TouchInput(point, input);
-          }
-          return true;
-        });
+    // While the page has locked the pointer, the mouse's movement goes to it instead.
+    void OnLockedMouseMove(pal::WindowHandle, float deltaX, float deltaY, float rawDeltaX, float rawDeltaY,
+                           pal::KeyModifiers modifiers) noexcept override
+    {
+      if (_pageView)
+      {
+        _pageView->LockedMouseMoved(PointD(deltaX, deltaY), PointD(rawDeltaX, rawDeltaY), modifiers);
+      }
+    }
 
-      // The wheel scrolls the page view: the box under the mouse, or else the page.
-      _context->Events->On<MouseScrollEvent>(
-        [&](const auto &event)
-        {
-          if (!_pageView)
-          {
-            return true;
-          }
-          PointI point(static_cast<int32>(event.ClientX()),
-                       static_cast<int32>(event.ClientY() - HeaderHeight));
-          if (point.Y() >= 0)
-          {
-            (void)_pageView->MouseWheel(point, event.DeltaX(), event.DeltaY(), event.Modifiers());
-          }
-          return true;
-        });
+    void OnMouseButton(pal::WindowHandle, pal::MouseButton button, pal::MouseButtonState state,
+                       pal::KeyModifiers modifiers) noexcept override
+    {
+      if (!_pageView)
+      {
+        return;
+      }
+      if (state == pal::MouseButtonState::Pressed && _pointer.Y() >= 0)
+      {
+        _pageView->MousePressed(_pointer, button, modifiers);
+      }
+      else if (state == pal::MouseButtonState::Released)
+      {
+        _pageView->MouseReleased(_pointer, button, modifiers);
+      }
+      UpdateCursor();
+    }
 
-      // A touchpad's pans scroll the page view as the wheel does; their ends go to it wherever the cursor is,
-      // so what they scrolled snaps.
-      _context->Events->On<TouchpadPanEvent>(
-        [&](const auto &event)
-        {
-          if (!_pageView)
-          {
-            return true;
-          }
-          auto &input = event.Input();
-          PointI point(static_cast<int32>(input.ClientX), static_cast<int32>(input.ClientY - HeaderHeight));
-          bool moves = input.DeltaX || input.DeltaY;
-          if (point.Y() >= 0 || !moves)
-          {
-            (void)_pageView->TouchpadPan(point, input);
-          }
-          return true;
-        });
+    // Pens and touches go to the page view as pointer events (a pen's with its compatibility mouse events,
+    // a touch's with touch events).
+    void OnPointer(pal::WindowHandle, const pal::PointerInput &input) noexcept override
+    {
+      if (!_pageView)
+      {
+        return;
+      }
+      PointD point(input.ClientX, input.ClientY - HeaderHeight);
+      if (input.Type == pal::PointerType::Pen)
+      {
+        _pageView->PenInput(point, input);
+        UpdateCursor();
+      }
+      else
+      {
+        (void)_pageView->TouchInput(point, input);
+      }
+    }
 
-      // Drags from other applications go to the page view, which answers what a drop would do; over the
-      // header, they're off the page.
-      _context->Events->On<DragInputEvent>(
-        [&](const auto &event)
-        {
-          if (!_pageView)
-          {
-            return true;
-          }
-          auto &input = event.Input();
-          PointI point(static_cast<int32>(input.ClientX), static_cast<int32>(input.ClientY - HeaderHeight));
-          _context->Window->SetDropOperation(_pageView->SystemDragInput(point, input));
-          return true;
-        });
+    // The wheel scrolls the page view: the box under the mouse, or else the page.
+    void OnMouseScroll(pal::WindowHandle, float deltaX, float deltaY, float clientX, float clientY,
+                       pal::KeyModifiers modifiers) noexcept override
+    {
+      if (!_pageView)
+      {
+        return;
+      }
+      PointI point(static_cast<int32>(clientX), static_cast<int32>(clientY - HeaderHeight));
+      if (point.Y() >= 0)
+      {
+        (void)_pageView->MouseWheel(point, deltaX, deltaY, modifiers);
+      }
+    }
 
-      _context->Events->On<WindowCloseEvent>(
-        [&](const auto &)
-        {
-          Stop();
-          return true;
-        });
+    // A touchpad's pans scroll the page view as the wheel does; their ends go to it wherever the cursor is,
+    // so what they scrolled snaps.
+    void OnTouchpadPan(pal::WindowHandle, const pal::TouchpadPanInput &input) noexcept override
+    {
+      if (!_pageView)
+      {
+        return;
+      }
+      PointI point(static_cast<int32>(input.ClientX), static_cast<int32>(input.ClientY - HeaderHeight));
+      bool moves = input.DeltaX || input.DeltaY;
+      if (point.Y() >= 0 || !moves)
+      {
+        (void)_pageView->TouchpadPan(point, input);
+      }
+    }
+
+    // Drags from other applications go to the page view, which answers what a drop would do; over the
+    // header, they're off the page.
+    void OnDrag(pal::WindowHandle, const pal::DragInput &input) noexcept override
+    {
+      if (!_pageView)
+      {
+        return;
+      }
+      PointI point(static_cast<int32>(input.ClientX), static_cast<int32>(input.ClientY - HeaderHeight));
+      _context->Window->SetDropOperation(_pageView->SystemDragInput(point, input));
+    }
+
+    void OnClose(pal::WindowHandle) noexcept override
+    {
+      Stop();
     }
 
     void OnUpdate(seconds dt) noexcept override

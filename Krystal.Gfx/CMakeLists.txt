@@ -39,8 +39,12 @@ target_sources(Krystal.Gfx
       include
     FILES
       include/Krystal.Gfx/Buffer.hpp
+      include/Krystal.Gfx/CommandArena.hpp
       include/Krystal.Gfx/CommandBuffer.hpp
       include/Krystal.Gfx/Commands.hpp
+      include/Krystal.Gfx/CommandList.hpp
+      include/Krystal.Gfx/CommandListReader.hpp
+      include/Krystal.Gfx/CommandType.hpp
       include/Krystal.Gfx/CompareOp.hpp
       include/Krystal.Gfx/Device.hpp
       include/Krystal.Gfx/Formats.hpp

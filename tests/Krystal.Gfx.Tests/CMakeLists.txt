@@ -54,6 +54,7 @@ target_sources(Krystal.Gfx.Tests
     src/Golden.cpp
 
     tests/CommandBuffer.cpp
+    tests/CommandList.cpp
     tests/Formats.cpp
     tests/Pool.cpp
 

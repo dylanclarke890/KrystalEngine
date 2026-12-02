@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
@@ -22,7 +23,6 @@
 namespace krys::pal
 {
   class IWindow;
-  struct WindowCallbacks;
   struct WindowSettings;
 
   Expected<UniquePtr<IWindow>> CreateWindow(const WindowSettings &settings) noexcept;
@@ -70,69 +70,101 @@ namespace krys::pal
 
   using WindowHandle = NativeHandle;
 
-  struct WindowCallbacks
+  /// @brief Input a window takes only from a listener that handles it; without it, the window falls back as
+  /// each says.
+  enum class WindowInputFlag : uint8
   {
-    using MouseMoveHandler = Func<void(WindowHandle, float, float, float, float, KeyModifiers)>;
-    /// @brief The mouse's movement while the pointer is locked: the cursor's (with the system's
-    /// acceleration), then the device's own (without it), then the modifiers held.
-    using LockedMouseMoveHandler = Func<void(WindowHandle, float, float, float, float, KeyModifiers)>;
-    using MouseButtonHandler = Func<void(WindowHandle, MouseButton, MouseButtonState, KeyModifiers)>;
-    /// @brief The wheel's turn in notches (fractions of one from touchpads and smooth wheels): positive is
-    /// away from the user, or to the right; then the cursor's position in client space and the modifiers
-    /// held.
-    using MouseScrollHandler = Func<void(WindowHandle, float, float, float, float, KeyModifiers)>;
-    /// @brief A step of a precision touchpad's two-finger pan.
-    using TouchpadPanHandler = Func<void(WindowHandle, const TouchpadPanInput &)>;
-    /// @brief A pen's or a touch's input; the mouse comes as the mouse handlers.
-    using PointerHandler = Func<void(WindowHandle, const PointerInput &)>;
-    using KeyHandler = Func<void(WindowHandle, Key, KeyState, KeyModifiers, const KeyText &)>;
-    /// @brief Characters typed without a key press (the emoji panel, Alt and a keypad code, an input
-    /// method's result outside a composition), without control characters.
-    using TextHandler = Func<void(WindowHandle, const utf8_string &)>;
-    /// @brief A change to the text an input method composes.
-    using CompositionHandler = Func<void(WindowHandle, const CompositionInput &)>;
-    using CloseHandler = Func<void(WindowHandle)>;
-    using ResizeHandler = Func<void(WindowHandle, int, int)>;
-    using MinimiseHandler = Func<void(WindowHandle)>;
-    using RestoreHandler = Func<void(WindowHandle)>;
-    using DPIChangeHandler = Func<void(WindowHandle, int)>;
-    using FocusChangeHandler = Func<void(WindowHandle, bool)>;
-    using DisplayChangeHandler = Func<void(WindowHandle)>;
-    /// @brief A drag from another application over the window.
-    using DragHandler = Func<void(WindowHandle, const DragInput &)>;
-    using ClipboardChangeHandler = Func<void(WindowHandle)>;
+    /// @brief Pens and touches, as `WindowListener::OnPointer`; without it, the system turns them into mouse
+    /// input.
+    Pointers,
+    /// @brief A precision touchpad's pans, as `WindowListener::OnTouchpadPan`; without it (or where the
+    /// system can't report them), they come as `WindowListener::OnMouseScroll`.
+    TouchpadPans,
+    /// @brief The input method's composition, as `WindowListener::OnComposition`, which the host shows;
+    /// without it, the input method shows its own composition window, and its result comes as
+    /// `WindowListener::OnText`.
+    Composition,
+    /// @brief Drags from other applications, as `WindowListener::OnDrag`; without it, the window takes no
+    /// drops.
+    Drops,
+    /// @brief Changes to the system clipboard, as `WindowListener::OnClipboardChange`; without it, the window
+    /// doesn't listen for them.
+    ClipboardChanges,
+  };
 
-    MouseMoveHandler OnMouseMove = nullptr;
-    /// @brief Called for the mouse's moves instead of `OnMouseMove` while the pointer is locked.
-    LockedMouseMoveHandler OnLockedMouseMove = nullptr;
-    MouseButtonHandler OnMouseButton = nullptr;
-    MouseScrollHandler OnMouseScroll = nullptr;
-    /// @brief Called for a precision touchpad's pans, with their phases and momentum; without it (or where
-    /// the system can't report them), they come as `OnMouseScroll`.
-    TouchpadPanHandler OnTouchpadPan = nullptr;
-    /// @brief Called for pens and touches; without it, the system turns them into mouse input.
-    PointerHandler OnPointer = nullptr;
-    KeyHandler OnKey = nullptr;
-    TextHandler OnText = nullptr;
-    /// @brief Called as the input method composes text, which the host shows; without it, the input method
-    /// shows its own composition window, and its result comes as `OnText`.
-    CompositionHandler OnComposition = nullptr;
-    CloseHandler OnClose = nullptr;
-    ResizeHandler OnResize = nullptr;
-    MinimiseHandler OnMinimise = nullptr;
-    RestoreHandler OnRestore = nullptr;
-    DPIChangeHandler OnDPIChange = nullptr;
-    /// @brief Called when the window gains (true) or loses (false) keyboard focus.
-    FocusChangeHandler OnFocusChange = nullptr;
-    /// @brief Called when the window moves to another display, or its display's settings change: what
+  consteval WindowInputFlag MaxEnumValue(WindowInputFlag) noexcept
+  {
+    return WindowInputFlag::ClipboardChanges;
+  }
+
+  using WindowInputFlags = EnumSet<WindowInputFlag>;
+
+  /// @brief What happens to a window, as it happens: the window calls its listener from its message handling.
+  /// Each method does nothing unless overridden.
+  class WindowListener
+  {
+  public:
+    virtual ~WindowListener() noexcept = default;
+
+    /// @brief The mouse moved by (@p deltaX, @p deltaY) to (@p clientX, @p clientY) in client space.
+    virtual void OnMouseMove(WindowHandle window, float deltaX, float deltaY, float clientX, float clientY,
+                             KeyModifiers modifiers) noexcept;
+
+    /// @brief The mouse moved while the pointer is locked, in place of `OnMouseMove`: the cursor's movement
+    /// (with the system's acceleration), then the device's own (without it).
+    virtual void OnLockedMouseMove(WindowHandle window, float deltaX, float deltaY, float rawDeltaX,
+                                   float rawDeltaY, KeyModifiers modifiers) noexcept;
+
+    virtual void OnMouseButton(WindowHandle window, MouseButton button, MouseButtonState state,
+                               KeyModifiers modifiers) noexcept;
+
+    /// @brief The wheel turned, in notches (fractions of one from touchpads and smooth wheels): positive is
+    /// away from the user, or to the right; with the cursor's position in client space.
+    virtual void OnMouseScroll(WindowHandle window, float deltaX, float deltaY, float clientX, float clientY,
+                               KeyModifiers modifiers) noexcept;
+
+    /// @brief A step of a precision touchpad's two-finger pan (with `WindowInputFlag::TouchpadPans`).
+    virtual void OnTouchpadPan(WindowHandle window, const TouchpadPanInput &input) noexcept;
+
+    /// @brief A pen's or a touch's input (with `WindowInputFlag::Pointers`); the mouse comes as the mouse
+    /// methods.
+    virtual void OnPointer(WindowHandle window, const PointerInput &input) noexcept;
+
+    virtual void OnKey(WindowHandle window, Key key, KeyState state, KeyModifiers modifiers,
+                       const KeyText &text) noexcept;
+
+    /// @brief Characters typed without a key press (the emoji panel, Alt and a keypad code, an input method's
+    /// result outside a composition), without control characters.
+    virtual void OnText(WindowHandle window, const utf8_string &text) noexcept;
+
+    /// @brief A change to the text an input method composes (with `WindowInputFlag::Composition`).
+    virtual void OnComposition(WindowHandle window, const CompositionInput &input) noexcept;
+
+    virtual void OnClose(WindowHandle window) noexcept;
+
+    /// @brief The client area's new size, in pixels.
+    virtual void OnResize(WindowHandle window, uint32 width, uint32 height) noexcept;
+
+    virtual void OnMinimise(WindowHandle window) noexcept;
+
+    virtual void OnRestore(WindowHandle window) noexcept;
+
+    virtual void OnDPIChange(WindowHandle window, uint32 dpi) noexcept;
+
+    /// @brief The window gained (true) or lost (false) keyboard focus.
+    virtual void OnFocusChange(WindowHandle window, bool focused) noexcept;
+
+    /// @brief The window moved to another display, or its display's settings changed: what
     /// `IWindow::DisplayRefreshRate()` and `IWindow::GetDisplayColour()` say may have changed.
-    DisplayChangeHandler OnDisplayChange = nullptr;
-    /// @brief Called as drags from other applications come over the window, move, leave and drop; the host
-    /// answers with `IWindow::SetDropOperation()`. Without it, the window takes no drops.
-    DragHandler OnDrag = nullptr;
-    /// @brief Called whenever the system clipboard's contents change, whichever application changed them
-    /// (this one too). Without it, the window doesn't listen for changes.
-    ClipboardChangeHandler OnClipboardChange = nullptr;
+    virtual void OnDisplayChange(WindowHandle window) noexcept;
+
+    /// @brief A drag from another application came over the window, moved, left or dropped (with
+    /// `WindowInputFlag::Drops`); the listener answers with `IWindow::SetDropOperation()`.
+    virtual void OnDrag(WindowHandle window, const DragInput &input) noexcept;
+
+    /// @brief The system clipboard's contents changed, whichever application changed them (this one too;
+    /// with `WindowInputFlag::ClipboardChanges`).
+    virtual void OnClipboardChange(WindowHandle window) noexcept;
   };
 
   class IWindow
@@ -167,7 +199,9 @@ namespace krys::pal
 
     virtual void Hide() noexcept = 0;
 
-    virtual void SetCallbacks(WindowCallbacks &&callbacks) noexcept = 0;
+    /// @brief Sets the listener told what happens to the window (null for none), and which of the optional
+    /// inputs it handles.
+    virtual void SetListener(WindowListener *listener, WindowInputFlags inputs) noexcept = 0;
 
     /// @brief Sets the cursor shown while the mouse is over the window's client area; it changes at once if
     /// the mouse is there now.

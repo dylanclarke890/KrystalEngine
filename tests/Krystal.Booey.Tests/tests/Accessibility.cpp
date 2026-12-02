@@ -84,8 +84,7 @@ namespace krys::boo::tests
       {
       }
 
-      // NOLINTNEXTLINE(cppcoreguidelines-rvalue-reference-param-not-moved): the interface's signature.
-      void SetCallbacks(pal::WindowCallbacks &&) noexcept override
+      void SetListener(pal::WindowListener *, pal::WindowInputFlags) noexcept override
       {
       }
 

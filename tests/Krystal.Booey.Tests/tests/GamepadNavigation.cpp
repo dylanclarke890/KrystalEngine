@@ -2,7 +2,6 @@
 #include "Krystal.Booey.Tests/ViewTestUtils.hpp"
 #include "Krystal.Booey/PopupMenuOverlay.hpp"
 #include "Krystal.Booey/View.hpp"
-#include "Krystal.Core/Events/EventManager.hpp"
 #include "Krystal.Gfx.Tests/Golden.hpp"
 #include "Krystal.PAL/Input/Gamepad.hpp"
 #include "Krystal.PAL/Input/Input.hpp"
@@ -95,17 +94,15 @@ namespace krys::boo::tests
       Downcast<web::HTMLElement>(*byId(id)).Focus();
     };
 
-    EventManager events;
     auto backend = CreateUnique<FakeGamepad>();
     auto &fake = *backend;
     fake.Slot = pal::GamepadReading {};
-    pal::Input input(&events, krys::move(backend));
+    pal::Input input(nullptr, krys::move(backend));
     auto &reading = *fake.Slot;
     auto start = MonotonicTime::Now();
     auto frame = [&](MonotonicTime::duration time)
     {
       input.BeginFrame();
-      events.DispatchAll();
       view.GamepadInput(input.GetGamepads(), start + time);
     };
     auto set = [&](pal::GamepadButton button, float value)

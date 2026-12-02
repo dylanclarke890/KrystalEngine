@@ -29,6 +29,9 @@
 
 namespace
 {
+  /// @brief The listener of a window without one: it does nothing.
+  krys::pal::WindowListener NoListener;
+
   static LRESULT CALLBACK WindowProc(HWND handle, UINT message, WPARAM wParam, LPARAM lParam) noexcept
   {
     using namespace krys::pal::win32;
@@ -485,7 +488,8 @@ namespace krys::pal
 
   namespace win32
   {
-    Win32Window::Win32Window(WindowSettings settings) : _settings(krys::move(settings)), _callbacks()
+    Win32Window::Win32Window(WindowSettings settings)
+        : _settings(krys::move(settings)), _listener(&NoListener)
     {
       ::SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
@@ -511,7 +515,7 @@ namespace krys::pal
       }
       DestroyTouchpadPan();
       RevokeDropTarget();
-      _callbacks.OnClipboardChange = nullptr;
+      _inputs = {};
       UpdateClipboardListener();
       ClearCursorImage();
     }
@@ -605,7 +609,7 @@ namespace krys::pal
 
     bool Win32Window::HandlePointerMessage(HWND window, UINT message, WPARAM wParam) const noexcept
     {
-      if (!_callbacks.OnPointer)
+      if (!_inputs.contains(WindowInputFlag::Pointers))
       {
         return false;
       }
@@ -626,7 +630,7 @@ namespace krys::pal
         input.Action = PointerAction::Cancelled;
         input.Modifiers = CurrentModifiers();
         _activePointers.erase(it);
-        _callbacks.OnPointer(GetWindowHandle(), input);
+        _listener->OnPointer(GetWindowHandle(), input);
         return true;
       }
 
@@ -729,7 +733,7 @@ namespace krys::pal
       {
         _activePointers.insert_or_assign(pointerId, input.Type);
       }
-      _callbacks.OnPointer(GetWindowHandle(), input);
+      _listener->OnPointer(GetWindowHandle(), input);
       return true;
     }
 
@@ -776,10 +780,7 @@ namespace krys::pal
           {
             PlaceInputMethodWindows();
           }
-          if (_callbacks.OnFocusChange)
-          {
-            _callbacks.OnFocusChange(handle, message == WM_SETFOCUS);
-          }
+          _listener->OnFocusChange(handle, message == WM_SETFOCUS);
           return 0;
         }
         case WM_GETOBJECT:
@@ -795,9 +796,10 @@ namespace krys::pal
         }
         case WM_CLOSE:
         {
-          if (_callbacks.OnClose)
+          // A listener decides whether the window closes; without one, it does.
+          if (_listener != &NoListener)
           {
-            _callbacks.OnClose(handle);
+            _listener->OnClose(handle);
             return 0;
           }
           break;
@@ -834,14 +836,11 @@ namespace krys::pal
         case WM_KEYUP:
         case WM_SYSKEYUP:
         {
-          if (_callbacks.OnKey)
-          {
-            const auto keyCode = KeyCodeFor(wParam, lParam);
-            const auto key = KeyCodeToEngineKey(keyCode, lParam);
-            const auto state = KeyState::Released;
-            _callbacks.OnKey(handle, key, state, CurrentModifiers(), {});
-            _pressedKeys.erase(keyCode);
-          }
+          const auto keyCode = KeyCodeFor(wParam, lParam);
+          const auto key = KeyCodeToEngineKey(keyCode, lParam);
+          const auto state = KeyState::Released;
+          _listener->OnKey(handle, key, state, CurrentModifiers(), {});
+          _pressedKeys.erase(keyCode);
           break;
         }
         // Characters without a key press; a key press's own go with it.
@@ -853,7 +852,7 @@ namespace krys::pal
         // The host shows the text being composed; the input method still shows its candidates.
         case WM_IME_SETCONTEXT:
         {
-          if (_callbacks.OnComposition)
+          if (_inputs.contains(WindowInputFlag::Composition))
           {
             lParam &= ~static_cast<LPARAM>(ISC_SHOWUICOMPOSITIONWINDOW);
           }
@@ -861,7 +860,7 @@ namespace krys::pal
         }
         case WM_IME_STARTCOMPOSITION:
         {
-          if (_callbacks.OnComposition)
+          if (_inputs.contains(WindowInputFlag::Composition))
           {
             _composing = true;
             _compositionEmpty = true;
@@ -874,7 +873,7 @@ namespace krys::pal
         // Not going on to DefWindowProc, which would send the result again as characters.
         case WM_IME_COMPOSITION:
         {
-          if (_callbacks.OnComposition)
+          if (_inputs.contains(WindowInputFlag::Composition))
           {
             HandleComposition(lParam);
             return 0;
@@ -883,7 +882,7 @@ namespace krys::pal
         }
         case WM_IME_ENDCOMPOSITION:
         {
-          if (_callbacks.OnComposition)
+          if (_inputs.contains(WindowInputFlag::Composition))
           {
             if (_composing)
             {
@@ -934,56 +933,38 @@ namespace krys::pal
 
         case WM_LBUTTONDOWN:
         {
-          if (_callbacks.OnMouseButton)
-          {
-            KRYS_BUTTON_STATE(Left, Pressed)
-            _callbacks.OnMouseButton(handle, button, state, CurrentModifiers());
-          }
+          KRYS_BUTTON_STATE(Left, Pressed)
+          _listener->OnMouseButton(handle, button, state, CurrentModifiers());
           break;
         }
         case WM_LBUTTONUP:
         {
-          if (_callbacks.OnMouseButton)
-          {
-            KRYS_BUTTON_STATE(Left, Released)
-            _callbacks.OnMouseButton(handle, button, state, CurrentModifiers());
-          }
+          KRYS_BUTTON_STATE(Left, Released)
+          _listener->OnMouseButton(handle, button, state, CurrentModifiers());
           break;
         }
         case WM_RBUTTONDOWN:
         {
-          if (_callbacks.OnMouseButton)
-          {
-            KRYS_BUTTON_STATE(Right, Pressed)
-            _callbacks.OnMouseButton(handle, button, state, CurrentModifiers());
-          }
+          KRYS_BUTTON_STATE(Right, Pressed)
+          _listener->OnMouseButton(handle, button, state, CurrentModifiers());
           break;
         }
         case WM_RBUTTONUP:
         {
-          if (_callbacks.OnMouseButton)
-          {
-            KRYS_BUTTON_STATE(Right, Released)
-            _callbacks.OnMouseButton(handle, button, state, CurrentModifiers());
-          }
+          KRYS_BUTTON_STATE(Right, Released)
+          _listener->OnMouseButton(handle, button, state, CurrentModifiers());
           break;
         }
         case WM_MBUTTONDOWN:
         {
-          if (_callbacks.OnMouseButton)
-          {
-            KRYS_BUTTON_STATE(Middle, Pressed)
-            _callbacks.OnMouseButton(handle, button, state, CurrentModifiers());
-          }
+          KRYS_BUTTON_STATE(Middle, Pressed)
+          _listener->OnMouseButton(handle, button, state, CurrentModifiers());
           break;
         }
         case WM_MBUTTONUP:
         {
-          if (_callbacks.OnMouseButton)
-          {
-            KRYS_BUTTON_STATE(Middle, Released)
-            _callbacks.OnMouseButton(handle, button, state, CurrentModifiers());
-          }
+          KRYS_BUTTON_STATE(Middle, Released)
+          _listener->OnMouseButton(handle, button, state, CurrentModifiers());
           break;
         }
 
@@ -991,26 +972,20 @@ namespace krys::pal
 
         case WM_XBUTTONDOWN:
         {
-          if (_callbacks.OnMouseButton)
-          {
-            const auto button =
-              GET_XBUTTON_WPARAM(wParam) & XBUTTON1 ? MouseButton::Thumb1 : MouseButton::Thumb2;
-            const auto state = MouseButtonState::Pressed;
+          const auto button =
+            GET_XBUTTON_WPARAM(wParam) & XBUTTON1 ? MouseButton::Thumb1 : MouseButton::Thumb2;
+          const auto state = MouseButtonState::Pressed;
 
-            _callbacks.OnMouseButton(handle, button, state, CurrentModifiers());
-          }
+          _listener->OnMouseButton(handle, button, state, CurrentModifiers());
           break;
         }
         case WM_XBUTTONUP:
         {
-          if (_callbacks.OnMouseButton)
-          {
-            const auto button =
-              GET_XBUTTON_WPARAM(wParam) & XBUTTON1 ? MouseButton::Thumb1 : MouseButton::Thumb2;
-            const auto state = MouseButtonState::Released;
+          const auto button =
+            GET_XBUTTON_WPARAM(wParam) & XBUTTON1 ? MouseButton::Thumb1 : MouseButton::Thumb2;
+          const auto state = MouseButtonState::Released;
 
-            _callbacks.OnMouseButton(handle, button, state, CurrentModifiers());
-          }
+          _listener->OnMouseButton(handle, button, state, CurrentModifiers());
           break;
         }
         // A precision touchpad's contact goes to the DirectManipulation viewport, which reports its pans in
@@ -1038,21 +1013,18 @@ namespace krys::pal
         case WM_MOUSEWHEEL:
         case WM_MOUSEHWHEEL:
         {
-          if (_callbacks.OnMouseScroll)
-          {
-            // In notches, which smooth wheels and touchpads report fractions of. Windows is forward and right
-            // positive, as the callback.
-            const auto delta = static_cast<float>(GET_WHEEL_DELTA_WPARAM(wParam)) / WHEEL_DELTA;
-            const bool horizontal = message == WM_MOUSEHWHEEL;
+          // In notches, which smooth wheels and touchpads report fractions of. Windows is forward and right
+          // positive, as the listener takes them.
+          const auto delta = static_cast<float>(GET_WHEEL_DELTA_WPARAM(wParam)) / WHEEL_DELTA;
+          const bool horizontal = message == WM_MOUSEHWHEEL;
 
-            // The position is in screen coordinates.
-            POINT point {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
-            ::ScreenToClient(window, &point);
+          // The position is in screen coordinates.
+          POINT point {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+          ::ScreenToClient(window, &point);
 
-            _callbacks.OnMouseScroll(handle, horizontal ? delta : 0, horizontal ? 0 : delta,
-                                     static_cast<float>(point.x), static_cast<float>(point.y),
-                                     CurrentModifiers());
-          }
+          _listener->OnMouseScroll(handle, horizontal ? delta : 0, horizontal ? 0 : delta,
+                                   static_cast<float>(point.x), static_cast<float>(point.y),
+                                   CurrentModifiers());
           break;
         }
         case WM_INPUT:
@@ -1085,18 +1057,14 @@ namespace krys::pal
               }
             }
             // Raw input reports presses and releases as moves that don't move.
-            if ((x != 0 || y != 0 || rawX != 0 || rawY != 0) && _callbacks.OnLockedMouseMove)
+            if (x != 0 || y != 0 || rawX != 0 || rawY != 0)
             {
-              _callbacks.OnLockedMouseMove(handle, x, y, rawX, rawY, CurrentModifiers());
+              _listener->OnLockedMouseMove(handle, x, y, rawX, rawY, CurrentModifiers());
             }
             break;
           }
           if (raw.header.dwType == RIM_TYPEMOUSE)
           {
-            if (!_callbacks.OnMouseMove)
-            {
-              return 0; // no mouse move callback registered, ignore
-            }
             // get mouse delta from raw input data
             float x = static_cast<float>(raw.data.mouse.lLastX);
             float y = static_cast<float>(raw.data.mouse.lLastY);
@@ -1113,7 +1081,7 @@ namespace krys::pal
             }
 
             // The wheel comes as WM_MOUSEWHEEL and WM_MOUSEHWHEEL, with the cursor's position.
-            _callbacks.OnMouseMove(handle, x, y, clientX, clientY, CurrentModifiers());
+            _listener->OnMouseMove(handle, x, y, clientX, clientY, CurrentModifiers());
           }
           break;
         }
@@ -1121,9 +1089,9 @@ namespace krys::pal
 #pragma endregion
         case WM_CLIPBOARDUPDATE:
         {
-          if (_callbacks.OnClipboardChange)
+          if (_inputs.contains(WindowInputFlag::ClipboardChanges))
           {
-            _callbacks.OnClipboardChange(handle);
+            _listener->OnClipboardChange(handle);
           }
           break;
         }
@@ -1132,10 +1100,7 @@ namespace krys::pal
           // The display's mode changed: its refresh rate and colours are read again.
           _refreshRateMonitor = nullptr;
           _colourMonitor = nullptr;
-          if (_callbacks.OnDisplayChange)
-          {
-            _callbacks.OnDisplayChange(handle);
-          }
+          _listener->OnDisplayChange(handle);
           break;
         }
         case WM_MOVE:
@@ -1149,9 +1114,9 @@ namespace krys::pal
           {
             const bool moved = _monitor != nullptr;
             _monitor = monitor;
-            if (moved && _callbacks.OnDisplayChange)
+            if (moved)
             {
-              _callbacks.OnDisplayChange(handle);
+              _listener->OnDisplayChange(handle);
             }
           }
           break;
@@ -1167,28 +1132,19 @@ namespace krys::pal
           {
             case SIZE_MINIMIZED:
               isMinimised = true;
-              if (_callbacks.OnMinimise)
-              {
-                _callbacks.OnMinimise(handle);
-              }
+              _listener->OnMinimise(handle);
               break;
             case SIZE_MAXIMIZED:
             case SIZE_RESTORED:
               if (isMinimised)
               {
                 isMinimised = false;
-                if (_callbacks.OnRestore)
-                {
-                  _callbacks.OnRestore(handle);
-                }
+                _listener->OnRestore(handle);
               }
 
-              if (_callbacks.OnResize)
-              {
-                const auto width = LOWORD(lParam);
-                const auto height = HIWORD(lParam);
-                _callbacks.OnResize(handle, width, height);
-              }
+              const auto width = LOWORD(lParam);
+              const auto height = HIWORD(lParam);
+              _listener->OnResize(handle, width, height);
               break;
           }
           break;
@@ -1219,11 +1175,8 @@ namespace krys::pal
           RECT *rect = reinterpret_cast<RECT *>(lParam);
           ::SetWindowPos(window, nullptr, rect->left, rect->top, rect->right - rect->left,
                          rect->bottom - rect->top, SWP_NOZORDER);
-          if (_callbacks.OnDPIChange)
-          {
-            krys_debug_assert_msg(HIWORD(wParam) == LOWORD(wParam), "Unexpected dpi");
-            _callbacks.OnDPIChange(handle, HIWORD(wParam));
-          }
+          krys_debug_assert_msg(HIWORD(wParam) == LOWORD(wParam), "Unexpected dpi");
+          _listener->OnDPIChange(handle, HIWORD(wParam));
           return 0;
         }
       }
@@ -1314,9 +1267,10 @@ namespace krys::pal
       (void)::ShowWindow(_handle, SW_HIDE);
     }
 
-    void Win32Window::SetCallbacks(WindowCallbacks &&callbacks) noexcept
+    void Win32Window::SetListener(WindowListener *listener, WindowInputFlags inputs) noexcept
     {
-      _callbacks = krys::move(callbacks);
+      _listener = listener ? listener : &NoListener;
+      _inputs = inputs;
       UpdateDropTarget();
       UpdateClipboardListener();
       UpdateTouchpadPan();
@@ -1372,7 +1326,7 @@ namespace krys::pal
 
     void Win32Window::UpdateDropTarget() noexcept
     {
-      if (!_callbacks.OnDrag)
+      if (!_inputs.contains(WindowInputFlag::Drops))
       {
         RevokeDropTarget();
         return;
@@ -1385,9 +1339,9 @@ namespace krys::pal
       _dropTarget = new DropTarget(_handle,
                                    [this](const DragInput &input)
                                    {
-                                     if (_callbacks.OnDrag)
+                                     if (_inputs.contains(WindowInputFlag::Drops))
                                      {
-                                       _callbacks.OnDrag(GetWindowHandle(), input);
+                                       _listener->OnDrag(GetWindowHandle(), input);
                                      }
                                    });
       // Registering fails without OLE (`pal::Initialise()` initialises it).
@@ -1400,7 +1354,7 @@ namespace krys::pal
 
     void Win32Window::UpdateClipboardListener() noexcept
     {
-      bool listen = static_cast<bool>(_callbacks.OnClipboardChange);
+      bool listen = _inputs.contains(WindowInputFlag::ClipboardChanges);
       if (listen == _listensToClipboard)
       {
         return;
@@ -1412,7 +1366,7 @@ namespace krys::pal
 
     void Win32Window::UpdateTouchpadPan() noexcept
     {
-      if (!_callbacks.OnTouchpadPan)
+      if (!_inputs.contains(WindowInputFlag::TouchpadPans))
       {
         DestroyTouchpadPan();
         return;
@@ -1435,7 +1389,7 @@ namespace krys::pal
 
     void Win32Window::ReportTouchpadPan(TouchpadPanPhase phase, float deltaX, float deltaY) const noexcept
     {
-      if (!_callbacks.OnTouchpadPan)
+      if (!_inputs.contains(WindowInputFlag::TouchpadPans))
       {
         return;
       }
@@ -1445,7 +1399,7 @@ namespace krys::pal
       ::ScreenToClient(_handle, &point);
       TouchpadPanInput input {
         phase, deltaX, deltaY, static_cast<float>(point.x), static_cast<float>(point.y), CurrentModifiers()};
-      _callbacks.OnTouchpadPan(GetWindowHandle(), input);
+      _listener->OnTouchpadPan(GetWindowHandle(), input);
     }
 
     void Win32Window::RevokeDropTarget() noexcept
@@ -1629,12 +1583,6 @@ namespace krys::pal
 
     void Win32Window::HandleKeyDown(const UINT message, WPARAM keyCode, const LPARAM lParam) const noexcept
     {
-      // Without a key handler, the characters come as text.
-      if (!_callbacks.OnKey)
-      {
-        return;
-      }
-
       KeyText text;
       if (keyCode == VK_PROCESSKEY)
       {
@@ -1678,7 +1626,7 @@ namespace krys::pal
 
       const auto key = KeyCodeToEngineKey(keyCode, lParam);
       const auto state = _pressedKeys.contains(keyCode) ? KeyState::Held : KeyState::Pressed;
-      _callbacks.OnKey(GetWindowHandle(), key, state, CurrentModifiers(), text);
+      _listener->OnKey(GetWindowHandle(), key, state, CurrentModifiers(), text);
       _pressedKeys.emplace(keyCode);
     }
 
@@ -1705,9 +1653,9 @@ namespace krys::pal
       }
       _highSurrogate = 0;
 
-      if (!characters.empty() && _callbacks.OnText)
+      if (!characters.empty())
       {
-        _callbacks.OnText(GetWindowHandle(), ToUtf8(characters));
+        _listener->OnText(GetWindowHandle(), ToUtf8(characters));
       }
     }
 
@@ -1728,9 +1676,9 @@ namespace krys::pal
           _compositionEmpty = true;
           ReportComposition({.Action = CompositionAction::Committed, .Text = krys::move(result)});
         }
-        else if (!result.empty() && _callbacks.OnText)
+        else if (!result.empty())
         {
-          _callbacks.OnText(GetWindowHandle(), result);
+          _listener->OnText(GetWindowHandle(), result);
         }
       }
 
@@ -1788,9 +1736,9 @@ namespace krys::pal
 
     void Win32Window::ReportComposition(const CompositionInput &input) const noexcept
     {
-      if (_callbacks.OnComposition)
+      if (_inputs.contains(WindowInputFlag::Composition))
       {
-        _callbacks.OnComposition(GetWindowHandle(), input);
+        _listener->OnComposition(GetWindowHandle(), input);
       }
     }
 

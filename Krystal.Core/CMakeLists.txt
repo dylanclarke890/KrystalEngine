@@ -87,12 +87,6 @@ target_sources(Krystal.Core
       include/Krystal.Core/TypeTraits.hpp
       include/Krystal.Core/Visitor.hpp
 
-      # Commands
-      include/Krystal.Core/Commands/CommandArena.hpp
-      include/Krystal.Core/Commands/CommandList.hpp
-      include/Krystal.Core/Commands/CommandListReader.hpp
-      include/Krystal.Core/Commands/CommandType.hpp
-
       # Containers
       include/Krystal.Core/Containers/Array.hpp
       include/Krystal.Core/Containers/BloomFilter.hpp
@@ -116,10 +110,6 @@ target_sources(Krystal.Core
       include/Krystal.Core/Detection/Compiler.hpp
       include/Krystal.Core/Detection/CPU.hpp
       include/Krystal.Core/Detection/OS.hpp
-
-      # Events
-      include/Krystal.Core/Events/Event.hpp
-      include/Krystal.Core/Events/EventManager.hpp
 
       # IO
       include/Krystal.Core/IO/Backends/NativeFileBackend.hpp
@@ -239,9 +229,6 @@ target_sources(Krystal.Core
 
   PRIVATE
     # Detection
-    
-    # Events
-    src/Events/EventManager.cpp
     
     # IO
     src/IO/Backends/NativeFileBackend.cpp
