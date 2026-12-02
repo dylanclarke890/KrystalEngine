@@ -81,6 +81,9 @@ namespace krys
     /// line to it.
     void AddArcTo(Vec2f corner, Vec2f end, float radius) noexcept;
 
+    /// @brief Adds `path`'s contours, moved by `offset`.
+    void AddPath(const Path &path, Vec2f offset = {}) noexcept;
+
     /// @brief Maps every point by `transform`.
     void Transform(const AffineTransform &transform) noexcept;
 

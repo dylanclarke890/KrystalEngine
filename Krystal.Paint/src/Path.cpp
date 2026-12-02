@@ -258,6 +258,35 @@ namespace krys
     AddArc(centre, {radius, radius}, startAngle, endAngle, sine < 0.f);
   }
 
+  void Path::AddPath(const Path &path, Vec2f offset) noexcept
+  {
+    const auto points = path.Points();
+    size_t next = 0u;
+    for (const auto verb : path.Verbs())
+    {
+      switch (verb)
+      {
+        case PathVerb::MoveTo:
+          MoveTo(points[next] + offset);
+          next += 1u;
+          break;
+        case PathVerb::LineTo:
+          LineTo(points[next] + offset);
+          next += 1u;
+          break;
+        case PathVerb::QuadTo:
+          QuadTo(points[next] + offset, points[next + 1u] + offset);
+          next += 2u;
+          break;
+        case PathVerb::CubicTo:
+          CubicTo(points[next] + offset, points[next + 1u] + offset, points[next + 2u] + offset);
+          next += 3u;
+          break;
+        case PathVerb::Close: Close(); break;
+      }
+    }
+  }
+
   void Path::Transform(const AffineTransform &transform) noexcept
   {
     auto map = [&transform](Vec2f point) -> Vec2f

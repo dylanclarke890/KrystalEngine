@@ -443,35 +443,6 @@ namespace krys::boo
   }
 
   /// @brief Appends @p path to @p into, moved by @p offset.
-  static void AppendTranslated(Path &into, const Path &path, Vec2f offset) noexcept
-  {
-    auto points = path.Points();
-    size_t next = 0;
-    for (auto verb : path.Verbs())
-    {
-      switch (verb)
-      {
-        case PathVerb::MoveTo:
-          into.MoveTo(points[next] + offset);
-          next += 1;
-          break;
-        case PathVerb::LineTo:
-          into.LineTo(points[next] + offset);
-          next += 1;
-          break;
-        case PathVerb::QuadTo:
-          into.QuadTo(points[next] + offset, points[next + 1] + offset);
-          next += 2;
-          break;
-        case PathVerb::CubicTo:
-          into.CubicTo(points[next] + offset, points[next + 1] + offset, points[next + 2] + offset);
-          next += 3;
-          break;
-        case PathVerb::Close: into.Close(); break;
-      }
-    }
-  }
-
   void GraphicsContextRender2D::DrawGlyphs(const web::Font &font, Span<const web::GlyphBufferGlyph> glyphs,
                                            Span<const web::GlyphBufferAdvance> advances,
                                            const PointF &position, web::FontSmoothingMode) noexcept
@@ -525,16 +496,8 @@ namespace krys::boo
     }
     if (stroke)
     {
-      // Stroked glyphs are their outlines, stroked as one path.
-      Path outlines;
-      for (size_t i = 0; i < glyphIndices.size(); ++i)
-      {
-        AppendTranslated(outlines, face->GlyphPath(glyphIndices[i], size), position.ToVec2f() + positions[i]);
-      }
-      if (!outlines.IsEmpty())
-      {
-        _renderer.StrokePath(outlines, CurrentStrokeStyle(StrokeThickness()), StrokeBrushPaint().Paint());
-      }
+      _renderer.StrokeGlyphs(*face, size, glyphIndices, positions, position.ToVec2f(),
+                             CurrentStrokeStyle(StrokeThickness()), StrokeBrushPaint().Paint());
     }
 
     if (isVertical)

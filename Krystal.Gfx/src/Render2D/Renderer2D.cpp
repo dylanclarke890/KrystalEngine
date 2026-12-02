@@ -1725,6 +1725,21 @@ void main()
       AffineTransform(), mask.Texture, _nearestSampler, gradient, pattern);
   }
 
+  void Renderer2D::StrokeGlyphs(const text::FontFace &face, float size, Span<const uint32> glyphs,
+                                Span<const Vec2f> positions, Vec2f origin, const StrokeStyle &style,
+                                const Paint2D &paint) noexcept
+  {
+    Path outlines;
+    for (size_t i = 0u; i < std::min(glyphs.size(), positions.size()); ++i)
+    {
+      outlines.AddPath(face.GlyphPath(glyphs[i], size), origin + positions[i]);
+    }
+    if (!outlines.IsEmpty())
+    {
+      StrokePath(outlines, style, paint);
+    }
+  }
+
   void Renderer2D::DrawGlyphs(const text::FontFace &face, float size, Span<const uint32> glyphs,
                               Span<const Vec2f> positions, Vec2f origin, const Paint2D &paint) noexcept
   {

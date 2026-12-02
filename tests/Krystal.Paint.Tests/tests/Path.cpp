@@ -128,4 +128,17 @@ namespace krys::tests
     CHECK(circle.Contains({7.f, 7.f}));
     CHECK_FALSE(circle.Contains({7.2f, 7.2f}));
   }
+
+  TEST_CASE("Path: adding another path", "[Paint][Path]")
+  {
+    Path square;
+    square.AddRect({0.f, 0.f, 2.f, 2.f});
+    Path both;
+    both.AddPath(square);
+    both.AddPath(square, {10.f, 0.f});
+    CHECK(both.Verbs().size() == 2u * square.Verbs().size());
+    CHECK(both.FastBoundingRect() == RectF(0.f, 0.f, 12.f, 2.f));
+    CHECK(both.Contains({11.f, 1.f}));
+    CHECK_FALSE(both.Contains({5.f, 1.f}));
+  }
 }

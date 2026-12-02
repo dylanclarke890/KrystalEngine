@@ -300,6 +300,28 @@ namespace krys::gfx::tests
     CHECK(std::abs(Total(Read(), 3) - expected) < expected * 0.02);
   }
 
+  TEST_CASE_METHOD(TextFixture, "Renderer2D: strokes glyphs' outlines", "[Gfx][Render2D][GPU]")
+  {
+    UseTarget(320u, 320u);
+    const uint32 glyphs[] {_face->GlyphIndex(U'l')};
+    const Vec2f positions[] {{0.f, 0.f}};
+    Draw([&](Renderer2D &renderer)
+         { renderer.StrokeGlyphs(*_face, 300.f, glyphs, positions, {100.f, 290.f}, {.Width = 2.f}, Red); });
+    // An l is a stem: stroked, its edges are painted and its middle, wider than the stroke, isn't.
+    const auto bitmap = _face->Rasterise(glyphs[0], 300.f, 0.f);
+    REQUIRE(bitmap.has_value());
+    const auto pixels = Read();
+    const int32 middleX = 100 + bitmap->Bounds.X() + bitmap->Bounds.Width() / 2;
+    const int32 middleY = 290 + bitmap->Bounds.Y() + bitmap->Bounds.Height() / 2;
+    auto red = [&](int32 x, int32 y)
+    {
+      return pixels[static_cast<size_t>(y) * 320u + static_cast<size_t>(x)][0];
+    };
+    CHECK(red(middleX, middleY) == 0u);
+    CHECK(red(100 + bitmap->Bounds.X(), middleY) > 0u);
+    CHECK(red(100 + bitmap->Bounds.MaxX() - 1, middleY) > 0u);
+  }
+
   TEST_CASE_METHOD(TextFixture, "Renderer2D: casts text shadows", "[Gfx][Render2D][GPU]")
   {
     UseTarget(64u, 48u);

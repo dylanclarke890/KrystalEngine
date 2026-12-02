@@ -724,6 +724,12 @@ namespace krys::gfx
     void DrawGlyphs(const text::FontFace &face, float size, Span<const uint32> glyphs,
                     Span<const Vec2f> positions, Vec2f origin, const Paint2D &paint) noexcept;
 
+    /// @brief Strokes the outlines of `glyphs` from `face` at `size` pixels per em, each at `origin` plus its
+    /// position on the baseline, as one path; unhinted, as stroked text is.
+    void StrokeGlyphs(const text::FontFace &face, float size, Span<const uint32> glyphs,
+                      Span<const Vec2f> positions, Vec2f origin, const StrokeStyle &style,
+                      const Paint2D &paint) noexcept;
+
     /// @brief Draws the whole of a texture into `destination`.
     void DrawImage(TextureHandle texture, const RectF &destination,
                    const ImageOptions &options = {}) noexcept;
