@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/Editing/EditingStyle.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Css/Font/GenericFontFamilyNames.hpp"
@@ -52,7 +53,6 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFontElement.hpp"
@@ -2572,7 +2572,7 @@ namespace krys::web
       auto color = TextColorFromStyle(style);
       if (color.IsOpaque())
       {
-        _applyFontColor = SerialisationForHTML(color);
+        _applyFontColor = SerialisationForHtml(color);
         (void)style.RemoveProperty(PropertyId::Color);
       }
     }

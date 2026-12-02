@@ -30,6 +30,7 @@
  */
 
 #include "Krystal.Web/Html/Forms/InputTypes/ColorInputType.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Parser/ParserContext.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/ColorInlines.hpp"
@@ -39,7 +40,6 @@
 #include "Krystal.Web/Dom/Events/ScopedEventQueue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDataListElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDivElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
@@ -117,7 +117,7 @@ namespace krys::web::html
       // 6. Return the result of serializing color. If htmlCompatible is true, then do so with HTML-compatible
       //    serialization requested.
       // (An opaque sRGB colour serialises as # and six lowercase hexadecimal digits.)
-      return DOMString(SerialisationForHTML(color));
+      return DOMString(SerialisationForHtml(color));
     }
   }
 

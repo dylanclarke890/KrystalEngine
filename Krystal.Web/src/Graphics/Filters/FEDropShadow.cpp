@@ -19,9 +19,9 @@
  */
 
 #include "Krystal.Web/Graphics/Filters/FEDropShadow.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Graphics/Filters/FEGaussianBlur.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include <algorithm>

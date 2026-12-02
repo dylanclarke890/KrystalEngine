@@ -27,9 +27,9 @@
 #pragma once
 
 #include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasGradient.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasPattern.hpp"
 
@@ -64,7 +64,7 @@ namespace krys::web::html
     {
       auto visitor = CreateVisitor(std::forward<F>(f)...);
       return SwitchOn(
-        _style, [&](const Colour &color) { return visitor(SerialisationForHTML(color)); },
+        _style, [&](const Colour &color) { return visitor(SerialisationForHtml(color)); },
         [&](const Ref<CanvasGradient> &gradient) { return visitor(gradient); },
         [&](const Ref<CanvasPattern> &pattern) { return visitor(pattern); });
     }
@@ -115,7 +115,7 @@ namespace krys::web::html
     {
       return {};
     }
-    return SerialisationForHTML(std::get<Colour>(_style));
+    return SerialisationForHtml(std::get<Colour>(_style));
   }
 
   inline Colour CanvasStyle::GetColor() const noexcept

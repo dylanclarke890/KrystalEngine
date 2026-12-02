@@ -41,6 +41,7 @@ target_sources(Krystal.Maths.Tests
     tests/Compare.cpp
     tests/Convert.cpp
     tests/Easing.cpp
+    tests/Extras.cpp
     tests/Interpolate.cpp
     tests/Maths.cpp
     tests/Matrix.cpp

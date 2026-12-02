@@ -31,6 +31,7 @@
  */
 
 #include "Krystal.Web/Style/Values/Color/Color.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
@@ -41,7 +42,6 @@
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
 #include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -315,7 +315,7 @@ namespace krys::web::style
   {
     // NOTE: The specialization of style::Serialiser is used for computed value serialization, so the resolved
     // "used" value is used.
-    builder.Append(web::SerialisationForCSS(style.ColorResolvingCurrentColor(value)));
+    builder.Append(SerialisationForCss(style.ColorResolvingCurrentColor(value)));
   }
 
   // MARK: - Conversion

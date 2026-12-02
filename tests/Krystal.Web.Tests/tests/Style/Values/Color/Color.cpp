@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Style/Values/Color/Color.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Parser/InputStream.hpp"
 #include "Krystal.Web/Css/Parser/ParserContext.hpp"
@@ -11,7 +12,6 @@
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
@@ -86,7 +86,7 @@ namespace krys::web::style::tests
     /// @brief The platform colour serialised as a std::string, which Catch2 can print.
     std::string Serialised(const Colour &color)
     {
-      return ToString(web::SerialisationForCSS(color));
+      return ToString(SerialisationForCss(color));
     }
 
     constexpr auto SRGBRed = SRGBA<uint8> {255, 0, 0};

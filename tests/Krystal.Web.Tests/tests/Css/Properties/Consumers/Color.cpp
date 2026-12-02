@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Parser/InputStream.hpp"
 #include "Krystal.Web/Css/Parser/ParserContext.hpp"
@@ -18,7 +19,6 @@
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -278,7 +278,7 @@ namespace krys::web::css::tests
       auto lab = Parse(u8"lab(calc(25 * 2) 0 0)");
       REQUIRE(lab);
       CHECK_FALSE(lab->IsResolved());
-      auto resolved = SerialisationForCSS(Resolve(*lab));
+      auto resolved = SerialisationForCss(Resolve(*lab));
       CHECK(std::string(resolved.begin(), resolved.end()) == "lab(50 0 0)");
     }
 

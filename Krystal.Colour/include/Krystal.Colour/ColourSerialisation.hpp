@@ -33,21 +33,18 @@
 namespace krys
 {
   class Colour;
-}
 
-namespace krys::web
-{
-  /// @brief Returns the color serialised according to CSS.
+  /// @brief Returns the colour serialised according to CSS.
   /// @see https://drafts.csswg.org/css-color-4/#serializing-color-values
-  KRYS_NODISCARD utf8_string SerialisationForCSS(const Colour &color) noexcept;
+  KRYS_NODISCARD utf8_string SerialisationForCss(const Colour &colour) noexcept;
 
-  /// @brief Returns the color serialised according to HTML5.
+  /// @brief Returns the colour serialised according to HTML5.
   /// @see https://html.spec.whatwg.org/multipage/canvas.html#fill-and-stroke-styles (10 September 2015).
-  KRYS_NODISCARD utf8_string SerialisationForHTML(const Colour &color) noexcept;
+  KRYS_NODISCARD utf8_string SerialisationForHtml(const Colour &colour) noexcept;
 
-  /// @brief Returns the color serialised for DumpRenderTree: #RRGGBB, #RRGGBBAA or the CSS serialisation.
-  KRYS_NODISCARD utf8_string SerialisationForRenderTreeAsText(const Colour &color) noexcept;
+  /// @brief Returns the colour serialised for DumpRenderTree: #RRGGBB, #RRGGBBAA or the CSS serialisation.
+  KRYS_NODISCARD utf8_string SerialisationForRenderTreeAsText(const Colour &colour) noexcept;
 
-  /// @brief Returns the CSS name of the color space, as used by `color()`.
-  KRYS_NODISCARD utf8_stringview Serialisation(ColourSpace colorSpace) noexcept;
+  /// @brief Returns the CSS name of the colour space, as used by `color()`.
+  KRYS_NODISCARD utf8_stringview CssName(ColourSpace colourSpace) noexcept;
 }

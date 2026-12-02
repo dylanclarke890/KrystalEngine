@@ -1,15 +1,16 @@
-﻿#include "Krystal.Web/Css/Values/NumberFormatting.hpp"
+﻿#include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include <charconv>
 #include <cmath>
 #include <string>
 #include <string_view>
 
-namespace krys::web
+namespace krys
 {
-  void FormatCSSNumber(StringBuilder &builder, double number) noexcept
+  void FormatCssNumber(StringBuilder &builder, double number) noexcept
   {
     if (std::isnan(number))
     {
@@ -52,10 +53,10 @@ namespace krys::web
     builder.Append(formatted);
   }
 
-  utf8_string FormatCSSNumber(double number) noexcept
+  utf8_string FormatCssNumber(double number) noexcept
   {
     StringBuilder builder;
-    FormatCSSNumber(builder, number);
+    FormatCssNumber(builder, number);
     return krys::move(builder).ToString();
   }
 

@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Booey/ColorChooserOverlay.hpp"
 #include "Krystal.Booey/View.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Platform/Choosers/ColorChooserClient.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include <algorithm>
@@ -32,7 +32,7 @@ namespace krys::boo
     /// @brief Whether @p a and @p b are the same colour, as colour inputs see them.
     KRYS_NODISCARD bool SameColor(const Colour &a, const Colour &b) noexcept
     {
-      return web::SerialisationForHTML(a) == web::SerialisationForHTML(b);
+      return SerialisationForHtml(a) == SerialisationForHtml(b);
     }
 
     KRYS_NODISCARD utf8_string Number(int32 value) noexcept
@@ -134,7 +134,7 @@ namespace krys::boo
       }
       html += u8"<div data-index=" + Number(static_cast<int32>(i)) + u8" class=\"swatch"
               + (selected ? utf8_string(u8" selected") : utf8_string()) + u8"\" title=\"";
-      auto serialised = web::SerialisationForHTML(_colors[i]);
+      auto serialised = SerialisationForHtml(_colors[i]);
       AppendEscaped(html, serialised);
       html += u8"\" style=\"background: ";
       AppendEscaped(html, serialised);

@@ -21,6 +21,7 @@
 
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Colour/ColourLuminance.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Css/Values/Color/ContrastColorResolver.hpp"
@@ -29,7 +30,6 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
 #include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Graphics/Controls/ButtonPart.hpp"
 #include "Krystal.Web/Graphics/Controls/ColorWellPart.hpp"
 #include "Krystal.Web/Graphics/Controls/InnerSpinButtonPart.hpp"
@@ -1593,7 +1593,7 @@ namespace krys::web
     {
       color = BlendSourceOver(Colour::white, color);
     }
-    (void)swatch.SetInlineStyleProperty(css::PropertyId::BackgroundColor, SerialisationForHTML(color));
+    (void)swatch.SetInlineStyleProperty(css::PropertyId::BackgroundColor, SerialisationForHtml(color));
   }
 
   void RenderTheme::AdjustSliderThumbStyle(RenderStyle &style, const web::Element *element) const noexcept

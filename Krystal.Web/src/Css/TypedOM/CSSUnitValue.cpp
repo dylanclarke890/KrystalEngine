@@ -28,10 +28,10 @@
  */
 
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
+#include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Web/Css/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Calc/Value.hpp"
 #include "Krystal.Web/Css/Parser/ParserFastPaths.hpp"
-#include "Krystal.Web/Css/Values/NumberFormatting.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 #include <cmath>
@@ -78,7 +78,7 @@ namespace krys::web
 
   void CSSUnitValue::Serialise(StringBuilder &builder, EnumSet<SerialisationArguments>) const noexcept
   {
-    FormatCSSNumber(builder, _value);
+    FormatCssNumber(builder, _value);
     builder.Append(UnitSerialisation());
   }
 

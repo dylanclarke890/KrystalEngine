@@ -544,7 +544,6 @@ namespace krys
   }
 
   /// @brief Writes the colour as a render tree dump does: `#RRGGBB`, `#RRGGBBAA` or its CSS serialisation.
-  /// @note Defined by Krystal.Web, which owns the CSS serialisation; a program that writes colours links it.
   TextStream &operator<<(TextStream &ts, const Colour &colour) noexcept;
 
   /// @brief Whether @p color is black in its own colour space (Core's `IsBlack`).

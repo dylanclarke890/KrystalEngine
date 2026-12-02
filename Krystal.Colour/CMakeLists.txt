@@ -40,6 +40,7 @@ target_sources(Krystal.Colour
       include/Krystal.Colour/ColourMatrix.hpp
       include/Krystal.Colour/ColourModels.hpp
       include/Krystal.Colour/ColourNormalization.hpp
+      include/Krystal.Colour/ColourSerialisation.hpp
       include/Krystal.Colour/ColourSpace.hpp
       include/Krystal.Colour/ColourTextStream.hpp
       include/Krystal.Colour/ColourTransferFunctions.hpp
@@ -51,5 +52,6 @@ target_sources(Krystal.Colour
     src/ColourConversion.cpp
     src/ColourInterpolation.cpp
     src/ColourLuminance.cpp
+    src/ColourSerialisation.cpp
     src/ColourTextStream.cpp
 )

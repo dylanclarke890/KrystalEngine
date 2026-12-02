@@ -27,11 +27,11 @@
 #pragma once
 
 #include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Values/Color/RelativeColor.hpp"
 #include "Krystal.Web/Css/Values/Color/RelativeColorResolver.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Style/Values/Color/ResolvedColor.hpp"
@@ -105,7 +105,7 @@ namespace krys::web::style
       builder.Append(u8"color(from ");
       SerialisationForCSSTokenization(builder, context, relative.Origin);
       builder.Append(u8' ');
-      builder.Append(web::Serialisation(ColourSpaceFor<ColorType>));
+      builder.Append(CssName(ColourSpaceFor<ColorType>));
     }
     else
     {

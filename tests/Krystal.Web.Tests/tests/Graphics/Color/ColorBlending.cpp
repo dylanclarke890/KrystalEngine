@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 
 namespace krys::web::tests
 {
@@ -18,15 +18,15 @@ namespace krys::web::tests
     // Invisible sources return the backdrop.
     CHECK(BlendSourceOver(Colour::white, SRGBA<uint8> {255, 0, 0, 0}) == Colour {Colour::white});
 
-    CHECK(SerialisationForCSS(BlendSourceOver(Colour::white, SRGBA<uint8> {255, 0, 0, 128}))
+    CHECK(SerialisationForCss(BlendSourceOver(Colour::white, SRGBA<uint8> {255, 0, 0, 128}))
           == u8"rgb(255, 127, 127)");
-    CHECK(SerialisationForCSS(BlendSourceOver(SRGBA<uint8> {0, 0, 255, 128}, SRGBA<uint8> {255, 0, 0, 128}))
+    CHECK(SerialisationForCss(BlendSourceOver(SRGBA<uint8> {0, 0, 255, 128}, SRGBA<uint8> {255, 0, 0, 128}))
           == u8"rgba(170, 0, 84, 0.75)");
   }
 
   TEST_CASE("ColorBlending: BlendWithWhite", "[Graphics][Color][Blending]")
   {
-    CHECK(SerialisationForCSS(BlendWithWhite(Colour::red)) == u8"rgba(255, 0, 0, 0.8)");
+    CHECK(SerialisationForCss(BlendWithWhite(Colour::red)) == u8"rgba(255, 0, 0, 0.8)");
     // White needs the least transparency (60%) to stay non-negative.
     CHECK(BlendWithWhite(Colour::white).AlphaByte() == 153);
 

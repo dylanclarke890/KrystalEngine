@@ -19,8 +19,8 @@
  */
 
 #include "Krystal.Web/Svg/Internals/SVGPathStringBuilder.hpp"
+#include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/NumberFormatting.hpp"
 
 namespace krys::web
 {

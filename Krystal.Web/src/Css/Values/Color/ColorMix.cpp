@@ -25,13 +25,13 @@
  */
 
 #include "Krystal.Web/Css/Values/Color/ColorMix.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorMixResolver.hpp"
 #include "Krystal.Web/Css/Values/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesValueVisitation.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 
 namespace krys::web::css

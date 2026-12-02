@@ -3274,7 +3274,7 @@ namespace krys::web::html
 
   DOMString CanvasRenderingContext2DBase::State::ShadowColorString() const noexcept
   {
-    return SerialisationForHTML(ShadowColor);
+    return SerialisationForHtml(ShadowColor);
   }
 
   void CanvasRenderingContext2DBase::RealizeSaves() noexcept

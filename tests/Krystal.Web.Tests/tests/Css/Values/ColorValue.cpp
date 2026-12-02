@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/Css/Values/ColorValue.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web.Tests/Css/ColorTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 
 namespace krys::web::css::tests
 {
@@ -28,8 +28,7 @@ namespace krys::web::css::tests
   {
     CHECK(CssText(*ColorValue::Create(ColorKeyword(ValueId::Red))) == "red");
     CHECK(CssText(*ColorValue::Create(ColorKeyword(ValueId::Currentcolor))) == "currentcolor");
-    CHECK(CssText(*ColorValue::Create(Colour {Colour::blue}))
-          == ToNarrow(web::SerialisationForCSS(Colour::blue)));
+    CHECK(CssText(*ColorValue::Create(Colour {Colour::blue})) == ToNarrow(SerialisationForCss(Colour::blue)));
   }
 
   TEST_CASE_METHOD(ValueFixture, "ColorValue equality and hashing", "[CSS][Values][ColorValue]")
@@ -84,11 +83,9 @@ namespace krys::web::css::tests
       }
 
       CHECK(CssText(*pool.CreateColorValue(Colour::transparentBlack))
-            == ToNarrow(web::SerialisationForCSS(Colour::transparentBlack)));
-      CHECK(CssText(*pool.CreateColorValue(Colour::white))
-            == ToNarrow(web::SerialisationForCSS(Colour::white)));
-      CHECK(CssText(*pool.CreateColorValue(Colour::black))
-            == ToNarrow(web::SerialisationForCSS(Colour::black)));
+            == ToNarrow(SerialisationForCss(Colour::transparentBlack)));
+      CHECK(CssText(*pool.CreateColorValue(Colour::white)) == ToNarrow(SerialisationForCss(Colour::white)));
+      CHECK(CssText(*pool.CreateColorValue(Colour::black)) == ToNarrow(SerialisationForCss(Colour::black)));
     }
 
     SECTION("Other colours are cached per pool")

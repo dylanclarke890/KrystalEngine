@@ -21,8 +21,8 @@
  */
 
 #include "Krystal.Web/Svg/SVGTransformValue.hpp"
+#include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Values/NumberFormatting.hpp"
 #include <cmath>
 
 namespace krys::web

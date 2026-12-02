@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Values/Color/HexColor.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 
 namespace krys::web::css
 {
@@ -34,6 +34,6 @@ namespace krys::web::css
   void Serialiser<HexColor>::operator()(StringBuilder &builder, const SerialisationContext &,
                                         const HexColor &value) noexcept
   {
-    builder.Append(web::SerialisationForCSS(Colour {value.Value}));
+    builder.Append(SerialisationForCss(Colour {value.Value}));
   }
 }

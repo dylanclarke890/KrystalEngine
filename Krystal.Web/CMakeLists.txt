@@ -460,7 +460,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Parser/TokenSerialisationMode.hpp
   include/Krystal.Web/Css/Parser/TokenType.hpp
   include/Krystal.Web/Css/Parser/VariableParser.hpp
-  include/Krystal.Web/Css/Values/NumberFormatting.hpp
   include/Krystal.Web/Css/Values/PrimitiveValueMappings.hpp
   include/Krystal.Web/Css/Properties/Consumers/Align.hpp
   include/Krystal.Web/Css/Properties/Consumers/Anchor.hpp
@@ -944,7 +943,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/CSSOM/StyleAttributeMutationScope.cpp
   src/Css/StyleSheets/StyleSheetContents.cpp
   src/Css/CSSOM/StyleSheetList.cpp
-  src/Css/Values/NumberFormatting.cpp
   src/Css/Values/ToLengthConversionData.cpp
   src/Css/TypedOM/Color/CSSColor.cpp
   src/Css/TypedOM/Color/CSSColorValue.cpp
@@ -1422,7 +1420,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Color/ColorBlending.hpp
   include/Krystal.Web/Graphics/Color/ColorInterpolation.hpp
   include/Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp
-  include/Krystal.Web/Graphics/Color/ColorSerialisation.hpp
   include/Krystal.Web/Graphics/Color/DestinationColorSpace.hpp
   include/Krystal.Web/Graphics/Color/NamedColors.hpp
   include/Krystal.Web/Graphics/Controls/ButtonPart.hpp
@@ -1635,7 +1632,6 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Color/ColorBlending.cpp
   src/Graphics/Color/ColorInterpolation.cpp
   src/Graphics/Color/ColorInterpolationMethod.cpp
-  src/Graphics/Color/ColorSerialisation.cpp
   src/Graphics/Color/DestinationColorSpace.cpp
   src/Graphics/Color/NamedColors.cpp
   src/Graphics/Controls/ControlFactory.cpp

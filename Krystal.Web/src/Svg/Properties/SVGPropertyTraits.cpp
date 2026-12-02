@@ -24,13 +24,13 @@
  */
 
 #include "Krystal.Web/Svg/Properties/SVGPropertyTraits.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringToIntegerConversion.hpp"
 #include "Krystal.Web/Css/Parser/ParserContext.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/ColorInlines.hpp"
 #include "Krystal.Web/Css/Values/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
@@ -89,6 +89,6 @@ namespace krys::web
 
   DOMString SVGPropertyTraits<Colour>::ToString(const Colour &type) noexcept
   {
-    return SerialisationForHTML(type);
+    return SerialisationForHtml(type);
   }
 }

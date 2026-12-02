@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Color/AbsoluteColorResolver.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorDescriptors.hpp"
@@ -34,7 +35,6 @@
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 
 namespace krys::web::css
 {
@@ -94,7 +94,7 @@ namespace krys::web::css
       if constexpr (D::UsesColorFunctionForSerialisation)
       {
         builder.Append(u8"color(");
-        builder.Append(web::Serialisation(ColourSpaceFor<typename D::ColorType>));
+        builder.Append(CssName(ColourSpaceFor<typename D::ColorType>));
         builder.Append(u8' ');
       }
       else

@@ -25,9 +25,9 @@
  */
 
 #include "Krystal.Web/Style/Values/Color/ResolvedColor.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Color/ResolvedColor.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Color/Color.hpp"
 
 namespace krys::web::style
@@ -44,12 +44,12 @@ namespace krys::web::style
   void SerialisationForCSSTokenization(StringBuilder &builder, const css::SerialisationContext &,
                                        const ResolvedColor &value) noexcept
   {
-    builder.Append(web::SerialisationForCSS(value.Value));
+    builder.Append(SerialisationForCss(value.Value));
   }
 
   CSSOMString SerialisationForCSSTokenization(const css::SerialisationContext &,
                                               const ResolvedColor &value) noexcept
   {
-    return web::SerialisationForCSS(value.Value);
+    return SerialisationForCss(value.Value);
   }
 }

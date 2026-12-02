@@ -181,6 +181,7 @@ target_sources(Krystal.Core
       include/Krystal.Core/Strings/ASCII.hpp
       include/Krystal.Core/Strings/CodePointIterator.hpp
       include/Krystal.Core/Strings/HexNumber.hpp
+      include/Krystal.Core/Strings/NumberFormatting.hpp
       include/Krystal.Core/Strings/ParsingUtilities.hpp
       include/Krystal.Core/Strings/String.hpp
       include/Krystal.Core/Strings/StringAtom.hpp
@@ -271,6 +272,7 @@ target_sources(Krystal.Core
     src/Utils/ScopedProfiler.cpp
 
     # Strings
+    src/Strings/NumberFormatting.cpp
     src/Strings/StringBuilder.cpp
     src/Strings/TextStream.cpp
 )

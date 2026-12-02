@@ -25,11 +25,11 @@
  */
 
 #include "Krystal.Web/Css/Values/Color/ColorLayers.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorLayersResolver.hpp"
 #include "Krystal.Web/Css/Values/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 
 namespace krys::web::css
 {

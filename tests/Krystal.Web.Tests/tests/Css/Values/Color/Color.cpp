@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Css/Values/Color/Color.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web.Tests/Css/ColorTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
@@ -17,7 +18,6 @@
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 
 namespace krys::web::css::tests
 {
@@ -163,7 +163,7 @@ namespace krys::web::css::tests
 
     Color resolved {ResolvedColor {Colour::blue}};
     CHECK(Resolve(resolved) == Colour::blue);
-    CHECK(SerialiseForTest(resolved) == web::SerialisationForCSS(Colour::blue));
+    CHECK(SerialiseForTest(resolved) == SerialisationForCss(Colour::blue));
 
     CHECK_FALSE(ContainsCurrentColor(Hex(1, 2, 3)));
     CHECK_FALSE(ContainsColorSchemeDependentColor(resolved));

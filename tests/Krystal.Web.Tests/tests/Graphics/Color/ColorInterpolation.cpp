@@ -3,8 +3,8 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Colour/ColourLuminance.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include <cmath>
 #include <limits>
 
@@ -18,7 +18,7 @@ namespace krys::web::tests
                                     AlphaPremultiplication::Premultiplied};
     auto mixed = InterpolateColors(srgb, Colour::red, 0.5, Colour::blue, 0.5);
     CHECK(mixed.Space() == ColourSpace::ExtendedSRGB);
-    CHECK(SerialisationForCSS(mixed) == u8"color(srgb 0.5 0 0.5)");
+    CHECK(SerialisationForCss(mixed) == u8"color(srgb 0.5 0 0.5)");
 
     ColourInterpolationMethod oklab {ColourInterpolationMethod::OKLab {},
                                      AlphaPremultiplication::Unpremultiplied};

@@ -24,14 +24,14 @@
  */
 
 #include "Krystal.Web/Css/Values/Color/ResolvedColor.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 
 namespace krys::web::css
 {
   void Serialiser<ResolvedColor>::operator()(StringBuilder &builder, const SerialisationContext &,
                                              const ResolvedColor &value) noexcept
   {
-    builder.Append(web::SerialisationForCSS(value.Value));
+    builder.Append(SerialisationForCss(value.Value));
   }
 }

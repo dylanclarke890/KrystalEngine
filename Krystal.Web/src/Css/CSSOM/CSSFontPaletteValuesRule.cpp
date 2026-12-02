@@ -24,11 +24,11 @@
  */
 
 #include "Krystal.Web/Css/CSSOM/CSSFontPaletteValuesRule.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include <charconv>
 
 namespace krys::web
@@ -111,7 +111,7 @@ namespace krys::web
       const auto &item = overrideColors[i];
       result.Append(item.first);
       result.Append(u8' ');
-      result.Append(SerialisationForCSS(item.second));
+      result.Append(SerialisationForCss(item.second));
     }
     return krys::move(result).ToString();
   }
@@ -163,7 +163,7 @@ namespace krys::web
         builder.Append(u8' ');
         builder.Append(overrideColors[i].first);
         builder.Append(u8' ');
-        builder.Append(SerialisationForCSS(overrideColors[i].second));
+        builder.Append(SerialisationForCss(overrideColors[i].second));
       }
       builder.Append(u8"; ");
     }

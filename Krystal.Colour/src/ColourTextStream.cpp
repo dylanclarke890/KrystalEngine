@@ -76,6 +76,8 @@
  */
 
 #include "Krystal.Colour/ColourTextStream.hpp"
+#include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 
 namespace krys
@@ -139,5 +141,10 @@ namespace krys
       },
       method.ColourSpace);
     return ts;
+  }
+
+  TextStream &operator<<(TextStream &ts, const Colour &colour) noexcept
+  {
+    return ts << SerialisationForRenderTreeAsText(colour);
   }
 }

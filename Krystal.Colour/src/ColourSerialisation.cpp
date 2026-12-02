@@ -23,20 +23,18 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Colour/ColourNormalization.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Values/NumberFormatting.hpp"
-#include <charconv>
 #include <cmath>
 
-namespace krys::web
+namespace krys
 {
   namespace
   {
@@ -50,12 +48,12 @@ namespace krys::web
 
       if (std::isfinite(value))
       {
-        FormatCSSNumber(builder, value);
+        FormatCssNumber(builder, value);
         return;
       }
 
       builder.Append(u8"calc(");
-      FormatCSSNumber(builder, value);
+      FormatCssNumber(builder, value);
       builder.Append(u8')');
     }
 
@@ -91,16 +89,16 @@ namespace krys::web
       builder.Append(u8')');
     }
 
-    template <typename ColorType>
-    KRYS_NODISCARD utf8_string SerialisationUsingColorFunction(const ColorType &color) noexcept
+    template <typename ColourType>
+    KRYS_NODISCARD utf8_string SerialisationUsingColorFunction(const ColourType &colour) noexcept
     {
-      static_assert(SameType<typename ColorType::ComponentType, float>);
+      static_assert(SameType<typename ColourType::ComponentType, float>);
 
-      auto [c1, c2, c3, alpha] = color.Unresolved();
+      auto [c1, c2, c3, alpha] = colour.Unresolved();
 
       StringBuilder builder;
       builder.Append(u8"color(");
-      builder.Append(Serialisation(ColourSpaceFor<ColorType>));
+      builder.Append(CssName(ColourSpaceFor<ColourType>));
       builder.Append(u8' ');
       AppendNumericComponent(builder, c1);
       builder.Append(u8' ');
@@ -111,21 +109,21 @@ namespace krys::web
       return krys::move(builder).ToString();
     }
 
-    KRYS_NODISCARD utf8_string SerialisationUsingColorFunction(const SRGBA<uint8> &color) noexcept
+    KRYS_NODISCARD utf8_string SerialisationUsingColorFunction(const SRGBA<uint8> &colour) noexcept
     {
-      return SerialisationUsingColorFunction(ConvertColour<SRGBA<float>>(color));
+      return SerialisationUsingColorFunction(ConvertColour<SRGBA<float>>(colour));
     }
 
-    template <typename ColorType>
-    KRYS_NODISCARD utf8_string SerialisationOfLabLikeColorsForCSS(const ColorType &color) noexcept
+    template <typename ColourType>
+    KRYS_NODISCARD utf8_string SerialisationOfLabLikeColoursForCss(const ColourType &colour) noexcept
     {
-      static_assert(SameType<typename ColorType::ComponentType, float>);
+      static_assert(SameType<typename ColourType::ComponentType, float>);
 
       // https://www.w3.org/TR/css-color-4/#serializing-lab-lch
-      auto [c1, c2, c3, alpha] = color.Unresolved();
+      auto [c1, c2, c3, alpha] = colour.Unresolved();
 
       StringBuilder builder;
-      builder.Append(Serialisation(ColourSpaceFor<ColorType>));
+      builder.Append(CssName(ColourSpaceFor<ColourType>));
       builder.Append(u8'(');
       AppendNumericComponent(builder, c1);
       builder.Append(u8' ');
@@ -136,20 +134,20 @@ namespace krys::web
       return krys::move(builder).ToString();
     }
 
-    template <typename ColorType>
-    KRYS_NODISCARD utf8_string SerialisationOfLCHLikeColorsForCSS(const ColorType &color) noexcept
+    template <typename ColourType>
+    KRYS_NODISCARD utf8_string SerialisationOfLCHLikeColoursForCss(const ColourType &colour) noexcept
     {
-      static_assert(SameType<typename ColorType::ComponentType, float>);
+      static_assert(SameType<typename ColourType::ComponentType, float>);
 
       // https://www.w3.org/TR/css-color-4/#serializing-lab-lch
 
       // NOTE: It is unclear whether normalizing the hue component for serialization is required. The question
       // has been raised with the editors as https://github.com/w3c/csswg-drafts/issues/7782.
 
-      auto [c1, c2, c3, alpha] = color.Unresolved();
+      auto [c1, c2, c3, alpha] = colour.Unresolved();
 
       StringBuilder builder;
-      builder.Append(Serialisation(ColourSpaceFor<ColorType>));
+      builder.Append(CssName(ColourSpaceFor<ColourType>));
       builder.Append(u8'(');
       AppendNumericComponent(builder, c1);
       builder.Append(u8' ');
@@ -187,15 +185,15 @@ namespace krys::web
       return {{DecimalDigit((alpha * 10 + 0x7F) / 0xFF), u8'\0', u8'\0', u8'\0'}};
     }
 
-    KRYS_NODISCARD utf8_string SerialisationForCSS(SRGBA<uint8> color,
+    KRYS_NODISCARD utf8_string SerialisationForCss(SRGBA<uint8> colour,
                                                    bool useColorFunctionSerialisation) noexcept
     {
       if (useColorFunctionSerialisation)
       {
-        return SerialisationUsingColorFunction(color);
+        return SerialisationUsingColorFunction(colour);
       }
 
-      auto [red, green, blue, alpha] = color.Resolved();
+      auto [red, green, blue, alpha] = colour.Resolved();
 
       StringBuilder builder;
       builder.Append(alpha == 0xFF ? u8"rgb(" : u8"rgba(");
@@ -229,15 +227,15 @@ namespace krys::web
       return krys::move(builder).ToString();
     }
 
-    KRYS_NODISCARD utf8_string SerialisationForHTML(SRGBA<uint8> color,
+    KRYS_NODISCARD utf8_string SerialisationForHtml(SRGBA<uint8> colour,
                                                     bool useColorFunctionSerialisation) noexcept
     {
       if (useColorFunctionSerialisation)
       {
-        return SerialisationUsingColorFunction(color);
+        return SerialisationUsingColorFunction(colour);
       }
 
-      auto [red, green, blue, alpha] = color.Resolved();
+      auto [red, green, blue, alpha] = colour.Resolved();
       if (alpha == 0xFF)
       {
         StringBuilder builder;
@@ -248,18 +246,18 @@ namespace krys::web
         return krys::move(builder).ToString();
       }
 
-      return web::SerialisationForCSS(Colour {color});
+      return SerialisationForCss(Colour {colour});
     }
 
-    KRYS_NODISCARD utf8_string SerialisationForRenderTreeAsText(SRGBA<uint8> color,
+    KRYS_NODISCARD utf8_string SerialisationForRenderTreeAsText(SRGBA<uint8> colour,
                                                                 bool useColorFunctionSerialisation) noexcept
     {
       if (useColorFunctionSerialisation)
       {
-        return SerialisationUsingColorFunction(color);
+        return SerialisationUsingColorFunction(colour);
       }
 
-      auto [red, green, blue, alpha] = color.Resolved();
+      auto [red, green, blue, alpha] = colour.Resolved();
 
       StringBuilder builder;
       builder.Append(u8"#");
@@ -276,71 +274,71 @@ namespace krys::web
 
     // MARK: SRGBA<float> overloads
 
-    KRYS_NODISCARD utf8_string SerialisationForCSS(const SRGBA<float> &color,
+    KRYS_NODISCARD utf8_string SerialisationForCss(const SRGBA<float> &colour,
                                                    bool useColorFunctionSerialisation) noexcept
     {
       if (useColorFunctionSerialisation)
       {
-        return SerialisationUsingColorFunction(color);
+        return SerialisationUsingColorFunction(colour);
       }
 
-      return SerialisationForCSS(ConvertColour<SRGBA<uint8>>(color), false);
+      return SerialisationForCss(ConvertColour<SRGBA<uint8>>(colour), false);
     }
 
-    KRYS_NODISCARD utf8_string SerialisationForHTML(const SRGBA<float> &color,
+    KRYS_NODISCARD utf8_string SerialisationForHtml(const SRGBA<float> &colour,
                                                     bool useColorFunctionSerialisation) noexcept
     {
       if (useColorFunctionSerialisation)
       {
-        return SerialisationUsingColorFunction(color);
+        return SerialisationUsingColorFunction(colour);
       }
 
-      return SerialisationForHTML(ConvertColour<SRGBA<uint8>>(color), false);
+      return SerialisationForHtml(ConvertColour<SRGBA<uint8>>(colour), false);
     }
 
-    KRYS_NODISCARD utf8_string SerialisationForRenderTreeAsText(const SRGBA<float> &color,
+    KRYS_NODISCARD utf8_string SerialisationForRenderTreeAsText(const SRGBA<float> &colour,
                                                                 bool useColorFunctionSerialisation) noexcept
     {
-      return SerialisationForCSS(color, useColorFunctionSerialisation);
+      return SerialisationForCss(colour, useColorFunctionSerialisation);
     }
 
-    // MARK: Color types always serialised with color()
+    // MARK: Colour types always serialised with color()
 
     // A98RGB, DisplayP3, ExtendedA98RGB, ExtendedDisplayP3, ExtendedLinearDisplayP3, ExtendedLinearSRGBA,
     // ExtendedProPhotoRGB, ExtendedRec2020, ExtendedSRGBA, LinearDisplayP3, LinearSRGBA, ProPhotoRGB,
     // Rec2020, XYZA<D50> and XYZA<D65> serialise with color() in every context.
-    template <typename ColorType>
+    template <typename ColourType>
     concept SerialisedUsingColorFunction =
-      OneOf<ColorType, A98RGB<float>, DisplayP3<float>, ExtendedA98RGB<float>, ExtendedDisplayP3<float>,
+      OneOf<ColourType, A98RGB<float>, DisplayP3<float>, ExtendedA98RGB<float>, ExtendedDisplayP3<float>,
             ExtendedLinearDisplayP3<float>, ExtendedLinearSRGBA<float>, ExtendedProPhotoRGB<float>,
             ExtendedRec2020<float>, ExtendedSRGBA<float>, LinearDisplayP3<float>, LinearSRGBA<float>,
             ProPhotoRGB<float>, Rec2020<float>, XYZA<float, WhitePoint::D50>, XYZA<float, WhitePoint::D65>>;
 
-    template <SerialisedUsingColorFunction ColorType>
-    KRYS_NODISCARD utf8_string SerialisationForCSS(const ColorType &color, bool) noexcept
+    template <SerialisedUsingColorFunction ColourType>
+    KRYS_NODISCARD utf8_string SerialisationForCss(const ColourType &colour, bool) noexcept
     {
-      return SerialisationUsingColorFunction(color);
+      return SerialisationUsingColorFunction(colour);
     }
 
-    template <SerialisedUsingColorFunction ColorType>
-    KRYS_NODISCARD utf8_string SerialisationForHTML(const ColorType &color, bool) noexcept
+    template <SerialisedUsingColorFunction ColourType>
+    KRYS_NODISCARD utf8_string SerialisationForHtml(const ColourType &colour, bool) noexcept
     {
-      return SerialisationUsingColorFunction(color);
+      return SerialisationUsingColorFunction(colour);
     }
 
-    template <SerialisedUsingColorFunction ColorType>
-    KRYS_NODISCARD utf8_string SerialisationForRenderTreeAsText(const ColorType &color, bool) noexcept
+    template <SerialisedUsingColorFunction ColourType>
+    KRYS_NODISCARD utf8_string SerialisationForRenderTreeAsText(const ColourType &colour, bool) noexcept
     {
-      return SerialisationUsingColorFunction(color);
+      return SerialisationUsingColorFunction(colour);
     }
 
     // MARK: HSLA<float> and HWBA<float> overloads
 
-    template <typename ColorType>
-    concept SerialisedAsLegacyRGB = OneOf<ColorType, HSLA<float>, HWBA<float>>;
+    template <typename ColourType>
+    concept SerialisedAsLegacyRGB = OneOf<ColourType, HSLA<float>, HWBA<float>>;
 
-    template <SerialisedAsLegacyRGB ColorType>
-    KRYS_NODISCARD utf8_string SerialisationForCSS(const ColorType &color,
+    template <SerialisedAsLegacyRGB ColourType>
+    KRYS_NODISCARD utf8_string SerialisationForCss(const ColourType &colour,
                                                    bool useColorFunctionSerialisation) noexcept
     {
       // FIXME: The spec is not completely clear on whether missing components should be
@@ -350,90 +348,92 @@ namespace krys::web
       if (useColorFunctionSerialisation)
       {
         return SerialisationUsingColorFunction(
-          ConvertColourCarryingForwardMissing<ExtendedSRGBA<float>>(color));
+          ConvertColourCarryingForwardMissing<ExtendedSRGBA<float>>(colour));
       }
 
-      return SerialisationForCSS(ConvertColour<SRGBA<uint8>>(color), false);
+      return SerialisationForCss(ConvertColour<SRGBA<uint8>>(colour), false);
     }
 
-    template <SerialisedAsLegacyRGB ColorType>
-    KRYS_NODISCARD utf8_string SerialisationForHTML(const ColorType &color,
+    template <SerialisedAsLegacyRGB ColourType>
+    KRYS_NODISCARD utf8_string SerialisationForHtml(const ColourType &colour,
                                                     bool useColorFunctionSerialisation) noexcept
     {
-      return SerialisationForHTML(ConvertColour<SRGBA<uint8>>(color), useColorFunctionSerialisation);
+      return SerialisationForHtml(ConvertColour<SRGBA<uint8>>(colour), useColorFunctionSerialisation);
     }
 
-    template <SerialisedAsLegacyRGB ColorType>
-    KRYS_NODISCARD utf8_string SerialisationForRenderTreeAsText(const ColorType &color,
+    template <SerialisedAsLegacyRGB ColourType>
+    KRYS_NODISCARD utf8_string SerialisationForRenderTreeAsText(const ColourType &colour,
                                                                 bool useColorFunctionSerialisation) noexcept
     {
-      return SerialisationForRenderTreeAsText(ConvertColour<SRGBA<uint8>>(color),
+      return SerialisationForRenderTreeAsText(ConvertColour<SRGBA<uint8>>(colour),
                                               useColorFunctionSerialisation);
     }
 
     // MARK: Lab<float>, LCHA<float>, OKLab<float> and OKLCHA<float> overloads
 
-    template <typename ColorType>
-    concept SerialisedAsLabLike = OneOf<ColorType, Lab<float>, OKLab<float>>;
+    template <typename ColourType>
+    concept SerialisedAsLabLike = OneOf<ColourType, Lab<float>, OKLab<float>>;
 
-    template <typename ColorType>
-    concept SerialisedAsLCHLike = OneOf<ColorType, LCHA<float>, OKLCHA<float>>;
+    template <typename ColourType>
+    concept SerialisedAsLCHLike = OneOf<ColourType, LCHA<float>, OKLCHA<float>>;
 
-    template <typename ColorType>
-    concept SerialisedWithOwnFunction = SerialisedAsLabLike<ColorType> || SerialisedAsLCHLike<ColorType>;
+    template <typename ColourType>
+    concept SerialisedWithOwnFunction = SerialisedAsLabLike<ColourType> || SerialisedAsLCHLike<ColourType>;
 
-    template <SerialisedWithOwnFunction ColorType>
-    KRYS_NODISCARD utf8_string SerialisationForCSS(const ColorType &color, bool) noexcept
+    template <SerialisedWithOwnFunction ColourType>
+    KRYS_NODISCARD utf8_string SerialisationForCss(const ColourType &colour, bool) noexcept
     {
-      if constexpr (SerialisedAsLabLike<ColorType>)
+      if constexpr (SerialisedAsLabLike<ColourType>)
       {
-        return SerialisationOfLabLikeColorsForCSS(color);
+        return SerialisationOfLabLikeColoursForCss(colour);
       }
       else
       {
-        return SerialisationOfLCHLikeColorsForCSS(color);
+        return SerialisationOfLCHLikeColoursForCss(colour);
       }
     }
 
-    template <SerialisedWithOwnFunction ColorType>
-    KRYS_NODISCARD utf8_string SerialisationForHTML(const ColorType &color,
+    template <SerialisedWithOwnFunction ColourType>
+    KRYS_NODISCARD utf8_string SerialisationForHtml(const ColourType &colour,
                                                     bool useColorFunctionSerialisation) noexcept
     {
-      return SerialisationForCSS(color, useColorFunctionSerialisation);
+      return SerialisationForCss(colour, useColorFunctionSerialisation);
     }
 
-    template <SerialisedWithOwnFunction ColorType>
-    KRYS_NODISCARD utf8_string SerialisationForRenderTreeAsText(const ColorType &color,
+    template <SerialisedWithOwnFunction ColourType>
+    KRYS_NODISCARD utf8_string SerialisationForRenderTreeAsText(const ColourType &colour,
                                                                 bool useColorFunctionSerialisation) noexcept
     {
-      return SerialisationForCSS(color, useColorFunctionSerialisation);
+      return SerialisationForCss(colour, useColorFunctionSerialisation);
     }
   }
 
-  utf8_string SerialisationForCSS(const Colour &color) noexcept
+  utf8_string SerialisationForCss(const Colour &colour) noexcept
   {
-    return color.CallOnUnderlyingType(
-      [&](const auto &underlyingColor)
-      { return SerialisationForCSS(underlyingColor, color.UsesColorFunctionSerialisation()); });
+    return colour.CallOnUnderlyingType(
+      [&](const auto &underlyingColour)
+      { return SerialisationForCss(underlyingColour, colour.UsesColorFunctionSerialisation()); });
   }
 
-  utf8_string SerialisationForHTML(const Colour &color) noexcept
+  utf8_string SerialisationForHtml(const Colour &colour) noexcept
   {
-    return color.CallOnUnderlyingType(
-      [&](const auto &underlyingColor)
-      { return SerialisationForHTML(underlyingColor, color.UsesColorFunctionSerialisation()); });
+    return colour.CallOnUnderlyingType(
+      [&](const auto &underlyingColour)
+      { return SerialisationForHtml(underlyingColour, colour.UsesColorFunctionSerialisation()); });
   }
 
-  utf8_string SerialisationForRenderTreeAsText(const Colour &color) noexcept
+  utf8_string SerialisationForRenderTreeAsText(const Colour &colour) noexcept
   {
-    return color.CallOnUnderlyingType(
-      [&](const auto &underlyingColor)
-      { return SerialisationForRenderTreeAsText(underlyingColor, color.UsesColorFunctionSerialisation()); });
+    return colour.CallOnUnderlyingType(
+      [&](const auto &underlyingColour)
+      {
+        return SerialisationForRenderTreeAsText(underlyingColour, colour.UsesColorFunctionSerialisation());
+      });
   }
 
-  utf8_stringview Serialisation(ColourSpace colorSpace) noexcept
+  utf8_stringview CssName(ColourSpace colourSpace) noexcept
   {
-    switch (colorSpace)
+    switch (colourSpace)
     {
       case ColourSpace::A98RGB:
       case ColourSpace::ExtendedA98RGB:
@@ -505,13 +505,5 @@ namespace krys::web
     }
 
     krys_unreachable();
-  }
-}
-
-namespace krys
-{
-  TextStream &operator<<(TextStream &ts, const Colour &colour) noexcept
-  {
-    return ts << web::SerialisationForRenderTreeAsText(colour);
   }
 }

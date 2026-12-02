@@ -67,6 +67,7 @@ target_sources(Krystal.Core.Tests
 	PRIVATE tests/Strings/StringAtom.cpp
 	PRIVATE tests/Strings/StringBuilder.cpp
 	PRIVATE tests/Strings/StringToIntegerConversion.cpp
+	PRIVATE tests/Strings/NumberFormatting.cpp
 	PRIVATE tests/Strings/ParsingUtilities.cpp
 	PRIVATE tests/Strings/TextStream.cpp
 	PRIVATE tests/Strings/Unicode.cpp
