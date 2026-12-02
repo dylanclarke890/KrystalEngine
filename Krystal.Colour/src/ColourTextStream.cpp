@@ -147,4 +147,15 @@ namespace krys
   {
     return ts << SerialisationForRenderTreeAsText(colour);
   }
+
+  TextStream &operator<<(TextStream &ts, DestinationColourSpace space) noexcept
+  {
+    switch (space)
+    {
+      case DestinationColourSpace::SRGB:       ts << u8"sRGB"; break;
+      case DestinationColourSpace::LinearSRGB: ts << u8"LinearSRGB"; break;
+      case DestinationColourSpace::DisplayP3:  ts << u8"DisplayP3"; break;
+    }
+    return ts;
+  }
 }

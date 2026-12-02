@@ -19,7 +19,7 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceMasker.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -94,8 +94,8 @@ namespace krys::web
       // The content is drawn in sRGB; with `color-interpolation: linearRGB`, a luminance mask's luminance
       // is of its colours in linear light.
       const auto &drawColorSpace = Style().ColorInterpolation() == ColorInterpolation::LinearRGB
-                                     ? DestinationColorSpace::LinearSRGB()
-                                     : DestinationColorSpace::SRGB();
+                                     ? DestinationColourSpace::LinearSRGB
+                                     : DestinationColourSpace::SRGB;
       maskerData->MaskImage = context->CreateScaledImageBuffer(decoratedBounds, scale);
       if (!maskerData->MaskImage)
       {
@@ -119,7 +119,7 @@ namespace krys::web
   }
 
   bool LegacyRenderSVGResourceMasker::DrawContentIntoMaskImage(MaskerData *maskerData,
-                                                               const DestinationColorSpace &colorSpace,
+                                                               DestinationColourSpace colorSpace,
                                                                RenderObject *object) noexcept
   {
     RefPtr<ImageBuffer> maskImage = maskerData->MaskImage;

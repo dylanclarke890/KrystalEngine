@@ -83,7 +83,7 @@ namespace krys::web
     KRYS_NODISCARD static Ref<FEComponentTransfer>
       Create(const ComponentTransferFunction &redFunction, const ComponentTransferFunction &greenFunction,
              const ComponentTransferFunction &blueFunction, const ComponentTransferFunction &alphaFunction,
-             const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+             DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     KRYS_NODISCARD static Ref<FEComponentTransfer> Create(ComponentTransferFunctions &&functions) noexcept;
 
@@ -134,7 +134,7 @@ namespace krys::web
                         const ComponentTransferFunction &greenFunction,
                         const ComponentTransferFunction &blueFunction,
                         const ComponentTransferFunction &alphaFunction,
-                        const DestinationColorSpace &colorSpace) noexcept;
+                        DestinationColourSpace colorSpace) noexcept;
 
     explicit FEComponentTransfer(ComponentTransferFunctions &&functions) noexcept;
 

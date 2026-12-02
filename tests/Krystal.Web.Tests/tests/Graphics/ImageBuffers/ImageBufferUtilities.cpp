@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Graphics/ImageBuffers/ImageBufferUtilities.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
 #include "Krystal.Image/ImageDecoder.hpp"
 #include "Krystal.Text/Base64.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ByteArrayPixelBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/ImageFrame.hpp"
 #include <cstdlib>
@@ -18,7 +18,7 @@ namespace krys::web::tests
       const uint8 half = alphaFormat == AlphaPremultiplication::Premultiplied ? 128 : 255;
       const uint8 bytes[] = {255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, half, half, half, 128};
       auto buffer = ByteArrayPixelBuffer::Create(
-        {alphaFormat, PixelFormat::RGBA8, DestinationColorSpace::SRGB()}, {2, 2}, Span<const uint8>(bytes));
+        {alphaFormat, PixelFormat::RGBA8, DestinationColourSpace::SRGB}, {2, 2}, Span<const uint8>(bytes));
       REQUIRE(buffer);
       return *buffer;
     }
@@ -101,7 +101,7 @@ namespace krys::web::tests
     {
       CHECK(EncodeData(*Pixels(AlphaPremultiplication::Unpremultiplied), u8"image/gif").empty());
       auto empty = ByteArrayPixelBuffer::TryCreate(
-        {AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8, DestinationColorSpace::SRGB()}, {0, 0});
+        {AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8, DestinationColourSpace::SRGB}, {0, 0});
       if (empty)
       {
         CHECK(EncodeData(*empty, u8"image/png").empty());

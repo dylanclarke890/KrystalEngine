@@ -77,11 +77,11 @@ namespace krys::boo
     // A luminance mask's drawing goes through a layer that turns its luminance into alpha.
     if (backend->IsLuminanceMask())
     {
-      renderer->BeginLayer(1.f, BlendMode::Normal,
-                           LayerFilter::LuminanceToAlpha(backend->LuminanceMaskColorSpace()
-                                                             == web::DestinationColorSpace::LinearSRGB()
-                                                           ? FilterColourSpace::LinearSRGB
-                                                           : FilterColourSpace::SRGB));
+      renderer->BeginLayer(
+        1.f, BlendMode::Normal,
+        LayerFilter::LuminanceToAlpha(backend->LuminanceMaskColorSpace() == DestinationColourSpace::LinearSRGB
+                                        ? FilterColourSpace::LinearSRGB
+                                        : FilterColourSpace::SRGB));
     }
     {
       GraphicsContextRender2D context(

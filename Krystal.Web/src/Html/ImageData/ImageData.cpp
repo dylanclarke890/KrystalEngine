@@ -28,8 +28,8 @@
  */
 
 #include "Krystal.Web/Html/ImageData/ImageData.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 #include <cstring>
 #include <limits>
 
@@ -246,7 +246,7 @@ namespace krys::web::html
   {
     auto uint8Data = _data.AsUint8ClampedArray();
     PixelBufferFormat format {AlphaPremultiplication::Unpremultiplied, web::PixelFormat::RGBA8,
-                              ToDestinationColorSpace(_colorSpace)};
+                              ToDestinationColourSpace(_colorSpace)};
     return ByteArrayPixelBuffer::Create(format, _size, *uint8Data);
   }
 

@@ -34,7 +34,7 @@ namespace krys::web
                                                  const PointI &targetOffset, EdgeModeType edgeMode,
                                                  const PointF &kernelUnitLength, bool preserveAlpha,
                                                  const List<float> &kernelMatrix,
-                                                 const DestinationColorSpace &colorSpace) noexcept
+                                                 DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new FEConvolveMatrix(kernelSize, divisor, bias, targetOffset, edgeMode, kernelUnitLength,
                                           preserveAlpha, kernelMatrix, colorSpace));
@@ -44,7 +44,7 @@ namespace krys::web
                                      const PointI &targetOffset, EdgeModeType edgeMode,
                                      const PointF &kernelUnitLength, bool preserveAlpha,
                                      const List<float> &kernelMatrix,
-                                     const DestinationColorSpace &colorSpace) noexcept
+                                     DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FEConvolveMatrix, colorSpace), _kernelSize(kernelSize),
         _divisor(divisor), _bias(bias), _targetOffset(targetOffset), _edgeMode(edgeMode),
         _kernelUnitLength(kernelUnitLength), _preserveAlpha(preserveAlpha), _kernelMatrix(kernelMatrix)

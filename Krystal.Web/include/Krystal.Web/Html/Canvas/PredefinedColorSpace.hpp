@@ -25,14 +25,10 @@
 
 #pragma once
 
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-
-namespace krys::web
-{
-  class DestinationColorSpace;
-}
 
 namespace krys::web::html
 {
@@ -43,7 +39,7 @@ namespace krys::web::html
     DisplayP3,
   };
 
-  KRYS_NODISCARD DestinationColorSpace ToDestinationColorSpace(PredefinedColorSpace) noexcept;
+  KRYS_NODISCARD DestinationColourSpace ToDestinationColourSpace(PredefinedColorSpace) noexcept;
 
-  KRYS_NODISCARD Maybe<PredefinedColorSpace> ToPredefinedColorSpace(const DestinationColorSpace &) noexcept;
+  KRYS_NODISCARD Maybe<PredefinedColorSpace> ToPredefinedColorSpace(DestinationColourSpace) noexcept;
 }

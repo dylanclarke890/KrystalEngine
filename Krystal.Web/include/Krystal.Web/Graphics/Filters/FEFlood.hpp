@@ -39,7 +39,7 @@ namespace krys::web
   public:
     KRYS_NODISCARD static Ref<FEFlood>
       Create(const Colour &floodColor, float floodOpacity,
-             const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+             DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     KRYS_NODISCARD bool operator==(const FEFlood &other) const noexcept;
 
@@ -59,7 +59,7 @@ namespace krys::web
 
     // feFlood does not perform color interpolation of any kind, so the result is always in the current
     // color space regardless of the value of color-interpolation-filters.
-    void SetOperatingColorSpace(const DestinationColorSpace &) noexcept override
+    void SetOperatingColorSpace(DestinationColourSpace) noexcept override
     {
     }
 
@@ -68,7 +68,7 @@ namespace krys::web
                                         Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
                                         const FilterImage &result, FilterNode &node) const noexcept override;
 
-    FEFlood(Colour floodColor, float floodOpacity, const DestinationColorSpace &colorSpace) noexcept;
+    FEFlood(Colour floodColor, float floodOpacity, DestinationColourSpace colorSpace) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override
     {

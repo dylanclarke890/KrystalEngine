@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
@@ -74,9 +74,9 @@ namespace krys::web::html
                                      GraphicsLayer::ContentsLayerPurpose::Canvas);
   }
 
-  DestinationColorSpace CanvasRenderingContext::ColorSpace() const noexcept
+  DestinationColourSpace CanvasRenderingContext::ColorSpace() const noexcept
   {
-    return DestinationColorSpace::SRGB();
+    return DestinationColourSpace::SRGB;
   }
 
   bool CanvasRenderingContext::WillReadFrequently() const noexcept

@@ -68,7 +68,7 @@ namespace krys::web::tests
     SECTION("A result in linear sRGB ends with a copy in sRGB")
     {
       auto offset = FEOffset::Create(0, 0);
-      offset->SetOperatingColorSpace(DestinationColorSpace::LinearSRGB());
+      offset->SetOperatingColorSpace(DestinationColourSpace::LinearSRGB);
       auto filter = GraphFilterOf({SourceGraphic::Create(), offset});
       auto result = filter->Apply(source.get(), {0, 0, 16, 16}, results);
       REQUIRE(result);

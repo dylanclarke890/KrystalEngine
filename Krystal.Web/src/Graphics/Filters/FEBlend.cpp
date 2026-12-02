@@ -30,12 +30,12 @@
 
 namespace krys::web
 {
-  Ref<FEBlend> FEBlend::Create(BlendMode mode, const DestinationColorSpace &colorSpace) noexcept
+  Ref<FEBlend> FEBlend::Create(BlendMode mode, DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new FEBlend(mode, colorSpace));
   }
 
-  FEBlend::FEBlend(BlendMode mode, const DestinationColorSpace &colorSpace) noexcept
+  FEBlend::FEBlend(BlendMode mode, DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FEBlend, colorSpace), _mode(mode)
   {
   }

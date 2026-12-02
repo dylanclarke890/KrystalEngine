@@ -31,7 +31,7 @@ namespace krys::web
                                                      float specularConstant, float specularExponent,
                                                      float kernelUnitLengthX, float kernelUnitLengthY,
                                                      Ref<LightSource> &&lightSource,
-                                                     const DestinationColorSpace &colorSpace) noexcept
+                                                     DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new FESpecularLighting(lightingColor, surfaceScale, specularConstant, specularExponent,
                                             kernelUnitLengthX, kernelUnitLengthY, krys::move(lightSource),
@@ -42,7 +42,7 @@ namespace krys::web
                                          float specularConstant, float specularExponent,
                                          float kernelUnitLengthX, float kernelUnitLengthY,
                                          Ref<LightSource> &&lightSource,
-                                         const DestinationColorSpace &colorSpace) noexcept
+                                         DestinationColourSpace colorSpace) noexcept
       : FELighting(FilterEffect::Type::FESpecularLighting, lightingColor, surfaceScale, 0, specularConstant,
                    specularExponent, kernelUnitLengthX, kernelUnitLengthY, krys::move(lightSource),
                    colorSpace)

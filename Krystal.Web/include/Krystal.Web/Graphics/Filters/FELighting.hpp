@@ -107,7 +107,7 @@ namespace krys::web
     FELighting(Type type, Colour lightingColor, float surfaceScale, float diffuseConstant,
                float specularConstant, float specularExponent, float kernelUnitLengthX,
                float kernelUnitLengthY, Ref<LightSource> &&lightSource,
-               const DestinationColorSpace &colorSpace) noexcept;
+               DestinationColourSpace colorSpace) noexcept;
 
     using FilterEffect::operator==;
 

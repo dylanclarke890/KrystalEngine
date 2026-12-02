@@ -47,6 +47,7 @@ target_sources(Krystal.Colour
       include/Krystal.Colour/ColourTransferFunctions.hpp
       include/Krystal.Colour/ColourTypes.hpp
       include/Krystal.Colour/ColourUtilities.hpp
+      include/Krystal.Colour/DestinationColourSpace.hpp
       include/Krystal.Colour/NamedColours.hpp
 
   PRIVATE

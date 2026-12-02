@@ -111,11 +111,11 @@ namespace krys::web::tests
     SECTION("Results are in the effect's operating colour space")
     {
       auto offset = FEOffset::Create(0, 0);
-      offset->SetOperatingColorSpace(DestinationColorSpace::LinearSRGB());
+      offset->SetOperatingColorSpace(DestinationColourSpace::LinearSRGB);
       auto filter = FilterOf({SourceGraphic::Create(), offset});
       auto result = filter->Apply(source.get(), {0, 0, 16, 16}, results);
       REQUIRE(result);
-      CHECK(result->ColorSpace() == DestinationColorSpace::LinearSRGB());
+      CHECK(result->ColorSpace() == DestinationColourSpace::LinearSRGB);
     }
 
     SECTION("Without an accelerated backend, nothing is applied")
@@ -139,7 +139,7 @@ namespace krys::web::tests
   {
     auto image = [](float x)
     {
-      return FilterImage::Create({}, {x, 0, 1, 1}, {}, false, true, DestinationColorSpace::SRGB());
+      return FilterImage::Create({}, {x, 0, 1, 1}, {}, false, true, DestinationColourSpace::SRGB);
     };
 
     SECTION("Inputs are taken from the top of the stack, the topmost first")
@@ -163,14 +163,14 @@ namespace krys::web::tests
       auto results = CountingResults(count);
       auto displacement =
         FEDisplacementMap::Create(ChannelSelectorType::CHANNEL_R, ChannelSelectorType::CHANNEL_G, 4);
-      displacement->SetOperatingColorSpace(DestinationColorSpace::LinearSRGB());
+      displacement->SetOperatingColorSpace(DestinationColourSpace::LinearSRGB);
       FilterImageVector inputs {FilterImage::Create(FilterRegion, FilterRegion, {0, 0, 32, 32}, false, true,
-                                                    DestinationColorSpace::SRGB()),
+                                                    DestinationColourSpace::SRGB),
                                 FilterImage::Create(FilterRegion, FilterRegion, {0, 0, 32, 32}, false, true,
-                                                    DestinationColorSpace::LinearSRGB())};
+                                                    DestinationColourSpace::LinearSRGB)};
       auto result = displacement->Apply(*filter, inputs, results);
       REQUIRE(result);
-      CHECK(result->ColorSpace() == DestinationColorSpace::SRGB());
+      CHECK(result->ColorSpace() == DestinationColourSpace::SRGB);
     }
 
     SECTION("Equal lighting effects have equal lights")
@@ -232,7 +232,7 @@ namespace krys::web::tests
     FilterResults results;
     auto image = []
     {
-      return FilterImage::Create({}, {}, {0, 0, 1, 1}, false, true, DestinationColorSpace::SRGB());
+      return FilterImage::Create({}, {}, {0, 0, 1, 1}, false, true, DestinationColourSpace::SRGB);
     };
     Ref<FilterEffect> a = FEOffset::Create(1, 0);
     Ref<FilterEffect> b = FEOffset::Create(2, 0);
@@ -255,7 +255,7 @@ namespace krys::web::tests
   {
     auto filter = FilterOf({}, {2, 2});
     auto result = FilterImage::Create(FilterRegion, FilterRegion, {10, 20, 64, 64}, false, true,
-                                      DestinationColorSpace::SRGB());
+                                      DestinationColourSpace::SRGB);
     LightSource::PaintingData data;
 
     SECTION("A distant light points along its azimuth and elevation")

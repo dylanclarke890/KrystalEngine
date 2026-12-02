@@ -26,12 +26,12 @@
 
 namespace krys::web
 {
-  Ref<FEMerge> FEMerge::Create(uint32 numberOfEffectInputs, const DestinationColorSpace &colorSpace) noexcept
+  Ref<FEMerge> FEMerge::Create(uint32 numberOfEffectInputs, DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new FEMerge(numberOfEffectInputs, colorSpace));
   }
 
-  FEMerge::FEMerge(uint32 numberOfEffectInputs, const DestinationColorSpace &colorSpace) noexcept
+  FEMerge::FEMerge(uint32 numberOfEffectInputs, DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FEMerge, colorSpace), _numberOfEffectInputs(numberOfEffectInputs)
   {
   }

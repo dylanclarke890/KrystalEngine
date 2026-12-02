@@ -27,12 +27,12 @@
 
 namespace krys::web
 {
-  Ref<FETile> FETile::Create(const DestinationColorSpace &colorSpace) noexcept
+  Ref<FETile> FETile::Create(DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new FETile(colorSpace));
   }
 
-  FETile::FETile(const DestinationColorSpace &colorSpace) noexcept
+  FETile::FETile(DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FETile, colorSpace)
   {
   }

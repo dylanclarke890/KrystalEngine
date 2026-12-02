@@ -2,6 +2,7 @@
 
 #include "Krystal.Colour/AlphaPremultiplication.hpp"
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 
 namespace krys
 {
@@ -14,4 +15,6 @@ namespace krys
   TextStream &operator<<(TextStream &ts, HueInterpolationMethod hueInterpolationMethod) noexcept;
 
   TextStream &operator<<(TextStream &ts, const ColourInterpolationMethod &method) noexcept;
+
+  TextStream &operator<<(TextStream &ts, DestinationColourSpace space) noexcept;
 }

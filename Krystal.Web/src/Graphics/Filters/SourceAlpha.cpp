@@ -24,12 +24,12 @@
 
 namespace krys::web
 {
-  Ref<SourceAlpha> SourceAlpha::Create(const DestinationColorSpace &colorSpace) noexcept
+  Ref<SourceAlpha> SourceAlpha::Create(DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new SourceAlpha(colorSpace));
   }
 
-  SourceAlpha::SourceAlpha(const DestinationColorSpace &colorSpace) noexcept
+  SourceAlpha::SourceAlpha(DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::SourceAlpha, colorSpace)
   {
   }

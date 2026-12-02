@@ -22,6 +22,7 @@
  */
 
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
+#include "Krystal.Colour/ColourTextStream.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterResults.hpp"
@@ -29,7 +30,7 @@
 
 namespace krys::web
 {
-  FilterEffect::FilterEffect(Type type, const DestinationColorSpace &colorSpace) noexcept
+  FilterEffect::FilterEffect(Type type, DestinationColourSpace colorSpace) noexcept
       : FilterFunction(type), _operatingColorSpace(colorSpace)
   {
   }

@@ -1413,7 +1413,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Animation/AnimationUtilities.hpp
   include/Krystal.Web/Graphics/Animation/IterationCompositeOperation.hpp
   include/Krystal.Web/Graphics/Animation/TimingFunction.hpp
-  include/Krystal.Web/Graphics/Color/DestinationColorSpace.hpp
   include/Krystal.Web/Graphics/Controls/ButtonPart.hpp
   include/Krystal.Web/Graphics/Controls/ColorWellPart.hpp
   include/Krystal.Web/Graphics/Controls/ControlFactory.hpp
@@ -1620,7 +1619,6 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Adwaita/ToggleButtonAdwaita.cpp
   src/Graphics/Animation/AnimationUtilities.cpp
   src/Graphics/Animation/TimingFunction.cpp
-  src/Graphics/Color/DestinationColorSpace.cpp
   src/Graphics/Controls/ControlFactory.cpp
   src/Graphics/Controls/ControlPart.cpp
   src/Graphics/Controls/ControlStyle.cpp

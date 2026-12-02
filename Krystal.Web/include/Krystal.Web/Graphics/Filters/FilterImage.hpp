@@ -25,13 +25,13 @@
 
 #pragma once
 
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 
 namespace krys::web
@@ -52,7 +52,7 @@ namespace krys::web
     RectI _absoluteImageRect;
     bool _isAlphaImage {false};
     bool _isValidPremultiplied {true};
-    DestinationColorSpace _colorSpace;
+    DestinationColourSpace _colorSpace;
     RefPtr<ImageBuffer> _imageBuffer;
     Maybe<uint32> _acceleratedImage;
 
@@ -60,7 +60,7 @@ namespace krys::web
     KRYS_NODISCARD static Ref<FilterImage> Create(const RectF &primitiveSubregion, const RectF &imageRect,
                                                   const RectI &absoluteImageRect, bool isAlphaImage,
                                                   bool isValidPremultiplied,
-                                                  const DestinationColorSpace &colorSpace) noexcept;
+                                                  DestinationColourSpace colorSpace) noexcept;
 
     KRYS_NODISCARD static Ref<FilterImage> Create(const RectF &primitiveSubregion, const RectF &imageRect,
                                                   const RectI &absoluteImageRect,
@@ -99,7 +99,7 @@ namespace krys::web
       return _isValidPremultiplied;
     }
 
-    KRYS_NODISCARD const DestinationColorSpace &ColorSpace() const noexcept
+    KRYS_NODISCARD DestinationColourSpace ColorSpace() const noexcept
     {
       return _colorSpace;
     }
@@ -126,14 +126,13 @@ namespace krys::web
 
     /// @brief Nothing: the accelerated backend converts the image to the colour space each effect operates
     /// in as it reads it.
-    void TransformToColorSpace(const DestinationColorSpace &) noexcept
+    void TransformToColorSpace(DestinationColourSpace) noexcept
     {
     }
 
   private:
     FilterImage(const RectF &primitiveSubregion, const RectF &imageRect, const RectI &absoluteImageRect,
-                bool isAlphaImage, bool isValidPremultiplied,
-                const DestinationColorSpace &colorSpace) noexcept;
+                bool isAlphaImage, bool isValidPremultiplied, DestinationColourSpace colorSpace) noexcept;
 
     FilterImage(const RectF &primitiveSubregion, const RectF &imageRect, const RectI &absoluteImageRect,
                 Ref<ImageBuffer> &&imageBuffer) noexcept;

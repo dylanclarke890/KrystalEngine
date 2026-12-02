@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
@@ -18,7 +19,6 @@ namespace krys
 
 namespace krys::web
 {
-  class DestinationColorSpace;
   class Filter;
   class FilterEffect;
   class FilterEffectApplier;
@@ -79,7 +79,7 @@ namespace krys::web
 
     /// @brief @p colour's straight components in @p colorSpace, from 0 to 1.
     KRYS_NODISCARD static Array<float, 4> ComponentsOf(const Colour &colour,
-                                                       const DestinationColorSpace &colorSpace) noexcept;
+                                                       DestinationColourSpace colorSpace) noexcept;
 
     /// @brief @p rect with any negative size as 0, as a node's region.
     KRYS_NODISCARD static RectI Region(RectI rect) noexcept;

@@ -107,7 +107,7 @@ namespace krys::web
 
           if (effectElement.GetColorInterpolation() == ColorInterpolation::LinearRGB)
           {
-            effect->SetOperatingColorSpace(DestinationColorSpace::LinearSRGB());
+            effect->SetOperatingColorSpace(DestinationColourSpace::LinearSRGB);
           }
 
           graph.AddNamedNode(DOMStringAtom(effectElement.Result()), Ref<FilterEffect>(effect));

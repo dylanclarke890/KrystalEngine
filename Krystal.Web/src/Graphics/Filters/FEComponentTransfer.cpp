@@ -34,7 +34,7 @@ namespace krys::web
                                                        const ComponentTransferFunction &greenFunction,
                                                        const ComponentTransferFunction &blueFunction,
                                                        const ComponentTransferFunction &alphaFunction,
-                                                       const DestinationColorSpace &colorSpace) noexcept
+                                                       DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(
       *new FEComponentTransfer(redFunction, greenFunction, blueFunction, alphaFunction, colorSpace));
@@ -49,7 +49,7 @@ namespace krys::web
                                            const ComponentTransferFunction &greenFunction,
                                            const ComponentTransferFunction &blueFunction,
                                            const ComponentTransferFunction &alphaFunction,
-                                           const DestinationColorSpace &colorSpace) noexcept
+                                           DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FEComponentTransfer, colorSpace),
         _functions {redFunction, greenFunction, blueFunction, alphaFunction}
   {

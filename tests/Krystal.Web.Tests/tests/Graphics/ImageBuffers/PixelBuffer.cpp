@@ -14,7 +14,7 @@ namespace krys::web::tests
 
     KRYS_NODISCARD PixelBufferFormat Format(AlphaPremultiplication alpha, PixelFormat format) noexcept
     {
-      return {alpha, format, DestinationColorSpace::SRGB()};
+      return {alpha, format, DestinationColourSpace::SRGB};
     }
 
     /// @brief @p pixel converted from @p from to @p to.
@@ -95,17 +95,16 @@ namespace krys::web::tests
   TEST_CASE("PixelBufferConversion: converting between colour spaces",
             "[Graphics][PixelBuffer][ColorManagement]")
   {
-    auto format =
-      [](AlphaPremultiplication alpha, PixelFormat pixelFormat, const DestinationColorSpace &colorSpace)
+    auto format = [](AlphaPremultiplication alpha, PixelFormat pixelFormat, DestinationColourSpace colorSpace)
     {
       return PixelBufferFormat {alpha, pixelFormat, colorSpace};
     };
     const auto srgb =
-      format(AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8, DestinationColorSpace::SRGB());
+      format(AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8, DestinationColourSpace::SRGB);
     const auto p3 =
-      format(AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8, DestinationColorSpace::DisplayP3());
-    const auto linear = format(AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8,
-                               DestinationColorSpace::LinearSRGB());
+      format(AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8, DestinationColourSpace::DisplayP3);
+    const auto linear =
+      format(AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8, DestinationColourSpace::LinearSRGB);
 
     // sRGB's red is inside Display P3's gamut; Display P3's red is outside sRGB's, so it's clipped.
     CHECK(Convert({255, 0, 0, 255}, srgb, p3) == Pixel {234, 51, 35, 255});
@@ -117,7 +116,7 @@ namespace krys::web::tests
 
     // Colours are converted unpremultiplied, whatever the alpha formats and channel orders.
     const auto premultipliedBGRAP3 =
-      format(AlphaPremultiplication::Premultiplied, PixelFormat::BGRA8, DestinationColorSpace::DisplayP3());
+      format(AlphaPremultiplication::Premultiplied, PixelFormat::BGRA8, DestinationColourSpace::DisplayP3);
     CHECK(Convert({255, 0, 0, 128}, srgb, premultipliedBGRAP3) == Pixel {18, 26, 117, 128});
     CHECK(Convert({0, 0, 128, 128}, premultipliedBGRAP3, srgb) == Pixel {255, 0, 0, 128});
     CHECK(Convert({255, 0, 0, 0}, srgb, premultipliedBGRAP3) == Pixel {0, 0, 0, 0});

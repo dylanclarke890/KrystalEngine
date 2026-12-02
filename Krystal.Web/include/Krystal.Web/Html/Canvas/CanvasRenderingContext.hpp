@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
@@ -34,7 +35,6 @@
 
 namespace krys::web
 {
-  class DestinationColorSpace;
   class GraphicsLayer;
   class GraphicsLayerContentsDisplayDelegate;
   class ImageBuffer;
@@ -167,7 +167,7 @@ namespace krys::web::html
     }
 
     // FIXME: The pixel format (sRGB, 8 bits a channel).
-    KRYS_NODISCARD virtual DestinationColorSpace ColorSpace() const noexcept;
+    KRYS_NODISCARD virtual DestinationColourSpace ColorSpace() const noexcept;
 
     KRYS_NODISCARD virtual bool WillReadFrequently() const noexcept;
 

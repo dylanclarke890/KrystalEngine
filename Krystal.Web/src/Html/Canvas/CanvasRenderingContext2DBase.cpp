@@ -31,6 +31,7 @@
  */
 
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2DBase.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Extras.hpp"
@@ -48,7 +49,6 @@
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
@@ -2435,7 +2435,7 @@ namespace krys::web::html
     // This computation can be used for cache retrieval as well as the real putImageData.
     // We're not doing RGBA -> BGRA swizzle here, as that is not needed for cache retrieval and
     // the swizzle copy can be made at the putImageData copy site.
-    auto colorSpace = ToDestinationColorSpace(imageData.ColorSpace());
+    auto colorSpace = ToDestinationColourSpace(imageData.ColorSpace());
     uint32 bytesPerRow = static_cast<uint32>(size.Width()) * 4u;
     PixelBufferFormat cachedFormat {AlphaPremultiplication::Premultiplied, PixelFormat::RGBA8, colorSpace};
     auto cachedBuffer = ByteArrayPixelBuffer::TryCreate(cachedFormat, size);
@@ -2565,14 +2565,14 @@ namespace krys::web::html
     }
 
     PixelBufferFormat format {AlphaPremultiplication::Unpremultiplied, outputPixelFormat,
-                              ToDestinationColorSpace(computedColorSpace)};
+                              ToDestinationColourSpace(computedColorSpace)};
     RefPtr<PixelBuffer> pixelBuffer = buffer->GetPixelBuffer(format, imageDataRect);
     if (!pixelBuffer)
     {
       return Exception {ExceptionCode::InvalidStateError};
     }
 
-    krys_debug_assert(pixelBuffer->Format().ColorSpace == ToDestinationColorSpace(computedColorSpace));
+    krys_debug_assert(pixelBuffer->Format().ColorSpace == ToDestinationColourSpace(computedColorSpace));
 
     if (auto imageData =
           ImageData::Create(Ref<PixelBuffer>(krys::move(pixelBuffer)), outputImageDataPixelFormat))
@@ -3216,9 +3216,9 @@ namespace krys::web::html
     _dirtyRect = {};
   }
 
-  DestinationColorSpace CanvasRenderingContext2DBase::ColorSpace() const noexcept
+  DestinationColourSpace CanvasRenderingContext2DBase::ColorSpace() const noexcept
   {
-    return ToDestinationColorSpace(_settings.ColorSpace);
+    return ToDestinationColourSpace(_settings.ColorSpace);
   }
 
   bool CanvasRenderingContext2DBase::WillReadFrequently() const noexcept

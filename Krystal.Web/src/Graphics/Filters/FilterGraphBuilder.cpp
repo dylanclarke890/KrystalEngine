@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
 #include "Krystal.Colour/Colour.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffectApplier.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
@@ -114,17 +114,15 @@ namespace krys::web
   {
     return {.Type = kind,
             .Region = Region(result.AbsoluteImageRect()),
-            .ColourSpace = result.ColorSpace() == DestinationColorSpace::LinearSRGB()
+            .ColourSpace = result.ColorSpace() == DestinationColourSpace::LinearSRGB
                              ? FilterColourSpace::LinearSRGB
                              : FilterColourSpace::SRGB};
   }
 
   Array<float, 4> FilterGraphBuilder::ComponentsOf(const Colour &colour,
-                                                   const DestinationColorSpace &colorSpace) noexcept
+                                                   DestinationColourSpace colorSpace) noexcept
   {
-    const auto space =
-      colorSpace == DestinationColorSpace::LinearSRGB() ? ColourSpace::LinearSRGB : ColourSpace::SRGB;
-    auto components = colour.ToResolvedColourComponentsInColourSpace(space);
+    auto components = colour.ToResolvedColourComponentsInColourSpace(ToColourSpace(colorSpace));
     return {std::clamp(components[0], 0.f, 1.f), std::clamp(components[1], 0.f, 1.f),
             std::clamp(components[2], 0.f, 1.f), std::clamp(components[3], 0.f, 1.f)};
   }

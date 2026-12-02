@@ -107,7 +107,7 @@ namespace krys::web
       return nullptr;
     }
 
-    result->TransformToColorSpace(DestinationColorSpace::SRGB());
+    result->TransformToColorSpace(DestinationColourSpace::SRGB);
     return result;
   }
 

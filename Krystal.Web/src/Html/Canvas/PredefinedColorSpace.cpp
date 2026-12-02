@@ -24,29 +24,29 @@
  */
 
 #include "Krystal.Web/Html/Canvas/PredefinedColorSpace.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 
 namespace krys::web::html
 {
-  DestinationColorSpace ToDestinationColorSpace(PredefinedColorSpace colorSpace) noexcept
+  DestinationColourSpace ToDestinationColourSpace(PredefinedColorSpace colorSpace) noexcept
   {
     switch (colorSpace)
     {
-      case PredefinedColorSpace::SRGB:      return DestinationColorSpace::SRGB();
-      case PredefinedColorSpace::DisplayP3: return DestinationColorSpace::DisplayP3();
+      case PredefinedColorSpace::SRGB:      return DestinationColourSpace::SRGB;
+      case PredefinedColorSpace::DisplayP3: return DestinationColourSpace::DisplayP3;
     }
     krys_debug_assert(false);
-    return DestinationColorSpace::SRGB();
+    return DestinationColourSpace::SRGB;
   }
 
-  Maybe<PredefinedColorSpace> ToPredefinedColorSpace(const DestinationColorSpace &colorSpace) noexcept
+  Maybe<PredefinedColorSpace> ToPredefinedColorSpace(DestinationColourSpace colorSpace) noexcept
   {
-    if (colorSpace == DestinationColorSpace::SRGB())
+    if (colorSpace == DestinationColourSpace::SRGB)
     {
       return PredefinedColorSpace::SRGB;
     }
-    if (colorSpace == DestinationColorSpace::DisplayP3())
+    if (colorSpace == DestinationColourSpace::DisplayP3)
     {
       return PredefinedColorSpace::DisplayP3;
     }

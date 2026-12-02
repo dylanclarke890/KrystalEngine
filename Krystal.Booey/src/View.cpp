@@ -10,6 +10,7 @@
 #include "Krystal.Booey/PopupMenuOverlay.hpp"
 #include "Krystal.Booey/SystemClipboard.hpp"
 #include "Krystal.Booey/ValidationMessageOverlay.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
 #include "Krystal.Net/Url.hpp"
@@ -20,7 +21,6 @@
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
@@ -164,9 +164,10 @@ namespace krys::boo
       _rootLayer = layer ? &Downcast<GraphicsLayerTextureMapper>(*layer) : nullptr;
     }
 
-    KRYS_NODISCARD RefPtr<web::ImageBuffer>
-      CreateImageBuffer(const SizeF &size, web::RenderingMode mode, web::RenderingPurpose purpose,
-                        float resolutionScale, const web::DestinationColorSpace &) const noexcept override
+    KRYS_NODISCARD RefPtr<web::ImageBuffer> CreateImageBuffer(const SizeF &size, web::RenderingMode mode,
+                                                              web::RenderingPurpose purpose,
+                                                              float resolutionScale,
+                                                              DestinationColourSpace) const noexcept override
     {
       // Accelerated buffers draw into textures with Render2D; the rest record into display lists.
       // FIXME: The colour space (sRGB, 8 bits a channel).

@@ -33,13 +33,13 @@
 namespace krys::web
 {
   Ref<FEMorphology> FEMorphology::Create(MorphologyOperatorType type, float radiusX, float radiusY,
-                                         const DestinationColorSpace &colorSpace) noexcept
+                                         DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new FEMorphology(type, radiusX, radiusY, colorSpace));
   }
 
   FEMorphology::FEMorphology(MorphologyOperatorType type, float radiusX, float radiusY,
-                             const DestinationColorSpace &colorSpace) noexcept
+                             DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FEMorphology, colorSpace), _type(type),
         _radiusX(std::max(0.0f, radiusX)), _radiusY(std::max(0.0f, radiusY))
   {

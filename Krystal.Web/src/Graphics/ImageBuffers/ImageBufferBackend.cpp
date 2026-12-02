@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferBackend.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp"
@@ -75,9 +75,9 @@ namespace krys::web
     return static_cast<uint32>(Size().Width()) * PixelBuffer::BytesPerPixel(GetPixelFormat());
   }
 
-  const DestinationColorSpace &ImageBufferBackend::ColorSpace() noexcept
+  DestinationColourSpace ImageBufferBackend::ColorSpace() noexcept
   {
-    return DestinationColorSpace::SRGB();
+    return DestinationColourSpace::SRGB;
   }
 
   void ImageBufferBackend::GetPixelBuffer(const RectI &, PixelBuffer &destination) noexcept

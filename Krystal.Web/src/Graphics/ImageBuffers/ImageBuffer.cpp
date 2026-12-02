@@ -26,10 +26,10 @@
  */
 
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Net/MimeTypeRegistry.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ByteArrayPixelBuffer.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferDisplayListBackend.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferUtilities.hpp"
@@ -59,7 +59,7 @@ namespace krys::web
   }
 
   RefPtr<ImageBuffer> ImageBuffer::Create(const SizeF &size, RenderingMode mode, RenderingPurpose purpose,
-                                          float resolutionScale, const DestinationColorSpace &colorSpace,
+                                          float resolutionScale, DestinationColourSpace colorSpace,
                                           GraphicsClient *graphicsClient) noexcept
   {
     if (graphicsClient)
@@ -79,7 +79,7 @@ namespace krys::web
   RefPtr<ImageBuffer> ImageBuffer::Create(const SizeF &size, float resolutionScale) noexcept
   {
     return Create(size, RenderingMode::Unaccelerated, RenderingPurpose::Unspecified, resolutionScale,
-                  DestinationColorSpace::SRGB());
+                  DestinationColourSpace::SRGB);
   }
 
   ImageBuffer::ImageBuffer(const Parameters &parameters, const ImageBufferBackend::Info &backendInfo,
@@ -170,7 +170,7 @@ namespace krys::web
     return _backend ? _backend->LayerContentsDisplayDelegate() : nullptr;
   }
 
-  void ImageBuffer::ConvertToLuminanceMask(const DestinationColorSpace &colorSpace) noexcept
+  void ImageBuffer::ConvertToLuminanceMask(DestinationColourSpace colorSpace) noexcept
   {
     if (_backend)
     {
@@ -180,7 +180,7 @@ namespace krys::web
 
   void ImageBuffer::ConvertToLuminanceMask() noexcept
   {
-    ConvertToLuminanceMask(DestinationColorSpace::SRGB());
+    ConvertToLuminanceMask(DestinationColourSpace::SRGB);
   }
 
   SizeI ImageBuffer::BackendSize() const noexcept
@@ -239,8 +239,8 @@ namespace krys::web
                          ? AlphaPremultiplication::Premultiplied
                          : AlphaPremultiplication::Unpremultiplied;
     auto size = source->TruncatedLogicalSize();
-    auto pixelBuffer = source->GetPixelBuffer(
-      {alphaFormat, PixelFormat::RGBA8, DestinationColorSpace::SRGB()}, RectI({}, size));
+    auto pixelBuffer = source->GetPixelBuffer({alphaFormat, PixelFormat::RGBA8, DestinationColourSpace::SRGB},
+                                              RectI({}, size));
     if (!pixelBuffer)
     {
       return {};

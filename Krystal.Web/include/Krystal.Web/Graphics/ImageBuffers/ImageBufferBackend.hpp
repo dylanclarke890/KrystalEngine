@@ -69,7 +69,7 @@ namespace krys::web
   protected:
     Parameters _parameters;
     bool _isLuminanceMask {false};
-    DestinationColorSpace _luminanceMaskColorSpace {DestinationColorSpace::Space::SRGB};
+    DestinationColourSpace _luminanceMaskColorSpace {DestinationColourSpace::SRGB};
 
   public:
     virtual ~ImageBufferBackend() noexcept;
@@ -114,7 +114,7 @@ namespace krys::web
 
     KRYS_NODISCARD virtual uint32 BytesPerRow() const noexcept;
 
-    KRYS_NODISCARD static const DestinationColorSpace &ColorSpace() noexcept;
+    KRYS_NODISCARD static DestinationColourSpace ColorSpace() noexcept;
 
     KRYS_NODISCARD static PixelFormat GetPixelFormat() noexcept
     {
@@ -139,7 +139,7 @@ namespace krys::web
     /// @brief Turns what's drawn into a luminance mask: alpha is the luminance (of the colours converted to
     /// @p colorSpace) times the alpha, the colour black. The drawing backend applies it when it renders the
     /// buffer.
-    void ConvertToLuminanceMask(const DestinationColorSpace &colorSpace) noexcept
+    void ConvertToLuminanceMask(DestinationColourSpace colorSpace) noexcept
     {
       _isLuminanceMask = true;
       _luminanceMaskColorSpace = colorSpace;
@@ -151,7 +151,7 @@ namespace krys::web
     }
 
     /// @brief The colour space a luminance mask's luminance is of.
-    KRYS_NODISCARD const DestinationColorSpace &LuminanceMaskColorSpace() const noexcept
+    KRYS_NODISCARD DestinationColourSpace LuminanceMaskColorSpace() const noexcept
     {
       return _luminanceMaskColorSpace;
     }

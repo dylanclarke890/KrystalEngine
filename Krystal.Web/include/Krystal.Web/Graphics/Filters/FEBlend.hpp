@@ -38,8 +38,7 @@ namespace krys::web
 
   public:
     KRYS_NODISCARD static Ref<FEBlend>
-      Create(BlendMode mode,
-             const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+      Create(BlendMode mode, DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     KRYS_NODISCARD bool operator==(const FEBlend &other) const noexcept;
 
@@ -55,7 +54,7 @@ namespace krys::web
                                         Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
                                         const FilterImage &result, FilterNode &node) const noexcept override;
 
-    FEBlend(BlendMode mode, const DestinationColorSpace &colorSpace) noexcept;
+    FEBlend(BlendMode mode, DestinationColourSpace colorSpace) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override
     {

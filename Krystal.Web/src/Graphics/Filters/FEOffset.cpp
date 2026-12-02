@@ -30,12 +30,12 @@
 
 namespace krys::web
 {
-  Ref<FEOffset> FEOffset::Create(float dx, float dy, const DestinationColorSpace &colorSpace) noexcept
+  Ref<FEOffset> FEOffset::Create(float dx, float dy, DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new FEOffset(dx, dy, colorSpace));
   }
 
-  FEOffset::FEOffset(float dx, float dy, const DestinationColorSpace &colorSpace) noexcept
+  FEOffset::FEOffset(float dx, float dy, DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FEOffset, colorSpace), _dx(dx), _dy(dy)
   {
   }

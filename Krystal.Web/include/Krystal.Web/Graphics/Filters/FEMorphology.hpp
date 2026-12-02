@@ -46,7 +46,7 @@ namespace krys::web
   public:
     KRYS_NODISCARD static Ref<FEMorphology>
       Create(MorphologyOperatorType type, float radiusX, float radiusY,
-             const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+             DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     KRYS_NODISCARD bool operator==(const FEMorphology &other) const noexcept;
 
@@ -77,7 +77,7 @@ namespace krys::web
                                         const FilterImage &result, FilterNode &node) const noexcept override;
 
     FEMorphology(MorphologyOperatorType type, float radiusX, float radiusY,
-                 const DestinationColorSpace &colorSpace) noexcept;
+                 DestinationColourSpace colorSpace) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override
     {

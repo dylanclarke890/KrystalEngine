@@ -84,8 +84,8 @@ namespace krys::web
       return 0u;
     }
 
-    // FEImage results are always in DestinationColorSpace::SRGB()
-    void SetOperatingColorSpace(const DestinationColorSpace &) noexcept override
+    // FEImage results are always in DestinationColourSpace::SRGB
+    void SetOperatingColorSpace(DestinationColourSpace) noexcept override
     {
     }
 

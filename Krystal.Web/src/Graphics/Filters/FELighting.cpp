@@ -40,7 +40,7 @@ namespace krys::web
   FELighting::FELighting(Type type, Colour lightingColor, float surfaceScale, float diffuseConstant,
                          float specularConstant, float specularExponent, float kernelUnitLengthX,
                          float kernelUnitLengthY, Ref<LightSource> &&lightSource,
-                         const DestinationColorSpace &colorSpace) noexcept
+                         DestinationColourSpace colorSpace) noexcept
       : FilterEffect(type, colorSpace), _lightingColor(krys::move(lightingColor)),
         _surfaceScale(surfaceScale), _diffuseConstant(std::max(diffuseConstant, 0.0f)),
         _specularConstant(std::max(specularConstant, 0.0f)),

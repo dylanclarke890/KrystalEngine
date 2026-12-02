@@ -32,14 +32,14 @@ namespace krys::web
 {
   Ref<FEDisplacementMap> FEDisplacementMap::Create(ChannelSelectorType xChannelSelector,
                                                    ChannelSelectorType yChannelSelector, float scale,
-                                                   const DestinationColorSpace &colorSpace) noexcept
+                                                   DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new FEDisplacementMap(xChannelSelector, yChannelSelector, scale, colorSpace));
   }
 
   FEDisplacementMap::FEDisplacementMap(ChannelSelectorType xChannelSelector,
                                        ChannelSelectorType yChannelSelector, float scale,
-                                       const DestinationColorSpace &colorSpace) noexcept
+                                       DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FEDisplacementMap, colorSpace), _xChannelSelector(xChannelSelector),
         _yChannelSelector(yChannelSelector), _scale(scale)
   {
@@ -94,7 +94,7 @@ namespace krys::web
             intDisplacement.Width()};
   }
 
-  const DestinationColorSpace &
+  DestinationColourSpace
     FEDisplacementMap::ResultColorSpace(Span<const Ref<FilterImage>> inputs) const noexcept
   {
     // Spec: The 'color-interpolation-filters' property only applies to the 'in2' source image

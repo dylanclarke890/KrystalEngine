@@ -789,7 +789,7 @@ namespace krys::boo::tests
     SECTION("Effects in linear RGB convert back to sRGB")
     {
       auto offset = web::FEOffset::Create(0, 0);
-      offset->SetOperatingColorSpace(web::DestinationColorSpace::LinearSRGB());
+      offset->SetOperatingColorSpace(DestinationColourSpace::LinearSRGB);
       auto replayed = filtered({krys::move(offset)});
       CHECK(replayed[Width + 1][0] >= 252u);
       CHECK(replayed[Width + 1][3] == 255u);

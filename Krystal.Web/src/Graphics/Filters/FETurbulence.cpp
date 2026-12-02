@@ -32,7 +32,7 @@ namespace krys::web
 {
   Ref<FETurbulence> FETurbulence::Create(TurbulenceType type, float baseFrequencyX, float baseFrequencyY,
                                          int32 numOctaves, float seed, bool stitchTiles,
-                                         const DestinationColorSpace &colorSpace) noexcept
+                                         DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(
       *new FETurbulence(type, baseFrequencyX, baseFrequencyY, numOctaves, seed, stitchTiles, colorSpace));
@@ -40,7 +40,7 @@ namespace krys::web
 
   FETurbulence::FETurbulence(TurbulenceType type, float baseFrequencyX, float baseFrequencyY,
                              int32 numOctaves, float seed, bool stitchTiles,
-                             const DestinationColorSpace &colorSpace) noexcept
+                             DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FETurbulence, colorSpace), _type(type),
         _baseFrequencyX(baseFrequencyX), _baseFrequencyY(baseFrequencyY), _numOctaves(numOctaves),
         _seed(seed), _stitchTiles(stitchTiles)

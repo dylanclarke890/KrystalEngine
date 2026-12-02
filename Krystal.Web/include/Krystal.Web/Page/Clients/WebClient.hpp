@@ -122,8 +122,7 @@ namespace krys::web
     /// the buffer gets one of the page's (a display list).
     KRYS_NODISCARD RefPtr<ImageBuffer>
       CreateImageBuffer(const SizeF &size, RenderingMode mode, RenderingPurpose purpose,
-                        float resolutionScale,
-                        const DestinationColorSpace &colorSpace) const noexcept override
+                        float resolutionScale, DestinationColourSpace colorSpace) const noexcept override
     {
       (void)size;
       (void)mode;

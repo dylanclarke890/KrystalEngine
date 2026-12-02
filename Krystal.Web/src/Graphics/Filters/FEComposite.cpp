@@ -30,13 +30,13 @@
 namespace krys::web
 {
   Ref<FEComposite> FEComposite::Create(const CompositeOperationType &type, float k1, float k2, float k3,
-                                       float k4, const DestinationColorSpace &colorSpace) noexcept
+                                       float k4, DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new FEComposite(type, k1, k2, k3, k4, colorSpace));
   }
 
   FEComposite::FEComposite(const CompositeOperationType &type, float k1, float k2, float k3, float k4,
-                           const DestinationColorSpace &colorSpace) noexcept
+                           DestinationColourSpace colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FEComposite, colorSpace), _type(type), _k1(k1), _k2(k2), _k3(k3),
         _k4(k4)
   {

@@ -37,7 +37,7 @@ namespace krys::web
   public:
     KRYS_NODISCARD static Ref<FEMerge>
       Create(uint32 numberOfEffectInputs,
-             const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+             DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     KRYS_NODISCARD bool operator==(const FEMerge &other) const noexcept;
 
@@ -51,7 +51,7 @@ namespace krys::web
                                         Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
                                         const FilterImage &result, FilterNode &node) const noexcept override;
 
-    FEMerge(uint32 numberOfEffectInputs, const DestinationColorSpace &colorSpace) noexcept;
+    FEMerge(uint32 numberOfEffectInputs, DestinationColourSpace colorSpace) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override
     {

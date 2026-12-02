@@ -30,7 +30,7 @@ namespace krys::web
   Ref<FEDiffuseLighting> FEDiffuseLighting::Create(const Colour &lightingColor, float surfaceScale,
                                                    float diffuseConstant, float kernelUnitLengthX,
                                                    float kernelUnitLengthY, Ref<LightSource> &&lightSource,
-                                                   const DestinationColorSpace &colorSpace) noexcept
+                                                   DestinationColourSpace colorSpace) noexcept
   {
     return AdoptRef(*new FEDiffuseLighting(lightingColor, surfaceScale, diffuseConstant, kernelUnitLengthX,
                                            kernelUnitLengthY, krys::move(lightSource), colorSpace));
@@ -39,7 +39,7 @@ namespace krys::web
   FEDiffuseLighting::FEDiffuseLighting(const Colour &lightingColor, float surfaceScale, float diffuseConstant,
                                        float kernelUnitLengthX, float kernelUnitLengthY,
                                        Ref<LightSource> &&lightSource,
-                                       const DestinationColorSpace &colorSpace) noexcept
+                                       DestinationColourSpace colorSpace) noexcept
       : FELighting(FilterEffect::Type::FEDiffuseLighting, lightingColor, surfaceScale, diffuseConstant, 0, 0,
                    kernelUnitLengthX, kernelUnitLengthY, krys::move(lightSource), colorSpace)
   {

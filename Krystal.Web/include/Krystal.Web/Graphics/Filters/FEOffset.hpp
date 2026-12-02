@@ -39,8 +39,7 @@ namespace krys::web
 
   public:
     KRYS_NODISCARD static Ref<FEOffset>
-      Create(float dx, float dy,
-             const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+      Create(float dx, float dy, DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     KRYS_NODISCARD bool operator==(const FEOffset &other) const noexcept;
 
@@ -65,7 +64,7 @@ namespace krys::web
                                         Span<const Ref<FilterImage>> inputs, Span<const FilterInput> reads,
                                         const FilterImage &result, FilterNode &node) const noexcept override;
 
-    FEOffset(float dx, float dy, const DestinationColorSpace &colorSpace) noexcept;
+    FEOffset(float dx, float dy, DestinationColourSpace colorSpace) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override
     {

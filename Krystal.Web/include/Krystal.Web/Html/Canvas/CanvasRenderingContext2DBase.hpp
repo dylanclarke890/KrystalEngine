@@ -755,7 +755,7 @@ namespace krys::web::html
 
     void ClearAccumulatedDirtyRect() noexcept final;
 
-    KRYS_NODISCARD DestinationColorSpace ColorSpace() const noexcept final;
+    KRYS_NODISCARD DestinationColourSpace ColorSpace() const noexcept final;
 
     KRYS_NODISCARD bool WillReadFrequently() const noexcept final;
 

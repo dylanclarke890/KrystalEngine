@@ -22,11 +22,11 @@
 
 #pragma once
 
+#include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Paint/LayerFilter.hpp"
-#include "Krystal.Web/Graphics/Color/DestinationColorSpace.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffectApplier.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffectGeometry.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunction.hpp"
@@ -48,17 +48,17 @@ namespace krys::web
     friend class FilterGraphBuilder;
 
   protected:
-    DestinationColorSpace _operatingColorSpace {DestinationColorSpace::SRGB()};
+    DestinationColourSpace _operatingColorSpace {DestinationColourSpace::SRGB};
 
   public:
     KRYS_NODISCARD virtual bool operator==(const FilterEffect &other) const noexcept;
 
-    KRYS_NODISCARD const DestinationColorSpace &OperatingColorSpace() const noexcept
+    KRYS_NODISCARD DestinationColourSpace OperatingColorSpace() const noexcept
     {
       return _operatingColorSpace;
     }
 
-    virtual void SetOperatingColorSpace(const DestinationColorSpace &colorSpace) noexcept
+    virtual void SetOperatingColorSpace(DestinationColourSpace colorSpace) noexcept
     {
       _operatingColorSpace = colorSpace;
     }
@@ -88,7 +88,7 @@ namespace krys::web
 
   protected:
     explicit FilterEffect(Type type,
-                          const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+                          DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     template <typename FilterEffectType>
     KRYS_NODISCARD static bool AreEqual(const FilterEffectType &a, const FilterEffect &b) noexcept
@@ -120,7 +120,7 @@ namespace krys::web
       return true;
     }
 
-    KRYS_NODISCARD virtual const DestinationColorSpace &
+    KRYS_NODISCARD virtual DestinationColourSpace
       ResultColorSpace(Span<const Ref<FilterImage>>) const noexcept
     {
       return _operatingColorSpace;

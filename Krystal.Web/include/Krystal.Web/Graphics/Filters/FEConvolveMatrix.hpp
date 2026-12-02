@@ -67,7 +67,7 @@ namespace krys::web
       Create(const SizeI &kernelSize, float divisor, float bias, const PointI &targetOffset,
              EdgeModeType edgeMode, const PointF &kernelUnitLength, bool preserveAlpha,
              const List<float> &kernelMatrix,
-             const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+             DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     KRYS_NODISCARD bool operator==(const FEConvolveMatrix &other) const noexcept;
 
@@ -134,7 +134,7 @@ namespace krys::web
 
     FEConvolveMatrix(const SizeI &kernelSize, float divisor, float bias, const PointI &targetOffset,
                      EdgeModeType edgeMode, const PointF &kernelUnitLength, bool preserveAlpha,
-                     const List<float> &kernelMatrix, const DestinationColorSpace &colorSpace) noexcept;
+                     const List<float> &kernelMatrix, DestinationColourSpace colorSpace) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override
     {

@@ -144,7 +144,7 @@ namespace krys::web::tests
     {
       auto dx = Downcast<FEOffset>(*offset).Dx();
       CHECK(offset->OperatingColorSpace()
-            == (dx == 1 ? DestinationColorSpace::LinearSRGB() : DestinationColorSpace::SRGB()));
+            == (dx == 1 ? DestinationColourSpace::LinearSRGB : DestinationColourSpace::SRGB));
     }
   }
 

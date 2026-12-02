@@ -50,7 +50,7 @@ namespace krys::web
   public:
     KRYS_NODISCARD static Ref<FEDisplacementMap>
       Create(ChannelSelectorType xChannelSelector, ChannelSelectorType yChannelSelector, float scale,
-             const DestinationColorSpace &colorSpace = DestinationColorSpace::SRGB()) noexcept;
+             DestinationColourSpace colorSpace = DestinationColourSpace::SRGB) noexcept;
 
     KRYS_NODISCARD bool operator==(const FEDisplacementMap &other) const noexcept;
 
@@ -83,7 +83,7 @@ namespace krys::web
                                         const FilterImage &result, FilterNode &node) const noexcept override;
 
     FEDisplacementMap(ChannelSelectorType xChannelSelector, ChannelSelectorType yChannelSelector, float scale,
-                      const DestinationColorSpace &colorSpace) noexcept;
+                      DestinationColourSpace colorSpace) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override
     {
@@ -98,7 +98,7 @@ namespace krys::web
     KRYS_NODISCARD RectF CalculateImageRect(const Filter &filter, Span<const RectF> inputImageRects,
                                             const RectF &primitiveSubregion) const noexcept override;
 
-    KRYS_NODISCARD const DestinationColorSpace &
+    KRYS_NODISCARD DestinationColourSpace
       ResultColorSpace(Span<const Ref<FilterImage>> inputs) const noexcept override;
 
     void TransformInputsColorSpace(Span<const Ref<FilterImage>> inputs) const noexcept override;
