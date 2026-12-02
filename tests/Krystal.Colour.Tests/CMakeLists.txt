@@ -32,4 +32,5 @@ target_sources(Krystal.Colour.Tests
     tests/ColourInterpolation.cpp
     tests/ColourSerialisation.cpp
     tests/ColourUtilities.cpp
+    tests/NamedColours.cpp
 )

@@ -17,6 +17,8 @@ namespace krys::web::html::tests
     CHECK_FALSE(LegacyColor(u8""));
     CHECK_FALSE(LegacyColor(u8"transparent"));
     CHECK_FALSE(LegacyColor(u8" TransParent "));
+    // Not a named colour (WebKit's table had it), so its hex digits: a000a0.
+    CHECK(LegacyColor(u8"alpha") == SRGBA<uint8> {0xA0, 0x00, 0xA0});
     CHECK(LegacyColor(u8"   ") == SRGBA<uint8> {0, 0, 0});
     CHECK(LegacyColor(u8"red") == SRGBA<uint8> {255, 0, 0});
     CHECK(LegacyColor(u8" ReD\t") == SRGBA<uint8> {255, 0, 0});

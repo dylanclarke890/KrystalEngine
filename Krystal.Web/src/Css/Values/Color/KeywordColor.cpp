@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Css/Values/Color/KeywordColor.hpp"
+#include "Krystal.Colour/NamedColours.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Color/PlatformColorResolutionState.hpp"
-#include "Krystal.Web/Graphics/Color/NamedColors.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 
 namespace krys::web::css
@@ -90,9 +90,9 @@ namespace krys::web::css
 
     // FIXME: Investigate if this should be a constexpr map for performance.
 
-    if (auto namedColor = FindColor(ToString(keyword)))
+    if (auto namedColor = FindNamedColour(ToString(keyword)))
     {
-      return AsSRGBA(packed_colour::ARGB {namedColor->ARGBValue});
+      return *namedColor;
     }
     krys_debug_assert_msg(false, "Every absolute colour keyword is a named colour.");
     return {};
