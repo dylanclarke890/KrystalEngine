@@ -21,7 +21,9 @@ namespace krys::pal::win32
   {
   private:
     WindowSettings _settings;
-    WindowCallbacks _callbacks;
+    /// @brief Told what happens to the window; a listener that does nothing while there's none.
+    WindowListener *_listener;
+    WindowInputFlags _inputs;
     WNDCLASSW _class;
     HWND _handle {nullptr};
     CursorShape _cursor {CursorShape::Arrow};
@@ -96,7 +98,7 @@ namespace krys::pal::win32
 
     KRYS_NODISCARD WindowHandle GetWindowHandle() const noexcept override;
 
-    void SetCallbacks(WindowCallbacks &&callbacks) noexcept override;
+    void SetListener(WindowListener *listener, WindowInputFlags inputs) noexcept override;
 
     void SetCursor(CursorShape cursor) noexcept override;
 

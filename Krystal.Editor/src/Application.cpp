@@ -12,6 +12,129 @@
 
 namespace krys
 {
+  /// @brief Keeps the application's input state, swapchain and minimised state up to date with its window,
+  /// then passes each event on to the application.
+  class Application::WindowEvents final : public pal::WindowListener
+  {
+  private:
+    Application &_application;
+
+  public:
+    explicit WindowEvents(Application &application) noexcept : _application(application)
+    {
+    }
+
+    void OnMouseMove(pal::WindowHandle window, float deltaX, float deltaY, float clientX, float clientY,
+                     pal::KeyModifiers modifiers) noexcept override
+    {
+      Input().TrackMouseMove(deltaX, deltaY, clientX, clientY);
+      _application.OnMouseMove(window, deltaX, deltaY, clientX, clientY, modifiers);
+    }
+
+    void OnLockedMouseMove(pal::WindowHandle window, float deltaX, float deltaY, float rawDeltaX,
+                           float rawDeltaY, pal::KeyModifiers modifiers) noexcept override
+    {
+      Input().TrackLockedMouseMove(rawDeltaX, rawDeltaY);
+      _application.OnLockedMouseMove(window, deltaX, deltaY, rawDeltaX, rawDeltaY, modifiers);
+    }
+
+    void OnMouseButton(pal::WindowHandle window, pal::MouseButton button, pal::MouseButtonState state,
+                       pal::KeyModifiers modifiers) noexcept override
+    {
+      Input().TrackMouseButton(button, state);
+      _application.OnMouseButton(window, button, state, modifiers);
+    }
+
+    void OnMouseScroll(pal::WindowHandle window, float deltaX, float deltaY, float clientX, float clientY,
+                       pal::KeyModifiers modifiers) noexcept override
+    {
+      Input().TrackMouseScroll(deltaX, deltaY, clientX, clientY);
+      _application.OnMouseScroll(window, deltaX, deltaY, clientX, clientY, modifiers);
+    }
+
+    void OnTouchpadPan(pal::WindowHandle window, const pal::TouchpadPanInput &input) noexcept override
+    {
+      Input().TrackCursor(input.ClientX, input.ClientY);
+      _application.OnTouchpadPan(window, input);
+    }
+
+    void OnPointer(pal::WindowHandle window, const pal::PointerInput &input) noexcept override
+    {
+      _application.OnPointer(window, input);
+    }
+
+    void OnKey(pal::WindowHandle window, pal::Key key, pal::KeyState state, pal::KeyModifiers modifiers,
+               const pal::KeyText &text) noexcept override
+    {
+      Input().TrackKey(key, state);
+      _application.OnKey(window, key, state, modifiers, text);
+    }
+
+    void OnText(pal::WindowHandle window, const utf8_string &text) noexcept override
+    {
+      _application.OnText(window, text);
+    }
+
+    void OnComposition(pal::WindowHandle window, const pal::CompositionInput &input) noexcept override
+    {
+      _application.OnComposition(window, input);
+    }
+
+    void OnClose(pal::WindowHandle window) noexcept override
+    {
+      _application.OnClose(window);
+    }
+
+    void OnResize(pal::WindowHandle window, uint32 width, uint32 height) noexcept override
+    {
+      _application._context->Device->ResizeSwapchain(_application._context->Swapchain, width, height);
+      _application.OnResize(window, width, height);
+    }
+
+    void OnMinimise(pal::WindowHandle window) noexcept override
+    {
+      _application._isWindowMinimised = true;
+      _application.OnMinimise(window);
+    }
+
+    void OnRestore(pal::WindowHandle window) noexcept override
+    {
+      _application._isWindowMinimised = false;
+      _application.OnRestore(window);
+    }
+
+    void OnDPIChange(pal::WindowHandle window, uint32 dpi) noexcept override
+    {
+      _application.OnDPIChange(window, dpi);
+    }
+
+    void OnFocusChange(pal::WindowHandle window, bool focused) noexcept override
+    {
+      _application.OnFocusChange(window, focused);
+    }
+
+    void OnDisplayChange(pal::WindowHandle window) noexcept override
+    {
+      _application.OnDisplayChange(window);
+    }
+
+    void OnDrag(pal::WindowHandle window, const pal::DragInput &input) noexcept override
+    {
+      _application.OnDrag(window, input);
+    }
+
+    void OnClipboardChange(pal::WindowHandle window) noexcept override
+    {
+      _application.OnClipboardChange(window);
+    }
+
+  private:
+    KRYS_NODISCARD pal::Input &Input() const noexcept
+    {
+      return *_application._context->Input;
+    }
+  };
+
   Application::Application(int argc, char **argv, const ApplicationSettings &settings)
       : _context(CreateUnique<ApplicationContext>())
   {
@@ -20,14 +143,14 @@ namespace krys
 
     CreateServices(argc, argv, settings);
 
-    _context->Window->SetCallbacks(CreateWindowCallbacks());
+    _windowEvents = CreateUnique<WindowEvents>(*this);
+    _context->Window->SetListener(_windowEvents.get(), settings.WindowInputs);
   }
 
   Application::~Application() noexcept
   {
     // The jobs go first: what they post back to must still be there.
     _context->Jobs.reset();
-    _context->Events.reset();
     _context->Input.reset();
     if (_context->Device)
     {
@@ -56,7 +179,6 @@ namespace krys
 
         _context->Input->BeginFrame();
         _context->Window->ProcessMessages();
-        _context->Events->DispatchAll();
 
         // Fixed update loop.
         const auto fixedUpdateSizeNs = nanoseconds(1s) / _context->Settings.PhysicsFramerate;
@@ -127,15 +249,9 @@ namespace krys
     _context->Logger = krys::move(logger.value());
     log::SetGlobalLogger(_context->Logger);
 
-    _context->Events = CreateUnique<EventManager>();
-    if (!_context->Events)
-    {
-      throw std::runtime_error("Failed to create event manager");
-    }
-
     _context->Jobs = CreateUnique<JobSystem>();
 
-    _context->Input = CreateUnique<pal::Input>(_context->Events.get());
+    _context->Input = CreateUnique<pal::Input>(this);
     if (!_context->Input)
     {
       throw std::runtime_error("Failed to create input manager");
@@ -177,73 +293,6 @@ namespace krys
       throw std::runtime_error("Failed to create the swapchain: " + swapchain.error());
     }
     _context->Swapchain = swapchain.value();
-  }
-
-  pal::WindowCallbacks Application::CreateWindowCallbacks() noexcept
-  {
-    using namespace pal;
-
-    return {
-      .OnMouseMove = [&](WindowHandle window, float deltaX, float deltaY, float clientX, float clientY,
-                         KeyModifiers modifiers) noexcept
-      { _context->Input->OnMouseMoveEvent(window, deltaX, deltaY, clientX, clientY, modifiers); },
-
-      .OnLockedMouseMove = [&](WindowHandle window, float deltaX, float deltaY, float rawDeltaX,
-                               float rawDeltaY, KeyModifiers modifiers) noexcept
-      { _context->Input->OnLockedMouseMoveEvent(window, deltaX, deltaY, rawDeltaX, rawDeltaY, modifiers); },
-
-      .OnMouseButton =
-        [&](WindowHandle window, MouseButton button, MouseButtonState state, KeyModifiers modifiers) noexcept
-      { _context->Input->OnMouseButtonEvent(window, button, state, modifiers); },
-
-      .OnMouseScroll = [&](WindowHandle window, float deltaX, float deltaY, float clientX, float clientY,
-                           KeyModifiers modifiers) noexcept
-      { _context->Input->OnMouseScrollEvent(window, deltaX, deltaY, clientX, clientY, modifiers); },
-      .OnTouchpadPan = [&](WindowHandle window, const TouchpadPanInput &input) noexcept
-      { _context->Input->OnTouchpadPanEvent(window, input); },
-      .OnPointer = [&](WindowHandle window, const PointerInput &input) noexcept
-      { _context->Input->OnPointerEvent(window, input); },
-
-      .OnKey = [&](WindowHandle window, Key key, KeyState state, KeyModifiers modifiers,
-                   const KeyText &text) noexcept
-      { _context->Input->OnKeyboardEvent(window, key, state, modifiers, text); },
-
-      .OnText = [&](WindowHandle window, const utf8_string &text) noexcept
-      { _context->Input->OnTextEvent(window, text); },
-
-      .OnComposition = [&](WindowHandle window, const CompositionInput &input) noexcept
-      { _context->Input->OnCompositionEvent(window, input); },
-
-      .OnClose = [&](WindowHandle window) noexcept
-      { _context->Events->Enqueue(CreateUnique<WindowCloseEvent>(window)); },
-
-      .OnResize =
-        [&](WindowHandle window, uint32 width, uint32 height) noexcept
-      {
-        _context->Events->Enqueue(CreateUnique<WindowResizeEvent>(window, width, height));
-        _context->Device->ResizeSwapchain(_context->Swapchain, width, height);
-      },
-      .OnMinimise =
-        [&](WindowHandle window) noexcept
-      {
-        _context->Events->Enqueue(CreateUnique<WindowMinimiseEvent>(window));
-        _isWindowMinimised = true;
-      },
-      .OnRestore =
-        [&](WindowHandle window) noexcept
-      {
-        _context->Events->Enqueue(CreateUnique<WindowRestoreEvent>(window));
-        _isWindowMinimised = false;
-      },
-      .OnDPIChange = [&](WindowHandle window, int dpi) noexcept
-      { _context->Events->Enqueue(CreateUnique<WindowDPIChangeEvent>(window, dpi)); },
-      .OnFocusChange = [&](WindowHandle window, bool focused) noexcept
-      { _context->Events->Enqueue(CreateUnique<WindowFocusEvent>(window, focused)); },
-      .OnDrag = [&](WindowHandle window, const DragInput &input) noexcept
-      { _context->Input->OnDragEvent(window, input); },
-      .OnClipboardChange = [&](WindowHandle window) noexcept
-      { _context->Events->Enqueue(CreateUnique<SystemClipboardChangeEvent>(window)); },
-    };
   }
 
   void Application::ClampFramerate(const nanoseconds start, nanoseconds &elapsed)

@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Concepts.hpp"
-#include "Krystal.Core/Events/EventManager.hpp"
 #include "Krystal.Core/IO/VirtualFileSystem.hpp"
 #include "Krystal.Core/Log/ILogger.hpp"
 #include "Krystal.Core/Macros.hpp"
@@ -12,7 +11,6 @@
 #include "Krystal.Core/Time/Duration.hpp"
 #include "Krystal.Core/Types/Expected.hpp"
 #include "Krystal.Gfx/Device.hpp"
-#include "Krystal.PAL/Events.hpp"
 #include "Krystal.PAL/Input/Input.hpp"
 #include "Krystal.PAL/IWindow.hpp"
 #include "Krystal.PAL/Platform.hpp"
@@ -22,6 +20,8 @@
 
 namespace krys
 {
+  class Application;
+
   /// @brief Create a new `Application`.
   /// @tparam TApplication The derived `Application` type.
   /// @param argc Command line argument count.
@@ -50,6 +50,9 @@ namespace krys
 
     pal::WindowSettings WindowSettings {};
 
+    /// @brief The window's optional inputs the application handles.
+    pal::WindowInputFlags WindowInputs {};
+
     uint32 RenderFramerate {60};
 
     uint32 PhysicsFramerate {30};
@@ -64,7 +67,6 @@ namespace krys
     List<string> CommandLineArgs;
     ApplicationSettings Settings {};
     UniquePtr<log::ILogger> Logger;
-    UniquePtr<EventManager> Events;
     /// @brief The worker threads that run the application's jobs, including those that block on files.
     UniquePtr<JobSystem> Jobs;
     UniquePtr<pal::IWindow> Window;
@@ -74,15 +76,23 @@ namespace krys
     gfx::SwapchainHandle Swapchain {};
   };
 
-  /// @brief Base class for a Krystal application.
-  class Application
+  /// @brief Base class for a Krystal application. It hears what happens to its window and gamepads as it
+  /// happens (after keeping its input state, swapchain and minimised state up to date), through the
+  /// listeners' methods it overrides.
+  class Application : public pal::WindowListener, public pal::GamepadListener
   {
     KRYS_NON_COPY_MOVABLE(Application);
+
+    class WindowEvents;
 
   protected:
     bool _running {false};
     bool _isWindowMinimised {false};
     UniquePtr<ApplicationContext> _context;
+
+  private:
+    /// @brief Hears the window first, then passes each event on to the application.
+    UniquePtr<WindowEvents> _windowEvents;
 
   public:
     /// @brief Constructs an `Application`.
@@ -115,8 +125,6 @@ namespace krys
 
   private:
     void CreateServices(int argc, char **argv, const ApplicationSettings &settings);
-
-    pal::WindowCallbacks CreateWindowCallbacks() noexcept;
 
     /// @brief CPU friendly way to cap the frame rate.
     void ClampFramerate(const nanoseconds start, nanoseconds &elapsed);

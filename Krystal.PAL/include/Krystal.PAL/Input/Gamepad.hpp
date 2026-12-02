@@ -72,6 +72,20 @@ namespace krys::pal
     Released,
   };
 
+  /// @brief What happens to the gamepads, as `Input::BeginFrame()` reads them. Each method does nothing
+  /// unless overridden.
+  class GamepadListener
+  {
+  public:
+    virtual ~GamepadListener() noexcept = default;
+
+    /// @brief A pad connected to (true) or disconnected from (false) @p slot; a pad that goes away lets go of
+    /// its buttons without `OnGamepadButton`.
+    virtual void OnGamepadConnection(uint32 slot, bool connected) noexcept;
+
+    virtual void OnGamepadButton(uint32 slot, GamepadButton button, GamepadButtonState state) noexcept;
+  };
+
   constexpr inline size_t GamepadButtonCount = 17;
   constexpr inline size_t GamepadAxisCount = 4;
 

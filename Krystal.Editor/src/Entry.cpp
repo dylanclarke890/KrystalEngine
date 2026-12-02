@@ -59,6 +59,9 @@ int main(int argc, char **argv)
   settings.WindowSettings.VSync = false;
   settings.WindowSettings.Size = {1'280, 720};
   settings.WindowSettings.SizeBounds = {.Resizable = true};
+  settings.WindowInputs = {pal::WindowInputFlag::Pointers, pal::WindowInputFlag::TouchpadPans,
+                           pal::WindowInputFlag::Composition, pal::WindowInputFlag::Drops,
+                           pal::WindowInputFlag::ClipboardChanges};
 
   auto result = CreateApplication<Editor>(argc, argv, settings);
   if (!result.has_value())

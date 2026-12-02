@@ -2,28 +2,19 @@
 
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
-#include "Krystal.Core/Events/EventManager.hpp"
-#include "Krystal.PAL/Events.hpp"
 #include "Krystal.PAL/Input/Gamepad.hpp"
 #include "Krystal.PAL/Input/Keyboard.hpp"
 #include "Krystal.PAL/Input/Mouse.hpp"
 #include "Krystal.PAL/IWindow.hpp"
 
-namespace krys
-{
-  class Application;
-}
-
 namespace krys::pal
 {
   class Input
   {
-    friend class Application;
-
   private:
     Keyboard _keyboard;
     Mouse _mouse;
-    EventManager *_events;
+    GamepadListener *_gamepadListener;
     UniquePtr<GamepadBackend> _gamepadBackend;
     /// @brief The pad in each of the backend's slots.
     List<Gamepad> _gamepads;
@@ -34,15 +25,16 @@ namespace krys::pal
     /// @brief How often empty gamepad slots are checked for a pad.
     constexpr static nanoseconds GamepadScanInterval {1'000'000'000.0};
 
+    /// @param gamepadListener Told of the gamepads' connections, presses and releases, or null.
     /// @param gamepads Where gamepads are read from: the platform's backend unless given one (or null for no
     /// gamepads).
-    explicit Input(EventManager *events,
+    explicit Input(GamepadListener *gamepadListener,
                    UniquePtr<GamepadBackend> gamepads = CreateGamepadBackend()) noexcept;
 
     ~Input() noexcept = default;
 
     /// @brief Starts a frame: the last frame's presses and releases become held and released states, and the
-    /// gamepads are read (queueing their connections, presses and releases as events).
+    /// gamepads are read (telling the gamepad listener of their connections, presses and releases).
     void BeginFrame() noexcept;
 
     const Keyboard &GetKeyboard() const noexcept;
@@ -56,32 +48,21 @@ namespace krys::pal
     /// @return Whether there's a pad there that took them.
     bool SetGamepadRumble(uint32 slot, float strong, float weak) noexcept;
 
+    // The host tracks what its window reports through these.
+    void TrackKey(Key key, KeyState state) noexcept;
+
+    void TrackMouseButton(MouseButton button, MouseButtonState state) noexcept;
+
+    void TrackMouseMove(float deltaX, float deltaY, float clientX, float clientY) noexcept;
+
+    /// @brief The device's movement while the pointer is locked: the cursor doesn't move.
+    void TrackLockedMouseMove(float rawDeltaX, float rawDeltaY) noexcept;
+
+    void TrackMouseScroll(float deltaX, float deltaY, float clientX, float clientY) noexcept;
+
+    void TrackCursor(float clientX, float clientY) noexcept;
+
   private:
-    void OnKeyboardEvent(WindowHandle window, Key key, KeyState state, KeyModifiers modifiers,
-                         const KeyText &text) noexcept;
-
-    void OnTextEvent(WindowHandle window, const utf8_string &text) noexcept;
-
-    void OnCompositionEvent(WindowHandle window, const CompositionInput &input) noexcept;
-
-    void OnMouseButtonEvent(WindowHandle window, MouseButton btn, MouseButtonState state,
-                            KeyModifiers modifiers) noexcept;
-
-    void OnMouseMoveEvent(WindowHandle window, float dx, float dy, float clientX, float clientY,
-                          KeyModifiers modifiers) noexcept;
-
-    void OnLockedMouseMoveEvent(WindowHandle window, float dx, float dy, float rawDx, float rawDy,
-                                KeyModifiers modifiers) noexcept;
-
-    void OnMouseScrollEvent(WindowHandle window, float deltaX, float deltaY, float clientX, float clientY,
-                            KeyModifiers modifiers) noexcept;
-
-    void OnPointerEvent(WindowHandle window, const PointerInput &input) noexcept;
-
-    void OnTouchpadPanEvent(WindowHandle window, const TouchpadPanInput &input) noexcept;
-
-    void OnDragEvent(WindowHandle window, const DragInput &input) noexcept;
-
     void PollGamepads() noexcept;
   };
 }

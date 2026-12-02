@@ -111,10 +111,6 @@ target_sources(Krystal.Core
       include/Krystal.Core/Detection/CPU.hpp
       include/Krystal.Core/Detection/OS.hpp
 
-      # Events
-      include/Krystal.Core/Events/Event.hpp
-      include/Krystal.Core/Events/EventManager.hpp
-
       # IO
       include/Krystal.Core/IO/Backends/NativeFileBackend.hpp
       include/Krystal.Core/IO/Streams/MemoryStream.hpp
@@ -233,9 +229,6 @@ target_sources(Krystal.Core
 
   PRIVATE
     # Detection
-    
-    # Events
-    src/Events/EventManager.cpp
     
     # IO
     src/IO/Backends/NativeFileBackend.cpp
