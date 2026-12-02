@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/Css/Values/Images/Gradient.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
 
@@ -100,7 +101,7 @@ namespace krys::web::css
         [&]<typename MethodColourSpace>(const MethodColourSpace &methodColorSpace)
         {
           builder.Append(needsLeadingSpace ? u8" in " : u8"in ");
-          builder.Append(SerialisationForCss(methodColorSpace.InterpolationColourSpace));
+          builder.Append(CssName(methodColorSpace.InterpolationColourSpace));
           if constexpr (hasHueInterpolationMethod<MethodColourSpace>)
           {
             SerialisationForCss(builder, methodColorSpace.HueInterpolationMethod);

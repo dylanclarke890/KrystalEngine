@@ -1,7 +1,9 @@
 ﻿#include "Krystal.Colour/ColourInterpolation.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Colour/ColourLuminance.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include <cmath>
 #include <limits>
 
@@ -142,5 +144,20 @@ namespace krys::tests
     CHECK(ContrastRatio(1.0, 0.0) == Approx(21.0));
     CHECK(ContrastRatio(0.0, 1.0) == Approx(21.0));
     CHECK(ContrastRatio(SRGBA<float> {1, 1, 1, 1}, SRGBA<float> {0, 0, 0, 1}) == Approx(21.0).margin(0.001));
+  }
+
+  TEST_CASE("InterpolateColours", "[Colour][Interpolation]")
+  {
+    const ColourInterpolationMethod srgb {ColourInterpolationMethod::SRGB {},
+                                          AlphaPremultiplication::Premultiplied};
+    const auto mixed = InterpolateColours(srgb, Colour::red, 0.5, Colour::blue, 0.5);
+    CHECK(mixed.Space() == ColourSpace::ExtendedSRGB);
+    CHECK(SerialisationForCss(mixed) == u8"color(srgb 0.5 0 0.5)");
+
+    const ColourInterpolationMethod oklab {ColourInterpolationMethod::OKLab {},
+                                           AlphaPremultiplication::Unpremultiplied};
+    const auto oklabMixed = InterpolateColours(oklab, Colour::white, 1.0, Colour::black, 0.0);
+    CHECK(oklabMixed.Space() == ColourSpace::OKLab);
+    CHECK(oklabMixed.ToColourTypeLossy<OKLab<float>>().Resolved().Lightness == Approx(1.0f).margin(0.0001));
   }
 }

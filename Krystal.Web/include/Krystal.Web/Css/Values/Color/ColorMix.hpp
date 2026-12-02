@@ -25,11 +25,11 @@
 
 #pragma once
 
+#include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Color/Color.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
-#include "Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 
 namespace krys::web::css

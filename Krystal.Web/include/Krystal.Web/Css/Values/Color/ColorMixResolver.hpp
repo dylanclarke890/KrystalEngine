@@ -26,8 +26,8 @@
 #pragma once
 
 #include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 
 namespace krys::web::css

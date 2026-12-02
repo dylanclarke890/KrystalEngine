@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Values/Color/ColorMixResolver.hpp"
-#include "Krystal.Web/Graphics/Color/ColorInterpolation.hpp"
+#include "Krystal.Colour/ColourInterpolation.hpp"
 
 namespace krys::web::css
 {

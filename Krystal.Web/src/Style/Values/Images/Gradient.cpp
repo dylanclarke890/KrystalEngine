@@ -28,9 +28,9 @@
 #include "Krystal.Web/Style/Values/Images/Gradient.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
+#include "Krystal.Colour/ColourInterpolation.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
-#include "Krystal.Web/Graphics/Color/ColorInterpolation.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
@@ -286,7 +286,7 @@ namespace krys::web::style
           float nextOffset = *stops[firstZeroOrGreaterIndex].Offset;
 
           float interStopProportion = -prevOffset / (nextOffset - prevOffset);
-          auto blendedColor = InterpolateColors(
+          auto blendedColor = InterpolateColours(
             colorInterpolationMethod, stops[firstZeroOrGreaterIndex - 1].Color, 1.0f - interStopProportion,
             stops[firstZeroOrGreaterIndex].Color, interStopProportion);
 
@@ -361,8 +361,8 @@ namespace krys::web::style
 
           float interStopProportion = -previousOffset / (nextOffset - previousOffset);
           auto blendedColor =
-            InterpolateColors(colorInterpolationMethod, stops[index - 1].Color, 1.0f - interStopProportion,
-                              stops[index].Color, interStopProportion);
+            InterpolateColours(colorInterpolationMethod, stops[index - 1].Color, 1.0f - interStopProportion,
+                               stops[index].Color, interStopProportion);
 
           // Clamp the positions to 0 and set the color.
           for (size_t i = 0; i < index; ++i)
@@ -401,8 +401,8 @@ namespace krys::web::style
 
           float interStopProportion = (1 - previousOffset) / (nextOffset - previousOffset);
           auto blendedColor =
-            InterpolateColors(colorInterpolationMethod, stops[index].Color, 1.0f - interStopProportion,
-                              stops[index + 1].Color, interStopProportion);
+            InterpolateColours(colorInterpolationMethod, stops[index].Color, 1.0f - interStopProportion,
+                               stops[index + 1].Color, interStopProportion);
 
           // Clamp the positions to 1 and set the color.
           for (size_t i = index + 1; i < numberOfStops; ++i)
@@ -601,8 +601,8 @@ namespace krys::web::style
       {
         float relativeOffset = (*newStops[y].Offset - offset1) / (offset2 - offset1);
         float multiplier = std::pow(relativeOffset, std::log(.5f) / std::log(midpoint));
-        newStops[y].Color = InterpolateColors(styleGradient.Parameters.ColourInterpolationMethod.Method,
-                                              color1, 1.0f - multiplier, color2, multiplier);
+        newStops[y].Color = InterpolateColours(styleGradient.Parameters.ColourInterpolationMethod.Method,
+                                               color1, 1.0f - multiplier, color2, multiplier);
       }
 
       stops.erase(stops.begin() + static_cast<ptrdiff_t>(x));

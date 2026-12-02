@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Parser/InputStream.hpp"
@@ -18,7 +19,6 @@
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp"
 #include <string>
 
 namespace krys::web::css::tests

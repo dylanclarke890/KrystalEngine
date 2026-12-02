@@ -25,9 +25,9 @@
 
 #include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
 #include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourInterpolation.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
-#include "Krystal.Web/Graphics/Color/ColorInterpolation.hpp"
 
 namespace krys::web
 {

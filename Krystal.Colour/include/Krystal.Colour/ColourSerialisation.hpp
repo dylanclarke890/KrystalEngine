@@ -33,6 +33,12 @@
 namespace krys
 {
   class Colour;
+  struct ColourInterpolationMethod;
+  class StringBuilder;
+
+  enum class ColourInterpolationColourSpace : uint8;
+
+  enum class HueInterpolationMethod : uint8;
 
   /// @brief Returns the colour serialised according to CSS.
   /// @see https://drafts.csswg.org/css-color-4/#serializing-color-values
@@ -47,4 +53,17 @@ namespace krys
 
   /// @brief Returns the CSS name of the colour space, as used by `color()`.
   KRYS_NODISCARD utf8_stringview CssName(ColourSpace colourSpace) noexcept;
+
+  /// @brief Returns the CSS name of the interpolation colour space, as used by `in <space>`.
+  KRYS_NODISCARD utf8_stringview CssName(ColourInterpolationColourSpace colourSpace) noexcept;
+
+  /// @brief Appends the hue interpolation method as CSS writes it after its space: nothing for the default
+  /// (shorter), otherwise a space and `<method> hue`.
+  void SerialisationForCss(StringBuilder &builder, HueInterpolationMethod method) noexcept;
+
+  /// @brief Appends the interpolation method as CSS writes it after `in`: its space, then its hue method.
+  void SerialisationForCss(StringBuilder &builder, const ColourInterpolationMethod &method) noexcept;
+
+  /// @brief Returns the interpolation method as CSS writes it after `in`.
+  KRYS_NODISCARD utf8_string SerialisationForCss(const ColourInterpolationMethod &method) noexcept;
 }

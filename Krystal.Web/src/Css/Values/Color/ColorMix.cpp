@@ -182,7 +182,7 @@ namespace krys::web::css
     if (value.ColourInterpolationMethod != DefaultInterpolationMethodForColorMix)
     {
       builder.Append(u8"in ");
-      web::SerialisationForCss(builder, value.ColourInterpolationMethod);
+      krys::SerialisationForCss(builder, value.ColourInterpolationMethod);
       builder.Append(u8", ");
     }
 

@@ -25,6 +25,8 @@
 
 #include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
 #include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourInterpolationMethod.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web/Css/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Parser/InputStream.hpp"
@@ -66,7 +68,6 @@
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
-#include "Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include <string>
 

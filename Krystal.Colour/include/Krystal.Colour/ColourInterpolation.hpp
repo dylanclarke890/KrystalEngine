@@ -32,6 +32,8 @@
 
 namespace krys
 {
+  class Colour;
+
   // Provides support for premulitplied and unpremultiplied operations on two color
   // operands. https://www.w3.org/TR/css-values-4/#combine-colors
 
@@ -275,4 +277,11 @@ namespace krys
     return InterpolateColourComponents<alphaPremultiplication>(interpolationMethodColorSpace, color1, 1.0,
                                                                color2, 1.0);
   }
+
+  /// @brief Mixes @p colour1 and @p colour2, weighted by their multipliers, in @p method's colour space (each
+  /// converted to it, carrying missing components forward) and premultiplication.
+  /// @see https://drafts.csswg.org/css-color-4/#interpolation
+  KRYS_NODISCARD Colour InterpolateColours(const ColourInterpolationMethod &method, const Colour &colour1,
+                                           double colour1Multiplier, const Colour &colour2,
+                                           double colour2Multiplier) noexcept;
 }

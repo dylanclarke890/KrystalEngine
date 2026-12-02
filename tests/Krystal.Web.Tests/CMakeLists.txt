@@ -494,7 +494,6 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_HEADERS
 set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Animation/TimingFunction.cpp
   tests/Graphics/Color/ColorBlending.cpp
-  tests/Graphics/Color/ColorInterpolation.cpp
   tests/Graphics/DisplayLists/DisplayListRecorder.cpp
   tests/Graphics/Filters/FilterEffect.cpp
   tests/Graphics/Filters/FilterGraphBuilder.cpp

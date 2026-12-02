@@ -25,12 +25,14 @@
 
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Colour/ColourNormalization.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include <cmath>
 
@@ -505,5 +507,59 @@ namespace krys
     }
 
     krys_unreachable();
+  }
+
+  utf8_stringview CssName(ColourInterpolationColourSpace colourSpace) noexcept
+  {
+    switch (colourSpace)
+    {
+      case ColourInterpolationColourSpace::HSL:             return u8"hsl";
+      case ColourInterpolationColourSpace::HWB:             return u8"hwb";
+      case ColourInterpolationColourSpace::LCH:             return u8"lch";
+      case ColourInterpolationColourSpace::Lab:             return u8"lab";
+      case ColourInterpolationColourSpace::OKLCH:           return u8"oklch";
+      case ColourInterpolationColourSpace::OKLab:           return u8"oklab";
+      case ColourInterpolationColourSpace::SRGB:            return u8"srgb";
+      case ColourInterpolationColourSpace::SRGBLinear:      return u8"srgb-linear";
+      case ColourInterpolationColourSpace::DisplayP3:       return u8"display-p3";
+      case ColourInterpolationColourSpace::DisplayP3Linear: return u8"display-p3-linear";
+      case ColourInterpolationColourSpace::A98RGB:          return u8"a98-rgb";
+      case ColourInterpolationColourSpace::ProPhotoRGB:     return u8"prophoto-rgb";
+      case ColourInterpolationColourSpace::Rec2020:         return u8"rec2020";
+      case ColourInterpolationColourSpace::XYZD50:          return u8"xyz-d50";
+      case ColourInterpolationColourSpace::XYZD65:          return u8"xyz-d65";
+    }
+    krys_unreachable();
+  }
+
+  void SerialisationForCss(StringBuilder &builder, HueInterpolationMethod method) noexcept
+  {
+    switch (method)
+    {
+      case HueInterpolationMethod::Shorter:    break;
+      case HueInterpolationMethod::Longer:     builder.Append(u8" longer hue"); break;
+      case HueInterpolationMethod::Increasing: builder.Append(u8" increasing hue"); break;
+      case HueInterpolationMethod::Decreasing: builder.Append(u8" decreasing hue"); break;
+    }
+  }
+
+  void SerialisationForCss(StringBuilder &builder, const ColourInterpolationMethod &method) noexcept
+  {
+    krys::SwitchOn(method.ColourSpace,
+                   [&]<typename MethodColourSpace>(const MethodColourSpace &colourSpace)
+                   {
+                     builder.Append(CssName(colourSpace.InterpolationColourSpace));
+                     if constexpr (hasHueInterpolationMethod<MethodColourSpace>)
+                     {
+                       SerialisationForCss(builder, colourSpace.HueInterpolationMethod);
+                     }
+                   });
+  }
+
+  utf8_string SerialisationForCss(const ColourInterpolationMethod &method) noexcept
+  {
+    StringBuilder builder;
+    SerialisationForCss(builder, method);
+    return krys::move(builder).ToString();
   }
 }

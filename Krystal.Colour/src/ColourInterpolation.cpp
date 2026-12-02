@@ -24,7 +24,9 @@
  */
 
 #include "Krystal.Colour/ColourInterpolation.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Visitor.hpp"
 
 namespace krys
 {
@@ -112,5 +114,28 @@ namespace krys
     }
 
     krys_unreachable();
+  }
+
+  Colour InterpolateColours(const ColourInterpolationMethod &method, const Colour &colour1,
+                            double colour1Multiplier, const Colour &colour2,
+                            double colour2Multiplier) noexcept
+  {
+    return krys::SwitchOn(method.ColourSpace,
+                          [&]<typename MethodColourSpace>(const MethodColourSpace &colourSpace) -> Colour
+                          {
+                            using ColourType = typename MethodColourSpace::ColourType;
+                            const auto from = colour1.ToColourTypeLossyCarryingForwardMissing<ColourType>();
+                            const auto to = colour2.ToColourTypeLossyCarryingForwardMissing<ColourType>();
+                            switch (method.AlphaPremultiplication)
+                            {
+                              case AlphaPremultiplication::Premultiplied:
+                                return InterpolateColourComponents<AlphaPremultiplication::Premultiplied>(
+                                  colourSpace, from, colour1Multiplier, to, colour2Multiplier);
+                              case AlphaPremultiplication::Unpremultiplied:
+                                return InterpolateColourComponents<AlphaPremultiplication::Unpremultiplied>(
+                                  colourSpace, from, colour1Multiplier, to, colour2Multiplier);
+                            }
+                            krys_unreachable();
+                          });
   }
 }

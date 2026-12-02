@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Colour/ColourSerialisation.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include <limits>
 
@@ -153,5 +154,30 @@ namespace krys::tests
     CHECK(CssName(ColourSpace::OKLCH) == u8"oklch");
     CHECK(CssName(ColourSpace::XYZ_D50) == u8"xyz-d50");
     CHECK(CssName(ColourSpace::XYZ_D65) == u8"xyz-d65");
+  }
+
+  TEST_CASE("ColourInterpolationMethod: serialisation", "[Colour][Serialisation]")
+  {
+    CHECK(CssName(ColourInterpolationColourSpace::SRGBLinear) == u8"srgb-linear");
+    CHECK(CssName(ColourInterpolationColourSpace::XYZD65) == u8"xyz-d65");
+
+    auto serialise = [](const ColourInterpolationMethod &method)
+    {
+      return SerialisationForCss(method);
+    };
+    CHECK(serialise({ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied})
+          == u8"oklab");
+    CHECK(serialise({ColourInterpolationMethod::HSL {}, AlphaPremultiplication::Premultiplied}) == u8"hsl");
+    CHECK(serialise({ColourInterpolationMethod::HSL {HueInterpolationMethod::Longer},
+                     AlphaPremultiplication::Premultiplied})
+          == u8"hsl longer hue");
+    CHECK(serialise({ColourInterpolationMethod::OKLCH {HueInterpolationMethod::Increasing},
+                     AlphaPremultiplication::Unpremultiplied})
+          == u8"oklch increasing hue");
+    CHECK(serialise({ColourInterpolationMethod::LCH {HueInterpolationMethod::Decreasing},
+                     AlphaPremultiplication::Premultiplied})
+          == u8"lch decreasing hue");
+    CHECK(serialise({ColourInterpolationMethod::DisplayP3Linear {}, AlphaPremultiplication::Premultiplied})
+          == u8"display-p3-linear");
   }
 }
