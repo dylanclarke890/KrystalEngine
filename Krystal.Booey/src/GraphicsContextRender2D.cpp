@@ -45,22 +45,6 @@ namespace krys::boo
 {
   namespace
   {
-    KRYS_NODISCARD bool IsValidDashArray(const web::DashArray &dashArray) noexcept
-    {
-      // See 'dom-context-2d-setlinedash': if the array contains not finite or negative values, return.
-      web::DashArrayElement total = 0;
-      for (const auto &dash : dashArray)
-      {
-        if (dash < 0 || !std::isfinite(dash))
-        {
-          return false;
-        }
-        total += dash;
-      }
-      // Nothing to be done for all-zero or empty arrays.
-      return total > 0;
-    }
-
     // Creates a path comprising of two triangle waves separated by some empty space in Y axis.
     // The empty space can be filled, thus forming an elegant triangle wave.
     // Such triangle wave can be used e.g. as an error underline for text.
@@ -161,7 +145,6 @@ namespace krys::boo
   void GraphicsContextRender2D::Save(web::GraphicsContextState::Purpose purpose) noexcept
   {
     GraphicsContext::Save(purpose);
-    _strokeStack.push_back(_stroke);
     _clipBoundsStack.push_back(_clipBounds);
     _renderer.Save();
   }
@@ -176,11 +159,6 @@ namespace krys::boo
     EndImageClips();
     GraphicsContext::Restore(purpose);
 
-    if (!_strokeStack.empty())
-    {
-      _stroke = krys::move(_strokeStack.back());
-      _strokeStack.pop_back();
-    }
     if (!_clipBoundsStack.empty())
     {
       _clipBounds = _clipBoundsStack.back();
@@ -390,39 +368,6 @@ namespace krys::boo
     path.AddRect(boundaries);
     PrepareDraw();
     _renderer.StrokePath(path, CurrentStrokeStyle(lineWidth), StrokeBrushPaint().Paint());
-  }
-
-  void GraphicsContextRender2D::SetLineCap(LineCap lineCap) noexcept
-  {
-    _stroke.Cap = lineCap;
-  }
-
-  void GraphicsContextRender2D::SetLineDash(const web::DashArray &dashArray, float dashOffset) noexcept
-  {
-    _stroke.Dashes.clear();
-    _stroke.DashOffset = 0.f;
-    if (!IsValidDashArray(dashArray))
-    {
-      return;
-    }
-
-    // Repeat the array to ensure even number of dash array elements, see e.g. 'stroke-dasharray' spec.
-    const size_t repeats = dashArray.size() % 2 == 1 ? 2 : 1;
-    for (size_t i = 0; i < repeats; ++i)
-    {
-      _stroke.Dashes.append_range(dashArray);
-    }
-    _stroke.DashOffset = dashOffset;
-  }
-
-  void GraphicsContextRender2D::SetLineJoin(LineJoin lineJoin) noexcept
-  {
-    _stroke.Join = lineJoin;
-  }
-
-  void GraphicsContextRender2D::SetMiterLimit(float miter) noexcept
-  {
-    _stroke.MiterLimit = miter;
   }
 
   void GraphicsContextRender2D::ResetClip() noexcept
@@ -797,12 +742,9 @@ namespace krys::boo
 
   StrokeStyle GraphicsContextRender2D::CurrentStrokeStyle(float width) const noexcept
   {
-    return {.Width = width,
-            .Cap = _stroke.Cap,
-            .Join = _stroke.Join,
-            .MiterLimit = _stroke.MiterLimit,
-            .Dashes = _stroke.Dashes,
-            .DashOffset = _stroke.DashOffset};
+    auto style = GetStrokeStyle();
+    style.Width = width;
+    return style;
   }
 
   gfx::SamplerFilter GraphicsContextRender2D::ImageFilter() const noexcept

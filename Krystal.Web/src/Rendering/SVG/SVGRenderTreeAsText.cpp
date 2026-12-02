@@ -34,6 +34,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/NullGraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Paths/DashArray.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorSVGTextBox.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"

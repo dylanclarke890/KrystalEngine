@@ -16,15 +16,6 @@ namespace krys::boo
   class GraphicsContextRender2D final : public web::GraphicsContext
   {
   private:
-    struct StrokeState
-    {
-      krys::LineCap Cap {krys::LineCap::Butt};
-      krys::LineJoin Join {krys::LineJoin::Miter};
-      float MiterLimit {4.f};
-      List<float> Dashes;
-      float DashOffset {0.f};
-    };
-
     struct LayerState
     {
       Maybe<CompositeMode> CompositeMode;
@@ -42,8 +33,6 @@ namespace krys::boo
     gfx::Renderer2D &_renderer;
     FontFaceCache &_fonts;
     ImageBufferTextures *_imageBuffers;
-    StrokeState _stroke;
-    List<StrokeState> _strokeStack;
     List<LayerState> _layerStack;
     // Clip bounds in target pixels, for `ClipBounds`.
     RectF _clipBounds;
@@ -106,14 +95,6 @@ namespace krys::boo
     void ClearRect(const RectF &) noexcept override;
 
     void StrokeRect(const RectF &, float lineWidth) noexcept override;
-
-    void SetLineCap(LineCap) noexcept override;
-
-    void SetLineDash(const web::DashArray &, float dashOffset) noexcept override;
-
-    void SetLineJoin(LineJoin) noexcept override;
-
-    void SetMiterLimit(float) noexcept override;
 
     void ResetClip() noexcept override;
 

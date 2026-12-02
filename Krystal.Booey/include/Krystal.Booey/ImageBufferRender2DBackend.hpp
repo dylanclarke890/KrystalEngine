@@ -155,10 +155,6 @@ namespace krys::boo
       bool ResetsClip {false};
       bool IsTransparencyLayer {false};
       List<ClipEntry> Clips;
-      Maybe<web::display_list::SetLineCap> LineCap;
-      Maybe<web::display_list::SetLineDash> LineDash;
-      Maybe<web::display_list::SetLineJoin> LineJoin;
-      Maybe<web::display_list::SetMiterLimit> MiterLimit;
     };
 
     Recorder _drawingContext;

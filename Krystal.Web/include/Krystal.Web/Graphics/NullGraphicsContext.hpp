@@ -142,22 +142,6 @@ namespace krys::web
     {
     }
 
-    void SetLineCap(LineCap) noexcept override
-    {
-    }
-
-    void SetLineDash(const DashArray &, float) noexcept override
-    {
-    }
-
-    void SetLineJoin(LineJoin) noexcept override
-    {
-    }
-
-    void SetMiterLimit(float) noexcept override
-    {
-    }
-
     void ClipOut(const Path &) noexcept final
     {
     }

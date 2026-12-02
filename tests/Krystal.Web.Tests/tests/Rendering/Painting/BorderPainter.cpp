@@ -145,12 +145,14 @@ namespace krys::web::tests
 (clip-path
   (path move to (0,0), add line to (15,15), add line to (21,15), add line to (36,0), close subpath)
   (wind-rule NON-ZERO))
-(set-line-dash
-  (dash-array [3.00, 3.00])
-  (dash-offset 3.00))
 (set-state
-  (change-flags [stroke-thickness, line-style, should-antialias])
+  (change-flags [stroke-thickness, stroke-style, line-style, should-antialias])
   (stroke-thickness 6.60)
+  (line-cap BUTT)
+  (line-join MITER)
+  (miter-limit 4.00)
+  (dash-array [3.00, 3.00])
+  (dash-offset 3.00)
   (line-style dotted)
   (should-antialias 1))
 (stroke-path
@@ -167,12 +169,14 @@ namespace krys::web::tests
 (clip-path
   (path move to (0,26), add line to (15,11), add line to (21,11), add line to (36,26), close subpath)
   (wind-rule NON-ZERO))
-(set-line-dash
-  (dash-array [3.00, 3.00])
-  (dash-offset 3.00))
 (set-state
-  (change-flags [stroke-thickness, line-style, should-antialias])
+  (change-flags [stroke-thickness, stroke-style, line-style, should-antialias])
   (stroke-thickness 6.60)
+  (line-cap BUTT)
+  (line-join MITER)
+  (miter-limit 4.00)
+  (dash-array [3.00, 3.00])
+  (dash-offset 3.00)
   (line-style dotted)
   (should-antialias 1))
 (stroke-path
@@ -189,12 +193,14 @@ namespace krys::web::tests
 (clip-path
   (path move to (0,0), add line to (15,15), add line to (15,11), add line to (0,26), close subpath)
   (wind-rule NON-ZERO))
-(set-line-dash
-  (dash-array [3.00, 3.00])
-  (dash-offset 3.00))
 (set-state
-  (change-flags [stroke-thickness, line-style, should-antialias])
+  (change-flags [stroke-thickness, stroke-style, line-style, should-antialias])
   (stroke-thickness 6.60)
+  (line-cap BUTT)
+  (line-join MITER)
+  (miter-limit 4.00)
+  (dash-array [3.00, 3.00])
+  (dash-offset 3.00)
   (line-style dotted)
   (should-antialias 1))
 (stroke-path
@@ -211,12 +217,14 @@ namespace krys::web::tests
 (clip-path
   (path move to (36,0), add line to (21,15), add line to (21,11), add line to (36,26), close subpath)
   (wind-rule NON-ZERO))
-(set-line-dash
-  (dash-array [3.00, 3.00])
-  (dash-offset 3.00))
 (set-state
-  (change-flags [stroke-thickness, line-style, should-antialias])
+  (change-flags [stroke-thickness, stroke-style, line-style, should-antialias])
   (stroke-thickness 6.60)
+  (line-cap BUTT)
+  (line-join MITER)
+  (miter-limit 4.00)
+  (dash-array [3.00, 3.00])
+  (dash-offset 3.00)
   (line-style dotted)
   (should-antialias 1))
 (stroke-path

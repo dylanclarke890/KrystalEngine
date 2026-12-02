@@ -726,44 +726,18 @@ namespace krys::web
 
   namespace
   {
-    // Collects what a stroke style applier sets, as a scratch platform context would.
-    class StrokeStyleCollector final : public NullGraphicsContext
+    // The stroke style a stroke style applier sets, 1 wide unless it says otherwise.
+    KRYS_NODISCARD StrokeStyle
+      CollectStrokeStyle(const Func<void(GraphicsContext &)> &strokeStyleApplier) noexcept
     {
-    public:
-      StrokeStyle Style;
-
-      explicit StrokeStyleCollector(const Func<void(GraphicsContext &)> &strokeStyleApplier) noexcept
+      NullGraphicsContext context;
+      context.SetStrokeThickness(1);
+      if (strokeStyleApplier)
       {
-        SetStrokeThickness(Style.Width);
-        if (strokeStyleApplier)
-        {
-          strokeStyleApplier(*this);
-        }
-        Style.Width = StrokeThickness();
+        strokeStyleApplier(context);
       }
-
-    private:
-      void SetLineCap(LineCap lineCap) noexcept final
-      {
-        Style.Cap = lineCap;
-      }
-
-      void SetLineDash(const DashArray &dashes, float dashOffset) noexcept final
-      {
-        Style.Dashes = List<float>(dashes.begin(), dashes.end());
-        Style.DashOffset = dashOffset;
-      }
-
-      void SetLineJoin(LineJoin lineJoin) noexcept final
-      {
-        Style.Join = lineJoin;
-      }
-
-      void SetMiterLimit(float miterLimit) noexcept final
-      {
-        Style.MiterLimit = miterLimit;
-      }
-    };
+      return context.GetStrokeStyle();
+    }
   }
 
   bool Path::StrokeContains(const PointF &point,
@@ -776,9 +750,9 @@ namespace krys::web
       return false;
     }
 
-    StrokeStyleCollector collector(strokeStyleApplier);
     PathStroker stroker;
-    return stroker.Stroke(PaintPath(), collector.Style, {}).Contains(ToVec2f(point), WindRule::NonZero);
+    return stroker.Stroke(PaintPath(), CollectStrokeStyle(strokeStyleApplier), {})
+      .Contains(ToVec2f(point), WindRule::NonZero);
   }
 
   RectF Path::StrokeBoundingRect(const Func<void(GraphicsContext &)> &strokeStyleApplier) const noexcept
@@ -789,9 +763,8 @@ namespace krys::web
     }
 
     // The outline is made of polygons, so its points bound it.
-    StrokeStyleCollector collector(strokeStyleApplier);
     PathStroker stroker;
-    return stroker.Stroke(PaintPath(), collector.Style, {}).FastBoundingRect();
+    return stroker.Stroke(PaintPath(), CollectStrokeStyle(strokeStyleApplier), {}).FastBoundingRect();
   }
 
   TextStream &operator<<(TextStream &ts, const Path &path) noexcept

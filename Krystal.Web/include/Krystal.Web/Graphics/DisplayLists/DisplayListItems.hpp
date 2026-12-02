@@ -36,7 +36,6 @@
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
-#include "Krystal.Web/Graphics/Paths/DashArray.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include "Krystal.Web/Style/StyleAppearance.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
@@ -278,101 +277,6 @@ namespace krys::web::display_list
     KRYS_NODISCARD const GraphicsContextState &State() const noexcept
     {
       return _state;
-    }
-
-    void Apply(GraphicsContext &) const noexcept;
-
-    void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
-  };
-
-  class SetLineCap
-  {
-  private:
-    LineCap _lineCap;
-
-  public:
-    constexpr static std::string_view Name = "set-line-cap";
-
-    explicit SetLineCap(LineCap lineCap) noexcept : _lineCap(lineCap)
-    {
-    }
-
-    KRYS_NODISCARD LineCap GetLineCap() const noexcept
-    {
-      return _lineCap;
-    }
-
-    void Apply(GraphicsContext &) const noexcept;
-
-    void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
-  };
-
-  class SetLineDash
-  {
-  private:
-    DashArray _dashArray;
-    float _dashOffset;
-
-  public:
-    constexpr static std::string_view Name = "set-line-dash";
-
-    SetLineDash(DashArray dashArray, float dashOffset) noexcept
-        : _dashArray(krys::move(dashArray)), _dashOffset(dashOffset)
-    {
-    }
-
-    KRYS_NODISCARD const DashArray &GetDashArray() const noexcept
-    {
-      return _dashArray;
-    }
-
-    KRYS_NODISCARD float DashOffset() const noexcept
-    {
-      return _dashOffset;
-    }
-
-    void Apply(GraphicsContext &) const noexcept;
-
-    void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
-  };
-
-  class SetLineJoin
-  {
-  private:
-    LineJoin _lineJoin;
-
-  public:
-    constexpr static std::string_view Name = "set-line-join";
-
-    explicit SetLineJoin(LineJoin lineJoin) noexcept : _lineJoin(lineJoin)
-    {
-    }
-
-    KRYS_NODISCARD LineJoin GetLineJoin() const noexcept
-    {
-      return _lineJoin;
-    }
-
-    void Apply(GraphicsContext &) const noexcept;
-
-    void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
-  };
-
-  class SetMiterLimit
-  {
-  private:
-    float _miterLimit;
-
-  public:
-    constexpr static std::string_view Name = "set-miter-limit";
-
-    explicit SetMiterLimit(float miterLimit) noexcept : _miterLimit(miterLimit)
-    {
-    }
-
-    KRYS_NODISCARD float MiterLimit() const noexcept
-    {
-      return _miterLimit;
     }
 
     void Apply(GraphicsContext &) const noexcept;

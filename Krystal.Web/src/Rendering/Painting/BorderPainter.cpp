@@ -927,7 +927,7 @@ namespace krys::web
           if (auto pattern =
                 GraphicsContext::DashPatternForStrokeLength(centerlinePath.Length(), thickness, true))
           {
-            graphicsContext.SetLineDash(DashArray {pattern->Dash, pattern->Gap}, 0);
+            graphicsContext.SetLineDash({pattern->Dash, pattern->Gap}, 0);
           }
           graphicsContext.SetStrokeThickness(drawThickness * 1.1f);
           graphicsContext.StrokePath(centerlinePath);
@@ -953,7 +953,7 @@ namespace krys::web
             gapLength += (dashLength / numberOfGaps);
           }
 
-          graphicsContext.SetLineDash(DashArray {dashLength, gapLength}, dashLength);
+          graphicsContext.SetLineDash({dashLength, gapLength}, dashLength);
         }
 
         // FIXME: stroking the border path causes issues with tight corners:

@@ -90,10 +90,6 @@ namespace krys::web::display_list
   class SetCTM;
   class SetInlineFillColor;
   class SetInlineStroke;
-  class SetLineCap;
-  class SetLineDash;
-  class SetLineJoin;
-  class SetMiterLimit;
   class SetState;
   class SetUrlForRect;
   class StrokeEllipse;
@@ -111,9 +107,8 @@ namespace krys::web::display_list
             DrawLine, DrawLinesForText, DrawPath, DrawRect, EndTransparencyLayer, FillCompositedRect,
             FillEllipse, FillPath, FillRect, FillRectWithColor, FillRectWithGradient,
             FillRectWithGradientAndSpaceTransform, FillRectWithRoundedHole, FillRoundedRect, ResetClip,
-            Restore, Rotate, Save, Scale, SetCTM, SetInlineFillColor, SetInlineStroke, SetLineCap,
-            SetLineDash, SetLineJoin, SetMiterLimit, SetState, StrokeEllipse, StrokePath, StrokeRect,
-            Translate, BeginPage, EndPage, SetUrlForRect>;
+            Restore, Rotate, Save, Scale, SetCTM, SetInlineFillColor, SetInlineStroke, SetState,
+            StrokeEllipse, StrokePath, StrokeRect, Translate, BeginPage, EndPage, SetUrlForRect>;
 
   enum class AsTextFlag : uint8
   {

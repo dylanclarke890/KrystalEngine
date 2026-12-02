@@ -259,23 +259,6 @@ namespace krys::boo
         items.emplace_back(dl::SetState(state));
       }
       below = &level.State;
-
-      if (level.LineCap)
-      {
-        items.emplace_back(*level.LineCap);
-      }
-      if (level.LineDash)
-      {
-        items.emplace_back(*level.LineDash);
-      }
-      if (level.LineJoin)
-      {
-        items.emplace_back(*level.LineJoin);
-      }
-      if (level.MiterLimit)
-      {
-        items.emplace_back(*level.MiterLimit);
-      }
     }
     return items;
   }
@@ -352,22 +335,6 @@ namespace krys::boo
                              || SameType<T, dl::ClipToImageBuffer>)
           {
             level.Clips.push_back({.Ctm = level.Ctm, .Clip = item});
-          }
-          else if constexpr (SameType<T, dl::SetLineCap>)
-          {
-            level.LineCap = value;
-          }
-          else if constexpr (SameType<T, dl::SetLineDash>)
-          {
-            level.LineDash = value;
-          }
-          else if constexpr (SameType<T, dl::SetLineJoin>)
-          {
-            level.LineJoin = value;
-          }
-          else if constexpr (SameType<T, dl::SetMiterLimit>)
-          {
-            level.MiterLimit = value;
           }
         },
         item);

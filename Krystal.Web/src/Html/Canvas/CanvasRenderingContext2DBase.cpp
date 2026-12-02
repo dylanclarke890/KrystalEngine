@@ -59,7 +59,6 @@
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Images/SourceImage.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp"
-#include "Krystal.Web/Graphics/Paths/DashArray.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include "Krystal.Web/Graphics/Pattern.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasFilterContextSwitcher.hpp"
@@ -673,12 +672,10 @@ namespace krys::web::html
     {
       return;
     }
-    DashArray convertedLineDash(GetState().LineDash.size());
-    for (size_t i = 0; i < GetState().LineDash.size(); ++i)
-    {
-      convertedLineDash[i] = static_cast<DashArrayElement>(GetState().LineDash[i]);
-    }
-    c->SetLineDash(convertedLineDash, static_cast<float>(GetState().LineDashOffset));
+    List<float> convertedLineDash(
+      std::from_range,
+      GetState().LineDash | std::views::transform([](double dash) { return static_cast<float>(dash); }));
+    c->SetLineDash(krys::move(convertedLineDash), static_cast<float>(GetState().LineDashOffset));
   }
 
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-globalalpha
@@ -1296,22 +1293,20 @@ namespace krys::web::html
                               .MapPoint(PointF(static_cast<float>(x), static_cast<float>(y)));
     krys_debug_assert(std::isfinite(transformedPoint.X()) && std::isfinite(transformedPoint.Y()));
 
-    return path.StrokeContains(transformedPoint,
-                               [&state](GraphicsContext &context)
-                               {
-                                 context.SetStrokeThickness(static_cast<float>(state.LineWidth));
-                                 context.SetLineCap(state.LineCap);
-                                 context.SetLineJoin(state.LineJoin);
-                                 context.SetMiterLimit(static_cast<float>(state.MiterLimit));
-                                 const auto &lineDash = state.LineDash;
-                                 DashArray convertedLineDash(lineDash.size());
-                                 for (size_t i = 0; i < lineDash.size(); ++i)
-                                 {
-                                   convertedLineDash[i] = static_cast<DashArrayElement>(lineDash[i]);
-                                 }
-                                 context.SetLineDash(convertedLineDash,
-                                                     static_cast<float>(state.LineDashOffset));
-                               });
+    return path.StrokeContains(
+      transformedPoint,
+      [&state](GraphicsContext &context)
+      {
+        context.SetStrokeThickness(static_cast<float>(state.LineWidth));
+        context.SetLineCap(state.LineCap);
+        context.SetLineJoin(state.LineJoin);
+        context.SetMiterLimit(static_cast<float>(state.MiterLimit));
+        const auto &lineDash = state.LineDash;
+        List<float> convertedLineDash(
+          std::from_range,
+          lineDash | std::views::transform([](double dash) { return static_cast<float>(dash); }));
+        context.SetLineDash(krys::move(convertedLineDash), static_cast<float>(state.LineDashOffset));
+      });
   }
 
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-clearrect

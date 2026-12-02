@@ -97,47 +97,6 @@ namespace krys::web::display_list
     ts.DumpProperty(u8"ctm", Transform());
   }
 
-  void SetLineCap::Apply(GraphicsContext &context) const noexcept
-  {
-    context.SetLineCap(_lineCap);
-  }
-
-  void SetLineCap::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
-  {
-    ts.DumpProperty(u8"line-cap", GetLineCap());
-  }
-
-  void SetLineDash::Apply(GraphicsContext &context) const noexcept
-  {
-    context.SetLineDash(_dashArray, _dashOffset);
-  }
-
-  void SetLineDash::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
-  {
-    ts.DumpProperty(u8"dash-array", List<DashArrayElement> {GetDashArray().begin(), GetDashArray().end()});
-    ts.DumpProperty(u8"dash-offset", DashOffset());
-  }
-
-  void SetLineJoin::Apply(GraphicsContext &context) const noexcept
-  {
-    context.SetLineJoin(_lineJoin);
-  }
-
-  void SetLineJoin::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
-  {
-    ts.DumpProperty(u8"line-join", GetLineJoin());
-  }
-
-  void SetMiterLimit::Apply(GraphicsContext &context) const noexcept
-  {
-    context.SetMiterLimit(_miterLimit);
-  }
-
-  void SetMiterLimit::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
-  {
-    ts.DumpProperty(u8"mitre-limit", MiterLimit());
-  }
-
   void Clip::Apply(GraphicsContext &context) const noexcept
   {
     context.Clip(_rect);

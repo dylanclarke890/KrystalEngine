@@ -70,14 +70,6 @@ namespace krys::web::display_list
 
     void ConcatCTM(const AffineTransform &) noexcept final;
 
-    void SetLineCap(LineCap) noexcept final;
-
-    void SetLineDash(const DashArray &, float dashOffset) noexcept final;
-
-    void SetLineJoin(LineJoin) noexcept final;
-
-    void SetMiterLimit(float) noexcept final;
-
     void ResetClip() noexcept final;
 
     void Clip(const RectF &) noexcept final;

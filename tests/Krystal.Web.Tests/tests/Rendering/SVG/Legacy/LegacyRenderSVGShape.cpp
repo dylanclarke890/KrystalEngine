@@ -199,12 +199,6 @@ layer at (0,0) size 800x104
 (fill-rect
   (rect at (10,10) size 20x20)
   (requiresClipToRect 1))
-(set-line-cap
-  (line-cap BUTT))
-(set-line-join
-  (line-join MITER))
-(set-miter-limit
-  (mitre-limit 4.00))
 (set-inline-stroke
   (color #0000FF)
   (thickness 2.00))

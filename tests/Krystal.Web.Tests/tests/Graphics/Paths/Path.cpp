@@ -202,7 +202,7 @@ namespace krys::web::tests
       context.SetLineCap(LineCap::Round);
       context.SetLineJoin(LineJoin::Bevel);
       context.SetMiterLimit(2);
-      context.SetLineDash(DashArray {3, 1}, 2);
+      context.SetLineDash({3, 1}, 2);
     };
 
     // The applier's style is the one stroked: 4 wide, dashed 3 on and 1 off from 2 in, with round caps.

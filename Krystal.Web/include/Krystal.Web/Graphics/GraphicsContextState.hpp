@@ -47,6 +47,8 @@ namespace krys::web
 
     StrokeBrush,
     StrokeThickness,
+    /// @brief The stroke style's caps, joins, miter limit and dashes; its width is the stroke thickness.
+    StrokeStyle,
     LineStyle,
 
     CompositeMode,
@@ -106,7 +108,9 @@ namespace krys::web
     SourceBrush _fillBrush {Colour::black};
     SourceBrush _strokeBrush {Colour::black};
     ChangeFlags _changeFlags;
-    float _strokeThickness {0};
+    /// @brief How strokes are drawn; its width is the stroke thickness. The miter limit starts at 4, as
+    /// SVG's.
+    krys::StrokeStyle _strokeStyle {.Width = 0.f, .MiterLimit = 4.f};
     WindRule _fillRule {WindRule::NonZero};
     web::LineStyle _lineStyle {web::LineStyle::Solid};
 
@@ -220,12 +224,40 @@ namespace krys::web
 
     KRYS_NODISCARD float StrokeThickness() const noexcept
     {
-      return _strokeThickness;
+      return _strokeStyle.Width;
     }
 
     void SetStrokeThickness(float strokeThickness) noexcept
     {
-      SetProperty(Change::StrokeThickness, &GraphicsContextState::_strokeThickness, strokeThickness);
+      SetStrokeStyleProperty(Change::StrokeThickness, &krys::StrokeStyle::Width, strokeThickness);
+    }
+
+    KRYS_NODISCARD const krys::StrokeStyle &GetStrokeStyle() const noexcept
+    {
+      return _strokeStyle;
+    }
+
+    void SetLineCap(LineCap lineCap) noexcept
+    {
+      SetStrokeStyleProperty(Change::StrokeStyle, &krys::StrokeStyle::Cap, lineCap);
+    }
+
+    void SetLineJoin(LineJoin lineJoin) noexcept
+    {
+      SetStrokeStyleProperty(Change::StrokeStyle, &krys::StrokeStyle::Join, lineJoin);
+    }
+
+    void SetMiterLimit(float miterLimit) noexcept
+    {
+      SetStrokeStyleProperty(Change::StrokeStyle, &krys::StrokeStyle::MiterLimit, miterLimit);
+    }
+
+    /// @brief Alternating dash and gap lengths, starting @p dashOffset into the pattern; none for a solid
+    /// stroke.
+    void SetLineDash(List<float> dashes, float dashOffset) noexcept
+    {
+      SetStrokeStyleProperty(Change::StrokeStyle, &krys::StrokeStyle::Dashes, krys::move(dashes));
+      SetStrokeStyleProperty(Change::StrokeStyle, &krys::StrokeStyle::DashOffset, dashOffset);
     }
 
     KRYS_NODISCARD web::LineStyle GetLineStyle() const noexcept
@@ -376,6 +408,17 @@ namespace krys::web
         return;
       }
       this->*property = value;
+      _changeFlags.Add(change);
+    }
+
+    template <typename T>
+    void SetStrokeStyleProperty(Change change, T krys::StrokeStyle::*property, T value) noexcept
+    {
+      if (_strokeStyle.*property == value)
+      {
+        return;
+      }
+      _strokeStyle.*property = krys::move(value);
       _changeFlags.Add(change);
     }
   };

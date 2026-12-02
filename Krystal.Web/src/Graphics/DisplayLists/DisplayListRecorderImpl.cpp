@@ -114,26 +114,6 @@ namespace krys::web::display_list
     _items.emplace_back(ConcatenateCTM(transform));
   }
 
-  void RecorderImpl::SetLineCap(LineCap lineCap) noexcept
-  {
-    _items.emplace_back(display_list::SetLineCap(lineCap));
-  }
-
-  void RecorderImpl::SetLineDash(const DashArray &array, float dashOffset) noexcept
-  {
-    _items.emplace_back(display_list::SetLineDash(array, dashOffset));
-  }
-
-  void RecorderImpl::SetLineJoin(LineJoin join) noexcept
-  {
-    _items.emplace_back(display_list::SetLineJoin(join));
-  }
-
-  void RecorderImpl::SetMiterLimit(float limit) noexcept
-  {
-    _items.emplace_back(display_list::SetMiterLimit(limit));
-  }
-
   void RecorderImpl::ResetClip() noexcept
   {
     UpdateStateForResetClip();

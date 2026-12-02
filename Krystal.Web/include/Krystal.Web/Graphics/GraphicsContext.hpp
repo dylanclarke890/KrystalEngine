@@ -39,7 +39,6 @@
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Images/ImagePaintingOptions.hpp"
-#include "Krystal.Web/Graphics/Paths/DashArray.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
 namespace krys
@@ -260,6 +259,39 @@ namespace krys::web
       _state.SetStrokeThickness(thickness);
       DidUpdateSingleState(_state,
                            GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeThickness));
+    }
+
+    /// @brief How strokes are drawn: the stroke thickness as its width, and its caps, joins, miter limit and
+    /// dashes.
+    KRYS_NODISCARD const StrokeStyle &GetStrokeStyle() const noexcept
+    {
+      return _state.GetStrokeStyle();
+    }
+
+    void SetLineCap(LineCap lineCap) noexcept
+    {
+      _state.SetLineCap(lineCap);
+      DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeStyle));
+    }
+
+    void SetLineJoin(LineJoin lineJoin) noexcept
+    {
+      _state.SetLineJoin(lineJoin);
+      DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeStyle));
+    }
+
+    void SetMiterLimit(float miterLimit) noexcept
+    {
+      _state.SetMiterLimit(miterLimit);
+      DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeStyle));
+    }
+
+    /// @brief Alternating dash and gap lengths, starting @p dashOffset into the pattern; none for a solid
+    /// stroke.
+    void SetLineDash(List<float> dashes, float dashOffset) noexcept
+    {
+      _state.SetLineDash(krys::move(dashes), dashOffset);
+      DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeStyle));
     }
 
     KRYS_NODISCARD web::LineStyle GetLineStyle() const noexcept
@@ -530,14 +562,6 @@ namespace krys::web
     virtual void ClearRect(const RectF &) noexcept = 0;
 
     virtual void StrokeRect(const RectF &, float lineWidth) noexcept = 0;
-
-    virtual void SetLineCap(LineCap) noexcept = 0;
-
-    virtual void SetLineDash(const DashArray &, float dashOffset) noexcept = 0;
-
-    virtual void SetLineJoin(LineJoin) noexcept = 0;
-
-    virtual void SetMiterLimit(float) noexcept = 0;
 
     // Images
 

@@ -62,6 +62,33 @@ namespace krys::web
     }
   }
 
+  namespace
+  {
+    KRYS_NODISCARD bool SameStrokeThickness(const StrokeStyle &a, const StrokeStyle &b) noexcept
+    {
+      return a.Width == b.Width;
+    }
+
+    void CopyStrokeThickness(StrokeStyle &to, const StrokeStyle &from) noexcept
+    {
+      to.Width = from.Width;
+    }
+
+    // Everything but the width.
+    KRYS_NODISCARD bool SameStrokeSettings(const StrokeStyle &a, const StrokeStyle &b) noexcept
+    {
+      return a.Cap == b.Cap && a.Join == b.Join && a.MiterLimit == b.MiterLimit && a.Dashes == b.Dashes
+             && a.DashOffset == b.DashOffset;
+    }
+
+    void CopyStrokeSettings(StrokeStyle &to, const StrokeStyle &from) noexcept
+    {
+      const float width = to.Width;
+      to = from;
+      to.Width = width;
+    }
+  }
+
   void GraphicsContextState::MergeSingleChange(const GraphicsContextState &state, ChangeIndex changeIndex,
                                                const Maybe<GraphicsContextState> &lastDrawingState) noexcept
   {
@@ -75,6 +102,16 @@ namespace krys::web
       _changeFlags.Set(changeIndex.ToChange(),
                        !lastDrawingState || (*lastDrawingState).*property != this->*property);
     };
+    auto mergeStroke = [&](auto same, auto copy)
+    {
+      if (same(_strokeStyle, state._strokeStyle))
+      {
+        return;
+      }
+      copy(_strokeStyle, state._strokeStyle);
+      _changeFlags.Set(changeIndex.ToChange(),
+                       !lastDrawingState || !same(lastDrawingState->_strokeStyle, _strokeStyle));
+    };
 
     switch (changeIndex.ToChange())
     {
@@ -82,7 +119,8 @@ namespace krys::web
       case Change::FillRule:        mergeChange(&GraphicsContextState::_fillRule); break;
 
       case Change::StrokeBrush:     mergeChange(&GraphicsContextState::_strokeBrush); break;
-      case Change::StrokeThickness: mergeChange(&GraphicsContextState::_strokeThickness); break;
+      case Change::StrokeThickness: mergeStroke(SameStrokeThickness, CopyStrokeThickness); break;
+      case Change::StrokeStyle:     mergeStroke(SameStrokeSettings, CopyStrokeSettings); break;
       case Change::LineStyle:       mergeChange(&GraphicsContextState::_lineStyle); break;
 
       case Change::CompositeMode:   mergeChange(&GraphicsContextState::_compositeMode); break;
@@ -123,7 +161,16 @@ namespace krys::web
     mergeChange(Change::FillRule, &GraphicsContextState::_fillRule);
 
     mergeChange(Change::StrokeBrush, &GraphicsContextState::_strokeBrush);
-    mergeChange(Change::StrokeThickness, &GraphicsContextState::_strokeThickness);
+    if (!SameStrokeThickness(_strokeStyle, state._strokeStyle))
+    {
+      CopyStrokeThickness(_strokeStyle, state._strokeStyle);
+      _changeFlags.Add(Change::StrokeThickness);
+    }
+    if (!SameStrokeSettings(_strokeStyle, state._strokeStyle))
+    {
+      CopyStrokeSettings(_strokeStyle, state._strokeStyle);
+      _changeFlags.Add(Change::StrokeStyle);
+    }
     mergeChange(Change::LineStyle, &GraphicsContextState::_lineStyle);
 
     mergeChange(Change::CompositeMode, &GraphicsContextState::_compositeMode);
@@ -152,6 +199,7 @@ namespace krys::web
         case Change::FillRule:                    return u8"fill-rule";
         case Change::StrokeBrush:                 return u8"stroke-brush";
         case Change::StrokeThickness:             return u8"stroke-thickness";
+        case Change::StrokeStyle:                 return u8"stroke-style";
         case Change::LineStyle:                   return u8"line-style";
         case Change::CompositeMode:               return u8"composite-mode";
         case Change::DropShadow:                  return u8"drop-shadow";
@@ -186,7 +234,18 @@ namespace krys::web
     dump(Change::FillRule, &GraphicsContextState::_fillRule);
 
     dump(Change::StrokeBrush, &GraphicsContextState::_strokeBrush);
-    dump(Change::StrokeThickness, &GraphicsContextState::_strokeThickness);
+    if (_changeFlags.contains(Change::StrokeThickness))
+    {
+      ts.DumpProperty(StateChangeName(Change::StrokeThickness), _strokeStyle.Width);
+    }
+    if (_changeFlags.contains(Change::StrokeStyle))
+    {
+      ts.DumpProperty(u8"line-cap", _strokeStyle.Cap);
+      ts.DumpProperty(u8"line-join", _strokeStyle.Join);
+      ts.DumpProperty(u8"miter-limit", _strokeStyle.MiterLimit);
+      ts.DumpProperty(u8"dash-array", _strokeStyle.Dashes);
+      ts.DumpProperty(u8"dash-offset", _strokeStyle.DashOffset);
+    }
     dump(Change::LineStyle, &GraphicsContextState::_lineStyle);
 
     dump(Change::CompositeMode, &GraphicsContextState::_compositeMode);
