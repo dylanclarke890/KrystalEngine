@@ -216,7 +216,7 @@ namespace krys::web::css
 
     /// @brief Return an absolute color if possible, otherwise an invalid color.
     /// @see https://drafts.csswg.org/css-color-5/#absolute-color
-    KRYS_NODISCARD web::Color GetAbsoluteColor() const noexcept;
+    KRYS_NODISCARD Colour GetAbsoluteColor() const noexcept;
 
     /// @brief This helper allows us to treat all the alternatives in ColorKind
     /// as const references, pretending the UniquePtrs don't exist.
@@ -230,7 +230,7 @@ namespace krys::web::css
     KRYS_NODISCARD static ColorKind Copy(const ColorKind &other) noexcept;
   };
 
-  KRYS_NODISCARD web::Color CreateColor(const Color &value, PlatformColorResolutionState &state) noexcept;
+  KRYS_NODISCARD Colour CreateColor(const Color &value, PlatformColorResolutionState &state) noexcept;
 
   KRYS_NODISCARD bool ContainsCurrentColor(const Color &value) noexcept;
 

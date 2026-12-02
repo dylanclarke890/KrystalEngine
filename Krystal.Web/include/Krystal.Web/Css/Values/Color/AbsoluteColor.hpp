@@ -52,8 +52,8 @@ namespace krys::web::css
   };
 
   template <typename D>
-  KRYS_NODISCARD web::Color CreateColor(const AbsoluteColor<D> &unresolved,
-                                        PlatformColorResolutionState &state) noexcept
+  KRYS_NODISCARD Colour CreateColor(const AbsoluteColor<D> &unresolved,
+                                    PlatformColorResolutionState &state) noexcept
   {
     PlatformColorResolutionStateNester nester {state};
 

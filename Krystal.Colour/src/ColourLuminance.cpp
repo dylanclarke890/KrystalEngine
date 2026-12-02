@@ -23,18 +23,24 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
-
 #include "Krystal.Colour/ColourLuminance.hpp"
+#include "Krystal.Colour/Colour.hpp"
 
-namespace krys::web
+namespace krys
 {
-  class Color;
+  double RelativeLuminance(const Colour &color) noexcept
+  {
+    return color.CallOnUnderlyingType([&](const auto &underlyingColor)
+                                      { return RelativeLuminance(underlyingColor); });
+  }
 
-  using krys::ContrastRatio;
-  using krys::RelativeLuminance;
-
-  KRYS_NODISCARD double RelativeLuminance(const Color &) noexcept;
-
-  KRYS_NODISCARD double ContrastRatio(const Color &, const Color &) noexcept;
+  double ContrastRatio(const Colour &colorA, const Colour &colorB) noexcept
+  {
+    return colorA.CallOnUnderlyingType(
+      [&](const auto &underlyingColorA)
+      {
+        return colorB.CallOnUnderlyingType([&](const auto &underlyingColorB)
+                                           { return ContrastRatio(underlyingColorA, underlyingColorB); });
+      });
+  }
 }

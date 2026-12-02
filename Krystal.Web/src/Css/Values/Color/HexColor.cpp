@@ -34,6 +34,6 @@ namespace krys::web::css
   void Serialiser<HexColor>::operator()(StringBuilder &builder, const SerialisationContext &,
                                         const HexColor &value) noexcept
   {
-    builder.Append(web::SerialisationForCSS(web::Color {value.Value}));
+    builder.Append(web::SerialisationForCSS(Colour {value.Value}));
   }
 }

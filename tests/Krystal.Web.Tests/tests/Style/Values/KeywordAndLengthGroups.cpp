@@ -232,8 +232,8 @@ namespace krys::web::style::tests
     CHECK(Convert<ScrollbarColor>(PropertyId::ScrollbarColor, u8"auto").IsAuto());
     auto colors = Convert<ScrollbarColor>(PropertyId::ScrollbarColor, u8"red blue");
     REQUIRE(colors.IsParts());
-    CHECK(colors.TryValue().value().Thumb == Color {web::Color::red});
-    CHECK(colors.TryValue().value().Track == Color {web::Color::blue});
+    CHECK(colors.TryValue().value().Thumb == Color {Colour::red});
+    CHECK(colors.TryValue().value().Track == Color {Colour::blue});
     CHECK(Serialised(colors) == "rgb(255, 0, 0) rgb(0, 0, 255)");
     CHECK_FALSE(IsInvalid());
   }

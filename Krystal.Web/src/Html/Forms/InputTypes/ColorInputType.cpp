@@ -58,7 +58,7 @@ namespace krys::web::html
     // https://html.spec.whatwg.org/multipage/input.html#update-a-color-well-control-color
     // 3. Let color be the result of parsing value.
     // (As a CSS <color>, with currentcolor as black, as WebKit does.)
-    KRYS_NODISCARD Maybe<Color> ParseColorValue(DOMStringView string, const HTMLInputElement &input) noexcept
+    KRYS_NODISCARD Maybe<Colour> ParseColorValue(DOMStringView string, const HTMLInputElement &input) noexcept
     {
       using namespace css::parse_property;
       auto context = input.NodeDocument().CssParserContext();
@@ -70,7 +70,7 @@ namespace krys::web::html
       }
 
       ColorParsingOptions options;
-      css::PlatformColorResolutionState state {.ResolvedCurrentColor = Color::black};
+      css::PlatformColorResolutionState state {.ResolvedCurrentColor = Colour::black};
       color = ParseColorRawGeneral(string, context, options, state);
       if (color.IsValid())
       {
@@ -80,7 +80,7 @@ namespace krys::web::html
     }
 
     // https://html.spec.whatwg.org/multipage/input.html#serialize-a-color-well-control-color
-    KRYS_NODISCARD DOMString SerializeColorValue(Color color, const HTMLInputElement &element) noexcept
+    KRYS_NODISCARD DOMString SerializeColorValue(Colour color, const HTMLInputElement &element) noexcept
     {
       // 1. Assert: element is an input element whose type attribute is in the Color state.
       // 2. Let htmlCompatible be false.
@@ -89,7 +89,7 @@ namespace krys::web::html
       bool alpha = element.Alpha();
       if (!alpha)
       {
-        color = color.OpaqueColor();
+        color = color.OpaqueColour();
       }
 
       // 4. If element's colorspace attribute is in the Limited sRGB state:
@@ -99,10 +99,11 @@ namespace krys::web::html
         // 4b. Round each of color's components so they are in the range 0 to 255, inclusive. Components are
         //     to be rounded towards +∞.
         // (Rounded to the nearest, as WebKit does.)
-        auto rgba = color.ToColorTypeLossy<SRGBA<uint8>>();
+        auto rgba = color.ToColourTypeLossy<SRGBA<uint8>>();
         // 4c. If element's alpha attribute is not specified, then set htmlCompatible to true.
         // 4d. Otherwise, set color to color converted using the 'color()' function.
-        color = alpha ? Color(rgba, ColorFlag::UseColorFunctionSerialisation) : Color(ResolvedColour(rgba));
+        color =
+          alpha ? Colour(rgba, ColourFlag::UseColorFunctionSerialisation) : Colour(ResolvedColour(rgba));
       }
       // 5. Otherwise:
       else
@@ -110,7 +111,7 @@ namespace krys::web::html
         // 5a. Assert: element's colorspace attribute is in the Display P3 state.
         krys_debug_assert(element.ColourSpace() == u8"display-p3");
         // 5b. Set color to color converted to the 'display-p3' color space.
-        color = ResolvedColour(color.ToColorTypeLossy<ExtendedDisplayP3<float>>());
+        color = ResolvedColour(color.ToColourTypeLossy<ExtendedDisplayP3<float>>());
       }
 
       // 6. Return the result of serializing color. If htmlCompatible is true, then do so with HTML-compatible
@@ -138,7 +139,7 @@ namespace krys::web::html
   Maybe<DOMString> ColorInputType::FallbackValue() const noexcept
   {
     krys_debug_assert(Element());
-    return SerializeColorValue(Color::black, *Element());
+    return SerializeColorValue(Colour::black, *Element());
   }
 
   DOMString ColorInputType::SanitizeValue(DOMStringView proposedValue) const noexcept
@@ -157,14 +158,14 @@ namespace krys::web::html
     return SerializeColorValue(*color, *Element());
   }
 
-  Color ColorInputType::ValueAsColor() const noexcept
+  Colour ColorInputType::ValueAsColor() const noexcept
   {
     krys_debug_assert(Element());
     auto color = ParseColorValue(Element()->Value(), *Element());
     krys_debug_assert(!!color);
     if (!color)
     {
-      return Color::black;
+      return Colour::black;
     }
     return *color;
   }
@@ -277,7 +278,7 @@ namespace krys::web::html
     EndColorChooser();
   }
 
-  void ColorInputType::DidChooseColor(const Color &color) noexcept
+  void ColorInputType::DidChooseColor(const Colour &color) noexcept
   {
     auto *element = Element();
     if (!element || element->IsDisabledFormControl())
@@ -380,10 +381,10 @@ namespace krys::web::html
     return Element()->Alpha();
   }
 
-  List<Color> ColorInputType::SuggestedColors() const noexcept
+  List<Colour> ColorInputType::SuggestedColors() const noexcept
   {
     // The datalist's suggestions that are colours.
-    List<Color> suggestions;
+    List<Colour> suggestions;
     krys_debug_assert(Element());
     if (auto dataList = Element()->List())
     {

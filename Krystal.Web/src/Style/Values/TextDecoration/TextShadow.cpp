@@ -128,7 +128,7 @@ namespace krys::web::style
     static const TextShadow &ShadowForInterpolation(const TextShadow &)
     {
       static NeverDestroyed<const TextShadow> defaultShadowData {TextShadow {
-        .Color = {web::Color::transparentBlack},
+        .Color = {Colour::transparentBlack},
         .Location = {{0}, {0}},
         .Blur = {0},
       }};

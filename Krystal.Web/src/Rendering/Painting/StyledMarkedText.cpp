@@ -135,12 +135,12 @@ namespace krys::web
         style.TextStyles =
           ComputeTextSelectionPaintStyle(style.TextStyles, renderer, lineStyle, paintInfo, style.TextShadow);
 
-        Color selectionBackgroundColor = renderer.SelectionBackgroundColor();
+        Colour selectionBackgroundColor = renderer.SelectionBackgroundColor();
         style.BackgroundColor = selectionBackgroundColor;
         if (selectionBackgroundColor.IsValid() && selectionBackgroundColor.IsVisible()
             && style.TextStyles.FillColor == selectionBackgroundColor)
         {
-          style.BackgroundColor = selectionBackgroundColor.InvertedColorWithAlpha(1.0);
+          style.BackgroundColor = selectionBackgroundColor.InvertedColourWithAlpha(1.0);
         }
         break;
       }

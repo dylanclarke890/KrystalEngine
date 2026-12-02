@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
@@ -18,7 +19,6 @@
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/Types/CSSOMString.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
@@ -101,7 +101,7 @@ namespace krys::web
     Maybe<OverrideViewportSize> _largeViewportSizeOverride;
     FrameViewLayoutContext _layoutContext;
     EnumSet<PaintBehavior> _paintBehavior;
-    web::Color _baseBackgroundColor {web::Color::white};
+    Colour _baseBackgroundColor {Colour::white};
     RefPtr<Node> _subtreeToPaint;
     bool _isPainting {false};
     bool _isTransparent {false};
@@ -358,7 +358,7 @@ namespace krys::web
 
     /// @brief The document's background colour (the root's and the body's, over the base background colour);
     /// invalid when there isn't enough information.
-    KRYS_NODISCARD web::Color DocumentBackgroundColor() const noexcept;
+    KRYS_NODISCARD Colour DocumentBackgroundColor() const noexcept;
 
     /// @brief The space a scrollbar (or a gutter on both edges) takes on the left of the contents.
     KRYS_NODISCARD int32 InsetForLeftScrollbarSpace() const noexcept;
@@ -820,14 +820,14 @@ namespace krys::web
     void SetTransparent(bool isTransparent) noexcept;
 
     /// @brief The colour painted under the document where nothing else is (white by default).
-    KRYS_NODISCARD web::Color BaseBackgroundColor() const noexcept
+    KRYS_NODISCARD Colour BaseBackgroundColor() const noexcept
     {
       return _baseBackgroundColor;
     }
 
     /// @brief Sets the base background colour (white for an invalid colour), which also decides the overlay
     /// scrollbars' style.
-    void SetBaseBackgroundColor(const web::Color &backgroundColor) noexcept;
+    void SetBaseBackgroundColor(const Colour &backgroundColor) noexcept;
 
     /// @brief The view's media type (`screen` by default).
     KRYS_NODISCARD const CSSOMStringAtom &MediaType() const noexcept

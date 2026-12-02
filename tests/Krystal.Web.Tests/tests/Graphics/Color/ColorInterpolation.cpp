@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Graphics/Color/ColorInterpolation.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
+#include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp"
-#include "Krystal.Web/Graphics/Color/ColorLuminance.hpp"
 #include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include <cmath>
 #include <limits>
@@ -16,15 +16,15 @@ namespace krys::web::tests
   {
     ColourInterpolationMethod srgb {ColourInterpolationMethod::SRGB {},
                                     AlphaPremultiplication::Premultiplied};
-    auto mixed = InterpolateColors(srgb, Color::red, 0.5, Color::blue, 0.5);
+    auto mixed = InterpolateColors(srgb, Colour::red, 0.5, Colour::blue, 0.5);
     CHECK(mixed.Space() == ColourSpace::ExtendedSRGB);
     CHECK(SerialisationForCSS(mixed) == u8"color(srgb 0.5 0 0.5)");
 
     ColourInterpolationMethod oklab {ColourInterpolationMethod::OKLab {},
                                      AlphaPremultiplication::Unpremultiplied};
-    auto oklabMixed = InterpolateColors(oklab, Color::white, 1.0, Color::black, 0.0);
+    auto oklabMixed = InterpolateColors(oklab, Colour::white, 1.0, Colour::black, 0.0);
     CHECK(oklabMixed.Space() == ColourSpace::OKLab);
-    CHECK(oklabMixed.ToColorTypeLossy<OKLab<float>>().Resolved().Lightness == Approx(1.0f).margin(0.0001));
+    CHECK(oklabMixed.ToColourTypeLossy<OKLab<float>>().Resolved().Lightness == Approx(1.0f).margin(0.0001));
   }
 
   TEST_CASE("ColourInterpolationMethod: serialisation", "[Graphics][Color][Interpolation]")
@@ -55,10 +55,10 @@ namespace krys::web::tests
 
   TEST_CASE("ColorLuminance", "[Graphics][Color][Interpolation]")
   {
-    CHECK(RelativeLuminance(Color {Color::white}) == Approx(1.0));
-    CHECK(RelativeLuminance(Color {Color::black}) == Approx(0.0));
+    CHECK(RelativeLuminance(Colour {Colour::white}) == Approx(1.0));
+    CHECK(RelativeLuminance(Colour {Colour::black}) == Approx(0.0));
 
-    CHECK(ContrastRatio(Color {Color::white}, Color {Color::black}) == Approx(21.0).margin(0.001));
-    CHECK(ContrastRatio(Color {Color::red}, Color {Color::red}) == Approx(1.0));
+    CHECK(ContrastRatio(Colour {Colour::white}, Colour {Colour::black}) == Approx(21.0).margin(0.001));
+    CHECK(ContrastRatio(Colour {Colour::red}, Colour {Colour::red}) == Approx(1.0));
   }
 }

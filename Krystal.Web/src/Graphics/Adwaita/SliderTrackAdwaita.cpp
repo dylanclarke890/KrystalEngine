@@ -132,8 +132,8 @@ namespace krys::web
     if (style.States.contains(ControlStyle::State::Focused))
     {
       // Sliders support accent-color, so we want to color their focus rings too
-      Color focusRingColor =
-        AccentColor(style).ColorWithAlphaMultipliedBy(static_cast<float>(FocusRingOpacity));
+      Colour focusRingColor =
+        AccentColor(style).ColourWithAlphaMultipliedBy(static_cast<float>(FocusRingOpacity));
       PaintFocus(graphicsContext, fieldRect, SliderTrackFocusOffset, focusRingColor, PaintRounded::Yes);
     }
 

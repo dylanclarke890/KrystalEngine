@@ -26,11 +26,11 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Values/Color/RelativeColor.hpp"
 #include "Krystal.Web/Css/Values/Color/RelativeColorResolver.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/Color/ColorResolutionState.hpp"
@@ -82,8 +82,7 @@ namespace krys::web::style
   }
 
   template <typename D>
-  KRYS_NODISCARD web::Color ResolveColor(const RelativeColor<D> &relative,
-                                         const web::Color &currentColor) noexcept
+  KRYS_NODISCARD Colour ResolveColor(const RelativeColor<D> &relative, const Colour &currentColor) noexcept
   {
     return css::ResolveNoConversionDataRequired(css::RelativeColorResolver<D> {
       .Origin = relative.Origin.ResolveColor(currentColor), .Components = relative.Components});

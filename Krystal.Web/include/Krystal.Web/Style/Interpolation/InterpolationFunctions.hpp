@@ -64,8 +64,8 @@ namespace krys::web::style::interpolation
     return static_cast<float>(from + from + (to - from) * context.Progress);
   }
 
-  KRYS_NODISCARD inline web::Color BlendFunc(const web::Color &from, const web::Color &to,
-                                             const Context &context) noexcept
+  KRYS_NODISCARD inline Colour BlendFunc(const Colour &from, const Colour &to,
+                                         const Context &context) noexcept
   {
     return web::Blend(from, to, context);
   }

@@ -28,13 +28,13 @@
 
 namespace krys::web
 {
-  Ref<FEDropShadow> FEDropShadow::Create(float stdX, float stdY, float dx, float dy, const Color &shadowColor,
-                                         float shadowOpacity) noexcept
+  Ref<FEDropShadow> FEDropShadow::Create(float stdX, float stdY, float dx, float dy,
+                                         const Colour &shadowColor, float shadowOpacity) noexcept
   {
     return AdoptRef(*new FEDropShadow(stdX, stdY, dx, dy, shadowColor, shadowOpacity));
   }
 
-  FEDropShadow::FEDropShadow(float stdX, float stdY, float dx, float dy, Color shadowColor,
+  FEDropShadow::FEDropShadow(float stdX, float stdY, float dx, float dy, Colour shadowColor,
                              float shadowOpacity) noexcept
       : FilterEffect(FilterEffect::Type::FEDropShadow), _stdX(stdX), _stdY(stdY), _dx(dx), _dy(dy),
         _shadowColor(krys::move(shadowColor)), _shadowOpacity(shadowOpacity)
@@ -88,7 +88,7 @@ namespace krys::web
     return true;
   }
 
-  bool FEDropShadow::SetShadowColor(const Color &shadowColor) noexcept
+  bool FEDropShadow::SetShadowColor(const Colour &shadowColor) noexcept
   {
     if (_shadowColor == shadowColor)
     {

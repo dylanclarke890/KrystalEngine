@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Krystal.Colour/ColourConversion.hpp"
+#include "Krystal.Colour/ColourFlags.hpp"
 #include "Krystal.Colour/ColourSpace.hpp"
 #include "Krystal.Colour/ColourUtilities.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
@@ -34,42 +35,34 @@
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/Utils/Tags.hpp"
-#include "Krystal.Web/Graphics/Color/ColorFlags.hpp"
 #include <bit>
 #include <functional>
 #include <utility>
 
-namespace krys::web
-{
-  class Color;
-}
-
 namespace krys
 {
+  class Colour;
   class TextStream;
 
   template <>
-  struct FastHash<krys::web::Color>;
-}
+  struct FastHash<Colour>;
 
-namespace krys::web
-{
   /// @brief Able to represent:
   /// - Special "invalid color" state, treated as transparent black but distinguishable
   /// - 4x 8-bit (0-255) sRGBA, stored inline, no allocation
   /// - 4x float color components + color space, stored in a reference counted sub-object
-  class Color
+  class Colour
   {
-    friend struct krys::FastHash<Color>;
+    friend struct krys::FastHash<Colour>;
 
     // Out of line and inline colors will always be non-equal.
-    friend bool operator==(const Color &a, const Color &b) noexcept;
+    friend bool operator==(const Colour &a, const Colour &b) noexcept;
 
-    friend bool EqualIgnoringSemanticColor(const Color &a, const Color &b) noexcept;
+    friend bool EqualIgnoringSemanticColour(const Colour &a, const Colour &b) noexcept;
 
-    friend bool OutOfLineComponentsEqual(const Color &, const Color &) noexcept;
+    friend bool OutOfLineComponentsEqual(const Colour &, const Colour &) noexcept;
 
-    friend bool OutOfLineComponentsEqualIgnoringSemanticColor(const Color &, const Color &) noexcept;
+    friend bool OutOfLineComponentsEqualIgnoringSemanticColour(const Colour &, const Colour &) noexcept;
 
     class OutOfLineComponents : public ThreadSafeRefCounted<OutOfLineComponents>
     {
@@ -111,12 +104,12 @@ namespace krys::web
   private:
     constexpr static uint64 maxNumberOfBitsInPointer = 48;
     constexpr static uint64 colorValueMask = (1ull << maxNumberOfBitsInPointer) - 1;
-    constexpr static uint64 flagsSize = sizeof(ColorFlagsIncludingPrivate) * 8;
+    constexpr static uint64 flagsSize = sizeof(ColourFlagsIncludingPrivate) * 8;
     constexpr static uint64 flagsShift = maxNumberOfBitsInPointer;
     constexpr static uint64 colorSpaceSize = sizeof(ColourSpace) * 8;
     constexpr static uint64 colorSpaceShift = flagsShift + flagsSize;
     static_assert(flagsSize + colorSpaceSize + maxNumberOfBitsInPointer <= 64);
-    static_assert(sizeof(void *) == 8, "Color packs a 48-bit pointer and assumes a 64-bit address space.");
+    static_assert(sizeof(void *) == 8, "Colour packs a 48-bit pointer and assumes a 64-bit address space.");
 
     constexpr static uint64 invalidColorAndFlags = 0;
 
@@ -150,14 +143,14 @@ namespace krys::web
       uint32 Alpha;
     };
 
-    Color() noexcept = default;
+    Colour() noexcept = default;
 
-    Color(SRGBA<uint8> color, ColorFlags flags = ColorFlags {}) noexcept
+    Colour(SRGBA<uint8> color, ColourFlags flags = ColourFlags {}) noexcept
     {
       SetColor(color, ToFlagsIncludingPrivate(flags));
     }
 
-    Color(Maybe<SRGBA<uint8>> color, ColorFlags flags = ColorFlags {}) noexcept
+    Colour(Maybe<SRGBA<uint8>> color, ColourFlags flags = ColourFlags {}) noexcept
     {
       if (color)
       {
@@ -166,14 +159,14 @@ namespace krys::web
     }
 
     template <IsColourTypeWithComponentType<float> ColorType>
-    Color(const ColorType &color, ColorFlags flags = ColorFlags {}) noexcept
+    Colour(const ColorType &color, ColourFlags flags = ColourFlags {}) noexcept
     {
       SetOutOfLineComponents(OutOfLineComponents::Create(AsColourComponents(color.Unresolved())),
                              ColourSpaceFor<ColorType>, ToFlagsIncludingPrivate(flags));
     }
 
     template <IsColourTypeWithComponentType<float> ColorType>
-    Color(const Maybe<ColorType> &color, ColorFlags flags = ColorFlags {}) noexcept
+    Colour(const Maybe<ColorType> &color, ColourFlags flags = ColourFlags {}) noexcept
     {
       if (color)
       {
@@ -182,7 +175,7 @@ namespace krys::web
       }
     }
 
-    Color(const Color &other) noexcept : _colorAndFlags(other._colorAndFlags)
+    Colour(const Colour &other) noexcept : _colorAndFlags(other._colorAndFlags)
     {
       if (IsOutOfLine())
       {
@@ -190,11 +183,12 @@ namespace krys::web
       }
     }
 
-    Color(Color &&other) noexcept : _colorAndFlags(std::exchange(other._colorAndFlags, invalidColorAndFlags))
+    Colour(Colour &&other) noexcept
+        : _colorAndFlags(std::exchange(other._colorAndFlags, invalidColorAndFlags))
     {
     }
 
-    Color &operator=(const Color &other) noexcept
+    Colour &operator=(const Colour &other) noexcept
     {
       if (_colorAndFlags == other._colorAndFlags)
       {
@@ -216,7 +210,7 @@ namespace krys::web
       return *this;
     }
 
-    Color &operator=(Color &&other) noexcept
+    Colour &operator=(Colour &&other) noexcept
     {
       if (this == &other)
       {
@@ -232,7 +226,7 @@ namespace krys::web
       return *this;
     }
 
-    ~Color() noexcept
+    ~Colour() noexcept
     {
       if (IsOutOfLine())
       {
@@ -242,17 +236,17 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsValid() const noexcept
     {
-      return Flags().contains(ColorFlagIncludingPrivate::Valid);
+      return Flags().contains(ColourFlagIncludingPrivate::Valid);
     }
 
     KRYS_NODISCARD bool IsSemantic() const noexcept
     {
-      return Flags().contains(ColorFlagIncludingPrivate::Semantic);
+      return Flags().contains(ColourFlagIncludingPrivate::Semantic);
     }
 
     KRYS_NODISCARD bool UsesColorFunctionSerialisation() const noexcept
     {
-      return Flags().contains(ColorFlagIncludingPrivate::UseColorFunctionSerialisation);
+      return Flags().contains(ColourFlagIncludingPrivate::UseColorFunctionSerialisation);
     }
 
     /// @note Named `Space` rather than `ColourSpace` so it doesn't hide the `ColourSpace` type.
@@ -303,16 +297,16 @@ namespace krys::web
     /// @brief Converts the underlying color into ColorType, potentially lossily if the gamut or precision of
     /// ColorType is smaller than the current underlying type.
     template <typename ColorType>
-    KRYS_NODISCARD ColorType ToColorTypeLossy() const noexcept
+    KRYS_NODISCARD ColorType ToColourTypeLossy() const noexcept
     {
       return CallOnUnderlyingType([](const auto &underlyingColor)
                                   { return ConvertColour<ColorType>(underlyingColor); });
     }
 
-    /// @brief Acts just like ToColorTypeLossy(), but carries forward missing components from the underlying
+    /// @brief Acts just like ToColourTypeLossy(), but carries forward missing components from the underlying
     /// type into any analogous components in ColorType.
     template <typename ColorType>
-    KRYS_NODISCARD ColorType ToColorTypeLossyCarryingForwardMissing() const noexcept
+    KRYS_NODISCARD ColorType ToColourTypeLossyCarryingForwardMissing() const noexcept
     {
       return CallOnUnderlyingType(
         [](const auto &underlyingColor)
@@ -320,45 +314,45 @@ namespace krys::web
     }
 
     KRYS_NODISCARD ColourComponents<float, 4>
-      ToResolvedColorComponentsInColorSpace(ColourSpace) const noexcept;
+      ToResolvedColourComponentsInColourSpace(ColourSpace) const noexcept;
 
     KRYS_NODISCARD Pair<ColourSpace, ColourComponents<float, 4>>
-      ColorSpaceAndResolvedColorComponents() const noexcept;
+      ColourSpaceAndResolvedColourComponents() const noexcept;
 
-    KRYS_NODISCARD Color Lightened() const noexcept;
+    KRYS_NODISCARD Colour Lightened() const noexcept;
 
-    KRYS_NODISCARD Color Darkened() const noexcept;
+    KRYS_NODISCARD Colour Darkened() const noexcept;
 
-    KRYS_NODISCARD Color InvertedColorWithAlpha(Maybe<float> alpha) const noexcept
+    KRYS_NODISCARD Colour InvertedColourWithAlpha(Maybe<float> alpha) const noexcept
     {
-      return alpha ? InvertedColorWithAlpha(alpha.value()) : *this;
+      return alpha ? InvertedColourWithAlpha(alpha.value()) : *this;
     }
 
-    KRYS_NODISCARD Color InvertedColorWithAlpha(float alpha) const noexcept;
+    KRYS_NODISCARD Colour InvertedColourWithAlpha(float alpha) const noexcept;
 
-    KRYS_NODISCARD Color ColorWithAlphaMultipliedBy(Maybe<float> alpha) const noexcept
+    KRYS_NODISCARD Colour ColourWithAlphaMultipliedBy(Maybe<float> alpha) const noexcept
     {
-      return alpha ? ColorWithAlphaMultipliedBy(alpha.value()) : *this;
+      return alpha ? ColourWithAlphaMultipliedBy(alpha.value()) : *this;
     }
 
-    KRYS_NODISCARD Color ColorWithAlphaMultipliedBy(float amount) const noexcept
+    KRYS_NODISCARD Colour ColourWithAlphaMultipliedBy(float amount) const noexcept
     {
-      return ColorWithAlpha(amount * AlphaAsFloat());
+      return ColourWithAlpha(amount * AlphaAsFloat());
     }
 
-    KRYS_NODISCARD Color ColorWithAlpha(Maybe<float> alpha) const noexcept
+    KRYS_NODISCARD Colour ColourWithAlpha(Maybe<float> alpha) const noexcept
     {
-      return alpha ? ColorWithAlpha(alpha.value()) : *this;
+      return alpha ? ColourWithAlpha(alpha.value()) : *this;
     }
 
-    KRYS_NODISCARD Color ColorWithAlpha(float alpha) const noexcept;
+    KRYS_NODISCARD Colour ColourWithAlpha(float alpha) const noexcept;
 
-    KRYS_NODISCARD Color OpaqueColor() const noexcept
+    KRYS_NODISCARD Colour OpaqueColour() const noexcept
     {
-      return ColorWithAlpha(1.0f);
+      return ColourWithAlpha(1.0f);
     }
 
-    KRYS_NODISCARD Color SemanticColor() const noexcept;
+    KRYS_NODISCARD Colour SemanticColour() const noexcept;
 
     /// @brief Returns the underlying color if its type is inline.
     KRYS_NODISCARD Maybe<packed_colour::RGBA> TryGetAsPackedInline() const noexcept
@@ -383,47 +377,46 @@ namespace krys::web
 
     KRYS_NODISCARD DebugRGBAData DebugRGBA() const noexcept;
 
-    KRYS_NODISCARD utf8_string DebugDescription() const noexcept;
-
   private:
-    Color(Ref<OutOfLineComponents> &&color, ColourSpace colorSpace, ColorFlags flags = ColorFlags {}) noexcept
+    Colour(Ref<OutOfLineComponents> &&color, ColourSpace colorSpace,
+           ColourFlags flags = ColourFlags {}) noexcept
     {
       SetOutOfLineComponents(krys::move(color), colorSpace, ToFlagsIncludingPrivate(flags));
     }
 
-    KRYS_NODISCARD static ColorFlagsIncludingPrivate ToFlagsIncludingPrivate(ColorFlags flags) noexcept
+    KRYS_NODISCARD static ColourFlagsIncludingPrivate ToFlagsIncludingPrivate(ColourFlags flags) noexcept
     {
-      return ColorFlagsIncludingPrivate::FromRaw(flags.ToRaw());
+      return ColourFlagsIncludingPrivate::FromRaw(flags.ToRaw());
     }
 
-    KRYS_NODISCARD ColorFlagsIncludingPrivate Flags() const noexcept
+    KRYS_NODISCARD ColourFlagsIncludingPrivate Flags() const noexcept
     {
       return DecodedFlags(_colorAndFlags);
     }
 
     KRYS_NODISCARD bool IsOutOfLine() const noexcept
     {
-      return Flags().contains(ColorFlagIncludingPrivate::OutOfLine);
+      return Flags().contains(ColourFlagIncludingPrivate::OutOfLine);
     }
 
     KRYS_NODISCARD bool IsInline() const noexcept
     {
-      return !Flags().contains(ColorFlagIncludingPrivate::OutOfLine);
+      return !Flags().contains(ColourFlagIncludingPrivate::OutOfLine);
     }
 
     void SetColor(SRGBA<uint8> color,
-                  ColorFlagsIncludingPrivate flags = ColorFlagsIncludingPrivate {}) noexcept
+                  ColourFlagsIncludingPrivate flags = ColourFlagsIncludingPrivate {}) noexcept
     {
-      flags |= ColorFlagIncludingPrivate::Valid;
+      flags |= ColourFlagIncludingPrivate::Valid;
       _colorAndFlags = EncodedInlineColor(color) | EncodedColorSpace(ColourSpace::SRGB) | EncodedFlags(flags);
       krys_assert(IsInline());
     }
 
     void SetOutOfLineComponents(Ref<OutOfLineComponents> &&color, ColourSpace colorSpace,
-                                ColorFlagsIncludingPrivate flags = ColorFlagsIncludingPrivate {}) noexcept
+                                ColourFlagsIncludingPrivate flags = ColourFlagsIncludingPrivate {}) noexcept
     {
-      flags |=
-        ColorFlagsIncludingPrivate {ColorFlagIncludingPrivate::Valid, ColorFlagIncludingPrivate::OutOfLine};
+      flags |= ColourFlagsIncludingPrivate {ColourFlagIncludingPrivate::Valid,
+                                            ColourFlagIncludingPrivate::OutOfLine};
       _colorAndFlags =
         EncodedOutOfLineComponents(krys::move(color)) | EncodedColorSpace(colorSpace) | EncodedFlags(flags);
       krys_assert(IsOutOfLine());
@@ -447,7 +440,7 @@ namespace krys::web
       return DecodedOutOfLineComponents(_colorAndFlags);
     }
 
-    KRYS_NODISCARD static uint64 EncodedFlags(ColorFlagsIncludingPrivate flags) noexcept
+    KRYS_NODISCARD static uint64 EncodedFlags(ColourFlagsIncludingPrivate flags) noexcept
     {
       return static_cast<uint64>(flags.ToRaw()) << flagsShift;
     }
@@ -473,9 +466,9 @@ namespace krys::web
       return std::bit_cast<uint64>(outOfLineComponents.release());
     }
 
-    KRYS_NODISCARD static ColorFlagsIncludingPrivate DecodedFlags(uint64 value) noexcept
+    KRYS_NODISCARD static ColourFlagsIncludingPrivate DecodedFlags(uint64 value) noexcept
     {
-      return ColorFlagsIncludingPrivate::FromRaw(static_cast<uint8>(value >> flagsShift));
+      return ColourFlagsIncludingPrivate::FromRaw(static_cast<uint8>(value >> flagsShift));
     }
 
     KRYS_NODISCARD static ColourSpace DecodedColorSpace(uint64 value) noexcept
@@ -500,7 +493,7 @@ namespace krys::web
   };
 
   /// @note One or both must be out of line colors.
-  KRYS_NODISCARD inline bool OutOfLineComponentsEqual(const Color &a, const Color &b) noexcept
+  KRYS_NODISCARD inline bool OutOfLineComponentsEqual(const Colour &a, const Colour &b) noexcept
   {
     if (a.IsOutOfLine() && b.IsOutOfLine())
     {
@@ -513,13 +506,13 @@ namespace krys::web
   }
 
   /// @note One or both must be out of line colors.
-  KRYS_NODISCARD inline bool OutOfLineComponentsEqualIgnoringSemanticColor(const Color &a,
-                                                                           const Color &b) noexcept
+  KRYS_NODISCARD inline bool OutOfLineComponentsEqualIgnoringSemanticColour(const Colour &a,
+                                                                            const Colour &b) noexcept
   {
     if (a.IsOutOfLine() && b.IsOutOfLine())
     {
-      auto aFlags = a.Flags() - ColorFlagIncludingPrivate::Semantic;
-      auto bFlags = b.Flags() - ColorFlagIncludingPrivate::Semantic;
+      auto aFlags = a.Flags() - ColourFlagIncludingPrivate::Semantic;
+      auto bFlags = b.Flags() - ColourFlagIncludingPrivate::Semantic;
       return a.AsOutOfLine().UnresolvedComponents() == b.AsOutOfLine().UnresolvedComponents()
              && a.Space() == b.Space() && aFlags == bFlags;
     }
@@ -528,19 +521,19 @@ namespace krys::web
     return false;
   }
 
-  KRYS_NODISCARD inline bool EqualIgnoringSemanticColor(const Color &a, const Color &b) noexcept
+  KRYS_NODISCARD inline bool EqualIgnoringSemanticColour(const Colour &a, const Colour &b) noexcept
   {
     if (a.IsOutOfLine() || b.IsOutOfLine())
     {
-      return OutOfLineComponentsEqualIgnoringSemanticColor(a, b);
+      return OutOfLineComponentsEqualIgnoringSemanticColour(a, b);
     }
 
-    auto aFlags = a.Flags() - ColorFlagIncludingPrivate::Semantic;
-    auto bFlags = b.Flags() - ColorFlagIncludingPrivate::Semantic;
+    auto aFlags = a.Flags() - ColourFlagIncludingPrivate::Semantic;
+    auto bFlags = b.Flags() - ColourFlagIncludingPrivate::Semantic;
     return a.AsPackedInline().Value == b.AsPackedInline().Value && aFlags == bFlags;
   }
 
-  KRYS_NODISCARD inline bool operator==(const Color &a, const Color &b) noexcept
+  KRYS_NODISCARD inline bool operator==(const Colour &a, const Colour &b) noexcept
   {
     if (a.IsOutOfLine() || b.IsOutOfLine())
     {
@@ -550,19 +543,20 @@ namespace krys::web
     return a._colorAndFlags == b._colorAndFlags;
   }
 
+  /// @brief Writes the colour as a render tree dump does: `#RRGGBB`, `#RRGGBBAA` or its CSS serialisation.
+  /// @note Defined by Krystal.Web, which owns the CSS serialisation; a program that writes colours links it.
+  TextStream &operator<<(TextStream &ts, const Colour &colour) noexcept;
+
   /// @brief Whether @p color is black in its own colour space (Core's `IsBlack`).
-  KRYS_NODISCARD bool IsBlack(const Color &color) noexcept;
+  KRYS_NODISCARD bool IsBlack(const Colour &color) noexcept;
 
   /// @brief Whether @p color is white in its own colour space (Core's `IsWhite`).
-  KRYS_NODISCARD bool IsWhite(const Color &color) noexcept;
-}
+  KRYS_NODISCARD bool IsWhite(const Colour &color) noexcept;
 
-namespace krys
-{
   template <>
-  struct FastHash<krys::web::Color>
+  struct FastHash<Colour>
   {
-    KRYS_NODISCARD size_t operator()(const krys::web::Color &color) const noexcept
+    KRYS_NODISCARD size_t operator()(const Colour &color) const noexcept
     {
       if (color.IsOutOfLine())
       {
@@ -573,9 +567,4 @@ namespace krys
       return krys::CombineFastHashes(color.AsPackedInline().Value, color.Flags());
     }
   };
-}
-
-namespace krys::web
-{
-  TextStream &operator<<(TextStream &ts, const Color &color) noexcept;
 }

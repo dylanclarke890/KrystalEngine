@@ -8,10 +8,14 @@
 #include "Krystal.Web/Css/Types/CSSOMString.hpp"
 #include <iterator>
 
+namespace krys
+{
+  class Colour;
+}
+
 namespace krys::web
 {
   class CachedResource;
-  class Color;
 }
 
 namespace krys::web::css
@@ -150,7 +154,7 @@ namespace krys::web::css
     KRYS_NODISCARD CSSOMString GetPropertyValue(PropertyId property) const noexcept;
 
     /// @brief Longhand @p property's value as an absolute colour, if it's declared and is one.
-    KRYS_NODISCARD Maybe<web::Color> PropertyAsColor(PropertyId property) const noexcept;
+    KRYS_NODISCARD Maybe<Colour> PropertyAsColor(PropertyId property) const noexcept;
 
     /// @brief Longhand @p property's value as a keyword, its initial one if set implicitly.
     KRYS_NODISCARD Maybe<ValueId> PropertyAsValueId(PropertyId property) const noexcept;

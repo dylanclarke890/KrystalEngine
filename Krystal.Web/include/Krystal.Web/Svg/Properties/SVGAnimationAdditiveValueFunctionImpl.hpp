@@ -25,8 +25,8 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathByteStream.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 #include "Krystal.Web/Svg/Properties/SVGAnimationAdditiveValueFunction.hpp"
@@ -71,32 +71,32 @@ namespace krys::web
     }
   };
 
-  class SVGAnimationColorFunction : public SVGAnimationAdditiveValueFunction<Color>
+  class SVGAnimationColorFunction : public SVGAnimationAdditiveValueFunction<Colour>
   {
   public:
-    using Base = SVGAnimationAdditiveValueFunction<Color>;
+    using Base = SVGAnimationAdditiveValueFunction<Colour>;
     using Base::Base;
 
     void SetFromAndToValues(SVGElement &targetElement, DOMStringView from, DOMStringView to) noexcept override
     {
-      _from = SVGPropertyTraits<Color>::FromString(targetElement, from);
-      _to = SVGPropertyTraits<Color>::FromString(targetElement, to);
+      _from = SVGPropertyTraits<Colour>::FromString(targetElement, from);
+      _to = SVGPropertyTraits<Colour>::FromString(targetElement, to);
     }
 
     void SetToAtEndOfDurationValue(SVGElement &targetElement,
                                    DOMStringView toAtEndOfDuration) noexcept override
     {
-      _toAtEndOfDuration = SVGPropertyTraits<Color>::FromString(targetElement, toAtEndOfDuration);
+      _toAtEndOfDuration = SVGPropertyTraits<Colour>::FromString(targetElement, toAtEndOfDuration);
     }
 
-    void Animate(SVGElement &, float progress, uint32 repeatCount, Color &animated) noexcept
+    void Animate(SVGElement &, float progress, uint32 repeatCount, Colour &animated) noexcept
     {
-      auto simpleAnimated = animated.ToColorTypeLossy<SRGBA<uint8>>().Resolved();
+      auto simpleAnimated = animated.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
       auto simpleFrom = _animationMode == svg::AnimationMode::To
                           ? simpleAnimated
-                          : _from.ToColorTypeLossy<SRGBA<uint8>>().Resolved();
-      auto simpleTo = _to.ToColorTypeLossy<SRGBA<uint8>>().Resolved();
-      auto simpleToAtEndOfDuration = ToAtEndOfDuration().ToColorTypeLossy<SRGBA<uint8>>().Resolved();
+                          : _from.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
+      auto simpleTo = _to.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
+      auto simpleToAtEndOfDuration = ToAtEndOfDuration().ToColourTypeLossy<SRGBA<uint8>>().Resolved();
 
       float red = Base::Animate(progress, repeatCount, simpleFrom.Red, simpleTo.Red,
                                 simpleToAtEndOfDuration.Red, simpleAnimated.Red);
@@ -117,8 +117,8 @@ namespace krys::web
   private:
     void AddFromAndToValues(SVGElement &) noexcept override
     {
-      auto simpleFrom = _from.ToColorTypeLossy<SRGBA<uint8>>().Resolved();
-      auto simpleTo = _to.ToColorTypeLossy<SRGBA<uint8>>().Resolved();
+      auto simpleFrom = _from.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
+      auto simpleTo = _to.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
 
       // Ignores any alpha and sets alpha on result to 100% opaque.
       _to = CreateFromComponentsClamping<SRGBA<uint8>>(

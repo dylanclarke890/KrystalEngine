@@ -10,9 +10,9 @@ namespace krys::web::tests
     GradientColorStops stops;
     CHECK(stops.IsEmpty());
 
-    stops.AddColorStop({0.5f, Color::white});
-    stops.AddColorStop({0.25f, Color::black});
-    stops.AddColorStop({1, Color::white});
+    stops.AddColorStop({0.5f, Colour::white});
+    stops.AddColorStop({0.25f, Colour::black});
+    stops.AddColorStop({1, Colour::white});
     REQUIRE(stops.size() == 3);
 
     // Stops are sorted on demand, keeping the order of equal offsets.
@@ -21,8 +21,8 @@ namespace krys::web::tests
     CHECK(sorted.Stops()[1].Offset == 0.5f);
     CHECK(sorted.Stops()[2].Offset == 1);
 
-    auto mapped = sorted.MapColors([](const Color &) { return Color {Color::black}; });
-    CHECK(mapped.Stops()[1].Color == Color::black);
+    auto mapped = sorted.MapColors([](const Colour &) { return Colour {Colour::black}; });
+    CHECK(mapped.Stops()[1].Color == Colour::black);
     CHECK(mapped.Stops()[1].Offset == 0.5f);
   }
 
@@ -35,7 +35,7 @@ namespace krys::web::tests
     CHECK_FALSE(linear->IsZeroSize());
     CHECK(linear->SpreadMethod() == GradientSpreadMethod::Pad);
     CHECK(linear->IsTransient());
-    linear->AddColorStop({0, Color::black});
+    linear->AddColorStop({0, Colour::black});
     CHECK(linear->Stops().size() == 1);
 
     CHECK(Gradient::Create(Gradient::LinearData {{10, 10}, {10, 10}}, method)->IsZeroSize());

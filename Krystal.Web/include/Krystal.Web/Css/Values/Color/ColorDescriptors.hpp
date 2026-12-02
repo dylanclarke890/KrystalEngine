@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Colour/ColourTypes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/TypeList.hpp"
@@ -34,7 +35,6 @@
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesEvaluateCalc.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSymbolReplacement.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 
 namespace krys::web::css
@@ -241,7 +241,7 @@ namespace krys::web::css
     using Canonical = RGBFunctionModernAbsolute;
     constexpr static bool AllowEagerEvaluationOfResolvableCalc = true;
     constexpr static bool AllowConversionTo8BitSRGB = true;
-    constexpr static ColorFlags FlagsForAbsolute = {};
+    constexpr static ColourFlags FlagsForAbsolute = {};
     constexpr static auto Syntax = ColorFunctionSyntax::Modern;
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"rgb";
@@ -283,7 +283,7 @@ namespace krys::web::css
     using Canonical = RGBFunctionModernAbsolute;
     constexpr static bool AllowEagerEvaluationOfResolvableCalc = true;
     constexpr static bool AllowConversionTo8BitSRGB = true;
-    constexpr static ColorFlags FlagsForAbsolute = {};
+    constexpr static ColourFlags FlagsForAbsolute = {};
     constexpr static auto Syntax = ColorFunctionSyntax::Legacy;
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"rgb";
@@ -323,7 +323,7 @@ namespace krys::web::css
     using Canonical = RGBFunctionModernRelative;
     constexpr static bool AllowEagerEvaluationOfResolvableCalc = true;
     constexpr static bool AllowConversionTo8BitSRGB = true;
-    constexpr static ColorFlags FlagsForRelative = ColorFlag::UseColorFunctionSerialisation;
+    constexpr static ColourFlags FlagsForRelative = ColourFlag::UseColorFunctionSerialisation;
     constexpr static auto Syntax = ColorFunctionSyntax::Modern;
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"rgb";
@@ -357,8 +357,8 @@ namespace krys::web::css
     using Canonical = HSLFunctionModern;
     constexpr static bool AllowEagerEvaluationOfResolvableCalc = true;
     constexpr static bool AllowConversionTo8BitSRGB = true;
-    constexpr static ColorFlags FlagsForRelative = ColorFlag::UseColorFunctionSerialisation;
-    constexpr static ColorFlags FlagsForAbsolute = {};
+    constexpr static ColourFlags FlagsForRelative = ColourFlag::UseColorFunctionSerialisation;
+    constexpr static ColourFlags FlagsForAbsolute = {};
     constexpr static auto Syntax = ColorFunctionSyntax::Modern;
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"hsl";
@@ -381,7 +381,7 @@ namespace krys::web::css
     using Canonical = HSLFunctionModern;
     constexpr static bool AllowEagerEvaluationOfResolvableCalc = true;
     constexpr static bool AllowConversionTo8BitSRGB = true;
-    constexpr static ColorFlags FlagsForAbsolute = {};
+    constexpr static ColourFlags FlagsForAbsolute = {};
     constexpr static auto Syntax = ColorFunctionSyntax::Legacy;
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"hsl";
@@ -404,8 +404,8 @@ namespace krys::web::css
     using Canonical = HWBFunction;
     constexpr static bool AllowEagerEvaluationOfResolvableCalc = true;
     constexpr static bool AllowConversionTo8BitSRGB = true;
-    constexpr static ColorFlags FlagsForRelative = ColorFlag::UseColorFunctionSerialisation;
-    constexpr static ColorFlags FlagsForAbsolute = {};
+    constexpr static ColourFlags FlagsForRelative = ColourFlag::UseColorFunctionSerialisation;
+    constexpr static ColourFlags FlagsForAbsolute = {};
     constexpr static auto Syntax = ColorFunctionSyntax::Modern;
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"hwb";
@@ -427,8 +427,8 @@ namespace krys::web::css
     using Canonical = LabFunction;
     constexpr static bool AllowEagerEvaluationOfResolvableCalc = false;
     constexpr static bool AllowConversionTo8BitSRGB = false;
-    constexpr static ColorFlags FlagsForRelative = {};
-    constexpr static ColorFlags FlagsForAbsolute = {};
+    constexpr static ColourFlags FlagsForRelative = {};
+    constexpr static ColourFlags FlagsForAbsolute = {};
     constexpr static auto Syntax = ColorFunctionSyntax::Modern;
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"lab";
@@ -451,8 +451,8 @@ namespace krys::web::css
     using Canonical = LCHFunction;
     constexpr static bool AllowEagerEvaluationOfResolvableCalc = false;
     constexpr static bool AllowConversionTo8BitSRGB = false;
-    constexpr static ColorFlags FlagsForRelative = {};
-    constexpr static ColorFlags FlagsForAbsolute = {};
+    constexpr static ColourFlags FlagsForRelative = {};
+    constexpr static ColourFlags FlagsForAbsolute = {};
     constexpr static auto Syntax = ColorFunctionSyntax::Modern;
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"lch";
@@ -474,8 +474,8 @@ namespace krys::web::css
     using Canonical = OKLabFunction;
     constexpr static bool AllowEagerEvaluationOfResolvableCalc = false;
     constexpr static bool AllowConversionTo8BitSRGB = false;
-    constexpr static ColorFlags FlagsForRelative = {};
-    constexpr static ColorFlags FlagsForAbsolute = {};
+    constexpr static ColourFlags FlagsForRelative = {};
+    constexpr static ColourFlags FlagsForAbsolute = {};
     constexpr static auto Syntax = ColorFunctionSyntax::Modern;
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"oklab";
@@ -498,8 +498,8 @@ namespace krys::web::css
     using Canonical = OKLCHFunction;
     constexpr static bool AllowEagerEvaluationOfResolvableCalc = false;
     constexpr static bool AllowConversionTo8BitSRGB = false;
-    constexpr static ColorFlags FlagsForRelative = {};
-    constexpr static ColorFlags FlagsForAbsolute = {};
+    constexpr static ColourFlags FlagsForRelative = {};
+    constexpr static ColourFlags FlagsForAbsolute = {};
     constexpr static auto Syntax = ColorFunctionSyntax::Modern;
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"oklch";
@@ -524,8 +524,8 @@ namespace krys::web::css
     using Canonical = ColorRGBFunction<T>;
     constexpr static bool AllowEagerEvaluationOfResolvableCalc = false;
     constexpr static bool AllowConversionTo8BitSRGB = false;
-    constexpr static ColorFlags FlagsForRelative = ColorFlag::UseColorFunctionSerialisation;
-    constexpr static ColorFlags FlagsForAbsolute = ColorFlag::UseColorFunctionSerialisation;
+    constexpr static ColourFlags FlagsForRelative = ColourFlag::UseColorFunctionSerialisation;
+    constexpr static ColourFlags FlagsForAbsolute = ColourFlag::UseColorFunctionSerialisation;
     constexpr static auto Syntax = ColorFunctionSyntax::Modern;
     constexpr static bool UsesColorFunctionForSerialisation = true;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"color";
@@ -548,8 +548,8 @@ namespace krys::web::css
     using Canonical = ColorXYZFunction<T>;
     constexpr static bool AllowEagerEvaluationOfResolvableCalc = false;
     constexpr static bool AllowConversionTo8BitSRGB = false;
-    constexpr static ColorFlags FlagsForRelative = ColorFlag::UseColorFunctionSerialisation;
-    constexpr static ColorFlags FlagsForAbsolute = ColorFlag::UseColorFunctionSerialisation;
+    constexpr static ColourFlags FlagsForRelative = ColourFlag::UseColorFunctionSerialisation;
+    constexpr static ColourFlags FlagsForAbsolute = ColourFlag::UseColorFunctionSerialisation;
     constexpr static auto Syntax = ColorFunctionSyntax::Modern;
     constexpr static bool UsesColorFunctionForSerialisation = true;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"color";

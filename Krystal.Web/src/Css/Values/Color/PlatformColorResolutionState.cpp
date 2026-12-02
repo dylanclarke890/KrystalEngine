@@ -29,27 +29,27 @@ namespace krys::web::css
 {
   PlatformColorResolutionDelegate::~PlatformColorResolutionDelegate() noexcept = default;
 
-  web::Color PlatformColorResolutionDelegate::CurrentColor() const noexcept
+  Colour PlatformColorResolutionDelegate::CurrentColor() const noexcept
   {
     return {};
   }
 
-  web::Color PlatformColorResolutionDelegate::InternalDocumentTextColor() const noexcept
+  Colour PlatformColorResolutionDelegate::InternalDocumentTextColor() const noexcept
   {
     return {};
   }
 
-  web::Color PlatformColorResolutionDelegate::WebkitLink() const noexcept
+  Colour PlatformColorResolutionDelegate::WebkitLink() const noexcept
   {
     return {};
   }
 
-  web::Color PlatformColorResolutionDelegate::WebkitActiveLink() const noexcept
+  Colour PlatformColorResolutionDelegate::WebkitActiveLink() const noexcept
   {
     return {};
   }
 
-  web::Color PlatformColorResolutionDelegate::WebkitFocusRingColor() const noexcept
+  Colour PlatformColorResolutionDelegate::WebkitFocusRingColor() const noexcept
   {
     return {};
   }

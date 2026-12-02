@@ -73,8 +73,8 @@ namespace krys::web::svg::tests
 
     // The stop's colour includes its opacity, and resolves currentcolor.
     CHECK(ById<SVGStopElement>(*fixture.Document, u8"a").StopColorIncludingOpacity()
-          == Color(Color::red).ColorWithAlphaMultipliedBy(0.5f));
-    CHECK(ById<SVGStopElement>(*fixture.Document, u8"b").StopColorIncludingOpacity() == Color(Color::blue));
+          == Colour(Colour::red).ColourWithAlphaMultipliedBy(0.5f));
+    CHECK(ById<SVGStopElement>(*fixture.Document, u8"b").StopColorIncludingOpacity() == Colour(Colour::blue));
 
     // The gradient's stops are its child stops, their offsets clamped to increase and to at most 1.
     auto stops = ById<SVGLinearGradientElement>(*fixture.Document, u8"g").BuildStops();

@@ -58,13 +58,13 @@ namespace krys::web
     // (usePlatformFocusRingColorForOutlineStyleAuto is false), and shrink-wrapped around rounded boxes, as on
     // Cocoa, GTK and WPE (useShrinkWrappedFocusRingForOutlineStyleAuto is true).
     void DrawFocusRing(GraphicsContext &context, const Path &path, const RenderStyle &style,
-                       const Color &color) noexcept
+                       const Colour &color) noexcept
     {
       context.DrawFocusRing(path, style::Evaluate<float>(style.OutlineWidth(), style::ZoomNeeded {}), color);
     }
 
     void DrawFocusRing(GraphicsContext &context, const List<RectF> &rects, const RenderStyle &style,
-                       const Color &color) noexcept
+                       const Colour &color) noexcept
     {
       context.DrawFocusRing(rects, style::Evaluate<float>(style.OutlineOffset(), style::ZoomNeeded {}),
                             style::Evaluate<float>(style.OutlineWidth(), style::ZoomNeeded {}), color);
@@ -259,7 +259,7 @@ namespace krys::web
     if (useTransparencyLayer)
     {
       graphicsContext.BeginTransparencyLayer(outlineColor.AlphaAsFloat());
-      outlineColor = outlineColor.OpaqueColor();
+      outlineColor = outlineColor.OpaqueColour();
     }
 
     graphicsContext.SetStrokeColor(outlineColor);

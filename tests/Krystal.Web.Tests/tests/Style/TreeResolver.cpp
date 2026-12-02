@@ -20,8 +20,8 @@ namespace krys::web::style::tests
 
   namespace
   {
-    const web::Color Blue {web::Color::blue};
-    const web::Color Red {web::Color::red};
+    const Colour Blue {Colour::blue};
+    const Colour Red {Colour::red};
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "TreeResolver: resolves a document", "[Style][TreeResolver]")

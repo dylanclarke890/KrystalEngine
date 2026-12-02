@@ -26,10 +26,10 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Types/CSSOMString.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 
 namespace krys::web::css
 {
@@ -45,7 +45,7 @@ namespace krys::web::style
   /// @brief A colour that's fully resolved to a platform colour.
   struct ResolvedColor
   {
-    web::Color Value;
+    Colour Value;
 
     KRYS_NODISCARD bool operator==(const ResolvedColor &) const noexcept = default;
   };
@@ -53,8 +53,7 @@ namespace krys::web::style
   KRYS_NODISCARD Color ToStyleColor(const css::ResolvedColor &unresolved,
                                     ColorResolutionState &state) noexcept;
 
-  KRYS_NODISCARD inline web::Color ResolveColor(const ResolvedColor &absoluteColor,
-                                                const web::Color &) noexcept
+  KRYS_NODISCARD inline Colour ResolveColor(const ResolvedColor &absoluteColor, const Colour &) noexcept
   {
     return absoluteColor.Value;
   }

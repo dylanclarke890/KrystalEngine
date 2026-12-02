@@ -11,13 +11,14 @@ namespace krys::web::tests
   TEST_CASE("ColorBlending: BlendSourceOver", "[Graphics][Color][Blending]")
   {
     // Opaque sources and invisible backdrops return the source.
-    CHECK(BlendSourceOver(Color::white, Color::red) == Color {Color::red});
-    CHECK(BlendSourceOver(Color {}, SRGBA<uint8> {255, 0, 0, 128}) == Color {SRGBA<uint8> {255, 0, 0, 128}});
+    CHECK(BlendSourceOver(Colour::white, Colour::red) == Colour {Colour::red});
+    CHECK(BlendSourceOver(Colour {}, SRGBA<uint8> {255, 0, 0, 128})
+          == Colour {SRGBA<uint8> {255, 0, 0, 128}});
 
     // Invisible sources return the backdrop.
-    CHECK(BlendSourceOver(Color::white, SRGBA<uint8> {255, 0, 0, 0}) == Color {Color::white});
+    CHECK(BlendSourceOver(Colour::white, SRGBA<uint8> {255, 0, 0, 0}) == Colour {Colour::white});
 
-    CHECK(SerialisationForCSS(BlendSourceOver(Color::white, SRGBA<uint8> {255, 0, 0, 128}))
+    CHECK(SerialisationForCSS(BlendSourceOver(Colour::white, SRGBA<uint8> {255, 0, 0, 128}))
           == u8"rgb(255, 127, 127)");
     CHECK(SerialisationForCSS(BlendSourceOver(SRGBA<uint8> {0, 0, 255, 128}, SRGBA<uint8> {255, 0, 0, 128}))
           == u8"rgba(170, 0, 84, 0.75)");
@@ -25,52 +26,53 @@ namespace krys::web::tests
 
   TEST_CASE("ColorBlending: BlendWithWhite", "[Graphics][Color][Blending]")
   {
-    CHECK(SerialisationForCSS(BlendWithWhite(Color::red)) == u8"rgba(255, 0, 0, 0.8)");
+    CHECK(SerialisationForCSS(BlendWithWhite(Colour::red)) == u8"rgba(255, 0, 0, 0.8)");
     // White needs the least transparency (60%) to stay non-negative.
-    CHECK(BlendWithWhite(Color::white).AlphaByte() == 153);
+    CHECK(BlendWithWhite(Colour::white).AlphaByte() == 153);
 
     // Non-opaque colors are left alone.
-    CHECK(BlendWithWhite(SRGBA<uint8> {1, 2, 3, 4}) == Color {SRGBA<uint8> {1, 2, 3, 4}});
+    CHECK(BlendWithWhite(SRGBA<uint8> {1, 2, 3, 4}) == Colour {SRGBA<uint8> {1, 2, 3, 4}});
 
     // The semantic flag is kept.
-    CHECK(BlendWithWhite(Color {Color::red, ColorFlag::Semantic}).IsSemantic());
+    CHECK(BlendWithWhite(Colour {Colour::red, ColourFlag::Semantic}).IsSemantic());
   }
 
   TEST_CASE("ColorBlending: Blend", "[Graphics][Color][Blending]")
   {
     // Legacy colors blend in sRGB and come back as bytes.
-    CHECK(Blend(Color::red, Color::blue, BlendingContext {0.5}) == Color {SRGBA<uint8> {128, 0, 128, 255}});
-    CHECK(Blend(Color::red, Color::blue, BlendingContext {0}) == Color {Color::red});
-    CHECK(Blend(Color::red, Color::blue, BlendingContext {1}) == Color {Color::blue});
+    CHECK(Blend(Colour::red, Colour::blue, BlendingContext {0.5})
+          == Colour {SRGBA<uint8> {128, 0, 128, 255}});
+    CHECK(Blend(Colour::red, Colour::blue, BlendingContext {0}) == Colour {Colour::red});
+    CHECK(Blend(Colour::red, Colour::blue, BlendingContext {1}) == Colour {Colour::blue});
 
     // Premultiplied: a transparent endpoint doesn't tint the result.
-    CHECK(Blend(Color::red, SRGBA<uint8> {0, 0, 255, 0}, BlendingContext {0.5})
-          == Color {SRGBA<uint8> {255, 0, 0, 128}});
+    CHECK(Blend(Colour::red, SRGBA<uint8> {0, 0, 255, 0}, BlendingContext {0.5})
+          == Colour {SRGBA<uint8> {255, 0, 0, 128}});
 
     // Other colors blend in OKLab.
     auto modern = Blend(Lab<float> {0, 0, 0, 1}, Lab<float> {100, 0, 0, 1}, BlendingContext {0.5});
     CHECK(modern.Space() == ColourSpace::OKLab);
-    CHECK(modern.ToColorTypeLossy<OKLab<float>>().Resolved().Lightness == Approx(0.5f).margin(0.001));
+    CHECK(modern.ToColourTypeLossy<OKLab<float>>().Resolved().Lightness == Approx(0.5f).margin(0.001));
 
     // Additive composition sums the colors.
     BlendingContext add {1, false, CompositeOperation::Add};
     CHECK(Blend(SRGBA<uint8> {100, 0, 0, 255}, SRGBA<uint8> {100, 0, 0, 255}, add)
-            .ToColorTypeLossy<SRGBA<uint8>>()
+            .ToColourTypeLossy<SRGBA<uint8>>()
             .Resolved()
             .Red
           == 200);
 
     // The end of an animation to an invalid color stays invalid.
-    CHECK_FALSE(Blend(Color::red, Color {}, BlendingContext {1}).IsValid());
+    CHECK_FALSE(Blend(Colour::red, Colour {}, BlendingContext {1}).IsValid());
   }
 
   TEST_CASE("ColorBlending: BlendWithoutPremultiply", "[Graphics][Color][Blending]")
   {
-    CHECK(BlendWithoutPremultiply(Color::red, Color::blue, BlendingContext {0.5})
-          == Color {SRGBA<uint8> {128, 0, 128, 255}});
-    CHECK(BlendWithoutPremultiply(Color::red, SRGBA<uint8> {0, 0, 255, 0}, BlendingContext {0.5})
-          == Color {SRGBA<uint8> {128, 0, 128, 128}});
-    CHECK_FALSE(BlendWithoutPremultiply(Color::red, Color {}, BlendingContext {1}).IsValid());
+    CHECK(BlendWithoutPremultiply(Colour::red, Colour::blue, BlendingContext {0.5})
+          == Colour {SRGBA<uint8> {128, 0, 128, 255}});
+    CHECK(BlendWithoutPremultiply(Colour::red, SRGBA<uint8> {0, 0, 255, 0}, BlendingContext {0.5})
+          == Colour {SRGBA<uint8> {128, 0, 128, 128}});
+    CHECK_FALSE(BlendWithoutPremultiply(Colour::red, Colour {}, BlendingContext {1}).IsValid());
   }
 
   TEST_CASE("AnimationUtilities: BlendingContext", "[Graphics][Animation]")

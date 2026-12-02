@@ -80,9 +80,9 @@ namespace krys::web::style
     return SVGGlyphOrientationHorizontal::Degrees0;
   }
 
-  inline web::Color ComputedStyleProperties::InitialColor() noexcept
+  inline Colour ComputedStyleProperties::InitialColor() noexcept
   {
-    return web::Color::black;
+    return Colour::black;
   }
 
   constexpr LineWidth ComputedStyleProperties::InitialBorderBottomWidth() noexcept

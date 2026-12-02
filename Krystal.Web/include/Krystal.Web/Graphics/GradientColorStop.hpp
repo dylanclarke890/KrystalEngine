@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Color/Color.hpp"
+#include "Krystal.Colour/Colour.hpp"
 
 namespace krys
 {
@@ -38,7 +38,7 @@ namespace krys::web
   struct GradientColorStop
   {
     float Offset {0};
-    web::Color Color {};
+    Colour Color {};
   };
 
   TextStream &operator<<(TextStream &ts, const GradientColorStop &stop) noexcept;

@@ -114,7 +114,7 @@ namespace krys::web
     return observer ? observer->ExpectedContentLength() : 0;
   }
 
-  void Image::FillWithSolidColor(GraphicsContext &ctxt, const RectF &dstRect, const Color &color,
+  void Image::FillWithSolidColor(GraphicsContext &ctxt, const RectF &dstRect, const Colour &color,
                                  CompositeOperator op) noexcept
   {
     if (!color.IsVisible())
@@ -374,7 +374,7 @@ namespace krys::web
     return Size(orientation);
   }
 
-  Maybe<Color> Image::SinglePixelSolidColor() const noexcept
+  Maybe<Colour> Image::SinglePixelSolidColor() const noexcept
   {
     return std::nullopt;
   }

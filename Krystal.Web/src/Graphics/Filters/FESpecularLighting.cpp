@@ -27,7 +27,7 @@
 
 namespace krys::web
 {
-  Ref<FESpecularLighting> FESpecularLighting::Create(const Color &lightingColor, float surfaceScale,
+  Ref<FESpecularLighting> FESpecularLighting::Create(const Colour &lightingColor, float surfaceScale,
                                                      float specularConstant, float specularExponent,
                                                      float kernelUnitLengthX, float kernelUnitLengthY,
                                                      Ref<LightSource> &&lightSource,
@@ -38,7 +38,7 @@ namespace krys::web
                                             colorSpace));
   }
 
-  FESpecularLighting::FESpecularLighting(const Color &lightingColor, float surfaceScale,
+  FESpecularLighting::FESpecularLighting(const Colour &lightingColor, float surfaceScale,
                                          float specularConstant, float specularExponent,
                                          float kernelUnitLengthX, float kernelUnitLengthY,
                                          Ref<LightSource> &&lightSource,

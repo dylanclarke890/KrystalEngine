@@ -102,7 +102,7 @@ namespace krys::web::tests
     CHECK_FALSE(empty.HasOutsets());
 
     FilterOperations operations {
-      {BlurFilterOperation::Create(4), DropShadowFilterOperation::Create({4, 2}, 0, Color::black)}};
+      {BlurFilterOperation::Create(4), DropShadowFilterOperation::Create({4, 2}, 0, Colour::black)}};
     REQUIRE(operations.size() == 2);
     CHECK(operations.First()->GetType() == Type::Blur);
     CHECK(operations.Last()->GetType() == Type::DropShadow);
@@ -117,7 +117,7 @@ namespace krys::web::tests
 
     CHECK((operations == operations.Clone()));
     CHECK(operations.OperationsMatch(FilterOperations {
-      {BlurFilterOperation::Create(1), DropShadowFilterOperation::Create({}, 1, Color::white)}}));
+      {BlurFilterOperation::Create(1), DropShadowFilterOperation::Create({}, 1, Colour::white)}}));
 
     SECTION("interpolation")
     {

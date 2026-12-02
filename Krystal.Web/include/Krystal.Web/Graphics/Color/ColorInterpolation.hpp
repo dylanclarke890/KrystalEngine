@@ -27,10 +27,13 @@
 
 #include "Krystal.Colour/ColourInterpolation.hpp"
 
+namespace krys
+{
+  class Colour;
+}
+
 namespace krys::web
 {
-  class Color;
-
-  Color InterpolateColors(ColourInterpolationMethod, Color color1, double color1Multiplier, Color color2,
-                          double color2Multiplier) noexcept;
+  Colour InterpolateColors(ColourInterpolationMethod, Colour color1, double color1Multiplier, Colour color2,
+                           double color2Multiplier) noexcept;
 }

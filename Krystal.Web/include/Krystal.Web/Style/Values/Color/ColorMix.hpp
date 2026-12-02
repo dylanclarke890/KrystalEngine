@@ -60,7 +60,7 @@ namespace krys::web::style
 
   KRYS_NODISCARD Color ToStyleColor(const css::ColorMix &unresolved, ColorResolutionState &state) noexcept;
 
-  KRYS_NODISCARD web::Color ResolveColor(const ColorMix &colorMix, const web::Color &currentColor) noexcept;
+  KRYS_NODISCARD Colour ResolveColor(const ColorMix &colorMix, const Colour &currentColor) noexcept;
 
   KRYS_NODISCARD bool ContainsCurrentColor(const ColorMix &colorMix) noexcept;
 

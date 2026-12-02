@@ -74,10 +74,10 @@ namespace krys::boo
     }
 
     /// @brief @p color's straight components in @p colorSpace, from 0 to 1.
-    KRYS_NODISCARD Array<float, 4> ComponentsOf(const web::Color &color,
+    KRYS_NODISCARD Array<float, 4> ComponentsOf(const Colour &color,
                                                 const web::DestinationColorSpace &colorSpace) noexcept
     {
-      auto components = color.ToResolvedColorComponentsInColorSpace(ToColourSpaceOf(colorSpace));
+      auto components = color.ToResolvedColourComponentsInColourSpace(ToColourSpaceOf(colorSpace));
       return {std::clamp(components[0], 0.f, 1.f), std::clamp(components[1], 0.f, 1.f),
               std::clamp(components[2], 0.f, 1.f), std::clamp(components[3], 0.f, 1.f)};
     }

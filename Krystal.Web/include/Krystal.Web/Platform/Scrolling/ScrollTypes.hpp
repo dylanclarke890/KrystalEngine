@@ -25,11 +25,11 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 
 namespace krys::web
 {
@@ -109,8 +109,8 @@ namespace krys::web
   /// @see https://drafts.csswg.org/css-scrollbars/#scrollbar-color
   struct ScrollbarColor
   {
-    Color ThumbColor;
-    Color TrackColor;
+    Colour ThumbColor;
+    Colour TrackColor;
 
     friend bool operator==(const ScrollbarColor &, const ScrollbarColor &) noexcept = default;
   };

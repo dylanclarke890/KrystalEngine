@@ -93,15 +93,15 @@ namespace krys::boo
 
     void FillRect(const RectF &, RequiresClipToRect = RequiresClipToRect::Yes) noexcept override;
 
-    void FillRect(const RectF &, const web::Color &) noexcept override;
+    void FillRect(const RectF &, const Colour &) noexcept override;
 
     void FillRect(const RectF &, web::Gradient &, const AffineTransform &,
                   RequiresClipToRect = RequiresClipToRect::Yes) noexcept override;
 
-    void FillRoundedRectImpl(const web::FloatRoundedRect &, const web::Color &) noexcept override;
+    void FillRoundedRectImpl(const web::FloatRoundedRect &, const Colour &) noexcept override;
 
     void FillRectWithRoundedHole(const RectF &, const web::FloatRoundedRect &roundedHoleRect,
-                                 const web::Color &) noexcept override;
+                                 const Colour &) noexcept override;
 
     void ClearRect(const RectF &) noexcept override;
 
@@ -166,10 +166,10 @@ namespace krys::boo
     void DrawFilteredImageBuffer(web::ImageBuffer *sourceImage, const RectF &sourceImageRect,
                                  web::Filter &filter, web::FilterResults &results) noexcept override;
 
-    void DrawFocusRing(const web::Path &, float outlineWidth, const web::Color &) noexcept override;
+    void DrawFocusRing(const web::Path &, float outlineWidth, const Colour &) noexcept override;
 
     void DrawFocusRing(const List<RectF> &, float outlineOffset, float outlineWidth,
-                       const web::Color &) noexcept override;
+                       const Colour &) noexcept override;
 
     void Scale(const SizeF &) noexcept override;
 

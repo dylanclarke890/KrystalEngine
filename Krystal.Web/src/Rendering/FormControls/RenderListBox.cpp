@@ -588,7 +588,7 @@ namespace krys::web
     itemText = ApplyTextTransform(Style(), krys::move(itemText));
 
     auto &theme = RenderTheme::Singleton();
-    Color textColor = itemStyle->ColorResolvingCurrentColor(css::PropertyId::Color);
+    Colour textColor = itemStyle->ColorResolvingCurrentColor(css::PropertyId::Color);
     if (optionElement && optionElement->Selected())
     {
       if (GetDocument().Selection().IsFocusedAndActive()
@@ -651,7 +651,7 @@ namespace krys::web
     }
 
     auto &theme = RenderTheme::Singleton();
-    Color backColor;
+    Colour backColor;
     if (auto *option = DynamicDowncast<HTMLOptionElement>(*listItemElement); option && option->Selected())
     {
       if (GetDocument().Selection().IsFocusedAndActive()

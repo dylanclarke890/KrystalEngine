@@ -108,7 +108,7 @@ namespace krys::web::style
     Color(css::keywords::Currentcolor) noexcept;
 
     // Convenience constructors that create style::ResolvedColor.
-    Color(web::Color color) noexcept;
+    Color(Colour color) noexcept;
 
     Color(SRGBA<uint8> color) noexcept;
 
@@ -187,9 +187,9 @@ namespace krys::web::style
     KRYS_NODISCARD bool IsResolvedColor() const noexcept;
 
     /// @attention The colour must be a resolved colour (`IsResolvedColor()`).
-    KRYS_NODISCARD const web::Color &GetResolvedColor() const noexcept;
+    KRYS_NODISCARD const Colour &GetResolvedColor() const noexcept;
 
-    KRYS_NODISCARD web::Color ResolveColor(const web::Color &currentColor) const noexcept;
+    KRYS_NODISCARD Colour ResolveColor(const Colour &currentColor) const noexcept;
 
     /// @brief This helper allows us to treat all the alternatives in ColorKind
     /// as const references, pretending the UniquePtrs don't exist.
@@ -203,7 +203,7 @@ namespace krys::web::style
     KRYS_NODISCARD static ColorKind Copy(const ColorKind &other) noexcept;
   };
 
-  KRYS_NODISCARD web::Color ResolveColor(const Color &value, const web::Color &currentColor) noexcept;
+  KRYS_NODISCARD Colour ResolveColor(const Color &value, const Colour &currentColor) noexcept;
 
   KRYS_NODISCARD bool ContainsCurrentColor(const Color &value) noexcept;
 

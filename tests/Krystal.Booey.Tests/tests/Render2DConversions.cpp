@@ -17,12 +17,12 @@ namespace krys::boo::tests
 
   TEST_CASE("Render2D conversions: colours", "[UI]")
   {
-    CHECK(ToColour(web::Color(web::Color::red)) == SRGBA<uint8> {255, 0, 0, 255});
-    CHECK(ToColour(web::Color(SRGBA<uint8> {0, 0, 255, 200}), 0.5f) == SRGBA<uint8> {0, 0, 255, 100});
+    CHECK(ToColour(Colour(Colour::red)) == SRGBA<uint8> {255, 0, 0, 255});
+    CHECK(ToColour(Colour(SRGBA<uint8> {0, 0, 255, 200}), 0.5f) == SRGBA<uint8> {0, 0, 255, 100});
     // An invalid colour is transparent.
-    CHECK(ToColour(web::Color()) == SRGBA<uint8> {});
+    CHECK(ToColour(Colour()) == SRGBA<uint8> {});
     // Other spaces are converted to sRGB.
-    CHECK(ToColour(web::Color(SRGBA<float> {1.f, 0.5f, 0.f, 1.f})) == SRGBA<uint8> {255, 128, 0, 255});
+    CHECK(ToColour(Colour(SRGBA<float> {1.f, 0.5f, 0.f, 1.f})) == SRGBA<uint8> {255, 128, 0, 255});
   }
 
   TEST_CASE("Render2D conversions: rounded rects", "[UI]")
@@ -140,8 +140,8 @@ namespace krys::boo::tests
       web::Gradient::Create(web::Gradient::RadialData {{1, 2}, {3, 4}, 5, 6, 0.5f},
                             {ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied},
                             GradientSpreadMethod::Reflect);
-    gradient->AddColorStop({0.25f, web::Color::red});
-    gradient->AddColorStop({1, web::Color(SRGBA<uint8> {0, 0, 255, 128})});
+    gradient->AddColorStop({0.25f, Colour::red});
+    gradient->AddColorStop({1, Colour(SRGBA<uint8> {0, 0, 255, 128})});
 
     const auto converted = ToGradient(*gradient, 0.5f);
     const auto &radial = std::get<RadialGradient>(converted.Shape);

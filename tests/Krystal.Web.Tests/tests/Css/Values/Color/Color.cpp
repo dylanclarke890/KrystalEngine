@@ -23,7 +23,7 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    web::Color Resolve(const Color &color, PlatformColorResolutionState state = {})
+    Colour Resolve(const Color &color, PlatformColorResolutionState state = {})
     {
       return CreateColor(color, state);
     }
@@ -51,10 +51,10 @@ namespace krys::web::css::tests
     {
       mutable int Calls {0};
 
-      web::Color CurrentColor() const noexcept override
+      Colour CurrentColor() const noexcept override
       {
         ++Calls;
-        return web::Color::green;
+        return Colour::green;
       }
     };
   }
@@ -100,31 +100,31 @@ namespace krys::web::css::tests
 
     SECTION("Colours")
     {
-      CHECK(ColorFromAbsoluteKeyword(ValueId::Red) == web::Color::red);
-      CHECK(ColorFromAbsoluteKeyword(ValueId::Aliceblue) == web::Color {SRGBA<uint8> {240, 248, 255}});
-      CHECK(ColorFromAbsoluteKeyword(ValueId::Transparent) == web::Color::transparentBlack);
+      CHECK(ColorFromAbsoluteKeyword(ValueId::Red) == Colour::red);
+      CHECK(ColorFromAbsoluteKeyword(ValueId::Aliceblue) == Colour {SRGBA<uint8> {240, 248, 255}});
+      CHECK(ColorFromAbsoluteKeyword(ValueId::Transparent) == Colour::transparentBlack);
       // CSS grey is #808080, which is `Color::darkGray` (`Color::gray` is #a0a0a0).
-      CHECK(ColorFromKeyword(ValueId::Grey, {}) == web::Color::darkGray);
+      CHECK(ColorFromKeyword(ValueId::Grey, {}) == Colour::darkGray);
       // System colours are the theme's, which are semantic.
-      CHECK(EqualIgnoringSemanticColor(ColorFromKeyword(ValueId::Canvas, {}), web::Color::white));
+      CHECK(EqualIgnoringSemanticColour(ColorFromKeyword(ValueId::Canvas, {}), Colour::white));
     }
 
     SECTION("Resolution through the state")
     {
-      CHECK(Resolve(ColorKeyword(ValueId::Red)) == web::Color::red);
-      CHECK(Resolve(ColorKeyword(ValueId::Buttonface)) == web::Color::lightGray);
+      CHECK(Resolve(ColorKeyword(ValueId::Red)) == Colour::red);
+      CHECK(Resolve(ColorKeyword(ValueId::Buttonface)) == Colour::lightGray);
 
       // No delegate and no stored colour: the invalid colour.
       CHECK_FALSE(Resolve(ColorKeyword(ValueId::Currentcolor)).IsValid());
 
       PlatformColorResolutionState state;
-      state.ResolvedCurrentColor = web::Color::blue;
-      state.ResolvedWebkitLink = web::Color::red;
-      CHECK(Resolve(ColorKeyword(ValueId::Currentcolor), state) == web::Color::blue);
-      CHECK(Resolve(ColorKeyword(ValueId::WebkitLink), state) == web::Color::red);
+      state.ResolvedCurrentColor = Colour::blue;
+      state.ResolvedWebkitLink = Colour::red;
+      CHECK(Resolve(ColorKeyword(ValueId::Currentcolor), state) == Colour::blue);
+      CHECK(Resolve(ColorKeyword(ValueId::WebkitLink), state) == Colour::red);
 
       state.KeywordOptions = style::ColorOption::UseDarkAppearance;
-      CHECK(Resolve(ColorKeyword(ValueId::Linktext), state) == web::Color {SRGBA<uint8> {158, 158, 255}});
+      CHECK(Resolve(ColorKeyword(ValueId::Linktext), state) == Colour {SRGBA<uint8> {158, 158, 255}});
     }
 
     SECTION("The delegate is asked once, then the result is cached")
@@ -132,10 +132,10 @@ namespace krys::web::css::tests
       TestDelegate delegate;
       PlatformColorResolutionState state {.Delegate = &delegate};
       auto color = ColorKeyword(ValueId::Currentcolor);
-      CHECK(CreateColor(color, state) == web::Color::green);
-      CHECK(CreateColor(color, state) == web::Color::green);
+      CHECK(CreateColor(color, state) == Colour::green);
+      CHECK(CreateColor(color, state) == Colour::green);
       CHECK(delegate.Calls == 1);
-      CHECK(state.ResolvedCurrentColor == web::Color::green);
+      CHECK(state.ResolvedCurrentColor == Colour::green);
       CHECK_FALSE(state.ResolvedWebkitLink);
 
       // The base delegate gives the invalid colour.
@@ -157,13 +157,13 @@ namespace krys::web::css::tests
 
   TEST_CASE("Hex and resolved colours", "[CSS][Color]")
   {
-    CHECK(Resolve(Hex(1, 2, 3)) == web::Color {SRGBA<uint8> {1, 2, 3}});
+    CHECK(Resolve(Hex(1, 2, 3)) == Colour {SRGBA<uint8> {1, 2, 3}});
     CHECK(SerialiseForTest(Hex(255, 0, 0)) == u8"rgb(255, 0, 0)");
     CHECK(SerialiseForTest(Hex(255, 0, 0, 0)) == u8"rgba(255, 0, 0, 0)");
 
-    Color resolved {ResolvedColor {web::Color::blue}};
-    CHECK(Resolve(resolved) == web::Color::blue);
-    CHECK(SerialiseForTest(resolved) == web::SerialisationForCSS(web::Color::blue));
+    Color resolved {ResolvedColor {Colour::blue}};
+    CHECK(Resolve(resolved) == Colour::blue);
+    CHECK(SerialiseForTest(resolved) == web::SerialisationForCSS(Colour::blue));
 
     CHECK_FALSE(ContainsCurrentColor(Hex(1, 2, 3)));
     CHECK_FALSE(ContainsColorSchemeDependentColor(resolved));
@@ -185,17 +185,17 @@ namespace krys::web::css::tests
       REQUIRE(hex.Hex());
       CHECK(hex.Hex()->Value == SRGBA<uint8> {1, 2, 3});
 
-      Color resolved {ResolvedColor {web::Color::red}};
+      Color resolved {ResolvedColor {Colour::red}};
       REQUIRE(resolved.Resolved());
-      CHECK(resolved.Resolved()->Value == web::Color::red);
+      CHECK(resolved.Resolved()->Value == Colour::red);
     }
 
     SECTION("Absolute colour")
     {
-      CHECK(ColorKeyword(ValueId::Red).GetAbsoluteColor() == web::Color::red);
+      CHECK(ColorKeyword(ValueId::Red).GetAbsoluteColor() == Colour::red);
       CHECK_FALSE(ColorKeyword(ValueId::Currentcolor).GetAbsoluteColor().IsValid());
       CHECK_FALSE(ColorKeyword(ValueId::Canvas).GetAbsoluteColor().IsValid());
-      CHECK(Hex(1, 2, 3).GetAbsoluteColor() == web::Color {SRGBA<uint8> {1, 2, 3}});
+      CHECK(Hex(1, 2, 3).GetAbsoluteColor() == Colour {SRGBA<uint8> {1, 2, 3}});
       CHECK_FALSE(Color {ContrastColor {ColorKeyword(ValueId::Red)}}.GetAbsoluteColor().IsValid());
     }
 
@@ -246,7 +246,7 @@ namespace krys::web::css::tests
     SECTION("Legacy rgb() is stored as 8-bit sRGB, clamped")
     {
       Color color {LegacyRGBNumber {{Number<> {255.0}, Number<> {300.0}, Number<> {-5.0}, null}}};
-      CHECK(Resolve(color) == web::Color {SRGBA<uint8> {255, 255, 0}});
+      CHECK(Resolve(color) == Colour {SRGBA<uint8> {255, 255, 0}});
       CHECK(SerialiseForTest(color) == u8"rgb(255 300 -5)");
     }
 
@@ -297,7 +297,7 @@ namespace krys::web::css::tests
       Color hsl {
         AbsoluteColor<HSLFunctionModern> {{Angle<> {480_css_deg}, Number<> {100.0}, Number<> {50.0}, null}}};
       // 480deg is 120deg: green.
-      CHECK(Resolve(hsl) == web::Color {SRGBA<uint8> {0, 255, 0}});
+      CHECK(Resolve(hsl) == Colour {SRGBA<uint8> {0, 255, 0}});
     }
 
     SECTION("Components that need conversion data")
@@ -321,7 +321,7 @@ namespace krys::web::css::tests
                                     Symbol {SymbolRaw {ValueId::R}}, null}}};
       // Relative colours keep the extended (float) colour type.
       CHECK(Resolve(color).Space() == ColourSpace::ExtendedSRGB);
-      CHECK(Resolve(color).ToColorTypeLossy<SRGBA<uint8>>() == SRGBA<uint8> {0, 0, 255});
+      CHECK(Resolve(color).ToColourTypeLossy<SRGBA<uint8>>() == SRGBA<uint8> {0, 0, 255});
       CHECK(SerialiseForTest(color) == u8"rgb(from red b g r)");
     }
 
@@ -342,8 +342,8 @@ namespace krys::web::css::tests
       CHECK_FALSE(Resolve(color).IsValid());
 
       PlatformColorResolutionState state;
-      state.ResolvedCurrentColor = web::Color::blue;
-      CHECK(Resolve(color, state).ToColorTypeLossy<SRGBA<uint8>>() == SRGBA<uint8> {0, 0, 255});
+      state.ResolvedCurrentColor = Colour::blue;
+      CHECK(Resolve(color, state).ToColourTypeLossy<SRGBA<uint8>>() == SRGBA<uint8> {0, 0, 255});
     }
 
     SECTION("color() serialises its colour space")
@@ -353,7 +353,7 @@ namespace krys::web::css::tests
         .Components = {Symbol {SymbolRaw {ValueId::R}}, Symbol {SymbolRaw {ValueId::G}}, Number<> {1.0},
                        null}}};
       CHECK(SerialiseForTest(color) == u8"color(from red srgb r g 1)");
-      CHECK(Resolve(color).ToColorTypeLossy<SRGBA<uint8>>() == SRGBA<uint8> {255, 0, 255});
+      CHECK(Resolve(color).ToColourTypeLossy<SRGBA<uint8>>() == SRGBA<uint8> {255, 0, 255});
     }
 
     SECTION("Current colour checks the origin")
@@ -408,11 +408,11 @@ namespace krys::web::css::tests
       auto srgb =
         ColourInterpolationMethod {ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Premultiplied};
 
-      auto even = Resolve(mix(null, null, srgb)).ToColorTypeLossy<SRGBA<uint8>>();
+      auto even = Resolve(mix(null, null, srgb)).ToColourTypeLossy<SRGBA<uint8>>();
       CHECK(even == SRGBA<uint8> {128, 0, 128});
 
       auto quarter =
-        Resolve(mix(MixPercentage {25_css_percentage}, null, srgb)).ToColorTypeLossy<SRGBA<uint8>>();
+        Resolve(mix(MixPercentage {25_css_percentage}, null, srgb)).ToColourTypeLossy<SRGBA<uint8>>();
       CHECK(quarter == SRGBA<uint8> {64, 0, 191});
 
       // Percentages summing to less than 100% become an alpha multiplier.
@@ -433,10 +433,10 @@ namespace krys::web::css::tests
 
   TEST_CASE("contrast-color()", "[CSS][Color][ContrastColor]")
   {
-    CHECK(Resolve(Color {ContrastColor {Hex(0, 0, 0)}}) == web::Color::white);
-    CHECK(Resolve(Color {ContrastColor {Hex(255, 255, 255)}}) == web::Color::black);
-    CHECK(Resolve(Color {ContrastColor {ColorKeyword(ValueId::Yellow)}}) == web::Color::black);
-    CHECK(Resolve(Color {ContrastColor {ColorKeyword(ValueId::Navy)}}) == web::Color::white);
+    CHECK(Resolve(Color {ContrastColor {Hex(0, 0, 0)}}) == Colour::white);
+    CHECK(Resolve(Color {ContrastColor {Hex(255, 255, 255)}}) == Colour::black);
+    CHECK(Resolve(Color {ContrastColor {ColorKeyword(ValueId::Yellow)}}) == Colour::black);
+    CHECK(Resolve(Color {ContrastColor {ColorKeyword(ValueId::Navy)}}) == Colour::white);
     CHECK(SerialiseForTest(Color {ContrastColor {ColorKeyword(ValueId::Red)}}) == u8"contrast-color(red)");
     CHECK(ContainsCurrentColor(Color {ContrastColor {ColorKeyword(ValueId::Currentcolor)}}));
   }
@@ -448,8 +448,8 @@ namespace krys::web::css::tests
     // No appearance: the invalid colour.
     CHECK_FALSE(Resolve(color).IsValid());
 
-    CHECK(Resolve(color, {.Appearance = LightDarkColorAppearance::Light}) == web::Color::white);
-    CHECK(Resolve(color, {.Appearance = LightDarkColorAppearance::Dark}) == web::Color::black);
+    CHECK(Resolve(color, {.Appearance = LightDarkColorAppearance::Light}) == Colour::white);
+    CHECK(Resolve(color, {.Appearance = LightDarkColorAppearance::Dark}) == Colour::black);
     CHECK(SerialiseForTest(color) == u8"light-dark(white, black)");
     CHECK(ContainsColorSchemeDependentColor(color));
     CHECK_FALSE(ContainsCurrentColor(color));
@@ -462,7 +462,7 @@ namespace krys::web::css::tests
     SECTION("An opaque layer hides the ones under it")
     {
       Color color {ColorLayers {.BlendMode = BlendMode::Normal, .Colors = {Hex(255, 0, 0), Hex(0, 0, 255)}}};
-      CHECK(Resolve(color) == web::Color::red);
+      CHECK(Resolve(color) == Colour::red);
       CHECK(SerialiseForTest(color) == u8"color-layers(rgb(255, 0, 0), rgb(0, 0, 255))");
     }
 
@@ -470,7 +470,7 @@ namespace krys::web::css::tests
     {
       Color color {
         ColorLayers {.BlendMode = BlendMode::Normal, .Colors = {Hex(255, 0, 0, 0), Hex(0, 0, 255)}}};
-      CHECK(Resolve(color) == web::Color::blue);
+      CHECK(Resolve(color) == Colour::blue);
     }
 
     SECTION("The blend mode is serialised unless it's normal")
@@ -537,11 +537,11 @@ namespace krys::web::css::tests
 
   TEST_CASE("color-layers(): blend modes", "[CSS][Color][ColorLayers]")
   {
-    auto blend = [](BlendMode mode, web::Color source, web::Color backdrop)
+    auto blend = [](BlendMode mode, Colour source, Colour backdrop)
     {
-      List<web::Color> colors {krys::move(source), krys::move(backdrop)};
+      List<Colour> colors {krys::move(source), krys::move(backdrop)};
       auto color = BlendSourceOver(ColorLayersResolver {.BlendMode = mode, .Colors = colors});
-      return color.ToColorTypeLossy<SRGBA<uint8>>();
+      return color.ToColourTypeLossy<SRGBA<uint8>>();
     };
     auto rgba = [](uint8 r, uint8 g, uint8 b, uint8 a = 255)
     {
@@ -549,7 +549,7 @@ namespace krys::web::css::tests
     };
     auto color = [&](uint8 r, uint8 g, uint8 b, uint8 a = 255)
     {
-      return web::Color(rgba(r, g, b, a));
+      return Colour(rgba(r, g, b, a));
     };
 
     SECTION("separable")
@@ -595,9 +595,9 @@ namespace krys::web::css::tests
     {
       auto layers = [&](BlendMode mode)
       {
-        List<web::Color> colors {color(255, 255, 255), color(255, 0, 0), color(0, 255, 0)};
+        List<Colour> colors {color(255, 255, 255), color(255, 0, 0), color(0, 255, 0)};
         return BlendSourceOver(ColorLayersResolver {.BlendMode = mode, .Colors = colors})
-          .ToColorTypeLossy<SRGBA<uint8>>();
+          .ToColourTypeLossy<SRGBA<uint8>>();
       };
       CHECK(layers(BlendMode::Normal) == rgba(255, 255, 255));
       CHECK(layers(BlendMode::Multiply) == rgba(0, 0, 0));

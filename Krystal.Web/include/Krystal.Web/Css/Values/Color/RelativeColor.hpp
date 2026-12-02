@@ -68,8 +68,8 @@ namespace krys::web::css
   }
 
   template <typename Descriptor>
-  KRYS_NODISCARD web::Color CreateColor(const RelativeColor<Descriptor> &unresolved,
-                                        PlatformColorResolutionState &state) noexcept
+  KRYS_NODISCARD Colour CreateColor(const RelativeColor<Descriptor> &unresolved,
+                                    PlatformColorResolutionState &state) noexcept
   {
     PlatformColorResolutionStateNester nester {state};
 

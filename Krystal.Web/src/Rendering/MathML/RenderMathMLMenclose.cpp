@@ -261,7 +261,7 @@ namespace krys::web
     paintInfo.Context().SetStrokeThickness(thickness);
     paintInfo.Context().SetStrokeStyle(StrokeStyle::SolidStroke);
     paintInfo.Context().SetStrokeColor(Style().ColorResolvingCurrentColor(css::PropertyId::Color));
-    paintInfo.Context().SetFillColor(Color::transparentBlack);
+    paintInfo.Context().SetFillColor(Colour::transparentBlack);
     paintInfo.ApplyTransform(AffineTransform().Translate(PointF(paintOffset + Location())));
 
     // In the MathML in HTML5 implementation note, the "left" notation is described as follows:

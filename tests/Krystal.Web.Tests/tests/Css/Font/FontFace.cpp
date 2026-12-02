@@ -498,14 +498,14 @@ namespace krys::web::css::tests
       {u8"font-palette: light", 1, {}},
       {u8"font-palette: dark", 2, {}},
       {u8"font-palette: --one", 1, {}},
-      {u8"font-palette: --over", 0, {{1, web::Color(web::Color::black)}}},
-      {u8"font-palette: --lightOver", 1, {{0, web::Color(SRGBA<uint8>(255, 0, 255))}}},
+      {u8"font-palette: --over", 0, {{1, Colour(Colour::black)}}},
+      {u8"font-palette: --lightOver", 1, {{0, Colour(SRGBA<uint8>(255, 0, 255))}}},
       {u8"font-palette: --range", 0, {}},
-      {u8"font-palette: --badIndex", 0, {{0, web::Color(SRGBA<uint8>(128, 128, 128))}}},
+      {u8"font-palette: --badIndex", 0, {{0, Colour(SRGBA<uint8>(128, 128, 128))}}},
       {u8"font-palette: --qOnly", 0, {}},
       {u8"font-palette: --dup", 2, {}},
       {u8"font-palette: --missing", 0, {}},
-      {u8"font-palette: --clear", 0, {{1, web::Color(web::Color::transparentBlack)}}},
+      {u8"font-palette: --clear", 0, {{1, Colour(Colour::transparentBlack)}}},
       {u8"font-family: Q; font-palette: --qOnly", 2, {}},
     };
     utf8_string markup =
@@ -564,7 +564,7 @@ namespace krys::web::css::tests
     const auto &dark = PrimaryFont(fixture, u8"dark")->PlatformData();
     CHECK(dark.PaletteIndex() == 2u);
     CHECK(dark.PaletteOverrides()
-          == List<FontPaletteValues::OverriddenColor> {{1, web::Color(SRGBA<uint8>(255, 0, 0))}});
+          == List<FontPaletteValues::OverriddenColor> {{1, Colour(SRGBA<uint8>(255, 0, 0))}});
     // A local() source takes its @font-face rule's features, and the palettes of the rule's family.
     PageInFrameFixture local(
       u8"<style>@font-face { font-family: LocalFeature; src: local('Feature Test'); font-feature-settings: "

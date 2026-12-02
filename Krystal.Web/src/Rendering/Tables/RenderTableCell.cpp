@@ -63,7 +63,7 @@ namespace krys::web
       const auto &style = renderer.Style();
       return CollapsedBorderValue(
         border,
-        includeColor == IncludeBorderColor::Yes ? style.ColorResolvingCurrentColor(colorProperty) : Color(),
+        includeColor == IncludeBorderColor::Yes ? style.ColorResolvingCurrentColor(colorProperty) : Colour(),
         precedence, style.UsedZoomForLength());
     }
 
@@ -907,7 +907,7 @@ namespace krys::web
 
   CollapsedBorderValue RenderTableCell::EmptyBorder() const noexcept
   {
-    return CollapsedBorderValue(BorderValue(), Color(), BorderPrecedence::Cell, Style().UsedZoomForLength());
+    return CollapsedBorderValue(BorderValue(), Colour(), BorderPrecedence::Cell, Style().UsedZoomForLength());
   }
 
   void RenderTableCell::SetHasEmptyCollapsedBorder(CollapsedBorderSide side, bool empty) const noexcept

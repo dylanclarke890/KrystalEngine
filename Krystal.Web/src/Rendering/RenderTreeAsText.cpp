@@ -218,20 +218,20 @@ namespace krys::web
 
       if (renderElement->Parent())
       {
-        Color color = renderElement->Style().ColorResolvingCurrentColor(css::PropertyId::Color);
-        if (!EqualIgnoringSemanticColor(
+        Colour color = renderElement->Style().ColorResolvingCurrentColor(css::PropertyId::Color);
+        if (!EqualIgnoringSemanticColour(
               renderElement->Parent()->Style().ColorResolvingCurrentColor(css::PropertyId::Color), color))
         {
           ts << " [color=" << SerialisationForRenderTreeAsText(color) << ']';
         }
 
         // Do not dump invalid or transparent backgrounds, since that is the default.
-        Color backgroundColor =
+        Colour backgroundColor =
           renderElement->Style().ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
-        if (!EqualIgnoringSemanticColor(
+        if (!EqualIgnoringSemanticColour(
               renderElement->Parent()->Style().ColorResolvingCurrentColor(css::PropertyId::BackgroundColor),
               backgroundColor)
-            && backgroundColor != Color(Color::transparentBlack))
+            && backgroundColor != Colour(Colour::transparentBlack))
         {
           ts << " [bgcolor=" << SerialisationForRenderTreeAsText(backgroundColor) << ']';
         }

@@ -146,7 +146,7 @@ namespace krys::web
 
     KRYS_NODISCARD static const List<AttributeAnimatorCreator> &AttributeAnimatorCreators() noexcept
     {
-      constexpr auto color = &CreateValueProperty<Color>;
+      constexpr auto color = &CreateValueProperty<Colour>;
       constexpr auto number = &CreateValueProperty<float>;
       constexpr auto string = &CreateValueProperty<DOMString>;
       constexpr auto colorAnimator = &Create<SVGColorAnimator>;

@@ -34,7 +34,7 @@
 
 namespace krys::web
 {
-  FELighting::FELighting(Type type, Color lightingColor, float surfaceScale, float diffuseConstant,
+  FELighting::FELighting(Type type, Colour lightingColor, float surfaceScale, float diffuseConstant,
                          float specularConstant, float specularExponent, float kernelUnitLengthX,
                          float kernelUnitLengthY, Ref<LightSource> &&lightSource,
                          const DestinationColorSpace &colorSpace) noexcept
@@ -65,7 +65,7 @@ namespace krys::web
     return true;
   }
 
-  bool FELighting::SetLightingColor(const Color &lightingColor) noexcept
+  bool FELighting::SetLightingColor(const Colour &lightingColor) noexcept
   {
     if (_lightingColor == lightingColor)
     {

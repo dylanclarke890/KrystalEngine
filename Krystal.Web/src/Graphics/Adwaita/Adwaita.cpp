@@ -40,7 +40,7 @@ namespace krys::web::adwaita
     }
   }
 
-  void PaintFocus(GraphicsContext &graphicsContext, const RectF &rect, int32 offset, const Color &color,
+  void PaintFocus(GraphicsContext &graphicsContext, const RectF &rect, int32 offset, const Colour &color,
                   PaintRounded rounded) noexcept
   {
     RectF focusRect = rect;
@@ -51,7 +51,7 @@ namespace krys::web::adwaita
     PaintFocus(graphicsContext, path, color);
   }
 
-  void PaintFocus(GraphicsContext &graphicsContext, const Path &path, const Color &color) noexcept
+  void PaintFocus(GraphicsContext &graphicsContext, const Path &path, const Colour &color) noexcept
   {
     GraphicsContextStateSaver stateSaver(graphicsContext);
 
@@ -61,7 +61,7 @@ namespace krys::web::adwaita
     graphicsContext.SetStrokeThickness(FocusLineWidth * 2);
     graphicsContext.SetLineCap(LineCap::Round);
     graphicsContext.SetLineJoin(LineJoin::Round);
-    graphicsContext.SetStrokeColor(color.OpaqueColor());
+    graphicsContext.SetStrokeColor(color.OpaqueColour());
     graphicsContext.StrokePath(path);
     graphicsContext.SetFillRule(WindRule::NonZero);
     graphicsContext.SetCompositeOperation(CompositeOperator::Clear);
@@ -70,7 +70,7 @@ namespace krys::web::adwaita
     graphicsContext.EndTransparencyLayer();
   }
 
-  void PaintFocus(GraphicsContext &graphicsContext, Span<const RectF> rects, const Color &color,
+  void PaintFocus(GraphicsContext &graphicsContext, Span<const RectF> rects, const Colour &color,
                   PaintRounded rounded) noexcept
   {
     Path path;
@@ -126,24 +126,24 @@ namespace krys::web::adwaita
 
   namespace
   {
-    KRYS_NODISCARD Color &AccentColorStorage() noexcept
+    KRYS_NODISCARD Colour &AccentColorStorage() noexcept
     {
-      static Color accentColor {SRGBA<uint8> {52, 132, 228}};
+      static Colour accentColor {SRGBA<uint8> {52, 132, 228}};
       return accentColor;
     }
   }
 
-  Color SystemAccentColor() noexcept
+  Colour SystemAccentColor() noexcept
   {
     return AccentColorStorage();
   }
 
-  void SetSystemAccentColor(const Color &color) noexcept
+  void SetSystemAccentColor(const Colour &color) noexcept
   {
     AccentColorStorage() = color;
   }
 
-  Color SystemFocusRingColor() noexcept
+  Colour SystemFocusRingColor() noexcept
   {
     return FocusColor(SystemAccentColor());
   }

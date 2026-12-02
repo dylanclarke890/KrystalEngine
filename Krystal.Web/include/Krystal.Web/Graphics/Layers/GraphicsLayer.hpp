@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
@@ -39,7 +40,6 @@
 #include "Krystal.Maths/Geometry/Point3.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
 #include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
@@ -118,7 +118,7 @@ namespace krys::web
     UniquePtr<TransformationMatrix> _transform;
     UniquePtr<TransformationMatrix> _childrenTransform;
 
-    Color _backgroundColor;
+    Colour _backgroundColor;
     float _opacity {1};
     float _zPosition {0};
 
@@ -501,12 +501,12 @@ namespace krys::web
 
     // The color used to paint the layer background. Pass an invalid color to remove it. Note that this covers
     // the entire layer. Use setContentsToSolidColor() if the color should only cover the contentsRect.
-    KRYS_NODISCARD const Color &BackgroundColor() const noexcept
+    KRYS_NODISCARD const Colour &BackgroundColor() const noexcept
     {
       return _backgroundColor;
     }
 
-    virtual void SetBackgroundColor(const Color &color) noexcept;
+    virtual void SetBackgroundColor(const Colour &color) noexcept;
 
     // opaque means that we know the layer contents have no alpha
     KRYS_NODISCARD bool ContentsOpaque() const noexcept
@@ -719,7 +719,7 @@ namespace krys::web
     }
 
     // Pass an invalid color to remove the contents layer.
-    virtual void SetContentsToSolidColor(const Color &) noexcept
+    virtual void SetContentsToSolidColor(const Colour &) noexcept
     {
     }
 
@@ -814,11 +814,11 @@ namespace krys::web
       return ++_repaintCount;
     }
 
-    virtual void SetDebugBackgroundColor(const Color &) noexcept
+    virtual void SetDebugBackgroundColor(const Colour &) noexcept
     {
     }
 
-    virtual void SetDebugBorder(const Color &, float /*borderWidth*/) noexcept
+    virtual void SetDebugBorder(const Colour &, float /*borderWidth*/) noexcept
     {
     }
 
@@ -1070,7 +1070,7 @@ namespace krys::web
     {
     }
 
-    virtual void GetDebugBorderInfo(Color &color, float &width) const noexcept;
+    virtual void GetDebugBorderInfo(Colour &color, float &width) const noexcept;
   };
 
   TextStream &operator<<(TextStream &ts, const List<PlatformLayerIdentifier> &layers) noexcept;

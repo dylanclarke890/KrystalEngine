@@ -382,9 +382,9 @@ namespace krys::web
     }
 
     /// @brief A colour in sRGB as a CSSRGB, its channels numbers from 0 to 255.
-    KRYS_NODISCARD RefPtr<CSSStyleValue> ReifySRGBColor(const web::Color &color) noexcept
+    KRYS_NODISCARD RefPtr<CSSStyleValue> ReifySRGBColor(const Colour &color) noexcept
     {
-      auto [red, green, blue, alpha] = color.ToColorTypeLossy<SRGBA<uint8>>().Resolved();
+      auto [red, green, blue, alpha] = color.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
       auto channel = [](uint8 value)
       {
         return CSSColorRGBComp {RefPtr<CSSNumericValue>(CSSUnitValue::Create(value, css::UnitType::Number))};

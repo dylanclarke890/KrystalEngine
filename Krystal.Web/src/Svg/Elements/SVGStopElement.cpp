@@ -106,17 +106,17 @@ namespace krys::web
     return true;
   }
 
-  Color SVGStopElement::StopColorIncludingOpacity() const noexcept
+  Colour SVGStopElement::StopColorIncludingOpacity() const noexcept
   {
     // Return initial value 'black' as per web specification below:
     // https://svgwg.org/svg2-draft/pservers.html#StopColorProperties
     if (!Renderer())
     {
-      return Color::black;
+      return Colour::black;
     }
 
     auto &style = Renderer()->Style();
     auto stopColor = style.ColorResolvingCurrentColor(style.StopColor());
-    return stopColor.ColorWithAlphaMultipliedBy(style.StopOpacity().Value.Value);
+    return stopColor.ColourWithAlphaMultipliedBy(style.StopOpacity().Value.Value);
   }
 }

@@ -118,9 +118,9 @@ namespace krys::web
       return PaintBehavior.contains(web::PaintBehavior::ForceWhiteText);
     }
 
-    KRYS_NODISCARD Color ForcedTextColor() const noexcept
+    KRYS_NODISCARD Colour ForcedTextColor() const noexcept
     {
-      return ForceBlackText() ? Color::black : Color::white;
+      return ForceBlackText() ? Colour::black : Colour::white;
     }
 
     KRYS_NODISCARD bool SkipRootBackground() const noexcept

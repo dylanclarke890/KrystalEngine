@@ -50,13 +50,13 @@ namespace krys::web::svg::tests
     auto document = ResolverFixture::Parse(u8"<svg id=s></svg>");
     auto &element = Downcast<SVGElement>(*document->GetElementById(u8"s"));
 
-    CHECK(SVGPropertyTraits<Color>::FromString(element, u8"red") == Color::red);
-    CHECK(SVGPropertyTraits<Color>::FromString(element, u8"  #00ff00\n") == Color::green);
-    CHECK(SVGPropertyTraits<Color>::FromString(element, u8"color-mix(in srgb, red, blue)").IsValid());
-    CHECK_FALSE(SVGPropertyTraits<Color>::FromString(element, u8"nonsense").IsValid());
+    CHECK(SVGPropertyTraits<Colour>::FromString(element, u8"red") == Colour::red);
+    CHECK(SVGPropertyTraits<Colour>::FromString(element, u8"  #00ff00\n") == Colour::green);
+    CHECK(SVGPropertyTraits<Colour>::FromString(element, u8"color-mix(in srgb, red, blue)").IsValid());
+    CHECK_FALSE(SVGPropertyTraits<Colour>::FromString(element, u8"nonsense").IsValid());
     // The current colour comes from the element's renderer, which it hasn't got.
-    CHECK_FALSE(SVGPropertyTraits<Color>::FromString(element, u8"currentcolor").IsValid());
-    CHECK(SVGPropertyTraits<Color>::ToString(Color::red) == u8"#ff0000");
+    CHECK_FALSE(SVGPropertyTraits<Colour>::FromString(element, u8"currentcolor").IsValid());
+    CHECK(SVGPropertyTraits<Colour>::ToString(Colour::red) == u8"#ff0000");
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "SVGPropertyTraits: enumerations", "[SVG][SVGPropertyTraits]")

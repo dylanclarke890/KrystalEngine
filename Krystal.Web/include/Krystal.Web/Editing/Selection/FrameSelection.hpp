@@ -52,9 +52,13 @@ namespace krys::web::dom
   class Range;
 }
 
+namespace krys
+{
+  class Colour;
+}
+
 namespace krys::web
 {
-  class Color;
   class Document;
   class EditingStyle;
   class Element;
@@ -148,7 +152,8 @@ namespace krys::web
     CaretVisibility _caretVisibility;
 
   public:
-    KRYS_NODISCARD static Color ComputeCaretColor(const RenderStyle &elementStyle, const Node *node) noexcept;
+    KRYS_NODISCARD static Colour ComputeCaretColor(const RenderStyle &elementStyle,
+                                                   const Node *node) noexcept;
 
   protected:
     explicit CaretBase(CaretVisibility visibility = CaretVisibility::Hidden) noexcept;

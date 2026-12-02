@@ -28,33 +28,33 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Enum.hpp"
 
-namespace krys::web
+namespace krys
 {
-  enum class ColorFlag : uint8
+  enum class ColourFlag : uint8
   {
     Semantic,
     UseColorFunctionSerialisation,
   };
 
-  consteval ColorFlag MaxEnumValue(ColorFlag) noexcept
+  consteval ColourFlag MaxEnumValue(ColourFlag) noexcept
   {
-    return ColorFlag::UseColorFunctionSerialisation;
+    return ColourFlag::UseColorFunctionSerialisation;
   }
 
-  using ColorFlags = EnumSet<ColorFlag>;
+  using ColourFlags = EnumSet<ColourFlag>;
 
-  enum class ColorFlagIncludingPrivate : uint8
+  enum class ColourFlagIncludingPrivate : uint8
   {
-    Semantic = static_cast<uint8>(ColorFlag::Semantic),
-    UseColorFunctionSerialisation = static_cast<uint8>(ColorFlag::UseColorFunctionSerialisation),
+    Semantic = static_cast<uint8>(ColourFlag::Semantic),
+    UseColorFunctionSerialisation = static_cast<uint8>(ColourFlag::UseColorFunctionSerialisation),
     Valid,
     OutOfLine,
   };
 
-  consteval ColorFlagIncludingPrivate MaxEnumValue(ColorFlagIncludingPrivate) noexcept
+  consteval ColourFlagIncludingPrivate MaxEnumValue(ColourFlagIncludingPrivate) noexcept
   {
-    return ColorFlagIncludingPrivate::OutOfLine;
+    return ColourFlagIncludingPrivate::OutOfLine;
   }
 
-  using ColorFlagsIncludingPrivate = EnumSet<ColorFlagIncludingPrivate>;
+  using ColourFlagsIncludingPrivate = EnumSet<ColourFlagIncludingPrivate>;
 }

@@ -70,7 +70,7 @@ namespace krys::web::style
 
   // MARK: - Resolve
 
-  web::Color ResolveColor(const ColorMix &colorMix, const web::Color &currentColor) noexcept
+  Colour ResolveColor(const ColorMix &colorMix, const Colour &currentColor) noexcept
   {
     return css::Mix(css::ColorMixResolver {
       colorMix.ColourInterpolationMethod,

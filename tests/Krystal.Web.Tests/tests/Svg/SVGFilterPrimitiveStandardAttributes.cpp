@@ -284,11 +284,11 @@ namespace krys::web::tests
       u8"<feDiffuseLighting id=dark />");
 
     auto &flood = fixture.EffectAs<FEFlood>(u8"flood");
-    CHECK(flood.FloodColor() == Color {SRGBA<uint8> {0, 0, 255}});
+    CHECK(flood.FloodColor() == Colour {SRGBA<uint8> {0, 0, 255}});
     CHECK(flood.FloodOpacity() == .5f);
 
     auto &lit = fixture.EffectAs<FEDiffuseLighting>(u8"lit");
-    CHECK(lit.LightingColor() == Color {SRGBA<uint8> {255, 0, 0}});
+    CHECK(lit.LightingColor() == Colour {SRGBA<uint8> {255, 0, 0}});
     CHECK(lit.DiffuseConstant() == 2.f);
     CHECK(lit.SurfaceScale() == 3.f);
     auto &spot = Downcast<SpotLightSource>(lit.GetLightSource());

@@ -84,7 +84,7 @@ namespace krys::web::css
     return IsAbsoluteColorKeyword(id) || IsCurrentColorKeyword(id) || IsSystemColorKeyword(id);
   }
 
-  web::Color ColorFromAbsoluteKeyword(ValueId keyword) noexcept
+  Colour ColorFromAbsoluteKeyword(ValueId keyword) noexcept
   {
     krys_debug_assert(IsAbsoluteColorKeyword(keyword));
 
@@ -98,7 +98,7 @@ namespace krys::web::css
     return {};
   }
 
-  web::Color ColorFromKeyword(ValueId keyword, style::ColorOptions options) noexcept
+  Colour ColorFromKeyword(ValueId keyword, style::ColorOptions options) noexcept
   {
     if (IsAbsoluteColorKeyword(keyword))
     {
@@ -108,7 +108,7 @@ namespace krys::web::css
     return RenderTheme::Singleton().SystemColor(keyword, options);
   }
 
-  web::Color CreateColor(const KeywordColor &unresolved, PlatformColorResolutionState &state) noexcept
+  Colour CreateColor(const KeywordColor &unresolved, PlatformColorResolutionState &state) noexcept
   {
     switch (unresolved.Value)
     {

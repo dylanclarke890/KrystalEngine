@@ -25,9 +25,9 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 
 namespace krys
@@ -73,8 +73,8 @@ namespace krys::web
     EnumSet<State> States;
     float FontSize {12};
     float ZoomFactor {1};
-    Color AccentColor;
-    Color TextColor;
+    Colour AccentColor;
+    Colour TextColor;
     FloatBoxExtent BorderWidth;
   };
 

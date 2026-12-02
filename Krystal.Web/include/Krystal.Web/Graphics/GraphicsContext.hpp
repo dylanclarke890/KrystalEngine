@@ -142,7 +142,7 @@ namespace krys::web
       return _state.FillBrush();
     }
 
-    KRYS_NODISCARD const Color &FillColor() const noexcept
+    KRYS_NODISCARD const Colour &FillColor() const noexcept
     {
       return FillBrush().GetColor();
     }
@@ -168,7 +168,7 @@ namespace krys::web
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::FillBrush));
     }
 
-    void SetFillColor(const Color &color) noexcept
+    void SetFillColor(const Colour &color) noexcept
     {
       _state.SetFillColor(color);
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::FillBrush));
@@ -202,7 +202,7 @@ namespace krys::web
       return _state.StrokeBrush();
     }
 
-    KRYS_NODISCARD const Color &StrokeColor() const noexcept
+    KRYS_NODISCARD const Colour &StrokeColor() const noexcept
     {
       return StrokeBrush().GetColor();
     }
@@ -228,7 +228,7 @@ namespace krys::web
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeBrush));
     }
 
-    void SetStrokeColor(const Color &color) noexcept
+    void SetStrokeColor(const Colour &color) noexcept
     {
       _state.SetStrokeColor(color);
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeBrush));
@@ -483,8 +483,8 @@ namespace krys::web
 
     virtual void DrawEllipse(const RectF &) noexcept = 0;
 
-    virtual void DrawRaisedEllipse(const RectF &, const Color &ellipseColor,
-                                   const Color &shadowColor) noexcept;
+    virtual void DrawRaisedEllipse(const RectF &, const Colour &ellipseColor,
+                                   const Colour &shadowColor) noexcept;
 
     virtual void FillPath(const Path &) noexcept = 0;
 
@@ -504,23 +504,23 @@ namespace krys::web
 
     virtual void FillRect(const RectF &, RequiresClipToRect = RequiresClipToRect::Yes) noexcept = 0;
 
-    virtual void FillRect(const RectF &, const Color &) noexcept = 0;
+    virtual void FillRect(const RectF &, const Colour &) noexcept = 0;
 
     virtual void FillRect(const RectF &, Gradient &, const AffineTransform &,
                           RequiresClipToRect = RequiresClipToRect::Yes) noexcept = 0;
 
     virtual void FillRect(const RectF &, Gradient &) noexcept;
 
-    virtual void FillRect(const RectF &, const Color &, CompositeOperator,
+    virtual void FillRect(const RectF &, const Colour &, CompositeOperator,
                           web::BlendMode = BlendMode::Normal) noexcept;
 
-    virtual void FillRoundedRectImpl(const FloatRoundedRect &, const Color &) noexcept = 0;
+    virtual void FillRoundedRectImpl(const FloatRoundedRect &, const Colour &) noexcept = 0;
 
-    virtual void FillRoundedRect(const FloatRoundedRect &, const Color &,
+    virtual void FillRoundedRect(const FloatRoundedRect &, const Colour &,
                                  web::BlendMode = BlendMode::Normal) noexcept;
 
     virtual void FillRectWithRoundedHole(const RectF &, const FloatRoundedRect &roundedHoleRect,
-                                         const Color &) noexcept;
+                                         const Colour &) noexcept;
 
     virtual void ClearRect(const RectF &) noexcept = 0;
 
@@ -678,10 +678,10 @@ namespace krys::web
 
     // Focus Rings
 
-    virtual void DrawFocusRing(const Path &, float outlineWidth, const Color &) noexcept = 0;
+    virtual void DrawFocusRing(const Path &, float outlineWidth, const Colour &) noexcept = 0;
 
     virtual void DrawFocusRing(const List<RectF> &, float outlineOffset, float outlineWidth,
-                               const Color &) noexcept = 0;
+                               const Colour &) noexcept = 0;
 
     // Transforms
 
@@ -791,7 +791,7 @@ namespace krys::web
                                      FontSmoothingMode) noexcept;
 
     KRYS_NODISCARD RectF ComputeLineBoundsAndAntialiasingModeForText(const RectF &, bool printing,
-                                                                     Color &) const noexcept;
+                                                                     Colour &) const noexcept;
 
     KRYS_NODISCARD float DashedLineCornerWidthForStrokeWidth(float) const noexcept;
 
@@ -806,7 +806,7 @@ namespace krys::web
     struct RectsAndStrokeColor
     {
       SmallList<RectF, 4> Rects;
-      Color StrokeColor;
+      Colour StrokeColor;
     };
 
     KRYS_NODISCARD RectsAndStrokeColor

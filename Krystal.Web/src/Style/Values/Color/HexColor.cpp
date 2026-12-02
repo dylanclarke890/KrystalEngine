@@ -32,6 +32,6 @@ namespace krys::web::style
 {
   Color ToStyleColor(const css::HexColor &unresolved, ColorResolutionState &) noexcept
   {
-    return {ResolvedColor {web::Color {unresolved.Value}}};
+    return {ResolvedColor {Colour {unresolved.Value}}};
   }
 }

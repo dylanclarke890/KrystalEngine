@@ -70,6 +70,14 @@ namespace krys
   template <typename>
   struct XYZModel;
 
+  /// @brief A colour type with a model and a component type, which the `Uses*Model` checks read; they're
+  /// false for other types.
+  template <typename ColourType>
+  concept HasColourModel = requires {
+    typename ColourType::Model;
+    typename ColourType::ComponentType;
+  };
+
   // MARK: Resolved/Unresolved Definitions
 
   template <typename ColourType, typename ColourModel = typename ColourType::Model>
@@ -260,7 +268,10 @@ namespace krys
   }
 
   template <typename ColourType>
-  constexpr bool UsesHSLModel =
+  constexpr bool UsesHSLModel = false;
+
+  template <HasColourModel ColourType>
+  constexpr bool UsesHSLModel<ColourType> =
     SameType<typename ColourType::Model, HSLModel<typename ColourType::ComponentType>>;
 
 #pragma endregion
@@ -296,7 +307,10 @@ namespace krys
   }
 
   template <typename ColourType>
-  constexpr bool UsesHWBModel =
+  constexpr bool UsesHWBModel = false;
+
+  template <HasColourModel ColourType>
+  constexpr bool UsesHWBModel<ColourType> =
     SameType<typename ColourType::Model, HWBModel<typename ColourType::ComponentType>>;
 
 #pragma endregion
@@ -336,7 +350,10 @@ namespace krys
   }
 
   template <typename ColourType>
-  constexpr bool UsesLabModel =
+  constexpr bool UsesLabModel = false;
+
+  template <HasColourModel ColourType>
+  constexpr bool UsesLabModel<ColourType> =
     SameType<typename ColourType::Model, LabModel<typename ColourType::ComponentType>>;
 
 #pragma endregion
@@ -372,7 +389,10 @@ namespace krys
   }
 
   template <typename ColourType>
-  constexpr bool UsesLCHModel =
+  constexpr bool UsesLCHModel = false;
+
+  template <HasColourModel ColourType>
+  constexpr bool UsesLCHModel<ColourType> =
     SameType<typename ColourType::Model, LCHModel<typename ColourType::ComponentType>>;
 
 #pragma endregion
@@ -412,7 +432,10 @@ namespace krys
   }
 
   template <typename ColourType>
-  constexpr bool UsesOKLabModel =
+  constexpr bool UsesOKLabModel = false;
+
+  template <HasColourModel ColourType>
+  constexpr bool UsesOKLabModel<ColourType> =
     SameType<typename ColourType::Model, OKLabModel<typename ColourType::ComponentType>>;
 
 #pragma endregion
@@ -447,7 +470,10 @@ namespace krys
   }
 
   template <typename ColourType>
-  constexpr bool UsesOKLCHModel =
+  constexpr bool UsesOKLCHModel = false;
+
+  template <HasColourModel ColourType>
+  constexpr bool UsesOKLCHModel<ColourType> =
     SameType<typename ColourType::Model, OKLCHModel<typename ColourType::ComponentType>>;
 
 #pragma endregion
@@ -510,7 +536,10 @@ namespace krys
   }
 
   template <typename ColourType>
-  constexpr bool UsesRGBModel =
+  constexpr bool UsesRGBModel = false;
+
+  template <HasColourModel ColourType>
+  constexpr bool UsesRGBModel<ColourType> =
     SameType<typename ColourType::Model,
              RGBModel<typename ColourType::ComponentType, RGBBoundedness::Bounded>>
     || SameType<typename ColourType::Model,
@@ -552,7 +581,10 @@ namespace krys
   }
 
   template <typename ColourType>
-  constexpr bool UsesXYZModel =
+  constexpr bool UsesXYZModel = false;
+
+  template <HasColourModel ColourType>
+  constexpr bool UsesXYZModel<ColourType> =
     SameType<typename ColourType::Model, XYZModel<typename ColourType::ComponentType>>;
 
 #pragma endregion

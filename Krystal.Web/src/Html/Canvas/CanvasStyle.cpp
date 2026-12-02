@@ -47,14 +47,14 @@ namespace krys::web::html
       {
       }
 
-      KRYS_NODISCARD Color CurrentColor() const noexcept final;
+      KRYS_NODISCARD Colour CurrentColor() const noexcept final;
     };
 
-    Color CanvasStyleColorResolutionDelegate::CurrentColor() const noexcept
+    Colour CanvasStyleColorResolutionDelegate::CurrentColor() const noexcept
     {
       if (!CanvasElement->IsConnected() || !CanvasElement->InlineStyle())
       {
-        return Color::black;
+        return Colour::black;
       }
 
       auto colorString = CanvasElement->InlineStyle()->GetPropertyValue(css::PropertyId::Color);
@@ -63,11 +63,11 @@ namespace krys::web::html
       {
         return color;
       }
-      return Color::black;
+      return Colour::black;
     }
   }
 
-  Color ParseColor(DOMStringView colorString, CanvasBase &canvasBase) noexcept
+  Colour ParseColor(DOMStringView colorString, CanvasBase &canvasBase) noexcept
   {
     using namespace css::parse_property;
 
@@ -88,11 +88,11 @@ namespace krys::web::html
 
     ColorParsingOptions options {
       .AllowedColorTypes = EnumSet<css::ColorType> {css::ColorType::Absolute, css::ColorType::Current}};
-    css::PlatformColorResolutionState state {.ResolvedCurrentColor = Color::black};
+    css::PlatformColorResolutionState state {.ResolvedCurrentColor = Colour::black};
     return ParseColorRawGeneral(colorString, cssParserContext, options, state);
   }
 
-  Color ParseColor(DOMStringView colorString) noexcept
+  Colour ParseColor(DOMStringView colorString) noexcept
   {
     using namespace css::parse_property;
 
@@ -104,7 +104,7 @@ namespace krys::web::html
     }
 
     ColorParsingOptions options;
-    css::PlatformColorResolutionState state {.ResolvedCurrentColor = Color::black};
+    css::PlatformColorResolutionState state {.ResolvedCurrentColor = Colour::black};
     return ParseColorRawGeneral(colorString, cssParserContext, options, state);
   }
 }

@@ -1,10 +1,10 @@
 ﻿#pragma once
 
 #include "Krystal.Booey/Overlay.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Platform/Choosers/ColorChooser.hpp"
 
 namespace krys::web
@@ -30,10 +30,10 @@ namespace krys::boo
     UniquePtr<View> _view;
     RectI _rect;
     /// @brief The colours shown, in order.
-    List<web::Color> _colors;
+    List<Colour> _colors;
     /// @brief The element of each colour, by its index.
     List<RefPtr<web::Element>> _swatches;
-    web::Color _selectedColor;
+    Colour _selectedColor;
     int32 _highlightedIndex {-1};
     bool _visible {false};
     /// @brief Whether the control lays out right to left, so the overlay is mirrored.
@@ -41,15 +41,15 @@ namespace krys::boo
 
   public:
     /// @brief Makes the picker, and shows it with @p initialColor chosen.
-    ColorChooserOverlay(View &owner, web::ColorChooserClient &client, web::Color initialColor) noexcept;
+    ColorChooserOverlay(View &owner, web::ColorChooserClient &client, Colour initialColor) noexcept;
 
     ~ColorChooserOverlay() noexcept override;
 
 #pragma region ColorChooser
 
-    void ReattachColorChooser(const web::Color &color) noexcept override;
+    void ReattachColorChooser(const Colour &color) noexcept override;
 
-    void SetSelectedColor(const web::Color &color) noexcept override;
+    void SetSelectedColor(const Colour &color) noexcept override;
 
     void EndChooser() noexcept override;
 
@@ -108,7 +108,7 @@ namespace krys::boo
       return _highlightedIndex;
     }
 
-    KRYS_NODISCARD const List<web::Color> &Colors() const noexcept
+    KRYS_NODISCARD const List<Colour> &Colors() const noexcept
     {
       return _colors;
     }

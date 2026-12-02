@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
@@ -7,7 +8,6 @@
 #include "Krystal.Paint/Path.hpp"
 #include "Krystal.Paint/RoundedRect.hpp"
 #include "Krystal.Paint/StrokeStyle.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Graphics/Paths/WindRule.hpp"
@@ -54,7 +54,7 @@ namespace krys::boo
 
   /// @brief A colour as Render2D paints it: 8-bit sRGB with straight alpha, multiplied by @p alpha. Colours
   /// in other spaces are converted, clamping to sRGB's gamut; an invalid colour is transparent.
-  KRYS_NODISCARD SRGBA<uint8> ToColour(const web::Color &color, float alpha = 1.f) noexcept;
+  KRYS_NODISCARD SRGBA<uint8> ToColour(const Colour &color, float alpha = 1.f) noexcept;
 
   /// @brief The rounded rect as Render2D's analytic shape, when every corner is circular, or within a
   /// sixteenth of a pixel of it.

@@ -1141,7 +1141,7 @@ namespace krys::web::html
   {
     // 1. Let context be this's canvas attribute's value, if that is an element; otherwise null.
     // 2. Let parsedValue be the result of parsing the given value with context if non-null.
-    Color color = ParseColor(colorString, GetCanvasBase());
+    Colour color = ParseColor(colorString, GetCanvasBase());
 
     // 3. If parsedValue is failure, then return.
     if (!color.IsValid())
@@ -1340,7 +1340,7 @@ namespace krys::web::html
     {
       context->Save();
       saved = true;
-      context->SetDropShadow({SizeF(), 0, Color::transparentBlack, ShadowRadiusMode::Legacy});
+      context->SetDropShadow({SizeF(), 0, Colour::transparentBlack, ShadowRadiusMode::Legacy});
     }
     if (GetState().GlobalAlpha != 1)
     {
@@ -2656,7 +2656,7 @@ namespace krys::web::html
 
 #pragma region CanvasPathDrawingStyles Mixin
 
-  void CanvasRenderingContext2DBase::SetStrokeColorImpl(Color &&color, DOMString unparsedColor) noexcept
+  void CanvasRenderingContext2DBase::SetStrokeColorImpl(Colour &&color, DOMString unparsedColor) noexcept
   {
     krys_debug_assert(color.IsValid());
     if (GetState().StrokeStyle.GetColor() == color)
@@ -2674,7 +2674,7 @@ namespace krys::web::html
     state.UnparsedStrokeColor = krys::move(unparsedColor);
   }
 
-  void CanvasRenderingContext2DBase::SetFillColorImpl(Color &&color, DOMString unparsedColor) noexcept
+  void CanvasRenderingContext2DBase::SetFillColorImpl(Colour &&color, DOMString unparsedColor) noexcept
   {
     krys_debug_assert(color.IsValid());
     if (GetState().FillStyle.GetColor() == color)
@@ -3087,7 +3087,7 @@ namespace krys::web::html
 
 #pragma endregion
 
-  void CanvasRenderingContext2DBase::SetShadow(const SizeF &offset, float blur, const Color &color) noexcept
+  void CanvasRenderingContext2DBase::SetShadow(const SizeF &offset, float blur, const Colour &color) noexcept
   {
     if (GetState().ShadowOffset == offset && GetState().ShadowBlur == blur && GetState().ShadowColor == color)
     {
@@ -3121,7 +3121,7 @@ namespace krys::web::html
     }
     else
     {
-      c->SetDropShadow({{}, 0, Color::transparentBlack, ShadowRadiusMode::Legacy});
+      c->SetDropShadow({{}, 0, Colour::transparentBlack, ShadowRadiusMode::Legacy});
     }
   }
 
@@ -3239,7 +3239,7 @@ namespace krys::web::html
   }
 
   CanvasRenderingContext2DBase::State::State() noexcept
-      : StrokeStyle(Color::black), FillStyle(Color::black), ShadowColor(Color::transparentBlack),
+      : StrokeStyle(Colour::black), FillStyle(Colour::black), ShadowColor(Colour::transparentBlack),
 
         TransformInverse(AffineTransform {}), FilterString(u8"none"), Filter(css::keywords::None {}),
         LetterSpacing(u8"0px"), WordSpacing(u8"0px"), UnparsedFont(DefaultFont), Lang(u8"inherit")

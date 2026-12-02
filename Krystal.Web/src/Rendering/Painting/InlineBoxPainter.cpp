@@ -260,7 +260,7 @@ namespace krys::web
 
     LayoutRect paintRect = LayoutRect(adjustedPaintOffset, localRect.Size());
 
-    PaintFillLayers(Color(), Renderer().Style().MaskLayers(), paintRect, compositeOp);
+    PaintFillLayers(Colour(), Renderer().Style().MaskLayers(), paintRect, compositeOp);
 
     bool hasBoxImage =
       maskBorderSource && maskBorderSource->CanRender(&Renderer(), Renderer().Style().UsedZoom());
@@ -313,7 +313,7 @@ namespace krys::web
   }
 
   template <typename TLayers>
-  void InlineBoxPainter::PaintFillLayers(const Color &color, const TLayers &fillLayers,
+  void InlineBoxPainter::PaintFillLayers(const Colour &color, const TLayers &fillLayers,
                                          const LayoutRect &rect, CompositeOperator op) noexcept
   {
     for (auto &layer : fillLayers.UsedValues() | std::views::reverse)
@@ -326,7 +326,7 @@ namespace krys::web
   }
 
   template <typename TLayer>
-  void InlineBoxPainter::PaintFillLayer(const Color &color, const FillLayerToPaint<TLayer> &fillLayer,
+  void InlineBoxPainter::PaintFillLayer(const Colour &color, const FillLayerToPaint<TLayer> &fillLayer,
                                         const LayoutRect &rect, CompositeOperator op) noexcept
   {
     RefPtr image = fillLayer.Layer.GetImage().TryStyleImage();

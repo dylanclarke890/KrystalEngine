@@ -27,9 +27,9 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
 #include "Krystal.Web/Graphics/Filters/LightSource.hpp"
 
@@ -39,7 +39,7 @@ namespace krys::web
   class FELighting : public FilterEffect
   {
   protected:
-    Color _lightingColor;
+    Colour _lightingColor;
     float _surfaceScale;
     float _diffuseConstant;
     float _specularConstant;
@@ -51,12 +51,12 @@ namespace krys::web
   public:
     KRYS_NODISCARD bool operator==(const FELighting &other) const noexcept;
 
-    KRYS_NODISCARD const Color &LightingColor() const noexcept
+    KRYS_NODISCARD const Colour &LightingColor() const noexcept
     {
       return _lightingColor;
     }
 
-    bool SetLightingColor(const Color &lightingColor) noexcept;
+    bool SetLightingColor(const Colour &lightingColor) noexcept;
 
     KRYS_NODISCARD float SurfaceScale() const noexcept
     {
@@ -100,7 +100,7 @@ namespace krys::web
     }
 
   protected:
-    FELighting(Type type, Color lightingColor, float surfaceScale, float diffuseConstant,
+    FELighting(Type type, Colour lightingColor, float surfaceScale, float diffuseConstant,
                float specularConstant, float specularExponent, float kernelUnitLengthX,
                float kernelUnitLengthY, Ref<LightSource> &&lightSource,
                const DestinationColorSpace &colorSpace) noexcept;

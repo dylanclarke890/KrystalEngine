@@ -37,10 +37,13 @@
 #include "Krystal.Web/Graphics/Images/PlatformImage.hpp"
 #include "Krystal.Web/Graphics/RenderingResourceIdentifier.hpp"
 
+namespace krys
+{
+  class Colour;
+}
+
 namespace krys::web
 {
-  class Color;
-
   /// @brief A decoded image frame the graphics context draws: the platform's image, identified for the
   /// renderer that caches it.
   // FIXME: Colour spaces other than sRGB, HDR headroom and rendering resource observers, once there are
@@ -68,7 +71,7 @@ namespace krys::web
     KRYS_NODISCARD virtual bool HasAlpha() const noexcept;
 
     /// @brief The colour of a 1x1 image, which can be drawn as a fill.
-    KRYS_NODISCARD Maybe<Color> SinglePixelSolidColor() const noexcept;
+    KRYS_NODISCARD Maybe<Colour> SinglePixelSolidColor() const noexcept;
 
     void ReplacePlatformImage(PlatformImagePtr &&platformImage) noexcept;
 

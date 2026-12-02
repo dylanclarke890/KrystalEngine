@@ -198,7 +198,7 @@ namespace krys::web
     using Flag = style::TextDecorationLine::Flag;
 
     auto paintDecoration =
-      [&](Flag decoration, TextDecorationStyle underlineStyle, const Color &color, const RectF &rect)
+      [&](Flag decoration, TextDecorationStyle underlineStyle, const Colour &color, const RectF &rect)
     {
       _context.SetStrokeColor(color);
 
@@ -312,7 +312,7 @@ namespace krys::web
         PaintLineThrough({boxOrigin, decorationGeometry.TextBoxWidth,
                           decorationGeometry.TextDecorationThickness, decorationGeometry.LinethroughCenter,
                           decorationGeometry.WavyParameters},
-                         Color::transparentBlack, decorationStyle);
+                         Colour::transparentBlack, decorationStyle);
       }
     };
 
@@ -361,7 +361,7 @@ namespace krys::web
 
   void
     TextDecorationPainter::PaintLineThrough(const ForegroundDecorationGeometry &foregroundDecorationGeometry,
-                                            const Color &color, const Styles &decorationStyle) noexcept
+                                            const Colour &color, const Styles &decorationStyle) noexcept
   {
     auto rect = RectF {foregroundDecorationGeometry.BoxOrigin,
                        SizeF {foregroundDecorationGeometry.TextBoxWidth,
@@ -458,17 +458,17 @@ namespace krys::web
     }
   }
 
-  Color TextDecorationPainter::DecorationColor(const RenderStyle &style,
-                                               EnumSet<PaintBehavior> paintBehavior) noexcept
+  Colour TextDecorationPainter::DecorationColor(const RenderStyle &style,
+                                                EnumSet<PaintBehavior> paintBehavior) noexcept
   {
     if (paintBehavior.contains(PaintBehavior::ForceBlackText))
     {
-      return Color::black;
+      return Colour::black;
     }
 
     if (paintBehavior.contains(PaintBehavior::ForceWhiteText))
     {
-      return Color::white;
+      return Colour::white;
     }
 
     return style.ColorResolvingCurrentColor(css::PropertyId::TextDecorationColor);

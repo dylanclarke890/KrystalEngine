@@ -74,7 +74,7 @@ namespace krys::web
     bool PaintNinePieceImage(const LayoutRect &, const RenderStyle &, const style::MaskBorder &,
                              CompositeOperator = CompositeOperator::SourceOver) const noexcept;
 
-    static void DrawLineForBoxSide(GraphicsContext &, const web::Document &, const RectF &, BoxSide, Color,
+    static void DrawLineForBoxSide(GraphicsContext &, const web::Document &, const RectF &, BoxSide, Colour,
                                    BorderStyle, float adjacentWidth1, float adjacentWidth2,
                                    bool antialias = false) noexcept;
 
@@ -97,14 +97,14 @@ namespace krys::web
                                      bool antialias) const noexcept;
 
     void PaintBorderSides(const BorderShape &, const Sides &, EnumSet<BoxSide> edgesToDraw, bool antialias,
-                          const Color *overrideColor = nullptr) const noexcept;
+                          const Colour *overrideColor = nullptr) const noexcept;
 
     void PaintOneBorderSide(const BorderShape &, const Sides &, const LayoutRect &sideRect, BoxSide,
                             BoxSide adjacentSide1, BoxSide adjacentSide2, const Path *, bool antialias,
-                            const Color *overrideColor) const noexcept;
+                            const Colour *overrideColor) const noexcept;
 
     void DrawBoxSideFromPath(const BorderShape &, const Path &borderPath, const BorderEdges &,
-                             float thickness, float drawThickness, BoxSide, Color, BorderStyle,
+                             float thickness, float drawThickness, BoxSide, Colour, BorderStyle,
                              BleedAvoidance) const noexcept;
 
     void ClipBorderSidePolygon(const BorderShape &, BoxSide, bool firstEdgeMatches,
@@ -113,8 +113,8 @@ namespace krys::web
     KRYS_NODISCARD LayoutRect BorderRectAdjustedForBleedAvoidance(const LayoutRect &,
                                                                   BleedAvoidance) const noexcept;
 
-    KRYS_NODISCARD static Color CalculateBorderStyleColor(const BorderStyle &, const BoxSide &,
-                                                          const Color &) noexcept;
+    KRYS_NODISCARD static Colour CalculateBorderStyleColor(const BorderStyle &, const BoxSide &,
+                                                           const Colour &) noexcept;
 
     KRYS_NODISCARD const web::Document &Document() const noexcept;
   };

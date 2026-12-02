@@ -193,8 +193,8 @@ namespace krys::boo
       return CreateRef<PopupMenuOverlay>(*_view, client);
     }
 
-    KRYS_NODISCARD RefPtr<web::ColorChooser>
-      CreateColorChooser(web::ColorChooserClient &client, const web::Color &initialColor) noexcept override
+    KRYS_NODISCARD RefPtr<web::ColorChooser> CreateColorChooser(web::ColorChooserClient &client,
+                                                                const Colour &initialColor) noexcept override
     {
       if (!_view)
       {

@@ -48,12 +48,12 @@
 
 namespace krys
 {
+  class Colour;
   class TransformationMatrix;
 }
 
 namespace krys::web
 {
-  class Color;
   class Element;
   class FontCascade;
   class FontCascadeDescription;

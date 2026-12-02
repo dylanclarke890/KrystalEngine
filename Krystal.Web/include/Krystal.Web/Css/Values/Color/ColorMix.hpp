@@ -58,8 +58,7 @@ namespace krys::web::css
   constexpr auto DefaultInterpolationMethodForColorMix =
     ColourInterpolationMethod {ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied};
 
-  KRYS_NODISCARD web::Color CreateColor(const ColorMix &unresolved,
-                                        PlatformColorResolutionState &state) noexcept;
+  KRYS_NODISCARD Colour CreateColor(const ColorMix &unresolved, PlatformColorResolutionState &state) noexcept;
 
   KRYS_NODISCARD bool ContainsCurrentColor(const ColorMix &unresolved) noexcept;
 

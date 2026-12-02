@@ -17,9 +17,9 @@ namespace krys::web::tests
   namespace
   {
     // The colour's sRGB components, without its flags (the theme's colours are semantic).
-    KRYS_NODISCARD SRGBA<uint8> Components(const Color &color) noexcept
+    KRYS_NODISCARD SRGBA<uint8> Components(const Colour &color) noexcept
     {
-      return color.ToColorTypeLossy<SRGBA<uint8>>();
+      return color.ToColourTypeLossy<SRGBA<uint8>>();
     }
 
     KRYS_NODISCARD SRGBA<uint8> SystemColor(ValueId keyword, ColorOptions options) noexcept
@@ -36,10 +36,10 @@ namespace krys::web::tests
       CHECK(SystemColor(ValueId::Canvas, ColorOption::UseDarkAppearance) == SRGBA<uint8> {30, 30, 30});
       CHECK(SystemColor(ValueId::Canvastext, {}) == SRGBA<uint8> {0, 0, 0});
       CHECK(SystemColor(ValueId::Canvastext, ColorOption::UseDarkAppearance) == SRGBA<uint8> {255, 255, 255});
-      CHECK(SystemColor(ValueId::Buttonface, {}) == Components(Color::lightGray));
+      CHECK(SystemColor(ValueId::Buttonface, {}) == Components(Colour::lightGray));
       CHECK(SystemColor(ValueId::Buttontext, {}) == SRGBA<uint8> {0, 0, 0, 204});
       CHECK(SystemColor(ValueId::Highlight, {}) == SRGBA<uint8> {52, 132, 228});
-      CHECK(SystemColor(ValueId::Mark, {}) == Components(Color::yellow));
+      CHECK(SystemColor(ValueId::Mark, {}) == Components(Colour::yellow));
       CHECK(SystemColor(ValueId::Graytext, {}) == SRGBA<uint8> {0, 0, 0, 102});
       CHECK(SystemColor(ValueId::Field, ColorOption::UseDarkAppearance) == SRGBA<uint8> {45, 45, 45});
       CHECK(SystemColor(ValueId::Accentcolor, {}) == SRGBA<uint8> {0, 122, 255});
@@ -51,7 +51,7 @@ namespace krys::web::tests
       CHECK(SystemColor(ValueId::Linktext, {}) == SRGBA<uint8> {0, 0, 238});
       CHECK(SystemColor(ValueId::Linktext, ColorOption::UseDarkAppearance) == SRGBA<uint8> {158, 158, 255});
       CHECK(SystemColor(ValueId::Visitedtext, {}) == SRGBA<uint8> {85, 26, 139});
-      CHECK(SystemColor(ValueId::Activetext, {}) == Components(Color::red));
+      CHECK(SystemColor(ValueId::Activetext, {}) == Components(Colour::red));
       CHECK(SystemColor(ValueId::WebkitActivelink, ColorOption::UseDarkAppearance)
             == SRGBA<uint8> {255, 158, 158});
 
@@ -83,7 +83,7 @@ namespace krys::web::tests
     // The accent colour at 30% over white for the active selection; a translucent grey for the inactive one.
     CHECK(Components(theme.ActiveSelectionBackgroundColor({}))
           == Components(theme.TransformSelectionBackgroundColor(
-            Color(SRGBA<uint8> {52, 132, 228}).ColorWithAlphaMultipliedBy(0.3f), {})));
+            Colour(SRGBA<uint8> {52, 132, 228}).ColourWithAlphaMultipliedBy(0.3f), {})));
     CHECK_FALSE(theme.ActiveSelectionForegroundColor({}).IsValid());
 
     // The focus ring is the accent colour at 80%.

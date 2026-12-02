@@ -611,12 +611,12 @@ namespace krys::boo
     _state.Opacity = opacity;
   }
 
-  void TextureMapperLayer::SetSolidColor(const web::Color &color) noexcept
+  void TextureMapperLayer::SetSolidColor(const Colour &color) noexcept
   {
     _state.SolidColor = color;
   }
 
-  void TextureMapperLayer::SetBackgroundColor(const web::Color &color) noexcept
+  void TextureMapperLayer::SetBackgroundColor(const Colour &color) noexcept
   {
     _state.BackgroundColor = color;
   }

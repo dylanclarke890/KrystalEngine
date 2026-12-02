@@ -198,7 +198,7 @@ namespace krys::web::style
 
     Type _type;
     Url _url {.Resolved = {}, .Modifiers = {}};
-    Color _color {web::Color {}};
+    Color _color {Colour {}};
   };
 
   template <size_t I>

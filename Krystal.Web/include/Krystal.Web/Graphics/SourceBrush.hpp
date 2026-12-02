@@ -25,8 +25,8 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/Pattern.hpp"
 #include "Krystal.Web/Graphics/SourceBrushLogicalGradient.hpp"
@@ -45,25 +45,25 @@ namespace krys::web
     using OptionalPatternGradient = Variant<std::monostate, SourceBrushLogicalGradient, Ref<Pattern>>;
 
   private:
-    web::Color _color {web::Color::black};
+    Colour _color {Colour::black};
     OptionalPatternGradient _patternGradient;
 
   public:
     SourceBrush() noexcept = default;
 
-    SourceBrush(web::Color color) noexcept : _color(krys::move(color))
+    SourceBrush(Colour color) noexcept : _color(krys::move(color))
     {
     }
 
     // Color should be stored in the variant, in place of std::monostate. Currently a lot of code
     // queries the color unconditionally, color is accessible unconditionally, returning incorrect
     // but defined data.
-    KRYS_NODISCARD const web::Color &GetColor() const noexcept
+    KRYS_NODISCARD const Colour &GetColor() const noexcept
     {
       return _color;
     }
 
-    void SetColor(const web::Color &color) noexcept
+    void SetColor(const Colour &color) noexcept
     {
       _color = color;
     }

@@ -339,7 +339,7 @@ namespace krys::boo
     _renderer.FillRect(boundaries, FillBrushPaint().Paint());
   }
 
-  void GraphicsContextRender2D::FillRect(const RectF &boundaries, const web::Color &fillColor) noexcept
+  void GraphicsContextRender2D::FillRect(const RectF &boundaries, const Colour &fillColor) noexcept
   {
     PrepareDraw();
     _renderer.FillRect(boundaries, ToColour(fillColor));
@@ -355,7 +355,7 @@ namespace krys::boo
   }
 
   void GraphicsContextRender2D::FillRoundedRectImpl(const web::FloatRoundedRect &rect,
-                                                    const web::Color &color) noexcept
+                                                    const Colour &color) noexcept
   {
     PrepareDraw();
     if (auto circular = ToCircularRoundedRect(rect))
@@ -371,7 +371,7 @@ namespace krys::boo
 
   void GraphicsContextRender2D::FillRectWithRoundedHole(const RectF &outerRect,
                                                         const web::FloatRoundedRect &roundedHoleRect,
-                                                        const web::Color &color) noexcept
+                                                        const Colour &color) noexcept
   {
     if (!color.IsValid())
     {
@@ -716,7 +716,7 @@ namespace krys::boo
         return LayerFilter::DropShadow(
           {.Offset = {offset.Width(), offset.Height()},
            .BlurRadius = shadow.Radius * scale,
-           .Colour = ToColour(shadow.Color.ColorWithAlphaMultipliedBy(shadow.Opacity))});
+           .Colour = ToColour(shadow.Color.ColourWithAlphaMultipliedBy(shadow.Opacity))});
       });
     _renderer.BeginLayer(opacity, _renderer.GetBlendMode(), filter);
     SetStyle(null);
@@ -756,7 +756,7 @@ namespace krys::boo
     }
   }
 
-  void GraphicsContextRender2D::DrawFocusRing(const web::Path &path, float, const web::Color &color) noexcept
+  void GraphicsContextRender2D::DrawFocusRing(const web::Path &path, float, const Colour &color) noexcept
   {
     // As the Adwaita theme paints focus (Skia's backend draws nothing without it): a ring of a fixed width
     // outside the path, with round joins, at the colour's alpha. Adwaita strokes the path twice as wide and
@@ -769,12 +769,12 @@ namespace krys::boo
     _renderer.ClipOutPath(path2D, krys::FillRule::NonZero);
     _renderer.StrokePath(
       path2D, {.Width = focusLineWidth * 2, .Cap = krys::LineCap::Round, .Join = krys::LineJoin::Round},
-      ToColour(color.OpaqueColor()));
+      ToColour(color.OpaqueColour()));
     _renderer.EndLayer();
   }
 
   void GraphicsContextRender2D::DrawFocusRing(const List<RectF> &rects, float, float outlineWidth,
-                                              const web::Color &color) noexcept
+                                              const Colour &color) noexcept
   {
     // Adwaita rounds each rect's corners by 2.
     web::Path path;

@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Html/Microsyntaxes/Colors.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Parser/ParserFastPaths.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include <algorithm>
 
@@ -21,7 +21,7 @@ namespace krys::web::html
     // Steps 6 to 19 give black for what's left.
     if (string.empty())
     {
-      return web::Color::black;
+      return Colour::black;
     }
 
     // 3. If input is an ASCII case-insensitive match for "transparent", then return failure.
@@ -93,7 +93,7 @@ namespace krys::web::html
 
     if (digitBuffer.empty())
     {
-      return web::Color::black;
+      return Colour::black;
     }
 
     // 10. While input's code point length is zero or not a multiple of three, append U+0030 (0) to input.

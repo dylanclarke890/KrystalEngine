@@ -16,13 +16,17 @@
 #include "Krystal.Web/Platform/GraphicsClient.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 
+namespace krys
+{
+  class Colour;
+}
+
 namespace krys::web
 {
   enum class AXDetachmentType : uint8;
   enum class AXNotification : uint8;
   class AXObject;
   enum class AXTextChange : uint8;
-  class Color;
   class ColorChooserClient;
   class DataListSuggestionsClient;
   class DateTimeChooserClient;
@@ -159,7 +163,7 @@ namespace krys::web
     /// @brief Makes and shows the picker a colour input chooses its colour in, with @p initialColor chosen; a
     /// host that doesn't override this has no colour pickers.
     KRYS_NODISCARD virtual RefPtr<ColorChooser> CreateColorChooser(ColorChooserClient &client,
-                                                                   const Color &initialColor) noexcept
+                                                                   const Colour &initialColor) noexcept
     {
       (void)client;
       (void)initialColor;

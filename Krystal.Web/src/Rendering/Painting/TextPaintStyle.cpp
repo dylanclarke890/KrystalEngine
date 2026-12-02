@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
+#include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Color/ColorLuminance.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
@@ -38,7 +38,7 @@
 
 namespace krys::web
 {
-  TextPaintStyle::TextPaintStyle(const Color &color) noexcept : FillColor(color), StrokeColor(color)
+  TextPaintStyle::TextPaintStyle(const Colour &color) noexcept : FillColor(color), StrokeColor(color)
   {
   }
 
@@ -50,15 +50,16 @@ namespace krys::web
            && MiterLimit == other.MiterLimit;
   }
 
-  bool TextColorIsLegibleAgainstBackgroundColor(const Color &textColor, const Color &backgroundColor) noexcept
+  bool TextColorIsLegibleAgainstBackgroundColor(const Colour &textColor,
+                                                const Colour &backgroundColor) noexcept
   {
     // Uses the WCAG 2.0 definition of legibility: a contrast ratio of 4.5:1 or greater.
     // https://www.w3.org/TR/WCAG20/#visual-audio-contrast-contrast
     return ContrastRatio(textColor, backgroundColor) >= 4.5;
   }
 
-  KRYS_NODISCARD static Color AdjustColorForVisibilityOnBackground(const Color &textColor,
-                                                                   const Color &backgroundColor) noexcept
+  KRYS_NODISCARD static Colour AdjustColorForVisibilityOnBackground(const Colour &textColor,
+                                                                    const Colour &backgroundColor) noexcept
   {
     if (TextColorIsLegibleAgainstBackgroundColor(textColor, backgroundColor))
     {
@@ -79,14 +80,14 @@ namespace krys::web
   {
     TextPaintStyle selectionPaintStyle = textPaintStyle;
 
-    Color foreground =
+    Colour foreground =
       paintInfo.ForceTextColor() ? paintInfo.ForcedTextColor() : renderer.SelectionForegroundColor();
     if (foreground.IsValid() && foreground != selectionPaintStyle.FillColor)
     {
       selectionPaintStyle.FillColor = foreground;
     }
 
-    Color emphasisMarkForeground =
+    Colour emphasisMarkForeground =
       paintInfo.ForceTextColor() ? paintInfo.ForcedTextColor() : renderer.SelectionEmphasisMarkColor();
     if (emphasisMarkForeground.IsValid() && emphasisMarkForeground != selectionPaintStyle.EmphasisMarkColor)
     {
@@ -105,7 +106,7 @@ namespace krys::web
         selectionPaintStyle.StrokeWidth = strokeWidth;
       }
 
-      Color stroke =
+      Colour stroke =
         paintInfo.ForceTextColor() ? paintInfo.ForcedTextColor() : pseudoStyle->UsedStrokeColor();
       if (stroke != selectionPaintStyle.StrokeColor)
       {
@@ -172,7 +173,7 @@ namespace krys::web
       {
         if (style::HasAnyBackgroundClipText(renderer.Style().BackgroundLayers()))
         {
-          paintStyle.FillColor = Color::black;
+          paintStyle.FillColor = Colour::black;
         }
       }
     }
@@ -180,7 +181,7 @@ namespace krys::web
     // Make the text fill color legible against a white background
     if (forceBackgroundToWhite)
     {
-      paintStyle.FillColor = AdjustColorForVisibilityOnBackground(paintStyle.FillColor, Color::white);
+      paintStyle.FillColor = AdjustColorForVisibilityOnBackground(paintStyle.FillColor, Colour::white);
     }
 
     paintStyle.StrokeColor = lineStyle.UsedStrokeColor();
@@ -188,7 +189,7 @@ namespace krys::web
     // Make the text stroke color legible against a white background
     if (forceBackgroundToWhite)
     {
-      paintStyle.StrokeColor = AdjustColorForVisibilityOnBackground(paintStyle.StrokeColor, Color::white);
+      paintStyle.StrokeColor = AdjustColorForVisibilityOnBackground(paintStyle.StrokeColor, Colour::white);
     }
 
     paintStyle.EmphasisMarkColor = lineStyle.ColorResolvingCurrentColor(css::PropertyId::TextEmphasisColor);
@@ -197,7 +198,7 @@ namespace krys::web
     if (forceBackgroundToWhite)
     {
       paintStyle.EmphasisMarkColor =
-        AdjustColorForVisibilityOnBackground(paintStyle.EmphasisMarkColor, Color::white);
+        AdjustColorForVisibilityOnBackground(paintStyle.EmphasisMarkColor, Colour::white);
     }
 
     return paintStyle;
@@ -218,7 +219,7 @@ namespace krys::web
       mode = newMode;
     }
 
-    Color fillColor =
+    Colour fillColor =
       fillColorType == UseEmphasisMarkColor ? paintStyle.EmphasisMarkColor : paintStyle.FillColor;
     if (mode.contains(TextDrawingMode::Fill) && (fillColor != context.FillColor()))
     {

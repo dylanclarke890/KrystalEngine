@@ -200,7 +200,7 @@ namespace krys::web
     auto lightSource = lightElement->GetLightSource();
     const auto &style = renderer->Style();
 
-    Color color = style.ColorResolvingCurrentColor(style.LightingColor());
+    Colour color = style.ColorResolvingCurrentColor(style.LightingColor());
 
     return FEDiffuseLighting::Create(color, SurfaceScale(), DiffuseConstant(), KernelUnitLengthX(),
                                      KernelUnitLengthY(), krys::move(lightSource));

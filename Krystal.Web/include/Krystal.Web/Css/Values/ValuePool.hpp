@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Css/Values/ColorValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 
 namespace krys::web::css
 {
@@ -77,17 +77,17 @@ namespace krys::web::css
   {
     KRYS_NON_COPYABLE(ValuePool);
 
-    // Lets `HashMap` use `DefaultHash<web::Color>`.
+    // Lets `HashMap` use `DefaultHash<Colour>`.
     struct ColorHash
     {
-      KRYS_NODISCARD size_t operator()(const web::Color &color) const noexcept
+      KRYS_NODISCARD size_t operator()(const Colour &color) const noexcept
       {
-        return FastHash<web::Color> {}(color);
+        return FastHash<Colour> {}(color);
       }
     };
 
   private:
-    HashMap<web::Color, Ref<ColorValue>, ColorHash> _colorValueCache;
+    HashMap<Colour, Ref<ColorValue>, ColorHash> _colorValueCache;
     HashMap<CSSOMStringAtom, RefPtr<ValueList>> _fontFaceValueCache;
     HashMap<CSSOMStringAtom, Ref<PrimitiveValue>> _fontFamilyValueCache;
 
@@ -104,7 +104,7 @@ namespace krys::web::css
 
     void Drain() noexcept;
 
-    KRYS_NODISCARD Ref<ColorValue> CreateColorValue(const web::Color &color) noexcept;
+    KRYS_NODISCARD Ref<ColorValue> CreateColorValue(const Colour &color) noexcept;
 
     KRYS_NODISCARD RefPtr<ValueList> CreateFontFaceValue(const CSSOMStringAtom &string) noexcept;
 

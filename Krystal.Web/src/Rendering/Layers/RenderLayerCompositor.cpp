@@ -3954,7 +3954,7 @@ namespace krys::web
   }
 
   void PaintScrollbar(Scrollbar *scrollbar, GraphicsContext &context, const RectI &clip,
-                      const Color &backgroundColor) noexcept
+                      const Colour &backgroundColor) noexcept
   {
     if (!scrollbar)
     {
@@ -4116,19 +4116,19 @@ namespace krys::web
     return ShouldCompositeOverflowControls() && _renderView.FrameView().IsScrollCornerVisible();
   }
 
-  bool RenderLayerCompositor::ViewHasTransparentBackground(Color *backgroundColor) const noexcept
+  bool RenderLayerCompositor::ViewHasTransparentBackground(Colour *backgroundColor) const noexcept
   {
     auto &frameView = _renderView.FrameView();
     if (frameView.IsTransparent())
     {
       if (backgroundColor)
       {
-        *backgroundColor = Color(); // Return an invalid color.
+        *backgroundColor = Colour(); // Return an invalid color.
       }
       return true;
     }
 
-    Color documentBackgroundColor = frameView.DocumentBackgroundColor();
+    Colour documentBackgroundColor = frameView.DocumentBackgroundColor();
     if (!documentBackgroundColor.IsValid())
     {
       documentBackgroundColor = frameView.BaseBackgroundColor();
@@ -4154,7 +4154,7 @@ namespace krys::web
       return;
     }
 
-    Color oldBackgroundColor;
+    Colour oldBackgroundColor;
     if (oldStyle)
     {
       oldBackgroundColor = oldStyle->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
@@ -4189,7 +4189,7 @@ namespace krys::web
       return;
     }
 
-    _rootContentsLayer->SetBackgroundColor(Color());
+    _rootContentsLayer->SetBackgroundColor(Colour());
   }
 
   void RenderLayerCompositor::RootBackgroundColorOrTransparencyChanged() noexcept
@@ -4199,10 +4199,10 @@ namespace krys::web
       return;
     }
 
-    Color backgroundColor;
+    Colour backgroundColor;
     bool isTransparent = ViewHasTransparentBackground(&backgroundColor);
 
-    Color extendedBackgroundColor;
+    Colour extendedBackgroundColor;
 
     bool transparencyChanged = _viewBackgroundIsTransparent != isTransparent;
     bool backgroundColorChanged = _viewBackgroundColor != backgroundColor;
@@ -4427,8 +4427,7 @@ namespace krys::web
       case RootLayerAttachedViaWebClient:
         if (auto *frame = Frame())
         {
-          frame->GetWebClient().AttachRootGraphicsLayer(_renderView.FrameView().Frame(),
-                                                          RootGraphicsLayer());
+          frame->GetWebClient().AttachRootGraphicsLayer(_renderView.FrameView().Frame(), RootGraphicsLayer());
         }
         break;
     }

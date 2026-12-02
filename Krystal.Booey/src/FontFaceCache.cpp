@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Booey/FontFaceCache.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 
 namespace krys::boo
@@ -19,7 +19,7 @@ namespace krys::boo
     List<gfx::PaletteColour> overrides;
     for (const auto &[index, colour] : platformData.PaletteOverrides())
     {
-      auto [r, g, b, a] = colour.ToColorTypeLossy<SRGBA<uint8>>().Resolved();
+      auto [r, g, b, a] = colour.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
       overrides.push_back({.Index = index, .R = r, .G = g, .B = b, .A = a});
     }
     for (const auto &entry : _entries)

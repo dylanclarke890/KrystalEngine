@@ -438,10 +438,9 @@ namespace krys::boo::tests
     CheckPage("composition", 360u, 120u, true,
               [](View &view)
               {
-                Compose(view,
-                        {{0, 5, CompositionUnderlineColor::TextColor, {}, false},
-                         {5, 9, CompositionUnderlineColor::TextColor, {}, true},
-                         {9, 12, CompositionUnderlineColor::GivenColor, web::Color(web::Color::red), false}});
+                Compose(view, {{0, 5, CompositionUnderlineColor::TextColor, {}, false},
+                               {5, 9, CompositionUnderlineColor::TextColor, {}, true},
+                               {9, 12, CompositionUnderlineColor::GivenColor, Colour(Colour::red), false}});
               });
   }
 

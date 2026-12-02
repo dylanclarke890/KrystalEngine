@@ -597,40 +597,40 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD Color CSSValueToColor(const css::Value *value) noexcept
+    KRYS_NODISCARD Colour CSSValueToColor(const css::Value *value) noexcept
     {
       if (!value)
       {
-        return Color::transparentBlack;
+        return Colour::transparentBlack;
       }
 
       auto color = css::ColorValue::GetAbsoluteColor(*value);
       if (!color.IsValid())
       {
-        return Color::transparentBlack;
+        return Colour::transparentBlack;
       }
       return color;
     }
 
     template <typename T>
-    KRYS_NODISCARD Color TextColorFromStyle(T &style) noexcept
+    KRYS_NODISCARD Colour TextColorFromStyle(T &style) noexcept
     {
       return CSSValueToColor(ExtractPropertyValue(style, PropertyId::Color).get());
     }
 
     template <typename T>
-    KRYS_NODISCARD Color CaretColorFromStyle(T &style) noexcept
+    KRYS_NODISCARD Colour CaretColorFromStyle(T &style) noexcept
     {
       return CSSValueToColor(ExtractPropertyValue(style, PropertyId::CaretColor).get());
     }
 
     template <typename T>
-    KRYS_NODISCARD Color BackgroundColorFromStyle(T &style) noexcept
+    KRYS_NODISCARD Colour BackgroundColorFromStyle(T &style) noexcept
     {
       return CSSValueToColor(ExtractPropertyValue(style, PropertyId::BackgroundColor).get());
     }
 
-    KRYS_NODISCARD Color RGBABackgroundColorInEffect(Node *node) noexcept
+    KRYS_NODISCARD Colour RGBABackgroundColorInEffect(Node *node) noexcept
     {
       return CSSValueToColor(BackgroundColorInEffect(node).get());
     }
@@ -1511,12 +1511,12 @@ namespace krys::web
       (void)mutableStyle.RemoveProperty(PropertyId::TextAlign);
     }
 
-    if (EqualIgnoringSemanticColor(TextColorFromStyle(mutableStyle), TextColorFromStyle(styleAtPosition)))
+    if (EqualIgnoringSemanticColour(TextColorFromStyle(mutableStyle), TextColorFromStyle(styleAtPosition)))
     {
       (void)mutableStyle.RemoveProperty(PropertyId::Color);
     }
 
-    if (EqualIgnoringSemanticColor(CaretColorFromStyle(mutableStyle), CaretColorFromStyle(styleAtPosition)))
+    if (EqualIgnoringSemanticColour(CaretColorFromStyle(mutableStyle), CaretColorFromStyle(styleAtPosition)))
     {
       (void)mutableStyle.RemoveProperty(PropertyId::CaretColor);
     }
@@ -2642,13 +2642,13 @@ namespace krys::web
       }
 
       if (ExtractPropertyValue(baseStyle, PropertyId::Color)
-          && EqualIgnoringSemanticColor(TextColorFromStyle(*mutableStyle), TextColorFromStyle(baseStyle)))
+          && EqualIgnoringSemanticColour(TextColorFromStyle(*mutableStyle), TextColorFromStyle(baseStyle)))
       {
         (void)mutableStyle->RemoveProperty(PropertyId::Color);
       }
 
       if (ExtractPropertyValue(baseStyle, PropertyId::CaretColor)
-          && EqualIgnoringSemanticColor(CaretColorFromStyle(*mutableStyle), CaretColorFromStyle(baseStyle)))
+          && EqualIgnoringSemanticColour(CaretColorFromStyle(*mutableStyle), CaretColorFromStyle(baseStyle)))
       {
         (void)mutableStyle->RemoveProperty(PropertyId::CaretColor);
       }
@@ -2660,8 +2660,8 @@ namespace krys::web
       }
 
       if (ExtractPropertyValue(baseStyle, PropertyId::BackgroundColor)
-          && EqualIgnoringSemanticColor(BackgroundColorFromStyle(*mutableStyle),
-                                        BackgroundColorFromStyle(baseStyle)))
+          && EqualIgnoringSemanticColour(BackgroundColorFromStyle(*mutableStyle),
+                                         BackgroundColorFromStyle(baseStyle)))
       {
         (void)mutableStyle->RemoveProperty(PropertyId::BackgroundColor);
       }

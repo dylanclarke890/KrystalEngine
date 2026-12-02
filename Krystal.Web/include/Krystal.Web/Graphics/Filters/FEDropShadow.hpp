@@ -20,10 +20,10 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 
@@ -37,12 +37,12 @@ namespace krys::web
     float _stdY;
     float _dx;
     float _dy;
-    Color _shadowColor;
+    Colour _shadowColor;
     float _shadowOpacity;
 
   public:
     KRYS_NODISCARD static Ref<FEDropShadow> Create(float stdX, float stdY, float dx, float dy,
-                                                   const Color &shadowColor, float shadowOpacity) noexcept;
+                                                   const Colour &shadowColor, float shadowOpacity) noexcept;
 
     KRYS_NODISCARD bool operator==(const FEDropShadow &other) const noexcept;
 
@@ -74,12 +74,12 @@ namespace krys::web
 
     bool SetDy(float dy) noexcept;
 
-    KRYS_NODISCARD const Color &ShadowColor() const noexcept
+    KRYS_NODISCARD const Colour &ShadowColor() const noexcept
     {
       return _shadowColor;
     }
 
-    bool SetShadowColor(const Color &shadowColor) noexcept;
+    bool SetShadowColor(const Colour &shadowColor) noexcept;
 
     KRYS_NODISCARD float ShadowOpacity() const noexcept
     {
@@ -93,7 +93,8 @@ namespace krys::web
                                                       const SizeF &stdDeviation) noexcept;
 
   private:
-    FEDropShadow(float stdX, float stdY, float dx, float dy, Color shadowColor, float shadowOpacity) noexcept;
+    FEDropShadow(float stdX, float stdY, float dx, float dy, Colour shadowColor,
+                 float shadowOpacity) noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterEffect &other) const noexcept override
     {

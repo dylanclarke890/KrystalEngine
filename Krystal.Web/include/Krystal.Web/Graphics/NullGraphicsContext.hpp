@@ -117,11 +117,11 @@ namespace krys::web
     {
     }
 
-    void FillRect(const RectF &, const Color &) noexcept final
+    void FillRect(const RectF &, const Colour &) noexcept final
     {
     }
 
-    void FillRoundedRectImpl(const FloatRoundedRect &, const Color &) noexcept final
+    void FillRoundedRectImpl(const FloatRoundedRect &, const Colour &) noexcept final
     {
     }
 
@@ -212,7 +212,7 @@ namespace krys::web
     {
     }
 
-    void DrawRaisedEllipse(const RectF &, const Color &, const Color &) noexcept final
+    void DrawRaisedEllipse(const RectF &, const Colour &, const Colour &) noexcept final
     {
     }
 
@@ -229,11 +229,11 @@ namespace krys::web
     {
     }
 
-    void DrawFocusRing(const Path &, float, const Color &) noexcept final
+    void DrawFocusRing(const Path &, float, const Colour &) noexcept final
     {
     }
 
-    void DrawFocusRing(const List<RectF> &, float, float, const Color &) noexcept final
+    void DrawFocusRing(const List<RectF> &, float, float, const Colour &) noexcept final
     {
     }
 
@@ -249,17 +249,17 @@ namespace krys::web
     {
     }
 
-    void FillRect(const RectF &, const Color &, CompositeOperator,
+    void FillRect(const RectF &, const Colour &, CompositeOperator,
                   web::BlendMode = BlendMode::Normal) noexcept final
     {
     }
 
-    void FillRoundedRect(const FloatRoundedRect &, const Color &,
+    void FillRoundedRect(const FloatRoundedRect &, const Colour &,
                          web::BlendMode = BlendMode::Normal) noexcept final
     {
     }
 
-    void FillRectWithRoundedHole(const RectF &, const FloatRoundedRect &, const Color &) noexcept final
+    void FillRectWithRoundedHole(const RectF &, const FloatRoundedRect &, const Colour &) noexcept final
     {
     }
 

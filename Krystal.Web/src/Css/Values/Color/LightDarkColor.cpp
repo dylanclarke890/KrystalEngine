@@ -31,7 +31,7 @@ namespace krys::web::css
 {
   bool LightDarkColor::operator==(const LightDarkColor &) const noexcept = default;
 
-  web::Color CreateColor(const LightDarkColor &unresolved, PlatformColorResolutionState &state) noexcept
+  Colour CreateColor(const LightDarkColor &unresolved, PlatformColorResolutionState &state) noexcept
   {
     if (!state.Appearance)
     {

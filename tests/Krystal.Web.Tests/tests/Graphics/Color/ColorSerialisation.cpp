@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
+#include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Core/Strings/TextStream.hpp"
 #include <limits>
 
 namespace krys::web::tests
@@ -13,7 +14,7 @@ namespace krys::web::tests
 
   TEST_CASE("ColorSerialisation: sRGB bytes for CSS", "[Graphics][Color][Serialisation]")
   {
-    CHECK(SerialisationForCSS(Color::red) == u8"rgb(255, 0, 0)");
+    CHECK(SerialisationForCSS(Colour::red) == u8"rgb(255, 0, 0)");
     CHECK(SerialisationForCSS(SRGBA<uint8> {1, 2, 3, 0}) == u8"rgba(1, 2, 3, 0)");
     CHECK(SerialisationForCSS(SRGBA<uint8> {255, 0, 0, 128}) == u8"rgba(255, 0, 0, 0.5)");
     CHECK(SerialisationForCSS(SRGBA<uint8> {255, 0, 0, 127}) == u8"rgba(255, 0, 0, 0.498)");
@@ -46,9 +47,17 @@ namespace krys::web::tests
     CHECK(SerialisationForRenderTreeAsText(SRGBA<uint8> {255, 0, 171, 128}) == u8"#FF00AB80");
   }
 
+  TEST_CASE("ColorSerialisation: a text stream writes colours as the render tree does",
+            "[Graphics][Color][Serialisation]")
+  {
+    TextStream ts;
+    ts << Colour(SRGBA<uint8> {255, 0, 16, 128}) << ' ' << Colour(DisplayP3<float> {1, 0, 0, 1});
+    CHECK(ts.Release() == u8"#FF001080 color(display-p3 1 0 0)");
+  }
+
   TEST_CASE("ColorSerialisation: invalid color", "[Graphics][Color][Serialisation]")
   {
-    CHECK(SerialisationForCSS(Color {}) == u8"rgba(0, 0, 0, 0)");
+    CHECK(SerialisationForCSS(Colour {}) == u8"rgba(0, 0, 0, 0)");
   }
 
   TEST_CASE("ColorSerialisation: color() function", "[Graphics][Color][Serialisation]")
@@ -88,12 +97,12 @@ namespace krys::web::tests
     CHECK(SerialisationForHTML(SRGBA<float> {1, 0, 0, 1}) == u8"#ff0000");
     CHECK(SerialisationForRenderTreeAsText(SRGBA<float> {1, 0, 0, 1}) == u8"rgb(255, 0, 0)");
 
-    Color colorFunction {SRGBA<float> {1, 0, 0, 1}, ColorFlag::UseColorFunctionSerialisation};
+    Colour colorFunction {SRGBA<float> {1, 0, 0, 1}, ColourFlag::UseColorFunctionSerialisation};
     CHECK(SerialisationForCSS(colorFunction) == u8"color(srgb 1 0 0)");
     CHECK(SerialisationForHTML(colorFunction) == u8"color(srgb 1 0 0)");
     CHECK(SerialisationForRenderTreeAsText(colorFunction) == u8"color(srgb 1 0 0)");
 
-    Color bytesColorFunction {SRGBA<uint8> {255, 0, 0, 255}, ColorFlag::UseColorFunctionSerialisation};
+    Colour bytesColorFunction {SRGBA<uint8> {255, 0, 0, 255}, ColourFlag::UseColorFunctionSerialisation};
     CHECK(SerialisationForCSS(bytesColorFunction) == u8"color(srgb 1 0 0)");
   }
 
@@ -105,7 +114,7 @@ namespace krys::web::tests
     CHECK(SerialisationForRenderTreeAsText(HSLA<float> {0, 100, 50, 1}) == u8"#FF0000");
 
     // With color() serialisation, missing components are carried forward into sRGB.
-    Color hsl {HSLA<float> {0, 0, 100, 1}, ColorFlag::UseColorFunctionSerialisation};
+    Colour hsl {HSLA<float> {0, 0, 100, 1}, ColourFlag::UseColorFunctionSerialisation};
     CHECK(SerialisationForCSS(hsl) == u8"color(srgb 1 1 1)");
   }
 

@@ -117,8 +117,8 @@ namespace krys::web
     DidUpdateState(_state);
   }
 
-  void GraphicsContext::DrawRaisedEllipse(const RectF &rect, const Color &ellipseColor,
-                                          const Color &shadowColor) noexcept
+  void GraphicsContext::DrawRaisedEllipse(const RectF &rect, const Colour &ellipseColor,
+                                          const Colour &shadowColor) noexcept
   {
     Save();
 
@@ -420,7 +420,7 @@ namespace krys::web
     FillRect(rect, gradient, FillGradientSpaceTransform());
   }
 
-  void GraphicsContext::FillRect(const RectF &rect, const Color &color, CompositeOperator op,
+  void GraphicsContext::FillRect(const RectF &rect, const Colour &color, CompositeOperator op,
                                  web::BlendMode blendMode) noexcept
   {
     CompositeOperator previousOperator = CompositeOperation();
@@ -429,7 +429,7 @@ namespace krys::web
     SetCompositeOperation(previousOperator);
   }
 
-  void GraphicsContext::FillRoundedRect(const FloatRoundedRect &rect, const Color &color,
+  void GraphicsContext::FillRoundedRect(const FloatRoundedRect &rect, const Colour &color,
                                         web::BlendMode blendMode) noexcept
   {
     if (rect.IsRounded())
@@ -445,7 +445,7 @@ namespace krys::web
   }
 
   void GraphicsContext::FillRectWithRoundedHole(const RectF &rect, const FloatRoundedRect &roundedHoleRect,
-                                                const Color &color) noexcept
+                                                const Colour &color) noexcept
   {
     Path path;
     path.AddRect(rect);
@@ -460,7 +460,7 @@ namespace krys::web
     }
 
     WindRule oldFillRule = FillRule();
-    Color oldFillColor = FillColor();
+    Colour oldFillColor = FillColor();
 
     SetFillRule(WindRule::EvenOdd);
     SetFillColor(color);
@@ -527,12 +527,12 @@ namespace krys::web
 
   RectF GraphicsContext::ComputeUnderlineBoundsForText(const RectF &rect, bool printing) noexcept
   {
-    Color dummyColor;
+    Colour dummyColor;
     return ComputeLineBoundsAndAntialiasingModeForText(rect, printing, dummyColor);
   }
 
   RectF GraphicsContext::ComputeLineBoundsAndAntialiasingModeForText(const RectF &rect, bool printing,
-                                                                     Color &color) const noexcept
+                                                                     Colour &color) const noexcept
   {
     PointF origin = rect.Location();
     float thickness = std::max(rect.Height(), 0.5f);
@@ -552,7 +552,7 @@ namespace krys::web
       // effect, an alpha is applied to the underline color when text is at small scales.
       static const float minimumUnderlineAlpha = 0.4f;
       float shade = scale > minimumUnderlineAlpha ? scale : minimumUnderlineAlpha;
-      color = color.ColorWithAlphaMultipliedBy(shade);
+      color = color.ColourWithAlphaMultipliedBy(shade);
     }
 
     PointF devicePoint = transform.MapPoint(rect.Location());

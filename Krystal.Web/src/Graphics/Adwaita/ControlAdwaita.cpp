@@ -34,7 +34,7 @@ namespace krys::web
   {
   }
 
-  Color ControlAdwaita::AccentColor(const ControlStyle &style) noexcept
+  Colour ControlAdwaita::AccentColor(const ControlStyle &style) noexcept
   {
     if (style.AccentColor.IsValid())
     {

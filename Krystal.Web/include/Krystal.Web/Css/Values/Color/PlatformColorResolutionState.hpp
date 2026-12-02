@@ -25,17 +25,17 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/Color/ColorOptions.hpp"
 
 namespace krys::web::css
 {
   enum class LightDarkColorAppearance : bool;
 
-  // Used to resolve a css::Color to a web::Color (platform color) without going through style::Color / style
+  // Used to resolve a css::Color to a Colour (platform color) without going through style::Color / style
   // building.
 
   class PlatformColorResolutionDelegate
@@ -46,19 +46,19 @@ namespace krys::web::css
     // Colors to use that usually get resolved dynamically using Document & RenderStyle.
 
     /// @brief For `ValueId::Currentcolor`.
-    KRYS_NODISCARD virtual web::Color CurrentColor() const noexcept;
+    KRYS_NODISCARD virtual Colour CurrentColor() const noexcept;
 
     /// @brief For `ValueId::InternalDocumentTextColor`.
-    KRYS_NODISCARD virtual web::Color InternalDocumentTextColor() const noexcept;
+    KRYS_NODISCARD virtual Colour InternalDocumentTextColor() const noexcept;
 
     /// @brief For `ValueId::WebkitLink`.
-    KRYS_NODISCARD virtual web::Color WebkitLink() const noexcept;
+    KRYS_NODISCARD virtual Colour WebkitLink() const noexcept;
 
     /// @brief For `ValueId::WebkitActivelink`.
-    KRYS_NODISCARD virtual web::Color WebkitActiveLink() const noexcept;
+    KRYS_NODISCARD virtual Colour WebkitActiveLink() const noexcept;
 
     /// @brief For `ValueId::WebkitFocusRingColor`.
-    KRYS_NODISCARD virtual web::Color WebkitFocusRingColor() const noexcept;
+    KRYS_NODISCARD virtual Colour WebkitFocusRingColor() const noexcept;
   };
 
   struct PlatformColorResolutionState
@@ -85,43 +85,43 @@ namespace krys::web::css
     //   2. If a delegate has been set, calling the associated delegate function,
     //      storing the result below, and returning that color.
     //   3. Returning the invalid `Color` value.
-    mutable Maybe<web::Color> ResolvedCurrentColor;
-    mutable Maybe<web::Color> ResolvedInternalDocumentTextColor;
-    mutable Maybe<web::Color> ResolvedWebkitLink;
-    mutable Maybe<web::Color> ResolvedWebkitActiveLink;
-    mutable Maybe<web::Color> ResolvedWebkitFocusRingColor;
+    mutable Maybe<Colour> ResolvedCurrentColor;
+    mutable Maybe<Colour> ResolvedInternalDocumentTextColor;
+    mutable Maybe<Colour> ResolvedWebkitLink;
+    mutable Maybe<Colour> ResolvedWebkitActiveLink;
+    mutable Maybe<Colour> ResolvedWebkitFocusRingColor;
 
-    KRYS_NODISCARD web::Color CurrentColor() const noexcept
+    KRYS_NODISCARD Colour CurrentColor() const noexcept
     {
       return ResolveColor(ResolvedCurrentColor, &PlatformColorResolutionDelegate::CurrentColor);
     }
 
-    KRYS_NODISCARD web::Color InternalDocumentTextColor() const noexcept
+    KRYS_NODISCARD Colour InternalDocumentTextColor() const noexcept
     {
       return ResolveColor(ResolvedInternalDocumentTextColor,
                           &PlatformColorResolutionDelegate::InternalDocumentTextColor);
     }
 
-    KRYS_NODISCARD web::Color WebkitLink() const noexcept
+    KRYS_NODISCARD Colour WebkitLink() const noexcept
     {
       return ResolveColor(ResolvedWebkitLink, &PlatformColorResolutionDelegate::WebkitLink);
     }
 
-    KRYS_NODISCARD web::Color WebkitActiveLink() const noexcept
+    KRYS_NODISCARD Colour WebkitActiveLink() const noexcept
     {
       return ResolveColor(ResolvedWebkitActiveLink, &PlatformColorResolutionDelegate::WebkitActiveLink);
     }
 
-    KRYS_NODISCARD web::Color WebkitFocusRingColor() const noexcept
+    KRYS_NODISCARD Colour WebkitFocusRingColor() const noexcept
     {
       return ResolveColor(ResolvedWebkitFocusRingColor,
                           &PlatformColorResolutionDelegate::WebkitFocusRingColor);
     }
 
   private:
-    KRYS_NODISCARD web::Color ResolveColor(Maybe<web::Color> &existing,
-                                           web::Color (PlatformColorResolutionDelegate::*resolver)()
-                                             const noexcept) const noexcept
+    KRYS_NODISCARD Colour ResolveColor(Maybe<Colour> &existing,
+                                       Colour (PlatformColorResolutionDelegate::*resolver)()
+                                         const noexcept) const noexcept
     {
       if (existing)
       {

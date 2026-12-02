@@ -66,9 +66,9 @@ namespace krys::web::style::tests
     };
 
     /// @brief The colour as 8-bit sRGB, converting out-of-line colours.
-    SRGBA<uint8> Bytes(const web::Color &color)
+    SRGBA<uint8> Bytes(const Colour &color)
     {
-      return color.ToColorTypeLossy<SRGBA<uint8>>();
+      return color.ToColourTypeLossy<SRGBA<uint8>>();
     }
 
     /// @brief Serialises for tokenization as a std::string, which Catch2 can print.
@@ -84,7 +84,7 @@ namespace krys::web::style::tests
     }
 
     /// @brief The platform colour serialised as a std::string, which Catch2 can print.
-    std::string Serialised(const web::Color &color)
+    std::string Serialised(const Colour &color)
     {
       return ToString(web::SerialisationForCSS(color));
     }
@@ -110,11 +110,11 @@ namespace krys::web::style::tests
 
     SECTION("convenience constructors make resolved colours")
     {
-      CHECK(Color {web::Color {SRGBRed}}.GetResolvedColor() == web::Color {SRGBRed});
-      CHECK(Color {SRGBBlue}.GetResolvedColor() == web::Color {SRGBBlue});
-      CHECK(Color {css::keywords::Transparent {}}.GetResolvedColor() == web::Color::transparentBlack);
-      CHECK(Color {css::keywords::Black {}}.GetResolvedColor() == web::Color::black);
-      CHECK(Color {css::keywords::White {}}.GetResolvedColor() == web::Color::white);
+      CHECK(Color {Colour {SRGBRed}}.GetResolvedColor() == Colour {SRGBRed});
+      CHECK(Color {SRGBBlue}.GetResolvedColor() == Colour {SRGBBlue});
+      CHECK(Color {css::keywords::Transparent {}}.GetResolvedColor() == Colour::transparentBlack);
+      CHECK(Color {css::keywords::Black {}}.GetResolvedColor() == Colour::black);
+      CHECK(Color {css::keywords::White {}}.GetResolvedColor() == Colour::white);
 
       Color resolved {SRGBRed};
       CHECK(resolved.IsResolvedColor());
@@ -123,13 +123,13 @@ namespace krys::web::style::tests
       CHECK_FALSE(resolved.IsContrastColor());
       CHECK_FALSE(resolved.IsRelativeColor());
       CHECK_FALSE(resolved.ContainsCurrentColor());
-      CHECK(resolved.ResolveColor(web::Color {SRGBBlue}) == web::Color {SRGBRed});
+      CHECK(resolved.ResolveColor(Colour {SRGBBlue}) == Colour {SRGBRed});
     }
 
     SECTION("currentcolor resolves to the current colour")
     {
-      CHECK(Color {}.ResolveColor(web::Color {Green}) == web::Color {Green});
-      CHECK(ResolveColor(Color {}, web::Color {SRGBBlue}) == web::Color {SRGBBlue});
+      CHECK(Color {}.ResolveColor(Colour {Green}) == Colour {Green});
+      CHECK(ResolveColor(Color {}, Colour {SRGBBlue}) == Colour {SRGBBlue});
     }
 
     SECTION("Markable")
@@ -161,7 +161,7 @@ namespace krys::web::style::tests
 
     SECTION("transparent")
     {
-      CHECK(resolution.Convert(u8"transparent").GetResolvedColor() == web::Color::transparentBlack);
+      CHECK(resolution.Convert(u8"transparent").GetResolvedColor() == Colour::transparentBlack);
     }
 
     SECTION("composites of resolved colours resolve during conversion")
@@ -210,7 +210,7 @@ namespace krys::web::style::tests
 
     SECTION("document colours")
     {
-      CHECK(keyword(css::ValueId::InternalDocumentTextColor).GetResolvedColor() == web::Color::black);
+      CHECK(keyword(css::ValueId::InternalDocumentTextColor).GetResolvedColor() == Colour::black);
 
       auto link = css::ColorFromKeyword(css::ValueId::WebkitLink, {});
       CHECK(keyword(css::ValueId::WebkitLink).GetResolvedColor() == link);
@@ -261,7 +261,7 @@ namespace krys::web::style::tests
       auto color = resolution.Convert(u8"color-mix(in srgb, currentcolor 25%, blue)");
       REQUIRE(color.IsColorMix());
       CHECK(color.ContainsCurrentColor());
-      CHECK(Bytes(color.ResolveColor(web::Color {SRGBRed})) == SRGBA<uint8> {64, 0, 191});
+      CHECK(Bytes(color.ResolveColor(Colour {SRGBRed})) == SRGBA<uint8> {64, 0, 191});
       CHECK(Tokenised(color) == "color-mix(in srgb, currentcolor 25%, rgb(0, 0, 255))");
 
       CHECK(Tokenised(resolution.Convert(u8"color-mix(currentcolor, blue)"))
@@ -283,8 +283,8 @@ namespace krys::web::style::tests
       auto color = resolution.Convert(u8"contrast-color(currentcolor)");
       REQUIRE(color.IsContrastColor());
       CHECK(color.ContainsCurrentColor());
-      CHECK(color.ResolveColor(web::Color {White}) == web::Color::black);
-      CHECK(color.ResolveColor(web::Color {Black}) == web::Color::white);
+      CHECK(color.ResolveColor(Colour {White}) == Colour::black);
+      CHECK(color.ResolveColor(Colour {Black}) == Colour::white);
       CHECK(Tokenised(color) == "contrast-color(currentcolor)");
     }
 
@@ -293,14 +293,14 @@ namespace krys::web::style::tests
       auto color = resolution.Convert(u8"rgb(from currentcolor b g r / calc(alpha / 2))");
       REQUIRE(color.IsRelativeColor());
       CHECK(color.ContainsCurrentColor());
-      CHECK(Bytes(color.ResolveColor(web::Color {SRGBRed})) == SRGBA<uint8> {0, 0, 255, 128});
+      CHECK(Bytes(color.ResolveColor(Colour {SRGBRed})) == SRGBA<uint8> {0, 0, 255, 128});
       // The calc is simplified during conversion.
       CHECK(Tokenised(color) == "rgb(from currentcolor b g r / calc(0.5 * alpha))");
 
       auto lab = resolution.Convert(u8"lab(from currentcolor l a b)");
       REQUIRE(lab.IsRelativeColor());
       CHECK(Tokenised(lab) == "lab(from currentcolor l a b)");
-      CHECK(Bytes(lab.ResolveColor(web::Color {Green})) == Green);
+      CHECK(Bytes(lab.ResolveColor(Colour {Green})) == Green);
 
       auto colorFunction = resolution.Convert(u8"color(from currentcolor display-p3 r g b)");
       REQUIRE(colorFunction.IsRelativeColor());
@@ -314,7 +314,7 @@ namespace krys::web::style::tests
       auto color = resolution.Convert(u8"color-layers(rgb(0 0 255 / 0.5), currentcolor)");
       CHECK_FALSE(color.IsResolvedColor());
       CHECK(color.ContainsCurrentColor());
-      CHECK(Serialised(color.ResolveColor(web::Color {SRGBRed})) == Serialised(layers));
+      CHECK(Serialised(color.ResolveColor(Colour {SRGBRed})) == Serialised(layers));
       CHECK(Tokenised(color) == "color-layers(rgba(0, 0, 255, 0.5), currentcolor)");
 
       // The parser doesn't take a blend mode yet.
@@ -327,7 +327,7 @@ namespace krys::web::style::tests
     {
       auto color = resolution.Convert(u8"color-mix(in srgb, contrast-color(currentcolor), red)");
       REQUIRE(color.IsColorMix());
-      CHECK(Bytes(color.ResolveColor(web::Color {White})) == SRGBA<uint8> {128, 0, 0});
+      CHECK(Bytes(color.ResolveColor(Colour {White})) == SRGBA<uint8> {128, 0, 0});
       CHECK(Tokenised(color) == "color-mix(in srgb, contrast-color(currentcolor), rgb(255, 0, 0))");
     }
   }
@@ -370,37 +370,37 @@ namespace krys::web::style::tests
     CHECK(ToString(SerialisationForCSSTokenization(css::DefaultSerialisationContext(), CurrentColor {}))
           == "currentcolor");
     CHECK(ToString(SerialisationForCSSTokenization(css::DefaultSerialisationContext(),
-                                                   ResolvedColor {web::Color {SRGBBlue}}))
+                                                   ResolvedColor {Colour {SRGBBlue}}))
           == "rgb(0, 0, 255)");
 
     // Computed values serialise the used colour.
     RenderStyle style {RenderStyle::Create()};
-    style.SetColor(web::Color {Green});
+    style.SetColor(Colour {Green});
     CHECK(ToString(Serialise(css::DefaultSerialisationContext(), style, Color {})) == "rgb(0, 128, 0)");
     CHECK(ToString(Serialise(css::DefaultSerialisationContext(), style, Color {SRGBRed}))
           == "rgb(255, 0, 0)");
 
     auto cssColor = ConvertToCSS(Color {}, style);
     REQUIRE(cssColor.Resolved());
-    CHECK(cssColor.Resolved()->Value == web::Color {Green});
+    CHECK(cssColor.Resolved()->Value == Colour {Green});
   }
 
   TEST_CASE("Style colour(RenderStyle)", "[Style][Values][Color]")
   {
     RenderStyle style {RenderStyle::Create()};
-    CHECK(style.Color() == web::Color::black);
+    CHECK(style.Color() == Colour::black);
 
-    style.SetColor(web::Color {SRGBRed});
-    CHECK(style.ColorResolvingCurrentColor(Color {}) == web::Color {SRGBRed});
-    CHECK(style.ColorResolvingCurrentColor(Color {Green}) == web::Color {Green});
+    style.SetColor(Colour {SRGBRed});
+    CHECK(style.ColorResolvingCurrentColor(Color {}) == Colour {SRGBRed});
+    CHECK(style.ColorResolvingCurrentColor(Color {Green}) == Colour {Green});
   }
 
   TEST_CASE("Style colour(blending)", "[Style][Values][Color]")
   {
     RenderStyle aStyle {RenderStyle::Create()};
-    aStyle.SetColor(web::Color {SRGBRed});
+    aStyle.SetColor(Colour {SRGBRed});
     RenderStyle bStyle {RenderStyle::Create()};
-    bStyle.SetColor(web::Color {SRGBBlue});
+    bStyle.SetColor(Colour {SRGBBlue});
 
     SECTION("equality")
     {

@@ -1419,13 +1419,13 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Animation/AnimationUtilities.hpp
   include/Krystal.Web/Graphics/Animation/IterationCompositeOperation.hpp
   include/Krystal.Web/Graphics/Animation/TimingFunction.hpp
-  include/Krystal.Web/Graphics/Color/Color.hpp
+  include/Krystal.Colour/Colour.hpp
   include/Krystal.Web/Graphics/Color/ColorBlending.hpp
-  include/Krystal.Web/Graphics/Color/ColorFlags.hpp
-  include/Krystal.Web/Graphics/Color/ColorHash.hpp
+  include/Krystal.Colour/ColourFlags.hpp
+  include/Krystal.Colour/Colour.hpp
   include/Krystal.Web/Graphics/Color/ColorInterpolation.hpp
   include/Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp
-  include/Krystal.Web/Graphics/Color/ColorLuminance.hpp
+  include/Krystal.Colour/ColourLuminance.hpp
   include/Krystal.Web/Graphics/Color/ColorSerialisation.hpp
   include/Krystal.Web/Graphics/Color/DestinationColorSpace.hpp
   include/Krystal.Web/Graphics/Color/NamedColors.hpp
@@ -1638,11 +1638,9 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Adwaita/TextFieldAdwaita.cpp
   src/Graphics/Adwaita/ToggleButtonAdwaita.cpp
   src/Graphics/Animation/TimingFunction.cpp
-  src/Graphics/Color/Color.cpp
   src/Graphics/Color/ColorBlending.cpp
   src/Graphics/Color/ColorInterpolation.cpp
   src/Graphics/Color/ColorInterpolationMethod.cpp
-  src/Graphics/Color/ColorLuminance.cpp
   src/Graphics/Color/ColorSerialisation.cpp
   src/Graphics/Color/DestinationColorSpace.cpp
   src/Graphics/Color/NamedColors.cpp

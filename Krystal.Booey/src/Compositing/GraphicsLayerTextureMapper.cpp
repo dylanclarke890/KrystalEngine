@@ -329,7 +329,7 @@ namespace krys::boo
     NotifyChange(BackfaceVisibilityChange);
   }
 
-  void GraphicsLayerTextureMapper::SetBackgroundColor(const web::Color &value) noexcept
+  void GraphicsLayerTextureMapper::SetBackgroundColor(const Colour &value) noexcept
   {
     if (value == BackgroundColor())
     {
@@ -381,7 +381,7 @@ namespace krys::boo
     NotifyChange(ContentsRectChange);
   }
 
-  void GraphicsLayerTextureMapper::SetContentsToSolidColor(const web::Color &color) noexcept
+  void GraphicsLayerTextureMapper::SetContentsToSolidColor(const Colour &color) noexcept
   {
     if (color == _solidColor)
     {
@@ -530,7 +530,7 @@ namespace krys::boo
     }
   }
 
-  void GraphicsLayerTextureMapper::SetDebugBorder(const web::Color &color, float width) noexcept
+  void GraphicsLayerTextureMapper::SetDebugBorder(const Colour &color, float width) noexcept
   {
     _debugBorderColor = color;
     _debugBorderWidth = width;

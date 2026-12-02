@@ -176,8 +176,8 @@ namespace krys::web::tests
     // its colour (Adwaita has no selection foreground colours).
     auto &theme = RenderTheme::Singleton();
     auto activeBackground = SerialisationForRenderTreeAsText(theme.ActiveSelectionBackgroundColor({}));
-    auto overWhite = BlendSourceOver(Color::white, theme.ActiveSelectionBackgroundColor({}))
-                       .ToColorTypeLossy<SRGBA<uint8>>()
+    auto overWhite = BlendSourceOver(Colour::white, theme.ActiveSelectionBackgroundColor({}))
+                       .ToColourTypeLossy<SRGBA<uint8>>()
                        .Resolved();
     CHECK(std::abs(static_cast<int32>(overWhite.Blue) - 247) <= 2);
     CHECK(std::abs(static_cast<int32>(overWhite.Red) - 194) <= 2);

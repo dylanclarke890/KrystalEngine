@@ -278,7 +278,7 @@ namespace krys::web
     return defaultColor;
   }
 
-  Color RenderStyle::ColorResolvingCurrentColor(css::PropertyId colorProperty) const noexcept
+  Colour RenderStyle::ColorResolvingCurrentColor(css::PropertyId colorProperty) const noexcept
   {
     if (colorProperty == css::PropertyId::Color)
     {
@@ -307,7 +307,7 @@ namespace krys::web
     return ColorResolvingCurrentColor(result);
   }
 
-  Color RenderStyle::ColorResolvingCurrentColor(const style::Color &color) const noexcept
+  Colour RenderStyle::ColorResolvingCurrentColor(const style::Color &color) const noexcept
   {
     return color.ResolveColor(Color());
   }
@@ -377,7 +377,7 @@ namespace krys::web
       });
   }
 
-  Color RenderStyle::UsedStrokeColor() const noexcept
+  Colour RenderStyle::UsedStrokeColor() const noexcept
   {
     return ColorResolvingCurrentColor(UsedStrokeColorProperty());
   }
@@ -420,18 +420,18 @@ namespace krys::web
     return value;
   }
 
-  Color RenderStyle::UsedScrollbarThumbColor() const noexcept
+  Colour RenderStyle::UsedScrollbarThumbColor() const noexcept
   {
     return krys::SwitchOn(
-      ScrollbarColor(), [&](const css::keywords::Auto &) -> web::Color { return {}; },
-      [&](const auto &parts) -> web::Color { return ColorResolvingCurrentColor(parts.Thumb); });
+      ScrollbarColor(), [&](const css::keywords::Auto &) -> Colour { return {}; },
+      [&](const auto &parts) -> Colour { return ColorResolvingCurrentColor(parts.Thumb); });
   }
 
-  Color RenderStyle::UsedScrollbarTrackColor() const noexcept
+  Colour RenderStyle::UsedScrollbarTrackColor() const noexcept
   {
     return krys::SwitchOn(
-      ScrollbarColor(), [&](const css::keywords::Auto &) -> web::Color { return {}; },
-      [&](const auto &parts) -> web::Color { return ColorResolvingCurrentColor(parts.Track); });
+      ScrollbarColor(), [&](const css::keywords::Auto &) -> Colour { return {}; },
+      [&](const auto &parts) -> Colour { return ColorResolvingCurrentColor(parts.Track); });
   }
 
   Maybe<ScrollbarColor> RenderStyle::UsedScrollbarColor() const noexcept
@@ -445,11 +445,11 @@ namespace krys::web
       });
   }
 
-  Color RenderStyle::UsedAccentColor(style::ColorOptions styleColorOptions) const noexcept
+  Colour RenderStyle::UsedAccentColor(style::ColorOptions styleColorOptions) const noexcept
   {
     return krys::SwitchOn(
-      AccentColor(), [](const css::keywords::Auto &) -> web::Color { return {}; },
-      [&](const style::Color &color) -> web::Color
+      AccentColor(), [](const css::keywords::Auto &) -> Colour { return {}; },
+      [&](const style::Color &color) -> Colour
       {
         auto resolvedAccentColor = ColorResolvingCurrentColor(color);
 

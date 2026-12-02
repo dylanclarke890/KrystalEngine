@@ -24,17 +24,17 @@
  */
 
 #include "Krystal.Web/Css/Values/Color/ContrastColorResolver.hpp"
-#include "Krystal.Web/Graphics/Color/ColorLuminance.hpp"
+#include "Krystal.Colour/ColourLuminance.hpp"
 
 namespace krys::web::css
 {
   // https://drafts.csswg.org/css-color-5/#contrast-color
-  web::Color Resolve(const ContrastColorResolver &resolver) noexcept
+  Colour Resolve(const ContrastColorResolver &resolver) noexcept
   {
     // FIXME: Implement support for a non-naive resolution.
     auto luminance = RelativeLuminance(resolver.Color);
     auto contrastWithWhite = ContrastRatio(1.0, luminance);
     auto contrastWithBlack = ContrastRatio(0.0, luminance);
-    return contrastWithWhite > contrastWithBlack ? web::Color::white : web::Color::black;
+    return contrastWithWhite > contrastWithBlack ? Colour::white : Colour::black;
   }
 }

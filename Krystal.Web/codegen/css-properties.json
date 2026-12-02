@@ -373,7 +373,7 @@
         "render-style-has-explicitly-set-storage-container": "struct",
         "render-style-storage-path": ["_inheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "web::Color",
+        "render-style-type": "Colour",
         "parser-grammar": "<color>"
       },
       "status": {

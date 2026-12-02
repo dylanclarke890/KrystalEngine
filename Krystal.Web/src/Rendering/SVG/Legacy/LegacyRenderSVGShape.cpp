@@ -126,7 +126,7 @@ namespace krys::web
       return false;
     }
 
-    Color fallbackColor;
+    Colour fallbackColor;
     if (requiresFill && !LegacyRenderSVGResource::FillPaintingResource(*this, Style(), fallbackColor))
     {
       return false;
@@ -149,7 +149,7 @@ namespace krys::web
       return false;
     }
 
-    Color fallbackColor;
+    Colour fallbackColor;
     if (requiresStroke && !LegacyRenderSVGResource::StrokePaintingResource(*this, Style(), fallbackColor))
     {
       return false;
@@ -232,7 +232,7 @@ namespace krys::web
   void LegacyRenderSVGShape::FillShape(const RenderStyle &style, GraphicsContext &originalContext) noexcept
   {
     GraphicsContext *context = &originalContext;
-    Color fallbackColor;
+    Colour fallbackColor;
     if (auto *fillPaintingResource =
           LegacyRenderSVGResource::FillPaintingResource(*this, style, fallbackColor))
     {
@@ -260,7 +260,7 @@ namespace krys::web
                                                  GraphicsContext &originalContext) noexcept
   {
     GraphicsContext *context = &originalContext;
-    Color fallbackColor;
+    Colour fallbackColor;
     if (auto *strokePaintingResource =
           LegacyRenderSVGResource::StrokePaintingResource(*this, style, fallbackColor))
     {

@@ -28,9 +28,9 @@ namespace krys::boo::tests
     public:
       struct Contents
       {
-        web::Color Fill;
+        Colour Fill;
         RectF Inner;
-        web::Color InnerFill;
+        Colour InnerFill;
       };
 
       HashMap<utf8_string, Contents> ContentsByName;
@@ -52,8 +52,8 @@ namespace krys::boo::tests
           for (int32 band = first; band <= last; ++band)
           {
             context.FillRect({0, static_cast<float>(band) * StripeHeight, layer.Size().Width(), StripeHeight},
-                             band % 2 ? web::Color {SRGBA<uint8> {239, 71, 111}}
-                                      : web::Color {SRGBA<uint8> {17, 138, 178}});
+                             band % 2 ? Colour {SRGBA<uint8> {239, 71, 111}}
+                                      : Colour {SRGBA<uint8> {17, 138, 178}});
           }
           return;
         }
@@ -77,7 +77,7 @@ namespace krys::boo::tests
       }
     };
 
-    KRYS_NODISCARD web::Color Rgb(uint32 rgb) noexcept
+    KRYS_NODISCARD Colour Rgb(uint32 rgb) noexcept
     {
       return SRGBA<uint8> {static_cast<uint8>(rgb >> 16), static_cast<uint8>(rgb >> 8),
                            static_cast<uint8>(rgb)};
@@ -257,8 +257,8 @@ namespace krys::boo::tests
     const auto chrome = LoadPng(GoldenDirectory() / "compositing.chrome.png");
     if (!chrome)
     {
-      WARN(
-        "No Chrome golden; run tools/golden/capture_chrome.py compositing --golden tests/Krystal.Booey.Tests/golden.");
+      WARN("No Chrome golden; run tools/golden/capture_chrome.py compositing --golden "
+           "tests/Krystal.Booey.Tests/golden.");
       return;
     }
     const auto comparison = CompareImages(actual, *chrome, 24u);

@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
@@ -34,7 +35,6 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Image/ImageOrientation.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Images/DecodingOptions.hpp"
 #include "Krystal.Web/Graphics/Images/ImageFrame.hpp"
 #include "Krystal.Web/Graphics/Images/ImageTypes.hpp"
@@ -190,7 +190,7 @@ namespace krys::web
       return 1;
     }
 
-    KRYS_NODISCARD virtual Maybe<Color> SinglePixelSolidColor() const noexcept = 0;
+    KRYS_NODISCARD virtual Maybe<Colour> SinglePixelSolidColor() const noexcept = 0;
 
     KRYS_NODISCARD bool HasSolidColor() const noexcept;
 

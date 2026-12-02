@@ -171,7 +171,7 @@ namespace krys::web
       return RenderBlock::FirstLineBaseline();
     }
 
-    void GetItemBackgroundColor(uint32 listIndex, Color &itemBackgroundColor,
+    void GetItemBackgroundColor(uint32 listIndex, Colour &itemBackgroundColor,
                                 bool &itemHasCustomBackgroundColor) const noexcept;
 
     void AdjustInnerStyle() noexcept;

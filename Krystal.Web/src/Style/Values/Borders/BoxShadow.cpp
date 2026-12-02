@@ -145,13 +145,13 @@ namespace krys::web::style
     static const BoxShadow &ShadowForInterpolation(const BoxShadow &shadowToMatch)
     {
       static NeverDestroyed<const BoxShadow> defaultShadowData {
-        BoxShadow {.Color = {web::Color::transparentBlack},
+        BoxShadow {.Color = {Colour::transparentBlack},
                    .Location = {{0}, {0}},
                    .Blur = {0},
                    .Spread = {0},
                    .Inset = null}};
       static NeverDestroyed<const BoxShadow> defaultInsetShadowData {
-        BoxShadow {.Color = {web::Color::transparentBlack},
+        BoxShadow {.Color = {Colour::transparentBlack},
                    .Location = {{0}, {0}},
                    .Blur = {0},
                    .Spread = {0},

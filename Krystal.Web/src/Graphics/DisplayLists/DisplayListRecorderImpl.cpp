@@ -312,14 +312,14 @@ namespace krys::web::display_list
     _items.emplace_back(display_list::DrawPath(path));
   }
 
-  void RecorderImpl::DrawFocusRing(const Path &path, float outlineWidth, const Color &color) noexcept
+  void RecorderImpl::DrawFocusRing(const Path &path, float outlineWidth, const Colour &color) noexcept
   {
     AppendStateChangeItemIfNecessary();
     _items.emplace_back(DrawFocusRingPath(path, outlineWidth, color));
   }
 
   void RecorderImpl::DrawFocusRing(const List<RectF> &rects, float outlineOffset, float outlineWidth,
-                                   const Color &color) noexcept
+                                   const Colour &color) noexcept
   {
     AppendStateChangeItemIfNecessary();
     _items.emplace_back(DrawFocusRingRects(rects, outlineOffset, outlineWidth, color));
@@ -331,7 +331,7 @@ namespace krys::web::display_list
     _items.emplace_back(display_list::FillRect(rect, requiresClipToRect));
   }
 
-  void RecorderImpl::FillRect(const RectF &rect, const Color &color) noexcept
+  void RecorderImpl::FillRect(const RectF &rect, const Colour &color) noexcept
   {
     AppendStateChangeItemIfNecessary();
     _items.emplace_back(FillRectWithColor(rect, color));
@@ -352,14 +352,14 @@ namespace krys::web::display_list
       FillRectWithGradientAndSpaceTransform(rect, gradient, gradientSpaceTransform, requiresClipToRect));
   }
 
-  void RecorderImpl::FillRect(const RectF &rect, const Color &color, CompositeOperator op,
+  void RecorderImpl::FillRect(const RectF &rect, const Colour &color, CompositeOperator op,
                               web::BlendMode mode) noexcept
   {
     AppendStateChangeItemIfNecessary();
     _items.emplace_back(FillCompositedRect(rect, color, op, mode));
   }
 
-  void RecorderImpl::FillRoundedRect(const FloatRoundedRect &rect, const Color &color,
+  void RecorderImpl::FillRoundedRect(const FloatRoundedRect &rect, const Colour &color,
                                      web::BlendMode mode) noexcept
   {
     AppendStateChangeItemIfNecessary();
@@ -367,7 +367,7 @@ namespace krys::web::display_list
   }
 
   void RecorderImpl::FillRectWithRoundedHole(const RectF &rect, const FloatRoundedRect &roundedRect,
-                                             const Color &color) noexcept
+                                             const Colour &color) noexcept
   {
     AppendStateChangeItemIfNecessary();
     _items.emplace_back(display_list::FillRectWithRoundedHole(rect, roundedRect, color));

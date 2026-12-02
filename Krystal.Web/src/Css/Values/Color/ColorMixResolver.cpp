@@ -99,17 +99,17 @@ namespace krys::web::css
     }
 
     template <typename InterpolationMethod>
-    KRYS_NODISCARD web::Color MixColorComponentsUsingColorInterpolationMethod(
-      InterpolationMethod interpolationMethod, ColorMixPercentages mixPercentages, const web::Color &color1,
-      const web::Color &color2) noexcept
+    KRYS_NODISCARD Colour MixColorComponentsUsingColorInterpolationMethod(
+      InterpolationMethod interpolationMethod, ColorMixPercentages mixPercentages, const Colour &color1,
+      const Colour &color2) noexcept
     {
       using ColorType = typename InterpolationMethod::ColourType;
 
       // 1. Both colors are converted to the specified <color-space>. If the specified color space has a
       //    smaller gamut than the one in which the color to be adjusted is specified, gamut mapping will
       //    occur.
-      auto convertedColor1 = color1.template ToColorTypeLossyCarryingForwardMissing<ColorType>();
-      auto convertedColor2 = color2.template ToColorTypeLossyCarryingForwardMissing<ColorType>();
+      auto convertedColor1 = color1.template ToColourTypeLossyCarryingForwardMissing<ColorType>();
+      auto convertedColor2 = color2.template ToColourTypeLossyCarryingForwardMissing<ColorType>();
 
       // 2. Colors are then interpolated in the specified color space, as described in CSS Color 4 § 13
       //    Interpolation. [...]
@@ -125,17 +125,17 @@ namespace krys::web::css
         mixedColor.Alpha *= static_cast<float>(*mixPercentages.AlphaMultiplier / 100.0);
       }
 
-      ColorFlags flags {ColorFlag::UseColorFunctionSerialisation};
+      ColourFlags flags {ColourFlag::UseColorFunctionSerialisation};
       if (color1.IsSemantic() || color2.IsSemantic())
       {
-        flags.Add(ColorFlag::Semantic);
+        flags.Add(ColourFlag::Semantic);
       }
 
       return {mixedColor, flags};
     }
   }
 
-  web::Color Mix(const ColorMixResolver &colorMix) noexcept
+  Colour Mix(const ColorMixResolver &colorMix) noexcept
   {
     auto mixPercentages =
       NormalizedMixPercentages(colorMix.MixComponents1.Percentage, colorMix.MixComponents2.Percentage);

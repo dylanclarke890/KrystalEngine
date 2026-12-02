@@ -25,11 +25,11 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/Color/ColorOptions.hpp"
 
 namespace krys::web::css
@@ -55,11 +55,11 @@ namespace krys::web::css
 
   KRYS_NODISCARD bool IsColorKeyword(ValueId, EnumSet<ColorType> allowedColorTypes) noexcept;
 
-  KRYS_NODISCARD web::Color ColorFromAbsoluteKeyword(ValueId) noexcept;
+  KRYS_NODISCARD Colour ColorFromAbsoluteKeyword(ValueId) noexcept;
 
-  KRYS_NODISCARD web::Color ColorFromKeyword(ValueId, style::ColorOptions) noexcept;
+  KRYS_NODISCARD Colour ColorFromKeyword(ValueId, style::ColorOptions) noexcept;
 
-  KRYS_NODISCARD web::Color CreateColor(const KeywordColor &, PlatformColorResolutionState &) noexcept;
+  KRYS_NODISCARD Colour CreateColor(const KeywordColor &, PlatformColorResolutionState &) noexcept;
 
   KRYS_NODISCARD bool ContainsCurrentColor(const KeywordColor &) noexcept;
 

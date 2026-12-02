@@ -35,8 +35,7 @@ namespace krys::web::style::tests
       return value.TryStyleImage();
     }
 
-    KRYS_NODISCARD GradientLinearColorStop Stop(web::Color color,
-                                                Maybe<float> percentage = std::nullopt) noexcept
+    KRYS_NODISCARD GradientLinearColorStop Stop(Colour color, Maybe<float> percentage = std::nullopt) noexcept
     {
       GradientLinearColorStop stop {Markable<style::Color> {style::Color {krys::move(color)}}, std::nullopt};
       if (percentage)
@@ -159,8 +158,8 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style Gradient", "[Style][Values][Images]")
   {
-    auto styleRed = web::Color {SRGBA<uint8> {255, 0, 0}};
-    auto styleBlue = web::Color {SRGBA<uint8> {0, 0, 255}};
+    auto styleRed = Colour {SRGBA<uint8> {255, 0, 0}};
+    auto styleBlue = Colour {SRGBA<uint8> {0, 0, 255}};
 
     SECTION("linear")
     {
@@ -218,7 +217,7 @@ namespace krys::web::style::tests
            Stop(styleBlue)}}};
       Gradient gradient {css::FunctionNotation<css::ValueId::LinearGradient, LinearGradient> {linear}};
       CHECK_FALSE(StopsAreCacheable(gradient));
-      Style.SetColor(web::Color {styleRed});
+      Style.SetColor(Colour {styleRed});
       auto platform = CreatePlatformGradient(gradient, {10, 10}, Style);
       CHECK(platform->Stops().Stops()[0].Color == styleRed);
     }

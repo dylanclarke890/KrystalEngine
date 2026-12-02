@@ -31,10 +31,13 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 
+namespace krys
+{
+  class Colour;
+}
+
 namespace krys::web
 {
-  class Color;
-
   /// @brief A picker the host shows for a colour input.
   class ColorChooser : public RefCounted<ColorChooser>
   {
@@ -42,12 +45,12 @@ namespace krys::web
     virtual ~ColorChooser() noexcept = default;
 
     /// @brief Shows the chooser again, with @p color chosen.
-    virtual void ReattachColorChooser(const Color &color) noexcept
+    virtual void ReattachColorChooser(const Colour &color) noexcept
     {
       (void)color;
     }
 
-    virtual void SetSelectedColor(const Color &color) noexcept
+    virtual void SetSelectedColor(const Colour &color) noexcept
     {
       (void)color;
     }

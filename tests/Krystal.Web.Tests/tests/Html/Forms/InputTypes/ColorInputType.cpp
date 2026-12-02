@@ -22,22 +22,22 @@ namespace krys::web::tests
     struct RecordingColorChooser final : ColorChooser
     {
       ColorChooserClient *Client {nullptr};
-      Color Selected;
+      Colour Selected;
       int32 Reattached {0};
       bool Ended {false};
 
-      RecordingColorChooser(ColorChooserClient &client, Color initialColor) noexcept
+      RecordingColorChooser(ColorChooserClient &client, Colour initialColor) noexcept
           : Client(&client), Selected(krys::move(initialColor))
       {
       }
 
-      void ReattachColorChooser(const Color &color) noexcept final
+      void ReattachColorChooser(const Colour &color) noexcept final
       {
         Selected = color;
         ++Reattached;
       }
 
-      void SetSelectedColor(const Color &color) noexcept final
+      void SetSelectedColor(const Colour &color) noexcept final
       {
         Selected = color;
       }
@@ -66,7 +66,7 @@ namespace krys::web::tests
       }
 
       KRYS_NODISCARD RefPtr<ColorChooser> CreateColorChooser(ColorChooserClient &client,
-                                                             const Color &initialColor) noexcept final
+                                                             const Colour &initialColor) noexcept final
       {
         Chooser = CreateRef<RecordingColorChooser>(client, initialColor);
         return Chooser;

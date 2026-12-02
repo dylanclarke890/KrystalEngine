@@ -24,16 +24,16 @@
  */
 
 #include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Color/ColorInterpolation.hpp"
 
 namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD bool RequiresLegacyInterpolationRules(const Color &color) noexcept
+    KRYS_NODISCARD bool RequiresLegacyInterpolationRules(const Colour &color) noexcept
     {
       return color.CallOnUnderlyingType(
         [&]<typename ColorType>(const ColorType &)
@@ -54,7 +54,7 @@ namespace krys::web
     }
   }
 
-  Color BlendSourceOver(const Color &backdrop, const Color &source) noexcept
+  Colour BlendSourceOver(const Colour &backdrop, const Colour &source) noexcept
   {
     if (!backdrop.IsVisible() || source.IsOpaque())
     {
@@ -66,8 +66,8 @@ namespace krys::web
       return backdrop;
     }
 
-    auto [backdropR, backdropG, backdropB, backdropA] = backdrop.ToColorTypeLossy<SRGBA<uint8>>().Resolved();
-    auto [sourceR, sourceG, sourceB, sourceA] = source.ToColorTypeLossy<SRGBA<uint8>>().Resolved();
+    auto [backdropR, backdropG, backdropB, backdropA] = backdrop.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
+    auto [sourceR, sourceG, sourceB, sourceA] = source.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
 
     if (!backdropA || sourceA == 255)
     {
@@ -88,7 +88,7 @@ namespace krys::web
     return CreateFromComponentsClamping<SRGBA<uint8>>(r, g, b, a);
   }
 
-  Color BlendWithWhite(const Color &color) noexcept
+  Colour BlendWithWhite(const Colour &color) noexcept
   {
     constexpr int32 startAlpha = 153; // 60%
     constexpr int32 endAlpha = 204;   // 80%;
@@ -108,7 +108,8 @@ namespace krys::web
       return color;
     }
 
-    auto [existingR, existingG, existingB, existingAlpha] = color.ToColorTypeLossy<SRGBA<uint8>>().Resolved();
+    auto [existingR, existingG, existingB, existingAlpha] =
+      color.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
 
     SRGBA<uint8> result;
     for (int32 alpha = startAlpha; alpha <= endAlpha; alpha += alphaIncrement)
@@ -130,13 +131,13 @@ namespace krys::web
     // FIXME: Why is preserving the semantic bit desired and/or correct here?
     if (color.IsSemantic())
     {
-      return {result, ColorFlag::Semantic};
+      return {result, ColourFlag::Semantic};
     }
 
     return result;
   }
 
-  Color Blend(const Color &from, const Color &to, const BlendingContext &context) noexcept
+  Colour Blend(const Colour &from, const Colour &to, const BlendingContext &context) noexcept
   {
     // We need to preserve the state of the valid flag at the end of the animation
     if (context.Progress == 1 && !to.IsValid())
@@ -149,9 +150,9 @@ namespace krys::web
       using InterpolationColourSpace = ColourInterpolationMethod::SRGB;
 
       auto fromComponents =
-        from.ToColorTypeLossyCarryingForwardMissing<typename InterpolationColourSpace::ColourType>();
+        from.ToColourTypeLossyCarryingForwardMissing<typename InterpolationColourSpace::ColourType>();
       auto toComponents =
-        to.ToColorTypeLossyCarryingForwardMissing<typename InterpolationColourSpace::ColourType>();
+        to.ToColourTypeLossyCarryingForwardMissing<typename InterpolationColourSpace::ColourType>();
 
       switch (context.CompositeOperation)
       {
@@ -176,9 +177,9 @@ namespace krys::web
       using InterpolationColourSpace = ColourInterpolationMethod::OKLab;
 
       auto fromComponents =
-        from.ToColorTypeLossyCarryingForwardMissing<typename InterpolationColourSpace::ColourType>();
+        from.ToColourTypeLossyCarryingForwardMissing<typename InterpolationColourSpace::ColourType>();
       auto toComponents =
-        to.ToColorTypeLossyCarryingForwardMissing<typename InterpolationColourSpace::ColourType>();
+        to.ToColourTypeLossyCarryingForwardMissing<typename InterpolationColourSpace::ColourType>();
 
       switch (context.CompositeOperation)
       {
@@ -201,7 +202,8 @@ namespace krys::web
     krys_unreachable();
   }
 
-  Color BlendWithoutPremultiply(const Color &from, const Color &to, const BlendingContext &context) noexcept
+  Colour BlendWithoutPremultiply(const Colour &from, const Colour &to,
+                                 const BlendingContext &context) noexcept
   {
     // FIXME: ExtendedColor - needs to handle color spaces.
     // We need to preserve the state of the valid flag at the end of the animation
@@ -210,8 +212,8 @@ namespace krys::web
       return {};
     }
 
-    auto [fromRed, fromGreen, fromBlue, fromAlpha] = from.ToColorTypeLossy<SRGBA<float>>().Resolved();
-    auto [toRed, toGreen, toBlue, toAlpha] = to.ToColorTypeLossy<SRGBA<float>>().Resolved();
+    auto [fromRed, fromGreen, fromBlue, fromAlpha] = from.ToColourTypeLossy<SRGBA<float>>().Resolved();
+    auto [toRed, toGreen, toBlue, toAlpha] = to.ToColourTypeLossy<SRGBA<float>>().Resolved();
 
     auto blended = CreateFromComponentsClamping<SRGBA<float>>(
       web::Blend(fromRed, toRed, context), web::Blend(fromGreen, toGreen, context),

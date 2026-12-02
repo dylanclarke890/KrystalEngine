@@ -130,7 +130,7 @@ namespace krys::web
       return;
     }
 
-    Color backgroundColor = Renderer().SelectionBackgroundColor();
+    Colour backgroundColor = Renderer().SelectionBackgroundColor();
     if (!backgroundColor.IsVisible())
     {
       return;
@@ -321,7 +321,7 @@ namespace krys::web
     krys_debug_assert(PaintingResourceMode().ContainsAny(
       {RenderSVGResourceMode::ApplyToFill, RenderSVGResourceMode::ApplyToStroke}));
 
-    Color fallbackColor;
+    Colour fallbackColor;
     if (PaintingResourceMode().contains(RenderSVGResourceMode::ApplyToFill))
     {
       _legacyPaintingResource = LegacyRenderSVGResource::FillPaintingResource(renderer, style, fallbackColor);

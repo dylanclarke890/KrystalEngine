@@ -66,7 +66,7 @@ namespace krys::boo
     }
   }
 
-  void TextureMapperTiledBackingStore::DrawBorder(TextureMapper &textureMapper, const web::Color &borderColor,
+  void TextureMapperTiledBackingStore::DrawBorder(TextureMapper &textureMapper, const Colour &borderColor,
                                                   float borderWidth, const RectF &targetRect,
                                                   const TransformationMatrix &transform) noexcept
   {
@@ -78,8 +78,7 @@ namespace krys::boo
   }
 
   void TextureMapperTiledBackingStore::DrawRepaintCounter(TextureMapper &textureMapper, int32 repaintCount,
-                                                          const web::Color &borderColor,
-                                                          const RectF &targetRect,
+                                                          const Colour &borderColor, const RectF &targetRect,
                                                           const TransformationMatrix &transform) noexcept
   {
     TransformationMatrix adjustedTransform = transform * AdjustedTransformForRect(targetRect);

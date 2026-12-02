@@ -25,8 +25,8 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 
@@ -38,7 +38,7 @@ namespace krys::web::css
     {
       using PercentageType = style::Percentage<Range {0, 100}>;
 
-      web::Color Color;
+      Colour Color;
       Maybe<PercentageType> Percentage;
     };
 
@@ -47,5 +47,5 @@ namespace krys::web::css
     Component MixComponents2;
   };
 
-  KRYS_NODISCARD web::Color Mix(const ColorMixResolver &colorMix) noexcept;
+  KRYS_NODISCARD Colour Mix(const ColorMixResolver &colorMix) noexcept;
 }

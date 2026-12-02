@@ -73,23 +73,23 @@ namespace krys::web::style
   {
   }
 
-  Color::Color(web::Color color) noexcept : _value {ResolvedColor {krys::move(color)}}
+  Color::Color(Colour color) noexcept : _value {ResolvedColor {krys::move(color)}}
   {
   }
 
-  Color::Color(SRGBA<uint8> color) noexcept : _value {ResolvedColor {web::Color {color}}}
+  Color::Color(SRGBA<uint8> color) noexcept : _value {ResolvedColor {Colour {color}}}
   {
   }
 
-  Color::Color(css::keywords::Transparent) noexcept : _value {ResolvedColor {web::Color::transparentBlack}}
+  Color::Color(css::keywords::Transparent) noexcept : _value {ResolvedColor {Colour::transparentBlack}}
   {
   }
 
-  Color::Color(css::keywords::Black) noexcept : _value {ResolvedColor {web::Color::black}}
+  Color::Color(css::keywords::Black) noexcept : _value {ResolvedColor {Colour::black}}
   {
   }
 
-  Color::Color(css::keywords::White) noexcept : _value {ResolvedColor {web::Color::white}}
+  Color::Color(css::keywords::White) noexcept : _value {ResolvedColor {Colour::white}}
   {
   }
 
@@ -235,7 +235,7 @@ namespace krys::web::style
       []<typename T>(const UniquePtr<T> &color) -> ColorKind { return CreateUnique<T>(*color); });
   }
 
-  web::Color Color::ResolveColor(const web::Color &currentColor) const noexcept
+  Colour Color::ResolveColor(const Colour &currentColor) const noexcept
   {
     return SwitchOn([&](const auto &kind) { return style::ResolveColor(kind, currentColor); });
   }
@@ -272,7 +272,7 @@ namespace krys::web::style
     return std::holds_alternative<ResolvedColor>(_value);
   }
 
-  const web::Color &Color::GetResolvedColor() const noexcept
+  const Colour &Color::GetResolvedColor() const noexcept
   {
     krys_debug_assert(IsResolvedColor());
     return std::get<ResolvedColor>(_value).Value;
@@ -284,7 +284,7 @@ namespace krys::web::style
     return {CreateUnique<decay_t<T>>(krys::move(color))};
   }
 
-  web::Color ResolveColor(const Color &value, const web::Color &currentColor) noexcept
+  Colour ResolveColor(const Color &value, const Colour &currentColor) noexcept
   {
     return value.ResolveColor(currentColor);
   }
@@ -365,7 +365,7 @@ namespace krys::web::style
     }
 
     builderState.SetCurrentPropertyInvalidAtComputedValueTime();
-    return Color {web::Color {}};
+    return Color {Colour {}};
   }
 
   Ref<css::Value> CSSValueCreation<Color>::operator()(css::ValuePool &pool, const RenderStyle &style,

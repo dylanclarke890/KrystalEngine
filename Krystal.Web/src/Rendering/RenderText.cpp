@@ -2265,7 +2265,7 @@ namespace krys::web
     return quads;
   }
 
-  Color RenderText::SelectionBackgroundColor() const noexcept
+  Colour RenderText::SelectionBackgroundColor() const noexcept
   {
     if (auto *ancestor = FirstNonAnonymousAncestor())
     {
@@ -2274,7 +2274,7 @@ namespace krys::web
     return {};
   }
 
-  Color RenderText::SelectionForegroundColor() const noexcept
+  Colour RenderText::SelectionForegroundColor() const noexcept
   {
     if (auto *ancestor = FirstNonAnonymousAncestor())
     {
@@ -2283,7 +2283,7 @@ namespace krys::web
     return {};
   }
 
-  Color RenderText::SelectionEmphasisMarkColor() const noexcept
+  Colour RenderText::SelectionEmphasisMarkColor() const noexcept
   {
     if (auto *ancestor = FirstNonAnonymousAncestor())
     {

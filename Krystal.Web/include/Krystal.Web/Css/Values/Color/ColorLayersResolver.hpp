@@ -25,8 +25,8 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 
 namespace krys::web::css
@@ -34,10 +34,10 @@ namespace krys::web::css
   struct ColorLayersResolver
   {
     web::BlendMode BlendMode;
-    List<web::Color> Colors;
+    List<Colour> Colors;
   };
 
   /// @brief Composites the layers, the first on top.
   /// @attention `colorLayers` must have at least one colour.
-  KRYS_NODISCARD web::Color BlendSourceOver(const ColorLayersResolver &colorLayers) noexcept;
+  KRYS_NODISCARD Colour BlendSourceOver(const ColorLayersResolver &colorLayers) noexcept;
 }

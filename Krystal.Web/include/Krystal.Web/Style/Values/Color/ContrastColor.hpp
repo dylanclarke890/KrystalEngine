@@ -44,8 +44,7 @@ namespace krys::web::style
   KRYS_NODISCARD Color ToStyleColor(const css::ContrastColor &unresolved,
                                     ColorResolutionState &state) noexcept;
 
-  KRYS_NODISCARD web::Color ResolveColor(const ContrastColor &contrastColor,
-                                         const web::Color &currentColor) noexcept;
+  KRYS_NODISCARD Colour ResolveColor(const ContrastColor &contrastColor, const Colour &currentColor) noexcept;
 
   KRYS_NODISCARD bool ContainsCurrentColor(const ContrastColor &contrastColor) noexcept;
 

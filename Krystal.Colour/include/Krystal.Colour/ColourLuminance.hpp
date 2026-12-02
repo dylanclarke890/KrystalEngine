@@ -29,6 +29,8 @@
 
 namespace krys
 {
+  class Colour;
+
   template <typename ColourType>
   KRYS_NODISCARD inline double RelativeLuminance(const ColourType &color) noexcept
   {
@@ -56,4 +58,8 @@ namespace krys
   {
     return ContrastRatio(RelativeLuminance(colorA), RelativeLuminance(colorB));
   }
+
+  KRYS_NODISCARD double RelativeLuminance(const Colour &color) noexcept;
+
+  KRYS_NODISCARD double ContrastRatio(const Colour &colorA, const Colour &colorB) noexcept;
 }

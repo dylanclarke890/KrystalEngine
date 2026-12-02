@@ -6504,7 +6504,7 @@ namespace krys::web
     // If there is only one layer and no image, check whether the background color is opaque.
     if (Style().BackgroundLayers().UsedLength() == 1 && !topLayer.HasImage())
     {
-      Color bgColor = Style().ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
+      Colour bgColor = Style().ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
       if (bgColor.IsOpaque())
       {
         return true;
@@ -6584,7 +6584,7 @@ namespace krys::web
 
     if (allMaskImagesLoaded)
     {
-      BackgroundPainter {*this, paintInfo}.PaintFillLayers(Color(), Style().MaskLayers(), paintRect,
+      BackgroundPainter {*this, paintInfo}.PaintFillLayers(Colour(), Style().MaskLayers(), paintRect,
                                                            BleedAvoidance::None, compositeOp);
       BorderPainter {*this, paintInfo}.PaintNinePieceImage(paintRect, Style(), Style().MaskBorder(),
                                                            compositeOp);
@@ -6606,7 +6606,7 @@ namespace krys::web
 
     LayoutRect paintRect = LayoutRect(paintOffset, Size());
 
-    paintInfo.Context().FillRect(RectF(SnappedRectI(paintRect)), Color::black);
+    paintInfo.Context().FillRect(RectF(SnappedRectI(paintRect)), Colour::black);
   }
 
   void RenderBox::ClipToPaddingBoxShape(GraphicsContext &context, const LayoutPoint &accumulatedOffset,

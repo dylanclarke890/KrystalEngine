@@ -20,6 +20,7 @@
 #pragma once
 
 #include "Krystal.Booey/Compositing/TextureMapperAnimation.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/CanMakeCheckedPtr.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
@@ -29,7 +30,6 @@
 #include "Krystal.Maths/Geometry/Point3.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
 #include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp"
@@ -70,10 +70,10 @@ namespace krys::boo
       WeakPtr<TextureMapperLayer> ReplicaLayer;
       WeakPtr<TextureMapperLayer> BackdropLayer;
       web::FloatRoundedRect BackdropFiltersRect;
-      web::Color SolidColor;
-      web::Color BackgroundColor;
+      Colour SolidColor;
+      Colour BackgroundColor;
       web::FilterOperations Filters;
-      web::Color DebugBorderColor;
+      Colour DebugBorderColor;
       float DebugBorderWidth {0};
       int32 RepaintCount {0};
       web::GraphicsLayerScalingFilter ContentsMinificationFilter {web::GraphicsLayerScalingFilter::Linear};
@@ -192,9 +192,9 @@ namespace krys::boo
 
     void SetOpacity(float opacity) noexcept;
 
-    void SetSolidColor(const web::Color &color) noexcept;
+    void SetSolidColor(const Colour &color) noexcept;
 
-    void SetBackgroundColor(const web::Color &color) noexcept;
+    void SetBackgroundColor(const Colour &color) noexcept;
 
     void SetContentsTileSize(const SizeF &size) noexcept;
 
@@ -216,7 +216,7 @@ namespace krys::boo
       _state.ShowDebugBorders = showDebugBorder;
     }
 
-    void SetDebugBorderColor(web::Color debugBorderColor) noexcept
+    void SetDebugBorderColor(Colour debugBorderColor) noexcept
     {
       _state.DebugBorderColor = krys::move(debugBorderColor);
     }

@@ -31,7 +31,7 @@ namespace krys::web::css
 {
   bool ContrastColor::operator==(const ContrastColor &) const noexcept = default;
 
-  web::Color CreateColor(const ContrastColor &unresolved, PlatformColorResolutionState &state) noexcept
+  Colour CreateColor(const ContrastColor &unresolved, PlatformColorResolutionState &state) noexcept
   {
     PlatformColorResolutionStateNester nester {state};
     return Resolve(ContrastColorResolver {CreateColor(unresolved.Color, state)});

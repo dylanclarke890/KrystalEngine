@@ -39,8 +39,8 @@ namespace krys::web::tests
       auto gradient =
         Gradient::Create(Gradient::LinearData {{0, 0}, {10, 0}},
                          {ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Unpremultiplied});
-      gradient->AddColorStop({0, Color::red});
-      gradient->AddColorStop({1, Color::blue});
+      gradient->AddColorStop({0, Colour::red});
+      gradient->AddColorStop({1, Colour::blue});
       return gradient;
     }
 
@@ -60,11 +60,11 @@ namespace krys::web::tests
     RecorderImpl recorder({100, 100});
     recorder.Save();
     recorder.Translate(10, 20);
-    recorder.SetFillColor(Color::red);
+    recorder.SetFillColor(Colour::red);
     recorder.FillRect({0, 0, 10, 10});
-    recorder.FillRect({0, 0, 10, 10}, Color::blue);
-    recorder.SetDropShadow({.Offset = {2, 3}, .Radius = 4, .Color = Color::black});
-    recorder.FillRoundedRect(FloatRoundedRect({0, 0, 20, 20}, {5, 5}, {5, 5}, {5, 5}, {5, 5}), Color::green);
+    recorder.FillRect({0, 0, 10, 10}, Colour::blue);
+    recorder.SetDropShadow({.Offset = {2, 3}, .Radius = 4, .Color = Colour::black});
+    recorder.FillRoundedRect(FloatRoundedRect({0, 0, 20, 20}, {5, 5}, {5, 5}, {5, 5}, {5, 5}), Colour::green);
     recorder.Restore();
 
     CHECK(AsText(recorder) == u8R"(
@@ -105,7 +105,7 @@ namespace krys::web::tests
     recorder.ClipPath(Triangle(), WindRule::NonZero);
     recorder.ConcatCTM(AffineTransform(2, 0, 0, 2, 5, 5));
     // The stroke is already black, so only its thickness changes.
-    recorder.SetStrokeColor(Color::black);
+    recorder.SetStrokeColor(Colour::black);
     recorder.SetStrokeThickness(2);
     recorder.StrokePath(Triangle());
     auto gradient = RedToBlue();
@@ -234,8 +234,8 @@ namespace krys::web::tests
 
     SECTION("Changes made before drawing are recorded once, as they end up")
     {
-      context.SetFillColor(Color::red);
-      context.SetFillColor(Color::blue);
+      context.SetFillColor(Colour::red);
+      context.SetFillColor(Colour::blue);
       context.SetStrokeThickness(3);
       context.FillRect({0, 0, 10, 10});
       CHECK(ItemNames(recorder)
@@ -244,10 +244,10 @@ namespace krys::web::tests
 
     SECTION("Changes back to what was last drawn with aren't recorded")
     {
-      context.SetFillColor(Color::red);
+      context.SetFillColor(Colour::red);
       context.FillRect({0, 0, 10, 10});
-      context.SetFillColor(Color::blue);
-      context.SetFillColor(Color::red);
+      context.SetFillColor(Colour::blue);
+      context.SetFillColor(Colour::red);
       context.FillRect({0, 0, 10, 10});
       CHECK(ItemNames(recorder)
             == List<std::string_view> {"set-inline-fill-color", "fill-rect", "fill-rect"});
@@ -265,11 +265,11 @@ namespace krys::web::tests
 
     SECTION("A transparency layer starts from what was last drawn with")
     {
-      context.SetFillColor(Color::red);
+      context.SetFillColor(Colour::red);
       context.FillRect({0, 0, 10, 10});
       context.BeginTransparencyLayer(0.5f);
-      context.SetFillColor(Color::blue);
-      context.SetFillColor(Color::red);
+      context.SetFillColor(Colour::blue);
+      context.SetFillColor(Colour::red);
       context.FillRect({0, 0, 10, 10});
       context.EndTransparencyLayer();
       CHECK(ItemNames(recorder)
@@ -280,10 +280,10 @@ namespace krys::web::tests
     SECTION("A restore brings the state back")
     {
       context.Save();
-      context.SetFillColor(Color::red);
+      context.SetFillColor(Colour::red);
       context.FillRect({0, 0, 10, 10});
       context.Restore();
-      CHECK(context.FillColor() == Color::black);
+      CHECK(context.FillColor() == Colour::black);
     }
   }
 
@@ -317,11 +317,11 @@ namespace krys::web::tests
   TEST_CASE("RecorderImpl: replays display lists", "[Graphics][DisplayList]")
   {
     RecorderImpl source({100, 100});
-    source.SetFillColor(Color::red);
+    source.SetFillColor(Colour::red);
     source.FillRect({0, 0, 10, 10});
     source.Translate(5, 5);
-    source.FillRoundedRect(FloatRoundedRect({0, 0, 20, 20}, {5, 5}, {5, 5}, {5, 5}, {5, 5}), Color::green);
-    source.FillRectWithRoundedHole({0, 0, 30, 30}, FloatRoundedRect(RectF {5, 5, 20, 20}), Color::blue);
+    source.FillRoundedRect(FloatRoundedRect({0, 0, 20, 20}, {5, 5}, {5, 5}, {5, 5}, {5, 5}), Colour::green);
+    source.FillRectWithRoundedHole({0, 0, 30, 30}, FloatRoundedRect(RectF {5, 5, 20, 20}), Colour::blue);
     auto displayList = source.TakeDisplayList();
 
     SECTION("Drawing a display list into a recorder records it as one item")
@@ -344,7 +344,7 @@ namespace krys::web::tests
   TEST_CASE("RecorderImpl: keeps placeholders for drawing at playback", "[Graphics][DisplayList]")
   {
     RecorderImpl source({100, 100});
-    source.DrawPlaceholder([](GraphicsContext &context) { context.FillRect({0, 0, 1, 1}, Color::red); });
+    source.DrawPlaceholder([](GraphicsContext &context) { context.FillRect({0, 0, 1, 1}, Colour::red); });
     auto displayList = source.TakeDisplayList();
 
     // Each playback draws what the placeholder draws.

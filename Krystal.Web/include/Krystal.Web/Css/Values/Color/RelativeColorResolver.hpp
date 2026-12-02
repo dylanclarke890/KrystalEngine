@@ -25,13 +25,13 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Web/Css/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Values/Color/Convert/ToColor.hpp"
 #include "Krystal.Web/Css/Values/Color/Convert/ToTypedColor.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSymbolReplacement.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 
 namespace krys::web::css
@@ -41,7 +41,7 @@ namespace krys::web::css
   {
     using Descriptor = D;
 
-    web::Color Origin;
+    Colour Origin;
     CSSColorParseTypeWithCalcAndSymbols<Descriptor> Components;
   };
 
@@ -75,11 +75,11 @@ namespace krys::web::css
   }
 
   template <typename Descriptor>
-  KRYS_NODISCARD web::Color Resolve(const RelativeColorResolver<Descriptor> &relative,
-                                    const ToLengthConversionData &conversionData) noexcept
+  KRYS_NODISCARD Colour Resolve(const RelativeColorResolver<Descriptor> &relative,
+                                const ToLengthConversionData &conversionData) noexcept
   {
     auto originColor = relative.Origin;
-    auto originColorAsColorType = originColor.template ToColorTypeLossy<GetColorType<Descriptor>>();
+    auto originColorAsColorType = originColor.template ToColourTypeLossy<GetColorType<Descriptor>>();
     const auto symbolTable = detail_relative_color::CreateSymbolTable<Descriptor>(originColorAsColorType);
 
     // Replace any symbol value (e.g. ValueId::R) to their corresponding channel value.
@@ -103,13 +103,13 @@ namespace krys::web::css
   // This resolve function should only be called if the components have been checked and don't require
   // conversion data to be resolved.
   template <typename Descriptor>
-  KRYS_NODISCARD web::Color
+  KRYS_NODISCARD Colour
     ResolveNoConversionDataRequired(const RelativeColorResolver<Descriptor> &relative) noexcept
   {
     krys_debug_assert(!ComponentsRequireConversionData<Descriptor>(relative.Components));
 
     auto originColor = relative.Origin;
-    auto originColorAsColorType = originColor.template ToColorTypeLossy<GetColorType<Descriptor>>();
+    auto originColorAsColorType = originColor.template ToColourTypeLossy<GetColorType<Descriptor>>();
     const auto symbolTable = detail_relative_color::CreateSymbolTable<Descriptor>(originColorAsColorType);
 
     // Replace any symbol value (e.g. ValueId::R) to their corresponding channel value.

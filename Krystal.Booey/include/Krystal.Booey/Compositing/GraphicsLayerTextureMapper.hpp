@@ -84,8 +84,8 @@ namespace krys::boo
 
     uint32 _changeMask {NoChanges};
     bool _needsDisplay {false};
-    web::Color _solidColor;
-    web::Color _debugBorderColor;
+    Colour _solidColor;
+    Colour _debugBorderColor;
     float _debugBorderWidth {0};
     TextureMapperPlatformLayer *_contentsLayer {nullptr};
     // Keeps the platform layer it shows alive.
@@ -148,7 +148,7 @@ namespace krys::boo
 
     void SetBackfaceVisibility(bool value) noexcept override;
 
-    void SetBackgroundColor(const web::Color &value) noexcept override;
+    void SetBackgroundColor(const Colour &value) noexcept override;
 
     void SetOpacity(float value) noexcept override;
 
@@ -173,7 +173,7 @@ namespace krys::boo
 
     void SetContentsToImage(web::Image *image) noexcept override;
 
-    void SetContentsToSolidColor(const web::Color &color) noexcept override;
+    void SetContentsToSolidColor(const Colour &color) noexcept override;
 
     void SetContentsToPlatformLayer(TextureMapperPlatformLayer *platformLayer,
                                     ContentsLayerPurpose purpose) noexcept;
@@ -200,7 +200,7 @@ namespace krys::boo
 
     void SetShowDebugBorder(bool show) noexcept override;
 
-    void SetDebugBorder(const web::Color &color, float width) noexcept override;
+    void SetDebugBorder(const Colour &color, float width) noexcept override;
 
     void SetShowRepaintCounter(bool show) noexcept override;
 
@@ -215,7 +215,7 @@ namespace krys::boo
       return *_layer;
     }
 
-    KRYS_NODISCARD web::Color DebugBorderColor() const noexcept
+    KRYS_NODISCARD Colour DebugBorderColor() const noexcept
     {
       return _debugBorderColor;
     }

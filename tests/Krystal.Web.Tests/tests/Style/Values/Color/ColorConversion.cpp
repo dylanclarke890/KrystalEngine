@@ -13,7 +13,7 @@ namespace krys::web::style::tests
   {
     SECTION("Colours")
     {
-      CHECK(Convert<Color>(PropertyId::Color, u8"red") == Color {web::Color::red});
+      CHECK(Convert<Color>(PropertyId::Color, u8"red") == Color {Colour::red});
       CHECK(Convert<Color>(PropertyId::Color, u8"#00ff00") == Color {SRGBA<uint8> {0, 255, 0}});
       CHECK(Convert<Color>(PropertyId::Color, u8"currentcolor").IsCurrentColor());
       CHECK_FALSE(IsInvalid());
@@ -21,21 +21,20 @@ namespace krys::web::style::tests
 
     SECTION("Keywords")
     {
-      CHECK(Convert<Color>(PropertyId::BackgroundColor, u8"transparent")
-            == Color {web::Color::transparentBlack});
+      CHECK(Convert<Color>(PropertyId::BackgroundColor, u8"transparent") == Color {Colour::transparentBlack});
     }
 
     SECTION("A non-colour value is invalid at computed-value time")
     {
-      CHECK(ConvertCSSValueToStyle<Color>(*State, *css::PrimitiveValue::Create(3)) == Color {web::Color {}});
+      CHECK(ConvertCSSValueToStyle<Color>(*State, *css::PrimitiveValue::Create(3)) == Color {Colour {}});
       CHECK(IsInvalid());
     }
 
     SECTION("Creation resolves currentcolor")
     {
-      Style.SetColor(web::Color::blue);
+      Style.SetColor(Colour::blue);
       CHECK(Created(Color {CurrentColor {}}) == "rgb(0, 0, 255)");
-      CHECK(Created(Color {web::Color::red}) == "rgb(255, 0, 0)");
+      CHECK(Created(Color {Colour::red}) == "rgb(255, 0, 0)");
     }
   }
 

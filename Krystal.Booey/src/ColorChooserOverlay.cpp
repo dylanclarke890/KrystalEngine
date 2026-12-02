@@ -23,14 +23,14 @@ namespace krys::boo
       0xC080FF, 0xFF80C0, 0xFFC0C0, 0xFFE0C0, 0xFFFFC0, 0xC0FFC0, 0xC0FFFF, 0xC0C0FF, 0xE0C0FF, 0xFFC0E0,
     };
 
-    KRYS_NODISCARD web::Color ColorFromHex(uint32 hex) noexcept
+    KRYS_NODISCARD Colour ColorFromHex(uint32 hex) noexcept
     {
       return SRGBA<uint8> {static_cast<uint8>(hex >> 16), static_cast<uint8>((hex >> 8) & 0xFF),
                            static_cast<uint8>(hex & 0xFF)};
     }
 
     /// @brief Whether @p a and @p b are the same colour, as colour inputs see them.
-    KRYS_NODISCARD bool SameColor(const web::Color &a, const web::Color &b) noexcept
+    KRYS_NODISCARD bool SameColor(const Colour &a, const Colour &b) noexcept
     {
       return web::SerialisationForHTML(a) == web::SerialisationForHTML(b);
     }
@@ -43,7 +43,7 @@ namespace krys::boo
   }
 
   ColorChooserOverlay::ColorChooserOverlay(View &owner, web::ColorChooserClient &client,
-                                           web::Color initialColor) noexcept
+                                           Colour initialColor) noexcept
       : _owner(&owner), _client(&client), _selectedColor(krys::move(initialColor))
   {
     Show();
@@ -51,13 +51,13 @@ namespace krys::boo
 
   ColorChooserOverlay::~ColorChooserOverlay() noexcept = default;
 
-  void ColorChooserOverlay::ReattachColorChooser(const web::Color &color) noexcept
+  void ColorChooserOverlay::ReattachColorChooser(const Colour &color) noexcept
   {
     _selectedColor = color;
     Show();
   }
 
-  void ColorChooserOverlay::SetSelectedColor(const web::Color &color) noexcept
+  void ColorChooserOverlay::SetSelectedColor(const Colour &color) noexcept
   {
     _selectedColor = color;
     if (_visible)

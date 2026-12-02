@@ -34,9 +34,13 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
+namespace krys
+{
+  class Colour;
+}
+
 namespace krys::web
 {
-  class Color;
   class FloatRoundedRect;
   class GraphicsContext;
   class Path;
@@ -175,11 +179,11 @@ namespace krys::web
 
     void ClipOutInnerShape(GraphicsContext &, float deviceScaleFactor) const noexcept;
 
-    void FillOuterShape(GraphicsContext &, const Color &, float deviceScaleFactor) const noexcept;
+    void FillOuterShape(GraphicsContext &, const Colour &, float deviceScaleFactor) const noexcept;
 
-    void FillInnerShape(GraphicsContext &, const Color &, float deviceScaleFactor) const noexcept;
+    void FillInnerShape(GraphicsContext &, const Colour &, float deviceScaleFactor) const noexcept;
 
-    void FillRectWithInnerHoleShape(GraphicsContext &, const LayoutRect &outerRect, const Color &,
+    void FillRectWithInnerHoleShape(GraphicsContext &, const LayoutRect &outerRect, const Colour &,
                                     float deviceScaleFactor) const noexcept;
 
   private:

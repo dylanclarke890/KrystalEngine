@@ -32,9 +32,9 @@ namespace krys::boo
       }
     }
 
-    KRYS_NODISCARD utf8_string ToCSS(const web::Color &color) noexcept
+    KRYS_NODISCARD utf8_string ToCSS(const Colour &color) noexcept
     {
-      auto components = color.ToResolvedColorComponentsInColorSpace(ColourSpace::SRGB).Components;
+      auto components = color.ToResolvedColourComponentsInColourSpace(ColourSpace::SRGB).Components;
       auto channel = [](float value)
       {
         return static_cast<int32>(std::lround(std::clamp(value, 0.f, 1.f) * 255.f));

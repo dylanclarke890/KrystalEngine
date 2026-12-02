@@ -46,8 +46,8 @@ namespace krys::web::css
     KRYS_NODISCARD bool operator==(const LightDarkColor &) const noexcept;
   };
 
-  KRYS_NODISCARD web::Color CreateColor(const LightDarkColor &unresolved,
-                                        PlatformColorResolutionState &state) noexcept;
+  KRYS_NODISCARD Colour CreateColor(const LightDarkColor &unresolved,
+                                    PlatformColorResolutionState &state) noexcept;
 
   KRYS_NODISCARD bool ContainsCurrentColor(const LightDarkColor &unresolved) noexcept;
 

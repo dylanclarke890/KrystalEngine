@@ -141,7 +141,7 @@ namespace krys::boo
     _renderer->SetTransform(_baseTransform * matrix.ToAffineTransform());
   }
 
-  void TextureMapper::DrawBorder(const web::Color &color, float width, const RectF &targetRect,
+  void TextureMapper::DrawBorder(const Colour &color, float width, const RectF &targetRect,
                                  const TransformationMatrix &modelViewMatrix) noexcept
   {
     if (ClipBounds().IsEmpty())
@@ -164,7 +164,7 @@ namespace krys::boo
     constexpr Array<uint8, 10> DigitSegments {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
   }
 
-  void TextureMapper::DrawNumber(int32 number, const web::Color &color, const PointF &targetPoint,
+  void TextureMapper::DrawNumber(int32 number, const Colour &color, const PointF &targetPoint,
                                  const TransformationMatrix &modelViewMatrix) noexcept
   {
     if (ClipBounds().IsEmpty())
@@ -188,7 +188,7 @@ namespace krys::boo
 
     _renderer->Save();
     SetTransform(modelViewMatrix);
-    auto boxColor = color.IsVisible() ? color : web::Color(web::Color::black);
+    auto boxColor = color.IsVisible() ? color : Colour(Colour::black);
     _renderer->FillRect({targetPoint.X(), targetPoint.Y(), width, height}, gfx::Paint2D(ToColour(boxColor)));
 
     gfx::Paint2D white(SRGBA<uint8> {255, 255, 255, 255});
@@ -279,7 +279,7 @@ namespace krys::boo
   }
 
   void TextureMapper::DrawSolidColor(const RectF &rect, const TransformationMatrix &matrix,
-                                     const web::Color &color, bool) noexcept
+                                     const Colour &color, bool) noexcept
   {
     if (ClipBounds().IsEmpty())
     {

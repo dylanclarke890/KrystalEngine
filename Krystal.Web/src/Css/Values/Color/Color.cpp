@@ -314,10 +314,10 @@ namespace krys::web::css
     return null;
   }
 
-  web::Color Color::GetAbsoluteColor() const noexcept
+  Colour Color::GetAbsoluteColor() const noexcept
   {
-    return SwitchOn([](const ResolvedColor &resolved) -> web::Color { return resolved.Value; },
-                    [](const KeywordColor &keyword) -> web::Color
+    return SwitchOn([](const ResolvedColor &resolved) -> Colour { return resolved.Value; },
+                    [](const KeywordColor &keyword) -> Colour
                     {
                       if (IsAbsoluteColorKeyword(keyword.Value))
                       {
@@ -325,8 +325,8 @@ namespace krys::web::css
                       }
                       return {};
                     },
-                    [](const HexColor &hex) -> web::Color { return web::Color {hex.Value}; },
-                    [](const auto &) -> web::Color { return {}; });
+                    [](const HexColor &hex) -> Colour { return Colour {hex.Value}; },
+                    [](const auto &) -> Colour { return {}; });
   }
 
   Color::ColorKind Color::Copy(const ColorKind &other) noexcept
@@ -342,7 +342,7 @@ namespace krys::web::css
     return {CreateUnique<decay_t<T>>(krys::move(color))};
   }
 
-  web::Color CreateColor(const Color &value, PlatformColorResolutionState &state) noexcept
+  Colour CreateColor(const Color &value, PlatformColorResolutionState &state) noexcept
   {
     return krys::SwitchOn(value, [&](const auto &color) { return css::CreateColor(color, state); });
   }

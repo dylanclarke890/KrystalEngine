@@ -243,7 +243,7 @@ namespace krys::web
     }
 
     // Image Metadata
-    KRYS_NODISCARD Maybe<Color> SinglePixelSolidColor() const noexcept final
+    KRYS_NODISCARD Maybe<Colour> SinglePixelSolidColor() const noexcept final
     {
       return _source->SinglePixelSolidColor();
     }

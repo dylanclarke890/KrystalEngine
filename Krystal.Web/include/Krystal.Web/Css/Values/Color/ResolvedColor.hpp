@@ -25,9 +25,9 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 
 namespace krys::web::css
 {
@@ -35,13 +35,13 @@ namespace krys::web::css
 
   struct ResolvedColor
   {
-    web::Color Value;
+    Colour Value;
 
     KRYS_NODISCARD bool operator==(const ResolvedColor &) const noexcept = default;
   };
 
-  KRYS_NODISCARD inline web::Color CreateColor(const ResolvedColor &unresolved,
-                                               PlatformColorResolutionState &) noexcept
+  KRYS_NODISCARD inline Colour CreateColor(const ResolvedColor &unresolved,
+                                           PlatformColorResolutionState &) noexcept
   {
     return unresolved.Value;
   }

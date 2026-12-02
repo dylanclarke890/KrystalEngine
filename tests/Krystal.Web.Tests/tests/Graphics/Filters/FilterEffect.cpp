@@ -128,7 +128,7 @@ namespace krys::web::tests
     SECTION("An effect without inputs takes its image rect from its subregion")
     {
       auto filter = FilterOf({});
-      auto flood = FEFlood::Create(Color(SRGBA<uint8> {0, 0, 0}), 1);
+      auto flood = FEFlood::Create(Colour(SRGBA<uint8> {0, 0, 0}), 1);
       auto result = flood->Apply(*filter, {}, results);
       REQUIRE(result);
       CHECK(result->ImageRect() == FilterRegion);
@@ -175,11 +175,11 @@ namespace krys::web::tests
 
     SECTION("Equal lighting effects have equal lights")
     {
-      auto a = FEDiffuseLighting::Create(Color(SRGBA<uint8> {255, 255, 255}), 1, 1, 0, 0,
+      auto a = FEDiffuseLighting::Create(Colour(SRGBA<uint8> {255, 255, 255}), 1, 1, 0, 0,
                                          DistantLightSource::Create(10, 20));
-      auto b = FEDiffuseLighting::Create(Color(SRGBA<uint8> {255, 255, 255}), 1, 1, 0, 0,
+      auto b = FEDiffuseLighting::Create(Colour(SRGBA<uint8> {255, 255, 255}), 1, 1, 0, 0,
                                          DistantLightSource::Create(10, 20));
-      auto c = FEDiffuseLighting::Create(Color(SRGBA<uint8> {255, 255, 255}), 1, 1, 0, 0,
+      auto c = FEDiffuseLighting::Create(Colour(SRGBA<uint8> {255, 255, 255}), 1, 1, 0, 0,
                                          DistantLightSource::Create(10, 30));
       CHECK(*a == *b);
       CHECK_FALSE(*a == *c);

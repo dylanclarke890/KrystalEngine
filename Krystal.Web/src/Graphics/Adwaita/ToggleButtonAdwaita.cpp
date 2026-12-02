@@ -26,8 +26,8 @@
  */
 
 #include "Krystal.Web/Graphics/Adwaita/ToggleButtonAdwaita.hpp"
+#include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
-#include "Krystal.Web/Graphics/Color/ColorLuminance.hpp"
 #include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
@@ -99,10 +99,10 @@ namespace krys::web
       toggleBorderHoverColor = ToggleBorderHoveredColorLight;
     }
 
-    Color accentColor = AccentColor(style);
-    Color foregroundColor =
-      RelativeLuminance(accentColor) > 0.5 ? Color(SRGBA<uint8> {0, 0, 0, 204}) : Color::white;
-    Color accentHoverColor = BlendSourceOver(accentColor, foregroundColor.ColorWithAlphaMultipliedBy(0.1f));
+    Colour accentColor = AccentColor(style);
+    Colour foregroundColor =
+      RelativeLuminance(accentColor) > 0.5 ? Colour(SRGBA<uint8> {0, 0, 0, 204}) : Colour::white;
+    Colour accentHoverColor = BlendSourceOver(accentColor, foregroundColor.ColourWithAlphaMultipliedBy(0.1f));
 
     if (!style.States.contains(ControlStyle::State::Enabled))
     {
@@ -204,10 +204,10 @@ namespace krys::web
       toggleBorderHoverColor = ToggleBorderHoveredColorLight;
     }
 
-    Color accentColor = AccentColor(style);
-    Color foregroundColor =
-      RelativeLuminance(accentColor) > 0.5 ? Color(SRGBA<uint8> {0, 0, 0, 204}) : Color::white;
-    Color accentHoverColor = BlendSourceOver(accentColor, foregroundColor.ColorWithAlphaMultipliedBy(0.1f));
+    Colour accentColor = AccentColor(style);
+    Colour foregroundColor =
+      RelativeLuminance(accentColor) > 0.5 ? Colour(SRGBA<uint8> {0, 0, 0, 204}) : Colour::white;
+    Colour accentHoverColor = BlendSourceOver(accentColor, foregroundColor.ColourWithAlphaMultipliedBy(0.1f));
 
     if (!style.States.contains(ControlStyle::State::Enabled))
     {

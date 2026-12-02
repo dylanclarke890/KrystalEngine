@@ -373,7 +373,7 @@ namespace krys::web
     }
   }
 
-  void BorderShape::FillOuterShape(GraphicsContext &context, const Color &color,
+  void BorderShape::FillOuterShape(GraphicsContext &context, const Colour &color,
                                    float deviceScaleFactor) const noexcept
   {
     auto pixelSnappedRect = _borderRect.PixelSnappedRoundedRectForPainting(deviceScaleFactor);
@@ -387,7 +387,7 @@ namespace krys::web
     }
   }
 
-  void BorderShape::FillInnerShape(GraphicsContext &context, const Color &color,
+  void BorderShape::FillInnerShape(GraphicsContext &context, const Colour &color,
                                    float deviceScaleFactor) const noexcept
   {
     auto pixelSnappedRect = _innerEdgeRect.PixelSnappedRoundedRectForPainting(deviceScaleFactor);
@@ -403,7 +403,7 @@ namespace krys::web
   }
 
   void BorderShape::FillRectWithInnerHoleShape(GraphicsContext &context, const LayoutRect &outerRect,
-                                               const Color &color, float deviceScaleFactor) const noexcept
+                                               const Colour &color, float deviceScaleFactor) const noexcept
   {
     auto pixelSnappedOuterRect = SnapRectToDevicePixels(outerRect, deviceScaleFactor);
     auto innerSnappedRoundedRect = _innerEdgeRect.PixelSnappedRoundedRectForPainting(deviceScaleFactor);

@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Css/Properties/StyleProperties.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 
 namespace krys::web::css::tests
 {
@@ -171,8 +171,8 @@ namespace krys::web::css::tests
       CHECK(properties->PropertyAsValueId(PropertyId::Display) == ValueId::Block);
       CHECK(properties->PropertyAsValueId(PropertyId::BackgroundImage) == ValueId::None);
       CHECK_FALSE(properties->PropertyAsValueId(PropertyId::Width));
-      CHECK(properties->PropertyAsColor(PropertyId::Color) == web::Color(web::Color::red));
-      CHECK(properties->PropertyAsColor(PropertyId::BackgroundColor) == web::Color(web::Color::blue));
+      CHECK(properties->PropertyAsColor(PropertyId::Color) == Colour(Colour::red));
+      CHECK(properties->PropertyAsColor(PropertyId::BackgroundColor) == Colour(Colour::blue));
       CHECK_FALSE(properties->PropertyAsColor(PropertyId::Width));
 
       auto block = PrimitiveValue::Create(ValueId::Block);

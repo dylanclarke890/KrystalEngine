@@ -21,7 +21,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Color/Color.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Properties/SVGAnimatedPropertyImpl.hpp"
 
@@ -39,7 +39,7 @@ namespace krys::web
   public:
     explicit SVGStopElement(Document &document) noexcept;
 
-    KRYS_NODISCARD Color StopColorIncludingOpacity() const noexcept;
+    KRYS_NODISCARD Colour StopColorIncludingOpacity() const noexcept;
 
     KRYS_NODISCARD float Offset() const noexcept
     {

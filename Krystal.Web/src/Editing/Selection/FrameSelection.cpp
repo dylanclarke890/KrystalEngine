@@ -2382,7 +2382,7 @@ namespace krys::web
     }
   }
 
-  Color CaretBase::ComputeCaretColor(const RenderStyle &elementStyle, const Node *node) noexcept
+  Colour CaretBase::ComputeCaretColor(const RenderStyle &elementStyle, const Node *node) noexcept
   {
     auto *parentElement = node ? node->ParentElement() : nullptr;
     const RenderStyle *parentStyle =
@@ -2424,7 +2424,7 @@ namespace krys::web
       return;
     }
 
-    Color caretColor = Color::black;
+    Colour caretColor = Colour::black;
     auto *element = DynamicDowncast<Element>(node);
     if (!element)
     {

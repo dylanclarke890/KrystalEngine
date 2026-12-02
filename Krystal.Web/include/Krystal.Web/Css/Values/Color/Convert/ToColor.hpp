@@ -25,11 +25,11 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Colour/ColourConversion.hpp"
 #include "Krystal.Colour/ColourTypes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Color/ColorDescriptors.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 
 namespace krys::web::css
 {
@@ -60,7 +60,7 @@ namespace krys::web::css
   template <typename Descriptor>
   struct ColorConverter<Descriptor, ColorFunctionForm::Absolute>
   {
-    KRYS_NODISCARD static web::Color Convert(GetColorType<Descriptor> color, uint32 nestingLevel) noexcept
+    KRYS_NODISCARD static Colour Convert(GetColorType<Descriptor> color, uint32 nestingLevel) noexcept
     {
       if constexpr (Descriptor::AllowConversionTo8BitSRGB)
       {
@@ -104,29 +104,28 @@ namespace krys::web::css
   template <typename Descriptor>
   struct ColorConverter<Descriptor, ColorFunctionForm::Relative>
   {
-    KRYS_NODISCARD static web::Color Convert(GetColorType<Descriptor> color) noexcept
+    KRYS_NODISCARD static Colour Convert(GetColorType<Descriptor> color) noexcept
     {
       return {color, Descriptor::FlagsForRelative};
     }
   };
 
   template <typename Descriptor, ColorFunctionForm Form>
-  KRYS_NODISCARD web::Color ConvertToColor(GetColorType<Descriptor> color, uint32 nestingLevel) noexcept
+  KRYS_NODISCARD Colour ConvertToColor(GetColorType<Descriptor> color, uint32 nestingLevel) noexcept
   {
     static_assert(Form == ColorFunctionForm::Absolute);
     return ColorConverter<Descriptor, Form>::Convert(color, nestingLevel);
   }
 
   template <typename Descriptor, ColorFunctionForm Form>
-  KRYS_NODISCARD web::Color ConvertToColor(GetColorType<Descriptor> color) noexcept
+  KRYS_NODISCARD Colour ConvertToColor(GetColorType<Descriptor> color) noexcept
   {
     static_assert(Form == ColorFunctionForm::Relative);
     return ColorConverter<Descriptor, Form>::Convert(color);
   }
 
   template <typename Descriptor, ColorFunctionForm Form>
-  KRYS_NODISCARD web::Color ConvertToColor(Maybe<GetColorType<Descriptor>> color,
-                                           uint32 nestingLevel) noexcept
+  KRYS_NODISCARD Colour ConvertToColor(Maybe<GetColorType<Descriptor>> color, uint32 nestingLevel) noexcept
   {
     static_assert(Form == ColorFunctionForm::Absolute);
 
@@ -138,7 +137,7 @@ namespace krys::web::css
   }
 
   template <typename Descriptor, ColorFunctionForm Form>
-  KRYS_NODISCARD web::Color ConvertToColor(Maybe<GetColorType<Descriptor>> color) noexcept
+  KRYS_NODISCARD Colour ConvertToColor(Maybe<GetColorType<Descriptor>> color) noexcept
   {
     static_assert(Form == ColorFunctionForm::Relative);
 

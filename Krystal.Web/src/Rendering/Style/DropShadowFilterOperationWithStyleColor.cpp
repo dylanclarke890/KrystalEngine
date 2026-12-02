@@ -63,7 +63,7 @@ namespace krys::web::style
     {
       return DropShadowFilterOperationWithStyleColor::Create(
         web::Blend(_location, PointI(), context), web::Blend(_stdDeviation, 0, context),
-        web::Blend(toColor, web::Color::transparentBlack, context));
+        web::Blend(toColor, Colour::transparentBlack, context));
     }
 
     const auto *fromOperation = Downcast<DropShadowFilterOperationWithStyleColor>(from);
@@ -71,7 +71,7 @@ namespace krys::web::style
     int fromStdDeviation = fromOperation ? fromOperation->StdDeviation() : 0;
 
     auto fromColor = fromOperation ? fromOperation->StyleColor().ResolveColor(context.FromCurrentColor)
-                                   : web::Color::transparentBlack;
+                                   : Colour::transparentBlack;
 
     return DropShadowFilterOperationWithStyleColor::Create(
       web::Blend(fromLocation, _location, context),

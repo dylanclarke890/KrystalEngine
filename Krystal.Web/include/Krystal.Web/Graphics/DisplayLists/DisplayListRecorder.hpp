@@ -136,7 +136,7 @@ namespace krys::web::display_list
     KRYS_NODISCARD RectF InitialClip() const noexcept;
 
   private:
-    void FillRoundedRectImpl(const FloatRoundedRect &, const Color &) noexcept final
+    void FillRoundedRectImpl(const FloatRoundedRect &, const Colour &) noexcept final
     {
       krys_debug_assert(false);
     }

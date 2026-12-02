@@ -495,7 +495,6 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_HEADERS
 
 set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Animation/TimingFunction.cpp
-  tests/Graphics/Color/Color.cpp
   tests/Graphics/Color/ColorBlending.cpp
   tests/Graphics/Color/ColorInterpolation.cpp
   tests/Graphics/Color/ColorSerialisation.cpp

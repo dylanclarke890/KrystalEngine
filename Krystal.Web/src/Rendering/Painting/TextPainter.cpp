@@ -148,12 +148,12 @@ namespace krys::web
       return;
     }
 
-    Color fillColor = _context.FillColor();
+    Colour fillColor = _context.FillColor();
     bool opaque = fillColor.IsOpaque();
     bool lastShadowIterationShouldDrawText = !stroked && opaque;
     if (!opaque)
     {
-      _context.SetFillColor(Color::black);
+      _context.SetFillColor(Colour::black);
     }
     for (const auto &shadow : *shadows)
     {

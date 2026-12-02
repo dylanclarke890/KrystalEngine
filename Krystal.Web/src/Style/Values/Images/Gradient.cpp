@@ -102,14 +102,14 @@ namespace krys::web::style
 
   // MARK: - Platform Gradient Resolution
 
-  KRYS_NODISCARD static web::Color ResolveColorStopColor(const Color &styleColor,
-                                                         const RenderStyle &style) noexcept
+  KRYS_NODISCARD static Colour ResolveColorStopColor(const Color &styleColor,
+                                                     const RenderStyle &style) noexcept
   {
     return style.ColorResolvingCurrentColor(styleColor);
   }
 
-  KRYS_NODISCARD static web::Color ResolveColorStopColor(const Markable<Color> &styleColor,
-                                                         const RenderStyle &style) noexcept
+  KRYS_NODISCARD static Colour ResolveColorStopColor(const Markable<Color> &styleColor,
+                                                     const RenderStyle &style) noexcept
   {
     if (!styleColor)
     {
@@ -168,7 +168,7 @@ namespace krys::web::style
 
   struct ResolvedGradientStop
   {
-    web::Color Color;
+    Colour Color;
     Maybe<float> Offset;
 
     KRYS_NODISCARD bool IsSpecified() const noexcept

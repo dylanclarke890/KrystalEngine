@@ -47,7 +47,7 @@ namespace krys::web
   namespace
   {
     LegacyRenderSVGResource *RequestPaintingResource(RenderSVGResourceMode mode, RenderElement &renderer,
-                                                     const RenderStyle &style, Color &fallbackColor) noexcept
+                                                     const RenderStyle &style, Colour &fallbackColor) noexcept
     {
       bool applyToFill = mode == RenderSVGResourceMode::ApplyToFill;
 
@@ -76,7 +76,7 @@ namespace krys::web
         return nullptr;
       }
 
-      Color color;
+      Colour color;
       if (auto paintColor = paint.TryAnyColor())
       {
         color = style.ColorResolvingCurrentColor(*paintColor);
@@ -126,14 +126,14 @@ namespace krys::web
 
   LegacyRenderSVGResource *LegacyRenderSVGResource::FillPaintingResource(RenderElement &renderer,
                                                                          const RenderStyle &style,
-                                                                         Color &fallbackColor) noexcept
+                                                                         Colour &fallbackColor) noexcept
   {
     return RequestPaintingResource(RenderSVGResourceMode::ApplyToFill, renderer, style, fallbackColor);
   }
 
   LegacyRenderSVGResource *LegacyRenderSVGResource::StrokePaintingResource(RenderElement &renderer,
                                                                            const RenderStyle &style,
-                                                                           Color &fallbackColor) noexcept
+                                                                           Colour &fallbackColor) noexcept
   {
     return RequestPaintingResource(RenderSVGResourceMode::ApplyToStroke, renderer, style, fallbackColor);
   }

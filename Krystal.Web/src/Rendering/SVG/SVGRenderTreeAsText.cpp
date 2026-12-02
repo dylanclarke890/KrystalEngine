@@ -269,7 +269,7 @@ namespace krys::web
 
     if (auto *shape = DynamicDowncast<LegacyRenderSVGShape>(renderer))
     {
-      Color fallbackColor;
+      Colour fallbackColor;
       if (auto *strokePaintingResource = LegacyRenderSVGResource::StrokePaintingResource(
             const_cast<LegacyRenderSVGShape &>(*shape), shape->Style(), fallbackColor))
       {

@@ -29,9 +29,13 @@
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Style/Values/Borders/Shadow.hpp"
 
+namespace krys
+{
+  class Colour;
+}
+
 namespace krys::web
 {
-  class Color;
   struct PaintInfo;
   class RenderBoxModelObject;
   class RenderStyle;
@@ -80,11 +84,11 @@ namespace krys::web
     void PaintDecorations() noexcept;
 
     template <typename TLayers>
-    void PaintFillLayers(const Color &color, const TLayers &fillLayers, const LayoutRect &paintRect,
+    void PaintFillLayers(const Colour &color, const TLayers &fillLayers, const LayoutRect &paintRect,
                          CompositeOperator op) noexcept;
 
     template <typename TLayer>
-    void PaintFillLayer(const Color &color, const FillLayerToPaint<TLayer> &fillLayer,
+    void PaintFillLayer(const Colour &color, const FillLayerToPaint<TLayer> &fillLayer,
                         const LayoutRect &paintRect, CompositeOperator op) noexcept;
 
     void PaintBoxShadow(style::ShadowStyle shadowStyle, const LayoutRect &paintRect) noexcept;

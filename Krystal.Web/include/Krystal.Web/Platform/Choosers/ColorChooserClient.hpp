@@ -33,10 +33,13 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 
+namespace krys
+{
+  class Colour;
+}
+
 namespace krys::web
 {
-  class Color;
-
   /// @brief Who a colour chooser tells about the user's choice: a colour input. It ends its chooser before it
   /// goes away.
   class ColorChooserClient
@@ -44,7 +47,7 @@ namespace krys::web
   public:
     virtual ~ColorChooserClient() noexcept = default;
 
-    virtual void DidChooseColor(const Color &color) noexcept = 0;
+    virtual void DidChooseColor(const Colour &color) noexcept = 0;
 
     virtual void DidEndChooser() noexcept = 0;
 
@@ -55,6 +58,6 @@ namespace krys::web
     /// @brief Whether the input lays out right to left, so its picker is mirrored.
     KRYS_NODISCARD virtual bool IsElementRTL() const noexcept = 0;
 
-    KRYS_NODISCARD virtual List<Color> SuggestedColors() const noexcept = 0;
+    KRYS_NODISCARD virtual List<Colour> SuggestedColors() const noexcept = 0;
   };
 }

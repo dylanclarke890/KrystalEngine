@@ -463,8 +463,8 @@ namespace krys::web
     // Draw an outline rect where the image should be.
     GraphicsContext &context = paintInfo.Context();
     context.SetStrokeStyle(StrokeStyle::SolidStroke);
-    context.SetStrokeColor(Color::lightGray);
-    context.SetFillColor(Color::transparentBlack);
+    context.SetStrokeColor(Colour::lightGray);
+    context.SetFillColor(Colour::transparentBlack);
     context.DrawRect(SnapRectToDevicePixels(LayoutRect({paintOffset.X() + leftBorder + leftPadding,
                                                         paintOffset.Y() + topBorder + topPadding},
                                                        contentSize),

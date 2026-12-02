@@ -113,10 +113,10 @@ namespace krys::web::display_list
 
     void DrawPath(const Path &) noexcept final;
 
-    void DrawFocusRing(const Path &, float outlineWidth, const Color &) noexcept final;
+    void DrawFocusRing(const Path &, float outlineWidth, const Colour &) noexcept final;
 
     void DrawFocusRing(const List<RectF> &, float outlineOffset, float outlineWidth,
-                       const Color &) noexcept final;
+                       const Colour &) noexcept final;
 
     void FillEllipse(const RectF &) noexcept final;
 
@@ -124,20 +124,20 @@ namespace krys::web::display_list
 
     void FillRect(const RectF &, RequiresClipToRect = RequiresClipToRect::Yes) noexcept final;
 
-    void FillRect(const RectF &, const Color &) noexcept final;
+    void FillRect(const RectF &, const Colour &) noexcept final;
 
     void FillRect(const RectF &, Gradient &) noexcept final;
 
     void FillRect(const RectF &, Gradient &, const AffineTransform &,
                   RequiresClipToRect = RequiresClipToRect::Yes) noexcept final;
 
-    void FillRect(const RectF &, const Color &, CompositeOperator,
+    void FillRect(const RectF &, const Colour &, CompositeOperator,
                   web::BlendMode = BlendMode::Normal) noexcept final;
 
-    void FillRoundedRect(const FloatRoundedRect &, const Color &,
+    void FillRoundedRect(const FloatRoundedRect &, const Colour &,
                          web::BlendMode = BlendMode::Normal) noexcept final;
 
-    void FillRectWithRoundedHole(const RectF &, const FloatRoundedRect &, const Color &) noexcept final;
+    void FillRectWithRoundedHole(const RectF &, const FloatRoundedRect &, const Colour &) noexcept final;
 
     void DrawGlyphs(const Font &, Span<const GlyphBufferGlyph>, Span<const GlyphBufferAdvance>,
                     const PointF &localAnchor, FontSmoothingMode) noexcept final;

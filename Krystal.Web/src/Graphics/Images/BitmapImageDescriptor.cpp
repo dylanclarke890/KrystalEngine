@@ -203,14 +203,14 @@ namespace krys::web
                          CachedFlag::RepetitionCount, &img::ImageDecoder::GetRepetitionCount);
   }
 
-  Maybe<Color> BitmapImageDescriptor::SinglePixelSolidColor() const noexcept
+  Maybe<Colour> BitmapImageDescriptor::SinglePixelSolidColor() const noexcept
   {
     if (!_source.HasSolidColor())
     {
       return null;
     }
 
-    return PrimaryNativeImageMetadata(_singlePixelSolidColor, Maybe<Color>(),
+    return PrimaryNativeImageMetadata(_singlePixelSolidColor, Maybe<Colour>(),
                                       CachedFlag::SinglePixelSolidColor, &NativeImage::SinglePixelSolidColor);
   }
 

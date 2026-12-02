@@ -25,10 +25,10 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 
 namespace krys
 {
@@ -50,7 +50,7 @@ namespace krys::web
   {
     SizeF Offset;
     float Radius;
-    web::Color Color;
+    Colour Color;
     ShadowRadiusMode RadiusMode {ShadowRadiusMode::Default};
     float Opacity {1};
 

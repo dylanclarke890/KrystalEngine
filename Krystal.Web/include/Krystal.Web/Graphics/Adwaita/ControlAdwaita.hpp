@@ -40,6 +40,6 @@ namespace krys::web
     ControlAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
 
   protected:
-    KRYS_NODISCARD static Color AccentColor(const ControlStyle &) noexcept;
+    KRYS_NODISCARD static Colour AccentColor(const ControlStyle &) noexcept;
   };
 }

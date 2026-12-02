@@ -24,18 +24,18 @@
  */
 
 #include "Krystal.Web/Graphics/Color/ColorInterpolation.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 
 namespace krys::web
 {
-  Color InterpolateColors(ColourInterpolationMethod colorInterpolationMethod, Color color1,
-                          double color1Multiplier, Color color2, double color2Multiplier) noexcept
+  Colour InterpolateColors(ColourInterpolationMethod colorInterpolationMethod, Colour color1,
+                           double color1Multiplier, Colour color2, double color2Multiplier) noexcept
   {
     return krys::SwitchOn(
       colorInterpolationMethod.ColourSpace,
-      [&]<typename MethodColourSpace>(const MethodColourSpace &colorSpace) -> Color
+      [&]<typename MethodColourSpace>(const MethodColourSpace &colorSpace) -> Colour
       {
         using ColorType = typename MethodColourSpace::ColourType;
         switch (colorInterpolationMethod.AlphaPremultiplication)
@@ -43,14 +43,14 @@ namespace krys::web
           case AlphaPremultiplication::Premultiplied:
           {
             return InterpolateColourComponents<AlphaPremultiplication::Premultiplied>(
-              colorSpace, color1.ToColorTypeLossyCarryingForwardMissing<ColorType>(), color1Multiplier,
-              color2.ToColorTypeLossyCarryingForwardMissing<ColorType>(), color2Multiplier);
+              colorSpace, color1.ToColourTypeLossyCarryingForwardMissing<ColorType>(), color1Multiplier,
+              color2.ToColourTypeLossyCarryingForwardMissing<ColorType>(), color2Multiplier);
           }
           case AlphaPremultiplication::Unpremultiplied:
           {
             return InterpolateColourComponents<AlphaPremultiplication::Unpremultiplied>(
-              colorSpace, color1.ToColorTypeLossyCarryingForwardMissing<ColorType>(), color1Multiplier,
-              color2.ToColorTypeLossyCarryingForwardMissing<ColorType>(), color2Multiplier);
+              colorSpace, color1.ToColourTypeLossyCarryingForwardMissing<ColorType>(), color1Multiplier,
+              color2.ToColourTypeLossyCarryingForwardMissing<ColorType>(), color2Multiplier);
           }
         }
 

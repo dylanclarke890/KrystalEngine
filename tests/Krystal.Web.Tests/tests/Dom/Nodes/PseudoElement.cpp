@@ -10,8 +10,8 @@ namespace krys::web::dom::tests
 
   namespace
   {
-    const Color Blue {Color::blue};
-    const Color Red {Color::red};
+    const Colour Blue {Colour::blue};
+    const Colour Red {Colour::red};
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "PseudoElement: ::before and ::after", "[DOM][PseudoElement]")

@@ -2631,8 +2631,8 @@ namespace krys::boo::tests
       auto *picker = static_cast<ColorChooserOverlay *>(view.ShownOverlay());
       REQUIRE(picker);
       CHECK(picker->Colors().size() == 42uz);
-      CHECK(picker->Colors()[0] == web::Color(SRGBA<uint8> {0x12, 0x34, 0x56}));
-      CHECK(picker->Colors()[1] == web::Color(SRGBA<uint8> {255, 0, 0}));
+      CHECK(picker->Colors()[0] == Colour(SRGBA<uint8> {0x12, 0x34, 0x56}));
+      CHECK(picker->Colors()[1] == Colour(SRGBA<uint8> {255, 0, 0}));
       CHECK(view.KeyPressed(pal::Key::Escape));
     }
   }

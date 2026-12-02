@@ -42,7 +42,7 @@ namespace krys::web
   {
     struct Style
     {
-      Color BackgroundColor;
+      Colour BackgroundColor;
       TextPaintStyle TextStyles;
       TextDecorationPainter::Styles TextDecorationStyles;
       style::TextShadows TextShadow {css::keywords::None {}};

@@ -568,7 +568,7 @@ namespace krys::web
     }
   }
 
-  void GraphicsLayer::SetBackgroundColor(const Color &color) noexcept
+  void GraphicsLayer::SetBackgroundColor(const Colour &color) noexcept
   {
     krys_debug_assert(_type != Type::Structural);
     _backgroundColor = color;
@@ -701,7 +701,7 @@ namespace krys::web
   {
   }
 
-  void GraphicsLayer::GetDebugBorderInfo(Color &color, float &width) const noexcept
+  void GraphicsLayer::GetDebugBorderInfo(Colour &color, float &width) const noexcept
   {
     width = 2;
 
@@ -744,7 +744,7 @@ namespace krys::web
       return;
     }
 
-    Color borderColor;
+    Colour borderColor;
     float width = 0;
     GetDebugBorderInfo(borderColor, width);
     SetDebugBorder(borderColor, width);

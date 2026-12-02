@@ -171,7 +171,7 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline web::Color ForwardInheritedValue(const web::Color &value) noexcept
+  KRYS_NODISCARD inline Colour ForwardInheritedValue(const Colour &value) noexcept
   {
     auto copy = value;
     return copy;

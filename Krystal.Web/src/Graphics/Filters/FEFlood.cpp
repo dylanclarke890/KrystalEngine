@@ -29,13 +29,13 @@
 
 namespace krys::web
 {
-  Ref<FEFlood> FEFlood::Create(const Color &floodColor, float floodOpacity,
+  Ref<FEFlood> FEFlood::Create(const Colour &floodColor, float floodOpacity,
                                const DestinationColorSpace &colorSpace) noexcept
   {
     return AdoptRef(*new FEFlood(floodColor, floodOpacity, colorSpace));
   }
 
-  FEFlood::FEFlood(Color floodColor, float floodOpacity, const DestinationColorSpace &colorSpace) noexcept
+  FEFlood::FEFlood(Colour floodColor, float floodOpacity, const DestinationColorSpace &colorSpace) noexcept
       : FilterEffect(FilterEffect::Type::FEFlood, colorSpace), _floodColor(krys::move(floodColor)),
         _floodOpacity(floodOpacity)
   {
@@ -47,7 +47,7 @@ namespace krys::web
            && _floodOpacity == other._floodOpacity;
   }
 
-  bool FEFlood::SetFloodColor(const Color &color) noexcept
+  bool FEFlood::SetFloodColor(const Colour &color) noexcept
   {
     if (_floodColor == color)
     {

@@ -2772,7 +2772,7 @@ namespace krys::web
     }
   }
 
-  Color RenderLayerBacking::RendererBackgroundColor() const noexcept
+  Colour RenderLayerBacking::RendererBackgroundColor() const noexcept
   {
     const RenderElement *backgroundRenderer = nullptr;
     if (Renderer().IsDocumentElementRenderer())
@@ -2794,7 +2794,7 @@ namespace krys::web
     if (_backgroundLayer && !_backgroundLayerPaintsFixedRootBackground
         && !contentsInfo.PaintsBoxDecorations())
     {
-      _graphicsLayer->SetContentsToSolidColor(Color());
+      _graphicsLayer->SetContentsToSolidColor(Colour());
       _backgroundLayer->SetContentsToSolidColor(RendererBackgroundColor());
 
       RectF contentsRect = BackgroundBoxForSimpleContainerPainting();
@@ -2809,11 +2809,11 @@ namespace krys::web
     if (!contentsInfo.IsSimpleContainer()
         || (Is<RenderBox>(Renderer()) && !BackgroundPainter::PaintsOwnBackground(*GetRenderBox())))
     {
-      _graphicsLayer->SetContentsToSolidColor(Color());
+      _graphicsLayer->SetContentsToSolidColor(Colour());
       return;
     }
 
-    Color backgroundColor = RendererBackgroundColor();
+    Colour backgroundColor = RendererBackgroundColor();
 
     // An unset (invalid) color will remove the solid color.
     _graphicsLayer->SetContentsToSolidColor(backgroundColor);
@@ -2866,7 +2866,7 @@ namespace krys::web
       return;
     }
 
-    Color backgroundColor;
+    Colour backgroundColor;
     bool viewIsTransparent = Compositor().ViewHasTransparentBackground(&backgroundColor);
 
     if (_backgroundLayerPaintsFixedRootBackground && _backgroundLayer)
@@ -2877,7 +2877,7 @@ namespace krys::web
         _backgroundLayer->SetContentsOpaque(!viewIsTransparent);
       }
 
-      _graphicsLayer->SetBackgroundColor(Color());
+      _graphicsLayer->SetBackgroundColor(Colour());
       _graphicsLayer->SetContentsOpaque(false);
     }
     else if (_isMainFrameRenderViewLayer)

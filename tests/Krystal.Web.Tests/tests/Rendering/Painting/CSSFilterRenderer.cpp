@@ -112,7 +112,7 @@ namespace krys::web::tests
       CHECK(shadow.Offset == SizeF {4, 5});
       // Shadows' blur radii are twice the standard deviation.
       CHECK(shadow.Radius == 4.f);
-      CHECK(shadow.Color == Color {SRGBA<uint8> {0, 0, 255}});
+      CHECK(shadow.Color == Colour {SRGBA<uint8> {0, 0, 255}});
 
       REQUIRE((styles[1].Style && HoldsAlternative<GraphicsGaussianBlur>(*styles[1].Style)));
       CHECK(StyleOf<GraphicsGaussianBlur>(styles[1]).Radius == SizeF {6, 6});

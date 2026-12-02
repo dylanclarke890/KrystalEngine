@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
@@ -33,7 +34,6 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Time/Timer.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerClient.hpp"
@@ -204,8 +204,8 @@ namespace krys::web
 
     bool _viewBackgroundIsTransparent {false};
 
-    Color _viewBackgroundColor;
-    Color _rootExtendedBackgroundColor;
+    Colour _viewBackgroundColor;
+    Colour _rootExtendedBackgroundColor;
 
   public:
     explicit RenderLayerCompositor(RenderView &renderView) noexcept;
@@ -454,13 +454,13 @@ namespace krys::web
       _isTrackingRepaints = tracksRepaints;
     }
 
-    KRYS_NODISCARD bool ViewHasTransparentBackground(Color *backgroundColor = nullptr) const noexcept;
+    KRYS_NODISCARD bool ViewHasTransparentBackground(Colour *backgroundColor = nullptr) const noexcept;
 
     KRYS_NODISCARD EnumSet<CompositingReason> ReasonsForCompositing(const RenderLayer &layer) const noexcept;
 
     void DidPaintBacking(RenderLayerBacking *backing) noexcept;
 
-    KRYS_NODISCARD const Color &RootExtendedBackgroundColor() const noexcept
+    KRYS_NODISCARD const Colour &RootExtendedBackgroundColor() const noexcept
     {
       return _rootExtendedBackgroundColor;
     }
@@ -703,7 +703,7 @@ namespace krys::web
   };
 
   void PaintScrollbar(Scrollbar *scrollbar, GraphicsContext &context, const RectI &clip,
-                      const Color &backgroundColor = Color()) noexcept;
+                      const Colour &backgroundColor = Colour()) noexcept;
 
   TextStream &operator<<(TextStream &ts, CompositingUpdateType updateType) noexcept;
 

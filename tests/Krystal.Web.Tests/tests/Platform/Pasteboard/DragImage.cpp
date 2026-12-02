@@ -75,7 +75,7 @@ namespace krys::web::tests
       CHECK(snapshot->LogicalSize() == SizeF(200, 40));
       CHECK(Contains<display_list::FillCompositedRect>(snapshot));
       // The view's state is put back.
-      CHECK(frame.View()->BaseBackgroundColor() == Color::white);
+      CHECK(frame.View()->BaseBackgroundColor() == Colour::white);
       CHECK(frame.View()->GetPaintBehavior().empty());
     }
 

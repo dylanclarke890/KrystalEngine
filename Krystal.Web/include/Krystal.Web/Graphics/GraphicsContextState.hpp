@@ -102,8 +102,8 @@ namespace krys::web
     };
 
   private:
-    SourceBrush _fillBrush {web::Color::black};
-    SourceBrush _strokeBrush {web::Color::black};
+    SourceBrush _fillBrush {Colour::black};
+    SourceBrush _strokeBrush {Colour::black};
     ChangeFlags _changeFlags;
     float _strokeThickness {0};
     WindRule _fillRule {WindRule::NonZero};
@@ -158,7 +158,7 @@ namespace krys::web
       SetProperty(Change::FillBrush, &GraphicsContextState::_fillBrush, brush);
     }
 
-    void SetFillColor(const web::Color &color) noexcept
+    void SetFillColor(const Colour &color) noexcept
     {
       SetProperty(Change::FillBrush, &GraphicsContextState::_fillBrush, SourceBrush {color});
     }
@@ -200,7 +200,7 @@ namespace krys::web
       SetProperty(Change::StrokeBrush, &GraphicsContextState::_strokeBrush, brush);
     }
 
-    void SetStrokeColor(const web::Color &color) noexcept
+    void SetStrokeColor(const Colour &color) noexcept
     {
       SetProperty(Change::StrokeBrush, &GraphicsContextState::_strokeBrush, SourceBrush {color});
     }

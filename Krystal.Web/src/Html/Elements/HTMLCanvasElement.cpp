@@ -343,7 +343,7 @@ namespace krys::web
         context.GetCompositeMode() == CompositeMode {CompositeOperator::SourceOver, BlendMode::Normal};
       if (!skipTransparentBlackDraw)
       {
-        context.FillRect(RectF(SnappedRectI(rect)), Color::transparentBlack);
+        context.FillRect(RectF(SnappedRectI(rect)), Colour::transparentBlack);
       }
       return;
     }

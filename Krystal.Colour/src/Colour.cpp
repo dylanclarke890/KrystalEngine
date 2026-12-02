@@ -23,18 +23,15 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/Color/Color.hpp"
-#include "Krystal.Core/Strings/TextStream.hpp"
-#include "Krystal.Web/Graphics/Color/ColorLuminance.hpp"
-#include "Krystal.Web/Graphics/Color/ColorSerialisation.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include <algorithm>
 
-namespace krys::web
+namespace krys
 {
   constexpr static auto lightenedBlack = SRGBA<uint8> {84, 84, 84};
   constexpr static auto darkenedWhite = SRGBA<uint8> {171, 171, 171};
 
-  Color Color::Lightened() const noexcept
+  Colour Colour::Lightened() const noexcept
   {
     // Hardcode this common case for speed.
     if (IsInline() && AsInline() == black)
@@ -42,7 +39,7 @@ namespace krys::web
       return lightenedBlack;
     }
 
-    auto [r, g, b, a] = ToColorTypeLossy<SRGBA<float>>().Resolved();
+    auto [r, g, b, a] = ToColourTypeLossy<SRGBA<float>>().Resolved();
     float v = std::max({r, g, b});
 
     if (v == 0.0f)
@@ -55,7 +52,7 @@ namespace krys::web
     return ConvertColour<SRGBA<uint8>>(SRGBA<float> {multiplier * r, multiplier * g, multiplier * b, a});
   }
 
-  Color Color::Darkened() const noexcept
+  Colour Colour::Darkened() const noexcept
   {
     // Hardcode this common case for speed.
     if (IsInline() && AsInline() == white)
@@ -63,7 +60,7 @@ namespace krys::web
       return darkenedWhite;
     }
 
-    auto [r, g, b, a] = ToColorTypeLossy<SRGBA<float>>().Resolved();
+    auto [r, g, b, a] = ToColourTypeLossy<SRGBA<float>>().Resolved();
 
     float v = std::max({r, g, b});
     float multiplier = std::max(0.0f, (v - 0.33f) / v);
@@ -71,15 +68,15 @@ namespace krys::web
     return ConvertColour<SRGBA<uint8>>(SRGBA<float> {multiplier * r, multiplier * g, multiplier * b, a});
   }
 
-  double Color::Lightness() const noexcept
+  double Colour::Lightness() const noexcept
   {
     // FIXME: Replace remaining uses with luminance.
-    auto [r, g, b, a] = ToColorTypeLossy<SRGBA<float>>().Resolved();
+    auto [r, g, b, a] = ToColourTypeLossy<SRGBA<float>>().Resolved();
     auto [min, max] = std::minmax({r, g, b});
     return 0.5 * (max + min);
   }
 
-  bool Color::AnyComponentIsNone() const noexcept
+  bool Colour::AnyComponentIsNone() const noexcept
   {
     return CallOnUnderlyingType(
       [&]<typename ColorType>(const ColorType &underlyingColor)
@@ -95,27 +92,27 @@ namespace krys::web
       });
   }
 
-  Color Color::ColorWithAlpha(float alpha) const noexcept
+  Colour Colour::ColourWithAlpha(float alpha) const noexcept
   {
     return CallOnUnderlyingType(
-      [&](const auto &underlyingColor) -> Color
+      [&](const auto &underlyingColor) -> Colour
       {
         auto result = ColourWithOverriddenAlpha(underlyingColor, alpha);
 
         // FIXME: Why is preserving the semantic bit desired and/or correct here?
         if (IsSemantic())
         {
-          return {result, ColorFlag::Semantic};
+          return {result, ColourFlag::Semantic};
         }
 
         return {result};
       });
   }
 
-  Color Color::InvertedColorWithAlpha(float alpha) const noexcept
+  Colour Colour::InvertedColourWithAlpha(float alpha) const noexcept
   {
     return CallOnUnderlyingType(
-      [&]<typename ColorType>(const ColorType &underlyingColor) -> Color
+      [&]<typename ColorType>(const ColorType &underlyingColor) -> Colour
       {
         // FIXME: Determine if there is a meaningful understanding of inversion that works
         // better for non-invertible color types like Lab or consider removing this in favor
@@ -131,7 +128,7 @@ namespace krys::web
       });
   }
 
-  Color Color::SemanticColor() const noexcept
+  Colour Colour::SemanticColour() const noexcept
   {
     if (IsSemantic())
     {
@@ -140,20 +137,21 @@ namespace krys::web
 
     if (IsOutOfLine())
     {
-      return {ShareRef(AsOutOfLine()), Space(), ColorFlag::Semantic};
+      return {ShareRef(AsOutOfLine()), Space(), ColourFlag::Semantic};
     }
 
-    return {AsInline(), ColorFlag::Semantic};
+    return {AsInline(), ColourFlag::Semantic};
   }
 
   ColourComponents<float, 4>
-    Color::ToResolvedColorComponentsInColorSpace(ColourSpace outputColorSpace) const noexcept
+    Colour::ToResolvedColourComponentsInColourSpace(ColourSpace outputColorSpace) const noexcept
   {
-    auto [inputColorSpace, components] = ColorSpaceAndResolvedColorComponents();
+    auto [inputColorSpace, components] = ColourSpaceAndResolvedColourComponents();
     return ConvertAndResolveColourComponents(inputColorSpace, components, outputColorSpace);
   }
 
-  Pair<ColourSpace, ColourComponents<float, 4>> Color::ColorSpaceAndResolvedColorComponents() const noexcept
+  Pair<ColourSpace, ColourComponents<float, 4>>
+    Colour::ColourSpaceAndResolvedColourComponents() const noexcept
   {
     if (IsOutOfLine())
     {
@@ -163,31 +161,21 @@ namespace krys::web
     return {ColourSpace::SRGB, AsColourComponents(ConvertColour<SRGBA<float>>(AsInline()).Resolved())};
   }
 
-  bool IsBlack(const Color &color) noexcept
+  bool IsBlack(const Colour &color) noexcept
   {
     return color.CallOnUnderlyingType([](const auto &underlyingColor)
                                       { return krys::IsBlack(underlyingColor); });
   }
 
-  bool IsWhite(const Color &color) noexcept
+  bool IsWhite(const Colour &color) noexcept
   {
     return color.CallOnUnderlyingType([](const auto &underlyingColor)
                                       { return krys::IsWhite(underlyingColor); });
   }
 
-  Color::DebugRGBAData Color::DebugRGBA() const noexcept
+  Colour::DebugRGBAData Colour::DebugRGBA() const noexcept
   {
-    auto [r, g, b, a] = ToColorTypeLossy<SRGBA<uint8>>().Resolved();
+    auto [r, g, b, a] = ToColourTypeLossy<SRGBA<uint8>>().Resolved();
     return {r, g, b, a};
-  }
-
-  utf8_string Color::DebugDescription() const noexcept
-  {
-    return SerialisationForRenderTreeAsText(*this);
-  }
-
-  TextStream &operator<<(TextStream &ts, const Color &color) noexcept
-  {
-    return ts << SerialisationForRenderTreeAsText(color);
   }
 }

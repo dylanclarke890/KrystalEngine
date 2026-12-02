@@ -36,7 +36,7 @@
 
 namespace krys::web::css
 {
-  web::Color CreateColor(const ColorMix &unresolved, PlatformColorResolutionState &state) noexcept
+  Colour CreateColor(const ColorMix &unresolved, PlatformColorResolutionState &state) noexcept
   {
     PlatformColorResolutionStateNester nester {state};
 

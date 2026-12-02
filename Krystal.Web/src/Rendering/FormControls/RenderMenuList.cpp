@@ -554,7 +554,7 @@ namespace krys::web
 
     auto *element = listItems[listIndex].get();
 
-    Color itemBackgroundColor;
+    Colour itemBackgroundColor;
     bool itemHasCustomBackgroundColor = false;
     GetItemBackgroundColor(listIndex, itemBackgroundColor, itemHasCustomBackgroundColor);
 
@@ -573,7 +573,7 @@ namespace krys::web
                             : PopupMenuStyle::BackgroundColorType::DefaultBackgroundColor);
   }
 
-  void RenderMenuList::GetItemBackgroundColor(uint32 listIndex, Color &itemBackgroundColor,
+  void RenderMenuList::GetItemBackgroundColor(uint32 listIndex, Colour &itemBackgroundColor,
                                               bool &itemHasCustomBackgroundColor) const noexcept
   {
     auto &listItems = SelectElement().ListItems();
@@ -586,7 +586,7 @@ namespace krys::web
 
     auto *element = listItems[listIndex].get();
 
-    Color backgroundColor;
+    Colour backgroundColor;
     if (auto *style = element->ComputedStyle())
     {
       backgroundColor = style->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
@@ -610,7 +610,7 @@ namespace krys::web
     }
 
     // If the menu background is not opaque, then add an opaque white background behind.
-    itemBackgroundColor = BlendSourceOver(Color::white, backgroundColor);
+    itemBackgroundColor = BlendSourceOver(Colour::white, backgroundColor);
   }
 
   PopupMenuStyle RenderMenuList::MenuStyle() const noexcept

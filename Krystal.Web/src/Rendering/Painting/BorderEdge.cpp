@@ -31,7 +31,7 @@
 
 namespace krys::web
 {
-  BorderEdge::BorderEdge(float edgeWidth, web::Color edgeColor, BorderStyle edgeStyle, bool edgeIsTransparent,
+  BorderEdge::BorderEdge(float edgeWidth, Colour edgeColor, BorderStyle edgeStyle, bool edgeIsTransparent,
                          bool edgeIsPresent, float devicePixelRatio) noexcept
       : _color(krys::move(edgeColor)), _width(edgeWidth), _devicePixelRatio(devicePixelRatio),
         _style(edgeStyle), _isTransparent(edgeIsTransparent), _isPresent(edgeIsPresent)
@@ -50,8 +50,8 @@ namespace krys::web
                                    css::PropertyId borderColorProperty, BorderStyle borderStyle,
                                    bool isTransparent, bool isPresent)
     {
-      auto color = setColorsToBlack ? web::Color(web::Color::black)
-                                    : style.ColorResolvingCurrentColor(borderColorProperty);
+      auto color =
+        setColorsToBlack ? Colour(Colour::black) : style.ColorResolvingCurrentColor(borderColorProperty);
       auto evaluatedWidth = style::Evaluate<float>(width, style::ZoomNeeded {});
       auto inflatedWidth = evaluatedWidth ? evaluatedWidth + inflation : evaluatedWidth;
       return BorderEdge(inflatedWidth, color, borderStyle, !setColorsToBlack && isTransparent, isPresent,

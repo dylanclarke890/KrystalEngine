@@ -206,11 +206,11 @@ namespace krys::web
 
     KRYS_NODISCARD int32 NextOffset(int32 current) const noexcept final;
 
-    KRYS_NODISCARD Color SelectionBackgroundColor() const noexcept;
+    KRYS_NODISCARD Colour SelectionBackgroundColor() const noexcept;
 
-    KRYS_NODISCARD Color SelectionForegroundColor() const noexcept;
+    KRYS_NODISCARD Colour SelectionForegroundColor() const noexcept;
 
-    KRYS_NODISCARD Color SelectionEmphasisMarkColor() const noexcept;
+    KRYS_NODISCARD Colour SelectionEmphasisMarkColor() const noexcept;
 
     KRYS_NODISCARD UniquePtr<RenderStyle> SelectionPseudoStyle() const noexcept;
 

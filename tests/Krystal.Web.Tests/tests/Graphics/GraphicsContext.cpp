@@ -43,7 +43,7 @@ namespace krys::web::tests
 
     SECTION("Setting a property to its value isn't a change")
     {
-      state.SetFillColor(Color::black);
+      state.SetFillColor(Colour::black);
       state.SetAlpha(1);
       CHECK(state.Changes().empty());
       state.SetAlpha(0.5f);
@@ -115,7 +115,7 @@ namespace krys::web::tests
                                                                       StrokeStyle::SolidStroke);
       REQUIRE(result.Rects.size() == 1u);
       CHECK(result.Rects[0] == RectF(0, 11, 10, 1));
-      CHECK(result.StrokeColor == Color::black);
+      CHECK(result.StrokeColor == Colour::black);
     }
 
     SECTION("A dashed line has dashes twice its thickness")
@@ -175,7 +175,7 @@ namespace krys::web::tests
     CHECK(context.PaintingDisabled());
     CHECK(!context.PerformingPaintInvalidation());
     context.Translate(10, 10);
-    context.FillRect({0, 0, 10, 10}, Color::red);
+    context.FillRect({0, 0, 10, 10}, Colour::red);
     CHECK(context.GetCTM().IsIdentity());
     CHECK(context.ClipBounds().IsEmpty());
 
@@ -201,7 +201,7 @@ namespace krys::web::tests
     CHECK(ToText(BlendMode::ColorDodge) == u8"color-dodge");
     CHECK(ToText(LineCap::Square) == u8"SQUARE");
     CHECK(ToText(StrokeStyle::DashedStroke) == u8"dashed-stroke");
-    CHECK(ToText(Color(Color::red)) == u8"#FF0000");
+    CHECK(ToText(Colour(Colour::red)) == u8"#FF0000");
     CHECK(ToText(GraphicsContextState::Change::DropShadow) == u8"drop-shadow");
   }
 

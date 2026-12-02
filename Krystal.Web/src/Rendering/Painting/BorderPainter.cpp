@@ -24,10 +24,10 @@
  */
 
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
+#include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Color/ColorLuminance.hpp"
 #include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -345,7 +345,8 @@ namespace krys::web
       {
         firstVisibleSide = boxSide;
       }
-      else if (!EqualIgnoringSemanticColor(currEdge.GetColor(), sides.Edges.At(*firstVisibleSide).GetColor()))
+      else if (!EqualIgnoringSemanticColour(currEdge.GetColor(),
+                                            sides.Edges.At(*firstVisibleSide).GetColor()))
       {
         allEdgesShareColor = false;
       }
@@ -548,7 +549,7 @@ namespace krys::web
     while (!edgesToDraw.empty())
     {
       // Find undrawn edges sharing a color.
-      Color commonColor;
+      Colour commonColor;
 
       EnumSet<BoxSide> commonColorEdgeSet;
       for (auto side : paintOrderSides)
@@ -567,7 +568,7 @@ namespace krys::web
         }
         else
         {
-          includeEdge = EqualIgnoringSemanticColor(edge.GetColor(), commonColor);
+          includeEdge = EqualIgnoringSemanticColour(edge.GetColor(), commonColor);
         }
 
         if (includeEdge)
@@ -580,7 +581,7 @@ namespace krys::web
       if (useTransparencyLayer)
       {
         _paintInfo.Context().BeginTransparencyLayer(commonColor.AlphaAsFloat());
-        commonColor = commonColor.OpaqueColor();
+        commonColor = commonColor.OpaqueColour();
       }
 
       PaintBorderSides(borderShape, sides, commonColorEdgeSet, antialias, &commonColor);
@@ -747,7 +748,7 @@ namespace krys::web
 
   void BorderPainter::PaintBorderSides(const BorderShape &borderShape, const Sides &sides,
                                        EnumSet<BoxSide> edgesToDraw, bool antialias,
-                                       const Color *overrideColor) const noexcept
+                                       const Colour *overrideColor) const noexcept
   {
     Path roundedPath;
     if (!sides.OuterEdgeIsRectangular)
@@ -820,7 +821,7 @@ namespace krys::web
   void BorderPainter::PaintOneBorderSide(const BorderShape &borderShape, const Sides &sides,
                                          const LayoutRect &sideRect, BoxSide side, BoxSide adjacentSide1,
                                          BoxSide adjacentSide2, const Path *path, bool antialias,
-                                         const Color *overrideColor) const noexcept
+                                         const Colour *overrideColor) const noexcept
   {
     const auto &edgeToRender = sides.Edges.At(side);
     krys_debug_assert(edgeToRender.WidthForPainting());
@@ -833,7 +834,7 @@ namespace krys::web
     bool adjacentSide1StylesMatch = ColorsMatchAtCorner(side, adjacentSide1, sides.Edges);
     bool adjacentSide2StylesMatch = ColorsMatchAtCorner(side, adjacentSide2, sides.Edges);
 
-    const Color &colorToPaint = overrideColor ? *overrideColor : edgeToRender.GetColor();
+    const Colour &colorToPaint = overrideColor ? *overrideColor : edgeToRender.GetColor();
 
     auto &graphicsContext = _paintInfo.Context();
 
@@ -876,7 +877,7 @@ namespace krys::web
 
   void BorderPainter::DrawBoxSideFromPath(const BorderShape &borderShape, const Path &borderPath,
                                           const BorderEdges &edges, float thickness, float drawThickness,
-                                          BoxSide side, Color color, BorderStyle borderStyle,
+                                          BoxSide side, Colour color, BorderStyle borderStyle,
                                           BleedAvoidance bleedAvoidance) const noexcept
   {
     if (thickness <= 0)
@@ -1175,7 +1176,7 @@ namespace krys::web
   }
 
   void BorderPainter::DrawLineForBoxSide(GraphicsContext &graphicsContext, const web::Document &document,
-                                         const RectF &rect, BoxSide side, Color color,
+                                         const RectF &rect, BoxSide side, Colour color,
                                          BorderStyle borderStyle, float adjacentWidth1, float adjacentWidth2,
                                          bool antialias) noexcept
   {
@@ -1544,8 +1545,8 @@ namespace krys::web
 
   // This never changes the alpha of the color, so it's OK that callers don't check for
   // PaintBehavior::ForceBlackBorder.
-  Color BorderPainter::CalculateBorderStyleColor(const BorderStyle &style, const BoxSide &side,
-                                                 const Color &color) noexcept
+  Colour BorderPainter::CalculateBorderStyleColor(const BorderStyle &style, const BoxSide &side,
+                                                  const Colour &color) noexcept
   {
     krys_debug_assert(style == BorderStyle::Inset || style == BorderStyle::Outset);
 

@@ -25,11 +25,11 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Paint/BlendMode.hpp"
 #include "Krystal.Paint/GradientSpreadMethod.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Paths/WindRule.hpp"
 
 namespace krys
@@ -79,7 +79,7 @@ namespace krys::web
   struct DocumentMarkerLineStyle
   {
     DocumentMarkerLineStyleMode Mode;
-    web::Color Color;
+    Colour Color;
   };
 
   using krys::GradientSpreadMethod;

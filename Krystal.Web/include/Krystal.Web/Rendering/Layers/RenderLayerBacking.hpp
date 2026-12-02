@@ -539,7 +539,7 @@ namespace krys::web
     // Return the opacity value that this layer should use for compositing.
     KRYS_NODISCARD float CompositingOpacity(float rendererOpacity) const noexcept;
 
-    KRYS_NODISCARD Color RendererBackgroundColor() const noexcept;
+    KRYS_NODISCARD Colour RendererBackgroundColor() const noexcept;
 
     KRYS_NODISCARD bool PaintsBoxDecorations() const noexcept;
 

@@ -6,13 +6,13 @@
 
 namespace krys::boo
 {
-  SRGBA<uint8> ToColour(const web::Color &color, float alpha) noexcept
+  SRGBA<uint8> ToColour(const Colour &color, float alpha) noexcept
   {
     if (!color.IsValid())
     {
       return {};
     }
-    const auto colour = color.ToColorTypeLossy<SRGBA<uint8>>();
+    const auto colour = color.ToColourTypeLossy<SRGBA<uint8>>();
     if (alpha >= 1.f)
     {
       return colour;
@@ -309,7 +309,8 @@ namespace krys::boo
 
     for (const auto &stop : gradient.Stops().Stops())
     {
-      const auto [red, green, blue, opacity] = stop.Color.ToColorTypeLossy<ExtendedSRGBA<float>>().Resolved();
+      const auto [red, green, blue, opacity] =
+        stop.Color.ToColourTypeLossy<ExtendedSRGBA<float>>().Resolved();
       result.Stops.push_back({.Offset = stop.Offset, .Colour = {red, green, blue, opacity * alpha}});
     }
     result.Spread = gradient.SpreadMethod();

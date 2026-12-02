@@ -1,12 +1,12 @@
 ﻿#pragma once
 
 #include "Krystal.Booey/Compositing/BitmapTexturePool.hpp"
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Expected.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Web/Graphics/Color/Color.hpp"
 #include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp"
@@ -82,10 +82,10 @@ namespace krys::boo
 
     void EndPainting() noexcept;
 
-    void DrawBorder(const web::Color &color, float borderWidth, const RectF &targetRect,
+    void DrawBorder(const Colour &color, float borderWidth, const RectF &targetRect,
                     const TransformationMatrix &modelViewMatrix) noexcept;
 
-    void DrawNumber(int32 number, const web::Color &color, const PointF &targetPoint,
+    void DrawNumber(int32 number, const Colour &color, const PointF &targetPoint,
                     const TransformationMatrix &modelViewMatrix) noexcept;
 
     void DrawTexture(const BitmapTexture &texture, const RectF &target,
@@ -101,7 +101,7 @@ namespace krys::boo
     /// of the frame's passes; invalid if it can't be. Between `BeginPainting` and `EndPainting`.
     KRYS_NODISCARD gfx::TextureHandle RenderImageBuffer(ImageBufferRender2DBackend &backend) noexcept;
 
-    void DrawSolidColor(const RectF &rect, const TransformationMatrix &matrix, const web::Color &color,
+    void DrawSolidColor(const RectF &rect, const TransformationMatrix &matrix, const Colour &color,
                         bool isBlendingAllowed) noexcept;
 
     void BeginClip(const TransformationMatrix &modelViewMatrix, const web::FloatRoundedRect &rect) noexcept;
