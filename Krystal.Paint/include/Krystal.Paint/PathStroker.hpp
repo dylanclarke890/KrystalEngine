@@ -5,12 +5,12 @@
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Vector.hpp"
 #include "Krystal.Paint/Path.hpp"
 #include "Krystal.Paint/StrokeStyle.hpp"
 
-namespace krys::gfx
+namespace krys
 {
   /// @brief Turns strokes into outlines to fill.
   ///

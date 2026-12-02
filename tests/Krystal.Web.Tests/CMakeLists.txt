@@ -489,7 +489,6 @@ set(KRYSTAL_WEB_TESTS_FILEAPI_SOURCES
 
 set(KRYSTAL_WEB_TESTS_GRAPHICS_HEADERS
   include/Krystal.Web.Tests/Graphics/TestAcceleratedImageBuffers.hpp
-  include/Krystal.Web.Tests/Graphics/TestPathStrokeStrategy.hpp
 )
 
 set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES

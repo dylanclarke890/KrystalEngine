@@ -7,6 +7,7 @@
 #include "Krystal.Gfx/Render2D/AffineTransformFloats.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Paint/Path.hpp"
+#include "Krystal.Paint/PathFlattening.hpp"
 
 namespace krys::gfx
 {
@@ -66,7 +67,7 @@ namespace krys::gfx
   public:
     constexpr static uint32 SubScanlines = 16u;
     /// @brief The furthest a flattened curve strays from the curve, in pixels.
-    constexpr static float FlatteningTolerance = 0.02f;
+    constexpr static float FlatteningTolerance = PathFlatteningTolerance;
 
     PathRasteriser() noexcept = default;
 

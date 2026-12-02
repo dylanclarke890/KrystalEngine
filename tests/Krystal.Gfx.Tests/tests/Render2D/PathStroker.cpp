@@ -1,4 +1,4 @@
-﻿#include "Krystal.Gfx/Render2D/PathStroker.hpp"
+﻿#include "Krystal.Paint/PathStroker.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "catch2/matchers/catch_matchers_floating_point.hpp"
 #include "Krystal.Gfx/Render2D/PathRasteriser.hpp"

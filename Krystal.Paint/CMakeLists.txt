@@ -39,6 +39,9 @@ target_sources(Krystal.Paint
       include/Krystal.Paint/LayerFilter.hpp
       include/Krystal.Paint/PaintTextStream.hpp
       include/Krystal.Paint/Path.hpp
+      include/Krystal.Paint/PathDashing.hpp
+      include/Krystal.Paint/PathFlattening.hpp
+      include/Krystal.Paint/PathStroker.hpp
       include/Krystal.Paint/StrokeStyle.hpp
       include/Krystal.Paint/WindRule.hpp
 
@@ -47,4 +50,5 @@ target_sources(Krystal.Paint
     src/Gradient.cpp
     src/PaintTextStream.cpp
     src/Path.cpp
+    src/PathStroker.cpp
 )

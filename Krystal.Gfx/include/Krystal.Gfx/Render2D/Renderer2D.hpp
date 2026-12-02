@@ -21,7 +21,6 @@
 #include "Krystal.Gfx/Render2D/GradientFlattening.hpp"
 #include "Krystal.Gfx/Render2D/MaskAtlas.hpp"
 #include "Krystal.Gfx/Render2D/Paint2D.hpp"
-#include "Krystal.Gfx/Render2D/PathStroker.hpp"
 #include "Krystal.Gfx/Sampler.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
@@ -31,6 +30,7 @@
 #include "Krystal.Paint/FilterGraph.hpp"
 #include "Krystal.Paint/LayerFilter.hpp"
 #include "Krystal.Paint/Path.hpp"
+#include "Krystal.Paint/PathStroker.hpp"
 #include "Krystal.Paint/StrokeStyle.hpp"
 
 namespace krys::gfx

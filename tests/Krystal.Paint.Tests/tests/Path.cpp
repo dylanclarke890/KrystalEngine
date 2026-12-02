@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Paint/Path.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 
 namespace krys::tests
 {
@@ -99,5 +100,32 @@ namespace krys::tests
     CHECK(a == b);
     b.LineTo({2.f, 2.f});
     CHECK_FALSE(a == b);
+  }
+
+  TEST_CASE("Path: hit tests, bounds and transforms", "[Paint][Path]")
+  {
+    // Two nested squares: inside both winds twice, which the even-odd rule leaves out.
+    Path path;
+    path.AddRect({0.f, 0.f, 10.f, 10.f});
+    path.AddRect({2.f, 2.f, 6.f, 6.f});
+    CHECK(path.Contains({1.f, 1.f}));
+    CHECK(path.Contains({5.f, 5.f}));
+    CHECK_FALSE(path.Contains({5.f, 5.f}, WindRule::EvenOdd));
+    CHECK_FALSE(path.Contains({11.f, 5.f}));
+    CHECK(path.FastBoundingRect() == RectF(0.f, 0.f, 10.f, 10.f));
+
+    // After a close, the current point is the contour's start.
+    CHECK(path.CurrentPoint() == Vec2f {2.f, 2.f});
+    CHECK_FALSE(Path().CurrentPoint());
+
+    path.Transform(AffineTransform::CreateTranslation({5.f, 0.f}));
+    CHECK(path.FastBoundingRect() == RectF(5.f, 0.f, 10.f, 10.f));
+    CHECK(path.CurrentPoint() == Vec2f {7.f, 2.f});
+
+    // Curves are flattened: a point just inside a circle's edge is in, one just outside is out.
+    Path circle;
+    circle.AddEllipse({0.f, 0.f}, {10.f, 10.f});
+    CHECK(circle.Contains({7.f, 7.f}));
+    CHECK_FALSE(circle.Contains({7.2f, 7.2f}));
   }
 }

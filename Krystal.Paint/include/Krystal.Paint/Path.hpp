@@ -5,12 +5,14 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Vector.hpp"
 #include "Krystal.Paint/WindRule.hpp"
 
 namespace krys
 {
+  class AffineTransform;
   class RoundedRect;
 
   enum class PathVerb : uint8
@@ -69,8 +71,18 @@ namespace krys
     /// @brief Adds an elliptical arc from `startAngle` to `endAngle` (radians, from the x axis, increasing
     /// clockwise on screen), as cubics. A line joins the current point to the arc's start, if there is one.
     /// A sweep of a full turn or more draws the whole ellipse.
-    void AddArc(Vec2f centre, Vec2f radii, float startAngle, float endAngle,
-                bool anticlockwise = false) noexcept;
+    /// @param rotation How far the ellipse is turned about its centre, clockwise on screen, in radians.
+    void AddArc(Vec2f centre, Vec2f radii, float startAngle, float endAngle, bool anticlockwise = false,
+                float rotation = 0.f) noexcept;
+
+    /// @brief Adds a circular arc of `radius` touching the line from the current point to `corner` and the
+    /// line from `corner` to `end`, joined to the current point by a line, as the canvas `arcTo` draws it.
+    /// Without a current point it moves to `corner`; when the lines don't turn or `radius` is 0, it draws a
+    /// line to it.
+    void AddArcTo(Vec2f corner, Vec2f end, float radius) noexcept;
+
+    /// @brief Maps every point by `transform`.
+    void Transform(const AffineTransform &transform) noexcept;
 
     void Clear() noexcept;
 
@@ -89,6 +101,18 @@ namespace krys
     {
       return _points;
     }
+
+    /// @brief Where the next segment starts: the last point, or after `Close` the closed contour's start;
+    /// none for an empty path.
+    KRYS_NODISCARD Maybe<Vec2f> CurrentPoint() const noexcept;
+
+    /// @brief Whether `point` is inside the path filled with `rule`, its curves flattened as the rasteriser
+    /// flattens them.
+    KRYS_NODISCARD bool Contains(Vec2f point, WindRule rule = WindRule::NonZero) const noexcept;
+
+    /// @brief The bounds of every point, control points included, which contain the path; empty for an
+    /// empty path.
+    KRYS_NODISCARD RectF FastBoundingRect() const noexcept;
 
     KRYS_NODISCARD bool operator==(const Path &other) const noexcept;
 

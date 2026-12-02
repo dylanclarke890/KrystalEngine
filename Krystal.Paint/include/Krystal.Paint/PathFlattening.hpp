@@ -7,7 +7,13 @@
 #include <cmath>
 
 /// @brief Splitting curves into lines, shared by the rasteriser and the stroker.
-namespace krys::gfx::detail
+namespace krys
+{
+  /// @brief The furthest a flattened curve strays from the curve, in pixels.
+  constexpr float PathFlatteningTolerance = 0.02f;
+}
+
+namespace krys::detail
 {
   /// @brief The most lines a single curve is flattened into.
   constexpr int32 MaxCurveSegments = 1'024;

@@ -8,7 +8,7 @@
 #include <cmath>
 
 /// @brief Dash patterns, shared by the stroker and straight lines.
-namespace krys::gfx::detail
+namespace krys::detail
 {
   /// @brief Beyond this many dashes, a contour is stroked solid instead.
   constexpr uint64 MaxDashes = 100'000u;

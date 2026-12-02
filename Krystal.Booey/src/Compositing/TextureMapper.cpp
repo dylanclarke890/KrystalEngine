@@ -154,7 +154,7 @@ namespace krys::boo
     path.AddRect(targetRect);
     _renderer->Save();
     SetTransform(modelViewMatrix);
-    _renderer->StrokePath(ToPath(path), {.Width = width}, gfx::Paint2D(ToColour(color)));
+    _renderer->StrokePath(path.PaintPath(), {.Width = width}, gfx::Paint2D(ToColour(color)));
     _renderer->Restore();
   }
 

@@ -1,5 +1,7 @@
 ﻿#include "Krystal.Paint/Path.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Paint/PathFlattening.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -148,7 +150,8 @@ namespace krys
     Close();
   }
 
-  void Path::AddArc(Vec2f centre, Vec2f radii, float startAngle, float endAngle, bool anticlockwise) noexcept
+  void Path::AddArc(Vec2f centre, Vec2f radii, float startAngle, float endAngle, bool anticlockwise,
+                    float rotation) noexcept
   {
     constexpr float fullTurn = 2.f * std::numbers::pi_v<float>;
 
@@ -173,12 +176,20 @@ namespace krys
       }
     }
 
-    auto pointAt = [&](float angle) -> Vec2f
+    // Offsets from the centre on the unturned ellipse, turned by the rotation into place.
+    const float rotationCos = std::cos(rotation);
+    const float rotationSin = std::sin(rotation);
+    auto place = [&](Vec2f offset) -> Vec2f
     {
-      return {centre.x + radii.x * std::cos(angle), centre.y + radii.y * std::sin(angle)};
+      return {centre.x + offset.x * rotationCos - offset.y * rotationSin,
+              centre.y + offset.x * rotationSin + offset.y * rotationCos};
+    };
+    auto offsetAt = [&](float angle) -> Vec2f
+    {
+      return {radii.x * std::cos(angle), radii.y * std::sin(angle)};
     };
 
-    const Vec2f start = pointAt(startAngle);
+    const Vec2f start = place(offsetAt(startAngle));
     if (_hasCurrentPoint)
     {
       LineTo(start);
@@ -196,13 +207,188 @@ namespace krys
     for (int i = 0; i < segments; ++i)
     {
       const float next = angle + step;
-      const Vec2f from = pointAt(angle);
-      const Vec2f to = pointAt(next);
+      const Vec2f from = offsetAt(angle);
+      const Vec2f to = offsetAt(next);
       const Vec2f control1 {from.x - k * radii.x * std::sin(angle), from.y + k * radii.y * std::cos(angle)};
       const Vec2f control2 {to.x + k * radii.x * std::sin(next), to.y - k * radii.y * std::cos(next)};
-      CubicTo(control1, control2, to);
+      CubicTo(place(control1), place(control2), place(to));
       angle = next;
     }
+  }
+
+  void Path::AddArcTo(Vec2f corner, Vec2f end, float radius) noexcept
+  {
+    const auto current = CurrentPoint();
+    if (!current)
+    {
+      MoveTo(corner);
+      return;
+    }
+
+    const Vec2f start = *current;
+    Vec2f before = corner - start;
+    Vec2f after = end - corner;
+    const float beforeLength = std::hypot(before.x, before.y);
+    const float afterLength = std::hypot(after.x, after.y);
+    if (radius <= 0.f || beforeLength == 0.f || afterLength == 0.f)
+    {
+      LineTo(corner);
+      return;
+    }
+    before /= beforeLength;
+    after /= afterLength;
+
+    // The turn's sine and cosine; a straight line has no arc.
+    const float cosine = before.x * after.x + before.y * after.y;
+    const float sine = before.x * after.y - before.y * after.x;
+    if (std::abs(sine) <= 1e-6f)
+    {
+      LineTo(corner);
+      return;
+    }
+
+    // The arc's ends are where it touches each line, its centre a radius from both, on the turn's side.
+    const float distance = std::abs(radius * (1.f - cosine) / sine);
+    const Vec2f tangent0 = corner - before * distance;
+    const Vec2f tangent1 = corner + after * distance;
+    const Vec2f normal = sine > 0.f ? Vec2f {-before.y, before.x} : Vec2f {before.y, -before.x};
+    const Vec2f centre = tangent0 + normal * radius;
+    const float startAngle = std::atan2(tangent0.y - centre.y, tangent0.x - centre.x);
+    const float endAngle = std::atan2(tangent1.y - centre.y, tangent1.x - centre.x);
+    AddArc(centre, {radius, radius}, startAngle, endAngle, sine < 0.f);
+  }
+
+  void Path::Transform(const AffineTransform &transform) noexcept
+  {
+    auto map = [&transform](Vec2f point) -> Vec2f
+    {
+      return {static_cast<float>(transform.A() * point.x + transform.C() * point.y + transform.E()),
+              static_cast<float>(transform.B() * point.x + transform.D() * point.y + transform.F())};
+    };
+    for (auto &point : _points)
+    {
+      point = map(point);
+    }
+    _contourStart = map(_contourStart);
+  }
+
+  Maybe<Vec2f> Path::CurrentPoint() const noexcept
+  {
+    if (_verbs.empty())
+    {
+      return null;
+    }
+    return _hasCurrentPoint ? _points.back() : _contourStart;
+  }
+
+  bool Path::Contains(Vec2f point, WindRule rule) const noexcept
+  {
+    // The winding number of the point: each edge crossing the horizontal line through it counts one way
+    // going down past it on its left and the other going up.
+    int32 winding = 0;
+    auto edge = [&](Vec2f from, Vec2f to)
+    {
+      const float side = (to.x - from.x) * (point.y - from.y) - (point.x - from.x) * (to.y - from.y);
+      if (from.y <= point.y)
+      {
+        if (to.y > point.y && side > 0.f)
+        {
+          ++winding;
+        }
+      }
+      else if (to.y <= point.y && side < 0.f)
+      {
+        --winding;
+      }
+    };
+
+    size_t index = 0u;
+    Vec2f current {};
+    Vec2f start {};
+    bool inContour = false;
+    auto closeContour = [&]
+    {
+      if (inContour && current != start)
+      {
+        edge(current, start);
+      }
+      current = start;
+      inContour = false;
+    };
+
+    for (const auto verb : _verbs)
+    {
+      switch (verb)
+      {
+        case PathVerb::MoveTo:
+          closeContour();
+          current = start = _points[index++];
+          inContour = true;
+          break;
+        case PathVerb::LineTo:
+          edge(current, _points[index]);
+          current = _points[index++];
+          break;
+        case PathVerb::QuadTo:
+        {
+          const auto control = _points[index];
+          const auto end = _points[index + 1u];
+          index += 2u;
+          const int32 segments =
+            std::clamp(detail::QuadSegments(current, control, end, PathFlatteningTolerance), 1,
+                       detail::MaxCurveSegments);
+          auto previous = current;
+          for (int32 i = 1; i <= segments; ++i)
+          {
+            const auto next =
+              detail::QuadPoint(current, control, end, static_cast<float>(i) / static_cast<float>(segments));
+            edge(previous, next);
+            previous = next;
+          }
+          current = end;
+          break;
+        }
+        case PathVerb::CubicTo:
+        {
+          const auto control1 = _points[index];
+          const auto control2 = _points[index + 1u];
+          const auto end = _points[index + 2u];
+          index += 3u;
+          const int32 segments =
+            std::clamp(detail::CubicSegments(current, control1, control2, end, PathFlatteningTolerance), 1,
+                       detail::MaxCurveSegments);
+          auto previous = current;
+          for (int32 i = 1; i <= segments; ++i)
+          {
+            const auto next = detail::CubicPoint(current, control1, control2, end,
+                                                 static_cast<float>(i) / static_cast<float>(segments));
+            edge(previous, next);
+            previous = next;
+          }
+          current = end;
+          break;
+        }
+        case PathVerb::Close: closeContour(); break;
+      }
+    }
+    closeContour();
+    return rule == WindRule::EvenOdd ? (winding & 1) != 0 : winding != 0;
+  }
+
+  RectF Path::FastBoundingRect() const noexcept
+  {
+    if (_points.empty())
+    {
+      return {};
+    }
+    Vec2f minimum = _points[0];
+    Vec2f maximum = _points[0];
+    for (const auto point : _points)
+    {
+      minimum = {std::min(minimum.x, point.x), std::min(minimum.y, point.y)};
+      maximum = {std::max(maximum.x, point.x), std::max(maximum.y, point.y)};
+    }
+    return {minimum.x, minimum.y, maximum.x - minimum.x, maximum.y - minimum.y};
   }
 
   void Path::Clear() noexcept

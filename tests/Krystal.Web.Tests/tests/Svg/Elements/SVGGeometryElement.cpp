@@ -2,7 +2,6 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Graphics/TestPathStrokeStrategy.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Svg/SVGTestUtils.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
@@ -20,7 +19,6 @@
 
 namespace krys::web::svg::tests
 {
-  using web::tests::PathStrokeStrategyScope;
   using Catch::Approx;
   using style::tests::ResolverFixture;
 
@@ -114,11 +112,8 @@ namespace krys::web::svg::tests
 
     auto &polyline = ById<SVGPolylineElement>(*fixture.Document, u8"polyline");
     CHECK(polyline.IsPointInFill({8, 2}));
-    {
-      PathStrokeStrategyScope scope;
-      CHECK(polyline.IsPointInStroke({5, 0.5f}));
-      CHECK_FALSE(polyline.IsPointInStroke({5, 2}));
-    }
+    CHECK(polyline.IsPointInStroke({5, 0.5f}));
+    CHECK_FALSE(polyline.IsPointInStroke({5, 2}));
 
     // getBBox is the object bounding box, in the element's coordinates.
     auto bbox = rect.GetBBox();
@@ -149,10 +144,9 @@ namespace krys::web::svg::tests
     REQUIRE_FALSE(polygon.SetAttribute(u8"points", u8"0,0 20,0 20,30").HasException());
     CHECK(polygon.GetBBox() == RectF(0, 0, 20, 30));
 
-    // pathLength scales the dashes by the path's length over it.
+    // pathLength scales the dashes by the path's length over it: 100 on and 50 off rather than 10 and 5.
     auto &path = ById<SVGGeometryElement>(*fixture.Document, u8"path");
-    PathStrokeStrategyScope scope;
-    (void)path.IsPointInStroke({50, 0});
-    CHECK(scope.Strategy.LastStyle.Dashes == DashArray {100, 50});
+    CHECK(path.IsPointInStroke({12, 0}));
+    CHECK_FALSE(path.IsPointInStroke({120, 0}));
   }
 }

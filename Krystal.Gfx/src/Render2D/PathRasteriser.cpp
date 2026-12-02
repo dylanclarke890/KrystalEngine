@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Gfx/Render2D/PathRasteriser.hpp"
-#include "Krystal.Gfx/Render2D/Flattening.hpp"
+#include "Krystal.Paint/PathFlattening.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -212,12 +212,12 @@ namespace krys::gfx
 
   void PathRasteriser::AddQuad(Vec2f from, Vec2f control, Vec2f to) noexcept
   {
-    const int32 segments = detail::QuadSegments(from, control, to, FlatteningTolerance);
+    const int32 segments = krys::detail::QuadSegments(from, control, to, FlatteningTolerance);
     Vec2f previous = from;
     for (int32 i = 1; i <= segments; ++i)
     {
       const Vec2f point =
-        detail::QuadPoint(from, control, to, static_cast<float>(i) / static_cast<float>(segments));
+        krys::detail::QuadPoint(from, control, to, static_cast<float>(i) / static_cast<float>(segments));
       AddLine(previous, point);
       previous = point;
     }
@@ -225,12 +225,12 @@ namespace krys::gfx
 
   void PathRasteriser::AddCubic(Vec2f from, Vec2f control1, Vec2f control2, Vec2f to) noexcept
   {
-    const int32 segments = detail::CubicSegments(from, control1, control2, to, FlatteningTolerance);
+    const int32 segments = krys::detail::CubicSegments(from, control1, control2, to, FlatteningTolerance);
     Vec2f previous = from;
     for (int32 i = 1; i <= segments; ++i)
     {
-      const Vec2f point = detail::CubicPoint(from, control1, control2, to,
-                                             static_cast<float>(i) / static_cast<float>(segments));
+      const Vec2f point = krys::detail::CubicPoint(from, control1, control2, to,
+                                                   static_cast<float>(i) / static_cast<float>(segments));
       AddLine(previous, point);
       previous = point;
     }

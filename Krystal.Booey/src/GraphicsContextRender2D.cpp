@@ -290,7 +290,7 @@ namespace krys::boo
     }
 
     PrepareDraw();
-    FillShape(ToPath(path), FillRule(), FillBrushPaint().Paint());
+    FillShape(path.PaintPath(), FillRule(), FillBrushPaint().Paint());
   }
 
   void GraphicsContextRender2D::StrokePath(const web::Path &path) noexcept
@@ -301,7 +301,7 @@ namespace krys::boo
     }
 
     PrepareDraw();
-    _renderer.StrokePath(ToPath(path), CurrentStrokeStyle(StrokeThickness()), StrokeBrushPaint().Paint());
+    _renderer.StrokePath(path.PaintPath(), CurrentStrokeStyle(StrokeThickness()), StrokeBrushPaint().Paint());
   }
 
   void GraphicsContextRender2D::FillRect(const RectF &boundaries, RequiresClipToRect) noexcept
@@ -449,7 +449,7 @@ namespace krys::boo
 
   void GraphicsContextRender2D::ClipOut(const web::Path &path) noexcept
   {
-    _renderer.ClipOutPath(ToPath(path), WindRule::NonZero);
+    _renderer.ClipOutPath(path.PaintPath(), WindRule::NonZero);
   }
 
   void GraphicsContextRender2D::ClipOutRoundedRect(const RoundedRect &rect) noexcept
@@ -460,7 +460,7 @@ namespace krys::boo
   void GraphicsContextRender2D::ClipPath(const web::Path &path, WindRule clipRule) noexcept
   {
     IntersectClipBounds(path.FastBoundingRect());
-    _renderer.ClipPath(ToPath(path), clipRule);
+    _renderer.ClipPath(path.PaintPath(), clipRule);
   }
 
   void GraphicsContextRender2D::ClipToImageBuffer(web::ImageBuffer &image, const RectF &destination) noexcept
@@ -686,7 +686,7 @@ namespace krys::boo
     constexpr float focusLineWidth = 2.f;
 
     PrepareDraw(false);
-    const auto path2D = ToPath(path);
+    const auto path2D = path.PaintPath();
     _renderer.BeginLayer(color.AlphaAsFloat());
     _renderer.ClipOutPath(path2D, WindRule::NonZero);
     _renderer.StrokePath(

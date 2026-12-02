@@ -7,7 +7,6 @@
 #include "Krystal.Booey/FileLoaderStrategy.hpp"
 #include "Krystal.Booey/GraphicsContextRender2D.hpp"
 #include "Krystal.Booey/Input.hpp"
-#include "Krystal.Booey/PathStrokerStrategy.hpp"
 #include "Krystal.Booey/PopupMenuOverlay.hpp"
 #include "Krystal.Booey/SystemClipboard.hpp"
 #include "Krystal.Booey/ValidationMessageOverlay.hpp"
@@ -606,11 +605,6 @@ namespace krys::boo
     {
       static SystemClipboard systemClipboard;
       strategies.SetSystemClipboard(&systemClipboard);
-    }
-    if (!strategies.GetPathStrokeStrategy())
-    {
-      static PathStrokerStrategy pathStroker;
-      strategies.SetPathStrokeStrategy(&pathStroker);
     }
 
     _webClient->SetView(this);

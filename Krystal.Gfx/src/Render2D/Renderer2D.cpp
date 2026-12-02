@@ -5,7 +5,7 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Gfx/Render2D/CoverageBlur.hpp"
-#include "Krystal.Gfx/Render2D/Dashing.hpp"
+#include "Krystal.Paint/PathDashing.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -1537,15 +1537,16 @@ void main()
                      *resolved, transform);
     };
 
-    detail::PrepareDashes(style, _dashes);
-    if (_dashes.empty() || length / detail::PatternLength(_dashes) > static_cast<float>(detail::MaxDashes))
+    krys::detail::PrepareDashes(style, _dashes);
+    if (_dashes.empty()
+        || length / krys::detail::PatternLength(_dashes) > static_cast<float>(krys::detail::MaxDashes))
     {
       addDash(0.f, length);
       return;
     }
 
     // As the stroker does: a dash ending exactly at the end is followed there by any dash starting there.
-    auto position = detail::StartDashes(_dashes, style.DashOffset);
+    auto position = krys::detail::StartDashes(_dashes, style.DashOffset);
     float start = 0.f;
     for (;;)
     {

@@ -35,7 +35,6 @@ namespace krys
 namespace krys::web
 {
   class LoaderStrategy;
-  class PathStrokeStrategy;
   class SystemClipboard;
 
   /// @brief The strategies the host provides for what Krystal.Web can't do itself.
@@ -44,7 +43,6 @@ namespace krys::web
   {
   private:
     LoaderStrategy *_loaderStrategy {nullptr};
-    PathStrokeStrategy *_pathStrokeStrategy {nullptr};
     SystemClipboard *_systemClipboard {nullptr};
     WorkQueue *_workQueue {nullptr};
 
@@ -60,18 +58,6 @@ namespace krys::web
     void SetLoaderStrategy(LoaderStrategy *loaderStrategy) noexcept
     {
       _loaderStrategy = loaderStrategy;
-    }
-
-    /// @brief How strokes become geometry; null until the host sets one, and then nothing is inside a stroke
-    /// and strokes' bounds are estimated.
-    KRYS_NODISCARD PathStrokeStrategy *GetPathStrokeStrategy() const noexcept
-    {
-      return _pathStrokeStrategy;
-    }
-
-    void SetPathStrokeStrategy(PathStrokeStrategy *pathStrokeStrategy) noexcept
-    {
-      _pathStrokeStrategy = pathStrokeStrategy;
     }
 
     /// @brief The system clipboard; null until the host sets one, and then copying does nothing and pasting

@@ -1,13 +1,12 @@
-﻿#include "Krystal.Gfx/Render2D/PathStroker.hpp"
+﻿#include "Krystal.Paint/PathStroker.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Gfx/Render2D/Dashing.hpp"
-#include "Krystal.Gfx/Render2D/Flattening.hpp"
-#include "Krystal.Gfx/Render2D/PathRasteriser.hpp"
+#include "Krystal.Paint/PathDashing.hpp"
+#include "Krystal.Paint/PathFlattening.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
 
-namespace krys::gfx
+namespace krys
 {
   namespace
   {
@@ -108,7 +107,7 @@ namespace krys::gfx
     {
       return outline;
     }
-    _tolerance = PathRasteriser::FlatteningTolerance / stretch;
+    _tolerance = PathFlatteningTolerance / stretch;
     // A turn of θ per line puts the outer edge up to half the width times θ² / 8 off the arc it stands for.
     _maxTurn = std::min(std::sqrt(8.f * _tolerance / _halfWidth), std::numbers::pi_v<float> / 4.f);
 

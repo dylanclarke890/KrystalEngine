@@ -6,7 +6,6 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Paint/Gradient.hpp"
-#include "Krystal.Paint/Path.hpp"
 #include "Krystal.Paint/StrokeStyle.hpp"
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
@@ -14,7 +13,6 @@
 namespace krys::web
 {
   class Gradient;
-  class Path;
 }
 
 namespace krys::boo
@@ -27,7 +25,4 @@ namespace krys::boo
   /// @brief A colour as Render2D paints it: 8-bit sRGB with straight alpha, multiplied by @p alpha. Colours
   /// in other spaces are converted, clamping to sRGB's gamut; an invalid colour is transparent.
   KRYS_NODISCARD SRGBA<uint8> ToColour(const Colour &color, float alpha = 1.f) noexcept;
-
-  /// @brief A path's segments as a `Path`: arcs, ellipses and rounded rects become curves.
-  KRYS_NODISCARD Path ToPath(const web::Path &path) noexcept;
 }

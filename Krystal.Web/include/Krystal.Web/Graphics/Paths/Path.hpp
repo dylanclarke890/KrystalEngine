@@ -38,6 +38,7 @@
 namespace krys
 {
   class AffineTransform;
+  class Path;
   class TextStream;
 }
 
@@ -116,8 +117,12 @@ namespace krys::web
     /// @brief Whether @p point is inside the path, filled with @p rule; curves are flattened into lines.
     KRYS_NODISCARD bool Contains(const PointF &point, WindRule rule = WindRule::NonZero) const noexcept;
 
+    /// @brief The path as Krystal.Paint's, which renderers draw: arcs, ellipses and rounded rects become
+    /// curves.
+    KRYS_NODISCARD krys::Path PaintPath() const noexcept;
+
     /// @brief Whether @p point is inside the path stroked as @p strokeStyleApplier sets up a graphics
-    /// context, as the host's @ref PathStrokeStrategy strokes it.
+    /// context, as Krystal.Paint's stroker strokes it.
     KRYS_NODISCARD bool
       StrokeContains(const PointF &point,
                      const Func<void(GraphicsContext &)> &strokeStyleApplier) const noexcept;
@@ -167,7 +172,7 @@ namespace krys::web
     KRYS_NODISCARD RectF BoundingRect() const noexcept;
 
     /// @brief The bounds of the path stroked as @p strokeStyleApplier sets up a graphics context (a solid
-    /// stroke 1 wide without one), as the host's @ref PathStrokeStrategy strokes it.
+    /// stroke 1 wide without one), as Krystal.Paint's stroker strokes it.
     KRYS_NODISCARD RectF
       StrokeBoundingRect(const Func<void(GraphicsContext &)> &strokeStyleApplier = {}) const noexcept;
 

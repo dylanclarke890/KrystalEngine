@@ -31,14 +31,142 @@
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Paint/PathStroker.hpp"
 #include "Krystal.Web/Graphics/NullGraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Paths/PathStream.hpp"
 #include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
-#include "Krystal.Web/Platform/PathStrokeStrategy.hpp"
-#include "Krystal.Web/Platform/PlatformStrategies.hpp"
 
 namespace krys::web
 {
+  namespace
+  {
+    KRYS_NODISCARD constexpr Vec2f ToVec2f(const PointF &point) noexcept
+    {
+      return {point.X(), point.Y()};
+    }
+
+    /// @brief Builds Krystal.Paint's path from a path's segments.
+    class PaintPathBuilder
+    {
+    private:
+      krys::Path _path;
+
+    public:
+      void Add(const PathSegment &segment) noexcept
+      {
+        std::visit([&](const auto &data) { AddData(data); }, segment.GetData());
+      }
+
+      KRYS_NODISCARD krys::Path Take() noexcept
+      {
+        return krys::move(_path);
+      }
+
+    private:
+      void AddData(const PathMoveTo &data) noexcept
+      {
+        _path.MoveTo(ToVec2f(data.Point));
+      }
+
+      void AddData(const PathLineTo &data) noexcept
+      {
+        _path.LineTo(ToVec2f(data.Point));
+      }
+
+      void AddData(const PathQuadCurveTo &data) noexcept
+      {
+        _path.QuadTo(ToVec2f(data.ControlPoint), ToVec2f(data.EndPoint));
+      }
+
+      void AddData(const PathBezierCurveTo &data) noexcept
+      {
+        _path.CubicTo(ToVec2f(data.ControlPoint1), ToVec2f(data.ControlPoint2), ToVec2f(data.EndPoint));
+      }
+
+      void AddData(const PathArcTo &data) noexcept
+      {
+        _path.AddArcTo(ToVec2f(data.ControlPoint1), ToVec2f(data.ControlPoint2), data.Radius);
+      }
+
+      void AddData(const PathArc &data) noexcept
+      {
+        AddEllipse(data.Center, data.Radius, data.Radius, 0.f, data.StartAngle, data.EndAngle,
+                   data.Direction);
+      }
+
+      void AddData(const PathClosedArc &data) noexcept
+      {
+        AddData(data.Arc);
+        _path.Close();
+      }
+
+      void AddData(const PathEllipse &data) noexcept
+      {
+        AddEllipse(data.Center, data.RadiusX, data.RadiusY, data.Rotation, data.StartAngle, data.EndAngle,
+                   data.Direction);
+      }
+
+      void AddData(const PathEllipseInRect &data) noexcept
+      {
+        const auto &rect = data.Rect;
+        _path.AddEllipse(ToVec2f(rect.Center()), {rect.Width() / 2.f, rect.Height() / 2.f});
+      }
+
+      void AddData(const PathRect &data) noexcept
+      {
+        _path.AddRect(data.Rect);
+      }
+
+      void AddData(const PathRoundedRect &data) noexcept
+      {
+        _path.AddRoundedRect(data.RoundedRect);
+      }
+
+      void AddData(const PathContinuousRoundedRect &data) noexcept
+      {
+        // Continuous rounded rects are unavailable. Paint a normal rounded rect instead.
+        const Vec2f radius {data.CornerWidth, data.CornerHeight};
+        _path.AddRoundedRect(data.Rect, {radius, radius, radius, radius});
+      }
+
+      void AddData(const PathDataLine &data) noexcept
+      {
+        _path.MoveTo(ToVec2f(data.Start()));
+        _path.LineTo(ToVec2f(data.End()));
+      }
+
+      void AddData(const PathDataQuadCurve &data) noexcept
+      {
+        _path.MoveTo(ToVec2f(data.Start));
+        _path.QuadTo(ToVec2f(data.ControlPoint), ToVec2f(data.EndPoint));
+      }
+
+      void AddData(const PathDataBezierCurve &data) noexcept
+      {
+        _path.MoveTo(ToVec2f(data.Start));
+        _path.CubicTo(ToVec2f(data.ControlPoint1), ToVec2f(data.ControlPoint2), ToVec2f(data.EndPoint));
+      }
+
+      void AddData(const PathDataArc &data) noexcept
+      {
+        _path.MoveTo(ToVec2f(data.Start));
+        _path.AddArcTo(ToVec2f(data.ControlPoint1), ToVec2f(data.ControlPoint2), data.Radius);
+      }
+
+      void AddData(const PathCloseSubpath &) noexcept
+      {
+        _path.Close();
+      }
+
+      void AddEllipse(const PointF &centre, float radiusX, float radiusY, float rotation, float startAngle,
+                      float endAngle, RotationDirection direction) noexcept
+      {
+        _path.AddArc(ToVec2f(centre), {radiusX, radiusY}, startAngle, endAngle,
+                     direction == RotationDirection::Counterclockwise, rotation);
+      }
+    };
+  }
+
   Path::Path(const List<PointF> &points) noexcept
       : _data(DataRef<PathImpl> {Ref<PathImpl> {PathStream::Create(points)}})
   {
@@ -290,84 +418,14 @@ namespace krys::web
       return false;
     }
 
-    // The winding number of the point: each edge crossing the horizontal line through it to its right counts
-    // one way going up and the other going down. Curves are flattened into lines.
-    constexpr int32 curveSteps = 16;
-    int32 winding = 0;
-    PointF current;
-    PointF subpathStart;
-    auto addEdge = [&](PointF from, PointF to)
-    {
-      if (from.Y() <= point.Y())
-      {
-        if (to.Y() > point.Y()
-            && (to.X() - from.X()) * (point.Y() - from.Y()) - (point.X() - from.X()) * (to.Y() - from.Y())
-                 > 0)
-        {
-          ++winding;
-        }
-      }
-      else if (to.Y() <= point.Y()
-               && (to.X() - from.X()) * (point.Y() - from.Y()) - (point.X() - from.X()) * (to.Y() - from.Y())
-                    < 0)
-      {
-        --winding;
-      }
-    };
-    ApplyElements(
-      [&](const PathElement &element)
-      {
-        switch (element.ElementType)
-        {
-          case PathElement::Type::MoveToPoint:
-            addEdge(current, subpathStart);
-            current = subpathStart = element.Points[0];
-            break;
-          case PathElement::Type::AddLineToPoint:
-            addEdge(current, element.Points[0]);
-            current = element.Points[0];
-            break;
-          case PathElement::Type::AddQuadCurveToPoint:
-          {
-            PointF start = current;
-            for (int32 step = 1; step <= curveSteps; ++step)
-            {
-              float t = static_cast<float>(step) / curveSteps;
-              float u = 1 - t;
-              PointF next(
-                u * u * start.X() + 2 * u * t * element.Points[0].X() + t * t * element.Points[1].X(),
-                u * u * start.Y() + 2 * u * t * element.Points[0].Y() + t * t * element.Points[1].Y());
-              addEdge(current, next);
-              current = next;
-            }
-            break;
-          }
-          case PathElement::Type::AddCurveToPoint:
-          {
-            PointF start = current;
-            for (int32 step = 1; step <= curveSteps; ++step)
-            {
-              float t = static_cast<float>(step) / curveSteps;
-              float u = 1 - t;
-              PointF next(u * u * u * start.X() + 3 * u * u * t * element.Points[0].X()
-                            + 3 * u * t * t * element.Points[1].X() + t * t * t * element.Points[2].X(),
-                          u * u * u * start.Y() + 3 * u * u * t * element.Points[0].Y()
-                            + 3 * u * t * t * element.Points[1].Y() + t * t * t * element.Points[2].Y());
-              addEdge(current, next);
-              current = next;
-            }
-            break;
-          }
-          case PathElement::Type::CloseSubpath:
-            addEdge(current, subpathStart);
-            current = subpathStart;
-            break;
-        }
-      });
-    // Subpaths are filled closed.
-    addEdge(current, subpathStart);
+    return PaintPath().Contains(ToVec2f(point), rule);
+  }
 
-    return rule == WindRule::EvenOdd ? (winding % 2) != 0 : winding != 0;
+  krys::Path Path::PaintPath() const noexcept
+  {
+    PaintPathBuilder builder;
+    ApplySegments([&](const PathSegment &segment) { builder.Add(segment); });
+    return builder.Take();
   }
 
   void Path::ApplyElements(const PathElementApplier &applier) const noexcept
@@ -672,16 +730,16 @@ namespace krys::web
     class StrokeStyleCollector final : public NullGraphicsContext
     {
     public:
-      PathStrokeStyle Style;
+      StrokeStyle Style;
 
       explicit StrokeStyleCollector(const Func<void(GraphicsContext &)> &strokeStyleApplier) noexcept
       {
-        SetStrokeThickness(Style.Thickness);
+        SetStrokeThickness(Style.Width);
         if (strokeStyleApplier)
         {
           strokeStyleApplier(*this);
         }
-        Style.Thickness = StrokeThickness();
+        Style.Width = StrokeThickness();
       }
 
     private:
@@ -692,7 +750,7 @@ namespace krys::web
 
       void SetLineDash(const DashArray &dashes, float dashOffset) noexcept final
       {
-        Style.Dashes = dashes;
+        Style.Dashes = List<float>(dashes.begin(), dashes.end());
         Style.DashOffset = dashOffset;
       }
 
@@ -718,14 +776,9 @@ namespace krys::web
       return false;
     }
 
-    auto *strategy = PlatformStrategies::Singleton().GetPathStrokeStrategy();
-    if (!strategy)
-    {
-      return false;
-    }
-
     StrokeStyleCollector collector(strokeStyleApplier);
-    return strategy->StrokeContains(*this, point, collector.Style);
+    PathStroker stroker;
+    return stroker.Stroke(PaintPath(), collector.Style, {}).Contains(ToVec2f(point), WindRule::NonZero);
   }
 
   RectF Path::StrokeBoundingRect(const Func<void(GraphicsContext &)> &strokeStyleApplier) const noexcept
@@ -735,16 +788,10 @@ namespace krys::web
       return {};
     }
 
+    // The outline is made of polygons, so its points bound it.
     StrokeStyleCollector collector(strokeStyleApplier);
-    if (auto *strategy = PlatformStrategies::Singleton().GetPathStrokeStrategy())
-    {
-      return strategy->StrokeBoundingRect(*this, collector.Style);
-    }
-
-    // Without the host's stroker, half the stroke on each side of the fill.
-    auto rect = BoundingRect();
-    rect.Inflate(collector.Style.Thickness / 2);
-    return rect;
+    PathStroker stroker;
+    return stroker.Stroke(PaintPath(), collector.Style, {}).FastBoundingRect();
   }
 
   TextStream &operator<<(TextStream &ts, const Path &path) noexcept

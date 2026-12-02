@@ -60,7 +60,6 @@ target_sources(Krystal.Booey
       include/Krystal.Booey/DateTimeChooserOverlay.hpp
       include/Krystal.Booey/Overlay.hpp
       include/Krystal.Booey/PopupMenuOverlay.hpp
-      include/Krystal.Booey/PathStrokerStrategy.hpp
       include/Krystal.Booey/Render2DConversions.hpp
       include/Krystal.Booey/SystemClipboard.hpp
       include/Krystal.Booey/ValidationMessageOverlay.hpp
@@ -90,7 +89,6 @@ target_sources(Krystal.Booey
     src/DateTimeChooserOverlay.cpp
     src/Overlay.cpp
     src/PopupMenuOverlay.cpp
-    src/PathStrokerStrategy.cpp
     src/ValidationMessageOverlay.cpp
     src/Render2DConversions.cpp
     src/SystemClipboard.cpp

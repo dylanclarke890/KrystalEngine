@@ -2614,7 +2614,6 @@ set(KRYSTAL_WEB_PLATFORM_HEADERS
   include/Krystal.Web/Platform/Pasteboard/PasteboardCustomData.hpp
   include/Krystal.Web/Platform/Pasteboard/SelectionData.hpp
   include/Krystal.Web/Platform/Pasteboard/StaticPasteboard.hpp
-  include/Krystal.Web/Platform/PathStrokeStrategy.hpp
   include/Krystal.Web/Platform/PlatformStrategies.hpp
   include/Krystal.Web/Platform/Scrolling/ScrollableArea.hpp
   include/Krystal.Web/Platform/Scrolling/ScrollAnimator.hpp
