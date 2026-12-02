@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Text/FreeTypeFace.hpp"
+#include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Paint/Path.hpp"
@@ -124,5 +125,15 @@ namespace krys::text::tests
     CHECK(bold.Width() > box.Width());
 
     CHECK(face->GlyphOutline(face->GlyphIndex(U' '), size, {}).IsEmpty());
+
+    // Bounds measure the synthetic styles too, as the outline has them.
+    const auto obliqueBounds = face->GlyphBounds(h, GlyphOrientation::Horizontal, {.Oblique = true});
+    REQUIRE(obliqueBounds);
+    CHECK(obliqueBounds->Width() - bounds->Width()
+          == Catch::Approx(*metrics.CapHeight * SyntheticStyle::ObliqueSlant).margin(1.0));
+    const auto boldBounds = face->GlyphBounds(h, GlyphOrientation::Horizontal, {.Bold = true});
+    REQUIRE(boldBounds);
+    CHECK(boldBounds->Width() > bounds->Width());
+    CHECK(boldBounds->Y() > bounds->Y());
   }
 }

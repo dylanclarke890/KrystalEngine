@@ -131,13 +131,19 @@ namespace krys::web::tests
       CHECK(font->SyntheticBoldOffset() == 0);
       CHECK(font->WidthForGlyph(58) == 16);
       CHECK(font->SpaceWidth() == 16);
+      // Its ink is thickened by a 24th of the em, as it's drawn: FreeType keeps its left edge and widens it
+      // right.
+      const auto bounds = font->BoundsForGlyph(58);
+      CHECK(bounds.Width() == Catch::Approx(16.f + 16.f / 24.f).margin(0.05));
+      CHECK(bounds.X() == 0.f);
     }
 
     SECTION("Synthetic oblique slants the ink")
     {
       auto font = CreateFont(AhemFace(), 16, false, true);
       auto bounds = font->BoundsForGlyph(58);
-      CHECK(bounds.Width() > 16);
+      // Leaning right by a quarter of its height, as it's drawn.
+      CHECK(bounds.Width() == Catch::Approx(20.f));
       CHECK(font->WidthForGlyph(58) == 16);
     }
 

@@ -309,7 +309,8 @@ namespace krys::text
     return metrics;
   }
 
-  Maybe<RectF> FreeTypeFace::GlyphBounds(uint32 glyph, GlyphOrientation orientation) const noexcept
+  Maybe<RectF> FreeTypeFace::GlyphBounds(uint32 glyph, GlyphOrientation orientation,
+                                         const SyntheticStyle &synthetic) const noexcept
   {
     FT_Int32 flags = FT_LOAD_NO_SCALE | FT_LOAD_NO_HINTING | FT_LOAD_NO_BITMAP;
     if (orientation == GlyphOrientation::Vertical)
@@ -320,7 +321,34 @@ namespace krys::text
     {
       return null;
     }
-    const auto &metrics = _face->glyph->metrics;
+
+    // A synthetic style changes the outline, so its bounds are measured after it, as it's drawn.
+    FT_GlyphSlot slot = _face->glyph;
+    if ((synthetic.Bold || synthetic.Oblique) && slot->format == FT_GLYPH_FORMAT_OUTLINE)
+    {
+      FT_Outline &outline = slot->outline;
+      if (synthetic.Bold)
+      {
+        // In font units, the em is the units per em.
+        FT_Outline_Embolden(&outline, static_cast<FT_Pos>(static_cast<float>(_face->units_per_EM)
+                                                          * SyntheticStyle::BoldStrength));
+      }
+      if (synthetic.Oblique)
+      {
+        // x moves right by the slant times y, y pointing up.
+        FT_Matrix slant {.xx = 0x10000,
+                         .xy = static_cast<FT_Fixed>(std::lround(SyntheticStyle::ObliqueSlant * 65'536.f)),
+                         .yx = 0,
+                         .yy = 0x10000};
+        FT_Outline_Transform(&outline, &slant);
+      }
+      FT_BBox box {};
+      FT_Outline_Get_CBox(&outline, &box);
+      return RectF(static_cast<float>(box.xMin), static_cast<float>(box.yMax),
+                   static_cast<float>(box.xMax - box.xMin), static_cast<float>(box.yMax - box.yMin));
+    }
+
+    const auto &metrics = slot->metrics;
     return RectF(static_cast<float>(metrics.horiBearingX), static_cast<float>(metrics.horiBearingY),
                  static_cast<float>(metrics.width), static_cast<float>(metrics.height));
   }

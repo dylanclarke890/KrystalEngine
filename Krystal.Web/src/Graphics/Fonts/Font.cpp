@@ -711,7 +711,8 @@ namespace krys::web
       return RectF();
     }
 
-    auto bounds = _platformData.Face()->GlyphBounds(glyph, ToGlyphOrientation(_platformData.Orientation()));
+    auto bounds = _platformData.Face()->GlyphBounds(glyph, ToGlyphOrientation(_platformData.Orientation()),
+                                                    _platformData.Synthetic());
     if (!bounds)
     {
       return RectF();
@@ -723,16 +724,6 @@ namespace krys::web
     float top = -bounds->Y() * scale;
     float width = bounds->Width() * scale;
     float height = bounds->Height() * scale;
-
-    if (_platformData.SyntheticOblique())
-    {
-      // A synthetic oblique skews the glyph to the right as it rises.
-      const float skew = text::SyntheticStyle::ObliqueSlant;
-      float shiftAtTop = -top * skew;
-      float shiftAtBottom = -(top + height) * skew;
-      left += std::min(shiftAtTop, shiftAtBottom);
-      width += std::abs(shiftAtTop - shiftAtBottom);
-    }
 
     return RectF(left, top, width, height);
   }
