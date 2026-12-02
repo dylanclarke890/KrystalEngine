@@ -37,11 +37,11 @@
 namespace krys
 {
   class Colour;
+  class RoundedRect;
 }
 
 namespace krys::web
 {
-  class FloatRoundedRect;
   class GraphicsContext;
   class Path;
   class RenderStyle;
@@ -110,10 +110,9 @@ namespace krys::web
 
     KRYS_NODISCARD LayoutRoundedRect DeprecatedInnerRoundedRect() const noexcept;
 
-    KRYS_NODISCARD FloatRoundedRect DeprecatedPixelSnappedRoundedRect(float deviceScaleFactor) const noexcept;
+    KRYS_NODISCARD RoundedRect DeprecatedPixelSnappedRoundedRect(float deviceScaleFactor) const noexcept;
 
-    KRYS_NODISCARD FloatRoundedRect
-      DeprecatedPixelSnappedInnerRoundedRect(float deviceScaleFactor) const noexcept;
+    KRYS_NODISCARD RoundedRect DeprecatedPixelSnappedInnerRoundedRect(float deviceScaleFactor) const noexcept;
 
     /// @brief Whether @p rect is entirely inside the shape, without impinging on any of the corners.
     KRYS_NODISCARD bool InnerShapeContains(const LayoutRect &rect) const noexcept;

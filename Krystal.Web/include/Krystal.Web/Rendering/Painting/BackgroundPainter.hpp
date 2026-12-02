@@ -30,9 +30,13 @@
 #include "Krystal.Web/Style/Values/Backgrounds/BackgroundLayers.hpp"
 #include "Krystal.Web/Style/Values/Borders/Shadow.hpp"
 
+namespace krys
+{
+  class RoundedRect;
+}
+
 namespace krys::web
 {
-  class FloatRoundedRect;
   class GraphicsContext;
   struct PaintInfo;
   class RenderView;
@@ -142,7 +146,7 @@ namespace krys::web
                                       const LayoutPoint &paintOffset, const LayoutRect &borderBoxRect,
                                       Maybe<FillBox> overrideOrigin = std::nullopt) noexcept;
 
-    static void ClipRoundedInnerRect(GraphicsContext &, const FloatRoundedRect &clipRect) noexcept;
+    static void ClipRoundedInnerRect(GraphicsContext &, const RoundedRect &clipRect) noexcept;
 
     KRYS_NODISCARD static bool
       BoxShadowShouldBeAppliedToBackground(const RenderBoxModelObject &, const LayoutPoint &paintOffset,

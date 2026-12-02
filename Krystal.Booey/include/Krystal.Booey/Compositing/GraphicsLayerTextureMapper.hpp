@@ -156,7 +156,7 @@ namespace krys::boo
 
     bool SetBackdropFilters(const web::FilterOperations &filters) noexcept override;
 
-    void SetBackdropFiltersRect(const web::FloatRoundedRect &backdropFiltersRect) noexcept override;
+    void SetBackdropFiltersRect(const RoundedRect &backdropFiltersRect) noexcept override;
 
     void SetNeedsDisplay() noexcept override;
 
@@ -167,7 +167,7 @@ namespace krys::boo
 
     void SetContentsRect(const RectF &value) noexcept override;
 
-    void SetContentsClippingRect(const web::FloatRoundedRect &rect) noexcept override;
+    void SetContentsClippingRect(const RoundedRect &rect) noexcept override;
 
     void SetContentsRectClipsDescendants(bool contentsRectClipsDescendants) noexcept override;
 

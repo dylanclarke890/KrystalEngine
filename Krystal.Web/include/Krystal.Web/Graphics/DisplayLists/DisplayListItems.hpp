@@ -27,12 +27,12 @@
 
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Func.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/Segment.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlStyle.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItem.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/GlyphBufferMembers.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
@@ -405,16 +405,16 @@ namespace krys::web::display_list
   class ClipRoundedRect
   {
   private:
-    FloatRoundedRect _rect;
+    krys::RoundedRect _rect;
 
   public:
     constexpr static std::string_view Name = "clip-rounded-rect";
 
-    explicit ClipRoundedRect(const FloatRoundedRect &rect) noexcept : _rect(rect)
+    explicit ClipRoundedRect(const krys::RoundedRect &rect) noexcept : _rect(rect)
     {
     }
 
-    KRYS_NODISCARD const FloatRoundedRect &Rect() const noexcept
+    KRYS_NODISCARD const krys::RoundedRect &Rect() const noexcept
     {
       return _rect;
     }
@@ -449,16 +449,16 @@ namespace krys::web::display_list
   class ClipOutRoundedRect
   {
   private:
-    FloatRoundedRect _rect;
+    krys::RoundedRect _rect;
 
   public:
     constexpr static std::string_view Name = "clip-out-rounded-rect";
 
-    explicit ClipOutRoundedRect(const FloatRoundedRect &rect) noexcept : _rect(rect)
+    explicit ClipOutRoundedRect(const krys::RoundedRect &rect) noexcept : _rect(rect)
     {
     }
 
-    KRYS_NODISCARD const FloatRoundedRect &Rect() const noexcept
+    KRYS_NODISCARD const krys::RoundedRect &Rect() const noexcept
     {
       return _rect;
     }
@@ -585,14 +585,14 @@ namespace krys::web::display_list
   {
   private:
     Ref<ControlPart> _part;
-    FloatRoundedRect _borderRect;
+    krys::RoundedRect _borderRect;
     float _deviceScaleFactor;
     ControlStyle _style;
 
   public:
     constexpr static std::string_view Name = "draw-control-part";
 
-    DrawControlPart(ControlPart &, const FloatRoundedRect &borderRect, float deviceScaleFactor,
+    DrawControlPart(ControlPart &, const krys::RoundedRect &borderRect, float deviceScaleFactor,
                     ControlStyle) noexcept;
 
     DrawControlPart(const DrawControlPart &) noexcept;
@@ -607,7 +607,7 @@ namespace krys::web::display_list
 
     KRYS_NODISCARD ControlPart &Part() const noexcept;
 
-    KRYS_NODISCARD FloatRoundedRect BorderRect() const noexcept
+    KRYS_NODISCARD krys::RoundedRect BorderRect() const noexcept
     {
       return _borderRect;
     }
@@ -1448,19 +1448,19 @@ namespace krys::web::display_list
   class FillRoundedRect
   {
   private:
-    FloatRoundedRect _rect;
+    krys::RoundedRect _rect;
     Colour _color;
     web::BlendMode _blendMode;
 
   public:
     constexpr static std::string_view Name = "fill-rounded-rect";
 
-    FillRoundedRect(const FloatRoundedRect &rect, Colour color, web::BlendMode blendMode) noexcept
+    FillRoundedRect(const krys::RoundedRect &rect, Colour color, web::BlendMode blendMode) noexcept
         : _rect(rect), _color(krys::move(color)), _blendMode(blendMode)
     {
     }
 
-    KRYS_NODISCARD const FloatRoundedRect &RoundedRect() const noexcept
+    KRYS_NODISCARD const krys::RoundedRect &RoundedRect() const noexcept
     {
       return _rect;
     }
@@ -1484,13 +1484,14 @@ namespace krys::web::display_list
   {
   private:
     RectF _rect;
-    FloatRoundedRect _roundedHoleRect;
+    krys::RoundedRect _roundedHoleRect;
     Colour _color;
 
   public:
     constexpr static std::string_view Name = "fill-rect-with-rounded-hole";
 
-    FillRectWithRoundedHole(const RectF &rect, const FloatRoundedRect &roundedHoleRect, Colour color) noexcept
+    FillRectWithRoundedHole(const RectF &rect, const krys::RoundedRect &roundedHoleRect,
+                            Colour color) noexcept
         : _rect(rect), _roundedHoleRect(roundedHoleRect), _color(krys::move(color))
     {
     }
@@ -1500,7 +1501,7 @@ namespace krys::web::display_list
       return _rect;
     }
 
-    KRYS_NODISCARD const FloatRoundedRect &RoundedHoleRect() const noexcept
+    KRYS_NODISCARD const krys::RoundedRect &RoundedHoleRect() const noexcept
     {
       return _roundedHoleRect;
     }

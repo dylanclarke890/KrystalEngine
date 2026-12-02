@@ -42,11 +42,15 @@
 #include "Krystal.Web/Graphics/Paths/DashArray.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
+namespace krys
+{
+  class RoundedRect;
+}
+
 namespace krys::web
 {
   class Filter;
   class FilterResults;
-  class FloatRoundedRect;
   class Font;
   class FontCascade;
   class Gradient;
@@ -514,12 +518,12 @@ namespace krys::web
     virtual void FillRect(const RectF &, const Colour &, CompositeOperator,
                           web::BlendMode = BlendMode::Normal) noexcept;
 
-    virtual void FillRoundedRectImpl(const FloatRoundedRect &, const Colour &) noexcept = 0;
+    virtual void FillRoundedRectImpl(const RoundedRect &, const Colour &) noexcept = 0;
 
-    virtual void FillRoundedRect(const FloatRoundedRect &, const Colour &,
+    virtual void FillRoundedRect(const RoundedRect &, const Colour &,
                                  web::BlendMode = BlendMode::Normal) noexcept;
 
-    virtual void FillRectWithRoundedHole(const RectF &, const FloatRoundedRect &roundedHoleRect,
+    virtual void FillRectWithRoundedHole(const RectF &, const RoundedRect &roundedHoleRect,
                                          const Colour &) noexcept;
 
     virtual void ClearRect(const RectF &) noexcept = 0;
@@ -612,13 +616,13 @@ namespace krys::web
 
     virtual void Clip(const RectF &) noexcept = 0;
 
-    virtual void ClipRoundedRect(const FloatRoundedRect &) noexcept;
+    virtual void ClipRoundedRect(const RoundedRect &) noexcept;
 
     virtual void ClipOut(const RectF &) noexcept = 0;
 
     virtual void ClipOut(const Path &) noexcept = 0;
 
-    virtual void ClipOutRoundedRect(const FloatRoundedRect &) noexcept;
+    virtual void ClipOutRoundedRect(const RoundedRect &) noexcept;
 
     virtual void ClipPath(const Path &, WindRule = WindRule::EvenOdd) noexcept = 0;
 
@@ -648,7 +652,7 @@ namespace krys::web
     virtual void DrawDisplayList(const display_list::DisplayList &) noexcept;
 
     /// @brief Draws a form control as the theme does.
-    virtual void DrawControlPart(ControlPart &, const FloatRoundedRect &borderRect, float deviceScaleFactor,
+    virtual void DrawControlPart(ControlPart &, const RoundedRect &borderRect, float deviceScaleFactor,
                                  const ControlStyle &) noexcept;
 
     KRYS_NODISCARD RectF ComputeUnderlineBoundsForText(const RectF &, bool printing) noexcept;

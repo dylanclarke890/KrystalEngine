@@ -89,8 +89,9 @@ namespace krys::web::style
 
   // MARK: - Evaluation
 
-  FloatRoundedRect::Radii Evaluation<BorderRadius, FloatRoundedRect::Radii>::operator()(
-    const BorderRadius &value, SizeF referenceSize, ZoomNeeded token) noexcept
+  RoundedRect::Radii Evaluation<BorderRadius, RoundedRect::Radii>::operator()(const BorderRadius &value,
+                                                                              SizeF referenceSize,
+                                                                              ZoomNeeded token) noexcept
   {
     return {
       Evaluate<SizeF>(value.TopLeft(), referenceSize, token),

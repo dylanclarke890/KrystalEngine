@@ -98,9 +98,9 @@ namespace krys::boo
     void FillRect(const RectF &, web::Gradient &, const AffineTransform &,
                   RequiresClipToRect = RequiresClipToRect::Yes) noexcept override;
 
-    void FillRoundedRectImpl(const web::FloatRoundedRect &, const Colour &) noexcept override;
+    void FillRoundedRectImpl(const RoundedRect &, const Colour &) noexcept override;
 
-    void FillRectWithRoundedHole(const RectF &, const web::FloatRoundedRect &roundedHoleRect,
+    void FillRectWithRoundedHole(const RectF &, const RoundedRect &roundedHoleRect,
                                  const Colour &) noexcept override;
 
     void ClearRect(const RectF &) noexcept override;
@@ -119,13 +119,13 @@ namespace krys::boo
 
     void Clip(const RectF &) noexcept override;
 
-    void ClipRoundedRect(const web::FloatRoundedRect &) noexcept override;
+    void ClipRoundedRect(const RoundedRect &) noexcept override;
 
     void ClipOut(const RectF &) noexcept override;
 
     void ClipOut(const web::Path &) noexcept override;
 
-    void ClipOutRoundedRect(const web::FloatRoundedRect &) noexcept override;
+    void ClipOutRoundedRect(const RoundedRect &) noexcept override;
 
     void ClipPath(const web::Path &, WindRule = WindRule::EvenOdd) noexcept override;
 

@@ -24,10 +24,10 @@
  */
 
 #include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
@@ -646,8 +646,7 @@ namespace krys::web
     }
   }
 
-  void BackgroundPainter::ClipRoundedInnerRect(GraphicsContext &context,
-                                               const FloatRoundedRect &clipRect) noexcept
+  void BackgroundPainter::ClipRoundedInnerRect(GraphicsContext &context, const RoundedRect &clipRect) noexcept
   {
     if (!clipRect.IsRenderable()) KRYS_UNLIKELY
     {

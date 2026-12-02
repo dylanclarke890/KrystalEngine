@@ -22,44 +22,6 @@ namespace krys::boo
             static_cast<uint8>(std::lround(static_cast<float>(opacity) * std::max(alpha, 0.f)))};
   }
 
-  Maybe<RoundedRect> ToCircularRoundedRect(const web::FloatRoundedRect &rect) noexcept
-  {
-    // A corner this close to circular is drawn as the circle between its radii: no point of its curve moves
-    // by more than half the difference, a thirty-second of a pixel.
-    constexpr float circularCornerTolerance = 1.f / 16.f;
-
-    const auto &radii = rect.GetRadii();
-    auto circular = [](const SizeF &radius)
-    {
-      return std::abs(radius.Width() - radius.Height()) <= circularCornerTolerance;
-    };
-    if (!circular(radii.TopLeft()) || !circular(radii.TopRight()) || !circular(radii.BottomRight())
-        || !circular(radii.BottomLeft()))
-    {
-      return std::nullopt;
-    }
-    auto radius = [](const SizeF &corner)
-    {
-      return (corner.Width() + corner.Height()) / 2.f;
-    };
-    return RoundedRect {.Rect = rect.Rect(),
-                        .Radii = {.TopLeft = radius(radii.TopLeft()),
-                                  .TopRight = radius(radii.TopRight()),
-                                  .BottomRight = radius(radii.BottomRight()),
-                                  .BottomLeft = radius(radii.BottomLeft())}};
-  }
-
-  void AddRoundedRect(Path &path, const web::FloatRoundedRect &rect) noexcept
-  {
-    const auto &radii = rect.GetRadii();
-    auto toVec = [](const SizeF &size)
-    {
-      return Vec2f {size.Width(), size.Height()};
-    };
-    path.AddRoundedRect(rect.Rect(), {toVec(radii.TopLeft()), toVec(radii.TopRight()),
-                                      toVec(radii.BottomRight()), toVec(radii.BottomLeft())});
-  }
-
   namespace
   {
     /// @brief Builds a `Path` from a path's segments, as upstream's Skia path does.
@@ -141,7 +103,7 @@ namespace krys::boo
 
       void AddData(const web::PathRoundedRect &data) noexcept
       {
-        AddRoundedRect(_path, data.RoundedRect);
+        _path.AddRoundedRect(data.RoundedRect);
       }
 
       void AddData(const web::PathContinuousRoundedRect &data) noexcept

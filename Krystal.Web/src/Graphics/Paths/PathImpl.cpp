@@ -36,7 +36,7 @@ namespace krys::web
     Add(PathCloseSubpath {});
   }
 
-  SmallList<PathSegment, 10> PathImpl::BeziersForRoundedRect(const FloatRoundedRect &roundedRect) noexcept
+  SmallList<PathSegment, 10> PathImpl::BeziersForRoundedRect(const RoundedRect &roundedRect) noexcept
   {
     const auto &radii = roundedRect.GetRadii();
     const auto &rect = roundedRect.Rect();

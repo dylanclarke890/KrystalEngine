@@ -36,7 +36,7 @@ namespace krys::web
   public:
     SliderTrackAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
 
-    void Draw(GraphicsContext &, const FloatRoundedRect &borderRect, float deviceScaleFactor,
+    void Draw(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
               const ControlStyle &) noexcept override;
 
   private:

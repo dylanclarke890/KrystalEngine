@@ -6,8 +6,8 @@
 #include "Krystal.Core/Types/Expected.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp"
 
@@ -104,7 +104,7 @@ namespace krys::boo
     void DrawSolidColor(const RectF &rect, const TransformationMatrix &matrix, const Colour &color,
                         bool isBlendingAllowed) noexcept;
 
-    void BeginClip(const TransformationMatrix &modelViewMatrix, const web::FloatRoundedRect &rect) noexcept;
+    void BeginClip(const TransformationMatrix &modelViewMatrix, const RoundedRect &rect) noexcept;
 
     void EndClip() noexcept;
 

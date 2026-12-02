@@ -34,15 +34,15 @@ namespace krys::web::style
 {
   // MARK: - Path Caching
 
-  struct RoundedInsetPathPolicy : public TinyLRUCachePolicy<FloatRoundedRect, web::Path>
+  struct RoundedInsetPathPolicy : public TinyLRUCachePolicy<RoundedRect, web::Path>
   {
   public:
-    KRYS_NODISCARD static bool IsKeyNull(const FloatRoundedRect &rect) noexcept
+    KRYS_NODISCARD static bool IsKeyNull(const RoundedRect &rect) noexcept
     {
       return rect.IsEmpty();
     }
 
-    KRYS_NODISCARD static web::Path CreateValueForKey(const FloatRoundedRect &rect) noexcept
+    KRYS_NODISCARD static web::Path CreateValueForKey(const RoundedRect &rect) noexcept
     {
       web::Path path;
       path.AddRoundedRect(rect, PathRoundedRect::Strategy::PreferBezier);
@@ -50,9 +50,9 @@ namespace krys::web::style
     }
   };
 
-  static const web::Path &CachedRoundedInsetPath(const FloatRoundedRect &rect)
+  static const web::Path &CachedRoundedInsetPath(const RoundedRect &rect)
   {
-    static NeverDestroyed<TinyLRUCache<FloatRoundedRect, web::Path, 4, RoundedInsetPathPolicy>> cache;
+    static NeverDestroyed<TinyLRUCache<RoundedRect, web::Path, 4, RoundedInsetPathPolicy>> cache;
     return cache->Get(rect);
   }
 
@@ -73,9 +73,9 @@ namespace krys::web::style
                         - Evaluate<float>(value.Insets.Bottom(), boundingSize.Height(), style::ZoomNeeded {}),
                       0)};
 
-    auto radii = Evaluate<FloatRoundedRect::Radii>(value.Radii, boundingSize, style::ZoomNeeded {});
+    auto radii = Evaluate<RoundedRect::Radii>(value.Radii, boundingSize, style::ZoomNeeded {});
     radii.Scale(CalcBorderRadiiConstraintScaleFor(rect, radii));
 
-    return CachedRoundedInsetPath(FloatRoundedRect {rect, radii});
+    return CachedRoundedInsetPath(RoundedRect {rect, radii});
   }
 }

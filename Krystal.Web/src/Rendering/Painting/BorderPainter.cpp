@@ -27,8 +27,8 @@
 #include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
@@ -923,7 +923,7 @@ namespace krys::web
           auto centerlineRect = centerline.Rect();
           Contract(centerlineRect, FloatBoxExtent {top, right, bottom, left});
           Path centerlinePath;
-          centerlinePath.AddRoundedRect(FloatRoundedRect(centerlineRect, centerlineRadii));
+          centerlinePath.AddRoundedRect(RoundedRect(centerlineRect, centerlineRadii));
           if (auto pattern =
                 GraphicsContext::DashPatternForStrokeLength(centerlinePath.Length(), thickness, true))
           {

@@ -38,11 +38,11 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/Point3.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerClient.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp"
@@ -173,12 +173,12 @@ namespace krys::web
     PointF _replicatedLayerPosition;           // For a replica layer, the position of the replica.
 
     RectF _contentsRect;
-    FloatRoundedRect _contentsClippingRect;
+    RoundedRect _contentsClippingRect;
     SizeF _contentsTilePhase;
     SizeF _contentsTileSize;
     ScalingFilter _contentsMinificationFilter {ScalingFilter::Linear};
     ScalingFilter _contentsMagnificationFilter {ScalingFilter::Linear};
-    FloatRoundedRect _backdropFiltersRect;
+    RoundedRect _backdropFiltersRect;
     Maybe<RectF> _animationExtent;
 
   public:
@@ -555,12 +555,12 @@ namespace krys::web
       return true;
     }
 
-    virtual void SetBackdropFiltersRect(const FloatRoundedRect &backdropFiltersRect) noexcept
+    virtual void SetBackdropFiltersRect(const RoundedRect &backdropFiltersRect) noexcept
     {
       _backdropFiltersRect = backdropFiltersRect;
     }
 
-    KRYS_NODISCARD const FloatRoundedRect &BackdropFiltersRect() const noexcept
+    KRYS_NODISCARD const RoundedRect &BackdropFiltersRect() const noexcept
     {
       return _backdropFiltersRect;
     }
@@ -636,12 +636,12 @@ namespace krys::web
     }
 
     // Set a rounded rect that will be used to clip the layer contents.
-    KRYS_NODISCARD FloatRoundedRect ContentsClippingRect() const noexcept
+    KRYS_NODISCARD RoundedRect ContentsClippingRect() const noexcept
     {
       return _contentsClippingRect;
     }
 
-    virtual void SetContentsClippingRect(const FloatRoundedRect &roundedRect) noexcept
+    virtual void SetContentsClippingRect(const RoundedRect &roundedRect) noexcept
     {
       _contentsClippingRect = roundedRect;
     }

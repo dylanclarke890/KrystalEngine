@@ -28,59 +28,51 @@
  * OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
 
-namespace krys::web
+namespace krys
 {
-  FloatRoundedRect::FloatRoundedRect(const LayoutRoundedRect &rect) noexcept
-      : _rect(rect.Rect()), _radii(rect.GetRadii())
+  RoundedRect::RoundedRect(float x, float y, float width, float height) noexcept : _rect(x, y, width, height)
   {
   }
 
-  FloatRoundedRect::FloatRoundedRect(float x, float y, float width, float height) noexcept
-      : _rect(x, y, width, height)
+  RoundedRect::RoundedRect(const RectF &rect, const Radii &radii) noexcept : _rect(rect), _radii(radii)
   {
   }
 
-  FloatRoundedRect::FloatRoundedRect(const RectF &rect, const Radii &radii) noexcept
-      : _rect(rect), _radii(radii)
-  {
-  }
-
-  FloatRoundedRect::FloatRoundedRect(const RectF &rect, const SizeF &topLeft, const SizeF &topRight,
-                                     const SizeF &bottomLeft, const SizeF &bottomRight) noexcept
+  RoundedRect::RoundedRect(const RectF &rect, const SizeF &topLeft, const SizeF &topRight,
+                           const SizeF &bottomLeft, const SizeF &bottomRight) noexcept
       : _rect(rect), _radii(topLeft, topRight, bottomLeft, bottomRight)
   {
   }
 
-  bool FloatRoundedRect::Radii::IsZero() const noexcept
+  bool RoundedRect::Radii::IsZero() const noexcept
   {
     return _topLeft.IsZero() && _topRight.IsZero() && _bottomLeft.IsZero() && _bottomRight.IsZero();
   }
 
-  bool FloatRoundedRect::Radii::HasEvenCorners() const noexcept
+  bool RoundedRect::Radii::HasEvenCorners() const noexcept
   {
     return AreEssentiallyEqual(_topLeft, _topRight) && AreEssentiallyEqual(_topLeft, _bottomLeft)
            && AreEssentiallyEqual(_topLeft, _bottomRight);
   }
 
-  bool FloatRoundedRect::Radii::IsUniformCornerRadius() const noexcept
+  bool RoundedRect::Radii::IsUniformCornerRadius() const noexcept
   {
     return AreEssentiallyEqual(_topLeft.Width(), _topLeft.Height()) && HasEvenCorners();
   }
 
-  void FloatRoundedRect::Radii::Scale(float factor) noexcept
+  void RoundedRect::Radii::Scale(float factor) noexcept
   {
     Scale(factor, factor);
   }
 
-  void FloatRoundedRect::Radii::Scale(float horizontalFactor, float verticalFactor) noexcept
+  void RoundedRect::Radii::Scale(float horizontalFactor, float verticalFactor) noexcept
   {
     if (horizontalFactor == 1 && verticalFactor == 1)
     {
@@ -110,8 +102,8 @@ namespace krys::web
     }
   }
 
-  void FloatRoundedRect::Radii::Expand(float topWidth, float bottomWidth, float leftWidth,
-                                       float rightWidth) noexcept
+  void RoundedRect::Radii::Expand(float topWidth, float bottomWidth, float leftWidth,
+                                  float rightWidth) noexcept
   {
     if (_topLeft.Width() > 0 && _topLeft.Height() > 0)
     {
@@ -135,7 +127,7 @@ namespace krys::web
     }
   }
 
-  void FloatRoundedRect::Radii::ExpandEvenIfZero(float size) noexcept
+  void RoundedRect::Radii::ExpandEvenIfZero(float size) noexcept
   {
     auto expand = [&](auto &corner)
     {
@@ -155,7 +147,7 @@ namespace krys::web
     return cornerRect.Width() * sqrt(1 - (y * y) / (cornerRect.Height() * cornerRect.Height()));
   }
 
-  bool FloatRoundedRect::XInterceptsAtY(float y, float &minXIntercept, float &maxXIntercept) const noexcept
+  bool RoundedRect::XInterceptsAtY(float y, float &minXIntercept, float &maxXIntercept) const noexcept
   {
     if (y < Rect().Y() || y > Rect().MaxY())
     {
@@ -204,7 +196,7 @@ namespace krys::web
     return true;
   }
 
-  bool FloatRoundedRect::IsRenderable() const noexcept
+  bool RoundedRect::IsRenderable() const noexcept
   {
     return _radii.TopLeft().Width() >= 0 && _radii.TopLeft().Height() >= 0 && _radii.BottomLeft().Width() >= 0
            && _radii.BottomLeft().Height() >= 0 && _radii.TopRight().Width() >= 0
@@ -216,7 +208,7 @@ namespace krys::web
            && _radii.TopRight().Height() + _radii.BottomRight().Height() <= _rect.Height();
   }
 
-  void FloatRoundedRect::InflateWithRadii(float size) noexcept
+  void RoundedRect::InflateWithRadii(float size) noexcept
   {
     RectF old = _rect;
 
@@ -235,7 +227,7 @@ namespace krys::web
     _radii.Scale(factor);
   }
 
-  void FloatRoundedRect::AdjustRadii() noexcept
+  void RoundedRect::AdjustRadii() noexcept
   {
     float maxRadiusWidth = std::max(_radii.TopLeft().Width() + _radii.TopRight().Width(),
                                     _radii.BottomLeft().Width() + _radii.BottomRight().Width());
@@ -253,98 +245,13 @@ namespace krys::web
   }
 
   // This is conservative; it does not test intrusion into the corner rects.
-  bool FloatRoundedRect::IntersectionIsRectangular(const RectF &rect) const noexcept
+  bool RoundedRect::IntersectionIsRectangular(const RectF &rect) const noexcept
   {
     return !(rect.Intersects(TopLeftCorner()) || rect.Intersects(TopRightCorner())
              || rect.Intersects(BottomLeftCorner()) || rect.Intersects(BottomRightCorner()));
   }
 
-  Path FloatRoundedRect::GetPath() const noexcept
-  {
-    Path path;
-    path.AddRoundedRect(*this);
-    return path;
-  }
-
-  Region ApproximateAsRegion(const FloatRoundedRect &roundedRect, unsigned stepLength) noexcept
-  {
-    Region region;
-
-    if (roundedRect.IsEmpty())
-    {
-      return region;
-    }
-
-    auto rect = LayoutRect(roundedRect.Rect());
-    region.Unite(EnclosingRectI(rect));
-
-    if (!roundedRect.IsRounded())
-    {
-      return region;
-    }
-
-    auto &radii = roundedRect.GetRadii();
-
-    auto makeRectI = [](LayoutPoint a, LayoutPoint b)
-    {
-      return EnclosingRectI(LayoutRect {LayoutPoint {std::min(a.X(), b.X()), std::min(a.Y(), b.Y())},
-                                        LayoutPoint {std::max(a.X(), b.X()), std::max(a.Y(), b.Y())}});
-    };
-
-    auto subtractCornerRects =
-      [&](LayoutPoint corner, LayoutPoint ellipsisCenter, SizeF axes, double fromAngle)
-    {
-      double toAngle = fromAngle + std::numbers::pi / 2;
-
-      // Substract more rects for longer, more rounded arcs.
-      auto arcLengthFactor = RoundToInt(std::min(axes.Width(), axes.Height()));
-      auto count = (arcLengthFactor + (stepLength / 2)) / stepLength;
-
-      constexpr auto maximumCount = 20u;
-      count = std::min(maximumCount, count);
-
-      for (decltype(count) i = 0; i < count; ++i)
-      {
-        auto angle = fromAngle + (i + 1) * (toAngle - fromAngle) / (count + 1);
-        auto ellipsisPoint =
-          LayoutPoint(PointD(axes.Width() * std::cos(angle), axes.Height() * std::sin(angle)));
-        auto cornerRect = makeRectI(corner, ellipsisCenter + ellipsisPoint);
-        region.Subtract(cornerRect);
-      }
-    };
-
-    {
-      auto corner = rect.MaxXMaxYCorner();
-      auto axes = radii.BottomRight();
-      auto ellipsisCenter = LayoutPoint(PointF(corner.X() - axes.Width(), corner.Y() - axes.Height()));
-      subtractCornerRects(corner, ellipsisCenter, axes, 0);
-    }
-
-    {
-      auto corner = rect.MinXMaxYCorner();
-      auto axes = radii.BottomLeft();
-      auto ellipsisCenter = LayoutPoint(PointF(corner.X() + axes.Width(), corner.Y() - axes.Height()));
-      subtractCornerRects(corner, ellipsisCenter, axes, std::numbers::pi / 2);
-    }
-
-    {
-      auto corner = rect.MinXMinYCorner();
-      auto axes = radii.TopLeft();
-      auto ellipsisCenter = LayoutPoint(PointF(corner.X() + axes.Width(), corner.Y() + axes.Height()));
-      subtractCornerRects(corner, ellipsisCenter, axes, std::numbers::pi);
-    }
-
-    {
-      auto corner = rect.MaxXMinYCorner();
-      auto axes = radii.TopRight();
-      auto ellipsisCenter = LayoutPoint(PointF(corner.X() - axes.Width(), corner.Y() + axes.Height()));
-      subtractCornerRects(corner, ellipsisCenter, axes, std::numbers::pi * 3 / 2);
-    }
-
-    return region;
-  }
-
-  TextStream &operator<<(TextStream &ts, const FloatRoundedRect &roundedRect) noexcept
+  TextStream &operator<<(TextStream &ts, const RoundedRect &roundedRect) noexcept
   {
     ts << roundedRect.Rect();
     ts.DumpProperty(u8"top-left", roundedRect.GetRadii().TopLeft());

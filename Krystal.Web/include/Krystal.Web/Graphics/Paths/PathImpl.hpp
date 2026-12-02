@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/Paths/PathElement.hpp"
 #include "Krystal.Web/Graphics/Paths/PathSegment.hpp"
 
@@ -91,7 +91,7 @@ namespace krys::web
 
     void AddLinesForRect(const RectF &) noexcept;
 
-    KRYS_NODISCARD static SmallList<PathSegment, 10> BeziersForRoundedRect(const FloatRoundedRect &) noexcept;
+    KRYS_NODISCARD static SmallList<PathSegment, 10> BeziersForRoundedRect(const RoundedRect &) noexcept;
 
     virtual void ApplySegments(const PathSegmentApplier &) const noexcept;
 

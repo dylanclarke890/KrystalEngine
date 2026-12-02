@@ -635,8 +635,8 @@ namespace krys::web
       return std::make_pair(cp1, cp2);
     }
 
-    KRYS_NODISCARD FloatRoundedRect::Radii
-      AdjustedRadiiForHuggingCurve(const FloatRoundedRect::Radii &inputRadii, float outlineOffset) noexcept
+    KRYS_NODISCARD RoundedRect::Radii AdjustedRadiiForHuggingCurve(const RoundedRect::Radii &inputRadii,
+                                                                   float outlineOffset) noexcept
     {
       // This adjusts the radius so that it follows the border curve even when offset is present.
       auto adjustedRadius = [outlineOffset](const SizeF &radius)
@@ -704,7 +704,7 @@ namespace krys::web
     auto roundedRect = [&radii, outlineOffset, deviceScaleFactor](const RectF &rect)
     {
       auto adjustedRadii = AdjustedRadiiForHuggingCurve(
-        style::Evaluate<FloatRoundedRect::Radii>(radii, rect.Size(), style::ZoomNeeded {}), outlineOffset);
+        style::Evaluate<RoundedRect::Radii>(radii, rect.Size(), style::ZoomNeeded {}), outlineOffset);
       adjustedRadii.Scale(CalcBorderRadiiConstraintScaleFor(rect, adjustedRadii));
 
       LayoutRoundedRect layoutRoundedRect(
@@ -744,9 +744,9 @@ namespace krys::web
     auto lastLineRect = isLeftToRight ? rects.at(rects.size() - 1) : rects.at(0);
     // Adjust radius so that it matches the box border.
     auto firstLineRadii =
-      style::Evaluate<FloatRoundedRect::Radii>(radii, firstLineRect.Size(), style::ZoomNeeded {});
+      style::Evaluate<RoundedRect::Radii>(radii, firstLineRect.Size(), style::ZoomNeeded {});
     auto lastLineRadii =
-      style::Evaluate<FloatRoundedRect::Radii>(radii, lastLineRect.Size(), style::ZoomNeeded {});
+      style::Evaluate<RoundedRect::Radii>(radii, lastLineRect.Size(), style::ZoomNeeded {});
     firstLineRadii.Scale(CalcBorderRadiiConstraintScaleFor(firstLineRect, firstLineRadii));
     lastLineRadii.Scale(CalcBorderRadiiConstraintScaleFor(lastLineRect, lastLineRadii));
 

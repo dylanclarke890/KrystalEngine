@@ -93,7 +93,7 @@ namespace krys::web
 
     void AddRect(const RectF &) noexcept;
 
-    void AddRoundedRect(const FloatRoundedRect &,
+    void AddRoundedRect(const RoundedRect &,
                         PathRoundedRect::Strategy = PathRoundedRect::Strategy::PreferNative) noexcept;
 
     void AddRoundedRect(const RectF &, const SizeF &roundingRadii,

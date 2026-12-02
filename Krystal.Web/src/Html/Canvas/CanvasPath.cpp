@@ -39,8 +39,8 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -465,7 +465,7 @@ namespace krys::web::html
     // (Its clockwise substeps are Path::AddRoundedRect's.)
     if (clockwise)
     {
-      _path.AddRoundedRect(FloatRoundedRect {
+      _path.AddRoundedRect(RoundedRect {
         RectF(x, y, width, height),
         {upperLeft.X(), upperLeft.Y()},
         {upperRight.X(), upperRight.Y()},

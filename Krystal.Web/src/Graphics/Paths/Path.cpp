@@ -131,8 +131,8 @@ namespace krys::web
     return nullptr;
   }
 
-  KRYS_NODISCARD static FloatRoundedRect CalculateEvenRoundedRect(const RectF &rect,
-                                                                  const SizeF &roundingRadii) noexcept
+  KRYS_NODISCARD static RoundedRect CalculateEvenRoundedRect(const RectF &rect,
+                                                             const SizeF &roundingRadii) noexcept
   {
     SizeF radius(roundingRadii);
     SizeF halfSize = rect.Size() / 2;
@@ -162,10 +162,10 @@ namespace krys::web
       radius.SetHeight(halfSize.Height());
     }
 
-    return FloatRoundedRect(rect, radius, radius, radius, radius);
+    return RoundedRect(rect, radius, radius, radius, radius);
   }
 
-  void Path::AddRoundedRect(const FloatRoundedRect &roundedRect, PathRoundedRect::Strategy strategy) noexcept
+  void Path::AddRoundedRect(const RoundedRect &roundedRect, PathRoundedRect::Strategy strategy) noexcept
   {
     if (roundedRect.IsEmpty())
     {
@@ -209,7 +209,7 @@ namespace krys::web
 
   void Path::AddRoundedRect(const LayoutRoundedRect &rect) noexcept
   {
-    AddRoundedRect(FloatRoundedRect(rect));
+    AddRoundedRect(RoundedRect(rect));
   }
 
   void Path::AddContinuousRoundedRect(const RectF &rect, const float cornerRadius) noexcept
@@ -438,7 +438,7 @@ namespace krys::web
           return;
         }
 
-        auto applyBeziers = [&applier](const FloatRoundedRect &roundedRect)
+        auto applyBeziers = [&applier](const RoundedRect &roundedRect)
         {
           for (const auto &bezierSegment : PathImpl::BeziersForRoundedRect(roundedRect))
           {
@@ -462,8 +462,8 @@ namespace krys::web
         }
         else if (const auto *ellipse = std::get_if<PathEllipseInRect>(&segment.GetData()))
         {
-          applyBeziers(FloatRoundedRect(
-            ellipse->Rect, FloatRoundedRect::Radii(ellipse->Rect.Width() / 2, ellipse->Rect.Height() / 2)));
+          applyBeziers(RoundedRect(
+            ellipse->Rect, RoundedRect::Radii(ellipse->Rect.Width() / 2, ellipse->Rect.Height() / 2)));
         }
       });
   }

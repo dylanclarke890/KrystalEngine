@@ -28,7 +28,7 @@
  */
 
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -199,12 +199,12 @@ namespace krys::web
     return _innerEdgeRect;
   }
 
-  FloatRoundedRect BorderShape::DeprecatedPixelSnappedRoundedRect(float deviceScaleFactor) const noexcept
+  RoundedRect BorderShape::DeprecatedPixelSnappedRoundedRect(float deviceScaleFactor) const noexcept
   {
     return _borderRect.PixelSnappedRoundedRectForPainting(deviceScaleFactor);
   }
 
-  FloatRoundedRect BorderShape::DeprecatedPixelSnappedInnerRoundedRect(float deviceScaleFactor) const noexcept
+  RoundedRect BorderShape::DeprecatedPixelSnappedInnerRoundedRect(float deviceScaleFactor) const noexcept
   {
     return _innerEdgeRect.PixelSnappedRoundedRectForPainting(deviceScaleFactor);
   }
@@ -253,7 +253,7 @@ namespace krys::web
 
   namespace
   {
-    void AddRoundedRectToPath(const FloatRoundedRect &roundedRect, Path &path) noexcept
+    void AddRoundedRectToPath(const RoundedRect &roundedRect, Path &path) noexcept
     {
       if (roundedRect.IsRounded())
       {

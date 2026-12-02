@@ -26,7 +26,7 @@
  */
 
 #include "Krystal.Web/Graphics/Adwaita/InnerSpinButtonAdwaita.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -41,7 +41,7 @@ namespace krys::web
   {
   }
 
-  void InnerSpinButtonAdwaita::Draw(GraphicsContext &graphicsContext, const FloatRoundedRect &borderRect,
+  void InnerSpinButtonAdwaita::Draw(GraphicsContext &graphicsContext, const RoundedRect &borderRect,
                                     float /*deviceScaleFactor*/, const ControlStyle &style) noexcept
   {
     GraphicsContextStateSaver stateSaver(graphicsContext);
@@ -90,7 +90,7 @@ namespace krys::web
     {
       if (style.States.contains(ControlStyle::State::SpinUp))
       {
-        path.AddRoundedRect(FloatRoundedRect(buttonRect, corner, corner, {}, {}));
+        path.AddRoundedRect(RoundedRect(buttonRect, corner, corner, {}, {}));
         if (style.States.contains(ControlStyle::State::Pressed))
         {
           graphicsContext.SetFillColor(spinButtonBackgroundPressedColor);
@@ -110,7 +110,7 @@ namespace krys::web
     {
       if (!style.States.contains(ControlStyle::State::SpinUp))
       {
-        path.AddRoundedRect(FloatRoundedRect(buttonRect, {}, {}, corner, corner));
+        path.AddRoundedRect(RoundedRect(buttonRect, {}, {}, corner, corner));
         if (style.States.contains(ControlStyle::State::Pressed))
         {
           graphicsContext.SetFillColor(spinButtonBackgroundPressedColor);

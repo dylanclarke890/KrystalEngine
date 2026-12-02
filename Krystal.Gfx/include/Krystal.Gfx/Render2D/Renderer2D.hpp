@@ -24,13 +24,13 @@
 #include "Krystal.Gfx/Render2D/PathStroker.hpp"
 #include "Krystal.Gfx/Sampler.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Paint/BlendMode.hpp"
 #include "Krystal.Paint/CompositeOperator.hpp"
 #include "Krystal.Paint/DropShadow.hpp"
 #include "Krystal.Paint/FilterGraph.hpp"
 #include "Krystal.Paint/LayerFilter.hpp"
 #include "Krystal.Paint/Path.hpp"
-#include "Krystal.Paint/RoundedRect.hpp"
 #include "Krystal.Paint/StrokeStyle.hpp"
 
 namespace krys::gfx
@@ -48,6 +48,38 @@ namespace krys::gfx
     /// are kept.
     Maybe<Array<float, 4>> ClearColour;
   };
+
+  /// @brief The radius of each corner of a rounded rect with circular corners, in pixels.
+  struct CornerRadii
+  {
+    float TopLeft {0.f};
+    float TopRight {0.f};
+    float BottomRight {0.f};
+    float BottomLeft {0.f};
+
+    constexpr bool operator==(const CornerRadii &) const noexcept = default;
+
+    /// @brief The same radius on every corner.
+    KRYS_NODISCARD constexpr static CornerRadii Uniform(float radius) noexcept
+    {
+      return {radius, radius, radius, radius};
+    }
+  };
+
+  /// @brief A rect with circular corners: the rounded rect `Renderer2D` draws and clips analytically.
+  struct CircularRoundedRect
+  {
+    RectF Rect {};
+    CornerRadii Radii {};
+
+    constexpr bool operator==(const CircularRoundedRect &) const noexcept = default;
+  };
+
+  /// @brief @p rect with circular corners, when every corner is circular or within a sixteenth of a pixel of
+  /// it; `Renderer2D` draws and clips other rounded rects as paths.
+  /// @note Snapping a box to device pixels scales its radii with it, so a box's circular corners come out a
+  /// little elliptical (16 by 15.99, say); drawn as paths, each such box would cost a coverage mask.
+  KRYS_NODISCARD Maybe<CircularRoundedRect> ToCircularRoundedRect(const RoundedRect &rect) noexcept;
 
   /// @brief How `Renderer2D::DrawImage` samples and blends an image.
   struct ImageOptions
@@ -215,7 +247,7 @@ namespace krys::gfx
     /// @brief A clip to a rounded rect, or out of one, in the coordinates of the transform it was made under.
     struct ClipShape
     {
-      RoundedRect Shape {};
+      CircularRoundedRect Shape {};
       /// @brief Maps target pixels into the shape's coordinates.
       AffineTransform Inverse {};
       bool Out {false};
@@ -651,12 +683,12 @@ namespace krys::gfx
 
     /// @brief Fills a rounded rect. Negative radii are treated as zero, and radii that don't fit are scaled
     /// down together until they do, as CSS does for `border-radius`.
+    /// @note A rounded rect without circular corners (see `ToCircularRoundedRect`) is filled as a path; so
+    /// are such clips and holes.
     void FillRoundedRect(const RoundedRect &rect, const Paint2D &paint) noexcept;
 
     /// @brief Fills a rect except for a rounded rect inside it: a border's usual shape. Its radii are
     /// constrained as `FillRoundedRect`'s are.
-    /// @note Holes have circular corners. For elliptical ones, fill a path with the rect and the hole under
-    /// `WindRule::EvenOdd`.
     void FillRectWithRoundedHole(const RectF &rect, const RoundedRect &hole, const Paint2D &paint) noexcept;
 
     /// @brief Draws the `source` texels of a texture into `destination`, scaling to fit.
@@ -767,7 +799,7 @@ namespace krys::gfx
                     FilterEdgeMode edgeMode) noexcept;
 
     /// @brief Adds a rounded rect in `transform`'s coordinates, its radii constrained.
-    void AddRoundedRect(const RoundedRect &rect, const ResolvedPaint &paint,
+    void AddRoundedRect(const CircularRoundedRect &rect, const ResolvedPaint &paint,
                         const AffineTransform &transform) noexcept;
 
     /// @brief Fills in the instance's transform and adds it to the batch it can join, or a new one; skips it
@@ -817,7 +849,7 @@ namespace krys::gfx
     void RecordPass(CommandBuffer &commands, const Pass &pass, const FrameResources &resources) noexcept;
 
     /// @brief Adds a shape clip to the current chain, in a new chain.
-    void AddClip(RoundedRect shape, bool out) noexcept;
+    void AddClip(CircularRoundedRect shape, bool out) noexcept;
 
     /// @brief Adds a path clip to the current chain, in a new chain.
     void AddPathClip(const Path &path, WindRule rule, bool out) noexcept;

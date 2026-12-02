@@ -27,8 +27,8 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderAncestorIterator.hpp"
@@ -594,7 +594,9 @@ namespace krys::web
         {
           return false;
         }
-        return FloatRoundedRect {referenceBox}.GetPath().Contains(point);
+        Path path;
+        path.AddRoundedRect(RoundedRect {referenceBox});
+        return path.Contains(point);
       }
       return true;
     }
@@ -619,7 +621,9 @@ namespace krys::web
     else if (auto box = clipPath.TryBox())
     {
       auto referenceBox = ClipPathReferenceBox(renderer, box->ReferenceBox());
-      context.ClipPath(FloatRoundedRect {referenceBox}.GetPath());
+      Path path;
+      path.AddRoundedRect(RoundedRect {referenceBox});
+      context.ClipPath(path);
     }
   }
 

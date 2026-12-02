@@ -31,7 +31,7 @@
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Region.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include <algorithm>
@@ -357,28 +357,27 @@ namespace krys::web
     return true;
   }
 
-  FloatRoundedRect
-    LayoutRoundedRect::PixelSnappedRoundedRectForPainting(float deviceScaleFactor) const noexcept
+  RoundedRect LayoutRoundedRect::PixelSnappedRoundedRectForPainting(float deviceScaleFactor) const noexcept
   {
     LayoutRect originalRect = Rect();
     if (originalRect.IsEmpty())
     {
-      return FloatRoundedRect(originalRect, GetRadii());
+      return RoundedRect(originalRect, GetRadii());
     }
 
     RectF pixelSnappedRect = SnapRectToDevicePixels(originalRect, deviceScaleFactor);
 
     if (!IsRenderable())
     {
-      return FloatRoundedRect(pixelSnappedRect, GetRadii());
+      return RoundedRect(pixelSnappedRect, GetRadii());
     }
 
     // Snapping usually does not alter size, but when it does, we need to make sure that the final rect is
     // still renderable by distributing the size delta proportionally.
-    FloatRoundedRect::Radii adjustedRadii = GetRadii();
+    RoundedRect::Radii adjustedRadii = GetRadii();
     adjustedRadii.Scale(pixelSnappedRect.Width() / originalRect.Width().ToFloat(),
                         pixelSnappedRect.Height() / originalRect.Height().ToFloat());
-    FloatRoundedRect snappedRoundedRect = FloatRoundedRect(pixelSnappedRect, adjustedRadii);
+    RoundedRect snappedRoundedRect = RoundedRect(pixelSnappedRect, adjustedRadii);
     if (!snappedRoundedRect.IsRenderable())
     {
       // Floating point mantissa overflow can produce a non-renderable rounded rect.

@@ -39,7 +39,6 @@ target_sources(Krystal.Paint
       include/Krystal.Paint/LayerFilter.hpp
       include/Krystal.Paint/PaintTextStream.hpp
       include/Krystal.Paint/Path.hpp
-      include/Krystal.Paint/RoundedRect.hpp
       include/Krystal.Paint/StrokeStyle.hpp
       include/Krystal.Paint/WindRule.hpp
 

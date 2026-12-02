@@ -119,7 +119,7 @@ namespace krys::web::display_list
 
     void UpdateStateForClip(const RectF &) noexcept;
 
-    void UpdateStateForClipRoundedRect(const FloatRoundedRect &) noexcept;
+    void UpdateStateForClipRoundedRect(const RoundedRect &) noexcept;
 
     void UpdateStateForClipPath(const Path &) noexcept;
 
@@ -129,14 +129,14 @@ namespace krys::web::display_list
 
     void UpdateStateForClipOut(const Path &) noexcept;
 
-    void UpdateStateForClipOutRoundedRect(const FloatRoundedRect &) noexcept;
+    void UpdateStateForClipOutRoundedRect(const RoundedRect &) noexcept;
 
     void UpdateStateForApplyDeviceScaleFactor(float) noexcept;
 
     KRYS_NODISCARD RectF InitialClip() const noexcept;
 
   private:
-    void FillRoundedRectImpl(const FloatRoundedRect &, const Colour &) noexcept final
+    void FillRoundedRectImpl(const RoundedRect &, const Colour &) noexcept final
     {
       krys_debug_assert(false);
     }

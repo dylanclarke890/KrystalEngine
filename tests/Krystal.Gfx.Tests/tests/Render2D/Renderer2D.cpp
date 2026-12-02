@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Gfx/Render2D/Renderer2D.hpp"
+#include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/List.hpp"
@@ -142,6 +143,28 @@ namespace krys::gfx::tests
     };
   }
 
+  TEST_CASE("Renderer2D: rounded rects with circular corners", "[Gfx][Render2D]")
+  {
+    const RoundedRect circular({0, 0, 20, 10}, {2, 2}, {3, 3}, {4, 4}, {5, 5});
+    auto rect = ToCircularRoundedRect(circular);
+    REQUIRE(rect.has_value());
+    CHECK(rect->Rect == RectF {0, 0, 20, 10});
+    // RoundedRect's radii are top-left, top-right, bottom-left, bottom-right.
+    CHECK(rect->Radii == CornerRadii {.TopLeft = 2, .TopRight = 3, .BottomRight = 5, .BottomLeft = 4});
+
+    const RoundedRect elliptical({0, 0, 20, 10}, {2, 4}, {3, 3}, {4, 4}, {5, 5});
+    CHECK_FALSE(ToCircularRoundedRect(elliptical).has_value());
+
+    // Corners a little elliptical, as pixel snapping leaves them, are drawn as the circle between their
+    // radii.
+    const RoundedRect snapped({0, 0, 20, 10}, {3.97f, 4.f}, {4, 4}, {4, 4}, {4, 4});
+    auto nearlyCircular = ToCircularRoundedRect(snapped);
+    REQUIRE(nearlyCircular.has_value());
+    CHECK(nearlyCircular->Radii.TopLeft == Catch::Approx(3.985f));
+    const RoundedRect slightlyElliptical({0, 0, 20, 10}, {3.9f, 4.f}, {4, 4}, {4, 4}, {4, 4});
+    CHECK_FALSE(ToCircularRoundedRect(slightlyElliptical).has_value());
+  }
+
   TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: fills rects in pixels from the top left",
                    "[Gfx][Render2D][GPU]")
   {
@@ -208,7 +231,7 @@ namespace krys::gfx::tests
       [](Renderer2D &renderer)
       {
         renderer.FillRect({1.f, 1.f, 2.f, 2.f}, SRGBA<uint8> {255, 0, 0});
-        renderer.ClipRoundedRect({{0.f, 3.f, 4.f, 1.f}, {}});
+        renderer.ClipRoundedRect(RoundedRect(RectF {0.f, 3.f, 4.f, 1.f}));
         renderer.FillRect({0.f, 0.f, 4.f, 4.f}, SRGBA<uint8> {0, 0, 255});
       });
     _width = 8u;
@@ -284,7 +307,8 @@ namespace krys::gfx::tests
     Draw(
       [](Renderer2D &renderer)
       {
-        renderer.FillRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii::Uniform(4.f)}, SRGBA<uint8> {255, 0, 0});
+        renderer.FillRoundedRect(RoundedRect({0.f, 0.f, 8.f, 8.f}, RoundedRect::Radii(4.f)),
+                                 SRGBA<uint8> {255, 0, 0});
       });
 
     auto circle = Read();
@@ -299,7 +323,7 @@ namespace krys::gfx::tests
       Draw(
         [](Renderer2D &renderer)
         {
-          renderer.FillRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii::Uniform(100.f)},
+          renderer.FillRoundedRect(RoundedRect({0.f, 0.f, 8.f, 8.f}, RoundedRect::Radii(100.f)),
                                    SRGBA<uint8> {255, 0, 0});
         });
       CHECK(Read() == circle);
@@ -311,7 +335,7 @@ namespace krys::gfx::tests
         [](Renderer2D &renderer)
         {
           renderer.FillRoundedRect(
-            {{0.f, 0.f, 8.f, 8.f}, {.TopLeft = 4.f, .TopRight = 0.f, .BottomRight = -5.f, .BottomLeft = 0.f}},
+            RoundedRect({0.f, 0.f, 8.f, 8.f}, {4.f, 4.f}, {0.f, 0.f}, {0.f, 0.f}, {-5.f, -5.f}),
             SRGBA<uint8> {255, 0, 0});
         });
 
@@ -832,8 +856,12 @@ namespace krys::gfx::tests
     SECTION("Square corners on whole pixels are exact")
     {
       UseTarget(6u, 6u);
-      Draw([&](Renderer2D &renderer)
-           { renderer.FillRectWithRoundedHole({0.f, 0.f, 6.f, 6.f}, {{1.f, 1.f, 4.f, 4.f}, {}}, red); });
+      Draw(
+        [&](Renderer2D &renderer)
+        {
+          renderer.FillRectWithRoundedHole({0.f, 0.f, 6.f, 6.f}, RoundedRect(RectF {1.f, 1.f, 4.f, 4.f}),
+                                           red);
+        });
 
       auto pixels = Read();
       CHECK(At(pixels, 0u, 0u) == Red);
@@ -851,7 +879,7 @@ namespace krys::gfx::tests
         [&](Renderer2D &renderer)
         {
           renderer.FillRectWithRoundedHole({0.f, 0.f, 8.f, 8.f},
-                                           {{1.f, 1.f, 6.f, 6.f}, CornerRadii::Uniform(3.f)}, red);
+                                           RoundedRect({1.f, 1.f, 6.f, 6.f}, RoundedRect::Radii(3.f)), red);
         });
 
       auto circle = Read();
@@ -867,7 +895,7 @@ namespace krys::gfx::tests
         [&](Renderer2D &renderer)
         {
           renderer.FillRectWithRoundedHole({0.f, 0.f, 8.f, 8.f},
-                                           {{1.f, 1.f, 6.f, 6.f}, CornerRadii::Uniform(100.f)}, red);
+                                           RoundedRect({1.f, 1.f, 6.f, 6.f}, RoundedRect::Radii(100.f)), red);
         });
       CHECK(Read() == circle);
     }
@@ -879,7 +907,8 @@ namespace krys::gfx::tests
         [&](Renderer2D &renderer)
         {
           renderer.Scale(2.f, 2.f);
-          renderer.FillRectWithRoundedHole({0.f, 0.f, 3.f, 3.f}, {{1.f, 1.f, 1.f, 1.f}, {}}, red);
+          renderer.FillRectWithRoundedHole({0.f, 0.f, 3.f, 3.f}, RoundedRect(RectF {1.f, 1.f, 1.f, 1.f}),
+                                           red);
         });
 
       auto pixels = Read();
@@ -892,8 +921,12 @@ namespace krys::gfx::tests
     SECTION("An empty hole fills the whole rect")
     {
       UseTarget(4u, 4u);
-      Draw([&](Renderer2D &renderer)
-           { renderer.FillRectWithRoundedHole({0.f, 0.f, 4.f, 4.f}, {{2.f, 2.f, 0.f, 0.f}, {}}, red); });
+      Draw(
+        [&](Renderer2D &renderer)
+        {
+          renderer.FillRectWithRoundedHole({0.f, 0.f, 4.f, 4.f}, RoundedRect(RectF {2.f, 2.f, 0.f, 0.f}),
+                                           red);
+        });
       for (const auto &pixel : Read())
       {
         CHECK(pixel == Red);
@@ -1055,12 +1088,12 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.ClipRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii::Uniform(4.f)});
+          renderer.ClipRoundedRect(RoundedRect({0.f, 0.f, 8.f, 8.f}, RoundedRect::Radii(4.f)));
           renderer.FillRect({0.f, 0.f, 8.f, 8.f}, red);
         });
       auto clipped = Read();
       Draw([&](Renderer2D &renderer)
-           { renderer.FillRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii::Uniform(4.f)}, red); });
+           { renderer.FillRoundedRect(RoundedRect({0.f, 0.f, 8.f, 8.f}, RoundedRect::Radii(4.f)), red); });
       CHECK(SameImage(clipped, Read()));
       CHECK(At(clipped, 0u, 0u) == Clear);
     }
@@ -1094,7 +1127,7 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.ClipOutRoundedRect({{1.f, 1.f, 6.f, 6.f}, CornerRadii::Uniform(3.f)});
+          renderer.ClipOutRoundedRect(RoundedRect({1.f, 1.f, 6.f, 6.f}, RoundedRect::Radii(3.f)));
           renderer.FillRect({0.f, 0.f, 8.f, 8.f}, red);
         });
       auto clipped = Read();
@@ -1102,7 +1135,7 @@ namespace krys::gfx::tests
         [&](Renderer2D &renderer)
         {
           renderer.FillRectWithRoundedHole({0.f, 0.f, 8.f, 8.f},
-                                           {{1.f, 1.f, 6.f, 6.f}, CornerRadii::Uniform(3.f)}, red);
+                                           RoundedRect({1.f, 1.f, 6.f, 6.f}, RoundedRect::Radii(3.f)), red);
         });
       CHECK(SameImage(clipped, Read()));
     }
@@ -1134,7 +1167,7 @@ namespace krys::gfx::tests
       [&](Renderer2D &renderer)
       {
         renderer.Save();
-        renderer.ClipRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii::Uniform(4.f)});
+        renderer.ClipRoundedRect(RoundedRect({0.f, 0.f, 8.f, 8.f}, RoundedRect::Radii(4.f)));
         renderer.Save();
         renderer.ClipOutRect({3.f, 3.f, 2.f, 2.f});
         renderer.FillRect({0.f, 0.f, 8.f, 8.f}, SRGBA<uint8> {255, 0, 0});
@@ -1184,7 +1217,7 @@ namespace krys::gfx::tests
     Draw(
       [&](Renderer2D &renderer)
       {
-        renderer.ClipRoundedRect({{1.f, 1.f, 0.f, 2.f}, CornerRadii::Uniform(1.f)});
+        renderer.ClipRoundedRect(RoundedRect({1.f, 1.f, 0.f, 2.f}, RoundedRect::Radii(1.f)));
         renderer.FillRect({0.f, 0.f, 4.f, 4.f}, red);
       });
     for (const auto &pixel : Read())
@@ -1195,7 +1228,7 @@ namespace krys::gfx::tests
     Draw(
       [&](Renderer2D &renderer)
       {
-        renderer.ClipOutRoundedRect({{1.f, 1.f, 0.f, 2.f}, CornerRadii::Uniform(1.f)});
+        renderer.ClipOutRoundedRect(RoundedRect({1.f, 1.f, 0.f, 2.f}, RoundedRect::Radii(1.f)));
         renderer.FillRect({0.f, 0.f, 4.f, 4.f}, red);
       });
     for (const auto &pixel : Read())
@@ -1306,7 +1339,7 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.ClipRoundedRect({{0.f, 0.f, 8.f, 8.f}, CornerRadii::Uniform(4.f)});
+          renderer.ClipRoundedRect(RoundedRect({0.f, 0.f, 8.f, 8.f}, RoundedRect::Radii(4.f)));
           renderer.Scale(2.f, 2.f);
           renderer.ClipPath(ring, WindRule::EvenOdd);
           renderer.FillRect({0.f, 0.f, 4.f, 4.f}, red);
@@ -1633,13 +1666,13 @@ namespace krys::gfx::tests
     {
       renderer.FillRect({0.f, 0.f, 8.f, 8.f}, SRGBA<uint8> {0, 0, 255});
       renderer.Save();
-      renderer.ClipRoundedRect({{1.f, 1.f, 6.f, 6.f}, CornerRadii::Uniform(3.f)});
+      renderer.ClipRoundedRect(RoundedRect({1.f, 1.f, 6.f, 6.f}, RoundedRect::Radii(3.f)));
       if (layer)
       {
         renderer.BeginLayer(1.f);
       }
       renderer.FillRect({0.f, 0.f, 8.f, 8.f}, SRGBA<uint8> {255, 0, 0, 200});
-      renderer.FillRoundedRect({{2.f, 2.f, 4.f, 4.f}, CornerRadii::Uniform(1.5f)},
+      renderer.FillRoundedRect(RoundedRect({2.f, 2.f, 4.f, 4.f}, RoundedRect::Radii(1.5f)),
                                SRGBA<uint8> {0, 255, 0, 160});
       if (layer)
       {
@@ -2285,7 +2318,7 @@ namespace krys::gfx::tests
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.ClipRoundedRect({{4.f, 0.f, 12.f, 2.f}, CornerRadii::Uniform(0.5f)});
+          renderer.ClipRoundedRect(RoundedRect({4.f, 0.f, 12.f, 2.f}, RoundedRect::Radii(0.5f)));
           renderer.BeginLayer(1.f);
           renderer.FillRect({0.f, 0.f, 16.f, 2.f}, gradient);
           renderer.EndLayer();
@@ -2507,8 +2540,9 @@ namespace krys::gfx::tests
         Draw(
           [&](Renderer2D &renderer)
           {
-            ShadowOnly(renderer, blur, [&](Renderer2D &r)
-                       { r.FillRoundedRect({rect, CornerRadii::Uniform(6.f)}, SRGBA<uint8> {255, 0, 0}); });
+            ShadowOnly(
+              renderer, blur, [&](Renderer2D &r)
+              { r.FillRoundedRect(RoundedRect(rect, RoundedRect::Radii(6.f)), SRGBA<uint8> {255, 0, 0}); });
           });
         CHECK(AlphaMismatches(Read(), _width, 2, [&](double x, double y)
                               { return BlurredRoundedRect(x, y, rect, 6.0, blur / 2.0); })
@@ -2527,11 +2561,11 @@ namespace krys::gfx::tests
     Draw(
       [&](Renderer2D &renderer)
       {
-        renderer.ClipRoundedRect({box, CornerRadii::Uniform(5.f)});
+        renderer.ClipRoundedRect(RoundedRect(box, RoundedRect::Radii(5.f)));
         renderer.SetDropShadow({.Offset = {-97.f, 3.f}, .BlurRadius = 6.f, .Colour = SRGBA<uint8> {0, 0, 0}});
         renderer.Translate(100.f, 0.f);
-        renderer.FillRectWithRoundedHole({-20.f, -20.f, 72.f, 72.f}, {box, CornerRadii::Uniform(5.f)},
-                                         SRGBA<uint8> {255, 0, 0});
+        renderer.FillRectWithRoundedHole({-20.f, -20.f, 72.f, 72.f},
+                                         RoundedRect(box, RoundedRect::Radii(5.f)), SRGBA<uint8> {255, 0, 0});
       });
     CHECK(AlphaMismatches(Read(), _width, 2,
                           [&](double x, double y)

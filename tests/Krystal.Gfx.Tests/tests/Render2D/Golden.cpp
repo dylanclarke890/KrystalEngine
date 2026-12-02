@@ -30,11 +30,11 @@ namespace krys::gfx::tests
     {
       renderer.Save();
       auto clipOut = box;
-      clipOut.Rect = {box.Rect.X() + 1.f, box.Rect.Y() + 1.f, box.Rect.Width() - 2.f,
-                      box.Rect.Height() - 2.f};
+      clipOut.SetRect(
+        {box.Rect().X() + 1.f, box.Rect().Y() + 1.f, box.Rect().Width() - 2.f, box.Rect().Height() - 2.f});
       renderer.ClipOutRoundedRect(clipOut);
       renderer.SetDropShadow({.Offset = {offset.x - Away, offset.y}, .BlurRadius = blur, .Colour = colour});
-      box.Rect.Move(Away, 0.f);
+      box.Move({Away, 0.f});
       renderer.FillRoundedRect(box, Black);
       renderer.Restore();
     }
@@ -49,7 +49,7 @@ namespace krys::gfx::tests
       renderer.SetDropShadow({.Offset = {offset.x - Away, offset.y}, .BlurRadius = blur, .Colour = colour});
       renderer.Translate(Away, 0.f);
       const float reach = blur + std::abs(offset.x) + std::abs(offset.y) + 2.f;
-      const auto &rect = box.Rect;
+      const auto &rect = box.Rect();
       renderer.FillRectWithRoundedHole(
         {rect.X() - reach, rect.Y() - reach, rect.Width() + 2.f * reach, rect.Height() + 2.f * reach}, box,
         Black);
@@ -58,7 +58,7 @@ namespace krys::gfx::tests
 
     KRYS_NODISCARD RoundedRect Box(float x, float y, float width, float height, float radius)
     {
-      return {{x, y, width, height}, CornerRadii::Uniform(radius)};
+      return RoundedRect({x, y, width, height}, RoundedRect::Radii(radius));
     }
 
     KRYS_NODISCARD ExtendedSRGBA<float> Hex(uint32 rgb)
@@ -213,8 +213,8 @@ namespace krys::gfx::tests
         .Stops = {{.Offset = 0.f, .Colour = Hex(0xFFFFFF)}, {.Offset = 1.f, .Colour = Hex(0x99CCCC)}}};
       renderer.Save();
       renderer.ClipRoundedRect(card);
-      renderer.FillRect(card.Rect, glow);
-      renderer.FillRectWithRoundedHole(card.Rect, Box(19.f, 59.f, 134.f, 94.f, 7.f), Rgb(0x33AA77));
+      renderer.FillRect(card.Rect(), glow);
+      renderer.FillRectWithRoundedHole(card.Rect(), Box(19.f, 59.f, 134.f, 94.f, 7.f), Rgb(0x33AA77));
       renderer.Restore();
 
       // conic-gradient(from 45deg, red, yellow, lime, aqua, blue, magenta, red) in a circle.
@@ -237,7 +237,7 @@ namespace krys::gfx::tests
       const auto clip = Box(16.f, 172.f, 140.f, 72.f, 14.f);
       renderer.Save();
       renderer.ClipRoundedRect(clip);
-      renderer.FillRect(clip.Rect, Rgb(0x222233));
+      renderer.FillRect(clip.Rect(), Rgb(0x222233));
       renderer.FillRect({76.f, 200.f, 120.f, 60.f}, Rgb(0xF5A623));
       renderer.Restore();
 

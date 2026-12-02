@@ -11,6 +11,8 @@
 
 namespace krys
 {
+  class RoundedRect;
+
   enum class PathVerb : uint8
   {
     /// @brief Starts a contour at one point.
@@ -57,6 +59,9 @@ namespace krys
     /// Negative radii are treated as zero, and radii that don't fit are scaled down together until they do,
     /// as CSS does for `border-radius`.
     void AddRoundedRect(const RectF &rect, const Array<Vec2f, 4> &radii) noexcept;
+
+    /// @brief Adds a closed contour around a rounded rect, as the overload taking its rect and radii does.
+    void AddRoundedRect(const RoundedRect &rect) noexcept;
 
     /// @brief Adds a closed contour around an ellipse, clockwise on screen.
     void AddEllipse(Vec2f centre, Vec2f radii) noexcept;

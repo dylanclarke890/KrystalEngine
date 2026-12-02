@@ -121,7 +121,7 @@ namespace krys::web
     {
     }
 
-    void FillRoundedRectImpl(const FloatRoundedRect &, const Colour &) noexcept final
+    void FillRoundedRectImpl(const RoundedRect &, const Colour &) noexcept final
     {
     }
 
@@ -237,11 +237,11 @@ namespace krys::web
     {
     }
 
-    void ClipRoundedRect(const FloatRoundedRect &) noexcept final
+    void ClipRoundedRect(const RoundedRect &) noexcept final
     {
     }
 
-    void ClipOutRoundedRect(const FloatRoundedRect &) noexcept final
+    void ClipOutRoundedRect(const RoundedRect &) noexcept final
     {
     }
 
@@ -254,12 +254,12 @@ namespace krys::web
     {
     }
 
-    void FillRoundedRect(const FloatRoundedRect &, const Colour &,
+    void FillRoundedRect(const RoundedRect &, const Colour &,
                          web::BlendMode = BlendMode::Normal) noexcept final
     {
     }
 
-    void FillRectWithRoundedHole(const RectF &, const FloatRoundedRect &, const Colour &) noexcept final
+    void FillRectWithRoundedHole(const RectF &, const RoundedRect &, const Colour &) noexcept final
     {
     }
 

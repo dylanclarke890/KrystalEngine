@@ -33,7 +33,7 @@ namespace krys::web::style::tests
     {
       return TransformOperationData {
         RectF {0, 0, 20, 20},
-        MotionPathData {.ContainingBlockBoundingRect = FloatRoundedRect {RectF {0, 0, 200, 100}},
+        MotionPathData {.ContainingBlockBoundingRect = RoundedRect {RectF {0, 0, 200, 100}},
                         .OffsetFromContainingBlock = PointF {0, 0},
                         .UsedStartingPosition = PointF {100, 50}}};
     }

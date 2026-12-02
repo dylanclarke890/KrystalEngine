@@ -25,13 +25,13 @@
 
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlPart.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -388,14 +388,14 @@ namespace krys::web
                            ImagePaintingOptions {options.GetCompositeOperator()});
   }
 
-  void GraphicsContext::ClipRoundedRect(const FloatRoundedRect &rect) noexcept
+  void GraphicsContext::ClipRoundedRect(const RoundedRect &rect) noexcept
   {
     Path path;
     path.AddRoundedRect(rect);
     ClipPath(path);
   }
 
-  void GraphicsContext::ClipOutRoundedRect(const FloatRoundedRect &rect) noexcept
+  void GraphicsContext::ClipOutRoundedRect(const RoundedRect &rect) noexcept
   {
     if (!rect.IsRounded())
     {
@@ -429,7 +429,7 @@ namespace krys::web
     SetCompositeOperation(previousOperator);
   }
 
-  void GraphicsContext::FillRoundedRect(const FloatRoundedRect &rect, const Colour &color,
+  void GraphicsContext::FillRoundedRect(const RoundedRect &rect, const Colour &color,
                                         web::BlendMode blendMode) noexcept
   {
     if (rect.IsRounded())
@@ -444,7 +444,7 @@ namespace krys::web
     }
   }
 
-  void GraphicsContext::FillRectWithRoundedHole(const RectF &rect, const FloatRoundedRect &roundedHoleRect,
+  void GraphicsContext::FillRectWithRoundedHole(const RectF &rect, const RoundedRect &roundedHoleRect,
                                                 const Colour &color) noexcept
   {
     Path path;
@@ -511,7 +511,7 @@ namespace krys::web
     DrawLinesForText(rect.Location(), rect.Height(), line, isPrinting, doubleUnderlines, style);
   }
 
-  void GraphicsContext::DrawControlPart(ControlPart &part, const FloatRoundedRect &borderRect,
+  void GraphicsContext::DrawControlPart(ControlPart &part, const RoundedRect &borderRect,
                                         float deviceScaleFactor, const ControlStyle &style) noexcept
   {
     part.Draw(*this, borderRect, deviceScaleFactor, style);

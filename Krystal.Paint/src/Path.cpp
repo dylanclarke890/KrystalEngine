@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Paint/Path.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -118,6 +119,17 @@ namespace krys
       CubicTo({left, top + r[0].y * (1.f - k)}, {left + r[0].x * (1.f - k), top}, {left + r[0].x, top});
     }
     Close();
+  }
+
+  void Path::AddRoundedRect(const RoundedRect &rect) noexcept
+  {
+    const auto &radii = rect.GetRadii();
+    auto toVec = [](const SizeF &size)
+    {
+      return Vec2f {size.Width(), size.Height()};
+    };
+    AddRoundedRect(rect.Rect(), {toVec(radii.TopLeft()), toVec(radii.TopRight()), toVec(radii.BottomRight()),
+                                 toVec(radii.BottomLeft())});
   }
 
   void Path::AddEllipse(Vec2f centre, Vec2f radii) noexcept

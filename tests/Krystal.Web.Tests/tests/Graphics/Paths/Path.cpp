@@ -2,8 +2,8 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web.Tests/Graphics/TestPathStrokeStrategy.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
 #include <cmath>
@@ -103,15 +103,13 @@ namespace krys::web::tests
       CHECK(ellipse.BoundingRect() == RectF {0, 0, 20, 10});
 
       Path rounded;
-      rounded.AddRoundedRect(FloatRoundedRect {RectF {0, 0, 40, 20}, FloatRoundedRect::Radii {5}},
+      rounded.AddRoundedRect(RoundedRect {RectF {0, 0, 40, 20}, RoundedRect::Radii {5}},
                              PathRoundedRect::Strategy::PreferBezier);
       CHECK(rounded.BoundingRect() == RectF {0, 0, 40, 20});
-      CHECK(FloatRoundedRect {RectF {0, 0, 40, 20}, FloatRoundedRect::Radii {5}}.GetPath().BoundingRect()
-            == RectF {0, 0, 40, 20});
 
       // Radii that don't fit make a plain rect.
       Path oversized;
-      oversized.AddRoundedRect(FloatRoundedRect {RectF {0, 0, 10, 10}, FloatRoundedRect::Radii {20}});
+      oversized.AddRoundedRect(RoundedRect {RectF {0, 0, 10, 10}, RoundedRect::Radii {20}});
       REQUIRE(oversized.SingleSegment());
       CHECK(std::holds_alternative<PathRect>(oversized.SingleSegment()->GetData()));
 
@@ -186,7 +184,7 @@ namespace krys::web::tests
       CHECK_FALSE(ellipse.Contains({2, 2}));
 
       Path rounded;
-      rounded.AddRoundedRect(FloatRoundedRect({0, 0, 40, 40}, FloatRoundedRect::Radii(10)));
+      rounded.AddRoundedRect(RoundedRect({0, 0, 40, 40}, RoundedRect::Radii(10)));
       CHECK(rounded.Contains({20, 1}));
       CHECK_FALSE(rounded.Contains({1, 1}));
     }

@@ -228,7 +228,7 @@ namespace krys::boo::tests
     auto solid = fixture.CreateLayer(u8"solid", {280, 150}, {60, 50});
     solid->SetContentsToSolidColor(Rgb(0x8338EC));
     solid->SetContentsRect({0, 0, 60, 50});
-    solid->SetContentsClippingRect(web::FloatRoundedRect(RectF {0, 0, 60, 50}));
+    solid->SetContentsClippingRect(RoundedRect(RectF {0, 0, 60, 50}));
 
     for (auto *layer : {drawn.get(), group.get(), turned.get(), blurred.get(), clipping.get(), solid.get()})
     {
@@ -429,7 +429,7 @@ namespace krys::boo::tests
 
       box->SetBackdropFilters(web::FilterOperations(List<Ref<web::FilterOperation>> {
         web::BasicColorMatrixFilterOperation::Create(0, web::FilterOperation::Type::Grayscale)}));
-      box->SetBackdropFiltersRect(web::FloatRoundedRect(RectF {0, 0, 100, 100}));
+      box->SetBackdropFiltersRect(RoundedRect(RectF {0, 0, 100, 100}));
       REQUIRE(box->AddAnimation(keyframes, LongAnimation().get(), u8"backdrop", 0));
       CHECK(PixelAt(fixture.Composite(*root), 50, 50) == Array<uint8, 4> {239, 71, 111, 255});
     }
@@ -455,7 +455,7 @@ namespace krys::boo::tests
     root->SetContentsDisplayDelegate(engineTexture->LayerContentsDisplayDelegate(),
                                      web::GraphicsLayerContentsLayerPurpose::Canvas);
     root->SetContentsRect({0, 0, 200, 100});
-    root->SetContentsClippingRect(web::FloatRoundedRect(RectF {0, 0, 200, 100}));
+    root->SetContentsClippingRect(RoundedRect(RectF {0, 0, 200, 100}));
 
     SECTION("linear blends the texels")
     {

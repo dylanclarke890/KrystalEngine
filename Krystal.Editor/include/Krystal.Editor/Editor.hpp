@@ -874,7 +874,7 @@ namespace krys
     KRYS_NODISCARD static RoundedRect Rounded(float x, float y, float width, float height,
                                               float radius) noexcept
     {
-      return {{x, y, width, height}, CornerRadii::Uniform(radius)};
+      return RoundedRect({x, y, width, height}, RoundedRect::Radii(radius));
     }
 
     KRYS_NODISCARD static ExtendedSRGBA<float> Hex(uint32 rgb) noexcept

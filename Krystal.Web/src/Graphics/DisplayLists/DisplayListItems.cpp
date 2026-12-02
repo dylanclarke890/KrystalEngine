@@ -527,7 +527,7 @@ namespace krys::web::display_list
     ts.DumpProperty(u8"length", Length());
   }
 
-  DrawControlPart::DrawControlPart(ControlPart &part, const FloatRoundedRect &borderRect,
+  DrawControlPart::DrawControlPart(ControlPart &part, const krys::RoundedRect &borderRect,
                                    float deviceScaleFactor, ControlStyle style) noexcept
       : _part(ShareRef(part)), _borderRect(borderRect), _deviceScaleFactor(deviceScaleFactor),
         _style(krys::move(style))

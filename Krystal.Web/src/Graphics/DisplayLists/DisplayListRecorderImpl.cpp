@@ -147,7 +147,7 @@ namespace krys::web::display_list
     _items.emplace_back(display_list::Clip(clipRect));
   }
 
-  void RecorderImpl::ClipRoundedRect(const FloatRoundedRect &clipRect) noexcept
+  void RecorderImpl::ClipRoundedRect(const RoundedRect &clipRect) noexcept
   {
     UpdateStateForClipRoundedRect(clipRect);
     _items.emplace_back(display_list::ClipRoundedRect(clipRect));
@@ -159,7 +159,7 @@ namespace krys::web::display_list
     _items.emplace_back(display_list::ClipOut(clipRect));
   }
 
-  void RecorderImpl::ClipOutRoundedRect(const FloatRoundedRect &clipRect) noexcept
+  void RecorderImpl::ClipOutRoundedRect(const RoundedRect &clipRect) noexcept
   {
     UpdateStateForClipOutRoundedRect(clipRect);
     _items.emplace_back(display_list::ClipOutRoundedRect(clipRect));
@@ -206,7 +206,7 @@ namespace krys::web::display_list
     _items.emplace_back(display_list::DrawDisplayList(ShareRef(displayList)));
   }
 
-  void RecorderImpl::DrawControlPart(ControlPart &part, const FloatRoundedRect &borderRect,
+  void RecorderImpl::DrawControlPart(ControlPart &part, const RoundedRect &borderRect,
                                      float deviceScaleFactor, const ControlStyle &style) noexcept
   {
     AppendStateChangeItemIfNecessary();
@@ -359,14 +359,14 @@ namespace krys::web::display_list
     _items.emplace_back(FillCompositedRect(rect, color, op, mode));
   }
 
-  void RecorderImpl::FillRoundedRect(const FloatRoundedRect &rect, const Colour &color,
+  void RecorderImpl::FillRoundedRect(const RoundedRect &rect, const Colour &color,
                                      web::BlendMode mode) noexcept
   {
     AppendStateChangeItemIfNecessary();
     _items.emplace_back(display_list::FillRoundedRect(rect, color, mode));
   }
 
-  void RecorderImpl::FillRectWithRoundedHole(const RectF &rect, const FloatRoundedRect &roundedRect,
+  void RecorderImpl::FillRectWithRoundedHole(const RectF &rect, const RoundedRect &roundedRect,
                                              const Colour &color) noexcept
   {
     AppendStateChangeItemIfNecessary();

@@ -31,22 +31,15 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Maths/Geometry/Region.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include <algorithm>
 
 namespace krys
 {
   class TextStream;
-}
-
-namespace krys::web
-{
-  class Path;
 
   /// @brief A rectangle with rounded corners.
-  class FloatRoundedRect
+  class RoundedRect
   {
   public:
     /// @brief The four corner radii.
@@ -64,12 +57,6 @@ namespace krys::web
       Radii(const SizeF &topLeft, const SizeF &topRight, const SizeF &bottomLeft,
             const SizeF &bottomRight) noexcept
           : _topLeft(topLeft), _topRight(topRight), _bottomLeft(bottomLeft), _bottomRight(bottomRight)
-      {
-      }
-
-      Radii(const LayoutRoundedRect::Radii &intRadii) noexcept
-          : _topLeft(intRadii.TopLeft()), _topRight(intRadii.TopRight()), _bottomLeft(intRadii.BottomLeft()),
-            _bottomRight(intRadii.BottomRight())
       {
       }
 
@@ -164,14 +151,12 @@ namespace krys::web
     Radii _radii;
 
   public:
-    explicit FloatRoundedRect(const RectF & = RectF(), const Radii & = Radii()) noexcept;
+    explicit RoundedRect(const RectF & = RectF(), const Radii & = Radii()) noexcept;
 
-    FloatRoundedRect(const RectF &, const SizeF &topLeft, const SizeF &topRight, const SizeF &bottomLeft,
-                     const SizeF &bottomRight) noexcept;
+    RoundedRect(const RectF &, const SizeF &topLeft, const SizeF &topRight, const SizeF &bottomLeft,
+                const SizeF &bottomRight) noexcept;
 
-    explicit FloatRoundedRect(const LayoutRoundedRect &) noexcept;
-
-    FloatRoundedRect(float x, float y, float width, float height) noexcept;
+    RoundedRect(float x, float y, float width, float height) noexcept;
 
     KRYS_NODISCARD const RectF &Rect() const noexcept
     {
@@ -261,14 +246,11 @@ namespace krys::web
 
     KRYS_NODISCARD bool IntersectionIsRectangular(const RectF &) const noexcept;
 
-    /// @brief The rounded rect as a path.
-    KRYS_NODISCARD Path GetPath() const noexcept;
-
-    KRYS_NODISCARD bool operator==(const FloatRoundedRect &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const RoundedRect &) const noexcept = default;
   };
 
   KRYS_NODISCARD inline float CalcBorderRadiiConstraintScaleFor(const RectF &rect,
-                                                                const FloatRoundedRect::Radii &radii) noexcept
+                                                                const RoundedRect::Radii &radii) noexcept
   {
     // Constrain corner radii using CSS3 rules:
     // http://www.w3.org/TR/css3-background/#the-border-radius
@@ -309,7 +291,5 @@ namespace krys::web
   }
 
   // Snip away rectangles from corners, roughly one per step length of arc.
-  KRYS_NODISCARD Region ApproximateAsRegion(const FloatRoundedRect &, unsigned stepLength = 20) noexcept;
-
-  TextStream &operator<<(TextStream &ts, const FloatRoundedRect &roundedRect) noexcept;
+  TextStream &operator<<(TextStream &ts, const RoundedRect &roundedRect) noexcept;
 }

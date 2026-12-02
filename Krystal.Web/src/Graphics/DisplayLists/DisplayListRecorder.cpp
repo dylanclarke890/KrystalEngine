@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include <cmath>
 #include <numbers>
@@ -200,7 +200,7 @@ namespace krys::web::display_list
     CurrentState().ClipBounds.Intersect(CurrentState().Ctm.MapRect(rect));
   }
 
-  void Recorder::UpdateStateForClipRoundedRect(const FloatRoundedRect &rect) noexcept
+  void Recorder::UpdateStateForClipRoundedRect(const RoundedRect &rect) noexcept
   {
     AppendStateChangeItemIfNecessary(); // Conservative: we do not know if the clip application might use
                                         // state such as antialiasing.
@@ -214,7 +214,7 @@ namespace krys::web::display_list
     // FIXME: Should we update the clip bounds?
   }
 
-  void Recorder::UpdateStateForClipOutRoundedRect(const FloatRoundedRect &) noexcept
+  void Recorder::UpdateStateForClipOutRoundedRect(const RoundedRect &) noexcept
   {
     AppendStateChangeItemIfNecessary(); // Conservative: we do not know if the clip application might use
                                         // state such as antialiasing.

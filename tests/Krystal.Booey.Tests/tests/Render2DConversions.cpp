@@ -25,28 +25,6 @@ namespace krys::boo::tests
     CHECK(ToColour(Colour(SRGBA<float> {1.f, 0.5f, 0.f, 1.f})) == SRGBA<uint8> {255, 128, 0, 255});
   }
 
-  TEST_CASE("Render2D conversions: rounded rects", "[UI]")
-  {
-    const web::FloatRoundedRect circular({0, 0, 20, 10}, {2, 2}, {3, 3}, {4, 4}, {5, 5});
-    auto rect = ToCircularRoundedRect(circular);
-    REQUIRE(rect.has_value());
-    CHECK(rect->Rect == RectF {0, 0, 20, 10});
-    // Krystal.Web's radii are top-left, top-right, bottom-left, bottom-right.
-    CHECK(rect->Radii == CornerRadii {.TopLeft = 2, .TopRight = 3, .BottomRight = 5, .BottomLeft = 4});
-
-    const web::FloatRoundedRect elliptical({0, 0, 20, 10}, {2, 4}, {3, 3}, {4, 4}, {5, 5});
-    CHECK_FALSE(ToCircularRoundedRect(elliptical).has_value());
-
-    // Corners a little elliptical, as pixel snapping leaves them, are drawn as the circle between their
-    // radii.
-    const web::FloatRoundedRect snapped({0, 0, 20, 10}, {3.97f, 4.f}, {4, 4}, {4, 4}, {4, 4});
-    auto nearlyCircular = ToCircularRoundedRect(snapped);
-    REQUIRE(nearlyCircular.has_value());
-    CHECK(nearlyCircular->Radii.TopLeft == Catch::Approx(3.985f));
-    const web::FloatRoundedRect slightlyElliptical({0, 0, 20, 10}, {3.9f, 4.f}, {4, 4}, {4, 4}, {4, 4});
-    CHECK_FALSE(ToCircularRoundedRect(slightlyElliptical).has_value());
-  }
-
   TEST_CASE("Render2D conversions: paths", "[UI]")
   {
     SECTION("Lines and curves keep their points")
@@ -123,7 +101,7 @@ namespace krys::boo::tests
     {
       web::Path path;
       path.AddRect({0, 0, 10, 10});
-      path.AddRoundedRect(web::FloatRoundedRect({20, 0, 10, 10}, {2, 4}, {2, 4}, {2, 4}, {2, 4}));
+      path.AddRoundedRect(RoundedRect({20, 0, 10, 10}, {2, 4}, {2, 4}, {2, 4}, {2, 4}));
       const auto converted = ToPath(path);
       size_t closes = 0;
       for (const auto verb : converted.Verbs())

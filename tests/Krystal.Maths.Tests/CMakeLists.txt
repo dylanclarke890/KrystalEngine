@@ -64,6 +64,7 @@ target_sources(Krystal.Maths.Tests
     tests/Geometry/Quad.cpp
     tests/Geometry/Rect.cpp
     tests/Geometry/Region.cpp
+    tests/Geometry/RoundedRect.cpp
     tests/Geometry/Segment.cpp
     tests/Geometry/Size.cpp
     tests/Geometry/TransformationMatrix.cpp

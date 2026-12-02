@@ -75,6 +75,7 @@ target_sources(Krystal.Maths
       include/Krystal.Maths/Geometry/Rect.hpp
       include/Krystal.Maths/Geometry/RectHash.hpp
       include/Krystal.Maths/Geometry/Region.hpp
+      include/Krystal.Maths/Geometry/RoundedRect.hpp
       include/Krystal.Maths/Geometry/Segment.hpp
       include/Krystal.Maths/Geometry/Size.hpp
       include/Krystal.Maths/Geometry/TransformationMatrix.hpp
@@ -95,6 +96,7 @@ target_sources(Krystal.Maths
     src/Geometry/Polygon.cpp
     src/Geometry/Quad.cpp
     src/Geometry/Rect.cpp
+    src/Geometry/RoundedRect.cpp
     src/Geometry/Region.cpp
     src/Geometry/Segment.cpp
     src/Geometry/Size.cpp

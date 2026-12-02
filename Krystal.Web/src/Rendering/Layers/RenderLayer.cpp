@@ -5631,7 +5631,9 @@ namespace krys::web
         auto shapeRect = ComputeRoundedRectForBoxShape(box->ReferenceBox(), *renderBox)
                            .PixelSnappedRoundedRectForPainting(Renderer().GetDocument().DeviceScaleFactor());
         shapeRect.Move(SizeF(offsetFromRoot));
-        return {shapeRect.GetPath(), WindRule::NonZero};
+        Path path;
+        path.AddRoundedRect(shapeRect);
+        return {path, WindRule::NonZero};
       }
     }
 

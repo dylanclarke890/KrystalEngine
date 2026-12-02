@@ -36,9 +36,13 @@
 #include "Krystal.Web/Graphics/Controls/PlatformControl.hpp"
 #include "Krystal.Web/Style/StyleAppearance.hpp"
 
+namespace krys
+{
+  class RoundedRect;
+}
+
 namespace krys::web
 {
-  class FloatRoundedRect;
   class GraphicsContext;
 
   /// @brief A form control a theme draws, of one appearance, with what it needs to draw it (a slider's thumb
@@ -71,7 +75,7 @@ namespace krys::web
 
     KRYS_NODISCARD RectF RectForBounds(const RectF &bounds, const ControlStyle &) noexcept;
 
-    void Draw(GraphicsContext &, const FloatRoundedRect &borderRect, float deviceScaleFactor,
+    void Draw(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
               const ControlStyle &) const noexcept;
 
   protected:

@@ -293,7 +293,7 @@ namespace krys::boo
   }
 
   void TextureMapper::BeginClip(const TransformationMatrix &modelViewMatrix,
-                                const web::FloatRoundedRect &targetRect) noexcept
+                                const RoundedRect &targetRect) noexcept
   {
     _renderer->Save();
     SetTransform(modelViewMatrix);
@@ -314,15 +314,9 @@ namespace krys::boo
         _renderer->ClipRect(targetRect.Rect());
       }
     }
-    else if (auto circular = ToCircularRoundedRect(targetRect))
-    {
-      _renderer->ClipRoundedRect(*circular);
-    }
     else
     {
-      web::Path path;
-      path.AddRoundedRect(targetRect);
-      _renderer->ClipPath(ToPath(path), WindRule::NonZero);
+      _renderer->ClipRoundedRect(targetRect);
     }
 
     auto bounds = EnclosingRectI(modelViewMatrix.MapQuad(QuadF(targetRect.Rect())).BoundingBox());

@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Booey/Render2DConversions.hpp"
 #include "Krystal.Gfx.Tests/TestDevice.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
 #include "Krystal.Web/Graphics/Filters/DistantLightSource.hpp"
 #include "Krystal.Web/Graphics/Filters/FEColorMatrix.hpp"
@@ -11,7 +12,6 @@
 #include "Krystal.Web/Graphics/Filters/SourceGraphic.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextSwitcher.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
@@ -152,8 +152,8 @@ namespace krys::boo::tests
 
     SECTION("Rounded rects: circular corners analytically, elliptical ones as paths")
     {
-      const web::FloatRoundedRect circular({4, 4, 30, 20}, {6, 6}, {6, 6}, {6, 6}, {6, 6});
-      const web::FloatRoundedRect elliptical({40, 4, 40, 30}, {12, 6}, {12, 6}, {12, 6}, {12, 6});
+      const RoundedRect circular({4, 4, 30, 20}, {6, 6}, {6, 6}, {6, 6}, {6, 6});
+      const RoundedRect elliptical({40, 4, 40, 30}, {12, 6}, {12, 6}, {12, 6}, {12, 6});
       auto replayed = Replayed(
         [&](web::GraphicsContext &context)
         {
@@ -163,9 +163,9 @@ namespace krys::boo::tests
       auto direct = Draw(
         [&](gfx::Renderer2D &renderer)
         {
-          renderer.FillRoundedRect(*ToCircularRoundedRect(circular), SRGBA<uint8> {0, 255, 0, 255});
+          renderer.FillRoundedRect(circular, SRGBA<uint8> {0, 255, 0, 255});
           Path path;
-          AddRoundedRect(path, elliptical);
+          path.AddRoundedRect(elliptical);
           renderer.FillPath(path, WindRule::NonZero, SRGBA<uint8> {0, 255, 0, 255});
         });
       CHECK(replayed == direct);
@@ -194,15 +194,12 @@ namespace krys::boo::tests
 
     SECTION("A rect with a rounded hole")
     {
-      const web::FloatRoundedRect hole({10, 10, 30, 20}, {5, 5}, {5, 5}, {5, 5}, {5, 5});
+      const RoundedRect hole({10, 10, 30, 20}, {5, 5}, {5, 5}, {5, 5}, {5, 5});
       auto replayed = Replayed([&](web::GraphicsContext &context)
                                { context.FillRectWithRoundedHole({4, 4, 42, 32}, hole, Colour::black); });
-      auto direct = Draw(
-        [&](gfx::Renderer2D &renderer)
-        {
-          renderer.FillRectWithRoundedHole({4, 4, 42, 32}, *ToCircularRoundedRect(hole),
-                                           SRGBA<uint8> {0, 0, 0, 255});
-        });
+      auto direct =
+        Draw([&](gfx::Renderer2D &renderer)
+             { renderer.FillRectWithRoundedHole({4, 4, 42, 32}, hole, SRGBA<uint8> {0, 0, 0, 255}); });
       CHECK(replayed == direct);
     }
   }
@@ -251,7 +248,7 @@ namespace krys::boo::tests
   {
     SECTION("Transforms and clips")
     {
-      const web::FloatRoundedRect clip({0, 0, 30, 30}, {8, 8}, {8, 8}, {8, 8}, {8, 8});
+      const RoundedRect clip({0, 0, 30, 30}, {8, 8}, {8, 8}, {8, 8}, {8, 8});
       auto replayed = Replayed(
         [&](web::GraphicsContext &context)
         {
@@ -271,7 +268,7 @@ namespace krys::boo::tests
           renderer.Save();
           renderer.Translate(10, 5);
           renderer.Rotate(0.2f);
-          renderer.ClipRoundedRect(*ToCircularRoundedRect(clip));
+          renderer.ClipRoundedRect(clip);
           renderer.ClipOutRect({10, 10, 5, 5});
           renderer.FillRect({0, 0, 40, 40}, SRGBA<uint8> {0, 0, 255, 255});
           renderer.Restore();
@@ -417,7 +414,7 @@ namespace krys::boo::tests
 
     SECTION("A rect with a rounded hole and a shadow draws only the shadow")
     {
-      const web::FloatRoundedRect hole({10, 10, 40, 30}, {6, 6}, {6, 6}, {6, 6}, {6, 6});
+      const RoundedRect hole({10, 10, 40, 30}, {6, 6}, {6, 6}, {6, 6}, {6, 6});
       auto withShadow = Replayed(
         [&](web::GraphicsContext &context)
         {

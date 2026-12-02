@@ -359,7 +359,7 @@ namespace krys::boo
     NotifyChange(ContentsRectChange);
   }
 
-  void GraphicsLayerTextureMapper::SetContentsClippingRect(const web::FloatRoundedRect &rect) noexcept
+  void GraphicsLayerTextureMapper::SetContentsClippingRect(const RoundedRect &rect) noexcept
   {
     if (rect == _contentsClippingRect)
     {
@@ -1012,8 +1012,7 @@ namespace krys::boo
     return canCompositeFilters;
   }
 
-  void GraphicsLayerTextureMapper::SetBackdropFiltersRect(
-    const web::FloatRoundedRect &backdropFiltersRect) noexcept
+  void GraphicsLayerTextureMapper::SetBackdropFiltersRect(const RoundedRect &backdropFiltersRect) noexcept
   {
     if (_backdropFiltersRect == backdropFiltersRect)
     {

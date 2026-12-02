@@ -82,13 +82,13 @@ namespace krys::web::display_list
 
     void Clip(const RectF &) noexcept final;
 
-    void ClipRoundedRect(const FloatRoundedRect &) noexcept final;
+    void ClipRoundedRect(const RoundedRect &) noexcept final;
 
     void ClipOut(const RectF &) noexcept final;
 
     void ClipOut(const Path &) noexcept final;
 
-    void ClipOutRoundedRect(const FloatRoundedRect &) noexcept final;
+    void ClipOutRoundedRect(const RoundedRect &) noexcept final;
 
     void ClipPath(const Path &, WindRule = WindRule::EvenOdd) noexcept final;
 
@@ -134,10 +134,10 @@ namespace krys::web::display_list
     void FillRect(const RectF &, const Colour &, CompositeOperator,
                   web::BlendMode = BlendMode::Normal) noexcept final;
 
-    void FillRoundedRect(const FloatRoundedRect &, const Colour &,
+    void FillRoundedRect(const RoundedRect &, const Colour &,
                          web::BlendMode = BlendMode::Normal) noexcept final;
 
-    void FillRectWithRoundedHole(const RectF &, const FloatRoundedRect &, const Colour &) noexcept final;
+    void FillRectWithRoundedHole(const RectF &, const RoundedRect &, const Colour &) noexcept final;
 
     void DrawGlyphs(const Font &, Span<const GlyphBufferGlyph>, Span<const GlyphBufferAdvance>,
                     const PointF &localAnchor, FontSmoothingMode) noexcept final;
@@ -147,7 +147,7 @@ namespace krys::web::display_list
 
     void DrawDisplayList(const DisplayList &) noexcept final;
 
-    void DrawControlPart(ControlPart &, const FloatRoundedRect &borderRect, float deviceScaleFactor,
+    void DrawControlPart(ControlPart &, const RoundedRect &borderRect, float deviceScaleFactor,
                          const ControlStyle &) noexcept final;
 
     void DrawNativeImage(NativeImage &, const RectF &destRect, const RectF &srcRect,

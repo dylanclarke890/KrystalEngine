@@ -325,23 +325,14 @@ namespace krys::boo
     _renderer.FillRect(boundaries, gfx::Paint2D(gradient2D, gradientSpaceTransform));
   }
 
-  void GraphicsContextRender2D::FillRoundedRectImpl(const web::FloatRoundedRect &rect,
-                                                    const Colour &color) noexcept
+  void GraphicsContextRender2D::FillRoundedRectImpl(const RoundedRect &rect, const Colour &color) noexcept
   {
     PrepareDraw();
-    if (auto circular = ToCircularRoundedRect(rect))
-    {
-      _renderer.FillRoundedRect(*circular, ToColour(color));
-      return;
-    }
-
-    Path path;
-    AddRoundedRect(path, rect);
-    _renderer.FillPath(path, WindRule::NonZero, ToColour(color));
+    _renderer.FillRoundedRect(rect, ToColour(color));
   }
 
   void GraphicsContextRender2D::FillRectWithRoundedHole(const RectF &outerRect,
-                                                        const web::FloatRoundedRect &roundedHoleRect,
+                                                        const RoundedRect &roundedHoleRect,
                                                         const Colour &color) noexcept
   {
     if (!color.IsValid())
@@ -351,16 +342,7 @@ namespace krys::boo
 
     auto fill = [&]
     {
-      if (auto circular = ToCircularRoundedRect(roundedHoleRect))
-      {
-        _renderer.FillRectWithRoundedHole(outerRect, *circular, ToColour(color));
-        return;
-      }
-
-      Path path;
-      path.AddRect(outerRect);
-      AddRoundedRect(path, roundedHoleRect);
-      _renderer.FillPath(path, WindRule::EvenOdd, ToColour(color));
+      _renderer.FillRectWithRoundedHole(outerRect, roundedHoleRect, ToColour(color));
     };
 
     // With a shadow (an inset one), only the shadow is drawn: the shape is moved out of view and its shadow
@@ -457,18 +439,10 @@ namespace krys::boo
     _renderer.ClipRect(rect);
   }
 
-  void GraphicsContextRender2D::ClipRoundedRect(const web::FloatRoundedRect &rect) noexcept
+  void GraphicsContextRender2D::ClipRoundedRect(const RoundedRect &rect) noexcept
   {
     IntersectClipBounds(rect.Rect());
-    if (auto circular = ToCircularRoundedRect(rect))
-    {
-      _renderer.ClipRoundedRect(*circular);
-      return;
-    }
-
-    Path path;
-    AddRoundedRect(path, rect);
-    _renderer.ClipPath(path, WindRule::NonZero);
+    _renderer.ClipRoundedRect(rect);
   }
 
   void GraphicsContextRender2D::ClipOut(const RectF &rect) noexcept
@@ -481,17 +455,9 @@ namespace krys::boo
     _renderer.ClipOutPath(ToPath(path), WindRule::NonZero);
   }
 
-  void GraphicsContextRender2D::ClipOutRoundedRect(const web::FloatRoundedRect &rect) noexcept
+  void GraphicsContextRender2D::ClipOutRoundedRect(const RoundedRect &rect) noexcept
   {
-    if (auto circular = ToCircularRoundedRect(rect))
-    {
-      _renderer.ClipOutRoundedRect(*circular);
-      return;
-    }
-
-    Path path;
-    AddRoundedRect(path, rect);
-    _renderer.ClipOutPath(path, WindRule::NonZero);
+    _renderer.ClipOutRoundedRect(rect);
   }
 
   void GraphicsContextRender2D::ClipPath(const web::Path &path, WindRule clipRule) noexcept

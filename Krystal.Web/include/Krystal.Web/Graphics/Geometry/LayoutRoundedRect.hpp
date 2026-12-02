@@ -27,6 +27,7 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include <algorithm>
@@ -38,8 +39,6 @@ namespace krys
 
 namespace krys::web
 {
-  class FloatRoundedRect;
-
   /// @brief The four corner radii of a `LayoutRoundedRect`.
   class LayoutRoundedRectRadii
   {
@@ -146,6 +145,12 @@ namespace krys::web
     }
 
     KRYS_NODISCARD bool operator==(const LayoutRoundedRectRadii &) const noexcept = default;
+
+    /// @brief The radii in floating point.
+    KRYS_NODISCARD operator RoundedRect::Radii() const noexcept
+    {
+      return RoundedRect::Radii(SizeF(_topLeft), SizeF(_topRight), SizeF(_bottomLeft), SizeF(_bottomRight));
+    }
   };
 
   /// @brief A layout rectangle with rounded corners.
@@ -238,8 +243,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool Contains(const LayoutRect &) const noexcept;
 
-    KRYS_NODISCARD FloatRoundedRect
-      PixelSnappedRoundedRectForPainting(float deviceScaleFactor) const noexcept;
+    KRYS_NODISCARD RoundedRect PixelSnappedRoundedRectForPainting(float deviceScaleFactor) const noexcept;
 
     KRYS_NODISCARD LayoutRoundedRect TransposedRect() const noexcept
     {
@@ -247,6 +251,12 @@ namespace krys::web
     }
 
     KRYS_NODISCARD bool operator==(const LayoutRoundedRect &) const noexcept = default;
+
+    /// @brief The rounded rect in floating point, unsnapped.
+    KRYS_NODISCARD explicit operator RoundedRect() const noexcept
+    {
+      return RoundedRect(RectF(_rect), _radii);
+    }
   };
 
   TextStream &operator<<(TextStream &ts, const LayoutRoundedRect &roundedRect) noexcept;

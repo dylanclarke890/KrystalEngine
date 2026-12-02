@@ -1419,13 +1419,9 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Animation/AnimationUtilities.hpp
   include/Krystal.Web/Graphics/Animation/IterationCompositeOperation.hpp
   include/Krystal.Web/Graphics/Animation/TimingFunction.hpp
-  include/Krystal.Colour/Colour.hpp
   include/Krystal.Web/Graphics/Color/ColorBlending.hpp
-  include/Krystal.Colour/ColourFlags.hpp
-  include/Krystal.Colour/Colour.hpp
   include/Krystal.Web/Graphics/Color/ColorInterpolation.hpp
   include/Krystal.Web/Graphics/Color/ColorInterpolationMethod.hpp
-  include/Krystal.Colour/ColourLuminance.hpp
   include/Krystal.Web/Graphics/Color/ColorSerialisation.hpp
   include/Krystal.Web/Graphics/Color/DestinationColorSpace.hpp
   include/Krystal.Web/Graphics/Color/NamedColors.hpp
@@ -1520,7 +1516,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Fonts/WOFFFileFormat.hpp
   include/Krystal.Web/Graphics/Geometry/BoxExtents.hpp
   include/Krystal.Web/Graphics/Geometry/BoxSides.hpp
-  include/Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp
   include/Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp
   include/Krystal.Web/Graphics/Geometry/LayoutPoint.hpp
   include/Krystal.Web/Graphics/Geometry/LayoutRange.hpp
@@ -1596,7 +1591,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Paths/PathStream.hpp
   include/Krystal.Web/Graphics/Paths/PathTraversalState.hpp
   include/Krystal.Web/Graphics/Paths/RotationDirection.hpp
-  include/Krystal.Paint/WindRule.hpp
   include/Krystal.Web/Graphics/Pattern.hpp
   include/Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp
   include/Krystal.Web/Graphics/RenderingMode.hpp
@@ -1703,7 +1697,6 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Fonts/OpenTypeMathData.cpp
   src/Graphics/Fonts/SystemFallbackFontCache.cpp
   src/Graphics/Fonts/WOFFFileFormat.cpp
-  src/Graphics/Geometry/FloatRoundedRect.cpp
   src/Graphics/Geometry/LayoutPoint.cpp
   src/Graphics/Geometry/LayoutRange.cpp
   src/Graphics/Geometry/LayoutRect.cpp

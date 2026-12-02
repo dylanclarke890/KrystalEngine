@@ -27,8 +27,8 @@
 
 #include "Krystal.Web/Graphics/Adwaita/ToggleButtonAdwaita.hpp"
 #include "Krystal.Colour/ColourLuminance.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/Color/ColorBlending.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -40,7 +40,7 @@ namespace krys::web
   namespace
   {
     // A square as large as fits, centred in the control's rect.
-    KRYS_NODISCARD RectF ButtonRect(const FloatRoundedRect &borderRect) noexcept
+    KRYS_NODISCARD RectF ButtonRect(const RoundedRect &borderRect) noexcept
     {
       RectF fieldRect = borderRect.Rect();
       if (fieldRect.Width() != fieldRect.Height())
@@ -65,7 +65,7 @@ namespace krys::web
   {
   }
 
-  void ToggleButtonAdwaita::Draw(GraphicsContext &graphicsContext, const FloatRoundedRect &borderRect,
+  void ToggleButtonAdwaita::Draw(GraphicsContext &graphicsContext, const RoundedRect &borderRect,
                                  float deviceScaleFactor, const ControlStyle &style) noexcept
   {
     if (_owningPart.GetType() == StyleAppearance::Checkbox)
@@ -78,7 +78,7 @@ namespace krys::web
     }
   }
 
-  void ToggleButtonAdwaita::DrawCheckbox(GraphicsContext &graphicsContext, const FloatRoundedRect &borderRect,
+  void ToggleButtonAdwaita::DrawCheckbox(GraphicsContext &graphicsContext, const RoundedRect &borderRect,
                                          float /*deviceScaleFactor*/, const ControlStyle &style) noexcept
   {
     GraphicsContextStateSaver stateSaver(graphicsContext);
@@ -183,7 +183,7 @@ namespace krys::web
     }
   }
 
-  void ToggleButtonAdwaita::DrawRadio(GraphicsContext &graphicsContext, const FloatRoundedRect &borderRect,
+  void ToggleButtonAdwaita::DrawRadio(GraphicsContext &graphicsContext, const RoundedRect &borderRect,
                                       float /*deviceScaleFactor*/, const ControlStyle &style) noexcept
   {
     GraphicsContextStateSaver stateSaver(graphicsContext);

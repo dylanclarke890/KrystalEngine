@@ -24,8 +24,8 @@
 
 #pragma once
 
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Css/Values/Borders/BorderRadius.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
@@ -104,9 +104,9 @@ namespace krys::web
     // MARK: - Evaluation
 
     template <>
-    struct Evaluation<BorderRadius, FloatRoundedRect::Radii>
+    struct Evaluation<BorderRadius, RoundedRect::Radii>
     {
-      KRYS_NODISCARD FloatRoundedRect::Radii operator()(const BorderRadius &, SizeF, ZoomNeeded) noexcept;
+      KRYS_NODISCARD RoundedRect::Radii operator()(const BorderRadius &, SizeF, ZoomNeeded) noexcept;
     };
 
     template <>

@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/Paths/PathElement.hpp"
 #include "Krystal.Web/Graphics/Paths/RotationDirection.hpp"
 
@@ -307,7 +307,7 @@ namespace krys::web
       PreferBezier,
     };
 
-    FloatRoundedRect RoundedRect;
+    krys::RoundedRect RoundedRect;
     Strategy RoundingStrategy;
 
     constexpr static bool CanApplyElements = false;

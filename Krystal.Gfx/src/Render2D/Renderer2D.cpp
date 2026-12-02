@@ -807,6 +807,33 @@ void main()
     return renderer;
   }
 
+  Maybe<CircularRoundedRect> ToCircularRoundedRect(const RoundedRect &rect) noexcept
+  {
+    // A corner this close to circular is drawn as the circle between its radii: no point of its curve moves
+    // by more than half the difference, a thirty-second of a pixel.
+    constexpr float circularCornerTolerance = 1.f / 16.f;
+
+    const auto &radii = rect.GetRadii();
+    auto circular = [](const SizeF &radius)
+    {
+      return std::abs(radius.Width() - radius.Height()) <= circularCornerTolerance;
+    };
+    if (!circular(radii.TopLeft()) || !circular(radii.TopRight()) || !circular(radii.BottomRight())
+        || !circular(radii.BottomLeft()))
+    {
+      return std::nullopt;
+    }
+    auto radius = [](const SizeF &corner)
+    {
+      return (corner.Width() + corner.Height()) / 2.f;
+    };
+    return CircularRoundedRect {.Rect = rect.Rect(),
+                                .Radii = {.TopLeft = radius(radii.TopLeft()),
+                                          .TopRight = radius(radii.TopRight()),
+                                          .BottomRight = radius(radii.BottomRight()),
+                                          .BottomLeft = radius(radii.BottomLeft())}};
+  }
+
   Renderer2D::Renderer2D(Device &device, const Renderer2DDesc &desc) noexcept
       : _device(&device), _masks(device, desc.Masks), _glyphs(device, desc.Glyphs)
   {
@@ -1204,12 +1231,20 @@ void main()
 
   void Renderer2D::ClipRoundedRect(const RoundedRect &rect) noexcept
   {
-    if (rect.Radii == CornerRadii {})
+    const auto circular = ToCircularRoundedRect(rect);
+    if (!circular)
     {
-      ClipRect(rect.Rect);
+      Path path;
+      path.AddRoundedRect(rect);
+      ClipPath(path, WindRule::NonZero);
       return;
     }
-    AddClip(rect, false);
+    if (circular->Radii == CornerRadii {})
+    {
+      ClipRect(circular->Rect);
+      return;
+    }
+    AddClip(*circular, false);
   }
 
   void Renderer2D::ClipOutRect(const RectF &rect) noexcept
@@ -1219,7 +1254,15 @@ void main()
 
   void Renderer2D::ClipOutRoundedRect(const RoundedRect &rect) noexcept
   {
-    AddClip(rect, true);
+    const auto circular = ToCircularRoundedRect(rect);
+    if (!circular)
+    {
+      Path path;
+      path.AddRoundedRect(rect);
+      ClipOutPath(path, WindRule::NonZero);
+      return;
+    }
+    AddClip(*circular, true);
   }
 
   void Renderer2D::ClipPath(const Path &path, WindRule rule) noexcept
@@ -1304,7 +1347,7 @@ void main()
     _state.Chain = static_cast<uint32>(_chains.size() - 1u);
   }
 
-  void Renderer2D::AddClip(RoundedRect shape, bool out) noexcept
+  void Renderer2D::AddClip(CircularRoundedRect shape, bool out) noexcept
   {
     // Clipping to nothing leaves nothing; clipping nothing out changes nothing.
     const auto inverse = _state.Transform.Inverse();
@@ -1358,25 +1401,33 @@ void main()
 
   void Renderer2D::FillRect(const RectF &rect, const Paint2D &paint) noexcept
   {
-    FillRoundedRect({.Rect = rect, .Radii = {}}, paint);
+    FillRoundedRect(RoundedRect(rect), paint);
   }
 
   void Renderer2D::FillRoundedRect(const RoundedRect &roundedRect, const Paint2D &paint) noexcept
   {
     krys_debug_assert_msg(_commands != nullptr, "FillRoundedRect outside Begin and End.");
-    const auto &rect = roundedRect.Rect;
+    const auto &rect = roundedRect.Rect();
     if (rect.Width() <= 0.f || rect.Height() <= 0.f || _state.Clip.IsEmpty())
     {
       return;
     }
 
+    const auto circular = ToCircularRoundedRect(roundedRect);
+    if (!circular)
+    {
+      Path path;
+      path.AddRoundedRect(roundedRect);
+      FillPath(path, WindRule::NonZero, paint);
+      return;
+    }
     if (const auto resolved = ResolvePaint(paint))
     {
-      AddRoundedRect(roundedRect, *resolved, _state.Transform);
+      AddRoundedRect(*circular, *resolved, _state.Transform);
     }
   }
 
-  void Renderer2D::AddRoundedRect(const RoundedRect &roundedRect, const ResolvedPaint &paint,
+  void Renderer2D::AddRoundedRect(const CircularRoundedRect &roundedRect, const ResolvedPaint &paint,
                                   const AffineTransform &transform) noexcept
   {
     const auto &rect = roundedRect.Rect;
@@ -1489,7 +1540,7 @@ void main()
                                            const Paint2D &paint) noexcept
   {
     krys_debug_assert_msg(_commands != nullptr, "FillRectWithRoundedHole outside Begin and End.");
-    const auto &holeRect = hole.Rect;
+    const auto &holeRect = hole.Rect();
     if (holeRect.Width() <= 0.f || holeRect.Height() <= 0.f)
     {
       FillRect(rect, paint);
@@ -1500,13 +1551,23 @@ void main()
       return;
     }
 
+    const auto circular = ToCircularRoundedRect(hole);
+    if (!circular)
+    {
+      Path path;
+      path.AddRect(rect);
+      path.AddRoundedRect(hole);
+      FillPath(path, WindRule::EvenOdd, paint);
+      return;
+    }
+
     const auto resolved = ResolvePaint(paint);
     if (!resolved)
     {
       return;
     }
 
-    const auto radii = ConstrainRadii(holeRect, hole.Radii);
+    const auto radii = ConstrainRadii(holeRect, circular->Radii);
     RectInstance instance {.Rect = {rect.X(), rect.Y(), rect.Width(), rect.Height()},
                            .Radii = {},
                            .Linear = {},

@@ -1,8 +1,8 @@
 ﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
-#include "Krystal.Web/Graphics/Geometry/FloatRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -64,7 +64,7 @@ namespace krys::web::tests
     recorder.FillRect({0, 0, 10, 10});
     recorder.FillRect({0, 0, 10, 10}, Colour::blue);
     recorder.SetDropShadow({.Offset = {2, 3}, .Radius = 4, .Color = Colour::black});
-    recorder.FillRoundedRect(FloatRoundedRect({0, 0, 20, 20}, {5, 5}, {5, 5}, {5, 5}, {5, 5}), Colour::green);
+    recorder.FillRoundedRect(RoundedRect({0, 0, 20, 20}, {5, 5}, {5, 5}, {5, 5}, {5, 5}), Colour::green);
     recorder.Restore();
 
     CHECK(AsText(recorder) == u8R"(
@@ -320,8 +320,8 @@ namespace krys::web::tests
     source.SetFillColor(Colour::red);
     source.FillRect({0, 0, 10, 10});
     source.Translate(5, 5);
-    source.FillRoundedRect(FloatRoundedRect({0, 0, 20, 20}, {5, 5}, {5, 5}, {5, 5}, {5, 5}), Colour::green);
-    source.FillRectWithRoundedHole({0, 0, 30, 30}, FloatRoundedRect(RectF {5, 5, 20, 20}), Colour::blue);
+    source.FillRoundedRect(RoundedRect({0, 0, 20, 20}, {5, 5}, {5, 5}, {5, 5}, {5, 5}), Colour::green);
+    source.FillRectWithRoundedHole({0, 0, 30, 30}, RoundedRect(RectF {5, 5, 20, 20}), Colour::blue);
     auto displayList = source.TakeDisplayList();
 
     SECTION("Drawing a display list into a recorder records it as one item")
