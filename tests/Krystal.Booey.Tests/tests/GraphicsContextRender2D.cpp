@@ -184,7 +184,7 @@ namespace krys::boo::tests
           context.FillPath(Star());
         });
       auto direct = Draw([&](gfx::Renderer2D &renderer)
-                         { renderer.FillPath(ToPath(Star()), WindRule::EvenOdd, gradient->Get()); });
+                         { renderer.FillPath(Star().PaintPath(), WindRule::EvenOdd, gradient->Get()); });
       CHECK(Painted(direct));
       CHECK(replayed == direct);
     }
@@ -236,7 +236,7 @@ namespace krys::boo::tests
     auto direct = Draw(
       [](gfx::Renderer2D &renderer)
       {
-        renderer.StrokePath(ToPath(Star()),
+        renderer.StrokePath(Star().PaintPath(),
                             {.Width = 3,
                              .Cap = LineCap::Round,
                              .Join = LineJoin::Bevel,
@@ -558,7 +558,7 @@ namespace krys::boo::tests
         // A ring two units wide outside the rect, its corners rounded by 2, at the colour's alpha.
         web::Path ring;
         ring.AddRoundedRect(RectF {10, 10, 30, 20}, SizeF(2, 2));
-        const auto path = ToPath(ring);
+        const auto path = ring.PaintPath();
         renderer.BeginLayer(0.8f);
         renderer.ClipOutPath(path, WindRule::NonZero);
         renderer.StrokePath(path, {.Width = 4, .Cap = LineCap::Round, .Join = LineJoin::Round},
