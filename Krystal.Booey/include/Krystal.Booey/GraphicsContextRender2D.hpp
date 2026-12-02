@@ -143,7 +143,7 @@ namespace krys::boo
 
     void BeginTransparencyLayer(float opacity) noexcept override;
 
-    void BeginTransparencyLayer(CompositeOperator, web::BlendMode = BlendMode::Normal) noexcept override;
+    void BeginTransparencyLayer(CompositeOperator, krys::BlendMode = BlendMode::Normal) noexcept override;
 
     void EndTransparencyLayer() noexcept override;
 

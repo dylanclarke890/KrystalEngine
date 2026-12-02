@@ -71,7 +71,7 @@ namespace krys::web::css
     return _calc->RequiresConversionData();
   }
 
-  void UnevaluatedCalcBase::SerialisationForCSS(StringBuilder &builder,
+  void UnevaluatedCalcBase::SerialisationForCss(StringBuilder &builder,
                                                 const SerialisationContext &context) const noexcept
   {
     builder.Append(_calc->CssText(context));

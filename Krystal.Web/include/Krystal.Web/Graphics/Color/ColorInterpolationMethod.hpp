@@ -32,7 +32,7 @@
 namespace krys::web
 {
   KRYS_NODISCARD constexpr utf8_stringview
-    SerialisationForCSS(ColourInterpolationColourSpace interpolationColorSpace) noexcept
+    SerialisationForCss(ColourInterpolationColourSpace interpolationColorSpace) noexcept
   {
     switch (interpolationColorSpace)
     {
@@ -56,12 +56,12 @@ namespace krys::web
     krys_unreachable();
   }
 
-  void SerialisationForCSS(StringBuilder &builder,
+  void SerialisationForCss(StringBuilder &builder,
                            ColourInterpolationColourSpace interpolationColorSpace) noexcept;
 
-  void SerialisationForCSS(StringBuilder &builder, HueInterpolationMethod hueInterpolationMethod) noexcept;
+  void SerialisationForCss(StringBuilder &builder, HueInterpolationMethod hueInterpolationMethod) noexcept;
 
-  void SerialisationForCSS(StringBuilder &builder, const ColourInterpolationMethod &method) noexcept;
+  void SerialisationForCss(StringBuilder &builder, const ColourInterpolationMethod &method) noexcept;
 
-  KRYS_NODISCARD utf8_string SerialisationForCSS(const ColourInterpolationMethod &method) noexcept;
+  KRYS_NODISCARD utf8_string SerialisationForCss(const ColourInterpolationMethod &method) noexcept;
 }

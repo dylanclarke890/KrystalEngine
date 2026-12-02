@@ -39,7 +39,7 @@ namespace krys::web::style
   /// `currentcolor`.
   struct ColorLayers
   {
-    web::BlendMode BlendMode;
+    krys::BlendMode BlendMode;
     css::CommaSeparatedList<Color> Colors;
 
     KRYS_NODISCARD bool operator==(const ColorLayers &) const noexcept = default;

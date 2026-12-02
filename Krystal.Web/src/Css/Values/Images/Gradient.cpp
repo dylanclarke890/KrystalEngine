@@ -100,10 +100,10 @@ namespace krys::web::css
         [&]<typename MethodColourSpace>(const MethodColourSpace &methodColorSpace)
         {
           builder.Append(needsLeadingSpace ? u8" in " : u8"in ");
-          builder.Append(SerialisationForCSS(methodColorSpace.InterpolationColourSpace));
+          builder.Append(SerialisationForCss(methodColorSpace.InterpolationColourSpace));
           if constexpr (hasHueInterpolationMethod<MethodColourSpace>)
           {
-            SerialisationForCSS(builder, methodColorSpace.HueInterpolationMethod);
+            SerialisationForCss(builder, methodColorSpace.HueInterpolationMethod);
           }
           return true;
         });

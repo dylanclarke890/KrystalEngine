@@ -124,12 +124,12 @@ namespace krys::web
   {
     switch (lineStyle)
     {
-      case LineStyle::NoStroke:     ts << "no-stroke"; break;
-      case LineStyle::SolidStroke:  ts << "solid-stroke"; break;
-      case LineStyle::DottedStroke: ts << "dotted-stroke"; break;
-      case LineStyle::DashedStroke: ts << "dashed-stroke"; break;
-      case LineStyle::DoubleStroke: ts << "double-stroke"; break;
-      case LineStyle::WavyStroke:   ts << "wavy-stroke"; break;
+      case LineStyle::None:   ts << "none"; break;
+      case LineStyle::Solid:  ts << "solid"; break;
+      case LineStyle::Dotted: ts << "dotted"; break;
+      case LineStyle::Dashed: ts << "dashed"; break;
+      case LineStyle::Double: ts << "double"; break;
+      case LineStyle::Wavy:   ts << "wavy"; break;
     }
     return ts;
   }

@@ -262,15 +262,15 @@ namespace krys::web
                            GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeThickness));
     }
 
-    KRYS_NODISCARD web::LineStyle GetStrokeStyle() const noexcept
+    KRYS_NODISCARD web::LineStyle GetLineStyle() const noexcept
     {
-      return _state.GetStrokeStyle();
+      return _state.GetLineStyle();
     }
 
-    void SetStrokeStyle(web::LineStyle style) noexcept
+    void SetLineStyle(web::LineStyle style) noexcept
     {
-      _state.SetStrokeStyle(style);
-      DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeStyle));
+      _state.SetLineStyle(style);
+      DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::LineStyle));
     }
 
     KRYS_NODISCARD Maybe<GraphicsDropShadow> DropShadow() const noexcept
@@ -321,7 +321,7 @@ namespace krys::web
       return GetCompositeMode().Operation;
     }
 
-    KRYS_NODISCARD web::BlendMode GetBlendMode() const noexcept
+    KRYS_NODISCARD krys::BlendMode GetBlendMode() const noexcept
     {
       return GetCompositeMode().BlendMode;
     }
@@ -334,7 +334,7 @@ namespace krys::web
     }
 
     void SetCompositeOperation(CompositeOperator operation,
-                               web::BlendMode blendMode = BlendMode::Normal) noexcept
+                               krys::BlendMode blendMode = BlendMode::Normal) noexcept
     {
       SetCompositeMode({operation, blendMode});
     }
@@ -516,12 +516,12 @@ namespace krys::web
     virtual void FillRect(const RectF &, Gradient &) noexcept;
 
     virtual void FillRect(const RectF &, const Colour &, CompositeOperator,
-                          web::BlendMode = BlendMode::Normal) noexcept;
+                          krys::BlendMode = BlendMode::Normal) noexcept;
 
     virtual void FillRoundedRectImpl(const RoundedRect &, const Colour &) noexcept = 0;
 
     virtual void FillRoundedRect(const RoundedRect &, const Colour &,
-                                 web::BlendMode = BlendMode::Normal) noexcept;
+                                 krys::BlendMode = BlendMode::Normal) noexcept;
 
     virtual void FillRectWithRoundedHole(const RectF &, const RoundedRect &roundedHoleRect,
                                          const Colour &) noexcept;
@@ -658,7 +658,7 @@ namespace krys::web
     KRYS_NODISCARD RectF ComputeUnderlineBoundsForText(const RectF &, bool printing) noexcept;
 
     void DrawLineForText(const RectF &, bool isPrinting, bool doubleUnderlines = false,
-                         web::LineStyle = web::LineStyle::SolidStroke) noexcept;
+                         web::LineStyle = web::LineStyle::Solid) noexcept;
 
     // The `origin` defines the line origin point.
     // The `lineSegments` defines the start and end offset of each segment along the line.
@@ -671,7 +671,7 @@ namespace krys::web
 
     virtual void BeginTransparencyLayer(float opacity) noexcept;
 
-    virtual void BeginTransparencyLayer(CompositeOperator, web::BlendMode = BlendMode::Normal) noexcept;
+    virtual void BeginTransparencyLayer(CompositeOperator, krys::BlendMode = BlendMode::Normal) noexcept;
 
     virtual void EndTransparencyLayer() noexcept;
 

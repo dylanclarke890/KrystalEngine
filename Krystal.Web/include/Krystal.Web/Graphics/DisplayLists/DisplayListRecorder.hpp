@@ -111,7 +111,7 @@ namespace krys::web::display_list
 
     void UpdateStateForBeginTransparencyLayer(float opacity) noexcept;
 
-    void UpdateStateForBeginTransparencyLayer(CompositeOperator, web::BlendMode) noexcept;
+    void UpdateStateForBeginTransparencyLayer(CompositeOperator, krys::BlendMode) noexcept;
 
     KRYS_NODISCARD bool UpdateStateForEndTransparencyLayer() noexcept;
 

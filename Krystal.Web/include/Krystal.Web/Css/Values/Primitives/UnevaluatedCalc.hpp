@@ -93,7 +93,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD bool RequiresConversionData() const noexcept;
 
-    void SerialisationForCSS(StringBuilder &, const SerialisationContext &) const noexcept;
+    void SerialisationForCss(StringBuilder &, const SerialisationContext &) const noexcept;
 
     void CollectComputedStyleDependencies(ComputedStyleDependencies &) const noexcept;
 
@@ -236,7 +236,7 @@ namespace krys::web::css
   {
     void operator()(StringBuilder &builder, const SerialisationContext &context, const T &value) noexcept
     {
-      value.SerialisationForCSS(builder, context);
+      value.SerialisationForCss(builder, context);
     }
   };
 

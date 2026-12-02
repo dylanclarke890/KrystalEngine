@@ -46,7 +46,7 @@ namespace krys::web
 
     StrokeBrush,
     StrokeThickness,
-    StrokeStyle,
+    LineStyle,
 
     CompositeMode,
     DropShadow,
@@ -107,7 +107,7 @@ namespace krys::web
     ChangeFlags _changeFlags;
     float _strokeThickness {0};
     WindRule _fillRule {WindRule::NonZero};
-    web::LineStyle _strokeStyle {web::LineStyle::SolidStroke};
+    web::LineStyle _lineStyle {web::LineStyle::Solid};
 
     CompositeMode _compositeMode {CompositeOperator::SourceOver, BlendMode::Normal};
     Maybe<GraphicsDropShadow> _dropShadow;
@@ -227,14 +227,14 @@ namespace krys::web
       SetProperty(Change::StrokeThickness, &GraphicsContextState::_strokeThickness, strokeThickness);
     }
 
-    KRYS_NODISCARD web::LineStyle GetStrokeStyle() const noexcept
+    KRYS_NODISCARD web::LineStyle GetLineStyle() const noexcept
     {
-      return _strokeStyle;
+      return _lineStyle;
     }
 
-    void SetStrokeStyle(web::LineStyle strokeStyle) noexcept
+    void SetLineStyle(web::LineStyle lineStyle) noexcept
     {
-      SetProperty(Change::StrokeStyle, &GraphicsContextState::_strokeStyle, strokeStyle);
+      SetProperty(Change::LineStyle, &GraphicsContextState::_lineStyle, lineStyle);
     }
 
     KRYS_NODISCARD const CompositeMode &GetCompositeMode() const noexcept

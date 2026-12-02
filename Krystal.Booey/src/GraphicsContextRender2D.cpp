@@ -195,7 +195,7 @@ namespace krys::boo
     krys_debug_assert(!rect.IsEmpty());
     PrepareDraw();
     _renderer.FillRect(rect, FillBrushPaint().Paint());
-    if (GetStrokeStyle() == web::LineStyle::NoStroke)
+    if (GetLineStyle() == web::LineStyle::None)
     {
       return;
     }
@@ -216,7 +216,7 @@ namespace krys::boo
   // This is only used to draw borders, so we should not draw shadows.
   void GraphicsContextRender2D::DrawLine(const PointF &point1, const PointF &point2) noexcept
   {
-    if (GetStrokeStyle() == web::LineStyle::NoStroke)
+    if (GetLineStyle() == web::LineStyle::None)
     {
       return;
     }
@@ -232,7 +232,7 @@ namespace krys::boo
     style.Dashes.clear();
     float cornerWidth = 0;
 
-    if (GetStrokeStyle() == web::LineStyle::DashedStroke)
+    if (GetLineStyle() == web::LineStyle::Dashed)
     {
       // From end to end, with no room for dashes leaving it solid.
       if (auto pattern = DashPatternForStrokeLength(strokeWidth, StrokeThickness(), false))
@@ -241,7 +241,7 @@ namespace krys::boo
         style.DashOffset = 0;
       }
     }
-    else if (GetStrokeStyle() == web::LineStyle::DottedStroke)
+    else if (GetLineStyle() == web::LineStyle::Dotted)
     {
       // Figure out end points to ensure we always paint corners.
       cornerWidth = DashedLineCornerWidthForStrokeWidth(strokeWidth);
@@ -600,10 +600,10 @@ namespace krys::boo
 
   void GraphicsContextRender2D::DrawLinesForText(const PointF &origin, float thickness,
                                                  Span<const SegmentF> lineSegments, bool printing,
-                                                 bool doubleUnderlines, web::LineStyle strokeStyle) noexcept
+                                                 bool doubleUnderlines, web::LineStyle lineStyle) noexcept
   {
     auto [rects, strokeColor] = ComputeRectsAndStrokeColorForLinesForText(
-      origin, thickness, lineSegments, printing, doubleUnderlines, strokeStyle);
+      origin, thickness, lineSegments, printing, doubleUnderlines, lineStyle);
     for (auto &rect : rects)
     {
       FillRect(rect, strokeColor);
@@ -660,7 +660,7 @@ namespace krys::boo
   }
 
   void GraphicsContextRender2D::BeginTransparencyLayer(CompositeOperator operation,
-                                                       web::BlendMode blendMode) noexcept
+                                                       krys::BlendMode blendMode) noexcept
   {
     GraphicsContext::BeginTransparencyLayer(operation, blendMode);
     _layerStack.push_back({CompositeMode {operation, blendMode}});

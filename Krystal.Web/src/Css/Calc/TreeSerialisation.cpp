@@ -914,7 +914,7 @@ namespace krys::web::css::calc
 
   // MARK: Exposed interface
 
-  void SerialisationForCSS(StringBuilder &builder, const Tree &tree,
+  void SerialisationForCss(StringBuilder &builder, const Tree &tree,
                            const SerialisationOptions &options) noexcept
   {
     SerialisationState state {
@@ -925,14 +925,14 @@ namespace krys::web::css::calc
     SerialiseMathFunction(builder, tree.Root, state);
   }
 
-  CSSOMString SerialisationForCSS(const Tree &tree, const SerialisationOptions &options) noexcept
+  CSSOMString SerialisationForCss(const Tree &tree, const SerialisationOptions &options) noexcept
   {
     StringBuilder builder;
-    SerialisationForCSS(builder, tree, options);
+    SerialisationForCss(builder, tree, options);
     return krys::move(builder).ToString();
   }
 
-  void SerialisationForCSS(StringBuilder &builder, const Child &child,
+  void SerialisationForCss(StringBuilder &builder, const Child &child,
                            const SerialisationOptions &options) noexcept
   {
     SerialisationState state {
@@ -942,10 +942,10 @@ namespace krys::web::css::calc
     SerialiseCalculationTree(builder, child, state);
   }
 
-  CSSOMString SerialisationForCSS(const Child &child, const SerialisationOptions &options) noexcept
+  CSSOMString SerialisationForCss(const Child &child, const SerialisationOptions &options) noexcept
   {
     StringBuilder builder;
-    SerialisationForCSS(builder, child, options);
+    SerialisationForCss(builder, child, options);
     return krys::move(builder).ToString();
   }
 }

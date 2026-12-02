@@ -2070,7 +2070,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "BlendMode",
-        "coordinated-value-list-property-item-type": "web::BlendMode",
+        "coordinated-value-list-property-item-type": "krys::BlendMode",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -8805,7 +8805,7 @@
         "render-style-storage-name": "EffectiveBlendMode",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::BlendMode",
+        "render-style-type": "krys::BlendMode",
         "parser-grammar": "<<values>>"
       },
       "specification": {

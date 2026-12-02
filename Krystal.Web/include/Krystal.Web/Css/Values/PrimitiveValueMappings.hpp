@@ -88,7 +88,7 @@ namespace krys::web
 #define KRYS_EMIT_FROM_VALUE_ID_SWITCH_CASE(VALUE)                                                           \
   case css::ValueId::VALUE: return KRYS_MAPPING_TYPE::VALUE;
 #define KRYS_EMIT_VALUE_REPRESENTATION_SWITCH_CASE(VALUE)                                                    \
-  case web::KRYS_MAPPING_TYPE::VALUE: return visitor(css::keywords::VALUE {});
+  case KRYS_MAPPING_TYPE::VALUE: return visitor(css::keywords::VALUE {});
 
 #define KRYS_DEFINE_TO_VALUE_ID_FUNCTION                                                                     \
   KRYS_NODISCARD constexpr css::ValueId ToValueId(KRYS_MAPPING_TYPE value) noexcept                          \
@@ -116,10 +116,10 @@ namespace krys::web
 
 #define KRYS_DEFINE_VALUE_REPRESENTATION_FUNCTION                                                            \
   template <>                                                                                                \
-  struct style::ValueRepresentation<web::KRYS_MAPPING_TYPE>                                                  \
+  struct style::ValueRepresentation<KRYS_MAPPING_TYPE>                                                       \
   {                                                                                                          \
     template <typename... F>                                                                                 \
-    constexpr decltype(auto) operator()(web::KRYS_MAPPING_TYPE value, F &&...f) noexcept                     \
+    constexpr decltype(auto) operator()(KRYS_MAPPING_TYPE value, F &&...f) noexcept                          \
     {                                                                                                        \
       auto visitor = krys::CreateVisitor(std::forward<F>(f)...);                                             \
       switch (value)                                                                                         \
@@ -1713,7 +1713,7 @@ namespace krys::web
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE TextSpacingTrim::TrimType
+#define KRYS_MAPPING_TYPE web::TextSpacingTrim::TrimType
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(SpaceAll) CASE(TrimAll) CASE(Auto)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE

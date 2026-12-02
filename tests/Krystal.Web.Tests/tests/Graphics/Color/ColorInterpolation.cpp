@@ -29,12 +29,12 @@ namespace krys::web::tests
 
   TEST_CASE("ColourInterpolationMethod: serialisation", "[Graphics][Color][Interpolation]")
   {
-    STATIC_CHECK(SerialisationForCSS(ColourInterpolationColourSpace::SRGBLinear) == u8"srgb-linear");
-    STATIC_CHECK(SerialisationForCSS(ColourInterpolationColourSpace::XYZD65) == u8"xyz-d65");
+    STATIC_CHECK(SerialisationForCss(ColourInterpolationColourSpace::SRGBLinear) == u8"srgb-linear");
+    STATIC_CHECK(SerialisationForCss(ColourInterpolationColourSpace::XYZD65) == u8"xyz-d65");
 
     auto serialise = [](ColourInterpolationMethod method)
     {
-      return SerialisationForCSS(method);
+      return SerialisationForCss(method);
     };
 
     CHECK(serialise({ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied})

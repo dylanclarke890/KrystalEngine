@@ -260,7 +260,7 @@ namespace krys::web::display_list
   }
 
   void RecorderImpl::BeginTransparencyLayer(CompositeOperator compositeOperator,
-                                            web::BlendMode blendMode) noexcept
+                                            krys::BlendMode blendMode) noexcept
   {
     UpdateStateForBeginTransparencyLayer(compositeOperator, blendMode);
     _items.emplace_back(BeginTransparencyLayerWithCompositeMode({compositeOperator, blendMode}));
@@ -353,14 +353,14 @@ namespace krys::web::display_list
   }
 
   void RecorderImpl::FillRect(const RectF &rect, const Colour &color, CompositeOperator op,
-                              web::BlendMode mode) noexcept
+                              krys::BlendMode mode) noexcept
   {
     AppendStateChangeItemIfNecessary();
     _items.emplace_back(FillCompositedRect(rect, color, op, mode));
   }
 
   void RecorderImpl::FillRoundedRect(const RoundedRect &rect, const Colour &color,
-                                     web::BlendMode mode) noexcept
+                                     krys::BlendMode mode) noexcept
   {
     AppendStateChangeItemIfNecessary();
     _items.emplace_back(display_list::FillRoundedRect(rect, color, mode));

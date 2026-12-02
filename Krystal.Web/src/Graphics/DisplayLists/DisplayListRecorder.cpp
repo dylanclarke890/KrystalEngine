@@ -156,7 +156,7 @@ namespace krys::web::display_list
   }
 
   void Recorder::UpdateStateForBeginTransparencyLayer(CompositeOperator compositeOperator,
-                                                      web::BlendMode blendMode) noexcept
+                                                      krys::BlendMode blendMode) noexcept
   {
     GraphicsContext::BeginTransparencyLayer(compositeOperator, blendMode);
     AppendStateChangeItemIfNecessary();

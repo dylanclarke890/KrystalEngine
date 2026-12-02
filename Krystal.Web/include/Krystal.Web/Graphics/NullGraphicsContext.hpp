@@ -250,12 +250,12 @@ namespace krys::web
     }
 
     void FillRect(const RectF &, const Colour &, CompositeOperator,
-                  web::BlendMode = BlendMode::Normal) noexcept final
+                  krys::BlendMode = BlendMode::Normal) noexcept final
     {
     }
 
     void FillRoundedRect(const RoundedRect &, const Colour &,
-                         web::BlendMode = BlendMode::Normal) noexcept final
+                         krys::BlendMode = BlendMode::Normal) noexcept final
     {
     }
 

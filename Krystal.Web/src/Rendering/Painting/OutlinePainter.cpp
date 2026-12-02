@@ -264,7 +264,7 @@ namespace krys::web
 
     graphicsContext.SetStrokeColor(outlineColor);
     graphicsContext.SetStrokeThickness(outlineWidth);
-    graphicsContext.SetStrokeStyle(LineStyle::SolidStroke);
+    graphicsContext.SetLineStyle(LineStyle::Solid);
     graphicsContext.StrokePath(path);
 
     if (useTransparencyLayer)

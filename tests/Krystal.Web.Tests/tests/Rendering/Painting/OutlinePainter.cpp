@@ -15,10 +15,10 @@ namespace krys::web::tests
                   u8"red;outline-offset:2px}</style><div></div>")
           == Canvas() + u8R"(
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #FF0000))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (6,6) size 28x2)
@@ -33,8 +33,8 @@ namespace krys::web::tests
   (rect at (32,6) size 2x18)
   (border-thickness 1.00))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1)))");
   }
 
@@ -115,10 +115,10 @@ namespace krys::web::tests
   (font-smoothing-mode auto)
   (length 2))
 (set-state
-  (change-flags [fill-brush, stroke-style, should-antialias])
+  (change-flags [fill-brush, line-style, should-antialias])
   (fill-brush 
     (color #FF0000))
-  (stroke-style no-stroke)
+  (line-style none)
   (should-antialias 0))
 (draw-rect
   (rect at (11,-2) size 21x2)
@@ -133,8 +133,8 @@ namespace krys::web::tests
   (rect at (30,-2) size 2x21)
   (border-thickness 1.00))
 (set-state
-  (change-flags [stroke-style, should-antialias])
-  (stroke-style solid-stroke)
+  (change-flags [line-style, should-antialias])
+  (line-style solid)
   (should-antialias 1)))");
 
     CHECK(Painted(u8"<style>body{margin:0;font:16px sans-serif}div{width:60px}span{outline:2px solid "

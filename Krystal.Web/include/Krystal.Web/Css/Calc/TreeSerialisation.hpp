@@ -49,15 +49,15 @@ namespace krys::web::css::calc
   };
 
   // https://drafts.csswg.org/css-values-4/#serialize-a-math-function
-  void SerialisationForCSS(StringBuilder &builder, const Tree &tree,
+  void SerialisationForCss(StringBuilder &builder, const Tree &tree,
                            const SerialisationOptions &options) noexcept;
 
-  KRYS_NODISCARD CSSOMString SerialisationForCSS(const Tree &tree,
+  KRYS_NODISCARD CSSOMString SerialisationForCss(const Tree &tree,
                                                  const SerialisationOptions &options) noexcept;
 
-  void SerialisationForCSS(StringBuilder &builder, const Child &child,
+  void SerialisationForCss(StringBuilder &builder, const Child &child,
                            const SerialisationOptions &options) noexcept;
 
-  KRYS_NODISCARD CSSOMString SerialisationForCSS(const Child &child,
+  KRYS_NODISCARD CSSOMString SerialisationForCss(const Child &child,
                                                  const SerialisationOptions &options) noexcept;
 }

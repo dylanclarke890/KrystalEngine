@@ -140,7 +140,7 @@ namespace krys::web
     ++_transparencyLayerCount;
   }
 
-  void GraphicsContext::BeginTransparencyLayer(CompositeOperator, web::BlendMode) noexcept
+  void GraphicsContext::BeginTransparencyLayer(CompositeOperator, krys::BlendMode) noexcept
   {
     ++_transparencyLayerCount;
   }
@@ -421,7 +421,7 @@ namespace krys::web
   }
 
   void GraphicsContext::FillRect(const RectF &rect, const Colour &color, CompositeOperator op,
-                                 web::BlendMode blendMode) noexcept
+                                 krys::BlendMode blendMode) noexcept
   {
     CompositeOperator previousOperator = CompositeOperation();
     SetCompositeOperation(op, blendMode);
@@ -430,7 +430,7 @@ namespace krys::web
   }
 
   void GraphicsContext::FillRoundedRect(const RoundedRect &rect, const Colour &color,
-                                        web::BlendMode blendMode) noexcept
+                                        krys::BlendMode blendMode) noexcept
   {
     if (rect.IsRounded())
     {
@@ -597,7 +597,7 @@ namespace krys::web
   float GraphicsContext::DashedLineCornerWidthForStrokeWidth(float strokeWidth) const noexcept
   {
     float thickness = StrokeThickness();
-    return GetStrokeStyle() == web::LineStyle::DottedStroke
+    return GetLineStyle() == web::LineStyle::Dotted
              ? thickness
              : std::min(2.0f * thickness, std::max(thickness, strokeWidth / 3.0f));
   }
@@ -605,7 +605,7 @@ namespace krys::web
   float GraphicsContext::DashedLinePatternWidthForStrokeWidth(float strokeWidth) const noexcept
   {
     float thickness = StrokeThickness();
-    return GetStrokeStyle() == web::LineStyle::DottedStroke
+    return GetLineStyle() == web::LineStyle::Dotted
              ? thickness
              : std::min(3.0f * thickness, std::max(thickness, strokeWidth / 3.0f));
   }
@@ -664,7 +664,7 @@ namespace krys::web
   auto GraphicsContext::ComputeRectsAndStrokeColorForLinesForText(const PointF &point, float thickness,
                                                                   Span<const SegmentF> lineSegments,
                                                                   bool isPrinting, bool doubleLines,
-                                                                  web::LineStyle strokeStyle) noexcept
+                                                                  web::LineStyle lineStyle) noexcept
     -> RectsAndStrokeColor
   {
     RectsAndStrokeColor result;
@@ -685,12 +685,12 @@ namespace krys::web
     rects.reserve((doubleLines ? 2 : 1) * lineSegments.size());
 
     float dashWidth = 0;
-    switch (strokeStyle)
+    switch (lineStyle)
     {
-      case web::LineStyle::DottedStroke: dashWidth = bounds.Height(); break;
-      case web::LineStyle::DashedStroke: dashWidth = 2 * bounds.Height(); break;
-      case web::LineStyle::SolidStroke:
-      default:                           break;
+      case web::LineStyle::Dotted: dashWidth = bounds.Height(); break;
+      case web::LineStyle::Dashed: dashWidth = 2 * bounds.Height(); break;
+      case web::LineStyle::Solid:
+      default:                     break;
     }
 
     if (dashWidth)

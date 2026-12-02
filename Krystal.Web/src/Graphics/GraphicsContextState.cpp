@@ -83,7 +83,7 @@ namespace krys::web
 
       case Change::StrokeBrush:     mergeChange(&GraphicsContextState::_strokeBrush); break;
       case Change::StrokeThickness: mergeChange(&GraphicsContextState::_strokeThickness); break;
-      case Change::StrokeStyle:     mergeChange(&GraphicsContextState::_strokeStyle); break;
+      case Change::LineStyle:       mergeChange(&GraphicsContextState::_lineStyle); break;
 
       case Change::CompositeMode:   mergeChange(&GraphicsContextState::_compositeMode); break;
       case Change::DropShadow:      mergeChange(&GraphicsContextState::_dropShadow); break;
@@ -124,7 +124,7 @@ namespace krys::web
 
     mergeChange(Change::StrokeBrush, &GraphicsContextState::_strokeBrush);
     mergeChange(Change::StrokeThickness, &GraphicsContextState::_strokeThickness);
-    mergeChange(Change::StrokeStyle, &GraphicsContextState::_strokeStyle);
+    mergeChange(Change::LineStyle, &GraphicsContextState::_lineStyle);
 
     mergeChange(Change::CompositeMode, &GraphicsContextState::_compositeMode);
     mergeChange(Change::DropShadow, &GraphicsContextState::_dropShadow);
@@ -152,7 +152,7 @@ namespace krys::web
         case Change::FillRule:                    return u8"fill-rule";
         case Change::StrokeBrush:                 return u8"stroke-brush";
         case Change::StrokeThickness:             return u8"stroke-thickness";
-        case Change::StrokeStyle:                 return u8"stroke-style";
+        case Change::LineStyle:                   return u8"line-style";
         case Change::CompositeMode:               return u8"composite-mode";
         case Change::DropShadow:                  return u8"drop-shadow";
         case Change::Style:                       return u8"style";
@@ -187,7 +187,7 @@ namespace krys::web
 
     dump(Change::StrokeBrush, &GraphicsContextState::_strokeBrush);
     dump(Change::StrokeThickness, &GraphicsContextState::_strokeThickness);
-    dump(Change::StrokeStyle, &GraphicsContextState::_strokeStyle);
+    dump(Change::LineStyle, &GraphicsContextState::_lineStyle);
 
     dump(Change::CompositeMode, &GraphicsContextState::_compositeMode);
     dump(Change::DropShadow, &GraphicsContextState::_dropShadow);

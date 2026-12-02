@@ -48,7 +48,7 @@ namespace krys::web
   {
     template <typename Type>
     constexpr static bool IsOptionType =
-      std::is_same_v<Type, CompositeOperator> || std::is_same_v<Type, web::BlendMode>
+      std::is_same_v<Type, CompositeOperator> || std::is_same_v<Type, krys::BlendMode>
       || std::is_same_v<Type, img::ImageOrientation>
       || std::is_same_v<Type, img::ImageOrientation::Orientation>
       || std::is_same_v<Type, web::InterpolationQuality> || std::is_same_v<Type, DecodingMode>
@@ -56,7 +56,7 @@ namespace krys::web
 
   private:
     CompositeOperator _compositeOperator {CompositeOperator::SourceOver};
-    web::BlendMode _blendMode {web::BlendMode::Normal};
+    krys::BlendMode _blendMode {krys::BlendMode::Normal};
     web::DecodingMode _decodingMode {web::DecodingMode::Synchronous};
     img::ImageOrientation _orientation {img::ImageOrientation::Orientation::None};
     web::InterpolationQuality _interpolationQuality {web::InterpolationQuality::Default};
@@ -98,7 +98,7 @@ namespace krys::web
       return _compositeOperator;
     }
 
-    KRYS_NODISCARD web::BlendMode GetBlendMode() const noexcept
+    KRYS_NODISCARD krys::BlendMode GetBlendMode() const noexcept
     {
       return _blendMode;
     }
@@ -134,7 +134,7 @@ namespace krys::web
       _compositeOperator = compositeOperator;
     }
 
-    void SetOption(web::BlendMode blendMode) noexcept
+    void SetOption(krys::BlendMode blendMode) noexcept
     {
       _blendMode = blendMode;
     }

@@ -28,13 +28,13 @@
 
 namespace krys::web
 {
-  void SerialisationForCSS(StringBuilder &builder,
+  void SerialisationForCss(StringBuilder &builder,
                            ColourInterpolationColourSpace interpolationColorSpace) noexcept
   {
-    builder.Append(SerialisationForCSS(interpolationColorSpace));
+    builder.Append(SerialisationForCss(interpolationColorSpace));
   }
 
-  void SerialisationForCSS(StringBuilder &builder, HueInterpolationMethod hueInterpolationMethod) noexcept
+  void SerialisationForCss(StringBuilder &builder, HueInterpolationMethod hueInterpolationMethod) noexcept
   {
     switch (hueInterpolationMethod)
     {
@@ -60,23 +60,23 @@ namespace krys::web
     }
   }
 
-  void SerialisationForCSS(StringBuilder &builder, const ColourInterpolationMethod &method) noexcept
+  void SerialisationForCss(StringBuilder &builder, const ColourInterpolationMethod &method) noexcept
   {
     krys::SwitchOn(method.ColourSpace,
                    [&]<typename MethodColourSpace>(const MethodColourSpace &type)
                    {
-                     SerialisationForCSS(builder, type.InterpolationColourSpace);
+                     SerialisationForCss(builder, type.InterpolationColourSpace);
                      if constexpr (hasHueInterpolationMethod<MethodColourSpace>)
                      {
-                       SerialisationForCSS(builder, type.HueInterpolationMethod);
+                       SerialisationForCss(builder, type.HueInterpolationMethod);
                      }
                    });
   }
 
-  utf8_string SerialisationForCSS(const ColourInterpolationMethod &method) noexcept
+  utf8_string SerialisationForCss(const ColourInterpolationMethod &method) noexcept
   {
     StringBuilder builder;
-    SerialisationForCSS(builder, method);
+    SerialisationForCss(builder, method);
     return krys::move(builder).ToString();
   }
 }

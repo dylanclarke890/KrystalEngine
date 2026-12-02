@@ -33,7 +33,7 @@ namespace krys::web::css
 {
   struct ColorLayersResolver
   {
-    web::BlendMode BlendMode;
+    krys::BlendMode BlendMode;
     List<Colour> Colors;
   };
 

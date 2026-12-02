@@ -906,8 +906,8 @@ namespace krys::web
         // The extra multiplier is so that the clipping mask can antialias
         // the edges to prevent jaggies.
         graphicsContext.SetStrokeThickness(drawThickness * 2 * 1.1f);
-        graphicsContext.SetStrokeStyle(borderStyle == BorderStyle::Dashed ? LineStyle::DashedStroke
-                                                                          : LineStyle::DottedStroke);
+        graphicsContext.SetLineStyle(borderStyle == BorderStyle::Dashed ? LineStyle::Dashed
+                                                                        : LineStyle::Dotted);
 
         if (borderStyle == BorderStyle::Dashed)
         {
@@ -1038,7 +1038,7 @@ namespace krys::web
       default:                  break;
     }
 
-    graphicsContext.SetStrokeStyle(LineStyle::NoStroke);
+    graphicsContext.SetLineStyle(LineStyle::None);
     graphicsContext.SetFillColor(color);
 
     auto borderRect = borderShape.SnappedOuterRect(Document().DeviceScaleFactor());
@@ -1238,16 +1238,16 @@ namespace krys::web
       case BorderStyle::Dashed:
       {
         bool wasAntialiased = graphicsContext.ShouldAntialias();
-        LineStyle oldStrokeStyle = graphicsContext.GetStrokeStyle();
+        LineStyle oldLineStyle = graphicsContext.GetLineStyle();
         graphicsContext.SetShouldAntialias(antialias);
         graphicsContext.SetStrokeColor(color);
         graphicsContext.SetStrokeThickness(thickness);
-        graphicsContext.SetStrokeStyle(borderStyle == BorderStyle::Dashed ? LineStyle::DashedStroke
-                                                                          : LineStyle::DottedStroke);
+        graphicsContext.SetLineStyle(borderStyle == BorderStyle::Dashed ? LineStyle::Dashed
+                                                                        : LineStyle::Dotted);
         graphicsContext.DrawLine(RoundPointToDevicePixels(LayoutPoint(PointF(x1, y1)), deviceScaleFactor),
                                  RoundPointToDevicePixels(LayoutPoint(PointF(x2, y2)), deviceScaleFactor));
         graphicsContext.SetShouldAntialias(wasAntialiased);
-        graphicsContext.SetStrokeStyle(oldStrokeStyle);
+        graphicsContext.SetLineStyle(oldLineStyle);
         break;
       }
       case BorderStyle::Double:
@@ -1257,8 +1257,8 @@ namespace krys::web
 
         if (!adjacentWidth1 && !adjacentWidth2)
         {
-          LineStyle oldStrokeStyle = graphicsContext.GetStrokeStyle();
-          graphicsContext.SetStrokeStyle(LineStyle::NoStroke);
+          LineStyle oldLineStyle = graphicsContext.GetLineStyle();
+          graphicsContext.SetLineStyle(LineStyle::None);
           graphicsContext.SetFillColor(color);
 
           bool wasAntialiased = graphicsContext.ShouldAntialias();
@@ -1283,7 +1283,7 @@ namespace krys::web
           }
 
           graphicsContext.SetShouldAntialias(wasAntialiased);
-          graphicsContext.SetStrokeStyle(oldStrokeStyle);
+          graphicsContext.SetLineStyle(oldLineStyle);
         }
         else
         {
@@ -1458,19 +1458,19 @@ namespace krys::web
       case BorderStyle::Outset: color = CalculateBorderStyleColor(borderStyle, side, color); [[fallthrough]];
       case BorderStyle::Solid:
       {
-        LineStyle oldStrokeStyle = graphicsContext.GetStrokeStyle();
+        LineStyle oldLineStyle = graphicsContext.GetLineStyle();
         krys_debug_assert(x2 >= x1);
         krys_debug_assert(y2 >= y1);
         if (!adjacentWidth1 && !adjacentWidth2)
         {
-          graphicsContext.SetStrokeStyle(LineStyle::NoStroke);
+          graphicsContext.SetLineStyle(LineStyle::None);
           graphicsContext.SetFillColor(color);
           bool wasAntialiased = graphicsContext.ShouldAntialias();
           graphicsContext.SetShouldAntialias(antialias);
           drawBorderRect(
             SnapRectToDevicePixels(LayoutRect(RectF(x1, y1, x2 - x1, y2 - y1)), deviceScaleFactor));
           graphicsContext.SetShouldAntialias(wasAntialiased);
-          graphicsContext.SetStrokeStyle(oldStrokeStyle);
+          graphicsContext.SetLineStyle(oldLineStyle);
           return;
         }
 
@@ -1510,14 +1510,14 @@ namespace krys::web
             break;
         }
 
-        graphicsContext.SetStrokeStyle(LineStyle::NoStroke);
+        graphicsContext.SetLineStyle(LineStyle::None);
         graphicsContext.SetFillColor(color);
         bool wasAntialiased = graphicsContext.ShouldAntialias();
         graphicsContext.SetShouldAntialias(antialias);
         graphicsContext.FillPath(Path(quad));
         graphicsContext.SetShouldAntialias(wasAntialiased);
 
-        graphicsContext.SetStrokeStyle(oldStrokeStyle);
+        graphicsContext.SetLineStyle(oldLineStyle);
         break;
       }
     }

@@ -440,7 +440,7 @@ namespace krys::boo::tests
         {
           context.SetStrokeColor(Colour::red);
           const SegmentF segments[] {{0, 30}};
-          context.DrawLinesForText({5, 10}, 2, segments, false, true, web::LineStyle::SolidStroke);
+          context.DrawLinesForText({5, 10}, 2, segments, false, true, web::LineStyle::Solid);
         });
       auto direct = Draw(
         [](gfx::Renderer2D &renderer)
@@ -459,7 +459,7 @@ namespace krys::boo::tests
         {
           context.SetStrokeColor(Colour::black);
           context.SetStrokeThickness(4);
-          context.SetStrokeStyle(web::LineStyle::DottedStroke);
+          context.SetLineStyle(web::LineStyle::Dotted);
           context.DrawLine({0, 8}, {80, 12});
         });
       auto painted = [&](uint32 x, uint32 y)

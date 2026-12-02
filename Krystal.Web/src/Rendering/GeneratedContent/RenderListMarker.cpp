@@ -257,7 +257,7 @@ namespace krys::web
 
     auto color = Style().ColorResolvingCurrentColor(css::PropertyId::Color);
     context.SetStrokeColor(color);
-    context.SetStrokeStyle(LineStyle::SolidStroke);
+    context.SetLineStyle(LineStyle::Solid);
     context.SetStrokeThickness(1.0f);
     context.SetFillColor(color);
 

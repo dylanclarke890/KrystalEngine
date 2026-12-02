@@ -404,7 +404,7 @@ namespace krys::web::tests
                           u8"transparent;background:green border-area}</style><div></div>");
     auto mask = dotted.find(u8"(begin-transparency-layer");
     REQUIRE(mask != utf8_string::npos);
-    auto border = dotted.find(u8"(stroke-style dotted-stroke)", mask);
+    auto border = dotted.find(u8"(line-style dotted)", mask);
     auto sourceIn = dotted.find(u8"(composite-operation source-in)", mask);
     CHECK(border < sourceIn);
     CHECK(sourceIn < dotted.find(u8"(color #008000)", mask));

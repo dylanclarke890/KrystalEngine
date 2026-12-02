@@ -42,14 +42,6 @@ namespace krys
 
 namespace krys::web
 {
-  // Krystal.Paint's, named in Krystal.Web as `web::` too (the CSS value mappings qualify their types so).
-  using krys::BlendMode;
-  using krys::CompositeMode;
-  using krys::CompositeOperator;
-  using krys::LineCap;
-  using krys::LineJoin;
-  using krys::WindRule;
-
   enum class DocumentMarkerLineStyleMode : uint8
   {
     TextCheckingDictationPhraseWithAlternatives,
@@ -98,12 +90,12 @@ namespace krys::web
   /// @brief How a border, outline or text decoration line is drawn.
   enum class LineStyle : uint8
   {
-    NoStroke,
-    SolidStroke,
-    DottedStroke,
-    DashedStroke,
-    DoubleStroke,
-    WavyStroke,
+    None,
+    Solid,
+    Dotted,
+    Dashed,
+    Double,
+    Wavy,
   };
 
   enum class TextDrawingMode : uint8

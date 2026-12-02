@@ -1410,12 +1410,12 @@ namespace krys::web::display_list
     RectF _rect;
     Colour _color;
     CompositeOperator _op;
-    web::BlendMode _blendMode;
+    krys::BlendMode _blendMode;
 
   public:
     constexpr static std::string_view Name = "fill-composited-rect";
 
-    FillCompositedRect(RectF rect, Colour color, CompositeOperator op, web::BlendMode blendMode) noexcept
+    FillCompositedRect(RectF rect, Colour color, CompositeOperator op, krys::BlendMode blendMode) noexcept
         : _rect(rect), _color(krys::move(color)), _op(op), _blendMode(blendMode)
     {
     }
@@ -1435,7 +1435,7 @@ namespace krys::web::display_list
       return _op;
     }
 
-    KRYS_NODISCARD web::BlendMode GetBlendMode() const noexcept
+    KRYS_NODISCARD krys::BlendMode GetBlendMode() const noexcept
     {
       return _blendMode;
     }
@@ -1450,12 +1450,12 @@ namespace krys::web::display_list
   private:
     krys::RoundedRect _rect;
     Colour _color;
-    web::BlendMode _blendMode;
+    krys::BlendMode _blendMode;
 
   public:
     constexpr static std::string_view Name = "fill-rounded-rect";
 
-    FillRoundedRect(const krys::RoundedRect &rect, Colour color, web::BlendMode blendMode) noexcept
+    FillRoundedRect(const krys::RoundedRect &rect, Colour color, krys::BlendMode blendMode) noexcept
         : _rect(rect), _color(krys::move(color)), _blendMode(blendMode)
     {
     }
@@ -1470,7 +1470,7 @@ namespace krys::web::display_list
       return _color;
     }
 
-    KRYS_NODISCARD web::BlendMode GetBlendMode() const noexcept
+    KRYS_NODISCARD krys::BlendMode GetBlendMode() const noexcept
     {
       return _blendMode;
     }

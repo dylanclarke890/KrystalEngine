@@ -96,7 +96,7 @@ namespace krys::web::display_list
 
     void BeginTransparencyLayer(float) noexcept final;
 
-    void BeginTransparencyLayer(CompositeOperator, web::BlendMode = BlendMode::Normal) noexcept final;
+    void BeginTransparencyLayer(CompositeOperator, krys::BlendMode = BlendMode::Normal) noexcept final;
 
     void EndTransparencyLayer() noexcept final;
 
@@ -132,10 +132,10 @@ namespace krys::web::display_list
                   RequiresClipToRect = RequiresClipToRect::Yes) noexcept final;
 
     void FillRect(const RectF &, const Colour &, CompositeOperator,
-                  web::BlendMode = BlendMode::Normal) noexcept final;
+                  krys::BlendMode = BlendMode::Normal) noexcept final;
 
     void FillRoundedRect(const RoundedRect &, const Colour &,
-                         web::BlendMode = BlendMode::Normal) noexcept final;
+                         krys::BlendMode = BlendMode::Normal) noexcept final;
 
     void FillRectWithRoundedHole(const RectF &, const RoundedRect &, const Colour &) noexcept final;
 
