@@ -122,8 +122,8 @@ namespace krys::web
     MarkFilterEffectForRebuild();
   }
 
-  void SVGFilterPrimitiveStandardAttributes::PrimitiveAttributeOnChildChanged(const Element &child,
-                                                                              const QualifiedName &) noexcept
+  void SVGFilterPrimitiveStandardAttributes::PrimitiveAttributeOnChildChanged(
+    KRYS_MAYBE_UNUSED const Element &child, const QualifiedName &) noexcept
   {
     krys_debug_assert(child.ParentNode() == this);
     MarkFilterEffectForRebuild();
