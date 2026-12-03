@@ -49,7 +49,7 @@ namespace krys::web
   {
   private:
     FilterGeometry _geometry;
-    EnumSet<FilterRenderingMode> _filterRenderingModes {FilterRenderingMode::Software};
+    EnumSet<FilterRenderingMode> _filterRenderingModes;
 
   public:
     KRYS_NODISCARD EnumSet<FilterRenderingMode> FilterRenderingModes() const noexcept
@@ -125,9 +125,6 @@ namespace krys::web
     /// transparency layer, the first outermost.
     KRYS_NODISCARD FilterStyleVector CreateFilterStyles(GraphicsContext &context,
                                                         const RectF &sourceImageRect) const noexcept;
-
-    /// @brief The image buffer holding @p filterImage's pixels; null when an accelerated backend holds them.
-    KRYS_NODISCARD static ImageBuffer *FilterResultBuffer(FilterImage &filterImage) noexcept;
 
   protected:
     explicit Filter(FilterFunction::Type type) noexcept;

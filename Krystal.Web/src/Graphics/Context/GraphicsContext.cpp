@@ -29,9 +29,6 @@
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlPart.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
-#include "Krystal.Web/Graphics/Filters/Filter.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterResults.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
@@ -339,27 +336,6 @@ namespace krys::web
                                         ImagePaintingOptions imagePaintingOptions) noexcept
   {
     DrawImageBuffer(image, destination, RectF({}, image.LogicalSize()), imagePaintingOptions);
-  }
-
-  void GraphicsContext::DrawFilteredImageBuffer(ImageBuffer *sourceImage, const RectF &sourceImageRect,
-                                                Filter &filter) noexcept
-  {
-    FilterResults results;
-    auto result = filter.Apply(sourceImage, sourceImageRect, results);
-    if (!result)
-    {
-      return;
-    }
-
-    RefPtr imageBuffer = ShareRefPtr(filter.FilterResultBuffer(*result));
-    if (!imageBuffer)
-    {
-      return;
-    }
-
-    Scale({1 / filter.FilterScale().Width(), 1 / filter.FilterScale().Height()});
-    DrawImageBuffer(*imageBuffer, RectF(result->AbsoluteImageRect()));
-    Scale(filter.FilterScale());
   }
 
   void GraphicsContext::DrawImageBuffer(ImageBuffer &, const RectF &, const RectF &,

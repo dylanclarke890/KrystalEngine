@@ -67,7 +67,7 @@ namespace krys::web
 
     SizeF _filterScale {1, 1};
 
-    EnumSet<FilterRenderingMode> _preferredFilterRenderingModes {FilterRenderingMode::Software};
+    EnumSet<FilterRenderingMode> _preferredFilterRenderingModes;
 
     RefPtr<CSSFilterRenderer> _filter;
     UniquePtr<GraphicsContextSwitcher> _targetSwitcher;

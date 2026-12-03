@@ -164,16 +164,8 @@ namespace krys::web
     {
       return results.CreateAcceleratedApplier(*this);
     }
-    // There's no software rendering.
+    // The graphics context applies its filters as styles instead.
     return nullptr;
-  }
-
-  void FilterEffect::TransformInputsColorSpace(Span<const Ref<FilterImage>> inputs) const noexcept
-  {
-    for (const auto &input : inputs)
-    {
-      input->TransformToColorSpace(OperatingColorSpace());
-    }
   }
 
   RefPtr<FilterImage> FilterEffect::Apply(const Filter &filter, FilterImage &input,
@@ -218,8 +210,6 @@ namespace krys::web
 
     auto result = FilterImage::Create(primitiveSubregion, imageRect, absoluteImageRect, isAlphaImage,
                                       isValidPremultiplied, imageColorSpace);
-
-    TransformInputsColorSpace(inputs);
 
     if (!applier->Apply(filter, inputs, *result))
     {

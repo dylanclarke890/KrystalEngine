@@ -126,8 +126,6 @@ namespace krys::web
       return _operatingColorSpace;
     }
 
-    virtual void TransformInputsColorSpace(Span<const Ref<FilterImage>> inputs) const noexcept;
-
     /// @brief The applier for the filter's rendering mode: the accelerated backend's, from @p results.
     KRYS_NODISCARD UniquePtr<FilterEffectApplier> CreateApplier(const Filter &filter,
                                                                 const FilterResults &results) const noexcept;

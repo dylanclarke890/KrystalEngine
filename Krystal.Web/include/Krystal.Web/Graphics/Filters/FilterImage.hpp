@@ -42,8 +42,6 @@ namespace krys::web
   /// @note A filter's source is an image buffer. Effects' results are held by the accelerated backend that
   /// applied them, as a handle of its own; the backend converts an image between colour spaces as it reads
   /// it.
-  // FIXME: Pixel buffers (pixelBuffer, getPixelBuffer, copyPixelBuffer, correctPremultipliedPixelBuffer) and
-  // results in image buffers, once filters can be applied in software.
   class FilterImage : public RefCounted<FilterImage>
   {
   private:
@@ -120,12 +118,6 @@ namespace krys::web
     void SetAcceleratedImage(uint32 image) noexcept
     {
       _acceleratedImage = image;
-    }
-
-    /// @brief Nothing: the accelerated backend converts the image to the colour space each effect operates
-    /// in as it reads it.
-    void TransformToColorSpace(DestinationColourSpace) noexcept
-    {
     }
 
   private:

@@ -101,8 +101,6 @@ namespace krys::web
     KRYS_NODISCARD DestinationColourSpace
       ResultColorSpace(Span<const Ref<FilterImage>> inputs) const noexcept override;
 
-    void TransformInputsColorSpace(Span<const Ref<FilterImage>> inputs) const noexcept override;
-
     TextStream &ExternalRepresentation(TextStream &ts,
                                        FilterRepresentation representation) const noexcept override;
   };

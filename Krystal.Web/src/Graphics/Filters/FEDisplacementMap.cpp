@@ -104,13 +104,6 @@ namespace krys::web
     return inputs[0]->ColorSpace();
   }
 
-  void FEDisplacementMap::TransformInputsColorSpace(Span<const Ref<FilterImage>> inputs) const noexcept
-  {
-    // Do not transform the first primitive input, as per the spec.
-    krys_debug_assert(inputs.size() == 2);
-    inputs[1]->TransformToColorSpace(OperatingColorSpace());
-  }
-
   namespace
   {
     TextStream &operator<<(TextStream &ts, const ChannelSelectorType &type) noexcept

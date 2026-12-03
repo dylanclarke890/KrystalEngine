@@ -85,7 +85,7 @@ namespace krys::web
   void Filter::SetFilterRenderingModes(EnumSet<FilterRenderingMode> preferredFilterRenderingModes) noexcept
   {
     _filterRenderingModes = SupportedFilterRenderingModes(preferredFilterRenderingModes);
-    // There's no software rendering, so some mode the page prefers must be supported.
+    // Some mode the page prefers must be supported.
     krys_debug_assert(!_filterRenderingModes.empty());
   }
 
@@ -101,19 +101,7 @@ namespace krys::web
                                   ShareRef(*sourceImage));
     }
 
-    auto result = Apply(input.get(), results);
-    if (!result)
-    {
-      return nullptr;
-    }
-
-    result->TransformToColorSpace(DestinationColourSpace::SRGB);
-    return result;
-  }
-
-  ImageBuffer *Filter::FilterResultBuffer(FilterImage &filterImage) noexcept
-  {
-    return filterImage.GetImageBuffer();
+    return Apply(input.get(), results);
   }
 
   FilterStyleVector Filter::CreateFilterStyles(GraphicsContext &context,

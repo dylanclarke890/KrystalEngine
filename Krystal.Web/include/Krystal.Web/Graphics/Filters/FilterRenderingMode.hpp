@@ -30,11 +30,10 @@
 
 namespace krys::web
 {
-  /// @brief How a filter is applied: in software on image buffers, by an accelerated backend, or by the
-  /// graphics context, as styles on transparency layers.
+  /// @brief How a filter is applied: by an accelerated backend, or by the graphics context, as styles on
+  /// transparency layers.
   enum class FilterRenderingMode : uint8
   {
-    Software,
     Accelerated,
     GraphicsContext,
   };
@@ -45,5 +44,5 @@ namespace krys::web
   }
 
   constexpr inline EnumSet<FilterRenderingMode> AllFilterRenderingModes = {
-    FilterRenderingMode::Software, FilterRenderingMode::Accelerated, FilterRenderingMode::GraphicsContext};
+    FilterRenderingMode::Accelerated, FilterRenderingMode::GraphicsContext};
 }

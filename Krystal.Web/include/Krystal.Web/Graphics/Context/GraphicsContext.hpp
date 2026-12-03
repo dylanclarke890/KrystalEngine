@@ -620,7 +620,7 @@ namespace krys::web
     /// @brief Draws @p filter applied to @p sourceImage, which holds @p sourceImageRect (in filter
     /// coordinates).
     virtual void DrawFilteredImageBuffer(ImageBuffer *sourceImage, const RectF &sourceImageRect,
-                                         Filter &filter) noexcept;
+                                         Filter &filter) noexcept = 0;
 
     /// @brief Fills @p destRect with @p tileRect of the buffer, repeated: tiles are mapped by @p
     /// patternTransform, start at @p phase (where the buffer's origin goes) and are @p spacing apart.
