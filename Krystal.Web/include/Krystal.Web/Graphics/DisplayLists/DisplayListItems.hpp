@@ -27,14 +27,16 @@
 
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Func.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/Segment.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Text/Glyph.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlStyle.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItem.hpp"
 #include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
-#include "Krystal.Web/Graphics/Fonts/GlyphBufferMembers.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -442,29 +444,28 @@ namespace krys::web::display_list
   {
   private:
     Ref<const web::Font> _font;
-    List<GlyphBufferGlyph> _glyphs;
-    List<GlyphBufferAdvance> _advances;
+    List<text::Glyph> _glyphs;
+    List<SizeF> _advances;
     PointF _localAnchor;
     FontSmoothingMode _fontSmoothingMode;
 
   public:
     constexpr static std::string_view Name = "draw-glyphs";
 
-    DrawGlyphs(Ref<const web::Font> &&font, List<GlyphBufferGlyph> &&glyphs,
-               List<GlyphBufferAdvance> &&advances, const PointF &localAnchor,
-               FontSmoothingMode smoothingMode) noexcept;
+    DrawGlyphs(Ref<const web::Font> &&font, List<text::Glyph> &&glyphs, List<SizeF> &&advances,
+               const PointF &localAnchor, FontSmoothingMode smoothingMode) noexcept;
 
     KRYS_NODISCARD Ref<const web::Font> GetFont() const noexcept
     {
       return _font;
     }
 
-    KRYS_NODISCARD const List<GlyphBufferGlyph> &Glyphs() const noexcept
+    KRYS_NODISCARD const List<text::Glyph> &Glyphs() const noexcept
     {
       return _glyphs;
     }
 
-    KRYS_NODISCARD const List<GlyphBufferAdvance> &Advances() const noexcept
+    KRYS_NODISCARD const List<SizeF> &Advances() const noexcept
     {
       return _advances;
     }

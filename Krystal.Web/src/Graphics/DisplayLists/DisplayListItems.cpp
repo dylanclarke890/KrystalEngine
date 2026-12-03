@@ -437,9 +437,8 @@ namespace krys::web::display_list
     ts << State();
   }
 
-  DrawGlyphs::DrawGlyphs(Ref<const web::Font> &&font, List<GlyphBufferGlyph> &&glyphs,
-                         List<GlyphBufferAdvance> &&advances, const PointF &localAnchor,
-                         FontSmoothingMode smoothingMode) noexcept
+  DrawGlyphs::DrawGlyphs(Ref<const web::Font> &&font, List<text::Glyph> &&glyphs, List<SizeF> &&advances,
+                         const PointF &localAnchor, FontSmoothingMode smoothingMode) noexcept
       : _font(krys::move(font)), _glyphs(krys::move(glyphs)), _advances(krys::move(advances)),
         _localAnchor(localAnchor), _fontSmoothingMode(smoothingMode)
   {

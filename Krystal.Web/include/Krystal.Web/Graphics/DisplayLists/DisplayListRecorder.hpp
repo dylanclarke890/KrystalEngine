@@ -158,8 +158,8 @@ namespace krys::web
 
     void FillRectWithRoundedHole(const RectF &, const RoundedRect &, const Colour &) noexcept final;
 
-    void DrawGlyphs(const Font &, Span<const GlyphBufferGlyph>, Span<const GlyphBufferAdvance>,
-                    const PointF &localAnchor, FontSmoothingMode) noexcept final;
+    void DrawGlyphs(const Font &, Span<const text::Glyph>, Span<const SizeF>, const PointF &localAnchor,
+                    FontSmoothingMode) noexcept final;
 
     void DrawDisplayList(const DisplayList &) noexcept final;
 

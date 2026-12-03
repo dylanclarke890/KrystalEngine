@@ -534,9 +534,9 @@ namespace krys::boo::tests
     REQUIRE_FALSE(faces.empty());
     auto font = web::Font::Create(web::FontPlatformData {ShareRef(*faces.front()), 20, false, false});
 
-    const web::GlyphBufferGlyph glyphs[] {faces.front()->GlyphIndex(U'K'), faces.front()->GlyphIndex(U'r'),
-                                          faces.front()->GlyphIndex(U'y')};
-    const web::GlyphBufferAdvance advances[] {{13.5f, 0}, {7.25f, 0}, {10, 0}};
+    const text::Glyph glyphs[] {faces.front()->GlyphIndex(U'K'), faces.front()->GlyphIndex(U'r'),
+                                faces.front()->GlyphIndex(U'y')};
+    const SizeF advances[] {{13.5f, 0}, {7.25f, 0}, {10, 0}};
     auto replayed = Replayed(
       [&](web::GraphicsContext &context)
       {

@@ -295,15 +295,15 @@ namespace krys::web::tests
     auto font = Font::Create(FontPlatformData {ShareRef(*faces.front()), 16, false, false});
 
     DisplayListRecorder recorder({100, 100});
-    const GlyphBufferGlyph glyphs[] {1, 2, 3};
-    const GlyphBufferAdvance advances[] {{16, 0}, {16, 0}, {16, 0}};
+    const text::Glyph glyphs[] {1, 2, 3};
+    const SizeF advances[] {{16, 0}, {16, 0}, {16, 0}};
     recorder.DrawGlyphs(*font, glyphs, advances, {5, 20}, FontSmoothingMode::Antialiased);
 
     auto displayList = recorder.TakeDisplayList();
     REQUIRE(displayList->Items().size() == 1u);
     const auto &item = std::get<display_list::DrawGlyphs>(displayList->Items()[0]);
     CHECK(item.GetFont().get() == font.get());
-    CHECK(item.Glyphs() == List<GlyphBufferGlyph> {1, 2, 3});
+    CHECK(item.Glyphs() == List<text::Glyph> {1, 2, 3});
     CHECK(item.Advances().size() == 3u);
     CHECK(item.LocalAnchor() == PointF(5, 20));
     CHECK(displayList->AsText({}) == u8R"(

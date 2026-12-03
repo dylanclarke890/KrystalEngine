@@ -26,10 +26,12 @@
 
 #include "Krystal.Web/Rendering/MathML/MathOperator.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Text/Glyph.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
-#include "Krystal.Web/Graphics/Fonts/GlyphBufferMembers.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
@@ -626,9 +628,9 @@ namespace krys::web
     info.Context().Clip(clipBounds);
 
     // FIXME: If we're just drawing a single glyph, why do we need to compute an advance?
-    auto advance = MakeGlyphBufferAdvance(SizeF(AdvanceWidthForGlyph(data), 0));
-    info.Context().DrawGlyphs(*data.Font, Span<const GlyphBufferGlyph>(&data.Glyph, 1),
-                              Span<const GlyphBufferAdvance>(&advance, 1), PointF(origin),
+    auto advance = SizeF(AdvanceWidthForGlyph(data), 0);
+    info.Context().DrawGlyphs(*data.Font, Span<const text::Glyph>(&data.Glyph, 1),
+                              Span<const SizeF>(&advance, 1), PointF(origin),
                               style.GetFontCascade().GetFontDescription().UsedFontSmoothing());
 
     return glyphPaintRect;
@@ -919,9 +921,9 @@ namespace krys::web
     }
 
     // FIXME: If we're just drawing a single glyph, why do we need to compute an advance?
-    auto advance = MakeGlyphBufferAdvance(SizeF(AdvanceWidthForGlyph(glyphData), 0));
-    paintInfo.Context().DrawGlyphs(*glyphData.Font, Span<const GlyphBufferGlyph>(&glyphData.Glyph, 1),
-                                   Span<const GlyphBufferAdvance>(&advance, 1), origin,
+    auto advance = SizeF(AdvanceWidthForGlyph(glyphData), 0);
+    paintInfo.Context().DrawGlyphs(*glyphData.Font, Span<const text::Glyph>(&glyphData.Glyph, 1),
+                                   Span<const SizeF>(&advance, 1), origin,
                                    style.GetFontCascade().GetFontDescription().UsedFontSmoothing());
   }
 }

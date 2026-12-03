@@ -306,10 +306,10 @@ namespace krys::web
     return derivedFontData.SmallCapsFont.get();
   }
 
-  GlyphBufferAdvance Font::ApplyTransforms(GlyphBuffer &, uint32, uint32, bool, bool, const StringAtom &,
-                                           utf8_stringview, text::TextDirection) noexcept
+  SizeF Font::ApplyTransforms(GlyphBuffer &, uint32, uint32, bool, bool, const StringAtom &, utf8_stringview,
+                              text::TextDirection) noexcept
   {
-    return MakeGlyphBufferAdvance();
+    return SizeF {};
   }
 
   RefPtr<Font> Font::HalfWidthFont() const noexcept

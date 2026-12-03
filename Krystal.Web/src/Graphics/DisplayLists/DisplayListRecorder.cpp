@@ -308,12 +308,12 @@ namespace krys::web
     _items.emplace_back(dl::EndTransparencyLayer());
   }
 
-  void DisplayListRecorder::DrawGlyphs(const Font &font, Span<const GlyphBufferGlyph> glyphs,
-                                       Span<const GlyphBufferAdvance> advances, const PointF &localAnchor,
+  void DisplayListRecorder::DrawGlyphs(const Font &font, Span<const text::Glyph> glyphs,
+                                       Span<const SizeF> advances, const PointF &localAnchor,
                                        FontSmoothingMode smoothingMode) noexcept
   {
-    AppendDrawingItem(dl::DrawGlyphs(ShareRef(font), List<GlyphBufferGlyph>(glyphs.begin(), glyphs.end()),
-                                     List<GlyphBufferAdvance>(advances.begin(), advances.end()), localAnchor,
+    AppendDrawingItem(dl::DrawGlyphs(ShareRef(font), List<text::Glyph>(glyphs.begin(), glyphs.end()),
+                                     List<SizeF>(advances.begin(), advances.end()), localAnchor,
                                      smoothingMode));
   }
 

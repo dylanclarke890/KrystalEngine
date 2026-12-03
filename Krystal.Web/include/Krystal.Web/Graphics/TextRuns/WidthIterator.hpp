@@ -107,7 +107,7 @@ namespace krys::web
     struct ApplyFontTransformsResult
     {
       float AdditionalAdvance;
-      GlyphBufferAdvance InitialAdvance;
+      SizeF InitialAdvance;
     };
 
     struct AdditionalWidth
@@ -122,7 +122,7 @@ namespace krys::web
     const TextRun &_run;
     HashSet<RefPtr<const Font>> *_fallbackFonts {nullptr};
     Maybe<uint32> _lastCharacterIndex;
-    GlyphBufferAdvance _leftoverInitialAdvance {MakeGlyphBufferAdvance()};
+    SizeF _leftoverInitialAdvance {SizeF {}};
     uint32 _currentCharacterIndex {0};
     float _leftoverJustificationWidth {0};
     float _runWidthSoFar {0};
@@ -151,8 +151,7 @@ namespace krys::web
     void StartNewFontRangeIfNeeded(AdvanceInternalState &advanceInternalState, SmallCapsState &smallCapsState,
                                    const FontCascadeDescription &fontDescription) noexcept;
 
-    void ApplyInitialAdvance(GlyphBuffer &glyphBuffer, GlyphBufferAdvance initialAdvance,
-                             uint32 lastGlyphCount) noexcept;
+    void ApplyInitialAdvance(GlyphBuffer &glyphBuffer, SizeF initialAdvance, uint32 lastGlyphCount) noexcept;
 
     KRYS_NODISCARD bool HasExtraSpacing() const noexcept;
 
@@ -163,7 +162,7 @@ namespace krys::web
     void ApplyCSSVisibilityRules(GlyphBuffer &glyphBuffer, uint32 glyphBufferStartIndex) noexcept;
 
     KRYS_NODISCARD AdditionalWidth CalculateAdditionalWidth(GlyphBuffer &glyphBuffer,
-                                                            GlyphBufferStringOffset currentCharacterIndex,
+                                                            uint32 currentCharacterIndex,
                                                             uint32 leadingGlyphIndex,
                                                             uint32 trailingGlyphIndex,
                                                             float position) const noexcept;

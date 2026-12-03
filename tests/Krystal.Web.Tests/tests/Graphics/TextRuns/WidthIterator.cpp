@@ -86,7 +86,7 @@ namespace krys::web::tests
       it.Advance(run.Length(), buffer);
       REQUIRE(buffer.Size() == 3);
       CHECK(buffer.GlyphAt(1) == DeletedGlyph);
-      CHECK(Width(buffer.AdvanceAt(1)) == 112);
+      CHECK(buffer.AdvanceAt(1).Width() == 112);
     }
 
     SECTION("RTL expansion is added before the run")
@@ -100,7 +100,7 @@ namespace krys::web::tests
       it.Advance(run.Length(), buffer);
       it.Finalize(buffer);
       CHECK(it.RunWidthSoFar() == 42);
-      CHECK(Width(buffer.InitialAdvance()) == 10);
+      CHECK(buffer.InitialAdvance().Width() == 10);
     }
 
     SECTION("Glyph bounds")
@@ -188,7 +188,7 @@ namespace krys::web::tests
       CHECK(buffer.IsEmpty());
       buffer.Add(1, font, 10, 0);
       buffer.Add(2, font, 20, 1);
-      buffer.Add(3, font, MakeGlyphBufferAdvance(30, 0), 2, PointF {1, 2});
+      buffer.Add(3, font, SizeF(30, 0), 2, PointF {1, 2});
       CHECK(buffer.Size() == 3);
       CHECK(buffer.CheckedStringOffsetAt(2, 3) == 2u);
       CHECK_FALSE(buffer.CheckedStringOffsetAt(2, 2));
@@ -199,9 +199,9 @@ namespace krys::web::tests
       CHECK(buffer.GlyphAt(2) == 1);
 
       buffer.ExpandAdvance(0, 5);
-      CHECK(Width(buffer.AdvanceAt(0)) == 35);
+      CHECK(buffer.AdvanceAt(0).Width() == 35);
       buffer.ExpandAdvanceToLogicalRight(1, 1);
-      CHECK(Width(buffer.AdvanceAt(1)) == 21);
+      CHECK(buffer.AdvanceAt(1).Width() == 21);
 
       buffer.Add(4, font, 40, 3);
       buffer.Add(5, font, 50, 4);
@@ -211,13 +211,13 @@ namespace krys::web::tests
 
       buffer.DeleteGlyphWithoutAffectingSize(2);
       CHECK(buffer.GlyphAt(2) == DeletedGlyph);
-      CHECK(Width(buffer.AdvanceAt(2)) == 0);
+      CHECK(buffer.AdvanceAt(2).Width() == 0);
 
       buffer.ExpandInitialAdvance(4);
       buffer.Flatten();
       CHECK(buffer.IsFlattened());
       // The first glyph's origin moves into the initial advance.
-      CHECK(Width(buffer.InitialAdvance()) == 5);
+      CHECK(buffer.InitialAdvance().Width() == 5);
 
       buffer.Shrink(1);
       CHECK(buffer.Size() == 1);

@@ -34,13 +34,15 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Graphics/Fonts/GlyphBufferMembers.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Text/Glyph.hpp"
 #include <limits>
 #include <utility>
 
 namespace krys::web
 {
-  constexpr GlyphBufferGlyph DeletedGlyph = 0xFFFF;
+  constexpr text::Glyph DeletedGlyph = 0xFFFF;
 
   class Font;
 
@@ -49,14 +51,14 @@ namespace krys::web
   {
   private:
     SmallList<const Font *, 1'024> _fonts;
-    SmallList<GlyphBufferGlyph, 1'024> _glyphs;
-    SmallList<GlyphBufferAdvance, 1'024> _advances;
-    SmallList<GlyphBufferOrigin, 1'024> _origins;
-    SmallList<GlyphBufferStringOffset, 1'024> _offsetsInString;
-    GlyphBufferAdvance _initialAdvance {MakeGlyphBufferAdvance()};
+    SmallList<text::Glyph, 1'024> _glyphs;
+    SmallList<SizeF, 1'024> _advances;
+    SmallList<PointF, 1'024> _origins;
+    SmallList<uint32, 1'024> _offsetsInString;
+    SizeF _initialAdvance {SizeF {}};
 
   public:
-    constexpr static GlyphBufferStringOffset NoOffset = std::numeric_limits<GlyphBufferStringOffset>::max();
+    constexpr static uint32 NoOffset = std::numeric_limits<uint32>::max();
 
     KRYS_NODISCARD bool IsEmpty() const noexcept
     {
@@ -82,27 +84,24 @@ namespace krys::web
       return Span<const Font *> {_fonts}.subspan(from, count);
     }
 
-    KRYS_NODISCARD Span<GlyphBufferGlyph> Glyphs(size_t from = 0, size_t count = std::dynamic_extent) noexcept
+    KRYS_NODISCARD Span<text::Glyph> Glyphs(size_t from = 0, size_t count = std::dynamic_extent) noexcept
     {
-      return Span<GlyphBufferGlyph> {_glyphs}.subspan(from, count);
+      return Span<text::Glyph> {_glyphs}.subspan(from, count);
     }
 
-    KRYS_NODISCARD Span<GlyphBufferAdvance> Advances(size_t from = 0,
-                                                     size_t count = std::dynamic_extent) noexcept
+    KRYS_NODISCARD Span<SizeF> Advances(size_t from = 0, size_t count = std::dynamic_extent) noexcept
     {
-      return Span<GlyphBufferAdvance> {_advances}.subspan(from, count);
+      return Span<SizeF> {_advances}.subspan(from, count);
     }
 
-    KRYS_NODISCARD Span<GlyphBufferOrigin> Origins(size_t from = 0,
-                                                   size_t count = std::dynamic_extent) noexcept
+    KRYS_NODISCARD Span<PointF> Origins(size_t from = 0, size_t count = std::dynamic_extent) noexcept
     {
-      return Span<GlyphBufferOrigin> {_origins}.subspan(from, count);
+      return Span<PointF> {_origins}.subspan(from, count);
     }
 
-    KRYS_NODISCARD Span<GlyphBufferStringOffset> OffsetsInString(size_t from = 0,
-                                                                 size_t count = std::dynamic_extent) noexcept
+    KRYS_NODISCARD Span<uint32> OffsetsInString(size_t from = 0, size_t count = std::dynamic_extent) noexcept
     {
-      return Span<GlyphBufferStringOffset> {_offsetsInString}.subspan(from, count);
+      return Span<uint32> {_offsetsInString}.subspan(from, count);
     }
 
     KRYS_NODISCARD Span<const Font *const> Fonts(size_t from = 0,
@@ -111,28 +110,28 @@ namespace krys::web
       return Span<const Font *const> {_fonts}.subspan(from, count);
     }
 
-    KRYS_NODISCARD Span<const GlyphBufferGlyph> Glyphs(size_t from = 0,
-                                                       size_t count = std::dynamic_extent) const noexcept
+    KRYS_NODISCARD Span<const text::Glyph> Glyphs(size_t from = 0,
+                                                  size_t count = std::dynamic_extent) const noexcept
     {
-      return Span<const GlyphBufferGlyph> {_glyphs}.subspan(from, count);
+      return Span<const text::Glyph> {_glyphs}.subspan(from, count);
     }
 
-    KRYS_NODISCARD Span<const GlyphBufferAdvance> Advances(size_t from = 0,
-                                                           size_t count = std::dynamic_extent) const noexcept
+    KRYS_NODISCARD Span<const SizeF> Advances(size_t from = 0,
+                                              size_t count = std::dynamic_extent) const noexcept
     {
-      return Span<const GlyphBufferAdvance> {_advances}.subspan(from, count);
+      return Span<const SizeF> {_advances}.subspan(from, count);
     }
 
-    KRYS_NODISCARD Span<const GlyphBufferOrigin> Origins(size_t from = 0,
-                                                         size_t count = std::dynamic_extent) const noexcept
+    KRYS_NODISCARD Span<const PointF> Origins(size_t from = 0,
+                                              size_t count = std::dynamic_extent) const noexcept
     {
-      return Span<const GlyphBufferOrigin> {_origins}.subspan(from, count);
+      return Span<const PointF> {_origins}.subspan(from, count);
     }
 
-    KRYS_NODISCARD Span<const GlyphBufferStringOffset>
-      OffsetsInString(size_t from = 0, size_t count = std::dynamic_extent) const noexcept
+    KRYS_NODISCARD Span<const uint32> OffsetsInString(size_t from = 0,
+                                                      size_t count = std::dynamic_extent) const noexcept
     {
-      return Span<const GlyphBufferStringOffset> {_offsetsInString}.subspan(from, count);
+      return Span<const uint32> {_offsetsInString}.subspan(from, count);
     }
 
     KRYS_NODISCARD const Font &FontAt(size_t index) const noexcept
@@ -141,28 +140,27 @@ namespace krys::web
       return *_fonts[index];
     }
 
-    KRYS_NODISCARD GlyphBufferGlyph GlyphAt(size_t index) const noexcept
+    KRYS_NODISCARD text::Glyph GlyphAt(size_t index) const noexcept
     {
       return _glyphs[index];
     }
 
-    KRYS_NODISCARD GlyphBufferAdvance &AdvanceAt(size_t index) noexcept
+    KRYS_NODISCARD SizeF &AdvanceAt(size_t index) noexcept
     {
       return _advances[index];
     }
 
-    KRYS_NODISCARD GlyphBufferAdvance AdvanceAt(size_t index) const noexcept
+    KRYS_NODISCARD SizeF AdvanceAt(size_t index) const noexcept
     {
       return _advances[index];
     }
 
-    KRYS_NODISCARD GlyphBufferStringOffset UncheckedStringOffsetAt(size_t index) const noexcept
+    KRYS_NODISCARD uint32 UncheckedStringOffsetAt(size_t index) const noexcept
     {
       return _offsetsInString[index];
     }
 
-    KRYS_NODISCARD Maybe<GlyphBufferStringOffset> CheckedStringOffsetAt(size_t index,
-                                                                        uint32 stringLength) const noexcept
+    KRYS_NODISCARD Maybe<uint32> CheckedStringOffsetAt(size_t index, uint32 stringLength) const noexcept
     {
       auto result = UncheckedStringOffsetAt(index);
       if (result >= stringLength)
@@ -172,41 +170,39 @@ namespace krys::web
       return result;
     }
 
-    void SetInitialAdvance(GlyphBufferAdvance initialAdvance) noexcept
+    void SetInitialAdvance(SizeF initialAdvance) noexcept
     {
       _initialAdvance = initialAdvance;
     }
 
-    KRYS_NODISCARD const GlyphBufferAdvance &InitialAdvance() const noexcept
+    KRYS_NODISCARD const SizeF &InitialAdvance() const noexcept
     {
       return _initialAdvance;
     }
 
     void ExpandInitialAdvance(float width) noexcept
     {
-      SetWidth(_initialAdvance, Width(_initialAdvance) + width);
+      _initialAdvance.SetWidth(_initialAdvance.Width() + width);
     }
 
-    void ExpandInitialAdvance(GlyphBufferAdvance additionalAdvance) noexcept
+    void ExpandInitialAdvance(SizeF additionalAdvance) noexcept
     {
-      SetWidth(_initialAdvance, Width(_initialAdvance) + Width(additionalAdvance));
-      SetHeight(_initialAdvance, Height(_initialAdvance) + Height(additionalAdvance));
+      _initialAdvance.SetWidth(_initialAdvance.Width() + additionalAdvance.Width());
+      _initialAdvance.SetHeight(_initialAdvance.Height() + additionalAdvance.Height());
     }
 
-    void Add(text::Glyph glyph, const Font &font, float width,
-             GlyphBufferStringOffset offsetInString = NoOffset) noexcept
+    void Add(text::Glyph glyph, const Font &font, float width, uint32 offsetInString = NoOffset) noexcept
     {
-      GlyphBufferAdvance advance = MakeGlyphBufferAdvance(width, 0);
-      Add(glyph, font, advance, offsetInString);
+      Add(glyph, font, SizeF(width, 0), offsetInString);
     }
 
-    void Add(text::Glyph glyph, const Font &font, GlyphBufferAdvance advance,
-             GlyphBufferStringOffset offsetInString, PointF origin = {}) noexcept
+    void Add(text::Glyph glyph, const Font &font, SizeF advance, uint32 offsetInString,
+             PointF origin = {}) noexcept
     {
       _fonts.push_back(&font);
       _glyphs.push_back(glyph);
       _advances.push_back(advance);
-      _origins.push_back(MakeGlyphBufferOrigin(origin));
+      _origins.push_back(origin);
       _offsetsInString.push_back(offsetInString);
     }
 
@@ -223,7 +219,7 @@ namespace krys::web
     void DeleteGlyphWithoutAffectingSize(uint32 index) noexcept
     {
       MakeGlyphInvisible(index);
-      _advances[index] = MakeGlyphBufferAdvance();
+      _advances[index] = SizeF {};
     }
 
     void MakeGlyphInvisible(uint32 index) noexcept
@@ -248,7 +244,7 @@ namespace krys::web
     {
       krys_debug_assert(index < Size());
       auto &lastAdvance = _advances[index];
-      SetWidth(lastAdvance, Width(lastAdvance) + width);
+      lastAdvance.SetWidth(lastAdvance.Width() + width);
     }
 
     void ExpandAdvanceToLogicalRight(uint32 index, float width) noexcept
@@ -258,8 +254,8 @@ namespace krys::web
         krys_debug_assert(false);
         return;
       }
-      SetWidth(_advances[index], Width(_advances[index]) + width);
-      SetX(_origins[index], X(_origins[index]) + width);
+      _advances[index].SetWidth(_advances[index].Width() + width);
+      _origins[index].SetX(_origins[index].X() + width);
     }
 
     void Shrink(uint32 truncationPoint) noexcept
@@ -297,18 +293,18 @@ namespace krys::web
      */
     void Flatten() noexcept
     {
-      krys_debug_assert(Size() || (!Width(_initialAdvance) && !Height(_initialAdvance)));
+      krys_debug_assert(Size() || _initialAdvance.IsZero());
       if (Size())
       {
-        _initialAdvance = MakeGlyphBufferAdvance(Width(_initialAdvance) + X(_origins[0]),
-                                                 Height(_initialAdvance) + Y(_origins[0]));
+        _initialAdvance =
+          SizeF(_initialAdvance.Width() + _origins[0].X(), _initialAdvance.Height() + _origins[0].Y());
       }
       for (uint32 i = 0; i < Size(); ++i)
       {
-        _advances[i] = MakeGlyphBufferAdvance(
-          -X(_origins[i]) + Width(_advances[i]) + (i + 1 < Size() ? X(_origins[i + 1]) : 0),
-          -Y(_origins[i]) + Height(_advances[i]) + (i + 1 < Size() ? Y(_origins[i + 1]) : 0));
-        _origins[i] = MakeGlyphBufferOrigin();
+        _advances[i] =
+          SizeF(-_origins[i].X() + _advances[i].Width() + (i + 1 < Size() ? _origins[i + 1].X() : 0),
+                -_origins[i].Y() + _advances[i].Height() + (i + 1 < Size() ? _origins[i + 1].Y() : 0));
+        _origins[i] = PointF {};
       }
     }
 
@@ -316,7 +312,7 @@ namespace krys::web
     {
       for (uint32 i = 0; i < Size(); ++i)
       {
-        if (X(_origins[i]) || Y(_origins[i]))
+        if (_origins[i].X() || _origins[i].Y())
         {
           return false;
         }

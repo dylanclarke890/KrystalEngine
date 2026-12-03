@@ -110,11 +110,11 @@ namespace krys::web
 
   struct OriginalAdvancesForCharacterTreatedAsSpace
   {
-    GlyphBufferStringOffset StringOffset {0};
+    uint32 StringOffset {0};
     bool CharacterIsSpace {false};
     float Advance {0};
 
-    explicit OriginalAdvancesForCharacterTreatedAsSpace(GlyphBufferStringOffset stringOffset, bool isSpace,
+    explicit OriginalAdvancesForCharacterTreatedAsSpace(uint32 stringOffset, bool isSpace,
                                                         float advance) noexcept
         : StringOffset(stringOffset), CharacterIsSpace(isSpace), Advance(advance)
     {
@@ -129,14 +129,14 @@ namespace krys::web
     krys_debug_assert(lastGlyphCount <= glyphBufferSize);
     if (lastGlyphCount >= glyphBufferSize)
     {
-      return {0, MakeGlyphBufferAdvance()};
+      return {0, SizeF {}};
     }
 
     auto advances = glyphBuffer.Advances();
     float beforeWidth = 0;
     for (uint32 i = lastGlyphCount; i < glyphBufferSize; ++i)
     {
-      beforeWidth += Width(advances[i]);
+      beforeWidth += advances[i].Width();
     }
 
     auto initialAdvance = font.ApplyTransforms(
@@ -149,8 +149,8 @@ namespace krys::web
 
     for (uint32 i = lastGlyphCount; i < glyphBufferSize; ++i)
     {
-      SetHeight(advances[i], -Height(advances[i]));
-      SetY(origins[i], -Y(origins[i]));
+      advances[i].SetHeight(-advances[i].Height());
+      origins[i].SetY(-origins[i].Y());
     }
 
     for (uint32 i = lastGlyphCount; i < glyphBufferSize; ++i)
@@ -158,21 +158,21 @@ namespace krys::web
       auto characterIndex = glyphBuffer.UncheckedStringOffsetAt(i);
       auto iterator =
         std::lower_bound(charactersTreatedAsSpace.begin(), charactersTreatedAsSpace.end(), characterIndex,
-                         [](const OriginalAdvancesForCharacterTreatedAsSpace &l,
-                            GlyphBufferStringOffset r) -> bool { return l.StringOffset < r; });
+                         [](const OriginalAdvancesForCharacterTreatedAsSpace &l, uint32 r) -> bool
+                         { return l.StringOffset < r; });
       if (iterator == charactersTreatedAsSpace.end() || iterator->StringOffset != characterIndex)
       {
         continue;
       }
       auto &originalAdvances = *iterator;
-      SetWidth(glyphBuffer.AdvanceAt(i), originalAdvances.Advance);
+      glyphBuffer.AdvanceAt(i).SetWidth(originalAdvances.Advance);
     }
     charactersTreatedAsSpace.clear();
 
     float afterWidth = 0;
     for (uint32 i = lastGlyphCount; i < glyphBufferSize; ++i)
     {
-      afterWidth += Width(advances[i]);
+      afterWidth += advances[i].Width();
     }
 
     return {afterWidth - beforeWidth, initialAdvance};
@@ -227,14 +227,13 @@ namespace krys::web
     return std::make_pair(expandLeft, expandRight);
   }
 
-  static void ExpandWithInitialAdvance(GlyphBufferAdvance &advanceToExpand,
-                                       const GlyphBufferAdvance &initialAdvance) noexcept
+  static void ExpandWithInitialAdvance(SizeF &advanceToExpand, const SizeF &initialAdvance) noexcept
   {
-    SetWidth(advanceToExpand, Width(advanceToExpand) + Width(initialAdvance));
-    SetHeight(advanceToExpand, Height(advanceToExpand) + Height(initialAdvance));
+    advanceToExpand.SetWidth(advanceToExpand.Width() + initialAdvance.Width());
+    advanceToExpand.SetHeight(advanceToExpand.Height() + initialAdvance.Height());
   }
 
-  void WidthIterator::ApplyInitialAdvance(GlyphBuffer &glyphBuffer, GlyphBufferAdvance initialAdvance,
+  void WidthIterator::ApplyInitialAdvance(GlyphBuffer &glyphBuffer, SizeF initialAdvance,
                                           uint32 lastGlyphCount) noexcept
   {
     krys_debug_assert(glyphBuffer.Size() >= lastGlyphCount);
@@ -244,15 +243,14 @@ namespace krys::web
       return;
     }
 
-    krys_debug_assert(lastGlyphCount
-                      || (!Width(_leftoverInitialAdvance) && !Height(_leftoverInitialAdvance)));
+    krys_debug_assert(lastGlyphCount || _leftoverInitialAdvance.IsZero());
 
     if (Rtl() && lastGlyphCount)
     {
       auto &visuallyLastAdvance = glyphBuffer.AdvanceAt(lastGlyphCount);
       ExpandWithInitialAdvance(visuallyLastAdvance, _leftoverInitialAdvance);
-      _runWidthSoFar += Width(_leftoverInitialAdvance);
-      _leftoverInitialAdvance = MakeGlyphBufferAdvance();
+      _runWidthSoFar += _leftoverInitialAdvance.Width();
+      _leftoverInitialAdvance = SizeF {};
     }
 
     if (Rtl())
@@ -265,7 +263,7 @@ namespace krys::web
       {
         auto &visuallyPreviousAdvance = glyphBuffer.AdvanceAt(lastGlyphCount - 1);
         ExpandWithInitialAdvance(visuallyPreviousAdvance, initialAdvance);
-        _runWidthSoFar += Width(initialAdvance);
+        _runWidthSoFar += initialAdvance.Width();
       }
       else
       {
@@ -280,14 +278,14 @@ namespace krys::web
            && !_run.SpacingDisabled();
   }
 
-  static void ResetGlyphBuffer(GlyphBuffer &glyphBuffer, GlyphBufferStringOffset index) noexcept
+  static void ResetGlyphBuffer(GlyphBuffer &glyphBuffer, uint32 index) noexcept
   {
     krys_debug_assert(index < glyphBuffer.Size());
     glyphBuffer.Shrink(index);
   }
 
   static void AddToGlyphBuffer(GlyphBuffer &glyphBuffer, text::Glyph glyph, const Font &font, float width,
-                               GlyphBufferStringOffset currentCharacterIndex) noexcept
+                               uint32 currentCharacterIndex) noexcept
   {
     glyphBuffer.Add(glyph, font, width, currentCharacterIndex);
   }
@@ -652,8 +650,7 @@ namespace krys::web
     CommitCurrentFontRange(advanceInternalState);
   }
 
-  auto WidthIterator::CalculateAdditionalWidth(GlyphBuffer &glyphBuffer,
-                                               GlyphBufferStringOffset currentCharacterIndex,
+  auto WidthIterator::CalculateAdditionalWidth(GlyphBuffer &glyphBuffer, uint32 currentCharacterIndex,
                                                uint32 leadingGlyphIndex, uint32 trailingGlyphIndex,
                                                float position) const noexcept -> AdditionalWidth
   {
@@ -670,7 +667,7 @@ namespace krys::web
       // Synthetic bold will be handled in ApplyCSSVisibilityRules() later.
       auto newWidth =
         _fontCascade.TabWidth(font, *_run.TabSize(), position, Font::SyntheticBoldInclusion::Exclude);
-      auto currentWidth = Width(glyphBuffer.AdvanceAt(trailingGlyphIndex));
+      auto currentWidth = glyphBuffer.AdvanceAt(trailingGlyphIndex).Width();
       rightAdditionalWidth += newWidth - currentWidth;
     }
 
@@ -683,7 +680,7 @@ namespace krys::web
       float baseWidth = 0;
       for (uint32 i = leadingGlyphIndex; i <= trailingGlyphIndex; ++i)
       {
-        baseWidth += Width(glyphBuffer.AdvanceAt(i));
+        baseWidth += glyphBuffer.AdvanceAt(i).Width();
       }
       if (baseWidth)
       {
@@ -699,8 +696,7 @@ namespace krys::web
       if (_expansion > 0)
       {
         bool currentIsLastCharacter =
-          _lastCharacterIndex
-          && currentCharacterIndex == static_cast<GlyphBufferStringOffset>(*_lastCharacterIndex);
+          _lastCharacterIndex && currentCharacterIndex == static_cast<uint32>(*_lastCharacterIndex);
 
         bool isLeftmostCharacter = !currentCharacterIndex;
         bool isRightmostCharacter = currentIsLastCharacter;
@@ -816,7 +812,7 @@ namespace krys::web
       {
         continue;
       }
-      advanceWidths[*stringOffset] += Width(glyphBuffer.AdvanceAt(i));
+      advanceWidths[*stringOffset] += glyphBuffer.AdvanceAt(i).Width();
       auto &glyphIndexRange = characterIndexToGlyphIndexRange[*stringOffset];
       if (glyphIndexRange)
       {
@@ -841,7 +837,7 @@ namespace krys::web
           continue;
         }
 
-        auto currentAdvance = Width(glyphBuffer.AdvanceAt(i));
+        auto currentAdvance = glyphBuffer.AdvanceAt(i).Width();
         auto newAdvance = currentAdvance * _run.HorizontalGlyphStretch();
         glyphBuffer.ExpandAdvance(i, newAdvance - currentAdvance);
       }
@@ -957,7 +953,7 @@ namespace krys::web
 
     List<uint32> glyphsIndicesToBeDeleted;
 
-    float yPosition = Height(glyphBuffer.InitialAdvance());
+    float yPosition = glyphBuffer.InitialAdvance().Height();
 
     auto adjustForSyntheticBold = [&](auto index)
     {
@@ -965,7 +961,7 @@ namespace krys::web
       auto syntheticBoldOffset = glyph == DeletedGlyph ? 0 : glyphBuffer.FontAt(index).SyntheticBoldOffset();
       _runWidthSoFar += syntheticBoldOffset;
       auto &advance = glyphBuffer.Advances(index)[0];
-      SetWidth(advance, Width(advance) + syntheticBoldOffset);
+      advance.SetWidth(advance.Width() + syntheticBoldOffset);
     };
 
     auto clobberGlyph = [&](auto index, auto newGlyph)
@@ -980,14 +976,14 @@ namespace krys::web
     auto clobberAdvance = [&](auto index, auto newAdvance)
     {
       auto advanceBeforeClobbering = glyphBuffer.AdvanceAt(index);
-      glyphBuffer.Advances(index)[0] = MakeGlyphBufferAdvance(newAdvance, Height(advanceBeforeClobbering));
-      _runWidthSoFar += Width(glyphBuffer.AdvanceAt(index)) - Width(advanceBeforeClobbering);
-      glyphBuffer.Origins(index)[0] = MakeGlyphBufferOrigin(0, -yPosition);
+      glyphBuffer.Advances(index)[0] = SizeF(newAdvance, advanceBeforeClobbering.Height());
+      _runWidthSoFar += glyphBuffer.AdvanceAt(index).Width() - advanceBeforeClobbering.Width();
+      glyphBuffer.Origins(index)[0] = PointF(0, -yPosition);
     };
 
     auto deleteGlyph = [&](auto index)
     {
-      _runWidthSoFar -= Width(glyphBuffer.AdvanceAt(index));
+      _runWidthSoFar -= glyphBuffer.AdvanceAt(index).Width();
       glyphBuffer.DeleteGlyphWithoutAffectingSize(index);
     };
 
@@ -997,7 +993,7 @@ namespace krys::web
     };
 
     for (uint32 i = glyphBufferStartIndex; i < glyphBuffer.Size();
-         yPosition += Height(glyphBuffer.AdvanceAt(i)), ++i)
+         yPosition += glyphBuffer.AdvanceAt(i).Height(), ++i)
     {
       auto stringOffset = glyphBuffer.CheckedStringOffsetAt(i, _run.Length());
       if (!stringOffset)
@@ -1042,7 +1038,7 @@ namespace krys::web
       if (text::IsControlCharacter(characterResponsibleForThisGlyph))
       {
         // Let's assume that .notdef is visible.
-        GlyphBufferGlyph visibleGlyph = 0;
+        text::Glyph visibleGlyph = 0;
         clobberGlyph(i, visibleGlyph);
         clobberAdvance(i, glyphBuffer.FontAt(i).WidthForGlyph(visibleGlyph));
         continue;
@@ -1057,7 +1053,7 @@ namespace krys::web
     krys_debug_assert(Rtl() || !_leftoverJustificationWidth);
     // In LTR these do nothing. In RTL, these add left width by moving the whole run to the right.
     buffer.ExpandInitialAdvance(_leftoverInitialAdvance);
-    _runWidthSoFar += Width(_leftoverInitialAdvance);
+    _runWidthSoFar += _leftoverInitialAdvance.Width();
     buffer.ExpandInitialAdvance(_leftoverJustificationWidth);
     _runWidthSoFar += _leftoverJustificationWidth;
     _leftoverJustificationWidth = 0;
@@ -1118,7 +1114,7 @@ namespace krys::web
     float w = 0;
     for (uint32 i = oldSize; i < glyphBuffer.Size(); ++i)
     {
-      w += Width(glyphBuffer.AdvanceAt(i));
+      w += glyphBuffer.AdvanceAt(i).Width();
     }
     width = w;
     return glyphBuffer.Size() > oldSize;

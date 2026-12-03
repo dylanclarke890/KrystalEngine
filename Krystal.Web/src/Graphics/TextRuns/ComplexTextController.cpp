@@ -714,7 +714,7 @@ namespace krys::web
       // account the text direction.
       if (!indexOfLeftmostGlyphInCurrentRun && glyphBuffer)
       {
-        glyphBuffer->SetInitialAdvance(MakeGlyphBufferAdvance(complexTextRun.InitialAdvance()));
+        glyphBuffer->SetInitialAdvance(complexTextRun.InitialAdvance());
       }
 
       while (_glyphInCurrentRun < glyphCount)
@@ -759,36 +759,36 @@ namespace krys::web
                                         : _textAutoSpaceSpacings[glyphIndexIntoComplexTextController];
           auto currentGlyphOrigin = GlyphOrigin(glyphIndexIntoComplexTextController);
           currentGlyphOrigin.Move(textAutoSpaceSpacing, 0);
-          GlyphBufferAdvance paintAdvance = MakeGlyphBufferAdvance(adjustedBaseAdvance);
+          SizeF paintAdvance = adjustedBaseAdvance;
           if (!glyphIndexIntoCurrentRun)
           {
             // The first layout advance of every run includes the "initial layout advance." However, here, we
             // need paint advances, so subtract it out before transforming the layout advance into a paint
             // advance.
-            SetWidth(paintAdvance, Width(paintAdvance)
-                                     - (complexTextRun.InitialAdvance().Width() - currentGlyphOrigin.X()));
-            SetHeight(paintAdvance, Height(paintAdvance)
-                                      - (complexTextRun.InitialAdvance().Height() - currentGlyphOrigin.Y()));
+            paintAdvance.SetWidth(paintAdvance.Width()
+                                  - (complexTextRun.InitialAdvance().Width() - currentGlyphOrigin.X()));
+            paintAdvance.SetHeight(paintAdvance.Height()
+                                   - (complexTextRun.InitialAdvance().Height() - currentGlyphOrigin.Y()));
           }
-          SetWidth(paintAdvance, Width(paintAdvance)
-                                   + GlyphOrigin(glyphIndexIntoComplexTextController + 1).X()
-                                   - currentGlyphOrigin.X());
-          SetHeight(paintAdvance, Height(paintAdvance)
-                                    + GlyphOrigin(glyphIndexIntoComplexTextController + 1).Y()
-                                    - currentGlyphOrigin.Y());
+          paintAdvance.SetWidth(paintAdvance.Width()
+                                + GlyphOrigin(glyphIndexIntoComplexTextController + 1).X()
+                                - currentGlyphOrigin.X());
+          paintAdvance.SetHeight(paintAdvance.Height()
+                                 + GlyphOrigin(glyphIndexIntoComplexTextController + 1).Y()
+                                 - currentGlyphOrigin.Y());
           if (glyphIndexIntoCurrentRun == glyphCount - 1 && currentRunIndex + 1 < runCount)
           {
             // Our paint advance points to the end of the run. However, the next run may have an
             // initial advance, and our paint advance needs to point to the location of the next
             // glyph. So, we need to add in the next run's initial advance.
-            SetWidth(paintAdvance, Width(paintAdvance)
-                                     - GlyphOrigin(glyphIndexIntoComplexTextController + 1).X()
-                                     + _complexTextRuns[currentRunIndex + 1]->InitialAdvance().Width());
-            SetHeight(paintAdvance, Height(paintAdvance)
-                                      - GlyphOrigin(glyphIndexIntoComplexTextController + 1).Y()
-                                      + _complexTextRuns[currentRunIndex + 1]->InitialAdvance().Height());
+            paintAdvance.SetWidth(paintAdvance.Width()
+                                  - GlyphOrigin(glyphIndexIntoComplexTextController + 1).X()
+                                  + _complexTextRuns[currentRunIndex + 1]->InitialAdvance().Width());
+            paintAdvance.SetHeight(paintAdvance.Height()
+                                   - GlyphOrigin(glyphIndexIntoComplexTextController + 1).Y()
+                                   + _complexTextRuns[currentRunIndex + 1]->InitialAdvance().Height());
           }
-          SetHeight(paintAdvance, -Height(paintAdvance)); // Increasing y points down
+          paintAdvance.SetHeight(-paintAdvance.Height()); // Increasing y points down
           glyphBuffer->Add(_adjustedGlyphs[glyphIndexIntoComplexTextController], complexTextRun.GetFont(),
                            paintAdvance,
                            complexTextRun.IndexAt(glyphIndexIntoCurrentRun) + complexTextRun.StringLocation(),

@@ -32,11 +32,13 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Text/Glyph.hpp"
 #include "Krystal.Text/HarfBuzz.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontPlatformData.hpp"
-#include "Krystal.Web/Graphics/Fonts/GlyphBufferMembers.hpp"
 #include "Krystal.Web/Graphics/Fonts/GlyphMetricsMap.hpp"
 #include "Krystal.Web/Graphics/Fonts/GlyphPage.hpp"
 #include "Krystal.Web/Graphics/Fonts/OpenTypeMathData.hpp"
@@ -264,10 +266,11 @@ namespace krys::web
     /// @brief Applies kerning and ligatures to the glyphs of @p glyphBuffer from @p beginningGlyphIndex, and
     /// returns the advance before the first of them.
     /// @note FIXME: Doesn't transform anything: text that needs shaping is shaped on the complex path.
-    KRYS_NODISCARD static GlyphBufferAdvance
-      ApplyTransforms(GlyphBuffer &glyphBuffer, uint32 beginningGlyphIndex, uint32 beginningStringIndex,
-                      bool enableKerning, bool requiresShaping, const StringAtom &locale,
-                      utf8_stringview text, text::TextDirection textDirection) noexcept;
+    KRYS_NODISCARD static SizeF ApplyTransforms(GlyphBuffer &glyphBuffer, uint32 beginningGlyphIndex,
+                                                uint32 beginningStringIndex, bool enableKerning,
+                                                bool requiresShaping, const StringAtom &locale,
+                                                utf8_stringview text,
+                                                text::TextDirection textDirection) noexcept;
 
     KRYS_NODISCARD float SpaceWidth(
       SyntheticBoldInclusion syntheticBoldInclusion = SyntheticBoldInclusion::Incorporate) const noexcept

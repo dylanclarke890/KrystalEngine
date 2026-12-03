@@ -786,7 +786,7 @@ namespace krys::web
       return SizeF();
     }
 
-    PointF startPoint = point + web::Size(glyphBuffer.InitialAdvance());
+    PointF startPoint = point + glyphBuffer.InitialAdvance();
     DrawGlyphBuffer(context, glyphBuffer, startPoint, customFontNotReadyAction);
     return startPoint - point;
   }
@@ -810,7 +810,7 @@ namespace krys::web
       return;
     }
 
-    PointF startPoint = point + web::Size(glyphBuffer.InitialAdvance());
+    PointF startPoint = point + glyphBuffer.InitialAdvance();
     DrawEmphasisMarks(context, glyphBuffer, mark, startPoint);
   }
 
@@ -958,7 +958,7 @@ namespace krys::web
       {
         auto beginning = _translation.MapPoint(PointF(0, 0));
         auto advance = _glyphBuffer.AdvanceAt(_index);
-        auto end = _translation.MapSize(web::Size(advance));
+        auto end = _translation.MapSize(advance);
         return std::make_pair(beginning.X(), beginning.X() + end.Width());
       }
 
@@ -969,8 +969,8 @@ namespace krys::web
 
       void Advance() noexcept
       {
-        GlyphBufferAdvance advance = _glyphBuffer.AdvanceAt(_index);
-        _translation.Translate(web::Size(advance));
+        SizeF advance = _glyphBuffer.AdvanceAt(_index);
+        _translation.Translate(advance);
         ++_index;
         if (_index < _glyphBuffer.Size())
         {
@@ -996,7 +996,7 @@ namespace krys::web
       return result;
     }
 
-    PointF origin = textOrigin + web::Size(glyphBuffer.InitialAdvance());
+    PointF origin = textOrigin + glyphBuffer.InitialAdvance();
     GlyphToPathTranslator translator(run, glyphBuffer, origin);
     for (; translator.ContainsMorePaths(); translator.Advance())
     {
@@ -2012,25 +2012,25 @@ namespace krys::web
       SizeF initialAdvance = controller.TotalAdvance();
       for (uint32 i = 0; i < glyphBufferForStartingIndex.Size(); ++i)
       {
-        initialAdvance -= web::Size(glyphBufferForStartingIndex.AdvanceAt(i));
+        initialAdvance -= glyphBufferForStartingIndex.AdvanceAt(i);
       }
       for (uint32 i = 0; i < glyphBuffer.Size(); ++i)
       {
-        initialAdvance -= web::Size(glyphBuffer.AdvanceAt(i));
+        initialAdvance -= glyphBuffer.AdvanceAt(i);
       }
       // FIXME: Shouldn't we subtract the other initial advance?
       glyphBuffer.Reverse(0, glyphBuffer.Size());
-      glyphBuffer.SetInitialAdvance(MakeGlyphBufferAdvance(initialAdvance));
+      glyphBuffer.SetInitialAdvance(initialAdvance);
     }
     else
     {
-      SizeF initialAdvance = web::Size(glyphBufferForStartingIndex.InitialAdvance());
+      SizeF initialAdvance = glyphBufferForStartingIndex.InitialAdvance();
       for (uint32 i = 0; i < glyphBufferForStartingIndex.Size(); ++i)
       {
-        initialAdvance += web::Size(glyphBufferForStartingIndex.AdvanceAt(i));
+        initialAdvance += glyphBufferForStartingIndex.AdvanceAt(i);
       }
       // FIXME: Shouldn't we add the other initial advance?
-      glyphBuffer.SetInitialAdvance(MakeGlyphBufferAdvance(initialAdvance));
+      glyphBuffer.SetInitialAdvance(initialAdvance);
     }
 
     return glyphBuffer;
@@ -2074,8 +2074,8 @@ namespace krys::web
     krys_debug_assert(glyphBuffer.IsFlattened());
     const Font *fontData = &glyphBuffer.FontAt(0);
     PointF startPoint = point;
-    float nextX = startPoint.X() + web::Width(glyphBuffer.AdvanceAt(0));
-    float nextY = startPoint.Y() + web::Height(glyphBuffer.AdvanceAt(0));
+    float nextX = startPoint.X() + glyphBuffer.AdvanceAt(0).Width();
+    float nextY = startPoint.Y() + glyphBuffer.AdvanceAt(0).Height();
     uint32 lastFrom = 0;
     uint32 nextGlyph = 1;
     while (nextGlyph < glyphBuffer.Size())
@@ -2096,8 +2096,8 @@ namespace krys::web
         startPoint.SetX(nextX);
         startPoint.SetY(nextY);
       }
-      nextX += web::Width(glyphBuffer.AdvanceAt(nextGlyph));
-      nextY += web::Height(glyphBuffer.AdvanceAt(nextGlyph));
+      nextX += glyphBuffer.AdvanceAt(nextGlyph).Width();
+      nextY += glyphBuffer.AdvanceAt(nextGlyph).Height();
       nextGlyph++;
     }
 
@@ -2148,7 +2148,7 @@ namespace krys::web
     for (uint32 i = 0; i + 1 < glyphBuffer.Size(); ++i)
     {
       float middleOfNextGlyph = OffsetToMiddleOfGlyphAtIndex(glyphBuffer, i + 1);
-      float advance = web::Width(glyphBuffer.AdvanceAt(i)) - middleOfLastGlyph + middleOfNextGlyph;
+      float advance = glyphBuffer.AdvanceAt(i).Width() - middleOfLastGlyph + middleOfNextGlyph;
       markBuffer.Add(glyphForMarker(i), *markFontData, advance);
       middleOfLastGlyph = middleOfNextGlyph;
     }
