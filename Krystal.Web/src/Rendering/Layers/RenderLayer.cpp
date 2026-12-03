@@ -6203,9 +6203,9 @@ namespace krys::web
     // Translate the graphics context to the snapping position to avoid off-device-pixel positing.
     transform.TranslateRight(alignedOffsetForThisLayer.Width(), alignedOffsetForThisLayer.Height());
     // Apply the transform.
-    auto oldTransform = context.GetCTM();
+    auto oldTransform = context.GetTransform();
     auto affineTransform = transform.ToAffineTransform();
-    context.ConcatCTM(affineTransform);
+    context.ConcatTransform(affineTransform);
 
     LayoutSize adjustedSubpixelOffset = offsetForThisLayer - LayoutSize(alignedOffsetForThisLayer);
 
@@ -6224,7 +6224,7 @@ namespace krys::web
     transformedPaintingInfo.SubpixelOffset = adjustedSubpixelOffset;
     PaintLayerContentsAndReflection(context, transformedPaintingInfo, paintFlags);
 
-    context.SetCTM(oldTransform);
+    context.SetTransform(oldTransform);
   }
 
   void RenderLayer::PaintForeignObjectLayers(GraphicsContext &context, const LayoutRect &dirtyRect,

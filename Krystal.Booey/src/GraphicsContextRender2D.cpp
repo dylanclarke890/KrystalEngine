@@ -432,7 +432,7 @@ namespace krys::boo
 
   RectI GraphicsContextRender2D::ClipBounds() const noexcept
   {
-    if (auto inverse = GetCTM().Inverse())
+    if (auto inverse = GetTransform().Inverse())
     {
       return EnclosingRectI(inverse->MapRect(_clipBounds));
     }
@@ -544,10 +544,10 @@ namespace krys::boo
 
     // The filter applies to the layer as it's composited, in target pixels, its offset and blurs mapped there
     // from the current coordinates; what's drawn inside isn't filtered.
-    const auto ctm = GetCTM();
-    filter->BlurRadius = MapBlurRadius(ctm, filter->BlurRadius);
-    filter->Shadow.Offset = ctm.MapSize(filter->Shadow.Offset);
-    filter->Shadow.BlurRadius = MapBlurRadius(ctm, filter->Shadow.BlurRadius);
+    const auto transform = GetTransform();
+    filter->BlurRadius = MapBlurRadius(transform, filter->BlurRadius);
+    filter->Shadow.Offset = transform.MapSize(filter->Shadow.Offset);
+    filter->Shadow.BlurRadius = MapBlurRadius(transform, filter->Shadow.BlurRadius);
     _renderer.BeginLayer(opacity, _renderer.GetBlendMode(), *filter);
     SetLayerFilter(null);
   }
@@ -630,17 +630,17 @@ namespace krys::boo
     _renderer.Translate(x, y);
   }
 
-  void GraphicsContextRender2D::ConcatCTM(const AffineTransform &transform) noexcept
+  void GraphicsContextRender2D::ConcatTransform(const AffineTransform &transform) noexcept
   {
     _renderer.ConcatTransform(transform);
   }
 
-  void GraphicsContextRender2D::SetCTM(const AffineTransform &transform) noexcept
+  void GraphicsContextRender2D::SetTransform(const AffineTransform &transform) noexcept
   {
     _renderer.SetTransform(transform);
   }
 
-  AffineTransform GraphicsContextRender2D::GetCTM() const noexcept
+  AffineTransform GraphicsContextRender2D::GetTransform() const noexcept
   {
     return _renderer.GetTransform();
   }
@@ -750,7 +750,7 @@ namespace krys::boo
       // ImageOrientation expects the origin to be at (0, 0).
       Translate(normalizedDestRect.X(), normalizedDestRect.Y());
       normalizedDestRect.SetLocation(PointF());
-      ConcatCTM(orientation.TransformFromDefault(normalizedDestRect.Size()));
+      ConcatTransform(orientation.TransformFromDefault(normalizedDestRect.Size()));
 
       if (orientation.UsesWidthAsHeight())
       {
@@ -946,7 +946,7 @@ namespace krys::boo
 
   void GraphicsContextRender2D::IntersectClipBounds(const RectF &rect) noexcept
   {
-    _clipBounds.Intersect(GetCTM().MapRect(rect));
+    _clipBounds.Intersect(GetTransform().MapRect(rect));
   }
 
   void GraphicsContextRender2D::EndImageClips() noexcept

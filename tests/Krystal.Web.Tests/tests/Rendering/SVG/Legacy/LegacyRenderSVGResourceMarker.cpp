@@ -64,16 +64,16 @@ layer at (0,0) size 800x104
     auto painted = PaintFixture(MarkedPath(u8"orient=auto")).Painted();
     CAPTURE(css::tests::ToNarrow(painted));
     CHECK(Contains(painted, u8"(stroke-path"));
-    CHECK(Contains(painted, u8"(ctm {m=((1.00,0.00)(0.00,1.00)) t=(8.00,8.00)})"));
-    CHECK(Contains(painted, u8"(ctm {m=((0.71,0.71)(-0.71,0.71)) t=(50.00,7.17)})"));
-    CHECK(Contains(painted, u8"(ctm {m=((0.00,1.00)(-1.00,0.00)) t=(52.00,48.00)})"));
+    CHECK(Contains(painted, u8"(transform {m=((1.00,0.00)(0.00,1.00)) t=(8.00,8.00)})"));
+    CHECK(Contains(painted, u8"(transform {m=((0.71,0.71)(-0.71,0.71)) t=(50.00,7.17)})"));
+    CHECK(Contains(painted, u8"(transform {m=((0.00,1.00)(-1.00,0.00)) t=(52.00,48.00)})"));
     CHECK(Contains(painted, u8R"((clip
   (rect at (0,0) size 4x4)))"));
 
     // A fixed angle turns every marker by it.
     painted = PaintFixture(MarkedPath(u8"orient=90")).Painted();
     CAPTURE(css::tests::ToNarrow(painted));
-    CHECK(Contains(painted, u8"(ctm {m=((0.00,1.00)(-1.00,0.00)) t=(12.00,8.00)})"));
+    CHECK(Contains(painted, u8"(transform {m=((0.00,1.00)(-1.00,0.00)) t=(12.00,8.00)})"));
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceMarker: auto-start-reverse",
@@ -98,10 +98,10 @@ layer at (0,0) size 800x104
     // Markers in stroke width units are scaled by the stroke's width; ones in user space aren't.
     auto painted = PaintFixture(MarkedPath(u8"", u8"stroke-width=2")).Painted();
     CAPTURE(css::tests::ToNarrow(painted));
-    CHECK(Contains(painted, u8"(ctm {m=((2.00,0.00)(0.00,2.00)) t=(6.00,6.00)})"));
+    CHECK(Contains(painted, u8"(transform {m=((2.00,0.00)(0.00,2.00)) t=(6.00,6.00)})"));
 
     painted = PaintFixture(MarkedPath(u8"markerUnits=userSpaceOnUse", u8"stroke-width=2")).Painted();
     CAPTURE(css::tests::ToNarrow(painted));
-    CHECK(Contains(painted, u8"(ctm {m=((1.00,0.00)(0.00,1.00)) t=(8.00,8.00)})"));
+    CHECK(Contains(painted, u8"(transform {m=((1.00,0.00)(0.00,1.00)) t=(8.00,8.00)})"));
   }
 }

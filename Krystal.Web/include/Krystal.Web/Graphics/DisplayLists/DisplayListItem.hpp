@@ -54,7 +54,7 @@ namespace krys::web::display_list
   class ClipPath;
   class ClipRoundedRect;
   class ClipToImageBuffer;
-  class ConcatenateCTM;
+  class ConcatenateTransform;
   class DrawControlPart;
   class DrawDisplayList;
   class DrawDotsForDocumentMarker;
@@ -86,7 +86,7 @@ namespace krys::web::display_list
   class Rotate;
   class Save;
   class Scale;
-  class SetCTM;
+  class SetTransform;
   class SetInlineFillColor;
   class SetInlineStroke;
   class SetState;
@@ -99,13 +99,13 @@ namespace krys::web::display_list
   using Item =
     Variant<ApplyDeviceScaleFactor, BeginTransparencyLayer, BeginTransparencyLayerWithCompositeMode,
             ClearRect, Clip, ClipRoundedRect, ClipOut, ClipOutRoundedRect, ClipOutToPath, ClipPath,
-            ClipToImageBuffer, ConcatenateCTM, DrawControlPart, DrawDotsForDocumentMarker, DrawEllipse,
+            ClipToImageBuffer, ConcatenateTransform, DrawControlPart, DrawDotsForDocumentMarker, DrawEllipse,
             DrawFilteredImageBuffer, DrawFocusRingPath, DrawFocusRingRects, DrawGlyphs, DrawDisplayList,
             DrawImageBuffer, DrawNativeImage, DrawPatternNativeImage, DrawPatternImageBuffer, DrawLine,
             DrawLinesForText, DrawPath, DrawRect, EndTransparencyLayer, FillCompositedRect, FillEllipse,
             FillPath, FillRect, FillRectWithColor, FillRectWithGradient,
             FillRectWithGradientAndSpaceTransform, FillRectWithRoundedHole, FillRoundedRect, ResetClip,
-            Restore, Rotate, Save, Scale, SetCTM, SetInlineFillColor, SetInlineStroke, SetState,
+            Restore, Rotate, Save, Scale, SetTransform, SetInlineFillColor, SetInlineStroke, SetState,
             StrokeEllipse, StrokePath, StrokeRect, Translate>;
 
   enum class AsTextFlag : uint8

@@ -6305,8 +6305,9 @@ namespace krys::web
       return BleedAvoidance::None;
     }
 
-    AffineTransform ctm = context.GetCTM();
-    SizeF contextScaling(static_cast<float>(ctm.XScale()), static_cast<float>(ctm.YScale()));
+    AffineTransform contextTransform = context.GetTransform();
+    SizeF contextScaling(static_cast<float>(contextTransform.XScale()),
+                         static_cast<float>(contextTransform.YScale()));
 
     // Because LayoutRoundedRect uses RectI internally the inset applied by the
     // BleedAvoidance::ShrinkBackground strategy cannot be less than one integer

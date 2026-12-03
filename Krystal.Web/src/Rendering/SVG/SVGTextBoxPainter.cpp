@@ -162,7 +162,7 @@ namespace krys::web
       fragment.BuildFragmentTransform(fragmentTransform);
       if (!fragmentTransform.IsIdentity())
       {
-        _paintInfo.Context().ConcatCTM(fragmentTransform);
+        _paintInfo.Context().ConcatTransform(fragmentTransform);
       }
 
       _paintInfo.Context().SetFillColor(backgroundColor);
@@ -249,7 +249,7 @@ namespace krys::web
       fragment.BuildFragmentTransform(fragmentTransform);
       if (!fragmentTransform.IsIdentity())
       {
-        _paintInfo.Context().ConcatCTM(fragmentTransform);
+        _paintInfo.Context().ConcatTransform(fragmentTransform);
       }
 
       // Spec: All text decorations except line-through should be drawn before the text is filled and stroked;

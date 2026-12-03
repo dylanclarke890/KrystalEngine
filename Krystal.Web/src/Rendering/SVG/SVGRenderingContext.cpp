@@ -337,9 +337,9 @@ namespace krys::web
 
     // The mask image has been created in the absolute coordinate space, as the image should not be scaled.
     // So the actual masking process has to be done in the absolute coordinate space as well.
-    context.ConcatCTM(absoluteTransform.Inverse().value_or(AffineTransform {}));
+    context.ConcatTransform(absoluteTransform.Inverse().value_or(AffineTransform {}));
     context.ClipToImageBuffer(*imageBuffer, RectF(absoluteTargetRect));
-    context.ConcatCTM(absoluteTransform);
+    context.ConcatTransform(absoluteTransform);
 
     // When nesting resources, with objectBoundingBox as content unit types, there's no use in caching the
     // resulting image buffer as the parent resource already caches the result.

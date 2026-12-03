@@ -277,7 +277,7 @@ namespace krys::web
     {
       glyphRotation = TextBox().GetWritingMode().IsLineOverLeft() ? RotationDirection::Counterclockwise
                                                                   : RotationDirection::Clockwise;
-      _paintInfo.Context().ConcatCTM(Rotation(_paintRect, *glyphRotation));
+      _paintInfo.Context().ConcatTransform(Rotation(_paintRect, *glyphRotation));
     }
 
     if (_paintInfo.Phase == PaintPhase::Foreground)
@@ -322,7 +322,7 @@ namespace krys::web
     {
       auto backRotation = *glyphRotation == RotationDirection::Clockwise ? RotationDirection::Counterclockwise
                                                                          : RotationDirection::Clockwise;
-      _paintInfo.Context().ConcatCTM(Rotation(_paintRect, backRotation));
+      _paintInfo.Context().ConcatTransform(Rotation(_paintRect, backRotation));
     }
   }
 
@@ -1027,7 +1027,7 @@ namespace krys::web
   {
     if (_isCombinedText)
     {
-      _paintInfo.Context().ConcatCTM(Rotation(_paintRect, RotationDirection::Clockwise));
+      _paintInfo.Context().ConcatTransform(Rotation(_paintRect, RotationDirection::Clockwise));
     }
 
     auto textRun =
@@ -1097,7 +1097,7 @@ namespace krys::web
 
     if (_isCombinedText)
     {
-      _paintInfo.Context().ConcatCTM(Rotation(_paintRect, RotationDirection::Counterclockwise));
+      _paintInfo.Context().ConcatTransform(Rotation(_paintRect, RotationDirection::Counterclockwise));
     }
   }
 
@@ -1133,7 +1133,7 @@ namespace krys::web
 
     if (_isCombinedText)
     {
-      _paintInfo.Context().ConcatCTM(Rotation(_paintRect, RotationDirection::Clockwise));
+      _paintInfo.Context().ConcatTransform(Rotation(_paintRect, RotationDirection::Clockwise));
     }
 
     auto deviceScaleFactor = _document.DeviceScaleFactor();
@@ -1148,7 +1148,7 @@ namespace krys::web
 
     if (_isCombinedText)
     {
-      _paintInfo.Context().ConcatCTM(Rotation(_paintRect, RotationDirection::Counterclockwise));
+      _paintInfo.Context().ConcatTransform(Rotation(_paintRect, RotationDirection::Counterclockwise));
     }
   }
 
@@ -1172,7 +1172,7 @@ namespace krys::web
     boxOrigin.MoveBy(localPaintOffset);
     if (GetWritingMode().IsVertical())
     {
-      // This is required by the CTM rotation we do for vertical content.
+      // This is required by the transform rotation we do for vertical content.
       boxOrigin.SetX(RoundToDevicePixel(LayoutUnit {boxOrigin.X()}, _document.DeviceScaleFactor()));
     }
     return {boxOrigin, SizeF(_logicalRect.Width(), _logicalRect.Height())};
@@ -1197,7 +1197,7 @@ namespace krys::web
     auto ascent = Snap(_style.MetricsOfPrimaryFont().Ascent());
     if (GetWritingMode().IsVertical())
     {
-      // FIXME: This is required by the CTM rotation logic. We should eventually (re)move it though.
+      // FIXME: This is required by the transform rotation logic. We should eventually (re)move it though.
       ascent = RoundToDevicePixel(LayoutUnit {ascent}, _document.DeviceScaleFactor());
     }
 

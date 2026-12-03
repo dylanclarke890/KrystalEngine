@@ -145,7 +145,7 @@ namespace krys::web
         return;
       }
 
-      Context().ConcatCTM(localToAncestorTransform);
+      Context().ConcatTransform(localToAncestorTransform);
 
       if (Rect.IsInfinite())
       {

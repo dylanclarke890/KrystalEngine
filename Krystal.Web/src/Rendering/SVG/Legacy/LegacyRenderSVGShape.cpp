@@ -220,7 +220,7 @@ namespace krys::web
     }
 
     stateSaver.Save();
-    stateSaver.Context()->ConcatCTM(inverse.value());
+    stateSaver.Context()->ConcatTransform(inverse.value());
     return true;
   }
 

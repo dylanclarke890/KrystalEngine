@@ -258,7 +258,7 @@ namespace krys::web
       auto boxOrigin = boxRect.Location();
       emphasisMarkTextOrigin = {boxOrigin.X() + boxRect.Width() / 2,
                                 boxOrigin.Y() + static_cast<float>(_font.MetricsOfPrimaryFont().IntAscent())};
-      _context.ConcatCTM(Rotation(boxRect, RotationDirection::Clockwise));
+      _context.ConcatTransform(Rotation(boxRect, RotationDirection::Clockwise));
     }
 
     // FIXME: Truncate right-to-left text correctly.
@@ -268,7 +268,7 @@ namespace krys::web
 
     if (_combinedText)
     {
-      _context.ConcatCTM(Rotation(boxRect, RotationDirection::Counterclockwise));
+      _context.ConcatTransform(Rotation(boxRect, RotationDirection::Counterclockwise));
     }
   }
 

@@ -132,7 +132,7 @@ namespace krys::web
 
     auto &context = Context();
     GraphicsContextStateSaver stateSaver(context);
-    context.SetCTM(CalculateBaseTransform(_parameters));
+    context.SetTransform(CalculateBaseTransform(_parameters));
     context.ResetClip();
     context.SetAlpha(1);
     context.ClearDropShadow();

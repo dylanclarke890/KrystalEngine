@@ -662,12 +662,12 @@ namespace krys::web
 
     virtual void Translate(float x, float y) noexcept = 0;
 
-    virtual void ConcatCTM(const AffineTransform &) noexcept = 0;
+    virtual void ConcatTransform(const AffineTransform &) noexcept = 0;
 
-    virtual void SetCTM(const AffineTransform &) noexcept = 0;
+    virtual void SetTransform(const AffineTransform &) noexcept = 0;
 
     /// @brief The current transform, from this context's coordinates to the device's (with the device scale).
-    KRYS_NODISCARD virtual AffineTransform GetCTM() const noexcept = 0;
+    KRYS_NODISCARD virtual AffineTransform GetTransform() const noexcept = 0;
 
     // This function applies the device scale factor to the context, making the context capable of
     // acting as a base-level context for a HiDPI environment.

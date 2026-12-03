@@ -158,11 +158,11 @@ namespace krys::boo
 
     void Translate(float x, float y) noexcept override;
 
-    void ConcatCTM(const AffineTransform &) noexcept override;
+    void ConcatTransform(const AffineTransform &) noexcept override;
 
-    void SetCTM(const AffineTransform &) noexcept override;
+    void SetTransform(const AffineTransform &) noexcept override;
 
-    KRYS_NODISCARD AffineTransform GetCTM() const noexcept override;
+    KRYS_NODISCARD AffineTransform GetTransform() const noexcept override;
 
   private:
     /// @brief A fill or stroke's paint, keeping the gradient it refers to alive.

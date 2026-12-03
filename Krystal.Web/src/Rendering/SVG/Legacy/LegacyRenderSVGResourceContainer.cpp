@@ -287,7 +287,7 @@ namespace krys::web
     krys_debug_assert(renderer.IsRenderSVGText() || renderer.IsRenderSVGTextPath()
                       || renderer.IsRenderSVGInline());
 
-    // In text drawing, the scaling part of the graphics context CTM is removed, compare
+    // In text drawing, the scaling part of the graphics context's transform is removed, compare
     // SVGInlineTextBox::paintTextWithShadows. So, we use that scaling factor here, too, and then push it down
     // to pattern or gradient space in order to keep the pattern or gradient correctly scaled.
     return SVGRenderingContext::CalculateScreenFontSizeScalingFactor(renderer);

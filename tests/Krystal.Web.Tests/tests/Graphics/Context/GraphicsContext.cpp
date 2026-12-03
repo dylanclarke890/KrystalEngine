@@ -176,7 +176,7 @@ namespace krys::web::tests
     CHECK(!context.PerformingPaintInvalidation());
     context.Translate(10, 10);
     context.FillRect({0, 0, 10, 10}, Colour::red);
-    CHECK(context.GetCTM().IsIdentity());
+    CHECK(context.GetTransform().IsIdentity());
     CHECK(context.ClipBounds().IsEmpty());
 
     NullGraphicsContext detecting(NullGraphicsContext::PaintInvalidationReasons::DetectingContentfulPaint);

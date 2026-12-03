@@ -43,7 +43,7 @@ namespace krys::web
     struct ContextState
     {
       GraphicsContextState State;
-      AffineTransform Ctm;
+      AffineTransform Transform;
       RectF ClipBounds;
       /// @brief The state the last recorded item drew with, which a state change is recorded against.
       Maybe<GraphicsContextState> LastDrawingState;
@@ -93,9 +93,9 @@ namespace krys::web
 
     void Scale(const SizeF &) noexcept final;
 
-    void SetCTM(const AffineTransform &) noexcept final;
+    void SetTransform(const AffineTransform &) noexcept final;
 
-    void ConcatCTM(const AffineTransform &) noexcept final;
+    void ConcatTransform(const AffineTransform &) noexcept final;
 
     void ResetClip() noexcept final;
 
@@ -210,7 +210,7 @@ namespace krys::web
 
     void DidUpdateSingleState(GraphicsContextState &, GraphicsContextState::ChangeIndex) noexcept final;
 
-    KRYS_NODISCARD AffineTransform GetCTM() const noexcept final;
+    KRYS_NODISCARD AffineTransform GetTransform() const noexcept final;
 
     KRYS_NODISCARD RectI ClipBounds() const noexcept final;
 

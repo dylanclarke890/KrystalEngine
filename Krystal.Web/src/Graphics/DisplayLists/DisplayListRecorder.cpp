@@ -42,16 +42,16 @@ namespace krys::web
     {
       lastDrawingState = LastDrawingState->Clone(GraphicsContextState::Purpose::TransparencyLayer);
     }
-    return {State.Clone(GraphicsContextState::Purpose::TransparencyLayer), Ctm, ClipBounds,
+    return {State.Clone(GraphicsContextState::Purpose::TransparencyLayer), Transform, ClipBounds,
             krys::move(lastDrawingState)};
   }
 
   DisplayListRecorder::DisplayListRecorder(const GraphicsContextState &state, const RectF &initialClip,
-                                           const AffineTransform &initialCTM) noexcept
-      : GraphicsContext(state), _initialClip(initialCTM.MapRect(initialClip))
+                                           const AffineTransform &initialTransform) noexcept
+      : GraphicsContext(state), _initialClip(initialTransform.MapRect(initialClip))
   {
     krys_debug_assert(state.Changes().empty());
-    _stateStack.push_back({state, initialCTM, _initialClip});
+    _stateStack.push_back({state, initialTransform, _initialClip});
   }
 
   DisplayListRecorder::~DisplayListRecorder() noexcept
@@ -107,15 +107,15 @@ namespace krys::web
     state.DidApplyChanges();
   }
 
-  AffineTransform DisplayListRecorder::GetCTM() const noexcept
+  AffineTransform DisplayListRecorder::GetTransform() const noexcept
   {
-    return CurrentState().Ctm;
+    return CurrentState().Transform;
   }
 
   RectI DisplayListRecorder::ClipBounds() const noexcept
   {
     // With a transform that can't be inverted, the bounds are as they are, as Core Graphics does.
-    if (auto inverse = CurrentState().Ctm.Inverse())
+    if (auto inverse = CurrentState().Transform.Inverse())
     {
       return EnclosingRectI(inverse->MapRect(CurrentState().ClipBounds));
     }
@@ -136,7 +136,7 @@ namespace krys::web
 
   RectF DisplayListRecorder::InitialClip() const noexcept
   {
-    if (auto inverse = CurrentState().Ctm.Inverse())
+    if (auto inverse = CurrentState().Transform.Inverse())
     {
       return inverse->MapRect(_initialClip);
     }
@@ -155,7 +155,7 @@ namespace krys::web
   void DisplayListRecorder::ClipBoundsTo(const RectF &rect) noexcept
   {
     AppendStateChangeItemIfNecessary();
-    CurrentState().ClipBounds.Intersect(CurrentState().Ctm.MapRect(rect));
+    CurrentState().ClipBounds.Intersect(CurrentState().Transform.MapRect(rect));
   }
 
   void DisplayListRecorder::Save(GraphicsContextState::Purpose purpose) noexcept
@@ -184,7 +184,7 @@ namespace krys::web
     {
       return;
     }
-    CurrentState().Ctm.Translate(x, y);
+    CurrentState().Transform.Translate(x, y);
     _items.emplace_back(dl::Translate(x, y));
   }
 
@@ -194,7 +194,7 @@ namespace krys::web
     {
       return;
     }
-    CurrentState().Ctm.Rotate(rad2deg(static_cast<double>(angleInRadians)));
+    CurrentState().Transform.Rotate(rad2deg(static_cast<double>(angleInRadians)));
     _items.emplace_back(dl::Rotate(angleInRadians));
   }
 
@@ -204,31 +204,31 @@ namespace krys::web
     {
       return;
     }
-    CurrentState().Ctm.Scale(scale);
+    CurrentState().Transform.Scale(scale);
     _items.emplace_back(dl::Scale(scale));
   }
 
-  void DisplayListRecorder::SetCTM(const AffineTransform &transform) noexcept
+  void DisplayListRecorder::SetTransform(const AffineTransform &transform) noexcept
   {
-    CurrentState().Ctm = transform;
-    _items.emplace_back(dl::SetCTM(transform));
+    CurrentState().Transform = transform;
+    _items.emplace_back(dl::SetTransform(transform));
   }
 
-  void DisplayListRecorder::ConcatCTM(const AffineTransform &transform) noexcept
+  void DisplayListRecorder::ConcatTransform(const AffineTransform &transform) noexcept
   {
     if (transform.IsIdentity())
     {
       return;
     }
-    CurrentState().Ctm.Multiply(transform);
-    _items.emplace_back(dl::ConcatenateCTM(transform));
+    CurrentState().Transform.Multiply(transform);
+    _items.emplace_back(dl::ConcatenateTransform(transform));
   }
 
   void DisplayListRecorder::ApplyDeviceScaleFactor(float scaleFactor) noexcept
   {
     // The transform is scaled here rather than through Scale, as the item scales when it's replayed.
     // FIXME: This changes the base transform, which invalidates cached extents; only call it early on?
-    CurrentState().Ctm.Scale({scaleFactor, scaleFactor});
+    CurrentState().Transform.Scale({scaleFactor, scaleFactor});
     _items.emplace_back(dl::ApplyDeviceScaleFactor(scaleFactor));
   }
 

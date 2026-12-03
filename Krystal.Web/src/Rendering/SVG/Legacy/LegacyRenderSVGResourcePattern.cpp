@@ -325,7 +325,7 @@ namespace krys::web
     // Apply tile image transformations.
     if (!tileImageTransform.IsIdentity())
     {
-      tileImageContext.ConcatCTM(tileImageTransform);
+      tileImageContext.ConcatTransform(tileImageTransform);
     }
 
     AffineTransform contentTransformation;

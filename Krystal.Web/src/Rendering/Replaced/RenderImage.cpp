@@ -726,10 +726,10 @@ namespace krys::web
 
               auto rotationRect = RectF(LayoutRect {visualLeft, adjustedPaintOffset.Y(), textWidth,
                                                     LayoutUnit(contentLogicalHeight)});
-              context.ConcatCTM(Rotation(rotationRect, RotationDirection::Clockwise));
+              context.ConcatTransform(Rotation(rotationRect, RotationDirection::Clockwise));
               auto textOrigin = LayoutPoint {visualLeft, adjustedPaintOffset.Y() + fontMetrics.IntAscent()};
               context.DrawBidiText(fontCascade, textRun, PointF(textOrigin));
-              context.ConcatCTM(Rotation(rotationRect, RotationDirection::Counterclockwise));
+              context.ConcatTransform(Rotation(rotationRect, RotationDirection::Counterclockwise));
             }
           }
         }

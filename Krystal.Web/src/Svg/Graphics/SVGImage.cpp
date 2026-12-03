@@ -197,7 +197,7 @@ namespace krys::web
     zoomedContainerRect.Scale(containerZoom);
 
     // The ImageBuffer size needs to be scaled to match the final resolution.
-    AffineTransform transform = context.GetCTM();
+    AffineTransform transform = context.GetTransform();
     SizeF imageBufferScale =
       SizeF(static_cast<float>(transform.XScale()), static_cast<float>(transform.YScale()));
     krys_debug_assert(imageBufferScale.Width());
@@ -277,7 +277,7 @@ namespace krys::web
       auto containerSizeForTransform = ContainerSize();
       auto orientationTransform =
         img::ImageOrientation(orientation).TransformFromDefault(SizeF(containerSizeForTransform));
-      context.ConcatCTM(orientationTransform);
+      context.ConcatTransform(orientationTransform);
     }
 
     view->Resize(ContainerSize());

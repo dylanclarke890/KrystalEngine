@@ -158,15 +158,15 @@ namespace krys::web
     {
     }
 
-    void ConcatCTM(const AffineTransform &) noexcept final
+    void ConcatTransform(const AffineTransform &) noexcept final
     {
     }
 
-    void SetCTM(const AffineTransform &) noexcept final
+    void SetTransform(const AffineTransform &) noexcept final
     {
     }
 
-    KRYS_NODISCARD AffineTransform GetCTM() const noexcept final
+    KRYS_NODISCARD AffineTransform GetTransform() const noexcept final
     {
       return {};
     }

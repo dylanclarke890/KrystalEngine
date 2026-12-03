@@ -254,15 +254,15 @@ namespace krys::web::tests
   (color #FFFFFF)
   (composite-operation copy)
   (blend-mode normal))
-(concatenate-ctm
-  (ctm {m=((1.00,0.00)(0.00,1.00)) t=(10.00,5.00)}))
+(concatenate-transform
+  (transform {m=((1.00,0.00)(0.00,1.00)) t=(10.00,5.00)}))
 (fill-composited-rect
   (rect at (0,0) size 40x20)
   (color #FFFF00)
   (composite-operation source-over)
   (blend-mode normal))
-(set-ctm
-  (set-ctm identity)))");
+(set-transform
+  (transform identity)))");
 
     CHECK(Painted(u8"<style>body{margin:0}div{width:40px;height:20px;background:yellow;transform:rotate("
                   u8"90deg)}</style><div></div>")
@@ -285,15 +285,15 @@ namespace krys::web::tests
   (color #FFFFFF)
   (composite-operation copy)
   (blend-mode normal))
-(concatenate-ctm
-  (ctm {m=((0.00,1.00)(-1.00,0.00)) t=(30.00,-10.00)}))
+(concatenate-transform
+  (transform {m=((0.00,1.00)(-1.00,0.00)) t=(30.00,-10.00)}))
 (fill-composited-rect
   (rect at (0,0) size 40x20)
   (color #FFFF00)
   (composite-operation source-over)
   (blend-mode normal))
-(set-ctm
-  (set-ctm identity)))");
+(set-transform
+  (transform identity)))");
   }
 
   TEST_CASE("RenderLayer: clips overflow to the rounded padding box", "[Rendering][RenderLayer][Painting]")

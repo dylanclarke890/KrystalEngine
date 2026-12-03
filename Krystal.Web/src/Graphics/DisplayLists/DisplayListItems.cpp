@@ -75,24 +75,24 @@ namespace krys::web::display_list
     ts.DumpProperty(u8"size", Amount());
   }
 
-  void SetCTM::Apply(GraphicsContext &context) const noexcept
+  void SetTransform::Apply(GraphicsContext &context) const noexcept
   {
-    context.SetCTM(_transform);
+    context.SetTransform(_transform);
   }
 
-  void SetCTM::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
+  void SetTransform::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
   {
-    ts.DumpProperty(u8"set-ctm", Transform());
+    ts.DumpProperty(u8"transform", Transform());
   }
 
-  void ConcatenateCTM::Apply(GraphicsContext &context) const noexcept
+  void ConcatenateTransform::Apply(GraphicsContext &context) const noexcept
   {
-    context.ConcatCTM(_transform);
+    context.ConcatTransform(_transform);
   }
 
-  void ConcatenateCTM::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
+  void ConcatenateTransform::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
   {
-    ts.DumpProperty(u8"ctm", Transform());
+    ts.DumpProperty(u8"transform", Transform());
   }
 
   void Clip::Apply(GraphicsContext &context) const noexcept

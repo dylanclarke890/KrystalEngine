@@ -50,7 +50,7 @@ namespace krys::boo
   {
     // The drawing starts in the recorder's initial state.
     const auto &initial = _drawingContext.StateStack().front();
-    _flushedState.push_back({.State = initial.State, .Ctm = initial.Ctm});
+    _flushedState.push_back({.State = initial.State, .Transform = initial.Transform});
     host.Add(*this);
   }
 
@@ -247,10 +247,10 @@ namespace krys::boo
       }
       for (const auto &clip : level.Clips)
       {
-        items.emplace_back(dl::SetCTM(clip.Ctm));
+        items.emplace_back(dl::SetTransform(clip.Transform));
         items.push_back(clip.Clip);
       }
-      items.emplace_back(dl::SetCTM(level.Ctm));
+      items.emplace_back(dl::SetTransform(level.Transform));
 
       // The level's state, as changes from the one beneath it.
       auto state = *below;
@@ -304,27 +304,27 @@ namespace krys::boo
           }
           else if constexpr (SameType<T, dl::Translate>)
           {
-            level.Ctm.Translate(value.X(), value.Y());
+            level.Transform.Translate(value.X(), value.Y());
           }
           else if constexpr (SameType<T, dl::Rotate>)
           {
-            level.Ctm.Rotate(rad2deg(static_cast<double>(value.Angle())));
+            level.Transform.Rotate(rad2deg(static_cast<double>(value.Angle())));
           }
           else if constexpr (SameType<T, dl::Scale>)
           {
-            level.Ctm.Scale(value.Amount());
+            level.Transform.Scale(value.Amount());
           }
           else if constexpr (SameType<T, dl::ApplyDeviceScaleFactor>)
           {
-            level.Ctm.Scale(SizeF(value.ScaleFactor(), value.ScaleFactor()));
+            level.Transform.Scale(SizeF(value.ScaleFactor(), value.ScaleFactor()));
           }
-          else if constexpr (SameType<T, dl::SetCTM>)
+          else if constexpr (SameType<T, dl::SetTransform>)
           {
-            level.Ctm = value.Transform();
+            level.Transform = value.Transform();
           }
-          else if constexpr (SameType<T, dl::ConcatenateCTM>)
+          else if constexpr (SameType<T, dl::ConcatenateTransform>)
           {
-            level.Ctm.Multiply(value.Transform());
+            level.Transform.Multiply(value.Transform());
           }
           else if constexpr (SameType<T, dl::ResetClip>)
           {
@@ -336,7 +336,7 @@ namespace krys::boo
                              || SameType<T, dl::ClipOutToPath> || SameType<T, dl::ClipPath>
                              || SameType<T, dl::ClipToImageBuffer>)
           {
-            level.Clips.push_back({.Ctm = level.Ctm, .Clip = item});
+            level.Clips.push_back({.Transform = level.Transform, .Clip = item});
           }
         },
         item);
@@ -348,7 +348,7 @@ namespace krys::boo
     for (size_t i = 0; i < std::min<size_t>(stack.size(), _flushedState.size()); ++i)
     {
       _flushedState[i].State = stack[i].State;
-      _flushedState[i].Ctm = stack[i].Ctm;
+      _flushedState[i].Transform = stack[i].Transform;
     }
   }
 

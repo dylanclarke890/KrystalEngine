@@ -146,7 +146,7 @@ namespace krys::boo
     /// @brief A clip, under the transform it was made under.
     struct ClipEntry
     {
-      AffineTransform Ctm;
+      AffineTransform Transform;
       web::display_list::Item Clip;
     };
 
@@ -154,7 +154,7 @@ namespace krys::boo
     struct StateLevel
     {
       web::GraphicsContextState State;
-      AffineTransform Ctm;
+      AffineTransform Transform;
       /// @brief Whether the level reset the clip of the levels beneath it.
       bool ResetsClip {false};
       bool IsTransparencyLayer {false};

@@ -581,7 +581,7 @@ namespace krys::web::html
     {
       return;
     }
-    c->ConcatCTM(
+    c->ConcatTransform(
       transform); // Note: concat with the incoming transform, not the full transform (newTransform).
     auto inverse = transform.Inverse();
     krys_debug_assert(inverse);
@@ -657,7 +657,7 @@ namespace krys::web::html
 
     RealizeSaves();
 
-    c->SetCTM(BaseTransform());
+    c->SetTransform(BaseTransform());
     UpdateStateTransform({});
   }
 
@@ -2290,7 +2290,7 @@ namespace krys::web::html
     }
 
     c->Save();
-    c->SetCTM(AffineTransform());
+    c->SetTransform(AffineTransform());
     c->SetCompositeOperation(op);
 
     c->Save();
@@ -2331,11 +2331,11 @@ namespace krys::web::html
 
     RectF adjustedDest = dest;
     adjustedDest.SetLocation(PointF(0, 0));
-    AffineTransform effectiveTransform = c->GetCTM();
+    AffineTransform effectiveTransform = c->GetTransform();
     RectI transformedAdjustedRect = EnclosingRectI(effectiveTransform.MapRect(adjustedDest));
     buffer->Context().Translate(PointF(-transformedAdjustedRect.Location()));
     buffer->Context().Translate(SizeF(croppedOffset));
-    buffer->Context().ConcatCTM(effectiveTransform);
+    buffer->Context().ConcatTransform(effectiveTransform);
     DrawImageToContext(image, buffer->Context(), adjustedDest, src,
                        ImagePaintingOptions(CompositeOperator::SourceOver));
 
@@ -3144,7 +3144,7 @@ namespace krys::web::html
     }
 
     c->Save();
-    c->SetCTM(BaseTransform());
+    c->SetTransform(BaseTransform());
     c->ClearRect(
       RectF(0, 0, static_cast<float>(GetCanvasBase().Width()), static_cast<float>(GetCanvasBase().Height())));
     c->Restore();

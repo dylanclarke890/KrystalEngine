@@ -151,7 +151,7 @@ namespace krys::web
     {
       maskContentTransformation.Translate(objectBoundingBox.Location());
       maskContentTransformation.Scale(objectBoundingBox.Size());
-      context.ConcatCTM(maskContentTransformation);
+      context.ConcatTransform(maskContentTransformation);
     }
 
     // Draw the content into the ImageBuffer.

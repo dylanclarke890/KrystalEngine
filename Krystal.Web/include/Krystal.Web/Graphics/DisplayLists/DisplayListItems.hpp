@@ -144,15 +144,15 @@ namespace krys::web::display_list
     void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
   };
 
-  class SetCTM
+  class SetTransform
   {
   private:
     AffineTransform _transform;
 
   public:
-    constexpr static std::string_view Name = "set-ctm";
+    constexpr static std::string_view Name = "set-transform";
 
-    explicit SetCTM(const AffineTransform &transform) noexcept : _transform(transform)
+    explicit SetTransform(const AffineTransform &transform) noexcept : _transform(transform)
     {
     }
 
@@ -166,15 +166,15 @@ namespace krys::web::display_list
     void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
   };
 
-  class ConcatenateCTM
+  class ConcatenateTransform
   {
   private:
     AffineTransform _transform;
 
   public:
-    constexpr static std::string_view Name = "concatenate-ctm";
+    constexpr static std::string_view Name = "concatenate-transform";
 
-    explicit ConcatenateCTM(const AffineTransform &transform) noexcept : _transform(transform)
+    explicit ConcatenateTransform(const AffineTransform &transform) noexcept : _transform(transform)
     {
     }
 

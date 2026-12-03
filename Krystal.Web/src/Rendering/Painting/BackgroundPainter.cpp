@@ -1095,7 +1095,7 @@ namespace krys::web
 
         // FIXME: The function to decide on the policy based on the transform should be a named function.
         // FIXME: It's not clear if this check is right. What about integral scale factors?
-        auto transform = context.GetCTM();
+        auto transform = context.GetTransform();
         if (transform.A() != 1 || (transform.D() != 1 && transform.D() != -1) || transform.B()
             || transform.C())
         {

@@ -149,7 +149,7 @@ namespace krys::web
     KRYS_NODISCARD LayoutSize SizeForDevicePixel(const GraphicsContext &context,
                                                  float devicePixelRatio) noexcept
     {
-      auto transform = context.GetCTM();
+      auto transform = context.GetTransform();
       return {LayoutUnit(CeilToDevicePixel(LayoutUnit(static_cast<float>(1.0 / transform.XScale())),
                                            devicePixelRatio)),
               LayoutUnit(CeilToDevicePixel(LayoutUnit(static_cast<float>(1.0 / transform.YScale())),
@@ -1540,7 +1540,7 @@ namespace krys::web
   {
     // FIXME: We may want to not antialias when scaled by an integral value,
     // and we may want to antialias when translated by a non-integral value.
-    return !context.GetCTM().IsIdentityOrTranslationOrFlipped();
+    return !context.GetTransform().IsIdentityOrTranslationOrFlipped();
   }
 
   // This never changes the alpha of the color, so it's OK that callers don't check for

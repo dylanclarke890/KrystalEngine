@@ -393,7 +393,7 @@ namespace krys::web
 
   SizeF GraphicsContext::ScaleFactor() const noexcept
   {
-    AffineTransform transform = GetCTM();
+    AffineTransform transform = GetTransform();
     return SizeF(static_cast<float>(transform.XScale()), static_cast<float>(transform.YScale()));
   }
 
@@ -454,7 +454,7 @@ namespace krys::web
       return RectF(origin, SizeF(rect.Width(), thickness));
     }
 
-    AffineTransform transform = GetCTM();
+    AffineTransform transform = GetTransform();
     // Just compute scale in x dimension, assuming x and y scales are equal.
     float scale =
       static_cast<float>(transform.B() ? std::hypot(transform.A(), transform.B()) : transform.A());

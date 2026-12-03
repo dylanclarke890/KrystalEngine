@@ -102,7 +102,7 @@ namespace krys::web::tests
   {
     DisplayListRecorder recorder({100, 100});
     recorder.ClipPath(Triangle(), WindRule::NonZero);
-    recorder.ConcatCTM(AffineTransform(2, 0, 0, 2, 5, 5));
+    recorder.ConcatTransform(AffineTransform(2, 0, 0, 2, 5, 5));
     // The stroke is already black, so only its thickness changes.
     recorder.SetStrokeColor(Colour::black);
     recorder.SetStrokeThickness(2);
@@ -117,8 +117,8 @@ namespace krys::web::tests
 (clip-path
   (path move to (0,0), add line to (10,0), add quad curve to (10,10) (0,10), close subpath)
   (wind-rule NON-ZERO))
-(concatenate-ctm
-  (ctm {m=((2.00,0.00)(0.00,2.00)) t=(5.00,5.00)}))
+(concatenate-transform
+  (transform {m=((2.00,0.00)(0.00,2.00)) t=(5.00,5.00)}))
 (set-inline-stroke
   (thickness 2.00))
 (stroke-path
@@ -156,8 +156,8 @@ namespace krys::web::tests
       context.Translate(0, 0);
       context.Scale(1);
       context.Rotate(2 * std::numbers::pi_v<float>);
-      context.ConcatCTM({});
-      CHECK(context.GetCTM().IsIdentity());
+      context.ConcatTransform({});
+      CHECK(context.GetTransform().IsIdentity());
       CHECK(ItemNames(recorder).empty());
     }
 
@@ -166,13 +166,13 @@ namespace krys::web::tests
       context.Save();
       context.Translate(10, 20);
       context.Scale(2);
-      CHECK(context.GetCTM() == AffineTransform(2, 0, 0, 2, 10, 20));
-      context.SetCTM(AffineTransform(1, 0, 0, 1, 5, 5));
-      CHECK(context.GetCTM() == AffineTransform(1, 0, 0, 1, 5, 5));
+      CHECK(context.GetTransform() == AffineTransform(2, 0, 0, 2, 10, 20));
+      context.SetTransform(AffineTransform(1, 0, 0, 1, 5, 5));
+      CHECK(context.GetTransform() == AffineTransform(1, 0, 0, 1, 5, 5));
       context.Restore();
-      CHECK(context.GetCTM().IsIdentity());
+      CHECK(context.GetTransform().IsIdentity());
       CHECK(ItemNames(recorder)
-            == List<std::string_view> {"save", "translate", "scale", "set-ctm", "restore"});
+            == List<std::string_view> {"save", "translate", "scale", "set-transform", "restore"});
     }
 
     SECTION("Unmatched restores and layer ends are ignored")
@@ -335,7 +335,7 @@ namespace krys::web::tests
     {
       DisplayListRecorder recorder({100, 100});
       recorder.AppendDisplayList(*displayList);
-      CHECK(static_cast<GraphicsContext &>(recorder).GetCTM() == AffineTransform(1, 0, 0, 1, 5, 5));
+      CHECK(static_cast<GraphicsContext &>(recorder).GetTransform() == AffineTransform(1, 0, 0, 1, 5, 5));
       CHECK(recorder.TakeDisplayList()->AsText({}) == displayList->AsText({}));
     }
   }

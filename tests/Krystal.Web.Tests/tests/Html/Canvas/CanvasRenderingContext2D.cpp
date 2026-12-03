@@ -675,7 +675,7 @@ namespace krys::web::tests
       REQUIRE_FALSE(context.PutImageData(*data.Value(), 1, 1).HasException());
       auto drawn = fixture.Drawn();
       CHECK(Count(drawn, "draw-native-image") == 1u);
-      CHECK(Count(drawn, "set-ctm") == 1u);
+      CHECK(Count(drawn, "set-transform") == 1u);
 
       // Outside the canvas, or with an empty dirty rectangle, nothing's drawn.
       REQUIRE_FALSE(context.PutImageData(*data.Value(), 10, 10).HasException());
