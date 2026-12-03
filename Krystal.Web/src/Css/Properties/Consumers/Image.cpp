@@ -846,7 +846,7 @@ namespace krys::web::css
       //
       //    filter() = filter( [ <image> | <string> ], <filter-value-list> )
       //
-      //  https://drafts.fxtf.org/filter-effects/#funcdef-filter
+      //  https://drafts.csswg.org/filter-effects-1/#funcdef-filter
       //
       // Importantly, `none` is not a valid value for either parameter.
 

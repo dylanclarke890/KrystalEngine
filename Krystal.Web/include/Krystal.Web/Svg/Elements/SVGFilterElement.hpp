@@ -31,7 +31,7 @@
 namespace krys::web
 {
   /// @brief The `<filter>` element: filter primitives applied to the elements that reference it.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFilterElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFilterElement
   class SVGFilterElement final : public SVGElement, public SVGURIReference
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFilterElement);

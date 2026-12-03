@@ -50,7 +50,7 @@ namespace krys::web
     }
 
     /// @brief The primitive a CSS filter function is.
-    /// @see https://drafts.fxtf.org/filter-effects/#ShorthandEquivalents
+    /// @see https://drafts.csswg.org/filter-effects-1/#ShorthandEquivalents
     KRYS_NODISCARD FilterPrimitive::Effect FunctionPrimitive(const krys::FilterFunction &function) noexcept
     {
       using Kind = krys::FilterFunction::Kind;

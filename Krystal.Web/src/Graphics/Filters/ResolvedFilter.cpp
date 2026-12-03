@@ -158,7 +158,7 @@ namespace krys::web
     }
 
     /// @brief What @p function maps each 8-bit value of a channel to.
-    /// @see https://drafts.fxtf.org/filter-effects/#feComponentTransferElement
+    /// @see https://drafts.csswg.org/filter-effects-1/#feComponentTransferElement
     KRYS_NODISCARD Array<uint8, 256> TransferTable(const ComponentTransferFunction &function) noexcept
     {
       auto clamped = [](double value)
@@ -419,7 +419,7 @@ namespace krys::web
 
       /// @brief @p primitive's subregion: its inputs' (the filter region without any, or for a tile), with
       /// what its attributes give.
-      /// @see https://drafts.fxtf.org/filter-effects/#FilterPrimitiveSubRegion
+      /// @see https://drafts.csswg.org/filter-effects-1/#FilterPrimitiveSubRegion
       KRYS_NODISCARD static RectF SubregionOf(const FilterPrimitive &primitive,
                                               Span<const FilterResult> inputs,
                                               const FilterSpace &space) noexcept

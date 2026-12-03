@@ -11,7 +11,7 @@ namespace krys
 {
   /// @brief One of CSS's filter functions (`blur()`, `drop-shadow()`, `grayscale()` and the rest), with its
   /// values: what's drawn passes through a list of them in order.
-  /// @see https://drafts.fxtf.org/filter-effects/#filter-functions
+  /// @see https://drafts.csswg.org/filter-effects-1/#filter-functions
   struct FilterFunction
   {
     enum class Kind : uint8
@@ -73,7 +73,7 @@ namespace krys
 
   /// @brief The amount of a colour function of @p type that leaves colours as they are: the initial value
   /// for interpolation, which a missing function in an interpolated list is.
-  /// @see https://drafts.fxtf.org/filter-effects/#interpolation-of-filter-functions
+  /// @see https://drafts.csswg.org/filter-effects-1/#interpolation-of-filter-functions
   KRYS_NODISCARD double IdentityAmount(FilterFunction::Kind type) noexcept;
 
   /// @brief Whether @p function leaves what's drawn as it is.

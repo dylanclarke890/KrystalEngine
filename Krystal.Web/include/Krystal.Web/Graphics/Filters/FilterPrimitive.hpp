@@ -65,7 +65,7 @@ namespace krys::web
 
   /// @brief One filter primitive (an SVG `fe*` element, or the primitive a CSS filter function is) as its
   /// attributes and style give it, in the units of its filter's `primitiveUnits`.
-  /// @see https://drafts.fxtf.org/filter-effects/#FilterPrimitivesOverview
+  /// @see https://drafts.csswg.org/filter-effects-1/#FilterPrimitivesOverview
   struct FilterPrimitive
   {
     struct Blend

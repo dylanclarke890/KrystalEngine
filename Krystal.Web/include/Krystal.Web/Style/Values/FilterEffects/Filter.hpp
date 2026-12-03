@@ -51,7 +51,7 @@ namespace krys::web
   namespace style
   {
     /// @brief A `drop-shadow()`, whose colour may be the current colour.
-    /// @see https://drafts.fxtf.org/filter-effects/#funcdef-filter-drop-shadow
+    /// @see https://drafts.csswg.org/filter-effects-1/#funcdef-filter-drop-shadow
     struct DropShadowFilter
     {
       PointI Location;
@@ -78,7 +78,7 @@ namespace krys::web
     };
 
     // Any <filter-function> or a reference to filter via <url>.
-    // https://drafts.fxtf.org/filter-effects/#typedef-filter-function
+    // https://drafts.csswg.org/filter-effects-1/#typedef-filter-function
     // A drop shadow is a `DropShadowFilter`, since its colour may be the current colour; the other functions
     // are Krystal.Paint's.
     struct FilterValue
@@ -133,11 +133,11 @@ namespace krys::web
     };
 
     // <filter-value-list> = [ <filter-function> | <url> ]+
-    // https://drafts.fxtf.org/filter-effects/#typedef-filter-value-list
+    // https://drafts.csswg.org/filter-effects-1/#typedef-filter-value-list
     using FilterValueList = css::SpaceSeparatedFixedList<FilterValue>;
 
     // <'filter'> = none | <filter-value-list>
-    // https://drafts.fxtf.org/filter-effects/#propdef-filter
+    // https://drafts.csswg.org/filter-effects-1/#propdef-filter
     struct Filter : css::ListOrNone<FilterValueList>
     {
       friend struct Blending<Filter>;

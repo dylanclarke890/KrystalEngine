@@ -44,7 +44,7 @@ namespace krys::web::css
                                             const SerialisationContext &context) noexcept;
 
   /// @brief @p sides serialised in @p context as `rect(<top>, <right>, <bottom>, <left>)`.
-  /// @see https://drafts.fxtf.org/css-masking/#clip-property
+  /// @see https://drafts.csswg.org/css-masking-1/#clip-property
   KRYS_NODISCARD CSSOMString SerialiseRect(const SideValues &sides,
                                            const SerialisationContext &context) noexcept;
 }

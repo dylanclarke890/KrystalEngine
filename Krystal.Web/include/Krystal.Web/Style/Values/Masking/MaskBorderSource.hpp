@@ -30,7 +30,7 @@
 namespace krys::web::style
 {
   // <'mask-border-source'> = none | <image>
-  // https://drafts.fxtf.org/css-masking-1/#propdef-mask-border-source
+  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-source
   struct MaskBorderSource
   {
     MaskBorderSource(css::keywords::None) noexcept

@@ -30,7 +30,7 @@
 namespace krys::web::css
 {
   // contrast() = contrast( [ <number [0,∞]> | <percentage [0,∞]> ]? )
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-contrast
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-contrast
   struct Contrast
   {
     using Parameter = NumberOrPercentage<NonNegative>;

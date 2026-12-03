@@ -72,7 +72,7 @@ namespace krys::web
   };
 
   /// @brief The `<feColorMatrix>` element: its input's colours, transformed by a matrix.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEColorMatrixElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEColorMatrixElement
   class SVGFEColorMatrixElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEColorMatrixElement);

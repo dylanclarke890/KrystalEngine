@@ -71,7 +71,7 @@ namespace krys::web
   };
 
   /// @brief The `<feConvolveMatrix>` element: a kernel convolved with its input.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEConvolveMatrixElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEConvolveMatrixElement
   class SVGFEConvolveMatrixElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEConvolveMatrixElement);

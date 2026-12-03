@@ -87,7 +87,7 @@ namespace krys::web
   };
 
   /// @brief The `<feComposite>` element: its two inputs, combined by a Porter-Duff or arithmetic operator.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFECompositeElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFECompositeElement
   class SVGFECompositeElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFECompositeElement);

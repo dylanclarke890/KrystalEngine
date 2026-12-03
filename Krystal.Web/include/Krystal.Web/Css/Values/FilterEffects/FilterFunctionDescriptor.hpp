@@ -33,7 +33,7 @@ namespace krys::web::css
   template <ValueId FilterFunction>
   struct CSSFilterFunctionDescriptor;
 
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-blur
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-blur
   template <>
   struct CSSFilterFunctionDescriptor<ValueId::Blur>
   {
@@ -47,7 +47,7 @@ namespace krys::web::css
     constexpr static auto OperationType = krys::FilterFunction::Kind::Blur;
   };
 
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-brightness
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-brightness
   template <>
   struct CSSFilterFunctionDescriptor<ValueId::Brightness>
   {
@@ -61,7 +61,7 @@ namespace krys::web::css
     constexpr static auto OperationType = krys::FilterFunction::Kind::Brightness;
   };
 
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-contrast
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-contrast
   template <>
   struct CSSFilterFunctionDescriptor<ValueId::Contrast>
   {
@@ -75,7 +75,7 @@ namespace krys::web::css
     constexpr static auto OperationType = krys::FilterFunction::Kind::Contrast;
   };
 
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-drop-shadow
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-drop-shadow
   template <>
   struct CSSFilterFunctionDescriptor<ValueId::DropShadow>
   {
@@ -92,7 +92,7 @@ namespace krys::web::css
     constexpr static auto OperationType = krys::FilterFunction::Kind::DropShadow;
   };
 
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-grayscale
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-grayscale
   template <>
   struct CSSFilterFunctionDescriptor<ValueId::Grayscale>
   {
@@ -106,7 +106,7 @@ namespace krys::web::css
     constexpr static auto OperationType = krys::FilterFunction::Kind::Grayscale;
   };
 
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-hue-rotate
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-hue-rotate
   template <>
   struct CSSFilterFunctionDescriptor<ValueId::HueRotate>
   {
@@ -119,7 +119,7 @@ namespace krys::web::css
     constexpr static auto OperationType = krys::FilterFunction::Kind::HueRotate;
   };
 
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-invert
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-invert
   template <>
   struct CSSFilterFunctionDescriptor<ValueId::Invert>
   {
@@ -133,7 +133,7 @@ namespace krys::web::css
     constexpr static auto OperationType = krys::FilterFunction::Kind::Invert;
   };
 
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-opacity
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-opacity
   template <>
   struct CSSFilterFunctionDescriptor<ValueId::Opacity>
   {
@@ -147,7 +147,7 @@ namespace krys::web::css
     constexpr static auto OperationType = krys::FilterFunction::Kind::Opacity;
   };
 
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-saturate
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-saturate
   template <>
   struct CSSFilterFunctionDescriptor<ValueId::Saturate>
   {
@@ -161,7 +161,7 @@ namespace krys::web::css
     constexpr static auto OperationType = krys::FilterFunction::Kind::Saturate;
   };
 
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-sepia
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-sepia
   template <>
   struct CSSFilterFunctionDescriptor<ValueId::Sepia>
   {

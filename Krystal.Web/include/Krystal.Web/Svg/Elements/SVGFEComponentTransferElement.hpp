@@ -30,7 +30,7 @@ namespace krys::web
 
   /// @brief The `<feComponentTransfer>` element: each of its input's channels, transferred by its function
   /// child for that channel.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEComponentTransferElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEComponentTransferElement
   class SVGFEComponentTransferElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEComponentTransferElement);

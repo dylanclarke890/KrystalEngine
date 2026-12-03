@@ -28,7 +28,7 @@
 namespace krys::web
 {
   /// @brief The `<mask>` element: graphics whose luminance or alpha masks the elements that reference it.
-  /// @see https://drafts.fxtf.org/css-masking/#InterfaceSVGMaskElement
+  /// @see https://drafts.csswg.org/css-masking-1/#InterfaceSVGMaskElement
   class SVGMaskElement final : public SVGElement, public SVGTests
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGMaskElement);

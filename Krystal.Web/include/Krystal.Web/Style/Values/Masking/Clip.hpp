@@ -83,7 +83,7 @@ namespace krys::web::style
   KRYS_DEFINE_TYPE_WRAPPER_GET(ClipRect, Value);
 
   // <'clip'> = <rect()> | auto
-  // https://drafts.fxtf.org/css-masking/#propdef-clip
+  // https://drafts.csswg.org/css-masking-1/#propdef-clip
   struct Clip
   {
     Clip(css::keywords::Auto) noexcept

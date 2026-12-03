@@ -10,7 +10,7 @@ namespace krys::web
   {
     /// @brief A colour function's amounts blended, accumulated as Filter Effects says for the functions
     /// whose identity is 1, and kept in the function's range.
-    /// @see https://drafts.fxtf.org/filter-effects/#accumulation
+    /// @see https://drafts.csswg.org/filter-effects-1/#accumulation
     KRYS_NODISCARD double BlendFilterAmounts(krys::FilterFunction::Kind type, double from, double to,
                                              const BlendingContext &context) noexcept
     {

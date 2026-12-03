@@ -44,7 +44,7 @@ namespace krys::web::css::parse_property
   {
     // rect() = rect( <top>, <right>, <bottom>, <left> )
     // "<top>, <right>, <bottom>, and <left> may either have a <length> value or auto."
-    // https://drafts.fxtf.org/css-masking/#funcdef-clip-rect
+    // https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
 
     if (tokens.Peek().FunctionId() != ValueId::Rect)
     {
@@ -102,7 +102,7 @@ namespace krys::web::css::parse_property
   {
     // <'clip-path'> = none | <clip-source> | [ <basic-shape> || <geometry-box> ]
     // <clip-source> = <url>
-    // https://drafts.fxtf.org/css-masking/#propdef-clip-path
+    // https://drafts.csswg.org/css-masking-1/#propdef-clip-path
 
     if (tokens.Peek().ValueId() == ValueId::None)
     {

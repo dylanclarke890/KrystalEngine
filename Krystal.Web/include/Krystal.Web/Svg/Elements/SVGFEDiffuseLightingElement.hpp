@@ -30,7 +30,7 @@ namespace krys::web
 
   /// @brief The `<feDiffuseLighting>` element: its input's alpha as a bump map, lit by its light source
   /// child.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEDiffuseLightingElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEDiffuseLightingElement
   class SVGFEDiffuseLightingElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEDiffuseLightingElement);

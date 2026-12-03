@@ -30,7 +30,7 @@
 namespace krys::web::css
 {
   // grayscale() = grayscale( [ <number [0,1(clamp upper)] > | <percentage [0,100(clamp upper)]> ]? )
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-grayscale
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-grayscale
   struct Grayscale
   {
     using Parameter = NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper>;

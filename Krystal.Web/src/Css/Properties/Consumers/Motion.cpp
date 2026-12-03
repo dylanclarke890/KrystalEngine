@@ -78,7 +78,7 @@ namespace krys::web::css::parse_property
   {
     // ray( <angle> && <ray-size>? && contain? && [at <position>]? )
     // <ray-size> = closest-side | closest-corner | farthest-side | farthest-corner | sides
-    // https://drafts.fxtf.org/motion-1/#ray-function
+    // https://drafts.csswg.org/motion-1/#ray-function
 
     if (tokens.Peek().Type() != TokenType::Function || tokens.Peek().FunctionId() != ValueId::Ray)
     {
@@ -174,7 +174,7 @@ namespace krys::web::css::parse_property
     // 2. <'clip-path'> does not allow a `box` to be provided with `<url>`.
     // 3. <'clip-path'> specifies `<geometry-box>` rather than `<coord-box>`.
     //
-    // https://drafts.fxtf.org/motion-1/#propdef-offset-path
+    // https://drafts.csswg.org/motion-1/#propdef-offset-path
 
     if (tokens.Peek().ValueId() == ValueId::None)
     {

@@ -36,7 +36,7 @@ namespace krys::web
   class GraphicsContext;
 
   /// @brief A filter primitive element: its subregion and result name, and the primitive it is.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFilterPrimitiveStandardAttributes
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFilterPrimitiveStandardAttributes
   class SVGFilterPrimitiveStandardAttributes : public SVGElement
   {
   private:

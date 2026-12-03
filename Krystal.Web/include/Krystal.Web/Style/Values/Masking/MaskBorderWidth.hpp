@@ -129,7 +129,7 @@ namespace krys::web::style
   };
 
   // <'mask-border-width'> = [ <length-percentage [0,∞]> | <number [0,∞]> | auto ]{1,4}
-  // https://drafts.fxtf.org/css-masking-1/#propdef-mask-border-width
+  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-width
   struct MaskBorderWidth
   {
     using Value = MaskBorderWidthValue;

@@ -71,7 +71,7 @@ namespace krys::web
   };
 
   /// @brief The `<feDisplacementMap>` element: its first input, displaced by its second's channels.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEDisplacementMapElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEDisplacementMapElement
   class SVGFEDisplacementMapElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEDisplacementMapElement);

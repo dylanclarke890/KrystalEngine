@@ -30,7 +30,7 @@
 namespace krys::web::css
 {
   // saturate() = saturate( [ <number [0,∞]> | <percentage [0,∞]> ]? )
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-saturate
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-saturate
   struct Saturate
   {
     using Parameter = NumberOrPercentage<NonNegative>;

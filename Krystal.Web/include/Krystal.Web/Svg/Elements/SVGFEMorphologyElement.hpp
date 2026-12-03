@@ -62,7 +62,7 @@ namespace krys::web
   };
 
   /// @brief The `<feMorphology>` element: its input thinned (eroded) or fattened (dilated).
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEMorphologyElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEMorphologyElement
   class SVGFEMorphologyElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEMorphologyElement);

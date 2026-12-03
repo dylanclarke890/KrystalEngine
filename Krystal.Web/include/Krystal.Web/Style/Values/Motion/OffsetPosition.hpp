@@ -30,7 +30,7 @@
 namespace krys::web::style
 {
   // <'offset-position'> = auto | normal | <position>
-  // https://drafts.fxtf.org/motion/#propdef-offset-position
+  // https://drafts.csswg.org/motion-1/#propdef-offset-position
   struct OffsetPosition
   {
     OffsetPosition(css::keywords::Auto keyword) noexcept : _value {keyword}

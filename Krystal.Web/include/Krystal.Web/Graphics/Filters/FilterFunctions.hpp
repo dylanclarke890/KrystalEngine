@@ -21,7 +21,7 @@ namespace krys::web
 
   /// @brief @p from blended into @p to, either of which is the identity when null (not both); @p to when
   /// they're different functions. Amounts stay in their functions' ranges.
-  /// @see https://drafts.fxtf.org/filter-effects/#interpolation-of-filter-functions
+  /// @see https://drafts.csswg.org/filter-effects-1/#interpolation-of-filter-functions
   KRYS_NODISCARD krys::FilterFunction Blend(const krys::FilterFunction *from, const krys::FilterFunction *to,
                                             const BlendingContext &context) noexcept;
 }

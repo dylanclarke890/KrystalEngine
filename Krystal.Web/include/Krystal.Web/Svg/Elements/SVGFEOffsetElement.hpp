@@ -26,7 +26,7 @@
 namespace krys::web
 {
   /// @brief The `<feOffset>` element: its input, moved.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEOffsetElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEOffsetElement
   class SVGFEOffsetElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEOffsetElement);

@@ -363,7 +363,7 @@ namespace krys::web
       { return style::Evaluate<float>(fixedStrokeWidth, style::ZoomNeeded {}); },
       [&](const style::StrokeWidth::Percentage &percentageStrokeWidth) -> float
       {
-        // According to the spec, https://drafts.fxtf.org/paint/#stroke-width, the percentage is relative to
+        // According to the spec, https://drafts.csswg.org/fill-stroke-3/#stroke-width, the percentage is relative to
         // the scaled viewport size. The scaled viewport size is the geometric mean of the viewport width and
         // height.
         return percentageStrokeWidth.Value * (viewportSize.Width() + viewportSize.Height()) / 200.0f;

@@ -104,7 +104,7 @@ namespace krys::web
   };
 
   /// @brief The `<feTurbulence>` element: Perlin noise.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFETurbulenceElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFETurbulenceElement
   class SVGFETurbulenceElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFETurbulenceElement);

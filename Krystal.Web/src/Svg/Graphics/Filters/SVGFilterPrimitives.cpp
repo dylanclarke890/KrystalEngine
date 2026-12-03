@@ -22,7 +22,7 @@ namespace krys::web
     graph.FilterRegion = SVGLengthContext::ResolveRectangle(contextElement, filterElement,
                                                             filterElement.FilterUnits(), referenceBox);
 
-    // https://drafts.fxtf.org/filter-effects/#element-attrdef-filter-primitive-in
+    // https://drafts.csswg.org/filter-effects-1/#element-attrdef-filter-primitive-in
     HashMap<DOMStringAtom, uint32> namedResults;
     Maybe<uint32> lastResult;
     auto inputNamed = [&](const DOMStringAtom &name) -> FilterPrimitiveInput

@@ -11,7 +11,7 @@ namespace krys::web
 {
   /// @brief The size of each of the three box blurs approximating a Gaussian blur with @p deviation: none for
   /// none, else at least 2 and at most 500 (more barely changes the result but spreads it a long way).
-  /// @see https://drafts.fxtf.org/filter-effects/#feGaussianBlurElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#feGaussianBlurElement
   KRYS_NODISCARD int32 BoxBlurSize(float deviation) noexcept;
 
   /// @brief How far a Gaussian blur with @p deviation spreads, across and down: three half box blurs.

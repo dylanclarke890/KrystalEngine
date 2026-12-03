@@ -30,7 +30,7 @@ namespace krys::web
 
   /// @brief The `<feSpecularLighting>` element: its input's alpha as a bump map, with its light source
   /// child's specular reflection.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFESpecularLightingElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFESpecularLightingElement
   class SVGFESpecularLightingElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFESpecularLightingElement);

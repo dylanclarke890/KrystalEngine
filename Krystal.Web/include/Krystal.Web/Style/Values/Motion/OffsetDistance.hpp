@@ -29,7 +29,7 @@
 namespace krys::web::style
 {
   // <'offset-distance'> = <length-percentage>
-  // https://drafts.fxtf.org/motion/#propdef-offset-distance
+  // https://drafts.csswg.org/motion-1/#propdef-offset-distance
   struct OffsetDistance : LengthWrapperBase<LengthPercentage<>>
   {
     using Base::Base;

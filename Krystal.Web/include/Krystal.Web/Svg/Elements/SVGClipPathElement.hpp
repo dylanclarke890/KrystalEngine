@@ -27,7 +27,7 @@
 namespace krys::web
 {
   /// @brief The `<clipPath>` element: the shapes that clip the elements that reference it.
-  /// @see https://drafts.fxtf.org/css-masking/#InterfaceSVGClipPathElement
+  /// @see https://drafts.csswg.org/css-masking-1/#InterfaceSVGClipPathElement
   class SVGClipPathElement final : public SVGGraphicsElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGClipPathElement);

@@ -30,7 +30,7 @@
 namespace krys::web::css
 {
   // brightness() = brightness( [ <number [0,∞]> | <percentage [0,∞]> ]? )
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-brightness
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-brightness
   struct Brightness
   {
     using Parameter = NumberOrPercentage<NonNegative>;

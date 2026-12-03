@@ -55,7 +55,7 @@ namespace krys::web
   };
 
   /// @brief The `<feBlend>` element: its first input blended over its second.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEBlendElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEBlendElement
   class SVGFEBlendElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEBlendElement);

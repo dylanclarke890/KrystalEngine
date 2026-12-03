@@ -26,7 +26,7 @@
 namespace krys::web
 {
   /// @brief The `<feTile>` element: its subregion, tiled with its input.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFETileElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFETileElement
   class SVGFETileElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFETileElement);

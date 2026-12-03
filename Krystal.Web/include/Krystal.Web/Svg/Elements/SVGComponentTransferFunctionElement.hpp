@@ -79,7 +79,7 @@ namespace krys::web
 
   /// @brief The base of the transfer function elements: how their `<feComponentTransfer>` transfers one
   /// channel.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGComponentTransferFunctionElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGComponentTransferFunctionElement
   class SVGComponentTransferFunctionElement : public SVGElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGComponentTransferFunctionElement);

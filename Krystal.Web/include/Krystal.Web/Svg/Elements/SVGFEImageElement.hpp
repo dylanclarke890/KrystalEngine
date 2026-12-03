@@ -33,7 +33,7 @@ namespace krys::web
 
   /// @brief The `<feImage>` element: an external image, or an element of the document, drawn into its
   /// subregion.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEImageElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEImageElement
   class SVGFEImageElement final : public SVGFilterPrimitiveStandardAttributes,
                                   public SVGURIReference,
                                   private CachedImageClient

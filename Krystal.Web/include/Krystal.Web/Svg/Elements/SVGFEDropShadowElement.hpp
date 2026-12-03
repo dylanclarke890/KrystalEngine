@@ -25,7 +25,7 @@
 namespace krys::web
 {
   /// @brief The `<feDropShadow>` element: its input over its blurred, offset and coloured shadow.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEDropShadowElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEDropShadowElement
   class SVGFEDropShadowElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEDropShadowElement);

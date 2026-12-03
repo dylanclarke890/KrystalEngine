@@ -768,7 +768,7 @@ namespace krys::web
                                                             RectF fillBoundingBox) -> RectF
     {
       // Implementation of
-      // https://drafts.fxtf.org/css-masking/#compute-stroke-bounding-box
+      // https://drafts.csswg.org/css-masking-1/#compute-stroke-bounding-box
       // except that we ignore whether the stroke is none.
 
       krys_debug_assert(shape.Style().HasStroke());

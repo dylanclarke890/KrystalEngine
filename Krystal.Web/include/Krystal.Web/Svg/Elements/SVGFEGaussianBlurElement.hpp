@@ -27,7 +27,7 @@
 namespace krys::web
 {
   /// @brief The `<feGaussianBlur>` element: its input, blurred.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEGaussianBlurElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEGaussianBlurElement
   class SVGFEGaussianBlurElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEGaussianBlurElement);

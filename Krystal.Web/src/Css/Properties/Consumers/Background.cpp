@@ -366,7 +366,7 @@ namespace krys::web::css::parse_property
   RefPtr<Value> ConsumeSingleMaskSize(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <single-mask-size> = <bg-size>
-    // https://drafts.fxtf.org/css-masking/#the-mask-size
+    // https://drafts.csswg.org/css-masking-1/#the-mask-size
 
     return ConsumeBackgroundSize<PropertyId::MaskSize>(tokens, state);
   }

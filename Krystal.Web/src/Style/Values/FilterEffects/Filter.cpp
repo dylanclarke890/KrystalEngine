@@ -292,7 +292,7 @@ namespace krys::web::style
     }
   }
 
-  // https://drafts.fxtf.org/filter-effects/#interpolation-of-filters
+  // https://drafts.csswg.org/filter-effects-1/#interpolation-of-filters
   bool Blending<Filter>::CanBlend(const Filter &from, const Filter &to,
                                   CompositeOperation compositeOperation) noexcept
   {

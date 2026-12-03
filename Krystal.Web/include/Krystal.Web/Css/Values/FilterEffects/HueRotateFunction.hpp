@@ -30,7 +30,7 @@
 namespace krys::web::css
 {
   // hue-rotate() = hue-rotate( [ <angle> | <zero> ]? )
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-hue-rotate
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-hue-rotate
   struct HueRotate
   {
     using Parameter = Angle<>;
