@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Image/Bitmap.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp"
 #include "Krystal.Web/Html/Canvas/EngineTexture.hpp"
@@ -21,9 +22,9 @@ namespace krys::web::tests
 
     explicit FakeEngineTexture(SizeI size, uint32 argb = 0xFF'33'66'99u) noexcept : TextureSize(size)
     {
-      auto pixels = CreateRef<img::PixelData>(static_cast<size_t>(size.UnclampedArea()));
-      std::fill(pixels->Pixels.begin(), pixels->Pixels.end(), argb);
-      Image = NativeImage::Create(CreateRefPtr<PlatformImage>(size, krys::move(pixels), true));
+      Image = NativeImage::Create(
+        img::Bitmap::Create(size, List<uint32>(static_cast<size_t>(size.UnclampedArea()), argb),
+                            AlphaPremultiplication::Premultiplied));
     }
 
     KRYS_NODISCARD SizeI Size() const noexcept override

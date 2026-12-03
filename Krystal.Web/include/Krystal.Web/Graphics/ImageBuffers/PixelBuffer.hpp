@@ -1,5 +1,6 @@
 ﻿/*
  * Copyright (C) 2021-2022 Apple Inc. All rights reserved.
+ * Copyright (C) 2022 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -31,43 +32,54 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Image/PixelBufferFormat.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Graphics/ImageBuffers/PixelBufferFormat.hpp"
+#include "Krystal.Web/Html/ImageData/Uint8ClampedArray.hpp"
 
 namespace krys::web
 {
-  /// @brief Type for holding pixel buffers data.
+  /// @brief Pixels of 8 bits a channel, whose bytes are a clamped byte array it can share (with an
+  /// `ImageData`, say).
   /// @note For functions that source pixel buffers, see `PixelBufferSourceView`.
-  class PixelBuffer : public RefCounted<PixelBuffer>
+  class PixelBuffer final : public RefCounted<PixelBuffer>
   {
     KRYS_NON_COPY_MOVABLE(PixelBuffer);
 
-  public:
-    enum class Type : uint8
-    {
-      ByteArray,
-      Other,
-    };
-
-  protected:
-    PixelBufferFormat _format;
+  private:
+    img::PixelBufferFormat _format;
     SizeI _size;
-    Span<uint8> _bytes;
+    Ref<dom::Uint8ClampedArray> _data;
 
   public:
-    virtual ~PixelBuffer() noexcept;
+    /// @brief A buffer whose bytes are @p data, which must be as long as @p size's pixels.
+    KRYS_NODISCARD static Ref<PixelBuffer> Create(const img::PixelBufferFormat &, const SizeI &size,
+                                                  dom::Uint8ClampedArray &data) noexcept;
 
-    KRYS_NODISCARD static constexpr uint32 BytesPerPixelComponent(PixelFormat) noexcept
+    /// @brief A buffer holding a copy of @p data; empty if it's not as long as @p size's pixels.
+    KRYS_NODISCARD static Maybe<Ref<PixelBuffer>> Create(const img::PixelBufferFormat &, const SizeI &size,
+                                                         Span<const uint8> data) noexcept;
+
+    /// @brief A buffer of @p size, all zero; null if it's too big.
+    KRYS_NODISCARD static RefPtr<PixelBuffer> TryCreate(const img::PixelBufferFormat &,
+                                                        const SizeI &size) noexcept;
+
+    /// @brief A buffer whose bytes are @p data; null if it's not as long as @p size's pixels.
+    KRYS_NODISCARD static RefPtr<PixelBuffer> TryCreate(const img::PixelBufferFormat &, const SizeI &size,
+                                                        Ref<dom::Uint8ClampedArray> data) noexcept;
+
+    ~PixelBuffer() noexcept;
+
+    KRYS_NODISCARD static constexpr uint32 BytesPerPixelComponent(img::PixelFormat) noexcept
     {
       return 1;
     }
 
-    KRYS_NODISCARD static constexpr uint32 ComponentsPerPixel(PixelFormat) noexcept
+    KRYS_NODISCARD static constexpr uint32 ComponentsPerPixel(img::PixelFormat) noexcept
     {
       return 4;
     }
 
-    KRYS_NODISCARD static constexpr uint32 BytesPerPixel(PixelFormat pixelFormat) noexcept
+    KRYS_NODISCARD static constexpr uint32 BytesPerPixel(img::PixelFormat pixelFormat) noexcept
     {
       return BytesPerPixelComponent(pixelFormat) * ComponentsPerPixel(pixelFormat);
     }
@@ -76,14 +88,15 @@ namespace krys::web
     KRYS_NODISCARD static Maybe<uint32> ComputePixelCount(const SizeI &size) noexcept;
 
     /// @brief The channels in @p size's pixels; empty if they don't fit in an `int32`.
-    KRYS_NODISCARD static Maybe<uint32> ComputePixelComponentCount(PixelFormat, const SizeI &size) noexcept;
+    KRYS_NODISCARD static Maybe<uint32> ComputePixelComponentCount(img::PixelFormat,
+                                                                   const SizeI &size) noexcept;
 
     /// @brief The bytes in @p size's pixels; empty if they don't fit in an `int32`.
-    KRYS_NODISCARD static Maybe<uint32> ComputeBufferSize(PixelFormat, const SizeI &size) noexcept;
+    KRYS_NODISCARD static Maybe<uint32> ComputeBufferSize(img::PixelFormat, const SizeI &size) noexcept;
 
-    KRYS_NODISCARD static bool SupportedPixelFormat(PixelFormat) noexcept;
+    KRYS_NODISCARD static bool SupportedPixelFormat(img::PixelFormat) noexcept;
 
-    KRYS_NODISCARD const PixelBufferFormat &Format() const noexcept
+    KRYS_NODISCARD const img::PixelBufferFormat &Format() const noexcept
     {
       return _format;
     }
@@ -95,15 +108,19 @@ namespace krys::web
 
     KRYS_NODISCARD Span<uint8> Bytes() const noexcept
     {
-      return _bytes;
+      return const_cast<dom::Uint8ClampedArray &>(*_data).MutableSpan();
     }
 
-    KRYS_NODISCARD virtual Type GetType() const noexcept
+    KRYS_NODISCARD dom::Uint8ClampedArray &Data() const noexcept
     {
-      return Type::Other;
+      return const_cast<dom::Uint8ClampedArray &>(*_data);
     }
 
-    KRYS_NODISCARD virtual RefPtr<PixelBuffer> CreateScratchPixelBuffer(const SizeI &) const noexcept = 0;
+    /// @brief The bytes, shared: what's written to them after shows in the buffer too.
+    KRYS_NODISCARD Ref<dom::Uint8ClampedArray> TakeData() noexcept
+    {
+      return _data;
+    }
 
     bool SetRange(Span<const uint8> data, size_t byteOffset) noexcept;
 
@@ -118,8 +135,8 @@ namespace krys::web
 
     void Set(size_t index, double value) noexcept;
 
-  protected:
-    PixelBuffer(const PixelBufferFormat &, const SizeI &, Span<uint8> bytes) noexcept;
+  private:
+    PixelBuffer(const img::PixelBufferFormat &, const SizeI &, Ref<dom::Uint8ClampedArray> data) noexcept;
   };
 
   /// @brief Type to use for functions that use the PixelBuffer data as source during the call, but do not
@@ -127,7 +144,7 @@ namespace krys::web
   class PixelBufferSourceView
   {
   private:
-    PixelBufferFormat _format;
+    img::PixelBufferFormat _format;
     SizeI _size;
     Span<const uint8> _bytes;
 
@@ -142,7 +159,7 @@ namespace krys::web
     /// @brief A view of @p bytes as @p size pixels of @p format; empty if they're the wrong length or the
     /// format isn't supported.
     KRYS_NODISCARD static Maybe<PixelBufferSourceView>
-      Create(const PixelBufferFormat &format, const SizeI &size, Span<const uint8> bytes) noexcept
+      Create(const img::PixelBufferFormat &format, const SizeI &size, Span<const uint8> bytes) noexcept
     {
       if (!PixelBuffer::SupportedPixelFormat(format.Format))
       {
@@ -156,7 +173,7 @@ namespace krys::web
       return PixelBufferSourceView(format, size, bytes);
     }
 
-    KRYS_NODISCARD const PixelBufferFormat &Format() const noexcept
+    KRYS_NODISCARD const img::PixelBufferFormat &Format() const noexcept
     {
       return _format;
     }
@@ -172,7 +189,7 @@ namespace krys::web
     }
 
   private:
-    PixelBufferSourceView(const PixelBufferFormat &format, const SizeI &size,
+    PixelBufferSourceView(const img::PixelBufferFormat &format, const SizeI &size,
                           Span<const uint8> bytes) noexcept
         : _format(format), _size(size), _bytes(bytes)
     {

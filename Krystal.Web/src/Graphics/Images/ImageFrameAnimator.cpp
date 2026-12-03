@@ -86,7 +86,7 @@ namespace krys::web
     ClearTimer();
 
     // Don't advance to nextFrame if the next frame is being decoded.
-    if (_source.IsPendingDecodingAtIndex(NextFrameIndex(), _nextFrameSubsamplingLevel, _nextFrameOptions))
+    if (_source.IsPendingDecodingAtIndex(NextFrameIndex()))
     {
       return;
     }
@@ -126,8 +126,7 @@ namespace krys::web
     return true;
   }
 
-  bool ImageFrameAnimator::StartAnimation(SubsamplingLevel subsamplingLevel,
-                                          const DecodingOptions &options) noexcept
+  bool ImageFrameAnimator::StartAnimation(DecodingMode decodingMode) noexcept
   {
     if (_frameTimer)
     {
@@ -140,14 +139,10 @@ namespace krys::web
       return false;
     }
 
-    _nextFrameSubsamplingLevel = subsamplingLevel;
-    _nextFrameOptions = options;
-
     // Without the host's work queue, the next frame decodes when it's drawn.
-    if (options.GetDecodingMode() == DecodingMode::Asynchronous && _source.CanDecodeAsynchronously())
+    if (decodingMode == DecodingMode::Asynchronous && _source.CanDecodeAsynchronously())
     {
-      (void)_source.RequestNativeImageAtIndexIfNeeded(NextFrameIndex(), subsamplingLevel,
-                                                      ImageAnimatingState::Yes, options);
+      (void)_source.RequestNativeImageAtIndexIfNeeded(NextFrameIndex(), ImageAnimatingState::Yes);
     }
 
     auto time = CurrentTime();

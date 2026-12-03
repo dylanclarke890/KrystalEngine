@@ -43,6 +43,7 @@ namespace krys::web::html
 namespace krys::web
 {
   class GraphicsContext;
+  class NativeImage;
 
   /// @brief A `<canvas>`: a replaced element whose pixels a rendering context draws. Its children are
   /// fallback content, which isn't rendered.
@@ -55,7 +56,7 @@ namespace krys::web
     bool _isSnapshotting {false};
     mutable bool _didClearImageBuffer {false};
     UniquePtr<html::CanvasRenderingContext> _context;
-    mutable RefPtr<Image> _copiedImage;
+    mutable RefPtr<NativeImage> _copiedImage;
 
   public:
     // These values come from the HTML standard.
@@ -194,7 +195,7 @@ namespace krys::web
 
     void ClearImageBuffer() const noexcept;
 
-    KRYS_NODISCARD Image *CopiedImage() const noexcept final;
+    KRYS_NODISCARD NativeImage *CopiedImage() const noexcept final;
 
     void ClearCopiedImage() const noexcept final;
 

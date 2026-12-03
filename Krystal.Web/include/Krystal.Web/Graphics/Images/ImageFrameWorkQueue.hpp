@@ -31,9 +31,7 @@
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Graphics/Images/DecodingOptions.hpp"
 #include "Krystal.Web/Graphics/Images/ImageTypes.hpp"
-#include "Krystal.Web/Graphics/Images/PlatformImage.hpp"
 
 namespace krys
 {
@@ -42,6 +40,7 @@ namespace krys
 
 namespace krys::img
 {
+  class Bitmap;
   class ImageDecoder;
 }
 
@@ -62,9 +61,7 @@ namespace krys::web
     struct Request
     {
       uint32 Index;
-      SubsamplingLevel Level;
       ImageAnimatingState AnimatingState;
-      DecodingOptions Options;
 
       KRYS_NODISCARD friend bool operator==(const Request &, const Request &) noexcept = default;
     };
@@ -107,10 +104,8 @@ namespace krys::web
       return _decodeQueue.empty();
     }
 
-    /// @brief Whether a request for the frame at @p index, at @p level or finer and compatible with
-    /// @p options, isn't finished.
-    KRYS_NODISCARD bool IsPendingDecodingAtIndex(uint32 index, SubsamplingLevel level,
-                                                 const DecodingOptions &options) const noexcept;
+    /// @brief Whether a request for the frame at @p index isn't finished.
+    KRYS_NODISCARD bool IsPendingDecodingAtIndex(uint32 index) const noexcept;
 
   private:
     /// @brief Sends the oldest request to the host's work queue, unless one is being decoded.
@@ -118,6 +113,6 @@ namespace krys::web
 
     /// @brief The frame @p request asked for arrived, as @p image (null if it failed), with the decoder.
     void DecodeFinished(uint64 generation, Ref<img::ImageDecoder> &&decoder, const Request &request,
-                        PlatformImagePtr &&image) noexcept;
+                        RefPtr<img::Bitmap> image) noexcept;
   };
 }

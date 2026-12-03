@@ -401,7 +401,7 @@ namespace krys::boo::tests
       decoder->SetData(*data, true);
       auto image = decoder->CreateFrameImageAtIndex(0);
       REQUIRE(image);
-      return image->Pixels->Pixels;
+      return List<uint32>(image->Pixels().begin(), image->Pixels().end());
     };
 
     auto png = decode(fixture.Canvas().ToDataUrl());

@@ -1,5 +1,6 @@
 ﻿/*
  * Copyright (C) 2017 Apple Inc. All rights reserved.
+ * Copyright (C) 2017-2023 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -30,31 +31,17 @@
 
 namespace krys::web
 {
-  enum class SubsamplingLevel : uint8
+  /// @brief When an image's frame is decoded: as it's drawn, on the host's work queue while the image waits,
+  /// or as the renderer decides (`<img decoding=auto>`).
+  enum class DecodingMode : uint8
   {
-    First = 0,
-    Default = First,
-    Level0 = First,
-    Level1,
-    Level2,
-    Level3,
-    Last = Level3,
-    Max,
+    Auto,
+    Synchronous,
+    Asynchronous,
   };
 
+  /// @brief Whether a frame became available because the image is animating.
   enum class ImageAnimatingState : bool
-  {
-    No,
-    Yes,
-  };
-
-  enum class ShowDebugBackground : bool
-  {
-    No,
-    Yes,
-  };
-
-  enum class AllowImageSubsampling : bool
   {
     No,
     Yes,

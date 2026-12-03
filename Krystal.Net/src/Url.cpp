@@ -33,6 +33,7 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Net/UrlParser.hpp"
+#include "Krystal.Text/Base64.hpp"
 #include "Krystal.Text/IDNA.hpp"
 #include <algorithm>
 #include <charconv>
@@ -1291,6 +1292,20 @@ namespace krys::net
       c = text::ToASCIILower(c);
     }
     return result;
+  }
+
+  utf8_string DataUrl(Span<const uint8> data, utf8_stringview mimeType) noexcept
+  {
+    if (data.empty())
+    {
+      return u8"data:,";
+    }
+
+    utf8_string url = u8"data:";
+    url += mimeType;
+    url += u8";base64,";
+    url += Base64Encode(data);
+    return url;
   }
 
   utf8_string Url::StringCenterEllipsisedToLength(uint32 length) const noexcept

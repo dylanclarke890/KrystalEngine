@@ -36,7 +36,8 @@ namespace krys::web
   class ImageBuffer;
   class NativeImage;
 
-  /// @brief An image a pattern tiles: a native image or an image buffer.
+  /// @brief An image drawn as the source of something else (a pattern's tile, an `feImage`, or what a canvas
+  /// draws): a native image or an image buffer.
   class SourceImage
   {
   public:

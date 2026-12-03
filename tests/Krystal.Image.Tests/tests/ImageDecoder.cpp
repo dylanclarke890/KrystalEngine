@@ -41,7 +41,7 @@ namespace krys::img::tests
       {
         return {};
       }
-      return image->Pixels->Pixels;
+      return List<uint32>(image->Pixels().begin(), image->Pixels().end());
     }
 
     /// @brief Decodes @p bytes as they'd arrive over a network, @p chunkSize bytes at a time, asking for
@@ -474,6 +474,8 @@ namespace krys::img::tests
       REQUIRE(decoder);
       INFO(reinterpret_cast<const char *>(decoder->FilenameExtension().c_str()));
       REQUIRE(decoder->FrameCount() == 3u);
+      // Counting the frames parses again, which leaves the image complete.
+      CHECK(decoder->GetEncodedDataStatus() == EncodedDataStatus::Complete);
       CHECK(decoder->GetRepetitionCount() == RepetitionCountInfinite);
       CHECK(Pixels(*decoder, 0) == List<uint32>(4, Red));
       CHECK(Pixels(*decoder, 1) == List<uint32>(4, Green));

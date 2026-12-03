@@ -30,7 +30,6 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Image/ImageOrientation.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Graphics/Images/DecodingOptions.hpp"
 #include "Krystal.Web/Graphics/Images/ImageTypes.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 
@@ -50,49 +49,18 @@ namespace krys::web
     };
 
   private:
-    struct Source
-    {
-      RefPtr<NativeImage> Image;
-      DecodingOptions Options {DecodingMode::Auto};
-
-      KRYS_NODISCARD bool HasNativeImage() const noexcept
-      {
-        return static_cast<bool>(Image);
-      }
-
-      KRYS_NODISCARD bool HasFullSizeNativeImage() const noexcept
-      {
-        return HasNativeImage() && Options.HasFullSize();
-      }
-
-      KRYS_NODISCARD bool
-        HasDecodedNativeImageCompatibleWithOptions(const DecodingOptions &options) const noexcept
-      {
-        return HasNativeImage() && Options.IsCompatibleWith(options);
-      }
-
-      void Clear() noexcept
-      {
-        if (std::exchange(Image, nullptr))
-        {
-          Options = DecodingOptions();
-        }
-      }
-    };
-
     img::DecodingStatus _decodingStatus {img::DecodingStatus::Invalid};
     SizeI _size;
     Maybe<SizeI> _densityCorrectedSize;
-    SubsamplingLevel _subsamplingLevel {SubsamplingLevel::Default};
     img::ImageOrientation _orientation {img::ImageOrientation::Orientation::None};
     seconds _duration {};
     bool _hasAlpha {true};
-    Source _source;
+    RefPtr<NativeImage> _nativeImage;
+    /// @brief How the native image was decoded; `Auto` without one.
+    DecodingMode _decodingMode {DecodingMode::Auto};
 
   public:
     ImageFrame() noexcept = default;
-
-    explicit ImageFrame(Ref<NativeImage> &&nativeImage) noexcept;
 
     ImageFrame(const ImageFrame &other) noexcept = default;
 
@@ -151,19 +119,14 @@ namespace krys::web
       return _densityCorrectedSize;
     }
 
-    KRYS_NODISCARD SubsamplingLevel GetSubsamplingLevel() const noexcept
-    {
-      return _subsamplingLevel;
-    }
-
     KRYS_NODISCARD RefPtr<NativeImage> GetNativeImage() const noexcept
     {
-      return _source.Image;
+      return _nativeImage;
     }
 
-    KRYS_NODISCARD DecodingOptions GetDecodingOptions() const noexcept
+    KRYS_NODISCARD DecodingMode GetDecodingMode() const noexcept
     {
-      return _source.Options;
+      return _decodingMode;
     }
 
     void SetOrientation(img::ImageOrientation orientation) noexcept
@@ -198,16 +161,14 @@ namespace krys::web
 
     KRYS_NODISCARD bool HasNativeImage() const noexcept
     {
-      return _source.HasNativeImage();
+      return static_cast<bool>(_nativeImage);
     }
 
-    KRYS_NODISCARD bool HasNativeImage(SubsamplingLevel subsamplingLevel) const noexcept;
-
-    KRYS_NODISCARD bool HasFullSizeNativeImage(SubsamplingLevel subsamplingLevel) const noexcept;
-
-    KRYS_NODISCARD bool
-      HasDecodedNativeImageCompatibleWithOptions(const DecodingOptions &options,
-                                                 SubsamplingLevel subsamplingLevel) const noexcept;
+    /// @brief Whether the frame is fully decoded, so drawing it needn't decode it again.
+    KRYS_NODISCARD bool HasCompleteNativeImage() const noexcept
+    {
+      return IsComplete() && HasNativeImage();
+    }
 
     KRYS_NODISCARD bool HasMetadata() const noexcept
     {

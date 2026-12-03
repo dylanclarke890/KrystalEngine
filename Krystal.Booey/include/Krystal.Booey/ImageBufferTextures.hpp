@@ -2,8 +2,8 @@
 
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Gfx/Render2D/FilterRenderer2D.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
 
@@ -21,13 +21,14 @@ namespace krys::text
 namespace krys::boo
 {
   class ImageBufferRender2DBackend;
+  class NativeImageTextures;
 
   /// @brief Renders Krystal.Web's image buffers into textures for a replay to draw, through renderers of its
   /// own that record into the replay's command buffer ahead of its passes: a buffer that records into a
   /// display list once per replay, and an accelerated buffer into the texture it keeps.
   /// @note Textures are pooled by size and reused by later replays: the device runs its commands in order, so
   /// a texture drawn in one replay is done with before the next draws into it again (OpenGL).
-  /// @note Also uploads native images (decoded pixels) into textures, kept for as long as the images live.
+  /// @note Native images are drawn with their device's `NativeImageTextures`.
   class ImageBufferTextures
   {
     KRYS_NON_COPY_MOVABLE(ImageBufferTextures);
@@ -50,14 +51,7 @@ namespace krys::boo
     /// @brief The buffers rendered in this replay, by rendering resource identifier.
     HashMap<uint64, gfx::TextureHandle> _rendered;
 
-    struct UploadedImage
-    {
-      WeakPtr<web::NativeImage> Image;
-      gfx::TextureHandle Texture {};
-    };
-
-    /// @brief The native images uploaded, by rendering resource identifier.
-    HashMap<uint64, UploadedImage> _uploaded;
+    Ref<NativeImageTextures> _images;
     /// @brief Evaluates filter graphs, made on first use.
     UniquePtr<gfx::FilterRenderer2D> _filters;
 
@@ -80,9 +74,7 @@ namespace krys::boo
     KRYS_NODISCARD gfx::TextureHandle Copy(gfx::TextureHandle texture, const RectF &source, uint32 width,
                                            uint32 height, gfx::CommandBuffer &commands) noexcept;
 
-    /// @brief A texture holding @p image's pixels (premultiplied), uploaded on first use and kept until a
-    /// replay ends after the image is gone; invalid if it can't be. An engine texture's image is its texture,
-    /// premultiplied or not as its image says.
+    /// @brief The texture to draw @p image with (`NativeImageTextures::Texture`); invalid if there isn't one.
     KRYS_NODISCARD gfx::TextureHandle Upload(web::NativeImage &image) noexcept;
 
     /// @brief The renderer that evaluates filter graphs into the replay's command buffer; null if it can't be
@@ -90,7 +82,7 @@ namespace krys::boo
     KRYS_NODISCARD gfx::FilterRenderer2D *Filters() noexcept;
 
     /// @brief Ends a replay: its textures can be reused by the next, and the textures of native images that
-    /// are gone are destroyed.
+    /// are gone are destroyed once it's safe.
     void Release() noexcept;
 
   private:

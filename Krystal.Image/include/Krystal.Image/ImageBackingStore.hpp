@@ -29,7 +29,7 @@
 #include "Krystal.Colour/ColourUtilities.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Image/PixelData.hpp"
+#include "Krystal.Image/Bitmap.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include <algorithm>
@@ -41,7 +41,7 @@ namespace krys::img
   class ImageBackingStore
   {
   private:
-    RefPtr<PixelData> _pixels;
+    RefPtr<Bitmap> _bitmap;
     SizeI _size;
     RectI _frameRect; // This will always just be the entire buffer except for GIF and PNG frames
     bool _premultiplyAlpha {true};
@@ -59,9 +59,9 @@ namespace krys::img
     }
 
     /// @brief An image of the pixels, sharing them.
-    KRYS_NODISCARD DecodedImage Image() const noexcept
+    KRYS_NODISCARD Ref<Bitmap> Image() const noexcept
     {
-      return {_size, ShareRef(*_pixels), _premultiplyAlpha};
+      return ShareRef(*_bitmap);
     }
 
     bool SetSize(const SizeI &size) noexcept
@@ -71,7 +71,8 @@ namespace krys::img
         return false;
       }
 
-      _pixels = AdoptRef(*new PixelData(static_cast<size_t>(size.UnclampedArea())));
+      _bitmap = Bitmap::Create(size, _premultiplyAlpha ? AlphaPremultiplication::Premultiplied
+                                                       : AlphaPremultiplication::Unpremultiplied);
       _size = size;
       _frameRect = RectI(PointI(), _size);
       Clear();
@@ -97,7 +98,7 @@ namespace krys::img
 
     void Clear() noexcept
     {
-      std::ranges::fill(_pixels->Pixels, 0u);
+      std::ranges::fill(_bitmap->MutablePixels(), 0u);
     }
 
     void ClearRect(const RectI &rect) noexcept
@@ -146,7 +147,8 @@ namespace krys::img
     KRYS_NODISCARD uint32 *PixelsStartingAt(int32 x, int32 y) noexcept
     {
       krys_debug_assert(InBounds(PointI(x, y)));
-      return _pixels->Pixels.data() + static_cast<size_t>(y) * static_cast<size_t>(_size.Width()) + x;
+      return _bitmap->MutablePixels().data() + static_cast<size_t>(y) * static_cast<size_t>(_size.Width())
+             + x;
     }
 
     KRYS_NODISCARD uint32 &PixelAt(int32 x, int32 y) noexcept
@@ -222,8 +224,10 @@ namespace krys::img
     }
 
     ImageBackingStore(const ImageBackingStore &other) noexcept
-        : _pixels(AdoptRef(*new PixelData(List<uint32>(other._pixels->Pixels)))), _size(other._size),
-          _frameRect(other._frameRect), _premultiplyAlpha(other._premultiplyAlpha)
+        : _bitmap(Bitmap::Create(other._size,
+                                 List<uint32>(other._bitmap->Pixels().begin(), other._bitmap->Pixels().end()),
+                                 other._bitmap->Alpha())),
+          _size(other._size), _frameRect(other._frameRect), _premultiplyAlpha(other._premultiplyAlpha)
     {
       krys_debug_assert(!_size.IsEmpty() && !IsOverSize(_size));
     }

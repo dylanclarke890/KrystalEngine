@@ -54,6 +54,7 @@ target_sources(Krystal.Booey
       include/Krystal.Booey/TextureImage.hpp
       include/Krystal.Booey/ImageBufferTextures.hpp
       include/Krystal.Booey/Input.hpp
+      include/Krystal.Booey/NativeImageTextures.hpp
       include/Krystal.Booey/ColorChooserOverlay.hpp
       include/Krystal.Booey/DataListSuggestionsOverlay.hpp
       include/Krystal.Booey/DateTimeChooserOverlay.hpp
@@ -81,6 +82,7 @@ target_sources(Krystal.Booey
     src/ImageBufferRender2DBackend.cpp
     src/ImageBufferTextures.cpp
     src/Input.cpp
+    src/NativeImageTextures.cpp
     src/ColorChooserOverlay.cpp
     src/DataListSuggestionsOverlay.cpp
     src/DateTimeChooserOverlay.cpp

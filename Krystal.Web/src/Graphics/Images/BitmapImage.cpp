@@ -28,7 +28,6 @@
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImageSource.hpp"
 #include "Krystal.Web/Graphics/Images/ImageObserver.hpp"
-#include "Krystal.Web/Graphics/Images/NativeImageSource.hpp"
 
 namespace krys::web
 {
@@ -38,34 +37,163 @@ namespace krys::web
     return AdoptRef(*new BitmapImage(observer, alphaOption, gammaAndColorProfileOption));
   }
 
-  Ref<BitmapImage> BitmapImage::Create(Ref<NativeImage> &&nativeImage) noexcept
-  {
-    return AdoptRef(*new BitmapImage(krys::move(nativeImage)));
-  }
-
-  RefPtr<BitmapImage> BitmapImage::Create(RefPtr<NativeImage> &&nativeImage) noexcept
-  {
-    if (!nativeImage)
-    {
-      return nullptr;
-    }
-    return AdoptRef(*new BitmapImage(krys::move(nativeImage)));
-  }
-
-  RefPtr<BitmapImage> BitmapImage::Create(PlatformImagePtr &&platformImage) noexcept
-  {
-    return Create(NativeImage::Create(krys::move(platformImage)));
-  }
-
   BitmapImage::BitmapImage(ImageObserver *observer, img::AlphaOption alphaOption,
                            img::GammaAndColorProfileOption gammaAndColorProfileOption) noexcept
       : Image(observer), _source(BitmapImageSource::Create(*this, alphaOption, gammaAndColorProfileOption))
   {
   }
 
-  BitmapImage::BitmapImage(Ref<NativeImage> &&image) noexcept
-      : _source(NativeImageSource::Create(krys::move(image)))
+  BitmapImage::~BitmapImage() noexcept = default;
+
+  void BitmapImage::StartAnimation() noexcept
   {
+    _source->StartAnimation();
+  }
+
+  void BitmapImage::StopAnimation() noexcept
+  {
+    _source->StopAnimation();
+  }
+
+  void BitmapImage::ResetAnimation() noexcept
+  {
+    _source->ResetAnimation();
+  }
+
+  bool BitmapImage::IsAnimated() const noexcept
+  {
+    return _source->IsAnimated();
+  }
+
+  bool BitmapImage::HasEverAnimated() const noexcept
+  {
+    return _source->HasEverAnimated();
+  }
+
+  bool BitmapImage::IsLargeForDecoding() const noexcept
+  {
+    return _source->IsLargeForDecoding();
+  }
+
+  void BitmapImage::StopDecodingWorkQueue() noexcept
+  {
+    _source->StopDecodingWorkQueue();
+  }
+
+  void BitmapImage::Decode(Func<void(img::DecodingStatus)> &&decodeCallback) noexcept
+  {
+    _source->Decode(krys::move(decodeCallback));
+  }
+
+  uint32 BitmapImage::CurrentFrameIndex() const noexcept
+  {
+    return _source->CurrentFrameIndex();
+  }
+
+  bool BitmapImage::CurrentFrameHasAlpha() const noexcept
+  {
+    return _source->CurrentImageFrame().HasAlpha();
+  }
+
+  img::ImageOrientation BitmapImage::CurrentFrameOrientation() const noexcept
+  {
+    return _source->CurrentImageFrame().Orientation();
+  }
+
+  DecodingMode BitmapImage::CurrentFrameDecodingMode() const noexcept
+  {
+    return _source->CurrentImageFrame().GetDecodingMode();
+  }
+
+  RefPtr<NativeImage> BitmapImage::PrimaryNativeImage() noexcept
+  {
+    return _source->PrimaryNativeImage();
+  }
+
+  RefPtr<NativeImage> BitmapImage::GetNativeImage() noexcept
+  {
+    return PrimaryNativeImage();
+  }
+
+  RefPtr<NativeImage> BitmapImage::CurrentNativeImage() noexcept
+  {
+    return _source->CurrentNativeImage();
+  }
+
+  SizeF BitmapImage::Size(img::ImageOrientation orientation) const noexcept
+  {
+    return SizeF(_source->Size(orientation));
+  }
+
+  SizeF BitmapImage::SourceSize(img::ImageOrientation orientation) const noexcept
+  {
+    return SizeF(_source->SourceSize(orientation));
+  }
+
+  img::ImageOrientation BitmapImage::Orientation() const noexcept
+  {
+    return _source->Orientation();
+  }
+
+  uint32 BitmapImage::FrameCount() const noexcept
+  {
+    return _source->FrameCount();
+  }
+
+  seconds BitmapImage::FrameDurationAtIndex(uint32 index) const noexcept
+  {
+    return _source->FrameDurationAtIndex(index);
+  }
+
+  RefPtr<NativeImage> BitmapImage::NativeImageAtIndex(uint32 index) noexcept
+  {
+    return _source->NativeImageAtIndex(index);
+  }
+
+  bool BitmapImage::HasDensityCorrectedSize() const noexcept
+  {
+    return _source->HasDensityCorrectedSize();
+  }
+
+  utf8_string BitmapImage::FilenameExtension() const noexcept
+  {
+    return _source->FilenameExtension();
+  }
+
+  utf8_string BitmapImage::AccessibilityDescription() const noexcept
+  {
+    return _source->AccessibilityDescription();
+  }
+
+  Maybe<PointI> BitmapImage::HotSpot() const noexcept
+  {
+    return _source->HotSpot();
+  }
+
+  bool BitmapImage::IsAnimating() const noexcept
+  {
+    return _source->IsAnimating();
+  }
+
+  bool BitmapImage::CurrentFrameKnownToBeOpaque() const noexcept
+  {
+    return !CurrentFrameHasAlpha();
+  }
+
+  bool BitmapImage::CurrentFrameIsComplete() const noexcept
+  {
+    return _source->CurrentImageFrame().IsComplete();
+  }
+
+  RefPtr<NativeImage>
+    BitmapImage::CurrentPreTransformedNativeImage(img::ImageOrientation orientation) noexcept
+  {
+    return _source->CurrentPreTransformedNativeImage(orientation);
+  }
+
+  Maybe<Colour> BitmapImage::SinglePixelSolidColor() const noexcept
+  {
+    return _source->SinglePixelSolidColor();
   }
 
   img::EncodedDataStatus BitmapImage::DataChanged(bool allDataReceived) noexcept
@@ -96,31 +224,12 @@ namespace krys::web
       adjustedSourceRect.Scale(sourceSize / size);
     }
 
-    auto scaleFactorForDrawing = context.ScaleFactorForDrawing(destinationRect, adjustedSourceRect);
-    auto sizeForDrawing = ExpandedSizeI(sourceSize * scaleFactorForDrawing);
-    auto subsamplingLevel = _source->SubsamplingLevelForScaleFactor(context, scaleFactorForDrawing,
-                                                                    options.GetAllowImageSubsampling());
-
-    auto nativeImageOrError =
-      _source->CurrentNativeImageForDrawing(subsamplingLevel, {options.GetDecodingMode(), sizeForDrawing});
-
+    // The renderer decides an `Auto` image's mode before drawing it; drawn without deciding, it decodes now.
+    auto decodingMode = options.GetDecodingMode() == DecodingMode::Asynchronous ? DecodingMode::Asynchronous
+                                                                                : DecodingMode::Synchronous;
+    auto nativeImageOrError = _source->CurrentNativeImageForDrawing(decodingMode);
     if (!nativeImageOrError)
     {
-      // The decoder has not returned a frame. Fill the image rectangle with a debugging color to show what
-      // has happened.
-      if (options.GetShowDebugBackground() == ShowDebugBackground::Yes)
-      {
-        if (nativeImageOrError.error() == img::DecodingStatus::Decoding)
-        {
-          FillWithSolidColor(context, destinationRect, SRGBA<uint8> {255, 255, 0, 128},
-                             options.GetCompositeOperator());
-        }
-        else if (nativeImageOrError.error() == img::DecodingStatus::Invalid)
-        {
-          FillWithSolidColor(context, destinationRect, SRGBA<uint8> {255, 0, 0, 128},
-                             options.GetCompositeOperator());
-        }
-      }
       return nativeImageOrError.error() == img::DecodingStatus::Decoding ? ImageDrawResult::DidRequestDecoding
                                                                          : ImageDrawResult::DidNothing;
     }

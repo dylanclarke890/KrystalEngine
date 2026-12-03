@@ -27,10 +27,10 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
+#include "Krystal.Image/PixelBufferFormat.hpp"
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
-#include "Krystal.Web/Graphics/ImageBuffers/PixelBufferFormat.hpp"
 
-namespace krys::web
+namespace krys::img
 {
   /// @brief Rows of pixels to convert into.
   struct PixelBufferConversionView

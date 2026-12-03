@@ -23,14 +23,29 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/ImageBuffers/PixelBufferFormat.hpp"
-#include "Krystal.Colour/ColourTextStream.hpp"
-#include "Krystal.Core/Strings/TextStream.hpp"
+#pragma once
 
-namespace krys::web
+#include "Krystal.Colour/AlphaPremultiplication.hpp"
+#include "Krystal.Colour/DestinationColourSpace.hpp"
+#include "Krystal.Image/PixelFormat.hpp"
+
+namespace krys
 {
-  TextStream &operator<<(TextStream &ts, const PixelBufferFormat &pixelBuffer) noexcept
+  class TextStream;
+}
+
+namespace krys::img
+{
+  /// @brief How a pixel buffer's pixels are stored: premultiplied or not, their channels' layout and their
+  /// colour space.
+  struct PixelBufferFormat
   {
-    return ts << pixelBuffer.AlphaFormat << ' ' << pixelBuffer.Format << ' ' << pixelBuffer.ColorSpace;
-  }
+    AlphaPremultiplication AlphaFormat;
+    PixelFormat Format;
+    DestinationColourSpace ColorSpace;
+
+    KRYS_NODISCARD bool operator==(const PixelBufferFormat &) const noexcept = default;
+  };
+
+  TextStream &operator<<(TextStream &, const PixelBufferFormat &) noexcept;
 }

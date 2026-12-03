@@ -28,7 +28,6 @@
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Image/ImageOrientation.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
-#include "Krystal.Web/Graphics/Images/DecodingOptions.hpp"
 #include "Krystal.Web/Graphics/Images/ImageTypes.hpp"
 
 namespace krys::web
@@ -41,8 +40,8 @@ namespace krys::web
     DidDraw,
   };
 
-  /// @brief How an image is drawn: its compositing, blend mode, decoding, orientation, interpolation,
-  /// subsampling and debug background, set from any of those in any order.
+  /// @brief How an image is drawn: its compositing, blend mode, decoding, orientation and interpolation, set
+  /// from any of those in any order.
   /// FIXME: The HDR options, once there's HDR.
   struct ImagePaintingOptions
   {
@@ -51,8 +50,7 @@ namespace krys::web
       std::is_same_v<Type, CompositeOperator> || std::is_same_v<Type, krys::BlendMode>
       || std::is_same_v<Type, img::ImageOrientation>
       || std::is_same_v<Type, img::ImageOrientation::Orientation>
-      || std::is_same_v<Type, InterpolationQuality> || std::is_same_v<Type, DecodingMode>
-      || std::is_same_v<Type, AllowImageSubsampling> || std::is_same_v<Type, ShowDebugBackground>;
+      || std::is_same_v<Type, InterpolationQuality> || std::is_same_v<Type, DecodingMode>;
 
   private:
     CompositeOperator _compositeOperator {CompositeOperator::SourceOver};
@@ -60,8 +58,6 @@ namespace krys::web
     web::DecodingMode _decodingMode {web::DecodingMode::Synchronous};
     img::ImageOrientation _orientation {img::ImageOrientation::Orientation::None};
     InterpolationQuality _interpolationQuality {InterpolationQuality::Default};
-    web::AllowImageSubsampling _allowImageSubsampling {web::AllowImageSubsampling::No};
-    web::ShowDebugBackground _showDebugBackground {web::ShowDebugBackground::No};
 
   public:
     ImagePaintingOptions() noexcept = default;
@@ -118,16 +114,6 @@ namespace krys::web
       return _interpolationQuality;
     }
 
-    KRYS_NODISCARD web::AllowImageSubsampling GetAllowImageSubsampling() const noexcept
-    {
-      return _allowImageSubsampling;
-    }
-
-    KRYS_NODISCARD web::ShowDebugBackground GetShowDebugBackground() const noexcept
-    {
-      return _showDebugBackground;
-    }
-
   private:
     void SetOption(CompositeOperator compositeOperator) noexcept
     {
@@ -157,16 +143,6 @@ namespace krys::web
     void SetOption(web::DecodingMode decodingMode) noexcept
     {
       _decodingMode = decodingMode;
-    }
-
-    void SetOption(web::AllowImageSubsampling allowImageSubsampling) noexcept
-    {
-      _allowImageSubsampling = allowImageSubsampling;
-    }
-
-    void SetOption(web::ShowDebugBackground showDebugBackground) noexcept
-    {
-      _showDebugBackground = showDebugBackground;
     }
   };
 }

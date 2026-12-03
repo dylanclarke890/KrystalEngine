@@ -34,6 +34,7 @@
 #include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Image/PixelBufferConversion.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
@@ -52,9 +53,8 @@
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/ImageBuffers/ByteArrayPixelBuffer.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
-#include "Krystal.Web/Graphics/ImageBuffers/PixelBufferConversion.hpp"
+#include "Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Images/SourceImage.hpp"
@@ -1837,20 +1837,13 @@ namespace krys::web::html
       return Exception {ExceptionCode::InvalidStateError};
     }
     auto *copiedImage = canvas.CopiedImage();
-
     if (!copiedImage)
     {
       return Exception {ExceptionCode::InvalidStateError};
     }
 
-    auto nativeImage = copiedImage->GetNativeImage();
-    if (!nativeImage)
-    {
-      return Exception {ExceptionCode::InvalidStateError};
-    }
-
     return RefPtr<CanvasPattern> {
-      CanvasPattern::Create(SourceImage(Ref<NativeImage>(krys::move(nativeImage))), repeatX, repeatY)};
+      CanvasPattern::Create(SourceImage(ShareRef(*copiedImage)), repeatX, repeatY)};
   }
 
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-drawimage
@@ -1917,6 +1910,12 @@ namespace krys::web::html
                                  const RectF &src, ImagePaintingOptions options) noexcept
   {
     context.DrawImageBuffer(imageBuffer, dest, src, options);
+  }
+
+  static void DrawImageToContext(NativeImage &nativeImage, GraphicsContext &context, const RectF &dest,
+                                 const RectF &src, ImagePaintingOptions options) noexcept
+  {
+    context.DrawNativeImage(nativeImage, dest, src, options);
   }
 
   // The area of image data a put of 60 by 60 pixels or less keeps, so that reading it back needn't read the
@@ -2074,17 +2073,21 @@ namespace krys::web::html
       image->SetContainerSize(imageRect.Size());
     }
 
+    // Drawing an animated image to a canvas should draw the first frame, as it is.
+    RefPtr<NativeImage> firstFrame;
     if (auto *bitmap = DynamicDowncast<BitmapImage>(*image))
     {
-      // Drawing an animated image to a canvas should draw the first frame.
       if (image->IsAnimated())
       {
-        RefPtr<BitmapImage> bitmapImage = BitmapImage::Create(bitmap->GetNativeImage());
-        if (!bitmapImage)
+        firstFrame = bitmap->PrimaryNativeImage();
+        if (!firstFrame)
         {
           return {};
         }
-        image = krys::move(bitmapImage);
+        if (orientation == img::ImageOrientation::Orientation::FromImage)
+        {
+          orientation = img::ImageOrientation::Orientation::None;
+        }
       }
 
       shouldPostProcess = false;
@@ -2093,25 +2096,36 @@ namespace krys::web::html
     ImagePaintingOptions options = {op, blendMode, orientation};
 
     bool repaintEntireCanvas = false;
-    if (RectContainsCanvas(normalizedDstRect))
+    auto draw = [&](auto &source)
     {
-      std::ignore = c->DrawImage(*image, normalizedDstRect, normalizedSrcRect, options);
-      repaintEntireCanvas = true;
-    }
-    else if (IsFullCanvasCompositeMode(op))
+      if (RectContainsCanvas(normalizedDstRect))
+      {
+        DrawImageToContext(source, *c, normalizedDstRect, normalizedSrcRect, options);
+        repaintEntireCanvas = true;
+      }
+      else if (IsFullCanvasCompositeMode(op))
+      {
+        FullCanvasCompositedDrawImage(source, normalizedDstRect, normalizedSrcRect, op);
+        repaintEntireCanvas = true;
+      }
+      else if (op == CompositeOperator::Copy)
+      {
+        ClearCanvas();
+        DrawImageToContext(source, *c, normalizedDstRect, normalizedSrcRect, options);
+        repaintEntireCanvas = true;
+      }
+      else
+      {
+        DrawImageToContext(source, *c, normalizedDstRect, normalizedSrcRect, options);
+      }
+    };
+    if (firstFrame)
     {
-      FullCanvasCompositedDrawImage(*image, normalizedDstRect, normalizedSrcRect, op);
-      repaintEntireCanvas = true;
-    }
-    else if (op == CompositeOperator::Copy)
-    {
-      ClearCanvas();
-      std::ignore = c->DrawImage(*image, normalizedDstRect, normalizedSrcRect, options);
-      repaintEntireCanvas = true;
+      draw(*firstFrame);
     }
     else
     {
-      std::ignore = c->DrawImage(*image, normalizedDstRect, normalizedSrcRect, options);
+      draw(*image);
     }
 
     DidDraw(repaintEntireCanvas, targetSwitcher ? targetSwitcher->ExpandedBounds() : normalizedDstRect,
@@ -2373,7 +2387,7 @@ namespace krys::web::html
   }
 
   CanvasRenderingContext2DBase::CachedContentsImageData::CachedContentsImageData(
-    CanvasRenderingContext2DBase &context, Ref<ByteArrayPixelBuffer> imageData) noexcept
+    CanvasRenderingContext2DBase &context, Ref<PixelBuffer> imageData) noexcept
       : Pixels(krys::move(imageData)),
         EvictionTimer(CreateUnique<Timer>(context, &CanvasRenderingContext2DBase::EvictCachedImageData))
   {
@@ -2401,7 +2415,7 @@ namespace krys::web::html
     _cachedContents.emplace<CachedContentsUnknown>();
   }
 
-  RefPtr<ByteArrayPixelBuffer> CanvasRenderingContext2DBase::CacheImageDataIfPossible(
+  RefPtr<PixelBuffer> CanvasRenderingContext2DBase::CacheImageDataIfPossible(
     const ImageData &imageData, const RectI &sourceRect, const PointI &destinationPosition) noexcept
   {
     if (!destinationPosition.IsZero() || !sourceRect.Location().IsZero()
@@ -2437,25 +2451,26 @@ namespace krys::web::html
     // the swizzle copy can be made at the putImageData copy site.
     auto colorSpace = ToDestinationColourSpace(imageData.ColorSpace());
     uint32 bytesPerRow = static_cast<uint32>(size.Width()) * 4u;
-    PixelBufferFormat cachedFormat {AlphaPremultiplication::Premultiplied, PixelFormat::RGBA8, colorSpace};
-    auto cachedBuffer = ByteArrayPixelBuffer::TryCreate(cachedFormat, size);
+    img::PixelBufferFormat cachedFormat {AlphaPremultiplication::Premultiplied, img::PixelFormat::RGBA8,
+                                         colorSpace};
+    auto cachedBuffer = PixelBuffer::TryCreate(cachedFormat, size);
     if (!cachedBuffer)
     {
       return nullptr;
     }
     auto dataAsUint8ClampedArray = imageData.Data().AsUint8ClampedArray();
-    ConstPixelBufferConversionView source {
-      .Format = {AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8, colorSpace},
+    img::ConstPixelBufferConversionView source {
+      .Format = {AlphaPremultiplication::Unpremultiplied, img::PixelFormat::RGBA8, colorSpace},
       .BytesPerRow = bytesPerRow,
       .Rows = dataAsUint8ClampedArray->GetSpan(),
     };
-    PixelBufferConversionView destination {
+    img::PixelBufferConversionView destination {
       .Format = cachedFormat,
       .BytesPerRow = bytesPerRow,
       .Rows = cachedBuffer->Data().MutableSpan(),
     };
-    ConvertImagePixels(source, destination, size);
-    _cachedContents.emplace<CachedContentsImageData>(*this, Ref<ByteArrayPixelBuffer>(cachedBuffer));
+    img::ConvertImagePixels(source, destination, size);
+    _cachedContents.emplace<CachedContentsImageData>(*this, Ref<PixelBuffer>(cachedBuffer));
     return cachedBuffer;
   }
 
@@ -2471,8 +2486,7 @@ namespace krys::web::html
       return nullptr;
     }
     // Always consume the cached image data.
-    Ref<ByteArrayPixelBuffer> pixelBuffer =
-      krys::move(std::get<CachedContentsImageData>(_cachedContents).Pixels);
+    Ref<PixelBuffer> pixelBuffer = krys::move(std::get<CachedContentsImageData>(_cachedContents).Pixels);
     _cachedContents.emplace<CachedContentsUnknown>();
 
     if (sourceRect != RectI {{}, GetCanvasBase().Size()})
@@ -2493,18 +2507,18 @@ namespace krys::web::html
     auto size = pixelBuffer->Size();
     auto data = pixelBuffer->TakeData();
     uint32 bytesPerRow = static_cast<uint32>(size.Width()) * 4u;
-    ConstPixelBufferConversionView source {
+    img::ConstPixelBufferConversionView source {
       .Format = pixelBuffer->Format(),
       .BytesPerRow = bytesPerRow,
       .Rows = data->GetSpan(),
     };
-    PixelBufferConversionView destination {
-      .Format = {AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8,
+    img::PixelBufferConversionView destination {
+      .Format = {AlphaPremultiplication::Unpremultiplied, img::PixelFormat::RGBA8,
                  pixelBuffer->Format().ColorSpace},
       .BytesPerRow = bytesPerRow,
       .Rows = data->MutableSpan(),
     };
-    ConvertImagePixels(source, destination, size);
+    img::ConvertImagePixels(source, destination, size);
     return ImageData::Create(size, ImageDataArray(krys::move(data)), _settings.ColorSpace);
   }
 
@@ -2564,8 +2578,8 @@ namespace krys::web::html
                                static_cast<uint32>(imageDataRect.Height()), _settings.ColorSpace, settings);
     }
 
-    PixelBufferFormat format {AlphaPremultiplication::Unpremultiplied, outputPixelFormat,
-                              ToDestinationColourSpace(computedColorSpace)};
+    img::PixelBufferFormat format {AlphaPremultiplication::Unpremultiplied, outputPixelFormat,
+                                   ToDestinationColourSpace(computedColorSpace)};
     RefPtr<PixelBuffer> pixelBuffer = buffer->GetPixelBuffer(format, imageDataRect);
     if (!pixelBuffer)
     {
@@ -2574,13 +2588,7 @@ namespace krys::web::html
 
     krys_debug_assert(pixelBuffer->Format().ColorSpace == ToDestinationColourSpace(computedColorSpace));
 
-    if (auto imageData =
-          ImageData::Create(Ref<PixelBuffer>(krys::move(pixelBuffer)), outputImageDataPixelFormat))
-    {
-      return Ref<ImageData>(krys::move(imageData));
-    }
-
-    return Exception {ExceptionCode::InvalidStateError};
+    return ImageData::Create(*pixelBuffer, outputImageDataPixelFormat);
   }
 
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-putimagedata-short
@@ -2637,7 +2645,7 @@ namespace krys::web::html
       }
       else
       {
-        pixelBuffer = data.GetByteArrayPixelBuffer();
+        pixelBuffer = data.GetPixelBuffer();
       }
       buffer->PutPixelBuffer(*pixelBuffer, sourceRect, destOffset);
     }

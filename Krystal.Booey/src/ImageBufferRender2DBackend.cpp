@@ -9,6 +9,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp"
+#include "Krystal.Web/Graphics/Images/ExternalImage.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 
 namespace krys::boo
@@ -494,8 +495,8 @@ namespace krys::boo
     std::erase_if(_snapshots, [](const auto &weakSnapshot) { return !weakSnapshot; });
     auto snapshot = AdoptRef(*new ImageBufferSnapshot(*this, *_device, *copy));
     _snapshots.push_back(CreateWeakPtr(snapshot.get()));
-    return web::NativeImage::Create(
-      AdoptRef(*new web::PlatformImage(size, Ref<web::ExternalImage>(krys::move(snapshot)), true)));
+    return web::NativeImage::Create(Ref<web::ExternalImage>(krys::move(snapshot)), size,
+                                    AlphaPremultiplication::Premultiplied);
   }
 
   RefPtr<web::ImageBuffer> AcceleratedImageBuffers::Create(const SizeF &size, web::RenderingPurpose purpose,

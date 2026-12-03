@@ -47,7 +47,6 @@ namespace krys::web
   class GraphicsLayerContentsDisplayDelegate;
   class NativeImage;
   class PixelBuffer;
-  struct PixelBufferFormat;
   class PixelBufferSourceView;
 
   /// @brief What an image buffer is made with: its logical size, how many backend pixels a unit has, and what
@@ -150,7 +149,7 @@ namespace krys::web
 
     /// @brief Reads @p srcRect (in logical units) into a new pixel buffer of @p outputFormat; what's outside
     /// the buffer is transparent black. Null if the pixel buffer can't be made.
-    KRYS_NODISCARD RefPtr<PixelBuffer> GetPixelBuffer(const PixelBufferFormat &destinationFormat,
+    KRYS_NODISCARD RefPtr<PixelBuffer> GetPixelBuffer(const img::PixelBufferFormat &destinationFormat,
                                                       const RectI &sourceRect) const noexcept;
 
     /// @brief What's been drawn, encoded as @p mimeType (PNG, JPEG or WebP; a JPEG is drawn over black) as a

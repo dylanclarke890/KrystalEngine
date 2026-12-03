@@ -25,11 +25,12 @@
 
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferBackend.hpp"
 #include "Krystal.Colour/DestinationColourSpace.hpp"
+#include "Krystal.Image/Bitmap.hpp"
+#include "Krystal.Image/PixelBufferConversion.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp"
-#include "Krystal.Web/Graphics/ImageBuffers/PixelBufferConversion.hpp"
 #include "Krystal.Web/Graphics/Images/ImagePaintingOptions.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp"
@@ -109,21 +110,21 @@ namespace krys::web
     }
 
     // The pixels are drawn as an image: premultiplied ARGB (BGRA in memory), the destination's size.
-    auto pixels = AdoptRef(*new img::PixelData(static_cast<size_t>(destinationRect.Size().UnclampedArea())));
+    auto bitmap = img::Bitmap::Create(destinationRect.Size(), AlphaPremultiplication::Premultiplied);
+    auto pixels = bitmap->MutablePixels();
     auto sourceBytesPerPixel = PixelBuffer::BytesPerPixel(sourcePixelBuffer.Format().Format);
     auto sourceBytesPerRow = static_cast<uint32>(sourcePixelBuffer.Size().Width()) * sourceBytesPerPixel;
-    ConstPixelBufferConversionView source {
+    img::ConstPixelBufferConversionView source {
       sourcePixelBuffer.Format(), sourceBytesPerRow,
       sourcePixelBuffer.Bytes().subspan(static_cast<size_t>(sourceRectClipped.Y()) * sourceBytesPerRow
                                         + static_cast<size_t>(sourceRectClipped.X()) * sourceBytesPerPixel)};
-    PixelBufferConversionView destination {
-      {AlphaPremultiplication::Premultiplied, PixelFormat::BGRA8, ColorSpace()},
+    img::PixelBufferConversionView destination {
+      {AlphaPremultiplication::Premultiplied, img::PixelFormat::BGRA8, ColorSpace()},
       static_cast<uint32>(destinationRect.Width()) * 4u,
-      {reinterpret_cast<uint8 *>(pixels->Pixels.data()), pixels->Pixels.size() * sizeof(uint32)}};
-    ConvertImagePixels(source, destination, destinationRect.Size());
+      {reinterpret_cast<uint8 *>(pixels.data()), pixels.size_bytes()}};
+    img::ConvertImagePixels(source, destination, destinationRect.Size());
 
-    auto image =
-      NativeImage::Create(AdoptRef(*new PlatformImage(destinationRect.Size(), krys::move(pixels), true)));
+    auto image = NativeImage::Create(krys::move(bitmap));
     if (!image)
     {
       return;
@@ -169,7 +170,7 @@ namespace krys::web
 
     auto sourcePixelFormat = GetPixelFormat();
     uint32 sourceBytesPerRow = BytesPerRow();
-    ConstPixelBufferConversionView source {
+    img::ConstPixelBufferConversionView source {
       {AlphaPremultiplication::Premultiplied, sourcePixelFormat, ColorSpace()},
       sourceBytesPerRow,
       sourceData.subspan(static_cast<size_t>(sourceRectClipped.Y()) * sourceBytesPerRow
@@ -185,10 +186,10 @@ namespace krys::web
       return;
     }
 
-    PixelBufferConversionView destination {destinationPixelBuffer.Format(), destinationBytesPerRow,
-                                           destinationPixelBuffer.Bytes().subspan(offset)};
+    img::PixelBufferConversionView destination {destinationPixelBuffer.Format(), destinationBytesPerRow,
+                                                destinationPixelBuffer.Bytes().subspan(offset)};
 
-    ConvertImagePixels(source, destination, destinationRect.Size());
+    img::ConvertImagePixels(source, destination, destinationRect.Size());
   }
 
   void ImageBufferBackend::PutPixelBuffer(const PixelBufferSourceView &sourcePixelBuffer,
@@ -221,7 +222,7 @@ namespace krys::web
     auto sourceBytesPerPixel = PixelBuffer::BytesPerPixel(sourcePixelBuffer.Format().Format);
     auto sourceBytesPerRow = static_cast<uint32>(sourcePixelBuffer.Size().Width()) * sourceBytesPerPixel;
 
-    ConstPixelBufferConversionView source {
+    img::ConstPixelBufferConversionView source {
       sourcePixelBuffer.Format(), sourceBytesPerRow,
       sourcePixelBuffer.Bytes().subspan(static_cast<size_t>(sourceRectClipped.Y()) * sourceBytesPerRow
                                         + static_cast<size_t>(sourceRectClipped.X()) * sourceBytesPerPixel)};
@@ -229,13 +230,13 @@ namespace krys::web
     auto destinationPixelFormat = GetPixelFormat();
     uint32 destinationBytesPerRow = BytesPerRow();
 
-    PixelBufferConversionView destination {
+    img::PixelBufferConversionView destination {
       {destinationAlphaFormat, destinationPixelFormat, ColorSpace()},
       destinationBytesPerRow,
       destinationData.subspan(static_cast<size_t>(destinationRect.Y()) * destinationBytesPerRow
                               + static_cast<size_t>(destinationRect.X())
                                   * PixelBuffer::BytesPerPixel(destinationPixelFormat))};
 
-    ConvertImagePixels(source, destination, destinationRect.Size());
+    img::ConvertImagePixels(source, destination, destinationRect.Size());
   }
 }

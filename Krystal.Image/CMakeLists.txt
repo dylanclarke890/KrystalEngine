@@ -40,6 +40,7 @@ target_sources(Krystal.Image
     BASE_DIRS
       include
     FILES
+      include/Krystal.Image/Bitmap.hpp
       include/Krystal.Image/Decoders/BMPImageDecoder.hpp
       include/Krystal.Image/Decoders/BMPImageReader.hpp
       include/Krystal.Image/Decoders/GIFImageDecoder.hpp
@@ -55,9 +56,12 @@ target_sources(Krystal.Image
       include/Krystal.Image/ImageEncoder.hpp
       include/Krystal.Image/ImageOrientation.hpp
       include/Krystal.Image/ImageTypes.hpp
-      include/Krystal.Image/PixelData.hpp
+      include/Krystal.Image/PixelBufferConversion.hpp
+      include/Krystal.Image/PixelBufferFormat.hpp
+      include/Krystal.Image/PixelFormat.hpp
 
   PRIVATE
+    src/Bitmap.cpp
     src/Decoders/BMPImageDecoder.cpp
     src/Decoders/BMPImageReader.cpp
     src/Decoders/GIFImageDecoder.cpp
@@ -70,4 +74,7 @@ target_sources(Krystal.Image
     src/ImageDecoder.cpp
     src/ImageDecoderFrame.cpp
     src/ImageEncoder.cpp
+    src/PixelBufferConversion.cpp
+    src/PixelBufferFormat.cpp
+    src/PixelFormat.cpp
 )

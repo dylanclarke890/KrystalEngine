@@ -28,144 +28,79 @@
 #pragma once
 
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Core/Types/Func.hpp"
+#include "Krystal.Image/ImageTypes.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
-#include "Krystal.Web/Graphics/Images/ImageSource.hpp"
 
 namespace krys::web
 {
+  class BitmapImageSource;
   class NativeImage;
 
-  /// @brief An image decoded from encoded data (PNG, JPEG, WebP, GIF, BMP or ICO), or made from a native
-  /// image.
+  /// @brief An image decoded from encoded data (PNG, JPEG, WebP, GIF, BMP or ICO).
   class BitmapImage final : public Image
   {
   private:
-    Ref<ImageSource> _source;
+    Ref<BitmapImageSource> _source;
 
   public:
     KRYS_NODISCARD static Ref<BitmapImage>
       Create(ImageObserver * = nullptr, img::AlphaOption = img::AlphaOption::Premultiplied,
              img::GammaAndColorProfileOption = img::GammaAndColorProfileOption::Applied) noexcept;
 
-    KRYS_NODISCARD static Ref<BitmapImage> Create(Ref<NativeImage> &&) noexcept;
-
-    KRYS_NODISCARD static RefPtr<BitmapImage> Create(RefPtr<NativeImage> &&) noexcept;
-
-    KRYS_NODISCARD static RefPtr<BitmapImage> Create(PlatformImagePtr &&) noexcept;
+    ~BitmapImage() noexcept override;
 
     // Animation
-    void StartAnimation() noexcept final
-    {
-      _source->StartAnimation();
-    }
+    void StartAnimation() noexcept final;
 
-    void StopAnimation() noexcept final
-    {
-      _source->StopAnimation();
-    }
+    void StopAnimation() noexcept final;
 
-    void ResetAnimation() noexcept final
-    {
-      _source->ResetAnimation();
-    }
+    void ResetAnimation() noexcept final;
 
-    KRYS_NODISCARD bool IsAnimated() const noexcept final
-    {
-      return _source->IsAnimated();
-    }
+    KRYS_NODISCARD bool IsAnimated() const noexcept final;
 
-    KRYS_NODISCARD bool HasEverAnimated() const noexcept
-    {
-      return _source->HasEverAnimated();
-    }
+    KRYS_NODISCARD bool HasEverAnimated() const noexcept;
 
     // Decoding
-    KRYS_NODISCARD bool IsLargeForDecoding() const noexcept
-    {
-      return _source->IsLargeForDecoding();
-    }
+    KRYS_NODISCARD bool IsLargeForDecoding() const noexcept;
 
-    void StopDecodingWorkQueue() noexcept
-    {
-      _source->StopDecodingWorkQueue();
-    }
+    void StopDecodingWorkQueue() noexcept;
 
-    void Decode(Func<void(img::DecodingStatus)> &&decodeCallback) noexcept
-    {
-      _source->Decode(krys::move(decodeCallback));
-    }
+    void Decode(Func<void(img::DecodingStatus)> &&decodeCallback) noexcept;
 
     // Current ImageFrame
-    KRYS_NODISCARD uint32 CurrentFrameIndex() const noexcept
-    {
-      return _source->CurrentFrameIndex();
-    }
+    KRYS_NODISCARD uint32 CurrentFrameIndex() const noexcept;
 
-    KRYS_NODISCARD bool CurrentFrameHasAlpha() const noexcept
-    {
-      return _source->CurrentImageFrame().HasAlpha();
-    }
+    KRYS_NODISCARD bool CurrentFrameHasAlpha() const noexcept;
 
-    KRYS_NODISCARD img::ImageOrientation CurrentFrameOrientation() const noexcept
-    {
-      return _source->CurrentImageFrame().Orientation();
-    }
+    KRYS_NODISCARD img::ImageOrientation CurrentFrameOrientation() const noexcept;
 
-    KRYS_NODISCARD DecodingOptions CurrentFrameDecodingOptions() const noexcept
-    {
-      return _source->CurrentImageFrame().GetDecodingOptions();
-    }
+    /// @brief How the current frame was decoded; `Auto` if it isn't.
+    KRYS_NODISCARD DecodingMode CurrentFrameDecodingMode() const noexcept;
 
     // Primary & current NativeImage
-    KRYS_NODISCARD RefPtr<NativeImage> PrimaryNativeImage() noexcept
-    {
-      return _source->PrimaryNativeImage();
-    }
+    KRYS_NODISCARD RefPtr<NativeImage> PrimaryNativeImage() noexcept;
 
-    KRYS_NODISCARD RefPtr<NativeImage> GetNativeImage() noexcept final
-    {
-      return PrimaryNativeImage();
-    }
+    KRYS_NODISCARD RefPtr<NativeImage> GetNativeImage() noexcept final;
 
-    KRYS_NODISCARD RefPtr<NativeImage> CurrentNativeImage() noexcept final
-    {
-      return _source->CurrentNativeImage();
-    }
+    KRYS_NODISCARD RefPtr<NativeImage> CurrentNativeImage() noexcept final;
 
     // Image Metadata
     KRYS_NODISCARD SizeF Size(
-      img::ImageOrientation orientation = img::ImageOrientation::Orientation::FromImage) const noexcept final
-    {
-      return SizeF(_source->Size(orientation));
-    }
+      img::ImageOrientation orientation = img::ImageOrientation::Orientation::FromImage) const noexcept final;
 
     KRYS_NODISCARD SizeF SourceSize(
-      img::ImageOrientation orientation = img::ImageOrientation::Orientation::FromImage) const noexcept final
-    {
-      return SizeF(_source->SourceSize(orientation));
-    }
+      img::ImageOrientation orientation = img::ImageOrientation::Orientation::FromImage) const noexcept final;
 
-    KRYS_NODISCARD img::ImageOrientation Orientation() const noexcept final
-    {
-      return _source->Orientation();
-    }
+    KRYS_NODISCARD img::ImageOrientation Orientation() const noexcept final;
 
-    KRYS_NODISCARD uint32 FrameCount() const noexcept final
-    {
-      return _source->FrameCount();
-    }
+    KRYS_NODISCARD uint32 FrameCount() const noexcept final;
 
     // ImageFrame
-    KRYS_NODISCARD seconds FrameDurationAtIndex(uint32 index) const noexcept
-    {
-      return _source->FrameDurationAtIndex(index);
-    }
+    KRYS_NODISCARD seconds FrameDurationAtIndex(uint32 index) const noexcept;
 
     // NativeImage
-    KRYS_NODISCARD RefPtr<NativeImage> NativeImageAtIndex(uint32 index) noexcept final
-    {
-      return _source->NativeImageAtIndex(index);
-    }
+    KRYS_NODISCARD RefPtr<NativeImage> NativeImageAtIndex(uint32 index) noexcept final;
 
     // Encoded and decoded data
     img::EncodedDataStatus DataChanged(bool allDataReceived) noexcept final;
@@ -173,25 +108,13 @@ namespace krys::web
     void DestroyDecodedData(bool destroyAll = true) noexcept final;
 
     // Image Metadata
-    KRYS_NODISCARD bool HasDensityCorrectedSize() const noexcept final
-    {
-      return _source->HasDensityCorrectedSize();
-    }
+    KRYS_NODISCARD bool HasDensityCorrectedSize() const noexcept final;
 
-    KRYS_NODISCARD utf8_string FilenameExtension() const noexcept final
-    {
-      return _source->FilenameExtension();
-    }
+    KRYS_NODISCARD utf8_string FilenameExtension() const noexcept final;
 
-    KRYS_NODISCARD utf8_string AccessibilityDescription() const noexcept final
-    {
-      return _source->AccessibilityDescription();
-    }
+    KRYS_NODISCARD utf8_string AccessibilityDescription() const noexcept final;
 
-    KRYS_NODISCARD Maybe<PointI> HotSpot() const noexcept final
-    {
-      return _source->HotSpot();
-    }
+    KRYS_NODISCARD Maybe<PointI> HotSpot() const noexcept final;
 
     // Image methods
     KRYS_NODISCARD bool IsBitmapImage() const noexcept final
@@ -199,21 +122,12 @@ namespace krys::web
       return true;
     }
 
-    KRYS_NODISCARD bool IsAnimating() const noexcept final
-    {
-      return _source->IsAnimating();
-    }
+    KRYS_NODISCARD bool IsAnimating() const noexcept final;
 
     // Current ImageFrame
-    KRYS_NODISCARD bool CurrentFrameKnownToBeOpaque() const noexcept final
-    {
-      return !CurrentFrameHasAlpha();
-    }
+    KRYS_NODISCARD bool CurrentFrameKnownToBeOpaque() const noexcept final;
 
-    KRYS_NODISCARD bool CurrentFrameIsComplete() const noexcept final
-    {
-      return _source->CurrentImageFrame().IsComplete();
-    }
+    KRYS_NODISCARD bool CurrentFrameIsComplete() const noexcept final;
 
     void DrawDensityCorrectedPattern(GraphicsContext &, const RectF &destinationRect, const RectF &tileRect,
                                      const AffineTransform &, const PointF &phase, const SizeF &spacing,
@@ -233,20 +147,12 @@ namespace krys::web
                                   const AffineTransform &, const PointF &phase, const SizeF &spacing,
                                   ImagePaintingOptions) noexcept;
 
-    explicit BitmapImage(Ref<NativeImage> &&) noexcept;
-
     // Current NativeImage
     KRYS_NODISCARD RefPtr<NativeImage>
-      CurrentPreTransformedNativeImage(img::ImageOrientation orientation) noexcept final
-    {
-      return _source->CurrentPreTransformedNativeImage(orientation);
-    }
+      CurrentPreTransformedNativeImage(img::ImageOrientation orientation) noexcept final;
 
     // Image Metadata
-    KRYS_NODISCARD Maybe<Colour> SinglePixelSolidColor() const noexcept final
-    {
-      return _source->SinglePixelSolidColor();
-    }
+    KRYS_NODISCARD Maybe<Colour> SinglePixelSolidColor() const noexcept final;
 
     ImageDrawResult Draw(GraphicsContext &, const RectF &destinationRect, const RectF &sourceRect,
                          ImagePaintingOptions = {}) noexcept final;

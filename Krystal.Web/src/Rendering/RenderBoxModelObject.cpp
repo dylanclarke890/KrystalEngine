@@ -1289,9 +1289,8 @@ namespace krys::web
       // (WebKit decodes such an image asynchronously only in a layer's first paint; any first paint does
       // here, so an image arriving while the page runs doesn't stall it; see DIFFERENCES.md.)
       auto observer = bitmapImage->GetImageObserver();
-      bool mayOverlapOtherClients =
-        observer && observer->NumberOfClients() > 1
-        && bitmapImage->CurrentFrameDecodingOptions().GetDecodingMode() == DecodingMode::Asynchronous;
+      bool mayOverlapOtherClients = observer && observer->NumberOfClients() > 1
+                                    && bitmapImage->CurrentFrameDecodingMode() == DecodingMode::Asynchronous;
       if (GetElement() && !GetElement()->HasEverPaintedImages() && !mayOverlapOtherClients)
       {
         return DecodingMode::Asynchronous;

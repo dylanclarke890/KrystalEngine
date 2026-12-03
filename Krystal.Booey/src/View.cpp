@@ -13,6 +13,7 @@
 #include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
+#include "Krystal.Image/Bitmap.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp"
@@ -1952,8 +1953,8 @@ namespace krys::boo
     auto cursor = _frame->GetEventHandler().CurrentMouseCursor();
     auto *image = cursor.GetImage();
     auto frame = image ? image->CurrentNativeImage() : nullptr;
-    auto *platformImage = frame ? frame->GetPlatformImage().get() : nullptr;
-    if (!platformImage || platformImage->Pixels().empty())
+    const auto *bitmap = frame ? frame->Bitmap() : nullptr;
+    if (!bitmap || bitmap->Size().IsEmpty())
     {
       return nullptr;
     }
@@ -1968,8 +1969,8 @@ namespace krys::boo
     }
 
     // The window takes straight alpha.
-    List<uint32> pixels(platformImage->Pixels().begin(), platformImage->Pixels().end());
-    if (platformImage->PremultipliedAlpha())
+    List<uint32> pixels(bitmap->Pixels().begin(), bitmap->Pixels().end());
+    if (bitmap->Alpha() == AlphaPremultiplication::Premultiplied)
     {
       for (auto &pixel : pixels)
       {
@@ -1986,7 +1987,7 @@ namespace krys::boo
         pixel = (alpha << 24) | unpremultiply(16) | unpremultiply(8) | unpremultiply(0);
       }
     }
-    auto size = platformImage->Size();
+    auto size = bitmap->Size();
     _cursorImage =
       CreateRef<pal::CursorImage>(static_cast<uint32>(size.Width()), static_cast<uint32>(size.Height()),
                                   krys::move(pixels), hotSpot.X(), hotSpot.Y());

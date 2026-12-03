@@ -27,14 +27,13 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Graphics/Layers/ContentsFormat.hpp"
 
 namespace krys
 {
   class TextStream;
 }
 
-namespace krys::web
+namespace krys::img
 {
   /// @brief How a pixel's channels are laid out in memory, 8 bits each.
   // FIXME: RGB10, RGB10A8 and RGBA16F, with wide gamut and HDR backings.
@@ -44,23 +43,6 @@ namespace krys::web
     BGRX8,
     BGRA8,
   };
-
-  enum class UseLosslessCompression : bool
-  {
-    No,
-    Yes,
-  };
-
-  KRYS_NODISCARD constexpr ContentsFormat ConvertToContentsFormat(PixelFormat format) noexcept
-  {
-    switch (format)
-    {
-      case PixelFormat::RGBA8:
-      case PixelFormat::BGRX8:
-      case PixelFormat::BGRA8: return ContentsFormat::RGBA8;
-    }
-    return ContentsFormat::RGBA8;
-  }
 
   KRYS_NODISCARD constexpr bool PixelFormatIsOpaque(PixelFormat format) noexcept
   {

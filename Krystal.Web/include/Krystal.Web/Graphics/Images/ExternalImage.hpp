@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright (C) 2024 Apple Inc. All rights reserved.
+ * Copyright (C) 2020 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,23 +23,23 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/Images/NativeImageSource.hpp"
-#include "Krystal.Core/Strings/TextStream.hpp"
+#pragma once
+
+#include "Krystal.Core/Macros.hpp"
+#include "Krystal.Core/Memory/RefCounted.hpp"
 
 namespace krys::web
 {
-  Ref<NativeImageSource> NativeImageSource::Create(Ref<NativeImage> &&nativeImage) noexcept
+  /// @brief An image the host holds outside Krystal.Web, such as a texture on its GPU: only the host's
+  /// renderer can draw it, and Krystal.Web can't read its pixels.
+  class ExternalImage : public RefCounted<ExternalImage>
   {
-    return AdoptRef(*new NativeImageSource(krys::move(nativeImage)));
-  }
+    KRYS_NON_COPY_MOVABLE(ExternalImage);
 
-  NativeImageSource::NativeImageSource(Ref<NativeImage> &&nativeImage) noexcept
-      : _frame(krys::move(nativeImage))
-  {
-  }
+  public:
+    virtual ~ExternalImage() noexcept = default;
 
-  void NativeImageSource::Dump(TextStream &ts) const noexcept
-  {
-    ts.DumpProperty(u8"size", Size());
-  }
+  protected:
+    ExternalImage() noexcept = default;
+  };
 }

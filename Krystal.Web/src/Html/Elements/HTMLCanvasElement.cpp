@@ -27,12 +27,11 @@
 
 #include "Krystal.Web/Html/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Image/ImageEncoder.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
-#include "Krystal.Web/Graphics/ImageBuffers/ImageBufferUtilities.hpp"
-#include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2D.hpp"
@@ -116,7 +115,7 @@ namespace krys::web
 
   KRYS_NODISCARD static DOMString ToEncodingMimeType(DOMStringView mimeType) noexcept
   {
-    if (!SupportsEncodingMimeType(mimeType))
+    if (!img::EncodedImageFormatForMimeType(mimeType))
     {
       return u8"image/png";
     }
@@ -516,14 +515,14 @@ namespace krys::web
     }
   }
 
-  Image *HTMLCanvasElement::CopiedImage() const noexcept
+  NativeImage *HTMLCanvasElement::CopiedImage() const noexcept
   {
     if (!_copiedImage)
     {
       auto buffer = const_cast<HTMLCanvasElement *>(this)->MakeRenderingResultsAvailable();
       if (buffer)
       {
-        _copiedImage = BitmapImage::Create(buffer->CopyNativeImage());
+        _copiedImage = buffer->CopyNativeImage();
       }
     }
     return _copiedImage.get();

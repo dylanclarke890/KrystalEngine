@@ -1521,22 +1521,16 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/GraphicsContextStateSaver.hpp
   include/Krystal.Web/Graphics/GraphicsContextSwitcher.hpp
   include/Krystal.Web/Graphics/GraphicsTypes.hpp
-  include/Krystal.Web/Graphics/ImageBuffers/ByteArrayPixelBuffer.hpp
   include/Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp
   include/Krystal.Web/Graphics/ImageBuffers/ImageBufferBackend.hpp
   include/Krystal.Web/Graphics/ImageBuffers/ImageBufferContextSwitcher.hpp
   include/Krystal.Web/Graphics/ImageBuffers/ImageBufferDisplayListBackend.hpp
-  include/Krystal.Web/Graphics/ImageBuffers/ImageBufferUtilities.hpp
   include/Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp
-  include/Krystal.Web/Graphics/ImageBuffers/PixelBufferConversion.hpp
-  include/Krystal.Web/Graphics/ImageBuffers/PixelBufferFormat.hpp
-  include/Krystal.Web/Graphics/ImageBuffers/PixelFormat.hpp
   include/Krystal.Web/Graphics/Images/BitmapImage.hpp
-  include/Krystal.Web/Graphics/Images/BitmapImageDescriptor.hpp
   include/Krystal.Web/Graphics/Images/BitmapImageSource.hpp
   include/Krystal.Web/Graphics/Images/BrokenImageIcon.hpp
   include/Krystal.Web/Graphics/Images/CrossfadeGeneratedImage.hpp
-  include/Krystal.Web/Graphics/Images/DecodingOptions.hpp
+  include/Krystal.Web/Graphics/Images/ExternalImage.hpp
   include/Krystal.Web/Graphics/Images/FilterGeneratedImage.hpp
   include/Krystal.Web/Graphics/Images/GeneratedImage.hpp
   include/Krystal.Web/Graphics/Images/GradientImage.hpp
@@ -1546,11 +1540,8 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Images/ImageFrameWorkQueue.hpp
   include/Krystal.Web/Graphics/Images/ImageObserver.hpp
   include/Krystal.Web/Graphics/Images/ImagePaintingOptions.hpp
-  include/Krystal.Web/Graphics/Images/ImageSource.hpp
   include/Krystal.Web/Graphics/Images/ImageTypes.hpp
   include/Krystal.Web/Graphics/Images/NativeImage.hpp
-  include/Krystal.Web/Graphics/Images/NativeImageSource.hpp
-  include/Krystal.Web/Graphics/Images/PlatformImage.hpp
   include/Krystal.Web/Graphics/Images/SourceImage.hpp
   include/Krystal.Web/Graphics/Layers/ContentsFormat.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayer.hpp
@@ -1581,6 +1572,7 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp
   include/Krystal.Web/Graphics/RenderingMode.hpp
   include/Krystal.Web/Graphics/RenderingResourceIdentifier.hpp
+  include/Krystal.Web/Graphics/RenderingResourceObserver.hpp
   include/Krystal.Web/Graphics/SourceBrush.hpp
   include/Krystal.Web/Graphics/SourceBrushLogicalGradient.hpp
   include/Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp
@@ -1691,18 +1683,12 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/GraphicsContextState.cpp
   src/Graphics/GraphicsContextSwitcher.cpp
   src/Graphics/GraphicsTypes.cpp
-  src/Graphics/ImageBuffers/ByteArrayPixelBuffer.cpp
   src/Graphics/ImageBuffers/ImageBuffer.cpp
   src/Graphics/ImageBuffers/ImageBufferBackend.cpp
   src/Graphics/ImageBuffers/ImageBufferContextSwitcher.cpp
   src/Graphics/ImageBuffers/ImageBufferDisplayListBackend.cpp
-  src/Graphics/ImageBuffers/ImageBufferUtilities.cpp
   src/Graphics/ImageBuffers/PixelBuffer.cpp
-  src/Graphics/ImageBuffers/PixelBufferConversion.cpp
-  src/Graphics/ImageBuffers/PixelBufferFormat.cpp
-  src/Graphics/ImageBuffers/PixelFormat.cpp
   src/Graphics/Images/BitmapImage.cpp
-  src/Graphics/Images/BitmapImageDescriptor.cpp
   src/Graphics/Images/BitmapImageSource.cpp
   src/Graphics/Images/BrokenImageIcon.cpp
   src/Graphics/Images/CrossfadeGeneratedImage.cpp
@@ -1713,9 +1699,7 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Images/ImageFrame.cpp
   src/Graphics/Images/ImageFrameAnimator.cpp
   src/Graphics/Images/ImageFrameWorkQueue.cpp
-  src/Graphics/Images/ImageSource.cpp
   src/Graphics/Images/NativeImage.cpp
-  src/Graphics/Images/NativeImageSource.cpp
   src/Graphics/Images/SourceImage.cpp
   src/Graphics/Layers/ContentsFormat.cpp
   src/Graphics/Layers/GraphicsLayer.cpp

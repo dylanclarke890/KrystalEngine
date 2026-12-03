@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Gfx/Handles.hpp"
-#include "Krystal.Web/Graphics/Images/PlatformImage.hpp"
+#include "Krystal.Web/Graphics/Images/ExternalImage.hpp"
 
 namespace krys::boo
 {

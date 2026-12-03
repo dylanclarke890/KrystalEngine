@@ -2,9 +2,7 @@
 #include "Krystal.Booey/Compositing/EngineTextureLayer.hpp"
 #include "Krystal.Booey/GraphicsContextRender2D.hpp"
 #include "Krystal.Booey/ImageBufferRender2DBackend.hpp"
-#include "Krystal.Booey/TextureImage.hpp"
-#include "Krystal.Colour/ColourTypes.hpp"
-#include "Krystal.Colour/ColourUtilities.hpp"
+#include "Krystal.Booey/NativeImageTextures.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferDisplayListBackend.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
@@ -12,7 +10,7 @@
 namespace krys::boo
 {
   ImageBufferTextures::ImageBufferTextures(gfx::Device &device, text::FontFaceCache &fonts) noexcept
-      : _device(device), _fonts(fonts)
+      : _device(device), _fonts(fonts), _images(NativeImageTextures::ForDevice(device))
   {
   }
 
@@ -23,10 +21,6 @@ namespace krys::boo
     for (const auto &pooled : _pool)
     {
       _device.Destroy(pooled.Texture);
-    }
-    for (const auto &[identifier, uploaded] : _uploaded)
-    {
-      _device.Destroy(uploaded.Texture);
     }
   }
 
@@ -134,54 +128,7 @@ namespace krys::boo
 
   gfx::TextureHandle ImageBufferTextures::Upload(web::NativeImage &image) noexcept
   {
-    // An engine texture or a snapshot is drawn as it is.
-    if (const auto &platformImage = image.GetPlatformImage(); platformImage && platformImage->External())
-    {
-      // Krystal.Booey makes every external image.
-      return static_cast<TextureImage &>(*platformImage->External()).Handle();
-    }
-
-    const auto identifier = image.GetRenderingResourceIdentifier().ToUInt64();
-    if (const auto found = _uploaded.find(identifier); found != _uploaded.end())
-    {
-      return found->second.Texture;
-    }
-
-    const auto &platformImage = image.GetPlatformImage();
-    if (!platformImage || platformImage->Size().IsEmpty())
-    {
-      return {};
-    }
-    const auto width = static_cast<uint32>(platformImage->Size().Width());
-    const auto height = static_cast<uint32>(platformImage->Size().Height());
-    auto texture = _device.CreateTexture({.Format = gfx::TextureFormat::BGRA8Unorm,
-                                          .Width = width,
-                                          .Height = height,
-                                          .Usage = gfx::TextureUsage::Sampled,
-                                          .DebugName = u8"UI.NativeImage"});
-    if (!texture)
-    {
-      return {};
-    }
-
-    // ARGB in a 32-bit value is BGRA in memory. The renderer blends premultiplied colours.
-    auto pixels = platformImage->Pixels();
-    List<uint32> premultiplied;
-    if (!platformImage->PremultipliedAlpha())
-    {
-      premultiplied.reserve(pixels.size());
-      for (const auto pixel : pixels)
-      {
-        premultiplied.push_back(
-          packed_colour::ARGB {PremultipliedFlooring(AsSRGBA(packed_colour::ARGB {pixel}))}.Value);
-      }
-      pixels = premultiplied;
-    }
-    _device.WriteTexture(*texture, gfx::TextureRegion::Whole2D(width, height),
-                         {reinterpret_cast<const byte *>(pixels.data()), pixels.size_bytes()});
-
-    _uploaded[identifier] = {.Image = CreateWeakPtr(&image), .Texture = *texture};
-    return *texture;
+    return _images->Texture(image);
   }
 
   gfx::FilterRenderer2D *ImageBufferTextures::Filters() noexcept
@@ -205,19 +152,7 @@ namespace krys::boo
       pooled.InUse = false;
     }
     _rendered.clear();
-
-    for (auto it = _uploaded.begin(); it != _uploaded.end();)
-    {
-      if (!it->second.Image)
-      {
-        _device.Destroy(it->second.Texture);
-        it = _uploaded.erase(it);
-      }
-      else
-      {
-        ++it;
-      }
-    }
+    _images->DestroyRetiredTextures();
   }
 
   gfx::TextureHandle ImageBufferTextures::Acquire(uint32 width, uint32 height) noexcept

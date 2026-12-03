@@ -4,7 +4,6 @@
 #include "Krystal.Booey/EngineTexture.hpp"
 #include "Krystal.Booey/TextureImage.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
-#include "Krystal.Web/Graphics/Images/PlatformImage.hpp"
 
 namespace krys::boo
 {
@@ -45,7 +44,7 @@ namespace krys::boo
     }
   };
 
-  /// @brief An engine texture as an image's platform image, drawn by the renderer without a copy.
+  /// @brief An engine texture as an image the host holds, drawn by the renderer without a copy.
   class EngineTextureImage final : public TextureImage
   {
   private:

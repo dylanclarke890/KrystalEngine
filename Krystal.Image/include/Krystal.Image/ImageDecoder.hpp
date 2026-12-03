@@ -37,11 +37,11 @@
 #include "Krystal.Core/Time/Duration.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
+#include "Krystal.Image/Bitmap.hpp"
 #include "Krystal.Image/EXIFMetadata.hpp"
 #include "Krystal.Image/ImageDecoderFrame.hpp"
 #include "Krystal.Image/ImageOrientation.hpp"
 #include "Krystal.Image/ImageTypes.hpp"
-#include "Krystal.Image/PixelData.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
@@ -84,11 +84,6 @@ namespace krys::img
     KRYS_NODISCARD bool PremultiplyAlpha() const noexcept
     {
       return _premultiplyAlpha;
-    }
-
-    KRYS_NODISCARD size_t BytesDecodedToDetermineProperties() const noexcept
-    {
-      return 0;
     }
 
     KRYS_NODISCARD bool IsAllDataReceived() const noexcept
@@ -159,7 +154,11 @@ namespace krys::img
         return SetFailed();
       }
       _size = size;
-      _encodedDataStatus = EncodedDataStatus::SizeAvailable;
+      // Parsing again (to count frames, say) mustn't take a complete image back to just its size.
+      if (_encodedDataStatus < EncodedDataStatus::SizeAvailable)
+      {
+        _encodedDataStatus = EncodedDataStatus::SizeAvailable;
+      }
       return true;
     }
 
@@ -202,7 +201,7 @@ namespace krys::img
 
     /// @brief The frame at @p index, decoded as far as its data allows, sharing its pixels with the decoder;
     /// none if it can't be decoded.
-    KRYS_NODISCARD Maybe<DecodedImage> CreateFrameImageAtIndex(size_t index) noexcept;
+    KRYS_NODISCARD RefPtr<Bitmap> CreateFrameImageAtIndex(size_t index) noexcept;
 
     void SetIgnoreGammaAndColorProfile(bool flag) noexcept
     {

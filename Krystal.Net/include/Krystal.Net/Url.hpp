@@ -28,6 +28,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Func.hpp"
@@ -386,6 +387,9 @@ namespace krys::net
 
   /// @param dataURL Must start with `data:`.
   KRYS_NODISCARD utf8_string MimeTypeFromDataUrl(utf8_stringview dataUrl) noexcept;
+
+  /// @brief @p data as a `data:` URL of type @p mimeType, in base 64; `data:,` if it's empty.
+  KRYS_NODISCARD utf8_string DataUrl(Span<const uint8> data, utf8_stringview mimeType) noexcept;
 
   // FIXME: This needs a new, more specific name. The general thing named here can't be implemented correctly,
   // since different parts of a URL need different escaping.
