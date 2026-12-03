@@ -37,7 +37,7 @@
 #include "Krystal.Web/Animation/Keyframes/KeyframeInterpolation.hpp"
 #include "Krystal.Web/Animation/Timelines/TimelineRangeOffset.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Graphics/Animation/IterationCompositeOperation.hpp"
+#include "Krystal.Web/Graphics/Blending/IterationCompositeOperation.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
 #include "Krystal.Web/Style/Interpolation/InterpolationClient.hpp"
 #include "Krystal.Web/Style/PseudoElementIdentifier.hpp"

@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FEGaussianBlur.hpp"
 #include "Krystal.Web/Rendering/Style/DropShadowFilterOperationWithStyleColor.hpp"
 

@@ -1,7 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TabSize.hpp"
 #include "Krystal.Web/Style/Values/Align/AlignContent.hpp"
 #include "Krystal.Web/Style/Values/Align/AlignItems.hpp"

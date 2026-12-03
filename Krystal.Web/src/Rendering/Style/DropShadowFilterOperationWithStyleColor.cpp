@@ -26,7 +26,7 @@
 #include "Krystal.Web/Rendering/Style/DropShadowFilterOperationWithStyleColor.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style
 {

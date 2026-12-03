@@ -22,7 +22,7 @@
 
 #include "Krystal.Web/Style/Values/Transforms/Functions/MatrixTransformFunction.hpp"
 
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/MatrixTransformOperation.hpp"
 
 #include <algorithm>

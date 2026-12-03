@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+﻿#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Colour/ColourInterpolation.hpp"
 #include "Krystal.Core/Assert.hpp"
 

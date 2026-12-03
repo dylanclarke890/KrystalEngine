@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/IdentityTransformOperation.hpp"
 #include "Krystal.Web/Graphics/Transforms/Matrix3DTransformOperation.hpp"
 #include "Krystal.Web/Graphics/Transforms/MatrixTransformOperation.hpp"

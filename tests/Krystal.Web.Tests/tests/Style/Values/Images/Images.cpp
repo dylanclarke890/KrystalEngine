@@ -3,7 +3,7 @@
 #include "Krystal.Image/ImageOrientation.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"

@@ -28,7 +28,7 @@
 #pragma once
 
 #include "Krystal.Maths/CompositeOperation.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 
 namespace krys::web::style

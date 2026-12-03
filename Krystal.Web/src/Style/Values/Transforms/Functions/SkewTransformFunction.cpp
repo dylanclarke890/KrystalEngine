@@ -22,7 +22,7 @@
 
 #include "Krystal.Web/Style/Values/Transforms/Functions/SkewTransformFunction.hpp"
 
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/SkewTransformOperation.hpp"
 
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"

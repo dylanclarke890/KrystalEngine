@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Style/Values/Transforms/Functions/PerspectiveTransformFunction.hpp"
 
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/PerspectiveTransformOperation.hpp"
 
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"

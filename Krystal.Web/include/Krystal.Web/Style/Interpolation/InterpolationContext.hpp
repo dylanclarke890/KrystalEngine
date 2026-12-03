@@ -32,7 +32,7 @@
 
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style::interpolation
 {

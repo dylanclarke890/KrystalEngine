@@ -22,7 +22,7 @@
 #include "Krystal.Web/Graphics/Transforms/RotateTransformOperation.hpp"
 
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include <algorithm>
 
 namespace krys::web

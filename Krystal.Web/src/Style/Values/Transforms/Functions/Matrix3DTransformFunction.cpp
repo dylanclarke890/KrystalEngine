@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Style/Values/Transforms/Functions/Matrix3DTransformFunction.hpp"
 
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/Matrix3DTransformOperation.hpp"
 
 #include <algorithm>

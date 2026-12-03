@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+﻿#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 
@@ -6,7 +6,7 @@ namespace krys::web::tests
 {
   using Catch::Approx;
 
-  TEST_CASE("AnimationUtilities: BlendingContext", "[Graphics][Animation]")
+  TEST_CASE("BlendingContext: BlendingContext", "[Graphics][Blending]")
   {
     BlendingContext context;
     CHECK(context.Progress == 0);
@@ -31,7 +31,7 @@ namespace krys::web::tests
     CHECK(continuous.CompositeOperation == CompositeOperation::Add);
   }
 
-  TEST_CASE("AnimationUtilities: scalar blends", "[Graphics][Animation]")
+  TEST_CASE("BlendingContext: scalar blends", "[Graphics][Blending]")
   {
     BlendingContext half {0.5};
     CHECK(Blend(10.0, 20.0, half) == 15.0);
@@ -54,7 +54,7 @@ namespace krys::web::tests
     CHECK(Blend(uint32 {10}, uint32 {20}, iteration) == 55u);
   }
 
-  TEST_CASE("AnimationUtilities: blending colours", "[Graphics][Animation]")
+  TEST_CASE("BlendingContext: blending colours", "[Graphics][Blending]")
   {
     // Legacy colors blend in sRGB and come back as bytes.
     CHECK(Blend(Colour::red, Colour::blue, BlendingContext {0.5})
@@ -83,7 +83,7 @@ namespace krys::web::tests
     CHECK_FALSE(Blend(Colour::red, Colour {}, BlendingContext {1}).IsValid());
   }
 
-  TEST_CASE("AnimationUtilities: blending colours without premultiplying", "[Graphics][Animation]")
+  TEST_CASE("BlendingContext: blending colours without premultiplying", "[Graphics][Blending]")
   {
     CHECK(BlendWithoutPremultiply(Colour::red, Colour::blue, BlendingContext {0.5})
           == Colour {SRGBA<uint8> {128, 0, 128, 255}});

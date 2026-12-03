@@ -30,7 +30,7 @@
 
 #include "Krystal.Maths/CompositeOperation.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
-#include "Krystal.Web/Graphics/Animation/IterationCompositeOperation.hpp"
+#include "Krystal.Web/Graphics/Blending/IterationCompositeOperation.hpp"
 
 namespace krys::web
 {

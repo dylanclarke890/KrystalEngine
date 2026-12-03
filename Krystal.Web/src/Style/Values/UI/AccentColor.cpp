@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Style/Values/UI/AccentColor.hpp"
 
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style
 {

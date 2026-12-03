@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Style/Values/Break/Orphans.hpp"
 
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
 
 namespace krys::web::style

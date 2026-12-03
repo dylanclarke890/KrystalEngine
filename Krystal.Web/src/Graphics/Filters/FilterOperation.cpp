@@ -28,7 +28,7 @@
 #include "Krystal.Colour/ColourConversion.hpp"
 #include "Krystal.Colour/ColourMatrix.hpp"
 #include "Krystal.Colour/ColourTypes.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FEDropShadow.hpp"
 #include "Krystal.Web/Graphics/Filters/FEGaussianBlur.hpp"
 

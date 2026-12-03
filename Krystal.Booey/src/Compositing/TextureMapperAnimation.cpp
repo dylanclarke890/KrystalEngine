@@ -19,7 +19,7 @@
 
 #include "Krystal.Booey/Compositing/TextureMapperAnimation.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimationValue.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"

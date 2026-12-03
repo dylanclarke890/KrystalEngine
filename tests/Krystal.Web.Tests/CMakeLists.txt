@@ -492,7 +492,7 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_HEADERS
 )
 
 set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
-  tests/Graphics/Animation/AnimationUtilities.cpp
+  tests/Graphics/Blending/BlendingContext.cpp
   tests/Graphics/Context/GraphicsContext.cpp
   tests/Graphics/DisplayLists/DisplayListRecorder.cpp
   tests/Graphics/Filters/FilterEffect.cpp

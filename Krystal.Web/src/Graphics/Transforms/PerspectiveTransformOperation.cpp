@@ -26,7 +26,7 @@
 #include "Krystal.Web/Graphics/Transforms/PerspectiveTransformOperation.hpp"
 
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include <cmath>
 
 namespace krys::web

@@ -32,7 +32,7 @@
 #include "Krystal.Maths/TimingFunction.hpp"
 #include "Krystal.Web/Animation/Timing/WebAnimationTime.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
-#include "Krystal.Web/Graphics/Animation/IterationCompositeOperation.hpp"
+#include "Krystal.Web/Graphics/Blending/IterationCompositeOperation.hpp"
 #include <cmath>
 
 namespace krys::web

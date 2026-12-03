@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::tests
 {

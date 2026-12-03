@@ -30,7 +30,7 @@
 #include "Krystal.Maths/CompositeOperation.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
-#include "Krystal.Web/Graphics/Animation/IterationCompositeOperation.hpp"
+#include "Krystal.Web/Graphics/Blending/IterationCompositeOperation.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include <cmath>
