@@ -810,10 +810,6 @@ namespace krys::web
 
     void StrokeEllipseAsPath(const RectF &) noexcept;
 
-    virtual void DrawGlyphsImmediate(const Font &, Span<const GlyphBufferGlyph>,
-                                     Span<const GlyphBufferAdvance>, const PointF &,
-                                     FontSmoothingMode) noexcept;
-
     KRYS_NODISCARD RectF ComputeLineBoundsAndAntialiasingModeForText(const RectF &, bool printing,
                                                                      Colour &) const noexcept;
 

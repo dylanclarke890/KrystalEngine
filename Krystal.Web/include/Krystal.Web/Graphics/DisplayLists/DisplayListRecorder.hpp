@@ -33,8 +33,6 @@ namespace krys::web
 {
   /// @brief A graphics context that records what's drawn into display list items, tracking the transform
   /// and clip bounds as it goes.
-  /// FIXME: Decomposing glyphs into their layers as they're recorded (`DrawGlyphsMode`) is for Core Text and
-  /// Skia text blobs; recorded glyphs are drawn as they are.
   class DisplayListRecorder : public GraphicsContext
   {
     KRYS_NON_COPYABLE(DisplayListRecorder);
@@ -163,9 +161,6 @@ namespace krys::web
     void DrawGlyphs(const Font &, Span<const GlyphBufferGlyph>, Span<const GlyphBufferAdvance>,
                     const PointF &localAnchor, FontSmoothingMode) noexcept final;
 
-    void DrawGlyphsImmediate(const Font &, Span<const GlyphBufferGlyph>, Span<const GlyphBufferAdvance>,
-                             const PointF &localAnchor, FontSmoothingMode) noexcept final;
-
     void DrawDisplayList(const DisplayList &) noexcept final;
 
     void DrawControlPart(ControlPart &, const RoundedRect &borderRect, float deviceScaleFactor,
@@ -202,10 +197,6 @@ namespace krys::web
     void EndPage() noexcept final;
 
     void SetUrlForRect(const net::Url &, const RectF &) noexcept final;
-
-    /// @brief Records a call to @p function, made with the context each time the item is replayed (from any
-    /// thread), which must draw the same each time.
-    void DrawPlaceholder(Func<void(GraphicsContext &)> &&function) noexcept;
 
   protected:
     KRYS_NODISCARD const SmallList<ContextState, 4> &StateStack() const noexcept

@@ -859,21 +859,6 @@ namespace krys::web::display_list
     void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
   };
 
-  class DrawPlaceholder
-  {
-  private:
-    Func<void(GraphicsContext &)> _function;
-
-  public:
-    constexpr static std::string_view Name = "draw-placeholder";
-
-    explicit DrawPlaceholder(Func<void(GraphicsContext &)> &&) noexcept;
-
-    void Apply(GraphicsContext &) const noexcept;
-
-    void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
-  };
-
   class BeginTransparencyLayer
   {
   private:

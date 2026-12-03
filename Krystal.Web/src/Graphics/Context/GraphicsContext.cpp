@@ -198,15 +198,6 @@ namespace krys::web
     font.DrawEmphasisMarks(*this, run, mark, point, from, to);
   }
 
-  void GraphicsContext::DrawGlyphsImmediate(const Font &font, Span<const GlyphBufferGlyph> glyphs,
-                                            Span<const GlyphBufferAdvance> advances, const PointF &point,
-                                            FontSmoothingMode fontSmoothingMode) noexcept
-  {
-    // Called by implementations that transform drawGlyphs into drawGlyphsImmediate, drawImageBuffer, etc
-    // calls.
-    DrawGlyphs(font, glyphs, advances, point, fontSmoothingMode);
-  }
-
   ImageDrawResult GraphicsContext::DrawImage(Image &image, const PointF &destination,
                                              ImagePaintingOptions imagePaintingOptions) noexcept
   {

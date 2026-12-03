@@ -312,14 +312,6 @@ namespace krys::web
                                        Span<const GlyphBufferAdvance> advances, const PointF &localAnchor,
                                        FontSmoothingMode smoothingMode) noexcept
   {
-    DrawGlyphsImmediate(font, glyphs, advances, localAnchor, smoothingMode);
-  }
-
-  void DisplayListRecorder::DrawGlyphsImmediate(const Font &font, Span<const GlyphBufferGlyph> glyphs,
-                                                Span<const GlyphBufferAdvance> advances,
-                                                const PointF &localAnchor,
-                                                FontSmoothingMode smoothingMode) noexcept
-  {
     AppendDrawingItem(dl::DrawGlyphs(ShareRef(font), List<GlyphBufferGlyph>(glyphs.begin(), glyphs.end()),
                                      List<GlyphBufferAdvance>(advances.begin(), advances.end()), localAnchor,
                                      smoothingMode));
@@ -499,11 +491,6 @@ namespace krys::web
   void DisplayListRecorder::SetUrlForRect(const net::Url &link, const RectF &destRect) noexcept
   {
     AppendDrawingItem(dl::SetUrlForRect(link, destRect));
-  }
-
-  void DisplayListRecorder::DrawPlaceholder(Func<void(GraphicsContext &)> &&function) noexcept
-  {
-    _items.emplace_back(dl::DrawPlaceholder(krys::move(function)));
   }
 
   void DisplayListRecorder::AppendStateChangeItemIfNecessary() noexcept

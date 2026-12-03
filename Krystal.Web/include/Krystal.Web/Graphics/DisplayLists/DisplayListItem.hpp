@@ -71,7 +71,6 @@ namespace krys::web::display_list
   class DrawPath;
   class DrawPatternImageBuffer;
   class DrawPatternNativeImage;
-  class DrawPlaceholder;
   class DrawRect;
   class EndPage;
   class EndTransparencyLayer;
@@ -105,9 +104,9 @@ namespace krys::web::display_list
             ClearRect, Clip, ClipRoundedRect, ClipOut, ClipOutRoundedRect, ClipOutToPath, ClipPath,
             ClipToImageBuffer, ConcatenateCTM, DrawControlPart, DrawDotsForDocumentMarker, DrawEllipse,
             DrawFilteredImageBuffer, DrawFocusRingPath, DrawFocusRingRects, DrawGlyphs, DrawDisplayList,
-            DrawImageBuffer, DrawNativeImage, DrawPatternNativeImage, DrawPatternImageBuffer, DrawPlaceholder,
-            DrawLine, DrawLinesForText, DrawPath, DrawRect, EndTransparencyLayer, FillCompositedRect,
-            FillEllipse, FillPath, FillRect, FillRectWithColor, FillRectWithGradient,
+            DrawImageBuffer, DrawNativeImage, DrawPatternNativeImage, DrawPatternImageBuffer, DrawLine,
+            DrawLinesForText, DrawPath, DrawRect, EndTransparencyLayer, FillCompositedRect, FillEllipse,
+            FillPath, FillRect, FillRectWithColor, FillRectWithGradient,
             FillRectWithGradientAndSpaceTransform, FillRectWithRoundedHole, FillRoundedRect, ResetClip,
             Restore, Rotate, Save, Scale, SetCTM, SetInlineFillColor, SetInlineStroke, SetState,
             StrokeEllipse, StrokePath, StrokeRect, Translate, BeginPage, EndPage, SetUrlForRect>;

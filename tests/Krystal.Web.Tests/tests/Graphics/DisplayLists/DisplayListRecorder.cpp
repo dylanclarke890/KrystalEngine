@@ -339,17 +339,4 @@ namespace krys::web::tests
       CHECK(recorder.TakeDisplayList()->AsText({}) == displayList->AsText({}));
     }
   }
-
-  TEST_CASE("DisplayListRecorder: keeps placeholders for drawing at playback", "[Graphics][DisplayList]")
-  {
-    DisplayListRecorder source({100, 100});
-    source.DrawPlaceholder([](GraphicsContext &context) { context.FillRect({0, 0, 1, 1}, Colour::red); });
-    auto displayList = source.TakeDisplayList();
-
-    // Each playback draws what the placeholder draws.
-    DisplayListRecorder recorder({100, 100});
-    recorder.AppendDisplayList(*displayList);
-    recorder.AppendDisplayList(*displayList);
-    CHECK(ItemNames(recorder) == List<std::string_view> {"fill-rect-with-color", "fill-rect-with-color"});
-  }
 }

@@ -787,20 +787,6 @@ namespace krys::web::display_list
     ts.DumpProperty(u8"display-list", *_displayList);
   }
 
-  DrawPlaceholder::DrawPlaceholder(Func<void(GraphicsContext &)> &&function) noexcept
-      : _function(krys::move(function))
-  {
-  }
-
-  void DrawPlaceholder::Apply(GraphicsContext &context) const noexcept
-  {
-    _function(context);
-  }
-
-  void DrawPlaceholder::Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept
-  {
-  }
-
   DrawLinesForText::DrawLinesForText(const PointF &point, Span<const SegmentF> lineSegments, float thickness,
                                      bool printing, bool doubleLines, web::LineStyle style) noexcept
       : _point(point), _lineSegments(lineSegments.begin(), lineSegments.end()), _thickness(thickness),
