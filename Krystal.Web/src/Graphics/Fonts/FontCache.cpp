@@ -174,11 +174,6 @@ namespace krys::web
     return nullptr;
   }
 
-  size_t FontCache::FontCount() const noexcept
-  {
-    return _data.size();
-  }
-
   size_t FontCache::InactiveFontCount() const noexcept
   {
     size_t count = 0;
@@ -190,12 +185,6 @@ namespace krys::web
       }
     }
     return count;
-  }
-
-  void FontCache::ReleaseNoncriticalMemory() noexcept
-  {
-    PurgeInactiveFontData();
-    _fontCascadeCache.ClearWidthCaches();
   }
 
   void FontCache::PurgeInactiveFontDataIfNeeded() noexcept
@@ -454,10 +443,5 @@ namespace krys::web
       result.push_back(CapabilitiesOfFace(*face));
     }
     return result;
-  }
-
-  List<utf8_string> FontCache::SystemFontFamilies() noexcept
-  {
-    return FontDatabase::Singleton().Families();
   }
 }

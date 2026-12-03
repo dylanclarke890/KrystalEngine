@@ -72,12 +72,6 @@ namespace krys::web
     _locale = Script() == text::Script::Han ? SpecializedChineseLocale() : _specifiedLocale;
   }
 
-  StringAtom FontDescription::PlatformResolveGenericFamily(text::Script, const StringAtom &,
-                                                           const StringAtom &) noexcept
-  {
-    return null;
-  }
-
   float FontDescription::AdjustedSizeForFontFace(float fontFaceSizeAdjust) const noexcept
   {
     // It is not worth modifying the used size with @font-face size-adjust if we are to re-adjust it later

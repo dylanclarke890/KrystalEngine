@@ -141,9 +141,6 @@ namespace krys::web
                                                                   PreferColoredFont preferColoredFont,
                                                                   utf8_stringview characterCluster) noexcept;
 
-    /// @brief The names of every registered family.
-    KRYS_NODISCARD static List<utf8_string> SystemFontFamilies() noexcept;
-
     /// @brief The capabilities of each registered face of @p familyName; empty if there's no such family.
     KRYS_NODISCARD static List<FontSelectionCapabilities>
       GetFontSelectionCapabilitiesInFamily(const StringAtom &familyName,
@@ -161,17 +158,12 @@ namespace krys::web
     /// @brief Forgets every font found, and tells the font selectors (after fonts were registered).
     static void InvalidateAllFontCaches() noexcept;
 
-    KRYS_NODISCARD size_t FontCount() const noexcept;
-
     KRYS_NODISCARD size_t InactiveFontCount() const noexcept;
 
     void PurgeInactiveFontData(uint32 count = UINT32_MAX) noexcept;
 
     /// @brief Purges inactive fonts once there are more than a limit, down to a target.
     void PurgeInactiveFontDataIfNeeded() noexcept;
-
-    /// @brief Purges the inactive fonts and clears the width caches.
-    void ReleaseNoncriticalMemory() noexcept;
 
     void UpdateFontCascade(const FontCascade &fontCascade) noexcept;
 

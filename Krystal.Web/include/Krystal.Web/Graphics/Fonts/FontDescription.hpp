@@ -91,8 +91,6 @@ namespace krys::web
     uint32 _variantEmoji : 2 {ToUnderlying(FontVariantEmoji::Normal)};
     uint32 _opticalSizing : 1 {ToUnderlying(FontOpticalSizing::Auto)};
     uint32 _fontStyleAxis : 1 {ToUnderlying(web::FontStyleAxis::slnt)};
-    // If this description is allowed to match a user-installed font.
-    uint32 _shouldAllowUserInstalledFonts : 1 {ToUnderlying(AllowUserInstalledFonts::No)};
     // If letter-spacing is nonzero, we need to disable ligatures, which affects font preparation.
     uint32 _shouldDisableLigaturesForSpacing : 1 {false};
     uint32 _evaluationTimeZoomEnabled : 1 {false};
@@ -338,11 +336,6 @@ namespace krys::web
       return static_cast<web::FontStyleAxis>(_fontStyleAxis);
     }
 
-    KRYS_NODISCARD AllowUserInstalledFonts ShouldAllowUserInstalledFonts() const noexcept
-    {
-      return static_cast<AllowUserInstalledFonts>(_shouldAllowUserInstalledFonts);
-    }
-
     KRYS_NODISCARD bool ShouldDisableLigaturesForSpacing() const noexcept
     {
       return _shouldDisableLigaturesForSpacing;
@@ -543,11 +536,6 @@ namespace krys::web
       _opticalSizing = ToUnderlying(sizing);
     }
 
-    void SetShouldAllowUserInstalledFonts(AllowUserInstalledFonts shouldAllowUserInstalledFonts) noexcept
-    {
-      _shouldAllowUserInstalledFonts = ToUnderlying(shouldAllowUserInstalledFonts);
-    }
-
     void SetShouldDisableLigaturesForSpacing(bool shouldDisableLigaturesForSpacing) noexcept
     {
       _shouldDisableLigaturesForSpacing = shouldDisableLigaturesForSpacing;
@@ -567,8 +555,5 @@ namespace krys::web
     {
       _evaluationTimeZoomEnabled = evaluationTimeZoomEnabled;
     }
-
-    KRYS_NODISCARD static StringAtom PlatformResolveGenericFamily(text::Script, const StringAtom &locale,
-                                                                  const StringAtom &familyName) noexcept;
   };
 }

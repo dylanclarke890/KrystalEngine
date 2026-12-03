@@ -36,7 +36,6 @@
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
 #include "Krystal.Web/Graphics/Fonts/SystemFallbackFontCache.hpp"
-#include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -58,15 +57,6 @@ namespace krys::web
     PlatformGlyphInit();
     PlatformCharWidthInit();
     // FIXME: Vertical metrics for vertical text (OpenTypeVerticalData), once there's vertical text layout.
-  }
-
-  Font::Font(IsSystemFallbackFontPlaceholder isSystemFontFallbackPlaceholder) noexcept
-      : _isSystemFontFallbackPlaceholder(isSystemFontFallbackPlaceholder
-                                         == IsSystemFallbackFontPlaceholder::Yes)
-  {
-    // This ctor is to be used only for representing a system font fallback placeholder
-    // (createSystemFallbackFontPlaceholder)
-    krys_debug_assert(isSystemFontFallbackPlaceholder == IsSystemFallbackFontPlaceholder::Yes);
   }
 
   Font::~Font() noexcept
@@ -324,12 +314,6 @@ namespace krys::web
 
   RefPtr<Font> Font::HalfWidthFont() const noexcept
   {
-    if (IsSystemFontFallbackPlaceholder())
-    {
-      krys_debug_assert_msg(false, "a placeholder has no half width font");
-      return nullptr;
-    }
-
     DerivedFonts &derivedFontData = EnsureDerivedFontData();
     if (!derivedFontData.HalfWidthFont)
     {
@@ -361,7 +345,6 @@ namespace krys::web
     if (!derivedFontData.BrokenIdeographFont)
     {
       auto font = Create(_platformData, GetOrigin(), FontIsInterstitial::No);
-      font->_isBrokenIdeographFallback = true;
       derivedFontData.BrokenIdeographFont = krys::move(font);
     }
     krys_debug_assert(derivedFontData.BrokenIdeographFont.get() != this);
@@ -384,12 +367,6 @@ namespace krys::web
       }
     }
     return _mathData.get();
-  }
-
-  bool Font::IsProbablyOnlyUsedToRenderIcons() noexcept
-  {
-    // FIXME: Not implemented yet.
-    return false;
   }
 
   utf8_string Font::Description() const noexcept
@@ -508,18 +485,6 @@ namespace krys::web
     }
     _glyphToBoundsMap->SetMetricsForGlyph(glyph, bounds);
     return bounds;
-  }
-
-  SmallList<RectF, Font::InlineGlyphRunCapacity>
-    Font::BoundsForGlyphs(Span<const Glyph> glyphs) const noexcept
-  {
-    SmallList<RectF, InlineGlyphRunCapacity> glyphBounds;
-    glyphBounds.reserve(glyphs.size());
-    for (auto glyph : glyphs)
-    {
-      glyphBounds.push_back(BoundsForGlyph(glyph));
-    }
-    return glyphBounds;
   }
 
   float Font::WidthForGlyph(Glyph glyph, SyntheticBoldInclusion syntheticBoldInclusion) const noexcept
@@ -643,12 +608,6 @@ namespace krys::web
 
     // Synthetic bold emboldens the glyphs as they're drawn but keeps their advances, as Chrome does.
     _syntheticBoldOffset = 0.f;
-
-    // Disable antialiasing for the Ahem font because many tests require this.
-    if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(freeTypeFace.FamilyName(), u8"Ahem"))
-    {
-      _allowsAntialiasing = false;
-    }
   }
 
   void Font::PlatformCharWidthInit() noexcept

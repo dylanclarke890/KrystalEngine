@@ -48,8 +48,6 @@ namespace krys::web
     uint32 LastFontCascadeGeneration = 0;
   }
 
-  FontCascade::CodePath FontCascade::s_codePath = CodePath::Auto;
-
   FontCascade::FontCascade() noexcept = default;
 
   FontCascade::FontCascade(FontCascadeDescription &&description) noexcept
@@ -1265,13 +1263,6 @@ namespace krys::web
     return width;
   }
 
-  float FontCascade::WidthForCharacterInRun(const TextRun &run, uint32 characterPosition) const noexcept
-  {
-    auto length = text::DecodeUTF8(Span<const char8> {run.Text()}.subspan(characterPosition)).Length;
-    auto shortenedRun = run.SubRun(characterPosition, length);
-    return Width(GetCodePath(run), shortenedRun);
-  }
-
   bool FontCascade::CanUseSimplifiedTextMeasuring(char32 character, FontVariant fontVariant,
                                                   bool whitespaceIsCollapsed,
                                                   const Font &primaryFont) const noexcept
@@ -1460,24 +1451,9 @@ namespace krys::web
     return EnableKerning() || RequiresShaping();
   }
 
-  void FontCascade::SetCodePath(CodePath codePath) noexcept
-  {
-    s_codePath = codePath;
-  }
-
-  FontCascade::CodePath FontCascade::GetCodePath() noexcept
-  {
-    return s_codePath;
-  }
-
   FontCascade::CodePath FontCascade::GetCodePath(const TextRun &run, Maybe<uint32> from,
                                                  Maybe<uint32> to) const noexcept
   {
-    if (s_codePath != CodePath::Auto)
-    {
-      return s_codePath;
-    }
-
     if (!CanHandleRunAsSimpleText(run, from.value_or(0), to.value_or(run.Length())))
     {
       return CodePath::Complex;
@@ -1953,33 +1929,6 @@ namespace krys::web
     return std::make_pair(count, isAfterExpansion);
   }
 
-  bool FontCascade::LeftExpansionOpportunity(utf8_stringview text, text::TextDirection direction) noexcept
-  {
-    if (text.empty())
-    {
-      return false;
-    }
-
-    char32 initialCharacter =
-      direction == text::TextDirection::LTR ? *text::CodePointIterator {text} : text::LastCodePoint(text);
-
-    return CanExpandAroundIdeographsInComplexText() && IsCJKIdeographOrSymbol(initialCharacter);
-  }
-
-  bool FontCascade::RightExpansionOpportunity(utf8_stringview text, text::TextDirection direction) noexcept
-  {
-    if (text.empty())
-    {
-      return false;
-    }
-
-    char32 finalCharacter =
-      direction == text::TextDirection::LTR ? text::LastCodePoint(text) : *text::CodePointIterator {text};
-
-    return TreatAsSpace(finalCharacter)
-           || (CanExpandAroundIdeographsInComplexText() && IsCJKIdeographOrSymbol(finalCharacter));
-  }
-
   // https://www.w3.org/TR/css-text-decor-3/#text-emphasis-style-property
   bool FontCascade::CanReceiveTextEmphasis(char32 c) noexcept
   {
@@ -2063,15 +2012,6 @@ namespace krys::web
 
     krys_debug_assert(markGlyphData->Font);
     return markGlyphData->Font.get();
-  }
-
-  int32 FontCascade::EmphasisMarkHeight(const StringAtom &mark) const noexcept
-  {
-    if (auto *font = FontForEmphasisMark(mark))
-    {
-      return font->GetFontMetrics().IntHeight();
-    }
-    return {};
   }
 
   float FontCascade::FloatEmphasisMarkHeight(const StringAtom &mark) const noexcept
@@ -2448,7 +2388,7 @@ namespace krys::web
     {
       return false;
     }
-    if (!nextFont || nextFont->IsSystemFontFallbackPlaceholder())
+    if (!nextFont)
     {
       return false;
     }

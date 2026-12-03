@@ -122,11 +122,6 @@ namespace krys::web
       return AdoptRef(*new FontCascadeFonts(platformData));
     }
 
-    KRYS_NODISCARD bool IsForPlatformFont() const noexcept
-    {
-      return _isForPlatformFont;
-    }
-
     KRYS_NODISCARD GlyphData GlyphDataForCharacter(char32 character,
                                                    const FontCascadeDescription &description,
                                                    FontSelector *fontSelector, FontVariant variant,

@@ -142,7 +142,6 @@ namespace krys::web
         FontWidthVariant::HalfWidth, FontWidthVariant::ThirdWidth, FontWidthVariant::QuarterWidth};
       for (auto widthVariant : widthVariants)
       {
-        // Keep in sync with FontPlatformData::IsForTextCombine.
         variantDescription.SetWidthVariant(widthVariant);
 
         GlyphOverflow variantGlyphOverflow;

@@ -116,7 +116,6 @@ namespace krys::web::tests
       CHECK(cascade.WidthOfTextRange(run, 1, 4, before, after) == 16);
       CHECK(before == 16);
       CHECK(after == 32);
-      CHECK(cascade.WidthForCharacterInRun(run, 1) == 16);
     }
 
     SECTION("Fixed pitch")
@@ -207,9 +206,6 @@ namespace krys::web::tests
       CHECK(cascade.GetCodePath(run) == FontCascade::CodePath::Complex);
       run.SetCharacterScanForCodePath(false);
       CHECK(cascade.GetCodePath(run) == FontCascade::CodePath::Simple);
-      FontCascade::SetCodePath(FontCascade::CodePath::Complex);
-      CHECK(cascade.GetCodePath(TextRun {u8"abc"}) == FontCascade::CodePath::Complex);
-      FontCascade::SetCodePath(FontCascade::CodePath::Auto);
     }
 
     SECTION("Expansion opportunities")
@@ -231,12 +227,6 @@ namespace krys::web::tests
             == std::pair<uint32, bool> {2, true});
       CHECK(count(u8" ab", ExpansionBehavior::DefaultBehavior(), text::TextDirection::RTL)
             == std::pair<uint32, bool> {1, true});
-
-      CHECK_FALSE(FontCascade::LeftExpansionOpportunity(u8"\u4E00", text::TextDirection::LTR));
-      CHECK(FontCascade::RightExpansionOpportunity(u8"a ", text::TextDirection::LTR));
-      CHECK_FALSE(FontCascade::RightExpansionOpportunity(u8"a ", text::TextDirection::RTL));
-      CHECK(FontCascade::RightExpansionOpportunity(u8" \u4E00", text::TextDirection::RTL));
-      CHECK_FALSE(FontCascade::RightExpansionOpportunity(u8"", text::TextDirection::LTR));
     }
 
     SECTION("Text emphasis")
@@ -248,11 +238,9 @@ namespace krys::web::tests
       CHECK_FALSE(FontCascade::CanReceiveTextEmphasis(text::EthiopicWordspace));
 
       auto cascade = Ahem();
-      CHECK(cascade.EmphasisMarkHeight(u8"") == 0);
+      CHECK(cascade.FloatEmphasisMarkHeight(u8"") == 0);
       // Emphasis marks use a half size font.
       CHECK(cascade.FloatEmphasisMarkHeight(u8"x") == Catch::Approx(8.f));
-      CHECK(cascade.EmphasisMarkAscent(u8"x") + cascade.EmphasisMarkDescent(u8"x")
-            == cascade.EmphasisMarkHeight(u8"x"));
     }
 
     SECTION("Simplified text measuring")

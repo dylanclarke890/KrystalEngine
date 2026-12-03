@@ -24,7 +24,6 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
@@ -121,19 +120,11 @@ namespace krys::web
     using IsOrientationFallback = FontIsOrientationFallback;
     using Attributes = FontInternalAttributes;
 
-    constexpr static size_t InlineGlyphRunCapacity = 128;
-
     // Should the result of this function include the results of synthetic bold?
     enum class SyntheticBoldInclusion
     {
       Incorporate,
       Exclude,
-    };
-
-    enum class IsSystemFallbackFontPlaceholder : bool
-    {
-      No,
-      Yes,
     };
 
   private:
@@ -178,16 +169,11 @@ namespace krys::web
 
     bool _treatAsFixedPitch {false};
     bool _canTakeFixedPitchFastContentMeasuring {false};
-    bool _isBrokenIdeographFallback {false};
     bool _hasVerticalGlyphs {false};
     bool _isUsedInSystemFallbackFontCache {false};
-    bool _allowsAntialiasing {true};
-    bool _isSystemFontFallbackPlaceholder {false};
 
     Font(const FontPlatformData &platformData, Origin origin, FontIsInterstitial interstitial,
          Visibility visibility, IsOrientationFallback orientationFallback) noexcept;
-
-    explicit Font(IsSystemFallbackFontPlaceholder) noexcept;
 
   public:
     ~Font() noexcept;
@@ -197,16 +183,6 @@ namespace krys::web
              FontIsInterstitial interstitial = FontIsInterstitial::No,
              Visibility visibility = Visibility::Visible,
              IsOrientationFallback orientationFallback = IsOrientationFallback::No) noexcept;
-
-    KRYS_NODISCARD static Ref<Font> CreateSystemFallbackFontPlaceholder() noexcept
-    {
-      return AdoptRef(*new Font(IsSystemFallbackFontPlaceholder::Yes));
-    }
-
-    KRYS_NODISCARD bool IsSystemFontFallbackPlaceholder() const noexcept
-    {
-      return _isSystemFontFallbackPlaceholder;
-    }
 
     KRYS_NODISCARD const FontPlatformData &PlatformData() const noexcept
     {
@@ -225,8 +201,6 @@ namespace krys::web
     KRYS_NODISCARD const Font &BrokenIdeographFont() const noexcept;
 
     KRYS_NODISCARD RefPtr<Font> HalfWidthFont() const noexcept;
-
-    KRYS_NODISCARD static bool IsProbablyOnlyUsedToRenderIcons() noexcept;
 
     KRYS_NODISCARD const Font *VariantFont(const FontDescription &description,
                                            FontVariant variant) const noexcept
@@ -276,28 +250,15 @@ namespace krys::web
       return _maxCharWidth;
     }
 
-    void SetMaxCharWidth(float maxCharWidth) noexcept
-    {
-      _maxCharWidth = maxCharWidth;
-    }
-
     KRYS_NODISCARD float AvgCharWidth() const noexcept
     {
       return _avgCharWidth;
-    }
-
-    void SetAvgCharWidth(float avgCharWidth) noexcept
-    {
-      _avgCharWidth = avgCharWidth;
     }
 
     KRYS_NODISCARD RectF BoundsForGlyph(Glyph glyph) const noexcept;
 
     /// @brief @p glyph's outline at the font's size, with its origin on the baseline and y pointing down.
     KRYS_NODISCARD Path PathForGlyph(Glyph glyph) const noexcept;
-
-    KRYS_NODISCARD SmallList<RectF, InlineGlyphRunCapacity>
-      BoundsForGlyphs(Span<const Glyph> glyphs) const noexcept;
 
     KRYS_NODISCARD float WidthForGlyph(Glyph glyph, SyntheticBoldInclusion syntheticBoldInclusion =
                                                       SyntheticBoldInclusion::Incorporate) const noexcept;
@@ -329,11 +290,6 @@ namespace krys::web
     KRYS_NODISCARD Glyph SpaceGlyph() const noexcept
     {
       return _spaceGlyph;
-    }
-
-    KRYS_NODISCARD Glyph ZeroWidthSpaceGlyph() const noexcept
-    {
-      return _zeroWidthSpaceGlyph;
     }
 
     KRYS_NODISCARD bool IsZeroWidthSpaceGlyph(Glyph glyph) const noexcept
@@ -385,11 +341,6 @@ namespace krys::web
       return _attributes.Visibility;
     }
 
-    KRYS_NODISCARD bool AllowsAntialiasing() const noexcept
-    {
-      return _allowsAntialiasing;
-    }
-
     KRYS_NODISCARD utf8_string Description() const noexcept;
 
     /// @brief Whether every code point of @p text (UTF-8) can be rendered with this font, variation sequences
@@ -404,11 +355,6 @@ namespace krys::web
     KRYS_NODISCARD bool IsUsedInSystemFallbackFontCache() const noexcept
     {
       return _isUsedInSystemFallbackFontCache;
-    }
-
-    KRYS_NODISCARD const Attributes &GetAttributes() const noexcept
-    {
-      return _attributes;
     }
 
     KRYS_NODISCARD static web::ColorGlyphType ColorGlyphType(Glyph glyph) noexcept;

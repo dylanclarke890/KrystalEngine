@@ -535,8 +535,8 @@ namespace krys::web::css::tests
       auto id = u8"c" + utf8_string(reinterpret_cast<const char8 *>(std::to_string(index).c_str()));
       const auto &platformData = PrimaryFont(fixture, id)->PlatformData();
       CHECK(platformData.FamilyName() == u8"Palette Test");
-      CHECK(platformData.PaletteIndex() == cases[index].Palette);
-      CHECK(platformData.PaletteOverrides() == cases[index].Overrides);
+      CHECK(platformData.FaceOptions().Palette.Index == cases[index].Palette);
+      CHECK(platformData.FaceOptions().Palette.Overrides == cases[index].Overrides);
     }
   }
 
@@ -560,10 +560,10 @@ namespace krys::web::css::tests
 
     CHECK(Width(fixture, u8"plain") == 10);
     CHECK(Width(fixture, u8"wide") == 30);
-    CHECK(PrimaryFont(fixture, u8"light")->PlatformData().PaletteIndex() == 1u);
+    CHECK(PrimaryFont(fixture, u8"light")->PlatformData().FaceOptions().Palette.Index == 1u);
     const auto &dark = PrimaryFont(fixture, u8"dark")->PlatformData();
-    CHECK(dark.PaletteIndex() == 2u);
-    CHECK(dark.PaletteOverrides()
+    CHECK(dark.FaceOptions().Palette.Index == 2u);
+    CHECK(dark.FaceOptions().Palette.Overrides
           == List<text::PaletteColour> {{.Index = 1, .R = 255, .G = 0, .B = 0, .A = 255}});
     // A local() source takes its @font-face rule's features, and the palettes of the rule's family.
     PageInFrameFixture local(
@@ -576,11 +576,11 @@ namespace krys::web::css::tests
       u8"<span id=palette style=\"font-family: LocalPalette; font-palette: --dark\">a</span></body>");
     (void)local.Document->UpdateLayout();
     CHECK(Width(local, u8"feature") == 20);
-    CHECK(PrimaryFont(local, u8"palette")->PlatformData().PaletteIndex() == 2u);
+    CHECK(PrimaryFont(local, u8"palette")->PlatformData().FaceOptions().Palette.Index == 2u);
 
     // The font itself is shared: another document's text gets no palette.
     PageInFrameFixture other(u8"<body><span id=a style=\"font: 10px 'Palette Test'\">a</span></body>");
-    CHECK(PrimaryFont(other, u8"a")->PlatformData().PaletteIndex() == 0u);
+    CHECK(PrimaryFont(other, u8"a")->PlatformData().FaceOptions().Palette.Index == 0u);
   }
 
   TEST_CASE("CSSFontFace: a variable font's instances", "[CSS][CSSFontFace]")
@@ -610,7 +610,6 @@ namespace krys::web::css::tests
       CHECK(faceOf(u8"a")->Variations()[0] == text::FontVariationValue {FontAxisTag('o', 'p', 's', 'z'), 40});
       CHECK(faceOf(u8"c")->Variations()[0] == text::FontVariationValue {FontAxisTag('o', 'p', 's', 'z'), 20});
       CHECK(faceOf(u8"d")->Variations()[0] == text::FontVariationValue {FontAxisTag('o', 'p', 's', 'z'), 8});
-      CHECK(PrimaryFont(fixture, u8"c")->PlatformData().HasVariations());
     }
 
     SECTION("the same values share a face, and the default instance is the font's own")
@@ -619,7 +618,6 @@ namespace krys::web::css::tests
       CHECK(faceOf(u8"a") != faceOf(u8"c"));
       CHECK(faceOf(u8"e")->Variations().empty());
       CHECK(faceOf(u8"e") == faceOf(u8"f"));
-      CHECK_FALSE(PrimaryFont(fixture, u8"e")->PlatformData().HasVariations());
     }
 
     SECTION("the axes")

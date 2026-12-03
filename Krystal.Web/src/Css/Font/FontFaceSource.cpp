@@ -171,7 +171,6 @@ namespace krys::web::css
       FontCascadeDescription fontDescription;
       fontDescription.SetOneFamily(_fontFaceName);
       fontDescription.SetComputedSize(1);
-      fontDescription.SetShouldAllowUserInstalledFonts(_owningCSSFontFace.GetAllowUserInstalledFonts());
       bool success = FontCache::Singleton().FontForFamily(fontDescription, _fontFaceName,
                                                           {FontLookupOptions::ExactFamilyNameMatch})
                      != nullptr;

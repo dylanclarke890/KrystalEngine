@@ -221,11 +221,6 @@ namespace krys::web::css
 
     KRYS_NODISCARD bool Purgeable() const noexcept;
 
-    KRYS_NODISCARD static AllowUserInstalledFonts GetAllowUserInstalledFonts() noexcept
-    {
-      return AllowUserInstalledFonts::Yes;
-    }
-
     void UpdateStyleIfNeeded() noexcept;
 
     void SetErrorState() noexcept;

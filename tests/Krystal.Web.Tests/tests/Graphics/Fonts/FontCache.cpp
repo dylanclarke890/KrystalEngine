@@ -113,8 +113,6 @@ namespace krys::web::tests
 
     SECTION("Families")
     {
-      auto families = cache.SystemFontFamilies();
-      CHECK(std::ranges::find(families, u8"Ahem") != families.end());
       CHECK(cache.UseBackslashAsYenSignForFamily(u8"MS Gothic"));
       CHECK_FALSE(cache.UseBackslashAsYenSignForFamily(AhemFamily));
     }
@@ -131,7 +129,6 @@ namespace krys::web::tests
       CHECK(cascade.PrimaryFont()->PlatformData().FamilyName() == u8"Ahem");
       CHECK(cascade.MetricsOfPrimaryFont().Ascent() == Catch::Approx(12.8f));
       CHECK(cascade.ZeroWidth() == 16);
-      CHECK_FALSE(cascade.IsPlatformFont());
       CHECK_FALSE(cascade.IsLoadingCustomFonts());
 
       auto glyph = cascade.GlyphDataForCharacter(U'a', false);
@@ -231,7 +228,6 @@ namespace krys::web::tests
     {
       auto font = FontCache::Singleton().FontForFamily(Description({AhemFamily}), AhemFamily);
       FontCascade cascade {font->PlatformData()};
-      CHECK(cascade.IsPlatformFont());
       CHECK(cascade.PrimaryFont().get() == font.get());
       CHECK(cascade.GetFontDescription().ComputedSize() == 16);
     }

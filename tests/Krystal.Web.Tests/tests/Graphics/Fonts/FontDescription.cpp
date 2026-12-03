@@ -97,7 +97,6 @@ namespace krys::web::tests
     CHECK(description.GetFontStyleAxis() == FontStyleAxis::slnt);
     CHECK(description.OpticalSizing() == FontOpticalSizing::Auto);
     CHECK(description.HasAutoFontSynthesisWeight());
-    CHECK(description.ShouldAllowUserInstalledFonts() == AllowUserInstalledFonts::No);
 
     SECTION("sizes")
     {
@@ -188,8 +187,6 @@ namespace krys::web::tests
       CHECK(description != other);
       CHECK(other.GetTextRenderingMode() == TextRenderingMode::OptimizeLegibility);
     }
-
-    CHECK(FontDescription::PlatformResolveGenericFamily(text::Script::Latin, null, u8"serif") == null);
   }
 
   TEST_CASE("FontCascadeDescription", "[Graphics][FontDescription]")

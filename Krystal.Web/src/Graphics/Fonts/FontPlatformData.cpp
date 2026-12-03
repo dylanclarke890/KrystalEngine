@@ -57,21 +57,6 @@ namespace krys::web
     return copy;
   }
 
-  FontPlatformData FontPlatformData::CloneWithSyntheticOblique(const FontPlatformData &source,
-                                                               bool syntheticOblique) noexcept
-  {
-    FontPlatformData copy(source);
-    copy._synthetic.Oblique = syntheticOblique;
-    return copy;
-  }
-
-  FontPlatformData FontPlatformData::CloneWithSize(const FontPlatformData &source, float size) noexcept
-  {
-    FontPlatformData copy(source);
-    copy.UpdateSize(size);
-    return copy;
-  }
-
   void FontPlatformData::UpdateSizeWithFontSizeAdjust(const FontSizeAdjust &fontSizeAdjust,
                                                       float computedSize) noexcept
   {

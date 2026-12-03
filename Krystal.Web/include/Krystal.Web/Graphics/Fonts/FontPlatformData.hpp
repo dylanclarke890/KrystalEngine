@@ -79,11 +79,6 @@ namespace krys::web
     KRYS_NODISCARD static FontPlatformData CloneWithOrientation(const FontPlatformData &source,
                                                                 FontOrientation orientation) noexcept;
 
-    KRYS_NODISCARD static FontPlatformData CloneWithSyntheticOblique(const FontPlatformData &source,
-                                                                     bool syntheticOblique) noexcept;
-
-    KRYS_NODISCARD static FontPlatformData CloneWithSize(const FontPlatformData &source, float size) noexcept;
-
     /// @brief Resizes the font so that the metric @p fontSizeAdjust names is its aspect value times
     /// @p computedSize. Nothing changes without a value, or if the font lacks the metric.
     void UpdateSizeWithFontSizeAdjust(const FontSizeAdjust &fontSizeAdjust, float computedSize) noexcept;
@@ -92,11 +87,6 @@ namespace krys::web
     KRYS_NODISCARD text::FreeTypeFace *Face() const noexcept
     {
       return _face.get();
-    }
-
-    KRYS_NODISCARD bool HasVariations() const noexcept
-    {
-      return _face && !_face->Variations().empty();
     }
 
     KRYS_NODISCARD bool IsFixedPitch() const noexcept;
@@ -141,12 +131,6 @@ namespace krys::web
       return _textRenderingMode;
     }
 
-    // Keep in sync with callers of FontDescription::SetWidthVariant().
-    KRYS_NODISCARD bool IsForTextCombine() const noexcept
-    {
-      return WidthVariant() != FontWidthVariant::RegularWidth;
-    }
-
     KRYS_NODISCARD utf8_string FamilyName() const noexcept;
 
     /// @brief Takes the features of the font's `@font-face` rule, the `@font-feature-values` of its family,
@@ -167,19 +151,6 @@ namespace krys::web
       return _fontFeatureValues;
     }
 
-    /// @brief The palette (`CPAL`) colour glyphs are drawn with.
-    KRYS_NODISCARD uint32 PaletteIndex() const noexcept
-    {
-      return _palette.Index;
-    }
-
-    /// @brief Colours replacing entries of that palette, each an entry the palette has; later ones win.
-    /// @brief The colours replacing entries of the palette, in 8-bit sRGB.
-    KRYS_NODISCARD const List<text::PaletteColour> &PaletteOverrides() const noexcept
-    {
-      return _palette.Overrides;
-    }
-
     /// @brief How the face is drawn: its synthetic styles and palette, with the default hinting.
     KRYS_NODISCARD text::FontFaceOptions FaceOptions() const noexcept
     {
@@ -189,11 +160,6 @@ namespace krys::web
     KRYS_NODISCARD size_t Hash() const noexcept;
 
     KRYS_NODISCARD bool operator==(const FontPlatformData &other) const noexcept;
-
-    KRYS_NODISCARD static bool IsEmoji() noexcept
-    {
-      return false;
-    }
 
     /// @brief A HarfBuzz font in the face's units for reading its MATH table, or null if it doesn't have one.
     KRYS_NODISCARD text::HbUniquePtr<hb_font_t> CreateOpenTypeMathHarfBuzzFont() const noexcept;

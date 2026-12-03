@@ -426,7 +426,7 @@ namespace krys::web
     // We may want to change this code to do so in the future.
     nextFont = _fontCascade.FontForCombiningCharacterSequence(baseOfString.substr(0, currentIndex));
 
-    if (shouldProcessTextSpacingTrim && nextFont && !nextFont->IsSystemFontFallbackPlaceholder())
+    if (shouldProcessTextSpacingTrim && nextFont)
     {
       text_spacing::CharactersData charactersData = {.CurrentCharacter = baseCharacter,
                                                      .CurrentCharacterClass =
@@ -480,7 +480,7 @@ namespace krys::web
       nextFont = _fontCascade.FontForCombiningCharacterSequence(
         baseOfString.substr(previousIndex, currentIndex - previousIndex));
 
-      if (shouldProcessTextSpacingTrim && nextFont && !nextFont->IsSystemFontFallbackPlaceholder())
+      if (shouldProcessTextSpacingTrim && nextFont)
       {
         text_spacing::CharactersData charactersData = {.CurrentCharacter = baseCharacter,
                                                        .CurrentCharacterClass =

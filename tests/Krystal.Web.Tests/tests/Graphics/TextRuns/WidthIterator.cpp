@@ -201,13 +201,13 @@ namespace krys::web::tests
       buffer.ExpandAdvance(0, 5);
       CHECK(Width(buffer.AdvanceAt(0)) == 35);
       buffer.ExpandAdvanceToLogicalRight(1, 1);
-      CHECK(X(buffer.OriginAt(1)) == 1);
+      CHECK(Width(buffer.AdvanceAt(1)) == 21);
 
-      buffer.MakeHole(1, 2, &font);
-      CHECK(buffer.Size() == 5);
-      CHECK(buffer.GlyphAt(1) == 0xFFFF);
+      buffer.Add(4, font, 40, 3);
+      buffer.Add(5, font, 50, 4);
       buffer.Remove(1, 2);
       CHECK(buffer.Size() == 3);
+      CHECK(buffer.GlyphAt(1) == 4);
 
       buffer.DeleteGlyphWithoutAffectingSize(2);
       CHECK(buffer.GlyphAt(2) == DeletedGlyph);

@@ -45,7 +45,6 @@ namespace krys::web::tests
       CHECK(font->SizePerUnit() == Catch::Approx(0.016f));
       CHECK(font->AvgCharWidth() == 16);
       CHECK(font->MaxCharWidth() == 16);
-      CHECK_FALSE(font->AllowsAntialiasing());
     }
 
     SECTION("Liberation Sans")
@@ -61,7 +60,6 @@ namespace krys::web::tests
       CHECK(*metrics.CapHeight() == Catch::Approx(11.0078125f));
       CHECK(*metrics.ZeroWidth() == Catch::Approx(8.8984375f));
       CHECK(font->SpaceWidth() == Catch::Approx(4.4453125f));
-      CHECK(font->AllowsAntialiasing());
       CHECK(font->GetPitch() == VariablePitch);
     }
   }
@@ -81,7 +79,6 @@ namespace krys::web::tests
     CHECK(font->SpaceGlyph() == 3);
     CHECK(font->GlyphForCharacter(U'\t') == 3);
     CHECK(font->GlyphForCharacter(U'\u00A0') == 3);
-    CHECK(font->ZeroWidthSpaceGlyph() == 253);
     CHECK(font->IsZeroWidthSpaceGlyph(253));
     CHECK(font->WidthForGlyph(253) == 0);
 
@@ -103,8 +100,6 @@ namespace krys::web::tests
     CHECK(bounds.Width() == 16);
     CHECK(bounds.Height() == 16);
     CHECK(font->BoundsForGlyph(253) == RectF());
-    auto glyphs = Array<Glyph, 2> {58, 67};
-    CHECK(font->BoundsForGlyphs(glyphs).size() == 2u);
   }
 
   TEST_CASE("Font: code point support", "[Graphics][Font]")
@@ -174,15 +169,12 @@ namespace krys::web::tests
       FontPlatformData data {ShareRef(AhemFace()), 16, false, false};
       CHECK(data == FontPlatformData {ShareRef(AhemFace()), 16, false, false});
       CHECK(data.Hash() == FontPlatformData {ShareRef(AhemFace()), 16, false, false}.Hash());
-      CHECK_FALSE(data == FontPlatformData::CloneWithSize(data, 12));
-      CHECK(FontPlatformData::CloneWithSize(data, 12).Size() == 12);
-      CHECK(FontPlatformData::CloneWithSyntheticOblique(data, true).SyntheticOblique());
+      CHECK_FALSE(data == FontPlatformData {ShareRef(AhemFace()), 12, false, false});
       CHECK(FontPlatformData::CloneWithOrientation(data, FontOrientation::Vertical).Orientation()
             == FontOrientation::Vertical);
       CHECK(data.FamilyName() == u8"Ahem");
       CHECK(data.Description() == u8"Ahem 16px");
       CHECK_FALSE(FontPlatformData {}.Face());
-      CHECK(Font::CreateSystemFallbackFontPlaceholder()->IsSystemFontFallbackPlaceholder());
       CHECK(Font::Create(data)->Description() == u8"Ahem 16px");
     }
   }

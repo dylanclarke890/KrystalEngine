@@ -156,11 +156,6 @@ namespace krys::web
       return _advances[index];
     }
 
-    KRYS_NODISCARD GlyphBufferOrigin OriginAt(size_t index) const noexcept
-    {
-      return _origins[index];
-    }
-
     KRYS_NODISCARD GlyphBufferStringOffset UncheckedStringOffsetAt(size_t index) const noexcept
     {
       return _offsetsInString[index];
@@ -237,16 +232,6 @@ namespace krys::web
       _glyphs[index] = DeletedGlyph;
     }
 
-    void MakeHole(uint32 location, uint32 length, const Font *font) noexcept
-    {
-      krys_debug_assert(location <= Size());
-      _fonts.insert(_fonts.begin() + location, length, font);
-      _glyphs.insert(_glyphs.begin() + location, length, std::numeric_limits<GlyphBufferGlyph>::max());
-      _advances.insert(_advances.begin() + location, length, MakeGlyphBufferAdvance());
-      _origins.insert(_origins.begin() + location, length, MakeGlyphBufferOrigin());
-      _offsetsInString.insert(_offsetsInString.begin() + location, length, 0);
-    }
-
     void Reverse(uint32 from, uint32 length) noexcept
     {
       if (!length)
@@ -257,13 +242,6 @@ namespace krys::web
       {
         Swap(i, end);
       }
-    }
-
-    void ExpandLastAdvance(float width) noexcept
-    {
-      krys_debug_assert(!IsEmpty());
-      GlyphBufferAdvance &lastAdvance = _advances.back();
-      SetWidth(lastAdvance, Width(lastAdvance) + width);
     }
 
     void ExpandAdvance(uint32 index, float width) noexcept
@@ -282,14 +260,6 @@ namespace krys::web
       }
       SetWidth(_advances[index], Width(_advances[index]) + width);
       SetX(_origins[index], X(_origins[index]) + width);
-    }
-
-    void ExpandLastAdvance(GlyphBufferAdvance expansion) noexcept
-    {
-      krys_debug_assert(!IsEmpty());
-      GlyphBufferAdvance &lastAdvance = _advances.back();
-      SetWidth(lastAdvance, Width(lastAdvance) + Width(expansion));
-      SetHeight(lastAdvance, Height(lastAdvance) + Height(expansion));
     }
 
     void Shrink(uint32 truncationPoint) noexcept

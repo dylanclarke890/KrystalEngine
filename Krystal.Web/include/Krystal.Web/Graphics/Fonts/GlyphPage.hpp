@@ -106,12 +106,6 @@ namespace krys::web
       return pageNumber * Size;
     }
 
-    KRYS_NODISCARD static constexpr bool PageNumberIsUsedForArabic(uint32 pageNumber) noexcept
-    {
-      return StartingCodePointInPageNumber(pageNumber) >= 0x600
-             && StartingCodePointInPageNumber(pageNumber) + SizeForPageNumber(pageNumber) < 0x700;
-    }
-
     KRYS_NODISCARD GlyphData GlyphDataForCharacter(char32 c) const noexcept
     {
       return GlyphDataForIndex(IndexForCodePoint(c));

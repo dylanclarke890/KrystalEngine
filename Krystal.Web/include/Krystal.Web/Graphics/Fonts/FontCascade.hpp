@@ -61,14 +61,6 @@ namespace krys::web
       return !Left && !Right && !Top && !Bottom;
     }
 
-    void ExtendTo(const GlyphOverflow &other) noexcept
-    {
-      Left = std::max(Left, other.Left);
-      Right = std::max(Right, other.Right);
-      Top = std::max(Top, other.Top);
-      Bottom = std::max(Bottom, other.Bottom);
-    }
-
     void ExtendTop(float extendTo) noexcept
     {
       Top = std::max(Top, LayoutUnit(std::ceil(extendTo)));
@@ -107,8 +99,6 @@ namespace krys::web
 
   private:
     constexpr static uint32 BitsPerCharacterInCanUseSimplifiedTextMeasuringForAutoVariantCache = 2;
-
-    static CodePath s_codePath;
 
     struct Spacing
     {
@@ -221,9 +211,6 @@ namespace krys::web
     KRYS_NODISCARD float WidthForSimpleTextWithFixedPitch(utf8_stringview text,
                                                           bool whitespaceIsCollapsed) const noexcept;
 
-    /// @brief The width of the character at byte offset @p characterPosition of @p run.
-    KRYS_NODISCARD float WidthForCharacterInRun(const TextRun &run, uint32 characterPosition) const noexcept;
-
     KRYS_NODISCARD float WidthOfSpaceString() const noexcept
     {
       return Width(utf8_stringview {u8" "});
@@ -326,11 +313,6 @@ namespace krys::web
 
     KRYS_NODISCARD bool CanTakeFixedPitchFastContentMeasuring() const noexcept;
 
-    KRYS_NODISCARD bool IsPlatformFont() const noexcept
-    {
-      return EnsureFonts().IsForPlatformFont();
-    }
-
     /// @brief The metrics of the primary font.
     KRYS_NODISCARD const FontMetrics &MetricsOfPrimaryFont() const noexcept
     {
@@ -351,8 +333,6 @@ namespace krys::web
     KRYS_NODISCARD int32 EmphasisMarkAscent(const StringAtom &mark) const noexcept;
 
     KRYS_NODISCARD int32 EmphasisMarkDescent(const StringAtom &mark) const noexcept;
-
-    KRYS_NODISCARD int32 EmphasisMarkHeight(const StringAtom &mark) const noexcept;
 
     KRYS_NODISCARD float FloatEmphasisMarkHeight(const StringAtom &mark) const noexcept;
 
@@ -383,24 +363,11 @@ namespace krys::web
       ExpansionOpportunityCount(utf8_stringview text, text::TextDirection direction,
                                 ExpansionBehavior expansionBehavior) noexcept;
 
-    /// @brief Whether or not there is an expansion opportunity just before the first character.
-    /// @note This does not take an isAfterExpansion flag; this assumes that isAfterExpansion is false.
-    KRYS_NODISCARD static bool LeftExpansionOpportunity(utf8_stringview text,
-                                                        text::TextDirection direction) noexcept;
-
-    KRYS_NODISCARD static bool RightExpansionOpportunity(utf8_stringview text,
-                                                         text::TextDirection direction) noexcept;
-
     /// @brief The code path @p run (from byte offset @p from to @p to) is measured on.
     KRYS_NODISCARD CodePath GetCodePath(const TextRun &run, Maybe<uint32> from = null,
                                         Maybe<uint32> to = null) const noexcept;
 
     KRYS_NODISCARD static CodePath CharacterRangeCodePath(utf8_stringview text) noexcept;
-
-    // Useful for debugging the different font rendering code paths.
-    static void SetCodePath(CodePath codePath) noexcept;
-
-    KRYS_NODISCARD static CodePath GetCodePath() noexcept;
 
     KRYS_NODISCARD static ResolvedEmojiPolicy ResolveEmojiPolicy(FontVariantEmoji fontVariantEmoji,
                                                                  char32) noexcept;
@@ -410,22 +377,12 @@ namespace krys::web
       return _fontSelector.get();
     }
 
-    KRYS_NODISCARD bool UseBackslashAsYenSymbol() const noexcept
-    {
-      return _useBackslashAsYenSymbol;
-    }
-
     KRYS_NODISCARD FontCascadeFonts *Fonts() const noexcept
     {
       return _fonts.get();
     }
 
     KRYS_NODISCARD bool IsLoadingCustomFonts() const noexcept;
-
-    void UpdateUseBackslashAsYenSymbol() noexcept
-    {
-      _useBackslashAsYenSymbol = ComputeUseBackslashAsYenSymbol();
-    }
 
     KRYS_NODISCARD static bool IsInvisibleReplacementObjectCharacter(char32 character) noexcept
     {
