@@ -281,9 +281,9 @@ namespace krys::web::tests
     SECTION("keyframe value lists are sorted by key time and copy their values")
     {
       GraphicsLayerKeyframeValueList list(AnimatedProperty::Opacity);
+      TimingFunction ease {CubicBezierTimingFunction::Ease()};
       list.Insert(CreateUnique<GraphicsLayerFloatAnimationValue>(1, 1.f));
-      list.Insert(
-        CreateUnique<GraphicsLayerFloatAnimationValue>(0, 0.f, CubicBezierTimingFunction::Create().get()));
+      list.Insert(CreateUnique<GraphicsLayerFloatAnimationValue>(0, 0.f, &ease));
       list.Insert(CreateUnique<GraphicsLayerFloatAnimationValue>(0.5, 0.25f));
       REQUIRE(list.Size() == 3u);
       CHECK(list.At(0).KeyTime() == 0);
@@ -348,7 +348,7 @@ namespace krys::web::tests
       CHECK(
         ts.Release()
         == u8" (delay 0.00) (direction alternate-reverse) (duration 2.00) (fill-mode both) (iteration count "
-           u8"1.00) (play-state running) (timing function cubic-bezier(0.25, 0.1, 0.25, 1))");
+           u8"1.00) (play-state running) (timing function ease)");
     }
   }
 

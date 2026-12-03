@@ -58,8 +58,8 @@ namespace krys::web::tests
       CHECK(keyframes[1].Style()->Width() == keyframes[0].Style()->Width());
 
       // The timing function and composite operation describe the keyframe; they aren't animated.
-      CHECK(keyframes[1].GetTimingFunction());
-      CHECK(keyframes[1].GetTimingFunction()->IsStepsTimingFunction());
+      REQUIRE(keyframes[1].GetTimingFunction());
+      CHECK(keyframes[1].GetTimingFunction()->Is<StepsTimingFunction>());
       CHECK(keyframes[1].CompositeOperation() == CompositeOperation::Add);
       CHECK_FALSE(
         keyframes[1].AnimatesProperty(AnimatableCSSProperty {css::PropertyId::AnimationTimingFunction}));

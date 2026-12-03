@@ -51,6 +51,7 @@ target_sources(Krystal.Maths.Tests
     tests/Quaternion.cpp
     tests/Round.cpp
     tests/Swizzle.cpp
+    tests/TimingFunction.cpp
     tests/Traits.cpp
     tests/Transform.cpp
     tests/Vector.cpp

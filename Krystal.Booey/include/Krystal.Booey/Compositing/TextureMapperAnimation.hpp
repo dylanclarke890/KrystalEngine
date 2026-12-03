@@ -21,8 +21,8 @@
 
 #include "Krystal.Core/Time/MonotonicTime.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Maths/TimingFunction.hpp"
 #include "Krystal.Web/Animation/Timing/WebAnimationTime.hpp"
-#include "Krystal.Web/Graphics/Animation/TimingFunction.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
@@ -63,7 +63,7 @@ namespace krys::boo
   private:
     utf8_string _name;
     web::GraphicsLayerKeyframeValueList _keyframes {web::AnimatedProperty::Invalid};
-    RefPtr<web::TimingFunction> _timingFunction;
+    TimingFunction _timingFunction;
     double _iterationCount {0};
     double _duration {0};
     web::GraphicsLayerAnimation::Direction _direction {web::GraphicsLayerAnimation::Direction::Normal};
@@ -122,9 +122,9 @@ namespace krys::boo
       return _state;
     }
 
-    KRYS_NODISCARD web::TimingFunction *GetTimingFunction() const noexcept
+    KRYS_NODISCARD const TimingFunction &GetTimingFunction() const noexcept
     {
-      return _timingFunction.get();
+      return _timingFunction;
     }
 
   private:

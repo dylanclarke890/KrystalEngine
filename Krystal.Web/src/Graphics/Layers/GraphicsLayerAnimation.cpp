@@ -23,15 +23,13 @@
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Web/Style/Values/Easing/EasingFunction.hpp"
 
 namespace krys::web
 {
   GraphicsLayerAnimation::~GraphicsLayerAnimation() noexcept = default;
 
-  GraphicsLayerAnimation::GraphicsLayerAnimation() noexcept
-      : _timingFunction(CubicBezierTimingFunction::Create())
-  {
-  }
+  GraphicsLayerAnimation::GraphicsLayerAnimation() noexcept = default;
 
   GraphicsLayerAnimation::GraphicsLayerAnimation(const GraphicsLayerAnimation &o) noexcept
       : _delay(o._delay), _duration(o._duration), _iterationCount(o._iterationCount),
@@ -47,7 +45,7 @@ namespace krys::web
     return _compositeOperation == other._compositeOperation && _delay == other._delay
            && _direction == other._direction && _duration == other._duration && _fillMode == other._fillMode
            && _iterationCount == other._iterationCount && _playState == other._playState
-           && ArePointingToEqualData(_timingFunction.get(), other._timingFunction.get());
+           && _timingFunction == other._timingFunction;
   }
 
   TextStream &operator<<(TextStream &ts, const GraphicsLayerAnimation &animation) noexcept
@@ -58,10 +56,7 @@ namespace krys::web
     ts.DumpProperty(u8"fill-mode", animation.GetFillMode());
     ts.DumpProperty(u8"iteration count", animation.IterationCount());
     ts.DumpProperty(u8"play-state", animation.GetPlayState());
-    if (animation.GetTimingFunction())
-    {
-      ts.DumpProperty(u8"timing function", *animation.GetTimingFunction());
-    }
+    ts.DumpProperty(u8"timing function", style::CssText(animation.GetTimingFunction()));
     return ts;
   }
 

@@ -25,12 +25,12 @@
 
 #pragma once
 
+#include "Krystal.Maths/TimingFunction.hpp"
 #include "Krystal.Web/Animation/Timing/AnimationEffectPhase.hpp"
 #include "Krystal.Web/Animation/Timing/FillMode.hpp"
 #include "Krystal.Web/Animation/Timing/PlaybackDirection.hpp"
 #include "Krystal.Web/Animation/Timing/WebAnimationTime.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
-#include "Krystal.Web/Graphics/Animation/TimingFunction.hpp"
 
 namespace krys::web
 {
@@ -59,7 +59,7 @@ namespace krys::web
   /// @see https://drafts.csswg.org/web-animations-2/#timing-model
   struct AnimationEffectTiming
   {
-    RefPtr<web::TimingFunction> TimingFunction {LinearTimingFunction::Create()};
+    krys::TimingFunction TimingFunction;
     FillMode Fill {FillMode::Auto};
     PlaybackDirection Direction {PlaybackDirection::Normal};
     double IterationStart {0};

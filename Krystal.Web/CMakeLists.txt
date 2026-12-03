@@ -1401,7 +1401,6 @@ set(KRYSTAL_WEB_FILEAPI_SOURCES
 set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Animation/AnimationUtilities.hpp
   include/Krystal.Web/Graphics/Animation/IterationCompositeOperation.hpp
-  include/Krystal.Web/Graphics/Animation/TimingFunction.hpp
   include/Krystal.Web/Graphics/Context/GraphicsContext.hpp
   include/Krystal.Web/Graphics/Context/GraphicsContextState.hpp
   include/Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp
@@ -1599,7 +1598,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
 
 set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Animation/AnimationUtilities.cpp
-  src/Graphics/Animation/TimingFunction.cpp
   src/Graphics/Context/GraphicsContext.cpp
   src/Graphics/Context/GraphicsContextState.cpp
   src/Graphics/Context/GraphicsContextSwitcher.cpp

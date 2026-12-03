@@ -25,14 +25,12 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Maths/TimingFunction.hpp"
 #include "Krystal.Web/Css/Values/Easing/CubicBezierEasingFunction.hpp"
 
 namespace krys::web
 {
-  class CubicBezierTimingFunction;
   class RenderStyle;
-  class TimingFunction;
 
   namespace style
   {
@@ -41,10 +39,10 @@ namespace krys::web
     KRYS_NODISCARD css::CubicBezierEasingFunction
       ToCSSCubicBezierEasingFunction(const CubicBezierTimingFunction &, const RenderStyle &) noexcept;
 
-    KRYS_NODISCARD Ref<TimingFunction> CreateTimingFunction(const BuilderState &,
-                                                            const css::CubicBezierEasingFunction &) noexcept;
+    KRYS_NODISCARD TimingFunction CreateTimingFunction(const BuilderState &,
+                                                       const css::CubicBezierEasingFunction &) noexcept;
 
-    KRYS_NODISCARD Ref<TimingFunction>
+    KRYS_NODISCARD TimingFunction
       CreateTimingFunctionDeprecated(const css::CubicBezierEasingFunction &) noexcept;
   }
 }

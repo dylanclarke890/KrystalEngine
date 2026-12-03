@@ -493,37 +493,21 @@ namespace krys::web::style
       return KeyframeRuleCompositeOperation(keyframe).value_or(Animation::InitialCompositeOperation());
     };
 
-    auto timingFunctionForKeyframe = [&](const css::KeyframeRule &keyframe) -> RefPtr<const TimingFunction>
+    auto timingFunctionForKeyframe = [&](const css::KeyframeRule &keyframe) -> TimingFunction
     {
       if (auto timingFunctionCSSValue =
             keyframe.Properties().GetPropertyCSSValue(css::PropertyId::AnimationTimingFunction))
       {
         if (auto timingFunction = CreateTimingFunctionDeprecated(*timingFunctionCSSValue))
         {
-          return timingFunction;
+          return krys::move(*timingFunction);
         }
       }
       if (defaultTimingFunction)
       {
-        return ShareRefPtr(defaultTimingFunction);
+        return *defaultTimingFunction;
       }
-      return ShareRefPtr<const TimingFunction>(&CubicBezierTimingFunction::DefaultTimingFunction());
-    };
-
-    List<RefPtr<const TimingFunction>> timingFunctions;
-    auto uniqueTimingFunctionForKeyframe =
-      [&](const css::KeyframeRule &keyframe) -> RefPtr<const TimingFunction>
-    {
-      auto timingFunction = timingFunctionForKeyframe(keyframe);
-      for (const auto &existingTimingFunction : timingFunctions)
-      {
-        if (*timingFunction == *existingTimingFunction)
-        {
-          return existingTimingFunction;
-        }
-      }
-      timingFunctions.push_back(timingFunction);
-      return timingFunction;
+      return CubicBezierTimingFunction::Ease();
     };
 
     const auto &keyframes = it->second->Keyframes();
@@ -531,14 +515,10 @@ namespace krys::web::style
     struct KeyframeUniqueKey
     {
       css::KeyframeRule::Key Key;
-      RefPtr<const TimingFunction> TimingFunction;
+      krys::TimingFunction TimingFunction;
       CompositeOperation CompositeOperation;
 
-      KRYS_NODISCARD bool operator==(const KeyframeUniqueKey &other) const noexcept
-      {
-        return Key == other.Key && TimingFunction.get() == other.TimingFunction.get()
-               && CompositeOperation == other.CompositeOperation;
-      }
+      KRYS_NODISCARD bool operator==(const KeyframeUniqueKey &) const noexcept = default;
     };
 
     auto hasDuplicateKeys = [&]() -> bool
@@ -547,7 +527,7 @@ namespace krys::web::style
       for (const auto &keyframe : keyframes)
       {
         auto compositeOperation = compositeOperationForKeyframe(*keyframe);
-        auto timingFunction = uniqueTimingFunctionForKeyframe(*keyframe);
+        auto timingFunction = timingFunctionForKeyframe(*keyframe);
         for (auto key : keyframe->Keys())
         {
           KeyframeUniqueKey uniqueKey {key, timingFunction, compositeOperation};
@@ -573,7 +553,7 @@ namespace krys::web::style
     for (const auto &originalKeyframe : keyframes)
     {
       auto compositeOperation = compositeOperationForKeyframe(*originalKeyframe);
-      auto timingFunction = uniqueTimingFunctionForKeyframe(*originalKeyframe);
+      auto timingFunction = timingFunctionForKeyframe(*originalKeyframe);
       for (auto key : originalKeyframe->Keys())
       {
         KeyframeUniqueKey uniqueKey {key, timingFunction, compositeOperation};

@@ -167,7 +167,7 @@ namespace krys::boo::tests
     {
       auto animation = web::GraphicsLayerAnimation::Create();
       animation->SetDuration(100.0);
-      animation->SetTimingFunction(web::LinearTimingFunction::Create());
+      animation->SetTimingFunction(TimingFunction {});
       return animation;
     }
 

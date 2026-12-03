@@ -109,7 +109,7 @@ namespace krys::web
 
     KRYS_NODISCARD AnimationPlayState BackingAnimationPlayState() const noexcept final;
 
-    KRYS_NODISCARD web::TimingFunction *BackingAnimationTimingFunction() const noexcept final;
+    KRYS_NODISCARD const krys::TimingFunction &BackingAnimationTimingFunction() const noexcept final;
   };
 }
 

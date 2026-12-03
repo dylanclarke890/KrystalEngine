@@ -225,7 +225,7 @@ namespace krys::web::style
 
     KRYS_NODISCARD static EasingFunction InitialTimingFunction() noexcept
     {
-      return EasingFunction {CubicBezierTimingFunction::Create()};
+      return EasingFunction::FromKeyword(CubicBezierKeyword::Ease);
     }
 
     KRYS_NODISCARD static SingleAnimationRangeStart InitialRangeStart() noexcept
@@ -243,7 +243,7 @@ namespace krys::web::style
       return _data->_defaultTimingFunctionForKeyframes;
     }
 
-    void SetDefaultTimingFunctionForKeyframes(Maybe<EasingFunction> &&function) noexcept
+    void SetDefaultTimingFunctionForKeyframes(Maybe<EasingFunction> function) noexcept
     {
       _data->_defaultTimingFunctionForKeyframes = krys::move(function);
     }

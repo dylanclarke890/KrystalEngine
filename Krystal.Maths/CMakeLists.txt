@@ -59,6 +59,7 @@ target_sources(Krystal.Maths
       include/Krystal.Maths/SpringSolver.hpp
       include/Krystal.Maths/Swizzle.hpp
       include/Krystal.Maths/Traits.hpp
+      include/Krystal.Maths/TimingFunction.hpp
       include/Krystal.Maths/Transform.hpp
       include/Krystal.Maths/UnitBezier.hpp
       include/Krystal.Maths/Vector.hpp
@@ -86,6 +87,7 @@ target_sources(Krystal.Maths
 
   PRIVATE
     src/Easing.cpp
+    src/TimingFunction.cpp
 
     # Geometry
     src/Geometry/AffineTransform.cpp

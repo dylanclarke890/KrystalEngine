@@ -29,10 +29,10 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Maths/CompositeOperation.hpp"
+#include "Krystal.Maths/TimingFunction.hpp"
 #include "Krystal.Web/Animation/Timing/WebAnimationTime.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
 #include "Krystal.Web/Graphics/Animation/IterationCompositeOperation.hpp"
-#include "Krystal.Web/Graphics/Animation/TimingFunction.hpp"
 #include <cmath>
 
 namespace krys::web

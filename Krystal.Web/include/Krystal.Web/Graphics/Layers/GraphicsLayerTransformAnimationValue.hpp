@@ -39,13 +39,13 @@ namespace krys::web
 
   public:
     GraphicsLayerTransformAnimationValue(double keyTime, TransformOperations value,
-                                         TimingFunction *timingFunction = nullptr) noexcept
+                                         const TimingFunction *timingFunction = nullptr) noexcept
         : GraphicsLayerAnimationValue(keyTime, timingFunction), _value(krys::move(value))
     {
     }
 
     GraphicsLayerTransformAnimationValue(double keyTime, TransformOperation *value,
-                                         TimingFunction *timingFunction = nullptr) noexcept
+                                         const TimingFunction *timingFunction = nullptr) noexcept
         : GraphicsLayerAnimationValue(keyTime, timingFunction),
           _value(value ? TransformOperations {ShareRef(*value)} : TransformOperations {})
     {

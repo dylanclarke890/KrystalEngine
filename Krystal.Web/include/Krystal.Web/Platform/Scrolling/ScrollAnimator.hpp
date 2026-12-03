@@ -38,7 +38,7 @@
 #include "Krystal.Core/Time/MonotonicTime.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
-#include "Krystal.Web/Graphics/Animation/TimingFunction.hpp"
+#include "Krystal.Maths/TimingFunction.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollSnapOffsetsInfo.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 
@@ -63,7 +63,7 @@ namespace krys::web
     /// @brief When the animation's first frame was: its time starts then, so it moves from the frame after.
     Maybe<MonotonicTime::duration> _startTime;
     double _durationInSeconds {0};
-    RefPtr<TimingFunction> _timingFunction;
+    TimingFunction _timingFunction;
 
     Maybe<ScrollSnapOffsetsInfo> _snapOffsetsInfo;
     /// @brief What the area is snapped to on each axis, followed when layout moves the snap positions.

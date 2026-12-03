@@ -99,7 +99,7 @@ namespace krys::web
 
     struct ParsedKeyframe : ComputedKeyframe
     {
-      RefPtr<web::TimingFunction> TimingFunction;
+      krys::TimingFunction TimingFunction;
       Ref<css::MutableStyleProperties> Style;
 
       ParsedKeyframe() noexcept;
@@ -458,9 +458,9 @@ namespace krys::web
     void SetAnimatedPropertiesInStyle(RenderStyle &targetStyle,
                                       const ComputedEffectTiming &computedTiming) const noexcept;
 
-    KRYS_NODISCARD const web::TimingFunction *TimingFunctionForKeyframeAtIndex(size_t index) const noexcept;
+    KRYS_NODISCARD const krys::TimingFunction *TimingFunctionForKeyframeAtIndex(size_t index) const noexcept;
 
-    KRYS_NODISCARD const web::TimingFunction *
+    KRYS_NODISCARD const krys::TimingFunction *
       TimingFunctionForBlendingKeyframe(const BlendingKeyframe &keyframe) const noexcept;
 
     void ComputeStackingContextImpact() noexcept;
@@ -531,7 +531,7 @@ namespace krys::web
       return _blendingKeyframes.Size();
     }
 
-    KRYS_NODISCARD const web::TimingFunction *
+    KRYS_NODISCARD const krys::TimingFunction *
       TimingFunctionForKeyframe(const KeyframeInterpolation::Keyframe &keyframe) const noexcept final;
 
     KRYS_NODISCARD bool

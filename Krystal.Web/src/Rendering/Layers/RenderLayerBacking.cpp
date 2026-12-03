@@ -4044,7 +4044,7 @@ namespace krys::web
         continue;
       }
 
-      auto *tf = currentKeyframe.GetTimingFunction();
+      const auto *tf = currentKeyframe.GetTimingFunction();
       auto size = referenceBoxRect.Size();
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Rotate))

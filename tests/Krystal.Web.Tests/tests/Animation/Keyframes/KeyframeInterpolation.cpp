@@ -38,7 +38,7 @@ namespace krys::web::tests
     struct TestInterpolation final : KeyframeInterpolation
     {
       List<UniquePtr<TestKeyframe>> Keyframes;
-      RefPtr<TimingFunction> Timing;
+      Maybe<TimingFunction> Timing;
       krys::CompositeOperation Operation {krys::CompositeOperation::Replace};
 
       KRYS_NODISCARD krys::CompositeOperation CompositeOperation() const noexcept override
@@ -63,7 +63,7 @@ namespace krys::web::tests
 
       KRYS_NODISCARD const TimingFunction *TimingFunctionForKeyframe(const Keyframe &) const noexcept override
       {
-        return Timing.get();
+        return Timing ? &*Timing : nullptr;
       }
     };
 
@@ -136,8 +136,7 @@ namespace krys::web::tests
     CHECK(composed[0]->Offset() == 0.5);
 
     // A timing function transforms the interval progress.
-    interpolation.Timing =
-      RefPtr<TimingFunction> {StepsTimingFunction::Create(2, StepsTimingFunction::StepPosition::End)};
+    interpolation.Timing = StepsTimingFunction {2, StepPosition::End};
     interpolate(0.6);
     CHECK(progress == Catch::Approx(0));
     interpolate(0.8);

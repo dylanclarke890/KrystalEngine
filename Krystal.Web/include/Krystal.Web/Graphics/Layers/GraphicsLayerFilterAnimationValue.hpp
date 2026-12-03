@@ -39,7 +39,7 @@ namespace krys::web
 
   public:
     GraphicsLayerFilterAnimationValue(double keyTime, FilterOperations value,
-                                      TimingFunction *timingFunction = nullptr) noexcept
+                                      const TimingFunction *timingFunction = nullptr) noexcept
         : GraphicsLayerAnimationValue(keyTime, timingFunction), _value(krys::move(value))
     {
     }

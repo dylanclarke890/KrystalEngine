@@ -25,7 +25,6 @@
 #include "Krystal.Web/Style/Values/Easing/SpringEasingFunction.hpp"
 
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Graphics/Animation/TimingFunction.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 
@@ -35,32 +34,31 @@ namespace krys::web::style
                                                       const RenderStyle &style) noexcept
   {
     return css::SpringEasingFunction {{
-      .Mass = ConvertToCSS(Number<css::SpringEasingParameters::Positive> {function.Mass()}, style),
-      .Stiffness = ConvertToCSS(Number<css::SpringEasingParameters::Positive> {function.Stiffness()}, style),
-      .Damping = ConvertToCSS(Number<css::NonNegative> {function.Damping()}, style),
-      .InitialVelocity = ConvertToCSS(Number<> {function.InitialVelocity()}, style),
+      .Mass = ConvertToCSS(Number<css::SpringEasingParameters::Positive> {function.Mass}, style),
+      .Stiffness = ConvertToCSS(Number<css::SpringEasingParameters::Positive> {function.Stiffness}, style),
+      .Damping = ConvertToCSS(Number<css::NonNegative> {function.Damping}, style),
+      .InitialVelocity = ConvertToCSS(Number<> {function.InitialVelocity}, style),
     }};
   }
 
-  Ref<TimingFunction> CreateTimingFunction(const BuilderState &state,
-                                           const css::SpringEasingFunction &function) noexcept
+  TimingFunction CreateTimingFunction(const BuilderState &state,
+                                      const css::SpringEasingFunction &function) noexcept
   {
-    return SpringTimingFunction::Create(
+    return SpringTimingFunction {
       ConvertToStyle(function->Mass, state).Value, ConvertToStyle(function->Stiffness, state).Value,
-      ConvertToStyle(function->Damping, state).Value, ConvertToStyle(function->InitialVelocity, state).Value);
+      ConvertToStyle(function->Damping, state).Value, ConvertToStyle(function->InitialVelocity, state).Value};
   }
 
-  Ref<TimingFunction> CreateTimingFunctionDeprecated(const css::SpringEasingFunction &function) noexcept
+  TimingFunction CreateTimingFunctionDeprecated(const css::SpringEasingFunction &function) noexcept
   {
     if (!css::CollectComputedStyleDependencies(function).CanResolveDependenciesWithConversionData({}))
     {
-      return SpringTimingFunction::Create(1, 1, 0, 0);
+      return SpringTimingFunction {1, 1, 0, 0};
     }
 
-    return SpringTimingFunction::Create(
-      ConvertToStyleNoConversionDataRequired(function->Mass).Value,
-      ConvertToStyleNoConversionDataRequired(function->Stiffness).Value,
-      ConvertToStyleNoConversionDataRequired(function->Damping).Value,
-      ConvertToStyleNoConversionDataRequired(function->InitialVelocity).Value);
+    return SpringTimingFunction {ConvertToStyleNoConversionDataRequired(function->Mass).Value,
+                                 ConvertToStyleNoConversionDataRequired(function->Stiffness).Value,
+                                 ConvertToStyleNoConversionDataRequired(function->Damping).Value,
+                                 ConvertToStyleNoConversionDataRequired(function->InitialVelocity).Value};
   }
 }

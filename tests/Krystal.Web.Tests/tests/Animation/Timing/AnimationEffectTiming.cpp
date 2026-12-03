@@ -105,7 +105,7 @@ namespace krys::web::tests
     SECTION("the timing function transforms the progress")
     {
       auto timing = MakeTiming();
-      timing.TimingFunction = StepsTimingFunction::Create(2, StepsTimingFunction::StepPosition::End);
+      timing.TimingFunction = StepsTimingFunction {2, StepPosition::End};
       CHECK(timing.Resolve(AtLocalTime(1.5)).TransformedProgress == 0);
       CHECK(timing.Resolve(AtLocalTime(2.5)).TransformedProgress == 0.5);
     }

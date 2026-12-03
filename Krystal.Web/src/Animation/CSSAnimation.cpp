@@ -195,9 +195,9 @@ namespace krys::web
     return _backingStyleAnimation.GetPlayState();
   }
 
-  TimingFunction *CSSAnimation::BackingAnimationTimingFunction() const noexcept
+  const TimingFunction &CSSAnimation::BackingAnimationTimingFunction() const noexcept
   {
-    return _backingStyleAnimation.GetTimingFunction().Value.get();
+    return _backingStyleAnimation.GetTimingFunction().Value;
   }
 
   void CSSAnimation::SyncStyleOriginatedTimeline() noexcept

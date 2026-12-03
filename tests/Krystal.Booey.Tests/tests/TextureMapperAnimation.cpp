@@ -24,7 +24,7 @@ namespace krys::boo::tests
       animation->SetDuration(1.0);
       animation->SetIterationCount(iterations);
       animation->SetDirection(direction);
-      animation->SetTimingFunction(web::LinearTimingFunction::Create());
+      animation->SetTimingFunction(TimingFunction {});
       return animation;
     }
 

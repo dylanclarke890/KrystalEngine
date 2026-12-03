@@ -31,7 +31,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/CompositeOperation.hpp"
-#include "Krystal.Web/Graphics/Animation/TimingFunction.hpp"
+#include "Krystal.Maths/TimingFunction.hpp"
 
 namespace krys
 {
@@ -73,8 +73,8 @@ namespace krys::web
     Maybe<double> _duration;
     double _iterationCount {1.0};
     double _playbackRate {1};
-    RefPtr<TimingFunction> _timingFunction;
-    RefPtr<TimingFunction> _defaultTimingFunctionForKeyframes;
+    TimingFunction _timingFunction {CubicBezierTimingFunction::Ease()};
+    Maybe<TimingFunction> _defaultTimingFunctionForKeyframes;
     CompositeOperation _compositeOperation {CompositeOperation::Replace};
     Direction _direction {Direction::Normal};
     FillMode _fillMode {FillMode::None};
@@ -174,22 +174,22 @@ namespace krys::web
       _playState = playState;
     }
 
-    KRYS_NODISCARD RefPtr<TimingFunction> GetTimingFunction() const noexcept
+    KRYS_NODISCARD const TimingFunction &GetTimingFunction() const noexcept
     {
       return _timingFunction;
     }
 
-    void SetTimingFunction(RefPtr<TimingFunction> &&function) noexcept
+    void SetTimingFunction(TimingFunction function) noexcept
     {
       _timingFunction = krys::move(function);
     }
 
-    KRYS_NODISCARD RefPtr<TimingFunction> DefaultTimingFunctionForKeyframes() const noexcept
+    KRYS_NODISCARD const Maybe<TimingFunction> &DefaultTimingFunctionForKeyframes() const noexcept
     {
       return _defaultTimingFunctionForKeyframes;
     }
 
-    void SetDefaultTimingFunctionForKeyframes(RefPtr<TimingFunction> &&function) noexcept
+    void SetDefaultTimingFunctionForKeyframes(Maybe<TimingFunction> function) noexcept
     {
       _defaultTimingFunctionForKeyframes = krys::move(function);
     }

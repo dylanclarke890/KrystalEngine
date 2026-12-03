@@ -25,14 +25,12 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Maths/TimingFunction.hpp"
 #include "Krystal.Web/Css/Values/Easing/StepsEasingFunction.hpp"
 
 namespace krys::web
 {
   class RenderStyle;
-  class StepsTimingFunction;
-  class TimingFunction;
 
   namespace style
   {
@@ -41,10 +39,9 @@ namespace krys::web
     KRYS_NODISCARD css::StepsEasingFunction ToCSSStepsEasingFunction(const StepsTimingFunction &,
                                                                      const RenderStyle &) noexcept;
 
-    KRYS_NODISCARD Ref<TimingFunction> CreateTimingFunction(const BuilderState &,
-                                                            const css::StepsEasingFunction &) noexcept;
+    KRYS_NODISCARD TimingFunction CreateTimingFunction(const BuilderState &,
+                                                       const css::StepsEasingFunction &) noexcept;
 
-    KRYS_NODISCARD Ref<TimingFunction>
-      CreateTimingFunctionDeprecated(const css::StepsEasingFunction &) noexcept;
+    KRYS_NODISCARD TimingFunction CreateTimingFunctionDeprecated(const css::StepsEasingFunction &) noexcept;
   }
 }

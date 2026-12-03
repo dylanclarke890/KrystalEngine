@@ -26,9 +26,9 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/Graphics/Animation/TimingFunction.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/TimingFunction.hpp"
 
 namespace krys::web
 {
@@ -39,7 +39,7 @@ namespace krys::web
   {
   private:
     double _keyTime;
-    const RefPtr<TimingFunction> _timingFunction;
+    Maybe<TimingFunction> _timingFunction;
 
   public:
     virtual ~GraphicsLayerAnimationValue() noexcept = default;
@@ -51,7 +51,7 @@ namespace krys::web
 
     KRYS_NODISCARD const TimingFunction *GetTimingFunction() const noexcept
     {
-      return _timingFunction.get();
+      return _timingFunction ? &*_timingFunction : nullptr;
     }
 
     KRYS_NODISCARD virtual UniquePtr<GraphicsLayerAnimationValue> Clone() const noexcept = 0;
@@ -59,17 +59,13 @@ namespace krys::web
     void operator=(const GraphicsLayerAnimationValue &) = delete;
 
   protected:
-    GraphicsLayerAnimationValue(double keyTime, TimingFunction *timingFunction = nullptr) noexcept
-        : _keyTime(keyTime), _timingFunction(ShareRefPtr(timingFunction))
+    GraphicsLayerAnimationValue(double keyTime, const TimingFunction *timingFunction = nullptr) noexcept
+        : _keyTime(keyTime),
+          _timingFunction(timingFunction ? Maybe<TimingFunction> {*timingFunction} : Maybe<TimingFunction> {})
     {
     }
 
-    explicit GraphicsLayerAnimationValue(const GraphicsLayerAnimationValue &other) noexcept
-        : _keyTime(other._keyTime),
-          _timingFunction(other._timingFunction ? RefPtr<TimingFunction> {other._timingFunction->Clone()}
-                                                : nullptr)
-    {
-    }
+    explicit GraphicsLayerAnimationValue(const GraphicsLayerAnimationValue &) noexcept = default;
 
     GraphicsLayerAnimationValue(GraphicsLayerAnimationValue &&) noexcept = default;
   };

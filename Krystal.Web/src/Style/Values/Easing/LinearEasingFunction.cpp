@@ -25,7 +25,6 @@
 #include "Krystal.Web/Style/Values/Easing/LinearEasingFunction.hpp"
 
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Graphics/Animation/TimingFunction.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 #include <algorithm>
@@ -37,7 +36,7 @@ namespace krys::web::style
                                                       const RenderStyle &style) noexcept
   {
     css::CommaSeparatedList<css::LinearEasingParameters::Stop> stops;
-    for (const auto &point : function.Points())
+    for (const auto &point : function.Points)
     {
       stops.Value.push_back(css::LinearEasingParameters::Stop {
         .Output = ConvertToCSS(Number<> {point.Value}, style),
@@ -48,7 +47,7 @@ namespace krys::web::style
   }
 
   template <typename Resolver>
-  KRYS_NODISCARD static Ref<TimingFunction>
+  KRYS_NODISCARD static TimingFunction
     CreateTimingFunctionWithResolver(const css::LinearEasingFunction &function, Resolver resolver) noexcept
   {
     // https://drafts.csswg.org/css-easing-2/#create-a-linear-easing-function
@@ -137,7 +136,7 @@ namespace krys::web::style
 
     // 5. For runs of items in function’s points that have a null input, assign a number to the input by
     // linearly interpolating between the closest previous and next points that have a non-null input.
-    List<LinearTimingFunction::Point> resolvedPoints;
+    List<LinearEasingPoint> resolvedPoints;
     resolvedPoints.reserve(points.size());
 
     Maybe<size_t> missingInputRunStart;
@@ -176,21 +175,21 @@ namespace krys::web::style
     krys_debug_assert(resolvedPoints.size() == points.size());
 
     // 6. Return function.
-    return LinearTimingFunction::Create(krys::move(resolvedPoints));
+    return LinearTimingFunction {krys::move(resolvedPoints)};
   }
 
-  Ref<TimingFunction> CreateTimingFunction(const BuilderState &state,
-                                           const css::LinearEasingFunction &function) noexcept
+  TimingFunction CreateTimingFunction(const BuilderState &state,
+                                      const css::LinearEasingFunction &function) noexcept
   {
     return CreateTimingFunctionWithResolver(function, [&](const auto &value) -> double
                                             { return ConvertToStyle(value, state).Value; });
   }
 
-  Ref<TimingFunction> CreateTimingFunctionDeprecated(const css::LinearEasingFunction &function) noexcept
+  TimingFunction CreateTimingFunctionDeprecated(const css::LinearEasingFunction &function) noexcept
   {
     if (!css::CollectComputedStyleDependencies(function).CanResolveDependenciesWithConversionData({}))
     {
-      return LinearTimingFunction::Create();
+      return TimingFunction {};
     }
 
     return CreateTimingFunctionWithResolver(function, [&](const auto &value) -> double

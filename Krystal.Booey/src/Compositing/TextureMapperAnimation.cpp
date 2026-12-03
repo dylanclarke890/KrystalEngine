@@ -196,7 +196,7 @@ namespace krys::boo
       return matrix;
     }
 
-    KRYS_NODISCARD const web::TimingFunction &
+    KRYS_NODISCARD const TimingFunction &
       TimingFunctionForAnimationValue(const web::GraphicsLayerAnimationValue &animationValue,
                                       const TextureMapperAnimation &animation) noexcept
     {
@@ -204,11 +204,7 @@ namespace krys::boo
       {
         return *function;
       }
-      if (const auto *function = animation.GetTimingFunction())
-      {
-        return *function;
-      }
-      return web::CubicBezierTimingFunction::DefaultTimingFunction();
+      return animation.GetTimingFunction();
     }
   }
 
@@ -219,9 +215,8 @@ namespace krys::boo
                                                  MonotonicTime::duration startTime, web::Seconds pauseTime,
                                                  State state) noexcept
       : _name(name), _keyframes(keyframes),
-        _timingFunction(animation.DefaultTimingFunctionForKeyframes()
-                          ? animation.DefaultTimingFunctionForKeyframes()->Clone()
-                          : animation.GetTimingFunction()->Clone()),
+        _timingFunction(
+          animation.DefaultTimingFunctionForKeyframes().value_or(animation.GetTimingFunction())),
         _iterationCount(animation.IterationCount()), _duration(animation.Duration().value_or(0)),
         _direction(animation.GetDirection()), _fillsForwards(animation.FillsForwards()),
         _startTime(startTime), _pauseTime(pauseTime), _lastRefreshedTime(startTime), _state(state)
@@ -229,7 +224,7 @@ namespace krys::boo
   }
 
   TextureMapperAnimation::TextureMapperAnimation(const TextureMapperAnimation &other) noexcept
-      : _name(other._name), _keyframes(other._keyframes), _timingFunction(other._timingFunction->Clone()),
+      : _name(other._name), _keyframes(other._keyframes), _timingFunction(other._timingFunction),
         _iterationCount(other._iterationCount), _duration(other._duration), _direction(other._direction),
         _fillsForwards(other._fillsForwards), _startTime(other._startTime), _pauseTime(other._pauseTime),
         _totalRunningTime(other._totalRunningTime), _lastRefreshedTime(other._lastRefreshedTime),
@@ -241,7 +236,7 @@ namespace krys::boo
   {
     _name = other._name;
     _keyframes = other._keyframes;
-    _timingFunction = other._timingFunction->Clone();
+    _timingFunction = other._timingFunction;
     _iterationCount = other._iterationCount;
     _duration = other._duration;
     _direction = other._direction;
