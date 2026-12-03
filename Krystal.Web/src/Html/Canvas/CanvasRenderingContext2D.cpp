@@ -191,8 +191,8 @@ namespace krys::web::html
     }
     else
     {
-      fontDescription.SetOneFamily(StringAtom(DefaultFontFamily));
-      fontDescription.SetSpecifiedSize(DefaultFontSize);
+      fontDescription.Families[0] = StringAtom(DefaultFontFamily);
+      fontDescription.SpecifiedSize = DefaultFontSize;
       fontDescription.SetComputedSize(DefaultFontSize);
     }
     // The font's own longhands come from the new font; the other text drawing styles apply over it.

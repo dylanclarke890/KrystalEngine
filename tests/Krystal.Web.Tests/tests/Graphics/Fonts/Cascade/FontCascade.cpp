@@ -15,7 +15,7 @@ namespace krys::web::tests
     {
       RegisterAhem();
       FontCascadeDescription description;
-      description.SetFamilies({StringAtom {u8"Ahem"}});
+      description.Families = {StringAtom {u8"Ahem"}};
       description.SetComputedSize(size);
       FontCascade cascade {krys::move(description)};
       cascade.Update();
@@ -257,7 +257,7 @@ namespace krys::web::tests
       CHECK(width == std::round(cascade.PrimaryFont()->AvgCharWidth()));
 
       FontCascadeDescription description;
-      description.SetFamilies({StringAtom {u8"Times"}});
+      description.Families = {StringAtom {u8"Times"}};
       CHECK_FALSE(FontCascade {krys::move(description)}.HasValidAverageCharWidth());
     }
 

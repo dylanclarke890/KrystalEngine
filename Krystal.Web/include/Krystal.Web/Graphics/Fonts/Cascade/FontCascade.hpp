@@ -277,12 +277,12 @@ namespace krys::web
 
     KRYS_NODISCARD uint32 FamilyCount() const noexcept
     {
-      return _fontDescription.FamilyCount();
+      return _fontDescription.Families.size();
     }
 
     KRYS_NODISCARD const StringAtom &FamilyAt(uint32 i) const noexcept
     {
-      return _fontDescription.FamilyAt(i);
+      return _fontDescription.Families[i];
     }
 
     /// @brief A null return value indicates "font-style: normal".
@@ -557,7 +557,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool ComputeEnableKerning() const noexcept
     {
-      auto kerning = _fontDescription.GetKerning();
+      auto kerning = _fontDescription.FontKerning;
       if (kerning == Kerning::Normal)
       {
         return true;

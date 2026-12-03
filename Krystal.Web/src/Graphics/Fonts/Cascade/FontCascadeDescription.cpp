@@ -1,42 +1,39 @@
-﻿/*
- * Copyright (C) 2007 Nicholas Shanks <contact@nickshanks.com>
- * Copyright (C) 2008-2021 Apple Inc. All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions
- * are met:
- *
- * 1.  Redistributions of source code must retain the above copyright
- *     notice, this list of conditions and the following disclaimer.
- * 2.  Redistributions in binary form must reproduce the above copyright
- *     notice, this list of conditions and the following disclaimer in the
- *     documentation and/or other materials provided with the distribution.
- * 3.  Neither the name of Apple Inc. ("Apple") nor the names of
- *     its contributors may be used to endorse or promote products derived
- *     from this software without specific prior written permission.
- *
- * THIS SOFTWARE IS PROVIDED BY APPLE AND ITS CONTRIBUTORS "AS IS" AND ANY
- * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL APPLE OR ITS CONTRIBUTORS BE LIABLE FOR ANY
- * DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
- * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
-#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
+﻿#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
+#include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Web/Css/Font/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
-#include <functional>
 
 namespace krys::web
 {
+  bool FontCascadeDescription::UseFixedDefaultSize() const noexcept
+  {
+    return Families.size() == 1 && Families[0] == css::generic_font_family_names::MonospaceFamily();
+  }
+
+  css::ValueId FontCascadeDescription::KeywordSizeAsIdentifier() const noexcept
+  {
+    krys_debug_assert(KeywordSize <= 8);
+    return KeywordSize ? static_cast<css::ValueId>(ToUnderlying(css::ValueId::XxSmall) + KeywordSize - 1)
+                       : css::ValueId::Invalid;
+  }
+
+  void FontCascadeDescription::SetKeywordSizeFromIdentifier(css::ValueId identifier) noexcept
+  {
+    static_assert(ToUnderlying(css::ValueId::XxxLarge) - ToUnderlying(css::ValueId::XxSmall) + 1 == 8);
+    if (identifier == css::ValueId::Invalid)
+    {
+      KeywordSize = 0;
+      return;
+    }
+    krys_debug_assert(identifier >= css::ValueId::XxSmall && identifier <= css::ValueId::XxxLarge);
+    KeywordSize = static_cast<uint8>(ToUnderlying(identifier) - ToUnderlying(css::ValueId::XxSmall) + 1);
+  }
+
   FontSelectionValue FontCascadeDescription::LighterWeight(FontSelectionValue weight) noexcept
   {
+    // The table's rows, from the lightest: under 100 stays, under 550 is 100, under 750 is 400, else 700.
     if (weight < FontSelectionValue(100))
     {
       return weight;
@@ -45,15 +42,12 @@ namespace krys::web
     {
       return FontSelectionValue(100);
     }
-    if (weight < FontSelectionValue(750))
-    {
-      return FontSelectionValue(400);
-    }
-    return FontSelectionValue(700);
+    return FontSelectionValue(weight < FontSelectionValue(750) ? 400 : 700);
   }
 
   FontSelectionValue FontCascadeDescription::BolderWeight(FontSelectionValue weight) noexcept
   {
+    // The table's rows, from the lightest: under 350 is 400, under 550 is 700, under 900 is 900, else stays.
     if (weight < FontSelectionValue(350))
     {
       return FontSelectionValue(400);
@@ -62,50 +56,35 @@ namespace krys::web
     {
       return FontSelectionValue(700);
     }
-    if (weight < FontSelectionValue(900))
-    {
-      return FontSelectionValue(900);
-    }
-    return weight;
-  }
-
-  bool FontCascadeDescription::FamilyNamesAreEqual(const StringAtom &family1,
-                                                   const StringAtom &family2) noexcept
-  {
-    return text::IsASCIICaselessEqual(family1.View(), family2.View());
-  }
-
-  size_t FontCascadeDescription::FamilyNameHash(const StringAtom &family) noexcept
-  {
-    return FastHash<utf8_string> {}(FoldedFamilyName(family.View()));
-  }
-
-  utf8_string FontCascadeDescription::FoldedFamilyName(utf8_stringview family) noexcept
-  {
-    return text::ToASCIILower(family);
-  }
-
-  FontSmoothingMode FontCascadeDescription::UsedFontSmoothing() const noexcept
-  {
-    return FontSmoothing();
+    return weight < FontSelectionValue(900) ? FontSelectionValue(900) : weight;
   }
 
   void FontCascadeDescription::ResolveFontSizeAdjustFromFontIfNeeded(const Font &font) noexcept
   {
-    auto fontSizeAdjust = SizeAdjust;
-    if (!fontSizeAdjust.ShouldResolveFromFont())
+    if (!SizeAdjust.ShouldResolveFromFont())
     {
       return;
     }
-
-    // The font's metrics are at its own size, which @font-face's size-adjust can make differ from the
+    // The font's metrics are at its own size, which `@font-face`'s `size-adjust` can make differ from the
     // computed size.
-    auto aspectValue = fontSizeAdjust.Resolve(font.Instance().Size, font.Metrics());
-    if (!aspectValue)
+    if (const auto aspect = SizeAdjust.Resolve(font.Instance().Size, font.Metrics()))
     {
-      return;
+      SizeAdjust.Value = *aspect;
     }
-    fontSizeAdjust.Value = *aspectValue;
-    SizeAdjust = fontSizeAdjust;
+  }
+
+  bool FamilyNamesAreEqual(const StringAtom &a, const StringAtom &b) noexcept
+  {
+    return text::IsASCIICaselessEqual(a.View(), b.View());
+  }
+
+  size_t FamilyNameHash(const StringAtom &family) noexcept
+  {
+    return FastHash<utf8_string> {}(FoldedFamilyName(family.View()));
+  }
+
+  utf8_string FoldedFamilyName(utf8_stringview family) noexcept
+  {
+    return text::ToASCIILower(family);
   }
 }

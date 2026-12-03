@@ -56,7 +56,7 @@ namespace krys::web
 {
   class Element;
   class FontCascade;
-  class FontCascadeDescription;
+  struct FontCascadeDescription;
   struct FontMetrics;
   class FontSelectionValue;
   class LayoutUnit;

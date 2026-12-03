@@ -90,7 +90,7 @@ namespace krys::web
           ((firstLetterStyle.InitialLetter().Height() - 1) * static_cast<float>(lineHeight)
            + static_cast<float>(paragraph->Style().MetricsOfPrimaryFont().RoundedCapHeight()))
           / capRatio;
-        newFontDescription.SetSpecifiedSize(startingFontSize);
+        newFontDescription.SpecifiedSize = startingFontSize;
         newFontDescription.SetComputedSize(startingFontSize);
         firstLetterStyle.SetFontDescription(krys::move(newFontDescription));
 
@@ -101,7 +101,7 @@ namespace krys::web
         while (actualCapHeight > desiredCapHeight)
         {
           auto smallerFontDescription = firstLetterStyle.GetFontDescription();
-          smallerFontDescription.SetSpecifiedSize(smallerFontDescription.SpecifiedSize() - 1);
+          smallerFontDescription.SpecifiedSize = smallerFontDescription.SpecifiedSize - 1;
           smallerFontDescription.SetComputedSize(smallerFontDescription.ComputedSize - 1);
           firstLetterStyle.SetFontDescription(krys::move(smallerFontDescription));
           actualCapHeight = firstLetterStyle.MetricsOfPrimaryFont().RoundedCapHeight();

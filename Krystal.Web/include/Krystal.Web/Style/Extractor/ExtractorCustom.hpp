@@ -2887,7 +2887,7 @@ namespace krys::web::style
 
       // When we add font-language-override, also add code to check for non-expressible values for it here.
       return variantSettingsOmittingExpressible.IsAllNormal() && fontWidth && fontStyle
-             && description.SizeAdjust.IsNone() && description.GetKerning() == Kerning::Auto
+             && description.SizeAdjust.IsNone() && description.FontKerning == Kerning::Auto
              && description.FeatureSettings.empty() && description.OpticalSizing == FontOpticalSizing::Auto
              && description.VariationSettings.empty();
     };

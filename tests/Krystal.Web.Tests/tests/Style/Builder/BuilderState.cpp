@@ -141,7 +141,7 @@ namespace krys::web::style::tests
     {
       State->SetFontDescriptionFontSize(20);
       CHECK(State->FontDirty());
-      CHECK(Style.GetFontDescription().SpecifiedSize() == 20);
+      CHECK(Style.GetFontDescription().SpecifiedSize == 20);
       CHECK(Style.GetFontDescription().ComputedSize == 20);
     }
 
@@ -150,13 +150,13 @@ namespace krys::web::style::tests
       State->SetUsedZoom(2);
       CHECK(State->FontDirty());
       State->SetFontDescriptionFontSize(10);
-      CHECK(Style.GetFontDescription().SpecifiedSize() == 10);
+      CHECK(Style.GetFontDescription().SpecifiedSize == 10);
       CHECK(Style.GetFontDescription().ComputedSize == 20);
       CHECK(Style.GetFontDescription().UsedZoomFactor == 2);
 
       FontCascadeDescription description;
       State->SetFontSize(description, 5);
-      CHECK(description.SpecifiedSize() == 5);
+      CHECK(description.SpecifiedSize == 5);
       CHECK(description.ComputedSize == 10);
     }
 

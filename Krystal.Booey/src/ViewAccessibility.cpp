@@ -169,7 +169,7 @@ namespace krys::boo
       pal::AccessibilityTextStyle result;
       // The face used, rather than the family asked for (which may be a generic family).
       result.FontName = style.GetFontCascade().PrimaryFont()->Instance().FamilyName();
-      if (result.FontName.empty() && font.FamilyCount())
+      if (result.FontName.empty() && font.Families.size())
       {
         result.FontName = font.FirstFamily().ToString();
       }

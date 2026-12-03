@@ -706,7 +706,7 @@ namespace krys::web
       bool shouldSetFontSize = false;
       {
         auto *renderStyle = node->ComputedStyle();
-        shouldSetFontSize = renderStyle->GetFontDescription().KeywordSize();
+        shouldSetFontSize = renderStyle->GetFontDescription().KeywordSize;
       }
 
       if (shouldSetFontSize)

@@ -235,9 +235,9 @@ namespace krys::web::html
     }
     serializedFont.Append(font.ComputedSize, u8"px");
 
-    for (uint32 i = 0; i < font.FamilyCount(); ++i)
+    for (uint32 i = 0; i < font.Families.size(); ++i)
     {
-      auto family = font.FamilyAt(i).View();
+      auto family = font.Families[i].View();
       // The generic families' internal names serialise as their keywords.
       constexpr utf8_stringview internalPrefix = u8"-internal-";
       if (family.starts_with(internalPrefix))
@@ -3701,7 +3701,7 @@ namespace krys::web::html
                                                             bool includeFontLonghands) const noexcept
   {
     const auto &state = GetState();
-    fontDescription.SetKerning(ToKerning(state.FontKerning));
+    fontDescription.FontKerning = ToKerning(state.FontKerning);
     fontDescription.RenderingMode = ToTextRenderingMode(state.TextRendering);
     // An empty language is explicitly unknown.
     fontDescription.Locale =

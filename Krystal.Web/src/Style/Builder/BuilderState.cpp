@@ -194,14 +194,14 @@ namespace krys::web::style
       return;
     }
 
-    SetFontDescriptionFontSize(_style.GetFontDescription().SpecifiedSize());
+    SetFontDescriptionFontSize(_style.GetFontDescription().SpecifiedSize);
   }
 
   void BuilderState::UpdateFontForGenericFamilyChange() noexcept
   {
     const auto &childFont = _style.GetFontDescription();
 
-    if (childFont.IsAbsoluteSize())
+    if (childFont.IsAbsoluteSize)
     {
       return;
     }
@@ -230,8 +230,8 @@ namespace krys::web::style
       auto defaultSize = settings.DefaultFontSize;
       float fixedScaleFactor =
         (fixedSize && defaultSize) ? static_cast<float>(fixedSize) / static_cast<float>(defaultSize) : 1;
-      return parentFont.UseFixedDefaultSize() ? childFont.SpecifiedSize() / fixedScaleFactor
-                                              : childFont.SpecifiedSize() * fixedScaleFactor;
+      return parentFont.UseFixedDefaultSize() ? childFont.SpecifiedSize / fixedScaleFactor
+                                              : childFont.SpecifiedSize * fixedScaleFactor;
     }();
 
     auto newFontDescription = childFont;
@@ -264,9 +264,9 @@ namespace krys::web::style
 
   void BuilderState::SetFontSize(FontCascadeDescription &fontDescription, float size) noexcept
   {
-    fontDescription.SetSpecifiedSize(size);
+    fontDescription.SpecifiedSize = size;
     auto computedFontSize = style::ComputedFontSizeFromSpecifiedSize(
-      size, fontDescription.IsAbsoluteSize(), UseSVGZoomRules(), &Style(), GetDocument());
+      size, fontDescription.IsAbsoluteSize, UseSVGZoomRules(), &Style(), GetDocument());
     fontDescription.SetComputedSize(computedFontSize.Size, computedFontSize.UsedZoomFactor);
   }
 

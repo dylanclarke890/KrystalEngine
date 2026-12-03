@@ -186,12 +186,11 @@ namespace krys::web::tests
   TEST_CASE("FontCascadeDescription", "[Graphics][FontDescription]")
   {
     FontCascadeDescription description;
-    CHECK(description.FamilyCount() == 1);
+    CHECK(description.Families.size() == 1);
     CHECK(description.FirstFamily() == null);
-    CHECK(description.KeywordSize() == 0);
+    CHECK(description.KeywordSize == 0);
     CHECK(description.KeywordSizeAsIdentifier() == css::ValueId::Invalid);
-    CHECK(description.GetKerning() == Kerning::Auto);
-    CHECK(description.UsedFontSmoothing() == FontSmoothingMode::Auto);
+    CHECK(description.FontKerning == Kerning::Auto);
 
     SECTION("relative weights")
     {
@@ -209,42 +208,41 @@ namespace krys::web::tests
     SECTION("keyword sizes")
     {
       description.SetKeywordSizeFromIdentifier(css::ValueId::XxSmall);
-      CHECK(description.KeywordSize() == 1);
+      CHECK(description.KeywordSize == 1);
       description.SetKeywordSizeFromIdentifier(css::ValueId::XxxLarge);
-      CHECK(description.KeywordSize() == 8);
+      CHECK(description.KeywordSize == 8);
       CHECK(description.KeywordSizeAsIdentifier() == css::ValueId::XxxLarge);
       description.SetKeywordSizeFromIdentifier(css::ValueId::Invalid);
-      CHECK(description.KeywordSize() == 0);
+      CHECK(description.KeywordSize == 0);
     }
 
     SECTION("families")
     {
-      description.SetOneFamily(css::generic_font_family_names::MonospaceFamily());
+      description.Families[0] = css::generic_font_family_names::MonospaceFamily();
       CHECK(description.UseFixedDefaultSize());
-      description.SetFamilies(
-        List<StringAtom> {StringAtom {u8"Arial"}, css::generic_font_family_names::SerifFamily()});
+      description.Families =
+        List<StringAtom> {StringAtom {u8"Arial"}, css::generic_font_family_names::SerifFamily()};
       CHECK_FALSE(description.UseFixedDefaultSize());
-      CHECK(description.FamilyCount() == 2);
-      CHECK(description.FamilyAt(1) == css::generic_font_family_names::SerifFamily());
+      CHECK(description.Families.size() == 2);
+      CHECK(description.Families[1] == css::generic_font_family_names::SerifFamily());
 
-      CHECK(FontCascadeDescription::FamilyNamesAreEqual(u8"Arial", u8"aRIAL"));
-      CHECK_FALSE(FontCascadeDescription::FamilyNamesAreEqual(u8"Arial", u8"Arial2"));
-      CHECK(FontCascadeDescription::FamilyNameHash(u8"Arial")
-            == FontCascadeDescription::FamilyNameHash(u8"ARIAL"));
-      CHECK(FontCascadeDescription::FoldedFamilyName(u8"Times New Roman") == u8"times new roman");
+      CHECK(FamilyNamesAreEqual(u8"Arial", u8"aRIAL"));
+      CHECK_FALSE(FamilyNamesAreEqual(u8"Arial", u8"Arial2"));
+      CHECK(FamilyNameHash(u8"Arial") == FamilyNameHash(u8"ARIAL"));
+      CHECK(FoldedFamilyName(u8"Times New Roman") == u8"times new roman");
     }
 
     SECTION("equality")
     {
       FontCascadeDescription other;
       CHECK(description == other);
-      other.SetSpecifiedSize(12.f);
+      other.SpecifiedSize = 12.f;
       CHECK(description != other);
       other = description;
-      other.SetIsSpecifiedFont(true);
+      other.IsSpecifiedFont = true;
       CHECK(description != other);
       other = description;
-      other.SetFamilies(List<StringAtom> {StringAtom {u8"Arial"}});
+      other.Families = List<StringAtom> {StringAtom {u8"Arial"}};
       CHECK(description != other);
     }
   }
@@ -254,7 +252,7 @@ namespace krys::web::tests
     FontCascadeDescription description;
     description.SetComputedSize(20.f);
     description.DisableLigaturesForSpacing = true;
-    description.SetKerning(Kerning::NoShift);
+    description.FontKerning = Kerning::NoShift;
     FontCascade cascade {krys::move(description)};
 
     CHECK(cascade.Size() == 20.f);
@@ -301,10 +299,10 @@ namespace krys::web::tests
 
     SECTION("kerning")
     {
-      cascade.MutableFontDescription().SetKerning(Kerning::Normal);
+      cascade.MutableFontDescription().FontKerning = Kerning::Normal;
       cascade.UpdateEnableKerning();
       CHECK(cascade.EnableKerning());
-      cascade.MutableFontDescription().SetKerning(Kerning::Auto);
+      cascade.MutableFontDescription().FontKerning = Kerning::Auto;
       cascade.MutableFontDescription().RenderingMode = TextRenderingMode::OptimizeSpeed;
       cascade.UpdateEnableKerning();
       cascade.UpdateRequiresShaping();

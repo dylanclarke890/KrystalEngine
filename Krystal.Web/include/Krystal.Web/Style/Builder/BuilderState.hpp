@@ -41,7 +41,7 @@
 
 namespace krys::web
 {
-  class FontCascadeDescription;
+  struct FontCascadeDescription;
   class StyleImage;
 }
 

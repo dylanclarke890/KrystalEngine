@@ -204,12 +204,12 @@ namespace krys::web
   KRYS_NODISCARD static FontRanges RealizeNextFallback(const FontCascadeDescription &description,
                                                        uint32 &index, FontSelector *fontSelector) noexcept
   {
-    krys_debug_assert(index < description.FamilyCount());
+    krys_debug_assert(index < description.Families.size());
 
     auto &fontCache = FontCache::Singleton();
-    while (index < description.FamilyCount())
+    while (index < description.Families.size())
     {
-      const auto &family = description.FamilyAt(index++);
+      const auto &family = description.Families[index++];
       if (family == null)
       {
         continue;
@@ -260,15 +260,16 @@ namespace krys::web
       return fontRanges;
     }
 
-    if (_lastRealizedFallbackIndex < description.FamilyCount())
+    if (_lastRealizedFallbackIndex < description.Families.size())
     {
       fontRanges = RealizeNextFallback(description, _lastRealizedFallbackIndex, fontSelector);
     }
 
     if (fontRanges.IsNull() && fontSelector)
     {
-      krys_debug_assert(_lastRealizedFallbackIndex >= description.FamilyCount());
-      uint32 fontSelectorFallbackIndex = _lastRealizedFallbackIndex - description.FamilyCount();
+      krys_debug_assert(_lastRealizedFallbackIndex >= description.Families.size());
+      uint32 fontSelectorFallbackIndex =
+        _lastRealizedFallbackIndex - static_cast<uint32>(description.Families.size());
       if (fontSelectorFallbackIndex == fontSelector->FallbackFontCount())
       {
         return fontRanges;
@@ -563,9 +564,9 @@ namespace krys::web
     {
       return;
     }
-    for (uint32 i = 0; i < description.FamilyCount(); ++i)
+    for (uint32 i = 0; i < description.Families.size(); ++i)
     {
-      fontSelector->OpportunisticallyStartFontDataUrlLoading(description, description.FamilyAt(i));
+      fontSelector->OpportunisticallyStartFontDataUrlLoading(description, description.Families[i]);
     }
   }
 

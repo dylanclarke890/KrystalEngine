@@ -709,13 +709,13 @@ namespace krys::web::style
       RenderStyle::CreatePtrWithRegisteredInitialValues(document.StyleScope().GetCustomPropertyRegistry());
 
     FontCascadeDescription fontDescription;
-    fontDescription.SetOneFamily(css::generic_font_family_names::StandardFamily());
+    fontDescription.Families[0] = css::generic_font_family_names::StandardFamily();
     fontDescription.SetKeywordSizeFromIdentifier(css::ValueId::Medium);
 
     auto size = FontSizeForKeyword(static_cast<uint32>(css::ValueId::Medium), false, document);
-    fontDescription.SetSpecifiedSize(size);
+    fontDescription.SpecifiedSize = size;
     auto computedFontSize = ComputedFontSizeFromSpecifiedSize(
-      size, fontDescription.IsAbsoluteSize(), element && Is<SVGElement>(*element), style.get(), document);
+      size, fontDescription.IsAbsoluteSize, element && Is<SVGElement>(*element), style.get(), document);
     fontDescription.SetComputedSize(computedFontSize.Size, computedFontSize.UsedZoomFactor);
 
     style->SetFontDescription(krys::move(fontDescription));

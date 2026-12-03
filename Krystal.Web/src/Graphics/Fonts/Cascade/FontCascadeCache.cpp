@@ -55,9 +55,8 @@ namespace krys::web
 
   bool FontFamilyName::operator==(const FontFamilyName &other) const noexcept
   {
-    return (_name == null || other._name == null)
-             ? _name == other._name
-             : FontCascadeDescription::FamilyNamesAreEqual(_name, other._name);
+    return (_name == null || other._name == null) ? _name == other._name
+                                                  : FamilyNamesAreEqual(_name, other._name);
   }
 
   size_t FontFamilyName::Hash() const noexcept
@@ -67,7 +66,7 @@ namespace krys::web
     {
       return 0;
     }
-    return FontCascadeDescription::FamilyNameHash(_name);
+    return FamilyNameHash(_name);
   }
 
   size_t FontCascadeCacheKeyHash::operator()(const FontCascadeCacheKey &key) const noexcept
@@ -114,14 +113,14 @@ namespace krys::web
   KRYS_NODISCARD static FontCascadeCacheKey MakeFontCascadeCacheKey(const FontCascadeDescription &description,
                                                                     FontSelector *fontSelector) noexcept
   {
-    uint32 familyCount = description.FamilyCount();
+    const auto familyCount = static_cast<uint32>(description.Families.size());
     auto hasComplexFontSelector = fontSelector && !fontSelector->IsSimpleFontSelectorForDescription();
     FontCascadeCacheKey key;
     // NOLINTNEXTLINE(cppcoreguidelines-slicing): the key only uses the font description.
     key.DescriptionKey = FontDescriptionKey(description);
     for (uint32 i = 0; i < familyCount; ++i)
     {
-      key.Families.push_back(FontFamilyName(description.FamilyAt(i)));
+      key.Families.push_back(FontFamilyName(description.Families[i]));
     }
     key.FontSelectorId = hasComplexFontSelector ? fontSelector->UniqueId() : 0;
     key.FontSelectorVersion = hasComplexFontSelector ? fontSelector->Version() : 0;

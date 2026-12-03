@@ -169,8 +169,8 @@ namespace krys::web
       CalculateGlyphAssemblyFallback(const List<OpenTypeMathData::AssemblyPart> &assemblyParts,
                                      GlyphAssemblyData &assemblyData) noexcept;
 
-    static LayoutRect PaintGlyph(const RenderStyle &style, PaintInfo &info, const GlyphData &data,
-                                 const LayoutPoint &origin, GlyphPaintTrimming trim) noexcept;
+    static LayoutRect PaintGlyph(PaintInfo &info, const GlyphData &data, const LayoutPoint &origin,
+                                 GlyphPaintTrimming trim) noexcept;
 
     void FillWithVerticalExtensionGlyph(const RenderStyle &style, PaintInfo &info, const LayoutPoint &from,
                                         const LayoutPoint &to) noexcept;

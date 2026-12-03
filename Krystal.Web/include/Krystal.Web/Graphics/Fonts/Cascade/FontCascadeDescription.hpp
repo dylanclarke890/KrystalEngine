@@ -1,35 +1,9 @@
-﻿/*
- * Copyright (C) 2000 Lars Knoll (knoll@kde.org)
- *           (C) 2000 Antti Koivisto (koivisto@kde.org)
- *           (C) 2000 Dirk Mueller (mueller@kde.org)
- * Copyright (C) 2003-2021 Apple Inc. All rights reserved.
- * Copyright (C) 2007 Nicholas Shanks <webkit@nickshanks.com>
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
+﻿#pragma once
 
-#pragma once
-
-#include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Strings/StringAtom.hpp"
-#include "Krystal.Web/Css/Font/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
 
@@ -37,181 +11,75 @@ namespace krys::web
 {
   class Font;
 
-  /// @brief A font description with the family list and the specified-size state of the cascade it
-  /// describes.
-  class FontCascadeDescription : public FontDescription
+  /// @brief A cascade's font description: what `FontDescription` asks of each font, with the `font-family`
+  /// list and what the computed size was computed from.
+  struct FontCascadeDescription : FontDescription
   {
-  private:
-    List<StringAtom> _families {null};
+    /// @brief The `font-family` list, generic families included. Never empty: without a family it's one null
+    /// name.
+    List<StringAtom> Families {null};
 
-    // Specified CSS value. Independent of rendering issues such as integer rounding, minimum font sizes, and
-    // zooming.
-    float _specifiedSize {0};
-    // Whether or not CSS specified an explicit size (logical sizes like "medium" don't count).
-    uint32 _isAbsoluteSize : 1 {false};
-    uint32 _kerning : 2 {ToUnderlying(Kerning::Auto)};
-    // We cache whether or not a font is currently represented by a CSS keyword (e.g., medium). If so, then we
-    // can accurately translate across different generic families to adjust for different preference settings
-    // (e.g., 13px monospace vs. 16px everything else). Sizes are 1-8 (like the HTML size values for <font>).
-    uint32 _keywordSize : 4 {0};
-    uint32 _fontSmoothing : 2 {ToUnderlying(FontSmoothingMode::Auto)};
-    // True if a web page specifies a non-generic font family as the first font family.
-    uint32 _isSpecifiedFont : 1 {false};
+    /// @brief The `font-size` before the minimum font size and zoom.
+    float SpecifiedSize {0};
 
-  public:
-    FontCascadeDescription() noexcept = default;
+    /// @brief Whether `font-size` is a length rather than a keyword or relative size.
+    bool IsAbsoluteSize {false};
+
+    /// @brief The size keyword `font-size` is (`xx-small` is 1, up to `xxx-large` at 8), or 0. Keyword sizes
+    /// follow the families, as monospace's default size differs.
+    uint8 KeywordSize {0};
+
+    /// @brief Whether the first family is one the document names, rather than a generic family.
+    bool IsSpecifiedFont {false};
+
+    /// @brief The `font-kerning`.
+    Kerning FontKerning {Kerning::Auto};
 
     KRYS_NODISCARD bool operator==(const FontCascadeDescription &) const noexcept = default;
 
-    KRYS_NODISCARD uint32 FamilyCount() const noexcept
-    {
-      return static_cast<uint32>(_families.size());
-    }
-
     KRYS_NODISCARD const StringAtom &FirstFamily() const noexcept
     {
-      return FamilyAt(0);
+      return Families[0];
     }
 
-    KRYS_NODISCARD const StringAtom &FamilyAt(uint32 i) const noexcept
-    {
-      return _families[i];
-    }
+    /// @brief Whether the only family is `monospace`, whose default size is the fixed one.
+    KRYS_NODISCARD bool UseFixedDefaultSize() const noexcept;
 
-    KRYS_NODISCARD const List<StringAtom> &Families() const noexcept
-    {
-      return _families;
-    }
+    /// @brief `KeywordSize` as its keyword, or `Invalid` without one.
+    KRYS_NODISCARD css::ValueId KeywordSizeAsIdentifier() const noexcept;
 
-    KRYS_NODISCARD static bool FamilyNamesAreEqual(const StringAtom &, const StringAtom &) noexcept;
+    /// @brief Sets `KeywordSize` from a `font-size` keyword, or to 0 for `Invalid`.
+    void SetKeywordSizeFromIdentifier(css::ValueId identifier) noexcept;
 
-    KRYS_NODISCARD static size_t FamilyNameHash(const StringAtom &) noexcept;
-
-    KRYS_NODISCARD static utf8_string FoldedFamilyName(utf8_stringview) noexcept;
-
-    KRYS_NODISCARD float SpecifiedSize() const noexcept
-    {
-      return _specifiedSize;
-    }
-
-    KRYS_NODISCARD bool IsAbsoluteSize() const noexcept
-    {
-      return _isAbsoluteSize;
-    }
-
+    /// @brief The weight `font-weight: lighter` gives under this one.
     KRYS_NODISCARD FontSelectionValue LighterWeight() const noexcept
     {
       return LighterWeight(Selection.Weight);
     }
 
+    /// @brief The weight `font-weight: bolder` gives under this one.
     KRYS_NODISCARD FontSelectionValue BolderWeight() const noexcept
     {
       return BolderWeight(Selection.Weight);
     }
 
-    KRYS_NODISCARD static FontSelectionValue LighterWeight(FontSelectionValue) noexcept;
+    /// @see https://drafts.csswg.org/css-fonts-4/#relative-weights
+    KRYS_NODISCARD static FontSelectionValue LighterWeight(FontSelectionValue weight) noexcept;
 
-    KRYS_NODISCARD static FontSelectionValue BolderWeight(FontSelectionValue) noexcept;
-
-    /// @brief Only use fixed default size when there is only one font family, and that family is "monospace".
-    KRYS_NODISCARD bool UseFixedDefaultSize() const noexcept
-    {
-      return FamilyCount() == 1 && FirstFamily() == css::generic_font_family_names::MonospaceFamily();
-    }
-
-    KRYS_NODISCARD web::Kerning GetKerning() const noexcept
-    {
-      return static_cast<web::Kerning>(_kerning);
-    }
-
-    KRYS_NODISCARD uint32 KeywordSize() const noexcept
-    {
-      return _keywordSize;
-    }
-
-    KRYS_NODISCARD css::ValueId KeywordSizeAsIdentifier() const noexcept
-    {
-      auto identifier = _keywordSize
-                          ? static_cast<css::ValueId>(ToUnderlying(css::ValueId::XxSmall) + _keywordSize - 1)
-                          : css::ValueId::Invalid;
-      krys_debug_assert(identifier == css::ValueId::Invalid
-                        || (identifier >= css::ValueId::XxSmall && identifier <= css::ValueId::XxxLarge));
-      return identifier;
-    }
-
-    KRYS_NODISCARD FontSmoothingMode FontSmoothing() const noexcept
-    {
-      return static_cast<FontSmoothingMode>(_fontSmoothing);
-    }
-
-    KRYS_NODISCARD FontSmoothingMode UsedFontSmoothing() const noexcept;
-
-    KRYS_NODISCARD bool IsSpecifiedFont() const noexcept
-    {
-      return _isSpecifiedFont;
-    }
-
-    void SetOneFamily(const StringAtom &family) noexcept
-    {
-      krys_debug_assert(_families.size() == 1);
-      _families[0] = family;
-    }
-
-    void SetFamilies(const List<StringAtom> &families)
-    {
-      _families = families;
-    }
-
-    void SetFamilies(List<StringAtom> &&families) noexcept
-    {
-      _families = krys::move(families);
-    }
-
-    void SetSpecifiedSize(float s) noexcept
-    {
-      _specifiedSize = ClampTo<float>(s);
-    }
-
-    void SetIsAbsoluteSize(bool s) noexcept
-    {
-      _isAbsoluteSize = s;
-    }
-
-    void SetKerning(web::Kerning kerning) noexcept
-    {
-      _kerning = ToUnderlying(kerning);
-    }
-
-    void SetKeywordSize(uint32 size) noexcept
-    {
-      krys_debug_assert(size <= 8);
-      _keywordSize = size;
-      krys_debug_assert(_keywordSize == size); // Make sure it fits in the bitfield.
-    }
-
-    void SetKeywordSizeFromIdentifier(css::ValueId identifier) noexcept
-    {
-      krys_debug_assert(identifier == css::ValueId::Invalid
-                        || (identifier >= css::ValueId::XxSmall && identifier <= css::ValueId::XxxLarge));
-      static_assert(ToUnderlying(css::ValueId::XxxLarge) - ToUnderlying(css::ValueId::XxSmall) + 1 == 8,
-                    "Maximum keyword size should be 8.");
-      SetKeywordSize(identifier != css::ValueId::Invalid
-                       ? ToUnderlying(identifier) - ToUnderlying(css::ValueId::XxSmall) + 1u
-                       : 0u);
-    }
-
-    void SetFontSmoothing(FontSmoothingMode smoothing) noexcept
-    {
-      _fontSmoothing = ToUnderlying(smoothing);
-    }
-
-    void SetIsSpecifiedFont(bool isSpecifiedFont) noexcept
-    {
-      _isSpecifiedFont = isSpecifiedFont;
-    }
+    /// @see https://drafts.csswg.org/css-fonts-4/#relative-weights
+    KRYS_NODISCARD static FontSelectionValue BolderWeight(FontSelectionValue weight) noexcept;
 
     /// @brief Resolves `font-size-adjust: from-font` to @p font's aspect value for its metric, which is then
     /// its computed value. Nothing changes if it's already resolved or the font lacks the metric.
     void ResolveFontSizeAdjustFromFontIfNeeded(const Font &font) noexcept;
   };
+
+  /// @brief Whether @p a and @p b name the same family: family names match ASCII case-insensitively.
+  KRYS_NODISCARD bool FamilyNamesAreEqual(const StringAtom &a, const StringAtom &b) noexcept;
+
+  /// @brief A hash of @p family that agrees with `FamilyNamesAreEqual`.
+  KRYS_NODISCARD size_t FamilyNameHash(const StringAtom &family) noexcept;
+
+  /// @brief @p family in the case family names are compared in.
+  KRYS_NODISCARD utf8_string FoldedFamilyName(utf8_stringview family) noexcept;
 }

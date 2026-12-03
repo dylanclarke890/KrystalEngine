@@ -169,7 +169,7 @@ namespace krys::web::css
       // the values in the FontDescription other than the family name can cause the function to return
       // null if it wasn't going to otherwise (and vice-versa).
       FontCascadeDescription fontDescription;
-      fontDescription.SetOneFamily(_fontFaceName);
+      fontDescription.Families[0] = _fontFaceName;
       fontDescription.SetComputedSize(1);
       bool success = FontCache::Singleton().FontForFamily(fontDescription, _fontFaceName,
                                                           {FontLookupOptions::ExactFamilyNameMatch})

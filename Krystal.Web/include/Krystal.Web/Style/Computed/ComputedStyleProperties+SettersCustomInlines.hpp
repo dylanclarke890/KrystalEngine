@@ -183,7 +183,7 @@ namespace krys::web::style
     }
 
     auto description = GetFontDescription();
-    description.SetSpecifiedSize(size);
+    description.SpecifiedSize = size;
     description.SetComputedSize(size);
     SetFontDescription(krys::move(description));
 
@@ -210,7 +210,7 @@ namespace krys::web::style
   inline void ComputedStyleProperties::SetFontFamily(FontFamilies families) noexcept
   {
     auto description = GetFontDescription();
-    description.SetFamilies(families.TakePlatform());
+    description.Families = families.TakePlatform();
     SetFontDescription(krys::move(description));
   }
 
@@ -261,7 +261,7 @@ namespace krys::web::style
   inline void ComputedStyleProperties::SetFontKerning(Kerning value) noexcept
   {
     auto description = GetFontDescription();
-    description.SetKerning(value);
+    description.FontKerning = value;
     SetFontDescription(krys::move(description));
   }
 

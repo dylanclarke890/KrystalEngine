@@ -137,12 +137,12 @@ namespace krys::web::style
 
   inline float ComputedStyleProperties::SpecifiedFontSize() const noexcept
   {
-    return GetFontDescription().SpecifiedSize();
+    return GetFontDescription().SpecifiedSize;
   }
 
   inline FontFamilies ComputedStyleProperties::FontFamily() const noexcept
   {
-    return {List<CSSOMStringAtom> {GetFontDescription().Families()}, GetFontDescription().IsSpecifiedFont()};
+    return {List<CSSOMStringAtom> {GetFontDescription().Families}, GetFontDescription().IsSpecifiedFont};
   }
 
   inline FontPalette ComputedStyleProperties::FontPalette() const noexcept
@@ -187,7 +187,7 @@ namespace krys::web::style
 
   inline Kerning ComputedStyleProperties::FontKerning() const noexcept
   {
-    return GetFontDescription().GetKerning();
+    return GetFontDescription().FontKerning;
   }
 
   inline FontSynthesisLonghandValue ComputedStyleProperties::FontSynthesisSmallCaps() const noexcept

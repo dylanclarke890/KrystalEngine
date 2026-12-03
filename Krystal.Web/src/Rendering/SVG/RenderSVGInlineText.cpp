@@ -295,8 +295,7 @@ namespace krys::web
 
     // FIXME: We need to better handle the case when we compute very small fonts below (below 1pt).
     fontDescription.SetComputedSize(style::ComputedFontSizeFromSpecifiedSizeForSVGInlineText(
-      fontDescription.SpecifiedSize(), fontDescription.IsAbsoluteSize(), scalingFactor,
-      renderer.GetDocument()));
+      fontDescription.SpecifiedSize, fontDescription.IsAbsoluteSize, scalingFactor, renderer.GetDocument()));
 
     // SVG controls its own glyph orientation, so don't allow writing-mode
     // to affect it.

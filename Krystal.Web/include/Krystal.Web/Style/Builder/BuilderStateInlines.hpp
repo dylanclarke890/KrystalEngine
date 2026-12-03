@@ -96,25 +96,25 @@ namespace krys::web::style
 
   inline void BuilderState::SetFontDescriptionIsAbsoluteSize(bool isAbsoluteSize) noexcept
   {
-    if (_style.GetFontDescription().IsAbsoluteSize() == isAbsoluteSize)
+    if (_style.GetFontDescription().IsAbsoluteSize == isAbsoluteSize)
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().SetIsAbsoluteSize(isAbsoluteSize);
+    _style.MutableFontDescriptionWithoutUpdate().IsAbsoluteSize = isAbsoluteSize;
   }
 
   inline void BuilderState::SetFontDescriptionFontSize(float fontSize) noexcept
   {
-    if (_style.GetFontDescription().SpecifiedSize() != fontSize)
+    if (_style.GetFontDescription().SpecifiedSize != fontSize)
     {
       _fontDirty = true;
-      _style.MutableFontDescriptionWithoutUpdate().SetSpecifiedSize(fontSize);
+      _style.MutableFontDescriptionWithoutUpdate().SpecifiedSize = fontSize;
     }
 
     auto computedSize = style::ComputedFontSizeFromSpecifiedSize(
-      fontSize, _style.GetFontDescription().IsAbsoluteSize(), UseSVGZoomRules(), &Style(), GetDocument());
+      fontSize, _style.GetFontDescription().IsAbsoluteSize, UseSVGZoomRules(), &Style(), GetDocument());
     if (_style.GetFontDescription().ComputedSize != computedSize.Size
         || _style.GetFontDescription().UsedZoomFactor != computedSize.UsedZoomFactor)
     {
@@ -126,16 +126,16 @@ namespace krys::web::style
 
   inline void BuilderState::SetFontDescriptionFamilies(FontFamilies families) noexcept
   {
-    if (_style.GetFontDescription().Families() == families.ToPlatform()
-        && _style.GetFontDescription().IsSpecifiedFont() == families.IsSpecifiedFont())
+    if (_style.GetFontDescription().Families == families.ToPlatform()
+        && _style.GetFontDescription().IsSpecifiedFont == families.IsSpecifiedFont())
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetFamilies(families.TakePlatform());
-    fontCascade.MutableFontDescription().SetIsSpecifiedFont(families.IsSpecifiedFont());
+    fontCascade.MutableFontDescription().Families = families.TakePlatform();
+    fontCascade.MutableFontDescription().IsSpecifiedFont = families.IsSpecifiedFont();
     fontCascade.UpdateUseBackslashAsYenSymbol();
   }
 
@@ -227,14 +227,14 @@ namespace krys::web::style
 
   inline void BuilderState::SetFontDescriptionKerning(Kerning kerning) noexcept
   {
-    if (_style.GetFontDescription().GetKerning() == kerning)
+    if (_style.GetFontDescription().FontKerning == kerning)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetKerning(kerning);
+    fontCascade.MutableFontDescription().FontKerning = kerning;
     fontCascade.UpdateEnableKerning();
   }
 
@@ -434,13 +434,13 @@ namespace krys::web::style
 
   inline void BuilderState::SetFontDescriptionKeywordSize(uint32 keywordSize) noexcept
   {
-    if (_style.GetFontDescription().KeywordSize() == keywordSize)
+    if (_style.GetFontDescription().KeywordSize == keywordSize)
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().SetKeywordSize(keywordSize);
+    _style.MutableFontDescriptionWithoutUpdate().KeywordSize = static_cast<uint8>(keywordSize);
   }
 
   inline void BuilderState::SetFontDescriptionVariantLigatures(FontVariantLigatures variantLigatures) noexcept

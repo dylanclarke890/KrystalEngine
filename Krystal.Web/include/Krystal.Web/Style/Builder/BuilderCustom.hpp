@@ -1097,7 +1097,7 @@ namespace krys::web::style
     if (!initialDesc.FirstFamily().View().empty())
     {
       builderState.SetFontDescriptionFamilies(
-        FontFamilies {List<CSSOMStringAtom> {initialDesc.Families()}, fontDescription.IsSpecifiedFont()});
+        FontFamilies {List<CSSOMStringAtom> {initialDesc.Families}, fontDescription.IsSpecifiedFont});
     }
   }
 
@@ -1444,14 +1444,14 @@ namespace krys::web::style
   inline void BuilderCustom::ApplyInheritFontSize(BuilderState &builderState) noexcept
   {
     const auto &parentFontDescription = builderState.ParentStyle().GetFontDescription();
-    float size = parentFontDescription.SpecifiedSize();
+    float size = parentFontDescription.SpecifiedSize;
 
     if (size < 0)
     {
       return;
     }
 
-    builderState.SetFontDescriptionKeywordSize(parentFontDescription.KeywordSize());
+    builderState.SetFontDescriptionKeywordSize(parentFontDescription.KeywordSize);
     builderState.SetFontDescriptionFontSize(size);
   }
 
@@ -1540,8 +1540,8 @@ namespace krys::web::style
     auto &fontDescription = builderState.GetFontDescription();
     builderState.SetFontDescriptionKeywordSizeFromIdentifier(css::ValueId::Invalid);
 
-    float parentSize = builderState.ParentStyle().GetFontDescription().SpecifiedSize();
-    bool parentIsAbsoluteSize = builderState.ParentStyle().GetFontDescription().IsAbsoluteSize();
+    float parentSize = builderState.ParentStyle().GetFontDescription().SpecifiedSize;
+    bool parentIsAbsoluteSize = builderState.ParentStyle().GetFontDescription().IsAbsoluteSize;
 
     auto primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
     if (!primitiveValue)

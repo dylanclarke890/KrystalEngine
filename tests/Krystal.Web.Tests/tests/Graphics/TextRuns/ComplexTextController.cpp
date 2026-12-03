@@ -15,9 +15,9 @@ namespace krys::web::tests
       (void)FontDatabase::Singleton().AddFontFile(std::filesystem::path {KRYS_WEB_TESTS_DATA_DIR} / "fonts"
                                                   / "Ahem.ttf");
       FontCascadeDescription description;
-      description.SetFamilies({StringAtom {family}});
+      description.Families = {StringAtom {family}};
       description.SetComputedSize(20);
-      description.SetKerning(kerning);
+      description.FontKerning = kerning;
       description.RenderingMode = textRendering;
       FontCascade cascade {krys::move(description)};
       cascade.Update();

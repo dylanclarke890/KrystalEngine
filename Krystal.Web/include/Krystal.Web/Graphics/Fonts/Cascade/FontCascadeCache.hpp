@@ -41,7 +41,7 @@
 
 namespace krys::web
 {
-  class FontCascadeDescription;
+  struct FontCascadeDescription;
   class FontSelector;
 
   /// @brief The parts of a font description other than the family that matter when fetching fonts.

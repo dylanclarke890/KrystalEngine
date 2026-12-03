@@ -19,7 +19,7 @@ namespace krys::web::tests
     KRYS_NODISCARD FontCascadeDescription Description(List<StringAtom> &&families, float size = 16)
     {
       FontCascadeDescription description;
-      description.SetFamilies(krys::move(families));
+      description.Families = krys::move(families);
       description.SetComputedSize(size);
       return description;
     }
@@ -205,7 +205,7 @@ namespace krys::web::tests
       // Another family given the resolved value takes Ahem's aspect: Liberation Sans's x-height is
       // 1082/2048em.
       auto liberation = fromFont.GetFontDescription();
-      liberation.SetFamilies({StringAtom {u8"Liberation Sans"}});
+      liberation.Families = {StringAtom {u8"Liberation Sans"}};
       FontCascade inherited {krys::move(liberation)};
       inherited.Update();
       CHECK(inherited.PrimaryFont()->Instance().Size == Catch::Approx(20.f * 0.8f * 2048.f / 1082.f));

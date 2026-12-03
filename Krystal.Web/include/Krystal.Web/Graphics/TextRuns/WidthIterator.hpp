@@ -35,7 +35,7 @@ namespace krys::web
   struct AdvanceInternalState;
   class Font;
   class FontCascade;
-  class FontCascadeDescription;
+  struct FontCascadeDescription;
   struct GlyphData;
   struct GlyphIndexRange;
   struct OriginalAdvancesForCharacterTreatedAsSpace;

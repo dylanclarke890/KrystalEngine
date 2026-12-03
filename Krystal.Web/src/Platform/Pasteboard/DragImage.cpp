@@ -235,8 +235,8 @@ namespace krys::web
       FontCascadeDescription description;
       description.Selection.Weight = bold ? BoldWeightValue() : NormalWeightValue();
       const auto &family = settings.Values.SystemFonts[SystemFontKeyword::SmallCaption].Family;
-      description.SetOneFamily(family == null ? css::generic_font_family_names::StandardFamily() : family);
-      description.SetSpecifiedSize(size);
+      description.Families[0] = family == null ? css::generic_font_family_names::StandardFamily() : family;
+      description.SpecifiedSize = size;
       description.SetComputedSize(size);
       FontCascade result(krys::move(description));
       result.Update();

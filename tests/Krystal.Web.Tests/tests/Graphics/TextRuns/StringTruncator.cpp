@@ -13,7 +13,7 @@ namespace krys::web::tests
     {
       layout::tests::RegisterAhem();
       FontCascadeDescription description;
-      description.SetFamilies({StringAtom {u8"Ahem"}});
+      description.Families = {StringAtom {u8"Ahem"}};
       description.SetComputedSize(10);
       FontCascade cascade {krys::move(description)};
       cascade.Update();

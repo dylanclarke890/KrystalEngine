@@ -118,7 +118,7 @@ namespace krys::web::style
         krys_debug_assert(fontCascadeForUnit);
         auto &fontDescription = fontCascadeForUnit->GetFontDescription();
         return ((propertyToCompute == css::PropertyId::FontSize)
-                  ? fontDescription.SpecifiedSize()
+                  ? fontDescription.SpecifiedSize
                   : fontDescription.ComputedSizeForRangeZoomOption(rangeZoomOption))
                * value;
       }
@@ -133,7 +133,7 @@ namespace krys::web::style
         }
         auto &fontDescription = fontCascadeForUnit->GetFontDescription();
         return ((propertyToCompute == css::PropertyId::FontSize)
-                  ? fontDescription.SpecifiedSize()
+                  ? fontDescription.SpecifiedSize
                   : fontDescription.ComputedSizeForRangeZoomOption(rangeZoomOption))
                / 2.0 * value;
       }
@@ -636,7 +636,7 @@ namespace krys::web::style
     {
       return false;
     }
-    if (styleA.GetFontDescription().SpecifiedSize() != styleB.GetFontDescription().SpecifiedSize())
+    if (styleA.GetFontDescription().SpecifiedSize != styleB.GetFontDescription().SpecifiedSize)
     {
       return false;
     }
