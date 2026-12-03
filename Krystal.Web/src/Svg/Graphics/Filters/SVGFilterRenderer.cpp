@@ -387,39 +387,6 @@ namespace krys::web
     return effects;
   }
 
-  FilterResults &SVGFilterRenderer::EnsureResults(const FilterResultsCreator &resultsCreator) noexcept
-  {
-    if (!_results)
-    {
-      _results = resultsCreator();
-    }
-    return *_results;
-  }
-
-  void SVGFilterRenderer::ClearEffectResult(FilterEffect &effect) noexcept
-  {
-    if (_results)
-    {
-      _results->ClearEffectResult(effect);
-    }
-  }
-
-  void SVGFilterRenderer::MergeEffects(const FilterEffectVector &effects) noexcept
-  {
-    krys_debug_assert(_effects.size() == effects.size());
-
-    for (size_t index = 0; index < _effects.size(); ++index)
-    {
-      if (ArePointingToEqualData(_effects[index], effects[index]))
-      {
-        continue;
-      }
-
-      ClearEffectResult(*_effects[index]);
-      _effects[index] = effects[index];
-    }
-  }
-
   RefPtr<FilterImage> SVGFilterRenderer::Apply(const Filter &, FilterImage &sourceImage,
                                                FilterResults &results) noexcept
   {

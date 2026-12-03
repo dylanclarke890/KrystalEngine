@@ -22,8 +22,6 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterResults.hpp"
@@ -39,7 +37,6 @@ namespace krys::web
   class SVGFilterElement;
 
   /// @brief Makes the results cache of a filter.
-  using FilterResultsCreator = Func<UniquePtr<FilterResults>()>;
 
   /// @brief The filter a `<filter>` element builds: its primitives' effects, as an expression over its graph.
   class SVGFilterRenderer final : public Filter
@@ -49,8 +46,6 @@ namespace krys::web
 
     SVGFilterExpression _expression;
     FilterEffectVector _effects;
-
-    UniquePtr<FilterResults> _results;
 
   public:
     KRYS_NODISCARD static RefPtr<SVGFilterRenderer>
@@ -84,12 +79,6 @@ namespace krys::web
     }
 
     KRYS_NODISCARD FilterEffectVector EffectsOfType(FilterFunction::Type filterType) const noexcept final;
-
-    FilterResults &EnsureResults(const FilterResultsCreator &resultsCreator) noexcept;
-
-    void ClearEffectResult(FilterEffect &effect) noexcept;
-
-    void MergeEffects(const FilterEffectVector &effects) noexcept;
 
     KRYS_NODISCARD RefPtr<FilterImage> Apply(FilterImage *sourceImage, FilterResults &results) noexcept final;
 

@@ -93,7 +93,7 @@ namespace krys::web
 
     if (effect)
     {
-      parent->MarkFilterForRepaint(*effect);
+      parent->MarkFilterForRepaint();
     }
 
     parent->MarkAllClientLayersForInvalidation();

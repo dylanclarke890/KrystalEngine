@@ -33,9 +33,8 @@ namespace krys::web
 {
   ImageBufferContextSwitcher::ImageBufferContextSwitcher(GraphicsContext &destinationContext,
                                                          const RectF &sourceImageRect,
-                                                         RefPtr<Filter> &&filter,
-                                                         FilterResults *results) noexcept
-      : GraphicsContextSwitcher(krys::move(filter)), _sourceImageRect(sourceImageRect), _results(results)
+                                                         RefPtr<Filter> &&filter) noexcept
+      : GraphicsContextSwitcher(krys::move(filter)), _sourceImageRect(sourceImageRect)
   {
     if (sourceImageRect.IsEmpty())
     {
@@ -104,8 +103,6 @@ namespace krys::web
       return;
     }
 
-    FilterResults results;
-    destinationContext.DrawFilteredImageBuffer(_sourceImage.get(), _sourceImageRect, *_filter,
-                                               _results ? *_results : results);
+    destinationContext.DrawFilteredImageBuffer(_sourceImage.get(), _sourceImageRect, *_filter);
   }
 }

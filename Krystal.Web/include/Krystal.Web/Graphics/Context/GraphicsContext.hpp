@@ -49,7 +49,6 @@ namespace krys
 namespace krys::web
 {
   class Filter;
-  class FilterResults;
   class Font;
   class FontCascade;
   class Gradient;
@@ -619,9 +618,9 @@ namespace krys::web
                                  ImagePaintingOptions = {}) noexcept;
 
     /// @brief Draws @p filter applied to @p sourceImage, which holds @p sourceImageRect (in filter
-    /// coordinates), with @p results caching the filter's effects.
+    /// coordinates).
     virtual void DrawFilteredImageBuffer(ImageBuffer *sourceImage, const RectF &sourceImageRect,
-                                         Filter &filter, FilterResults &results) noexcept;
+                                         Filter &filter) noexcept;
 
     /// @brief Fills @p destRect with @p tileRect of the buffer, repeated: tiles are mapped by @p
     /// patternTransform, start at @p phase (where the buffer's origin goes) and are @p spacing apart.

@@ -148,8 +148,8 @@ namespace krys::web::display_list
     void DrawPattern(NativeImage &, const RectF &destRect, const RectF &tileRect, const AffineTransform &,
                      const PointF &phase, const SizeF &spacing, ImagePaintingOptions) noexcept final;
 
-    void DrawFilteredImageBuffer(ImageBuffer *sourceImage, const RectF &sourceImageRect, Filter &,
-                                 FilterResults &) noexcept override;
+    void DrawFilteredImageBuffer(ImageBuffer *sourceImage, const RectF &sourceImageRect,
+                                 Filter &) noexcept override;
 
     /// @note Not final: an accelerated buffer's recorder draws a copy of an accelerated source.
     void DrawImageBuffer(ImageBuffer &, const RectF &destRect, const RectF &srcRect,

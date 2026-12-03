@@ -808,8 +808,8 @@ namespace krys::boo
   }
 
   void GraphicsContextRender2D::DrawFilteredImageBuffer(web::ImageBuffer *sourceImage,
-                                                        const RectF &sourceImageRect, web::Filter &filter,
-                                                        web::FilterResults &) noexcept
+                                                        const RectF &sourceImageRect,
+                                                        web::Filter &filter) noexcept
   {
     auto *commands = _renderer.GetCommandBuffer();
     if (!_imageBuffers || !commands)

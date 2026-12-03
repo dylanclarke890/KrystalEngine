@@ -32,8 +32,7 @@ namespace krys::web
 {
   UniquePtr<GraphicsContextSwitcher> GraphicsContextSwitcher::Create(GraphicsContext &destinationContext,
                                                                      const RectF &sourceImageRect,
-                                                                     RefPtr<Filter> &&filter,
-                                                                     FilterResults *results) noexcept
+                                                                     RefPtr<Filter> &&filter) noexcept
   {
     if (filter && filter->FilterRenderingModes().contains(FilterRenderingMode::GraphicsContext))
     {
@@ -41,8 +40,7 @@ namespace krys::web
                                                             krys::move(filter));
     }
 
-    return CreateUnique<ImageBufferContextSwitcher>(destinationContext, sourceImageRect, krys::move(filter),
-                                                    results);
+    return CreateUnique<ImageBufferContextSwitcher>(destinationContext, sourceImageRect, krys::move(filter));
   }
 
   GraphicsContextSwitcher::GraphicsContextSwitcher(RefPtr<Filter> &&filter) noexcept

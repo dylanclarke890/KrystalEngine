@@ -29,7 +29,6 @@
 
 namespace krys::web
 {
-  class FilterResults;
   class ImageBuffer;
 
   /// @brief Draws the source into an image buffer, then draws the buffer into the destination context, with
@@ -39,11 +38,10 @@ namespace krys::web
   private:
     RefPtr<ImageBuffer> _sourceImage;
     RectF _sourceImageRect;
-    FilterResults *_results {nullptr};
 
   public:
     ImageBufferContextSwitcher(GraphicsContext &destinationContext, const RectF &sourceImageRect,
-                               RefPtr<Filter> &&filter = nullptr, FilterResults *results = nullptr) noexcept;
+                               RefPtr<Filter> &&filter = nullptr) noexcept;
 
     ~ImageBufferContextSwitcher() noexcept override;
 

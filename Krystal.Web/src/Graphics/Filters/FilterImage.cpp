@@ -74,11 +74,4 @@ namespace krys::web
   {
     return PointF(point - _absoluteImageRect.Location());
   }
-
-  size_t FilterImage::MemoryCost() const noexcept
-  {
-    // Whatever holds the pixels holds four bytes for each.
-    return static_cast<size_t>(_absoluteImageRect.Width()) * static_cast<size_t>(_absoluteImageRect.Height())
-           * 4u;
-  }
 }

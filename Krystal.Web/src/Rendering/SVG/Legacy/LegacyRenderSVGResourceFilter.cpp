@@ -174,9 +174,8 @@ namespace krys::web
 
     filterData->Filter->ClampFilterRegionIfNeeded();
 
-    auto &results = filterData->Filter->EnsureResults([] { return CreateUnique<FilterResults>(); });
     filterData->TargetSwitcher =
-      GraphicsContextSwitcher::Create(*context, filterData->SourceImageRect, filterData->Filter, &results);
+      GraphicsContextSwitcher::Create(*context, filterData->SourceImageRect, filterData->Filter);
     if (!filterData->TargetSwitcher)
     {
       _rendererFilterDataMap.erase(&renderer);
@@ -268,7 +267,7 @@ namespace krys::web
                                               object.ObjectBoundingBox());
   }
 
-  void LegacyRenderSVGResourceFilter::MarkFilterForRepaint(FilterEffect &effect) noexcept
+  void LegacyRenderSVGResourceFilter::MarkFilterForRepaint() noexcept
   {
     for (const auto &[object, filterData] : _rendererFilterDataMap)
     {
@@ -279,8 +278,6 @@ namespace krys::web
 
       // Repaint the image on the screen.
       MarkClientForInvalidation(const_cast<RenderObject &>(*object), InvalidationMode::RepaintInvalidation);
-
-      filterData->Filter->ClearEffectResult(effect);
     }
   }
 

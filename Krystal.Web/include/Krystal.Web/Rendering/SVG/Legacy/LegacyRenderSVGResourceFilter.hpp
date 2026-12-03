@@ -94,7 +94,7 @@ namespace krys::web
 
     KRYS_NODISCARD SVGUnitTypes::SVGUnitType PrimitiveUnits() const noexcept;
 
-    void MarkFilterForRepaint(FilterEffect &) noexcept;
+    void MarkFilterForRepaint() noexcept;
 
     void MarkFilterForRebuild() noexcept;
 

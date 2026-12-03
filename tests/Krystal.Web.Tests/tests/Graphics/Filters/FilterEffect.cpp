@@ -236,19 +236,18 @@ namespace krys::web::tests
     };
     Ref<FilterEffect> a = FEOffset::Create(1, 0);
     Ref<FilterEffect> b = FEOffset::Create(2, 0);
-    auto source = image();
     auto resultA = image();
     auto resultB = image();
 
-    results.SetEffectResult(*a, Span<const Ref<FilterImage>>(&source, 1u), Ref(resultA));
-    results.SetEffectResult(*b, Span<const Ref<FilterImage>>(&resultA, 1u), Ref(resultB));
+    CHECK(results.EffectResult(*a) == nullptr);
+    results.SetEffectResult(*a, Ref(resultA));
+    results.SetEffectResult(*b, Ref(resultB));
     CHECK(results.EffectResult(*a) == resultA.get());
     CHECK(results.EffectResult(*b) == resultB.get());
 
-    // Clearing a result clears the results that read it.
-    results.ClearEffectResult(*a);
-    CHECK(results.EffectResult(*a) == nullptr);
-    CHECK(results.EffectResult(*b) == nullptr);
+    // A later result for the same effect replaces the earlier one.
+    results.SetEffectResult(*a, Ref(resultB));
+    CHECK(results.EffectResult(*a) == resultB.get());
   }
 
   TEST_CASE("LightSource", "[Graphics][Filters][FilterEffect]")

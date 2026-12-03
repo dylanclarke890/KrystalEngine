@@ -104,8 +104,6 @@ namespace krys::web
       return _colorSpace;
     }
 
-    KRYS_NODISCARD size_t MemoryCost() const noexcept;
-
     /// @brief The image buffer holding the image's pixels: a filter's source.
     KRYS_NODISCARD ImageBuffer *GetImageBuffer() const noexcept
     {

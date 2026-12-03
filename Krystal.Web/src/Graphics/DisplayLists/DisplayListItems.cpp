@@ -596,8 +596,7 @@ namespace krys::web::display_list
 
   void DrawFilteredImageBuffer::Apply(GraphicsContext &context) const noexcept
   {
-    FilterResults results;
-    context.DrawFilteredImageBuffer(_sourceImage.get(), _sourceImageRect, *_filter, results);
+    context.DrawFilteredImageBuffer(_sourceImage.get(), _sourceImageRect, *_filter);
   }
 
   void DrawFilteredImageBuffer::Dump(TextStream &ts, EnumSet<AsTextFlag> flags) const noexcept

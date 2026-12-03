@@ -27,8 +27,6 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
-#include "Krystal.Core/Containers/HashSet.hpp"
-#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Func.hpp"
@@ -39,8 +37,8 @@ namespace krys::web
 {
   class FilterEffect;
 
-  /// @brief The results of a filter's effects as it's applied, so an effect read by several others is applied
-  /// once; and the accelerated backend that applies them.
+  /// @brief The results of a filter's effects as one draw applies it, so an effect read by several others is
+  /// applied once; and the accelerated backend that applies them.
   class FilterResults
   {
   public:
@@ -48,11 +46,7 @@ namespace krys::web
     using AcceleratedApplierCreator = Func<UniquePtr<FilterEffectApplier>(const FilterEffect &)>;
 
   private:
-    // The value is a list of FilterEffects, whose FilterImages depend on the key FilterImage.
-    using FilterEffectSet = HashSet<Ref<FilterEffect>>;
-
     HashMap<Ref<FilterEffect>, Ref<FilterImage>> _results;
-    HashMap<Ref<FilterImage>, FilterEffectSet> _resultReferences;
     AcceleratedApplierCreator _acceleratedApplierCreator;
 
   public:
@@ -65,14 +59,6 @@ namespace krys::web
 
     KRYS_NODISCARD FilterImage *EffectResult(FilterEffect &effect) const noexcept;
 
-    void SetEffectResult(FilterEffect &effect, Span<const Ref<FilterImage>> inputs,
-                         Ref<FilterImage> &&result) noexcept;
-
-    void ClearEffectResult(FilterEffect &effect) noexcept;
-
-  private:
-    KRYS_NODISCARD size_t MemoryCost() const noexcept;
-
-    KRYS_NODISCARD bool CanCacheResult(const FilterImage &result) const noexcept;
+    void SetEffectResult(FilterEffect &effect, Ref<FilterImage> result) noexcept;
   };
 }

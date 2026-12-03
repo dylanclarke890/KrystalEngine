@@ -34,7 +34,6 @@
 namespace krys::web
 {
   class Filter;
-  class FilterResults;
   class GraphicsContext;
 
   /// @brief Where a filtered source is drawn, and how its result reaches the destination context.
@@ -50,7 +49,7 @@ namespace krys::web
     /// supports it; otherwise to an image buffer the source is drawn into.
     KRYS_NODISCARD static UniquePtr<GraphicsContextSwitcher>
       Create(GraphicsContext &destinationContext, const RectF &sourceImageRect,
-             RefPtr<Filter> &&filter = nullptr, FilterResults *results = nullptr) noexcept;
+             RefPtr<Filter> &&filter = nullptr) noexcept;
 
     virtual ~GraphicsContextSwitcher() noexcept = default;
 

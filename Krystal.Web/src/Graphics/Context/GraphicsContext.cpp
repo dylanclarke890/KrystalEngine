@@ -31,6 +31,7 @@
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterResults.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
@@ -341,8 +342,9 @@ namespace krys::web
   }
 
   void GraphicsContext::DrawFilteredImageBuffer(ImageBuffer *sourceImage, const RectF &sourceImageRect,
-                                                Filter &filter, FilterResults &results) noexcept
+                                                Filter &filter) noexcept
   {
+    FilterResults results;
     auto result = filter.Apply(sourceImage, sourceImageRect, results);
     if (!result)
     {

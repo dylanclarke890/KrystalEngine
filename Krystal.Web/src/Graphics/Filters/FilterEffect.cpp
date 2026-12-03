@@ -226,7 +226,7 @@ namespace krys::web
       return nullptr;
     }
 
-    results.SetEffectResult(*this, inputs, Ref(result));
+    results.SetEffectResult(*this, Ref(result));
     return result;
   }
 

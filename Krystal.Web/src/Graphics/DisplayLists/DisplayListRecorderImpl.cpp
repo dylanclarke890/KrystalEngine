@@ -210,7 +210,7 @@ namespace krys::web::display_list
   }
 
   void RecorderImpl::DrawFilteredImageBuffer(ImageBuffer *sourceImage, const RectF &sourceImageRect,
-                                             Filter &filter, FilterResults &) noexcept
+                                             Filter &filter) noexcept
   {
     AppendStateChangeItemIfNecessary();
     _items.emplace_back(
