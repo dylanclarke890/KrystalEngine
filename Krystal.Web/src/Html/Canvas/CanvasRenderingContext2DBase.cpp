@@ -34,6 +34,7 @@
 #include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Image/PixelBufferConversion.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
@@ -54,7 +55,6 @@
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ByteArrayPixelBuffer.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
-#include "Krystal.Web/Graphics/ImageBuffers/PixelBufferConversion.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Images/SourceImage.hpp"
@@ -2437,24 +2437,25 @@ namespace krys::web::html
     // the swizzle copy can be made at the putImageData copy site.
     auto colorSpace = ToDestinationColourSpace(imageData.ColorSpace());
     uint32 bytesPerRow = static_cast<uint32>(size.Width()) * 4u;
-    PixelBufferFormat cachedFormat {AlphaPremultiplication::Premultiplied, PixelFormat::RGBA8, colorSpace};
+    img::PixelBufferFormat cachedFormat {AlphaPremultiplication::Premultiplied, img::PixelFormat::RGBA8,
+                                         colorSpace};
     auto cachedBuffer = ByteArrayPixelBuffer::TryCreate(cachedFormat, size);
     if (!cachedBuffer)
     {
       return nullptr;
     }
     auto dataAsUint8ClampedArray = imageData.Data().AsUint8ClampedArray();
-    ConstPixelBufferConversionView source {
-      .Format = {AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8, colorSpace},
+    img::ConstPixelBufferConversionView source {
+      .Format = {AlphaPremultiplication::Unpremultiplied, img::PixelFormat::RGBA8, colorSpace},
       .BytesPerRow = bytesPerRow,
       .Rows = dataAsUint8ClampedArray->GetSpan(),
     };
-    PixelBufferConversionView destination {
+    img::PixelBufferConversionView destination {
       .Format = cachedFormat,
       .BytesPerRow = bytesPerRow,
       .Rows = cachedBuffer->Data().MutableSpan(),
     };
-    ConvertImagePixels(source, destination, size);
+    img::ConvertImagePixels(source, destination, size);
     _cachedContents.emplace<CachedContentsImageData>(*this, Ref<ByteArrayPixelBuffer>(cachedBuffer));
     return cachedBuffer;
   }
@@ -2493,18 +2494,18 @@ namespace krys::web::html
     auto size = pixelBuffer->Size();
     auto data = pixelBuffer->TakeData();
     uint32 bytesPerRow = static_cast<uint32>(size.Width()) * 4u;
-    ConstPixelBufferConversionView source {
+    img::ConstPixelBufferConversionView source {
       .Format = pixelBuffer->Format(),
       .BytesPerRow = bytesPerRow,
       .Rows = data->GetSpan(),
     };
-    PixelBufferConversionView destination {
-      .Format = {AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8,
+    img::PixelBufferConversionView destination {
+      .Format = {AlphaPremultiplication::Unpremultiplied, img::PixelFormat::RGBA8,
                  pixelBuffer->Format().ColorSpace},
       .BytesPerRow = bytesPerRow,
       .Rows = data->MutableSpan(),
     };
-    ConvertImagePixels(source, destination, size);
+    img::ConvertImagePixels(source, destination, size);
     return ImageData::Create(size, ImageDataArray(krys::move(data)), _settings.ColorSpace);
   }
 
@@ -2564,8 +2565,8 @@ namespace krys::web::html
                                static_cast<uint32>(imageDataRect.Height()), _settings.ColorSpace, settings);
     }
 
-    PixelBufferFormat format {AlphaPremultiplication::Unpremultiplied, outputPixelFormat,
-                              ToDestinationColourSpace(computedColorSpace)};
+    img::PixelBufferFormat format {AlphaPremultiplication::Unpremultiplied, outputPixelFormat,
+                                   ToDestinationColourSpace(computedColorSpace)};
     RefPtr<PixelBuffer> pixelBuffer = buffer->GetPixelBuffer(format, imageDataRect);
     if (!pixelBuffer)
     {

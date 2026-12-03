@@ -38,19 +38,20 @@ namespace krys::web
     Ref<dom::Uint8ClampedArray> _data;
 
   public:
-    KRYS_NODISCARD static Ref<ByteArrayPixelBuffer> Create(const PixelBufferFormat &, const SizeI &,
+    KRYS_NODISCARD static Ref<ByteArrayPixelBuffer> Create(const img::PixelBufferFormat &, const SizeI &,
                                                            dom::Uint8ClampedArray &) noexcept;
 
     /// @brief A buffer holding a copy of @p data; empty if it's not as long as @p size's pixels.
-    KRYS_NODISCARD static Maybe<Ref<ByteArrayPixelBuffer>> Create(const PixelBufferFormat &, const SizeI &,
-                                                                  Span<const uint8> data) noexcept;
+    KRYS_NODISCARD static Maybe<Ref<ByteArrayPixelBuffer>>
+      Create(const img::PixelBufferFormat &, const SizeI &, Span<const uint8> data) noexcept;
 
     /// @brief A buffer of @p size, all zero; null if it's too big.
-    KRYS_NODISCARD static RefPtr<ByteArrayPixelBuffer> TryCreate(const PixelBufferFormat &,
+    KRYS_NODISCARD static RefPtr<ByteArrayPixelBuffer> TryCreate(const img::PixelBufferFormat &,
                                                                  const SizeI &size) noexcept;
 
     /// @brief A buffer whose bytes are @p data; null if it's not as long as @p size's pixels.
-    KRYS_NODISCARD static RefPtr<ByteArrayPixelBuffer> TryCreate(const PixelBufferFormat &, const SizeI &size,
+    KRYS_NODISCARD static RefPtr<ByteArrayPixelBuffer> TryCreate(const img::PixelBufferFormat &,
+                                                                 const SizeI &size,
                                                                  Ref<dom::Uint8ClampedArray> &&data) noexcept;
 
     KRYS_NODISCARD dom::Uint8ClampedArray &Data() const noexcept
@@ -72,7 +73,8 @@ namespace krys::web
     KRYS_NODISCARD RefPtr<PixelBuffer> CreateScratchPixelBuffer(const SizeI &) const noexcept override;
 
   private:
-    ByteArrayPixelBuffer(const PixelBufferFormat &, const SizeI &, Ref<dom::Uint8ClampedArray> &&) noexcept;
+    ByteArrayPixelBuffer(const img::PixelBufferFormat &, const SizeI &,
+                         Ref<dom::Uint8ClampedArray> &&) noexcept;
   };
 }
 

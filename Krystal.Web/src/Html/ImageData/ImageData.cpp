@@ -245,8 +245,8 @@ namespace krys::web::html
   Ref<ByteArrayPixelBuffer> ImageData::GetByteArrayPixelBuffer() const noexcept
   {
     auto uint8Data = _data.AsUint8ClampedArray();
-    PixelBufferFormat format {AlphaPremultiplication::Unpremultiplied, web::PixelFormat::RGBA8,
-                              ToDestinationColourSpace(_colorSpace)};
+    img::PixelBufferFormat format {AlphaPremultiplication::Unpremultiplied, img::PixelFormat::RGBA8,
+                                   ToDestinationColourSpace(_colorSpace)};
     return ByteArrayPixelBuffer::Create(format, _size, *uint8Data);
   }
 

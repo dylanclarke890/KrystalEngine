@@ -27,6 +27,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Threading/MainThread.hpp"
 #include "Krystal.Core/Threading/WorkQueue.hpp"
+#include "Krystal.Image/Bitmap.hpp"
 #include "Krystal.Image/ImageDecoder.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImageSource.hpp"
@@ -43,7 +44,7 @@ namespace krys::web
     struct DecodedFrame
     {
       Ref<img::ImageDecoder> Decoder;
-      PlatformImagePtr Image;
+      RefPtr<img::Bitmap> Image;
     };
   }
 
@@ -98,7 +99,7 @@ namespace krys::web
       [decoder = krys::move(decoder), request]() mutable
       {
         // The job owns the decoder until it hands it back.
-        auto frame = CreatePlatformImage(decoder->CreateFrameImageAtIndex(request.Index));
+        auto frame = decoder->CreateFrameImageAtIndex(request.Index);
         // The frame's image keeps its pixels: the decoder keeps only what later frames are decoded from, so
         // an animation's frames aren't held twice.
         decoder->ClearFrameBufferCache(request.Index);
@@ -115,7 +116,7 @@ namespace krys::web
   }
 
   void ImageFrameWorkQueue::DecodeFinished(uint64 generation, Ref<img::ImageDecoder> &&decoder,
-                                           const Request &request, PlatformImagePtr &&image) noexcept
+                                           const Request &request, RefPtr<img::Bitmap> image) noexcept
   {
     // A frame decoded before a stop is dropped, with the decoder: its requests are gone.
     if (generation != _generation)

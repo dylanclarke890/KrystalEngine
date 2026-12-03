@@ -37,11 +37,11 @@
 #include "Krystal.Core/Time/Duration.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
+#include "Krystal.Image/Bitmap.hpp"
 #include "Krystal.Image/EXIFMetadata.hpp"
 #include "Krystal.Image/ImageDecoderFrame.hpp"
 #include "Krystal.Image/ImageOrientation.hpp"
 #include "Krystal.Image/ImageTypes.hpp"
-#include "Krystal.Image/PixelData.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
@@ -202,7 +202,7 @@ namespace krys::img
 
     /// @brief The frame at @p index, decoded as far as its data allows, sharing its pixels with the decoder;
     /// none if it can't be decoded.
-    KRYS_NODISCARD Maybe<DecodedImage> CreateFrameImageAtIndex(size_t index) noexcept;
+    KRYS_NODISCARD RefPtr<Bitmap> CreateFrameImageAtIndex(size_t index) noexcept;
 
     void SetIgnoreGammaAndColorProfile(bool flag) noexcept
     {

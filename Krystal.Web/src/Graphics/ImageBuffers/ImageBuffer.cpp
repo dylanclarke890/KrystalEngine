@@ -239,8 +239,8 @@ namespace krys::web
                          ? AlphaPremultiplication::Premultiplied
                          : AlphaPremultiplication::Unpremultiplied;
     auto size = source->TruncatedLogicalSize();
-    auto pixelBuffer = source->GetPixelBuffer({alphaFormat, PixelFormat::RGBA8, DestinationColourSpace::SRGB},
-                                              RectI({}, size));
+    auto pixelBuffer = source->GetPixelBuffer(
+      {alphaFormat, img::PixelFormat::RGBA8, DestinationColourSpace::SRGB}, RectI({}, size));
     if (!pixelBuffer)
     {
       return {};
@@ -248,7 +248,7 @@ namespace krys::web
     return EncodeData(*pixelBuffer, mimeType, quality);
   }
 
-  RefPtr<PixelBuffer> ImageBuffer::GetPixelBuffer(const PixelBufferFormat &destinationFormat,
+  RefPtr<PixelBuffer> ImageBuffer::GetPixelBuffer(const img::PixelBufferFormat &destinationFormat,
                                                   const RectI &sourceRect) const noexcept
   {
     krys_debug_assert(PixelBuffer::SupportedPixelFormat(destinationFormat.Format));

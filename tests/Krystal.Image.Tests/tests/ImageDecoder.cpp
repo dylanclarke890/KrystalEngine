@@ -41,7 +41,7 @@ namespace krys::img::tests
       {
         return {};
       }
-      return image->Pixels->Pixels;
+      return List<uint32>(image->Pixels().begin(), image->Pixels().end());
     }
 
     /// @brief Decodes @p bytes as they'd arrive over a network, @p chunkSize bytes at a time, asking for

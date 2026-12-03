@@ -25,40 +25,21 @@
 
 #pragma once
 
-#include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Move.hpp"
-#include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Maths/Geometry/Size.hpp"
 
-namespace krys::img
+namespace krys::web
 {
-  /// @brief Decoded pixels, one 32-bit ARGB value each (alpha in the high byte), row after row; shared by an
-  /// image decoder's backing store and the images it makes from it.
-  class PixelData final : public RefCounted<PixelData>
+  /// @brief An image the host holds outside Krystal.Web, such as a texture on its GPU: only the host's
+  /// renderer can draw it, and Krystal.Web can't read its pixels.
+  class ExternalImage : public RefCounted<ExternalImage>
   {
-    KRYS_NON_COPY_MOVABLE(PixelData);
+    KRYS_NON_COPY_MOVABLE(ExternalImage);
 
   public:
-    List<uint32> Pixels;
+    virtual ~ExternalImage() noexcept = default;
 
-    explicit PixelData(size_t pixelCount) noexcept : Pixels(pixelCount, 0u)
-    {
-    }
-
-    explicit PixelData(List<uint32> &&pixels) noexcept : Pixels(krys::move(pixels))
-    {
-    }
-  };
-
-  /// @brief A decoded frame: its pixels, shared with the decoder's backing store.
-  struct DecodedImage
-  {
-    SizeI Size;
-    Ref<PixelData> Pixels;
-    bool PremultipliedAlpha;
+  protected:
+    ExternalImage() noexcept = default;
   };
 }

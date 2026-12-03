@@ -23,19 +23,14 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/ImageBuffers/PixelFormat.hpp"
+#include "Krystal.Image/PixelBufferFormat.hpp"
+#include "Krystal.Colour/ColourTextStream.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 
-namespace krys::web
+namespace krys::img
 {
-  TextStream &operator<<(TextStream &ts, PixelFormat pixelFormat) noexcept
+  TextStream &operator<<(TextStream &ts, const PixelBufferFormat &pixelBuffer) noexcept
   {
-    switch (pixelFormat)
-    {
-      case PixelFormat::RGBA8: ts << "RGBA8"; break;
-      case PixelFormat::BGRX8: ts << "BGRX8"; break;
-      case PixelFormat::BGRA8: ts << "BGRA8"; break;
-    }
-    return ts;
+    return ts << pixelBuffer.AlphaFormat << ' ' << pixelBuffer.Format << ' ' << pixelBuffer.ColorSpace;
   }
 }

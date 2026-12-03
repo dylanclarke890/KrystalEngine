@@ -52,11 +52,6 @@ namespace krys::web
     return AdoptRef(*new BitmapImage(krys::move(nativeImage)));
   }
 
-  RefPtr<BitmapImage> BitmapImage::Create(PlatformImagePtr &&platformImage) noexcept
-  {
-    return Create(NativeImage::Create(krys::move(platformImage)));
-  }
-
   BitmapImage::BitmapImage(ImageObserver *observer, img::AlphaOption alphaOption,
                            img::GammaAndColorProfileOption gammaAndColorProfileOption) noexcept
       : Image(observer), _source(BitmapImageSource::Create(*this, alphaOption, gammaAndColorProfileOption))

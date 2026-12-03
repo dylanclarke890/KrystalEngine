@@ -38,6 +38,8 @@ target_sources(Krystal.Image.Tests
       include/Krystal.Image.Tests/TestImages.hpp
 
   PRIVATE
+    tests/Bitmap.cpp
     tests/ImageDecoder.cpp
     tests/ImageEncoder.cpp
+    tests/PixelBufferConversion.cpp
 )

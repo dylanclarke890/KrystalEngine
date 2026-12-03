@@ -17,8 +17,9 @@ namespace krys::web::tests
     {
       const uint8 half = alphaFormat == AlphaPremultiplication::Premultiplied ? 128 : 255;
       const uint8 bytes[] = {255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, half, half, half, 128};
-      auto buffer = ByteArrayPixelBuffer::Create(
-        {alphaFormat, PixelFormat::RGBA8, DestinationColourSpace::SRGB}, {2, 2}, Span<const uint8>(bytes));
+      auto buffer =
+        ByteArrayPixelBuffer::Create({alphaFormat, img::PixelFormat::RGBA8, DestinationColourSpace::SRGB},
+                                     {2, 2}, Span<const uint8>(bytes));
       REQUIRE(buffer);
       return *buffer;
     }
@@ -33,7 +34,7 @@ namespace krys::web::tests
       decoder->SetData(*data, true);
       auto image = decoder->CreateFrameImageAtIndex(0);
       REQUIRE(image);
-      return image->Pixels->Pixels;
+      return List<uint32>(image->Pixels().begin(), image->Pixels().end());
     }
 
     /// @brief Whether each channel of @p actual is within @p tolerance of @p expected (lossy formats).
@@ -101,7 +102,8 @@ namespace krys::web::tests
     {
       CHECK(EncodeData(*Pixels(AlphaPremultiplication::Unpremultiplied), u8"image/gif").empty());
       auto empty = ByteArrayPixelBuffer::TryCreate(
-        {AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8, DestinationColourSpace::SRGB}, {0, 0});
+        {AlphaPremultiplication::Unpremultiplied, img::PixelFormat::RGBA8, DestinationColourSpace::SRGB},
+        {0, 0});
       if (empty)
       {
         CHECK(EncodeData(*empty, u8"image/png").empty());

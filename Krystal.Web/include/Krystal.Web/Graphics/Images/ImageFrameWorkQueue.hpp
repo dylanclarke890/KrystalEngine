@@ -33,7 +33,6 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Graphics/Images/DecodingOptions.hpp"
 #include "Krystal.Web/Graphics/Images/ImageTypes.hpp"
-#include "Krystal.Web/Graphics/Images/PlatformImage.hpp"
 
 namespace krys
 {
@@ -42,6 +41,7 @@ namespace krys
 
 namespace krys::img
 {
+  class Bitmap;
   class ImageDecoder;
 }
 
@@ -118,6 +118,6 @@ namespace krys::web
 
     /// @brief The frame @p request asked for arrived, as @p image (null if it failed), with the decoder.
     void DecodeFinished(uint64 generation, Ref<img::ImageDecoder> &&decoder, const Request &request,
-                        PlatformImagePtr &&image) noexcept;
+                        RefPtr<img::Bitmap> image) noexcept;
   };
 }

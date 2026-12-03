@@ -29,9 +29,9 @@
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Image/PixelBufferFormat.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Graphics/ImageBuffers/PixelBufferFormat.hpp"
 #include "Krystal.Web/Graphics/RenderingMode.hpp"
 
 namespace krys::web
@@ -116,9 +116,9 @@ namespace krys::web
 
     KRYS_NODISCARD static DestinationColourSpace ColorSpace() noexcept;
 
-    KRYS_NODISCARD static PixelFormat GetPixelFormat() noexcept
+    KRYS_NODISCARD static img::PixelFormat GetPixelFormat() noexcept
     {
-      return PixelFormat::RGBA8;
+      return img::PixelFormat::RGBA8;
     }
 
     KRYS_NODISCARD SizeI Size() const noexcept

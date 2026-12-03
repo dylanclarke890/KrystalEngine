@@ -51,7 +51,8 @@ namespace krys::web
       return static_cast<uint64>(size.Width()) * static_cast<uint64>(size.Height());
     }
 
-    KRYS_NODISCARD uint64 ComputeRawPixelComponentCount(PixelFormat pixelFormat, const SizeI &size) noexcept
+    KRYS_NODISCARD uint64 ComputeRawPixelComponentCount(img::PixelFormat pixelFormat,
+                                                        const SizeI &size) noexcept
     {
       krys_debug_assert(PixelBuffer::SupportedPixelFormat(pixelFormat));
       const auto pixels = ComputeRawPixelCount(size);
@@ -63,13 +64,13 @@ namespace krys::web
     }
   }
 
-  bool PixelBuffer::SupportedPixelFormat(PixelFormat pixelFormat) noexcept
+  bool PixelBuffer::SupportedPixelFormat(img::PixelFormat pixelFormat) noexcept
   {
     switch (pixelFormat)
     {
-      case PixelFormat::RGBA8:
-      case PixelFormat::BGRA8: return true;
-      case PixelFormat::BGRX8: return false;
+      case img::PixelFormat::RGBA8:
+      case img::PixelFormat::BGRA8: return true;
+      case img::PixelFormat::BGRX8: return false;
     }
     return false;
   }
@@ -79,12 +80,13 @@ namespace krys::web
     return MustFitInInt32(ComputeRawPixelCount(size));
   }
 
-  Maybe<uint32> PixelBuffer::ComputePixelComponentCount(PixelFormat pixelFormat, const SizeI &size) noexcept
+  Maybe<uint32> PixelBuffer::ComputePixelComponentCount(img::PixelFormat pixelFormat,
+                                                        const SizeI &size) noexcept
   {
     return MustFitInInt32(ComputeRawPixelComponentCount(pixelFormat, size));
   }
 
-  Maybe<uint32> PixelBuffer::ComputeBufferSize(PixelFormat pixelFormat, const SizeI &size) noexcept
+  Maybe<uint32> PixelBuffer::ComputeBufferSize(img::PixelFormat pixelFormat, const SizeI &size) noexcept
   {
     const auto components = ComputeRawPixelComponentCount(pixelFormat, size);
     if (components > std::numeric_limits<uint64>::max() / BytesPerPixelComponent(pixelFormat))
@@ -94,7 +96,8 @@ namespace krys::web
     return MustFitInInt32(components * BytesPerPixelComponent(pixelFormat));
   }
 
-  PixelBuffer::PixelBuffer(const PixelBufferFormat &format, const SizeI &size, Span<uint8> bytes) noexcept
+  PixelBuffer::PixelBuffer(const img::PixelBufferFormat &format, const SizeI &size,
+                           Span<uint8> bytes) noexcept
       : _format(format), _size(size), _bytes(bytes)
   {
     krys_assert(ComputeBufferSize(format.Format, size).value_or(0u) <= bytes.size());

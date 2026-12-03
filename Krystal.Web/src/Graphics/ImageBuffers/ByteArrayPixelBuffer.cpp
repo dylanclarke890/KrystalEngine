@@ -29,20 +29,21 @@ namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD bool IsByteFormat(PixelFormat format) noexcept
+    KRYS_NODISCARD bool IsByteFormat(img::PixelFormat format) noexcept
     {
-      return format == PixelFormat::RGBA8 || format == PixelFormat::BGRA8;
+      return format == img::PixelFormat::RGBA8 || format == img::PixelFormat::BGRA8;
     }
   }
 
-  Ref<ByteArrayPixelBuffer> ByteArrayPixelBuffer::Create(const PixelBufferFormat &format, const SizeI &size,
+  Ref<ByteArrayPixelBuffer> ByteArrayPixelBuffer::Create(const img::PixelBufferFormat &format,
+                                                         const SizeI &size,
                                                          dom::Uint8ClampedArray &data) noexcept
   {
     krys_assert(IsByteFormat(format.Format));
     return AdoptRef(*new ByteArrayPixelBuffer(format, size, ShareRef(data)));
   }
 
-  Maybe<Ref<ByteArrayPixelBuffer>> ByteArrayPixelBuffer::Create(const PixelBufferFormat &format,
+  Maybe<Ref<ByteArrayPixelBuffer>> ByteArrayPixelBuffer::Create(const img::PixelBufferFormat &format,
                                                                 const SizeI &size,
                                                                 Span<const uint8> data) noexcept
   {
@@ -66,7 +67,7 @@ namespace krys::web
     return ByteArrayPixelBuffer::Create(format, size, *buffer);
   }
 
-  RefPtr<ByteArrayPixelBuffer> ByteArrayPixelBuffer::TryCreate(const PixelBufferFormat &format,
+  RefPtr<ByteArrayPixelBuffer> ByteArrayPixelBuffer::TryCreate(const img::PixelBufferFormat &format,
                                                                const SizeI &size) noexcept
   {
     krys_debug_assert(SupportedPixelFormat(format.Format));
@@ -83,7 +84,7 @@ namespace krys::web
     return AdoptRef(*new ByteArrayPixelBuffer(format, size, dom::Uint8ClampedArray::Create(*bufferSize)));
   }
 
-  RefPtr<ByteArrayPixelBuffer> ByteArrayPixelBuffer::TryCreate(const PixelBufferFormat &format,
+  RefPtr<ByteArrayPixelBuffer> ByteArrayPixelBuffer::TryCreate(const img::PixelBufferFormat &format,
                                                                const SizeI &size,
                                                                Ref<dom::Uint8ClampedArray> &&data) noexcept
   {
@@ -101,7 +102,7 @@ namespace krys::web
     return AdoptRef(*new ByteArrayPixelBuffer(format, size, krys::move(data)));
   }
 
-  ByteArrayPixelBuffer::ByteArrayPixelBuffer(const PixelBufferFormat &format, const SizeI &size,
+  ByteArrayPixelBuffer::ByteArrayPixelBuffer(const img::PixelBufferFormat &format, const SizeI &size,
                                              Ref<dom::Uint8ClampedArray> &&data) noexcept
       : PixelBuffer(format, size, data->MutableSpan()), _data(krys::move(data))
   {

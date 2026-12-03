@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Booey/EngineTexture.hpp"
 #include "Krystal.Booey/Compositing/EngineTextureLayer.hpp"
 #include "Krystal.Booey/Compositing/TextureMapper.hpp"
+#include "Krystal.Web/Graphics/Images/ExternalImage.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 
 namespace krys::boo
@@ -44,9 +45,7 @@ namespace krys::boo
       return ShareRefPtr(image);
     }
     Ref<web::ExternalImage> external = CreateRef<EngineTextureImage>(*this);
-    auto platformImage = CreateRefPtr<web::PlatformImage>(_size, krys::move(external),
-                                                          _alpha == AlphaPremultiplication::Premultiplied);
-    auto image = web::NativeImage::Create(krys::move(platformImage));
+    auto image = web::NativeImage::Create(krys::move(external), _size, _alpha);
     _image = CreateWeakPtr(image.get());
     return image;
   }

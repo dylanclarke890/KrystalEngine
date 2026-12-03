@@ -230,17 +230,17 @@ namespace krys::img
     }
   }
 
-  Maybe<DecodedImage> ImageDecoder::CreateFrameImageAtIndex(size_t index) noexcept
+  RefPtr<Bitmap> ImageDecoder::CreateFrameImageAtIndex(size_t index) noexcept
   {
     if (Size().IsEmpty())
     {
-      return null;
+      return nullptr;
     }
 
     auto *frame = FrameBufferAtIndex(index);
     if (!frame || frame->IsInvalid() || !frame->HasBackingStore())
     {
-      return null;
+      return nullptr;
     }
     return frame->BackingStore()->Image();
   }

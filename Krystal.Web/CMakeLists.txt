@@ -1528,15 +1528,13 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/ImageBuffers/ImageBufferDisplayListBackend.hpp
   include/Krystal.Web/Graphics/ImageBuffers/ImageBufferUtilities.hpp
   include/Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp
-  include/Krystal.Web/Graphics/ImageBuffers/PixelBufferConversion.hpp
-  include/Krystal.Web/Graphics/ImageBuffers/PixelBufferFormat.hpp
-  include/Krystal.Web/Graphics/ImageBuffers/PixelFormat.hpp
   include/Krystal.Web/Graphics/Images/BitmapImage.hpp
   include/Krystal.Web/Graphics/Images/BitmapImageDescriptor.hpp
   include/Krystal.Web/Graphics/Images/BitmapImageSource.hpp
   include/Krystal.Web/Graphics/Images/BrokenImageIcon.hpp
   include/Krystal.Web/Graphics/Images/CrossfadeGeneratedImage.hpp
   include/Krystal.Web/Graphics/Images/DecodingOptions.hpp
+  include/Krystal.Web/Graphics/Images/ExternalImage.hpp
   include/Krystal.Web/Graphics/Images/FilterGeneratedImage.hpp
   include/Krystal.Web/Graphics/Images/GeneratedImage.hpp
   include/Krystal.Web/Graphics/Images/GradientImage.hpp
@@ -1550,7 +1548,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Images/ImageTypes.hpp
   include/Krystal.Web/Graphics/Images/NativeImage.hpp
   include/Krystal.Web/Graphics/Images/NativeImageSource.hpp
-  include/Krystal.Web/Graphics/Images/PlatformImage.hpp
   include/Krystal.Web/Graphics/Images/SourceImage.hpp
   include/Krystal.Web/Graphics/Layers/ContentsFormat.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayer.hpp
@@ -1581,6 +1578,7 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp
   include/Krystal.Web/Graphics/RenderingMode.hpp
   include/Krystal.Web/Graphics/RenderingResourceIdentifier.hpp
+  include/Krystal.Web/Graphics/RenderingResourceObserver.hpp
   include/Krystal.Web/Graphics/SourceBrush.hpp
   include/Krystal.Web/Graphics/SourceBrushLogicalGradient.hpp
   include/Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp
@@ -1698,9 +1696,6 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/ImageBuffers/ImageBufferDisplayListBackend.cpp
   src/Graphics/ImageBuffers/ImageBufferUtilities.cpp
   src/Graphics/ImageBuffers/PixelBuffer.cpp
-  src/Graphics/ImageBuffers/PixelBufferConversion.cpp
-  src/Graphics/ImageBuffers/PixelBufferFormat.cpp
-  src/Graphics/ImageBuffers/PixelFormat.cpp
   src/Graphics/Images/BitmapImage.cpp
   src/Graphics/Images/BitmapImageDescriptor.cpp
   src/Graphics/Images/BitmapImageSource.cpp

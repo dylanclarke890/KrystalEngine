@@ -23,7 +23,7 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/ImageBuffers/PixelBufferConversion.hpp"
+#include "Krystal.Image/PixelBufferConversion.hpp"
 #include "Krystal.Colour/ColourConversion.hpp"
 #include "Krystal.Colour/ColourTypes.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
@@ -32,7 +32,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace krys::web
+namespace krys::img
 {
   namespace
   {

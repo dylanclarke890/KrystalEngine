@@ -763,10 +763,8 @@ namespace krys::boo
       }
     }
 
-    const auto &platformImage = image.GetPlatformImage();
-    const auto alpha = platformImage->External() && !platformImage->PremultipliedAlpha()
-                         ? AlphaPremultiplication::Unpremultiplied
-                         : AlphaPremultiplication::Premultiplied;
+    // Pixels in memory are premultiplied as they're uploaded.
+    const auto alpha = image.External() ? image.Alpha() : AlphaPremultiplication::Premultiplied;
     DrawTexture(texture, normalizedSrcRect, normalizedDestRect, options, alpha);
   }
 

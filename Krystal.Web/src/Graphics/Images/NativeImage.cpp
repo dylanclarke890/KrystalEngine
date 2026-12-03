@@ -27,65 +27,69 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Colour/ColourTypes.hpp"
 #include "Krystal.Colour/ColourUtilities.hpp"
+#include "Krystal.Image/Bitmap.hpp"
+#include "Krystal.Web/Graphics/Images/ExternalImage.hpp"
+#include "Krystal.Web/Graphics/RenderingResourceObserver.hpp"
+#include <algorithm>
 
 namespace krys::web
 {
-  RefPtr<NativeImage> NativeImage::Create(PlatformImagePtr &&platformImage) noexcept
+  RefPtr<NativeImage> NativeImage::Create(RefPtr<const img::Bitmap> bitmap) noexcept
   {
-    if (!platformImage)
+    if (!bitmap)
     {
       return nullptr;
     }
 
-    return AdoptRef(*new NativeImage(krys::move(platformImage)));
+    const auto size = bitmap->Size();
+    const auto alpha = bitmap->Alpha();
+    return AdoptRef(*new NativeImage(krys::move(bitmap), nullptr, size, alpha));
   }
 
-  RefPtr<NativeImage> NativeImage::CreateTransient(PlatformImagePtr &&image) noexcept
+  Ref<NativeImage> NativeImage::Create(Ref<ExternalImage> external, const SizeI &size,
+                                       AlphaPremultiplication alpha) noexcept
   {
-    return Create(krys::move(image));
+    return AdoptRef(*new NativeImage(nullptr, krys::move(external), size, alpha));
   }
 
-  NativeImage::NativeImage(PlatformImagePtr &&platformImage) noexcept
-      : _platformImage(krys::move(platformImage))
+  NativeImage::NativeImage(RefPtr<const img::Bitmap> bitmap, RefPtr<ExternalImage> external,
+                           const SizeI &size, AlphaPremultiplication alpha) noexcept
+      : _bitmap(krys::move(bitmap)), _external(krys::move(external)), _size(size), _alpha(alpha)
   {
   }
 
-  NativeImage::~NativeImage() noexcept = default;
-
-  const PlatformImagePtr &NativeImage::GetPlatformImage() const noexcept
+  NativeImage::~NativeImage() noexcept
   {
-    return _platformImage;
-  }
-
-  SizeI NativeImage::Size() const noexcept
-  {
-    return _platformImage ? _platformImage->Size() : SizeI();
-  }
-
-  bool NativeImage::HasAlpha() const noexcept
-  {
-    // Decoded images keep an alpha channel.
-    return true;
+    for (auto &observer : _observers)
+    {
+      if (auto *live = observer.get())
+      {
+        live->ReleaseRenderingResource(_renderingResourceIdentifier);
+      }
+    }
   }
 
   Maybe<Colour> NativeImage::SinglePixelSolidColor() const noexcept
   {
-    if (Size() != SizeI(1, 1) || _platformImage->External())
+    if (!_bitmap || _size != SizeI(1, 1))
     {
       return null;
     }
 
-    auto pixel = AsSRGBA(packed_colour::ARGB {_platformImage->Pixels()[0]});
-    if (_platformImage->PremultipliedAlpha())
+    auto pixel = AsSRGBA(packed_colour::ARGB {_bitmap->Pixels()[0]});
+    if (_alpha == AlphaPremultiplication::Premultiplied)
     {
       pixel = Unpremultiplied(pixel);
     }
     return Colour(pixel);
   }
 
-  void NativeImage::ReplacePlatformImage(PlatformImagePtr &&platformImage) noexcept
+  void NativeImage::AddObserver(RenderingResourceObserver &observer) noexcept
   {
-    krys_debug_assert(platformImage);
-    _platformImage = krys::move(platformImage);
+    std::erase_if(_observers, [](const auto &existing) { return !existing; });
+    if (std::ranges::none_of(_observers, [&](const auto &existing) { return existing.get() == &observer; }))
+    {
+      _observers.push_back(CreateWeakPtr(&observer));
+    }
   }
 }

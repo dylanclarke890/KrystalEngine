@@ -26,106 +26,14 @@
 #include "Krystal.Web/Graphics/Images/BitmapImageSource.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
+#include "Krystal.Image/Bitmap.hpp"
 #include "Krystal.Image/ImageDecoder.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/ImageObserver.hpp"
-#include <cmath>
 #include <limits>
 
 namespace krys::web
 {
-  namespace
-  {
-    /// @brief @p image's pixels laid out as drawn with @p orientation, at @p size (the oriented size).
-    PlatformImagePtr OrientedPlatformImage(const PlatformImage &image, img::ImageOrientation orientation,
-                                           const SizeI &size) noexcept
-    {
-      const auto &sourceSize = image.Size();
-      const auto transform = orientation.TransformFromDefault(SizeF(size));
-      auto pixels = AdoptRef(*new img::PixelData(static_cast<size_t>(size.UnclampedArea())));
-      const auto source = image.Pixels();
-      for (int32 y = 0; y < sourceSize.Height(); ++y)
-      {
-        for (int32 x = 0; x < sourceSize.Width(); ++x)
-        {
-          // Map the pixel's centre; every orientation maps whole pixels onto whole pixels.
-          const auto mapped =
-            transform.MapPoint(PointF(static_cast<float>(x) + 0.5f, static_cast<float>(y) + 0.5f));
-          const auto destX = static_cast<int32>(std::floor(mapped.X()));
-          const auto destY = static_cast<int32>(std::floor(mapped.Y()));
-          if (destX < 0 || destY < 0 || destX >= size.Width() || destY >= size.Height())
-          {
-            continue;
-          }
-          pixels->Pixels[static_cast<size_t>(destY) * static_cast<size_t>(size.Width())
-                         + static_cast<size_t>(destX)] =
-            source[static_cast<size_t>(y) * static_cast<size_t>(sourceSize.Width()) + static_cast<size_t>(x)];
-        }
-      }
-      return AdoptRef(*new PlatformImage(size, krys::move(pixels), image.PremultipliedAlpha()));
-    }
-
-    /// @brief @p image's pixels resampled to @p size, each the average of the area of the source it covers.
-    /// @note Unpremultiplied colours are weighted by their alpha, so transparent pixels add no colour.
-    PlatformImagePtr ScaledPlatformImage(const PlatformImage &image, const SizeI &size) noexcept
-    {
-      const auto &sourceSize = image.Size();
-      const auto source = image.Pixels();
-      const bool premultiplied = image.PremultipliedAlpha();
-      const double scaleX = static_cast<double>(sourceSize.Width()) / size.Width();
-      const double scaleY = static_cast<double>(sourceSize.Height()) / size.Height();
-      auto pixels = AdoptRef(*new img::PixelData(static_cast<size_t>(size.UnclampedArea())));
-
-      for (int32 y = 0; y < size.Height(); ++y)
-      {
-        const double top = y * scaleY;
-        const double bottom = (y + 1) * scaleY;
-        for (int32 x = 0; x < size.Width(); ++x)
-        {
-          const double left = x * scaleX;
-          const double right = (x + 1) * scaleX;
-          double area = 0;
-          double colourWeight = 0;
-          double sums[4] {};
-          for (auto sourceY = static_cast<int32>(top);
-               sourceY < std::min(static_cast<int32>(std::ceil(bottom)), sourceSize.Height()); ++sourceY)
-          {
-            const double height =
-              std::min(bottom, sourceY + 1.0) - std::max(top, static_cast<double>(sourceY));
-            for (auto sourceX = static_cast<int32>(left);
-                 sourceX < std::min(static_cast<int32>(std::ceil(right)), sourceSize.Width()); ++sourceX)
-            {
-              const double weight =
-                height * (std::min(right, sourceX + 1.0) - std::max(left, static_cast<double>(sourceX)));
-              const auto pixel = source[static_cast<size_t>(sourceY) * static_cast<size_t>(sourceSize.Width())
-                                        + static_cast<size_t>(sourceX)];
-              const double alpha = (pixel >> 24) & 0xFF;
-              const double weightOfColour = premultiplied ? weight : weight * alpha / 255;
-              area += weight;
-              colourWeight += weightOfColour;
-              sums[0] += alpha * weight;
-              sums[1] += ((pixel >> 16) & 0xFF) * weightOfColour;
-              sums[2] += ((pixel >> 8) & 0xFF) * weightOfColour;
-              sums[3] += (pixel & 0xFF) * weightOfColour;
-            }
-          }
-
-          uint32 result = 0;
-          for (size_t channel = 0; channel < 4; ++channel)
-          {
-            const double divisor = channel ? colourWeight : area;
-            const auto value = divisor > 0 ? std::lround(sums[channel] / divisor) : 0l;
-            result = (result << 8) | static_cast<uint32>(std::clamp(value, 0l, 255l));
-          }
-          pixels
-            ->Pixels[static_cast<size_t>(y) * static_cast<size_t>(size.Width()) + static_cast<size_t>(x)] =
-            result;
-        }
-      }
-      return AdoptRef(*new PlatformImage(size, krys::move(pixels), premultiplied));
-    }
-  }
-
   Ref<BitmapImageSource>
     BitmapImageSource::Create(BitmapImage &bitmapImage, img::AlphaOption alphaOption,
                               img::GammaAndColorProfileOption gammaAndColorProfileOption) noexcept
@@ -781,9 +689,7 @@ namespace krys::web
     if (!IsCompatibleWithOptionsAtIndex(index, subsamplingLevel, options))
     {
       DecodingOptions decodingOptions {DecodingMode::Synchronous};
-      PlatformImagePtr platformImage = CreatePlatformImage(_decoder->CreateFrameImageAtIndex(index));
-
-      RefPtr<NativeImage> nativeImage = NativeImage::Create(krys::move(platformImage));
+      RefPtr<NativeImage> nativeImage = NativeImage::Create(_decoder->CreateFrameImageAtIndex(index));
       if (!nativeImage)
       {
         return Unexpected<img::DecodingStatus>(img::DecodingStatus::Invalid);
@@ -923,25 +829,24 @@ namespace krys::web
     }
 
     // Laid out as drawn with the orientation, then scaled to the density-corrected size.
-    PlatformImagePtr platformImage = nativeImage->GetPlatformImage();
-    if (!platformImage || platformImage->Pixels().empty())
+    const auto *source = nativeImage->Bitmap();
+    if (!source || source->Size().IsEmpty())
     {
       return nativeImage;
     }
 
+    Ref<const img::Bitmap> bitmap = ShareRef(*source);
     if (orientation != img::ImageOrientation::Orientation::None)
     {
-      auto orientedSize =
-        orientation.UsesWidthAsHeight() ? platformImage->Size().TransposedSize() : platformImage->Size();
-      platformImage = OrientedPlatformImage(*platformImage, orientation, orientedSize);
+      bitmap = img::OrientedBitmap(*bitmap, orientation);
     }
 
     if (auto targetSize = Size(orientation);
-        scaleToDensityCorrectedSize && targetSize != platformImage->Size() && !targetSize.IsEmpty())
+        scaleToDensityCorrectedSize && targetSize != bitmap->Size() && !targetSize.IsEmpty())
     {
-      platformImage = ScaledPlatformImage(*platformImage, targetSize);
+      bitmap = img::ScaledBitmap(*bitmap, targetSize);
     }
-    return NativeImage::Create(krys::move(platformImage));
+    return NativeImage::Create(krys::move(bitmap));
   }
 
   SizeI BitmapImageSource::FrameSizeAtIndex(uint32 index, SubsamplingLevel subsamplingLevel) const noexcept

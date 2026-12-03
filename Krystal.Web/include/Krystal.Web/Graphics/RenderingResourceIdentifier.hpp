@@ -35,8 +35,8 @@ namespace krys
 
 namespace krys::web
 {
-  /// @brief Identifies a rendering resource (an image buffer) uniquely while the process runs, so backends
-  /// can cache what they make from it.
+  /// @brief Identifies a rendering resource (an image buffer or a native image) uniquely while the process
+  /// runs, so backends can cache what they make from it.
   /// @note Upstream's identifiers are process qualified, for the GPU process; there's one process here.
   class RenderingResourceIdentifier
   {

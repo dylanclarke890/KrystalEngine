@@ -33,7 +33,7 @@ namespace krys::web
   List<uint8> EncodeData(const PixelBuffer &pixelBuffer, utf8_stringview mimeType,
                          Maybe<double> quality) noexcept
   {
-    krys_debug_assert(pixelBuffer.Format().Format == PixelFormat::RGBA8);
+    krys_debug_assert(pixelBuffer.Format().Format == img::PixelFormat::RGBA8);
     auto format = EncodedFormat(mimeType);
     if (!format)
     {

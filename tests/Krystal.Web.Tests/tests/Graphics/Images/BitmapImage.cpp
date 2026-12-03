@@ -3,6 +3,7 @@
 #include "Krystal.Image.Tests/AnimatedImages.hpp"
 #include "Krystal.Image.Tests/EXIFImages.hpp"
 #include "Krystal.Image.Tests/TestImages.hpp"
+#include "Krystal.Image/Bitmap.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
@@ -93,8 +94,7 @@ namespace krys::web::tests
 
     KRYS_NODISCARD uint32 PixelAt(const NativeImage &image, int32 x, int32 y) noexcept
     {
-      const auto &platformImage = *image.GetPlatformImage();
-      return platformImage.Pixels()[static_cast<size_t>(y * platformImage.Size().Width() + x)];
+      return image.Bitmap()->PixelAt(x, y);
     }
   }
 
@@ -284,9 +284,8 @@ namespace krys::web::tests
 
   TEST_CASE("BitmapImage: made from a native image", "[Graphics][BitmapImage]")
   {
-    auto pixels = AdoptRef(*new img::PixelData(List<uint32> {0xFF'FF'00'00u, 0xFF'00'FF'00u}));
-    PlatformImagePtr platformImage = AdoptRef(*new PlatformImage(SizeI(2, 1), krys::move(pixels), true));
-    auto image = BitmapImage::Create(krys::move(platformImage));
+    auto image = BitmapImage::Create(NativeImage::Create(img::Bitmap::Create(
+      SizeI(2, 1), {0xFF'FF'00'00u, 0xFF'00'FF'00u}, AlphaPremultiplication::Premultiplied)));
     REQUIRE(image);
     CHECK(image->Size() == SizeF(2, 1));
     auto nativeImage = image->GetNativeImage();

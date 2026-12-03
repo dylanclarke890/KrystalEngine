@@ -31,8 +31,8 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Image/PixelBufferFormat.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Graphics/ImageBuffers/PixelBufferFormat.hpp"
 
 namespace krys::web
 {
@@ -50,24 +50,24 @@ namespace krys::web
     };
 
   protected:
-    PixelBufferFormat _format;
+    img::PixelBufferFormat _format;
     SizeI _size;
     Span<uint8> _bytes;
 
   public:
     virtual ~PixelBuffer() noexcept;
 
-    KRYS_NODISCARD static constexpr uint32 BytesPerPixelComponent(PixelFormat) noexcept
+    KRYS_NODISCARD static constexpr uint32 BytesPerPixelComponent(img::PixelFormat) noexcept
     {
       return 1;
     }
 
-    KRYS_NODISCARD static constexpr uint32 ComponentsPerPixel(PixelFormat) noexcept
+    KRYS_NODISCARD static constexpr uint32 ComponentsPerPixel(img::PixelFormat) noexcept
     {
       return 4;
     }
 
-    KRYS_NODISCARD static constexpr uint32 BytesPerPixel(PixelFormat pixelFormat) noexcept
+    KRYS_NODISCARD static constexpr uint32 BytesPerPixel(img::PixelFormat pixelFormat) noexcept
     {
       return BytesPerPixelComponent(pixelFormat) * ComponentsPerPixel(pixelFormat);
     }
@@ -76,14 +76,15 @@ namespace krys::web
     KRYS_NODISCARD static Maybe<uint32> ComputePixelCount(const SizeI &size) noexcept;
 
     /// @brief The channels in @p size's pixels; empty if they don't fit in an `int32`.
-    KRYS_NODISCARD static Maybe<uint32> ComputePixelComponentCount(PixelFormat, const SizeI &size) noexcept;
+    KRYS_NODISCARD static Maybe<uint32> ComputePixelComponentCount(img::PixelFormat,
+                                                                   const SizeI &size) noexcept;
 
     /// @brief The bytes in @p size's pixels; empty if they don't fit in an `int32`.
-    KRYS_NODISCARD static Maybe<uint32> ComputeBufferSize(PixelFormat, const SizeI &size) noexcept;
+    KRYS_NODISCARD static Maybe<uint32> ComputeBufferSize(img::PixelFormat, const SizeI &size) noexcept;
 
-    KRYS_NODISCARD static bool SupportedPixelFormat(PixelFormat) noexcept;
+    KRYS_NODISCARD static bool SupportedPixelFormat(img::PixelFormat) noexcept;
 
-    KRYS_NODISCARD const PixelBufferFormat &Format() const noexcept
+    KRYS_NODISCARD const img::PixelBufferFormat &Format() const noexcept
     {
       return _format;
     }
@@ -119,7 +120,7 @@ namespace krys::web
     void Set(size_t index, double value) noexcept;
 
   protected:
-    PixelBuffer(const PixelBufferFormat &, const SizeI &, Span<uint8> bytes) noexcept;
+    PixelBuffer(const img::PixelBufferFormat &, const SizeI &, Span<uint8> bytes) noexcept;
   };
 
   /// @brief Type to use for functions that use the PixelBuffer data as source during the call, but do not
@@ -127,7 +128,7 @@ namespace krys::web
   class PixelBufferSourceView
   {
   private:
-    PixelBufferFormat _format;
+    img::PixelBufferFormat _format;
     SizeI _size;
     Span<const uint8> _bytes;
 
@@ -142,7 +143,7 @@ namespace krys::web
     /// @brief A view of @p bytes as @p size pixels of @p format; empty if they're the wrong length or the
     /// format isn't supported.
     KRYS_NODISCARD static Maybe<PixelBufferSourceView>
-      Create(const PixelBufferFormat &format, const SizeI &size, Span<const uint8> bytes) noexcept
+      Create(const img::PixelBufferFormat &format, const SizeI &size, Span<const uint8> bytes) noexcept
     {
       if (!PixelBuffer::SupportedPixelFormat(format.Format))
       {
@@ -156,7 +157,7 @@ namespace krys::web
       return PixelBufferSourceView(format, size, bytes);
     }
 
-    KRYS_NODISCARD const PixelBufferFormat &Format() const noexcept
+    KRYS_NODISCARD const img::PixelBufferFormat &Format() const noexcept
     {
       return _format;
     }
@@ -172,7 +173,7 @@ namespace krys::web
     }
 
   private:
-    PixelBufferSourceView(const PixelBufferFormat &format, const SizeI &size,
+    PixelBufferSourceView(const img::PixelBufferFormat &format, const SizeI &size,
                           Span<const uint8> bytes) noexcept
         : _format(format), _size(size), _bytes(bytes)
     {

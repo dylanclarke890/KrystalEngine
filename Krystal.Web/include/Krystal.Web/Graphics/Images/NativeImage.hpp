@@ -27,14 +27,16 @@
 
 #pragma once
 
+#include "Krystal.Colour/AlphaPremultiplication.hpp"
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Graphics/Images/PlatformImage.hpp"
 #include "Krystal.Web/Graphics/RenderingResourceIdentifier.hpp"
 
 namespace krys
@@ -42,45 +44,85 @@ namespace krys
   class Colour;
 }
 
+namespace krys::img
+{
+  class Bitmap;
+}
+
 namespace krys::web
 {
-  /// @brief A decoded image frame the graphics context draws: the platform's image, identified for the
-  /// renderer that caches it.
-  // FIXME: Colour spaces other than sRGB, HDR headroom and rendering resource observers, once there are
-  // any.
-  class NativeImage : public RefCounted<NativeImage>, public CanMakeWeakPtr<NativeImage>
+  class ExternalImage;
+  class RenderingResourceObserver;
+
+  /// @brief An image the graphics context draws: decoded pixels in memory, which the host's renderer uploads
+  /// when it draws them, or an image the host holds itself; identified for the renderer that caches what it
+  /// makes from it.
+  // FIXME: Colour spaces other than sRGB and HDR headroom, once there are any.
+  class NativeImage final : public RefCounted<NativeImage>, public CanMakeWeakPtr<NativeImage>
   {
     KRYS_NON_COPY_MOVABLE(NativeImage);
 
-  protected:
-    mutable PlatformImagePtr _platformImage;
+  private:
+    RefPtr<const img::Bitmap> _bitmap;
+    RefPtr<ExternalImage> _external;
+    SizeI _size;
+    AlphaPremultiplication _alpha;
     RenderingResourceIdentifier _renderingResourceIdentifier {RenderingResourceIdentifier::Generate()};
+    List<WeakPtr<RenderingResourceObserver>> _observers;
 
   public:
-    KRYS_NODISCARD static RefPtr<NativeImage> Create(PlatformImagePtr &&platformImage) noexcept;
+    /// @brief An image of @p bitmap's pixels; null without one.
+    KRYS_NODISCARD static RefPtr<NativeImage> Create(RefPtr<const img::Bitmap> bitmap) noexcept;
 
-    /// @brief A native image that's drawn once or a few times.
-    KRYS_NODISCARD static RefPtr<NativeImage> CreateTransient(PlatformImagePtr &&platformImage) noexcept;
+    /// @brief An image the host holds, of @p size.
+    /// @param alpha Whether its colours are already multiplied by their alpha.
+    KRYS_NODISCARD static Ref<NativeImage> Create(Ref<ExternalImage> external, const SizeI &size,
+                                                  AlphaPremultiplication alpha) noexcept;
 
-    virtual ~NativeImage() noexcept;
+    ~NativeImage() noexcept;
 
-    KRYS_NODISCARD virtual const PlatformImagePtr &GetPlatformImage() const noexcept;
+    /// @brief The pixels; null for an image the host holds.
+    KRYS_NODISCARD const img::Bitmap *Bitmap() const noexcept
+    {
+      return _bitmap.get();
+    }
 
-    KRYS_NODISCARD virtual SizeI Size() const noexcept;
+    /// @brief The host's image; null for one of pixels in memory.
+    KRYS_NODISCARD ExternalImage *External() const noexcept
+    {
+      return _external.get();
+    }
 
-    KRYS_NODISCARD virtual bool HasAlpha() const noexcept;
+    KRYS_NODISCARD const SizeI &Size() const noexcept
+    {
+      return _size;
+    }
 
-    /// @brief The colour of a 1x1 image, which can be drawn as a fill.
+    /// @brief Whether the image's colours are multiplied by their alpha.
+    KRYS_NODISCARD AlphaPremultiplication Alpha() const noexcept
+    {
+      return _alpha;
+    }
+
+    KRYS_NODISCARD bool HasAlpha() const noexcept
+    {
+      // Images keep an alpha channel.
+      return true;
+    }
+
+    /// @brief The colour of a 1x1 image of pixels in memory, which can be drawn as a fill.
     KRYS_NODISCARD Maybe<Colour> SinglePixelSolidColor() const noexcept;
-
-    void ReplacePlatformImage(PlatformImagePtr &&platformImage) noexcept;
 
     KRYS_NODISCARD RenderingResourceIdentifier GetRenderingResourceIdentifier() const noexcept
     {
       return _renderingResourceIdentifier;
     }
 
-  protected:
-    explicit NativeImage(PlatformImagePtr &&platformImage) noexcept;
+    /// @brief Tells @p observer when the image is destroyed; adding it again changes nothing.
+    void AddObserver(RenderingResourceObserver &observer) noexcept;
+
+  private:
+    NativeImage(RefPtr<const img::Bitmap> bitmap, RefPtr<ExternalImage> external, const SizeI &size,
+                AlphaPremultiplication alpha) noexcept;
   };
 }

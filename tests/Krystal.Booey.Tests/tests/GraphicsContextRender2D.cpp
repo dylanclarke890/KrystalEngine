@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Booey/GraphicsContextRender2D.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Gfx.Tests/TestDevice.hpp"
+#include "Krystal.Image/Bitmap.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
 #include "Krystal.Web/Graphics/Filters/DistantLightSource.hpp"
@@ -652,9 +653,9 @@ namespace krys::boo::tests
     constexpr uint32 argbBlue = 0xFF'00'00'FFu;
     auto makeImage = [](const SizeI &size, List<uint32> &&pixels, bool premultiplied)
     {
-      auto data = AdoptRef(*new img::PixelData(krys::move(pixels)));
-      auto image =
-        web::NativeImage::Create(AdoptRef(*new web::PlatformImage(size, krys::move(data), premultiplied)));
+      auto image = web::NativeImage::Create(img::Bitmap::Create(
+        size, krys::move(pixels),
+        premultiplied ? AlphaPremultiplication::Premultiplied : AlphaPremultiplication::Unpremultiplied));
       REQUIRE(image);
       return image;
     };

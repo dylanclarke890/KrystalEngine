@@ -51,8 +51,6 @@ namespace krys::web
 
     KRYS_NODISCARD static RefPtr<BitmapImage> Create(RefPtr<NativeImage> &&) noexcept;
 
-    KRYS_NODISCARD static RefPtr<BitmapImage> Create(PlatformImagePtr &&) noexcept;
-
     // Animation
     void StartAnimation() noexcept final
     {

@@ -78,7 +78,7 @@ namespace krys::web::tests
     REQUIRE(imageData);
     auto pixelBuffer = imageData->GetByteArrayPixelBuffer();
     CHECK(pixelBuffer->Format().AlphaFormat == AlphaPremultiplication::Unpremultiplied);
-    CHECK(pixelBuffer->Format().Format == PixelFormat::RGBA8);
+    CHECK(pixelBuffer->Format().Format == img::PixelFormat::RGBA8);
     CHECK(pixelBuffer->Size() == SizeI(2, 1));
     pixelBuffer->Set(5, 77);
     CHECK(imageData->Data().AsUint8ClampedArray()->Item(5) == 77);
