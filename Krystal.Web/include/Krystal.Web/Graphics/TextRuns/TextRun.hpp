@@ -27,6 +27,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/String.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TabSize.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
@@ -41,7 +42,8 @@ namespace krys::web
   {
   private:
     utf8_stringview _text;
-    TabSize _tabSize {0};
+    /// @brief How far apart the tab stops are; null if tabs are collapsed, as other white space is.
+    Maybe<TabSize> _tabSize;
     // _xpos is the x position relative to the left start of the text line, not relative to the left
     // start of the containing block. In the case of right alignment or center alignment, left start of
     // the text line is not the same as left start of the containing block. This variable is only used
@@ -51,7 +53,6 @@ namespace krys::web
     float _expansion {0};
     ExpansionBehavior _expansionBehavior;
     text_spacing::SpacingState _textSpacingState;
-    bool _allowTabs : 1 {false};
     text::TextDirection _direction : 1 {text::TextDirection::LTR};
     bool _directionalOverride : 1 {false}; // Was this direction set by an override character.
     bool _characterScanForCodePath : 1 {true};
@@ -110,20 +111,20 @@ namespace krys::web
       _horizontalGlyphStretch = scale;
     }
 
+    /// @brief Whether a tab advances to the next tab stop, rather than being collapsed like a space.
     KRYS_NODISCARD bool AllowTabs() const noexcept
     {
-      return _allowTabs;
+      return _tabSize.has_value();
     }
 
-    KRYS_NODISCARD const web::TabSize &TabSize() const noexcept
+    KRYS_NODISCARD const Maybe<web::TabSize> &TabSize() const noexcept
     {
       return _tabSize;
     }
 
-    void SetTabSize(bool allow, const web::TabSize &size) noexcept
+    void SetTabSize(Maybe<web::TabSize> tabSize) noexcept
     {
-      _allowTabs = allow;
-      _tabSize = size;
+      _tabSize = tabSize;
     }
 
     KRYS_NODISCARD float XPos() const noexcept
@@ -216,8 +217,8 @@ namespace krys::web
   {
     return _text == other._text && _tabSize == other._tabSize && _xpos == other._xpos
            && _horizontalGlyphStretch == other._horizontalGlyphStretch && _expansion == other._expansion
-           && _expansionBehavior == other._expansionBehavior && _allowTabs == other._allowTabs
-           && _direction == other._direction && _directionalOverride == other._directionalOverride
+           && _expansionBehavior == other._expansionBehavior && _direction == other._direction
+           && _directionalOverride == other._directionalOverride
            && _characterScanForCodePath == other._characterScanForCodePath
            && _disableSpacing == other._disableSpacing && _textSpacingState == other._textSpacingState;
   }

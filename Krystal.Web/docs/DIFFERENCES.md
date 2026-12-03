@@ -252,6 +252,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - Password fields mask one character per code point (`RenderText::SecureText`), so a character outside the BMP gets one mask.
 - Fonts come only from the host (`FontDatabase`, `View::AddFontDirectory`) and the bundled faces: there's no lookup of the operating system's fonts and no fallback to them, so text renders the same on every machine. The system font keywords (`caption`, `icon`, `menu`, `message-box`, `small-caption`, `status-bar`) are the host's too (`SettingsValues::SystemFonts`): by default the standard family, at Chrome's sizes on Windows (12px for `menu`, `small-caption` and `status-bar`, 16px for the others), where Chrome uses the system's fonts (Segoe UI for those three).
 - There's no CSS Font Loading API (`FontFace`, `FontFaceSet`, `document.fonts`), nor its string parsers for descriptors: it's for scripts, and a host adds fonts with `FontDatabase` (`AddFontFile`, `AddFontData`) or `View::AddFontDirectory`. Web fonts come only from `@font-face` rules.
+- A `tab-size` given as a number of spaces counts the space of the font the tab is drawn with, which can be a fallback font, without letter or word spacing (`FontCascade::TabWidth`); css-text counts the space of the nearest block container's font, with its letter and word spacing.
 
 ### From Chrome
 

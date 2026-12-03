@@ -80,7 +80,7 @@ namespace krys::web::tests
     SECTION("Tabs are invisible")
     {
       TextRun run {u8"a\tb"};
-      run.SetTabSize(true, TabSize {8});
+      run.SetTabSize(TabSize::Spaces(8));
       WidthIterator it {cascade, run};
       GlyphBuffer buffer;
       it.Advance(run.Length(), buffer);
@@ -169,7 +169,7 @@ namespace krys::web::tests
       GlyphOverflow overflow;
       CHECK_FALSE(cache.Add(run, 1, true, false, false, &overflow));
       TextRun tabs {u8"word"};
-      tabs.SetTabSize(true, TabSize {8});
+      tabs.SetTabSize(TabSize::Spaces(8));
       CHECK_FALSE(cache.Add(tabs, 1, true, false, false, nullptr));
       // Once an ideograph is seen, text-spacing runs aren't cached.
       CHECK_FALSE(cache.Add(TextRun {u8"\u4E00"}, 1, true, false, true, nullptr));

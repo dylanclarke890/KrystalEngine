@@ -217,10 +217,7 @@ namespace krys::web::layout
         TextRun(view, contentLogicalLeft, {}, ExpansionBehavior::DefaultBehavior(),
                 directionalOverride ? style.GetWritingMode().BidiDirection() : text::TextDirection::LTR,
                 directionalOverride);
-      if (!style.CollapseWhiteSpace() && !style.TabSize().IsZero())
-      {
-        run.SetTabSize(true, style::ToPlatform<style::TabSize> {}(style.TabSize()));
-      }
+      run.SetTabSize(style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace()));
       // FIXME: consider moving this to TextRun ctor
       run.SetTextSpacingState(spacingState);
       width = fontCascade.Width(run);

@@ -526,6 +526,7 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Paths/Path.cpp
   tests/Graphics/TextRuns/ComplexTextController.cpp
   tests/Graphics/TextRuns/StringTruncator.cpp
+  tests/Graphics/TextRuns/TabSize.cpp
   tests/Graphics/TextRuns/WidthIterator.cpp
   tests/Graphics/Transforms/TransformExtras.cpp
   tests/Graphics/Transforms/TransformOperations.cpp

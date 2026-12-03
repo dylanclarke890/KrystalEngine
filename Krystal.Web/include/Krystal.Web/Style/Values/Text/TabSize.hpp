@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -77,11 +78,6 @@ namespace krys::web
         return IsLength() ? Maybe(std::get<Length>(_value)) : null;
       }
 
-      KRYS_NODISCARD constexpr bool IsZero() const noexcept
-      {
-        return krys::SwitchOn(_value, [](auto value) { return value.IsZero(); });
-      }
-
       template <typename U>
       KRYS_NODISCARD constexpr bool HoldsAlternative() const noexcept
       {
@@ -132,6 +128,9 @@ namespace krys::web
     {
       KRYS_NODISCARD web::TabSize operator()(const TabSize &) noexcept;
     };
+
+    /// @brief The tab size text is measured with: null where white space collapses, as tabs do with it.
+    KRYS_NODISCARD Maybe<web::TabSize> UsedTabSize(const TabSize &tabSize, bool collapseWhiteSpace) noexcept;
   }
 }
 

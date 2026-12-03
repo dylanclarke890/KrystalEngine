@@ -2,6 +2,7 @@
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/TextRuns/TabSize.hpp"
 #include "Krystal.Web/Style/Values/Align/AlignContent.hpp"
 #include "Krystal.Web/Style/Values/Align/AlignItems.hpp"
 #include "Krystal.Web/Style/Values/Align/AlignSelf.hpp"
@@ -177,6 +178,10 @@ namespace krys::web::style::tests
     {
       CHECK(RoundTrip<TabSize>(*this, PropertyId::TabSize, u8"4") == "4");
       CHECK(RoundTrip<TabSize>(*this, PropertyId::TabSize, u8"20px") == "20px");
+      // Text is measured with tab stops where white space is preserved.
+      CHECK(UsedTabSize(TabSize {4_css_number}, false) == web::TabSize::Spaces(4));
+      CHECK(UsedTabSize(TabSize {20_css_px}, false) == web::TabSize::Pixels(20));
+      CHECK_FALSE(UsedTabSize(TabSize {4_css_number}, true));
       CHECK(RoundTrip<HyphenateCharacter>(*this, PropertyId::HyphenateCharacter, u8"auto") == "auto");
       CHECK(RoundTrip<HyphenateCharacter>(*this, PropertyId::HyphenateCharacter, u8"\"-\"") == "\"-\"");
       // A missing third value is the second, and a missing second value is `auto`.

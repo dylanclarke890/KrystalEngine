@@ -60,18 +60,18 @@ namespace krys::web::tests
       TextRun run {u8"a\tb"};
       // Without tab stops, a tab is as wide as its glyph.
       CHECK(cascade.Width(run) == 48);
-      run.SetTabSize(true, TabSize {8});
+      run.SetTabSize(TabSize::Spaces(8));
       // The tab reaches the next tab stop: 8 spaces from the start of the line.
       CHECK(cascade.Width(run) == 144);
       run.SetXPos(100);
       CHECK(cascade.Width(run) == 16 + (128 - 116) + 16);
       // A tab narrower than half a space reaches the next tab stop instead.
-      CHECK(
-        cascade.TabWidth(*cascade.PrimaryFont(), TabSize {8}, 120, Font::SyntheticBoldInclusion::Incorporate)
-        == 8);
-      CHECK(
-        cascade.TabWidth(*cascade.PrimaryFont(), TabSize {8}, 124, Font::SyntheticBoldInclusion::Incorporate)
-        == 132);
+      CHECK(cascade.TabWidth(*cascade.PrimaryFont(), TabSize::Spaces(8), 120,
+                             Font::SyntheticBoldInclusion::Incorporate)
+            == 8);
+      CHECK(cascade.TabWidth(*cascade.PrimaryFont(), TabSize::Spaces(8), 124,
+                             Font::SyntheticBoldInclusion::Incorporate)
+            == 132);
     }
 
     SECTION("Invisible and control characters")

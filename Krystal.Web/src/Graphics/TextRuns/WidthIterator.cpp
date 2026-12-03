@@ -670,7 +670,7 @@ namespace krys::web
       auto &font = glyphBuffer.FontAt(trailingGlyphIndex);
       // Synthetic bold will be handled in ApplyCSSVisibilityRules() later.
       auto newWidth =
-        _fontCascade.TabWidth(font, _run.TabSize(), position, Font::SyntheticBoldInclusion::Exclude);
+        _fontCascade.TabWidth(font, *_run.TabSize(), position, Font::SyntheticBoldInclusion::Exclude);
       auto currentWidth = Width(glyphBuffer.AdvanceAt(trailingGlyphIndex));
       rightAdditionalWidth += newWidth - currentWidth;
     }

@@ -931,7 +931,7 @@ namespace krys::web
 
         if (character == text::TabCharacter && _run.AllowTabs())
         {
-          advance.SetWidth(_fontCascade.TabWidth(font, _run.TabSize(), _run.XPos() + _totalAdvance.Width(),
+          advance.SetWidth(_fontCascade.TabWidth(font, *_run.TabSize(), _run.XPos() + _totalAdvance.Width(),
                                                  Font::SyntheticBoldInclusion::Exclude));
           // Like simple text path in WidthIterator::ApplyCSSVisibilityRules,
           // make tabCharacter glyph invisible after advancing.

@@ -1,6 +1,5 @@
 ﻿#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Graphics/TextRuns/TabSize.hpp"
 #include "Krystal.Web/Text/UnicodeBidi.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
@@ -46,18 +45,6 @@ namespace krys::web::tests
     CHECK_FALSE(IsIsolated(UnicodeBidi::Embed));
     CHECK(IsOverride(UnicodeBidi::Override));
     CHECK_FALSE(IsOverride(UnicodeBidi::Isolate));
-  }
-
-  TEST_CASE("TabSize", "[Graphics][TabSize]")
-  {
-    TabSize spaces {4};
-    CHECK(spaces.IsSpaces());
-    CHECK(spaces.WidthInPixels(10) == 40);
-
-    TabSize length {30, LengthValueType};
-    CHECK_FALSE(length.IsSpaces());
-    CHECK(length.WidthInPixels(10) == 30);
-    CHECK_FALSE(static_cast<bool>(TabSize {}));
   }
 
   TEST_CASE("WritingMode: text orientation keeps the writing mode", "[Core][WritingMode]")

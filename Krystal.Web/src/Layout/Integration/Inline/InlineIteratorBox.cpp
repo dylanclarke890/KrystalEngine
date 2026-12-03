@@ -65,7 +65,7 @@ namespace krys::web::inline_iterator
                Direction(),
                false /* directionalOverride */,
                characterScanForCodePath};
-    textRun.SetTabSize(!style.CollapseWhiteSpace(), style::ToPlatform<style::TabSize> {}(style.TabSize()));
+    textRun.SetTabSize(style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace()));
     return textRun;
   }
 
