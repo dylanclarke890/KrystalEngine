@@ -1,24 +1,4 @@
-﻿/*
- * Copyright (C) 2006-2023 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
@@ -39,76 +19,48 @@
 namespace krys::web
 {
   struct FontCascadeDescription;
-  struct FontInstance;
   class FontSelector;
-  class MixedFontGlyphPage;
 
-  /// @brief Whether a cascade's primary font is fixed pitch, once it's known.
-  enum Pitch : uint8
-  {
-    UnknownPitch,
-    FixedPitch,
-    VariablePitch,
-  };
-
-  /// @brief The fonts a font cascade description resolves to: the font ranges of each family in turn
-  /// (realized on demand), the primary font, and the glyphs of the characters looked up so far, with the
-  /// fallback fonts they needed.
+  /// @brief The fonts a cascade description resolves to, shared by the cascades with equal descriptions: each
+  /// family's font ranges (resolved when first needed, then the font selector's fallback fonts), the primary
+  /// font, and the glyph found for each character so far.
+  /// @note The description and font selector are the cascade's, passed in rather than kept, as each cascade
+  /// sharing these fonts has its own.
   class FontCascadeFonts : public RefCounted<FontCascadeFonts>
   {
     KRYS_NON_COPY_MOVABLE(FontCascadeFonts);
 
-  private:
-    class GlyphPageCacheEntry
+    /// @brief The glyphs of a page of characters (`GlyphPage::Size` of them). It starts as one font's page,
+    /// and once a character needs a glyph from fallback, it holds each character's glyph and font itself.
+    struct CachedPage
     {
-    private:
-      // Only one of these is non-null.
-      RefPtr<GlyphPage> _singleFont;
-      UniquePtr<MixedFontGlyphPage> _mixedFont;
-
-    public:
-      GlyphPageCacheEntry() noexcept;
-
-      explicit GlyphPageCacheEntry(RefPtr<GlyphPage> &&singleFont) noexcept;
-
-      GlyphPageCacheEntry(GlyphPageCacheEntry &&) noexcept;
-
-      GlyphPageCacheEntry &operator=(GlyphPageCacheEntry &&) noexcept;
-
-      ~GlyphPageCacheEntry() noexcept;
-
-      KRYS_NODISCARD GlyphData GlyphDataForCharacter(char32 character) const noexcept;
-
-      void SetSingleFontPage(RefPtr<GlyphPage> &&page) noexcept;
-
-      void SetGlyphDataForCharacter(char32 character, GlyphData glyphData) noexcept;
-
-      KRYS_NODISCARD bool IsNull() const noexcept
-      {
-        return !_singleFont && !_mixedFont;
-      }
-
-      KRYS_NODISCARD bool IsMixedFont() const noexcept
-      {
-        return !!_mixedFont;
-      }
+      RefPtr<GlyphPage> FontPage;
+      UniquePtr<Array<GlyphData, GlyphPage::Size>> Mixed;
     };
 
-    constexpr static size_t ResolvedEmojiPolicyCount = 3;
+  private:
+    /// @brief The font ranges resolved so far: the families' in order, then the font selector's fallback
+    /// fonts.
+    SmallList<FontRanges, 1> _ranges;
 
-    SmallList<FontRanges, 1> _realizedFallbackRanges;
-    uint32 _lastRealizedFallbackIndex {0};
+    /// @brief How many sources `_ranges` has used: the families, then the font selector's fallback fonts. A
+    /// family without fonts is skipped, so this can run ahead of `_ranges`.
+    uint32 _sourcesUsed {0};
 
-    Array<HashMap<uint32, GlyphPageCacheEntry>, ResolvedEmojiPolicyCount> _cachedPages;
+    // One set of pages for each emoji policy, as it changes which font a character falls back to.
+    Array<HashMap<uint32, CachedPage>, 3> _pages;
 
-    HashSet<RefPtr<Font>> _fallbackFontSet;
+    /// @brief The fallback fonts glyphs were found in, kept alive while the pages refer to them.
+    HashSet<RefPtr<Font>> _fallbackFonts;
 
     WidthCache _widthCache;
 
-    WeakPtr<const Font> _cachedPrimaryFont;
+    WeakPtr<const Font> _primaryFont;
 
+    Maybe<bool> _isFixedPitch;
+
+    /// @brief The font cache's generation when these fonts were resolved.
     uint16 _generation {0};
-    Pitch _pitch {UnknownPitch};
 
     FontCascadeFonts() noexcept;
 
@@ -120,15 +72,36 @@ namespace krys::web
       return AdoptRef(*new FontCascadeFonts());
     }
 
+    /// @brief The font cache's generation these fonts were resolved in; they're stale once it changes.
+    KRYS_NODISCARD uint16 Generation() const noexcept
+    {
+      return _generation;
+    }
+
+    /// @brief The font ranges at @p index: the families' that have fonts, in order, then the font selector's
+    /// fallback fonts. Null past the last. Index 0 is never null: without a family that has fonts, it's the
+    /// standard family's, or the last resort font.
+    KRYS_NODISCARD const FontRanges &RangesAt(const FontCascadeDescription &description,
+                                              FontSelector *fontSelector, uint32 index) noexcept;
+
+    /// @brief The font the cascade's metrics come from: the first family's font for the space character, or
+    /// the first loaded font when that one is still loading.
+    KRYS_NODISCARD const Font &PrimaryFont(const FontCascadeDescription &description,
+                                           FontSelector *fontSelector) noexcept;
+
+    /// @brief Whether the first family is one fixed pitch font.
+    KRYS_NODISCARD bool IsFixedPitch(const FontCascadeDescription &description,
+                                     FontSelector *fontSelector) noexcept;
+
+    /// @brief Whether a web font of the families resolved so far is still loading.
+    KRYS_NODISCARD bool IsLoadingCustomFonts() const noexcept;
+
+    /// @brief The glyph and font to draw @p character with: from the first font that has it, else from a
+    /// fallback font, else none.
     KRYS_NODISCARD GlyphData GlyphDataForCharacter(char32 character,
                                                    const FontCascadeDescription &description,
                                                    FontSelector *fontSelector, FontVariant variant,
                                                    ResolvedEmojiPolicy resolvedEmojiPolicy) noexcept;
-
-    KRYS_NODISCARD bool IsFixedPitch(const FontCascadeDescription &description,
-                                     FontSelector *fontSelector) noexcept;
-
-    KRYS_NODISCARD bool IsLoadingCustomFonts() const noexcept;
 
     KRYS_NODISCARD WidthCache &GetWidthCache() noexcept
     {
@@ -140,32 +113,26 @@ namespace krys::web
       return _widthCache;
     }
 
-    // FIXME: It should be possible to combine fontSelectorVersion and generation.
-    KRYS_NODISCARD uint16 Generation() const noexcept
-    {
-      return _generation;
-    }
-
-    KRYS_NODISCARD const Font &PrimaryFont(const FontCascadeDescription &description,
-                                           FontSelector *fontSelector) noexcept;
-
-    KRYS_NODISCARD const FontRanges &RealizeFallbackRangesAt(const FontCascadeDescription &description,
-                                                             FontSelector *fontSelector,
-                                                             uint32 fallbackIndex) noexcept;
-
+    /// @brief Lets go of the fallback fonts, and of the pages that use them.
     void PruneFallbacks() noexcept;
 
   private:
-    KRYS_NODISCARD GlyphData GlyphDataForFallback(char32 character, const FontCascadeDescription &description,
-                                                  FontSelector *fontSelector, FontVariant variant,
-                                                  ResolvedEmojiPolicy resolvedEmojiPolicy,
-                                                  bool fallbackShouldBeInvisible) noexcept;
-
+    /// @brief The glyph for @p character from the first font from the ranges at @p firstIndex on that has
+    /// it, in @p variant's font.
     KRYS_NODISCARD GlyphData GlyphDataForVariant(char32 character, const FontCascadeDescription &description,
                                                  FontSelector *fontSelector, FontVariant variant,
                                                  ResolvedEmojiPolicy resolvedEmojiPolicy,
-                                                 uint32 fallbackIndex = 0) noexcept;
+                                                 uint32 firstIndex = 0) noexcept;
 
-    void DeterminePitch(const FontCascadeDescription &description, FontSelector *fontSelector) noexcept;
+    /// @brief The glyph for @p character from the font the system fallback picks, invisible if @p invisible.
+    KRYS_NODISCARD GlyphData GlyphDataFromFallbackFont(char32 character,
+                                                       const FontCascadeDescription &description,
+                                                       FontSelector *fontSelector, FontVariant variant,
+                                                       ResolvedEmojiPolicy resolvedEmojiPolicy,
+                                                       bool invisible) noexcept;
+
+    /// @brief The ranges of the next family that has fonts, or null when no family is left.
+    KRYS_NODISCARD FontRanges NextFamilyRanges(const FontCascadeDescription &description,
+                                               FontSelector *fontSelector) noexcept;
   };
 }

@@ -35,92 +35,133 @@
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelector.hpp"
+#include <algorithm>
 
 namespace krys::web
 {
-  /// @brief A glyph page whose glyphs come from different fonts: a page of the primary font with the glyphs
-  /// fallback found for the characters it lacks.
-  class MixedFontGlyphPage
+  namespace
   {
-  private:
-    Array<text::Glyph, GlyphPage::Size> _glyphs = {};
-    Array<WeakPtr<const Font>, GlyphPage::Size> _fonts = {};
-
-  public:
-    explicit MixedFontGlyphPage(const GlyphPage *initialPage) noexcept
+    struct CodePointRange
     {
-      if (initialPage)
+      char32 From;
+      char32 To;
+    };
+
+    /// @brief The characters other than ideographs that vertical text sets upright even in mixed
+    /// orientation, in order: roughly UTR #50's `Vertical_Orientation` `U` and `Tu`.
+    // FIXME: Read Vertical_Orientation from the Unicode data rather than keeping this list.
+    constexpr CodePointRange UprightInMixedOrientation[] = {
+      {0x000A7, 0x000A7}, {0x000A9, 0x000A9}, {0x000AE, 0x000AE}, {0x000B6, 0x000B6}, {0x000BC, 0x000BE},
+      {0x002E5, 0x002EB}, {0x01100, 0x011FF}, {0x01401, 0x0167F}, {0x018B0, 0x018FF}, {0x02016, 0x02016},
+      {0x02020, 0x02021}, {0x02030, 0x02031}, {0x0203B, 0x0203D}, {0x02042, 0x02042}, {0x02044, 0x02044},
+      {0x02047, 0x02049}, {0x02051, 0x02051}, {0x02065, 0x02069}, {0x020DD, 0x020E0}, {0x020E2, 0x020E4},
+      {0x02100, 0x02117}, {0x02119, 0x02131}, {0x02133, 0x0213F}, {0x02145, 0x0214A}, {0x0214C, 0x0214D},
+      {0x0214F, 0x0218F}, {0x02300, 0x02307}, {0x0230C, 0x0231F}, {0x02322, 0x0232B}, {0x0237D, 0x0239A},
+      {0x023B4, 0x023B6}, {0x023BA, 0x023CF}, {0x023D1, 0x023DB}, {0x023E2, 0x024FF}, {0x025A0, 0x02767},
+      {0x02776, 0x02793}, {0x02B12, 0x02B2F}, {0x02B4D, 0x02BFF}, {0x02E80, 0x03007}, {0x03012, 0x03013},
+      {0x03020, 0x0302F}, {0x03031, 0x0309F}, {0x030A1, 0x030FB}, {0x030FD, 0x0A4CF}, {0x0A960, 0x0A97F},
+      {0x0AC00, 0x0D7FF}, {0x0E000, 0x0FAFF}, {0x0FE10, 0x0FE1F}, {0x0FE30, 0x0FE48}, {0x0FE50, 0x0FE57},
+      {0x0FE5F, 0x0FE62}, {0x0FE67, 0x0FE6F}, {0x0FF01, 0x0FF07}, {0x0FF0A, 0x0FF0C}, {0x0FF0E, 0x0FF19},
+      {0x0FF1B, 0x0FF1B}, {0x0FF1F, 0x0FF3A}, {0x0FF3C, 0x0FF3C}, {0x0FF3E, 0x0FF3E}, {0x0FF40, 0x0FF5A},
+      {0x0FFE0, 0x0FFE2}, {0x0FFE4, 0x0FFE7}, {0x0FFF0, 0x0FFF8}, {0x0FFFD, 0x0FFFD}, {0x13000, 0x1342F},
+      {0x1B000, 0x1B0FF}, {0x1D000, 0x1D1FF}, {0x1D300, 0x1D37F}, {0x1F000, 0x1F64F}, {0x1F680, 0x1F77F},
+      {0x20000, 0x2FFFD}, {0x30000, 0x3FFFD},
+    };
+
+    KRYS_NODISCARD bool IsUprightInMixedOrientation(char32 character) noexcept
+    {
+      // The first range ending at or after the character holds it, if any does.
+      const auto *range =
+        std::lower_bound(std::begin(UprightInMixedOrientation), std::end(UprightInMixedOrientation),
+                         character, [](const CodePointRange &r, char32 c) { return r.To < c; });
+      return range != std::end(UprightInMixedOrientation) && range->From <= character;
+    }
+
+    /// @brief The glyph vertical text draws a character other than an ideograph with, given @p data from a
+    /// vertical font. Upright characters take the upright font's glyph and sideways ones the horizontal
+    /// glyph rotated, unless the face has a glyph of its own for the orientation.
+    KRYS_NODISCARD GlyphData GlyphDataForNonIdeographInVerticalText(char32 character,
+                                                                    NonCJKGlyphOrientation orientation,
+                                                                    const GlyphData &data) noexcept
+    {
+      // With synthetic oblique, the horizontal glyph is always used, so that vertical fonts that aren't
+      // orientation fallbacks draw only ideographs, and the slant comes out right.
+      const bool syntheticOblique = data.Font->Instance().Synthetic.Oblique;
+      if (orientation == NonCJKGlyphOrientation::Upright || IsUprightInMixedOrientation(character))
       {
-        for (uint32 i = 0; i < GlyphPage::Size; ++i)
+        const auto upright = data.Font->UprightOrientationFont().GlyphDataForCharacter(character);
+        if (data.Glyph == upright.Glyph && !syntheticOblique)
         {
-          SetGlyphDataForIndex(i, initialPage->GlyphDataForIndex(i));
+          return data;
+        }
+        return upright.Font ? upright : data;
+      }
+      const auto sideways = data.Font->VerticalRightOrientationFont().GlyphDataForCharacter(character);
+      // A different glyph is one the face rotated itself.
+      if (data.Glyph != sideways.Glyph && !syntheticOblique)
+      {
+        return data;
+      }
+      return sideways.Font ? sideways : data;
+    }
+
+    /// @brief Starts loading the families' `data:` URL web fonts, which fonts split in two (each half of
+    /// the alphabet a family) use, so the halves arrive close together.
+    void StartLoadingDataUrlFonts(const FontCascadeDescription &description,
+                                  FontSelector *fontSelector) noexcept
+    {
+      if (fontSelector)
+      {
+        for (const auto &family : description.Families)
+        {
+          fontSelector->OpportunisticallyStartFontDataUrlLoading(description, family);
         }
       }
     }
 
-    KRYS_NODISCARD GlyphData GlyphDataForCharacter(char32 c) const noexcept
+    /// @brief The page of glyphs for @p pageNumber from the font covering all of it in @p ranges, or null if
+    /// fonts differ across the page, it's a vertical font, or none is loaded. A font standing in for a
+    /// loading web font gives way to the next, made invisible if the stand-in is.
+    KRYS_NODISCARD RefPtr<GlyphPage> FontPageForRanges(uint32 pageNumber, const FontRanges &ranges) noexcept
     {
-      uint32 index = GlyphPage::IndexForCodePoint(c);
-      return {_glyphs[index], _fonts[index].get()};
+      const char32 first = GlyphPage::StartingCodePointInPageNumber(pageNumber);
+      const char32 last = first + GlyphPage::Size - 1;
+      auto policy = ExternalResourceDownloadPolicy::Allow;
+      Maybe<FontVisibility> standInVisibility;
+      const Font *font = nullptr;
+      for (uint32 i = 0; i < ranges.Size(); ++i)
+      {
+        const auto &range = ranges.RangeAt(i);
+        if (range.From() > first || last > range.To())
+        {
+          break;
+        }
+        font = range.GetFont(policy);
+        if (!font)
+        {
+          continue;
+        }
+        if (!font->IsInterstitial())
+        {
+          break;
+        }
+        if (!standInVisibility)
+        {
+          standInVisibility = font->GetVisibility();
+        }
+        font = nullptr;
+        policy = ExternalResourceDownloadPolicy::Forbid;
+      }
+      if (!font || font->Instance().Orientation == FontOrientation::Vertical)
+      {
+        return nullptr;
+      }
+      if (standInVisibility == FontVisibility::Invisible && font->GetVisibility() == FontVisibility::Visible)
+      {
+        font = &font->InvisibleFont();
+      }
+      return ShareRefPtr(const_cast<GlyphPage *>(font->GetGlyphPage(pageNumber)));
     }
-
-    void SetGlyphDataForCharacter(char32 c, const GlyphData &glyphData) noexcept
-    {
-      SetGlyphDataForIndex(GlyphPage::IndexForCodePoint(c), glyphData);
-    }
-
-  private:
-    void SetGlyphDataForIndex(uint32 index, const GlyphData &glyphData) noexcept
-    {
-      _glyphs[index] = glyphData.Glyph;
-      _fonts[index] = glyphData.Font;
-    }
-  };
-
-  FontCascadeFonts::GlyphPageCacheEntry::GlyphPageCacheEntry() noexcept = default;
-
-  FontCascadeFonts::GlyphPageCacheEntry::GlyphPageCacheEntry(RefPtr<GlyphPage> &&singleFont) noexcept
-      : _singleFont(krys::move(singleFont))
-  {
-  }
-
-  FontCascadeFonts::GlyphPageCacheEntry::GlyphPageCacheEntry(GlyphPageCacheEntry &&) noexcept = default;
-
-  auto FontCascadeFonts::GlyphPageCacheEntry::operator=(GlyphPageCacheEntry &&) noexcept
-    -> GlyphPageCacheEntry & = default;
-
-  FontCascadeFonts::GlyphPageCacheEntry::~GlyphPageCacheEntry() noexcept = default;
-
-  GlyphData FontCascadeFonts::GlyphPageCacheEntry::GlyphDataForCharacter(char32 character) const noexcept
-  {
-    krys_debug_assert(!(_singleFont && _mixedFont));
-    if (_singleFont)
-    {
-      return _singleFont->GlyphDataForCharacter(character);
-    }
-    if (_mixedFont)
-    {
-      return _mixedFont->GlyphDataForCharacter(character);
-    }
-    return GlyphData();
-  }
-
-  void FontCascadeFonts::GlyphPageCacheEntry::SetGlyphDataForCharacter(char32 character,
-                                                                       GlyphData glyphData) noexcept
-  {
-    krys_debug_assert(!GlyphDataForCharacter(character).IsValid());
-    if (!_mixedFont)
-    {
-      _mixedFont = CreateUnique<MixedFontGlyphPage>(_singleFont.get());
-      _singleFont = nullptr;
-    }
-    _mixedFont->SetGlyphDataForCharacter(character, krys::move(glyphData));
-  }
-
-  void FontCascadeFonts::GlyphPageCacheEntry::SetSingleFontPage(RefPtr<GlyphPage> &&page) noexcept
-  {
-    krys_debug_assert(IsNull());
-    _singleFont = krys::move(page);
   }
 
   FontCascadeFonts::FontCascadeFonts() noexcept : _generation(FontCache::Singleton().Generation())
@@ -129,100 +170,27 @@ namespace krys::web
 
   FontCascadeFonts::~FontCascadeFonts() noexcept = default;
 
-  bool FontCascadeFonts::IsFixedPitch(const FontCascadeDescription &description,
-                                      FontSelector *fontSelector) noexcept
-  {
-    if (_pitch == UnknownPitch)
-    {
-      DeterminePitch(description, fontSelector);
-    }
-    return _pitch == FixedPitch;
-  }
+#pragma region Ranges
 
-  const Font &FontCascadeFonts::PrimaryFont(const FontCascadeDescription &description,
-                                            FontSelector *fontSelector) noexcept
+  FontRanges FontCascadeFonts::NextFamilyRanges(const FontCascadeDescription &description,
+                                                FontSelector *fontSelector) noexcept
   {
-    if (!_cachedPrimaryFont)
+    while (_sourcesUsed < description.Families.size())
     {
-      auto &primaryRanges = RealizeFallbackRangesAt(description, fontSelector, 0);
-      _cachedPrimaryFont =
-        primaryRanges.GlyphDataForCharacter(U' ', ExternalResourceDownloadPolicy::Allow).Font;
-      if (!_cachedPrimaryFont)
-      {
-        _cachedPrimaryFont =
-          CreateWeakPtr(primaryRanges.RangeAt(0).GetFont(ExternalResourceDownloadPolicy::Allow));
-      }
-      else if (_cachedPrimaryFont->IsInterstitial())
-      {
-        for (uint32 index = 1;; ++index)
-        {
-          auto &localRanges = RealizeFallbackRangesAt(description, fontSelector, index);
-          if (localRanges.IsNull())
-          {
-            break;
-          }
-          auto font = localRanges.GlyphDataForCharacter(U' ', ExternalResourceDownloadPolicy::Forbid).Font;
-          if (font && !font->IsInterstitial())
-          {
-            _cachedPrimaryFont = krys::move(font);
-            break;
-          }
-        }
-      }
-    }
-    krys_debug_assert(_cachedPrimaryFont);
-    return *_cachedPrimaryFont;
-  }
-
-  void FontCascadeFonts::DeterminePitch(const FontCascadeDescription &description,
-                                        FontSelector *fontSelector) noexcept
-  {
-    auto &primaryRanges = RealizeFallbackRangesAt(description, fontSelector, 0);
-    uint32 numRanges = primaryRanges.Size();
-    if (numRanges == 1)
-    {
-      _pitch = primaryRanges.FontForFirstRange().IsFixedPitch() ? FixedPitch : VariablePitch;
-    }
-    else
-    {
-      _pitch = VariablePitch;
-    }
-  }
-
-  bool FontCascadeFonts::IsLoadingCustomFonts() const noexcept
-  {
-    for (auto &fontRanges : _realizedFallbackRanges)
-    {
-      if (fontRanges.IsLoading())
-      {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  KRYS_NODISCARD static FontRanges RealizeNextFallback(const FontCascadeDescription &description,
-                                                       uint32 &index, FontSelector *fontSelector) noexcept
-  {
-    krys_debug_assert(index < description.Families.size());
-
-    auto &fontCache = FontCache::Singleton();
-    while (index < description.Families.size())
-    {
-      const auto &family = description.Families[index++];
+      const auto &family = description.Families[_sourcesUsed++];
       if (family == null)
       {
         continue;
       }
+      // Web fonts first, then the fonts the font cache has.
       if (fontSelector)
       {
-        auto ranges = fontSelector->FontRangesForFamily(description, family);
-        if (!ranges.IsNull())
+        if (auto ranges = fontSelector->FontRangesForFamily(description, family); !ranges.IsNull())
         {
           return ranges;
         }
       }
-      if (auto font = fontCache.FontForFamily(description, family))
+      if (auto font = FontCache::Singleton().FontForFamily(description, family))
       {
         return FontRanges(krys::move(font));
       }
@@ -230,425 +198,222 @@ namespace krys::web
     return {};
   }
 
-  const FontRanges &FontCascadeFonts::RealizeFallbackRangesAt(const FontCascadeDescription &description,
-                                                              FontSelector *fontSelector,
-                                                              uint32 index) noexcept
+  const FontRanges &FontCascadeFonts::RangesAt(const FontCascadeDescription &description,
+                                               FontSelector *fontSelector, uint32 index) noexcept
   {
-    if (index < _realizedFallbackRanges.size())
+    if (index < _ranges.size())
     {
-      return _realizedFallbackRanges[index];
+      return _ranges[index];
     }
-
-    krys_debug_assert(index == _realizedFallbackRanges.size());
+    krys_debug_assert(index == _ranges.size());
     krys_debug_assert(FontCache::Singleton().Generation() == _generation);
 
-    _realizedFallbackRanges.push_back(FontRanges());
-    auto &fontRanges = _realizedFallbackRanges.back();
-
-    if (!index)
+    auto ranges = NextFamilyRanges(description, fontSelector);
+    if (ranges.IsNull() && !index)
     {
-      fontRanges = RealizeNextFallback(description, _lastRealizedFallbackIndex, fontSelector);
-      if (fontRanges.IsNull() && fontSelector)
+      // The primary font has to come from somewhere.
+      if (fontSelector)
       {
-        fontRanges =
+        ranges =
           fontSelector->FontRangesForFamily(description, css::generic_font_family_names::StandardFamily());
       }
-      if (fontRanges.IsNull())
+      if (ranges.IsNull())
       {
-        fontRanges = FontRanges(FontCache::Singleton().LastResortFallbackFont(description));
+        ranges = FontRanges(FontCache::Singleton().LastResortFallbackFont(description));
       }
-      return fontRanges;
     }
-
-    if (_lastRealizedFallbackIndex < description.Families.size())
+    else if (ranges.IsNull() && fontSelector)
     {
-      fontRanges = RealizeNextFallback(description, _lastRealizedFallbackIndex, fontSelector);
-    }
-
-    if (fontRanges.IsNull() && fontSelector)
-    {
-      krys_debug_assert(_lastRealizedFallbackIndex >= description.Families.size());
-      uint32 fontSelectorFallbackIndex =
-        _lastRealizedFallbackIndex - static_cast<uint32>(description.Families.size());
-      if (fontSelectorFallbackIndex == fontSelector->FallbackFontCount())
+      // After the families, the font selector's fallback fonts.
+      const uint32 fallbackIndex = _sourcesUsed - static_cast<uint32>(description.Families.size());
+      if (fallbackIndex < fontSelector->FallbackFontCount())
       {
-        return fontRanges;
+        ++_sourcesUsed;
+        ranges = FontRanges(fontSelector->FallbackFontAt(description, fallbackIndex));
       }
-      ++_lastRealizedFallbackIndex;
-      fontRanges = FontRanges(fontSelector->FallbackFontAt(description, fontSelectorFallbackIndex));
     }
-
-    return fontRanges;
+    _ranges.push_back(krys::move(ranges));
+    return _ranges.back();
   }
 
-  KRYS_NODISCARD constexpr static bool IsInRange(char32 character, char32 lowerBound,
-                                                 char32 upperBound) noexcept
+  const Font &FontCascadeFonts::PrimaryFont(const FontCascadeDescription &description,
+                                            FontSelector *fontSelector) noexcept
   {
-    return character >= lowerBound && character <= upperBound;
+    if (_primaryFont)
+    {
+      return *_primaryFont;
+    }
+    const auto &first = RangesAt(description, fontSelector, 0);
+    _primaryFont = first.GlyphDataForCharacter(U' ', ExternalResourceDownloadPolicy::Allow).Font;
+    if (!_primaryFont)
+    {
+      _primaryFont = CreateWeakPtr(first.RangeAt(0).GetFont(ExternalResourceDownloadPolicy::Allow));
+    }
+    else if (_primaryFont->IsInterstitial())
+    {
+      // While the first family's web font loads, the first font that's loaded has the metrics.
+      for (uint32 index = 1;; ++index)
+      {
+        const auto &ranges = RangesAt(description, fontSelector, index);
+        if (ranges.IsNull())
+        {
+          break;
+        }
+        auto font = ranges.GlyphDataForCharacter(U' ', ExternalResourceDownloadPolicy::Forbid).Font;
+        if (font && !font->IsInterstitial())
+        {
+          _primaryFont = krys::move(font);
+          break;
+        }
+      }
+    }
+    krys_debug_assert(_primaryFont);
+    return *_primaryFont;
   }
 
-  KRYS_NODISCARD static bool ShouldIgnoreRotation(char32 character) noexcept
+  bool FontCascadeFonts::IsFixedPitch(const FontCascadeDescription &description,
+                                      FontSelector *fontSelector) noexcept
   {
-    if (character == 0x000A7 || character == 0x000A9 || character == 0x000AE)
+    if (!_isFixedPitch)
     {
-      return true;
+      const auto &first = RangesAt(description, fontSelector, 0);
+      _isFixedPitch = first.Size() == 1 && first.FontForFirstRange().IsFixedPitch();
     }
-
-    if (character == 0x000B6 || character == 0x000BC || character == 0x000BD || character == 0x000BE)
-    {
-      return true;
-    }
-
-    if (IsInRange(character, 0x002E5, 0x002EB))
-    {
-      return true;
-    }
-
-    if (IsInRange(character, 0x01100, 0x011FF) || IsInRange(character, 0x01401, 0x0167F)
-        || IsInRange(character, 0x018B0, 0x018FF))
-    {
-      return true;
-    }
-
-    if (character == 0x02016 || character == 0x02020 || character == 0x02021 || character == 0x2030
-        || character == 0x02031)
-    {
-      return true;
-    }
-
-    if (IsInRange(character, 0x0203B, 0x0203D) || character == 0x02042 || character == 0x02044
-        || character == 0x02047 || character == 0x02048 || character == 0x02049 || character == 0x2051)
-    {
-      return true;
-    }
-
-    if (IsInRange(character, 0x02065, 0x02069) || IsInRange(character, 0x020DD, 0x020E0)
-        || IsInRange(character, 0x020E2, 0x020E4) || IsInRange(character, 0x02100, 0x02117)
-        || IsInRange(character, 0x02119, 0x02131) || IsInRange(character, 0x02133, 0x0213F))
-    {
-      return true;
-    }
-
-    if (IsInRange(character, 0x02145, 0x0214A) || character == 0x0214C || character == 0x0214D
-        || IsInRange(character, 0x0214F, 0x0218F))
-    {
-      return true;
-    }
-
-    if (IsInRange(character, 0x02300, 0x02307) || IsInRange(character, 0x0230C, 0x0231F)
-        || IsInRange(character, 0x02322, 0x0232B) || IsInRange(character, 0x0237D, 0x0239A)
-        || IsInRange(character, 0x023B4, 0x023B6) || IsInRange(character, 0x023BA, 0x023CF)
-        || IsInRange(character, 0x023D1, 0x023DB) || IsInRange(character, 0x023E2, 0x024FF))
-    {
-      return true;
-    }
-
-    if (IsInRange(character, 0x025A0, 0x02619) || IsInRange(character, 0x02620, 0x02767)
-        || IsInRange(character, 0x02776, 0x02793) || IsInRange(character, 0x02B12, 0x02B2F)
-        || IsInRange(character, 0x02B4D, 0x02BFF) || IsInRange(character, 0x02E80, 0x03007))
-    {
-      return true;
-    }
-
-    if (character == 0x03012 || character == 0x03013 || IsInRange(character, 0x03020, 0x0302F)
-        || IsInRange(character, 0x03031, 0x0309F) || IsInRange(character, 0x030A1, 0x030FB)
-        || IsInRange(character, 0x030FD, 0x0A4CF))
-    {
-      return true;
-    }
-
-    if (IsInRange(character, 0x0A960, 0x0A97F) || IsInRange(character, 0x0AC00, 0x0D7FF)
-        || IsInRange(character, 0x0E000, 0x0FAFF))
-    {
-      return true;
-    }
-
-    if (IsInRange(character, 0x0FE10, 0x0FE1F) || IsInRange(character, 0x0FE30, 0x0FE48)
-        || IsInRange(character, 0x0FE50, 0x0FE57) || IsInRange(character, 0x0FE5F, 0x0FE62)
-        || IsInRange(character, 0x0FE67, 0x0FE6F))
-    {
-      return true;
-    }
-
-    if (IsInRange(character, 0x0FF01, 0x0FF07) || IsInRange(character, 0x0FF0A, 0x0FF0C)
-        || IsInRange(character, 0x0FF0E, 0x0FF19) || character == 0x0FF1B
-        || IsInRange(character, 0x0FF1F, 0x0FF3A))
-    {
-      return true;
-    }
-
-    if (character == 0x0FF3C || character == 0x0FF3E)
-    {
-      return true;
-    }
-
-    if (IsInRange(character, 0x0FF40, 0x0FF5A) || IsInRange(character, 0x0FFE0, 0x0FFE2)
-        || IsInRange(character, 0x0FFE4, 0x0FFE7) || IsInRange(character, 0x0FFF0, 0x0FFF8)
-        || character == 0x0FFFD)
-    {
-      return true;
-    }
-
-    if (IsInRange(character, 0x13000, 0x1342F) || IsInRange(character, 0x1B000, 0x1B0FF)
-        || IsInRange(character, 0x1D000, 0x1D1FF) || IsInRange(character, 0x1D300, 0x1D37F)
-        || IsInRange(character, 0x1F000, 0x1F64F) || IsInRange(character, 0x1F680, 0x1F77F))
-    {
-      return true;
-    }
-
-    if (IsInRange(character, 0x20000, 0x2FFFD) || IsInRange(character, 0x30000, 0x3FFFD))
-    {
-      return true;
-    }
-
-    return false;
+    return *_isFixedPitch;
   }
 
-  KRYS_NODISCARD static GlyphData
-    GlyphDataForNonCJKCharacterWithGlyphOrientation(char32 character, NonCJKGlyphOrientation orientation,
-                                                    const GlyphData &data) noexcept
+  bool FontCascadeFonts::IsLoadingCustomFonts() const noexcept
   {
-    bool syntheticOblique = data.Font->Instance().Synthetic.Oblique;
-    if (orientation == NonCJKGlyphOrientation::Upright || ShouldIgnoreRotation(character))
+    return std::ranges::any_of(_ranges, [](const FontRanges &ranges) { return ranges.IsLoading(); });
+  }
+
+#pragma endregion
+
+#pragma region Glyphs
+
+  GlyphData FontCascadeFonts::GlyphDataForCharacter(char32 character,
+                                                    const FontCascadeDescription &description,
+                                                    FontSelector *fontSelector, FontVariant variant,
+                                                    ResolvedEmojiPolicy resolvedEmojiPolicy) noexcept
+  {
+    krys_debug_assert(variant != AutoVariant);
+    if (variant != NormalVariant)
     {
-      GlyphData uprightData = data.Font->UprightOrientationFont().GlyphDataForCharacter(character);
-      // If the glyphs are the same, then we know we can just use the horizontal glyph rotated vertically
-      // to be upright. For synthetic oblique, however, we will always return the uprightData to ensure
-      // that non-CJK and CJK runs are broken up. This guarantees that vertical
-      // fonts without isTextOrientationFallback() set contain CJK characters only and thus we can get
-      // the oblique slant correct.
-      if (data.Glyph == uprightData.Glyph && !syntheticOblique)
+      return GlyphDataForVariant(character, description, fontSelector, variant, resolvedEmojiPolicy);
+    }
+
+    const uint32 pageNumber = GlyphPage::PageNumberForCodePoint(character);
+    const uint32 index = GlyphPage::IndexForCodePoint(character);
+    auto [it, isNew] = _pages[ToUnderlying(resolvedEmojiPolicy)].try_emplace(pageNumber);
+    auto &page = it->second;
+    if (isNew)
+    {
+      // A page starts as the page of the font that covers it, if one does.
+      page.FontPage = FontPageForRanges(pageNumber, RangesAt(description, fontSelector, 0));
+    }
+
+    if (page.Mixed)
+    {
+      if (const auto &data = (*page.Mixed)[index]; data.IsValid())
       {
         return data;
       }
-      // The glyphs are distinct, meaning that the font has a vertical-right glyph baked into it. We can't use
-      // that glyph, so we fall back to the upright data and use the horizontal glyph.
-      if (uprightData.Font)
-      {
-        return uprightData;
-      }
     }
-    else if (orientation == NonCJKGlyphOrientation::Mixed)
+    else if (page.FontPage)
     {
-      GlyphData verticalRightData =
-        data.Font->VerticalRightOrientationFont().GlyphDataForCharacter(character);
-
-      // If there is a baked-in rotated glyph, we will use it unless syntheticOblique is set. If
-      // synthetic oblique is set, we fall back to the horizontal glyph. This guarantees that vertical
-      // fonts without isTextOrientationFallback() set contain CJK characters only and thus we can get
-      // the oblique slant correct.
-      if (data.Glyph != verticalRightData.Glyph && !syntheticOblique)
+      if (auto data = page.FontPage->GlyphDataForCharacter(character); data.IsValid())
       {
         return data;
       }
+    }
 
-      // The glyphs are identical, meaning that we should just use the horizontal glyph.
-      if (verticalRightData.Font)
+    // The character needs a glyph from elsewhere, so the page keeps each character's glyph itself.
+    auto data = GlyphDataForVariant(character, description, fontSelector, variant, resolvedEmojiPolicy);
+    if (!page.Mixed)
+    {
+      page.Mixed = CreateUnique<Array<GlyphData, GlyphPage::Size>>();
+      if (page.FontPage)
       {
-        return verticalRightData;
+        for (uint32 i = 0; i < GlyphPage::Size; ++i)
+        {
+          (*page.Mixed)[i] = page.FontPage->GlyphDataForIndex(i);
+        }
+        page.FontPage = nullptr;
       }
     }
+    (*page.Mixed)[index] = data;
     return data;
-  }
-
-  KRYS_NODISCARD static RefPtr<const Font> FindBestFallbackFont(FontCascadeFonts &fontCascadeFonts,
-                                                                const FontCascadeDescription &description,
-                                                                FontSelector *fontSelector,
-                                                                char32 character) noexcept
-  {
-    for (uint32 fallbackIndex = 0;; ++fallbackIndex)
-    {
-      auto &fontRanges = fontCascadeFonts.RealizeFallbackRangesAt(description, fontSelector, fallbackIndex);
-      if (fontRanges.IsNull())
-      {
-        break;
-      }
-      const Font *currentFont =
-        fontRanges.GlyphDataForCharacter(character, ExternalResourceDownloadPolicy::Forbid).Font.get();
-      if (!currentFont)
-      {
-        currentFont = &fontRanges.FontForFirstRange();
-      }
-
-      if (!currentFont->IsInterstitial())
-      {
-        return ShareRefPtr(currentFont);
-      }
-    }
-
-    return nullptr;
-  }
-
-  GlyphData FontCascadeFonts::GlyphDataForFallback(char32 character,
-                                                   const FontCascadeDescription &description,
-                                                   FontSelector *fontSelector, FontVariant variant,
-                                                   ResolvedEmojiPolicy resolvedEmojiPolicy,
-                                                   bool fallbackShouldBeInvisible) noexcept
-  {
-    RefPtr<const Font> font = FindBestFallbackFont(*this, description, fontSelector, character);
-
-    if (!font)
-    {
-      font = ShareRefPtr(&RealizeFallbackRangesAt(description, fontSelector, 0).FontForFirstRange());
-    }
-
-    char8 cluster[text::MaxUTF8SequenceLength];
-    auto length = text::EncodeUTF8(character, cluster);
-    auto fallbackFont = font->FallbackFontForCharacterCluster(
-      utf8_stringview {cluster, static_cast<size_t>(length)}, description, resolvedEmojiPolicy);
-    if (!fallbackFont)
-    {
-      return GlyphData();
-    }
-
-    if (fallbackShouldBeInvisible)
-    {
-      fallbackFont = ShareRefPtr(const_cast<Font *>(&fallbackFont->InvisibleFont()));
-    }
-
-    // FIXME: Vertical glyphs (the face's vhea and vmtx tables), once there's vertical text layout; until then
-    // ideographs in vertical text use the broken ideograph font.
-    if (fallbackFont->Instance().Orientation == FontOrientation::Vertical
-        && FontCascade::IsCJKIdeographOrSymbol(character))
-    {
-      variant = BrokenIdeographVariant;
-    }
-
-    GlyphData fallbackGlyphData;
-    if (variant == NormalVariant)
-    {
-      fallbackGlyphData = fallbackFont->GlyphDataForCharacter(character);
-    }
-    else
-    {
-      fallbackGlyphData = fallbackFont->VariantFont(description, variant)->GlyphDataForCharacter(character);
-    }
-
-    if (fallbackGlyphData.Font && fallbackGlyphData.Font->Instance().Orientation == FontOrientation::Vertical
-        && !fallbackGlyphData.Font->IsTextOrientationFallback())
-    {
-      if (variant == NormalVariant && !FontCascade::IsCJKIdeographOrSymbol(character))
-      {
-        fallbackGlyphData = GlyphDataForNonCJKCharacterWithGlyphOrientation(
-          character, description.NonCJKOrientation, fallbackGlyphData);
-      }
-    }
-
-    // Keep the fallback fonts we use alive.
-    if (fallbackGlyphData.IsValid())
-    {
-      _fallbackFontSet.insert(krys::move(fallbackFont));
-    }
-
-    return fallbackGlyphData;
-  }
-
-  enum class FallbackVisibility
-  {
-    Immaterial,
-    Visible,
-    Invisible,
-  };
-
-  static void OpportunisticallyStartFontDataUrlLoading(const FontCascadeDescription &description,
-                                                       FontSelector *fontSelector) noexcept
-  {
-    // It is a somewhat common practice for a font foundry to break up a single font into two fonts, each
-    // having a random half of the alphabet, and then encoding the two fonts as data: urls (with different
-    // font-family names). Therefore, if these two fonts don't get loaded at (nearly) the same time, there
-    // will be a flash of unintelligible text where only a random half of the letters are visible. This code
-    // attempts to pre-warm these data urls to make them load at closer to the same time. However, font
-    // loading is asynchronous, and this code doesn't actually fix the race - it just makes it more likely for
-    // the two fonts to tie in the race.
-    if (!fontSelector)
-    {
-      return;
-    }
-    for (uint32 i = 0; i < description.Families.size(); ++i)
-    {
-      fontSelector->OpportunisticallyStartFontDataUrlLoading(description, description.Families[i]);
-    }
   }
 
   GlyphData FontCascadeFonts::GlyphDataForVariant(char32 character, const FontCascadeDescription &description,
                                                   FontSelector *fontSelector, FontVariant variant,
                                                   ResolvedEmojiPolicy resolvedEmojiPolicy,
-                                                  uint32 fallbackIndex) noexcept
+                                                  uint32 firstIndex) noexcept
   {
-    FallbackVisibility fallbackVisibility = FallbackVisibility::Immaterial;
-    ExternalResourceDownloadPolicy policy = ExternalResourceDownloadPolicy::Allow;
-    GlyphData loadingResult;
-    OpportunisticallyStartFontDataUrlLoading(description, fontSelector);
-    for (;; ++fallbackIndex)
+    StartLoadingDataUrlFonts(description, fontSelector);
+
+    // Fonts standing in for loading web fonts are passed over, but the first one's glyph is kept in case no
+    // loaded font has the character, and later fonts take its visibility.
+    auto policy = ExternalResourceDownloadPolicy::Allow;
+    Maybe<FontVisibility> standInVisibility;
+    GlyphData standInGlyph;
+    for (uint32 index = firstIndex;; ++index)
     {
-      auto &fontRanges = RealizeFallbackRangesAt(description, fontSelector, fallbackIndex);
-      if (fontRanges.IsNull())
+      const auto &ranges = RangesAt(description, fontSelector, index);
+      if (ranges.IsNull())
       {
         break;
       }
-
-      GlyphData data = fontRanges.GlyphDataForCharacter(character, policy);
+      auto data = ranges.GlyphDataForCharacter(character, policy);
       if (!data.IsValid())
       {
         continue;
       }
-
       if (data.Font->IsInterstitial())
       {
         policy = ExternalResourceDownloadPolicy::Forbid;
-        if (fallbackVisibility == FallbackVisibility::Immaterial)
+        if (!standInVisibility)
         {
-          fallbackVisibility = data.Font->GetVisibility() == FontVisibility::Visible
-                                 ? FallbackVisibility::Visible
-                                 : FallbackVisibility::Invisible;
+          standInVisibility = data.Font->GetVisibility();
         }
-        if (!loadingResult.IsValid() && data.Glyph)
+        if (!standInGlyph.IsValid() && data.Glyph)
         {
-          loadingResult = data;
+          standInGlyph = data;
         }
         continue;
       }
-
-      if (fallbackVisibility == FallbackVisibility::Invisible
+      if (standInVisibility == FontVisibility::Invisible
           && data.Font->GetVisibility() == FontVisibility::Visible)
       {
         data.Font = CreateWeakPtr(&data.Font->InvisibleFont());
       }
 
-      if (variant == NormalVariant)
+      if (variant != NormalVariant)
       {
-        if (data.Font->Instance().Orientation == FontOrientation::Vertical
-            && !data.Font->IsTextOrientationFallback())
-        {
-          if (!FontCascade::IsCJKIdeographOrSymbol(character))
-          {
-            return GlyphDataForNonCJKCharacterWithGlyphOrientation(character, description.NonCJKOrientation,
-                                                                   data);
-          }
-
-          // Use the broken ideograph font data, as there are no vertical glyphs. The broken ideograph font
-          // will use the horizontal width of glyphs to make sure you get a square (even for broken glyphs
-          // like symbols used for punctuation).
-          return GlyphDataForVariant(character, description, fontSelector, BrokenIdeographVariant,
-                                     resolvedEmojiPolicy, fallbackIndex);
-        }
-      }
-      else
-      {
-        // The variantFont function should not normally return 0.
-        // But if it does, we will just render the capital letter big.
+        // Without the variant's font, the character is drawn unchanged.
         if (const Font *variantFont = data.Font->VariantFont(description, variant))
         {
           return variantFont->GlyphDataForCharacter(character);
         }
+        return data;
       }
-
+      if (data.Font->Instance().Orientation == FontOrientation::Vertical
+          && !data.Font->IsTextOrientationFallback())
+      {
+        if (!FontCascade::IsCJKIdeographOrSymbol(character))
+        {
+          return GlyphDataForNonIdeographInVerticalText(character, description.NonCJKOrientation, data);
+        }
+        // Without vertical glyphs, ideographs take the broken ideograph font, which keeps them square.
+        return GlyphDataForVariant(character, description, fontSelector, BrokenIdeographVariant,
+                                   resolvedEmojiPolicy, index);
+      }
       return data;
     }
 
-    if (loadingResult.IsValid())
+    if (standInGlyph.IsValid())
     {
-      return loadingResult;
+      return standInGlyph;
     }
 
     // https://drafts.csswg.org/css-fonts-4/#char-handling-issues
@@ -658,115 +423,95 @@ namespace krys::web
     // glyph symbol for that character rather than attempting installed font fallback for that codepoint."
     if (text::IsPrivateUseAreaCharacter(character))
     {
-      return {0, &PrimaryFont(description, fontSelector)}; // 0 is the font's reserved .notdef glyph
+      return {0, &PrimaryFont(description, fontSelector)}; // Glyph 0 is the face's .notdef.
     }
 
-    return GlyphDataForFallback(character, description, fontSelector, variant, resolvedEmojiPolicy,
-                                fallbackVisibility == FallbackVisibility::Invisible);
+    return GlyphDataFromFallbackFont(character, description, fontSelector, variant, resolvedEmojiPolicy,
+                                     standInVisibility == FontVisibility::Invisible);
   }
 
-  KRYS_NODISCARD static RefPtr<GlyphPage> GlyphPageFromFontRanges(uint32 pageNumber,
-                                                                  const FontRanges &fontRanges) noexcept
+  GlyphData FontCascadeFonts::GlyphDataFromFallbackFont(char32 character,
+                                                        const FontCascadeDescription &description,
+                                                        FontSelector *fontSelector, FontVariant variant,
+                                                        ResolvedEmojiPolicy resolvedEmojiPolicy,
+                                                        bool invisible) noexcept
   {
-    const Font *font = nullptr;
-    char32 pageRangeFrom = pageNumber * GlyphPage::Size;
-    char32 pageRangeTo = pageRangeFrom + GlyphPage::Size - 1;
-    auto policy = ExternalResourceDownloadPolicy::Allow;
-    FallbackVisibility desiredVisibility = FallbackVisibility::Immaterial;
-    for (uint32 i = 0; i < fontRanges.Size(); ++i)
+    // Fallback starts from the first loaded font, as its face's family informs the choice.
+    RefPtr<const Font> base;
+    for (uint32 index = 0; !base; ++index)
     {
-      auto &range = fontRanges.RangeAt(i);
-      if (range.From() <= pageRangeFrom && pageRangeTo <= range.To())
+      const auto &ranges = RangesAt(description, fontSelector, index);
+      if (ranges.IsNull())
       {
-        font = range.GetFont(policy);
-        if (!font)
-        {
-          continue;
-        }
-        if (font->IsInterstitial())
-        {
-          if (desiredVisibility == FallbackVisibility::Immaterial)
-          {
-            auto fontVisibility = font->GetVisibility();
-            if (fontVisibility == FontVisibility::Visible)
-            {
-              desiredVisibility = FallbackVisibility::Visible;
-            }
-            else
-            {
-              krys_debug_assert(fontVisibility == FontVisibility::Invisible);
-              desiredVisibility = FallbackVisibility::Invisible;
-            }
-          }
-          font = nullptr;
-          policy = ExternalResourceDownloadPolicy::Forbid;
-          continue;
-        }
+        break;
       }
-      break;
+      const Font *font =
+        ranges.GlyphDataForCharacter(character, ExternalResourceDownloadPolicy::Forbid).Font.get();
+      if (!font)
+      {
+        font = &ranges.FontForFirstRange();
+      }
+      if (!font->IsInterstitial())
+      {
+        base = ShareRefPtr(font);
+      }
     }
-    if (!font || font->Instance().Orientation == FontOrientation::Vertical)
+    if (!base)
     {
-      return nullptr;
+      base = ShareRefPtr(&RangesAt(description, fontSelector, 0).FontForFirstRange());
     }
 
-    if (desiredVisibility == FallbackVisibility::Invisible
-        && font->GetVisibility() == FontVisibility::Visible)
+    char8 cluster[text::MaxUTF8SequenceLength];
+    const auto length = text::EncodeUTF8(character, cluster);
+    auto fallback = base->FallbackFontForCharacterCluster(
+      utf8_stringview {cluster, static_cast<size_t>(length)}, description, resolvedEmojiPolicy);
+    if (!fallback)
     {
-      return ShareRefPtr(const_cast<GlyphPage *>(font->InvisibleFont().GetGlyphPage(pageNumber)));
+      return GlyphData();
     }
-    return ShareRefPtr(const_cast<GlyphPage *>(font->GetGlyphPage(pageNumber)));
-  }
-
-  GlyphData FontCascadeFonts::GlyphDataForCharacter(char32 c, const FontCascadeDescription &description,
-                                                    FontSelector *fontSelector, FontVariant variant,
-                                                    ResolvedEmojiPolicy resolvedEmojiPolicy) noexcept
-  {
-    krys_debug_assert(variant != AutoVariant);
-
-    if (variant != NormalVariant)
+    if (invisible)
     {
-      return GlyphDataForVariant(c, description, fontSelector, variant, resolvedEmojiPolicy);
+      fallback = ShareRefPtr(const_cast<Font *>(&fallback->InvisibleFont()));
     }
 
-    const uint32 pageNumber = GlyphPage::PageNumberForCodePoint(c);
-
-    auto &pages = _cachedPages[ToUnderlying(resolvedEmojiPolicy)];
-    auto it = pages.find(pageNumber);
-    if (it == pages.end())
+    // FIXME: Vertical glyphs (the face's vhea and vmtx tables), once there's vertical text layout; until then
+    // ideographs in vertical text use the broken ideograph font.
+    if (fallback->Instance().Orientation == FontOrientation::Vertical
+        && FontCascade::IsCJKIdeographOrSymbol(character))
     {
-      // Initialize cache with a full page of glyph mappings from a single font.
-      it = pages
-             .emplace(pageNumber, GlyphPageCacheEntry {GlyphPageFromFontRanges(
-                                    pageNumber, RealizeFallbackRangesAt(description, fontSelector, 0))})
-             .first;
+      variant = BrokenIdeographVariant;
     }
-    auto &cacheEntry = it->second;
 
-    GlyphData glyphData = cacheEntry.GlyphDataForCharacter(c);
-    if (!glyphData.IsValid())
+    auto data = variant == NormalVariant
+                  ? fallback->GlyphDataForCharacter(character)
+                  : fallback->VariantFont(description, variant)->GlyphDataForCharacter(character);
+    if (variant == NormalVariant && data.Font
+        && data.Font->Instance().Orientation == FontOrientation::Vertical
+        && !data.Font->IsTextOrientationFallback() && !FontCascade::IsCJKIdeographOrSymbol(character))
     {
-      // No glyph, resolve per-character.
-      krys_debug_assert(variant == NormalVariant);
-      glyphData = GlyphDataForVariant(c, description, fontSelector, variant, resolvedEmojiPolicy);
-      // Cache the results.
-      cacheEntry.SetGlyphDataForCharacter(c, glyphData);
+      data = GlyphDataForNonIdeographInVerticalText(character, description.NonCJKOrientation, data);
     }
 
-    return glyphData;
+    if (data.IsValid())
+    {
+      _fallbackFonts.insert(krys::move(fallback));
+    }
+    return data;
   }
 
   void FontCascadeFonts::PruneFallbacks() noexcept
   {
-    if (_fallbackFontSet.empty())
+    if (_fallbackFonts.empty())
     {
       return;
     }
-    // Mutable glyph pages may reference fallback fonts.
-    for (auto &cachedPages : _cachedPages)
+    // Only pages holding their own glyphs can refer to fallback fonts.
+    for (auto &pages : _pages)
     {
-      std::erase_if(cachedPages, [](auto &keyAndValue) { return keyAndValue.second.IsMixedFont(); });
+      std::erase_if(pages, [](const auto &entry) { return entry.second.Mixed != nullptr; });
     }
-    _fallbackFontSet.clear();
+    _fallbackFonts.clear();
   }
+
+#pragma endregion
 }

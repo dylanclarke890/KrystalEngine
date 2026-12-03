@@ -176,7 +176,7 @@ namespace krys::web
 
   const FontRanges &FontCascade::FallbackRangesAt(uint32 index) const noexcept
   {
-    return EnsureFonts().RealizeFallbackRangesAt(_fontDescription, _fontSelector.get(), index);
+    return EnsureFonts().RangesAt(_fontDescription, _fontSelector.get(), index);
   }
 
   bool FontCascade::IsFixedPitch() const noexcept
