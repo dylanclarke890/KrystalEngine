@@ -238,6 +238,11 @@ namespace krys::text
     return _face->units_per_EM;
   }
 
+  bool FreeTypeFace::HasColour() const noexcept
+  {
+    return FT_HAS_COLOR(_face);
+  }
+
   Glyph FreeTypeFace::GlyphIndex(char32 codePoint) const noexcept
   {
     return static_cast<Glyph>(FT_Get_Char_Index(_face, static_cast<FT_ULong>(codePoint)));

@@ -191,6 +191,9 @@ namespace krys::text
       return _isFixedPitch;
     }
 
+    /// @brief Whether the face has colour glyphs (an emoji font, say), which come only as bitmaps.
+    KRYS_NODISCARD bool HasColour() const noexcept;
+
     /// @brief The axes of a variable font: none for any other.
     KRYS_NODISCARD const List<FontVariationAxis> &VariationAxes() const noexcept
     {

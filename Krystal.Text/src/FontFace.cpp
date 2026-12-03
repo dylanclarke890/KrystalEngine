@@ -76,7 +76,7 @@ namespace krys::text
 
   bool FontFace::HasColour() const noexcept
   {
-    return FT_HAS_COLOR(_face->Face());
+    return _face->HasColour();
   }
 
   Glyph FontFace::GlyphIndex(char32 codePoint) const noexcept

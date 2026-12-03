@@ -189,10 +189,9 @@ namespace krys::web
   bool FontInstance::operator==(const FontInstance &other) const noexcept
   {
     return _face == other._face && _size == other._size && _synthetic == other._synthetic
-           && _isColorBitmapFont == other._isColorBitmapFont && _orientation == other._orientation
-           && _widthVariant == other._widthVariant && _textRenderingMode == other._textRenderingMode
-           && _palette == other._palette && _fontFaceFeatures == other._fontFaceFeatures
-           && _fontFeatureValues == other._fontFeatureValues;
+           && _orientation == other._orientation && _widthVariant == other._widthVariant
+           && _textRenderingMode == other._textRenderingMode && _palette == other._palette
+           && _fontFaceFeatures == other._fontFaceFeatures && _fontFeatureValues == other._fontFeatureValues;
   }
 
   text::HbUniquePtr<hb_font_t> FontInstance::CreateOpenTypeMathHarfBuzzFont() const noexcept

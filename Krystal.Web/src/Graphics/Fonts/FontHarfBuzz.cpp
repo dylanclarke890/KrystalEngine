@@ -76,13 +76,13 @@ namespace krys::web
       // the variation unless emoji is requested and font doesn't support colors
       // or text is requested and it's a color font.
       // FIXME: it would be better to check if the font has a color/text glyph for the given codepoint.
-      bool isColorBitmapFont = context.Instance().IsColorBitmapFont();
-      if (*variation == text::EmojiVariationSelector && !isColorBitmapFont)
+      bool hasColour = context.Instance().HasColour();
+      if (*variation == text::EmojiVariationSelector && !hasColour)
       {
         return null;
       }
 
-      if (*variation == text::TextVariationSelector && isColorBitmapFont)
+      if (*variation == text::TextVariationSelector && hasColour)
       {
         return null;
       }

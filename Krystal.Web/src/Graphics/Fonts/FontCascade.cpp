@@ -292,8 +292,8 @@ namespace krys::web
 
       switch (emojiPolicy)
       {
-        case ResolvedEmojiPolicy::RequireEmoji: return font->Instance().IsColorBitmapFont();
-        case ResolvedEmojiPolicy::RequireText:  return !font->Instance().IsColorBitmapFont();
+        case ResolvedEmojiPolicy::RequireEmoji: return font->Instance().HasColour();
+        case ResolvedEmojiPolicy::RequireText:  return !font->Instance().HasColour();
         case ResolvedEmojiPolicy::NoPreference: break;
       }
       return true;

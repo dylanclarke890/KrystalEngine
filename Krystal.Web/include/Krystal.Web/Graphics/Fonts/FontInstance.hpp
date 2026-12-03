@@ -57,7 +57,6 @@ namespace krys::web
     FontWidthVariant _widthVariant {FontWidthVariant::RegularWidth};
     TextRenderingMode _textRenderingMode {TextRenderingMode::Auto};
     text::SyntheticStyle _synthetic;
-    bool _isColorBitmapFont {false};
     FontFeatureSettings _fontFaceFeatures;
     RefPtr<FontFeatureValues> _fontFeatureValues;
     text::FacePalette _palette;
@@ -111,9 +110,10 @@ namespace krys::web
       return _synthetic.Oblique;
     }
 
-    KRYS_NODISCARD bool IsColorBitmapFont() const noexcept
+    /// @brief Whether the face has colour glyphs, as emoji fonts do.
+    KRYS_NODISCARD bool HasColour() const noexcept
     {
-      return _isColorBitmapFont;
+      return _face && _face->HasColour();
     }
 
     KRYS_NODISCARD FontOrientation Orientation() const noexcept
