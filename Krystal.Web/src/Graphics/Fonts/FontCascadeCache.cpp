@@ -39,10 +39,10 @@ namespace krys::web
   size_t FontDescriptionKeyHash::operator()(const FontDescriptionKey &key) const noexcept
   {
     auto &description = key.Description;
-    return CombineFastHashes(description.ComputedSize(), static_cast<float>(description.Weight()),
-                             static_cast<int32>(description.Script()),
-                             static_cast<uint8>(description.Orientation()),
-                             static_cast<uint8>(description.VariantCaps()));
+    return CombineFastHashes(description.ComputedSize, static_cast<float>(description.Selection.Weight),
+                             static_cast<int32>(description.Locale.Script()),
+                             static_cast<uint8>(description.Orientation),
+                             static_cast<uint8>(description.Variants.Caps));
   }
 
   FontFamilyName::FontFamilyName() noexcept : _name(null)

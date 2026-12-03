@@ -147,42 +147,42 @@ namespace krys::web::style
 
   inline FontPalette ComputedStyleProperties::FontPalette() const noexcept
   {
-    return GetFontDescription().GetFontPalette();
+    return GetFontDescription().Palette;
   }
 
   inline FontSizeAdjust ComputedStyleProperties::FontSizeAdjust() const noexcept
   {
-    return GetFontDescription().GetFontSizeAdjust();
+    return GetFontDescription().SizeAdjust;
   }
 
   inline FontStyle ComputedStyleProperties::FontStyle() const noexcept
   {
-    return {GetFontDescription().FontStyleSlope(), GetFontDescription().GetFontStyleAxis()};
+    return {GetFontDescription().Selection.Slope, GetFontDescription().StyleAxis};
   }
 
   inline FontOpticalSizing ComputedStyleProperties::FontOpticalSizing() const noexcept
   {
-    return GetFontDescription().OpticalSizing();
+    return GetFontDescription().OpticalSizing;
   }
 
   inline FontFeatureSettings ComputedStyleProperties::FontFeatureSettings() const noexcept
   {
-    return GetFontDescription().FeatureSettings();
+    return GetFontDescription().FeatureSettings;
   }
 
   inline FontVariationSettings ComputedStyleProperties::FontVariationSettings() const noexcept
   {
-    return GetFontDescription().VariationSettings();
+    return GetFontDescription().VariationSettings;
   }
 
   inline FontWeight ComputedStyleProperties::FontWeight() const noexcept
   {
-    return GetFontDescription().Weight();
+    return GetFontDescription().Selection.Weight;
   }
 
   inline FontWidth ComputedStyleProperties::FontWidth() const noexcept
   {
-    return GetFontDescription().Width();
+    return GetFontDescription().Selection.Width;
   }
 
   inline Kerning ComputedStyleProperties::FontKerning() const noexcept
@@ -192,71 +192,71 @@ namespace krys::web::style
 
   inline FontSynthesisLonghandValue ComputedStyleProperties::FontSynthesisSmallCaps() const noexcept
   {
-    return GetFontDescription().FontSynthesisSmallCaps();
+    return GetFontDescription().Synthesis.SmallCaps;
   }
 
   inline FontSynthesisLonghandValue ComputedStyleProperties::FontSynthesisStyle() const noexcept
   {
-    return GetFontDescription().FontSynthesisStyle();
+    return GetFontDescription().Synthesis.Style;
   }
 
   inline FontSynthesisLonghandValue ComputedStyleProperties::FontSynthesisWeight() const noexcept
   {
-    return GetFontDescription().FontSynthesisWeight();
+    return GetFontDescription().Synthesis.Weight;
   }
 
   inline FontVariantAlternates ComputedStyleProperties::FontVariantAlternates() const noexcept
   {
-    return GetFontDescription().VariantAlternates();
+    return GetFontDescription().Variants.Alternates;
   }
 
   inline FontVariantCaps ComputedStyleProperties::FontVariantCaps() const noexcept
   {
-    return GetFontDescription().VariantCaps();
+    return GetFontDescription().Variants.Caps;
   }
 
   inline FontVariantEastAsian ComputedStyleProperties::FontVariantEastAsian() const noexcept
   {
-    return GetFontDescription().VariantEastAsian();
+    return GetFontDescription().Variants.EastAsian();
   }
 
   inline FontVariantEmoji ComputedStyleProperties::FontVariantEmoji() const noexcept
   {
-    return GetFontDescription().VariantEmoji();
+    return GetFontDescription().Variants.Emoji;
   }
 
   inline FontVariantLigatures ComputedStyleProperties::FontVariantLigatures() const noexcept
   {
-    return GetFontDescription().VariantLigatures();
+    return GetFontDescription().Variants.Ligatures();
   }
 
   inline FontVariantNumeric ComputedStyleProperties::FontVariantNumeric() const noexcept
   {
-    return GetFontDescription().VariantNumeric();
+    return GetFontDescription().Variants.Numeric();
   }
 
   inline FontVariantPosition ComputedStyleProperties::FontVariantPosition() const noexcept
   {
-    return GetFontDescription().VariantPosition();
+    return GetFontDescription().Variants.Position;
   }
 
   inline TextRenderingMode ComputedStyleProperties::TextRendering() const noexcept
   {
-    return GetFontDescription().GetTextRenderingMode();
+    return GetFontDescription().RenderingMode;
   }
 
   inline TextAutospace ComputedStyleProperties::TextAutospace() const noexcept
   {
-    return GetFontDescription().GetTextAutospace();
+    return GetFontDescription().Autospace;
   }
 
   inline TextSpacingTrim ComputedStyleProperties::TextSpacingTrim() const noexcept
   {
-    return GetFontDescription().GetTextSpacingTrim();
+    return GetFontDescription().SpacingTrim;
   }
 
   inline WebkitLocale ComputedStyleProperties::Locale() const noexcept
   {
-    return GetFontDescription().SpecifiedLocale();
+    return GetFontDescription().Locale.Specified();
   }
 }

@@ -303,8 +303,8 @@ namespace krys::web
     const bool EngageAllSmallCapsProcessing {false};
 
     explicit SmallCapsState(const FontCascadeDescription &fontDescription) noexcept
-        : VariantCaps {fontDescription.VariantCaps()},
-          DontSynthesizeSmallCaps {!fontDescription.HasAutoFontSynthesisSmallCaps()},
+        : VariantCaps {fontDescription.Variants.Caps},
+          DontSynthesizeSmallCaps {!fontDescription.Synthesis.AllowsSmallCaps()},
           EngageAllSmallCapsProcessing {VariantCaps == FontVariantCaps::AllSmall
                                         || VariantCaps == FontVariantCaps::AllPetite}
     {
@@ -503,13 +503,13 @@ namespace krys::web
 
     auto firstGlyphData = _fontCascade.GlyphDataForCharacter(character, false, FontVariant::NormalVariant);
     RefPtr<Font> halfWidthFont;
-    auto shouldProcessTextSpacingTrim = !fontDescription.GetTextSpacingTrim().IsSpaceAll();
+    auto shouldProcessTextSpacingTrim = !fontDescription.SpacingTrim.IsSpaceAll();
     if (shouldProcessTextSpacingTrim && firstGlyphData.Font)
     {
       text_spacing::CharactersData charactersData = {
         .CurrentCharacter = character, .CurrentCharacterClass = text_spacing::GetCharacterClass(character)};
-      halfWidthFont = text_spacing::GetHalfWidthFontIfNeeded(
-        *firstGlyphData.Font, fontDescription.GetTextSpacingTrim(), charactersData);
+      halfWidthFont = text_spacing::GetHalfWidthFontIfNeeded(*firstGlyphData.Font,
+                                                             fontDescription.SpacingTrim, charactersData);
       if (halfWidthFont)
       {
         firstGlyphData.Font = CreateWeakPtr(halfWidthFont.get());
@@ -554,8 +554,8 @@ namespace krys::web
       {
         text_spacing::CharactersData charactersData = {
           .CurrentCharacter = character, .CurrentCharacterClass = text_spacing::GetCharacterClass(character)};
-        halfWidthFont = text_spacing::GetHalfWidthFontIfNeeded(
-          *glyphData.Font, fontDescription.GetTextSpacingTrim(), charactersData);
+        halfWidthFont = text_spacing::GetHalfWidthFontIfNeeded(*glyphData.Font, fontDescription.SpacingTrim,
+                                                               charactersData);
         if (halfWidthFont)
         {
           glyphData.Font = CreateWeakPtr(halfWidthFont.get());

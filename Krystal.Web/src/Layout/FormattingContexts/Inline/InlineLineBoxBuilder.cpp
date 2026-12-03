@@ -900,7 +900,7 @@ namespace krys::web::layout
 
       auto primaryFontRequiresIdeographicBaseline = [&](const RenderStyle &style)
       {
-        return style.GetFontDescription().Orientation() == FontOrientation::Vertical;
+        return style.GetFontDescription().Orientation == FontOrientation::Vertical;
       };
 
       if (primaryFontRequiresIdeographicBaseline(rootInlineBoxStyle))

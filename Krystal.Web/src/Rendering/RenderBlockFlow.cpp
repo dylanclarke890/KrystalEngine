@@ -457,7 +457,7 @@ namespace krys::web
     if (gap.IsNormal())
     {
       // "1em" is recommended as the normal gap setting. Matches <p> margins.
-      return LayoutUnit(Style().GetFontDescription().ComputedSize());
+      return LayoutUnit(Style().GetFontDescription().ComputedSize);
     }
     return style::Evaluate<LayoutUnit>(gap, ContentBoxLogicalWidth(), style::ZoomNeeded {});
   }

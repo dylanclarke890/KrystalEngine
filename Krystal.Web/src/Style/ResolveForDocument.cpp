@@ -63,12 +63,12 @@ namespace krys::web::style
       auto &settings = document.GetSettings().Values;
 
       FontCascadeDescription fontDescription;
-      fontDescription.SetSpecifiedLocale(StringAtom(document.ContentLanguage()));
+      fontDescription.Locale = FontLocale {StringAtom(document.ContentLanguage())};
       fontDescription.SetOneFamily(css::generic_font_family_names::StandardFamily());
       // FIXME: We need evaluationTimeZoomEnabled to be accessible from FontDescription, not only from
       // RenderStyle. Would it be weird to move it to FontDescription (which is already accessible from
       // RenderStyle)?
-      fontDescription.SetEvaluationTimeZoomEnabled(settings.EvaluationTimeZoomEnabled);
+      fontDescription.EvaluationTimeZoomEnabled = settings.EvaluationTimeZoomEnabled;
 
       fontDescription.SetKeywordSizeFromIdentifier(css::ValueId::Medium);
       int32 size =
@@ -81,8 +81,8 @@ namespace krys::web::style
       fontDescription.SetComputedSize(computedFontSize.Size, computedFontSize.UsedZoomFactor);
 
       auto [fontOrientation, glyphOrientation] = documentStyle.FontAndGlyphOrientation();
-      fontDescription.SetOrientation(fontOrientation);
-      fontDescription.SetNonCJKGlyphOrientation(glyphOrientation);
+      fontDescription.Orientation = fontOrientation;
+      fontDescription.NonCJKOrientation = glyphOrientation;
       return fontDescription;
     }();
 

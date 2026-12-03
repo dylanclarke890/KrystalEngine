@@ -84,7 +84,7 @@ namespace krys::web::tests
     SECTION("Small caps are synthesized when the font has none")
     {
       auto description = cascade.GetFontDescription();
-      description.SetVariantCaps(FontVariantCaps::Small);
+      description.Variants.Caps = FontVariantCaps::Small;
       FontCascade smallCaps {krys::move(description)};
       smallCaps.Update();
       CHECK(smallCaps.Width(u8"A") == 16);
@@ -95,7 +95,7 @@ namespace krys::web::tests
     SECTION("text-autospace")
     {
       auto description = cascade.GetFontDescription();
-      description.SetTextAutospace(TextAutospace {TextAutospace::Options {TextAutospaceType::Normal}});
+      description.Autospace = TextAutospace {TextAutospace::Options {TextAutospaceType::Normal}};
       FontCascade autospace {krys::move(description)};
       autospace.Update();
       auto spacing = TextAutospace::TextAutospaceSize(*autospace.PrimaryFont());

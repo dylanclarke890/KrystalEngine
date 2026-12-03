@@ -61,7 +61,7 @@ namespace krys::web
   {
     auto &characterMap = _characterFallbackMaps[font];
 
-    auto key = CharacterFallbackMapKey {description.ComputedLocale(), utf8_string {characterCluster},
+    auto key = CharacterFallbackMapKey {description.Locale.Computed(), utf8_string {characterCluster},
                                         resolvedEmojiPolicy};
     if (auto it = characterMap.find(key); it != characterMap.end())
     {

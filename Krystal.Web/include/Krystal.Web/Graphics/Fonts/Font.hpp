@@ -24,7 +24,7 @@
 
 namespace krys::web
 {
-  class FontDescription;
+  struct FontDescription;
 
   /// @brief A font standing in for another to draw some characters: a smaller one for synthesised small caps,
   /// for emphasis marks, or for ideographs broken out of a vertical run.

@@ -281,7 +281,7 @@ namespace krys::web::style
 
   float ComputedStyleBase::ComputedFontSize() const noexcept
   {
-    return GetFontDescription().ComputedSize();
+    return GetFontDescription().ComputedSize;
   }
 
   const LineHeight &ComputedStyleBase::SpecifiedLineHeight() const noexcept
@@ -323,14 +323,14 @@ namespace krys::web::style
 
       auto oldFontDescription = GetFontDescription();
 
-      bool oldShouldDisableLigatures = oldFontDescription.ShouldDisableLigaturesForSpacing();
+      bool oldShouldDisableLigatures = oldFontDescription.DisableLigaturesForSpacing;
       bool newShouldDisableLigatures = newLetterSpacing != 0;
 
       // Switching letter-spacing between zero and non-zero requires updating to enable/disable ligatures.
       if (oldShouldDisableLigatures != newShouldDisableLigatures)
       {
         auto newFontDescription = oldFontDescription;
-        newFontDescription.SetShouldDisableLigaturesForSpacing(newShouldDisableLigatures);
+        newFontDescription.DisableLigaturesForSpacing = newShouldDisableLigatures;
         SetFontDescription(krys::move(newFontDescription));
       }
     }
@@ -350,14 +350,14 @@ namespace krys::web::style
 
       auto oldFontDescription = GetFontDescription();
 
-      bool oldShouldDisableLigatures = oldFontDescription.ShouldDisableLigaturesForSpacing();
+      bool oldShouldDisableLigatures = oldFontDescription.DisableLigaturesForSpacing;
       bool newShouldDisableLigatures = newLetterSpacing != 0;
 
       // Switching letter-spacing between zero and non-zero requires updating to enable/disable ligatures.
       if (oldShouldDisableLigatures != newShouldDisableLigatures)
       {
         auto newFontDescription = oldFontDescription;
-        newFontDescription.SetShouldDisableLigaturesForSpacing(newShouldDisableLigatures);
+        newFontDescription.DisableLigaturesForSpacing = newShouldDisableLigatures;
         std::ignore = SetFontDescriptionWithoutUpdate(krys::move(newFontDescription));
       }
     }

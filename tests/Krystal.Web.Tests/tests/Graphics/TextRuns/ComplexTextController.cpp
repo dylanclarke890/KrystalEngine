@@ -18,7 +18,7 @@ namespace krys::web::tests
       description.SetFamilies({StringAtom {family}});
       description.SetComputedSize(20);
       description.SetKerning(kerning);
-      description.SetTextRenderingMode(textRendering);
+      description.RenderingMode = textRendering;
       FontCascade cascade {krys::move(description)};
       cascade.Update();
       return cascade;
@@ -194,7 +194,7 @@ namespace krys::web::tests
     SECTION("Synthesised small caps shape capitals of any UTF-8 length")
     {
       auto smallCaps = liberation;
-      smallCaps.MutableFontDescription().SetVariantCaps(FontVariantCaps::Small);
+      smallCaps.MutableFontDescription().Variants.Caps = FontVariantCaps::Small;
       smallCaps.Update();
 
       // Dotless i (2 bytes) capitalises to I (1 byte), and turned a (2 bytes) to turned A (3 bytes).

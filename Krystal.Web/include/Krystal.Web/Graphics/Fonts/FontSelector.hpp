@@ -36,7 +36,7 @@ namespace krys::web
 {
   class Font;
   class FontCascadeDescription;
-  class FontDescription;
+  struct FontDescription;
   class FontRanges;
   class FontSelector;
 

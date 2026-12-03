@@ -762,7 +762,7 @@ namespace krys::web::style
           // On the other hand, since font-size doesn't include the zoom factor, we really can't do
           // that here either.
           return functor(Length<css::NonNegative> {percentage.Value
-                                                   * state.Style.GetFontDescription().ComputedSize() / 100});
+                                                   * state.Style.GetFontDescription().ComputedSize / 100});
         },
         [&](const LineHeight::Calc &calc)
         {
@@ -794,7 +794,7 @@ namespace krys::web::style
     template <typename F>
     decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
     {
-      return functor(Length<css::NonNegative> {state.Style.GetFontDescription().ComputedSize()});
+      return functor(Length<css::NonNegative> {state.Style.GetFontDescription().ComputedSize});
     }
   };
 
@@ -994,19 +994,19 @@ namespace krys::web::style
     {
       auto &description = state.Style.GetFontDescription();
 
-      bool hasWeight = description.HasAutoFontSynthesisWeight();
+      bool hasWeight = description.Synthesis.AllowsWeight();
       auto weightValue = [&]() -> Maybe<css::keywords::Weight>
       {
         return hasWeight ? Maybe<css::keywords::Weight>(css::keywords::Weight {}) : null;
       };
 
-      bool hasStyle = description.HasAutoFontSynthesisStyle();
+      bool hasStyle = description.Synthesis.AllowsStyle();
       auto styleValue = [&]() -> Maybe<css::keywords::Style>
       {
         return hasStyle ? Maybe<css::keywords::Style>(css::keywords::Style {}) : null;
       };
 
-      bool hasSmallCaps = description.HasAutoFontSynthesisSmallCaps();
+      bool hasSmallCaps = description.Synthesis.AllowsSmallCaps();
       auto smallCapsValue = [&]() -> Maybe<css::keywords::SmallCaps>
       {
         return hasSmallCaps ? Maybe<css::keywords::SmallCaps>(css::keywords::SmallCaps {}) : null;
@@ -2872,14 +2872,14 @@ namespace krys::web::style
   inline RefPtr<css::Value> ExtractorCustom::ExtractFontShorthand(ExtractorState &state) noexcept
   {
     auto &description = state.Style.GetFontDescription();
-    auto fontWidth = FontWidthKeyword(description.Width());
-    auto fontStyle = FontStyleKeyword(description.FontStyleSlope(), description.GetFontStyleAxis());
+    auto fontWidth = FontWidthKeyword(description.Selection.Width);
+    auto fontStyle = FontStyleKeyword(description.Selection.Slope, description.StyleAxis);
 
     auto propertiesResetByShorthandAreExpressible = [&]
     {
       // The font shorthand can express "font-variant-caps: small-caps". Overwrite with "normal" so we can use
       // IsAllNormal to check that all the other settings are normal.
-      auto variantSettingsOmittingExpressible = description.VariantSettings();
+      auto variantSettingsOmittingExpressible = description.Variants;
       if (variantSettingsOmittingExpressible.Caps == FontVariantCaps::Small)
       {
         variantSettingsOmittingExpressible.Caps = FontVariantCaps::Normal;
@@ -2887,10 +2887,9 @@ namespace krys::web::style
 
       // When we add font-language-override, also add code to check for non-expressible values for it here.
       return variantSettingsOmittingExpressible.IsAllNormal() && fontWidth && fontStyle
-             && description.GetFontSizeAdjust().IsNone() && description.GetKerning() == Kerning::Auto
-             && description.FeatureSettings().empty()
-             && description.OpticalSizing() == FontOpticalSizing::Auto
-             && description.VariationSettings().empty();
+             && description.SizeAdjust.IsNone() && description.GetKerning() == Kerning::Auto
+             && description.FeatureSettings.empty() && description.OpticalSizing == FontOpticalSizing::Auto
+             && description.VariationSettings.empty();
     };
 
     // `[style] [variant] [weight] [width] size [/ line-height] family`, leaving out the parts that are
@@ -2905,11 +2904,11 @@ namespace krys::web::style
     {
       parts.push_back(css::PrimitiveValue::Create(*fontStyle));
     }
-    if (description.VariantCaps() == FontVariantCaps::Small)
+    if (description.Variants.Caps == FontVariantCaps::Small)
     {
       parts.push_back(css::PrimitiveValue::Create(css::ValueId::SmallCaps));
     }
-    if (float weight = description.Weight(); weight != 400)
+    if (float weight = description.Selection.Weight; weight != 400)
     {
       parts.push_back(css::PrimitiveValue::Create(weight));
     }
@@ -2918,7 +2917,7 @@ namespace krys::web::style
       parts.push_back(css::PrimitiveValue::Create(*fontWidth));
     }
 
-    auto size = CreateCSSValue(state.Pool, state.Style, Length<> {description.ComputedSize()});
+    auto size = CreateCSSValue(state.Pool, state.Style, Length<> {description.ComputedSize});
     auto lineHeight = ExtractorGenerated::ExtractValue(state, css::PropertyId::LineHeight);
     auto *computedLineHeight = DynamicDowncast<css::PrimitiveValue>(lineHeight.get());
     if (computedLineHeight && computedLineHeight->ValueId() != css::ValueId::Normal)

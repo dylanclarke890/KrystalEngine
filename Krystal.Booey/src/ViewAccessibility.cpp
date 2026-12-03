@@ -174,8 +174,8 @@ namespace krys::boo
         result.FontName = font.FirstFamily().ToString();
       }
       result.FontSize = style.ComputedFontSize();
-      result.FontWeight = static_cast<uint16>(static_cast<float>(font.Weight()));
-      result.Italic = web::IsItalic(font.FontStyleSlope());
+      result.FontWeight = static_cast<uint16>(static_cast<float>(font.Selection.Weight));
+      result.Italic = web::IsItalic(font.Selection.Slope);
       auto decorations = style.TextDecorationLineInEffect();
       result.Underline = decorations.HasUnderline();
       result.Strikethrough = decorations.HasLineThrough();

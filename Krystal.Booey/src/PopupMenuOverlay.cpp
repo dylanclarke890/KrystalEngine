@@ -67,7 +67,7 @@ namespace krys::boo
         families += u8", ";
       }
       families += u8"sans-serif";
-      auto size = std::format("{}px ", description.ComputedSize());
+      auto size = std::format("{}px ", description.ComputedSize);
       return utf8_string(size.begin(), size.end()) + families;
     }
   }

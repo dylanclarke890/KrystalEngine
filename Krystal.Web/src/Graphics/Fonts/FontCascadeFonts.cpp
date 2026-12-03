@@ -529,7 +529,7 @@ namespace krys::web
       if (variant == NormalVariant && !FontCascade::IsCJKIdeographOrSymbol(character))
       {
         fallbackGlyphData = GlyphDataForNonCJKCharacterWithGlyphOrientation(
-          character, description.GetNonCJKGlyphOrientation(), fallbackGlyphData);
+          character, description.NonCJKOrientation, fallbackGlyphData);
       }
     }
 
@@ -621,8 +621,8 @@ namespace krys::web
         {
           if (!FontCascade::IsCJKIdeographOrSymbol(character))
           {
-            return GlyphDataForNonCJKCharacterWithGlyphOrientation(
-              character, description.GetNonCJKGlyphOrientation(), data);
+            return GlyphDataForNonCJKCharacterWithGlyphOrientation(character, description.NonCJKOrientation,
+                                                                   data);
           }
 
           // Use the broken ideograph font data, as there are no vertical glyphs. The broken ideograph font

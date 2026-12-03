@@ -101,12 +101,12 @@ namespace krys::web
 
     KRYS_NODISCARD FontSelectionValue LighterWeight() const noexcept
     {
-      return LighterWeight(Weight());
+      return LighterWeight(Selection.Weight);
     }
 
     KRYS_NODISCARD FontSelectionValue BolderWeight() const noexcept
     {
-      return BolderWeight(Weight());
+      return BolderWeight(Selection.Weight);
     }
 
     KRYS_NODISCARD static FontSelectionValue LighterWeight(FontSelectionValue) noexcept;

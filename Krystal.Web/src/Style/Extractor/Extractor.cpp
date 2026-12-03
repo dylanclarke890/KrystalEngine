@@ -313,7 +313,7 @@ namespace krys::web::style
     }
 
     return css::PrimitiveValue::Create(
-      AdjustFloatForAbsoluteZoom(style->GetFontDescription().ComputedSize(), *style), css::UnitType::px);
+      AdjustFloatForAbsoluteZoom(style->GetFontDescription().ComputedSize, *style), css::UnitType::px);
   }
 
   bool Extractor::UseFixedFontDefaultSize() const noexcept

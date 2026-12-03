@@ -51,7 +51,7 @@
 namespace krys::web
 {
   class FontCascade;
-  class FontDescription;
+  struct FontDescription;
   class FontSelector;
 
   enum class FontLookupOptions : uint8

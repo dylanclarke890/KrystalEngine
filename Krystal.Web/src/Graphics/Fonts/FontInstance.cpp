@@ -105,7 +105,7 @@ namespace krys::web
                                                 const FontPaletteValues *values) noexcept
     {
       text::FacePalette palette;
-      switch (description.GetFontPalette().PaletteType)
+      switch (description.Palette.PaletteType)
       {
         case FontPalette::Type::Normal: break;
         case FontPalette::Type::Light:  palette.Index = palettes.Resolve(FontPaletteIndex::Type::Light); break;

@@ -233,7 +233,7 @@ namespace krys::web
     KRYS_NODISCARD FontCascade DragLabelFont(const Settings &settings, float size, bool bold) noexcept
     {
       FontCascadeDescription description;
-      description.SetWeight(bold ? BoldWeightValue() : NormalWeightValue());
+      description.Selection.Weight = bold ? BoldWeightValue() : NormalWeightValue();
       const auto &family = settings.Values.SystemFonts[SystemFontKeyword::SmallCaption].Family;
       description.SetOneFamily(family == null ? css::generic_font_family_names::StandardFamily() : family);
       description.SetSpecifiedSize(size);

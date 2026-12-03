@@ -416,7 +416,7 @@ namespace krys::web
     return Create({.Face = _instance.Face,
                    .Size = scale * _instance.Size,
                    .Synthetic = _instance.Synthetic,
-                   .Orientation = description.Orientation()},
+                   .Orientation = description.Orientation},
                   {.Origin = _options.Origin});
   }
 

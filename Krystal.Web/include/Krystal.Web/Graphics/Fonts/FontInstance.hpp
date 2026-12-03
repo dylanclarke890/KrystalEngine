@@ -13,7 +13,7 @@
 namespace krys::web
 {
   class FontCreationContext;
-  class FontDescription;
+  struct FontDescription;
   struct FontSizeAdjust;
 
   /// @brief A face at a size, with everything else that changes how its glyphs come out. A `Font` is made

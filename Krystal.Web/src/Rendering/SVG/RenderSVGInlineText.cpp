@@ -286,7 +286,7 @@ namespace krys::web
       return false;
     }
 
-    if (style.GetFontDescription().GetTextRenderingMode() == TextRenderingMode::GeometricPrecision)
+    if (style.GetFontDescription().RenderingMode == TextRenderingMode::GeometricPrecision)
     {
       scalingFactor = 1;
     }
@@ -300,9 +300,9 @@ namespace krys::web
 
     // SVG controls its own glyph orientation, so don't allow writing-mode
     // to affect it.
-    if (fontDescription.Orientation() != FontOrientation::Horizontal)
+    if (fontDescription.Orientation != FontOrientation::Horizontal)
     {
-      fontDescription.SetOrientation(FontOrientation::Horizontal);
+      fontDescription.Orientation = FontOrientation::Horizontal;
     }
 
     scaledFont = FontCascade(krys::move(fontDescription));

@@ -43,7 +43,7 @@ namespace krys::web
   class Document;
   enum class ExternalResourceDownloadPolicy : bool;
   class Font;
-  class FontDescription;
+  struct FontDescription;
   class FontFeatureValues;
   class FontPaletteValues;
 }

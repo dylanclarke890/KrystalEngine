@@ -394,8 +394,8 @@ namespace krys::web
     utf8_stringview baseOfString = _run.Text();
 
     auto &fontDescription = _fontCascade.GetFontDescription();
-    auto fontVariantCaps = fontDescription.VariantCaps();
-    bool dontSynthesizeSmallCaps = !fontDescription.HasAutoFontSynthesisSmallCaps();
+    auto fontVariantCaps = fontDescription.Variants.Caps;
+    bool dontSynthesizeSmallCaps = !fontDescription.Synthesis.AllowsSmallCaps();
     bool engageAllSmallCapsProcessing =
       fontVariantCaps == FontVariantCaps::AllSmall || fontVariantCaps == FontVariantCaps::AllPetite;
     bool engageSmallCapsProcessing = engageAllSmallCapsProcessing || fontVariantCaps == FontVariantCaps::Small
@@ -417,7 +417,7 @@ namespace krys::web
     RefPtr<const Font> halfWidthFont;
 
     text::TextBreakIterator graphemeClusterIterator(baseOfString, text::TextBreakUnit::GraphemeCluster,
-                                                    fontDescription.ComputedLocale());
+                                                    fontDescription.Locale.Computed());
 
     char32 baseCharacter;
     AdvanceByCombiningCharacterSequence(graphemeClusterIterator, currentIndex, baseCharacter);

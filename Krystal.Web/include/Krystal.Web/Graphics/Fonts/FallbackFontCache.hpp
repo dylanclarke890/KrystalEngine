@@ -40,7 +40,7 @@
 namespace krys::web
 {
   class Font;
-  class FontDescription;
+  struct FontDescription;
 
   struct CharacterFallbackMapKey
   {

@@ -156,7 +156,7 @@ namespace krys::web
 
     KRYS_NODISCARD float Size() const noexcept
     {
-      return GetFontDescription().ComputedSize();
+      return GetFontDescription().ComputedSize;
     }
 
     enum class CustomFontNotReadyAction : bool
@@ -227,7 +227,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsSmallCaps() const noexcept
     {
-      return _fontDescription.VariantCaps() == FontVariantCaps::Small;
+      return _fontDescription.Variants.Caps == FontVariantCaps::Small;
     }
 
     KRYS_NODISCARD float LetterSpacing() const noexcept
@@ -252,12 +252,12 @@ namespace krys::web
 
     KRYS_NODISCARD web::TextSpacingTrim GetTextSpacingTrim() const noexcept
     {
-      return _fontDescription.GetTextSpacingTrim();
+      return _fontDescription.SpacingTrim;
     }
 
     KRYS_NODISCARD web::TextAutospace GetTextAutospace() const noexcept
     {
-      return _fontDescription.GetTextAutospace();
+      return _fontDescription.Autospace;
     }
 
     KRYS_NODISCARD bool EnableKerning() const noexcept
@@ -288,17 +288,17 @@ namespace krys::web
     /// @brief A null return value indicates "font-style: normal".
     KRYS_NODISCARD Maybe<FontSelectionValue> FontStyleSlope() const noexcept
     {
-      return _fontDescription.FontStyleSlope();
+      return _fontDescription.Selection.Slope;
     }
 
     KRYS_NODISCARD FontSelectionValue Weight() const noexcept
     {
-      return _fontDescription.Weight();
+      return _fontDescription.Selection.Weight;
     }
 
     KRYS_NODISCARD FontWidthVariant WidthVariant() const noexcept
     {
-      return _fontDescription.WidthVariant();
+      return _fontDescription.WidthVariant;
     }
 
     KRYS_NODISCARD bool IsFixedPitch() const noexcept;
@@ -552,7 +552,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool AdvancedTextRenderingMode() const noexcept
     {
-      return _fontDescription.GetTextRenderingMode() != TextRenderingMode::OptimizeSpeed;
+      return _fontDescription.RenderingMode != TextRenderingMode::OptimizeSpeed;
     }
 
     KRYS_NODISCARD bool ComputeEnableKerning() const noexcept
@@ -571,11 +571,11 @@ namespace krys::web
 
     KRYS_NODISCARD bool ComputeRequiresShaping() const noexcept
     {
-      if (!_fontDescription.VariantSettings().IsAllNormal())
+      if (!_fontDescription.Variants.IsAllNormal())
       {
         return true;
       }
-      if (_fontDescription.FeatureSettings().size())
+      if (_fontDescription.FeatureSettings.size())
       {
         return true;
       }

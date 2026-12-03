@@ -58,8 +58,8 @@ namespace krys::web::tests
     SECTION("Synthesis")
     {
       auto bold = description;
-      bold.SetWeight(BoldWeightValue());
-      bold.SetIsItalic(true);
+      bold.Selection.Weight = BoldWeightValue();
+      bold.Selection.Slope = ItalicValue();
       auto font = cache.FontForFamily(bold, AhemFamily);
       REQUIRE(font);
       CHECK(font->Instance().Synthetic.Bold);
@@ -75,8 +75,8 @@ namespace krys::web::tests
       CHECK_FALSE(exact->Instance().Synthetic.Bold);
       CHECK_FALSE(exact->Instance().Synthetic.Oblique);
 
-      bold.SetFontSynthesisWeight(FontSynthesisLonghandValue::None);
-      bold.SetFontSynthesisStyle(FontSynthesisLonghandValue::None);
+      bold.Synthesis.Weight = FontSynthesisLonghandValue::None;
+      bold.Synthesis.Style = FontSynthesisLonghandValue::None;
       auto unsynthesized = cache.FontForFamily(bold, AhemFamily);
       REQUIRE(unsynthesized);
       CHECK_FALSE(unsynthesized->Instance().Synthetic.Bold);
@@ -161,7 +161,7 @@ namespace krys::web::tests
     SECTION("Small caps use a smaller font for lowercase letters")
     {
       auto description = Description({AhemFamily}, 20);
-      description.SetVariantCaps(FontVariantCaps::Small);
+      description.Variants.Caps = FontVariantCaps::Small;
       FontCascade cascade {krys::move(description)};
       cascade.Update();
       auto lower = cascade.GlyphDataForCharacter(U'a', false);
@@ -174,14 +174,14 @@ namespace krys::web::tests
     {
       // Ahem's x-height is 0.8em, so an aspect value of 0.4 halves a 20px font.
       auto description = Description({AhemFamily}, 20);
-      description.SetFontSizeAdjust({.Value = 0.4f});
+      description.SizeAdjust = {.Value = 0.4f};
       FontCascade cascade {FontCascadeDescription {description}};
       cascade.Update();
       CHECK(cascade.PrimaryFont()->Instance().Size == Catch::Approx(10.f));
       CHECK(*cascade.PrimaryFont()->Metrics().XHeight == Catch::Approx(8.f));
 
       // Cap height, and loaded fonts.
-      description.SetFontSizeAdjust({.MetricType = FontSizeAdjust::Metric::CapHeight, .Value = 0.4f});
+      description.SizeAdjust = {.MetricType = FontSizeAdjust::Metric::CapHeight, .Value = 0.4f};
       std::ifstream stream(std::filesystem::path {KRYS_WEB_TESTS_DATA_DIR} / "fonts" / "Ahem.ttf",
                            std::ios::binary);
       REQUIRE(stream);
@@ -193,11 +193,11 @@ namespace krys::web::tests
             == Catch::Approx(10.f));
 
       // from-font resolves to the primary font's aspect value, which leaves the primary font's size alone.
-      description.SetFontSizeAdjust({.Type = FontSizeAdjust::ValueType::FromFont});
+      description.SizeAdjust = {.Type = FontSizeAdjust::ValueType::FromFont};
       FontCascade fromFont {FontCascadeDescription {description}};
       fromFont.Update();
       CHECK(fromFont.PrimaryFont()->Instance().Size == Catch::Approx(20.f));
-      auto resolved = fromFont.GetFontDescription().GetFontSizeAdjust();
+      auto resolved = fromFont.GetFontDescription().SizeAdjust;
       CHECK(resolved.IsFromFont());
       REQUIRE(resolved.Value);
       CHECK(*resolved.Value == Catch::Approx(0.8f));

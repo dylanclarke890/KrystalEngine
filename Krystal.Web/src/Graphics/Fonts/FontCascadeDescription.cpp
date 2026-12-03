@@ -92,7 +92,7 @@ namespace krys::web
 
   void FontCascadeDescription::ResolveFontSizeAdjustFromFontIfNeeded(const Font &font) noexcept
   {
-    auto fontSizeAdjust = GetFontSizeAdjust();
+    auto fontSizeAdjust = SizeAdjust;
     if (!fontSizeAdjust.ShouldResolveFromFont())
     {
       return;
@@ -106,6 +106,6 @@ namespace krys::web
       return;
     }
     fontSizeAdjust.Value = *aspectValue;
-    SetFontSizeAdjust(fontSizeAdjust);
+    SizeAdjust = fontSizeAdjust;
   }
 }

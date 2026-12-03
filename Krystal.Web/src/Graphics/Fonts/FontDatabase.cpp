@@ -67,13 +67,14 @@ namespace krys::web
     };
 
     List<text::FontVariationValue> values;
-    values.push_back({FontAxisTag('w', 'g', 'h', 't'),
-                      withinDescriptor(static_cast<float>(description.Weight()), descriptors.Weight)});
+    values.push_back(
+      {FontAxisTag('w', 'g', 'h', 't'),
+       withinDescriptor(static_cast<float>(description.Selection.Weight), descriptors.Weight)});
     values.push_back({FontAxisTag('w', 'd', 't', 'h'),
-                      withinDescriptor(static_cast<float>(description.Width()), descriptors.Width)});
-    if (auto slope = description.FontStyleSlope())
+                      withinDescriptor(static_cast<float>(description.Selection.Width), descriptors.Width)});
+    if (auto slope = description.Selection.Slope)
     {
-      if (description.GetFontStyleAxis() == FontStyleAxis::ital)
+      if (description.StyleAxis == FontStyleAxis::ital)
       {
         values.push_back({FontAxisTag('i', 't', 'a', 'l'), 1});
       }
@@ -83,11 +84,11 @@ namespace krys::web
                           -withinDescriptor(static_cast<float>(*slope), descriptors.Slope)});
       }
     }
-    if (description.OpticalSizing() == FontOpticalSizing::Auto)
+    if (description.OpticalSizing == FontOpticalSizing::Auto)
     {
-      values.push_back({FontAxisTag('o', 'p', 's', 'z'), description.ComputedSize()});
+      values.push_back({FontAxisTag('o', 'p', 's', 'z'), description.ComputedSize});
     }
-    for (const auto &setting : description.VariationSettings())
+    for (const auto &setting : description.VariationSettings)
     {
       auto tag = setting.Tag();
       values.push_back({FontAxisTag(tag[0], tag[1], tag[2], tag[3]), setting.Value()});

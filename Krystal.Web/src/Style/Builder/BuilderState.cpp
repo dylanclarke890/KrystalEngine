@@ -179,7 +179,7 @@ namespace krys::web::style
 
     _style.GetFontCascade().Update(ShareRefPtr<FontSelector>(&fontSelector));
     // `font-size-adjust: from-font` computes to the primary font's aspect value, which descendants inherit.
-    if (_style.GetFontDescription().GetFontSizeAdjust().ShouldResolveFromFont())
+    if (_style.GetFontDescription().SizeAdjust.ShouldResolveFromFont())
     {
       (void)_style.GetFontCascade().PrimaryFont();
     }
@@ -244,15 +244,15 @@ namespace krys::web::style
     auto [fontOrientation, glyphOrientation] = _style.FontAndGlyphOrientation();
 
     const auto &fontDescription = _style.GetFontDescription();
-    if (fontDescription.Orientation() == fontOrientation
-        && fontDescription.GetNonCJKGlyphOrientation() == glyphOrientation)
+    if (fontDescription.Orientation == fontOrientation
+        && fontDescription.NonCJKOrientation == glyphOrientation)
     {
       return;
     }
 
     auto newFontDescription = fontDescription;
-    newFontDescription.SetNonCJKGlyphOrientation(glyphOrientation);
-    newFontDescription.SetOrientation(fontOrientation);
+    newFontDescription.NonCJKOrientation = glyphOrientation;
+    newFontDescription.Orientation = fontOrientation;
     std::ignore = _style.SetFontDescriptionWithoutUpdate(krys::move(newFontDescription));
   }
 

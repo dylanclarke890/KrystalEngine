@@ -54,7 +54,7 @@ namespace krys::web
         _useBackslashAsYenSymbol(ComputeUseBackslashAsYenSymbol()), _enableKerning(ComputeEnableKerning()),
         _requiresShaping(ComputeRequiresShaping())
   {
-    _fontDescription.SetShouldDisableLigaturesForSpacing(false);
+    _fontDescription.DisableLigaturesForSpacing = false;
   }
 
   FontCascade::FontCascade(FontCascadeDescription &&description, const FontCascade &other) noexcept
@@ -189,7 +189,7 @@ namespace krys::web
     // This represents the advance measure of the glyph 0 (zero, the Unicode character U+0030)
     // in the element's font. In cases where it is impossible or impractical to determine the measure of the 0
     // glyph, it must be assumed to be 0.5em
-    auto defaultZeroWidthValue = GetFontDescription().ComputedSize() / 2;
+    auto defaultZeroWidthValue = GetFontDescription().ComputedSize / 2;
     if (!MetricsOfPrimaryFont().ZeroWidth)
     {
       return defaultZeroWidthValue;
@@ -209,7 +209,7 @@ namespace krys::web
   {
     if (variant == AutoVariant)
     {
-      if (_fontDescription.VariantCaps() == FontVariantCaps::Small)
+      if (_fontDescription.Variants.Caps == FontVariantCaps::Small)
       {
         auto upperC = text::SimpleUppercase(c);
         if (upperC != c)
@@ -233,7 +233,7 @@ namespace krys::web
       c = text::MirroredCharacter(c);
     }
 
-    auto emojiPolicy = resolvedEmojiPolicy.value_or(ResolveEmojiPolicy(_fontDescription.VariantEmoji(), c));
+    auto emojiPolicy = resolvedEmojiPolicy.value_or(ResolveEmojiPolicy(_fontDescription.Variants.Emoji, c));
 
     return EnsureFonts().GlyphDataForCharacter(c, _fontDescription, _fontSelector.get(), variant,
                                                emojiPolicy);
@@ -264,9 +264,9 @@ namespace krys::web
         }
       }
 
-      auto emojiPolicy = ResolveEmojiPolicy(_fontDescription.VariantEmoji(), baseCharacter);
+      auto emojiPolicy = ResolveEmojiPolicy(_fontDescription.Variants.Emoji, baseCharacter);
       return {emojiPolicy, emojiPolicy == ResolvedEmojiPolicy::RequireEmoji
-                             && _fontDescription.VariantEmoji() == FontVariantEmoji::Emoji};
+                             && _fontDescription.Variants.Emoji == FontVariantEmoji::Emoji};
     }();
 
     char32 baseCharacterForBaseFont = baseCharacter;
@@ -1348,8 +1348,8 @@ namespace krys::web
   bool FontCascade::ShouldUseComplexTextControllerForSimpleText() const noexcept
   {
     // WidthIterator doesn't shape, so text needing anything from shaping takes the complex path.
-    if (GetFontDescription().VariantCaps() != FontVariantCaps::Normal
-        || GetFontDescription().VariantEmoji() == FontVariantEmoji::Emoji)
+    if (GetFontDescription().Variants.Caps != FontVariantCaps::Normal
+        || GetFontDescription().Variants.Emoji == FontVariantEmoji::Emoji)
     {
       return true;
     }

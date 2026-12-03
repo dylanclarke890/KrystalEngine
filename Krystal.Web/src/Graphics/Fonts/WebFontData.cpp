@@ -98,10 +98,10 @@ namespace krys::web
     FontInstance instance {.Face = InstanceOfFace(*Face, description, descriptors),
                            .Size = size,
                            .Synthetic = {.Bold = bold, .Oblique = italic},
-                           .Orientation = description.Orientation(),
-                           .WidthVariant = description.WidthVariant(),
-                           .RenderingMode = description.GetTextRenderingMode()};
-    ApplyFontSizeAdjust(instance, description.GetFontSizeAdjust(), description.ComputedSize());
+                           .Orientation = description.Orientation,
+                           .WidthVariant = description.WidthVariant,
+                           .RenderingMode = description.RenderingMode};
+    ApplyFontSizeAdjust(instance, description.SizeAdjust, description.ComputedSize);
     ApplyFontFaceRules(instance, description, fontCreationContext);
     return instance;
   }

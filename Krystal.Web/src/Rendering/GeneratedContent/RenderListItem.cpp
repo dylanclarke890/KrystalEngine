@@ -204,7 +204,7 @@ namespace krys::web
     // otherwise set in the user-agent stylesheet since we don't support ::before::marker or
     // ::after::marker. See bugs.webkit.org/b/218897.
     auto fontDescription = Style().GetFontDescription();
-    fontDescription.SetVariantNumericSpacing(FontVariantNumericSpacing::TabularNumbers);
+    fontDescription.Variants.NumericSpacing = FontVariantNumericSpacing::TabularNumbers;
     markerStyle.SetFontDescription(krys::move(fontDescription));
     markerStyle.SetUnicodeBidi(UnicodeBidi::Isolate);
     markerStyle.SetWhiteSpaceCollapse(WhiteSpaceCollapse::Preserve);

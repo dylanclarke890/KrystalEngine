@@ -14,7 +14,7 @@
 
 namespace krys::web
 {
-  class FontDescription;
+  struct FontDescription;
 
   /// @brief The weights, widths and slopes a face provides, for font matching: its own style.
   KRYS_NODISCARD FontSelectionCapabilities CapabilitiesOfFace(const text::FreeTypeFace &face) noexcept;

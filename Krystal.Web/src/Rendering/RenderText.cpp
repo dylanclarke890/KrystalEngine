@@ -358,7 +358,7 @@ namespace krys::web
     auto fontVariant = AutoVariant;
     _canUseSimplifiedTextMeasuring = CanUseSimpleFontCodePath();
 
-    auto fontVariantCaps = fontCascade.GetFontDescription().VariantCaps();
+    auto fontVariantCaps = fontCascade.GetFontDescription().Variants.Caps;
     if (fontVariantCaps == FontVariantCaps::Small || fontVariantCaps == FontVariantCaps::AllSmall
         || fontVariantCaps == FontVariantCaps::Petite || fontVariantCaps == FontVariantCaps::AllPetite)
     {

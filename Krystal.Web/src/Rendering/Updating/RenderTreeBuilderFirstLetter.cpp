@@ -102,7 +102,7 @@ namespace krys::web
         {
           auto smallerFontDescription = firstLetterStyle.GetFontDescription();
           smallerFontDescription.SetSpecifiedSize(smallerFontDescription.SpecifiedSize() - 1);
-          smallerFontDescription.SetComputedSize(smallerFontDescription.ComputedSize() - 1);
+          smallerFontDescription.SetComputedSize(smallerFontDescription.ComputedSize - 1);
           firstLetterStyle.SetFontDescription(krys::move(smallerFontDescription));
           actualCapHeight = firstLetterStyle.MetricsOfPrimaryFont().RoundedCapHeight();
         }

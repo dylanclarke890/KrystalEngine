@@ -220,11 +220,11 @@ namespace krys::web::html
     StringBuilder serializedFont;
     const auto &font = Font.GetFontDescription();
 
-    auto italic = font.FontStyleSlope() ? utf8_stringview {u8"italic "} : utf8_stringview {};
-    auto smallCaps = font.VariantCaps() == web::FontVariantCaps::Small ? utf8_stringview {u8"small-caps "}
+    auto italic = font.Selection.Slope ? utf8_stringview {u8"italic "} : utf8_stringview {};
+    auto smallCaps = font.Variants.Caps == web::FontVariantCaps::Small ? utf8_stringview {u8"small-caps "}
                                                                        : utf8_stringview {};
     serializedFont.Append(italic, smallCaps);
-    auto weight = static_cast<int32>(static_cast<float>(font.Weight()));
+    auto weight = static_cast<int32>(static_cast<float>(font.Selection.Weight));
     if (weight == static_cast<int32>(static_cast<float>(BoldWeightValue())))
     {
       serializedFont.Append(u8"bold ");
@@ -233,7 +233,7 @@ namespace krys::web::html
     {
       serializedFont.Append(weight, u8" ");
     }
-    serializedFont.Append(font.ComputedSize(), u8"px");
+    serializedFont.Append(font.ComputedSize, u8"px");
 
     for (uint32 i = 0; i < font.FamilyCount(); ++i)
     {
@@ -3702,22 +3702,22 @@ namespace krys::web::html
   {
     const auto &state = GetState();
     fontDescription.SetKerning(ToKerning(state.FontKerning));
-    fontDescription.SetTextRenderingMode(ToTextRenderingMode(state.TextRendering));
+    fontDescription.RenderingMode = ToTextRenderingMode(state.TextRendering);
     // An empty language is explicitly unknown.
-    fontDescription.SetSpecifiedLocale(state.Lang == u8"inherit" ? InheritedLanguage()
-                                                                 : StringAtom(state.Lang));
+    fontDescription.Locale =
+      FontLocale {state.Lang == u8"inherit" ? InheritedLanguage() : StringAtom(state.Lang)};
     if (includeFontLonghands)
     {
-      fontDescription.SetWidth(ToFontWidth(state.FontStretch));
-      fontDescription.SetVariantCaps(ToFontVariantCaps(state.FontVariantCaps));
+      fontDescription.Selection.Width = ToFontWidth(state.FontStretch);
+      fontDescription.Variants.Caps = ToFontVariantCaps(state.FontVariantCaps);
     }
   }
 
   void CanvasRenderingContext2DBase::TakeFontLonghands(const FontCascadeDescription &fontDescription) noexcept
   {
     auto &state = ModifiableState();
-    state.FontStretch = FromFontWidth(fontDescription.Width());
-    state.FontVariantCaps = FromFontVariantCaps(fontDescription.VariantCaps());
+    state.FontStretch = FromFontWidth(fontDescription.Selection.Width);
+    state.FontVariantCaps = FromFontVariantCaps(fontDescription.Variants.Caps);
   }
 
   StringAtom CanvasRenderingContext2DBase::InheritedLanguage() const noexcept

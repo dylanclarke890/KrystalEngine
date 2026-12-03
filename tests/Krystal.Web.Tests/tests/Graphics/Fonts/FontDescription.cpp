@@ -84,67 +84,63 @@ namespace krys::web::tests
   TEST_CASE("FontDescription", "[Graphics][FontDescription]")
   {
     FontDescription description;
-    CHECK(description.Weight() == NormalWeightValue());
-    CHECK(description.Width() == NormalWidthValue());
-    CHECK_FALSE(description.FontStyleSlope());
-    CHECK(description.Script() == text::Script::Common);
-    CHECK(description.ComputedLocale() == null);
-    CHECK(description.GetFontPalette().PaletteType == FontPalette::Type::Normal);
-    CHECK(description.VariantAlternates().IsNormal());
-    CHECK(description.VariantSettings().IsAllNormal());
-    CHECK(description.GetFontStyleAxis() == FontStyleAxis::slnt);
-    CHECK(description.OpticalSizing() == FontOpticalSizing::Auto);
-    CHECK(description.HasAutoFontSynthesisWeight());
+    CHECK(description.Selection.Weight == NormalWeightValue());
+    CHECK(description.Selection.Width == NormalWidthValue());
+    CHECK_FALSE(description.Selection.Slope);
+    CHECK(description.Locale.Script() == text::Script::Common);
+    CHECK(description.Locale.Computed() == null);
+    CHECK(description.Palette.PaletteType == FontPalette::Type::Normal);
+    CHECK(description.Variants.Alternates.IsNormal());
+    CHECK(description.Variants.IsAllNormal());
+    CHECK(description.StyleAxis == FontStyleAxis::slnt);
+    CHECK(description.OpticalSizing == FontOpticalSizing::Auto);
+    CHECK(description.Synthesis.AllowsWeight());
 
     SECTION("sizes")
     {
       description.SetComputedSize(32.f, 2.f);
-      CHECK(description.ComputedSize() == 32.f);
+      CHECK(description.ComputedSize == 32.f);
       CHECK(description.UnzoomedComputedSize() == 16.f);
       CHECK(description.ComputedSizeForRangeZoomOption(css::RangeZoomOptions::Unzoomed) == 32.f);
-      description.SetEvaluationTimeZoomEnabled(true);
+      description.EvaluationTimeZoomEnabled = true;
       CHECK(description.ComputedSizeForRangeZoomOption(css::RangeZoomOptions::Unzoomed) == 16.f);
       CHECK(description.ComputedSizeForRangeZoomOption(css::RangeZoomOptions::Default) == 32.f);
 
       CHECK(description.AdjustedSizeForFontFace(0.5f) == 16.f);
-      description.SetFontSizeAdjust(
-        {FontSizeAdjust::Metric::ExHeight, FontSizeAdjust::ValueType::Number, 0.5f});
+      description.SizeAdjust = {FontSizeAdjust::Metric::ExHeight, FontSizeAdjust::ValueType::Number, 0.5f};
       CHECK(description.AdjustedSizeForFontFace(0.5f) == 32.f);
     }
 
     SECTION("style")
     {
-      description.SetIsItalic(true);
-      CHECK(description.FontStyleSlope() == ItalicValue());
-      description.SetIsItalic(false);
-      CHECK_FALSE(description.FontStyleSlope());
-      description.SetWeight(BoldWeightValue());
-      CHECK(description.GetFontSelectionRequest().Weight == BoldWeightValue());
+      CHECK_FALSE(description.Selection.Slope);
+      description.Selection.Weight = BoldWeightValue();
+      CHECK(description.Selection.Weight == BoldWeightValue());
     }
 
     SECTION("variants")
     {
-      description.SetVariantNumeric({FontVariantNumericFigure::OldStyleNumbers,
-                                     FontVariantNumericSpacing::Normal,
-                                     FontVariantNumericFraction::StackedFractions,
-                                     FontVariantNumericOrdinal::Yes, FontVariantNumericSlashedZero::Yes});
-      CHECK(description.VariantNumericFigure() == FontVariantNumericFigure::OldStyleNumbers);
-      CHECK(description.VariantNumericFraction() == FontVariantNumericFraction::StackedFractions);
-      CHECK(description.VariantNumeric().SlashedZero == FontVariantNumericSlashedZero::Yes);
+      description.Variants.SetNumeric({FontVariantNumericFigure::OldStyleNumbers,
+                                       FontVariantNumericSpacing::Normal,
+                                       FontVariantNumericFraction::StackedFractions,
+                                       FontVariantNumericOrdinal::Yes, FontVariantNumericSlashedZero::Yes});
+      CHECK(description.Variants.NumericFigure == FontVariantNumericFigure::OldStyleNumbers);
+      CHECK(description.Variants.NumericFraction == FontVariantNumericFraction::StackedFractions);
+      CHECK(description.Variants.Numeric().SlashedZero == FontVariantNumericSlashedZero::Yes);
 
-      description.SetVariantLigatures({FontVariantLigatures::No, FontVariantLigatures::Yes,
-                                       FontVariantLigatures::Normal, FontVariantLigatures::No});
-      CHECK(description.VariantLigatures().Discretionary == FontVariantLigatures::Yes);
-      CHECK(description.VariantContextualAlternates() == FontVariantLigatures::No);
+      description.Variants.SetLigatures({FontVariantLigatures::No, FontVariantLigatures::Yes,
+                                         FontVariantLigatures::Normal, FontVariantLigatures::No});
+      CHECK(description.Variants.Ligatures().Discretionary == FontVariantLigatures::Yes);
+      CHECK(description.Variants.ContextualAlternates == FontVariantLigatures::No);
 
-      description.SetVariantEastAsian({FontVariantEastAsianVariant::Traditional,
-                                       FontVariantEastAsianWidth::Full, FontVariantEastAsianRuby::Yes});
-      CHECK(description.VariantEastAsianVariant() == FontVariantEastAsianVariant::Traditional);
-      CHECK(description.VariantEastAsian().Ruby == FontVariantEastAsianRuby::Yes);
+      description.Variants.SetEastAsian({FontVariantEastAsianVariant::Traditional,
+                                         FontVariantEastAsianWidth::Full, FontVariantEastAsianRuby::Yes});
+      CHECK(description.Variants.EastAsianVariant == FontVariantEastAsianVariant::Traditional);
+      CHECK(description.Variants.EastAsian().Ruby == FontVariantEastAsianRuby::Yes);
 
-      description.SetVariantCaps(FontVariantCaps::AllSmall);
-      description.SetVariantEmoji(FontVariantEmoji::Emoji);
-      auto settings = description.VariantSettings();
+      description.Variants.Caps = FontVariantCaps::AllSmall;
+      description.Variants.Emoji = FontVariantEmoji::Emoji;
+      auto settings = description.Variants;
       CHECK_FALSE(settings.IsAllNormal());
       CHECK(settings.Caps == FontVariantCaps::AllSmall);
       CHECK(settings.Emoji == FontVariantEmoji::Emoji);
@@ -153,37 +149,37 @@ namespace krys::web::tests
 
     SECTION("locale")
     {
-      description.SetSpecifiedLocale(u8"ja-JP");
-      CHECK(description.Script() == text::Script::KatakanaOrHiragana);
-      CHECK(description.ComputedLocale() == u8"ja-JP");
-      CHECK(description.SpecifiedLocale() == u8"ja-JP");
+      description.Locale = FontLocale {u8"ja-JP"};
+      CHECK(description.Locale.Script() == text::Script::KatakanaOrHiragana);
+      CHECK(description.Locale.Computed() == u8"ja-JP");
+      CHECK(description.Locale.Specified() == u8"ja-JP");
 
       // Han locales compute to a specialised Chinese locale.
-      description.SetSpecifiedLocale(u8"zh");
-      CHECK(description.Script() == text::Script::Han);
-      CHECK(description.ComputedLocale() == u8"zh-hans");
-      CHECK(description.SpecifiedLocale() == u8"zh");
+      description.Locale = FontLocale {u8"zh"};
+      CHECK(description.Locale.Script() == text::Script::Han);
+      CHECK(description.Locale.Computed() == u8"zh-hans");
+      CHECK(description.Locale.Specified() == u8"zh");
 
-      description.SetSpecifiedLocale(u8"zh-TW");
-      CHECK(description.Script() == text::Script::TraditionalHan);
-      CHECK(description.ComputedLocale() == u8"zh-TW");
+      description.Locale = FontLocale {u8"zh-TW"};
+      CHECK(description.Locale.Script() == text::Script::TraditionalHan);
+      CHECK(description.Locale.Computed() == u8"zh-TW");
 
       // The specialised locale is the first Chinese language the user prefers.
       i18n::OverrideUserPreferredLanguages({u8"en-GB", u8"zh-Hant-HK"});
-      description.SetSpecifiedLocale(u8"zh");
-      CHECK(description.ComputedLocale() == u8"zh-Hant-HK");
+      description.Locale = FontLocale {u8"zh"};
+      CHECK(description.Locale.Computed() == u8"zh-Hant-HK");
       i18n::OverrideUserPreferredLanguages({});
-      description.SetSpecifiedLocale(u8"zh");
-      CHECK(description.ComputedLocale() == u8"zh-hans");
+      description.Locale = FontLocale {u8"zh"};
+      CHECK(description.Locale.Computed() == u8"zh-hans");
     }
 
     SECTION("equality")
     {
       FontDescription other;
       CHECK(description == other);
-      other.SetTextRenderingMode(TextRenderingMode::OptimizeLegibility);
+      other.RenderingMode = TextRenderingMode::OptimizeLegibility;
       CHECK(description != other);
-      CHECK(other.GetTextRenderingMode() == TextRenderingMode::OptimizeLegibility);
+      CHECK(other.RenderingMode == TextRenderingMode::OptimizeLegibility);
     }
   }
 
@@ -257,12 +253,12 @@ namespace krys::web::tests
   {
     FontCascadeDescription description;
     description.SetComputedSize(20.f);
-    description.SetShouldDisableLigaturesForSpacing(true);
+    description.DisableLigaturesForSpacing = true;
     description.SetKerning(Kerning::NoShift);
     FontCascade cascade {krys::move(description)};
 
     CHECK(cascade.Size() == 20.f);
-    CHECK_FALSE(cascade.GetFontDescription().ShouldDisableLigaturesForSpacing());
+    CHECK_FALSE(cascade.GetFontDescription().DisableLigaturesForSpacing);
     CHECK_FALSE(cascade.EnableKerning());
     // `text-rendering: auto` is advanced text rendering.
     CHECK(cascade.RequiresShaping());
@@ -296,7 +292,7 @@ namespace krys::web::tests
       CHECK(copy != cascade);
 
       FontCascadeDescription bold = cascade.GetFontDescription();
-      bold.SetWeight(BoldWeightValue());
+      bold.Selection.Weight = BoldWeightValue();
       FontCascade withSpacing {krys::move(bold), copy};
       CHECK(withSpacing.LetterSpacing() == 2.f);
       CHECK(withSpacing.Weight() == BoldWeightValue());
@@ -309,12 +305,12 @@ namespace krys::web::tests
       cascade.UpdateEnableKerning();
       CHECK(cascade.EnableKerning());
       cascade.MutableFontDescription().SetKerning(Kerning::Auto);
-      cascade.MutableFontDescription().SetTextRenderingMode(TextRenderingMode::OptimizeSpeed);
+      cascade.MutableFontDescription().RenderingMode = TextRenderingMode::OptimizeSpeed;
       cascade.UpdateEnableKerning();
       cascade.UpdateRequiresShaping();
       CHECK_FALSE(cascade.EnableKerning());
       CHECK_FALSE(cascade.RequiresShaping());
-      cascade.MutableFontDescription().SetVariantCaps(FontVariantCaps::Small);
+      cascade.MutableFontDescription().Variants.Caps = FontVariantCaps::Small;
       cascade.UpdateRequiresShaping();
       CHECK(cascade.RequiresShaping());
       CHECK(cascade.IsSmallCaps());

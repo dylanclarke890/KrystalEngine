@@ -62,7 +62,7 @@ namespace krys::web::layout
         _isLastWithinLayoutBox(positionWithinLayoutBox.contains(PositionWithinLayoutBox::Last)), _type(type),
         _style({&style.GetFontCascade().MetricsOfPrimaryFont(), &style.LineHeight(), style.TextBoxTrim(),
                 style.TextBoxEdge(), style.LineFitEdge(), style.UsedZoomForLength(), style.LineBoxContain(),
-                InlineLayoutUnit(style.GetFontCascade().GetFontDescription().ComputedSize()),
+                InlineLayoutUnit(style.GetFontCascade().GetFontDescription().ComputedSize),
                 css::keywords::Baseline {}})
   {
     _style.VerticalAlignmentValue =

@@ -109,12 +109,12 @@ namespace krys::web
     }
 
     auto description = OriginalFont().GetFontDescription();
-    float emWidth = description.ComputedSize() * TextCombineMargin;
+    float emWidth = description.ComputedSize * TextCombineMargin;
 
     auto fontSelector = ShareRefPtr(Style().GetFontCascade().GetFontSelector());
 
     // The combined text is drawn horizontally.
-    description.SetOrientation(FontOrientation::Horizontal);
+    description.Orientation = FontOrientation::Horizontal;
 
     auto textLength = Text().size();
     auto widthWith = [&](const FontCascadeDescription &fontDescription, GlyphOverflow &glyphOverflow)
@@ -142,7 +142,7 @@ namespace krys::web
         FontWidthVariant::HalfWidth, FontWidthVariant::ThirdWidth, FontWidthVariant::QuarterWidth};
       for (auto widthVariant : widthVariants)
       {
-        variantDescription.SetWidthVariant(widthVariant);
+        variantDescription.WidthVariant = widthVariant;
 
         GlyphOverflow variantGlyphOverflow;
         float runWidth = widthWith(variantDescription, variantGlyphOverflow);
@@ -160,8 +160,8 @@ namespace krys::web
     if (!_isCombined)
     {
       // As Chrome, the text is compressed horizontally to one em, where upstream shrinks the font.
-      _horizontalScale = description.ComputedSize() / combinedTextWidth;
-      combinedTextWidth = description.ComputedSize();
+      _horizontalScale = description.ComputedSize / combinedTextWidth;
+      combinedTextWidth = description.ComputedSize;
       _isCombined = true;
       _combineFontStyle->SetFontDescription(FontCascadeDescription {description});
     }

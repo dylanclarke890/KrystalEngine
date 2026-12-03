@@ -361,7 +361,7 @@ namespace krys::web
     {
       if (style.VectorEffect() == VectorEffect::NonScalingStroke)
       {
-        if (style.GetFontDescription().GetTextRenderingMode() == TextRenderingMode::GeometricPrecision)
+        if (style.GetFontDescription().RenderingMode == TextRenderingMode::GeometricPrecision)
         {
           scalingFactor = 1.0f / RenderSVGInlineText::ComputeScalingFactorForRenderer(renderer);
         }

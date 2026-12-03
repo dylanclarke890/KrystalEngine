@@ -33,7 +33,7 @@ namespace krys::web
 {
   class Font;
   class FontCreationContext;
-  class FontDescription;
+  struct FontDescription;
   struct FontInstance;
   struct WebFontData;
 

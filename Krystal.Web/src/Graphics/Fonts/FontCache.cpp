@@ -301,8 +301,8 @@ namespace krys::web
   {
     syntheticBold = false;
     bool allowSyntheticBold =
-      description.HasAutoFontSynthesisWeight() && !options.contains(FontLookupOptions::DisallowBoldSynthesis);
-    if (allowSyntheticBold && IsFontWeightBold(description.Weight()))
+      description.Synthesis.AllowsWeight() && !options.contains(FontLookupOptions::DisallowBoldSynthesis);
+    if (allowSyntheticBold && IsFontWeightBold(description.Selection.Weight))
     {
       // A face lighter than semi-bold is emboldened.
       syntheticBold = capabilities.Weight.Maximum < FontSelectionValue {600};
@@ -310,9 +310,9 @@ namespace krys::web
 
     // We requested an italic font, but the face is neither oblique nor italic.
     syntheticOblique = false;
-    bool allowSyntheticOblique = description.HasAutoFontSynthesisStyle()
-                                 && !options.contains(FontLookupOptions::DisallowObliqueSynthesis);
-    if (allowSyntheticOblique && description.FontStyleSlope())
+    bool allowSyntheticOblique =
+      description.Synthesis.AllowsStyle() && !options.contains(FontLookupOptions::DisallowObliqueSynthesis);
+    if (allowSyntheticOblique && description.Selection.Slope)
     {
       syntheticOblique = capabilities.Slope.Maximum == NormalItalicValue();
     }
@@ -327,11 +327,11 @@ namespace krys::web
     GetFontPropertiesFromFace(CapabilitiesOfFace(face), description, options, syntheticBold,
                               syntheticOblique);
     return {.Face = InstanceOfFace(face, description),
-            .Size = description.ComputedSize(),
+            .Size = description.ComputedSize,
             .Synthetic = {.Bold = syntheticBold, .Oblique = syntheticOblique},
-            .Orientation = description.Orientation(),
-            .WidthVariant = description.WidthVariant(),
-            .RenderingMode = description.GetTextRenderingMode()};
+            .Orientation = description.Orientation,
+            .WidthVariant = description.WidthVariant,
+            .RenderingMode = description.RenderingMode};
   }
 
   UniquePtr<FontInstance> FontCache::CreateFontInstance(const FontDescription &description,
@@ -341,14 +341,14 @@ namespace krys::web
     // The CSS font matching algorithm (http://www.w3.org/TR/css3-fonts/#font-matching-algorithm)
     // says that we must find an exact match for font family, then pick the face that best matches the
     // width, style and weight.
-    auto *face = FontDatabase::Singleton().MatchFace(family.View(), description.GetFontSelectionRequest());
+    auto *face = FontDatabase::Singleton().MatchFace(family.View(), description.Selection);
     if (!face)
     {
       return nullptr;
     }
 
     auto instance = CreateUnique<FontInstance>(InstanceForFace(*face, description, options));
-    ApplyFontSizeAdjust(*instance, description.GetFontSizeAdjust(), description.ComputedSize());
+    ApplyFontSizeAdjust(*instance, description.SizeAdjust, description.ComputedSize);
     return instance;
   }
 
@@ -401,7 +401,7 @@ namespace krys::web
     text::FreeTypeFace *face = nullptr;
     if (!candidates.empty())
     {
-      FontSelectionAlgorithm algorithm {description.GetFontSelectionRequest(), capabilities};
+      FontSelectionAlgorithm algorithm {description.Selection, capabilities};
       face = candidates[algorithm.IndexOfBestCapabilities()];
     }
     else if (FaceHasCharacters(database.BundledFace(), characterCluster))

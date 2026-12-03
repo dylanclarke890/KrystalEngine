@@ -69,7 +69,7 @@ namespace krys::web
     KRYS_NODISCARD FontCascade Bolder(Document &document, const FontCascade &font) noexcept
     {
       auto description = font.GetFontDescription();
-      description.SetWeight(description.BolderWeight());
+      description.Selection.Weight = description.BolderWeight();
       FontCascade result(krys::move(description), font);
       result.Update(ShareRefPtr<FontSelector>(&document.GetFontSelector()));
       return result;

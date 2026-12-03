@@ -102,7 +102,7 @@ namespace krys::web::css::tests
       CHECK(caption.ComputedFontSize() == 16.f);
       CHECK(Rendered(fixture, u8"menu").ComputedFontSize() == 12.f);
       CHECK(Rendered(fixture, u8"status").ComputedFontSize() == 12.f);
-      CHECK(caption.GetFontDescription().Weight() == NormalWeightValue());
+      CHECK(caption.GetFontDescription().Selection.Weight == NormalWeightValue());
     }
 
     SECTION("The document's settings give them")
@@ -118,7 +118,7 @@ namespace krys::web::css::tests
       const auto &style = Rendered(fixture, u8"menu");
       CHECK(PrimaryFamily(style) == u8"Ahem");
       CHECK(style.ComputedFontSize() == 20.f);
-      CHECK(style.GetFontDescription().Weight() == BoldWeightValue());
+      CHECK(style.GetFontDescription().Selection.Weight == BoldWeightValue());
       CHECK(Rendered(fixture, u8"caption").ComputedFontSize() == 16.f);
     }
   }

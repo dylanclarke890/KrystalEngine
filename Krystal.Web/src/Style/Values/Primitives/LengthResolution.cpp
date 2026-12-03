@@ -632,7 +632,7 @@ namespace krys::web::style
   {
     // These properties affect results of `ComputeNonCalcLengthDouble` above.
 
-    if (styleA.GetFontDescription().ComputedSize() != styleB.GetFontDescription().ComputedSize())
+    if (styleA.GetFontDescription().ComputedSize != styleB.GetFontDescription().ComputedSize)
     {
       return false;
     }

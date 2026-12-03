@@ -141,11 +141,13 @@ namespace krys::web::style
       {
         switch (ident)
         {
-          case css::ValueId::Normal:  return NormalWeightValue();
-          case css::ValueId::Bold:    return BoldWeightValue();
-          case css::ValueId::Bolder:  return FontCascadeDescription::BolderWeight(fontDescription.Weight());
-          case css::ValueId::Lighter: return FontCascadeDescription::LighterWeight(fontDescription.Weight());
-          default:                    break;
+          case css::ValueId::Normal: return NormalWeightValue();
+          case css::ValueId::Bold:   return BoldWeightValue();
+          case css::ValueId::Bolder:
+            return FontCascadeDescription::BolderWeight(fontDescription.Selection.Weight);
+          case css::ValueId::Lighter:
+            return FontCascadeDescription::LighterWeight(fontDescription.Selection.Weight);
+          default: break;
         }
         krys_debug_assert(false);
         return NormalWeightValue();
@@ -395,14 +397,15 @@ namespace krys::web::style
     }
 
     auto resolvedFontStyle = FontStyleFromUnresolvedFontStyle(unresolvedFont.Style);
-    fontDescription.SetFontStyleSlope(resolvedFontStyle.Slope);
-    fontDescription.SetFontStyleAxis(resolvedFontStyle.Axis);
+    fontDescription.Selection.Slope = resolvedFontStyle.Slope;
+    fontDescription.StyleAxis = resolvedFontStyle.Axis;
 
-    fontDescription.SetVariantCaps(FromValueId<FontVariantCaps>(unresolvedFont.VariantCaps));
+    fontDescription.Variants.Caps = FromValueId<FontVariantCaps>(unresolvedFont.VariantCaps);
 
-    fontDescription.SetWeight(FontWeightFromUnresolvedFontWeight(unresolvedFont.Weight, fontDescription));
+    fontDescription.Selection.Weight =
+      FontWeightFromUnresolvedFontWeight(unresolvedFont.Weight, fontDescription);
 
-    fontDescription.SetWidth(FontWidthFromUnresolvedFontWidth(unresolvedFont.Width));
+    fontDescription.Selection.Width = FontWidthFromUnresolvedFontWidth(unresolvedFont.Width);
 
     auto resolvedSize =
       FontSizeFromUnresolvedFontSize(unresolvedFont.Size, parentSize, fontDescription, document);
