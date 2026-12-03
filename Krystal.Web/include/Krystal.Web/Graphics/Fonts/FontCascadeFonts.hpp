@@ -39,13 +39,13 @@
 namespace krys::web
 {
   class FontCascadeDescription;
-  class FontPlatformData;
+  class FontInstance;
   class FontSelector;
   class MixedFontGlyphPage;
 
   /// @brief The fonts a font cascade description resolves to: the font ranges of each family in turn
   /// (realized on demand), the primary font, and the glyphs of the characters looked up so far, with the
-  /// system fallback fonts they needed.
+  /// fallback fonts they needed.
   class FontCascadeFonts : public RefCounted<FontCascadeFonts>
   {
     KRYS_NON_COPY_MOVABLE(FontCascadeFonts);
@@ -93,7 +93,7 @@ namespace krys::web
 
     Array<HashMap<uint32, GlyphPageCacheEntry>, ResolvedEmojiPolicyCount> _cachedPages;
 
-    HashSet<RefPtr<Font>> _systemFallbackFontSet;
+    HashSet<RefPtr<Font>> _fallbackFontSet;
 
     WidthCache _widthCache;
 
@@ -145,14 +145,13 @@ namespace krys::web
                                                              FontSelector *fontSelector,
                                                              uint32 fallbackIndex) noexcept;
 
-    void PruneSystemFallbacks() noexcept;
+    void PruneFallbacks() noexcept;
 
   private:
-    KRYS_NODISCARD GlyphData GlyphDataForSystemFallback(char32 character,
-                                                        const FontCascadeDescription &description,
-                                                        FontSelector *fontSelector, FontVariant variant,
-                                                        ResolvedEmojiPolicy resolvedEmojiPolicy,
-                                                        bool systemFallbackShouldBeInvisible) noexcept;
+    KRYS_NODISCARD GlyphData GlyphDataForFallback(char32 character, const FontCascadeDescription &description,
+                                                  FontSelector *fontSelector, FontVariant variant,
+                                                  ResolvedEmojiPolicy resolvedEmojiPolicy,
+                                                  bool fallbackShouldBeInvisible) noexcept;
 
     KRYS_NODISCARD GlyphData GlyphDataForVariant(char32 character, const FontCascadeDescription &description,
                                                  FontSelector *fontSelector, FontVariant variant,

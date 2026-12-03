@@ -168,7 +168,7 @@ namespace krys::boo
       const auto &font = style.GetFontDescription();
       pal::AccessibilityTextStyle result;
       // The face used, rather than the family asked for (which may be a generic family).
-      result.FontName = style.GetFontCascade().PrimaryFont()->PlatformData().FamilyName();
+      result.FontName = style.GetFontCascade().PrimaryFont()->Instance().FamilyName();
       if (result.FontName.empty() && font.FamilyCount())
       {
         result.FontName = font.FirstFamily().ToString();

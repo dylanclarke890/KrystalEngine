@@ -36,7 +36,7 @@
 namespace krys::web
 {
   class Font;
-  class FontPlatformData;
+  class FontInstance;
 
   /// @brief A font's OpenType MATH table: the constants, italic corrections, size variants and glyph
   /// assemblies math layout uses, read through HarfBuzz.
@@ -47,7 +47,7 @@ namespace krys::web
     text::HbUniquePtr<hb_font_t> _mathFont;
 
   public:
-    KRYS_NODISCARD static Ref<OpenTypeMathData> Create(const FontPlatformData &font) noexcept
+    KRYS_NODISCARD static Ref<OpenTypeMathData> Create(const FontInstance &font) noexcept
     {
       return AdoptRef(*new OpenTypeMathData(font));
     }
@@ -142,6 +142,6 @@ namespace krys::web
                          List<AssemblyPart> &assemblyParts) const noexcept;
 
   private:
-    explicit OpenTypeMathData(const FontPlatformData &font) noexcept;
+    explicit OpenTypeMathData(const FontInstance &font) noexcept;
   };
 }

@@ -37,8 +37,8 @@
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Text/Glyph.hpp"
 #include "Krystal.Text/HarfBuzz.hpp"
+#include "Krystal.Web/Graphics/Fonts/FontInstance.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontPlatformData.hpp"
 #include "Krystal.Web/Graphics/Fonts/GlyphMetricsMap.hpp"
 #include "Krystal.Web/Graphics/Fonts/GlyphPage.hpp"
 #include "Krystal.Web/Graphics/Fonts/OpenTypeMathData.hpp"
@@ -141,7 +141,7 @@ namespace krys::web
     float _maxCharWidth {-1};
     float _avgCharWidth {-1};
 
-    const FontPlatformData _platformData;
+    const FontInstance _instance;
 
     mutable HashMap<uint32, RefPtr<GlyphPage>> _glyphPages;
     mutable GlyphMetricsMap<float> _glyphToWidthMap;
@@ -165,23 +165,23 @@ namespace krys::web
     float _syntheticBoldOffset {0};
 
     bool _treatAsFixedPitch {false};
-    bool _isUsedInSystemFallbackFontCache {false};
+    bool _isUsedInFallbackFontCache {false};
 
-    Font(const FontPlatformData &platformData, Origin origin, FontIsInterstitial interstitial,
-         Visibility visibility, IsOrientationFallback orientationFallback) noexcept;
+    Font(const FontInstance &instance, Origin origin, FontIsInterstitial interstitial, Visibility visibility,
+         IsOrientationFallback orientationFallback) noexcept;
 
   public:
     ~Font() noexcept;
 
     KRYS_NODISCARD static Ref<Font>
-      Create(const FontPlatformData &platformData, Origin origin = Origin::Local,
+      Create(const FontInstance &instance, Origin origin = Origin::Local,
              FontIsInterstitial interstitial = FontIsInterstitial::No,
              Visibility visibility = Visibility::Visible,
              IsOrientationFallback orientationFallback = IsOrientationFallback::No) noexcept;
 
-    KRYS_NODISCARD const FontPlatformData &PlatformData() const noexcept
+    KRYS_NODISCARD const FontInstance &Instance() const noexcept
     {
-      return _platformData;
+      return _instance;
     }
 
     /// @brief The font's OpenType MATH table, or null if it doesn't have one.
@@ -232,7 +232,7 @@ namespace krys::web
 
     KRYS_NODISCARD float SizePerUnit() const noexcept
     {
-      return PlatformData().Size() / (GetFontMetrics().UnitsPerEm() ? GetFontMetrics().UnitsPerEm() : 1);
+      return Instance().Size() / (GetFontMetrics().UnitsPerEm() ? GetFontMetrics().UnitsPerEm() : 1);
     }
 
     KRYS_NODISCARD float MaxCharWidth() const noexcept
@@ -301,9 +301,8 @@ namespace krys::web
     /// @brief The font to draw @p characterCluster (UTF-8) with when this font lacks it, or null if no font
     /// has it.
     KRYS_NODISCARD RefPtr<Font>
-      SystemFallbackFontForCharacterCluster(utf8_stringview characterCluster,
-                                            const FontDescription &description,
-                                            ResolvedEmojiPolicy resolvedEmojiPolicy) const noexcept;
+      FallbackFontForCharacterCluster(utf8_stringview characterCluster, const FontDescription &description,
+                                      ResolvedEmojiPolicy resolvedEmojiPolicy) const noexcept;
 
     KRYS_NODISCARD const GlyphPage *GetGlyphPage(uint32 pageNumber) const noexcept;
 
@@ -335,14 +334,14 @@ namespace krys::web
     /// included.
     KRYS_NODISCARD bool CanRenderCombiningCharacterSequence(utf8_stringview text) const noexcept;
 
-    void SetIsUsedInSystemFallbackFontCache() noexcept
+    void SetIsUsedInFallbackFontCache() noexcept
     {
-      _isUsedInSystemFallbackFontCache = true;
+      _isUsedInFallbackFontCache = true;
     }
 
-    KRYS_NODISCARD bool IsUsedInSystemFallbackFontCache() const noexcept
+    KRYS_NODISCARD bool IsUsedInFallbackFontCache() const noexcept
     {
-      return _isUsedInSystemFallbackFontCache;
+      return _isUsedInFallbackFontCache;
     }
 
     KRYS_NODISCARD static web::ColorGlyphType ColorGlyphType(text::Glyph glyph) noexcept;

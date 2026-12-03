@@ -281,7 +281,7 @@ namespace krys::web::tests
       CHECK(*metrics.XHeight() == Catch::Approx(10.56640625f));
       CHECK(*metrics.CapHeight() == Catch::Approx(13.759765625f));
       CHECK(cascade.ZeroWidth() == Catch::Approx(11.123046875f));
-      CHECK(cascade.PrimaryFont()->PlatformData().FamilyName() == u8"Liberation Sans");
+      CHECK(cascade.PrimaryFont()->Instance().FamilyName() == u8"Liberation Sans");
     }
 
     SECTION("spacing and equality")

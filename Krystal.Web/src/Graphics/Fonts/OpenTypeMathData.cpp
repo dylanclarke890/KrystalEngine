@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Graphics/Fonts/OpenTypeMathData.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontPlatformData.hpp"
+#include "Krystal.Web/Graphics/Fonts/FontInstance.hpp"
 #include <array>
 #include <hb-ot.h>
 #include <hb.h>
@@ -40,7 +40,7 @@ namespace krys::web
   static_assert(static_cast<int>(OpenTypeMathData::MathConstant::RadicalDegreeBottomRaisePercent)
                 == HB_OT_MATH_CONSTANT_RADICAL_DEGREE_BOTTOM_RAISE_PERCENT);
 
-  OpenTypeMathData::OpenTypeMathData(const FontPlatformData &font) noexcept
+  OpenTypeMathData::OpenTypeMathData(const FontInstance &font) noexcept
       : _mathFont(font.CreateOpenTypeMathHarfBuzzFont())
   {
   }

@@ -59,7 +59,7 @@ namespace krys::web::tests
       it.Advance(run.Length(), buffer);
       it.Finalize(buffer);
       REQUIRE(fallbackFonts.size() == 1);
-      CHECK((*fallbackFonts.begin())->PlatformData().Face() == &FontDatabase::Singleton().BundledFace());
+      CHECK((*fallbackFonts.begin())->Instance().Face() == &FontDatabase::Singleton().BundledFace());
       CHECK(&buffer.FontAt(1) == fallbackFonts.begin()->get());
     }
 

@@ -272,7 +272,7 @@ namespace krys::web
     char32 baseCharacterForBaseFont = baseCharacter;
     if (shouldForceEmojiFont)
     {
-      // System fallback doesn't support character sequences, so here we override
+      // Fallback doesn't support character sequences, so here we override
       // the base character with the cat emoji to try to force an emoji font.
       baseCharacterForBaseFont = EmojiCat;
     }
@@ -292,8 +292,8 @@ namespace krys::web
 
       switch (emojiPolicy)
       {
-        case ResolvedEmojiPolicy::RequireEmoji: return font->PlatformData().IsColorBitmapFont();
-        case ResolvedEmojiPolicy::RequireText:  return !font->PlatformData().IsColorBitmapFont();
+        case ResolvedEmojiPolicy::RequireEmoji: return font->Instance().IsColorBitmapFont();
+        case ResolvedEmojiPolicy::RequireText:  return !font->Instance().IsColorBitmapFont();
         case ResolvedEmojiPolicy::NoPreference: break;
       }
       return true;
@@ -359,18 +359,18 @@ namespace krys::web
       return false;
     }();
 
-    // Try a system fallback for the whole cluster if needed.
+    // Try a fallback for the whole cluster if needed.
     if (clusterContainsOtherNonDefaultIgnorableCodePoints)
     {
       auto preferColoredFont = emojiPolicy == ResolvedEmojiPolicy::RequireEmoji
                                  ? FontCache::PreferColoredFont::Yes
                                  : FontCache::PreferColoredFont::No;
-      if (auto systemFallback = FontCache::Singleton().SystemFallbackForCharacterCluster(
-            _fontDescription, preferColoredFont, text))
+      if (auto fallbackFont =
+            FontCache::Singleton().FallbackForCharacterCluster(_fontDescription, preferColoredFont, text))
       {
-        if (systemFallback->CanRenderCombiningCharacterSequence(text))
+        if (fallbackFont->CanRenderCombiningCharacterSequence(text))
         {
-          return systemFallback;
+          return fallbackFont;
         }
       }
     }
@@ -2032,7 +2032,7 @@ namespace krys::web
 
     KRYS_NODISCARD inline float OffsetToMiddleOfGlyph(const Font &fontData, text::Glyph glyph) noexcept
     {
-      if (fontData.PlatformData().Orientation() == FontOrientation::Horizontal)
+      if (fontData.Instance().Orientation() == FontOrientation::Horizontal)
       {
         RectF bounds = fontData.BoundsForGlyph(glyph);
         return bounds.X() + bounds.Width() / 2;

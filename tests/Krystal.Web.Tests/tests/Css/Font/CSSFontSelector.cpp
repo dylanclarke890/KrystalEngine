@@ -26,7 +26,7 @@ namespace krys::web::css::tests
 
     KRYS_NODISCARD utf8_string PrimaryFamily(const RenderStyle &style)
     {
-      return style.GetFontCascade().PrimaryFont()->PlatformData().FamilyName();
+      return style.GetFontCascade().PrimaryFont()->Instance().FamilyName();
     }
   }
 
@@ -146,7 +146,7 @@ namespace krys::web::css::tests
       auto ranges = selector.FontRangesForFamily(description, u8"Ahem");
       REQUIRE_FALSE(ranges.IsNull());
       CHECK_FALSE(ranges.IsGenericFontFamily());
-      CHECK(ranges.FontForFirstRange().PlatformData().FamilyName() == u8"Ahem");
+      CHECK(ranges.FontForFirstRange().Instance().FamilyName() == u8"Ahem");
       CHECK(selector.FontRangesForFamily(description, u8"No Such Family").IsNull());
     }
 
@@ -173,7 +173,7 @@ namespace krys::web::css::tests
       description.SetComputedSize(16);
       auto font = selector.FallbackFontAt(description, 0);
       REQUIRE(font);
-      CHECK(font->PlatformData().FamilyName() == u8"Ahem");
+      CHECK(font->Instance().FamilyName() == u8"Ahem");
     }
   }
 }

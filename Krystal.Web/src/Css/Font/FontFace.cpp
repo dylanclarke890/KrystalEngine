@@ -667,7 +667,7 @@ namespace krys::web::css
         case CSSFontFaceSource::Status::Loading:
         {
           Font::Visibility visibility = GetVisibility(GetStatus(), GetFontLoadTiming());
-          return Font::Create(FontCache::Singleton().LastResortFallbackFont(fontDescription)->PlatformData(),
+          return Font::Create(FontCache::Singleton().LastResortFallbackFont(fontDescription)->Instance(),
                               Font::Origin::Local, FontIsInterstitial::Yes, visibility);
         }
         case CSSFontFaceSource::Status::Success:

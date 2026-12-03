@@ -4,8 +4,8 @@
 #include "Krystal.Core/Types/SharedBuffer.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCustomPlatformData.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
+#include "Krystal.Web/Graphics/Fonts/WebFontData.hpp"
 #include "Krystal.Web/Graphics/Fonts/WOFFFileFormat.hpp"
 #include <algorithm>
 #include <filesystem>
@@ -30,10 +30,9 @@ namespace krys::web::tests
       RefPtr<SharedBuffer> buffer = SharedBuffer::Create(krys::move(bytes));
       (void)ConvertWOFFToSfntIfNecessary(buffer);
       REQUIRE(buffer);
-      auto data = FontCustomPlatformData::Create(*buffer, {});
+      auto data = WebFontData::Create(*buffer, {});
       REQUIRE(data);
-      return FontCache::Singleton().FontForPlatformData(
-        FontPlatformData {Ref {data->Face}, 10, false, false});
+      return FontCache::Singleton().FontForInstance(FontInstance {Ref {data->Face}, 10, false, false});
     }
 
     KRYS_NODISCARD Ref<Font> LoadMathFont(const char *name) noexcept
@@ -50,8 +49,7 @@ namespace krys::web::tests
     CHECK(ahem->MathData() == nullptr);
 
     auto &liberation = FontDatabase::Singleton().BundledFace();
-    auto text =
-      FontCache::Singleton().FontForPlatformData(FontPlatformData {ShareRef(liberation), 16, false, false});
+    auto text = FontCache::Singleton().FontForInstance(FontInstance {ShareRef(liberation), 16, false, false});
     CHECK(text->MathData() == nullptr);
   }
 
@@ -164,8 +162,7 @@ namespace krys::web::tests
     auto &face = FontDatabase::Singleton().BundledMathFace();
     CHECK(face.FamilyName() == u8"STIX Two Math");
 
-    auto font =
-      FontCache::Singleton().FontForPlatformData(FontPlatformData {ShareRef(face), 20, false, false});
+    auto font = FontCache::Singleton().FontForInstance(FontInstance {ShareRef(face), 20, false, false});
     const auto *math = font->MathData();
     REQUIRE(math);
     CHECK(math->GetMathConstant(*font, MathConstant::AxisHeight) > 0);

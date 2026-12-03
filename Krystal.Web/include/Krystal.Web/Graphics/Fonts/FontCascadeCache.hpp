@@ -123,7 +123,7 @@ namespace krys::web
 
     void PruneUnreferencedEntries() noexcept;
 
-    void PruneSystemFallbackFonts() noexcept;
+    void PruneFallbackFonts() noexcept;
 
     KRYS_NODISCARD Ref<FontCascadeFonts> RetrieveOrAddCachedFonts(const FontCascadeDescription &description,
                                                                   FontSelector *fontSelector) noexcept;

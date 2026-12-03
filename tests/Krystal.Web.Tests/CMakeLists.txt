@@ -500,7 +500,6 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Fonts/Font.cpp
   tests/Graphics/Fonts/FontCache.cpp
   tests/Graphics/Fonts/FontCascade.cpp
-  tests/Graphics/Fonts/FontCustomPlatformData.cpp
   tests/Graphics/Fonts/FontDatabase.cpp
   tests/Graphics/Fonts/FontDescription.cpp
   tests/Graphics/Fonts/FontFeatureValues.cpp
@@ -510,6 +509,7 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Fonts/FontTaggedSettings.cpp
   tests/Graphics/Fonts/OpenTypeMathData.cpp
   tests/Graphics/Fonts/WOFFFileFormat.cpp
+  tests/Graphics/Fonts/WebFontData.cpp
   tests/Graphics/Geometry/BoxExtents.cpp
   tests/Graphics/Geometry/LayoutPoint.cpp
   tests/Graphics/Geometry/LayoutRect.cpp

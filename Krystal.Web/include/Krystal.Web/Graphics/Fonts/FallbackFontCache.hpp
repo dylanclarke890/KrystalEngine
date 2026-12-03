@@ -57,9 +57,9 @@ namespace krys::web
   };
 
   /// @brief The fallback font for each character cluster a font lacks, per font.
-  class SystemFallbackFontCache
+  class FallbackFontCache
   {
-    KRYS_NON_COPY_MOVABLE(SystemFallbackFontCache);
+    KRYS_NON_COPY_MOVABLE(FallbackFontCache);
 
   private:
     // Fonts are not ref'd to avoid cycles.
@@ -69,16 +69,16 @@ namespace krys::web
     HashMap<const Font *, CharacterFallbackMap> _characterFallbackMaps;
 
   public:
-    SystemFallbackFontCache() noexcept = default;
+    FallbackFontCache() noexcept = default;
 
-    KRYS_NODISCARD static SystemFallbackFontCache &Singleton() noexcept;
+    KRYS_NODISCARD static FallbackFontCache &Singleton() noexcept;
 
     /// @brief The font to draw @p characterCluster (UTF-8) with when @p font lacks it, or null if no font has
     /// it.
     KRYS_NODISCARD RefPtr<Font>
-      SystemFallbackFontForCharacterCluster(const Font *font, utf8_stringview characterCluster,
-                                            const FontDescription &description,
-                                            web::ResolvedEmojiPolicy resolvedEmojiPolicy) noexcept;
+      FallbackFontForCharacterCluster(const Font *font, utf8_stringview characterCluster,
+                                      const FontDescription &description,
+                                      web::ResolvedEmojiPolicy resolvedEmojiPolicy) noexcept;
 
     void Remove(Font *font) noexcept;
   };

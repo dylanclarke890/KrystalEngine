@@ -28,8 +28,8 @@
 #include "Krystal.Core/Types/SharedBuffer.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCreationContext.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCustomPlatformData.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontPlatformData.hpp"
+#include "Krystal.Web/Graphics/Fonts/FontInstance.hpp"
+#include "Krystal.Web/Graphics/Fonts/WebFontData.hpp"
 #include "Krystal.Web/Graphics/Fonts/WOFFFileFormat.hpp"
 #include "Krystal.Web/Loader/Cache/CachedFontClient.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceClientWalker.hpp"
@@ -98,27 +98,27 @@ namespace krys::web
 
   bool CachedFont::EnsureCustomFontData(SharedBuffer *data) noexcept
   {
-    if (!_fontCustomPlatformData && !ErrorOccurred() && !IsLoading() && data)
+    if (!_webFontData && !ErrorOccurred() && !IsLoading() && data)
     {
       bool wrapping = false;
-      _fontCustomPlatformData = CreateCustomFontData(*data, CalculateItemInCollection(), wrapping);
-      _hasCreatedFontDataWrappingResource = _fontCustomPlatformData && wrapping;
-      if (!_fontCustomPlatformData)
+      _webFontData = CreateCustomFontData(*data, CalculateItemInCollection(), wrapping);
+      _hasCreatedFontDataWrappingResource = _webFontData && wrapping;
+      if (!_webFontData)
       {
         SetStatus(DecodeError);
       }
     }
 
-    return _fontCustomPlatformData.get();
+    return _webFontData.get();
   }
 
-  RefPtr<FontCustomPlatformData> CachedFont::CreateCustomFontData(SharedBuffer &bytes,
-                                                                  const CSSOMString &itemInCollection,
-                                                                  bool &wrapping) noexcept
+  RefPtr<WebFontData> CachedFont::CreateCustomFontData(SharedBuffer &bytes,
+                                                       const CSSOMString &itemInCollection,
+                                                       bool &wrapping) noexcept
   {
     RefPtr<SharedBuffer> buffer = ShareRefPtr(&bytes);
     wrapping = !ConvertWOFFToSfntIfNecessary(buffer);
-    return buffer ? FontCustomPlatformData::Create(*buffer, itemInCollection) : nullptr;
+    return buffer ? WebFontData::Create(*buffer, itemInCollection) : nullptr;
   }
 
   RefPtr<Font> CachedFont::CreateFont(const FontDescription &fontDescription, bool syntheticBold,
@@ -126,30 +126,29 @@ namespace krys::web
                                       const FontCreationContext &fontCreationContext) noexcept
   {
     return Font::Create(
-      PlatformDataFromCustomData(fontDescription, syntheticBold, syntheticItalic, fontCreationContext),
+      InstanceFromWebFontData(fontDescription, syntheticBold, syntheticItalic, fontCreationContext),
       Font::Origin::Remote);
   }
 
-  FontPlatformData
-    CachedFont::PlatformDataFromCustomData(const FontDescription &fontDescription, bool bold, bool italic,
-                                           const FontCreationContext &fontCreationContext) noexcept
+  FontInstance CachedFont::InstanceFromWebFontData(const FontDescription &fontDescription, bool bold,
+                                                   bool italic,
+                                                   const FontCreationContext &fontCreationContext) noexcept
   {
-    krys_debug_assert(_fontCustomPlatformData);
-    return PlatformDataFromCustomData(*_fontCustomPlatformData, fontDescription, bold, italic,
-                                      fontCreationContext);
+    krys_debug_assert(_webFontData);
+    return InstanceFromWebFontData(*_webFontData, fontDescription, bold, italic, fontCreationContext);
   }
 
-  FontPlatformData
-    CachedFont::PlatformDataFromCustomData(FontCustomPlatformData &fontCustomPlatformData,
-                                           const FontDescription &fontDescription, bool bold, bool italic,
-                                           const FontCreationContext &fontCreationContext) noexcept
+  FontInstance CachedFont::InstanceFromWebFontData(WebFontData &webFontData,
+                                                   const FontDescription &fontDescription, bool bold,
+                                                   bool italic,
+                                                   const FontCreationContext &fontCreationContext) noexcept
   {
-    return fontCustomPlatformData.GetFontPlatformData(fontDescription, bold, italic, fontCreationContext);
+    return webFontData.CreateInstance(fontDescription, bold, italic, fontCreationContext);
   }
 
   void CachedFont::AllClientsRemoved() noexcept
   {
-    _fontCustomPlatformData = nullptr;
+    _webFontData = nullptr;
   }
 
   void CachedFont::CheckNotify() noexcept

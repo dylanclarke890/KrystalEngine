@@ -48,7 +48,7 @@ namespace krys::web
   /// @brief A face at a size: what a font is made from. Whether bold and oblique are synthesized, the
   /// orientation, the width variant (for `text-combine-upright`), the text rendering mode, and the features,
   /// feature values and palette of the rules that name it come with it.
-  class FontPlatformData
+  class FontInstance
   {
   private:
     RefPtr<text::FreeTypeFace> _face;
@@ -63,21 +63,21 @@ namespace krys::web
     text::FacePalette _palette;
 
   public:
-    FontPlatformData() noexcept;
+    FontInstance() noexcept;
 
-    FontPlatformData(Ref<text::FreeTypeFace> face, float size, bool syntheticBold, bool syntheticOblique,
-                     FontOrientation orientation = FontOrientation::Horizontal,
-                     FontWidthVariant widthVariant = FontWidthVariant::RegularWidth,
-                     TextRenderingMode textRenderingMode = TextRenderingMode::Auto) noexcept;
+    FontInstance(Ref<text::FreeTypeFace> face, float size, bool syntheticBold, bool syntheticOblique,
+                 FontOrientation orientation = FontOrientation::Horizontal,
+                 FontWidthVariant widthVariant = FontWidthVariant::RegularWidth,
+                 TextRenderingMode textRenderingMode = TextRenderingMode::Auto) noexcept;
 
-    FontPlatformData(const FontPlatformData &) noexcept;
+    FontInstance(const FontInstance &) noexcept;
 
-    FontPlatformData &operator=(const FontPlatformData &) noexcept;
+    FontInstance &operator=(const FontInstance &) noexcept;
 
-    ~FontPlatformData() noexcept;
+    ~FontInstance() noexcept;
 
-    KRYS_NODISCARD static FontPlatformData CloneWithOrientation(const FontPlatformData &source,
-                                                                FontOrientation orientation) noexcept;
+    KRYS_NODISCARD static FontInstance CloneWithOrientation(const FontInstance &source,
+                                                            FontOrientation orientation) noexcept;
 
     /// @brief Resizes the font so that the metric @p fontSizeAdjust names is its aspect value times
     /// @p computedSize. Nothing changes without a value, or if the font lacks the metric.
@@ -159,7 +159,7 @@ namespace krys::web
 
     KRYS_NODISCARD size_t Hash() const noexcept;
 
-    KRYS_NODISCARD bool operator==(const FontPlatformData &other) const noexcept;
+    KRYS_NODISCARD bool operator==(const FontInstance &other) const noexcept;
 
     /// @brief A HarfBuzz font in the face's units for reading its MATH table, or null if it doesn't have one.
     KRYS_NODISCARD text::HbUniquePtr<hb_font_t> CreateOpenTypeMathHarfBuzzFont() const noexcept;

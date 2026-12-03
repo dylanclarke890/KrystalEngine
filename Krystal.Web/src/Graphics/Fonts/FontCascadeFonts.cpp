@@ -407,7 +407,7 @@ namespace krys::web
     GlyphDataForNonCJKCharacterWithGlyphOrientation(char32 character, NonCJKGlyphOrientation orientation,
                                                     const GlyphData &data) noexcept
   {
-    bool syntheticOblique = data.Font->PlatformData().SyntheticOblique();
+    bool syntheticOblique = data.Font->Instance().SyntheticOblique();
     if (orientation == NonCJKGlyphOrientation::Upright || ShouldIgnoreRotation(character))
     {
       GlyphData uprightData = data.Font->UprightOrientationFont().GlyphDataForCharacter(character);
@@ -478,11 +478,11 @@ namespace krys::web
     return nullptr;
   }
 
-  GlyphData FontCascadeFonts::GlyphDataForSystemFallback(char32 character,
-                                                         const FontCascadeDescription &description,
-                                                         FontSelector *fontSelector, FontVariant variant,
-                                                         ResolvedEmojiPolicy resolvedEmojiPolicy,
-                                                         bool systemFallbackShouldBeInvisible) noexcept
+  GlyphData FontCascadeFonts::GlyphDataForFallback(char32 character,
+                                                   const FontCascadeDescription &description,
+                                                   FontSelector *fontSelector, FontVariant variant,
+                                                   ResolvedEmojiPolicy resolvedEmojiPolicy,
+                                                   bool fallbackShouldBeInvisible) noexcept
   {
     RefPtr<const Font> font = FindBestFallbackFont(*this, description, fontSelector, character);
 
@@ -493,21 +493,21 @@ namespace krys::web
 
     char8 cluster[text::MaxUTF8SequenceLength];
     auto length = text::EncodeUTF8(character, cluster);
-    auto systemFallbackFont = font->SystemFallbackFontForCharacterCluster(
+    auto fallbackFont = font->FallbackFontForCharacterCluster(
       utf8_stringview {cluster, static_cast<size_t>(length)}, description, resolvedEmojiPolicy);
-    if (!systemFallbackFont)
+    if (!fallbackFont)
     {
       return GlyphData();
     }
 
-    if (systemFallbackShouldBeInvisible)
+    if (fallbackShouldBeInvisible)
     {
-      systemFallbackFont = ShareRefPtr(const_cast<Font *>(&systemFallbackFont->InvisibleFont()));
+      fallbackFont = ShareRefPtr(const_cast<Font *>(&fallbackFont->InvisibleFont()));
     }
 
     // FIXME: Vertical glyphs (the face's vhea and vmtx tables), once there's vertical text layout; until then
     // ideographs in vertical text use the broken ideograph font.
-    if (systemFallbackFont->PlatformData().Orientation() == FontOrientation::Vertical
+    if (fallbackFont->Instance().Orientation() == FontOrientation::Vertical
         && FontCascade::IsCJKIdeographOrSymbol(character))
     {
       variant = BrokenIdeographVariant;
@@ -516,16 +516,15 @@ namespace krys::web
     GlyphData fallbackGlyphData;
     if (variant == NormalVariant)
     {
-      fallbackGlyphData = systemFallbackFont->GlyphDataForCharacter(character);
+      fallbackGlyphData = fallbackFont->GlyphDataForCharacter(character);
     }
     else
     {
-      fallbackGlyphData =
-        systemFallbackFont->VariantFont(description, variant)->GlyphDataForCharacter(character);
+      fallbackGlyphData = fallbackFont->VariantFont(description, variant)->GlyphDataForCharacter(character);
     }
 
     if (fallbackGlyphData.Font
-        && fallbackGlyphData.Font->PlatformData().Orientation() == FontOrientation::Vertical
+        && fallbackGlyphData.Font->Instance().Orientation() == FontOrientation::Vertical
         && !fallbackGlyphData.Font->IsTextOrientationFallback())
     {
       if (variant == NormalVariant && !FontCascade::IsCJKIdeographOrSymbol(character))
@@ -535,10 +534,10 @@ namespace krys::web
       }
     }
 
-    // Keep the system fallback fonts we use alive.
+    // Keep the fallback fonts we use alive.
     if (fallbackGlyphData.IsValid())
     {
-      _systemFallbackFontSet.insert(krys::move(systemFallbackFont));
+      _fallbackFontSet.insert(krys::move(fallbackFont));
     }
 
     return fallbackGlyphData;
@@ -618,7 +617,7 @@ namespace krys::web
 
       if (variant == NormalVariant)
       {
-        if (data.Font->PlatformData().Orientation() == FontOrientation::Vertical
+        if (data.Font->Instance().Orientation() == FontOrientation::Vertical
             && !data.Font->IsTextOrientationFallback())
         {
           if (!FontCascade::IsCJKIdeographOrSymbol(character))
@@ -662,8 +661,8 @@ namespace krys::web
       return {0, &PrimaryFont(description, fontSelector)}; // 0 is the font's reserved .notdef glyph
     }
 
-    return GlyphDataForSystemFallback(character, description, fontSelector, variant, resolvedEmojiPolicy,
-                                      fallbackVisibility == FallbackVisibility::Invisible);
+    return GlyphDataForFallback(character, description, fontSelector, variant, resolvedEmojiPolicy,
+                                fallbackVisibility == FallbackVisibility::Invisible);
   }
 
   KRYS_NODISCARD static RefPtr<GlyphPage> GlyphPageFromFontRanges(uint32 pageNumber,
@@ -706,7 +705,7 @@ namespace krys::web
       }
       break;
     }
-    if (!font || font->PlatformData().Orientation() == FontOrientation::Vertical)
+    if (!font || font->Instance().Orientation() == FontOrientation::Vertical)
     {
       return nullptr;
     }
@@ -757,9 +756,9 @@ namespace krys::web
     return glyphData;
   }
 
-  void FontCascadeFonts::PruneSystemFallbacks() noexcept
+  void FontCascadeFonts::PruneFallbacks() noexcept
   {
-    if (_systemFallbackFontSet.empty())
+    if (_fallbackFontSet.empty())
     {
       return;
     }
@@ -768,6 +767,6 @@ namespace krys::web
     {
       std::erase_if(cachedPages, [](auto &keyAndValue) { return keyAndValue.second.IsMixedFont(); });
     }
-    _systemFallbackFontSet.clear();
+    _fallbackFontSet.clear();
   }
 }

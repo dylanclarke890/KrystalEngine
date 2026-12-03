@@ -72,30 +72,30 @@ namespace krys::web
 
   class FontCreationContext;
   class FontDescription;
-  class FontPlatformData;
+  class FontInstance;
 
   /// @brief A web font loaded for the font backend: a FreeType face made from the font file's bytes.
   // FIXME: The faces of a font collection (itemInCollection), and font-face features and variations, which
   // the font backend doesn't apply yet.
-  struct FontCustomPlatformData : public RefCounted<FontCustomPlatformData>
+  struct WebFontData : public RefCounted<WebFontData>
   {
-    KRYS_NON_COPY_MOVABLE(FontCustomPlatformData);
+    KRYS_NON_COPY_MOVABLE(WebFontData);
 
     Ref<text::FreeTypeFace> Face;
 
-    explicit FontCustomPlatformData(Ref<text::FreeTypeFace> &&face) noexcept : Face(krys::move(face))
+    explicit WebFontData(Ref<text::FreeTypeFace> &&face) noexcept : Face(krys::move(face))
     {
     }
 
     /// @brief The font in @p buffer (a TrueType or OpenType font; WOFF fonts are converted before), or null
     /// if it isn't one.
-    KRYS_NODISCARD static RefPtr<FontCustomPlatformData> Create(SharedBuffer &buffer,
-                                                                const CSSOMString &itemInCollection) noexcept;
+    KRYS_NODISCARD static RefPtr<WebFontData> Create(SharedBuffer &buffer,
+                                                     const CSSOMString &itemInCollection) noexcept;
 
     /// @brief The platform font for @p description, made bold or italic synthetically if asked.
-    KRYS_NODISCARD web::FontPlatformData
-      GetFontPlatformData(const FontDescription &description, bool bold, bool italic,
-                          const FontCreationContext &fontCreationContext) const noexcept;
+    KRYS_NODISCARD web::FontInstance
+      CreateInstance(const FontDescription &description, bool bold, bool italic,
+                     const FontCreationContext &fontCreationContext) const noexcept;
 
     /// @brief Whether fonts in @p format (a `format()` keyword or string, e.g. `woff2`) can be loaded.
     KRYS_NODISCARD static bool SupportsFormat(CSSOMStringView format) noexcept;

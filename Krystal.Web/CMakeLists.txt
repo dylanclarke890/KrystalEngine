@@ -1448,6 +1448,7 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp
   include/Krystal.Web/Graphics/Filters/FilterStyle.hpp
   include/Krystal.Web/Graphics/Filters/ResolvedFilter.hpp
+  include/Krystal.Web/Graphics/Fonts/FallbackFontCache.hpp
   include/Krystal.Web/Graphics/Fonts/Font.hpp
   include/Krystal.Web/Graphics/Fonts/FontBaseline.hpp
   include/Krystal.Web/Graphics/Fonts/FontCache.hpp
@@ -1456,15 +1457,14 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Fonts/FontCascadeDescription.hpp
   include/Krystal.Web/Graphics/Fonts/FontCascadeFonts.hpp
   include/Krystal.Web/Graphics/Fonts/FontCreationContext.hpp
-  include/Krystal.Web/Graphics/Fonts/FontCustomPlatformData.hpp
   include/Krystal.Web/Graphics/Fonts/FontDatabase.hpp
   include/Krystal.Web/Graphics/Fonts/FontDescription.hpp
   include/Krystal.Web/Graphics/Fonts/FontFeatureValues.hpp
   include/Krystal.Web/Graphics/Fonts/FontGenericFamilies.hpp
+  include/Krystal.Web/Graphics/Fonts/FontInstance.hpp
   include/Krystal.Web/Graphics/Fonts/FontMetrics.hpp
   include/Krystal.Web/Graphics/Fonts/FontPalette.hpp
   include/Krystal.Web/Graphics/Fonts/FontPaletteValues.hpp
-  include/Krystal.Web/Graphics/Fonts/FontPlatformData.hpp
   include/Krystal.Web/Graphics/Fonts/FontRanges.hpp
   include/Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp
   include/Krystal.Web/Graphics/Fonts/FontSelector.hpp
@@ -1474,9 +1474,9 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Fonts/GlyphMetricsMap.hpp
   include/Krystal.Web/Graphics/Fonts/GlyphPage.hpp
   include/Krystal.Web/Graphics/Fonts/OpenTypeMathData.hpp
-  include/Krystal.Web/Graphics/Fonts/SystemFallbackFontCache.hpp
   include/Krystal.Web/Graphics/Fonts/SystemFonts.hpp
   include/Krystal.Web/Graphics/Fonts/WOFFFileFormat.hpp
+  include/Krystal.Web/Graphics/Fonts/WebFontData.hpp
   include/Krystal.Web/Graphics/Geometry/BoxExtents.hpp
   include/Krystal.Web/Graphics/Geometry/BoxSides.hpp
   include/Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp
@@ -1595,24 +1595,24 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Filters/FilterFunctions.cpp
   src/Graphics/Filters/FilterOutsets.cpp
   src/Graphics/Filters/ResolvedFilter.cpp
+  src/Graphics/Fonts/FallbackFontCache.cpp
   src/Graphics/Fonts/Font.cpp
   src/Graphics/Fonts/FontCache.cpp
   src/Graphics/Fonts/FontCascade.cpp
   src/Graphics/Fonts/FontCascadeCache.cpp
   src/Graphics/Fonts/FontCascadeDescription.cpp
   src/Graphics/Fonts/FontCascadeFonts.cpp
-  src/Graphics/Fonts/FontCustomPlatformData.cpp
   src/Graphics/Fonts/FontDatabase.cpp
   src/Graphics/Fonts/FontDescription.cpp
   src/Graphics/Fonts/FontFeatureValues.cpp
   src/Graphics/Fonts/FontGenericFamilies.cpp
   src/Graphics/Fonts/FontHarfBuzz.cpp
-  src/Graphics/Fonts/FontPlatformData.cpp
+  src/Graphics/Fonts/FontInstance.cpp
   src/Graphics/Fonts/FontRanges.cpp
   src/Graphics/Fonts/FontSelectionAlgorithm.cpp
   src/Graphics/Fonts/OpenTypeMathData.cpp
-  src/Graphics/Fonts/SystemFallbackFontCache.cpp
   src/Graphics/Fonts/WOFFFileFormat.cpp
+  src/Graphics/Fonts/WebFontData.cpp
   src/Graphics/Geometry/LayoutPoint.cpp
   src/Graphics/Geometry/LayoutRange.cpp
   src/Graphics/Geometry/LayoutRect.cpp

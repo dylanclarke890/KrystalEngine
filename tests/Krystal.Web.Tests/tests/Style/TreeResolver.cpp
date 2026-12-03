@@ -159,12 +159,12 @@ namespace krys::web::style::tests
     auto aspect = a.GetFontDescription().GetFontSizeAdjust().Value;
     REQUIRE(aspect);
     CHECK(*aspect == Catch::Approx(1082.f / 2048.f));
-    CHECK(a.GetFontCascade().PrimaryFont()->PlatformData().Size() == Catch::Approx(20.f));
+    CHECK(a.GetFontCascade().PrimaryFont()->Instance().Size() == Catch::Approx(20.f));
 
     // The span inherits the number, so Ahem (x-height 0.8em) is scaled to match.
     auto &b = Rendered(fixture.ById(u8"b"));
     CHECK(b.GetFontDescription().GetFontSizeAdjust().Value == aspect);
-    CHECK(b.GetFontCascade().PrimaryFont()->PlatformData().Size() == Catch::Approx(20.f * *aspect / 0.8f));
+    CHECK(b.GetFontCascade().PrimaryFont()->Instance().Size() == Catch::Approx(20.f * *aspect / 0.8f));
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "TreeResolver: the document element and body",

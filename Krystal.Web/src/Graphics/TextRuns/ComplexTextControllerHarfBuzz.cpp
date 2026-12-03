@@ -140,7 +140,7 @@ namespace krys::web
 
     /// @brief The OpenType features to shape @p font with, for @p fontDescription.
     KRYS_NODISCARD SmallList<hb_feature_t, 4> ComputeFeatures(const FontDescription &fontDescription,
-                                                              const FontPlatformData &font) noexcept
+                                                              const FontInstance &font) noexcept
     {
       FeaturesMap featuresToBeApplied;
       auto set = [&](const char (&tag)[5], int value)
@@ -312,7 +312,7 @@ namespace krys::web
       _coreTextIndices[i] = glyphInfos[i].cluster;
 
       auto glyph = static_cast<text::Glyph>(glyphInfos[i].codepoint);
-      if (_font->IsZeroWidthSpaceGlyph(glyph) || !_font->PlatformData().Size())
+      if (_font->IsZeroWidthSpaceGlyph(glyph) || !_font->Instance().Size())
       {
         _glyphs[i] = glyph;
         _baseAdvances[i] = {};
@@ -356,7 +356,7 @@ namespace krys::web
       return;
     }
 
-    auto features = ComputeFeatures(_fontCascade.GetFontDescription(), font->PlatformData());
+    auto features = ComputeFeatures(_fontCascade.GetFontDescription(), font->Instance());
     // Kerning is not handled as font features, so only in case it's explicitly disabled
     // we need to include kern feature.
     if (!_fontCascade.EnableKerning())

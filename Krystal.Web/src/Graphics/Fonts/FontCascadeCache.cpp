@@ -103,11 +103,11 @@ namespace krys::web
     std::erase_if(_entries, [](auto &entry) { return entry.second->HasOneRef(); });
   }
 
-  void FontCascadeCache::PruneSystemFallbackFonts() noexcept
+  void FontCascadeCache::PruneFallbackFonts() noexcept
   {
     for (auto &[key, fonts] : _entries)
     {
-      fonts->PruneSystemFallbacks();
+      fonts->PruneFallbacks();
     }
   }
 

@@ -117,7 +117,7 @@ namespace krys::web
       return _modifiers;
     }
 
-    KRYS_NODISCARD const SelectionData *PlatformData() const noexcept
+    KRYS_NODISCARD const SelectionData *Instance() const noexcept
     {
       return _platformDragData;
     }

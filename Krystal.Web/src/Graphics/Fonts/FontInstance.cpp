@@ -18,7 +18,7 @@
  *
  */
 
-#include "Krystal.Web/Graphics/Fonts/FontPlatformData.hpp"
+#include "Krystal.Web/Graphics/Fonts/FontInstance.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
@@ -32,33 +32,32 @@
 
 namespace krys::web
 {
-  FontPlatformData::FontPlatformData() noexcept = default;
+  FontInstance::FontInstance() noexcept = default;
 
-  FontPlatformData::FontPlatformData(Ref<text::FreeTypeFace> face, float size, bool syntheticBold,
-                                     bool syntheticOblique, FontOrientation orientation,
-                                     FontWidthVariant widthVariant,
-                                     TextRenderingMode textRenderingMode) noexcept
+  FontInstance::FontInstance(Ref<text::FreeTypeFace> face, float size, bool syntheticBold,
+                             bool syntheticOblique, FontOrientation orientation,
+                             FontWidthVariant widthVariant, TextRenderingMode textRenderingMode) noexcept
       : _face(krys::move(face)), _size(size), _orientation(orientation), _widthVariant(widthVariant),
         _textRenderingMode(textRenderingMode), _synthetic {.Bold = syntheticBold, .Oblique = syntheticOblique}
   {
   }
 
-  FontPlatformData::FontPlatformData(const FontPlatformData &) noexcept = default;
+  FontInstance::FontInstance(const FontInstance &) noexcept = default;
 
-  FontPlatformData &FontPlatformData::operator=(const FontPlatformData &) noexcept = default;
+  FontInstance &FontInstance::operator=(const FontInstance &) noexcept = default;
 
-  FontPlatformData::~FontPlatformData() noexcept = default;
+  FontInstance::~FontInstance() noexcept = default;
 
-  FontPlatformData FontPlatformData::CloneWithOrientation(const FontPlatformData &source,
-                                                          FontOrientation orientation) noexcept
+  FontInstance FontInstance::CloneWithOrientation(const FontInstance &source,
+                                                  FontOrientation orientation) noexcept
   {
-    FontPlatformData copy(source);
+    FontInstance copy(source);
     copy._orientation = orientation;
     return copy;
   }
 
-  void FontPlatformData::UpdateSizeWithFontSizeAdjust(const FontSizeAdjust &fontSizeAdjust,
-                                                      float computedSize) noexcept
+  void FontInstance::UpdateSizeWithFontSizeAdjust(const FontSizeAdjust &fontSizeAdjust,
+                                                  float computedSize) noexcept
   {
     if (!fontSizeAdjust.Value || !_size)
     {
@@ -67,7 +66,7 @@ namespace krys::web
 
     // The metric scales with the size, so the size that gives it the wanted value follows from its value at
     // this size.
-    auto font = FontCache::Singleton().FontForPlatformData(*this);
+    auto font = FontCache::Singleton().FontForInstance(*this);
     auto aspectValue = fontSizeAdjust.Resolve(_size, font->GetFontMetrics());
     // FIXME: The behavior for missing metrics has yet to be defined.
     // https://github.com/w3c/csswg-drafts/issues/6384
@@ -83,18 +82,18 @@ namespace krys::web
     }
   }
 
-  void FontPlatformData::UpdateSize(float size) noexcept
+  void FontInstance::UpdateSize(float size) noexcept
   {
     // Glyphs are measured in font units and scaled, so a face has no size of its own.
     _size = size;
   }
 
-  bool FontPlatformData::IsFixedPitch() const noexcept
+  bool FontInstance::IsFixedPitch() const noexcept
   {
     return _face && _face->IsFixedPitch();
   }
 
-  utf8_string FontPlatformData::FamilyName() const noexcept
+  utf8_string FontInstance::FamilyName() const noexcept
   {
     return _face ? _face->FamilyName() : utf8_string {};
   }
@@ -116,8 +115,8 @@ namespace krys::web
     }
   }
 
-  void FontPlatformData::ApplyCreationContext(const FontDescription &description,
-                                              const FontCreationContext &context) noexcept
+  void FontInstance::ApplyCreationContext(const FontDescription &description,
+                                          const FontCreationContext &context) noexcept
   {
     _fontFaceFeatures = context.FontFaceFeatures() ? *context.FontFaceFeatures() : FontFeatureSettings();
     _fontFeatureValues = context.GetFontFeatureValues();
@@ -179,7 +178,7 @@ namespace krys::web
     }
   }
 
-  size_t FontPlatformData::Hash() const noexcept
+  size_t FontInstance::Hash() const noexcept
   {
     return CombineFastHashes(static_cast<const void *>(_face.get()), _size, static_cast<uint8>(_orientation),
                              static_cast<uint8>(_widthVariant), static_cast<uint8>(_textRenderingMode),
@@ -187,7 +186,7 @@ namespace krys::web
                              _fontFaceFeatures.size(), static_cast<const void *>(_fontFeatureValues.get()));
   }
 
-  bool FontPlatformData::operator==(const FontPlatformData &other) const noexcept
+  bool FontInstance::operator==(const FontInstance &other) const noexcept
   {
     return _face == other._face && _size == other._size && _synthetic == other._synthetic
            && _isColorBitmapFont == other._isColorBitmapFont && _orientation == other._orientation
@@ -196,7 +195,7 @@ namespace krys::web
            && _fontFeatureValues == other._fontFeatureValues;
   }
 
-  text::HbUniquePtr<hb_font_t> FontPlatformData::CreateOpenTypeMathHarfBuzzFont() const noexcept
+  text::HbUniquePtr<hb_font_t> FontInstance::CreateOpenTypeMathHarfBuzzFont() const noexcept
   {
     if (!_face)
     {
@@ -214,7 +213,7 @@ namespace krys::web
     return font;
   }
 
-  Maybe<List<byte>> FontPlatformData::OpenTypeTable(uint32 table) const noexcept
+  Maybe<List<byte>> FontInstance::OpenTypeTable(uint32 table) const noexcept
   {
     if (!_face)
     {
@@ -223,7 +222,7 @@ namespace krys::web
     return _face->OpenTypeTable(table);
   }
 
-  utf8_string FontPlatformData::Description() const noexcept
+  utf8_string FontInstance::Description() const noexcept
   {
     StringBuilder description;
     description.Append(FamilyName(), u8' ', _size, u8"px");

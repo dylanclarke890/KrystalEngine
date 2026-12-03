@@ -27,7 +27,7 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/Fonts/SystemFallbackFontCache.hpp"
+#include "Krystal.Web/Graphics/Fonts/FallbackFontCache.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
@@ -43,9 +43,9 @@ namespace krys::web
     return CombineFastHashes(key.Locale.View(), key.String, static_cast<uint8>(key.ResolvedEmojiPolicy));
   }
 
-  SystemFallbackFontCache &SystemFallbackFontCache::Singleton() noexcept
+  FallbackFontCache &FallbackFontCache::Singleton() noexcept
   {
-    return FontCache::Singleton().GetSystemFallbackFontCache();
+    return FontCache::Singleton().GetFallbackFontCache();
   }
 
   static void AppendCodePoint(utf8_string &string, char32 codePoint) noexcept
@@ -54,9 +54,10 @@ namespace krys::web
     string.append(buffer, text::EncodeUTF8(codePoint, buffer));
   }
 
-  RefPtr<Font> SystemFallbackFontCache::SystemFallbackFontForCharacterCluster(
-    const Font *font, utf8_stringview characterCluster, const FontDescription &description,
-    web::ResolvedEmojiPolicy resolvedEmojiPolicy) noexcept
+  RefPtr<Font>
+    FallbackFontCache::FallbackFontForCharacterCluster(const Font *font, utf8_stringview characterCluster,
+                                                       const FontDescription &description,
+                                                       web::ResolvedEmojiPolicy resolvedEmojiPolicy) noexcept
   {
     auto &characterMap = _characterFallbackMaps[font];
 
@@ -83,21 +84,21 @@ namespace krys::web
         break;
     }
 
-    RefPtr<Font> fallbackFont = FontCache::Singleton().SystemFallbackForCharacterCluster(
+    RefPtr<Font> fallbackFont = FontCache::Singleton().FallbackForCharacterCluster(
       description, FontCache::PreferColoredFont::No, normalized);
     if (fallbackFont)
     {
-      fallbackFont->SetIsUsedInSystemFallbackFontCache();
+      fallbackFont->SetIsUsedInFallbackFontCache();
     }
     characterMap.emplace(krys::move(key), fallbackFont.get());
     return fallbackFont;
   }
 
-  void SystemFallbackFontCache::Remove(Font *font) noexcept
+  void FallbackFontCache::Remove(Font *font) noexcept
   {
     _characterFallbackMaps.erase(font);
 
-    if (!font->IsUsedInSystemFallbackFontCache())
+    if (!font->IsUsedInFallbackFontCache())
     {
       return;
     }

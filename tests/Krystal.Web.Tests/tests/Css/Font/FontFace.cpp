@@ -65,7 +65,7 @@ namespace krys::web::css::tests
 
     KRYS_NODISCARD utf8_string PrimaryFamily(PageInFrameFixture &fixture, DOMStringView id) noexcept
     {
-      return PrimaryFont(fixture, id)->PlatformData().FamilyName();
+      return PrimaryFont(fixture, id)->Instance().FamilyName();
     }
 
     /// @brief The laid out width of @p id: Ahem's glyphs are 1em wide, Liberation Sans' `X` 1366/2048em.
@@ -414,8 +414,8 @@ namespace krys::web::css::tests
          << " / " << reinterpret_cast<const char *>(utf8_string(testCase.Style).c_str()));
     CHECK(Width(fixture, u8"t") == testCase.Width);
     auto font = PrimaryFont(fixture, u8"t");
-    CHECK(font->PlatformData().SyntheticBold() == testCase.SyntheticBold);
-    CHECK_FALSE(font->PlatformData().SyntheticOblique());
+    CHECK(font->Instance().SyntheticBold() == testCase.SyntheticBold);
+    CHECK_FALSE(font->Instance().SyntheticOblique());
   }
 
   TEST_CASE("CSSFontFace: features from @font-face, @font-feature-values and the properties",
@@ -533,10 +533,10 @@ namespace krys::web::css::tests
     {
       INFO(reinterpret_cast<const char *>(utf8_string(cases[index].Style).c_str()));
       auto id = u8"c" + utf8_string(reinterpret_cast<const char8 *>(std::to_string(index).c_str()));
-      const auto &platformData = PrimaryFont(fixture, id)->PlatformData();
-      CHECK(platformData.FamilyName() == u8"Palette Test");
-      CHECK(platformData.FaceOptions().Palette.Index == cases[index].Palette);
-      CHECK(platformData.FaceOptions().Palette.Overrides == cases[index].Overrides);
+      const auto &instance = PrimaryFont(fixture, id)->Instance();
+      CHECK(instance.FamilyName() == u8"Palette Test");
+      CHECK(instance.FaceOptions().Palette.Index == cases[index].Palette);
+      CHECK(instance.FaceOptions().Palette.Overrides == cases[index].Overrides);
     }
   }
 
@@ -560,8 +560,8 @@ namespace krys::web::css::tests
 
     CHECK(Width(fixture, u8"plain") == 10);
     CHECK(Width(fixture, u8"wide") == 30);
-    CHECK(PrimaryFont(fixture, u8"light")->PlatformData().FaceOptions().Palette.Index == 1u);
-    const auto &dark = PrimaryFont(fixture, u8"dark")->PlatformData();
+    CHECK(PrimaryFont(fixture, u8"light")->Instance().FaceOptions().Palette.Index == 1u);
+    const auto &dark = PrimaryFont(fixture, u8"dark")->Instance();
     CHECK(dark.FaceOptions().Palette.Index == 2u);
     CHECK(dark.FaceOptions().Palette.Overrides
           == List<text::PaletteColour> {{.Index = 1, .R = 255, .G = 0, .B = 0, .A = 255}});
@@ -576,11 +576,11 @@ namespace krys::web::css::tests
       u8"<span id=palette style=\"font-family: LocalPalette; font-palette: --dark\">a</span></body>");
     (void)local.Document->UpdateLayout();
     CHECK(Width(local, u8"feature") == 20);
-    CHECK(PrimaryFont(local, u8"palette")->PlatformData().FaceOptions().Palette.Index == 2u);
+    CHECK(PrimaryFont(local, u8"palette")->Instance().FaceOptions().Palette.Index == 2u);
 
     // The font itself is shared: another document's text gets no palette.
     PageInFrameFixture other(u8"<body><span id=a style=\"font: 10px 'Palette Test'\">a</span></body>");
-    CHECK(PrimaryFont(other, u8"a")->PlatformData().FaceOptions().Palette.Index == 0u);
+    CHECK(PrimaryFont(other, u8"a")->Instance().FaceOptions().Palette.Index == 0u);
   }
 
   TEST_CASE("CSSFontFace: a variable font's instances", "[CSS][CSSFontFace]")
@@ -601,7 +601,7 @@ namespace krys::web::css::tests
 
     auto faceOf = [&](DOMStringView id)
     {
-      return PrimaryFont(fixture, id)->PlatformData().Face();
+      return PrimaryFont(fixture, id)->Instance().Face();
     };
 
     SECTION("optical sizing is the font size in pixels")
@@ -645,11 +645,11 @@ namespace krys::web::css::tests
 
     CHECK(Width(fixture, u8"a") == 100);
     CHECK(Width(fixture, u8"b") == 130);
-    CHECK_FALSE(PrimaryFont(fixture, u8"b")->PlatformData().SyntheticBold());
+    CHECK_FALSE(PrimaryFont(fixture, u8"b")->Instance().SyntheticBold());
     CHECK(Width(fixture, u8"c") == 130);
-    CHECK_FALSE(PrimaryFont(fixture, u8"c")->PlatformData().SyntheticOblique());
+    CHECK_FALSE(PrimaryFont(fixture, u8"c")->Instance().SyntheticOblique());
     CHECK(Width(fixture, u8"d") == 110);
-    CHECK_FALSE(PrimaryFont(fixture, u8"d")->PlatformData().SyntheticOblique());
+    CHECK_FALSE(PrimaryFont(fixture, u8"d")->Instance().SyntheticOblique());
     CHECK(Width(fixture, u8"e") == 200);
   }
 }

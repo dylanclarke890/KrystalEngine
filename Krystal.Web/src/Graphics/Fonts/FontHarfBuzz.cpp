@@ -76,7 +76,7 @@ namespace krys::web
       // the variation unless emoji is requested and font doesn't support colors
       // or text is requested and it's a color font.
       // FIXME: it would be better to check if the font has a color/text glyph for the given codepoint.
-      bool isColorBitmapFont = context.PlatformData().IsColorBitmapFont();
+      bool isColorBitmapFont = context.Instance().IsColorBitmapFont();
       if (*variation == text::EmojiVariationSelector && !isColorBitmapFont)
       {
         return null;
@@ -170,7 +170,7 @@ namespace krys::web
       return _harfBuzzFont.get();
     }
 
-    auto *face = PlatformData().Face();
+    auto *face = Instance().Face();
     if (!face)
     {
       return nullptr;
@@ -189,7 +189,7 @@ namespace krys::web
     _harfBuzzFont.reset(hb_font_create_sub_font(parent.get()));
     hb_font_set_funcs(_harfBuzzFont.get(), HarfBuzzFontFunctions(), const_cast<Font *>(this), nullptr);
 
-    float size = PlatformData().Size();
+    float size = Instance().Size();
     auto scale = FloatToHarfBuzzPosition(size);
     hb_font_set_scale(_harfBuzzFont.get(), scale, scale);
     hb_font_set_ptem(_harfBuzzFont.get(), size);

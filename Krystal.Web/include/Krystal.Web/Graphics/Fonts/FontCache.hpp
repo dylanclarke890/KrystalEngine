@@ -42,11 +42,11 @@
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Core/Time/Timer.hpp"
+#include "Krystal.Web/Graphics/Fonts/FallbackFontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascadeCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCreationContext.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontPlatformData.hpp"
-#include "Krystal.Web/Graphics/Fonts/SystemFallbackFontCache.hpp"
+#include "Krystal.Web/Graphics/Fonts/FontInstance.hpp"
 
 namespace krys::web
 {
@@ -66,10 +66,10 @@ namespace krys::web
     return FontLookupOptions::DisallowObliqueSynthesis;
   }
 
-  /// @brief Hashes `FontPlatformData`, for the font cache's maps.
-  struct FontPlatformDataHash
+  /// @brief Hashes `FontInstance`, for the font cache's maps.
+  struct FontInstanceHash
   {
-    KRYS_NODISCARD size_t operator()(const FontPlatformData &data) const noexcept
+    KRYS_NODISCARD size_t operator()(const FontInstance &data) const noexcept
     {
       return data.Hash();
     }
@@ -89,24 +89,23 @@ namespace krys::web
     };
 
   private:
-    struct FontPlatformDataCacheKey
+    struct FontInstanceCacheKey
     {
       FontDescriptionKey DescriptionKey;
       FontFamilyName Family;
 
-      KRYS_NODISCARD bool operator==(const FontPlatformDataCacheKey &) const noexcept = default;
+      KRYS_NODISCARD bool operator==(const FontInstanceCacheKey &) const noexcept = default;
     };
 
-    struct FontPlatformDataCacheKeyHash
+    struct FontInstanceCacheKeyHash
     {
-      KRYS_NODISCARD size_t operator()(const FontPlatformDataCacheKey &key) const noexcept;
+      KRYS_NODISCARD size_t operator()(const FontInstanceCacheKey &key) const noexcept;
     };
 
-    HashMap<FontPlatformDataCacheKey, UniquePtr<FontPlatformData>, FontPlatformDataCacheKeyHash>
-      _platformData;
-    HashMap<FontPlatformData, Ref<Font>, FontPlatformDataHash> _data;
+    HashMap<FontInstanceCacheKey, UniquePtr<FontInstance>, FontInstanceCacheKeyHash> _instances;
+    HashMap<FontInstance, Ref<Font>, FontInstanceHash> _data;
     FontCascadeCache _fontCascadeCache;
-    SystemFallbackFontCache _systemFallbackFontCache;
+    FallbackFontCache _fallbackFontCache;
     List<WeakPtr<FontSelector>> _clients;
     HashSet<utf8_string> _familiesUsingBackslashAsYenSign;
     uint16 _generation {0};
@@ -128,13 +127,13 @@ namespace krys::web
     /// @brief The font used when no family has a font: the bundled Liberation Sans.
     KRYS_NODISCARD Ref<Font> LastResortFallbackFont(const FontDescription &description) noexcept;
 
-    KRYS_NODISCARD Ref<Font> FontForPlatformData(const FontPlatformData &platformData) noexcept;
+    KRYS_NODISCARD Ref<Font> FontForInstance(const FontInstance &instance) noexcept;
 
     /// @brief A registered font that has every character of @p characterCluster (UTF-8), the best match for
     /// @p description, or null if none has.
-    KRYS_NODISCARD RefPtr<Font> SystemFallbackForCharacterCluster(const FontDescription &description,
-                                                                  PreferColoredFont preferColoredFont,
-                                                                  utf8_stringview characterCluster) noexcept;
+    KRYS_NODISCARD RefPtr<Font> FallbackForCharacterCluster(const FontDescription &description,
+                                                            PreferColoredFont preferColoredFont,
+                                                            utf8_stringview characterCluster) noexcept;
 
     /// @brief The capabilities of each registered face of @p familyName; empty if there's no such family.
     KRYS_NODISCARD static List<FontSelectionCapabilities>
@@ -167,9 +166,9 @@ namespace krys::web
       return _fontCascadeCache;
     }
 
-    KRYS_NODISCARD web::SystemFallbackFontCache &GetSystemFallbackFontCache() noexcept
+    KRYS_NODISCARD web::FallbackFontCache &GetFallbackFontCache() noexcept
     {
-      return _systemFallbackFontCache;
+      return _fallbackFontCache;
     }
 
     KRYS_NODISCARD bool UseBackslashAsYenSignForFamily(const StringAtom &family) noexcept;
@@ -184,13 +183,13 @@ namespace krys::web
     }
 
   private:
-    KRYS_NODISCARD FontPlatformData *CachedFontPlatformData(const FontDescription &description,
-                                                            const StringAtom &family,
-                                                            EnumSet<FontLookupOptions> options) noexcept;
+    KRYS_NODISCARD FontInstance *CachedFontInstance(const FontDescription &description,
+                                                    const StringAtom &family,
+                                                    EnumSet<FontLookupOptions> options) noexcept;
 
-    KRYS_NODISCARD static UniquePtr<FontPlatformData>
-      CreateFontPlatformData(const FontDescription &description, const StringAtom &family,
-                             EnumSet<FontLookupOptions> options) noexcept;
+    KRYS_NODISCARD static UniquePtr<FontInstance>
+      CreateFontInstance(const FontDescription &description, const StringAtom &family,
+                         EnumSet<FontLookupOptions> options) noexcept;
 
     KRYS_NODISCARD static utf8_stringview AlternateFamilyName(utf8_stringview familyName) noexcept;
   };

@@ -33,9 +33,9 @@ namespace krys::web
 {
   class Font;
   class FontCreationContext;
-  struct FontCustomPlatformData;
+  struct WebFontData;
   class FontDescription;
-  class FontPlatformData;
+  class FontInstance;
 
   /// @brief A cached web font: the font file a load brought, and the font made from it.
   /// @note The file isn't loaded when the font is requested, but when something first needs it
@@ -46,7 +46,7 @@ namespace krys::web
   private:
     bool _loadInitiated {false};
     bool _hasCreatedFontDataWrappingResource {false};
-    RefPtr<FontCustomPlatformData> _fontCustomPlatformData;
+    RefPtr<WebFontData> _webFontData;
 
   public:
     explicit CachedFont(CachedResourceRequest &&request, Type type = Type::FontResource) noexcept;
@@ -66,22 +66,21 @@ namespace krys::web
 
     /// @brief The font in @p bytes (a TrueType, OpenType, WOFF or WOFF 2 file), or null if it isn't one.
     /// @param wrapping Set to whether the font may use @p bytes rather than a copy of them.
-    KRYS_NODISCARD static RefPtr<FontCustomPlatformData>
+    KRYS_NODISCARD static RefPtr<WebFontData>
       CreateCustomFontData(SharedBuffer &bytes, const CSSOMString &itemInCollection, bool &wrapping) noexcept;
 
-    KRYS_NODISCARD static FontPlatformData
-      PlatformDataFromCustomData(FontCustomPlatformData &fontCustomPlatformData,
-                                 const FontDescription &fontDescription, bool bold, bool italic,
-                                 const FontCreationContext &fontCreationContext) noexcept;
+    KRYS_NODISCARD static FontInstance
+      InstanceFromWebFontData(WebFontData &webFontData, const FontDescription &fontDescription, bool bold,
+                              bool italic, const FontCreationContext &fontCreationContext) noexcept;
 
     KRYS_NODISCARD virtual RefPtr<Font> CreateFont(const FontDescription &fontDescription, bool syntheticBold,
                                                    bool syntheticItalic,
                                                    const FontCreationContext &fontCreationContext) noexcept;
 
   protected:
-    KRYS_NODISCARD FontPlatformData
-      PlatformDataFromCustomData(const FontDescription &fontDescription, bool bold, bool italic,
-                                 const FontCreationContext &fontCreationContext) noexcept;
+    KRYS_NODISCARD FontInstance
+      InstanceFromWebFontData(const FontDescription &fontDescription, bool bold, bool italic,
+                              const FontCreationContext &fontCreationContext) noexcept;
 
     bool EnsureCustomFontData(SharedBuffer *data) noexcept;
 

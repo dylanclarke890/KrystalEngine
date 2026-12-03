@@ -48,19 +48,18 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/Fonts/FontCustomPlatformData.hpp"
+#include "Krystal.Web/Graphics/Fonts/WebFontData.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCreationContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontPlatformData.hpp"
+#include "Krystal.Web/Graphics/Fonts/FontInstance.hpp"
 
 namespace krys::web
 {
-  RefPtr<FontCustomPlatformData> FontCustomPlatformData::Create(SharedBuffer &buffer,
-                                                                const CSSOMString &itemInCollection) noexcept
+  RefPtr<WebFontData> WebFontData::Create(SharedBuffer &buffer, const CSSOMString &itemInCollection) noexcept
   {
     // FIXME: The named face of a font collection, once collections are matched by name.
     (void)itemInCollection;
@@ -73,12 +72,11 @@ namespace krys::web
     {
       return nullptr;
     }
-    return AdoptRef(*new FontCustomPlatformData(krys::move(face)));
+    return AdoptRef(*new WebFontData(krys::move(face)));
   }
 
-  FontPlatformData
-    FontCustomPlatformData::GetFontPlatformData(const FontDescription &description, bool bold, bool italic,
-                                                const FontCreationContext &fontCreationContext) const noexcept
+  FontInstance WebFontData::CreateInstance(const FontDescription &description, bool bold, bool italic,
+                                           const FontCreationContext &fontCreationContext) const noexcept
   {
     auto size = description.AdjustedSizeForFontFace(fontCreationContext.SizeAdjust());
     const auto &descriptors = fontCreationContext.FontFaceCapabilities();
@@ -97,15 +95,15 @@ namespace krys::web
       italic = false;
     }
 
-    FontPlatformData platformData(InstanceOfFace(*Face, description, descriptors), size, bold, italic,
-                                  description.Orientation(), description.WidthVariant(),
-                                  description.GetTextRenderingMode());
-    platformData.UpdateSizeWithFontSizeAdjust(description.GetFontSizeAdjust(), description.ComputedSize());
-    platformData.ApplyCreationContext(description, fontCreationContext);
-    return platformData;
+    FontInstance instance(InstanceOfFace(*Face, description, descriptors), size, bold, italic,
+                          description.Orientation(), description.WidthVariant(),
+                          description.GetTextRenderingMode());
+    instance.UpdateSizeWithFontSizeAdjust(description.GetFontSizeAdjust(), description.ComputedSize());
+    instance.ApplyCreationContext(description, fontCreationContext);
+    return instance;
   }
 
-  bool FontCustomPlatformData::SupportsFormat(CSSOMStringView format) noexcept
+  bool WebFontData::SupportsFormat(CSSOMStringView format) noexcept
   {
     for (auto supported : {u8"truetype", u8"opentype", u8"woff2", u8"woff2-variations", u8"woff-variations",
                            u8"truetype-variations", u8"opentype-variations", u8"woff"})
@@ -119,7 +117,7 @@ namespace krys::web
     return false;
   }
 
-  bool FontCustomPlatformData::SupportsTechnology(css::FontTechnology technology) noexcept
+  bool WebFontData::SupportsTechnology(css::FontTechnology technology) noexcept
   {
     using enum css::FontTechnology;
 

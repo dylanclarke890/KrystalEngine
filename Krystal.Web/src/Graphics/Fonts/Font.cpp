@@ -33,9 +33,9 @@
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
+#include "Krystal.Web/Graphics/Fonts/FallbackFontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
-#include "Krystal.Web/Graphics/Fonts/SystemFallbackFontCache.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -43,15 +43,15 @@ namespace krys::web
   constexpr float SmallCapsFontSizeMultiplier = 0.7f;
   constexpr float EmphasisMarkFontSizeMultiplier = 0.5f;
 
-  Ref<Font> Font::Create(const FontPlatformData &platformData, Origin origin, FontIsInterstitial interstitial,
+  Ref<Font> Font::Create(const FontInstance &instance, Origin origin, FontIsInterstitial interstitial,
                          Visibility visibility, IsOrientationFallback orientationFallback) noexcept
   {
-    return AdoptRef(*new Font(platformData, origin, interstitial, visibility, orientationFallback));
+    return AdoptRef(*new Font(instance, origin, interstitial, visibility, orientationFallback));
   }
 
-  Font::Font(const FontPlatformData &platformData, Origin origin, FontIsInterstitial interstitial,
+  Font::Font(const FontInstance &instance, Origin origin, FontIsInterstitial interstitial,
              Visibility visibility, IsOrientationFallback orientationFallback) noexcept
-      : _platformData(platformData), _attributes({origin, interstitial, visibility, orientationFallback})
+      : _instance(instance), _attributes({origin, interstitial, visibility, orientationFallback})
   {
     InitMetrics();
     InitGlyphs();
@@ -61,7 +61,7 @@ namespace krys::web
 
   Font::~Font() noexcept
   {
-    SystemFallbackFontCache::Singleton().Remove(this);
+    FallbackFontCache::Singleton().Remove(this);
   }
 
   void Font::InitCharWidths() noexcept
@@ -138,7 +138,7 @@ namespace krys::web
     }
     else
     {
-      _fontMetrics.SetIdeogramWidth(PlatformData().Size());
+      _fontMetrics.SetIdeogramWidth(Instance().Size());
     }
 
     // spaceWidth() handles adding in the synthetic bold.
@@ -259,10 +259,9 @@ namespace krys::web
     DerivedFonts &derivedFontData = EnsureDerivedFontData();
     if (!derivedFontData.VerticalRightOrientationFont)
     {
-      auto verticalRightPlatformData =
-        FontPlatformData::CloneWithOrientation(_platformData, FontOrientation::Horizontal);
+      auto verticalRightInstance = FontInstance::CloneWithOrientation(_instance, FontOrientation::Horizontal);
       derivedFontData.VerticalRightOrientationFont =
-        Create(verticalRightPlatformData, GetOrigin(), FontIsInterstitial::No, Visibility::Visible,
+        Create(verticalRightInstance, GetOrigin(), FontIsInterstitial::No, Visibility::Visible,
                IsOrientationFallback::Yes);
     }
     krys_debug_assert(derivedFontData.VerticalRightOrientationFont.get() != this);
@@ -274,7 +273,7 @@ namespace krys::web
     DerivedFonts &derivedFontData = EnsureDerivedFontData();
     if (!derivedFontData.UprightOrientationFont)
     {
-      derivedFontData.UprightOrientationFont = Create(_platformData, GetOrigin(), FontIsInterstitial::No,
+      derivedFontData.UprightOrientationFont = Create(_instance, GetOrigin(), FontIsInterstitial::No,
                                                       Visibility::Visible, IsOrientationFallback::Yes);
     }
     krys_debug_assert(derivedFontData.UprightOrientationFont.get() != this);
@@ -287,7 +286,7 @@ namespace krys::web
     if (!derivedFontData.InvisibleFont)
     {
       derivedFontData.InvisibleFont =
-        Create(_platformData, GetOrigin(), FontIsInterstitial::Yes, Visibility::Invisible);
+        Create(_instance, GetOrigin(), FontIsInterstitial::Yes, Visibility::Invisible);
     }
     krys_debug_assert(derivedFontData.InvisibleFont.get() != this);
     return *derivedFontData.InvisibleFont;
@@ -342,7 +341,7 @@ namespace krys::web
     DerivedFonts &derivedFontData = EnsureDerivedFontData();
     if (!derivedFontData.BrokenIdeographFont)
     {
-      auto font = Create(_platformData, GetOrigin(), FontIsInterstitial::No);
+      auto font = Create(_instance, GetOrigin(), FontIsInterstitial::No);
       derivedFontData.BrokenIdeographFont = krys::move(font);
     }
     krys_debug_assert(derivedFontData.BrokenIdeographFont.get() != this);
@@ -358,7 +357,7 @@ namespace krys::web
     if (!_mathDataChecked)
     {
       _mathDataChecked = true;
-      auto mathData = OpenTypeMathData::Create(_platformData);
+      auto mathData = OpenTypeMathData::Create(_instance);
       if (mathData->HasMathData())
       {
         _mathData = krys::move(mathData);
@@ -374,16 +373,15 @@ namespace krys::web
       return u8"[custom font]";
     }
 
-    return PlatformData().Description();
+    return Instance().Description();
   }
 
-  RefPtr<Font>
-    Font::SystemFallbackFontForCharacterCluster(utf8_stringview characterCluster,
-                                                const FontDescription &description,
-                                                ResolvedEmojiPolicy resolvedEmojiPolicy) const noexcept
+  RefPtr<Font> Font::FallbackFontForCharacterCluster(utf8_stringview characterCluster,
+                                                     const FontDescription &description,
+                                                     ResolvedEmojiPolicy resolvedEmojiPolicy) const noexcept
   {
-    return SystemFallbackFontCache::Singleton().SystemFallbackFontForCharacterCluster(
-      this, characterCluster, description, resolvedEmojiPolicy);
+    return FallbackFontCache::Singleton().FallbackFontForCharacterCluster(this, characterCluster, description,
+                                                                          resolvedEmojiPolicy);
   }
 
   bool Font::SupportsCodePoint(char32 character) const noexcept
@@ -503,10 +501,10 @@ namespace krys::web
   // MARK: - FreeType
 
   /// @brief Converts lengths in font units to pixels at the font's size.
-  KRYS_NODISCARD static float Scale(const FontPlatformData &platformData) noexcept
+  KRYS_NODISCARD static float Scale(const FontInstance &instance) noexcept
   {
-    auto *face = platformData.Face();
-    return face && face->UnitsPerEm() ? platformData.Size() / static_cast<float>(face->UnitsPerEm()) : 0;
+    auto *face = instance.Face();
+    return face && face->UnitsPerEm() ? instance.Size() / static_cast<float>(face->UnitsPerEm()) : 0;
   }
 
   KRYS_NODISCARD static text::GlyphOrientation ToGlyphOrientation(FontOrientation orientation) noexcept
@@ -517,14 +515,14 @@ namespace krys::web
 
   void Font::InitMetrics() noexcept
   {
-    if (!_platformData.Size() || !_platformData.Face())
+    if (!_instance.Size() || !_instance.Face())
     {
       return;
     }
 
-    auto &freeTypeFace = *_platformData.Face();
+    auto &freeTypeFace = *_instance.Face();
     const auto faceMetrics = freeTypeFace.Metrics();
-    float scale = Scale(_platformData);
+    float scale = Scale(_instance);
 
     // Unhinted metrics, so that the sum of ascent and descent isn't larger than the line height.
     float ascent = faceMetrics.Ascent * scale;
@@ -547,20 +545,20 @@ namespace krys::web
     // The scale factor of the font matrix is the font's size (a synthetic oblique skew doesn't change it).
     underlinePosition = -((faceMetrics.UnderlinePosition + faceMetrics.UnderlineThickness / 2.f)
                           / static_cast<float>(*unitsPerEm))
-                        * _platformData.Size();
+                        * _instance.Size();
     underlineThickness =
-      (faceMetrics.UnderlineThickness / static_cast<float>(*unitsPerEm)) * _platformData.Size();
+      (faceMetrics.UnderlineThickness / static_cast<float>(*unitsPerEm)) * _instance.Size();
 
     // We approximate capHeight and xHeight from the glyphs' extents unless the OS/2 table has them.
     auto heightOfCharacter = [&](char32 character) -> float
     {
       auto bounds = freeTypeFace.GlyphBounds(freeTypeFace.GlyphIndex(character),
-                                             ToGlyphOrientation(_platformData.Orientation()));
+                                             ToGlyphOrientation(_instance.Orientation()));
       if (!bounds)
       {
         return 0;
       }
-      return (_platformData.Orientation() == FontOrientation::Horizontal ? bounds->Height() : bounds->Width())
+      return (_instance.Orientation() == FontOrientation::Horizontal ? bounds->Height() : bounds->Width())
              * scale;
     };
     if (!capHeight.has_value() || !capHeight.value())
@@ -601,11 +599,11 @@ namespace krys::web
   RefPtr<Font> Font::CreateScaledFont(const FontDescription &fontDescription,
                                       float scaleFactor) const noexcept
   {
-    auto *face = _platformData.Face();
+    auto *face = _instance.Face();
     krys_debug_assert(face);
-    return Font::Create(FontPlatformData(ShareRef(*face), scaleFactor * _platformData.Size(),
-                                         _platformData.SyntheticBold(), _platformData.SyntheticOblique(),
-                                         fontDescription.Orientation()),
+    return Font::Create(FontInstance(ShareRef(*face), scaleFactor * _instance.Size(),
+                                     _instance.SyntheticBold(), _instance.SyntheticOblique(),
+                                     fontDescription.Orientation()),
                         GetOrigin(), FontIsInterstitial::No);
   }
 
@@ -617,7 +615,7 @@ namespace krys::web
 
   void Font::DeterminePitch() noexcept
   {
-    _treatAsFixedPitch = _platformData.IsFixedPitch();
+    _treatAsFixedPitch = _instance.IsFixedPitch();
   }
 
   bool Font::VariantCapsSupportedForSynthesis(FontVariantCaps fontVariantCaps) noexcept
@@ -636,7 +634,7 @@ namespace krys::web
 
   bool Font::FaceSupportsCodePoint(char32 character, Maybe<char32> variation) const noexcept
   {
-    auto *face = _platformData.Face();
+    auto *face = _instance.Face();
     if (!face)
     {
       return false;
@@ -646,20 +644,20 @@ namespace krys::web
 
   RectF Font::MeasureGlyphBounds(text::Glyph glyph) const noexcept
   {
-    if (!_platformData.Size() || !_platformData.Face())
+    if (!_instance.Size() || !_instance.Face())
     {
       return RectF();
     }
 
-    auto bounds = _platformData.Face()->GlyphBounds(glyph, ToGlyphOrientation(_platformData.Orientation()),
-                                                    _platformData.Synthetic());
+    auto bounds = _instance.Face()->GlyphBounds(glyph, ToGlyphOrientation(_instance.Orientation()),
+                                                _instance.Synthetic());
     if (!bounds)
     {
       return RectF();
     }
 
     // Font units have y pointing up; glyph bounds have it pointing down, from the baseline.
-    float scale = Scale(_platformData);
+    float scale = Scale(_instance);
     float left = bounds->X() * scale;
     float top = -bounds->Y() * scale;
     float width = bounds->Width() * scale;
@@ -689,35 +687,34 @@ namespace krys::web
 
   Path Font::MeasureGlyphPath(text::Glyph glyph) const noexcept
   {
-    auto *face = _platformData.Face();
-    if (!_platformData.Size() || !face)
+    auto *face = _instance.Face();
+    if (!_instance.Size() || !face)
     {
       return Path();
     }
-    return Path::FromPaintPath(face->GlyphOutline(glyph, _platformData.Size(), _platformData.Synthetic()));
+    return Path::FromPaintPath(face->GlyphOutline(glyph, _instance.Size(), _instance.Synthetic()));
   }
 
   float Font::MeasureGlyphWidth(text::Glyph glyph) const noexcept
   {
-    if (!_platformData.Size() || !_platformData.Face())
+    if (!_instance.Size() || !_instance.Face())
     {
       return 0;
     }
 
-    const auto advance =
-      _platformData.Face()->GlyphAdvance(glyph, ToGlyphOrientation(_platformData.Orientation()));
+    const auto advance = _instance.Face()->GlyphAdvance(glyph, ToGlyphOrientation(_instance.Orientation()));
     if (!advance)
     {
       return _spaceWidth;
     }
-    float width = *advance * Scale(_platformData);
+    float width = *advance * Scale(_instance);
     return width ? width : _spaceWidth;
   }
 
   bool GlyphPage::Fill(Span<const char32> codePoints) noexcept
   {
     const Font &font = GetFont();
-    auto *face = font.PlatformData().Face();
+    auto *face = font.Instance().Face();
     if (!face)
     {
       return false;

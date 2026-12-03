@@ -3,7 +3,7 @@
 #include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCustomPlatformData.hpp"
+#include "Krystal.Web/Graphics/Fonts/WebFontData.hpp"
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -36,7 +36,7 @@ namespace krys::web::tests
     CHECK(buffer.get() != original);
 
     // The converted font is Ahem's TrueType font, with its tables.
-    auto data = FontCustomPlatformData::Create(*buffer, {});
+    auto data = WebFontData::Create(*buffer, {});
     REQUIRE(data);
     CHECK(data->Face->FamilyName() == u8"Ahem");
     CHECK(buffer->Size() > ReadFont("Ahem.ttf")->Size() / 2);

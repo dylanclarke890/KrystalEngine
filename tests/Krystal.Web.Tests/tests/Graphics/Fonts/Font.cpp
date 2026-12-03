@@ -20,7 +20,7 @@ namespace krys::web::tests
     KRYS_NODISCARD Ref<Font> CreateFont(text::FreeTypeFace &face, float size, bool syntheticBold = false,
                                         bool syntheticOblique = false)
     {
-      return Font::Create(FontPlatformData {ShareRef(face), size, syntheticBold, syntheticOblique});
+      return Font::Create(FontInstance {ShareRef(face), size, syntheticBold, syntheticOblique});
     }
   }
 
@@ -122,7 +122,7 @@ namespace krys::web::tests
     SECTION("Synthetic bold keeps the glyphs' advances")
     {
       auto font = CreateFont(AhemFace(), 16, true);
-      CHECK(font->PlatformData().SyntheticBold());
+      CHECK(font->Instance().SyntheticBold());
       CHECK(font->SyntheticBoldOffset() == 0);
       CHECK(font->WidthForGlyph(58) == 16);
       CHECK(font->SpaceWidth() == 16);
@@ -148,33 +148,33 @@ namespace krys::web::tests
       FontDescription description;
       auto *smallCaps = font->SmallCapsFont(description);
       REQUIRE(smallCaps);
-      CHECK(smallCaps->PlatformData().Size() == Catch::Approx(14.f));
+      CHECK(smallCaps->Instance().Size() == Catch::Approx(14.f));
       CHECK(smallCaps->WidthForGlyph(58) == Catch::Approx(14.f));
       CHECK(font->SmallCapsFont(description) == smallCaps);
-      CHECK(font->EmphasisMarkFont(description)->PlatformData().Size() == 10);
+      CHECK(font->EmphasisMarkFont(description)->Instance().Size() == 10);
       CHECK(font->VariantFont(description, SmallCapsVariant) == smallCaps);
       CHECK(&font->NoSynthesizableFeaturesFont() == font.get());
       CHECK(font->InvisibleFont().GetVisibility() == FontVisibility::Invisible);
       CHECK(font->InvisibleFont().IsInterstitial());
       CHECK(font->UprightOrientationFont().IsTextOrientationFallback());
-      CHECK(font->VerticalRightOrientationFont().PlatformData().Orientation() == FontOrientation::Horizontal);
+      CHECK(font->VerticalRightOrientationFont().Instance().Orientation() == FontOrientation::Horizontal);
       CHECK(&font->BrokenIdeographFont() != font.get());
       CHECK_FALSE(font->HalfWidthFont());
       CHECK_FALSE(font->VariantCapsSupportedForSynthesis(FontVariantCaps::Small));
       CHECK(font->VariantCapsSupportedForSynthesis(FontVariantCaps::Normal));
     }
 
-    SECTION("Platform data")
+    SECTION("Font instance")
     {
-      FontPlatformData data {ShareRef(AhemFace()), 16, false, false};
-      CHECK(data == FontPlatformData {ShareRef(AhemFace()), 16, false, false});
-      CHECK(data.Hash() == FontPlatformData {ShareRef(AhemFace()), 16, false, false}.Hash());
-      CHECK_FALSE(data == FontPlatformData {ShareRef(AhemFace()), 12, false, false});
-      CHECK(FontPlatformData::CloneWithOrientation(data, FontOrientation::Vertical).Orientation()
+      FontInstance data {ShareRef(AhemFace()), 16, false, false};
+      CHECK(data == FontInstance {ShareRef(AhemFace()), 16, false, false});
+      CHECK(data.Hash() == FontInstance {ShareRef(AhemFace()), 16, false, false}.Hash());
+      CHECK_FALSE(data == FontInstance {ShareRef(AhemFace()), 12, false, false});
+      CHECK(FontInstance::CloneWithOrientation(data, FontOrientation::Vertical).Orientation()
             == FontOrientation::Vertical);
       CHECK(data.FamilyName() == u8"Ahem");
       CHECK(data.Description() == u8"Ahem 16px");
-      CHECK_FALSE(FontPlatformData {}.Face());
+      CHECK_FALSE(FontInstance {}.Face());
       CHECK(Font::Create(data)->Description() == u8"Ahem 16px");
     }
   }
