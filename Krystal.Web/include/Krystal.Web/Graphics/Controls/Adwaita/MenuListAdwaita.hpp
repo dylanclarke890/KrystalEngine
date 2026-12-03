@@ -25,15 +25,15 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Adwaita/ControlAdwaita.hpp"
+#include "Krystal.Web/Graphics/Controls/Adwaita/ControlAdwaita.hpp"
 
 namespace krys::web
 {
-  /// @brief A number field's spin button: up and down arrows, one above the other.
-  class InnerSpinButtonAdwaita final : public ControlAdwaita
+  /// @brief A drop-down select: a button with a down arrow.
+  class MenuListAdwaita final : public ControlAdwaita
   {
   public:
-    InnerSpinButtonAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
+    MenuListAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
 
     void Draw(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
               const ControlStyle &) noexcept override;

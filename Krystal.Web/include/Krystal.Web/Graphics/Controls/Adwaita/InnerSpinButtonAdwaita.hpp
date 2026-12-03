@@ -25,25 +25,17 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Adwaita/ControlAdwaita.hpp"
+#include "Krystal.Web/Graphics/Controls/Adwaita/ControlAdwaita.hpp"
 
 namespace krys::web
 {
-  /// @brief A checkbox or radio button: an outline, or filled with the accent colour and a check, dash or
-  /// dot.
-  class ToggleButtonAdwaita final : public ControlAdwaita
+  /// @brief A number field's spin button: up and down arrows, one above the other.
+  class InnerSpinButtonAdwaita final : public ControlAdwaita
   {
   public:
-    ToggleButtonAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
+    InnerSpinButtonAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
 
     void Draw(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
               const ControlStyle &) noexcept override;
-
-  private:
-    static void DrawCheckbox(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
-                             const ControlStyle &) noexcept;
-
-    static void DrawRadio(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
-                          const ControlStyle &) noexcept;
   };
 }

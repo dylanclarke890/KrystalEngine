@@ -25,11 +25,11 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/Adwaita/MenuListAdwaita.hpp"
+#include "Krystal.Web/Graphics/Controls/Adwaita/MenuListAdwaita.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
-#include "Krystal.Web/Graphics/Adwaita/ButtonControlAdwaita.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Controls/Adwaita/ButtonControlAdwaita.hpp"
 
 namespace krys::web
 {

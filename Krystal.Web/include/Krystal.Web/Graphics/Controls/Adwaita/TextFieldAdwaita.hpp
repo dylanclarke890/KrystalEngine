@@ -25,25 +25,18 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Adwaita/ControlAdwaita.hpp"
-#include "Krystal.Web/Graphics/Controls/ProgressBarPart.hpp"
+#include "Krystal.Web/Graphics/Controls/Adwaita/ControlAdwaita.hpp"
 
 namespace krys::web
 {
-  /// @brief A progress bar: a rounded trough filled with the accent colour, or a block sweeping back and
-  /// forth when indeterminate.
-  class ProgressBarAdwaita final : public ControlAdwaita
+  /// @brief A text field, text area or search field: a rounded border that takes the focus ring colour when
+  /// focused.
+  class TextFieldAdwaita final : public ControlAdwaita
   {
   public:
-    ProgressBarAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
+    TextFieldAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
 
     void Draw(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
               const ControlStyle &) noexcept override;
-
-  private:
-    KRYS_NODISCARD const ProgressBarPart &OwningProgressBarPart() const noexcept
-    {
-      return Downcast<ProgressBarPart>(_owningPart);
-    }
   };
 }

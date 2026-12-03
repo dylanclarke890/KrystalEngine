@@ -1399,17 +1399,6 @@ set(KRYSTAL_WEB_FILEAPI_SOURCES
 )
 
 set(KRYSTAL_WEB_GRAPHICS_HEADERS
-  include/Krystal.Web/Graphics/Adwaita/Adwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/ButtonControlAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/ControlAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/ControlFactoryAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/InnerSpinButtonAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/MenuListAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/ProgressBarAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/SliderThumbAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/SliderTrackAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/TextFieldAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/ToggleButtonAdwaita.hpp
   include/Krystal.Web/Graphics/Animation/AnimationUtilities.hpp
   include/Krystal.Web/Graphics/Animation/IterationCompositeOperation.hpp
   include/Krystal.Web/Graphics/Animation/TimingFunction.hpp
@@ -1419,6 +1408,17 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp
   include/Krystal.Web/Graphics/Context/NullGraphicsContext.hpp
   include/Krystal.Web/Graphics/Context/TransparencyLayerContextSwitcher.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/Adwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/ButtonControlAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/ControlAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/ControlFactoryAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/InnerSpinButtonAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/MenuListAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/ProgressBarAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/SliderThumbAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/SliderTrackAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/TextFieldAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/ToggleButtonAdwaita.hpp
   include/Krystal.Web/Graphics/Controls/ButtonPart.hpp
   include/Krystal.Web/Graphics/Controls/ColorWellPart.hpp
   include/Krystal.Web/Graphics/Controls/ControlFactory.hpp
@@ -1598,23 +1598,23 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
 )
 
 set(KRYSTAL_WEB_GRAPHICS_SOURCES
-  src/Graphics/Adwaita/Adwaita.cpp
-  src/Graphics/Adwaita/ButtonControlAdwaita.cpp
-  src/Graphics/Adwaita/ControlAdwaita.cpp
-  src/Graphics/Adwaita/ControlFactoryAdwaita.cpp
-  src/Graphics/Adwaita/InnerSpinButtonAdwaita.cpp
-  src/Graphics/Adwaita/MenuListAdwaita.cpp
-  src/Graphics/Adwaita/ProgressBarAdwaita.cpp
-  src/Graphics/Adwaita/SliderThumbAdwaita.cpp
-  src/Graphics/Adwaita/SliderTrackAdwaita.cpp
-  src/Graphics/Adwaita/TextFieldAdwaita.cpp
-  src/Graphics/Adwaita/ToggleButtonAdwaita.cpp
   src/Graphics/Animation/AnimationUtilities.cpp
   src/Graphics/Animation/TimingFunction.cpp
   src/Graphics/Context/GraphicsContext.cpp
   src/Graphics/Context/GraphicsContextState.cpp
   src/Graphics/Context/GraphicsContextSwitcher.cpp
   src/Graphics/Context/TransparencyLayerContextSwitcher.cpp
+  src/Graphics/Controls/Adwaita/Adwaita.cpp
+  src/Graphics/Controls/Adwaita/ButtonControlAdwaita.cpp
+  src/Graphics/Controls/Adwaita/ControlAdwaita.cpp
+  src/Graphics/Controls/Adwaita/ControlFactoryAdwaita.cpp
+  src/Graphics/Controls/Adwaita/InnerSpinButtonAdwaita.cpp
+  src/Graphics/Controls/Adwaita/MenuListAdwaita.cpp
+  src/Graphics/Controls/Adwaita/ProgressBarAdwaita.cpp
+  src/Graphics/Controls/Adwaita/SliderThumbAdwaita.cpp
+  src/Graphics/Controls/Adwaita/SliderTrackAdwaita.cpp
+  src/Graphics/Controls/Adwaita/TextFieldAdwaita.cpp
+  src/Graphics/Controls/Adwaita/ToggleButtonAdwaita.cpp
   src/Graphics/Controls/ControlFactory.cpp
   src/Graphics/Controls/ControlPart.cpp
   src/Graphics/Controls/ControlStyle.cpp

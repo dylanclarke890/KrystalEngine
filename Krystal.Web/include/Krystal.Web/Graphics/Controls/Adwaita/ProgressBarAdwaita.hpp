@@ -25,20 +25,25 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Adwaita/ControlAdwaita.hpp"
+#include "Krystal.Web/Graphics/Controls/Adwaita/ControlAdwaita.hpp"
+#include "Krystal.Web/Graphics/Controls/ProgressBarPart.hpp"
 
 namespace krys::web
 {
-  /// @brief A push button: a rounded, bordered face that lightens when hovered and darkens when pressed.
-  class ButtonControlAdwaita final : public ControlAdwaita
+  /// @brief A progress bar: a rounded trough filled with the accent colour, or a block sweeping back and
+  /// forth when indeterminate.
+  class ProgressBarAdwaita final : public ControlAdwaita
   {
   public:
-    ButtonControlAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
+    ProgressBarAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
 
     void Draw(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
               const ControlStyle &) noexcept override;
 
-    static void DrawButton(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
-                           const ControlStyle &) noexcept;
+  private:
+    KRYS_NODISCARD const ProgressBarPart &OwningProgressBarPart() const noexcept
+    {
+      return Downcast<ProgressBarPart>(_owningPart);
+    }
   };
 }

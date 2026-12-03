@@ -23,23 +23,27 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/Adwaita/ControlAdwaita.hpp"
+#pragma once
+
+#include "Krystal.Web/Graphics/Controls/Adwaita/ControlAdwaita.hpp"
 
 namespace krys::web
 {
-  using namespace adwaita;
-
-  ControlAdwaita::ControlAdwaita(ControlPart &owningPart, ControlFactoryAdwaita &) noexcept
-      : PlatformControl(owningPart)
+  /// @brief A checkbox or radio button: an outline, or filled with the accent colour and a check, dash or
+  /// dot.
+  class ToggleButtonAdwaita final : public ControlAdwaita
   {
-  }
+  public:
+    ToggleButtonAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
 
-  Colour ControlAdwaita::AccentColor(const ControlStyle &style) noexcept
-  {
-    if (style.AccentColor.IsValid())
-    {
-      return style.AccentColor;
-    }
-    return SystemAccentColor();
-  }
+    void Draw(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
+              const ControlStyle &) noexcept override;
+
+  private:
+    static void DrawCheckbox(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
+                             const ControlStyle &) noexcept;
+
+    static void DrawRadio(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
+                          const ControlStyle &) noexcept;
+  };
 }

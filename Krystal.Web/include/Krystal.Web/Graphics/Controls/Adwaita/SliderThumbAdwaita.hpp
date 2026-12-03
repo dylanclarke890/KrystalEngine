@@ -25,21 +25,17 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Adwaita/Adwaita.hpp"
-#include "Krystal.Web/Graphics/Controls/ControlPart.hpp"
-#include "Krystal.Web/Graphics/Controls/PlatformControl.hpp"
+#include "Krystal.Web/Graphics/Controls/Adwaita/ControlAdwaita.hpp"
 
 namespace krys::web
 {
-  class ControlFactoryAdwaita;
-
-  /// @brief A control part drawn in GNOME's Adwaita style.
-  class ControlAdwaita : public PlatformControl
+  /// @brief A slider's thumb: a bordered circle.
+  class SliderThumbAdwaita final : public ControlAdwaita
   {
   public:
-    ControlAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
+    SliderThumbAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
 
-  protected:
-    KRYS_NODISCARD static Colour AccentColor(const ControlStyle &) noexcept;
+    void Draw(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
+              const ControlStyle &) noexcept override;
   };
 }

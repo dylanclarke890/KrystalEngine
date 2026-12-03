@@ -23,19 +23,23 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
-
-#include "Krystal.Web/Graphics/Adwaita/ControlAdwaita.hpp"
+#include "Krystal.Web/Graphics/Controls/Adwaita/ControlAdwaita.hpp"
 
 namespace krys::web
 {
-  /// @brief A drop-down select: a button with a down arrow.
-  class MenuListAdwaita final : public ControlAdwaita
-  {
-  public:
-    MenuListAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
+  using namespace adwaita;
 
-    void Draw(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
-              const ControlStyle &) noexcept override;
-  };
+  ControlAdwaita::ControlAdwaita(ControlPart &owningPart, ControlFactoryAdwaita &) noexcept
+      : PlatformControl(owningPart)
+  {
+  }
+
+  Colour ControlAdwaita::AccentColor(const ControlStyle &style) noexcept
+  {
+    if (style.AccentColor.IsValid())
+    {
+      return style.AccentColor;
+    }
+    return SystemAccentColor();
+  }
 }

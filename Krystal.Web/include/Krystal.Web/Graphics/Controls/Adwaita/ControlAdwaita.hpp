@@ -25,18 +25,21 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Adwaita/ControlAdwaita.hpp"
+#include "Krystal.Web/Graphics/Controls/Adwaita/Adwaita.hpp"
+#include "Krystal.Web/Graphics/Controls/ControlPart.hpp"
+#include "Krystal.Web/Graphics/Controls/PlatformControl.hpp"
 
 namespace krys::web
 {
-  /// @brief A text field, text area or search field: a rounded border that takes the focus ring colour when
-  /// focused.
-  class TextFieldAdwaita final : public ControlAdwaita
+  class ControlFactoryAdwaita;
+
+  /// @brief A control part drawn in GNOME's Adwaita style.
+  class ControlAdwaita : public PlatformControl
   {
   public:
-    TextFieldAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
+    ControlAdwaita(ControlPart &, ControlFactoryAdwaita &) noexcept;
 
-    void Draw(GraphicsContext &, const RoundedRect &borderRect, float deviceScaleFactor,
-              const ControlStyle &) noexcept override;
+  protected:
+    KRYS_NODISCARD static Colour AccentColor(const ControlStyle &) noexcept;
   };
 }

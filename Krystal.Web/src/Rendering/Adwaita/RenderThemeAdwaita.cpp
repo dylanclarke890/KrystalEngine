@@ -27,7 +27,7 @@
 #include "Krystal.Web/Rendering/Adwaita/RenderThemeAdwaita.hpp"
 #include "Krystal.Web/Css/UserAgentStyleSheets.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Adwaita/Adwaita.hpp"
+#include "Krystal.Web/Graphics/Controls/Adwaita/Adwaita.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
