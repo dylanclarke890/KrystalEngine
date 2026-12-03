@@ -25,7 +25,7 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Svg/Elements/SVGCircleElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGEllipseElement.hpp"

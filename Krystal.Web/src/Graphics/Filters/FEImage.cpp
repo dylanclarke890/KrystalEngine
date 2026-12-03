@@ -23,9 +23,9 @@
 
 #include "Krystal.Web/Graphics/Filters/FEImage.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 

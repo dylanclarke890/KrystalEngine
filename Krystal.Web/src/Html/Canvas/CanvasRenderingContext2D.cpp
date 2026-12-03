@@ -39,7 +39,7 @@
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Html/Canvas/Path2D.hpp"
 #include "Krystal.Web/Html/Canvas/TextMetrics.hpp"

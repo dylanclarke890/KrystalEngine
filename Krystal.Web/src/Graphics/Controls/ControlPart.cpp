@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Graphics/Controls/ControlPart.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 
 namespace krys::web
 {

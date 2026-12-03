@@ -20,8 +20,8 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGForeignObject.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestLocation.hpp"

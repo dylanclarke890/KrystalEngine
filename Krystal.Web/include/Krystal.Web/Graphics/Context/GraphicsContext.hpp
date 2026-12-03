@@ -33,9 +33,9 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/Segment.hpp"
 #include "Krystal.Net/Url.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextState.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/GlyphBufferMembers.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextState.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Images/ImagePaintingOptions.hpp"
@@ -844,4 +844,4 @@ namespace krys::web
   };
 }
 
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"

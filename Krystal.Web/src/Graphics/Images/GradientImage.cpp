@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Graphics/Images/GradientImage.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include <cmath>
 
 namespace krys::web

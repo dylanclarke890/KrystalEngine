@@ -32,7 +32,7 @@
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Html/Elements/HTMLMarqueeElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableCellElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"

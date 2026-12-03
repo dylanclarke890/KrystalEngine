@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferContextSwitcher.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterResults.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 
 namespace krys::web

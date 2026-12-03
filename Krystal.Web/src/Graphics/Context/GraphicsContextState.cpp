@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/GraphicsContextState.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextState.hpp"
 #include "Krystal.Colour/ColourTextStream.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"

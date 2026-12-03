@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFactory.hpp"
@@ -9,7 +10,6 @@
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerTransform.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerTransformAnimationValue.hpp"
-#include "Krystal.Web/Graphics/NullGraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/RotateTransformOperation.hpp"
 
 namespace krys::web::tests

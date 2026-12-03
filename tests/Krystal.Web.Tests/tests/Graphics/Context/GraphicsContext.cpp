@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+﻿#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Colour/ColourTextStream.hpp"
@@ -6,9 +6,9 @@
 #include "Krystal.Maths/Geometry/Segment.hpp"
 #include "Krystal.Paint/PaintTextStream.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
+#include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
-#include "Krystal.Web/Graphics/NullGraphicsContext.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 
 namespace krys::web::tests

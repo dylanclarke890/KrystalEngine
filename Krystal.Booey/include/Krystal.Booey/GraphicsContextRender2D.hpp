@@ -3,7 +3,7 @@
 #include "Krystal.Booey/ImageBufferTextures.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
 #include "Krystal.Text/FontFaceCache.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 
 namespace krys::boo
 {

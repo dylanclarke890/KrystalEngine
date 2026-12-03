@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Rendering/Replaced/RenderHTMLCanvas.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Html/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerBacking.hpp"
 #include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"

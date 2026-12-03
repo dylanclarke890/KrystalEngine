@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/GraphicsContextSwitcher.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp"
 
 namespace krys::web
 {

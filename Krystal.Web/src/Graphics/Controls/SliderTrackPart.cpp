@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Graphics/Controls/SliderTrackPart.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include <cmath>
 
 namespace krys::web

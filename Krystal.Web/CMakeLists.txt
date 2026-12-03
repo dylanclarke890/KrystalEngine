@@ -1413,6 +1413,12 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Animation/AnimationUtilities.hpp
   include/Krystal.Web/Graphics/Animation/IterationCompositeOperation.hpp
   include/Krystal.Web/Graphics/Animation/TimingFunction.hpp
+  include/Krystal.Web/Graphics/Context/GraphicsContext.hpp
+  include/Krystal.Web/Graphics/Context/GraphicsContextState.hpp
+  include/Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp
+  include/Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp
+  include/Krystal.Web/Graphics/Context/NullGraphicsContext.hpp
+  include/Krystal.Web/Graphics/Context/TransparencyLayerContextSwitcher.hpp
   include/Krystal.Web/Graphics/Controls/ButtonPart.hpp
   include/Krystal.Web/Graphics/Controls/ColorWellPart.hpp
   include/Krystal.Web/Graphics/Controls/ControlFactory.hpp
@@ -1516,10 +1522,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Geometry/RectCorners.hpp
   include/Krystal.Web/Graphics/Geometry/RectEdges.hpp
   include/Krystal.Web/Graphics/Gradient.hpp
-  include/Krystal.Web/Graphics/GraphicsContext.hpp
-  include/Krystal.Web/Graphics/GraphicsContextState.hpp
-  include/Krystal.Web/Graphics/GraphicsContextStateSaver.hpp
-  include/Krystal.Web/Graphics/GraphicsContextSwitcher.hpp
   include/Krystal.Web/Graphics/GraphicsTypes.hpp
   include/Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp
   include/Krystal.Web/Graphics/ImageBuffers/ImageBufferBackend.hpp
@@ -1558,7 +1560,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Layers/GraphicsLayerTransformAnimationValue.hpp
   include/Krystal.Web/Graphics/Layers/LayerTreeAsTextOptions.hpp
   include/Krystal.Web/Graphics/Layers/PlatformLayerIdentifier.hpp
-  include/Krystal.Web/Graphics/NullGraphicsContext.hpp
   include/Krystal.Web/Graphics/Paths/DashArray.hpp
   include/Krystal.Web/Graphics/Paths/Path.hpp
   include/Krystal.Web/Graphics/Paths/PathElement.hpp
@@ -1594,7 +1595,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Transforms/TransformOperationsSharedPrimitivesPrefix.hpp
   include/Krystal.Web/Graphics/Transforms/TransformState.hpp
   include/Krystal.Web/Graphics/Transforms/TranslateTransformOperation.hpp
-  include/Krystal.Web/Graphics/TransparencyLayerContextSwitcher.hpp
 )
 
 set(KRYSTAL_WEB_GRAPHICS_SOURCES
@@ -1611,6 +1611,10 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Adwaita/ToggleButtonAdwaita.cpp
   src/Graphics/Animation/AnimationUtilities.cpp
   src/Graphics/Animation/TimingFunction.cpp
+  src/Graphics/Context/GraphicsContext.cpp
+  src/Graphics/Context/GraphicsContextState.cpp
+  src/Graphics/Context/GraphicsContextSwitcher.cpp
+  src/Graphics/Context/TransparencyLayerContextSwitcher.cpp
   src/Graphics/Controls/ControlFactory.cpp
   src/Graphics/Controls/ControlPart.cpp
   src/Graphics/Controls/ControlStyle.cpp
@@ -1679,9 +1683,6 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Geometry/LayoutUnit.cpp
   src/Graphics/Geometry/RayIntersection.cpp
   src/Graphics/Gradient.cpp
-  src/Graphics/GraphicsContext.cpp
-  src/Graphics/GraphicsContextState.cpp
-  src/Graphics/GraphicsContextSwitcher.cpp
   src/Graphics/GraphicsTypes.cpp
   src/Graphics/ImageBuffers/ImageBuffer.cpp
   src/Graphics/ImageBuffers/ImageBufferBackend.cpp
@@ -1733,7 +1734,6 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Transforms/TransformOperations.cpp
   src/Graphics/Transforms/TransformState.cpp
   src/Graphics/Transforms/TranslateTransformOperation.cpp
-  src/Graphics/TransparencyLayerContextSwitcher.cpp
 )
 
 set(KRYSTAL_WEB_HISTORY_HEADERS

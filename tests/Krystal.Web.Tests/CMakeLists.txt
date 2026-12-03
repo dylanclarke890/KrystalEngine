@@ -494,6 +494,7 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_HEADERS
 set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Animation/AnimationUtilities.cpp
   tests/Graphics/Animation/TimingFunction.cpp
+  tests/Graphics/Context/GraphicsContext.cpp
   tests/Graphics/DisplayLists/DisplayListRecorder.cpp
   tests/Graphics/Filters/FilterEffect.cpp
   tests/Graphics/Filters/FilterGraphBuilder.cpp
@@ -531,7 +532,6 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Transforms/TransformExtras.cpp
   tests/Graphics/Transforms/TransformOperations.cpp
   tests/Graphics/Gradient.cpp
-  tests/Graphics/GraphicsContext.cpp
   tests/Graphics/Pattern.cpp
 )
 

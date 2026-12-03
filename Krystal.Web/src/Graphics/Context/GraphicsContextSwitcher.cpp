@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright (C) 2022-2023 Apple Inc. All rights reserved.
+ * Copyright (C) 2022 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,34 +23,30 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
-
-#include "Krystal.Web/Graphics/Filters/FilterStyle.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextSwitcher.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp"
+#include "Krystal.Web/Graphics/Context/TransparencyLayerContextSwitcher.hpp"
+#include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/ImageBuffers/ImageBufferContextSwitcher.hpp"
 
 namespace krys::web
 {
-  /// @brief Applies a filter through the graphics context: the source is drawn in a transparency layer per
-  /// filter style, each composited with its style.
-  class TransparencyLayerContextSwitcher final : public GraphicsContextSwitcher
+  UniquePtr<GraphicsContextSwitcher> GraphicsContextSwitcher::Create(GraphicsContext &destinationContext,
+                                                                     const RectF &sourceImageRect,
+                                                                     RefPtr<Filter> &&filter,
+                                                                     FilterResults *results) noexcept
   {
-  private:
-    FilterStyleVector _filterStyles;
-
-  public:
-    TransparencyLayerContextSwitcher(GraphicsContext &destinationContext, const RectF &sourceImageRect,
-                                     RefPtr<Filter> &&filter) noexcept;
-
-    void BeginClipAndDrawSourceImage(GraphicsContext &destinationContext, const RectF &repaintRect,
-                                     const RectF &clipRect) noexcept override;
-
-    void EndClipAndDrawSourceImage(GraphicsContext &destinationContext) noexcept override
+    if (filter && filter->FilterRenderingModes().contains(FilterRenderingMode::GraphicsContext))
     {
-      EndDrawSourceImage(destinationContext);
+      return CreateUnique<TransparencyLayerContextSwitcher>(destinationContext, sourceImageRect,
+                                                            krys::move(filter));
     }
 
-    void BeginDrawSourceImage(GraphicsContext &destinationContext, float opacity = 1.f) noexcept override;
+    return CreateUnique<ImageBufferContextSwitcher>(destinationContext, sourceImageRect, krys::move(filter),
+                                                    results);
+  }
 
-    void EndDrawSourceImage(GraphicsContext &destinationContext) noexcept override;
-  };
+  GraphicsContextSwitcher::GraphicsContextSwitcher(RefPtr<Filter> &&filter) noexcept
+      : _filter(krys::move(filter))
+  {
+  }
 }

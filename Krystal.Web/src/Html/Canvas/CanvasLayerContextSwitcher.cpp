@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Html/Canvas/CanvasLayerContextSwitcher.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextSwitcher.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2DBase.hpp"
 
 namespace krys::web::html

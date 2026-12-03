@@ -25,8 +25,8 @@
 
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItem.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
 
 namespace krys::web::display_list
 {

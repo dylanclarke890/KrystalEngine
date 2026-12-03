@@ -25,8 +25,8 @@
 
 #pragma once
 
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
 
 namespace krys::web::display_list
 {

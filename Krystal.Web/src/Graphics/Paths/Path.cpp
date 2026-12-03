@@ -32,7 +32,7 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Paint/PathStroker.hpp"
-#include "Krystal.Web/Graphics/NullGraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Paths/PathStream.hpp"
 #include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
 

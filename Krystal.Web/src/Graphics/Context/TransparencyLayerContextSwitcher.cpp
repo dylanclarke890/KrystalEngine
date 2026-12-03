@@ -23,9 +23,9 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/TransparencyLayerContextSwitcher.hpp"
+#include "Krystal.Web/Graphics/Context/TransparencyLayerContextSwitcher.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
 
 namespace krys::web
 {
