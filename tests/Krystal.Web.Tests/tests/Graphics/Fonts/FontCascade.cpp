@@ -118,11 +118,8 @@ namespace krys::web::tests
       CHECK(after == 32);
     }
 
-    SECTION("Fixed pitch")
+    SECTION("Simplified measuring")
     {
-      CHECK(cascade.WidthForSimpleTextWithFixedPitch(u8"a\u00E9b", true) == 48);
-      cascade.SetWordSpacing(4);
-      CHECK(cascade.WidthForSimpleTextWithFixedPitch(u8"a b\n", false) == 52);
       CHECK(cascade.WidthForTextUsingSimplifiedMeasuring(u8"abc") == 48);
     }
 
@@ -162,17 +159,13 @@ namespace krys::web::tests
     {
       TextRun run {u8"abcd"};
       LayoutRect rect {0, 0, 0, 20};
-      cascade.AdjustSelectionRectForText(false, run, rect, 1, 3);
+      cascade.AdjustSelectionRectForText(run, rect, 1, 3);
       CHECK(rect == LayoutRect {16, 0, 32, 20});
 
       TextRun rtl {u8"abcd", 0, 0, ExpansionBehavior::DefaultBehavior(), text::TextDirection::RTL};
       LayoutRect rtlRect {0, 0, 0, 20};
-      cascade.AdjustSelectionRectForText(false, rtl, rtlRect, 0, 1);
+      cascade.AdjustSelectionRectForText(rtl, rtlRect, 0, 1);
       CHECK(rtlRect == LayoutRect {48, 0, 16, 20});
-
-      LayoutRect fixedPitch {0, 0, 0, 20};
-      cascade.AdjustSelectionRectForText(true, run, fixedPitch, 1, 3);
-      CHECK(fixedPitch == LayoutRect {16, 0, 32, 20});
 
       TextRun wide {u8"a\u4E00"};
       auto rects = cascade.CharacterSelectionRectsForText(wide, LayoutRect {0, 0, 0, 20}, 0, null);

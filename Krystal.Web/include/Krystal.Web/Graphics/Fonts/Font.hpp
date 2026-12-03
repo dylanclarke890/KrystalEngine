@@ -168,8 +168,6 @@ namespace krys::web
     float _syntheticBoldOffset {0};
 
     bool _treatAsFixedPitch {false};
-    bool _canTakeFixedPitchFastContentMeasuring {false};
-    bool _hasVerticalGlyphs {false};
     bool _isUsedInSystemFallbackFontCache {false};
 
     Font(const FontPlatformData &platformData, Origin origin, FontIsInterstitial interstitial,
@@ -224,11 +222,6 @@ namespace krys::web
     KRYS_NODISCARD const Font &UprightOrientationFont() const noexcept;
 
     KRYS_NODISCARD const Font &InvisibleFont() const noexcept;
-
-    KRYS_NODISCARD bool HasVerticalGlyphs() const noexcept
-    {
-      return _hasVerticalGlyphs;
-    }
 
     KRYS_NODISCARD bool IsTextOrientationFallback() const noexcept
     {
@@ -319,11 +312,6 @@ namespace krys::web
     KRYS_NODISCARD Pitch GetPitch() const noexcept
     {
       return _treatAsFixedPitch ? FixedPitch : VariablePitch;
-    }
-
-    KRYS_NODISCARD bool CanTakeFixedPitchFastContentMeasuring() const noexcept
-    {
-      return _canTakeFixedPitchFastContentMeasuring;
     }
 
     KRYS_NODISCARD Origin GetOrigin() const noexcept

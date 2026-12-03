@@ -208,9 +208,6 @@ namespace krys::web
       WidthForTextUsingSimplifiedMeasuring(utf8_stringview text,
                                            text::TextDirection = text::TextDirection::LTR) const noexcept;
 
-    KRYS_NODISCARD float WidthForSimpleTextWithFixedPitch(utf8_stringview text,
-                                                          bool whitespaceIsCollapsed) const noexcept;
-
     KRYS_NODISCARD float WidthOfSpaceString() const noexcept
     {
       return Width(utf8_stringview {u8" "});
@@ -222,8 +219,7 @@ namespace krys::web
                                            bool includePartialGlyphs) const noexcept;
 
     /// @brief Moves and sizes @p selectionRect to the text of @p run from byte offset @p from to @p to.
-    void AdjustSelectionRectForText(bool canUseSimplifiedTextMeasuring, const TextRun &run,
-                                    LayoutRect &selectionRect, uint32 from = 0,
+    void AdjustSelectionRectForText(const TextRun &run, LayoutRect &selectionRect, uint32 from = 0,
                                     Maybe<uint32> to = null) const noexcept;
 
     /// @brief The selection rect of each byte from @p from to @p to (the rects of a character's continuation
@@ -311,8 +307,6 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsFixedPitch() const noexcept;
 
-    KRYS_NODISCARD bool CanTakeFixedPitchFastContentMeasuring() const noexcept;
-
     /// @brief The metrics of the primary font.
     KRYS_NODISCARD const FontMetrics &MetricsOfPrimaryFont() const noexcept
     {
@@ -375,6 +369,19 @@ namespace krys::web
     KRYS_NODISCARD FontSelector *GetFontSelector() const noexcept
     {
       return _fontSelector.get();
+    }
+
+    /// @brief Whether the first family draws backslashes as yen signs (Japanese fonts such as MS Gothic), so
+    /// text shows them as yen signs.
+    KRYS_NODISCARD bool UseBackslashAsYenSymbol() const noexcept
+    {
+      return _useBackslashAsYenSymbol;
+    }
+
+    /// @brief Works out UseBackslashAsYenSymbol again, after the description's families changed.
+    void UpdateUseBackslashAsYenSymbol() noexcept
+    {
+      _useBackslashAsYenSymbol = ComputeUseBackslashAsYenSymbol();
     }
 
     KRYS_NODISCARD FontCascadeFonts *Fonts() const noexcept
@@ -511,9 +518,6 @@ namespace krys::web
     void AdjustSelectionRectForSimpleText(const TextRun &run, LayoutRect &selectionRect, uint32 from,
                                           uint32 to) const noexcept;
 
-    void AdjustSelectionRectForSimpleTextWithFixedPitch(const TextRun &run, LayoutRect &selectionRect,
-                                                        uint32 from, uint32 to) const noexcept;
-
     void AdjustSelectionRectForComplexText(const TextRun &run, LayoutRect &selectionRect, uint32 from,
                                            uint32 to) const noexcept;
 
@@ -529,16 +533,6 @@ namespace krys::web
     KRYS_NODISCARD Maybe<GlyphData> GetEmphasisMarkGlyphData(const StringAtom &mark) const noexcept;
 
     KRYS_NODISCARD const Font *FontForEmphasisMark(const StringAtom &mark) const noexcept;
-
-    KRYS_NODISCARD constexpr static bool CanReturnFallbackFontsForComplexText() noexcept
-    {
-      return false;
-    }
-
-    KRYS_NODISCARD constexpr static bool CanExpandAroundIdeographsInComplexText() noexcept
-    {
-      return false;
-    }
 
     KRYS_NODISCARD bool ShouldUseComplexTextControllerForSimpleText() const noexcept;
 

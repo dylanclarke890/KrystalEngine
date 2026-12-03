@@ -273,9 +273,7 @@ namespace krys::web
         LayoutRect selectionRect;
         // Get logical x coordinate relative to text run.
         auto textRun = textBox->GetTextRun(inline_iterator::TextRunMode::Editing);
-        textBox->GetFontCascade().AdjustSelectionRectForText(
-          textBox->Renderer().CanUseSimplifiedTextMeasuring().value_or(false), textRun, selectionRect,
-          startOffset, endOffset);
+        textBox->GetFontCascade().AdjustSelectionRectForText(textRun, selectionRect, startOffset, endOffset);
         selectionRect.ShiftXEdgeTo(selectionRect.MaxX());
 
         // Convert to box coordinates.

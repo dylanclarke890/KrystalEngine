@@ -89,8 +89,7 @@ namespace krys::web
     LayoutRect selectionRect {LayoutPoint(textOrigin),
                               LayoutSize(0, LayoutUnit(fragment.Height * scalingFactor))};
     TextRun run = ConstructTextRun(renderer.Text(), direction, fragment);
-    scaledFont.AdjustSelectionRectForText(renderer.CanUseSimplifiedTextMeasuring().value_or(false), run,
-                                          selectionRect, startPosition, endPosition);
+    scaledFont.AdjustSelectionRectForText(run, selectionRect, startPosition, endPosition);
     RectF snappedSelectionRect = SnapRectToDevicePixelsWithWritingDirection(
       selectionRect, renderer.GetDocument().DeviceScaleFactor(), run.Ltr());
     if (scalingFactor == 1)

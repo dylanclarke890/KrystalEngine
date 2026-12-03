@@ -145,16 +145,6 @@ namespace krys::web
     return _pitch == FixedPitch;
   }
 
-  bool FontCascadeFonts::CanTakeFixedPitchFastContentMeasuring(const FontCascadeDescription &description,
-                                                               FontSelector *fontSelector) noexcept
-  {
-    if (!_canTakeFixedPitchFastContentMeasuring)
-    {
-      DetermineCanTakeFixedPitchFastContentMeasuring(description, fontSelector);
-    }
-    return *_canTakeFixedPitchFastContentMeasuring;
-  }
-
   const Font &FontCascadeFonts::PrimaryFont(const FontCascadeDescription &description,
                                             FontSelector *fontSelector) noexcept
   {
@@ -203,12 +193,6 @@ namespace krys::web
     {
       _pitch = VariablePitch;
     }
-  }
-
-  void FontCascadeFonts::DetermineCanTakeFixedPitchFastContentMeasuring(const FontCascadeDescription &,
-                                                                        FontSelector *) noexcept
-  {
-    _canTakeFixedPitchFastContentMeasuring = false;
   }
 
   bool FontCascadeFonts::IsLoadingCustomFonts() const noexcept
@@ -538,8 +522,10 @@ namespace krys::web
       systemFallbackFont = ShareRefPtr(const_cast<Font *>(&systemFallbackFont->InvisibleFont()));
     }
 
+    // FIXME: Vertical glyphs (the face's vhea and vmtx tables), once there's vertical text layout; until then
+    // ideographs in vertical text use the broken ideograph font.
     if (systemFallbackFont->PlatformData().Orientation() == FontOrientation::Vertical
-        && !systemFallbackFont->HasVerticalGlyphs() && FontCascade::IsCJKIdeographOrSymbol(character))
+        && FontCascade::IsCJKIdeographOrSymbol(character))
     {
       variant = BrokenIdeographVariant;
     }
@@ -658,14 +644,11 @@ namespace krys::web
               character, description.GetNonCJKGlyphOrientation(), data);
           }
 
-          if (!data.Font->HasVerticalGlyphs())
-          {
-            // Use the broken ideograph font data. The broken ideograph font will use the horizontal width of
-            // glyphs to make sure you get a square (even for broken glyphs like symbols used for
-            // punctuation).
-            return GlyphDataForVariant(character, description, fontSelector, BrokenIdeographVariant,
-                                       resolvedEmojiPolicy, fallbackIndex);
-          }
+          // Use the broken ideograph font data, as there are no vertical glyphs. The broken ideograph font
+          // will use the horizontal width of glyphs to make sure you get a square (even for broken glyphs
+          // like symbols used for punctuation).
+          return GlyphDataForVariant(character, description, fontSelector, BrokenIdeographVariant,
+                                     resolvedEmojiPolicy, fallbackIndex);
         }
       }
       else

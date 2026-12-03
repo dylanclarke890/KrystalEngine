@@ -139,9 +139,7 @@ namespace krys::web
     visualRect.Move(_paintOffset.X(), _paintOffset.Y());
 
     auto ellipsisText = _lineBox.EllipsisText();
-    constexpr bool canUseSimplifiedTextMeasuring = false;
-    style.GetFontCascade().AdjustSelectionRectForText(canUseSimplifiedTextMeasuring, ellipsisText,
-                                                      visualRect);
+    style.GetFontCascade().AdjustSelectionRectForText(ellipsisText, visualRect);
     context.FillRect(
       SnapRectToDevicePixelsWithWritingDirection(
         visualRect, _lineBox.FormattingContextRoot().GetDocument().DeviceScaleFactor(), ellipsisText.Ltr()),

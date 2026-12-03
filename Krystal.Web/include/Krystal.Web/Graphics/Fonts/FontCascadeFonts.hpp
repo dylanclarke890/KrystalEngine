@@ -102,7 +102,6 @@ namespace krys::web
     uint16 _generation {0};
     Pitch _pitch {UnknownPitch};
     bool _isForPlatformFont {false};
-    Maybe<bool> _canTakeFixedPitchFastContentMeasuring;
 
     FontCascadeFonts() noexcept;
 
@@ -129,9 +128,6 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsFixedPitch(const FontCascadeDescription &description,
                                      FontSelector *fontSelector) noexcept;
-
-    KRYS_NODISCARD bool CanTakeFixedPitchFastContentMeasuring(const FontCascadeDescription &description,
-                                                              FontSelector *fontSelector) noexcept;
 
     KRYS_NODISCARD bool IsLoadingCustomFonts() const noexcept;
 
@@ -173,8 +169,5 @@ namespace krys::web
                                                  uint32 fallbackIndex = 0) noexcept;
 
     void DeterminePitch(const FontCascadeDescription &description, FontSelector *fontSelector) noexcept;
-
-    void DetermineCanTakeFixedPitchFastContentMeasuring(const FontCascadeDescription &description,
-                                                        FontSelector *fontSelector) noexcept;
   };
 }

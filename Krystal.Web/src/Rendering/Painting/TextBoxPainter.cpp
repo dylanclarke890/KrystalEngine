@@ -392,8 +392,7 @@ namespace krys::web
     auto selectionRect = LayoutRect {LayoutUnit(_paintRect.X()), LayoutUnit(_paintRect.Y()) - deltaY,
                                      LayoutUnit(_logicalRect.Width()), selectionHeight};
 
-    GetFontCascade().AdjustSelectionRectForText(_renderer.CanUseSimplifiedTextMeasuring().value_or(false),
-                                                _paintTextRun, selectionRect, startOffset, endOffset);
+    GetFontCascade().AdjustSelectionRectForText(_paintTextRun, selectionRect, startOffset, endOffset);
     return selectionRect;
   }
 
@@ -567,9 +566,7 @@ namespace krys::web
           {
             LayoutRect selectionRect = {LayoutUnit(_paintRect.X()), LayoutUnit(_paintRect.Y()),
                                         LayoutUnit(_paintRect.Width()), LayoutUnit(_paintRect.Height())};
-            GetFontCascade().AdjustSelectionRectForText(
-              _renderer.CanUseSimplifiedTextMeasuring().value_or(false), _paintTextRun, selectionRect,
-              startOffset, endOffset);
+            GetFontCascade().AdjustSelectionRectForText(_paintTextRun, selectionRect, startOffset, endOffset);
             snappedPaintRect = SnapRectToDevicePixelsWithWritingDirection(
               selectionRect, _document.DeviceScaleFactor(), _paintTextRun.Ltr());
           }

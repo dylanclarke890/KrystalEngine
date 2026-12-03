@@ -338,7 +338,7 @@ namespace krys::web
     virtual void SetTextInternal(utf8_string text, bool force) noexcept;
 
   private:
-    KRYS_NODISCARD static bool ComputeUseBackslashAsYenSymbol() noexcept;
+    KRYS_NODISCARD bool ComputeUseBackslashAsYenSymbol() const noexcept;
 
     void ComputeFontCodePath() noexcept;
 

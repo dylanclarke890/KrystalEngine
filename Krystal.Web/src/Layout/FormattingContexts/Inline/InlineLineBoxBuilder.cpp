@@ -298,8 +298,6 @@ namespace krys::web::layout
         continue;
       }
       fallbackFontsForInlineBox.insert(font);
-      _fallbackFontRequiresIdeographicBaseline =
-        _fallbackFontRequiresIdeographicBaseline || font->HasVerticalGlyphs();
     }
     return fallbackFonts;
   }
@@ -902,12 +900,10 @@ namespace krys::web::layout
 
       auto primaryFontRequiresIdeographicBaseline = [&](const RenderStyle &style)
       {
-        return style.GetFontDescription().Orientation() == FontOrientation::Vertical
-               || style.GetFontCascade().PrimaryFont()->HasVerticalGlyphs();
+        return style.GetFontDescription().Orientation() == FontOrientation::Vertical;
       };
 
-      if (_fallbackFontRequiresIdeographicBaseline
-          || primaryFontRequiresIdeographicBaseline(rootInlineBoxStyle))
+      if (primaryFontRequiresIdeographicBaseline(rootInlineBoxStyle))
       {
         return true;
       }

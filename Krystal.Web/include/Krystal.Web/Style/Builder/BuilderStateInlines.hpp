@@ -136,7 +136,7 @@ namespace krys::web::style
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
     fontCascade.MutableFontDescription().SetFamilies(families.TakePlatform());
     fontCascade.MutableFontDescription().SetIsSpecifiedFont(families.IsSpecifiedFont());
-    // FIXME: `FontCascade::updateUseBackslashAsYenSymbol()` comes with the font cache.
+    fontCascade.UpdateUseBackslashAsYenSymbol();
   }
 
   inline void BuilderState::SetFontDescriptionFeatureSettings(FontFeatureSettings featureSettings) noexcept

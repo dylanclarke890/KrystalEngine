@@ -427,11 +427,10 @@ namespace krys::web
     return Downcast<web::Text>(GetNode());
   }
 
-  bool RenderText::ComputeUseBackslashAsYenSymbol() noexcept
+  bool RenderText::ComputeUseBackslashAsYenSymbol() const noexcept
   {
-    // FIXME: Fonts that use the yen sign for backslash, once there are any.
-    // (No encoding shows backslash as a yen sign: documents are UTF-8 only; see DIFFERENCES.md.)
-    return false;
+    // Only the font decides: documents are UTF-8, and no encoding shows backslashes as yen signs.
+    return Style().GetFontCascade().UseBackslashAsYenSymbol();
   }
 
   void RenderText::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
@@ -461,6 +460,12 @@ namespace krys::web
     {
       _useBackslashAsYenSymbol = ComputeUseBackslashAsYenSymbol();
       needsResetText = _useBackslashAsYenSymbol;
+    }
+    else if (oldStyle->GetFontCascade().UseBackslashAsYenSymbol()
+             != newStyle.GetFontCascade().UseBackslashAsYenSymbol())
+    {
+      _useBackslashAsYenSymbol = ComputeUseBackslashAsYenSymbol();
+      needsResetText = true;
     }
 
     auto oldTransform = oldStyle ? oldStyle->TextTransform() : style::TextTransform {css::keywords::None {}};
@@ -2058,9 +2063,7 @@ namespace krys::web
       auto textRun = textBox.GetTextRun();
       if (clampedStart || clampedEnd != textRun.Length())
       {
-        textBox.GetFontCascade().AdjustSelectionRectForText(
-          textBox.Renderer().CanUseSimplifiedTextMeasuring().value_or(false), textRun, selectionRect,
-          clampedStart, clampedEnd);
+        textBox.GetFontCascade().AdjustSelectionRectForText(textRun, selectionRect, clampedStart, clampedEnd);
       }
 
       if (!textBox.GetWritingMode().IsLogicalLeftLineLeft())

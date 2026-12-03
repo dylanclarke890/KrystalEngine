@@ -826,13 +826,12 @@ namespace krys::web
     }
   }
 
-  static std::pair<bool, bool> ExpansionLocation(bool ideograph, bool treatAsSpace, bool ltr,
-                                                 bool isAfterExpansion, bool forbidLeftExpansion,
-                                                 bool forbidRightExpansion, bool forceLeftExpansion,
-                                                 bool forceRightExpansion) noexcept
+  static std::pair<bool, bool> ExpansionLocation(bool treatAsSpace, bool ltr, bool isAfterExpansion,
+                                                 bool forbidLeftExpansion, bool forbidRightExpansion,
+                                                 bool forceLeftExpansion, bool forceRightExpansion) noexcept
   {
-    bool expandLeft = ideograph;
-    bool expandRight = ideograph;
+    bool expandLeft = false;
+    bool expandRight = false;
     if (treatAsSpace)
     {
       if (ltr)
@@ -1008,15 +1007,13 @@ namespace krys::web
             forbidRightExpansion = _run.Ltr() ? isLastCharacter : isFirstCharacter;
           }
           // Handle justification and word-spacing.
-          bool ideograph = FontCascade::CanExpandAroundIdeographsInComplexText()
-                           && FontCascade::IsCJKIdeographOrSymbol(character);
-          if (treatAsSpace || ideograph || forceLeftExpansion || forceRightExpansion)
+          if (treatAsSpace || forceLeftExpansion || forceRightExpansion)
           {
             // Distribute the run's total expansion evenly over all expansion opportunities in the run.
             if (_expansion)
             {
               auto [expandLeft, expandRight] =
-                ExpansionLocation(ideograph, treatAsSpace, _run.Ltr(), afterExpansion, forbidLeftExpansion,
+                ExpansionLocation(treatAsSpace, _run.Ltr(), afterExpansion, forbidLeftExpansion,
                                   forbidRightExpansion, forceLeftExpansion, forceRightExpansion);
               if (expandLeft)
               {

@@ -199,15 +199,7 @@ namespace krys::web::layout
     auto view = text.substr(from, to - from);
     if (useSimplifiedContentMeasuring)
     {
-      if (fontCascade.CanTakeFixedPitchFastContentMeasuring())
-      {
-        width =
-          fontCascade.WidthForSimpleTextWithFixedPitch(view, inlineTextBox.Style().CollapseWhiteSpace());
-      }
-      else
-      {
-        width = fontCascade.WidthForTextUsingSimplifiedMeasuring(view);
-      }
+      width = fontCascade.WidthForTextUsingSimplifiedMeasuring(view);
     }
     else
     {

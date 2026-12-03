@@ -736,11 +736,6 @@ namespace krys::web
     return IsCJKIdeograph(c);
   }
 
-  bool FontCascade::CanTakeFixedPitchFastContentMeasuring() const noexcept
-  {
-    return EnsureFonts().CanTakeFixedPitchFastContentMeasuring(_fontDescription, _fontSelector.get());
-  }
-
   float FontCascade::TabWidth(const Font &font, const web::TabSize &tabSize, float position,
                               Font::SyntheticBoldInclusion syntheticBoldInclusion) const noexcept
   {
@@ -1099,12 +1094,8 @@ namespace krys::web
     CodePath codePathToUse = GetCodePath(run);
     if (codePathToUse != CodePath::Complex)
     {
-      // The complex path is more restrictive about returning fallback fonts than the simple path, so we need
-      // an explicit test to make their behaviors match.
-      if constexpr (!CanReturnFallbackFontsForComplexText())
-      {
-        fallbackFonts = nullptr;
-      }
+      // The complex path doesn't return fallback fonts, so the simple path doesn't either.
+      fallbackFonts = nullptr;
       // The simple path can optimize the case where glyph overflow is not observable.
       if (codePathToUse != CodePath::SimpleWithGlyphOverflow
           && (glyphOverflow && !glyphOverflow->ComputeBounds))
@@ -1207,60 +1198,6 @@ namespace krys::web
       *cacheEntry = result;
     }
     return result;
-  }
-
-  float FontCascade::WidthForSimpleTextWithFixedPitch(utf8_stringview text,
-                                                      bool whitespaceIsCollapsed) const noexcept
-  {
-    if (text.empty())
-    {
-      return 0;
-    }
-
-    auto monospaceCharacterWidth = PrimaryFont()->SpaceWidth();
-    if (whitespaceIsCollapsed)
-    {
-      uint32 length = 0;
-      for (text::CodePointIterator it {text}; !it.AtEnd(); ++it)
-      {
-        ++length;
-      }
-      return length * monospaceCharacterWidth;
-    }
-
-    float *cacheEntry = EnsureFonts().GetWidthCache().Add(text, std::numeric_limits<float>::quiet_NaN());
-    if (cacheEntry && !std::isnan(*cacheEntry))
-    {
-      return *cacheEntry;
-    }
-
-    auto width = 0.f;
-    bool isFirst = true;
-    for (text::CodePointIterator it {text}; !it.AtEnd(); ++it, isFirst = false)
-    {
-      auto character = *it;
-      // CanUseSimplifiedTextMeasuring will return false for tab character with !whitespaceIsCollapsed.
-      krys_debug_assert(character != text::TabCharacter);
-      if (character == text::NewlineCharacter || character == text::LineSeparator
-          || character == text::ParagraphSeparator)
-      {
-        // Zero width.
-      }
-      else if (character >= text::Space)
-      {
-        width += monospaceCharacterWidth;
-      }
-      if (!isFirst && character == text::Space)
-      {
-        width += WordSpacing();
-      }
-    }
-
-    if (cacheEntry)
-    {
-      *cacheEntry = width;
-    }
-    return width;
   }
 
   bool FontCascade::CanUseSimplifiedTextMeasuring(char32 character, FontVariant fontVariant,
@@ -1395,8 +1332,7 @@ namespace krys::web
     return rects;
   }
 
-  void FontCascade::AdjustSelectionRectForText(bool canUseSimplifiedTextMeasuring, const TextRun &run,
-                                               LayoutRect &selectionRect, uint32 from,
+  void FontCascade::AdjustSelectionRectForText(const TextRun &run, LayoutRect &selectionRect, uint32 from,
                                                Maybe<uint32> to) const noexcept
   {
     uint32 destination = to.value_or(run.Length());
@@ -1404,10 +1340,6 @@ namespace krys::web
     CodePath codePathToUse = GetCodePath(run);
     if (codePathToUse != CodePath::Complex)
     {
-      if (canUseSimplifiedTextMeasuring && CanTakeFixedPitchFastContentMeasuring())
-      {
-        return AdjustSelectionRectForSimpleTextWithFixedPitch(run, selectionRect, from, destination);
-      }
       if (!CanHandleRunAsSimpleText(run, from, destination))
       {
         codePathToUse = CodePath::Complex;
@@ -1882,16 +1814,6 @@ namespace krys::web
         isAfterExpansion = true;
         return;
       }
-      if (CanExpandAroundIdeographsInComplexText() && IsCJKIdeographOrSymbol(character))
-      {
-        if (!isAfterExpansion)
-        {
-          ++count;
-        }
-        ++count;
-        isAfterExpansion = true;
-        return;
-      }
       isAfterExpansion = false;
     };
 
@@ -2272,26 +2194,6 @@ namespace krys::web
     if (run.Rtl())
     {
       selectionRect.Move(LayoutUnit(controller.TotalAdvance().Width() - afterWidth), 0);
-    }
-    else
-    {
-      selectionRect.Move(LayoutUnit(beforeWidth), 0);
-    }
-    selectionRect.SetWidth(LayoutUnit::FromFloatCeil(afterWidth - beforeWidth));
-  }
-
-  void FontCascade::AdjustSelectionRectForSimpleTextWithFixedPitch(const TextRun &run,
-                                                                   LayoutRect &selectionRect, uint32 from,
-                                                                   uint32 to) const noexcept
-  {
-    bool whitespaceIsCollapsed = !run.AllowTabs();
-    float beforeWidth = WidthForSimpleTextWithFixedPitch(run.Text().substr(0, from), whitespaceIsCollapsed);
-    float afterWidth = WidthForSimpleTextWithFixedPitch(run.Text().substr(0, to), whitespaceIsCollapsed);
-
-    if (run.Rtl())
-    {
-      float totalWidth = WidthForSimpleTextWithFixedPitch(run.Text(), whitespaceIsCollapsed);
-      selectionRect.Move(LayoutUnit(totalWidth - afterWidth), 0);
     }
     else
     {
