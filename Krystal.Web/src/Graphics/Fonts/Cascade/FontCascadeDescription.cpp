@@ -27,7 +27,7 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/Fonts/FontCascadeDescription.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"

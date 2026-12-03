@@ -37,11 +37,11 @@
 #include "Krystal.Web/Css/Values/UnicodeRangeValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontRanges.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCreationContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontRanges.hpp"
 #include "Krystal.Web/Style/ResolveForFont.hpp"
 #include <algorithm>
 #include <utility>

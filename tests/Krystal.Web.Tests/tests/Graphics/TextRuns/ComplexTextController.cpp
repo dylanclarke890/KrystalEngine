@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 

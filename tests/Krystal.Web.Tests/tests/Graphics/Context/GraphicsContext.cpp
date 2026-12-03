@@ -8,7 +8,7 @@
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 
 namespace krys::web::tests

@@ -21,7 +21,7 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutEngineBaseline.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextMetrics.hpp"

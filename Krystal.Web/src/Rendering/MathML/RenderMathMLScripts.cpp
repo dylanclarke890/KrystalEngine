@@ -26,8 +26,8 @@
  */
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLScripts.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/OpenTypeMathData.hpp"
 #include "Krystal.Web/Rendering/MathML/RenderMathMLOperator.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"

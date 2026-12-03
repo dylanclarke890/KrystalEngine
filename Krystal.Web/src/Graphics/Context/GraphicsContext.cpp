@@ -29,7 +29,7 @@
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlPart.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"

@@ -36,7 +36,7 @@
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Text/Glyph.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextState.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Images/ImagePaintingOptions.hpp"

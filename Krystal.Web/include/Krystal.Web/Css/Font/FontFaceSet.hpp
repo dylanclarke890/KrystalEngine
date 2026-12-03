@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Web/Css/Font/FontFace.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascadeCache.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCache.hpp"
 
 namespace krys::web::css
 {

@@ -36,7 +36,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/StringAtom.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascadeFonts.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeFonts.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
 
 namespace krys::web

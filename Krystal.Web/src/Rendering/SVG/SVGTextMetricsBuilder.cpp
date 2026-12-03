@@ -19,7 +19,7 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextMetricsBuilder.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascadeCache.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/GlyphBuffer.hpp"
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
 #include "Krystal.Web/Graphics/TextRuns/WidthIterator.hpp"

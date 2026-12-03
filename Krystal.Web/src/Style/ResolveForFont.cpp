@@ -40,7 +40,7 @@
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Style/Builder/FontSizeFunctions.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"

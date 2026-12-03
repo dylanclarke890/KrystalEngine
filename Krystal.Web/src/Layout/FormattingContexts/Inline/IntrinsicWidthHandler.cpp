@@ -25,7 +25,7 @@
 
 #include <algorithm>
 
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBuilder.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/IntrinsicWidthHandler.hpp"

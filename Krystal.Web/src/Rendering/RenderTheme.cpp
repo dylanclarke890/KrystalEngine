@@ -46,7 +46,7 @@
 #include "Krystal.Web/Graphics/Controls/TextAreaPart.hpp"
 #include "Krystal.Web/Graphics/Controls/TextFieldPart.hpp"
 #include "Krystal.Web/Graphics/Controls/ToggleButtonPart.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/TextRuns/StringTruncator.hpp"
 #include "Krystal.Web/Html/Elements/HTMLButtonElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDataListElement.hpp"

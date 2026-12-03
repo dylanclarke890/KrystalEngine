@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/DataRef.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/Style/StyleFontData.hpp"
 #include "Krystal.Web/Style/Values/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/CSS2/BorderSpacing.hpp"

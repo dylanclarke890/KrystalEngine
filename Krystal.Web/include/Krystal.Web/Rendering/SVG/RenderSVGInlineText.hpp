@@ -23,7 +23,7 @@
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutAttributes.hpp"
 

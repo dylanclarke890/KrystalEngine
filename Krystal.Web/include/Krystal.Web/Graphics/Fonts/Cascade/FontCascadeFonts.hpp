@@ -31,7 +31,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontRanges.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontRanges.hpp"
 #include "Krystal.Web/Graphics/Fonts/GlyphPage.hpp"
 #include "Krystal.Web/Graphics/TextRuns/WidthCache.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"

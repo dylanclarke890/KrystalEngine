@@ -27,11 +27,11 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/Fonts/FontCascadeCache.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCache.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascadeDescription.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelector.hpp"
 
 namespace krys::web

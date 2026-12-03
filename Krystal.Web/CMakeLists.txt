@@ -1448,14 +1448,15 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp
   include/Krystal.Web/Graphics/Filters/FilterStyle.hpp
   include/Krystal.Web/Graphics/Filters/ResolvedFilter.hpp
+  include/Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp
+  include/Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCache.hpp
+  include/Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp
+  include/Krystal.Web/Graphics/Fonts/Cascade/FontCascadeFonts.hpp
+  include/Krystal.Web/Graphics/Fonts/Cascade/FontRanges.hpp
   include/Krystal.Web/Graphics/Fonts/FallbackFontCache.hpp
   include/Krystal.Web/Graphics/Fonts/Font.hpp
   include/Krystal.Web/Graphics/Fonts/FontBaseline.hpp
   include/Krystal.Web/Graphics/Fonts/FontCache.hpp
-  include/Krystal.Web/Graphics/Fonts/FontCascade.hpp
-  include/Krystal.Web/Graphics/Fonts/FontCascadeCache.hpp
-  include/Krystal.Web/Graphics/Fonts/FontCascadeDescription.hpp
-  include/Krystal.Web/Graphics/Fonts/FontCascadeFonts.hpp
   include/Krystal.Web/Graphics/Fonts/FontCreationContext.hpp
   include/Krystal.Web/Graphics/Fonts/FontDatabase.hpp
   include/Krystal.Web/Graphics/Fonts/FontDescription.hpp
@@ -1465,7 +1466,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Fonts/FontMetrics.hpp
   include/Krystal.Web/Graphics/Fonts/FontPalette.hpp
   include/Krystal.Web/Graphics/Fonts/FontPaletteValues.hpp
-  include/Krystal.Web/Graphics/Fonts/FontRanges.hpp
   include/Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp
   include/Krystal.Web/Graphics/Fonts/FontSelector.hpp
   include/Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp
@@ -1595,20 +1595,20 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Filters/FilterFunctions.cpp
   src/Graphics/Filters/FilterOutsets.cpp
   src/Graphics/Filters/ResolvedFilter.cpp
+  src/Graphics/Fonts/Cascade/FontCascade.cpp
+  src/Graphics/Fonts/Cascade/FontCascadeCache.cpp
+  src/Graphics/Fonts/Cascade/FontCascadeDescription.cpp
+  src/Graphics/Fonts/Cascade/FontCascadeFonts.cpp
+  src/Graphics/Fonts/Cascade/FontRanges.cpp
   src/Graphics/Fonts/FallbackFontCache.cpp
   src/Graphics/Fonts/Font.cpp
   src/Graphics/Fonts/FontCache.cpp
-  src/Graphics/Fonts/FontCascade.cpp
-  src/Graphics/Fonts/FontCascadeCache.cpp
-  src/Graphics/Fonts/FontCascadeDescription.cpp
-  src/Graphics/Fonts/FontCascadeFonts.cpp
   src/Graphics/Fonts/FontDatabase.cpp
   src/Graphics/Fonts/FontDescription.cpp
   src/Graphics/Fonts/FontFeatureValues.cpp
   src/Graphics/Fonts/FontGenericFamilies.cpp
   src/Graphics/Fonts/FontHarfBuzz.cpp
   src/Graphics/Fonts/FontInstance.cpp
-  src/Graphics/Fonts/FontRanges.cpp
   src/Graphics/Fonts/FontSelectionAlgorithm.cpp
   src/Graphics/Fonts/OpenTypeMathData.cpp
   src/Graphics/Fonts/WOFFFileFormat.cpp

@@ -497,9 +497,9 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/DisplayLists/DisplayListRecorder.cpp
   tests/Graphics/Filters/FilterFunctions.cpp
   tests/Graphics/Filters/FilterOutput.cpp
+  tests/Graphics/Fonts/Cascade/FontCascade.cpp
   tests/Graphics/Fonts/Font.cpp
   tests/Graphics/Fonts/FontCache.cpp
-  tests/Graphics/Fonts/FontCascade.cpp
   tests/Graphics/Fonts/FontDatabase.cpp
   tests/Graphics/Fonts/FontDescription.cpp
   tests/Graphics/Fonts/FontFeatureValues.cpp
