@@ -29,7 +29,6 @@
 
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
@@ -40,22 +39,149 @@
 
 namespace krys::web
 {
-  constexpr float SmallCapsFontSizeMultiplier = 0.7f;
-  constexpr float EmphasisMarkFontSizeMultiplier = 0.5f;
-
-  Ref<Font> Font::Create(const FontInstance &instance, Origin origin, FontIsInterstitial interstitial,
-                         Visibility visibility, IsOrientationFallback orientationFallback) noexcept
+  namespace
   {
-    return AdoptRef(*new Font(instance, origin, interstitial, visibility, orientationFallback));
+    constexpr float SmallCapsFontScale = 0.7f;
+    constexpr float EmphasisMarkFontScale = 0.5f;
+
+    /// @brief Pixels per design unit of @p instance's face.
+    KRYS_NODISCARD float FontUnitScale(const FontInstance &instance) noexcept
+    {
+      auto *face = instance.Face.get();
+      return face && face->UnitsPerEm() ? instance.Size / static_cast<float>(face->UnitsPerEm()) : 0;
+    }
+
+    KRYS_NODISCARD text::GlyphOrientation GlyphOrientationFor(FontOrientation orientation) noexcept
+    {
+      return orientation == FontOrientation::Vertical ? text::GlyphOrientation::Vertical
+                                                      : text::GlyphOrientation::Horizontal;
+    }
+
+    /// @brief @p instance's metrics, in pixels, apart from the ones measured from glyphs.
+    KRYS_NODISCARD FontMetrics ReadFontMetrics(const FontInstance &instance) noexcept
+    {
+      FontMetrics metrics;
+      if (!instance.Size || !instance.Face)
+      {
+        return metrics;
+      }
+
+      const auto &face = *instance.Face;
+      const auto faceMetrics = face.Metrics();
+      const float scale = FontUnitScale(instance);
+      metrics.UnitsPerEm = face.UnitsPerEm();
+
+      // Unhinted, so that the ascent and descent together aren't taller than the line. A negative line gap
+      // counts as none, and the spacing it took away is given back.
+      metrics.Ascent = faceMetrics.Ascent * scale;
+      metrics.Descent = faceMetrics.Descent * scale;
+      const float lineGap = faceMetrics.LineGap * scale;
+      metrics.LineGap = std::max(lineGap, 0.f);
+      metrics.LineSpacing =
+        static_cast<float>(std::lround(metrics.Ascent) + std::lround(metrics.Descent) + std::lround(lineGap))
+        - std::min(lineGap, 0.f);
+
+      // The position is the underline's top edge, so its middle is half a thickness further down.
+      metrics.UnderlinePosition =
+        -(faceMetrics.UnderlinePosition + faceMetrics.UnderlineThickness / 2.f) * scale;
+      metrics.UnderlineThickness = faceMetrics.UnderlineThickness * scale;
+
+      // Without the OS/2 table's heights, measure a letter that has the height.
+      auto measuredHeight = [&](Maybe<float> fromTable, char32 letter)
+      {
+        if (fromTable && *fromTable)
+        {
+          return *fromTable * scale;
+        }
+        const auto orientation = GlyphOrientationFor(instance.Orientation);
+        const auto bounds = face.GlyphBounds(face.GlyphIndex(letter), orientation);
+        if (!bounds)
+        {
+          return 0.f;
+        }
+        return (orientation == text::GlyphOrientation::Horizontal ? bounds->Height() : bounds->Width())
+               * scale;
+      };
+      metrics.CapHeight = measuredHeight(faceMetrics.CapHeight, U'T');
+      metrics.XHeight = measuredHeight(faceMetrics.XHeight, U'x');
+      return metrics;
+    }
+
+    /// @brief Where @p codePoint's answer goes in `Font::_supportsCodePoint`, for the characters the glyph
+    /// pages don't map as the face does: controls and formatting characters.
+    KRYS_NODISCARD Maybe<uint32> RememberedCodePointIndex(char32 codePoint) noexcept
+    {
+      if (codePoint < 0x20)
+      {
+        return codePoint;
+      }
+      if (codePoint >= 0x7F && codePoint < 0xA0)
+      {
+        return codePoint - 0x7F + 0x20;
+      }
+      switch (codePoint)
+      {
+        case text::SoftHyphen:                 return 0x41;
+        case text::NewlineCharacter:           return 0x42;
+        case text::TabCharacter:               return 0x43;
+        case text::NoBreakSpace:               return 0x44;
+        case text::NarrowNoBreakSpace:         return 0x45;
+        case text::LeftToRightMark:            return 0x46;
+        case text::RightToLeftMark:            return 0x47;
+        case text::LeftToRightEmbed:           return 0x48;
+        case text::RightToLeftEmbed:           return 0x49;
+        case text::LeftToRightOverride:        return 0x4A;
+        case text::RightToLeftOverride:        return 0x4B;
+        case text::LeftToRightIsolate:         return 0x4C;
+        case text::RightToLeftIsolate:         return 0x4D;
+        case text::ZeroWidthNonJoiner:         return 0x4E;
+        case text::ZeroWidthJoiner:            return 0x4F;
+        case text::PopDirectionalFormatting:   return 0x50;
+        case text::PopDirectionalIsolate:      return 0x51;
+        case text::FirstStrongIsolate:         return 0x52;
+        case text::ObjectReplacementCharacter: return 0x53;
+        case text::ZeroWidthNoBreakSpace:      return 0x54;
+        default:                               return null;
+      }
+    }
   }
 
-  Font::Font(const FontInstance &instance, Origin origin, FontIsInterstitial interstitial,
-             Visibility visibility, IsOrientationFallback orientationFallback) noexcept
-      : _instance(instance), _attributes({origin, interstitial, visibility, orientationFallback})
+  Ref<Font> Font::Create(const FontInstance &instance, FontOptions options) noexcept
   {
-    InitMetrics();
-    InitGlyphs();
-    InitCharWidths();
+    return AdoptRef(*new Font(instance, options));
+  }
+
+  Font::Font(const FontInstance &instance, FontOptions options) noexcept
+      : _instance(instance), _options(options), _metrics(ReadFontMetrics(instance)),
+        _isFixedPitch(instance.IsFixedPitch())
+  {
+    // The space is what a glyph without an advance is measured as, so it's measured first.
+    _spaceGlyph = GlyphForCharacter(text::Space);
+    _spaceWidth = MeasureGlyphWidth(_instance.Face ? _instance.Face->GlyphIndex(text::Space) : 0);
+
+    // A face that draws the zero width space with its space glyph has no zero width space of its own.
+    _zeroWidthSpaceGlyph = GlyphForCharacter(text::ZeroWidthSpace);
+    if (_zeroWidthSpaceGlyph == _spaceGlyph)
+    {
+      _zeroWidthSpaceGlyph = 0;
+    }
+
+    // `ch` is the advance of `0`, and `ic` that of 水, or 1em without one.
+    // https://drafts.csswg.org/css-values-4/#ic
+    if (auto zero = GlyphForCharacter(U'0'))
+    {
+      _metrics.ZeroWidth = WidthForGlyph(zero);
+    }
+    _metrics.IdeogramWidth = GetGlyphPage(GlyphPage::PageNumberForCodePoint(text::CjkWater))
+                               ? WidthForGlyph(GlyphForCharacter(text::CjkWater))
+                               : _instance.Size;
+
+    _avgCharWidth = _metrics.ZeroWidth.value_or(0);
+    if (_avgCharWidth <= 0)
+    {
+      _avgCharWidth = _metrics.XHeight.value_or(0);
+    }
+    _maxCharWidth = std::max(_avgCharWidth, _metrics.Ascent);
     // FIXME: Vertical metrics for vertical text (OpenTypeVerticalData), once there's vertical text layout.
   }
 
@@ -64,572 +190,60 @@ namespace krys::web
     FallbackFontCache::Singleton().Remove(this);
   }
 
-  void Font::InitCharWidths() noexcept
+  utf8_string Font::Description() const noexcept
   {
-    const GlyphPage *glyphPageZero = GetGlyphPage(GlyphPage::PageNumberForCodePoint(U'0'));
-
-    // Treat the width of a '0' as the avgCharWidth.
-    if (_avgCharWidth <= 0.f && glyphPageZero)
-    {
-      text::Glyph digitZeroGlyph = glyphPageZero->GlyphDataForCharacter(U'0').Glyph;
-      if (digitZeroGlyph)
-      {
-        _avgCharWidth = WidthForGlyph(digitZeroGlyph);
-      }
-    }
-
-    // If we can't retrieve the width of a '0', fall back to the x height.
-    if (_avgCharWidth <= 0.f)
-    {
-      _avgCharWidth = _fontMetrics.XHeight().value_or(0);
-    }
-
-    if (_maxCharWidth <= 0.f)
-    {
-      _maxCharWidth = std::max(_avgCharWidth, _fontMetrics.Ascent());
-    }
+    return _options.Origin == FontOrigin::Remote ? utf8_string {u8"[custom font]"} : _instance.Description();
   }
 
-  void Font::InitGlyphs() noexcept
-  {
-    const GlyphPage *glyphPageZeroWidthSpace =
-      GetGlyphPage(GlyphPage::PageNumberForCodePoint(text::ZeroWidthSpace));
-    char32 zeroWidthSpaceCharacter = text::ZeroWidthSpace;
-    if (glyphPageZeroWidthSpace)
-    {
-      _zeroWidthSpaceGlyph = glyphPageZeroWidthSpace->GlyphDataForCharacter(zeroWidthSpaceCharacter).Glyph;
-    }
-
-    if (const GlyphPage *page = GetGlyphPage(GlyphPage::PageNumberForCodePoint(text::Space)))
-    {
-      _spaceGlyph = page->GlyphDataForCharacter(text::Space).Glyph;
-    }
-
-    // Force the glyph for ZERO WIDTH SPACE to have zero width, unless it is shared with SPACE.
-    // Helvetica is an example of a non-zero width ZERO WIDTH SPACE glyph.
-    // See <http://bugs.webkit.org/show_bug.cgi?id=13178> and Font::isZeroWidthSpaceGlyph()
-    if (_zeroWidthSpaceGlyph == _spaceGlyph)
-    {
-      _zeroWidthSpaceGlyph = 0;
-    }
-
-    // widthForGlyph depends on m_zeroWidthSpaceGlyph having the correct value.
-    // Therefore all calls to widthForGlyph must happen after this point.
-
-    text::Glyph zeroGlyph = {0};
-    if (const GlyphPage *page = GetGlyphPage(GlyphPage::PageNumberForCodePoint(U'0')))
-    {
-      zeroGlyph = page->GlyphDataForCharacter(U'0').Glyph;
-    }
-    if (zeroGlyph)
-    {
-      _fontMetrics.SetZeroWidth(WidthForGlyph(zeroGlyph));
-    }
-
-    // Use the width of the CJK water ideogram (U+6C34) as the
-    // approximated width of ideograms in the font, as mentioned in
-    // https://www.w3.org/TR/css-values-4/#ic. This is currently only used
-    // to support the ic unit. If the width is not available, falls back to
-    // 1em as specified.
-    if (const GlyphPage *page = GetGlyphPage(GlyphPage::PageNumberForCodePoint(text::CjkWater)))
-    {
-      auto glyph = page->GlyphDataForCharacter(text::CjkWater).Glyph;
-      _fontMetrics.SetIdeogramWidth(WidthForGlyph(glyph));
-    }
-    else
-    {
-      _fontMetrics.SetIdeogramWidth(Instance().Size);
-    }
-
-    // spaceWidth() handles adding in the synthetic bold.
-    _spaceWidth = WidthForGlyph(_spaceGlyph, SyntheticBoldInclusion::Exclude);
-    auto amountToAdjustLineGap = std::min(_fontMetrics.LineGap(), 0.0f);
-    _fontMetrics.SetLineGap(_fontMetrics.LineGap() - amountToAdjustLineGap);
-    _fontMetrics.SetLineSpacing(_fontMetrics.LineSpacing() - amountToAdjustLineGap);
-    DeterminePitch();
-  }
-
-  KRYS_NODISCARD static Maybe<size_t> CodePointSupportIndex(char32 codePoint) noexcept
-  {
-    // FIXME: Consider reordering these so the most common ones are at the front.
-    // Doing this could cause the BitVector to fit inside inline storage and therefore
-    // be both a performance and a memory progression.
-    if (codePoint < 0x20)
-    {
-      return codePoint;
-    }
-    if (codePoint >= 0x7F && codePoint < 0xA0)
-    {
-      return codePoint - 0x7F + 0x20;
-    }
-    switch (codePoint)
-    {
-      case text::SoftHyphen:                 return 0x41;
-      case text::NewlineCharacter:           return 0x42;
-      case text::TabCharacter:               return 0x43;
-      case text::NoBreakSpace:               return 0x44;
-      case text::NarrowNoBreakSpace:         return 0x45;
-      case text::LeftToRightMark:            return 0x46;
-      case text::RightToLeftMark:            return 0x47;
-      case text::LeftToRightEmbed:           return 0x48;
-      case text::RightToLeftEmbed:           return 0x49;
-      case text::LeftToRightOverride:        return 0x4A;
-      case text::RightToLeftOverride:        return 0x4B;
-      case text::LeftToRightIsolate:         return 0x4C;
-      case text::RightToLeftIsolate:         return 0x4D;
-      case text::ZeroWidthNonJoiner:         return 0x4E;
-      case text::ZeroWidthJoiner:            return 0x4F;
-      case text::PopDirectionalFormatting:   return 0x50;
-      case text::PopDirectionalIsolate:      return 0x51;
-      case text::FirstStrongIsolate:         return 0x52;
-      case text::ObjectReplacementCharacter: return 0x53;
-      case text::ZeroWidthNoBreakSpace:      return 0x54;
-      default:                               return null;
-    }
-  }
-
-  KRYS_NODISCARD static RefPtr<GlyphPage> CreateAndFillGlyphPage(uint32 pageNumber, const Font &font) noexcept
-  {
-    uint32 glyphPageSize = GlyphPage::SizeForPageNumber(pageNumber);
-
-    char32 start = GlyphPage::StartingCodePointInPageNumber(pageNumber);
-    Array<char32, GlyphPage::Size> codePoints;
-    for (uint32 i = 0; i < glyphPageSize; i++)
-    {
-      codePoints[i] = start + i;
-    }
-
-    // Now that we have a buffer full of characters, we want to get back an array
-    // of glyph indices. This part involves calling into the platform-specific
-    // routine of our glyph map for actually filling in the page with the glyphs.
-    // Success is not guaranteed. For example, Times fails to fill page 260, giving glyph data
-    // for only 128 out of 256 characters.
-    Ref glyphPage = GlyphPage::Create(font);
-
-    bool haveGlyphs = glyphPage->Fill(Span<const char32>(codePoints.data(), glyphPageSize));
-    if (!haveGlyphs)
-    {
-      return nullptr;
-    }
-
-    return glyphPage;
-  }
+#pragma region Glyphs
 
   const GlyphPage *Font::GetGlyphPage(uint32 pageNumber) const noexcept
   {
-    auto [it, isNewEntry] = _glyphPages.try_emplace(pageNumber, nullptr);
-    if (isNewEntry)
+    auto [it, isNew] = _glyphPages.try_emplace(pageNumber, nullptr);
+    if (isNew)
     {
-      it->second = CreateAndFillGlyphPage(pageNumber, *this);
+      Array<char32, GlyphPage::Size> codePoints;
+      const char32 first = GlyphPage::StartingCodePointInPageNumber(pageNumber);
+      for (uint32 i = 0; i < GlyphPage::Size; ++i)
+      {
+        codePoints[i] = first + i;
+      }
+      // A page the face has none of stays null, so the next font is asked.
+      Ref page = GlyphPage::Create(*this);
+      if (page->Fill(Span<const char32>(codePoints.data(), codePoints.size())))
+      {
+        it->second = krys::move(page);
+      }
     }
     return it->second.get();
   }
 
   text::Glyph Font::GlyphForCharacter(char32 character) const noexcept
   {
-    const GlyphPage *page = GetGlyphPage(GlyphPage::PageNumberForCodePoint(character));
-    if (!page)
-    {
-      return 0;
-    }
-    return page->GlyphForCharacter(character);
+    const auto *page = GetGlyphPage(GlyphPage::PageNumberForCodePoint(character));
+    return page ? page->GlyphForCharacter(character) : text::Glyph {0};
   }
 
   GlyphData Font::GlyphDataForCharacter(char32 character) const noexcept
   {
-    const GlyphPage *page = GetGlyphPage(GlyphPage::PageNumberForCodePoint(character));
-    if (!page)
-    {
-      return GlyphData();
-    }
-    return page->GlyphDataForCharacter(character);
-  }
-
-  auto Font::EnsureDerivedFontData() const noexcept -> DerivedFonts &
-  {
-    if (!_derivedFontData)
-    {
-      _derivedFontData = CreateUnique<DerivedFonts>();
-    }
-    return *_derivedFontData;
-  }
-
-  const Font &Font::VerticalRightOrientationFont() const noexcept
-  {
-    DerivedFonts &derivedFontData = EnsureDerivedFontData();
-    if (!derivedFontData.VerticalRightOrientationFont)
-    {
-      auto verticalRightInstance = _instance;
-      verticalRightInstance.Orientation = FontOrientation::Horizontal;
-      derivedFontData.VerticalRightOrientationFont =
-        Create(verticalRightInstance, GetOrigin(), FontIsInterstitial::No, Visibility::Visible,
-               IsOrientationFallback::Yes);
-    }
-    krys_debug_assert(derivedFontData.VerticalRightOrientationFont.get() != this);
-    return *derivedFontData.VerticalRightOrientationFont;
-  }
-
-  const Font &Font::UprightOrientationFont() const noexcept
-  {
-    DerivedFonts &derivedFontData = EnsureDerivedFontData();
-    if (!derivedFontData.UprightOrientationFont)
-    {
-      derivedFontData.UprightOrientationFont = Create(_instance, GetOrigin(), FontIsInterstitial::No,
-                                                      Visibility::Visible, IsOrientationFallback::Yes);
-    }
-    krys_debug_assert(derivedFontData.UprightOrientationFont.get() != this);
-    return *derivedFontData.UprightOrientationFont;
-  }
-
-  const Font &Font::InvisibleFont() const noexcept
-  {
-    DerivedFonts &derivedFontData = EnsureDerivedFontData();
-    if (!derivedFontData.InvisibleFont)
-    {
-      derivedFontData.InvisibleFont =
-        Create(_instance, GetOrigin(), FontIsInterstitial::Yes, Visibility::Invisible);
-    }
-    krys_debug_assert(derivedFontData.InvisibleFont.get() != this);
-    return *derivedFontData.InvisibleFont;
-  }
-
-  const Font *Font::SmallCapsFont(const FontDescription &fontDescription) const noexcept
-  {
-    DerivedFonts &derivedFontData = EnsureDerivedFontData();
-    if (!derivedFontData.SmallCapsFont)
-    {
-      derivedFontData.SmallCapsFont = CreateScaledFont(fontDescription, SmallCapsFontSizeMultiplier);
-    }
-    krys_debug_assert(derivedFontData.SmallCapsFont.get() != this);
-    return derivedFontData.SmallCapsFont.get();
-  }
-
-  SizeF Font::ApplyTransforms(GlyphBuffer &, uint32, uint32, bool, bool, const StringAtom &, utf8_stringview,
-                              text::TextDirection) noexcept
-  {
-    return SizeF {};
-  }
-
-  RefPtr<Font> Font::HalfWidthFont() const noexcept
-  {
-    DerivedFonts &derivedFontData = EnsureDerivedFontData();
-    if (!derivedFontData.HalfWidthFont)
-    {
-      derivedFontData.HalfWidthFont = CreateHalfWidthFont();
-    }
-    krys_debug_assert(derivedFontData.HalfWidthFont.get() != this);
-    return derivedFontData.HalfWidthFont;
-  }
-
-  const Font &Font::NoSynthesizableFeaturesFont() const noexcept
-  {
-    return *this;
-  }
-
-  const Font *Font::EmphasisMarkFont(const FontDescription &fontDescription) const noexcept
-  {
-    DerivedFonts &derivedFontData = EnsureDerivedFontData();
-    if (!derivedFontData.EmphasisMarkFont)
-    {
-      derivedFontData.EmphasisMarkFont = CreateScaledFont(fontDescription, EmphasisMarkFontSizeMultiplier);
-    }
-    krys_debug_assert(derivedFontData.EmphasisMarkFont.get() != this);
-    return derivedFontData.EmphasisMarkFont.get();
-  }
-
-  const Font &Font::BrokenIdeographFont() const noexcept
-  {
-    DerivedFonts &derivedFontData = EnsureDerivedFontData();
-    if (!derivedFontData.BrokenIdeographFont)
-    {
-      auto font = Create(_instance, GetOrigin(), FontIsInterstitial::No);
-      derivedFontData.BrokenIdeographFont = krys::move(font);
-    }
-    krys_debug_assert(derivedFontData.BrokenIdeographFont.get() != this);
-    return *derivedFontData.BrokenIdeographFont;
-  }
-
-  const OpenTypeMathData *Font::MathData() const noexcept
-  {
-    if (IsInterstitial())
-    {
-      return nullptr;
-    }
-    if (!_mathDataChecked)
-    {
-      _mathDataChecked = true;
-      auto mathData = OpenTypeMathData::Create(_instance);
-      if (mathData->HasMathData())
-      {
-        _mathData = krys::move(mathData);
-      }
-    }
-    return _mathData.get();
-  }
-
-  utf8_string Font::Description() const noexcept
-  {
-    if (GetOrigin() == Origin::Remote)
-    {
-      return u8"[custom font]";
-    }
-
-    return Instance().Description();
-  }
-
-  RefPtr<Font> Font::FallbackFontForCharacterCluster(utf8_stringview characterCluster,
-                                                     const FontDescription &description,
-                                                     ResolvedEmojiPolicy resolvedEmojiPolicy) const noexcept
-  {
-    return FallbackFontCache::Singleton().FallbackFontForCharacterCluster(this, characterCluster, description,
-                                                                          resolvedEmojiPolicy);
+    const auto *page = GetGlyphPage(GlyphPage::PageNumberForCodePoint(character));
+    return page ? page->GlyphDataForCharacter(character) : GlyphData();
   }
 
   bool Font::SupportsCodePoint(char32 character) const noexcept
   {
-    // This is very similar to static_cast<bool>(glyphForCharacter(character))
-    // except that glyphForCharacter() maps certain code points to ZWS (because they
-    // shouldn't be visible). This function doesn't do that mapping, and instead is
-    // as honest as possible about what code points the font supports. This is so
-    // that we can accurately determine which characters are supported by this font
-    // so we know which boundaries to break strings when we send them to the complex
-    // text codepath. The complex text codepath is totally separate from this ZWS
-    // replacement logic (because CoreText handles those characters instead of WebKit).
-    if (auto index = CodePointSupportIndex(character))
+    // The glyph pages draw controls and default ignorable characters the face lacks as zero width spaces,
+    // so for those the face is asked (once).
+    if (auto index = RememberedCodePointIndex(character))
     {
-      if (_codePointSupport.size() < 2 * (*index + 1))
+      auto &supported = _supportsCodePoint[*index];
+      if (!supported)
       {
-        _codePointSupport.resize(2 * (*index + 1));
+        supported = FaceSupportsCodePoint(character);
       }
-      bool hasBeenSet = _codePointSupport[2 * *index];
-      _codePointSupport[2 * *index] = true;
-      if (!hasBeenSet && FaceSupportsCodePoint(character))
-      {
-        _codePointSupport[2 * *index + 1] = true;
-      }
-      return _codePointSupport[2 * *index + 1];
+      return *supported;
     }
     return GlyphForCharacter(character);
-  }
-
-  bool Font::CanRenderCombiningCharacterSequence(utf8_stringview text) const noexcept
-  {
-    text::CodePointIterator it {text};
-    while (!it.AtEnd())
-    {
-      auto codePoint = *it;
-      ++it;
-
-      if (!it.AtEnd() && text::IsVariationSelector(*it))
-      {
-        if (!FaceSupportsCodePoint(codePoint, *it))
-        {
-          // Try the characters individually.
-          if (!SupportsCodePoint(codePoint) || !SupportsCodePoint(*it))
-          {
-            return false;
-          }
-        }
-        ++it;
-        continue;
-      }
-
-      if (!SupportsCodePoint(codePoint))
-      {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  ColorGlyphType Font::ColorGlyphType(text::Glyph) noexcept
-  {
-    // FIXME: https://bugs.webkit.org/show_bug.cgi?id=259205 Determine if the glyph is a color glyph or not.
-    return ColorGlyphType::Outline;
-  }
-
-  RectF Font::BoundsForGlyph(text::Glyph glyph) const noexcept
-  {
-    if (IsZeroWidthSpaceGlyph(glyph))
-    {
-      return RectF();
-    }
-
-    RectF bounds;
-    if (_glyphToBoundsMap)
-    {
-      bounds = _glyphToBoundsMap->MetricsForGlyph(glyph);
-      if (bounds.Width() != GlyphSizeUnknown)
-      {
-        return bounds;
-      }
-    }
-
-    bounds = MeasureGlyphBounds(glyph);
-    if (!_glyphToBoundsMap)
-    {
-      _glyphToBoundsMap = CreateUnique<GlyphMetricsMap<RectF>>();
-    }
-    _glyphToBoundsMap->SetMetricsForGlyph(glyph, bounds);
-    return bounds;
-  }
-
-  float Font::WidthForGlyph(text::Glyph glyph, SyntheticBoldInclusion syntheticBoldInclusion) const noexcept
-  {
-    // The optimization of returning 0 for the zero-width-space glyph is incorrect for the LastResort font,
-    // used in place of the actual font when isLoading() is true on both macOS and iOS.
-    // The zero-width-space glyph in that font does not have a width of zero and, further, that glyph is used
-    // for many other characters and must not be zero width when used for them.
-    if (IsZeroWidthSpaceGlyph(glyph) && !IsInterstitial())
-    {
-      return 0;
-    }
-
-    float width = _glyphToWidthMap.MetricsForGlyph(glyph);
-    if (width != GlyphSizeUnknown)
-    {
-      return width
-             + (syntheticBoldInclusion == SyntheticBoldInclusion::Incorporate ? SyntheticBoldOffset() : 0);
-    }
-
-    width = MeasureGlyphWidth(glyph);
-
-    _glyphToWidthMap.SetMetricsForGlyph(glyph, width);
-    return width
-           + (syntheticBoldInclusion == SyntheticBoldInclusion::Incorporate ? SyntheticBoldOffset() : 0);
-  }
-
-  // MARK: - FreeType
-
-  /// @brief Converts lengths in font units to pixels at the font's size.
-  KRYS_NODISCARD static float Scale(const FontInstance &instance) noexcept
-  {
-    auto *face = instance.Face.get();
-    return face && face->UnitsPerEm() ? instance.Size / static_cast<float>(face->UnitsPerEm()) : 0;
-  }
-
-  KRYS_NODISCARD static text::GlyphOrientation ToGlyphOrientation(FontOrientation orientation) noexcept
-  {
-    return orientation == FontOrientation::Vertical ? text::GlyphOrientation::Vertical
-                                                    : text::GlyphOrientation::Horizontal;
-  }
-
-  void Font::InitMetrics() noexcept
-  {
-    if (!_instance.Size || !_instance.Face)
-    {
-      return;
-    }
-
-    auto &freeTypeFace = *_instance.Face;
-    const auto faceMetrics = freeTypeFace.Metrics();
-    float scale = Scale(_instance);
-
-    // Unhinted metrics, so that the sum of ascent and descent isn't larger than the line height.
-    float ascent = faceMetrics.Ascent * scale;
-    float descent = faceMetrics.Descent * scale;
-    float lineGap = faceMetrics.LineGap * scale;
-    Maybe<float> capHeight;
-    Maybe<float> xHeight;
-    if (faceMetrics.CapHeight)
-    {
-      capHeight = *faceMetrics.CapHeight * scale;
-    }
-    if (faceMetrics.XHeight)
-    {
-      xHeight = *faceMetrics.XHeight * scale;
-    }
-    Maybe<unsigned> unitsPerEm = freeTypeFace.UnitsPerEm();
-    Maybe<float> underlinePosition;
-    Maybe<float> underlineThickness;
-
-    // The scale factor of the font matrix is the font's size (a synthetic oblique skew doesn't change it).
-    underlinePosition = -((faceMetrics.UnderlinePosition + faceMetrics.UnderlineThickness / 2.f)
-                          / static_cast<float>(*unitsPerEm))
-                        * _instance.Size;
-    underlineThickness = (faceMetrics.UnderlineThickness / static_cast<float>(*unitsPerEm)) * _instance.Size;
-
-    // We approximate capHeight and xHeight from the glyphs' extents unless the OS/2 table has them.
-    auto heightOfCharacter = [&](char32 character) -> float
-    {
-      auto bounds = freeTypeFace.GlyphBounds(freeTypeFace.GlyphIndex(character),
-                                             ToGlyphOrientation(_instance.Orientation));
-      if (!bounds)
-      {
-        return 0;
-      }
-      return (_instance.Orientation == FontOrientation::Horizontal ? bounds->Height() : bounds->Width())
-             * scale;
-    };
-    if (!capHeight.has_value() || !capHeight.value())
-    {
-      capHeight = heightOfCharacter(U'T');
-    }
-    if (!xHeight.has_value() || !xHeight.value())
-    {
-      xHeight = heightOfCharacter(U'x');
-    }
-
-    _fontMetrics.SetAscent(ascent);
-    _fontMetrics.SetDescent(descent);
-    _fontMetrics.SetCapHeight(capHeight.value());
-    _fontMetrics.SetLineSpacing(
-      static_cast<float>(std::lroundf(ascent) + std::lroundf(descent) + std::lroundf(lineGap)));
-    _fontMetrics.SetLineGap(lineGap);
-    _fontMetrics.SetXHeight(xHeight.value());
-    if (unitsPerEm)
-    {
-      _fontMetrics.SetUnitsPerEm(unitsPerEm.value());
-    }
-    if (underlinePosition)
-    {
-      _fontMetrics.SetUnderlinePosition(underlinePosition.value());
-    }
-    if (underlineThickness)
-    {
-      _fontMetrics.SetUnderlineThickness(underlineThickness.value());
-    }
-
-    _spaceWidth = MeasureGlyphWidth(freeTypeFace.GlyphIndex(text::Space));
-
-    // Synthetic bold emboldens the glyphs as they're drawn but keeps their advances, as Chrome does.
-    _syntheticBoldOffset = 0.f;
-  }
-
-  RefPtr<Font> Font::CreateScaledFont(const FontDescription &fontDescription,
-                                      float scaleFactor) const noexcept
-  {
-    krys_debug_assert(_instance.Face);
-    return Font::Create({.Face = _instance.Face,
-                         .Size = scaleFactor * _instance.Size,
-                         .Synthetic = _instance.Synthetic,
-                         .Orientation = fontDescription.Orientation()},
-                        GetOrigin(), FontIsInterstitial::No);
-  }
-
-  RefPtr<Font> Font::CreateHalfWidthFont() const noexcept
-  {
-    // FIXME: Half-width fonts (the font's `hwid` feature, for text-combine-upright).
-    return nullptr;
-  }
-
-  void Font::DeterminePitch() noexcept
-  {
-    _treatAsFixedPitch = _instance.IsFixedPitch();
-  }
-
-  bool Font::VariantCapsSupportedForSynthesis(FontVariantCaps fontVariantCaps) noexcept
-  {
-    switch (fontVariantCaps)
-    {
-      case FontVariantCaps::Small:
-      case FontVariantCaps::Petite:
-      case FontVariantCaps::AllSmall:
-      case FontVariantCaps::AllPetite: return false;
-      default:
-        // Synthesis only supports the variant-caps values listed above.
-        return true;
-    }
   }
 
   bool Font::FaceSupportsCodePoint(char32 character, Maybe<char32> variation) const noexcept
@@ -642,57 +256,80 @@ namespace krys::web
     return variation ? !!face->GlyphIndex(character, *variation) : !!face->GlyphIndex(character);
   }
 
-  RectF Font::MeasureGlyphBounds(text::Glyph glyph) const noexcept
+  bool Font::CanRenderCombiningCharacterSequence(utf8_stringview text) const noexcept
   {
-    if (!_instance.Size || !_instance.Face)
+    for (text::CodePointIterator it {text}; !it.AtEnd();)
+    {
+      const char32 codePoint = *it;
+      ++it;
+      if (!it.AtEnd() && text::IsVariationSelector(*it))
+      {
+        // A face without the sequence can still draw its characters one by one.
+        const char32 selector = *it;
+        ++it;
+        if (!FaceSupportsCodePoint(codePoint, selector)
+            && (!SupportsCodePoint(codePoint) || !SupportsCodePoint(selector)))
+        {
+          return false;
+        }
+        continue;
+      }
+      if (!SupportsCodePoint(codePoint))
+      {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  float Font::WidthForGlyph(text::Glyph glyph) const noexcept
+  {
+    // An interstitial font's zero width space glyph can be drawn for other characters too, so it keeps its
+    // advance.
+    if (IsZeroWidthSpaceGlyph(glyph) && !IsInterstitial())
+    {
+      return 0;
+    }
+    float width = _widths.MetricsForGlyph(glyph);
+    if (width == GlyphSizeUnknown)
+    {
+      width = MeasureGlyphWidth(glyph);
+      _widths.SetMetricsForGlyph(glyph, width);
+    }
+    return width;
+  }
+
+  RectF Font::BoundsForGlyph(text::Glyph glyph) const noexcept
+  {
+    if (IsZeroWidthSpaceGlyph(glyph))
     {
       return RectF();
     }
-
-    auto bounds =
-      _instance.Face->GlyphBounds(glyph, ToGlyphOrientation(_instance.Orientation), _instance.Synthetic);
-    if (!bounds)
+    if (!_bounds)
     {
-      return RectF();
+      _bounds = CreateUnique<GlyphMetricsMap<RectF>>();
     }
-
-    // Font units have y pointing up; glyph bounds have it pointing down, from the baseline.
-    float scale = Scale(_instance);
-    float left = bounds->X() * scale;
-    float top = -bounds->Y() * scale;
-    float width = bounds->Width() * scale;
-    float height = bounds->Height() * scale;
-
-    return RectF(left, top, width, height);
+    RectF bounds = _bounds->MetricsForGlyph(glyph);
+    if (bounds.Width() == GlyphSizeUnknown)
+    {
+      bounds = MeasureGlyphBounds(glyph);
+      _bounds->SetMetricsForGlyph(glyph, bounds);
+    }
+    return bounds;
   }
 
   Path Font::PathForGlyph(text::Glyph glyph) const noexcept
   {
-    if (_glyphPathMap)
+    if (!_paths)
     {
-      if (const auto &path = _glyphPathMap->ExistingMetricsForGlyph(glyph))
-      {
-        return *path;
-      }
+      _paths = CreateUnique<GlyphMetricsMap<Maybe<Path>>>();
     }
-    auto path = MeasureGlyphPath(glyph);
-    if (!_glyphPathMap)
+    if (const auto &path = _paths->ExistingMetricsForGlyph(glyph))
     {
-      _glyphPathMap = CreateUnique<GlyphMetricsMap<Maybe<Path>>>();
+      return *path;
     }
-
-    _glyphPathMap->SetMetricsForGlyph(glyph, path);
-    return *_glyphPathMap->ExistingMetricsForGlyph(glyph);
-  }
-
-  Path Font::MeasureGlyphPath(text::Glyph glyph) const noexcept
-  {
-    auto *face = _instance.Face.get();
-    if (!_instance.Size || !face)
-    {
-      return Path();
-    }
-    return Path::FromPaintPath(face->GlyphOutline(glyph, _instance.Size, _instance.Synthetic));
+    _paths->SetMetricsForGlyph(glyph, MeasureGlyphPath(glyph));
+    return *_paths->ExistingMetricsForGlyph(glyph);
   }
 
   float Font::MeasureGlyphWidth(text::Glyph glyph) const noexcept
@@ -701,56 +338,189 @@ namespace krys::web
     {
       return 0;
     }
-
-    const auto advance = _instance.Face->GlyphAdvance(glyph, ToGlyphOrientation(_instance.Orientation));
-    if (!advance)
-    {
-      return _spaceWidth;
-    }
-    float width = *advance * Scale(_instance);
+    // Synthetic bold emboldens the glyphs as they're drawn but keeps their advances, as Chrome does. A glyph
+    // without an advance is as wide as a space.
+    const auto advance = _instance.Face->GlyphAdvance(glyph, GlyphOrientationFor(_instance.Orientation));
+    const float width = advance ? *advance * FontUnitScale(_instance) : 0;
     return width ? width : _spaceWidth;
   }
 
+  RectF Font::MeasureGlyphBounds(text::Glyph glyph) const noexcept
+  {
+    if (!_instance.Size || !_instance.Face)
+    {
+      return RectF();
+    }
+    const auto bounds =
+      _instance.Face->GlyphBounds(glyph, GlyphOrientationFor(_instance.Orientation), _instance.Synthetic);
+    if (!bounds)
+    {
+      return RectF();
+    }
+    // Font units have y pointing up.
+    const float scale = FontUnitScale(_instance);
+    return RectF(bounds->X() * scale, -bounds->Y() * scale, bounds->Width() * scale,
+                 bounds->Height() * scale);
+  }
+
+  Path Font::MeasureGlyphPath(text::Glyph glyph) const noexcept
+  {
+    if (!_instance.Size || !_instance.Face)
+    {
+      return Path();
+    }
+    return Path::FromPaintPath(_instance.Face->GlyphOutline(glyph, _instance.Size, _instance.Synthetic));
+  }
+
+  RefPtr<Font> Font::FallbackFontForCharacterCluster(utf8_stringview characterCluster,
+                                                     const FontDescription &description,
+                                                     ResolvedEmojiPolicy resolvedEmojiPolicy) const noexcept
+  {
+    return FallbackFontCache::Singleton().FallbackFontForCharacterCluster(this, characterCluster, description,
+                                                                          resolvedEmojiPolicy);
+  }
+
+  const OpenTypeMathData *Font::MathData() const noexcept
+  {
+    if (IsInterstitial())
+    {
+      return nullptr;
+    }
+    if (!_mathData)
+    {
+      auto mathData = OpenTypeMathData::Create(_instance);
+      _mathData = mathData->HasMathData() ? RefPtr<OpenTypeMathData>(krys::move(mathData)) : nullptr;
+    }
+    return _mathData->get();
+  }
+
+#pragma endregion
+
+#pragma region Derived fonts
+
+  template <typename TMake>
+  const Font &Font::DerivedFont(Derived kind, TMake make) const noexcept
+  {
+    auto &font = _derived[static_cast<uint32>(kind)];
+    if (!font)
+    {
+      font = make();
+      krys_debug_assert(font.get() != this);
+    }
+    return *font;
+  }
+
+  Ref<Font> Font::CreateScaledFont(const FontDescription &description, float scale) const noexcept
+  {
+    krys_debug_assert(_instance.Face);
+    return Create({.Face = _instance.Face,
+                   .Size = scale * _instance.Size,
+                   .Synthetic = _instance.Synthetic,
+                   .Orientation = description.Orientation()},
+                  {.Origin = _options.Origin});
+  }
+
+  const Font *Font::VariantFont(const FontDescription &description, FontVariant variant) const noexcept
+  {
+    switch (variant)
+    {
+      case SmallCapsVariant:       return SmallCapsFont(description);
+      case EmphasisMarkVariant:    return EmphasisMarkFont(description);
+      case BrokenIdeographVariant: return &BrokenIdeographFont();
+      case AutoVariant:
+      case NormalVariant:          break;
+    }
+    krys_debug_assert_msg(false, "a variant font is only asked for a variant");
+    return this;
+  }
+
+  const Font *Font::SmallCapsFont(const FontDescription &description) const noexcept
+  {
+    return &DerivedFont(Derived::SmallCaps,
+                        [&] { return CreateScaledFont(description, SmallCapsFontScale); });
+  }
+
+  const Font *Font::EmphasisMarkFont(const FontDescription &description) const noexcept
+  {
+    return &DerivedFont(Derived::EmphasisMark,
+                        [&] { return CreateScaledFont(description, EmphasisMarkFontScale); });
+  }
+
+  const Font &Font::BrokenIdeographFont() const noexcept
+  {
+    return DerivedFont(Derived::BrokenIdeograph,
+                       [&] { return Create(_instance, {.Origin = _options.Origin}); });
+  }
+
+  const Font &Font::VerticalRightOrientationFont() const noexcept
+  {
+    return DerivedFont(Derived::VerticalRight,
+                       [&]
+                       {
+                         auto sideways = _instance;
+                         sideways.Orientation = FontOrientation::Horizontal;
+                         return Create(sideways, {.Origin = _options.Origin, .IsOrientationFallback = true});
+                       });
+  }
+
+  const Font &Font::UprightOrientationFont() const noexcept
+  {
+    return DerivedFont(
+      Derived::Upright,
+      [&] { return Create(_instance, {.Origin = _options.Origin, .IsOrientationFallback = true}); });
+  }
+
+  const Font &Font::InvisibleFont() const noexcept
+  {
+    return DerivedFont(Derived::Invisible,
+                       [&]
+                       {
+                         return Create(_instance, {.Origin = _options.Origin,
+                                                   .IsInterstitial = true,
+                                                   .Visibility = FontVisibility::Invisible});
+                       });
+  }
+
+  bool Font::VariantCapsSupportedForSynthesis(FontVariantCaps caps) noexcept
+  {
+    switch (caps)
+    {
+      case FontVariantCaps::Small:
+      case FontVariantCaps::Petite:
+      case FontVariantCaps::AllSmall:
+      case FontVariantCaps::AllPetite: return false;
+      default:                         return true;
+    }
+  }
+
+#pragma endregion
+
   bool GlyphPage::Fill(Span<const char32> codePoints) noexcept
   {
-    const Font &font = GetFont();
-    auto *face = font.Instance().Face.get();
+    auto *face = GetFont().Instance().Face.get();
     if (!face)
     {
       return false;
     }
 
-    Maybe<text::Glyph> zeroWidthSpaceGlyphValue;
-    auto zeroWidthSpaceGlyph = [&]
-    {
-      if (!zeroWidthSpaceGlyphValue)
-      {
-        zeroWidthSpaceGlyphValue = face->GlyphIndex(text::ZeroWidthSpace);
-      }
-      return *zeroWidthSpaceGlyphValue;
-    };
-
+    Maybe<text::Glyph> zeroWidthSpace;
     bool haveGlyphs = false;
-    for (uint32 i = 0; i < GlyphPage::Size && i < codePoints.size(); i++)
+    for (uint32 i = 0; i < GlyphPage::Size && i < codePoints.size(); ++i)
     {
-      char32 character = codePoints[i];
+      const char32 character = codePoints[i];
       auto glyph = face->GlyphIndex(FontCascade::TreatAsSpace(character) ? text::Space : character);
-      // If the font doesn't support a Default_Ignorable character, replace it with zero with space.
+      // Default ignorable and control characters the face lacks are drawn as nothing.
       if (!glyph && (text::IsDefaultIgnorableCodePoint(character) || text::IsControlCharacter(character)))
       {
-        glyph = zeroWidthSpaceGlyph();
+        if (!zeroWidthSpace)
+        {
+          zeroWidthSpace = face->GlyphIndex(text::ZeroWidthSpace);
+        }
+        glyph = *zeroWidthSpace;
       }
-
-      // FIXME: https://bugs.webkit.org/show_bug.cgi?id=259205 Determine if the glyph is a color glyph or not.
-      if (!glyph)
-      {
-        SetGlyphForIndex(i, 0, ColorGlyphType::Outline);
-      }
-      else
-      {
-        SetGlyphForIndex(i, glyph, font.ColorGlyphType(glyph));
-        haveGlyphs = true;
-      }
+      // FIXME: Tell colour glyphs from outlines (ColorGlyphType::Color), for emoji drawn in text.
+      SetGlyphForIndex(i, glyph, ColorGlyphType::Outline);
+      haveGlyphs |= glyph != 0;
     }
     return haveGlyphs;
   }

@@ -66,12 +66,8 @@ namespace krys::web::tests
       run.SetXPos(100);
       CHECK(cascade.Width(run) == 16 + (128 - 116) + 16);
       // A tab narrower than half a space reaches the next tab stop instead.
-      CHECK(cascade.TabWidth(*cascade.PrimaryFont(), TabSize::Spaces(8), 120,
-                             Font::SyntheticBoldInclusion::Incorporate)
-            == 8);
-      CHECK(cascade.TabWidth(*cascade.PrimaryFont(), TabSize::Spaces(8), 124,
-                             Font::SyntheticBoldInclusion::Incorporate)
-            == 132);
+      CHECK(cascade.TabWidth(*cascade.PrimaryFont(), TabSize::Spaces(8), 120) == 8);
+      CHECK(cascade.TabWidth(*cascade.PrimaryFont(), TabSize::Spaces(8), 124) == 132);
     }
 
     SECTION("Invisible and control characters")

@@ -245,7 +245,7 @@ namespace krys::web::tests
     runs.push_back(ComplexTextController::ComplexTextRun::Create(advances, origins, glyphs, indices, SizeF {},
                                                                  font, text, 0, 0, 4, true));
     ComplexTextController controller {liberation, run, runs};
-    CHECK(controller.TotalAdvance().Width() == Catch::Approx(10.f + font.SyntheticBoldOffset()));
+    CHECK(controller.TotalAdvance().Width() == Catch::Approx(10.f));
 
     SECTION("A ligature's advance is divided between its characters")
     {

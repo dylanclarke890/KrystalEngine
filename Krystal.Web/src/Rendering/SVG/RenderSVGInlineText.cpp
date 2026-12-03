@@ -206,7 +206,7 @@ namespace krys::web
       return CreatePositionWithAffinity(0, Affinity::Downstream);
     }
 
-    float baseline = _scaledFont.MetricsOfPrimaryFont().Ascent();
+    float baseline = _scaledFont.MetricsOfPrimaryFont().Ascent;
 
     RenderBlock *containingBlock = ContainingBlock();
     krys_debug_assert(containingBlock);

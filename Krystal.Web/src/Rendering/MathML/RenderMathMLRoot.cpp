@@ -166,7 +166,7 @@ namespace krys::web
       if (Style().MathStyle() == MathStyle::Normal)
       {
         parameters.VerticalGap =
-          parameters.RuleThickness + LayoutUnit(Style().MetricsOfPrimaryFont().XHeight().value_or(0) / 4);
+          parameters.RuleThickness + LayoutUnit(Style().MetricsOfPrimaryFont().XHeight.value_or(0) / 4);
       }
       else
       {

@@ -612,19 +612,19 @@ namespace krys::web::css
 
   namespace
   {
-    KRYS_NODISCARD Font::Visibility GetVisibility(CSSFontFace::Status status,
-                                                  CSSFontFace::FontLoadTiming timing) noexcept
+    KRYS_NODISCARD FontVisibility GetVisibility(CSSFontFace::Status status,
+                                                CSSFontFace::FontLoadTiming timing) noexcept
     {
       switch (status)
       {
         case CSSFontFace::Status::Pending:
-          return timing.BlockPeriod == MonotonicTime::duration::zero() ? Font::Visibility::Visible
-                                                                       : Font::Visibility::Invisible;
-        case CSSFontFace::Status::Loading:  return Font::Visibility::Invisible;
+          return timing.BlockPeriod == MonotonicTime::duration::zero() ? FontVisibility::Visible
+                                                                       : FontVisibility::Invisible;
+        case CSSFontFace::Status::Loading:  return FontVisibility::Invisible;
         case CSSFontFace::Status::TimedOut:
         case CSSFontFace::Status::Failure:
         case CSSFontFace::Status::Success:
-        default:                            return Font::Visibility::Visible;
+        default:                            return FontVisibility::Visible;
       }
     }
   }
@@ -666,9 +666,9 @@ namespace krys::web::css
         case CSSFontFaceSource::Status::Pending:
         case CSSFontFaceSource::Status::Loading:
         {
-          Font::Visibility visibility = GetVisibility(GetStatus(), GetFontLoadTiming());
+          FontVisibility visibility = GetVisibility(GetStatus(), GetFontLoadTiming());
           return Font::Create(FontCache::Singleton().LastResortFallbackFont(fontDescription)->Instance(),
-                              Font::Origin::Local, FontIsInterstitial::Yes, visibility);
+                              {.IsInterstitial = true, .Visibility = visibility});
         }
         case CSSFontFaceSource::Status::Success:
         {

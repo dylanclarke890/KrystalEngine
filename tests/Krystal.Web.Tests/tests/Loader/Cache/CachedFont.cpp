@@ -66,7 +66,7 @@ namespace krys::web::tests
     description.SetComputedSize(20);
     auto created = font->CreateFont(description, false, false, FontCreationContext {});
     REQUIRE(created);
-    CHECK(created->GetOrigin() == Font::Origin::Remote);
+    CHECK(created->GetOrigin() == FontOrigin::Remote);
     CHECK(created->Instance().FamilyName() == u8"Ahem");
     CHECK(created->Instance().Size == 20);
 

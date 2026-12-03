@@ -289,8 +289,8 @@ namespace krys::web
     TextRun labelRun(label);
     TextRun urlRun(urlString);
     SizeI labelSize(static_cast<int32>(labelFont.Width(labelRun)),
-                    labelFont.MetricsOfPrimaryFont().IntAscent()
-                      + labelFont.MetricsOfPrimaryFont().IntDescent());
+                    labelFont.MetricsOfPrimaryFont().RoundedAscent()
+                      + labelFont.MetricsOfPrimaryFont().RoundedDescent());
 
     if (labelSize.Width() > MaxDragLabelStringWidth)
     {
@@ -305,8 +305,8 @@ namespace krys::web
     if (drawUrlString)
     {
       urlStringSize.SetWidth(static_cast<int32>(urlFont.Width(urlRun)));
-      urlStringSize.SetHeight(urlFont.MetricsOfPrimaryFont().IntAscent()
-                              + urlFont.MetricsOfPrimaryFont().IntDescent());
+      urlStringSize.SetHeight(urlFont.MetricsOfPrimaryFont().RoundedAscent()
+                              + urlFont.MetricsOfPrimaryFont().RoundedDescent());
       imageSize.SetHeight(imageSize.Height() + urlStringSize.Height());
       if (urlStringSize.Width() > MaxDragLabelStringWidth)
       {
@@ -347,7 +347,7 @@ namespace krys::web
       PointI textPos(
         static_cast<int32>(DragLabelBorderX),
         static_cast<int32>(imageSize.Height()
-                           - (LabelBorderYOffset + urlFont.MetricsOfPrimaryFont().IntDescent())));
+                           - (LabelBorderYOffset + urlFont.MetricsOfPrimaryFont().RoundedDescent())));
       DrawDoubledTextAtPoint(context, urlString, textPos, urlFont, topColor, bottomColor);
     }
 

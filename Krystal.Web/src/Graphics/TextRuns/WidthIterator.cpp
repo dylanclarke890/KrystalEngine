@@ -121,7 +121,7 @@ namespace krys::web
     }
   };
 
-  auto WidthIterator::ApplyFontTransforms(GlyphBuffer &glyphBuffer, uint32 lastGlyphCount, const Font &font,
+  auto WidthIterator::ApplyFontTransforms(GlyphBuffer &glyphBuffer, uint32 lastGlyphCount,
                                           CharactersTreatedAsSpace &charactersTreatedAsSpace) noexcept
     -> ApplyFontTransformsResult
   {
@@ -139,9 +139,9 @@ namespace krys::web
       beforeWidth += advances[i].Width();
     }
 
-    auto initialAdvance = font.ApplyTransforms(
-      glyphBuffer, lastGlyphCount, _currentCharacterIndex, _enableKerning, _requiresShaping,
-      _fontCascade.GetFontDescription().ComputedLocale(), _run.Text(), Direction());
+    // The simple path doesn't shape (text that needs it takes the complex path), so fonts add no advance of
+    // their own before their glyphs.
+    const SizeF initialAdvance {};
 
     glyphBufferSize = glyphBuffer.Size();
     advances = glyphBuffer.Advances();
@@ -314,7 +314,7 @@ namespace krys::web
     {
       krys_debug_assert(font);
       CurrentFont = ShareRefPtr(font);
-      SynthesizedFont = ShareRefPtr(&font->NoSynthesizableFeaturesFont());
+      SynthesizedFont = ShareRefPtr(font);
       SmallSynthesizedFont = ShareRefPtr(SynthesizedFont->SmallCapsFont(fontDescription));
       IsLastSmallCaps = IsSmallCaps;
       IsSmallCaps = true;
@@ -385,9 +385,8 @@ namespace krys::web
     }
 #endif
 
-    auto applyFontTransformsResult =
-      ApplyFontTransforms(advanceInternalState.Buffer, advanceInternalState.LastGlyphCount,
-                          *advanceInternalState.RangeFont, advanceInternalState.TreatedAsSpace);
+    auto applyFontTransformsResult = ApplyFontTransforms(
+      advanceInternalState.Buffer, advanceInternalState.LastGlyphCount, advanceInternalState.TreatedAsSpace);
     _runWidthSoFar += applyFontTransformsResult.AdditionalAdvance;
     ApplyInitialAdvance(advanceInternalState.Buffer, applyFontTransformsResult.InitialAdvance,
                         advanceInternalState.LastGlyphCount);
@@ -602,17 +601,14 @@ namespace krys::web
         continue;
       }
 
-      // Synthetic bold is applied after shaping, in ApplyCSSVisibilityRules().
-      width = advanceInternalState.NextRangeFont->WidthForGlyph(glyph, Font::SyntheticBoldInclusion::Exclude);
+      width = advanceInternalState.NextRangeFont->WidthForGlyph(glyph);
       advanceInternalState.WidthOfCurrentFontRange += width;
 
       if (FontCascade::TreatAsSpace(characterToWrite))
       {
         advanceInternalState.TreatedAsSpace.emplace_back(
           advanceInternalState.CurrentCharacterIndex, characterToWrite == text::Space,
-          characterToWrite == text::TabCharacter
-            ? width
-            : advanceInternalState.NextRangeFont->SpaceWidth(Font::SyntheticBoldInclusion::Exclude));
+          characterToWrite == text::TabCharacter ? width : advanceInternalState.NextRangeFont->SpaceWidth());
       }
 
       if (_accountForGlyphBounds)
@@ -664,9 +660,7 @@ namespace krys::web
     if (character == text::TabCharacter && _run.AllowTabs())
     {
       auto &font = glyphBuffer.FontAt(trailingGlyphIndex);
-      // Synthetic bold will be handled in ApplyCSSVisibilityRules() later.
-      auto newWidth =
-        _fontCascade.TabWidth(font, *_run.TabSize(), position, Font::SyntheticBoldInclusion::Exclude);
+      auto newWidth = _fontCascade.TabWidth(font, *_run.TabSize(), position);
       auto currentWidth = glyphBuffer.AdvanceAt(trailingGlyphIndex).Width();
       rightAdditionalWidth += newWidth - currentWidth;
     }
@@ -955,15 +949,6 @@ namespace krys::web
 
     float yPosition = glyphBuffer.InitialAdvance().Height();
 
-    auto adjustForSyntheticBold = [&](auto index)
-    {
-      auto glyph = glyphBuffer.GlyphAt(index);
-      auto syntheticBoldOffset = glyph == DeletedGlyph ? 0 : glyphBuffer.FontAt(index).SyntheticBoldOffset();
-      _runWidthSoFar += syntheticBoldOffset;
-      auto &advance = glyphBuffer.Advances(index)[0];
-      advance.SetWidth(advance.Width() + syntheticBoldOffset);
-    };
-
     auto clobberGlyph = [&](auto index, auto newGlyph)
     {
       glyphBuffer.Glyphs(index)[0] = newGlyph;
@@ -1014,14 +999,10 @@ namespace krys::web
           {
             clobberGlyph(i, spaceGlyph);
           }
-          adjustForSyntheticBold(i);
           continue;
-        case text::NoBreakSpace: adjustForSyntheticBold(i); continue;
-        case text::TabCharacter:
-          makeGlyphInvisible(i);
-          adjustForSyntheticBold(i);
-          continue;
-        default: break;
+        case text::NoBreakSpace: continue;
+        case text::TabCharacter: makeGlyphInvisible(i); continue;
+        default:                 break;
       }
 
       // https://www.w3.org/TR/css-text-3/#white-space-processing
@@ -1043,8 +1024,6 @@ namespace krys::web
         clobberAdvance(i, glyphBuffer.FontAt(i).WidthForGlyph(visibleGlyph));
         continue;
       }
-
-      adjustForSyntheticBold(i);
     }
   }
 

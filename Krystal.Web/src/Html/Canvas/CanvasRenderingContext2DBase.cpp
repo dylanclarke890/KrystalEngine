@@ -3498,10 +3498,11 @@ namespace krys::web::html
     location += TextOffset(width, textRun.Direction());
 
     // The slop built in to this mask rect matches the heuristic used in FontCGWin.cpp for GDI text.
-    auto textRect = RectF(
-      location.X() - static_cast<float>(fontMetrics.IntHeight()) / 2,
-      location.Y() - static_cast<float>(fontMetrics.IntAscent() + fontMetrics.IntLineGap()),
-      width + static_cast<float>(fontMetrics.IntHeight()), static_cast<float>(fontMetrics.IntLineSpacing()));
+    auto textRect =
+      RectF(location.X() - static_cast<float>(fontMetrics.RoundedHeight()) / 2,
+            location.Y() - static_cast<float>(fontMetrics.RoundedAscent() + fontMetrics.RoundedLineGap()),
+            width + static_cast<float>(fontMetrics.RoundedHeight()),
+            static_cast<float>(fontMetrics.RoundedLineSpacing()));
     if (!fill)
     {
       textRect = InflatedStrokeRect(textRect);
@@ -3562,13 +3563,13 @@ namespace krys::web::html
     metrics->SetWidth(fontWidth);
 
     auto offset = TextOffset(fontWidth, textRun.Direction());
-    auto ascent = fontMetrics.Ascent();
-    auto descent = fontMetrics.Descent();
+    auto ascent = fontMetrics.Ascent;
+    auto descent = fontMetrics.Descent;
 
     metrics->SetActualBoundingBoxAscent(glyphOverflow.Top.ToFloat() - offset.Y());
     metrics->SetActualBoundingBoxDescent(glyphOverflow.Bottom.ToFloat() + offset.Y());
-    metrics->SetFontBoundingBoxAscent(static_cast<float>(fontMetrics.IntAscent()) - offset.Y());
-    metrics->SetFontBoundingBoxDescent(static_cast<float>(fontMetrics.IntDescent()) + offset.Y());
+    metrics->SetFontBoundingBoxAscent(static_cast<float>(fontMetrics.RoundedAscent()) - offset.Y());
+    metrics->SetFontBoundingBoxDescent(static_cast<float>(fontMetrics.RoundedDescent()) + offset.Y());
     metrics->SetEmHeightAscent(ascent - offset.Y());
     metrics->SetEmHeightDescent(descent + offset.Y());
     metrics->SetHangingBaseline(ascent - offset.Y());
@@ -3732,12 +3733,12 @@ namespace krys::web::html
     switch (GetState().TextBaseline)
     {
       case TopTextBaseline:
-      case HangingTextBaseline:     offset.SetY(static_cast<float>(fontMetrics.IntAscent())); break;
+      case HangingTextBaseline:     offset.SetY(static_cast<float>(fontMetrics.RoundedAscent())); break;
       case BottomTextBaseline:
-      case IdeographicTextBaseline: offset.SetY(static_cast<float>(-fontMetrics.IntDescent())); break;
+      case IdeographicTextBaseline: offset.SetY(static_cast<float>(-fontMetrics.RoundedDescent())); break;
       case MiddleTextBaseline:
         // NOLINTNEXTLINE(bugprone-integer-division): whole pixels, as WebKit.
-        offset.SetY(static_cast<float>(fontMetrics.IntHeight() / 2 - fontMetrics.IntDescent()));
+        offset.SetY(static_cast<float>(fontMetrics.RoundedHeight() / 2 - fontMetrics.RoundedDescent()));
         break;
       case AlphabeticTextBaseline:
       default:                     break;

@@ -373,7 +373,6 @@ namespace krys::web
     Ref<const Font> primaryFont = fontCascade.PrimaryFont();
     _canUseSimplifiedTextMeasuring =
       *_canUseSimplifiedTextMeasuring && !fontCascade.WordSpacing() && !fontCascade.LetterSpacing()
-      && !primaryFont->SyntheticBoldOffset()
       && (&FirstLineStyle() == &style || &fontCascade == &FirstLineStyle().GetFontCascade());
 
     if (*_canUseSimplifiedTextMeasuring)

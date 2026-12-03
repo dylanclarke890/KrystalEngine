@@ -43,6 +43,14 @@ namespace krys::web
   class FontSelector;
   class MixedFontGlyphPage;
 
+  /// @brief Whether a cascade's primary font is fixed pitch, once it's known.
+  enum Pitch : uint8
+  {
+    UnknownPitch,
+    FixedPitch,
+    VariablePitch,
+  };
+
   /// @brief The fonts a font cascade description resolves to: the font ranges of each family in turn
   /// (realized on demand), the primary font, and the glyphs of the characters looked up so far, with the
   /// fallback fonts they needed.

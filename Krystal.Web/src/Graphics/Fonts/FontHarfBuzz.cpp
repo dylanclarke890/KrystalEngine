@@ -136,8 +136,7 @@ namespace krys::web
           [](hb_font_t *, void *context, hb_codepoint_t glyph, void *) -> hb_position_t
           {
             auto &font = *static_cast<const Font *>(context);
-            return FloatToHarfBuzzPosition(
-              font.WidthForGlyph(static_cast<text::Glyph>(glyph), Font::SyntheticBoldInclusion::Exclude));
+            return FloatToHarfBuzzPosition(font.WidthForGlyph(static_cast<text::Glyph>(glyph)));
           },
           nullptr, nullptr);
 

@@ -738,7 +738,7 @@ namespace krys::web
         float scalingFactor = renderer.ScalingFactor();
         krys_debug_assert(scalingFactor);
 
-        float baseline = renderer.ScaledFont().MetricsOfPrimaryFont().Ascent() / scalingFactor;
+        float baseline = renderer.ScaledFont().MetricsOfPrimaryFont().Ascent / scalingFactor;
 
         AffineTransform fragmentTransform;
         for (auto &fragment : textBox->TextFragments())

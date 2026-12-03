@@ -143,7 +143,7 @@ namespace krys::web
     void AdvanceInternal(Utf8TextIterator &textIterator, GlyphBuffer &glyphBuffer) noexcept;
 
     KRYS_NODISCARD ApplyFontTransformsResult
-      ApplyFontTransforms(GlyphBuffer &glyphBuffer, uint32 lastGlyphCount, const Font &font,
+      ApplyFontTransforms(GlyphBuffer &glyphBuffer, uint32 lastGlyphCount,
                           CharactersTreatedAsSpace &charactersTreatedAsSpace) noexcept;
 
     void CommitCurrentFontRange(AdvanceInternalState &advanceInternalState) noexcept;

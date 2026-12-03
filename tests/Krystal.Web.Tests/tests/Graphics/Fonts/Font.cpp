@@ -31,19 +31,19 @@ namespace krys::web::tests
     SECTION("Ahem")
     {
       auto font = CreateFont(AhemFace(), 16);
-      auto &metrics = font->GetFontMetrics();
-      CHECK(metrics.UnitsPerEm() == 1'000u);
-      CHECK(metrics.Ascent() == Catch::Approx(12.8f));
-      CHECK(metrics.Descent() == Catch::Approx(3.2f));
-      CHECK(metrics.LineGap() == 0);
-      CHECK(metrics.LineSpacing() == 16);
-      CHECK(*metrics.XHeight() == Catch::Approx(12.8f));
-      CHECK(*metrics.CapHeight() == Catch::Approx(12.8f));
-      CHECK(*metrics.ZeroWidth() == 16);
+      auto &metrics = font->Metrics();
+      CHECK(metrics.UnitsPerEm == 1'000u);
+      CHECK(metrics.Ascent == Catch::Approx(12.8f));
+      CHECK(metrics.Descent == Catch::Approx(3.2f));
+      CHECK(metrics.LineGap == 0);
+      CHECK(metrics.LineSpacing == 16);
+      CHECK(*metrics.XHeight == Catch::Approx(12.8f));
+      CHECK(*metrics.CapHeight == Catch::Approx(12.8f));
+      CHECK(*metrics.ZeroWidth == 16);
       // Ahem's water ideogram is 1em wide.
-      CHECK(*metrics.IdeogramWidth() == 16);
-      CHECK(*metrics.UnderlinePosition() == Catch::Approx(2.128f));
-      CHECK(*metrics.UnderlineThickness() == Catch::Approx(0.32f));
+      CHECK(*metrics.IdeogramWidth == 16);
+      CHECK(*metrics.UnderlinePosition == Catch::Approx(2.128f));
+      CHECK(*metrics.UnderlineThickness == Catch::Approx(0.32f));
       CHECK(font->SizePerUnit() == Catch::Approx(0.016f));
       CHECK(font->AvgCharWidth() == 16);
       CHECK(font->MaxCharWidth() == 16);
@@ -52,17 +52,17 @@ namespace krys::web::tests
     SECTION("Liberation Sans")
     {
       auto font = CreateFont(FontDatabase::Singleton().BundledFace(), 16);
-      auto &metrics = font->GetFontMetrics();
-      CHECK(metrics.UnitsPerEm() == 2'048u);
-      CHECK(metrics.Ascent() == Catch::Approx(14.484375f));
-      CHECK(metrics.Descent() == Catch::Approx(3.390625f));
-      CHECK(metrics.LineGap() == Catch::Approx(0.5234375f));
-      CHECK(metrics.LineSpacing() == 18);
-      CHECK(*metrics.XHeight() == Catch::Approx(8.453125f));
-      CHECK(*metrics.CapHeight() == Catch::Approx(11.0078125f));
-      CHECK(*metrics.ZeroWidth() == Catch::Approx(8.8984375f));
+      auto &metrics = font->Metrics();
+      CHECK(metrics.UnitsPerEm == 2'048u);
+      CHECK(metrics.Ascent == Catch::Approx(14.484375f));
+      CHECK(metrics.Descent == Catch::Approx(3.390625f));
+      CHECK(metrics.LineGap == Catch::Approx(0.5234375f));
+      CHECK(metrics.LineSpacing == 18);
+      CHECK(*metrics.XHeight == Catch::Approx(8.453125f));
+      CHECK(*metrics.CapHeight == Catch::Approx(11.0078125f));
+      CHECK(*metrics.ZeroWidth == Catch::Approx(8.8984375f));
       CHECK(font->SpaceWidth() == Catch::Approx(4.4453125f));
-      CHECK(font->GetPitch() == VariablePitch);
+      CHECK_FALSE(font->IsFixedPitch());
     }
   }
 
@@ -125,7 +125,6 @@ namespace krys::web::tests
     {
       auto font = CreateFont(AhemFace(), 16, true);
       CHECK(font->Instance().Synthetic.Bold);
-      CHECK(font->SyntheticBoldOffset() == 0);
       CHECK(font->WidthForGlyph(58) == 16);
       CHECK(font->SpaceWidth() == 16);
       // Its ink is thickened by a 24th of the em, as it's drawn: FreeType keeps its left edge and widens it
@@ -155,7 +154,6 @@ namespace krys::web::tests
       CHECK(font->SmallCapsFont(description) == smallCaps);
       CHECK(font->EmphasisMarkFont(description)->Instance().Size == 10);
       CHECK(font->VariantFont(description, SmallCapsVariant) == smallCaps);
-      CHECK(&font->NoSynthesizableFeaturesFont() == font.get());
       CHECK(font->InvisibleFont().GetVisibility() == FontVisibility::Invisible);
       CHECK(font->InvisibleFont().IsInterstitial());
       CHECK(font->UprightOrientationFont().IsTextOrientationFallback());

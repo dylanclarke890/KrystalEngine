@@ -142,8 +142,8 @@ namespace krys::web::style::tests
   TEST_CASE("FontSizeFunctions: size adjustment", "[Style][FontSizeFunctions]")
   {
     FontMetrics metrics;
-    metrics.SetXHeight(8);
-    metrics.SetCapHeight(12);
+    metrics.XHeight = 8;
+    metrics.CapHeight = 12;
 
     web::FontSizeAdjust adjust {.MetricType = web::FontSizeAdjust::Metric::ExHeight, .Value = 0.5f};
     // The x-height is half the size.

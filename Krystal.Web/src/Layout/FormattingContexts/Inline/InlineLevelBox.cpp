@@ -111,7 +111,7 @@ namespace krys::web::layout
   {
     if (IsPreferredLineHeightFontMetricsBased())
     {
-      return PrimarymetricsOfPrimaryFont().LineSpacing();
+      return PrimarymetricsOfPrimaryFont().LineSpacing;
     }
 
     return krys::SwitchOn(

@@ -95,7 +95,7 @@ namespace krys::web
         isHorizontalWritingMode ? itemBoundingBox.Width() : itemBoundingBox.Height();
       auto itemBoundingBoxLogicalHeight =
         isHorizontalWritingMode ? itemBoundingBox.Height() : itemBoundingBox.Width();
-      auto offset = LayoutSize(0_lu, LayoutUnit(itemFont.MetricsOfPrimaryFont().IntAscent()));
+      auto offset = LayoutSize(0_lu, LayoutUnit(itemFont.MetricsOfPrimaryFont().RoundedAscent()));
       if (actualAlignment == style::TextAlign::Right || actualAlignment == style::TextAlign::WebKitRight)
       {
         float textWidth = itemFont.Width(textRun);
@@ -1013,7 +1013,7 @@ namespace krys::web
 
   LayoutUnit RenderListBox::ItemLogicalHeight() const noexcept
   {
-    return LayoutUnit(Style().MetricsOfPrimaryFont().IntHeight() + ItemBlockSpacing);
+    return LayoutUnit(Style().MetricsOfPrimaryFont().RoundedHeight() + ItemBlockSpacing);
   }
 
   int32 RenderListBox::VerticalScrollbarWidth() const noexcept

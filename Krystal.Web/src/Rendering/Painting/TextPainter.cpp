@@ -257,7 +257,8 @@ namespace krys::web
     {
       auto boxOrigin = boxRect.Location();
       emphasisMarkTextOrigin = {boxOrigin.X() + boxRect.Width() / 2,
-                                boxOrigin.Y() + static_cast<float>(_font.MetricsOfPrimaryFont().IntAscent())};
+                                boxOrigin.Y()
+                                  + static_cast<float>(_font.MetricsOfPrimaryFont().RoundedAscent())};
       _context.ConcatTransform(Rotation(boxRect, RotationDirection::Clockwise));
     }
 

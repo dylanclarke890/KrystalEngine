@@ -876,13 +876,13 @@ namespace krys::web::layout
   InlineLayoutUnit InlineFormattingUtils::Ascent(const FontMetrics &fontMetrics, FontBaseline fontBaseline,
                                                  const Box &) noexcept
   {
-    return static_cast<InlineLayoutUnit>(fontMetrics.IntAscent(fontBaseline));
+    return static_cast<InlineLayoutUnit>(fontMetrics.RoundedAscent(fontBaseline));
   }
 
   InlineLayoutUnit InlineFormattingUtils::Descent(const FontMetrics &fontMetrics, FontBaseline fontBaseline,
                                                   const Box &) noexcept
   {
-    return static_cast<InlineLayoutUnit>(fontMetrics.IntDescent(fontBaseline));
+    return static_cast<InlineLayoutUnit>(fontMetrics.RoundedDescent(fontBaseline));
   }
 
   InlineLayoutUnit InlineFormattingUtils::SnapToInt(InlineLayoutUnit value,

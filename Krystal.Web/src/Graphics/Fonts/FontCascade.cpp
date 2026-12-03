@@ -190,7 +190,7 @@ namespace krys::web
     // in the element's font. In cases where it is impossible or impractical to determine the measure of the 0
     // glyph, it must be assumed to be 0.5em
     auto defaultZeroWidthValue = GetFontDescription().ComputedSize() / 2;
-    if (!MetricsOfPrimaryFont().ZeroWidth())
+    if (!MetricsOfPrimaryFont().ZeroWidth)
     {
       return defaultZeroWidthValue;
     }
@@ -201,7 +201,7 @@ namespace krys::web
       return defaultZeroWidthValue;
     }
 
-    return glyphData.Font->GetFontMetrics().ZeroWidth().value_or(defaultZeroWidthValue);
+    return glyphData.Font->Metrics().ZeroWidth.value_or(defaultZeroWidthValue);
   }
 
   GlyphData FontCascade::GlyphDataForCharacter(char32 c, bool mirror, FontVariant variant,
@@ -718,8 +718,7 @@ namespace krys::web
     return IsCJKIdeograph(c);
   }
 
-  float FontCascade::TabWidth(const Font &font, const web::TabSize &tabSize, float position,
-                              Font::SyntheticBoldInclusion syntheticBoldInclusion) const noexcept
+  float FontCascade::TabWidth(const Font &font, const web::TabSize &tabSize, float position) const noexcept
   {
     float baseTabWidth = tabSize.WidthInPixels(font.SpaceWidth());
     float result = 0;
@@ -735,13 +734,7 @@ namespace krys::web
         result += baseTabWidth;
       }
     }
-    // If our caller passes in SyntheticBoldInclusion::Exclude, that means they're going to apply synthetic
-    // bold themselves later. However, regardless of that, the space characters that are fed into the width
-    // calculation need to have their correct width, including the synthetic bold. So, we've already got
-    // synthetic bold applied, so if we're supposed to exclude it, we need to subtract it out here.
-    return result
-           - (syntheticBoldInclusion == Font::SyntheticBoldInclusion::Exclude ? font.SyntheticBoldOffset()
-                                                                              : 0);
+    return result;
   }
 
   GlyphBuffer FontCascade::LayoutText(CodePath codePathToUse, const TextRun &run, uint32 from, uint32 to,
@@ -1120,10 +1113,10 @@ namespace krys::web
       {
         glyphOverflow->Top = LayoutUnit(std::max<double>(
           glyphOverflow->Top, -controller.MinGlyphBoundingBoxY()
-                                - (glyphOverflow->ComputeBounds ? 0 : MetricsOfPrimaryFont().Ascent())));
+                                - (glyphOverflow->ComputeBounds ? 0 : MetricsOfPrimaryFont().Ascent)));
         glyphOverflow->Bottom = LayoutUnit(std::max<double>(
           glyphOverflow->Bottom, controller.MaxGlyphBoundingBoxY()
-                                   - (glyphOverflow->ComputeBounds ? 0 : MetricsOfPrimaryFont().Descent())));
+                                   - (glyphOverflow->ComputeBounds ? 0 : MetricsOfPrimaryFont().Descent)));
         glyphOverflow->Left = LayoutUnit(std::max<double>(0, -controller.MinGlyphBoundingBoxX()));
         glyphOverflow->Right = LayoutUnit(
           std::max<double>(0, controller.MaxGlyphBoundingBoxX() - controller.TotalAdvance().Width()));
@@ -1140,10 +1133,10 @@ namespace krys::web
     {
       glyphOverflow->Top = LayoutUnit(std::max<double>(
         glyphOverflow->Top,
-        -it.MinGlyphBoundingBoxY() - (glyphOverflow->ComputeBounds ? 0 : MetricsOfPrimaryFont().Ascent())));
+        -it.MinGlyphBoundingBoxY() - (glyphOverflow->ComputeBounds ? 0 : MetricsOfPrimaryFont().Ascent)));
       glyphOverflow->Bottom = LayoutUnit(std::max<double>(
         glyphOverflow->Bottom,
-        it.MaxGlyphBoundingBoxY() - (glyphOverflow->ComputeBounds ? 0 : MetricsOfPrimaryFont().Descent())));
+        it.MaxGlyphBoundingBoxY() - (glyphOverflow->ComputeBounds ? 0 : MetricsOfPrimaryFont().Descent)));
       glyphOverflow->Left = LayoutUnit(it.FirstGlyphOverflow());
       glyphOverflow->Right = LayoutUnit(it.LastGlyphOverflow());
     }
@@ -1354,8 +1347,7 @@ namespace krys::web
 
   bool FontCascade::ShouldUseComplexTextControllerForSimpleText() const noexcept
   {
-    // As Font::ApplyTransforms() doesn't shape, we can only use WidthIterator when we know for sure that
-    // Font::ApplyTransforms() is not actually needed.
+    // WidthIterator doesn't shape, so text needing anything from shaping takes the complex path.
     if (GetFontDescription().VariantCaps() != FontVariantCaps::Normal
         || GetFontDescription().VariantEmoji() == FontVariantEmoji::Emoji)
     {
@@ -1892,7 +1884,7 @@ namespace krys::web
   {
     if (auto *font = FontForEmphasisMark(mark))
     {
-      return font->GetFontMetrics().IntAscent();
+      return font->Metrics().RoundedAscent();
     }
     return 0;
   }
@@ -1901,7 +1893,7 @@ namespace krys::web
   {
     if (auto *font = FontForEmphasisMark(mark))
     {
-      return font->GetFontMetrics().IntDescent();
+      return font->Metrics().RoundedDescent();
     }
     return 0;
   }
@@ -1922,7 +1914,7 @@ namespace krys::web
   {
     if (auto *font = FontForEmphasisMark(mark))
     {
-      return font->GetFontMetrics().Height();
+      return font->Metrics().Height();
     }
     return {};
   }
@@ -2026,7 +2018,7 @@ namespace krys::web
       // Don't draw anything while we are using custom fonts that are in the process of loading,
       // except if the 'customFontNotReadyAction' argument is set to UseFallbackIfFontNotReady
       // (in which case "font" will be a fallback font).
-      return !font.IsInterstitial() || font.GetVisibility() == Font::Visibility::Visible
+      return !font.IsInterstitial() || font.GetVisibility() == FontVisibility::Visible
              || action == FontCascade::CustomFontNotReadyAction::UseFallbackIfFontNotReady;
     }
 

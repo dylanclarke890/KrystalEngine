@@ -133,12 +133,12 @@ namespace krys::web::layout
       return lineBoxStyle.ComputedLineHeight();
     };
     auto &floatBoxGeometry = GetFormattingContext().GeometryForBox(floatBox);
-    auto fontHeight = InlineFormattingUtils::SnapToInt(primaryFontMetrics.Ascent(), floatBox)
-                      + InlineFormattingUtils::SnapToInt(primaryFontMetrics.Descent(), floatBox);
+    auto fontHeight = InlineFormattingUtils::SnapToInt(primaryFontMetrics.Ascent, floatBox)
+                      + InlineFormattingUtils::SnapToInt(primaryFontMetrics.Descent, floatBox);
     return LayoutUnit {
       InlineFormattingUtils::Ascent(primaryFontMetrics, FontBaseline::Alphabetic, floatBox)
       + (lineHeight() - fontHeight) / 2
-      - InlineFormattingUtils::SnapToInt(primaryFontMetrics.CapHeight().value_or(0.f), floatBox)
+      - InlineFormattingUtils::SnapToInt(primaryFontMetrics.CapHeight.value_or(0.f), floatBox)
       - floatBoxGeometry.MarginBorderAndPaddingBefore().ToFloat()};
   }
 

@@ -34,13 +34,13 @@ namespace krys::web::tests
 
     // The values below are worked out from these metrics.
     const auto &metrics = MarkerOf(fixture, u8"disc").Style().MetricsOfPrimaryFont();
-    REQUIRE(metrics.IntAscent() == 14);
-    REQUIRE(metrics.IntDescent() == 3);
-    REQUIRE(metrics.LineSpacing() == 18.f);
-    REQUIRE(metrics.Ascent() > 14.f);
-    REQUIRE(metrics.Ascent() < 14.5f);
-    REQUIRE(metrics.Descent() > 3.f);
-    REQUIRE(metrics.Descent() < 3.5f);
+    REQUIRE(metrics.RoundedAscent() == 14);
+    REQUIRE(metrics.RoundedDescent() == 3);
+    REQUIRE(metrics.LineSpacing == 18.f);
+    REQUIRE(metrics.Ascent > 14.f);
+    REQUIRE(metrics.Ascent < 14.5f);
+    REQUIRE(metrics.Descent > 3.f);
+    REQUIRE(metrics.Descent < 3.5f);
 
     SECTION("An outside bullet")
     {

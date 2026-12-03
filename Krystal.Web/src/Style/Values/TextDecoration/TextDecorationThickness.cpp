@@ -45,7 +45,7 @@ namespace krys::web::style
     return krys::SwitchOn(
       _value, [&](const css::keywords::Auto &)
       { return style.ComputedFontSize() / textDecorationBaseFontSize; }, [&](const css::keywords::FromFont &)
-      { return style.MetricsOfPrimaryFont().UnderlineThickness().value_or(0); },
+      { return style.MetricsOfPrimaryFont().UnderlineThickness.value_or(0); },
       [&](const TextDecorationThicknessLength &length)
       { return style::Evaluate<float>(length, style.ComputedFontSize(), style.UsedZoomForLength()); });
   }

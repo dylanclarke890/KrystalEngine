@@ -63,9 +63,9 @@ namespace krys::web::layout
       {
         case TextEdgeOver::Text: return InlineFormattingUtils::Ascent(fontMetrics, fontBaseline, inlineBox);
         case TextEdgeOver::Cap:
-          return InlineFormattingUtils::SnapToInt(fontMetrics.CapHeight().value_or(0.f), inlineBox);
+          return InlineFormattingUtils::SnapToInt(fontMetrics.CapHeight.value_or(0.f), inlineBox);
         case TextEdgeOver::Ex:
-          return InlineFormattingUtils::SnapToInt(fontMetrics.XHeight().value_or(0.f), inlineBox);
+          return InlineFormattingUtils::SnapToInt(fontMetrics.XHeight.value_or(0.f), inlineBox);
         // NOLINTNEXTLINE(bugprone-branch-clone): IdeographicInk is still to do.
         case TextEdgeOver::Ideographic:
           return InlineFormattingUtils::Ascent(fontMetrics, FontBaseline::Ideographic, inlineBox);
@@ -325,12 +325,12 @@ namespace krys::web::layout
       {
         continue;
       }
-      auto &fontMetrics = font->GetFontMetrics();
+      auto &fontMetrics = font->Metrics();
       auto [ascent, descent] = TextBoxAdjustedInlineBoxHeight(inlineBox, fontMetrics, fontBaseline);
       if (shouldUseLineGapToAdjustAscentDescent)
       {
         auto halfLeading =
-          (InlineFormattingUtils::SnapToInt(fontMetrics.LineSpacing(), inlineBox) - (ascent + descent)) / 2;
+          (InlineFormattingUtils::SnapToInt(fontMetrics.LineSpacing, inlineBox) - (ascent + descent)) / 2;
         ascent += halfLeading;
         descent += halfLeading;
       }
@@ -389,8 +389,8 @@ namespace krys::web::layout
         auto shouldIncorporateHalfLeading = inlineBox.IsRootInlineBox() || IsLineFitEdgeLeading(inlineBox);
         if (shouldIncorporateHalfLeading)
         {
-          auto lineGap = InlineFormattingUtils::SnapToInt(
-            inlineBox.PrimarymetricsOfPrimaryFont().LineSpacing(), inlineBox);
+          auto lineGap =
+            InlineFormattingUtils::SnapToInt(inlineBox.PrimarymetricsOfPrimaryFont().LineSpacing, inlineBox);
           auto halfLeading = (lineGap - (ascent + descent)) / 2;
           ascent += halfLeading;
           descent += halfLeading;
@@ -770,7 +770,7 @@ namespace krys::web::layout
         krys_debug_assert(inlineBox.IsInlineBox());
         auto [ascent, descent] = PrimaryFontMetricsForInlineBox(inlineBox, lineBox.BaselineType());
         auto lineGap =
-          InlineFormattingUtils::SnapToInt(inlineBox.PrimarymetricsOfPrimaryFont().LineSpacing(), inlineBox);
+          InlineFormattingUtils::SnapToInt(inlineBox.PrimarymetricsOfPrimaryFont().LineSpacing, inlineBox);
         auto halfLeading = !RootBox().IsRubyAnnotationBox() ? (lineGap - (ascent + descent)) / 2 : 0.f;
         ascent += halfLeading;
         descent += halfLeading;
@@ -834,7 +834,7 @@ namespace krys::web::layout
       auto &rootInlineBox = lineBox.RootInlineBox();
       auto &fontMetrics = rootInlineBox.PrimarymetricsOfPrimaryFont();
       auto initialLetterAscent =
-        InlineFormattingUtils::SnapToInt(fontMetrics.CapHeight().value_or(0.f), rootInlineBox);
+        InlineFormattingUtils::SnapToInt(fontMetrics.CapHeight.value_or(0.f), rootInlineBox);
       auto initialLetterDescent = InlineLayoutUnit {};
 
       for (auto &run : GetLineLayoutResult().Runs)
@@ -1036,11 +1036,11 @@ namespace krys::web::layout
           case TextEdgeOver::Text: return 0.f;
           case TextEdgeOver::Cap:
             return InlineFormattingUtils::Ascent(primaryFontMetrics, FontBaseline::Alphabetic, rootInlineBox)
-                   - InlineFormattingUtils::SnapToInt(primaryFontMetrics.CapHeight().value_or(0.f),
+                   - InlineFormattingUtils::SnapToInt(primaryFontMetrics.CapHeight.value_or(0.f),
                                                       rootInlineBox);
           case TextEdgeOver::Ex:
             return InlineFormattingUtils::Ascent(primaryFontMetrics, FontBaseline::Alphabetic, rootInlineBox)
-                   - InlineFormattingUtils::SnapToInt(primaryFontMetrics.XHeight().value_or(0.f),
+                   - InlineFormattingUtils::SnapToInt(primaryFontMetrics.XHeight.value_or(0.f),
                                                       rootInlineBox);
           case TextEdgeOver::Ideographic:
           case TextEdgeOver::IdeographicInk:

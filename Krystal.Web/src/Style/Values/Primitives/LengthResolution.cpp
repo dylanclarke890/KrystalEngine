@@ -127,9 +127,9 @@ namespace krys::web::style
       {
         krys_debug_assert(fontCascadeForUnit);
         auto &fontMetrics = fontCascadeForUnit->MetricsOfPrimaryFont();
-        if (fontMetrics.XHeight())
+        if (fontMetrics.XHeight)
         {
-          return fontMetrics.XHeight().value() * value;
+          return fontMetrics.XHeight.value() * value;
         }
         auto &fontDescription = fontCascadeForUnit->GetFontDescription();
         return ((propertyToCompute == css::PropertyId::FontSize)
@@ -142,11 +142,11 @@ namespace krys::web::style
       {
         krys_debug_assert(fontCascadeForUnit);
         auto &fontMetrics = fontCascadeForUnit->MetricsOfPrimaryFont();
-        if (fontMetrics.CapHeight())
+        if (fontMetrics.CapHeight)
         {
-          return fontMetrics.CapHeight().value() * value;
+          return fontMetrics.CapHeight.value() * value;
         }
-        return fontMetrics.IntAscent() * value;
+        return fontMetrics.RoundedAscent() * value;
       }
       case Ch:
       case Rch:
@@ -158,7 +158,7 @@ namespace krys::web::style
       case Ric:
       {
         krys_debug_assert(fontCascadeForUnit);
-        return fontCascadeForUnit->MetricsOfPrimaryFont().IdeogramWidth().value_or(0) * value;
+        return fontCascadeForUnit->MetricsOfPrimaryFont().IdeogramWidth.value_or(0) * value;
       }
 
         // MARK: "viewport percentage" resolution
@@ -375,10 +375,11 @@ namespace krys::web::style
         {
           // Try to get the parent's computed line-height, or fall back to the initial line-height of this
           // element's font spacing.
-          value *= conversionData.ParentStyle()
-                     ? conversionData.ParentStyle()->ComputedLineHeight()
-                     : static_cast<float>(
-                         conversionData.FontCascadeForFontUnits().MetricsOfPrimaryFont().IntLineSpacing());
+          value *=
+            conversionData.ParentStyle()
+              ? conversionData.ParentStyle()->ComputedLineHeight()
+              : static_cast<float>(
+                  conversionData.FontCascadeForFontUnits().MetricsOfPrimaryFont().RoundedLineSpacing());
         }
         else if (auto fixedLineHeight = conversionData.Style()->LineHeight().TryFixed())
         {
@@ -640,11 +641,11 @@ namespace krys::web::style
       return false;
     }
 
-    if (styleA.MetricsOfPrimaryFont().XHeight() != styleB.MetricsOfPrimaryFont().XHeight())
+    if (styleA.MetricsOfPrimaryFont().XHeight != styleB.MetricsOfPrimaryFont().XHeight)
     {
       return false;
     }
-    if (styleA.MetricsOfPrimaryFont().ZeroWidth() != styleB.MetricsOfPrimaryFont().ZeroWidth())
+    if (styleA.MetricsOfPrimaryFont().ZeroWidth != styleB.MetricsOfPrimaryFont().ZeroWidth)
     {
       return false;
     }

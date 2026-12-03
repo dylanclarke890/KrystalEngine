@@ -84,7 +84,7 @@ namespace krys::web
       textOrigin.Scale(scalingFactor);
     }
 
-    textOrigin.Move(0, -scaledFontMetrics.Ascent());
+    textOrigin.Move(0, -scaledFontMetrics.Ascent);
 
     LayoutRect selectionRect {LayoutPoint(textOrigin),
                               LayoutSize(0, LayoutUnit(fragment.Height * scalingFactor))};
@@ -428,7 +428,7 @@ namespace krys::web
     {
       // FIXME: For SVG Fonts we need to use the attributes defined in the <font-face> if specified.
       // Compatible with Batik/Opera.
-      const float ascent = fontMetrics.Ascent();
+      const float ascent = fontMetrics.Ascent;
       if (decoration == style::TextDecorationLine::Flag::Underline)
       {
         return ascent + thickness * 1.5f;
@@ -554,7 +554,7 @@ namespace krys::web
       context.Scale(1 / scalingFactor);
     }
 
-    decorationOrigin.Move(0, -scaledFontMetrics.Ascent()
+    decorationOrigin.Move(0, -scaledFontMetrics.Ascent
                                + PositionOffsetForDecoration(decoration, scaledFontMetrics, thickness));
 
     Path path;
@@ -590,7 +590,7 @@ namespace krys::web
       textSize.Scale(scalingFactor);
     }
 
-    RectF shadowRect(PointF(textOrigin.X(), textOrigin.Y() - scaledFont.MetricsOfPrimaryFont().Ascent()),
+    RectF shadowRect(PointF(textOrigin.X(), textOrigin.Y() - scaledFont.MetricsOfPrimaryFont().Ascent),
                      textSize);
 
     GraphicsContext *usedContext = &context;

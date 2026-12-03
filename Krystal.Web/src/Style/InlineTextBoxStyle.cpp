@@ -239,18 +239,18 @@ namespace krys::web
             context.TextUnderlinePositionUnder->TextRunLogicalHeight
             + std::max(context.TextUnderlinePositionUnder->TextRunOffsetFromBottomMost, 0.f);
           desiredOffset += styleToUse.TextUnderlineOffset().Resolve(styleToUse) + DefaultGap(styleToUse);
-          underlineOffset = std::max<float>(desiredOffset, static_cast<float>(fontMetrics.IntAscent()));
+          underlineOffset = std::max<float>(desiredOffset, static_cast<float>(fontMetrics.RoundedAscent()));
         }
       }
       else if (textUnderlinePosition.IsFromFont())
       {
-        underlineOffset = static_cast<float>(fontMetrics.IntAscent())
-                          + fontMetrics.UnderlinePosition().value_or(0.f)
+        underlineOffset = static_cast<float>(fontMetrics.RoundedAscent())
+                          + fontMetrics.UnderlinePosition.value_or(0.f)
                           + styleToUse.TextUnderlineOffset().Resolve(styleToUse);
       }
       else
       {
-        underlineOffset = static_cast<float>(fontMetrics.IntAscent())
+        underlineOffset = static_cast<float>(fontMetrics.RoundedAscent())
                           + styleToUse.TextUnderlineOffset().Resolve(styleToUse, DefaultGap(styleToUse));
       }
       return underlineOffset;
@@ -327,7 +327,7 @@ namespace krys::web
         RectF rect(PointF(), SizeF(1, strokeThickness));
         float autoTextDecorationThickness =
           style::TextDecorationThickness {css::keywords::Auto {}}.Resolve(lineStyle);
-        auto center = 2 * lineStyle.MetricsOfPrimaryFont().Ascent() / 3 + autoTextDecorationThickness / 2;
+        auto center = 2 * lineStyle.MetricsOfPrimaryFont().Ascent / 3 + autoTextDecorationThickness / 2;
         rect.Move(0, center - strokeThickness / 2);
         if (decorationStyle == TextDecorationStyle::Wavy)
         {
@@ -441,10 +441,11 @@ namespace krys::web
     switch (textEdge->Over)
     {
       case TextEdgeOver::Text: return 0.f;
-      case TextEdgeOver::Cap:  return static_cast<float>(fontMetrics.IntAscent() - fontMetrics.IntCapHeight());
-      case TextEdgeOver::Ex:   return std::round(fontMetrics.XHeight().value_or(0.f));
+      case TextEdgeOver::Cap:
+        return static_cast<float>(fontMetrics.RoundedAscent() - fontMetrics.RoundedCapHeight());
+      case TextEdgeOver::Ex: return std::round(fontMetrics.XHeight.value_or(0.f));
       case TextEdgeOver::Ideographic:
-        return static_cast<float>(fontMetrics.IntAscent(FontBaseline::Ideographic));
+        return static_cast<float>(fontMetrics.RoundedAscent(FontBaseline::Ideographic));
       case TextEdgeOver::IdeographicInk:
         // FIXME: Not implemented yet.
         return 0.f;

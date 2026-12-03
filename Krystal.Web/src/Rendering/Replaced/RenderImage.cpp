@@ -158,7 +158,7 @@ namespace krys::web
         PaddingWidth
           + static_cast<int32>(std::min(
             std::ceil(font.Width(RenderBlock::ConstructTextRun(_altText, Style()))), MaxAltTextWidth)),
-        PaddingHeight + std::min(font.MetricsOfPrimaryFont().IntHeight(), MaxAltTextHeight));
+        PaddingHeight + std::min(font.MetricsOfPrimaryFont().RoundedHeight(), MaxAltTextHeight));
       imageSize = imageSize.ExpandedTo(paddedTextSize);
     }
 
@@ -689,7 +689,7 @@ namespace krys::web
             auto availableLogicalHeight = isHorizontal
                                             ? (errorPictureDrawn ? imageOffset.Height() : usableSize.Height())
                                             : usableSize.Width();
-            return availableLogicalHeight >= fontMetrics.IntHeight();
+            return availableLogicalHeight >= fontMetrics.RoundedHeight();
           };
           if (hasRoomForAltText())
           {
@@ -698,7 +698,7 @@ namespace krys::web
             {
               auto contentHorizontalOffset =
                 LayoutUnit {leftBorder + leftPadding + (PaddingWidth / 2) - missingImageBorderWidth};
-              auto contentVerticalOffset = LayoutUnit {topBorder + topPadding + fontMetrics.IntAscent()
+              auto contentVerticalOffset = LayoutUnit {topBorder + topPadding + fontMetrics.RoundedAscent()
                                                        + (PaddingHeight / 2) - missingImageBorderWidth};
               if (!style.GetWritingMode().IsInlineLeftToRight())
               {
@@ -712,7 +712,7 @@ namespace krys::web
             {
               // FIXME: TextBoxPainter has this logic already, maybe we should transition to some painter
               // class.
-              auto contentLogicalHeight = fontMetrics.IntHeight();
+              auto contentLogicalHeight = fontMetrics.RoundedHeight();
               auto adjustedPaintOffset =
                 LayoutPoint {paintOffset.X(), paintOffset.Y() - contentLogicalHeight};
 
@@ -727,7 +727,8 @@ namespace krys::web
               auto rotationRect = RectF(LayoutRect {visualLeft, adjustedPaintOffset.Y(), textWidth,
                                                     LayoutUnit(contentLogicalHeight)});
               context.ConcatTransform(Rotation(rotationRect, RotationDirection::Clockwise));
-              auto textOrigin = LayoutPoint {visualLeft, adjustedPaintOffset.Y() + fontMetrics.IntAscent()};
+              auto textOrigin =
+                LayoutPoint {visualLeft, adjustedPaintOffset.Y() + fontMetrics.RoundedAscent()};
               context.DrawBidiText(fontCascade, textRun, PointF(textOrigin));
               context.ConcatTransform(Rotation(rotationRect, RotationDirection::Counterclockwise));
             }

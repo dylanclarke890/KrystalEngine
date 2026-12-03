@@ -190,18 +190,18 @@ namespace krys::web
             {
               if (isBlockFlipped)
               {
-                return textVisualRect.X() - metrics.IntAscent();
+                return textVisualRect.X() - metrics.RoundedAscent();
               }
 
-              return textVisualRect.X() + metrics.IntDescent();
+              return textVisualRect.X() + metrics.RoundedDescent();
             }
 
             if (isBlockFlipped)
             {
-              return textVisualRect.Y() - metrics.IntDescent();
+              return textVisualRect.Y() - metrics.RoundedDescent();
             }
 
-            return textVisualRect.Y() + metrics.IntAscent();
+            return textVisualRect.Y() + metrics.RoundedAscent();
           }
         }
       }
@@ -218,7 +218,7 @@ namespace krys::web
       if (writingMode.IsLineOverLeft())
       {
         textLogicalLeft += LayoutUnit(font.Width(textRun));
-        textLogicalTop += font.MetricsOfPrimaryFont().IntAscent();
+        textLogicalTop += font.MetricsOfPrimaryFont().RoundedAscent();
       }
 
       auto textOrigin = PointI(RoundToInt(textLogicalLeft), RoundToInt(textLogicalTop));

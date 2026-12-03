@@ -88,7 +88,7 @@ namespace krys::web
     auto visualRect = _lineBox.EllipsisVisualRect();
     auto textOrigin = visualRect.Location();
     // Inline layout isn't subpixel, so the ascent is whole.
-    auto ascent = LayoutUnit(lineStyle.MetricsOfPrimaryFont().IntAscent());
+    auto ascent = LayoutUnit(lineStyle.MetricsOfPrimaryFont().RoundedAscent());
     textOrigin.Move(_paintOffset.X(), _paintOffset.Y() + ascent);
 
     auto deviceScaleFactor = _lineBox.FormattingContextRoot().GetDocument().DeviceScaleFactor();

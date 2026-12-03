@@ -15,37 +15,35 @@ namespace krys::web::tests
   TEST_CASE("FontMetrics", "[Graphics][FontDescription]")
   {
     FontMetrics metrics;
-    CHECK(metrics.UnitsPerEm() == FontMetrics::DefaultUnitsPerEm);
-    CHECK(metrics.Ascent() == 0.f);
-    CHECK_FALSE(metrics.XHeight());
+    CHECK(metrics.UnitsPerEm == 1'000);
+    CHECK(metrics.Ascent == 0.f);
+    CHECK_FALSE(metrics.XHeight);
 
-    metrics.SetAscent(12.6f);
-    metrics.SetDescent(3.4f);
-    metrics.SetLineGap(1.5f);
-    metrics.SetCapHeight(9.f);
-    CHECK(metrics.IntAscent() == 13);
-    CHECK(metrics.IntDescent() == 3);
-    CHECK(metrics.IntLineGap() == 2);
+    metrics.Ascent = 12.6f;
+    metrics.Descent = 3.4f;
+    metrics.LineGap = 1.5f;
+    metrics.CapHeight = 9.f;
+    CHECK(metrics.RoundedAscent() == 13);
+    CHECK(metrics.RoundedDescent() == 3);
+    CHECK(metrics.RoundedLineGap() == 2);
     CHECK(metrics.Height() == 16.f);
-    CHECK(metrics.IntHeight() == 16);
-    CHECK(*metrics.CapHeight() == 9.f);
+    CHECK(metrics.RoundedHeight() == 16);
+    CHECK(*metrics.CapHeight == 9.f);
 
     // Ideographic and central baselines centre the em box.
-    CHECK(metrics.Ascent(FontBaseline::Ideographic) == 8.f);
-    CHECK(metrics.IntAscent(FontBaseline::Central) == 8);
-    CHECK(metrics.IntDescent(FontBaseline::Central) == 8);
+    CHECK(metrics.AscentAbove(FontBaseline::Ideographic) == 8.f);
+    CHECK(metrics.RoundedAscent(FontBaseline::Central) == 8);
+    CHECK(metrics.RoundedDescent(FontBaseline::Central) == 8);
 
-    metrics.SetAscent(-2.f);
-    CHECK(metrics.IntAscent() == 0);
+    metrics.Ascent = -2.f;
+    CHECK(metrics.RoundedAscent() == 0);
 
     FontMetrics other;
-    other.SetAscent(13.f);
-    other.SetDescent(3.f);
-    other.SetLineGap(2.f);
-    metrics.SetAscent(12.6f);
-    CHECK(metrics.HasIdenticalAscentDescentAndLineGap(other));
-    CHECK(ScaleEmToUnits(500.f, 1'000) == 0.5f);
-    CHECK(ScaleEmToUnits(500.f, 0) == 500.f);
+    other.Ascent = 13.f;
+    other.Descent = 3.f;
+    other.LineGap = 2.f;
+    metrics.Ascent = 12.6f;
+    CHECK(metrics.HasSameRoundedLineMetrics(other));
   }
 
   TEST_CASE("FontSizeAdjust", "[Graphics][FontDescription]")
@@ -61,8 +59,8 @@ namespace krys::web::tests
 
     FontMetrics metrics;
     CHECK_FALSE(fromFont.Resolve(16.f, metrics));
-    metrics.SetCapHeight(12.f);
-    metrics.SetXHeight(8.f);
+    metrics.CapHeight = 12.f;
+    metrics.XHeight = 8.f;
     CHECK(fromFont.Resolve(16.f, metrics) == 0.75f);
     CHECK(FontSizeAdjust {}.Resolve(16.f, metrics) == 0.5f);
     CHECK_FALSE(fromFont.Resolve(0.f, metrics));
@@ -275,11 +273,11 @@ namespace krys::web::tests
       // No family is given, so the primary font is the bundled Liberation Sans.
       cascade.Update();
       const auto &metrics = cascade.MetricsOfPrimaryFont();
-      CHECK(metrics.IntAscent() == 18);
-      CHECK(metrics.IntLineSpacing() == 23);
-      CHECK(*metrics.IdeogramWidth() == 20.f);
-      CHECK(*metrics.XHeight() == Catch::Approx(10.56640625f));
-      CHECK(*metrics.CapHeight() == Catch::Approx(13.759765625f));
+      CHECK(metrics.RoundedAscent() == 18);
+      CHECK(metrics.RoundedLineSpacing() == 23);
+      CHECK(*metrics.IdeogramWidth == 20.f);
+      CHECK(*metrics.XHeight == Catch::Approx(10.56640625f));
+      CHECK(*metrics.CapHeight == Catch::Approx(13.759765625f));
       CHECK(cascade.ZeroWidth() == Catch::Approx(11.123046875f));
       CHECK(cascade.PrimaryFont()->Instance().FamilyName() == u8"Liberation Sans");
     }

@@ -306,14 +306,14 @@ namespace krys::web
     /// @brief The metrics of the primary font.
     KRYS_NODISCARD const FontMetrics &MetricsOfPrimaryFont() const noexcept
     {
-      return PrimaryFont()->GetFontMetrics();
+      return PrimaryFont()->Metrics();
     }
 
     /// @brief The advance of the `0` glyph, or 0.5em when it can't be determined.
     KRYS_NODISCARD float ZeroWidth() const noexcept;
 
-    KRYS_NODISCARD float TabWidth(const Font &font, const web::TabSize &tabSize, float position,
-                                  Font::SyntheticBoldInclusion syntheticBoldInclusion) const noexcept;
+    KRYS_NODISCARD float TabWidth(const Font &font, const web::TabSize &tabSize,
+                                  float position) const noexcept;
 
     KRYS_NODISCARD bool HasValidAverageCharWidth() const noexcept;
 

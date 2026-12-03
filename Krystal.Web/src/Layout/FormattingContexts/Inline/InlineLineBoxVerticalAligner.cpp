@@ -220,7 +220,7 @@ namespace krys::web::layout
         return parentInlineBox.Ascent() + (inlineLevelBox.Ascent() - inlineLevelBox.LayoutBounds().Ascent);
       },
       [&](const css::keywords::Middle &) -> InlineLayoutUnit
-      { return height / 2 + parentInlineBox.PrimarymetricsOfPrimaryFont().XHeight().value_or(0.f) / 2; },
+      { return height / 2 + parentInlineBox.PrimarymetricsOfPrimaryFont().XHeight.value_or(0.f) / 2; },
       [&](const css::keywords::Bottom &) -> InlineLayoutUnit
       {
         krys_debug_assert(false);

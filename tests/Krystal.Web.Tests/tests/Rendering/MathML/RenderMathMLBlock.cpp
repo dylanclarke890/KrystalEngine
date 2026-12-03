@@ -45,7 +45,7 @@ namespace krys::web::tests
     CHECK(units(LengthType::Em, 2) == 36_lu);
     // A math unit is an eighteenth of an em.
     CHECK(units(LengthType::MathUnit, 9) == 9_lu);
-    CHECK(units(LengthType::Ex, 1) == LayoutUnit(style.MetricsOfPrimaryFont().XHeight().value_or(0)));
+    CHECK(units(LengthType::Ex, 1) == LayoutUnit(style.MetricsOfPrimaryFont().XHeight.value_or(0)));
     // Percentages and unitless values are relative to the reference, which a failed parse returns.
     CHECK(units(LengthType::Percentage, 50) == 15_lu);
     CHECK(units(LengthType::UnitLess, 2) == 60_lu);

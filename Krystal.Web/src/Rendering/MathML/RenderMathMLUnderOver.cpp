@@ -293,7 +293,7 @@ namespace krys::web
       parameters.OverGapMin = 3 * defaultLineThickness;
       parameters.UnderExtraDescender = defaultLineThickness;
       parameters.OverExtraAscender = defaultLineThickness;
-      parameters.AccentBaseHeight = LayoutUnit(Style().MetricsOfPrimaryFont().XHeight().value_or(0));
+      parameters.AccentBaseHeight = LayoutUnit(Style().MetricsOfPrimaryFont().XHeight.value_or(0));
       parameters.UseUnderOverBarFallBack = true;
       return parameters;
     }

@@ -127,7 +127,7 @@ namespace krys::web
   {
     return Font::Create(
       InstanceFromWebFontData(fontDescription, syntheticBold, syntheticItalic, fontCreationContext),
-      Font::Origin::Remote);
+      {.Origin = FontOrigin::Remote});
   }
 
   FontInstance CachedFont::InstanceFromWebFontData(const FontDescription &fontDescription, bool bold,

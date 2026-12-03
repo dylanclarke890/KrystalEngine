@@ -446,7 +446,7 @@ namespace krys::web
     if (ShouldSynthesizeSmallCaps(dontSynthesizeSmallCaps, nextFont.get(), baseCharacter, capitalizedBase,
                                   fontVariantCaps, engageAllSmallCapsProcessing))
     {
-      synthesizedFont = ShareRefPtr(&nextFont->NoSynthesizableFeaturesFont());
+      synthesizedFont = nextFont;
       smallSynthesizedFont = ShareRefPtr(synthesizedFont->SmallCapsFont(fontDescription));
       if (capitalizedBase)
       {
@@ -500,7 +500,7 @@ namespace krys::web
       {
         // Rather than synthesize each character individually, we should synthesize the entire "run" if any
         // character requires synthesis.
-        synthesizedFont = ShareRefPtr(&nextFont->NoSynthesizableFeaturesFont());
+        synthesizedFont = nextFont;
         smallSynthesizedFont = ShareRefPtr(synthesizedFont->SmallCapsFont(fontDescription));
         nextIsSmallCaps = true;
         currentIndex = indexOfFontTransition;
@@ -895,9 +895,7 @@ namespace krys::web
       auto glyphs = complexTextRun.Glyphs();
       auto advances = complexTextRun.BaseAdvances();
 
-      // Lower in this function, synthetic bold is blanket-applied to everything, so no need to double-apply
-      // it here.
-      float spaceWidth = font.SpaceWidth(Font::SyntheticBoldInclusion::Exclude);
+      float spaceWidth = font.SpaceWidth();
       auto charactersSpan = complexTextRun.Characters();
       PointF glyphOrigin;
       uint32 previousCharacterIndex =
@@ -930,8 +928,7 @@ namespace krys::web
 
         if (character == text::TabCharacter && _run.AllowTabs())
         {
-          advance.SetWidth(_fontCascade.TabWidth(font, *_run.TabSize(), _run.XPos() + _totalAdvance.Width(),
-                                                 Font::SyntheticBoldInclusion::Exclude));
+          advance.SetWidth(_fontCascade.TabWidth(font, *_run.TabSize(), _run.XPos() + _totalAdvance.Width()));
           // Like simple text path in WidthIterator::ApplyCSSVisibilityRules,
           // make tabCharacter glyph invisible after advancing.
           glyph = DeletedGlyph;
@@ -970,8 +967,6 @@ namespace krys::web
             advance.Expand(-origins[0].X(), -origins[0].Y());
           }
         }
-
-        advance.Expand(font.SyntheticBoldOffset(), 0);
 
         if (hasExtraSpacing)
         {
@@ -1145,9 +1140,7 @@ namespace krys::web
 
     // Synthesize a run of missing glyphs.
     _glyphs.assign(_glyphCount, 0);
-    // Synthetic bold will be handled later in AdjustGlyphsAndAdvances().
-    _baseAdvances.assign(_glyphCount,
-                         SizeF(_font->WidthForGlyph(0, Font::SyntheticBoldInclusion::Exclude), 0));
+    _baseAdvances.assign(_glyphCount, SizeF(_font->WidthForGlyph(0), 0));
   }
 
   ComplexTextController::ComplexTextRun::ComplexTextRun(

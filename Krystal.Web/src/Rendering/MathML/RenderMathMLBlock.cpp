@@ -72,13 +72,13 @@ namespace krys::web
       // Otherwise, the idea is to try and use the middle of operators as the math axis which we thus
       // approximate by "half of the x-height". Note that Gecko has a slower but more accurate version that
       // measures half of the height of U+2212 MINUS SIGN.
-      return LayoutUnit(style.MetricsOfPrimaryFont().XHeight().value_or(0) / 2);
+      return LayoutUnit(style.MetricsOfPrimaryFont().XHeight.value_or(0) / 2);
     }
   }
 
   LayoutUnit RenderMathMLBlock::RuleThicknessFallback() const noexcept
   {
-    return LayoutUnit(Style().MetricsOfPrimaryFont().UnderlineThickness().value_or(0.0f));
+    return LayoutUnit(Style().MetricsOfPrimaryFont().UnderlineThickness.value_or(0.0f));
   }
 
   LayoutUnit RenderMathMLBlock::MathAxisHeight() const noexcept
@@ -136,8 +136,7 @@ namespace krys::web
       // Zoom for logical units is accounted for either in the font info or referenceValue.
       case LengthType::Em: return LayoutUnit(length.Value * style.GetFontCascade().Size());
       case LengthType::Ex:
-        return LayoutUnit(length.Value * style.MetricsOfPrimaryFont().XHeight().value_or(0)
-                          * style.UsedZoom());
+        return LayoutUnit(length.Value * style.MetricsOfPrimaryFont().XHeight.value_or(0) * style.UsedZoom());
       case LengthType::MathUnit:      return LayoutUnit(length.Value * style.GetFontCascade().Size() / 18);
       case LengthType::Percentage:    return LayoutUnit(referenceValue * length.Value / 100);
       case LengthType::UnitLess:      return LayoutUnit(referenceValue * length.Value);

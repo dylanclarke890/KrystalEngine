@@ -90,10 +90,7 @@ namespace krys::web::layout
             // "Unsupported Default_ignorable characters must be ignored for text rendering."
             auto isIgnored = text::IsDefaultIgnorableCodePoint(character);
 
-            // If we include the synthetic bold expansion, then even zero-width glyphs will have their fonts
-            // added.
-            if (isNonSpacingMark
-                || glyphData.Font->WidthForGlyph(glyphData.Glyph, Font::SyntheticBoldInclusion::Exclude))
+            if (isNonSpacingMark || glyphData.Font->WidthForGlyph(glyphData.Glyph))
             {
               if (!isIgnored)
               {
@@ -856,10 +853,6 @@ namespace krys::web::layout
     }
 
     Ref<const Font> primaryFont = fontCascade.PrimaryFont();
-    if (primaryFont->SyntheticBoldOffset())
-    {
-      return false;
-    }
 
     for (auto it = text::CodePointIterator(textContent); !it.AtEnd(); ++it)
     {

@@ -160,7 +160,7 @@ namespace krys::web
     auto it = _data.find(instance);
     if (it == _data.end())
     {
-      it = _data.emplace(instance, Font::Create(instance, FontOrigin::Local)).first;
+      it = _data.emplace(instance, Font::Create(instance)).first;
     }
     krys_debug_assert(it->second->Instance() == instance);
     return it->second;

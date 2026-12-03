@@ -181,7 +181,7 @@ namespace krys::web
     uint32 numRanges = primaryRanges.Size();
     if (numRanges == 1)
     {
-      _pitch = primaryRanges.FontForFirstRange().GetPitch();
+      _pitch = primaryRanges.FontForFirstRange().IsFixedPitch() ? FixedPitch : VariablePitch;
     }
     else
     {

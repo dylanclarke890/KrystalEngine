@@ -323,8 +323,8 @@ namespace krys::web::layout_integration
       }
 
       auto &fontMetrics = rootRenderer.Style().MetricsOfPrimaryFont();
-      auto ascent = layout::InlineFormattingUtils::SnapToInt(fontMetrics.Ascent(), *rootLayoutBox);
-      auto descent = layout::InlineFormattingUtils::SnapToInt(fontMetrics.Descent(), *rootLayoutBox);
+      auto ascent = layout::InlineFormattingUtils::SnapToInt(fontMetrics.Ascent, *rootLayoutBox);
+      auto descent = layout::InlineFormattingUtils::SnapToInt(fontMetrics.Descent, *rootLayoutBox);
       auto baseline =
         ascent + (rootLayoutBox->FirstLineStyle().ComputedLineHeight() - (ascent + descent)) / 2;
       return layout::InlineFormattingUtils::SnapToInt(

@@ -113,7 +113,7 @@ namespace krys::web::css::tests
     // the next family's.
     auto &loading = GlyphFont(fixture, u8"t");
     CHECK(loading.IsInterstitial());
-    CHECK(loading.GetVisibility() == Font::Visibility::Invisible);
+    CHECK(loading.GetVisibility() == FontVisibility::Invisible);
     CHECK(PrimaryFamily(fixture, u8"t") == u8"Liberation Sans");
     CHECK(Width(fixture, u8"t") == 26);
     auto &faces = fixture.Document->GetFontSelector().GetCSSFontFaceSet();
@@ -272,14 +272,14 @@ namespace krys::web::css::tests
     SECTION("block: invisible for 3s, then the fallback, then the font whenever it loads")
     {
       auto fixture = startLoading(u8"block");
-      CHECK(GlyphFont(*fixture, u8"t").GetVisibility() == Font::Visibility::Invisible);
+      CHECK(GlyphFont(*fixture, u8"t").GetVisibility() == FontVisibility::Invisible);
 
       Advance(2'999ms);
-      CHECK(GlyphFont(*fixture, u8"t").GetVisibility() == Font::Visibility::Invisible);
+      CHECK(GlyphFont(*fixture, u8"t").GetVisibility() == FontVisibility::Invisible);
       Advance(1ms);
       auto &face = fixture->Document->GetFontSelector().GetCSSFontFaceSet()[0];
       CHECK(face.GetStatus() == CSSFontFace::Status::TimedOut);
-      CHECK(GlyphFont(*fixture, u8"t").GetVisibility() == Font::Visibility::Visible);
+      CHECK(GlyphFont(*fixture, u8"t").GetVisibility() == FontVisibility::Visible);
 
       Advance(1h);
       loader.Strategy.CompleteDeferred();
@@ -293,7 +293,7 @@ namespace krys::web::css::tests
       auto fixture = startLoading(u8"swap");
       CHECK(fixture->Document->GetFontSelector().GetCSSFontFaceSet()[0].GetStatus()
             == CSSFontFace::Status::TimedOut);
-      CHECK(GlyphFont(*fixture, u8"t").GetVisibility() == Font::Visibility::Visible);
+      CHECK(GlyphFont(*fixture, u8"t").GetVisibility() == FontVisibility::Visible);
 
       loader.Strategy.CompleteDeferred();
       RunNetworkingTasks();

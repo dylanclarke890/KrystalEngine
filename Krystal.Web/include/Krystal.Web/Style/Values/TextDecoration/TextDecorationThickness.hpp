@@ -30,7 +30,7 @@
 
 namespace krys::web
 {
-  class FontMetrics;
+  struct FontMetrics;
 
   namespace style
   {

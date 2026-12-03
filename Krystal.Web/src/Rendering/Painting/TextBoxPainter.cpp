@@ -602,7 +602,7 @@ namespace krys::web
     // baseline. All other marked text underlines are 1px thick. If there's not enough space the underline
     // will touch or overlap characters.
     int32 lineThickness = 1;
-    auto baseline = Snap(_style.MetricsOfPrimaryFont().Ascent());
+    auto baseline = Snap(_style.MetricsOfPrimaryFont().Ascent);
     if (underline.Thick && _logicalRect.Height() - baseline >= 2)
     {
       lineThickness = 2;
@@ -734,8 +734,8 @@ namespace krys::web
     {
       emphasisMarkOffset =
         *emphasisExistsAndIsAbove
-          ? -Snap(font.MetricsOfPrimaryFont().Ascent()) - font.EmphasisMarkDescent(emphasisMark)
-          : Snap(font.MetricsOfPrimaryFont().Descent()) + font.EmphasisMarkAscent(emphasisMark);
+          ? -Snap(font.MetricsOfPrimaryFont().Ascent) - font.EmphasisMarkDescent(emphasisMark)
+          : Snap(font.MetricsOfPrimaryFont().Descent) + font.EmphasisMarkAscent(emphasisMark);
     }
 
     TextPainter textPainter {context,
@@ -866,7 +866,7 @@ namespace krys::web
                                                                float textDecorationThickness,
                                                                float autoTextDecorationThickness) noexcept
   {
-    auto center = 2 * styleToUse.MetricsOfPrimaryFont().Ascent() / 3 + autoTextDecorationThickness / 2;
+    auto center = 2 * styleToUse.MetricsOfPrimaryFont().Ascent / 3 + autoTextDecorationThickness / 2;
     return center - textDecorationThickness / 2;
   }
 
@@ -1083,7 +1083,7 @@ namespace krys::web
           overlineOffset(),
           ComputedLinethroughCenter(decoratingBox.Style, textDecorationThickness,
                                     autoTextDecorationThickness),
-          Snap(decoratingBox.Style.MetricsOfPrimaryFont().Ascent()) + 2.f,
+          Snap(decoratingBox.Style.MetricsOfPrimaryFont().Ascent) + 2.f,
           GetWavyStrokeParameters(decoratingBox.Style.ComputedFontSize())};
       };
 
@@ -1191,7 +1191,7 @@ namespace krys::web
 
   PointF TextBoxPainter::TextOriginFromPaintRect(const RectF &paintRect) const noexcept
   {
-    auto ascent = Snap(_style.MetricsOfPrimaryFont().Ascent());
+    auto ascent = Snap(_style.MetricsOfPrimaryFont().Ascent);
     if (GetWritingMode().IsVertical())
     {
       // FIXME: This is required by the transform rotation logic. We should eventually (re)move it though.

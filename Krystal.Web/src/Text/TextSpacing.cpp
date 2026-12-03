@@ -78,7 +78,7 @@ namespace krys::web
   {
     // https://www.w3.org/TR/css-text-4/#text-autospace-property
     // The amount of space introduced by these keywords is 1/8 of the CJK advance measure, i.e 0.125ic.
-    return 0.125f * font.GetFontMetrics().IdeogramWidth().value_or(0);
+    return 0.125f * font.Metrics().IdeogramWidth.value_or(0);
   }
 
   namespace text_spacing

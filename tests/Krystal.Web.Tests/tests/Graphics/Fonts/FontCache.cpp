@@ -126,7 +126,7 @@ namespace krys::web::tests
       FontCascade cascade {Description({StringAtom {u8"No Such Family"}, AhemFamily})};
       cascade.Update();
       CHECK(cascade.PrimaryFont()->Instance().FamilyName() == u8"Ahem");
-      CHECK(cascade.MetricsOfPrimaryFont().Ascent() == Catch::Approx(12.8f));
+      CHECK(cascade.MetricsOfPrimaryFont().Ascent == Catch::Approx(12.8f));
       CHECK(cascade.ZeroWidth() == 16);
       CHECK_FALSE(cascade.IsLoadingCustomFonts());
 
@@ -178,7 +178,7 @@ namespace krys::web::tests
       FontCascade cascade {FontCascadeDescription {description}};
       cascade.Update();
       CHECK(cascade.PrimaryFont()->Instance().Size == Catch::Approx(10.f));
-      CHECK(*cascade.PrimaryFont()->GetFontMetrics().XHeight() == Catch::Approx(8.f));
+      CHECK(*cascade.PrimaryFont()->Metrics().XHeight == Catch::Approx(8.f));
 
       // Cap height, and loaded fonts.
       description.SetFontSizeAdjust({.MetricType = FontSizeAdjust::Metric::CapHeight, .Value = 0.4f});

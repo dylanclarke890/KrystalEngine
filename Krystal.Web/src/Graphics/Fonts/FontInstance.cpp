@@ -158,7 +158,7 @@ namespace krys::web
 
     // The metric grows with the size, so its value at this size gives the size it has the wanted value at.
     const auto font = FontCache::Singleton().FontForInstance(instance);
-    const auto aspect = fontSizeAdjust.Resolve(instance.Size, font->GetFontMetrics());
+    const auto aspect = fontSizeAdjust.Resolve(instance.Size, font->Metrics());
     // FIXME: What a face lacking the metric does is undecided (https://github.com/w3c/csswg-drafts/issues/6384).
     if (!aspect || !*aspect)
     {
