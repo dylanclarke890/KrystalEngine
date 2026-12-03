@@ -100,9 +100,9 @@ namespace krys::web
     return _source->CurrentImageFrame().Orientation();
   }
 
-  DecodingOptions BitmapImage::CurrentFrameDecodingOptions() const noexcept
+  DecodingMode BitmapImage::CurrentFrameDecodingMode() const noexcept
   {
-    return _source->CurrentImageFrame().GetDecodingOptions();
+    return _source->CurrentImageFrame().GetDecodingMode();
   }
 
   RefPtr<NativeImage> BitmapImage::PrimaryNativeImage() noexcept
@@ -224,31 +224,12 @@ namespace krys::web
       adjustedSourceRect.Scale(sourceSize / size);
     }
 
-    auto scaleFactorForDrawing = context.ScaleFactorForDrawing(destinationRect, adjustedSourceRect);
-    auto sizeForDrawing = ExpandedSizeI(sourceSize * scaleFactorForDrawing);
-    auto subsamplingLevel = _source->SubsamplingLevelForScaleFactor(context, scaleFactorForDrawing,
-                                                                    options.GetAllowImageSubsampling());
-
-    auto nativeImageOrError =
-      _source->CurrentNativeImageForDrawing(subsamplingLevel, {options.GetDecodingMode(), sizeForDrawing});
-
+    // The renderer decides an `Auto` image's mode before drawing it; drawn without deciding, it decodes now.
+    auto decodingMode = options.GetDecodingMode() == DecodingMode::Asynchronous ? DecodingMode::Asynchronous
+                                                                                : DecodingMode::Synchronous;
+    auto nativeImageOrError = _source->CurrentNativeImageForDrawing(decodingMode);
     if (!nativeImageOrError)
     {
-      // The decoder has not returned a frame. Fill the image rectangle with a debugging color to show what
-      // has happened.
-      if (options.GetShowDebugBackground() == ShowDebugBackground::Yes)
-      {
-        if (nativeImageOrError.error() == img::DecodingStatus::Decoding)
-        {
-          FillWithSolidColor(context, destinationRect, SRGBA<uint8> {255, 255, 0, 128},
-                             options.GetCompositeOperator());
-        }
-        else if (nativeImageOrError.error() == img::DecodingStatus::Invalid)
-        {
-          FillWithSolidColor(context, destinationRect, SRGBA<uint8> {255, 0, 0, 128},
-                             options.GetCompositeOperator());
-        }
-      }
       return nativeImageOrError.error() == img::DecodingStatus::Decoding ? ImageDrawResult::DidRequestDecoding
                                                                          : ImageDrawResult::DidNothing;
     }

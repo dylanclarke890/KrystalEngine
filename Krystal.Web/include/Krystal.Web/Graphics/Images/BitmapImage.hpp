@@ -30,7 +30,6 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Image/ImageTypes.hpp"
-#include "Krystal.Web/Graphics/Images/DecodingOptions.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 
 namespace krys::web
@@ -76,7 +75,8 @@ namespace krys::web
 
     KRYS_NODISCARD img::ImageOrientation CurrentFrameOrientation() const noexcept;
 
-    KRYS_NODISCARD DecodingOptions CurrentFrameDecodingOptions() const noexcept;
+    /// @brief How the current frame was decoded; `Auto` if it isn't.
+    KRYS_NODISCARD DecodingMode CurrentFrameDecodingMode() const noexcept;
 
     // Primary & current NativeImage
     KRYS_NODISCARD RefPtr<NativeImage> PrimaryNativeImage() noexcept;

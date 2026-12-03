@@ -1527,11 +1527,9 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/ImageBuffers/ImageBufferDisplayListBackend.hpp
   include/Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp
   include/Krystal.Web/Graphics/Images/BitmapImage.hpp
-  include/Krystal.Web/Graphics/Images/BitmapImageDescriptor.hpp
   include/Krystal.Web/Graphics/Images/BitmapImageSource.hpp
   include/Krystal.Web/Graphics/Images/BrokenImageIcon.hpp
   include/Krystal.Web/Graphics/Images/CrossfadeGeneratedImage.hpp
-  include/Krystal.Web/Graphics/Images/DecodingOptions.hpp
   include/Krystal.Web/Graphics/Images/ExternalImage.hpp
   include/Krystal.Web/Graphics/Images/FilterGeneratedImage.hpp
   include/Krystal.Web/Graphics/Images/GeneratedImage.hpp
@@ -1691,7 +1689,6 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/ImageBuffers/ImageBufferDisplayListBackend.cpp
   src/Graphics/ImageBuffers/PixelBuffer.cpp
   src/Graphics/Images/BitmapImage.cpp
-  src/Graphics/Images/BitmapImageDescriptor.cpp
   src/Graphics/Images/BitmapImageSource.cpp
   src/Graphics/Images/BrokenImageIcon.cpp
   src/Graphics/Images/CrossfadeGeneratedImage.cpp

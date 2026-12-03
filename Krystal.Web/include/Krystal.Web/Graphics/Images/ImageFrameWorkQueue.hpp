@@ -31,7 +31,6 @@
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Graphics/Images/DecodingOptions.hpp"
 #include "Krystal.Web/Graphics/Images/ImageTypes.hpp"
 
 namespace krys
@@ -62,9 +61,7 @@ namespace krys::web
     struct Request
     {
       uint32 Index;
-      SubsamplingLevel Level;
       ImageAnimatingState AnimatingState;
-      DecodingOptions Options;
 
       KRYS_NODISCARD friend bool operator==(const Request &, const Request &) noexcept = default;
     };
@@ -107,10 +104,8 @@ namespace krys::web
       return _decodeQueue.empty();
     }
 
-    /// @brief Whether a request for the frame at @p index, at @p level or finer and compatible with
-    /// @p options, isn't finished.
-    KRYS_NODISCARD bool IsPendingDecodingAtIndex(uint32 index, SubsamplingLevel level,
-                                                 const DecodingOptions &options) const noexcept;
+    /// @brief Whether a request for the frame at @p index isn't finished.
+    KRYS_NODISCARD bool IsPendingDecodingAtIndex(uint32 index) const noexcept;
 
   private:
     /// @brief Sends the oldest request to the host's work queue, unless one is being decoded.

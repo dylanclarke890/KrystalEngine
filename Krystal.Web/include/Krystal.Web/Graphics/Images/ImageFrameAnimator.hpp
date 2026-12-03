@@ -31,7 +31,6 @@
 #include "Krystal.Core/Time/MonotonicTime.hpp"
 #include "Krystal.Core/Time/Timer.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Graphics/Images/DecodingOptions.hpp"
 #include "Krystal.Web/Graphics/Images/ImageTypes.hpp"
 
 namespace krys
@@ -55,8 +54,6 @@ namespace krys::web
     img::RepetitionCount _repetitionCount {img::RepetitionCountNone};
 
     UniquePtr<Timer> _frameTimer;
-    SubsamplingLevel _nextFrameSubsamplingLevel {SubsamplingLevel::Default};
-    DecodingOptions _nextFrameOptions {DecodingMode::Asynchronous};
 
     uint32 _currentFrameIndex {0};
     img::RepetitionCount _repetitionsComplete {img::RepetitionCountNone};
@@ -71,7 +68,7 @@ namespace krys::web
 
     bool ImageFrameDecodeAtIndexHasFinished(uint32 index, ImageAnimatingState, img::DecodingStatus) noexcept;
 
-    bool StartAnimation(SubsamplingLevel, const DecodingOptions &) noexcept;
+    bool StartAnimation(DecodingMode) noexcept;
 
     void AdvanceAnimation() noexcept;
 

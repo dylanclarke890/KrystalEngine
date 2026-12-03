@@ -28,13 +28,6 @@
 
 namespace krys::web
 {
-  ImageFrame::ImageFrame(Ref<NativeImage> &&nativeImage) noexcept
-  {
-    _size = nativeImage->Size();
-    _hasAlpha = nativeImage->HasAlpha();
-    _source.Image = krys::move(nativeImage);
-  }
-
   ImageFrame::~ImageFrame() noexcept
   {
     (void)ClearImage();
@@ -60,12 +53,13 @@ namespace krys::web
 
   uint32 ImageFrame::ClearImage() noexcept
   {
-    if (!_source.HasNativeImage())
+    if (!_nativeImage)
     {
       return 0;
     }
 
-    _source.Clear();
+    _nativeImage = nullptr;
+    _decodingMode = DecodingMode::Auto;
     return SizeInBytes();
   }
 
@@ -74,23 +68,5 @@ namespace krys::web
     uint32 frameBytes = ClearImage();
     *this = ImageFrame();
     return frameBytes;
-  }
-
-  bool ImageFrame::HasNativeImage(SubsamplingLevel subsamplingLevel) const noexcept
-  {
-    return _source.HasNativeImage() && subsamplingLevel >= _subsamplingLevel;
-  }
-
-  bool ImageFrame::HasFullSizeNativeImage(SubsamplingLevel subsamplingLevel) const noexcept
-  {
-    return _source.HasFullSizeNativeImage() && subsamplingLevel >= _subsamplingLevel;
-  }
-
-  bool
-    ImageFrame::HasDecodedNativeImageCompatibleWithOptions(const DecodingOptions &options,
-                                                           SubsamplingLevel subsamplingLevel) const noexcept
-  {
-    return IsComplete() && _source.HasDecodedNativeImageCompatibleWithOptions(options)
-           && subsamplingLevel >= _subsamplingLevel;
   }
 }

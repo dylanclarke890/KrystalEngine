@@ -133,8 +133,8 @@ namespace krys::web
     if (auto *source = _source)
     {
       // Even if the frame failed to decode, the source has to know.
-      source->ImageFrameDecodeAtIndexHasFinished(request.Index, request.Level, request.AnimatingState,
-                                                 request.Options, NativeImage::Create(krys::move(image)));
+      source->ImageFrameDecodeAtIndexHasFinished(request.Index, request.AnimatingState,
+                                                 NativeImage::Create(krys::move(image)));
     }
     DecodeNext();
   }
@@ -167,14 +167,8 @@ namespace krys::web
     _decoder = nullptr;
   }
 
-  bool ImageFrameWorkQueue::IsPendingDecodingAtIndex(uint32 index, SubsamplingLevel level,
-                                                     const DecodingOptions &options) const noexcept
+  bool ImageFrameWorkQueue::IsPendingDecodingAtIndex(uint32 index) const noexcept
   {
-    return std::ranges::any_of(_decodeQueue,
-                               [&](const Request &request)
-                               {
-                                 return request.Index == index && level >= request.Level
-                                        && request.Options.IsCompatibleWith(options);
-                               });
+    return std::ranges::any_of(_decodeQueue, [&](const Request &request) { return request.Index == index; });
   }
 }

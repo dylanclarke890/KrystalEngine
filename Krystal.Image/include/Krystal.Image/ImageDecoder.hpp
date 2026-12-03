@@ -86,11 +86,6 @@ namespace krys::img
       return _premultiplyAlpha;
     }
 
-    KRYS_NODISCARD size_t BytesDecodedToDetermineProperties() const noexcept
-    {
-      return 0;
-    }
-
     KRYS_NODISCARD bool IsAllDataReceived() const noexcept
     {
       krys_debug_assert(!_decodingSizeFromSetData);
@@ -159,7 +154,11 @@ namespace krys::img
         return SetFailed();
       }
       _size = size;
-      _encodedDataStatus = EncodedDataStatus::SizeAvailable;
+      // Parsing again (to count frames, say) mustn't take a complete image back to just its size.
+      if (_encodedDataStatus < EncodedDataStatus::SizeAvailable)
+      {
+        _encodedDataStatus = EncodedDataStatus::SizeAvailable;
+      }
       return true;
     }
 

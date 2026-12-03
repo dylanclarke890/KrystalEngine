@@ -45,13 +45,78 @@ namespace krys::web
   BitmapImageSource::BitmapImageSource(BitmapImage &bitmapImage, img::AlphaOption alphaOption,
                                        img::GammaAndColorProfileOption gammaAndColorProfileOption) noexcept
       : _bitmapImage(CreateWeakPtr(&bitmapImage)), _alphaOption(alphaOption),
-        _gammaAndColorProfileOption(gammaAndColorProfileOption), _descriptor(*this)
+        _gammaAndColorProfileOption(gammaAndColorProfileOption)
   {
   }
 
-  bool BitmapImageSource::HasSolidColor() const noexcept
+  img::EncodedDataStatus BitmapImageSource::GetEncodedDataStatus() const noexcept
+  {
+    return _decoder ? _decoder->GetEncodedDataStatus() : img::EncodedDataStatus::Unknown;
+  }
+
+  img::RepetitionCount BitmapImageSource::GetRepetitionCount() const noexcept
+  {
+    return IsSizeAvailable() ? _decoder->GetRepetitionCount() : img::RepetitionCountNone;
+  }
+
+  utf8_string BitmapImageSource::FilenameExtension() const noexcept
+  {
+    return IsSizeAvailable() ? _decoder->FilenameExtension() : utf8_string();
+  }
+
+  utf8_string BitmapImageSource::AccessibilityDescription() const noexcept
+  {
+    return IsSizeAvailable() ? _decoder->AccessibilityDescription() : utf8_string();
+  }
+
+  Maybe<PointI> BitmapImageSource::HotSpot() const noexcept
+  {
+    return IsSizeAvailable() ? _decoder->HotSpot() : null;
+  }
+
+  SizeI BitmapImageSource::Size(img::ImageOrientation orientation) const noexcept
+  {
+    auto densityCorrectedSize = DensityCorrectedSize();
+    if (!densityCorrectedSize)
+    {
+      return SourceSize(orientation);
+    }
+
+    if (orientation == img::ImageOrientation::Orientation::FromImage)
+    {
+      orientation = Orientation();
+    }
+
+    return orientation.UsesWidthAsHeight() ? densityCorrectedSize->TransposedSize() : *densityCorrectedSize;
+  }
+
+  SizeI BitmapImageSource::SourceSize(img::ImageOrientation orientation) const noexcept
+  {
+    // The decoder can know the size before it knows any frames.
+    auto size = _decoder && _frames.empty() ? _decoder->Size() : PrimaryImageFrame().Size();
+
+    if (orientation == img::ImageOrientation::Orientation::FromImage)
+    {
+      orientation = Orientation();
+    }
+
+    return orientation.UsesWidthAsHeight() ? size.TransposedSize() : size;
+  }
+
+  bool BitmapImageSource::HasSolidColor() noexcept
   {
     return Size() == SizeI(1, 1) && FrameCount() == 1;
+  }
+
+  Maybe<Colour> BitmapImageSource::SinglePixelSolidColor() noexcept
+  {
+    if (!HasSolidColor())
+    {
+      return null;
+    }
+
+    auto nativeImage = PrimaryNativeImage();
+    return nativeImage ? nativeImage->SinglePixelSolidColor() : null;
   }
 
   BitmapImageSource::~BitmapImageSource() noexcept
@@ -97,27 +162,6 @@ namespace krys::web
     return decoder;
   }
 
-  img::ImageDecoder *BitmapImageSource::Decoder(SharedBuffer *data) const noexcept
-  {
-    if (_decoder)
-    {
-      return _decoder.get();
-    }
-
-    if (!data)
-    {
-      return nullptr;
-    }
-
-    _decoder = img::ImageDecoder::Create(*data, _alphaOption, _gammaAndColorProfileOption);
-    if (!_decoder)
-    {
-      return nullptr;
-    }
-
-    return _decoder.get();
-  }
-
   void BitmapImageSource::EncodedDataStatusChanged(img::EncodedDataStatus status) noexcept
   {
     krys_debug_assert(_decoder);
@@ -136,8 +180,6 @@ namespace krys::web
 
   img::EncodedDataStatus BitmapImageSource::DataChanged(SharedBuffer *data, bool allDataReceived) noexcept
   {
-    _descriptor.Clear();
-
     // The work queue's decoder has the old data.
     if (_workQueue)
     {
@@ -212,12 +254,7 @@ namespace krys::web
     }
 
     _decodedSize += decodedSize;
-
-    // The fully-decoded frame will subsume the partially decoded data used
-    // to determine image properties.
-    int64 changeSize = static_cast<int64>(decodedSize) - _decodedPropertiesSize;
-    _decodedPropertiesSize = 0;
-    DecodedSizeChanged(changeSize);
+    DecodedSizeChanged(decodedSize);
   }
 
   void BitmapImageSource::DecodedSizeDecreased(uint32 decodedSize) noexcept
@@ -236,11 +273,6 @@ namespace krys::web
   {
     krys_debug_assert(_decodedSize >= decodedSize);
     _decodedSize -= decodedSize;
-
-    // Clearing the ImageSource destroys the extra decoded data used for
-    // determining image properties.
-    decodedSize += _decodedPropertiesSize;
-    _decodedPropertiesSize = 0;
     DecodedSizeChanged(-static_cast<int64>(decodedSize));
   }
 
@@ -270,18 +302,6 @@ namespace krys::web
     return true;
   }
 
-  void BitmapImageSource::DidDecodeProperties(uint32 decodedPropertiesSize) noexcept
-  {
-    if (_decodedSize)
-    {
-      return;
-    }
-
-    int64 decodedSize = static_cast<int64>(decodedPropertiesSize) - _decodedPropertiesSize;
-    _decodedPropertiesSize = decodedPropertiesSize;
-    DecodedSizeChanged(decodedSize);
-  }
-
   void BitmapImageSource::ClearFrameBufferCache() noexcept
   {
     if (!_decoder)
@@ -299,13 +319,16 @@ namespace krys::web
       return img::EncodedDataStatus::Unknown;
     }
 
-    RefPtr<img::ImageDecoder> decoder = ShareRefPtr(Decoder(data));
-    if (!decoder)
+    if (!_decoder)
     {
-      return img::EncodedDataStatus::Unknown;
+      _decoder = img::ImageDecoder::Create(*data, _alphaOption, _gammaAndColorProfileOption);
+      if (!_decoder)
+      {
+        return img::EncodedDataStatus::Unknown;
+      }
     }
 
-    decoder->SetData(*data, allDataReceived);
+    _decoder->SetData(*data, allDataReceived);
     _allDataReceived = allDataReceived;
     return GetEncodedDataStatus();
   }
@@ -350,11 +373,10 @@ namespace krys::web
     {
       (void)CurrentNativeImage();
     }
-    (void)StartAnimation(SubsamplingLevel::Default, DecodingOptions(DecodingMode::Synchronous));
+    (void)StartAnimation(DecodingMode::Synchronous);
   }
 
-  bool BitmapImageSource::StartAnimation(SubsamplingLevel subsamplingLevel,
-                                         const DecodingOptions &options) noexcept
+  bool BitmapImageSource::StartAnimation(DecodingMode decodingMode) noexcept
   {
     auto *frameAnimator = FrameAnimator();
     if (!frameAnimator)
@@ -362,7 +384,7 @@ namespace krys::web
       return false;
     }
 
-    return frameAnimator->StartAnimation(subsamplingLevel, options);
+    return frameAnimator->StartAnimation(decodingMode);
   }
 
   void BitmapImageSource::StopAnimation() noexcept
@@ -434,21 +456,9 @@ namespace krys::web
     _workQueue->Stop();
   }
 
-  bool BitmapImageSource::IsPendingDecodingAtIndex(uint32 index, SubsamplingLevel subsamplingLevel,
-                                                   const DecodingOptions &options) const noexcept
+  bool BitmapImageSource::IsPendingDecodingAtIndex(uint32 index) const noexcept
   {
-    if (!_workQueue)
-    {
-      return false;
-    }
-
-    return _workQueue->IsPendingDecodingAtIndex(index, subsamplingLevel, options);
-  }
-
-  bool BitmapImageSource::IsCompatibleWithOptionsAtIndex(uint32 index, SubsamplingLevel subsamplingLevel,
-                                                         const DecodingOptions &options) const noexcept
-  {
-    return FrameAtIndex(index).HasDecodedNativeImageCompatibleWithOptions(options, subsamplingLevel);
+    return _workQueue && _workQueue->IsPendingDecodingAtIndex(index);
   }
 
   void BitmapImageSource::Decode(Func<void(img::DecodingStatus)> &&decodeCallback) noexcept
@@ -456,21 +466,19 @@ namespace krys::web
     _decodeCallbacks.push_back(krys::move(decodeCallback));
     uint32 index = CurrentFrameIndex();
 
-    if (IsPendingDecodingAtIndex(index, SubsamplingLevel::Default,
-                                 DecodingOptions(DecodingMode::Asynchronous)))
+    if (IsPendingDecodingAtIndex(index))
     {
       return;
     }
 
-    bool isCompatibleNativeImage = IsCompatibleWithOptionsAtIndex(
-      index, SubsamplingLevel::Default, DecodingOptions(DecodingMode::Asynchronous));
+    bool hasCompleteNativeImage = FrameAtIndex(index).HasCompleteNativeImage();
 
     auto *frameAnimator = FrameAnimator();
-    if (frameAnimator && (frameAnimator->HasEverAnimated() || isCompatibleNativeImage))
+    if (frameAnimator && (frameAnimator->HasEverAnimated() || hasCompleteNativeImage))
     {
       // startAnimation() always decodes the nextFrame which is currentFrameIndex + 1.
       // If primaryFrameIndex = 0, then the sequence of decoding is { 1, 2, .., n, 0, 1, ...}.
-      if (StartAnimation(SubsamplingLevel::Default, DecodingOptions(DecodingMode::Asynchronous)))
+      if (StartAnimation(DecodingMode::Asynchronous))
       {
         // Frames decode as they're drawn, so the current one is as decoded as it will be.
         CallDecodeCallbacks(FrameDecodingStatusAtIndex(index));
@@ -478,16 +486,14 @@ namespace krys::web
       }
     }
 
-    if (!isCompatibleNativeImage && CanDecodeAsynchronously())
+    if (!hasCompleteNativeImage && CanDecodeAsynchronously())
     {
-      (void)RequestNativeImageAtIndex(index, SubsamplingLevel::Default, ImageAnimatingState::No,
-                                      DecodingOptions(DecodingMode::Asynchronous));
+      (void)RequestNativeImageAtIndex(index, ImageAnimatingState::No);
       return;
     }
 
     // Without the work queue, the frame decodes now, and the callbacks are called before this returns.
-    auto nativeImage = NativeImageAtIndexCacheIfNeeded(index, SubsamplingLevel::Default,
-                                                       DecodingOptions(DecodingMode::Asynchronous));
+    auto nativeImage = NativeImageAtIndexCacheIfNeeded(index);
     CallDecodeCallbacks(nativeImage ? FrameDecodingStatusAtIndex(index) : img::DecodingStatus::Invalid);
   }
 
@@ -539,9 +545,7 @@ namespace krys::web
     ImageFrameAtIndexAvailable(index, animatingState, decodingStatus);
   }
 
-  void BitmapImageSource::ImageFrameDecodeAtIndexHasFinished(uint32 index, SubsamplingLevel subsamplingLevel,
-                                                             ImageAnimatingState animatingState,
-                                                             const DecodingOptions &options,
+  void BitmapImageSource::ImageFrameDecodeAtIndexHasFinished(uint32 index, ImageAnimatingState animatingState,
                                                              RefPtr<NativeImage> &&nativeImage) noexcept
   {
     krys_debug_assert(index < _frames.size());
@@ -554,7 +558,7 @@ namespace krys::web
     else
     {
       Ref<NativeImage> image = krys::move(nativeImage);
-      CacheNativeImageAtIndex(index, subsamplingLevel, options, krys::move(image));
+      CacheNativeImageAtIndex(index, DecodingMode::Asynchronous, krys::move(image));
       ImageFrameDecodeAtIndexHasFinished(index, animatingState, FrameDecodingStatusAtIndex(index));
     }
 
@@ -570,8 +574,7 @@ namespace krys::web
     return _frameAnimator ? _frameAnimator->CurrentFrameIndex() : PrimaryFrameIndex();
   }
 
-  void BitmapImageSource::CacheMetadataAtIndex(uint32 index, SubsamplingLevel subsamplingLevel,
-                                               const DecodingOptions &options) noexcept
+  void BitmapImageSource::CacheMetadataAtIndex(uint32 index) noexcept
   {
     krys_debug_assert(_decoder);
 
@@ -582,18 +585,8 @@ namespace krys::web
 
     auto &frame = _frames[index];
 
-    if (options.HasSizeForDrawing())
-    {
-      krys_debug_assert(frame.HasNativeImage());
-      frame._size = frame.GetNativeImage()->Size();
-    }
-    else
-    {
-      frame._size = _decoder->FrameSizeAtIndex(index);
-    }
-
+    frame._size = _decoder->FrameSizeAtIndex(index);
     frame._densityCorrectedSize = _decoder->FrameDensityCorrectedSizeAtIndex(index);
-    frame._subsamplingLevel = subsamplingLevel;
     frame._hasAlpha = _decoder->FrameHasAlphaAtIndex(index);
     frame._orientation = _decoder->FrameOrientationAtIndex(index);
     frame._decodingStatus =
@@ -605,8 +598,7 @@ namespace krys::web
     }
   }
 
-  void BitmapImageSource::CacheNativeImageAtIndex(uint32 index, SubsamplingLevel subsamplingLevel,
-                                                  const DecodingOptions &options,
+  void BitmapImageSource::CacheNativeImageAtIndex(uint32 index, DecodingMode decodingMode,
                                                   Ref<NativeImage> &&nativeImage) noexcept
   {
     krys_debug_assert(_decoder);
@@ -626,10 +618,10 @@ namespace krys::web
     }
 
     auto &frame = _frames[index];
-    frame._source.Image = krys::move(nativeImage);
-    frame._source.Options = options;
+    frame._nativeImage = krys::move(nativeImage);
+    frame._decodingMode = decodingMode;
 
-    CacheMetadataAtIndex(index, subsamplingLevel, options);
+    CacheMetadataAtIndex(index);
     DecodedSizeIncreased(frame.SizeInBytes());
   }
 
@@ -643,9 +635,18 @@ namespace krys::web
     return _frames[index];
   }
 
-  const ImageFrame &
-    BitmapImageSource::FrameAtIndexCacheIfNeeded(uint32 index,
-                                                 const Maybe<SubsamplingLevel> &subsamplingLevel) noexcept
+  const ImageFrame &BitmapImageSource::PrimaryImageFrame() const noexcept
+  {
+    auto index = PrimaryFrameIndex();
+    if (index < _frames.size() && _frames[index].HasMetadata())
+    {
+      return _frames[index];
+    }
+    // Reading the metadata fills the frame in.
+    return const_cast<BitmapImageSource &>(*this).FrameAtIndexCacheIfNeeded(index);
+  }
+
+  const ImageFrame &BitmapImageSource::FrameAtIndexCacheIfNeeded(uint32 index) noexcept
   {
     if (!_decoder)
     {
@@ -658,9 +659,7 @@ namespace krys::web
     }
 
     auto &frame = _frames[index];
-    auto subsamplingLevelValue = subsamplingLevel.value_or(frame.GetSubsamplingLevel());
-
-    if (frame.IsComplete() && subsamplingLevelValue == frame.GetSubsamplingLevel())
+    if (frame.IsComplete())
     {
       return frame;
     }
@@ -668,13 +667,12 @@ namespace krys::web
     DestroyNativeImageAtIndex(index);
 
     // Retrieve the metadata from ImageDecoder if the ImageFrame isn't complete.
-    CacheMetadataAtIndex(index, subsamplingLevelValue, {});
+    CacheMetadataAtIndex(index);
     return frame;
   }
 
   Expected<Ref<NativeImage>, img::DecodingStatus>
-    BitmapImageSource::NativeImageAtIndexCacheIfNeeded(uint32 index, SubsamplingLevel subsamplingLevel,
-                                                       const DecodingOptions &options) noexcept
+    BitmapImageSource::NativeImageAtIndexCacheIfNeeded(uint32 index) noexcept
   {
     if (!_decoder)
     {
@@ -686,22 +684,15 @@ namespace krys::web
       return Unexpected<img::DecodingStatus>(img::DecodingStatus::Invalid);
     }
 
-    // Never decode the same frame from two different threads.
-    if (IsPendingDecodingAtIndex(index, subsamplingLevel, options))
+    if (!FrameAtIndex(index).HasCompleteNativeImage())
     {
-      return Unexpected<img::DecodingStatus>(img::DecodingStatus::Decoding);
-    }
-
-    if (!IsCompatibleWithOptionsAtIndex(index, subsamplingLevel, options))
-    {
-      DecodingOptions decodingOptions {DecodingMode::Synchronous};
       RefPtr<NativeImage> nativeImage = NativeImage::Create(_decoder->CreateFrameImageAtIndex(index));
       if (!nativeImage)
       {
         return Unexpected<img::DecodingStatus>(img::DecodingStatus::Invalid);
       }
 
-      CacheNativeImageAtIndex(index, subsamplingLevel, decodingOptions, krys::move(nativeImage));
+      CacheNativeImageAtIndex(index, DecodingMode::Synchronous, krys::move(nativeImage));
     }
 
     if (RefPtr<NativeImage> nativeImage = FrameAtIndex(index).GetNativeImage())
@@ -712,56 +703,50 @@ namespace krys::web
     return Unexpected<img::DecodingStatus>(img::DecodingStatus::Invalid);
   }
 
-  img::DecodingStatus BitmapImageSource::RequestNativeImageAtIndex(uint32 index,
-                                                                   SubsamplingLevel subsamplingLevel,
-                                                                   ImageAnimatingState animatingState,
-                                                                   const DecodingOptions &options) noexcept
+  img::DecodingStatus
+    BitmapImageSource::RequestNativeImageAtIndex(uint32 index, ImageAnimatingState animatingState) noexcept
   {
     if (index >= _frames.size())
     {
       return img::DecodingStatus::Invalid;
     }
 
-    FrameWorkQueue().Dispatch({index, subsamplingLevel, animatingState, options});
+    FrameWorkQueue().Dispatch({index, animatingState});
     return img::DecodingStatus::Decoding;
   }
 
   img::DecodingStatus
-    BitmapImageSource::RequestNativeImageAtIndexIfNeeded(uint32 index, SubsamplingLevel subsamplingLevel,
-                                                         ImageAnimatingState animatingState,
-                                                         const DecodingOptions &options) noexcept
+    BitmapImageSource::RequestNativeImageAtIndexIfNeeded(uint32 index,
+                                                         ImageAnimatingState animatingState) noexcept
   {
     if (index >= _frames.size())
     {
       return img::DecodingStatus::Invalid;
     }
 
-    // Never decode the same frame from two different threads.
-    if (IsPendingDecodingAtIndex(index, subsamplingLevel, options))
+    // Never decode the same frame twice on the work queue.
+    if (IsPendingDecodingAtIndex(index))
     {
       return img::DecodingStatus::Decoding;
     }
 
-    // isCompatibleWithOptionsAtIndex() returns true only if the frame is complete.
-    if (IsCompatibleWithOptionsAtIndex(index, subsamplingLevel, options))
+    if (FrameAtIndex(index).HasCompleteNativeImage())
     {
       return img::DecodingStatus::Complete;
     }
 
-    return RequestNativeImageAtIndex(index, subsamplingLevel, animatingState, options);
+    return RequestNativeImageAtIndex(index, animatingState);
   }
 
   Expected<Ref<NativeImage>, img::DecodingStatus>
-    BitmapImageSource::NativeImageAtIndexRequestIfNeeded(uint32 index, SubsamplingLevel subsamplingLevel,
-                                                         const DecodingOptions &options) noexcept
+    BitmapImageSource::NativeImageAtIndexRequestIfNeeded(uint32 index) noexcept
   {
     if (!_decoder)
     {
       return Unexpected<img::DecodingStatus>(img::DecodingStatus::Invalid);
     }
 
-    auto status =
-      RequestNativeImageAtIndexIfNeeded(index, subsamplingLevel, ImageAnimatingState::No, options);
+    auto status = RequestNativeImageAtIndexIfNeeded(index, ImageAnimatingState::No);
     if (status == img::DecodingStatus::Invalid || status == img::DecodingStatus::Decoding)
     {
       return Unexpected<img::DecodingStatus>(status);
@@ -776,27 +761,31 @@ namespace krys::web
   }
 
   Expected<Ref<NativeImage>, img::DecodingStatus>
-    BitmapImageSource::NativeImageAtIndexForDrawing(uint32 index, SubsamplingLevel subsamplingLevel,
-                                                    const DecodingOptions &options) noexcept
+    BitmapImageSource::NativeImageAtIndexForDrawing(uint32 index, DecodingMode decodingMode) noexcept
   {
+    // A frame on its way from the work queue is drawn when it arrives, rather than decoded twice.
+    if (IsPendingDecodingAtIndex(index))
+    {
+      return Unexpected<img::DecodingStatus>(img::DecodingStatus::Decoding);
+    }
+
     // If this is an animated image and the frame is not available, we have no
     // choice but to decode it synchronously. Otherwise, a flicker will happen.
     // Without the host's work queue, every frame decodes synchronously.
-    if (options.GetDecodingMode() == DecodingMode::Asynchronous && !IsAnimated() && CanDecodeAsynchronously())
+    if (decodingMode == DecodingMode::Asynchronous && !IsAnimated() && CanDecodeAsynchronously())
     {
-      return NativeImageAtIndexRequestIfNeeded(index, subsamplingLevel, options);
+      return NativeImageAtIndexRequestIfNeeded(index);
     }
-    return NativeImageAtIndexCacheIfNeeded(index, subsamplingLevel, options);
+    return NativeImageAtIndexCacheIfNeeded(index);
   }
 
   Expected<Ref<NativeImage>, img::DecodingStatus>
-    BitmapImageSource::CurrentNativeImageForDrawing(SubsamplingLevel subsamplingLevel,
-                                                    const DecodingOptions &options) noexcept
+    BitmapImageSource::CurrentNativeImageForDrawing(DecodingMode decodingMode) noexcept
   {
     // The current frame decodes before the animation starts, so its duration (known once it's decoded) times
     // the frame; starting it asks the work queue for the next frame.
-    auto nativeImage = NativeImageAtIndexForDrawing(CurrentFrameIndex(), subsamplingLevel, options);
-    (void)StartAnimation(subsamplingLevel, options);
+    auto nativeImage = NativeImageAtIndexForDrawing(CurrentFrameIndex(), decodingMode);
+    (void)StartAnimation(decodingMode);
     return nativeImage;
   }
 
@@ -855,24 +844,19 @@ namespace krys::web
     return NativeImage::Create(krys::move(bitmap));
   }
 
-  SizeI BitmapImageSource::FrameSizeAtIndex(uint32 index, SubsamplingLevel subsamplingLevel) const noexcept
-  {
-    return const_cast<BitmapImageSource &>(*this).FrameAtIndexCacheIfNeeded(index, subsamplingLevel).Size();
-  }
-
   seconds BitmapImageSource::FrameDurationAtIndex(uint32 index) const noexcept
   {
     return const_cast<BitmapImageSource &>(*this).FrameAtIndexCacheIfNeeded(index).Duration();
   }
 
-  img::ImageOrientation BitmapImageSource::FrameOrientationAtIndex(uint32 index) const noexcept
+  img::ImageOrientation BitmapImageSource::FrameOrientationAtIndex(uint32 index) noexcept
   {
-    return const_cast<BitmapImageSource &>(*this).FrameAtIndexCacheIfNeeded(index).Orientation();
+    return FrameAtIndexCacheIfNeeded(index).Orientation();
   }
 
-  img::DecodingStatus BitmapImageSource::FrameDecodingStatusAtIndex(uint32 index) const noexcept
+  img::DecodingStatus BitmapImageSource::FrameDecodingStatusAtIndex(uint32 index) noexcept
   {
-    return const_cast<BitmapImageSource &>(*this).FrameAtIndexCacheIfNeeded(index).GetDecodingStatus();
+    return FrameAtIndexCacheIfNeeded(index).GetDecodingStatus();
   }
 
   RefPtr<ImageObserver> BitmapImageSource::GetImageObserver() const noexcept
@@ -880,29 +864,20 @@ namespace krys::web
     return _bitmapImage ? _bitmapImage->GetImageObserver() : nullptr;
   }
 
-  utf8_string BitmapImageSource::MimeType() const noexcept
-  {
-    return _bitmapImage ? _bitmapImage->MimeType() : utf8_string();
-  }
-
-  int64 BitmapImageSource::ExpectedContentLength() const noexcept
-  {
-    return _bitmapImage ? _bitmapImage->ExpectedContentLength() : 0;
-  }
-
-  net::Url BitmapImageSource::SourceUrl() const noexcept
-  {
-    return _bitmapImage ? _bitmapImage->SourceUrl() : net::Url();
-  }
-
-  void BitmapImageSource::Dump(TextStream &ts) const noexcept
+  void BitmapImageSource::Dump(TextStream &ts) noexcept
   {
     if (_frameAnimator)
     {
       _frameAnimator->Dump(ts);
     }
 
-    _descriptor.Dump(ts);
+    ts.DumpProperty(u8"size", Size());
+    ts.DumpProperty(u8"density-corrected-size", DensityCorrectedSize());
+    ts.DumpProperty(u8"primary-frame-index", PrimaryFrameIndex());
+    ts.DumpProperty(u8"frame-count", FrameCount());
+    ts.DumpProperty(u8"repetition-count", GetRepetitionCount());
+    ts.DumpProperty(u8"filename-extension", FilenameExtension());
+    ts.DumpProperty(u8"accessibility-description", AccessibilityDescription());
 
     ts.DumpProperty(u8"decoded-size", _decodedSize);
   }

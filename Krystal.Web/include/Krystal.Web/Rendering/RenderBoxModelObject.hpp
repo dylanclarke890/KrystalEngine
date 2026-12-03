@@ -32,7 +32,7 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
-#include "Krystal.Web/Graphics/Images/DecodingOptions.hpp"
+#include "Krystal.Web/Graphics/Images/ImageTypes.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Style/Calc/TreeEvaluation.hpp"
