@@ -14,8 +14,6 @@ namespace krys::web
     explicit SVGFEDistantLightElement(Document &document) noexcept;
 
   private:
-    KRYS_NODISCARD Ref<LightSource> GetLightSource() const noexcept final;
-
     KRYS_NODISCARD FilterLightSource Light() const noexcept final;
   };
 }

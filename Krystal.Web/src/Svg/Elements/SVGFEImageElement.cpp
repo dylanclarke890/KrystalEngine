@@ -24,7 +24,6 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/Filters/FEImage.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
@@ -243,37 +242,6 @@ namespace krys::web
     SVGRenderingContext::RenderSubtreeToContext(context, *renderer, AffineTransform());
 
     return {krys::move(imageBuffer), imageRect};
-  }
-
-  RefPtr<FilterEffect>
-    SVGFEImageElement::CreateFilterEffect(const FilterEffectVector &,
-                                          const GraphicsContext &destinationContext) const noexcept
-  {
-    if (_cachedImage)
-    {
-      auto *image = _cachedImage->ImageForRenderer(Renderer());
-      if (!image || image->IsNull())
-      {
-        return nullptr;
-      }
-
-      auto nativeImage = image->CurrentPreTransformedNativeImage();
-      if (!nativeImage)
-      {
-        return nullptr;
-      }
-
-      auto imageRect = RectF {{}, image->Size()};
-      return FEImage::Create({Ref<NativeImage>(nativeImage)}, imageRect, PreserveAspectRatio());
-    }
-
-    auto [imageBuffer, imageRect] = GetImageBufferForEffect(destinationContext);
-    if (!imageBuffer)
-    {
-      return nullptr;
-    }
-
-    return FEImage::Create({Ref<ImageBuffer>(imageBuffer)}, imageRect, PreserveAspectRatio());
   }
 
   Maybe<FilterPrimitive::Effect>

@@ -21,7 +21,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Filters/FETurbulence.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 #include "Krystal.Web/Svg/SVGFilterPrimitiveStandardAttributes.hpp"
 
 namespace krys::web
@@ -190,12 +190,6 @@ namespace krys::web
                           Maybe<DOMStringView> value) noexcept final;
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
-
-    bool SetFilterEffectAttribute(FilterEffect &effect, const QualifiedName &attributeName) noexcept final;
-
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateFilterEffect(const FilterEffectVector &inputs,
-                         const GraphicsContext &destinationContext) const noexcept final;
 
     KRYS_NODISCARD Maybe<FilterPrimitive::Effect>
       CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept final;

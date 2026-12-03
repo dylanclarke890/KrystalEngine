@@ -21,7 +21,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Filters/FEComponentTransfer.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Properties/SVGAnimatedPropertyImpl.hpp"
 

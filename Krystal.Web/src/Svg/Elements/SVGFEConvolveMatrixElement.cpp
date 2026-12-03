@@ -149,39 +149,6 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
-  bool SVGFEConvolveMatrixElement::SetFilterEffectAttribute(FilterEffect &filterEffect,
-                                                            const QualifiedName &attributeName) noexcept
-  {
-    auto &effect = Downcast<FEConvolveMatrix>(filterEffect);
-    if (attributeName == SVGNames::EdgeModeAttr())
-    {
-      return effect.SetEdgeMode(EdgeMode());
-    }
-    if (attributeName == SVGNames::DivisorAttr())
-    {
-      return effect.SetDivisor(Divisor());
-    }
-    if (attributeName == SVGNames::BiasAttr())
-    {
-      return effect.SetBias(Bias());
-    }
-    if (attributeName == SVGNames::TargetXAttr() || attributeName == SVGNames::TargetYAttr())
-    {
-      return effect.SetTargetOffset(PointI(TargetX(), TargetY()));
-    }
-    if (attributeName == SVGNames::KernelUnitLengthAttr())
-    {
-      return effect.SetKernelUnitLength(PointF(KernelUnitLengthX(), KernelUnitLengthY()));
-    }
-    if (attributeName == SVGNames::PreserveAlphaAttr())
-    {
-      return effect.SetPreserveAlpha(PreserveAlpha());
-    }
-
-    krys_debug_assert_msg(false, "Not reached");
-    return false;
-  }
-
   void SVGFEConvolveMatrixElement::SetOrder(float x, float y) noexcept
   {
     _orderX->SetBaseValInternal(static_cast<int32>(x));
@@ -253,89 +220,6 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
-  RefPtr<FilterEffect> SVGFEConvolveMatrixElement::CreateFilterEffect(const FilterEffectVector &,
-                                                                      const GraphicsContext &) const noexcept
-  {
-    auto filterOrder = [&]()
-    {
-      return SizeI(OrderX(), OrderY());
-    };
-
-    auto filterDivisor = [&](const SVGNumberList &kernelMatrix)
-    {
-      if (HasAttribute(SVGNames::DivisorAttr().LocalName()))
-      {
-        return Divisor();
-      }
-
-      float filterDivisor = 0;
-
-      // The spec says the default value is the sum of all values in kernelMatrix.
-      for (const auto &item : kernelMatrix.Items())
-      {
-        filterDivisor += item->Value();
-      }
-
-      // The spec says if the sum is zero, then the divisor is set to the initial value.
-      return filterDivisor ? filterDivisor : InitialDivisorValue;
-    };
-
-    auto filterTarget = [&](const SizeI &order)
-    {
-      // The spec says the default value is: targetX = floor ( orderX / 2 ))
-      return PointI(HasAttribute(SVGNames::TargetXAttr().LocalName()) ? TargetX() : order.Width() / 2,
-                    HasAttribute(SVGNames::TargetYAttr().LocalName()) ? TargetY() : order.Height() / 2);
-    };
-
-    auto filterKernelUnitLength = [&]()
-    {
-      // Spec says default kernelUnitLength is 1.0.
-      if (!HasAttribute(SVGNames::KernelUnitLengthAttr().LocalName()))
-      {
-        return SizeF(1, 1);
-      }
-      return SizeF(KernelUnitLengthX(), KernelUnitLengthY());
-    };
-
-    // Spec says order must be > 0. Bail if it is not.
-    auto order = filterOrder();
-    if (order.IsEmpty())
-    {
-      return nullptr;
-    }
-
-    const auto &kernelMatrix = KernelMatrix();
-
-    // The spec says this is a requirement, and should bail out if fails
-    if (order.UnclampedArea() != kernelMatrix.Length())
-    {
-      return nullptr;
-    }
-
-    // Spec says the specified divisor cannot be 0.
-    auto divisor = filterDivisor(kernelMatrix);
-    if (!divisor)
-    {
-      return nullptr;
-    }
-
-    auto target = filterTarget(order);
-    if (!RectI({}, order).Contains(target))
-    {
-      return nullptr;
-    }
-
-    // Spec says the specified kernelUnitLength cannot be negative or zero.
-    auto kernelUnitLength = filterKernelUnitLength();
-    if (kernelUnitLength.IsEmpty())
-    {
-      return nullptr;
-    }
-
-    return FEConvolveMatrix::Create(order, divisor, Bias(), target, EdgeMode(), PointF(kernelUnitLength),
-                                    PreserveAlpha(), kernelMatrix);
-  }
-
   Maybe<FilterPrimitive::Effect>
     SVGFEConvolveMatrixElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
   {
@@ -368,8 +252,10 @@ namespace krys::web
     {
       return null;
     }
-    if (HasAttribute(SVGNames::KernelUnitLengthAttr().LocalName())
-        && SizeF(KernelUnitLengthX(), KernelUnitLengthY()).IsEmpty())
+    const auto kernelUnitLength = HasAttribute(SVGNames::KernelUnitLengthAttr().LocalName())
+                                    ? SizeF(KernelUnitLengthX(), KernelUnitLengthY())
+                                    : SizeF(1, 1);
+    if (kernelUnitLength.IsEmpty())
     {
       return null;
     }
@@ -379,6 +265,7 @@ namespace krys::web
                                             .Bias = Bias(),
                                             .Target = target,
                                             .EdgeMode = EdgeMode(),
-                                            .PreserveAlpha = PreserveAlpha()};
+                                            .PreserveAlpha = PreserveAlpha(),
+                                            .KernelUnitLength = kernelUnitLength};
   }
 }

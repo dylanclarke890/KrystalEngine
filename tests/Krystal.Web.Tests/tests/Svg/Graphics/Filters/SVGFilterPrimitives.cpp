@@ -1,12 +1,11 @@
-﻿#include "Krystal.Web/Svg/Graphics/Filters/SVGFilterRenderer.hpp"
+﻿#include "Krystal.Web/Svg/Graphics/Filters/SVGFilterPrimitives.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
-#include "Krystal.Web/Graphics/Filters/FEGaussianBlur.hpp"
-#include "Krystal.Web/Graphics/Filters/FEOffset.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFilterElement.hpp"
 
 namespace krys::web::tests
@@ -30,31 +29,25 @@ namespace krys::web::tests
         return Downcast<web::SVGFilterElement>(Downcast<web::SVGElement>(ById(id)));
       }
 
-      /// @brief The renderer of the filter `#id`, applied to the target, or null when the filter is invalid.
-      KRYS_NODISCARD RefPtr<SVGFilterRenderer> Create(DOMStringView id) noexcept
+      /// @brief The primitives of the filter `#id`, applied to the target, or none when the filter is
+      /// invalid.
+      KRYS_NODISCARD Maybe<FilterPrimitiveGraph> Create(DOMStringView id) noexcept
       {
         NullGraphicsContext context;
         auto &target = Downcast<web::SVGElement>(ById(u8"target"));
-        return SVGFilterRenderer::Create(&target, FilterById(id),
-                                         {
-                                           .ReferenceBox = {10, 10, 40, 20},
-                                           .FilterRegion = {6, 8, 48, 24},
-                                           .Scale = {1, 1},
-                                         },
-                                         {FilterRenderingMode::Accelerated}, context);
+        return BuildFilterPrimitiveGraph(&target, FilterById(id), {10, 10, 40, 20}, context);
       }
     };
 
-    KRYS_NODISCARD utf8_string Representation(const SVGFilterRenderer &filter) noexcept
+    KRYS_NODISCARD utf8_string Representation(const FilterPrimitiveGraph &graph) noexcept
     {
       TextStream ts(TextStream::LineMode::MultipleLine);
-      filter.ExternalRepresentation(ts, FilterRepresentation::TestOutput);
+      WriteFilterPrimitiveGraph(ts, graph);
       return ts.Release();
     }
   }
 
-  TEST_CASE("SVGFilterRenderer: builds an expression over the filter's graph",
-            "[SVG][Filters][SVGFilterRenderer]")
+  TEST_CASE("SVGFilterPrimitives: builds the filter's graph", "[SVG][Filters][SVGFilterPrimitives]")
   {
     SVGFilterFixture fixture(
       u8R"(<filter id=f><feGaussianBlur in=SourceAlpha stdDeviation=2 result=blur />)"
@@ -73,17 +66,16 @@ namespace krys::web::tests
       [SourceAlpha]
 )");
 
-    // The source graphic, the source alpha and the three primitives; the source graphic is visited twice.
-    CHECK(filter->Effects().size() == 5);
-    CHECK(filter->Expression().size() == 6);
-    CHECK(SVGFilterRenderer::IsValidSVGFilterExpression(filter->Expression(), filter->Effects()));
-    CHECK(filter->Expression().back().Level == 0);
-    CHECK(filter->EffectsOfType(FilterFunction::Type::FEOffset).size() == 1);
-    CHECK(filter->FilterRenderingModes() == EnumSet<FilterRenderingMode> {FilterRenderingMode::Accelerated});
+    // The filter region is the default, 10% past the target's box each way.
+    CHECK(filter->Primitives.size() == 3);
+    CHECK(filter->Result == 2);
+    CHECK(filter->FilterRegion == RectF {6, 8, 48, 24});
+    CHECK(filter->Primitives[0].Inputs
+          == List<FilterPrimitiveInput> {{FilterPrimitiveInput::Kind::SourceAlpha}});
   }
 
-  TEST_CASE("SVGFilterRenderer: a primitive's default input is the previous result",
-            "[SVG][Filters][SVGFilterRenderer]")
+  TEST_CASE("SVGFilterPrimitives: a primitive's default input is the previous result",
+            "[SVG][Filters][SVGFilterPrimitives]")
   {
     SVGFilterFixture fixture(u8R"(<filter id=f><feOffset dx=1 result=a /><feGaussianBlur stdDeviation=1 />)"
                              u8R"(<feBlend in=a /></filter>)");
@@ -103,7 +95,8 @@ namespace krys::web::tests
 )");
   }
 
-  TEST_CASE("SVGFilterRenderer: an unknown input is the previous result", "[SVG][Filters][SVGFilterRenderer]")
+  TEST_CASE("SVGFilterPrimitives: an unknown input is the previous result",
+            "[SVG][Filters][SVGFilterPrimitives]")
   {
     SVGFilterFixture fixture(
       u8R"(<filter id=f><feOffset in=missing dx=1 /><feOffset in=missing dx=2 /></filter>)");
@@ -118,8 +111,8 @@ namespace krys::web::tests
 )");
   }
 
-  TEST_CASE("SVGFilterRenderer: a bad primitive or no primitives make the filter invalid",
-            "[SVG][Filters][SVGFilterRenderer]")
+  TEST_CASE("SVGFilterPrimitives: a bad primitive or no primitives make the filter invalid",
+            "[SVG][Filters][SVGFilterPrimitives]")
   {
     SVGFilterFixture fixture(u8R"(<filter id=negative><feGaussianBlur stdDeviation=-1 /></filter>)"
                              u8R"(<filter id=empty></filter>)");
@@ -128,8 +121,8 @@ namespace krys::web::tests
     CHECK_FALSE(fixture.Create(u8"empty"));
   }
 
-  TEST_CASE("SVGFilterRenderer: effects operate in linear RGB unless the primitive asks for sRGB",
-            "[SVG][Filters][SVGFilterRenderer]")
+  TEST_CASE("SVGFilterPrimitives: primitives work in linear RGB unless they ask for sRGB",
+            "[SVG][Filters][SVGFilterPrimitives]")
   {
     SVGFilterFixture fixture(
       u8R"(<filter id=f><feOffset id=linear dx=1 />)"
@@ -138,31 +131,26 @@ namespace krys::web::tests
     auto filter = fixture.Create(u8"f");
     REQUIRE(filter);
 
-    auto offsets = filter->EffectsOfType(FilterFunction::Type::FEOffset);
-    REQUIRE(offsets.size() == 2);
-    for (const auto &offset : offsets)
-    {
-      auto dx = Downcast<FEOffset>(*offset).Dx();
-      CHECK(offset->OperatingColorSpace()
-            == (dx == 1 ? DestinationColourSpace::LinearSRGB : DestinationColourSpace::SRGB));
-    }
+    REQUIRE(filter->Primitives.size() == 2);
+    CHECK(filter->Primitives[0].ColourSpace == DestinationColourSpace::LinearSRGB);
+    CHECK(filter->Primitives[1].ColourSpace == DestinationColourSpace::SRGB);
   }
 
-  TEST_CASE("SVGFilterRenderer: a filter is the identity when all its primitives are",
-            "[SVG][Filters][SVGFilterRenderer]")
+  TEST_CASE("SVGFilterPrimitives: a filter is the identity when all its primitives are",
+            "[SVG][Filters][SVGFilterPrimitives]")
   {
     SVGFilterFixture fixture(u8R"(<filter id=identity><feOffset /><feGaussianBlur stdDeviation=0 /></filter>)"
                              u8R"(<filter id=moves><feOffset dx=1 /></filter><filter id=empty></filter>)"
                              u8R"(<filter id=flood><feFlood /></filter>)");
 
-    CHECK(SVGFilterRenderer::IsIdentity(fixture.FilterById(u8"identity")));
-    CHECK_FALSE(SVGFilterRenderer::IsIdentity(fixture.FilterById(u8"moves")));
-    CHECK_FALSE(SVGFilterRenderer::IsIdentity(fixture.FilterById(u8"empty")));
-    CHECK_FALSE(SVGFilterRenderer::IsIdentity(fixture.FilterById(u8"flood")));
+    CHECK(IsIdentityFilter(fixture.FilterById(u8"identity")));
+    CHECK_FALSE(IsIdentityFilter(fixture.FilterById(u8"moves")));
+    CHECK_FALSE(IsIdentityFilter(fixture.FilterById(u8"empty")));
+    CHECK_FALSE(IsIdentityFilter(fixture.FilterById(u8"flood")));
   }
 
-  TEST_CASE("SVGFilterRenderer: a filter's outsets add up along its graph",
-            "[SVG][Filters][SVGFilterRenderer]")
+  TEST_CASE("SVGFilterPrimitives: a filter's outsets add up along its graph",
+            "[SVG][Filters][SVGFilterPrimitives]")
   {
     SVGFilterFixture fixture(
       u8R"(<filter id=chain><feGaussianBlur stdDeviation=2 /><feOffset dx=5 dy=-3 /></filter>)"
@@ -171,28 +159,23 @@ namespace krys::web::tests
       u8R"(<filter id=units primitiveUnits=objectBoundingBox><feOffset dx=.5 /></filter>)");
 
     // A chain adds its primitives' outsets.
-    auto blurOutsets = FEGaussianBlur::CalculateOutsets({2, 2});
-    auto offsetOutsets = FEOffset::CalculateOutsets({5, -3});
-    CHECK(SVGFilterRenderer::CalculateOutsets(fixture.FilterById(u8"chain"), {10, 10, 40, 20})
-          == blurOutsets + offsetOutsets);
+    CHECK(FilterOutsets(fixture.FilterById(u8"chain"), {10, 10, 40, 20})
+          == BlurOutsets({2, 2}) + OffsetOutsets({5, -3}));
 
     // Inputs side by side take the larger of their outsets.
-    CHECK(SVGFilterRenderer::CalculateOutsets(fixture.FilterById(u8"fork"), {10, 10, 40, 20})
-          == max(FEOffset::CalculateOutsets({4, 0}), FEOffset::CalculateOutsets({-6, 0})));
+    CHECK(FilterOutsets(fixture.FilterById(u8"fork"), {10, 10, 40, 20})
+          == max(OffsetOutsets({4, 0}), OffsetOutsets({-6, 0})));
 
     // In object bounding box units, the offset is a fraction of the target's size.
-    CHECK(SVGFilterRenderer::CalculateOutsets(fixture.FilterById(u8"units"), {10, 10, 40, 20})
-          == FEOffset::CalculateOutsets({20, 0}));
-    CHECK(SVGFilterRenderer::CalculateResolvedSize({.5f, .25f}, {10, 10, 40, 20},
-                                                   SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX)
+    CHECK(FilterOutsets(fixture.FilterById(u8"units"), {10, 10, 40, 20}) == OffsetOutsets({20, 0}));
+    CHECK(ResolvedPrimitiveSize({.5f, .25f}, {10, 10, 40, 20}, SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX)
           == SizeF {20, 5});
-    CHECK(SVGFilterRenderer::CalculateResolvedSize({.5f, .25f}, {10, 10, 40, 20},
-                                                   SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE)
+    CHECK(ResolvedPrimitiveSize({.5f, .25f}, {10, 10, 40, 20}, SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE)
           == SizeF {.5f, .25f});
   }
 
-  TEST_CASE("SVGFilterRenderer: a reused result name refers to the latest primitive",
-            "[SVG][Filters][SVGFilterRenderer]")
+  TEST_CASE("SVGFilterPrimitives: a reused result name refers to the latest primitive",
+            "[SVG][Filters][SVGFilterPrimitives]")
   {
     // The second offset reads the first (the only `a` so far), and the blend reads the second.
     SVGFilterFixture fixture(u8R"(<filter id=f><feOffset dx=1 result=a /><feOffset in=a dx=2 result=a />)"

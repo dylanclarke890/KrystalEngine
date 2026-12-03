@@ -1441,45 +1441,14 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp
   include/Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp
   include/Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp
-  include/Krystal.Web/Graphics/Filters/DistantLightSource.hpp
-  include/Krystal.Web/Graphics/Filters/FEBlend.hpp
-  include/Krystal.Web/Graphics/Filters/FEColorMatrix.hpp
-  include/Krystal.Web/Graphics/Filters/FEComponentTransfer.hpp
-  include/Krystal.Web/Graphics/Filters/FEComposite.hpp
-  include/Krystal.Web/Graphics/Filters/FEConvolveMatrix.hpp
-  include/Krystal.Web/Graphics/Filters/FEDiffuseLighting.hpp
-  include/Krystal.Web/Graphics/Filters/FEDisplacementMap.hpp
-  include/Krystal.Web/Graphics/Filters/FEDropShadow.hpp
-  include/Krystal.Web/Graphics/Filters/FEFlood.hpp
-  include/Krystal.Web/Graphics/Filters/FEGaussianBlur.hpp
-  include/Krystal.Web/Graphics/Filters/FEImage.hpp
-  include/Krystal.Web/Graphics/Filters/FELighting.hpp
-  include/Krystal.Web/Graphics/Filters/FEMerge.hpp
-  include/Krystal.Web/Graphics/Filters/FEMorphology.hpp
-  include/Krystal.Web/Graphics/Filters/FEOffset.hpp
-  include/Krystal.Web/Graphics/Filters/FESpecularLighting.hpp
-  include/Krystal.Web/Graphics/Filters/FETile.hpp
-  include/Krystal.Web/Graphics/Filters/FETurbulence.hpp
-  include/Krystal.Web/Graphics/Filters/Filter.hpp
-  include/Krystal.Web/Graphics/Filters/FilterEffect.hpp
-  include/Krystal.Web/Graphics/Filters/FilterEffectApplier.hpp
   include/Krystal.Web/Graphics/Filters/FilterEffectGeometry.hpp
-  include/Krystal.Web/Graphics/Filters/FilterFunction.hpp
   include/Krystal.Web/Graphics/Filters/FilterFunctions.hpp
   include/Krystal.Web/Graphics/Filters/FilterGeometry.hpp
-  include/Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp
-  include/Krystal.Web/Graphics/Filters/FilterImage.hpp
+  include/Krystal.Web/Graphics/Filters/FilterOutsets.hpp
   include/Krystal.Web/Graphics/Filters/FilterPrimitive.hpp
   include/Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp
-  include/Krystal.Web/Graphics/Filters/FilterRenderingMode.hpp
-  include/Krystal.Web/Graphics/Filters/FilterResults.hpp
   include/Krystal.Web/Graphics/Filters/FilterStyle.hpp
-  include/Krystal.Web/Graphics/Filters/LightSource.hpp
-  include/Krystal.Web/Graphics/Filters/PointLightSource.hpp
   include/Krystal.Web/Graphics/Filters/ResolvedFilter.hpp
-  include/Krystal.Web/Graphics/Filters/SourceAlpha.hpp
-  include/Krystal.Web/Graphics/Filters/SourceGraphic.hpp
-  include/Krystal.Web/Graphics/Filters/SpotLightSource.hpp
   include/Krystal.Web/Graphics/Fonts/Font.hpp
   include/Krystal.Web/Graphics/Fonts/FontBaseline.hpp
   include/Krystal.Web/Graphics/Fonts/FontCache.hpp
@@ -1627,37 +1596,9 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/DisplayLists/DisplayListItems.cpp
   src/Graphics/DisplayLists/DisplayListRecorder.cpp
   src/Graphics/DisplayLists/DisplayListRecorderImpl.cpp
-  src/Graphics/Filters/DistantLightSource.cpp
-  src/Graphics/Filters/FEBlend.cpp
-  src/Graphics/Filters/FEColorMatrix.cpp
-  src/Graphics/Filters/FEComponentTransfer.cpp
-  src/Graphics/Filters/FEComposite.cpp
-  src/Graphics/Filters/FEConvolveMatrix.cpp
-  src/Graphics/Filters/FEDiffuseLighting.cpp
-  src/Graphics/Filters/FEDisplacementMap.cpp
-  src/Graphics/Filters/FEDropShadow.cpp
-  src/Graphics/Filters/FEFlood.cpp
-  src/Graphics/Filters/FEGaussianBlur.cpp
-  src/Graphics/Filters/FEImage.cpp
-  src/Graphics/Filters/FELighting.cpp
-  src/Graphics/Filters/FEMerge.cpp
-  src/Graphics/Filters/FEMorphology.cpp
-  src/Graphics/Filters/FEOffset.cpp
-  src/Graphics/Filters/FESpecularLighting.cpp
-  src/Graphics/Filters/FETile.cpp
-  src/Graphics/Filters/FETurbulence.cpp
-  src/Graphics/Filters/Filter.cpp
-  src/Graphics/Filters/FilterEffect.cpp
-  src/Graphics/Filters/FilterFunction.cpp
   src/Graphics/Filters/FilterFunctions.cpp
-  src/Graphics/Filters/FilterGraphBuilder.cpp
-  src/Graphics/Filters/FilterImage.cpp
-  src/Graphics/Filters/FilterResults.cpp
-  src/Graphics/Filters/PointLightSource.cpp
+  src/Graphics/Filters/FilterOutsets.cpp
   src/Graphics/Filters/ResolvedFilter.cpp
-  src/Graphics/Filters/SourceAlpha.cpp
-  src/Graphics/Filters/SourceGraphic.cpp
-  src/Graphics/Filters/SpotLightSource.cpp
   src/Graphics/Fonts/Font.cpp
   src/Graphics/Fonts/FontCache.cpp
   src/Graphics/Fonts/FontCascade.cpp
@@ -2703,7 +2644,6 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Painting/BorderPainter.hpp
   include/Krystal.Web/Rendering/Painting/BorderShape.hpp
   include/Krystal.Web/Rendering/Painting/CSSFilterChain.hpp
-  include/Krystal.Web/Rendering/Painting/CSSFilterRenderer.hpp
   include/Krystal.Web/Rendering/Painting/EllipsisBoxPainter.hpp
   include/Krystal.Web/Rendering/Painting/GapRects.hpp
   include/Krystal.Web/Rendering/Painting/ImageQualityController.hpp
@@ -2963,7 +2903,6 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Painting/BorderPainter.cpp
   src/Rendering/Painting/BorderShape.cpp
   src/Rendering/Painting/CSSFilterChain.cpp
-  src/Rendering/Painting/CSSFilterRenderer.cpp
   src/Rendering/Painting/EllipsisBoxPainter.cpp
   src/Rendering/Painting/ImageQualityController.cpp
   src/Rendering/Painting/InlineBoxPainter.cpp
@@ -3801,12 +3740,7 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/Svg/Animation/SMILTimeContainer.hpp
   include/Krystal.Web/Svg/Animation/SVGSMILElement.hpp
   include/Krystal.Web/Svg/GradientAttributes.hpp
-  include/Krystal.Web/Svg/Graphics/Filters/SVGFilterEffectGraph.hpp
-  include/Krystal.Web/Svg/Graphics/Filters/SVGFilterExpression.hpp
-  include/Krystal.Web/Svg/Graphics/Filters/SVGFilterGraph.hpp
-  include/Krystal.Web/Svg/Graphics/Filters/SVGFilterPrimitiveGraph.hpp
   include/Krystal.Web/Svg/Graphics/Filters/SVGFilterPrimitives.hpp
-  include/Krystal.Web/Svg/Graphics/Filters/SVGFilterRenderer.hpp
   include/Krystal.Web/Svg/Graphics/SVGImage.hpp
   include/Krystal.Web/Svg/Graphics/SVGImageCache.hpp
   include/Krystal.Web/Svg/Graphics/SVGImageClients.hpp
@@ -4007,7 +3941,6 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/Svg/Animation/SMILTimeContainer.cpp
   src/Svg/Animation/SVGSMILElement.cpp
   src/Svg/Graphics/Filters/SVGFilterPrimitives.cpp
-  src/Svg/Graphics/Filters/SVGFilterRenderer.cpp
   src/Svg/Graphics/SVGImage.cpp
   src/Svg/Graphics/SVGImageCache.cpp
   src/Svg/Graphics/SVGImageForContainer.cpp

@@ -1,12 +1,9 @@
-﻿#include "Krystal.Web/Rendering/Painting/CSSFilterRenderer.hpp"
+﻿#include "Krystal.Web/Rendering/Painting/CSSFilterChain.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
-#include "Krystal.Web/Graphics/Filters/FEColorMatrix.hpp"
-#include "Krystal.Web/Graphics/Filters/FEDropShadow.hpp"
-#include "Krystal.Web/Graphics/Filters/FEGaussianBlur.hpp"
-#include "Krystal.Web/Graphics/Filters/SourceGraphic.hpp"
+#include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
@@ -51,8 +48,8 @@ namespace krys::web::tests
         return *layer;
       }
 
-      /// @brief The filter of the box, built for drawing through a graphics context.
-      KRYS_NODISCARD RefPtr<CSSFilterRenderer> Renderer() noexcept
+      /// @brief The filter of the box.
+      KRYS_NODISCARD Maybe<FilterChain> Chain() noexcept
       {
         NullGraphicsContext context;
         auto geometry = FilterGeometry {
@@ -60,46 +57,46 @@ namespace krys::web::tests
           .FilterRegion = {-20, -20, 80, 70},
           .Scale = {1, 1},
         };
-        return CSSFilterRenderer::Create(Box(), Box().Style().Filter(), geometry,
-                                         {FilterRenderingMode::GraphicsContext}, context);
+        return BuildFilterChain(Box(), Box().Style().Filter(), geometry, context);
       }
 
       /// @brief The styles the box's filter draws with, outermost first.
       KRYS_NODISCARD FilterStyleVector Styles() noexcept
       {
-        auto renderer = Renderer();
-        REQUIRE(renderer);
-        NullGraphicsContext context;
-        return static_cast<const Filter &>(*renderer).CreateFilterStyles(context, RectF {0, 0, 40, 30});
+        auto chain = Chain();
+        REQUIRE(chain);
+        REQUIRE(CanApplyAsLayerFilters(*chain));
+        return ToLayerFilters(*chain, RectF {0, 0, 40, 30});
       }
     };
   }
 
-  TEST_CASE("CSSFilterRenderer: builds an effect per function, after the source graphic",
-            "[Rendering][CSSFilterRenderer]")
+  TEST_CASE("BuildFilterChain: a primitive per function, after a copy of the source",
+            "[Rendering][CSSFilterChain]")
   {
     FilterFixture fixture(u8"grayscale(1) blur(2px) drop-shadow(1px 2px 3px red)");
-    auto renderer = fixture.Renderer();
-    REQUIRE(renderer);
-    const auto &functions = renderer->Functions();
-    REQUIRE(functions.size() == 4u);
-    CHECK(Is<SourceGraphic>(*functions[0]));
-    REQUIRE(Is<FEColorMatrix>(*functions[1]));
-    CHECK(Downcast<FEColorMatrix>(*functions[1]).GetType() == ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX);
-    REQUIRE(Is<FEGaussianBlur>(*functions[2]));
-    CHECK(Downcast<FEGaussianBlur>(*functions[2]).StdDeviationX() == 2.f);
-    REQUIRE(Is<FEDropShadow>(*functions[3]));
-    const auto &shadow = Downcast<FEDropShadow>(*functions[3]);
-    CHECK(shadow.Dx() == 1.f);
-    CHECK(shadow.Dy() == 2.f);
-    CHECK(shadow.StdDeviationX() == 3.f);
-    CHECK(renderer->HasFilterThatMovesPixels());
-    CHECK(renderer->FilterRenderingModes()
-          == EnumSet<FilterRenderingMode> {FilterRenderingMode::GraphicsContext});
+    auto chain = fixture.Chain();
+    REQUIRE(chain);
+    CHECK(chain->CopiesSource);
+    REQUIRE(chain->Steps.size() == 3u);
+    auto primitive = [&](size_t index) -> const FilterPrimitive::Effect &
+    {
+      REQUIRE(std::holds_alternative<FilterPrimitive>(chain->Steps[index]));
+      return std::get<FilterPrimitive>(chain->Steps[index]).Value;
+    };
+    REQUIRE(std::holds_alternative<FilterPrimitive::ColourMatrix>(primitive(0)));
+    CHECK(std::get<FilterPrimitive::ColourMatrix>(primitive(0)).Type
+          == ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX);
+    REQUIRE(std::holds_alternative<FilterPrimitive::GaussianBlur>(primitive(1)));
+    CHECK(std::get<FilterPrimitive::GaussianBlur>(primitive(1)).StandardDeviation == SizeF {2, 2});
+    REQUIRE(std::holds_alternative<FilterPrimitive::DropShadow>(primitive(2)));
+    const auto &shadow = std::get<FilterPrimitive::DropShadow>(primitive(2));
+    CHECK(shadow.Offset == SizeF {1, 2});
+    CHECK(shadow.StandardDeviation == SizeF {3, 3});
+    CHECK(CanApplyAsLayerFilters(*chain));
   }
 
-  TEST_CASE("CSSFilterRenderer: draws with a layer filter per function, the last outermost",
-            "[Rendering][CSSFilterRenderer]")
+  TEST_CASE("ToLayerFilters: a layer filter per function, the last outermost", "[Rendering][CSSFilterChain]")
   {
     SECTION("a chain")
     {
@@ -156,13 +153,12 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE("CSSFilterRenderer: blurs and shadows reach past the box", "[Rendering][CSSFilterRenderer]")
+  TEST_CASE("FilterOutsets: blurs and shadows reach past the box", "[Rendering][CSSFilterChain]")
   {
     SECTION("blur")
     {
       FilterFixture fixture(u8"blur(4px)");
-      auto outsets = CSSFilterRenderer::CalculateOutsets(fixture.Box(), fixture.Box().Style().Filter(),
-                                                         RectF {0, 0, 40, 30});
+      auto outsets = FilterOutsets(fixture.Box(), fixture.Box().Style().Filter(), RectF {0, 0, 40, 30});
       // Three standard deviations.
       CHECK(outsets == IntOutsets {12, 12, 12, 12});
       CHECK(fixture.BoxLayer().HasFilterOutsets());
@@ -172,8 +168,7 @@ namespace krys::web::tests
     SECTION("drop shadow")
     {
       FilterFixture fixture(u8"drop-shadow(4px -6px 0 black)");
-      auto outsets = CSSFilterRenderer::CalculateOutsets(fixture.Box(), fixture.Box().Style().Filter(),
-                                                         RectF {0, 0, 40, 30});
+      auto outsets = FilterOutsets(fixture.Box(), fixture.Box().Style().Filter(), RectF {0, 0, 40, 30});
       // Top, right, bottom, left: the offset moves the shadow up and right.
       CHECK(outsets == IntOutsets {6, 4, 0, 0});
       CHECK(fixture.BoxLayer().FilterMovesPixels());

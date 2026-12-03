@@ -36,7 +36,6 @@
 #include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Painting/CSSFilterChain.hpp"
-#include "Krystal.Web/Rendering/Painting/CSSFilterRenderer.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -136,7 +135,7 @@ namespace krys::web
   bool RenderLayerFilters::IsIdentity(RenderElement &renderer) noexcept
   {
     const auto &filter = renderer.Style().Filter();
-    return CSSFilterRenderer::IsIdentity(renderer, filter);
+    return IsIdentityFilter(renderer, filter);
   }
 
   IntOutsets RenderLayerFilters::CalculateOutsets(RenderElement &renderer,
@@ -149,7 +148,7 @@ namespace krys::web
       return {};
     }
 
-    return CSSFilterRenderer::CalculateOutsets(renderer, filter, targetBoundingBox);
+    return FilterOutsets(renderer, filter, targetBoundingBox);
   }
 
   GraphicsContext *RenderLayerFilters::BeginFilterEffect(RenderElement &renderer, GraphicsContext &context,

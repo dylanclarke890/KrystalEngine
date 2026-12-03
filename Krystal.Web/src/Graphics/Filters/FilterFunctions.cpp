@@ -1,8 +1,7 @@
 ﻿#include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Graphics/Filters/FEDropShadow.hpp"
-#include "Krystal.Web/Graphics/Filters/FEGaussianBlur.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -42,12 +41,12 @@ namespace krys::web
       case Kind::Blur:
       {
         const auto deviation = static_cast<float>(function.Amount);
-        return FEGaussianBlur::CalculateOutsets({deviation, deviation});
+        return BlurOutsets({deviation, deviation});
       }
       case Kind::DropShadow:
       {
         const auto deviation = static_cast<float>(function.ShadowStandardDeviation());
-        return FEDropShadow::CalculateOutsets(
+        return DropShadowOutsets(
           {static_cast<float>(function.Offset.X()), static_cast<float>(function.Offset.Y())},
           {deviation, deviation});
       }

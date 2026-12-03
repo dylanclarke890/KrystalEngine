@@ -6,6 +6,7 @@
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Paint/LayerFilter.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
@@ -94,20 +95,6 @@ namespace krys::web
         return Intersection(rect, MaxImageRect(subregion));
       }
     };
-
-    /// @brief The size of the box blurs approximating a Gaussian blur with @p deviation, three of which make
-    /// it, at least 2 and at most 500 (more barely changes the result but inflates the region a lot).
-    /// @see https://drafts.fxtf.org/filter-effects/#feGaussianBlurElement
-    KRYS_NODISCARD int32 BoxBlurSize(float deviation) noexcept
-    {
-      if (!deviation)
-      {
-        return 0;
-      }
-      const float factor = 3 / 4.f * std::sqrt(2 * std::numbers::pi_v<float>);
-      const auto size = std::max<uint32>(2, static_cast<uint32>(std::floor(deviation * factor + 0.5f)));
-      return static_cast<int32>(std::min<uint32>(size, 500));
-    }
 
     /// @brief @p rect grown by how far three box blurs of @p deviation spread.
     KRYS_NODISCARD RectF InflatedByBlur(RectF rect, const SizeF &deviation) noexcept

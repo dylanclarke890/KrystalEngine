@@ -93,37 +93,6 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
-  bool SVGFETurbulenceElement::SetFilterEffectAttribute(FilterEffect &filterEffect,
-                                                        const QualifiedName &attributeName) noexcept
-  {
-    auto &effect = Downcast<FETurbulence>(filterEffect);
-    if (attributeName == SVGNames::TypeAttr())
-    {
-      return effect.SetType(GetType());
-    }
-    if (attributeName == SVGNames::StitchTilesAttr())
-    {
-      return effect.SetStitchTiles(StitchTiles() == SVG_STITCHTYPE_STITCH);
-    }
-    if (attributeName == SVGNames::BaseFrequencyAttr())
-    {
-      bool baseFrequencyXChanged = effect.SetBaseFrequencyX(BaseFrequencyX());
-      bool baseFrequencyYChanged = effect.SetBaseFrequencyY(BaseFrequencyY());
-      return baseFrequencyXChanged || baseFrequencyYChanged;
-    }
-    if (attributeName == SVGNames::SeedAttr())
-    {
-      return effect.SetSeed(Seed());
-    }
-    if (attributeName == SVGNames::NumOctavesAttr())
-    {
-      return effect.SetNumOctaves(NumOctaves());
-    }
-
-    krys_debug_assert_msg(false, "Not reached");
-    return false;
-  }
-
   void SVGFETurbulenceElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
   {
     if (PropertyRegistry::IsKnownAttribute(attributeName))
@@ -134,18 +103,6 @@ namespace krys::web
     }
 
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
-  }
-
-  RefPtr<FilterEffect> SVGFETurbulenceElement::CreateFilterEffect(const FilterEffectVector &,
-                                                                  const GraphicsContext &) const noexcept
-  {
-    if (BaseFrequencyX() < 0 || BaseFrequencyY() < 0)
-    {
-      return nullptr;
-    }
-
-    return FETurbulence::Create(GetType(), BaseFrequencyX(), BaseFrequencyY(), NumOctaves(), Seed(),
-                                StitchTiles() == SVG_STITCHTYPE_STITCH);
   }
 
   Maybe<FilterPrimitive::Effect>

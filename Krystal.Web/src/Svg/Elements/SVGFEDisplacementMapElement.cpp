@@ -19,7 +19,7 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGFEDisplacementMapElement.hpp"
-#include "Krystal.Web/Svg/Graphics/Filters/SVGFilterRenderer.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 #include "Krystal.Web/Svg/Internals/SVGParserUtilities.hpp"
 #include "Krystal.Web/Svg/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/Svg/SVGNames.hpp"
@@ -88,27 +88,6 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
-  bool SVGFEDisplacementMapElement::SetFilterEffectAttribute(FilterEffect &filterEffect,
-                                                             const QualifiedName &attributeName) noexcept
-  {
-    auto &effect = Downcast<FEDisplacementMap>(filterEffect);
-    if (attributeName == SVGNames::XChannelSelectorAttr())
-    {
-      return effect.SetXChannelSelector(XChannelSelector());
-    }
-    if (attributeName == SVGNames::YChannelSelectorAttr())
-    {
-      return effect.SetYChannelSelector(YChannelSelector());
-    }
-    if (attributeName == SVGNames::ScaleAttr())
-    {
-      return effect.SetScale(Scale());
-    }
-
-    krys_debug_assert_msg(false, "Not reached");
-    return false;
-  }
-
   void SVGFEDisplacementMapElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
   {
     if (attributeName == SVGNames::InAttr() || attributeName == SVGNames::In2Attr())
@@ -134,15 +113,8 @@ namespace krys::web
   {
     auto halfScale = std::abs(Scale() / 2);
     auto maxDisplacement = SizeF {halfScale, halfScale};
-    auto adjustedDisplacement =
-      SVGFilterRenderer::CalculateResolvedSize(maxDisplacement, targetBoundingBox, primitiveUnits);
-    return FEDisplacementMap::CalculateOutsets(adjustedDisplacement);
-  }
-
-  RefPtr<FilterEffect> SVGFEDisplacementMapElement::CreateFilterEffect(const FilterEffectVector &,
-                                                                       const GraphicsContext &) const noexcept
-  {
-    return FEDisplacementMap::Create(XChannelSelector(), YChannelSelector(), Scale());
+    auto adjustedDisplacement = ResolvedPrimitiveSize(maxDisplacement, targetBoundingBox, primitiveUnits);
+    return DisplacementOutsets(adjustedDisplacement);
   }
 
   Maybe<FilterPrimitive::Effect>

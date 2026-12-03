@@ -19,8 +19,6 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGFEDiffuseLightingElement.hpp"
-#include "Krystal.Web/Graphics/Filters/FEDiffuseLighting.hpp"
-#include "Krystal.Web/Graphics/Filters/LightSource.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFELightElement.hpp"
@@ -82,74 +80,6 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
-  bool SVGFEDiffuseLightingElement::SetFilterEffectAttribute(FilterEffect &filterEffect,
-                                                             const QualifiedName &attributeName) noexcept
-  {
-    auto &effect = Downcast<FEDiffuseLighting>(filterEffect);
-    auto lightElement = [this]
-    {
-      return SVGFELightElement::FindLightElement(this);
-    };
-
-    if (attributeName == SVGNames::LightingColorAttr())
-    {
-      const auto &style = Renderer()->Style();
-      auto color = style.ColorResolvingCurrentColor(style.LightingColor());
-      return effect.SetLightingColor(color);
-    }
-    if (attributeName == SVGNames::SurfaceScaleAttr())
-    {
-      return effect.SetSurfaceScale(SurfaceScale());
-    }
-    if (attributeName == SVGNames::DiffuseConstantAttr())
-    {
-      return effect.SetDiffuseConstant(DiffuseConstant());
-    }
-    if (attributeName == SVGNames::AzimuthAttr())
-    {
-      return effect.GetLightSource().SetAzimuth(lightElement()->Azimuth());
-    }
-    if (attributeName == SVGNames::ElevationAttr())
-    {
-      return effect.GetLightSource().SetElevation(lightElement()->Elevation());
-    }
-    if (attributeName == SVGNames::XAttr())
-    {
-      return effect.GetLightSource().SetX(lightElement()->X());
-    }
-    if (attributeName == SVGNames::YAttr())
-    {
-      return effect.GetLightSource().SetY(lightElement()->Y());
-    }
-    if (attributeName == SVGNames::ZAttr())
-    {
-      return effect.GetLightSource().SetZ(lightElement()->Z());
-    }
-    if (attributeName == SVGNames::PointsAtXAttr())
-    {
-      return effect.GetLightSource().SetPointsAtX(lightElement()->PointsAtX());
-    }
-    if (attributeName == SVGNames::PointsAtYAttr())
-    {
-      return effect.GetLightSource().SetPointsAtY(lightElement()->PointsAtY());
-    }
-    if (attributeName == SVGNames::PointsAtZAttr())
-    {
-      return effect.GetLightSource().SetPointsAtZ(lightElement()->PointsAtZ());
-    }
-    if (attributeName == SVGNames::SpecularExponentAttr())
-    {
-      return effect.GetLightSource().SetSpecularExponent(lightElement()->SpecularExponent());
-    }
-    if (attributeName == SVGNames::LimitingConeAngleAttr())
-    {
-      return effect.GetLightSource().SetLimitingConeAngle(lightElement()->LimitingConeAngle());
-    }
-
-    krys_debug_assert_msg(false, "Not reached");
-    return false;
-  }
-
   void SVGFEDiffuseLightingElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
   {
     if (attributeName == SVGNames::InAttr())
@@ -182,30 +112,6 @@ namespace krys::web
     PrimitiveAttributeChanged(attributeName);
   }
 
-  RefPtr<FilterEffect> SVGFEDiffuseLightingElement::CreateFilterEffect(const FilterEffectVector &,
-                                                                       const GraphicsContext &) const noexcept
-  {
-    auto *lightElement = SVGFELightElement::FindLightElement(this);
-    if (!lightElement)
-    {
-      return nullptr;
-    }
-
-    auto *renderer = Renderer();
-    if (!renderer)
-    {
-      return nullptr;
-    }
-
-    auto lightSource = lightElement->GetLightSource();
-    const auto &style = renderer->Style();
-
-    Colour color = style.ColorResolvingCurrentColor(style.LightingColor());
-
-    return FEDiffuseLighting::Create(color, SurfaceScale(), DiffuseConstant(), KernelUnitLengthX(),
-                                     KernelUnitLengthY(), krys::move(lightSource));
-  }
-
   Maybe<FilterPrimitive::Effect>
     SVGFEDiffuseLightingElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
   {
@@ -221,6 +127,7 @@ namespace krys::web
                                         style.ColorResolvingCurrentColor(style.LightingColor()),
                                       .SurfaceScale = SurfaceScale(),
                                       .DiffuseConstant = DiffuseConstant(),
+                                      .KernelUnitLength = {KernelUnitLengthX(), KernelUnitLengthY()},
                                       .Light = lightElement->Light()};
   }
 }

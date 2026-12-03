@@ -103,6 +103,8 @@ namespace krys::web
       PointI Target;
       EdgeModeType EdgeMode {EdgeModeType::Duplicate};
       bool PreserveAlpha {false};
+      /// @brief The kernel's cell size (which the GPU's kernel doesn't follow; one pixel).
+      SizeF KernelUnitLength {1, 1};
     };
 
     struct DisplacementMap
@@ -150,6 +152,8 @@ namespace krys::web
       float DiffuseConstant {1};
       float SpecularConstant {1};
       float SpecularExponent {1};
+      /// @brief The surface's cell size (which the GPU's lighting doesn't follow; one pixel).
+      SizeF KernelUnitLength;
       FilterLightSource Light;
     };
 

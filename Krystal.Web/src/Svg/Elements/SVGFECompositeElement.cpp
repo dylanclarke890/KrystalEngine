@@ -90,35 +90,6 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
-  bool SVGFECompositeElement::SetFilterEffectAttribute(FilterEffect &filterEffect,
-                                                       const QualifiedName &attributeName) noexcept
-  {
-    auto &effect = Downcast<FEComposite>(filterEffect);
-    if (attributeName == SVGNames::OperatorAttr())
-    {
-      return effect.SetOperation(SVGOperator());
-    }
-    if (attributeName == SVGNames::K1Attr())
-    {
-      return effect.SetK1(K1());
-    }
-    if (attributeName == SVGNames::K2Attr())
-    {
-      return effect.SetK2(K2());
-    }
-    if (attributeName == SVGNames::K3Attr())
-    {
-      return effect.SetK3(K3());
-    }
-    if (attributeName == SVGNames::K4Attr())
-    {
-      return effect.SetK4(K4());
-    }
-
-    krys_debug_assert_msg(false, "Not reached");
-    return false;
-  }
-
   void SVGFECompositeElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
   {
     if (attributeName == SVGNames::InAttr() || attributeName == SVGNames::In2Attr())
@@ -138,12 +109,6 @@ namespace krys::web
     }
 
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
-  }
-
-  RefPtr<FilterEffect> SVGFECompositeElement::CreateFilterEffect(const FilterEffectVector &,
-                                                                 const GraphicsContext &) const noexcept
-  {
-    return FEComposite::Create(SVGOperator(), K1(), K2(), K3(), K4());
   }
 
   Maybe<FilterPrimitive::Effect>

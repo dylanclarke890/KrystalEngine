@@ -20,8 +20,7 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGFEOffsetElement.hpp"
-#include "Krystal.Web/Graphics/Filters/FEOffset.hpp"
-#include "Krystal.Web/Svg/Graphics/Filters/SVGFilterRenderer.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 #include "Krystal.Web/Svg/Internals/SVGParserUtilities.hpp"
 #include "Krystal.Web/Svg/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/Svg/SVGNames.hpp"
@@ -83,24 +82,6 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
-  bool SVGFEOffsetElement::SetFilterEffectAttribute(FilterEffect &effect,
-                                                    const QualifiedName &attributeName) noexcept
-  {
-    auto &offset = Downcast<FEOffset>(effect);
-
-    if (attributeName == SVGNames::DxAttr())
-    {
-      return offset.SetDx(Dx());
-    }
-    if (attributeName == SVGNames::DyAttr())
-    {
-      return offset.SetDy(Dy());
-    }
-
-    krys_debug_assert_msg(false, "Not reached");
-    return false;
-  }
-
   bool SVGFEOffsetElement::IsIdentity() const noexcept
   {
     return !Dx() && !Dy();
@@ -109,14 +90,8 @@ namespace krys::web
   IntOutsets SVGFEOffsetElement::Outsets(const RectF &targetBoundingBox,
                                          SVGUnitTypes::SVGUnitType primitiveUnits) const noexcept
   {
-    auto offset = SVGFilterRenderer::CalculateResolvedSize({Dx(), Dy()}, targetBoundingBox, primitiveUnits);
-    return FEOffset::CalculateOutsets(offset);
-  }
-
-  RefPtr<FilterEffect> SVGFEOffsetElement::CreateFilterEffect(const FilterEffectVector &,
-                                                              const GraphicsContext &) const noexcept
-  {
-    return FEOffset::Create(Dx(), Dy());
+    auto offset = ResolvedPrimitiveSize({Dx(), Dy()}, targetBoundingBox, primitiveUnits);
+    return OffsetOutsets(offset);
   }
 
   Maybe<FilterPrimitive::Effect>

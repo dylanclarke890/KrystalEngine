@@ -33,7 +33,6 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Painting/CSSFilterChain.hpp"
-#include "Krystal.Web/Rendering/Painting/CSSFilterRenderer.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
@@ -270,7 +269,7 @@ namespace krys::web
       return {};
     }
     auto &element = const_cast<RenderElement &>(renderer);
-    return CSSFilterRenderer::CalculateOutsets(element, style.Filter(), renderer.ObjectBoundingBox());
+    return FilterOutsets(element, style.Filter(), renderer.ObjectBoundingBox());
   }
 
   void SVGRenderingContext::BeginCSSFilter() noexcept
@@ -281,7 +280,7 @@ namespace krys::web
     auto &renderer = *_renderer;
     const auto &style = renderer.Style();
     if (!style.HasFilter() || style.Filter().IsReferenceFilter() || renderer.IsLegacyRenderSVGRoot()
-        || CSSFilterRenderer::IsIdentity(renderer, style.Filter()))
+        || IsIdentityFilter(renderer, style.Filter()))
     {
       return;
     }

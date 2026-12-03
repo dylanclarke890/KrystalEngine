@@ -2,7 +2,7 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Graphics/Filters/FEGaussianBlur.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 
 namespace krys::web::tests
 {
@@ -77,12 +77,13 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE("FEGaussianBlur: kernel sizes", "[Graphics][Filters][FilterFunctions]")
+  TEST_CASE("BoxBlurSize: blur kernel sizes", "[Graphics][Filters][FilterFunctions]")
   {
-    CHECK(FEGaussianBlur::CalculateUnscaledKernelSize({4, 0}) == SizeI {8, 0});
+    CHECK(BoxBlurSize(4) == 8);
+    CHECK(BoxBlurSize(0) == 0);
     // Small deviations still use a kernel of at least two.
-    CHECK(FEGaussianBlur::CalculateUnscaledKernelSize({0.1f, 0.1f}) == SizeI {2, 2});
-    CHECK(FEGaussianBlur::CalculateUnscaledKernelSize({1'000, 1'000}) == SizeI {500, 500});
-    CHECK(FEGaussianBlur::CalculateOutsetSize({4, 4}) == SizeI {12, 12});
+    CHECK(BoxBlurSize(0.1f) == 2);
+    CHECK(BoxBlurSize(1'000) == 500);
+    CHECK(BlurSpread({4, 4}) == SizeI {12, 12});
   }
 }

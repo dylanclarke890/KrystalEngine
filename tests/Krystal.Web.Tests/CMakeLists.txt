@@ -495,9 +495,7 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Blending/BlendingContext.cpp
   tests/Graphics/Context/GraphicsContext.cpp
   tests/Graphics/DisplayLists/DisplayListRecorder.cpp
-  tests/Graphics/Filters/FilterEffect.cpp
   tests/Graphics/Filters/FilterFunctions.cpp
-  tests/Graphics/Filters/FilterGraphBuilder.cpp
   tests/Graphics/Filters/FilterOutput.cpp
   tests/Graphics/Fonts/Font.cpp
   tests/Graphics/Fonts/FontCache.cpp
@@ -765,7 +763,7 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/MultiColumn/RenderMultiColumnFlow.cpp
   tests/Rendering/Painting/BackgroundPainter.cpp
   tests/Rendering/Painting/BorderPainter.cpp
-  tests/Rendering/Painting/CSSFilterRenderer.cpp
+  tests/Rendering/Painting/CSSFilterChain.cpp
   tests/Rendering/Painting/EllipsisBoxPainter.cpp
   tests/Rendering/Painting/ImageQualityController.cpp
   tests/Rendering/Painting/InlineBoxPainter.cpp
@@ -925,7 +923,7 @@ set(KRYSTAL_WEB_TESTS_SVG_SOURCES
   tests/Svg/Elements/SVGTextContentElement.cpp
   tests/Svg/Elements/SVGUseElement.cpp
   tests/Svg/Elements/SVGViewElement.cpp
-  tests/Svg/Graphics/Filters/SVGFilterRenderer.cpp
+  tests/Svg/Graphics/Filters/SVGFilterPrimitives.cpp
   tests/Svg/Graphics/SVGImage.cpp
   tests/Svg/Internals/SVGElementFactory.cpp
   tests/Svg/Internals/SVGPath.cpp

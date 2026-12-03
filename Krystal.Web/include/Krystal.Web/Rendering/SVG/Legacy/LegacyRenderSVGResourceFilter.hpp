@@ -28,7 +28,6 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
-#include "Krystal.Web/Svg/Graphics/Filters/SVGFilterRenderer.hpp"
 #include "Krystal.Web/Svg/SVGUnitTypes.hpp"
 
 namespace krys
@@ -38,7 +37,6 @@ namespace krys
 
 namespace krys::web
 {
-  class FilterEffect;
   class GraphicsContext;
   class SVGFilterElement;
 
@@ -92,8 +90,6 @@ namespace krys::web
     KRYS_NODISCARD SVGUnitTypes::SVGUnitType FilterUnits() const noexcept;
 
     KRYS_NODISCARD SVGUnitTypes::SVGUnitType PrimitiveUnits() const noexcept;
-
-    void MarkFilterForRepaint() noexcept;
 
     void MarkFilterForRebuild() noexcept;
 

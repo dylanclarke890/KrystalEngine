@@ -78,24 +78,6 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
-  bool SVGFEColorMatrixElement::SetFilterEffectAttribute(FilterEffect &effect,
-                                                         const QualifiedName &attributeName) noexcept
-  {
-    auto &feColorMatrix = Downcast<FEColorMatrix>(effect);
-
-    if (attributeName == SVGNames::TypeAttr())
-    {
-      return feColorMatrix.SetType(GetType());
-    }
-    if (attributeName == SVGNames::ValuesAttr())
-    {
-      return feColorMatrix.SetValues(Values());
-    }
-
-    krys_debug_assert_msg(false, "Not reached");
-    return false;
-  }
-
   void SVGFEColorMatrixElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
   {
     if (attributeName == SVGNames::InAttr())
@@ -120,46 +102,6 @@ namespace krys::web
     }
 
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
-  }
-
-  RefPtr<FilterEffect> SVGFEColorMatrixElement::CreateFilterEffect(const FilterEffectVector &,
-                                                                   const GraphicsContext &) const noexcept
-  {
-    List<float> filterValues;
-    ColorMatrixType filterType = GetType();
-
-    // Use defaults if values is empty (SVG 1.1 15.10).
-    if (!HasAttribute(SVGNames::ValuesAttr().LocalName()))
-    {
-      switch (filterType)
-      {
-        case ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX:
-        {
-          constexpr uint32 matrixValueCount = 20;
-          filterValues.reserve(matrixValueCount);
-          for (uint32 i = 0; i < matrixValueCount; ++i)
-          {
-            filterValues.push_back((i % 6) ? 0.0f : 1.0f);
-          }
-          break;
-        }
-        case ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE: filterValues = {0}; break;
-        case ColorMatrixType::FECOLORMATRIX_TYPE_SATURATE:  filterValues = {1}; break;
-        default:                                            break;
-      }
-    }
-    else
-    {
-      if (IsInvalidValuesLength())
-      {
-        return nullptr;
-      }
-
-      filterValues = Values();
-      filterValues.shrink_to_fit();
-    }
-
-    return FEColorMatrix::Create(filterType, krys::move(filterValues));
   }
 
   Maybe<FilterPrimitive::Effect>

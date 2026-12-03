@@ -3470,7 +3470,7 @@ namespace krys::web
       }
 
       // Early-return only if we *don't* have reference filters. For reference filters, we still want the
-      // FilterEffect graph built for us, even if we're composited.
+      // filter set up, even if we're composited.
       if (!Renderer().Style().Filter().HasReferenceFilter())
       {
         return;

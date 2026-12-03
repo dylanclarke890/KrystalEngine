@@ -57,10 +57,6 @@ namespace krys::web
     using PropertyRegistry =
       SVGPropertyOwnerRegistry<SVGFEComponentTransferElement, SVGFilterPrimitiveStandardAttributes>;
 
-  protected:
-    bool SetFilterEffectAttributeFromChild(FilterEffect &effect, const Element &child,
-                                           const QualifiedName &attributeName) noexcept final;
-
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                           Maybe<DOMStringView> value) noexcept final;
@@ -71,10 +67,6 @@ namespace krys::web
     {
       return {DOMStringAtom(In1())};
     }
-
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateFilterEffect(const FilterEffectVector &inputs,
-                         const GraphicsContext &destinationContext) const noexcept final;
 
     KRYS_NODISCARD Maybe<FilterPrimitive::Effect>
       CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept final;

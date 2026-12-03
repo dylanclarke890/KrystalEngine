@@ -21,8 +21,6 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGFESpecularLightingElement.hpp"
-#include "Krystal.Web/Graphics/Filters/FESpecularLighting.hpp"
-#include "Krystal.Web/Graphics/Filters/LightSource.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFELightElement.hpp"
@@ -92,74 +90,6 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
-  bool SVGFESpecularLightingElement::SetFilterEffectAttribute(FilterEffect &filterEffect,
-                                                              const QualifiedName &attributeName) noexcept
-  {
-    auto &effect = Downcast<FESpecularLighting>(filterEffect);
-    auto lightElement = [this]
-    {
-      return SVGFELightElement::FindLightElement(this);
-    };
-
-    if (attributeName == SVGNames::LightingColorAttr())
-    {
-      const auto &style = Renderer()->Style();
-      auto color = style.ColorResolvingCurrentColor(style.LightingColor());
-      return effect.SetLightingColor(color);
-    }
-    if (attributeName == SVGNames::SurfaceScaleAttr())
-    {
-      return effect.SetSurfaceScale(SurfaceScale());
-    }
-    if (attributeName == SVGNames::SpecularConstantAttr())
-    {
-      return effect.SetSpecularConstant(SpecularConstant());
-    }
-    if (attributeName == SVGNames::SpecularExponentAttr())
-    {
-      return effect.SetSpecularExponent(SpecularExponent());
-    }
-    if (attributeName == SVGNames::AzimuthAttr())
-    {
-      return effect.GetLightSource().SetAzimuth(lightElement()->Azimuth());
-    }
-    if (attributeName == SVGNames::ElevationAttr())
-    {
-      return effect.GetLightSource().SetElevation(lightElement()->Elevation());
-    }
-    if (attributeName == SVGNames::XAttr())
-    {
-      return effect.GetLightSource().SetX(lightElement()->X());
-    }
-    if (attributeName == SVGNames::YAttr())
-    {
-      return effect.GetLightSource().SetY(lightElement()->Y());
-    }
-    if (attributeName == SVGNames::ZAttr())
-    {
-      return effect.GetLightSource().SetZ(lightElement()->Z());
-    }
-    if (attributeName == SVGNames::PointsAtXAttr())
-    {
-      return effect.GetLightSource().SetPointsAtX(lightElement()->PointsAtX());
-    }
-    if (attributeName == SVGNames::PointsAtYAttr())
-    {
-      return effect.GetLightSource().SetPointsAtY(lightElement()->PointsAtY());
-    }
-    if (attributeName == SVGNames::PointsAtZAttr())
-    {
-      return effect.GetLightSource().SetPointsAtZ(lightElement()->PointsAtZ());
-    }
-    if (attributeName == SVGNames::LimitingConeAngleAttr())
-    {
-      return effect.GetLightSource().SetLimitingConeAngle(lightElement()->LimitingConeAngle());
-    }
-
-    krys_debug_assert_msg(false, "Not reached");
-    return false;
-  }
-
   void SVGFESpecularLightingElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
   {
     if (PropertyRegistry::IsKnownAttribute(attributeName))
@@ -195,31 +125,6 @@ namespace krys::web
     PrimitiveAttributeChanged(attributeName);
   }
 
-  RefPtr<FilterEffect>
-    SVGFESpecularLightingElement::CreateFilterEffect(const FilterEffectVector &,
-                                                     const GraphicsContext &) const noexcept
-  {
-    auto *lightElement = SVGFELightElement::FindLightElement(this);
-    if (!lightElement)
-    {
-      return nullptr;
-    }
-
-    auto *renderer = Renderer();
-    if (!renderer)
-    {
-      return nullptr;
-    }
-
-    auto lightSource = lightElement->GetLightSource();
-    const auto &style = renderer->Style();
-
-    auto color = style.ColorResolvingCurrentColor(style.LightingColor());
-
-    return FESpecularLighting::Create(color, SurfaceScale(), SpecularConstant(), SpecularExponent(),
-                                      KernelUnitLengthX(), KernelUnitLengthY(), krys::move(lightSource));
-  }
-
   Maybe<FilterPrimitive::Effect>
     SVGFESpecularLightingElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
   {
@@ -236,6 +141,7 @@ namespace krys::web
                                       .SurfaceScale = SurfaceScale(),
                                       .SpecularConstant = SpecularConstant(),
                                       .SpecularExponent = SpecularExponent(),
+                                      .KernelUnitLength = {KernelUnitLengthX(), KernelUnitLengthY()},
                                       .Light = lightElement->Light()};
   }
 }

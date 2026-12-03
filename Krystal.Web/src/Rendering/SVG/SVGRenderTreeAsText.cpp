@@ -68,6 +68,7 @@
 #include "Krystal.Web/Svg/Elements/SVGRadialGradientElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGRectElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGStopElement.hpp"
+#include "Krystal.Web/Svg/Graphics/Filters/SVGFilterPrimitives.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
 #include "Krystal.Web/Svg/SVGMarkerTypes.hpp"
@@ -462,20 +463,13 @@ namespace krys::web
       WriteNameValuePair(ts, u8"filterUnits", filter->FilterUnits());
       WriteNameValuePair(ts, u8"primitiveUnits", filter->PrimitiveUnits());
       ts << '\n';
-      // Creating a placeholder filter which is passed to the builder.
+      // The primitives, built for no target in particular.
       Ref<SVGFilterElement> filterElement = ShareRef(filter->FilterElement());
       NullGraphicsContext nullContext;
-      auto placeholderFilter = SVGFilterRenderer::Create(filterElement.get(), *filterElement,
-                                                         {
-                                                           .ReferenceBox = {},
-                                                           .FilterRegion = {},
-                                                           .Scale = {1, 1},
-                                                         },
-                                                         {FilterRenderingMode::Accelerated}, nullContext);
-      if (placeholderFilter)
+      if (auto graph = BuildFilterPrimitiveGraph(filterElement.get(), *filterElement, {}, nullContext))
       {
         TextStream::IndentScope indentScope(ts);
-        placeholderFilter->ExternalRepresentation(ts, FilterRepresentation::TestOutput);
+        WriteFilterPrimitiveGraph(ts, *graph);
       }
     }
     else if (auto *clipper = DynamicDowncast<const LegacyRenderSVGResourceClipper>(resource))

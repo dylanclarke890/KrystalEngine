@@ -6,6 +6,7 @@
 #include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFilterElement.hpp"
 #include "Krystal.Web/Svg/Graphics/Filters/SVGFilterPrimitives.hpp"
+#include <algorithm>
 
 namespace krys::web
 {
@@ -81,6 +82,16 @@ namespace krys::web
     }
   }
 
+  namespace
+  {
+    /// @brief The SVG filter @p reference names; null when there's none (yet).
+    KRYS_NODISCARD RefPtr<SVGFilterElement>
+      ReferencedFilterElement(RenderElement &renderer, const style::FilterReference &reference) noexcept
+    {
+      return ReferencedSVGResources::ReferencedFilterElement(renderer.TreeScopeForSVGReferences(), reference);
+    }
+  }
+
   Maybe<FilterChain> BuildFilterChain(RenderElement &renderer, const style::Filter &filter,
                                       const FilterGeometry &geometry,
                                       const GraphicsContext &destinationContext) noexcept
@@ -102,15 +113,14 @@ namespace krys::web
       else if (const auto *reference = value.Reference())
       {
         // A missing or invalid filter is skipped.
-        auto filterElement =
-          ReferencedSVGResources::ReferencedFilterElement(renderer.TreeScopeForSVGReferences(), *reference);
+        auto filterElement = ReferencedFilterElement(renderer, *reference);
         if (!filterElement)
         {
           continue;
         }
         auto graph = BuildFilterPrimitiveGraph(DynamicDowncast<SVGElement>(renderer.GetElement()),
                                                *filterElement, geometry.ReferenceBox, destinationContext);
-        if (graph)
+        if (graph && !graph->FilterRegion.IsEmpty())
         {
           chain.Steps.push_back(krys::move(*graph));
         }
@@ -121,5 +131,43 @@ namespace krys::web
       return null;
     }
     return chain;
+  }
+
+  IntOutsets FilterOutsets(RenderElement &renderer, const style::Filter &filter,
+                           const RectF &targetBoundingBox) noexcept
+  {
+    IntOutsets outsets;
+    for (const auto &value : filter)
+    {
+      if (const auto *reference = value.Reference())
+      {
+        if (auto filterElement = ReferencedFilterElement(renderer, *reference))
+        {
+          outsets += FilterOutsets(*filterElement, targetBoundingBox);
+        }
+        continue;
+      }
+      outsets += value.Outsets();
+    }
+    return outsets;
+  }
+
+  bool IsIdentityFilter(RenderElement &renderer, const style::Filter &filter) noexcept
+  {
+    if (filter.HasFilterThatShouldBeRestrictedBySecurityOrigin())
+    {
+      return false;
+    }
+    return std::ranges::all_of(filter,
+                               [&](const style::FilterValue &value)
+                               {
+                                 const auto *reference = value.Reference();
+                                 if (!reference)
+                                 {
+                                   return value.IsIdentity();
+                                 }
+                                 auto filterElement = ReferencedFilterElement(renderer, *reference);
+                                 return filterElement && IsIdentityFilter(*filterElement);
+                               });
   }
 }

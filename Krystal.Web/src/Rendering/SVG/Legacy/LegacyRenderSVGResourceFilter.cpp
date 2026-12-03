@@ -25,7 +25,6 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilter.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
 #include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
@@ -60,7 +59,7 @@ namespace krys::web
 
   bool LegacyRenderSVGResourceFilter::IsIdentity() const noexcept
   {
-    return SVGFilterRenderer::IsIdentity(FilterElement());
+    return IsIdentityFilter(FilterElement());
   }
 
   void LegacyRenderSVGResourceFilter::RemoveAllClientsFromCache() noexcept
@@ -254,20 +253,6 @@ namespace krys::web
     auto *contextElement = DynamicDowncast<SVGElement>(renderer->GetElement());
     return SVGLengthContext::ResolveRectangle(contextElement, filterElement, filterElement.FilterUnits(),
                                               object.ObjectBoundingBox());
-  }
-
-  void LegacyRenderSVGResourceFilter::MarkFilterForRepaint() noexcept
-  {
-    for (const auto &[object, filterData] : _rendererFilterDataMap)
-    {
-      if (filterData->State != FilterData::Built)
-      {
-        continue;
-      }
-
-      // Repaint the image on the screen.
-      MarkClientForInvalidation(const_cast<RenderObject &>(*object), InvalidationMode::RepaintInvalidation);
-    }
   }
 
   void LegacyRenderSVGResourceFilter::MarkFilterForRebuild() noexcept

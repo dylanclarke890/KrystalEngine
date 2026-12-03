@@ -20,7 +20,6 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGFETileElement.hpp"
-#include "Krystal.Web/Graphics/Filters/FETile.hpp"
 #include "Krystal.Web/Svg/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/Svg/SVGNames.hpp"
 
@@ -61,12 +60,6 @@ namespace krys::web
     }
 
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
-  }
-
-  RefPtr<FilterEffect> SVGFETileElement::CreateFilterEffect(const FilterEffectVector &,
-                                                            const GraphicsContext &) const noexcept
-  {
-    return FETile::Create();
   }
 
   Maybe<FilterPrimitive::Effect>

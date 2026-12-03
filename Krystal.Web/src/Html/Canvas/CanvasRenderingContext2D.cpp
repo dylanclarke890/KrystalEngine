@@ -45,7 +45,6 @@
 #include "Krystal.Web/Html/Canvas/TextMetrics.hpp"
 #include "Krystal.Web/Html/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/Rendering/Painting/CSSFilterChain.hpp"
-#include "Krystal.Web/Rendering/Painting/CSSFilterRenderer.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -328,7 +327,7 @@ namespace krys::web::html
       return {};
     }
 
-    return CSSFilterRenderer::CalculateOutsets(*renderer, GetState().Filter, bounds);
+    return FilterOutsets(*renderer, GetState().Filter, bounds);
   }
 
   StringAtom CanvasRenderingContext2D::InheritedLanguage() const noexcept

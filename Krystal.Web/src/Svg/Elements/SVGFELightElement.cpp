@@ -21,7 +21,6 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGFELightElement.hpp"
-#include "Krystal.Web/Graphics/Filters/LightSource.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFEDiffuseLightingElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFESpecularLightingElement.hpp"
