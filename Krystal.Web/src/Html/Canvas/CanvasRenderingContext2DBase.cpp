@@ -1837,20 +1837,13 @@ namespace krys::web::html
       return Exception {ExceptionCode::InvalidStateError};
     }
     auto *copiedImage = canvas.CopiedImage();
-
     if (!copiedImage)
     {
       return Exception {ExceptionCode::InvalidStateError};
     }
 
-    auto nativeImage = copiedImage->GetNativeImage();
-    if (!nativeImage)
-    {
-      return Exception {ExceptionCode::InvalidStateError};
-    }
-
     return RefPtr<CanvasPattern> {
-      CanvasPattern::Create(SourceImage(Ref<NativeImage>(krys::move(nativeImage))), repeatX, repeatY)};
+      CanvasPattern::Create(SourceImage(ShareRef(*copiedImage)), repeatX, repeatY)};
   }
 
   // https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-drawimage
@@ -1917,6 +1910,12 @@ namespace krys::web::html
                                  const RectF &src, ImagePaintingOptions options) noexcept
   {
     context.DrawImageBuffer(imageBuffer, dest, src, options);
+  }
+
+  static void DrawImageToContext(NativeImage &nativeImage, GraphicsContext &context, const RectF &dest,
+                                 const RectF &src, ImagePaintingOptions options) noexcept
+  {
+    context.DrawNativeImage(nativeImage, dest, src, options);
   }
 
   // The area of image data a put of 60 by 60 pixels or less keeps, so that reading it back needn't read the
@@ -2074,17 +2073,21 @@ namespace krys::web::html
       image->SetContainerSize(imageRect.Size());
     }
 
+    // Drawing an animated image to a canvas should draw the first frame, as it is.
+    RefPtr<NativeImage> firstFrame;
     if (auto *bitmap = DynamicDowncast<BitmapImage>(*image))
     {
-      // Drawing an animated image to a canvas should draw the first frame.
       if (image->IsAnimated())
       {
-        RefPtr<BitmapImage> bitmapImage = BitmapImage::Create(bitmap->GetNativeImage());
-        if (!bitmapImage)
+        firstFrame = bitmap->PrimaryNativeImage();
+        if (!firstFrame)
         {
           return {};
         }
-        image = krys::move(bitmapImage);
+        if (orientation == img::ImageOrientation::Orientation::FromImage)
+        {
+          orientation = img::ImageOrientation::Orientation::None;
+        }
       }
 
       shouldPostProcess = false;
@@ -2093,25 +2096,36 @@ namespace krys::web::html
     ImagePaintingOptions options = {op, blendMode, orientation};
 
     bool repaintEntireCanvas = false;
-    if (RectContainsCanvas(normalizedDstRect))
+    auto draw = [&](auto &source)
     {
-      std::ignore = c->DrawImage(*image, normalizedDstRect, normalizedSrcRect, options);
-      repaintEntireCanvas = true;
-    }
-    else if (IsFullCanvasCompositeMode(op))
+      if (RectContainsCanvas(normalizedDstRect))
+      {
+        DrawImageToContext(source, *c, normalizedDstRect, normalizedSrcRect, options);
+        repaintEntireCanvas = true;
+      }
+      else if (IsFullCanvasCompositeMode(op))
+      {
+        FullCanvasCompositedDrawImage(source, normalizedDstRect, normalizedSrcRect, op);
+        repaintEntireCanvas = true;
+      }
+      else if (op == CompositeOperator::Copy)
+      {
+        ClearCanvas();
+        DrawImageToContext(source, *c, normalizedDstRect, normalizedSrcRect, options);
+        repaintEntireCanvas = true;
+      }
+      else
+      {
+        DrawImageToContext(source, *c, normalizedDstRect, normalizedSrcRect, options);
+      }
+    };
+    if (firstFrame)
     {
-      FullCanvasCompositedDrawImage(*image, normalizedDstRect, normalizedSrcRect, op);
-      repaintEntireCanvas = true;
-    }
-    else if (op == CompositeOperator::Copy)
-    {
-      ClearCanvas();
-      std::ignore = c->DrawImage(*image, normalizedDstRect, normalizedSrcRect, options);
-      repaintEntireCanvas = true;
+      draw(*firstFrame);
     }
     else
     {
-      std::ignore = c->DrawImage(*image, normalizedDstRect, normalizedSrcRect, options);
+      draw(*image);
     }
 
     DidDraw(repaintEntireCanvas, targetSwitcher ? targetSwitcher->ExpandedBounds() : normalizedDstRect,

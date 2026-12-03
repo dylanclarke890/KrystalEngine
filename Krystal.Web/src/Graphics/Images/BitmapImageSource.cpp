@@ -1,4 +1,5 @@
 ﻿/*
+ * Copyright (C) 2016-2025 Apple Inc. All rights reserved.
  * Copyright (C) 2024-2025 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -46,6 +47,11 @@ namespace krys::web
       : _bitmapImage(CreateWeakPtr(&bitmapImage)), _alphaOption(alphaOption),
         _gammaAndColorProfileOption(gammaAndColorProfileOption), _descriptor(*this)
   {
+  }
+
+  bool BitmapImageSource::HasSolidColor() const noexcept
+  {
+    return Size() == SizeI(1, 1) && FrameCount() == 1;
   }
 
   BitmapImageSource::~BitmapImageSource() noexcept

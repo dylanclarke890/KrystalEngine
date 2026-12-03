@@ -1542,10 +1542,8 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Images/ImageFrameWorkQueue.hpp
   include/Krystal.Web/Graphics/Images/ImageObserver.hpp
   include/Krystal.Web/Graphics/Images/ImagePaintingOptions.hpp
-  include/Krystal.Web/Graphics/Images/ImageSource.hpp
   include/Krystal.Web/Graphics/Images/ImageTypes.hpp
   include/Krystal.Web/Graphics/Images/NativeImage.hpp
-  include/Krystal.Web/Graphics/Images/NativeImageSource.hpp
   include/Krystal.Web/Graphics/Images/SourceImage.hpp
   include/Krystal.Web/Graphics/Layers/ContentsFormat.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayer.hpp
@@ -1704,9 +1702,7 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Images/ImageFrame.cpp
   src/Graphics/Images/ImageFrameAnimator.cpp
   src/Graphics/Images/ImageFrameWorkQueue.cpp
-  src/Graphics/Images/ImageSource.cpp
   src/Graphics/Images/NativeImage.cpp
-  src/Graphics/Images/NativeImageSource.cpp
   src/Graphics/Images/SourceImage.cpp
   src/Graphics/Layers/ContentsFormat.cpp
   src/Graphics/Layers/GraphicsLayer.cpp

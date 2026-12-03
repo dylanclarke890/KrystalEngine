@@ -25,24 +25,41 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
+#include "Krystal.Core/Strings/String.hpp"
+#include "Krystal.Core/Types/Expected.hpp"
+#include "Krystal.Core/Types/Func.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Image/ImageDecoder.hpp"
+#include "Krystal.Image/ImageOrientation.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImageDescriptor.hpp"
+#include "Krystal.Web/Graphics/Images/DecodingOptions.hpp"
+#include "Krystal.Web/Graphics/Images/ImageFrame.hpp"
 #include "Krystal.Web/Graphics/Images/ImageFrameAnimator.hpp"
 #include "Krystal.Web/Graphics/Images/ImageFrameWorkQueue.hpp"
-#include "Krystal.Web/Graphics/Images/ImageSource.hpp"
+#include "Krystal.Web/Graphics/Images/ImageTypes.hpp"
+
+namespace krys
+{
+  class SharedBuffer;
+  class TextStream;
+}
 
 namespace krys::web
 {
   class BitmapImage;
+  class GraphicsContext;
   class ImageObserver;
 
   /// @brief The source of a bitmap image: its decoder, the frames decoded from it and their metadata.
   /// Asynchronous decoding decodes a frame on the host's work queue (`ImageFrameWorkQueue`), once all the
   /// image's data has arrived; without a work queue, or before then, frames decode synchronously. An
   /// animation decodes its next frame on the work queue while the current one shows.
-  class BitmapImageSource final : public ImageSource
+  class BitmapImageSource final : public RefCounted<BitmapImageSource>
   {
     friend class ImageFrameAnimator;
     friend class ImageFrameWorkQueue;
@@ -69,7 +86,7 @@ namespace krys::web
     KRYS_NODISCARD static Ref<BitmapImageSource> Create(BitmapImage &, img::AlphaOption,
                                                         img::GammaAndColorProfileOption) noexcept;
 
-    ~BitmapImageSource() noexcept override;
+    ~BitmapImageSource() noexcept;
 
     // State
     KRYS_NODISCARD img::ImageDecoder *Decoder(SharedBuffer * = nullptr) const noexcept;
@@ -82,7 +99,7 @@ namespace krys::web
     }
 
     // Encoded and decoded data
-    void DestroyDecodedData(bool destroyAll) noexcept final;
+    void DestroyDecodedData(bool destroyAll) noexcept;
 
     void ResetData() noexcept;
 
@@ -94,19 +111,19 @@ namespace krys::web
     void DidDecodeProperties(uint32 decodedPropertiesSize) noexcept;
 
     // Animation
-    void StartAnimation() noexcept final;
+    void StartAnimation() noexcept;
 
     bool StartAnimation(SubsamplingLevel, const DecodingOptions &) noexcept;
 
-    void StopAnimation() noexcept final;
+    void StopAnimation() noexcept;
 
-    void ResetAnimation() noexcept final;
+    void ResetAnimation() noexcept;
 
-    KRYS_NODISCARD bool IsAnimating() const noexcept final;
+    KRYS_NODISCARD bool IsAnimating() const noexcept;
 
     KRYS_NODISCARD bool IsAnimationAllowed() const noexcept;
 
-    KRYS_NODISCARD bool HasEverAnimated() const noexcept final;
+    KRYS_NODISCARD bool HasEverAnimated() const noexcept;
 
     // Decoding
     KRYS_NODISCARD bool IsPendingDecodingAtIndex(uint32 index, SubsamplingLevel,
@@ -123,13 +140,13 @@ namespace krys::web
                                             const DecodingOptions &options,
                                             RefPtr<NativeImage> &&nativeImage) noexcept;
 
-    KRYS_NODISCARD uint32 CurrentFrameIndex() const noexcept final;
+    KRYS_NODISCARD uint32 CurrentFrameIndex() const noexcept;
 
     // Decoding & animation
     void DestroyNativeImageAtIndex(uint32 index) noexcept;
 
     // ImageFrame
-    KRYS_NODISCARD uint32 PrimaryFrameIndex() const noexcept final
+    KRYS_NODISCARD uint32 PrimaryFrameIndex() const noexcept
     {
       return _descriptor.PrimaryFrameIndex();
     }
@@ -139,7 +156,7 @@ namespace krys::web
       return _frames;
     }
 
-    const ImageFrame &PrimaryImageFrame(const Maybe<SubsamplingLevel> &subsamplingLevel = null) noexcept final
+    const ImageFrame &PrimaryImageFrame(const Maybe<SubsamplingLevel> &subsamplingLevel = null) noexcept
     {
       return FrameAtIndexCacheIfNeeded(PrimaryFrameIndex(), subsamplingLevel);
     }
@@ -150,13 +167,13 @@ namespace krys::web
       return FrameAtIndex(PrimaryFrameIndex()).GetNativeImage();
     }
 
-    KRYS_NODISCARD RefPtr<NativeImage> PrimaryNativeImage() noexcept final
+    KRYS_NODISCARD RefPtr<NativeImage> PrimaryNativeImage() noexcept
     {
       return NativeImageAtIndex(PrimaryFrameIndex());
     }
 
     // Image Metadata
-    KRYS_NODISCARD uint32 FrameCount() const noexcept final
+    KRYS_NODISCARD uint32 FrameCount() const noexcept
     {
       return _descriptor.FrameCount();
     }
@@ -170,19 +187,110 @@ namespace krys::web
     KRYS_NODISCARD SizeI FrameSizeAtIndex(uint32 index,
                                           SubsamplingLevel = SubsamplingLevel::Default) const noexcept;
 
-    KRYS_NODISCARD seconds FrameDurationAtIndex(uint32 index) const noexcept final;
+    KRYS_NODISCARD seconds FrameDurationAtIndex(uint32 index) const noexcept;
 
-    KRYS_NODISCARD img::DecodingStatus FrameDecodingStatusAtIndex(uint32 index) const noexcept final;
+    KRYS_NODISCARD img::DecodingStatus FrameDecodingStatusAtIndex(uint32 index) const noexcept;
 
     KRYS_NODISCARD net::Url SourceUrl() const noexcept;
+
+    // Drawing and metadata, for the image
+    img::EncodedDataStatus DataChanged(SharedBuffer *, bool allDataReceived) noexcept;
+
+    KRYS_NODISCARD bool IsAnimated() const noexcept;
+
+    KRYS_NODISCARD bool IsLargeForDecoding() const noexcept;
+
+    void StopDecodingWorkQueue() noexcept;
+
+    void Decode(Func<void(img::DecodingStatus)> &&decodeCallback) noexcept;
+
+    const ImageFrame &CurrentImageFrame(const Maybe<SubsamplingLevel> &subsamplingLevel = null) noexcept
+    {
+      return FrameAtIndexCacheIfNeeded(CurrentFrameIndex(), subsamplingLevel);
+    }
+
+    KRYS_NODISCARD Expected<Ref<NativeImage>, img::DecodingStatus>
+      CurrentNativeImageForDrawing(SubsamplingLevel, const DecodingOptions &) noexcept;
+
+    KRYS_NODISCARD RefPtr<NativeImage> NativeImageAtIndex(uint32 index) noexcept;
+
+    KRYS_NODISCARD RefPtr<NativeImage> CurrentNativeImage() noexcept
+    {
+      return NativeImageAtIndex(CurrentFrameIndex());
+    }
+
+    KRYS_NODISCARD RefPtr<NativeImage>
+      CurrentPreTransformedNativeImage(img::ImageOrientation orientation) noexcept
+    {
+      return PreTransformedNativeImageAtIndex(CurrentFrameIndex(), orientation);
+    }
+
+    KRYS_NODISCARD RefPtr<NativeImage> CurrentOrientedNativeImage(img::ImageOrientation orientation) noexcept
+    {
+      return PreTransformedNativeImageAtIndex(CurrentFrameIndex(), orientation, false);
+    }
+
+    KRYS_NODISCARD SizeI
+      Size(img::ImageOrientation orientation = img::ImageOrientation::Orientation::FromImage) const noexcept
+    {
+      return _descriptor.Size(orientation);
+    }
+
+    KRYS_NODISCARD SizeI SourceSize(
+      img::ImageOrientation orientation = img::ImageOrientation::Orientation::FromImage) const noexcept
+    {
+      return _descriptor.SourceSize(orientation);
+    }
+
+    KRYS_NODISCARD bool HasDensityCorrectedSize() const noexcept
+    {
+      return DensityCorrectedSize().has_value();
+    }
+
+    KRYS_NODISCARD img::ImageOrientation Orientation() const noexcept
+    {
+      return _descriptor.Orientation();
+    }
+
+    KRYS_NODISCARD Maybe<Colour> SinglePixelSolidColor() const noexcept
+    {
+      return _descriptor.SinglePixelSolidColor();
+    }
+
+    KRYS_NODISCARD utf8_string FilenameExtension() const noexcept
+    {
+      return _descriptor.FilenameExtension();
+    }
+
+    KRYS_NODISCARD utf8_string AccessibilityDescription() const noexcept
+    {
+      return _descriptor.AccessibilityDescription();
+    }
+
+    KRYS_NODISCARD Maybe<PointI> HotSpot() const noexcept
+    {
+      return _descriptor.HotSpot();
+    }
+
+    KRYS_NODISCARD SubsamplingLevel
+      SubsamplingLevelForScaleFactor(GraphicsContext &context, const SizeF &scaleFactor,
+                                     AllowImageSubsampling allowImageSubsampling) noexcept
+    {
+      return _descriptor.SubsamplingLevelForScaleFactor(context, scaleFactor, allowImageSubsampling);
+    }
+
+    KRYS_NODISCARD img::ImageOrientation FrameOrientationAtIndex(uint32 index) const noexcept;
+
+    void Dump(TextStream &) const noexcept;
+
+    /// @brief Whether the image is a single pixel in a single frame, so it draws as a solid colour.
+    KRYS_NODISCARD bool HasSolidColor() const noexcept;
 
   private:
     BitmapImageSource(BitmapImage &, img::AlphaOption, img::GammaAndColorProfileOption) noexcept;
 
     // Encoded and decoded data
     void EncodedDataStatusChanged(img::EncodedDataStatus) noexcept;
-
-    img::EncodedDataStatus DataChanged(SharedBuffer *, bool allDataReceived) noexcept final;
 
     img::EncodedDataStatus SetData(SharedBuffer *, bool allDataReceived) noexcept;
 
@@ -197,12 +305,6 @@ namespace krys::web
     KRYS_NODISCARD bool CanDestroyDecodedData() const noexcept;
 
     void ClearFrameBufferCache() noexcept;
-
-    // Animation
-    KRYS_NODISCARD bool IsAnimated() const noexcept final;
-
-    // Decoding
-    KRYS_NODISCARD bool IsLargeForDecoding() const noexcept final;
 
     KRYS_NODISCARD bool IsCompatibleWithOptionsAtIndex(uint32 index, SubsamplingLevel,
                                                        const DecodingOptions &) const noexcept;
@@ -223,14 +325,9 @@ namespace krys::web
     img::DecodingStatus RequestNativeImageAtIndexIfNeeded(uint32 index, SubsamplingLevel, ImageAnimatingState,
                                                           const DecodingOptions &) noexcept;
 
-    void StopDecodingWorkQueue() noexcept final;
-
-    void Decode(Func<void(img::DecodingStatus)> &&decodeCallback) noexcept final;
-
     void CallDecodeCallbacks(img::DecodingStatus) noexcept;
 
     // ImageFrame
-
     void CacheMetadataAtIndex(uint32 index, SubsamplingLevel, const DecodingOptions &) noexcept;
 
     void CacheNativeImageAtIndex(uint32 index, SubsamplingLevel, const DecodingOptions &,
@@ -240,11 +337,6 @@ namespace krys::web
 
     const ImageFrame &FrameAtIndexCacheIfNeeded(uint32 index,
                                                 const Maybe<SubsamplingLevel> & = null) noexcept;
-
-    const ImageFrame &CurrentImageFrame(const Maybe<SubsamplingLevel> &subsamplingLevel = null) noexcept final
-    {
-      return FrameAtIndexCacheIfNeeded(CurrentFrameIndex(), subsamplingLevel);
-    }
 
     // NativeImage
     KRYS_NODISCARD Expected<Ref<NativeImage>, img::DecodingStatus>
@@ -257,49 +349,15 @@ namespace krys::web
     KRYS_NODISCARD Expected<Ref<NativeImage>, img::DecodingStatus>
       NativeImageAtIndexForDrawing(uint32 index, SubsamplingLevel, const DecodingOptions &) noexcept;
 
-    KRYS_NODISCARD Expected<Ref<NativeImage>, img::DecodingStatus>
-      CurrentNativeImageForDrawing(SubsamplingLevel, const DecodingOptions &) noexcept final;
-
-    KRYS_NODISCARD RefPtr<NativeImage> NativeImageAtIndex(uint32 index) noexcept final;
-
     /// @brief The frame at @p index laid out as drawn with the orientation and, if
     /// @p scaleToDensityCorrectedSize, resampled to the density-corrected size.
     KRYS_NODISCARD RefPtr<NativeImage>
       PreTransformedNativeImageAtIndex(uint32 index, img::ImageOrientation,
                                        bool scaleToDensityCorrectedSize = true) noexcept;
 
-    KRYS_NODISCARD RefPtr<NativeImage> CurrentNativeImage() noexcept final
-    {
-      return NativeImageAtIndex(CurrentFrameIndex());
-    }
-
-    KRYS_NODISCARD RefPtr<NativeImage>
-      CurrentPreTransformedNativeImage(img::ImageOrientation orientation) noexcept final
-    {
-      return PreTransformedNativeImageAtIndex(CurrentFrameIndex(), orientation);
-    }
-
-    KRYS_NODISCARD RefPtr<NativeImage>
-      CurrentOrientedNativeImage(img::ImageOrientation orientation) noexcept final
-    {
-      return PreTransformedNativeImageAtIndex(CurrentFrameIndex(), orientation, false);
-    }
-
     KRYS_NODISCARD img::EncodedDataStatus GetEncodedDataStatus() const noexcept
     {
       return _descriptor.GetEncodedDataStatus();
-    }
-
-    KRYS_NODISCARD SizeI Size(
-      img::ImageOrientation orientation = img::ImageOrientation::Orientation::FromImage) const noexcept final
-    {
-      return _descriptor.Size(orientation);
-    }
-
-    KRYS_NODISCARD SizeI SourceSize(
-      img::ImageOrientation orientation = img::ImageOrientation::Orientation::FromImage) const noexcept final
-    {
-      return _descriptor.SourceSize(orientation);
     }
 
     KRYS_NODISCARD Maybe<SizeI> DensityCorrectedSize() const noexcept
@@ -307,50 +365,10 @@ namespace krys::web
       return _descriptor.DensityCorrectedSize();
     }
 
-    KRYS_NODISCARD bool HasDensityCorrectedSize() const noexcept final
-    {
-      return DensityCorrectedSize().has_value();
-    }
-
-    KRYS_NODISCARD img::ImageOrientation Orientation() const noexcept final
-    {
-      return _descriptor.Orientation();
-    }
-
-    KRYS_NODISCARD Maybe<Colour> SinglePixelSolidColor() const noexcept final
-    {
-      return _descriptor.SinglePixelSolidColor();
-    }
-
-    KRYS_NODISCARD utf8_string FilenameExtension() const noexcept final
-    {
-      return _descriptor.FilenameExtension();
-    }
-
-    KRYS_NODISCARD utf8_string AccessibilityDescription() const noexcept final
-    {
-      return _descriptor.AccessibilityDescription();
-    }
-
-    KRYS_NODISCARD Maybe<PointI> HotSpot() const noexcept final
-    {
-      return _descriptor.HotSpot();
-    }
-
     KRYS_NODISCARD SubsamplingLevel MaximumSubsamplingLevel() const noexcept
     {
       return _descriptor.MaximumSubsamplingLevel();
     }
-
-    KRYS_NODISCARD SubsamplingLevel
-      SubsamplingLevelForScaleFactor(GraphicsContext &context, const SizeF &scaleFactor,
-                                     AllowImageSubsampling allowImageSubsampling) noexcept final
-    {
-      return _descriptor.SubsamplingLevelForScaleFactor(context, scaleFactor, allowImageSubsampling);
-    }
-
-    // ImageFrame metadata
-    KRYS_NODISCARD img::ImageOrientation FrameOrientationAtIndex(uint32 index) const noexcept final;
 
     // BitmapImage metadata
     KRYS_NODISCARD RefPtr<ImageObserver> GetImageObserver() const noexcept;
@@ -358,7 +376,5 @@ namespace krys::web
     KRYS_NODISCARD utf8_string MimeType() const noexcept;
 
     KRYS_NODISCARD int64 ExpectedContentLength() const noexcept;
-
-    void Dump(TextStream &) const noexcept final;
   };
 }

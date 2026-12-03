@@ -282,19 +282,6 @@ namespace krys::web::tests
     CHECK(status == img::DecodingStatus::Complete);
   }
 
-  TEST_CASE("BitmapImage: made from a native image", "[Graphics][BitmapImage]")
-  {
-    auto image = BitmapImage::Create(NativeImage::Create(img::Bitmap::Create(
-      SizeI(2, 1), {0xFF'FF'00'00u, 0xFF'00'FF'00u}, AlphaPremultiplication::Premultiplied)));
-    REQUIRE(image);
-    CHECK(image->Size() == SizeF(2, 1));
-    auto nativeImage = image->GetNativeImage();
-    REQUIRE(nativeImage);
-    CHECK(PixelAt(*nativeImage, 1, 0) == 0xFF'00'FF'00u);
-
-    CHECK_FALSE(BitmapImage::Create(RefPtr<NativeImage>()));
-  }
-
   TEST_CASE("BitmapImage: animated images advance their frames in the host's time", "[Graphics][BitmapImage]")
   {
     using namespace std::chrono_literals;

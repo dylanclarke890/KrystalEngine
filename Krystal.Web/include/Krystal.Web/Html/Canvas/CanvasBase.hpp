@@ -37,8 +37,8 @@ namespace krys::web
 {
   class Document;
   class GraphicsContextStateSaver;
-  class Image;
   class ImageBuffer;
+  class NativeImage;
 }
 
 namespace krys::web::css
@@ -99,7 +99,7 @@ namespace krys::web::html
     KRYS_NODISCARD RefPtr<ImageBuffer> MakeRenderingResultsAvailable() noexcept;
 
     /// @brief An image of what's drawn, copied when it's first asked for after a draw.
-    KRYS_NODISCARD virtual Image *CopiedImage() const noexcept = 0;
+    KRYS_NODISCARD virtual NativeImage *CopiedImage() const noexcept = 0;
 
     virtual void ClearCopiedImage() const noexcept = 0;
 

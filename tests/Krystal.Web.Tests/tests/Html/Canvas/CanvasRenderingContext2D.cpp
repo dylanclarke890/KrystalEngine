@@ -1,7 +1,9 @@
 ﻿#include "Krystal.Web/Html/Canvas/CanvasRenderingContext2D.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Image.Tests/AnimatedImages.hpp"
 #include "Krystal.Image.Tests/TestImages.hpp"
+#include "Krystal.Image/Bitmap.hpp"
 #include "Krystal.Web.Tests/Graphics/TestAcceleratedImageBuffers.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
@@ -12,6 +14,8 @@
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferDisplayListBackend.hpp"
+#include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
+#include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Images/SourceImage.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasGradient.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasPattern.hpp"
@@ -20,6 +24,7 @@
 #include "Krystal.Web/Html/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLImageElement.hpp"
+#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/ImageData/ImageData.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Svg/Elements/SVGImageElement.hpp"
@@ -703,6 +708,52 @@ namespace krys::web::tests
       context.FillRect(0, 0, 1, 1);
       CHECK(context.GetImageData(0, 0, 4, 4, {}).Value()->Data().AsUint8ClampedArray()->Item(3) == 0);
     }
+  }
+
+  TEST_CASE("CanvasRenderingContext2D: an animated image draws its first frame",
+            "[HTML][Canvas][CanvasRenderingContext2D][html:dom-context-2d-drawimage]")
+  {
+    using namespace std::chrono_literals;
+    LoaderFixture loader;
+    loader.Strategy.Resources[u8"file:///a.gif"] = img::tests::images::AnimatedGIF;
+    Canvas2DFixture fixture(
+      u8"<canvas id=canvas width=10 height=10></canvas><img id=img src='file:///a.gif'>");
+    RunNetworkingTasks();
+    auto &image = Downcast<HTMLImageElement>(fixture.ById(u8"img"));
+    REQUIRE(image.Complete());
+
+    // Show the second frame (green); the first is red.
+    auto *bitmap = DynamicDowncast<BitmapImage>(image.GetCachedImage()->GetImage());
+    REQUIRE(bitmap);
+    REQUIRE(bitmap->IsAnimated());
+    auto &loop = html::EventLoop::Current();
+    loop.RunUntilIdle();
+    auto start = loop.Now();
+    bitmap->StartAnimation();
+    loop.Run(start + 100ms);
+    REQUIRE(bitmap->CurrentFrameIndex() == 1u);
+
+    auto &context = fixture.Context();
+    auto drawnPixel = [&]
+    {
+      auto *backend = static_cast<ImageBufferDisplayListBackend *>(fixture.Canvas().Buffer()->Backend());
+      auto displayList = backend->CopyDisplayList();
+      for (const auto &item : displayList->Items())
+      {
+        if (const auto *draw = std::get_if<display_list::DrawNativeImage>(&item))
+        {
+          return draw->GetNativeImage().Bitmap()->PixelAt(0, 0);
+        }
+      }
+      return 0u;
+    };
+    REQUIRE_FALSE(context.DrawImage(ShareRefPtr(&image), 0, 0).HasException());
+    CHECK(drawnPixel() == 0xFF'FF'00'00u);
+
+    // Compositing modes that touch the whole canvas draw it through a buffer.
+    context.SetGlobalCompositeOperation(u8"source-in");
+    REQUIRE_FALSE(context.DrawImage(ShareRefPtr(&image), 0, 0).HasException());
+    CHECK(Count(fixture.Drawn(), "draw-image-buffer") == 1u);
   }
 
   TEST_CASE("CanvasRenderingContext2D: drawing images",
