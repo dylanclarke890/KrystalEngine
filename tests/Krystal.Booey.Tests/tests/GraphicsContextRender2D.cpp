@@ -211,6 +211,25 @@ namespace krys::boo::tests
              { renderer.FillRectWithRoundedHole({4, 4, 42, 32}, hole, SRGBA<uint8> {0, 0, 0, 255}); });
       CHECK(replayed == direct);
     }
+
+    SECTION("Fills with their own compositing put the whole mode back")
+    {
+      (void)Draw(
+        [&](gfx::Renderer2D &renderer)
+        {
+          GraphicsContextRender2D context(renderer, _fonts, {0, 0, Width, Height});
+          const CompositeMode mode {CompositeOperator::SourceAtop, BlendMode::Multiply};
+          context.SetCompositeMode(mode);
+
+          context.FillRect({4, 4, 20, 10}, Colour::red, CompositeOperator::Copy, BlendMode::Screen);
+          CHECK(context.GetCompositeMode() == mode);
+
+          // Rounded, so filled through the rounded rect path rather than as a rect.
+          context.FillRoundedRect({{4, 20, 20, 10}, {3, 3}, {3, 3}, {3, 3}, {3, 3}}, Colour::blue,
+                                  BlendMode::Screen);
+          CHECK(context.GetCompositeMode() == mode);
+        });
+    }
   }
 
   TEST_CASE_METHOD(ReplayFixture, "GraphicsContextRender2D: strokes as Render2D does", "[UI][GPU]")

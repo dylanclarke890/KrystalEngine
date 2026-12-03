@@ -343,10 +343,11 @@ namespace krys::web
   void GraphicsContext::FillRect(const RectF &rect, const Colour &color, CompositeOperator op,
                                  krys::BlendMode blendMode) noexcept
   {
-    CompositeOperator previousOperator = CompositeOperation();
-    SetCompositeOperation(op, blendMode);
+    // The whole mode is put back: the blend mode as well as the operator.
+    const auto previousMode = GetCompositeMode();
+    SetCompositeMode({op, blendMode});
     FillRect(rect, color);
-    SetCompositeOperation(previousOperator);
+    SetCompositeMode(previousMode);
   }
 
   void GraphicsContext::FillRoundedRect(const RoundedRect &rect, const Colour &color,
@@ -354,9 +355,10 @@ namespace krys::web
   {
     if (rect.IsRounded())
     {
-      SetCompositeOperation(CompositeOperation(), blendMode);
+      const auto previousMode = GetCompositeMode();
+      SetCompositeMode({previousMode.Operation, blendMode});
       FillRoundedRectImpl(rect, color);
-      SetCompositeOperation(CompositeOperation());
+      SetCompositeMode(previousMode);
     }
     else
     {
