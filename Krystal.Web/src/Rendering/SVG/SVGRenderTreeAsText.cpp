@@ -39,7 +39,6 @@
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorSVGTextBox.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Style/ReferenceFilterOperation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGContainer.hpp"
@@ -771,13 +770,12 @@ namespace krys::web
     }
     if (style.HasFilter())
     {
-      const auto &filterOperations = style.Filter();
-      if (filterOperations.size() == 1)
+      const auto &filterValues = style.Filter();
+      if (filterValues.size() == 1)
       {
-        if (auto *referenceFilterOperation =
-              DynamicDowncast<style::ReferenceFilterOperation>(**filterOperations.begin()))
+        if (const auto *reference = filterValues.front().Reference())
         {
-          auto id = referenceFilterOperation->Fragment();
+          auto id = reference->Fragment;
           if (auto *filter = GetRenderSVGResourceById<LegacyRenderSVGResourceFilter>(
                 renderer.TreeScopeForSVGReferences(), id))
           {

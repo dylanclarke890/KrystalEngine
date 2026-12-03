@@ -32,14 +32,13 @@
 
 namespace krys::web
 {
-  class FilterOperation;
-  class FilterOperations;
   class GraphicsContext;
   class RenderElement;
 
   namespace style
   {
     struct Filter;
+    struct FilterValue;
   }
 
   /// @brief The filter a `filter` property (or a list of filter operations) builds: a filter effect per
@@ -54,11 +53,6 @@ namespace krys::web
   public:
     KRYS_NODISCARD static RefPtr<CSSFilterRenderer>
       Create(RenderElement &renderer, const style::Filter &filter, const FilterGeometry &geometry,
-             EnumSet<FilterRenderingMode> preferredRenderingModes,
-             const GraphicsContext &destinationContext) noexcept;
-
-    KRYS_NODISCARD static RefPtr<CSSFilterRenderer>
-      Create(RenderElement &renderer, const FilterOperations &operations, const FilterGeometry &geometry,
              EnumSet<FilterRenderingMode> preferredRenderingModes,
              const GraphicsContext &destinationContext) noexcept;
 
@@ -92,35 +86,21 @@ namespace krys::web
 
     KRYS_NODISCARD static bool IsIdentity(RenderElement &renderer, const style::Filter &filter) noexcept;
 
-    KRYS_NODISCARD static bool IsIdentity(RenderElement &renderer,
-                                          const FilterOperations &operations) noexcept;
-
     KRYS_NODISCARD static IntOutsets CalculateOutsets(RenderElement &renderer, const style::Filter &filter,
                                                       const RectF &targetBoundingBox) noexcept;
 
-    KRYS_NODISCARD static IntOutsets CalculateOutsets(RenderElement &renderer,
-                                                      const FilterOperations &operations,
-                                                      const RectF &targetBoundingBox) noexcept;
-
   private:
-    template <typename TFilter>
-    KRYS_NODISCARD static RefPtr<CSSFilterRenderer>
-      CreateGeneric(RenderElement &renderer, const TFilter &filter, const FilterGeometry &geometry,
-                    EnumSet<FilterRenderingMode> preferredRenderingModes,
-                    const GraphicsContext &destinationContext) noexcept;
-
     CSSFilterRenderer(const FilterGeometry &geometry, bool hasFilterThatMovesPixels,
                       bool hasFilterThatShouldBeRestrictedBySecurityOrigin) noexcept;
 
     CSSFilterRenderer(List<Ref<FilterFunction>> &&functions, const FilterGeometry &geometry) noexcept;
 
     KRYS_NODISCARD RefPtr<FilterFunction>
-      BuildFilterFunction(RenderElement &renderer, const FilterOperation &operation,
+      BuildFilterFunction(RenderElement &renderer, const style::FilterValue &value,
                           EnumSet<FilterRenderingMode> preferredRenderingModes,
                           const GraphicsContext &destinationContext) noexcept;
 
-    template <typename TFilter>
-    bool BuildFilterFunctions(RenderElement &renderer, const TFilter &filter,
+    bool BuildFilterFunctions(RenderElement &renderer, const style::Filter &filter,
                               EnumSet<FilterRenderingMode> preferredRenderingModes,
                               const GraphicsContext &destinationContext) noexcept;
 

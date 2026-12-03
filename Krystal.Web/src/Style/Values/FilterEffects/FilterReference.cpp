@@ -26,19 +26,18 @@
 
 #include "Krystal.Web/Css/Values/FilterEffects/FilterReference.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Rendering/Style/ReferenceFilterOperation.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
+#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD css::FilterReference ToCSSFilterReference(const ReferenceFilterOperation &operation,
+  KRYS_NODISCARD css::FilterReference ToCSSFilterReference(const FilterReference &reference,
                                                            const RenderStyle &style) noexcept
   {
-    return {.Url = ConvertToCSS(operation.Url(), style)};
+    return {.Url = ConvertToCSS(reference.Url, style)};
   }
 
-  Ref<FilterOperation> CreateFilterOperation(const css::FilterReference &filter,
-                                             const BuilderState &state) noexcept
+  FilterValue CreateFilterValue(const css::FilterReference &filter, const BuilderState &state) noexcept
   {
     auto url = ToStyleWithScriptExecutionContext(filter.Url, state.GetDocument());
 
@@ -47,6 +46,6 @@ namespace krys::web::style
     auto fragment = resolved.starts_with(u8'#') ? StringAtom {resolved.substr(1)}
                                                 : StringAtom {url.Resolved.FragmentIdentifier()};
 
-    return ReferenceFilterOperation::Create(krys::move(url), krys::move(fragment));
+    return FilterReference {.Url = krys::move(url), .Fragment = krys::move(fragment)};
   }
 }

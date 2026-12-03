@@ -24,24 +24,24 @@
 
 #include "Krystal.Web/Style/Values/FilterEffects/InvertFunction.hpp"
 
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/InvertFunction.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
+#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD css::Invert ToCSSInvert(const BasicComponentTransferFilterOperation &operation,
+  KRYS_NODISCARD css::Invert ToCSSInvert(const krys::FilterFunction &function,
                                          const RenderStyle &style) noexcept
   {
-    return {css::Invert::Parameter {
-      ConvertToCSS(Number<css::ClosedUnitRangeClampUpper> {operation.Amount()}, style)}};
+    return {
+      css::Invert::Parameter {ConvertToCSS(Number<css::ClosedUnitRangeClampUpper> {function.Amount}, style)}};
   }
 
-  KRYS_NODISCARD Ref<FilterOperation> CreateFilterOperation(const css::Invert &filter,
-                                                            const BuilderState &state) noexcept
+  KRYS_NODISCARD FilterValue CreateFilterValue(const css::Invert &filter, const BuilderState &state) noexcept
   {
     double value;
     if (auto parameter = filter.Value)
@@ -52,7 +52,7 @@ namespace krys::web::style
     {
       value = css::FilterFunctionDefaultValue<css::InvertFunction::Name>().Value;
     }
-    return BasicComponentTransferFilterOperation::Create(
-      value, css::FilterFunctionOperationType<css::InvertFunction::Name>());
+    return krys::FilterFunction::ColourFunction(css::FilterFunctionOperationType<css::InvertFunction::Name>(),
+                                                value);
   }
 }

@@ -49,7 +49,6 @@
 #include "Krystal.Web/Rendering/Replaced/RenderHTMLCanvas.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
-#include "Krystal.Web/Rendering/Style/DropShadowFilterOperationWithStyleColor.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"

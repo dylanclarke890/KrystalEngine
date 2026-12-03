@@ -25,12 +25,14 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
+
+namespace krys
+{
+  struct FilterFunction;
+}
 
 namespace krys::web
 {
-  class BasicComponentTransferFilterOperation;
-  class FilterOperation;
   class RenderStyle;
 
   namespace css
@@ -41,11 +43,10 @@ namespace krys::web
   namespace style
   {
     class BuilderState;
+    struct FilterValue;
 
-    KRYS_NODISCARD css::Opacity ToCSSOpacity(const BasicComponentTransferFilterOperation &,
-                                             const RenderStyle &) noexcept;
+    KRYS_NODISCARD css::Opacity ToCSSOpacity(const krys::FilterFunction &, const RenderStyle &) noexcept;
 
-    KRYS_NODISCARD Ref<FilterOperation> CreateFilterOperation(const css::Opacity &,
-                                                              const BuilderState &) noexcept;
+    KRYS_NODISCARD FilterValue CreateFilterValue(const css::Opacity &, const BuilderState &) noexcept;
   }
 }

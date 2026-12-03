@@ -24,24 +24,24 @@
 
 #include "Krystal.Web/Style/Values/FilterEffects/OpacityFunction.hpp"
 
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/OpacityFunction.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
+#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD css::Opacity ToCSSOpacity(const BasicComponentTransferFilterOperation &operation,
+  KRYS_NODISCARD css::Opacity ToCSSOpacity(const krys::FilterFunction &function,
                                            const RenderStyle &style) noexcept
   {
     return {css::Opacity::Parameter {
-      ConvertToCSS(Number<css::ClosedUnitRangeClampUpper> {operation.Amount()}, style)}};
+      ConvertToCSS(Number<css::ClosedUnitRangeClampUpper> {function.Amount}, style)}};
   }
 
-  KRYS_NODISCARD Ref<FilterOperation> CreateFilterOperation(const css::Opacity &filter,
-                                                            const BuilderState &state) noexcept
+  KRYS_NODISCARD FilterValue CreateFilterValue(const css::Opacity &filter, const BuilderState &state) noexcept
   {
     double value;
     if (auto parameter = filter.Value)
@@ -53,7 +53,7 @@ namespace krys::web::style
       value = css::FilterFunctionDefaultValue<css::OpacityFunction::Name>().Value;
     }
 
-    return BasicComponentTransferFilterOperation::Create(
-      value, css::FilterFunctionOperationType<css::OpacityFunction::Name>());
+    return krys::FilterFunction::ColourFunction(
+      css::FilterFunctionOperationType<css::OpacityFunction::Name>(), value);
   }
 }

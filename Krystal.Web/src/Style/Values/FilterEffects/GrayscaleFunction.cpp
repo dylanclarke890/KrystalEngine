@@ -24,24 +24,25 @@
 
 #include "Krystal.Web/Style/Values/FilterEffects/GrayscaleFunction.hpp"
 
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/GrayscaleFunction.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
+#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD css::Grayscale ToCSSGrayscale(const BasicColorMatrixFilterOperation &operation,
+  KRYS_NODISCARD css::Grayscale ToCSSGrayscale(const krys::FilterFunction &function,
                                                const RenderStyle &style) noexcept
   {
     return {css::Grayscale::Parameter {
-      ConvertToCSS(Number<css::ClosedUnitRangeClampUpper> {operation.Amount()}, style)}};
+      ConvertToCSS(Number<css::ClosedUnitRangeClampUpper> {function.Amount}, style)}};
   }
 
-  KRYS_NODISCARD Ref<FilterOperation> CreateFilterOperation(const css::Grayscale &filter,
-                                                            const BuilderState &state) noexcept
+  KRYS_NODISCARD FilterValue CreateFilterValue(const css::Grayscale &filter,
+                                               const BuilderState &state) noexcept
   {
     double value;
     if (auto parameter = filter.Value)
@@ -53,7 +54,7 @@ namespace krys::web::style
       value = css::FilterFunctionDefaultValue<css::GrayscaleFunction::Name>().Value;
     }
 
-    return BasicColorMatrixFilterOperation::Create(
-      value, css::FilterFunctionOperationType<css::GrayscaleFunction::Name>());
+    return krys::FilterFunction::ColourFunction(
+      css::FilterFunctionOperationType<css::GrayscaleFunction::Name>(), value);
   }
 }

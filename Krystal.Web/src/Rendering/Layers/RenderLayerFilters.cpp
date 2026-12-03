@@ -38,7 +38,6 @@
 #include "Krystal.Web/Rendering/Painting/CSSFilterRenderer.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
-#include "Krystal.Web/Rendering/Style/ReferenceFilterOperation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilter.hpp"
 #include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
@@ -86,8 +85,8 @@ namespace krys::web
 
     for (const auto &value : filter)
     {
-      auto *referenceOperation = DynamicDowncast<style::ReferenceFilterOperation>(*value);
-      if (!referenceOperation)
+      const auto *reference = value.Reference();
+      if (!reference)
       {
         continue;
       }
@@ -102,8 +101,8 @@ namespace krys::web
       {
         continue;
       }
-      auto filterElement = dom::mixins::NonElementParentNode::GetElementById(
-        layer->Renderer().GetDocument(), referenceOperation->Fragment().View());
+      auto filterElement = dom::mixins::NonElementParentNode::GetElementById(layer->Renderer().GetDocument(),
+                                                                             reference->Fragment.View());
       if (!filterElement)
       {
         continue;

@@ -27,11 +27,17 @@
 
 #pragma once
 
+#include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Paint/FilterFunction.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
+#include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
+#include "Krystal.Web/Style/Values/Color/Color.hpp"
+#include "Krystal.Web/Style/Values/Primitives/Url.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web
@@ -44,35 +50,86 @@ namespace krys::web
 
   namespace style
   {
+    /// @brief A `drop-shadow()`, whose colour may be the current colour.
+    /// @see https://drafts.fxtf.org/filter-effects/#funcdef-filter-drop-shadow
+    struct DropShadowFilter
+    {
+      PointI Location;
+      int32 StdDeviation {0};
+      style::Color Colour;
+
+      /// @brief The shadow, its colour resolved against @p currentColour.
+      KRYS_NODISCARD krys::FilterFunction Resolved(const krys::Colour &currentColour) const noexcept;
+
+      KRYS_NODISCARD bool operator==(const DropShadowFilter &) const noexcept = default;
+    };
+
+    /// @brief A `url()` reference to an SVG `<filter>`, and the fragment that names it.
+    /// @note FIXME: Filters in other documents (the reference would load the document).
+    struct FilterReference
+    {
+      style::Url Url;
+      StringAtom Fragment;
+
+      KRYS_NODISCARD bool operator==(const FilterReference &other) const noexcept
+      {
+        return Url == other.Url;
+      }
+    };
+
     // Any <filter-function> or a reference to filter via <url>.
     // https://drafts.fxtf.org/filter-effects/#typedef-filter-function
+    // A drop shadow is a `DropShadowFilter`, since its colour may be the current colour; the other functions
+    // are Krystal.Paint's.
     struct FilterValue
     {
-      Ref<FilterOperation> Value;
+      Variant<krys::FilterFunction, DropShadowFilter, FilterReference> Value;
 
-      FilterValue(Ref<FilterOperation> value) noexcept : Value {krys::move(value)}
+      FilterValue(krys::FilterFunction function) noexcept : Value {krys::move(function)}
+      {
+        krys_debug_assert(function.Type != krys::FilterFunction::Kind::DropShadow);
+      }
+
+      FilterValue(DropShadowFilter shadow) noexcept : Value {krys::move(shadow)}
       {
       }
 
-      KRYS_NODISCARD const FilterOperation &operator*() const noexcept
+      FilterValue(FilterReference reference) noexcept : Value {krys::move(reference)}
       {
-        return *Value;
       }
 
-      KRYS_NODISCARD const FilterOperation &Platform() const noexcept
+      KRYS_NODISCARD const krys::FilterFunction *Function() const noexcept
       {
-        return *Value;
+        return std::get_if<krys::FilterFunction>(&Value);
       }
 
-      KRYS_NODISCARD const FilterOperation *operator->() const noexcept
+      KRYS_NODISCARD const DropShadowFilter *DropShadow() const noexcept
       {
-        return Value.get();
+        return std::get_if<DropShadowFilter>(&Value);
       }
 
-      KRYS_NODISCARD bool operator==(const FilterValue &other) const noexcept
+      KRYS_NODISCARD const FilterReference *Reference() const noexcept
       {
-        return Value.get() == other.Value.get() || *Value == *other.Value;
+        return std::get_if<FilterReference>(&Value);
       }
+
+      /// @brief Whether the value and @p other are the same function (or both references), whatever their
+      /// values, so they interpolate.
+      KRYS_NODISCARD bool IsSameKind(const FilterValue &other) const noexcept;
+
+      /// @brief Whether the function leaves what's drawn as it is; false for a reference, whose filter must
+      /// be looked at.
+      KRYS_NODISCARD bool IsIdentity() const noexcept;
+
+      KRYS_NODISCARD bool AffectsOpacity() const noexcept;
+
+      KRYS_NODISCARD bool MovesPixels() const noexcept;
+
+      /// @brief How far past what's drawn the function draws; nothing for a reference, whose filter must be
+      /// looked at.
+      KRYS_NODISCARD IntOutsets Outsets() const noexcept;
+
+      KRYS_NODISCARD bool operator==(const FilterValue &) const noexcept = default;
     };
 
     // <filter-value-list> = [ <filter-function> | <url> ]+
@@ -95,21 +152,13 @@ namespace krys::web
 
       KRYS_NODISCARD bool HasFilterThatShouldBeRestrictedBySecurityOrigin() const noexcept;
 
-      template <FilterOperation::Type Type>
-      KRYS_NODISCARD bool HasFilterOfType() const noexcept;
-
       KRYS_NODISCARD bool HasReferenceFilter() const noexcept;
 
       KRYS_NODISCARD bool IsReferenceFilter() const noexcept;
 
+      /// @brief How far past what's drawn the functions draw, one after another; references aren't counted.
       KRYS_NODISCARD IntOutsets Outsets() const noexcept;
     };
-
-    template <FilterOperation::Type type>
-    bool Filter::HasFilterOfType() const noexcept
-    {
-      return std::ranges::any_of(*this, [](const auto &op) { return op->GetType() == type; });
-    }
 
     // MARK: - Conversion
 

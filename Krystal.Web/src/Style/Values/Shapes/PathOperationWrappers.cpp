@@ -60,8 +60,7 @@ namespace krys::web::style
       auto styleUrl = ToStyleWithScriptExecutionContext(url->Url(), state.GetDocument());
 
       // FIXME: ReferencePathOperation are not hooked up to support remote URLs yet, so only works with
-      // document local references. To see an example of how this should work, see ReferenceFilterOperation
-      // which supports both document local and remote URLs.
+      // document local references.
 
       auto fragment = SVGURIReference::FragmentIdentifierFromIRIString(styleUrl, state.GetDocument());
 

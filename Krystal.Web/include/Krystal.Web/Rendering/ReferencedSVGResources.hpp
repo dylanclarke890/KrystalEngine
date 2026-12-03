@@ -36,7 +36,7 @@
 
 namespace krys::web::style
 {
-  class ReferenceFilterOperation;
+  struct FilterReference;
   struct ReferencePath;
 }
 
@@ -81,7 +81,7 @@ namespace krys::web
       ReferencedClipperRenderer(DocumentOrShadowRoot &, const style::ReferencePath &) noexcept;
 
     KRYS_NODISCARD static RefPtr<SVGFilterElement>
-      ReferencedFilterElement(DocumentOrShadowRoot &, const style::ReferenceFilterOperation &) noexcept;
+      ReferencedFilterElement(DocumentOrShadowRoot &, const style::FilterReference &) noexcept;
 
     KRYS_NODISCARD static LegacyRenderSVGResourceContainer *
       ReferencedRenderResource(DocumentOrShadowRoot &, const DOMStringAtom &fragment) noexcept;

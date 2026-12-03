@@ -1468,8 +1468,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Filters/FilterFunctions.hpp
   include/Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp
   include/Krystal.Web/Graphics/Filters/FilterImage.hpp
-  include/Krystal.Web/Graphics/Filters/FilterOperation.hpp
-  include/Krystal.Web/Graphics/Filters/FilterOperations.hpp
   include/Krystal.Web/Graphics/Filters/FilterRenderingMode.hpp
   include/Krystal.Web/Graphics/Filters/FilterResults.hpp
   include/Krystal.Web/Graphics/Filters/FilterStyle.hpp
@@ -1650,8 +1648,6 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Filters/FilterFunctions.cpp
   src/Graphics/Filters/FilterGraphBuilder.cpp
   src/Graphics/Filters/FilterImage.cpp
-  src/Graphics/Filters/FilterOperation.cpp
-  src/Graphics/Filters/FilterOperations.cpp
   src/Graphics/Filters/FilterResults.cpp
   src/Graphics/Filters/PointLightSource.cpp
   src/Graphics/Filters/SourceAlpha.cpp
@@ -2763,12 +2759,10 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Style/BorderValue.hpp
   include/Krystal.Web/Rendering/Style/CollapsedBorderValue.hpp
   include/Krystal.Web/Rendering/Style/CounterDirectives.hpp
-  include/Krystal.Web/Rendering/Style/DropShadowFilterOperationWithStyleColor.hpp
   include/Krystal.Web/Rendering/Style/GridArea.hpp
   include/Krystal.Web/Rendering/Style/GridSpan.hpp
   include/Krystal.Web/Rendering/Style/OutlineValue.hpp
   include/Krystal.Web/Rendering/Style/PositionTryOrder.hpp
-  include/Krystal.Web/Rendering/Style/ReferenceFilterOperation.hpp
   include/Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp
   include/Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp
   include/Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp
@@ -3011,11 +3005,9 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Shapes/ShapeOutsideInfo.cpp
   src/Rendering/Style/BorderData.cpp
   src/Rendering/Style/BorderValue.cpp
-  src/Rendering/Style/DropShadowFilterOperationWithStyleColor.cpp
   src/Rendering/Style/GridSpan.cpp
   src/Rendering/Style/OutlineValue.cpp
   src/Rendering/Style/PositionTryOrder.cpp
-  src/Rendering/Style/ReferenceFilterOperation.cpp
   src/Rendering/Style/RenderStyle.cpp
   src/Rendering/Style/RenderStyleBase.cpp
   src/Rendering/Style/RenderStyleConstants.cpp
@@ -3322,7 +3314,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/FilterEffects/ContrastFunction.hpp
   include/Krystal.Web/Style/Values/FilterEffects/DropShadowFunction.hpp
   include/Krystal.Web/Style/Values/FilterEffects/Filter.hpp
-  include/Krystal.Web/Style/Values/FilterEffects/FilterInterpolation.hpp
   include/Krystal.Web/Style/Values/FilterEffects/FilterReference.hpp
   include/Krystal.Web/Style/Values/FilterEffects/GrayscaleFunction.hpp
   include/Krystal.Web/Style/Values/FilterEffects/HueRotateFunction.hpp

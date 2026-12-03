@@ -24,22 +24,23 @@
 
 #include "Krystal.Web/Style/Values/FilterEffects/HueRotateFunction.hpp"
 
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/HueRotateFunction.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
+#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD css::HueRotate ToCSSHueRotate(const BasicColorMatrixFilterOperation &operation,
+  KRYS_NODISCARD css::HueRotate ToCSSHueRotate(const krys::FilterFunction &function,
                                                const RenderStyle &style) noexcept
   {
-    return {css::HueRotate::Parameter {ConvertToCSS(Angle<> {operation.Amount()}, style)}};
+    return {css::HueRotate::Parameter {ConvertToCSS(Angle<> {function.Amount}, style)}};
   }
 
-  KRYS_NODISCARD Ref<FilterOperation> CreateFilterOperation(const css::HueRotate &filter,
-                                                            const BuilderState &state) noexcept
+  KRYS_NODISCARD FilterValue CreateFilterValue(const css::HueRotate &filter,
+                                               const BuilderState &state) noexcept
   {
     double value;
     if (auto parameter = filter.Value)
@@ -51,7 +52,7 @@ namespace krys::web::style
       value = css::FilterFunctionDefaultValue<css::HueRotateFunction::Name>().Value;
     }
 
-    return BasicColorMatrixFilterOperation::Create(
-      value, css::FilterFunctionOperationType<css::HueRotateFunction::Name>());
+    return krys::FilterFunction::ColourFunction(
+      css::FilterFunctionOperationType<css::HueRotateFunction::Name>(), value);
   }
 }

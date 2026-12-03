@@ -31,12 +31,9 @@
 #include "Krystal.Web/Graphics/Filters/FEDropShadow.hpp"
 #include "Krystal.Web/Graphics/Filters/FEGaussianBlur.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
 #include "Krystal.Web/Graphics/Filters/SourceGraphic.hpp"
 #include "Krystal.Web/Rendering/ReferencedSVGResources.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/DropShadowFilterOperationWithStyleColor.hpp"
-#include "Krystal.Web/Rendering/Style/ReferenceFilterOperation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFilterElement.hpp"
@@ -47,17 +44,6 @@ namespace krys::web
 {
   namespace
   {
-    /// @brief The value of a `filter` property's list, or of a list of filter operations.
-    KRYS_NODISCARD const FilterOperation &OperationOf(const style::FilterValue &value) noexcept
-    {
-      return *value;
-    }
-
-    KRYS_NODISCARD const FilterOperation &OperationOf(const Ref<FilterOperation> &operation) noexcept
-    {
-      return *operation;
-    }
-
     /// @brief A matrix's rows as `feColorMatrix` values.
     KRYS_NODISCARD List<float> ValuesOf(const ColourMatrix<5, 4> &matrix) noexcept
     {
@@ -71,144 +57,68 @@ namespace krys::web
       return ValuesOf(ColourMatrix<5, 4>(matrix));
     }
 
-    KRYS_NODISCARD RefPtr<FilterEffect> CreateBlurEffect(const BlurFilterOperation &blurOperation) noexcept
+    /// @brief A 3x3 matrix's values as `feColorMatrix`'s, alpha kept.
+    KRYS_NODISCARD List<float> RowValuesOf(const ColourMatrix<3, 3> &matrix) noexcept
     {
-      float stdDeviation = blurOperation.StdDeviation();
-      return FEGaussianBlur::Create(stdDeviation, stdDeviation, EdgeModeType::None);
+      return {matrix.at(0, 0),
+              matrix.at(0, 1),
+              matrix.at(0, 2),
+              0,
+              0,
+              matrix.at(1, 0),
+              matrix.at(1, 1),
+              matrix.at(1, 2),
+              0,
+              0,
+              matrix.at(2, 0),
+              matrix.at(2, 1),
+              matrix.at(2, 2),
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0};
     }
 
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateBrightnessEffect(const BasicComponentTransferFilterOperation &componentTransferOperation) noexcept
+    /// @brief The filter effect @p function is.
+    KRYS_NODISCARD RefPtr<FilterEffect> CreateFunctionEffect(const krys::FilterFunction &function) noexcept
     {
-      auto amount = static_cast<float>(componentTransferOperation.Amount());
-      return FEColorMatrix::Create(ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX,
-                                   ValuesOf(BrightnessColourMatrix(amount)));
-    }
-
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateContrastEffect(const BasicComponentTransferFilterOperation &componentTransferOperation) noexcept
-    {
-      auto amount = static_cast<float>(componentTransferOperation.Amount());
-      return FEColorMatrix::Create(ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX,
-                                   ValuesOf(ContrastColourMatrix(amount)));
-    }
-
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateDropShadowEffect(const DropShadowFilterOperation &dropShadowOperation) noexcept
-    {
-      auto std = static_cast<float>(dropShadowOperation.StdDeviation());
-      return FEDropShadow::Create(std, std, static_cast<float>(dropShadowOperation.X()),
-                                  static_cast<float>(dropShadowOperation.Y()), dropShadowOperation.GetColor(),
-                                  1);
-    }
-
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateDropShadowEffect(const style::DropShadowFilterOperationWithStyleColor &dropShadowOperation,
-                             const RenderStyle &style) noexcept
-    {
-      auto std = static_cast<float>(dropShadowOperation.StdDeviation());
-      return FEDropShadow::Create(std, std, static_cast<float>(dropShadowOperation.X()),
-                                  static_cast<float>(dropShadowOperation.Y()),
-                                  style.ColorResolvingCurrentColor(dropShadowOperation.StyleColor()), 1);
-    }
-
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateGrayScaleEffect(const BasicColorMatrixFilterOperation &colorMatrixOperation) noexcept
-    {
-      auto grayscaleMatrix = GrayscaleColourMatrix(static_cast<float>(colorMatrixOperation.Amount()));
-      List<float> inputParameters {
-        grayscaleMatrix.at(0, 0),
-        grayscaleMatrix.at(0, 1),
-        grayscaleMatrix.at(0, 2),
-        0,
-        0,
-        grayscaleMatrix.at(1, 0),
-        grayscaleMatrix.at(1, 1),
-        grayscaleMatrix.at(1, 2),
-        0,
-        0,
-        grayscaleMatrix.at(2, 0),
-        grayscaleMatrix.at(2, 1),
-        grayscaleMatrix.at(2, 2),
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0,
+      using Kind = krys::FilterFunction::Kind;
+      const auto amount = static_cast<float>(function.Amount);
+      auto matrix = [](List<float> values)
+      {
+        return FEColorMatrix::Create(ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX, krys::move(values));
       };
-
-      return FEColorMatrix::Create(ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX, krys::move(inputParameters));
+      switch (function.Type)
+      {
+        case Kind::Blur:       return FEGaussianBlur::Create(amount, amount, EdgeModeType::None);
+        case Kind::Brightness: return matrix(ValuesOf(BrightnessColourMatrix(amount)));
+        case Kind::Contrast:   return matrix(ValuesOf(ContrastColourMatrix(amount)));
+        case Kind::Grayscale:  return matrix(RowValuesOf(GrayscaleColourMatrix(amount)));
+        case Kind::Sepia:      return matrix(RowValuesOf(SepiaColourMatrix(amount)));
+        case Kind::Invert:     return matrix(ValuesOf(InvertColourMatrix(amount)));
+        case Kind::Opacity:    return matrix(ValuesOf(OpacityColourMatrix(amount)));
+        case Kind::HueRotate:
+          return FEColorMatrix::Create(ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE, {amount});
+        case Kind::Saturate:
+          return FEColorMatrix::Create(ColorMatrixType::FECOLORMATRIX_TYPE_SATURATE, {amount});
+        case Kind::DropShadow:
+        {
+          const auto deviation = static_cast<float>(function.ShadowStandardDeviation());
+          return FEDropShadow::Create(deviation, deviation, static_cast<float>(function.Offset.X()),
+                                      static_cast<float>(function.Offset.Y()), function.ShadowColour, 1);
+        }
+      }
+      return nullptr;
     }
 
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateHueRotateEffect(const BasicColorMatrixFilterOperation &colorMatrixOperation) noexcept
+    KRYS_NODISCARD RefPtr<SVGFilterElement> ReferenceFilterElement(const style::FilterReference &reference,
+                                                                   RenderElement &renderer) noexcept
     {
-      List<float> inputParameters {static_cast<float>(colorMatrixOperation.Amount())};
-      return FEColorMatrix::Create(ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE,
-                                   krys::move(inputParameters));
-    }
-
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateInvertEffect(const BasicComponentTransferFilterOperation &componentTransferOperation) noexcept
-    {
-      auto amount = static_cast<float>(componentTransferOperation.Amount());
-      return FEColorMatrix::Create(ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX,
-                                   ValuesOf(InvertColourMatrix(amount)));
-    }
-
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateOpacityEffect(const BasicComponentTransferFilterOperation &componentTransferOperation) noexcept
-    {
-      auto amount = static_cast<float>(componentTransferOperation.Amount());
-      return FEColorMatrix::Create(ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX,
-                                   ValuesOf(OpacityColourMatrix(amount)));
-    }
-
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateSaturateEffect(const BasicColorMatrixFilterOperation &colorMatrixOperation) noexcept
-    {
-      List<float> inputParameters {static_cast<float>(colorMatrixOperation.Amount())};
-      return FEColorMatrix::Create(ColorMatrixType::FECOLORMATRIX_TYPE_SATURATE, krys::move(inputParameters));
-    }
-
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateSepiaEffect(const BasicColorMatrixFilterOperation &colorMatrixOperation) noexcept
-    {
-      auto sepiaMatrix = SepiaColourMatrix(static_cast<float>(colorMatrixOperation.Amount()));
-      List<float> inputParameters {
-        sepiaMatrix.at(0, 0),
-        sepiaMatrix.at(0, 1),
-        sepiaMatrix.at(0, 2),
-        0,
-        0,
-        sepiaMatrix.at(1, 0),
-        sepiaMatrix.at(1, 1),
-        sepiaMatrix.at(1, 2),
-        0,
-        0,
-        sepiaMatrix.at(2, 0),
-        sepiaMatrix.at(2, 1),
-        sepiaMatrix.at(2, 2),
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0,
-      };
-
-      return FEColorMatrix::Create(ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX, krys::move(inputParameters));
-    }
-
-    KRYS_NODISCARD RefPtr<SVGFilterElement>
-      ReferenceFilterElement(const style::ReferenceFilterOperation &filterOperation,
-                             RenderElement &renderer) noexcept
-    {
-      auto filterElement = ReferencedSVGResources::ReferencedFilterElement(
-        renderer.TreeScopeForSVGReferences(), filterOperation);
+      auto filterElement =
+        ReferencedSVGResources::ReferencedFilterElement(renderer.TreeScopeForSVGReferences(), reference);
 
       if (!filterElement)
       {
@@ -221,10 +131,10 @@ namespace krys::web
       return filterElement;
     }
 
-    KRYS_NODISCARD bool IsIdentityReferenceFilter(const style::ReferenceFilterOperation &filterOperation,
+    KRYS_NODISCARD bool IsIdentityReferenceFilter(const style::FilterReference &reference,
                                                   RenderElement &renderer) noexcept
     {
-      auto filterElement = ReferenceFilterElement(filterOperation, renderer);
+      auto filterElement = ReferenceFilterElement(reference, renderer);
       if (!filterElement)
       {
         return false;
@@ -233,11 +143,11 @@ namespace krys::web
       return SVGFilterRenderer::IsIdentity(*filterElement);
     }
 
-    KRYS_NODISCARD IntOutsets
-      CalculateReferenceFilterOutsets(const style::ReferenceFilterOperation &filterOperation,
-                                      RenderElement &renderer, const RectF &targetBoundingBox) noexcept
+    KRYS_NODISCARD IntOutsets CalculateReferenceFilterOutsets(const style::FilterReference &reference,
+                                                              RenderElement &renderer,
+                                                              const RectF &targetBoundingBox) noexcept
     {
-      auto filterElement = ReferenceFilterElement(filterOperation, renderer);
+      auto filterElement = ReferenceFilterElement(reference, renderer);
       if (!filterElement)
       {
         return {};
@@ -247,12 +157,11 @@ namespace krys::web
     }
 
     KRYS_NODISCARD RefPtr<SVGFilterRenderer>
-      CreateReferenceFilter(const CSSFilterRenderer &filter,
-                            const style::ReferenceFilterOperation &filterOperation, RenderElement &renderer,
-                            EnumSet<FilterRenderingMode> preferredRenderingModes,
+      CreateReferenceFilter(const CSSFilterRenderer &filter, const style::FilterReference &reference,
+                            RenderElement &renderer, EnumSet<FilterRenderingMode> preferredRenderingModes,
                             const GraphicsContext &destinationContext) noexcept
     {
-      auto filterElement = ReferenceFilterElement(filterOperation, renderer);
+      auto filterElement = ReferenceFilterElement(reference, renderer);
       if (!filterElement)
       {
         return nullptr;
@@ -273,18 +182,13 @@ namespace krys::web
     }
   }
 
-  template <typename TFilter>
-  RefPtr<CSSFilterRenderer> CSSFilterRenderer::CreateGeneric(
-    RenderElement &renderer, const TFilter &filter, const FilterGeometry &geometry,
-    EnumSet<FilterRenderingMode> preferredRenderingModes, const GraphicsContext &destinationContext) noexcept
+  RefPtr<CSSFilterRenderer> CSSFilterRenderer::Create(RenderElement &renderer, const style::Filter &filter,
+                                                      const FilterGeometry &geometry,
+                                                      EnumSet<FilterRenderingMode> preferredRenderingModes,
+                                                      const GraphicsContext &destinationContext) noexcept
   {
-    bool hasFilterThatMovesPixels = filter.HasFilterThatMovesPixels();
-    bool hasFilterThatShouldBeRestrictedBySecurityOrigin =
-      filter.HasFilterThatShouldBeRestrictedBySecurityOrigin();
-
-    auto filterRenderer = AdoptRef(*new CSSFilterRenderer(geometry, hasFilterThatMovesPixels,
-                                                          hasFilterThatShouldBeRestrictedBySecurityOrigin));
-
+    auto filterRenderer = AdoptRef(*new CSSFilterRenderer(
+      geometry, filter.HasFilterThatMovesPixels(), filter.HasFilterThatShouldBeRestrictedBySecurityOrigin()));
     if (!filterRenderer->BuildFilterFunctions(renderer, filter, preferredRenderingModes, destinationContext))
     {
       return nullptr;
@@ -297,25 +201,7 @@ namespace krys::web
     {
       return nullptr;
     }
-
     return filterRenderer;
-  }
-
-  RefPtr<CSSFilterRenderer> CSSFilterRenderer::Create(RenderElement &renderer, const style::Filter &filter,
-                                                      const FilterGeometry &geometry,
-                                                      EnumSet<FilterRenderingMode> preferredRenderingModes,
-                                                      const GraphicsContext &destinationContext) noexcept
-  {
-    return CreateGeneric(renderer, filter, geometry, preferredRenderingModes, destinationContext);
-  }
-
-  RefPtr<CSSFilterRenderer> CSSFilterRenderer::Create(RenderElement &renderer,
-                                                      const FilterOperations &operations,
-                                                      const FilterGeometry &geometry,
-                                                      EnumSet<FilterRenderingMode> preferredRenderingModes,
-                                                      const GraphicsContext &destinationContext) noexcept
-  {
-    return CreateGeneric(renderer, operations, geometry, preferredRenderingModes, destinationContext);
   }
 
   Ref<CSSFilterRenderer>
@@ -345,64 +231,31 @@ namespace krys::web
   }
 
   RefPtr<FilterFunction>
-    CSSFilterRenderer::BuildFilterFunction(RenderElement &renderer, const FilterOperation &operation,
+    CSSFilterRenderer::BuildFilterFunction(RenderElement &renderer, const style::FilterValue &value,
                                            EnumSet<FilterRenderingMode> preferredRenderingModes,
                                            const GraphicsContext &destinationContext) noexcept
   {
-    switch (operation.GetType())
-    {
-      case FilterOperation::Type::Blur: return CreateBlurEffect(Downcast<BlurFilterOperation>(operation));
-
-      case FilterOperation::Type::Brightness:
-        return CreateBrightnessEffect(Downcast<BasicComponentTransferFilterOperation>(operation));
-
-      case FilterOperation::Type::Contrast:
-        return CreateContrastEffect(Downcast<BasicComponentTransferFilterOperation>(operation));
-
-      case FilterOperation::Type::DropShadow:
-        return CreateDropShadowEffect(Downcast<DropShadowFilterOperation>(operation));
-
-      case FilterOperation::Type::DropShadowWithStyleColor:
-        return CreateDropShadowEffect(Downcast<style::DropShadowFilterOperationWithStyleColor>(operation),
-                                      renderer.Style());
-
-      case FilterOperation::Type::Grayscale:
-        return CreateGrayScaleEffect(Downcast<BasicColorMatrixFilterOperation>(operation));
-
-      case FilterOperation::Type::HueRotate:
-        return CreateHueRotateEffect(Downcast<BasicColorMatrixFilterOperation>(operation));
-
-      case FilterOperation::Type::Invert:
-        return CreateInvertEffect(Downcast<BasicComponentTransferFilterOperation>(operation));
-
-      case FilterOperation::Type::Opacity:
-        return CreateOpacityEffect(Downcast<BasicComponentTransferFilterOperation>(operation));
-
-      case FilterOperation::Type::Saturate:
-        return CreateSaturateEffect(Downcast<BasicColorMatrixFilterOperation>(operation));
-
-      case FilterOperation::Type::Sepia:
-        return CreateSepiaEffect(Downcast<BasicColorMatrixFilterOperation>(operation));
-
-      case FilterOperation::Type::Reference:
-        return CreateReferenceFilter(*this, Downcast<style::ReferenceFilterOperation>(operation), renderer,
-                                     preferredRenderingModes, destinationContext);
-
-      default: break;
-    }
-
-    return nullptr;
+    return krys::SwitchOn(
+      value.Value, [&](const krys::FilterFunction &function) -> RefPtr<FilterFunction>
+      { return CreateFunctionEffect(function); },
+      [&](const style::DropShadowFilter &shadow) -> RefPtr<FilterFunction>
+      {
+        return CreateFunctionEffect(krys::FilterFunction::DropShadow(
+          shadow.Location, shadow.StdDeviation, renderer.Style().ColorResolvingCurrentColor(shadow.Colour)));
+      },
+      [&](const style::FilterReference &reference) -> RefPtr<FilterFunction>
+      {
+        return CreateReferenceFilter(*this, reference, renderer, preferredRenderingModes, destinationContext);
+      });
   }
 
-  template <typename TFilter>
-  bool CSSFilterRenderer::BuildFilterFunctions(RenderElement &renderer, const TFilter &filter,
+  bool CSSFilterRenderer::BuildFilterFunctions(RenderElement &renderer, const style::Filter &filter,
                                                EnumSet<FilterRenderingMode> preferredRenderingModes,
                                                const GraphicsContext &destinationContext) noexcept
   {
     for (const auto &value : filter)
     {
-      auto function =
-        BuildFilterFunction(renderer, OperationOf(value), preferredRenderingModes, destinationContext);
+      auto function = BuildFilterFunction(renderer, value, preferredRenderingModes, destinationContext);
       if (!function)
       {
         continue;
@@ -525,90 +378,28 @@ namespace krys::web
       return false;
     }
 
-    for (const auto &value : filter)
-    {
-      const auto &operation = *value;
-      if (auto *referenceOperation = DynamicDowncast<style::ReferenceFilterOperation>(operation))
-      {
-        if (!IsIdentityReferenceFilter(*referenceOperation, renderer))
-        {
-          return false;
-        }
-        continue;
-      }
-
-      if (!operation.IsIdentity())
-      {
-        return false;
-      }
-    }
-
-    return true;
-  }
-
-  bool CSSFilterRenderer::IsIdentity(RenderElement &renderer, const FilterOperations &operations) noexcept
-  {
-    if (operations.HasFilterThatShouldBeRestrictedBySecurityOrigin())
-    {
-      return false;
-    }
-
-    for (const auto &operation : operations)
-    {
-      if (auto *referenceOperation = DynamicDowncast<style::ReferenceFilterOperation>(*operation))
-      {
-        if (!IsIdentityReferenceFilter(*referenceOperation, renderer))
-        {
-          return false;
-        }
-        continue;
-      }
-
-      if (!operation->IsIdentity())
-      {
-        return false;
-      }
-    }
-
-    return true;
+    return std::ranges::all_of(filter,
+                               [&](const style::FilterValue &value)
+                               {
+                                 const auto *reference = value.Reference();
+                                 return reference ? IsIdentityReferenceFilter(*reference, renderer)
+                                                  : value.IsIdentity();
+                               });
   }
 
   IntOutsets CSSFilterRenderer::CalculateOutsets(RenderElement &renderer, const style::Filter &filter,
                                                  const RectF &targetBoundingBox) noexcept
   {
     IntOutsets outsets;
-
     for (const auto &value : filter)
     {
-      const auto &operation = *value;
-      if (auto *referenceOperation = DynamicDowncast<style::ReferenceFilterOperation>(operation))
+      if (const auto *reference = value.Reference())
       {
-        outsets += CalculateReferenceFilterOutsets(*referenceOperation, renderer, targetBoundingBox);
+        outsets += CalculateReferenceFilterOutsets(*reference, renderer, targetBoundingBox);
         continue;
       }
-
-      outsets += operation.Outsets();
+      outsets += value.Outsets();
     }
-
-    return outsets;
-  }
-
-  IntOutsets CSSFilterRenderer::CalculateOutsets(RenderElement &renderer, const FilterOperations &operations,
-                                                 const RectF &targetBoundingBox) noexcept
-  {
-    IntOutsets outsets;
-
-    for (const auto &operation : operations)
-    {
-      if (auto *referenceOperation = DynamicDowncast<style::ReferenceFilterOperation>(*operation))
-      {
-        outsets += CalculateReferenceFilterOutsets(*referenceOperation, renderer, targetBoundingBox);
-        continue;
-      }
-
-      outsets += operation->Outsets();
-    }
-
     return outsets;
   }
 

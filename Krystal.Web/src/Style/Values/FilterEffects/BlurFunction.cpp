@@ -24,21 +24,22 @@
 
 #include "Krystal.Web/Style/Values/FilterEffects/BlurFunction.hpp"
 
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/BlurFunction.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/FilterFunctionDescriptor.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
+#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD css::Blur ToCSSBlur(const BlurFilterOperation &operation, const RenderStyle &style) noexcept
+  KRYS_NODISCARD css::Blur ToCSSBlur(const krys::FilterFunction &function, const RenderStyle &style) noexcept
   {
-    return {css::Blur::Parameter {ConvertToCSS(Length<css::NonNegative> {operation.StdDeviation()}, style)}};
+    return {css::Blur::Parameter {
+      ConvertToCSS(Length<css::NonNegative> {static_cast<float>(function.Amount)}, style)}};
   }
 
-  KRYS_NODISCARD Ref<FilterOperation> CreateFilterOperation(const css::Blur &filter,
-                                                            const BuilderState &state) noexcept
+  KRYS_NODISCARD FilterValue CreateFilterValue(const css::Blur &filter, const BuilderState &state) noexcept
   {
     float stdDeviation = 0;
     if (auto parameter = filter.Value)
@@ -50,6 +51,6 @@ namespace krys::web::style
       stdDeviation = static_cast<float>(css::FilterFunctionDefaultValue<css::BlurFunction::Name>().Value);
     }
 
-    return BlurFilterOperation::Create(stdDeviation);
+    return krys::FilterFunction::Blur(stdDeviation);
   }
 }

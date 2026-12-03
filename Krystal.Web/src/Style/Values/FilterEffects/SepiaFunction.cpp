@@ -24,24 +24,24 @@
 
 #include "Krystal.Web/Style/Values/FilterEffects/SepiaFunction.hpp"
 
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/SepiaFunction.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
+#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD css::Sepia ToCSSSepia(const BasicColorMatrixFilterOperation &operation,
+  KRYS_NODISCARD css::Sepia ToCSSSepia(const krys::FilterFunction &function,
                                        const RenderStyle &style) noexcept
   {
-    return {css::Sepia::Parameter {
-      ConvertToCSS(Number<css::ClosedUnitRangeClampUpper> {operation.Amount()}, style)}};
+    return {
+      css::Sepia::Parameter {ConvertToCSS(Number<css::ClosedUnitRangeClampUpper> {function.Amount}, style)}};
   }
 
-  KRYS_NODISCARD Ref<FilterOperation> CreateFilterOperation(const css::Sepia &filter,
-                                                            const BuilderState &state) noexcept
+  KRYS_NODISCARD FilterValue CreateFilterValue(const css::Sepia &filter, const BuilderState &state) noexcept
   {
     double value;
     if (auto parameter = filter.Value)
@@ -53,7 +53,7 @@ namespace krys::web::style
       value = css::FilterFunctionDefaultValue<css::SepiaFunction::Name>().Value;
     }
 
-    return BasicColorMatrixFilterOperation::Create(
-      value, css::FilterFunctionOperationType<css::SepiaFunction::Name>());
+    return krys::FilterFunction::ColourFunction(css::FilterFunctionOperationType<css::SepiaFunction::Name>(),
+                                                value);
   }
 }

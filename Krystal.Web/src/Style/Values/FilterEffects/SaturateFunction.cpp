@@ -24,23 +24,24 @@
 
 #include "Krystal.Web/Style/Values/FilterEffects/SaturateFunction.hpp"
 
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/SaturateFunction.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
+#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD css::Saturate ToCSSSaturate(const BasicColorMatrixFilterOperation &operation,
+  KRYS_NODISCARD css::Saturate ToCSSSaturate(const krys::FilterFunction &function,
                                              const RenderStyle &style) noexcept
   {
-    return {css::Saturate::Parameter {ConvertToCSS(Number<css::NonNegative> {operation.Amount()}, style)}};
+    return {css::Saturate::Parameter {ConvertToCSS(Number<css::NonNegative> {function.Amount}, style)}};
   }
 
-  KRYS_NODISCARD Ref<FilterOperation> CreateFilterOperation(const css::Saturate &filter,
-                                                            const BuilderState &state) noexcept
+  KRYS_NODISCARD FilterValue CreateFilterValue(const css::Saturate &filter,
+                                               const BuilderState &state) noexcept
   {
     double value;
     if (auto parameter = filter.Value)
@@ -52,7 +53,7 @@ namespace krys::web::style
       value = css::FilterFunctionDefaultValue<css::SaturateFunction::Name>().Value;
     }
 
-    return BasicColorMatrixFilterOperation::Create(
-      value, css::FilterFunctionOperationType<css::SaturateFunction::Name>());
+    return krys::FilterFunction::ColourFunction(
+      css::FilterFunctionOperationType<css::SaturateFunction::Name>(), value);
   }
 }

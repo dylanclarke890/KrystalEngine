@@ -24,9 +24,9 @@
 
 #pragma once
 
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Css/Values/Color/CurrentColor.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 
 namespace krys::web::css
 {
@@ -44,7 +44,7 @@ namespace krys::web::css
     constexpr static auto DefaultValue = LengthRaw<> {LengthUnit::Px, 0};
     constexpr static auto InitialLengthValueForInterpolation = LengthRaw<> {LengthUnit::Px, 0};
 
-    constexpr static auto OperationType = web::FilterOperation::Type::Blur;
+    constexpr static auto OperationType = krys::FilterFunction::Kind::Blur;
   };
 
   // https://drafts.fxtf.org/filter-effects/#funcdef-filter-brightness
@@ -58,7 +58,7 @@ namespace krys::web::css
     constexpr static auto DefaultValue = NumberRaw<> {1};
     constexpr static auto InitialValueForInterpolation = NumberRaw<> {1};
 
-    constexpr static auto OperationType = web::FilterOperation::Type::Brightness;
+    constexpr static auto OperationType = krys::FilterFunction::Kind::Brightness;
   };
 
   // https://drafts.fxtf.org/filter-effects/#funcdef-filter-contrast
@@ -72,7 +72,7 @@ namespace krys::web::css
     constexpr static auto DefaultValue = NumberRaw<> {1};
     constexpr static auto InitialValueForInterpolation = NumberRaw<> {1};
 
-    constexpr static auto OperationType = web::FilterOperation::Type::Contrast;
+    constexpr static auto OperationType = krys::FilterFunction::Kind::Contrast;
   };
 
   // https://drafts.fxtf.org/filter-effects/#funcdef-filter-drop-shadow
@@ -89,7 +89,7 @@ namespace krys::web::css
     // constexpr static auto InitialColorValueForInterpolation = Color::TransparentBlack;
     constexpr static auto InitialLengthValueForInterpolation = LengthRaw<> {LengthUnit::Px, 0};
 
-    constexpr static auto OperationType = web::FilterOperation::Type::DropShadowWithStyleColor;
+    constexpr static auto OperationType = krys::FilterFunction::Kind::DropShadow;
   };
 
   // https://drafts.fxtf.org/filter-effects/#funcdef-filter-grayscale
@@ -103,7 +103,7 @@ namespace krys::web::css
     constexpr static auto DefaultValue = NumberRaw<> {1};
     constexpr static auto InitialValueForInterpolation = NumberRaw<> {0};
 
-    constexpr static auto OperationType = web::FilterOperation::Type::Grayscale;
+    constexpr static auto OperationType = krys::FilterFunction::Kind::Grayscale;
   };
 
   // https://drafts.fxtf.org/filter-effects/#funcdef-filter-hue-rotate
@@ -116,7 +116,7 @@ namespace krys::web::css
     constexpr static auto DefaultValue = AngleRaw<> {AngleUnit::Deg, 0};
     constexpr static auto InitialValueForInterpolation = AngleRaw<> {AngleUnit::Deg, 0};
 
-    constexpr static auto OperationType = web::FilterOperation::Type::HueRotate;
+    constexpr static auto OperationType = krys::FilterFunction::Kind::HueRotate;
   };
 
   // https://drafts.fxtf.org/filter-effects/#funcdef-filter-invert
@@ -130,7 +130,7 @@ namespace krys::web::css
     constexpr static auto DefaultValue = NumberRaw<> {1};
     constexpr static auto InitialValueForInterpolation = NumberRaw<> {0};
 
-    constexpr static auto OperationType = web::FilterOperation::Type::Invert;
+    constexpr static auto OperationType = krys::FilterFunction::Kind::Invert;
   };
 
   // https://drafts.fxtf.org/filter-effects/#funcdef-filter-opacity
@@ -144,7 +144,7 @@ namespace krys::web::css
     constexpr static auto DefaultValue = NumberRaw<> {1};
     constexpr static auto InitialValueForInterpolation = NumberRaw<> {1};
 
-    constexpr static auto OperationType = web::FilterOperation::Type::Opacity;
+    constexpr static auto OperationType = krys::FilterFunction::Kind::Opacity;
   };
 
   // https://drafts.fxtf.org/filter-effects/#funcdef-filter-saturate
@@ -158,7 +158,7 @@ namespace krys::web::css
     constexpr static auto DefaultValue = NumberRaw<> {1};
     constexpr static auto InitialValueForInterpolation = NumberRaw<> {1};
 
-    constexpr static auto OperationType = web::FilterOperation::Type::Saturate;
+    constexpr static auto OperationType = krys::FilterFunction::Kind::Saturate;
   };
 
   // https://drafts.fxtf.org/filter-effects/#funcdef-filter-sepia
@@ -172,7 +172,7 @@ namespace krys::web::css
     constexpr static auto DefaultValue = NumberRaw<> {1};
     constexpr static auto InitialValueForInterpolation = NumberRaw<> {0};
 
-    constexpr static auto OperationType = web::FilterOperation::Type::Sepia;
+    constexpr static auto OperationType = krys::FilterFunction::Kind::Sepia;
   };
 
   template <auto FilterFunction>
