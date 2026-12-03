@@ -161,4 +161,32 @@ namespace krys::web
 
     return FEColorMatrix::Create(filterType, krys::move(filterValues));
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFEColorMatrixElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  {
+    // Without values, the type's identity (SVG 1.1 15.10).
+    List<float> values;
+    if (!HasAttribute(SVGNames::ValuesAttr().LocalName()))
+    {
+      switch (GetType())
+      {
+        case ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX:
+          values = {1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0};
+          break;
+        case ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE: values = {0}; break;
+        case ColorMatrixType::FECOLORMATRIX_TYPE_SATURATE:  values = {1}; break;
+        default:                                            break;
+      }
+    }
+    else
+    {
+      if (IsInvalidValuesLength())
+      {
+        return null;
+      }
+      values = Values();
+    }
+    return FilterPrimitive::ColourMatrix {GetType(), krys::move(values)};
+  }
 }

@@ -26,19 +26,11 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 
 namespace krys::web
 {
-  enum class ChannelSelectorType : uint8
-  {
-    CHANNEL_UNKNOWN = 0,
-    CHANNEL_R = 1,
-    CHANNEL_G = 2,
-    CHANNEL_B = 3,
-    CHANNEL_A = 4,
-  };
-
   /// @brief The displacement map filter effect: its first input's pixels moved by its second's channels.
   class FEDisplacementMap final : public FilterEffect
   {

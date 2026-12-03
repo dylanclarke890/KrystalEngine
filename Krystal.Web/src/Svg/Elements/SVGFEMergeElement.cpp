@@ -57,4 +57,10 @@ namespace krys::web
   {
     return FEMerge::Create(static_cast<uint32>(inputs.size()));
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFEMergeElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  {
+    return FilterPrimitive::Merge {};
+  }
 }

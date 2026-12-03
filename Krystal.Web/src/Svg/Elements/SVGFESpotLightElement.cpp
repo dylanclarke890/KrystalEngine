@@ -13,4 +13,10 @@ namespace krys::web
     return SpotLightSource::Create({X(), Y(), Z()}, {PointsAtX(), PointsAtY(), PointsAtZ()},
                                    SpecularExponent(), LimitingConeAngle());
   }
+
+  FilterLightSource SVGFESpotLightElement::Light() const noexcept
+  {
+    return SpotLight {
+      {X(), Y(), Z()}, {PointsAtX(), PointsAtY(), PointsAtZ()}, SpecularExponent(), LimitingConeAngle()};
+  }
 }

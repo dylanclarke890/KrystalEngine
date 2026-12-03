@@ -25,15 +25,14 @@
 
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferContextSwitcher.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/Filters/Filter.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterResults.hpp"
+#include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 
 namespace krys::web
 {
   ImageBufferContextSwitcher::ImageBufferContextSwitcher(GraphicsContext &destinationContext,
                                                          const RectF &sourceImageRect,
-                                                         RefPtr<Filter> &&filter) noexcept
+                                                         Maybe<FilterChain> filter) noexcept
       : GraphicsContextSwitcher(krys::move(filter)), _sourceImageRect(sourceImageRect)
   {
     if (sourceImageRect.IsEmpty())
@@ -43,7 +42,7 @@ namespace krys::web
 
     if (_filter)
     {
-      _sourceImage = destinationContext.CreateScaledImageBuffer(_sourceImageRect, _filter->FilterScale());
+      _sourceImage = destinationContext.CreateScaledImageBuffer(_sourceImageRect, _filter->Geometry.Scale);
     }
     else
     {
@@ -53,7 +52,7 @@ namespace krys::web
 
     if (!_sourceImage)
     {
-      _filter = nullptr;
+      _filter = null;
       return;
     }
 
@@ -103,6 +102,9 @@ namespace krys::web
       return;
     }
 
-    destinationContext.DrawFilteredImageBuffer(_sourceImage.get(), _sourceImageRect, *_filter);
+    if (auto resolved = ResolveFilter(*_filter, _sourceImageRect))
+    {
+      destinationContext.DrawFilteredImageBuffer(_sourceImage.get(), _sourceImageRect, *resolved);
+    }
   }
 }

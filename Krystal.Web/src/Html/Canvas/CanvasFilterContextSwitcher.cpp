@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Html/Canvas/CanvasFilterContextSwitcher.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasLayerContextSwitcher.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2DBase.hpp"
 

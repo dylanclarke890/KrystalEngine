@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Properties/SVGAnimatedPropertyImpl.hpp"
 
@@ -49,6 +50,9 @@ namespace krys::web
 
   public:
     KRYS_NODISCARD virtual Ref<LightSource> GetLightSource() const noexcept = 0;
+
+    /// @brief The light, as its attributes give it.
+    KRYS_NODISCARD virtual FilterLightSource Light() const noexcept = 0;
 
     KRYS_NODISCARD static SVGFELightElement *FindLightElement(const SVGElement *svgElement) noexcept;
 

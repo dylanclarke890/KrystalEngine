@@ -747,6 +747,7 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/Layers/LayerOverlapMap.cpp
   tests/Rendering/Layers/RenderLayer.cpp
   tests/Rendering/Layers/RenderLayerCompositor.cpp
+  tests/Rendering/Layers/RenderLayerFilters.cpp
   tests/Rendering/Layers/RenderLayerScrollableArea.cpp
   tests/Rendering/Line/BreakablePositions.cpp
   tests/Rendering/MathML/MathVariant.cpp

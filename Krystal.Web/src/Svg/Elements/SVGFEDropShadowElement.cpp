@@ -176,4 +176,19 @@ namespace krys::web
                                 style.ColorResolvingCurrentColor(style.FloodColor()),
                                 style.FloodOpacity().Value.Value);
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFEDropShadowElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  {
+    auto *renderer = Renderer();
+    if (!renderer || StdDeviationX() < 0 || StdDeviationY() < 0)
+    {
+      return null;
+    }
+    const auto &style = renderer->Style();
+    return FilterPrimitive::DropShadow {.StandardDeviation = {StdDeviationX(), StdDeviationY()},
+                                        .Offset = {Dx(), Dy()},
+                                        .ShadowColour = style.ColorResolvingCurrentColor(style.FloodColor()),
+                                        .ShadowOpacity = style.FloodOpacity().Value.Value};
+  }
 }

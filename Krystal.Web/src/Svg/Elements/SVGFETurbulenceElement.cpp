@@ -147,4 +147,18 @@ namespace krys::web
     return FETurbulence::Create(GetType(), BaseFrequencyX(), BaseFrequencyY(), NumOctaves(), Seed(),
                                 StitchTiles() == SVG_STITCHTYPE_STITCH);
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFETurbulenceElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  {
+    if (BaseFrequencyX() < 0 || BaseFrequencyY() < 0)
+    {
+      return null;
+    }
+    return FilterPrimitive::Turbulence {.Type = GetType(),
+                                        .BaseFrequency = {BaseFrequencyX(), BaseFrequencyY()},
+                                        .Octaves = NumOctaves(),
+                                        .Seed = Seed(),
+                                        .StitchTiles = StitchTiles() == SVG_STITCHTYPE_STITCH};
+  }
 }

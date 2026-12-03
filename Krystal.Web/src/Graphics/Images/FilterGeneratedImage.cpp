@@ -30,8 +30,8 @@
 
 namespace krys::web
 {
-  FilterGeneratedImage::FilterGeneratedImage(Image &image, Filter &filter, const SizeF &size) noexcept
-      : _image(ShareRef(image)), _filter(ShareRef(filter))
+  FilterGeneratedImage::FilterGeneratedImage(Image &image, FilterChain filter, const SizeF &size) noexcept
+      : _image(ShareRef(image)), _filter(krys::move(filter))
   {
     SetContainerSize(size);
   }
@@ -39,7 +39,7 @@ namespace krys::web
   void FilterGeneratedImage::DrawFiltered(GraphicsContext &context) noexcept
   {
     RectF sourceImageRect {PointF(), Size()};
-    auto switcher = GraphicsContextSwitcher::Create(context, sourceImageRect, RefPtr<Filter>(_filter));
+    auto switcher = GraphicsContextSwitcher::Create(context, sourceImageRect, _filter);
     if (!switcher)
     {
       return;

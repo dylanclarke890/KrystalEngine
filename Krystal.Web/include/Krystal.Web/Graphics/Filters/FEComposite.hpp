@@ -25,21 +25,10 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 
 namespace krys::web
 {
-  enum class CompositeOperationType : uint8
-  {
-    FECOMPOSITE_OPERATOR_UNKNOWN = 0,
-    FECOMPOSITE_OPERATOR_OVER = 1,
-    FECOMPOSITE_OPERATOR_IN = 2,
-    FECOMPOSITE_OPERATOR_OUT = 3,
-    FECOMPOSITE_OPERATOR_ATOP = 4,
-    FECOMPOSITE_OPERATOR_XOR = 5,
-    FECOMPOSITE_OPERATOR_ARITHMETIC = 6,
-    FECOMPOSITE_OPERATOR_LIGHTER = 7,
-  };
-
   /// @brief The composite filter effect: its inputs combined by a Porter-Duff operator, or arithmetically.
   class FEComposite final : public FilterEffect
   {

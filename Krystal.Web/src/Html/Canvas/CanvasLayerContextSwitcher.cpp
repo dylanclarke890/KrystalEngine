@@ -25,14 +25,14 @@
 
 #include "Krystal.Web/Html/Canvas/CanvasLayerContextSwitcher.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp"
-#include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2DBase.hpp"
 
 namespace krys::web::html
 {
   RefPtr<CanvasLayerContextSwitcher> CanvasLayerContextSwitcher::Create(CanvasRenderingContext2DBase &context,
                                                                         const RectF &bounds,
-                                                                        RefPtr<Filter> &&filter) noexcept
+                                                                        Maybe<FilterChain> filter) noexcept
   {
     krys_debug_assert(!bounds.IsEmpty());
     auto *effectiveDrawingContext = context.EffectiveDrawingContext();

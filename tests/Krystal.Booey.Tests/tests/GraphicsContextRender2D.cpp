@@ -5,18 +5,12 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
-#include "Krystal.Web/Graphics/Filters/DistantLightSource.hpp"
-#include "Krystal.Web/Graphics/Filters/FEColorMatrix.hpp"
-#include "Krystal.Web/Graphics/Filters/FEDiffuseLighting.hpp"
-#include "Krystal.Web/Graphics/Filters/FEGaussianBlur.hpp"
-#include "Krystal.Web/Graphics/Filters/FEOffset.hpp"
-#include "Krystal.Web/Graphics/Filters/SourceGraphic.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
-#include "Krystal.Web/Rendering/Painting/CSSFilterRenderer.hpp"
 #include <filesystem>
 
 namespace krys::boo::tests
@@ -736,16 +730,25 @@ namespace krys::boo::tests
   {
     // An 8 by 8 red square, drawn into the image buffer a filter switcher draws its source into, filtered
     // over a 32 by 32 region.
-    auto filtered = [&](List<Ref<web::FilterFunction>> &&effects)
+    // The primitives as an SVG filter, each reading the one before, which is always rendered as a graph.
+    auto filtered = [&](List<web::FilterPrimitive> primitives)
     {
-      effects.insert(effects.begin(), web::SourceGraphic::Create());
       const RectF region {0, 0, 32, 32};
-      auto filter = web::CSSFilterRenderer::Create(krys::move(effects), {region, region, {1, 1}},
-                                                   web::FilterRenderingMode::Accelerated);
+      web::FilterPrimitiveGraph graph {.FilterRegion = region};
+      for (auto &primitive : primitives)
+      {
+        const auto index = static_cast<uint32>(graph.Primitives.size());
+        primitive.Inputs = {
+          index ? web::FilterPrimitiveInput {web::FilterPrimitiveInput::Kind::Primitive, index - 1}
+                : web::FilterPrimitiveInput {}};
+        graph.Primitives.push_back(krys::move(primitive));
+      }
+      graph.Result = static_cast<uint32>(graph.Primitives.size() - 1);
+      web::FilterChain filter {.Steps = {krys::move(graph)}, .Geometry = {region, region, {1, 1}}};
       return Replayed(
         [&](web::GraphicsContext &context)
         {
-          auto switcher = web::GraphicsContextSwitcher::Create(context, region, RefPtr<web::Filter>(filter));
+          auto switcher = web::GraphicsContextSwitcher::Create(context, region, filter);
           REQUIRE(switcher);
           switcher->BeginClipAndDrawSourceImage(context, region, region);
           switcher->DrawingContext(context)->FillRect({0, 0, 8, 8}, Colour(SRGBA<uint8> {255, 0, 0}));
@@ -757,7 +760,7 @@ namespace krys::boo::tests
 
     SECTION("Offset moves the source")
     {
-      auto replayed = filtered({web::FEOffset::Create(4, 2)});
+      auto replayed = filtered({{.Value = web::FilterPrimitive::Offset {{4, 2}}}});
       CHECK(replayed[3 * Width + 5] == red);
       CHECK(replayed[9 * Width + 11] == red);
       CHECK(replayed[0] == clear);
@@ -765,15 +768,16 @@ namespace krys::boo::tests
 
     SECTION("Luminance to alpha, which the graphics context can't apply")
     {
-      auto replayed =
-        filtered({web::FEColorMatrix::Create(web::ColorMatrixType::FECOLORMATRIX_TYPE_LUMINANCETOALPHA, {})});
+      auto replayed = filtered({{.Value = web::FilterPrimitive::ColourMatrix {
+                                   web::ColorMatrixType::FECOLORMATRIX_TYPE_LUMINANCETOALPHA}}});
       CHECK(replayed[Width + 1] == Pixel {0, 0, 0, 54});
       CHECK(replayed[9 * Width + 9] == clear);
     }
 
     SECTION("An uneven blur spreads across only")
     {
-      auto replayed = filtered({web::FEGaussianBlur::Create(2, 0, web::EdgeModeType::None)});
+      auto replayed =
+        filtered({{.Value = web::FilterPrimitive::GaussianBlur {{2, 0}, web::EdgeModeType::None}}});
       CHECK(replayed[4 * Width + 9][3] > 0u);
       CHECK(replayed[4 * Width + 9][3] < 255u);
       CHECK(replayed[9 * Width + 4] == clear);
@@ -781,17 +785,18 @@ namespace krys::boo::tests
 
     SECTION("Diffuse lighting from overhead lights the whole region")
     {
-      auto replayed = filtered({web::FEDiffuseLighting::Create(Colour(SRGBA<uint8> {0, 255, 0}), 1, 1, 0, 0,
-                                                               web::DistantLightSource::Create(0, 90))});
+      auto replayed = filtered({{.Value = web::FilterPrimitive::Lighting {
+                                   .LightingColour = Colour(SRGBA<uint8> {0, 255, 0}),
+                                   .Light = web::DistantLight {0, 90},
+                                 }}});
       CHECK(replayed[20 * Width + 20] == Pixel {0, 255, 0, 255});
       CHECK(replayed[40 * Width + 40] == clear);
     }
 
     SECTION("Effects in linear RGB convert back to sRGB")
     {
-      auto offset = web::FEOffset::Create(0, 0);
-      offset->SetOperatingColorSpace(DestinationColourSpace::LinearSRGB);
-      auto replayed = filtered({krys::move(offset)});
+      auto replayed = filtered(
+        {{.Value = web::FilterPrimitive::Offset {}, .ColourSpace = DestinationColourSpace::LinearSRGB}});
       CHECK(replayed[Width + 1][0] >= 252u);
       CHECK(replayed[Width + 1][3] == 255u);
     }

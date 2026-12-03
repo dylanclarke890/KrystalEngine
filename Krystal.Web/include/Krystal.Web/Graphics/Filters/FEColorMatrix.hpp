@@ -27,18 +27,10 @@
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 
 namespace krys::web
 {
-  enum class ColorMatrixType : uint8
-  {
-    FECOLORMATRIX_TYPE_UNKNOWN = 0,
-    FECOLORMATRIX_TYPE_MATRIX = 1,
-    FECOLORMATRIX_TYPE_SATURATE = 2,
-    FECOLORMATRIX_TYPE_HUEROTATE = 3,
-    FECOLORMATRIX_TYPE_LUMINANCETOALPHA = 4,
-  };
-
   /// @brief The colour matrix filter effect: a matrix applied to each pixel's straight-alpha colour.
   class FEColorMatrix final : public FilterEffect
   {

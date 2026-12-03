@@ -44,7 +44,7 @@
 #include "Krystal.Web/Html/Canvas/Path2D.hpp"
 #include "Krystal.Web/Html/Canvas/TextMetrics.hpp"
 #include "Krystal.Web/Html/Elements/HTMLCanvasElement.hpp"
-#include "Krystal.Web/Page/Frame.hpp"
+#include "Krystal.Web/Rendering/Painting/CSSFilterChain.hpp"
 #include "Krystal.Web/Rendering/Painting/CSSFilterRenderer.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
@@ -285,48 +285,34 @@ namespace krys::web::html
                                                               document, const_cast<RenderStyle &>(*style));
   }
 
-  RefPtr<Filter> CanvasRenderingContext2D::CreateFilter(const RectF &bounds) const noexcept
+  Maybe<FilterChain> CanvasRenderingContext2D::CreateFilter(const RectF &bounds) const noexcept
   {
     if (bounds.IsEmpty())
     {
-      return nullptr;
+      return null;
     }
 
     auto *context = EffectiveDrawingContext();
     if (!context)
     {
-      return nullptr;
+      return null;
     }
 
     auto *renderer = Canvas().Renderer();
     if (!renderer)
     {
-      return nullptr;
-    }
-
-    auto *frame = Canvas().NodeDocument().Frame();
-    if (!frame)
-    {
-      return nullptr;
+      return null;
     }
 
     auto outsets = CalculateFilterOutsets(bounds);
     auto filterRegion = bounds + ToFloatBoxExtent(outsets);
-
-    auto preferredFilterRenderingModes = frame->PreferredFilterRenderingModes(*context);
-    auto filter = CSSFilterRenderer::Create(*renderer, GetState().Filter,
-                                            {
-                                              .ReferenceBox = bounds,
-                                              .FilterRegion = filterRegion,
-                                              .Scale = {1, 1},
-                                            },
-                                            preferredFilterRenderingModes, *context);
-    if (!filter)
-    {
-      return nullptr;
-    }
-
-    return filter;
+    return BuildFilterChain(*renderer, GetState().Filter,
+                            {
+                              .ReferenceBox = bounds,
+                              .FilterRegion = filterRegion,
+                              .Scale = {1, 1},
+                            },
+                            *context);
   }
 
   IntOutsets CanvasRenderingContext2D::CalculateFilterOutsets(const RectF &bounds) const noexcept

@@ -31,6 +31,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Time/Timer.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Image/ImageOrientation.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
@@ -66,7 +67,7 @@ namespace krys::web
   class CachedImage;
   class DOMMatrix;
   class Document;
-  class Filter;
+  struct FilterChain;
   class GraphicsContext;
   class HTMLCanvasElement;
   class HTMLImageElement;
@@ -789,8 +790,8 @@ namespace krys::web::html
       return null;
     }
 
-    /// @brief The filter that applies the state's filter to what's drawn within @p bounds; null if none can.
-    KRYS_NODISCARD virtual RefPtr<web::Filter> CreateFilter(const RectF &) const noexcept;
+    /// @brief The filter that applies the state's filter to what's drawn within @p bounds; none if none can.
+    KRYS_NODISCARD virtual Maybe<FilterChain> CreateFilter(const RectF &) const noexcept;
 
     /// @brief How far the state's filter reaches outside @p bounds.
     KRYS_NODISCARD virtual IntOutsets CalculateFilterOutsets(const RectF &) const noexcept

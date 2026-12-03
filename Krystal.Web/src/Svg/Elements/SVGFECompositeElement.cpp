@@ -145,4 +145,10 @@ namespace krys::web
   {
     return FEComposite::Create(SVGOperator(), K1(), K2(), K3(), K4());
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFECompositeElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  {
+    return FilterPrimitive::Composite {SVGOperator(), K1(), K2(), K3(), K4()};
+  }
 }

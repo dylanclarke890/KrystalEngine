@@ -71,4 +71,17 @@ namespace krys::web
 
     return FEFlood::Create(color, opacity);
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFEFloodElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  {
+    auto *renderer = Renderer();
+    if (!renderer)
+    {
+      return null;
+    }
+    const auto &style = renderer->Style();
+    return FilterPrimitive::Flood {style.ColorResolvingCurrentColor(style.FloodColor()),
+                                   style.FloodOpacity().Value.Value};
+  }
 }

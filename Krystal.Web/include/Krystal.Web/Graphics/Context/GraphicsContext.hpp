@@ -48,11 +48,11 @@ namespace krys
 
 namespace krys::web
 {
-  class Filter;
   class Font;
   class FontCascade;
   class Gradient;
   class Path;
+  struct ResolvedFilter;
   class TextRun;
 
   enum class RequiresClipToRect : bool
@@ -617,10 +617,10 @@ namespace krys::web
     virtual void DrawImageBuffer(ImageBuffer &, const RectF &destination, const RectF &source,
                                  ImagePaintingOptions = {}) noexcept;
 
-    /// @brief Draws @p filter applied to @p sourceImage, which holds @p sourceImageRect (in filter
-    /// coordinates).
+    /// @brief Draws @p filter (resolved for @p sourceImageRect, in filter coordinates) applied to
+    /// @p sourceImage, which holds that rect.
     virtual void DrawFilteredImageBuffer(ImageBuffer *sourceImage, const RectF &sourceImageRect,
-                                         Filter &filter) noexcept = 0;
+                                         const ResolvedFilter &filter) noexcept = 0;
 
     /// @brief Fills @p destRect with @p tileRect of the buffer, repeated: tiles are mapped by @p
     /// patternTransform, start at @p phase (where the buffer's origin goes) and are @p spacing apart.

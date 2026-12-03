@@ -106,4 +106,10 @@ namespace krys::web
   {
     return FEBlend::Create(Mode());
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFEBlendElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  {
+    return FilterPrimitive::Blend {Mode()};
+  }
 }

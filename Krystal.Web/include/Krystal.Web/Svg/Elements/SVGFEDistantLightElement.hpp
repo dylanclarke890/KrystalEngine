@@ -15,6 +15,8 @@ namespace krys::web
 
   private:
     KRYS_NODISCARD Ref<LightSource> GetLightSource() const noexcept final;
+
+    KRYS_NODISCARD FilterLightSource Light() const noexcept final;
   };
 }
 

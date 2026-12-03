@@ -32,6 +32,7 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlStyle.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItem.hpp"
+#include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/GlyphBufferMembers.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
@@ -598,13 +599,13 @@ namespace krys::web::display_list
   private:
     RefPtr<ImageBuffer> _sourceImage;
     RectF _sourceImageRect;
-    Ref<Filter> _filter;
+    ResolvedFilter _filter;
 
   public:
     constexpr static std::string_view Name = "draw-filtered-image-buffer";
 
     DrawFilteredImageBuffer(RefPtr<ImageBuffer> &&sourceImage, const RectF &sourceImageRect,
-                            Filter &filter) noexcept;
+                            ResolvedFilter filter) noexcept;
 
     DrawFilteredImageBuffer(const DrawFilteredImageBuffer &) noexcept;
 
@@ -623,7 +624,10 @@ namespace krys::web::display_list
       return _sourceImageRect;
     }
 
-    KRYS_NODISCARD Filter &GetFilter() const noexcept;
+    KRYS_NODISCARD const ResolvedFilter &GetFilter() const noexcept
+    {
+      return _filter;
+    }
 
     void Apply(GraphicsContext &) const noexcept;
 

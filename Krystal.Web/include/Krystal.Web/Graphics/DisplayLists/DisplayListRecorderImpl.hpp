@@ -149,7 +149,7 @@ namespace krys::web::display_list
                      const PointF &phase, const SizeF &spacing, ImagePaintingOptions) noexcept final;
 
     void DrawFilteredImageBuffer(ImageBuffer *sourceImage, const RectF &sourceImageRect,
-                                 Filter &) noexcept override;
+                                 const ResolvedFilter &) noexcept override;
 
     /// @note Not final: an accelerated buffer's recorder draws a copy of an accelerated source.
     void DrawImageBuffer(ImageBuffer &, const RectF &destRect, const RectF &srcRect,

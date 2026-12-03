@@ -41,7 +41,7 @@ namespace krys::web
 
   public:
     ImageBufferContextSwitcher(GraphicsContext &destinationContext, const RectF &sourceImageRect,
-                               RefPtr<Filter> &&filter = nullptr) noexcept;
+                               Maybe<FilterChain> filter = null) noexcept;
 
     ~ImageBufferContextSwitcher() noexcept override;
 

@@ -30,8 +30,6 @@
 #include "Krystal.Paint/PaintTextStream.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlPart.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
-#include "Krystal.Web/Graphics/Filters/Filter.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterResults.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 
 namespace krys::web::display_list
@@ -568,8 +566,9 @@ namespace krys::web::display_list
   }
 
   DrawFilteredImageBuffer::DrawFilteredImageBuffer(RefPtr<ImageBuffer> &&sourceImage,
-                                                   const RectF &sourceImageRect, Filter &filter) noexcept
-      : _sourceImage(krys::move(sourceImage)), _sourceImageRect(sourceImageRect), _filter(ShareRef(filter))
+                                                   const RectF &sourceImageRect,
+                                                   ResolvedFilter filter) noexcept
+      : _sourceImage(krys::move(sourceImage)), _sourceImageRect(sourceImageRect), _filter(krys::move(filter))
   {
   }
 
@@ -589,14 +588,9 @@ namespace krys::web::display_list
     return _sourceImage.get();
   }
 
-  Filter &DrawFilteredImageBuffer::GetFilter() const noexcept
-  {
-    return *_filter;
-  }
-
   void DrawFilteredImageBuffer::Apply(GraphicsContext &context) const noexcept
   {
-    context.DrawFilteredImageBuffer(_sourceImage.get(), _sourceImageRect, *_filter);
+    context.DrawFilteredImageBuffer(_sourceImage.get(), _sourceImageRect, _filter);
   }
 
   void DrawFilteredImageBuffer::Dump(TextStream &ts, EnumSet<AsTextFlag> flags) const noexcept

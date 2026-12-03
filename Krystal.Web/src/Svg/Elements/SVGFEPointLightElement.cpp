@@ -12,4 +12,9 @@ namespace krys::web
   {
     return PointLightSource::Create({X(), Y(), Z()});
   }
+
+  FilterLightSource SVGFEPointLightElement::Light() const noexcept
+  {
+    return PointLight {{X(), Y(), Z()}};
+  }
 }

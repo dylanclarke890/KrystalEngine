@@ -29,11 +29,12 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 
 namespace krys::web
 {
-  class Filter;
   class GraphicsContext;
 
   /// @brief Where a filtered source is drawn, and how its result reaches the destination context.
@@ -42,14 +43,14 @@ namespace krys::web
     KRYS_NON_COPY_MOVABLE(GraphicsContextSwitcher);
 
   protected:
-    RefPtr<Filter> _filter;
+    Maybe<FilterChain> _filter;
 
   public:
     /// @brief A switcher that applies @p filter as it's drawn: through the graphics context when the filter
     /// supports it; otherwise to an image buffer the source is drawn into.
     KRYS_NODISCARD static UniquePtr<GraphicsContextSwitcher>
       Create(GraphicsContext &destinationContext, const RectF &sourceImageRect,
-             RefPtr<Filter> &&filter = nullptr) noexcept;
+             Maybe<FilterChain> filter = null) noexcept;
 
     virtual ~GraphicsContextSwitcher() noexcept = default;
 
@@ -73,6 +74,6 @@ namespace krys::web
     virtual void EndDrawSourceImage(GraphicsContext &destinationContext) noexcept = 0;
 
   protected:
-    explicit GraphicsContextSwitcher(RefPtr<Filter> &&filter) noexcept;
+    explicit GraphicsContextSwitcher(Maybe<FilterChain> filter) noexcept;
   };
 }

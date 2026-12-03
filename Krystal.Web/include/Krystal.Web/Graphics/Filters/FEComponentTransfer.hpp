@@ -27,49 +27,10 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 
 namespace krys::web
 {
-  enum class ComponentTransferType : uint8
-  {
-    FECOMPONENTTRANSFER_TYPE_UNKNOWN = 0,
-    FECOMPONENTTRANSFER_TYPE_IDENTITY = 1,
-    FECOMPONENTTRANSFER_TYPE_TABLE = 2,
-    FECOMPONENTTRANSFER_TYPE_DISCRETE = 3,
-    FECOMPONENTTRANSFER_TYPE_LINEAR = 4,
-    FECOMPONENTTRANSFER_TYPE_GAMMA = 5,
-  };
-
-  /// @brief How one channel is transferred.
-  struct ComponentTransferFunction
-  {
-    ComponentTransferType Type {ComponentTransferType::FECOMPONENTTRANSFER_TYPE_UNKNOWN};
-
-    // For linear
-    float Slope {1};
-    float Intercept {0};
-
-    // For gamma
-    float Amplitude {1};
-    float Exponent {1};
-    float Offset {0};
-
-    List<float> TableValues;
-
-    KRYS_NODISCARD bool operator==(const ComponentTransferFunction &) const noexcept = default;
-  };
-
-  enum class ComponentTransferChannel : uint8
-  {
-    Red,
-    Green,
-    Blue,
-    Alpha,
-  };
-
-  /// @brief The functions of the red, green, blue and alpha channels.
-  using ComponentTransferFunctions = Array<ComponentTransferFunction, 4>;
-
   /// @brief The component transfer filter effect: a function applied to each straight-alpha channel.
   class FEComponentTransfer final : public FilterEffect
   {

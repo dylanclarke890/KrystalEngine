@@ -205,4 +205,22 @@ namespace krys::web
     return FEDiffuseLighting::Create(color, SurfaceScale(), DiffuseConstant(), KernelUnitLengthX(),
                                      KernelUnitLengthY(), krys::move(lightSource));
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFEDiffuseLightingElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  {
+    auto *lightElement = SVGFELightElement::FindLightElement(this);
+    auto *renderer = Renderer();
+    if (!lightElement || !renderer)
+    {
+      return null;
+    }
+    const auto &style = renderer->Style();
+    return FilterPrimitive::Lighting {.Specular = false,
+                                      .LightingColour =
+                                        style.ColorResolvingCurrentColor(style.LightingColor()),
+                                      .SurfaceScale = SurfaceScale(),
+                                      .DiffuseConstant = DiffuseConstant(),
+                                      .Light = lightElement->Light()};
+  }
 }

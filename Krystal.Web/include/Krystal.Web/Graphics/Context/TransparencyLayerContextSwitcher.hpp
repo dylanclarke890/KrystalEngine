@@ -39,7 +39,7 @@ namespace krys::web
 
   public:
     TransparencyLayerContextSwitcher(GraphicsContext &destinationContext, const RectF &sourceImageRect,
-                                     RefPtr<Filter> &&filter) noexcept;
+                                     Maybe<FilterChain> filter) noexcept;
 
     void BeginClipAndDrawSourceImage(GraphicsContext &destinationContext, const RectF &repaintRect,
                                      const RectF &clipRect) noexcept override;

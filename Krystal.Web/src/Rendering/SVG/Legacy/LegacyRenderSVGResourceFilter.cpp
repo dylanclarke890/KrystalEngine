@@ -26,11 +26,11 @@
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterResults.hpp"
+#include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
-#include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFilterElement.hpp"
+#include "Krystal.Web/Svg/Graphics/Filters/SVGFilterPrimitives.hpp"
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
 
 namespace krys::web
@@ -150,32 +150,21 @@ namespace krys::web
     // kMaxFilterSize.
     (void)ImageBuffer::SizeNeedsClamping(filterData->SourceImageRect.Size(), filterScale);
 
-    auto *frame = renderer.GetDocument().Frame();
-    if (!frame)
+    auto graph = BuildFilterPrimitiveGraph(contextElement, filterElement, targetBoundingBox, *context);
+    if (!graph)
     {
       _rendererFilterDataMap.erase(&renderer);
       return {};
     }
-    auto preferredFilterModes = frame->PreferredFilterRenderingModes(*context);
-
-    // Create the SVGFilterRenderer object.
-    filterData->Filter = SVGFilterRenderer::Create(contextElement, filterElement,
-                                                   {
-                                                     .ReferenceBox = targetBoundingBox,
-                                                     .FilterRegion = filterRegion,
-                                                     .Scale = filterScale,
-                                                   },
-                                                   preferredFilterModes, *context);
-    if (!filterData->Filter)
-    {
-      _rendererFilterDataMap.erase(&renderer);
-      return {};
-    }
-
-    filterData->Filter->ClampFilterRegionIfNeeded();
+    FilterChain filter {.Steps = {krys::move(*graph)},
+                        .Geometry = ClampedFilterGeometry({
+                          .ReferenceBox = targetBoundingBox,
+                          .FilterRegion = filterRegion,
+                          .Scale = filterScale,
+                        })};
 
     filterData->TargetSwitcher =
-      GraphicsContextSwitcher::Create(*context, filterData->SourceImageRect, filterData->Filter);
+      GraphicsContextSwitcher::Create(*context, filterData->SourceImageRect, krys::move(filter));
     if (!filterData->TargetSwitcher)
     {
       _rendererFilterDataMap.erase(&renderer);

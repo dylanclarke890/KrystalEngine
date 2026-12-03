@@ -118,4 +118,10 @@ namespace krys::web
   {
     return FEOffset::Create(Dx(), Dy());
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFEOffsetElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  {
+    return FilterPrimitive::Offset {{Dx(), Dy()}};
+  }
 }

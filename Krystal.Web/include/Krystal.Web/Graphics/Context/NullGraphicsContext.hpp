@@ -275,7 +275,7 @@ namespace krys::web
     {
     }
 
-    void DrawFilteredImageBuffer(ImageBuffer *, const RectF &, Filter &) noexcept final
+    void DrawFilteredImageBuffer(ImageBuffer *, const RectF &, const ResolvedFilter &) noexcept final
     {
     }
 

@@ -26,6 +26,7 @@
 #include "Krystal.Maths/Geometry/Point3.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunction.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterGeometry.hpp"
 
 namespace krys::web
 {
@@ -35,14 +36,6 @@ namespace krys::web
   class ImageBuffer;
 
   using FilterEffectVector = List<Ref<FilterEffect>>;
-
-  /// @brief Where a filter applies: the box it's relative to, the region it draws into, and its scale.
-  struct FilterGeometry
-  {
-    RectF ReferenceBox;
-    RectF FilterRegion;
-    SizeF Scale;
-  };
 
   /// @brief A whole filter: functions applied one after another, over a region.
   class Filter : public FilterFunction

@@ -335,4 +335,50 @@ namespace krys::web
     return FEConvolveMatrix::Create(order, divisor, Bias(), target, EdgeMode(), PointF(kernelUnitLength),
                                     PreserveAlpha(), kernelMatrix);
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFEConvolveMatrixElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  {
+    // The spec's requirements: an order above 0 with a kernel value for each cell, a divisor other than 0,
+    // the target in the kernel, and a kernel unit length above 0.
+    const SizeI order(OrderX(), OrderY());
+    const auto &kernelMatrix = KernelMatrix();
+    if (order.IsEmpty() || order.UnclampedArea() != kernelMatrix.Length())
+    {
+      return null;
+    }
+    float divisor = Divisor();
+    if (!HasAttribute(SVGNames::DivisorAttr().LocalName()))
+    {
+      // The sum of the kernel's values, or 1 if that's 0.
+      divisor = 0;
+      for (const auto &item : kernelMatrix.Items())
+      {
+        divisor += item->Value();
+      }
+      divisor = divisor ? divisor : InitialDivisorValue;
+    }
+    if (!divisor)
+    {
+      return null;
+    }
+    const PointI target(HasAttribute(SVGNames::TargetXAttr().LocalName()) ? TargetX() : order.Width() / 2,
+                        HasAttribute(SVGNames::TargetYAttr().LocalName()) ? TargetY() : order.Height() / 2);
+    if (!RectI({}, order).Contains(target))
+    {
+      return null;
+    }
+    if (HasAttribute(SVGNames::KernelUnitLengthAttr().LocalName())
+        && SizeF(KernelUnitLengthX(), KernelUnitLengthY()).IsEmpty())
+    {
+      return null;
+    }
+    return FilterPrimitive::ConvolveMatrix {.Order = order,
+                                            .Kernel = kernelMatrix,
+                                            .Divisor = divisor,
+                                            .Bias = Bias(),
+                                            .Target = target,
+                                            .EdgeMode = EdgeMode(),
+                                            .PreserveAlpha = PreserveAlpha()};
+  }
 }

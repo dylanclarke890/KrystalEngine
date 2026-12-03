@@ -12,4 +12,9 @@ namespace krys::web
   {
     return DistantLightSource::Create(Azimuth(), Elevation());
   }
+
+  FilterLightSource SVGFEDistantLightElement::Light() const noexcept
+  {
+    return DistantLight {Azimuth(), Elevation()};
+  }
 }

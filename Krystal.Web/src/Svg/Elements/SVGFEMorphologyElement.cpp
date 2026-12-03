@@ -138,4 +138,10 @@ namespace krys::web
     // This is handled by FEMorphology.
     return FEMorphology::Create(SVGOperator(), RadiusX(), RadiusY());
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFEMorphologyElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  {
+    return FilterPrimitive::Morphology {SVGOperator(), {RadiusX(), RadiusY()}};
+  }
 }

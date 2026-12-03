@@ -25,6 +25,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffectGeometry.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Properties/SVGAnimatedPropertyImpl.hpp"
@@ -132,6 +133,10 @@ namespace krys::web
     void MarkFilterEffectForRebuild() noexcept;
 
     static void InvalidateFilterPrimitiveParent(SVGElement *element) noexcept;
+
+    /// @brief What the primitive does, as its attributes and style give it; none when they make it invalid.
+    KRYS_NODISCARD virtual Maybe<FilterPrimitive::Effect>
+      CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept = 0;
 
   protected:
     SVGFilterPrimitiveStandardAttributes(Document &document,

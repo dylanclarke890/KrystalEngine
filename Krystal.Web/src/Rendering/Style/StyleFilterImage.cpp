@@ -31,10 +31,10 @@
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Graphics/Images/FilterGeneratedImage.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
-#include "Krystal.Web/Page/Frame.hpp"
-#include "Krystal.Web/Rendering/Painting/CSSFilterRenderer.hpp"
+#include "Krystal.Web/Rendering/Painting/CSSFilterChain.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 
 namespace krys::web
@@ -136,31 +136,21 @@ namespace krys::web
       return ShareRefPtr(&Image::NullImage());
     }
 
-    auto *frame = renderer->GetDocument().Frame();
-    if (!frame)
-    {
-      return ShareRefPtr(&Image::NullImage());
-    }
-
-    auto preferredFilterRenderingModes = frame->PreferredFilterRenderingModes(destinationContext);
     auto sourceImageRect = RectF {PointF(), size};
-
-    auto cssFilter = CSSFilterRenderer::Create(const_cast<RenderElement &>(*renderer), _filter,
-                                               {
-                                                 .ReferenceBox = sourceImageRect,
-                                                 .FilterRegion = sourceImageRect,
-                                                 .Scale = {1, 1},
-                                               },
-                                               preferredFilterRenderingModes, NullGraphicsContext());
-    if (!cssFilter)
+    auto filter = BuildFilterChain(const_cast<RenderElement &>(*renderer), _filter,
+                                   ClampedFilterGeometry({
+                                     .ReferenceBox = sourceImageRect,
+                                     .FilterRegion = sourceImageRect,
+                                     .Scale = {1, 1},
+                                   }),
+                                   NullGraphicsContext());
+    if (!filter)
     {
       return ShareRefPtr(&Image::NullImage());
     }
-
-    cssFilter->SetFilterRegion(sourceImageRect);
 
     // Drawn through the filter as it's painted, rather than into a filtered bitmap here.
-    return FilterGeneratedImage::Create(*image, *cssFilter, size);
+    return FilterGeneratedImage::Create(*image, krys::move(*filter), size);
   }
 
   void StyleFilterImage::ImageChanged(CachedImage *, const RectI *) noexcept

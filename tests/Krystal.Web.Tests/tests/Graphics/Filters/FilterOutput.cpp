@@ -4,11 +4,7 @@
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
-#include "Krystal.Web/Graphics/Filters/Filter.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterResults.hpp"
+#include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include <format>
 #include <string>
 
@@ -267,33 +263,23 @@ namespace krys::web::tests
 
       void Write(const display_list::DrawFilteredImageBuffer &draw)
       {
+        const auto &filter = draw.GetFilter();
         Out += "filtered-image source=";
         Write(draw.SourceImageRect());
         Field("scale");
-        Write(draw.GetFilter().FilterScale());
+        Write(filter.Scale);
         Out += '\n';
-
-        // As the renderer evaluates it.
-        FilterGraphBuilder builder;
-        FilterResults results([&](const FilterEffect &effect) { return builder.CreateApplier(effect); });
-        auto result = draw.GetFilter().Apply(draw.SourceImage(), draw.SourceImageRect(), results);
-        if (!result || !builder.Finish(*result))
-        {
-          Out += "  nothing\n";
-          return;
-        }
         Out += "  result=";
-        Write(result->AbsoluteImageRect());
+        Write(filter.ResultRect);
         Out += '\n';
-        const auto &graph = builder.Graph();
+        const auto &graph = filter.Graph;
         for (size_t i = 0; i < graph.Sources.size(); ++i)
         {
           const auto &source = graph.Sources[i];
           Out += std::format("  s{} ", i);
           Write(source.Region);
           Out += std::format(" space={} premultiplied={} {}\n", static_cast<int>(source.ColourSpace),
-                             source.Premultiplied,
-                             builder.SourceImages()[i].get() == draw.SourceImage() ? "source" : "image");
+                             source.Premultiplied, filter.SourceImages[i] ? "image" : "source");
         }
         for (size_t i = 0; i < graph.Nodes.size(); ++i)
         {

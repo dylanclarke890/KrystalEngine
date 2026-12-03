@@ -174,16 +174,6 @@ namespace krys::web
     return ts;
   }
 
-  FilterEdgeMode ToFilterEdgeMode(EdgeModeType edgeMode) noexcept
-  {
-    switch (edgeMode)
-    {
-      case EdgeModeType::Duplicate: return FilterEdgeMode::Duplicate;
-      case EdgeModeType::Wrap:      return FilterEdgeMode::Wrap;
-      default:                      return FilterEdgeMode::None;
-    }
-  }
-
   bool FEConvolveMatrix::BuildFilterNode(FilterGraphBuilder &, const Filter &, Span<const Ref<FilterImage>>,
                                          Span<const FilterInput>, const FilterImage &,
                                          FilterNode &node) const noexcept

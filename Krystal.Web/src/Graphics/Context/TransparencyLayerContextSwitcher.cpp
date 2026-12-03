@@ -25,18 +25,18 @@
 
 #include "Krystal.Web/Graphics/Context/TransparencyLayerContextSwitcher.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 
 namespace krys::web
 {
-  TransparencyLayerContextSwitcher::TransparencyLayerContextSwitcher(GraphicsContext &destinationContext,
+  TransparencyLayerContextSwitcher::TransparencyLayerContextSwitcher(GraphicsContext &,
                                                                      const RectF &sourceImageRect,
-                                                                     RefPtr<Filter> &&filter) noexcept
+                                                                     Maybe<FilterChain> filter) noexcept
       : GraphicsContextSwitcher(krys::move(filter))
   {
     if (_filter)
     {
-      _filterStyles = _filter->CreateFilterStyles(destinationContext, sourceImageRect);
+      _filterStyles = ToLayerFilters(*_filter, sourceImageRect);
     }
   }
 

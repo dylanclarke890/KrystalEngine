@@ -30,9 +30,10 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
-#include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
+#include "Krystal.Web/Rendering/Painting/CSSFilterChain.hpp"
+#include "Krystal.Web/Rendering/Painting/CSSFilterRenderer.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
@@ -66,9 +67,8 @@ namespace krys::web
 
   SVGRenderingContext::SVGRenderingContext(SVGRenderingContext &&other) noexcept
       : _renderer {other._renderer}, _paintInfo {other._paintInfo}, _savedContext {other._savedContext},
-        _filter {other._filter}, _cssFilter {krys::move(other._cssFilter)},
-        _cssFilterSwitcher {krys::move(other._cssFilterSwitcher)}, _savedPaintRect {other._savedPaintRect},
-        _renderingFlags {std::exchange(other._renderingFlags, {})},
+        _filter {other._filter}, _cssFilterSwitcher {krys::move(other._cssFilterSwitcher)},
+        _savedPaintRect {other._savedPaintRect}, _renderingFlags {std::exchange(other._renderingFlags, {})},
         _pathClippingIsEntirelyWithinRendererContents {other._pathClippingIsEntirelyWithinRendererContents}
   {
   }
@@ -285,12 +285,6 @@ namespace krys::web
     {
       return;
     }
-    auto *frame = renderer.GetDocument().Frame();
-    if (!frame)
-    {
-      return;
-    }
-
     auto absoluteTransform = CalculateTransformationToOutermostCoordinateSystem(renderer);
     if (!absoluteTransform.IsInvertible())
     {
@@ -312,15 +306,14 @@ namespace krys::web
     (void)ImageBuffer::SizeNeedsClamping(sourceRect.Size(), scale);
 
     auto &context = _paintInfo->Context();
-    _cssFilter = CSSFilterRenderer::Create(
+    auto filter = BuildFilterChain(
       renderer, style.Filter(),
-      {.ReferenceBox = renderer.ObjectBoundingBox(), .FilterRegion = filterRegion, .Scale = scale},
-      frame->PreferredFilterRenderingModes(context), context);
-    if (!_cssFilter)
+      {.ReferenceBox = renderer.ObjectBoundingBox(), .FilterRegion = filterRegion, .Scale = scale}, context);
+    if (!filter)
     {
       return;
     }
-    _cssFilterSwitcher = GraphicsContextSwitcher::Create(context, sourceRect, RefPtr<Filter>(_cssFilter));
+    _cssFilterSwitcher = GraphicsContextSwitcher::Create(context, sourceRect, krys::move(filter));
     if (!_cssFilterSwitcher)
     {
       return;

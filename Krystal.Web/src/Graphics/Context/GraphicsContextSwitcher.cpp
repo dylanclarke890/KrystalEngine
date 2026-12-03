@@ -25,16 +25,16 @@
 
 #include "Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp"
 #include "Krystal.Web/Graphics/Context/TransparencyLayerContextSwitcher.hpp"
-#include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferContextSwitcher.hpp"
 
 namespace krys::web
 {
   UniquePtr<GraphicsContextSwitcher> GraphicsContextSwitcher::Create(GraphicsContext &destinationContext,
                                                                      const RectF &sourceImageRect,
-                                                                     RefPtr<Filter> &&filter) noexcept
+                                                                     Maybe<FilterChain> filter) noexcept
   {
-    if (filter && filter->FilterRenderingModes().contains(FilterRenderingMode::GraphicsContext))
+    if (filter && CanApplyAsLayerFilters(*filter))
     {
       return CreateUnique<TransparencyLayerContextSwitcher>(destinationContext, sourceImageRect,
                                                             krys::move(filter));
@@ -43,7 +43,7 @@ namespace krys::web
     return CreateUnique<ImageBufferContextSwitcher>(destinationContext, sourceImageRect, krys::move(filter));
   }
 
-  GraphicsContextSwitcher::GraphicsContextSwitcher(RefPtr<Filter> &&filter) noexcept
+  GraphicsContextSwitcher::GraphicsContextSwitcher(Maybe<FilterChain> filter) noexcept
       : _filter(krys::move(filter))
   {
   }

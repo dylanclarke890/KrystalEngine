@@ -68,4 +68,10 @@ namespace krys::web
   {
     return FETile::Create();
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFETileElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  {
+    return FilterPrimitive::Tile {};
+  }
 }

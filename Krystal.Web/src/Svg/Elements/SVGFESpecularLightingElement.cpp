@@ -219,4 +219,23 @@ namespace krys::web
     return FESpecularLighting::Create(color, SurfaceScale(), SpecularConstant(), SpecularExponent(),
                                       KernelUnitLengthX(), KernelUnitLengthY(), krys::move(lightSource));
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFESpecularLightingElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  {
+    auto *lightElement = SVGFELightElement::FindLightElement(this);
+    auto *renderer = Renderer();
+    if (!lightElement || !renderer)
+    {
+      return null;
+    }
+    const auto &style = renderer->Style();
+    return FilterPrimitive::Lighting {.Specular = true,
+                                      .LightingColour =
+                                        style.ColorResolvingCurrentColor(style.LightingColor()),
+                                      .SurfaceScale = SurfaceScale(),
+                                      .SpecularConstant = SpecularConstant(),
+                                      .SpecularExponent = SpecularExponent(),
+                                      .Light = lightElement->Light()};
+  }
 }

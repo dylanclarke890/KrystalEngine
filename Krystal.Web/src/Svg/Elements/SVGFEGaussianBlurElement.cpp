@@ -154,4 +154,14 @@ namespace krys::web
 
     return FEGaussianBlur::Create(StdDeviationX(), StdDeviationY(), EdgeMode());
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFEGaussianBlurElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  {
+    if (StdDeviationX() < 0 || StdDeviationY() < 0)
+    {
+      return null;
+    }
+    return FilterPrimitive::GaussianBlur {{StdDeviationX(), StdDeviationY()}, EdgeMode()};
+  }
 }

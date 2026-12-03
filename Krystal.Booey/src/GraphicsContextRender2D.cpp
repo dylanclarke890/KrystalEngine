@@ -26,10 +26,7 @@
 #include "Krystal.Booey/GraphicsContextRender2D.hpp"
 #include "Krystal.Booey/ImageBufferTextures.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
-#include "Krystal.Web/Graphics/Filters/Filter.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterResults.hpp"
+#include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
@@ -807,9 +804,8 @@ namespace krys::boo
     DrawTexture(texture, sourceScaled, destination, options);
   }
 
-  void GraphicsContextRender2D::DrawFilteredImageBuffer(web::ImageBuffer *sourceImage,
-                                                        const RectF &sourceImageRect,
-                                                        web::Filter &filter) noexcept
+  void GraphicsContextRender2D::DrawFilteredImageBuffer(web::ImageBuffer *sourceImage, const RectF &,
+                                                        const web::ResolvedFilter &filter) noexcept
   {
     auto *commands = _renderer.GetCommandBuffer();
     if (!_imageBuffers || !commands)
@@ -822,22 +818,17 @@ namespace krys::boo
       return;
     }
 
-    // The effects' results are nodes of the graph rather than pixels, so the results are this draw's own.
-    web::FilterGraphBuilder builder;
-    web::FilterResults results([&](const web::FilterEffect &effect)
-                               { return builder.CreateApplier(effect); });
-    auto result = filter.Apply(sourceImage, sourceImageRect, results);
-    if (!result || !builder.Finish(*result))
-    {
-      return;
-    }
-
-    // The image buffers the graph reads, rendered.
+    // The image buffers the graph reads, rendered: the filtered source where the filter has none.
     List<gfx::TextureHandle> sources;
-    sources.reserve(builder.SourceImages().size());
-    for (const auto &image : builder.SourceImages())
+    sources.reserve(filter.SourceImages.size());
+    for (const auto &image : filter.SourceImages)
     {
-      const auto texture = _imageBuffers->Render(*image, *commands);
+      auto *buffer = image ? image.get() : sourceImage;
+      if (!buffer)
+      {
+        return;
+      }
+      const auto texture = _imageBuffers->Render(*buffer, *commands);
       if (!texture.IsValid())
       {
         return;
@@ -845,7 +836,7 @@ namespace krys::boo
       sources.push_back(texture);
     }
 
-    auto rendered = filters->Render(*commands, builder.Graph(), sources);
+    auto rendered = filters->Render(*commands, filter.Graph, sources);
     if (!rendered)
     {
       return;
@@ -853,9 +844,9 @@ namespace krys::boo
 
     const auto &region = rendered->Region;
     const RectF source(0.f, 0.f, static_cast<float>(region.Width()), static_cast<float>(region.Height()));
-    Scale({1 / filter.FilterScale().Width(), 1 / filter.FilterScale().Height()});
-    DrawTexture(rendered->Texture, source, RectF(result->AbsoluteImageRect()), {});
-    Scale(filter.FilterScale());
+    Scale({1 / filter.Scale.Width(), 1 / filter.Scale.Height()});
+    DrawTexture(rendered->Texture, source, RectF(filter.ResultRect), {});
+    Scale(filter.Scale);
   }
 
   void GraphicsContextRender2D::DrawPattern(web::ImageBuffer &image, const RectF &destRect,

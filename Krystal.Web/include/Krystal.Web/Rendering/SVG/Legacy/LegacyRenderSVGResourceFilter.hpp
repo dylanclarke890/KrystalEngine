@@ -54,7 +54,6 @@ namespace krys::web
       MarkedForRemoval,
     };
 
-    RefPtr<SVGFilterRenderer> Filter;
     UniquePtr<GraphicsContextSwitcher> TargetSwitcher;
     RectF SourceImageRect;
     GraphicsContext *SavedContext {nullptr};

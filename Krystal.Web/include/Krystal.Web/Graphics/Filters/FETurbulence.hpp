@@ -27,16 +27,10 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 
 namespace krys::web
 {
-  enum class TurbulenceType : uint8
-  {
-    Unknown,
-    FractalNoise,
-    Turbulence,
-  };
-
   /// @brief The turbulence filter effect: Perlin noise.
   class FETurbulence final : public FilterEffect
   {

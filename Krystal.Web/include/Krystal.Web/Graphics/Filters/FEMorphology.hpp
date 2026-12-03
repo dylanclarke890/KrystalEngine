@@ -25,16 +25,10 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 
 namespace krys::web
 {
-  enum class MorphologyOperatorType : uint8
-  {
-    Unknown,
-    Erode,
-    Dilate,
-  };
-
   /// @brief The morphology filter effect: its input thinned (eroded) or fattened (dilated).
   class FEMorphology final : public FilterEffect
   {

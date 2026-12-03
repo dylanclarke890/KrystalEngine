@@ -144,4 +144,10 @@ namespace krys::web
   {
     return FEDisplacementMap::Create(XChannelSelector(), YChannelSelector(), Scale());
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFEDisplacementMapElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  {
+    return FilterPrimitive::DisplacementMap {XChannelSelector(), YChannelSelector(), Scale()};
+  }
 }

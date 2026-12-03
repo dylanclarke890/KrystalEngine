@@ -29,12 +29,13 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 
 namespace krys::web
 {
-  class Filter;
+  struct FilterChain;
   class GraphicsContext;
   class GraphicsContextSwitcher;
 }
@@ -57,7 +58,7 @@ namespace krys::web::html
     /// @brief A switcher for drawing within @p bounds through @p filter; null if the context has nowhere to
     /// draw.
     KRYS_NODISCARD static RefPtr<CanvasLayerContextSwitcher>
-      Create(CanvasRenderingContext2DBase &, const RectF &bounds, RefPtr<Filter> &&) noexcept;
+      Create(CanvasRenderingContext2DBase &, const RectF &bounds, Maybe<FilterChain>) noexcept;
 
     ~CanvasLayerContextSwitcher() noexcept;
 

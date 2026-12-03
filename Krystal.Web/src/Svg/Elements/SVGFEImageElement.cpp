@@ -275,4 +275,32 @@ namespace krys::web
 
     return FEImage::Create({Ref<ImageBuffer>(imageBuffer)}, imageRect, PreserveAspectRatio());
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFEImageElement::CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept
+  {
+    if (_cachedImage)
+    {
+      auto *image = _cachedImage->ImageForRenderer(Renderer());
+      if (!image || image->IsNull())
+      {
+        return null;
+      }
+      auto nativeImage = image->CurrentPreTransformedNativeImage();
+      if (!nativeImage)
+      {
+        return null;
+      }
+      return FilterPrimitive::Image {SourceImage(SourceImage::ImageVariant {Ref<NativeImage>(nativeImage)}),
+                                     RectF {{}, image->Size()}, PreserveAspectRatio()};
+    }
+    // The referenced element, drawn now.
+    auto [imageBuffer, imageRect] = GetImageBufferForEffect(destinationContext);
+    if (!imageBuffer)
+    {
+      return null;
+    }
+    return FilterPrimitive::Image {SourceImage(SourceImage::ImageVariant {Ref<ImageBuffer>(imageBuffer)}),
+                                   imageRect, PreserveAspectRatio()};
+  }
 }

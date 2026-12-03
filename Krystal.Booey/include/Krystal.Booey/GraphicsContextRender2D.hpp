@@ -145,7 +145,7 @@ namespace krys::boo
     /// @brief Applies @p filter on the GPU: its effects become a Render2D filter graph, evaluated into the
     /// replay's command buffer ahead of its passes.
     void DrawFilteredImageBuffer(web::ImageBuffer *sourceImage, const RectF &sourceImageRect,
-                                 web::Filter &filter) noexcept override;
+                                 const web::ResolvedFilter &filter) noexcept override;
 
     void DrawFocusRing(const web::Path &, float outlineWidth, const Colour &) noexcept override;
 

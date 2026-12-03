@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
-#include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 
 namespace krys::web::display_list
 {
@@ -210,7 +210,7 @@ namespace krys::web::display_list
   }
 
   void RecorderImpl::DrawFilteredImageBuffer(ImageBuffer *sourceImage, const RectF &sourceImageRect,
-                                             Filter &filter) noexcept
+                                             const ResolvedFilter &filter) noexcept
   {
     AppendStateChangeItemIfNecessary();
     _items.emplace_back(

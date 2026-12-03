@@ -3355,8 +3355,6 @@ namespace krys::web
     LayoutRect rectForRepaint = rect;
     Expand(rectForRepaint, ToLayoutBoxExtent(FilterOutsets()));
 
-    _filters->ExpandDirtySourceRect(rectForRepaint);
-
     RenderLayer *parentLayer = EnclosingFilterRepaintLayer();
     krys_debug_assert(parentLayer);
     QuadF repaintQuad(RectF {rectForRepaint});
@@ -5745,16 +5743,12 @@ namespace krys::web
       return nullptr;
     }
 
-    LayoutRect filterRepaintRect = paintingFilters->DirtySourceRect();
-    filterRepaintRect.Move(offsetFromRoot);
-
     auto rootRelativeBounds =
       CalculateLayerBounds(paintingInfo.RootLayer, offsetFromRoot, {RenderLayer::PreserveAncestorFlags});
 
     GraphicsContext *filterContext = paintingFilters->BeginFilterEffect(
       Renderer(), destinationContext, LayoutRect(EnclosingRectI(rootRelativeBounds)),
-      LayoutRect(EnclosingRectI(paintingInfo.PaintDirtyRect)), LayoutRect(EnclosingRectI(filterRepaintRect)),
-      backgroundRect.Rect());
+      LayoutRect(EnclosingRectI(paintingInfo.PaintDirtyRect)), backgroundRect.Rect());
     if (!filterContext)
     {
       return nullptr;

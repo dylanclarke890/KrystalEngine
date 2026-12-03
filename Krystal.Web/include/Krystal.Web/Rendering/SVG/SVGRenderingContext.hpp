@@ -33,7 +33,6 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
-#include "Krystal.Web/Rendering/Painting/CSSFilterRenderer.hpp"
 
 namespace krys::web
 {
@@ -81,7 +80,6 @@ namespace krys::web
     LegacyRenderSVGResourceFilter *_filter {nullptr};
     /// @brief The filter functions of a `filter` that isn't one `url()` (`blur()`, `drop-shadow()`, ...), and
     /// the switcher drawing the renderer into their source image.
-    RefPtr<CSSFilterRenderer> _cssFilter;
     UniquePtr<GraphicsContextSwitcher> _cssFilterSwitcher;
     LayoutRect _savedPaintRect;
     // To properly revert partially successful initializtions in the destructor, we record all successful

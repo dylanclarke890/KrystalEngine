@@ -89,6 +89,9 @@ namespace krys::web
       CreateFilterEffect(const FilterEffectVector &inputs,
                          const GraphicsContext &destinationContext) const noexcept final;
 
+    KRYS_NODISCARD Maybe<FilterPrimitive::Effect>
+      CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept final;
+
     void ClearResourceReferences() noexcept;
 
     void RequestImageResource() noexcept;

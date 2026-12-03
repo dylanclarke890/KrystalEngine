@@ -160,4 +160,18 @@ namespace krys::web
 
     PrimitiveAttributeOnChildChanged(child, attributeName);
   }
+
+  Maybe<FilterPrimitive::Effect>
+    SVGFEComponentTransferElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  {
+    FilterPrimitive::ComponentTransfer transfer;
+    for (auto *child = FirstChild(); child; child = child->NextSibling())
+    {
+      if (auto *function = DynamicDowncast<SVGComponentTransferFunctionElement>(*child))
+      {
+        transfer.Functions[static_cast<size_t>(function->Channel())] = function->TransferFunction();
+      }
+    }
+    return transfer;
+  }
 }

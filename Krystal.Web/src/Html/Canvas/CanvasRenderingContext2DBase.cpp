@@ -51,7 +51,7 @@
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp"
@@ -3324,9 +3324,9 @@ namespace krys::web::html
     return DrawingContext();
   }
 
-  RefPtr<Filter> CanvasRenderingContext2DBase::CreateFilter(const RectF &) const noexcept
+  Maybe<FilterChain> CanvasRenderingContext2DBase::CreateFilter(const RectF &) const noexcept
   {
-    return nullptr;
+    return null;
   }
 
   AffineTransform CanvasRenderingContext2DBase::BaseTransform() const noexcept
