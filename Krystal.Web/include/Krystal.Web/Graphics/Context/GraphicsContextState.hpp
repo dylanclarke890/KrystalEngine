@@ -60,8 +60,6 @@ namespace krys::web
     ImageInterpolationQuality,
 
     ShouldAntialias,
-    ShouldSmoothFonts,
-    ShouldSubpixelQuantizeFonts,
     ShadowsIgnoreTransforms,
     DrawLuminanceMask,
   };
@@ -93,10 +91,6 @@ namespace krys::web
       return {static_cast<uint32>(change)};
     }
 
-    constexpr static ChangeFlags BasicChangeFlags {Change::StrokeThickness, Change::StrokeBrush,
-                                                   Change::FillBrush};
-    constexpr static ChangeFlags StrokeChangeFlags {Change::StrokeThickness, Change::StrokeBrush};
-
     enum class Purpose : uint8
     {
       Initial,
@@ -123,8 +117,6 @@ namespace krys::web
     TextDrawingModeFlags _textDrawingMode {web::TextDrawingMode::Fill};
 
     bool _shouldAntialias {true};
-    bool _shouldSmoothFonts {true};
-    bool _shouldSubpixelQuantizeFonts {true};
     bool _shadowsIgnoreTransforms {false};
     bool _drawLuminanceMask {false};
 
@@ -340,27 +332,6 @@ namespace krys::web
     void SetShouldAntialias(bool shouldAntialias) noexcept
     {
       SetProperty(Change::ShouldAntialias, &GraphicsContextState::_shouldAntialias, shouldAntialias);
-    }
-
-    KRYS_NODISCARD bool ShouldSmoothFonts() const noexcept
-    {
-      return _shouldSmoothFonts;
-    }
-
-    void SetShouldSmoothFonts(bool shouldSmoothFonts) noexcept
-    {
-      SetProperty(Change::ShouldSmoothFonts, &GraphicsContextState::_shouldSmoothFonts, shouldSmoothFonts);
-    }
-
-    KRYS_NODISCARD bool ShouldSubpixelQuantizeFonts() const noexcept
-    {
-      return _shouldSubpixelQuantizeFonts;
-    }
-
-    void SetShouldSubpixelQuantizeFonts(bool shouldSubpixelQuantizeFonts) noexcept
-    {
-      SetProperty(Change::ShouldSubpixelQuantizeFonts, &GraphicsContextState::_shouldSubpixelQuantizeFonts,
-                  shouldSubpixelQuantizeFonts);
     }
 
     KRYS_NODISCARD bool ShadowsIgnoreTransforms() const noexcept

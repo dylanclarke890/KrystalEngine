@@ -106,8 +106,7 @@ namespace krys::web
       return;
     }
 
-    context.FillRect(_fillBoundingBox, FillRequiresClip() ? GraphicsContext::RequiresClipToRect::Yes
-                                                          : GraphicsContext::RequiresClipToRect::No);
+    context.FillRect(_fillBoundingBox, FillRequiresClip() ? RequiresClipToRect::Yes : RequiresClipToRect::No);
   }
 
   void LegacyRenderSVGRect::StrokeShape(GraphicsContext &context) const noexcept

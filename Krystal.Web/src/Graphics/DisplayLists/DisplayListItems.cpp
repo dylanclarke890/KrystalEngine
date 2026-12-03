@@ -267,7 +267,7 @@ namespace krys::web::display_list
   void FillRect::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
   {
     ts.DumpProperty(u8"rect", Rect());
-    ts.DumpProperty(u8"requiresClipToRect", _requiresClipToRect == GraphicsContext::RequiresClipToRect::Yes);
+    ts.DumpProperty(u8"requiresClipToRect", _requiresClipToRect == RequiresClipToRect::Yes);
   }
 
   void FillRectWithColor::Apply(GraphicsContext &context) const noexcept
@@ -387,32 +387,6 @@ namespace krys::web::display_list
   void ApplyDeviceScaleFactor::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
   {
     ts.DumpProperty(u8"scale-factor", ScaleFactor());
-  }
-
-  void BeginPage::Apply(GraphicsContext &context) const noexcept
-  {
-    context.BeginPage(_pageRect);
-  }
-
-  void BeginPage::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
-  {
-    ts.DumpProperty(u8"page-rect", PageRect());
-  }
-
-  void EndPage::Apply(GraphicsContext &context) noexcept
-  {
-    context.EndPage();
-  }
-
-  void SetUrlForRect::Apply(GraphicsContext &context) const noexcept
-  {
-    context.SetUrlForRect(_link, _destRect);
-  }
-
-  void SetUrlForRect::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
-  {
-    ts.DumpProperty(u8"link", Link().String());
-    ts.DumpProperty(u8"dest_rect", DestRect());
   }
 
   void SetInlineFillColor::Apply(GraphicsContext &context) const noexcept
@@ -832,7 +806,7 @@ namespace krys::web::display_list
 
   FillRectWithGradientAndSpaceTransform::FillRectWithGradientAndSpaceTransform(
     const RectF &rect, web::Gradient &gradient, const AffineTransform &gradientSpaceTransform,
-    GraphicsContext::RequiresClipToRect requiresClipToRect) noexcept
+    RequiresClipToRect requiresClipToRect) noexcept
       : _rect(rect), _gradient(ShareRef(gradient)), _gradientSpaceTransform(gradientSpaceTransform),
         _requiresClipToRect(requiresClipToRect)
   {
@@ -840,7 +814,7 @@ namespace krys::web::display_list
 
   FillRectWithGradientAndSpaceTransform::FillRectWithGradientAndSpaceTransform(
     RectF &&rect, Ref<web::Gradient> &&gradient, AffineTransform &&gradientSpaceTransform,
-    GraphicsContext::RequiresClipToRect requiresClipToRect) noexcept
+    RequiresClipToRect requiresClipToRect) noexcept
       : _rect(krys::move(rect)), _gradient(krys::move(gradient)),
         _gradientSpaceTransform(krys::move(gradientSpaceTransform)), _requiresClipToRect(requiresClipToRect)
   {
@@ -856,7 +830,7 @@ namespace krys::web::display_list
     // FIXME: log gradient.
     ts.DumpProperty(u8"rect", Rect());
     ts.DumpProperty(u8"gradient-space-transform", GradientSpaceTransform());
-    ts.DumpProperty(u8"requiresClipToRect", _requiresClipToRect == GraphicsContext::RequiresClipToRect::Yes);
+    ts.DumpProperty(u8"requiresClipToRect", _requiresClipToRect == RequiresClipToRect::Yes);
   }
 
   void EndTransparencyLayer::Apply(GraphicsContext &context) noexcept

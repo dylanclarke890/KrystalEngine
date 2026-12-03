@@ -73,8 +73,8 @@ namespace krys::web
   {
     if (auto *context = DrawingContext(destinationContext))
     {
+      // The buffer is new, so there's nothing to clear.
       context->Save();
-      context->ClearRect(repaintRect);
       context->Clip(repaintRect);
     }
   }

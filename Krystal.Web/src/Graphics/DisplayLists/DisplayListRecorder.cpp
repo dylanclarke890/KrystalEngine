@@ -48,7 +48,7 @@ namespace krys::web
 
   DisplayListRecorder::DisplayListRecorder(const GraphicsContextState &state, const RectF &initialClip,
                                            const AffineTransform &initialCTM) noexcept
-      : GraphicsContext(IsDeferred::Yes, state), _initialClip(initialCTM.MapRect(initialClip))
+      : GraphicsContext(state), _initialClip(initialCTM.MapRect(initialClip))
   {
     krys_debug_assert(state.Changes().empty());
     _stateStack.push_back({state, initialCTM, _initialClip});
@@ -107,7 +107,7 @@ namespace krys::web
     state.DidApplyChanges();
   }
 
-  AffineTransform DisplayListRecorder::GetCTM(GraphicsContext::IncludeDeviceScale) const noexcept
+  AffineTransform DisplayListRecorder::GetCTM() const noexcept
   {
     return CurrentState().Ctm;
   }
@@ -476,21 +476,6 @@ namespace krys::web
   void DisplayListRecorder::ClearRect(const RectF &rect) noexcept
   {
     AppendDrawingItem(dl::ClearRect(rect));
-  }
-
-  void DisplayListRecorder::BeginPage(const RectF &pageRect) noexcept
-  {
-    AppendDrawingItem(dl::BeginPage(pageRect));
-  }
-
-  void DisplayListRecorder::EndPage() noexcept
-  {
-    AppendDrawingItem(dl::EndPage());
-  }
-
-  void DisplayListRecorder::SetUrlForRect(const net::Url &link, const RectF &destRect) noexcept
-  {
-    AppendDrawingItem(dl::SetUrlForRect(link, destRect));
   }
 
   void DisplayListRecorder::AppendStateChangeItemIfNecessary() noexcept

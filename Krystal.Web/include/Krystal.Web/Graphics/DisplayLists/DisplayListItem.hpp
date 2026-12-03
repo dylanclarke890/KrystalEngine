@@ -44,7 +44,6 @@ namespace krys::web
 namespace krys::web::display_list
 {
   class ApplyDeviceScaleFactor;
-  class BeginPage;
   class BeginTransparencyLayer;
   class BeginTransparencyLayerWithCompositeMode;
   class ClearRect;
@@ -72,7 +71,6 @@ namespace krys::web::display_list
   class DrawPatternImageBuffer;
   class DrawPatternNativeImage;
   class DrawRect;
-  class EndPage;
   class EndTransparencyLayer;
   class FillCompositedRect;
   class FillEllipse;
@@ -92,7 +90,6 @@ namespace krys::web::display_list
   class SetInlineFillColor;
   class SetInlineStroke;
   class SetState;
-  class SetUrlForRect;
   class StrokeEllipse;
   class StrokePath;
   class StrokeRect;
@@ -109,11 +106,10 @@ namespace krys::web::display_list
             FillPath, FillRect, FillRectWithColor, FillRectWithGradient,
             FillRectWithGradientAndSpaceTransform, FillRectWithRoundedHole, FillRoundedRect, ResetClip,
             Restore, Rotate, Save, Scale, SetCTM, SetInlineFillColor, SetInlineStroke, SetState,
-            StrokeEllipse, StrokePath, StrokeRect, Translate, BeginPage, EndPage, SetUrlForRect>;
+            StrokeEllipse, StrokePath, StrokeRect, Translate>;
 
   enum class AsTextFlag : uint8
   {
-    IncludePlatformOperations,
     IncludeResourceIdentifiers,
   };
 
@@ -126,8 +122,6 @@ namespace krys::web::display_list
 
   /// @brief Draws @p items into @p context, in order.
   void ApplyItems(GraphicsContext &context, Span<const Item> items) noexcept;
-
-  KRYS_NODISCARD bool ShouldDumpItem(const Item &, EnumSet<AsTextFlag>) noexcept;
 
   void DumpItem(TextStream &, const Item &, EnumSet<AsTextFlag>) noexcept;
 

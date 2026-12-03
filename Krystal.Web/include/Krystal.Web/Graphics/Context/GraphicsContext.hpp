@@ -32,7 +32,6 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/Segment.hpp"
-#include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextState.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/GlyphBufferMembers.hpp"
@@ -48,8 +47,10 @@ namespace krys
 
 namespace krys::web
 {
+  class ControlPart;
+  struct ControlStyle;
+  class DisplayList;
   class Font;
-  class FontCascade;
   class Gradient;
   class Path;
   struct ResolvedFilter;
@@ -61,34 +62,12 @@ namespace krys::web
     Yes,
   };
 
-  class ControlPart;
-  struct ControlStyle;
-  class DisplayList;
-
   /// @brief Where painting goes: state (brushes, shadows, compositing, transforms, clips) and the drawing
   /// operations, implemented by display list recorders and drawing backends.
-  /// FIXME: System images and video frames (`drawConsumingImageBuffer`, `drawSystemImage`, `drawVideoFrame`,
-  /// `clipToImageBuffer` and the fill and stroke patterns).
+  /// FIXME: System images and video frames (`drawConsumingImageBuffer`, `drawSystemImage`, `drawVideoFrame`).
   class GraphicsContext
   {
     KRYS_NON_COPYABLE(GraphicsContext);
-
-  public:
-    // Indicates if draw operations read the sources such as NativeImage backing stores immediately
-    // during draw operations.
-    enum class IsDeferred : bool
-    {
-      No,
-      Yes,
-    };
-
-    using RequiresClipToRect = web::RequiresClipToRect;
-
-    enum IncludeDeviceScale
-    {
-      DefinitelyIncludeDeviceScale,
-      PossiblyIncludeDeviceScale,
-    };
 
   protected:
     GraphicsContextState _state;
@@ -97,14 +76,13 @@ namespace krys::web
     SmallList<GraphicsContextState, 1> _stack;
 
     uint32 _transparencyLayerCount {0};
-    const IsDeferred _isDeferred;
     bool _contentfulPaintDetected {false};
 
   public:
-    GraphicsContext(IsDeferred = IsDeferred::No, const GraphicsContextState::ChangeFlags & = {},
+    GraphicsContext(const GraphicsContextState::ChangeFlags & = {},
                     InterpolationQuality = InterpolationQuality::Default) noexcept;
 
-    GraphicsContext(IsDeferred, GraphicsContextState) noexcept;
+    explicit GraphicsContext(GraphicsContextState state) noexcept;
 
     virtual ~GraphicsContext() noexcept;
 
@@ -317,11 +295,6 @@ namespace krys::web
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::DropShadow));
     }
 
-    KRYS_NODISCARD bool HasBlurredDropShadow() const noexcept
-    {
-      return DropShadow() && DropShadow()->IsBlurred();
-    }
-
     KRYS_NODISCARD bool HasDropShadow() const noexcept
     {
       return DropShadow() && DropShadow()->HasOutsets();
@@ -414,32 +387,6 @@ namespace krys::web
                            GraphicsContextState::ToIndex(GraphicsContextState::Change::ShouldAntialias));
     }
 
-    KRYS_NODISCARD bool ShouldSmoothFonts() const noexcept
-    {
-      return _state.ShouldSmoothFonts();
-    }
-
-    void SetShouldSmoothFonts(bool shouldSmoothFonts) noexcept
-    {
-      _state.SetShouldSmoothFonts(shouldSmoothFonts);
-      DidUpdateSingleState(_state,
-                           GraphicsContextState::ToIndex(GraphicsContextState::Change::ShouldSmoothFonts));
-    }
-
-    // Normally CG enables subpixel-quantization because it improves the performance of aligning glyphs.
-    // In some cases we have to disable to to ensure a high-quality output of the glyphs.
-    KRYS_NODISCARD bool ShouldSubpixelQuantizeFonts() const noexcept
-    {
-      return _state.ShouldSubpixelQuantizeFonts();
-    }
-
-    void SetShouldSubpixelQuantizeFonts(bool shouldSubpixelQuantizeFonts) noexcept
-    {
-      _state.SetShouldSubpixelQuantizeFonts(shouldSubpixelQuantizeFonts);
-      DidUpdateSingleState(
-        _state, GraphicsContextState::ToIndex(GraphicsContextState::Change::ShouldSubpixelQuantizeFonts));
-    }
-
     KRYS_NODISCARD bool ShadowsIgnoreTransforms() const noexcept
     {
       return _state.ShadowsIgnoreTransforms();
@@ -451,8 +398,6 @@ namespace krys::web
       DidUpdateSingleState(
         _state, GraphicsContextState::ToIndex(GraphicsContextState::Change::ShadowsIgnoreTransforms));
     }
-
-    KRYS_NODISCARD static SizeF PlatformShadowOffset(const SizeF &) noexcept;
 
     KRYS_NODISCARD bool DrawLuminanceMask() const noexcept
     {
@@ -489,18 +434,12 @@ namespace krys::web
 
     virtual void Restore(GraphicsContextState::Purpose = GraphicsContextState::Purpose::SaveRestore) noexcept;
 
-    void UnwindStateStack(uint32 count) noexcept;
-
+    /// @brief Ends every save and transparency layer still open.
     void UnwindStateStack() noexcept;
 
     KRYS_NODISCARD uint32 StackSize() const noexcept
     {
       return static_cast<uint32>(_stack.size());
-    }
-
-    KRYS_NODISCARD virtual bool KnownToHaveFloatBasedBacking() const noexcept
-    {
-      return false;
     }
 
     // Shapes
@@ -514,9 +453,6 @@ namespace krys::web
     virtual void DrawLine(const PointF &, const PointF &) noexcept = 0;
 
     virtual void DrawEllipse(const RectF &) noexcept = 0;
-
-    virtual void DrawRaisedEllipse(const RectF &, const Colour &ellipseColor,
-                                   const Colour &shadowColor) noexcept;
 
     virtual void FillPath(const Path &) noexcept = 0;
 
@@ -608,10 +544,8 @@ namespace krys::web
     void DrawImageBuffer(ImageBuffer &, const RectF &destination, ImagePaintingOptions = {}) noexcept;
 
     /// @brief Draws @p source of the buffer into @p destination.
-    /// FIXME: Buffers record display lists rather than pixels, so the base draws nothing (rather than the
-    /// buffer's native image); display list recorders record the draw and drawing backends render the buffer.
     virtual void DrawImageBuffer(ImageBuffer &, const RectF &destination, const RectF &source,
-                                 ImagePaintingOptions = {}) noexcept;
+                                 ImagePaintingOptions = {}) noexcept = 0;
 
     /// @brief Draws @p filter (resolved for @p sourceImageRect, in filter coordinates) applied to
     /// @p sourceImage, which holds that rect.
@@ -620,11 +554,9 @@ namespace krys::web
 
     /// @brief Fills @p destRect with @p tileRect of the buffer, repeated: tiles are mapped by @p
     /// patternTransform, start at @p phase (where the buffer's origin goes) and are @p spacing apart.
-    /// FIXME: Buffers record display lists rather than pixels, so the base draws nothing (rather than the
-    /// buffer's native image); display list recorders record the draw and drawing backends render the buffer.
     virtual void DrawPattern(ImageBuffer &, const RectF &destRect, const RectF &tileRect,
                              const AffineTransform &patternTransform, const PointF &phase,
-                             const SizeF &spacing, ImagePaintingOptions = {}) noexcept;
+                             const SizeF &spacing, ImagePaintingOptions = {}) noexcept = 0;
 
     virtual ImageDrawResult DrawTiledImage(Image &, const RectF &destination, const RectF &source,
                                            const SizeF &tileScaleFactor, Image::TileRule, Image::TileRule,
@@ -646,7 +578,7 @@ namespace krys::web
 
     virtual void ClipPath(const Path &, WindRule = WindRule::EvenOdd) noexcept = 0;
 
-    KRYS_NODISCARD virtual RectI ClipBounds() const noexcept;
+    KRYS_NODISCARD virtual RectI ClipBounds() const noexcept = 0;
 
     virtual void ClipToImageBuffer(ImageBuffer &, const RectF &) noexcept = 0;
 
@@ -734,8 +666,8 @@ namespace krys::web
 
     virtual void SetCTM(const AffineTransform &) noexcept = 0;
 
-    KRYS_NODISCARD virtual AffineTransform
-      GetCTM(IncludeDeviceScale = PossiblyIncludeDeviceScale) const noexcept = 0;
+    /// @brief The current transform, from this context's coordinates to the device's (with the device scale).
+    KRYS_NODISCARD virtual AffineTransform GetCTM() const noexcept = 0;
 
     // This function applies the device scale factor to the context, making the context capable of
     // acting as a base-level context for a HiDPI environment.
@@ -745,36 +677,6 @@ namespace krys::web
     }
 
     KRYS_NODISCARD SizeF ScaleFactor() const noexcept;
-
-    KRYS_NODISCARD SizeF ScaleFactorForDrawing(const RectF &destRect, const RectF &srcRect) const noexcept;
-
-    // PDF, printing and snapshotting
-    virtual void BeginPage(const RectF &) noexcept
-    {
-    }
-
-    virtual void EndPage() noexcept
-    {
-    }
-
-    // Links
-
-    virtual void SetUrlForRect(const net::Url &, const RectF &) noexcept
-    {
-    }
-
-    virtual void SetDestinationForRect(const utf8_string &, const RectF &) noexcept
-    {
-    }
-
-    virtual void AddDestinationAtPoint(const utf8_string &, const PointF &) noexcept
-    {
-    }
-
-    KRYS_NODISCARD virtual bool SupportsInternalLinks() const noexcept
-    {
-      return false;
-    }
 
     // Contentful Paint Detection
 

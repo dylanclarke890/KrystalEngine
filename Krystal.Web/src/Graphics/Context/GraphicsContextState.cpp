@@ -133,11 +133,7 @@ namespace krys::web
         mergeChange(&GraphicsContextState::_imageInterpolationQuality);
         break;
 
-      case Change::ShouldAntialias:   mergeChange(&GraphicsContextState::_shouldAntialias); break;
-      case Change::ShouldSmoothFonts: mergeChange(&GraphicsContextState::_shouldSmoothFonts); break;
-      case Change::ShouldSubpixelQuantizeFonts:
-        mergeChange(&GraphicsContextState::_shouldSubpixelQuantizeFonts);
-        break;
+      case Change::ShouldAntialias: mergeChange(&GraphicsContextState::_shouldAntialias); break;
       case Change::ShadowsIgnoreTransforms:
         mergeChange(&GraphicsContextState::_shadowsIgnoreTransforms);
         break;
@@ -182,8 +178,6 @@ namespace krys::web
     mergeChange(Change::TextDrawingMode, &GraphicsContextState::_textDrawingMode);
 
     mergeChange(Change::ShouldAntialias, &GraphicsContextState::_shouldAntialias);
-    mergeChange(Change::ShouldSmoothFonts, &GraphicsContextState::_shouldSmoothFonts);
-    mergeChange(Change::ShouldSubpixelQuantizeFonts, &GraphicsContextState::_shouldSubpixelQuantizeFonts);
     mergeChange(Change::ShadowsIgnoreTransforms, &GraphicsContextState::_shadowsIgnoreTransforms);
     mergeChange(Change::DrawLuminanceMask, &GraphicsContextState::_drawLuminanceMask);
   }
@@ -195,23 +189,21 @@ namespace krys::web
       using Change = GraphicsContextState::Change;
       switch (change)
       {
-        case Change::FillBrush:                   return u8"fill-brush";
-        case Change::FillRule:                    return u8"fill-rule";
-        case Change::StrokeBrush:                 return u8"stroke-brush";
-        case Change::StrokeThickness:             return u8"stroke-thickness";
-        case Change::StrokeStyle:                 return u8"stroke-style";
-        case Change::LineStyle:                   return u8"line-style";
-        case Change::CompositeMode:               return u8"composite-mode";
-        case Change::DropShadow:                  return u8"drop-shadow";
-        case Change::LayerFilter:                 return u8"layer-filter";
-        case Change::Alpha:                       return u8"alpha";
-        case Change::ImageInterpolationQuality:   return u8"image-interpolation-quality";
-        case Change::TextDrawingMode:             return u8"text-drawing-mode";
-        case Change::ShouldAntialias:             return u8"should-antialias";
-        case Change::ShouldSmoothFonts:           return u8"should-smooth-fonts";
-        case Change::ShouldSubpixelQuantizeFonts: return u8"should-subpixel-quantize-fonts";
-        case Change::ShadowsIgnoreTransforms:     return u8"shadows-ignore-transforms";
-        case Change::DrawLuminanceMask:           return u8"draw-luminance-mask";
+        case Change::FillBrush:                 return u8"fill-brush";
+        case Change::FillRule:                  return u8"fill-rule";
+        case Change::StrokeBrush:               return u8"stroke-brush";
+        case Change::StrokeThickness:           return u8"stroke-thickness";
+        case Change::StrokeStyle:               return u8"stroke-style";
+        case Change::LineStyle:                 return u8"line-style";
+        case Change::CompositeMode:             return u8"composite-mode";
+        case Change::DropShadow:                return u8"drop-shadow";
+        case Change::LayerFilter:               return u8"layer-filter";
+        case Change::Alpha:                     return u8"alpha";
+        case Change::ImageInterpolationQuality: return u8"image-interpolation-quality";
+        case Change::TextDrawingMode:           return u8"text-drawing-mode";
+        case Change::ShouldAntialias:           return u8"should-antialias";
+        case Change::ShadowsIgnoreTransforms:   return u8"shadows-ignore-transforms";
+        case Change::DrawLuminanceMask:         return u8"draw-luminance-mask";
       }
 
       krys_unreachable();
@@ -257,8 +249,6 @@ namespace krys::web
     dump(Change::TextDrawingMode, &GraphicsContextState::_textDrawingMode);
 
     dump(Change::ShouldAntialias, &GraphicsContextState::_shouldAntialias);
-    dump(Change::ShouldSmoothFonts, &GraphicsContextState::_shouldSmoothFonts);
-    dump(Change::ShouldSubpixelQuantizeFonts, &GraphicsContextState::_shouldSubpixelQuantizeFonts);
     dump(Change::ShadowsIgnoreTransforms, &GraphicsContextState::_shadowsIgnoreTransforms);
     dump(Change::DrawLuminanceMask, &GraphicsContextState::_drawLuminanceMask);
     return ts;

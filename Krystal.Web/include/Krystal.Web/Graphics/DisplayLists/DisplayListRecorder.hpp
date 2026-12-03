@@ -192,12 +192,6 @@ namespace krys::web
 
     void ApplyDeviceScaleFactor(float) noexcept final;
 
-    void BeginPage(const RectF &) noexcept final;
-
-    void EndPage() noexcept final;
-
-    void SetUrlForRect(const net::Url &, const RectF &) noexcept final;
-
   protected:
     KRYS_NODISCARD const SmallList<ContextState, 4> &StateStack() const noexcept
     {
@@ -216,8 +210,7 @@ namespace krys::web
 
     void DidUpdateSingleState(GraphicsContextState &, GraphicsContextState::ChangeIndex) noexcept final;
 
-    KRYS_NODISCARD
-    AffineTransform GetCTM(IncludeDeviceScale = PossiblyIncludeDeviceScale) const noexcept final;
+    KRYS_NODISCARD AffineTransform GetCTM() const noexcept final;
 
     KRYS_NODISCARD RectI ClipBounds() const noexcept final;
 

@@ -166,8 +166,7 @@ namespace krys::web
     {
     }
 
-    KRYS_NODISCARD AffineTransform
-      GetCTM(IncludeDeviceScale = PossiblyIncludeDeviceScale) const noexcept final
+    KRYS_NODISCARD AffineTransform GetCTM() const noexcept final
     {
       return {};
     }
@@ -193,10 +192,6 @@ namespace krys::web
     }
 
     void Restore(GraphicsContextState::Purpose = GraphicsContextState::Purpose::SaveRestore) noexcept final
-    {
-    }
-
-    void DrawRaisedEllipse(const RectF &, const Colour &, const Colour &) noexcept final
     {
     }
 

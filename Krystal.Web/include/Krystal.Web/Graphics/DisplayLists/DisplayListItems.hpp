@@ -1177,12 +1177,12 @@ namespace krys::web::display_list
   {
   private:
     RectF _rect;
-    GraphicsContext::RequiresClipToRect _requiresClipToRect;
+    RequiresClipToRect _requiresClipToRect;
 
   public:
     constexpr static std::string_view Name = "fill-rect";
 
-    FillRect(const RectF &rect, GraphicsContext::RequiresClipToRect requiresClipToRect) noexcept
+    FillRect(const RectF &rect, RequiresClipToRect requiresClipToRect) noexcept
         : _rect(rect), _requiresClipToRect(requiresClipToRect)
     {
     }
@@ -1192,7 +1192,7 @@ namespace krys::web::display_list
       return _rect;
     }
 
-    KRYS_NODISCARD GraphicsContext::RequiresClipToRect GetRequiresClipToRect() const noexcept
+    KRYS_NODISCARD RequiresClipToRect GetRequiresClipToRect() const noexcept
     {
       return _requiresClipToRect;
     }
@@ -1264,16 +1264,16 @@ namespace krys::web::display_list
     RectF _rect;
     const Ref<web::Gradient> _gradient;
     AffineTransform _gradientSpaceTransform;
-    GraphicsContext::RequiresClipToRect _requiresClipToRect;
+    RequiresClipToRect _requiresClipToRect;
 
   public:
     constexpr static std::string_view Name = "fill-rect-with-gradient-and-space-transform";
 
     FillRectWithGradientAndSpaceTransform(const RectF &, web::Gradient &, const AffineTransform &,
-                                          GraphicsContext::RequiresClipToRect) noexcept;
+                                          RequiresClipToRect) noexcept;
 
     FillRectWithGradientAndSpaceTransform(RectF &&, Ref<web::Gradient> &&, AffineTransform &&,
-                                          GraphicsContext::RequiresClipToRect) noexcept;
+                                          RequiresClipToRect) noexcept;
 
     KRYS_NODISCARD const RectF &Rect() const noexcept
     {
@@ -1290,7 +1290,7 @@ namespace krys::web::display_list
       return _gradientSpaceTransform;
     }
 
-    KRYS_NODISCARD GraphicsContext::RequiresClipToRect GetRequiresClipToRect() const noexcept
+    KRYS_NODISCARD RequiresClipToRect GetRequiresClipToRect() const noexcept
     {
       return _requiresClipToRect;
     }
@@ -1565,69 +1565,6 @@ namespace krys::web::display_list
     KRYS_NODISCARD float ScaleFactor() const noexcept
     {
       return _scaleFactor;
-    }
-
-    void Apply(GraphicsContext &) const noexcept;
-
-    void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
-  };
-
-  class BeginPage
-  {
-  private:
-    RectF _pageRect;
-
-  public:
-    constexpr static std::string_view Name = "begin-page";
-
-    explicit BeginPage(const RectF &pageRect) noexcept : _pageRect(pageRect)
-    {
-    }
-
-    KRYS_NODISCARD const RectF &PageRect() const noexcept
-    {
-      return _pageRect;
-    }
-
-    void Apply(GraphicsContext &) const noexcept;
-
-    void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
-  };
-
-  class EndPage
-  {
-  public:
-    constexpr static std::string_view Name = "end-page";
-
-    static void Apply(GraphicsContext &) noexcept;
-
-    void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept
-    {
-    }
-  };
-
-  class SetUrlForRect
-  {
-  private:
-    net::Url _link;
-    RectF _destRect;
-
-  public:
-    constexpr static std::string_view Name = "set-URL-for-rect";
-
-    SetUrlForRect(net::Url link, const RectF &destRect) noexcept
-        : _link(krys::move(link)), _destRect(destRect)
-    {
-    }
-
-    KRYS_NODISCARD const net::Url &Link() const noexcept
-    {
-      return _link;
-    }
-
-    KRYS_NODISCARD const RectF &DestRect() const noexcept
-    {
-      return _destRect;
     }
 
     void Apply(GraphicsContext &) const noexcept;

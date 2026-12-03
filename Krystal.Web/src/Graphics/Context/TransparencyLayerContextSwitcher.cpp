@@ -29,15 +29,10 @@
 
 namespace krys::web
 {
-  TransparencyLayerContextSwitcher::TransparencyLayerContextSwitcher(GraphicsContext &,
-                                                                     const RectF &sourceImageRect,
-                                                                     Maybe<FilterChain> filter) noexcept
-      : GraphicsContextSwitcher(krys::move(filter))
+  TransparencyLayerContextSwitcher::TransparencyLayerContextSwitcher(const RectF &sourceImageRect,
+                                                                     FilterChain filter) noexcept
+      : GraphicsContextSwitcher(krys::move(filter)), _filterStyles(ToLayerFilters(*_filter, sourceImageRect))
   {
-    if (_filter)
-    {
-      _filterStyles = ToLayerFilters(*_filter, sourceImageRect);
-    }
   }
 
   void TransparencyLayerContextSwitcher::BeginClipAndDrawSourceImage(GraphicsContext &destinationContext,

@@ -40,11 +40,6 @@ namespace krys::web
   {
     RectF sourceImageRect {PointF(), Size()};
     auto switcher = GraphicsContextSwitcher::Create(context, sourceImageRect, _filter);
-    if (!switcher)
-    {
-      return;
-    }
-
     switcher->BeginDrawSourceImage(context);
     if (auto *drawingContext = switcher->DrawingContext(context))
     {

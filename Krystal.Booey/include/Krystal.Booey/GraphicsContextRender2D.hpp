@@ -80,12 +80,12 @@ namespace krys::boo
 
     void StrokePath(const web::Path &) noexcept override;
 
-    void FillRect(const RectF &, RequiresClipToRect = RequiresClipToRect::Yes) noexcept override;
+    void FillRect(const RectF &, web::RequiresClipToRect = web::RequiresClipToRect::Yes) noexcept override;
 
     void FillRect(const RectF &, const Colour &) noexcept override;
 
     void FillRect(const RectF &, web::Gradient &, const AffineTransform &,
-                  RequiresClipToRect = RequiresClipToRect::Yes) noexcept override;
+                  web::RequiresClipToRect = web::RequiresClipToRect::Yes) noexcept override;
 
     void FillRoundedRectImpl(const RoundedRect &, const Colour &) noexcept override;
 
@@ -162,8 +162,7 @@ namespace krys::boo
 
     void SetCTM(const AffineTransform &) noexcept override;
 
-    KRYS_NODISCARD
-    AffineTransform GetCTM(IncludeDeviceScale = PossiblyIncludeDeviceScale) const noexcept override;
+    KRYS_NODISCARD AffineTransform GetCTM() const noexcept override;
 
   private:
     /// @brief A fill or stroke's paint, keeping the gradient it refers to alive.

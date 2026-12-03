@@ -47,7 +47,7 @@ namespace krys::web
 
   public:
     /// @brief A switcher that applies @p filter as it's drawn: through the graphics context when the filter
-    /// supports it; otherwise to an image buffer the source is drawn into.
+    /// supports it; otherwise to an image buffer the source is drawn into. Never null.
     KRYS_NODISCARD static UniquePtr<GraphicsContextSwitcher>
       Create(GraphicsContext &destinationContext, const RectF &sourceImageRect,
              Maybe<FilterChain> filter = null) noexcept;

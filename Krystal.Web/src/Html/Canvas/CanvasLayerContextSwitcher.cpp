@@ -43,11 +43,6 @@ namespace krys::web::html
 
     auto targetSwitcher =
       GraphicsContextSwitcher::Create(*effectiveDrawingContext, bounds, krys::move(filter));
-    if (!targetSwitcher)
-    {
-      return nullptr;
-    }
-
     return AdoptRef(*new CanvasLayerContextSwitcher(context, bounds, krys::move(targetSwitcher)));
   }
 

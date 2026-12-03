@@ -279,7 +279,7 @@ namespace krys::boo
     _renderer.StrokePath(path.PaintPath(), CurrentStrokeStyle(StrokeThickness()), StrokeBrushPaint().Paint());
   }
 
-  void GraphicsContextRender2D::FillRect(const RectF &boundaries, RequiresClipToRect) noexcept
+  void GraphicsContextRender2D::FillRect(const RectF &boundaries, web::RequiresClipToRect) noexcept
   {
     PrepareDraw();
     _renderer.FillRect(boundaries, FillBrushPaint().Paint());
@@ -293,7 +293,7 @@ namespace krys::boo
 
   void GraphicsContextRender2D::FillRect(const RectF &boundaries, web::Gradient &gradient,
                                          const AffineTransform &gradientSpaceTransform,
-                                         RequiresClipToRect) noexcept
+                                         web::RequiresClipToRect) noexcept
   {
     PrepareDraw();
     _renderer.FillRect(boundaries, gfx::Paint2D(gradient.Get(), gradientSpaceTransform, Alpha()));
@@ -640,7 +640,7 @@ namespace krys::boo
     _renderer.SetTransform(transform);
   }
 
-  AffineTransform GraphicsContextRender2D::GetCTM(IncludeDeviceScale) const noexcept
+  AffineTransform GraphicsContextRender2D::GetCTM() const noexcept
   {
     return _renderer.GetTransform();
   }

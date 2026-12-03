@@ -112,27 +112,6 @@ namespace krys::web
     }
   };
 
-  /// @brief Checks, in debug builds, that a scope leaves a graphics context's state stack as it found it.
-  class GraphicsContextStateStackChecker
-  {
-    KRYS_NON_COPY_MOVABLE(GraphicsContextStateStackChecker);
-
-  private:
-    GraphicsContext &_context;
-    uint32 _stackSize;
-
-  public:
-    GraphicsContextStateStackChecker(GraphicsContext &context) noexcept
-        : _context(context), _stackSize(context.StackSize())
-    {
-    }
-
-    ~GraphicsContextStateStackChecker() noexcept
-    {
-      krys_debug_assert_msg(_context.StackSize() == _stackSize, "GraphicsContext stack changed");
-    }
-  };
-
   /// @brief Uses an image interpolation quality for the length of its scope.
   class InterpolationQualityMaintainer
   {

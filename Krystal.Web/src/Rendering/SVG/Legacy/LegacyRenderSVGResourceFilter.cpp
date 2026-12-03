@@ -134,7 +134,7 @@ namespace krys::web
       FilterChain {.Steps = {krys::move(*graph)},
                    .Geometry = ClampedFilterGeometry(
                      {.ReferenceBox = referenceBox, .FilterRegion = filterRegion, .Scale = scale})});
-    return static_cast<bool>(clientFilter.Switcher);
+    return true;
   }
 
   void LegacyRenderSVGResourceFilter::PostApplyResource(RenderElement &client, GraphicsContext *&context,

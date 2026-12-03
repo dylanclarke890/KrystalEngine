@@ -36,8 +36,7 @@ namespace krys::web
   {
     if (filter && CanApplyAsLayerFilters(*filter))
     {
-      return CreateUnique<TransparencyLayerContextSwitcher>(destinationContext, sourceImageRect,
-                                                            krys::move(filter));
+      return CreateUnique<TransparencyLayerContextSwitcher>(sourceImageRect, krys::move(*filter));
     }
 
     return CreateUnique<ImageBufferContextSwitcher>(destinationContext, sourceImageRect, krys::move(filter));

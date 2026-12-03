@@ -313,11 +313,6 @@ namespace krys::web
       return;
     }
     _cssFilterSwitcher = GraphicsContextSwitcher::Create(context, sourceRect, krys::move(filter));
-    if (!_cssFilterSwitcher)
-    {
-      return;
-    }
-
     _cssFilterSwitcher->BeginDrawSourceImage(context);
     _savedContext = &context;
     _savedPaintRect = _paintInfo->Rect;

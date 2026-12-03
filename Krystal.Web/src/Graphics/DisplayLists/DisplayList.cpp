@@ -47,10 +47,6 @@ namespace krys::web
       }
       for (const auto &item : items)
       {
-        if (!ShouldDumpItem(item, flags))
-        {
-          continue;
-        }
         TextStream::GroupScope group(stream);
         DumpItem(stream, item, flags);
       }
@@ -76,9 +72,7 @@ namespace krys::web
     for (const auto &item : _items)
     {
       TextStream::GroupScope itemGroup(ts);
-      display_list::DumpItem(ts, item,
-                             {display_list::AsTextFlag::IncludePlatformOperations,
-                              display_list::AsTextFlag::IncludeResourceIdentifiers});
+      display_list::DumpItem(ts, item, {display_list::AsTextFlag::IncludeResourceIdentifiers});
     }
   }
 

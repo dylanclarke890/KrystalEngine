@@ -38,8 +38,7 @@ namespace krys::web
     FilterStyleVector _filterStyles;
 
   public:
-    TransparencyLayerContextSwitcher(GraphicsContext &destinationContext, const RectF &sourceImageRect,
-                                     Maybe<FilterChain> filter) noexcept;
+    TransparencyLayerContextSwitcher(const RectF &sourceImageRect, FilterChain filter) noexcept;
 
     void BeginClipAndDrawSourceImage(GraphicsContext &destinationContext, const RectF &repaintRect,
                                      const RectF &clipRect) noexcept override;

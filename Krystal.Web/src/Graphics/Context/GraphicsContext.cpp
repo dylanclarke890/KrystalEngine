@@ -37,15 +37,13 @@
 
 namespace krys::web
 {
-  GraphicsContext::GraphicsContext(IsDeferred isDeferred,
-                                   const GraphicsContextState::ChangeFlags &changeFlags,
+  GraphicsContext::GraphicsContext(const GraphicsContextState::ChangeFlags &changeFlags,
                                    InterpolationQuality imageInterpolationQuality) noexcept
-      : _state(changeFlags, imageInterpolationQuality), _isDeferred(isDeferred)
+      : _state(changeFlags, imageInterpolationQuality)
   {
   }
 
-  GraphicsContext::GraphicsContext(IsDeferred isDeferred, GraphicsContextState state) noexcept
-      : _state(krys::move(state)), _isDeferred(isDeferred)
+  GraphicsContext::GraphicsContext(GraphicsContextState state) noexcept : _state(krys::move(state))
   {
   }
 
@@ -78,10 +76,9 @@ namespace krys::web
     _stack.pop_back();
   }
 
-  void GraphicsContext::UnwindStateStack(uint32 count) noexcept
+  void GraphicsContext::UnwindStateStack() noexcept
   {
-    krys_debug_assert(count <= StackSize());
-    while (count-- > 0)
+    for (auto count = StackSize(); count > 0; --count)
     {
       switch (_state.GetPurpose())
       {
@@ -90,16 +87,6 @@ namespace krys::web
         default:                                               krys_debug_assert(false); break;
       }
     }
-  }
-
-  void GraphicsContext::UnwindStateStack() noexcept
-  {
-    UnwindStateStack(StackSize());
-  }
-
-  SizeF GraphicsContext::PlatformShadowOffset(const SizeF &shadowOffset) noexcept
-  {
-    return shadowOffset;
   }
 
   void GraphicsContext::MergeLastChanges(const GraphicsContextState &state,
@@ -113,24 +100,6 @@ namespace krys::web
   {
     _state.MergeAllChanges(state);
     DidUpdateState(_state);
-  }
-
-  void GraphicsContext::DrawRaisedEllipse(const RectF &rect, const Colour &ellipseColor,
-                                          const Colour &shadowColor) noexcept
-  {
-    Save();
-
-    SetStrokeColor(shadowColor);
-    SetFillColor(shadowColor);
-
-    DrawEllipse(RectF(rect.X(), rect.Y() + 1, rect.Width(), rect.Height()));
-
-    SetStrokeColor(ellipseColor);
-    SetFillColor(ellipseColor);
-
-    DrawEllipse(rect);
-
-    Restore();
   }
 
   void GraphicsContext::BeginTransparencyLayer(float) noexcept
@@ -329,18 +298,6 @@ namespace krys::web
     DrawImageBuffer(image, destination, RectF({}, image.LogicalSize()), imagePaintingOptions);
   }
 
-  void GraphicsContext::DrawImageBuffer(ImageBuffer &, const RectF &, const RectF &,
-                                        ImagePaintingOptions) noexcept
-  {
-    // FIXME: Draw the buffer's native image (nativeImageForDrawing).
-  }
-
-  void GraphicsContext::DrawPattern(ImageBuffer &, const RectF &, const RectF &, const AffineTransform &,
-                                    const PointF &, const SizeF &, ImagePaintingOptions) noexcept
-  {
-    // FIXME: Draw the buffer's native image as a pattern (nativeImageForDrawing).
-  }
-
   ImageDrawResult GraphicsContext::DrawTiledImage(Image &image, const RectF &destination, const RectF &source,
                                                   const SizeF &tileScaleFactor, Image::TileRule hRule,
                                                   Image::TileRule vRule,
@@ -375,12 +332,6 @@ namespace krys::web
     Path path;
     path.AddRoundedRect(rect);
     ClipOut(path);
-  }
-
-  RectI GraphicsContext::ClipBounds() const noexcept
-  {
-    krys_debug_assert(false);
-    return RectI();
   }
 
   void GraphicsContext::FillRect(const RectF &rect, Gradient &gradient) noexcept
@@ -442,15 +393,8 @@ namespace krys::web
 
   SizeF GraphicsContext::ScaleFactor() const noexcept
   {
-    AffineTransform transform = GetCTM(GraphicsContext::DefinitelyIncludeDeviceScale);
+    AffineTransform transform = GetCTM();
     return SizeF(static_cast<float>(transform.XScale()), static_cast<float>(transform.YScale()));
-  }
-
-  SizeF GraphicsContext::ScaleFactorForDrawing(const RectF &destRect, const RectF &srcRect) const noexcept
-  {
-    AffineTransform transform = GetCTM(GraphicsContext::DefinitelyIncludeDeviceScale);
-    auto transformedDestRect = transform.MapRect(destRect);
-    return transformedDestRect.Size() / srcRect.Size();
   }
 
   void GraphicsContext::DrawPath(const Path &path) noexcept
@@ -510,7 +454,7 @@ namespace krys::web
       return RectF(origin, SizeF(rect.Width(), thickness));
     }
 
-    AffineTransform transform = GetCTM(GraphicsContext::DefinitelyIncludeDeviceScale);
+    AffineTransform transform = GetCTM();
     // Just compute scale in x dimension, assuming x and y scales are equal.
     float scale =
       static_cast<float>(transform.B() ? std::hypot(transform.A(), transform.B()) : transform.A());

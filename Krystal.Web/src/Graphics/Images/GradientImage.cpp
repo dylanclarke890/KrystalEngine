@@ -64,7 +64,7 @@ namespace krys::web
     _gradient->AdjustParametersForTiledDrawing(adjustedSize, adjustedSrcRect, spacing);
 
     // Factor in the destination context's scale to generate at the best resolution
-    AffineTransform destContextCTM = destContext.GetCTM(GraphicsContext::DefinitelyIncludeDeviceScale);
+    AffineTransform destContextCTM = destContext.GetCTM();
     double xScale = std::abs(destContextCTM.XScale());
     double yScale = std::abs(destContextCTM.YScale());
     AffineTransform adjustedPatternCTM = patternTransform;

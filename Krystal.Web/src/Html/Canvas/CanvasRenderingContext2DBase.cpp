@@ -3118,7 +3118,7 @@ namespace krys::web::html
 
     if (ShouldDrawShadows())
     {
-      auto shadowOffset = c->PlatformShadowOffset(GetState().ShadowOffset);
+      auto shadowOffset = GetState().ShadowOffset;
       const float blur = GetState().ShadowBlur;
       c->SetDropShadow({.Offset = shadowOffset,
                         .BlurRadius = {blur, blur},

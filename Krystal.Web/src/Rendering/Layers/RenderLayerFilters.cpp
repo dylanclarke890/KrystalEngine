@@ -202,11 +202,6 @@ namespace krys::web
     // (display lists add to what they hold) and replay it all.
     _repaintRect = _hasFilterThatMovesPixels ? filterRegion : dirtyRect;
     _targetSwitcher = GraphicsContextSwitcher::Create(context, RectF(dirtyFilterRegion), _filter);
-    if (!_targetSwitcher)
-    {
-      return nullptr;
-    }
-
     _targetSwitcher->BeginClipAndDrawSourceImage(context, RectF(_repaintRect), RectF(clipRect));
 
     return _targetSwitcher->DrawingContext(context);
