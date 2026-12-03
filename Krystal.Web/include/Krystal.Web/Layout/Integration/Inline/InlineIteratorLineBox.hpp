@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontBaseline.hpp"
+#include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorBox.hpp"
 
 namespace krys::web::inline_iterator

@@ -28,7 +28,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontBaseline.hpp"
+#include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
@@ -36,6 +36,14 @@
 
 namespace krys::web
 {
+  /// @brief The edge of a box a baseline is synthesised from, when the box has none.
+  enum class BaselineSynthesisEdge : uint8
+  {
+    ContentBox,
+    BorderBox,
+    MarginBox,
+  };
+
   enum class LineDirection : bool;
   class RenderBox;
 

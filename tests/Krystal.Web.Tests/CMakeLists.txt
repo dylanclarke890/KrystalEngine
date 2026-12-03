@@ -508,8 +508,8 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Fonts/FontSelectionAlgorithm.cpp
   tests/Graphics/Fonts/FontTaggedSettings.cpp
   tests/Graphics/Fonts/OpenTypeMathData.cpp
-  tests/Graphics/Fonts/WOFFFileFormat.cpp
-  tests/Graphics/Fonts/WebFontData.cpp
+  tests/Graphics/Fonts/WebFonts/WOFFFileFormat.cpp
+  tests/Graphics/Fonts/WebFonts/WebFontData.cpp
   tests/Graphics/Geometry/BoxExtents.cpp
   tests/Graphics/Geometry/LayoutPoint.cpp
   tests/Graphics/Geometry/LayoutRect.cpp

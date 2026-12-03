@@ -6,7 +6,7 @@
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
-#include "Krystal.Web/Graphics/Fonts/WOFFFileFormat.hpp"
+#include "Krystal.Web/Graphics/Fonts/WebFonts/WOFFFileFormat.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include <cmath>

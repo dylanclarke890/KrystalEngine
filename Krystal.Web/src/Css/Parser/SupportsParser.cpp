@@ -35,7 +35,7 @@
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
-#include "Krystal.Web/Graphics/Fonts/WebFontData.hpp"
+#include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
 
 namespace krys::web::css
 {

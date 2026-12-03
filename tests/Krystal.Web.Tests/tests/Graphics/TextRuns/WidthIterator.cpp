@@ -3,7 +3,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
-#include "Krystal.Web/Graphics/Fonts/GlyphBuffer.hpp"
+#include "Krystal.Web/Graphics/TextRuns/GlyphBuffer.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Graphics/TextRuns/WidthCache.hpp"
 

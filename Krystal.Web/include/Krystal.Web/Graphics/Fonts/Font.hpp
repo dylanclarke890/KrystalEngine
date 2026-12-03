@@ -8,7 +8,6 @@
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
@@ -16,7 +15,6 @@
 #include "Krystal.Text/HarfBuzz.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontInstance.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
-#include "Krystal.Web/Graphics/Fonts/GlyphMetricsMap.hpp"
 #include "Krystal.Web/Graphics/Fonts/GlyphPage.hpp"
 #include "Krystal.Web/Graphics/Fonts/OpenTypeMathData.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -108,9 +106,10 @@ namespace krys::web
     // Pages are made when first asked for; a page the face has no glyphs for stays null.
     mutable HashMap<uint32, RefPtr<GlyphPage>> _glyphPages;
     mutable Array<Maybe<bool>, RememberedCodePointCount> _supportsCodePoint;
-    mutable GlyphMetricsMap<float> _widths;
-    mutable UniquePtr<GlyphMetricsMap<RectF>> _bounds;
-    mutable UniquePtr<GlyphMetricsMap<Maybe<Path>>> _paths;
+    // Each glyph's advance, bounds and outline, measured when first asked for.
+    mutable HashMap<text::Glyph, float> _widths;
+    mutable HashMap<text::Glyph, RectF> _bounds;
+    mutable HashMap<text::Glyph, Path> _paths;
 
     mutable Array<RefPtr<Font>, DerivedCount> _derived;
     mutable text::HbUniquePtr<hb_font_t> _harfBuzzFont;

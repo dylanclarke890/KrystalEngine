@@ -35,7 +35,7 @@
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
-#include "Krystal.Web/Graphics/Fonts/GlyphBuffer.hpp"
+#include "Krystal.Web/Graphics/TextRuns/GlyphBuffer.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
 #include <limits>
 #include <utility>

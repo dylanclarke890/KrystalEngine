@@ -23,7 +23,7 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/Fonts/WOFFFileFormat.hpp"
+#include "Krystal.Web/Graphics/Fonts/WebFonts/WOFFFileFormat.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
 #include <cstring>

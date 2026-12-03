@@ -48,7 +48,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/Fonts/WebFontData.hpp"
+#include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"

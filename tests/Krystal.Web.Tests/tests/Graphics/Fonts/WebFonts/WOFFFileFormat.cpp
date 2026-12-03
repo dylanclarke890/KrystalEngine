@@ -1,9 +1,9 @@
-﻿#include "Krystal.Web/Graphics/Fonts/WOFFFileFormat.hpp"
+﻿#include "Krystal.Web/Graphics/Fonts/WebFonts/WOFFFileFormat.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
-#include "Krystal.Web/Graphics/Fonts/WebFontData.hpp"
+#include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
 #include <filesystem>
 #include <fstream>
 #include <iterator>

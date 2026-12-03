@@ -29,7 +29,7 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontBaseline.hpp"
+#include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLevelBox.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLine.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineRect.hpp"

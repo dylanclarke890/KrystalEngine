@@ -5,8 +5,8 @@
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
-#include "Krystal.Web/Graphics/Fonts/WebFontData.hpp"
-#include "Krystal.Web/Graphics/Fonts/WOFFFileFormat.hpp"
+#include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
+#include "Krystal.Web/Graphics/Fonts/WebFonts/WOFFFileFormat.hpp"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>

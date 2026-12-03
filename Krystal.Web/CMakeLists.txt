@@ -1455,7 +1455,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Fonts/Cascade/FontRanges.hpp
   include/Krystal.Web/Graphics/Fonts/FallbackFontCache.hpp
   include/Krystal.Web/Graphics/Fonts/Font.hpp
-  include/Krystal.Web/Graphics/Fonts/FontBaseline.hpp
   include/Krystal.Web/Graphics/Fonts/FontCache.hpp
   include/Krystal.Web/Graphics/Fonts/FontCreationContext.hpp
   include/Krystal.Web/Graphics/Fonts/FontDatabase.hpp
@@ -1470,13 +1469,11 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Fonts/FontSelector.hpp
   include/Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp
   include/Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp
-  include/Krystal.Web/Graphics/Fonts/GlyphBuffer.hpp
-  include/Krystal.Web/Graphics/Fonts/GlyphMetricsMap.hpp
   include/Krystal.Web/Graphics/Fonts/GlyphPage.hpp
   include/Krystal.Web/Graphics/Fonts/OpenTypeMathData.hpp
   include/Krystal.Web/Graphics/Fonts/SystemFonts.hpp
-  include/Krystal.Web/Graphics/Fonts/WOFFFileFormat.hpp
-  include/Krystal.Web/Graphics/Fonts/WebFontData.hpp
+  include/Krystal.Web/Graphics/Fonts/WebFonts/WOFFFileFormat.hpp
+  include/Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp
   include/Krystal.Web/Graphics/Geometry/BoxExtents.hpp
   include/Krystal.Web/Graphics/Geometry/BoxSides.hpp
   include/Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp
@@ -1545,6 +1542,7 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/SourceBrush.hpp
   include/Krystal.Web/Graphics/SourceBrushLogicalGradient.hpp
   include/Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp
+  include/Krystal.Web/Graphics/TextRuns/GlyphBuffer.hpp
   include/Krystal.Web/Graphics/TextRuns/StringTruncator.hpp
   include/Krystal.Web/Graphics/TextRuns/TabSize.hpp
   include/Krystal.Web/Graphics/TextRuns/TextRun.hpp
@@ -1611,8 +1609,8 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Fonts/FontInstance.cpp
   src/Graphics/Fonts/FontSelectionAlgorithm.cpp
   src/Graphics/Fonts/OpenTypeMathData.cpp
-  src/Graphics/Fonts/WOFFFileFormat.cpp
-  src/Graphics/Fonts/WebFontData.cpp
+  src/Graphics/Fonts/WebFonts/WOFFFileFormat.cpp
+  src/Graphics/Fonts/WebFonts/WebFontData.cpp
   src/Graphics/Geometry/LayoutPoint.cpp
   src/Graphics/Geometry/LayoutRange.cpp
   src/Graphics/Geometry/LayoutRect.cpp

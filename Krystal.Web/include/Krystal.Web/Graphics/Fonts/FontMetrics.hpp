@@ -3,12 +3,19 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontBaseline.hpp"
 #include <algorithm>
 #include <cmath>
 
 namespace krys::web
 {
+  /// @brief The baseline a font's ascent and descent are measured from.
+  enum class FontBaseline : uint8
+  {
+    Alphabetic,
+    Ideographic,
+    Central,
+  };
+
   /// @brief A font's vertical and reference metrics at its size, in pixels. The optional ones are missing
   /// when the face doesn't give them.
   struct FontMetrics

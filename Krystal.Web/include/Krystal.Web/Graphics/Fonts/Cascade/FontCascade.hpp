@@ -36,8 +36,8 @@
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeFonts.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelector.hpp"
-#include "Krystal.Web/Graphics/Fonts/GlyphBuffer.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
+#include "Krystal.Web/Graphics/TextRuns/GlyphBuffer.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include <bitset>
 #include <cmath>

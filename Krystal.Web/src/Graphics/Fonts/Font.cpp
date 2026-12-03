@@ -290,13 +290,12 @@ namespace krys::web
     {
       return 0;
     }
-    float width = _widths.MetricsForGlyph(glyph);
-    if (width == GlyphSizeUnknown)
+    auto [it, isNew] = _widths.try_emplace(glyph, 0.f);
+    if (isNew)
     {
-      width = MeasureGlyphWidth(glyph);
-      _widths.SetMetricsForGlyph(glyph, width);
+      it->second = MeasureGlyphWidth(glyph);
     }
-    return width;
+    return it->second;
   }
 
   RectF Font::BoundsForGlyph(text::Glyph glyph) const noexcept
@@ -305,31 +304,22 @@ namespace krys::web
     {
       return RectF();
     }
-    if (!_bounds)
+    auto [it, isNew] = _bounds.try_emplace(glyph);
+    if (isNew)
     {
-      _bounds = CreateUnique<GlyphMetricsMap<RectF>>();
+      it->second = MeasureGlyphBounds(glyph);
     }
-    RectF bounds = _bounds->MetricsForGlyph(glyph);
-    if (bounds.Width() == GlyphSizeUnknown)
-    {
-      bounds = MeasureGlyphBounds(glyph);
-      _bounds->SetMetricsForGlyph(glyph, bounds);
-    }
-    return bounds;
+    return it->second;
   }
 
   Path Font::PathForGlyph(text::Glyph glyph) const noexcept
   {
-    if (!_paths)
+    auto [it, isNew] = _paths.try_emplace(glyph);
+    if (isNew)
     {
-      _paths = CreateUnique<GlyphMetricsMap<Maybe<Path>>>();
+      it->second = MeasureGlyphPath(glyph);
     }
-    if (const auto &path = _paths->ExistingMetricsForGlyph(glyph))
-    {
-      return *path;
-    }
-    _paths->SetMetricsForGlyph(glyph, MeasureGlyphPath(glyph));
-    return *_paths->ExistingMetricsForGlyph(glyph);
+    return it->second;
   }
 
   float Font::MeasureGlyphWidth(text::Glyph glyph) const noexcept
