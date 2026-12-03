@@ -36,7 +36,7 @@
 namespace krys::web
 {
   class Font;
-  class FontInstance;
+  struct FontInstance;
 
   /// @brief A font's OpenType MATH table: the constants, italic corrections, size variants and glyph
   /// assemblies math layout uses, read through HarfBuzz.

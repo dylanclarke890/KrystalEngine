@@ -33,9 +33,9 @@ namespace krys::web
 {
   class Font;
   class FontCreationContext;
-  struct WebFontData;
   class FontDescription;
-  class FontInstance;
+  struct FontInstance;
+  struct WebFontData;
 
   /// @brief A cached web font: the font file a load brought, and the font made from it.
   /// @note The file isn't loaded when the font is requested, but when something first needs it

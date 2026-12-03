@@ -123,7 +123,7 @@ namespace krys::web
     }
 
     /// @brief Adjusted size regarding @font-face size-adjust but not regarding font-size-adjust. The latter
-    /// adjustment is done with FontInstance::UpdateSizeWithFontSizeAdjust() after the font's creation.
+    /// adjustment is done with ApplyFontSizeAdjust() after the font's creation.
     KRYS_NODISCARD float AdjustedSizeForFontFace(float) const noexcept;
 
     KRYS_NODISCARD Maybe<FontSelectionValue> FontStyleSlope() const noexcept

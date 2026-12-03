@@ -72,7 +72,7 @@ namespace krys::web
 
   class FontCreationContext;
   class FontDescription;
-  class FontInstance;
+  struct FontInstance;
 
   /// @brief A web font loaded for the font backend: a FreeType face made from the font file's bytes.
   // FIXME: The faces of a font collection (itemInCollection), and font-face features and variations, which

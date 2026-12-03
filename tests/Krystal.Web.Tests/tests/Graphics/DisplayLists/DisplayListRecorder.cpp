@@ -292,7 +292,7 @@ namespace krys::web::tests
     (void)database.AddFontFile(std::filesystem::path {KRYS_WEB_TESTS_DATA_DIR} / "fonts" / "Ahem.ttf");
     auto faces = database.FacesInFamily(u8"Ahem");
     REQUIRE(faces.size() == 1u);
-    auto font = Font::Create(FontInstance {ShareRef(*faces.front()), 16, false, false});
+    auto font = Font::Create(FontInstance {.Face = ShareRef(*faces.front()), .Size = 16});
 
     DisplayListRecorder recorder({100, 100});
     const text::Glyph glyphs[] {1, 2, 3};

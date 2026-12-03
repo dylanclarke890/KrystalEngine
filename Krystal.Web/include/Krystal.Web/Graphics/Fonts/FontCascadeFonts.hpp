@@ -39,7 +39,7 @@
 namespace krys::web
 {
   class FontCascadeDescription;
-  class FontInstance;
+  struct FontInstance;
   class FontSelector;
   class MixedFontGlyphPage;
 

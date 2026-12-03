@@ -32,7 +32,7 @@ namespace krys::web::tests
       REQUIRE(buffer);
       auto data = WebFontData::Create(*buffer, {});
       REQUIRE(data);
-      return FontCache::Singleton().FontForInstance(FontInstance {Ref {data->Face}, 10, false, false});
+      return FontCache::Singleton().FontForInstance(FontInstance {.Face = Ref {data->Face}, .Size = 10});
     }
 
     KRYS_NODISCARD Ref<Font> LoadMathFont(const char *name) noexcept
@@ -49,7 +49,8 @@ namespace krys::web::tests
     CHECK(ahem->MathData() == nullptr);
 
     auto &liberation = FontDatabase::Singleton().BundledFace();
-    auto text = FontCache::Singleton().FontForInstance(FontInstance {ShareRef(liberation), 16, false, false});
+    auto text =
+      FontCache::Singleton().FontForInstance(FontInstance {.Face = ShareRef(liberation), .Size = 16});
     CHECK(text->MathData() == nullptr);
   }
 
@@ -162,7 +163,7 @@ namespace krys::web::tests
     auto &face = FontDatabase::Singleton().BundledMathFace();
     CHECK(face.FamilyName() == u8"STIX Two Math");
 
-    auto font = FontCache::Singleton().FontForInstance(FontInstance {ShareRef(face), 20, false, false});
+    auto font = FontCache::Singleton().FontForInstance(FontInstance {.Face = ShareRef(face), .Size = 20});
     const auto *math = font->MathData();
     REQUIRE(math);
     CHECK(math->GetMathConstant(*font, MathConstant::AxisHeight) > 0);

@@ -170,7 +170,7 @@ namespace krys::web
       return _harfBuzzFont.get();
     }
 
-    auto *face = Instance().Face();
+    auto *face = Instance().Face.get();
     if (!face)
     {
       return nullptr;
@@ -189,7 +189,7 @@ namespace krys::web
     _harfBuzzFont.reset(hb_font_create_sub_font(parent.get()));
     hb_font_set_funcs(_harfBuzzFont.get(), HarfBuzzFontFunctions(), const_cast<Font *>(this), nullptr);
 
-    float size = Instance().Size();
+    float size = Instance().Size;
     auto scale = FloatToHarfBuzzPosition(size);
     hb_font_set_scale(_harfBuzzFont.get(), scale, scale);
     hb_font_set_ptem(_harfBuzzFont.get(), size);

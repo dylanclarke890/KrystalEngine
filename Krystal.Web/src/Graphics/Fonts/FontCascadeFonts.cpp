@@ -407,7 +407,7 @@ namespace krys::web
     GlyphDataForNonCJKCharacterWithGlyphOrientation(char32 character, NonCJKGlyphOrientation orientation,
                                                     const GlyphData &data) noexcept
   {
-    bool syntheticOblique = data.Font->Instance().SyntheticOblique();
+    bool syntheticOblique = data.Font->Instance().Synthetic.Oblique;
     if (orientation == NonCJKGlyphOrientation::Upright || ShouldIgnoreRotation(character))
     {
       GlyphData uprightData = data.Font->UprightOrientationFont().GlyphDataForCharacter(character);
@@ -507,7 +507,7 @@ namespace krys::web
 
     // FIXME: Vertical glyphs (the face's vhea and vmtx tables), once there's vertical text layout; until then
     // ideographs in vertical text use the broken ideograph font.
-    if (fallbackFont->Instance().Orientation() == FontOrientation::Vertical
+    if (fallbackFont->Instance().Orientation == FontOrientation::Vertical
         && FontCascade::IsCJKIdeographOrSymbol(character))
     {
       variant = BrokenIdeographVariant;
@@ -523,8 +523,7 @@ namespace krys::web
       fallbackGlyphData = fallbackFont->VariantFont(description, variant)->GlyphDataForCharacter(character);
     }
 
-    if (fallbackGlyphData.Font
-        && fallbackGlyphData.Font->Instance().Orientation() == FontOrientation::Vertical
+    if (fallbackGlyphData.Font && fallbackGlyphData.Font->Instance().Orientation == FontOrientation::Vertical
         && !fallbackGlyphData.Font->IsTextOrientationFallback())
     {
       if (variant == NormalVariant && !FontCascade::IsCJKIdeographOrSymbol(character))
@@ -617,7 +616,7 @@ namespace krys::web
 
       if (variant == NormalVariant)
       {
-        if (data.Font->Instance().Orientation() == FontOrientation::Vertical
+        if (data.Font->Instance().Orientation == FontOrientation::Vertical
             && !data.Font->IsTextOrientationFallback())
         {
           if (!FontCascade::IsCJKIdeographOrSymbol(character))
@@ -705,7 +704,7 @@ namespace krys::web
       }
       break;
     }
-    if (!font || font->Instance().Orientation() == FontOrientation::Vertical)
+    if (!font || font->Instance().Orientation == FontOrientation::Vertical)
     {
       return nullptr;
     }

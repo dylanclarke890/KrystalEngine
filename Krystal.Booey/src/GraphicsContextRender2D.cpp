@@ -451,7 +451,7 @@ namespace krys::boo
     {
       return;
     }
-    auto *freeTypeFace = font.Instance().Face();
+    auto *freeTypeFace = font.Instance().Face.get();
     const auto *face = freeTypeFace ? _fonts.FaceFor(*freeTypeFace, font.Instance().FaceOptions()) : nullptr;
     if (!face)
     {
@@ -471,7 +471,7 @@ namespace krys::boo
       }
     }
 
-    const bool isVertical = font.Instance().Orientation() == web::FontOrientation::Vertical;
+    const bool isVertical = font.Instance().Orientation == web::FontOrientation::Vertical;
     if (isVertical)
     {
       _renderer.Save();
@@ -481,7 +481,7 @@ namespace krys::boo
     }
 
     PrepareDraw();
-    const float size = font.Instance().Size();
+    const float size = font.Instance().Size;
     if (fill)
     {
       _renderer.DrawGlyphs(*face, size, glyphs, positions, position.ToVec2f(), FillBrushPaint().Paint());

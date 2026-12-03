@@ -68,7 +68,7 @@ namespace krys::web::tests
     REQUIRE(created);
     CHECK(created->GetOrigin() == Font::Origin::Remote);
     CHECK(created->Instance().FamilyName() == u8"Ahem");
-    CHECK(created->Instance().Size() == 20);
+    CHECK(created->Instance().Size == 20);
 
     // A client added once the font has loaded is told at once.
     FontLoadCounter late;

@@ -147,8 +147,8 @@ namespace krys::web
     if (auto *instance = CachedFontInstance(description, family, options))
     {
       // The font instance is shared by every document, and the rules are each document's own.
-      FontInstance withContext(*instance);
-      withContext.ApplyCreationContext(description, context);
+      auto withContext = *instance;
+      ApplyFontFaceRules(withContext, description, context);
       return FontForInstance(withContext);
     }
 
@@ -326,9 +326,12 @@ namespace krys::web
     bool syntheticOblique = false;
     GetFontPropertiesFromFace(CapabilitiesOfFace(face), description, options, syntheticBold,
                               syntheticOblique);
-    return FontInstance(InstanceOfFace(face, description), description.ComputedSize(), syntheticBold,
-                        syntheticOblique, description.Orientation(), description.WidthVariant(),
-                        description.GetTextRenderingMode());
+    return {.Face = InstanceOfFace(face, description),
+            .Size = description.ComputedSize(),
+            .Synthetic = {.Bold = syntheticBold, .Oblique = syntheticOblique},
+            .Orientation = description.Orientation(),
+            .WidthVariant = description.WidthVariant(),
+            .RenderingMode = description.GetTextRenderingMode()};
   }
 
   UniquePtr<FontInstance> FontCache::CreateFontInstance(const FontDescription &description,
@@ -345,7 +348,7 @@ namespace krys::web
     }
 
     auto instance = CreateUnique<FontInstance>(InstanceForFace(*face, description, options));
-    instance->UpdateSizeWithFontSizeAdjust(description.GetFontSizeAdjust(), description.ComputedSize());
+    ApplyFontSizeAdjust(*instance, description.GetFontSizeAdjust(), description.ComputedSize());
     return instance;
   }
 

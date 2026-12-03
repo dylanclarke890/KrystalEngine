@@ -40,8 +40,21 @@ namespace krys::web
   static_assert(static_cast<int>(OpenTypeMathData::MathConstant::RadicalDegreeBottomRaisePercent)
                 == HB_OT_MATH_CONSTANT_RADICAL_DEGREE_BOTTOM_RAISE_PERCENT);
 
-  OpenTypeMathData::OpenTypeMathData(const FontInstance &font) noexcept
-      : _mathFont(font.CreateOpenTypeMathHarfBuzzFont())
+  /// @brief A HarfBuzz font in @p instance's face units (at its variations) for reading its MATH table, or
+  /// null if the face has none.
+  KRYS_NODISCARD static text::HbUniquePtr<hb_font_t> MathFontFor(const FontInstance &instance) noexcept
+  {
+    auto *face = instance.Face ? instance.Face->HarfBuzzFace() : nullptr;
+    if (!face || !hb_ot_math_has_data(face))
+    {
+      return nullptr;
+    }
+    text::HbUniquePtr<hb_font_t> font(hb_font_create(face));
+    instance.Face->ApplyVariations(font.get());
+    return font;
+  }
+
+  OpenTypeMathData::OpenTypeMathData(const FontInstance &font) noexcept : _mathFont(MathFontFor(font))
   {
   }
 

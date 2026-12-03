@@ -155,7 +155,7 @@ namespace krys::web
 
       // 2. If the font is defined via an @font-face rule, the font features implied by the
       //    font-feature-settings descriptor in the @font-face rule.
-      for (const auto &feature : font.FontFaceFeatures())
+      for (const auto &feature : font.FontFaceFeatures)
       {
         featuresToBeApplied[feature.Tag()] = feature.Value();
       }
@@ -163,7 +163,7 @@ namespace krys::web
       // 3. Font features implied by the value of the ‘font-variant’ property, the related ‘font-variant’
       //    subproperties and any other CSS property that uses OpenType features.
       for (auto &[tag, value] :
-           ComputeFeatureSettingsFromVariants(fontDescription.VariantSettings(), font.GetFontFeatureValues()))
+           ComputeFeatureSettingsFromVariants(fontDescription.VariantSettings(), font.FeatureValues))
       {
         featuresToBeApplied[tag] = value;
       }
@@ -312,7 +312,7 @@ namespace krys::web
       _coreTextIndices[i] = glyphInfos[i].cluster;
 
       auto glyph = static_cast<text::Glyph>(glyphInfos[i].codepoint);
-      if (_font->IsZeroWidthSpaceGlyph(glyph) || !_font->Instance().Size())
+      if (_font->IsZeroWidthSpaceGlyph(glyph) || !_font->Instance().Size)
       {
         _glyphs[i] = glyph;
         _baseAdvances[i] = {};

@@ -95,11 +95,14 @@ namespace krys::web
       italic = false;
     }
 
-    FontInstance instance(InstanceOfFace(*Face, description, descriptors), size, bold, italic,
-                          description.Orientation(), description.WidthVariant(),
-                          description.GetTextRenderingMode());
-    instance.UpdateSizeWithFontSizeAdjust(description.GetFontSizeAdjust(), description.ComputedSize());
-    instance.ApplyCreationContext(description, fontCreationContext);
+    FontInstance instance {.Face = InstanceOfFace(*Face, description, descriptors),
+                           .Size = size,
+                           .Synthetic = {.Bold = bold, .Oblique = italic},
+                           .Orientation = description.Orientation(),
+                           .WidthVariant = description.WidthVariant(),
+                           .RenderingMode = description.GetTextRenderingMode()};
+    ApplyFontSizeAdjust(instance, description.GetFontSizeAdjust(), description.ComputedSize());
+    ApplyFontFaceRules(instance, description, fontCreationContext);
     return instance;
   }
 

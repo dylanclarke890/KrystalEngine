@@ -1,24 +1,4 @@
-﻿/*
- * Copyright (C) 2011 Brent Fulgham
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#include "Krystal.Web/Graphics/Fonts/FontInstance.hpp"
+﻿#include "Krystal.Web/Graphics/Fonts/FontInstance.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
@@ -32,207 +12,158 @@
 
 namespace krys::web
 {
-  FontInstance::FontInstance() noexcept = default;
-
-  FontInstance::FontInstance(Ref<text::FreeTypeFace> face, float size, bool syntheticBold,
-                             bool syntheticOblique, FontOrientation orientation,
-                             FontWidthVariant widthVariant, TextRenderingMode textRenderingMode) noexcept
-      : _face(krys::move(face)), _size(size), _orientation(orientation), _widthVariant(widthVariant),
-        _textRenderingMode(textRenderingMode), _synthetic {.Bold = syntheticBold, .Oblique = syntheticOblique}
+  size_t FontInstance::Hash() const noexcept
   {
-  }
-
-  FontInstance::FontInstance(const FontInstance &) noexcept = default;
-
-  FontInstance &FontInstance::operator=(const FontInstance &) noexcept = default;
-
-  FontInstance::~FontInstance() noexcept = default;
-
-  FontInstance FontInstance::CloneWithOrientation(const FontInstance &source,
-                                                  FontOrientation orientation) noexcept
-  {
-    FontInstance copy(source);
-    copy._orientation = orientation;
-    return copy;
-  }
-
-  void FontInstance::UpdateSizeWithFontSizeAdjust(const FontSizeAdjust &fontSizeAdjust,
-                                                  float computedSize) noexcept
-  {
-    if (!fontSizeAdjust.Value || !_size)
-    {
-      return;
-    }
-
-    // The metric scales with the size, so the size that gives it the wanted value follows from its value at
-    // this size.
-    auto font = FontCache::Singleton().FontForInstance(*this);
-    auto aspectValue = fontSizeAdjust.Resolve(_size, font->GetFontMetrics());
-    // FIXME: The behavior for missing metrics has yet to be defined.
-    // https://github.com/w3c/csswg-drafts/issues/6384
-    if (!aspectValue || !*aspectValue)
-    {
-      return;
-    }
-
-    auto adjustedSize = computedSize * *fontSizeAdjust.Value / *aspectValue;
-    if (adjustedSize != _size)
-    {
-      UpdateSize(std::min(adjustedSize, MaximumAllowedFontSize));
-    }
-  }
-
-  void FontInstance::UpdateSize(float size) noexcept
-  {
-    // Glyphs are measured in font units and scaled, so a face has no size of its own.
-    _size = size;
-  }
-
-  bool FontInstance::IsFixedPitch() const noexcept
-  {
-    return _face && _face->IsFixedPitch();
+    // Equal instances hash alike; the feature lists and palette overrides only count by size, as they rarely
+    // tell instances apart.
+    return CombineFastHashes(static_cast<const void *>(Face.get()), Size, Synthetic.Bold, Synthetic.Oblique,
+                             static_cast<uint8>(Orientation), static_cast<uint8>(WidthVariant),
+                             static_cast<uint8>(RenderingMode), FontFaceFeatures.size(),
+                             static_cast<const void *>(FeatureValues.get()), Palette.Index,
+                             Palette.Overrides.size());
   }
 
   utf8_string FontInstance::FamilyName() const noexcept
   {
-    return _face ? _face->FamilyName() : utf8_string {};
-  }
-
-  namespace
-  {
-    /// @brief The first palette flagged for @p flag, if any.
-    KRYS_NODISCARD Maybe<uint32> FlaggedPalette(hb_face_t *face, uint32 count,
-                                                hb_ot_color_palette_flags_t flag) noexcept
-    {
-      for (uint32 index = 0; index < count; ++index)
-      {
-        if (hb_ot_color_palette_get_flags(face, index) & flag)
-        {
-          return index;
-        }
-      }
-      return std::nullopt;
-    }
-  }
-
-  void FontInstance::ApplyCreationContext(const FontDescription &description,
-                                          const FontCreationContext &context) noexcept
-  {
-    _fontFaceFeatures = context.FontFaceFeatures() ? *context.FontFaceFeatures() : FontFeatureSettings();
-    _fontFeatureValues = context.GetFontFeatureValues();
-    _palette = {};
-
-    auto *face = _face ? _face->HarfBuzzFace() : nullptr;
-    const uint32 count = face ? hb_ot_color_palette_get_count(face) : 0u;
-    if (!count)
-    {
-      return;
-    }
-
-    // `light` and `dark` are the first palette flagged for them, or else palette 0; a palette the font
-    // doesn't have is palette 0 too (as Chrome).
-    auto resolve = [&](const FontPaletteIndex &index) -> uint32
-    {
-      switch (index.IndexType)
-      {
-        case FontPaletteIndex::Type::Light:
-          return FlaggedPalette(face, count, HB_OT_COLOR_PALETTE_FLAG_USABLE_WITH_LIGHT_BACKGROUND)
-            .value_or(0u);
-        case FontPaletteIndex::Type::Dark:
-          return FlaggedPalette(face, count, HB_OT_COLOR_PALETTE_FLAG_USABLE_WITH_DARK_BACKGROUND)
-            .value_or(0u);
-        case FontPaletteIndex::Type::Integer: return index.Integer < count ? index.Integer : 0u;
-      }
-      return 0u;
-    };
-
-    switch (description.GetFontPalette().PaletteType)
-    {
-      case FontPalette::Type::Normal: break;
-      case FontPalette::Type::Light:  _palette.Index = resolve(FontPaletteIndex::Type::Light); break;
-      case FontPalette::Type::Dark:   _palette.Index = resolve(FontPaletteIndex::Type::Dark); break;
-      case FontPalette::Type::Custom:
-      {
-        // A name no `@font-palette-values` rule gives this family is `normal`.
-        const auto *values = context.GetFontPaletteValues();
-        if (!values)
-        {
-          break;
-        }
-        if (auto base = values->BasePalette())
-        {
-          _palette.Index = resolve(*base);
-        }
-        // Entries the palette doesn't have are ignored.
-        const uint32 entries = hb_ot_color_palette_get_colors(face, _palette.Index, 0, nullptr, nullptr);
-        for (const auto &[index, colour] : values->OverrideColors())
-        {
-          if (index < entries)
-          {
-            const auto [r, g, b, a] = colour.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
-            _palette.Overrides.push_back({.Index = index, .R = r, .G = g, .B = b, .A = a});
-          }
-        }
-        break;
-      }
-    }
-  }
-
-  size_t FontInstance::Hash() const noexcept
-  {
-    return CombineFastHashes(static_cast<const void *>(_face.get()), _size, static_cast<uint8>(_orientation),
-                             static_cast<uint8>(_widthVariant), static_cast<uint8>(_textRenderingMode),
-                             _synthetic.Bold, _synthetic.Oblique, _palette.Index, _palette.Overrides.size(),
-                             _fontFaceFeatures.size(), static_cast<const void *>(_fontFeatureValues.get()));
-  }
-
-  bool FontInstance::operator==(const FontInstance &other) const noexcept
-  {
-    return _face == other._face && _size == other._size && _synthetic == other._synthetic
-           && _orientation == other._orientation && _widthVariant == other._widthVariant
-           && _textRenderingMode == other._textRenderingMode && _palette == other._palette
-           && _fontFaceFeatures == other._fontFaceFeatures && _fontFeatureValues == other._fontFeatureValues;
-  }
-
-  text::HbUniquePtr<hb_font_t> FontInstance::CreateOpenTypeMathHarfBuzzFont() const noexcept
-  {
-    if (!_face)
-    {
-      return nullptr;
-    }
-
-    auto *face = _face->HarfBuzzFace();
-    if (!face || !hb_ot_math_has_data(face))
-    {
-      return nullptr;
-    }
-
-    text::HbUniquePtr<hb_font_t> font(hb_font_create(face));
-    _face->ApplyVariations(font.get());
-    return font;
-  }
-
-  Maybe<List<byte>> FontInstance::OpenTypeTable(uint32 table) const noexcept
-  {
-    if (!_face)
-    {
-      return null;
-    }
-    return _face->OpenTypeTable(table);
+    return Face ? Face->FamilyName() : utf8_string {};
   }
 
   utf8_string FontInstance::Description() const noexcept
   {
-    StringBuilder description;
-    description.Append(FamilyName(), u8' ', _size, u8"px");
-    if (_synthetic.Bold)
+    StringBuilder text;
+    text.Append(FamilyName(), u8' ', Size, u8"px");
+    if (Synthetic.Bold)
     {
-      description.Append(u8" synthetic-bold");
+      text.Append(u8" synthetic-bold");
     }
-    if (_synthetic.Oblique)
+    if (Synthetic.Oblique)
     {
-      description.Append(u8" synthetic-oblique");
+      text.Append(u8" synthetic-oblique");
     }
-    return krys::move(description).ToString();
+    return krys::move(text).ToString();
+  }
+
+  namespace
+  {
+    /// @brief The palettes (`CPAL`) of a HarfBuzz face, for resolving `font-palette`.
+    class FacePalettes
+    {
+    private:
+      hb_face_t *_face;
+      uint32 _count;
+
+    public:
+      explicit FacePalettes(hb_face_t *face) noexcept
+          : _face(face), _count(face ? hb_ot_color_palette_get_count(face) : 0u)
+      {
+      }
+
+      KRYS_NODISCARD bool IsEmpty() const noexcept
+      {
+        return !_count;
+      }
+
+      /// @brief The palette @p index stands for. `light` and `dark` are the first palette marked as usable on
+      /// that background, and those and integers the face lacks are palette 0, as in Chrome.
+      KRYS_NODISCARD uint32 Resolve(const FontPaletteIndex &index) const noexcept
+      {
+        switch (index.IndexType)
+        {
+          case FontPaletteIndex::Type::Light:
+            return FirstMarked(HB_OT_COLOR_PALETTE_FLAG_USABLE_WITH_LIGHT_BACKGROUND);
+          case FontPaletteIndex::Type::Dark:
+            return FirstMarked(HB_OT_COLOR_PALETTE_FLAG_USABLE_WITH_DARK_BACKGROUND);
+          case FontPaletteIndex::Type::Integer: return index.Integer < _count ? index.Integer : 0u;
+        }
+        return 0u;
+      }
+
+      /// @brief How many colours palette @p palette has.
+      KRYS_NODISCARD uint32 EntryCount(uint32 palette) const noexcept
+      {
+        return hb_ot_color_palette_get_colors(_face, palette, 0, nullptr, nullptr);
+      }
+
+    private:
+      KRYS_NODISCARD uint32 FirstMarked(hb_ot_color_palette_flags_t flag) const noexcept
+      {
+        for (uint32 palette = 0; palette < _count; ++palette)
+        {
+          if (hb_ot_color_palette_get_flags(_face, palette) & flag)
+          {
+            return palette;
+          }
+        }
+        return 0u;
+      }
+    };
+
+    /// @brief The palette @p description's `font-palette` picks from @p palettes, given the
+    /// `@font-palette-values` it names (null when no rule gives the family that name).
+    KRYS_NODISCARD text::FacePalette PaletteFor(const FacePalettes &palettes,
+                                                const FontDescription &description,
+                                                const FontPaletteValues *values) noexcept
+    {
+      text::FacePalette palette;
+      switch (description.GetFontPalette().PaletteType)
+      {
+        case FontPalette::Type::Normal: break;
+        case FontPalette::Type::Light:  palette.Index = palettes.Resolve(FontPaletteIndex::Type::Light); break;
+        case FontPalette::Type::Dark:   palette.Index = palettes.Resolve(FontPaletteIndex::Type::Dark); break;
+        case FontPalette::Type::Custom:
+          // An unknown name is `normal`.
+          if (!values)
+          {
+            break;
+          }
+          if (const auto &base = values->BasePalette())
+          {
+            palette.Index = palettes.Resolve(*base);
+          }
+          // Overrides of entries the palette lacks are ignored.
+          for (const uint32 entries = palettes.EntryCount(palette.Index);
+               const auto &[entry, colour] : values->OverrideColors())
+          {
+            if (entry < entries)
+            {
+              const auto [r, g, b, a] = colour.ToColourTypeLossy<SRGBA<uint8>>().Resolved();
+              palette.Overrides.push_back({.Index = entry, .R = r, .G = g, .B = b, .A = a});
+            }
+          }
+          break;
+      }
+      return palette;
+    }
+  }
+
+  void ApplyFontFaceRules(FontInstance &instance, const FontDescription &description,
+                          const FontCreationContext &context) noexcept
+  {
+    instance.FontFaceFeatures =
+      context.FontFaceFeatures() ? *context.FontFaceFeatures() : FontFeatureSettings {};
+    instance.FeatureValues = context.GetFontFeatureValues();
+
+    const FacePalettes palettes(instance.Face ? instance.Face->HarfBuzzFace() : nullptr);
+    instance.Palette = palettes.IsEmpty() ? text::FacePalette {}
+                                          : PaletteFor(palettes, description, context.GetFontPaletteValues());
+  }
+
+  void ApplyFontSizeAdjust(FontInstance &instance, const FontSizeAdjust &fontSizeAdjust,
+                           float computedSize) noexcept
+  {
+    if (!fontSizeAdjust.Value || !instance.Size)
+    {
+      return;
+    }
+
+    // The metric grows with the size, so its value at this size gives the size it has the wanted value at.
+    const auto font = FontCache::Singleton().FontForInstance(instance);
+    const auto aspect = fontSizeAdjust.Resolve(instance.Size, font->GetFontMetrics());
+    // FIXME: What a face lacking the metric does is undecided (https://github.com/w3c/csswg-drafts/issues/6384).
+    if (!aspect || !*aspect)
+    {
+      return;
+    }
+    instance.Size = std::min(computedSize * *fontSizeAdjust.Value / *aspect, MaximumAllowedFontSize);
   }
 }

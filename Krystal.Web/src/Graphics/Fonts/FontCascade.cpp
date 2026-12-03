@@ -2032,7 +2032,7 @@ namespace krys::web
 
     KRYS_NODISCARD inline float OffsetToMiddleOfGlyph(const Font &fontData, text::Glyph glyph) noexcept
     {
-      if (fontData.Instance().Orientation() == FontOrientation::Horizontal)
+      if (fontData.Instance().Orientation == FontOrientation::Horizontal)
       {
         RectF bounds = fontData.BoundsForGlyph(glyph);
         return bounds.X() + bounds.Width() / 2;

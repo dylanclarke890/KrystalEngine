@@ -38,9 +38,9 @@ namespace krys::web::tests
       auto font = cache.FontForFamily(description, AhemFamily);
       REQUIRE(font);
       CHECK(font->Instance().FamilyName() == u8"Ahem");
-      CHECK(font->Instance().Size() == 16);
-      CHECK_FALSE(font->Instance().SyntheticBold());
-      CHECK_FALSE(font->Instance().SyntheticOblique());
+      CHECK(font->Instance().Size == 16);
+      CHECK_FALSE(font->Instance().Synthetic.Bold);
+      CHECK_FALSE(font->Instance().Synthetic.Oblique);
       // Families match case-insensitively, and the same font is returned for the same description.
       CHECK(cache.FontForFamily(description, u8"ahem") == font);
       CHECK(cache.FontForInstance(font->Instance()).get() == font.get());
@@ -62,8 +62,8 @@ namespace krys::web::tests
       bold.SetIsItalic(true);
       auto font = cache.FontForFamily(bold, AhemFamily);
       REQUIRE(font);
-      CHECK(font->Instance().SyntheticBold());
-      CHECK(font->Instance().SyntheticOblique());
+      CHECK(font->Instance().Synthetic.Bold);
+      CHECK(font->Instance().Synthetic.Oblique);
 
       // The options aren't part of the cache key, so this asks for a size that wasn't looked up before.
       EnumSet<FontLookupOptions> disallow {FontLookupOptions::DisallowBoldSynthesis,
@@ -72,22 +72,22 @@ namespace krys::web::tests
       exactDescription.SetComputedSize(17);
       auto exact = cache.FontForFamily(exactDescription, AhemFamily, disallow);
       REQUIRE(exact);
-      CHECK_FALSE(exact->Instance().SyntheticBold());
-      CHECK_FALSE(exact->Instance().SyntheticOblique());
+      CHECK_FALSE(exact->Instance().Synthetic.Bold);
+      CHECK_FALSE(exact->Instance().Synthetic.Oblique);
 
       bold.SetFontSynthesisWeight(FontSynthesisLonghandValue::None);
       bold.SetFontSynthesisStyle(FontSynthesisLonghandValue::None);
       auto unsynthesized = cache.FontForFamily(bold, AhemFamily);
       REQUIRE(unsynthesized);
-      CHECK_FALSE(unsynthesized->Instance().SyntheticBold());
-      CHECK_FALSE(unsynthesized->Instance().SyntheticOblique());
+      CHECK_FALSE(unsynthesized->Instance().Synthetic.Bold);
+      CHECK_FALSE(unsynthesized->Instance().Synthetic.Oblique);
     }
 
     SECTION("The last resort is the bundled font")
     {
       auto font = cache.LastResortFallbackFont(description);
-      CHECK(font->Instance().Face() == &FontDatabase::Singleton().BundledFace());
-      CHECK(font->Instance().Size() == 16);
+      CHECK(font->Instance().Face.get() == &FontDatabase::Singleton().BundledFace());
+      CHECK(font->Instance().Size == 16);
     }
 
     SECTION("Fallback searches the registered faces")
@@ -101,7 +101,7 @@ namespace krys::web::tests
       auto cyrillic =
         cache.FallbackForCharacterCluster(description, FontCache::PreferColoredFont::No, u8"\u0416");
       REQUIRE(cyrillic);
-      CHECK(cyrillic->Instance().Face() == &FontDatabase::Singleton().BundledFace());
+      CHECK(cyrillic->Instance().Face.get() == &FontDatabase::Singleton().BundledFace());
       // No font has Thai.
       CHECK_FALSE(
         cache.FallbackForCharacterCluster(description, FontCache::PreferColoredFont::No, u8"\u0E01"));
@@ -141,13 +141,13 @@ namespace krys::web::tests
       cascade.Update();
       auto cyrillic = cascade.GlyphDataForCharacter(U'\u0416', false);
       REQUIRE(cyrillic.IsValid());
-      CHECK(cyrillic.Font->Instance().Face() == &FontDatabase::Singleton().BundledFace());
+      CHECK(cyrillic.Font->Instance().Face.get() == &FontDatabase::Singleton().BundledFace());
       CHECK_FALSE(cascade.GlyphDataForCharacter(U'\u0E01', false).IsValid());
       // Private use characters don't fall back: they get the primary font's missing glyph.
       auto privateUse = cascade.GlyphDataForCharacter(U'\uE000', false);
       CHECK(privateUse.Glyph == 0);
       CHECK(privateUse.Font.get() == cascade.PrimaryFont().get());
-      CHECK(cascade.FontForCombiningCharacterSequence(u8"\u0416\u0301")->Instance().Face()
+      CHECK(cascade.FontForCombiningCharacterSequence(u8"\u0416\u0301")->Instance().Face.get()
             == &FontDatabase::Singleton().BundledFace());
     }
 
@@ -155,7 +155,7 @@ namespace krys::web::tests
     {
       FontCascade cascade {Description({StringAtom {u8"No Such Family"}})};
       cascade.Update();
-      CHECK(cascade.PrimaryFont()->Instance().Face() == &FontDatabase::Singleton().BundledFace());
+      CHECK(cascade.PrimaryFont()->Instance().Face.get() == &FontDatabase::Singleton().BundledFace());
     }
 
     SECTION("Small caps use a smaller font for lowercase letters")
@@ -166,7 +166,7 @@ namespace krys::web::tests
       cascade.Update();
       auto lower = cascade.GlyphDataForCharacter(U'a', false);
       CHECK(lower.Glyph == cascade.PrimaryFont()->GlyphForCharacter(U'A'));
-      CHECK(lower.Font->Instance().Size() == Catch::Approx(14.f));
+      CHECK(lower.Font->Instance().Size == Catch::Approx(14.f));
       CHECK(cascade.GlyphDataForCharacter(U'A', false).Font.get() == cascade.PrimaryFont().get());
     }
 
@@ -177,7 +177,7 @@ namespace krys::web::tests
       description.SetFontSizeAdjust({.Value = 0.4f});
       FontCascade cascade {FontCascadeDescription {description}};
       cascade.Update();
-      CHECK(cascade.PrimaryFont()->Instance().Size() == Catch::Approx(10.f));
+      CHECK(cascade.PrimaryFont()->Instance().Size == Catch::Approx(10.f));
       CHECK(*cascade.PrimaryFont()->GetFontMetrics().XHeight() == Catch::Approx(8.f));
 
       // Cap height, and loaded fonts.
@@ -189,14 +189,14 @@ namespace krys::web::tests
       Ref<SharedBuffer> buffer = SharedBuffer::Create(krys::move(bytes));
       auto data = WebFontData::Create(*buffer, {});
       REQUIRE(data);
-      CHECK(data->CreateInstance(description, false, false, FontCreationContext {}).Size()
+      CHECK(data->CreateInstance(description, false, false, FontCreationContext {}).Size
             == Catch::Approx(10.f));
 
       // from-font resolves to the primary font's aspect value, which leaves the primary font's size alone.
       description.SetFontSizeAdjust({.Type = FontSizeAdjust::ValueType::FromFont});
       FontCascade fromFont {FontCascadeDescription {description}};
       fromFont.Update();
-      CHECK(fromFont.PrimaryFont()->Instance().Size() == Catch::Approx(20.f));
+      CHECK(fromFont.PrimaryFont()->Instance().Size == Catch::Approx(20.f));
       auto resolved = fromFont.GetFontDescription().GetFontSizeAdjust();
       CHECK(resolved.IsFromFont());
       REQUIRE(resolved.Value);
@@ -208,7 +208,7 @@ namespace krys::web::tests
       liberation.SetFamilies({StringAtom {u8"Liberation Sans"}});
       FontCascade inherited {krys::move(liberation)};
       inherited.Update();
-      CHECK(inherited.PrimaryFont()->Instance().Size() == Catch::Approx(20.f * 0.8f * 2048.f / 1082.f));
+      CHECK(inherited.PrimaryFont()->Instance().Size == Catch::Approx(20.f * 0.8f * 2048.f / 1082.f));
     }
 
     SECTION("Cascades with equal descriptions share their fonts")

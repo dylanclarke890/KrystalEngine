@@ -133,7 +133,7 @@ namespace krys::web::tests
       controller.Advance(run.Length(), &buffer, GlyphIterationStyle::IncludePartialGlyphs, &fallbackFonts);
       REQUIRE(fallbackFonts.size() == 1);
       auto &arabic = **fallbackFonts.begin();
-      CHECK(arabic.Instance().Face() == &FontDatabase::Singleton().BundledArabicFace());
+      CHECK(arabic.Instance().Face.get() == &FontDatabase::Singleton().BundledArabicFace());
 
       // One glyph a letter (the font draws lam-alef as two joined glyphs), emitted in string order.
       REQUIRE(buffer.Size() == 4);
@@ -157,7 +157,7 @@ namespace krys::web::tests
       CHECK(liberation.Width(Rtl(u8"٣")) > 0);
       auto font = liberation.FontForCombiningCharacterSequence(u8"٣");
       REQUIRE(font);
-      CHECK(font->Instance().Face() == &FontDatabase::Singleton().BundledArabicFace());
+      CHECK(font->Instance().Face.get() == &FontDatabase::Singleton().BundledArabicFace());
     }
 
     SECTION("Marks don't advance")
@@ -183,10 +183,10 @@ namespace krys::web::tests
       ComplexTextController controller {ahem, run};
       controller.Advance(run.Length(), nullptr, GlyphIterationStyle::IncludePartialGlyphs, &fallbackFonts);
       REQUIRE(fallbackFonts.size() == 1);
-      CHECK((*fallbackFonts.begin())->Instance().Face() == &FontDatabase::Singleton().BundledFace());
+      CHECK((*fallbackFonts.begin())->Instance().Face == &FontDatabase::Singleton().BundledFace());
       auto font = ahem.FontForCombiningCharacterSequence(u8"a\u0301");
       REQUIRE(font);
-      CHECK(font->Instance().Face() == &FontDatabase::Singleton().BundledFace());
+      CHECK(font->Instance().Face.get() == &FontDatabase::Singleton().BundledFace());
       // A single character keeps the family's font.
       CHECK(ahem.FontForCombiningCharacterSequence(u8"a").get() == ahem.PrimaryFont().get());
     }

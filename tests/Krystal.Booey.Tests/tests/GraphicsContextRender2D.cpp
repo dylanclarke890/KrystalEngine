@@ -532,7 +532,7 @@ namespace krys::boo::tests
                                / "LiberationSans-Regular.ttf");
     auto faces = database.FacesInFamily(u8"Liberation Sans");
     REQUIRE_FALSE(faces.empty());
-    auto font = web::Font::Create(web::FontInstance {ShareRef(*faces.front()), 20, false, false});
+    auto font = web::Font::Create(web::FontInstance {.Face = ShareRef(*faces.front()), .Size = 20});
 
     const text::Glyph glyphs[] {faces.front()->GlyphIndex(U'K'), faces.front()->GlyphIndex(U'r'),
                                 faces.front()->GlyphIndex(U'y')};
@@ -544,7 +544,7 @@ namespace krys::boo::tests
         context.DrawGlyphs(*font, glyphs, advances, {6, 30}, web::FontSmoothingMode::Antialiased);
       });
 
-    const auto *face = _fonts.FaceFor(*font->Instance().Face(), font->Instance().FaceOptions());
+    const auto *face = _fonts.FaceFor(*font->Instance().Face, font->Instance().FaceOptions());
     REQUIRE(face);
     auto direct = Draw(
       [&](gfx::Renderer2D &renderer)

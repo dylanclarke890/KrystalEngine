@@ -232,7 +232,7 @@ namespace krys::web
 
     KRYS_NODISCARD float SizePerUnit() const noexcept
     {
-      return Instance().Size() / (GetFontMetrics().UnitsPerEm() ? GetFontMetrics().UnitsPerEm() : 1);
+      return Instance().Size / (GetFontMetrics().UnitsPerEm() ? GetFontMetrics().UnitsPerEm() : 1);
     }
 
     KRYS_NODISCARD float MaxCharWidth() const noexcept

@@ -138,7 +138,7 @@ namespace krys::web
     }
     else
     {
-      _fontMetrics.SetIdeogramWidth(Instance().Size());
+      _fontMetrics.SetIdeogramWidth(Instance().Size);
     }
 
     // spaceWidth() handles adding in the synthetic bold.
@@ -259,7 +259,8 @@ namespace krys::web
     DerivedFonts &derivedFontData = EnsureDerivedFontData();
     if (!derivedFontData.VerticalRightOrientationFont)
     {
-      auto verticalRightInstance = FontInstance::CloneWithOrientation(_instance, FontOrientation::Horizontal);
+      auto verticalRightInstance = _instance;
+      verticalRightInstance.Orientation = FontOrientation::Horizontal;
       derivedFontData.VerticalRightOrientationFont =
         Create(verticalRightInstance, GetOrigin(), FontIsInterstitial::No, Visibility::Visible,
                IsOrientationFallback::Yes);
@@ -503,8 +504,8 @@ namespace krys::web
   /// @brief Converts lengths in font units to pixels at the font's size.
   KRYS_NODISCARD static float Scale(const FontInstance &instance) noexcept
   {
-    auto *face = instance.Face();
-    return face && face->UnitsPerEm() ? instance.Size() / static_cast<float>(face->UnitsPerEm()) : 0;
+    auto *face = instance.Face.get();
+    return face && face->UnitsPerEm() ? instance.Size / static_cast<float>(face->UnitsPerEm()) : 0;
   }
 
   KRYS_NODISCARD static text::GlyphOrientation ToGlyphOrientation(FontOrientation orientation) noexcept
@@ -515,12 +516,12 @@ namespace krys::web
 
   void Font::InitMetrics() noexcept
   {
-    if (!_instance.Size() || !_instance.Face())
+    if (!_instance.Size || !_instance.Face)
     {
       return;
     }
 
-    auto &freeTypeFace = *_instance.Face();
+    auto &freeTypeFace = *_instance.Face;
     const auto faceMetrics = freeTypeFace.Metrics();
     float scale = Scale(_instance);
 
@@ -545,20 +546,19 @@ namespace krys::web
     // The scale factor of the font matrix is the font's size (a synthetic oblique skew doesn't change it).
     underlinePosition = -((faceMetrics.UnderlinePosition + faceMetrics.UnderlineThickness / 2.f)
                           / static_cast<float>(*unitsPerEm))
-                        * _instance.Size();
-    underlineThickness =
-      (faceMetrics.UnderlineThickness / static_cast<float>(*unitsPerEm)) * _instance.Size();
+                        * _instance.Size;
+    underlineThickness = (faceMetrics.UnderlineThickness / static_cast<float>(*unitsPerEm)) * _instance.Size;
 
     // We approximate capHeight and xHeight from the glyphs' extents unless the OS/2 table has them.
     auto heightOfCharacter = [&](char32 character) -> float
     {
       auto bounds = freeTypeFace.GlyphBounds(freeTypeFace.GlyphIndex(character),
-                                             ToGlyphOrientation(_instance.Orientation()));
+                                             ToGlyphOrientation(_instance.Orientation));
       if (!bounds)
       {
         return 0;
       }
-      return (_instance.Orientation() == FontOrientation::Horizontal ? bounds->Height() : bounds->Width())
+      return (_instance.Orientation == FontOrientation::Horizontal ? bounds->Height() : bounds->Width())
              * scale;
     };
     if (!capHeight.has_value() || !capHeight.value())
@@ -599,11 +599,11 @@ namespace krys::web
   RefPtr<Font> Font::CreateScaledFont(const FontDescription &fontDescription,
                                       float scaleFactor) const noexcept
   {
-    auto *face = _instance.Face();
-    krys_debug_assert(face);
-    return Font::Create(FontInstance(ShareRef(*face), scaleFactor * _instance.Size(),
-                                     _instance.SyntheticBold(), _instance.SyntheticOblique(),
-                                     fontDescription.Orientation()),
+    krys_debug_assert(_instance.Face);
+    return Font::Create({.Face = _instance.Face,
+                         .Size = scaleFactor * _instance.Size,
+                         .Synthetic = _instance.Synthetic,
+                         .Orientation = fontDescription.Orientation()},
                         GetOrigin(), FontIsInterstitial::No);
   }
 
@@ -634,7 +634,7 @@ namespace krys::web
 
   bool Font::FaceSupportsCodePoint(char32 character, Maybe<char32> variation) const noexcept
   {
-    auto *face = _instance.Face();
+    auto *face = _instance.Face.get();
     if (!face)
     {
       return false;
@@ -644,13 +644,13 @@ namespace krys::web
 
   RectF Font::MeasureGlyphBounds(text::Glyph glyph) const noexcept
   {
-    if (!_instance.Size() || !_instance.Face())
+    if (!_instance.Size || !_instance.Face)
     {
       return RectF();
     }
 
-    auto bounds = _instance.Face()->GlyphBounds(glyph, ToGlyphOrientation(_instance.Orientation()),
-                                                _instance.Synthetic());
+    auto bounds =
+      _instance.Face->GlyphBounds(glyph, ToGlyphOrientation(_instance.Orientation), _instance.Synthetic);
     if (!bounds)
     {
       return RectF();
@@ -687,22 +687,22 @@ namespace krys::web
 
   Path Font::MeasureGlyphPath(text::Glyph glyph) const noexcept
   {
-    auto *face = _instance.Face();
-    if (!_instance.Size() || !face)
+    auto *face = _instance.Face.get();
+    if (!_instance.Size || !face)
     {
       return Path();
     }
-    return Path::FromPaintPath(face->GlyphOutline(glyph, _instance.Size(), _instance.Synthetic()));
+    return Path::FromPaintPath(face->GlyphOutline(glyph, _instance.Size, _instance.Synthetic));
   }
 
   float Font::MeasureGlyphWidth(text::Glyph glyph) const noexcept
   {
-    if (!_instance.Size() || !_instance.Face())
+    if (!_instance.Size || !_instance.Face)
     {
       return 0;
     }
 
-    const auto advance = _instance.Face()->GlyphAdvance(glyph, ToGlyphOrientation(_instance.Orientation()));
+    const auto advance = _instance.Face->GlyphAdvance(glyph, ToGlyphOrientation(_instance.Orientation));
     if (!advance)
     {
       return _spaceWidth;
@@ -714,7 +714,7 @@ namespace krys::web
   bool GlyphPage::Fill(Span<const char32> codePoints) noexcept
   {
     const Font &font = GetFont();
-    auto *face = font.Instance().Face();
+    auto *face = font.Instance().Face.get();
     if (!face)
     {
       return false;

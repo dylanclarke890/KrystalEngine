@@ -100,7 +100,7 @@ namespace krys::web
 
     // The font's metrics are at its own size, which @font-face's size-adjust can make differ from the
     // computed size.
-    auto aspectValue = fontSizeAdjust.Resolve(font.Instance().Size(), font.GetFontMetrics());
+    auto aspectValue = fontSizeAdjust.Resolve(font.Instance().Size, font.GetFontMetrics());
     if (!aspectValue)
     {
       return;

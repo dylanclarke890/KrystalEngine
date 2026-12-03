@@ -414,8 +414,8 @@ namespace krys::web::css::tests
          << " / " << reinterpret_cast<const char *>(utf8_string(testCase.Style).c_str()));
     CHECK(Width(fixture, u8"t") == testCase.Width);
     auto font = PrimaryFont(fixture, u8"t");
-    CHECK(font->Instance().SyntheticBold() == testCase.SyntheticBold);
-    CHECK_FALSE(font->Instance().SyntheticOblique());
+    CHECK(font->Instance().Synthetic.Bold == testCase.SyntheticBold);
+    CHECK_FALSE(font->Instance().Synthetic.Oblique);
   }
 
   TEST_CASE("CSSFontFace: features from @font-face, @font-feature-values and the properties",
@@ -601,7 +601,7 @@ namespace krys::web::css::tests
 
     auto faceOf = [&](DOMStringView id)
     {
-      return PrimaryFont(fixture, id)->Instance().Face();
+      return PrimaryFont(fixture, id)->Instance().Face.get();
     };
 
     SECTION("optical sizing is the font size in pixels")
@@ -645,11 +645,11 @@ namespace krys::web::css::tests
 
     CHECK(Width(fixture, u8"a") == 100);
     CHECK(Width(fixture, u8"b") == 130);
-    CHECK_FALSE(PrimaryFont(fixture, u8"b")->Instance().SyntheticBold());
+    CHECK_FALSE(PrimaryFont(fixture, u8"b")->Instance().Synthetic.Bold);
     CHECK(Width(fixture, u8"c") == 130);
-    CHECK_FALSE(PrimaryFont(fixture, u8"c")->Instance().SyntheticOblique());
+    CHECK_FALSE(PrimaryFont(fixture, u8"c")->Instance().Synthetic.Oblique);
     CHECK(Width(fixture, u8"d") == 110);
-    CHECK_FALSE(PrimaryFont(fixture, u8"d")->Instance().SyntheticOblique());
+    CHECK_FALSE(PrimaryFont(fixture, u8"d")->Instance().Synthetic.Oblique);
     CHECK(Width(fixture, u8"e") == 200);
   }
 }
