@@ -541,7 +541,7 @@ namespace krys::boo::tests
       [&](web::GraphicsContext &context)
       {
         context.SetFillColor(Colour::blue);
-        context.DrawGlyphs(*font, glyphs, advances, {6, 30}, web::FontSmoothingMode::Antialiased);
+        context.DrawGlyphs(*font, glyphs, advances, {6, 30});
       });
 
     const auto *face = _fonts.FaceFor(*font->Instance().Face, font->Instance().FaceOptions());

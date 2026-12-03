@@ -2062,7 +2062,7 @@ namespace krys::web
         {
           size_t glyphCount = nextGlyph - lastFrom;
           context.DrawGlyphs(*fontData, glyphBuffer.Glyphs(lastFrom, glyphCount),
-                             glyphBuffer.Advances(lastFrom, glyphCount), startPoint, FontSmoothingMode::Auto);
+                             glyphBuffer.Advances(lastFrom, glyphCount), startPoint);
         }
         lastFrom = nextGlyph;
         fontData = nextFontData;
@@ -2078,7 +2078,7 @@ namespace krys::web
     {
       size_t glyphCount = nextGlyph - lastFrom;
       context.DrawGlyphs(*fontData, glyphBuffer.Glyphs(lastFrom, glyphCount),
-                         glyphBuffer.Advances(lastFrom, glyphCount), startPoint, FontSmoothingMode::Auto);
+                         glyphBuffer.Advances(lastFrom, glyphCount), startPoint);
     }
     point.SetX(nextX);
   }

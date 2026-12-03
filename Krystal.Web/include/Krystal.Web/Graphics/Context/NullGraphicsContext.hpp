@@ -195,8 +195,7 @@ namespace krys::web
     {
     }
 
-    void DrawGlyphs(const Font &, Span<const text::Glyph>, Span<const SizeF>, const PointF &,
-                    FontSmoothingMode) noexcept final
+    void DrawGlyphs(const Font &, Span<const text::Glyph>, Span<const SizeF>, const PointF &) noexcept final
     {
     }
 

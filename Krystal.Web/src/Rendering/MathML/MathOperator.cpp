@@ -630,7 +630,7 @@ namespace krys::web
     // FIXME: If we're just drawing a single glyph, why do we need to compute an advance?
     auto advance = SizeF(AdvanceWidthForGlyph(data), 0);
     info.Context().DrawGlyphs(*data.Font, Span<const text::Glyph>(&data.Glyph, 1),
-                              Span<const SizeF>(&advance, 1), PointF(origin), FontSmoothingMode::Auto);
+                              Span<const SizeF>(&advance, 1), PointF(origin));
 
     return glyphPaintRect;
   }
@@ -922,6 +922,6 @@ namespace krys::web
     // FIXME: If we're just drawing a single glyph, why do we need to compute an advance?
     auto advance = SizeF(AdvanceWidthForGlyph(glyphData), 0);
     paintInfo.Context().DrawGlyphs(*glyphData.Font, Span<const text::Glyph>(&glyphData.Glyph, 1),
-                                   Span<const SizeF>(&advance, 1), origin, FontSmoothingMode::Auto);
+                                   Span<const SizeF>(&advance, 1), origin);
   }
 }

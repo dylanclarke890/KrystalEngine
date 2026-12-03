@@ -447,13 +447,12 @@ namespace krys::web::display_list
     List<text::Glyph> _glyphs;
     List<SizeF> _advances;
     PointF _localAnchor;
-    FontSmoothingMode _fontSmoothingMode;
 
   public:
     constexpr static std::string_view Name = "draw-glyphs";
 
     DrawGlyphs(Ref<const web::Font> &&font, List<text::Glyph> &&glyphs, List<SizeF> &&advances,
-               const PointF &localAnchor, FontSmoothingMode smoothingMode) noexcept;
+               const PointF &localAnchor) noexcept;
 
     KRYS_NODISCARD Ref<const web::Font> GetFont() const noexcept
     {
@@ -478,11 +477,6 @@ namespace krys::web::display_list
     KRYS_NODISCARD PointF LocalAnchor() const noexcept
     {
       return _localAnchor;
-    }
-
-    KRYS_NODISCARD FontSmoothingMode GetFontSmoothingMode() const noexcept
-    {
-      return _fontSmoothingMode;
     }
 
     void Apply(GraphicsContext &) const noexcept;

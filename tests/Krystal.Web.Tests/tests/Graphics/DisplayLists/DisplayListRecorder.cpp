@@ -297,7 +297,7 @@ namespace krys::web::tests
     DisplayListRecorder recorder({100, 100});
     const text::Glyph glyphs[] {1, 2, 3};
     const SizeF advances[] {{16, 0}, {16, 0}, {16, 0}};
-    recorder.DrawGlyphs(*font, glyphs, advances, {5, 20}, FontSmoothingMode::Antialiased);
+    recorder.DrawGlyphs(*font, glyphs, advances, {5, 20});
 
     auto displayList = recorder.TakeDisplayList();
     REQUIRE(displayList->Items().size() == 1u);
@@ -309,7 +309,6 @@ namespace krys::web::tests
     CHECK(displayList->AsText({}) == u8R"(
 (draw-glyphs
   (local-anchor (5,20))
-  (font-smoothing-mode antialiased)
   (length 3)))");
   }
 

@@ -29,7 +29,6 @@ namespace krys::web::tests
   (double 0))
 (draw-glyphs
   (local-anchor (0,14))
-  (font-smoothing-mode auto)
   (length 2)))");
 
     CHECK(Painted(u8"<style>body{margin:0;font:16px sans-serif}span{text-decoration:overline line-through "
@@ -51,7 +50,6 @@ namespace krys::web::tests
   (double 0))
 (draw-glyphs
   (local-anchor (0,14))
-  (font-smoothing-mode auto)
   (length 2))
 (draw-lines-for-text
   (point (0,8.66))
@@ -95,7 +93,6 @@ namespace krys::web::tests
   (double 0))
 (draw-glyphs
   (local-anchor (0,14))
-  (font-smoothing-mode auto)
   (length 5)))");
   }
 
@@ -120,7 +117,6 @@ namespace krys::web::tests
   (double 1))
 (draw-glyphs
   (local-anchor (0,14))
-  (font-smoothing-mode auto)
   (length 2)))");
 
     CHECK(Painted(u8"<style>body{margin:0;font:16px sans-serif}span{text-decoration:underline wavy "
@@ -140,7 +136,6 @@ namespace krys::web::tests
 (restore)
 (draw-glyphs
   (local-anchor (0,14))
-  (font-smoothing-mode auto)
   (length 2)))");
   }
 
@@ -172,7 +167,6 @@ namespace krys::web::tests
   (double 0))
 (draw-glyphs
   (local-anchor (0,14))
-  (font-smoothing-mode auto)
   (length 2))
 (set-state
   (change-flags [drop-shadow])

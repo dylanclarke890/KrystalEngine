@@ -25,7 +25,6 @@
 
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
-#include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontFeatureValues.hpp"
 
 namespace krys::web
@@ -267,20 +266,5 @@ namespace krys
       return krys::CombineFastHashes(false);
     }
     return krys::CombineFastHashes(true, key.GetValues());
-  }
-}
-
-namespace krys::web
-{
-  TextStream &operator<<(TextStream &ts, FontSmoothingMode mode) noexcept
-  {
-    switch (mode)
-    {
-      case FontSmoothingMode::Auto:                ts << "auto"; break;
-      case FontSmoothingMode::None:                ts << "none"; break;
-      case FontSmoothingMode::Antialiased:         ts << "antialiased"; break;
-      case FontSmoothingMode::SubpixelAntialiased: ts << "subpixel-antialiased"; break;
-    }
-    return ts;
   }
 }

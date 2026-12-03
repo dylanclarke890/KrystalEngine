@@ -48,14 +48,6 @@ namespace krys::web
     GeometricPrecision,
   };
 
-  enum class FontSmoothingMode : uint8
-  {
-    Auto,
-    None,
-    Antialiased,
-    SubpixelAntialiased,
-  };
-
   enum class FontOrientation : bool
   {
     Horizontal,
@@ -202,8 +194,6 @@ namespace krys::web
 
 namespace krys
 {
-  class TextStream;
-
   template <>
   struct MarkableTraits<web::FontVariantAlternatesValues>
   {
@@ -482,9 +472,4 @@ namespace krys
   {
     KRYS_NODISCARD size_t operator()(const web::FontVariantAlternates &key) const noexcept;
   };
-}
-
-namespace krys::web
-{
-  TextStream &operator<<(TextStream &ts, FontSmoothingMode mode) noexcept;
 }

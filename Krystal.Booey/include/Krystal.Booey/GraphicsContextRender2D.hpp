@@ -114,8 +114,8 @@ namespace krys::boo
 
     void ClipToImageBuffer(web::ImageBuffer &, const RectF &) noexcept override;
 
-    void DrawGlyphs(const web::Font &, Span<const text::Glyph>, Span<const SizeF>, const PointF &,
-                    web::FontSmoothingMode) noexcept override;
+    void DrawGlyphs(const web::Font &, Span<const text::Glyph>, Span<const SizeF>,
+                    const PointF &) noexcept override;
 
     void DrawLinesForText(const PointF &origin, float thickness, Span<const SegmentF> lineSegments,
                           bool isPrinting, bool doubleUnderlines, web::LineStyle) noexcept override;

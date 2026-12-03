@@ -309,12 +309,10 @@ namespace krys::web
   }
 
   void DisplayListRecorder::DrawGlyphs(const Font &font, Span<const text::Glyph> glyphs,
-                                       Span<const SizeF> advances, const PointF &localAnchor,
-                                       FontSmoothingMode smoothingMode) noexcept
+                                       Span<const SizeF> advances, const PointF &localAnchor) noexcept
   {
     AppendDrawingItem(dl::DrawGlyphs(ShareRef(font), List<text::Glyph>(glyphs.begin(), glyphs.end()),
-                                     List<SizeF>(advances.begin(), advances.end()), localAnchor,
-                                     smoothingMode));
+                                     List<SizeF>(advances.begin(), advances.end()), localAnchor));
   }
 
   void DisplayListRecorder::DrawDisplayList(const DisplayList &displayList) noexcept

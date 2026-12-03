@@ -600,8 +600,8 @@ namespace krys::web
     virtual void DrawEmphasisMarks(const FontCascade &, const TextRun &, const StringAtom &mark,
                                    const PointF &, uint32 from = 0, Maybe<uint32> to = null) noexcept;
 
-    virtual void DrawGlyphs(const Font &, Span<const text::Glyph>, Span<const SizeF>, const PointF &,
-                            FontSmoothingMode) noexcept = 0;
+    virtual void DrawGlyphs(const Font &, Span<const text::Glyph>, Span<const SizeF>,
+                            const PointF &) noexcept = 0;
 
     virtual void DrawDisplayList(const DisplayList &) noexcept;
 

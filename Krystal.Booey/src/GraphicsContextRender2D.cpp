@@ -441,8 +441,7 @@ namespace krys::boo
 
   /// @brief Appends @p path to @p into, moved by @p offset.
   void GraphicsContextRender2D::DrawGlyphs(const web::Font &font, Span<const text::Glyph> glyphs,
-                                           Span<const SizeF> advances, const PointF &position,
-                                           web::FontSmoothingMode) noexcept
+                                           Span<const SizeF> advances, const PointF &position) noexcept
   {
     const auto mode = GetTextDrawingMode();
     const bool fill = mode.contains(web::TextDrawingMode::Fill);

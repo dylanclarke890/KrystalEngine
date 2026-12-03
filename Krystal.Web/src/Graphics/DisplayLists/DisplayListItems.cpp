@@ -438,22 +438,21 @@ namespace krys::web::display_list
   }
 
   DrawGlyphs::DrawGlyphs(Ref<const web::Font> &&font, List<text::Glyph> &&glyphs, List<SizeF> &&advances,
-                         const PointF &localAnchor, FontSmoothingMode smoothingMode) noexcept
+                         const PointF &localAnchor) noexcept
       : _font(krys::move(font)), _glyphs(krys::move(glyphs)), _advances(krys::move(advances)),
-        _localAnchor(localAnchor), _fontSmoothingMode(smoothingMode)
+        _localAnchor(localAnchor)
   {
   }
 
   void DrawGlyphs::Apply(GraphicsContext &context) const noexcept
   {
-    context.DrawGlyphs(*_font, _glyphs, _advances, _localAnchor, _fontSmoothingMode);
+    context.DrawGlyphs(*_font, _glyphs, _advances, _localAnchor);
   }
 
   void DrawGlyphs::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
   {
     // FIXME: dump more stuff.
     ts.DumpProperty(u8"local-anchor", LocalAnchor());
-    ts.DumpProperty(u8"font-smoothing-mode", GetFontSmoothingMode());
     ts.DumpProperty(u8"length", Length());
   }
 
