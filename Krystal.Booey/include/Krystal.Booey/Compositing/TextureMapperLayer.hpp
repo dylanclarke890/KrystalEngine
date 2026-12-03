@@ -31,7 +31,7 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp"
 
 namespace krys::boo
@@ -72,7 +72,7 @@ namespace krys::boo
       RoundedRect BackdropFiltersRect;
       Colour SolidColor;
       Colour BackgroundColor;
-      web::FilterOperations Filters;
+      List<krys::FilterFunction> Filters;
       Colour DebugBorderColor;
       float DebugBorderWidth {0};
       int32 RepaintCount {0};
@@ -103,7 +103,7 @@ namespace krys::boo
     TextureMapperBackingStore *_backingStore {nullptr};
     TextureMapperPlatformLayer *_contentsLayer {nullptr};
     float _currentOpacity {1.0};
-    web::FilterOperations _currentFilters;
+    List<krys::FilterFunction> _currentFilters;
     State _state;
     bool _isBackdrop {false};
     bool _isReplica {false};
@@ -204,11 +204,11 @@ namespace krys::boo
 
     void SetContentsRectClipsDescendants(bool clips) noexcept;
 
-    void SetFilters(const web::FilterOperations &filters) noexcept;
+    void SetFilters(List<krys::FilterFunction> filters) noexcept;
 
     KRYS_NODISCARD bool HasFilters() const noexcept
     {
-      return !_currentFilters.IsEmpty();
+      return !_currentFilters.empty();
     }
 
     void SetShowDebugBorder(bool showDebugBorder) noexcept

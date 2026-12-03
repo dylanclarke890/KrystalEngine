@@ -1465,6 +1465,7 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Filters/FilterEffectApplier.hpp
   include/Krystal.Web/Graphics/Filters/FilterEffectGeometry.hpp
   include/Krystal.Web/Graphics/Filters/FilterFunction.hpp
+  include/Krystal.Web/Graphics/Filters/FilterFunctions.hpp
   include/Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp
   include/Krystal.Web/Graphics/Filters/FilterImage.hpp
   include/Krystal.Web/Graphics/Filters/FilterOperation.hpp
@@ -1646,6 +1647,7 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Filters/Filter.cpp
   src/Graphics/Filters/FilterEffect.cpp
   src/Graphics/Filters/FilterFunction.cpp
+  src/Graphics/Filters/FilterFunctions.cpp
   src/Graphics/Filters/FilterGraphBuilder.cpp
   src/Graphics/Filters/FilterImage.cpp
   src/Graphics/Filters/FilterOperation.cpp

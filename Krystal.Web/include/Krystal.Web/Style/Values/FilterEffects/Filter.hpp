@@ -27,8 +27,11 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Paint/FilterFunction.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web
@@ -174,17 +177,10 @@ namespace krys::web
 
     // MARK: - Platform
 
-    template <>
-    struct ToPlatform<FilterValue>
-    {
-      KRYS_NODISCARD Ref<FilterOperation> operator()(const FilterValue &) noexcept;
-    };
-
-    template <>
-    struct ToPlatform<Filter>
-    {
-      KRYS_NODISCARD FilterOperations operator()(const Filter &) noexcept;
-    };
+    /// @brief The filter functions @p filter applies, its shadows' colours resolved in @p style; none when it
+    /// refers to an SVG filter, which only painting applies.
+    KRYS_NODISCARD Maybe<List<krys::FilterFunction>> ToFilterFunctions(const Filter &filter,
+                                                                       const RenderStyle &style) noexcept;
   }
 }
 

@@ -13,7 +13,6 @@
 
 namespace krys::web
 {
-  class FilterOperations;
   class GraphicsLayer;
   class Image;
 }
@@ -121,7 +120,7 @@ namespace krys::boo
     /// its layer's group.
     void SetMaskMode(bool maskMode) noexcept;
 
-    void BeginGroup(float opacity, BlendMode blendMode, const web::FilterOperations &filters,
+    void BeginGroup(float opacity, BlendMode blendMode, Span<const krys::FilterFunction> filters,
                     FilterEdgeMode blurEdgeMode = FilterEdgeMode::None) noexcept;
 
     void EndGroup() noexcept;

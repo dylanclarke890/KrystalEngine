@@ -20,7 +20,7 @@
 #include "Krystal.Booey/Compositing/TextureMapperAnimation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimationValue.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFloatAnimationValue.hpp"
@@ -32,85 +32,32 @@ namespace krys::boo
 {
   namespace
   {
-    KRYS_NODISCARD RefPtr<web::FilterOperation> BlendFunc(const web::FilterOperation *fromOp,
-                                                          web::FilterOperation &toOp, double progress,
-                                                          bool blendToPassthrough = false) noexcept
-    {
-      return toOp.Blend(fromOp, web::BlendingContext(progress), blendToPassthrough);
-    }
-
-    KRYS_NODISCARD web::FilterOperations ApplyFilterAnimation(const web::FilterOperations &from,
-                                                              const web::FilterOperations &to,
-                                                              double progress) noexcept
+    KRYS_NODISCARD List<krys::FilterFunction> ApplyFilterAnimation(Span<const krys::FilterFunction> from,
+                                                                   Span<const krys::FilterFunction> to,
+                                                                   double progress) noexcept
     {
       // First frame of an animation.
       if (!progress)
       {
-        return from;
+        return List<krys::FilterFunction>(from.begin(), from.end());
       }
 
       // Last frame of an animation.
-      if (progress == 1)
+      if (progress == 1 || (!from.empty() && !to.empty() && !web::FunctionKindsMatch(from, to)))
       {
-        return to;
+        return List<krys::FilterFunction>(to.begin(), to.end());
       }
 
-      if (!from.IsEmpty() && !to.IsEmpty() && !from.OperationsMatch(to))
+      // A function missing from one list is blended with the identity.
+      const auto size = std::max(from.size(), to.size());
+      List<krys::FilterFunction> functions;
+      functions.reserve(size);
+      for (size_t i = 0; i < size; ++i)
       {
-        return to;
+        functions.push_back(web::Blend(i < from.size() ? &from[i] : nullptr, i < to.size() ? &to[i] : nullptr,
+                                       web::BlendingContext(progress)));
       }
-
-      size_t fromSize = from.size();
-      size_t toSize = to.size();
-      size_t size = std::max(fromSize, toSize);
-
-      List<Ref<web::FilterOperation>> operations;
-      operations.reserve(size);
-
-      for (size_t i = 0; i < size; i++)
-      {
-        RefPtr<web::FilterOperation> fromOp;
-        if (i < fromSize)
-        {
-          fromOp = from[i];
-        }
-        RefPtr<web::FilterOperation> toOp;
-        if (i < toSize)
-        {
-          toOp = to[i];
-        }
-        RefPtr<web::FilterOperation> blendedOp =
-          toOp ? BlendFunc(fromOp.get(), *toOp, progress)
-               : (fromOp ? BlendFunc(nullptr, *fromOp, progress, true) : nullptr);
-        if (blendedOp)
-        {
-          operations.push_back(ShareRef(*blendedOp));
-        }
-        else if (progress > 0.5)
-        {
-          if (toOp)
-          {
-            operations.push_back(ShareRef(*toOp));
-          }
-          else
-          {
-            operations.emplace_back(web::PassthroughFilterOperation::Create());
-          }
-        }
-        else
-        {
-          if (fromOp)
-          {
-            operations.push_back(ShareRef(*fromOp));
-          }
-          else
-          {
-            operations.emplace_back(web::PassthroughFilterOperation::Create());
-          }
-        }
-      }
-
-      return web::FilterOperations(krys::move(operations));
+      return functions;
     }
 
     KRYS_NODISCARD bool ShouldReverseAnimationValue(web::GraphicsLayerAnimation::Direction direction,

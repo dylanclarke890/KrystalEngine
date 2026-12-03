@@ -25,8 +25,9 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimationValue.hpp"
 
 namespace krys::web
@@ -35,19 +36,17 @@ namespace krys::web
   class GraphicsLayerFilterAnimationValue : public GraphicsLayerAnimationValue
   {
   private:
-    FilterOperations _value;
+    List<krys::FilterFunction> _value;
 
   public:
-    GraphicsLayerFilterAnimationValue(double keyTime, FilterOperations value,
+    GraphicsLayerFilterAnimationValue(double keyTime, List<krys::FilterFunction> value,
                                       const TimingFunction *timingFunction = nullptr) noexcept
         : GraphicsLayerAnimationValue(keyTime, timingFunction), _value(krys::move(value))
     {
     }
 
-    explicit GraphicsLayerFilterAnimationValue(const GraphicsLayerFilterAnimationValue &other) noexcept
-        : GraphicsLayerAnimationValue(other), _value(other._value.Clone())
-    {
-    }
+    explicit GraphicsLayerFilterAnimationValue(const GraphicsLayerFilterAnimationValue &other) noexcept =
+      default;
 
     GraphicsLayerFilterAnimationValue(GraphicsLayerFilterAnimationValue &&) noexcept = default;
 
@@ -56,7 +55,7 @@ namespace krys::web
       return CreateUnique<GraphicsLayerFilterAnimationValue>(*this);
     }
 
-    KRYS_NODISCARD const FilterOperations &Value() const noexcept
+    KRYS_NODISCARD const List<krys::FilterFunction> &Value() const noexcept
     {
       return _value;
     }

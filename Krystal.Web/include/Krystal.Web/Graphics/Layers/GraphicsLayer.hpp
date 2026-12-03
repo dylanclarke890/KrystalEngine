@@ -41,8 +41,8 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Paint/WindRule.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerClient.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp"
@@ -122,8 +122,8 @@ namespace krys::web
     float _opacity {1};
     float _zPosition {0};
 
-    FilterOperations _filters;
-    FilterOperations _backdropFilters;
+    List<krys::FilterFunction> _filters;
+    List<krys::FilterFunction> _backdropFilters;
 
     BlendMode _blendMode {BlendMode::Normal};
 
@@ -536,22 +536,22 @@ namespace krys::web
 
     virtual void SetOpacity(float opacity) noexcept;
 
-    KRYS_NODISCARD const FilterOperations &Filters() const noexcept
+    KRYS_NODISCARD const List<krys::FilterFunction> &Filters() const noexcept
     {
       return _filters;
     }
 
     // Returns true if filter can be rendered by the compositor.
-    virtual bool SetFilters(const FilterOperations &filters) noexcept;
+    virtual bool SetFilters(List<krys::FilterFunction> filters) noexcept;
 
-    KRYS_NODISCARD const FilterOperations &BackdropFilters() const noexcept
+    KRYS_NODISCARD const List<krys::FilterFunction> &BackdropFilters() const noexcept
     {
       return _backdropFilters;
     }
 
-    virtual bool SetBackdropFilters(const FilterOperations &filters) noexcept
+    virtual bool SetBackdropFilters(List<krys::FilterFunction> filters) noexcept
     {
-      _backdropFilters = filters;
+      _backdropFilters = krys::move(filters);
       return true;
     }
 
@@ -1041,10 +1041,10 @@ namespace krys::web
       _backdropFilters = {};
     }
 
-    // Given a GraphicsLayerKeyframeValueList containing filterOperations, return true if the operations are
-    // valid.
+    /// @brief The index of the first keyframe of @p valueList, a list of filters, whose filter isn't empty,
+    /// when the others' are empty or the same functions in the same order; -1 when not.
     KRYS_NODISCARD static int32
-      ValidateFilterOperations(const GraphicsLayerKeyframeValueList &valueList) noexcept;
+      ValidateFilterKeyframes(const GraphicsLayerKeyframeValueList &valueList) noexcept;
 
     KRYS_NODISCARD virtual bool ShouldRepaintOnSizeChange() const noexcept
     {

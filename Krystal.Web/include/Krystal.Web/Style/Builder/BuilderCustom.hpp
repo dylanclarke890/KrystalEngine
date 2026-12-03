@@ -201,12 +201,6 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline FilterOperations ForwardInheritedValue(const FilterOperations &value) noexcept
-  {
-    auto copy = value;
-    return copy;
-  }
-
   KRYS_NODISCARD inline ScrollMarginEdge ForwardInheritedValue(const ScrollMarginEdge &value) noexcept
   {
     auto copy = value;

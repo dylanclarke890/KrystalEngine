@@ -31,6 +31,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFactory.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
@@ -355,7 +356,7 @@ namespace krys::web
 
   bool GraphicsLayer::NeedsBackdrop() const noexcept
   {
-    return !_backdropFilters.IsEmpty();
+    return !_backdropFilters.empty();
   }
 
   void GraphicsLayer::SetPreserves3D(bool b) noexcept
@@ -410,10 +411,10 @@ namespace krys::web
     }
   }
 
-  bool GraphicsLayer::SetFilters(const FilterOperations &filters) noexcept
+  bool GraphicsLayer::SetFilters(List<krys::FilterFunction> filters) noexcept
   {
     krys_debug_assert(_type != Type::Structural);
-    _filters = filters;
+    _filters = krys::move(filters);
     return true;
   }
 
@@ -757,14 +758,14 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD inline const FilterOperations &
-      FilterOperationsAt(const GraphicsLayerKeyframeValueList &valueList, size_t index) noexcept
+    KRYS_NODISCARD inline const List<krys::FilterFunction> &
+      FilterFunctionsAt(const GraphicsLayerKeyframeValueList &valueList, size_t index) noexcept
     {
       return static_cast<const GraphicsLayerFilterAnimationValue &>(valueList.At(index)).Value();
     }
   }
 
-  int32 GraphicsLayer::ValidateFilterOperations(const GraphicsLayerKeyframeValueList &valueList) noexcept
+  int32 GraphicsLayer::ValidateFilterKeyframes(const GraphicsLayerKeyframeValueList &valueList) noexcept
   {
     krys_debug_assert(valueList.Property() == AnimatedProperty::Filter
                       || valueList.Property() == AnimatedProperty::WebkitBackdropFilter);
@@ -778,7 +779,7 @@ namespace krys::web
     size_t firstIndex = 0;
     for (; firstIndex < valueList.Size(); ++firstIndex)
     {
-      if (!FilterOperationsAt(valueList, firstIndex).IsEmpty())
+      if (!FilterFunctionsAt(valueList, firstIndex).empty())
       {
         break;
       }
@@ -789,19 +790,19 @@ namespace krys::web
       return -1;
     }
 
-    const FilterOperations &firstVal = FilterOperationsAt(valueList, firstIndex);
+    const auto &firstVal = FilterFunctionsAt(valueList, firstIndex);
 
     for (size_t i = firstIndex + 1; i < valueList.Size(); ++i)
     {
-      const FilterOperations &val = FilterOperationsAt(valueList, i);
+      const auto &val = FilterFunctionsAt(valueList, i);
 
       // An empty filter list matches anything.
-      if (val.IsEmpty())
+      if (val.empty())
       {
         continue;
       }
 
-      if (!firstVal.OperationsMatch(val))
+      if (!FunctionKindsMatch(firstVal, val))
       {
         return -1;
       }

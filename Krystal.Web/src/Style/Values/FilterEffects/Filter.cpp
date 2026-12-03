@@ -255,18 +255,58 @@ namespace krys::web::style
 
   // MARK: - Platform
 
-  Ref<FilterOperation> ToPlatform<FilterValue>::operator()(const FilterValue &value) noexcept
+  Maybe<List<krys::FilterFunction>> ToFilterFunctions(const Filter &filter, const RenderStyle &style) noexcept
   {
-    return value.Value;
-  }
-
-  FilterOperations ToPlatform<Filter>::operator()(const Filter &value) noexcept
-  {
-    List<Ref<FilterOperation>> operations;
-    for (const auto &filterValue : value)
+    using Kind = krys::FilterFunction::Kind;
+    List<krys::FilterFunction> functions;
+    for (const auto &value : filter)
     {
-      operations.push_back(ConvertToPlatform(filterValue));
+      const auto &operation = *value;
+      auto colourFunction = [&](Kind type, double amount)
+      {
+        functions.push_back(krys::FilterFunction::ColourFunction(type, amount));
+      };
+      switch (operation.GetType())
+      {
+        case FilterOperation::Type::Grayscale:
+          colourFunction(Kind::Grayscale, Downcast<BasicColorMatrixFilterOperation>(operation).Amount());
+          break;
+        case FilterOperation::Type::Sepia:
+          colourFunction(Kind::Sepia, Downcast<BasicColorMatrixFilterOperation>(operation).Amount());
+          break;
+        case FilterOperation::Type::Saturate:
+          colourFunction(Kind::Saturate, Downcast<BasicColorMatrixFilterOperation>(operation).Amount());
+          break;
+        case FilterOperation::Type::HueRotate:
+          colourFunction(Kind::HueRotate, Downcast<BasicColorMatrixFilterOperation>(operation).Amount());
+          break;
+        case FilterOperation::Type::Invert:
+          colourFunction(Kind::Invert, Downcast<BasicComponentTransferFilterOperation>(operation).Amount());
+          break;
+        case FilterOperation::Type::Opacity:
+          colourFunction(Kind::Opacity, Downcast<BasicComponentTransferFilterOperation>(operation).Amount());
+          break;
+        case FilterOperation::Type::Brightness:
+          colourFunction(Kind::Brightness,
+                         Downcast<BasicComponentTransferFilterOperation>(operation).Amount());
+          break;
+        case FilterOperation::Type::Contrast:
+          colourFunction(Kind::Contrast, Downcast<BasicComponentTransferFilterOperation>(operation).Amount());
+          break;
+        case FilterOperation::Type::Blur:
+          functions.push_back(
+            krys::FilterFunction::Blur(Downcast<BlurFilterOperation>(operation).StdDeviation()));
+          break;
+        case FilterOperation::Type::DropShadowWithStyleColor:
+        {
+          const auto &shadow = Downcast<DropShadowFilterOperationWithStyleColor>(operation);
+          functions.push_back(krys::FilterFunction::DropShadow(
+            shadow.Location(), shadow.StdDeviation(), shadow.StyleColor().ResolveColor(style.Color())));
+          break;
+        }
+        default: return null;
+      }
     }
-    return FilterOperations {krys::move(operations)};
+    return functions;
   }
 }

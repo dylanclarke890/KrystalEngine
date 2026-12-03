@@ -890,7 +890,7 @@ namespace krys::boo
     if (valueList.Property() == web::AnimatedProperty::Filter
         || valueList.Property() == web::AnimatedProperty::WebkitBackdropFilter)
     {
-      int32 listIndex = ValidateFilterOperations(valueList);
+      int32 listIndex = ValidateFilterKeyframes(valueList);
       if (listIndex < 0)
       {
         return false;
@@ -899,11 +899,6 @@ namespace krys::boo
       const auto &filters = static_cast<const web::GraphicsLayerFilterAnimationValue &>(
                               valueList.At(static_cast<size_t>(listIndex)))
                               .Value();
-      // The animation of drop-shadow filter with currentColor isn't supported yet.
-      if (filters.HasFilterOfType<web::FilterOperation::Type::DropShadowWithStyleColor>())
-      {
-        return false;
-      }
       if (!FiltersCanBeComposited(filters))
       {
         return false;
@@ -955,17 +950,12 @@ namespace krys::boo
     NotifyChange(AnimationChange);
   }
 
-  bool GraphicsLayerTextureMapper::FiltersCanBeComposited(const web::FilterOperations &filters) noexcept
+  bool GraphicsLayerTextureMapper::FiltersCanBeComposited(Span<const krys::FilterFunction> filters) noexcept
   {
-    if (!filters.size())
-    {
-      return false;
-    }
-
-    return !filters.HasReferenceFilter();
+    return !filters.empty();
   }
 
-  bool GraphicsLayerTextureMapper::SetFilters(const web::FilterOperations &filters) noexcept
+  bool GraphicsLayerTextureMapper::SetFilters(List<krys::FilterFunction> filters) noexcept
   {
     bool canCompositeFilters = FiltersCanBeComposited(filters);
     if (GraphicsLayer::Filters() == filters)
@@ -975,7 +965,7 @@ namespace krys::boo
 
     if (canCompositeFilters)
     {
-      if (!GraphicsLayer::SetFilters(filters))
+      if (!GraphicsLayer::SetFilters(krys::move(filters)))
       {
         return false;
       }
@@ -990,7 +980,7 @@ namespace krys::boo
     return canCompositeFilters;
   }
 
-  bool GraphicsLayerTextureMapper::SetBackdropFilters(const web::FilterOperations &filters) noexcept
+  bool GraphicsLayerTextureMapper::SetBackdropFilters(List<krys::FilterFunction> filters) noexcept
   {
     bool canCompositeFilters = FiltersCanBeComposited(filters);
     if (_backdropFilters == filters)
@@ -1000,7 +990,7 @@ namespace krys::boo
 
     if (canCompositeFilters)
     {
-      GraphicsLayer::SetBackdropFilters(filters);
+      GraphicsLayer::SetBackdropFilters(krys::move(filters));
     }
     else
     {

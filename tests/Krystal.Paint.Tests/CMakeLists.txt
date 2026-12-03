@@ -27,6 +27,7 @@ catch_discover_tests(Krystal.Paint.Tests)
 
 target_sources(Krystal.Paint.Tests
   PRIVATE
+    tests/FilterFunction.cpp
     tests/Gradient.cpp
     tests/Path.cpp
 )

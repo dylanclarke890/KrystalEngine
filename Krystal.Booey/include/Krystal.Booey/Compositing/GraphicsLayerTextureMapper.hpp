@@ -152,9 +152,9 @@ namespace krys::boo
 
     void SetOpacity(float value) noexcept override;
 
-    bool SetFilters(const web::FilterOperations &filters) noexcept override;
+    bool SetFilters(List<krys::FilterFunction> filters) noexcept override;
 
-    bool SetBackdropFilters(const web::FilterOperations &filters) noexcept override;
+    bool SetBackdropFilters(List<krys::FilterFunction> filters) noexcept override;
 
     void SetBackdropFiltersRect(const RoundedRect &backdropFiltersRect) noexcept override;
 
@@ -263,7 +263,7 @@ namespace krys::boo
 
     KRYS_NODISCARD bool ShouldHaveBackingStore() const noexcept;
 
-    KRYS_NODISCARD static bool FiltersCanBeComposited(const web::FilterOperations &filters) noexcept;
+    KRYS_NODISCARD static bool FiltersCanBeComposited(Span<const krys::FilterFunction> filters) noexcept;
 
     void UpdateVisibleRects(const RectF &visibleRect) noexcept;
 

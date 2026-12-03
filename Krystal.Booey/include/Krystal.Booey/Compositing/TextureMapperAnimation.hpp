@@ -22,8 +22,8 @@
 #include "Krystal.Core/Time/MonotonicTime.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Maths/TimingFunction.hpp"
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Animation/Timing/WebAnimationTime.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 
@@ -50,7 +50,7 @@ namespace krys::boo
     {
       Maybe<TransformationMatrix> Transform;
       Maybe<double> Opacity;
-      Maybe<web::FilterOperations> Filters;
+      Maybe<List<krys::FilterFunction>> Filters;
       bool HasRunningAnimations {false};
     };
 

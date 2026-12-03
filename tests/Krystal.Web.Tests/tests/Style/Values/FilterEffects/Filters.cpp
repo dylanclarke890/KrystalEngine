@@ -2,7 +2,8 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 
@@ -25,12 +26,14 @@ namespace krys::web::style::tests
     CHECK(filter.HasFilterOfType<Type::Grayscale>());
     CHECK_FALSE(filter.HasReferenceFilter());
 
-    auto platform = ConvertToPlatform(filter);
-    REQUIRE(platform.size() == 3);
-    CHECK(platform[0]->GetType() == Type::Blur);
-    CHECK(Downcast<BasicColorMatrixFilterOperation>(*platform[1]).Amount() == Approx(0.5));
-    CHECK(platform[2]->IsDropShadowBase());
-    CHECK(filter.Outsets() == platform.Outsets());
+    auto functions = ToFilterFunctions(filter, Style);
+    REQUIRE(functions);
+    REQUIRE(functions->size() == 3);
+    CHECK((*functions)[0] == krys::FilterFunction::Blur(4));
+    CHECK((*functions)[1]
+          == krys::FilterFunction::ColourFunction(krys::FilterFunction::Kind::Grayscale, 0.5));
+    CHECK((*functions)[2] == krys::FilterFunction::DropShadow({1, 2}, 3, Colour::black));
+    CHECK(filter.Outsets() == Outsets(*functions));
 
     SECTION("functions")
     {

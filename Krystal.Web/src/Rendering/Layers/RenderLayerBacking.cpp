@@ -30,7 +30,6 @@
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFloatAnimationValue.hpp"
@@ -689,38 +688,17 @@ namespace krys::web
     removeChildrenTransformFromLayers(layerForPerspective);
   }
 
-  namespace
-  {
-    KRYS_NODISCARD FilterOperations ResolveFilters(const style::Filter &filter,
-                                                   const RenderStyle &style) noexcept
-    {
-      List<Ref<FilterOperation>> operations;
-      for (const auto &value : filter)
-      {
-        Ref<FilterOperation> operation = value.Value;
-        if (auto *dropShadow =
-              DynamicDowncast<style::DropShadowFilterOperationWithStyleColor>(operation.get()))
-        {
-          operations.emplace_back(dropShadow->CreateEquivalentWithResolvedColor(style));
-        }
-        else
-        {
-          operations.push_back(krys::move(operation));
-        }
-      }
-      return FilterOperations {krys::move(operations)};
-    }
-  }
-
   void RenderLayerBacking::UpdateFilters(const RenderStyle &style) noexcept
   {
-    _canCompositeFilters = _graphicsLayer->SetFilters(ResolveFilters(style.Filter(), style));
+    // A filter referring to an SVG filter is painted.
+    _canCompositeFilters = _graphicsLayer->SetFilters(
+      style::ToFilterFunctions(style.Filter(), style).value_or(List<krys::FilterFunction> {}));
   }
 
   void RenderLayerBacking::UpdateBackdropFilters(const RenderStyle &style) noexcept
   {
-    _canCompositeBackdropFilters =
-      _graphicsLayer->SetBackdropFilters(ResolveFilters(style.BackdropFilter(), style));
+    _canCompositeBackdropFilters = _graphicsLayer->SetBackdropFilters(
+      style::ToFilterFunctions(style.BackdropFilter(), style).value_or(List<krys::FilterFunction> {}));
   }
 
   void RenderLayerBacking::UpdateBackdropFiltersGeometry() noexcept
@@ -4077,16 +4055,40 @@ namespace krys::web
           CreateUnique<GraphicsLayerFloatAnimationValue>(offset, keyframeStyle->Opacity().Value.Value, tf));
       }
 
+      // Filters referring to SVG filters, and shadows in the current colour, are animated as they're painted.
+      auto keyframeFilterFunctions = [&](const style::Filter &filter) -> Maybe<List<krys::FilterFunction>>
+      {
+        if (filter.HasFilterThatRequiresRepaintForCurrentColorChange())
+        {
+          return null;
+        }
+        return style::ToFilterFunctions(filter, *keyframeStyle);
+      };
+
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Filter))
       {
-        filterVector.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(
-          offset, style::ToPlatform<style::Filter> {}(keyframeStyle->Filter()), tf));
+        if (auto functions = keyframeFilterFunctions(keyframeStyle->Filter()))
+        {
+          filterVector.Insert(
+            CreateUnique<GraphicsLayerFilterAnimationValue>(offset, krys::move(*functions), tf));
+        }
+        else
+        {
+          hasFilter = false;
+        }
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::BackdropFilter))
       {
-        backdropFilterVector.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(
-          offset, style::ToPlatform<style::Filter> {}(keyframeStyle->BackdropFilter()), tf));
+        if (auto functions = keyframeFilterFunctions(keyframeStyle->BackdropFilter()))
+        {
+          backdropFilterVector.Insert(
+            CreateUnique<GraphicsLayerFilterAnimationValue>(offset, krys::move(*functions), tf));
+        }
+        else
+        {
+          hasBackdropFilter = false;
+        }
       }
     }
 

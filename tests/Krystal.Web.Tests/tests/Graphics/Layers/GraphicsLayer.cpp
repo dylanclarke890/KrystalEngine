@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFactory.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
@@ -42,7 +42,7 @@ namespace krys::web::tests
         NeedsDisplayRects.push_back(rect);
       }
 
-      using GraphicsLayer::ValidateFilterOperations;
+      using GraphicsLayer::ValidateFilterKeyframes;
     };
 
     class TestFactory final : public GraphicsLayerFactory
@@ -313,17 +313,14 @@ namespace krys::web::tests
     SECTION("filter keyframes must match, except where empty")
     {
       GraphicsLayerKeyframeValueList list(AnimatedProperty::Filter);
-      list.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(0, FilterOperations {}));
-      list.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(
-        0.5, FilterOperations {{BlurFilterOperation::Create(2)}}));
-      list.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(
-        1, FilterOperations {{BlurFilterOperation::Create(4)}}));
-      CHECK(TestGraphicsLayer::ValidateFilterOperations(list) == 1);
+      list.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(0, List<krys::FilterFunction> {}));
+      list.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(0.5, List {krys::FilterFunction::Blur(2)}));
+      list.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(1, List {krys::FilterFunction::Blur(4)}));
+      CHECK(TestGraphicsLayer::ValidateFilterKeyframes(list) == 1);
 
       list.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(
-        2,
-        FilterOperations {{BasicColorMatrixFilterOperation::Create(1, FilterOperation::Type::Grayscale)}}));
-      CHECK(TestGraphicsLayer::ValidateFilterOperations(list) == -1);
+        2, List {krys::FilterFunction::ColourFunction(krys::FilterFunction::Kind::Grayscale, 1)}));
+      CHECK(TestGraphicsLayer::ValidateFilterKeyframes(list) == -1);
     }
 
     SECTION("timing")

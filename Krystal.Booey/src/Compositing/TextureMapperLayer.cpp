@@ -621,9 +621,9 @@ namespace krys::boo
     _state.BackgroundColor = color;
   }
 
-  void TextureMapperLayer::SetFilters(const web::FilterOperations &filters) noexcept
+  void TextureMapperLayer::SetFilters(List<krys::FilterFunction> filters) noexcept
   {
-    _state.Filters = filters;
+    _state.Filters = krys::move(filters);
   }
 
   void TextureMapperLayer::SetContentsLayer(TextureMapperPlatformLayer *platformLayer) noexcept

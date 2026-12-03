@@ -1,12 +1,10 @@
 ﻿#include "Krystal.Booey/Compositing/TextureMapper.hpp"
 #include "Krystal.Booey/GraphicsContextRender2D.hpp"
 #include "Krystal.Booey/ImageBufferTextures.hpp"
-#include "Krystal.Colour/ColourMatrix.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -15,79 +13,6 @@
 
 namespace krys::boo
 {
-  namespace
-  {
-    /// @brief A matrix's rows as a layer filter's colour matrix.
-    template <size_t ColumnCount, size_t RowCount>
-    KRYS_NODISCARD Array<float, 20> RowsOf(const ColourMatrix<ColumnCount, RowCount> &matrix) noexcept
-    {
-      const ColourMatrix<5, 4> rowMatrix(matrix);
-      const auto &data = rowMatrix.data();
-      Array<float, 20> rows {};
-      std::copy(data.begin(), data.end(), rows.begin());
-      return rows;
-    }
-
-    /// @brief The layer filter `operation` is, if Render2D can apply it, at @p scale target pixels a layer
-    /// pixel (its blurs and offsets are in target pixels).
-    KRYS_NODISCARD Maybe<LayerFilter> LayerFilterFor(const web::FilterOperation &operation,
-                                                     FilterEdgeMode blurEdgeMode, float scale) noexcept
-    {
-      using Type = web::FilterOperation::Type;
-      switch (operation.GetType())
-      {
-        case Type::Grayscale:
-        case Type::Sepia:
-        case Type::Saturate:
-        case Type::HueRotate:
-        {
-          auto amount =
-            static_cast<float>(Downcast<web::BasicColorMatrixFilterOperation>(operation).Amount());
-          switch (operation.GetType())
-          {
-            case Type::Grayscale: return LayerFilter::ColourMatrix(RowsOf(GrayscaleColourMatrix(amount)));
-            case Type::Sepia:     return LayerFilter::ColourMatrix(RowsOf(SepiaColourMatrix(amount)));
-            case Type::Saturate:  return LayerFilter::ColourMatrix(RowsOf(SaturationColourMatrix(amount)));
-            default:              return LayerFilter::ColourMatrix(RowsOf(HueRotateColourMatrix(amount)));
-          }
-        }
-        case Type::Invert:
-        case Type::Opacity:
-        case Type::Brightness:
-        case Type::Contrast:
-        {
-          auto amount =
-            static_cast<float>(Downcast<web::BasicComponentTransferFilterOperation>(operation).Amount());
-          switch (operation.GetType())
-          {
-            case Type::Invert:     return LayerFilter::ColourMatrix(RowsOf(InvertColourMatrix(amount)));
-            case Type::Opacity:    return LayerFilter::ColourMatrix(RowsOf(OpacityColourMatrix(amount)));
-            case Type::Brightness: return LayerFilter::ColourMatrix(RowsOf(BrightnessColourMatrix(amount)));
-            default:               return LayerFilter::ColourMatrix(RowsOf(ContrastColourMatrix(amount)));
-          }
-        }
-        case Type::Blur:
-        {
-          // A layer filter's blur radius is twice the standard deviation.
-          return LayerFilter::Blur(Downcast<web::BlurFilterOperation>(operation).StdDeviation() * 2.f * scale,
-                                   blurEdgeMode);
-        }
-        case Type::DropShadow:
-        {
-          const auto &shadow = Downcast<web::DropShadowFilterOperation>(operation);
-          const float blur = static_cast<float>(shadow.StdDeviation()) * 2.f * scale;
-          return LayerFilter::DropShadow(
-            {.Offset = {static_cast<float>(shadow.X()) * scale, static_cast<float>(shadow.Y()) * scale},
-             .BlurRadius = {blur, blur},
-             .Colour = shadow.GetColor().ToColourTypeLossy<SRGBA<uint8>>()});
-        }
-        default:
-          // FIXME: Reference filters; the rest are identities.
-          return null;
-      }
-    }
-  }
-
   Expected<UniquePtr<TextureMapper>> TextureMapper::Create(gfx::Device &device,
                                                            text::FontFaceCache &fonts) noexcept
   {
@@ -344,7 +269,7 @@ namespace krys::boo
                                              : CompositeOperator::SourceOver);
   }
 
-  void TextureMapper::BeginGroup(float opacity, BlendMode blendMode, const web::FilterOperations &filters,
+  void TextureMapper::BeginGroup(float opacity, BlendMode blendMode, Span<const krys::FilterFunction> filters,
                                  FilterEdgeMode blurEdgeMode) noexcept
   {
     // The group is composited at its opacity after its filters: its layer is outermost, then a layer per
@@ -355,11 +280,8 @@ namespace krys::boo
     float scale = std::sqrt(std::abs(static_cast<float>(_renderer->GetTransform().Determinant())));
     for (auto it = filters.rbegin(); it != filters.rend(); ++it)
     {
-      if (auto filter = LayerFilterFor(**it, blurEdgeMode, scale))
-      {
-        _renderer->BeginLayer(1.f, BlendMode::Normal, *filter);
-        ++layers;
-      }
+      _renderer->BeginLayer(1.f, BlendMode::Normal, ToLayerFilter(*it, scale, blurEdgeMode));
+      ++layers;
     }
     _groupLayerCounts.push_back(layers);
   }
