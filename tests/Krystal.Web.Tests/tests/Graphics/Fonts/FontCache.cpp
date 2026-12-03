@@ -92,23 +92,22 @@ namespace krys::web::tests
 
     SECTION("System fallback searches the registered faces")
     {
-      auto &original = *cache.FontForFamily(description, AhemFamily);
       // Liberation Sans has no CJK; Ahem has U+4E00.
-      auto cjk = cache.SystemFallbackForCharacterCluster(Description({}), original, IsForPlatformFont::No,
-                                                         FontCache::PreferColoredFont::No, u8"\u4E00");
+      auto cjk = cache.SystemFallbackForCharacterCluster(Description({}), FontCache::PreferColoredFont::No,
+                                                         u8"\u4E00");
       REQUIRE(cjk);
       CHECK(cjk->PlatformData().FamilyName() == u8"Ahem");
       // Only the bundled font has Cyrillic.
-      auto cyrillic = cache.SystemFallbackForCharacterCluster(description, original, IsForPlatformFont::No,
-                                                              FontCache::PreferColoredFont::No, u8"\u0416");
+      auto cyrillic =
+        cache.SystemFallbackForCharacterCluster(description, FontCache::PreferColoredFont::No, u8"\u0416");
       REQUIRE(cyrillic);
       CHECK(cyrillic->PlatformData().Face() == &FontDatabase::Singleton().BundledFace());
       // No font has Thai.
-      CHECK_FALSE(cache.SystemFallbackForCharacterCluster(description, original, IsForPlatformFont::No,
-                                                          FontCache::PreferColoredFont::No, u8"\u0E01"));
+      CHECK_FALSE(
+        cache.SystemFallbackForCharacterCluster(description, FontCache::PreferColoredFont::No, u8"\u0E01"));
       // Variation selectors don't need to be in the font.
-      CHECK(cache.SystemFallbackForCharacterCluster(description, original, IsForPlatformFont::No,
-                                                    FontCache::PreferColoredFont::No, u8"\u4E00\uFE0E"));
+      CHECK(cache.SystemFallbackForCharacterCluster(description, FontCache::PreferColoredFont::No,
+                                                    u8"\u4E00\uFE0E"));
     }
 
     SECTION("Families")
@@ -222,14 +221,6 @@ namespace krys::web::tests
       FontCascade c {Description({AhemFamily}, 12)};
       c.Update();
       CHECK(a.Fonts() != c.Fonts());
-    }
-
-    SECTION("A cascade for a platform font")
-    {
-      auto font = FontCache::Singleton().FontForFamily(Description({AhemFamily}), AhemFamily);
-      FontCascade cascade {font->PlatformData()};
-      CHECK(cascade.PrimaryFont().get() == font.get());
-      CHECK(cascade.GetFontDescription().ComputedSize() == 16);
     }
 
     SECTION("Invalidating the font cache makes cascades stale")

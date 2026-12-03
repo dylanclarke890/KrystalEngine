@@ -71,13 +71,8 @@ namespace krys::web
     VariablePitch,
   };
 
-  enum class IsForPlatformFont : bool
-  {
-    No,
-    Yes,
-  };
-
-  // Used to create platform fonts.
+  /// @brief Where a font's face came from: a web font (`Remote`), or a face registered with or bundled in
+  /// the font database (`Local`).
   enum class FontOrigin : bool
   {
     Remote,
@@ -300,14 +295,15 @@ namespace krys::web
 
     KRYS_NODISCARD bool SupportsCodePoint(char32 character) const noexcept;
 
-    KRYS_NODISCARD bool PlatformSupportsCodePoint(char32 character,
-                                                  Maybe<char32> variation = null) const noexcept;
+    KRYS_NODISCARD bool FaceSupportsCodePoint(char32 character,
+                                              Maybe<char32> variation = null) const noexcept;
 
     /// @brief The font to draw @p characterCluster (UTF-8) with when this font lacks it, or null if no font
     /// has it.
-    KRYS_NODISCARD RefPtr<Font> SystemFallbackFontForCharacterCluster(
-      utf8_stringview characterCluster, const FontDescription &description,
-      ResolvedEmojiPolicy resolvedEmojiPolicy, web::IsForPlatformFont isForPlatformFont) const noexcept;
+    KRYS_NODISCARD RefPtr<Font>
+      SystemFallbackFontForCharacterCluster(utf8_stringview characterCluster,
+                                            const FontDescription &description,
+                                            ResolvedEmojiPolicy resolvedEmojiPolicy) const noexcept;
 
     KRYS_NODISCARD const GlyphPage *GetGlyphPage(uint32 pageNumber) const noexcept;
 
@@ -352,31 +348,30 @@ namespace krys::web
     KRYS_NODISCARD static web::ColorGlyphType ColorGlyphType(text::Glyph glyph) noexcept;
 
   private:
-    void PlatformInit() noexcept;
+    /// @brief Reads the metrics and the space width from the face.
+    void InitMetrics() noexcept;
 
-    void PlatformGlyphInit() noexcept;
+    /// @brief Finds the space, zero width space and other glyphs the font needs.
+    void InitGlyphs() noexcept;
 
-    void PlatformCharWidthInit() noexcept;
-
+    /// @brief Estimates the average and maximum character widths from the glyphs.
     void InitCharWidths() noexcept;
 
     KRYS_NODISCARD RefPtr<Font> CreateScaledFont(const FontDescription &fontDescription,
                                                  float scaleFactor) const noexcept;
 
-    KRYS_NODISCARD RefPtr<Font> PlatformCreateScaledFont(const FontDescription &fontDescription,
-                                                         float scaleFactor) const noexcept;
-
     KRYS_NODISCARD RefPtr<Font> CreateHalfWidthFont() const noexcept;
-
-    KRYS_NODISCARD static RefPtr<Font> PlatformCreateHalfWidthFont() noexcept;
 
     KRYS_NODISCARD DerivedFonts &EnsureDerivedFontData() const noexcept;
 
-    KRYS_NODISCARD RectF PlatformBoundsForGlyph(text::Glyph glyph) const noexcept;
+    /// @brief @p glyph's bounds, read from the face (BoundsForGlyph caches them).
+    KRYS_NODISCARD RectF MeasureGlyphBounds(text::Glyph glyph) const noexcept;
 
-    KRYS_NODISCARD Path PlatformPathForGlyph(text::Glyph glyph) const noexcept;
+    /// @brief @p glyph's outline, read from the face (PathForGlyph caches it).
+    KRYS_NODISCARD Path MeasureGlyphPath(text::Glyph glyph) const noexcept;
 
-    KRYS_NODISCARD float PlatformWidthForGlyph(text::Glyph glyph) const noexcept;
+    /// @brief @p glyph's advance, read from the face (WidthForGlyph caches it).
+    KRYS_NODISCARD float MeasureGlyphWidth(text::Glyph glyph) const noexcept;
   };
 
   inline GlyphData::GlyphData(text::Glyph glyph, const web::Font *font,

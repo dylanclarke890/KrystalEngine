@@ -127,12 +127,6 @@ namespace krys::web
   {
   }
 
-  FontCascadeFonts::FontCascadeFonts(const FontPlatformData &platformData) noexcept
-      : _generation(FontCache::Singleton().Generation()), _isForPlatformFont(true)
-  {
-    _realizedFallbackRanges.push_back(FontRanges(FontCache::Singleton().FontForPlatformData(platformData)));
-  }
-
   FontCascadeFonts::~FontCascadeFonts() noexcept = default;
 
   bool FontCascadeFonts::IsFixedPitch(const FontCascadeDescription &description,
@@ -210,12 +204,12 @@ namespace krys::web
   KRYS_NODISCARD static FontRanges RealizeNextFallback(const FontCascadeDescription &description,
                                                        uint32 &index, FontSelector *fontSelector) noexcept
   {
-    krys_debug_assert(index < description.EffectiveFamilyCount());
+    krys_debug_assert(index < description.FamilyCount());
 
     auto &fontCache = FontCache::Singleton();
-    while (index < description.EffectiveFamilyCount())
+    while (index < description.FamilyCount())
     {
-      const auto &family = description.EffectiveFamilyAt(index++);
+      const auto &family = description.FamilyAt(index++);
       if (family == null)
       {
         continue;
@@ -229,16 +223,6 @@ namespace krys::web
         }
       }
       if (auto font = fontCache.FontForFamily(description, family))
-      {
-        return FontRanges(krys::move(font));
-      }
-    }
-    // We didn't find a font. Try to find a similar font using our own specific knowledge about our platform.
-    // For example on macOS, we know to map any families containing the words Arabic, Pashto, or Urdu to the
-    // Geeza Pro font.
-    for (auto &family : description.Families())
-    {
-      if (auto font = fontCache.SimilarFont(description, family))
       {
         return FontRanges(krys::move(font));
       }
@@ -276,15 +260,15 @@ namespace krys::web
       return fontRanges;
     }
 
-    if (_lastRealizedFallbackIndex < description.EffectiveFamilyCount())
+    if (_lastRealizedFallbackIndex < description.FamilyCount())
     {
       fontRanges = RealizeNextFallback(description, _lastRealizedFallbackIndex, fontSelector);
     }
 
     if (fontRanges.IsNull() && fontSelector)
     {
-      krys_debug_assert(_lastRealizedFallbackIndex >= description.EffectiveFamilyCount());
-      uint32 fontSelectorFallbackIndex = _lastRealizedFallbackIndex - description.EffectiveFamilyCount();
+      krys_debug_assert(_lastRealizedFallbackIndex >= description.FamilyCount());
+      uint32 fontSelectorFallbackIndex = _lastRealizedFallbackIndex - description.FamilyCount();
       if (fontSelectorFallbackIndex == fontSelector->FallbackFontCount())
       {
         return fontRanges;
@@ -510,8 +494,7 @@ namespace krys::web
     char8 cluster[text::MaxUTF8SequenceLength];
     auto length = text::EncodeUTF8(character, cluster);
     auto systemFallbackFont = font->SystemFallbackFontForCharacterCluster(
-      utf8_stringview {cluster, static_cast<size_t>(length)}, description, resolvedEmojiPolicy,
-      _isForPlatformFont ? IsForPlatformFont::Yes : IsForPlatformFont::No);
+      utf8_stringview {cluster, static_cast<size_t>(length)}, description, resolvedEmojiPolicy);
     if (!systemFallbackFont)
     {
       return GlyphData();

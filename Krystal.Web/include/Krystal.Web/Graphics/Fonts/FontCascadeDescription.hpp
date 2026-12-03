@@ -37,10 +37,6 @@ namespace krys::web
 {
   class Font;
 
-  /// @brief A family a font cascade asks for. Platforms with native font family specifications (Core Text)
-  /// add theirs as a second alternative.
-  using FontFamilySpecification = StringAtom;
-
   /// @brief A font description with the family list and the specified-size state of the cascade it
   /// describes.
   class FontCascadeDescription : public FontDescription
@@ -92,10 +88,6 @@ namespace krys::web
     KRYS_NODISCARD static size_t FamilyNameHash(const StringAtom &) noexcept;
 
     KRYS_NODISCARD static utf8_string FoldedFamilyName(utf8_stringview) noexcept;
-
-    KRYS_NODISCARD uint32 EffectiveFamilyCount() const noexcept;
-
-    KRYS_NODISCARD FontFamilySpecification EffectiveFamilyAt(uint32) const noexcept;
 
     KRYS_NODISCARD float SpecifiedSize() const noexcept
     {

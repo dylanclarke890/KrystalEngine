@@ -169,11 +169,6 @@ namespace krys::web
     return it->second;
   }
 
-  RefPtr<Font> FontCache::SimilarFont(const FontDescription &, const StringAtom &) noexcept
-  {
-    return nullptr;
-  }
-
   size_t FontCache::InactiveFontCount() const noexcept
   {
     size_t count = 0;
@@ -299,7 +294,7 @@ namespace krys::web
     return _familiesUsingBackslashAsYenSign.contains(family.ToString());
   }
 
-  // MARK: - Platform
+  // MARK: - Faces from the font database
 
   /// @brief Whether a face of @p capabilities shows @p description's weight and style, or needs synthesis.
   static void GetFontPropertiesFromFace(const FontSelectionCapabilities &capabilities,
@@ -382,8 +377,8 @@ namespace krys::web
     return hasAny;
   }
 
-  RefPtr<Font> FontCache::SystemFallbackForCharacterCluster(const FontDescription &description, const Font &,
-                                                            IsForPlatformFont, PreferColoredFont,
+  RefPtr<Font> FontCache::SystemFallbackForCharacterCluster(const FontDescription &description,
+                                                            PreferColoredFont,
                                                             utf8_stringview characterCluster) noexcept
   {
     auto &database = FontDatabase::Singleton();

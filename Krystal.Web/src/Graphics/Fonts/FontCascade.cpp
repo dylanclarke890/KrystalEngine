@@ -32,7 +32,6 @@
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
 #include "Krystal.Web/Graphics/TextRuns/WidthCache.hpp"
 #include "Krystal.Web/Graphics/TextRuns/WidthIterator.hpp"
@@ -63,22 +62,6 @@ namespace krys::web
         _generation(++LastFontCascadeGeneration), _useBackslashAsYenSymbol(ComputeUseBackslashAsYenSymbol()),
         _enableKerning(ComputeEnableKerning()), _requiresShaping(ComputeRequiresShaping())
   {
-  }
-
-  FontCascade::FontCascade(const FontPlatformData &platformData, FontSmoothingMode fontSmoothingMode) noexcept
-      : _fonts(FontCascadeFonts::CreateForPlatformFont(platformData)), _enableKerning(ComputeEnableKerning()),
-        _requiresShaping(ComputeRequiresShaping())
-  {
-    _fontDescription.SetFontSmoothing(fontSmoothingMode);
-    _fontDescription.SetSpecifiedSize(platformData.Size());
-    _fontDescription.SetComputedSize(platformData.Size());
-    if (auto *face = platformData.Face())
-    {
-      const auto capabilities = CapabilitiesOfFace(*face);
-      _fontDescription.SetIsItalic(capabilities.Slope.Maximum != NormalItalicValue());
-      _fontDescription.SetWeight(IsFontWeightBold(capabilities.Weight.Maximum) ? BoldWeightValue()
-                                                                               : NormalWeightValue());
-    }
   }
 
   FontCascade::FontCascade(const FontCascade &other) noexcept
@@ -383,8 +366,7 @@ namespace krys::web
                                  ? FontCache::PreferColoredFont::Yes
                                  : FontCache::PreferColoredFont::No;
       if (auto systemFallback = FontCache::Singleton().SystemFallbackForCharacterCluster(
-            _fontDescription, FallbackRangesAt(0).FontForFirstRange(), IsForPlatformFont::No,
-            preferColoredFont, text))
+            _fontDescription, preferColoredFont, text))
       {
         if (systemFallback->CanRenderCombiningCharacterSequence(text))
         {

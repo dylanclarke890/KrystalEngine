@@ -130,14 +130,9 @@ namespace krys::web
 
     KRYS_NODISCARD Ref<Font> FontForPlatformData(const FontPlatformData &platformData) noexcept;
 
-    KRYS_NODISCARD static RefPtr<Font> SimilarFont(const FontDescription &description,
-                                                   const StringAtom &family) noexcept;
-
     /// @brief A registered font that has every character of @p characterCluster (UTF-8), the best match for
     /// @p description, or null if none has.
     KRYS_NODISCARD RefPtr<Font> SystemFallbackForCharacterCluster(const FontDescription &description,
-                                                                  const Font &originalFontData,
-                                                                  IsForPlatformFont isForPlatformFont,
                                                                   PreferColoredFont preferColoredFont,
                                                                   utf8_stringview characterCluster) noexcept;
 

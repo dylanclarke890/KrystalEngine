@@ -42,13 +42,10 @@ namespace krys::web
   class Font;
   class FontDescription;
 
-  enum class IsForPlatformFont : bool;
-
   struct CharacterFallbackMapKey
   {
     StringAtom Locale;
     utf8_string String;
-    bool IsForPlatformFont {false};
     ResolvedEmojiPolicy ResolvedEmojiPolicy {ResolvedEmojiPolicy::NoPreference};
 
     KRYS_NODISCARD bool operator==(const CharacterFallbackMapKey &other) const noexcept = default;
@@ -78,9 +75,10 @@ namespace krys::web
 
     /// @brief The font to draw @p characterCluster (UTF-8) with when @p font lacks it, or null if no font has
     /// it.
-    KRYS_NODISCARD RefPtr<Font> SystemFallbackFontForCharacterCluster(
-      const Font *font, utf8_stringview characterCluster, const FontDescription &description,
-      web::ResolvedEmojiPolicy resolvedEmojiPolicy, web::IsForPlatformFont isForPlatformFont) noexcept;
+    KRYS_NODISCARD RefPtr<Font>
+      SystemFallbackFontForCharacterCluster(const Font *font, utf8_stringview characterCluster,
+                                            const FontDescription &description,
+                                            web::ResolvedEmojiPolicy resolvedEmojiPolicy) noexcept;
 
     void Remove(Font *font) noexcept;
   };

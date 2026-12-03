@@ -110,7 +110,7 @@ namespace krys::web::tests
     // Support for format characters is the font's own, not the ZERO WIDTH SPACE replacement.
     CHECK(font->SupportsCodePoint(U'\u200D'));
     CHECK_FALSE(font->SupportsCodePoint(U'\u0001'));
-    CHECK(font->SupportsCodePoint(U'\u00A0') == font->PlatformSupportsCodePoint(U'\u00A0'));
+    CHECK(font->SupportsCodePoint(U'\u00A0') == font->FaceSupportsCodePoint(U'\u00A0'));
     CHECK(font->CanRenderCombiningCharacterSequence(u8"ab"));
     CHECK_FALSE(font->CanRenderCombiningCharacterSequence(u8"a\u0628"));
     // A variation sequence falls back to its characters.

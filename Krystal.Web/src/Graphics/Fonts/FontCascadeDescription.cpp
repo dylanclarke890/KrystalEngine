@@ -85,16 +85,6 @@ namespace krys::web
     return text::ToASCIILower(family);
   }
 
-  uint32 FontCascadeDescription::EffectiveFamilyCount() const noexcept
-  {
-    return FamilyCount();
-  }
-
-  FontFamilySpecification FontCascadeDescription::EffectiveFamilyAt(uint32 index) const noexcept
-  {
-    return FamilyAt(index);
-  }
-
   FontSmoothingMode FontCascadeDescription::UsedFontSmoothing() const noexcept
   {
     return FontSmoothing();

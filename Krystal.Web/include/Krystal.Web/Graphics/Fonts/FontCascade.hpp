@@ -126,10 +126,6 @@ namespace krys::web
 
     FontCascade(FontCascadeDescription &&, const FontCascade &) noexcept;
 
-    /// @brief A cascade with only the font of @p platformData.
-    explicit FontCascade(const FontPlatformData &platformData,
-                         FontSmoothingMode fontSmoothingMode = FontSmoothingMode::Auto) noexcept;
-
     FontCascade(const FontCascade &) noexcept;
 
     FontCascade &operator=(const FontCascade &) noexcept;

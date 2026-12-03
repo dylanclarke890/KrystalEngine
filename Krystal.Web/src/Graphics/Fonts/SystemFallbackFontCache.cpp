@@ -40,8 +40,7 @@ namespace krys::web
 {
   size_t CharacterFallbackMapKeyHash::operator()(const CharacterFallbackMapKey &key) const noexcept
   {
-    return CombineFastHashes(key.Locale.View(), key.String, key.IsForPlatformFont,
-                             static_cast<uint8>(key.ResolvedEmojiPolicy));
+    return CombineFastHashes(key.Locale.View(), key.String, static_cast<uint8>(key.ResolvedEmojiPolicy));
   }
 
   SystemFallbackFontCache &SystemFallbackFontCache::Singleton() noexcept
@@ -57,12 +56,12 @@ namespace krys::web
 
   RefPtr<Font> SystemFallbackFontCache::SystemFallbackFontForCharacterCluster(
     const Font *font, utf8_stringview characterCluster, const FontDescription &description,
-    web::ResolvedEmojiPolicy resolvedEmojiPolicy, web::IsForPlatformFont isForPlatformFont) noexcept
+    web::ResolvedEmojiPolicy resolvedEmojiPolicy) noexcept
   {
     auto &characterMap = _characterFallbackMaps[font];
 
     auto key = CharacterFallbackMapKey {description.ComputedLocale(), utf8_string {characterCluster},
-                                        isForPlatformFont != IsForPlatformFont::No, resolvedEmojiPolicy};
+                                        resolvedEmojiPolicy};
     if (auto it = characterMap.find(key); it != characterMap.end())
     {
       return ShareRefPtr(it->second);
@@ -74,12 +73,7 @@ namespace krys::web
       AppendCodePoint(normalized, FontCascade::NormalizeSpaces(*it));
     }
 
-    // FIXME: Is this the right place to add the variation selectors?
-    // Should this be done in platform-specific code instead?
-    // The fact that Core Text accepts this information in the form of variation selectors
-    // seems like a platform-specific quirk.
-    // However, if we do this later in platform-specific code, we'd have to reallocate
-    // the array and copy its contents, which seems wasteful.
+    // The emoji policy goes to the font cache as a variation selector after the cluster.
     switch (resolvedEmojiPolicy)
     {
       case ResolvedEmojiPolicy::NoPreference: break;
@@ -90,7 +84,7 @@ namespace krys::web
     }
 
     RefPtr<Font> fallbackFont = FontCache::Singleton().SystemFallbackForCharacterCluster(
-      description, *font, isForPlatformFont, FontCache::PreferColoredFont::No, normalized);
+      description, FontCache::PreferColoredFont::No, normalized);
     if (fallbackFont)
     {
       fallbackFont->SetIsUsedInSystemFallbackFontCache();

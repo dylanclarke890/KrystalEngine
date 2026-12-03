@@ -231,8 +231,7 @@ namespace krys::web::tests
         List<StringAtom> {StringAtom {u8"Arial"}, css::generic_font_family_names::SerifFamily()});
       CHECK_FALSE(description.UseFixedDefaultSize());
       CHECK(description.FamilyCount() == 2);
-      CHECK(description.EffectiveFamilyCount() == 2);
-      CHECK(description.EffectiveFamilyAt(1) == css::generic_font_family_names::SerifFamily());
+      CHECK(description.FamilyAt(1) == css::generic_font_family_names::SerifFamily());
 
       CHECK(FontCascadeDescription::FamilyNamesAreEqual(u8"Arial", u8"aRIAL"));
       CHECK_FALSE(FontCascadeDescription::FamilyNamesAreEqual(u8"Arial", u8"Arial2"));

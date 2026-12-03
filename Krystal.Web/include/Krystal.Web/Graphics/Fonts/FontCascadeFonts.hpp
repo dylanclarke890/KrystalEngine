@@ -101,11 +101,8 @@ namespace krys::web
 
     uint16 _generation {0};
     Pitch _pitch {UnknownPitch};
-    bool _isForPlatformFont {false};
 
     FontCascadeFonts() noexcept;
-
-    explicit FontCascadeFonts(const FontPlatformData &platformData) noexcept;
 
   public:
     ~FontCascadeFonts() noexcept;
@@ -113,12 +110,6 @@ namespace krys::web
     KRYS_NODISCARD static Ref<FontCascadeFonts> Create() noexcept
     {
       return AdoptRef(*new FontCascadeFonts());
-    }
-
-    KRYS_NODISCARD static Ref<FontCascadeFonts>
-      CreateForPlatformFont(const FontPlatformData &platformData) noexcept
-    {
-      return AdoptRef(*new FontCascadeFonts(platformData));
     }
 
     KRYS_NODISCARD GlyphData GlyphDataForCharacter(char32 character,

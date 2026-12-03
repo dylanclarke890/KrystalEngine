@@ -53,9 +53,9 @@ namespace krys::web
              Visibility visibility, IsOrientationFallback orientationFallback) noexcept
       : _platformData(platformData), _attributes({origin, interstitial, visibility, orientationFallback})
   {
-    PlatformInit();
-    PlatformGlyphInit();
-    PlatformCharWidthInit();
+    InitMetrics();
+    InitGlyphs();
+    InitCharWidths();
     // FIXME: Vertical metrics for vertical text (OpenTypeVerticalData), once there's vertical text layout.
   }
 
@@ -64,8 +64,6 @@ namespace krys::web
     SystemFallbackFontCache::Singleton().Remove(this);
   }
 
-  // Estimates of avgCharWidth and maxCharWidth for platforms that don't support accessing these values from
-  // the font.
   void Font::InitCharWidths() noexcept
   {
     const GlyphPage *glyphPageZero = GetGlyphPage(GlyphPage::PageNumberForCodePoint(U'0'));
@@ -92,7 +90,7 @@ namespace krys::web
     }
   }
 
-  void Font::PlatformGlyphInit() noexcept
+  void Font::InitGlyphs() noexcept
   {
     const GlyphPage *glyphPageZeroWidthSpace =
       GetGlyphPage(GlyphPage::PageNumberForCodePoint(text::ZeroWidthSpace));
@@ -379,23 +377,13 @@ namespace krys::web
     return PlatformData().Description();
   }
 
-  RefPtr<Font> Font::SystemFallbackFontForCharacterCluster(
-    utf8_stringview characterCluster, const FontDescription &description,
-    ResolvedEmojiPolicy resolvedEmojiPolicy, web::IsForPlatformFont isForPlatformFont) const noexcept
+  RefPtr<Font>
+    Font::SystemFallbackFontForCharacterCluster(utf8_stringview characterCluster,
+                                                const FontDescription &description,
+                                                ResolvedEmojiPolicy resolvedEmojiPolicy) const noexcept
   {
     return SystemFallbackFontCache::Singleton().SystemFallbackFontForCharacterCluster(
-      this, characterCluster, description, resolvedEmojiPolicy, isForPlatformFont);
-  }
-
-  RefPtr<Font> Font::CreateScaledFont(const FontDescription &fontDescription,
-                                      float scaleFactor) const noexcept
-  {
-    return PlatformCreateScaledFont(fontDescription, scaleFactor);
-  }
-
-  RefPtr<Font> Font::CreateHalfWidthFont() const noexcept
-  {
-    return PlatformCreateHalfWidthFont();
+      this, characterCluster, description, resolvedEmojiPolicy);
   }
 
   bool Font::SupportsCodePoint(char32 character) const noexcept
@@ -416,7 +404,7 @@ namespace krys::web
       }
       bool hasBeenSet = _codePointSupport[2 * *index];
       _codePointSupport[2 * *index] = true;
-      if (!hasBeenSet && PlatformSupportsCodePoint(character))
+      if (!hasBeenSet && FaceSupportsCodePoint(character))
       {
         _codePointSupport[2 * *index + 1] = true;
       }
@@ -435,7 +423,7 @@ namespace krys::web
 
       if (!it.AtEnd() && text::IsVariationSelector(*it))
       {
-        if (!PlatformSupportsCodePoint(codePoint, *it))
+        if (!FaceSupportsCodePoint(codePoint, *it))
         {
           // Try the characters individually.
           if (!SupportsCodePoint(codePoint) || !SupportsCodePoint(*it))
@@ -478,7 +466,7 @@ namespace krys::web
       }
     }
 
-    bounds = PlatformBoundsForGlyph(glyph);
+    bounds = MeasureGlyphBounds(glyph);
     if (!_glyphToBoundsMap)
     {
       _glyphToBoundsMap = CreateUnique<GlyphMetricsMap<RectF>>();
@@ -505,7 +493,7 @@ namespace krys::web
              + (syntheticBoldInclusion == SyntheticBoldInclusion::Incorporate ? SyntheticBoldOffset() : 0);
     }
 
-    width = PlatformWidthForGlyph(glyph);
+    width = MeasureGlyphWidth(glyph);
 
     _glyphToWidthMap.SetMetricsForGlyph(glyph, width);
     return width
@@ -527,7 +515,7 @@ namespace krys::web
                                                     : text::GlyphOrientation::Horizontal;
   }
 
-  void Font::PlatformInit() noexcept
+  void Font::InitMetrics() noexcept
   {
     if (!_platformData.Size() || !_platformData.Face())
     {
@@ -604,21 +592,14 @@ namespace krys::web
       _fontMetrics.SetUnderlineThickness(underlineThickness.value());
     }
 
-    _spaceWidth = PlatformWidthForGlyph(freeTypeFace.GlyphIndex(text::Space));
+    _spaceWidth = MeasureGlyphWidth(freeTypeFace.GlyphIndex(text::Space));
 
     // Synthetic bold emboldens the glyphs as they're drawn but keeps their advances, as Chrome does.
     _syntheticBoldOffset = 0.f;
   }
 
-  void Font::PlatformCharWidthInit() noexcept
-  {
-    _avgCharWidth = 0.f;
-    _maxCharWidth = 0.f;
-    InitCharWidths();
-  }
-
-  RefPtr<Font> Font::PlatformCreateScaledFont(const FontDescription &fontDescription,
-                                              float scaleFactor) const noexcept
+  RefPtr<Font> Font::CreateScaledFont(const FontDescription &fontDescription,
+                                      float scaleFactor) const noexcept
   {
     auto *face = _platformData.Face();
     krys_debug_assert(face);
@@ -628,9 +609,9 @@ namespace krys::web
                         GetOrigin(), FontIsInterstitial::No);
   }
 
-  RefPtr<Font> Font::PlatformCreateHalfWidthFont() noexcept
+  RefPtr<Font> Font::CreateHalfWidthFont() const noexcept
   {
-    // FIXME: https://bugs.webkit.org/show_bug.cgi?id=281333 : implement half width font for this platform.
+    // FIXME: Half-width fonts (the font's `hwid` feature, for text-combine-upright).
     return nullptr;
   }
 
@@ -653,7 +634,7 @@ namespace krys::web
     }
   }
 
-  bool Font::PlatformSupportsCodePoint(char32 character, Maybe<char32> variation) const noexcept
+  bool Font::FaceSupportsCodePoint(char32 character, Maybe<char32> variation) const noexcept
   {
     auto *face = _platformData.Face();
     if (!face)
@@ -663,7 +644,7 @@ namespace krys::web
     return variation ? !!face->GlyphIndex(character, *variation) : !!face->GlyphIndex(character);
   }
 
-  RectF Font::PlatformBoundsForGlyph(text::Glyph glyph) const noexcept
+  RectF Font::MeasureGlyphBounds(text::Glyph glyph) const noexcept
   {
     if (!_platformData.Size() || !_platformData.Face())
     {
@@ -696,7 +677,7 @@ namespace krys::web
         return *path;
       }
     }
-    auto path = PlatformPathForGlyph(glyph);
+    auto path = MeasureGlyphPath(glyph);
     if (!_glyphPathMap)
     {
       _glyphPathMap = CreateUnique<GlyphMetricsMap<Maybe<Path>>>();
@@ -706,7 +687,7 @@ namespace krys::web
     return *_glyphPathMap->ExistingMetricsForGlyph(glyph);
   }
 
-  Path Font::PlatformPathForGlyph(text::Glyph glyph) const noexcept
+  Path Font::MeasureGlyphPath(text::Glyph glyph) const noexcept
   {
     auto *face = _platformData.Face();
     if (!_platformData.Size() || !face)
@@ -716,7 +697,7 @@ namespace krys::web
     return Path::FromPaintPath(face->GlyphOutline(glyph, _platformData.Size(), _platformData.Synthetic()));
   }
 
-  float Font::PlatformWidthForGlyph(text::Glyph glyph) const noexcept
+  float Font::MeasureGlyphWidth(text::Glyph glyph) const noexcept
   {
     if (!_platformData.Size() || !_platformData.Face())
     {
