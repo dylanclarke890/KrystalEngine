@@ -16,6 +16,10 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ## DOM
 
+### Bugs
+
+- Destroying a document asserts (`SVGElement::~SVGElement`) when an SVG element is destroyed before an element that isn't its descendant and refers to it, such as an `feImage` whose `href` is a later element: the destructor expects only descendants to still refer to it. No test: the assertion aborts the run (FIXME in `tests/Graphics/Filters/FilterOutput.cpp`, which puts the referenced element first).
+
 ### Missing
 
 - `title` is never shown (nor an SVG `<a>`'s `xlink:title`, which Chrome shows): there's no advisory information, no `HitTestResult::Title`, no tooltip hook on the Krystal.Web client, and Krystal.Booey draws no tooltips.

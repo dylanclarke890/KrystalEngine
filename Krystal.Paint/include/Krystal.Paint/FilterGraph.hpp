@@ -97,6 +97,8 @@ namespace krys
     {
       return {.Type = Kind::Node, .Index = index};
     }
+
+    KRYS_NODISCARD constexpr bool operator==(const FilterInput &) const noexcept = default;
   };
 
   /// @brief An image a filter graph reads, its pixel (0, 0) at the top-left of `Region`, in the graph's
@@ -108,6 +110,8 @@ namespace krys
     FilterColourSpace ColourSpace {FilterColourSpace::SRGB};
     /// @brief Whether the pixels' colours are multiplied by their alpha.
     bool Premultiplied {true};
+
+    KRYS_NODISCARD constexpr bool operator==(const FilterSource &) const noexcept = default;
   };
 
   /// @brief The light of a lighting node: in the direction of a distant light, or at a point, spreading in
@@ -138,6 +142,8 @@ namespace krys
     /// light starts to fade (it fades over the rest of the way, which antialiases the cone's edge).
     float ConeCutOff {0.f};
     float ConeFullLight {0.f};
+
+    KRYS_NODISCARD constexpr bool operator==(const FilterLight &) const noexcept = default;
   };
 
   /// @brief One step of a filter graph, which writes a texture over its region. Inputs read outside their
@@ -245,6 +251,8 @@ namespace krys
 
     /// @brief `Tile`: the rect of the input that repeats, in the graph's pixels.
     RectI TileRect {};
+
+    KRYS_NODISCARD bool operator==(const FilterNode &) const noexcept = default;
   };
 
   /// @brief A filter: nodes in the order they're evaluated, each reading sources or earlier nodes; the last
@@ -253,5 +261,7 @@ namespace krys
   {
     List<FilterSource> Sources;
     List<FilterNode> Nodes;
+
+    KRYS_NODISCARD bool operator==(const FilterGraph &) const noexcept = default;
   };
 }
