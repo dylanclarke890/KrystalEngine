@@ -519,7 +519,6 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Geometry/RayIntersection.cpp
   tests/Graphics/Geometry/LayoutRoundedRect.cpp
   tests/Graphics/ImageBuffers/ImageBuffer.cpp
-  tests/Graphics/ImageBuffers/ImageBufferUtilities.cpp
   tests/Graphics/ImageBuffers/PixelBuffer.cpp
   tests/Graphics/Images/BitmapImage.cpp
   tests/Graphics/Images/NativeImage.cpp

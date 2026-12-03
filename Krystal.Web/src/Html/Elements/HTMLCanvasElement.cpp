@@ -27,11 +27,11 @@
 
 #include "Krystal.Web/Html/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Image/ImageEncoder.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
-#include "Krystal.Web/Graphics/ImageBuffers/ImageBufferUtilities.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
@@ -116,7 +116,7 @@ namespace krys::web
 
   KRYS_NODISCARD static DOMString ToEncodingMimeType(DOMStringView mimeType) noexcept
   {
-    if (!SupportsEncodingMimeType(mimeType))
+    if (!img::EncodedImageFormatForMimeType(mimeType))
     {
       return u8"image/png";
     }

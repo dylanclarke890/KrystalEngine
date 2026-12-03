@@ -571,6 +571,10 @@ namespace krys::net::tests
     CHECK(S(MimeTypeFromDataUrl(u8"data:Text/HTML;charset=utf-8,x")) == "text/html");
     CHECK(S(MimeTypeFromDataUrl(u8"data:,x")) == "text/plain");
 
+    CHECK(S(DataUrl({}, u8"image/png")) == "data:,");
+    const uint8 bytes[] = {1, 2, 3};
+    CHECK(S(DataUrl(bytes, u8"image/png")) == "data:image/png;base64,AQID");
+
     CHECK(DefaultPortForProtocol(u8"https") == 443);
     CHECK_FALSE(DefaultPortForProtocol(u8"file"));
     CHECK(PortAllowed(Url {u8"http://example.com:8080/"}));

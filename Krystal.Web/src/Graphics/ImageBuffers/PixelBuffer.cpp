@@ -1,5 +1,6 @@
 ﻿/*
  * Copyright (C) 2021-2022 Apple Inc. All rights reserved.
+ * Copyright (C) 2022-2024 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -25,7 +26,6 @@
 
 #include "Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Html/ImageData/Uint8ClampedArray.hpp"
 #include <cstring>
 #include <limits>
 
@@ -96,50 +96,105 @@ namespace krys::web
     return MustFitInInt32(components * BytesPerPixelComponent(pixelFormat));
   }
 
-  PixelBuffer::PixelBuffer(const img::PixelBufferFormat &format, const SizeI &size,
-                           Span<uint8> bytes) noexcept
-      : _format(format), _size(size), _bytes(bytes)
+  Ref<PixelBuffer> PixelBuffer::Create(const img::PixelBufferFormat &format, const SizeI &size,
+                                       dom::Uint8ClampedArray &data) noexcept
   {
-    krys_assert(ComputeBufferSize(format.Format, size).value_or(0u) <= bytes.size());
+    krys_assert(SupportedPixelFormat(format.Format));
+    return AdoptRef(*new PixelBuffer(format, size, ShareRef(data)));
+  }
+
+  Maybe<Ref<PixelBuffer>> PixelBuffer::Create(const img::PixelBufferFormat &format, const SizeI &size,
+                                              Span<const uint8> data) noexcept
+  {
+    if (!SupportedPixelFormat(format.Format))
+    {
+      krys_debug_assert(false);
+      return {};
+    }
+    auto computedBufferSize = ComputeBufferSize(format.Format, size);
+    if (!computedBufferSize || data.size_bytes() != *computedBufferSize)
+    {
+      krys_debug_assert(false);
+      return {};
+    }
+    return AdoptRef(*new PixelBuffer(format, size, dom::Uint8ClampedArray::Create(data)));
+  }
+
+  RefPtr<PixelBuffer> PixelBuffer::TryCreate(const img::PixelBufferFormat &format, const SizeI &size) noexcept
+  {
+    if (!SupportedPixelFormat(format.Format))
+    {
+      krys_debug_assert(false);
+      return nullptr;
+    }
+    auto bufferSize = ComputeBufferSize(format.Format, size);
+    if (!bufferSize)
+    {
+      return nullptr;
+    }
+    return AdoptRef(*new PixelBuffer(format, size, dom::Uint8ClampedArray::Create(*bufferSize)));
+  }
+
+  RefPtr<PixelBuffer> PixelBuffer::TryCreate(const img::PixelBufferFormat &format, const SizeI &size,
+                                             Ref<dom::Uint8ClampedArray> data) noexcept
+  {
+    if (!SupportedPixelFormat(format.Format))
+    {
+      krys_debug_assert(false);
+      return nullptr;
+    }
+    auto bufferSize = ComputeBufferSize(format.Format, size);
+    if (!bufferSize || *bufferSize != data->ByteLength())
+    {
+      return nullptr;
+    }
+    return AdoptRef(*new PixelBuffer(format, size, krys::move(data)));
+  }
+
+  PixelBuffer::PixelBuffer(const img::PixelBufferFormat &format, const SizeI &size,
+                           Ref<dom::Uint8ClampedArray> data) noexcept
+      : _format(format), _size(size), _data(krys::move(data))
+  {
+    krys_assert(ComputeBufferSize(format.Format, size).value_or(0u) <= _data->ByteLength());
   }
 
   PixelBuffer::~PixelBuffer() noexcept = default;
 
   bool PixelBuffer::SetRange(Span<const uint8> data, size_t byteOffset) noexcept
   {
-    if (byteOffset > _bytes.size() || data.size() > _bytes.size() - byteOffset)
+    if (byteOffset > Bytes().size() || data.size() > Bytes().size() - byteOffset)
     {
       return false;
     }
     if (!data.empty())
     {
-      std::memmove(_bytes.data() + byteOffset, data.data(), data.size());
+      std::memmove(Bytes().data() + byteOffset, data.data(), data.size());
     }
     return true;
   }
 
   bool PixelBuffer::ZeroRange(size_t byteOffset, size_t rangeByteLength) noexcept
   {
-    if (byteOffset > _bytes.size() || rangeByteLength > _bytes.size() - byteOffset)
+    if (byteOffset > Bytes().size() || rangeByteLength > Bytes().size() - byteOffset)
     {
       return false;
     }
     if (rangeByteLength)
     {
-      std::memset(_bytes.data() + byteOffset, 0, rangeByteLength);
+      std::memset(Bytes().data() + byteOffset, 0, rangeByteLength);
     }
     return true;
   }
 
   uint8 PixelBuffer::Item(size_t index) const noexcept
   {
-    krys_assert(index < _bytes.size());
-    return _bytes[index];
+    krys_assert(index < Bytes().size());
+    return Bytes()[index];
   }
 
   void PixelBuffer::Set(size_t index, double value) noexcept
   {
-    krys_assert(index < _bytes.size());
-    _bytes[index] = dom::Uint8ClampedArray::ToNativeFromDouble(value);
+    krys_assert(index < Bytes().size());
+    Bytes()[index] = dom::Uint8ClampedArray::ToNativeFromDouble(value);
   }
 }

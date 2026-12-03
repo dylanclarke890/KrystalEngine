@@ -76,7 +76,7 @@ namespace krys::web::tests
   {
     auto imageData = ImageData::Create(SizeI(2, 1), PredefinedColorSpace::SRGB);
     REQUIRE(imageData);
-    auto pixelBuffer = imageData->GetByteArrayPixelBuffer();
+    auto pixelBuffer = imageData->GetPixelBuffer();
     CHECK(pixelBuffer->Format().AlphaFormat == AlphaPremultiplication::Unpremultiplied);
     CHECK(pixelBuffer->Format().Format == img::PixelFormat::RGBA8);
     CHECK(pixelBuffer->Size() == SizeI(2, 1));
@@ -84,7 +84,7 @@ namespace krys::web::tests
     CHECK(imageData->Data().AsUint8ClampedArray()->Item(5) == 77);
 
     // Image data made from a pixel buffer shares its bytes too.
-    auto fromBuffer = ImageData::Create(Ref<PixelBuffer>(pixelBuffer));
+    auto fromBuffer = ImageData::Create(*pixelBuffer);
     REQUIRE(fromBuffer);
     CHECK(fromBuffer->Data().AsUint8ClampedArray().get() == &pixelBuffer->Data());
     CHECK(fromBuffer->ColorSpace() == PredefinedColorSpace::SRGB);

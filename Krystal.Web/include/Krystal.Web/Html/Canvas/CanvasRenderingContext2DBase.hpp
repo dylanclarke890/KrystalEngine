@@ -62,7 +62,7 @@
 
 namespace krys::web
 {
-  class ByteArrayPixelBuffer;
+  class PixelBuffer;
   class CachedImage;
   class DOMMatrix;
   class Document;
@@ -264,9 +264,9 @@ namespace krys::web::html
 
     struct CachedContentsImageData
     {
-      CachedContentsImageData(CanvasRenderingContext2DBase &, Ref<ByteArrayPixelBuffer>) noexcept;
+      CachedContentsImageData(CanvasRenderingContext2DBase &, Ref<PixelBuffer>) noexcept;
 
-      Ref<ByteArrayPixelBuffer> Pixels;
+      Ref<PixelBuffer> Pixels;
       UniquePtr<Timer> EvictionTimer;
     };
 
@@ -945,8 +945,8 @@ namespace krys::web::html
 
     /// @brief Keeps @p imageData's pixels, premultiplied, when they're put over the whole canvas, so that
     /// reading them back soon after needn't read the buffer; null if they aren't.
-    RefPtr<ByteArrayPixelBuffer> CacheImageDataIfPossible(const ImageData &imageData, const RectI &sourceRect,
-                                                          const PointI &destinationPosition) noexcept;
+    RefPtr<PixelBuffer> CacheImageDataIfPossible(const ImageData &imageData, const RectI &sourceRect,
+                                                 const PointI &destinationPosition) noexcept;
 
     KRYS_NODISCARD RefPtr<ImageData> MakeImageDataIfContentsCached(const RectI &sourceRect,
                                                                    PredefinedColorSpace) const noexcept;

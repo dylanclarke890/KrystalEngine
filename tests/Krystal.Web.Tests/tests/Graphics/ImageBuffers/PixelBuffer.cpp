@@ -1,6 +1,5 @@
 ﻿#include "Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Graphics/ImageBuffers/ByteArrayPixelBuffer.hpp"
 #include "Krystal.Web/Html/ImageData/Uint8ClampedArray.hpp"
 #include <cmath>
 #include <limits>
@@ -48,9 +47,8 @@ namespace krys::web::tests
     CHECK_FALSE(PixelBuffer::SupportedPixelFormat(img::PixelFormat::BGRX8));
 
     const auto format = Format(AlphaPremultiplication::Unpremultiplied, img::PixelFormat::RGBA8);
-    auto buffer = ByteArrayPixelBuffer::TryCreate(format, SizeI(2, 1));
+    auto buffer = PixelBuffer::TryCreate(format, SizeI(2, 1));
     REQUIRE(buffer);
-    CHECK(buffer->GetType() == PixelBuffer::Type::ByteArray);
     CHECK(buffer->Bytes().size() == 8u);
     CHECK(buffer->Item(0) == 0);
 
@@ -67,19 +65,18 @@ namespace krys::web::tests
 
     // The bytes are shared with the array the buffer was made from.
     auto data = dom::Uint8ClampedArray::Create(8u);
-    auto shared = ByteArrayPixelBuffer::TryCreate(format, SizeI(2, 1), Ref<dom::Uint8ClampedArray>(data));
+    auto shared = PixelBuffer::TryCreate(format, SizeI(2, 1), Ref<dom::Uint8ClampedArray>(data));
     REQUIRE(shared);
     shared->Set(3, 7);
     CHECK(data->Item(3) == 7);
     CHECK(&shared->Data() == data.get());
-    CHECK_FALSE(ByteArrayPixelBuffer::TryCreate(format, SizeI(3, 1), Ref<dom::Uint8ClampedArray>(data)));
+    CHECK_FALSE(PixelBuffer::TryCreate(format, SizeI(3, 1), Ref<dom::Uint8ClampedArray>(data)));
 
     // A copy of the right length makes a buffer; the source view checks the length too.
-    auto copied = ByteArrayPixelBuffer::Create(format, SizeI(1, 1), Span<const uint8>(bytes));
+    auto copied = PixelBuffer::Create(format, SizeI(1, 1), Span<const uint8>(bytes));
     REQUIRE(copied);
     CHECK((*copied)->Item(2) == 3);
     CHECK(PixelBufferSourceView::Create(format, SizeI(1, 1), bytes));
     CHECK_FALSE(PixelBufferSourceView::Create(format, SizeI(2, 1), bytes));
-    CHECK(shared->CreateScratchPixelBuffer(SizeI(4, 4))->Size() == SizeI(4, 4));
   }
 }

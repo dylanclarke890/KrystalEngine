@@ -4,6 +4,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 
@@ -17,6 +18,10 @@ namespace krys::img
     /// @brief Lossy WebP.
     WebP,
   };
+
+  /// @brief The format `EncodeImage` writes for @p mimeType (`image/png`, `image/jpeg` or `image/jpg`, or
+  /// `image/webp`, ignoring case); empty if it's none of those.
+  KRYS_NODISCARD Maybe<EncodedImageFormat> EncodedImageFormatForMimeType(utf8_stringview mimeType) noexcept;
 
   /// @brief @p size's pixels, RGBA8 rows from @p rgba, encoded as @p format; empty if @p size is empty,
   /// @p rgba holds too few pixels, or encoding fails.

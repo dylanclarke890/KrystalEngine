@@ -1521,12 +1521,10 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/GraphicsContextStateSaver.hpp
   include/Krystal.Web/Graphics/GraphicsContextSwitcher.hpp
   include/Krystal.Web/Graphics/GraphicsTypes.hpp
-  include/Krystal.Web/Graphics/ImageBuffers/ByteArrayPixelBuffer.hpp
   include/Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp
   include/Krystal.Web/Graphics/ImageBuffers/ImageBufferBackend.hpp
   include/Krystal.Web/Graphics/ImageBuffers/ImageBufferContextSwitcher.hpp
   include/Krystal.Web/Graphics/ImageBuffers/ImageBufferDisplayListBackend.hpp
-  include/Krystal.Web/Graphics/ImageBuffers/ImageBufferUtilities.hpp
   include/Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp
   include/Krystal.Web/Graphics/Images/BitmapImage.hpp
   include/Krystal.Web/Graphics/Images/BitmapImageDescriptor.hpp
@@ -1689,12 +1687,10 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/GraphicsContextState.cpp
   src/Graphics/GraphicsContextSwitcher.cpp
   src/Graphics/GraphicsTypes.cpp
-  src/Graphics/ImageBuffers/ByteArrayPixelBuffer.cpp
   src/Graphics/ImageBuffers/ImageBuffer.cpp
   src/Graphics/ImageBuffers/ImageBufferBackend.cpp
   src/Graphics/ImageBuffers/ImageBufferContextSwitcher.cpp
   src/Graphics/ImageBuffers/ImageBufferDisplayListBackend.cpp
-  src/Graphics/ImageBuffers/ImageBufferUtilities.cpp
   src/Graphics/ImageBuffers/PixelBuffer.cpp
   src/Graphics/Images/BitmapImage.cpp
   src/Graphics/Images/BitmapImageDescriptor.cpp

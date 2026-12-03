@@ -28,11 +28,11 @@
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
+#include "Krystal.Image/ImageEncoder.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Net/MimeTypeRegistry.hpp"
-#include "Krystal.Web/Graphics/ImageBuffers/ByteArrayPixelBuffer.hpp"
+#include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferDisplayListBackend.hpp"
-#include "Krystal.Web/Graphics/ImageBuffers/ImageBufferUtilities.hpp"
+#include "Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp"
 #include "Krystal.Web/Platform/GraphicsClient.hpp"
@@ -227,17 +227,21 @@ namespace krys::web
                                      Maybe<double> quality) noexcept
   {
     auto encodedData = ToData(source, mimeType, quality);
-    return DataUrl(encodedData, mimeType);
+    return net::DataUrl(encodedData, mimeType);
   }
 
   List<uint8> ImageBuffer::ToData(const Ref<ImageBuffer> &source, utf8_stringview mimeType,
                                   Maybe<double> quality) noexcept
   {
+    auto format = img::EncodedImageFormatForMimeType(mimeType);
+    if (!format)
+    {
+      return {};
+    }
     // The pixels are read back to be encoded. A JPEG has no alpha, so its pixels are premultiplied: what's
     // drawn over opaque black.
-    auto alphaFormat = net::MimeTypeRegistry::IsJPEGMimeType(mimeType)
-                         ? AlphaPremultiplication::Premultiplied
-                         : AlphaPremultiplication::Unpremultiplied;
+    auto alphaFormat = *format == img::EncodedImageFormat::JPEG ? AlphaPremultiplication::Premultiplied
+                                                                : AlphaPremultiplication::Unpremultiplied;
     auto size = source->TruncatedLogicalSize();
     auto pixelBuffer = source->GetPixelBuffer(
       {alphaFormat, img::PixelFormat::RGBA8, DestinationColourSpace::SRGB}, RectI({}, size));
@@ -245,7 +249,7 @@ namespace krys::web
     {
       return {};
     }
-    return EncodeData(*pixelBuffer, mimeType, quality);
+    return img::EncodeImage(pixelBuffer->Bytes(), pixelBuffer->Size(), *format, quality);
   }
 
   RefPtr<PixelBuffer> ImageBuffer::GetPixelBuffer(const img::PixelBufferFormat &destinationFormat,
@@ -254,8 +258,7 @@ namespace krys::web
     krys_debug_assert(PixelBuffer::SupportedPixelFormat(destinationFormat.Format));
     auto sourceRectScaled = sourceRect;
     sourceRectScaled.Scale(ResolutionScale());
-    RefPtr<PixelBuffer> destination =
-      ByteArrayPixelBuffer::TryCreate(destinationFormat, sourceRectScaled.Size());
+    RefPtr<PixelBuffer> destination = PixelBuffer::TryCreate(destinationFormat, sourceRectScaled.Size());
     if (!destination)
     {
       return nullptr;

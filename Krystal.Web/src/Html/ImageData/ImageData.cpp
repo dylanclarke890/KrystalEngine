@@ -61,32 +61,12 @@ namespace krys::web::html
     return ImageDataArray(dom::Uint8ClampedArray::Create(optionalBytes), pixelFormat);
   }
 
-  Ref<ImageData> ImageData::Create(const Ref<ByteArrayPixelBuffer> &pixelBuffer,
+  Ref<ImageData> ImageData::Create(PixelBuffer &pixelBuffer,
                                    Maybe<ImageDataPixelFormat> overridingPixelFormat) noexcept
   {
-    auto colorSpace = ToPredefinedColorSpace(pixelBuffer->Format().ColorSpace);
-    return AdoptRef(*new ImageData(pixelBuffer->Size(), ImageDataArray(pixelBuffer->TakeData()),
+    auto colorSpace = ToPredefinedColorSpace(pixelBuffer.Format().ColorSpace);
+    return AdoptRef(*new ImageData(pixelBuffer.Size(), ImageDataArray(pixelBuffer.TakeData()),
                                    colorSpace.value_or(PredefinedColorSpace::SRGB), overridingPixelFormat));
-  }
-
-  RefPtr<ImageData> ImageData::Create(const Ref<PixelBuffer> &pixelBuffer,
-                                      Maybe<ImageDataPixelFormat> overridingPixelFormat) noexcept
-  {
-    if (auto *byteArray = DynamicDowncast<ByteArrayPixelBuffer>(*pixelBuffer))
-    {
-      return Create(ShareRef(*byteArray), overridingPixelFormat);
-    }
-    return nullptr;
-  }
-
-  RefPtr<ImageData> ImageData::Create(RefPtr<ByteArrayPixelBuffer> &&pixelBuffer,
-                                      Maybe<ImageDataPixelFormat> overridingPixelFormat) noexcept
-  {
-    if (!pixelBuffer)
-    {
-      return nullptr;
-    }
-    return Create(krys::move(pixelBuffer), overridingPixelFormat);
   }
 
   RefPtr<ImageData> ImageData::Create(const SizeI &size, PredefinedColorSpace colorSpace,
@@ -242,17 +222,12 @@ namespace krys::web::html
     return defaultColorSpace;
   }
 
-  Ref<ByteArrayPixelBuffer> ImageData::GetByteArrayPixelBuffer() const noexcept
+  Ref<PixelBuffer> ImageData::GetPixelBuffer() const noexcept
   {
     auto uint8Data = _data.AsUint8ClampedArray();
     img::PixelBufferFormat format {AlphaPremultiplication::Unpremultiplied, img::PixelFormat::RGBA8,
                                    ToDestinationColourSpace(_colorSpace)};
-    return ByteArrayPixelBuffer::Create(format, _size, *uint8Data);
-  }
-
-  Ref<PixelBuffer> ImageData::GetPixelBuffer() const noexcept
-  {
-    return GetByteArrayPixelBuffer();
+    return PixelBuffer::Create(format, _size, *uint8Data);
   }
 
   TextStream &operator<<(TextStream &ts, const ImageData &imageData) noexcept

@@ -31,7 +31,7 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Graphics/ImageBuffers/ByteArrayPixelBuffer.hpp"
+#include "Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp"
 #include "Krystal.Web/Html/Canvas/PredefinedColorSpace.hpp"
 #include "Krystal.Web/Html/ImageData/ImageDataArray.hpp"
 #include "Krystal.Web/Html/ImageData/ImageDataSettings.hpp"
@@ -54,14 +54,8 @@ namespace krys::web::html
 
   public:
     /// @brief Image data sharing @p pixelBuffer's bytes.
-    KRYS_NODISCARD static Ref<ImageData> Create(const Ref<ByteArrayPixelBuffer> &pixelBuffer,
+    KRYS_NODISCARD static Ref<ImageData> Create(PixelBuffer &pixelBuffer,
                                                 Maybe<ImageDataPixelFormat> = {}) noexcept;
-
-    KRYS_NODISCARD static RefPtr<ImageData> Create(const Ref<PixelBuffer> &pixelBuffer,
-                                                   Maybe<ImageDataPixelFormat> = {}) noexcept;
-
-    KRYS_NODISCARD static RefPtr<ImageData> Create(RefPtr<ByteArrayPixelBuffer> &&pixelBuffer,
-                                                   Maybe<ImageDataPixelFormat> = {}) noexcept;
 
     /// @brief Transparent black image data of @p size; null if it's too big.
     KRYS_NODISCARD static RefPtr<ImageData>
@@ -133,8 +127,6 @@ namespace krys::web::html
     }
 
     /// @brief A pixel buffer sharing the pixels.
-    KRYS_NODISCARD Ref<ByteArrayPixelBuffer> GetByteArrayPixelBuffer() const noexcept;
-
     KRYS_NODISCARD Ref<PixelBuffer> GetPixelBuffer() const noexcept;
 
   private:

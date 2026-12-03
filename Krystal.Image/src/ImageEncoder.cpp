@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Image/ImageEncoder.hpp"
+#include "Krystal.Core/Strings/ASCII.hpp"
 #include <csetjmp>
 #include <cstdio>
 #include <cstdlib>
@@ -14,6 +15,24 @@
 
 namespace krys::img
 {
+  Maybe<EncodedImageFormat> EncodedImageFormatForMimeType(utf8_stringview mimeType) noexcept
+  {
+    if (text::IsASCIICaselessEqual(mimeType, u8"image/png"))
+    {
+      return EncodedImageFormat::PNG;
+    }
+    if (text::IsASCIICaselessEqual(mimeType, u8"image/jpeg")
+        || text::IsASCIICaselessEqual(mimeType, u8"image/jpg"))
+    {
+      return EncodedImageFormat::JPEG;
+    }
+    if (text::IsASCIICaselessEqual(mimeType, u8"image/webp"))
+    {
+      return EncodedImageFormat::WebP;
+    }
+    return null;
+  }
+
   /// @brief The encoders' quality, 0 to 100, from @p quality, 0 to 1; 100 if it's empty or out of range.
   KRYS_NODISCARD static int32 EncoderQuality(Maybe<double> quality) noexcept
   {
