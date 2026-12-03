@@ -286,7 +286,7 @@ namespace krys::web
     glyphBuffer.Shrink(index);
   }
 
-  static void AddToGlyphBuffer(GlyphBuffer &glyphBuffer, Glyph glyph, const Font &font, float width,
+  static void AddToGlyphBuffer(GlyphBuffer &glyphBuffer, text::Glyph glyph, const Font &font, float width,
                                GlyphBufferStringOffset currentCharacterIndex) noexcept
   {
     glyphBuffer.Add(glyph, font, width, currentCharacterIndex);
@@ -585,7 +585,7 @@ namespace krys::web
         characterToWrite = text::MirroredCharacter(characterToWrite);
       }
 
-      Glyph glyph = glyphData.Glyph;
+      text::Glyph glyph = glyphData.Glyph;
       if (glyphData.Font.get() != advanceInternalState.NextRangeFont.get() || character != characterToWrite)
       {
         glyph = advanceInternalState.NextRangeFont->GlyphForCharacter(characterToWrite);

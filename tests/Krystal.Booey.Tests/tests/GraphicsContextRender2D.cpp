@@ -534,10 +534,8 @@ namespace krys::boo::tests
     REQUIRE_FALSE(faces.empty());
     auto font = web::Font::Create(web::FontPlatformData {ShareRef(*faces.front()), 20, false, false});
 
-    const web::GlyphBufferGlyph glyphs[] {
-      static_cast<web::GlyphBufferGlyph>(faces.front()->GlyphIndex(U'K')),
-      static_cast<web::GlyphBufferGlyph>(faces.front()->GlyphIndex(U'r')),
-      static_cast<web::GlyphBufferGlyph>(faces.front()->GlyphIndex(U'y'))};
+    const web::GlyphBufferGlyph glyphs[] {faces.front()->GlyphIndex(U'K'), faces.front()->GlyphIndex(U'r'),
+                                          faces.front()->GlyphIndex(U'y')};
     const web::GlyphBufferAdvance advances[] {{13.5f, 0}, {7.25f, 0}, {10, 0}};
     auto replayed = Replayed(
       [&](web::GraphicsContext &context)
@@ -551,9 +549,8 @@ namespace krys::boo::tests
     auto direct = Draw(
       [&](gfx::Renderer2D &renderer)
       {
-        const uint32 indices[] {glyphs[0], glyphs[1], glyphs[2]};
         const Vec2f positions[] {{0, 0}, {13.5f, 0}, {20.75f, 0}};
-        renderer.DrawGlyphs(*face, 20, indices, positions, {6, 30}, SRGBA<uint8> {0, 0, 255, 255});
+        renderer.DrawGlyphs(*face, 20, glyphs, positions, {6, 30}, SRGBA<uint8> {0, 0, 255, 255});
       });
     CHECK(Painted(direct));
     CHECK(replayed == direct);

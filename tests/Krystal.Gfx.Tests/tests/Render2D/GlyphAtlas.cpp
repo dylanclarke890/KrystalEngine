@@ -46,7 +46,7 @@ namespace krys::gfx::tests
     auto device = CreateTestDevice();
     auto face = LiberationSansFace();
     GlyphAtlas atlas(*device, {});
-    const uint32 a = face->GlyphIndex(U'a');
+    const text::Glyph a = face->GlyphIndex(U'a');
 
     device->BeginFrame();
     const auto first = atlas.GetGlyph(*face, a, 16.f, 0u);
@@ -89,7 +89,7 @@ namespace krys::gfx::tests
     auto device = CreateTestDevice();
     auto face = LiberationSansFace();
     GlyphAtlas atlas(*device, {.PageSize = 128u, .MaxPages = 1u, .MaxColourPages = 1u});
-    const uint32 g = face->GlyphIndex(U'g');
+    const text::Glyph g = face->GlyphIndex(U'g');
 
     device->BeginFrame();
     const auto location = atlas.GetGlyph(*face, g, 24.f, 2u);

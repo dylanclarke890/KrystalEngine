@@ -1470,7 +1470,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Fonts/FontSelector.hpp
   include/Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp
   include/Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp
-  include/Krystal.Web/Graphics/Fonts/Glyph.hpp
   include/Krystal.Web/Graphics/Fonts/GlyphBuffer.hpp
   include/Krystal.Web/Graphics/Fonts/GlyphBufferMembers.hpp
   include/Krystal.Web/Graphics/Fonts/GlyphMetricsMap.hpp

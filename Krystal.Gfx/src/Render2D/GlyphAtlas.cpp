@@ -40,7 +40,7 @@ namespace krys::gfx
   {
   }
 
-  Maybe<GlyphLocation> GlyphAtlas::GetGlyph(const text::FontFace &face, uint32 glyph, float size,
+  Maybe<GlyphLocation> GlyphAtlas::GetGlyph(const text::FontFace &face, text::Glyph glyph, float size,
                                             uint32 subpixel, const AffineTransform &linear,
                                             Array<float, 2> blur) noexcept
   {

@@ -37,7 +37,7 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
-#include "Krystal.Web/Graphics/Fonts/Glyph.hpp"
+#include "Krystal.Text/Glyph.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include <bitset>
 
@@ -48,12 +48,12 @@ namespace krys::web
   /// @brief Holds the glyph index and the corresponding Font information for a given character.
   struct GlyphData
   {
-    web::Glyph Glyph;
+    text::Glyph Glyph;
     web::ColorGlyphType ColorGlyphType;
     WeakPtr<const web::Font> Font;
 
     /// @note Defined in Font.hpp, where Font is complete.
-    GlyphData(web::Glyph glyph = 0, const web::Font *font = nullptr,
+    GlyphData(text::Glyph glyph = 0, const web::Font *font = nullptr,
               web::ColorGlyphType colorGlyphType = web::ColorGlyphType::Outline) noexcept;
 
     KRYS_NODISCARD bool IsValid() const noexcept
@@ -74,7 +74,7 @@ namespace krys::web
 
   private:
     WeakPtr<const Font> _font;
-    Array<Glyph, Size> _glyphs {};
+    Array<text::Glyph, Size> _glyphs {};
     std::bitset<Size> _isColor;
 
     /// @note Defined in Font.hpp, as are the members that read the font.
@@ -111,14 +111,14 @@ namespace krys::web
       return GlyphDataForIndex(IndexForCodePoint(c));
     }
 
-    KRYS_NODISCARD Glyph GlyphForCharacter(char32 c) const noexcept
+    KRYS_NODISCARD text::Glyph GlyphForCharacter(char32 c) const noexcept
     {
       return GlyphForIndex(IndexForCodePoint(c));
     }
 
     KRYS_NODISCARD GlyphData GlyphDataForIndex(uint32 index) const noexcept;
 
-    KRYS_NODISCARD Glyph GlyphForIndex(uint32 index) const noexcept
+    KRYS_NODISCARD text::Glyph GlyphForIndex(uint32 index) const noexcept
     {
       krys_assert(index < Size);
       return _glyphs[index];
@@ -131,7 +131,7 @@ namespace krys::web
     }
 
     // FIXME: Pages are immutable after initialization. This should be private.
-    void SetGlyphForIndex(uint32 index, Glyph glyph, ColorGlyphType colorGlyphType) noexcept
+    void SetGlyphForIndex(uint32 index, text::Glyph glyph, ColorGlyphType colorGlyphType) noexcept
     {
       krys_assert(index < Size);
       _glyphs[index] = glyph;

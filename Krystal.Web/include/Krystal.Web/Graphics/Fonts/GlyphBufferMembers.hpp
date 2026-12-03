@@ -31,12 +31,12 @@
 
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Graphics/Fonts/Glyph.hpp"
+#include "Krystal.Text/Glyph.hpp"
 
 namespace krys::web
 {
   // When you write code that interacts with these types, use the functions below!
-  using GlyphBufferGlyph = Glyph;
+  using GlyphBufferGlyph = text::Glyph;
   using GlyphBufferAdvance = SizeF;
   using GlyphBufferOrigin = PointF;
   /// @brief A byte offset into the run's UTF-8 text.

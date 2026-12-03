@@ -98,7 +98,7 @@ namespace krys::web::tests
 
     auto base = font->GlyphForCharacter(U'⫿');
     REQUIRE(base != 0);
-    List<Glyph> sizeVariants;
+    List<text::Glyph> sizeVariants;
     List<AssemblyPart> assemblyParts;
     math->GetMathVariants(base, true, sizeVariants, assemblyParts);
     REQUIRE(sizeVariants.size() == 2);
@@ -129,13 +129,13 @@ namespace krys::web::tests
       return result;
     };
 
-    List<Glyph> sizeVariants;
+    List<text::Glyph> sizeVariants;
     List<AssemblyPart> assemblyParts;
 
     SECTION("Vertically")
     {
       math->GetMathVariants(glyph(U'⥜'), true, sizeVariants, assemblyParts);
-      CHECK(sizeVariants == List<Glyph> {glyph(0xE000), glyph(0xE002), glyph(0xE004), glyph(0xE006)});
+      CHECK(sizeVariants == List<text::Glyph> {glyph(0xE000), glyph(0xE002), glyph(0xE004), glyph(0xE006)});
       CHECK(assemblyParts
             == List<AssemblyPart> {{.Glyph = glyph(0xE004), .IsExtender = false},
                                    {.Glyph = glyph(0xE002), .IsExtender = true}});
@@ -144,7 +144,7 @@ namespace krys::web::tests
     SECTION("Horizontally")
     {
       math->GetMathVariants(glyph(U'⥚'), false, sizeVariants, assemblyParts);
-      CHECK(sizeVariants == List<Glyph> {glyph(0xE001), glyph(0xE003), glyph(0xE005), glyph(0xE007)});
+      CHECK(sizeVariants == List<text::Glyph> {glyph(0xE001), glyph(0xE003), glyph(0xE005), glyph(0xE007)});
       CHECK(assemblyParts
             == List<AssemblyPart> {{.Glyph = glyph(0xE005), .IsExtender = false},
                                    {.Glyph = glyph(0xE003), .IsExtender = true}});
@@ -154,7 +154,7 @@ namespace krys::web::tests
     {
       math->GetMathVariants(glyph(U'⥜'), true, sizeVariants, assemblyParts);
       math->GetMathVariants(glyph(U' '), true, sizeVariants, assemblyParts);
-      CHECK(sizeVariants == List<Glyph> {glyph(U' ')});
+      CHECK(sizeVariants == List<text::Glyph> {glyph(U' ')});
       CHECK(assemblyParts.empty());
     }
   }
@@ -175,7 +175,7 @@ namespace krys::web::tests
     CHECK(scaleDown < 1);
 
     // Parentheses stretch through size variants and an assembly.
-    List<Glyph> sizeVariants;
+    List<text::Glyph> sizeVariants;
     List<AssemblyPart> assemblyParts;
     math->GetMathVariants(font->GlyphForCharacter(U'('), true, sizeVariants, assemblyParts);
     CHECK(sizeVariants.size() > 1);

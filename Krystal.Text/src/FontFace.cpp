@@ -79,12 +79,12 @@ namespace krys::text
     return FT_HAS_COLOR(_face->Face());
   }
 
-  uint32 FontFace::GlyphIndex(char32 codePoint) const noexcept
+  Glyph FontFace::GlyphIndex(char32 codePoint) const noexcept
   {
     return _face->GlyphIndex(codePoint);
   }
 
-  float FontFace::Advance(uint32 glyph, float size) const noexcept
+  float FontFace::Advance(Glyph glyph, float size) const noexcept
   {
     FT_Fixed advance = 0;
     if (FT_Get_Advance(_face->Face(), glyph, FT_LOAD_NO_SCALE, &advance))
@@ -115,7 +115,7 @@ namespace krys::text
     return true;
   }
 
-  Maybe<GlyphBitmap> FontFace::Rasterise(uint32 glyph, float size, float subpixel,
+  Maybe<GlyphBitmap> FontFace::Rasterise(Glyph glyph, float size, float subpixel,
                                          const AffineTransform &linear) const noexcept
   {
     if (!(size > 0.f) || !std::isfinite(size) || !std::isfinite(subpixel) || !UseSize(size))
@@ -207,7 +207,7 @@ namespace krys::text
     return result;
   }
 
-  Path FontFace::GlyphPath(uint32 glyph, float size) const noexcept
+  Path FontFace::GlyphPath(Glyph glyph, float size) const noexcept
   {
     return _face->GlyphOutline(glyph, size, _options.Synthetic);
   }

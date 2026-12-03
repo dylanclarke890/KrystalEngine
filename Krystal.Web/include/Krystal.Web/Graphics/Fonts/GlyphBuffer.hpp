@@ -193,14 +193,14 @@ namespace krys::web
       SetHeight(_initialAdvance, Height(_initialAdvance) + Height(additionalAdvance));
     }
 
-    void Add(Glyph glyph, const Font &font, float width,
+    void Add(text::Glyph glyph, const Font &font, float width,
              GlyphBufferStringOffset offsetInString = NoOffset) noexcept
     {
       GlyphBufferAdvance advance = MakeGlyphBufferAdvance(width, 0);
       Add(glyph, font, advance, offsetInString);
     }
 
-    void Add(Glyph glyph, const Font &font, GlyphBufferAdvance advance,
+    void Add(text::Glyph glyph, const Font &font, GlyphBufferAdvance advance,
              GlyphBufferStringOffset offsetInString, PointF origin = {}) noexcept
     {
       _fonts.push_back(&font);

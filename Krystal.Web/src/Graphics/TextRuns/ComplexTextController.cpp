@@ -924,7 +924,7 @@ namespace krys::web
         auto decoded = CharacterAt(charactersSpan, characterIndex);
         char32 character = decoded.CodePoint;
         bool treatAsSpace = FontCascade::TreatAsSpace(character);
-        Glyph glyph = glyphs[glyphIndex];
+        text::Glyph glyph = glyphs[glyphIndex];
         SizeF advance =
           treatAsSpace ? SizeF(spaceWidth, advances[glyphIndex].Height()) : advances[glyphIndex];
 
@@ -1150,12 +1150,10 @@ namespace krys::web
                          SizeF(_font->WidthForGlyph(0, Font::SyntheticBoldInclusion::Exclude), 0));
   }
 
-  ComplexTextController::ComplexTextRun::ComplexTextRun(Span<const SizeF> advances,
-                                                        Span<const PointF> origins, Span<const Glyph> glyphs,
-                                                        Span<const uint32> stringIndices,
-                                                        SizeF initialAdvance, const Font &font,
-                                                        utf8_stringview characters, uint32 stringLocation,
-                                                        uint32 indexBegin, uint32 indexEnd, bool ltr) noexcept
+  ComplexTextController::ComplexTextRun::ComplexTextRun(
+    Span<const SizeF> advances, Span<const PointF> origins, Span<const text::Glyph> glyphs,
+    Span<const uint32> stringIndices, SizeF initialAdvance, const Font &font, utf8_stringview characters,
+    uint32 stringLocation, uint32 indexBegin, uint32 indexEnd, bool ltr) noexcept
       : _baseAdvances(advances.begin(), advances.end()), _glyphOrigins(origins.begin(), origins.end()),
         _glyphs(glyphs.begin(), glyphs.end()), _coreTextIndices(stringIndices.begin(), stringIndices.end()),
         _initialAdvance(initialAdvance), _font(ShareRef(font)), _characters(characters),

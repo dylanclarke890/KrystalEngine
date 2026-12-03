@@ -10,6 +10,7 @@
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Text/Glyph.hpp"
 #include "Krystal.Text/HarfBuzz.hpp"
 
 // FreeType's own declarations of these handles.
@@ -218,10 +219,10 @@ namespace krys::text
     KRYS_NODISCARD uint32 UnitsPerEm() const noexcept;
 
     /// @brief The glyph of @p codePoint, or 0 if the face has none.
-    KRYS_NODISCARD uint32 GlyphIndex(char32 codePoint) const noexcept;
+    KRYS_NODISCARD Glyph GlyphIndex(char32 codePoint) const noexcept;
 
     /// @brief The glyph of @p codePoint followed by the variation selector @p variation, or 0.
-    KRYS_NODISCARD uint32 GlyphIndex(char32 codePoint, char32 variation) const noexcept;
+    KRYS_NODISCARD Glyph GlyphIndex(char32 codePoint, char32 variation) const noexcept;
 
     /// @brief The contents of the OpenType table @p tag, or null if the face doesn't have it.
     KRYS_NODISCARD Maybe<List<byte>> OpenTypeTable(uint32 tag) const noexcept;
@@ -230,16 +231,15 @@ namespace krys::text
 
     /// @brief The ink bounds of @p glyph in @p synthetic, in font units with y pointing up (the rect's y is
     /// its top), unhinted and laid out along @p orientation; null if FreeType can't load it.
-    KRYS_NODISCARD Maybe<RectF> GlyphBounds(uint32 glyph, GlyphOrientation orientation,
+    KRYS_NODISCARD Maybe<RectF> GlyphBounds(Glyph glyph, GlyphOrientation orientation,
                                             const SyntheticStyle &synthetic = {}) const noexcept;
 
     /// @brief How far the pen moves after @p glyph along @p orientation, in font units; null if FreeType
     /// can't tell.
-    KRYS_NODISCARD Maybe<float> GlyphAdvance(uint32 glyph, GlyphOrientation orientation) const noexcept;
+    KRYS_NODISCARD Maybe<float> GlyphAdvance(Glyph glyph, GlyphOrientation orientation) const noexcept;
 
     /// @brief The outline of @p glyph at @p size pixels per em in @p synthetic, the pen at the origin and y
     /// pointing down; unhinted. Empty for a glyph without one.
-    KRYS_NODISCARD Path GlyphOutline(uint32 glyph, float size,
-                                     const SyntheticStyle &synthetic) const noexcept;
+    KRYS_NODISCARD Path GlyphOutline(Glyph glyph, float size, const SyntheticStyle &synthetic) const noexcept;
   };
 }

@@ -56,13 +56,13 @@ namespace krys::web
     struct GlyphAssemblyData
     {
       char32 TopOrRightCodePoint {0};
-      Glyph TopOrRightFallbackGlyph {0};
+      text::Glyph TopOrRightFallbackGlyph {0};
       char32 ExtensionCodePoint {0};
-      Glyph ExtensionFallbackGlyph {0};
+      text::Glyph ExtensionFallbackGlyph {0};
       char32 BottomOrLeftCodePoint {0};
-      Glyph BottomOrLeftFallbackGlyph {0};
+      text::Glyph BottomOrLeftFallbackGlyph {0};
       char32 MiddleCodePoint {0};
-      Glyph MiddleFallbackGlyph {0};
+      text::Glyph MiddleFallbackGlyph {0};
 
       KRYS_NODISCARD bool HasExtension() const noexcept
       {
@@ -95,7 +95,7 @@ namespace krys::web
     char32 _baseCharacter {0};
     Type _operatorType {Type::NormalOperator};
     StretchType _stretchType {StretchType::Unstretched};
-    Glyph _variantGlyph {0};
+    text::Glyph _variantGlyph {0};
     GlyphAssemblyData _assembly;
     LayoutUnit _maxPreferredWidth {0};
     LayoutUnit _width {0};
@@ -156,7 +156,8 @@ namespace krys::web
 
     void SetGlyphAssembly(const RenderStyle &style, const GlyphAssemblyData &assemblyData) noexcept;
 
-    void GetMathVariantsWithFallback(const RenderStyle &style, bool isVertical, List<Glyph> &sizeVariants,
+    void GetMathVariantsWithFallback(const RenderStyle &style, bool isVertical,
+                                     List<text::Glyph> &sizeVariants,
                                      List<OpenTypeMathData::AssemblyPart> &assemblyParts) const noexcept;
 
     void CalculateDisplayStyleLargeOperator(const RenderStyle &style) noexcept;

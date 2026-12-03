@@ -721,12 +721,12 @@ namespace krys::gfx
     /// as outlines instead. Colour glyphs keep their colours, taking only the paint's alpha.
     /// @note Shadows follow each glyph: its coverage (a colour glyph's alpha) in the shadow's colour, blurred
     /// from the glyph's own bitmap for a blurred shadow.
-    void DrawGlyphs(const text::FontFace &face, float size, Span<const uint32> glyphs,
+    void DrawGlyphs(const text::FontFace &face, float size, Span<const text::Glyph> glyphs,
                     Span<const Vec2f> positions, Vec2f origin, const Paint2D &paint) noexcept;
 
     /// @brief Strokes the outlines of `glyphs` from `face` at `size` pixels per em, each at `origin` plus its
     /// position on the baseline, as one path; unhinted, as stroked text is.
-    void StrokeGlyphs(const text::FontFace &face, float size, Span<const uint32> glyphs,
+    void StrokeGlyphs(const text::FontFace &face, float size, Span<const text::Glyph> glyphs,
                       Span<const Vec2f> positions, Vec2f origin, const StrokeStyle &style,
                       const Paint2D &paint) noexcept;
 

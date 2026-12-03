@@ -91,7 +91,7 @@ namespace krys::text::tests
     for (const char32 character : {U'H', U'g', U'@'})
     {
       INFO("character " << static_cast<uint32>(character));
-      const uint32 glyph = face->GlyphIndex(character);
+      const text::Glyph glyph = face->GlyphIndex(character);
       REQUIRE(FT_Load_Glyph(reference, glyph, FT_LOAD_NO_HINTING | FT_LOAD_NO_BITMAP) == 0);
       REQUIRE(FT_Render_Glyph(reference->glyph, FT_RENDER_MODE_NORMAL) == 0);
       const auto &expected = reference->glyph->bitmap;
@@ -123,7 +123,7 @@ namespace krys::text::tests
   TEST_CASE("FontFace: places glyphs on the baseline and within the pixel", "[Text][FontFace]")
   {
     auto face = Face();
-    const uint32 h = face->GlyphIndex(U'H');
+    const text::Glyph h = face->GlyphIndex(U'H');
 
     // H sits on the baseline, above it.
     const auto upright = face->Rasterise(h, 32.f, 0.f);
@@ -154,7 +154,7 @@ namespace krys::text::tests
     const auto unhinted = Face({.Hinting = FontHinting::None});
     const auto slight = Face({.Hinting = FontHinting::Slight});
     const auto full = Face({.Hinting = FontHinting::Full});
-    const uint32 h = slight->GlyphIndex(U'H');
+    const text::Glyph h = slight->GlyphIndex(U'H');
 
     // At 11 pixels the H's top falls 0.57 of the way down a row. Slight hinting moves it to the row's edge,
     // so the top row is as dense as a row through the stems; unhinted, it's only partly covered. Hinting is
@@ -183,7 +183,7 @@ namespace krys::text::tests
     const auto regular = Face({.Hinting = FontHinting::None});
     const auto bold = Face({.Hinting = FontHinting::None, .Synthetic = {.Bold = true}});
     const auto oblique = Face({.Hinting = FontHinting::None, .Synthetic = {.Oblique = true}});
-    const uint32 l = regular->GlyphIndex(U'l');
+    const text::Glyph l = regular->GlyphIndex(U'l');
 
     const auto thin = regular->Rasterise(l, 48.f, 0.f);
     const auto thick = bold->Rasterise(l, 48.f, 0.f);
@@ -203,7 +203,7 @@ namespace krys::text::tests
   TEST_CASE("FontFace: rasterises under a transform", "[Text][FontFace]")
   {
     const auto face = Face({.Hinting = FontHinting::None});
-    const uint32 l = face->GlyphIndex(U'l');
+    const text::Glyph l = face->GlyphIndex(U'l');
     const auto upright = face->Rasterise(l, 32.f, 0.f);
     // A quarter turn clockwise lays the l along x, its top to the right... of the pen: y down, x right.
     const auto turned =
@@ -222,7 +222,7 @@ namespace krys::text::tests
   TEST_CASE("FontFace: measures and outlines glyphs", "[Text][FontFace]")
   {
     const auto face = Face({.Hinting = FontHinting::None});
-    const uint32 h = face->GlyphIndex(U'H');
+    const text::Glyph h = face->GlyphIndex(U'H');
     CHECK(face->GlyphIndex(U'\u0628') == 0u);
 
     // Advances scale linearly with the size.

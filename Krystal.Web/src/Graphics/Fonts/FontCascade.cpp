@@ -2048,7 +2048,7 @@ namespace krys::web
              || action == FontCascade::CustomFontNotReadyAction::UseFallbackIfFontNotReady;
     }
 
-    KRYS_NODISCARD inline float OffsetToMiddleOfGlyph(const Font &fontData, Glyph glyph) noexcept
+    KRYS_NODISCARD inline float OffsetToMiddleOfGlyph(const Font &fontData, text::Glyph glyph) noexcept
     {
       if (fontData.PlatformData().Orientation() == FontOrientation::Horizontal)
       {
@@ -2128,8 +2128,8 @@ namespace krys::web
       return;
     }
 
-    Glyph markGlyph = markGlyphData->Glyph;
-    Glyph spaceGlyph = markFontData->SpaceGlyph();
+    text::Glyph markGlyph = markGlyphData->Glyph;
+    text::Glyph spaceGlyph = markFontData->SpaceGlyph();
 
     // FIXME: This needs to take the initial advance into account.
     // The problem might actually be harder for complex text, though.

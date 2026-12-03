@@ -63,7 +63,7 @@ namespace krys::gfx
     struct Key
     {
       uint64 Face;
-      uint32 Glyph;
+      text::Glyph Glyph;
       float Size;
       uint32 Subpixel;
       Array<float, 4> Linear;
@@ -105,7 +105,7 @@ namespace krys::gfx
     ///
     /// With a `blur` (standard deviations across and down, in pixels), it's the glyph's coverage blurred, for
     /// shadows: a colour glyph's alpha, so always coverage, its bounds grown by the blur's reach.
-    KRYS_NODISCARD Maybe<GlyphLocation> GetGlyph(const text::FontFace &face, uint32 glyph, float size,
+    KRYS_NODISCARD Maybe<GlyphLocation> GetGlyph(const text::FontFace &face, text::Glyph glyph, float size,
                                                  uint32 subpixel, const AffineTransform &linear = {},
                                                  Array<float, 2> blur = {}) noexcept;
 

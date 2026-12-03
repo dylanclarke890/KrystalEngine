@@ -43,7 +43,7 @@ namespace krys::web
   class MixedFontGlyphPage
   {
   private:
-    Array<Glyph, GlyphPage::Size> _glyphs = {};
+    Array<text::Glyph, GlyphPage::Size> _glyphs = {};
     Array<WeakPtr<const Font>, GlyphPage::Size> _fonts = {};
 
   public:

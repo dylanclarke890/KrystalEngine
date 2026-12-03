@@ -73,7 +73,7 @@ namespace krys::web
     // Treat the width of a '0' as the avgCharWidth.
     if (_avgCharWidth <= 0.f && glyphPageZero)
     {
-      Glyph digitZeroGlyph = glyphPageZero->GlyphDataForCharacter(U'0').Glyph;
+      text::Glyph digitZeroGlyph = glyphPageZero->GlyphDataForCharacter(U'0').Glyph;
       if (digitZeroGlyph)
       {
         _avgCharWidth = WidthForGlyph(digitZeroGlyph);
@@ -118,7 +118,7 @@ namespace krys::web
     // widthForGlyph depends on m_zeroWidthSpaceGlyph having the correct value.
     // Therefore all calls to widthForGlyph must happen after this point.
 
-    Glyph zeroGlyph = {0};
+    text::Glyph zeroGlyph = {0};
     if (const GlyphPage *page = GetGlyphPage(GlyphPage::PageNumberForCodePoint(U'0')))
     {
       zeroGlyph = page->GlyphDataForCharacter(U'0').Glyph;
@@ -227,7 +227,7 @@ namespace krys::web
     return it->second.get();
   }
 
-  Glyph Font::GlyphForCharacter(char32 character) const noexcept
+  text::Glyph Font::GlyphForCharacter(char32 character) const noexcept
   {
     const GlyphPage *page = GetGlyphPage(GlyphPage::PageNumberForCodePoint(character));
     if (!page)
@@ -455,13 +455,13 @@ namespace krys::web
     return true;
   }
 
-  ColorGlyphType Font::ColorGlyphType(Glyph) noexcept
+  ColorGlyphType Font::ColorGlyphType(text::Glyph) noexcept
   {
     // FIXME: https://bugs.webkit.org/show_bug.cgi?id=259205 Determine if the glyph is a color glyph or not.
     return ColorGlyphType::Outline;
   }
 
-  RectF Font::BoundsForGlyph(Glyph glyph) const noexcept
+  RectF Font::BoundsForGlyph(text::Glyph glyph) const noexcept
   {
     if (IsZeroWidthSpaceGlyph(glyph))
     {
@@ -487,7 +487,7 @@ namespace krys::web
     return bounds;
   }
 
-  float Font::WidthForGlyph(Glyph glyph, SyntheticBoldInclusion syntheticBoldInclusion) const noexcept
+  float Font::WidthForGlyph(text::Glyph glyph, SyntheticBoldInclusion syntheticBoldInclusion) const noexcept
   {
     // The optimization of returning 0 for the zero-width-space glyph is incorrect for the LastResort font,
     // used in place of the actual font when isLoading() is true on both macOS and iOS.
@@ -604,7 +604,7 @@ namespace krys::web
       _fontMetrics.SetUnderlineThickness(underlineThickness.value());
     }
 
-    _spaceWidth = PlatformWidthForGlyph(static_cast<Glyph>(freeTypeFace.GlyphIndex(text::Space)));
+    _spaceWidth = PlatformWidthForGlyph(freeTypeFace.GlyphIndex(text::Space));
 
     // Synthetic bold emboldens the glyphs as they're drawn but keeps their advances, as Chrome does.
     _syntheticBoldOffset = 0.f;
@@ -663,7 +663,7 @@ namespace krys::web
     return variation ? !!face->GlyphIndex(character, *variation) : !!face->GlyphIndex(character);
   }
 
-  RectF Font::PlatformBoundsForGlyph(Glyph glyph) const noexcept
+  RectF Font::PlatformBoundsForGlyph(text::Glyph glyph) const noexcept
   {
     if (!_platformData.Size() || !_platformData.Face())
     {
@@ -687,7 +687,7 @@ namespace krys::web
     return RectF(left, top, width, height);
   }
 
-  Path Font::PathForGlyph(Glyph glyph) const noexcept
+  Path Font::PathForGlyph(text::Glyph glyph) const noexcept
   {
     if (_glyphPathMap)
     {
@@ -706,7 +706,7 @@ namespace krys::web
     return *_glyphPathMap->ExistingMetricsForGlyph(glyph);
   }
 
-  Path Font::PlatformPathForGlyph(Glyph glyph) const noexcept
+  Path Font::PlatformPathForGlyph(text::Glyph glyph) const noexcept
   {
     auto *face = _platformData.Face();
     if (!_platformData.Size() || !face)
@@ -716,7 +716,7 @@ namespace krys::web
     return Path::FromPaintPath(face->GlyphOutline(glyph, _platformData.Size(), _platformData.Synthetic()));
   }
 
-  float Font::PlatformWidthForGlyph(Glyph glyph) const noexcept
+  float Font::PlatformWidthForGlyph(text::Glyph glyph) const noexcept
   {
     if (!_platformData.Size() || !_platformData.Face())
     {
@@ -742,12 +742,12 @@ namespace krys::web
       return false;
     }
 
-    Maybe<Glyph> zeroWidthSpaceGlyphValue;
+    Maybe<text::Glyph> zeroWidthSpaceGlyphValue;
     auto zeroWidthSpaceGlyph = [&]
     {
       if (!zeroWidthSpaceGlyphValue)
       {
-        zeroWidthSpaceGlyphValue = static_cast<Glyph>(face->GlyphIndex(text::ZeroWidthSpace));
+        zeroWidthSpaceGlyphValue = face->GlyphIndex(text::ZeroWidthSpace);
       }
       return *zeroWidthSpaceGlyphValue;
     };
@@ -756,8 +756,7 @@ namespace krys::web
     for (uint32 i = 0; i < GlyphPage::Size && i < codePoints.size(); i++)
     {
       char32 character = codePoints[i];
-      auto glyph =
-        static_cast<Glyph>(face->GlyphIndex(FontCascade::TreatAsSpace(character) ? text::Space : character));
+      auto glyph = face->GlyphIndex(FontCascade::TreatAsSpace(character) ? text::Space : character);
       // If the font doesn't support a Default_Ignorable character, replace it with zero with space.
       if (!glyph && (text::IsDefaultIgnorableCodePoint(character) || text::IsControlCharacter(character)))
       {

@@ -72,6 +72,7 @@ target_sources(Krystal.Text
       include/Krystal.Text/Encodings/UTF.hpp
       include/Krystal.Text/Encodings/Windows.hpp
       include/Krystal.Text/FreeTypeFace.hpp
+      include/Krystal.Text/Glyph.hpp
       include/Krystal.Text/HarfBuzz.hpp
       include/Krystal.Text/Hyphenation.hpp
       include/Krystal.Text/ICodec.hpp

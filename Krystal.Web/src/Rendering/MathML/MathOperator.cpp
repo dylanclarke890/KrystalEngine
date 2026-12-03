@@ -92,7 +92,7 @@ namespace krys::web
     }};
 
     KRYS_NODISCARD GlyphData GlyphDataForCodePointOrFallbackGlyph(const RenderStyle &style, char32 codePoint,
-                                                                  Glyph fallbackGlyph) noexcept
+                                                                  text::Glyph fallbackGlyph) noexcept
     {
       if (codePoint)
       {
@@ -223,7 +223,7 @@ namespace krys::web
   }
 
   void MathOperator::GetMathVariantsWithFallback(
-    const RenderStyle &style, bool isVertical, List<Glyph> &sizeVariants,
+    const RenderStyle &style, bool isVertical, List<text::Glyph> &sizeVariants,
     List<OpenTypeMathData::AssemblyPart> &assemblyParts) const noexcept
   {
     // In general, we first try and find contruction for the base glyph.
@@ -277,7 +277,7 @@ namespace krys::web
     float displayOperatorMinHeight =
       mathData->GetMathConstant(*baseGlyph.Font, OpenTypeMathData::MathConstant::DisplayOperatorMinHeight);
 
-    List<Glyph> sizeVariants;
+    List<text::Glyph> sizeVariants;
     List<OpenTypeMathData::AssemblyPart> assemblyParts;
     mathData->GetMathVariants(baseGlyph.Glyph, true, sizeVariants, assemblyParts);
 
@@ -453,7 +453,7 @@ namespace krys::web
     GlyphAssemblyData assemblyData;
     if (baseGlyph.Font->MathData())
     {
-      List<Glyph> sizeVariants;
+      List<text::Glyph> sizeVariants;
       List<OpenTypeMathData::AssemblyPart> assemblyParts;
       GetMathVariantsWithFallback(style, isVertical, sizeVariants, assemblyParts);
       // We verify the size variants.

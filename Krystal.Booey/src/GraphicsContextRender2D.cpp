@@ -460,14 +460,11 @@ namespace krys::boo
     }
 
     // Each glyph's pen is the sum of the advances before it.
-    List<uint32> glyphIndices;
     List<Vec2f> positions;
-    glyphIndices.reserve(glyphs.size());
     positions.reserve(glyphs.size());
     Vec2f pen {};
     for (size_t i = 0; i < glyphs.size(); ++i)
     {
-      glyphIndices.push_back(glyphs[i]);
       positions.push_back(pen);
       if (i < advances.size())
       {
@@ -488,12 +485,11 @@ namespace krys::boo
     const float size = font.PlatformData().Size();
     if (fill)
     {
-      _renderer.DrawGlyphs(*face, size, glyphIndices, positions, position.ToVec2f(),
-                           FillBrushPaint().Paint());
+      _renderer.DrawGlyphs(*face, size, glyphs, positions, position.ToVec2f(), FillBrushPaint().Paint());
     }
     if (stroke)
     {
-      _renderer.StrokeGlyphs(*face, size, glyphIndices, positions, position.ToVec2f(),
+      _renderer.StrokeGlyphs(*face, size, glyphs, positions, position.ToVec2f(),
                              CurrentStrokeStyle(StrokeThickness()), StrokeBrushPaint().Paint());
     }
 

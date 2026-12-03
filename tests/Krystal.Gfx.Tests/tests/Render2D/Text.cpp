@@ -148,11 +148,11 @@ namespace krys::gfx::tests
                    "[Gfx][Render2D][GPU]")
   {
     UseTarget(48u, 32u);
-    const uint32 g = _face->GlyphIndex(U'g');
+    const text::Glyph g = _face->GlyphIndex(U'g');
 
     SECTION("On a whole pixel, the glyph's coverage exactly")
     {
-      const uint32 glyphs[] {g};
+      const text::Glyph glyphs[] {g};
       const Vec2f positions[] {{0.f, 0.f}};
       Draw([&](Renderer2D &renderer)
            { renderer.DrawGlyphs(*_face, 20.f, glyphs, positions, {10.f, 20.f}, Red); });
@@ -164,7 +164,7 @@ namespace krys::gfx::tests
 
     SECTION("Across, to the nearest quarter of a pixel; down, to the nearest pixel")
     {
-      const uint32 glyphs[] {g};
+      const text::Glyph glyphs[] {g};
       const Vec2f positions[] {{0.3f, 0.4f}};
       Draw([&](Renderer2D &renderer)
            { renderer.DrawGlyphs(*_face, 20.f, glyphs, positions, {10.f, 20.f}, Red); });
@@ -175,7 +175,7 @@ namespace krys::gfx::tests
 
     SECTION("Under a uniform scale, at the scaled size")
     {
-      const uint32 glyphs[] {g};
+      const text::Glyph glyphs[] {g};
       const Vec2f positions[] {{0.f, 0.f}};
       Draw(
         [&](Renderer2D &renderer)
@@ -194,7 +194,7 @@ namespace krys::gfx::tests
   {
     UseTarget(96u, 32u);
     const char32 text[] {U'K', U'r', U'y', U's', U't', U'a', U'l'};
-    List<uint32> glyphs;
+    List<text::Glyph> glyphs;
     List<Vec2f> positions;
     float x = 0.f;
     for (const auto character : text)
@@ -219,7 +219,7 @@ namespace krys::gfx::tests
                    "[Gfx][Render2D][GPU]")
   {
     UseTarget(64u, 64u);
-    const uint32 glyphs[] {_face->GlyphIndex(U'H')};
+    const text::Glyph glyphs[] {_face->GlyphIndex(U'H')};
     const Vec2f positions[] {{0.f, 0.f}};
     Draw([&](Renderer2D &renderer)
          { renderer.DrawGlyphs(*_face, 40.f, glyphs, positions, {12.f, 48.f}, Red); });
@@ -283,7 +283,7 @@ namespace krys::gfx::tests
   TEST_CASE_METHOD(TextFixture, "Renderer2D: fills large text as outlines", "[Gfx][Render2D][GPU]")
   {
     UseTarget(320u, 320u);
-    const uint32 glyphs[] {_face->GlyphIndex(U'l')};
+    const text::Glyph glyphs[] {_face->GlyphIndex(U'l')};
     const Vec2f positions[] {{0.f, 0.f}};
     Draw([&](Renderer2D &renderer)
          { renderer.DrawGlyphs(*_face, 300.f, glyphs, positions, {100.f, 290.f}, Red); });
@@ -303,7 +303,7 @@ namespace krys::gfx::tests
   TEST_CASE_METHOD(TextFixture, "Renderer2D: strokes glyphs' outlines", "[Gfx][Render2D][GPU]")
   {
     UseTarget(320u, 320u);
-    const uint32 glyphs[] {_face->GlyphIndex(U'l')};
+    const text::Glyph glyphs[] {_face->GlyphIndex(U'l')};
     const Vec2f positions[] {{0.f, 0.f}};
     Draw([&](Renderer2D &renderer)
          { renderer.StrokeGlyphs(*_face, 300.f, glyphs, positions, {100.f, 290.f}, {.Width = 2.f}, Red); });
@@ -325,7 +325,7 @@ namespace krys::gfx::tests
   TEST_CASE_METHOD(TextFixture, "Renderer2D: casts text shadows", "[Gfx][Render2D][GPU]")
   {
     UseTarget(64u, 48u);
-    const uint32 glyphs[] {_face->GlyphIndex(U'H')};
+    const text::Glyph glyphs[] {_face->GlyphIndex(U'H')};
     const Vec2f positions[] {{0.f, 0.f}};
     const auto bitmap = _face->Rasterise(glyphs[0], 24.f, 0.f);
     REQUIRE(bitmap.has_value());
@@ -404,7 +404,7 @@ namespace krys::gfx::tests
                    "[Gfx][Render2D][GPU]")
   {
     UseTarget(320u, 320u);
-    const uint32 glyphs[] {_face->GlyphIndex(U'l')};
+    const text::Glyph glyphs[] {_face->GlyphIndex(U'l')};
     const Vec2f positions[] {{0.f, 0.f}};
     const Gradient gradient {.Shape = LinearGradient {{0.f, 0.f}, {320.f, 0.f}},
                              .Stops = {{.Offset = 0.f, .Colour = {1.f, 0.f, 0.f, 1.f}},
@@ -433,7 +433,7 @@ namespace krys::gfx::tests
     auto face = text::FontFace::Create(ReadFace(emoji));
     REQUIRE(face.has_value());
     UseTarget(48u, 48u);
-    const uint32 glyphs[] {(*face)->GlyphIndex(U'\U0001F600')};
+    const text::Glyph glyphs[] {(*face)->GlyphIndex(U'\U0001F600')};
     const Vec2f positions[] {{0.f, 0.f}};
     // The paint's colour doesn't tint it; its alpha fades it.
     Draw([&](Renderer2D &renderer)
@@ -457,7 +457,7 @@ namespace krys::gfx::tests
     auto face = text::FontFace::Create(ReadFace(emoji));
     REQUIRE(face.has_value());
     UseTarget(96u, 48u);
-    const uint32 glyphs[] {(*face)->GlyphIndex(U'\U0001F600')};
+    const text::Glyph glyphs[] {(*face)->GlyphIndex(U'\U0001F600')};
     const Vec2f positions[] {{0.f, 0.f}};
     const auto bitmap = (*face)->Rasterise(glyphs[0], 32.f, 0.f);
     REQUIRE(bitmap.has_value());

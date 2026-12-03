@@ -239,7 +239,7 @@ namespace krys::web::tests
     TextRun run {text};
     Array<SizeF, 1> advances {SizeF {10, 0}};
     Array<PointF, 1> origins {PointF {}};
-    Array<Glyph, 1> glyphs {1};
+    Array<text::Glyph, 1> glyphs {1};
     Array<uint32, 1> indices {0};
     List<Ref<ComplexTextController::ComplexTextRun>> runs;
     runs.push_back(ComplexTextController::ComplexTextRun::Create(advances, origins, glyphs, indices, SizeF {},

@@ -34,7 +34,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Graphics/Fonts/Glyph.hpp"
+#include "Krystal.Text/Glyph.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 
 namespace krys::web
@@ -67,17 +67,17 @@ namespace krys::web
         _metrics.fill(value);
       }
 
-      KRYS_NODISCARD T MetricsForGlyph(Glyph glyph) const noexcept
+      KRYS_NODISCARD T MetricsForGlyph(text::Glyph glyph) const noexcept
       {
         return _metrics[glyph % Size];
       }
 
-      KRYS_NODISCARD const T &ExistingMetricsForGlyph(Glyph glyph) const noexcept
+      KRYS_NODISCARD const T &ExistingMetricsForGlyph(text::Glyph glyph) const noexcept
       {
         return _metrics[glyph % Size];
       }
 
-      void SetMetricsForGlyph(Glyph glyph, const T &metrics) noexcept
+      void SetMetricsForGlyph(text::Glyph glyph, const T &metrics) noexcept
       {
         _metrics[glyph % Size] = metrics;
       }
@@ -89,17 +89,17 @@ namespace krys::web
     HashMap<uint32, UniquePtr<GlyphMetricsPage>> _pages;
 
   public:
-    KRYS_NODISCARD T MetricsForGlyph(Glyph glyph) noexcept
+    KRYS_NODISCARD T MetricsForGlyph(text::Glyph glyph) noexcept
     {
       return LocatePage(glyph / GlyphMetricsPage::Size).MetricsForGlyph(glyph);
     }
 
-    KRYS_NODISCARD const T &ExistingMetricsForGlyph(Glyph glyph) noexcept
+    KRYS_NODISCARD const T &ExistingMetricsForGlyph(text::Glyph glyph) noexcept
     {
       return LocatePage(glyph / GlyphMetricsPage::Size).ExistingMetricsForGlyph(glyph);
     }
 
-    void SetMetricsForGlyph(Glyph glyph, const T &metrics) noexcept
+    void SetMetricsForGlyph(text::Glyph glyph, const T &metrics) noexcept
     {
       LocatePage(glyph / GlyphMetricsPage::Size).SetMetricsForGlyph(glyph, metrics);
     }

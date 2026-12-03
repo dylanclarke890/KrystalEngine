@@ -311,7 +311,7 @@ namespace krys::web
     {
       _coreTextIndices[i] = glyphInfos[i].cluster;
 
-      auto glyph = static_cast<Glyph>(glyphInfos[i].codepoint);
+      auto glyph = static_cast<text::Glyph>(glyphInfos[i].codepoint);
       if (_font->IsZeroWidthSpaceGlyph(glyph) || !_font->PlatformData().Size())
       {
         _glyphs[i] = glyph;

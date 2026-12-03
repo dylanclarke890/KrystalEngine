@@ -161,8 +161,8 @@ namespace krys::web
     mutable RefPtr<OpenTypeMathData> _mathData;
     mutable bool _mathDataChecked {false};
 
-    Glyph _spaceGlyph {0};
-    Glyph _zeroWidthSpaceGlyph {0};
+    text::Glyph _spaceGlyph {0};
+    text::Glyph _zeroWidthSpaceGlyph {0};
 
     float _spaceWidth {0};
     float _syntheticBoldOffset {0};
@@ -248,13 +248,14 @@ namespace krys::web
       return _avgCharWidth;
     }
 
-    KRYS_NODISCARD RectF BoundsForGlyph(Glyph glyph) const noexcept;
+    KRYS_NODISCARD RectF BoundsForGlyph(text::Glyph glyph) const noexcept;
 
     /// @brief @p glyph's outline at the font's size, with its origin on the baseline and y pointing down.
-    KRYS_NODISCARD Path PathForGlyph(Glyph glyph) const noexcept;
+    KRYS_NODISCARD Path PathForGlyph(text::Glyph glyph) const noexcept;
 
-    KRYS_NODISCARD float WidthForGlyph(Glyph glyph, SyntheticBoldInclusion syntheticBoldInclusion =
-                                                      SyntheticBoldInclusion::Incorporate) const noexcept;
+    KRYS_NODISCARD float WidthForGlyph(
+      text::Glyph glyph,
+      SyntheticBoldInclusion syntheticBoldInclusion = SyntheticBoldInclusion::Incorporate) const noexcept;
 
     /// @brief The HarfBuzz font that shapes text with this font, at its size, or null if HarfBuzz can't read
     /// its face.
@@ -280,19 +281,19 @@ namespace krys::web
       return _syntheticBoldOffset;
     }
 
-    KRYS_NODISCARD Glyph SpaceGlyph() const noexcept
+    KRYS_NODISCARD text::Glyph SpaceGlyph() const noexcept
     {
       return _spaceGlyph;
     }
 
-    KRYS_NODISCARD bool IsZeroWidthSpaceGlyph(Glyph glyph) const noexcept
+    KRYS_NODISCARD bool IsZeroWidthSpaceGlyph(text::Glyph glyph) const noexcept
     {
       return glyph == _zeroWidthSpaceGlyph && glyph;
     }
 
     KRYS_NODISCARD GlyphData GlyphDataForCharacter(char32 character) const noexcept;
 
-    KRYS_NODISCARD Glyph GlyphForCharacter(char32 character) const noexcept;
+    KRYS_NODISCARD text::Glyph GlyphForCharacter(char32 character) const noexcept;
 
     KRYS_NODISCARD bool SupportsCodePoint(char32 character) const noexcept;
 
@@ -345,7 +346,7 @@ namespace krys::web
       return _isUsedInSystemFallbackFontCache;
     }
 
-    KRYS_NODISCARD static web::ColorGlyphType ColorGlyphType(Glyph glyph) noexcept;
+    KRYS_NODISCARD static web::ColorGlyphType ColorGlyphType(text::Glyph glyph) noexcept;
 
   private:
     void PlatformInit() noexcept;
@@ -368,14 +369,14 @@ namespace krys::web
 
     KRYS_NODISCARD DerivedFonts &EnsureDerivedFontData() const noexcept;
 
-    KRYS_NODISCARD RectF PlatformBoundsForGlyph(Glyph glyph) const noexcept;
+    KRYS_NODISCARD RectF PlatformBoundsForGlyph(text::Glyph glyph) const noexcept;
 
-    KRYS_NODISCARD Path PlatformPathForGlyph(Glyph glyph) const noexcept;
+    KRYS_NODISCARD Path PlatformPathForGlyph(text::Glyph glyph) const noexcept;
 
-    KRYS_NODISCARD float PlatformWidthForGlyph(Glyph glyph) const noexcept;
+    KRYS_NODISCARD float PlatformWidthForGlyph(text::Glyph glyph) const noexcept;
   };
 
-  inline GlyphData::GlyphData(web::Glyph glyph, const web::Font *font,
+  inline GlyphData::GlyphData(text::Glyph glyph, const web::Font *font,
                               web::ColorGlyphType colorGlyphType) noexcept
       : Glyph(glyph), ColorGlyphType(colorGlyphType), Font(CreateWeakPtr(font))
   {
@@ -387,7 +388,7 @@ namespace krys::web
 
   inline GlyphData GlyphPage::GlyphDataForIndex(uint32 index) const noexcept
   {
-    Glyph glyph = GlyphForIndex(index);
+    text::Glyph glyph = GlyphForIndex(index);
     auto colorGlyphType = ColorGlyphTypeForIndex(index);
     return GlyphData(glyph, glyph ? _font.get() : nullptr, colorGlyphType);
   }

@@ -137,7 +137,7 @@ namespace krys::web
           {
             auto &font = *static_cast<const Font *>(context);
             return FloatToHarfBuzzPosition(
-              font.WidthForGlyph(static_cast<Glyph>(glyph), Font::SyntheticBoldInclusion::Exclude));
+              font.WidthForGlyph(static_cast<text::Glyph>(glyph), Font::SyntheticBoldInclusion::Exclude));
           },
           nullptr, nullptr);
 
@@ -147,7 +147,7 @@ namespace krys::web
              void *) -> hb_bool_t
           {
             auto &font = *static_cast<const Font *>(context);
-            auto bounds = font.BoundsForGlyph(static_cast<Glyph>(glyph));
+            auto bounds = font.BoundsForGlyph(static_cast<text::Glyph>(glyph));
             extents->x_bearing = FloatToHarfBuzzPosition(bounds.X());
             extents->y_bearing = FloatToHarfBuzzPosition(-bounds.Y());
             extents->width = FloatToHarfBuzzPosition(bounds.Width());
