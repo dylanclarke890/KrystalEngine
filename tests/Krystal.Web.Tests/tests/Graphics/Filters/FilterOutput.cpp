@@ -289,7 +289,7 @@ namespace krys::web::tests
         }
       }
 
-      void Write(const display_list::DisplayList &displayList)
+      void Write(const DisplayList &displayList)
       {
         for (const auto &item : displayList.Items())
         {

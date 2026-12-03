@@ -12,7 +12,7 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/TemporarySelectionChange.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
@@ -59,7 +59,7 @@ namespace krys::web::tests
       KRYS_NODISCARD utf8_string PaintedScrolled() noexcept
       {
         (void)Document->UpdateLayout();
-        display_list::RecorderImpl recorder(
+        DisplayListRecorder recorder(
           SizeF(static_cast<float>(ViewSize.Width()), static_cast<float>(ViewSize.Height())));
         View().Paint(recorder, RectI(PointI(), ViewSize));
         return recorder.TakeDisplayList()->AsText({});

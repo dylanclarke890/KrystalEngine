@@ -4,7 +4,7 @@
 #include "Krystal.Core/Types/SharedBuffer.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 #include "Krystal.Web/Graphics/Fonts/WOFFFileFormat.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -83,7 +83,7 @@ namespace krys::web::tests
   KRYS_NODISCARD List<TItem> PaintedItems(style::tests::ResolverFixture &fixture) noexcept
   {
     (void)fixture.Document->UpdateLayout();
-    display_list::RecorderImpl recorder(SizeF(800, 600));
+    DisplayListRecorder recorder(SizeF(800, 600));
     fixture.Frame->View()->Paint(recorder, RectI(0, 0, 800, 600));
     List<TItem> items;
     for (const auto &item : recorder.TakeDisplayList()->Items())

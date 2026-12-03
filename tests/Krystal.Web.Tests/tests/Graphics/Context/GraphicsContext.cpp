@@ -7,7 +7,7 @@
 #include "Krystal.Paint/PaintTextStream.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 
@@ -16,10 +16,10 @@ namespace krys::web::tests
   namespace
   {
     /// @brief A recorder that exposes how text lines are split into rects.
-    class LinesRecorder : public display_list::RecorderImpl
+    class LinesRecorder : public DisplayListRecorder
     {
     public:
-      LinesRecorder() noexcept : RecorderImpl(SizeF {100, 100})
+      LinesRecorder() noexcept : DisplayListRecorder(SizeF {100, 100})
       {
       }
 
@@ -147,7 +147,7 @@ namespace krys::web::tests
 
   TEST_CASE("GraphicsContext: state savers", "[Graphics][GraphicsContext]")
   {
-    display_list::RecorderImpl recorder({100, 100});
+    DisplayListRecorder recorder({100, 100});
     GraphicsContext &context = recorder;
     {
       GraphicsContextStateSaver saver(context);
@@ -269,7 +269,7 @@ namespace krys::web::tests
     // In a right-to-left paragraph, "abc" and "d" are left-to-right runs either side of the Hebrew letter, so
     // "d" is drawn leftmost and "abc" rightmost.
     TextRun run {u8"abc א d", 0, 0, ExpansionBehavior::DefaultBehavior(), text::TextDirection::RTL};
-    display_list::RecorderImpl recorder({200, 50});
+    DisplayListRecorder recorder({200, 50});
     recorder.DrawBidiText(font, run, {0, 20});
 
     auto displayList = recorder.TakeDisplayList();

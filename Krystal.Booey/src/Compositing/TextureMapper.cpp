@@ -4,7 +4,7 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Paint/FilterFunction.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
@@ -332,7 +332,7 @@ namespace krys::boo
     auto &target = wholeTexture ? texture : *surface;
 
     const auto size = targetRect.Size();
-    web::display_list::RecorderImpl recorder(
+    web::DisplayListRecorder recorder(
       SizeF(static_cast<float>(size.Width()), static_cast<float>(size.Height())));
     paint(recorder);
     auto displayList = recorder.TakeDisplayList();

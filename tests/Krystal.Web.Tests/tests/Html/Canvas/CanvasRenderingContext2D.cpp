@@ -61,7 +61,7 @@ namespace krys::web::tests
         REQUIRE(buffer);
         auto *backend = static_cast<ImageBufferDisplayListBackend *>(buffer->Backend());
         List<std::string_view> names;
-        for (const auto &item : backend->CopyDisplayList()->Items())
+        for (const auto &item : backend->Items())
         {
           names.push_back(std::visit([]<typename TItem>(const TItem &) { return TItem::Name; }, item));
         }
@@ -737,8 +737,7 @@ namespace krys::web::tests
     auto drawnPixel = [&]
     {
       auto *backend = static_cast<ImageBufferDisplayListBackend *>(fixture.Canvas().Buffer()->Backend());
-      auto displayList = backend->CopyDisplayList();
-      for (const auto &item : displayList->Items())
+      for (const auto &item : backend->Items())
       {
         if (const auto *draw = std::get_if<display_list::DrawNativeImage>(&item))
         {
@@ -861,7 +860,7 @@ namespace krys::web::tests
       REQUIRE(buffer);
       auto *backend = static_cast<ImageBufferDisplayListBackend *>(buffer->Backend());
       List<PointF> anchors;
-      for (const auto &item : backend->CopyDisplayList()->Items())
+      for (const auto &item : backend->Items())
       {
         if (const auto *glyphs = std::get_if<display_list::DrawGlyphs>(&item))
         {
@@ -877,7 +876,7 @@ namespace krys::web::tests
       auto *buffer = canvas.Buffer();
       REQUIRE(buffer);
       auto *backend = static_cast<ImageBufferDisplayListBackend *>(buffer->Backend());
-      for (const auto &item : backend->CopyDisplayList()->Items())
+      for (const auto &item : backend->Items())
       {
         if (const auto *state = std::get_if<display_list::SetState>(&item))
         {
@@ -1146,7 +1145,7 @@ namespace krys::web::tests
       REQUIRE(buffer);
       auto *backend = static_cast<ImageBufferDisplayListBackend *>(buffer->Backend());
       List<std::string_view> names;
-      for (const auto &item : backend->CopyDisplayList()->Items())
+      for (const auto &item : backend->Items())
       {
         names.push_back(std::visit([]<typename TItem>(const TItem &) { return TItem::Name; }, item));
       }

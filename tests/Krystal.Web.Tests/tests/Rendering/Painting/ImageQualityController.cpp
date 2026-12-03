@@ -4,7 +4,7 @@
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
@@ -25,7 +25,7 @@ namespace krys::web::tests
     RunNetworkingTasks();
     (void)fixture.Document->UpdateLayout();
 
-    display_list::RecorderImpl recorder(SizeF(200, 100));
+    DisplayListRecorder recorder(SizeF(200, 100));
     auto quality = [&](DOMStringView id)
     {
       auto *renderer = DynamicDowncast<RenderImage>(fixture.ById(id).Renderer());

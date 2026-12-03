@@ -1440,7 +1440,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/DisplayLists/DisplayListItem.hpp
   include/Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp
   include/Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp
-  include/Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp
   include/Krystal.Web/Graphics/Filters/FilterEffectGeometry.hpp
   include/Krystal.Web/Graphics/Filters/FilterFunctions.hpp
   include/Krystal.Web/Graphics/Filters/FilterGeometry.hpp
@@ -1595,7 +1594,6 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/DisplayLists/DisplayListItem.cpp
   src/Graphics/DisplayLists/DisplayListItems.cpp
   src/Graphics/DisplayLists/DisplayListRecorder.cpp
-  src/Graphics/DisplayLists/DisplayListRecorderImpl.cpp
   src/Graphics/Filters/FilterFunctions.cpp
   src/Graphics/Filters/FilterOutsets.cpp
   src/Graphics/Filters/ResolvedFilter.cpp

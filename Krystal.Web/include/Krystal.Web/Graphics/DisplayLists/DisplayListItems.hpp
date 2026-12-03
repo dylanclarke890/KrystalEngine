@@ -41,10 +41,13 @@
 #include "Krystal.Web/Style/StyleAppearance.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
-namespace krys::web::display_list
+namespace krys::web
 {
   class DisplayList;
+}
 
+namespace krys::web::display_list
+{
   class Save
   {
   public:
@@ -537,12 +540,12 @@ namespace krys::web::display_list
   class DrawDisplayList
   {
   private:
-    Ref<const web::display_list::DisplayList> _displayList;
+    Ref<const web::DisplayList> _displayList;
 
   public:
     constexpr static std::string_view Name = "draw-display-list";
 
-    explicit DrawDisplayList(Ref<const web::display_list::DisplayList> &&) noexcept;
+    explicit DrawDisplayList(Ref<const web::DisplayList> &&) noexcept;
 
     DrawDisplayList(const DrawDisplayList &) noexcept;
 
@@ -554,7 +557,7 @@ namespace krys::web::display_list
 
     ~DrawDisplayList() noexcept;
 
-    KRYS_NODISCARD Ref<const web::display_list::DisplayList> GetDisplayList() const noexcept;
+    KRYS_NODISCARD Ref<const web::DisplayList> GetDisplayList() const noexcept;
 
     void Apply(GraphicsContext &) const noexcept;
 

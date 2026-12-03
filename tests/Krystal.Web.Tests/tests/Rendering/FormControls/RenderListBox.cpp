@@ -203,6 +203,6 @@ layer at (0,0) size 400x37
   {
     // "ab", then Hebrew shin and lamed: the Hebrew is drawn right to left, lamed first.
     web::tests::PaintFixture fixture(u8"<!DOCTYPE html><select size=2><option>abשל</option></select>");
-    CHECK(web::tests::DrawnText(*fixture.PaintedDisplayList(), u8"של") == u8"לש");
+    CHECK(web::tests::DrawnText(fixture.PaintedDisplayList()->Items(), u8"של") == u8"לש");
   }
 }

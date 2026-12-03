@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferBackend.hpp"
 
 namespace krys::web
@@ -37,7 +37,7 @@ namespace krys::web
   class ImageBufferDisplayListBackend final : public ImageBufferBackend
   {
   private:
-    display_list::RecorderImpl _drawingContext;
+    DisplayListRecorder _drawingContext;
 
   public:
     constexpr static RenderingMode BackendRenderingMode = RenderingMode::DisplayList;
@@ -46,8 +46,8 @@ namespace krys::web
 
     KRYS_NODISCARD GraphicsContext &Context() noexcept override;
 
-    /// @brief What's been drawn into the buffer so far.
-    KRYS_NODISCARD Ref<const display_list::DisplayList> CopyDisplayList() noexcept;
+    /// @brief What's been drawn into the buffer so far, read in place; valid until something more is drawn.
+    KRYS_NODISCARD Span<const display_list::Item> Items() noexcept KRYS_LIFETIME_BOUND;
 
     explicit ImageBufferDisplayListBackend(const Parameters &) noexcept;
   };

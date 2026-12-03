@@ -5,7 +5,7 @@
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
@@ -68,7 +68,7 @@ namespace krys::web::tests
     KRYS_NODISCARD utf8_string Painted() const noexcept
     {
       (void)Document->UpdateLayout();
-      display_list::RecorderImpl recorder(
+      DisplayListRecorder recorder(
         SizeF(static_cast<float>(ViewSize.Width()), static_cast<float>(ViewSize.Height())));
       Frame->View()->PaintContents(recorder, RectI(PointI(), ViewSize));
       return recorder.TakeDisplayList()->AsText({});

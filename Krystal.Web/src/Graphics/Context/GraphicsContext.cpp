@@ -495,7 +495,7 @@ namespace krys::web
     part.Draw(*this, borderRect, deviceScaleFactor, style);
   }
 
-  void GraphicsContext::DrawDisplayList(const display_list::DisplayList &displayList) noexcept
+  void GraphicsContext::DrawDisplayList(const DisplayList &displayList) noexcept
   {
     for (auto &item : displayList.Items())
     {

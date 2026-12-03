@@ -9,7 +9,7 @@
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include <format>
@@ -17,8 +17,8 @@
 
 namespace krys::web::layout::tests
 {
-  using web::tests::Narrow;
   using style::tests::ResolverFixture;
+  using web::tests::Narrow;
 
   namespace
   {
@@ -41,7 +41,7 @@ namespace krys::web::layout::tests
     KRYS_NODISCARD std::string PaintedRuns(ResolverFixture &fixture) noexcept
     {
       (void)fixture.Document->UpdateLayout();
-      display_list::RecorderImpl recorder(SizeF(800, 600));
+      DisplayListRecorder recorder(SizeF(800, 600));
       fixture.Frame->View()->Paint(recorder, RectI(0, 0, 800, 600));
       std::string runs;
       for (const auto &item : recorder.TakeDisplayList()->Items())
@@ -110,9 +110,9 @@ layer at (0,0) size 800x38
       // "ab", then Hebrew shin and lamed: the Hebrew is drawn right to left, lamed first.
       one.SetFiles(Files({u8"C:/drops/abשל"}));
       (void)fixture.Document->UpdateLayout();
-      display_list::RecorderImpl recorder(SizeF(800, 600));
+      DisplayListRecorder recorder(SizeF(800, 600));
       fixture.Frame->View()->Paint(recorder, RectI(0, 0, 800, 600));
-      CHECK(web::tests::DrawnText(*recorder.TakeDisplayList(), u8"של") == u8"לש");
+      CHECK(web::tests::DrawnText(recorder.Items(), u8"של") == u8"לש");
     }
 
     SECTION("The button follows the input's multiple and disabled")

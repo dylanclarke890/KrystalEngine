@@ -27,7 +27,7 @@ namespace krys::web::tests
       u8R"html(<rect id=r x=10 y=10 width=40 height=20 fill=green filter="url(#f)" /></svg></body>)html";
 
     /// @brief The filtered image buffers drawn in @p list and the lists it draws, in order.
-    void CollectSVGFilterDraws(const display_list::DisplayList &list,
+    void CollectSVGFilterDraws(const DisplayList &list,
                                List<const display_list::DrawFilteredImageBuffer *> &draws) noexcept
     {
       for (const auto &item : list.Items())
@@ -44,7 +44,7 @@ namespace krys::web::tests
     }
 
     KRYS_NODISCARD List<const display_list::DrawFilteredImageBuffer *>
-      SVGFilterDraws(const display_list::DisplayList &list) noexcept
+      SVGFilterDraws(const DisplayList &list) noexcept
     {
       List<const display_list::DrawFilteredImageBuffer *> draws;
       CollectSVGFilterDraws(list, draws);
@@ -54,9 +54,9 @@ namespace krys::web::tests
     /// @brief What @p buffer records, followed by what the image buffers it draws record.
     KRYS_NODISCARD utf8_string SVGFilterRecording(const ImageBuffer &buffer) noexcept
     {
-      auto list = static_cast<ImageBufferDisplayListBackend *>(buffer.Backend())->CopyDisplayList();
-      auto text = list->AsText({});
-      for (const auto &item : list->Items())
+      auto items = static_cast<ImageBufferDisplayListBackend *>(buffer.Backend())->Items();
+      auto text = display_list::AsText(items, {});
+      for (const auto &item : items)
       {
         if (const auto *draw = std::get_if<display_list::DrawImageBuffer>(&item))
         {

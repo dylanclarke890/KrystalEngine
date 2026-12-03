@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
+ * Copyright (C) 2016-2024 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,43 +26,75 @@
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include <cmath>
 #include <numbers>
 
-namespace krys::web::display_list
+namespace krys::web
 {
-  Recorder::Recorder(IsDeferred isDeferred, const GraphicsContextState &state, const RectF &initialClip,
-                     const AffineTransform &initialCTM) noexcept
-      : GraphicsContext(isDeferred, state), _initialClip(initialCTM.MapRect(initialClip))
+  namespace dl = display_list;
+
+  auto DisplayListRecorder::ContextState::CloneForTransparencyLayer() const noexcept -> ContextState
+  {
+    Maybe<GraphicsContextState> lastDrawingState;
+    if (LastDrawingState)
+    {
+      lastDrawingState = LastDrawingState->Clone(GraphicsContextState::Purpose::TransparencyLayer);
+    }
+    return {State.Clone(GraphicsContextState::Purpose::TransparencyLayer), Ctm, ClipBounds,
+            krys::move(lastDrawingState)};
+  }
+
+  DisplayListRecorder::DisplayListRecorder(const GraphicsContextState &state, const RectF &initialClip,
+                                           const AffineTransform &initialCTM) noexcept
+      : GraphicsContext(IsDeferred::Yes, state), _initialClip(initialCTM.MapRect(initialClip))
   {
     krys_debug_assert(state.Changes().empty());
-    _stateStack.push_back({state, initialCTM, initialCTM.MapRect(initialClip)});
+    _stateStack.push_back({state, initialCTM, _initialClip});
   }
 
-  Recorder::~Recorder() noexcept
+  DisplayListRecorder::~DisplayListRecorder() noexcept
   {
-    krys_debug_assert(_stateStack.size() == 1); // If this fires, it indicates mismatched save/restore.
+    krys_debug_assert(_stateStack.size() == 1); // If this fires, a save or transparency layer wasn't ended.
   }
 
-  void Recorder::AppendDisplayList(const DisplayList &displayList) noexcept
+  Span<const display_list::Item> DisplayListRecorder::Items() noexcept
+  {
+    AppendStateChangeItemIfNecessary();
+    return _items;
+  }
+
+  Ref<const DisplayList> DisplayListRecorder::TakeDisplayList() noexcept
+  {
+    return DisplayList::Create(TakeItems());
+  }
+
+  List<display_list::Item> DisplayListRecorder::TakeItems() noexcept
+  {
+    AppendStateChangeItemIfNecessary();
+    _items.shrink_to_fit();
+    return krys::move(_items);
+  }
+
+  void DisplayListRecorder::AppendDisplayList(const DisplayList &displayList) noexcept
   {
     GraphicsContext::DrawDisplayList(displayList);
   }
 
-  const GraphicsContextState &Recorder::State() const noexcept
+  const GraphicsContextState &DisplayListRecorder::State() const noexcept
   {
     return CurrentState().State;
   }
 
-  void Recorder::DidUpdateState(GraphicsContextState &state) noexcept
+  void DisplayListRecorder::DidUpdateState(GraphicsContextState &state) noexcept
   {
     CurrentState().State.MergeLastChanges(state, CurrentState().LastDrawingState);
     state.DidApplyChanges();
   }
 
-  void Recorder::DidUpdateSingleState(GraphicsContextState &state,
-                                      GraphicsContextState::ChangeIndex changeIndex) noexcept
+  void DisplayListRecorder::DidUpdateSingleState(GraphicsContextState &state,
+                                                 GraphicsContextState::ChangeIndex changeIndex) noexcept
   {
     krys_debug_assert(
       [&]
@@ -75,220 +107,467 @@ namespace krys::web::display_list
     state.DidApplyChanges();
   }
 
-  void Recorder::UpdateStateForSave(KRYS_MAYBE_UNUSED GraphicsContextState::Purpose purpose) noexcept
-  {
-    krys_debug_assert(purpose == GraphicsContextState::Purpose::SaveRestore);
-    AppendStateChangeItemIfNecessary();
-    GraphicsContext::Save(purpose);
-    _stateStack.push_back(_stateStack.back());
-  }
-
-  bool Recorder::UpdateStateForRestore(GraphicsContextState::Purpose purpose) noexcept
-  {
-    if (_stateStack.size() <= 1)
-    {
-      return false;
-    }
-
-    krys_debug_assert(purpose == GraphicsContextState::Purpose::SaveRestore);
-    AppendStateChangeItemIfNecessary();
-    GraphicsContext::Restore(purpose);
-    _stateStack.pop_back();
-    return true;
-  }
-
-  bool Recorder::UpdateStateForTranslate(float x, float y) noexcept
-  {
-    if (!x && !y)
-    {
-      return false;
-    }
-    CurrentState().Translate(x, y);
-    return true;
-  }
-
-  bool Recorder::UpdateStateForRotate(float angleInRadians) noexcept
-  {
-    if (AreEssentiallyEqual(0.f, std::fmodf(angleInRadians, std::numbers::pi_v<float> * 2.f)))
-    {
-      return false;
-    }
-    CurrentState().Rotate(angleInRadians);
-    return true;
-  }
-
-  bool Recorder::UpdateStateForScale(const SizeF &size) noexcept
-  {
-    if (AreEssentiallyEqual(size, SizeF {1.f, 1.f}))
-    {
-      return false;
-    }
-    CurrentState().Scale(size);
-    return true;
-  }
-
-  bool Recorder::UpdateStateForConcatCTM(const AffineTransform &transform) noexcept
-  {
-    if (transform.IsIdentity())
-    {
-      return false;
-    }
-    CurrentState().ConcatCTM(transform);
-    return true;
-  }
-
-  void Recorder::UpdateStateForSetCTM(const AffineTransform &transform) noexcept
-  {
-    CurrentState().SetCTM(transform);
-  }
-
-  AffineTransform Recorder::GetCTM(GraphicsContext::IncludeDeviceScale) const noexcept
+  AffineTransform DisplayListRecorder::GetCTM(GraphicsContext::IncludeDeviceScale) const noexcept
   {
     return CurrentState().Ctm;
   }
 
-  void Recorder::UpdateStateForBeginTransparencyLayer(float opacity) noexcept
+  RectI DisplayListRecorder::ClipBounds() const noexcept
   {
-    GraphicsContext::BeginTransparencyLayer(opacity);
-    AppendStateChangeItemIfNecessary();
-    GraphicsContext::Save(GraphicsContextState::Purpose::TransparencyLayer);
-    _stateStack.push_back(_stateStack.back().CloneForTransparencyLayer());
-  }
-
-  void Recorder::UpdateStateForBeginTransparencyLayer(CompositeOperator compositeOperator,
-                                                      krys::BlendMode blendMode) noexcept
-  {
-    GraphicsContext::BeginTransparencyLayer(compositeOperator, blendMode);
-    AppendStateChangeItemIfNecessary();
-    GraphicsContext::Save(GraphicsContextState::Purpose::TransparencyLayer);
-    _stateStack.push_back(_stateStack.back().CloneForTransparencyLayer());
-  }
-
-  bool Recorder::UpdateStateForEndTransparencyLayer() noexcept
-  {
-    if (StateStack().size() <= 1)
+    // With a transform that can't be inverted, the bounds are as they are, as Core Graphics does.
+    if (auto inverse = CurrentState().Ctm.Inverse())
     {
-      return false;
+      return EnclosingRectI(inverse->MapRect(CurrentState().ClipBounds));
     }
-
-    GraphicsContext::EndTransparencyLayer();
-    AppendStateChangeItemIfNecessary();
-    _stateStack.pop_back();
-    GraphicsContext::Restore(GraphicsContextState::Purpose::TransparencyLayer);
-    return true;
+    return EnclosingRectI(CurrentState().ClipBounds);
   }
 
-  void Recorder::UpdateStateForResetClip() noexcept
+  const DisplayListRecorder::ContextState &DisplayListRecorder::CurrentState() const noexcept
   {
-    // The clip bounds are in device coordinates, as the initial clip is kept.
-    CurrentState().ClipBounds = _initialClip;
+    krys_debug_assert(!_stateStack.empty());
+    return _stateStack.back();
   }
 
-  RectF Recorder::InitialClip() const noexcept
+  DisplayListRecorder::ContextState &DisplayListRecorder::CurrentState() noexcept
   {
-    if (auto inverse = Ctm().Inverse())
+    krys_debug_assert(!_stateStack.empty());
+    return _stateStack.back();
+  }
+
+  RectF DisplayListRecorder::InitialClip() const noexcept
+  {
+    if (auto inverse = CurrentState().Ctm.Inverse())
     {
       return inverse->MapRect(_initialClip);
     }
     return _initialClip;
   }
 
-  void Recorder::UpdateStateForClip(const RectF &rect) noexcept
+  void DisplayListRecorder::PushState(GraphicsContextState::Purpose purpose) noexcept
   {
-    AppendStateChangeItemIfNecessary(); // Conservative: we do not know if the clip application might use
-                                        // state such as antialiasing.
+    AppendStateChangeItemIfNecessary();
+    GraphicsContext::Save(purpose);
+    _stateStack.push_back(purpose == GraphicsContextState::Purpose::TransparencyLayer
+                            ? _stateStack.back().CloneForTransparencyLayer()
+                            : _stateStack.back());
+  }
+
+  void DisplayListRecorder::ClipBoundsTo(const RectF &rect) noexcept
+  {
+    AppendStateChangeItemIfNecessary();
     CurrentState().ClipBounds.Intersect(CurrentState().Ctm.MapRect(rect));
   }
 
-  void Recorder::UpdateStateForClipRoundedRect(const RoundedRect &rect) noexcept
+  void DisplayListRecorder::Save(GraphicsContextState::Purpose purpose) noexcept
   {
-    AppendStateChangeItemIfNecessary(); // Conservative: we do not know if the clip application might use
-                                        // state such as antialiasing.
-    CurrentState().ClipBounds.Intersect(CurrentState().Ctm.MapRect(rect.Rect()));
+    krys_debug_assert(purpose == GraphicsContextState::Purpose::SaveRestore);
+    PushState(purpose);
+    _items.emplace_back(dl::Save());
   }
 
-  void Recorder::UpdateStateForClipOut(const RectF &) noexcept
+  void DisplayListRecorder::Restore(GraphicsContextState::Purpose purpose) noexcept
   {
-    AppendStateChangeItemIfNecessary(); // Conservative: we do not know if the clip application might use
-                                        // state such as antialiasing.
-    // FIXME: Should we update the clip bounds?
-  }
-
-  void Recorder::UpdateStateForClipOutRoundedRect(const RoundedRect &) noexcept
-  {
-    AppendStateChangeItemIfNecessary(); // Conservative: we do not know if the clip application might use
-                                        // state such as antialiasing.
-    // FIXME: Should we update the clip bounds?
-  }
-
-  void Recorder::UpdateStateForClipOut(const Path &) noexcept
-  {
-    AppendStateChangeItemIfNecessary(); // Conservative: we do not know if the clip application might use
-                                        // state such as antialiasing.
-    // FIXME: Should we update the clip bounds?
-  }
-
-  void Recorder::UpdateStateForClipPath(const Path &path) noexcept
-  {
-    AppendStateChangeItemIfNecessary(); // Conservative: we do not know if the clip application might use
-                                        // state such as antialiasing.
-    CurrentState().ClipBounds.Intersect(CurrentState().Ctm.MapRect(path.FastBoundingRect()));
-  }
-
-  void Recorder::UpdateStateForClipToImageBuffer(const RectF &rect) noexcept
-  {
-    AppendStateChangeItemIfNecessary(); // Conservative: we do not know if the clip application might use
-                                        // state such as antialiasing.
-    CurrentState().ClipBounds.Intersect(CurrentState().Ctm.MapRect(rect));
-  }
-
-  RectI Recorder::ClipBounds() const noexcept
-  {
-    if (auto inverse = CurrentState().Ctm.Inverse())
+    if (_stateStack.size() <= 1)
     {
-      return EnclosingRectI(inverse->MapRect(CurrentState().ClipBounds));
+      return;
     }
-    // If the CTM is not invertible, return the original rect.
-    // This matches CGRectApplyInverseAffineTransform behavior.
-    return EnclosingRectI(CurrentState().ClipBounds);
+    krys_debug_assert(purpose == GraphicsContextState::Purpose::SaveRestore);
+    AppendStateChangeItemIfNecessary();
+    GraphicsContext::Restore(purpose);
+    _stateStack.pop_back();
+    _items.emplace_back(dl::Restore());
   }
 
-  void Recorder::UpdateStateForApplyDeviceScaleFactor(float deviceScaleFactor) noexcept
+  void DisplayListRecorder::Translate(float x, float y) noexcept
   {
-    // We modify the state directly here instead of calling GraphicsContext::scale()
-    // because the recorded item will scale() when replayed.
-    CurrentState().Scale({deviceScaleFactor, deviceScaleFactor});
-    // FIXME: this changes the baseCTM, which will invalidate all of our cached extents.
-    // Assert that it's only called early on?
+    if (!x && !y)
+    {
+      return;
+    }
+    CurrentState().Ctm.Translate(x, y);
+    _items.emplace_back(dl::Translate(x, y));
   }
 
-  const AffineTransform &Recorder::Ctm() const noexcept
+  void DisplayListRecorder::Rotate(float angleInRadians) noexcept
   {
-    return CurrentState().Ctm;
+    if (AreEssentiallyEqual(0.f, std::fmodf(angleInRadians, std::numbers::pi_v<float> * 2.f)))
+    {
+      return;
+    }
+    CurrentState().Ctm.Rotate(rad2deg(static_cast<double>(angleInRadians)));
+    _items.emplace_back(dl::Rotate(angleInRadians));
   }
 
-  void Recorder::ContextState::Translate(float x, float y) noexcept
+  void DisplayListRecorder::Scale(const SizeF &scale) noexcept
   {
-    Ctm.Translate(x, y);
+    if (AreEssentiallyEqual(scale, SizeF {1.f, 1.f}))
+    {
+      return;
+    }
+    CurrentState().Ctm.Scale(scale);
+    _items.emplace_back(dl::Scale(scale));
   }
 
-  void Recorder::ContextState::Rotate(float angleInRadians) noexcept
+  void DisplayListRecorder::SetCTM(const AffineTransform &transform) noexcept
   {
-    Ctm.Rotate(rad2deg(static_cast<double>(angleInRadians)));
+    CurrentState().Ctm = transform;
+    _items.emplace_back(dl::SetCTM(transform));
   }
 
-  void Recorder::ContextState::Scale(const SizeF &size) noexcept
+  void DisplayListRecorder::ConcatCTM(const AffineTransform &transform) noexcept
   {
-    Ctm.Scale(size);
+    if (transform.IsIdentity())
+    {
+      return;
+    }
+    CurrentState().Ctm.Multiply(transform);
+    _items.emplace_back(dl::ConcatenateCTM(transform));
   }
 
-  void Recorder::ContextState::SetCTM(const AffineTransform &matrix) noexcept
+  void DisplayListRecorder::ApplyDeviceScaleFactor(float scaleFactor) noexcept
   {
-    Ctm = matrix;
+    // The transform is scaled here rather than through Scale, as the item scales when it's replayed.
+    // FIXME: This changes the base transform, which invalidates cached extents; only call it early on?
+    CurrentState().Ctm.Scale({scaleFactor, scaleFactor});
+    _items.emplace_back(dl::ApplyDeviceScaleFactor(scaleFactor));
   }
 
-  void Recorder::ContextState::ConcatCTM(const AffineTransform &matrix) noexcept
+  void DisplayListRecorder::ResetClip() noexcept
   {
-    Ctm.Multiply(matrix);
+    // The clip bounds are in device coordinates, as the initial clip is kept.
+    CurrentState().ClipBounds = _initialClip;
+    _items.emplace_back(dl::ResetClip());
+    Clip(InitialClip());
+  }
+
+  void DisplayListRecorder::Clip(const RectF &rect) noexcept
+  {
+    ClipBoundsTo(rect);
+    _items.emplace_back(dl::Clip(rect));
+  }
+
+  void DisplayListRecorder::ClipRoundedRect(const RoundedRect &rect) noexcept
+  {
+    ClipBoundsTo(rect.Rect());
+    _items.emplace_back(dl::ClipRoundedRect(rect));
+  }
+
+  void DisplayListRecorder::ClipPath(const Path &path, WindRule rule) noexcept
+  {
+    ClipBoundsTo(path.FastBoundingRect());
+    _items.emplace_back(dl::ClipPath(path, rule));
+  }
+
+  void DisplayListRecorder::ClipToImageBuffer(ImageBuffer &imageBuffer, const RectF &destinationRect) noexcept
+  {
+    ClipBoundsTo(destinationRect);
+    _items.emplace_back(dl::ClipToImageBuffer(imageBuffer, destinationRect));
+  }
+
+  // FIXME: Clipping out could narrow the clip bounds.
+  void DisplayListRecorder::ClipOut(const RectF &rect) noexcept
+  {
+    AppendDrawingItem(dl::ClipOut(rect));
+  }
+
+  void DisplayListRecorder::ClipOutRoundedRect(const RoundedRect &rect) noexcept
+  {
+    AppendDrawingItem(dl::ClipOutRoundedRect(rect));
+  }
+
+  void DisplayListRecorder::ClipOut(const Path &path) noexcept
+  {
+    AppendDrawingItem(dl::ClipOutToPath(path));
+  }
+
+  void DisplayListRecorder::BeginTransparencyLayer(float opacity) noexcept
+  {
+    GraphicsContext::BeginTransparencyLayer(opacity);
+    PushState(GraphicsContextState::Purpose::TransparencyLayer);
+    _items.emplace_back(dl::BeginTransparencyLayer(opacity));
+  }
+
+  void DisplayListRecorder::BeginTransparencyLayer(CompositeOperator compositeOperator,
+                                                   krys::BlendMode blendMode) noexcept
+  {
+    GraphicsContext::BeginTransparencyLayer(compositeOperator, blendMode);
+    PushState(GraphicsContextState::Purpose::TransparencyLayer);
+    _items.emplace_back(dl::BeginTransparencyLayerWithCompositeMode({compositeOperator, blendMode}));
+  }
+
+  void DisplayListRecorder::EndTransparencyLayer() noexcept
+  {
+    if (_stateStack.size() <= 1)
+    {
+      return;
+    }
+    GraphicsContext::EndTransparencyLayer();
+    AppendStateChangeItemIfNecessary();
+    _stateStack.pop_back();
+    GraphicsContext::Restore(GraphicsContextState::Purpose::TransparencyLayer);
+    _items.emplace_back(dl::EndTransparencyLayer());
+  }
+
+  void DisplayListRecorder::DrawGlyphs(const Font &font, Span<const GlyphBufferGlyph> glyphs,
+                                       Span<const GlyphBufferAdvance> advances, const PointF &localAnchor,
+                                       FontSmoothingMode smoothingMode) noexcept
+  {
+    DrawGlyphsImmediate(font, glyphs, advances, localAnchor, smoothingMode);
+  }
+
+  void DisplayListRecorder::DrawGlyphsImmediate(const Font &font, Span<const GlyphBufferGlyph> glyphs,
+                                                Span<const GlyphBufferAdvance> advances,
+                                                const PointF &localAnchor,
+                                                FontSmoothingMode smoothingMode) noexcept
+  {
+    AppendDrawingItem(dl::DrawGlyphs(ShareRef(font), List<GlyphBufferGlyph>(glyphs.begin(), glyphs.end()),
+                                     List<GlyphBufferAdvance>(advances.begin(), advances.end()), localAnchor,
+                                     smoothingMode));
+  }
+
+  void DisplayListRecorder::DrawDisplayList(const DisplayList &displayList) noexcept
+  {
+    AppendDrawingItem(dl::DrawDisplayList(ShareRef(displayList)));
+  }
+
+  void DisplayListRecorder::DrawControlPart(ControlPart &part, const RoundedRect &borderRect,
+                                            float deviceScaleFactor, const ControlStyle &style) noexcept
+  {
+    AppendDrawingItem(dl::DrawControlPart(part, borderRect, deviceScaleFactor, style));
+  }
+
+  void DisplayListRecorder::DrawNativeImage(NativeImage &image, const RectF &destRect, const RectF &srcRect,
+                                            ImagePaintingOptions options) noexcept
+  {
+    AppendDrawingItem(dl::DrawNativeImage(image, destRect, srcRect, options));
+  }
+
+  void DisplayListRecorder::DrawPattern(NativeImage &image, const RectF &destRect, const RectF &tileRect,
+                                        const AffineTransform &patternTransform, const PointF &phase,
+                                        const SizeF &spacing, ImagePaintingOptions options) noexcept
+  {
+    AppendDrawingItem(
+      dl::DrawPatternNativeImage(image, destRect, tileRect, patternTransform, phase, spacing, options));
+  }
+
+  void DisplayListRecorder::DrawFilteredImageBuffer(ImageBuffer *sourceImage, const RectF &sourceImageRect,
+                                                    const ResolvedFilter &filter) noexcept
+  {
+    AppendDrawingItem(dl::DrawFilteredImageBuffer(ShareRefPtr(sourceImage), sourceImageRect, filter));
+  }
+
+  void DisplayListRecorder::DrawImageBuffer(ImageBuffer &imageBuffer, const RectF &destRect,
+                                            const RectF &srcRect, ImagePaintingOptions options) noexcept
+  {
+    AppendDrawingItem(dl::DrawImageBuffer(imageBuffer, destRect, srcRect, options));
+  }
+
+  void DisplayListRecorder::DrawPattern(ImageBuffer &imageBuffer, const RectF &destRect,
+                                        const RectF &tileRect, const AffineTransform &patternTransform,
+                                        const PointF &phase, const SizeF &spacing,
+                                        ImagePaintingOptions options) noexcept
+  {
+    AppendDrawingItem(
+      dl::DrawPatternImageBuffer(imageBuffer, destRect, tileRect, patternTransform, phase, spacing, options));
+  }
+
+  void DisplayListRecorder::DrawRect(const RectF &rect, float lineWidth) noexcept
+  {
+    AppendDrawingItem(dl::DrawRect(rect, lineWidth));
+  }
+
+  void DisplayListRecorder::DrawLine(const PointF &point1, const PointF &point2) noexcept
+  {
+    AppendDrawingItem(dl::DrawLine(point1, point2));
+  }
+
+  void DisplayListRecorder::DrawLinesForText(const PointF &point, float thickness,
+                                             Span<const SegmentF> lineSegments, bool printing,
+                                             bool doubleLines, web::LineStyle style) noexcept
+  {
+    AppendDrawingItem(dl::DrawLinesForText(point, lineSegments, thickness, printing, doubleLines, style));
+  }
+
+  void DisplayListRecorder::DrawDotsForDocumentMarker(const RectF &rect,
+                                                      DocumentMarkerLineStyle style) noexcept
+  {
+    AppendDrawingItem(dl::DrawDotsForDocumentMarker(rect, style));
+  }
+
+  void DisplayListRecorder::DrawEllipse(const RectF &rect) noexcept
+  {
+    AppendDrawingItem(dl::DrawEllipse(rect));
+  }
+
+  void DisplayListRecorder::DrawPath(const Path &path) noexcept
+  {
+    AppendDrawingItem(dl::DrawPath(path));
+  }
+
+  void DisplayListRecorder::DrawFocusRing(const Path &path, float outlineWidth, const Colour &color) noexcept
+  {
+    AppendDrawingItem(dl::DrawFocusRingPath(path, outlineWidth, color));
+  }
+
+  void DisplayListRecorder::DrawFocusRing(const List<RectF> &rects, float outlineOffset, float outlineWidth,
+                                          const Colour &color) noexcept
+  {
+    AppendDrawingItem(dl::DrawFocusRingRects(rects, outlineOffset, outlineWidth, color));
+  }
+
+  void DisplayListRecorder::FillRect(const RectF &rect, RequiresClipToRect requiresClipToRect) noexcept
+  {
+    AppendDrawingItem(dl::FillRect(rect, requiresClipToRect));
+  }
+
+  void DisplayListRecorder::FillRect(const RectF &rect, const Colour &color) noexcept
+  {
+    AppendDrawingItem(dl::FillRectWithColor(rect, color));
+  }
+
+  void DisplayListRecorder::FillRect(const RectF &rect, Gradient &gradient) noexcept
+  {
+    AppendDrawingItem(dl::FillRectWithGradient(rect, gradient));
+  }
+
+  void DisplayListRecorder::FillRect(const RectF &rect, Gradient &gradient,
+                                     const AffineTransform &gradientSpaceTransform,
+                                     RequiresClipToRect requiresClipToRect) noexcept
+  {
+    AppendDrawingItem(
+      dl::FillRectWithGradientAndSpaceTransform(rect, gradient, gradientSpaceTransform, requiresClipToRect));
+  }
+
+  void DisplayListRecorder::FillRect(const RectF &rect, const Colour &color, CompositeOperator op,
+                                     krys::BlendMode mode) noexcept
+  {
+    AppendDrawingItem(dl::FillCompositedRect(rect, color, op, mode));
+  }
+
+  void DisplayListRecorder::FillRoundedRect(const RoundedRect &rect, const Colour &color,
+                                            krys::BlendMode mode) noexcept
+  {
+    AppendDrawingItem(dl::FillRoundedRect(rect, color, mode));
+  }
+
+  void DisplayListRecorder::FillRectWithRoundedHole(const RectF &rect, const RoundedRect &roundedRect,
+                                                    const Colour &color) noexcept
+  {
+    AppendDrawingItem(dl::FillRectWithRoundedHole(rect, roundedRect, color));
+  }
+
+  void DisplayListRecorder::FillPath(const Path &path) noexcept
+  {
+    AppendDrawingItem(dl::FillPath(path));
+  }
+
+  void DisplayListRecorder::FillEllipse(const RectF &rect) noexcept
+  {
+    AppendDrawingItem(dl::FillEllipse(rect));
+  }
+
+  void DisplayListRecorder::StrokeRect(const RectF &rect, float width) noexcept
+  {
+    AppendDrawingItem(dl::StrokeRect(rect, width));
+  }
+
+  void DisplayListRecorder::StrokePath(const Path &path) noexcept
+  {
+    AppendDrawingItem(dl::StrokePath(path));
+  }
+
+  void DisplayListRecorder::StrokeEllipse(const RectF &rect) noexcept
+  {
+    AppendDrawingItem(dl::StrokeEllipse(rect));
+  }
+
+  void DisplayListRecorder::ClearRect(const RectF &rect) noexcept
+  {
+    AppendDrawingItem(dl::ClearRect(rect));
+  }
+
+  void DisplayListRecorder::BeginPage(const RectF &pageRect) noexcept
+  {
+    AppendDrawingItem(dl::BeginPage(pageRect));
+  }
+
+  void DisplayListRecorder::EndPage() noexcept
+  {
+    AppendDrawingItem(dl::EndPage());
+  }
+
+  void DisplayListRecorder::SetUrlForRect(const net::Url &link, const RectF &destRect) noexcept
+  {
+    AppendDrawingItem(dl::SetUrlForRect(link, destRect));
+  }
+
+  void DisplayListRecorder::DrawPlaceholder(Func<void(GraphicsContext &)> &&function) noexcept
+  {
+    _items.emplace_back(dl::DrawPlaceholder(krys::move(function)));
+  }
+
+  void DisplayListRecorder::AppendStateChangeItemIfNecessary() noexcept
+  {
+    auto &state = CurrentState().State;
+    auto changes = state.Changes();
+    if (!changes)
+    {
+      return;
+    }
+
+    auto recordFullItem = [&]
+    {
+      _items.emplace_back(dl::SetState(state));
+      state.DidApplyChanges();
+      CurrentState().LastDrawingState = state;
+    };
+
+    // Only colours and a thickness changing are recorded inline.
+    if (!changes.ContainsOnly({GraphicsContextState::Change::FillBrush,
+                               GraphicsContextState::Change::StrokeBrush,
+                               GraphicsContextState::Change::StrokeThickness}))
+    {
+      recordFullItem();
+      return;
+    }
+
+    Maybe<packed_colour::RGBA> fillColor;
+    if (changes.contains(GraphicsContextState::Change::FillBrush))
+    {
+      fillColor = state.FillBrush().PackedColor();
+      if (!fillColor)
+      {
+        recordFullItem();
+        return;
+      }
+    }
+
+    Maybe<packed_colour::RGBA> strokeColor;
+    if (changes.contains(GraphicsContextState::Change::StrokeBrush))
+    {
+      strokeColor = state.StrokeBrush().PackedColor();
+      if (!strokeColor)
+      {
+        recordFullItem();
+        return;
+      }
+    }
+
+    Maybe<float> strokeThickness;
+    if (changes.contains(GraphicsContextState::Change::StrokeThickness))
+    {
+      strokeThickness = state.StrokeThickness();
+    }
+
+    if (fillColor)
+    {
+      _items.emplace_back(dl::SetInlineFillColor(*fillColor));
+    }
+    if (strokeColor || strokeThickness)
+    {
+      _items.emplace_back(dl::SetInlineStroke(strokeColor, strokeThickness));
+    }
+    state.DidApplyChanges();
+    CurrentState().LastDrawingState = state;
   }
 }

@@ -26,7 +26,9 @@
 #pragma once
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Enum.hpp"
+#include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 
 namespace krys
@@ -123,9 +125,17 @@ namespace krys::web::display_list
 
   void ApplyItem(GraphicsContext &, const Item &) noexcept;
 
+  /// @brief Draws @p items into @p context, in order.
+  void ApplyItems(GraphicsContext &context, Span<const Item> items) noexcept;
+
   KRYS_NODISCARD bool ShouldDumpItem(const Item &, EnumSet<AsTextFlag>) noexcept;
 
   void DumpItem(TextStream &, const Item &, EnumSet<AsTextFlag>) noexcept;
+
+  /// @brief @p items as text, as a display list dumps them; @p identifier is dumped as the list's, when given
+  /// and asked for.
+  KRYS_NODISCARD utf8_string AsText(Span<const Item> items, EnumSet<AsTextFlag> flags,
+                                    const void *identifier = nullptr) noexcept;
 
   TextStream &operator<<(TextStream &, const Item &) noexcept;
 }

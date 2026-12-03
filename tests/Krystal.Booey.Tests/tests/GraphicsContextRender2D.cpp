@@ -4,7 +4,7 @@
 #include "Krystal.Image/Bitmap.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
@@ -83,7 +83,7 @@ namespace krys::boo::tests
       template <typename TFunc>
       KRYS_NODISCARD List<Pixel> Replayed(TFunc record)
       {
-        web::display_list::RecorderImpl recorder(SizeF {Width, Height});
+        web::DisplayListRecorder recorder(SizeF {Width, Height});
         record(static_cast<web::GraphicsContext &>(recorder));
         auto displayList = recorder.TakeDisplayList();
         auto pixels = Draw(

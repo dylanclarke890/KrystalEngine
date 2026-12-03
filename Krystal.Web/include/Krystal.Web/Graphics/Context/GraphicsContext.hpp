@@ -61,13 +61,9 @@ namespace krys::web
     Yes,
   };
 
-  namespace display_list
-  {
-    class DisplayList;
-  }
-
   class ControlPart;
   struct ControlStyle;
+  class DisplayList;
 
   /// @brief Where painting goes: state (brushes, shadows, compositing, transforms, clips) and the drawing
   /// operations, implemented by display list recorders and drawing backends.
@@ -673,7 +669,7 @@ namespace krys::web
     virtual void DrawGlyphs(const Font &, Span<const GlyphBufferGlyph>, Span<const GlyphBufferAdvance>,
                             const PointF &, FontSmoothingMode) noexcept = 0;
 
-    virtual void DrawDisplayList(const display_list::DisplayList &) noexcept;
+    virtual void DrawDisplayList(const DisplayList &) noexcept;
 
     /// @brief Draws a form control as the theme does.
     virtual void DrawControlPart(ControlPart &, const RoundedRect &borderRect, float deviceScaleFactor,

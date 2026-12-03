@@ -1,9 +1,9 @@
-#include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
+﻿#include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -18,10 +18,10 @@ namespace krys::web::tests
     Frame->SetDocument(ShareRefPtr<web::Document>(Document.get()));
   }
 
-  Ref<const display_list::DisplayList> PaintFixture::PaintedDisplayList() noexcept
+  Ref<const DisplayList> PaintFixture::PaintedDisplayList() noexcept
   {
     (void)Document->UpdateLayout();
-    display_list::RecorderImpl recorder(
+    DisplayListRecorder recorder(
       SizeF(static_cast<float>(ViewSize.Width()), static_cast<float>(ViewSize.Height())));
     Frame->View()->PaintContents(recorder, RectI(PointI(), ViewSize));
     return recorder.TakeDisplayList();
@@ -72,10 +72,10 @@ namespace krys::web::tests
   (blend-mode normal)))";
   }
 
-  utf8_string DrawnText(const display_list::DisplayList &displayList, utf8_stringview alphabet) noexcept
+  utf8_string DrawnText(Span<const display_list::Item> items, utf8_stringview alphabet) noexcept
   {
     utf8_string text;
-    for (const auto &item : displayList.Items())
+    for (const auto &item : items)
     {
       auto *glyphs = std::get_if<display_list::DrawGlyphs>(&item);
       if (!glyphs)

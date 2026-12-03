@@ -511,7 +511,7 @@ namespace krys::web::display_list
     return _part->GetType();
   }
 
-  DrawDisplayList::DrawDisplayList(Ref<const web::display_list::DisplayList> &&displayList) noexcept
+  DrawDisplayList::DrawDisplayList(Ref<const web::DisplayList> &&displayList) noexcept
       : _displayList(krys::move(displayList))
   {
   }
@@ -526,7 +526,7 @@ namespace krys::web::display_list
 
   DrawDisplayList::~DrawDisplayList() noexcept = default;
 
-  Ref<const web::display_list::DisplayList> DrawDisplayList::GetDisplayList() const noexcept
+  Ref<const web::DisplayList> DrawDisplayList::GetDisplayList() const noexcept
   {
     return _displayList;
   }

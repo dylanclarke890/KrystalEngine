@@ -61,7 +61,6 @@ namespace krys::boo
       return {};
     }
 
-    const auto displayList = backend->CopyDisplayList();
     ++_depth;
     renderer->Begin(commands, {.Texture = texture,
                                .Width = width,
@@ -80,7 +79,7 @@ namespace krys::boo
     {
       GraphicsContextRender2D context(
         *renderer, _fonts, {0.f, 0.f, static_cast<float>(width), static_cast<float>(height)}, this);
-      context.DrawDisplayList(*displayList);
+      web::display_list::ApplyItems(context, backend->Items());
     }
     if (backend->IsLuminanceMask())
     {

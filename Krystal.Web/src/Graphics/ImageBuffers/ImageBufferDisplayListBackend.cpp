@@ -43,8 +43,8 @@ namespace krys::web
     return _drawingContext;
   }
 
-  Ref<const display_list::DisplayList> ImageBufferDisplayListBackend::CopyDisplayList() noexcept
+  Span<const display_list::Item> ImageBufferDisplayListBackend::Items() noexcept
   {
-    return _drawingContext.CopyDisplayList();
+    return _drawingContext.Items();
   }
 }

@@ -205,7 +205,7 @@ namespace krys::web
     {
     }
 
-    void DrawDisplayList(const display_list::DisplayList &) noexcept final
+    void DrawDisplayList(const DisplayList &) noexcept final
     {
     }
 

@@ -10,7 +10,7 @@ namespace krys::web::tests
 {
   namespace
   {
-    const display_list::DrawFilteredImageBuffer *FirstFilteredDraw(const display_list::DisplayList &list)
+    const display_list::DrawFilteredImageBuffer *FirstFilteredDraw(const DisplayList &list)
     {
       for (const auto &item : list.Items())
       {
@@ -47,7 +47,7 @@ namespace krys::web::tests
       REQUIRE(draw);
       REQUIRE(draw->SourceImage());
       auto *backend = static_cast<ImageBufferDisplayListBackend *>(draw->SourceImage()->Backend());
-      const auto recordedItems = backend->CopyDisplayList()->Items().size();
+      const auto recordedItems = backend->Items().size();
       if (!firstRecordedItems)
       {
         firstRecordedItems = recordedItems;

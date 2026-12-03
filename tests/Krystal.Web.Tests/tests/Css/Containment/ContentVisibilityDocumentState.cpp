@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/Containment/ContentVisibilityAutoStateChangeEvent.hpp"
 #include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDialogElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
@@ -66,7 +66,7 @@ namespace krys::web::tests
       KRYS_NODISCARD bool Paints(utf8_stringview colour) const noexcept
       {
         (void)Document->UpdateLayout();
-        display_list::RecorderImpl recorder(
+        DisplayListRecorder recorder(
           SizeF(static_cast<float>(ViewSize.Width()), static_cast<float>(ViewSize.Height())));
         Frame->View()->Paint(recorder, RectI(PointI(), ViewSize));
         auto colourText = utf8_string(u8"(color ") + utf8_string(colour) + u8")";

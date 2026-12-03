@@ -67,7 +67,7 @@ namespace krys::boo
     {
       return host->Create(size, web::RenderingPurpose::Unspecified, resolutionScale);
     }
-    return RecorderImpl::CreateImageBuffer(size, resolutionScale);
+    return DisplayListRecorder::CreateImageBuffer(size, resolutionScale);
   }
 
   void ImageBufferRender2DBackend::Recorder::DrawImageBuffer(web::ImageBuffer &buffer, const RectF &destRect,
@@ -85,7 +85,7 @@ namespace krys::boo
       }
       return;
     }
-    RecorderImpl::DrawImageBuffer(buffer, destRect, srcRect, options);
+    DisplayListRecorder::DrawImageBuffer(buffer, destRect, srcRect, options);
   }
 
   web::GraphicsContext &ImageBufferRender2DBackend::Context() noexcept
@@ -209,20 +209,21 @@ namespace krys::boo
 
   void ImageBufferRender2DBackend::Flush() noexcept
   {
-    auto recorded = _drawingContext.TakeDisplayList();
-    if (recorded->Items().empty())
+    auto recorded = _drawingContext.TakeItems();
+    if (recorded.empty())
     {
       return;
     }
 
+    // The prefix restores the state the last flush ended with, so it's made before advancing to this one's.
     auto items = StatePrefix();
-    items.reserve(items.size() + recorded->Items().size());
-    for (const auto &item : recorded->Items())
+    AdvanceState(recorded);
+    items.reserve(items.size() + recorded.size());
+    for (auto &item : recorded)
     {
-      items.push_back(item);
+      items.push_back(krys::move(item));
     }
-    AdvanceState(recorded->Items());
-    _pending.push_back(dl::DisplayList::Create(krys::move(items)));
+    _pending.push_back(web::DisplayList::Create(krys::move(items)));
   }
 
   List<dl::Item> ImageBufferRender2DBackend::StatePrefix() const noexcept

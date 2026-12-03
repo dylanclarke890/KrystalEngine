@@ -459,7 +459,7 @@ namespace krys::boo
 
     /// @brief Paints the page, up to date, into a display list, its composited layers flattened into it; the
     /// list is in CSS pixels.
-    KRYS_NODISCARD Ref<const web::display_list::DisplayList> Record() noexcept;
+    KRYS_NODISCARD Ref<const web::DisplayList> Record() noexcept;
 
     /// @brief Paints the page into @p renderer, between its `Begin` and `End`: the page's layer tree is
     /// flushed, the parts of its layers that changed are painted again, and the layers are composited.
@@ -475,7 +475,7 @@ namespace krys::boo
 
     /// @brief Replays @p displayList into @p renderer, with this page's fonts, between its `Begin` and `End`,
     /// in the renderer's units (not scaled by the device scale factor).
-    void Replay(const web::display_list::DisplayList &displayList, gfx::Renderer2D &renderer) noexcept;
+    void Replay(const web::DisplayList &displayList, gfx::Renderer2D &renderer) noexcept;
 
     /// @brief The topmost element at @p point (in viewport coordinates), or null if there's none.
     KRYS_NODISCARD web::Element *HitTest(const PointI &point) noexcept;

@@ -17,7 +17,7 @@ namespace krys::web::tests
     explicit PaintFixture(utf8_string &&markup, SizeI viewSize = {200, 100}) noexcept;
 
     /// @brief The display list of the whole view, laid out.
-    KRYS_NODISCARD Ref<const display_list::DisplayList> PaintedDisplayList() noexcept;
+    KRYS_NODISCARD Ref<const DisplayList> PaintedDisplayList() noexcept;
 
     /// @brief The display list of the whole view, laid out, as text.
     KRYS_NODISCARD utf8_string Painted() noexcept;
@@ -35,10 +35,10 @@ namespace krys::web::tests
   /// @p rootColour over the canvas.
   KRYS_NODISCARD utf8_string Canvas(utf8_stringview rootColour = u8"#FFFFFF") noexcept;
 
-  /// @brief The text @p displayList's glyph runs draw, in drawing order, read back through each run's font as
+  /// @brief The text @p items' glyph runs draw, in drawing order, read back through each run's font as
   /// characters of @p alphabet; runs are separated by `|`. A glyph that's none of @p alphabet's characters
   /// reads as `?`, and runs with none of them are left out.
   /// @note Glyphs are drawn left to right, so right-to-left text drawn in visual order reads reversed.
-  KRYS_NODISCARD utf8_string DrawnText(const display_list::DisplayList &displayList,
+  KRYS_NODISCARD utf8_string DrawnText(Span<const display_list::Item> items,
                                        utf8_stringview alphabet) noexcept;
 }

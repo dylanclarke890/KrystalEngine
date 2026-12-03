@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Colour/DestinationColourSpace.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferBackend.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
@@ -13,7 +13,7 @@ namespace krys::web::tests
   class TestAcceleratedBackend final : public ImageBufferBackend
   {
   private:
-    display_list::RecorderImpl _recorder;
+    DisplayListRecorder _recorder;
 
   public:
     constexpr static RenderingMode BackendRenderingMode = RenderingMode::Accelerated;
