@@ -4,6 +4,7 @@ target_link_libraries(Krystal.Booey.Tests
   PRIVATE
     Krystal.Booey
     Catch2::Catch2WithMain
+    Krystal.TestSupport
     stb
 )
 

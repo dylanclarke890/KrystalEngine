@@ -4,6 +4,7 @@ target_link_libraries(Krystal.Maths.Tests
   PRIVATE
     Krystal.Maths
     Catch2::Catch2WithMain
+    Krystal.TestSupport
 )
 
 set_target_properties(Krystal.Maths.Tests

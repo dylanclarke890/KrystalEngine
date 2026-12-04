@@ -4,6 +4,7 @@ target_link_libraries(Krystal.Paint.Tests
   PRIVATE
     Krystal.Paint
     Catch2::Catch2WithMain
+    Krystal.TestSupport
 )
 
 set_target_properties(Krystal.Paint.Tests

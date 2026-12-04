@@ -7,6 +7,7 @@ target_link_libraries(Krystal.Net.Tests
   PRIVATE
     Krystal.Net
     Catch2::Catch2WithMain
+    Krystal.TestSupport
     rapidjson
 )
 

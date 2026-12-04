@@ -5,6 +5,7 @@ target_link_libraries(Krystal.Web.Tests
 	 	Krystal.Core
 		Krystal.Web
    	Catch2::Catch2WithMain
+   	Krystal.TestSupport
 )
 
 set_target_properties(Krystal.Web.Tests

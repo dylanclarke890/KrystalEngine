@@ -4,6 +4,7 @@ target_link_libraries(Krystal.Colour.Tests
   PRIVATE
     Krystal.Colour
     Catch2::Catch2WithMain
+    Krystal.TestSupport
 )
 
 set_target_properties(Krystal.Colour.Tests
