@@ -38,7 +38,6 @@
 #include "Krystal.Web/Animation/Timelines/TimelineRangeOffset.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Graphics/Blending/IterationCompositeOperation.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
 #include "Krystal.Web/Style/Interpolation/InterpolationClient.hpp"
 #include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"
@@ -53,6 +52,7 @@ namespace krys::web
 {
   class Document;
   class Element;
+  struct GraphicsLayerAnimation;
   class ViewTimeline;
 
   /// @brief An animation effect that animates properties of an element, or of one of its pseudo-elements,
@@ -423,7 +423,7 @@ namespace krys::web
 
     void UpdateAcceleratedActions() noexcept;
 
-    KRYS_NODISCARD Ref<const GraphicsLayerAnimation> BackingAnimationForCompositedRenderer() noexcept;
+    KRYS_NODISCARD GraphicsLayerAnimation BackingAnimationForCompositedRenderer() noexcept;
 
     void ComputeAcceleratedPropertiesState() noexcept;
 

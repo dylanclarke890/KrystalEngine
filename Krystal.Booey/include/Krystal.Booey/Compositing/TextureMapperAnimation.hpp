@@ -66,7 +66,7 @@ namespace krys::boo
     TimingFunction _timingFunction;
     double _iterationCount {0};
     double _duration {0};
-    web::GraphicsLayerAnimation::Direction _direction {web::GraphicsLayerAnimation::Direction::Normal};
+    web::PlaybackDirection _direction {web::PlaybackDirection::Normal};
     bool _fillsForwards {false};
     MonotonicTime::duration _startTime {};
     web::Seconds _pauseTime {};

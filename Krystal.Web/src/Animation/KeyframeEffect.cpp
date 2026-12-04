@@ -2868,7 +2868,7 @@ namespace krys::web
 
       if (!_hasImplicitKeyframeForAcceleratedProperty)
       {
-        return renderer->StartAnimation(timeOffset(), *BackingAnimationForCompositedRenderer(),
+        return renderer->StartAnimation(timeOffset(), BackingAnimationForCompositedRenderer(),
                                         _blendingKeyframes)
                  ? RunningAccelerated::Yes
                  : RunningAccelerated::Failed;
@@ -2902,7 +2902,7 @@ namespace krys::web
       BlendingKeyframes explicitKeyframes(_blendingKeyframes.Identifier());
       explicitKeyframes.CopyKeyframes(_blendingKeyframes);
       explicitKeyframes.FillImplicitKeyframes(*this, *underlyingStyle);
-      return renderer->StartAnimation(timeOffset(), *BackingAnimationForCompositedRenderer(),
+      return renderer->StartAnimation(timeOffset(), BackingAnimationForCompositedRenderer(),
                                       explicitKeyframes)
                ? RunningAccelerated::Yes
                : RunningAccelerated::Failed;
@@ -2943,54 +2943,20 @@ namespace krys::web
     }
   }
 
-  Ref<const GraphicsLayerAnimation> KeyframeEffect::BackingAnimationForCompositedRenderer() noexcept
+  GraphicsLayerAnimation KeyframeEffect::BackingAnimationForCompositedRenderer() noexcept
   {
-    Ref effectAnimation = ShareRef(*Animation());
-
-    // FIXME: The iterationStart and endDelay AnimationEffectTiming properties do not have
-    // corresponding GraphicsLayerAnimation properties.
-    auto animation = GraphicsLayerAnimation::Create();
-    animation->SetDuration(IterationDuration().Time()->count());
-    animation->SetDelay(Delay().Time()->count());
-    animation->SetIterationCount(Iterations());
-    animation->SetTimingFunction(TimingFunction());
-    animation->SetPlaybackRate(effectAnimation->PlaybackRate());
-    animation->SetCompositeOperation(_compositeOperation);
-
-    switch (Fill())
+    // FIXME: iterationStart and endDelay.
+    GraphicsLayerAnimation animation {.Delay = Delay().Time()->count(),
+                                      .IterationDuration = IterationDuration().Time()->count(),
+                                      .Iterations = Iterations(),
+                                      .Direction = Direction(),
+                                      .Fill = Fill() == FillMode::Auto ? FillMode::None : Fill(),
+                                      .Easing = TimingFunction()};
+    // A CSS animation's `animation-timing-function` applies between keyframes, not to the iterations.
+    if (const auto *cssAnimation = DynamicDowncast<CSSAnimation>(Animation()))
     {
-      case FillMode::None:
-      case FillMode::Auto:      animation->SetFillMode(GraphicsLayerAnimation::FillMode::None); break;
-      case FillMode::Backwards: animation->SetFillMode(GraphicsLayerAnimation::FillMode::Backwards); break;
-      case FillMode::Forwards:  animation->SetFillMode(GraphicsLayerAnimation::FillMode::Forwards); break;
-      case FillMode::Both:      animation->SetFillMode(GraphicsLayerAnimation::FillMode::Both); break;
+      animation.KeyframeEasing = cssAnimation->BackingStyleAnimation().GetTimingFunction().Value;
     }
-
-    switch (Direction())
-    {
-      case PlaybackDirection::Normal:
-        animation->SetDirection(GraphicsLayerAnimation::Direction::Normal);
-        break;
-      case PlaybackDirection::Alternate:
-        animation->SetDirection(GraphicsLayerAnimation::Direction::Alternate);
-        break;
-      case PlaybackDirection::Reverse:
-        animation->SetDirection(GraphicsLayerAnimation::Direction::Reverse);
-        break;
-      case PlaybackDirection::AlternateReverse:
-        animation->SetDirection(GraphicsLayerAnimation::Direction::AlternateReverse);
-        break;
-    }
-
-    // In the case of CSS Animations, we must set the default timing function for keyframes to match
-    // the current value set for animation-timing-function on the target element which affects only
-    // keyframes and not the animation-wide timing.
-    if (auto *cssAnimation = DynamicDowncast<CSSAnimation>(effectAnimation.get()))
-    {
-      animation->SetDefaultTimingFunctionForKeyframes(
-        cssAnimation->BackingStyleAnimation().GetTimingFunction().Value);
-    }
-
     return animation;
   }
 

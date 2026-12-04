@@ -187,7 +187,7 @@ namespace krys::boo
     }
 
     bool AddAnimation(const web::GraphicsLayerKeyframeValueList &valueList,
-                      const web::GraphicsLayerAnimation *animation, const utf8_string &keyframesName,
+                      const web::GraphicsLayerAnimation &animation, const utf8_string &keyframesName,
                       double timeOffset) noexcept override;
 
     void PauseAnimation(const utf8_string &animationName, double timeOffset) noexcept override;

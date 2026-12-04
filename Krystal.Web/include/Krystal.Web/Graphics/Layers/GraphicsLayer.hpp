@@ -57,7 +57,7 @@ namespace krys
 namespace krys::web
 {
   class GraphicsContext;
-  class GraphicsLayerAnimation;
+  struct GraphicsLayerAnimation;
   class GraphicsLayerContentsDisplayDelegate;
   class GraphicsLayerFactory;
   class GraphicsLayerKeyframeValueList;
@@ -658,7 +658,7 @@ namespace krys::web
     KRYS_NODISCARD static utf8_string AnimationNameForTransition(AnimatedProperty property) noexcept;
 
     // Return true if the animation is handled by the compositing system.
-    virtual bool AddAnimation(const GraphicsLayerKeyframeValueList &, const GraphicsLayerAnimation *,
+    virtual bool AddAnimation(const GraphicsLayerKeyframeValueList &, const GraphicsLayerAnimation &,
                               const utf8_string & /*animationName*/, double /*timeOffset*/) noexcept
     {
       return false;

@@ -161,12 +161,9 @@ namespace krys::boo::tests
     }
 
     /// @brief A long linear animation, so it's still running when the tree is composited.
-    KRYS_NODISCARD Ref<web::GraphicsLayerAnimation> LongAnimation() noexcept
+    KRYS_NODISCARD web::GraphicsLayerAnimation LongAnimation() noexcept
     {
-      auto animation = web::GraphicsLayerAnimation::Create();
-      animation->SetDuration(100.0);
-      animation->SetTimingFunction(TimingFunction {});
-      return animation;
+      return {.IterationDuration = 100};
     }
 
     /// @brief Filter keyframes that hold @p filter throughout.
@@ -397,7 +394,7 @@ namespace krys::boo::tests
         keyframes.Insert({keyTime, web::TransformOperations(web::TransformOperation(
                                      {web::ScaleOperation {1, 1}, web::TransformOperationType::Scale}))});
       }
-      REQUIRE(box->AddAnimation(keyframes, LongAnimation().get(), u8"scale", 0));
+      REQUIRE(box->AddAnimation(keyframes, LongAnimation(), u8"scale", 0));
 
       auto image = fixture.Composite(*root);
       CHECK(PixelAt(image, 50, 50)[3] == 0);
@@ -409,7 +406,7 @@ namespace krys::boo::tests
       REQUIRE(
         box->AddAnimation(HeldFilter(web::AnimatedProperty::Filter,
                                      FilterFunction::ColourFunction(FilterFunction::Kind::Grayscale, 1)),
-                          LongAnimation().get(), u8"grey", 0));
+                          LongAnimation(), u8"grey", 0));
 
       auto pixel = PixelAt(fixture.Composite(*root), 50, 50);
       CHECK(pixel[0] == pixel[1]);
@@ -421,11 +418,11 @@ namespace krys::boo::tests
     {
       auto keyframes = HeldFilter(web::AnimatedProperty::WebkitBackdropFilter,
                                   FilterFunction::ColourFunction(FilterFunction::Kind::Grayscale, 1));
-      CHECK_FALSE(box->AddAnimation(keyframes, LongAnimation().get(), u8"backdrop", 0));
+      CHECK_FALSE(box->AddAnimation(keyframes, LongAnimation(), u8"backdrop", 0));
 
       box->SetBackdropFilters({FilterFunction::ColourFunction(FilterFunction::Kind::Grayscale, 0)});
       box->SetBackdropFiltersRect(RoundedRect(RectF {0, 0, 100, 100}));
-      REQUIRE(box->AddAnimation(keyframes, LongAnimation().get(), u8"backdrop", 0));
+      REQUIRE(box->AddAnimation(keyframes, LongAnimation(), u8"backdrop", 0));
       CHECK(PixelAt(fixture.Composite(*root), 50, 50) == Array<uint8, 4> {239, 71, 111, 255});
     }
   }

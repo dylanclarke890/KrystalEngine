@@ -1,6 +1,5 @@
 ﻿#include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
@@ -317,46 +316,53 @@ namespace krys::web::tests
 
     SECTION("timing")
     {
-      auto animation = GraphicsLayerAnimation::Create();
-      CHECK(animation->IsZeroDuration());
-      animation->SetDuration(2);
-      animation->SetFillMode(GraphicsLayerAnimation::FillMode::Both);
-      animation->SetDirection(GraphicsLayerAnimation::Direction::AlternateReverse);
-      CHECK_FALSE(animation->IsZeroDuration());
-      CHECK(animation->FillsBackwards());
-      CHECK(animation->FillsForwards());
-      CHECK_FALSE(animation->DirectionIsForwards());
-
-      auto copy = GraphicsLayerAnimation::Create(*animation);
-      CHECK(*copy == *animation);
-      copy->SetDelay(1);
-      CHECK_FALSE(*copy == *animation);
-
-      TextStream ts(TextStream::LineMode::SingleLine);
-      ts << *animation;
-      CHECK(
-        ts.Release()
-        == u8" (delay 0.00) (direction alternate-reverse) (duration 2.00) (fill-mode both) (iteration count "
-           u8"1.00) (play-state running) (timing function ease)");
+      GraphicsLayerAnimation animation;
+      CHECK(animation.IsInstant());
+      animation.Delay = 1;
+      CHECK_FALSE(animation.IsInstant());
+      animation = {.IterationDuration = 2, .Fill = FillMode::Backwards};
+      CHECK_FALSE(animation.IsInstant());
+      CHECK_FALSE(animation.FillsForwards());
+      animation.Fill = FillMode::Both;
+      CHECK(animation.FillsForwards());
     }
   }
 
   TEST_CASE("GraphicsLayerTransform: combines position, anchor point and transforms",
             "[Graphics][GraphicsLayer]")
   {
-    GraphicsLayerTransform transform;
-    transform.SetPosition({10, 20});
-    transform.SetSize({100, 50});
+    TestClient client;
+    auto layer = CreateLayer(client);
+    layer->SetPosition({10, 20});
+    layer->SetSize({100, 50});
     TransformationMatrix scale;
     scale.Scale(2);
-    transform.SetLocalTransform(scale);
-    transform.CombineTransforms({});
+    layer->SetTransform(scale);
+    auto transform = GraphicsLayerTransform::For(*layer, {});
 
     // Scaled about the centre (50, 25), then moved to (10, 20).
-    CHECK(transform.Combined().MapPoint(PointF {0, 0}) == PointF {-40, -5});
-    CHECK(transform.Combined().MapPoint(PointF {50, 25}) == PointF {60, 45});
-
+    CHECK(transform.Layer.MapPoint(PointF {0, 0}) == PointF {-40, -5});
+    CHECK(transform.Layer.MapPoint(PointF {50, 25}) == PointF {60, 45});
     // Children are placed in the layer's coordinates, transformed with it.
-    CHECK(transform.CombinedForChildren().MapPoint(PointF {0, 0}) == PointF {-40, -5});
+    CHECK(transform.Children.MapPoint(PointF {0, 0}) == PointF {-40, -5});
+
+    // The children transform applies about the anchor point too, and the bounds origin scrolls the layer.
+    TransformationMatrix half;
+    half.Scale(0.5);
+    layer->SetChildrenTransform(half);
+    layer->SetBoundsOrigin({5, 5});
+    transform = GraphicsLayerTransform::For(*layer, {});
+    CHECK(transform.Layer.MapPoint(PointF {50, 25}) == PointF {55, 40});
+    CHECK(transform.Children.MapPoint(PointF {50, 25}) == PointF {55, 40});
+    CHECK(transform.Children.MapPoint(PointF {0, 0}) == PointF {5, 15});
+
+    // A layer that doesn't preserve 3D flattens its children; one that does keeps their depth.
+    TransformationMatrix tilt;
+    tilt.Rotate3d(0, 1, 0, 45);
+    layer->SetTransform(tilt);
+    layer->SetChildrenTransform({});
+    CHECK(GraphicsLayerTransform::For(*layer, {}).Children.IsAffine());
+    layer->SetPreserves3D(true);
+    CHECK_FALSE(GraphicsLayerTransform::For(*layer, {}).Children.IsAffine());
   }
 }

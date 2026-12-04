@@ -770,18 +770,12 @@ namespace krys::boo
 
   void GraphicsLayerTextureMapper::UpdateVisibleRects(const RectF &rect) noexcept
   {
-    _layerTransform.SetLocalTransform(Transform());
-    _layerTransform.SetAnchorPoint(AnchorPoint());
-    _layerTransform.SetPosition(PointF(Position() - BoundsOrigin()));
-    _layerTransform.SetSize(Size());
-    _layerTransform.SetFlattening(!Preserves3D());
-    _layerTransform.SetChildrenTransform(ChildrenTransform());
-    auto *parent = DynamicDowncast<GraphicsLayerTextureMapper>(Parent());
-    _layerTransform.CombineTransforms(parent ? parent->_layerTransform.CombinedForChildren()
-                                             : TransformationMatrix());
+    const auto *parent = DynamicDowncast<GraphicsLayerTextureMapper>(Parent());
+    _layerTransform = web::GraphicsLayerTransform::For(*this, parent ? parent->_layerTransform.Children
+                                                                     : TransformationMatrix());
 
     // Non-invertible layers are not visible.
-    auto inverse = _layerTransform.Combined().Inverse();
+    auto inverse = _layerTransform.Layer.Inverse();
     if (!inverse)
     {
       _visibleRect = {};
@@ -859,12 +853,12 @@ namespace krys::boo
   }
 
   bool GraphicsLayerTextureMapper::AddAnimation(const web::GraphicsLayerKeyframeValueList &valueList,
-                                                const web::GraphicsLayerAnimation *animation,
+                                                const web::GraphicsLayerAnimation &animation,
                                                 const utf8_string &keyframesName, double timeOffset) noexcept
   {
     krys_debug_assert(!keyframesName.empty());
 
-    if (!animation || animation->IsZeroDuration() || valueList.Size() < 2)
+    if (animation.IsInstant() || valueList.Size() < 2)
     {
       return false;
     }
@@ -905,7 +899,7 @@ namespace krys::boo
 
     const auto currentTime = web::html::EventLoop::Current().Now();
     const auto offset = std::chrono::duration_cast<MonotonicTime::duration>(web::Seconds(timeOffset));
-    _animations.Add(TextureMapperAnimation(keyframesName, valueList, *animation, currentTime - offset, {},
+    _animations.Add(TextureMapperAnimation(keyframesName, valueList, animation, currentTime - offset, {},
                                            TextureMapperAnimation::State::Playing));
     // _animationStartTime is the time of the first real frame of animation, now or delayed by a negative
     // offset.

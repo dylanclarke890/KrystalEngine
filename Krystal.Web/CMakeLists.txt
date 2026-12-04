@@ -1630,7 +1630,6 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Images/SourceImage.cpp
   src/Graphics/Layers/ContentsFormat.cpp
   src/Graphics/Layers/GraphicsLayer.cpp
-  src/Graphics/Layers/GraphicsLayerAnimation.cpp
   src/Graphics/Layers/GraphicsLayerKeyframeValueList.cpp
   src/Graphics/Layers/GraphicsLayerTransform.cpp
   src/Graphics/Paths/Path.cpp

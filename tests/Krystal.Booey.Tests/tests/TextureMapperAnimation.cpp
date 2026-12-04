@@ -14,16 +14,11 @@ namespace krys::boo::tests
     constexpr MonotonicTime::duration Start = std::chrono::duration_cast<MonotonicTime::duration>(10s);
 
     /// @brief A linear one second animation, @p iterations times in @p direction.
-    KRYS_NODISCARD Ref<web::GraphicsLayerAnimation>
-      LinearAnimation(double iterations = 1, web::GraphicsLayerAnimation::Direction direction =
-                                               web::GraphicsLayerAnimation::Direction::Normal) noexcept
+    KRYS_NODISCARD web::GraphicsLayerAnimation
+      LinearAnimation(double iterations = 1,
+                      web::PlaybackDirection direction = web::PlaybackDirection::Normal) noexcept
     {
-      auto animation = web::GraphicsLayerAnimation::Create();
-      animation->SetDuration(1.0);
-      animation->SetIterationCount(iterations);
-      animation->SetDirection(direction);
-      animation->SetTimingFunction(TimingFunction {});
-      return animation;
+      return {.IterationDuration = 1, .Iterations = iterations, .Direction = direction};
     }
 
     /// @brief Opacity from 0 to 1.
@@ -48,7 +43,7 @@ namespace krys::boo::tests
   TEST_CASE("TextureMapperAnimation: samples its keyframes at the layer's times", "[UI][Compositing]")
   {
     TextureMapperAnimations animations;
-    animations.Add(TextureMapperAnimation(u8"fade", Fade(), *LinearAnimation(), Start, {},
+    animations.Add(TextureMapperAnimation(u8"fade", Fade(), LinearAnimation(), Start, {},
                                           TextureMapperAnimation::State::Playing));
     CHECK(OpacityAt(animations, Start) == 0);
     CHECK(OpacityAt(animations, Start + 250ms) == Catch::Approx(0.25));
@@ -102,9 +97,9 @@ namespace krys::boo::tests
   TEST_CASE("TextureMapperAnimation: alternate iterations play backwards", "[UI][Compositing]")
   {
     TextureMapperAnimations animations;
-    animations.Add(TextureMapperAnimation(
-      u8"fade", Fade(), *LinearAnimation(2, web::GraphicsLayerAnimation::Direction::Alternate), Start, {},
-      TextureMapperAnimation::State::Playing));
+    animations.Add(TextureMapperAnimation(u8"fade", Fade(),
+                                          LinearAnimation(2, web::PlaybackDirection::Alternate), Start, {},
+                                          TextureMapperAnimation::State::Playing));
     CHECK(OpacityAt(animations, Start + 250ms) == Catch::Approx(0.25));
     CHECK(OpacityAt(animations, Start + 1'250ms) == Catch::Approx(0.75));
   }
@@ -119,7 +114,7 @@ namespace krys::boo::tests
                            {web::ScaleOperation {3, 3}, web::TransformOperationType::Scale}))});
 
     TextureMapperAnimations animations;
-    animations.Add(TextureMapperAnimation(u8"grow", keyframes, *LinearAnimation(), Start, {},
+    animations.Add(TextureMapperAnimation(u8"grow", keyframes, LinearAnimation(), Start, {},
                                           TextureMapperAnimation::State::Playing));
     TextureMapperAnimation::ApplicationResult result;
     animations.Apply(result, Start + 500ms);

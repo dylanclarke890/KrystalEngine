@@ -4095,37 +4095,37 @@ namespace krys::web
     bool didAnimate = false;
     const auto &name = keyframes.AcceleratedAnimationName();
 
-    if (hasRotate && _graphicsLayer->AddAnimation(rotateVector, &animation, name, timeOffset))
+    if (hasRotate && _graphicsLayer->AddAnimation(rotateVector, animation, name, timeOffset))
     {
       didAnimate = true;
     }
 
-    if (hasScale && _graphicsLayer->AddAnimation(scaleVector, &animation, name, timeOffset))
+    if (hasScale && _graphicsLayer->AddAnimation(scaleVector, animation, name, timeOffset))
     {
       didAnimate = true;
     }
 
-    if (hasTranslate && _graphicsLayer->AddAnimation(translateVector, &animation, name, timeOffset))
+    if (hasTranslate && _graphicsLayer->AddAnimation(translateVector, animation, name, timeOffset))
     {
       didAnimate = true;
     }
 
-    if (hasTransform && _graphicsLayer->AddAnimation(transformVector, &animation, name, timeOffset))
+    if (hasTransform && _graphicsLayer->AddAnimation(transformVector, animation, name, timeOffset))
     {
       didAnimate = true;
     }
 
-    if (hasOpacity && _graphicsLayer->AddAnimation(opacityVector, &animation, name, timeOffset))
+    if (hasOpacity && _graphicsLayer->AddAnimation(opacityVector, animation, name, timeOffset))
     {
       didAnimate = true;
     }
 
-    if (hasFilter && _graphicsLayer->AddAnimation(filterVector, &animation, name, timeOffset))
+    if (hasFilter && _graphicsLayer->AddAnimation(filterVector, animation, name, timeOffset))
     {
       didAnimate = true;
     }
 
-    if (hasBackdropFilter && _graphicsLayer->AddAnimation(backdropFilterVector, &animation, name, timeOffset))
+    if (hasBackdropFilter && _graphicsLayer->AddAnimation(backdropFilterVector, animation, name, timeOffset))
     {
       didAnimate = true;
     }

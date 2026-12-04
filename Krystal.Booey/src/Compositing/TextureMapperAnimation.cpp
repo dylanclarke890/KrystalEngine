@@ -57,17 +57,17 @@ namespace krys::boo
       return functions;
     }
 
-    KRYS_NODISCARD bool ShouldReverseAnimationValue(web::GraphicsLayerAnimation::Direction direction,
+    KRYS_NODISCARD bool ShouldReverseAnimationValue(web::PlaybackDirection direction,
                                                     int32 loopCount) noexcept
     {
-      using Direction = web::GraphicsLayerAnimation::Direction;
+      using Direction = web::PlaybackDirection;
       return (direction == Direction::Alternate && loopCount & 1)
              || (direction == Direction::AlternateReverse && !(loopCount & 1))
              || direction == Direction::Reverse;
     }
 
     KRYS_NODISCARD double NormalizedAnimationValue(double runningTime, double duration,
-                                                   web::GraphicsLayerAnimation::Direction direction,
+                                                   web::PlaybackDirection direction,
                                                    double iterationCount) noexcept
     {
       if (!duration)
@@ -84,11 +84,10 @@ namespace krys::boo
       return ShouldReverseAnimationValue(direction, loopCount) ? 1 - normalized : normalized;
     }
 
-    KRYS_NODISCARD double
-      NormalizedAnimationValueForFillsForwards(double iterationCount,
-                                               web::GraphicsLayerAnimation::Direction direction) noexcept
+    KRYS_NODISCARD double NormalizedAnimationValueForFillsForwards(double iterationCount,
+                                                                   web::PlaybackDirection direction) noexcept
     {
-      using Direction = web::GraphicsLayerAnimation::Direction;
+      using Direction = web::PlaybackDirection;
       if (direction == Direction::Normal)
       {
         return 1;
@@ -159,11 +158,10 @@ namespace krys::boo
                                                  MonotonicTime::duration startTime, web::Seconds pauseTime,
                                                  State state) noexcept
       : _name(name), _keyframes(keyframes),
-        _timingFunction(
-          animation.DefaultTimingFunctionForKeyframes().value_or(animation.GetTimingFunction())),
-        _iterationCount(animation.IterationCount()), _duration(animation.Duration().value_or(0)),
-        _direction(animation.GetDirection()), _fillsForwards(animation.FillsForwards()),
-        _startTime(startTime), _pauseTime(pauseTime), _lastRefreshedTime(startTime), _state(state)
+        _timingFunction(animation.KeyframeEasing.value_or(animation.Easing)),
+        _iterationCount(animation.Iterations), _duration(animation.IterationDuration),
+        _direction(animation.Direction), _fillsForwards(animation.FillsForwards()), _startTime(startTime),
+        _pauseTime(pauseTime), _lastRefreshedTime(startTime), _state(state)
   {
   }
 
@@ -228,8 +226,8 @@ namespace krys::boo
     double normalizedValue =
       NormalizedAnimationValue(totalRunningTime.count(), _duration, _direction, _iterationCount);
 
-    if (_iterationCount != web::GraphicsLayerAnimation::IterationCountInfinite
-        && totalRunningTime.count() >= _duration * _iterationCount)
+    // An infinite animation never gets there.
+    if (totalRunningTime.count() >= _duration * _iterationCount)
     {
       _state = State::Stopped;
       _pauseTime = {};

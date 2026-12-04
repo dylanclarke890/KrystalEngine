@@ -51,7 +51,7 @@ namespace krys::web
   class BlendingKeyframes;
   class ContainerNode;
   class Element;
-  class GraphicsLayerAnimation;
+  struct GraphicsLayerAnimation;
   class RenderBlock;
   class RenderBoxModelObject;
   class RenderLayer;

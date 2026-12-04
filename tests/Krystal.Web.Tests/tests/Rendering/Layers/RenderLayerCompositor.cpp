@@ -91,7 +91,7 @@ namespace krys::web::tests
         return Delegate != nullptr;
       }
 
-      bool AddAnimation(const GraphicsLayerKeyframeValueList &values, const GraphicsLayerAnimation *,
+      bool AddAnimation(const GraphicsLayerKeyframeValueList &values, const GraphicsLayerAnimation &,
                         const utf8_string &name, double) noexcept final
       {
         if (values.Property() != AnimatedProperty::Transform
