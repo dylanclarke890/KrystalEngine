@@ -20,6 +20,7 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include <array>
@@ -48,6 +49,7 @@ namespace krys::web
   };
 
   /// @brief Collects the marker positions of a path, element by element.
+  /// @see https://svgwg.org/svg2-draft/painting.html#RenderingMarkers
   class SVGMarkerData
   {
   private:
@@ -57,8 +59,13 @@ namespace krys::web
     PointF _subpathStart;
     std::array<PointF, 2> _inslopePoints;
     std::array<PointF, 2> _outslopePoints;
+    /// @brief The slope out of the current subpath's start, along its first segment.
+    std::array<PointF, 2> _subpathOutslopePoints;
+    /// @brief The marker at the current subpath's start, which turns if the subpath closes.
+    Maybe<size_t> _subpathStartMarker;
     bool _reverseStart;
     bool _previousWasMoveTo {false};
+    bool _previousWasClose {false};
 
   public:
     SVGMarkerData(List<MarkerPosition> &positions, bool reverseStart) noexcept
@@ -71,51 +78,82 @@ namespace krys::web
       // First update the outslope for the previous element.
       if (segment.Verb != PathVerb::MoveTo)
       {
-        markerData.UpdateOutslope(markerData.FirstPoint(segment));
+        if (segment.Verb == PathVerb::Close && markerData._origin == markerData._subpathStart)
+        {
+          // A zero-length close is passed over: the way on from it is along the subpath's first segment.
+          markerData._outslopePoints = markerData._subpathOutslopePoints;
+        }
+        else
+        {
+          markerData.UpdateOutslope(markerData.FirstPoint(segment));
+        }
+        if (markerData._previousWasMoveTo)
+        {
+          markerData._subpathOutslopePoints = markerData._outslopePoints;
+        }
       }
 
       // Record the marker for the previous element.
       if (markerData._elementIndex > 0)
       {
         SVGMarkerType markerType = markerData._elementIndex == 1 ? StartMarker : MidMarker;
-        SVGMarkerType markerTypeForOrientation;
+        float angle = 0;
         if (markerData._previousWasMoveTo)
         {
-          markerTypeForOrientation = StartMarker;
+          markerData._subpathStartMarker = markerData._positions.size();
+          angle = markerData.CurrentAngle(StartMarker);
+        }
+        else if (markerData._previousWasClose)
+        {
+          angle = markerData.ClosedSubpathAngle();
         }
         else if (segment.Verb == PathVerb::MoveTo)
         {
-          markerTypeForOrientation = EndMarker;
+          angle = markerData.CurrentAngle(EndMarker);
         }
         else
         {
-          markerTypeForOrientation = markerType;
+          angle = markerData.CurrentAngle(markerType);
         }
-        markerData._positions.emplace_back(markerType, markerData._origin,
-                                           markerData.CurrentAngle(markerTypeForOrientation));
+        markerData._positions.emplace_back(markerType, markerData._origin, angle);
       }
 
       // Update our marker data for this element.
       markerData.UpdateMarkerDataForPathSegment(segment);
+      markerData._previousWasClose = segment.Verb == PathVerb::Close && !markerData._previousWasMoveTo;
       markerData._previousWasMoveTo = segment.Verb == PathVerb::MoveTo;
       ++markerData._elementIndex;
     }
 
     void PathIsDone() noexcept
     {
-      _positions.emplace_back(EndMarker, _origin, CurrentAngle(EndMarker));
+      _positions.emplace_back(EndMarker, _origin,
+                              _previousWasClose ? ClosedSubpathAngle() : CurrentAngle(EndMarker));
     }
 
   private:
+    /// @brief A slope's direction, in degrees.
+    KRYS_NODISCARD static double SlopeAngle(const std::array<PointF, 2> &slope) noexcept
+    {
+      PointF delta(slope[1] - slope[0]);
+      return rad2deg(static_cast<double>(delta.SlopeAngleRadians()));
+    }
+
+    /// @brief The direction half way between @p inAngle and @p outAngle.
+    KRYS_NODISCARD static float Bisect(double inAngle, double outAngle) noexcept
+    {
+      // WK193015: Prevent bugs due to angles being non-continuous.
+      if (std::abs(inAngle - outAngle) > 180)
+      {
+        inAngle += 360;
+      }
+      return static_cast<float>((inAngle + outAngle) / 2);
+    }
+
     KRYS_NODISCARD float CurrentAngle(SVGMarkerType type) const noexcept
     {
-      // For details of this calculation, see:
-      // http://www.w3.org/TR/SVG/single-page.html#painting-MarkerElement
-      PointF inSlope(_inslopePoints[1] - _inslopePoints[0]);
-      PointF outSlope(_outslopePoints[1] - _outslopePoints[0]);
-
-      double inAngle = rad2deg(static_cast<double>(inSlope.SlopeAngleRadians()));
-      double outAngle = rad2deg(static_cast<double>(outSlope.SlopeAngleRadians()));
+      double inAngle = SlopeAngle(_inslopePoints);
+      double outAngle = SlopeAngle(_outslopePoints);
 
       switch (type)
       {
@@ -127,23 +165,19 @@ namespace krys::web
           }
           return static_cast<float>(outAngle);
         }
-        case MidMarker:
-        {
-          // WK193015: Prevent bugs due to angles being non-continuous.
-          if (std::abs(inAngle - outAngle) > 180)
-          {
-            inAngle += 360;
-          }
-          return static_cast<float>((inAngle + outAngle) / 2);
-        }
-        case EndMarker:
-        {
-          return static_cast<float>(inAngle);
-        }
+        case MidMarker: return Bisect(inAngle, outAngle);
+        case EndMarker: return static_cast<float>(inAngle);
       }
 
       krys_assert_msg(false, "Not reached");
       return 0;
+    }
+
+    /// @brief The direction at a closed subpath's start and end, where its closing line joins its first
+    /// segment: half way between them, as at any vertex that isn't the end of an open subpath.
+    KRYS_NODISCARD float ClosedSubpathAngle() const noexcept
+    {
+      return Bisect(SlopeAngle(_inslopePoints), SlopeAngle(_subpathOutslopePoints));
     }
 
     void UpdateOutslope(const PointF &point) noexcept
@@ -192,6 +226,7 @@ namespace krys::web
           _subpathStart = SegmentPoint(segment, 0);
           UpdateInslope(_subpathStart);
           _origin = _subpathStart;
+          _subpathStartMarker = null;
           break;
         }
         case PathVerb::LineTo:
@@ -202,9 +237,27 @@ namespace krys::web
         }
         case PathVerb::Close:
         {
-          UpdateInslope(_subpathStart);
+          // A zero-length close is passed over: its direction is the next segment's, the subpath's first.
+          if (_origin == _subpathStart)
+          {
+            _inslopePoints = _subpathOutslopePoints;
+          }
+          else
+          {
+            UpdateInslope(_subpathStart);
+          }
           _origin = _subpathStart;
-          _subpathStart = PointF();
+          // The start, where the closing line joins the first segment, turns half way between them.
+          if (!_previousWasMoveTo && _subpathStartMarker)
+          {
+            auto &marker = _positions[*_subpathStartMarker];
+            marker.Angle = ClosedSubpathAngle();
+            if (marker.Type == StartMarker && _reverseStart)
+            {
+              marker.Angle -= 180;
+            }
+          }
+          _subpathStartMarker = null;
           break;
         }
       }
