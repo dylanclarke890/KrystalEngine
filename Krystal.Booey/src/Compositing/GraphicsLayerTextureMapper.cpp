@@ -405,8 +405,8 @@ namespace krys::boo
       {
         _compositedImage = TextureMapperTiledBackingStore::Create();
       }
+      // The image's tiles hold its own pixels, at whatever scale it's drawn.
       _compositedImage->SetContentsToImage(image);
-      _compositedImage->UpdateContentsScale(PageScaleFactor() * DeviceScaleFactor());
     }
     else
     {

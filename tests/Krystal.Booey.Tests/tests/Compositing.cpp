@@ -1,13 +1,16 @@
 ﻿#include "catch2/catch_test_macros.hpp"
+#include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Booey/Compositing/GraphicsLayerTextureMapper.hpp"
 #include "Krystal.Booey/Compositing/TextureMapper.hpp"
 #include "Krystal.Booey/EngineTexture.hpp"
+#include "Krystal.Core/Types/SharedBuffer.hpp"
 #include "Krystal.Gfx.Tests/Golden.hpp"
 #include "Krystal.Gfx.Tests/TestDevice.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
 #include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Text/FontFaceCache.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
@@ -38,6 +41,12 @@ namespace krys::boo::tests
       /// @brief Fills alternate bands of this height in two colours, for tall layers.
       float StripeHeight {0};
       uint32 PaintCount {0};
+      float DeviceScale {1};
+
+      KRYS_NODISCARD float DeviceScaleFactor() const noexcept override
+      {
+        return DeviceScale;
+      }
 
       void PaintContents(const web::GraphicsLayer &layer, web::GraphicsContext &context, const RectF &clip,
                          EnumSet<web::GraphicsLayerPaintBehavior>) noexcept override
@@ -465,6 +474,35 @@ namespace krys::boo::tests
       CHECK(PixelAt(image, 110, 50) == Array<uint8, 4> {0, 0, 255, 255});
     }
     fixture.Device->Destroy(*texture);
+  }
+
+  TEST_CASE("Compositing: an image fills its layer's contents rect at any device scale",
+            "[UI][GPU][Compositing]")
+  {
+    // An opaque blue PNG, 8 by 8.
+    constexpr uint8 png[] = {137, 80,  78,  71, 13, 10, 26, 10, 0,  0,  0,   13,  73,  72,  68,
+                             82,  0,   0,   0,  8,  0,  0,  0,  8,  8,  6,   0,   0,   0,   196,
+                             15,  190, 139, 0,  0,  0,  17, 73, 68, 65, 84,  120, 156, 99,  96,
+                             96,  248, 255, 31, 63, 30, 17, 10, 0,  67, 87,  127, 129, 155, 91,
+                             117, 59,  0,   0,  0,  0,  73, 69, 78, 68, 174, 66,  96,  130};
+    const auto scale = GENERATE(1.f, 2.f);
+    INFO("device scale " << scale);
+
+    CompositingFixture fixture(100u, 100u);
+    fixture.Client.DeviceScale = scale;
+    auto image = web::BitmapImage::Create();
+    REQUIRE(image->SetData(SharedBuffer::Create(Span<const uint8>(png)), true)
+            == img::EncodedDataStatus::Complete);
+
+    auto root = fixture.CreateLayer(u8"root", {}, {100, 100});
+    root->SetContentsRect({0, 0, 80, 80});
+    root->SetContentsClippingRect(RoundedRect(RectF {0, 0, 80, 80}));
+    root->SetContentsToImage(image.operator->());
+
+    auto composited = fixture.Composite(*root);
+    CHECK(PixelAt(composited, 4, 4) == Array<uint8, 4> {0, 0, 255, 255});
+    CHECK(PixelAt(composited, 76, 76) == Array<uint8, 4> {0, 0, 255, 255});
+    CHECK(PixelAt(composited, 90, 90)[3] == 0);
   }
 
   TEST_CASE("Compositing: a layer tree as text", "[UI][Compositing]")
