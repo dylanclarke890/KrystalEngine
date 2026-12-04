@@ -23,14 +23,14 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Graphics/Fonts/WebFonts/WOFFFileFormat.hpp"
+#include "Krystal.Text/WOFFFileFormat.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
 #include <cstring>
 #include <woff2/decode.h>
 #include <zlib.h>
 
-namespace krys::web
+namespace krys::text
 {
   namespace
   {

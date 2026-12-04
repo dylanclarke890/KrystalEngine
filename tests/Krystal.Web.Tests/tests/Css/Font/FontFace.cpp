@@ -607,9 +607,9 @@ namespace krys::web::css::tests
     SECTION("optical sizing is the font size in pixels")
     {
       REQUIRE(faceOf(u8"a")->Variations().size() == 1);
-      CHECK(faceOf(u8"a")->Variations()[0] == text::FontVariationValue {FontAxisTag('o', 'p', 's', 'z'), 40});
-      CHECK(faceOf(u8"c")->Variations()[0] == text::FontVariationValue {FontAxisTag('o', 'p', 's', 'z'), 20});
-      CHECK(faceOf(u8"d")->Variations()[0] == text::FontVariationValue {FontAxisTag('o', 'p', 's', 'z'), 8});
+      CHECK(faceOf(u8"a")->Variations()[0] == text::FontVariationValue {text::FontTagValue("opsz"), 40});
+      CHECK(faceOf(u8"c")->Variations()[0] == text::FontVariationValue {text::FontTagValue("opsz"), 20});
+      CHECK(faceOf(u8"d")->Variations()[0] == text::FontVariationValue {text::FontTagValue("opsz"), 8});
     }
 
     SECTION("the same values share a face, and the default instance is the font's own")
@@ -624,7 +624,7 @@ namespace krys::web::css::tests
     {
       const auto &axes = faceOf(u8"a")->VariationAxes();
       REQUIRE(axes.size() == 6);
-      CHECK(axes[0].Tag == FontAxisTag('w', 'g', 'h', 't'));
+      CHECK(axes[0].Tag == text::FontTagValue("wght"));
       CHECK(axes[0].Minimum == 100);
       CHECK(axes[0].Default == 400);
       CHECK(axes[0].Maximum == 900);

@@ -2,6 +2,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Text/FontTag.hpp"
 #include "Krystal.Web/Graphics/BundledFonts.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
@@ -30,21 +31,21 @@ namespace krys::web
     {
       FontSelectionValue minimum {axis.Minimum};
       FontSelectionValue maximum {axis.Maximum};
-      if (axis.Tag == FontAxisTag('w', 'g', 'h', 't'))
+      if (axis.Tag == text::FontTagValue("wght"))
       {
         capabilities.Weight = FontSelectionRange {minimum, maximum};
       }
-      else if (axis.Tag == FontAxisTag('w', 'd', 't', 'h'))
+      else if (axis.Tag == text::FontTagValue("wdth"))
       {
         capabilities.Width = FontSelectionRange {minimum, maximum};
       }
-      else if (axis.Tag == FontAxisTag('s', 'l', 'n', 't'))
+      else if (axis.Tag == text::FontTagValue("slnt"))
       {
         // A positive slant axis value leans the other way from a positive oblique angle.
         capabilities.Slope =
           FontSelectionRange {FontSelectionValue {-axis.Maximum}, FontSelectionValue {-axis.Minimum}};
       }
-      else if (axis.Tag == FontAxisTag('i', 't', 'a', 'l'))
+      else if (axis.Tag == text::FontTagValue("ital"))
       {
         capabilities.Slope = FontSelectionRange {NormalItalicValue(), ItalicValue()};
       }
@@ -68,30 +69,30 @@ namespace krys::web
 
     List<text::FontVariationValue> values;
     values.push_back(
-      {FontAxisTag('w', 'g', 'h', 't'),
+      {text::FontTagValue("wght"),
        withinDescriptor(static_cast<float>(description.Selection.Weight), descriptors.Weight)});
-    values.push_back({FontAxisTag('w', 'd', 't', 'h'),
+    values.push_back({text::FontTagValue("wdth"),
                       withinDescriptor(static_cast<float>(description.Selection.Width), descriptors.Width)});
     if (auto slope = description.Selection.Slope)
     {
       if (description.StyleAxis == FontStyleAxis::ital)
       {
-        values.push_back({FontAxisTag('i', 't', 'a', 'l'), 1});
+        values.push_back({text::FontTagValue("ital"), 1});
       }
       else
       {
-        values.push_back({FontAxisTag('s', 'l', 'n', 't'),
-                          -withinDescriptor(static_cast<float>(*slope), descriptors.Slope)});
+        values.push_back(
+          {text::FontTagValue("slnt"), -withinDescriptor(static_cast<float>(*slope), descriptors.Slope)});
       }
     }
     if (description.OpticalSizing == FontOpticalSizing::Auto)
     {
-      values.push_back({FontAxisTag('o', 'p', 's', 'z'), description.ComputedSize});
+      values.push_back({text::FontTagValue("opsz"), description.ComputedSize});
     }
     for (const auto &setting : description.VariationSettings)
     {
       auto tag = setting.Tag();
-      values.push_back({FontAxisTag(tag[0], tag[1], tag[2], tag[3]), setting.Value()});
+      values.push_back({text::FontTagValue(tag), setting.Value()});
     }
     return face.WithVariations(values);
   }

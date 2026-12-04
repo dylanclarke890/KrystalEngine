@@ -36,18 +36,18 @@ namespace krys::web::css
   class FontFeatureValue final : public Value
   {
   private:
-    FontTag _tag;
+    text::FontTag _tag;
     const Ref<Value> _value;
 
-    FontFeatureValue(FontTag tag, Ref<Value> value) noexcept;
+    FontFeatureValue(text::FontTag tag, Ref<Value> value) noexcept;
 
   public:
-    KRYS_NODISCARD static Ref<FontFeatureValue> Create(FontTag tag, Ref<Value> value) noexcept
+    KRYS_NODISCARD static Ref<FontFeatureValue> Create(text::FontTag tag, Ref<Value> value) noexcept
     {
       return AdoptRef(*new FontFeatureValue(tag, krys::move(value)));
     }
 
-    KRYS_NODISCARD const FontTag &Tag() const noexcept
+    KRYS_NODISCARD const text::FontTag &Tag() const noexcept
     {
       return _tag;
     }

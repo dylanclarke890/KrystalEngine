@@ -145,7 +145,7 @@ namespace krys::web
       FeaturesMap featuresToBeApplied;
       auto set = [&](const char (&tag)[5], int value)
       {
-        featuresToBeApplied[FontFeatureTag(tag)] = value;
+        featuresToBeApplied[text::ToFontTag(tag)] = value;
       };
 
       // 7.2. Feature precedence

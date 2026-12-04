@@ -1,22 +1,20 @@
-﻿#include "Krystal.Web/Graphics/Fonts/WebFonts/WOFFFileFormat.hpp"
+﻿#include "Krystal.Text/WOFFFileFormat.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
-#include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
+#include "Krystal.Text/FreeTypeFace.hpp"
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 
-namespace krys::web::tests
+namespace krys::text::tests
 {
   namespace
   {
     KRYS_NODISCARD Ref<SharedBuffer> ReadFont(const char *name) noexcept
     {
-      // Ahem.ttf is with the fonts tests register; the files made from it are kept apart.
-      auto directory = std::string_view(name).ends_with(".ttf") ? "fonts" : "webfonts";
-      std::ifstream stream(std::filesystem::path {KRYS_WEB_TESTS_DATA_DIR} / directory / name,
+      std::ifstream stream(std::filesystem::path {KRYS_TEXT_TESTS_DATA_DIR} / "fonts" / name,
                            std::ios::binary);
       REQUIRE(stream);
       List<uint8> bytes {std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
@@ -36,9 +34,14 @@ namespace krys::web::tests
     CHECK(buffer.get() != original);
 
     // The converted font is Ahem's TrueType font, with its tables.
-    auto data = WebFontData::Create(*buffer, {});
-    REQUIRE(data);
-    CHECK(data->Face->FamilyName() == u8"Ahem");
+    List<byte> bytes;
+    for (const auto value : buffer->GetSpan())
+    {
+      bytes.push_back(static_cast<byte>(value));
+    }
+    auto face = FreeTypeFace::Create(FontFileData::Create(krys::move(bytes)), 0);
+    REQUIRE(face);
+    CHECK(face->FamilyName() == u8"Ahem");
     CHECK(buffer->Size() > ReadFont("Ahem.ttf")->Size() / 2);
   }
 

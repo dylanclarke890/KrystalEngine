@@ -9,7 +9,7 @@ namespace krys::web::tests
   {
     KRYS_NODISCARD Maybe<int> FeatureValue(const FeaturesMap &features, const char (&tag)[5])
     {
-      auto found = features.find(FontFeatureTag(tag));
+      auto found = features.find(text::ToFontTag(tag));
       if (found == features.end())
       {
         return null;

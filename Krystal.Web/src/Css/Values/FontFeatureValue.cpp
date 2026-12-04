@@ -29,7 +29,7 @@
 
 namespace krys::web::css
 {
-  FontFeatureValue::FontFeatureValue(FontTag tag, Ref<Value> value) noexcept
+  FontFeatureValue::FontFeatureValue(text::FontTag tag, Ref<Value> value) noexcept
       : Value(ValueType::FontFeature), _tag(tag), _value(krys::move(value))
   {
   }

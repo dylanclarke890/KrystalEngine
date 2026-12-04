@@ -73,7 +73,7 @@ namespace krys::web::style::tests
     auto settings = Convert<FontFeatureSettings>(PropertyId::FontFeatureSettings, u8"\"liga\" 0, \"kern\"");
     REQUIRE(settings.Platform().size() == 2);
     // Settings are kept sorted by tag.
-    CHECK(settings.Platform()[0].Tag() == FontFeatureTag("kern"));
+    CHECK(settings.Platform()[0].Tag() == text::ToFontTag("kern"));
     CHECK(settings.Platform()[0].Value() == 1);
     CHECK(settings.Platform()[1].Value() == 0);
     CHECK(Serialised(settings) == "\"kern\", \"liga\" 0");

@@ -440,7 +440,7 @@ namespace krys::web
     Yes,
   };
 
-  using FeaturesMap = HashMap<FontTag, int, FourCharacterTagHash>;
+  using FeaturesMap = HashMap<text::FontTag, int, text::FontTagHash>;
 
   KRYS_NODISCARD FeaturesMap ComputeFeatureSettingsFromVariants(const FontVariantSettings &,
                                                                 const RefPtr<FontFeatureValues> &) noexcept;

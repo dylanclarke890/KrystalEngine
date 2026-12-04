@@ -37,6 +37,21 @@ target_link_libraries(Krystal.Text PRIVATE Freetype::Freetype)
 find_package(harfbuzz CONFIG REQUIRED)
 target_link_libraries(Krystal.Text PRIVATE harfbuzz::harfbuzz)
 
+# Third-party - WOFF fonts: WOFF 2 with google/woff2 (static libraries without a CMake package) over Brotli, WOFF 1 with zlib.
+find_package(ZLIB REQUIRED)
+find_package(unofficial-brotli CONFIG REQUIRED)
+find_path(WOFF2_INCLUDE_DIR woff2/decode.h REQUIRED)
+find_library(WOFF2_DEC_LIBRARY_RELEASE woff2dec PATHS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH REQUIRED)
+find_library(WOFF2_DEC_LIBRARY_DEBUG woff2dec PATHS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib" NO_DEFAULT_PATH REQUIRED)
+find_library(WOFF2_COMMON_LIBRARY_RELEASE woff2common PATHS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH REQUIRED)
+find_library(WOFF2_COMMON_LIBRARY_DEBUG woff2common PATHS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib" NO_DEFAULT_PATH REQUIRED)
+target_include_directories(Krystal.Text PRIVATE "${WOFF2_INCLUDE_DIR}")
+target_link_libraries(Krystal.Text PRIVATE
+  ZLIB::ZLIB
+  optimized "${WOFF2_DEC_LIBRARY_RELEASE}" debug "${WOFF2_DEC_LIBRARY_DEBUG}"
+  optimized "${WOFF2_COMMON_LIBRARY_RELEASE}" debug "${WOFF2_COMMON_LIBRARY_DEBUG}"
+  unofficial::brotli::brotlidec)
+
 target_sources(Krystal.Text
   PUBLIC
     FILE_SET HEADERS
@@ -50,6 +65,7 @@ target_sources(Krystal.Text
       include/Krystal.Text/EncodingRegistry.hpp
       include/Krystal.Text/FontFace.hpp
       include/Krystal.Text/FontFaceCache.hpp
+      include/Krystal.Text/FontTag.hpp
       include/Krystal.Text/Encodings/All.hpp
       include/Krystal.Text/Encodings/ASCII.hpp
       include/Krystal.Text/Encodings/Atari.hpp
@@ -83,6 +99,7 @@ target_sources(Krystal.Text
       include/Krystal.Text/TextBreakIterator.hpp
       include/Krystal.Text/TextDirection.hpp
       include/Krystal.Text/UnicodeHelpers.hpp
+      include/Krystal.Text/WOFFFileFormat.hpp
 
   PRIVATE
     src/Base64.cpp
@@ -100,4 +117,5 @@ target_sources(Krystal.Text
     src/TextBoundaries.cpp
     src/TextBreakIterator.cpp
     src/UnicodeHelpers.cpp
+    src/WOFFFileFormat.cpp
 )

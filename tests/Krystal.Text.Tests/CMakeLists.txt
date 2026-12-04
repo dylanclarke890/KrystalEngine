@@ -24,10 +24,11 @@ target_compile_options(Krystal.Text.Tests
     $<$<CXX_COMPILER_ID:MSVC>:/W4 /MP /utf-8>
 )
 
-# The tests read Liberation Sans, as bundled with Krystal.Web.
+# The tests read Liberation Sans, as bundled with Krystal.Web, and their own fonts in data/.
 target_compile_definitions(Krystal.Text.Tests
   PRIVATE
     KRYS_TEXT_TESTS_FONTS_DIR="${CMAKE_SOURCE_DIR}/third-party/liberation-fonts"
+    KRYS_TEXT_TESTS_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data"
 )
 
 # FreeType and HarfBuzz are read directly to check the faces made from them.
@@ -49,7 +50,9 @@ target_sources(Krystal.Text.Tests
     tests/Encodings/ISO-8859.cpp
     tests/Encodings/Windows.cpp
     tests/FontFace.cpp
+    tests/FontTag.cpp
     tests/FreeTypeFace.cpp
     tests/Regex.cpp
     tests/TextBreakIterator.cpp
+    tests/WOFFFileFormat.cpp
 )

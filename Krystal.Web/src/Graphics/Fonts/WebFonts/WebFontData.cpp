@@ -51,6 +51,7 @@
 #include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
+#include "Krystal.Text/FontTag.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCreationContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
@@ -84,13 +85,13 @@ namespace krys::web
     // A face that says nothing of a style it has an axis for reaches it, without synthesis (as Chrome).
     // Selection took it to be normal; an `ital` axis is always used, as its value isn't a range a descriptor
     // can limit.
-    if (bold && !descriptors.Weight && Face->HasVariationAxis(FontAxisTag('w', 'g', 'h', 't')))
+    if (bold && !descriptors.Weight && Face->HasVariationAxis(text::FontTagValue("wght")))
     {
       bold = false;
     }
     if (italic
-        && (Face->HasVariationAxis(FontAxisTag('i', 't', 'a', 'l'))
-            || (!descriptors.Slope && Face->HasVariationAxis(FontAxisTag('s', 'l', 'n', 't')))))
+        && (Face->HasVariationAxis(text::FontTagValue("ital"))
+            || (!descriptors.Slope && Face->HasVariationAxis(text::FontTagValue("slnt")))))
     {
       italic = false;
     }

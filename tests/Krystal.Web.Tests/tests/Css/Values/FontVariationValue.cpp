@@ -9,22 +9,22 @@ namespace krys::web::css::tests
   TEST_CASE_METHOD(ValueFixture, "FontVariationValue::Create", "[CSS][Values][FontVariationValue]")
   {
     auto value =
-      FontVariationValue::Create(FontFeatureTag("wght"), PrimitiveValue::Create(700.0, UnitType::Number));
+      FontVariationValue::Create(text::ToFontTag("wght"), PrimitiveValue::Create(700.0, UnitType::Number));
     CHECK(Is<FontVariationValue>(*value));
-    CHECK(value->Tag() == FontTag {'w', 'g', 'h', 't'});
+    CHECK(value->Tag() == text::FontTag {'w', 'g', 'h', 't'});
     CHECK(CssText(value->GetValue()) == "700");
   }
 
   TEST_CASE_METHOD(ValueFixture, "FontVariationValue serialisation", "[CSS][Values][FontVariationValue]")
   {
-    CHECK(CssText(*FontVariationValue::Create(FontFeatureTag("wght"),
+    CHECK(CssText(*FontVariationValue::Create(text::ToFontTag("wght"),
                                               PrimitiveValue::Create(700.0, UnitType::Number)))
           == "\"wght\" 700");
 
     // Unlike `font-feature-settings`, a value of 1 is always written.
-    CHECK(CssText(*FontVariationValue::Create(FontFeatureTag("slnt"), PrimitiveValue::CreateInteger(1.0)))
+    CHECK(CssText(*FontVariationValue::Create(text::ToFontTag("slnt"), PrimitiveValue::CreateInteger(1.0)))
           == "\"slnt\" 1");
-    CHECK(CssText(*FontVariationValue::Create(FontFeatureTag("opsz"),
+    CHECK(CssText(*FontVariationValue::Create(text::ToFontTag("opsz"),
                                               PrimitiveValue::Create(1.5, UnitType::Number)))
           == "\"opsz\" 1.5");
   }
@@ -32,15 +32,15 @@ namespace krys::web::css::tests
   TEST_CASE_METHOD(ValueFixture, "FontVariationValue equality", "[CSS][Values][FontVariationValue]")
   {
     auto a =
-      FontVariationValue::Create(FontFeatureTag("wght"), PrimitiveValue::Create(700.0, UnitType::Number));
+      FontVariationValue::Create(text::ToFontTag("wght"), PrimitiveValue::Create(700.0, UnitType::Number));
     auto b =
-      FontVariationValue::Create(FontFeatureTag("wght"), PrimitiveValue::Create(700.0, UnitType::Number));
+      FontVariationValue::Create(text::ToFontTag("wght"), PrimitiveValue::Create(700.0, UnitType::Number));
     auto otherTag =
-      FontVariationValue::Create(FontFeatureTag("wdth"), PrimitiveValue::Create(700.0, UnitType::Number));
+      FontVariationValue::Create(text::ToFontTag("wdth"), PrimitiveValue::Create(700.0, UnitType::Number));
     auto otherValue =
-      FontVariationValue::Create(FontFeatureTag("wght"), PrimitiveValue::Create(400.0, UnitType::Number));
+      FontVariationValue::Create(text::ToFontTag("wght"), PrimitiveValue::Create(400.0, UnitType::Number));
     auto feature =
-      FontFeatureValue::Create(FontFeatureTag("wght"), PrimitiveValue::Create(700.0, UnitType::Number));
+      FontFeatureValue::Create(text::ToFontTag("wght"), PrimitiveValue::Create(700.0, UnitType::Number));
 
     CHECK(*a == *b);
     CHECK_FALSE(*a == *otherTag);
@@ -51,7 +51,7 @@ namespace krys::web::css::tests
   TEST_CASE_METHOD(ValueFixture, "FontVariationValue visits its value", "[CSS][Values][FontVariationValue]")
   {
     auto value =
-      FontVariationValue::Create(FontFeatureTag("wght"), PrimitiveValue::Create(700.0, UnitType::Number));
+      FontVariationValue::Create(text::ToFontTag("wght"), PrimitiveValue::Create(700.0, UnitType::Number));
     auto children = Children(*value);
     REQUIRE(children.size() == 1uz);
     CHECK(children[0uz] == &value->GetValue());

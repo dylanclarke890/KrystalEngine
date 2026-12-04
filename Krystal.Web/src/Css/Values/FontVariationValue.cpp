@@ -28,7 +28,7 @@
 
 namespace krys::web::css
 {
-  FontVariationValue::FontVariationValue(FontTag tag, Ref<Value> value) noexcept
+  FontVariationValue::FontVariationValue(text::FontTag tag, Ref<Value> value) noexcept
       : Value(ValueType::FontVariation), _tag(tag), _value(krys::move(value))
   {
   }

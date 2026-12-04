@@ -2,11 +2,11 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
+#include "Krystal.Text/WOFFFileFormat.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 #include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
-#include "Krystal.Web/Graphics/Fonts/WebFonts/WOFFFileFormat.hpp"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
@@ -28,7 +28,7 @@ namespace krys::web::tests
       REQUIRE(stream);
       List<uint8> bytes {std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
       RefPtr<SharedBuffer> buffer = SharedBuffer::Create(krys::move(bytes));
-      (void)ConvertWOFFToSfntIfNecessary(buffer);
+      (void)text::ConvertWOFFToSfntIfNecessary(buffer);
       REQUIRE(buffer);
       auto data = WebFontData::Create(*buffer, {});
       REQUIRE(data);

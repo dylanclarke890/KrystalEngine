@@ -26,11 +26,11 @@
 
 #include "Krystal.Web/Loader/Cache/CachedFont.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
+#include "Krystal.Text/WOFFFileFormat.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCreationContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontInstance.hpp"
 #include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
-#include "Krystal.Web/Graphics/Fonts/WebFonts/WOFFFileFormat.hpp"
 #include "Krystal.Web/Loader/Cache/CachedFontClient.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceClientWalker.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceRequest.hpp"
@@ -117,7 +117,7 @@ namespace krys::web
                                                        bool &wrapping) noexcept
   {
     RefPtr<SharedBuffer> buffer = ShareRefPtr(&bytes);
-    wrapping = !ConvertWOFFToSfntIfNecessary(buffer);
+    wrapping = !text::ConvertWOFFToSfntIfNecessary(buffer);
     return buffer ? WebFontData::Create(*buffer, itemInCollection) : nullptr;
   }
 
