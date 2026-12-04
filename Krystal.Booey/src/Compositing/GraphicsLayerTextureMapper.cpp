@@ -899,8 +899,8 @@ namespace krys::boo
 
     const auto currentTime = web::html::EventLoop::Current().Now();
     const auto offset = std::chrono::duration_cast<MonotonicTime::duration>(web::Seconds(timeOffset));
-    _animations.Add(TextureMapperAnimation(keyframesName, valueList, animation, currentTime - offset, {},
-                                           TextureMapperAnimation::State::Playing));
+    _animations.Add(
+      TextureMapperAnimation(keyframesName, valueList, animation, currentTime, web::Seconds(timeOffset)));
     // _animationStartTime is the time of the first real frame of animation, now or delayed by a negative
     // offset.
     if (timeOffset > 0)

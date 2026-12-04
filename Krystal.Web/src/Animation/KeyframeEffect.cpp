@@ -2950,6 +2950,7 @@ namespace krys::web
                                       .IterationDuration = IterationDuration().Time()->count(),
                                       .Iterations = Iterations(),
                                       .Direction = Direction(),
+                                      .PlaybackRate = Animation()->PlaybackRate(),
                                       .Fill = Fill() == FillMode::Auto ? FillMode::None : Fill(),
                                       .Easing = TimingFunction()};
     // A CSS animation's `animation-timing-function` applies between keyframes, not to the iterations.

@@ -19,6 +19,8 @@ namespace krys::web
     /// @brief How many iterations play, which can be fractional, or infinity.
     double Iterations {1};
     PlaybackDirection Direction {PlaybackDirection::Normal};
+    /// @brief How fast its time passes, negative when it plays backwards.
+    double PlaybackRate {1};
     /// @brief Whether it applies before and after its iterations (not `Auto`, which is resolved).
     FillMode Fill {FillMode::None};
     /// @brief The timing function for each iteration's progress.

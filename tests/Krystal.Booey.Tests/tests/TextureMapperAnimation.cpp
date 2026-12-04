@@ -43,8 +43,7 @@ namespace krys::boo::tests
   TEST_CASE("TextureMapperAnimation: samples its keyframes at the layer's times", "[UI][Compositing]")
   {
     TextureMapperAnimations animations;
-    animations.Add(TextureMapperAnimation(u8"fade", Fade(), LinearAnimation(), Start, {},
-                                          TextureMapperAnimation::State::Playing));
+    animations.Add(TextureMapperAnimation(u8"fade", Fade(), LinearAnimation(), Start, {}));
     CHECK(OpacityAt(animations, Start) == 0);
     CHECK(OpacityAt(animations, Start + 250ms) == Catch::Approx(0.25));
     CHECK(OpacityAt(animations, Start + 500ms) == Catch::Approx(0.5));
@@ -98,10 +97,76 @@ namespace krys::boo::tests
   {
     TextureMapperAnimations animations;
     animations.Add(TextureMapperAnimation(u8"fade", Fade(),
-                                          LinearAnimation(2, web::PlaybackDirection::Alternate), Start, {},
-                                          TextureMapperAnimation::State::Playing));
+                                          LinearAnimation(2, web::PlaybackDirection::Alternate), Start, {}));
     CHECK(OpacityAt(animations, Start + 250ms) == Catch::Approx(0.25));
     CHECK(OpacityAt(animations, Start + 1'250ms) == Catch::Approx(0.75));
+  }
+
+  TEST_CASE("TextureMapperAnimation: its time passes at the playback rate", "[UI][Compositing]")
+  {
+    TextureMapperAnimations animations;
+    auto fast = LinearAnimation();
+    fast.PlaybackRate = 2;
+    animations.Add(TextureMapperAnimation(u8"fast", Fade(), fast, Start, web::Seconds {0.2}));
+    CHECK(OpacityAt(animations, Start + 100ms) == Catch::Approx(0.4));
+
+    // Backwards, it holds its start once it gets there (until the main thread stops it).
+    TextureMapperAnimations backwards;
+    auto reverse = LinearAnimation();
+    reverse.PlaybackRate = -1;
+    backwards.Add(TextureMapperAnimation(u8"back", Fade(), reverse, Start, web::Seconds {0.8}));
+    CHECK(OpacityAt(backwards, Start + 300ms) == Catch::Approx(0.5));
+    CHECK(OpacityAt(backwards, Start + 1s) == 0);
+  }
+
+  TEST_CASE("TextureMapperAnimation: a fractional iteration count ends partway through an iteration",
+            "[UI][Compositing]")
+  {
+    TextureMapperAnimations animations;
+    animations.Add(TextureMapperAnimation(u8"fade", Fade(), LinearAnimation(1.5), Start, {}));
+    CHECK(OpacityAt(animations, Start + 2s) == Catch::Approx(0.5));
+
+    TextureMapperAnimations alternate;
+    alternate.Add(TextureMapperAnimation(
+      u8"fade", Fade(), LinearAnimation(1.25, web::PlaybackDirection::Alternate), Start, {}));
+    CHECK(OpacityAt(alternate, Start + 2s) == Catch::Approx(0.75));
+  }
+
+  TEST_CASE("TextureMapperAnimation: the effect's easing applies across the keyframes", "[UI][Compositing]")
+  {
+    // Opacity 0, 1 halfway, then 0. With ease-in on the effect, 300ms in is ease-in(0.3) through the
+    // keyframes, in the first interval; easing each interval instead would give ease-in(0.6) of it.
+    web::GraphicsLayerKeyframeValueList keyframes(web::AnimatedProperty::Opacity);
+    keyframes.Insert({0, 0.f});
+    keyframes.Insert({0.5, 1.f});
+    keyframes.Insert({1, 0.f});
+    auto animation = LinearAnimation();
+    animation.Easing = CubicBezierTimingFunction::EaseIn();
+    const double eased = animation.Easing.TransformProgress(0.3, 1);
+
+    TextureMapperAnimations animations;
+    animations.Add(TextureMapperAnimation(u8"pulse", keyframes, animation, Start, {}));
+    CHECK(OpacityAt(animations, Start + 300ms) == Catch::Approx(eased * 2));
+
+    SECTION("an overshooting easing extrapolates the first interval")
+    {
+      animation.Easing = CubicBezierTimingFunction {0.5, -1, 0.5, 1};
+      const double overshoot = animation.Easing.TransformProgress(0.1, 1);
+      REQUIRE(overshoot < 0);
+      TextureMapperAnimations overshooting;
+      overshooting.Add(TextureMapperAnimation(u8"pulse", keyframes, animation, Start, {}));
+      CHECK(OpacityAt(overshooting, Start + 100ms) == Catch::Approx(overshoot * 2));
+    }
+
+    SECTION("keyframes without their own easing take a CSS animation's keyframe easing")
+    {
+      animation.Easing = {};
+      animation.KeyframeEasing = CubicBezierTimingFunction::EaseIn();
+      TextureMapperAnimations css;
+      css.Add(TextureMapperAnimation(u8"pulse", keyframes, animation, Start, {}));
+      CHECK(OpacityAt(css, Start + 150ms)
+            == Catch::Approx(animation.KeyframeEasing->TransformProgress(0.3, 1)));
+    }
   }
 
   TEST_CASE("TextureMapperAnimation: transform animations combine into the layer's transform",
@@ -114,8 +179,7 @@ namespace krys::boo::tests
                            {web::ScaleOperation {3, 3}, web::TransformOperationType::Scale}))});
 
     TextureMapperAnimations animations;
-    animations.Add(TextureMapperAnimation(u8"grow", keyframes, LinearAnimation(), Start, {},
-                                          TextureMapperAnimation::State::Playing));
+    animations.Add(TextureMapperAnimation(u8"grow", keyframes, LinearAnimation(), Start, {}));
     TextureMapperAnimation::ApplicationResult result;
     animations.Apply(result, Start + 500ms);
     REQUIRE(result.Transform);
