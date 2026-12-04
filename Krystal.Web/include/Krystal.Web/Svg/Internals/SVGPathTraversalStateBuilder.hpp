@@ -35,24 +35,13 @@ namespace krys::web
   {
   private:
     PathTraversalState &_traversalState;
-    uint32 _segmentIndex {0};
 
   public:
-    explicit SVGPathTraversalStateBuilder(PathTraversalState &, float desiredLength = 0) noexcept;
-
-    KRYS_NODISCARD uint32 PathSegmentIndex() const noexcept
-    {
-      return _segmentIndex;
-    }
+    explicit SVGPathTraversalStateBuilder(PathTraversalState &) noexcept;
 
     KRYS_NODISCARD float TotalLength() const noexcept;
 
     KRYS_NODISCARD PointF CurrentPoint() const noexcept;
-
-    void IncrementPathSegmentCount() noexcept final
-    {
-      ++_segmentIndex;
-    }
 
     KRYS_NODISCARD bool ContinueConsuming() noexcept final;
 

@@ -42,10 +42,6 @@ namespace krys::web
     explicit SVGPathBuilder(Path &) noexcept;
 
   private:
-    void IncrementPathSegmentCount() noexcept final
-    {
-    }
-
     KRYS_NODISCARD bool ContinueConsuming() noexcept final
     {
       return true;

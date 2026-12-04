@@ -25,17 +25,25 @@
 
 #pragma once
 
-#include "Krystal.Core/Memory/DataRef.hpp"
-#include "Krystal.Web/Graphics/Paths/PathImpl.hpp"
-#include "Krystal.Web/Graphics/Paths/PathSegment.hpp"
-
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Graphics/Paths/PathElement.hpp"
+#include "Krystal.Web/Graphics/Paths/PathSegment.hpp"
+
+namespace krys
+{
+  class AffineTransform;
+}
 
 namespace krys::web
 {
-  class PathStream final : public PathImpl
+  /// @brief A path's segments, shared between copies of the path until one changes them.
+  class PathStream final : public ThreadSafeRefCounted<PathStream>
   {
+  private:
+    List<PathSegment> _segments;
+
   public:
     KRYS_NODISCARD static Ref<PathStream> Create() noexcept;
 
@@ -45,95 +53,72 @@ namespace krys::web
 
     KRYS_NODISCARD static Ref<PathStream> Create(List<PathSegment> &&) noexcept;
 
-    KRYS_NODISCARD bool DefinitelyEqual(const PathImpl &) const noexcept final;
+    /// @brief A copy, for a path about to change segments it shares.
+    KRYS_NODISCARD Ref<PathStream> Copy() const noexcept;
 
-    KRYS_NODISCARD Ref<PathImpl> Copy() const noexcept final;
+    KRYS_NODISCARD bool DefinitelyEqual(const PathStream &) const noexcept;
 
-    void Add(PathMoveTo) noexcept final;
+    /// @brief Adds @p segment, split into a move and the rest if it includes its starting point.
+    void AddSegment(PathSegment segment) noexcept;
 
-    void Add(PathLineTo) noexcept final;
+    void Add(PathMoveTo) noexcept;
 
-    void Add(PathQuadCurveTo) noexcept final;
+    void Add(PathLineTo) noexcept;
 
-    void Add(PathBezierCurveTo) noexcept final;
+    void Add(PathQuadCurveTo) noexcept;
 
-    void Add(PathArcTo) noexcept final;
+    void Add(PathBezierCurveTo) noexcept;
 
-    void Add(PathArc) noexcept final;
+    void Add(PathArcTo) noexcept;
 
-    void Add(PathClosedArc) noexcept final;
+    void Add(PathArc) noexcept;
 
-    void Add(PathEllipse) noexcept final;
+    void Add(PathClosedArc) noexcept;
 
-    void Add(PathEllipseInRect) noexcept final;
+    void Add(PathEllipse) noexcept;
 
-    void Add(PathRect) noexcept final;
+    void Add(PathEllipseInRect) noexcept;
 
-    void Add(PathRoundedRect) noexcept final;
+    void Add(PathRect) noexcept;
 
-    void Add(PathContinuousRoundedRect) noexcept final;
+    void Add(PathRoundedRect) noexcept;
 
-    void Add(PathCloseSubpath) noexcept final;
+    void Add(PathCloseSubpath) noexcept;
 
     KRYS_NODISCARD const List<PathSegment> &Segments() const noexcept
     {
       return _segments;
     }
 
-    void ApplySegments(const PathSegmentApplier &) const noexcept final;
+    void ApplySegments(const PathSegmentApplier &) const noexcept;
 
-    KRYS_NODISCARD bool ApplyElements(const PathElementApplier &) const noexcept final;
+    /// @return Whether every segment could be applied as elements (if not, none were).
+    KRYS_NODISCARD bool ApplyElements(const PathElementApplier &) const noexcept;
 
-    KRYS_NODISCARD bool Transform(const AffineTransform &) noexcept final;
+    /// @return Whether every segment could be transformed (if not, none were).
+    KRYS_NODISCARD bool Transform(const AffineTransform &) noexcept;
 
-    KRYS_NODISCARD RectF FastBoundingRect() const noexcept final;
+    KRYS_NODISCARD Maybe<PathSegment> SingleSegment() const noexcept;
 
-    KRYS_NODISCARD RectF BoundingRect() const noexcept final;
+    KRYS_NODISCARD bool IsClosed() const noexcept;
 
-    KRYS_NODISCARD bool HasSubpaths() const noexcept final;
+    KRYS_NODISCARD PointF CurrentPoint() const noexcept;
+
+    KRYS_NODISCARD RectF FastBoundingRect() const noexcept;
+
+    KRYS_NODISCARD RectF BoundingRect() const noexcept;
 
     KRYS_NODISCARD static RectF ComputeFastBoundingRect(std::span<const PathSegment>) noexcept;
 
     KRYS_NODISCARD static RectF ComputeBoundingRect(std::span<const PathSegment>) noexcept;
 
-    KRYS_NODISCARD static bool ComputeHasSubpaths(std::span<const PathSegment>) noexcept;
-
   private:
     PathStream() noexcept = default;
 
-    PathStream(PathSegment &&) noexcept;
+    explicit PathStream(PathSegment &&) noexcept;
 
-    PathStream(List<PathSegment> &&) noexcept;
-
-    PathStream(const List<PathSegment> &) noexcept;
-
-    KRYS_NODISCARD static Ref<PathStream> Create(const List<PathSegment> &) noexcept;
+    explicit PathStream(List<PathSegment> &&) noexcept;
 
     KRYS_NODISCARD const PathMoveTo *LastIfMoveTo() const noexcept;
-
-    KRYS_NODISCARD bool IsPathStream() const noexcept final
-    {
-      return true;
-    }
-
-    KRYS_NODISCARD Maybe<PathSegment> SingleSegment() const noexcept final;
-
-    KRYS_NODISCARD bool IsClosed() const noexcept final;
-
-    KRYS_NODISCARD PointF CurrentPoint() const noexcept final;
-
-    KRYS_NODISCARD List<PathSegment> &Segments() noexcept
-    {
-      return _segments;
-    }
-
-    List<PathSegment> _segments;
   };
 }
-
-KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::PathStream)
-  KRYS_NODISCARD static bool IsType(const krys::web::PathImpl &pathImpl) noexcept
-  {
-    return pathImpl.IsPathStream();
-  }
-KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END()

@@ -727,35 +727,10 @@ namespace krys::web
     boundingRect.UniteEvenIfEmpty(RoundedRect.Rect());
   }
 
-  PointF PathContinuousRoundedRect::CalculateEndPoint(const PointF &, PointF &lastMoveToPoint) const noexcept
-  {
-    lastMoveToPoint = Rect.Location();
-    return lastMoveToPoint;
-  }
-
-  Maybe<PointF> PathContinuousRoundedRect::TryGetEndPointWithoutContext() const noexcept
-  {
-    PointF lastMoveToPoint;
-    return CalculateEndPoint({}, lastMoveToPoint);
-  }
-
-  void PathContinuousRoundedRect::ExtendFastBoundingRect(const PointF &currentPoint,
-                                                         const PointF &lastMoveToPoint,
-                                                         RectF &boundingRect) const noexcept
-  {
-    ExtendBoundingRect(currentPoint, lastMoveToPoint, boundingRect);
-  }
-
-  void PathContinuousRoundedRect::ExtendBoundingRect(const PointF &, const PointF &,
-                                                     RectF &boundingRect) const noexcept
-  {
-    boundingRect.UniteEvenIfEmpty(Rect);
-  }
-
   PointF PathDataLine::CalculateEndPoint(const PointF &, PointF &lastMoveToPoint) const noexcept
   {
-    lastMoveToPoint = Start();
-    return End();
+    lastMoveToPoint = Start;
+    return End;
   }
 
   Maybe<PointF> PathDataLine::TryGetEndPointWithoutContext() const noexcept
@@ -772,20 +747,20 @@ namespace krys::web
 
   void PathDataLine::ExtendBoundingRect(const PointF &, const PointF &, RectF &boundingRect) const noexcept
   {
-    boundingRect.Extend(Start());
-    boundingRect.Extend(End());
+    boundingRect.Extend(Start);
+    boundingRect.Extend(End);
   }
 
   void PathDataLine::ApplyElements(const PathElementApplier &applier) const noexcept
   {
-    applier({PathElement::Type::MoveToPoint, {Start()}});
-    applier({PathElement::Type::AddLineToPoint, {End()}});
+    applier({PathElement::Type::MoveToPoint, {Start}});
+    applier({PathElement::Type::AddLineToPoint, {End}});
   }
 
   void PathDataLine::Transform(const AffineTransform &transform) noexcept
   {
-    SetStart(transform.MapPoint(Start()));
-    SetEnd(transform.MapPoint(End()));
+    Start = transform.MapPoint(Start);
+    End = transform.MapPoint(End);
   }
 
   PointF PathDataQuadCurve::CalculateEndPoint(const PointF &, PointF &lastMoveToPoint) const noexcept
@@ -977,17 +952,11 @@ namespace krys::web
     return ts << "add rounded rect " << data.RoundedRect;
   }
 
-  TextStream &operator<<(TextStream &ts, const PathContinuousRoundedRect &data) noexcept
-  {
-    return ts << "add continuous rounded rect " << data.Rect << ' ' << data.CornerWidth << ' '
-              << data.CornerHeight;
-  }
-
   TextStream &operator<<(TextStream &ts, const PathDataLine &data) noexcept
   {
-    ts << "move to " << data.Start();
+    ts << "move to " << data.Start;
     ts << ", ";
-    return ts << "add line to " << data.End();
+    return ts << "add line to " << data.End;
   }
 
   TextStream &operator<<(TextStream &ts, const PathDataQuadCurve &data) noexcept

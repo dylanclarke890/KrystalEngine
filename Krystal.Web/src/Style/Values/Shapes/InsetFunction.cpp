@@ -45,7 +45,7 @@ namespace krys::web::style
     KRYS_NODISCARD static web::Path CreateValueForKey(const RoundedRect &rect) noexcept
     {
       web::Path path;
-      path.AddRoundedRect(rect, PathRoundedRect::Strategy::PreferBezier);
+      path.AddRoundedRect(rect);
       return path;
     }
   };

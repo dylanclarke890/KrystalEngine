@@ -40,8 +40,8 @@ namespace krys::web::tests
       CHECK_FALSE(line.IsEmpty());
       CHECK(line.DefinitelySingleLine());
       REQUIRE(line.SingleDataLine());
-      CHECK(line.SingleDataLine()->Start() == PointF {0, 0});
-      CHECK(line.SingleDataLine()->End() == PointF {30, 40});
+      CHECK(line.SingleDataLine()->Start == PointF {0, 0});
+      CHECK(line.SingleDataLine()->End == PointF {30, 40});
       CHECK(line.CurrentPoint() == PointF {30, 40});
       CHECK(line.Length() == Approx(50));
       CHECK(line.PointAtLength(25).X() == Approx(15));
@@ -103,8 +103,7 @@ namespace krys::web::tests
       CHECK(ellipse.BoundingRect() == RectF {0, 0, 20, 10});
 
       Path rounded;
-      rounded.AddRoundedRect(RoundedRect {RectF {0, 0, 40, 20}, RoundedRect::Radii {5}},
-                             PathRoundedRect::Strategy::PreferBezier);
+      rounded.AddRoundedRect(RoundedRect {RectF {0, 0, 40, 20}, RoundedRect::Radii {5}});
       CHECK(rounded.BoundingRect() == RectF {0, 0, 40, 20});
 
       // Radii that don't fit make a plain rect.

@@ -182,9 +182,9 @@ namespace krys::web::svg
       return {};
     }
 
-    PathTraversalState traversalState(PathTraversalState::Action::VectorAtLength);
+    PathTraversalState traversalState(PathTraversalState::Action::VectorAtLength, length);
 
-    SVGPathTraversalStateBuilder builder(traversalState, length);
+    SVGPathTraversalStateBuilder builder(traversalState);
 
     SVGPathByteStreamSource source(stream);
     (void)SVGPathParser::Parse(source, builder);

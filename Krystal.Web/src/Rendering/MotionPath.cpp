@@ -300,7 +300,7 @@ namespace krys::web
     if (auto motionPathData = transformData.MotionPathData)
     {
       Path path;
-      path.AddRoundedRect(OffsetRectForData(*motionPathData), PathRoundedRect::Strategy::PreferBezier);
+      path.AddRoundedRect(OffsetRectForData(*motionPathData));
       return path;
     }
     return std::nullopt;

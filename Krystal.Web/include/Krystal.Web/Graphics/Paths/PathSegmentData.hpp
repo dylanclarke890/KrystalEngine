@@ -301,14 +301,7 @@ namespace krys::web
 
   struct PathRoundedRect
   {
-    enum class Strategy : uint8
-    {
-      PreferNative,
-      PreferBezier,
-    };
-
     krys::RoundedRect RoundedRect;
-    Strategy RoundingStrategy;
 
     constexpr static bool CanApplyElements = false;
     constexpr static bool CanTransform = false;
@@ -327,66 +320,10 @@ namespace krys::web
                             RectF &boundingRect) const noexcept;
   };
 
-  struct PathContinuousRoundedRect
-  {
-    RectF Rect;
-    float CornerWidth;
-    float CornerHeight;
-
-    constexpr static bool CanApplyElements = false;
-    constexpr static bool CanTransform = false;
-
-    KRYS_NODISCARD bool operator==(const PathContinuousRoundedRect &) const noexcept = default;
-
-    KRYS_NODISCARD PointF CalculateEndPoint(const PointF &currentPoint,
-                                            PointF &lastMoveToPoint) const noexcept;
-
-    KRYS_NODISCARD Maybe<PointF> TryGetEndPointWithoutContext() const noexcept;
-
-    void ExtendFastBoundingRect(const PointF &currentPoint, const PointF &lastMoveToPoint,
-                                RectF &boundingRect) const noexcept;
-
-    void ExtendBoundingRect(const PointF &currentPoint, const PointF &lastMoveToPoint,
-                            RectF &boundingRect) const noexcept;
-  };
-
   struct PathDataLine
   {
-    PathDataLine(PointF start, PointF end) noexcept : _values {{start.X(), start.Y(), end.X(), end.Y()}}
-    {
-    }
-
-    PathDataLine(std::span<const float, 4> values) noexcept
-        : _values {values[0], values[1], values[2], values[3]}
-    {
-    }
-
-    KRYS_NODISCARD PointF Start() const noexcept
-    {
-      return {_values[0], _values[1]};
-    }
-
-    void SetStart(PointF p) noexcept
-    {
-      _values[0] = p.X();
-      _values[1] = p.Y();
-    }
-
-    KRYS_NODISCARD PointF End() const noexcept
-    {
-      return {_values[2], _values[3]};
-    }
-
-    void SetEnd(PointF p) noexcept
-    {
-      _values[2] = p.X();
-      _values[3] = p.Y();
-    }
-
-    std::span<const float, 4> span() const KRYS_LIFETIME_BOUND
-    {
-      return _values;
-    }
+    PointF Start;
+    PointF End;
 
     constexpr static bool CanApplyElements = true;
     constexpr static bool CanTransform = true;
@@ -407,9 +344,6 @@ namespace krys::web
     void ApplyElements(const PathElementApplier &) const noexcept;
 
     void Transform(const AffineTransform &) noexcept;
-
-  private:
-    std::array<float, 4> _values {};
   };
 
   struct PathDataQuadCurve
@@ -540,8 +474,6 @@ namespace krys::web
   TextStream &operator<<(TextStream &ts, const PathRect &data) noexcept;
 
   TextStream &operator<<(TextStream &ts, const PathRoundedRect &data) noexcept;
-
-  TextStream &operator<<(TextStream &ts, const PathContinuousRoundedRect &data) noexcept;
 
   TextStream &operator<<(TextStream &ts, const PathDataLine &data) noexcept;
 

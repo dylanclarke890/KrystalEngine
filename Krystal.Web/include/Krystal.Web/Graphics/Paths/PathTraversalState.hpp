@@ -38,7 +38,6 @@ namespace krys::web
     {
       TotalLength,
       VectorAtLength,
-      SegmentAtLength,
     };
 
     PathTraversalState(Action, float desiredLength = 0) noexcept;
@@ -56,19 +55,9 @@ namespace krys::web
       return _action;
     }
 
-    void SetAction(Action action) noexcept
-    {
-      _action = action;
-    }
-
     KRYS_NODISCARD float DesiredLength() const noexcept
     {
       return _desiredLength;
-    }
-
-    void SetDesiredLength(float desiredLength) noexcept
-    {
-      _desiredLength = desiredLength;
     }
 
     // Traversing output -- should be read only

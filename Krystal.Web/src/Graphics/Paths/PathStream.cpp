@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Graphics/Paths/PathStream.hpp"
+#include "Krystal.Core/Visitor.hpp"
 
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 
@@ -42,11 +43,6 @@ namespace krys::web
   Ref<PathStream> PathStream::Create(List<PathSegment> &&segments) noexcept
   {
     return AdoptRef(*new PathStream(krys::move(segments)));
-  }
-
-  Ref<PathStream> PathStream::Create(const List<PathSegment> &segments) noexcept
-  {
-    return AdoptRef(*new PathStream(segments));
   }
 
   Ref<PathStream> PathStream::Create(const List<PointF> &points) noexcept
@@ -71,35 +67,46 @@ namespace krys::web
   {
   }
 
-  PathStream::PathStream(const List<PathSegment> &segments) noexcept : _segments(segments)
-  {
-  }
-
   PathStream::PathStream(PathSegment &&segment) noexcept
   {
     _segments.reserve(16); // We know we're going to append a second segment.
     _segments.emplace_back(krys::move(segment));
   }
 
-  bool PathStream::DefinitelyEqual(const PathImpl &other) const noexcept
+  bool PathStream::DefinitelyEqual(const PathStream &other) const noexcept
   {
-    auto *otherAsPathStream = DynamicDowncast<PathStream>(other);
-    if (!otherAsPathStream)
-    {
-      return false;
-    }
-
-    if (otherAsPathStream == this)
-    {
-      return true;
-    }
-
-    return Segments() == otherAsPathStream->Segments();
+    return &other == this || _segments == other._segments;
   }
 
-  Ref<PathImpl> PathStream::Copy() const noexcept
+  Ref<PathStream> PathStream::Copy() const noexcept
   {
-    return Create(_segments);
+    return AdoptRef(*new PathStream(List<PathSegment> {_segments}));
+  }
+
+  void PathStream::AddSegment(PathSegment segment) noexcept
+  {
+    krys::SwitchOn(
+      krys::move(segment).GetData(), [&](auto &&data) { Add(krys::move(data)); },
+      [&](PathDataLine data)
+      {
+        Add(PathMoveTo {data.Start});
+        Add(PathLineTo {data.End});
+      },
+      [&](PathDataQuadCurve data)
+      {
+        Add(PathMoveTo {data.Start});
+        Add(PathQuadCurveTo {data.ControlPoint, data.EndPoint});
+      },
+      [&](PathDataBezierCurve data)
+      {
+        Add(PathMoveTo {data.Start});
+        Add(PathBezierCurveTo {data.ControlPoint1, data.ControlPoint2, data.EndPoint});
+      },
+      [&](PathDataArc data)
+      {
+        Add(PathMoveTo {data.Start});
+        Add(PathArcTo {data.ControlPoint1, data.ControlPoint2, data.Radius});
+      });
   }
 
   const PathMoveTo *PathStream::LastIfMoveTo() const noexcept
@@ -114,18 +121,18 @@ namespace krys::web
 
   void PathStream::Add(PathMoveTo moveTo) noexcept
   {
-    Segments().emplace_back(moveTo);
+    _segments.emplace_back(moveTo);
   }
 
   void PathStream::Add(PathLineTo lineTo) noexcept
   {
     if (const auto *moveTo = LastIfMoveTo())
     {
-      Segments().back() = PathSegment {PathDataLine {moveTo->Point, lineTo.Point}};
+      _segments.back() = PathSegment {PathDataLine {moveTo->Point, lineTo.Point}};
     }
     else
     {
-      Segments().emplace_back(lineTo);
+      _segments.emplace_back(lineTo);
     }
   }
 
@@ -133,12 +140,12 @@ namespace krys::web
   {
     if (const auto *moveTo = LastIfMoveTo())
     {
-      Segments().back() =
+      _segments.back() =
         PathSegment {PathDataQuadCurve {moveTo->Point, quadTo.ControlPoint, quadTo.EndPoint}};
     }
     else
     {
-      Segments().emplace_back(quadTo);
+      _segments.emplace_back(quadTo);
     }
   }
 
@@ -146,12 +153,12 @@ namespace krys::web
   {
     if (const auto *moveTo = LastIfMoveTo())
     {
-      Segments().back() = PathSegment {PathDataBezierCurve {moveTo->Point, bezierTo.ControlPoint1,
-                                                            bezierTo.ControlPoint2, bezierTo.EndPoint}};
+      _segments.back() = PathSegment {PathDataBezierCurve {moveTo->Point, bezierTo.ControlPoint1,
+                                                           bezierTo.ControlPoint2, bezierTo.EndPoint}};
     }
     else
     {
-      Segments().emplace_back(bezierTo);
+      _segments.emplace_back(bezierTo);
     }
   }
 
@@ -159,53 +166,48 @@ namespace krys::web
   {
     if (const auto *moveTo = LastIfMoveTo())
     {
-      Segments().back() = {
+      _segments.back() = {
         PathDataArc {moveTo->Point, arcTo.ControlPoint1, arcTo.ControlPoint2, arcTo.Radius}};
     }
     else
     {
-      Segments().emplace_back(arcTo);
+      _segments.emplace_back(arcTo);
     }
   }
 
   void PathStream::Add(PathArc arc) noexcept
   {
-    Segments().emplace_back(arc);
+    _segments.emplace_back(arc);
   }
 
   void PathStream::Add(PathClosedArc closedArc) noexcept
   {
-    Segments().emplace_back(closedArc);
+    _segments.emplace_back(closedArc);
   }
 
   void PathStream::Add(PathRect rect) noexcept
   {
-    Segments().emplace_back(rect);
+    _segments.emplace_back(rect);
   }
 
   void PathStream::Add(PathEllipse ellipse) noexcept
   {
-    Segments().emplace_back(ellipse);
+    _segments.emplace_back(ellipse);
   }
 
   void PathStream::Add(PathEllipseInRect ellipseInRect) noexcept
   {
-    Segments().emplace_back(ellipseInRect);
+    _segments.emplace_back(ellipseInRect);
   }
 
   void PathStream::Add(PathRoundedRect roundedRect) noexcept
   {
-    Segments().emplace_back(roundedRect);
-  }
-
-  void PathStream::Add(PathContinuousRoundedRect continuousRoundedRect) noexcept
-  {
-    Segments().emplace_back(continuousRoundedRect);
+    _segments.emplace_back(roundedRect);
   }
 
   void PathStream::Add(PathCloseSubpath) noexcept
   {
-    Segments().emplace_back(PathCloseSubpath {});
+    _segments.emplace_back(PathCloseSubpath {});
   }
 
   void PathStream::ApplySegments(const PathSegmentApplier &applier) const noexcept
@@ -313,35 +315,6 @@ namespace krys::web
     }
 
     return boundingRect;
-  }
-
-  bool PathStream::ComputeHasSubpaths(std::span<const PathSegment> segments) noexcept
-  {
-    PointF lastMoveToPoint;
-    PointF currentPoint;
-    RectF boundingRect = RectF::SmallestRect();
-
-    for (auto &segment : segments)
-    {
-      segment.ExtendFastBoundingRect(currentPoint, lastMoveToPoint, boundingRect);
-      if (!boundingRect.IsSmallest() && (boundingRect.Height() || boundingRect.Width()))
-      {
-        return true;
-      }
-      currentPoint = segment.CalculateEndPoint(currentPoint, lastMoveToPoint);
-    }
-
-    if (boundingRect.IsSmallest())
-    {
-      boundingRect.Extend(currentPoint);
-    }
-
-    return boundingRect.Height() || boundingRect.Width();
-  }
-
-  bool PathStream::HasSubpaths() const noexcept
-  {
-    return ComputeHasSubpaths(std::span<const PathSegment> {_segments});
   }
 
   RectF PathStream::FastBoundingRect() const noexcept

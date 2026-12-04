@@ -26,14 +26,13 @@
  */
 
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
-#include "Krystal.Web/Graphics/Paths/PathImpl.hpp"
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Paint/PathStroker.hpp"
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
-#include "Krystal.Web/Graphics/Paths/PathStream.hpp"
 #include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
 
 namespace krys::web
@@ -117,17 +116,10 @@ namespace krys::web
         _path.AddRoundedRect(data.RoundedRect);
       }
 
-      void AddData(const PathContinuousRoundedRect &data) noexcept
-      {
-        // Continuous rounded rects are unavailable. Paint a normal rounded rect instead.
-        const Vec2f radius {data.CornerWidth, data.CornerHeight};
-        _path.AddRoundedRect(data.Rect, {radius, radius, radius, radius});
-      }
-
       void AddData(const PathDataLine &data) noexcept
       {
-        _path.MoveTo(data.Start().ToVec2f());
-        _path.LineTo(data.End().ToVec2f());
+        _path.MoveTo(data.Start.ToVec2f());
+        _path.LineTo(data.End.ToVec2f());
       }
 
       void AddData(const PathDataQuadCurve &data) noexcept
@@ -162,8 +154,7 @@ namespace krys::web
     };
   }
 
-  Path::Path(const List<PointF> &points) noexcept
-      : _data(DataRef<PathImpl> {Ref<PathImpl> {PathStream::Create(points)}})
+  Path::Path(const List<PointF> &points) noexcept : _data(DataRef<PathStream> {PathStream::Create(points)})
   {
   }
 
@@ -180,12 +171,8 @@ namespace krys::web
     }
     else
     {
-      _data = DataRef<PathImpl> {Ref<PathImpl> {PathStream::Create(krys::move(segments))}};
+      _data = DataRef<PathStream> {PathStream::Create(krys::move(segments))};
     }
-  }
-
-  Path::Path(Ref<PathImpl> &&impl) noexcept : _data(DataRef<PathImpl> {krys::move(impl)})
-  {
   }
 
   bool Path::DefinitelyEqual(const Path &other) const noexcept
@@ -202,7 +189,7 @@ namespace krys::web
         auto otherSegment = other.SingleSegment();
         return otherSegment && segment == otherSegment.value();
       },
-      [&](const DataRef<PathImpl> &impl)
+      [&](const DataRef<PathStream> &impl)
       {
         if (auto singleSegment = impl->SingleSegment())
         {
@@ -214,18 +201,18 @@ namespace krys::web
       });
   }
 
-  PathImpl &Path::SetImpl(Ref<PathImpl> &&impl) noexcept
+  PathStream &Path::SetImpl(Ref<PathStream> &&impl) noexcept
   {
     auto &pathImpl = *impl;
-    _data = DataRef<PathImpl> {krys::move(impl)};
+    _data = DataRef<PathStream> {krys::move(impl)};
     return pathImpl;
   }
 
-  PathImpl &Path::EnsureImpl() noexcept
+  PathStream &Path::EnsureImpl() noexcept
   {
     if (auto segment = AsSingle())
     {
-      return SetImpl(Ref<PathImpl> {PathStream::Create(krys::move(*segment))});
+      return SetImpl(PathStream::Create(krys::move(*segment)));
     }
 
     if (auto *impl = AsImpl())
@@ -233,21 +220,21 @@ namespace krys::web
       return *impl;
     }
     krys_debug_assert_msg(false, "Unreachable"); // Impl is never empty.
-    return SetImpl(Ref<PathImpl> {PathStream::Create()});
+    return SetImpl(PathStream::Create());
   }
 
-  PathImpl *Path::AsImpl() noexcept
+  PathStream *Path::AsImpl() noexcept
   {
-    if (auto ref = std::get_if<DataRef<PathImpl>>(&_data))
+    if (auto ref = std::get_if<DataRef<PathStream>>(&_data))
     {
       return &ref->Access();
     }
     return nullptr;
   }
 
-  const PathImpl *Path::AsImpl() const noexcept
+  const PathStream *Path::AsImpl() const noexcept
   {
-    if (auto ref = std::get_if<DataRef<PathImpl>>(&_data))
+    if (auto ref = std::get_if<DataRef<PathStream>>(&_data))
     {
       return ref->get();
     }
@@ -288,7 +275,7 @@ namespace krys::web
     return RoundedRect(rect, radius, radius, radius, radius);
   }
 
-  void Path::AddRoundedRect(const RoundedRect &roundedRect, PathRoundedRect::Strategy strategy) noexcept
+  void Path::AddRoundedRect(const RoundedRect &roundedRect) noexcept
   {
     if (roundedRect.IsEmpty())
     {
@@ -304,16 +291,15 @@ namespace krys::web
 
     if (IsEmpty())
     {
-      _data = PathSegment(PathRoundedRect {roundedRect, strategy});
+      _data = PathSegment(PathRoundedRect {roundedRect});
     }
     else
     {
-      EnsureImpl().Add(PathRoundedRect {roundedRect, strategy});
+      EnsureImpl().Add(PathRoundedRect {roundedRect});
     }
   }
 
-  void Path::AddRoundedRect(const RectF &rect, const SizeF &roundingRadii,
-                            PathRoundedRect::Strategy strategy) noexcept
+  void Path::AddRoundedRect(const RectF &rect, const SizeF &roundingRadii) noexcept
   {
     if (rect.IsEmpty())
     {
@@ -322,54 +308,17 @@ namespace krys::web
 
     if (IsEmpty())
     {
-      _data = PathSegment(PathRoundedRect {CalculateEvenRoundedRect(rect, roundingRadii), strategy});
+      _data = PathSegment(PathRoundedRect {CalculateEvenRoundedRect(rect, roundingRadii)});
     }
     else
     {
-      EnsureImpl().Add(PathRoundedRect {CalculateEvenRoundedRect(rect, roundingRadii), strategy});
+      EnsureImpl().Add(PathRoundedRect {CalculateEvenRoundedRect(rect, roundingRadii)});
     }
   }
 
   void Path::AddRoundedRect(const LayoutRoundedRect &rect) noexcept
   {
     AddRoundedRect(RoundedRect(rect));
-  }
-
-  void Path::AddContinuousRoundedRect(const RectF &rect, const float cornerRadius) noexcept
-  {
-    if (rect.IsEmpty())
-    {
-      return;
-    }
-
-    PathContinuousRoundedRect continuousRoundedRect {rect, cornerRadius, cornerRadius};
-    if (IsEmpty())
-    {
-      _data = PathSegment(continuousRoundedRect);
-    }
-    else
-    {
-      EnsureImpl().Add(continuousRoundedRect);
-    }
-  }
-
-  void Path::AddContinuousRoundedRect(const RectF &rect, const float cornerWidth,
-                                      const float cornerHeight) noexcept
-  {
-    if (rect.IsEmpty())
-    {
-      return;
-    }
-
-    PathContinuousRoundedRect continuousRoundedRect {rect, cornerWidth, cornerHeight};
-    if (IsEmpty())
-    {
-      _data = PathSegment(continuousRoundedRect);
-    }
-    else
-    {
-      EnsureImpl().Add(continuousRoundedRect);
-    }
   }
 
   void Path::AddPath(const Path &path, const AffineTransform &transform) noexcept
@@ -386,7 +335,7 @@ namespace krys::web
     transformed.Transform(transform);
     if (IsEmpty())
     {
-      SetImpl(Ref<PathImpl> {PathStream::Create()});
+      SetImpl(PathStream::Create());
     }
     for (auto segment : transformed.Segments())
     {
@@ -458,6 +407,69 @@ namespace krys::web
     return result;
   }
 
+  namespace
+  {
+    /// @brief A rounded rect as a closed subpath of lines and quarter-ellipse beziers, clockwise from the end
+    /// of its top left corner.
+    KRYS_NODISCARD SmallList<PathSegment, 10> BeziersForRoundedRect(const RoundedRect &roundedRect) noexcept
+    {
+      const auto &radii = roundedRect.GetRadii();
+      const auto &rect = roundedRect.Rect();
+
+      const auto &topLeftRadius = radii.TopLeft();
+      const auto &topRightRadius = radii.TopRight();
+      const auto &bottomLeftRadius = radii.BottomLeft();
+      const auto &bottomRightRadius = radii.BottomRight();
+
+      SmallList<PathSegment, 10> segments;
+      segments.push_back(PathSegment(PathMoveTo {PointF(rect.X() + topLeftRadius.Width(), rect.Y())}));
+
+      segments.push_back(PathSegment(PathLineTo {PointF(rect.MaxX() - topRightRadius.Width(), rect.Y())}));
+      if (topRightRadius.Width() > 0 || topRightRadius.Height() > 0)
+      {
+        segments.push_back(PathSegment(PathBezierCurveTo {
+          PointF(rect.MaxX() - topRightRadius.Width() * Path::CircleControlPoint(), rect.Y()),
+          PointF(rect.MaxX(), rect.Y() + topRightRadius.Height() * Path::CircleControlPoint()),
+          PointF(rect.MaxX(), rect.Y() + topRightRadius.Height())}));
+      }
+
+      segments.push_back(
+        PathSegment(PathLineTo {PointF(rect.MaxX(), rect.MaxY() - bottomRightRadius.Height())}));
+
+      if (bottomRightRadius.Width() > 0 || bottomRightRadius.Height() > 0)
+      {
+        segments.push_back(PathSegment(PathBezierCurveTo {
+          PointF(rect.MaxX(), rect.MaxY() - bottomRightRadius.Height() * Path::CircleControlPoint()),
+          PointF(rect.MaxX() - bottomRightRadius.Width() * Path::CircleControlPoint(), rect.MaxY()),
+          PointF(rect.MaxX() - bottomRightRadius.Width(), rect.MaxY())}));
+      }
+
+      segments.push_back(PathSegment(PathLineTo {PointF(rect.X() + bottomLeftRadius.Width(), rect.MaxY())}));
+      if (bottomLeftRadius.Width() > 0 || bottomLeftRadius.Height() > 0)
+      {
+        segments.push_back(PathSegment(PathBezierCurveTo {
+          PointF(rect.X() + bottomLeftRadius.Width() * Path::CircleControlPoint(), rect.MaxY()),
+          PointF(rect.X(), rect.MaxY() - bottomLeftRadius.Height() * Path::CircleControlPoint()),
+          PointF(rect.X(), rect.MaxY() - bottomLeftRadius.Height())}));
+      }
+
+      segments.push_back(PathSegment(PathLineTo {PointF(rect.X(), rect.Y() + topLeftRadius.Height())}));
+
+      if (topLeftRadius.Width() > 0 || topLeftRadius.Height() > 0)
+      {
+        segments.push_back(PathSegment(
+          PathBezierCurveTo {PointF(rect.X(), rect.Y() + topLeftRadius.Height() * Path::CircleControlPoint()),
+                             PointF(rect.X() + topLeftRadius.Width() * Path::CircleControlPoint(), rect.Y()),
+                             PointF(rect.X() + topLeftRadius.Width(), rect.Y())}));
+      }
+
+      segments.push_back(PathSegment(PathCloseSubpath {}));
+      krys_debug_assert(segments.size()
+                        <= 10); // Update the preallocated vector size and call sites if the amount changes.
+      return segments;
+    }
+  }
+
   void Path::ApplyElements(const PathElementApplier &applier) const noexcept
   {
     if (IsEmpty())
@@ -478,9 +490,8 @@ namespace krys::web
     }
 
     // There's no platform path to flatten the segments that can't produce elements, so rects become lines,
-    // rounded rects and ellipses become beziers, as a platform path preferring them adds them
-    // (PathImpl::BeziersForRoundedRect), and arcs become beziers after the current point.
-    // FIXME: Continuous rounded rects need a platform path; they apply nothing.
+    // rounded rects and ellipses become beziers (BeziersForRoundedRect), and arcs become beziers after the
+    // current point.
     Maybe<PointF> currentPoint;
     PointF subpathStart;
     PathElementApplier tracking = [&](const PathElement &element)
@@ -528,7 +539,7 @@ namespace krys::web
 
         auto applyBeziers = [&applier](const RoundedRect &roundedRect)
         {
-          for (const auto &bezierSegment : PathImpl::BeziersForRoundedRect(roundedRect))
+          for (const auto &bezierSegment : BeziersForRoundedRect(roundedRect))
           {
             (void)bezierSegment.ApplyElements(applier);
           }
@@ -643,29 +654,17 @@ namespace krys::web
     return !!SingleDataLine();
   }
 
-  const List<PathSegment> *Path::SegmentsIfExists() const noexcept
-  {
-    if (auto *impl = AsImpl())
-    {
-      if (auto *stream = DynamicDowncast<PathStream>((*impl)))
-      {
-        return &stream->Segments();
-      }
-    }
-
-    return nullptr;
-  }
-
   List<PathSegment> Path::Segments() const noexcept
   {
-    if (const auto *segments = SegmentsIfExists())
+    if (const auto *impl = AsImpl())
     {
-      return *segments;
+      return impl->Segments();
     }
-
     List<PathSegment> segments;
-    ApplySegments([&](const PathSegment &segment) { segments.push_back(segment); });
-
+    if (const auto *segment = AsSingle())
+    {
+      segments.push_back(*segment);
+    }
     return segments;
   }
 
@@ -711,17 +710,9 @@ namespace krys::web
 
   bool Path::HasSubpaths() const noexcept
   {
-    if (auto *segment = AsSingle())
-    {
-      return PathStream::ComputeHasSubpaths(std::span<const PathSegment> {segment, 1});
-    }
-
-    if (auto *impl = AsImpl())
-    {
-      return impl->HasSubpaths();
-    }
-
-    return false;
+    // Whether it covers any extent.
+    const auto rect = FastBoundingRect();
+    return rect.Width() || rect.Height();
   }
 
   RectF Path::FastBoundingRect() const noexcept

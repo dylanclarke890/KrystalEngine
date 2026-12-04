@@ -70,10 +70,6 @@ namespace krys::web
     return _stringBuilder.ToString();
   }
 
-  void SVGPathStringBuilder::IncrementPathSegmentCount() noexcept
-  {
-  }
-
   bool SVGPathStringBuilder::ContinueConsuming() noexcept
   {
     return true;

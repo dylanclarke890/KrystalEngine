@@ -31,8 +31,8 @@
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Graphics/Paths/PathElement.hpp"
-#include "Krystal.Web/Graphics/Paths/PathImpl.hpp"
 #include "Krystal.Web/Graphics/Paths/PathSegment.hpp"
+#include "Krystal.Web/Graphics/Paths/PathStream.hpp"
 #include <variant>
 
 namespace krys
@@ -61,8 +61,6 @@ namespace krys::web
     Path(List<PathSegment> &&) noexcept;
 
     explicit Path(const List<PointF> &points) noexcept;
-
-    Path(Ref<PathImpl> &&) noexcept;
 
     Path(const Path &) noexcept = default;
 
@@ -94,15 +92,9 @@ namespace krys::web
 
     void AddRect(const RectF &) noexcept;
 
-    void AddRoundedRect(const RoundedRect &,
-                        PathRoundedRect::Strategy = PathRoundedRect::Strategy::PreferNative) noexcept;
+    void AddRoundedRect(const RoundedRect &) noexcept;
 
-    void AddRoundedRect(const RectF &, const SizeF &roundingRadii,
-                        PathRoundedRect::Strategy = PathRoundedRect::Strategy::PreferNative) noexcept;
-
-    void AddContinuousRoundedRect(const RectF &, float cornerRadius) noexcept;
-
-    void AddContinuousRoundedRect(const RectF &, float cornerWidth, float cornerHeight) noexcept;
+    void AddRoundedRect(const RectF &, const SizeF &roundingRadii) noexcept;
 
     void AddRoundedRect(const LayoutRoundedRect &) noexcept;
 
@@ -138,7 +130,9 @@ namespace krys::web
 
     KRYS_NODISCARD constexpr static float CircleControlPoint() noexcept
     {
-      return PathImpl::CircleControlPoint();
+      // 1 - kappa, where kappa = 4 * (sqrt(2) - 1) / 3: where a cubic bezier's control points go to
+      // approximate a quarter circle.
+      return 0.447715f;
     }
 
     KRYS_NODISCARD Maybe<PathSegment> SingleSegment() const noexcept;
@@ -148,13 +142,6 @@ namespace krys::web
     KRYS_NODISCARD bool IsEmpty() const noexcept;
 
     KRYS_NODISCARD bool DefinitelySingleLine() const noexcept;
-
-    KRYS_NODISCARD const PathSegment *SingleSegmentIfExists() const noexcept
-    {
-      return AsSingle();
-    }
-
-    KRYS_NODISCARD const List<PathSegment> *SegmentsIfExists() const noexcept;
 
     KRYS_NODISCARD List<PathSegment> Segments() const noexcept;
 
@@ -180,9 +167,9 @@ namespace krys::web
       StrokeBoundingRect(const Func<void(GraphicsContext &)> &strokeStyleApplier = {}) const noexcept;
 
   private:
-    PathImpl &SetImpl(Ref<PathImpl> &&) noexcept;
+    PathStream &SetImpl(Ref<PathStream> &&) noexcept;
 
-    PathImpl &EnsureImpl() noexcept;
+    PathStream &EnsureImpl() noexcept;
 
     KRYS_NODISCARD PathSegment *AsSingle() noexcept
     {
@@ -194,13 +181,13 @@ namespace krys::web
       return std::get_if<PathSegment>(&_data);
     }
 
-    KRYS_NODISCARD PathImpl *AsImpl() noexcept;
+    KRYS_NODISCARD PathStream *AsImpl() noexcept;
 
-    KRYS_NODISCARD const PathImpl *AsImpl() const noexcept;
+    KRYS_NODISCARD const PathStream *AsImpl() const noexcept;
 
     KRYS_NODISCARD Maybe<PointF> InitialMoveToPoint() const noexcept;
 
-    Variant<std::monostate, PathSegment, DataRef<PathImpl>> _data;
+    Variant<std::monostate, PathSegment, DataRef<PathStream>> _data;
   };
 
   inline Path::Path(PathSegment &&segment) noexcept : _data(krys::move(segment))

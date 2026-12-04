@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Paths/PathElement.hpp"
-#include "Krystal.Web/Graphics/Paths/PathImpl.hpp"
+#include "Krystal.Web/Graphics/Paths/PathStream.hpp"
 
 namespace krys::web
 {

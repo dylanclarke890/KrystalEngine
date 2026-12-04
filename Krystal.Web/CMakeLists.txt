@@ -1524,7 +1524,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Paths/DashArray.hpp
   include/Krystal.Web/Graphics/Paths/Path.hpp
   include/Krystal.Web/Graphics/Paths/PathElement.hpp
-  include/Krystal.Web/Graphics/Paths/PathImpl.hpp
   include/Krystal.Web/Graphics/Paths/PathSegment.hpp
   include/Krystal.Web/Graphics/Paths/PathSegmentData.hpp
   include/Krystal.Web/Graphics/Paths/PathStream.hpp
@@ -1633,7 +1632,6 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Layers/GraphicsLayerKeyframeValueList.cpp
   src/Graphics/Layers/GraphicsLayerTransform.cpp
   src/Graphics/Paths/Path.cpp
-  src/Graphics/Paths/PathImpl.cpp
   src/Graphics/Paths/PathSegment.cpp
   src/Graphics/Paths/PathSegmentData.cpp
   src/Graphics/Paths/PathStream.cpp

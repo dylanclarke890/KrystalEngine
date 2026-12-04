@@ -26,11 +26,9 @@
 
 namespace krys::web
 {
-  SVGPathTraversalStateBuilder::SVGPathTraversalStateBuilder(PathTraversalState &state,
-                                                             float desiredLength) noexcept
+  SVGPathTraversalStateBuilder::SVGPathTraversalStateBuilder(PathTraversalState &state) noexcept
       : _traversalState(state)
   {
-    _traversalState.SetDesiredLength(desiredLength);
   }
 
   void SVGPathTraversalStateBuilder::MoveTo(const PointF &targetPoint, bool, svg::PathCoordinateMode) noexcept

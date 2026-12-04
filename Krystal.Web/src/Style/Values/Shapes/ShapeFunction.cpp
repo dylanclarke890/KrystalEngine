@@ -400,10 +400,6 @@ namespace krys::web::style
       return {MakeCoordinatePair(controlPoint), std::nullopt};
     }
 
-    void IncrementPathSegmentCount() noexcept override
-    {
-    }
-
     KRYS_NODISCARD bool ContinueConsuming() noexcept override
     {
       return true;
