@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarThemeAdwaita.hpp"
 

@@ -28,7 +28,7 @@
 
 #include "Krystal.Web/Graphics/TextRuns/StringTruncator.hpp"
 #include "Krystal.Text/TextBreakIterator.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 
 namespace krys::web
@@ -152,7 +152,7 @@ namespace krys::web
 
     KRYS_NODISCARD float StringWidth(const FontCascade &renderer, utf8_stringview characters) noexcept
     {
-      TextRun run(characters);
+      TextRun run {.Text = characters};
       return renderer.Width(run);
     }
 

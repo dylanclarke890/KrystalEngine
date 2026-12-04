@@ -34,7 +34,6 @@ namespace krys::web
 {
   class Element;
   class StyleOriginatedAnimationEvent;
-  class TimingFunction;
 
   /// @brief An animation created by style: a CSS animation or a CSS transition, owned by the element whose
   /// style created it until scripts take it over.
@@ -96,7 +95,7 @@ namespace krys::web
 
     KRYS_NODISCARD virtual AnimationPlayState BackingAnimationPlayState() const noexcept = 0;
 
-    KRYS_NODISCARD virtual web::TimingFunction *BackingAnimationTimingFunction() const noexcept = 0;
+    KRYS_NODISCARD virtual const krys::TimingFunction &BackingAnimationTimingFunction() const noexcept = 0;
 
   protected:
     void Initialize(const RenderStyle *oldStyle, const RenderStyle &newStyle,

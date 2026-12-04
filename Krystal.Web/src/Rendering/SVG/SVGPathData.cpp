@@ -18,7 +18,7 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Svg/Elements/SVGCircleElement.hpp"
@@ -193,7 +193,7 @@ namespace krys::web
       // FIXME: We currently enforce using beziers here, as at least on CoreGraphics/Lion, as
       // the native method uses a different line dash origin, causing svg/custom/dashOrigin.svg to fail.
       // See bug https://bugs.webkit.org/show_bug.cgi?id=79932 which tracks this issue.
-      path.AddRoundedRect(RectF {location, size}, radii, PathRoundedRect::Strategy::PreferBezier);
+      path.AddRoundedRect(RectF {location, size}, radii);
       return path;
     }
   }

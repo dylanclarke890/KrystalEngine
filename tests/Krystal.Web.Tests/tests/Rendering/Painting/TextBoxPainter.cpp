@@ -12,7 +12,6 @@ namespace krys::web::tests
   (color #000000))
 (draw-glyphs
   (local-anchor (0,14))
-  (font-smoothing-mode auto)
   (length 8)))");
 
     CHECK(Painted(u8"<style>body{margin:0;font:16px sans-serif;color:#118ab2}</style>Blue")
@@ -21,7 +20,6 @@ namespace krys::web::tests
   (color #118AB2))
 (draw-glyphs
   (local-anchor (0,14))
-  (font-smoothing-mode auto)
   (length 4)))");
 
     CHECK(Painted(u8"<style>body{margin:0;font:16px sans-serif}</style>a <b>bold</b> <span "
@@ -31,19 +29,15 @@ namespace krys::web::tests
   (color #000000))
 (draw-glyphs
   (local-anchor (0,22))
-  (font-smoothing-mode auto)
   (length 2))
 (draw-glyphs
   (local-anchor (13.34,22))
-  (font-smoothing-mode auto)
   (length 4))
 (draw-glyphs
   (local-anchor (43.59,22))
-  (font-smoothing-mode auto)
   (length 1))
 (draw-glyphs
   (local-anchor (48.04,22))
-  (font-smoothing-mode auto)
   (length 3)))");
   }
 
@@ -65,7 +59,6 @@ namespace krys::web::tests
     (colour #008000)))
 (draw-glyphs
   (local-anchor (0,327))
-  (font-smoothing-mode auto)
   (length 6))
 (restore)
 (set-state
@@ -76,7 +69,6 @@ namespace krys::web::tests
     (colour #FF0000)))
 (draw-glyphs
   (local-anchor (0,18))
-  (font-smoothing-mode auto)
   (length 6))
 (set-state
   (change-flags [drop-shadow])
@@ -91,7 +83,6 @@ namespace krys::web::tests
   (color #000000))
 (draw-glyphs
   (local-anchor (174.20,14))
-  (font-smoothing-mode auto)
   (length 3)))");
 
     CHECK(
@@ -107,11 +98,9 @@ namespace krys::web::tests
   (color #000000))
 (draw-glyphs
   (local-anchor (0,23))
-  (font-smoothing-mode auto)
   (length 4))
 (draw-glyphs
   (local-anchor (4.65,7))
-  (font-smoothing-mode auto)
   (length 4)))");
   }
 }

@@ -25,16 +25,13 @@
 
 #include "Krystal.Booey/GraphicsContextRender2D.hpp"
 #include "Krystal.Booey/ImageBufferTextures.hpp"
-#include "Krystal.Web/Graphics/Filters/Filter.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterImage.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterResults.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Graphics/Pattern.hpp"
 #include <cmath>
 #include <limits>
@@ -282,7 +279,7 @@ namespace krys::boo
     _renderer.StrokePath(path.PaintPath(), CurrentStrokeStyle(StrokeThickness()), StrokeBrushPaint().Paint());
   }
 
-  void GraphicsContextRender2D::FillRect(const RectF &boundaries, RequiresClipToRect) noexcept
+  void GraphicsContextRender2D::FillRect(const RectF &boundaries, web::RequiresClipToRect) noexcept
   {
     PrepareDraw();
     _renderer.FillRect(boundaries, FillBrushPaint().Paint());
@@ -296,7 +293,7 @@ namespace krys::boo
 
   void GraphicsContextRender2D::FillRect(const RectF &boundaries, web::Gradient &gradient,
                                          const AffineTransform &gradientSpaceTransform,
-                                         RequiresClipToRect) noexcept
+                                         web::RequiresClipToRect) noexcept
   {
     PrepareDraw();
     _renderer.FillRect(boundaries, gfx::Paint2D(gradient.Get(), gradientSpaceTransform, Alpha()));
@@ -435,7 +432,7 @@ namespace krys::boo
 
   RectI GraphicsContextRender2D::ClipBounds() const noexcept
   {
-    if (auto inverse = GetCTM().Inverse())
+    if (auto inverse = GetTransform().Inverse())
     {
       return EnclosingRectI(inverse->MapRect(_clipBounds));
     }
@@ -443,9 +440,8 @@ namespace krys::boo
   }
 
   /// @brief Appends @p path to @p into, moved by @p offset.
-  void GraphicsContextRender2D::DrawGlyphs(const web::Font &font, Span<const web::GlyphBufferGlyph> glyphs,
-                                           Span<const web::GlyphBufferAdvance> advances,
-                                           const PointF &position, web::FontSmoothingMode) noexcept
+  void GraphicsContextRender2D::DrawGlyphs(const web::Font &font, Span<const text::Glyph> glyphs,
+                                           Span<const SizeF> advances, const PointF &position) noexcept
   {
     const auto mode = GetTextDrawingMode();
     const bool fill = mode.contains(web::TextDrawingMode::Fill);
@@ -454,23 +450,19 @@ namespace krys::boo
     {
       return;
     }
-    auto *freeTypeFace = font.PlatformData().Face();
-    const auto *face =
-      freeTypeFace ? _fonts.FaceFor(*freeTypeFace, font.PlatformData().FaceOptions()) : nullptr;
+    auto *freeTypeFace = font.Instance().Face.get();
+    const auto *face = freeTypeFace ? _fonts.FaceFor(*freeTypeFace, font.Instance().FaceOptions()) : nullptr;
     if (!face)
     {
       return;
     }
 
     // Each glyph's pen is the sum of the advances before it.
-    List<uint32> glyphIndices;
     List<Vec2f> positions;
-    glyphIndices.reserve(glyphs.size());
     positions.reserve(glyphs.size());
     Vec2f pen {};
     for (size_t i = 0; i < glyphs.size(); ++i)
     {
-      glyphIndices.push_back(glyphs[i]);
       positions.push_back(pen);
       if (i < advances.size())
       {
@@ -478,7 +470,7 @@ namespace krys::boo
       }
     }
 
-    const bool isVertical = font.PlatformData().Orientation() == web::FontOrientation::Vertical;
+    const bool isVertical = font.Instance().Orientation == web::FontOrientation::Vertical;
     if (isVertical)
     {
       _renderer.Save();
@@ -488,15 +480,14 @@ namespace krys::boo
     }
 
     PrepareDraw();
-    const float size = font.PlatformData().Size();
+    const float size = font.Instance().Size;
     if (fill)
     {
-      _renderer.DrawGlyphs(*face, size, glyphIndices, positions, position.ToVec2f(),
-                           FillBrushPaint().Paint());
+      _renderer.DrawGlyphs(*face, size, glyphs, positions, position.ToVec2f(), FillBrushPaint().Paint());
     }
     if (stroke)
     {
-      _renderer.StrokeGlyphs(*face, size, glyphIndices, positions, position.ToVec2f(),
+      _renderer.StrokeGlyphs(*face, size, glyphs, positions, position.ToVec2f(),
                              CurrentStrokeStyle(StrokeThickness()), StrokeBrushPaint().Paint());
     }
 
@@ -547,10 +538,10 @@ namespace krys::boo
 
     // The filter applies to the layer as it's composited, in target pixels, its offset and blurs mapped there
     // from the current coordinates; what's drawn inside isn't filtered.
-    const auto ctm = GetCTM();
-    filter->BlurRadius = MapBlurRadius(ctm, filter->BlurRadius);
-    filter->Shadow.Offset = ctm.MapSize(filter->Shadow.Offset);
-    filter->Shadow.BlurRadius = MapBlurRadius(ctm, filter->Shadow.BlurRadius);
+    const auto transform = GetTransform();
+    filter->BlurRadius = MapBlurRadius(transform, filter->BlurRadius);
+    filter->Shadow.Offset = transform.MapSize(filter->Shadow.Offset);
+    filter->Shadow.BlurRadius = MapBlurRadius(transform, filter->Shadow.BlurRadius);
     _renderer.BeginLayer(opacity, _renderer.GetBlendMode(), *filter);
     SetLayerFilter(null);
   }
@@ -633,17 +624,17 @@ namespace krys::boo
     _renderer.Translate(x, y);
   }
 
-  void GraphicsContextRender2D::ConcatCTM(const AffineTransform &transform) noexcept
+  void GraphicsContextRender2D::ConcatTransform(const AffineTransform &transform) noexcept
   {
     _renderer.ConcatTransform(transform);
   }
 
-  void GraphicsContextRender2D::SetCTM(const AffineTransform &transform) noexcept
+  void GraphicsContextRender2D::SetTransform(const AffineTransform &transform) noexcept
   {
     _renderer.SetTransform(transform);
   }
 
-  AffineTransform GraphicsContextRender2D::GetCTM(IncludeDeviceScale) const noexcept
+  AffineTransform GraphicsContextRender2D::GetTransform() const noexcept
   {
     return _renderer.GetTransform();
   }
@@ -753,7 +744,7 @@ namespace krys::boo
       // ImageOrientation expects the origin to be at (0, 0).
       Translate(normalizedDestRect.X(), normalizedDestRect.Y());
       normalizedDestRect.SetLocation(PointF());
-      ConcatCTM(orientation.TransformFromDefault(normalizedDestRect.Size()));
+      ConcatTransform(orientation.TransformFromDefault(normalizedDestRect.Size()));
 
       if (orientation.UsesWidthAsHeight())
       {
@@ -807,9 +798,8 @@ namespace krys::boo
     DrawTexture(texture, sourceScaled, destination, options);
   }
 
-  void GraphicsContextRender2D::DrawFilteredImageBuffer(web::ImageBuffer *sourceImage,
-                                                        const RectF &sourceImageRect, web::Filter &filter,
-                                                        web::FilterResults &) noexcept
+  void GraphicsContextRender2D::DrawFilteredImageBuffer(web::ImageBuffer *sourceImage, const RectF &,
+                                                        const web::ResolvedFilter &filter) noexcept
   {
     auto *commands = _renderer.GetCommandBuffer();
     if (!_imageBuffers || !commands)
@@ -822,22 +812,17 @@ namespace krys::boo
       return;
     }
 
-    // The effects' results are nodes of the graph rather than pixels, so the results are this draw's own.
-    web::FilterGraphBuilder builder;
-    web::FilterResults results([&](const web::FilterEffect &effect)
-                               { return builder.CreateApplier(effect); });
-    auto result = filter.Apply(sourceImage, sourceImageRect, results);
-    if (!result || !builder.Finish(*result))
-    {
-      return;
-    }
-
-    // The image buffers the graph reads, rendered.
+    // The image buffers the graph reads, rendered: the filtered source where the filter has none.
     List<gfx::TextureHandle> sources;
-    sources.reserve(builder.SourceImages().size());
-    for (const auto &image : builder.SourceImages())
+    sources.reserve(filter.SourceImages.size());
+    for (const auto &image : filter.SourceImages)
     {
-      const auto texture = _imageBuffers->Render(*image, *commands);
+      auto *buffer = image ? image.get() : sourceImage;
+      if (!buffer)
+      {
+        return;
+      }
+      const auto texture = _imageBuffers->Render(*buffer, *commands);
       if (!texture.IsValid())
       {
         return;
@@ -845,7 +830,7 @@ namespace krys::boo
       sources.push_back(texture);
     }
 
-    auto rendered = filters->Render(*commands, builder.Graph(), sources);
+    auto rendered = filters->Render(*commands, filter.Graph, sources);
     if (!rendered)
     {
       return;
@@ -853,9 +838,9 @@ namespace krys::boo
 
     const auto &region = rendered->Region;
     const RectF source(0.f, 0.f, static_cast<float>(region.Width()), static_cast<float>(region.Height()));
-    Scale({1 / filter.FilterScale().Width(), 1 / filter.FilterScale().Height()});
-    DrawTexture(rendered->Texture, source, RectF(result->AbsoluteImageRect()), {});
-    Scale(filter.FilterScale());
+    Scale({1 / filter.Scale.Width(), 1 / filter.Scale.Height()});
+    DrawTexture(rendered->Texture, source, RectF(filter.ResultRect), {});
+    Scale(filter.Scale);
   }
 
   void GraphicsContextRender2D::DrawPattern(web::ImageBuffer &image, const RectF &destRect,
@@ -955,7 +940,7 @@ namespace krys::boo
 
   void GraphicsContextRender2D::IntersectClipBounds(const RectF &rect) noexcept
   {
-    _clipBounds.Intersect(GetCTM().MapRect(rect));
+    _clipBounds.Intersect(GetTransform().MapRect(rect));
   }
 
   void GraphicsContextRender2D::EndImageClips() noexcept

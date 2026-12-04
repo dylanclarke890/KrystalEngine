@@ -38,10 +38,6 @@ namespace krys::web
     explicit SVGPathByteStreamBuilder(SVGPathByteStream &byteStream) noexcept;
 
   private:
-    void IncrementPathSegmentCount() noexcept final
-    {
-    }
-
     KRYS_NODISCARD bool ContinueConsuming() noexcept final
     {
       return true;

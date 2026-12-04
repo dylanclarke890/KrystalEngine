@@ -54,19 +54,11 @@ namespace krys::web
   class RenderLayerCompositor;
   class Scrollbar;
 
-  enum CompositingLayerType : uint8
-  {
-    NormalCompositingLayer,    // non-tiled layer with backing store
-    TiledCompositingLayer,     // tiled layer (always has backing store)
-    MediaCompositingLayer,     // layer that contains an image, video, WebGL or plugin
-    ContainerCompositingLayer, // layer with no backing store
-  };
-
   /// @brief Controls the compositing behavior for a single RenderLayer. It holds the various GraphicsLayers,
   /// and makes decisions about intra-layer rendering optimizations.
   ///
   /// There is one RenderLayerBacking for each RenderLayer that is composited.
-  // FIXME: Event regions, accelerated animations, tiled backings, video, canvases, models, HDR and display
+  // FIXME: Event regions, accelerated animations, video, canvases, models, HDR and display
   // list drawing for tests, once there are any.
   class RenderLayerBacking final : public GraphicsLayerClient
   {
@@ -120,14 +112,11 @@ namespace krys::web
     bool _artificiallyInflatedBounds {false}; // bounds had to be made non-zero to make transform-origin work
     bool _isMainFrameRenderViewLayer {false};
     bool _isRootFrameRenderViewLayer {false};
-    bool _isFrameLayerWithTiledBacking {false};
     bool _requiresOwnBackingStore {true};
     bool _canCompositeFilters {false};
     bool _canCompositeBackdropFilters {false};
     bool _backgroundLayerPaintsFixedRootBackground {false};
-    bool _requiresBackgroundLayer {false};
     bool _hasSubpixelRounding {false};
-    bool _shouldPaintUsingCompositeCopy {false};
 
   public:
     explicit RenderLayerBacking(RenderLayer &layer) noexcept;
@@ -183,12 +172,12 @@ namespace krys::web
     // Layer to clip children
     KRYS_NODISCARD bool HasClippingLayer() const noexcept
     {
-      return _childContainmentLayer && !_isFrameLayerWithTiledBacking;
+      return _childContainmentLayer != nullptr;
     }
 
     KRYS_NODISCARD GraphicsLayer *ClippingLayer() const noexcept
     {
-      return !_isFrameLayerWithTiledBacking ? _childContainmentLayer.get() : nullptr;
+      return _childContainmentLayer.get();
     }
 
     KRYS_NODISCARD bool HasAncestorClippingLayers() const noexcept
@@ -241,13 +230,6 @@ namespace krys::web
     }
 
     KRYS_NODISCARD bool NeedsRepaintOnCompositedScroll() const noexcept;
-
-    KRYS_NODISCARD bool RequiresBackgroundLayer() const noexcept
-    {
-      return _requiresBackgroundLayer;
-    }
-
-    void SetRequiresBackgroundLayer(bool requiresBackgroundLayer) noexcept;
 
     KRYS_NODISCARD bool HasScrollingLayer() const noexcept
     {
@@ -311,13 +293,6 @@ namespace krys::web
 
     void PositionOverflowControlsLayers() noexcept;
 
-    KRYS_NODISCARD bool IsFrameLayerWithTiledBacking() const noexcept
-    {
-      return _isFrameLayerWithTiledBacking;
-    }
-
-    void AdjustTiledBackingCoverage() noexcept;
-
     void UpdateDebugIndicators(bool showBorder, bool showRepaintCounter) noexcept;
 
     bool StartAnimation(double timeOffset, const GraphicsLayerAnimation &animation,
@@ -334,7 +309,6 @@ namespace krys::web
     void ResumeAnimations() noexcept;
 
     // GraphicsLayerClient interface
-    void TiledBackingUsageChanged(const GraphicsLayer *, bool usingTiledBacking) noexcept override;
 
     void NotifyAnimationStarted(const GraphicsLayer *, const utf8_string &,
                                 MonotonicTime::duration) noexcept override;
@@ -347,9 +321,6 @@ namespace krys::web
                        EnumSet<GraphicsLayerPaintBehavior> layerPaintBehavior) noexcept override;
 
     KRYS_NODISCARD float DeviceScaleFactor() const noexcept override;
-
-    KRYS_NODISCARD float
-      ContentsScaleMultiplierForNewTiles(const GraphicsLayer *layer) const noexcept override;
 
     KRYS_NODISCARD bool PaintsOpaquelyAtNonIntegralScales(const GraphicsLayer *) const noexcept override;
 
@@ -391,9 +362,6 @@ namespace krys::web
 
     KRYS_NODISCARD LayoutRect ContentsBox() const noexcept;
 
-    // For informative purposes only.
-    KRYS_NODISCARD CompositingLayerType GetCompositingLayerType() const noexcept;
-
     KRYS_NODISCARD GraphicsLayer *LayerForHorizontalScrollbar() const noexcept
     {
       return _layerForHorizontalScrollbar.get();
@@ -423,11 +391,6 @@ namespace krys::web
       return _canCompositeFilters;
     }
 
-    KRYS_NODISCARD bool CanCompositeBackdropFilters() const noexcept
-    {
-      return _canCompositeBackdropFilters;
-    }
-
     // For testing only.
     void SetUsesDisplayListDrawing(bool usesDisplayListDrawing) noexcept;
 
@@ -437,10 +400,6 @@ namespace krys::web
     void CreatePrimaryGraphicsLayer() noexcept;
 
     void DestroyGraphicsLayers() noexcept;
-
-    void WillDestroyLayer(const GraphicsLayer *layer) noexcept;
-
-    KRYS_NODISCARD LayoutRect CompositedBoundsIncludingMargin() const noexcept;
 
     KRYS_NODISCARD Ref<GraphicsLayer>
       CreateGraphicsLayer(const utf8_string &name,
@@ -494,15 +453,11 @@ namespace krys::web
 
     void UpdateMaskingLayerGeometry() noexcept;
 
-    void UpdateRootLayerConfiguration() noexcept;
-
     void UpdatePaintingPhases() noexcept;
 
     void SetBackgroundLayerPaintsFixedRootBackground(bool backgroundLayerPaintsFixedRootBackground) noexcept;
 
     KRYS_NODISCARD LayoutSize ContentOffsetInCompositingLayer() const noexcept;
-
-    KRYS_NODISCARD LayoutSize OffsetRelativeToRendererOriginForDescendantLayers() const noexcept;
 
     void EnsureClippingStackLayers(LayerAncestorClippingStack &clippingStack) noexcept;
 
@@ -581,16 +536,6 @@ namespace krys::web
     KRYS_NODISCARD bool HasVisibleNonCompositedDescendants() const noexcept;
 
     KRYS_NODISCARD bool ShouldClipCompositedBounds() const noexcept;
-
-    KRYS_NODISCARD bool HasTiledBackingFlatteningLayer() const noexcept
-    {
-      return _childContainmentLayer && _isFrameLayerWithTiledBacking;
-    }
-
-    KRYS_NODISCARD GraphicsLayer *TileCacheFlatteningLayer() const noexcept
-    {
-      return _isFrameLayerWithTiledBacking ? _childContainmentLayer.get() : nullptr;
-    }
 
     void PaintIntoLayer(const GraphicsLayer *graphicsLayer, GraphicsContext &context,
                         const RectI &paintDirtyRect, EnumSet<PaintBehavior> paintBehavior) noexcept;

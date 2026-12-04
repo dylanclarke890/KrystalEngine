@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Parser/SizesAttributeParser.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 
 namespace krys::web::css::tests

@@ -5,14 +5,12 @@
 #include "Krystal.Gfx.Tests/Golden.hpp"
 #include "Krystal.Gfx.Tests/TestDevice.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Text/FontFaceCache.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerTransformAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Transforms/ScaleTransformOperation.hpp"
+#include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include <string>
 
@@ -163,22 +161,19 @@ namespace krys::boo::tests
     }
 
     /// @brief A long linear animation, so it's still running when the tree is composited.
-    KRYS_NODISCARD Ref<web::GraphicsLayerAnimation> LongAnimation() noexcept
+    KRYS_NODISCARD web::GraphicsLayerAnimation LongAnimation() noexcept
     {
-      auto animation = web::GraphicsLayerAnimation::Create();
-      animation->SetDuration(100.0);
-      animation->SetTimingFunction(web::LinearTimingFunction::Create());
-      return animation;
+      return {.IterationDuration = 100};
     }
 
     /// @brief Filter keyframes that hold @p filter throughout.
     KRYS_NODISCARD web::GraphicsLayerKeyframeValueList HeldFilter(web::AnimatedProperty property,
-                                                                  Ref<web::FilterOperation> filter) noexcept
+                                                                  FilterFunction filter) noexcept
     {
-      web::FilterOperations filters(List<Ref<web::FilterOperation>> {krys::move(filter)});
+      List<FilterFunction> filters {krys::move(filter)};
       web::GraphicsLayerKeyframeValueList keyframes(property);
-      keyframes.Insert(CreateUnique<web::GraphicsLayerFilterAnimationValue>(0, filters));
-      keyframes.Insert(CreateUnique<web::GraphicsLayerFilterAnimationValue>(1, filters));
+      keyframes.Insert({0, filters});
+      keyframes.Insert({1, filters});
       return keyframes;
     }
   }
@@ -214,7 +209,7 @@ namespace krys::boo::tests
 
     auto blurred = fixture.CreateLayer(u8"blurred", {30, 140}, {100, 70});
     blurred->SetDrawsContent(true);
-    CHECK(blurred->SetFilters(web::FilterOperations {{web::BlurFilterOperation::Create(3)}}));
+    CHECK(blurred->SetFilters({FilterFunction::Blur(3)}));
     client.ContentsByName[u8"blurred"] = {Rgb(0xEF476F), {30, 20, 40, 30}, Rgb(0xFFD166)};
 
     auto clipping = fixture.CreateLayer(u8"clipping", {170, 140}, {80, 70});
@@ -396,11 +391,10 @@ namespace krys::boo::tests
       web::GraphicsLayerKeyframeValueList keyframes(web::AnimatedProperty::Scale);
       for (double keyTime : {0.0, 1.0})
       {
-        keyframes.Insert(CreateUnique<web::GraphicsLayerTransformAnimationValue>(
-          keyTime, web::TransformOperations(
-                     web::ScaleTransformOperation::Create(1, 1, web::TransformOperation::Type::Scale))));
+        keyframes.Insert({keyTime, web::TransformOperations(web::TransformOperation(
+                                     {web::ScaleOperation {1, 1}, web::TransformOperationType::Scale}))});
       }
-      REQUIRE(box->AddAnimation(keyframes, LongAnimation().get(), u8"scale", 0));
+      REQUIRE(box->AddAnimation(keyframes, LongAnimation(), u8"scale", 0));
 
       auto image = fixture.Composite(*root);
       CHECK(PixelAt(image, 50, 50)[3] == 0);
@@ -409,10 +403,10 @@ namespace krys::boo::tests
 
     SECTION("a filter animation filters the layer")
     {
-      REQUIRE(box->AddAnimation(
-        HeldFilter(web::AnimatedProperty::Filter,
-                   web::BasicColorMatrixFilterOperation::Create(1, web::FilterOperation::Type::Grayscale)),
-        LongAnimation().get(), u8"grey", 0));
+      REQUIRE(
+        box->AddAnimation(HeldFilter(web::AnimatedProperty::Filter,
+                                     FilterFunction::ColourFunction(FilterFunction::Kind::Grayscale, 1)),
+                          LongAnimation(), u8"grey", 0));
 
       auto pixel = PixelAt(fixture.Composite(*root), 50, 50);
       CHECK(pixel[0] == pixel[1]);
@@ -422,15 +416,13 @@ namespace krys::boo::tests
 
     SECTION("a backdrop filter animation needs a backdrop, and doesn't filter the layer")
     {
-      auto keyframes =
-        HeldFilter(web::AnimatedProperty::WebkitBackdropFilter,
-                   web::BasicColorMatrixFilterOperation::Create(1, web::FilterOperation::Type::Grayscale));
-      CHECK_FALSE(box->AddAnimation(keyframes, LongAnimation().get(), u8"backdrop", 0));
+      auto keyframes = HeldFilter(web::AnimatedProperty::WebkitBackdropFilter,
+                                  FilterFunction::ColourFunction(FilterFunction::Kind::Grayscale, 1));
+      CHECK_FALSE(box->AddAnimation(keyframes, LongAnimation(), u8"backdrop", 0));
 
-      box->SetBackdropFilters(web::FilterOperations(List<Ref<web::FilterOperation>> {
-        web::BasicColorMatrixFilterOperation::Create(0, web::FilterOperation::Type::Grayscale)}));
+      box->SetBackdropFilters({FilterFunction::ColourFunction(FilterFunction::Kind::Grayscale, 0)});
       box->SetBackdropFiltersRect(RoundedRect(RectF {0, 0, 100, 100}));
-      REQUIRE(box->AddAnimation(keyframes, LongAnimation().get(), u8"backdrop", 0));
+      REQUIRE(box->AddAnimation(keyframes, LongAnimation(), u8"backdrop", 0));
       CHECK(PixelAt(fixture.Composite(*root), 50, 50) == Array<uint8, 4> {239, 71, 111, 255});
     }
   }

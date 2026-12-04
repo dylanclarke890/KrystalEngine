@@ -83,22 +83,6 @@ namespace krys::web
     }
   }
 
-  void LegacyRenderSVGResourceFilterPrimitive::MarkFilterEffectForRepaint(FilterEffect *effect) noexcept
-  {
-    auto *parent = DynamicDowncast<LegacyRenderSVGResourceFilter>(Parent());
-    if (!parent)
-    {
-      return;
-    }
-
-    if (effect)
-    {
-      parent->MarkFilterForRepaint(*effect);
-    }
-
-    parent->MarkAllClientLayersForInvalidation();
-  }
-
   void LegacyRenderSVGResourceFilterPrimitive::MarkFilterEffectForRebuild() noexcept
   {
     auto *parent = DynamicDowncast<LegacyRenderSVGResourceFilter>(Parent());

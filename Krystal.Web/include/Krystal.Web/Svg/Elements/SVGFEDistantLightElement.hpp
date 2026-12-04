@@ -5,7 +5,7 @@
 namespace krys::web
 {
   /// @brief The `<feDistantLight>` element: an infinitely distant light source, in a direction.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEDistantLightElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEDistantLightElement
   class SVGFEDistantLightElement final : public SVGFELightElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEDistantLightElement);
@@ -14,7 +14,7 @@ namespace krys::web
     explicit SVGFEDistantLightElement(Document &document) noexcept;
 
   private:
-    KRYS_NODISCARD Ref<LightSource> GetLightSource() const noexcept final;
+    KRYS_NODISCARD FilterLightSource Light() const noexcept final;
   };
 }
 

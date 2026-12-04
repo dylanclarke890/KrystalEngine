@@ -31,9 +31,7 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
-#include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
-#include "Krystal.Web/Graphics/Transforms/ScaleTransformOperation.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInheritedData.hpp"
@@ -47,7 +45,6 @@
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Style/Values/Text/TextTransform.hpp"
 #include "Krystal.Web/Style/Values/TextDecoration/TextDecorationLine.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/ScaleTransformFunction.hpp"
 #include <algorithm>
 
 namespace krys::web::style
@@ -281,7 +278,7 @@ namespace krys::web::style
 
   float ComputedStyleBase::ComputedFontSize() const noexcept
   {
-    return GetFontDescription().ComputedSize();
+    return GetFontDescription().ComputedSize;
   }
 
   const LineHeight &ComputedStyleBase::SpecifiedLineHeight() const noexcept
@@ -323,14 +320,14 @@ namespace krys::web::style
 
       auto oldFontDescription = GetFontDescription();
 
-      bool oldShouldDisableLigatures = oldFontDescription.ShouldDisableLigaturesForSpacing();
+      bool oldShouldDisableLigatures = oldFontDescription.DisableLigaturesForSpacing;
       bool newShouldDisableLigatures = newLetterSpacing != 0;
 
       // Switching letter-spacing between zero and non-zero requires updating to enable/disable ligatures.
       if (oldShouldDisableLigatures != newShouldDisableLigatures)
       {
         auto newFontDescription = oldFontDescription;
-        newFontDescription.SetShouldDisableLigaturesForSpacing(newShouldDisableLigatures);
+        newFontDescription.DisableLigaturesForSpacing = newShouldDisableLigatures;
         SetFontDescription(krys::move(newFontDescription));
       }
     }
@@ -350,14 +347,14 @@ namespace krys::web::style
 
       auto oldFontDescription = GetFontDescription();
 
-      bool oldShouldDisableLigatures = oldFontDescription.ShouldDisableLigaturesForSpacing();
+      bool oldShouldDisableLigatures = oldFontDescription.DisableLigaturesForSpacing;
       bool newShouldDisableLigatures = newLetterSpacing != 0;
 
       // Switching letter-spacing between zero and non-zero requires updating to enable/disable ligatures.
       if (oldShouldDisableLigatures != newShouldDisableLigatures)
       {
         auto newFontDescription = oldFontDescription;
-        newFontDescription.SetShouldDisableLigaturesForSpacing(newShouldDisableLigatures);
+        newFontDescription.DisableLigaturesForSpacing = newShouldDisableLigatures;
         std::ignore = SetFontDescriptionWithoutUpdate(krys::move(newFontDescription));
       }
     }

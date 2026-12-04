@@ -23,8 +23,8 @@
 
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Graphics/Filters/Filter.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterEffectGeometry.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Properties/SVGAnimatedPropertyImpl.hpp"
@@ -33,16 +33,13 @@
 
 namespace krys::web
 {
-  class FilterEffect;
   class GraphicsContext;
 
-  /// @brief A filter primitive element: its subregion and result name, and the filter effect it creates.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFilterPrimitiveStandardAttributes
+  /// @brief A filter primitive element: its subregion and result name, and the primitive it is.
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFilterPrimitiveStandardAttributes
   class SVGFilterPrimitiveStandardAttributes : public SVGElement
   {
   private:
-    RefPtr<FilterEffect> _effect;
-
     // Spec: If the x/y attribute is not specified, the effect is as if a value of "0%" were specified.
     // Spec: If the width/height attribute is not specified, the effect is as if a value of "100%" were
     // specified.
@@ -122,23 +119,22 @@ namespace krys::web
       return {};
     }
 
-    KRYS_NODISCARD RefPtr<FilterEffect> GetFilterEffect(const FilterEffectVector &inputs,
-                                                        const GraphicsContext &destinationContext) noexcept;
-
+    /// @brief Rebuilds the filters using the primitive, after an attribute or style it's built from changes.
     void PrimitiveAttributeChanged(const QualifiedName &attribute) noexcept;
-
-    void MarkFilterEffectForRepaint() noexcept;
 
     void MarkFilterEffectForRebuild() noexcept;
 
     static void InvalidateFilterPrimitiveParent(SVGElement *element) noexcept;
+
+    /// @brief What the primitive does, as its attributes and style give it; none when they make it invalid.
+    KRYS_NODISCARD virtual Maybe<FilterPrimitive::Effect>
+      CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept = 0;
 
   protected:
     SVGFilterPrimitiveStandardAttributes(Document &document,
                                          UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
                                          SVGElementInterface interface) noexcept;
 
-    // Out of line: destroying _effect needs FilterEffect, which this header only forward-declares.
     ~SVGFilterPrimitiveStandardAttributes() noexcept override;
 
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
@@ -149,21 +145,6 @@ namespace krys::web
     void OnChildrenChanged() noexcept override;
 
     void PrimitiveAttributeOnChildChanged(const Element &child, const QualifiedName &attribute) noexcept;
-
-    virtual bool SetFilterEffectAttribute(FilterEffect &, const QualifiedName &) noexcept
-    {
-      return false;
-    }
-
-    virtual bool SetFilterEffectAttributeFromChild(FilterEffect &, const Element &,
-                                                   const QualifiedName &) noexcept
-    {
-      return false;
-    }
-
-    KRYS_NODISCARD virtual RefPtr<FilterEffect>
-      CreateFilterEffect(const FilterEffectVector &inputs,
-                         const GraphicsContext &destinationContext) const noexcept = 0;
 
   private:
     KRYS_NODISCARD bool IsFilterEffect() const noexcept override

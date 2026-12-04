@@ -27,17 +27,14 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/FilterValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Filters/FEGaussianBlur.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
-#include "Krystal.Web/Rendering/Style/DropShadowFilterOperationWithStyleColor.hpp"
-#include "Krystal.Web/Rendering/Style/ReferenceFilterOperation.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/FilterEffects/BlurFunction.hpp"
 #include "Krystal.Web/Style/Values/FilterEffects/BrightnessFunction.hpp"
 #include "Krystal.Web/Style/Values/FilterEffects/ContrastFunction.hpp"
 #include "Krystal.Web/Style/Values/FilterEffects/DropShadowFunction.hpp"
-#include "Krystal.Web/Style/Values/FilterEffects/FilterInterpolation.hpp"
 #include "Krystal.Web/Style/Values/FilterEffects/FilterReference.hpp"
 #include "Krystal.Web/Style/Values/FilterEffects/GrayscaleFunction.hpp"
 #include "Krystal.Web/Style/Values/FilterEffects/HueRotateFunction.hpp"
@@ -46,80 +43,108 @@
 #include "Krystal.Web/Style/Values/FilterEffects/SaturateFunction.hpp"
 #include "Krystal.Web/Style/Values/FilterEffects/SepiaFunction.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
+#include <algorithm>
+#include <ranges>
 
 namespace krys::web::style
 {
+  krys::FilterFunction DropShadowFilter::Resolved(const krys::Colour &currentColour) const noexcept
+  {
+    return krys::FilterFunction::DropShadow(Location, StdDeviation, Colour.ResolveColor(currentColour));
+  }
+
+  namespace
+  {
+    /// @brief @p shadow as a Krystal.Paint function, which knows its effects; its colour doesn't matter.
+    KRYS_NODISCARD krys::FilterFunction ShadowFunctionOf(const DropShadowFilter &shadow) noexcept
+    {
+      return krys::FilterFunction::DropShadow(shadow.Location, shadow.StdDeviation, {});
+    }
+  }
+
+  bool FilterValue::IsSameKind(const FilterValue &other) const noexcept
+  {
+    if (Value.index() != other.Value.index())
+    {
+      return false;
+    }
+    const auto *function = Function();
+    return !function || function->Type == other.Function()->Type;
+  }
+
+  bool FilterValue::IsIdentity() const noexcept
+  {
+    return krys::SwitchOn(
+      Value, [](const krys::FilterFunction &function) { return krys::IsIdentity(function); },
+      [](const DropShadowFilter &shadow) { return krys::IsIdentity(ShadowFunctionOf(shadow)); },
+      [](const FilterReference &) { return false; });
+  }
+
+  bool FilterValue::AffectsOpacity() const noexcept
+  {
+    const auto *function = Function();
+    return !function || krys::AffectsOpacity(*function);
+  }
+
+  bool FilterValue::MovesPixels() const noexcept
+  {
+    const auto *function = Function();
+    return !function || krys::MovesPixels(*function);
+  }
+
+  IntOutsets FilterValue::Outsets() const noexcept
+  {
+    return krys::SwitchOn(
+      Value, [](const krys::FilterFunction &function) { return web::Outsets(function); },
+      [](const DropShadowFilter &shadow) { return web::Outsets(ShadowFunctionOf(shadow)); },
+      [](const FilterReference &) { return IntOutsets {}; });
+  }
+
   bool Filter::HasReferenceFilter() const noexcept
   {
-    return HasFilterOfType<FilterOperation::Type::Reference>();
+    return std::ranges::any_of(*this, [](const FilterValue &value) { return value.Reference(); });
   }
 
   bool Filter::IsReferenceFilter() const noexcept
   {
-    return size() == 1 && front()->GetType() == FilterOperation::Type::Reference;
+    return size() == 1 && front().Reference();
   }
 
   bool Filter::HasFilterThatRequiresRepaintForCurrentColorChange() const noexcept
   {
     return std::ranges::any_of(*this,
-                               [](const auto &op) { return op->RequiresRepaintForCurrentColorChange(); });
+                               [](const FilterValue &value)
+                               {
+                                 const auto *shadow = value.DropShadow();
+                                 return shadow && shadow->Colour.ContainsCurrentColor();
+                               });
   }
 
   bool Filter::HasFilterThatAffectsOpacity() const noexcept
   {
-    return std::ranges::any_of(*this, [](const auto &op) { return op->AffectsOpacity(); });
+    return std::ranges::any_of(*this, [](const FilterValue &value) { return value.AffectsOpacity(); });
   }
 
   bool Filter::HasFilterThatMovesPixels() const noexcept
   {
-    return std::ranges::any_of(*this, [](const auto &op) { return op->MovesPixels(); });
+    return std::ranges::any_of(*this, [](const FilterValue &value) { return value.MovesPixels(); });
   }
 
   bool Filter::HasFilterThatShouldBeRestrictedBySecurityOrigin() const noexcept
   {
-    return std::ranges::any_of(*this,
-                               [](const auto &op) { return op->ShouldBeRestrictedBySecurityOrigin(); });
+    // FIXME: Only references to filters that read other pixels (convolutions, displacement maps, morphology
+    // and lighting) need to be.
+    return HasReferenceFilter();
   }
 
   IntOutsets Filter::Outsets() const noexcept
   {
-    IntOutsets totalOutsets;
+    IntOutsets outsets;
     for (const auto &value : *this)
     {
-      const auto &operation = *value.Value;
-      switch (operation.GetType())
-      {
-        case FilterOperation::Type::Blur:
-        {
-          const auto &blurOperation = Downcast<BlurFilterOperation>(operation);
-          float stdDeviation = blurOperation.StdDeviation();
-          SizeI outsetSize = FEGaussianBlur::CalculateOutsetSize({stdDeviation, stdDeviation});
-          IntOutsets outsets {outsetSize.Height(), outsetSize.Width(), outsetSize.Height(),
-                              outsetSize.Width()};
-          totalOutsets += outsets;
-          break;
-        }
-        case FilterOperation::Type::DropShadow:
-        case FilterOperation::Type::DropShadowWithStyleColor:
-        {
-          const auto &dropShadowOperation = Downcast<DropShadowFilterOperationBase>(operation);
-          auto stdDeviation = static_cast<float>(dropShadowOperation.StdDeviation());
-          SizeI outsetSize = FEGaussianBlur::CalculateOutsetSize({stdDeviation, stdDeviation});
-
-          int top = std::max(0, outsetSize.Height() - dropShadowOperation.Y());
-          int right = std::max(0, outsetSize.Width() + dropShadowOperation.X());
-          int bottom = std::max(0, outsetSize.Height() + dropShadowOperation.Y());
-          int left = std::max(0, outsetSize.Width() - dropShadowOperation.X());
-
-          auto outsets = IntOutsets {top, right, bottom, left};
-          totalOutsets += outsets;
-          break;
-        }
-        case FilterOperation::Type::Reference: krys_debug_assert_msg(false, "Unreachable"); break;
-        default:                               break;
-      }
+      outsets += value.Outsets();
     }
-    return totalOutsets;
+    return outsets;
   }
 
   // MARK: - Conversions
@@ -128,51 +153,42 @@ namespace krys::web::style
 
   css::FilterData ToCSS<FilterValue>::operator()(const FilterValue &value, const RenderStyle &style) noexcept
   {
-    const auto &op = value.Value;
-    switch (op->GetType())
-    {
-      case FilterOperation::Type::Reference:
-        return css::FilterData {
-          css::FilterReference {ToCSSFilterReference(Downcast<ReferenceFilterOperation>(*op), style)}};
-      case FilterOperation::Type::Grayscale:
-        return css::FilterData {
-          css::GrayscaleFunction {ToCSSGrayscale(Downcast<BasicColorMatrixFilterOperation>(*op), style)}};
-      case FilterOperation::Type::Sepia:
-        return css::FilterData {
-          css::SepiaFunction {ToCSSSepia(Downcast<BasicColorMatrixFilterOperation>(*op), style)}};
-      case FilterOperation::Type::Saturate:
-        return css::FilterData {
-          css::SaturateFunction {ToCSSSaturate(Downcast<BasicColorMatrixFilterOperation>(*op), style)}};
-      case FilterOperation::Type::HueRotate:
-        return css::FilterData {
-          css::HueRotateFunction {ToCSSHueRotate(Downcast<BasicColorMatrixFilterOperation>(*op), style)}};
-      case FilterOperation::Type::Invert:
-        return css::FilterData {
-          css::InvertFunction {ToCSSInvert(Downcast<BasicComponentTransferFilterOperation>(*op), style)}};
-      case FilterOperation::Type::Opacity:
-        return css::FilterData {
-          css::OpacityFunction {ToCSSOpacity(Downcast<BasicComponentTransferFilterOperation>(*op), style)}};
-      case FilterOperation::Type::Brightness:
-        return css::FilterData {css::BrightnessFunction {
-          ToCSSBrightness(Downcast<BasicComponentTransferFilterOperation>(*op), style)}};
-      case FilterOperation::Type::Contrast:
-        return css::FilterData {
-          css::ContrastFunction {ToCSSContrast(Downcast<BasicComponentTransferFilterOperation>(*op), style)}};
-      case FilterOperation::Type::Blur:
-        return css::FilterData {css::BlurFunction {ToCSSBlur(Downcast<BlurFilterOperation>(*op), style)}};
-      case FilterOperation::Type::DropShadowWithStyleColor:
-        return css::FilterData {css::DropShadowFunction {
-          ToCSSDropShadow(Downcast<DropShadowFilterOperationWithStyleColor>(*op), style)}};
-      default: break;
-    }
-    krys_unreachable();
+    using Kind = krys::FilterFunction::Kind;
+    return krys::SwitchOn(
+      value.Value,
+      [&](const krys::FilterFunction &function) -> css::FilterData
+      {
+        switch (function.Type)
+        {
+          case Kind::Grayscale:
+            return css::FilterData {css::GrayscaleFunction {ToCSSGrayscale(function, style)}};
+          case Kind::Sepia: return css::FilterData {css::SepiaFunction {ToCSSSepia(function, style)}};
+          case Kind::Saturate:
+            return css::FilterData {css::SaturateFunction {ToCSSSaturate(function, style)}};
+          case Kind::HueRotate:
+            return css::FilterData {css::HueRotateFunction {ToCSSHueRotate(function, style)}};
+          case Kind::Invert:  return css::FilterData {css::InvertFunction {ToCSSInvert(function, style)}};
+          case Kind::Opacity: return css::FilterData {css::OpacityFunction {ToCSSOpacity(function, style)}};
+          case Kind::Brightness:
+            return css::FilterData {css::BrightnessFunction {ToCSSBrightness(function, style)}};
+          case Kind::Contrast:
+            return css::FilterData {css::ContrastFunction {ToCSSContrast(function, style)}};
+          case Kind::Blur:       return css::FilterData {css::BlurFunction {ToCSSBlur(function, style)}};
+          case Kind::DropShadow: break;
+        }
+        krys_unreachable();
+      },
+      [&](const DropShadowFilter &shadow) -> css::FilterData
+      { return css::FilterData {css::DropShadowFunction {ToCSSDropShadow(shadow, style)}}; },
+      [&](const FilterReference &reference) -> css::FilterData
+      { return css::FilterData {css::FilterReference {ToCSSFilterReference(reference, style)}}; });
   }
 
   FilterValue ToStyle<css::FilterData>::operator()(const css::FilterData &value,
                                                    const BuilderState &state) noexcept
   {
     return krys::SwitchOn(value, [&](const auto &function) -> FilterValue
-                          { return FilterValue {CreateFilterOperation(function, state)}; });
+                          { return CreateFilterValue(function, state); });
   }
 
   // MARK: (Filter)
@@ -234,16 +250,116 @@ namespace krys::web::style
 
   // MARK: - Blending
 
+  namespace
+  {
+    /// @brief @p from blended into @p to, either of which is missing (not both), which is the identity.
+    KRYS_NODISCARD FilterValue BlendFilterValues(const FilterValue *from, const FilterValue *to,
+                                                 const BlendingContext &context) noexcept
+    {
+      krys_debug_assert(from || to);
+      if (from && to && !from->IsSameKind(*to))
+      {
+        return *to;
+      }
+
+      const auto &either = to ? *to : *from;
+      if (either.Function())
+      {
+        return FilterValue {
+          web::Blend(from ? from->Function() : nullptr, to ? to->Function() : nullptr, context)};
+      }
+      if (either.DropShadow())
+      {
+        // Shadows blend their colours resolved against each end's current colour.
+        Maybe<krys::FilterFunction> fromShadow;
+        if (from)
+        {
+          fromShadow = from->DropShadow()->Resolved(context.FromCurrentColor);
+        }
+        Maybe<krys::FilterFunction> toShadow;
+        if (to)
+        {
+          toShadow = to->DropShadow()->Resolved(context.ToCurrentColor);
+        }
+        auto blended =
+          web::Blend(fromShadow ? &*fromShadow : nullptr, toShadow ? &*toShadow : nullptr, context);
+        return DropShadowFilter {.Location = blended.Offset,
+                                 .StdDeviation = blended.ShadowStandardDeviation(),
+                                 .Colour = style::Color {blended.ShadowColour}};
+      }
+      // References don't interpolate (CanBlend), so they're swapped halfway.
+      return context.Progress > 0.5 && to ? *to : (from ? *from : *to);
+    }
+  }
+
+  // https://drafts.csswg.org/filter-effects-1/#interpolation-of-filters
   bool Blending<Filter>::CanBlend(const Filter &from, const Filter &to,
                                   CompositeOperation compositeOperation) noexcept
   {
-    return CanBlendFilterLists(from._value, to._value, compositeOperation);
+    // We can't interpolate between lists if a reference filter is involved.
+    if (from.HasReferenceFilter() || to.HasReferenceFilter())
+    {
+      return false;
+    }
+
+    // Additive and accumulative composition will always yield interpolation.
+    if (compositeOperation != CompositeOperation::Replace)
+    {
+      return true;
+    }
+
+    // Lists interpolate when they start with the same functions, so either being empty is fine.
+    const auto &fromList = from._value;
+    const auto &toList = to._value;
+    for (size_t i = 0, length = std::min(fromList.size(), toList.size()); i < length; ++i)
+    {
+      if (!fromList[i].IsSameKind(toList[i]))
+      {
+        return false;
+      }
+    }
+    return true;
   }
 
   Filter Blending<Filter>::Blend(const Filter &from, const Filter &to,
                                  const BlendingContext &context) noexcept
   {
-    auto blendedFilterList = BlendFilterLists(from._value, to._value, context);
+    using FilterList = std::remove_cvref_t<decltype(from._value)>;
+    const auto &fromList = from._value;
+    const auto &toList = to._value;
+    const auto fromLength = fromList.size();
+    const auto toLength = toList.size();
+
+    auto blendedFilterList = [&]() -> FilterList
+    {
+      // Adding the lists appends one to the other.
+      if (context.CompositeOperation == CompositeOperation::Add)
+      {
+        krys_debug_assert(context.Progress == 1.0);
+        return FilterList {FilterList::Container(
+          std::from_range,
+          std::views::iota(0uz, fromLength + toLength)
+            | std::views::transform(
+              [&](auto index)
+              { return index < fromLength ? fromList[index] : toList[index - fromLength]; }))};
+      }
+
+      if (context.IsDiscrete)
+      {
+        krys_debug_assert(!context.Progress || context.Progress == 1.0);
+        return context.Progress ? toList : fromList;
+      }
+
+      // A function missing from the shorter list is blended with the identity.
+      return FilterList {FilterList::Container(
+        std::from_range, std::views::iota(0uz, std::max(fromLength, toLength))
+                           | std::views::transform(
+                             [&](auto index)
+                             {
+                               return BlendFilterValues(index < fromLength ? &fromList[index] : nullptr,
+                                                        index < toLength ? &toList[index] : nullptr, context);
+                             }))};
+    }();
 
     if (blendedFilterList.empty())
     {
@@ -255,18 +371,24 @@ namespace krys::web::style
 
   // MARK: - Platform
 
-  Ref<FilterOperation> ToPlatform<FilterValue>::operator()(const FilterValue &value) noexcept
+  Maybe<List<krys::FilterFunction>> ToFilterFunctions(const Filter &filter, const RenderStyle &style) noexcept
   {
-    return value.Value;
-  }
-
-  FilterOperations ToPlatform<Filter>::operator()(const Filter &value) noexcept
-  {
-    List<Ref<FilterOperation>> operations;
-    for (const auto &filterValue : value)
+    List<krys::FilterFunction> functions;
+    for (const auto &value : filter)
     {
-      operations.push_back(ConvertToPlatform(filterValue));
+      if (const auto *function = value.Function())
+      {
+        functions.push_back(*function);
+      }
+      else if (const auto *shadow = value.DropShadow())
+      {
+        functions.push_back(shadow->Resolved(style.Color()));
+      }
+      else
+      {
+        return null;
+      }
     }
-    return FilterOperations {krys::move(operations)};
+    return functions;
   }
 }

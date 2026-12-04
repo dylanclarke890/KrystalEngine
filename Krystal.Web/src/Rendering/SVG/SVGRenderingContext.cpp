@@ -28,11 +28,11 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
-#include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
+#include "Krystal.Web/Rendering/Painting/CSSFilterChain.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
@@ -66,9 +66,8 @@ namespace krys::web
 
   SVGRenderingContext::SVGRenderingContext(SVGRenderingContext &&other) noexcept
       : _renderer {other._renderer}, _paintInfo {other._paintInfo}, _savedContext {other._savedContext},
-        _filter {other._filter}, _cssFilter {krys::move(other._cssFilter)},
-        _cssFilterSwitcher {krys::move(other._cssFilterSwitcher)}, _savedPaintRect {other._savedPaintRect},
-        _renderingFlags {std::exchange(other._renderingFlags, {})},
+        _filter {other._filter}, _cssFilterSwitcher {krys::move(other._cssFilterSwitcher)},
+        _savedPaintRect {other._savedPaintRect}, _renderingFlags {std::exchange(other._renderingFlags, {})},
         _pathClippingIsEntirelyWithinRendererContents {other._pathClippingIsEntirelyWithinRendererContents}
   {
   }
@@ -270,7 +269,7 @@ namespace krys::web
       return {};
     }
     auto &element = const_cast<RenderElement &>(renderer);
-    return CSSFilterRenderer::CalculateOutsets(element, style.Filter(), renderer.ObjectBoundingBox());
+    return FilterOutsets(element, style.Filter(), renderer.ObjectBoundingBox());
   }
 
   void SVGRenderingContext::BeginCSSFilter() noexcept
@@ -281,16 +280,10 @@ namespace krys::web
     auto &renderer = *_renderer;
     const auto &style = renderer.Style();
     if (!style.HasFilter() || style.Filter().IsReferenceFilter() || renderer.IsLegacyRenderSVGRoot()
-        || CSSFilterRenderer::IsIdentity(renderer, style.Filter()))
+        || IsIdentityFilter(renderer, style.Filter()))
     {
       return;
     }
-    auto *frame = renderer.GetDocument().Frame();
-    if (!frame)
-    {
-      return;
-    }
-
     auto absoluteTransform = CalculateTransformationToOutermostCoordinateSystem(renderer);
     if (!absoluteTransform.IsInvertible())
     {
@@ -312,20 +305,14 @@ namespace krys::web
     (void)ImageBuffer::SizeNeedsClamping(sourceRect.Size(), scale);
 
     auto &context = _paintInfo->Context();
-    _cssFilter = CSSFilterRenderer::Create(
+    auto filter = BuildFilterChain(
       renderer, style.Filter(),
-      {.ReferenceBox = renderer.ObjectBoundingBox(), .FilterRegion = filterRegion, .Scale = scale},
-      frame->PreferredFilterRenderingModes(context), context);
-    if (!_cssFilter)
+      {.ReferenceBox = renderer.ObjectBoundingBox(), .FilterRegion = filterRegion, .Scale = scale}, context);
+    if (!filter)
     {
       return;
     }
-    _cssFilterSwitcher = GraphicsContextSwitcher::Create(context, sourceRect, RefPtr<Filter>(_cssFilter));
-    if (!_cssFilterSwitcher)
-    {
-      return;
-    }
-
+    _cssFilterSwitcher = GraphicsContextSwitcher::Create(context, sourceRect, krys::move(filter));
     _cssFilterSwitcher->BeginDrawSourceImage(context);
     _savedContext = &context;
     _savedPaintRect = _paintInfo->Rect;
@@ -350,9 +337,9 @@ namespace krys::web
 
     // The mask image has been created in the absolute coordinate space, as the image should not be scaled.
     // So the actual masking process has to be done in the absolute coordinate space as well.
-    context.ConcatCTM(absoluteTransform.Inverse().value_or(AffineTransform {}));
+    context.ConcatTransform(absoluteTransform.Inverse().value_or(AffineTransform {}));
     context.ClipToImageBuffer(*imageBuffer, RectF(absoluteTargetRect));
-    context.ConcatCTM(absoluteTransform);
+    context.ConcatTransform(absoluteTransform);
 
     // When nesting resources, with objectBoundingBox as content unit types, there's no use in caching the
     // resulting image buffer as the parent resource already caches the result.

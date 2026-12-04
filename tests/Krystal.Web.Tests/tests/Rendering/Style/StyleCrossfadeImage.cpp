@@ -3,7 +3,7 @@
 #include "Krystal.Image.Tests/TestImages.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"

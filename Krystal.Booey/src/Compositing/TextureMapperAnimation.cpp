@@ -19,111 +19,56 @@
 
 #include "Krystal.Booey/Compositing/TextureMapperAnimation.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFloatAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerTransformAnimationValue.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
+#include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include <algorithm>
+#include <cmath>
 
 namespace krys::boo
 {
   namespace
   {
-    KRYS_NODISCARD RefPtr<web::FilterOperation> BlendFunc(const web::FilterOperation *fromOp,
-                                                          web::FilterOperation &toOp, double progress,
-                                                          bool blendToPassthrough = false) noexcept
-    {
-      return toOp.Blend(fromOp, web::BlendingContext(progress), blendToPassthrough);
-    }
-
-    KRYS_NODISCARD web::FilterOperations ApplyFilterAnimation(const web::FilterOperations &from,
-                                                              const web::FilterOperations &to,
-                                                              double progress) noexcept
+    KRYS_NODISCARD List<krys::FilterFunction> ApplyFilterAnimation(Span<const krys::FilterFunction> from,
+                                                                   Span<const krys::FilterFunction> to,
+                                                                   double progress) noexcept
     {
       // First frame of an animation.
       if (!progress)
       {
-        return from;
+        return List<krys::FilterFunction>(from.begin(), from.end());
       }
 
       // Last frame of an animation.
-      if (progress == 1)
+      if (progress == 1 || (!from.empty() && !to.empty() && !web::FunctionKindsMatch(from, to)))
       {
-        return to;
+        return List<krys::FilterFunction>(to.begin(), to.end());
       }
 
-      if (!from.IsEmpty() && !to.IsEmpty() && !from.OperationsMatch(to))
+      // A function missing from one list is blended with the identity.
+      const auto size = std::max(from.size(), to.size());
+      List<krys::FilterFunction> functions;
+      functions.reserve(size);
+      for (size_t i = 0; i < size; ++i)
       {
-        return to;
+        functions.push_back(web::Blend(i < from.size() ? &from[i] : nullptr, i < to.size() ? &to[i] : nullptr,
+                                       web::BlendingContext(progress)));
       }
-
-      size_t fromSize = from.size();
-      size_t toSize = to.size();
-      size_t size = std::max(fromSize, toSize);
-
-      List<Ref<web::FilterOperation>> operations;
-      operations.reserve(size);
-
-      for (size_t i = 0; i < size; i++)
-      {
-        RefPtr<web::FilterOperation> fromOp;
-        if (i < fromSize)
-        {
-          fromOp = from[i];
-        }
-        RefPtr<web::FilterOperation> toOp;
-        if (i < toSize)
-        {
-          toOp = to[i];
-        }
-        RefPtr<web::FilterOperation> blendedOp =
-          toOp ? BlendFunc(fromOp.get(), *toOp, progress)
-               : (fromOp ? BlendFunc(nullptr, *fromOp, progress, true) : nullptr);
-        if (blendedOp)
-        {
-          operations.push_back(ShareRef(*blendedOp));
-        }
-        else if (progress > 0.5)
-        {
-          if (toOp)
-          {
-            operations.push_back(ShareRef(*toOp));
-          }
-          else
-          {
-            operations.emplace_back(web::PassthroughFilterOperation::Create());
-          }
-        }
-        else
-        {
-          if (fromOp)
-          {
-            operations.push_back(ShareRef(*fromOp));
-          }
-          else
-          {
-            operations.emplace_back(web::PassthroughFilterOperation::Create());
-          }
-        }
-      }
-
-      return web::FilterOperations(krys::move(operations));
+      return functions;
     }
 
-    KRYS_NODISCARD bool ShouldReverseAnimationValue(web::GraphicsLayerAnimation::Direction direction,
+    KRYS_NODISCARD bool ShouldReverseAnimationValue(web::PlaybackDirection direction,
                                                     int32 loopCount) noexcept
     {
-      using Direction = web::GraphicsLayerAnimation::Direction;
+      using Direction = web::PlaybackDirection;
       return (direction == Direction::Alternate && loopCount & 1)
              || (direction == Direction::AlternateReverse && !(loopCount & 1))
              || direction == Direction::Reverse;
     }
 
     KRYS_NODISCARD double NormalizedAnimationValue(double runningTime, double duration,
-                                                   web::GraphicsLayerAnimation::Direction direction,
+                                                   web::PlaybackDirection direction,
                                                    double iterationCount) noexcept
     {
       if (!duration)
@@ -140,20 +85,18 @@ namespace krys::boo
       return ShouldReverseAnimationValue(direction, loopCount) ? 1 - normalized : normalized;
     }
 
-    KRYS_NODISCARD double
-      NormalizedAnimationValueForFillsForwards(double iterationCount,
-                                               web::GraphicsLayerAnimation::Direction direction) noexcept
+    /// @brief The directed progress at the end of the last iteration: where a fractional count stops it in
+    /// its last iteration, or the whole of the last iteration.
+    /// @see https://drafts.csswg.org/web-animations-1/#calculating-the-simple-iteration-progress
+    KRYS_NODISCARD double NormalizedAnimationValueForFillsForwards(double iterationCount,
+                                                                   web::PlaybackDirection direction) noexcept
     {
-      using Direction = web::GraphicsLayerAnimation::Direction;
-      if (direction == Direction::Normal)
-      {
-        return 1;
-      }
-      if (direction == Direction::Reverse)
-      {
-        return 0;
-      }
-      return ShouldReverseAnimationValue(direction, static_cast<int32>(iterationCount)) ? 1 : 0;
+      double wholeIterations = 0;
+      const double fraction = std::modf(iterationCount, &wholeIterations);
+      const bool endsMidIteration = fraction || !iterationCount;
+      const double progress = endsMidIteration ? fraction : 1;
+      const auto lastIteration = static_cast<int32>(endsMidIteration ? wholeIterations : wholeIterations - 1);
+      return ShouldReverseAnimationValue(direction, lastIteration) ? 1 - progress : progress;
     }
 
     KRYS_NODISCARD float ApplyOpacityAnimation(float fromOpacity, float toOpacity, double progress) noexcept
@@ -195,64 +138,18 @@ namespace krys::boo
       web::Blend(from, to, web::BlendingContext(progress)).Apply(matrix);
       return matrix;
     }
-
-    KRYS_NODISCARD const web::TimingFunction &
-      TimingFunctionForAnimationValue(const web::GraphicsLayerAnimationValue &animationValue,
-                                      const TextureMapperAnimation &animation) noexcept
-    {
-      if (const auto *function = animationValue.GetTimingFunction())
-      {
-        return *function;
-      }
-      if (const auto *function = animation.GetTimingFunction())
-      {
-        return *function;
-      }
-      return web::CubicBezierTimingFunction::DefaultTimingFunction();
-    }
   }
 
   TextureMapperAnimation::TextureMapperAnimation(utf8_stringview name,
-                                                 // NOLINTNEXTLINE(modernize-pass-by-value): explicit copy.
                                                  const web::GraphicsLayerKeyframeValueList &keyframes,
                                                  const web::GraphicsLayerAnimation &animation,
-                                                 MonotonicTime::duration startTime, web::Seconds pauseTime,
-                                                 State state) noexcept
-      : _name(name), _keyframes(keyframes),
-        _timingFunction(animation.DefaultTimingFunctionForKeyframes()
-                          ? animation.DefaultTimingFunctionForKeyframes()->Clone()
-                          : animation.GetTimingFunction()->Clone()),
-        _iterationCount(animation.IterationCount()), _duration(animation.Duration().value_or(0)),
-        _direction(animation.GetDirection()), _fillsForwards(animation.FillsForwards()),
-        _startTime(startTime), _pauseTime(pauseTime), _lastRefreshedTime(startTime), _state(state)
+                                                 MonotonicTime::duration now, web::Seconds offset) noexcept
+      : _name(name), _keyframes(keyframes), _easing(animation.Easing),
+        _keyframeEasing(animation.KeyframeEasing), _playbackRate(animation.PlaybackRate),
+        _iterationCount(animation.Iterations), _duration(animation.IterationDuration),
+        _direction(animation.Direction), _fillsForwards(animation.FillsForwards()), _totalRunningTime(offset),
+        _lastRefreshedTime(now), _state(State::Playing)
   {
-  }
-
-  TextureMapperAnimation::TextureMapperAnimation(const TextureMapperAnimation &other) noexcept
-      : _name(other._name), _keyframes(other._keyframes), _timingFunction(other._timingFunction->Clone()),
-        _iterationCount(other._iterationCount), _duration(other._duration), _direction(other._direction),
-        _fillsForwards(other._fillsForwards), _startTime(other._startTime), _pauseTime(other._pauseTime),
-        _totalRunningTime(other._totalRunningTime), _lastRefreshedTime(other._lastRefreshedTime),
-        _state(other._state), _suspended(other._suspended)
-  {
-  }
-
-  TextureMapperAnimation &TextureMapperAnimation::operator=(const TextureMapperAnimation &other) noexcept
-  {
-    _name = other._name;
-    _keyframes = other._keyframes;
-    _timingFunction = other._timingFunction->Clone();
-    _iterationCount = other._iterationCount;
-    _duration = other._duration;
-    _direction = other._direction;
-    _fillsForwards = other._fillsForwards;
-    _startTime = other._startTime;
-    _pauseTime = other._pauseTime;
-    _totalRunningTime = other._totalRunningTime;
-    _lastRefreshedTime = other._lastRefreshedTime;
-    _state = other._state;
-    _suspended = other._suspended;
-    return *this;
   }
 
   void TextureMapperAnimation::Apply(ApplicationResult &applicationResults, MonotonicTime::duration time,
@@ -286,11 +183,12 @@ namespace krys::boo
     // flash.
 
     auto totalRunningTime = ComputeTotalRunningTime(time);
-    double normalizedValue =
-      NormalizedAnimationValue(totalRunningTime.count(), _duration, _direction, _iterationCount);
+    // Played backwards, it can pass its start before the main thread stops it.
+    double normalizedValue = NormalizedAnimationValue(std::max(0.0, totalRunningTime.count()), _duration,
+                                                      _direction, _iterationCount);
 
-    if (_iterationCount != web::GraphicsLayerAnimation::IterationCountInfinite
-        && totalRunningTime.count() >= _duration * _iterationCount)
+    // An infinite animation never gets there.
+    if (totalRunningTime.count() >= _duration * _iterationCount)
     {
       _state = State::Stopped;
       _pauseTime = {};
@@ -299,42 +197,25 @@ namespace krys::boo
 
     applicationResults.HasRunningAnimations |= (_state == State::Playing);
 
-    if (!normalizedValue)
+    // The effect's easing applies to the iteration's progress, then the interval's easing between its
+    // keyframes. An easing can overshoot, in which case the first or last interval extrapolates.
+    // @see https://drafts.csswg.org/web-animations-1/#calculating-the-transformed-progress
+    // @see https://drafts.csswg.org/web-animations-1/#the-effect-value-of-a-keyframe-animation-effect
+    const double progress = _easing.TransformProgress(normalizedValue, _duration);
+    size_t interval = 0;
+    while (interval + 2 < _keyframes.Size() && progress >= _keyframes.At(interval + 1).KeyTime)
     {
-      ApplyInternal(applicationResults, _keyframes.At(0), _keyframes.At(1), 0);
-      return;
+      ++interval;
     }
-
-    if (normalizedValue == 1.0)
+    const auto &from = _keyframes.At(interval);
+    const auto &to = _keyframes.At(interval + 1);
+    const double length = to.KeyTime - from.KeyTime;
+    double intervalProgress = length ? (progress - from.KeyTime) / length : 1;
+    if (const auto &easing = from.Easing ? from.Easing : _keyframeEasing)
     {
-      ApplyInternal(applicationResults, _keyframes.At(_keyframes.Size() - 2),
-                    _keyframes.At(_keyframes.Size() - 1), 1);
-      return;
+      intervalProgress = easing->TransformProgress(intervalProgress, _duration);
     }
-    if (_keyframes.Size() == 2)
-    {
-      const auto &timingFunction = TimingFunctionForAnimationValue(_keyframes.At(0), *this);
-      normalizedValue = timingFunction.TransformProgress(normalizedValue, _duration);
-      ApplyInternal(applicationResults, _keyframes.At(0), _keyframes.At(1),
-                    static_cast<float>(normalizedValue));
-      return;
-    }
-
-    for (size_t i = 0; i < _keyframes.Size() - 1; ++i)
-    {
-      const auto &from = _keyframes.At(i);
-      const auto &to = _keyframes.At(i + 1);
-      if (from.KeyTime() > normalizedValue || to.KeyTime() < normalizedValue)
-      {
-        continue;
-      }
-
-      normalizedValue = (normalizedValue - from.KeyTime()) / (to.KeyTime() - from.KeyTime());
-      const auto &timingFunction = TimingFunctionForAnimationValue(from, *this);
-      normalizedValue = timingFunction.TransformProgress(normalizedValue, _duration);
-      ApplyInternal(applicationResults, from, to, static_cast<float>(normalizedValue));
-      break;
-    }
+    ApplyInternal(applicationResults, from, to, static_cast<float>(intervalProgress));
   }
 
   void TextureMapperAnimation::Pause(web::Seconds offset) noexcept
@@ -377,14 +258,14 @@ namespace krys::boo
 
     auto oldLastRefreshedTime = _lastRefreshedTime;
     _lastRefreshedTime = time;
-    _totalRunningTime += _lastRefreshedTime - oldLastRefreshedTime;
+    // Animation time passes at the playback rate.
+    _totalRunningTime += web::Seconds(_lastRefreshedTime - oldLastRefreshedTime) * _playbackRate;
     return _totalRunningTime;
   }
 
   void TextureMapperAnimation::ApplyInternal(ApplicationResult &applicationResults,
-                                             const web::GraphicsLayerAnimationValue &from,
-                                             const web::GraphicsLayerAnimationValue &to,
-                                             float progress) noexcept
+                                             const web::GraphicsLayerKeyframe &from,
+                                             const web::GraphicsLayerKeyframe &to, float progress) noexcept
   {
     switch (_keyframes.Property())
     {
@@ -394,22 +275,18 @@ namespace krys::boo
       case web::AnimatedProperty::Transform:
       {
         krys_debug_assert(applicationResults.Transform);
-        auto transform = ApplyTransformAnimation(
-          static_cast<const web::GraphicsLayerTransformAnimationValue &>(from).Value(),
-          static_cast<const web::GraphicsLayerTransformAnimationValue &>(to).Value(), progress);
+        auto transform = ApplyTransformAnimation(from.Get<web::TransformOperations>(),
+                                                 to.Get<web::TransformOperations>(), progress);
         applicationResults.Transform->Multiply(transform);
         return;
       }
       case web::AnimatedProperty::Opacity:
-        applicationResults.Opacity = ApplyOpacityAnimation(
-          static_cast<const web::GraphicsLayerFloatAnimationValue &>(from).Value(),
-          static_cast<const web::GraphicsLayerFloatAnimationValue &>(to).Value(), progress);
+        applicationResults.Opacity = ApplyOpacityAnimation(from.Get<float>(), to.Get<float>(), progress);
         return;
       case web::AnimatedProperty::Filter:
       case web::AnimatedProperty::WebkitBackdropFilter:
-        applicationResults.Filters = ApplyFilterAnimation(
-          static_cast<const web::GraphicsLayerFilterAnimationValue &>(from).Value(),
-          static_cast<const web::GraphicsLayerFilterAnimationValue &>(to).Value(), progress);
+        applicationResults.Filters = ApplyFilterAnimation(from.Get<List<krys::FilterFunction>>(),
+                                                          to.Get<List<krys::FilterFunction>>(), progress);
         return;
       default: krys_debug_assert(false);
     }

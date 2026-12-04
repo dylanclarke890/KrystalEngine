@@ -504,7 +504,7 @@ namespace krys::web
 
       extent.SetLocation(PointF(
         fragment.X,
-        fragment.Y - queryData->TextRenderer->ScaledFont().MetricsOfPrimaryFont().Ascent() / scalingFactor));
+        fragment.Y - queryData->TextRenderer->ScaledFont().MetricsOfPrimaryFont().Ascent / scalingFactor));
 
       if (startPosition)
       {
@@ -543,7 +543,7 @@ namespace krys::web
       float scalingFactor = textRenderer.ScalingFactor();
       krys_debug_assert(scalingFactor);
 
-      float baseline = textRenderer.ScaledFont().MetricsOfPrimaryFont().Ascent() / scalingFactor;
+      float baseline = textRenderer.ScaledFont().MetricsOfPrimaryFont().Ascent / scalingFactor;
 
       AffineTransform fragmentTransform;
       RectF fragmentRect(fragment.X, fragment.Y - baseline, fragment.Width, fragment.Height);

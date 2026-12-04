@@ -24,29 +24,16 @@
  */
 
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
+#include <algorithm>
 
 namespace krys::web
 {
-  void GraphicsLayerKeyframeValueList::Insert(UniquePtr<const GraphicsLayerAnimationValue> value) noexcept
+  void GraphicsLayerKeyframeValueList::Insert(GraphicsLayerKeyframe keyframe) noexcept
   {
-    for (size_t i = 0; i < _values.size(); ++i)
-    {
-      const auto *curValue = _values[i].get();
-      if (curValue->KeyTime() == value->KeyTime())
-      {
-        krys_debug_assert(false);
-        // insert after
-        _values.insert(_values.begin() + static_cast<ptrdiff_t>(i + 1), krys::move(value));
-        return;
-      }
-      if (curValue->KeyTime() > value->KeyTime())
-      {
-        // insert before
-        _values.insert(_values.begin() + static_cast<ptrdiff_t>(i), krys::move(value));
-        return;
-      }
-    }
-
-    _values.push_back(krys::move(value));
+    const auto position =
+      std::ranges::upper_bound(_keyframes, keyframe.KeyTime, {}, &GraphicsLayerKeyframe::KeyTime);
+    // Keyframes at the same time are merged before they get here.
+    krys_debug_assert(position == _keyframes.begin() || std::prev(position)->KeyTime != keyframe.KeyTime);
+    _keyframes.insert(position, krys::move(keyframe));
   }
 }

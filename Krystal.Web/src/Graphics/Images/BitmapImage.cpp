@@ -25,7 +25,7 @@
  */
 
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImageSource.hpp"
 #include "Krystal.Web/Graphics/Images/ImageObserver.hpp"
 

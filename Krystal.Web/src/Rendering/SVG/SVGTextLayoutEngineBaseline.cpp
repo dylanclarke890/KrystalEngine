@@ -21,7 +21,7 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutEngineBaseline.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextMetrics.hpp"
@@ -97,15 +97,15 @@ namespace krys::web
     }
 
     const FontMetrics &fontMetrics = _font.MetricsOfPrimaryFont();
-    float ascent = fontMetrics.Ascent();
-    float descent = fontMetrics.Descent();
+    float ascent = fontMetrics.Ascent;
+    float descent = fontMetrics.Descent;
 
     // Note: http://wiki.apache.org/xmlgraphics-fop/LineLayout/AlignmentHandling
     switch (baseline)
     {
       case AlignmentBaseline::BeforeEdge:
       case AlignmentBaseline::TextBeforeEdge: return ascent;
-      case AlignmentBaseline::Middle:         return fontMetrics.XHeight().value_or(0.f) / 2;
+      case AlignmentBaseline::Middle:         return fontMetrics.XHeight.value_or(0.f) / 2;
       case AlignmentBaseline::Central:        return (ascent - descent) / 2;
       case AlignmentBaseline::AfterEdge:
       case AlignmentBaseline::TextAfterEdge:
@@ -178,8 +178,8 @@ namespace krys::web
     // glyph.
 
     const FontMetrics &fontMetrics = _font.MetricsOfPrimaryFont();
-    float ascent = fontMetrics.Ascent();
-    float descent = fontMetrics.Descent();
+    float ascent = fontMetrics.Ascent;
+    float descent = fontMetrics.Descent;
 
     // Vertical orientation handling.
     if (isVerticalText)

@@ -2,8 +2,8 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascadeDescription.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCreationContext.hpp"
 #include "Krystal.Web/Loader/Cache/CachedFontClient.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
@@ -66,9 +66,9 @@ namespace krys::web::tests
     description.SetComputedSize(20);
     auto created = font->CreateFont(description, false, false, FontCreationContext {});
     REQUIRE(created);
-    CHECK(created->GetOrigin() == Font::Origin::Remote);
-    CHECK(created->PlatformData().FamilyName() == u8"Ahem");
-    CHECK(created->PlatformData().Size() == 20);
+    CHECK(created->GetOrigin() == FontOrigin::Remote);
+    CHECK(created->Instance().FamilyName() == u8"Ahem");
+    CHECK(created->Instance().Size == 20);
 
     // A client added once the font has loaded is told at once.
     FontLoadCounter late;

@@ -52,21 +52,6 @@ target_link_libraries(Krystal.Web PRIVATE harfbuzz::harfbuzz)
 find_package(LibXml2 REQUIRED)
 target_link_libraries(Krystal.Web PRIVATE LibXml2::LibXml2)
 
-# WOFF fonts: WOFF 2 with google/woff2 (static libraries without a CMake package) over Brotli, WOFF 1 with zlib.
-find_package(ZLIB REQUIRED)
-find_package(unofficial-brotli CONFIG REQUIRED)
-find_path(WOFF2_INCLUDE_DIR woff2/decode.h REQUIRED)
-find_library(WOFF2_DEC_LIBRARY_RELEASE woff2dec PATHS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH REQUIRED)
-find_library(WOFF2_DEC_LIBRARY_DEBUG woff2dec PATHS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib" NO_DEFAULT_PATH REQUIRED)
-find_library(WOFF2_COMMON_LIBRARY_RELEASE woff2common PATHS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH REQUIRED)
-find_library(WOFF2_COMMON_LIBRARY_DEBUG woff2common PATHS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib" NO_DEFAULT_PATH REQUIRED)
-target_include_directories(Krystal.Web PRIVATE "${WOFF2_INCLUDE_DIR}")
-target_link_libraries(Krystal.Web PRIVATE
-  ZLIB::ZLIB
-  optimized "${WOFF2_DEC_LIBRARY_RELEASE}" debug "${WOFF2_DEC_LIBRARY_DEBUG}"
-  optimized "${WOFF2_COMMON_LIBRARY_RELEASE}" debug "${WOFF2_COMMON_LIBRARY_DEBUG}"
-  unofficial::brotli::brotlidec)
-
 # Custom build step for python codegen scripts
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 find_program(GPERF_EXECUTABLE NAMES gperf REQUIRED)
@@ -1399,20 +1384,25 @@ set(KRYSTAL_WEB_FILEAPI_SOURCES
 )
 
 set(KRYSTAL_WEB_GRAPHICS_HEADERS
-  include/Krystal.Web/Graphics/Adwaita/Adwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/ButtonControlAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/ControlAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/ControlFactoryAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/InnerSpinButtonAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/MenuListAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/ProgressBarAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/SliderThumbAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/SliderTrackAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/TextFieldAdwaita.hpp
-  include/Krystal.Web/Graphics/Adwaita/ToggleButtonAdwaita.hpp
-  include/Krystal.Web/Graphics/Animation/AnimationUtilities.hpp
-  include/Krystal.Web/Graphics/Animation/IterationCompositeOperation.hpp
-  include/Krystal.Web/Graphics/Animation/TimingFunction.hpp
+  include/Krystal.Web/Graphics/Blending/BlendingContext.hpp
+  include/Krystal.Web/Graphics/Blending/IterationCompositeOperation.hpp
+  include/Krystal.Web/Graphics/Context/GraphicsContext.hpp
+  include/Krystal.Web/Graphics/Context/GraphicsContextState.hpp
+  include/Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp
+  include/Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp
+  include/Krystal.Web/Graphics/Context/NullGraphicsContext.hpp
+  include/Krystal.Web/Graphics/Context/TransparencyLayerContextSwitcher.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/Adwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/ButtonControlAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/ControlAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/ControlFactoryAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/InnerSpinButtonAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/MenuListAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/ProgressBarAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/SliderThumbAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/SliderTrackAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/TextFieldAdwaita.hpp
+  include/Krystal.Web/Graphics/Controls/Adwaita/ToggleButtonAdwaita.hpp
   include/Krystal.Web/Graphics/Controls/ButtonPart.hpp
   include/Krystal.Web/Graphics/Controls/ColorWellPart.hpp
   include/Krystal.Web/Graphics/Controls/ControlFactory.hpp
@@ -1435,74 +1425,40 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/DisplayLists/DisplayListItem.hpp
   include/Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp
   include/Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp
-  include/Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp
-  include/Krystal.Web/Graphics/Filters/DistantLightSource.hpp
-  include/Krystal.Web/Graphics/Filters/FEBlend.hpp
-  include/Krystal.Web/Graphics/Filters/FEColorMatrix.hpp
-  include/Krystal.Web/Graphics/Filters/FEComponentTransfer.hpp
-  include/Krystal.Web/Graphics/Filters/FEComposite.hpp
-  include/Krystal.Web/Graphics/Filters/FEConvolveMatrix.hpp
-  include/Krystal.Web/Graphics/Filters/FEDiffuseLighting.hpp
-  include/Krystal.Web/Graphics/Filters/FEDisplacementMap.hpp
-  include/Krystal.Web/Graphics/Filters/FEDropShadow.hpp
-  include/Krystal.Web/Graphics/Filters/FEFlood.hpp
-  include/Krystal.Web/Graphics/Filters/FEGaussianBlur.hpp
-  include/Krystal.Web/Graphics/Filters/FEImage.hpp
-  include/Krystal.Web/Graphics/Filters/FELighting.hpp
-  include/Krystal.Web/Graphics/Filters/FEMerge.hpp
-  include/Krystal.Web/Graphics/Filters/FEMorphology.hpp
-  include/Krystal.Web/Graphics/Filters/FEOffset.hpp
-  include/Krystal.Web/Graphics/Filters/FESpecularLighting.hpp
-  include/Krystal.Web/Graphics/Filters/FETile.hpp
-  include/Krystal.Web/Graphics/Filters/FETurbulence.hpp
-  include/Krystal.Web/Graphics/Filters/Filter.hpp
-  include/Krystal.Web/Graphics/Filters/FilterEffect.hpp
-  include/Krystal.Web/Graphics/Filters/FilterEffectApplier.hpp
   include/Krystal.Web/Graphics/Filters/FilterEffectGeometry.hpp
-  include/Krystal.Web/Graphics/Filters/FilterFunction.hpp
-  include/Krystal.Web/Graphics/Filters/FilterGraphBuilder.hpp
-  include/Krystal.Web/Graphics/Filters/FilterImage.hpp
-  include/Krystal.Web/Graphics/Filters/FilterOperation.hpp
-  include/Krystal.Web/Graphics/Filters/FilterOperations.hpp
-  include/Krystal.Web/Graphics/Filters/FilterRenderingMode.hpp
-  include/Krystal.Web/Graphics/Filters/FilterResults.hpp
+  include/Krystal.Web/Graphics/Filters/FilterFunctions.hpp
+  include/Krystal.Web/Graphics/Filters/FilterGeometry.hpp
+  include/Krystal.Web/Graphics/Filters/FilterOutsets.hpp
+  include/Krystal.Web/Graphics/Filters/FilterPrimitive.hpp
+  include/Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp
   include/Krystal.Web/Graphics/Filters/FilterStyle.hpp
-  include/Krystal.Web/Graphics/Filters/LightSource.hpp
-  include/Krystal.Web/Graphics/Filters/PointLightSource.hpp
-  include/Krystal.Web/Graphics/Filters/SourceAlpha.hpp
-  include/Krystal.Web/Graphics/Filters/SourceGraphic.hpp
-  include/Krystal.Web/Graphics/Filters/SpotLightSource.hpp
+  include/Krystal.Web/Graphics/Filters/ResolvedFilter.hpp
+  include/Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp
+  include/Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCache.hpp
+  include/Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCharacters.hpp
+  include/Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp
+  include/Krystal.Web/Graphics/Fonts/Cascade/FontCascadeFonts.hpp
+  include/Krystal.Web/Graphics/Fonts/Cascade/FontRanges.hpp
+  include/Krystal.Web/Graphics/Fonts/FallbackFontCache.hpp
   include/Krystal.Web/Graphics/Fonts/Font.hpp
-  include/Krystal.Web/Graphics/Fonts/FontBaseline.hpp
   include/Krystal.Web/Graphics/Fonts/FontCache.hpp
-  include/Krystal.Web/Graphics/Fonts/FontCascade.hpp
-  include/Krystal.Web/Graphics/Fonts/FontCascadeCache.hpp
-  include/Krystal.Web/Graphics/Fonts/FontCascadeDescription.hpp
-  include/Krystal.Web/Graphics/Fonts/FontCascadeFonts.hpp
   include/Krystal.Web/Graphics/Fonts/FontCreationContext.hpp
-  include/Krystal.Web/Graphics/Fonts/FontCustomPlatformData.hpp
   include/Krystal.Web/Graphics/Fonts/FontDatabase.hpp
   include/Krystal.Web/Graphics/Fonts/FontDescription.hpp
   include/Krystal.Web/Graphics/Fonts/FontFeatureValues.hpp
   include/Krystal.Web/Graphics/Fonts/FontGenericFamilies.hpp
+  include/Krystal.Web/Graphics/Fonts/FontInstance.hpp
   include/Krystal.Web/Graphics/Fonts/FontMetrics.hpp
   include/Krystal.Web/Graphics/Fonts/FontPalette.hpp
   include/Krystal.Web/Graphics/Fonts/FontPaletteValues.hpp
-  include/Krystal.Web/Graphics/Fonts/FontPlatformData.hpp
-  include/Krystal.Web/Graphics/Fonts/FontRanges.hpp
   include/Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp
   include/Krystal.Web/Graphics/Fonts/FontSelector.hpp
   include/Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp
   include/Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp
-  include/Krystal.Web/Graphics/Fonts/Glyph.hpp
-  include/Krystal.Web/Graphics/Fonts/GlyphBuffer.hpp
-  include/Krystal.Web/Graphics/Fonts/GlyphBufferMembers.hpp
-  include/Krystal.Web/Graphics/Fonts/GlyphMetricsMap.hpp
   include/Krystal.Web/Graphics/Fonts/GlyphPage.hpp
   include/Krystal.Web/Graphics/Fonts/OpenTypeMathData.hpp
-  include/Krystal.Web/Graphics/Fonts/SystemFallbackFontCache.hpp
   include/Krystal.Web/Graphics/Fonts/SystemFonts.hpp
-  include/Krystal.Web/Graphics/Fonts/WOFFFileFormat.hpp
+  include/Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp
   include/Krystal.Web/Graphics/Geometry/BoxExtents.hpp
   include/Krystal.Web/Graphics/Geometry/BoxSides.hpp
   include/Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp
@@ -1516,10 +1472,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Geometry/RectCorners.hpp
   include/Krystal.Web/Graphics/Geometry/RectEdges.hpp
   include/Krystal.Web/Graphics/Gradient.hpp
-  include/Krystal.Web/Graphics/GraphicsContext.hpp
-  include/Krystal.Web/Graphics/GraphicsContextState.hpp
-  include/Krystal.Web/Graphics/GraphicsContextStateSaver.hpp
-  include/Krystal.Web/Graphics/GraphicsContextSwitcher.hpp
   include/Krystal.Web/Graphics/GraphicsTypes.hpp
   include/Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp
   include/Krystal.Web/Graphics/ImageBuffers/ImageBufferBackend.hpp
@@ -1546,28 +1498,14 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Layers/ContentsFormat.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayer.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp
-  include/Krystal.Web/Graphics/Layers/GraphicsLayerAnimationValue.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerClient.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerFactory.hpp
-  include/Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp
-  include/Krystal.Web/Graphics/Layers/GraphicsLayerFloatAnimationValue.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerTransform.hpp
-  include/Krystal.Web/Graphics/Layers/GraphicsLayerTransformAnimationValue.hpp
   include/Krystal.Web/Graphics/Layers/LayerTreeAsTextOptions.hpp
-  include/Krystal.Web/Graphics/Layers/PlatformLayerIdentifier.hpp
-  include/Krystal.Web/Graphics/NullGraphicsContext.hpp
-  include/Krystal.Web/Graphics/Paths/DashArray.hpp
-  include/Krystal.Web/Graphics/Paths/Path.hpp
-  include/Krystal.Web/Graphics/Paths/PathElement.hpp
-  include/Krystal.Web/Graphics/Paths/PathImpl.hpp
-  include/Krystal.Web/Graphics/Paths/PathSegment.hpp
-  include/Krystal.Web/Graphics/Paths/PathSegmentData.hpp
-  include/Krystal.Web/Graphics/Paths/PathStream.hpp
-  include/Krystal.Web/Graphics/Paths/PathTraversalState.hpp
-  include/Krystal.Web/Graphics/Paths/RotationDirection.hpp
+  include/Krystal.Web/Graphics/Path.hpp
   include/Krystal.Web/Graphics/Pattern.hpp
   include/Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp
   include/Krystal.Web/Graphics/RenderingMode.hpp
@@ -1576,41 +1514,35 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/SourceBrush.hpp
   include/Krystal.Web/Graphics/SourceBrushLogicalGradient.hpp
   include/Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp
+  include/Krystal.Web/Graphics/TextRuns/GlyphBuffer.hpp
   include/Krystal.Web/Graphics/TextRuns/StringTruncator.hpp
   include/Krystal.Web/Graphics/TextRuns/TabSize.hpp
   include/Krystal.Web/Graphics/TextRuns/TextRun.hpp
   include/Krystal.Web/Graphics/TextRuns/WidthCache.hpp
   include/Krystal.Web/Graphics/TextRuns/WidthIterator.hpp
-  include/Krystal.Web/Graphics/Transforms/IdentityTransformOperation.hpp
   include/Krystal.Web/Graphics/Transforms/LayoutTransforms.hpp
-  include/Krystal.Web/Graphics/Transforms/Matrix3DTransformOperation.hpp
-  include/Krystal.Web/Graphics/Transforms/MatrixTransformOperation.hpp
-  include/Krystal.Web/Graphics/Transforms/PerspectiveTransformOperation.hpp
-  include/Krystal.Web/Graphics/Transforms/RotateTransformOperation.hpp
-  include/Krystal.Web/Graphics/Transforms/ScaleTransformOperation.hpp
-  include/Krystal.Web/Graphics/Transforms/SkewTransformOperation.hpp
-  include/Krystal.Web/Graphics/Transforms/TransformOperation.hpp
   include/Krystal.Web/Graphics/Transforms/TransformOperations.hpp
   include/Krystal.Web/Graphics/Transforms/TransformOperationsSharedPrimitivesPrefix.hpp
   include/Krystal.Web/Graphics/Transforms/TransformState.hpp
-  include/Krystal.Web/Graphics/Transforms/TranslateTransformOperation.hpp
-  include/Krystal.Web/Graphics/TransparencyLayerContextSwitcher.hpp
 )
 
 set(KRYSTAL_WEB_GRAPHICS_SOURCES
-  src/Graphics/Adwaita/Adwaita.cpp
-  src/Graphics/Adwaita/ButtonControlAdwaita.cpp
-  src/Graphics/Adwaita/ControlAdwaita.cpp
-  src/Graphics/Adwaita/ControlFactoryAdwaita.cpp
-  src/Graphics/Adwaita/InnerSpinButtonAdwaita.cpp
-  src/Graphics/Adwaita/MenuListAdwaita.cpp
-  src/Graphics/Adwaita/ProgressBarAdwaita.cpp
-  src/Graphics/Adwaita/SliderThumbAdwaita.cpp
-  src/Graphics/Adwaita/SliderTrackAdwaita.cpp
-  src/Graphics/Adwaita/TextFieldAdwaita.cpp
-  src/Graphics/Adwaita/ToggleButtonAdwaita.cpp
-  src/Graphics/Animation/AnimationUtilities.cpp
-  src/Graphics/Animation/TimingFunction.cpp
+  src/Graphics/Blending/BlendingContext.cpp
+  src/Graphics/Context/GraphicsContext.cpp
+  src/Graphics/Context/GraphicsContextState.cpp
+  src/Graphics/Context/GraphicsContextSwitcher.cpp
+  src/Graphics/Context/TransparencyLayerContextSwitcher.cpp
+  src/Graphics/Controls/Adwaita/Adwaita.cpp
+  src/Graphics/Controls/Adwaita/ButtonControlAdwaita.cpp
+  src/Graphics/Controls/Adwaita/ControlAdwaita.cpp
+  src/Graphics/Controls/Adwaita/ControlFactoryAdwaita.cpp
+  src/Graphics/Controls/Adwaita/InnerSpinButtonAdwaita.cpp
+  src/Graphics/Controls/Adwaita/MenuListAdwaita.cpp
+  src/Graphics/Controls/Adwaita/ProgressBarAdwaita.cpp
+  src/Graphics/Controls/Adwaita/SliderThumbAdwaita.cpp
+  src/Graphics/Controls/Adwaita/SliderTrackAdwaita.cpp
+  src/Graphics/Controls/Adwaita/TextFieldAdwaita.cpp
+  src/Graphics/Controls/Adwaita/ToggleButtonAdwaita.cpp
   src/Graphics/Controls/ControlFactory.cpp
   src/Graphics/Controls/ControlPart.cpp
   src/Graphics/Controls/ControlStyle.cpp
@@ -1621,56 +1553,29 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/DisplayLists/DisplayListItem.cpp
   src/Graphics/DisplayLists/DisplayListItems.cpp
   src/Graphics/DisplayLists/DisplayListRecorder.cpp
-  src/Graphics/DisplayLists/DisplayListRecorderImpl.cpp
-  src/Graphics/Filters/DistantLightSource.cpp
-  src/Graphics/Filters/FEBlend.cpp
-  src/Graphics/Filters/FEColorMatrix.cpp
-  src/Graphics/Filters/FEComponentTransfer.cpp
-  src/Graphics/Filters/FEComposite.cpp
-  src/Graphics/Filters/FEConvolveMatrix.cpp
-  src/Graphics/Filters/FEDiffuseLighting.cpp
-  src/Graphics/Filters/FEDisplacementMap.cpp
-  src/Graphics/Filters/FEDropShadow.cpp
-  src/Graphics/Filters/FEFlood.cpp
-  src/Graphics/Filters/FEGaussianBlur.cpp
-  src/Graphics/Filters/FEImage.cpp
-  src/Graphics/Filters/FELighting.cpp
-  src/Graphics/Filters/FEMerge.cpp
-  src/Graphics/Filters/FEMorphology.cpp
-  src/Graphics/Filters/FEOffset.cpp
-  src/Graphics/Filters/FESpecularLighting.cpp
-  src/Graphics/Filters/FETile.cpp
-  src/Graphics/Filters/FETurbulence.cpp
-  src/Graphics/Filters/Filter.cpp
-  src/Graphics/Filters/FilterEffect.cpp
-  src/Graphics/Filters/FilterFunction.cpp
-  src/Graphics/Filters/FilterGraphBuilder.cpp
-  src/Graphics/Filters/FilterImage.cpp
-  src/Graphics/Filters/FilterOperation.cpp
-  src/Graphics/Filters/FilterOperations.cpp
-  src/Graphics/Filters/FilterResults.cpp
-  src/Graphics/Filters/PointLightSource.cpp
-  src/Graphics/Filters/SourceAlpha.cpp
-  src/Graphics/Filters/SourceGraphic.cpp
-  src/Graphics/Filters/SpotLightSource.cpp
+  src/Graphics/Filters/FilterFunctions.cpp
+  src/Graphics/Filters/FilterOutsets.cpp
+  src/Graphics/Filters/ResolvedFilter.cpp
+  src/Graphics/Fonts/Cascade/FontCascade.cpp
+  src/Graphics/Fonts/Cascade/FontCascadeCache.cpp
+  src/Graphics/Fonts/Cascade/FontCascadeCharacters.cpp
+  src/Graphics/Fonts/Cascade/FontCascadeDrawing.cpp
+  src/Graphics/Fonts/Cascade/FontCascadeDescription.cpp
+  src/Graphics/Fonts/Cascade/FontCascadeFonts.cpp
+  src/Graphics/Fonts/Cascade/FontCascadeMeasuring.cpp
+  src/Graphics/Fonts/Cascade/FontRanges.cpp
+  src/Graphics/Fonts/FallbackFontCache.cpp
   src/Graphics/Fonts/Font.cpp
   src/Graphics/Fonts/FontCache.cpp
-  src/Graphics/Fonts/FontCascade.cpp
-  src/Graphics/Fonts/FontCascadeCache.cpp
-  src/Graphics/Fonts/FontCascadeDescription.cpp
-  src/Graphics/Fonts/FontCascadeFonts.cpp
-  src/Graphics/Fonts/FontCustomPlatformData.cpp
   src/Graphics/Fonts/FontDatabase.cpp
   src/Graphics/Fonts/FontDescription.cpp
   src/Graphics/Fonts/FontFeatureValues.cpp
   src/Graphics/Fonts/FontGenericFamilies.cpp
   src/Graphics/Fonts/FontHarfBuzz.cpp
-  src/Graphics/Fonts/FontPlatformData.cpp
-  src/Graphics/Fonts/FontRanges.cpp
+  src/Graphics/Fonts/FontInstance.cpp
   src/Graphics/Fonts/FontSelectionAlgorithm.cpp
   src/Graphics/Fonts/OpenTypeMathData.cpp
-  src/Graphics/Fonts/SystemFallbackFontCache.cpp
-  src/Graphics/Fonts/WOFFFileFormat.cpp
+  src/Graphics/Fonts/WebFonts/WebFontData.cpp
   src/Graphics/Geometry/LayoutPoint.cpp
   src/Graphics/Geometry/LayoutRange.cpp
   src/Graphics/Geometry/LayoutRect.cpp
@@ -1679,9 +1584,6 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Geometry/LayoutUnit.cpp
   src/Graphics/Geometry/RayIntersection.cpp
   src/Graphics/Gradient.cpp
-  src/Graphics/GraphicsContext.cpp
-  src/Graphics/GraphicsContextState.cpp
-  src/Graphics/GraphicsContextSwitcher.cpp
   src/Graphics/GraphicsTypes.cpp
   src/Graphics/ImageBuffers/ImageBuffer.cpp
   src/Graphics/ImageBuffers/ImageBufferBackend.cpp
@@ -1703,16 +1605,9 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Images/SourceImage.cpp
   src/Graphics/Layers/ContentsFormat.cpp
   src/Graphics/Layers/GraphicsLayer.cpp
-  src/Graphics/Layers/GraphicsLayerAnimation.cpp
   src/Graphics/Layers/GraphicsLayerKeyframeValueList.cpp
   src/Graphics/Layers/GraphicsLayerTransform.cpp
-  src/Graphics/Paths/Path.cpp
-  src/Graphics/Paths/PathImpl.cpp
-  src/Graphics/Paths/PathSegment.cpp
-  src/Graphics/Paths/PathSegmentData.cpp
-  src/Graphics/Paths/PathStream.cpp
-  src/Graphics/Paths/PathTraversalState.cpp
-  src/Graphics/Paths/RotationDirection.cpp
+  src/Graphics/Path.cpp
   src/Graphics/Pattern.cpp
   src/Graphics/PlatformDynamicRangeLimit.cpp
   src/Graphics/RenderingMode.cpp
@@ -1721,19 +1616,9 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/TextRuns/ComplexTextControllerHarfBuzz.cpp
   src/Graphics/TextRuns/StringTruncator.cpp
   src/Graphics/TextRuns/WidthIterator.cpp
-  src/Graphics/Transforms/IdentityTransformOperation.cpp
   src/Graphics/Transforms/LayoutTransforms.cpp
-  src/Graphics/Transforms/Matrix3DTransformOperation.cpp
-  src/Graphics/Transforms/MatrixTransformOperation.cpp
-  src/Graphics/Transforms/PerspectiveTransformOperation.cpp
-  src/Graphics/Transforms/RotateTransformOperation.cpp
-  src/Graphics/Transforms/ScaleTransformOperation.cpp
-  src/Graphics/Transforms/SkewTransformOperation.cpp
-  src/Graphics/Transforms/TransformOperation.cpp
   src/Graphics/Transforms/TransformOperations.cpp
   src/Graphics/Transforms/TransformState.cpp
-  src/Graphics/Transforms/TranslateTransformOperation.cpp
-  src/Graphics/TransparencyLayerContextSwitcher.cpp
 )
 
 set(KRYSTAL_WEB_HISTORY_HEADERS
@@ -2701,7 +2586,7 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Painting/BorderEdge.hpp
   include/Krystal.Web/Rendering/Painting/BorderPainter.hpp
   include/Krystal.Web/Rendering/Painting/BorderShape.hpp
-  include/Krystal.Web/Rendering/Painting/CSSFilterRenderer.hpp
+  include/Krystal.Web/Rendering/Painting/CSSFilterChain.hpp
   include/Krystal.Web/Rendering/Painting/EllipsisBoxPainter.hpp
   include/Krystal.Web/Rendering/Painting/GapRects.hpp
   include/Krystal.Web/Rendering/Painting/ImageQualityController.hpp
@@ -2763,12 +2648,10 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Style/BorderValue.hpp
   include/Krystal.Web/Rendering/Style/CollapsedBorderValue.hpp
   include/Krystal.Web/Rendering/Style/CounterDirectives.hpp
-  include/Krystal.Web/Rendering/Style/DropShadowFilterOperationWithStyleColor.hpp
   include/Krystal.Web/Rendering/Style/GridArea.hpp
   include/Krystal.Web/Rendering/Style/GridSpan.hpp
   include/Krystal.Web/Rendering/Style/OutlineValue.hpp
   include/Krystal.Web/Rendering/Style/PositionTryOrder.hpp
-  include/Krystal.Web/Rendering/Style/ReferenceFilterOperation.hpp
   include/Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp
   include/Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp
   include/Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp
@@ -2962,7 +2845,7 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Painting/BorderEdge.cpp
   src/Rendering/Painting/BorderPainter.cpp
   src/Rendering/Painting/BorderShape.cpp
-  src/Rendering/Painting/CSSFilterRenderer.cpp
+  src/Rendering/Painting/CSSFilterChain.cpp
   src/Rendering/Painting/EllipsisBoxPainter.cpp
   src/Rendering/Painting/ImageQualityController.cpp
   src/Rendering/Painting/InlineBoxPainter.cpp
@@ -3011,11 +2894,9 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Shapes/ShapeOutsideInfo.cpp
   src/Rendering/Style/BorderData.cpp
   src/Rendering/Style/BorderValue.cpp
-  src/Rendering/Style/DropShadowFilterOperationWithStyleColor.cpp
   src/Rendering/Style/GridSpan.cpp
   src/Rendering/Style/OutlineValue.cpp
   src/Rendering/Style/PositionTryOrder.cpp
-  src/Rendering/Style/ReferenceFilterOperation.cpp
   src/Rendering/Style/RenderStyle.cpp
   src/Rendering/Style/RenderStyleBase.cpp
   src/Rendering/Style/RenderStyleConstants.cpp
@@ -3322,7 +3203,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/FilterEffects/ContrastFunction.hpp
   include/Krystal.Web/Style/Values/FilterEffects/DropShadowFunction.hpp
   include/Krystal.Web/Style/Values/FilterEffects/Filter.hpp
-  include/Krystal.Web/Style/Values/FilterEffects/FilterInterpolation.hpp
   include/Krystal.Web/Style/Values/FilterEffects/FilterReference.hpp
   include/Krystal.Web/Style/Values/FilterEffects/GrayscaleFunction.hpp
   include/Krystal.Web/Style/Values/FilterEffects/HueRotateFunction.hpp
@@ -3501,21 +3381,13 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/TextDecoration/TextShadow.hpp
   include/Krystal.Web/Style/Values/TextDecoration/TextUnderlineOffset.hpp
   include/Krystal.Web/Style/Values/TextDecoration/TextUnderlinePosition.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/Matrix3DTransformFunction.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/MatrixTransformFunction.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/PerspectiveTransformFunction.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/RotateTransformFunction.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/ScaleTransformFunction.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/SkewTransformFunction.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/TransformFunctionBase.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/TransformFunctionWrapper.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/TranslateTransformFunction.hpp
   include/Krystal.Web/Style/Values/Transforms/Perspective.hpp
   include/Krystal.Web/Style/Values/Transforms/PerspectiveOrigin.hpp
   include/Krystal.Web/Style/Values/Transforms/Rotate.hpp
   include/Krystal.Web/Style/Values/Transforms/Scale.hpp
   include/Krystal.Web/Style/Values/Transforms/Transform.hpp
   include/Krystal.Web/Style/Values/Transforms/TransformFunction.hpp
+  include/Krystal.Web/Style/Values/Transforms/TransformFunctions.hpp
   include/Krystal.Web/Style/Values/Transforms/TransformList.hpp
   include/Krystal.Web/Style/Values/Transforms/TransformOrigin.hpp
   include/Krystal.Web/Style/Values/Transforms/Translate.hpp
@@ -3775,19 +3647,12 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/TextDecoration/TextShadow.cpp
   src/Style/Values/TextDecoration/TextUnderlineOffset.cpp
   src/Style/Values/TextDecoration/TextUnderlinePosition.cpp
-  src/Style/Values/Transforms/Functions/Matrix3DTransformFunction.cpp
-  src/Style/Values/Transforms/Functions/MatrixTransformFunction.cpp
-  src/Style/Values/Transforms/Functions/PerspectiveTransformFunction.cpp
-  src/Style/Values/Transforms/Functions/RotateTransformFunction.cpp
-  src/Style/Values/Transforms/Functions/ScaleTransformFunction.cpp
-  src/Style/Values/Transforms/Functions/SkewTransformFunction.cpp
-  src/Style/Values/Transforms/Functions/TransformFunctionBase.cpp
-  src/Style/Values/Transforms/Functions/TranslateTransformFunction.cpp
   src/Style/Values/Transforms/Perspective.cpp
   src/Style/Values/Transforms/Rotate.cpp
   src/Style/Values/Transforms/Scale.cpp
   src/Style/Values/Transforms/Transform.cpp
   src/Style/Values/Transforms/TransformFunction.cpp
+  src/Style/Values/Transforms/TransformFunctions.cpp
   src/Style/Values/Transforms/TransformList.cpp
   src/Style/Values/Transforms/Translate.cpp
   src/Style/Values/Transitions/SingleTransitionProperty.cpp
@@ -3803,11 +3668,7 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/Svg/Animation/SMILTimeContainer.hpp
   include/Krystal.Web/Svg/Animation/SVGSMILElement.hpp
   include/Krystal.Web/Svg/GradientAttributes.hpp
-  include/Krystal.Web/Svg/Graphics/Filters/SVGFilterEffectGraph.hpp
-  include/Krystal.Web/Svg/Graphics/Filters/SVGFilterExpression.hpp
-  include/Krystal.Web/Svg/Graphics/Filters/SVGFilterGraph.hpp
-  include/Krystal.Web/Svg/Graphics/Filters/SVGFilterPrimitiveGraph.hpp
-  include/Krystal.Web/Svg/Graphics/Filters/SVGFilterRenderer.hpp
+  include/Krystal.Web/Svg/Graphics/Filters/SVGFilterPrimitives.hpp
   include/Krystal.Web/Svg/Graphics/SVGImage.hpp
   include/Krystal.Web/Svg/Graphics/SVGImageCache.hpp
   include/Krystal.Web/Svg/Graphics/SVGImageClients.hpp
@@ -3822,12 +3683,12 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/Svg/Internals/SVGPathByteStreamBuilder.hpp
   include/Krystal.Web/Svg/Internals/SVGPathByteStreamSource.hpp
   include/Krystal.Web/Svg/Internals/SVGPathConsumer.hpp
+  include/Krystal.Web/Svg/Internals/SVGPathMeasureBuilder.hpp
   include/Krystal.Web/Svg/Internals/SVGPathParser.hpp
   include/Krystal.Web/Svg/Internals/SVGPathSegType.hpp
   include/Krystal.Web/Svg/Internals/SVGPathSource.hpp
   include/Krystal.Web/Svg/Internals/SVGPathStringBuilder.hpp
   include/Krystal.Web/Svg/Internals/SVGPathStringViewSource.hpp
-  include/Krystal.Web/Svg/Internals/SVGPathTraversalStateBuilder.hpp
   include/Krystal.Web/Svg/Internals/SVGPathUtilities.hpp
   include/Krystal.Web/Svg/LinearGradientAttributes.hpp
   include/Krystal.Web/Svg/PatternAttributes.hpp
@@ -4007,7 +3868,7 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/Svg/Animation/SMILTime.cpp
   src/Svg/Animation/SMILTimeContainer.cpp
   src/Svg/Animation/SVGSMILElement.cpp
-  src/Svg/Graphics/Filters/SVGFilterRenderer.cpp
+  src/Svg/Graphics/Filters/SVGFilterPrimitives.cpp
   src/Svg/Graphics/SVGImage.cpp
   src/Svg/Graphics/SVGImageCache.cpp
   src/Svg/Graphics/SVGImageForContainer.cpp
@@ -4020,10 +3881,10 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/Svg/Internals/SVGPathByteStream.cpp
   src/Svg/Internals/SVGPathByteStreamBuilder.cpp
   src/Svg/Internals/SVGPathByteStreamSource.cpp
+  src/Svg/Internals/SVGPathMeasureBuilder.cpp
   src/Svg/Internals/SVGPathParser.cpp
   src/Svg/Internals/SVGPathStringBuilder.cpp
   src/Svg/Internals/SVGPathStringViewSource.cpp
-  src/Svg/Internals/SVGPathTraversalStateBuilder.cpp
   src/Svg/Internals/SVGPathUtilities.cpp
   src/Svg/Properties/SVGAnimatedProperty.cpp
   src/Svg/Properties/SVGAnimatedPropertyImpl.cpp

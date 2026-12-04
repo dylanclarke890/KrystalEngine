@@ -28,7 +28,7 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
@@ -1095,7 +1095,7 @@ namespace krys::web
 
         // FIXME: The function to decide on the policy based on the transform should be a named function.
         // FIXME: It's not clear if this check is right. What about integral scale factors?
-        auto transform = context.GetCTM();
+        auto transform = context.GetTransform();
         if (transform.A() != 1 || (transform.D() != 1 && transform.D() != -1) || transform.B()
             || transform.C())
         {

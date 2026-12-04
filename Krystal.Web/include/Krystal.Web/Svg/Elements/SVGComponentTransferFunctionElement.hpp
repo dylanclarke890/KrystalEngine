@@ -21,7 +21,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Filters/FEComponentTransfer.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Properties/SVGAnimatedPropertyImpl.hpp"
 
@@ -79,7 +79,7 @@ namespace krys::web
 
   /// @brief The base of the transfer function elements: how their `<feComponentTransfer>` transfers one
   /// channel.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGComponentTransferFunctionElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGComponentTransferFunctionElement
   class SVGComponentTransferFunctionElement : public SVGElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGComponentTransferFunctionElement);

@@ -64,8 +64,8 @@ namespace krys::web::style
     // Only an angle was specified.
     if (list->size() == 1)
     {
-      return RotateTransformFunction::Create(ConvertCSSValueToStyle<Angle<>>(state, (*list)[0]),
-                                             TransformFunctionBase::Type::Rotate);
+      return TransformFunction(RotateFunction {0, 0, 1, ConvertCSSValueToStyle<Angle<>>(state, (*list)[0])},
+                               TransformFunctionType::Rotate);
     }
 
     // An axis identifier and angle were specified.
@@ -77,18 +77,18 @@ namespace krys::web::style
       switch (axis)
       {
         case css::ValueId::X:
-          return RotateTransformFunction::Create(1_css_number, 0_css_number, 0_css_number, angle,
-                                                 TransformFunctionBase::Type::RotateX);
+          return TransformFunction(RotateFunction {1_css_number, 0_css_number, 0_css_number, angle},
+                                   TransformFunctionType::RotateX);
         case css::ValueId::Y:
-          return RotateTransformFunction::Create(0_css_number, 1_css_number, 0_css_number, angle,
-                                                 TransformFunctionBase::Type::RotateY);
+          return TransformFunction(RotateFunction {0_css_number, 1_css_number, 0_css_number, angle},
+                                   TransformFunctionType::RotateY);
         case css::ValueId::Z:
-          return RotateTransformFunction::Create(0_css_number, 0_css_number, 1_css_number, angle,
-                                                 TransformFunctionBase::Type::RotateZ);
+          return TransformFunction(RotateFunction {0_css_number, 0_css_number, 1_css_number, angle},
+                                   TransformFunctionType::RotateZ);
         default: break;
       }
       krys_debug_assert_msg(false, "Unreachable");
-      return RotateTransformFunction::Create(angle, TransformFunctionType::Rotate);
+      return TransformFunction(RotateFunction {0, 0, 1, angle}, TransformFunctionType::Rotate);
     }
 
     krys_debug_assert(list->size() == 4);
@@ -99,7 +99,7 @@ namespace krys::web::style
     auto z = ConvertCSSValueToStyle<Number<>>(state, (*list)[2]);
     auto angle = ConvertCSSValueToStyle<Angle<>>(state, (*list)[3]);
 
-    return RotateTransformFunction::Create(x, y, z, angle, TransformFunctionType::Rotate3D);
+    return TransformFunction(RotateFunction {x, y, z, angle}, TransformFunctionType::Rotate3D);
   }
 
   // MARK: - Blending
@@ -107,64 +107,44 @@ namespace krys::web::style
   Rotate Blending<Rotate>::Blend(const Rotate &from, const Rotate &to,
                                  const BlendingContext &context) noexcept
   {
-    const auto &fromRotate = from._value;
-    const auto &toRotate = to._value;
-
-    if (!fromRotate && !toRotate)
+    if (!from._value && !to._value)
     {
       return css::keywords::None {};
     }
 
-    auto identity = [&](const auto &other)
+    // A missing rotate is the identity, of the other's type.
+    const auto identity = [](const TransformFunction &other)
     {
-      return RotateTransformFunction::Create(0_css_deg, other.GetType());
+      return TransformFunction(RotateFunction {0, 0, 1, 0_css_deg}, other.GetType());
     };
+    const auto fromFunction = from._value ? *from._value : identity(*to._value);
+    const auto toFunction = to._value ? *to._value : identity(*from._value);
 
-    auto fromFunction = fromRotate ? Ref<const RotateTransformFunction> {fromRotate} : identity(*toRotate);
-    auto toFunction = toRotate ? Ref<const RotateTransformFunction> {toRotate} : identity(*fromRotate);
-
-    // Ensure the two transforms have the same type.
-    if (!fromFunction->IsSameType(*toFunction))
+    // Functions of different types blend as the 3D one if either is 3D, else as the 2D one.
+    if (fromFunction.GetType() != toFunction.GetType())
     {
-      RefPtr<const RotateTransformFunction> normalizedFrom;
-      RefPtr<const RotateTransformFunction> normalizedTo;
-      if (fromFunction->Is3DOperation() || toFunction->Is3DOperation())
+      const bool is3D = fromFunction.Is3DOperation() || toFunction.Is3DOperation();
+      const auto normalised = [&](const TransformFunction &function)
       {
-        normalizedFrom =
-          RotateTransformFunction::Create(fromFunction->X(), fromFunction->Y(), fromFunction->Z(),
-                                          fromFunction->GetAngle(), TransformFunctionType::Rotate3D);
-        normalizedTo =
-          RotateTransformFunction::Create(toFunction->X(), toFunction->Y(), toFunction->Z(),
-                                          toFunction->GetAngle(), TransformFunctionType::Rotate3D);
-      }
-      else
-      {
-        normalizedFrom =
-          RotateTransformFunction::Create(fromFunction->GetAngle(), TransformFunctionType::Rotate);
-        normalizedTo = RotateTransformFunction::Create(toFunction->GetAngle(), TransformFunctionType::Rotate);
-      }
-      return Blend(Rotate {Ref<const RotateTransformFunction> {krys::move(normalizedFrom)}},
-                   Rotate {Ref<const RotateTransformFunction> {krys::move(normalizedTo)}}, context);
+        const auto &rotate = function.Get<RotateFunction>();
+        return is3D
+                 ? TransformFunction(rotate, TransformFunctionType::Rotate3D)
+                 : TransformFunction(RotateFunction {0, 0, 1, rotate.Angle}, TransformFunctionType::Rotate);
+      };
+      return Blend(Rotate {normalised(fromFunction)}, Rotate {normalised(toFunction)}, context);
     }
 
-    if (auto blendedFunction = toFunction->Blend(fromFunction.get(), context);
-        const auto *rotate = DynamicDowncast<RotateTransformFunction>(*blendedFunction))
-    {
-      return RotateTransformFunction::Create(rotate->X(), rotate->Y(), rotate->Z(), rotate->GetAngle(),
-                                             rotate->GetType());
-    }
-
-    return css::keywords::None {};
+    return BlendTransformFunctions(&fromFunction, toFunction, context);
   }
 
   // MARK: - Platform
 
-  RefPtr<TransformOperation> ToPlatform<Rotate>::operator()(const Rotate &value, const SizeF &size) noexcept
+  Maybe<TransformOperation> ToPlatform<Rotate>::operator()(const Rotate &value, const SizeF &size) noexcept
   {
     if (const auto &function = value._value)
     {
       return function->ToPlatform(size);
     }
-    return nullptr;
+    return null;
   }
 }

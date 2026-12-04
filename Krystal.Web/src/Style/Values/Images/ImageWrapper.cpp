@@ -27,7 +27,7 @@
 #include "Krystal.Web/Style/Values/Images/ImageWrapper.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCachedImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleFilterImage.hpp"

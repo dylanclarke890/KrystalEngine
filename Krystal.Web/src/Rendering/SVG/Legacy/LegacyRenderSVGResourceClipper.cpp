@@ -22,7 +22,7 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
@@ -283,7 +283,7 @@ namespace krys::web
       }
 
       GraphicsContext &maskContext = clipperData.ImageBuffer->Context();
-      maskContext.ConcatCTM(animatedLocalTransform);
+      maskContext.ConcatTransform(animatedLocalTransform);
 
       // clipPath can also be clipped by another clipPath.
       auto *resources = SVGResourcesCache::CachedResourcesForRenderer(*this);
@@ -334,12 +334,12 @@ namespace krys::web
     {
       maskContentTransformation.Translate(objectBoundingBox.Location());
       maskContentTransformation.Scale(objectBoundingBox.Size());
-      maskContext.ConcatCTM(maskContentTransformation);
+      maskContext.ConcatTransform(maskContentTransformation);
     }
     else if (usedZoom != 1)
     {
       maskContentTransformation.Scale(usedZoom);
-      maskContext.ConcatCTM(maskContentTransformation);
+      maskContext.ConcatTransform(maskContentTransformation);
     }
 
     // Switch to a paint behavior where all children of this <clipPath> will be rendered using special

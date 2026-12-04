@@ -106,7 +106,7 @@ namespace krys::web::html
 
     KRYS_NODISCARD Maybe<style::Filter> SetFilterStringWithoutUpdatingStyle(DOMStringView) noexcept override;
 
-    KRYS_NODISCARD RefPtr<web::Filter> CreateFilter(const RectF &bounds) const noexcept override;
+    KRYS_NODISCARD Maybe<FilterChain> CreateFilter(const RectF &bounds) const noexcept override;
 
     KRYS_NODISCARD IntOutsets CalculateFilterOutsets(const RectF &bounds) const noexcept override;
 

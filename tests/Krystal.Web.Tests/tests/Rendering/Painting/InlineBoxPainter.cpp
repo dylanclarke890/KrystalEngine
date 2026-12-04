@@ -14,7 +14,6 @@ namespace krys::web::tests
   (color #000000))
 (draw-glyphs
   (local-anchor (0,14))
-  (font-smoothing-mode auto)
   (length 2))
 (fill-composited-rect
   (rect at (13,-2) size 21x21)
@@ -47,11 +46,9 @@ namespace krys::web::tests
   (should-antialias 1))
 (draw-glyphs
   (local-anchor (15.34,14))
-  (font-smoothing-mode auto)
   (length 2))
 (draw-glyphs
   (local-anchor (34.24,14))
-  (font-smoothing-mode auto)
   (length 2)))");
   }
 
@@ -90,7 +87,6 @@ namespace krys::web::tests
   (should-antialias 1))
 (draw-glyphs
   (local-anchor (5,14))
-  (font-smoothing-mode auto)
   (length 3))
 (fill-composited-rect
   (rect at (0,16) size 27x21)
@@ -117,7 +113,6 @@ namespace krys::web::tests
   (should-antialias 1))
 (draw-glyphs
   (local-anchor (0,32))
-  (font-smoothing-mode auto)
   (length 3))
 (fill-composited-rect
   (rect at (0,34) size 29x21)
@@ -147,7 +142,6 @@ namespace krys::web::tests
   (should-antialias 1))
 (draw-glyphs
   (local-anchor (0,50))
-  (font-smoothing-mode auto)
   (length 3)))");
   }
 
@@ -188,7 +182,6 @@ namespace krys::web::tests
   (should-antialias 1))
 (draw-glyphs
   (local-anchor (2,14))
-  (font-smoothing-mode auto)
   (length 3))
 (fill-composited-rect
   (rect at (0,16) size 31x21)
@@ -221,7 +214,6 @@ namespace krys::web::tests
   (should-antialias 1))
 (draw-glyphs
   (local-anchor (2,32))
-  (font-smoothing-mode auto)
   (length 3)))");
   }
 
@@ -235,7 +227,6 @@ namespace krys::web::tests
   (color #000000))
 (draw-glyphs
   (local-anchor (0,14))
-  (font-smoothing-mode auto)
   (length 1))
 (fill-composited-rect
   (rect at (9,4) size 10x10)
@@ -244,7 +235,6 @@ namespace krys::web::tests
   (blend-mode normal))
 (draw-glyphs
   (local-anchor (18.90,14))
-  (font-smoothing-mode auto)
   (length 1)))");
   }
 
@@ -271,7 +261,6 @@ namespace krys::web::tests
   (color #000000))
 (draw-glyphs
   (local-anchor (0,14))
-  (font-smoothing-mode auto)
   (length 6)))");
   }
 }

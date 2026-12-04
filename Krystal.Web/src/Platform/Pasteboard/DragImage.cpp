@@ -29,10 +29,10 @@
 #include "Krystal.Web/Css/Font/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascadeDescription.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/TextRuns/StringTruncator.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
@@ -233,10 +233,10 @@ namespace krys::web
     KRYS_NODISCARD FontCascade DragLabelFont(const Settings &settings, float size, bool bold) noexcept
     {
       FontCascadeDescription description;
-      description.SetWeight(bold ? BoldWeightValue() : NormalWeightValue());
+      description.Selection.Weight = bold ? BoldWeightValue() : NormalWeightValue();
       const auto &family = settings.Values.SystemFonts[SystemFontKeyword::SmallCaption].Family;
-      description.SetOneFamily(family == null ? css::generic_font_family_names::StandardFamily() : family);
-      description.SetSpecifiedSize(size);
+      description.Families[0] = family == null ? css::generic_font_family_names::StandardFamily() : family;
+      description.SpecifiedSize = size;
       description.SetComputedSize(size);
       FontCascade result(krys::move(description));
       result.Update();
@@ -246,7 +246,7 @@ namespace krys::web
     void DrawTextAtPoint(GraphicsContext &context, utf8_stringview text, const PointI &point,
                          const FontCascade &font, const Colour &color) noexcept
     {
-      TextRun run(text);
+      TextRun run {.Text = text};
 
       context.SetFillColor(color);
       context.DrawBidiText(font, run, PointF(point));
@@ -286,11 +286,11 @@ namespace krys::web
     }
 
     // First step in drawing the link drag image width.
-    TextRun labelRun(label);
-    TextRun urlRun(urlString);
+    TextRun labelRun {.Text = label};
+    TextRun urlRun {.Text = urlString};
     SizeI labelSize(static_cast<int32>(labelFont.Width(labelRun)),
-                    labelFont.MetricsOfPrimaryFont().IntAscent()
-                      + labelFont.MetricsOfPrimaryFont().IntDescent());
+                    labelFont.MetricsOfPrimaryFont().RoundedAscent()
+                      + labelFont.MetricsOfPrimaryFont().RoundedDescent());
 
     if (labelSize.Width() > MaxDragLabelStringWidth)
     {
@@ -305,8 +305,8 @@ namespace krys::web
     if (drawUrlString)
     {
       urlStringSize.SetWidth(static_cast<int32>(urlFont.Width(urlRun)));
-      urlStringSize.SetHeight(urlFont.MetricsOfPrimaryFont().IntAscent()
-                              + urlFont.MetricsOfPrimaryFont().IntDescent());
+      urlStringSize.SetHeight(urlFont.MetricsOfPrimaryFont().RoundedAscent()
+                              + urlFont.MetricsOfPrimaryFont().RoundedDescent());
       imageSize.SetHeight(imageSize.Height() + urlStringSize.Height());
       if (urlStringSize.Width() > MaxDragLabelStringWidth)
       {
@@ -347,7 +347,7 @@ namespace krys::web
       PointI textPos(
         static_cast<int32>(DragLabelBorderX),
         static_cast<int32>(imageSize.Height()
-                           - (LabelBorderYOffset + urlFont.MetricsOfPrimaryFont().IntDescent())));
+                           - (LabelBorderYOffset + urlFont.MetricsOfPrimaryFont().RoundedDescent())));
       DrawDoubledTextAtPoint(context, urlString, textPos, urlFont, topColor, bottomColor);
     }
 

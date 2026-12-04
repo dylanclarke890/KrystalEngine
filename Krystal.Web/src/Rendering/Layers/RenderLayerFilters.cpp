@@ -31,14 +31,13 @@
 #include "Krystal.Web/Rendering/Layers/RenderLayerFilters.hpp"
 #include "Krystal.Web/Dom/Mixins/NonElementParentNode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextSwitcher.hpp"
-#include "Krystal.Web/Page/Frame.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp"
+#include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
-#include "Krystal.Web/Rendering/Painting/CSSFilterRenderer.hpp"
+#include "Krystal.Web/Rendering/Painting/CSSFilterChain.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
-#include "Krystal.Web/Rendering/Style/ReferenceFilterOperation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilter.hpp"
 #include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
@@ -62,17 +61,17 @@ namespace krys::web
 
   void RenderLayerFilters::ClearFilter() noexcept
   {
-    _filter = nullptr;
+    _filter = null;
   }
 
   bool RenderLayerFilters::HasFilterThatMovesPixels() const noexcept
   {
-    return _filter && _filter->HasFilterThatMovesPixels();
+    return _filter && _hasFilterThatMovesPixels;
   }
 
   bool RenderLayerFilters::HasFilterThatShouldBeRestrictedBySecurityOrigin() const noexcept
   {
-    return _filter && _filter->HasFilterThatShouldBeRestrictedBySecurityOrigin();
+    return _filter && _hasFilterThatShouldBeRestrictedBySecurityOrigin;
   }
 
   bool RenderLayerFilters::HasSourceImage() const noexcept
@@ -86,8 +85,8 @@ namespace krys::web
 
     for (const auto &value : filter)
     {
-      auto *referenceOperation = DynamicDowncast<style::ReferenceFilterOperation>(*value);
-      if (!referenceOperation)
+      const auto *reference = value.Reference();
+      if (!reference)
       {
         continue;
       }
@@ -102,8 +101,8 @@ namespace krys::web
       {
         continue;
       }
-      auto filterElement = dom::mixins::NonElementParentNode::GetElementById(
-        layer->Renderer().GetDocument(), referenceOperation->Fragment().View());
+      auto filterElement = dom::mixins::NonElementParentNode::GetElementById(layer->Renderer().GetDocument(),
+                                                                             reference->Fragment.View());
       if (!filterElement)
       {
         continue;
@@ -136,7 +135,7 @@ namespace krys::web
   bool RenderLayerFilters::IsIdentity(RenderElement &renderer) noexcept
   {
     const auto &filter = renderer.Style().Filter();
-    return CSSFilterRenderer::IsIdentity(renderer, filter);
+    return IsIdentityFilter(renderer, filter);
   }
 
   IntOutsets RenderLayerFilters::CalculateOutsets(RenderElement &renderer,
@@ -149,21 +148,14 @@ namespace krys::web
       return {};
     }
 
-    return CSSFilterRenderer::CalculateOutsets(renderer, filter, targetBoundingBox);
+    return FilterOutsets(renderer, filter, targetBoundingBox);
   }
 
   GraphicsContext *RenderLayerFilters::BeginFilterEffect(RenderElement &renderer, GraphicsContext &context,
                                                          const LayoutRect &filterBoxRect,
                                                          const LayoutRect &dirtyRect,
-                                                         const LayoutRect &layerRepaintRect,
                                                          const LayoutRect &clipRect) noexcept
   {
-    auto *frame = renderer.GetDocument().Frame();
-    if (!frame)
-    {
-      return nullptr;
-    }
-    auto preferredFilterRenderingModes = frame->PreferredFilterRenderingModes(context);
     auto outsets = CalculateOutsets(renderer, RectF(filterBoxRect));
 
     auto dirtyFilterRegion = dirtyRect;
@@ -190,70 +182,26 @@ namespace krys::web
       return nullptr;
     }
 
-    auto geometryReferenceGeometryChanged =
-      [](const FilterGeometry &existingGeometry, const FilterGeometry &newGeometry)
-    {
-      return existingGeometry.ReferenceBox != newGeometry.ReferenceBox
-             || existingGeometry.Scale != newGeometry.Scale;
-    };
-
-    auto geometry = FilterGeometry {
-      .ReferenceBox = RectF(filterBoxRect),
-      .FilterRegion = RectF(filterRegion),
-      .Scale = _filterScale,
-    };
-
-    bool hasUpdatedBackingStore = false;
-    if (!_filter || geometryReferenceGeometryChanged(_filter->Geometry(), geometry)
-        || _preferredFilterRenderingModes != preferredFilterRenderingModes)
-    {
-      // FIXME: This rebuilds the entire effects chain even if the filter style didn't change.
-      _filter = CSSFilterRenderer::Create(renderer, renderer.Style().Filter(), geometry,
-                                          preferredFilterRenderingModes, context);
-      hasUpdatedBackingStore = true;
-    }
-    else if (RectF(filterRegion) != _filter->FilterRegion())
-    {
-      _filter->SetFilterRegion(RectF(filterRegion));
-      hasUpdatedBackingStore = true;
-    }
-
-    _preferredFilterRenderingModes = preferredFilterRenderingModes;
-
+    const auto &style = renderer.Style().Filter();
+    _filter = BuildFilterChain(renderer, style,
+                               ClampedFilterGeometry({
+                                 .ReferenceBox = RectF(filterBoxRect),
+                                 .FilterRegion = RectF(filterRegion),
+                                 .Scale = _filterScale,
+                               }),
+                               context);
+    _hasFilterThatMovesPixels = style.HasFilterThatMovesPixels();
+    _hasFilterThatShouldBeRestrictedBySecurityOrigin =
+      style.HasFilterThatShouldBeRestrictedBySecurityOrigin();
     if (!_filter)
     {
       return nullptr;
     }
 
-    Ref<CSSFilterRenderer> filter = _filter;
-    if (!filter->HasFilterThatMovesPixels())
-    {
-      _repaintRect = dirtyRect;
-    }
-    else if (hasUpdatedBackingStore || !HasSourceImage())
-    {
-      _repaintRect = filterRegion;
-    }
-    else
-    {
-      _repaintRect = dirtyRect;
-      _repaintRect.Unite(layerRepaintRect);
-      _repaintRect.Intersect(filterRegion);
-    }
-
-    ResetDirtySourceRect();
-
-    if (!_targetSwitcher || hasUpdatedBackingStore)
-    {
-      auto sourceImageRect = RectF(dirtyFilterRegion);
-      _targetSwitcher = GraphicsContextSwitcher::Create(context, sourceImageRect, filter);
-    }
-
-    if (!_targetSwitcher)
-    {
-      return nullptr;
-    }
-
+    // The source is drawn afresh each paint: a buffer kept between paints would record every paint's drawing
+    // (display lists add to what they hold) and replay it all.
+    _repaintRect = _hasFilterThatMovesPixels ? filterRegion : dirtyRect;
+    _targetSwitcher = GraphicsContextSwitcher::Create(context, RectF(dirtyFilterRegion), _filter);
     _targetSwitcher->BeginClipAndDrawSourceImage(context, RectF(_repaintRect), RectF(clipRect));
 
     return _targetSwitcher->DrawingContext(context);

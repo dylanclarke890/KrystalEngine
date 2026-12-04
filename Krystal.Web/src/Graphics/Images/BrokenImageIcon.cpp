@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Graphics/Images/BrokenImageIcon.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 
 namespace krys::web
 {

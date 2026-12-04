@@ -14,7 +14,7 @@ namespace krys::web::style::tests
     CHECK(style.Display() == DisplayType::Block);
     CHECK(style.UserModify() == UserModify::ReadOnly);
     CHECK(style.ComputedFontSize() == 16);
-    CHECK(style.GetFontDescription().SpecifiedSize() == 16);
+    CHECK(style.GetFontDescription().SpecifiedSize == 16);
     CHECK(style.GetFontDescription().FirstFamily() == css::generic_font_family_names::StandardFamily());
     CHECK(style.GetFontDescription().KeywordSizeAsIdentifier() == css::ValueId::Medium);
 

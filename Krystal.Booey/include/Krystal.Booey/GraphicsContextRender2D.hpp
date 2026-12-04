@@ -3,7 +3,7 @@
 #include "Krystal.Booey/ImageBufferTextures.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
 #include "Krystal.Text/FontFaceCache.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 
 namespace krys::boo
 {
@@ -80,12 +80,12 @@ namespace krys::boo
 
     void StrokePath(const web::Path &) noexcept override;
 
-    void FillRect(const RectF &, RequiresClipToRect = RequiresClipToRect::Yes) noexcept override;
+    void FillRect(const RectF &, web::RequiresClipToRect = web::RequiresClipToRect::Yes) noexcept override;
 
     void FillRect(const RectF &, const Colour &) noexcept override;
 
     void FillRect(const RectF &, web::Gradient &, const AffineTransform &,
-                  RequiresClipToRect = RequiresClipToRect::Yes) noexcept override;
+                  web::RequiresClipToRect = web::RequiresClipToRect::Yes) noexcept override;
 
     void FillRoundedRectImpl(const RoundedRect &, const Colour &) noexcept override;
 
@@ -114,8 +114,8 @@ namespace krys::boo
 
     void ClipToImageBuffer(web::ImageBuffer &, const RectF &) noexcept override;
 
-    void DrawGlyphs(const web::Font &, Span<const web::GlyphBufferGlyph>, Span<const web::GlyphBufferAdvance>,
-                    const PointF &, web::FontSmoothingMode) noexcept override;
+    void DrawGlyphs(const web::Font &, Span<const text::Glyph>, Span<const SizeF>,
+                    const PointF &) noexcept override;
 
     void DrawLinesForText(const PointF &origin, float thickness, Span<const SegmentF> lineSegments,
                           bool isPrinting, bool doubleUnderlines, web::LineStyle) noexcept override;
@@ -145,7 +145,7 @@ namespace krys::boo
     /// @brief Applies @p filter on the GPU: its effects become a Render2D filter graph, evaluated into the
     /// replay's command buffer ahead of its passes.
     void DrawFilteredImageBuffer(web::ImageBuffer *sourceImage, const RectF &sourceImageRect,
-                                 web::Filter &filter, web::FilterResults &results) noexcept override;
+                                 const web::ResolvedFilter &filter) noexcept override;
 
     void DrawFocusRing(const web::Path &, float outlineWidth, const Colour &) noexcept override;
 
@@ -158,12 +158,11 @@ namespace krys::boo
 
     void Translate(float x, float y) noexcept override;
 
-    void ConcatCTM(const AffineTransform &) noexcept override;
+    void ConcatTransform(const AffineTransform &) noexcept override;
 
-    void SetCTM(const AffineTransform &) noexcept override;
+    void SetTransform(const AffineTransform &) noexcept override;
 
-    KRYS_NODISCARD
-    AffineTransform GetCTM(IncludeDeviceScale = PossiblyIncludeDeviceScale) const noexcept override;
+    KRYS_NODISCARD AffineTransform GetTransform() const noexcept override;
 
   private:
     /// @brief A fill or stroke's paint, keeping the gradient it refers to alive.

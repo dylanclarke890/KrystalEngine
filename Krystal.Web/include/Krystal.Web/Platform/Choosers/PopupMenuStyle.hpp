@@ -28,7 +28,7 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/String.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web

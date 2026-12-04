@@ -50,16 +50,16 @@
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Images/SourceImage.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Graphics/Pattern.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasFilterContextSwitcher.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasGradient.hpp"
@@ -220,11 +220,11 @@ namespace krys::web::html
     StringBuilder serializedFont;
     const auto &font = Font.GetFontDescription();
 
-    auto italic = font.FontStyleSlope() ? utf8_stringview {u8"italic "} : utf8_stringview {};
-    auto smallCaps = font.VariantCaps() == web::FontVariantCaps::Small ? utf8_stringview {u8"small-caps "}
+    auto italic = font.Selection.Slope ? utf8_stringview {u8"italic "} : utf8_stringview {};
+    auto smallCaps = font.Variants.Caps == web::FontVariantCaps::Small ? utf8_stringview {u8"small-caps "}
                                                                        : utf8_stringview {};
     serializedFont.Append(italic, smallCaps);
-    auto weight = static_cast<int32>(static_cast<float>(font.Weight()));
+    auto weight = static_cast<int32>(static_cast<float>(font.Selection.Weight));
     if (weight == static_cast<int32>(static_cast<float>(BoldWeightValue())))
     {
       serializedFont.Append(u8"bold ");
@@ -233,11 +233,11 @@ namespace krys::web::html
     {
       serializedFont.Append(weight, u8" ");
     }
-    serializedFont.Append(font.ComputedSize(), u8"px");
+    serializedFont.Append(font.ComputedSize, u8"px");
 
-    for (uint32 i = 0; i < font.FamilyCount(); ++i)
+    for (uint32 i = 0; i < font.Families.size(); ++i)
     {
-      auto family = font.FamilyAt(i).View();
+      auto family = font.Families[i].View();
       // The generic families' internal names serialise as their keywords.
       constexpr utf8_stringview internalPrefix = u8"-internal-";
       if (family.starts_with(internalPrefix))
@@ -581,7 +581,7 @@ namespace krys::web::html
     {
       return;
     }
-    c->ConcatCTM(
+    c->ConcatTransform(
       transform); // Note: concat with the incoming transform, not the full transform (newTransform).
     auto inverse = transform.Inverse();
     krys_debug_assert(inverse);
@@ -657,7 +657,7 @@ namespace krys::web::html
 
     RealizeSaves();
 
-    c->SetCTM(BaseTransform());
+    c->SetTransform(BaseTransform());
     UpdateStateTransform({});
   }
 
@@ -2290,7 +2290,7 @@ namespace krys::web::html
     }
 
     c->Save();
-    c->SetCTM(AffineTransform());
+    c->SetTransform(AffineTransform());
     c->SetCompositeOperation(op);
 
     c->Save();
@@ -2331,11 +2331,11 @@ namespace krys::web::html
 
     RectF adjustedDest = dest;
     adjustedDest.SetLocation(PointF(0, 0));
-    AffineTransform effectiveTransform = c->GetCTM();
+    AffineTransform effectiveTransform = c->GetTransform();
     RectI transformedAdjustedRect = EnclosingRectI(effectiveTransform.MapRect(adjustedDest));
     buffer->Context().Translate(PointF(-transformedAdjustedRect.Location()));
     buffer->Context().Translate(SizeF(croppedOffset));
-    buffer->Context().ConcatCTM(effectiveTransform);
+    buffer->Context().ConcatTransform(effectiveTransform);
     DrawImageToContext(image, buffer->Context(), adjustedDest, src,
                        ImagePaintingOptions(CompositeOperator::SourceOver));
 
@@ -3118,7 +3118,7 @@ namespace krys::web::html
 
     if (ShouldDrawShadows())
     {
-      auto shadowOffset = c->PlatformShadowOffset(GetState().ShadowOffset);
+      auto shadowOffset = GetState().ShadowOffset;
       const float blur = GetState().ShadowBlur;
       c->SetDropShadow({.Offset = shadowOffset,
                         .BlurRadius = {blur, blur},
@@ -3144,7 +3144,7 @@ namespace krys::web::html
     }
 
     c->Save();
-    c->SetCTM(BaseTransform());
+    c->SetTransform(BaseTransform());
     c->ClearRect(
       RectF(0, 0, static_cast<float>(GetCanvasBase().Width()), static_cast<float>(GetCanvasBase().Height())));
     c->Restore();
@@ -3324,9 +3324,9 @@ namespace krys::web::html
     return DrawingContext();
   }
 
-  RefPtr<Filter> CanvasRenderingContext2DBase::CreateFilter(const RectF &) const noexcept
+  Maybe<FilterChain> CanvasRenderingContext2DBase::CreateFilter(const RectF &) const noexcept
   {
-    return nullptr;
+    return null;
   }
 
   AffineTransform CanvasRenderingContext2DBase::BaseTransform() const noexcept
@@ -3495,13 +3495,14 @@ namespace krys::web::html
     bool useMaxWidth = maxWidth && *maxWidth < fontWidth;
     float width = useMaxWidth ? static_cast<float>(*maxWidth) : fontWidth;
     auto location = PointF(static_cast<float>(x), static_cast<float>(y));
-    location += TextOffset(width, textRun.Direction());
+    location += TextOffset(width, textRun.Direction);
 
     // The slop built in to this mask rect matches the heuristic used in FontCGWin.cpp for GDI text.
-    auto textRect = RectF(
-      location.X() - static_cast<float>(fontMetrics.IntHeight()) / 2,
-      location.Y() - static_cast<float>(fontMetrics.IntAscent() + fontMetrics.IntLineGap()),
-      width + static_cast<float>(fontMetrics.IntHeight()), static_cast<float>(fontMetrics.IntLineSpacing()));
+    auto textRect =
+      RectF(location.X() - static_cast<float>(fontMetrics.RoundedHeight()) / 2,
+            location.Y() - static_cast<float>(fontMetrics.RoundedAscent() + fontMetrics.RoundedLineGap()),
+            width + static_cast<float>(fontMetrics.RoundedHeight()),
+            static_cast<float>(fontMetrics.RoundedLineSpacing()));
     if (!fill)
     {
       textRect = InflatedStrokeRect(textRect);
@@ -3561,14 +3562,14 @@ namespace krys::web::html
     float fontWidth = font.Width(textRun, &glyphOverflow);
     metrics->SetWidth(fontWidth);
 
-    auto offset = TextOffset(fontWidth, textRun.Direction());
-    auto ascent = fontMetrics.Ascent();
-    auto descent = fontMetrics.Descent();
+    auto offset = TextOffset(fontWidth, textRun.Direction);
+    auto ascent = fontMetrics.Ascent;
+    auto descent = fontMetrics.Descent;
 
     metrics->SetActualBoundingBoxAscent(glyphOverflow.Top.ToFloat() - offset.Y());
     metrics->SetActualBoundingBoxDescent(glyphOverflow.Bottom.ToFloat() + offset.Y());
-    metrics->SetFontBoundingBoxAscent(static_cast<float>(fontMetrics.IntAscent()) - offset.Y());
-    metrics->SetFontBoundingBoxDescent(static_cast<float>(fontMetrics.IntDescent()) + offset.Y());
+    metrics->SetFontBoundingBoxAscent(static_cast<float>(fontMetrics.RoundedAscent()) - offset.Y());
+    metrics->SetFontBoundingBoxDescent(static_cast<float>(fontMetrics.RoundedDescent()) + offset.Y());
     metrics->SetEmHeightAscent(ascent - offset.Y());
     metrics->SetEmHeightDescent(descent + offset.Y());
     metrics->SetHangingBaseline(ascent - offset.Y());
@@ -3700,23 +3701,23 @@ namespace krys::web::html
                                                             bool includeFontLonghands) const noexcept
   {
     const auto &state = GetState();
-    fontDescription.SetKerning(ToKerning(state.FontKerning));
-    fontDescription.SetTextRenderingMode(ToTextRenderingMode(state.TextRendering));
+    fontDescription.FontKerning = ToKerning(state.FontKerning);
+    fontDescription.RenderingMode = ToTextRenderingMode(state.TextRendering);
     // An empty language is explicitly unknown.
-    fontDescription.SetSpecifiedLocale(state.Lang == u8"inherit" ? InheritedLanguage()
-                                                                 : StringAtom(state.Lang));
+    fontDescription.Locale =
+      FontLocale {state.Lang == u8"inherit" ? InheritedLanguage() : StringAtom(state.Lang)};
     if (includeFontLonghands)
     {
-      fontDescription.SetWidth(ToFontWidth(state.FontStretch));
-      fontDescription.SetVariantCaps(ToFontVariantCaps(state.FontVariantCaps));
+      fontDescription.Selection.Width = ToFontWidth(state.FontStretch);
+      fontDescription.Variants.Caps = ToFontVariantCaps(state.FontVariantCaps);
     }
   }
 
   void CanvasRenderingContext2DBase::TakeFontLonghands(const FontCascadeDescription &fontDescription) noexcept
   {
     auto &state = ModifiableState();
-    state.FontStretch = FromFontWidth(fontDescription.Width());
-    state.FontVariantCaps = FromFontVariantCaps(fontDescription.VariantCaps());
+    state.FontStretch = FromFontWidth(fontDescription.Selection.Width);
+    state.FontVariantCaps = FromFontVariantCaps(fontDescription.Variants.Caps);
   }
 
   StringAtom CanvasRenderingContext2DBase::InheritedLanguage() const noexcept
@@ -3732,12 +3733,12 @@ namespace krys::web::html
     switch (GetState().TextBaseline)
     {
       case TopTextBaseline:
-      case HangingTextBaseline:     offset.SetY(static_cast<float>(fontMetrics.IntAscent())); break;
+      case HangingTextBaseline:     offset.SetY(static_cast<float>(fontMetrics.RoundedAscent())); break;
       case BottomTextBaseline:
-      case IdeographicTextBaseline: offset.SetY(static_cast<float>(-fontMetrics.IntDescent())); break;
+      case IdeographicTextBaseline: offset.SetY(static_cast<float>(-fontMetrics.RoundedDescent())); break;
       case MiddleTextBaseline:
         // NOLINTNEXTLINE(bugprone-integer-division): whole pixels, as WebKit.
-        offset.SetY(static_cast<float>(fontMetrics.IntHeight() / 2 - fontMetrics.IntDescent()));
+        offset.SetY(static_cast<float>(fontMetrics.RoundedHeight() / 2 - fontMetrics.RoundedDescent()));
         break;
       case AlphabeticTextBaseline:
       default:                     break;

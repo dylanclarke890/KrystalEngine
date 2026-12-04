@@ -855,7 +855,7 @@ namespace krys
       {
         return;
       }
-      List<uint32> glyphs;
+      List<text::Glyph> glyphs;
       List<Vec2f> positions;
       float pen = 0.f;
       for (const char32_t *character = text; *character != U'\0'; ++character)

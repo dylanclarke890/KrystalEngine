@@ -66,9 +66,8 @@ namespace krys::web
       const auto *paragraph = firstLetterContainer.IsRenderBlockFlow()
                                 ? &firstLetterContainer
                                 : static_cast<const RenderElement *>(firstLetterContainer.ContainingBlock());
-      if (firstLetterStyle.InitialLetter().Height() >= 1
-          && firstLetterStyle.MetricsOfPrimaryFont().CapHeight()
-          && paragraph->Style().MetricsOfPrimaryFont().CapHeight())
+      if (firstLetterStyle.InitialLetter().Height() >= 1 && firstLetterStyle.MetricsOfPrimaryFont().CapHeight
+          && paragraph->Style().MetricsOfPrimaryFont().CapHeight)
       {
         // FIXME: For ideographic baselines, we want to go from line edge to line edge. This is equivalent to
         // (N-1)*line-height + the font height. We don't yet support ideographic baselines.
@@ -86,26 +85,26 @@ namespace krys::web
         // we have a good fit.
         auto newFontDescription = firstLetterStyle.GetFontDescription();
         float capRatio =
-          *firstLetterStyle.MetricsOfPrimaryFont().CapHeight() / firstLetterStyle.ComputedFontSize();
+          *firstLetterStyle.MetricsOfPrimaryFont().CapHeight / firstLetterStyle.ComputedFontSize();
         float startingFontSize =
           ((firstLetterStyle.InitialLetter().Height() - 1) * static_cast<float>(lineHeight)
-           + static_cast<float>(paragraph->Style().MetricsOfPrimaryFont().IntCapHeight()))
+           + static_cast<float>(paragraph->Style().MetricsOfPrimaryFont().RoundedCapHeight()))
           / capRatio;
-        newFontDescription.SetSpecifiedSize(startingFontSize);
+        newFontDescription.SpecifiedSize = startingFontSize;
         newFontDescription.SetComputedSize(startingFontSize);
         firstLetterStyle.SetFontDescription(krys::move(newFontDescription));
 
         auto desiredCapHeight =
           static_cast<int32>((firstLetterStyle.InitialLetter().Height() - 1) * static_cast<float>(lineHeight))
-          + paragraph->Style().MetricsOfPrimaryFont().IntCapHeight();
-        auto actualCapHeight = firstLetterStyle.MetricsOfPrimaryFont().IntCapHeight();
+          + paragraph->Style().MetricsOfPrimaryFont().RoundedCapHeight();
+        auto actualCapHeight = firstLetterStyle.MetricsOfPrimaryFont().RoundedCapHeight();
         while (actualCapHeight > desiredCapHeight)
         {
           auto smallerFontDescription = firstLetterStyle.GetFontDescription();
-          smallerFontDescription.SetSpecifiedSize(smallerFontDescription.SpecifiedSize() - 1);
-          smallerFontDescription.SetComputedSize(smallerFontDescription.ComputedSize() - 1);
+          smallerFontDescription.SpecifiedSize = smallerFontDescription.SpecifiedSize - 1;
+          smallerFontDescription.SetComputedSize(smallerFontDescription.ComputedSize - 1);
           firstLetterStyle.SetFontDescription(krys::move(smallerFontDescription));
-          actualCapHeight = firstLetterStyle.MetricsOfPrimaryFont().IntCapHeight();
+          actualCapHeight = firstLetterStyle.MetricsOfPrimaryFont().RoundedCapHeight();
         }
       }
 

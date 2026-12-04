@@ -84,7 +84,7 @@ namespace krys::web::layout_integration
 
     KRYS_NODISCARD float Ascent(const RenderObject &renderer) noexcept
     {
-      return static_cast<float>(renderer.FirstLineStyle().MetricsOfPrimaryFont().IntAscent());
+      return static_cast<float>(renderer.FirstLineStyle().MetricsOfPrimaryFont().RoundedAscent());
     }
 
     KRYS_NODISCARD LayoutUnit UsedValueOrZero(const style::MarginEdge &marginEdge,
@@ -190,7 +190,7 @@ namespace krys::web::layout_integration
     {
       auto &fontMetrics = renderBox.FirstLineStyle().MetricsOfPrimaryFont();
       auto fontHeight =
-        SnapToInt(LayoutUnit {fontMetrics.Ascent()}) + SnapToInt(LayoutUnit {fontMetrics.Descent()});
+        SnapToInt(LayoutUnit {fontMetrics.Ascent}) + SnapToInt(LayoutUnit {fontMetrics.Descent});
       return LayoutUnit {Ascent(renderBox) + (renderBox.LineHeight() - fontHeight).ToFloat() / 2};
     }
 

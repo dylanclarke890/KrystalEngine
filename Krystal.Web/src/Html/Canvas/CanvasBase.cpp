@@ -26,8 +26,8 @@
 #include "Krystal.Web/Html/Canvas/CanvasBase.hpp"
 #include "Krystal.Colour/DestinationColourSpace.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext.hpp"
 

@@ -29,13 +29,11 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Graphics/Transforms/TransformOperation.hpp"
+#include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include <algorithm>
 
 namespace krys::web
 {
-  class TransformOperations;
-
   // This class is used to find a shared prefix of transform function primitives (as
   // defined by CSS Transforms Level 1 & 2). Given a series of transform function ranges in
   // the keyframes of an animation. After `update()` is called with the transform function range
@@ -79,11 +77,11 @@ namespace krys::web
       if (i >= _primitives.size())
       {
         krys_debug_assert(i == _primitives.size());
-        _primitives.push_back(operation->PrimitiveType());
+        _primitives.push_back(operation.PrimitiveType());
         continue;
       }
 
-      if (auto sharedPrimitive = operation->SharedPrimitiveType(_primitives[i]))
+      if (auto sharedPrimitive = SharedPrimitiveType(operation.PrimitiveType(), _primitives[i]))
       {
         _primitives[i] = *sharedPrimitive;
       }

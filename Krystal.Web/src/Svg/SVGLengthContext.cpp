@@ -484,7 +484,7 @@ namespace krys::web
 
     // Use of ceil allows a pixel match to the W3Cs expected output of coords-units-03-b.svg
     // if this causes problems in real world cases maybe it would be best to remove this
-    float xHeight = std::ceil(style->MetricsOfPrimaryFont().XHeight().value_or(0));
+    float xHeight = std::ceil(style->MetricsOfPrimaryFont().XHeight.value_or(0));
     if (!xHeight)
     {
       return Exception {ExceptionCode::NotSupportedError};
@@ -503,7 +503,7 @@ namespace krys::web
 
     // Use of ceil allows a pixel match to the W3Cs expected output of coords-units-03-b.svg
     // if this causes problems in real world cases maybe it would be best to remove this
-    return value * std::ceil(style->MetricsOfPrimaryFont().XHeight().value_or(0));
+    return value * std::ceil(style->MetricsOfPrimaryFont().XHeight.value_or(0));
   }
 
   Maybe<SizeF> SVGLengthContext::ViewportSize() const noexcept

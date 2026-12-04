@@ -21,7 +21,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Properties/SVGAnimatedPropertyImpl.hpp"
 #include "Krystal.Web/Svg/SVGTests.hpp"

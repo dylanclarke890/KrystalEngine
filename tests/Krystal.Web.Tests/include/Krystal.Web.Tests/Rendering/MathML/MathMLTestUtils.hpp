@@ -2,11 +2,11 @@
 
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
+#include "Krystal.Text/WOFFFileFormat.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
-#include "Krystal.Web/Graphics/Fonts/WOFFFileFormat.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include <cmath>
@@ -41,7 +41,7 @@ namespace krys::web::tests
     REQUIRE(stream);
     List<uint8> bytes {std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
     RefPtr<SharedBuffer> buffer = SharedBuffer::Create(krys::move(bytes));
-    REQUIRE(ConvertWOFFToSfntIfNecessary(buffer));
+    REQUIRE(text::ConvertWOFFToSfntIfNecessary(buffer));
     auto span = buffer->GetSpan();
     const auto *data = reinterpret_cast<const byte *>(span.data());
     REQUIRE(FontDatabase::Singleton().AddFontData(List<byte>(data, data + span.size())) == 1u);
@@ -83,7 +83,7 @@ namespace krys::web::tests
   KRYS_NODISCARD List<TItem> PaintedItems(style::tests::ResolverFixture &fixture) noexcept
   {
     (void)fixture.Document->UpdateLayout();
-    display_list::RecorderImpl recorder(SizeF(800, 600));
+    DisplayListRecorder recorder(SizeF(800, 600));
     fixture.Frame->View()->Paint(recorder, RectI(0, 0, 800, 600));
     List<TItem> items;
     for (const auto &item : recorder.TakeDisplayList()->Items())

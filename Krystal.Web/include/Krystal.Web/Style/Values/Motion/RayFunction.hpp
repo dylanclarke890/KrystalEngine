@@ -38,7 +38,7 @@ namespace krys::web::style
 
   // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
   // <ray-size> = closest-side | closest-corner | farthest-side | farthest-corner | sides
-  // https://drafts.fxtf.org/motion-1/#ray-function
+  // https://drafts.csswg.org/motion-1/#ray-function
   struct Ray
   {
     style::Angle<> Angle;

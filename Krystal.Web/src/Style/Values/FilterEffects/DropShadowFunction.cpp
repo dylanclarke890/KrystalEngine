@@ -29,31 +29,28 @@
 #include "Krystal.Web/Css/Values/FilterEffects/DropShadowFunction.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
-#include "Krystal.Web/Rendering/Style/DropShadowFilterOperationWithStyleColor.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Color/Color.hpp"
+#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD css::DropShadow ToCSSDropShadow(const DropShadowFilterOperationWithStyleColor &operation,
+  KRYS_NODISCARD css::DropShadow ToCSSDropShadow(const DropShadowFilter &shadow,
                                                  const RenderStyle &style) noexcept
   {
     return {
-      .Color = ConvertToCSS(operation.StyleColor(), style),
-      .Location = {ConvertToCSS(Length<css::AllUnzoomed> {static_cast<float>(operation.Location().X())},
-                                style),
-                   ConvertToCSS(Length<css::AllUnzoomed> {static_cast<float>(operation.Location().Y())},
-                                style)},
+      .Color = ConvertToCSS(shadow.Colour, style),
+      .Location = {ConvertToCSS(Length<css::AllUnzoomed> {static_cast<float>(shadow.Location.X())}, style),
+                   ConvertToCSS(Length<css::AllUnzoomed> {static_cast<float>(shadow.Location.Y())}, style)},
       .StdDeviation =
-        ConvertToCSS(Length<css::NonNegativeUnzoomed> {static_cast<float>(operation.StdDeviation())}, style),
+        ConvertToCSS(Length<css::NonNegativeUnzoomed> {static_cast<float>(shadow.StdDeviation)}, style),
     };
   }
 
-  KRYS_NODISCARD Ref<FilterOperation> CreateFilterOperation(const css::DropShadow &filter,
-                                                            const BuilderState &state) noexcept
+  KRYS_NODISCARD FilterValue CreateFilterValue(const css::DropShadow &filter,
+                                               const BuilderState &state) noexcept
   {
     const auto &zoomFactor = state.Style().UsedZoomForLength();
     int x = style::RoundForImpreciseConversion<int>(
@@ -66,6 +63,6 @@ namespace krys::web::style
                          : 0;
     auto color = filter.Color ? ToStyleColor(*filter.Color, state) : style::Color {CurrentColor {}};
 
-    return DropShadowFilterOperationWithStyleColor::Create(PointI {x, y}, stdDeviation, color);
+    return DropShadowFilter {.Location = {x, y}, .StdDeviation = stdDeviation, .Colour = krys::move(color)};
   }
 }

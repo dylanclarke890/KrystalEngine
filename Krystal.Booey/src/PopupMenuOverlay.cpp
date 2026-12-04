@@ -49,7 +49,7 @@ namespace krys::boo
     {
       auto &description = style.Font().GetFontDescription();
       utf8_string families;
-      for (auto &family : description.Families())
+      for (auto &family : description.Families)
       {
         auto name = family.View();
         // Generic families have an internal name.
@@ -67,7 +67,7 @@ namespace krys::boo
         families += u8", ";
       }
       families += u8"sans-serif";
-      auto size = std::format("{}px ", description.ComputedSize());
+      auto size = std::format("{}px ", description.ComputedSize);
       return utf8_string(size.begin(), size.end()) + families;
     }
   }

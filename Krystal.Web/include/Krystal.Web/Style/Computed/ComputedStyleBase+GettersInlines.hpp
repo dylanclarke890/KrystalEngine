@@ -321,7 +321,7 @@ namespace krys::web::style
 
   inline WebkitLocale ComputedStyleBase::ComputedLocale() const noexcept
   {
-    return GetFontDescription().ComputedLocale();
+    return GetFontDescription().Locale.Computed();
   }
 
   inline float ComputedStyleBase::UsedLetterSpacing() const noexcept

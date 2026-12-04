@@ -2,11 +2,11 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
+#include "Krystal.Text/WOFFFileFormat.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCustomPlatformData.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
-#include "Krystal.Web/Graphics/Fonts/WOFFFileFormat.hpp"
+#include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
@@ -28,12 +28,11 @@ namespace krys::web::tests
       REQUIRE(stream);
       List<uint8> bytes {std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
       RefPtr<SharedBuffer> buffer = SharedBuffer::Create(krys::move(bytes));
-      (void)ConvertWOFFToSfntIfNecessary(buffer);
+      (void)text::ConvertWOFFToSfntIfNecessary(buffer);
       REQUIRE(buffer);
-      auto data = FontCustomPlatformData::Create(*buffer, {});
+      auto data = WebFontData::Create(*buffer, {});
       REQUIRE(data);
-      return FontCache::Singleton().FontForPlatformData(
-        FontPlatformData {Ref {data->Face}, 10, false, false});
+      return FontCache::Singleton().FontForInstance(FontInstance {.Face = Ref {data->Face}, .Size = 10});
     }
 
     KRYS_NODISCARD Ref<Font> LoadMathFont(const char *name) noexcept
@@ -51,7 +50,7 @@ namespace krys::web::tests
 
     auto &liberation = FontDatabase::Singleton().BundledFace();
     auto text =
-      FontCache::Singleton().FontForPlatformData(FontPlatformData {ShareRef(liberation), 16, false, false});
+      FontCache::Singleton().FontForInstance(FontInstance {.Face = ShareRef(liberation), .Size = 16});
     CHECK(text->MathData() == nullptr);
   }
 
@@ -98,7 +97,7 @@ namespace krys::web::tests
 
     auto base = font->GlyphForCharacter(U'⫿');
     REQUIRE(base != 0);
-    List<Glyph> sizeVariants;
+    List<text::Glyph> sizeVariants;
     List<AssemblyPart> assemblyParts;
     math->GetMathVariants(base, true, sizeVariants, assemblyParts);
     REQUIRE(sizeVariants.size() == 2);
@@ -129,13 +128,13 @@ namespace krys::web::tests
       return result;
     };
 
-    List<Glyph> sizeVariants;
+    List<text::Glyph> sizeVariants;
     List<AssemblyPart> assemblyParts;
 
     SECTION("Vertically")
     {
       math->GetMathVariants(glyph(U'⥜'), true, sizeVariants, assemblyParts);
-      CHECK(sizeVariants == List<Glyph> {glyph(0xE000), glyph(0xE002), glyph(0xE004), glyph(0xE006)});
+      CHECK(sizeVariants == List<text::Glyph> {glyph(0xE000), glyph(0xE002), glyph(0xE004), glyph(0xE006)});
       CHECK(assemblyParts
             == List<AssemblyPart> {{.Glyph = glyph(0xE004), .IsExtender = false},
                                    {.Glyph = glyph(0xE002), .IsExtender = true}});
@@ -144,7 +143,7 @@ namespace krys::web::tests
     SECTION("Horizontally")
     {
       math->GetMathVariants(glyph(U'⥚'), false, sizeVariants, assemblyParts);
-      CHECK(sizeVariants == List<Glyph> {glyph(0xE001), glyph(0xE003), glyph(0xE005), glyph(0xE007)});
+      CHECK(sizeVariants == List<text::Glyph> {glyph(0xE001), glyph(0xE003), glyph(0xE005), glyph(0xE007)});
       CHECK(assemblyParts
             == List<AssemblyPart> {{.Glyph = glyph(0xE005), .IsExtender = false},
                                    {.Glyph = glyph(0xE003), .IsExtender = true}});
@@ -154,7 +153,7 @@ namespace krys::web::tests
     {
       math->GetMathVariants(glyph(U'⥜'), true, sizeVariants, assemblyParts);
       math->GetMathVariants(glyph(U' '), true, sizeVariants, assemblyParts);
-      CHECK(sizeVariants == List<Glyph> {glyph(U' ')});
+      CHECK(sizeVariants == List<text::Glyph> {glyph(U' ')});
       CHECK(assemblyParts.empty());
     }
   }
@@ -164,8 +163,7 @@ namespace krys::web::tests
     auto &face = FontDatabase::Singleton().BundledMathFace();
     CHECK(face.FamilyName() == u8"STIX Two Math");
 
-    auto font =
-      FontCache::Singleton().FontForPlatformData(FontPlatformData {ShareRef(face), 20, false, false});
+    auto font = FontCache::Singleton().FontForInstance(FontInstance {.Face = ShareRef(face), .Size = 20});
     const auto *math = font->MathData();
     REQUIRE(math);
     CHECK(math->GetMathConstant(*font, MathConstant::AxisHeight) > 0);
@@ -175,7 +173,7 @@ namespace krys::web::tests
     CHECK(scaleDown < 1);
 
     // Parentheses stretch through size variants and an assembly.
-    List<Glyph> sizeVariants;
+    List<text::Glyph> sizeVariants;
     List<AssemblyPart> assemblyParts;
     math->GetMathVariants(font->GlyphForCharacter(U'('), true, sizeVariants, assemblyParts);
     CHECK(sizeVariants.size() > 1);

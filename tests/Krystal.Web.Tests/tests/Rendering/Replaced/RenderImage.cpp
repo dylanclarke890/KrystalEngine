@@ -188,7 +188,7 @@ namespace krys::web::tests
   {
     // "ab", then Hebrew shin and lamed: the Hebrew is drawn right to left, lamed first.
     PaintFixture fixture(u8"<!DOCTYPE html><img alt='ab\u05E9\u05DC' style='width:150px;height:40px'>");
-    CHECK(DrawnText(*fixture.PaintedDisplayList(), u8"\u05E9\u05DC") == u8"\u05DC\u05E9");
+    CHECK(DrawnText(fixture.PaintedDisplayList()->Items(), u8"\u05E9\u05DC") == u8"\u05DC\u05E9");
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture,
@@ -200,7 +200,7 @@ namespace krys::web::tests
     {
       PaintFixture fixture(utf8_string(u8"<!DOCTYPE html><img ") + attributes
                            + u8" style='width:150px;height:40px'>");
-      return Narrow(DrawnText(*fixture.PaintedDisplayList(), u8"ab\u05E9\u05DC"));
+      return Narrow(DrawnText(fixture.PaintedDisplayList()->Items(), u8"ab\u05E9\u05DC"));
     };
     CHECK(drawn(u8"dir=auto alt='\u05E9\u05DCab'") == Narrow(u8"ab|\u05DC\u05E9"));
     CHECK(drawn(u8"dir=auto title='\u05E9\u05DCab'") == Narrow(u8"ab|\u05DC\u05E9"));

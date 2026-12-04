@@ -108,24 +108,10 @@ namespace krys::web
       ShiftMaxEdgeBy(target - Max());
     }
 
-    constexpr void SizeFromMinEdge(LayoutUnit size = 0_lu) noexcept
-    {
-      _size = size;
-    }
-
     constexpr void SizeFromMaxEdge(LayoutUnit size = 0_lu) noexcept
     {
       _location -= size - _size;
       _size = size;
-    }
-
-    /// @brief Moves the min edge up to @p target, if it's below it.
-    constexpr void FloorMinEdgeTo(LayoutUnit target) noexcept
-    {
-      if (target > Min())
-      {
-        ShiftMinEdgeTo(target);
-      }
     }
 
     /// @brief Moves the max edge up to @p target, if it's below it.
@@ -143,15 +129,6 @@ namespace krys::web
       if (target < Min())
       {
         ShiftMinEdgeTo(target);
-      }
-    }
-
-    /// @brief Moves the max edge down to @p target, if it's above it.
-    constexpr void CapMaxEdgeTo(LayoutUnit target) noexcept
-    {
-      if (target < Max())
-      {
-        ShiftMaxEdgeTo(target);
       }
     }
 

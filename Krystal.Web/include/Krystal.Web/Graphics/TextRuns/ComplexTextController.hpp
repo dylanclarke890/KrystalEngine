@@ -35,7 +35,7 @@
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
-#include "Krystal.Web/Graphics/Fonts/GlyphBuffer.hpp"
+#include "Krystal.Web/Graphics/TextRuns/GlyphBuffer.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
 #include <limits>
 #include <utility>
@@ -50,7 +50,7 @@ namespace krys::text
 namespace krys::web
 {
   class FontCascade;
-  class TextRun;
+  struct TextRun;
 
   enum class GlyphIterationStyle : bool
   {
@@ -68,7 +68,7 @@ namespace krys::web
   private:
     SmallList<SizeF, 256> _adjustedBaseAdvances;
     SmallList<PointF, 256> _glyphOrigins;
-    SmallList<Glyph, 256> _adjustedGlyphs;
+    SmallList<text::Glyph, 256> _adjustedGlyphs;
     SmallList<float, 256> _textAutoSpaceSpacings;
     /// @brief When small caps are synthesised, the capital to shape for the letter starting at each byte of
     /// the run's text, or 0 to shape the text as written.
@@ -182,7 +182,7 @@ namespace krys::web
     private:
       SmallList<SizeF, 64> _baseAdvances;
       SmallList<PointF, 64> _glyphOrigins;
-      SmallList<Glyph, 64> _glyphs;
+      SmallList<text::Glyph, 64> _glyphs;
       SmallList<uint32, 64> _glyphEndOffsets;
       SmallList<uint32, 64> _coreTextIndices;
       SizeF _initialAdvance;
@@ -202,7 +202,7 @@ namespace krys::web
       ComplexTextRun(const Font &font, utf8_stringview characters, uint32 stringLocation, uint32 indexBegin,
                      uint32 indexEnd, bool ltr) noexcept;
 
-      ComplexTextRun(Span<const SizeF> advances, Span<const PointF> origins, Span<const Glyph> glyphs,
+      ComplexTextRun(Span<const SizeF> advances, Span<const PointF> origins, Span<const text::Glyph> glyphs,
                      Span<const uint32> stringIndices, SizeF initialAdvance, const Font &font,
                      utf8_stringview characters, uint32 stringLocation, uint32 indexBegin, uint32 indexEnd,
                      bool ltr) noexcept;
@@ -226,7 +226,7 @@ namespace krys::web
 
       /// @brief A run of the given glyphs.
       KRYS_NODISCARD static Ref<ComplexTextRun> Create(Span<const SizeF> advances, Span<const PointF> origins,
-                                                       Span<const Glyph> glyphs,
+                                                       Span<const text::Glyph> glyphs,
                                                        Span<const uint32> stringIndices, SizeF initialAdvance,
                                                        const Font &font, utf8_stringview characters,
                                                        uint32 stringLocation, uint32 indexBegin,
@@ -283,7 +283,7 @@ namespace krys::web
         return _glyphEndOffsets[i];
       }
 
-      KRYS_NODISCARD Span<const Glyph> Glyphs() const noexcept
+      KRYS_NODISCARD Span<const text::Glyph> Glyphs() const noexcept
       {
         return _glyphs;
       }
@@ -337,11 +337,6 @@ namespace krys::web
     KRYS_NODISCARD static uint32 StringBegin(const ComplexTextRun &run) noexcept
     {
       return run.StringLocation() + run.IndexBegin();
-    }
-
-    KRYS_NODISCARD static uint32 StringEnd(const ComplexTextRun &run) noexcept
-    {
-      return run.StringLocation() + run.IndexEnd();
     }
 
     void CollectComplexTextRuns() noexcept;

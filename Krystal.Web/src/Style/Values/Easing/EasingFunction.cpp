@@ -24,7 +24,9 @@
 
 #include "Krystal.Web/Style/Values/Easing/EasingFunction.hpp"
 
+#include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Easing/EasingFunction.hpp"
 #include "Krystal.Web/Css/Values/EasingFunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
@@ -37,156 +39,221 @@
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD static css::EasingFunction ToCSSEasingFunction(const TimingFunction &function,
-                                                                const RenderStyle &style) noexcept
+  EasingFunction EasingFunction::FromKeyword(CubicBezierKeyword keyword) noexcept
   {
-    switch (function.GetType())
+    switch (keyword)
     {
-      case TimingFunction::Type::CubicBezierFunction:
-      {
-        const auto &cubicBezierFunction = Downcast<CubicBezierTimingFunction>(function);
-        switch (cubicBezierFunction.GetTimingFunctionPreset())
-        {
-          case CubicBezierTimingFunction::TimingFunctionPreset::Ease:    return {css::keywords::Ease {}};
-          case CubicBezierTimingFunction::TimingFunctionPreset::EaseIn:  return {css::keywords::EaseIn {}};
-          case CubicBezierTimingFunction::TimingFunctionPreset::EaseOut: return {css::keywords::EaseOut {}};
-          case CubicBezierTimingFunction::TimingFunctionPreset::EaseInOut:
-            return {css::keywords::EaseInOut {}};
-          case CubicBezierTimingFunction::TimingFunctionPreset::Custom: break;
-        }
-        return {ToCSSCubicBezierEasingFunction(cubicBezierFunction, style)};
-      }
-
-      case TimingFunction::Type::LinearFunction:
-      {
-        const auto &linearFunction = Downcast<LinearTimingFunction>(function);
-        if (linearFunction.Points().empty())
-        {
-          return {css::keywords::Linear {}};
-        }
-        return {ToCSSLinearEasingFunction(linearFunction, style)};
-      }
-
-      case TimingFunction::Type::StepsFunction:
-        return {ToCSSStepsEasingFunction(Downcast<StepsTimingFunction>(function), style)};
-
-      case TimingFunction::Type::SpringFunction:
-        return {ToCSSSpringEasingFunction(Downcast<SpringTimingFunction>(function), style)};
+      case CubicBezierKeyword::Ease:      return {CubicBezierTimingFunction::Ease(), keyword};
+      case CubicBezierKeyword::EaseIn:    return {CubicBezierTimingFunction::EaseIn(), keyword};
+      case CubicBezierKeyword::EaseOut:   return {CubicBezierTimingFunction::EaseOut(), keyword};
+      case CubicBezierKeyword::EaseInOut: return {CubicBezierTimingFunction::EaseInOut(), keyword};
     }
-
     krys_unreachable();
   }
 
-  KRYS_NODISCARD static Ref<TimingFunction> CreateTimingFunction(BuilderState &state,
-                                                                 const css::EasingFunction &function) noexcept
+  KRYS_NODISCARD static css::EasingFunction ToCSSEasingFunction(const EasingFunction &function,
+                                                                const RenderStyle &style) noexcept
   {
-    return krys::SwitchOn(
-      function.Value,
-      [&](const css::keywords::Linear &) -> Ref<TimingFunction> { return LinearTimingFunction::Create(); },
-      [&](const css::LinearEasingFunction &function) -> Ref<TimingFunction>
-      { return CreateTimingFunction(state, function); },
-      [&](const css::keywords::Ease &) -> Ref<TimingFunction> { return CubicBezierTimingFunction::Create(); },
-      [&](const css::keywords::EaseIn &) -> Ref<TimingFunction>
-      { return CubicBezierTimingFunction::Create(CubicBezierTimingFunction::TimingFunctionPreset::EaseIn); },
-      [&](const css::keywords::EaseOut &) -> Ref<TimingFunction>
-      { return CubicBezierTimingFunction::Create(CubicBezierTimingFunction::TimingFunctionPreset::EaseOut); },
-      [&](const css::keywords::EaseInOut &) -> Ref<TimingFunction>
-      {
-        return CubicBezierTimingFunction::Create(CubicBezierTimingFunction::TimingFunctionPreset::EaseInOut);
-      },
-      [&](const css::CubicBezierEasingFunction &function) -> Ref<TimingFunction>
-      { return CreateTimingFunction(state, function); },
-      [&](const css::keywords::StepStart &) -> Ref<TimingFunction>
-      { return StepsTimingFunction::Create(1, StepsTimingFunction::StepPosition::Start); },
-      [&](const css::keywords::StepEnd &) -> Ref<TimingFunction>
-      { return StepsTimingFunction::Create(1, StepsTimingFunction::StepPosition::End); },
-      [&](const css::StepsEasingFunction &function) -> Ref<TimingFunction>
-      { return CreateTimingFunction(state, function); },
-      [&](const css::SpringEasingFunction &function) -> Ref<TimingFunction>
-      { return CreateTimingFunction(state, function); });
-  }
-
-  Ref<TimingFunction> CreateTimingFunctionDeprecated(const css::EasingFunction &function) noexcept
-  {
-    return krys::SwitchOn(
-      function.Value,
-      [&](const css::keywords::Linear &) -> Ref<TimingFunction> { return LinearTimingFunction::Create(); },
-      [&](const css::LinearEasingFunction &function) -> Ref<TimingFunction>
-      { return CreateTimingFunctionDeprecated(function); },
-      [&](const css::keywords::Ease &) -> Ref<TimingFunction> { return CubicBezierTimingFunction::Create(); },
-      [&](const css::keywords::EaseIn &) -> Ref<TimingFunction>
-      { return CubicBezierTimingFunction::Create(CubicBezierTimingFunction::TimingFunctionPreset::EaseIn); },
-      [&](const css::keywords::EaseOut &) -> Ref<TimingFunction>
-      { return CubicBezierTimingFunction::Create(CubicBezierTimingFunction::TimingFunctionPreset::EaseOut); },
-      [&](const css::keywords::EaseInOut &) -> Ref<TimingFunction>
-      {
-        return CubicBezierTimingFunction::Create(CubicBezierTimingFunction::TimingFunctionPreset::EaseInOut);
-      },
-      [&](const css::CubicBezierEasingFunction &function) -> Ref<TimingFunction>
-      { return CreateTimingFunctionDeprecated(function); },
-      [&](const css::keywords::StepStart &) -> Ref<TimingFunction>
-      { return StepsTimingFunction::Create(1, StepsTimingFunction::StepPosition::Start); },
-      [&](const css::keywords::StepEnd &) -> Ref<TimingFunction>
-      { return StepsTimingFunction::Create(1, StepsTimingFunction::StepPosition::End); },
-      [&](const css::StepsEasingFunction &function) -> Ref<TimingFunction>
-      { return CreateTimingFunctionDeprecated(function); },
-      [&](const css::SpringEasingFunction &function) -> Ref<TimingFunction>
-      { return CreateTimingFunctionDeprecated(function); });
-  }
-
-  KRYS_NODISCARD static Ref<TimingFunction> CreateTimingFunctionFromValueID(BuilderState &state,
-                                                                            css::ValueId valueID) noexcept
-  {
-    switch (valueID)
+    if (function.Keyword)
     {
-      case css::ValueId::Linear: return LinearTimingFunction::Create();
-      case css::ValueId::Ease:   return CubicBezierTimingFunction::Create();
-      case css::ValueId::EaseIn:
-        return CubicBezierTimingFunction::Create(CubicBezierTimingFunction::TimingFunctionPreset::EaseIn);
-      case css::ValueId::EaseOut:
-        return CubicBezierTimingFunction::Create(CubicBezierTimingFunction::TimingFunctionPreset::EaseOut);
-      case css::ValueId::EaseInOut:
-        return CubicBezierTimingFunction::Create(CubicBezierTimingFunction::TimingFunctionPreset::EaseInOut);
-      case css::ValueId::StepStart:
-        return StepsTimingFunction::Create(1, StepsTimingFunction::StepPosition::Start);
-      case css::ValueId::StepEnd:
-        return StepsTimingFunction::Create(1, StepsTimingFunction::StepPosition::End);
-      default: state.SetCurrentPropertyInvalidAtComputedValueTime(); return LinearTimingFunction::Create();
+      switch (*function.Keyword)
+      {
+        case CubicBezierKeyword::Ease:      return {css::keywords::Ease {}};
+        case CubicBezierKeyword::EaseIn:    return {css::keywords::EaseIn {}};
+        case CubicBezierKeyword::EaseOut:   return {css::keywords::EaseOut {}};
+        case CubicBezierKeyword::EaseInOut: return {css::keywords::EaseInOut {}};
+      }
+    }
+
+    return krys::SwitchOn(
+      function.Value.Function(),
+      [&](const LinearTimingFunction &linear) -> css::EasingFunction
+      {
+        if (linear.Points.empty())
+        {
+          return {css::keywords::Linear {}};
+        }
+        return {ToCSSLinearEasingFunction(linear, style)};
+      },
+      [&](const CubicBezierTimingFunction &cubicBezier) -> css::EasingFunction
+      { return {ToCSSCubicBezierEasingFunction(cubicBezier, style)}; },
+      [&](const StepsTimingFunction &steps) -> css::EasingFunction
+      { return {ToCSSStepsEasingFunction(steps, style)}; },
+      [&](const SpringTimingFunction &spring) -> css::EasingFunction
+      { return {ToCSSSpringEasingFunction(spring, style)}; });
+  }
+
+  /// @brief The easing @p function gives, its numbers resolved by @p resolve, which takes the function of
+  /// each kind and gives its timing function.
+  template <typename Resolve>
+  KRYS_NODISCARD static EasingFunction EasingFunctionFor(const css::EasingFunction &function,
+                                                         Resolve resolve) noexcept
+  {
+    return krys::SwitchOn(
+      function.Value, [](const css::keywords::Linear &) -> EasingFunction { return {TimingFunction {}}; },
+      [](const css::keywords::Ease &) { return EasingFunction::FromKeyword(CubicBezierKeyword::Ease); },
+      [](const css::keywords::EaseIn &) { return EasingFunction::FromKeyword(CubicBezierKeyword::EaseIn); },
+      [](const css::keywords::EaseOut &) { return EasingFunction::FromKeyword(CubicBezierKeyword::EaseOut); },
+      [](const css::keywords::EaseInOut &)
+      { return EasingFunction::FromKeyword(CubicBezierKeyword::EaseInOut); },
+      [](const css::keywords::StepStart &) -> EasingFunction
+      { return {StepsTimingFunction {1, StepPosition::Start}}; },
+      [](const css::keywords::StepEnd &) -> EasingFunction
+      { return {StepsTimingFunction {1, StepPosition::End}}; },
+      [&](const auto &parameters) -> EasingFunction { return {resolve(parameters)}; });
+  }
+
+  KRYS_NODISCARD static EasingFunction CreateEasingFunction(BuilderState &state,
+                                                            const css::EasingFunction &function) noexcept
+  {
+    return EasingFunctionFor(function,
+                             [&](const auto &parameters) { return CreateTimingFunction(state, parameters); });
+  }
+
+  TimingFunction CreateTimingFunctionDeprecated(const css::EasingFunction &function) noexcept
+  {
+    return EasingFunctionFor(function, [](const auto &parameters)
+                             { return CreateTimingFunctionDeprecated(parameters); })
+      .Value;
+  }
+
+  /// @brief The easing a keyword gives; empty if @p valueId isn't one.
+  KRYS_NODISCARD static Maybe<EasingFunction> EasingFunctionForValueId(css::ValueId valueId) noexcept
+  {
+    switch (valueId)
+    {
+      case css::ValueId::Linear:    return EasingFunction {TimingFunction {}};
+      case css::ValueId::Ease:      return EasingFunction::FromKeyword(CubicBezierKeyword::Ease);
+      case css::ValueId::EaseIn:    return EasingFunction::FromKeyword(CubicBezierKeyword::EaseIn);
+      case css::ValueId::EaseOut:   return EasingFunction::FromKeyword(CubicBezierKeyword::EaseOut);
+      case css::ValueId::EaseInOut: return EasingFunction::FromKeyword(CubicBezierKeyword::EaseInOut);
+      case css::ValueId::StepStart: return EasingFunction {StepsTimingFunction {1, StepPosition::Start}};
+      case css::ValueId::StepEnd:   return EasingFunction {StepsTimingFunction {1, StepPosition::End}};
+      default:                      return null;
     }
   }
 
-  KRYS_NODISCARD static RefPtr<TimingFunction>
-    CreateTimingFunctionFromValueIDDeprecated(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Linear: return LinearTimingFunction::Create();
-      case css::ValueId::Ease:   return CubicBezierTimingFunction::Create();
-      case css::ValueId::EaseIn:
-        return CubicBezierTimingFunction::Create(CubicBezierTimingFunction::TimingFunctionPreset::EaseIn);
-      case css::ValueId::EaseOut:
-        return CubicBezierTimingFunction::Create(CubicBezierTimingFunction::TimingFunctionPreset::EaseOut);
-      case css::ValueId::EaseInOut:
-        return CubicBezierTimingFunction::Create(CubicBezierTimingFunction::TimingFunctionPreset::EaseInOut);
-      case css::ValueId::StepStart:
-        return StepsTimingFunction::Create(1, StepsTimingFunction::StepPosition::Start);
-      case css::ValueId::StepEnd:
-        return StepsTimingFunction::Create(1, StepsTimingFunction::StepPosition::End);
-      default: return nullptr;
-    }
-  }
-
-  RefPtr<TimingFunction> CreateTimingFunctionDeprecated(const css::Value &value) noexcept
+  Maybe<TimingFunction> CreateTimingFunctionDeprecated(const css::Value &value) noexcept
   {
     if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
-      return CreateTimingFunctionFromValueIDDeprecated(primitiveValue->ValueId());
+      if (auto function = EasingFunctionForValueId(primitiveValue->ValueId()))
+      {
+        return krys::move(function->Value);
+      }
+      return null;
     }
     if (const auto *easingFunctionValue = DynamicDowncast<css::EasingFunctionValue>(value))
     {
       return CreateTimingFunctionDeprecated(easingFunctionValue->GetEasingFunction());
     }
-    return {};
+    return null;
+  }
+
+  /// @brief The keyword whose curve @p function is, if it's one.
+  KRYS_NODISCARD static const char8_t *
+    CubicBezierKeywordText(const CubicBezierTimingFunction &function) noexcept
+  {
+    if (function == CubicBezierTimingFunction::Ease())
+    {
+      return u8"ease";
+    }
+    if (function == CubicBezierTimingFunction::EaseIn())
+    {
+      return u8"ease-in";
+    }
+    if (function == CubicBezierTimingFunction::EaseOut())
+    {
+      return u8"ease-out";
+    }
+    if (function == CubicBezierTimingFunction::EaseInOut())
+    {
+      return u8"ease-in-out";
+    }
+    return nullptr;
+  }
+
+  KRYS_NODISCARD static const char8_t *StepPositionText(StepPosition position) noexcept
+  {
+    switch (position)
+    {
+      case StepPosition::JumpStart: return u8"jump-start";
+      case StepPosition::JumpEnd:   return u8"jump-end";
+      case StepPosition::JumpNone:  return u8"jump-none";
+      case StepPosition::JumpBoth:  return u8"jump-both";
+      case StepPosition::Start:     return u8"start";
+      case StepPosition::End:       return u8"end";
+    }
+    krys_unreachable();
+  }
+
+  utf8_string CssText(const TimingFunction &function) noexcept
+  {
+    StringBuilder text;
+    krys::SwitchOn(
+      function.Function(),
+      [&](const LinearTimingFunction &linear)
+      {
+        if (linear.Points.empty())
+        {
+          text.Append(u8"linear");
+          return;
+        }
+        text.Append(u8"linear(");
+        for (size_t i = 0; i < linear.Points.size(); ++i)
+        {
+          if (i)
+          {
+            text.Append(u8", ");
+          }
+          FormatCssNumber(text, linear.Points[i].Value);
+          text.Append(u8' ');
+          FormatCssNumber(text, linear.Points[i].Progress * 100);
+          text.Append(u8'%');
+        }
+        text.Append(u8')');
+      },
+      [&](const CubicBezierTimingFunction &cubicBezier)
+      {
+        if (const auto *keyword = CubicBezierKeywordText(cubicBezier))
+        {
+          text.Append(keyword);
+          return;
+        }
+        text.Append(u8"cubic-bezier(");
+        FormatCssNumber(text, cubicBezier.X1);
+        text.Append(u8", ");
+        FormatCssNumber(text, cubicBezier.Y1);
+        text.Append(u8", ");
+        FormatCssNumber(text, cubicBezier.X2);
+        text.Append(u8", ");
+        FormatCssNumber(text, cubicBezier.Y2);
+        text.Append(u8')');
+      },
+      [&](const StepsTimingFunction &steps)
+      {
+        text.Append(u8"steps(");
+        FormatCssNumber(text, steps.Steps);
+        if (steps.Position != StepPosition::End && steps.Position != StepPosition::JumpEnd)
+        {
+          text.Append(u8", ");
+          text.Append(StepPositionText(steps.Position));
+        }
+        text.Append(u8')');
+      },
+      [&](const SpringTimingFunction &spring)
+      {
+        text.Append(u8"spring(");
+        FormatCssNumber(text, spring.Mass);
+        text.Append(u8' ');
+        FormatCssNumber(text, spring.Stiffness);
+        text.Append(u8' ');
+        FormatCssNumber(text, spring.Damping);
+        text.Append(u8' ');
+        FormatCssNumber(text, spring.InitialVelocity);
+        text.Append(u8')');
+      });
+    return krys::move(text).ToString();
   }
 
   // MARK: - Conversion
@@ -196,21 +263,24 @@ namespace krys::web::style
   {
     if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
-      return {CreateTimingFunctionFromValueID(state, primitiveValue->ValueId())};
+      if (auto function = EasingFunctionForValueId(primitiveValue->ValueId()))
+      {
+        return krys::move(*function);
+      }
     }
-    if (const auto *easingFunctionValue = DynamicDowncast<css::EasingFunctionValue>(value))
+    else if (const auto *easingFunctionValue = DynamicDowncast<css::EasingFunctionValue>(value))
     {
-      return {CreateTimingFunction(state, easingFunctionValue->GetEasingFunction())};
+      return CreateEasingFunction(state, easingFunctionValue->GetEasingFunction());
     }
 
     state.SetCurrentPropertyInvalidAtComputedValueTime();
-    return {LinearTimingFunction::Create()};
+    return {TimingFunction {}};
   }
 
   Ref<css::Value> CSSValueCreation<EasingFunction>::operator()(css::ValuePool &, const RenderStyle &style,
                                                                const EasingFunction &value) noexcept
   {
-    return css::EasingFunctionValue::Create(ToCSSEasingFunction(*value.Value, style));
+    return css::EasingFunctionValue::Create(ToCSSEasingFunction(value, style));
   }
 
   // MARK: - Serialization
@@ -220,6 +290,6 @@ namespace krys::web::style
                                               const RenderStyle &style, const EasingFunction &value) noexcept
   {
     // FIXME: Optimize by avoiding CSSEasingFunction conversion.
-    css::Serialise(builder, context, ToCSSEasingFunction(*value.Value, style));
+    css::Serialise(builder, context, ToCSSEasingFunction(value, style));
   }
 }

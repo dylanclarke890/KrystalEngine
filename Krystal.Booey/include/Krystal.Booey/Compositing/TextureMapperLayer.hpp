@@ -31,7 +31,7 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp"
 
 namespace krys::boo
@@ -43,7 +43,7 @@ namespace krys::boo
 
   /// @brief A layer of the composited tree as the compositor draws it: its state, committed from its graphics
   /// layer, its transforms, and how it paints its backing store, its contents and its children.
-  // FIXME: Masks, once masks are composited; backdrops, with backdrop-filter; replicas (reflections); 3D
+  // FIXME: Masks, once masks are composited; backdrops, with backdrop-filter; 3D
   // rendering contexts and flattening (their layers draw flattened); damage tracking (the whole tree is
   // composited each frame).
   class TextureMapperLayer : public CanMakeWeakPtr<TextureMapperLayer>,
@@ -67,12 +67,11 @@ namespace krys::boo
       SizeF ContentsTilePhase;
       RoundedRect ContentsClippingRect;
       WeakPtr<TextureMapperLayer> MaskLayer;
-      WeakPtr<TextureMapperLayer> ReplicaLayer;
       WeakPtr<TextureMapperLayer> BackdropLayer;
       RoundedRect BackdropFiltersRect;
       Colour SolidColor;
       Colour BackgroundColor;
-      web::FilterOperations Filters;
+      List<krys::FilterFunction> Filters;
       Colour DebugBorderColor;
       float DebugBorderWidth {0};
       int32 RepaintCount {0};
@@ -103,10 +102,9 @@ namespace krys::boo
     TextureMapperBackingStore *_backingStore {nullptr};
     TextureMapperPlatformLayer *_contentsLayer {nullptr};
     float _currentOpacity {1.0};
-    web::FilterOperations _currentFilters;
+    List<krys::FilterFunction> _currentFilters;
     State _state;
     bool _isBackdrop {false};
-    bool _isReplica {false};
     LayerTransforms _layerTransforms;
     TextureMapperAnimations _animations;
 
@@ -123,8 +121,6 @@ namespace krys::boo
     void SetChildren(const List<TextureMapperLayer *> &newChildren) noexcept;
 
     void SetMaskLayer(TextureMapperLayer *maskLayer) noexcept;
-
-    void SetReplicaLayer(TextureMapperLayer *replicaLayer) noexcept;
 
     void SetBackdropLayer(TextureMapperLayer *backdropLayer) noexcept;
 
@@ -204,11 +200,11 @@ namespace krys::boo
 
     void SetContentsRectClipsDescendants(bool clips) noexcept;
 
-    void SetFilters(const web::FilterOperations &filters) noexcept;
+    void SetFilters(List<krys::FilterFunction> filters) noexcept;
 
     KRYS_NODISCARD bool HasFilters() const noexcept
     {
-      return !_currentFilters.IsEmpty();
+      return !_currentFilters.empty();
     }
 
     void SetShowDebugBorder(bool showDebugBorder) noexcept
@@ -265,15 +261,13 @@ namespace krys::boo
 
     void PaintRecursive(TextureMapperPaintOptions &options) noexcept;
 
-    void PaintSelfChildrenReplicaFilterAndMask(TextureMapperPaintOptions &options) noexcept;
+    void PaintSelfChildrenFilterAndMask(TextureMapperPaintOptions &options) noexcept;
 
     void PaintWithGroup(TextureMapperPaintOptions &options) noexcept;
 
     void PaintSelf(TextureMapperPaintOptions &options) noexcept;
 
     void PaintSelfAndChildren(TextureMapperPaintOptions &options) noexcept;
-
-    void PaintSelfAndChildrenWithReplica(TextureMapperPaintOptions &options) noexcept;
 
     void PaintBackdrop(TextureMapperPaintOptions &options) noexcept;
 

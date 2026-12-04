@@ -44,7 +44,6 @@ namespace krys::boo
     /// @brief Whether painting a backdrop reached the layer it belongs to: what's painted after it is above
     /// it.
     bool ReachedBackdropTarget {false};
-    TextureMapperLayer *ReplicaLayer {nullptr};
   };
 
   TextureMapperLayer::TextureMapperLayer() noexcept = default;
@@ -90,11 +89,6 @@ namespace krys::boo
       _layerTransforms.CombinedForChildren = _layerTransforms.Combined;
       _layerTransforms.Combined.Translate3d(-originX, -originY, -_state.AnchorPoint.Z());
 
-      if (_isReplica)
-      {
-        _layerTransforms.Combined.Translate(-_state.Pos.X(), -_state.Pos.Y());
-      }
-
       if (!_state.Preserves3D)
       {
         _layerTransforms.CombinedForChildren.Flatten();
@@ -113,10 +107,6 @@ namespace krys::boo
     if (_state.MaskLayer)
     {
       _state.MaskLayer->ComputeTransformsRecursive();
-    }
-    if (_state.ReplicaLayer)
-    {
-      _state.ReplicaLayer->ComputeTransformsRecursive();
     }
     for (auto *child : _children)
     {
@@ -331,12 +321,6 @@ namespace krys::boo
     return true;
   }
 
-  void TextureMapperLayer::PaintSelfAndChildrenWithReplica(TextureMapperPaintOptions &options) noexcept
-  {
-    // FIXME: Replicas (reflections), once there are reflections.
-    PaintSelfAndChildren(options);
-  }
-
   void TextureMapperLayer::ApplyMask(TextureMapperPaintOptions &options) noexcept
   {
     options.TextureMapper.SetMaskMode(true);
@@ -348,7 +332,6 @@ namespace krys::boo
   {
     // What the layer and its children draw is composited as one at the layer's opacity, through its filters,
     // and then its mask: with a mask, the filters' group is inside one that the mask is applied to.
-    // FIXME: Replica masks, once there are replicas.
     const bool hasMask = HasMask();
     if (hasMask)
     {
@@ -367,14 +350,13 @@ namespace krys::boo
       if (_isBackdrop)
       {
         // What's beneath the layer the backdrop belongs to, from its backdrop root up to the layer.
-        SetForScope scopedReplicaLayer(options.ReplicaLayer, nullptr);
         SetForScope scopedBackdropLayer(options.BackdropLayer, this);
         SetForScope scopedReachedBackdropTarget(options.ReachedBackdropTarget, false);
         BackdropRootLayer().PaintSelfAndChildren(options);
       }
       else
       {
-        PaintSelfAndChildrenWithReplica(options);
+        PaintSelfAndChildren(options);
       }
     }
     options.TextureMapper.EndGroup();
@@ -387,7 +369,7 @@ namespace krys::boo
     }
   }
 
-  void TextureMapperLayer::PaintSelfChildrenReplicaFilterAndMask(TextureMapperPaintOptions &options) noexcept
+  void TextureMapperLayer::PaintSelfChildrenFilterAndMask(TextureMapperPaintOptions &options) noexcept
   {
     bool hasFilterOrMask = HasFilters() || HasMask();
     if (hasFilterOrMask)
@@ -396,7 +378,7 @@ namespace krys::boo
     }
     else
     {
-      PaintSelfAndChildrenWithReplica(options);
+      PaintSelfAndChildren(options);
     }
   }
 
@@ -416,7 +398,7 @@ namespace krys::boo
     }
     else
     {
-      PaintSelfChildrenReplicaFilterAndMask(options);
+      PaintSelfChildrenFilterAndMask(options);
     }
   }
 
@@ -472,26 +454,12 @@ namespace krys::boo
   {
     if (maskLayer)
     {
-      maskLayer->_effectTarget = _isReplica ? _effectTarget : CreateWeakPtr(this);
+      maskLayer->_effectTarget = CreateWeakPtr(this);
       _state.MaskLayer = CreateWeakPtr(maskLayer);
     }
     else
     {
       _state.MaskLayer = nullptr;
-    }
-  }
-
-  void TextureMapperLayer::SetReplicaLayer(TextureMapperLayer *replicaLayer) noexcept
-  {
-    if (replicaLayer)
-    {
-      replicaLayer->_isReplica = true;
-      replicaLayer->_effectTarget = CreateWeakPtr(this);
-      _state.ReplicaLayer = CreateWeakPtr(replicaLayer);
-    }
-    else
-    {
-      _state.ReplicaLayer = nullptr;
     }
   }
 
@@ -621,9 +589,9 @@ namespace krys::boo
     _state.BackgroundColor = color;
   }
 
-  void TextureMapperLayer::SetFilters(const web::FilterOperations &filters) noexcept
+  void TextureMapperLayer::SetFilters(List<krys::FilterFunction> filters) noexcept
   {
-    _state.Filters = filters;
+    _state.Filters = krys::move(filters);
   }
 
   void TextureMapperLayer::SetContentsLayer(TextureMapperPlatformLayer *platformLayer) noexcept
@@ -647,10 +615,6 @@ namespace krys::boo
     {
       return true;
     }
-    if (_state.ReplicaLayer && _state.ReplicaLayer->DescendantsOrSelfHaveRunningAnimations())
-    {
-      return true;
-    }
     if (_state.BackdropLayer && _state.BackdropLayer->_animations.HasRunningAnimations())
     {
       return true;
@@ -663,10 +627,6 @@ namespace krys::boo
   bool TextureMapperLayer::ApplyAnimationsRecursively(MonotonicTime::duration time) noexcept
   {
     bool hasRunningAnimations = SyncAnimations(time);
-    if (_state.ReplicaLayer)
-    {
-      hasRunningAnimations |= _state.ReplicaLayer->ApplyAnimationsRecursively(time);
-    }
     if (_state.BackdropLayer)
     {
       hasRunningAnimations |= _state.BackdropLayer->SyncAnimations(time);

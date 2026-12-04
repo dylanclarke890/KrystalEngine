@@ -104,15 +104,12 @@ namespace krys::web::tests
   (color #000000))
 (draw-glyphs
   (local-anchor (0,14))
-  (font-smoothing-mode auto)
   (length 2))
 (draw-glyphs
   (local-anchor (13.34,14))
-  (font-smoothing-mode auto)
   (length 2))
 (draw-glyphs
   (local-anchor (30.24,14))
-  (font-smoothing-mode auto)
   (length 2))
 (set-state
   (change-flags [fill-brush, line-style, should-antialias])
@@ -144,15 +141,12 @@ namespace krys::web::tests
   (color #000000))
 (draw-glyphs
   (local-anchor (0,14))
-  (font-smoothing-mode auto)
   (length 3))
 (draw-glyphs
   (local-anchor (22.24,14))
-  (font-smoothing-mode auto)
   (length 3))
 (draw-glyphs
   (local-anchor (0,32))
-  (font-smoothing-mode auto)
   (length 3))
 (set-inline-stroke
   (color #FF0000)
@@ -168,7 +162,6 @@ namespace krys::web::tests
   (color #000000))
 (draw-glyphs
   (local-anchor (0,14))
-  (font-smoothing-mode auto)
   (length 5))
 (draw-focus-ring-rects
   (rects [at (0,0) size 38x17])

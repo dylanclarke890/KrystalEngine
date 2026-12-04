@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Calc/Tree.hpp"
 #include "Krystal.Web/Style/Calc/Value.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"

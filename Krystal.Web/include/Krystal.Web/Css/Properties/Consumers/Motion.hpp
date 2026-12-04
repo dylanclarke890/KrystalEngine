@@ -36,7 +36,7 @@ namespace krys::web::css
   namespace parse_property
   {
     // <'offset-path'> = none | <offset-path> || <coord-box>
-    // https://drafts.fxtf.org/motion-1/#propdef-offset-path
+    // https://drafts.csswg.org/motion-1/#propdef-offset-path
     KRYS_NODISCARD RefPtr<Value> ConsumeOffsetPath(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

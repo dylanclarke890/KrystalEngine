@@ -5,6 +5,7 @@ target_link_libraries(Krystal.Web.Tests
 	 	Krystal.Core
 		Krystal.Web
    	Catch2::Catch2WithMain
+   	Krystal.TestSupport
 )
 
 set_target_properties(Krystal.Web.Tests
@@ -492,16 +493,14 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_HEADERS
 )
 
 set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
-  tests/Graphics/Animation/AnimationUtilities.cpp
-  tests/Graphics/Animation/TimingFunction.cpp
+  tests/Graphics/Blending/BlendingContext.cpp
+  tests/Graphics/Context/GraphicsContext.cpp
   tests/Graphics/DisplayLists/DisplayListRecorder.cpp
-  tests/Graphics/Filters/FilterEffect.cpp
-  tests/Graphics/Filters/FilterGraphBuilder.cpp
-  tests/Graphics/Filters/FilterOperations.cpp
+  tests/Graphics/Filters/FilterFunctions.cpp
+  tests/Graphics/Filters/FilterOutput.cpp
+  tests/Graphics/Fonts/Cascade/FontCascade.cpp
   tests/Graphics/Fonts/Font.cpp
   tests/Graphics/Fonts/FontCache.cpp
-  tests/Graphics/Fonts/FontCascade.cpp
-  tests/Graphics/Fonts/FontCustomPlatformData.cpp
   tests/Graphics/Fonts/FontDatabase.cpp
   tests/Graphics/Fonts/FontDescription.cpp
   tests/Graphics/Fonts/FontFeatureValues.cpp
@@ -510,7 +509,7 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Fonts/FontSelectionAlgorithm.cpp
   tests/Graphics/Fonts/FontTaggedSettings.cpp
   tests/Graphics/Fonts/OpenTypeMathData.cpp
-  tests/Graphics/Fonts/WOFFFileFormat.cpp
+  tests/Graphics/Fonts/WebFonts/WebFontData.cpp
   tests/Graphics/Geometry/BoxExtents.cpp
   tests/Graphics/Geometry/LayoutPoint.cpp
   tests/Graphics/Geometry/LayoutRect.cpp
@@ -523,14 +522,14 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Images/BitmapImage.cpp
   tests/Graphics/Images/NativeImage.cpp
   tests/Graphics/Layers/GraphicsLayer.cpp
-  tests/Graphics/Paths/Path.cpp
   tests/Graphics/TextRuns/ComplexTextController.cpp
   tests/Graphics/TextRuns/StringTruncator.cpp
+  tests/Graphics/TextRuns/TabSize.cpp
   tests/Graphics/TextRuns/WidthIterator.cpp
   tests/Graphics/Transforms/TransformExtras.cpp
   tests/Graphics/Transforms/TransformOperations.cpp
   tests/Graphics/Gradient.cpp
-  tests/Graphics/GraphicsContext.cpp
+  tests/Graphics/Path.cpp
   tests/Graphics/Pattern.cpp
 )
 
@@ -746,6 +745,7 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/Layers/LayerOverlapMap.cpp
   tests/Rendering/Layers/RenderLayer.cpp
   tests/Rendering/Layers/RenderLayerCompositor.cpp
+  tests/Rendering/Layers/RenderLayerFilters.cpp
   tests/Rendering/Layers/RenderLayerScrollableArea.cpp
   tests/Rendering/Line/BreakablePositions.cpp
   tests/Rendering/MathML/MathVariant.cpp
@@ -763,7 +763,7 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/MultiColumn/RenderMultiColumnFlow.cpp
   tests/Rendering/Painting/BackgroundPainter.cpp
   tests/Rendering/Painting/BorderPainter.cpp
-  tests/Rendering/Painting/CSSFilterRenderer.cpp
+  tests/Rendering/Painting/CSSFilterChain.cpp
   tests/Rendering/Painting/EllipsisBoxPainter.cpp
   tests/Rendering/Painting/ImageQualityController.cpp
   tests/Rendering/Painting/InlineBoxPainter.cpp
@@ -792,6 +792,7 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/SVG/Legacy/LegacyRenderSVGRoot.cpp
   tests/Rendering/SVG/Legacy/LegacyRenderSVGShape.cpp
   tests/Rendering/SVG/RenderSVGText.cpp
+  tests/Rendering/SVG/SVGMarkerData.cpp
   tests/Rendering/SVG/SVGRenderingContext.cpp
   tests/Rendering/Tables/RenderTable.cpp
   tests/Rendering/Updating/RenderTreeBuilder.cpp
@@ -923,7 +924,7 @@ set(KRYSTAL_WEB_TESTS_SVG_SOURCES
   tests/Svg/Elements/SVGTextContentElement.cpp
   tests/Svg/Elements/SVGUseElement.cpp
   tests/Svg/Elements/SVGViewElement.cpp
-  tests/Svg/Graphics/Filters/SVGFilterRenderer.cpp
+  tests/Svg/Graphics/Filters/SVGFilterPrimitives.cpp
   tests/Svg/Graphics/SVGImage.cpp
   tests/Svg/Internals/SVGElementFactory.cpp
   tests/Svg/Internals/SVGPath.cpp

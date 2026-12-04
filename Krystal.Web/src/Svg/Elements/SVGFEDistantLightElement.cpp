@@ -1,5 +1,4 @@
 ﻿#include "Krystal.Web/Svg/Elements/SVGFEDistantLightElement.hpp"
-#include "Krystal.Web/Graphics/Filters/DistantLightSource.hpp"
 
 namespace krys::web
 {
@@ -8,8 +7,8 @@ namespace krys::web
   {
   }
 
-  Ref<LightSource> SVGFEDistantLightElement::GetLightSource() const noexcept
+  FilterLightSource SVGFEDistantLightElement::Light() const noexcept
   {
-    return DistantLightSource::Create(Azimuth(), Elevation());
+    return DistantLight {Azimuth(), Elevation()};
   }
 }

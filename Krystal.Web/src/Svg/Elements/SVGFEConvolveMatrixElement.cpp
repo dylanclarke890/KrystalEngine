@@ -149,39 +149,6 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
-  bool SVGFEConvolveMatrixElement::SetFilterEffectAttribute(FilterEffect &filterEffect,
-                                                            const QualifiedName &attributeName) noexcept
-  {
-    auto &effect = Downcast<FEConvolveMatrix>(filterEffect);
-    if (attributeName == SVGNames::EdgeModeAttr())
-    {
-      return effect.SetEdgeMode(EdgeMode());
-    }
-    if (attributeName == SVGNames::DivisorAttr())
-    {
-      return effect.SetDivisor(Divisor());
-    }
-    if (attributeName == SVGNames::BiasAttr())
-    {
-      return effect.SetBias(Bias());
-    }
-    if (attributeName == SVGNames::TargetXAttr() || attributeName == SVGNames::TargetYAttr())
-    {
-      return effect.SetTargetOffset(PointI(TargetX(), TargetY()));
-    }
-    if (attributeName == SVGNames::KernelUnitLengthAttr())
-    {
-      return effect.SetKernelUnitLength(PointF(KernelUnitLengthX(), KernelUnitLengthY()));
-    }
-    if (attributeName == SVGNames::PreserveAlphaAttr())
-    {
-      return effect.SetPreserveAlpha(PreserveAlpha());
-    }
-
-    krys_debug_assert_msg(false, "Not reached");
-    return false;
-  }
-
   void SVGFEConvolveMatrixElement::SetOrder(float x, float y) noexcept
   {
     _orderX->SetBaseValInternal(static_cast<int32>(x));
@@ -253,86 +220,52 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
-  RefPtr<FilterEffect> SVGFEConvolveMatrixElement::CreateFilterEffect(const FilterEffectVector &,
-                                                                      const GraphicsContext &) const noexcept
+  Maybe<FilterPrimitive::Effect>
+    SVGFEConvolveMatrixElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
   {
-    auto filterOrder = [&]()
+    // The spec's requirements: an order above 0 with a kernel value for each cell, a divisor other than 0,
+    // the target in the kernel, and a kernel unit length above 0.
+    const SizeI order(OrderX(), OrderY());
+    const auto &kernelMatrix = KernelMatrix();
+    if (order.IsEmpty() || order.UnclampedArea() != kernelMatrix.Length())
     {
-      return SizeI(OrderX(), OrderY());
-    };
-
-    auto filterDivisor = [&](const SVGNumberList &kernelMatrix)
+      return null;
+    }
+    float divisor = Divisor();
+    if (!HasAttribute(SVGNames::DivisorAttr().LocalName()))
     {
-      if (HasAttribute(SVGNames::DivisorAttr().LocalName()))
-      {
-        return Divisor();
-      }
-
-      float filterDivisor = 0;
-
-      // The spec says the default value is the sum of all values in kernelMatrix.
+      // The sum of the kernel's values, or 1 if that's 0.
+      divisor = 0;
       for (const auto &item : kernelMatrix.Items())
       {
-        filterDivisor += item->Value();
+        divisor += item->Value();
       }
-
-      // The spec says if the sum is zero, then the divisor is set to the initial value.
-      return filterDivisor ? filterDivisor : InitialDivisorValue;
-    };
-
-    auto filterTarget = [&](const SizeI &order)
-    {
-      // The spec says the default value is: targetX = floor ( orderX / 2 ))
-      return PointI(HasAttribute(SVGNames::TargetXAttr().LocalName()) ? TargetX() : order.Width() / 2,
-                    HasAttribute(SVGNames::TargetYAttr().LocalName()) ? TargetY() : order.Height() / 2);
-    };
-
-    auto filterKernelUnitLength = [&]()
-    {
-      // Spec says default kernelUnitLength is 1.0.
-      if (!HasAttribute(SVGNames::KernelUnitLengthAttr().LocalName()))
-      {
-        return SizeF(1, 1);
-      }
-      return SizeF(KernelUnitLengthX(), KernelUnitLengthY());
-    };
-
-    // Spec says order must be > 0. Bail if it is not.
-    auto order = filterOrder();
-    if (order.IsEmpty())
-    {
-      return nullptr;
+      divisor = divisor ? divisor : InitialDivisorValue;
     }
-
-    const auto &kernelMatrix = KernelMatrix();
-
-    // The spec says this is a requirement, and should bail out if fails
-    if (order.UnclampedArea() != kernelMatrix.Length())
-    {
-      return nullptr;
-    }
-
-    // Spec says the specified divisor cannot be 0.
-    auto divisor = filterDivisor(kernelMatrix);
     if (!divisor)
     {
-      return nullptr;
+      return null;
     }
-
-    auto target = filterTarget(order);
+    const PointI target(HasAttribute(SVGNames::TargetXAttr().LocalName()) ? TargetX() : order.Width() / 2,
+                        HasAttribute(SVGNames::TargetYAttr().LocalName()) ? TargetY() : order.Height() / 2);
     if (!RectI({}, order).Contains(target))
     {
-      return nullptr;
+      return null;
     }
-
-    // Spec says the specified kernelUnitLength cannot be negative or zero.
-    auto kernelUnitLength = filterKernelUnitLength();
+    const auto kernelUnitLength = HasAttribute(SVGNames::KernelUnitLengthAttr().LocalName())
+                                    ? SizeF(KernelUnitLengthX(), KernelUnitLengthY())
+                                    : SizeF(1, 1);
     if (kernelUnitLength.IsEmpty())
     {
-      return nullptr;
+      return null;
     }
-
-    return FEConvolveMatrix::Create(order, divisor, Bias(), target, EdgeMode(), PointF(kernelUnitLength),
-                                    PreserveAlpha(), kernelMatrix);
+    return FilterPrimitive::ConvolveMatrix {.Order = order,
+                                            .Kernel = kernelMatrix,
+                                            .Divisor = divisor,
+                                            .Bias = Bias(),
+                                            .Target = target,
+                                            .EdgeMode = EdgeMode(),
+                                            .PreserveAlpha = PreserveAlpha(),
+                                            .KernelUnitLength = kernelUnitLength};
   }
 }

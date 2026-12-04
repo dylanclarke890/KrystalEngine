@@ -28,10 +28,10 @@
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/OpenTypeMathData.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLRootElement.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -166,7 +166,7 @@ namespace krys::web
       if (Style().MathStyle() == MathStyle::Normal)
       {
         parameters.VerticalGap =
-          parameters.RuleThickness + LayoutUnit(Style().MetricsOfPrimaryFont().XHeight().value_or(0) / 4);
+          parameters.RuleThickness + LayoutUnit(Style().MetricsOfPrimaryFont().XHeight.value_or(0) / 4);
       }
       else
       {

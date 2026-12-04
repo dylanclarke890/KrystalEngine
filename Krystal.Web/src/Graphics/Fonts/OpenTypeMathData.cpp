@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Graphics/Fonts/OpenTypeMathData.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontPlatformData.hpp"
+#include "Krystal.Web/Graphics/Fonts/FontInstance.hpp"
 #include <array>
 #include <hb-ot.h>
 #include <hb.h>
@@ -40,8 +40,21 @@ namespace krys::web
   static_assert(static_cast<int>(OpenTypeMathData::MathConstant::RadicalDegreeBottomRaisePercent)
                 == HB_OT_MATH_CONSTANT_RADICAL_DEGREE_BOTTOM_RAISE_PERCENT);
 
-  OpenTypeMathData::OpenTypeMathData(const FontPlatformData &font) noexcept
-      : _mathFont(font.CreateOpenTypeMathHarfBuzzFont())
+  /// @brief A HarfBuzz font in @p instance's face units (at its variations) for reading its MATH table, or
+  /// null if the face has none.
+  KRYS_NODISCARD static text::HbUniquePtr<hb_font_t> MathFontFor(const FontInstance &instance) noexcept
+  {
+    auto *face = instance.Face ? instance.Face->HarfBuzzFace() : nullptr;
+    if (!face || !hb_ot_math_has_data(face))
+    {
+      return nullptr;
+    }
+    text::HbUniquePtr<hb_font_t> font(hb_font_create(face));
+    instance.Face->ApplyVariations(font.get());
+    return font;
+  }
+
+  OpenTypeMathData::OpenTypeMathData(const FontInstance &font) noexcept : _mathFont(MathFontFor(font))
   {
   }
 
@@ -61,13 +74,13 @@ namespace krys::web
     return static_cast<float>(value) * font.SizePerUnit();
   }
 
-  float OpenTypeMathData::GetItalicCorrection(const Font &font, Glyph glyph) const noexcept
+  float OpenTypeMathData::GetItalicCorrection(const Font &font, text::Glyph glyph) const noexcept
   {
     return static_cast<float>(hb_ot_math_get_glyph_italics_correction(_mathFont.get(), glyph))
            * font.SizePerUnit();
   }
 
-  void OpenTypeMathData::GetMathVariants(Glyph glyph, bool isVertical, List<Glyph> &sizeVariants,
+  void OpenTypeMathData::GetMathVariants(text::Glyph glyph, bool isVertical, List<text::Glyph> &sizeVariants,
                                          List<AssemblyPart> &assemblyParts) const noexcept
   {
     hb_direction_t direction = isVertical ? HB_DIRECTION_BTT : HB_DIRECTION_LTR;
@@ -84,7 +97,7 @@ namespace krys::web
       offset += count;
       for (uint32 i = 0; i < count; i++)
       {
-        sizeVariants.push_back(static_cast<Glyph>(variants[i].glyph));
+        sizeVariants.push_back(static_cast<text::Glyph>(variants[i].glyph));
       }
     } while (count == variantsSize);
 
@@ -100,7 +113,7 @@ namespace krys::web
       for (uint32 i = 0; i < count; i++)
       {
         assemblyParts.push_back(
-          AssemblyPart {.Glyph = static_cast<Glyph>(parts[i].glyph),
+          AssemblyPart {.Glyph = static_cast<text::Glyph>(parts[i].glyph),
                         .IsExtender = (parts[i].flags & HB_OT_MATH_GLYPH_PART_FLAG_EXTENDER) != 0});
       }
     } while (count == partsSize);

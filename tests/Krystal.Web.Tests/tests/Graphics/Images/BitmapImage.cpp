@@ -6,7 +6,7 @@
 #include "Krystal.Image/Bitmap.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/Images/ImageObserver.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
@@ -84,10 +84,9 @@ namespace krys::web::tests
       return image;
     }
 
-    KRYS_NODISCARD Ref<const display_list::DisplayList> Record(Image &image,
-                                                               const RectF &destination) noexcept
+    KRYS_NODISCARD Ref<const DisplayList> Record(Image &image, const RectF &destination) noexcept
     {
-      display_list::RecorderImpl recorder(SizeF {100, 100});
+      DisplayListRecorder recorder(SizeF {100, 100});
       (void)recorder.DrawImage(image, destination);
       return recorder.TakeDisplayList();
     }
@@ -188,7 +187,7 @@ namespace krys::web::tests
 
     SECTION("A pattern tiles the full-resolution pixels, scaled to it")
     {
-      display_list::RecorderImpl recorder(SizeF {100, 100});
+      DisplayListRecorder recorder(SizeF {100, 100});
       static_cast<Image &>(*image).DrawPattern(recorder, {0, 0, 32, 8}, {0, 0, 8, 4}, AffineTransform(), {},
                                                {}, {});
       auto displayList = recorder.TakeDisplayList();
@@ -230,7 +229,7 @@ namespace krys::web::tests
 
     SECTION("A tiled image")
     {
-      display_list::RecorderImpl recorder(SizeF {100, 100});
+      DisplayListRecorder recorder(SizeF {100, 100});
       (void)recorder.DrawTiledImage(*image, {0, 0, 30, 20}, {}, {3, 2}, {});
       auto displayList = recorder.TakeDisplayList();
       REQUIRE(displayList->Items().size() == 1u);

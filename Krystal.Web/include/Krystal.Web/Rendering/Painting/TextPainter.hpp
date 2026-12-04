@@ -25,7 +25,7 @@
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Graphics/Paths/RotationDirection.hpp"
+#include "Krystal.Maths/RotationDirection.hpp"
 #include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
 #include "Krystal.Web/Style/Values/TextDecoration/TextShadow.hpp"
 
@@ -35,7 +35,7 @@ namespace krys::web
   class GraphicsContext;
   class RenderCombineText;
   class RenderStyle;
-  class TextRun;
+  struct TextRun;
 
   /// @brief The transform turning @p boxRect a quarter turn in @p direction about its top left corner's
   /// diagonal, for vertical text.

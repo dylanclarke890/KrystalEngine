@@ -27,8 +27,6 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
@@ -53,22 +51,13 @@ namespace krys::web
       AccumulateTransform,
     };
 
-    enum class TransformMatrixTracking : uint8
-    {
-      DoNotTrackTransformMatrix,
-      TrackSVGCTMMatrix,
-      TrackSVGScreenCTMMatrix,
-    };
-
   private:
     PointF _inputPoint;
     QuadF _inputQuad;
-    Maybe<QuadF> _inputSecondaryQuad;
 
     // We only allocate the transform if we need to
     UniquePtr<TransformationMatrix> _accumulatedTransform;
     LayoutSize _accumulatedOffset;
-    TransformMatrixTracking _tracking {TransformMatrixTracking::DoNotTrackTransformMatrix};
     TransformDirection _direction;
 
   public:
@@ -82,9 +71,8 @@ namespace krys::web
     {
     }
 
-    TransformState(TransformDirection mappingDirection, const QuadF &quad,
-                   Maybe<QuadF> secondaryQuad = null) noexcept
-        : _inputQuad(quad), _inputSecondaryQuad(secondaryQuad), _direction(mappingDirection)
+    TransformState(TransformDirection mappingDirection, const QuadF &quad) noexcept
+        : _inputQuad(quad), _direction(mappingDirection)
     {
     }
 
@@ -95,20 +83,6 @@ namespace krys::web
 
     TransformState &operator=(const TransformState &other) noexcept;
 
-    void Reset(const QuadF &quad, const Maybe<QuadF> &secondaryQuad = null) noexcept;
-
-    void SetSecondaryQuadInMappedSpace(const Maybe<QuadF> &quad) noexcept;
-
-    void SetTransformMatrixTracking(TransformMatrixTracking tracking) noexcept
-    {
-      _tracking = tracking;
-    }
-
-    KRYS_NODISCARD TransformMatrixTracking GetTransformMatrixTracking() const noexcept
-    {
-      return _tracking;
-    }
-
     void Move(LayoutUnit x, LayoutUnit y,
               TransformAccumulation accumulate = TransformAccumulation::FlattenTransform) noexcept
     {
@@ -118,47 +92,18 @@ namespace krys::web
     void Move(const LayoutSize &offset,
               TransformAccumulation accumulate = TransformAccumulation::FlattenTransform) noexcept;
 
-    void ApplyTransform(const AffineTransform &transformFromContainer,
-                        TransformAccumulation accumulate = TransformAccumulation::FlattenTransform,
-                        bool *wasClamped = nullptr) noexcept;
-
     void ApplyTransform(const TransformationMatrix &transformFromContainer,
-                        TransformAccumulation accumulate = TransformAccumulation::FlattenTransform,
-                        bool *wasClamped = nullptr) noexcept;
-
-    KRYS_NODISCARD bool IsMappingSecondaryQuad() const noexcept
-    {
-      return _inputSecondaryQuad.has_value();
-    }
+                        TransformAccumulation accumulate = TransformAccumulation::FlattenTransform) noexcept;
 
     /// @brief The point mapped through the current transform.
     KRYS_NODISCARD PointF MappedPoint() const noexcept;
 
     /// @brief The quad mapped through the current transform.
-    KRYS_NODISCARD QuadF MappedQuad(bool *wasClamped = nullptr) const noexcept;
-
-    KRYS_NODISCARD Maybe<QuadF> MappedSecondaryQuad(bool *wasClamped = nullptr) const noexcept;
-
-    KRYS_NODISCARD LayoutSize AccumulatedOffset() const noexcept
-    {
-      return _accumulatedOffset;
-    }
-
-    KRYS_NODISCARD TransformationMatrix *AccumulatedTransform() const noexcept
-    {
-      return _accumulatedTransform.get();
-    }
-
-    KRYS_NODISCARD UniquePtr<TransformationMatrix> ReleaseTrackedTransform() const noexcept;
-
-    KRYS_NODISCARD TransformDirection Direction() const noexcept
-    {
-      return _direction;
-    }
-
-    void Flatten() noexcept;
+    KRYS_NODISCARD QuadF MappedQuad() const noexcept;
 
   private:
+    void Flatten() noexcept;
+
     void TranslateTransform(const LayoutSize &offset, TransformDirection direction) noexcept;
 
     KRYS_NODISCARD bool ShouldFlattenBefore(TransformAccumulation accumulate) const noexcept
@@ -173,12 +118,6 @@ namespace krys::web
              && _direction == TransformDirection::ApplyTransform;
     }
 
-    KRYS_NODISCARD TransformDirection InverseDirection() const noexcept
-    {
-      return _direction == TransformDirection::ApplyTransform ? TransformDirection::UnapplyInverseTransform
-                                                              : TransformDirection::ApplyTransform;
-    }
-
-    void MapQuad(QuadF &quad, TransformDirection direction, bool *wasClamped = nullptr) const noexcept;
+    void MapQuad(QuadF &quad) const noexcept;
   };
 }

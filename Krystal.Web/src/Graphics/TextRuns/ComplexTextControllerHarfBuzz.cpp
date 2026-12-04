@@ -26,7 +26,7 @@
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Text/HarfBuzz.hpp"
 #include "Krystal.Text/Script.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
@@ -94,7 +94,7 @@ namespace krys::web
       {
         auto decoded = decode(index);
         auto character = decoded.CodePoint;
-        if (FontCascade::TreatAsZeroWidthSpace(character))
+        if (TreatAsZeroWidthSpace(character))
         {
           index += decoded.Length;
           continue;
@@ -140,12 +140,12 @@ namespace krys::web
 
     /// @brief The OpenType features to shape @p font with, for @p fontDescription.
     KRYS_NODISCARD SmallList<hb_feature_t, 4> ComputeFeatures(const FontDescription &fontDescription,
-                                                              const FontPlatformData &font) noexcept
+                                                              const FontInstance &font) noexcept
     {
       FeaturesMap featuresToBeApplied;
       auto set = [&](const char (&tag)[5], int value)
       {
-        featuresToBeApplied[FontFeatureTag(tag)] = value;
+        featuresToBeApplied[text::ToFontTag(tag)] = value;
       };
 
       // 7.2. Feature precedence
@@ -155,7 +155,7 @@ namespace krys::web
 
       // 2. If the font is defined via an @font-face rule, the font features implied by the
       //    font-feature-settings descriptor in the @font-face rule.
-      for (const auto &feature : font.FontFaceFeatures())
+      for (const auto &feature : font.FontFaceFeatures)
       {
         featuresToBeApplied[feature.Tag()] = feature.Value();
       }
@@ -163,17 +163,17 @@ namespace krys::web
       // 3. Font features implied by the value of the ‘font-variant’ property, the related ‘font-variant’
       //    subproperties and any other CSS property that uses OpenType features.
       for (auto &[tag, value] :
-           ComputeFeatureSettingsFromVariants(fontDescription.VariantSettings(), font.GetFontFeatureValues()))
+           ComputeFeatureSettingsFromVariants(fontDescription.Variants, font.FeatureValues))
       {
         featuresToBeApplied[tag] = value;
       }
 
       // 4. Feature settings determined by properties other than ‘font-variant’ or ‘font-feature-settings’.
-      bool optimizeSpeed = fontDescription.GetTextRenderingMode() == TextRenderingMode::OptimizeSpeed;
-      bool shouldDisableLigaturesForSpacing = fontDescription.ShouldDisableLigaturesForSpacing();
+      bool optimizeSpeed = fontDescription.RenderingMode == TextRenderingMode::OptimizeSpeed;
+      bool shouldDisableLigaturesForSpacing = fontDescription.DisableLigaturesForSpacing;
 
       // clig and liga are on by default in HarfBuzz.
-      auto commonLigatures = fontDescription.VariantCommonLigatures();
+      auto commonLigatures = fontDescription.Variants.CommonLigatures;
       if (shouldDisableLigaturesForSpacing
           || (commonLigatures == FontVariantLigatures::No
               || (commonLigatures == FontVariantLigatures::Normal && optimizeSpeed)))
@@ -183,21 +183,21 @@ namespace krys::web
       }
 
       // dlig is off by default in HarfBuzz.
-      auto discretionaryLigatures = fontDescription.VariantDiscretionaryLigatures();
+      auto discretionaryLigatures = fontDescription.Variants.DiscretionaryLigatures;
       if (!shouldDisableLigaturesForSpacing && discretionaryLigatures == FontVariantLigatures::Yes)
       {
         set("dlig", 1);
       }
 
       // hlig is off by default in HarfBuzz.
-      auto historicalLigatures = fontDescription.VariantHistoricalLigatures();
+      auto historicalLigatures = fontDescription.Variants.HistoricalLigatures;
       if (!shouldDisableLigaturesForSpacing && historicalLigatures == FontVariantLigatures::Yes)
       {
         set("hlig", 1);
       }
 
       // calt is on by default in HarfBuzz.
-      auto contextualAlternates = fontDescription.VariantContextualAlternates();
+      auto contextualAlternates = fontDescription.Variants.ContextualAlternates;
       if (shouldDisableLigaturesForSpacing
           || (contextualAlternates == FontVariantLigatures::No
               || (contextualAlternates == FontVariantLigatures::Normal && optimizeSpeed)))
@@ -205,7 +205,7 @@ namespace krys::web
         set("calt", 0);
       }
 
-      switch (fontDescription.WidthVariant())
+      switch (fontDescription.WidthVariant)
       {
         case FontWidthVariant::RegularWidth: break;
         case FontWidthVariant::HalfWidth:    set("hwid", 1); break;
@@ -213,7 +213,7 @@ namespace krys::web
         case FontWidthVariant::QuarterWidth: set("qwid", 1); break;
       }
 
-      switch (fontDescription.VariantEastAsianVariant())
+      switch (fontDescription.Variants.EastAsianVariant)
       {
         case FontVariantEastAsianVariant::Normal:      break;
         case FontVariantEastAsianVariant::Jis78:       set("jp78", 1); break;
@@ -224,52 +224,52 @@ namespace krys::web
         case FontVariantEastAsianVariant::Traditional: set("trad", 1); break;
       }
 
-      switch (fontDescription.VariantEastAsianWidth())
+      switch (fontDescription.Variants.EastAsianWidth)
       {
         case FontVariantEastAsianWidth::Normal:       break;
         case FontVariantEastAsianWidth::Full:         set("fwid", 1); break;
         case FontVariantEastAsianWidth::Proportional: set("pwid", 1); break;
       }
 
-      switch (fontDescription.VariantEastAsianRuby())
+      switch (fontDescription.Variants.EastAsianRuby)
       {
         case FontVariantEastAsianRuby::Normal: break;
         case FontVariantEastAsianRuby::Yes:    set("ruby", 1); break;
       }
 
-      switch (fontDescription.VariantNumericFigure())
+      switch (fontDescription.Variants.NumericFigure)
       {
         case FontVariantNumericFigure::Normal:          break;
         case FontVariantNumericFigure::LiningNumbers:   set("lnum", 1); break;
         case FontVariantNumericFigure::OldStyleNumbers: set("onum", 1); break;
       }
 
-      switch (fontDescription.VariantNumericSpacing())
+      switch (fontDescription.Variants.NumericSpacing)
       {
         case FontVariantNumericSpacing::Normal:              break;
         case FontVariantNumericSpacing::ProportionalNumbers: set("pnum", 1); break;
         case FontVariantNumericSpacing::TabularNumbers:      set("tnum", 1); break;
       }
 
-      switch (fontDescription.VariantNumericFraction())
+      switch (fontDescription.Variants.NumericFraction)
       {
         case FontVariantNumericFraction::Normal:            break;
         case FontVariantNumericFraction::DiagonalFractions: set("frac", 1); break;
         case FontVariantNumericFraction::StackedFractions:  set("afrc", 1); break;
       }
 
-      if (fontDescription.VariantNumericOrdinal() == FontVariantNumericOrdinal::Yes)
+      if (fontDescription.Variants.NumericOrdinal == FontVariantNumericOrdinal::Yes)
       {
         set("ordn", 1);
       }
 
-      if (fontDescription.VariantNumericSlashedZero() == FontVariantNumericSlashedZero::Yes)
+      if (fontDescription.Variants.NumericSlashedZero == FontVariantNumericSlashedZero::Yes)
       {
         set("zero", 1);
       }
 
       // 5. Font features implied by the value of ‘font-feature-settings’ property.
-      for (auto &newFeature : fontDescription.FeatureSettings())
+      for (auto &newFeature : fontDescription.FeatureSettings)
       {
         featuresToBeApplied[newFeature.Tag()] = newFeature.Value();
       }
@@ -311,8 +311,8 @@ namespace krys::web
     {
       _coreTextIndices[i] = glyphInfos[i].cluster;
 
-      auto glyph = static_cast<Glyph>(glyphInfos[i].codepoint);
-      if (_font->IsZeroWidthSpaceGlyph(glyph) || !_font->PlatformData().Size())
+      auto glyph = static_cast<text::Glyph>(glyphInfos[i].codepoint);
+      if (_font->IsZeroWidthSpaceGlyph(glyph) || !_font->Instance().Size)
       {
         _glyphs[i] = glyph;
         _baseAdvances[i] = {};
@@ -356,7 +356,7 @@ namespace krys::web
       return;
     }
 
-    auto features = ComputeFeatures(_fontCascade.GetFontDescription(), font->PlatformData());
+    auto features = ComputeFeatures(_fontCascade.GetFontDescription(), font->Instance());
     // Kerning is not handled as font features, so only in case it's explicitly disabled
     // we need to include kern feature.
     if (!_fontCascade.EnableKerning())
@@ -369,7 +369,7 @@ namespace krys::web
 
     // The computed "locale" equals the "lang" attribute. The latter must be a valid BCP 47 language tag.
     // This is exactly what hb_language_from_string() expects, so we can pass directly.
-    auto locale = _fontCascade.GetFontDescription().ComputedLocale().View();
+    auto locale = _fontCascade.GetFontDescription().Locale.Computed().View();
     auto language = hb_language_from_string(reinterpret_cast<const char *>(locale.data()),
                                             static_cast<int>(locale.length()));
 
@@ -377,7 +377,7 @@ namespace krys::web
     {
       hb_buffer_set_language(buffer.get(), language);
       hb_buffer_set_script(buffer.get(), HarfBuzzScript(run.Script));
-      if (!_mayUseNaturalWritingDirection || _run.DirectionalOverride())
+      if (!_mayUseNaturalWritingDirection || _run.DirectionalOverride)
       {
         hb_buffer_set_direction(buffer.get(), _run.Rtl() ? HB_DIRECTION_RTL : HB_DIRECTION_LTR);
       }

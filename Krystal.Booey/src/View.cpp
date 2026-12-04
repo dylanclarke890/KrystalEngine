@@ -22,7 +22,7 @@
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomElementRegistry.hpp"
@@ -936,12 +936,12 @@ namespace krys::boo
     _needsPaint = true;
   }
 
-  Ref<const web::display_list::DisplayList> View::Record() noexcept
+  Ref<const web::DisplayList> View::Record() noexcept
   {
     // The rendering update runs in Update; painting only needs the layout.
     (void)Document().UpdateLayout();
     const auto size = ViewportSize();
-    web::display_list::RecorderImpl recorder(
+    web::DisplayListRecorder recorder(
       SizeF(static_cast<float>(size.Width()), static_cast<float>(size.Height())));
     if (auto *view = _frame->View())
     {
@@ -1065,7 +1065,7 @@ namespace krys::boo
     }
 
     const auto size = ViewportSize();
-    web::display_list::RecorderImpl recorder(
+    web::DisplayListRecorder recorder(
       SizeF(static_cast<float>(size.Width()), static_cast<float>(size.Height())));
     DrawDragImage(recorder);
     auto displayList = recorder.TakeDisplayList();
@@ -1130,7 +1130,7 @@ namespace krys::boo
     }
   }
 
-  void View::Replay(const web::display_list::DisplayList &displayList, gfx::Renderer2D &renderer) noexcept
+  void View::Replay(const web::DisplayList &displayList, gfx::Renderer2D &renderer) noexcept
   {
     const auto size = ViewportSize();
     SetDevice(renderer.GetDevice());

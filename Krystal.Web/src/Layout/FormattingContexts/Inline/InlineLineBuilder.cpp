@@ -26,7 +26,7 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBuilder.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Text/Bidi.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineContentAligner.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
@@ -1279,13 +1279,10 @@ namespace krys::web::layout
     auto characterScanForCodePath = true;
     auto &style = IsFirstFormattedLineCandidate() ? runs[range.first].Item.FirstLineStyle()
                                                   : runs[range.first].Item.Style();
-    auto textRun = TextRun {textContent.View(),
-                            _lineLogicalRect.Left(),
-                            {},
-                            ExpansionBehavior::DefaultBehavior(),
-                            text::TextDirection::RTL,
-                            false /* directionalOverride */,
-                            characterScanForCodePath};
+    auto textRun = TextRun {.Text = textContent.View(),
+                            .Direction = text::TextDirection::RTL,
+                            .XPos = _lineLogicalRect.Left(),
+                            .CharacterScanForCodePath = characterScanForCodePath};
     // The advance of each byte: a glyph's advance goes to the first byte of its character.
     auto glyphAdvances = ComplexTextController::GlyphAdvancesForTextRun(style.GetFontCascade(), textRun);
 

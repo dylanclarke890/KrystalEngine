@@ -482,7 +482,7 @@ namespace krys::web::layout
       {
         // Note that annotation may leak into the half leading space (gap between lines).
         auto lineGap = InlineFormattingUtils::SnapToInt(
-          rubyBaseLayoutBox.Style().MetricsOfPrimaryFont().LineSpacing(), rubyBaseLayoutBox);
+          rubyBaseLayoutBox.Style().MetricsOfPrimaryFont().LineSpacing, rubyBaseLayoutBox);
         extraSpaceForAnnotation = std::max(0.f, (lineGap - (ascent + descent)) / 2);
       }
       auto ascentWithAnnotation = (ascent + over) - extraSpaceForAnnotation;

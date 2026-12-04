@@ -21,7 +21,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Filters/FEMorphology.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 #include "Krystal.Web/Svg/SVGFilterPrimitiveStandardAttributes.hpp"
 
 namespace krys::web
@@ -62,7 +62,7 @@ namespace krys::web
   };
 
   /// @brief The `<feMorphology>` element: its input thinned (eroded) or fattened (dilated).
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEMorphologyElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEMorphologyElement
   class SVGFEMorphologyElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEMorphologyElement);
@@ -125,8 +125,6 @@ namespace krys::web
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
 
-    bool SetFilterEffectAttribute(FilterEffect &effect, const QualifiedName &attributeName) noexcept final;
-
     KRYS_NODISCARD List<DOMStringAtom> FilterEffectInputsNames() const noexcept final
     {
       return {DOMStringAtom(In1())};
@@ -137,9 +135,8 @@ namespace krys::web
     KRYS_NODISCARD IntOutsets Outsets(const RectF &targetBoundingBox,
                                       SVGUnitTypes::SVGUnitType primitiveUnits) const noexcept final;
 
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateFilterEffect(const FilterEffectVector &inputs,
-                         const GraphicsContext &destinationContext) const noexcept final;
+    KRYS_NODISCARD Maybe<FilterPrimitive::Effect>
+      CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept final;
   };
 }
 

@@ -16,8 +16,8 @@
 #include "Krystal.Web/Editing/Selection/TemporarySelectionChange.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLHtmlElement.hpp"
@@ -752,7 +752,7 @@ namespace krys::web
       }
     }
 
-    // FIXME: Tiled backings' adaptive sizing and the inspector, once there are those.
+    // FIXME: The inspector, once there is one.
   }
 
 #pragma endregion

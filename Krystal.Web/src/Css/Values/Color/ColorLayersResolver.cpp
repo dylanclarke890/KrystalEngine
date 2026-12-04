@@ -89,7 +89,7 @@ namespace krys::web::css
       return {(c.R - n) * scale, (c.G - n) * scale, (c.B - n) * scale};
     }
 
-    /// @see https://drafts.fxtf.org/compositing/#blendingseparable
+    /// @see https://drafts.csswg.org/compositing-1/#blendingseparable
     KRYS_NODISCARD float BlendSeparable(BlendMode mode, float cb, float cs) noexcept
     {
       auto multiply = [](float a, float b)
@@ -140,7 +140,7 @@ namespace krys::web::css
       }
     }
 
-    /// @see https://drafts.fxtf.org/compositing/#blendingnonseparable
+    /// @see https://drafts.csswg.org/compositing-1/#blendingnonseparable
     KRYS_NODISCARD BlendRGB BlendFunction(BlendMode mode, const BlendRGB &cb, const BlendRGB &cs) noexcept
     {
       switch (mode)
@@ -156,7 +156,7 @@ namespace krys::web::css
     }
 
     /// @brief @p source, blended with @p mode, composited over @p backdrop.
-    /// @see https://drafts.fxtf.org/compositing/#blending
+    /// @see https://drafts.csswg.org/compositing-1/#blending
     KRYS_NODISCARD Colour BlendColorLayer(BlendMode mode, const Colour &backdrop,
                                           const Colour &source) noexcept
     {

@@ -39,13 +39,12 @@
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Html/Canvas/Path2D.hpp"
 #include "Krystal.Web/Html/Canvas/TextMetrics.hpp"
 #include "Krystal.Web/Html/Elements/HTMLCanvasElement.hpp"
-#include "Krystal.Web/Page/Frame.hpp"
-#include "Krystal.Web/Rendering/Painting/CSSFilterRenderer.hpp"
+#include "Krystal.Web/Rendering/Painting/CSSFilterChain.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -120,7 +119,10 @@ namespace krys::web::html
     const RenderStyle *computedStyle;
     auto direction = ToTextDirection(GetState().Direction, &computedStyle);
     bool override = computedStyle && IsOverride(computedStyle->UnicodeBidi());
-    TextRun textRun(normalizedText, 0, 0, ExpansionBehavior::AllowRightOnly(), direction, override, true);
+    TextRun textRun {.Text = normalizedText,
+                     .Direction = direction,
+                     .DirectionalOverride = override,
+                     .ExpansionBehavior = ExpansionBehavior::AllowRightOnly()};
     return MeasureTextInternal(textRun);
   }
 
@@ -192,8 +194,8 @@ namespace krys::web::html
     }
     else
     {
-      fontDescription.SetOneFamily(StringAtom(DefaultFontFamily));
-      fontDescription.SetSpecifiedSize(DefaultFontSize);
+      fontDescription.Families[0] = StringAtom(DefaultFontFamily);
+      fontDescription.SpecifiedSize = DefaultFontSize;
       fontDescription.SetComputedSize(DefaultFontSize);
     }
     // The font's own longhands come from the new font; the other text drawing styles apply over it.
@@ -285,48 +287,34 @@ namespace krys::web::html
                                                               document, const_cast<RenderStyle &>(*style));
   }
 
-  RefPtr<Filter> CanvasRenderingContext2D::CreateFilter(const RectF &bounds) const noexcept
+  Maybe<FilterChain> CanvasRenderingContext2D::CreateFilter(const RectF &bounds) const noexcept
   {
     if (bounds.IsEmpty())
     {
-      return nullptr;
+      return null;
     }
 
     auto *context = EffectiveDrawingContext();
     if (!context)
     {
-      return nullptr;
+      return null;
     }
 
     auto *renderer = Canvas().Renderer();
     if (!renderer)
     {
-      return nullptr;
-    }
-
-    auto *frame = Canvas().NodeDocument().Frame();
-    if (!frame)
-    {
-      return nullptr;
+      return null;
     }
 
     auto outsets = CalculateFilterOutsets(bounds);
     auto filterRegion = bounds + ToFloatBoxExtent(outsets);
-
-    auto preferredFilterRenderingModes = frame->PreferredFilterRenderingModes(*context);
-    auto filter = CSSFilterRenderer::Create(*renderer, GetState().Filter,
-                                            {
-                                              .ReferenceBox = bounds,
-                                              .FilterRegion = filterRegion,
-                                              .Scale = {1, 1},
-                                            },
-                                            preferredFilterRenderingModes, *context);
-    if (!filter)
-    {
-      return nullptr;
-    }
-
-    return filter;
+    return BuildFilterChain(*renderer, GetState().Filter,
+                            {
+                              .ReferenceBox = bounds,
+                              .FilterRegion = filterRegion,
+                              .Scale = {1, 1},
+                            },
+                            *context);
   }
 
   IntOutsets CanvasRenderingContext2D::CalculateFilterOutsets(const RectF &bounds) const noexcept
@@ -342,7 +330,7 @@ namespace krys::web::html
       return {};
     }
 
-    return CSSFilterRenderer::CalculateOutsets(*renderer, GetState().Filter, bounds);
+    return FilterOutsets(*renderer, GetState().Filter, bounds);
   }
 
   StringAtom CanvasRenderingContext2D::InheritedLanguage() const noexcept
@@ -371,7 +359,10 @@ namespace krys::web::html
     const RenderStyle *computedStyle;
     auto direction = ToTextDirection(GetState().Direction, &computedStyle);
     bool override = computedStyle && IsOverride(computedStyle->UnicodeBidi());
-    TextRun textRun(normalizedText, 0, 0, ExpansionBehavior::AllowRightOnly(), direction, override, true);
+    TextRun textRun {.Text = normalizedText,
+                     .Direction = direction,
+                     .DirectionalOverride = override,
+                     .ExpansionBehavior = ExpansionBehavior::AllowRightOnly()};
     DrawTextUnchecked(textRun, x, y, fill, maxWidth);
   }
 }

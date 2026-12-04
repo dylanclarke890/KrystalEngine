@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
@@ -34,13 +34,13 @@ namespace krys::web::tests
 
     // The values below are worked out from these metrics.
     const auto &metrics = MarkerOf(fixture, u8"disc").Style().MetricsOfPrimaryFont();
-    REQUIRE(metrics.IntAscent() == 14);
-    REQUIRE(metrics.IntDescent() == 3);
-    REQUIRE(metrics.LineSpacing() == 18.f);
-    REQUIRE(metrics.Ascent() > 14.f);
-    REQUIRE(metrics.Ascent() < 14.5f);
-    REQUIRE(metrics.Descent() > 3.f);
-    REQUIRE(metrics.Descent() < 3.5f);
+    REQUIRE(metrics.RoundedAscent() == 14);
+    REQUIRE(metrics.RoundedDescent() == 3);
+    REQUIRE(metrics.LineSpacing == 18.f);
+    REQUIRE(metrics.Ascent > 14.f);
+    REQUIRE(metrics.Ascent < 14.5f);
+    REQUIRE(metrics.Descent > 3.f);
+    REQUIRE(metrics.Descent < 3.5f);
 
     SECTION("An outside bullet")
     {
@@ -124,20 +124,17 @@ namespace krys::web::tests
   (rect at (14,7) size 5.17x5.17))
 (draw-glyphs
   (local-anchor (30,14))
-  (font-smoothing-mode auto)
   (length 4))
 (stroke-ellipse
   (rect at (14,25) size 5.17x5.17))
 (draw-glyphs
   (local-anchor (30,32))
-  (font-smoothing-mode auto)
   (length 6))
 (fill-rect
   (rect at (14,43) size 5.17x5.17)
   (requiresClipToRect 1))
 (draw-glyphs
   (local-anchor (30,50))
-  (font-smoothing-mode auto)
   (length 6)))");
 
     CHECK(Painted(u8"<style>body{margin:0;font:16px "
@@ -150,19 +147,15 @@ namespace krys::web::tests
   (thickness 1.00))
 (draw-glyphs
   (local-anchor (8,14))
-  (font-smoothing-mode auto)
   (length 3))
 (draw-glyphs
   (local-anchor (30,14))
-  (font-smoothing-mode auto)
   (length 3))
 (draw-glyphs
   (local-anchor (8,32))
-  (font-smoothing-mode auto)
   (length 3))
 (draw-glyphs
   (local-anchor (30,32))
-  (font-smoothing-mode auto)
   (length 3)))");
   }
 }

@@ -100,8 +100,9 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsLinearTimingFunctionWithPoints(const TimingFunction *timingFunction) noexcept
     {
-      auto *linearTimingFunction = DynamicDowncast<LinearTimingFunction>(timingFunction);
-      return linearTimingFunction && !linearTimingFunction->Points().empty();
+      const auto *linearTimingFunction =
+        timingFunction ? timingFunction->TryGet<LinearTimingFunction>() : nullptr;
+      return linearTimingFunction && !linearTimingFunction->Points.empty();
     }
 
     KRYS_NODISCARD css::PropertyId
@@ -1044,7 +1045,7 @@ namespace krys::web
     SetEndDelay(source->SpecifiedEndDelay());
     SetDirection(source->Direction());
     (void)SetIterations(source->Iterations());
-    SetTimingFunction(ShareRefPtr(source->TimingFunction()));
+    SetTimingFunction(source->TimingFunction());
     (void)SetIterationStart(source->IterationStart());
     SetIterationDuration(source->SpecifiedIterationDuration());
 
@@ -1084,7 +1085,7 @@ namespace krys::web
             stringValue = cssValue->CssText(css::DefaultSerialisationContext());
           }
         }
-        computedKeyframe.Easing = TimingFunctionForKeyframeAtIndex(i)->CssText();
+        computedKeyframe.Easing = style::CssText(*TimingFunctionForKeyframeAtIndex(i));
         computedKeyframes.push_back(krys::move(computedKeyframe));
       }
       return computedKeyframes;
@@ -1125,8 +1126,8 @@ namespace krys::web
         return {};
       }
 
-      return styleScope->GetResolver().KeyframeRulesForName(
-        computedBlendingKeyframes.KeyframesName(), backingStyleAnimation.GetTimingFunction().Value.get());
+      return styleScope->GetResolver().KeyframeRulesForName(computedBlendingKeyframes.KeyframesName(),
+                                                            &backingStyleAnimation.GetTimingFunction().Value);
     }();
 
     auto matchingStyleRuleKeyframe = [&](const BlendingKeyframe &keyframe) -> css::KeyframeRule *
@@ -1139,14 +1140,11 @@ namespace krys::web
 
       const auto &backingStyleAnimation = cssAnimation->BackingStyleAnimation();
       auto defaultCompositeOperation = backingStyleAnimation.GetCompositeOperation();
-      RefPtr<web::TimingFunction> defaultTimingFunction = backingStyleAnimation.GetTimingFunction().Value;
+      const auto &defaultTimingFunction = backingStyleAnimation.GetTimingFunction().Value;
 
       auto compositeOperation = keyframe.CompositeOperation().value_or(defaultCompositeOperation);
-      RefPtr<web::TimingFunction> timingFunction = ShareRefPtr(keyframe.GetTimingFunction());
-      if (!timingFunction)
-      {
-        timingFunction = defaultTimingFunction;
-      }
+      const auto *keyframeTimingFunction = keyframe.GetTimingFunction();
+      const auto &timingFunction = keyframeTimingFunction ? *keyframeTimingFunction : defaultTimingFunction;
 
       auto compositeOperationForStyleRuleKeyframe = [&](const Ref<css::KeyframeRule> &styleRuleKeyframe)
       {
@@ -1154,21 +1152,17 @@ namespace krys::web
       };
 
       auto timingFunctionForStyleRuleKeyframe =
-        [&](const Ref<css::KeyframeRule> &styleRuleKeyframe) -> RefPtr<const web::TimingFunction>
+        [&](const Ref<css::KeyframeRule> &styleRuleKeyframe) -> krys::TimingFunction
       {
         if (auto timingFunctionCSSValue =
               styleRuleKeyframe->Properties().GetPropertyCSSValue(css::PropertyId::AnimationTimingFunction))
         {
-          if (auto keyframeTimingFunction = style::CreateTimingFunctionDeprecated(*timingFunctionCSSValue))
+          if (auto styleRuleTimingFunction = style::CreateTimingFunctionDeprecated(*timingFunctionCSSValue))
           {
-            return keyframeTimingFunction;
+            return krys::move(*styleRuleTimingFunction);
           }
         }
-        if (defaultTimingFunction)
-        {
-          return defaultTimingFunction;
-        }
-        return ShareRefPtr<const web::TimingFunction>(&CubicBezierTimingFunction::DefaultTimingFunction());
+        return defaultTimingFunction;
       };
 
       const auto &specifiedOffset = keyframe.SpecifiedOffset();
@@ -1181,7 +1175,7 @@ namespace krys::web
         {
           continue;
         }
-        if (timingFunctionForStyleRuleKeyframe(keyframeRule).get() != timingFunction.get())
+        if (timingFunctionForStyleRuleKeyframe(keyframeRule) != timingFunction)
         {
           continue;
         }
@@ -1250,7 +1244,7 @@ namespace krys::web
       // applies.
       computedKeyframe.Easing = Animation() && Is<CSSTransition>(*Animation())
                                   ? DOMString(u8"linear")
-                                  : TimingFunctionForBlendingKeyframe(keyframe)->CssText();
+                                  : style::CssText(*TimingFunctionForBlendingKeyframe(keyframe));
 
       if (auto compositeOperation = keyframe.CompositeOperation())
       {
@@ -1463,7 +1457,7 @@ namespace krys::web
       {
         return Exception {ExceptionCode::TypeError};
       }
-      keyframe.TimingFunction = krys::move(timingFunctionResult);
+      keyframe.TimingFunction = krys::move(*timingFunctionResult);
     }
 
     // 9. Parse each of the values in unused easings using the CSS syntax defined for easing property of the
@@ -1504,7 +1498,7 @@ namespace krys::web
     for (const auto &keyframe : _parsedKeyframes)
     {
       BlendingKeyframe blendingKeyframe(SpecifiedOffsetForParsedKeyframe(keyframe), nullptr);
-      blendingKeyframe.SetTimingFunction(keyframe.TimingFunction->Clone());
+      blendingKeyframe.SetTimingFunction(keyframe.TimingFunction);
 
       switch (keyframe.Composite)
       {
@@ -1734,7 +1728,7 @@ namespace krys::web
           krys_debug_assert(scope.ResolverIfExists());
           return scope.ResolverIfExists()->KeyframeStylesForAnimation(
             *_target, unanimatedStyle, resolutionContext, blendingKeyframes,
-            backingStyleAnimation.GetTimingFunction().Value.get());
+            &backingStyleAnimation.GetTimingFunction().Value);
         });
 
       // Ensure resource loads for all the frames.
@@ -2117,18 +2111,18 @@ namespace krys::web
     // or specifies an explicit steps() or linear() timing function.
     if (auto *cssAnimation = DynamicDowncast<CSSAnimation>(Animation()))
     {
-      auto *defaultTimingFunction = cssAnimation->BackingStyleAnimation().GetTimingFunction().Value.get();
-      auto defaultTimingFunctionIsSteps = Is<StepsTimingFunction>(*defaultTimingFunction);
-      auto defaultTimingFunctionIsLinearWithPoints = IsLinearTimingFunctionWithPoints(defaultTimingFunction);
+      const auto &defaultTimingFunction = cssAnimation->BackingStyleAnimation().GetTimingFunction().Value;
+      auto defaultTimingFunctionIsSteps = defaultTimingFunction.Is<StepsTimingFunction>();
+      auto defaultTimingFunctionIsLinearWithPoints = IsLinearTimingFunctionWithPoints(&defaultTimingFunction);
       if (defaultTimingFunctionIsSteps || defaultTimingFunctionIsLinearWithPoints)
       {
         for (const auto &keyframe : _blendingKeyframes)
         {
-          auto *timingFunction = keyframe.GetTimingFunction();
+          const auto *timingFunction = keyframe.GetTimingFunction();
           if (defaultTimingFunctionIsSteps && !_someKeyframesUseStepsTimingFunction)
           {
             _someKeyframesUseStepsTimingFunction =
-              !timingFunction || Is<StepsTimingFunction>(*timingFunction);
+              !timingFunction || timingFunction->Is<StepsTimingFunction>();
           }
           else if (defaultTimingFunctionIsLinearWithPoints
                    && !_someKeyframesUseLinearTimingFunctionWithPoints)
@@ -2150,8 +2144,9 @@ namespace krys::web
     // steps() or linear() timing function.
     for (const auto &keyframe : _blendingKeyframes)
     {
-      auto *timingFunction = keyframe.GetTimingFunction();
-      if (!_someKeyframesUseStepsTimingFunction && timingFunction && Is<StepsTimingFunction>(*timingFunction))
+      const auto *timingFunction = keyframe.GetTimingFunction();
+      if (!_someKeyframesUseStepsTimingFunction && timingFunction
+          && timingFunction->Is<StepsTimingFunction>())
       {
         _someKeyframesUseStepsTimingFunction = true;
       }
@@ -2340,7 +2335,7 @@ namespace krys::web
       // itself.
       if (styleOriginatedAnimation->IsCSSAnimation())
       {
-        if (auto *timingFunction = keyframe.GetTimingFunction())
+        if (const auto *timingFunction = keyframe.GetTimingFunction())
         {
           return timingFunction;
         }
@@ -2348,7 +2343,7 @@ namespace krys::web
 
       // Failing that, or for a CSS Transition, the timing function is inherited from the backing Animation
       // object.
-      return styleOriginatedAnimation->BackingAnimationTimingFunction();
+      return &styleOriginatedAnimation->BackingAnimationTimingFunction();
     }
 
     return keyframe.GetTimingFunction();
@@ -2362,7 +2357,7 @@ namespace krys::web
       {
         return nullptr;
       }
-      return _parsedKeyframes[index].TimingFunction.get();
+      return &_parsedKeyframes[index].TimingFunction;
     }
 
     if (index >= _blendingKeyframes.Size())
@@ -2413,13 +2408,13 @@ namespace krys::web
       return false;
     }
 
-    if (_someKeyframesUseStepsTimingFunction
-        || (TimingFunction() && Is<StepsTimingFunction>(*TimingFunction())))
+    if (_someKeyframesUseStepsTimingFunction || TimingFunction().Is<StepsTimingFunction>())
     {
       return false;
     }
 
-    if (_someKeyframesUseLinearTimingFunctionWithPoints || IsLinearTimingFunctionWithPoints(TimingFunction()))
+    if (_someKeyframesUseLinearTimingFunctionWithPoints
+        || IsLinearTimingFunctionWithPoints(&TimingFunction()))
     {
       return false;
     }
@@ -2873,7 +2868,7 @@ namespace krys::web
 
       if (!_hasImplicitKeyframeForAcceleratedProperty)
       {
-        return renderer->StartAnimation(timeOffset(), *BackingAnimationForCompositedRenderer(),
+        return renderer->StartAnimation(timeOffset(), BackingAnimationForCompositedRenderer(),
                                         _blendingKeyframes)
                  ? RunningAccelerated::Yes
                  : RunningAccelerated::Failed;
@@ -2907,7 +2902,7 @@ namespace krys::web
       BlendingKeyframes explicitKeyframes(_blendingKeyframes.Identifier());
       explicitKeyframes.CopyKeyframes(_blendingKeyframes);
       explicitKeyframes.FillImplicitKeyframes(*this, *underlyingStyle);
-      return renderer->StartAnimation(timeOffset(), *BackingAnimationForCompositedRenderer(),
+      return renderer->StartAnimation(timeOffset(), BackingAnimationForCompositedRenderer(),
                                       explicitKeyframes)
                ? RunningAccelerated::Yes
                : RunningAccelerated::Failed;
@@ -2948,54 +2943,21 @@ namespace krys::web
     }
   }
 
-  Ref<const GraphicsLayerAnimation> KeyframeEffect::BackingAnimationForCompositedRenderer() noexcept
+  GraphicsLayerAnimation KeyframeEffect::BackingAnimationForCompositedRenderer() noexcept
   {
-    Ref effectAnimation = ShareRef(*Animation());
-
-    // FIXME: The iterationStart and endDelay AnimationEffectTiming properties do not have
-    // corresponding GraphicsLayerAnimation properties.
-    auto animation = GraphicsLayerAnimation::Create();
-    animation->SetDuration(IterationDuration().Time()->count());
-    animation->SetDelay(Delay().Time()->count());
-    animation->SetIterationCount(Iterations());
-    animation->SetTimingFunction(TimingFunction()->Clone());
-    animation->SetPlaybackRate(effectAnimation->PlaybackRate());
-    animation->SetCompositeOperation(_compositeOperation);
-
-    switch (Fill())
+    // FIXME: iterationStart and endDelay.
+    GraphicsLayerAnimation animation {.Delay = Delay().Time()->count(),
+                                      .IterationDuration = IterationDuration().Time()->count(),
+                                      .Iterations = Iterations(),
+                                      .Direction = Direction(),
+                                      .PlaybackRate = Animation()->PlaybackRate(),
+                                      .Fill = Fill() == FillMode::Auto ? FillMode::None : Fill(),
+                                      .Easing = TimingFunction()};
+    // A CSS animation's `animation-timing-function` applies between keyframes, not to the iterations.
+    if (const auto *cssAnimation = DynamicDowncast<CSSAnimation>(Animation()))
     {
-      case FillMode::None:
-      case FillMode::Auto:      animation->SetFillMode(GraphicsLayerAnimation::FillMode::None); break;
-      case FillMode::Backwards: animation->SetFillMode(GraphicsLayerAnimation::FillMode::Backwards); break;
-      case FillMode::Forwards:  animation->SetFillMode(GraphicsLayerAnimation::FillMode::Forwards); break;
-      case FillMode::Both:      animation->SetFillMode(GraphicsLayerAnimation::FillMode::Both); break;
+      animation.KeyframeEasing = cssAnimation->BackingStyleAnimation().GetTimingFunction().Value;
     }
-
-    switch (Direction())
-    {
-      case PlaybackDirection::Normal:
-        animation->SetDirection(GraphicsLayerAnimation::Direction::Normal);
-        break;
-      case PlaybackDirection::Alternate:
-        animation->SetDirection(GraphicsLayerAnimation::Direction::Alternate);
-        break;
-      case PlaybackDirection::Reverse:
-        animation->SetDirection(GraphicsLayerAnimation::Direction::Reverse);
-        break;
-      case PlaybackDirection::AlternateReverse:
-        animation->SetDirection(GraphicsLayerAnimation::Direction::AlternateReverse);
-        break;
-    }
-
-    // In the case of CSS Animations, we must set the default timing function for keyframes to match
-    // the current value set for animation-timing-function on the target element which affects only
-    // keyframes and not the animation-wide timing.
-    if (auto *cssAnimation = DynamicDowncast<CSSAnimation>(effectAnimation.get()))
-    {
-      animation->SetDefaultTimingFunctionForKeyframes(
-        ShareRefPtr(cssAnimation->BackingStyleAnimation().GetTimingFunction().Value.get()));
-    }
-
     return animation;
   }
 
@@ -3082,7 +3044,7 @@ namespace krys::web
         }
         for (const auto &operation : style.Transform())
         {
-          if (operation->GetType() == style::TransformFunctionType::Rotate)
+          if (operation.GetType() == style::TransformFunctionType::Rotate)
           {
             return true;
           }
@@ -3148,8 +3110,7 @@ namespace krys::web
       return progress;
     }
 
-    if (!TimingFunction() || !Is<LinearTimingFunction>(*TimingFunction())
-        || !_someKeyframesUseStepsTimingFunction)
+    if (!TimingFunction().Is<LinearTimingFunction>() || !_someKeyframesUseStepsTimingFunction)
     {
       return null;
     }
@@ -3161,15 +3122,16 @@ namespace krys::web
 
     auto progressUntilNextStepInInterval =
       [iterationProgress](double intervalStartProgress, double intervalEndProgress,
-                          const web::TimingFunction *timingFunction) -> Maybe<double>
+                          const krys::TimingFunction *timingFunction) -> Maybe<double>
     {
-      auto *stepsTimingFunction = DynamicDowncast<StepsTimingFunction>(timingFunction);
+      const auto *stepsTimingFunction =
+        timingFunction ? timingFunction->TryGet<StepsTimingFunction>() : nullptr;
       if (!stepsTimingFunction)
       {
         return null;
       }
 
-      auto numberOfSteps = stepsTimingFunction->NumberOfSteps();
+      auto numberOfSteps = stepsTimingFunction->Steps;
       auto intervalProgress = intervalEndProgress - intervalStartProgress;
       auto iterationProgressMappedToCurrentInterval =
         (iterationProgress - intervalStartProgress) / intervalProgress;
@@ -3196,7 +3158,7 @@ namespace krys::web
         if (auto *cssAnimation = DynamicDowncast<CSSAnimation>(Animation()))
         {
           return progressUntilNextStepInInterval(
-            0, intervalEndProgress, cssAnimation->BackingStyleAnimation().GetTimingFunction().Value.get());
+            0, intervalEndProgress, &cssAnimation->BackingStyleAnimation().GetTimingFunction().Value);
         }
         return null;
       }
@@ -3212,8 +3174,7 @@ namespace krys::web
     if (auto *cssAnimation = DynamicDowncast<CSSAnimation>(Animation()))
     {
       return progressUntilNextStepInInterval(
-        lastExplicitKeyframe.Offset(), 1,
-        cssAnimation->BackingStyleAnimation().GetTimingFunction().Value.get());
+        lastExplicitKeyframe.Offset(), 1, &cssAnimation->BackingStyleAnimation().GetTimingFunction().Value);
     }
 
     // In any other case, we are not dealing with an interval with a steps() timing function.

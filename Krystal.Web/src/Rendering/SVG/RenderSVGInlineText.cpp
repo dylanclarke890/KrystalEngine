@@ -187,7 +187,7 @@ namespace krys::web
       fragment.BuildFragmentTransform(fragmentTransform);
       if (!fragmentTransform.IsIdentity())
       {
-        textRun.SetHorizontalGlyphStretch(static_cast<float>(fragmentTransform.XScale()));
+        textRun.HorizontalGlyphStretch = static_cast<float>(fragmentTransform.XScale());
       }
 
       const bool includePartialGlyphs = true;
@@ -206,7 +206,7 @@ namespace krys::web
       return CreatePositionWithAffinity(0, Affinity::Downstream);
     }
 
-    float baseline = _scaledFont.MetricsOfPrimaryFont().Ascent();
+    float baseline = _scaledFont.MetricsOfPrimaryFont().Ascent;
 
     RenderBlock *containingBlock = ContainingBlock();
     krys_debug_assert(containingBlock);
@@ -286,7 +286,7 @@ namespace krys::web
       return false;
     }
 
-    if (style.GetFontDescription().GetTextRenderingMode() == TextRenderingMode::GeometricPrecision)
+    if (style.GetFontDescription().RenderingMode == TextRenderingMode::GeometricPrecision)
     {
       scalingFactor = 1;
     }
@@ -295,14 +295,13 @@ namespace krys::web
 
     // FIXME: We need to better handle the case when we compute very small fonts below (below 1pt).
     fontDescription.SetComputedSize(style::ComputedFontSizeFromSpecifiedSizeForSVGInlineText(
-      fontDescription.SpecifiedSize(), fontDescription.IsAbsoluteSize(), scalingFactor,
-      renderer.GetDocument()));
+      fontDescription.SpecifiedSize, fontDescription.IsAbsoluteSize, scalingFactor, renderer.GetDocument()));
 
     // SVG controls its own glyph orientation, so don't allow writing-mode
     // to affect it.
-    if (fontDescription.Orientation() != FontOrientation::Horizontal)
+    if (fontDescription.Orientation != FontOrientation::Horizontal)
     {
-      fontDescription.SetOrientation(FontOrientation::Horizontal);
+      fontDescription.Orientation = FontOrientation::Horizontal;
     }
 
     scaledFont = FontCascade(krys::move(fontDescription));

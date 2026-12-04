@@ -30,7 +30,6 @@
 
 namespace krys::web
 {
-  class FilterEffect;
   class SVGFilterPrimitiveStandardAttributes;
 
   /// @brief The renderer of a filter primitive: it holds the primitive's style, and tells its filter when the
@@ -50,8 +49,6 @@ namespace krys::web
     {
       return u8"RenderSVGResourceFilterPrimitive";
     }
-
-    void MarkFilterEffectForRepaint(FilterEffect *) noexcept;
 
     void MarkFilterEffectForRebuild() noexcept;
 

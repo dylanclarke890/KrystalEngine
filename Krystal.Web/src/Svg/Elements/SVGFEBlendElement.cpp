@@ -21,7 +21,6 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGFEBlendElement.hpp"
-#include "Krystal.Web/Graphics/Filters/FEBlend.hpp"
 #include "Krystal.Web/Svg/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/Svg/SVGNames.hpp"
 
@@ -68,19 +67,6 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
-  bool SVGFEBlendElement::SetFilterEffectAttribute(FilterEffect &effect,
-                                                   const QualifiedName &attributeName) noexcept
-  {
-    auto &feBlend = Downcast<FEBlend>(effect);
-    if (attributeName == SVGNames::ModeAttr())
-    {
-      return feBlend.SetBlendMode(Mode());
-    }
-
-    krys_debug_assert_msg(false, "Not reached");
-    return false;
-  }
-
   void SVGFEBlendElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
   {
     if (PropertyRegistry::IsKnownAttribute(attributeName))
@@ -101,9 +87,9 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
-  RefPtr<FilterEffect> SVGFEBlendElement::CreateFilterEffect(const FilterEffectVector &,
-                                                             const GraphicsContext &) const noexcept
+  Maybe<FilterPrimitive::Effect>
+    SVGFEBlendElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
   {
-    return FEBlend::Create(Mode());
+    return FilterPrimitive::Blend {Mode()};
   }
 }

@@ -33,7 +33,7 @@ namespace krys::web::css
                                    const Ray &value) noexcept
   {
     // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
-    // https://drafts.fxtf.org/motion-1/#ray-function
+    // https://drafts.csswg.org/motion-1/#ray-function
 
     Serialise(builder, context, value.Angle);
 

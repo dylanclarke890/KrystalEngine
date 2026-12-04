@@ -5,7 +5,7 @@
 namespace krys::web
 {
   /// @brief The `<feFuncA>` element: how its `<feComponentTransfer>` transfers the alpha channel.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEFuncAElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEFuncAElement
   class SVGFEFuncAElement final : public SVGComponentTransferFunctionElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEFuncAElement);

@@ -27,9 +27,9 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Paint/PathMeasure.hpp"
 #include "Krystal.Web/Graphics/Geometry/RayIntersection.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
-#include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/PathOperation.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
@@ -145,8 +145,7 @@ namespace krys::web
     return data;
   }
 
-  KRYS_NODISCARD static PathTraversalState TraversalStateAtDistance(const Path &path,
-                                                                    float distanceValue) noexcept
+  KRYS_NODISCARD static PathMeasure MeasureAtDistance(const Path &path, float distanceValue) noexcept
   {
     auto pathLength = path.Length();
     float resolvedLength = 0;
@@ -167,7 +166,7 @@ namespace krys::web
     }
 
     krys_debug_assert(resolvedLength >= 0);
-    return path.TraversalStateAtLength(resolvedLength);
+    return path.MeasureAtLength(resolvedLength);
   }
 
   void MotionPath::ApplyMotionPathTransform(TransformationMatrix &matrix,
@@ -192,8 +191,8 @@ namespace krys::web
       anchor += boundingBox.Location();
     }
 
-    auto traversalState = TraversalStateAtDistance(offsetPath, offsetDistance);
-    matrix.Translate(traversalState.Current().X(), traversalState.Current().Y());
+    auto measure = MeasureAtDistance(offsetPath, offsetDistance);
+    matrix.Translate(measure.Point().x, measure.Point().y);
 
     // Shift element to the anchor specified by offset-anchor.
     matrix.Translate(-anchor.X(), -anchor.Y());
@@ -203,7 +202,7 @@ namespace krys::web
     // Apply rotation.
     if (offsetRotateHasAuto)
     {
-      matrix.Rotate(traversalState.NormalAngle() + offsetRotate);
+      matrix.Rotate(measure.Angle() + offsetRotate);
     }
     else
     {
@@ -300,7 +299,7 @@ namespace krys::web
     if (auto motionPathData = transformData.MotionPathData)
     {
       Path path;
-      path.AddRoundedRect(OffsetRectForData(*motionPathData), PathRoundedRect::Strategy::PreferBezier);
+      path.AddRoundedRect(OffsetRectForData(*motionPathData));
       return path;
     }
     return std::nullopt;

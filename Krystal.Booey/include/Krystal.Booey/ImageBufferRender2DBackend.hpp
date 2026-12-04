@@ -10,7 +10,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Gfx/Handles.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferBackend.hpp"
 
 namespace krys::gfx
@@ -120,17 +120,17 @@ namespace krys::boo
   private:
     /// @brief A recorder whose state stack can be read: each level's state and transform. Its compatible
     /// buffers are accelerated, and it draws an accelerated buffer as a copy of it, made at the call.
-    class Recorder final : public web::display_list::RecorderImpl
+    class Recorder final : public web::DisplayListRecorder
     {
     private:
       ImageBufferRender2DBackend &_backend;
 
     public:
-      using web::display_list::Recorder::ContextState;
-      using web::display_list::Recorder::StateStack;
+      using web::DisplayListRecorder::ContextState;
+      using web::DisplayListRecorder::StateStack;
 
       Recorder(const SizeF &size, ImageBufferRender2DBackend &backend) noexcept
-          : RecorderImpl(size), _backend(backend)
+          : DisplayListRecorder(size), _backend(backend)
       {
       }
 
@@ -140,13 +140,13 @@ namespace krys::boo
       void DrawImageBuffer(web::ImageBuffer &, const RectF &destRect, const RectF &srcRect,
                            web::ImagePaintingOptions) noexcept override;
 
-      using RecorderImpl::DrawImageBuffer;
+      using DisplayListRecorder::DrawImageBuffer;
     };
 
     /// @brief A clip, under the transform it was made under.
     struct ClipEntry
     {
-      AffineTransform Ctm;
+      AffineTransform Transform;
       web::display_list::Item Clip;
     };
 
@@ -154,7 +154,7 @@ namespace krys::boo
     struct StateLevel
     {
       web::GraphicsContextState State;
-      AffineTransform Ctm;
+      AffineTransform Transform;
       /// @brief Whether the level reset the clip of the levels beneath it.
       bool ResetsClip {false};
       bool IsTransparencyLayer {false};
@@ -167,7 +167,7 @@ namespace krys::boo
     /// @brief The state stack at the end of what's been flushed.
     List<StateLevel> _flushedState;
     /// @brief What's been flushed and not yet rendered, each starting with the state it was drawn in.
-    List<Ref<const web::display_list::DisplayList>> _pending;
+    List<Ref<const web::DisplayList>> _pending;
     gfx::Device *_device {nullptr};
     gfx::TextureHandle _texture;
 

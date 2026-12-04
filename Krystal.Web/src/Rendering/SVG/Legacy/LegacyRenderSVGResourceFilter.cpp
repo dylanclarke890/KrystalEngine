@@ -1,40 +1,33 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2007 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005 Rob Buis <buis@kde.org>
- * Copyright (C) 2005 Eric Seidel <eric@webkit.org>
- * Copyright (C) 2009 Dirk Schulze <krit@webkit.org>
- * Copyright (C) Research In Motion Limited 2010. All rights reserved.
- * Copyright (C) 2021-2023 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilter.hpp"
-#include "Krystal.Core/Strings/TextStream.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterResults.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
-#include "Krystal.Web/Page/Frame.hpp"
+﻿#include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilter.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp"
+#include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFilterElement.hpp"
+#include "Krystal.Web/Svg/Graphics/Filters/SVGFilterPrimitives.hpp"
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
 
 namespace krys::web
 {
+  /// @brief A client's filter and source image, kept between paints.
+  struct LegacyRenderSVGResourceFilter::ClientFilter
+  {
+    UniquePtr<GraphicsContextSwitcher> Switcher;
+    /// @brief The part of the client the source image holds.
+    RectF SourceRect;
+    /// @brief The context the result is drawn into, while the client is being drawn.
+    GraphicsContext *DestinationContext {nullptr};
+    /// @brief Whether the client is being drawn, from applying the filter to drawing its result.
+    bool IsDrawing {false};
+    /// @brief How many times the filter is being applied to the client within its own drawing, as when an
+    /// `feImage` shows it; these draw nothing.
+    uint32 NestedApplications {0};
+    /// @brief Whether the source image holds the client, so later paints only draw the result.
+    bool HasSource {false};
+    /// @brief Whether the client was dropped while it was being drawn, to be removed once its drawing ends.
+    bool IsDiscarded {false};
+  };
+
   LegacyRenderSVGResourceFilter::LegacyRenderSVGResourceFilter(SVGFilterElement &element,
                                                                RenderStyle &&style) noexcept
       : LegacyRenderSVGResourceContainer(Type::LegacySVGResourceFilter, element, krys::move(style))
@@ -60,251 +53,175 @@ namespace krys::web
 
   bool LegacyRenderSVGResourceFilter::IsIdentity() const noexcept
   {
-    return SVGFilterRenderer::IsIdentity(FilterElement());
-  }
-
-  void LegacyRenderSVGResourceFilter::RemoveAllClientsFromCache() noexcept
-  {
-    _rendererFilterDataMap.clear();
-  }
-
-  void LegacyRenderSVGResourceFilter::RemoveClientFromCache(RenderElement &client) noexcept
-  {
-    auto findResult = _rendererFilterDataMap.find(&client);
-    if (findResult != _rendererFilterDataMap.end())
-    {
-      FilterData &filterData = *findResult->second;
-      if (filterData.SavedContext)
-      {
-        filterData.State = FilterData::MarkedForRemoval;
-      }
-      else
-      {
-        _rendererFilterDataMap.erase(findResult);
-      }
-    }
+    return IsIdentityFilter(FilterElement());
   }
 
   auto LegacyRenderSVGResourceFilter::ApplyResource(
-    RenderElement &renderer, const RenderStyle &, GraphicsContext *&context,
-    KRYS_MAYBE_UNUSED EnumSet<RenderSVGResourceMode> resourceMode) noexcept -> EnumSet<ApplyResult>
+    RenderElement &client, const RenderStyle &, GraphicsContext *&context,
+    KRYS_MAYBE_UNUSED EnumSet<RenderSVGResourceMode> mode) noexcept -> EnumSet<ApplyResult>
   {
-    krys_debug_assert(context);
-    krys_debug_assert(resourceMode.empty());
+    krys_debug_assert(context && mode.empty());
 
-    if (auto it = _rendererFilterDataMap.find(&renderer); it != _rendererFilterDataMap.end())
+    ClientFilter *clientFilter;
+    if (auto it = _clients.find(&client); it != _clients.end())
     {
-      FilterData *filterData = it->second.get();
-      if (filterData->State == FilterData::PaintingSource || filterData->State == FilterData::Applying)
+      clientFilter = it->second.get();
+      if (clientFilter->IsDrawing)
       {
-        filterData->State = FilterData::CycleDetected;
-        return {}; // Already built, or we're in a cycle, or we're marked for removal. Regardless, just do
-                   // nothing more now.
-      }
-
-      krys_debug_assert(filterData->TargetSwitcher);
-      if (filterData->TargetSwitcher->HasSourceImage())
-      {
+        // Applied within the client's own drawing: drawing it again would never end.
+        ++clientFilter->NestedApplications;
         return {};
       }
-
-      filterData->TargetSwitcher->BeginDrawSourceImage(*context);
-      return {ApplyResult::ResourceApplied};
+      clientFilter->IsDrawing = true;
+    }
+    else
+    {
+      // The entry comes first, so that building the filter (which draws what an feImage shows) finds the
+      // client being drawn.
+      auto created = CreateUnique<ClientFilter>();
+      clientFilter = created.get();
+      clientFilter->IsDrawing = true;
+      _clients.insert_or_assign(&client, krys::move(created));
+      if (!BuildClientFilter(*clientFilter, client, *context))
+      {
+        _clients.erase(&client);
+        return {};
+      }
     }
 
-    auto &filterDataSlot = _rendererFilterDataMap[&renderer];
-    filterDataSlot = CreateUnique<FilterData>();
-    auto *filterData = filterDataSlot.get();
-
-    auto &filterElement = FilterElement();
-    auto *contextElement = DynamicDowncast<SVGElement>(renderer.GetElement());
-
-    auto targetBoundingBox = renderer.ObjectBoundingBox();
-    auto filterRegion = SVGLengthContext::ResolveRectangle(contextElement, filterElement,
-                                                           filterElement.FilterUnits(), targetBoundingBox);
-    if (filterRegion.IsEmpty())
+    clientFilter->DestinationContext = context;
+    // A kept source is drawn as it is; an empty one has nothing to draw, though its result (a flood, say) is
+    // still drawn.
+    if (clientFilter->HasSource || clientFilter->SourceRect.IsEmpty())
     {
-      _rendererFilterDataMap.erase(&renderer);
       return {};
     }
-
-    // Determine absolute transformation matrix for filter.
-    auto absoluteTransform =
-      SVGRenderingContext::CalculateTransformationToOutermostCoordinateSystem(renderer);
-    if (!absoluteTransform.IsInvertible())
-    {
-      _rendererFilterDataMap.erase(&renderer);
-      return {};
-    }
-
-    // Eliminate shear of the absolute transformation matrix, to be able to produce unsheared tile images for
-    // feTile.
-    SizeF filterScale(static_cast<float>(absoluteTransform.XScale()),
-                      static_cast<float>(absoluteTransform.YScale()));
-
-    // Determine absolute boundaries of the filter and the drawing region.
-    filterData->SourceImageRect = renderer.StrokeBoundingBox();
-    filterData->SourceImageRect.Intersect(filterRegion);
-
-    // Determine scale factor for filter. The size of intermediate ImageBuffers shouldn't be bigger than
-    // kMaxFilterSize.
-    (void)ImageBuffer::SizeNeedsClamping(filterData->SourceImageRect.Size(), filterScale);
-
-    auto *frame = renderer.GetDocument().Frame();
-    if (!frame)
-    {
-      _rendererFilterDataMap.erase(&renderer);
-      return {};
-    }
-    auto preferredFilterModes = frame->PreferredFilterRenderingModes(*context);
-
-    // Create the SVGFilterRenderer object.
-    filterData->Filter = SVGFilterRenderer::Create(contextElement, filterElement,
-                                                   {
-                                                     .ReferenceBox = targetBoundingBox,
-                                                     .FilterRegion = filterRegion,
-                                                     .Scale = filterScale,
-                                                   },
-                                                   preferredFilterModes, *context);
-    if (!filterData->Filter)
-    {
-      _rendererFilterDataMap.erase(&renderer);
-      return {};
-    }
-
-    filterData->Filter->ClampFilterRegionIfNeeded();
-
-    auto &results = filterData->Filter->EnsureResults([] { return CreateUnique<FilterResults>(); });
-    filterData->TargetSwitcher =
-      GraphicsContextSwitcher::Create(*context, filterData->SourceImageRect, filterData->Filter, &results);
-    if (!filterData->TargetSwitcher)
-    {
-      _rendererFilterDataMap.erase(&renderer);
-      return {};
-    }
-
-    // If the sourceImageRect is empty, we have something like <g filter=".."/>.
-    // Even if the target objectBoundingBox() is empty, we still have to draw the last effect result image in
-    // postApplyResource.
-    if (filterData->SourceImageRect.IsEmpty())
-    {
-      krys_debug_assert(_rendererFilterDataMap.contains(&renderer));
-      filterData->SavedContext = context;
-      return {};
-    }
-
-    filterData->TargetSwitcher->BeginDrawSourceImage(*context);
-
-    filterData->SavedContext = context;
-    context = filterData->TargetSwitcher->DrawingContext(*context);
-
-    krys_debug_assert(_rendererFilterDataMap.contains(&renderer));
+    clientFilter->Switcher->BeginDrawSourceImage(*context);
+    context = clientFilter->Switcher->DrawingContext(*context);
     return {ApplyResult::ResourceApplied};
   }
 
-  void LegacyRenderSVGResourceFilter::PostApplyResource(
-    RenderElement &renderer, GraphicsContext *&context,
-    KRYS_MAYBE_UNUSED EnumSet<RenderSVGResourceMode> resourceMode, const Path *,
-    const RenderElement *) noexcept
+  bool LegacyRenderSVGResourceFilter::BuildClientFilter(ClientFilter &clientFilter, RenderElement &client,
+                                                        GraphicsContext &context) const noexcept
   {
-    krys_debug_assert(context);
-    krys_debug_assert(resourceMode.empty());
+    auto &filterElement = FilterElement();
+    const auto *contextElement = DynamicDowncast<SVGElement>(client.GetElement());
+    const auto referenceBox = client.ObjectBoundingBox();
+    const auto filterRegion = SVGLengthContext::ResolveRectangle(contextElement, filterElement,
+                                                                 filterElement.FilterUnits(), referenceBox);
+    if (filterRegion.IsEmpty())
+    {
+      return false;
+    }
 
-    auto findResult = _rendererFilterDataMap.find(&renderer);
-    if (findResult == _rendererFilterDataMap.end())
+    // The source is drawn at the scale it's shown at, without shear, so feTile's tiles aren't sheared.
+    const auto toRoot = SVGRenderingContext::CalculateTransformationToOutermostCoordinateSystem(client);
+    if (!toRoot.IsInvertible())
+    {
+      return false;
+    }
+    const SizeF scale(static_cast<float>(toRoot.XScale()), static_cast<float>(toRoot.YScale()));
+
+    auto graph = BuildFilterPrimitiveGraph(contextElement, filterElement, referenceBox, context);
+    if (!graph)
+    {
+      return false;
+    }
+
+    clientFilter.SourceRect = Intersection(client.StrokeBoundingBox(), filterRegion);
+    clientFilter.Switcher = GraphicsContextSwitcher::Create(
+      context, clientFilter.SourceRect,
+      FilterChain {.Steps = {krys::move(*graph)},
+                   .Geometry = ClampedFilterGeometry(
+                     {.ReferenceBox = referenceBox, .FilterRegion = filterRegion, .Scale = scale})});
+    return true;
+  }
+
+  void LegacyRenderSVGResourceFilter::PostApplyResource(RenderElement &client, GraphicsContext *&context,
+                                                        KRYS_MAYBE_UNUSED EnumSet<RenderSVGResourceMode> mode,
+                                                        const Path *, const RenderElement *) noexcept
+  {
+    krys_debug_assert(context && mode.empty());
+
+    auto it = _clients.find(&client);
+    if (it == _clients.end())
+    {
+      return;
+    }
+    auto &clientFilter = *it->second;
+    if (clientFilter.NestedApplications)
+    {
+      --clientFilter.NestedApplications;
+      return;
+    }
+    if (!clientFilter.IsDrawing)
     {
       return;
     }
 
-    FilterData &filterData = *findResult->second;
-
-    switch (filterData.State)
+    context = clientFilter.DestinationContext;
+    clientFilter.DestinationContext = nullptr;
+    clientFilter.IsDrawing = false;
+    clientFilter.HasSource = clientFilter.Switcher->HasSourceImage();
+    clientFilter.Switcher->EndDrawSourceImage(*context);
+    if (clientFilter.IsDiscarded)
     {
-      case FilterData::MarkedForRemoval: _rendererFilterDataMap.erase(findResult); return;
-
-      case FilterData::CycleDetected:
-      case FilterData::Applying:
-        // We have a cycle if we are already applying the data.
-        // This can occur due to FeImage referencing a source that makes use of the FEImage itself.
-        // This is the first place we've hit the cycle, so set the state back to PaintingSource so the return
-        // stack will continue correctly.
-        filterData.State = FilterData::PaintingSource;
-        return;
-
-      case FilterData::PaintingSource:
-        if (!filterData.SavedContext)
-        {
-          RemoveClientFromCacheAndMarkForInvalidation(renderer);
-          return;
-        }
-
-        context = filterData.SavedContext;
-        filterData.SavedContext = nullptr;
-        break;
-
-      case FilterData::Built: break;
-    }
-
-    if (filterData.TargetSwitcher)
-    {
-      filterData.State = FilterData::Built;
-      filterData.TargetSwitcher->EndDrawSourceImage(*context);
+      _clients.erase(it);
     }
   }
 
   RectF LegacyRenderSVGResourceFilter::ResourceBoundingBox(const RenderObject &object,
                                                            RepaintRectCalculation) noexcept
   {
+    // A renderer's lengths resolve against its element; anything else's against the filter's.
     auto &filterElement = FilterElement();
-    auto *renderer = DynamicDowncast<RenderElement>(object);
-    if (!renderer)
+    const SVGElement *contextElement = &filterElement;
+    if (const auto *renderer = DynamicDowncast<RenderElement>(object))
     {
-      return SVGLengthContext::ResolveRectangle(filterElement, filterElement.FilterUnits(),
-                                                object.ObjectBoundingBox());
+      contextElement = DynamicDowncast<SVGElement>(renderer->GetElement());
     }
-
-    auto *contextElement = DynamicDowncast<SVGElement>(renderer->GetElement());
     return SVGLengthContext::ResolveRectangle(contextElement, filterElement, filterElement.FilterUnits(),
                                               object.ObjectBoundingBox());
   }
 
-  void LegacyRenderSVGResourceFilter::MarkFilterForRepaint(FilterEffect &effect) noexcept
+  RectF LegacyRenderSVGResourceFilter::DrawingRegion(RenderObject &client) const noexcept
   {
-    for (const auto &[object, filterData] : _rendererFilterDataMap)
+    auto it = _clients.find(&client);
+    return it != _clients.end() ? it->second->SourceRect : RectF();
+  }
+
+  void LegacyRenderSVGResourceFilter::DiscardClient(
+    HashMap<const RenderObject *, UniquePtr<ClientFilter>>::iterator client) noexcept
+  {
+    if (client->second->IsDrawing)
     {
-      if (filterData->State != FilterData::Built)
-      {
-        continue;
-      }
+      client->second->IsDiscarded = true;
+      return;
+    }
+    _clients.erase(client);
+  }
 
-      // Repaint the image on the screen.
-      MarkClientForInvalidation(const_cast<RenderObject &>(*object), InvalidationMode::RepaintInvalidation);
+  void LegacyRenderSVGResourceFilter::RemoveAllClientsFromCache() noexcept
+  {
+    // Clients being drawn stay until their drawing ends.
+    std::erase_if(_clients,
+                  [](auto &entry)
+                  {
+                    entry.second->IsDiscarded = true;
+                    return !entry.second->IsDrawing;
+                  });
+  }
 
-      filterData->Filter->ClearEffectResult(effect);
+  void LegacyRenderSVGResourceFilter::RemoveClientFromCache(RenderElement &client) noexcept
+  {
+    if (auto it = _clients.find(&client); it != _clients.end())
+    {
+      DiscardClient(it);
     }
   }
 
   void LegacyRenderSVGResourceFilter::MarkFilterForRebuild() noexcept
   {
     RemoveAllClientsFromCacheAndMarkForInvalidation();
-  }
-
-  RectF LegacyRenderSVGResourceFilter::DrawingRegion(RenderObject &object) const noexcept
-  {
-    auto it = _rendererFilterDataMap.find(&object);
-    return it != _rendererFilterDataMap.end() ? it->second->SourceImageRect : RectF();
-  }
-
-  TextStream &operator<<(TextStream &ts, FilterData::FilterDataState state) noexcept
-  {
-    switch (state)
-    {
-      case FilterData::PaintingSource:   ts << u8"painting source"; break;
-      case FilterData::Applying:         ts << u8"applying"; break;
-      case FilterData::Built:            ts << u8"built"; break;
-      case FilterData::CycleDetected:    ts << u8"cycle detected"; break;
-      case FilterData::MarkedForRemoval: ts << u8"marked for removal"; break;
-    }
-    return ts;
   }
 }

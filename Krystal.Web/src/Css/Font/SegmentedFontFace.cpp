@@ -139,7 +139,7 @@ namespace krys::web::css
       return ranges;
     }
 
-    auto desiredRequest = fontDescription.GetFontSelectionRequest();
+    auto desiredRequest = fontDescription.Selection;
 
     for (auto &face : _fontFaces)
     {
@@ -150,10 +150,10 @@ namespace krys::web::css
 
       auto selectionCapabilities = face->GetFontSelectionCapabilities();
 
-      bool syntheticBold = fontDescription.HasAutoFontSynthesisWeight()
+      bool syntheticBold = fontDescription.Synthesis.AllowsWeight()
                            && !IsFontWeightBold(selectionCapabilities.Weight.Maximum)
                            && IsFontWeightBold(desiredRequest.Weight);
-      bool syntheticItalic = fontDescription.HasAutoFontSynthesisStyle()
+      bool syntheticItalic = fontDescription.Synthesis.AllowsStyle()
                              && !IsItalic(selectionCapabilities.Slope.Maximum)
                              && IsItalic(desiredRequest.Slope);
 

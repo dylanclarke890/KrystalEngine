@@ -41,7 +41,7 @@ namespace krys::web
 {
   class Font;
   class FontCreationContext;
-  class FontDescription;
+  struct FontDescription;
   class FontLoadRequest;
 
   /// @brief Something told when a font load request's font has loaded (or failed).

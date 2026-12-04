@@ -1,5 +1,4 @@
 ﻿#include "Krystal.Web/Svg/Elements/SVGFESpotLightElement.hpp"
-#include "Krystal.Web/Graphics/Filters/SpotLightSource.hpp"
 
 namespace krys::web
 {
@@ -8,9 +7,9 @@ namespace krys::web
   {
   }
 
-  Ref<LightSource> SVGFESpotLightElement::GetLightSource() const noexcept
+  FilterLightSource SVGFESpotLightElement::Light() const noexcept
   {
-    return SpotLightSource::Create({X(), Y(), Z()}, {PointsAtX(), PointsAtY(), PointsAtZ()},
-                                   SpecularExponent(), LimitingConeAngle());
+    return SpotLight {
+      {X(), Y(), Z()}, {PointsAtX(), PointsAtY(), PointsAtZ()}, SpecularExponent(), LimitingConeAngle()};
   }
 }

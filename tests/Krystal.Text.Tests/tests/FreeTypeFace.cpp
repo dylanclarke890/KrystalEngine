@@ -54,7 +54,7 @@ namespace krys::text::tests
   {
     auto face = FreeTypeFace::Create(LiberationSans(), 0);
     REQUIRE(face);
-    const uint32 a = face->GlyphIndex(U'A');
+    const text::Glyph a = face->GlyphIndex(U'A');
     CHECK(a != 0u);
     CHECK(face->GlyphIndex(U'B') != 0u);
     CHECK(face->GlyphIndex(U'B') != a);

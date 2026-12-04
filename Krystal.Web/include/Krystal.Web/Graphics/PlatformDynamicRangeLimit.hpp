@@ -68,26 +68,6 @@ namespace krys::web
       return PlatformDynamicRangeLimit(NoLimitValue);
     }
 
-    KRYS_NODISCARD constexpr static PlatformDynamicRangeLimit InitialValue() noexcept
-    {
-      return NoLimit();
-    }
-
-    KRYS_NODISCARD constexpr static PlatformDynamicRangeLimit InitialValueForVideos() noexcept
-    {
-      return NoLimit();
-    }
-
-    KRYS_NODISCARD constexpr static PlatformDynamicRangeLimit DefaultWhenSuppressingHDR() noexcept
-    {
-      return Standard();
-    }
-
-    KRYS_NODISCARD constexpr static PlatformDynamicRangeLimit DefaultWhenSuppressingHDRInVideos() noexcept
-    {
-      return Constrained();
-    }
-
     // `dynamic-range-limit` mapped to PlatformDynamicRangeLimit.Value():
     // ["standard", "constrained"] -> [Standard().Value(), Constrained().Value()],
     // ["constrained", "noLimit"] -> [Constrained().Value(), NoLimit().Value()]

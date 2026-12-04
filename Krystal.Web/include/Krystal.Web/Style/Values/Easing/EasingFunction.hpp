@@ -25,7 +25,8 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Graphics/Animation/TimingFunction.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/TimingFunction.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web
@@ -37,23 +38,40 @@ namespace krys::web
 
   namespace style
   {
+    /// @brief A keyword naming a cubic Bézier easing.
+    enum class CubicBezierKeyword : uint8
+    {
+      Ease,
+      EaseIn,
+      EaseOut,
+      EaseInOut,
+    };
+
     // <easing-function> = linear | <cubic-bezier-easing-function> | <step-easing-function>
     // https://www.w3.org/TR/css-easing-1/#typedef-easing-function
     struct EasingFunction
     {
-      Ref<TimingFunction> Value;
+      TimingFunction Value;
+      /// @brief The keyword the easing was given as, if it's one of the cubic Bézier keywords: it serialises
+      /// as the keyword rather than as its curve.
+      Maybe<CubicBezierKeyword> Keyword;
 
-      KRYS_NODISCARD bool operator==(const EasingFunction &other) const noexcept
-      {
-        return Value.get() == other.Value.get() || *Value == *other.Value;
-      }
+      /// @brief The easing @p keyword names.
+      KRYS_NODISCARD static EasingFunction FromKeyword(CubicBezierKeyword keyword) noexcept;
+
+      KRYS_NODISCARD bool operator==(const EasingFunction &) const noexcept = default;
     };
 
     // MARK: - Deprecated Conversions
 
-    KRYS_NODISCARD Ref<TimingFunction> CreateTimingFunctionDeprecated(const css::EasingFunction &) noexcept;
+    KRYS_NODISCARD TimingFunction CreateTimingFunctionDeprecated(const css::EasingFunction &) noexcept;
 
-    KRYS_NODISCARD RefPtr<TimingFunction> CreateTimingFunctionDeprecated(const css::Value &) noexcept;
+    /// @brief The timing function @p value gives; empty if it isn't an easing function.
+    KRYS_NODISCARD Maybe<TimingFunction> CreateTimingFunctionDeprecated(const css::Value &) noexcept;
+
+    /// @brief @p function as an `<easing-function>`, for the Web Animations API: a cubic Bézier curve with a
+    /// keyword's control points as the keyword, and `steps()` jumping at the end without its position.
+    KRYS_NODISCARD utf8_string CssText(const TimingFunction &function) noexcept;
 
     // MARK: - Conversion
 

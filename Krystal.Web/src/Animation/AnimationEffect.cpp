@@ -32,6 +32,7 @@
 #include "Krystal.Web/Css/Parser/ParserContext.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Easing.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
+#include "Krystal.Web/Style/Values/Easing/EasingFunction.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -73,7 +74,7 @@ namespace krys::web
       timing.Duration = DOMString(u8"auto");
     }
     timing.Direction = _timing.Direction;
-    timing.Easing = _timing.TimingFunction->CssText();
+    timing.Easing = style::CssText(_timing.TimingFunction);
     return timing;
   }
 
@@ -146,7 +147,7 @@ namespace krys::web
     computedTiming.Iterations = _timing.Iterations;
     computedTiming.Duration = computedDuration;
     computedTiming.Direction = _timing.Direction;
-    computedTiming.Easing = _timing.TimingFunction->CssText();
+    computedTiming.Easing = style::CssText(_timing.TimingFunction);
     computedTiming.EndTime = _timing.EndTime;
     computedTiming.ActiveDuration = _timing.ActiveDuration;
     computedTiming.LocalTime = data.LocalTime;
@@ -257,7 +258,7 @@ namespace krys::web
       {
         return Exception {ExceptionCode::TypeError};
       }
-      SetTimingFunction(timingFunctionResult);
+      SetTimingFunction(krys::move(*timingFunctionResult));
     }
 
     // 5. Assign each member present in input to the corresponding timing property of effect as follows:
@@ -429,9 +430,9 @@ namespace krys::web
     _timing.Direction = direction;
   }
 
-  void AnimationEffect::SetTimingFunction(const RefPtr<web::TimingFunction> &timingFunction) noexcept
+  void AnimationEffect::SetTimingFunction(krys::TimingFunction timingFunction) noexcept
   {
-    _timing.TimingFunction = timingFunction;
+    _timing.TimingFunction = krys::move(timingFunction);
   }
 
   WebAnimationTime AnimationEffect::ActiveDuration() noexcept
@@ -448,13 +449,13 @@ namespace krys::web
 
   Maybe<double> AnimationEffect::ProgressUntilNextStep(double iterationProgress) const noexcept
   {
-    auto *stepsTimingFunction = DynamicDowncast<StepsTimingFunction>(_timing.TimingFunction.get());
+    const auto *stepsTimingFunction = _timing.TimingFunction.TryGet<StepsTimingFunction>();
     if (!stepsTimingFunction)
     {
       return null;
     }
 
-    auto numberOfSteps = stepsTimingFunction->NumberOfSteps();
+    auto numberOfSteps = stepsTimingFunction->Steps;
     auto nextStepProgress = std::ceil(iterationProgress * numberOfSteps) / numberOfSteps;
     return nextStepProgress - iterationProgress;
   }

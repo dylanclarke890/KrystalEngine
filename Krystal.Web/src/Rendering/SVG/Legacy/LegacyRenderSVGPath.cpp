@@ -26,9 +26,9 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceMarker.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
@@ -228,8 +228,10 @@ namespace krys::web
     }
 
     SVGSubpathData subpathData(_zeroLengthLinecapLocations);
-    GetPath().ApplyElements([&subpathData](const PathElement &pathElement)
-                            { SVGSubpathData::UpdateFromPathElement(subpathData, pathElement); });
+    for (const auto &segment : GetPath().PaintPath().Segments())
+    {
+      SVGSubpathData::UpdateFromPathSegment(subpathData, segment);
+    }
     subpathData.PathIsDone();
   }
 
@@ -378,8 +380,10 @@ namespace krys::web
 
     SVGMarkerData markerData(_markerPositions,
                              SVGResourcesCache::CachedResourcesForRenderer(*this)->MarkerReverseStart());
-    GetPath().ApplyElements([&markerData](const PathElement &pathElement)
-                            { SVGMarkerData::UpdateFromPathElement(markerData, pathElement); });
+    for (const auto &segment : GetPath().PaintPath().Segments())
+    {
+      SVGMarkerData::UpdateFromPathSegment(markerData, segment);
+    }
     markerData.PathIsDone();
   }
 

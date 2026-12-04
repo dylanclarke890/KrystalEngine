@@ -25,11 +25,9 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
 
 namespace krys::web
 {
-  class FilterOperation;
   class RenderStyle;
 
   namespace css
@@ -40,12 +38,12 @@ namespace krys::web
   namespace style
   {
     class BuilderState;
-    class ReferenceFilterOperation;
+    struct FilterReference;
+    struct FilterValue;
 
-    KRYS_NODISCARD css::FilterReference ToCSSFilterReference(const ReferenceFilterOperation &,
+    KRYS_NODISCARD css::FilterReference ToCSSFilterReference(const FilterReference &,
                                                              const RenderStyle &) noexcept;
 
-    KRYS_NODISCARD Ref<FilterOperation> CreateFilterOperation(const css::FilterReference &,
-                                                              const BuilderState &) noexcept;
+    KRYS_NODISCARD FilterValue CreateFilterValue(const css::FilterReference &, const BuilderState &) noexcept;
   }
 }

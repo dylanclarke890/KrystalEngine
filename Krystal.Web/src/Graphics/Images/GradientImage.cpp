@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Graphics/Images/GradientImage.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -64,11 +64,11 @@ namespace krys::web
     _gradient->AdjustParametersForTiledDrawing(adjustedSize, adjustedSrcRect, spacing);
 
     // Factor in the destination context's scale to generate at the best resolution
-    AffineTransform destContextCTM = destContext.GetCTM(GraphicsContext::DefinitelyIncludeDeviceScale);
-    double xScale = std::abs(destContextCTM.XScale());
-    double yScale = std::abs(destContextCTM.YScale());
-    AffineTransform adjustedPatternCTM = patternTransform;
-    adjustedPatternCTM.Scale(1.0 / xScale, 1.0 / yScale);
+    AffineTransform destContextTransform = destContext.GetTransform();
+    double xScale = std::abs(destContextTransform.XScale());
+    double yScale = std::abs(destContextTransform.YScale());
+    AffineTransform adjustedPatternTransform = patternTransform;
+    adjustedPatternTransform.Scale(1.0 / xScale, 1.0 / yScale);
     adjustedSrcRect.Scale(static_cast<float>(xScale), static_cast<float>(yScale));
 
     uint32 generatorHash = _gradient->Hash();
@@ -102,7 +102,7 @@ namespace krys::web
     }
 
     destContext.SetDrawLuminanceMask(false);
-    destContext.DrawPattern(*_cachedImage, destRect, adjustedSrcRect, adjustedPatternCTM, phase, spacing,
-                            options);
+    destContext.DrawPattern(*_cachedImage, destRect, adjustedSrcRect, adjustedPatternTransform, phase,
+                            spacing, options);
   }
 }

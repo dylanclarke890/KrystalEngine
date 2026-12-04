@@ -28,9 +28,9 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Font/FontFace.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascadeCache.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCache.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontRanges.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontPaletteValues.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontRanges.hpp"
 
 namespace krys::web::css
 {

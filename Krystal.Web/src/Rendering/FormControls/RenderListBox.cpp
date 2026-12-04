@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/Font/CSSFontSelector.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOptGroupElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
@@ -69,7 +69,7 @@ namespace krys::web
     KRYS_NODISCARD FontCascade Bolder(Document &document, const FontCascade &font) noexcept
     {
       auto description = font.GetFontDescription();
-      description.SetWeight(description.BolderWeight());
+      description.Selection.Weight = description.BolderWeight();
       FontCascade result(krys::move(description), font);
       result.Update(ShareRefPtr<FontSelector>(&document.GetFontSelector()));
       return result;
@@ -95,7 +95,7 @@ namespace krys::web
         isHorizontalWritingMode ? itemBoundingBox.Width() : itemBoundingBox.Height();
       auto itemBoundingBoxLogicalHeight =
         isHorizontalWritingMode ? itemBoundingBox.Height() : itemBoundingBox.Width();
-      auto offset = LayoutSize(0_lu, LayoutUnit(itemFont.MetricsOfPrimaryFont().IntAscent()));
+      auto offset = LayoutSize(0_lu, LayoutUnit(itemFont.MetricsOfPrimaryFont().RoundedAscent()));
       if (actualAlignment == style::TextAlign::Right || actualAlignment == style::TextAlign::WebKitRight)
       {
         float textWidth = itemFont.Width(textRun);
@@ -608,8 +608,10 @@ namespace krys::web
 
     context.SetFillColor(textColor);
 
-    TextRun textRun(itemText, 0, 0, ExpansionBehavior::AllowRightOnly(),
-                    itemStyle->GetWritingMode().BidiDirection(), IsOverride(itemStyle->UnicodeBidi()), true);
+    TextRun textRun {.Text = itemText,
+                     .Direction = itemStyle->GetWritingMode().BidiDirection(),
+                     .DirectionalOverride = IsOverride(itemStyle->UnicodeBidi()),
+                     .ExpansionBehavior = ExpansionBehavior::AllowRightOnly()};
     FontCascade itemFont = Style().GetFontCascade();
     if (optGroupElement)
     {
@@ -1013,7 +1015,7 @@ namespace krys::web
 
   LayoutUnit RenderListBox::ItemLogicalHeight() const noexcept
   {
-    return LayoutUnit(Style().MetricsOfPrimaryFont().IntHeight() + ItemBlockSpacing);
+    return LayoutUnit(Style().MetricsOfPrimaryFont().RoundedHeight() + ItemBlockSpacing);
   }
 
   int32 RenderListBox::VerticalScrollbarWidth() const noexcept

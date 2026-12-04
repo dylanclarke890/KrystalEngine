@@ -30,7 +30,7 @@
 #include "Krystal.Web/Editing/EditingBehavior.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLogicalOrderTraversal.hpp"
@@ -457,7 +457,7 @@ namespace krys::web
     if (gap.IsNormal())
     {
       // "1em" is recommended as the normal gap setting. Matches <p> margins.
-      return LayoutUnit(Style().GetFontDescription().ComputedSize());
+      return LayoutUnit(Style().GetFontDescription().ComputedSize);
     }
     return style::Evaluate<LayoutUnit>(gap, ContentBoxLogicalWidth(), style::ZoomNeeded {});
   }
@@ -2848,7 +2848,7 @@ namespace krys::web
   {
     const RenderStyle &style = FirstLineStyle();
     const FontMetrics &fontMetrics = style.MetricsOfPrimaryFont();
-    if (!fontMetrics.CapHeight())
+    if (!fontMetrics.CapHeight)
     {
       return;
     }
@@ -2857,8 +2857,9 @@ namespace krys::web
     LayoutUnit beforeMarginBorderPadding = childBox.BorderAndPaddingBefore() + childBox.MarginBefore();
 
     // Make an adjustment to align with the cap height of a theoretical block line.
-    LayoutUnit adjustment = LayoutUnit(fontMetrics.IntAscent()) + (heightOfLine - fontMetrics.IntHeight()) / 2
-                            - fontMetrics.IntCapHeight() - beforeMarginBorderPadding;
+    LayoutUnit adjustment = LayoutUnit(fontMetrics.RoundedAscent())
+                            + (heightOfLine - fontMetrics.RoundedHeight()) / 2
+                            - fontMetrics.RoundedCapHeight() - beforeMarginBorderPadding;
     logicalTopOffset += adjustment;
 
     // For sunken and raised caps, we have to make some adjustments. Test if we're sunken or raised
@@ -3563,9 +3564,9 @@ namespace krys::web
     {
       const auto &fontMetrics = style.MetricsOfPrimaryFont();
       auto ascent =
-        shouldNotRoundToIntegral ? fontMetrics.Ascent() : static_cast<float>(fontMetrics.IntAscent());
+        shouldNotRoundToIntegral ? fontMetrics.Ascent : static_cast<float>(fontMetrics.RoundedAscent());
       auto fontHeight =
-        shouldNotRoundToIntegral ? fontMetrics.Height() : static_cast<float>(fontMetrics.IntHeight());
+        shouldNotRoundToIntegral ? fontMetrics.Height() : static_cast<float>(fontMetrics.RoundedHeight());
       return ascent + (style.ComputedLineHeight() - fontHeight) / 2.f;
     }
   }

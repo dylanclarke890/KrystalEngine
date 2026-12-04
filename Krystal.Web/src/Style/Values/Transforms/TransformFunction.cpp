@@ -48,38 +48,31 @@
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/Matrix3DTransformFunction.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/MatrixTransformFunction.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/PerspectiveTransformFunction.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/RotateTransformFunction.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/ScaleTransformFunction.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/SkewTransformFunction.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/TranslateTransformFunction.hpp"
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD static TranslateTransformFunction::LengthPercentage
+  KRYS_NODISCARD static TranslateLengthPercentage
     ResolveAsTranslateLengthPercentage(const css::PrimitiveValue &primitiveValue,
                                        BuilderState &state) noexcept
   {
-    // FIXME: This should use `ConvertCSSValueToStyle<TranslateTransformFunction::LengthPercentage>`, but
+    // FIXME: This should use `ConvertCSSValueToStyle<TranslateLengthPercentage>`, but
     // doing so breaks transforms/hittest-translated-content-off-to-infinity-and-back.html, due to it clamping
     // between style::MinValueForCssLength/style::MaxValueForCssLength.
 
     auto &conversionData = state.CssToLengthConversionData();
     if (primitiveValue.IsLength())
     {
-      return TranslateTransformFunction::LengthPercentage::Fixed {
+      return TranslateLengthPercentage::Fixed {
         static_cast<float>(primitiveValue.ResolveAsLength<double>(conversionData))};
     }
     if (primitiveValue.IsPercentage())
     {
-      return TranslateTransformFunction::LengthPercentage::Percentage {
+      return TranslateLengthPercentage::Percentage {
         primitiveValue.ResolveAsPercentage<float>(conversionData)};
     }
     if (primitiveValue.IsCalc())
     {
-      return TranslateTransformFunction::LengthPercentage::Calc {
+      return TranslateLengthPercentage::Calc {
         primitiveValue.CalcValue()->CreateCalculationValue(conversionData, css::SymbolTable {})};
     }
 
@@ -87,18 +80,17 @@ namespace krys::web::style
     return 0_css_px;
   }
 
-  KRYS_NODISCARD static TranslateTransformFunction::Length
-    ResolveAsTranslateLength(const css::PrimitiveValue &primitiveValue, BuilderState &state) noexcept
+  KRYS_NODISCARD static style::Length<> ResolveAsTranslateLength(const css::PrimitiveValue &primitiveValue,
+                                                                 BuilderState &state) noexcept
   {
-    // FIXME: This should use `ConvertCSSValueToStyle<TranslateTransformFunction::Length>`, but doing so
+    // FIXME: This should use `ConvertCSSValueToStyle<style::Length<>>`, but doing so
     // breaks transforms/hittest-translated-content-off-to-infinity-and-back.html, due to it clamping between
     // style::MinValueForCssLength/style::MaxValueForCssLength.
 
     auto &conversionData = state.CssToLengthConversionData();
     if (primitiveValue.IsLength())
     {
-      return TranslateTransformFunction::Length {
-        static_cast<float>(primitiveValue.ResolveAsLength<double>(conversionData))};
+      return style::Length<> {static_cast<float>(primitiveValue.ResolveAsLength<double>(conversionData))};
     }
 
     state.SetCurrentPropertyInvalidAtComputedValueTime();
@@ -107,7 +99,7 @@ namespace krys::web::style
 
   // MARK: Matrix
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreateMatrixTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-1/#funcdef-transform-matrix
@@ -120,16 +112,16 @@ namespace krys::web::style
     }
 
     auto zoom = state.CssToLengthConversionData().Zoom();
-    return MatrixTransformFunction::Create(
-      ConvertCSSValueToStyle<Number<>>(state, (*function)[0]).Value,
-      ConvertCSSValueToStyle<Number<>>(state, (*function)[1]).Value,
-      ConvertCSSValueToStyle<Number<>>(state, (*function)[2]).Value,
-      ConvertCSSValueToStyle<Number<>>(state, (*function)[3]).Value,
-      ConvertCSSValueToStyle<Number<>>(state, (*function)[4]).Value * zoom,
-      ConvertCSSValueToStyle<Number<>>(state, (*function)[5]).Value * zoom);
+    return TransformFunction(
+      MatrixFunction {ConvertCSSValueToStyle<Number<>>(state, (*function)[0]).Value,
+                      ConvertCSSValueToStyle<Number<>>(state, (*function)[1]).Value,
+                      ConvertCSSValueToStyle<Number<>>(state, (*function)[2]).Value,
+                      ConvertCSSValueToStyle<Number<>>(state, (*function)[3]).Value,
+                      ConvertCSSValueToStyle<Number<>>(state, (*function)[4]).Value * zoom,
+                      ConvertCSSValueToStyle<Number<>>(state, (*function)[5]).Value * zoom});
   }
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreateMatrix3dTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#funcdef-matrix3d
@@ -159,12 +151,12 @@ namespace krys::web::style
                                 ConvertCSSValueToStyle<Number<>>(state, (*function)[15]).Value);
     matrix.Zoom(state.CssToLengthConversionData().Zoom());
 
-    return Matrix3DTransformFunction::Create(krys::move(matrix));
+    return TransformFunction(Matrix3DFunction(matrix));
   }
 
   // MARK: Rotate
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreateRotateTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-1/#funcdef-transform-rotate
@@ -181,10 +173,10 @@ namespace krys::web::style
     auto z = 1_css_number;
     auto angle = ConvertCSSValueToStyle<Angle<>>(state, (*function)[0]);
 
-    return RotateTransformFunction::Create(x, y, z, angle, TransformFunctionType::Rotate);
+    return TransformFunction(RotateFunction {x, y, z, angle}, TransformFunctionType::Rotate);
   }
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreateRotate3dTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#funcdef-rotate3d
@@ -201,10 +193,10 @@ namespace krys::web::style
     auto z = ConvertCSSValueToStyle<Number<>>(state, (*function)[2]);
     auto angle = ConvertCSSValueToStyle<Angle<>>(state, (*function)[3]);
 
-    return RotateTransformFunction::Create(x, y, z, angle, TransformFunctionType::Rotate3D);
+    return TransformFunction(RotateFunction {x, y, z, angle}, TransformFunctionType::Rotate3D);
   }
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreateRotateXTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#funcdef-rotatex
@@ -221,10 +213,10 @@ namespace krys::web::style
     auto z = 0_css_number;
     auto angle = ConvertCSSValueToStyle<Angle<>>(state, (*function)[0]);
 
-    return RotateTransformFunction::Create(x, y, z, angle, TransformFunctionType::RotateX);
+    return TransformFunction(RotateFunction {x, y, z, angle}, TransformFunctionType::RotateX);
   }
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreateRotateYTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#funcdef-rotatey
@@ -241,10 +233,10 @@ namespace krys::web::style
     auto z = 0_css_number;
     auto angle = ConvertCSSValueToStyle<Angle<>>(state, (*function)[0]);
 
-    return RotateTransformFunction::Create(x, y, z, angle, TransformFunctionType::RotateY);
+    return TransformFunction(RotateFunction {x, y, z, angle}, TransformFunctionType::RotateY);
   }
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreateRotateZTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#funcdef-rotatez
@@ -261,13 +253,13 @@ namespace krys::web::style
     auto z = 1_css_number;
     auto angle = ConvertCSSValueToStyle<Angle<>>(state, (*function)[0]);
 
-    return RotateTransformFunction::Create(x, y, z, angle, TransformFunctionType::RotateZ);
+    return TransformFunction(RotateFunction {x, y, z, angle}, TransformFunctionType::RotateZ);
   }
 
   // MARK: Skew
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
-    CreateSkewTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
+  KRYS_NODISCARD static Maybe<TransformFunction> CreateSkewTransformFunction(const css::FunctionValue &value,
+                                                                             BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-1/#funcdef-transform-skew
     // skew() = skew( [ <angle> | <zero> ] , [ <angle> | <zero> ]? )
@@ -282,11 +274,11 @@ namespace krys::web::style
     auto angleY =
       function->size() > 1 ? ConvertCSSValueToStyle<Angle<>>(state, (*function)[1]) : Angle<> {0_css_deg};
 
-    return SkewTransformFunction::Create(angleX, angleY, TransformFunctionType::Skew);
+    return TransformFunction(SkewFunction {angleX, angleY}, TransformFunctionType::Skew);
   }
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
-    CreateSkewXTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
+  KRYS_NODISCARD static Maybe<TransformFunction> CreateSkewXTransformFunction(const css::FunctionValue &value,
+                                                                              BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-1/#funcdef-transform-skewx
     // skewX() = skewX( [ <angle> | <zero> ] )
@@ -300,11 +292,11 @@ namespace krys::web::style
     auto angleX = ConvertCSSValueToStyle<Angle<>>(state, (*function)[0]);
     auto angleY = 0_css_deg;
 
-    return SkewTransformFunction::Create(angleX, angleY, TransformFunctionType::SkewX);
+    return TransformFunction(SkewFunction {angleX, angleY}, TransformFunctionType::SkewX);
   }
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
-    CreateSkewYTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
+  KRYS_NODISCARD static Maybe<TransformFunction> CreateSkewYTransformFunction(const css::FunctionValue &value,
+                                                                              BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-1/#funcdef-transform-skewy
     // skewY() = skewY( [ <angle> | <zero> ] )
@@ -318,13 +310,13 @@ namespace krys::web::style
     auto angleX = 0_css_deg;
     auto angleY = ConvertCSSValueToStyle<Angle<>>(state, (*function)[0]);
 
-    return SkewTransformFunction::Create(angleX, angleY, TransformFunctionType::SkewY);
+    return TransformFunction(SkewFunction {angleX, angleY}, TransformFunctionType::SkewY);
   }
 
   // MARK: Scale
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
-    CreateScaleTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
+  KRYS_NODISCARD static Maybe<TransformFunction> CreateScaleTransformFunction(const css::FunctionValue &value,
+                                                                              BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#funcdef-scale
     // scale() = scale( [ <number> | <percentage> ]#{1,2} )
@@ -341,10 +333,10 @@ namespace krys::web::style
                 : sx;
     auto sz = 1_css_number;
 
-    return ScaleTransformFunction::Create(sx, sy, sz, TransformFunctionType::Scale);
+    return TransformFunction(ScaleFunction {sx, sy, sz}, TransformFunctionType::Scale);
   }
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreateScale3dTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#funcdef-scale3d
@@ -360,10 +352,10 @@ namespace krys::web::style
     auto sy = ConvertCSSValueToStyle<NumberOrPercentageResolvedToNumber<>>(state, (*function)[1]);
     auto sz = ConvertCSSValueToStyle<NumberOrPercentageResolvedToNumber<>>(state, (*function)[2]);
 
-    return ScaleTransformFunction::Create(sx, sy, sz, TransformFunctionType::Scale3D);
+    return TransformFunction(ScaleFunction {sx, sy, sz}, TransformFunctionType::Scale3D);
   }
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreateScaleXTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#funcdef-scalex
@@ -379,10 +371,10 @@ namespace krys::web::style
     auto sy = 1_css_number;
     auto sz = 1_css_number;
 
-    return ScaleTransformFunction::Create(sx, sy, sz, TransformFunctionType::ScaleX);
+    return TransformFunction(ScaleFunction {sx, sy, sz}, TransformFunctionType::ScaleX);
   }
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreateScaleYTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#funcdef-scaley
@@ -398,10 +390,10 @@ namespace krys::web::style
     auto sy = ConvertCSSValueToStyle<NumberOrPercentageResolvedToNumber<>>(state, (*function)[0]);
     auto sz = 1_css_number;
 
-    return ScaleTransformFunction::Create(sx, sy, sz, TransformFunctionType::ScaleY);
+    return TransformFunction(ScaleFunction {sx, sy, sz}, TransformFunctionType::ScaleY);
   }
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreateScaleZTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#funcdef-scalez
@@ -417,12 +409,12 @@ namespace krys::web::style
     auto sy = 1_css_number;
     auto sz = ConvertCSSValueToStyle<NumberOrPercentageResolvedToNumber<>>(state, (*function)[0]);
 
-    return ScaleTransformFunction::Create(sx, sy, sz, TransformFunctionType::ScaleZ);
+    return TransformFunction(ScaleFunction {sx, sy, sz}, TransformFunctionType::ScaleZ);
   }
 
   // MARK: Translate
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreateTranslateTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-1/#funcdef-transform-translate
@@ -436,14 +428,14 @@ namespace krys::web::style
 
     auto tx = ResolveAsTranslateLengthPercentage((*function)[0], state);
     auto ty = function->size() > 1 ? ResolveAsTranslateLengthPercentage((*function)[1], state)
-                                   : TranslateTransformFunction::LengthPercentage {0_css_px};
+                                   : TranslateLengthPercentage {0_css_px};
     auto tz = 0_css_px;
 
-    return TranslateTransformFunction::Create(krys::move(tx), krys::move(ty), krys::move(tz),
-                                              TransformFunctionType::Translate);
+    return TransformFunction(TranslateFunction {krys::move(tx), krys::move(ty), krys::move(tz)},
+                             TransformFunctionType::Translate);
   }
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreateTranslate3dTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#funcdef-translate3d
@@ -459,11 +451,11 @@ namespace krys::web::style
     auto ty = ResolveAsTranslateLengthPercentage((*function)[1], state);
     auto tz = ResolveAsTranslateLength((*function)[2], state);
 
-    return TranslateTransformFunction::Create(krys::move(tx), krys::move(ty), krys::move(tz),
-                                              TransformFunctionType::Translate3D);
+    return TransformFunction(TranslateFunction {krys::move(tx), krys::move(ty), krys::move(tz)},
+                             TransformFunctionType::Translate3D);
   }
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreateTranslateXTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-1/#funcdef-transform-translatex
@@ -479,11 +471,11 @@ namespace krys::web::style
     auto ty = 0_css_px;
     auto tz = 0_css_px;
 
-    return TranslateTransformFunction::Create(krys::move(tx), krys::move(ty), krys::move(tz),
-                                              TransformFunctionType::TranslateX);
+    return TransformFunction(TranslateFunction {krys::move(tx), krys::move(ty), krys::move(tz)},
+                             TransformFunctionType::TranslateX);
   }
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreateTranslateYTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-1/#funcdef-transform-translatey
@@ -499,11 +491,11 @@ namespace krys::web::style
     auto ty = ResolveAsTranslateLengthPercentage((*function)[0], state);
     auto tz = 0_css_px;
 
-    return TranslateTransformFunction::Create(krys::move(tx), krys::move(ty), krys::move(tz),
-                                              TransformFunctionType::TranslateY);
+    return TransformFunction(TranslateFunction {krys::move(tx), krys::move(ty), krys::move(tz)},
+                             TransformFunctionType::TranslateY);
   }
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreateTranslateZTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#funcdef-translatez
@@ -519,13 +511,13 @@ namespace krys::web::style
     auto ty = 0_css_px;
     auto tz = ResolveAsTranslateLength((*function)[0], state);
 
-    return TranslateTransformFunction::Create(krys::move(tx), krys::move(ty), krys::move(tz),
-                                              TransformFunctionType::TranslateZ);
+    return TransformFunction(TranslateFunction {krys::move(tx), krys::move(ty), krys::move(tz)},
+                             TransformFunctionType::TranslateZ);
   }
 
   // MARK: Perspective
 
-  KRYS_NODISCARD static RefPtr<const TransformFunctionBase>
+  KRYS_NODISCARD static Maybe<TransformFunction>
     CreatePerspectiveTransformFunction(const css::FunctionValue &value, BuilderState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#funcdef-perspective
@@ -541,19 +533,19 @@ namespace krys::web::style
     if (parameter.IsValueId())
     {
       krys_debug_assert(parameter.ValueId() == css::ValueId::None);
-      return PerspectiveTransformFunction::Create(css::keywords::None {});
+      return TransformFunction(PerspectiveFunction {css::keywords::None {}});
     }
 
     if (parameter.IsLength())
     {
-      return PerspectiveTransformFunction::Create(
-        ConvertCSSValueToStyle<Length<css::NonNegative>>(state, parameter));
+      return TransformFunction(
+        PerspectiveFunction {ConvertCSSValueToStyle<Length<css::NonNegative>>(state, parameter)});
     }
 
     // FIXME: Support for <number> parameters for `perspective` is a quirk that should go away when 3d
     // transforms are finalized.
-    return PerspectiveTransformFunction::Create(Length<css::NonNegative> {
-      ConvertCSSValueToStyle<Number<css::NonNegative, float>>(state, parameter).Value});
+    return TransformFunction(PerspectiveFunction {Length<css::NonNegative> {
+      ConvertCSSValueToStyle<Number<css::NonNegative, float>>(state, parameter).Value}});
   }
 
   // MARK: - Conversion
@@ -564,16 +556,16 @@ namespace krys::web::style
     auto transform = RequiredDowncast<css::FunctionValue>(state, value);
     if (!transform)
     {
-      return TransformFunction {MatrixTransformFunction::CreateIdentity()};
+      return TransformFunction(MatrixFunction {});
     }
 
-    auto makeFunction = [](RefPtr<const TransformFunctionBase> &&function)
+    auto makeFunction = [](Maybe<TransformFunction> &&function)
     {
       if (!function)
       {
-        return TransformFunction {MatrixTransformFunction::CreateIdentity()};
+        return TransformFunction(MatrixFunction {});
       }
-      return TransformFunction {Ref<const TransformFunctionBase> {krys::move(function)}};
+      return krys::move(*function);
     };
 
     switch (transform->Name())
@@ -629,106 +621,100 @@ namespace krys::web::style
       return !length.IsKnownZero() || length.IsPercent();
     };
 
-    auto &function = value.GetFunction();
+    const auto &function = value;
     switch (function.GetType())
     {
       case TransformFunctionType::TranslateX:
-        return css::FunctionValue::Create(
-          css::ValueId::TranslateX, translateLength(Downcast<TranslateTransformFunction>(function).X()));
+        return css::FunctionValue::Create(css::ValueId::TranslateX,
+                                          translateLength(function.Get<TranslateFunction>().X));
       case TransformFunctionType::TranslateY:
-        return css::FunctionValue::Create(
-          css::ValueId::TranslateY, translateLength(Downcast<TranslateTransformFunction>(function).Y()));
+        return css::FunctionValue::Create(css::ValueId::TranslateY,
+                                          translateLength(function.Get<TranslateFunction>().Y));
       case TransformFunctionType::TranslateZ:
-        return css::FunctionValue::Create(
-          css::ValueId::TranslateZ, translateLength(Downcast<TranslateTransformFunction>(function).Z()));
+        return css::FunctionValue::Create(css::ValueId::TranslateZ,
+                                          translateLength(function.Get<TranslateFunction>().Z));
       case TransformFunctionType::Translate:
       case TransformFunctionType::Translate3D:
       {
-        auto &translate = Downcast<TranslateTransformFunction>(function);
-        if (!translate.Is3DOperation())
+        auto &translate = function.Get<TranslateFunction>();
+        if (!function.Is3DOperation())
         {
-          if (!includeLength(translate.Y()))
+          if (!includeLength(translate.Y))
           {
-            return css::FunctionValue::Create(css::ValueId::Translate, translateLength(translate.X()));
+            return css::FunctionValue::Create(css::ValueId::Translate, translateLength(translate.X));
           }
-          return css::FunctionValue::Create(css::ValueId::Translate, translateLength(translate.X()),
-                                            translateLength(translate.Y()));
+          return css::FunctionValue::Create(css::ValueId::Translate, translateLength(translate.X),
+                                            translateLength(translate.Y));
         }
-        return css::FunctionValue::Create(css::ValueId::Translate3d, translateLength(translate.X()),
-                                          translateLength(translate.Y()), translateLength(translate.Z()));
+        return css::FunctionValue::Create(css::ValueId::Translate3d, translateLength(translate.X),
+                                          translateLength(translate.Y), translateLength(translate.Z));
       }
       case TransformFunctionType::ScaleX:
-        return css::FunctionValue::Create(
-          css::ValueId::ScaleX, CreateCSSValue(pool, style, Downcast<ScaleTransformFunction>(function).X()));
+        return css::FunctionValue::Create(css::ValueId::ScaleX,
+                                          CreateCSSValue(pool, style, function.Get<ScaleFunction>().X));
       case TransformFunctionType::ScaleY:
-        return css::FunctionValue::Create(
-          css::ValueId::ScaleY, CreateCSSValue(pool, style, Downcast<ScaleTransformFunction>(function).Y()));
+        return css::FunctionValue::Create(css::ValueId::ScaleY,
+                                          CreateCSSValue(pool, style, function.Get<ScaleFunction>().Y));
       case TransformFunctionType::ScaleZ:
-        return css::FunctionValue::Create(
-          css::ValueId::ScaleZ, CreateCSSValue(pool, style, Downcast<ScaleTransformFunction>(function).Z()));
+        return css::FunctionValue::Create(css::ValueId::ScaleZ,
+                                          CreateCSSValue(pool, style, function.Get<ScaleFunction>().Z));
       case TransformFunctionType::Scale:
       case TransformFunctionType::Scale3D:
       {
-        auto &scale = Downcast<ScaleTransformFunction>(function);
-        if (!scale.Is3DOperation())
+        auto &scale = function.Get<ScaleFunction>();
+        if (!function.Is3DOperation())
         {
-          if (scale.X() == scale.Y())
+          if (scale.X == scale.Y)
           {
-            return css::FunctionValue::Create(css::ValueId::Scale, CreateCSSValue(pool, style, scale.X()));
+            return css::FunctionValue::Create(css::ValueId::Scale, CreateCSSValue(pool, style, scale.X));
           }
-          return css::FunctionValue::Create(css::ValueId::Scale, CreateCSSValue(pool, style, scale.X()),
-                                            CreateCSSValue(pool, style, scale.Y()));
+          return css::FunctionValue::Create(css::ValueId::Scale, CreateCSSValue(pool, style, scale.X),
+                                            CreateCSSValue(pool, style, scale.Y));
         }
-        return css::FunctionValue::Create(css::ValueId::Scale3d, CreateCSSValue(pool, style, scale.X()),
-                                          CreateCSSValue(pool, style, scale.Y()),
-                                          CreateCSSValue(pool, style, scale.Z()));
+        return css::FunctionValue::Create(css::ValueId::Scale3d, CreateCSSValue(pool, style, scale.X),
+                                          CreateCSSValue(pool, style, scale.Y),
+                                          CreateCSSValue(pool, style, scale.Z));
       }
       case TransformFunctionType::RotateX:
-        return css::FunctionValue::Create(
-          css::ValueId::RotateX,
-          CreateCSSValue(pool, style, Downcast<RotateTransformFunction>(function).GetAngle()));
+        return css::FunctionValue::Create(css::ValueId::RotateX,
+                                          CreateCSSValue(pool, style, function.Get<RotateFunction>().Angle));
       case TransformFunctionType::RotateY:
-        return css::FunctionValue::Create(
-          css::ValueId::RotateY,
-          CreateCSSValue(pool, style, Downcast<RotateTransformFunction>(function).GetAngle()));
+        return css::FunctionValue::Create(css::ValueId::RotateY,
+                                          CreateCSSValue(pool, style, function.Get<RotateFunction>().Angle));
       case TransformFunctionType::RotateZ:
-        return css::FunctionValue::Create(
-          css::ValueId::RotateZ,
-          CreateCSSValue(pool, style, Downcast<RotateTransformFunction>(function).GetAngle()));
+        return css::FunctionValue::Create(css::ValueId::RotateZ,
+                                          CreateCSSValue(pool, style, function.Get<RotateFunction>().Angle));
       case TransformFunctionType::Rotate:
-        return css::FunctionValue::Create(
-          css::ValueId::Rotate,
-          CreateCSSValue(pool, style, Downcast<RotateTransformFunction>(function).GetAngle()));
+        return css::FunctionValue::Create(css::ValueId::Rotate,
+                                          CreateCSSValue(pool, style, function.Get<RotateFunction>().Angle));
       case TransformFunctionType::Rotate3D:
       {
-        auto &rotate = Downcast<RotateTransformFunction>(function);
-        return css::FunctionValue::Create(css::ValueId::Rotate3d, CreateCSSValue(pool, style, rotate.X()),
-                                          CreateCSSValue(pool, style, rotate.Y()),
-                                          CreateCSSValue(pool, style, rotate.Z()),
-                                          CreateCSSValue(pool, style, rotate.GetAngle()));
+        auto &rotate = function.Get<RotateFunction>();
+        return css::FunctionValue::Create(css::ValueId::Rotate3d, CreateCSSValue(pool, style, rotate.X),
+                                          CreateCSSValue(pool, style, rotate.Y),
+                                          CreateCSSValue(pool, style, rotate.Z),
+                                          CreateCSSValue(pool, style, rotate.Angle));
       }
       case TransformFunctionType::SkewX:
-        return css::FunctionValue::Create(
-          css::ValueId::SkewX,
-          CreateCSSValue(pool, style, Downcast<SkewTransformFunction>(function).AngleX()));
+        return css::FunctionValue::Create(css::ValueId::SkewX,
+                                          CreateCSSValue(pool, style, function.Get<SkewFunction>().AngleX));
       case TransformFunctionType::SkewY:
-        return css::FunctionValue::Create(
-          css::ValueId::SkewY,
-          CreateCSSValue(pool, style, Downcast<SkewTransformFunction>(function).AngleY()));
+        return css::FunctionValue::Create(css::ValueId::SkewY,
+                                          CreateCSSValue(pool, style, function.Get<SkewFunction>().AngleY));
       case TransformFunctionType::Skew:
       {
-        auto &skew = Downcast<SkewTransformFunction>(function);
-        if (skew.AngleY().IsZero())
+        auto &skew = function.Get<SkewFunction>();
+        if (skew.AngleY.IsZero())
         {
-          return css::FunctionValue::Create(css::ValueId::Skew, CreateCSSValue(pool, style, skew.AngleX()));
+          return css::FunctionValue::Create(css::ValueId::Skew, CreateCSSValue(pool, style, skew.AngleX));
         }
-        return css::FunctionValue::Create(css::ValueId::Skew, CreateCSSValue(pool, style, skew.AngleX()),
-                                          CreateCSSValue(pool, style, skew.AngleY()));
+        return css::FunctionValue::Create(css::ValueId::Skew, CreateCSSValue(pool, style, skew.AngleX),
+                                          CreateCSSValue(pool, style, skew.AngleY));
       }
       case TransformFunctionType::Perspective:
         return css::FunctionValue::Create(
           css::ValueId::Perspective,
-          CreateCSSValue(pool, style, Downcast<PerspectiveTransformFunction>(function).GetPerspective()));
+          CreateCSSValue(pool, style, function.Get<PerspectiveFunction>().Distance));
       case TransformFunctionType::Matrix:
       case TransformFunctionType::Matrix3D:
       {
@@ -795,183 +781,183 @@ namespace krys::web::style
       return !length.IsKnownZero() || length.IsPercent();
     };
 
-    auto &function = value.GetFunction();
+    const auto &function = value;
     switch (function.GetType())
     {
       case TransformFunctionType::TranslateX:
         builder.Append(css::ToString(css::ValueId::TranslateX));
         builder.Append(u8'(');
-        translateLength(Downcast<TranslateTransformFunction>(function).X());
+        translateLength(function.Get<TranslateFunction>().X);
         builder.Append(u8')');
         return;
       case TransformFunctionType::TranslateY:
         builder.Append(css::ToString(css::ValueId::TranslateY));
         builder.Append(u8'(');
-        translateLength(Downcast<TranslateTransformFunction>(function).Y());
+        translateLength(function.Get<TranslateFunction>().Y);
         builder.Append(u8')');
         return;
       case TransformFunctionType::TranslateZ:
         builder.Append(css::ToString(css::ValueId::TranslateZ));
         builder.Append(u8'(');
-        translateLength(Downcast<TranslateTransformFunction>(function).Z());
+        translateLength(function.Get<TranslateFunction>().Z);
         builder.Append(u8')');
         return;
       case TransformFunctionType::Translate:
       case TransformFunctionType::Translate3D:
       {
-        auto &translate = Downcast<TranslateTransformFunction>(function);
-        if (!translate.Is3DOperation())
+        auto &translate = function.Get<TranslateFunction>();
+        if (!function.Is3DOperation())
         {
-          if (!includeLength(translate.Y()))
+          if (!includeLength(translate.Y))
           {
             builder.Append(css::ToString(css::ValueId::Translate));
             builder.Append(u8'(');
-            translateLength(translate.X());
+            translateLength(translate.X);
             builder.Append(u8')');
             return;
           }
           builder.Append(css::ToString(css::ValueId::Translate));
           builder.Append(u8'(');
-          translateLength(translate.X());
+          translateLength(translate.X);
           builder.Append(u8", ");
-          translateLength(translate.Y());
+          translateLength(translate.Y);
           builder.Append(u8')');
           return;
         }
         builder.Append(css::ToString(css::ValueId::Translate3d));
         builder.Append(u8'(');
-        translateLength(translate.X());
+        translateLength(translate.X);
         builder.Append(u8", ");
-        translateLength(translate.Y());
+        translateLength(translate.Y);
         builder.Append(u8", ");
-        translateLength(translate.Z());
+        translateLength(translate.Z);
         builder.Append(u8')');
         return;
       }
       case TransformFunctionType::ScaleX:
         builder.Append(css::ToString(css::ValueId::ScaleX));
         builder.Append(u8'(');
-        Serialise(builder, context, style, Downcast<ScaleTransformFunction>(function).X());
+        Serialise(builder, context, style, function.Get<ScaleFunction>().X);
         builder.Append(u8')');
         return;
       case TransformFunctionType::ScaleY:
         builder.Append(css::ToString(css::ValueId::ScaleY));
         builder.Append(u8'(');
-        Serialise(builder, context, style, Downcast<ScaleTransformFunction>(function).Y());
+        Serialise(builder, context, style, function.Get<ScaleFunction>().Y);
         builder.Append(u8')');
         return;
       case TransformFunctionType::ScaleZ:
         builder.Append(css::ToString(css::ValueId::ScaleZ));
         builder.Append(u8'(');
-        Serialise(builder, context, style, Downcast<ScaleTransformFunction>(function).Z());
+        Serialise(builder, context, style, function.Get<ScaleFunction>().Z);
         builder.Append(u8')');
         return;
       case TransformFunctionType::Scale:
       case TransformFunctionType::Scale3D:
       {
-        auto &scale = Downcast<ScaleTransformFunction>(function);
-        if (!scale.Is3DOperation())
+        auto &scale = function.Get<ScaleFunction>();
+        if (!function.Is3DOperation())
         {
-          if (scale.X() == scale.Y())
+          if (scale.X == scale.Y)
           {
             builder.Append(css::ToString(css::ValueId::Scale));
             builder.Append(u8'(');
-            Serialise(builder, context, style, scale.X());
+            Serialise(builder, context, style, scale.X);
             builder.Append(u8')');
             return;
           }
           builder.Append(css::ToString(css::ValueId::Scale));
           builder.Append(u8'(');
-          Serialise(builder, context, style, scale.X());
+          Serialise(builder, context, style, scale.X);
           builder.Append(u8", ");
-          Serialise(builder, context, style, scale.Y());
+          Serialise(builder, context, style, scale.Y);
           builder.Append(u8')');
           return;
         }
         builder.Append(css::ToString(css::ValueId::Scale3d));
         builder.Append(u8'(');
-        Serialise(builder, context, style, scale.X());
+        Serialise(builder, context, style, scale.X);
         builder.Append(u8", ");
-        Serialise(builder, context, style, scale.Y());
+        Serialise(builder, context, style, scale.Y);
         builder.Append(u8", ");
-        Serialise(builder, context, style, scale.Z());
+        Serialise(builder, context, style, scale.Z);
         builder.Append(u8')');
         return;
       }
       case TransformFunctionType::RotateX:
         builder.Append(css::ToString(css::ValueId::RotateX));
         builder.Append(u8'(');
-        Serialise(builder, context, style, Downcast<RotateTransformFunction>(function).GetAngle());
+        Serialise(builder, context, style, function.Get<RotateFunction>().Angle);
         builder.Append(u8')');
         return;
       case TransformFunctionType::RotateY:
         builder.Append(css::ToString(css::ValueId::RotateY));
         builder.Append(u8'(');
-        Serialise(builder, context, style, Downcast<RotateTransformFunction>(function).GetAngle());
+        Serialise(builder, context, style, function.Get<RotateFunction>().Angle);
         builder.Append(u8')');
         return;
       case TransformFunctionType::RotateZ:
         builder.Append(css::ToString(css::ValueId::RotateZ));
         builder.Append(u8'(');
-        Serialise(builder, context, style, Downcast<RotateTransformFunction>(function).GetAngle());
+        Serialise(builder, context, style, function.Get<RotateFunction>().Angle);
         builder.Append(u8')');
         return;
       case TransformFunctionType::Rotate:
         builder.Append(css::ToString(css::ValueId::Rotate));
         builder.Append(u8'(');
-        Serialise(builder, context, style, Downcast<RotateTransformFunction>(function).GetAngle());
+        Serialise(builder, context, style, function.Get<RotateFunction>().Angle);
         builder.Append(u8')');
         return;
       case TransformFunctionType::Rotate3D:
       {
-        auto &rotate = Downcast<RotateTransformFunction>(function);
+        auto &rotate = function.Get<RotateFunction>();
         builder.Append(css::ToString(css::ValueId::Rotate3d));
         builder.Append(u8'(');
-        Serialise(builder, context, style, rotate.X());
+        Serialise(builder, context, style, rotate.X);
         builder.Append(u8", ");
-        Serialise(builder, context, style, rotate.Y());
+        Serialise(builder, context, style, rotate.Y);
         builder.Append(u8", ");
-        Serialise(builder, context, style, rotate.Z());
+        Serialise(builder, context, style, rotate.Z);
         builder.Append(u8", ");
-        Serialise(builder, context, style, rotate.GetAngle());
+        Serialise(builder, context, style, rotate.Angle);
         builder.Append(u8')');
         return;
       }
       case TransformFunctionType::SkewX:
         builder.Append(css::ToString(css::ValueId::SkewX));
         builder.Append(u8'(');
-        Serialise(builder, context, style, Downcast<SkewTransformFunction>(function).AngleX());
+        Serialise(builder, context, style, function.Get<SkewFunction>().AngleX);
         builder.Append(u8')');
         return;
       case TransformFunctionType::SkewY:
         builder.Append(css::ToString(css::ValueId::SkewY));
         builder.Append(u8'(');
-        Serialise(builder, context, style, Downcast<SkewTransformFunction>(function).AngleY());
+        Serialise(builder, context, style, function.Get<SkewFunction>().AngleY);
         builder.Append(u8')');
         return;
       case TransformFunctionType::Skew:
       {
-        auto &skew = Downcast<SkewTransformFunction>(function);
-        if (skew.AngleY().IsZero())
+        auto &skew = function.Get<SkewFunction>();
+        if (skew.AngleY.IsZero())
         {
           builder.Append(css::ToString(css::ValueId::Skew));
           builder.Append(u8'(');
-          Serialise(builder, context, style, skew.AngleX());
+          Serialise(builder, context, style, skew.AngleX);
           builder.Append(u8')');
           return;
         }
         builder.Append(css::ToString(css::ValueId::Skew));
         builder.Append(u8'(');
-        Serialise(builder, context, style, skew.AngleX());
+        Serialise(builder, context, style, skew.AngleX);
         builder.Append(u8", ");
-        Serialise(builder, context, style, skew.AngleY());
+        Serialise(builder, context, style, skew.AngleY);
         builder.Append(u8')');
         return;
       }
       case TransformFunctionType::Perspective:
         builder.Append(css::ToString(css::ValueId::Perspective));
         builder.Append(u8'(');
-        Serialise(builder, context, style, Downcast<PerspectiveTransformFunction>(function).GetPerspective());
+        Serialise(builder, context, style, function.Get<PerspectiveFunction>().Distance);
         builder.Append(u8')');
         return;
       case TransformFunctionType::Matrix:
@@ -1035,14 +1021,14 @@ namespace krys::web::style
                                                        const TransformFunction &to,
                                                        const BlendingContext &context) noexcept
   {
-    return TransformFunction {to.GetFunction().Blend(&from.GetFunction(), context)};
+    return BlendTransformFunctions(&from, to, context);
   }
 
   // MARK: - Platform
 
-  Ref<TransformOperation> ToPlatform<TransformFunction>::operator()(const TransformFunction &value,
-                                                                    const SizeF &size) noexcept
+  TransformOperation ToPlatform<TransformFunction>::operator()(const TransformFunction &value,
+                                                               const SizeF &size) noexcept
   {
-    return value.Value->ToPlatform(size);
+    return value.ToPlatform(size);
   }
 }

@@ -21,7 +21,7 @@
 #include "Krystal.Web/Svg/Internals/SVGPathBlender.hpp"
 
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathSegType.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathSource.hpp"
 #include <functional>

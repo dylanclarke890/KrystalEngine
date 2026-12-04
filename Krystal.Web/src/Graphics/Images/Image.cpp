@@ -28,7 +28,7 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Core/Time/Timer.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Svg/Graphics/SVGImage.hpp"
@@ -319,7 +319,7 @@ namespace krys::web
     // Memory consumption depends on the transformed tile size which can get
     // larger than the original tile if user zooms in enough.
     const float maxPatternTilePixels = 2'048 * 2'048;
-    RectF transformedTileSize = ctxt.GetCTM().MapRect(RectF(PointF(), scaledTileSize));
+    RectF transformedTileSize = ctxt.GetTransform().MapRect(RectF(PointF(), scaledTileSize));
     float transformedTileSizePixels = transformedTileSize.Width() * transformedTileSize.Height();
     RectF currentTileRect = oneTileRect;
     if (transformedTileSizePixels > maxPatternTilePixels)

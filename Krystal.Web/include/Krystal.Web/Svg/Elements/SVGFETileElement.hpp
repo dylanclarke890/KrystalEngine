@@ -26,7 +26,7 @@
 namespace krys::web
 {
   /// @brief The `<feTile>` element: its subregion, tiled with its input.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFETileElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFETileElement
   class SVGFETileElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFETileElement);
@@ -60,9 +60,8 @@ namespace krys::web
       return {DOMStringAtom(In1())};
     }
 
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateFilterEffect(const FilterEffectVector &inputs,
-                         const GraphicsContext &destinationContext) const noexcept final;
+    KRYS_NODISCARD Maybe<FilterPrimitive::Effect>
+      CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept final;
   };
 }
 

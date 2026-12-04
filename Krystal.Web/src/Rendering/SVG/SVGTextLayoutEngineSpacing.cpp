@@ -19,7 +19,7 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutEngineSpacing.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 
 namespace krys::web
 {
@@ -30,8 +30,7 @@ namespace krys::web
   float SVGTextLayoutEngineSpacing::CalculateCSSSpacing(char32 currentCharacter) noexcept
   {
     float spacing = _font.LetterSpacing();
-    if (_font.WordSpacing() && FontCascade::TreatAsSpace(currentCharacter)
-        && !FontCascade::TreatAsSpace(_lastCharacter))
+    if (_font.WordSpacing() && TreatAsSpace(currentCharacter) && !TreatAsSpace(_lastCharacter))
     {
       spacing += _font.WordSpacing();
     }

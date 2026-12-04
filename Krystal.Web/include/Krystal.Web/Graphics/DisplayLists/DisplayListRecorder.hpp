@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
+ * Copyright (C) 2016-2024 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -25,115 +25,178 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
 
-namespace krys::web::display_list
+namespace krys::web
 {
-  /// @brief A graphics context that records what's drawn, tracking the transform and clip bounds as it goes.
-  /// FIXME: Decomposing glyphs into their layers as they're recorded (`DrawGlyphsMode`) is for Core Text and
-  /// Skia text blobs; recorded glyphs are drawn as they are.
-  class Recorder : public GraphicsContext
+  /// @brief A graphics context that records what's drawn into display list items, tracking the transform
+  /// and clip bounds as it goes.
+  class DisplayListRecorder : public GraphicsContext
   {
-    KRYS_NON_COPYABLE(Recorder);
+    KRYS_NON_COPYABLE(DisplayListRecorder);
 
   protected:
+    /// @brief A level of the state stack: the state, and the transform and clip bounds (in device
+    /// coordinates) it draws under.
     struct ContextState
     {
       GraphicsContextState State;
-      AffineTransform Ctm;
+      AffineTransform Transform;
       RectF ClipBounds;
-      Maybe<GraphicsContextState> LastDrawingState {std::nullopt};
+      /// @brief The state the last recorded item drew with, which a state change is recorded against.
+      Maybe<GraphicsContextState> LastDrawingState;
 
-      KRYS_NODISCARD ContextState CloneForTransparencyLayer() const noexcept
-      {
-        auto stateClone = State.Clone(GraphicsContextState::Purpose::TransparencyLayer);
-        Maybe<GraphicsContextState> lastDrawingStateClone;
-        if (LastDrawingState)
-        {
-          lastDrawingStateClone = LastDrawingState->Clone(GraphicsContextState::Purpose::TransparencyLayer);
-        }
-        return ContextState {krys::move(stateClone), Ctm, ClipBounds, krys::move(lastDrawingStateClone)};
-      }
-
-      void Translate(float x, float y) noexcept;
-
-      void Rotate(float angleInRadians) noexcept;
-
-      void Scale(const SizeF &) noexcept;
-
-      void ConcatCTM(const AffineTransform &) noexcept;
-
-      void SetCTM(const AffineTransform &) noexcept;
+      KRYS_NODISCARD ContextState CloneForTransparencyLayer() const noexcept;
     };
 
   private:
+    List<display_list::Item> _items;
     SmallList<ContextState, 4> _stateStack;
     const RectF _initialClip;
 
   public:
-    Recorder(const GraphicsContextState &state, const RectF &initialClip,
-             const AffineTransform &transform) noexcept
-        : Recorder(IsDeferred::Yes, state, initialClip, transform)
+    DisplayListRecorder(const GraphicsContextState &state, const RectF &initialClip,
+                        const AffineTransform &transform) noexcept;
+
+    explicit DisplayListRecorder(SizeF initialClipSize) noexcept
+        : DisplayListRecorder({}, {{}, initialClipSize}, {})
     {
     }
 
-    ~Recorder() noexcept override;
+    ~DisplayListRecorder() noexcept override;
 
-    void AppendDisplayList(const DisplayList &) noexcept;
+    /// @brief What's been recorded so far, read in place; valid until something more is drawn.
+    KRYS_NODISCARD Span<const display_list::Item> Items() noexcept KRYS_LIFETIME_BOUND;
+
+    /// @brief What's been recorded, as a display list, leaving the recorder empty.
+    KRYS_NODISCARD Ref<const DisplayList> TakeDisplayList() noexcept;
+
+    /// @brief What's been recorded, leaving the recorder empty.
+    KRYS_NODISCARD List<display_list::Item> TakeItems() noexcept;
+
+    /// @brief Records @p displayList's items, rather than a single item drawing it.
+    void AppendDisplayList(const DisplayList &displayList) noexcept;
+
+    using GraphicsContext::FillRect;
+    using GraphicsContext::Scale;
+    using GraphicsContext::Translate;
+
+    void Save(GraphicsContextState::Purpose = GraphicsContextState::Purpose::SaveRestore) noexcept final;
+
+    void Restore(GraphicsContextState::Purpose = GraphicsContextState::Purpose::SaveRestore) noexcept final;
+
+    void Translate(float x, float y) noexcept final;
+
+    void Rotate(float angleInRadians) noexcept final;
+
+    void Scale(const SizeF &) noexcept final;
+
+    void SetTransform(const AffineTransform &) noexcept final;
+
+    void ConcatTransform(const AffineTransform &) noexcept final;
+
+    void ResetClip() noexcept final;
+
+    void Clip(const RectF &) noexcept final;
+
+    void ClipRoundedRect(const RoundedRect &) noexcept final;
+
+    void ClipOut(const RectF &) noexcept final;
+
+    void ClipOut(const Path &) noexcept final;
+
+    void ClipOutRoundedRect(const RoundedRect &) noexcept final;
+
+    void ClipPath(const Path &, WindRule = WindRule::EvenOdd) noexcept final;
+
+    void ClipToImageBuffer(ImageBuffer &, const RectF &) noexcept final;
+
+    void BeginTransparencyLayer(float) noexcept final;
+
+    void BeginTransparencyLayer(CompositeOperator, krys::BlendMode = BlendMode::Normal) noexcept final;
+
+    void EndTransparencyLayer() noexcept final;
+
+    void DrawRect(const RectF &, float = 1) noexcept final;
+
+    void DrawLine(const PointF &point1, const PointF &point2) noexcept final;
+
+    void DrawLinesForText(const PointF &, float thickness, Span<const SegmentF>, bool isPrinting,
+                          bool doubleLines, web::LineStyle) noexcept final;
+
+    void DrawDotsForDocumentMarker(const RectF &, DocumentMarkerLineStyle) noexcept final;
+
+    void DrawEllipse(const RectF &) noexcept final;
+
+    void DrawPath(const Path &) noexcept final;
+
+    void DrawFocusRing(const Path &, float outlineWidth, const Colour &) noexcept final;
+
+    void DrawFocusRing(const List<RectF> &, float outlineOffset, float outlineWidth,
+                       const Colour &) noexcept final;
+
+    void FillEllipse(const RectF &) noexcept final;
+
+    void FillPath(const Path &) noexcept final;
+
+    void FillRect(const RectF &, RequiresClipToRect = RequiresClipToRect::Yes) noexcept final;
+
+    void FillRect(const RectF &, const Colour &) noexcept final;
+
+    void FillRect(const RectF &, Gradient &) noexcept final;
+
+    void FillRect(const RectF &, Gradient &, const AffineTransform &,
+                  RequiresClipToRect = RequiresClipToRect::Yes) noexcept final;
+
+    void FillRect(const RectF &, const Colour &, CompositeOperator,
+                  krys::BlendMode = BlendMode::Normal) noexcept final;
+
+    void FillRoundedRect(const RoundedRect &, const Colour &,
+                         krys::BlendMode = BlendMode::Normal) noexcept final;
+
+    void FillRectWithRoundedHole(const RectF &, const RoundedRect &, const Colour &) noexcept final;
+
+    void DrawGlyphs(const Font &, Span<const text::Glyph>, Span<const SizeF>,
+                    const PointF &localAnchor) noexcept final;
+
+    void DrawDisplayList(const DisplayList &) noexcept final;
+
+    void DrawControlPart(ControlPart &, const RoundedRect &borderRect, float deviceScaleFactor,
+                         const ControlStyle &) noexcept final;
+
+    void DrawNativeImage(NativeImage &, const RectF &destRect, const RectF &srcRect,
+                         ImagePaintingOptions) noexcept final;
+
+    void DrawPattern(NativeImage &, const RectF &destRect, const RectF &tileRect, const AffineTransform &,
+                     const PointF &phase, const SizeF &spacing, ImagePaintingOptions) noexcept final;
+
+    void DrawFilteredImageBuffer(ImageBuffer *sourceImage, const RectF &sourceImageRect,
+                                 const ResolvedFilter &) noexcept final;
+
+    /// @note Not final: an accelerated buffer's recorder draws a copy of an accelerated source.
+    void DrawImageBuffer(ImageBuffer &, const RectF &destRect, const RectF &srcRect,
+                         ImagePaintingOptions) noexcept override;
+
+    void DrawPattern(ImageBuffer &, const RectF &destRect, const RectF &tileRect, const AffineTransform &,
+                     const PointF &phase, const SizeF &spacing, ImagePaintingOptions) noexcept final;
+
+    void StrokeRect(const RectF &, float) noexcept final;
+
+    void StrokeEllipse(const RectF &) noexcept final;
+
+    void StrokePath(const Path &) noexcept final;
+
+    void ClearRect(const RectF &) noexcept final;
+
+    void ApplyDeviceScaleFactor(float) noexcept final;
 
   protected:
-    Recorder(IsDeferred, const GraphicsContextState &, const RectF &initialClip,
-             const AffineTransform &) noexcept;
-
     KRYS_NODISCARD const SmallList<ContextState, 4> &StateStack() const noexcept
     {
       return _stateStack;
     }
-
-    KRYS_NODISCARD const ContextState &CurrentState() const noexcept;
-
-    KRYS_NODISCARD ContextState &CurrentState() noexcept;
-
-    void UpdateStateForSave(GraphicsContextState::Purpose) noexcept;
-
-    KRYS_NODISCARD bool UpdateStateForRestore(GraphicsContextState::Purpose) noexcept;
-
-    KRYS_NODISCARD bool UpdateStateForTranslate(float x, float y) noexcept;
-
-    KRYS_NODISCARD bool UpdateStateForRotate(float angleInRadians) noexcept;
-
-    KRYS_NODISCARD bool UpdateStateForScale(const SizeF &) noexcept;
-
-    KRYS_NODISCARD bool UpdateStateForConcatCTM(const AffineTransform &) noexcept;
-
-    void UpdateStateForSetCTM(const AffineTransform &) noexcept;
-
-    void UpdateStateForBeginTransparencyLayer(float opacity) noexcept;
-
-    void UpdateStateForBeginTransparencyLayer(CompositeOperator, krys::BlendMode) noexcept;
-
-    KRYS_NODISCARD bool UpdateStateForEndTransparencyLayer() noexcept;
-
-    void UpdateStateForResetClip() noexcept;
-
-    void UpdateStateForClip(const RectF &) noexcept;
-
-    void UpdateStateForClipRoundedRect(const RoundedRect &) noexcept;
-
-    void UpdateStateForClipPath(const Path &) noexcept;
-
-    void UpdateStateForClipToImageBuffer(const RectF &) noexcept;
-
-    void UpdateStateForClipOut(const RectF &) noexcept;
-
-    void UpdateStateForClipOut(const Path &) noexcept;
-
-    void UpdateStateForClipOutRoundedRect(const RoundedRect &) noexcept;
-
-    void UpdateStateForApplyDeviceScaleFactor(float) noexcept;
-
-    KRYS_NODISCARD RectF InitialClip() const noexcept;
 
   private:
     void FillRoundedRectImpl(const RoundedRect &, const Colour &) noexcept final
@@ -147,25 +210,34 @@ namespace krys::web::display_list
 
     void DidUpdateSingleState(GraphicsContextState &, GraphicsContextState::ChangeIndex) noexcept final;
 
-    KRYS_NODISCARD
-    AffineTransform GetCTM(IncludeDeviceScale = PossiblyIncludeDeviceScale) const noexcept final;
+    KRYS_NODISCARD AffineTransform GetTransform() const noexcept final;
 
     KRYS_NODISCARD RectI ClipBounds() const noexcept final;
 
-    virtual void AppendStateChangeItemIfNecessary() noexcept = 0;
+    KRYS_NODISCARD const ContextState &CurrentState() const noexcept;
 
-    KRYS_NODISCARD const AffineTransform &Ctm() const noexcept;
+    KRYS_NODISCARD ContextState &CurrentState() noexcept;
+
+    /// @brief The initial clip, in the current coordinates.
+    KRYS_NODISCARD RectF InitialClip() const noexcept;
+
+    /// @brief Records the state's changes since the last drawing, as inline colours where they're only
+    /// those, before something that draws with it.
+    void AppendStateChangeItemIfNecessary() noexcept;
+
+    /// @brief Records @p item, drawn with the current state.
+    template <typename TItem>
+    void AppendDrawingItem(TItem &&item) noexcept
+    {
+      AppendStateChangeItemIfNecessary();
+      _items.emplace_back(std::forward<TItem>(item));
+    }
+
+    /// @brief Records the state's changes, then pushes a state level for a save or a transparency layer.
+    void PushState(GraphicsContextState::Purpose purpose) noexcept;
+
+    /// @brief Narrows the clip bounds to @p rect, in the current coordinates, after recording the state's
+    /// changes (a clip may use some, such as antialiasing).
+    void ClipBoundsTo(const RectF &rect) noexcept;
   };
-
-  inline const Recorder::ContextState &Recorder::CurrentState() const noexcept
-  {
-    krys_debug_assert(!_stateStack.empty());
-    return _stateStack.back();
-  }
-
-  inline Recorder::ContextState &Recorder::CurrentState() noexcept
-  {
-    krys_debug_assert(!_stateStack.empty());
-    return _stateStack.back();
-  }
 }

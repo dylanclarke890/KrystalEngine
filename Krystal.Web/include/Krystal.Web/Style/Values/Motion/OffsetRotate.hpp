@@ -32,7 +32,7 @@
 namespace krys::web::style
 {
   // <'offset-rotate'> = [ auto | reverse ] || <angle>
-  // https://drafts.fxtf.org/motion/#propdef-offset-rotate
+  // https://drafts.csswg.org/motion-1/#propdef-offset-rotate
   struct OffsetRotate
   {
     using Angle = style::Angle<css::All, float>;

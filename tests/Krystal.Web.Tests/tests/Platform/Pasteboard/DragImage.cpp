@@ -7,9 +7,9 @@
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBufferDisplayListBackend.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameSnapshotting.hpp"
@@ -34,16 +34,15 @@ namespace krys::web::tests
       }
     };
 
-    KRYS_NODISCARD Ref<const display_list::DisplayList> DisplayListOf(const DragImageRef &image) noexcept
+    KRYS_NODISCARD Span<const display_list::Item> DrawnItemsOf(const DragImageRef &image) noexcept
     {
-      return static_cast<ImageBufferDisplayListBackend *>(image->Backend())->CopyDisplayList();
+      return static_cast<ImageBufferDisplayListBackend *>(image->Backend())->Items();
     }
 
     template <typename TItem>
     KRYS_NODISCARD bool Contains(const DragImageRef &image) noexcept
     {
-      auto displayList = DisplayListOf(image);
-      for (const auto &item : displayList->Items())
+      for (const auto &item : DrawnItemsOf(image))
       {
         if (std::holds_alternative<TItem>(item))
         {
@@ -128,9 +127,8 @@ namespace krys::web::tests
       auto dissolved = DissolveDragImageToFraction(image, 0.75f);
       REQUIRE(dissolved);
       CHECK(DragImageSize(dissolved) == SizeI(40, 20));
-      auto displayList = DisplayListOf(dissolved);
       bool translucent = false;
-      for (const auto &item : displayList->Items())
+      for (const auto &item : DrawnItemsOf(dissolved))
       {
         if (auto *setState = std::get_if<display_list::SetState>(&item))
         {
@@ -206,7 +204,7 @@ namespace krys::web::tests
       // the label's text is doubled, in two colours).
       auto bidi = CreateDragImageForLink(fixture.ById(u8"link"), url, u8"abשל", 1).DragImage;
       REQUIRE(bidi);
-      CHECK(DrawnText(*DisplayListOf(bidi), u8"של") == u8"לש|לש");
+      CHECK(DrawnText(DrawnItemsOf(bidi), u8"של") == u8"לש|לש");
 
       utf8_string longLabel(200, u8'x');
       auto clipped = CreateDragImageForLink(fixture.ById(u8"link"), url, longLabel, 1).DragImage;

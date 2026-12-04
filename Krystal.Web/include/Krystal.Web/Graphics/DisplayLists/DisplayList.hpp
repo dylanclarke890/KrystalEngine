@@ -31,7 +31,7 @@
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
 
-namespace krys::web::display_list
+namespace krys::web
 {
   /// @brief Recorded drawing: the items a recorder appended, replayed into any graphics context.
   /// FIXME: The rendering resource observers (`addObserver`) come with the backend's resource caches.
@@ -41,27 +41,27 @@ namespace krys::web::display_list
     KRYS_NON_COPYABLE(DisplayList);
 
   private:
-    List<Item> _items;
+    List<display_list::Item> _items;
 
   public:
-    KRYS_NODISCARD static Ref<const DisplayList> Create(List<Item> &&items) noexcept
+    KRYS_NODISCARD static Ref<const DisplayList> Create(List<display_list::Item> &&items) noexcept
     {
       return AdoptRef(*new DisplayList(krys::move(items)));
     }
 
     ~DisplayList() noexcept;
 
-    KRYS_NODISCARD Span<const Item> Items() const noexcept KRYS_LIFETIME_BOUND
+    KRYS_NODISCARD Span<const display_list::Item> Items() const noexcept KRYS_LIFETIME_BOUND
     {
       return _items;
     }
 
-    KRYS_NODISCARD utf8_string AsText(EnumSet<AsTextFlag>) const noexcept;
+    KRYS_NODISCARD utf8_string AsText(EnumSet<display_list::AsTextFlag> flags) const noexcept;
 
     void Dump(TextStream &) const noexcept;
 
   private:
-    explicit DisplayList(List<Item> &&items) noexcept;
+    explicit DisplayList(List<display_list::Item> &&items) noexcept;
   };
 
   TextStream &operator<<(TextStream &, const DisplayList &) noexcept;

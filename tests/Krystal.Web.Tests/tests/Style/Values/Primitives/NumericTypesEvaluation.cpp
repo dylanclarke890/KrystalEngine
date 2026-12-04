@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
 #include "Krystal.Web/Style/Values/Primitives/PrimitiveNumericOrKeywordConversions.hpp"
 

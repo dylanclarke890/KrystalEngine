@@ -4,6 +4,7 @@ target_link_libraries(Krystal.Core.Tests
   PRIVATE
 	 Krystal.Core
    Catch2::Catch2WithMain
+   Krystal.TestSupport
 )
 
 set_target_properties(Krystal.Core.Tests

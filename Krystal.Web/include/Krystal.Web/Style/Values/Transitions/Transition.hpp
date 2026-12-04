@@ -137,7 +137,7 @@ namespace krys::web::style
 
     KRYS_NODISCARD static EasingFunction InitialTimingFunction() noexcept
     {
-      return EasingFunction {CubicBezierTimingFunction::Create()};
+      return EasingFunction::FromKeyword(CubicBezierKeyword::Ease);
     }
 
     KRYS_NODISCARD static TransitionBehavior InitialBehavior() noexcept

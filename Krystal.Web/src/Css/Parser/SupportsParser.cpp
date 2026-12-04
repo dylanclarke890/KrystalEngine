@@ -35,7 +35,7 @@
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCustomPlatformData.hpp"
+#include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
 
 namespace krys::web::css
 {
@@ -258,7 +258,7 @@ namespace krys::web::css
     {
       return Unsupported;
     }
-    return FontCustomPlatformData::SupportsFormat(*format) ? Supported : Unsupported;
+    return WebFontData::SupportsFormat(*format) ? Supported : Unsupported;
   }
 
   // <supports-font-tech-fn>
@@ -274,7 +274,7 @@ namespace krys::web::css
       return Unsupported;
     }
     krys_debug_assert(technologies.size() == 1uz);
-    return FontCustomPlatformData::SupportsTechnology(technologies[0]) ? Supported : Unsupported;
+    return WebFontData::SupportsTechnology(technologies[0]) ? Supported : Unsupported;
   }
 
   // <supports-in-parens> = ( <supports-condition> ) | <supports-feature> | <general-enclosed>

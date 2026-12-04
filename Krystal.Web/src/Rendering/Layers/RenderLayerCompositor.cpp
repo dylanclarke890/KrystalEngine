@@ -30,7 +30,7 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -623,7 +623,6 @@ namespace krys::web
     const auto &settings = _renderView.GetDocument().GetSettings();
     bool showDebugBorders = settings.ShowDebugBorders;
     bool showRepaintCounter = settings.ShowRepaintCounter;
-    bool acceleratedDrawingEnabled = false;
 
     bool forceCompositingMode = hasAcceleratedCompositing;
 
@@ -641,7 +640,6 @@ namespace krys::web
     _forceCompositingMode = forceCompositingMode;
     _showDebugBorders = showDebugBorders;
     _showRepaintCounter = showRepaintCounter;
-    _acceleratedDrawingEnabled = acceleratedDrawingEnabled;
     // Fixed position layers composite whenever the page does, as the compositing drawing areas set it.
     _acceleratedCompositingForFixedPositionEnabled = hasAcceleratedCompositing;
 
@@ -739,16 +737,6 @@ namespace krys::web
 
       krys_debug_assert(_flushingLayers);
     }
-
-    ++_layerFlushCount;
-  }
-
-  void RenderLayerCompositor::SetRenderingIsSuppressed(bool suppressed) noexcept
-  {
-    if (auto *rootLayer = RootGraphicsLayer())
-    {
-      rootLayer->SetRenderingIsSuppressedIncludingDescendants(suppressed);
-    }
   }
 
   void RenderLayerCompositor::DidChangePlatformLayerForLayer(RenderLayer &, const GraphicsLayer *) noexcept
@@ -759,22 +747,6 @@ namespace krys::web
   {
     // FIXME: Paint milestones (setLastPaintTime, firePaintRelatedMilestonesIfNeeded), once there are
     // milestones.
-  }
-
-  void RenderLayerCompositor::DidChangeVisibleRect() noexcept
-  {
-    auto *rootLayer = RootGraphicsLayer();
-    if (!rootLayer)
-    {
-      return;
-    }
-
-    RectF visibleRect = VisibleRectForLayerFlushing();
-    bool requiresFlush = rootLayer->VisibleRectChangeRequiresFlush(visibleRect);
-    if (requiresFlush)
-    {
-      ScheduleRenderingUpdate();
-    }
   }
 
   void RenderLayerCompositor::NotifySubsequentFlushRequired(const GraphicsLayer *) noexcept
@@ -796,11 +768,6 @@ namespace krys::web
   void RenderLayerCompositor::UpdateCompositingLayersTimerFired() noexcept
   {
     UpdateCompositingLayers(CompositingUpdateType::AfterLayout);
-  }
-
-  void RenderLayerCompositor::CancelCompositingLayerUpdate() noexcept
-  {
-    _updateCompositingLayersTimer.Stop();
   }
 
   template <typename TApplyFunction>
@@ -885,8 +852,6 @@ namespace krys::web
     {
       return true;
     }
-
-    ++_compositingUpdateCount;
 
     // FIXME: optimize root-only update.
     if (updateRoot->HasDescendantNeedingCompositingRequirementsTraversal()
@@ -2206,8 +2171,8 @@ namespace krys::web
 
         if (layer.IsRenderViewLayer())
         {
-          // FIXME: The scrolling coordinator (frameViewRootLayerDidChange), header and footer layers, and the
-          // tiled backing's obscured insets, once there are any.
+          // FIXME: The scrolling coordinator (frameViewRootLayerDidChange) and header and footer layers, once
+          // there are any.
           UpdateRootContentLayerClipping();
         }
 
@@ -2626,14 +2591,6 @@ namespace krys::web
     return overlapMap.OverlapsLayers(layer, extent.Bounds, extent.ClippingScopes);
   }
 
-  void RenderLayerCompositor::FrameViewDidChangeLocation(PointF contentsOffset) noexcept
-  {
-    if (_overflowControlsHostLayer)
-    {
-      _overflowControlsHostLayer->SetPosition(contentsOffset);
-    }
-  }
-
   void RenderLayerCompositor::FrameViewDidChangeSize() noexcept
   {
     if (auto *layer = _renderView.Layer())
@@ -2649,14 +2606,8 @@ namespace krys::web
     }
   }
 
-  bool RenderLayerCompositor::HasCoordinatedScrolling() noexcept
-  {
-    return false;
-  }
-
   void RenderLayerCompositor::UpdateScrollLayerPosition() noexcept
   {
-    krys_debug_assert(!HasCoordinatedScrolling());
     krys_debug_assert(_scrolledContentsLayer);
 
     auto &frameView = _renderView.FrameView();
@@ -2703,15 +2654,6 @@ namespace krys::web
       return;
     }
 
-    // If there's a scrolling coordinator that manages scrolling for this frame view, it will also manage
-    // updating the scroll layer position.
-    if (HasCoordinatedScrolling())
-    {
-      // We have to schedule a flush in order for the main TiledBacking to update its tile coverage.
-      ScheduleRenderingUpdate();
-      return;
-    }
-
     UpdateScrollLayerPosition();
   }
 
@@ -2720,14 +2662,14 @@ namespace krys::web
     UpdateOverflowControlsLayers();
   }
 
-  void RenderLayerCompositor::FrameViewDidLayout() noexcept
-  {
-    // FIXME: Tiled backing coverage (adjustTiledBackingCoverage), once there's a tiled backing.
-  }
-
   void RenderLayerCompositor::RootLayerConfigurationChanged() noexcept
   {
-    // FIXME: Frame layers with a tiled backing, once there are any.
+    auto *layer = _renderView.Layer();
+    if (layer && layer->IsComposited())
+    {
+      layer->SetNeedsCompositingConfigurationUpdate();
+      ScheduleCompositingLayerUpdate();
+    }
   }
 
   void RenderLayerCompositor::UpdateCompositingForLayerTreeAsTextDump() noexcept
@@ -2853,12 +2795,6 @@ namespace krys::web
       return;
     }
 
-    if (auto *rootLayer = RootGraphicsLayer())
-    {
-      GraphicsLayer::Traverse(*rootLayer,
-                              [isInWindow](GraphicsLayer &layer) { layer.SetIsInWindow(isInWindow); });
-    }
-
     if (isInWindow)
     {
       if (_rootLayerAttachment != RootLayerUnattached)
@@ -2879,12 +2815,6 @@ namespace krys::web
     }
   }
 
-  void RenderLayerCompositor::ClearBackingForAllLayers() noexcept
-  {
-    ApplyToCompositedLayerIncludingDescendants(*_renderView.Layer(),
-                                               [](RenderLayer &layer) { layer.ClearBacking({}); });
-  }
-
   void RenderLayerCompositor::UpdateRootLayerPosition() noexcept
   {
     if (_rootContentsLayer)
@@ -2896,11 +2826,6 @@ namespace krys::web
     }
 
     UpdateScrollLayerClipping();
-  }
-
-  bool RenderLayerCompositor::Has3DContent() const noexcept
-  {
-    return LayerHas3DContent(RootRenderLayer());
   }
 
   bool RenderLayerCompositor::NeedsToBeComposited(const RenderLayer &layer,
@@ -3732,18 +3657,7 @@ namespace krys::web
       return true;
     }
 
-    // If the layer is inside normal overflow, it's not async-scrollable.
-    if (enclosingOverflowLayer)
-    {
-      return false;
-    }
-
-    // No overflow ancestor, so see if the frame supports async scrolling.
-    if (HasCoordinatedScrolling())
-    {
-      return true;
-    }
-
+    // Inside overflow that isn't composited, or stuck to the view, which only a scrolling thread could move.
     return false;
   }
 
@@ -3814,11 +3728,6 @@ namespace krys::web
     return viewBounds.Intersects(LayoutRect(EnclosingRectI(absoluteBounds)));
   }
 
-  bool RenderLayerCompositor::UseCoordinatedScrollingForLayer(const RenderLayer &layer) const noexcept
-  {
-    return layer.IsRenderViewLayer() && HasCoordinatedScrolling();
-  }
-
   ScrollPositioningBehavior RenderLayerCompositor::LayerScrollBehahaviorRelativeToCompositedAncestor(
     const RenderLayer &layer, const RenderLayer &compositedAncestor) noexcept
   {
@@ -3860,13 +3769,6 @@ namespace krys::web
       return ScrollPositioningBehavior::Stationary;
     }
 
-    return ScrollPositioningBehavior::None;
-  }
-
-  ScrollPositioningBehavior
-    RenderLayerCompositor::ComputeCoordinatedPositioningForLayer(const RenderLayer &,
-                                                                 const RenderLayer *) noexcept
-  {
     return ScrollPositioningBehavior::None;
   }
 
@@ -4008,7 +3910,8 @@ namespace krys::web
 
   bool RenderLayerCompositor::SupportsFixedRootBackgroundCompositing() noexcept
   {
-    // FIXME: Frame layers with a tiled backing, once there are any.
+    // FIXME: Fixed root backgrounds on a layer of their own, which WebKit only does with tiled backings, so
+    // scrolling needn't repaint what's over them.
     return false;
   }
 
@@ -4073,17 +3976,6 @@ namespace krys::web
     return SizeF(frameView.VisibleContentRect().Size());
   }
 
-  float RenderLayerCompositor::ContentsScaleMultiplierForNewTiles(const GraphicsLayer *) const noexcept
-  {
-    return 1;
-  }
-
-  bool RenderLayerCompositor::DocumentUsesTiledBacking() noexcept
-  {
-    // FIXME: Frame layers with a tiled backing, once there are any.
-    return false;
-  }
-
   bool RenderLayerCompositor::ShouldCompositeOverflowControls() const noexcept
   {
     auto &frameView = _renderView.FrameView();
@@ -4091,11 +3983,6 @@ namespace krys::web
     if (!frameView.ManagesScrollbars())
     {
       return false;
-    }
-
-    if (DocumentUsesTiledBacking())
-    {
-      return true;
     }
 
     return true;
@@ -4233,7 +4120,6 @@ namespace krys::web
       {
         _layerForHorizontalScrollbar = GraphicsLayer::Create(GetGraphicsLayerFactory(), *this);
         _layerForHorizontalScrollbar->SetAllowsBackingStoreDetaching(false);
-        _layerForHorizontalScrollbar->SetAllowsTiling(false);
         _layerForHorizontalScrollbar->SetShowDebugBorder(_showDebugBorders);
         _layerForHorizontalScrollbar->SetName(u8"horizontal scrollbar container");
         _overflowControlsHostLayer->AddChild(ShareRef(*_layerForHorizontalScrollbar));
@@ -4250,7 +4136,6 @@ namespace krys::web
       {
         _layerForVerticalScrollbar = GraphicsLayer::Create(GetGraphicsLayerFactory(), *this);
         _layerForVerticalScrollbar->SetAllowsBackingStoreDetaching(false);
-        _layerForVerticalScrollbar->SetAllowsTiling(false);
         _layerForVerticalScrollbar->SetShowDebugBorder(_showDebugBorders);
         _layerForVerticalScrollbar->SetName(u8"vertical scrollbar container");
         _overflowControlsHostLayer->AddChild(ShareRef(*_layerForVerticalScrollbar));
@@ -4336,14 +4221,7 @@ namespace krys::web
         UpdateScrollLayerClipping();
         UpdateOverflowControlsLayers();
 
-        if (HasCoordinatedScrolling())
-        {
-          ScheduleRenderingUpdate();
-        }
-        else
-        {
-          UpdateScrollLayerPosition();
-        }
+        UpdateScrollLayerPosition();
       }
     }
     else
@@ -4464,11 +4342,6 @@ namespace krys::web
     RootLayerAttachmentChanged();
   }
 
-  void RenderLayerCompositor::UpdateRootLayerAttachment() noexcept
-  {
-    EnsureRootLayer();
-  }
-
   void RenderLayerCompositor::RootLayerAttachmentChanged() noexcept
   {
     if (_rootLayerAttachment == RootLayerUnattached)
@@ -4485,48 +4358,6 @@ namespace krys::web
     }
 
     // FIXME: Page overlays (the document overlays' layer), once there are any.
-  }
-
-  bool RenderLayerCompositor::LayerHas3DContent(const RenderLayer &layer) const noexcept
-  {
-    const RenderStyle &style = layer.Renderer().Style();
-
-    if (style.Preserves3D() || style.HasPerspective() || StyleHas3DTransformOperation(style))
-    {
-      return true;
-    }
-
-    const_cast<RenderLayer &>(layer).UpdateLayerListsIfNeeded();
-
-#if KRYS_DEBUG
-    LayerListMutationDetector mutationChecker(const_cast<RenderLayer &>(layer));
-#endif
-
-    for (auto *renderLayer : layer.NegativeZOrderLayers())
-    {
-      if (LayerHas3DContent(*renderLayer))
-      {
-        return true;
-      }
-    }
-
-    for (auto *renderLayer : layer.PositiveZOrderLayers())
-    {
-      if (LayerHas3DContent(*renderLayer))
-      {
-        return true;
-      }
-    }
-
-    for (auto *renderLayer : layer.NormalFlowLayers())
-    {
-      if (LayerHas3DContent(*renderLayer))
-      {
-        return true;
-      }
-    }
-
-    return false;
   }
 
   void RenderLayerCompositor::DeviceOrPageScaleFactorChanged() noexcept

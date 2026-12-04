@@ -5,6 +5,7 @@ target_link_libraries(Krystal.Gfx.Tests
     Krystal.Core
     Krystal.Gfx
     Catch2::Catch2WithMain
+    Krystal.TestSupport
     stb
     Krystal.Text
 )

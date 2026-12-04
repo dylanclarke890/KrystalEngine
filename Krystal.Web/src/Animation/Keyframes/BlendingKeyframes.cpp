@@ -270,7 +270,7 @@ namespace krys::web
       {
         return false;
       }
-      auto *timingFunction = keyframe.GetTimingFunction();
+      const auto *timingFunction = keyframe.GetTimingFunction();
       if (!timingFunction)
       {
         return true;
@@ -282,9 +282,9 @@ namespace krys::web
         if (const auto &animationTimingFunction =
               cssAnimation->BackingStyleAnimation().DefaultTimingFunctionForKeyframes())
         {
-          return timingFunction == animationTimingFunction->Value.get();
+          return *timingFunction == animationTimingFunction->Value;
         }
-        return timingFunction == &CubicBezierTimingFunction::DefaultTimingFunction();
+        return *timingFunction == TimingFunction {CubicBezierTimingFunction::Ease()};
       }
       return false;
     };

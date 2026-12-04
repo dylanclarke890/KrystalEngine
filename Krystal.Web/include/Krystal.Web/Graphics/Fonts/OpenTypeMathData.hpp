@@ -30,13 +30,13 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Text/Glyph.hpp"
 #include "Krystal.Text/HarfBuzz.hpp"
-#include "Krystal.Web/Graphics/Fonts/Glyph.hpp"
 
 namespace krys::web
 {
   class Font;
-  class FontPlatformData;
+  struct FontInstance;
 
   /// @brief A font's OpenType MATH table: the constants, italic corrections, size variants and glyph
   /// assemblies math layout uses, read through HarfBuzz.
@@ -47,7 +47,7 @@ namespace krys::web
     text::HbUniquePtr<hb_font_t> _mathFont;
 
   public:
-    KRYS_NODISCARD static Ref<OpenTypeMathData> Create(const FontPlatformData &font) noexcept
+    KRYS_NODISCARD static Ref<OpenTypeMathData> Create(const FontInstance &font) noexcept
     {
       return AdoptRef(*new OpenTypeMathData(font));
     }
@@ -124,7 +124,7 @@ namespace krys::web
 
     struct AssemblyPart
     {
-      web::Glyph Glyph {0};
+      text::Glyph Glyph {0};
       bool IsExtender {false};
 
       KRYS_NODISCARD bool operator==(const AssemblyPart &) const noexcept = default;
@@ -134,14 +134,14 @@ namespace krys::web
     KRYS_NODISCARD float GetMathConstant(const Font &font, MathConstant constant) const noexcept;
 
     /// @brief The italic correction of @p glyph at @p font's size.
-    KRYS_NODISCARD float GetItalicCorrection(const Font &font, Glyph glyph) const noexcept;
+    KRYS_NODISCARD float GetItalicCorrection(const Font &font, text::Glyph glyph) const noexcept;
 
     /// @brief The larger versions of @p glyph in the direction it stretches, and the parts to build it from
     /// when they aren't large enough.
-    void GetMathVariants(Glyph glyph, bool isVertical, List<Glyph> &sizeVariants,
+    void GetMathVariants(text::Glyph glyph, bool isVertical, List<text::Glyph> &sizeVariants,
                          List<AssemblyPart> &assemblyParts) const noexcept;
 
   private:
-    explicit OpenTypeMathData(const FontPlatformData &font) noexcept;
+    explicit OpenTypeMathData(const FontInstance &font) noexcept;
   };
 }

@@ -26,7 +26,9 @@
 #pragma once
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Enum.hpp"
+#include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 
 namespace krys
@@ -42,7 +44,6 @@ namespace krys::web
 namespace krys::web::display_list
 {
   class ApplyDeviceScaleFactor;
-  class BeginPage;
   class BeginTransparencyLayer;
   class BeginTransparencyLayerWithCompositeMode;
   class ClearRect;
@@ -53,7 +54,7 @@ namespace krys::web::display_list
   class ClipPath;
   class ClipRoundedRect;
   class ClipToImageBuffer;
-  class ConcatenateCTM;
+  class ConcatenateTransform;
   class DrawControlPart;
   class DrawDisplayList;
   class DrawDotsForDocumentMarker;
@@ -69,9 +70,7 @@ namespace krys::web::display_list
   class DrawPath;
   class DrawPatternImageBuffer;
   class DrawPatternNativeImage;
-  class DrawPlaceholder;
   class DrawRect;
-  class EndPage;
   class EndTransparencyLayer;
   class FillCompositedRect;
   class FillEllipse;
@@ -87,11 +86,10 @@ namespace krys::web::display_list
   class Rotate;
   class Save;
   class Scale;
-  class SetCTM;
+  class SetTransform;
   class SetInlineFillColor;
   class SetInlineStroke;
   class SetState;
-  class SetUrlForRect;
   class StrokeEllipse;
   class StrokePath;
   class StrokeRect;
@@ -101,18 +99,17 @@ namespace krys::web::display_list
   using Item =
     Variant<ApplyDeviceScaleFactor, BeginTransparencyLayer, BeginTransparencyLayerWithCompositeMode,
             ClearRect, Clip, ClipRoundedRect, ClipOut, ClipOutRoundedRect, ClipOutToPath, ClipPath,
-            ClipToImageBuffer, ConcatenateCTM, DrawControlPart, DrawDotsForDocumentMarker, DrawEllipse,
+            ClipToImageBuffer, ConcatenateTransform, DrawControlPart, DrawDotsForDocumentMarker, DrawEllipse,
             DrawFilteredImageBuffer, DrawFocusRingPath, DrawFocusRingRects, DrawGlyphs, DrawDisplayList,
-            DrawImageBuffer, DrawNativeImage, DrawPatternNativeImage, DrawPatternImageBuffer, DrawPlaceholder,
-            DrawLine, DrawLinesForText, DrawPath, DrawRect, EndTransparencyLayer, FillCompositedRect,
-            FillEllipse, FillPath, FillRect, FillRectWithColor, FillRectWithGradient,
+            DrawImageBuffer, DrawNativeImage, DrawPatternNativeImage, DrawPatternImageBuffer, DrawLine,
+            DrawLinesForText, DrawPath, DrawRect, EndTransparencyLayer, FillCompositedRect, FillEllipse,
+            FillPath, FillRect, FillRectWithColor, FillRectWithGradient,
             FillRectWithGradientAndSpaceTransform, FillRectWithRoundedHole, FillRoundedRect, ResetClip,
-            Restore, Rotate, Save, Scale, SetCTM, SetInlineFillColor, SetInlineStroke, SetState,
-            StrokeEllipse, StrokePath, StrokeRect, Translate, BeginPage, EndPage, SetUrlForRect>;
+            Restore, Rotate, Save, Scale, SetTransform, SetInlineFillColor, SetInlineStroke, SetState,
+            StrokeEllipse, StrokePath, StrokeRect, Translate>;
 
   enum class AsTextFlag : uint8
   {
-    IncludePlatformOperations,
     IncludeResourceIdentifiers,
   };
 
@@ -123,9 +120,15 @@ namespace krys::web::display_list
 
   void ApplyItem(GraphicsContext &, const Item &) noexcept;
 
-  KRYS_NODISCARD bool ShouldDumpItem(const Item &, EnumSet<AsTextFlag>) noexcept;
+  /// @brief Draws @p items into @p context, in order.
+  void ApplyItems(GraphicsContext &context, Span<const Item> items) noexcept;
 
   void DumpItem(TextStream &, const Item &, EnumSet<AsTextFlag>) noexcept;
+
+  /// @brief @p items as text, as a display list dumps them; @p identifier is dumped as the list's, when given
+  /// and asked for.
+  KRYS_NODISCARD utf8_string AsText(Span<const Item> items, EnumSet<AsTextFlag> flags,
+                                    const void *identifier = nullptr) noexcept;
 
   TextStream &operator<<(TextStream &, const Item &) noexcept;
 }

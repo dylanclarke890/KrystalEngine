@@ -63,13 +63,13 @@ namespace krys::web
       Maybe<float> metricValue;
       switch (MetricType)
       {
-        case FontSizeAdjust::Metric::CapHeight: metricValue = fontMetrics.CapHeight(); break;
-        case FontSizeAdjust::Metric::ChWidth:   metricValue = fontMetrics.ZeroWidth(); break;
+        case FontSizeAdjust::Metric::CapHeight: metricValue = fontMetrics.CapHeight; break;
+        case FontSizeAdjust::Metric::ChWidth:   metricValue = fontMetrics.ZeroWidth; break;
         // FIXME: Are ic-height and ic-width the same? Gecko treats them the same.
         case FontSizeAdjust::Metric::IcWidth:
-        case FontSizeAdjust::Metric::IcHeight:  metricValue = fontMetrics.IdeogramWidth(); break;
+        case FontSizeAdjust::Metric::IcHeight:  metricValue = fontMetrics.IdeogramWidth; break;
         case FontSizeAdjust::Metric::ExHeight:
-        default:                                metricValue = fontMetrics.XHeight();
+        default:                                metricValue = fontMetrics.XHeight;
       }
 
       return metricValue.has_value() && computedSize ? Maybe<float> {*metricValue / computedSize}

@@ -26,7 +26,7 @@
 #include "Krystal.Web/Style/Values/Masking/MaskBorderSource.hpp"
 
 #include "Krystal.Web/Css/Values/Value.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::style

@@ -1,8 +1,8 @@
 ﻿#include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 
@@ -10,7 +10,6 @@ namespace krys::web::style::tests
 {
   using Catch::Approx;
   using css::PropertyId;
-  using Type = FilterOperation::Type;
 
   TEST_CASE_METHOD(BuilderFixture, "Style Filter", "[Style][Values][FilterEffects]")
   {
@@ -22,15 +21,16 @@ namespace krys::web::style::tests
     CHECK(Serialised(filter) == "blur(4px) grayscale(0.5) drop-shadow(rgb(0, 0, 0) 1px 2px 3px)");
     CHECK(Created(filter) == "blur(4px) grayscale(0.5) drop-shadow(rgb(0, 0, 0) 1px 2px 3px)");
     CHECK(filter.HasFilterThatMovesPixels());
-    CHECK(filter.HasFilterOfType<Type::Grayscale>());
     CHECK_FALSE(filter.HasReferenceFilter());
 
-    auto platform = ConvertToPlatform(filter);
-    REQUIRE(platform.size() == 3);
-    CHECK(platform[0]->GetType() == Type::Blur);
-    CHECK(Downcast<BasicColorMatrixFilterOperation>(*platform[1]).Amount() == Approx(0.5));
-    CHECK(platform[2]->IsDropShadowBase());
-    CHECK(filter.Outsets() == platform.Outsets());
+    auto functions = ToFilterFunctions(filter, Style);
+    REQUIRE(functions);
+    REQUIRE(functions->size() == 3);
+    CHECK((*functions)[0] == krys::FilterFunction::Blur(4));
+    CHECK((*functions)[1]
+          == krys::FilterFunction::ColourFunction(krys::FilterFunction::Kind::Grayscale, 0.5));
+    CHECK((*functions)[2] == krys::FilterFunction::DropShadow({1, 2}, 3, Colour::black));
+    CHECK(filter.Outsets() == Outsets(*functions));
 
     SECTION("functions")
     {
@@ -59,6 +59,14 @@ namespace krys::web::style::tests
             == "blur(5px) brightness(2)");
       CHECK(Serialised(Blending<Filter> {}.Blend(Filter {css::keywords::None {}}, to, BlendingContext {0.5}))
             == "blur(5px) brightness(2)");
+
+      // Shadows blend their colours, resolved against each end's current colour.
+      auto shadowFrom = Convert<Filter>(PropertyId::Filter, u8"drop-shadow(0 0 0 currentcolor)");
+      auto shadowTo = Convert<Filter>(PropertyId::Filter, u8"drop-shadow(4px 2px 2px blue)");
+      BlendingContext context {0.5};
+      context.FromCurrentColor = Colour::white;
+      CHECK(Serialised(Blending<Filter> {}.Blend(shadowFrom, shadowTo, context))
+            == "drop-shadow(rgb(128, 128, 255) 2px 1px 1px)");
     }
 
     SECTION("backdrop-filter")

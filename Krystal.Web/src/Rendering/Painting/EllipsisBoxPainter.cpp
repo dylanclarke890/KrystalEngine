@@ -25,7 +25,7 @@
 #include "Krystal.Web/Rendering/Painting/EllipsisBoxPainter.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -88,7 +88,7 @@ namespace krys::web
     auto visualRect = _lineBox.EllipsisVisualRect();
     auto textOrigin = visualRect.Location();
     // Inline layout isn't subpixel, so the ascent is whole.
-    auto ascent = LayoutUnit(lineStyle.MetricsOfPrimaryFont().IntAscent());
+    auto ascent = LayoutUnit(lineStyle.MetricsOfPrimaryFont().RoundedAscent());
     textOrigin.Move(_paintOffset.X(), _paintOffset.Y() + ascent);
 
     auto deviceScaleFactor = _lineBox.FormattingContextRoot().GetDocument().DeviceScaleFactor();
@@ -139,9 +139,7 @@ namespace krys::web
     visualRect.Move(_paintOffset.X(), _paintOffset.Y());
 
     auto ellipsisText = _lineBox.EllipsisText();
-    constexpr bool canUseSimplifiedTextMeasuring = false;
-    style.GetFontCascade().AdjustSelectionRectForText(canUseSimplifiedTextMeasuring, ellipsisText,
-                                                      visualRect);
+    style.GetFontCascade().AdjustSelectionRectForText(ellipsisText, visualRect);
     context.FillRect(
       SnapRectToDevicePixelsWithWritingDirection(
         visualRect, _lineBox.FormattingContextRoot().GetDocument().DeviceScaleFactor(), ellipsisText.Ltr()),

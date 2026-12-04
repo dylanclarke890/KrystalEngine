@@ -27,7 +27,7 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapperBlending.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
@@ -398,10 +398,6 @@ namespace krys::web::style
       MakeRelativeControlPoint(const PointF &controlPoint) noexcept
     {
       return {MakeCoordinatePair(controlPoint), std::nullopt};
-    }
-
-    void IncrementPathSegmentCount() noexcept override
-    {
     }
 
     KRYS_NODISCARD bool ContinueConsuming() noexcept override

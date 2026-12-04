@@ -28,14 +28,10 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFloatAnimationValue.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerTransformAnimationValue.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2DBase.hpp"
 #include "Krystal.Web/Html/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
@@ -50,7 +46,6 @@
 #include "Krystal.Web/Rendering/Replaced/RenderHTMLCanvas.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
-#include "Krystal.Web/Rendering/Style/DropShadowFilterOperationWithStyleColor.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"
@@ -208,10 +203,8 @@ namespace krys::web
   {
     if (layer.IsRenderViewLayer())
     {
-      // FIXME: Tiled backings for the frame view, once there are any.
       _isMainFrameRenderViewLayer = true;
       _isRootFrameRenderViewLayer = true;
-      _isFrameLayerWithTiledBacking = false;
     }
 
     CreatePrimaryGraphicsLayer();
@@ -241,11 +234,6 @@ namespace krys::web
     krys_debug_assert(_owningLayer.Backing() == this);
 
     ClearBackingSharingLayers(flags);
-  }
-
-  void RenderLayerBacking::WillDestroyLayer(const GraphicsLayer *) noexcept
-  {
-    // FIXME: Tiled backings (layerTiledBackingUsageChanged), once there are any.
   }
 
   namespace
@@ -341,16 +329,6 @@ namespace krys::web
     }
   }
 
-  void RenderLayerBacking::TiledBackingUsageChanged(const GraphicsLayer *, bool) noexcept
-  {
-    // FIXME: Tiled backings (layerTiledBackingUsageChanged), once there are any.
-  }
-
-  void RenderLayerBacking::AdjustTiledBackingCoverage() noexcept
-  {
-    // FIXME: Tiled backings' coverage, once there are tiled backings.
-  }
-
   void RenderLayerBacking::UpdateDebugIndicators(bool showBorder, bool showRepaintCounter) noexcept
   {
     _graphicsLayer->SetShowDebugBorder(showBorder);
@@ -439,23 +417,11 @@ namespace krys::web
     {
       layerName = layerName.substr(0, maxLayerNameLength) + u8"...";
     }
-    _graphicsLayer =
-      CreateGraphicsLayer(layerName, _isFrameLayerWithTiledBacking ? GraphicsLayer::Type::PageTiledBacking
-                                                                   : GraphicsLayer::Type::Normal);
-
-    if (_isFrameLayerWithTiledBacking)
-    {
-      _childContainmentLayer = CreateGraphicsLayer(u8"Page TiledBacking containment");
-      _graphicsLayer->AddChild(ShareRef(*_childContainmentLayer));
-    }
+    _graphicsLayer = CreateGraphicsLayer(layerName);
 
     if (_isMainFrameRenderViewLayer)
     {
       _graphicsLayer->SetContentsOpaque(!Compositor().ViewHasTransparentBackground());
-    }
-    if (_isRootFrameRenderViewLayer)
-    {
-      _graphicsLayer->SetAppliesPageScale();
     }
 
     const auto &style = Renderer().Style();
@@ -473,8 +439,6 @@ namespace krys::web
     if (_graphicsLayer)
     {
       _graphicsLayer->SetMaskLayer(nullptr);
-      _graphicsLayer->SetReplicatedByLayer(nullptr);
-      WillDestroyLayer(_graphicsLayer.get());
     }
 
     GraphicsLayer::Clear(_maskLayer);
@@ -689,38 +653,17 @@ namespace krys::web
     removeChildrenTransformFromLayers(layerForPerspective);
   }
 
-  namespace
-  {
-    KRYS_NODISCARD FilterOperations ResolveFilters(const style::Filter &filter,
-                                                   const RenderStyle &style) noexcept
-    {
-      List<Ref<FilterOperation>> operations;
-      for (const auto &value : filter)
-      {
-        Ref<FilterOperation> operation = value.Value;
-        if (auto *dropShadow =
-              DynamicDowncast<style::DropShadowFilterOperationWithStyleColor>(operation.get()))
-        {
-          operations.emplace_back(dropShadow->CreateEquivalentWithResolvedColor(style));
-        }
-        else
-        {
-          operations.push_back(krys::move(operation));
-        }
-      }
-      return FilterOperations {krys::move(operations)};
-    }
-  }
-
   void RenderLayerBacking::UpdateFilters(const RenderStyle &style) noexcept
   {
-    _canCompositeFilters = _graphicsLayer->SetFilters(ResolveFilters(style.Filter(), style));
+    // A filter referring to an SVG filter is painted.
+    _canCompositeFilters = _graphicsLayer->SetFilters(
+      style::ToFilterFunctions(style.Filter(), style).value_or(List<krys::FilterFunction> {}));
   }
 
   void RenderLayerBacking::UpdateBackdropFilters(const RenderStyle &style) noexcept
   {
-    _canCompositeBackdropFilters =
-      _graphicsLayer->SetBackdropFilters(ResolveFilters(style.BackdropFilter(), style));
+    _canCompositeBackdropFilters = _graphicsLayer->SetBackdropFilters(
+      style::ToFilterFunctions(style.BackdropFilter(), style).value_or(List<krys::FilterFunction> {}));
   }
 
   void RenderLayerBacking::UpdateBackdropFiltersGeometry() noexcept
@@ -847,11 +790,6 @@ namespace krys::web
   {
     // Scrollbar layers use this layer for relative positioning, so don't clip.
     if (LayerForHorizontalScrollbar() || LayerForVerticalScrollbar())
-    {
-      return false;
-    }
-
-    if (_isFrameLayerWithTiledBacking)
     {
       return false;
     }
@@ -1016,8 +954,6 @@ namespace krys::web
   {
     (void)UpdateMaskingLayer(Renderer().HasMask(), Renderer().HasClipPath());
 
-    _graphicsLayer->SetReplicatedByLayer(nullptr);
-
     // FIXME: do we care if opacity is animating?
     const auto &style = Renderer().Style();
     UpdateOpacity(style);
@@ -1051,7 +987,7 @@ namespace krys::web
 
     SetBackgroundLayerPaintsFixedRootBackground(compositor.NeedsFixedRootBackgroundLayer(_owningLayer));
 
-    if (UpdateBackgroundLayer(_backgroundLayerPaintsFixedRootBackground || _requiresBackgroundLayer))
+    if (UpdateBackgroundLayer(_backgroundLayerPaintsFixedRootBackground))
     {
       layerConfigChanged = true;
     }
@@ -1116,23 +1052,10 @@ namespace krys::web
       _owningLayer.SetNeedsCompositingGeometryUpdate();
     }
 
-    // FIXME: Overlow controls need to be above the flattening layer?
-    if (auto *flatteningLayer = TileCacheFlatteningLayer())
-    {
-      if (layerConfigChanged || flatteningLayer->Parent() != _graphicsLayer.get())
-      {
-        // FIXME: _graphicsLayer children are clobbered in RenderLayerCompositor::updateBackingAndHierarchy();
-        // this probably doesn't work.
-        _graphicsLayer->AddChild(ShareRef(*flatteningLayer));
-      }
-    }
-
     if (UpdateMaskingLayer(Renderer().HasMask(), Renderer().HasClipPath()))
     {
       layerConfigChanged = true;
     }
-
-    _graphicsLayer->SetReplicatedByLayer(nullptr);
 
     PaintedContentsInfo contentsInfo(*this);
 
@@ -1142,9 +1065,10 @@ namespace krys::web
       bool didUpdateContentsRect = false;
       UpdateDirectlyCompositedBoxDecorations(contentsInfo, didUpdateContentsRect);
     }
-    else
+    else if (_isMainFrameRenderViewLayer)
     {
-      UpdateRootLayerConfiguration();
+      // The view's background shows through the document's wherever that isn't opaque.
+      _graphicsLayer->SetContentsOpaque(!Compositor().ViewHasTransparentBackground());
     }
 
     // Requires layout.
@@ -1157,15 +1081,6 @@ namespace krys::web
     if (unscaledBitmap == _graphicsLayer->AppliesDeviceScale())
     {
       _graphicsLayer->SetAppliesDeviceScale(!unscaledBitmap);
-      layerConfigChanged = true;
-    }
-
-    bool shouldPaintUsingCompositeCopy =
-      unscaledBitmap && Is<RenderHTMLCanvas>(Renderer()) && _owningLayer.HasVisibleContent();
-    if (shouldPaintUsingCompositeCopy != _shouldPaintUsingCompositeCopy)
-    {
-      _shouldPaintUsingCompositeCopy = shouldPaintUsingCompositeCopy;
-      _graphicsLayer->SetShouldPaintUsingCompositeCopy(shouldPaintUsingCompositeCopy);
       layerConfigChanged = true;
     }
 
@@ -1497,11 +1412,6 @@ namespace krys::web
 
     _graphicsLayer->SetPosition(primaryLayerPosition);
     _graphicsLayer->SetSize(SizeF(primaryGraphicsLayerRect.Size()));
-    if (HasTiledBackingFlatteningLayer())
-    {
-      _childContainmentLayer->SetSize(SizeF(primaryGraphicsLayerRect.Size()));
-    }
-
     // Compute renderer offset from primary graphics layer. Note that primaryGraphicsLayerRect is in
     // parentGraphicsLayer's coordinate system which is not necessarily the same as the ancestor graphics
     // layer.
@@ -1601,8 +1511,6 @@ namespace krys::web
       _scrolledContentsLayer->SetScrollOffset(scrollOffset, GraphicsLayer::ShouldSetNeedsDisplay::DoNotSet);
       _scrolledContentsLayer->SetOffsetFromRenderer(SizeF(ToLayoutSize(scrollContainerBox.Location())),
                                                     GraphicsLayer::ShouldSetNeedsDisplay::DoNotSet);
-
-      AdjustTiledBackingCoverage();
     }
 
     if (_overflowControlsContainer)
@@ -1751,7 +1659,7 @@ namespace krys::web
 
     UpdateDrawsContent(contentsInfo);
 
-    if (!_isMainFrameRenderViewLayer && !_isFrameLayerWithTiledBacking && !_requiresBackgroundLayer)
+    if (!_isMainFrameRenderViewLayer)
     {
       // For non-root layers, background is always painted by the primary graphics layer.
       krys_debug_assert(!_backgroundLayer);
@@ -1764,21 +1672,6 @@ namespace krys::web
     if (_scrollContainerLayer)
     {
       _scrollContainerLayer->SetContentsVisible(Renderer().Style().UsedVisibility() == Visibility::Visible);
-
-      bool userInteractive = Renderer().VisibleToHitTesting();
-      _scrollContainerLayer->SetUserInteractionEnabled(userInteractive);
-      if (_layerForHorizontalScrollbar)
-      {
-        _layerForHorizontalScrollbar->SetUserInteractionEnabled(userInteractive);
-      }
-      if (_layerForVerticalScrollbar)
-      {
-        _layerForVerticalScrollbar->SetUserInteractionEnabled(userInteractive);
-      }
-      if (_layerForScrollCorner)
-      {
-        _layerForScrollCorner->SetUserInteractionEnabled(userInteractive);
-      }
     }
   }
 
@@ -1788,30 +1681,6 @@ namespace krys::web
     _maskLayer->SetSize(_graphicsLayer->Size());
     _maskLayer->SetPosition(PointF());
     _maskLayer->SetOffsetFromRenderer(_graphicsLayer->OffsetFromRenderer());
-
-    if (!_maskLayer->DrawsContent())
-    {
-      if (Renderer().HasClipPath())
-      {
-        // FIXME: Use correct reference box for inlines: https://bugs.webkit.org/show_bug.cgi?id=129047,
-        // https://github.com/w3c/csswg-drafts/issues/6383
-        LayoutRect boundingBox = _owningLayer.BoundingBox(&_owningLayer);
-        LayoutRect referenceBoxForClippedInline =
-          LayoutRect(SnapRectToDevicePixelsIfNeeded(boundingBox, Renderer()));
-        LayoutSize offset =
-          LayoutSize(SnapSizeToDevicePixel(-_subpixelOffsetFromRenderer, LayoutPoint(), DeviceScaleFactor()));
-        auto [clipPath, windRule] = _owningLayer.ComputeClipPath(offset, referenceBoxForClippedInline);
-
-        SizeF pathOffset = _maskLayer->OffsetFromRenderer();
-        if (!pathOffset.IsZero())
-        {
-          clipPath.Translate(-pathOffset);
-        }
-
-        _maskLayer->SetShapeLayerPath(clipPath);
-        _maskLayer->SetShapeLayerWindRule(windRule);
-      }
-    }
   }
 
   void RenderLayerBacking::UpdateDirectlyCompositedBoxDecorations(PaintedContentsInfo &contentsInfo,
@@ -2220,7 +2089,7 @@ namespace krys::web
 
     if (needsDescendantClip)
     {
-      if (!_childContainmentLayer && !_isFrameLayerWithTiledBacking)
+      if (!_childContainmentLayer)
       {
         _childContainmentLayer = CreateGraphicsLayer(u8"child clipping");
         _childContainmentLayer->SetMasksToBounds(true);
@@ -2230,7 +2099,6 @@ namespace krys::web
     }
     else if (HasClippingLayer())
     {
-      WillDestroyLayer(_childContainmentLayer.get());
       GraphicsLayer::UnparentAndClear(_childContainmentLayer);
       layersChanged = true;
     }
@@ -2263,20 +2131,7 @@ namespace krys::web
 
     _backgroundLayerPaintsFixedRootBackground = backgroundLayerPaintsFixedRootBackground;
 
-    // FIXME: Fixed root backgrounds in a tiled backing (removeSlowRepaintObject), once there are tiled
-    // backings.
-    krys_debug_assert(!_backgroundLayerPaintsFixedRootBackground || _isFrameLayerWithTiledBacking);
-  }
-
-  void RenderLayerBacking::SetRequiresBackgroundLayer(bool requiresBackgroundLayer) noexcept
-  {
-    if (requiresBackgroundLayer == _requiresBackgroundLayer)
-    {
-      return;
-    }
-
-    _requiresBackgroundLayer = requiresBackgroundLayer;
-    _owningLayer.SetNeedsCompositingConfigurationUpdate();
+    krys_debug_assert(!_backgroundLayerPaintsFixedRootBackground);
   }
 
   bool RenderLayerBacking::RequiresLayerForScrollbar(Scrollbar *scrollbar) const noexcept
@@ -2345,7 +2200,6 @@ namespace krys::web
         if (drawsContent)
         {
           layer->SetAllowsBackingStoreDetaching(false);
-          layer->SetAllowsTiling(false);
         }
         else
         {
@@ -2355,7 +2209,6 @@ namespace krys::web
       }
       else
       {
-        WillDestroyLayer(layer.get());
         GraphicsLayer::UnparentAndClear(layer);
       }
       return true;
@@ -2464,7 +2317,6 @@ namespace krys::web
     }
     else if (_transformFlatteningLayer)
     {
-      WillDestroyLayer(_transformFlatteningLayer.get());
       GraphicsLayer::UnparentAndClear(_transformFlatteningLayer);
       layerChanged = true;
     }
@@ -2496,7 +2348,6 @@ namespace krys::web
     }
     else if (_viewportAnchorLayer)
     {
-      WillDestroyLayer(_viewportAnchorLayer.get());
       GraphicsLayer::UnparentAndClear(_viewportAnchorLayer);
       layerChanged = true;
     }
@@ -2513,7 +2364,6 @@ namespace krys::web
     }
     else if (_viewportClippingLayer)
     {
-      WillDestroyLayer(_viewportClippingLayer.get());
       GraphicsLayer::UnparentAndClear(_viewportClippingLayer);
       layerChanged = true;
     }
@@ -2535,7 +2385,6 @@ namespace krys::web
     }
     else if (_foregroundLayer)
     {
-      WillDestroyLayer(_foregroundLayer.get());
       GraphicsLayer::UnparentAndClear(_foregroundLayer);
       layerChanged = true;
     }
@@ -2559,8 +2408,6 @@ namespace krys::web
       if (!_contentsContainmentLayer)
       {
         _contentsContainmentLayer = CreateGraphicsLayer(_owningLayer.Name() + u8" (contents containment)");
-        _contentsContainmentLayer->SetAppliesPageScale(true);
-        _graphicsLayer->SetAppliesPageScale(false);
         layerChanged = true;
       }
     }
@@ -2568,16 +2415,13 @@ namespace krys::web
     {
       if (_backgroundLayer)
       {
-        WillDestroyLayer(_backgroundLayer.get());
         GraphicsLayer::UnparentAndClear(_backgroundLayer);
         layerChanged = true;
       }
       if (_contentsContainmentLayer)
       {
-        WillDestroyLayer(_contentsContainmentLayer.get());
         GraphicsLayer::UnparentAndClear(_contentsContainmentLayer);
         layerChanged = true;
-        _graphicsLayer->SetAppliesPageScale(true);
       }
     }
 
@@ -2598,39 +2442,23 @@ namespace krys::web
 
       if (hasClipPath)
       {
-        // If we have a mask, we need to paint the combined clip-path and mask into the mask layer.
-        if (hasMask || Renderer().Style().ClipPath().IsReference()
-            || !GraphicsLayer::SupportsLayerType(GraphicsLayer::Type::Shape))
-        {
-          maskPhases.Add(GraphicsLayerPaintingPhase::ClipPath);
-        }
-      }
-
-      bool paintsContent = !maskPhases.empty();
-      GraphicsLayer::Type requiredLayerType =
-        paintsContent ? GraphicsLayer::Type::Normal : GraphicsLayer::Type::Shape;
-      if (_maskLayer && _maskLayer->GetType() != requiredLayerType)
-      {
-        _graphicsLayer->SetMaskLayer(nullptr);
-        WillDestroyLayer(_maskLayer.get());
-        GraphicsLayer::Clear(_maskLayer);
+        maskPhases.Add(GraphicsLayerPaintingPhase::ClipPath);
       }
 
       if (!_maskLayer)
       {
-        _maskLayer = CreateGraphicsLayer(u8"mask", requiredLayerType);
+        _maskLayer = CreateGraphicsLayer(u8"mask");
         layerChanged = true;
         _graphicsLayer->SetMaskLayer(RefPtr<GraphicsLayer>(_maskLayer));
         // We need a geometry update to size the new mask layer.
         _owningLayer.SetNeedsCompositingGeometryUpdate();
       }
-      _maskLayer->SetDrawsContent(paintsContent);
+      _maskLayer->SetDrawsContent(true);
       _maskLayer->SetPaintingPhase(maskPhases);
     }
     else if (_maskLayer)
     {
       _graphicsLayer->SetMaskLayer(nullptr);
-      WillDestroyLayer(_maskLayer.get());
       GraphicsLayer::Clear(_maskLayer);
       layerChanged = true;
     }
@@ -2662,9 +2490,6 @@ namespace krys::web
     }
     else
     {
-      WillDestroyLayer(_scrollContainerLayer.get());
-      WillDestroyLayer(_scrolledContentsLayer.get());
-
       GraphicsLayer::UnparentAndClear(_scrollContainerLayer);
       GraphicsLayer::UnparentAndClear(_scrolledContentsLayer);
     }
@@ -2857,34 +2682,6 @@ namespace krys::web
       backgroundLayer.GetImage().TryStyleImage()->GetCachedImage()->GetImage());
 
     didUpdateContentsRect = true;
-  }
-
-  void RenderLayerBacking::UpdateRootLayerConfiguration() noexcept
-  {
-    if (!_isFrameLayerWithTiledBacking)
-    {
-      return;
-    }
-
-    Colour backgroundColor;
-    bool viewIsTransparent = Compositor().ViewHasTransparentBackground(&backgroundColor);
-
-    if (_backgroundLayerPaintsFixedRootBackground && _backgroundLayer)
-    {
-      if (_isMainFrameRenderViewLayer)
-      {
-        _backgroundLayer->SetBackgroundColor(backgroundColor);
-        _backgroundLayer->SetContentsOpaque(!viewIsTransparent);
-      }
-
-      _graphicsLayer->SetBackgroundColor(Colour());
-      _graphicsLayer->SetContentsOpaque(false);
-    }
-    else if (_isMainFrameRenderViewLayer)
-    {
-      _graphicsLayer->SetBackgroundColor(backgroundColor);
-      _graphicsLayer->SetContentsOpaque(!viewIsTransparent);
-    }
   }
 
   void RenderLayerBacking::UpdatePaintingPhases() noexcept
@@ -3506,21 +3303,6 @@ namespace krys::web
     return _graphicsLayer.get();
   }
 
-  LayoutSize RenderLayerBacking::OffsetRelativeToRendererOriginForDescendantLayers() const noexcept
-  {
-    if (_scrolledContentsLayer)
-    {
-      return ToLayoutSize(ScrollContainerLayerBox(Downcast<RenderBox>(Renderer())).Location());
-    }
-
-    if (HasClippingLayer())
-    {
-      return ToLayoutSize(ClippingLayerBox(Renderer()).Location());
-    }
-
-    return {};
-  }
-
   bool RenderLayerBacking::PaintsIntoWindow() noexcept
   {
     // The view's layer always paints into its graphics layer: compositing is forced.
@@ -3558,9 +3340,6 @@ namespace krys::web
 
     if (_graphicsLayer && _graphicsLayer->DrawsContent())
     {
-      // By default, setNeedsDisplay will clip to the size of the GraphicsLayer, which does not include margin
-      // tiles.
-      // FIXME: Tiled backings' margins, once there are tiled backings.
       RectF rectToRepaint = RectF(PointF(0, 0), _graphicsLayer->Size());
       _graphicsLayer->SetNeedsDisplayInRect(rectToRepaint, shouldClip);
     }
@@ -3792,7 +3571,7 @@ namespace krys::web
     {
       if (!graphicsLayer.PaintingPhase().contains(GraphicsLayerPaintingPhase::OverflowContents))
       {
-        dirtyRect.Intersect(EnclosingRectI(RectF(CompositedBoundsIncludingMargin())));
+        dirtyRect.Intersect(EnclosingRectI(RectF(CompositedBounds())));
       }
 
       // We have to use the same root as for hit testing, because both methods can compute and cache
@@ -3866,11 +3645,6 @@ namespace krys::web
     return Compositor().DeviceScaleFactor();
   }
 
-  float RenderLayerBacking::ContentsScaleMultiplierForNewTiles(const GraphicsLayer *layer) const noexcept
-  {
-    return Compositor().ContentsScaleMultiplierForNewTiles(layer);
-  }
-
   bool RenderLayerBacking::PaintsOpaquelyAtNonIntegralScales(const GraphicsLayer *) const noexcept
   {
     return _isMainFrameRenderViewLayer;
@@ -3887,7 +3661,7 @@ namespace krys::web
     TransformationMatrix matrix;
     auto size = SizeF(SnappedRectI(_owningLayer.RendererBorderBoxRect()).Size());
     const auto &style = Renderer().Style();
-    auto applyOperation = [&](const RefPtr<TransformOperation> &operation)
+    auto applyOperation = [&](const Maybe<TransformOperation> &operation)
     {
       if (operation)
       {
@@ -4044,86 +3818,114 @@ namespace krys::web
         continue;
       }
 
-      auto *tf = currentKeyframe.GetTimingFunction();
+      const auto *timingFunction = currentKeyframe.GetTimingFunction();
+      const auto easing = timingFunction ? Maybe<TimingFunction> {*timingFunction} : null;
+      // An individual transform property that's `none` is the identity.
+      const auto toOperations = [](Maybe<TransformOperation> operation)
+      {
+        return operation ? TransformOperations {krys::move(*operation)} : TransformOperations {};
+      };
       auto size = referenceBoxRect.Size();
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Rotate))
       {
-        rotateVector.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(
-          offset, style::ToPlatform<style::Rotate> {}(keyframeStyle->Rotate(), size).get(), tf));
+        rotateVector.Insert(
+          {offset, toOperations(style::ToPlatform<style::Rotate> {}(keyframeStyle->Rotate(), size)), easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Scale))
       {
-        scaleVector.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(
-          offset, style::ToPlatform<style::Scale> {}(keyframeStyle->Scale(), size).get(), tf));
+        scaleVector.Insert(
+          {offset, toOperations(style::ToPlatform<style::Scale> {}(keyframeStyle->Scale(), size)), easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Translate))
       {
-        translateVector.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(
-          offset, style::ToPlatform<style::Translate> {}(keyframeStyle->Translate(), size).get(), tf));
+        translateVector.Insert(
+          {offset, toOperations(style::ToPlatform<style::Translate> {}(keyframeStyle->Translate(), size)),
+           easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Transform))
       {
-        transformVector.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(
-          offset, style::ToPlatform<style::Transform> {}(keyframeStyle->Transform(), size), tf));
+        transformVector.Insert(
+          {offset, style::ToPlatform<style::Transform> {}(keyframeStyle->Transform(), size), easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Opacity))
       {
-        opacityVector.Insert(
-          CreateUnique<GraphicsLayerFloatAnimationValue>(offset, keyframeStyle->Opacity().Value.Value, tf));
+        opacityVector.Insert({offset, keyframeStyle->Opacity().Value.Value, easing});
       }
+
+      // Filters referring to SVG filters, and shadows in the current colour, are animated as they're painted.
+      auto keyframeFilterFunctions = [&](const style::Filter &filter) -> Maybe<List<krys::FilterFunction>>
+      {
+        if (filter.HasFilterThatRequiresRepaintForCurrentColorChange())
+        {
+          return null;
+        }
+        return style::ToFilterFunctions(filter, *keyframeStyle);
+      };
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Filter))
       {
-        filterVector.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(
-          offset, style::ToPlatform<style::Filter> {}(keyframeStyle->Filter()), tf));
+        if (auto functions = keyframeFilterFunctions(keyframeStyle->Filter()))
+        {
+          filterVector.Insert({offset, krys::move(*functions), easing});
+        }
+        else
+        {
+          hasFilter = false;
+        }
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::BackdropFilter))
       {
-        backdropFilterVector.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(
-          offset, style::ToPlatform<style::Filter> {}(keyframeStyle->BackdropFilter()), tf));
+        if (auto functions = keyframeFilterFunctions(keyframeStyle->BackdropFilter()))
+        {
+          backdropFilterVector.Insert({offset, krys::move(*functions), easing});
+        }
+        else
+        {
+          hasBackdropFilter = false;
+        }
       }
     }
 
     bool didAnimate = false;
     const auto &name = keyframes.AcceleratedAnimationName();
 
-    if (hasRotate && _graphicsLayer->AddAnimation(rotateVector, &animation, name, timeOffset))
+    if (hasRotate && _graphicsLayer->AddAnimation(rotateVector, animation, name, timeOffset))
     {
       didAnimate = true;
     }
 
-    if (hasScale && _graphicsLayer->AddAnimation(scaleVector, &animation, name, timeOffset))
+    if (hasScale && _graphicsLayer->AddAnimation(scaleVector, animation, name, timeOffset))
     {
       didAnimate = true;
     }
 
-    if (hasTranslate && _graphicsLayer->AddAnimation(translateVector, &animation, name, timeOffset))
+    if (hasTranslate && _graphicsLayer->AddAnimation(translateVector, animation, name, timeOffset))
     {
       didAnimate = true;
     }
 
-    if (hasTransform && _graphicsLayer->AddAnimation(transformVector, &animation, name, timeOffset))
+    if (hasTransform && _graphicsLayer->AddAnimation(transformVector, animation, name, timeOffset))
     {
       didAnimate = true;
     }
 
-    if (hasOpacity && _graphicsLayer->AddAnimation(opacityVector, &animation, name, timeOffset))
+    if (hasOpacity && _graphicsLayer->AddAnimation(opacityVector, animation, name, timeOffset))
     {
       didAnimate = true;
     }
 
-    if (hasFilter && _graphicsLayer->AddAnimation(filterVector, &animation, name, timeOffset))
+    if (hasFilter && _graphicsLayer->AddAnimation(filterVector, animation, name, timeOffset))
     {
       didAnimate = true;
     }
 
-    if (hasBackdropFilter && _graphicsLayer->AddAnimation(backdropFilterVector, &animation, name, timeOffset))
+    if (hasBackdropFilter && _graphicsLayer->AddAnimation(backdropFilterVector, animation, name, timeOffset))
     {
       didAnimate = true;
     }
@@ -4201,36 +4003,11 @@ namespace krys::web
     return true;
   }
 
-  LayoutRect RenderLayerBacking::CompositedBoundsIncludingMargin() const noexcept
-  {
-    // FIXME: Tiled backings' margins, once there are tiled backings.
-    return CompositedBounds();
-  }
-
-  CompositingLayerType RenderLayerBacking::GetCompositingLayerType() const noexcept
-  {
-    if (_graphicsLayer->UsesContentsLayer())
-    {
-      return MediaCompositingLayer;
-    }
-
-    if (_graphicsLayer->DrawsContent())
-    {
-      return NormalCompositingLayer;
-    }
-
-    return ContainerCompositingLayer;
-  }
-
   TextStream &operator<<(TextStream &ts, const RenderLayerBacking &backing) noexcept
   {
     ts << u8"RenderLayerBacking " << static_cast<const void *>(&backing) << u8" bounds "
        << backing.CompositedBounds();
 
-    if (backing.IsFrameLayerWithTiledBacking())
-    {
-      ts << u8" frame layer tiled backing";
-    }
     if (backing.PaintsIntoWindow())
     {
       ts << u8" paintsIntoWindow";

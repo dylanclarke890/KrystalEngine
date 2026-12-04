@@ -25,11 +25,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/GraphicsContextSwitcher.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp"
 
 namespace krys::web
 {
-  class FilterResults;
   class ImageBuffer;
 
   /// @brief Draws the source into an image buffer, then draws the buffer into the destination context, with
@@ -39,11 +38,10 @@ namespace krys::web
   private:
     RefPtr<ImageBuffer> _sourceImage;
     RectF _sourceImageRect;
-    FilterResults *_results {nullptr};
 
   public:
     ImageBufferContextSwitcher(GraphicsContext &destinationContext, const RectF &sourceImageRect,
-                               RefPtr<Filter> &&filter = nullptr, FilterResults *results = nullptr) noexcept;
+                               Maybe<FilterChain> filter = null) noexcept;
 
     ~ImageBufferContextSwitcher() noexcept override;
 

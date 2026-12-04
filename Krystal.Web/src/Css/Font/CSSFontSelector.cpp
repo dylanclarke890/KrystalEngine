@@ -298,7 +298,7 @@ namespace krys::web::css
   void CSSFontSelector::OpportunisticallyStartFontDataUrlLoading(const FontCascadeDescription &description,
                                                                  const StringAtom &familyName) noexcept
   {
-    auto *segmentedFontFace = _cssFontFaceSet->GetFontFace(description.GetFontSelectionRequest(), familyName);
+    auto *segmentedFontFace = _cssFontFaceSet->GetFontFace(description.Selection, familyName);
     if (!segmentedFontFace)
     {
       return;
@@ -361,7 +361,7 @@ namespace krys::web::css
 
     auto &settings = _document->GetSettings().Values;
 
-    auto script = description.Script();
+    auto script = description.Locale.Script();
     for (uint8 index = 0; index <= ToUnderlying(FamilyNamesIndex::SystemUiFamily); ++index)
     {
       auto familyNameIndex = static_cast<FamilyNamesIndex>(index);
@@ -384,12 +384,12 @@ namespace krys::web::css
                                              const FontDescription &description) const noexcept
   {
     static const NeverDestroyed<FontPaletteValues> emptyFontPaletteValues;
-    if (description.GetFontPalette().PaletteType != FontPalette::Type::Custom)
+    if (description.Palette.PaletteType != FontPalette::Type::Custom)
     {
       return *emptyFontPaletteValues;
     }
 
-    const StringAtom &paletteName = description.GetFontPalette().Identifier;
+    const StringAtom &paletteName = description.Palette.Identifier;
 
     auto iterator = _paletteMap.find(PaletteKey {familyName, paletteName});
     if (iterator == _paletteMap.end())
@@ -495,7 +495,8 @@ namespace krys::web::css
     {
       // First check if the user has defined a preference.
       auto &settings = _document->GetSettings().Values;
-      const auto &preferredMathFamily = settings.FontGenericFamilies.MathFontFamily(description.Script());
+      const auto &preferredMathFamily =
+        settings.FontGenericFamilies.MathFontFamily(description.Locale.Script());
       if (!preferredMathFamily.empty() && family.View() != preferredMathFamily)
       {
         auto ranges = FontRangesForFamily(description, StringAtom {preferredMathFamily});
@@ -520,7 +521,7 @@ namespace krys::web::css
     {
       resolveAndAssignGenericFamily();
     }
-    if (auto *face = _cssFontFaceSet->GetFontFace(description.GetFontSelectionRequest(), familyForLookup))
+    if (auto *face = _cssFontFaceSet->GetFontFace(description.Selection, familyForLookup))
     {
       Ref<CSSSegmentedFontFace> protectedFace = ShareRef(*face);
       return {protectedFace->GetFontRanges(description, fontPaletteValues, fontFeatureValues),

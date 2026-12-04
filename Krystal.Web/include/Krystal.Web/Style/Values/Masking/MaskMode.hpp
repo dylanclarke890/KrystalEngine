@@ -29,7 +29,7 @@
 namespace krys::web::style
 {
   // <single-mask-mode> = alpha | luminance | match-source
-  // https://drafts.fxtf.org/css-masking-1/#typedef-masking-mode
+  // https://drafts.csswg.org/css-masking-1/#typedef-masking-mode
 
   enum class MaskMode : uint8
   {

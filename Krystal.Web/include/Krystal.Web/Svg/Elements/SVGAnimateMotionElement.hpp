@@ -21,7 +21,7 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/Point.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Svg/Elements/SVGAnimationElement.hpp"
 
 namespace krys

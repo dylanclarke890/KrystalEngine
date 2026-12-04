@@ -4,9 +4,9 @@
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/MathML/MathMLTestUtils.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/OpenTypeMathData.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLOperatorElement.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -49,7 +49,7 @@ namespace krys::web::tests
     KRYS_NODISCARD std::string PaintedRuns(ResolverFixture &fixture) noexcept
     {
       (void)fixture.Document->UpdateLayout();
-      display_list::RecorderImpl recorder(SizeF(800, 600));
+      DisplayListRecorder recorder(SizeF(800, 600));
       fixture.Frame->View()->Paint(recorder, RectI(0, 0, 800, 600));
       std::string runs;
       for (const auto &item : recorder.TakeDisplayList()->Items())

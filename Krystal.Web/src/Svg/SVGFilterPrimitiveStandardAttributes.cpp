@@ -21,7 +21,6 @@
  */
 
 #include "Krystal.Web/Svg/SVGFilterPrimitiveStandardAttributes.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterEffect.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilterPrimitive.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFilterElement.hpp"
 #include "Krystal.Web/Svg/Properties/SVGPropertyOwnerRegistry.hpp"
@@ -118,53 +117,20 @@ namespace krys::web
     return flags;
   }
 
-  RefPtr<FilterEffect>
-    SVGFilterPrimitiveStandardAttributes::GetFilterEffect(const FilterEffectVector &inputs,
-                                                          const GraphicsContext &destinationContext) noexcept
+  void SVGFilterPrimitiveStandardAttributes::PrimitiveAttributeChanged(const QualifiedName &) noexcept
   {
-    if (!_effect)
-    {
-      _effect = CreateFilterEffect(inputs, destinationContext);
-    }
-    return _effect;
-  }
-
-  void
-    SVGFilterPrimitiveStandardAttributes::PrimitiveAttributeChanged(const QualifiedName &attribute) noexcept
-  {
-    RefPtr effect = _effect;
-    if (effect && !SetFilterEffectAttribute(*effect, attribute))
-    {
-      return;
-    }
-    MarkFilterEffectForRepaint();
+    MarkFilterEffectForRebuild();
   }
 
   void SVGFilterPrimitiveStandardAttributes::PrimitiveAttributeOnChildChanged(
-    const Element &child, const QualifiedName &attribute) noexcept
+    KRYS_MAYBE_UNUSED const Element &child, const QualifiedName &) noexcept
   {
     krys_debug_assert(child.ParentNode() == this);
-
-    RefPtr effect = _effect;
-    if (effect && !SetFilterEffectAttributeFromChild(*effect, child, attribute))
-    {
-      return;
-    }
-    MarkFilterEffectForRepaint();
-  }
-
-  void SVGFilterPrimitiveStandardAttributes::MarkFilterEffectForRepaint() noexcept
-  {
-    if (auto *filterPrimitiveRenderer = DynamicDowncast<LegacyRenderSVGResourceFilterPrimitive>(Renderer()))
-    {
-      filterPrimitiveRenderer->MarkFilterEffectForRepaint(_effect.get());
-    }
+    MarkFilterEffectForRebuild();
   }
 
   void SVGFilterPrimitiveStandardAttributes::MarkFilterEffectForRebuild() noexcept
   {
-    _effect = nullptr;
-
     if (auto *filterPrimitiveRenderer = DynamicDowncast<LegacyRenderSVGResourceFilterPrimitive>(Renderer()))
     {
       filterPrimitiveRenderer->MarkFilterEffectForRebuild();

@@ -32,9 +32,7 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
-#include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
-#include "Krystal.Web/Graphics/Transforms/ScaleTransformOperation.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInheritedData.hpp"
@@ -46,7 +44,6 @@
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Style/Values/Text/TextTransform.hpp"
 #include "Krystal.Web/Style/Values/TextDecoration/TextDecorationLine.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/ScaleTransformFunction.hpp"
 #include <algorithm>
 
 namespace krys::web::style
@@ -231,8 +228,8 @@ namespace krys::web::style
   float ComputedStyle::ComputeLineHeight(const style::LineHeight &lineHeight) const noexcept
   {
     return krys::SwitchOn(
-      lineHeight, [&](const css::keywords::Normal &) -> float
-      { return MetricsOfPrimaryFont().LineSpacing(); }, [&](const LineHeight::Fixed &fixed) -> float
+      lineHeight, [&](const css::keywords::Normal &) -> float { return MetricsOfPrimaryFont().LineSpacing; },
+      [&](const LineHeight::Fixed &fixed) -> float
       { return Evaluate<LayoutUnit>(fixed, UsedZoomForLength()).ToFloat(); },
       [&](const LineHeight::Percentage &percentage) -> float
       { return Evaluate<LayoutUnit>(percentage, LayoutUnit {ComputedFontSize()}).ToFloat(); },
@@ -247,8 +244,8 @@ namespace krys::web::style
       return;
     }
 
-    SetTransform(style::Transform {style::TransformFunction {
-      style::ScaleTransformFunction::Create(scale, scale, style::TransformFunctionType::Scale)}});
+    SetTransform(style::Transform {style::TransformFunction {style::ScaleFunction {scale, scale, 1},
+                                                             style::TransformFunctionType::Scale}});
     SetTransformOriginX(0_css_px);
     SetTransformOriginY(0_css_px);
   }

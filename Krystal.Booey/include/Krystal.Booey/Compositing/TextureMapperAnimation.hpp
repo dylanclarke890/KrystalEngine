@@ -21,15 +21,15 @@
 
 #include "Krystal.Core/Time/MonotonicTime.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Maths/TimingFunction.hpp"
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Animation/Timing/WebAnimationTime.hpp"
-#include "Krystal.Web/Graphics/Animation/TimingFunction.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 
 namespace krys::web
 {
-  class GraphicsLayerAnimationValue;
+  struct GraphicsLayerKeyframe;
 }
 
 namespace krys::boo
@@ -50,7 +50,7 @@ namespace krys::boo
     {
       Maybe<TransformationMatrix> Transform;
       Maybe<double> Opacity;
-      Maybe<web::FilterOperations> Filters;
+      Maybe<List<krys::FilterFunction>> Filters;
       bool HasRunningAnimations {false};
     };
 
@@ -63,12 +63,15 @@ namespace krys::boo
   private:
     utf8_string _name;
     web::GraphicsLayerKeyframeValueList _keyframes {web::AnimatedProperty::Invalid};
-    RefPtr<web::TimingFunction> _timingFunction;
+    /// @brief The effect's easing, for an iteration's progress.
+    TimingFunction _easing;
+    /// @brief The easing between keyframes that don't have their own (otherwise linear).
+    Maybe<TimingFunction> _keyframeEasing;
+    double _playbackRate {1};
     double _iterationCount {0};
     double _duration {0};
-    web::GraphicsLayerAnimation::Direction _direction {web::GraphicsLayerAnimation::Direction::Normal};
+    web::PlaybackDirection _direction {web::PlaybackDirection::Normal};
     bool _fillsForwards {false};
-    MonotonicTime::duration _startTime {};
     web::Seconds _pauseTime {};
     web::Seconds _totalRunningTime {};
     MonotonicTime::duration _lastRefreshedTime {};
@@ -79,16 +82,17 @@ namespace krys::boo
   public:
     TextureMapperAnimation() noexcept = default;
 
-    // NOLINTNEXTLINE(modernize-pass-by-value): its copy constructor is explicit.
+    /// @brief An animation playing from @p offset into it (animation time, which can be negative before it
+    /// starts) at @p now.
     TextureMapperAnimation(utf8_stringview name, const web::GraphicsLayerKeyframeValueList &keyframes,
-                           const web::GraphicsLayerAnimation &animation, MonotonicTime::duration startTime,
-                           web::Seconds pauseTime, State state) noexcept;
+                           const web::GraphicsLayerAnimation &animation, MonotonicTime::duration now,
+                           web::Seconds offset) noexcept;
 
     ~TextureMapperAnimation() noexcept = default;
 
-    TextureMapperAnimation(const TextureMapperAnimation &other) noexcept;
+    TextureMapperAnimation(const TextureMapperAnimation &) noexcept = default;
 
-    TextureMapperAnimation &operator=(const TextureMapperAnimation &other) noexcept;
+    TextureMapperAnimation &operator=(const TextureMapperAnimation &) noexcept = default;
 
     TextureMapperAnimation(TextureMapperAnimation &&) noexcept = default;
 
@@ -122,14 +126,9 @@ namespace krys::boo
       return _state;
     }
 
-    KRYS_NODISCARD web::TimingFunction *GetTimingFunction() const noexcept
-    {
-      return _timingFunction.get();
-    }
-
   private:
-    void ApplyInternal(ApplicationResult &applicationResults, const web::GraphicsLayerAnimationValue &from,
-                       const web::GraphicsLayerAnimationValue &to, float progress) noexcept;
+    void ApplyInternal(ApplicationResult &applicationResults, const web::GraphicsLayerKeyframe &from,
+                       const web::GraphicsLayerKeyframe &to, float progress) noexcept;
 
     KRYS_NODISCARD web::Seconds ComputeTotalRunningTime(MonotonicTime::duration time) noexcept;
   };

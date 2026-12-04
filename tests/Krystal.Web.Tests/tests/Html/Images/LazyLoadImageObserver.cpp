@@ -61,7 +61,7 @@ namespace krys::web::tests
       KRYS_NODISCARD bool PaintsAnImage() noexcept
       {
         (void)Document->UpdateLayout();
-        display_list::RecorderImpl recorder(
+        DisplayListRecorder recorder(
           SizeF(static_cast<float>(ViewSize.Width()), static_cast<float>(ViewSize.Height())));
         Frame().View()->PaintContents(recorder, RectI(PointI(), ViewSize));
         return recorder.TakeDisplayList()->AsText({}).contains(u8"draw-native-image");

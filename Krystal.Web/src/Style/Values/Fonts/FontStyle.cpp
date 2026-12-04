@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
 #include "Krystal.Web/Css/Values/FontStyleWithAngleValue.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"

@@ -67,7 +67,7 @@ namespace krys::web::css::parse_property
                                                               PropertyParserState &state) noexcept
   {
     // blur() = blur( <length [0,∞]>? )
-    // https://drafts.fxtf.org/filter-effects/#funcdef-filter-blur
+    // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-blur
 
     auto args = ConsumeFunction(range);
     if (args.IsAtEnd())
@@ -88,7 +88,7 @@ namespace krys::web::css::parse_property
                                                                           PropertyParserState &state) noexcept
   {
     // brightness() = brightness( [ <number [0,∞]> | <percentage [0,∞]> ]? )
-    // https://drafts.fxtf.org/filter-effects/#funcdef-filter-brightness
+    // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-brightness
 
     auto args = ConsumeFunction(range);
     if (args.IsAtEnd())
@@ -109,7 +109,7 @@ namespace krys::web::css::parse_property
                                                                       PropertyParserState &state) noexcept
   {
     // contrast() = contrast( [ <number [0,∞]> | <percentage [0,∞]> ]? )
-    // https://drafts.fxtf.org/filter-effects/#funcdef-filter-contrast
+    // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-contrast
 
     auto args = ConsumeFunction(range);
     if (args.IsAtEnd())
@@ -130,7 +130,7 @@ namespace krys::web::css::parse_property
                                                                           PropertyParserState &state) noexcept
   {
     // drop-shadow() = drop-shadow( [ <color>? && [<length>{2} <length [0,∞]>?] ] )
-    // https://drafts.fxtf.org/filter-effects/#funcdef-filter-drop-shadow
+    // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-drop-shadow
 
     auto args = ConsumeFunction(range);
 
@@ -203,7 +203,7 @@ namespace krys::web::css::parse_property
                                                                         PropertyParserState &state) noexcept
   {
     // grayscale() = grayscale( [ <number [0,1(clamp upper)] > | <percentage [0,100(clamp upper)]> ]? )
-    // https://drafts.fxtf.org/filter-effects/#funcdef-filter-grayscale
+    // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-grayscale
 
     auto args = ConsumeFunction(range);
     if (args.IsAtEnd())
@@ -224,7 +224,7 @@ namespace krys::web::css::parse_property
                                                                         PropertyParserState &state) noexcept
   {
     // hue-rotate() = hue-rotate( [ <angle> | <zero> ]? )
-    // https://drafts.fxtf.org/filter-effects/#funcdef-filter-hue-rotate
+    // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-hue-rotate
 
     auto args = ConsumeFunction(range);
     if (args.IsAtEnd())
@@ -246,7 +246,7 @@ namespace krys::web::css::parse_property
                                                                   PropertyParserState &state) noexcept
   {
     // invert() = invert( [ <number [0,1(clamp upper)] > | <percentage [0,100(clamp upper)]> ]? )
-    // https://drafts.fxtf.org/filter-effects/#funcdef-filter-invert
+    // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-invert
 
     auto args = ConsumeFunction(range);
     if (args.IsAtEnd())
@@ -267,7 +267,7 @@ namespace krys::web::css::parse_property
                                                                     PropertyParserState &state) noexcept
   {
     // opacity() = opacity( [ <number [0,1(clamp upper)] > | <percentage [0,100(clamp upper)]> ]? )
-    // https://drafts.fxtf.org/filter-effects/#funcdef-filter-opacity
+    // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-opacity
 
     auto args = ConsumeFunction(range);
     if (args.IsAtEnd())
@@ -288,7 +288,7 @@ namespace krys::web::css::parse_property
                                                                       PropertyParserState &state) noexcept
   {
     // saturate() = saturate( [ <number [0,∞]> | <percentage [0,∞]> ]? )
-    // https://drafts.fxtf.org/filter-effects/#funcdef-filter-saturate
+    // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-saturate
 
     auto args = ConsumeFunction(range);
     if (args.IsAtEnd())
@@ -309,7 +309,7 @@ namespace krys::web::css::parse_property
                                                                 PropertyParserState &state) noexcept
   {
     // sepia() = sepia( [ <number [0,1(clamp upper)] > | <percentage [0,100(clamp upper)]> ]? )
-    // https://drafts.fxtf.org/filter-effects/#funcdef-filter-sepia
+    // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-sepia
 
     auto args = ConsumeFunction(range);
     if (args.IsAtEnd())
@@ -332,7 +332,7 @@ namespace krys::web::css::parse_property
     // <filter-value-list> = [ <filter-function> | <url> ]+
     // <filter-function> = <blur()> | <brightness()> | <contrast()> | <drop-shadow()> | <grayscale()> |
     // <hue-rotate()> | <invert()> | <opacity()> | <sepia()> | <saturate()>
-    // https://drafts.fxtf.org/filter-effects/#typedef-filter-value-list
+    // https://drafts.csswg.org/filter-effects-1/#typedef-filter-value-list
 
     auto rangeCopy = range;
 

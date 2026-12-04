@@ -39,8 +39,6 @@ namespace krys::web
     explicit SVGPathAbsoluteConverter(SVGPathConsumer &) noexcept;
 
   private:
-    void IncrementPathSegmentCount() noexcept final;
-
     KRYS_NODISCARD bool ContinueConsuming() noexcept final;
 
     // Used in PathParsingMode::UnalteredParsing/PathParsingMode::NormalizedParsing modes.

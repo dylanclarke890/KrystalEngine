@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 
@@ -15,10 +15,10 @@ namespace krys::web::tests
       (void)FontDatabase::Singleton().AddFontFile(std::filesystem::path {KRYS_WEB_TESTS_DATA_DIR} / "fonts"
                                                   / "Ahem.ttf");
       FontCascadeDescription description;
-      description.SetFamilies({StringAtom {family}});
+      description.Families = {StringAtom {family}};
       description.SetComputedSize(20);
-      description.SetKerning(kerning);
-      description.SetTextRenderingMode(textRendering);
+      description.FontKerning = kerning;
+      description.RenderingMode = textRendering;
       FontCascade cascade {krys::move(description)};
       cascade.Update();
       return cascade;
@@ -26,7 +26,7 @@ namespace krys::web::tests
 
     KRYS_NODISCARD TextRun Rtl(utf8_stringview text)
     {
-      return TextRun {text, 0, 0, ExpansionBehavior::DefaultBehavior(), text::TextDirection::RTL};
+      return TextRun {.Text = text, .Direction = text::TextDirection::RTL};
     }
 
     // Liberation Sans at 20px: A and V are 1366/2048em, and the pair kerns by -152/2048em.
@@ -47,7 +47,7 @@ namespace krys::web::tests
 
     SECTION("Kerning")
     {
-      TextRun run {u8"AV"};
+      TextRun run {.Text = u8"AV"};
       ComplexTextController controller {liberation, run};
       CHECK(controller.TotalAdvance().Width() == Catch::Approx(KernedAV));
       // Text is shaped by default (kerning is on), so widths are kerned.
@@ -65,7 +65,7 @@ namespace krys::web::tests
 
     SECTION("Combining characters are composed")
     {
-      TextRun run {u8"e\u0301x"};
+      TextRun run {.Text = u8"e\u0301x"};
       CHECK(liberation.GetCodePath(run) == FontCascade::CodePath::Complex);
       ComplexTextController controller {liberation, run};
       GlyphBuffer buffer;
@@ -133,7 +133,7 @@ namespace krys::web::tests
       controller.Advance(run.Length(), &buffer, GlyphIterationStyle::IncludePartialGlyphs, &fallbackFonts);
       REQUIRE(fallbackFonts.size() == 1);
       auto &arabic = **fallbackFonts.begin();
-      CHECK(arabic.PlatformData().Face() == &FontDatabase::Singleton().BundledArabicFace());
+      CHECK(arabic.Instance().Face.get() == &FontDatabase::Singleton().BundledArabicFace());
 
       // One glyph a letter (the font draws lam-alef as two joined glyphs), emitted in string order.
       REQUIRE(buffer.Size() == 4);
@@ -157,7 +157,7 @@ namespace krys::web::tests
       CHECK(liberation.Width(Rtl(u8"٣")) > 0);
       auto font = liberation.FontForCombiningCharacterSequence(u8"٣");
       REQUIRE(font);
-      CHECK(font->PlatformData().Face() == &FontDatabase::Singleton().BundledArabicFace());
+      CHECK(font->Instance().Face.get() == &FontDatabase::Singleton().BundledArabicFace());
     }
 
     SECTION("Marks don't advance")
@@ -175,7 +175,7 @@ namespace krys::web::tests
     SECTION("Clusters a family lacks fall back as a whole")
     {
       auto ahem = Cascade(u8"Ahem");
-      TextRun run {u8"a\u0301"};
+      TextRun run {.Text = u8"a\u0301"};
       HashSet<RefPtr<const Font>> fallbackFonts;
       // Shaped widths don't report their fallback fonts; advancing through the glyphs does.
       (void)ahem.Width(run, &fallbackFonts);
@@ -183,10 +183,10 @@ namespace krys::web::tests
       ComplexTextController controller {ahem, run};
       controller.Advance(run.Length(), nullptr, GlyphIterationStyle::IncludePartialGlyphs, &fallbackFonts);
       REQUIRE(fallbackFonts.size() == 1);
-      CHECK((*fallbackFonts.begin())->PlatformData().Face() == &FontDatabase::Singleton().BundledFace());
+      CHECK((*fallbackFonts.begin())->Instance().Face == &FontDatabase::Singleton().BundledFace());
       auto font = ahem.FontForCombiningCharacterSequence(u8"a\u0301");
       REQUIRE(font);
-      CHECK(font->PlatformData().Face() == &FontDatabase::Singleton().BundledFace());
+      CHECK(font->Instance().Face.get() == &FontDatabase::Singleton().BundledFace());
       // A single character keeps the family's font.
       CHECK(ahem.FontForCombiningCharacterSequence(u8"a").get() == ahem.PrimaryFont().get());
     }
@@ -194,11 +194,11 @@ namespace krys::web::tests
     SECTION("Synthesised small caps shape capitals of any UTF-8 length")
     {
       auto smallCaps = liberation;
-      smallCaps.MutableFontDescription().SetVariantCaps(FontVariantCaps::Small);
+      smallCaps.MutableFontDescription().Variants.Caps = FontVariantCaps::Small;
       smallCaps.Update();
 
       // Dotless i (2 bytes) capitalises to I (1 byte), and turned a (2 bytes) to turned A (3 bytes).
-      TextRun run {u8"\u0131x\u0250"};
+      TextRun run {.Text = u8"\u0131x\u0250"};
       ComplexTextController controller {smallCaps, run};
       GlyphBuffer buffer;
       controller.Advance(run.Length(), &buffer);
@@ -210,19 +210,20 @@ namespace krys::web::tests
       CHECK(buffer.UncheckedStringOffsetAt(0) == 0);
       CHECK(buffer.UncheckedStringOffsetAt(1) == 2);
       CHECK(buffer.UncheckedStringOffsetAt(2) == 3);
-      CHECK(controller.TotalAdvance().Width() < liberation.Width(TextRun {u8"IX\u2C6F"}));
+      CHECK(controller.TotalAdvance().Width() < liberation.Width(TextRun {.Text = u8"IX\u2C6F"}));
     }
 
     SECTION("Glyph bounds")
     {
       auto ahem = Cascade(u8"Ahem");
-      auto [ascent, descent] = ComplexTextController::EnclosingGlyphBoundsForTextRun(ahem, TextRun {u8"ab"});
+      auto [ascent, descent] =
+        ComplexTextController::EnclosingGlyphBoundsForTextRun(ahem, TextRun {.Text = u8"ab"});
       CHECK(ascent == Catch::Approx(-16.f));
       CHECK(descent == Catch::Approx(4.f));
 
       GlyphOverflow overflow;
       overflow.ComputeBounds = true;
-      CHECK(ahem.Width(TextRun {u8"ab"}, nullptr, &overflow) == 40);
+      CHECK(ahem.Width(TextRun {.Text = u8"ab"}, nullptr, &overflow) == 40);
       CHECK(overflow.Top.ToFloat() == Catch::Approx(16.f).margin(0.02f));
       CHECK(overflow.Left == 0);
       CHECK(overflow.Right == 0);
@@ -236,16 +237,16 @@ namespace krys::web::tests
 
     // One glyph (a ligature, say) for two two-byte characters.
     utf8_stringview text = u8"\u00E9\u00E9";
-    TextRun run {text};
+    TextRun run {.Text = text};
     Array<SizeF, 1> advances {SizeF {10, 0}};
     Array<PointF, 1> origins {PointF {}};
-    Array<Glyph, 1> glyphs {1};
+    Array<text::Glyph, 1> glyphs {1};
     Array<uint32, 1> indices {0};
     List<Ref<ComplexTextController::ComplexTextRun>> runs;
     runs.push_back(ComplexTextController::ComplexTextRun::Create(advances, origins, glyphs, indices, SizeF {},
                                                                  font, text, 0, 0, 4, true));
     ComplexTextController controller {liberation, run, runs};
-    CHECK(controller.TotalAdvance().Width() == Catch::Approx(10.f + font.SyntheticBoldOffset()));
+    CHECK(controller.TotalAdvance().Width() == Catch::Approx(10.f));
 
     SECTION("A ligature's advance is divided between its characters")
     {

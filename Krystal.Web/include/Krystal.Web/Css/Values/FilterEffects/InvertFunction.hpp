@@ -30,7 +30,7 @@
 namespace krys::web::css
 {
   // invert() = invert( [ <number [0,1(clamp upper)] > | <percentage [0,100(clamp upper)]> ]? )
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-invert
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-invert
   struct Invert
   {
     using Parameter = NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper>;

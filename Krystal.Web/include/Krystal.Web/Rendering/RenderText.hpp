@@ -30,7 +30,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Style/Difference.hpp"
 
@@ -338,7 +338,7 @@ namespace krys::web
     virtual void SetTextInternal(utf8_string text, bool force) noexcept;
 
   private:
-    KRYS_NODISCARD static bool ComputeUseBackslashAsYenSymbol() noexcept;
+    KRYS_NODISCARD bool ComputeUseBackslashAsYenSymbol() const noexcept;
 
     void ComputeFontCodePath() noexcept;
 

@@ -25,7 +25,6 @@
 
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
-#include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontFeatureValues.hpp"
 
 namespace krys::web
@@ -34,7 +33,7 @@ namespace krys::web
                                                  const RefPtr<FontFeatureValues> &fontFeatureValues) noexcept
   {
     FeaturesMap features;
-    auto set = [&](const FontTag &tag, int value)
+    auto set = [&](const text::FontTag &tag, int value)
     {
       features.insert_or_assign(tag, value);
     };
@@ -44,14 +43,14 @@ namespace krys::web
       case FontVariantLigatures::Normal: break;
       case FontVariantLigatures::Yes:
       {
-        set(FontFeatureTag("liga"), 1);
-        set(FontFeatureTag("clig"), 1);
+        set(text::ToFontTag("liga"), 1);
+        set(text::ToFontTag("clig"), 1);
         break;
       }
       case FontVariantLigatures::No:
       {
-        set(FontFeatureTag("liga"), 0);
-        set(FontFeatureTag("clig"), 0);
+        set(text::ToFontTag("liga"), 0);
+        set(text::ToFontTag("clig"), 0);
         break;
       }
     }
@@ -59,73 +58,73 @@ namespace krys::web
     switch (variantSettings.DiscretionaryLigatures)
     {
       case FontVariantLigatures::Normal: break;
-      case FontVariantLigatures::Yes:    set(FontFeatureTag("dlig"), 1); break;
-      case FontVariantLigatures::No:     set(FontFeatureTag("dlig"), 0); break;
+      case FontVariantLigatures::Yes:    set(text::ToFontTag("dlig"), 1); break;
+      case FontVariantLigatures::No:     set(text::ToFontTag("dlig"), 0); break;
     }
 
     switch (variantSettings.HistoricalLigatures)
     {
       case FontVariantLigatures::Normal: break;
-      case FontVariantLigatures::Yes:    set(FontFeatureTag("hlig"), 1); break;
-      case FontVariantLigatures::No:     set(FontFeatureTag("hlig"), 0); break;
+      case FontVariantLigatures::Yes:    set(text::ToFontTag("hlig"), 1); break;
+      case FontVariantLigatures::No:     set(text::ToFontTag("hlig"), 0); break;
     }
 
     switch (variantSettings.ContextualAlternates)
     {
       case FontVariantLigatures::Normal: break;
-      case FontVariantLigatures::Yes:    set(FontFeatureTag("calt"), 1); break;
-      case FontVariantLigatures::No:     set(FontFeatureTag("calt"), 0); break;
+      case FontVariantLigatures::Yes:    set(text::ToFontTag("calt"), 1); break;
+      case FontVariantLigatures::No:     set(text::ToFontTag("calt"), 0); break;
     }
 
     switch (variantSettings.Position)
     {
       case FontVariantPosition::Normal:      break;
-      case FontVariantPosition::Subscript:   set(FontFeatureTag("subs"), 1); break;
-      case FontVariantPosition::Superscript: set(FontFeatureTag("sups"), 1); break;
+      case FontVariantPosition::Subscript:   set(text::ToFontTag("subs"), 1); break;
+      case FontVariantPosition::Superscript: set(text::ToFontTag("sups"), 1); break;
     }
 
     switch (variantSettings.Caps)
     {
       case FontVariantCaps::Normal:    break;
-      case FontVariantCaps::AllSmall:  set(FontFeatureTag("c2sc"), 1); KRYS_FALLTHROUGH;
-      case FontVariantCaps::Small:     set(FontFeatureTag("smcp"), 1); break;
-      case FontVariantCaps::AllPetite: set(FontFeatureTag("c2pc"), 1); KRYS_FALLTHROUGH;
-      case FontVariantCaps::Petite:    set(FontFeatureTag("pcap"), 1); break;
-      case FontVariantCaps::Unicase:   set(FontFeatureTag("unic"), 1); break;
-      case FontVariantCaps::Titling:   set(FontFeatureTag("titl"), 1); break;
+      case FontVariantCaps::AllSmall:  set(text::ToFontTag("c2sc"), 1); KRYS_FALLTHROUGH;
+      case FontVariantCaps::Small:     set(text::ToFontTag("smcp"), 1); break;
+      case FontVariantCaps::AllPetite: set(text::ToFontTag("c2pc"), 1); KRYS_FALLTHROUGH;
+      case FontVariantCaps::Petite:    set(text::ToFontTag("pcap"), 1); break;
+      case FontVariantCaps::Unicase:   set(text::ToFontTag("unic"), 1); break;
+      case FontVariantCaps::Titling:   set(text::ToFontTag("titl"), 1); break;
     }
 
     switch (variantSettings.NumericFigure)
     {
       case FontVariantNumericFigure::Normal:          break;
-      case FontVariantNumericFigure::LiningNumbers:   set(FontFeatureTag("lnum"), 1); break;
-      case FontVariantNumericFigure::OldStyleNumbers: set(FontFeatureTag("onum"), 1); break;
+      case FontVariantNumericFigure::LiningNumbers:   set(text::ToFontTag("lnum"), 1); break;
+      case FontVariantNumericFigure::OldStyleNumbers: set(text::ToFontTag("onum"), 1); break;
     }
 
     switch (variantSettings.NumericSpacing)
     {
       case FontVariantNumericSpacing::Normal:              break;
-      case FontVariantNumericSpacing::ProportionalNumbers: set(FontFeatureTag("pnum"), 1); break;
-      case FontVariantNumericSpacing::TabularNumbers:      set(FontFeatureTag("tnum"), 1); break;
+      case FontVariantNumericSpacing::ProportionalNumbers: set(text::ToFontTag("pnum"), 1); break;
+      case FontVariantNumericSpacing::TabularNumbers:      set(text::ToFontTag("tnum"), 1); break;
     }
 
     switch (variantSettings.NumericFraction)
     {
       case FontVariantNumericFraction::Normal:            break;
-      case FontVariantNumericFraction::DiagonalFractions: set(FontFeatureTag("frac"), 1); break;
-      case FontVariantNumericFraction::StackedFractions:  set(FontFeatureTag("afrc"), 1); break;
+      case FontVariantNumericFraction::DiagonalFractions: set(text::ToFontTag("frac"), 1); break;
+      case FontVariantNumericFraction::StackedFractions:  set(text::ToFontTag("afrc"), 1); break;
     }
 
     switch (variantSettings.NumericOrdinal)
     {
       case FontVariantNumericOrdinal::Normal: break;
-      case FontVariantNumericOrdinal::Yes:    set(FontFeatureTag("ordn"), 1); break;
+      case FontVariantNumericOrdinal::Yes:    set(text::ToFontTag("ordn"), 1); break;
     }
 
     switch (variantSettings.NumericSlashedZero)
     {
       case FontVariantNumericSlashedZero::Normal: break;
-      case FontVariantNumericSlashedZero::Yes:    set(FontFeatureTag("zero"), 1); break;
+      case FontVariantNumericSlashedZero::Yes:    set(text::ToFontTag("zero"), 1); break;
     }
 
     if (!variantSettings.Alternates.IsNormal())
@@ -133,7 +132,7 @@ namespace krys::web
       const auto &values = variantSettings.Alternates.GetValues();
       if (values.HistoricalForms)
       {
-        set(FontFeatureTag("hist"), 1);
+        set(text::ToFontTag("hist"), 1);
       }
 
       if (fontFeatureValues)
@@ -150,8 +149,8 @@ namespace krys::web
           return found->second;
         };
 
-        auto addFeatureTagWithValue =
-          [&](const Maybe<CSSOMString> &name, const FontFeatureValues::Tags &tags, const FontTag &codename)
+        auto addFeatureTagWithValue = [&](const Maybe<CSSOMString> &name, const FontFeatureValues::Tags &tags,
+                                          const text::FontTag &codename)
         {
           if (!name)
           {
@@ -174,7 +173,7 @@ namespace krys::web
         {
           char rightDigit = static_cast<char>('0' + (value % 10));
           char leftDigit = static_cast<char>('0' + (value / 10));
-          return FontTag {codename[0], codename[1], leftDigit, rightDigit};
+          return text::FontTag {codename[0], codename[1], leftDigit, rightDigit};
         };
 
         // For styleset and character-variant, the tag name itself is the actual conveyor of information.
@@ -197,39 +196,39 @@ namespace krys::web
 
         addFeatureTags(values.Styleset, fontFeatureValues->Styleset(), {'s', 's'});
         addFeatureTags(values.CharacterVariant, fontFeatureValues->CharacterVariant(), {'c', 'v'});
-        addFeatureTagWithValue(values.Stylistic, fontFeatureValues->Stylistic(), FontFeatureTag("salt"));
+        addFeatureTagWithValue(values.Stylistic, fontFeatureValues->Stylistic(), text::ToFontTag("salt"));
 
         // "swash" feature sets 2 flags.
-        addFeatureTagWithValue(values.Swash, fontFeatureValues->Swash(), FontFeatureTag("swsh"));
-        addFeatureTagWithValue(values.Swash, fontFeatureValues->Swash(), FontFeatureTag("cswh"));
+        addFeatureTagWithValue(values.Swash, fontFeatureValues->Swash(), text::ToFontTag("swsh"));
+        addFeatureTagWithValue(values.Swash, fontFeatureValues->Swash(), text::ToFontTag("cswh"));
 
-        addFeatureTagWithValue(values.Ornaments, fontFeatureValues->Ornaments(), FontFeatureTag("ornm"));
-        addFeatureTagWithValue(values.Annotation, fontFeatureValues->Annotation(), FontFeatureTag("nalt"));
+        addFeatureTagWithValue(values.Ornaments, fontFeatureValues->Ornaments(), text::ToFontTag("ornm"));
+        addFeatureTagWithValue(values.Annotation, fontFeatureValues->Annotation(), text::ToFontTag("nalt"));
       }
     }
 
     switch (variantSettings.EastAsianVariant)
     {
       case FontVariantEastAsianVariant::Normal:      break;
-      case FontVariantEastAsianVariant::Jis78:       set(FontFeatureTag("jp78"), 1); break;
-      case FontVariantEastAsianVariant::Jis83:       set(FontFeatureTag("jp83"), 1); break;
-      case FontVariantEastAsianVariant::Jis90:       set(FontFeatureTag("jp90"), 1); break;
-      case FontVariantEastAsianVariant::Jis04:       set(FontFeatureTag("jp04"), 1); break;
-      case FontVariantEastAsianVariant::Simplified:  set(FontFeatureTag("smpl"), 1); break;
-      case FontVariantEastAsianVariant::Traditional: set(FontFeatureTag("trad"), 1); break;
+      case FontVariantEastAsianVariant::Jis78:       set(text::ToFontTag("jp78"), 1); break;
+      case FontVariantEastAsianVariant::Jis83:       set(text::ToFontTag("jp83"), 1); break;
+      case FontVariantEastAsianVariant::Jis90:       set(text::ToFontTag("jp90"), 1); break;
+      case FontVariantEastAsianVariant::Jis04:       set(text::ToFontTag("jp04"), 1); break;
+      case FontVariantEastAsianVariant::Simplified:  set(text::ToFontTag("smpl"), 1); break;
+      case FontVariantEastAsianVariant::Traditional: set(text::ToFontTag("trad"), 1); break;
     }
 
     switch (variantSettings.EastAsianWidth)
     {
       case FontVariantEastAsianWidth::Normal:       break;
-      case FontVariantEastAsianWidth::Full:         set(FontFeatureTag("fwid"), 1); break;
-      case FontVariantEastAsianWidth::Proportional: set(FontFeatureTag("pwid"), 1); break;
+      case FontVariantEastAsianWidth::Full:         set(text::ToFontTag("fwid"), 1); break;
+      case FontVariantEastAsianWidth::Proportional: set(text::ToFontTag("pwid"), 1); break;
     }
 
     switch (variantSettings.EastAsianRuby)
     {
       case FontVariantEastAsianRuby::Normal: break;
-      case FontVariantEastAsianRuby::Yes:    set(FontFeatureTag("ruby"), 1); break;
+      case FontVariantEastAsianRuby::Yes:    set(text::ToFontTag("ruby"), 1); break;
     }
 
     return features;
@@ -267,20 +266,5 @@ namespace krys
       return krys::CombineFastHashes(false);
     }
     return krys::CombineFastHashes(true, key.GetValues());
-  }
-}
-
-namespace krys::web
-{
-  TextStream &operator<<(TextStream &ts, FontSmoothingMode mode) noexcept
-  {
-    switch (mode)
-    {
-      case FontSmoothingMode::Auto:                ts << "auto"; break;
-      case FontSmoothingMode::None:                ts << "none"; break;
-      case FontSmoothingMode::Antialiased:         ts << "antialiased"; break;
-      case FontSmoothingMode::SubpixelAntialiased: ts << "subpixel-antialiased"; break;
-    }
-    return ts;
   }
 }

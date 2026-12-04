@@ -54,8 +54,6 @@ namespace krys::web
   public:
     SVGPathConsumer() noexcept = default;
 
-    virtual void IncrementPathSegmentCount() noexcept = 0;
-
     KRYS_NODISCARD virtual bool ContinueConsuming() noexcept = 0;
 
     // Used in UnalteredParsing/NormalizedParsing modes.

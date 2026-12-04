@@ -35,7 +35,7 @@ namespace krys::web::style
   // https://drafts.csswg.org/css-fonts-4/#typedef-opentype-tag
   struct FontOpentypeTag
   {
-    web::FontTag Value;
+    text::FontTag Value;
 
     KRYS_NODISCARD constexpr bool operator==(const FontOpentypeTag &) const noexcept = default;
   };

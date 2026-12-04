@@ -1,16 +1,12 @@
 ﻿#include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Core/Strings/TextStream.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperation.hpp"
+#include "Krystal.Paint/FilterFunction.hpp"
+#include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFactory.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFloatAnimationValue.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerTransform.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerTransformAnimationValue.hpp"
-#include "Krystal.Web/Graphics/NullGraphicsContext.hpp"
-#include "Krystal.Web/Graphics/Transforms/RotateTransformOperation.hpp"
+#include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 
 namespace krys::web::tests
 {
@@ -42,7 +38,7 @@ namespace krys::web::tests
         NeedsDisplayRects.push_back(rect);
       }
 
-      using GraphicsLayer::ValidateFilterOperations;
+      using GraphicsLayer::ValidateFilterKeyframes;
     };
 
     class TestFactory final : public GraphicsLayerFactory
@@ -100,7 +96,7 @@ KRYS_SPECIALIZE_TYPE_TRAITS_GRAPHICSLAYER(krys::web::tests::TestGraphicsLayer, I
 
 namespace krys::web::tests
 {
-  TEST_CASE("GraphicsLayer: children, masks and replicas", "[Graphics][GraphicsLayer]")
+  TEST_CASE("GraphicsLayer: children and masks", "[Graphics][GraphicsLayer]")
   {
     TestClient client;
     auto root = CreateLayer(client, u8"r");
@@ -147,16 +143,11 @@ namespace krys::web::tests
     CHECK_FALSE(mask->IsMaskLayer());
     CHECK_FALSE(mask->Parent());
 
-    auto replica = CreateLayer(client, u8"p");
-    root->SetReplicatedByLayer(replica);
-    CHECK(root->IsReplicated());
-    CHECK(root->ReplicaLayer() == replica.get());
-
     root->SetMaskLayer(mask);
     utf8_string order;
     GraphicsLayer::Traverse(*root, [&](GraphicsLayer &layer) { order += layer.Name(); });
-    // Children, then the replica, then the mask.
-    CHECK(order == u8"repm");
+    // Children, then the mask.
+    CHECK(order == u8"rem");
 
     RefPtr<GraphicsLayer> cleared = e;
     GraphicsLayer::UnparentAndClear(cleared);
@@ -255,20 +246,6 @@ namespace krys::web::tests
             .contains(u8"(paintingPhases [background, foreground])"));
   }
 
-  TEST_CASE("GraphicsLayer: coverage grows in the direction it moves", "[Graphics][GraphicsLayer]")
-  {
-    // No previous visible rect: just the current one.
-    CHECK(GraphicsLayer::AdjustCoverageRectForMovement({}, {}, {0, 0, 100, 100}) == RectF {0, 0, 100, 100});
-
-    // Moving down by 10 pads the bottom by twice that.
-    CHECK(GraphicsLayer::AdjustCoverageRectForMovement({}, {0, 0, 100, 100}, {0, 10, 100, 100})
-          == RectF {0, 10, 100, 120});
-
-    // Moving left by 10 pads the left by twice that.
-    CHECK(GraphicsLayer::AdjustCoverageRectForMovement({}, {50, 0, 100, 100}, {40, 0, 100, 100})
-          == RectF {20, 0, 120, 100});
-  }
-
   TEST_CASE("GraphicsLayer: animations", "[Graphics][GraphicsLayer]")
   {
     SECTION("names")
@@ -278,96 +255,95 @@ namespace krys::web::tests
       CHECK(AnimatedPropertyIDAsString(AnimatedProperty::WebkitBackdropFilter) == u8"backdrop-filter");
     }
 
-    SECTION("keyframe value lists are sorted by key time and copy their values")
+    SECTION("keyframe value lists are sorted by key time")
     {
       GraphicsLayerKeyframeValueList list(AnimatedProperty::Opacity);
-      list.Insert(CreateUnique<GraphicsLayerFloatAnimationValue>(1, 1.f));
-      list.Insert(
-        CreateUnique<GraphicsLayerFloatAnimationValue>(0, 0.f, CubicBezierTimingFunction::Create().get()));
-      list.Insert(CreateUnique<GraphicsLayerFloatAnimationValue>(0.5, 0.25f));
+      TimingFunction ease {CubicBezierTimingFunction::Ease()};
+      list.Insert({1, 1.f});
+      list.Insert({0, 0.f, ease});
+      list.Insert({0.5, 0.25f});
       REQUIRE(list.Size() == 3u);
-      CHECK(list.At(0).KeyTime() == 0);
-      CHECK(list.At(1).KeyTime() == 0.5);
-      CHECK(list.At(2).KeyTime() == 1);
+      CHECK(list.At(0).KeyTime == 0);
+      CHECK(list.At(1).KeyTime == 0.5);
+      CHECK(list.At(2).KeyTime == 1);
 
       GraphicsLayerKeyframeValueList copy(list);
       REQUIRE(copy.Size() == 3u);
-      CHECK(&copy.At(0) != &list.At(0));
-      CHECK(static_cast<const GraphicsLayerFloatAnimationValue &>(copy.At(1)).Value() == 0.25f);
-      // Timing functions are cloned.
-      REQUIRE(copy.At(0).GetTimingFunction());
-      CHECK(copy.At(0).GetTimingFunction() != list.At(0).GetTimingFunction());
-      CHECK(*copy.At(0).GetTimingFunction() == *list.At(0).GetTimingFunction());
+      CHECK(copy.At(1).Get<float>() == 0.25f);
+      CHECK(copy.At(0).Easing == ease);
+      CHECK_FALSE(copy.At(1).Easing);
 
       GraphicsLayerKeyframeValueList transforms(AnimatedProperty::Transform);
-      auto rotate = RotateTransformOperation::Create(45, TransformOperation::Type::Rotate);
-      transforms.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(0, rotate.get()));
-      transforms.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(1, TransformOperations {}));
+      transforms.Insert({0, TransformOperations {TransformOperation(
+                              {RotateOperation {0, 0, 1, 45}, TransformOperationType::Rotate})}});
+      transforms.Insert({1, TransformOperations {}});
       GraphicsLayerKeyframeValueList transformsCopy(AnimatedProperty::Invalid);
       transformsCopy = transforms;
       CHECK(transformsCopy.Property() == AnimatedProperty::Transform);
-      CHECK(static_cast<const GraphicsLayerTransformAnimationValue &>(transformsCopy.At(0)).Value().size()
-            == 1u);
+      CHECK(transformsCopy.At(0).Get<TransformOperations>().size() == 1u);
     }
 
     SECTION("filter keyframes must match, except where empty")
     {
       GraphicsLayerKeyframeValueList list(AnimatedProperty::Filter);
-      list.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(0, FilterOperations {}));
-      list.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(
-        0.5, FilterOperations {{BlurFilterOperation::Create(2)}}));
-      list.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(
-        1, FilterOperations {{BlurFilterOperation::Create(4)}}));
-      CHECK(TestGraphicsLayer::ValidateFilterOperations(list) == 1);
+      list.Insert({0, List<krys::FilterFunction> {}});
+      list.Insert({0.5, List {krys::FilterFunction::Blur(2)}});
+      list.Insert({1, List {krys::FilterFunction::Blur(4)}});
+      CHECK(TestGraphicsLayer::ValidateFilterKeyframes(list) == 1);
 
-      list.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(
-        2,
-        FilterOperations {{BasicColorMatrixFilterOperation::Create(1, FilterOperation::Type::Grayscale)}}));
-      CHECK(TestGraphicsLayer::ValidateFilterOperations(list) == -1);
+      list.Insert({2, List {krys::FilterFunction::ColourFunction(krys::FilterFunction::Kind::Grayscale, 1)}});
+      CHECK(TestGraphicsLayer::ValidateFilterKeyframes(list) == -1);
     }
 
     SECTION("timing")
     {
-      auto animation = GraphicsLayerAnimation::Create();
-      CHECK(animation->IsZeroDuration());
-      animation->SetDuration(2);
-      animation->SetFillMode(GraphicsLayerAnimation::FillMode::Both);
-      animation->SetDirection(GraphicsLayerAnimation::Direction::AlternateReverse);
-      CHECK_FALSE(animation->IsZeroDuration());
-      CHECK(animation->FillsBackwards());
-      CHECK(animation->FillsForwards());
-      CHECK_FALSE(animation->DirectionIsForwards());
-
-      auto copy = GraphicsLayerAnimation::Create(*animation);
-      CHECK(*copy == *animation);
-      copy->SetDelay(1);
-      CHECK_FALSE(*copy == *animation);
-
-      TextStream ts(TextStream::LineMode::SingleLine);
-      ts << *animation;
-      CHECK(
-        ts.Release()
-        == u8" (delay 0.00) (direction alternate-reverse) (duration 2.00) (fill-mode both) (iteration count "
-           u8"1.00) (play-state running) (timing function cubic-bezier(0.25, 0.1, 0.25, 1))");
+      GraphicsLayerAnimation animation;
+      CHECK(animation.IsInstant());
+      animation.Delay = 1;
+      CHECK_FALSE(animation.IsInstant());
+      animation = {.IterationDuration = 2, .Fill = FillMode::Backwards};
+      CHECK_FALSE(animation.IsInstant());
+      CHECK_FALSE(animation.FillsForwards());
+      animation.Fill = FillMode::Both;
+      CHECK(animation.FillsForwards());
     }
   }
 
   TEST_CASE("GraphicsLayerTransform: combines position, anchor point and transforms",
             "[Graphics][GraphicsLayer]")
   {
-    GraphicsLayerTransform transform;
-    transform.SetPosition({10, 20});
-    transform.SetSize({100, 50});
+    TestClient client;
+    auto layer = CreateLayer(client);
+    layer->SetPosition({10, 20});
+    layer->SetSize({100, 50});
     TransformationMatrix scale;
     scale.Scale(2);
-    transform.SetLocalTransform(scale);
-    transform.CombineTransforms({});
+    layer->SetTransform(scale);
+    auto transform = GraphicsLayerTransform::For(*layer, {});
 
     // Scaled about the centre (50, 25), then moved to (10, 20).
-    CHECK(transform.Combined().MapPoint(PointF {0, 0}) == PointF {-40, -5});
-    CHECK(transform.Combined().MapPoint(PointF {50, 25}) == PointF {60, 45});
-
+    CHECK(transform.Layer.MapPoint(PointF {0, 0}) == PointF {-40, -5});
+    CHECK(transform.Layer.MapPoint(PointF {50, 25}) == PointF {60, 45});
     // Children are placed in the layer's coordinates, transformed with it.
-    CHECK(transform.CombinedForChildren().MapPoint(PointF {0, 0}) == PointF {-40, -5});
+    CHECK(transform.Children.MapPoint(PointF {0, 0}) == PointF {-40, -5});
+
+    // The children transform applies about the anchor point too, and the bounds origin scrolls the layer.
+    TransformationMatrix half;
+    half.Scale(0.5);
+    layer->SetChildrenTransform(half);
+    layer->SetBoundsOrigin({5, 5});
+    transform = GraphicsLayerTransform::For(*layer, {});
+    CHECK(transform.Layer.MapPoint(PointF {50, 25}) == PointF {55, 40});
+    CHECK(transform.Children.MapPoint(PointF {50, 25}) == PointF {55, 40});
+    CHECK(transform.Children.MapPoint(PointF {0, 0}) == PointF {5, 15});
+
+    // A layer that doesn't preserve 3D flattens its children; one that does keeps their depth.
+    TransformationMatrix tilt;
+    tilt.Rotate3d(0, 1, 0, 45);
+    layer->SetTransform(tilt);
+    layer->SetChildrenTransform({});
+    CHECK(GraphicsLayerTransform::For(*layer, {}).Children.IsAffine());
+    layer->SetPreserves3D(true);
+    CHECK_FALSE(GraphicsLayerTransform::For(*layer, {}).Children.IsAffine());
   }
 }

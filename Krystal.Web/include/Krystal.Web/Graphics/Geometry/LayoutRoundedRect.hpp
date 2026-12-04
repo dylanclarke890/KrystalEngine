@@ -138,12 +138,6 @@ namespace krys::web
                        _bottomRight.MinDimension()});
     }
 
-    KRYS_NODISCARD LayoutUnit MaximumRadius() const noexcept
-    {
-      return std::max({_topLeft.MinDimension(), _topRight.MinDimension(), _bottomLeft.MinDimension(),
-                       _bottomRight.MinDimension()});
-    }
-
     KRYS_NODISCARD bool operator==(const LayoutRoundedRectRadii &) const noexcept = default;
 
     /// @brief The radii in floating point.
@@ -222,16 +216,6 @@ namespace krys::web
     }
 
     void InflateWithRadii(LayoutUnit size) noexcept;
-
-    void ExpandRadii(LayoutUnit size) noexcept
-    {
-      _radii.Expand(size);
-    }
-
-    void ShrinkRadii(LayoutUnit size) noexcept
-    {
-      _radii.Shrink(size);
-    }
 
     KRYS_NODISCARD bool IsRenderable() const noexcept;
 

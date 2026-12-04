@@ -35,9 +35,7 @@
 #include "Krystal.Web/Css/Values/Color/KeywordColor.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
-#include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
-#include "Krystal.Web/Graphics/Transforms/ScaleTransformOperation.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
@@ -52,7 +50,6 @@
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Style/Values/Text/TextTransform.hpp"
 #include "Krystal.Web/Style/Values/TextDecoration/TextDecorationLine.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/ScaleTransformFunction.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -363,7 +360,7 @@ namespace krys::web
       { return style::Evaluate<float>(fixedStrokeWidth, style::ZoomNeeded {}); },
       [&](const style::StrokeWidth::Percentage &percentageStrokeWidth) -> float
       {
-        // According to the spec, https://drafts.fxtf.org/paint/#stroke-width, the percentage is relative to
+        // According to the spec, https://drafts.csswg.org/fill-stroke-3/#stroke-width, the percentage is relative to
         // the scaled viewport size. The scaled viewport size is the geometric mean of the viewport width and
         // height.
         return percentageStrokeWidth.Value * (viewportSize.Width() + viewportSize.Height()) / 200.0f;

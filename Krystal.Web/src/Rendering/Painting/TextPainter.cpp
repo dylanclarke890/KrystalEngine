@@ -23,9 +23,9 @@
 #include "Krystal.Web/Rendering/Painting/TextPainter.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/Painting/TextBoxPainter.hpp"
 #include "Krystal.Web/Rendering/RenderCombineText.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -119,7 +119,7 @@ namespace krys::web
 
     if (_context.DetectingContentfulPaint())
     {
-      if (!std::ranges::all_of(textRun.Text(), [](char8 c) { return text::IsASCIIWhitespace(c); }))
+      if (!std::ranges::all_of(textRun.Text, [](char8 c) { return text::IsASCIIWhitespace(c); }))
       {
         _context.SetContentfulPaintDetected();
       }
@@ -250,15 +250,16 @@ namespace krys::web
     UpdateGraphicsContext(_context, paintStyle, UseEmphasisMarkColor);
 
     // Combined text takes one emphasis mark, over the middle of its box, drawn upright.
-    static const TextRun objectReplacementCharacterTextRun {utf8_stringview {u8"\uFFFC"}};
+    static const TextRun objectReplacementCharacterTextRun {.Text = utf8_stringview {u8"\uFFFC"}};
     const auto &emphasisMarkTextRun = _combinedText ? objectReplacementCharacterTextRun : textRun;
     auto emphasisMarkTextOrigin = textOrigin;
     if (_combinedText)
     {
       auto boxOrigin = boxRect.Location();
       emphasisMarkTextOrigin = {boxOrigin.X() + boxRect.Width() / 2,
-                                boxOrigin.Y() + static_cast<float>(_font.MetricsOfPrimaryFont().IntAscent())};
-      _context.ConcatCTM(Rotation(boxRect, RotationDirection::Clockwise));
+                                boxOrigin.Y()
+                                  + static_cast<float>(_font.MetricsOfPrimaryFont().RoundedAscent())};
+      _context.ConcatTransform(Rotation(boxRect, RotationDirection::Clockwise));
     }
 
     // FIXME: Truncate right-to-left text correctly.
@@ -268,7 +269,7 @@ namespace krys::web
 
     if (_combinedText)
     {
-      _context.ConcatCTM(Rotation(boxRect, RotationDirection::Counterclockwise));
+      _context.ConcatTransform(Rotation(boxRect, RotationDirection::Counterclockwise));
     }
   }
 

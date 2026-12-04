@@ -156,7 +156,7 @@ namespace krys::web
         return nullptr;
       }
 
-      return Add(run.Text(), entry);
+      return Add(run.Text, entry);
     }
 
     void Clear() noexcept
@@ -217,7 +217,7 @@ namespace krys::web
         return true;
       }
 
-      for (text::CodePointIterator it {textRun.Text()}; !it.AtEnd(); ++it)
+      for (text::CodePointIterator it {textRun.Text}; !it.AtEnd(); ++it)
       {
         if (text_spacing::IsIdeograph(*it))
         {

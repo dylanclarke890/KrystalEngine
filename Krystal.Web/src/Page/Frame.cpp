@@ -342,12 +342,6 @@ namespace krys::web
     }
   }
 
-  EnumSet<FilterRenderingMode> Frame::PreferredFilterRenderingModes(const GraphicsContext &) noexcept
-  {
-    // There's no software rendering: the drawing backend applies filters on the GPU.
-    return {FilterRenderingMode::Accelerated, FilterRenderingMode::GraphicsContext};
-  }
-
   void Frame::ScheduleRenderingUpdate(EnumSet<RenderingUpdateStep> requestedSteps) noexcept
   {
     if (!_renderingUpdateDepth)

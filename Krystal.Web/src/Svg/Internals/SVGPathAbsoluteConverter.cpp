@@ -31,11 +31,6 @@ namespace krys::web
   {
   }
 
-  void SVGPathAbsoluteConverter::IncrementPathSegmentCount() noexcept
-  {
-    _consumer.IncrementPathSegmentCount();
-  }
-
   bool SVGPathAbsoluteConverter::ContinueConsuming() noexcept
   {
     return _consumer.ContinueConsuming();

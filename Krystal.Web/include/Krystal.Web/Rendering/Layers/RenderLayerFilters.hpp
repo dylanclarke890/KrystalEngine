@@ -37,11 +37,9 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterRenderingMode.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextSwitcher.hpp"
-#include "Krystal.Web/Rendering/Painting/CSSFilterRenderer.hpp"
 
 namespace krys::web
 {
@@ -62,14 +60,13 @@ namespace krys::web
   private:
     WeakPtr<RenderLayer> _layer;
 
-    LayoutRect _dirtySourceRect;
     LayoutRect _repaintRect;
 
     SizeF _filterScale {1, 1};
 
-    EnumSet<FilterRenderingMode> _preferredFilterRenderingModes {FilterRenderingMode::Software};
-
-    RefPtr<CSSFilterRenderer> _filter;
+    Maybe<FilterChain> _filter;
+    bool _hasFilterThatMovesPixels {false};
+    bool _hasFilterThatShouldBeRestrictedBySecurityOrigin {false};
     UniquePtr<GraphicsContextSwitcher> _targetSwitcher;
 
     List<Ref<Element>> _internalSVGReferences;
@@ -82,21 +79,6 @@ namespace krys::web
     void DetachFromLayer() noexcept
     {
       _layer = nullptr;
-    }
-
-    KRYS_NODISCARD const LayoutRect &DirtySourceRect() const noexcept
-    {
-      return _dirtySourceRect;
-    }
-
-    void ExpandDirtySourceRect(const LayoutRect &rect) noexcept
-    {
-      _dirtySourceRect.Unite(rect);
-    }
-
-    KRYS_NODISCARD CSSFilterRenderer *Filter() const noexcept
-    {
-      return _filter.get();
     }
 
     void ClearFilter() noexcept;
@@ -126,7 +108,6 @@ namespace krys::web
     /// @return The context to draw them into, or null when the filter can't apply.
     GraphicsContext *BeginFilterEffect(RenderElement &renderer, GraphicsContext &context,
                                        const LayoutRect &filterBoxRect, const LayoutRect &dirtyRect,
-                                       const LayoutRect &layerRepaintRect,
                                        const LayoutRect &clipRect) noexcept;
 
     /// @brief Finishes drawing through the filter, into @p destinationContext.
@@ -134,10 +115,5 @@ namespace krys::web
 
   private:
     RenderLayerFilters(RenderLayer &layer, SizeF scale) noexcept;
-
-    void ResetDirtySourceRect() noexcept
-    {
-      _dirtySourceRect = LayoutRect();
-    }
   };
 }

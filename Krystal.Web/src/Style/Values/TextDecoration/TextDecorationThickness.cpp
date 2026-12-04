@@ -29,7 +29,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -45,7 +45,7 @@ namespace krys::web::style
     return krys::SwitchOn(
       _value, [&](const css::keywords::Auto &)
       { return style.ComputedFontSize() / textDecorationBaseFontSize; }, [&](const css::keywords::FromFont &)
-      { return style.MetricsOfPrimaryFont().UnderlineThickness().value_or(0); },
+      { return style.MetricsOfPrimaryFont().UnderlineThickness.value_or(0); },
       [&](const TextDecorationThicknessLength &length)
       { return style::Evaluate<float>(length, style.ComputedFontSize(), style.UsedZoomForLength()); });
   }

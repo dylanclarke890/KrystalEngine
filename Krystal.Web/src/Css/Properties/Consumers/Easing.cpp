@@ -35,7 +35,6 @@
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Easing/EasingFunction.hpp"
 #include "Krystal.Web/Css/Values/EasingFunctionValue.hpp"
-#include "Krystal.Web/Graphics/Animation/TimingFunction.hpp"
 #include "Krystal.Web/Style/Values/Easing/EasingFunction.hpp"
 
 namespace krys::web::css::parse_property
@@ -454,8 +453,8 @@ namespace krys::web::css::parse_property
     return {};
   }
 
-  RefPtr<TimingFunction> ParseEasingFunctionDeprecated(const CSSOMString &string,
-                                                       const ParserContext &context) noexcept
+  Maybe<TimingFunction> ParseEasingFunctionDeprecated(const CSSOMString &string,
+                                                      const ParserContext &context) noexcept
   {
     InputStream inputStream {string};
     Tokenizer tokenizer(inputStream);
@@ -469,7 +468,7 @@ namespace krys::web::css::parse_property
     auto result = ConsumeUnresolvedEasingFunction(range, state);
     if (!result)
     {
-      return {};
+      return null;
     }
 
     // Handle trailing whitespace.
@@ -477,7 +476,7 @@ namespace krys::web::css::parse_property
 
     if (!range.IsAtEnd())
     {
-      return {};
+      return null;
     }
 
     return style::CreateTimingFunctionDeprecated(*result);

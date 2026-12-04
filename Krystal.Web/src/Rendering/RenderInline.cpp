@@ -90,7 +90,7 @@ namespace krys::web
       || !HoldsAlternative<css::keywords::Baseline>(Style().VerticalAlign())
       || !Style().TextEmphasisStyle().IsNone()
       || (checkFonts
-          && (!parentStyle->GetFontCascade().MetricsOfPrimaryFont().HasIdenticalAscentDescentAndLineGap(
+          && (!parentStyle->GetFontCascade().MetricsOfPrimaryFont().HasSameRoundedLineMetrics(
                 Style().GetFontCascade().MetricsOfPrimaryFont())
               || parentStyle->SpecifiedLineHeight() != Style().SpecifiedLineHeight()))
       || hasHardLineBreakChildOnly;
@@ -100,11 +100,10 @@ namespace krys::web
       // Have to check the first line style as well.
       parentStyle = &Parent()->FirstLineStyle();
       const auto &childStyle = FirstLineStyle();
-      mayAffectLayout =
-        !parentStyle->GetFontCascade().MetricsOfPrimaryFont().HasIdenticalAscentDescentAndLineGap(
-          childStyle.GetFontCascade().MetricsOfPrimaryFont())
-        || !HoldsAlternative<css::keywords::Baseline>(childStyle.VerticalAlign())
-        || parentStyle->SpecifiedLineHeight() != childStyle.SpecifiedLineHeight();
+      mayAffectLayout = !parentStyle->GetFontCascade().MetricsOfPrimaryFont().HasSameRoundedLineMetrics(
+                          childStyle.GetFontCascade().MetricsOfPrimaryFont())
+                        || !HoldsAlternative<css::keywords::Baseline>(childStyle.VerticalAlign())
+                        || parentStyle->SpecifiedLineHeight() != childStyle.SpecifiedLineHeight();
     }
     return mayAffectLayout;
   }

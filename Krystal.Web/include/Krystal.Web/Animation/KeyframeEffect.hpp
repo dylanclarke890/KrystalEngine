@@ -37,8 +37,7 @@
 #include "Krystal.Web/Animation/Keyframes/KeyframeInterpolation.hpp"
 #include "Krystal.Web/Animation/Timelines/TimelineRangeOffset.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Graphics/Animation/IterationCompositeOperation.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
+#include "Krystal.Web/Graphics/Blending/IterationCompositeOperation.hpp"
 #include "Krystal.Web/Style/Interpolation/InterpolationClient.hpp"
 #include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"
@@ -53,6 +52,7 @@ namespace krys::web
 {
   class Document;
   class Element;
+  struct GraphicsLayerAnimation;
   class ViewTimeline;
 
   /// @brief An animation effect that animates properties of an element, or of one of its pseudo-elements,
@@ -99,7 +99,7 @@ namespace krys::web
 
     struct ParsedKeyframe : ComputedKeyframe
     {
-      RefPtr<web::TimingFunction> TimingFunction;
+      krys::TimingFunction TimingFunction;
       Ref<css::MutableStyleProperties> Style;
 
       ParsedKeyframe() noexcept;
@@ -423,7 +423,7 @@ namespace krys::web
 
     void UpdateAcceleratedActions() noexcept;
 
-    KRYS_NODISCARD Ref<const GraphicsLayerAnimation> BackingAnimationForCompositedRenderer() noexcept;
+    KRYS_NODISCARD GraphicsLayerAnimation BackingAnimationForCompositedRenderer() noexcept;
 
     void ComputeAcceleratedPropertiesState() noexcept;
 
@@ -458,9 +458,9 @@ namespace krys::web
     void SetAnimatedPropertiesInStyle(RenderStyle &targetStyle,
                                       const ComputedEffectTiming &computedTiming) const noexcept;
 
-    KRYS_NODISCARD const web::TimingFunction *TimingFunctionForKeyframeAtIndex(size_t index) const noexcept;
+    KRYS_NODISCARD const krys::TimingFunction *TimingFunctionForKeyframeAtIndex(size_t index) const noexcept;
 
-    KRYS_NODISCARD const web::TimingFunction *
+    KRYS_NODISCARD const krys::TimingFunction *
       TimingFunctionForBlendingKeyframe(const BlendingKeyframe &keyframe) const noexcept;
 
     void ComputeStackingContextImpact() noexcept;
@@ -531,7 +531,7 @@ namespace krys::web
       return _blendingKeyframes.Size();
     }
 
-    KRYS_NODISCARD const web::TimingFunction *
+    KRYS_NODISCARD const krys::TimingFunction *
       TimingFunctionForKeyframe(const KeyframeInterpolation::Keyframe &keyframe) const noexcept final;
 
     KRYS_NODISCARD bool

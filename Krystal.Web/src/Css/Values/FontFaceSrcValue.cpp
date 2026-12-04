@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCustomPlatformData.hpp"
+#include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
 #include "Krystal.Web/Loader/Cache/CachedFont.hpp"
 #include "Krystal.Web/Loader/Cache/CachedFontLoadRequest.hpp"
 
@@ -100,7 +100,7 @@ namespace krys::web::css
     }
     else
     {
-      if (!FontCustomPlatformData::SupportsFormat(_format))
+      if (!WebFontData::SupportsFormat(_format))
       {
         return nullptr;
       }
@@ -108,7 +108,7 @@ namespace krys::web::css
 
     for (auto technology : _technologies)
     {
-      if (!FontCustomPlatformData::SupportsTechnology(technology))
+      if (!WebFontData::SupportsTechnology(technology))
       {
         return nullptr;
       }

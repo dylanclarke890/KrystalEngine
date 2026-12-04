@@ -3,17 +3,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
-#include "Krystal.Web/Graphics/Filters/FEBlend.hpp"
-#include "Krystal.Web/Graphics/Filters/FEComponentTransfer.hpp"
-#include "Krystal.Web/Graphics/Filters/FEComposite.hpp"
-#include "Krystal.Web/Graphics/Filters/FEDiffuseLighting.hpp"
-#include "Krystal.Web/Graphics/Filters/FEFlood.hpp"
-#include "Krystal.Web/Graphics/Filters/FEMerge.hpp"
-#include "Krystal.Web/Graphics/Filters/FEOffset.hpp"
-#include "Krystal.Web/Graphics/Filters/PointLightSource.hpp"
-#include "Krystal.Web/Graphics/Filters/SourceGraphic.hpp"
-#include "Krystal.Web/Graphics/Filters/SpotLightSource.hpp"
-#include "Krystal.Web/Graphics/NullGraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFEBlendElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFEColorMatrixElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFECompositeElement.hpp"
@@ -46,20 +36,19 @@ namespace krys::web::tests
         return Downcast<T>(Downcast<SVGElement>(ById(id)));
       }
 
-      /// @brief The effect the primitive `#id` creates, given @p inputs, or null.
-      KRYS_NODISCARD RefPtr<FilterEffect> Effect(DOMStringView id,
-                                                 const FilterEffectVector &inputs = {}) noexcept
+      /// @brief What the primitive `#id` does, or none when it's invalid.
+      KRYS_NODISCARD Maybe<FilterPrimitive::Effect> Effect(DOMStringView id) noexcept
       {
         NullGraphicsContext context;
-        return Primitive(id).GetFilterEffect(inputs, context);
+        return Primitive(id).CreateFilterPrimitive(context);
       }
 
       template <typename T>
-      KRYS_NODISCARD T &EffectAs(DOMStringView id) noexcept
+      KRYS_NODISCARD T EffectAs(DOMStringView id) noexcept
       {
         auto effect = Effect(id);
-        krys_assert(effect);
-        return Downcast<T>(*effect);
+        krys_assert(effect && std::holds_alternative<T>(*effect));
+        return std::get<T>(*effect);
       }
 
       void Set(DOMStringView id, DOMStringView name, DOMStringView value) noexcept
@@ -113,12 +102,7 @@ namespace krys::web::tests
     CHECK(Names(fixture.Primitive(u8"merge").FilterEffectInputsNames())
           == List<utf8_string> {u8"a", u8"", u8"b"});
     CHECK(fixture.Primitive(u8"turbulence").FilterEffectInputsNames().empty());
-
-    // A merge has an input per node.
-    auto merge =
-      fixture.Effect(u8"merge", {SourceGraphic::Create(), SourceGraphic::Create(), SourceGraphic::Create()});
-    REQUIRE(merge);
-    CHECK(merge->NumberOfImageInputs() == 3);
+    CHECK(fixture.Effect(u8"merge"));
   }
 
   TEST_CASE("SVGFilterPrimitiveStandardAttributes: feBlend and feComposite",
@@ -128,16 +112,16 @@ namespace krys::web::tests
                              u8"<feComposite id=arithmetic operator=arithmetic k1=1 k2=.5 k3=-2 k4=x />"
                              u8"<feComposite id=default operator=nope />");
 
-    CHECK(fixture.EffectAs<FEBlend>(u8"multiply").GetBlendMode() == BlendMode::Multiply);
-    CHECK(fixture.EffectAs<FEBlend>(u8"bad").GetBlendMode() == BlendMode::Normal);
+    CHECK(fixture.EffectAs<FilterPrimitive::Blend>(u8"multiply").Mode == BlendMode::Multiply);
+    CHECK(fixture.EffectAs<FilterPrimitive::Blend>(u8"bad").Mode == BlendMode::Normal);
 
-    auto &arithmetic = fixture.EffectAs<FEComposite>(u8"arithmetic");
-    CHECK(arithmetic.Operation() == CompositeOperationType::FECOMPOSITE_OPERATOR_ARITHMETIC);
-    CHECK(arithmetic.K1() == 1.f);
-    CHECK(arithmetic.K2() == .5f);
-    CHECK(arithmetic.K3() == -2.f);
-    CHECK(arithmetic.K4() == 0.f);
-    CHECK(fixture.EffectAs<FEComposite>(u8"default").Operation()
+    auto arithmetic = fixture.EffectAs<FilterPrimitive::Composite>(u8"arithmetic");
+    CHECK(arithmetic.Operator == CompositeOperationType::FECOMPOSITE_OPERATOR_ARITHMETIC);
+    CHECK(arithmetic.K1 == 1.f);
+    CHECK(arithmetic.K2 == .5f);
+    CHECK(arithmetic.K3 == -2.f);
+    CHECK(arithmetic.K4 == 0.f);
+    CHECK(fixture.EffectAs<FilterPrimitive::Composite>(u8"default").Operator
           == CompositeOperationType::FECOMPOSITE_OPERATOR_OVER);
   }
 
@@ -170,18 +154,18 @@ namespace krys::web::tests
                              u8"<feColorMatrix id=short values='1 2 3' />");
 
     // Without values, a matrix is the identity, and a saturation leaves the colours as they are.
-    auto &identity = fixture.EffectAs<FEColorMatrix>(u8"identity");
-    CHECK(identity.GetType() == ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX);
-    REQUIRE(identity.Values().size() == 20);
-    CHECK(identity.Values()[0] == 1.f);
-    CHECK(identity.Values()[1] == 0.f);
-    CHECK(identity.Values()[6] == 1.f);
-    CHECK(identity.Values()[18] == 1.f);
-    CHECK(fixture.EffectAs<FEColorMatrix>(u8"saturate").Values() == List<float> {1});
+    auto identity = fixture.EffectAs<FilterPrimitive::ColourMatrix>(u8"identity");
+    CHECK(identity.Type == ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX);
+    REQUIRE(identity.Values.size() == 20);
+    CHECK(identity.Values[0] == 1.f);
+    CHECK(identity.Values[1] == 0.f);
+    CHECK(identity.Values[6] == 1.f);
+    CHECK(identity.Values[18] == 1.f);
+    CHECK(fixture.EffectAs<FilterPrimitive::ColourMatrix>(u8"saturate").Values == List<float> {1});
 
-    auto &rotate = fixture.EffectAs<FEColorMatrix>(u8"rotate");
-    CHECK(rotate.GetType() == ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE);
-    CHECK(rotate.Values() == List<float> {90});
+    auto rotate = fixture.EffectAs<FilterPrimitive::ColourMatrix>(u8"rotate");
+    CHECK(rotate.Type == ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE);
+    CHECK(rotate.Values == List<float> {90});
 
     // A matrix needs 20 values.
     CHECK_FALSE(fixture.Effect(u8"short"));
@@ -197,21 +181,21 @@ namespace krys::web::tests
       u8"<feConvolveMatrix id=target kernelMatrix='1 2 1 2 4 2 1 2 1' targetY=3 />");
 
     // The divisor defaults to the kernel's sum and the target to its centre.
-    auto &sum = fixture.EffectAs<FEConvolveMatrix>(u8"sum");
-    CHECK(sum.KernelSize() == SizeI {3, 3});
-    CHECK(sum.Divisor() == 16.f);
-    CHECK(sum.Bias() == .5f);
-    CHECK(sum.TargetOffset() == PointI {1, 1});
-    CHECK(sum.EdgeMode() == EdgeModeType::Duplicate);
-    CHECK(sum.KernelUnitLength() == PointF {1, 1});
-    CHECK(sum.PreserveAlpha());
+    auto sum = fixture.EffectAs<FilterPrimitive::ConvolveMatrix>(u8"sum");
+    CHECK(sum.Order == SizeI {3, 3});
+    CHECK(sum.Divisor == 16.f);
+    CHECK(sum.Bias == .5f);
+    CHECK(sum.Target == PointI {1, 1});
+    CHECK(sum.EdgeMode == EdgeModeType::Duplicate);
+    CHECK(sum.KernelUnitLength == SizeF {1, 1});
+    CHECK(sum.PreserveAlpha);
 
-    auto &sized = fixture.EffectAs<FEConvolveMatrix>(u8"sized");
-    CHECK(sized.KernelSize() == SizeI {2, 1});
-    CHECK(sized.Divisor() == 2.f);
-    CHECK(sized.TargetOffset() == PointI {1, 0});
-    CHECK(sized.EdgeMode() == EdgeModeType::None);
-    CHECK(sized.Kernel() == List<float> {1, -1});
+    auto sized = fixture.EffectAs<FilterPrimitive::ConvolveMatrix>(u8"sized");
+    CHECK(sized.Order == SizeI {2, 1});
+    CHECK(sized.Divisor == 2.f);
+    CHECK(sized.Target == PointI {1, 0});
+    CHECK(sized.EdgeMode == EdgeModeType::None);
+    CHECK(sized.Kernel == List<float> {1, -1});
 
     // The kernel must fill the order, and the target must be inside it.
     CHECK_FALSE(fixture.Effect(u8"mismatch"));
@@ -227,16 +211,16 @@ namespace krys::web::tests
       u8"<feFuncR type=gamma amplitude=3 exponent=2 offset=.1 /></feComponentTransfer>");
 
     // The last function for a channel wins; a channel without one, or with an unknown type, is the identity.
-    auto &transfer = fixture.EffectAs<FEComponentTransfer>(u8"transfer");
-    auto red = transfer.RedFunction();
+    auto transfer = fixture.EffectAs<FilterPrimitive::ComponentTransfer>(u8"transfer");
+    const auto &red = transfer.Functions[0];
     CHECK(red.Type == ComponentTransferType::FECOMPONENTTRANSFER_TYPE_GAMMA);
     CHECK(red.Amplitude == 3.f);
     CHECK(red.Exponent == 2.f);
     CHECK(red.Offset == .1f);
-    CHECK(transfer.AlphaFunction().Type == ComponentTransferType::FECOMPONENTTRANSFER_TYPE_TABLE);
-    CHECK(transfer.AlphaFunction().TableValues == List<float> {0, .5f, 1});
-    CHECK(transfer.GreenFunction().Type == ComponentTransferType::FECOMPONENTTRANSFER_TYPE_IDENTITY);
-    CHECK(transfer.BlueFunction().Type == ComponentTransferType::FECOMPONENTTRANSFER_TYPE_UNKNOWN);
+    CHECK(transfer.Functions[3].Type == ComponentTransferType::FECOMPONENTTRANSFER_TYPE_TABLE);
+    CHECK(transfer.Functions[3].TableValues == List<float> {0, .5f, 1});
+    CHECK(transfer.Functions[1].Type == ComponentTransferType::FECOMPONENTTRANSFER_TYPE_IDENTITY);
+    CHECK(transfer.Functions[2].Type == ComponentTransferType::FECOMPONENTTRANSFER_TYPE_UNKNOWN);
   }
 
   TEST_CASE("SVGFilterPrimitiveStandardAttributes: feMorphology, feDisplacementMap and feTurbulence",
@@ -249,25 +233,23 @@ namespace krys::web::tests
       u8"stitchTiles=stitch />"
       u8"<feTurbulence id=bad numOctaves=x baseFrequency=-1 />");
 
-    auto &dilate = fixture.EffectAs<FEMorphology>(u8"dilate");
-    CHECK(dilate.MorphologyOperator() == MorphologyOperatorType::Dilate);
-    CHECK(dilate.RadiusX() == 1.f);
-    CHECK(dilate.RadiusY() == 2.f);
+    auto dilate = fixture.EffectAs<FilterPrimitive::Morphology>(u8"dilate");
+    CHECK(dilate.Operator == MorphologyOperatorType::Dilate);
+    CHECK(dilate.Radius == SizeF {1, 2});
     CHECK(fixture.Primitive(u8"none").IsIdentity());
     CHECK_FALSE(fixture.Primitive(u8"dilate").IsIdentity());
 
-    auto &map = fixture.EffectAs<FEDisplacementMap>(u8"map");
-    CHECK(map.XChannelSelector() == ChannelSelectorType::CHANNEL_R);
-    CHECK(map.YChannelSelector() == ChannelSelectorType::CHANNEL_A);
-    CHECK(map.Scale() == 10.f);
+    auto map = fixture.EffectAs<FilterPrimitive::DisplacementMap>(u8"map");
+    CHECK(map.XChannel == ChannelSelectorType::CHANNEL_R);
+    CHECK(map.YChannel == ChannelSelectorType::CHANNEL_A);
+    CHECK(map.Scale == 10.f);
 
-    auto &noise = fixture.EffectAs<FETurbulence>(u8"noise");
-    CHECK(noise.GetType() == TurbulenceType::FractalNoise);
-    CHECK(noise.BaseFrequencyX() == .1f);
-    CHECK(noise.BaseFrequencyY() == .2f);
-    CHECK(noise.NumOctaves() == 3);
-    CHECK(noise.Seed() == 4.f);
-    CHECK(noise.StitchTiles());
+    auto noise = fixture.EffectAs<FilterPrimitive::Turbulence>(u8"noise");
+    CHECK(noise.Type == TurbulenceType::FractalNoise);
+    CHECK(noise.BaseFrequency == SizeF {.1f, .2f});
+    CHECK(noise.Octaves == 3);
+    CHECK(noise.Seed == 4.f);
+    CHECK(noise.StitchTiles);
 
     // A negative base frequency disables the effect; an octave count that isn't a number is the initial 1.
     CHECK(fixture.Primitive<SVGFETurbulenceElement>(u8"bad").NumOctaves() == 1);
@@ -283,43 +265,43 @@ namespace krys::web::tests
       u8"<feSpotLight id=light x=1 y=2 z=3 pointsAtX=4 limitingConeAngle=30 /></feDiffuseLighting>"
       u8"<feDiffuseLighting id=dark />");
 
-    auto &flood = fixture.EffectAs<FEFlood>(u8"flood");
-    CHECK(flood.FloodColor() == Colour {SRGBA<uint8> {0, 0, 255}});
-    CHECK(flood.FloodOpacity() == .5f);
+    auto flood = fixture.EffectAs<FilterPrimitive::Flood>(u8"flood");
+    CHECK(flood.FloodColour == Colour {SRGBA<uint8> {0, 0, 255}});
+    CHECK(flood.FloodOpacity == .5f);
 
-    auto &lit = fixture.EffectAs<FEDiffuseLighting>(u8"lit");
-    CHECK(lit.LightingColor() == Colour {SRGBA<uint8> {255, 0, 0}});
-    CHECK(lit.DiffuseConstant() == 2.f);
-    CHECK(lit.SurfaceScale() == 3.f);
-    auto &spot = Downcast<SpotLightSource>(lit.GetLightSource());
-    CHECK(spot.Position() == Point3F {1, 2, 3});
-    CHECK(spot.LimitingConeAngle() == 30.f);
+    auto lit = fixture.EffectAs<FilterPrimitive::Lighting>(u8"lit");
+    CHECK_FALSE(lit.Specular);
+    CHECK(lit.LightingColour == Colour {SRGBA<uint8> {255, 0, 0}});
+    CHECK(lit.DiffuseConstant == 2.f);
+    CHECK(lit.SurfaceScale == 3.f);
+    REQUIRE(std::holds_alternative<SpotLight>(lit.Light));
+    const auto &spot = std::get<SpotLight>(lit.Light);
+    CHECK(spot.Position == Point3F {1, 2, 3});
+    CHECK(spot.PointsAt == Point3F {4, 0, 0});
+    CHECK(spot.LimitingConeAngle == 30.f);
 
     // Lighting needs a light source.
     CHECK_FALSE(fixture.Effect(u8"dark"));
   }
 
-  TEST_CASE("SVGFilterPrimitiveStandardAttributes: changing an attribute updates the effect",
+  TEST_CASE("SVGFilterPrimitiveStandardAttributes: a changed attribute changes the primitive",
             "[SVG][Filters][SVGFilterPrimitiveStandardAttributes]")
   {
     PrimitiveFixture fixture(u8"<feOffset id=offset dx=1 /><feTurbulence id=noise stitchTiles=stitch />"
                              u8"<feDiffuseLighting id=lit><fePointLight id=light x=1 /></feDiffuseLighting>");
 
-    auto offset = fixture.Effect(u8"offset");
-    REQUIRE(offset);
     fixture.Set(u8"offset", u8"dx", u8"5");
-    CHECK(fixture.Effect(u8"offset") == offset);
-    CHECK(Downcast<FEOffset>(*offset).Dx() == 5.f);
+    CHECK(fixture.EffectAs<FilterPrimitive::Offset>(u8"offset").Delta == SizeF {5, 0});
 
     // Stitching is turned off by noStitch.
-    auto &noise = fixture.EffectAs<FETurbulence>(u8"noise");
-    REQUIRE(noise.StitchTiles());
+    REQUIRE(fixture.EffectAs<FilterPrimitive::Turbulence>(u8"noise").StitchTiles);
     fixture.Set(u8"noise", u8"stitchTiles", u8"noStitch");
-    CHECK_FALSE(noise.StitchTiles());
+    CHECK_FALSE(fixture.EffectAs<FilterPrimitive::Turbulence>(u8"noise").StitchTiles);
 
-    // A light's attribute updates its lighting's light source.
-    auto &lit = fixture.EffectAs<FEDiffuseLighting>(u8"lit");
+    // A light's attributes are its lighting's light.
     fixture.Set(u8"light", u8"x", u8"7");
-    CHECK(Downcast<PointLightSource>(lit.GetLightSource()).Position().X() == 7.f);
+    const auto light = fixture.EffectAs<FilterPrimitive::Lighting>(u8"lit").Light;
+    REQUIRE(std::holds_alternative<PointLight>(light));
+    CHECK(std::get<PointLight>(light).Position.X() == 7.f);
   }
 }

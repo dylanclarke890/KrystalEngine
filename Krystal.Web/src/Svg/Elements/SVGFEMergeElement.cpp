@@ -20,7 +20,6 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGFEMergeElement.hpp"
-#include "Krystal.Web/Graphics/Filters/FEMerge.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFEMergeNodeElement.hpp"
 #include "Krystal.Web/Svg/Properties/SVGPropertyOwnerRegistry.hpp"
 
@@ -52,9 +51,9 @@ namespace krys::web
     return inputsNames;
   }
 
-  RefPtr<FilterEffect> SVGFEMergeElement::CreateFilterEffect(const FilterEffectVector &inputs,
-                                                             const GraphicsContext &) const noexcept
+  Maybe<FilterPrimitive::Effect>
+    SVGFEMergeElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
   {
-    return FEMerge::Create(static_cast<uint32>(inputs.size()));
+    return FilterPrimitive::Merge {};
   }
 }

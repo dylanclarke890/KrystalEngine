@@ -42,7 +42,7 @@ namespace krys::web::inline_iterator
     float scalingFactor = Renderer().ScalingFactor();
     krys_debug_assert(scalingFactor);
 
-    float baseline = Renderer().ScaledFont().MetricsOfPrimaryFont().Ascent() / scalingFactor;
+    float baseline = Renderer().ScaledFont().MetricsOfPrimaryFont().Ascent / scalingFactor;
     for (auto &fragment : TextFragments())
     {
       auto fragmentRect = RectF {fragment.X, fragment.Y - baseline, fragment.Width, fragment.Height};

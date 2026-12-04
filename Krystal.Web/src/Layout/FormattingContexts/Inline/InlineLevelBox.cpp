@@ -25,7 +25,7 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLevelBox.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/Values/Inline/VerticalAlign.hpp"
@@ -62,7 +62,7 @@ namespace krys::web::layout
         _isLastWithinLayoutBox(positionWithinLayoutBox.contains(PositionWithinLayoutBox::Last)), _type(type),
         _style({&style.GetFontCascade().MetricsOfPrimaryFont(), &style.LineHeight(), style.TextBoxTrim(),
                 style.TextBoxEdge(), style.LineFitEdge(), style.UsedZoomForLength(), style.LineBoxContain(),
-                InlineLayoutUnit(style.GetFontCascade().GetFontDescription().ComputedSize()),
+                InlineLayoutUnit(style.GetFontCascade().GetFontDescription().ComputedSize),
                 css::keywords::Baseline {}})
   {
     _style.VerticalAlignmentValue =
@@ -111,7 +111,7 @@ namespace krys::web::layout
   {
     if (IsPreferredLineHeightFontMetricsBased())
     {
-      return PrimarymetricsOfPrimaryFont().LineSpacing();
+      return PrimarymetricsOfPrimaryFont().LineSpacing;
     }
 
     return krys::SwitchOn(

@@ -28,8 +28,8 @@
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/CompositionUnderline.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Html/Elements/HTMLAnchorElement.hpp"
 #include "Krystal.Web/Infra/TagName.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
@@ -277,7 +277,7 @@ namespace krys::web
     {
       glyphRotation = TextBox().GetWritingMode().IsLineOverLeft() ? RotationDirection::Counterclockwise
                                                                   : RotationDirection::Clockwise;
-      _paintInfo.Context().ConcatCTM(Rotation(_paintRect, *glyphRotation));
+      _paintInfo.Context().ConcatTransform(Rotation(_paintRect, *glyphRotation));
     }
 
     if (_paintInfo.Phase == PaintPhase::Foreground)
@@ -322,7 +322,7 @@ namespace krys::web
     {
       auto backRotation = *glyphRotation == RotationDirection::Clockwise ? RotationDirection::Counterclockwise
                                                                          : RotationDirection::Clockwise;
-      _paintInfo.Context().ConcatCTM(Rotation(_paintRect, backRotation));
+      _paintInfo.Context().ConcatTransform(Rotation(_paintRect, backRotation));
     }
   }
 
@@ -392,8 +392,7 @@ namespace krys::web
     auto selectionRect = LayoutRect {LayoutUnit(_paintRect.X()), LayoutUnit(_paintRect.Y()) - deltaY,
                                      LayoutUnit(_logicalRect.Width()), selectionHeight};
 
-    GetFontCascade().AdjustSelectionRectForText(_renderer.CanUseSimplifiedTextMeasuring().value_or(false),
-                                                _paintTextRun, selectionRect, startOffset, endOffset);
+    GetFontCascade().AdjustSelectionRectForText(_paintTextRun, selectionRect, startOffset, endOffset);
     return selectionRect;
   }
 
@@ -567,9 +566,7 @@ namespace krys::web
           {
             LayoutRect selectionRect = {LayoutUnit(_paintRect.X()), LayoutUnit(_paintRect.Y()),
                                         LayoutUnit(_paintRect.Width()), LayoutUnit(_paintRect.Height())};
-            GetFontCascade().AdjustSelectionRectForText(
-              _renderer.CanUseSimplifiedTextMeasuring().value_or(false), _paintTextRun, selectionRect,
-              startOffset, endOffset);
+            GetFontCascade().AdjustSelectionRectForText(_paintTextRun, selectionRect, startOffset, endOffset);
             snappedPaintRect = SnapRectToDevicePixelsWithWritingDirection(
               selectionRect, _document.DeviceScaleFactor(), _paintTextRun.Ltr());
           }
@@ -605,7 +602,7 @@ namespace krys::web
     // baseline. All other marked text underlines are 1px thick. If there's not enough space the underline
     // will touch or overlap characters.
     int32 lineThickness = 1;
-    auto baseline = Snap(_style.MetricsOfPrimaryFont().Ascent());
+    auto baseline = Snap(_style.MetricsOfPrimaryFont().Ascent);
     if (underline.Thick && _logicalRect.Height() - baseline >= 2)
     {
       lineThickness = 2;
@@ -737,8 +734,8 @@ namespace krys::web
     {
       emphasisMarkOffset =
         *emphasisExistsAndIsAbove
-          ? -Snap(font.MetricsOfPrimaryFont().Ascent()) - font.EmphasisMarkDescent(emphasisMark)
-          : Snap(font.MetricsOfPrimaryFont().Descent()) + font.EmphasisMarkAscent(emphasisMark);
+          ? -Snap(font.MetricsOfPrimaryFont().Ascent) - font.EmphasisMarkDescent(emphasisMark)
+          : Snap(font.MetricsOfPrimaryFont().Descent) + font.EmphasisMarkAscent(emphasisMark);
     }
 
     TextPainter textPainter {context,
@@ -807,14 +804,13 @@ namespace krys::web
     auto characterScanForCodePath = true;
     auto expansion = _textBox.GetBox().GetExpansion();
     auto text = shapedContent.Text.ToString();
-    auto run = TextRun {text,
-                        paintRect.X(),
-                        expansion.HorizontalExpansion,
-                        expansion.Behavior,
-                        _textBox.Direction(),
-                        false /* directionalOverride */,
-                        characterScanForCodePath};
-    run.DisableSpacing();
+    auto run = TextRun {.Text = text,
+                        .Direction = _textBox.Direction(),
+                        .XPos = paintRect.X(),
+                        .Expansion = expansion.HorizontalExpansion,
+                        .ExpansionBehavior = expansion.Behavior,
+                        .CharacterScanForCodePath = characterScanForCodePath,
+                        .SpacingDisabled = true};
 
     textPainter.PaintRange(run, paintRect, TextOriginFromPaintRect(paintRect), 0,
                            static_cast<uint32>(text.size()));
@@ -869,7 +865,7 @@ namespace krys::web
                                                                float textDecorationThickness,
                                                                float autoTextDecorationThickness) noexcept
   {
-    auto center = 2 * styleToUse.MetricsOfPrimaryFont().Ascent() / 3 + autoTextDecorationThickness / 2;
+    auto center = 2 * styleToUse.MetricsOfPrimaryFont().Ascent / 3 + autoTextDecorationThickness / 2;
     return center - textDecorationThickness / 2;
   }
 
@@ -1027,7 +1023,7 @@ namespace krys::web
   {
     if (_isCombinedText)
     {
-      _paintInfo.Context().ConcatCTM(Rotation(_paintRect, RotationDirection::Clockwise));
+      _paintInfo.Context().ConcatTransform(Rotation(_paintRect, RotationDirection::Clockwise));
     }
 
     auto textRun =
@@ -1086,7 +1082,7 @@ namespace krys::web
           overlineOffset(),
           ComputedLinethroughCenter(decoratingBox.Style, textDecorationThickness,
                                     autoTextDecorationThickness),
-          Snap(decoratingBox.Style.MetricsOfPrimaryFont().Ascent()) + 2.f,
+          Snap(decoratingBox.Style.MetricsOfPrimaryFont().Ascent) + 2.f,
           GetWavyStrokeParameters(decoratingBox.Style.ComputedFontSize())};
       };
 
@@ -1097,7 +1093,7 @@ namespace krys::web
 
     if (_isCombinedText)
     {
-      _paintInfo.Context().ConcatCTM(Rotation(_paintRect, RotationDirection::Counterclockwise));
+      _paintInfo.Context().ConcatTransform(Rotation(_paintRect, RotationDirection::Counterclockwise));
     }
   }
 
@@ -1133,7 +1129,7 @@ namespace krys::web
 
     if (_isCombinedText)
     {
-      _paintInfo.Context().ConcatCTM(Rotation(_paintRect, RotationDirection::Clockwise));
+      _paintInfo.Context().ConcatTransform(Rotation(_paintRect, RotationDirection::Clockwise));
     }
 
     auto deviceScaleFactor = _document.DeviceScaleFactor();
@@ -1148,7 +1144,7 @@ namespace krys::web
 
     if (_isCombinedText)
     {
-      _paintInfo.Context().ConcatCTM(Rotation(_paintRect, RotationDirection::Counterclockwise));
+      _paintInfo.Context().ConcatTransform(Rotation(_paintRect, RotationDirection::Counterclockwise));
     }
   }
 
@@ -1172,7 +1168,7 @@ namespace krys::web
     boxOrigin.MoveBy(localPaintOffset);
     if (GetWritingMode().IsVertical())
     {
-      // This is required by the CTM rotation we do for vertical content.
+      // This is required by the transform rotation we do for vertical content.
       boxOrigin.SetX(RoundToDevicePixel(LayoutUnit {boxOrigin.X()}, _document.DeviceScaleFactor()));
     }
     return {boxOrigin, SizeF(_logicalRect.Width(), _logicalRect.Height())};
@@ -1194,10 +1190,10 @@ namespace krys::web
 
   PointF TextBoxPainter::TextOriginFromPaintRect(const RectF &paintRect) const noexcept
   {
-    auto ascent = Snap(_style.MetricsOfPrimaryFont().Ascent());
+    auto ascent = Snap(_style.MetricsOfPrimaryFont().Ascent);
     if (GetWritingMode().IsVertical())
     {
-      // FIXME: This is required by the CTM rotation logic. We should eventually (re)move it though.
+      // FIXME: This is required by the transform rotation logic. We should eventually (re)move it though.
       ascent = RoundToDevicePixel(LayoutUnit {ascent}, _document.DeviceScaleFactor());
     }
 

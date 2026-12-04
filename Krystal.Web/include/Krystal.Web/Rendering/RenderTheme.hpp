@@ -51,7 +51,7 @@ namespace krys::web
   enum class DocumentMarkerLineStyleMode : uint8;
   class FileList;
   class FontCascade;
-  class FontCascadeDescription;
+  struct FontCascadeDescription;
   class GraphicsContext;
   struct PaintInfo;
   class RenderBox;

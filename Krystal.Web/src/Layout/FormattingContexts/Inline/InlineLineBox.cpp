@@ -62,9 +62,8 @@ namespace krys::web::layout
     auto runlogicalTop =
       ancestorInlineBox->LogicalTop() - ancestorInlineBox->InlineBoxContentOffsetForTextBoxTrim();
     auto &metricsOfPrimaryFont = ancestorInlineBox->PrimarymetricsOfPrimaryFont();
-    auto logicalHeight =
-      InlineFormattingUtils::SnapToInt(metricsOfPrimaryFont.Ascent(), *ancestorInlineBox)
-      + InlineFormattingUtils::SnapToInt(metricsOfPrimaryFont.Descent(), *ancestorInlineBox);
+    auto logicalHeight = InlineFormattingUtils::SnapToInt(metricsOfPrimaryFont.Ascent, *ancestorInlineBox)
+                         + InlineFormattingUtils::SnapToInt(metricsOfPrimaryFont.Descent, *ancestorInlineBox);
 
     while (ancestorInlineBox != &_rootInlineBox && !ancestorInlineBox->HasLineBoxRelativeAlignment())
     {

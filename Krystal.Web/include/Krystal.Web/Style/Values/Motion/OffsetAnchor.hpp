@@ -30,7 +30,7 @@
 namespace krys::web::style
 {
   // <'offset-anchor'> = auto | <position>
-  // https://drafts.fxtf.org/motion/#propdef-offset-anchor
+  // https://drafts.csswg.org/motion-1/#propdef-offset-anchor
   struct OffsetAnchor
   {
     OffsetAnchor(css::keywords::Auto keyword) noexcept : _value {keyword}

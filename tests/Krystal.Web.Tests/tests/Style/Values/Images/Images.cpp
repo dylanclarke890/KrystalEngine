@@ -3,8 +3,8 @@
 #include "Krystal.Image/ImageOrientation.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
@@ -248,7 +248,7 @@ namespace krys::web::style::tests
       <div id=fixed style="list-style-image: linear-gradient(red, blue)"></div>
       <div id=current style="color: green; list-style-image: linear-gradient(currentcolor, blue)"></div>)html"};
     fixture.Document->UpdateStyleIfNeeded();
-    display_list::RecorderImpl context(SizeF(10, 10));
+    DisplayListRecorder context(SizeF(10, 10));
     auto imageFor = [&](DOMStringView id, SizeF size)
     {
       auto *renderer = fixture.ById(id).Renderer();

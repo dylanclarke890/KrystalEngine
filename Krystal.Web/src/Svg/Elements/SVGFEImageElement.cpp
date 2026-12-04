@@ -23,8 +23,7 @@
 #include "Krystal.Web/Svg/Elements/SVGFEImageElement.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
-#include "Krystal.Web/Graphics/Filters/FEImage.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
@@ -245,34 +244,31 @@ namespace krys::web
     return {krys::move(imageBuffer), imageRect};
   }
 
-  RefPtr<FilterEffect>
-    SVGFEImageElement::CreateFilterEffect(const FilterEffectVector &,
-                                          const GraphicsContext &destinationContext) const noexcept
+  Maybe<FilterPrimitive::Effect>
+    SVGFEImageElement::CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept
   {
     if (_cachedImage)
     {
       auto *image = _cachedImage->ImageForRenderer(Renderer());
       if (!image || image->IsNull())
       {
-        return nullptr;
+        return null;
       }
-
       auto nativeImage = image->CurrentPreTransformedNativeImage();
       if (!nativeImage)
       {
-        return nullptr;
+        return null;
       }
-
-      auto imageRect = RectF {{}, image->Size()};
-      return FEImage::Create({Ref<NativeImage>(nativeImage)}, imageRect, PreserveAspectRatio());
+      return FilterPrimitive::Image {SourceImage(SourceImage::ImageVariant {Ref<NativeImage>(nativeImage)}),
+                                     RectF {{}, image->Size()}, PreserveAspectRatio()};
     }
-
+    // The referenced element, drawn now.
     auto [imageBuffer, imageRect] = GetImageBufferForEffect(destinationContext);
     if (!imageBuffer)
     {
-      return nullptr;
+      return null;
     }
-
-    return FEImage::Create({Ref<ImageBuffer>(imageBuffer)}, imageRect, PreserveAspectRatio());
+    return FilterPrimitive::Image {SourceImage(SourceImage::ImageVariant {Ref<ImageBuffer>(imageBuffer)}),
+                                   imageRect, PreserveAspectRatio()};
   }
 }

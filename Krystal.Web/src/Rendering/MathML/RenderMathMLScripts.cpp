@@ -26,8 +26,8 @@
  */
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLScripts.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/OpenTypeMathData.hpp"
 #include "Krystal.Web/Rendering/MathML/RenderMathMLOperator.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -318,7 +318,7 @@ namespace krys::web
     else
     {
       // Default heuristic values when you do not have a font.
-      float xHeight = Style().MetricsOfPrimaryFont().XHeight().value_or(0);
+      float xHeight = Style().MetricsOfPrimaryFont().XHeight.value_or(0);
       parameters.SubscriptShiftDown = LayoutUnit(xHeight / 3);
       parameters.SuperscriptShiftUp = LayoutUnit(xHeight);
       parameters.SubscriptBaselineDropMin = LayoutUnit(xHeight / 2);

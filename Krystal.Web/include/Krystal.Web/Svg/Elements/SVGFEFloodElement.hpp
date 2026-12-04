@@ -26,7 +26,7 @@
 namespace krys::web
 {
   /// @brief The `<feFlood>` element: its subregion, filled with its `flood-color` and `flood-opacity`.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEFloodElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEFloodElement
   class SVGFEFloodElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEFloodElement);
@@ -38,11 +38,8 @@ namespace krys::web
       SVGPropertyOwnerRegistry<SVGFEFloodElement, SVGFilterPrimitiveStandardAttributes>;
 
   private:
-    bool SetFilterEffectAttribute(FilterEffect &effect, const QualifiedName &attributeName) noexcept final;
-
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateFilterEffect(const FilterEffectVector &inputs,
-                         const GraphicsContext &destinationContext) const noexcept final;
+    KRYS_NODISCARD Maybe<FilterPrimitive::Effect>
+      CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept final;
   };
 }
 

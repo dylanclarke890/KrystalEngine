@@ -147,15 +147,7 @@ namespace krys::web::tests
   (change-flags [fill-rule])
   (fill-rule EVEN-ODD))
 (fill-path
-  (path add rounded rect at (0,0) size 48x28
-    (top-left width=8 height=8)
-    (top-right width=8 height=8)
-    (bottom-left width=8 height=8)
-    (bottom-right width=8 height=8), add rounded rect at (4,4) size 40x20
-    (top-left width=4 height=4)
-    (top-right width=4 height=4)
-    (bottom-left width=4 height=4)
-    (bottom-right width=4 height=4))))");
+  (path move to (8,0), add line to (40,0), add curve to (44.42,0) (48,3.58) (48,8), add line to (48,20), add curve to (48,24.42) (44.42,28) (40,28), add line to (8,28), add curve to (3.58,28) (0,24.42) (0,20), add line to (0,8), add curve to (0,3.58) (3.58,0) (8,0), close subpath, move to (8,4), add line to (40,4), add curve to (42.21,4) (44,5.79) (44,8), add line to (44,20), add curve to (44,22.21) (42.21,24) (40,24), add line to (8,24), add curve to (5.79,24) (4,22.21) (4,20), add line to (4,8), add curve to (4,5.79) (5.79,4) (8,4), close subpath)))");
 
     CHECK(Painted(u8"<style>body{margin:0}div{width:40px;height:20px;border:1px solid "
                   u8"black;border-radius:8px;background:rgba(255,255,0,.5)}</style><div></div>")
@@ -178,15 +170,7 @@ namespace krys::web::tests
   (change-flags [fill-rule])
   (fill-rule EVEN-ODD))
 (fill-path
-  (path add rounded rect at (0,0) size 42x22
-    (top-left width=8 height=8)
-    (top-right width=8 height=8)
-    (bottom-left width=8 height=8)
-    (bottom-right width=8 height=8), add rounded rect at (1,1) size 40x20
-    (top-left width=7 height=7)
-    (top-right width=7 height=7)
-    (bottom-left width=7 height=7)
-    (bottom-right width=7 height=7)))
+  (path move to (8,0), add line to (34,0), add curve to (38.42,0) (42,3.58) (42,8), add line to (42,14), add curve to (42,18.42) (38.42,22) (34,22), add line to (8,22), add curve to (3.58,22) (0,18.42) (0,14), add line to (0,8), add curve to (0,3.58) (3.58,0) (8,0), close subpath, move to (8,1), add line to (34,1), add curve to (37.87,1) (41,4.13) (41,8), add line to (41,14), add curve to (41,17.87) (37.87,21) (34,21), add line to (8,21), add curve to (4.13,21) (1,17.87) (1,14), add line to (1,8), add curve to (1,4.13) (4.13,1) (8,1), close subpath))
 (end-transparency-layer)
 (restore))");
   }
@@ -389,7 +373,7 @@ namespace krys::web::tests
     auto solid = Painted(u8"<style>body{margin:0}div{width:40px;height:20px;border:4px solid "
                          u8"transparent;background:green border-area}</style><div></div>");
     CHECK(solid.contains(u8R"((clip-path
-  (path add rect at (0,0) size 48x28, add rect at (4,4) size 40x20)
+  (path move to (0,0), add line to (48,0), add line to (48,28), add line to (0,28), close subpath, move to (4,4), add line to (44,4), add line to (44,24), add line to (4,24), close subpath)
   (wind-rule EVEN-ODD)))"));
     CHECK_FALSE(solid.contains(u8"(begin-transparency-layer"));
 

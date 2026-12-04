@@ -53,7 +53,7 @@ namespace krys::web
     AnimatableCSSPropertySet _properties;
     UniquePtr<RenderStyle> _style;
     /// @brief The timing function to the next keyframe, or null for the effect's.
-    RefPtr<TimingFunction> _timingFunction;
+    Maybe<TimingFunction> _timingFunction;
     /// @brief The composite operation, or none for the effect's.
     Maybe<krys::CompositeOperation> _compositeOperation;
     bool _containsDirectionAwareProperty {false};
@@ -127,14 +127,14 @@ namespace krys::web
       _style = krys::move(style);
     }
 
-    KRYS_NODISCARD web::TimingFunction *GetTimingFunction() const noexcept
+    KRYS_NODISCARD const TimingFunction *GetTimingFunction() const noexcept
     {
-      return _timingFunction.get();
+      return _timingFunction ? &*_timingFunction : nullptr;
     }
 
-    void SetTimingFunction(const RefPtr<web::TimingFunction> &timingFunction) noexcept
+    void SetTimingFunction(Maybe<TimingFunction> timingFunction) noexcept
     {
-      _timingFunction = timingFunction;
+      _timingFunction = krys::move(timingFunction);
     }
 
     void SetCompositeOperation(Maybe<krys::CompositeOperation> operation) noexcept

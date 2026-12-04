@@ -3,7 +3,7 @@
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Font/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Fonts/FontFamily.hpp"
@@ -73,7 +73,7 @@ namespace krys::web::style::tests
     auto settings = Convert<FontFeatureSettings>(PropertyId::FontFeatureSettings, u8"\"liga\" 0, \"kern\"");
     REQUIRE(settings.Platform().size() == 2);
     // Settings are kept sorted by tag.
-    CHECK(settings.Platform()[0].Tag() == FontFeatureTag("kern"));
+    CHECK(settings.Platform()[0].Tag() == text::ToFontTag("kern"));
     CHECK(settings.Platform()[0].Value() == 1);
     CHECK(settings.Platform()[1].Value() == 0);
     CHECK(Serialised(settings) == "\"kern\", \"liga\" 0");
@@ -204,7 +204,7 @@ namespace krys::web::style::tests
     CHECK(Convert<FontWeight>(PropertyId::FontWeight, u8"bolder").Platform() == FontSelectionValue {700});
     CHECK(Convert<FontWeight>(PropertyId::FontWeight, u8"lighter").Platform() == FontSelectionValue {100});
     auto description = ParentStyle.GetFontDescription();
-    description.SetWeight(BoldWeightValue());
+    description.Selection.Weight = BoldWeightValue();
     ParentStyle.SetFontDescription(krys::move(description));
     CHECK(Convert<FontWeight>(PropertyId::FontWeight, u8"bolder").Platform() == FontSelectionValue {900});
     CHECK(Convert<FontWeight>(PropertyId::FontWeight, u8"lighter").Platform() == FontSelectionValue {400});

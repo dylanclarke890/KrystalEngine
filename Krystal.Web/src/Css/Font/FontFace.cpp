@@ -37,11 +37,11 @@
 #include "Krystal.Web/Css/Values/UnicodeRangeValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontRanges.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCreationContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontRanges.hpp"
 #include "Krystal.Web/Style/ResolveForFont.hpp"
 #include <algorithm>
 #include <utility>
@@ -612,19 +612,19 @@ namespace krys::web::css
 
   namespace
   {
-    KRYS_NODISCARD Font::Visibility GetVisibility(CSSFontFace::Status status,
-                                                  CSSFontFace::FontLoadTiming timing) noexcept
+    KRYS_NODISCARD FontVisibility GetVisibility(CSSFontFace::Status status,
+                                                CSSFontFace::FontLoadTiming timing) noexcept
     {
       switch (status)
       {
         case CSSFontFace::Status::Pending:
-          return timing.BlockPeriod == MonotonicTime::duration::zero() ? Font::Visibility::Visible
-                                                                       : Font::Visibility::Invisible;
-        case CSSFontFace::Status::Loading:  return Font::Visibility::Invisible;
+          return timing.BlockPeriod == MonotonicTime::duration::zero() ? FontVisibility::Visible
+                                                                       : FontVisibility::Invisible;
+        case CSSFontFace::Status::Loading:  return FontVisibility::Invisible;
         case CSSFontFace::Status::TimedOut:
         case CSSFontFace::Status::Failure:
         case CSSFontFace::Status::Success:
-        default:                            return Font::Visibility::Visible;
+        default:                            return FontVisibility::Visible;
       }
     }
   }
@@ -666,9 +666,9 @@ namespace krys::web::css
         case CSSFontFaceSource::Status::Pending:
         case CSSFontFaceSource::Status::Loading:
         {
-          Font::Visibility visibility = GetVisibility(GetStatus(), GetFontLoadTiming());
-          return Font::Create(FontCache::Singleton().LastResortFallbackFont(fontDescription)->PlatformData(),
-                              Font::Origin::Local, FontIsInterstitial::Yes, visibility);
+          FontVisibility visibility = GetVisibility(GetStatus(), GetFontLoadTiming());
+          return Font::Create(FontCache::Singleton().LastResortFallbackFont(fontDescription)->Instance(),
+                              {.IsInterstitial = true, .Visibility = visibility});
         }
         case CSSFontFaceSource::Status::Success:
         {

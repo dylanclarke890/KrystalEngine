@@ -459,8 +459,8 @@ namespace krys::web
     AbstractMatrix result;
     for (const auto &function : *parsedValue)
     {
-      function->Apply(result.Matrix, {0, 0});
-      if (function->Is3DOperation())
+      function.Apply(result.Matrix, {0, 0});
+      if (function.Is3DOperation())
       {
         result.Is2D = false;
       }

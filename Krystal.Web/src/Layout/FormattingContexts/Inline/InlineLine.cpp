@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLine.hpp"
 #include "Krystal.Text/Bidi.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/FormattingConstraints.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineSoftLineBreakItem.hpp"

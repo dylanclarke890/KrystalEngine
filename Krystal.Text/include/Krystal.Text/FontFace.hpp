@@ -116,21 +116,21 @@ namespace krys::text
     }
 
     /// @brief The glyph of `codePoint`, or 0 if the face has none.
-    KRYS_NODISCARD uint32 GlyphIndex(char32 codePoint) const noexcept;
+    KRYS_NODISCARD Glyph GlyphIndex(char32 codePoint) const noexcept;
 
     /// @brief How far the pen moves after `glyph` at `size` pixels per em, unhinted, as text is laid out.
-    KRYS_NODISCARD float Advance(uint32 glyph, float size) const noexcept;
+    KRYS_NODISCARD float Advance(Glyph glyph, float size) const noexcept;
 
     /// @brief Rasterises `glyph` at `size` pixels per em, with the pen `subpixel` pixels (0 to 1) right of a
     /// pixel's left edge, under `linear` (its translation is ignored). Hinting applies only without a
     /// transform or synthetic oblique, as fitting to the grid only means anything on it. Nothing if FreeType
     /// can't load it.
-    KRYS_NODISCARD Maybe<GlyphBitmap> Rasterise(uint32 glyph, float size, float subpixel,
+    KRYS_NODISCARD Maybe<GlyphBitmap> Rasterise(Glyph glyph, float size, float subpixel,
                                                 const AffineTransform &linear = {}) const noexcept;
 
     /// @brief The outline of `glyph` at `size` pixels per em, the pen at the origin, y pointing down, with
     /// the synthetic styles; unhinted. Empty for a glyph without one.
-    KRYS_NODISCARD Path GlyphPath(uint32 glyph, float size) const noexcept;
+    KRYS_NODISCARD Path GlyphPath(Glyph glyph, float size) const noexcept;
 
     /// @brief Whether the face has colour glyphs, which come only as bitmaps.
     KRYS_NODISCARD bool HasColour() const noexcept;

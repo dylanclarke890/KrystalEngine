@@ -30,8 +30,8 @@
 #include "Krystal.Web/Css/Counter/CounterStyle.hpp"
 #include "Krystal.Web/Css/Counter/CounterStyleRegistry.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnFlow.hpp"
@@ -294,7 +294,7 @@ namespace krys::web
       context.Translate(-markerRect.X(), -markerRect.MaxY());
     }
 
-    auto textOrigin = PointF {markerRect.X(), markerRect.Y() + Snap(Style().MetricsOfPrimaryFont().Ascent())};
+    auto textOrigin = PointF {markerRect.X(), markerRect.Y() + Snap(Style().MetricsOfPrimaryFont().Ascent)};
     textOrigin = RoundPointToDevicePixels(LayoutPoint(textOrigin), GetDocument().DeviceScaleFactor(),
                                           GetWritingMode().IsLogicalLeftInlineStart());
     auto text = TextForRun(_textContent, Style());
@@ -313,7 +313,7 @@ namespace krys::web
     if (WidthUsesMetricsOfPrimaryFont())
     {
       auto &fontMetrics = Style().MetricsOfPrimaryFont();
-      auto ascent = Snap(fontMetrics.Ascent());
+      auto ascent = Snap(fontMetrics.Ascent);
       auto bulletWidth = (ascent * 2 / 3 + 1) / 2;
       relativeRect = {1, 3 * (ascent - ascent * 2 / 3) / 2, bulletWidth, bulletWidth};
     }
@@ -380,7 +380,7 @@ namespace krys::web
     else
     {
       SetLogicalWidth(MinPreferredLogicalWidth());
-      SetLogicalHeight(LayoutUnit(Style().MetricsOfPrimaryFont().IntHeight()));
+      SetLogicalHeight(LayoutUnit(Style().MetricsOfPrimaryFont().RoundedHeight()));
       _layoutBounds = LayoutBoundForTextContent(_textContent.TextWithSuffix);
     }
 
@@ -415,7 +415,7 @@ namespace krys::web
     if (IsImage())
     {
       // FIXME: This is a somewhat arbitrary width.
-      LayoutUnit bulletWidth = LayoutUnit(Style().MetricsOfPrimaryFont().IntAscent()) / 2;
+      LayoutUnit bulletWidth = LayoutUnit(Style().MetricsOfPrimaryFont().RoundedAscent()) / 2;
       LayoutSize defaultBulletSize(bulletWidth, bulletWidth);
       LayoutSize imageSize =
         CalculateImageIntrinsicDimensions(_image.get(), defaultBulletSize, ScaleByUsedZoom::No);
@@ -483,12 +483,12 @@ namespace krys::web
     LayoutUnit logicalWidth;
     if (WidthUsesMetricsOfPrimaryFont())
     {
-      logicalWidth = LayoutUnit((font.MetricsOfPrimaryFont().IntAscent() * 2 / 3 + 1) / 2 + 2);
+      logicalWidth = LayoutUnit((font.MetricsOfPrimaryFont().RoundedAscent() * 2 / 3 + 1) / 2 + 2);
     }
     else if (!_textContent.IsEmpty())
     {
       auto text = TextForRun(_textContent, Style());
-      logicalWidth = LayoutUnit(font.Width(TextRun(text)));
+      logicalWidth = LayoutUnit(font.Width(TextRun {.Text = text}));
     }
 
     _minPreferredLogicalWidth = logicalWidth;
@@ -513,7 +513,7 @@ namespace krys::web
 
       if (WidthUsesMetricsOfPrimaryFont())
       {
-        return {LayoutUnit(-1), LayoutUnit(fontMetrics.IntAscent()) - MinPreferredLogicalWidth() + 1};
+        return {LayoutUnit(-1), LayoutUnit(fontMetrics.RoundedAscent()) - MinPreferredLogicalWidth() + 1};
       }
 
       return {0_lu, 0_lu};
@@ -526,7 +526,7 @@ namespace krys::web
         return {-MinPreferredLogicalWidth() - markerPadding, LayoutUnit(markerPadding)};
       }
 
-      int32 offset = fontMetrics.IntAscent() * 2 / 3;
+      int32 offset = fontMetrics.RoundedAscent() * 2 / 3;
       if (WidthUsesMetricsOfPrimaryFont())
       {
         return {LayoutUnit(-offset - markerPadding - 1),
@@ -594,9 +594,9 @@ namespace krys::web
     // This is essentially what we do in LineBoxBuilder::enclosingAscentDescentWithFallbackFonts.
     auto ascentAndDescent = [&](const FontMetrics &fontMetrics)
     {
-      auto ascent = Snap(fontMetrics.Ascent());
-      auto descent = Snap(fontMetrics.Descent());
-      auto halfLeading = (Snap(fontMetrics.LineSpacing()) - (ascent + descent)) / 2.f;
+      auto ascent = Snap(fontMetrics.Ascent);
+      auto descent = Snap(fontMetrics.Descent);
+      auto halfLeading = (Snap(fontMetrics.LineSpacing) - (ascent + descent)) / 2.f;
       return Pair<float, float> {Snap(ascent + halfLeading, SnapDirection::Floor),
                                  Snap(descent + halfLeading, SnapDirection::Ceil)};
     };
@@ -610,11 +610,10 @@ namespace krys::web
 
       HashSet<RefPtr<const Font>> fallbackFonts;
       (void)style.GetFontCascade().Width(
-        TextRun(text, 0, 0, ExpansionBehavior::DefaultBehavior(), style.GetWritingMode().BidiDirection()),
-        &fallbackFonts);
+        TextRun {.Text = text, .Direction = style.GetWritingMode().BidiDirection()}, &fallbackFonts);
       for (const auto &fallbackFont : fallbackFonts)
       {
-        const auto &fontMetrics = fallbackFont->GetFontMetrics();
+        const auto &fontMetrics = fallbackFont->Metrics();
         if (primaryFontHeight >= Snap(fontMetrics.Height(), SnapDirection::Floor))
         {
           // FIXME: Figure out why certain symbols (e.g. disclosure-open) would initiate fallback fonts with

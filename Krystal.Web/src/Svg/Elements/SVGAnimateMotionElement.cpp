@@ -22,7 +22,7 @@
 
 #include "Krystal.Web/Svg/Elements/SVGAnimateMotionElement.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
-#include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
+#include "Krystal.Paint/PathMeasure.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
 #include "Krystal.Web/Svg/Elements/SVGGraphicsElement.hpp"
@@ -207,13 +207,13 @@ namespace krys::web
     krys_debug_assert(!_animationPath.IsEmpty());
 
     float positionOnPath = _animationPath.Length() * percentage;
-    auto traversalState = _animationPath.TraversalStateAtLength(positionOnPath);
-    if (!traversalState.Success())
+    auto measure = _animationPath.MeasureAtLength(positionOnPath);
+    if (!measure.Found())
     {
       return;
     }
 
-    PointF position = traversalState.Current();
+    const PointF position(measure.Point().x, measure.Point().y);
     transform->Translate(position);
   }
 
@@ -267,10 +267,10 @@ namespace krys::web
       }
     }
     float positionOnPath = _animationPath.Length() * percentage;
-    auto traversalState = _animationPath.TraversalStateAtLength(positionOnPath);
+    auto measure = _animationPath.MeasureAtLength(positionOnPath);
 
     // The 'angle' below is in 'degrees'.
-    float angle = traversalState.NormalAngle();
+    float angle = measure.Angle();
     RotateMode rotateMode = GetRotateMode();
     if (rotateMode != RotateAuto && rotateMode != RotateAutoReverse)
     {

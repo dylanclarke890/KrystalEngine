@@ -32,7 +32,7 @@
 namespace krys::web::css
 {
   // drop-shadow() = drop-shadow( [ <color>? && [<length>{2} <length [0,∞]>?] ] )
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-drop-shadow
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-drop-shadow
   struct DropShadow
   {
     Markable<web::css::Color> Color;

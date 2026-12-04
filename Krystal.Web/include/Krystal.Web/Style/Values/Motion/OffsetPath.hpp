@@ -33,7 +33,7 @@
 namespace krys::web::style
 {
   // <'offset-path'> = none | [ [ <ray()> | <url> | <basic-shape> ] || <coord-box> ]
-  // https://drafts.fxtf.org/motion-1/#propdef-offset-path
+  // https://drafts.csswg.org/motion-1/#propdef-offset-path
   struct OffsetPath
   {
     OffsetPath(css::keywords::None) noexcept : _operation {nullptr}

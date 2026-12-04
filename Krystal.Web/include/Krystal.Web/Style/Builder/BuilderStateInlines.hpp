@@ -96,27 +96,27 @@ namespace krys::web::style
 
   inline void BuilderState::SetFontDescriptionIsAbsoluteSize(bool isAbsoluteSize) noexcept
   {
-    if (_style.GetFontDescription().IsAbsoluteSize() == isAbsoluteSize)
+    if (_style.GetFontDescription().IsAbsoluteSize == isAbsoluteSize)
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().SetIsAbsoluteSize(isAbsoluteSize);
+    _style.MutableFontDescriptionWithoutUpdate().IsAbsoluteSize = isAbsoluteSize;
   }
 
   inline void BuilderState::SetFontDescriptionFontSize(float fontSize) noexcept
   {
-    if (_style.GetFontDescription().SpecifiedSize() != fontSize)
+    if (_style.GetFontDescription().SpecifiedSize != fontSize)
     {
       _fontDirty = true;
-      _style.MutableFontDescriptionWithoutUpdate().SetSpecifiedSize(fontSize);
+      _style.MutableFontDescriptionWithoutUpdate().SpecifiedSize = fontSize;
     }
 
     auto computedSize = style::ComputedFontSizeFromSpecifiedSize(
-      fontSize, _style.GetFontDescription().IsAbsoluteSize(), UseSVGZoomRules(), &Style(), GetDocument());
-    if (_style.GetFontDescription().ComputedSize() != computedSize.Size
-        || _style.GetFontDescription().UsedZoomFactor() != computedSize.UsedZoomFactor)
+      fontSize, _style.GetFontDescription().IsAbsoluteSize, UseSVGZoomRules(), &Style(), GetDocument());
+    if (_style.GetFontDescription().ComputedSize != computedSize.Size
+        || _style.GetFontDescription().UsedZoomFactor != computedSize.UsedZoomFactor)
     {
       _fontDirty = true;
       _style.MutableFontDescriptionWithoutUpdate().SetComputedSize(computedSize.Size,
@@ -126,262 +126,260 @@ namespace krys::web::style
 
   inline void BuilderState::SetFontDescriptionFamilies(FontFamilies families) noexcept
   {
-    if (_style.GetFontDescription().Families() == families.ToPlatform()
-        && _style.GetFontDescription().IsSpecifiedFont() == families.IsSpecifiedFont())
+    if (_style.GetFontDescription().Families == families.ToPlatform()
+        && _style.GetFontDescription().IsSpecifiedFont == families.IsSpecifiedFont())
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetFamilies(families.TakePlatform());
-    fontCascade.MutableFontDescription().SetIsSpecifiedFont(families.IsSpecifiedFont());
-    // FIXME: `FontCascade::updateUseBackslashAsYenSymbol()` comes with the font cache.
+    fontCascade.MutableFontDescription().Families = families.TakePlatform();
+    fontCascade.MutableFontDescription().IsSpecifiedFont = families.IsSpecifiedFont();
+    fontCascade.UpdateUseBackslashAsYenSymbol();
   }
 
   inline void BuilderState::SetFontDescriptionFeatureSettings(FontFeatureSettings featureSettings) noexcept
   {
-    if (_style.GetFontDescription().FeatureSettings() == featureSettings.Platform())
+    if (_style.GetFontDescription().FeatureSettings == featureSettings.Platform())
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetFeatureSettings(featureSettings.TakePlatform());
+    fontCascade.MutableFontDescription().FeatureSettings = featureSettings.TakePlatform();
     fontCascade.UpdateRequiresShaping();
   }
 
   inline void BuilderState::SetFontDescriptionFontPalette(const FontPalette &fontPalette) noexcept
   {
-    if (_style.GetFontDescription().GetFontPalette() == fontPalette.Platform())
+    if (_style.GetFontDescription().Palette == fontPalette.Platform())
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().SetFontPalette(fontPalette.Platform());
+    _style.MutableFontDescriptionWithoutUpdate().Palette = fontPalette.Platform();
   }
 
   inline void BuilderState::SetFontDescriptionFontSizeAdjust(FontSizeAdjust fontSizeAdjust) noexcept
   {
-    if (_style.GetFontDescription().GetFontSizeAdjust() == fontSizeAdjust.Platform())
+    if (_style.GetFontDescription().SizeAdjust == fontSizeAdjust.Platform())
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().SetFontSizeAdjust(fontSizeAdjust.Platform());
+    _style.MutableFontDescriptionWithoutUpdate().SizeAdjust = fontSizeAdjust.Platform();
   }
 
   inline void BuilderState::SetFontDescriptionFontStyle(FontStyle fontStyle) noexcept
   {
     auto &description = _style.GetFontDescription();
-    if (description.FontStyleSlope() == fontStyle.PlatformSlope()
-        && description.GetFontStyleAxis() == fontStyle.PlatformAxis())
+    if (description.Selection.Slope == fontStyle.PlatformSlope()
+        && description.StyleAxis == fontStyle.PlatformAxis())
     {
       return;
     }
 
     _fontDirty = true;
     auto &mutableDescription = _style.MutableFontDescriptionWithoutUpdate();
-    mutableDescription.SetFontStyleSlope(fontStyle.PlatformSlope());
-    mutableDescription.SetFontStyleAxis(fontStyle.PlatformAxis());
+    mutableDescription.Selection.Slope = fontStyle.PlatformSlope();
+    mutableDescription.StyleAxis = fontStyle.PlatformAxis();
   }
 
   inline void BuilderState::SetFontDescriptionFontSynthesisSmallCaps(
     FontSynthesisLonghandValue fontSynthesisSmallCaps) noexcept
   {
-    if (_style.GetFontDescription().FontSynthesisSmallCaps() == fontSynthesisSmallCaps)
+    if (_style.GetFontDescription().Synthesis.SmallCaps == fontSynthesisSmallCaps)
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().SetFontSynthesisSmallCaps(
-      krys::move(fontSynthesisSmallCaps));
+    _style.MutableFontDescriptionWithoutUpdate().Synthesis.SmallCaps = krys::move(fontSynthesisSmallCaps);
   }
 
   inline void
     BuilderState::SetFontDescriptionFontSynthesisStyle(FontSynthesisLonghandValue fontSynthesisStyle) noexcept
   {
-    if (_style.GetFontDescription().FontSynthesisStyle() == fontSynthesisStyle)
+    if (_style.GetFontDescription().Synthesis.Style == fontSynthesisStyle)
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().SetFontSynthesisStyle(fontSynthesisStyle);
+    _style.MutableFontDescriptionWithoutUpdate().Synthesis.Style = fontSynthesisStyle;
   }
 
   inline void BuilderState::SetFontDescriptionFontSynthesisWeight(
     FontSynthesisLonghandValue fontSynthesisWeight) noexcept
   {
-    if (_style.GetFontDescription().FontSynthesisWeight() == fontSynthesisWeight)
+    if (_style.GetFontDescription().Synthesis.Weight == fontSynthesisWeight)
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().SetFontSynthesisWeight(fontSynthesisWeight);
+    _style.MutableFontDescriptionWithoutUpdate().Synthesis.Weight = fontSynthesisWeight;
   }
 
   inline void BuilderState::SetFontDescriptionKerning(Kerning kerning) noexcept
   {
-    if (_style.GetFontDescription().GetKerning() == kerning)
+    if (_style.GetFontDescription().FontKerning == kerning)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetKerning(kerning);
+    fontCascade.MutableFontDescription().FontKerning = kerning;
     fontCascade.UpdateEnableKerning();
   }
 
   inline void BuilderState::SetFontDescriptionOpticalSizing(FontOpticalSizing opticalSizing) noexcept
   {
-    if (_style.GetFontDescription().OpticalSizing() == opticalSizing)
+    if (_style.GetFontDescription().OpticalSizing == opticalSizing)
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().SetOpticalSizing(opticalSizing);
+    _style.MutableFontDescriptionWithoutUpdate().OpticalSizing = opticalSizing;
   }
 
   inline void BuilderState::SetFontDescriptionSpecifiedLocale(WebkitLocale specifiedLocale) noexcept
   {
-    if (_style.GetFontDescription().SpecifiedLocale() == specifiedLocale.GetPlatform())
+    if (_style.GetFontDescription().Locale.Specified() == specifiedLocale.GetPlatform())
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().SetSpecifiedLocale(specifiedLocale.TakePlatform());
+    _style.MutableFontDescriptionWithoutUpdate().Locale = FontLocale {specifiedLocale.TakePlatform()};
   }
 
   inline void BuilderState::SetFontDescriptionTextAutospace(TextAutospace textAutospace) noexcept
   {
-    if (_style.GetFontDescription().GetTextAutospace() == ToPlatform<TextAutospace> {}(textAutospace))
+    if (_style.GetFontDescription().Autospace == ToPlatform<TextAutospace> {}(textAutospace))
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().SetTextAutospace(
-      ToPlatform<TextAutospace> {}(textAutospace));
+    _style.MutableFontDescriptionWithoutUpdate().Autospace = ToPlatform<TextAutospace> {}(textAutospace);
   }
 
   inline void BuilderState::SetFontDescriptionTextRenderingMode(TextRenderingMode textRenderingMode) noexcept
   {
-    if (_style.GetFontDescription().GetTextRenderingMode() == textRenderingMode)
+    if (_style.GetFontDescription().RenderingMode == textRenderingMode)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetTextRenderingMode(textRenderingMode);
+    fontCascade.MutableFontDescription().RenderingMode = textRenderingMode;
     fontCascade.UpdateEnableKerning();
     fontCascade.UpdateRequiresShaping();
   }
 
   inline void BuilderState::SetFontDescriptionTextSpacingTrim(TextSpacingTrim textSpacingTrim) noexcept
   {
-    if (_style.GetFontDescription().GetTextSpacingTrim() == textSpacingTrim.Platform())
+    if (_style.GetFontDescription().SpacingTrim == textSpacingTrim.Platform())
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().SetTextSpacingTrim(textSpacingTrim.Platform());
+    _style.MutableFontDescriptionWithoutUpdate().SpacingTrim = textSpacingTrim.Platform();
   }
 
   inline void BuilderState::SetFontDescriptionVariantCaps(FontVariantCaps variantCaps) noexcept
   {
-    if (_style.GetFontDescription().VariantCaps() == variantCaps)
+    if (_style.GetFontDescription().Variants.Caps == variantCaps)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetVariantCaps(variantCaps);
+    fontCascade.MutableFontDescription().Variants.Caps = variantCaps;
     fontCascade.UpdateRequiresShaping();
   }
 
   inline void BuilderState::SetFontDescriptionVariantEmoji(FontVariantEmoji variantEmoji) noexcept
   {
-    if (_style.GetFontDescription().VariantEmoji() == variantEmoji)
+    if (_style.GetFontDescription().Variants.Emoji == variantEmoji)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetVariantEmoji(variantEmoji);
+    fontCascade.MutableFontDescription().Variants.Emoji = variantEmoji;
     fontCascade.UpdateRequiresShaping();
   }
 
   inline void BuilderState::SetFontDescriptionVariantPosition(FontVariantPosition variantPosition) noexcept
   {
-    if (_style.GetFontDescription().VariantPosition() == variantPosition)
+    if (_style.GetFontDescription().Variants.Position == variantPosition)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetVariantPosition(variantPosition);
+    fontCascade.MutableFontDescription().Variants.Position = variantPosition;
     fontCascade.UpdateRequiresShaping();
   }
 
   inline void
     BuilderState::SetFontDescriptionVariationSettings(FontVariationSettings variationSettings) noexcept
   {
-    if (_style.GetFontDescription().VariationSettings() == variationSettings.Platform())
+    if (_style.GetFontDescription().VariationSettings == variationSettings.Platform())
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().SetVariationSettings(variationSettings.TakePlatform());
+    _style.MutableFontDescriptionWithoutUpdate().VariationSettings = variationSettings.TakePlatform();
   }
 
   inline void BuilderState::SetFontDescriptionWeight(FontWeight weight) noexcept
   {
-    if (_style.GetFontDescription().Weight() == weight.Platform())
+    if (_style.GetFontDescription().Selection.Weight == weight.Platform())
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().SetWeight(weight.Platform());
+    _style.MutableFontDescriptionWithoutUpdate().Selection.Weight = weight.Platform();
   }
 
   inline void BuilderState::SetFontDescriptionWidth(FontWidth width) noexcept
   {
-    if (_style.GetFontDescription().Width() == width.Platform())
+    if (_style.GetFontDescription().Selection.Width == width.Platform())
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().SetWidth(width.Platform());
+    _style.MutableFontDescriptionWithoutUpdate().Selection.Width = width.Platform();
   }
 
   inline void
     BuilderState::SetFontDescriptionVariantAlternates(FontVariantAlternates variantAlternates) noexcept
   {
-    if (_style.GetFontDescription().VariantAlternates() == variantAlternates.GetPlatform())
+    if (_style.GetFontDescription().Variants.Alternates == variantAlternates.GetPlatform())
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetVariantAlternates(variantAlternates.TakePlatform());
+    fontCascade.MutableFontDescription().Variants.Alternates = variantAlternates.TakePlatform();
     fontCascade.UpdateRequiresShaping();
   }
 
@@ -395,54 +393,54 @@ namespace krys::web::style
   inline void BuilderState::SetFontDescriptionVariantEastAsianVariant(
     FontVariantEastAsianVariant variantEastAsianVariant) noexcept
   {
-    if (_style.GetFontDescription().VariantEastAsianVariant() == variantEastAsianVariant)
+    if (_style.GetFontDescription().Variants.EastAsianVariant == variantEastAsianVariant)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetVariantEastAsianVariant(variantEastAsianVariant);
+    fontCascade.MutableFontDescription().Variants.EastAsianVariant = variantEastAsianVariant;
     fontCascade.UpdateRequiresShaping();
   }
 
   inline void BuilderState::SetFontDescriptionVariantEastAsianWidth(
     FontVariantEastAsianWidth variantEastAsianWidth) noexcept
   {
-    if (_style.GetFontDescription().VariantEastAsianWidth() == variantEastAsianWidth)
+    if (_style.GetFontDescription().Variants.EastAsianWidth == variantEastAsianWidth)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetVariantEastAsianWidth(variantEastAsianWidth);
+    fontCascade.MutableFontDescription().Variants.EastAsianWidth = variantEastAsianWidth;
     fontCascade.UpdateRequiresShaping();
   }
 
   inline void BuilderState::SetFontDescriptionVariantEastAsianRuby(
     FontVariantEastAsianRuby variantEastAsianRuby) noexcept
   {
-    if (_style.GetFontDescription().VariantEastAsianRuby() == variantEastAsianRuby)
+    if (_style.GetFontDescription().Variants.EastAsianRuby == variantEastAsianRuby)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetVariantEastAsianRuby(variantEastAsianRuby);
+    fontCascade.MutableFontDescription().Variants.EastAsianRuby = variantEastAsianRuby;
     fontCascade.UpdateRequiresShaping();
   }
 
   inline void BuilderState::SetFontDescriptionKeywordSize(uint32 keywordSize) noexcept
   {
-    if (_style.GetFontDescription().KeywordSize() == keywordSize)
+    if (_style.GetFontDescription().KeywordSize == keywordSize)
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().SetKeywordSize(keywordSize);
+    _style.MutableFontDescriptionWithoutUpdate().KeywordSize = static_cast<uint8>(keywordSize);
   }
 
   inline void BuilderState::SetFontDescriptionVariantLigatures(FontVariantLigatures variantLigatures) noexcept
@@ -456,56 +454,56 @@ namespace krys::web::style
   inline void BuilderState::SetFontDescriptionVariantCommonLigatures(
     web::FontVariantLigatures variantCommonLigatures) noexcept
   {
-    if (_style.GetFontDescription().VariantCommonLigatures() == variantCommonLigatures)
+    if (_style.GetFontDescription().Variants.CommonLigatures == variantCommonLigatures)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetVariantCommonLigatures(variantCommonLigatures);
+    fontCascade.MutableFontDescription().Variants.CommonLigatures = variantCommonLigatures;
     fontCascade.UpdateRequiresShaping();
   }
 
   inline void BuilderState::SetFontDescriptionVariantDiscretionaryLigatures(
     web::FontVariantLigatures variantDiscretionaryLigatures) noexcept
   {
-    if (_style.GetFontDescription().VariantDiscretionaryLigatures() == variantDiscretionaryLigatures)
+    if (_style.GetFontDescription().Variants.DiscretionaryLigatures == variantDiscretionaryLigatures)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetVariantDiscretionaryLigatures(variantDiscretionaryLigatures);
+    fontCascade.MutableFontDescription().Variants.DiscretionaryLigatures = variantDiscretionaryLigatures;
     fontCascade.UpdateRequiresShaping();
   }
 
   inline void BuilderState::SetFontDescriptionVariantHistoricalLigatures(
     web::FontVariantLigatures variantHistoricalLigatures) noexcept
   {
-    if (_style.GetFontDescription().VariantHistoricalLigatures() == variantHistoricalLigatures)
+    if (_style.GetFontDescription().Variants.HistoricalLigatures == variantHistoricalLigatures)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetVariantHistoricalLigatures(variantHistoricalLigatures);
+    fontCascade.MutableFontDescription().Variants.HistoricalLigatures = variantHistoricalLigatures;
     fontCascade.UpdateRequiresShaping();
   }
 
   inline void BuilderState::SetFontDescriptionVariantContextualAlternates(
     web::FontVariantLigatures variantContextualAlternates) noexcept
   {
-    if (_style.GetFontDescription().VariantContextualAlternates() == variantContextualAlternates)
+    if (_style.GetFontDescription().Variants.ContextualAlternates == variantContextualAlternates)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetVariantContextualAlternates(variantContextualAlternates);
+    fontCascade.MutableFontDescription().Variants.ContextualAlternates = variantContextualAlternates;
     fontCascade.UpdateRequiresShaping();
   }
 
@@ -521,70 +519,70 @@ namespace krys::web::style
   inline void BuilderState::SetFontDescriptionVariantNumericFigure(
     FontVariantNumericFigure variantNumericFigure) noexcept
   {
-    if (_style.GetFontDescription().VariantNumericFigure() == variantNumericFigure)
+    if (_style.GetFontDescription().Variants.NumericFigure == variantNumericFigure)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetVariantNumericFigure(variantNumericFigure);
+    fontCascade.MutableFontDescription().Variants.NumericFigure = variantNumericFigure;
     fontCascade.UpdateRequiresShaping();
   }
 
   inline void BuilderState::SetFontDescriptionVariantNumericSpacing(
     FontVariantNumericSpacing variantNumericSpacing) noexcept
   {
-    if (_style.GetFontDescription().VariantNumericSpacing() == variantNumericSpacing)
+    if (_style.GetFontDescription().Variants.NumericSpacing == variantNumericSpacing)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetVariantNumericSpacing(variantNumericSpacing);
+    fontCascade.MutableFontDescription().Variants.NumericSpacing = variantNumericSpacing;
     fontCascade.UpdateRequiresShaping();
   }
 
   inline void BuilderState::SetFontDescriptionVariantNumericFraction(
     FontVariantNumericFraction variantNumericFraction) noexcept
   {
-    if (_style.GetFontDescription().VariantNumericFraction() == variantNumericFraction)
+    if (_style.GetFontDescription().Variants.NumericFraction == variantNumericFraction)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetVariantNumericFraction(variantNumericFraction);
+    fontCascade.MutableFontDescription().Variants.NumericFraction = variantNumericFraction;
     fontCascade.UpdateRequiresShaping();
   }
 
   inline void BuilderState::SetFontDescriptionVariantNumericOrdinal(
     FontVariantNumericOrdinal variantNumericOrdinal) noexcept
   {
-    if (_style.GetFontDescription().VariantNumericOrdinal() == variantNumericOrdinal)
+    if (_style.GetFontDescription().Variants.NumericOrdinal == variantNumericOrdinal)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetVariantNumericOrdinal(variantNumericOrdinal);
+    fontCascade.MutableFontDescription().Variants.NumericOrdinal = variantNumericOrdinal;
     fontCascade.UpdateRequiresShaping();
   }
 
   inline void BuilderState::SetFontDescriptionVariantNumericSlashedZero(
     FontVariantNumericSlashedZero variantNumericSlashedZero) noexcept
   {
-    if (_style.GetFontDescription().VariantNumericSlashedZero() == variantNumericSlashedZero)
+    if (_style.GetFontDescription().Variants.NumericSlashedZero == variantNumericSlashedZero)
     {
       return;
     }
 
     _fontDirty = true;
     auto &fontCascade = _style.MutableFontCascadeWithoutUpdate();
-    fontCascade.MutableFontDescription().SetVariantNumericSlashedZero(variantNumericSlashedZero);
+    fontCascade.MutableFontDescription().Variants.NumericSlashedZero = variantNumericSlashedZero;
     fontCascade.UpdateRequiresShaping();
   }
 }

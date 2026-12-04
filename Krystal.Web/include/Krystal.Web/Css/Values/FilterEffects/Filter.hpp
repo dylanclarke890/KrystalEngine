@@ -41,7 +41,7 @@
 namespace krys::web::css
 {
   // Any <filter-function> or a reference to filter via <url>.
-  // https://drafts.fxtf.org/filter-effects/#typedef-filter-function
+  // https://drafts.csswg.org/filter-effects-1/#typedef-filter-function
   using FilterValueKind = Variant<BlurFunction, BrightnessFunction, ContrastFunction, DropShadowFunction,
                                   GrayscaleFunction, HueRotateFunction, InvertFunction, OpacityFunction,
                                   SaturateFunction, SepiaFunction, FilterReference>;
@@ -62,11 +62,11 @@ namespace krys::web::css
   };
 
   // <filter-value-list> = [ <filter-function> | <url> ]+
-  // https://drafts.fxtf.org/filter-effects/#typedef-filter-value-list
+  // https://drafts.csswg.org/filter-effects-1/#typedef-filter-value-list
   using FilterValueList = SpaceSeparatedList<FilterData>;
 
   // <'filter'> = none | <filter-value-list>
-  // https://drafts.fxtf.org/filter-effects/#propdef-filter
+  // https://drafts.csswg.org/filter-effects-1/#propdef-filter
   struct Filter : ListOrNone<FilterValueList>
   {
     using ListOrNone<FilterValueList>::ListOrNone;

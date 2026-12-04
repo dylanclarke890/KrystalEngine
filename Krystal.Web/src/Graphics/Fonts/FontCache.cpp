@@ -34,15 +34,14 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelector.hpp"
 
 namespace krys::web
 {
-  size_t
-    FontCache::FontPlatformDataCacheKeyHash::operator()(const FontPlatformDataCacheKey &key) const noexcept
+  size_t FontCache::FontInstanceCacheKeyHash::operator()(const FontInstanceCacheKey &key) const noexcept
   {
     return CombineFastHashes(FontDescriptionKeyHash {}(key.DescriptionKey), key.Family.Hash());
   }
@@ -103,15 +102,14 @@ namespace krys::web
     return {};
   }
 
-  FontPlatformData *FontCache::CachedFontPlatformData(const FontDescription &description,
-                                                      const StringAtom &family,
-                                                      EnumSet<FontLookupOptions> options) noexcept
+  FontInstance *FontCache::CachedFontInstance(const FontDescription &description, const StringAtom &family,
+                                              EnumSet<FontLookupOptions> options) noexcept
   {
-    FontPlatformDataCacheKey key {FontDescriptionKey {description}, FontFamilyName {family}};
-    auto [it, isNewEntry] = _platformData.try_emplace(key, nullptr);
+    FontInstanceCacheKey key {FontDescriptionKey {description}, FontFamilyName {family}};
+    auto [it, isNewEntry] = _instances.try_emplace(key, nullptr);
     if (isNewEntry)
     {
-      it->second = CreateFontPlatformData(description, family, options);
+      it->second = CreateFontInstance(description, family, options);
 
       if (!it->second && !options.contains(FontLookupOptions::ExactFamilyNameMatch))
       {
@@ -121,15 +119,14 @@ namespace krys::web
         {
           auto alternateOptions = options;
           alternateOptions.Add(FontLookupOptions::ExactFamilyNameMatch);
-          auto *alternateData =
-            CachedFontPlatformData(description, StringAtom {alternateName}, alternateOptions);
+          auto *alternateData = CachedFontInstance(description, StringAtom {alternateName}, alternateOptions);
           // Look up the key in the hash table again as the previous iterator may have
-          // been invalidated by the recursive call to cachedFontPlatformData().
-          it = _platformData.find(key);
-          krys_debug_assert(it != _platformData.end());
+          // been invalidated by the recursive call to cachedFontInstance().
+          it = _instances.find(key);
+          krys_debug_assert(it != _instances.end());
           if (alternateData)
           {
-            it->second = CreateUnique<FontPlatformData>(*alternateData);
+            it->second = CreateUnique<FontInstance>(*alternateData);
           }
         }
       }
@@ -147,42 +144,32 @@ namespace krys::web
       _purgeTimer.StartOneShot({});
     }
 
-    if (auto *platformData = CachedFontPlatformData(description, family, options))
+    if (auto *instance = CachedFontInstance(description, family, options))
     {
-      // The platform data is shared by every document, and the rules are each document's own.
-      FontPlatformData withContext(*platformData);
-      withContext.ApplyCreationContext(description, context);
-      return FontForPlatformData(withContext);
+      // The font instance is shared by every document, and the rules are each document's own.
+      auto withContext = *instance;
+      ApplyFontFaceRules(withContext, description, context);
+      return FontForInstance(withContext);
     }
 
     return nullptr;
   }
 
-  Ref<Font> FontCache::FontForPlatformData(const FontPlatformData &platformData) noexcept
+  Ref<Font> FontCache::FontForInstance(const FontInstance &instance) noexcept
   {
-    auto it = _data.find(platformData);
+    auto it = _data.find(instance);
     if (it == _data.end())
     {
-      it = _data.emplace(platformData, Font::Create(platformData, FontOrigin::Local)).first;
+      it = _data.emplace(instance, Font::Create(instance)).first;
     }
-    krys_debug_assert(it->second->PlatformData() == platformData);
+    krys_debug_assert(it->second->Instance() == instance);
     return it->second;
-  }
-
-  RefPtr<Font> FontCache::SimilarFont(const FontDescription &, const StringAtom &) noexcept
-  {
-    return nullptr;
-  }
-
-  size_t FontCache::FontCount() const noexcept
-  {
-    return _data.size();
   }
 
   size_t FontCache::InactiveFontCount() const noexcept
   {
     size_t count = 0;
-    for (auto &[platformData, font] : _data)
+    for (auto &[instance, font] : _data)
     {
       if (font->HasOneRef())
       {
@@ -190,12 +177,6 @@ namespace krys::web
       }
     }
     return count;
-  }
-
-  void FontCache::ReleaseNoncriticalMemory() noexcept
-  {
-    PurgeInactiveFontData();
-    _fontCascadeCache.ClearWidthCaches();
   }
 
   void FontCache::PurgeInactiveFontDataIfNeeded() noexcept
@@ -216,12 +197,12 @@ namespace krys::web
   void FontCache::PurgeInactiveFontData(uint32 purgeCount) noexcept
   {
     _fontCascadeCache.PruneUnreferencedEntries();
-    _fontCascadeCache.PruneSystemFallbackFonts();
+    _fontCascadeCache.PruneFallbackFonts();
 
     while (purgeCount)
     {
       List<Ref<Font>> fontsToDelete;
-      for (auto &[platformData, font] : _data)
+      for (auto &[instance, font] : _data)
       {
         if (!font->HasOneRef())
         {
@@ -240,12 +221,12 @@ namespace krys::web
       }
       for (auto &font : fontsToDelete)
       {
-        [[maybe_unused]] bool success = _data.erase(font->PlatformData());
+        [[maybe_unused]] bool success = _data.erase(font->Instance());
         krys_debug_assert(success);
       }
     }
 
-    std::erase_if(_platformData, [&](auto &entry) { return entry.second && !_data.contains(*entry.second); });
+    std::erase_if(_instances, [&](auto &entry) { return entry.second && !_data.contains(*entry.second); });
   }
 
   void FontCache::UpdateFontCascade(const FontCascade &fontCascade) noexcept
@@ -268,7 +249,7 @@ namespace krys::web
 
   void FontCache::Invalidate() noexcept
   {
-    _platformData.clear();
+    _instances.clear();
     _fontCascadeCache.Invalidate();
 
     ++_generation;
@@ -310,7 +291,7 @@ namespace krys::web
     return _familiesUsingBackslashAsYenSign.contains(family.ToString());
   }
 
-  // MARK: - Platform
+  // MARK: - Faces from the font database
 
   /// @brief Whether a face of @p capabilities shows @p description's weight and style, or needs synthesis.
   static void GetFontPropertiesFromFace(const FontSelectionCapabilities &capabilities,
@@ -320,8 +301,8 @@ namespace krys::web
   {
     syntheticBold = false;
     bool allowSyntheticBold =
-      description.HasAutoFontSynthesisWeight() && !options.contains(FontLookupOptions::DisallowBoldSynthesis);
-    if (allowSyntheticBold && IsFontWeightBold(description.Weight()))
+      description.Synthesis.AllowsWeight() && !options.contains(FontLookupOptions::DisallowBoldSynthesis);
+    if (allowSyntheticBold && IsFontWeightBold(description.Selection.Weight))
     {
       // A face lighter than semi-bold is emboldened.
       syntheticBold = capabilities.Weight.Maximum < FontSelectionValue {600};
@@ -329,48 +310,51 @@ namespace krys::web
 
     // We requested an italic font, but the face is neither oblique nor italic.
     syntheticOblique = false;
-    bool allowSyntheticOblique = description.HasAutoFontSynthesisStyle()
-                                 && !options.contains(FontLookupOptions::DisallowObliqueSynthesis);
-    if (allowSyntheticOblique && description.FontStyleSlope())
+    bool allowSyntheticOblique =
+      description.Synthesis.AllowsStyle() && !options.contains(FontLookupOptions::DisallowObliqueSynthesis);
+    if (allowSyntheticOblique && description.Selection.Slope)
     {
       syntheticOblique = capabilities.Slope.Maximum == NormalItalicValue();
     }
   }
 
-  KRYS_NODISCARD static FontPlatformData PlatformDataForFace(text::FreeTypeFace &face,
-                                                             const FontDescription &description,
-                                                             EnumSet<FontLookupOptions> options) noexcept
+  KRYS_NODISCARD static FontInstance InstanceForFace(text::FreeTypeFace &face,
+                                                     const FontDescription &description,
+                                                     EnumSet<FontLookupOptions> options) noexcept
   {
     bool syntheticBold = false;
     bool syntheticOblique = false;
     GetFontPropertiesFromFace(CapabilitiesOfFace(face), description, options, syntheticBold,
                               syntheticOblique);
-    return FontPlatformData(InstanceOfFace(face, description), description.ComputedSize(), syntheticBold,
-                            syntheticOblique, description.Orientation(), description.WidthVariant(),
-                            description.GetTextRenderingMode());
+    return {.Face = InstanceOfFace(face, description),
+            .Size = description.ComputedSize,
+            .Synthetic = {.Bold = syntheticBold, .Oblique = syntheticOblique},
+            .Orientation = description.Orientation,
+            .WidthVariant = description.WidthVariant,
+            .RenderingMode = description.RenderingMode};
   }
 
-  UniquePtr<FontPlatformData> FontCache::CreateFontPlatformData(const FontDescription &description,
-                                                                const StringAtom &family,
-                                                                EnumSet<FontLookupOptions> options) noexcept
+  UniquePtr<FontInstance> FontCache::CreateFontInstance(const FontDescription &description,
+                                                        const StringAtom &family,
+                                                        EnumSet<FontLookupOptions> options) noexcept
   {
     // The CSS font matching algorithm (http://www.w3.org/TR/css3-fonts/#font-matching-algorithm)
     // says that we must find an exact match for font family, then pick the face that best matches the
     // width, style and weight.
-    auto *face = FontDatabase::Singleton().MatchFace(family.View(), description.GetFontSelectionRequest());
+    auto *face = FontDatabase::Singleton().MatchFace(family.View(), description.Selection);
     if (!face)
     {
       return nullptr;
     }
 
-    auto platformData = CreateUnique<FontPlatformData>(PlatformDataForFace(*face, description, options));
-    platformData->UpdateSizeWithFontSizeAdjust(description.GetFontSizeAdjust(), description.ComputedSize());
-    return platformData;
+    auto instance = CreateUnique<FontInstance>(InstanceForFace(*face, description, options));
+    ApplyFontSizeAdjust(*instance, description.SizeAdjust, description.ComputedSize);
+    return instance;
   }
 
   Ref<Font> FontCache::LastResortFallbackFont(const FontDescription &description) noexcept
   {
-    return FontForPlatformData(PlatformDataForFace(FontDatabase::Singleton().BundledFace(), description, {}));
+    return FontForInstance(InstanceForFace(FontDatabase::Singleton().BundledFace(), description, {}));
   }
 
   KRYS_NODISCARD static bool FaceHasCharacters(const text::FreeTypeFace &face,
@@ -393,9 +377,8 @@ namespace krys::web
     return hasAny;
   }
 
-  RefPtr<Font> FontCache::SystemFallbackForCharacterCluster(const FontDescription &description, const Font &,
-                                                            IsForPlatformFont, PreferColoredFont,
-                                                            utf8_stringview characterCluster) noexcept
+  RefPtr<Font> FontCache::FallbackForCharacterCluster(const FontDescription &description, PreferColoredFont,
+                                                      utf8_stringview characterCluster) noexcept
   {
     auto &database = FontDatabase::Singleton();
 
@@ -418,7 +401,7 @@ namespace krys::web
     text::FreeTypeFace *face = nullptr;
     if (!candidates.empty())
     {
-      FontSelectionAlgorithm algorithm {description.GetFontSelectionRequest(), capabilities};
+      FontSelectionAlgorithm algorithm {description.Selection, capabilities};
       face = candidates[algorithm.IndexOfBestCapabilities()];
     }
     else if (FaceHasCharacters(database.BundledFace(), characterCluster))
@@ -438,7 +421,7 @@ namespace krys::web
     {
       return nullptr;
     }
-    return FontForPlatformData(PlatformDataForFace(*face, description, {}));
+    return FontForInstance(InstanceForFace(*face, description, {}));
   }
 
   List<FontSelectionCapabilities>
@@ -454,10 +437,5 @@ namespace krys::web
       result.push_back(CapabilitiesOfFace(*face));
     }
     return result;
-  }
-
-  List<utf8_string> FontCache::SystemFontFamilies() noexcept
-  {
-    return FontDatabase::Singleton().Families();
   }
 }

@@ -5,7 +5,7 @@
 namespace krys::web
 {
   /// @brief The `<fePointLight>` element: a light source at a point.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEPointLightElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEPointLightElement
   class SVGFEPointLightElement final : public SVGFELightElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEPointLightElement);
@@ -14,7 +14,7 @@ namespace krys::web
     explicit SVGFEPointLightElement(Document &document) noexcept;
 
   private:
-    KRYS_NODISCARD Ref<LightSource> GetLightSource() const noexcept final;
+    KRYS_NODISCARD FilterLightSource Light() const noexcept final;
   };
 }
 

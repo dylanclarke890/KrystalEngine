@@ -10,7 +10,7 @@
 #include "Krystal.Web/Css/Values/Color/DynamicRangeLimitMix.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
@@ -147,11 +147,6 @@ namespace krys::web::style::tests
     CHECK(PlatformDynamicRangeLimit::Standard().Value() == 0.0f);
     CHECK(PlatformDynamicRangeLimit::Constrained().Value() == 0.5f);
     CHECK(PlatformDynamicRangeLimit::NoLimit().Value() == 1.0f);
-    CHECK(PlatformDynamicRangeLimit::InitialValue() == PlatformDynamicRangeLimit::NoLimit());
-    CHECK(PlatformDynamicRangeLimit::InitialValueForVideos() == PlatformDynamicRangeLimit::NoLimit());
-    CHECK(PlatformDynamicRangeLimit::DefaultWhenSuppressingHDR() == PlatformDynamicRangeLimit::Standard());
-    CHECK(PlatformDynamicRangeLimit::DefaultWhenSuppressingHDRInVideos()
-          == PlatformDynamicRangeLimit::Constrained());
     CHECK(PlatformDynamicRangeLimit::Standard() < PlatformDynamicRangeLimit::Constrained());
 
     CHECK(PlatformValue(Standard) == 0.0f);

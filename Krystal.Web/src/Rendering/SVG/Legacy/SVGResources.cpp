@@ -21,7 +21,6 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/ReferenceFilterOperation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
@@ -275,13 +274,12 @@ namespace krys::web
 
       if (style.HasFilter())
       {
-        const auto &filterOperations = style.Filter();
-        if (filterOperations.size() == 1)
+        const auto &filterValues = style.Filter();
+        if (filterValues.size() == 1)
         {
-          if (auto *referenceFilterOperation =
-                DynamicDowncast<style::ReferenceFilterOperation>(**filterOperations.begin()))
+          if (const auto *reference = filterValues.front().Reference())
           {
-            const auto &id = referenceFilterOperation->Fragment();
+            const auto &id = reference->Fragment;
             if (auto *filter = GetRenderSVGResourceById<LegacyRenderSVGResourceFilter>(treeScope, id))
             {
               ensureResources(foundResources).SetFilter(filter);

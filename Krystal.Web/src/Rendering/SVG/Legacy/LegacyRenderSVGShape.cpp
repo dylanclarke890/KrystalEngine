@@ -29,8 +29,8 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGShape.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/HitTesting/PointerEventsHitRules.hpp"
@@ -220,7 +220,7 @@ namespace krys::web
     }
 
     stateSaver.Save();
-    stateSaver.Context()->ConcatCTM(inverse.value());
+    stateSaver.Context()->ConcatTransform(inverse.value());
     return true;
   }
 

@@ -86,7 +86,7 @@ namespace krys::web
     animationEffect->SetFill(FillMode::Backwards);
     animationEffect->SetDelay(delay);
     animationEffect->SetIterationDuration(duration);
-    animationEffect->SetTimingFunction(ShareRefPtr(_backingStyleTransition.GetTimingFunction().Value.get()));
+    animationEffect->SetTimingFunction(_backingStyleTransition.GetTimingFunction().Value);
     EffectTimingDidChange();
 
     UnsuspendEffectInvalidation();
@@ -110,8 +110,8 @@ namespace krys::web
     return AnimationPlayState::Running;
   }
 
-  TimingFunction *CSSTransition::BackingAnimationTimingFunction() const noexcept
+  const TimingFunction &CSSTransition::BackingAnimationTimingFunction() const noexcept
   {
-    return _backingStyleTransition.GetTimingFunction().Value.get();
+    return _backingStyleTransition.GetTimingFunction().Value;
   }
 }

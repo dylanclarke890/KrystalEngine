@@ -74,14 +74,13 @@ namespace krys::web::style
     }
 
     auto type = list->size() > 2 ? TransformFunctionType::Translate3D : TransformFunctionType::Translate;
-    auto tx = ConvertCSSValueToStyle<TranslateTransformFunction::LengthPercentage>(state, (*list)[0]);
-    auto ty = list->size() > 1
-                ? ConvertCSSValueToStyle<TranslateTransformFunction::LengthPercentage>(state, (*list)[1])
-                : TranslateTransformFunction::LengthPercentage {0_css_px};
-    auto tz = list->size() > 2 ? ConvertCSSValueToStyle<TranslateTransformFunction::Length>(state, (*list)[2])
-                               : TranslateTransformFunction::Length {0_css_px};
+    auto tx = ConvertCSSValueToStyle<TranslateLengthPercentage>(state, (*list)[0]);
+    auto ty = list->size() > 1 ? ConvertCSSValueToStyle<TranslateLengthPercentage>(state, (*list)[1])
+                               : TranslateLengthPercentage {0_css_px};
+    auto tz = list->size() > 2 ? ConvertCSSValueToStyle<style::Length<>>(state, (*list)[2])
+                               : style::Length<> {0_css_px};
 
-    return TranslateTransformFunction::Create(krys::move(tx), krys::move(ty), krys::move(tz), type);
+    return TransformFunction(TranslateFunction {krys::move(tx), krys::move(ty), krys::move(tz)}, type);
   }
 
   // MARK: - Blending
@@ -89,66 +88,45 @@ namespace krys::web::style
   Translate Blending<Translate>::Blend(const Translate &from, const Translate &to,
                                        const BlendingContext &context) noexcept
   {
-    const auto &fromTranslate = from._value;
-    const auto &toTranslate = to._value;
-
-    if (!fromTranslate && !toTranslate)
+    if (!from._value && !to._value)
     {
       return css::keywords::None {};
     }
 
-    auto identity = [&](const auto &other)
+    // A missing translate is the identity, of the other's type.
+    const auto identity = [](const TransformFunction &other)
     {
-      return TranslateTransformFunction::Create(0_css_px, 0_css_px, 0_css_px, other.GetType());
+      return TransformFunction(TranslateFunction {0_css_px, 0_css_px, 0_css_px}, other.GetType());
     };
+    const auto fromFunction = from._value ? *from._value : identity(*to._value);
+    const auto toFunction = to._value ? *to._value : identity(*from._value);
 
-    auto fromFunction =
-      fromTranslate ? Ref<const TranslateTransformFunction> {fromTranslate} : identity(*toTranslate);
-    auto toFunction =
-      toTranslate ? Ref<const TranslateTransformFunction> {toTranslate} : identity(*fromTranslate);
-
-    // Ensure the two transforms have the same type.
-    if (!fromFunction->IsSameType(*toFunction))
+    // Functions of different types blend as the 3D one if either is 3D, else as the 2D one.
+    if (fromFunction.GetType() != toFunction.GetType())
     {
-      RefPtr<const TranslateTransformFunction> normalizedFrom;
-      RefPtr<const TranslateTransformFunction> normalizedTo;
-      if (fromFunction->Is3DOperation() || toFunction->Is3DOperation())
+      const bool is3D = fromFunction.Is3DOperation() || toFunction.Is3DOperation();
+      const auto normalised = [&](const TransformFunction &function)
       {
-        normalizedFrom = TranslateTransformFunction::Create(
-          fromFunction->X(), fromFunction->Y(), fromFunction->Z(), TransformFunctionType::Translate3D);
-        normalizedTo = TranslateTransformFunction::Create(toFunction->X(), toFunction->Y(), toFunction->Z(),
-                                                          TransformFunctionType::Translate3D);
-      }
-      else
-      {
-        normalizedFrom = TranslateTransformFunction::Create(fromFunction->X(), fromFunction->Y(),
-                                                            TransformFunctionType::Translate);
-        normalizedTo = TranslateTransformFunction::Create(toFunction->X(), toFunction->Y(),
-                                                          TransformFunctionType::Translate);
-      }
-      return Blend(Translate {Ref<const TranslateTransformFunction> {krys::move(normalizedFrom)}},
-                   Translate {Ref<const TranslateTransformFunction> {krys::move(normalizedTo)}}, context);
+        const auto &translate = function.Get<TranslateFunction>();
+        return is3D ? TransformFunction(translate, TransformFunctionType::Translate3D)
+                    : TransformFunction(TranslateFunction {translate.X, translate.Y, 0_css_px},
+                                        TransformFunctionType::Translate);
+      };
+      return Blend(Translate {normalised(fromFunction)}, Translate {normalised(toFunction)}, context);
     }
 
-    if (auto blendedFunction = toFunction->Blend(fromFunction.get(), context);
-        const auto *translate = DynamicDowncast<TranslateTransformFunction>(*blendedFunction))
-    {
-      return TranslateTransformFunction::Create(translate->X(), translate->Y(), translate->Z(),
-                                                translate->GetType());
-    }
-
-    return css::keywords::None {};
+    return BlendTransformFunctions(&fromFunction, toFunction, context);
   }
 
   // MARK: - Platform
 
-  RefPtr<TransformOperation> ToPlatform<Translate>::operator()(const Translate &value,
-                                                               const SizeF &size) noexcept
+  Maybe<TransformOperation> ToPlatform<Translate>::operator()(const Translate &value,
+                                                              const SizeF &size) noexcept
   {
     if (const auto &function = value._value)
     {
       return function->ToPlatform(size);
     }
-    return nullptr;
+    return null;
   }
 }

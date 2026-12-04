@@ -33,47 +33,38 @@
 
 namespace krys::web
 {
-  enum TabSizeValueType
-  {
-    LengthValueType,
-    SpaceValueType,
-  };
-
-  /// @brief A used `tab-size`: a number of spaces or a length in pixels.
+  /// @brief A used `tab-size`: the distance between tab stops, as a number of spaces or a length in pixels.
+  /// @see https://drafts.csswg.org/css-text-3/#tab-size-property
   class TabSize
   {
   private:
-    float _value {0};
-    bool _isSpaces {false};
+    float _value;
+    bool _isSpaces;
 
   public:
-    constexpr TabSize() noexcept = default;
-
-    constexpr TabSize(float numOrLength, TabSizeValueType isSpaces = SpaceValueType) noexcept
-        : _value(numOrLength), _isSpaces(isSpaces)
+    /// @brief Tab stops every @p count spaces.
+    KRYS_NODISCARD constexpr static TabSize Spaces(float count) noexcept
     {
+      return {count, true};
     }
 
-    KRYS_NODISCARD constexpr bool IsSpaces() const noexcept
+    /// @brief Tab stops every @p pixels pixels.
+    KRYS_NODISCARD constexpr static TabSize Pixels(float pixels) noexcept
     {
-      return _isSpaces;
+      return {pixels, false};
     }
 
+    /// @brief The distance between tab stops, where a space is @p spaceWidth wide.
     KRYS_NODISCARD constexpr float WidthInPixels(float spaceWidth) const noexcept
     {
       return _isSpaces ? _value * spaceWidth : _value;
     }
 
-    KRYS_NODISCARD constexpr float Value() const noexcept
-    {
-      return _value;
-    }
-
-    KRYS_NODISCARD constexpr explicit operator bool() const noexcept
-    {
-      return _value;
-    }
-
     KRYS_NODISCARD constexpr bool operator==(const TabSize &) const noexcept = default;
+
+  private:
+    constexpr TabSize(float value, bool isSpaces) noexcept : _value(value), _isSpaces(isSpaces)
+    {
+    }
   };
 }

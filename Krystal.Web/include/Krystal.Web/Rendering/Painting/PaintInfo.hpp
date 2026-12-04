@@ -28,8 +28,8 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
 
 namespace krys::web
@@ -145,7 +145,7 @@ namespace krys::web
         return;
       }
 
-      Context().ConcatCTM(localToAncestorTransform);
+      Context().ConcatTransform(localToAncestorTransform);
 
       if (Rect.IsInfinite())
       {

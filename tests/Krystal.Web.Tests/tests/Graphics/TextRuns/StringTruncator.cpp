@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Graphics/TextRuns/StringTruncator.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascadeDescription.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
 
 namespace krys::web::tests
 {
@@ -13,7 +13,7 @@ namespace krys::web::tests
     {
       layout::tests::RegisterAhem();
       FontCascadeDescription description;
-      description.SetFamilies({StringAtom {u8"Ahem"}});
+      description.Families = {StringAtom {u8"Ahem"}};
       description.SetComputedSize(10);
       FontCascade cascade {krys::move(description)};
       cascade.Update();

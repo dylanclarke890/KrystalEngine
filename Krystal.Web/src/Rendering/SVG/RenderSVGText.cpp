@@ -29,7 +29,7 @@
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLogicalOrderTraversal.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorSVGTextBox.hpp"
@@ -738,7 +738,7 @@ namespace krys::web
         float scalingFactor = renderer.ScalingFactor();
         krys_debug_assert(scalingFactor);
 
-        float baseline = renderer.ScaledFont().MetricsOfPrimaryFont().Ascent() / scalingFactor;
+        float baseline = renderer.ScaledFont().MetricsOfPrimaryFont().Ascent / scalingFactor;
 
         AffineTransform fragmentTransform;
         for (auto &fragment : textBox->TextFragments())

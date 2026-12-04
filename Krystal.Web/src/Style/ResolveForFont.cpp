@@ -40,7 +40,7 @@
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Style/Builder/FontSizeFunctions.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
@@ -141,11 +141,13 @@ namespace krys::web::style
       {
         switch (ident)
         {
-          case css::ValueId::Normal:  return NormalWeightValue();
-          case css::ValueId::Bold:    return BoldWeightValue();
-          case css::ValueId::Bolder:  return FontCascadeDescription::BolderWeight(fontDescription.Weight());
-          case css::ValueId::Lighter: return FontCascadeDescription::LighterWeight(fontDescription.Weight());
-          default:                    break;
+          case css::ValueId::Normal: return NormalWeightValue();
+          case css::ValueId::Bold:   return BoldWeightValue();
+          case css::ValueId::Bolder:
+            return FontCascadeDescription::BolderWeight(fontDescription.Selection.Weight);
+          case css::ValueId::Lighter:
+            return FontCascadeDescription::LighterWeight(fontDescription.Selection.Weight);
+          default: break;
         }
         krys_debug_assert(false);
         return NormalWeightValue();
@@ -366,7 +368,7 @@ namespace krys::web::style
                                               Document &document) noexcept
   {
     // Map the font property longhands into the style.
-    float parentSize = fontDescription.SpecifiedSize();
+    float parentSize = fontDescription.SpecifiedSize;
 
     // Font family applied in the same way as BuilderCustom::ApplyValueFontFamily
     // Before mapping in a new font-family property, we should reset the generic family.
@@ -377,8 +379,8 @@ namespace krys::web::style
     {
       return null;
     }
-    fontDescription.SetFamilies(krys::move(resolvedFamily.Family));
-    fontDescription.SetIsSpecifiedFont(resolvedFamily.IsSpecifiedFont);
+    fontDescription.Families = krys::move(resolvedFamily.Family);
+    fontDescription.IsSpecifiedFont = resolvedFamily.IsSpecifiedFont;
 
     const auto &settings = document.GetSettings().Values;
     if (fontDescription.UseFixedDefaultSize() != oldFamilyUsedFixedDefaultSize)
@@ -388,28 +390,29 @@ namespace krys::web::style
       {
         auto size =
           FontSizeForKeyword(ToUnderlying(sizeIdentifier), !oldFamilyUsedFixedDefaultSize, settings);
-        fontDescription.SetSpecifiedSize(size);
+        fontDescription.SpecifiedSize = size;
         fontDescription.SetComputedSize(ComputedFontSizeFromSpecifiedSize(
-          size, fontDescription.IsAbsoluteSize(), 1.0f, MinimumFontSizeRule::None, settings));
+          size, fontDescription.IsAbsoluteSize, 1.0f, MinimumFontSizeRule::None, settings));
       }
     }
 
     auto resolvedFontStyle = FontStyleFromUnresolvedFontStyle(unresolvedFont.Style);
-    fontDescription.SetFontStyleSlope(resolvedFontStyle.Slope);
-    fontDescription.SetFontStyleAxis(resolvedFontStyle.Axis);
+    fontDescription.Selection.Slope = resolvedFontStyle.Slope;
+    fontDescription.StyleAxis = resolvedFontStyle.Axis;
 
-    fontDescription.SetVariantCaps(FromValueId<FontVariantCaps>(unresolvedFont.VariantCaps));
+    fontDescription.Variants.Caps = FromValueId<FontVariantCaps>(unresolvedFont.VariantCaps);
 
-    fontDescription.SetWeight(FontWeightFromUnresolvedFontWeight(unresolvedFont.Weight, fontDescription));
+    fontDescription.Selection.Weight =
+      FontWeightFromUnresolvedFontWeight(unresolvedFont.Weight, fontDescription);
 
-    fontDescription.SetWidth(FontWidthFromUnresolvedFontWidth(unresolvedFont.Width));
+    fontDescription.Selection.Width = FontWidthFromUnresolvedFontWidth(unresolvedFont.Width);
 
     auto resolvedSize =
       FontSizeFromUnresolvedFontSize(unresolvedFont.Size, parentSize, fontDescription, document);
     fontDescription.SetKeywordSizeFromIdentifier(resolvedSize.Keyword);
     if (resolvedSize.Size > 0)
     {
-      fontDescription.SetSpecifiedSize(resolvedSize.Size);
+      fontDescription.SpecifiedSize = resolvedSize.Size;
       fontDescription.SetComputedSize(resolvedSize.Size);
     }
 

@@ -37,7 +37,7 @@ namespace krys::web
 {
   class Document;
   class FontCascade;
-  class FontCascadeDescription;
+  struct FontCascadeDescription;
 }
 
 namespace krys::web::css

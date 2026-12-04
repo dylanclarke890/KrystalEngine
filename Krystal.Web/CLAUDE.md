@@ -28,5 +28,5 @@ Krystal.Web is the engine's web engine: the DOM, HTML and CSS for declaring, cha
 - Every header and source is listed in `CMakeLists.txt`; a file that isn't listed isn't built. After a trial compile (temporarily adding a file), re-run `cmake --preset windows-x64` once it's reverted, or the generated project keeps the file.
 - Krystal.Web is a unity build: file-local helpers share a batch, so make them unique or shared, and include what each file uses (see *The build* in `docs/OVERVIEW.md`).
 - Tests that create `Value`s need the static value pool: use `ValueFixture` from `Krystal.Web.Tests/Css/ValueTestUtils.hpp` (it also has `CssText`, `ToNarrow` and `Children`).
-- Catch2 can't print `std::u8string` (shows `{?}`); to see a failing string, print it from a temporary test.
+- Catch2 prints UTF-8 strings through `tests/Krystal.TestSupport`'s printers, which every test target gets in its precompiled header.
 - Inside `css::calc`, `Number`/`Percentage` are calc nodes; the primitives are `css::Number<...>`.

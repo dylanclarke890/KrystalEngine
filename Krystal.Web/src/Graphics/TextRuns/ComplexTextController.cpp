@@ -27,7 +27,7 @@
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/TextBreakIterator.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include <algorithm>
 
@@ -84,9 +84,8 @@ namespace krys::web
     else
     {
       uint32 expansionOpportunityCount =
-        FontCascade::ExpansionOpportunityCount(
-          _run.Text(), _run.Ltr() ? text::TextDirection::LTR : text::TextDirection::RTL,
-          _run.ExpansionBehavior())
+        ExpansionOpportunityCount(_run.Text, _run.Ltr() ? text::TextDirection::LTR : text::TextDirection::RTL,
+                                  _run.ExpansionBehavior)
           .first;
 
       if (!expansionOpportunityCount)
@@ -105,8 +104,8 @@ namespace krys::web
                                                HashSet<RefPtr<const Font>> *fallbackFonts,
                                                bool forTextEmphasis) noexcept
       : _fallbackFonts(fallbackFonts), _fontCascade(fontCascade), _run(run), _end(run.Length()),
-        _expansion(run.Expansion()), _mayUseNaturalWritingDirection(mayUseNaturalWritingDirection),
-        _forTextEmphasis(forTextEmphasis), _textSpacingState(run.TextSpacingState())
+        _expansion(run.Expansion), _mayUseNaturalWritingDirection(mayUseNaturalWritingDirection),
+        _forTextEmphasis(forTextEmphasis), _textSpacingState(run.TextSpacingState)
   {
     ComputeExpansionOpportunity();
 
@@ -117,7 +116,7 @@ namespace krys::web
 
   ComplexTextController::ComplexTextController(const FontCascade &fontCascade, const TextRun &run,
                                                List<Ref<ComplexTextRun>> &runs) noexcept
-      : _fontCascade(fontCascade), _run(run), _end(run.Length()), _expansion(run.Expansion())
+      : _fontCascade(fontCascade), _run(run), _end(run.Length()), _expansion(run.Expansion)
   {
     ComputeExpansionOpportunity();
 
@@ -367,7 +366,7 @@ namespace krys::web
     uint32 remainingCharacters = _end - currentIndex;
     krys_debug_assert(remainingCharacters);
 
-    auto decoded = CharacterAt(_run.Text(), currentIndex);
+    auto decoded = CharacterAt(_run.Text, currentIndex);
     baseCharacter = decoded.CodePoint;
     if (!decoded.IsValid)
     {
@@ -391,11 +390,11 @@ namespace krys::web
     }
 
     // We break up glyph run generation for the string by Font.
-    utf8_stringview baseOfString = _run.Text();
+    utf8_stringview baseOfString = _run.Text;
 
     auto &fontDescription = _fontCascade.GetFontDescription();
-    auto fontVariantCaps = fontDescription.VariantCaps();
-    bool dontSynthesizeSmallCaps = !fontDescription.HasAutoFontSynthesisSmallCaps();
+    auto fontVariantCaps = fontDescription.Variants.Caps;
+    bool dontSynthesizeSmallCaps = !fontDescription.Synthesis.AllowsSmallCaps();
     bool engageAllSmallCapsProcessing =
       fontVariantCaps == FontVariantCaps::AllSmall || fontVariantCaps == FontVariantCaps::AllPetite;
     bool engageSmallCapsProcessing = engageAllSmallCapsProcessing || fontVariantCaps == FontVariantCaps::Small
@@ -417,7 +416,7 @@ namespace krys::web
     RefPtr<const Font> halfWidthFont;
 
     text::TextBreakIterator graphemeClusterIterator(baseOfString, text::TextBreakUnit::GraphemeCluster,
-                                                    fontDescription.ComputedLocale());
+                                                    fontDescription.Locale.Computed());
 
     char32 baseCharacter;
     AdvanceByCombiningCharacterSequence(graphemeClusterIterator, currentIndex, baseCharacter);
@@ -426,7 +425,7 @@ namespace krys::web
     // We may want to change this code to do so in the future.
     nextFont = _fontCascade.FontForCombiningCharacterSequence(baseOfString.substr(0, currentIndex));
 
-    if (shouldProcessTextSpacingTrim && nextFont && !nextFont->IsSystemFontFallbackPlaceholder())
+    if (shouldProcessTextSpacingTrim && nextFont)
     {
       text_spacing::CharactersData charactersData = {.CurrentCharacter = baseCharacter,
                                                      .CurrentCharacterClass =
@@ -446,7 +445,7 @@ namespace krys::web
     if (ShouldSynthesizeSmallCaps(dontSynthesizeSmallCaps, nextFont.get(), baseCharacter, capitalizedBase,
                                   fontVariantCaps, engageAllSmallCapsProcessing))
     {
-      synthesizedFont = ShareRefPtr(&nextFont->NoSynthesizableFeaturesFont());
+      synthesizedFont = nextFont;
       smallSynthesizedFont = ShareRefPtr(synthesizedFont->SmallCapsFont(fontDescription));
       if (capitalizedBase)
       {
@@ -480,7 +479,7 @@ namespace krys::web
       nextFont = _fontCascade.FontForCombiningCharacterSequence(
         baseOfString.substr(previousIndex, currentIndex - previousIndex));
 
-      if (shouldProcessTextSpacingTrim && nextFont && !nextFont->IsSystemFontFallbackPlaceholder())
+      if (shouldProcessTextSpacingTrim && nextFont)
       {
         text_spacing::CharactersData charactersData = {.CurrentCharacter = baseCharacter,
                                                        .CurrentCharacterClass =
@@ -500,7 +499,7 @@ namespace krys::web
       {
         // Rather than synthesize each character individually, we should synthesize the entire "run" if any
         // character requires synthesis.
-        synthesizedFont = ShareRefPtr(&nextFont->NoSynthesizableFeaturesFont());
+        synthesizedFont = nextFont;
         smallSynthesizedFont = ShareRefPtr(synthesizedFont->SmallCapsFont(fontDescription));
         nextIsSmallCaps = true;
         currentIndex = indexOfFontTransition;
@@ -714,7 +713,7 @@ namespace krys::web
       // account the text direction.
       if (!indexOfLeftmostGlyphInCurrentRun && glyphBuffer)
       {
-        glyphBuffer->SetInitialAdvance(MakeGlyphBufferAdvance(complexTextRun.InitialAdvance()));
+        glyphBuffer->SetInitialAdvance(complexTextRun.InitialAdvance());
       }
 
       while (_glyphInCurrentRun < glyphCount)
@@ -759,36 +758,36 @@ namespace krys::web
                                         : _textAutoSpaceSpacings[glyphIndexIntoComplexTextController];
           auto currentGlyphOrigin = GlyphOrigin(glyphIndexIntoComplexTextController);
           currentGlyphOrigin.Move(textAutoSpaceSpacing, 0);
-          GlyphBufferAdvance paintAdvance = MakeGlyphBufferAdvance(adjustedBaseAdvance);
+          SizeF paintAdvance = adjustedBaseAdvance;
           if (!glyphIndexIntoCurrentRun)
           {
             // The first layout advance of every run includes the "initial layout advance." However, here, we
             // need paint advances, so subtract it out before transforming the layout advance into a paint
             // advance.
-            SetWidth(paintAdvance, Width(paintAdvance)
-                                     - (complexTextRun.InitialAdvance().Width() - currentGlyphOrigin.X()));
-            SetHeight(paintAdvance, Height(paintAdvance)
-                                      - (complexTextRun.InitialAdvance().Height() - currentGlyphOrigin.Y()));
+            paintAdvance.SetWidth(paintAdvance.Width()
+                                  - (complexTextRun.InitialAdvance().Width() - currentGlyphOrigin.X()));
+            paintAdvance.SetHeight(paintAdvance.Height()
+                                   - (complexTextRun.InitialAdvance().Height() - currentGlyphOrigin.Y()));
           }
-          SetWidth(paintAdvance, Width(paintAdvance)
-                                   + GlyphOrigin(glyphIndexIntoComplexTextController + 1).X()
-                                   - currentGlyphOrigin.X());
-          SetHeight(paintAdvance, Height(paintAdvance)
-                                    + GlyphOrigin(glyphIndexIntoComplexTextController + 1).Y()
-                                    - currentGlyphOrigin.Y());
+          paintAdvance.SetWidth(paintAdvance.Width()
+                                + GlyphOrigin(glyphIndexIntoComplexTextController + 1).X()
+                                - currentGlyphOrigin.X());
+          paintAdvance.SetHeight(paintAdvance.Height()
+                                 + GlyphOrigin(glyphIndexIntoComplexTextController + 1).Y()
+                                 - currentGlyphOrigin.Y());
           if (glyphIndexIntoCurrentRun == glyphCount - 1 && currentRunIndex + 1 < runCount)
           {
             // Our paint advance points to the end of the run. However, the next run may have an
             // initial advance, and our paint advance needs to point to the location of the next
             // glyph. So, we need to add in the next run's initial advance.
-            SetWidth(paintAdvance, Width(paintAdvance)
-                                     - GlyphOrigin(glyphIndexIntoComplexTextController + 1).X()
-                                     + _complexTextRuns[currentRunIndex + 1]->InitialAdvance().Width());
-            SetHeight(paintAdvance, Height(paintAdvance)
-                                      - GlyphOrigin(glyphIndexIntoComplexTextController + 1).Y()
-                                      + _complexTextRuns[currentRunIndex + 1]->InitialAdvance().Height());
+            paintAdvance.SetWidth(paintAdvance.Width()
+                                  - GlyphOrigin(glyphIndexIntoComplexTextController + 1).X()
+                                  + _complexTextRuns[currentRunIndex + 1]->InitialAdvance().Width());
+            paintAdvance.SetHeight(paintAdvance.Height()
+                                   - GlyphOrigin(glyphIndexIntoComplexTextController + 1).Y()
+                                   + _complexTextRuns[currentRunIndex + 1]->InitialAdvance().Height());
           }
-          SetHeight(paintAdvance, -Height(paintAdvance)); // Increasing y points down
+          paintAdvance.SetHeight(-paintAdvance.Height()); // Increasing y points down
           glyphBuffer->Add(_adjustedGlyphs[glyphIndexIntoComplexTextController], complexTextRun.GetFont(),
                            paintAdvance,
                            complexTextRun.IndexAt(glyphIndexIntoCurrentRun) + complexTextRun.StringLocation(),
@@ -826,13 +825,12 @@ namespace krys::web
     }
   }
 
-  static std::pair<bool, bool> ExpansionLocation(bool ideograph, bool treatAsSpace, bool ltr,
-                                                 bool isAfterExpansion, bool forbidLeftExpansion,
-                                                 bool forbidRightExpansion, bool forceLeftExpansion,
-                                                 bool forceRightExpansion) noexcept
+  static std::pair<bool, bool> ExpansionLocation(bool treatAsSpace, bool ltr, bool isAfterExpansion,
+                                                 bool forbidLeftExpansion, bool forbidRightExpansion,
+                                                 bool forceLeftExpansion, bool forceRightExpansion) noexcept
   {
-    bool expandLeft = ideograph;
-    bool expandRight = ideograph;
+    bool expandLeft = false;
+    bool expandRight = false;
     if (treatAsSpace)
     {
       if (ltr)
@@ -871,14 +869,14 @@ namespace krys::web
 
   void ComplexTextController::AdjustGlyphsAndAdvances() noexcept
   {
-    bool afterExpansion = _run.ExpansionBehavior().Left == ExpansionBehavior::Behavior::Forbid;
+    bool afterExpansion = _run.ExpansionBehavior.Left == ExpansionBehavior::Behavior::Forbid;
     size_t runCount = _complexTextRuns.size();
     bool hasExtraSpacing =
-      (_fontCascade.LetterSpacing() || _fontCascade.WordSpacing() || _expansion) && !_run.SpacingDisabled();
-    bool runForcesLeftExpansion = _run.ExpansionBehavior().Left == ExpansionBehavior::Behavior::Force;
-    bool runForcesRightExpansion = _run.ExpansionBehavior().Right == ExpansionBehavior::Behavior::Force;
-    bool runForbidsLeftExpansion = _run.ExpansionBehavior().Left == ExpansionBehavior::Behavior::Forbid;
-    bool runForbidsRightExpansion = _run.ExpansionBehavior().Right == ExpansionBehavior::Behavior::Forbid;
+      (_fontCascade.LetterSpacing() || _fontCascade.WordSpacing() || _expansion) && !_run.SpacingDisabled;
+    bool runForcesLeftExpansion = _run.ExpansionBehavior.Left == ExpansionBehavior::Behavior::Force;
+    bool runForcesRightExpansion = _run.ExpansionBehavior.Right == ExpansionBehavior::Behavior::Force;
+    bool runForbidsLeftExpansion = _run.ExpansionBehavior.Left == ExpansionBehavior::Behavior::Forbid;
+    bool runForbidsRightExpansion = _run.ExpansionBehavior.Right == ExpansionBehavior::Behavior::Forbid;
     text_spacing::CharacterClass previousCharacterClass = _textSpacingState.LastCharacterClassFromPreviousRun;
 
     // We are iterating in glyph order, not string order. Compare this to WidthIterator::AdvanceInternal()
@@ -896,9 +894,7 @@ namespace krys::web
       auto glyphs = complexTextRun.Glyphs();
       auto advances = complexTextRun.BaseAdvances();
 
-      // Lower in this function, synthetic bold is blanket-applied to everything, so no need to double-apply
-      // it here.
-      float spaceWidth = font.SpaceWidth(Font::SyntheticBoldInclusion::Exclude);
+      float spaceWidth = font.SpaceWidth();
       auto charactersSpan = complexTextRun.Characters();
       PointF glyphOrigin;
       uint32 previousCharacterIndex =
@@ -924,15 +920,14 @@ namespace krys::web
         }
         auto decoded = CharacterAt(charactersSpan, characterIndex);
         char32 character = decoded.CodePoint;
-        bool treatAsSpace = FontCascade::TreatAsSpace(character);
-        Glyph glyph = glyphs[glyphIndex];
+        bool treatAsSpace = TreatAsSpace(character);
+        text::Glyph glyph = glyphs[glyphIndex];
         SizeF advance =
           treatAsSpace ? SizeF(spaceWidth, advances[glyphIndex].Height()) : advances[glyphIndex];
 
         if (character == text::TabCharacter && _run.AllowTabs())
         {
-          advance.SetWidth(_fontCascade.TabWidth(font, _run.TabSize(), _run.XPos() + _totalAdvance.Width(),
-                                                 Font::SyntheticBoldInclusion::Exclude));
+          advance.SetWidth(_fontCascade.TabWidth(font, *_run.TabSize, _run.XPos + _totalAdvance.Width()));
           // Like simple text path in WidthIterator::ApplyCSSVisibilityRules,
           // make tabCharacter glyph invisible after advancing.
           glyph = DeletedGlyph;
@@ -943,7 +938,7 @@ namespace krys::web
           advance.SetWidth(0);
           glyph = DeletedGlyph;
         }
-        else if (!treatAsSpace && FontCascade::TreatAsZeroWidthSpace(character))
+        else if (!treatAsSpace && TreatAsZeroWidthSpace(character))
         {
           advance.SetWidth(0);
           glyph = font.SpaceGlyph();
@@ -971,8 +966,6 @@ namespace krys::web
             advance.Expand(-origins[0].X(), -origins[0].Y());
           }
         }
-
-        advance.Expand(font.SyntheticBoldOffset(), 0);
 
         if (hasExtraSpacing)
         {
@@ -1008,15 +1001,13 @@ namespace krys::web
             forbidRightExpansion = _run.Ltr() ? isLastCharacter : isFirstCharacter;
           }
           // Handle justification and word-spacing.
-          bool ideograph = FontCascade::CanExpandAroundIdeographsInComplexText()
-                           && FontCascade::IsCJKIdeographOrSymbol(character);
-          if (treatAsSpace || ideograph || forceLeftExpansion || forceRightExpansion)
+          if (treatAsSpace || forceLeftExpansion || forceRightExpansion)
           {
             // Distribute the run's total expansion evenly over all expansion opportunities in the run.
             if (_expansion)
             {
               auto [expandLeft, expandRight] =
-                ExpansionLocation(ideograph, treatAsSpace, _run.Ltr(), afterExpansion, forbidLeftExpansion,
+                ExpansionLocation(treatAsSpace, _run.Ltr(), afterExpansion, forbidLeftExpansion,
                                   forbidRightExpansion, forceLeftExpansion, forceRightExpansion);
               if (expandLeft)
               {
@@ -1084,7 +1075,7 @@ namespace krys::web
         if (_forTextEmphasis)
         {
           // FIXME: Combining marks should receive a text emphasis mark if they are combine with a space.
-          if (!FontCascade::CanReceiveTextEmphasis(character)
+          if (!CanReceiveTextEmphasis(character)
               || (text::IsInGeneralCategory(character, text::MarkCategories)))
           {
             glyph = DeletedGlyph;
@@ -1135,7 +1126,7 @@ namespace krys::web
       r += decoded.Length;
       // https://drafts.csswg.org/css-text-3/#white-space-processing
       // "Unsupported Default_ignorable characters must be ignored for text rendering."
-      if (!FontCascade::IsCharacterWhoseGlyphsShouldBeDeletedForTextRendering(decoded.CodePoint))
+      if (!IsCharacterWhoseGlyphsShouldBeDeletedForTextRendering(decoded.CodePoint))
       {
         _coreTextIndices.push_back(currentIndex);
       }
@@ -1148,17 +1139,13 @@ namespace krys::web
 
     // Synthesize a run of missing glyphs.
     _glyphs.assign(_glyphCount, 0);
-    // Synthetic bold will be handled later in AdjustGlyphsAndAdvances().
-    _baseAdvances.assign(_glyphCount,
-                         SizeF(_font->WidthForGlyph(0, Font::SyntheticBoldInclusion::Exclude), 0));
+    _baseAdvances.assign(_glyphCount, SizeF(_font->WidthForGlyph(0), 0));
   }
 
-  ComplexTextController::ComplexTextRun::ComplexTextRun(Span<const SizeF> advances,
-                                                        Span<const PointF> origins, Span<const Glyph> glyphs,
-                                                        Span<const uint32> stringIndices,
-                                                        SizeF initialAdvance, const Font &font,
-                                                        utf8_stringview characters, uint32 stringLocation,
-                                                        uint32 indexBegin, uint32 indexEnd, bool ltr) noexcept
+  ComplexTextController::ComplexTextRun::ComplexTextRun(
+    Span<const SizeF> advances, Span<const PointF> origins, Span<const text::Glyph> glyphs,
+    Span<const uint32> stringIndices, SizeF initialAdvance, const Font &font, utf8_stringview characters,
+    uint32 stringLocation, uint32 indexBegin, uint32 indexEnd, bool ltr) noexcept
       : _baseAdvances(advances.begin(), advances.end()), _glyphOrigins(origins.begin(), origins.end()),
         _glyphs(glyphs.begin(), glyphs.end()), _coreTextIndices(stringIndices.begin(), stringIndices.end()),
         _initialAdvance(initialAdvance), _font(ShareRef(font)), _characters(characters),

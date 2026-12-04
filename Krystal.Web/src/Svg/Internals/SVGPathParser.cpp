@@ -541,8 +541,6 @@ namespace krys::web
       {
         _controlPoint = _currentPoint;
       }
-
-      _consumer.IncrementPathSegmentCount();
     }
 
     return false;

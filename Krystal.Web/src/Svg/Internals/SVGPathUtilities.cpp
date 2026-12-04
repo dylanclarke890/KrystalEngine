@@ -19,17 +19,17 @@
  */
 
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
-#include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
+#include "Krystal.Paint/PathMeasure.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathAbsoluteConverter.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathBlender.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathBuilder.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathByteStream.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathByteStreamBuilder.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathByteStreamSource.hpp"
+#include "Krystal.Web/Svg/Internals/SVGPathMeasureBuilder.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathParser.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathStringViewSource.hpp"
-#include "Krystal.Web/Svg/Internals/SVGPathTraversalStateBuilder.hpp"
 
 namespace krys::web::svg
 {
@@ -166,13 +166,11 @@ namespace krys::web::svg
       return 0;
     }
 
-    PathTraversalState traversalState(PathTraversalState::Action::TotalLength);
-
-    SVGPathTraversalStateBuilder builder(traversalState);
-
+    PathMeasure measure;
+    SVGPathMeasureBuilder builder(measure);
     SVGPathByteStreamSource source(stream);
     (void)SVGPathParser::Parse(source, builder);
-    return builder.TotalLength();
+    return measure.Length();
   }
 
   PointF GetPointAtLengthOfSVGPathByteStream(const SVGPathByteStream &stream, float length) noexcept
@@ -182,12 +180,10 @@ namespace krys::web::svg
       return {};
     }
 
-    PathTraversalState traversalState(PathTraversalState::Action::VectorAtLength);
-
-    SVGPathTraversalStateBuilder builder(traversalState, length);
-
+    PathMeasure measure(length);
+    SVGPathMeasureBuilder builder(measure);
     SVGPathByteStreamSource source(stream);
     (void)SVGPathParser::Parse(source, builder);
-    return builder.CurrentPoint();
+    return {measure.Point().x, measure.Point().y};
   }
 }

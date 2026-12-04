@@ -21,7 +21,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Filters/FETurbulence.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 #include "Krystal.Web/Svg/SVGFilterPrimitiveStandardAttributes.hpp"
 
 namespace krys::web
@@ -104,7 +104,7 @@ namespace krys::web
   };
 
   /// @brief The `<feTurbulence>` element: Perlin noise.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFETurbulenceElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFETurbulenceElement
   class SVGFETurbulenceElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFETurbulenceElement);
@@ -191,11 +191,8 @@ namespace krys::web
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
 
-    bool SetFilterEffectAttribute(FilterEffect &effect, const QualifiedName &attributeName) noexcept final;
-
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateFilterEffect(const FilterEffectVector &inputs,
-                         const GraphicsContext &destinationContext) const noexcept final;
+    KRYS_NODISCARD Maybe<FilterPrimitive::Effect>
+      CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept final;
   };
 }
 

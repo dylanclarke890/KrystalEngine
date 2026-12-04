@@ -46,6 +46,7 @@ add_subdirectory(Krystal.Editor)
 
 # Krystal Engine tests, grouped in a Tests folder in Visual Studio's solution
 set(CMAKE_FOLDER Tests)
+add_subdirectory(tests/Krystal.TestSupport Krystal.TestSupport)
 add_subdirectory(tests/Krystal.Core.Tests Krystal.Core.Tests)
 add_subdirectory(tests/Krystal.Maths.Tests Krystal.Maths.Tests)
 add_subdirectory(tests/Krystal.Colour.Tests Krystal.Colour.Tests)

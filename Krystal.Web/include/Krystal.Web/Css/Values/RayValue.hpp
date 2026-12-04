@@ -36,7 +36,7 @@
 namespace krys::web::css
 {
   /// @brief The value of a `ray()` function, as used in `offset-path`.
-  /// @note https://drafts.fxtf.org/motion-1/#funcdef-offset-path-ray
+  /// @note https://drafts.csswg.org/motion-1/#funcdef-ray
   class RayValue final : public Value
   {
   private:

@@ -126,8 +126,8 @@ namespace krys::web::style::tests
   TEST_CASE_METHOD(BuilderFixture, "BuilderState: font description", "[Style][BuilderState]")
   {
     CHECK_FALSE(State->FontDirty());
-    CHECK(State->GetFontDescription().ComputedSize() == 16);
-    CHECK(State->ParentFontDescription().ComputedSize() == 16);
+    CHECK(State->GetFontDescription().ComputedSize == 16);
+    CHECK(State->ParentFontDescription().ComputedSize == 16);
 
     SECTION("Setting a value that's already set leaves the font clean")
     {
@@ -141,8 +141,8 @@ namespace krys::web::style::tests
     {
       State->SetFontDescriptionFontSize(20);
       CHECK(State->FontDirty());
-      CHECK(Style.GetFontDescription().SpecifiedSize() == 20);
-      CHECK(Style.GetFontDescription().ComputedSize() == 20);
+      CHECK(Style.GetFontDescription().SpecifiedSize == 20);
+      CHECK(Style.GetFontDescription().ComputedSize == 20);
     }
 
     SECTION("The computed size follows the zoom")
@@ -150,14 +150,14 @@ namespace krys::web::style::tests
       State->SetUsedZoom(2);
       CHECK(State->FontDirty());
       State->SetFontDescriptionFontSize(10);
-      CHECK(Style.GetFontDescription().SpecifiedSize() == 10);
-      CHECK(Style.GetFontDescription().ComputedSize() == 20);
-      CHECK(Style.GetFontDescription().UsedZoomFactor() == 2);
+      CHECK(Style.GetFontDescription().SpecifiedSize == 10);
+      CHECK(Style.GetFontDescription().ComputedSize == 20);
+      CHECK(Style.GetFontDescription().UsedZoomFactor == 2);
 
       FontCascadeDescription description;
       State->SetFontSize(description, 5);
-      CHECK(description.SpecifiedSize() == 5);
-      CHECK(description.ComputedSize() == 10);
+      CHECK(description.SpecifiedSize == 5);
+      CHECK(description.ComputedSize == 10);
     }
 
     SECTION("Keyword sizes")
@@ -172,9 +172,9 @@ namespace krys::web::style::tests
       State->SetFontDescriptionVariantLigatures(FontVariantLigatures {FontVariantLigaturesValues {
         .Common = web::FontVariantLigatures::No, .Contextual = web::FontVariantLigatures::Yes}});
       CHECK(State->FontDirty());
-      CHECK(Style.GetFontDescription().VariantCommonLigatures() == web::FontVariantLigatures::No);
-      CHECK(Style.GetFontDescription().VariantDiscretionaryLigatures() == web::FontVariantLigatures::Normal);
-      CHECK(Style.GetFontDescription().VariantContextualAlternates() == web::FontVariantLigatures::Yes);
+      CHECK(Style.GetFontDescription().Variants.CommonLigatures == web::FontVariantLigatures::No);
+      CHECK(Style.GetFontDescription().Variants.DiscretionaryLigatures == web::FontVariantLigatures::Normal);
+      CHECK(Style.GetFontDescription().Variants.ContextualAlternates == web::FontVariantLigatures::Yes);
     }
 
     SECTION("The writing mode dirties the font")

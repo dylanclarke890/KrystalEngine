@@ -26,31 +26,43 @@
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 
-namespace krys::web::display_list
+namespace krys::web
 {
-  DisplayList::DisplayList(List<Item> &&items) noexcept : _items(krys::move(items))
+  namespace display_list
+  {
+    void ApplyItems(GraphicsContext &context, Span<const Item> items) noexcept
+    {
+      for (const auto &item : items)
+      {
+        ApplyItem(context, item);
+      }
+    }
+
+    utf8_string AsText(Span<const Item> items, EnumSet<AsTextFlag> flags, const void *identifier) noexcept
+    {
+      TextStream stream(TextStream::LineMode::MultipleLine, TextStream::Formatting::SVGStyleRect);
+      if (identifier && flags.contains(AsTextFlag::IncludeResourceIdentifiers))
+      {
+        stream.DumpProperty(u8"display-list-identifier", identifier);
+      }
+      for (const auto &item : items)
+      {
+        TextStream::GroupScope group(stream);
+        DumpItem(stream, item, flags);
+      }
+      return stream.Release();
+    }
+  }
+
+  DisplayList::DisplayList(List<display_list::Item> &&items) noexcept : _items(krys::move(items))
   {
   }
 
   DisplayList::~DisplayList() noexcept = default;
 
-  utf8_string DisplayList::AsText(EnumSet<AsTextFlag> flags) const noexcept
+  utf8_string DisplayList::AsText(EnumSet<display_list::AsTextFlag> flags) const noexcept
   {
-    TextStream stream(TextStream::LineMode::MultipleLine, TextStream::Formatting::SVGStyleRect);
-    if (flags.contains(AsTextFlag::IncludeResourceIdentifiers))
-    {
-      stream.DumpProperty(u8"display-list-identifier", static_cast<const void *>(this));
-    }
-    for (const auto &item : _items)
-    {
-      if (!ShouldDumpItem(item, flags))
-      {
-        continue;
-      }
-      TextStream::GroupScope group(stream);
-      DumpItem(stream, item, flags);
-    }
-    return stream.Release();
+    return display_list::AsText(_items, flags, this);
   }
 
   void DisplayList::Dump(TextStream &ts) const noexcept
@@ -60,7 +72,7 @@ namespace krys::web::display_list
     for (const auto &item : _items)
     {
       TextStream::GroupScope itemGroup(ts);
-      DumpItem(ts, item, {AsTextFlag::IncludePlatformOperations, AsTextFlag::IncludeResourceIdentifiers});
+      display_list::DumpItem(ts, item, {display_list::AsTextFlag::IncludeResourceIdentifiers});
     }
   }
 

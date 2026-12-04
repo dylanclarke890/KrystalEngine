@@ -30,7 +30,7 @@
 namespace krys::web::css
 {
   // sepia() = sepia( [ <number [0,1(clamp upper)] > | <percentage [0,100(clamp upper)]> ]? )
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-sepia
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-sepia
   struct Sepia
   {
     using Parameter = NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper>;

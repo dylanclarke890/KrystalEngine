@@ -116,7 +116,7 @@ namespace krys::web
   /// order.
   ///
   /// There is one RenderLayerCompositor per RenderView.
-  // FIXME: Video and model elements, page overlays, event regions, headers and footers, tiled backings,
+  // FIXME: Video and model elements, page overlays, event regions, headers and footers,
   // settings and the compositing policy under memory pressure, once there are any.
   class RenderLayerCompositor final : public GraphicsLayerClient,
                                       public CanMakeCheckedPtr<RenderLayerCompositor>
@@ -172,7 +172,6 @@ namespace krys::web
 
     bool _showDebugBorders {false};
     bool _showRepaintCounter {false};
-    bool _acceleratedDrawingEnabled {false};
     bool _acceleratedCompositingForFixedPositionEnabled {false};
 
     bool _compositing {false};
@@ -182,8 +181,6 @@ namespace krys::web
     bool _isTrackingRepaints {false}; // Used for testing.
 
     uint32 _contentLayersCount {0};
-    uint32 _layerFlushCount {0};
-    uint32 _compositingUpdateCount {0};
 
     RootLayerAttachment _rootLayerAttachment {RootLayerUnattached};
 
@@ -222,11 +219,6 @@ namespace krys::web
     // system.
     void EnableCompositingMode(bool enable = true) noexcept;
 
-    KRYS_NODISCARD bool InForcedCompositingMode() const noexcept
-    {
-      return _forceCompositingMode;
-    }
-
     // True when some content element other than the root is composited.
     KRYS_NODISCARD bool HasContentCompositingLayers() const noexcept
     {
@@ -258,15 +250,9 @@ namespace krys::web
 
     void FlushPendingLayerChanges() noexcept;
 
-    void SetRenderingIsSuppressed(bool suppressed) noexcept;
-
     // Called when the GraphicsLayer for the given RenderLayer has flushed changes inside of
     // flushPendingLayerChanges().
     void DidChangePlatformLayerForLayer(RenderLayer &, const GraphicsLayer *) noexcept;
-
-    // Called when something outside affects the visible rect (e.g. delegated scrolling). Might schedule a
-    // layer flush.
-    void DidChangeVisibleRect() noexcept;
 
     // Rebuild the tree of compositing layers
     bool UpdateCompositingLayers(CompositingUpdateType updateType,
@@ -275,9 +261,6 @@ namespace krys::web
     // This is only used when state changes and we do not exepect a style update or layout to happen soon
     // (e.g. when we discover that an iframe is overlapped during painting).
     void ScheduleCompositingLayerUpdate() noexcept;
-
-    // This is used to cancel any pending update timers when the document goes into back/forward cache.
-    void CancelCompositingLayerUpdate() noexcept;
 
     // Whether layer's backing needs a graphics layer to do clipping by an ancestor (non-stacking-context
     // parent with overflow).
@@ -367,24 +350,13 @@ namespace krys::web
       return _rootLayerAttachment;
     }
 
-    void UpdateRootLayerAttachment() noexcept;
-
     void UpdateRootLayerPosition() noexcept;
 
     void SetIsInWindow(bool isInWindow) noexcept;
 
-    void ClearBackingForAllLayers() noexcept;
-
     void LayerBecameComposited(const RenderLayer &layer) noexcept;
 
     void LayerBecameNonComposited(const RenderLayer &layer) noexcept;
-
-    // Walk the tree looking for layers with 3d transforms. Useful in case you need to know if there is
-    // non-affine content, e.g. for drawing into an image.
-    KRYS_NODISCARD bool Has3DContent() const noexcept;
-
-    // Update the geometry of the layers used for clipping and scrolling in frames.
-    void FrameViewDidChangeLocation(PointF contentsOffset) noexcept;
 
     void FrameViewDidChangeSize() noexcept;
 
@@ -392,16 +364,12 @@ namespace krys::web
 
     void FrameViewDidAddOrRemoveScrollbars() noexcept;
 
-    void FrameViewDidLayout() noexcept;
-
     void RootLayerConfigurationChanged() noexcept;
 
     KRYS_NODISCARD utf8_string LayerTreeAsText(EnumSet<LayerTreeAsTextOptions> options = {},
                                                uint32 baseIndent = 0) noexcept;
 
     KRYS_NODISCARD float DeviceScaleFactor() const noexcept override;
-
-    KRYS_NODISCARD float ContentsScaleMultiplierForNewTiles(const GraphicsLayer *) const noexcept override;
 
     KRYS_NODISCARD float PageScaleFactor() const noexcept override;
 
@@ -411,11 +379,6 @@ namespace krys::web
 
     void DidChangePlatformLayerForLayer(const GraphicsLayer *) noexcept override
     {
-    }
-
-    KRYS_NODISCARD bool AcceleratedDrawingEnabled() const noexcept
-    {
-      return _acceleratedDrawingEnabled;
     }
 
     void DeviceOrPageScaleFactorChanged() noexcept;
@@ -440,13 +403,6 @@ namespace krys::web
     KRYS_NODISCARD ViewportConstrainedSublayers GetViewportConstrainedSublayers(
       const RenderLayer &layer, const RenderLayer *compositingAncestor) const noexcept;
 
-    // FIXME: make the coordinated/async terminology consistent.
-    KRYS_NODISCARD bool UseCoordinatedScrollingForLayer(const RenderLayer &layer) const noexcept;
-
-    KRYS_NODISCARD static ScrollPositioningBehavior
-      ComputeCoordinatedPositioningForLayer(const RenderLayer &layer,
-                                            const RenderLayer *compositingAncestor) noexcept;
-
     void ResetTrackedRepaintRects() noexcept;
 
     void SetTracksRepaints(bool tracksRepaints) noexcept
@@ -468,27 +424,6 @@ namespace krys::web
     void UpdateRootContentLayerClipping() noexcept;
 
     KRYS_NODISCARD GraphicsLayerFactory *GetGraphicsLayerFactory() const noexcept;
-
-    // For testing.
-    void StartTrackingLayerFlushes() noexcept
-    {
-      _layerFlushCount = 0;
-    }
-
-    KRYS_NODISCARD uint32 LayerFlushCount() const noexcept
-    {
-      return _layerFlushCount;
-    }
-
-    void StartTrackingCompositingUpdates() noexcept
-    {
-      _compositingUpdateCount = 0;
-    }
-
-    KRYS_NODISCARD uint32 CompositingUpdateCount() const noexcept
-    {
-      return _compositingUpdateCount;
-    }
 
   private:
     // GraphicsLayerClient implementation
@@ -596,8 +531,6 @@ namespace krys::web
                                                        const List<RenderLayer *> &layersClippedByScrollers,
                                                        List<Ref<GraphicsLayer>> &layerChildren) noexcept;
 
-    KRYS_NODISCARD bool LayerHas3DContent(const RenderLayer &layer) const noexcept;
-
     KRYS_NODISCARD static bool IsRunningTransformAnimation(const RenderLayerModelObject &renderer) noexcept;
 
     bool AllowBackingStoreDetachingForFixedPosition(RenderLayer &layer,
@@ -687,17 +620,12 @@ namespace krys::web
 
     KRYS_NODISCARD bool RequiresScrollCornerLayer() const noexcept;
 
-    // True if the FrameView uses a ScrollingCoordinator.
-    KRYS_NODISCARD static bool HasCoordinatedScrolling() noexcept;
-
     // FIXME: make the coordinated/async terminology consistent.
     KRYS_NODISCARD bool IsAsyncScrollableStickyLayer(
       const RenderLayer &layer,
       const RenderLayer **enclosingAcceleratedOverflowLayer = nullptr) const noexcept;
 
     KRYS_NODISCARD bool ShouldCompositeOverflowControls() const noexcept;
-
-    KRYS_NODISCARD static bool DocumentUsesTiledBacking() noexcept;
 
     void UpdateCompositingForLayerTreeAsTextDump() noexcept;
   };

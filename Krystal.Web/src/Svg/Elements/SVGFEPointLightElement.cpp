@@ -1,5 +1,4 @@
 ﻿#include "Krystal.Web/Svg/Elements/SVGFEPointLightElement.hpp"
-#include "Krystal.Web/Graphics/Filters/PointLightSource.hpp"
 
 namespace krys::web
 {
@@ -8,8 +7,8 @@ namespace krys::web
   {
   }
 
-  Ref<LightSource> SVGFEPointLightElement::GetLightSource() const noexcept
+  FilterLightSource SVGFEPointLightElement::Light() const noexcept
   {
-    return PointLightSource::Create({X(), Y(), Z()});
+    return PointLight {{X(), Y(), Z()}};
   }
 }

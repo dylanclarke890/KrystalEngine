@@ -43,7 +43,7 @@ namespace krys::web
   class Document;
   enum class ExternalResourceDownloadPolicy : bool;
   class Font;
-  class FontDescription;
+  struct FontDescription;
   class FontFeatureValues;
   class FontPaletteValues;
 }
@@ -220,11 +220,6 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD bool Purgeable() const noexcept;
-
-    KRYS_NODISCARD static AllowUserInstalledFonts GetAllowUserInstalledFonts() noexcept
-    {
-      return AllowUserInstalledFonts::Yes;
-    }
 
     void UpdateStyleIfNeeded() noexcept;
 

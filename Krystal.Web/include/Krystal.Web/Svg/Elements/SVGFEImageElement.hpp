@@ -33,7 +33,7 @@ namespace krys::web
 
   /// @brief The `<feImage>` element: an external image, or an element of the document, drawn into its
   /// subregion.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEImageElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEImageElement
   class SVGFEImageElement final : public SVGFilterPrimitiveStandardAttributes,
                                   public SVGURIReference,
                                   private CachedImageClient
@@ -85,9 +85,8 @@ namespace krys::web
     KRYS_NODISCARD ImageBufferForEffect
       GetImageBufferForEffect(const GraphicsContext &destinationContext) const noexcept;
 
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateFilterEffect(const FilterEffectVector &inputs,
-                         const GraphicsContext &destinationContext) const noexcept final;
+    KRYS_NODISCARD Maybe<FilterPrimitive::Effect>
+      CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept final;
 
     void ClearResourceReferences() noexcept;
 

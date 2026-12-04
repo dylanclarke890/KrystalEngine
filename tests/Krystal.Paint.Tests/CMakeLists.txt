@@ -4,6 +4,7 @@ target_link_libraries(Krystal.Paint.Tests
   PRIVATE
     Krystal.Paint
     Catch2::Catch2WithMain
+    Krystal.TestSupport
 )
 
 set_target_properties(Krystal.Paint.Tests
@@ -27,6 +28,8 @@ catch_discover_tests(Krystal.Paint.Tests)
 
 target_sources(Krystal.Paint.Tests
   PRIVATE
+    tests/FilterFunction.cpp
     tests/Gradient.cpp
     tests/Path.cpp
+    tests/PathMeasure.cpp
 )

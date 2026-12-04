@@ -26,8 +26,8 @@
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/FreeTypeFace.hpp"
 #include "Krystal.Text/HarfBuzz.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include <algorithm>
 #include <cmath>
 #include <freetype/freetype.h>
@@ -51,11 +51,11 @@ namespace krys::web
                                                   hb_codepoint_t unicode,
                                                   Maybe<hb_codepoint_t> variation) noexcept
     {
-      if (FontCascade::TreatAsSpace(unicode))
+      if (TreatAsSpace(unicode))
       {
         unicode = text::Space;
       }
-      else if (FontCascade::TreatAsZeroWidthSpaceInComplexScript(unicode))
+      else if (TreatAsZeroWidthSpaceInComplexScript(unicode))
       {
         unicode = text::ZeroWidthSpace;
       }
@@ -76,13 +76,13 @@ namespace krys::web
       // the variation unless emoji is requested and font doesn't support colors
       // or text is requested and it's a color font.
       // FIXME: it would be better to check if the font has a color/text glyph for the given codepoint.
-      bool isColorBitmapFont = context.PlatformData().IsColorBitmapFont();
-      if (*variation == text::EmojiVariationSelector && !isColorBitmapFont)
+      bool hasColour = context.Instance().HasColour();
+      if (*variation == text::EmojiVariationSelector && !hasColour)
       {
         return null;
       }
 
-      if (*variation == text::TextVariationSelector && isColorBitmapFont)
+      if (*variation == text::TextVariationSelector && hasColour)
       {
         return null;
       }
@@ -136,8 +136,7 @@ namespace krys::web
           [](hb_font_t *, void *context, hb_codepoint_t glyph, void *) -> hb_position_t
           {
             auto &font = *static_cast<const Font *>(context);
-            return FloatToHarfBuzzPosition(
-              font.WidthForGlyph(static_cast<Glyph>(glyph), Font::SyntheticBoldInclusion::Exclude));
+            return FloatToHarfBuzzPosition(font.WidthForGlyph(static_cast<text::Glyph>(glyph)));
           },
           nullptr, nullptr);
 
@@ -147,7 +146,7 @@ namespace krys::web
              void *) -> hb_bool_t
           {
             auto &font = *static_cast<const Font *>(context);
-            auto bounds = font.BoundsForGlyph(static_cast<Glyph>(glyph));
+            auto bounds = font.BoundsForGlyph(static_cast<text::Glyph>(glyph));
             extents->x_bearing = FloatToHarfBuzzPosition(bounds.X());
             extents->y_bearing = FloatToHarfBuzzPosition(-bounds.Y());
             extents->width = FloatToHarfBuzzPosition(bounds.Width());
@@ -170,7 +169,7 @@ namespace krys::web
       return _harfBuzzFont.get();
     }
 
-    auto *face = PlatformData().Face();
+    auto *face = Instance().Face.get();
     if (!face)
     {
       return nullptr;
@@ -189,7 +188,7 @@ namespace krys::web
     _harfBuzzFont.reset(hb_font_create_sub_font(parent.get()));
     hb_font_set_funcs(_harfBuzzFont.get(), HarfBuzzFontFunctions(), const_cast<Font *>(this), nullptr);
 
-    float size = PlatformData().Size();
+    float size = Instance().Size;
     auto scale = FloatToHarfBuzzPosition(size);
     hb_font_set_scale(_harfBuzzFont.get(), scale, scale);
     hb_font_set_ptem(_harfBuzzFont.get(), size);

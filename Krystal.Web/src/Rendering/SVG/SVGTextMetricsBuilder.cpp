@@ -19,9 +19,9 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextMetricsBuilder.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascadeCache.hpp"
-#include "Krystal.Web/Graphics/Fonts/GlyphBuffer.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCache.hpp"
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
+#include "Krystal.Web/Graphics/TextRuns/GlyphBuffer.hpp"
 #include "Krystal.Web/Graphics/TextRuns/WidthIterator.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -55,7 +55,7 @@ namespace krys::web
 
   uint32 SVGTextMetricsBuilder::CurrentCharacterLength() const noexcept
   {
-    return CodePointLengthAt(_run.Text(), _textPosition);
+    return CodePointLengthAt(_run.Text, _textPosition);
   }
 
   template <typename TIterator>
@@ -149,7 +149,7 @@ namespace krys::web
         // firstLineStyle. When supporting first-line, we also need to update firstLineStyle's FontCascade to
         // be aligned with scaledFont in RenderSVGInlineText.
         _canUseSimplifiedTextMeasuring = layout::TextUtil::CanUseSimplifiedTextMeasuring(
-          _run.Text(), scaledFont, text.Style().CollapseWhiteSpace(), nullptr);
+          _run.Text, scaledFont, text.Style().CollapseWhiteSpace(), nullptr);
         text.SetCanUseSimplifiedTextMeasuring(_canUseSimplifiedTextMeasuring);
       }
     }
@@ -198,7 +198,7 @@ namespace krys::web
       // FIXME: This function is called even though width information is not changed at all. RenderSVGText /
       // RenderSVGInlineText should track the potential changes to width etc. and invoke this function only
       // when it is actually changed.
-      if (data.AllCharactersMap && _run.Direction() == text::TextDirection::LTR
+      if (data.AllCharactersMap && _run.Direction == text::TextDirection::LTR
           && data.AllCharactersMap->size() == 1)
       {
         constexpr uint32 defaultPosition = 1;
@@ -208,7 +208,7 @@ namespace krys::web
 
         auto [valueListPosition, lastCharacter] = state;
         bool preserveWhiteSpace = text.Style().WhiteSpaceCollapse() == WhiteSpaceCollapse::Preserve;
-        auto view = _run.Text();
+        auto view = _run.Text;
         auto length = static_cast<uint32>(view.size());
         uint32 characterIndex = 0;
         uint32 skippedCharacters = 0;
@@ -274,9 +274,9 @@ namespace krys::web
     uint32 skippedCharacters = 0;
     while (Advance(iterator))
     {
-      char32 currentCharacter = krys::text::CodePointAt(_run.Text(), _textPosition);
+      char32 currentCharacter = krys::text::CodePointAt(_run.Text, _textPosition);
       uint32 numberOfCharacters =
-        NumberOfCodePoints(_run.Text().substr(_textPosition, _currentMetrics.Length()));
+        NumberOfCodePoints(_run.Text.substr(_textPosition, _currentMetrics.Length()));
       if (currentCharacter == U' ' && !preserveWhiteSpace && (!lastCharacter || lastCharacter == U' '))
       {
         if (data.ProcessRenderer)

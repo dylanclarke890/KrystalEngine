@@ -32,7 +32,7 @@
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Html/Elements/HTMLMarqueeElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableCellElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"
@@ -257,14 +257,7 @@ namespace krys::web
 
     if (diff.ContextSensitiveProperties.contains(style::DifferenceContextSensitiveProperty::ClipPath))
     {
-      if (layer && layer->WillCompositeClipPath())
-      {
-        diff.Result = std::max(diff.Result, style::DifferenceResult::RecompositeLayer);
-      }
-      else
-      {
-        diff.Result = std::max(diff.Result, style::DifferenceResult::Repaint);
-      }
+      diff.Result = std::max(diff.Result, style::DifferenceResult::Repaint);
     }
 
     if (diff.ContextSensitiveProperties.contains(style::DifferenceContextSensitiveProperty::WillChange))

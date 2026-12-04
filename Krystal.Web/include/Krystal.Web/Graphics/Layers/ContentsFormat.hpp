@@ -42,15 +42,5 @@ namespace krys::web
     RGBA8,
   };
 
-  KRYS_NODISCARD constexpr uint32 ContentsFormatBytesPerPixel(ContentsFormat contentsFormat, bool) noexcept
-  {
-    switch (contentsFormat)
-    {
-      case ContentsFormat::RGBA8: return 4;
-    }
-
-    return 4;
-  }
-
   TextStream &operator<<(TextStream &ts, ContentsFormat contentsFormat) noexcept;
 }

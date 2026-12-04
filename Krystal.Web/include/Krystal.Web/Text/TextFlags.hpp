@@ -48,14 +48,6 @@ namespace krys::web
     GeometricPrecision,
   };
 
-  enum class FontSmoothingMode : uint8
-  {
-    Auto,
-    None,
-    Antialiased,
-    SubpixelAntialiased,
-  };
-
   enum class FontOrientation : bool
   {
     Horizontal,
@@ -202,8 +194,6 @@ namespace krys::web
 
 namespace krys
 {
-  class TextStream;
-
   template <>
   struct MarkableTraits<web::FontVariantAlternatesValues>
   {
@@ -299,6 +289,36 @@ namespace krys::web
     Unicode,
   };
 
+  struct FontVariantLigaturesValues
+  {
+    FontVariantLigatures Common {FontVariantLigatures::Normal};
+    FontVariantLigatures Discretionary {FontVariantLigatures::Normal};
+    FontVariantLigatures Historical {FontVariantLigatures::Normal};
+    FontVariantLigatures Contextual {FontVariantLigatures::Normal};
+
+    KRYS_NODISCARD constexpr bool operator==(const FontVariantLigaturesValues &) const noexcept = default;
+  };
+
+  struct FontVariantNumericValues
+  {
+    FontVariantNumericFigure Figure {FontVariantNumericFigure::Normal};
+    FontVariantNumericSpacing Spacing {FontVariantNumericSpacing::Normal};
+    FontVariantNumericFraction Fraction {FontVariantNumericFraction::Normal};
+    FontVariantNumericOrdinal Ordinal {FontVariantNumericOrdinal::Normal};
+    FontVariantNumericSlashedZero SlashedZero {FontVariantNumericSlashedZero::Normal};
+
+    KRYS_NODISCARD constexpr bool operator==(const FontVariantNumericValues &) const noexcept = default;
+  };
+
+  struct FontVariantEastAsianValues
+  {
+    FontVariantEastAsianVariant Variant {FontVariantEastAsianVariant::Normal};
+    FontVariantEastAsianWidth Width {FontVariantEastAsianWidth::Normal};
+    FontVariantEastAsianRuby Ruby {FontVariantEastAsianRuby::Normal};
+
+    KRYS_NODISCARD constexpr bool operator==(const FontVariantEastAsianValues &) const noexcept = default;
+  };
+
   struct FontVariantSettings
   {
     FontVariantLigatures CommonLigatures {FontVariantLigatures::Normal};
@@ -336,36 +356,48 @@ namespace krys::web
     }
 
     KRYS_NODISCARD bool operator==(const FontVariantSettings &) const noexcept = default;
-  };
 
-  struct FontVariantLigaturesValues
-  {
-    FontVariantLigatures Common {FontVariantLigatures::Normal};
-    FontVariantLigatures Discretionary {FontVariantLigatures::Normal};
-    FontVariantLigatures Historical {FontVariantLigatures::Normal};
-    FontVariantLigatures Contextual {FontVariantLigatures::Normal};
+    /// @brief The `font-variant-ligatures` values.
+    KRYS_NODISCARD constexpr FontVariantLigaturesValues Ligatures() const noexcept
+    {
+      return {CommonLigatures, DiscretionaryLigatures, HistoricalLigatures, ContextualAlternates};
+    }
 
-    KRYS_NODISCARD constexpr bool operator==(const FontVariantLigaturesValues &) const noexcept = default;
-  };
+    constexpr void SetLigatures(FontVariantLigaturesValues values) noexcept
+    {
+      CommonLigatures = values.Common;
+      DiscretionaryLigatures = values.Discretionary;
+      HistoricalLigatures = values.Historical;
+      ContextualAlternates = values.Contextual;
+    }
 
-  struct FontVariantNumericValues
-  {
-    FontVariantNumericFigure Figure {FontVariantNumericFigure::Normal};
-    FontVariantNumericSpacing Spacing {FontVariantNumericSpacing::Normal};
-    FontVariantNumericFraction Fraction {FontVariantNumericFraction::Normal};
-    FontVariantNumericOrdinal Ordinal {FontVariantNumericOrdinal::Normal};
-    FontVariantNumericSlashedZero SlashedZero {FontVariantNumericSlashedZero::Normal};
+    /// @brief The `font-variant-numeric` values.
+    KRYS_NODISCARD constexpr FontVariantNumericValues Numeric() const noexcept
+    {
+      return {NumericFigure, NumericSpacing, NumericFraction, NumericOrdinal, NumericSlashedZero};
+    }
 
-    KRYS_NODISCARD constexpr bool operator==(const FontVariantNumericValues &) const noexcept = default;
-  };
+    constexpr void SetNumeric(FontVariantNumericValues values) noexcept
+    {
+      NumericFigure = values.Figure;
+      NumericSpacing = values.Spacing;
+      NumericFraction = values.Fraction;
+      NumericOrdinal = values.Ordinal;
+      NumericSlashedZero = values.SlashedZero;
+    }
 
-  struct FontVariantEastAsianValues
-  {
-    FontVariantEastAsianVariant Variant {FontVariantEastAsianVariant::Normal};
-    FontVariantEastAsianWidth Width {FontVariantEastAsianWidth::Normal};
-    FontVariantEastAsianRuby Ruby {FontVariantEastAsianRuby::Normal};
+    /// @brief The `font-variant-east-asian` values.
+    KRYS_NODISCARD constexpr FontVariantEastAsianValues EastAsian() const noexcept
+    {
+      return {EastAsianVariant, EastAsianWidth, EastAsianRuby};
+    }
 
-    KRYS_NODISCARD constexpr bool operator==(const FontVariantEastAsianValues &) const noexcept = default;
+    constexpr void SetEastAsian(FontVariantEastAsianValues values) noexcept
+    {
+      EastAsianVariant = values.Variant;
+      EastAsianWidth = values.Width;
+      EastAsianRuby = values.Ruby;
+    }
   };
 
   enum class FontWidthVariant : uint8
@@ -408,7 +440,7 @@ namespace krys::web
     Yes,
   };
 
-  using FeaturesMap = HashMap<FontTag, int, FourCharacterTagHash>;
+  using FeaturesMap = HashMap<text::FontTag, int, text::FontTagHash>;
 
   KRYS_NODISCARD FeaturesMap ComputeFeatureSettingsFromVariants(const FontVariantSettings &,
                                                                 const RefPtr<FontFeatureValues> &) noexcept;
@@ -440,9 +472,4 @@ namespace krys
   {
     KRYS_NODISCARD size_t operator()(const web::FontVariantAlternates &key) const noexcept;
   };
-}
-
-namespace krys::web
-{
-  TextStream &operator<<(TextStream &ts, FontSmoothingMode mode) noexcept;
 }

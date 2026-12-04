@@ -9,9 +9,9 @@
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascadeDescription.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
@@ -168,14 +168,14 @@ namespace krys::boo
       const auto &font = style.GetFontDescription();
       pal::AccessibilityTextStyle result;
       // The face used, rather than the family asked for (which may be a generic family).
-      result.FontName = style.GetFontCascade().PrimaryFont()->PlatformData().FamilyName();
-      if (result.FontName.empty() && font.FamilyCount())
+      result.FontName = style.GetFontCascade().PrimaryFont()->Instance().FamilyName();
+      if (result.FontName.empty() && font.Families.size())
       {
         result.FontName = font.FirstFamily().ToString();
       }
       result.FontSize = style.ComputedFontSize();
-      result.FontWeight = static_cast<uint16>(static_cast<float>(font.Weight()));
-      result.Italic = web::IsItalic(font.FontStyleSlope());
+      result.FontWeight = static_cast<uint16>(static_cast<float>(font.Selection.Weight));
+      result.Italic = web::IsItalic(font.Selection.Slope);
       auto decorations = style.TextDecorationLineInEffect();
       result.Underline = decorations.HasUnderline();
       result.Strikethrough = decorations.HasLineThrough();

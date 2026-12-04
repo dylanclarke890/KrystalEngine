@@ -30,7 +30,7 @@
 namespace krys::web::css
 {
   // blur() = blur( <length [0,∞]>? )
-  // https://drafts.fxtf.org/filter-effects/#funcdef-filter-blur
+  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-blur
   struct Blur
   {
     using Parameter = Length<NonNegative>;

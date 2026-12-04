@@ -28,9 +28,9 @@
 #include "Krystal.Web/Css/Font/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Font/FontFace.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascadeDescription.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCreationContext.hpp"
 
 namespace krys::web::css
@@ -169,9 +169,8 @@ namespace krys::web::css
       // the values in the FontDescription other than the family name can cause the function to return
       // null if it wasn't going to otherwise (and vice-versa).
       FontCascadeDescription fontDescription;
-      fontDescription.SetOneFamily(_fontFaceName);
+      fontDescription.Families[0] = _fontFaceName;
       fontDescription.SetComputedSize(1);
-      fontDescription.SetShouldAllowUserInstalledFonts(_owningCSSFontFace.GetAllowUserInstalledFonts());
       bool success = FontCache::Singleton().FontForFamily(fontDescription, _fontFaceName,
                                                           {FontLookupOptions::ExactFamilyNameMatch})
                      != nullptr;

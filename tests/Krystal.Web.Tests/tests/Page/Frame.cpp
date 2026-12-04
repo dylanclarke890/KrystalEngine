@@ -560,7 +560,8 @@ namespace krys::web::tests
     fixture.Frame->SetPageScaleFactor(2, PointI());
     auto painted = fixture.Painted();
     // The view's content (half of it in view) is scaled about the origin.
-    CHECK(painted.starts_with(u8"\n(concatenate-ctm\n  (ctm {m=((2.00,0.00)(0.00,2.00)) t=(0.00,0.00)}))"));
+    CHECK(painted.starts_with(
+      u8"\n(concatenate-transform\n  (transform {m=((2.00,0.00)(0.00,2.00)) t=(0.00,0.00)}))"));
     CHECK(painted.contains(u8"(rect at (0,0) size 100x50)"));
     CHECK(painted.contains(u8"(rect at (0,0) size 10x10)\n  (color #FF0000)"));
   }

@@ -35,7 +35,7 @@ namespace krys::web
   class Document;
   class Font;
   class FontCreationContext;
-  class FontDescription;
+  struct FontDescription;
 }
 
 namespace krys::web::css

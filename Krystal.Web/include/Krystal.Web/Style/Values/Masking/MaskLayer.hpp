@@ -151,7 +151,7 @@ namespace krys::web::style
       return BlendMode::Normal;
     }
 
-    // https://drafts.fxtf.org/css-masking/#the-mask-composite
+    // https://drafts.csswg.org/css-masking-1/#the-mask-composite
     // If there is no further mask layer, the compositing operator must be ignored.
     KRYS_NODISCARD CompositeOperator CompositeForPainting(bool isLastLayer) const noexcept
     {

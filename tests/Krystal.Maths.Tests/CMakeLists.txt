@@ -4,6 +4,7 @@ target_link_libraries(Krystal.Maths.Tests
   PRIVATE
     Krystal.Maths
     Catch2::Catch2WithMain
+    Krystal.TestSupport
 )
 
 set_target_properties(Krystal.Maths.Tests
@@ -51,6 +52,7 @@ target_sources(Krystal.Maths.Tests
     tests/Quaternion.cpp
     tests/Round.cpp
     tests/Swizzle.cpp
+    tests/TimingFunction.cpp
     tests/Traits.cpp
     tests/Transform.cpp
     tests/Vector.cpp

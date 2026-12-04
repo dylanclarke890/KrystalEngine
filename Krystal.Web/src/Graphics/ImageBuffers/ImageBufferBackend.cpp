@@ -28,8 +28,8 @@
 #include "Krystal.Image/Bitmap.hpp"
 #include "Krystal.Image/PixelBufferConversion.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/ImagePaintingOptions.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
@@ -132,7 +132,7 @@ namespace krys::web
 
     auto &context = Context();
     GraphicsContextStateSaver stateSaver(context);
-    context.SetCTM(CalculateBaseTransform(_parameters));
+    context.SetTransform(CalculateBaseTransform(_parameters));
     context.ResetClip();
     context.SetAlpha(1);
     context.ClearDropShadow();

@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Filters/Filter.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/Graphics/Images/GeneratedImage.hpp"
 
 namespace krys::web
@@ -36,18 +36,18 @@ namespace krys::web
   {
   private:
     const Ref<Image> _image;
-    const Ref<Filter> _filter;
+    const FilterChain _filter;
 
   public:
     /// @brief @p image filtered by @p filter, whose filter region is the image's rect at @p size.
-    KRYS_NODISCARD static Ref<FilterGeneratedImage> Create(Image &image, Filter &filter,
+    KRYS_NODISCARD static Ref<FilterGeneratedImage> Create(Image &image, FilterChain filter,
                                                            const SizeF &size) noexcept
     {
-      return AdoptRef(*new FilterGeneratedImage(image, filter, size));
+      return AdoptRef(*new FilterGeneratedImage(image, krys::move(filter), size));
     }
 
   private:
-    FilterGeneratedImage(Image &, Filter &, const SizeF &) noexcept;
+    FilterGeneratedImage(Image &, FilterChain, const SizeF &) noexcept;
 
     ImageDrawResult Draw(GraphicsContext &, const RectF &dstRect, const RectF &srcRect,
                          ImagePaintingOptions = {}) noexcept override;

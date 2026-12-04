@@ -50,7 +50,7 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    // https://drafts.fxtf.org/filter-effects/#FilterProperty
+    // https://drafts.csswg.org/filter-effects-1/#FilterProperty
 
     // MARK: <'filter'> consuming (Value)
     KRYS_NODISCARD RefPtr<Value> ConsumeFilter(TokenRange &tokens, PropertyParserState &state) noexcept;

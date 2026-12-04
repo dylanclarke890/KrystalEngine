@@ -83,7 +83,7 @@ namespace krys::web::style
   };
 
   // <'mask-border-slice'> = [<number [0,∞]> | <percentage [0,∞]>]{1,4} && fill?
-  // https://drafts.fxtf.org/css-masking-1/#propdef-mask-border-slice
+  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-slice
   struct MaskBorderSlice
   {
     using Value = MaskBorderSliceValue;

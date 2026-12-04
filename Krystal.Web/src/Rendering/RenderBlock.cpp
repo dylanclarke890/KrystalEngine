@@ -28,7 +28,7 @@
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/TextAffinity.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
@@ -875,7 +875,10 @@ namespace krys::web
     }
 
     // The security disc characters (-webkit-text-security) were dropped, so the text is used as it is.
-    return TextRun {stringView, 0, 0, expansion, textDirection, directionalOverride};
+    return TextRun {.Text = stringView,
+                    .Direction = textDirection,
+                    .DirectionalOverride = directionalOverride,
+                    .ExpansionBehavior = expansion};
   }
 
   TextRun RenderBlock::ConstructTextRun(const RenderText &text, const RenderStyle &style,

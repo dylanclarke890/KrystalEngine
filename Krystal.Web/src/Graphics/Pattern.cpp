@@ -64,11 +64,6 @@ namespace krys::web
     return ShareRefPtr(_tileImage.GetImageBuffer());
   }
 
-  void Pattern::SetTileImage(SourceImage &&tileImage) noexcept
-  {
-    _tileImage = krys::move(tileImage);
-  }
-
   TextStream &operator<<(TextStream &ts, const Pattern &pattern) noexcept
   {
     ts.DumpProperty(u8"tile-size", pattern.TileImage().Size());

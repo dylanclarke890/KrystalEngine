@@ -809,12 +809,12 @@ namespace krys::web::css::parse_property
 
   // MARK: @font-face 'font-feature-settings'
 
-  KRYS_NODISCARD static Maybe<FontTag> ConsumeFontOpenTypeTag(TokenRange &tokens) noexcept
+  KRYS_NODISCARD static Maybe<text::FontTag> ConsumeFontOpenTypeTag(TokenRange &tokens) noexcept
   {
     // <opentype-tag> = <string>
     // https://drafts.csswg.org/css-fonts/#typedef-opentype-tag
 
-    FontTag tag;
+    text::FontTag tag;
 
     const auto &token = tokens.Peek();
     if (token.Type() != TokenType::String)

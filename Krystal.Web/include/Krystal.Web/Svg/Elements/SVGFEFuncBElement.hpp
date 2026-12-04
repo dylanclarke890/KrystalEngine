@@ -5,7 +5,7 @@
 namespace krys::web
 {
   /// @brief The `<feFuncB>` element: how its `<feComponentTransfer>` transfers the blue channel.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEFuncBElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEFuncBElement
   class SVGFEFuncBElement final : public SVGComponentTransferFunctionElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEFuncBElement);

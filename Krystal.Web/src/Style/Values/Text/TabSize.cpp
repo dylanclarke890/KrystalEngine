@@ -83,8 +83,17 @@ namespace krys::web::style
   web::TabSize ToPlatform<TabSize>::operator()(const TabSize &value) noexcept
   {
     return krys::SwitchOn(
-      value, [](const TabSize::Spaces &spaces) { return web::TabSize {spaces.Value, SpaceValueType}; },
+      value, [](const TabSize::Spaces &spaces) { return web::TabSize::Spaces(spaces.Value); },
       [](const TabSize::Length &length)
-      { return web::TabSize {Evaluate<float>(length, ZoomNeeded {}), LengthValueType}; });
+      { return web::TabSize::Pixels(Evaluate<float>(length, ZoomNeeded {})); });
+  }
+
+  Maybe<web::TabSize> UsedTabSize(const TabSize &tabSize, bool collapseWhiteSpace) noexcept
+  {
+    if (collapseWhiteSpace)
+    {
+      return null;
+    }
+    return ToPlatform<TabSize> {}(tabSize);
   }
 }

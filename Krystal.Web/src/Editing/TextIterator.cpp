@@ -1122,7 +1122,7 @@ namespace krys::web
       }
 
       auto bottomMargin = renderBox->CollapsedMarginAfter();
-      auto fontSize = renderBox->Style().GetFontDescription().ComputedSize();
+      auto fontSize = renderBox->Style().GetFontDescription().ComputedSize;
       return bottomMargin * 2 >= fontSize;
     }
 

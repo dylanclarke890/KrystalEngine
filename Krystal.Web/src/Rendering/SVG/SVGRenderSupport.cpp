@@ -29,7 +29,7 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderAncestorIterator.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
@@ -768,7 +768,7 @@ namespace krys::web
                                                             RectF fillBoundingBox) -> RectF
     {
       // Implementation of
-      // https://drafts.fxtf.org/css-masking/#compute-stroke-bounding-box
+      // https://drafts.csswg.org/css-masking-1/#compute-stroke-bounding-box
       // except that we ignore whether the stroke is none.
 
       krys_debug_assert(shape.Style().HasStroke());

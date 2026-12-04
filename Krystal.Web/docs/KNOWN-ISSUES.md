@@ -10,11 +10,15 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 - Krystal.Web runs on one thread, and it has to be the program's main thread. Its process-wide state has no locks: the singletons and caches (`MemoryCache`, `FontCache`, `FontDatabase`, `RenderTheme`, `PlatformStrategies`, the style sheet, selector query and text breaking caches, and the other `Singleton()`s and `NeverDestroyed` statics), the event loop (`html::EventLoop::Current()`), the mutation observer state (`MutationObserverAlgorithms`) and the backup element queue of custom element reactions (`CustomElementReactionQueue.cpp`). The state kept in `MainThreadNeverDestroyed` (the CSS value pool, the font cache and database, the event loop, settings and others) and `ImageFrameWorkQueue` assert `IsMainThread()`, and Krystal.Booey's compositor reads the event loop's time directly. Running Krystal.Web on a thread of its own needs those checks to mean Krystal.Web's thread, with Krystal.Booey's view moving with it and the host posting `Run(now)` to it; running pages on several threads needs that state per agent, or locked where it's shared (the memory and font caches).
 - Krystal.Core's string atoms and timers are per thread: atoms for the same string made on different threads aren't equal and mustn't be copied or released on another thread, and a timer is driven by, and must be stopped on, the thread that started it. Work handed to another thread (image decoding, file reads) mustn't make atoms or start timers.
-- DOM, style and render objects are `RefCounted`, whose counts aren't atomic or checked for their thread. Only `DisplayList`, `PathImpl`, `Gradient`, `FilterOperation` and `Color`'s out-of-line components are `ThreadSafeRefCounted`.
+- DOM, style and render objects are `RefCounted`, whose counts aren't atomic or checked for their thread. Only `DisplayList`, `Path`'s shared Krystal.Paint path, `Gradient` and `Color`'s out-of-line components are `ThreadSafeRefCounted`.
 - Only image decoding leaves the main thread, on the host's work queue. Glyph rasterisation, canvas encoding (`toDataUrl`, `toBlob`) and SVG image rasterisation still run on it.
 - Image objects can't be shared between threads. `ImageBuffer`, `ImageSource` (and `BitmapImageSource`), `img::ImageDecoder` and `ImageFrameWorkQueue` are single-threaded `RefCounted` (all but the decoder with `CanMakeWeakPtr`), and their state (frame caches, decoding state, observers) is unlocked. Decoding works by handing a decoder to a work queue job and back (`ImageFrameWorkQueue`), so only one thread holds it at a time. Sharing them (a compositor or decoding thread that keeps references, as WebKit does) needs Krystal.Core's `RefCountedThreadSafeAndCanMakeWeakPtrThreadSafe` and `ThreadSafeWeakPtr` for their references, and locks or thread checks for their state: changing the base class alone only makes the counts atomic.
 
 ## DOM
+
+### Bugs
+
+- Destroying a document asserts (`SVGElement::~SVGElement`) when an SVG element is destroyed before an element that isn't its descendant and refers to it, such as an `feImage` whose `href` is a later element: the destructor expects only descendants to still refer to it. No test: the assertion aborts the run (FIXME in `tests/Graphics/Filters/FilterOutput.cpp`, which puts the referenced element first).
 
 ### Missing
 
@@ -44,7 +48,6 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 ### Missing
 
 - `Style::PendingResources` has no user agent shadow tree support and no anonymous mode for masks (FIXME).
-- Anchor-positioned viewport-constrained objects need a scrolling coordinator Krystal.Web doesn't have.
 
 ## Animations
 
@@ -91,10 +94,10 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 - Scroll snapping for touchpads without phases: a touchpad that isn't a precision one (or a host that doesn't take `OnTouchpadPan`) reports its pans as the wheel's notches, each going to the next snap position, so its small deltas page through a mandatory container.
 - There are no native scrollbars.
 - `VisualViewport` is the layout viewport at the page scale and never scrolls within it, so its `scroll` event never fires (its `resize` does). There are no obscured insets, auto-sizing, base viewport layout size scale factor (FIXME in `VisualViewport.cpp`) or layout viewport separate from the scroll position. Pinch zoom is only the page scale (1 to 5) from the view's gesture recogniser.
-- There is no async scrolling or threaded compositing: no scrolling coordinator or tree, no reconciliation of the composited scroll position after user scrolls, and animations and scrolling run on the main thread. A sticky box stuck to the view therefore repaints its old and new rects on scroll instead of compositing.
 - Reference (SVG `url()`) filters are identities on composited layers (`TextureMapper.cpp` converts the other filter functions to `LayerFilter`).
-- Clip paths never composite as shape layers; a composited clip path is painted into the mask layer. Replicas (reflections), repaint counters, repeating contents tiles (`WrapMode::Repeat`) and creating tiles over several frames are FIXMEs.
-- The compositor has no scrolling nodes, event or interaction regions, layer flush throttling, model or separated layers, or HDR and wide gamut backings (`ContentsFormat` is RGBA8 only). There is no `TiledBacking` (`SetIsInWindow` and `SetTileCoverage` do nothing), the fixed root background layer is never composited, and the host's compositing policy under memory pressure is a FIXME.
+- Repaint counters and creating tiles over several frames are FIXMEs.
+- Background images are never composited as a layer's contents (`GraphicsLayer::SupportsContentsTiling` is false), so a box whose only painting is a repeated `background-image` paints every repeat into its backing store. Enabling it needs `TextureMapper::DrawTexture` to repeat textures under `WrapMode::Repeat` (it draws one stretched copy; Render2D's `ImagePattern2D` can repeat them, as long as the image fits in one texture), and `background-repeat: space` spacing passed to the layer (`RenderLayerBacking::UpdateDirectlyCompositedBackgroundImage` passes only the tile size and phase).
+- The compositor has no event or interaction regions, layer flush throttling, model or separated layers, or HDR and wide gamut backings (`ContentsFormat` is RGBA8 only). The fixed root background layer is never composited, and the host's compositing policy under memory pressure is a FIXME.
 
 ## Text and fonts
 
@@ -102,7 +105,7 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 - Colour glyphs from bitmap strikes (`CBDT`) are drawn at their strike's size, unscaled, while COLR glyphs scale. Large colour glyphs stay bitmaps.
 - A colour glyph's layers in the foreground colour (`CPAL` entry `0xFFFF`) are drawn black, FreeType's default, rather than in the text's colour (`FontFace::Rasterise` sets no foreground colour). The atlas would need to key colour glyphs by that colour.
-- `FontDescription::SetSpecifiedLocale` resolves every Han locale to `zh-hans`, as there are no user language preferences.
+- `FontLocale` resolves every Han locale to `zh-hans` unless the host sets the user's languages (`i18n::OverrideUserPreferredLanguages`), as there's no system language preference.
 - Right-to-left scripts other than Arabic and Hebrew (Syriac, Thaana, N'Ko and so on) have no bundled font and work only if the host registers one. Kashida justification is not done.
 - Web fonts: font collections (the item in a collection is not selectable), and a font parsing policy (safe font parser, trusted types) are missing. Font loading has no settings: installed fonts are always allowed and load completions are never ignored.
 - Text search (`findPlainText`, `SearchBuffer`) is absent. The text iterator does not traverse the flat tree or emit text placeholders (FIXMEs in `TextIterator.cpp`).

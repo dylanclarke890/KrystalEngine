@@ -88,7 +88,7 @@ namespace krys::web::style
   };
 
   // <'mask-border-outset'> = [ <length [0,∞]> | <number [0,∞]> ]{1,4}
-  // https://drafts.fxtf.org/css-masking-1/#propdef-mask-border-outset
+  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-outset
   struct MaskBorderOutset
   {
     using Value = MaskBorderOutsetValue;

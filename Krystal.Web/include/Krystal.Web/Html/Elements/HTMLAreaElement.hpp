@@ -4,7 +4,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Dom/Types/USVString.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 
 namespace krys::web

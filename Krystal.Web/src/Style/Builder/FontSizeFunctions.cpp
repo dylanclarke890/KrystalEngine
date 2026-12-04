@@ -231,17 +231,16 @@ namespace krys::web::style
     switch (sizeAdjust.MetricType)
     {
       case web::FontSizeAdjust::Metric::CapHeight:
-        return metrics.CapHeight() ? AdjustedFontSize(size, *sizeAdjust.Value, *metrics.CapHeight()) : size;
+        return metrics.CapHeight ? AdjustedFontSize(size, *sizeAdjust.Value, *metrics.CapHeight) : size;
       case web::FontSizeAdjust::Metric::ChWidth:
-        return metrics.ZeroWidth() ? AdjustedFontSize(size, *sizeAdjust.Value, *metrics.ZeroWidth()) : size;
+        return metrics.ZeroWidth ? AdjustedFontSize(size, *sizeAdjust.Value, *metrics.ZeroWidth) : size;
       // FIXME: Are ic-height and ic-width the same? Gecko treats them the same.
       case web::FontSizeAdjust::Metric::IcWidth:
       case web::FontSizeAdjust::Metric::IcHeight:
-        return metrics.IdeogramWidth() ? AdjustedFontSize(size, *sizeAdjust.Value, *metrics.IdeogramWidth())
-                                       : size;
+        return metrics.IdeogramWidth ? AdjustedFontSize(size, *sizeAdjust.Value, *metrics.IdeogramWidth)
+                                     : size;
       case web::FontSizeAdjust::Metric::ExHeight:
-      default:
-        return metrics.XHeight() ? AdjustedFontSize(size, *sizeAdjust.Value, *metrics.XHeight()) : size;
+      default:                                    return metrics.XHeight ? AdjustedFontSize(size, *sizeAdjust.Value, *metrics.XHeight) : size;
     }
   }
 }

@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingUtils.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLevelBox.hpp"
@@ -876,13 +876,13 @@ namespace krys::web::layout
   InlineLayoutUnit InlineFormattingUtils::Ascent(const FontMetrics &fontMetrics, FontBaseline fontBaseline,
                                                  const Box &) noexcept
   {
-    return static_cast<InlineLayoutUnit>(fontMetrics.IntAscent(fontBaseline));
+    return static_cast<InlineLayoutUnit>(fontMetrics.RoundedAscent(fontBaseline));
   }
 
   InlineLayoutUnit InlineFormattingUtils::Descent(const FontMetrics &fontMetrics, FontBaseline fontBaseline,
                                                   const Box &) noexcept
   {
-    return static_cast<InlineLayoutUnit>(fontMetrics.IntDescent(fontBaseline));
+    return static_cast<InlineLayoutUnit>(fontMetrics.RoundedDescent(fontBaseline));
   }
 
   InlineLayoutUnit InlineFormattingUtils::SnapToInt(InlineLayoutUnit value,

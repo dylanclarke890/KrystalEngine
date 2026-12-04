@@ -30,7 +30,7 @@
 
 namespace krys::web::css
 {
-  // https://drafts.fxtf.org/filter-effects/#typedef-filter-url
+  // https://drafts.csswg.org/filter-effects-1/#typedef-filter-url
   struct FilterReference
   {
     Url Url;

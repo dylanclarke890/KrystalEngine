@@ -27,7 +27,7 @@
 #include "Krystal.Core/Containers/TinyLRUCache.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web::style
@@ -45,7 +45,7 @@ namespace krys::web::style
     KRYS_NODISCARD static web::Path CreateValueForKey(const RoundedRect &rect) noexcept
     {
       web::Path path;
-      path.AddRoundedRect(rect, PathRoundedRect::Strategy::PreferBezier);
+      path.AddRoundedRect(rect);
       return path;
     }
   };

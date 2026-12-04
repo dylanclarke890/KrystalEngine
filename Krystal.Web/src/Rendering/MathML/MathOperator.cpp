@@ -26,10 +26,12 @@
 
 #include "Krystal.Web/Rendering/MathML/MathOperator.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Text/Glyph.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
-#include "Krystal.Web/Graphics/Fonts/GlyphBufferMembers.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
@@ -92,7 +94,7 @@ namespace krys::web
     }};
 
     KRYS_NODISCARD GlyphData GlyphDataForCodePointOrFallbackGlyph(const RenderStyle &style, char32 codePoint,
-                                                                  Glyph fallbackGlyph) noexcept
+                                                                  text::Glyph fallbackGlyph) noexcept
     {
       if (codePoint)
       {
@@ -223,7 +225,7 @@ namespace krys::web
   }
 
   void MathOperator::GetMathVariantsWithFallback(
-    const RenderStyle &style, bool isVertical, List<Glyph> &sizeVariants,
+    const RenderStyle &style, bool isVertical, List<text::Glyph> &sizeVariants,
     List<OpenTypeMathData::AssemblyPart> &assemblyParts) const noexcept
   {
     // In general, we first try and find contruction for the base glyph.
@@ -277,7 +279,7 @@ namespace krys::web
     float displayOperatorMinHeight =
       mathData->GetMathConstant(*baseGlyph.Font, OpenTypeMathData::MathConstant::DisplayOperatorMinHeight);
 
-    List<Glyph> sizeVariants;
+    List<text::Glyph> sizeVariants;
     List<OpenTypeMathData::AssemblyPart> assemblyParts;
     mathData->GetMathVariants(baseGlyph.Glyph, true, sizeVariants, assemblyParts);
 
@@ -453,7 +455,7 @@ namespace krys::web
     GlyphAssemblyData assemblyData;
     if (baseGlyph.Font->MathData())
     {
-      List<Glyph> sizeVariants;
+      List<text::Glyph> sizeVariants;
       List<OpenTypeMathData::AssemblyPart> assemblyParts;
       GetMathVariantsWithFallback(style, isVertical, sizeVariants, assemblyParts);
       // We verify the size variants.
@@ -577,8 +579,8 @@ namespace krys::web
     }
   }
 
-  LayoutRect MathOperator::PaintGlyph(const RenderStyle &style, PaintInfo &info, const GlyphData &data,
-                                      const LayoutPoint &origin, GlyphPaintTrimming trim) noexcept
+  LayoutRect MathOperator::PaintGlyph(PaintInfo &info, const GlyphData &data, const LayoutPoint &origin,
+                                      GlyphPaintTrimming trim) noexcept
   {
     RectF glyphBounds = BoundsForGlyph(data);
 
@@ -626,10 +628,9 @@ namespace krys::web
     info.Context().Clip(clipBounds);
 
     // FIXME: If we're just drawing a single glyph, why do we need to compute an advance?
-    auto advance = MakeGlyphBufferAdvance(SizeF(AdvanceWidthForGlyph(data), 0));
-    info.Context().DrawGlyphs(*data.Font, Span<const GlyphBufferGlyph>(&data.Glyph, 1),
-                              Span<const GlyphBufferAdvance>(&advance, 1), PointF(origin),
-                              style.GetFontCascade().GetFontDescription().UsedFontSmoothing());
+    auto advance = SizeF(AdvanceWidthForGlyph(data), 0);
+    info.Context().DrawGlyphs(*data.Font, Span<const text::Glyph>(&data.Glyph, 1),
+                              Span<const SizeF>(&advance, 1), PointF(origin));
 
     return glyphPaintRect;
   }
@@ -675,7 +676,7 @@ namespace krys::web
          lastPaintedGlyphRect.MaxY() < to.Y() && extensionCount < MaximumExtensionCount; extensionCount++)
     {
       lastPaintedGlyphRect =
-        RectF(PaintGlyph(style, info, extension, glyphOrigin, GlyphPaintTrimming::TrimTopAndBottom));
+        RectF(PaintGlyph(info, extension, glyphOrigin, GlyphPaintTrimming::TrimTopAndBottom));
       glyphOrigin.SetY(glyphOrigin.Y() + LayoutUnit(lastPaintedGlyphRect.Height()));
 
       // There's a chance that if the font size is small enough the glue glyph has been reduced to an empty
@@ -727,7 +728,7 @@ namespace krys::web
          lastPaintedGlyphRect.MaxX() < to.X() && extensionCount < MaximumExtensionCount; extensionCount++)
     {
       lastPaintedGlyphRect =
-        RectF(PaintGlyph(style, info, extension, glyphOrigin, GlyphPaintTrimming::TrimLeftAndRight));
+        RectF(PaintGlyph(info, extension, glyphOrigin, GlyphPaintTrimming::TrimLeftAndRight));
       glyphOrigin.SetX(glyphOrigin.X() + LayoutUnit(lastPaintedGlyphRect.Width()));
 
       // There's a chance that if the font size is small enough the glue glyph has been reduced to an empty
@@ -762,14 +763,14 @@ namespace krys::web
     RectF topGlyphBounds = BoundsForGlyph(topOrRight);
     LayoutPoint topGlyphOrigin {operatorTopLeft.X(), LayoutUnit(operatorTopLeft.Y() - topGlyphBounds.Y())};
     LayoutRect topGlyphPaintRect =
-      PaintGlyph(style, info, topOrRight, topGlyphOrigin, GlyphPaintTrimming::TrimBottom);
+      PaintGlyph(info, topOrRight, topGlyphOrigin, GlyphPaintTrimming::TrimBottom);
 
     RectF bottomGlyphBounds = BoundsForGlyph(bottomOrLeft);
     LayoutPoint bottomGlyphOrigin {
       operatorTopLeft.X(),
       LayoutUnit(operatorTopLeft.Y() + StretchSize() - (bottomGlyphBounds.Height() + bottomGlyphBounds.Y()))};
     LayoutRect bottomGlyphPaintRect =
-      PaintGlyph(style, info, bottomOrLeft, bottomGlyphOrigin, GlyphPaintTrimming::TrimTop);
+      PaintGlyph(info, bottomOrLeft, bottomGlyphOrigin, GlyphPaintTrimming::TrimTop);
 
     if (_assembly.HasMiddle())
     {
@@ -784,7 +785,7 @@ namespace krys::web
       middleGlyphOrigin.MoveBy(LayoutPoint(0, LayoutUnit(middleGlyphBounds.Height() / 2)));
 
       LayoutRect middleGlyphPaintRect =
-        PaintGlyph(style, info, middle, middleGlyphOrigin, GlyphPaintTrimming::TrimTopAndBottom);
+        PaintGlyph(info, middle, middleGlyphOrigin, GlyphPaintTrimming::TrimTopAndBottom);
       FillWithVerticalExtensionGlyph(style, info, topGlyphPaintRect.MinXMaxYCorner(),
                                      middleGlyphPaintRect.MinXMinYCorner());
       FillWithVerticalExtensionGlyph(style, info, middleGlyphPaintRect.MinXMaxYCorner(),
@@ -820,13 +821,13 @@ namespace krys::web
     LayoutUnit baselineY = operatorTopLeft.Y() + _ascent;
     LayoutPoint leftGlyphOrigin(operatorTopLeft.X(), baselineY);
     LayoutRect leftGlyphPaintRect =
-      PaintGlyph(style, info, bottomOrLeft, leftGlyphOrigin, GlyphPaintTrimming::TrimRight);
+      PaintGlyph(info, bottomOrLeft, leftGlyphOrigin, GlyphPaintTrimming::TrimRight);
 
     RectF rightGlyphBounds = BoundsForGlyph(topOrRight);
     LayoutPoint rightGlyphOrigin {LayoutUnit(operatorTopLeft.X() + StretchSize() - rightGlyphBounds.Width()),
                                   baselineY};
     LayoutRect rightGlyphPaintRect =
-      PaintGlyph(style, info, topOrRight, rightGlyphOrigin, GlyphPaintTrimming::TrimLeft);
+      PaintGlyph(info, topOrRight, rightGlyphOrigin, GlyphPaintTrimming::TrimLeft);
 
     if (_assembly.HasMiddle())
     {
@@ -837,7 +838,7 @@ namespace krys::web
       LayoutPoint middleGlyphOrigin(operatorTopLeft.X(), baselineY);
       middleGlyphOrigin.MoveBy(LayoutPoint((rightGlyphPaintRect.X() - leftGlyphPaintRect.MaxX()) / 2, 0));
       LayoutRect middleGlyphPaintRect =
-        PaintGlyph(style, info, middle, middleGlyphOrigin, GlyphPaintTrimming::TrimLeftAndRight);
+        PaintGlyph(info, middle, middleGlyphOrigin, GlyphPaintTrimming::TrimLeftAndRight);
       FillWithHorizontalExtensionGlyph(style, info, LayoutPoint(leftGlyphPaintRect.MaxX(), baselineY),
                                        LayoutPoint(middleGlyphPaintRect.X(), baselineY));
       FillWithHorizontalExtensionGlyph(style, info, LayoutPoint(middleGlyphPaintRect.MaxX(), baselineY),
@@ -919,9 +920,8 @@ namespace krys::web
     }
 
     // FIXME: If we're just drawing a single glyph, why do we need to compute an advance?
-    auto advance = MakeGlyphBufferAdvance(SizeF(AdvanceWidthForGlyph(glyphData), 0));
-    paintInfo.Context().DrawGlyphs(*glyphData.Font, Span<const GlyphBufferGlyph>(&glyphData.Glyph, 1),
-                                   Span<const GlyphBufferAdvance>(&advance, 1), origin,
-                                   style.GetFontCascade().GetFontDescription().UsedFontSmoothing());
+    auto advance = SizeF(AdvanceWidthForGlyph(glyphData), 0);
+    paintInfo.Context().DrawGlyphs(*glyphData.Font, Span<const text::Glyph>(&glyphData.Glyph, 1),
+                                   Span<const SizeF>(&advance, 1), origin);
   }
 }

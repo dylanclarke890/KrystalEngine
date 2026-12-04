@@ -199,12 +199,12 @@ namespace krys::web
 
     void SetDirection(PlaybackDirection direction) noexcept;
 
-    KRYS_NODISCARD web::TimingFunction *TimingFunction() const noexcept
+    KRYS_NODISCARD const krys::TimingFunction &TimingFunction() const noexcept
     {
-      return _timing.TimingFunction.get();
+      return _timing.TimingFunction;
     }
 
-    void SetTimingFunction(const RefPtr<web::TimingFunction> &timingFunction) noexcept;
+    void SetTimingFunction(krys::TimingFunction timingFunction) noexcept;
 
     KRYS_NODISCARD WebAnimationTime ActiveDuration() noexcept;
 

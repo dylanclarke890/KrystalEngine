@@ -29,17 +29,16 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGRenderTreeAsText.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/NullGraphicsContext.hpp"
-#include "Krystal.Web/Graphics/Paths/DashArray.hpp"
+#include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorSVGTextBox.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Style/ReferenceFilterOperation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGContainer.hpp"
@@ -69,6 +68,7 @@
 #include "Krystal.Web/Svg/Elements/SVGRadialGradientElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGRectElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGStopElement.hpp"
+#include "Krystal.Web/Svg/Graphics/Filters/SVGFilterPrimitives.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
 #include "Krystal.Web/Svg/SVGMarkerTypes.hpp"
@@ -106,7 +106,7 @@ namespace krys::web
       }
     };
 
-    TextStream &operator<<(TextStream &ts, const DashArray &a) noexcept
+    TextStream &operator<<(TextStream &ts, const FixedList<float> &a) noexcept
     {
       ts << '{';
       bool isFirst = true;
@@ -228,10 +228,10 @@ namespace krys::web
       SVGLengthContext lengthContext(&shape);
       double dashOffset = lengthContext.ValueForLength(style.StrokeDashOffset(), style::ZoomNeeded {});
       double strokeWidth = lengthContext.ValueForLength(style.StrokeWidth(), style::ZoomNeeded {});
-      auto dashArray = DashArray(
+      auto dashArray = FixedList<float>(
         std::from_range,
         style.StrokeDashArray()
-          | std::views::transform([&](const auto &length) -> DashArrayElement
+          | std::views::transform([&](const auto &length) -> float
                                   { return lengthContext.ValueForLength(length, style::ZoomNeeded {}); }));
 
       WriteIfNotDefault(ts, u8"opacity", style.StrokeOpacity().Value.Value, 1.0f);
@@ -463,20 +463,13 @@ namespace krys::web
       WriteNameValuePair(ts, u8"filterUnits", filter->FilterUnits());
       WriteNameValuePair(ts, u8"primitiveUnits", filter->PrimitiveUnits());
       ts << '\n';
-      // Creating a placeholder filter which is passed to the builder.
+      // The primitives, built for no target in particular.
       Ref<SVGFilterElement> filterElement = ShareRef(filter->FilterElement());
       NullGraphicsContext nullContext;
-      auto placeholderFilter = SVGFilterRenderer::Create(filterElement.get(), *filterElement,
-                                                         {
-                                                           .ReferenceBox = {},
-                                                           .FilterRegion = {},
-                                                           .Scale = {1, 1},
-                                                         },
-                                                         {FilterRenderingMode::Accelerated}, nullContext);
-      if (placeholderFilter)
+      if (auto graph = BuildFilterPrimitiveGraph(filterElement.get(), *filterElement, {}, nullContext))
       {
         TextStream::IndentScope indentScope(ts);
-        placeholderFilter->ExternalRepresentation(ts, FilterRepresentation::TestOutput);
+        WriteFilterPrimitiveGraph(ts, *graph);
       }
     }
     else if (auto *clipper = DynamicDowncast<const LegacyRenderSVGResourceClipper>(resource))
@@ -771,13 +764,12 @@ namespace krys::web
     }
     if (style.HasFilter())
     {
-      const auto &filterOperations = style.Filter();
-      if (filterOperations.size() == 1)
+      const auto &filterValues = style.Filter();
+      if (filterValues.size() == 1)
       {
-        if (auto *referenceFilterOperation =
-              DynamicDowncast<style::ReferenceFilterOperation>(**filterOperations.begin()))
+        if (const auto *reference = filterValues.front().Reference())
         {
-          auto id = referenceFilterOperation->Fragment();
+          auto id = reference->Fragment;
           if (auto *filter = GetRenderSVGResourceById<LegacyRenderSVGResourceFilter>(
                 renderer.TreeScopeForSVGReferences(), id))
           {

@@ -20,8 +20,7 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGFEGaussianBlurElement.hpp"
-#include "Krystal.Web/Graphics/Filters/FEGaussianBlur.hpp"
-#include "Krystal.Web/Svg/Graphics/Filters/SVGFilterRenderer.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 #include "Krystal.Web/Svg/Internals/SVGParserUtilities.hpp"
 #include "Krystal.Web/Svg/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/Svg/SVGNames.hpp"
@@ -110,27 +109,6 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
-  bool SVGFEGaussianBlurElement::SetFilterEffectAttribute(FilterEffect &effect,
-                                                          const QualifiedName &attributeName) noexcept
-  {
-    auto &feGaussianBlur = Downcast<FEGaussianBlur>(effect);
-
-    if (attributeName == SVGNames::StdDeviationAttr())
-    {
-      bool stdDeviationXChanged = feGaussianBlur.SetStdDeviationX(StdDeviationX());
-      bool stdDeviationYChanged = feGaussianBlur.SetStdDeviationY(StdDeviationY());
-      return stdDeviationXChanged || stdDeviationYChanged;
-    }
-
-    if (attributeName == SVGNames::EdgeModeAttr())
-    {
-      return feGaussianBlur.SetEdgeMode(EdgeMode());
-    }
-
-    krys_debug_assert_msg(false, "Not reached");
-    return false;
-  }
-
   bool SVGFEGaussianBlurElement::IsIdentity() const noexcept
   {
     return !StdDeviationX() && !StdDeviationY();
@@ -139,19 +117,18 @@ namespace krys::web
   IntOutsets SVGFEGaussianBlurElement::Outsets(const RectF &targetBoundingBox,
                                                SVGUnitTypes::SVGUnitType primitiveUnits) const noexcept
   {
-    auto stdDeviation = SVGFilterRenderer::CalculateResolvedSize({StdDeviationX(), StdDeviationY()},
-                                                                 targetBoundingBox, primitiveUnits);
-    return FEGaussianBlur::CalculateOutsets(stdDeviation);
+    auto stdDeviation =
+      ResolvedPrimitiveSize({StdDeviationX(), StdDeviationY()}, targetBoundingBox, primitiveUnits);
+    return BlurOutsets(stdDeviation);
   }
 
-  RefPtr<FilterEffect> SVGFEGaussianBlurElement::CreateFilterEffect(const FilterEffectVector &,
-                                                                    const GraphicsContext &) const noexcept
+  Maybe<FilterPrimitive::Effect>
+    SVGFEGaussianBlurElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
   {
     if (StdDeviationX() < 0 || StdDeviationY() < 0)
     {
-      return nullptr;
+      return null;
     }
-
-    return FEGaussianBlur::Create(StdDeviationX(), StdDeviationY(), EdgeMode());
+    return FilterPrimitive::GaussianBlur {{StdDeviationX(), StdDeviationY()}, EdgeMode()};
   }
 }

@@ -5,8 +5,8 @@
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Css/Font/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 
@@ -26,7 +26,7 @@ namespace krys::web::css::tests
 
     KRYS_NODISCARD utf8_string PrimaryFamily(const RenderStyle &style)
     {
-      return style.GetFontCascade().PrimaryFont()->PlatformData().FamilyName();
+      return style.GetFontCascade().PrimaryFont()->Instance().FamilyName();
     }
   }
 
@@ -102,7 +102,7 @@ namespace krys::web::css::tests
       CHECK(caption.ComputedFontSize() == 16.f);
       CHECK(Rendered(fixture, u8"menu").ComputedFontSize() == 12.f);
       CHECK(Rendered(fixture, u8"status").ComputedFontSize() == 12.f);
-      CHECK(caption.GetFontDescription().Weight() == NormalWeightValue());
+      CHECK(caption.GetFontDescription().Selection.Weight == NormalWeightValue());
     }
 
     SECTION("The document's settings give them")
@@ -118,7 +118,7 @@ namespace krys::web::css::tests
       const auto &style = Rendered(fixture, u8"menu");
       CHECK(PrimaryFamily(style) == u8"Ahem");
       CHECK(style.ComputedFontSize() == 20.f);
-      CHECK(style.GetFontDescription().Weight() == BoldWeightValue());
+      CHECK(style.GetFontDescription().Selection.Weight == BoldWeightValue());
       CHECK(Rendered(fixture, u8"caption").ComputedFontSize() == 16.f);
     }
   }
@@ -132,7 +132,6 @@ namespace krys::web::css::tests
 
     auto &selector = document.GetFontSelector();
     CHECK(&selector == &document.GetFontSelector());
-    CHECK(selector.IsCSSFontSelector());
     CHECK(selector.IsEmpty());
     CHECK(selector.IsSimpleFontSelectorForDescription());
     CHECK(selector.FallbackFontCount() == 0u);
@@ -146,7 +145,7 @@ namespace krys::web::css::tests
       auto ranges = selector.FontRangesForFamily(description, u8"Ahem");
       REQUIRE_FALSE(ranges.IsNull());
       CHECK_FALSE(ranges.IsGenericFontFamily());
-      CHECK(ranges.FontForFirstRange().PlatformData().FamilyName() == u8"Ahem");
+      CHECK(ranges.FontForFirstRange().Instance().FamilyName() == u8"Ahem");
       CHECK(selector.FontRangesForFamily(description, u8"No Such Family").IsNull());
     }
 
@@ -173,7 +172,7 @@ namespace krys::web::css::tests
       description.SetComputedSize(16);
       auto font = selector.FallbackFontAt(description, 0);
       REQUIRE(font);
-      CHECK(font->PlatformData().FamilyName() == u8"Ahem");
+      CHECK(font->Instance().FamilyName() == u8"Ahem");
     }
   }
 }

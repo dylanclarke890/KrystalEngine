@@ -41,13 +41,12 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Paint/WindRule.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterOperations.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerClient.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp"
-#include "Krystal.Web/Graphics/Layers/PlatformLayerIdentifier.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 
 namespace krys
@@ -58,42 +57,30 @@ namespace krys
 namespace krys::web
 {
   class GraphicsContext;
-  class GraphicsLayerAnimation;
+  struct GraphicsLayerAnimation;
   class GraphicsLayerContentsDisplayDelegate;
   class GraphicsLayerFactory;
   class GraphicsLayerKeyframeValueList;
   class Image;
   class ImageBuffer;
 
-  using TileCoverage = uint32;
-
   KRYS_NODISCARD utf8_stringview AnimatedPropertyIDAsString(AnimatedProperty property) noexcept;
 
   /// @brief An abstraction for a rendering surface with backing store, which may have associated
   /// transformation and animations.
   // FIXME: Event regions (EventRegion), once there's touch and interaction region tracking; asynchronous
-  // contents display delegates and video gravity, once there are videos; tiled backings (TiledBacking), which
-  // only Core Animation's layers have; threaded animations (AcceleratedEffectStack), with threaded
+  // contents display delegates and video gravity, once there are videos;
+  // threaded animations (AcceleratedEffectStack), with threaded
   // compositing.
   class GraphicsLayer : public RefCounted<GraphicsLayer>, public CanMakeWeakPtr<GraphicsLayer>
   {
   public:
     // Enums from GraphicsLayerEnums.hpp:
     using Type = GraphicsLayerType;
-    using LayerMode = GraphicsLayerMode;
     using ShouldSetNeedsDisplay = GraphicsLayerShouldSetNeedsDisplay;
     using ShouldClipToLayer = GraphicsLayerShouldClipToLayer;
-    using CompositingCoordinatesOrientation = GraphicsLayerCompositingCoordinatesOrientation;
     using ScalingFilter = GraphicsLayerScalingFilter;
-    using CustomAppearance = GraphicsLayerCustomAppearance;
     using ContentsLayerPurpose = GraphicsLayerContentsLayerPurpose;
-
-    struct AcceleratedAnimationForTesting
-    {
-      utf8_string Property;
-      double Speed;
-      bool IsThreaded;
-    };
 
   protected:
     GraphicsLayerClient *_client; // Always non-null.
@@ -108,9 +95,6 @@ namespace krys::web
     // Position is relative to the parent GraphicsLayer
     PointF _position;
 
-    // If set, overrides _position. Only used for coverage computation.
-    Maybe<PointF> _approximatePosition;
-
     Point3F _anchorPoint {0.5f, 0.5f, 0};
     SizeF _size;
     PointF _boundsOrigin;
@@ -120,20 +104,16 @@ namespace krys::web
 
     Colour _backgroundColor;
     float _opacity {1};
-    float _zPosition {0};
 
-    FilterOperations _filters;
-    FilterOperations _backdropFilters;
+    List<krys::FilterFunction> _filters;
+    List<krys::FilterFunction> _backdropFilters;
 
     BlendMode _blendMode {BlendMode::Normal};
 
     const Type _type;
-    CustomAppearance _customAppearance {CustomAppearance::None};
 
     EnumSet<GraphicsLayerPaintingPhase> _paintingPhase {GraphicsLayerPaintingPhase::Foreground,
                                                         GraphicsLayerPaintingPhase::Background};
-    // affects orientation of layer contents
-    CompositingCoordinatesOrientation _contentsOrientation {CompositingCoordinatesOrientation::TopDown};
 
     bool _beingDestroyed : 1 {false};
     bool _contentsOpaque : 1 {false};
@@ -143,21 +123,13 @@ namespace krys::web
     bool _drawsContent : 1 {false};
     bool _contentsVisible : 1 {true};
     bool _contentsRectClipsDescendants : 1 {false};
-    bool _acceleratesDrawing : 1 {false};
     bool _usesDisplayListDrawing : 1 {false};
-    bool _allowsTiling : 1 {true};
-    bool _appliesPageScale : 1 {false}; // Set for the layer which has the page scale applied to it.
     bool _appliesDeviceScale : 1 {true};
     bool _showDebugBorder : 1 {false};
     bool _showRepaintCounter : 1 {false};
-    bool _showFrameProcessBorders : 1 {false};
     bool _isMaskLayer : 1 {false};
     bool _isBackdropRoot : 1 {false};
-    bool _isTrackingDisplayListReplay : 1 {false};
-    bool _userInteractionEnabled : 1 {true};
     bool _canDetachBackingStore : 1 {true};
-    bool _shouldPaintUsingCompositeCopy : 1 {false};
-    bool _renderingIsSuppressedIncludingDescendants : 1 {false};
 
     int32 _repaintCount {0};
 
@@ -165,12 +137,6 @@ namespace krys::web
     GraphicsLayer *_parent {nullptr};
 
     RefPtr<GraphicsLayer> _maskLayer; // Reference to mask layer.
-
-    // A layer that replicates this layer. We only allow one, for now. The replica is not parented; this is
-    // the primary reference to it.
-    RefPtr<GraphicsLayer> _replicaLayer;
-    GraphicsLayer *_replicatedLayer {nullptr}; // For a replica layer, a reference to the original layer.
-    PointF _replicatedLayerPosition;           // For a replica layer, the position of the replica.
 
     RectF _contentsRect;
     RoundedRect _contentsClippingRect;
@@ -182,11 +148,6 @@ namespace krys::web
     Maybe<RectF> _animationExtent;
 
   public:
-    KRYS_NODISCARD virtual LayerMode GetLayerMode() const noexcept
-    {
-      return LayerMode::PlatformLayer;
-    }
-
     /// @brief A layer from @p factory, which must be given: graphics layers are the host's.
     KRYS_NODISCARD static Ref<GraphicsLayer>
       Create(GraphicsLayerFactory *factory, GraphicsLayerClient &client, Type type = Type::Normal) noexcept;
@@ -210,16 +171,6 @@ namespace krys::web
 
     virtual void Initialize(Type) noexcept
     {
-    }
-
-    KRYS_NODISCARD virtual Maybe<PlatformLayerIdentifier> PrimaryLayerID() const noexcept
-    {
-      return null;
-    }
-
-    KRYS_NODISCARD virtual Maybe<PlatformLayerIdentifier> LayerIDIgnoringStructuralLayer() const noexcept
-    {
-      return PrimaryLayerID();
     }
 
     KRYS_NODISCARD GraphicsLayerClient &Client() const noexcept
@@ -306,31 +257,6 @@ namespace krys::web
       return _isBackdropRoot;
     }
 
-    // The given layer will replicate this layer and its children; the replica renders behind this layer.
-    virtual void SetReplicatedByLayer(RefPtr<GraphicsLayer> &&layer) noexcept;
-
-    // Whether this layer is being replicated by another layer.
-    KRYS_NODISCARD bool IsReplicated() const noexcept
-    {
-      return _replicaLayer != nullptr;
-    }
-
-    // The layer that replicates this layer (if any).
-    KRYS_NODISCARD GraphicsLayer *ReplicaLayer() const noexcept
-    {
-      return _replicaLayer.get();
-    }
-
-    KRYS_NODISCARD const PointF &ReplicatedLayerPosition() const noexcept
-    {
-      return _replicatedLayerPosition;
-    }
-
-    void SetReplicatedLayerPosition(const PointF &p) noexcept
-    {
-      _replicatedLayerPosition = p;
-    }
-
     // Offset is origin of the renderer minus origin of the graphics layer.
     KRYS_NODISCARD SizeF OffsetFromRenderer() const noexcept
     {
@@ -357,26 +283,6 @@ namespace krys::web
 
     virtual void SetPosition(const PointF &p) noexcept
     {
-      _approximatePosition = null;
-      _position = p;
-    }
-
-    // approximatePosition, if set, overrides position() and is used during coverage rect computation.
-    KRYS_NODISCARD PointF ApproximatePosition() const noexcept
-    {
-      return _approximatePosition ? _approximatePosition.value() : _position;
-    }
-
-    virtual void SetApproximatePosition(const PointF &p) noexcept
-    {
-      _approximatePosition = p;
-    }
-
-    // For platforms that move underlying platform layers on a different thread for scrolling; just update the
-    // GraphicsLayer state.
-    virtual void SyncPosition(const PointF &p) noexcept
-    {
-      _approximatePosition = null;
       _position = p;
     }
 
@@ -411,30 +317,13 @@ namespace krys::web
       _boundsOrigin = origin;
     }
 
-    // For platforms that move underlying platform layers on a different thread for scrolling; just update the
-    // GraphicsLayer state.
-    virtual void SyncBoundsOrigin(const PointF &origin) noexcept
-    {
-      _boundsOrigin = origin;
-    }
-
     KRYS_NODISCARD const TransformationMatrix &Transform() const noexcept;
 
     virtual void SetTransform(const TransformationMatrix &matrix) noexcept;
 
-    KRYS_NODISCARD bool HasNonIdentityTransform() const noexcept
-    {
-      return _transform && !_transform->IsIdentity();
-    }
-
     KRYS_NODISCARD const TransformationMatrix &ChildrenTransform() const noexcept;
 
     virtual void SetChildrenTransform(const TransformationMatrix &matrix) noexcept;
-
-    KRYS_NODISCARD bool HasNonIdentityChildrenTransform() const noexcept
-    {
-      return _childrenTransform && !_childrenTransform->IsIdentity();
-    }
 
     KRYS_NODISCARD bool Preserves3D() const noexcept
     {
@@ -465,26 +354,6 @@ namespace krys::web
     virtual void SetContentsVisible(bool b) noexcept
     {
       _contentsVisible = b;
-    }
-
-    KRYS_NODISCARD bool UserInteractionEnabled() const noexcept
-    {
-      return _userInteractionEnabled;
-    }
-
-    virtual void SetUserInteractionEnabled(bool b) noexcept
-    {
-      _userInteractionEnabled = b;
-    }
-
-    KRYS_NODISCARD bool AcceleratesDrawing() const noexcept
-    {
-      return _acceleratesDrawing;
-    }
-
-    virtual void SetAcceleratesDrawing(bool b) noexcept
-    {
-      _acceleratesDrawing = b;
     }
 
     KRYS_NODISCARD bool UsesDisplayListDrawing() const noexcept
@@ -536,22 +405,22 @@ namespace krys::web
 
     virtual void SetOpacity(float opacity) noexcept;
 
-    KRYS_NODISCARD const FilterOperations &Filters() const noexcept
+    KRYS_NODISCARD const List<krys::FilterFunction> &Filters() const noexcept
     {
       return _filters;
     }
 
     // Returns true if filter can be rendered by the compositor.
-    virtual bool SetFilters(const FilterOperations &filters) noexcept;
+    virtual bool SetFilters(List<krys::FilterFunction> filters) noexcept;
 
-    KRYS_NODISCARD const FilterOperations &BackdropFilters() const noexcept
+    KRYS_NODISCARD const List<krys::FilterFunction> &BackdropFilters() const noexcept
     {
       return _backdropFilters;
     }
 
-    virtual bool SetBackdropFilters(const FilterOperations &filters) noexcept
+    virtual bool SetBackdropFilters(List<krys::FilterFunction> filters) noexcept
     {
-      _backdropFilters = filters;
+      _backdropFilters = krys::move(filters);
       return true;
     }
 
@@ -657,19 +526,11 @@ namespace krys::web
       _contentsRectClipsDescendants = b;
     }
 
-    KRYS_NODISCARD static Path ShapeLayerPath() noexcept;
-
-    virtual void SetShapeLayerPath(const Path &path) noexcept;
-
-    KRYS_NODISCARD static WindRule ShapeLayerWindRule() noexcept;
-
-    virtual void SetShapeLayerWindRule(WindRule windRule) noexcept;
-
     // Transitions are identified by a special animation name that cannot clash with a keyframe identifier.
     KRYS_NODISCARD static utf8_string AnimationNameForTransition(AnimatedProperty property) noexcept;
 
     // Return true if the animation is handled by the compositing system.
-    virtual bool AddAnimation(const GraphicsLayerKeyframeValueList &, const GraphicsLayerAnimation *,
+    virtual bool AddAnimation(const GraphicsLayerKeyframeValueList &, const GraphicsLayerAnimation &,
                               const utf8_string & /*animationName*/, double /*timeOffset*/) noexcept
     {
       return false;
@@ -691,12 +552,6 @@ namespace krys::web
 
     virtual void ResumeAnimations() noexcept;
 
-    KRYS_NODISCARD virtual List<AcceleratedAnimationForTesting>
-      AcceleratedAnimationsForTesting() const noexcept
-    {
-      return {};
-    }
-
     // Layer contents
     virtual void SetContentsToImage(Image *) noexcept
     {
@@ -705,17 +560,6 @@ namespace krys::web
     KRYS_NODISCARD virtual bool ShouldDirectlyCompositeImage(Image *) const noexcept
     {
       return true;
-    }
-
-    // FIXME: Merge this with setContentsToImage once we can efficiently convert an ImageBuffer to NativeImage
-    // without GPUP readback.
-    virtual void SetContentsToImageBuffer(ImageBuffer *) noexcept
-    {
-    }
-
-    KRYS_NODISCARD virtual bool ShouldDirectlyCompositeImageBuffer(ImageBuffer *) const noexcept
-    {
-      return false;
     }
 
     // Pass an invalid color to remove the contents layer.
@@ -739,17 +583,6 @@ namespace krys::web
     void
       PaintGraphicsLayerContents(GraphicsContext &context, const RectF &clip,
                                  EnumSet<GraphicsLayerPaintBehavior> layerPaintBehavior = {}) const noexcept;
-
-    // Flippedness of the contents of this layer. Does not affect sublayer geometry.
-    virtual void SetContentsOrientation(CompositingCoordinatesOrientation orientation) noexcept
-    {
-      _contentsOrientation = orientation;
-    }
-
-    KRYS_NODISCARD CompositingCoordinatesOrientation ContentsOrientation() const noexcept
-    {
-      return _contentsOrientation;
-    }
 
     virtual void SetContentsMinificationFilter(ScalingFilter filter) noexcept
     {
@@ -793,16 +626,6 @@ namespace krys::web
       return _showRepaintCounter;
     }
 
-    virtual void SetShowFrameProcessBorders(bool show) noexcept
-    {
-      _showFrameProcessBorders = show;
-    }
-
-    KRYS_NODISCARD bool IsShowingFrameProcessBorders() const noexcept
-    {
-      return _showFrameProcessBorders;
-    }
-
     // FIXME: this is really a paint count.
     KRYS_NODISCARD int32 RepaintCount() const noexcept
     {
@@ -814,45 +637,8 @@ namespace krys::web
       return ++_repaintCount;
     }
 
-    virtual void SetDebugBackgroundColor(const Colour &) noexcept
-    {
-    }
-
     virtual void SetDebugBorder(const Colour &, float /*borderWidth*/) noexcept
     {
-    }
-
-    virtual void SetCustomAppearance(CustomAppearance customAppearance) noexcept
-    {
-      _customAppearance = customAppearance;
-    }
-
-    KRYS_NODISCARD CustomAppearance GetCustomAppearance() const noexcept
-    {
-      return _customAppearance;
-    }
-
-    // z-position is the z-equivalent of position(). It's only used for debugging purposes.
-    KRYS_NODISCARD virtual float ZPosition() const noexcept
-    {
-      return _zPosition;
-    }
-
-    virtual void SetZPosition(float position) noexcept;
-
-    KRYS_NODISCARD virtual SizeF PixelAlignmentOffset() const noexcept
-    {
-      return {};
-    }
-
-    virtual void SetAppliesPageScale(bool appliesScale = true) noexcept
-    {
-      _appliesPageScale = appliesScale;
-    }
-
-    KRYS_NODISCARD virtual bool AppliesPageScale() const noexcept
-    {
-      return _appliesPageScale;
     }
 
     void SetAppliesDeviceScale(bool appliesScale = true) noexcept
@@ -886,27 +672,11 @@ namespace krys::web
       return true;
     }
 
-    virtual void SetAllowsTiling(bool allowsTiling) noexcept
-    {
-      _allowsTiling = allowsTiling;
-    }
-
-    KRYS_NODISCARD virtual bool AllowsTiling() const noexcept
-    {
-      return _allowsTiling;
-    }
-
     virtual void DeviceOrPageScaleFactorChanged() noexcept
     {
     }
 
-    virtual void SetShouldUpdateRootRelativeScaleFactor(bool) noexcept
-    {
-    }
-
     void NoteDeviceOrPageScaleFactorChangedIncludingDescendants() noexcept;
-
-    void SetIsInWindow(bool inWindow) noexcept;
 
     // Some compositing systems may do internal batching to synchronize compositing updates with updates drawn
     // into the window. These methods flush internal batched state on this layer and descendant layers, and
@@ -919,40 +689,10 @@ namespace krys::web
     {
     }
 
-    // If the exposed rect of this layer changes, returns true if this or descendant layers need a flush, for
-    // example to allocate new tiles.
-    KRYS_NODISCARD virtual bool VisibleRectChangeRequiresFlush(const RectF & /* clipRect */) const noexcept
-    {
-      return false;
-    }
-
-    KRYS_NODISCARD static RectF AdjustCoverageRectForMovement(const RectF &coverageRect,
-                                                              const RectF &previousVisibleRect,
-                                                              const RectF &currentVisibleRect) noexcept;
-
     // Return a string with a human readable form of the layer tree, If debug is true pointers for the layers
     // and timing data will be included in the returned string.
     KRYS_NODISCARD utf8_string LayerTreeAsText(EnumSet<LayerTreeAsTextOptions> options = {},
                                                uint32 baseIndent = 0) const noexcept;
-
-    KRYS_NODISCARD virtual utf8_string
-      PlatformLayerTreeAsText(EnumSet<PlatformLayerTreeAsTextFlags>) const noexcept
-    {
-      return {};
-    }
-
-    virtual void SetIsTrackingDisplayListReplay(bool isTracking) noexcept
-    {
-      _isTrackingDisplayListReplay = isTracking;
-    }
-
-    KRYS_NODISCARD virtual bool IsTrackingDisplayListReplay() const noexcept
-    {
-      return _isTrackingDisplayListReplay;
-    }
-
-    // Return an estimate of the backing store memory cost (in bytes). May be incorrect for tiled layers.
-    KRYS_NODISCARD virtual double BackingStoreMemoryEstimate() const noexcept;
 
     KRYS_NODISCARD virtual bool BackingStoreAttached() const noexcept
     {
@@ -964,13 +704,9 @@ namespace krys::web
       return BackingStoreAttached();
     }
 
-    virtual void SetTileCoverage(TileCoverage) noexcept;
-
     void ResetTrackedRepaints() noexcept;
 
     void AddRepaintRect(const RectF &repaintRect) noexcept;
-
-    KRYS_NODISCARD static bool SupportsLayerType(Type type) noexcept;
 
     KRYS_NODISCARD static bool SupportsContentsTiling() noexcept;
 
@@ -979,26 +715,6 @@ namespace krys::web
     KRYS_NODISCARD virtual bool IsGraphicsLayerTextureMapper() const noexcept
     {
       return false;
-    }
-
-    KRYS_NODISCARD bool ShouldPaintUsingCompositeCopy() const noexcept
-    {
-      return _shouldPaintUsingCompositeCopy;
-    }
-
-    void SetShouldPaintUsingCompositeCopy(bool copy) noexcept
-    {
-      _shouldPaintUsingCompositeCopy = copy;
-    }
-
-    KRYS_NODISCARD bool RenderingIsSuppressedIncludingDescendants() const noexcept
-    {
-      return _renderingIsSuppressedIncludingDescendants;
-    }
-
-    void SetRenderingIsSuppressedIncludingDescendants(bool suppressed) noexcept
-    {
-      _renderingIsSuppressedIncludingDescendants = suppressed;
     }
 
     KRYS_NODISCARD const Maybe<RectF> &AnimationExtent() const noexcept
@@ -1041,10 +757,10 @@ namespace krys::web
       _backdropFilters = {};
     }
 
-    // Given a GraphicsLayerKeyframeValueList containing filterOperations, return true if the operations are
-    // valid.
+    /// @brief The index of the first keyframe of @p valueList, a list of filters, whose filter isn't empty,
+    /// when the others' are empty or the same functions in the same order; -1 when not.
     KRYS_NODISCARD static int32
-      ValidateFilterOperations(const GraphicsLayerKeyframeValueList &valueList) noexcept;
+      ValidateFilterKeyframes(const GraphicsLayerKeyframeValueList &valueList) noexcept;
 
     KRYS_NODISCARD virtual bool ShouldRepaintOnSizeChange() const noexcept
     {
@@ -1052,17 +768,6 @@ namespace krys::web
     }
 
     void RemoveFromParentInternal() noexcept;
-
-    // The layer being replicated.
-    KRYS_NODISCARD GraphicsLayer *ReplicatedLayer() const noexcept
-    {
-      return _replicatedLayer;
-    }
-
-    virtual void SetReplicatedLayer(GraphicsLayer *layer) noexcept
-    {
-      _replicatedLayer = layer;
-    }
 
     void DumpProperties(TextStream &ts, EnumSet<LayerTreeAsTextOptions> options) const noexcept;
 
@@ -1072,10 +777,6 @@ namespace krys::web
 
     virtual void GetDebugBorderInfo(Colour &color, float &width) const noexcept;
   };
-
-  TextStream &operator<<(TextStream &ts, const List<PlatformLayerIdentifier> &layers) noexcept;
-
-  TextStream &operator<<(TextStream &ts, const GraphicsLayer::CustomAppearance &customAppearance) noexcept;
 }
 
 #define KRYS_SPECIALIZE_TYPE_TRAITS_GRAPHICSLAYER(ToValueTypeName, predicate)                                \

@@ -208,14 +208,14 @@ namespace krys::web::style::tests
   {
     auto specifiedSize = [&]
     {
-      return State->GetFontDescription().SpecifiedSize();
+      return State->GetFontDescription().SpecifiedSize;
     };
 
     SECTION("Lengths")
     {
       Apply(PropertyId::FontSize, u8"20px");
       CHECK(specifiedSize() == 20);
-      CHECK(State->GetFontDescription().IsAbsoluteSize());
+      CHECK(State->GetFontDescription().IsAbsoluteSize);
     }
 
     SECTION("Relative to the parent")

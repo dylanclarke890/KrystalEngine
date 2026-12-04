@@ -30,9 +30,9 @@
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFactory.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 #include <format>
 
@@ -76,22 +76,6 @@ namespace krys::web
         return client;
       }
     };
-  }
-
-  bool GraphicsLayer::SupportsLayerType(Type type) noexcept
-  {
-    switch (type)
-    {
-      case Type::Normal:
-      case Type::Structural:
-      case Type::PageTiledBacking:
-      case Type::ScrollContainer:
-      case Type::ScrolledContents:
-      case Type::TiledBacking:     return true;
-      case Type::Shape:            return false;
-    }
-    krys_debug_assert(false);
-    return false;
   }
 
   bool GraphicsLayer::SupportsContentsTiling() noexcept
@@ -146,16 +130,6 @@ namespace krys::web
 #if KRYS_DEBUG
     Client().VerifyNotPainting();
 #endif
-    if (_replicaLayer)
-    {
-      _replicaLayer->SetReplicatedLayer(nullptr);
-    }
-
-    if (_replicatedLayer)
-    {
-      _replicatedLayer->SetReplicatedByLayer(nullptr);
-    }
-
     if (_maskLayer)
     {
       _maskLayer->SetParent(nullptr);
@@ -355,7 +329,7 @@ namespace krys::web
 
   bool GraphicsLayer::NeedsBackdrop() const noexcept
   {
-    return !_backdropFilters.IsEmpty();
+    return !_backdropFilters.empty();
   }
 
   void GraphicsLayer::SetPreserves3D(bool b) noexcept
@@ -410,10 +384,10 @@ namespace krys::web
     }
   }
 
-  bool GraphicsLayer::SetFilters(const FilterOperations &filters) noexcept
+  bool GraphicsLayer::SetFilters(List<krys::FilterFunction> filters) noexcept
   {
     krys_debug_assert(_type != Type::Structural);
-    _filters = filters;
+    _filters = krys::move(filters);
     return true;
   }
 
@@ -456,24 +430,6 @@ namespace krys::web
     _maskLayer = krys::move(layer);
   }
 
-  Path GraphicsLayer::ShapeLayerPath() noexcept
-  {
-    return Path();
-  }
-
-  void GraphicsLayer::SetShapeLayerPath(const Path &) noexcept
-  {
-  }
-
-  WindRule GraphicsLayer::ShapeLayerWindRule() noexcept
-  {
-    return WindRule::NonZero;
-  }
-
-  void GraphicsLayer::SetShapeLayerWindRule(WindRule) noexcept
-  {
-  }
-
   void GraphicsLayer::NoteDeviceOrPageScaleFactorChangedIncludingDescendants() noexcept
   {
     DeviceOrPageScaleFactorChanged();
@@ -483,40 +439,10 @@ namespace krys::web
       _maskLayer->DeviceOrPageScaleFactorChanged();
     }
 
-    if (_replicaLayer)
-    {
-      _replicaLayer->NoteDeviceOrPageScaleFactorChangedIncludingDescendants();
-    }
-
     for (auto &layer : Children())
     {
       layer->NoteDeviceOrPageScaleFactorChangedIncludingDescendants();
     }
-  }
-
-  void GraphicsLayer::SetIsInWindow(bool) noexcept
-  {
-    // FIXME: Tiled backings (TiledBacking), which only Core Animation's layers have.
-  }
-
-  void GraphicsLayer::SetReplicatedByLayer(RefPtr<GraphicsLayer> &&layer) noexcept
-  {
-    if (_replicaLayer == layer)
-    {
-      return;
-    }
-
-    if (_replicaLayer)
-    {
-      _replicaLayer->SetReplicatedLayer(nullptr);
-    }
-
-    if (layer)
-    {
-      layer->SetReplicatedLayer(this);
-    }
-
-    _replicaLayer = krys::move(layer);
   }
 
   void GraphicsLayer::SetOffsetFromRenderer(const SizeF &offset,
@@ -601,91 +527,6 @@ namespace krys::web
     Client().PaintContents(*this, context, clipRect, layerPaintBehavior);
   }
 
-  RectF GraphicsLayer::AdjustCoverageRectForMovement(const RectF &coverageRect,
-                                                     const RectF &previousVisibleRect,
-                                                     const RectF &currentVisibleRect) noexcept
-  {
-    // If the old visible rect is empty, we have no information about how the visible area is changing (maybe
-    // the layer was just created), so don't attempt to expand. Also don't attempt to expand if the rects
-    // don't overlap.
-    if (previousVisibleRect.IsEmpty() || !currentVisibleRect.Intersects(previousVisibleRect))
-    {
-      return UnionRect(coverageRect, currentVisibleRect);
-    }
-
-    const float paddingMultiplier = 2;
-
-    float leftEdgeDelta = paddingMultiplier * (currentVisibleRect.X() - previousVisibleRect.X());
-    float rightEdgeDelta = paddingMultiplier * (currentVisibleRect.MaxX() - previousVisibleRect.MaxX());
-
-    float topEdgeDelta = paddingMultiplier * (currentVisibleRect.Y() - previousVisibleRect.Y());
-    float bottomEdgeDelta = paddingMultiplier * (currentVisibleRect.MaxY() - previousVisibleRect.MaxY());
-
-    RectF expandedRect = currentVisibleRect;
-
-    // More exposed on left side.
-    if (leftEdgeDelta < 0)
-    {
-      float newLeft = expandedRect.X() + leftEdgeDelta;
-      // Pad to the left, but don't reduce padding that's already in the backing store (since we're still
-      // exposing to the left).
-      if (newLeft < previousVisibleRect.X())
-      {
-        expandedRect.ShiftXEdgeTo(newLeft);
-      }
-      else
-      {
-        expandedRect.ShiftXEdgeTo(previousVisibleRect.X());
-      }
-    }
-
-    // More exposed on right.
-    if (rightEdgeDelta > 0)
-    {
-      float newRight = expandedRect.MaxX() + rightEdgeDelta;
-      // Pad to the right, but don't reduce padding that's already in the backing store (since we're still
-      // exposing to the right).
-      if (newRight > previousVisibleRect.MaxX())
-      {
-        expandedRect.SetWidth(newRight - expandedRect.X());
-      }
-      else
-      {
-        expandedRect.SetWidth(previousVisibleRect.MaxX() - expandedRect.X());
-      }
-    }
-
-    // More exposed at top.
-    if (topEdgeDelta < 0)
-    {
-      float newTop = expandedRect.Y() + topEdgeDelta;
-      if (newTop < previousVisibleRect.Y())
-      {
-        expandedRect.ShiftYEdgeTo(newTop);
-      }
-      else
-      {
-        expandedRect.ShiftYEdgeTo(previousVisibleRect.Y());
-      }
-    }
-
-    // More exposed on bottom.
-    if (bottomEdgeDelta > 0)
-    {
-      float newBottom = expandedRect.MaxY() + bottomEdgeDelta;
-      if (newBottom > previousVisibleRect.MaxY())
-      {
-        expandedRect.SetHeight(newBottom - expandedRect.Y());
-      }
-      else
-      {
-        expandedRect.SetHeight(previousVisibleRect.MaxY() - expandedRect.Y());
-      }
-    }
-
-    return UnionRect(coverageRect, expandedRect);
-  }
-
   utf8_string GraphicsLayer::AnimationNameForTransition(AnimatedProperty property) noexcept
   {
     // | is not a valid identifier character in CSS, so this can never conflict with a keyframe identifier.
@@ -732,14 +573,12 @@ namespace krys::web
       return;
     }
 
-    // FIXME: Frame process borders, once frames can be in other processes.
-
     color = SRGBA<uint8> {255, 255, 0, 192}; // container: yellow
   }
 
   void GraphicsLayer::UpdateDebugIndicators() noexcept
   {
-    if (!IsShowingDebugBorder() && !IsShowingFrameProcessBorders())
+    if (!IsShowingDebugBorder())
     {
       return;
     }
@@ -750,21 +589,16 @@ namespace krys::web
     SetDebugBorder(borderColor, width);
   }
 
-  void GraphicsLayer::SetZPosition(float position) noexcept
-  {
-    _zPosition = position;
-  }
-
   namespace
   {
-    KRYS_NODISCARD inline const FilterOperations &
-      FilterOperationsAt(const GraphicsLayerKeyframeValueList &valueList, size_t index) noexcept
+    KRYS_NODISCARD inline const List<krys::FilterFunction> &
+      FilterFunctionsAt(const GraphicsLayerKeyframeValueList &valueList, size_t index) noexcept
     {
-      return static_cast<const GraphicsLayerFilterAnimationValue &>(valueList.At(index)).Value();
+      return valueList.At(index).Get<List<krys::FilterFunction>>();
     }
   }
 
-  int32 GraphicsLayer::ValidateFilterOperations(const GraphicsLayerKeyframeValueList &valueList) noexcept
+  int32 GraphicsLayer::ValidateFilterKeyframes(const GraphicsLayerKeyframeValueList &valueList) noexcept
   {
     krys_debug_assert(valueList.Property() == AnimatedProperty::Filter
                       || valueList.Property() == AnimatedProperty::WebkitBackdropFilter);
@@ -778,7 +612,7 @@ namespace krys::web
     size_t firstIndex = 0;
     for (; firstIndex < valueList.Size(); ++firstIndex)
     {
-      if (!FilterOperationsAt(valueList, firstIndex).IsEmpty())
+      if (!FilterFunctionsAt(valueList, firstIndex).empty())
       {
         break;
       }
@@ -789,36 +623,25 @@ namespace krys::web
       return -1;
     }
 
-    const FilterOperations &firstVal = FilterOperationsAt(valueList, firstIndex);
+    const auto &firstVal = FilterFunctionsAt(valueList, firstIndex);
 
     for (size_t i = firstIndex + 1; i < valueList.Size(); ++i)
     {
-      const FilterOperations &val = FilterOperationsAt(valueList, i);
+      const auto &val = FilterFunctionsAt(valueList, i);
 
       // An empty filter list matches anything.
-      if (val.IsEmpty())
+      if (val.empty())
       {
         continue;
       }
 
-      if (!firstVal.OperationsMatch(val))
+      if (!FunctionKindsMatch(firstVal, val))
       {
         return -1;
       }
     }
 
     return static_cast<int32>(firstIndex);
-  }
-
-  double GraphicsLayer::BackingStoreMemoryEstimate() const noexcept
-  {
-    if (!DrawsContent())
-    {
-      return 0;
-    }
-
-    // Effects of page and device scale are ignored; subclasses should override to take these into account.
-    return static_cast<double>(4 * Size().Width()) * Size().Height();
   }
 
   void GraphicsLayer::ResetTrackedRepaints() noexcept
@@ -849,20 +672,10 @@ namespace krys::web
       Traverse(*childLayer, traversalFunc);
     }
 
-    if (auto *replicaLayer = layer.ReplicaLayer())
-    {
-      Traverse(*replicaLayer, traversalFunc);
-    }
-
     if (auto *maskLayer = layer.MaskLayer())
     {
       Traverse(*maskLayer, traversalFunc);
     }
-  }
-
-  void GraphicsLayer::SetTileCoverage(TileCoverage) noexcept
-  {
-    // FIXME: Tiled backings (TiledBacking), which only Core Animation's layers have.
   }
 
   void GraphicsLayer::DumpLayer(TextStream &ts, EnumSet<LayerTreeAsTextOptions> options) const noexcept
@@ -927,12 +740,6 @@ namespace krys::web
     if (_position != PointF())
     {
       ts << Indent << "(position " << _position.X() << ' ' << _position.Y() << ")\n";
-    }
-
-    if (_approximatePosition)
-    {
-      ts << Indent << "(approximate position " << _approximatePosition.value().X() << ' '
-         << _approximatePosition.value().Y() << ")\n";
     }
 
     if (_boundsOrigin != PointF())
@@ -1001,19 +808,9 @@ namespace krys::web
       ts << Indent << "(backdropRoot " << _isBackdropRoot << ")\n";
     }
 
-    if (options.contains(LayerTreeAsTextOptions::Debug))
-    {
-      ts << Indent << "(primary-layer-id " << PrimaryLayerID() << ")\n";
-    }
-
     if (_backgroundColor.IsValid() && Client().ShouldDumpPropertyForLayer(this, u8"backgroundColor", options))
     {
       ts << Indent << "(backgroundColor " << SerialisationForRenderTreeAsText(_backgroundColor) << ")\n";
-    }
-
-    if (options.contains(LayerTreeAsTextOptions::IncludeAcceleratesDrawing) && _acceleratesDrawing)
-    {
-      ts << Indent << "(acceleratesDrawing " << _acceleratesDrawing << ")\n";
     }
 
     if (options.contains(LayerTreeAsTextOptions::IncludeBackingStoreAttached))
@@ -1046,29 +843,6 @@ namespace krys::web
 
       TextStream::IndentScope maskIndentScope(ts);
       _maskLayer->DumpLayer(ts, options);
-    }
-
-    if (_replicaLayer)
-    {
-      ts << Indent << "(replica layer";
-      if (options.contains(LayerTreeAsTextOptions::Debug))
-      {
-        ts << ' ' << static_cast<const void *>(_replicaLayer.get());
-      }
-      ts << ")\n";
-
-      TextStream::IndentScope replicaIndentScope(ts);
-      _replicaLayer->DumpLayer(ts, options);
-    }
-
-    if (_replicatedLayer)
-    {
-      ts << Indent << "(replicated layer";
-      if (options.contains(LayerTreeAsTextOptions::Debug))
-      {
-        ts << ' ' << static_cast<const void *>(_replicatedLayer);
-      }
-      ts << ")\n";
     }
 
     if (options.contains(LayerTreeAsTextOptions::IncludeRepaintRects))
@@ -1123,20 +897,6 @@ namespace krys::web
     Client().DumpProperties(this, ts, options);
   }
 
-  TextStream &operator<<(TextStream &ts, const List<PlatformLayerIdentifier> &layers) noexcept
-  {
-    for (size_t i = 0; i < layers.size(); ++i)
-    {
-      if (i)
-      {
-        ts << ' ';
-      }
-      ts << layers[i];
-    }
-
-    return ts;
-  }
-
   TextStream &operator<<(TextStream &ts, GraphicsLayerPaintingPhase phase) noexcept
   {
     switch (phase)
@@ -1151,21 +911,6 @@ namespace krys::web
     }
 
     return ts;
-  }
-
-  TextStream &operator<<(TextStream &ts, const GraphicsLayer::CustomAppearance &customAppearance) noexcept
-  {
-    switch (customAppearance)
-    {
-      case GraphicsLayer::CustomAppearance::None:            ts << "none"; break;
-      case GraphicsLayer::CustomAppearance::ScrollingShadow: ts << "scrolling-shadow"; break;
-    }
-    return ts;
-  }
-
-  TextStream &operator<<(TextStream &ts, PlatformLayerIdentifier identifier) noexcept
-  {
-    return ts << identifier.Value;
   }
 
   utf8_string GraphicsLayer::LayerTreeAsText(EnumSet<LayerTreeAsTextOptions> options,

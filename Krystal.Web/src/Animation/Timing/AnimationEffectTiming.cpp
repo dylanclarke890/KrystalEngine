@@ -542,7 +542,7 @@ namespace krys::web
           return 1.0;
         };
 
-        return {TimingFunction->TransformProgress(*directedProgress, transformProgressDuration(), before),
+        return {TimingFunction.TransformProgress(*directedProgress, transformProgressDuration(), before),
                 before};
       }
 

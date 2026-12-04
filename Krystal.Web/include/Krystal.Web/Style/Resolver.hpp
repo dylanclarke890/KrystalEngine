@@ -43,6 +43,11 @@
 #include "Krystal.Web/Style/Rules/ScopeRuleSets.hpp"
 #include "Krystal.Web/Style/TreeResolutionState.hpp"
 
+namespace krys
+{
+  class TimingFunction;
+}
+
 namespace krys::web::css
 {
   class MutableStyleProperties;
@@ -57,7 +62,6 @@ namespace krys::web
   class Document;
   class Element;
   class RenderStyle;
-  class TimingFunction;
 
   // MatchOnlyUserAgentRules is used in media queries, where relative units
   // are interpreted according to the document root element style, and styled only

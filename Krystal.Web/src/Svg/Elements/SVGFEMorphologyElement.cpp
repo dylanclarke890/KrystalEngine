@@ -20,7 +20,7 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGFEMorphologyElement.hpp"
-#include "Krystal.Web/Svg/Graphics/Filters/SVGFilterRenderer.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 #include "Krystal.Web/Svg/Internals/SVGParserUtilities.hpp"
 #include "Krystal.Web/Svg/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/Svg/SVGNames.hpp"
@@ -76,26 +76,6 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
-  bool SVGFEMorphologyElement::SetFilterEffectAttribute(FilterEffect &effect,
-                                                        const QualifiedName &attributeName) noexcept
-  {
-    auto &feMorphology = Downcast<FEMorphology>(effect);
-    if (attributeName == SVGNames::OperatorAttr())
-    {
-      return feMorphology.SetMorphologyOperator(SVGOperator());
-    }
-    if (attributeName == SVGNames::RadiusAttr())
-    {
-      // Both setRadius functions should be evaluated separately.
-      bool isRadiusXChanged = feMorphology.SetRadiusX(RadiusX());
-      bool isRadiusYChanged = feMorphology.SetRadiusY(RadiusY());
-      return isRadiusXChanged || isRadiusYChanged;
-    }
-
-    krys_debug_assert_msg(false, "Not reached");
-    return false;
-  }
-
   void SVGFEMorphologyElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
   {
     if (attributeName == SVGNames::InAttr())
@@ -123,19 +103,14 @@ namespace krys::web
   IntOutsets SVGFEMorphologyElement::Outsets(const RectF &targetBoundingBox,
                                              SVGUnitTypes::SVGUnitType primitiveUnits) const noexcept
   {
-    auto radius =
-      SVGFilterRenderer::CalculateResolvedSize({RadiusX(), RadiusY()}, targetBoundingBox, primitiveUnits);
+    auto radius = ResolvedPrimitiveSize({RadiusX(), RadiusY()}, targetBoundingBox, primitiveUnits);
     return {static_cast<int>(radius.Height()), static_cast<int>(radius.Width()),
             static_cast<int>(radius.Height()), static_cast<int>(radius.Width())};
   }
 
-  RefPtr<FilterEffect> SVGFEMorphologyElement::CreateFilterEffect(const FilterEffectVector &,
-                                                                  const GraphicsContext &) const noexcept
+  Maybe<FilterPrimitive::Effect>
+    SVGFEMorphologyElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
   {
-    // "A negative or zero value disables the effect of the given filter
-    // primitive (i.e., the result is the filter input image)."
-    // https://drafts.fxtf.org/filters/#element-attrdef-femorphology-radius
-    // This is handled by FEMorphology.
-    return FEMorphology::Create(SVGOperator(), RadiusX(), RadiusY());
+    return FilterPrimitive::Morphology {SVGOperator(), {RadiusX(), RadiusY()}};
   }
 }

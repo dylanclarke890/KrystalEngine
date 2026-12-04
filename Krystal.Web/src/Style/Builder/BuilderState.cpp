@@ -179,7 +179,7 @@ namespace krys::web::style
 
     _style.GetFontCascade().Update(ShareRefPtr<FontSelector>(&fontSelector));
     // `font-size-adjust: from-font` computes to the primary font's aspect value, which descendants inherit.
-    if (_style.GetFontDescription().GetFontSizeAdjust().ShouldResolveFromFont())
+    if (_style.GetFontDescription().SizeAdjust.ShouldResolveFromFont())
     {
       (void)_style.GetFontCascade().PrimaryFont();
     }
@@ -194,14 +194,14 @@ namespace krys::web::style
       return;
     }
 
-    SetFontDescriptionFontSize(_style.GetFontDescription().SpecifiedSize());
+    SetFontDescriptionFontSize(_style.GetFontDescription().SpecifiedSize);
   }
 
   void BuilderState::UpdateFontForGenericFamilyChange() noexcept
   {
     const auto &childFont = _style.GetFontDescription();
 
-    if (childFont.IsAbsoluteSize())
+    if (childFont.IsAbsoluteSize)
     {
       return;
     }
@@ -230,8 +230,8 @@ namespace krys::web::style
       auto defaultSize = settings.DefaultFontSize;
       float fixedScaleFactor =
         (fixedSize && defaultSize) ? static_cast<float>(fixedSize) / static_cast<float>(defaultSize) : 1;
-      return parentFont.UseFixedDefaultSize() ? childFont.SpecifiedSize() / fixedScaleFactor
-                                              : childFont.SpecifiedSize() * fixedScaleFactor;
+      return parentFont.UseFixedDefaultSize() ? childFont.SpecifiedSize / fixedScaleFactor
+                                              : childFont.SpecifiedSize * fixedScaleFactor;
     }();
 
     auto newFontDescription = childFont;
@@ -244,15 +244,15 @@ namespace krys::web::style
     auto [fontOrientation, glyphOrientation] = _style.FontAndGlyphOrientation();
 
     const auto &fontDescription = _style.GetFontDescription();
-    if (fontDescription.Orientation() == fontOrientation
-        && fontDescription.GetNonCJKGlyphOrientation() == glyphOrientation)
+    if (fontDescription.Orientation == fontOrientation
+        && fontDescription.NonCJKOrientation == glyphOrientation)
     {
       return;
     }
 
     auto newFontDescription = fontDescription;
-    newFontDescription.SetNonCJKGlyphOrientation(glyphOrientation);
-    newFontDescription.SetOrientation(fontOrientation);
+    newFontDescription.NonCJKOrientation = glyphOrientation;
+    newFontDescription.Orientation = fontOrientation;
     std::ignore = _style.SetFontDescriptionWithoutUpdate(krys::move(newFontDescription));
   }
 
@@ -264,9 +264,9 @@ namespace krys::web::style
 
   void BuilderState::SetFontSize(FontCascadeDescription &fontDescription, float size) noexcept
   {
-    fontDescription.SetSpecifiedSize(size);
+    fontDescription.SpecifiedSize = size;
     auto computedFontSize = style::ComputedFontSizeFromSpecifiedSize(
-      size, fontDescription.IsAbsoluteSize(), UseSVGZoomRules(), &Style(), GetDocument());
+      size, fontDescription.IsAbsoluteSize, UseSVGZoomRules(), &Style(), GetDocument());
     fontDescription.SetComputedSize(computedFontSize.Size, computedFontSize.UsedZoomFactor);
   }
 

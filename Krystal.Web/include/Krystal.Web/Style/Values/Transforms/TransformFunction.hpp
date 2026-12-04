@@ -31,20 +31,12 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Graphics/Transforms/TransformOperation.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/TransformFunctionBase.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/TransformFunctionWrapper.hpp"
+#include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
+#include "Krystal.Web/Style/Values/Transforms/TransformFunctions.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::style
 {
-  // Any <transform-function>.
-  // https://www.w3.org/TR/css-transforms-1/#typedef-transform-function
-  struct TransformFunction : TransformFunctionWrapper<TransformFunctionBase>
-  {
-    using TransformFunctionWrapper<TransformFunctionBase>::TransformFunctionWrapper;
-  };
-
   // MARK: - Conversion
 
   template <>
@@ -97,6 +89,6 @@ namespace krys::web::style
   template <>
   struct ToPlatform<TransformFunction>
   {
-    KRYS_NODISCARD Ref<TransformOperation> operator()(const TransformFunction &, const SizeF &) noexcept;
+    KRYS_NODISCARD TransformOperation operator()(const TransformFunction &, const SizeF &) noexcept;
   };
 }

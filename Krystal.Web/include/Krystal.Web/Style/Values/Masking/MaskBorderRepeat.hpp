@@ -31,7 +31,7 @@
 namespace krys::web::style
 {
   // <'mask-border-repeat'> = [ stretch | repeat | round | space ]{1,2}
-  // https://drafts.fxtf.org/css-masking-1/#propdef-mask-border-repeat
+  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-repeat
   struct MaskBorderRepeat
   {
     css::MinimallySerialisingSpaceSeparatedSize<NinePieceImageRule> Values {NinePieceImageRule::Stretch,

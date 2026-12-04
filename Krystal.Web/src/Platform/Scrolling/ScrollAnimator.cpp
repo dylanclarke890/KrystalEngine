@@ -73,13 +73,12 @@ namespace krys::web
     // fits Chrome's to within 2 pixels over 1000.
     if (_isAnimating)
     {
-      _timingFunction = RefPtr<TimingFunction>(
-        CubicBezierTimingFunction::Create(CubicBezierTimingFunction::TimingFunctionPreset::EaseOut));
+      _timingFunction = CubicBezierTimingFunction::EaseOut();
     }
     else
     {
       _currentOffset = PointF(_scrollableArea.GetScrollOffset());
-      _timingFunction = RefPtr<TimingFunction>(CubicBezierTimingFunction::Create(0.4, 0, 0, 1));
+      _timingFunction = CubicBezierTimingFunction {0.4, 0, 0, 1};
     }
 
     _startOffset = _currentOffset;
@@ -118,7 +117,7 @@ namespace krys::web
     double elapsed = std::chrono::duration<double>(now - *_startTime).count();
     bool finished = elapsed >= _durationInSeconds;
     double progress =
-      finished ? 1 : _timingFunction->TransformProgress(elapsed / _durationInSeconds, _durationInSeconds);
+      finished ? 1 : _timingFunction.TransformProgress(elapsed / _durationInSeconds, _durationInSeconds);
     _currentOffset =
       PointF(static_cast<float>(Interpolate(progress, _startOffset.X(), _destinationOffset.X())),
              static_cast<float>(Interpolate(progress, _startOffset.Y(), _destinationOffset.Y())));

@@ -69,13 +69,6 @@ namespace krys::web
     ChildClippingMask,
   };
 
-  enum class PlatformLayerTreeAsTextFlags : uint8
-  {
-    Debug,
-    IgnoreChildren,
-    IncludeModels,
-  };
-
   // See PaintBehavior.
   enum class GraphicsLayerPaintBehavior : uint8
   {
@@ -90,17 +83,9 @@ namespace krys::web
   public:
     virtual ~GraphicsLayerClient() noexcept = default;
 
-    virtual void TiledBackingUsageChanged(const GraphicsLayer *, bool /*usingTiledBacking*/) noexcept
-    {
-    }
-
     // Callback for when hardware-accelerated animation started.
     virtual void NotifyAnimationStarted(const GraphicsLayer *, const utf8_string & /*animationKey*/,
                                         MonotonicTime::duration /*time*/) noexcept
-    {
-    }
-
-    virtual void NotifyAnimationEnded(const GraphicsLayer *, const utf8_string & /*animationKey*/) noexcept
     {
     }
 
@@ -131,12 +116,6 @@ namespace krys::web
       return false;
     }
 
-    // Allows the client to modify a layer position used during the visibleRect calculation, for example to
-    // ignore scroll overhang.
-    virtual void CustomPositionForVisibleRectComputation(const GraphicsLayer *, PointF &) const noexcept
-    {
-    }
-
     // Multiplier for backing store size, related to high DPI.
     KRYS_NODISCARD virtual float DeviceScaleFactor() const noexcept
     {
@@ -157,16 +136,6 @@ namespace krys::web
     KRYS_NODISCARD virtual SizeF EnclosingFrameViewVisibleSize() const noexcept
     {
       return {};
-    }
-
-    KRYS_NODISCARD virtual Maybe<float> CustomContentsScale(const GraphicsLayer &) const noexcept
-    {
-      return null;
-    }
-
-    KRYS_NODISCARD virtual float ContentsScaleMultiplierForNewTiles(const GraphicsLayer *) const noexcept
-    {
-      return 1;
     }
 
     KRYS_NODISCARD virtual bool PaintsOpaquelyAtNonIntegralScales(const GraphicsLayer *) const noexcept
@@ -196,26 +165,6 @@ namespace krys::web
       return true;
     }
 
-    KRYS_NODISCARD virtual bool ShouldAggressivelyRetainTiles(const GraphicsLayer *) const noexcept
-    {
-      return false;
-    }
-
-    KRYS_NODISCARD virtual bool ShouldTemporarilyRetainTileCohorts(const GraphicsLayer *) const noexcept
-    {
-      return true;
-    }
-
-    KRYS_NODISCARD virtual bool UseGiantTiles() const noexcept
-    {
-      return false;
-    }
-
-    KRYS_NODISCARD virtual bool CssUnprefixedBackdropFilterEnabled() const noexcept
-    {
-      return false;
-    }
-
     KRYS_NODISCARD virtual bool NeedsPixelAligment() const noexcept
     {
       return false;
@@ -226,28 +175,14 @@ namespace krys::web
     {
     }
 
-    virtual void LogFilledVisibleFreshTile(uint32) noexcept
-    {
-    }
-
     KRYS_NODISCARD virtual TransformationMatrix TransformMatrixForProperty(AnimatedProperty) const noexcept
     {
       return {};
     }
 
-    KRYS_NODISCARD virtual bool LayerNeedsPlatformContext(const GraphicsLayer &) const noexcept
-    {
-      return false;
-    }
-
     KRYS_NODISCARD virtual bool BackdropRootIsOpaque(const GraphicsLayer *) const noexcept
     {
       return false;
-    }
-
-    KRYS_NODISCARD virtual EnumSet<ContentsFormat> ScreenContentsFormats() const noexcept
-    {
-      return {};
     }
 
 #if KRYS_DEBUG

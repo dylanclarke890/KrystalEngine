@@ -189,6 +189,32 @@ namespace krys::web::tests
     }
   }
 
+  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderText: backslashes in a font that draws them as yen signs",
+                   "[Rendering][RenderText]")
+  {
+    // MS Gothic needn't be installed: the first family named decides.
+    ResolverFixture fixture {
+      u8R"(<!DOCTYPE html><p id=gothic style="font-family: 'MS Gothic', serif">C:\dir</p><p id=plain>C:\dir</p>)"};
+    auto &document = *fixture.Document;
+    document.UpdateStyleIfNeeded();
+
+    auto &gothic = *TextChild(fixture, u8"gothic").Renderer();
+    CHECK(gothic.Text() == u8"C:\u00A5dir");
+    CHECK(gothic.TextWithoutConvertingBackslashToYenSymbol() == u8R"(C:\dir)");
+    CHECK(RenderedText(fixture, u8"plain") == u8R"(C:\dir)");
+
+    SECTION("Changing the family converts the text again")
+    {
+      auto &element = fixture.ById(u8"gothic");
+      REQUIRE_FALSE(element.SetAttribute(u8"style", u8"font-family: serif").HasException());
+      document.UpdateStyleIfNeeded();
+      CHECK(RenderedText(fixture, u8"gothic") == u8R"(C:\dir)");
+      REQUIRE_FALSE(element.SetAttribute(u8"style", u8"font-family: 'MS Mincho'").HasException());
+      document.UpdateStyleIfNeeded();
+      CHECK(RenderedText(fixture, u8"gothic") == u8"C:\u00A5dir");
+    }
+  }
+
   TEST_CASE("RenderText: Capitalize", "[Rendering][RenderText]")
   {
     CHECK(Capitalize(u8"hello world") == u8"Hello World");

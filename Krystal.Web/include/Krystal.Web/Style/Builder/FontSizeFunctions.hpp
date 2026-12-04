@@ -31,7 +31,7 @@
 namespace krys::web
 {
   class Document;
-  class FontMetrics;
+  struct FontMetrics;
   struct FontSizeAdjust;
   class RenderStyle;
   struct SettingsValues;

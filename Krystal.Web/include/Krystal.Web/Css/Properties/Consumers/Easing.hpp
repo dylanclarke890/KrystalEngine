@@ -27,11 +27,11 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/TimingFunction.hpp"
 #include "Krystal.Web/Css/Types/CSSOMString.hpp"
 
 namespace krys::web
 {
-  class TimingFunction;
 }
 
 namespace krys::web::css
@@ -59,8 +59,8 @@ namespace krys::web::css
 
     // MARK: <easing-function> parsing (TimingFunction)
     /// @brief Parses the whole of `string`, leading and trailing whitespace aside, as an easing function.
-    /// @return Null if it isn't one.
-    KRYS_NODISCARD RefPtr<TimingFunction>
-      ParseEasingFunctionDeprecated(const CSSOMString &string, const ParserContext &context) noexcept;
+    /// @return Empty if it isn't one.
+    KRYS_NODISCARD Maybe<TimingFunction> ParseEasingFunctionDeprecated(const CSSOMString &string,
+                                                                       const ParserContext &context) noexcept;
   }
 }

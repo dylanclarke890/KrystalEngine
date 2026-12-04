@@ -26,11 +26,9 @@ namespace krys::web::tests
   (color #000000))
 (draw-glyphs
   (local-anchor (0,14))
-  (font-smoothing-mode auto)
   (length 6))
 (draw-glyphs
   (local-anchor (43.59,14))
-  (font-smoothing-mode auto)
   (length 1))
 (restore)
 (save)

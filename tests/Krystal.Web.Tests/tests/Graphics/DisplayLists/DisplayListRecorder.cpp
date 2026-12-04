@@ -1,11 +1,11 @@
-﻿#include "catch2/catch_test_macros.hpp"
+﻿#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
+#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include <numbers>
 
 namespace krys::web::tests
@@ -14,7 +14,7 @@ namespace krys::web::tests
   {
     using namespace display_list;
 
-    KRYS_NODISCARD utf8_string AsText(RecorderImpl &recorder)
+    KRYS_NODISCARD utf8_string AsText(DisplayListRecorder &recorder)
     {
       return recorder.TakeDisplayList()->AsText({});
     }
@@ -29,7 +29,7 @@ namespace krys::web::tests
       return names;
     }
 
-    KRYS_NODISCARD List<std::string_view> ItemNames(RecorderImpl &recorder)
+    KRYS_NODISCARD List<std::string_view> ItemNames(DisplayListRecorder &recorder)
     {
       return ItemNames(*recorder.TakeDisplayList());
     }
@@ -56,9 +56,9 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE("RecorderImpl: records drawing and the state it uses", "[Graphics][DisplayList]")
+  TEST_CASE("DisplayListRecorder: records drawing and the state it uses", "[Graphics][DisplayList]")
   {
-    RecorderImpl recorder({100, 100});
+    DisplayListRecorder recorder({100, 100});
     recorder.Save();
     recorder.Translate(10, 20);
     recorder.SetFillColor(Colour::red);
@@ -98,11 +98,11 @@ namespace krys::web::tests
 (restore))");
   }
 
-  TEST_CASE("RecorderImpl: records paths, gradients, layers and text lines", "[Graphics][DisplayList]")
+  TEST_CASE("DisplayListRecorder: records paths, gradients, layers and text lines", "[Graphics][DisplayList]")
   {
-    RecorderImpl recorder({100, 100});
+    DisplayListRecorder recorder({100, 100});
     recorder.ClipPath(Triangle(), WindRule::NonZero);
-    recorder.ConcatCTM(AffineTransform(2, 0, 0, 2, 5, 5));
+    recorder.ConcatTransform(AffineTransform(2, 0, 0, 2, 5, 5));
     // The stroke is already black, so only its thickness changes.
     recorder.SetStrokeColor(Colour::black);
     recorder.SetStrokeThickness(2);
@@ -117,8 +117,8 @@ namespace krys::web::tests
 (clip-path
   (path move to (0,0), add line to (10,0), add quad curve to (10,10) (0,10), close subpath)
   (wind-rule NON-ZERO))
-(concatenate-ctm
-  (ctm {m=((2.00,0.00)(0.00,2.00)) t=(5.00,5.00)}))
+(concatenate-transform
+  (transform {m=((2.00,0.00)(0.00,2.00)) t=(5.00,5.00)}))
 (set-inline-stroke
   (thickness 2.00))
 (stroke-path
@@ -146,9 +146,9 @@ namespace krys::web::tests
 (end-transparency-layer))");
   }
 
-  TEST_CASE("RecorderImpl: tracks the transform", "[Graphics][DisplayList]")
+  TEST_CASE("DisplayListRecorder: tracks the transform", "[Graphics][DisplayList]")
   {
-    RecorderImpl recorder({100, 100});
+    DisplayListRecorder recorder({100, 100});
     GraphicsContext &context = recorder;
 
     SECTION("Transforms that change nothing aren't recorded")
@@ -156,8 +156,8 @@ namespace krys::web::tests
       context.Translate(0, 0);
       context.Scale(1);
       context.Rotate(2 * std::numbers::pi_v<float>);
-      context.ConcatCTM({});
-      CHECK(context.GetCTM().IsIdentity());
+      context.ConcatTransform({});
+      CHECK(context.GetTransform().IsIdentity());
       CHECK(ItemNames(recorder).empty());
     }
 
@@ -166,13 +166,13 @@ namespace krys::web::tests
       context.Save();
       context.Translate(10, 20);
       context.Scale(2);
-      CHECK(context.GetCTM() == AffineTransform(2, 0, 0, 2, 10, 20));
-      context.SetCTM(AffineTransform(1, 0, 0, 1, 5, 5));
-      CHECK(context.GetCTM() == AffineTransform(1, 0, 0, 1, 5, 5));
+      CHECK(context.GetTransform() == AffineTransform(2, 0, 0, 2, 10, 20));
+      context.SetTransform(AffineTransform(1, 0, 0, 1, 5, 5));
+      CHECK(context.GetTransform() == AffineTransform(1, 0, 0, 1, 5, 5));
       context.Restore();
-      CHECK(context.GetCTM().IsIdentity());
+      CHECK(context.GetTransform().IsIdentity());
       CHECK(ItemNames(recorder)
-            == List<std::string_view> {"save", "translate", "scale", "set-ctm", "restore"});
+            == List<std::string_view> {"save", "translate", "scale", "set-transform", "restore"});
     }
 
     SECTION("Unmatched restores and layer ends are ignored")
@@ -183,9 +183,9 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE("RecorderImpl: tracks the clip bounds", "[Graphics][DisplayList]")
+  TEST_CASE("DisplayListRecorder: tracks the clip bounds", "[Graphics][DisplayList]")
   {
-    RecorderImpl recorder({100, 100});
+    DisplayListRecorder recorder({100, 100});
     GraphicsContext &context = recorder;
     CHECK(context.ClipBounds() == RectI(0, 0, 100, 100));
 
@@ -211,9 +211,9 @@ namespace krys::web::tests
           == List<std::string_view> {"clip", "translate", "clip-out", "clip-path", "reset-clip", "clip"});
   }
 
-  TEST_CASE("RecorderImpl: records clips to image buffers", "[Graphics][DisplayList]")
+  TEST_CASE("DisplayListRecorder: records clips to image buffers", "[Graphics][DisplayList]")
   {
-    RecorderImpl recorder({100, 100});
+    DisplayListRecorder recorder({100, 100});
     GraphicsContext &context = recorder;
     auto buffer = ImageBuffer::Create({10, 10}, 1);
     REQUIRE(buffer);
@@ -226,9 +226,9 @@ namespace krys::web::tests
   (dest-rect at (5,5) size 10x10)))");
   }
 
-  TEST_CASE("RecorderImpl: records state changes when something is drawn", "[Graphics][DisplayList]")
+  TEST_CASE("DisplayListRecorder: records state changes when something is drawn", "[Graphics][DisplayList]")
   {
-    RecorderImpl recorder({100, 100});
+    DisplayListRecorder recorder({100, 100});
     GraphicsContext &context = recorder;
 
     SECTION("Changes made before drawing are recorded once, as they end up")
@@ -286,36 +286,35 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE("RecorderImpl: records glyphs", "[Graphics][DisplayList]")
+  TEST_CASE("DisplayListRecorder: records glyphs", "[Graphics][DisplayList]")
   {
     auto &database = FontDatabase::Singleton();
     (void)database.AddFontFile(std::filesystem::path {KRYS_WEB_TESTS_DATA_DIR} / "fonts" / "Ahem.ttf");
     auto faces = database.FacesInFamily(u8"Ahem");
     REQUIRE(faces.size() == 1u);
-    auto font = Font::Create(FontPlatformData {ShareRef(*faces.front()), 16, false, false});
+    auto font = Font::Create(FontInstance {.Face = ShareRef(*faces.front()), .Size = 16});
 
-    RecorderImpl recorder({100, 100});
-    const GlyphBufferGlyph glyphs[] {1, 2, 3};
-    const GlyphBufferAdvance advances[] {{16, 0}, {16, 0}, {16, 0}};
-    recorder.DrawGlyphs(*font, glyphs, advances, {5, 20}, FontSmoothingMode::Antialiased);
+    DisplayListRecorder recorder({100, 100});
+    const text::Glyph glyphs[] {1, 2, 3};
+    const SizeF advances[] {{16, 0}, {16, 0}, {16, 0}};
+    recorder.DrawGlyphs(*font, glyphs, advances, {5, 20});
 
     auto displayList = recorder.TakeDisplayList();
     REQUIRE(displayList->Items().size() == 1u);
     const auto &item = std::get<display_list::DrawGlyphs>(displayList->Items()[0]);
     CHECK(item.GetFont().get() == font.get());
-    CHECK(item.Glyphs() == List<GlyphBufferGlyph> {1, 2, 3});
+    CHECK(item.Glyphs() == List<text::Glyph> {1, 2, 3});
     CHECK(item.Advances().size() == 3u);
     CHECK(item.LocalAnchor() == PointF(5, 20));
     CHECK(displayList->AsText({}) == u8R"(
 (draw-glyphs
   (local-anchor (5,20))
-  (font-smoothing-mode antialiased)
   (length 3)))");
   }
 
-  TEST_CASE("RecorderImpl: replays display lists", "[Graphics][DisplayList]")
+  TEST_CASE("DisplayListRecorder: replays display lists", "[Graphics][DisplayList]")
   {
-    RecorderImpl source({100, 100});
+    DisplayListRecorder source({100, 100});
     source.SetFillColor(Colour::red);
     source.FillRect({0, 0, 10, 10});
     source.Translate(5, 5);
@@ -325,7 +324,7 @@ namespace krys::web::tests
 
     SECTION("Drawing a display list into a recorder records it as one item")
     {
-      RecorderImpl recorder({100, 100});
+      DisplayListRecorder recorder({100, 100});
       GraphicsContext &context = recorder;
       context.DrawDisplayList(*displayList);
       CHECK(ItemNames(recorder) == List<std::string_view> {"draw-display-list"});
@@ -333,23 +332,10 @@ namespace krys::web::tests
 
     SECTION("Appending a display list replays its items")
     {
-      RecorderImpl recorder({100, 100});
+      DisplayListRecorder recorder({100, 100});
       recorder.AppendDisplayList(*displayList);
-      CHECK(static_cast<GraphicsContext &>(recorder).GetCTM() == AffineTransform(1, 0, 0, 1, 5, 5));
+      CHECK(static_cast<GraphicsContext &>(recorder).GetTransform() == AffineTransform(1, 0, 0, 1, 5, 5));
       CHECK(recorder.TakeDisplayList()->AsText({}) == displayList->AsText({}));
     }
-  }
-
-  TEST_CASE("RecorderImpl: keeps placeholders for drawing at playback", "[Graphics][DisplayList]")
-  {
-    RecorderImpl source({100, 100});
-    source.DrawPlaceholder([](GraphicsContext &context) { context.FillRect({0, 0, 1, 1}, Colour::red); });
-    auto displayList = source.TakeDisplayList();
-
-    // Each playback draws what the placeholder draws.
-    RecorderImpl recorder({100, 100});
-    recorder.AppendDisplayList(*displayList);
-    recorder.AppendDisplayList(*displayList);
-    CHECK(ItemNames(recorder) == List<std::string_view> {"fill-rect-with-color", "fill-rect-with-color"});
   }
 }

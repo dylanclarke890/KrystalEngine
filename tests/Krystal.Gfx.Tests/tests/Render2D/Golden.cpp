@@ -304,7 +304,7 @@ namespace krys::gfx::tests
                   const Paint2D &paint)
     {
       const auto &face = LiberationSans();
-      List<uint32> glyphs;
+      List<text::Glyph> glyphs;
       List<Vec2f> positions;
       float x = 0.f;
       for (const char32_t *character = text; *character != U'\0'; ++character)

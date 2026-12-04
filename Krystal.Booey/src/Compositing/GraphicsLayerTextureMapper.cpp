@@ -25,7 +25,7 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
+#include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 #include "Krystal.Web/Graphics/Transforms/LayoutTransforms.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 
@@ -162,16 +162,6 @@ namespace krys::boo
     }
     rawLayer->SetSize(Size());
     rawLayer->SetContentsVisible(ContentsAreVisible());
-  }
-
-  void GraphicsLayerTextureMapper::SetReplicatedByLayer(RefPtr<GraphicsLayer> &&value) noexcept
-  {
-    if (value == ReplicaLayer())
-    {
-      return;
-    }
-    GraphicsLayer::SetReplicatedByLayer(krys::move(value));
-    NotifyChange(ReplicaLayerChange);
   }
 
   void GraphicsLayerTextureMapper::SetPosition(const PointF &value) noexcept
@@ -561,12 +551,6 @@ namespace krys::boo
       _layer->SetMaskLayer(layer ? &layer->Layer() : nullptr);
     }
 
-    if (_changeMask & ReplicaLayerChange)
-    {
-      auto *layer = DynamicDowncast<GraphicsLayerTextureMapper>(ReplicaLayer());
-      _layer->SetReplicaLayer(layer ? &layer->Layer() : nullptr);
-    }
-
     if (_changeMask & BackdropLayerChange)
     {
       if (NeedsBackdrop())
@@ -753,11 +737,6 @@ namespace krys::boo
     {
       MaskLayer()->FlushCompositingState(rect);
     }
-    if (ReplicaLayer())
-    {
-      ReplicaLayer()->FlushCompositingState(rect);
-      Downcast<GraphicsLayerTextureMapper>(*ReplicaLayer()).Layer().ApplyAnimationsRecursively(now);
-    }
     if (_backdropLayer)
     {
       _backdropLayer->ApplyAnimationsRecursively(now);
@@ -770,18 +749,12 @@ namespace krys::boo
 
   void GraphicsLayerTextureMapper::UpdateVisibleRects(const RectF &rect) noexcept
   {
-    _layerTransform.SetLocalTransform(Transform());
-    _layerTransform.SetAnchorPoint(AnchorPoint());
-    _layerTransform.SetPosition(PointF(Position() - BoundsOrigin()));
-    _layerTransform.SetSize(Size());
-    _layerTransform.SetFlattening(!Preserves3D());
-    _layerTransform.SetChildrenTransform(ChildrenTransform());
-    auto *parent = DynamicDowncast<GraphicsLayerTextureMapper>(Parent());
-    _layerTransform.CombineTransforms(parent ? parent->_layerTransform.CombinedForChildren()
-                                             : TransformationMatrix());
+    const auto *parent = DynamicDowncast<GraphicsLayerTextureMapper>(Parent());
+    _layerTransform = web::GraphicsLayerTransform::For(*this, parent ? parent->_layerTransform.Children
+                                                                     : TransformationMatrix());
 
     // Non-invertible layers are not visible.
-    auto inverse = _layerTransform.Combined().Inverse();
+    auto inverse = _layerTransform.Layer.Inverse();
     if (!inverse)
     {
       _visibleRect = {};
@@ -814,11 +787,6 @@ namespace krys::boo
     if (MaskLayer())
     {
       Downcast<GraphicsLayerTextureMapper>(*MaskLayer()).UpdateBackingStoreIfNeeded(textureMapper);
-    }
-    if (ReplicaLayer())
-    {
-      Downcast<GraphicsLayerTextureMapper>(*ReplicaLayer())
-        .UpdateBackingStoreIncludingSubLayers(textureMapper);
     }
     for (auto &child : Children())
     {
@@ -859,12 +827,12 @@ namespace krys::boo
   }
 
   bool GraphicsLayerTextureMapper::AddAnimation(const web::GraphicsLayerKeyframeValueList &valueList,
-                                                const web::GraphicsLayerAnimation *animation,
+                                                const web::GraphicsLayerAnimation &animation,
                                                 const utf8_string &keyframesName, double timeOffset) noexcept
   {
     krys_debug_assert(!keyframesName.empty());
 
-    if (!animation || animation->IsZeroDuration() || valueList.Size() < 2)
+    if (animation.IsInstant() || valueList.Size() < 2)
     {
       return false;
     }
@@ -890,20 +858,13 @@ namespace krys::boo
     if (valueList.Property() == web::AnimatedProperty::Filter
         || valueList.Property() == web::AnimatedProperty::WebkitBackdropFilter)
     {
-      int32 listIndex = ValidateFilterOperations(valueList);
+      int32 listIndex = ValidateFilterKeyframes(valueList);
       if (listIndex < 0)
       {
         return false;
       }
 
-      const auto &filters = static_cast<const web::GraphicsLayerFilterAnimationValue &>(
-                              valueList.At(static_cast<size_t>(listIndex)))
-                              .Value();
-      // The animation of drop-shadow filter with currentColor isn't supported yet.
-      if (filters.HasFilterOfType<web::FilterOperation::Type::DropShadowWithStyleColor>())
-      {
-        return false;
-      }
+      const auto &filters = valueList.At(static_cast<size_t>(listIndex)).Get<List<krys::FilterFunction>>();
       if (!FiltersCanBeComposited(filters))
       {
         return false;
@@ -912,8 +873,8 @@ namespace krys::boo
 
     const auto currentTime = web::html::EventLoop::Current().Now();
     const auto offset = std::chrono::duration_cast<MonotonicTime::duration>(web::Seconds(timeOffset));
-    _animations.Add(TextureMapperAnimation(keyframesName, valueList, *animation, currentTime - offset, {},
-                                           TextureMapperAnimation::State::Playing));
+    _animations.Add(
+      TextureMapperAnimation(keyframesName, valueList, animation, currentTime, web::Seconds(timeOffset)));
     // _animationStartTime is the time of the first real frame of animation, now or delayed by a negative
     // offset.
     if (timeOffset > 0)
@@ -955,17 +916,12 @@ namespace krys::boo
     NotifyChange(AnimationChange);
   }
 
-  bool GraphicsLayerTextureMapper::FiltersCanBeComposited(const web::FilterOperations &filters) noexcept
+  bool GraphicsLayerTextureMapper::FiltersCanBeComposited(Span<const krys::FilterFunction> filters) noexcept
   {
-    if (!filters.size())
-    {
-      return false;
-    }
-
-    return !filters.HasReferenceFilter();
+    return !filters.empty();
   }
 
-  bool GraphicsLayerTextureMapper::SetFilters(const web::FilterOperations &filters) noexcept
+  bool GraphicsLayerTextureMapper::SetFilters(List<krys::FilterFunction> filters) noexcept
   {
     bool canCompositeFilters = FiltersCanBeComposited(filters);
     if (GraphicsLayer::Filters() == filters)
@@ -975,7 +931,7 @@ namespace krys::boo
 
     if (canCompositeFilters)
     {
-      if (!GraphicsLayer::SetFilters(filters))
+      if (!GraphicsLayer::SetFilters(krys::move(filters)))
       {
         return false;
       }
@@ -990,7 +946,7 @@ namespace krys::boo
     return canCompositeFilters;
   }
 
-  bool GraphicsLayerTextureMapper::SetBackdropFilters(const web::FilterOperations &filters) noexcept
+  bool GraphicsLayerTextureMapper::SetBackdropFilters(List<krys::FilterFunction> filters) noexcept
   {
     bool canCompositeFilters = FiltersCanBeComposited(filters);
     if (_backdropFilters == filters)
@@ -1000,7 +956,7 @@ namespace krys::boo
 
     if (canCompositeFilters)
     {
-      GraphicsLayer::SetBackdropFilters(filters);
+      GraphicsLayer::SetBackdropFilters(krys::move(filters));
     }
     else
     {

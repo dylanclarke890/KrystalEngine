@@ -27,23 +27,29 @@
 
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Func.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/Segment.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Text/Glyph.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlStyle.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItem.hpp"
+#include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
-#include "Krystal.Web/Graphics/Fonts/GlyphBufferMembers.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Style/StyleAppearance.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
-namespace krys::web::display_list
+namespace krys::web
 {
   class DisplayList;
+}
 
+namespace krys::web::display_list
+{
   class Save
   {
   public:
@@ -140,15 +146,15 @@ namespace krys::web::display_list
     void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
   };
 
-  class SetCTM
+  class SetTransform
   {
   private:
     AffineTransform _transform;
 
   public:
-    constexpr static std::string_view Name = "set-ctm";
+    constexpr static std::string_view Name = "set-transform";
 
-    explicit SetCTM(const AffineTransform &transform) noexcept : _transform(transform)
+    explicit SetTransform(const AffineTransform &transform) noexcept : _transform(transform)
     {
     }
 
@@ -162,15 +168,15 @@ namespace krys::web::display_list
     void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
   };
 
-  class ConcatenateCTM
+  class ConcatenateTransform
   {
   private:
     AffineTransform _transform;
 
   public:
-    constexpr static std::string_view Name = "concatenate-ctm";
+    constexpr static std::string_view Name = "concatenate-transform";
 
-    explicit ConcatenateCTM(const AffineTransform &transform) noexcept : _transform(transform)
+    explicit ConcatenateTransform(const AffineTransform &transform) noexcept : _transform(transform)
     {
     }
 
@@ -438,29 +444,27 @@ namespace krys::web::display_list
   {
   private:
     Ref<const web::Font> _font;
-    List<GlyphBufferGlyph> _glyphs;
-    List<GlyphBufferAdvance> _advances;
+    List<text::Glyph> _glyphs;
+    List<SizeF> _advances;
     PointF _localAnchor;
-    FontSmoothingMode _fontSmoothingMode;
 
   public:
     constexpr static std::string_view Name = "draw-glyphs";
 
-    DrawGlyphs(Ref<const web::Font> &&font, List<GlyphBufferGlyph> &&glyphs,
-               List<GlyphBufferAdvance> &&advances, const PointF &localAnchor,
-               FontSmoothingMode smoothingMode) noexcept;
+    DrawGlyphs(Ref<const web::Font> &&font, List<text::Glyph> &&glyphs, List<SizeF> &&advances,
+               const PointF &localAnchor) noexcept;
 
     KRYS_NODISCARD Ref<const web::Font> GetFont() const noexcept
     {
       return _font;
     }
 
-    KRYS_NODISCARD const List<GlyphBufferGlyph> &Glyphs() const noexcept
+    KRYS_NODISCARD const List<text::Glyph> &Glyphs() const noexcept
     {
       return _glyphs;
     }
 
-    KRYS_NODISCARD const List<GlyphBufferAdvance> &Advances() const noexcept
+    KRYS_NODISCARD const List<SizeF> &Advances() const noexcept
     {
       return _advances;
     }
@@ -473,11 +477,6 @@ namespace krys::web::display_list
     KRYS_NODISCARD PointF LocalAnchor() const noexcept
     {
       return _localAnchor;
-    }
-
-    KRYS_NODISCARD FontSmoothingMode GetFontSmoothingMode() const noexcept
-    {
-      return _fontSmoothingMode;
     }
 
     void Apply(GraphicsContext &) const noexcept;
@@ -536,12 +535,12 @@ namespace krys::web::display_list
   class DrawDisplayList
   {
   private:
-    Ref<const web::display_list::DisplayList> _displayList;
+    Ref<const web::DisplayList> _displayList;
 
   public:
     constexpr static std::string_view Name = "draw-display-list";
 
-    explicit DrawDisplayList(Ref<const web::display_list::DisplayList> &&) noexcept;
+    explicit DrawDisplayList(Ref<const web::DisplayList> &&) noexcept;
 
     DrawDisplayList(const DrawDisplayList &) noexcept;
 
@@ -553,7 +552,7 @@ namespace krys::web::display_list
 
     ~DrawDisplayList() noexcept;
 
-    KRYS_NODISCARD Ref<const web::display_list::DisplayList> GetDisplayList() const noexcept;
+    KRYS_NODISCARD Ref<const web::DisplayList> GetDisplayList() const noexcept;
 
     void Apply(GraphicsContext &) const noexcept;
 
@@ -598,13 +597,13 @@ namespace krys::web::display_list
   private:
     RefPtr<ImageBuffer> _sourceImage;
     RectF _sourceImageRect;
-    Ref<Filter> _filter;
+    ResolvedFilter _filter;
 
   public:
     constexpr static std::string_view Name = "draw-filtered-image-buffer";
 
     DrawFilteredImageBuffer(RefPtr<ImageBuffer> &&sourceImage, const RectF &sourceImageRect,
-                            Filter &filter) noexcept;
+                            ResolvedFilter filter) noexcept;
 
     DrawFilteredImageBuffer(const DrawFilteredImageBuffer &) noexcept;
 
@@ -623,7 +622,10 @@ namespace krys::web::display_list
       return _sourceImageRect;
     }
 
-    KRYS_NODISCARD Filter &GetFilter() const noexcept;
+    KRYS_NODISCARD const ResolvedFilter &GetFilter() const noexcept
+    {
+      return _filter;
+    }
 
     void Apply(GraphicsContext &) const noexcept;
 
@@ -846,21 +848,6 @@ namespace krys::web::display_list
     {
       return _options;
     }
-
-    void Apply(GraphicsContext &) const noexcept;
-
-    void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
-  };
-
-  class DrawPlaceholder
-  {
-  private:
-    Func<void(GraphicsContext &)> _function;
-
-  public:
-    constexpr static std::string_view Name = "draw-placeholder";
-
-    explicit DrawPlaceholder(Func<void(GraphicsContext &)> &&) noexcept;
 
     void Apply(GraphicsContext &) const noexcept;
 
@@ -1185,12 +1172,12 @@ namespace krys::web::display_list
   {
   private:
     RectF _rect;
-    GraphicsContext::RequiresClipToRect _requiresClipToRect;
+    RequiresClipToRect _requiresClipToRect;
 
   public:
     constexpr static std::string_view Name = "fill-rect";
 
-    FillRect(const RectF &rect, GraphicsContext::RequiresClipToRect requiresClipToRect) noexcept
+    FillRect(const RectF &rect, RequiresClipToRect requiresClipToRect) noexcept
         : _rect(rect), _requiresClipToRect(requiresClipToRect)
     {
     }
@@ -1200,7 +1187,7 @@ namespace krys::web::display_list
       return _rect;
     }
 
-    KRYS_NODISCARD GraphicsContext::RequiresClipToRect GetRequiresClipToRect() const noexcept
+    KRYS_NODISCARD RequiresClipToRect GetRequiresClipToRect() const noexcept
     {
       return _requiresClipToRect;
     }
@@ -1272,16 +1259,16 @@ namespace krys::web::display_list
     RectF _rect;
     const Ref<web::Gradient> _gradient;
     AffineTransform _gradientSpaceTransform;
-    GraphicsContext::RequiresClipToRect _requiresClipToRect;
+    RequiresClipToRect _requiresClipToRect;
 
   public:
     constexpr static std::string_view Name = "fill-rect-with-gradient-and-space-transform";
 
     FillRectWithGradientAndSpaceTransform(const RectF &, web::Gradient &, const AffineTransform &,
-                                          GraphicsContext::RequiresClipToRect) noexcept;
+                                          RequiresClipToRect) noexcept;
 
     FillRectWithGradientAndSpaceTransform(RectF &&, Ref<web::Gradient> &&, AffineTransform &&,
-                                          GraphicsContext::RequiresClipToRect) noexcept;
+                                          RequiresClipToRect) noexcept;
 
     KRYS_NODISCARD const RectF &Rect() const noexcept
     {
@@ -1298,7 +1285,7 @@ namespace krys::web::display_list
       return _gradientSpaceTransform;
     }
 
-    KRYS_NODISCARD GraphicsContext::RequiresClipToRect GetRequiresClipToRect() const noexcept
+    KRYS_NODISCARD RequiresClipToRect GetRequiresClipToRect() const noexcept
     {
       return _requiresClipToRect;
     }
@@ -1573,69 +1560,6 @@ namespace krys::web::display_list
     KRYS_NODISCARD float ScaleFactor() const noexcept
     {
       return _scaleFactor;
-    }
-
-    void Apply(GraphicsContext &) const noexcept;
-
-    void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
-  };
-
-  class BeginPage
-  {
-  private:
-    RectF _pageRect;
-
-  public:
-    constexpr static std::string_view Name = "begin-page";
-
-    explicit BeginPage(const RectF &pageRect) noexcept : _pageRect(pageRect)
-    {
-    }
-
-    KRYS_NODISCARD const RectF &PageRect() const noexcept
-    {
-      return _pageRect;
-    }
-
-    void Apply(GraphicsContext &) const noexcept;
-
-    void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept;
-  };
-
-  class EndPage
-  {
-  public:
-    constexpr static std::string_view Name = "end-page";
-
-    static void Apply(GraphicsContext &) noexcept;
-
-    void Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept
-    {
-    }
-  };
-
-  class SetUrlForRect
-  {
-  private:
-    net::Url _link;
-    RectF _destRect;
-
-  public:
-    constexpr static std::string_view Name = "set-URL-for-rect";
-
-    SetUrlForRect(net::Url link, const RectF &destRect) noexcept
-        : _link(krys::move(link)), _destRect(destRect)
-    {
-    }
-
-    KRYS_NODISCARD const net::Url &Link() const noexcept
-    {
-      return _link;
-    }
-
-    KRYS_NODISCARD const RectF &DestRect() const noexcept
-    {
-      return _destRect;
     }
 
     void Apply(GraphicsContext &) const noexcept;

@@ -27,7 +27,7 @@
 namespace krys::web
 {
   /// @brief The `<feMergeNode>` element: one of its `<feMerge>`'s inputs.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEMergeNodeElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEMergeNodeElement
   class SVGFEMergeNodeElement final : public SVGElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEMergeNodeElement);

@@ -20,7 +20,7 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 
 namespace krys::web
 {
@@ -40,45 +40,48 @@ namespace krys::web
     {
     }
 
-    static void UpdateFromPathElement(SVGSubpathData &subpathFinder, const PathElement &element) noexcept
+    static void UpdateFromPathSegment(SVGSubpathData &subpathFinder, const PathSegment &segment) noexcept
     {
-      switch (element.ElementType)
+      auto point = [&segment](size_t index)
       {
-        case PathElement::Type::MoveToPoint:
+        return PointF(segment.Points[index].x, segment.Points[index].y);
+      };
+      switch (segment.Verb)
+      {
+        case PathVerb::MoveTo:
           if (subpathFinder._pathIsZeroLength && !subpathFinder._haveSeenMoveOnly)
           {
             subpathFinder._zeroLengthSubpathLocations.push_back(subpathFinder._lastPoint);
           }
-          subpathFinder._lastPoint = subpathFinder._movePoint = element.Points[0];
+          subpathFinder._lastPoint = subpathFinder._movePoint = point(0);
           subpathFinder._haveSeenMoveOnly = true;
           subpathFinder._pathIsZeroLength = true;
           break;
-        case PathElement::Type::AddLineToPoint:
-          if (subpathFinder._lastPoint != element.Points[0])
+        case PathVerb::LineTo:
+          if (subpathFinder._lastPoint != point(0))
           {
             subpathFinder._pathIsZeroLength = false;
-            subpathFinder._lastPoint = element.Points[0];
+            subpathFinder._lastPoint = point(0);
           }
           subpathFinder._haveSeenMoveOnly = false;
           break;
-        case PathElement::Type::AddQuadCurveToPoint:
-          if (subpathFinder._lastPoint != element.Points[0] || element.Points[0] != element.Points[1])
+        case PathVerb::QuadTo:
+          if (subpathFinder._lastPoint != point(0) || point(0) != point(1))
           {
             subpathFinder._pathIsZeroLength = false;
-            subpathFinder._lastPoint = element.Points[1];
+            subpathFinder._lastPoint = point(1);
           }
           subpathFinder._haveSeenMoveOnly = false;
           break;
-        case PathElement::Type::AddCurveToPoint:
-          if (subpathFinder._lastPoint != element.Points[0] || element.Points[0] != element.Points[1]
-              || element.Points[1] != element.Points[2])
+        case PathVerb::CubicTo:
+          if (subpathFinder._lastPoint != point(0) || point(0) != point(1) || point(1) != point(2))
           {
             subpathFinder._pathIsZeroLength = false;
-            subpathFinder._lastPoint = element.Points[2];
+            subpathFinder._lastPoint = point(2);
           }
           subpathFinder._haveSeenMoveOnly = false;
           break;
-        case PathElement::Type::CloseSubpath:
+        case PathVerb::Close:
           if (subpathFinder._pathIsZeroLength)
           {
             subpathFinder._zeroLengthSubpathLocations.push_back(subpathFinder._lastPoint);

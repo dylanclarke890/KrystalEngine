@@ -267,8 +267,8 @@ namespace krys::web
 
   UniquePtr<Pasteboard> Pasteboard::Create(const DragData &dragData) noexcept
   {
-    krys_debug_assert(dragData.PlatformData());
-    return CreateUnique<Pasteboard>(*dragData.PlatformData());
+    krys_debug_assert(dragData.Instance());
+    return CreateUnique<Pasteboard>(*dragData.Instance());
   }
 
   Pasteboard::Pasteboard(SelectionData &&selectionData) noexcept : _selectionData(krys::move(selectionData))

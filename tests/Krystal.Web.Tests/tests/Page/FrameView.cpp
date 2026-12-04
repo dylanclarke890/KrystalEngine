@@ -2,7 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/MediaQueryList.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2D.hpp"
 #include "Krystal.Web/Html/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
@@ -61,14 +61,14 @@ namespace krys::web::tests
     };
 
     /// @brief Records the paint, calling back when an image buffer is drawn (as painting a canvas does).
-    class ImageBufferCallbackRecorder final : public display_list::RecorderImpl
+    class ImageBufferCallbackRecorder final : public DisplayListRecorder
     {
     private:
       Func<void()> _onDrawImageBuffer;
 
     public:
       explicit ImageBufferCallbackRecorder(Func<void()> onDrawImageBuffer) noexcept
-          : RecorderImpl(SizeF(800, 600)), _onDrawImageBuffer(krys::move(onDrawImageBuffer))
+          : DisplayListRecorder(SizeF(800, 600)), _onDrawImageBuffer(krys::move(onDrawImageBuffer))
       {
       }
 
@@ -76,7 +76,7 @@ namespace krys::web::tests
                            ImagePaintingOptions options) noexcept override
       {
         _onDrawImageBuffer();
-        RecorderImpl::DrawImageBuffer(buffer, destRect, srcRect, options);
+        DisplayListRecorder::DrawImageBuffer(buffer, destRect, srcRect, options);
       }
     };
   }

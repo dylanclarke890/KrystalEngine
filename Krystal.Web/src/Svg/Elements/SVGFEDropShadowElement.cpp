@@ -19,10 +19,9 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGFEDropShadowElement.hpp"
-#include "Krystal.Web/Graphics/Filters/FEDropShadow.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Svg/Graphics/Filters/SVGFilterRenderer.hpp"
 #include "Krystal.Web/Svg/Internals/SVGParserUtilities.hpp"
 #include "Krystal.Web/Svg/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/Svg/SVGNames.hpp"
@@ -112,36 +111,6 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
-  bool SVGFEDropShadowElement::SetFilterEffectAttribute(FilterEffect &filterEffect,
-                                                        const QualifiedName &attributeName) noexcept
-  {
-    auto &effect = Downcast<FEDropShadow>(filterEffect);
-    if (attributeName == SVGNames::StdDeviationAttr())
-    {
-      return effect.SetStdDeviationX(StdDeviationX()) || effect.SetStdDeviationY(StdDeviationY());
-    }
-    if (attributeName == SVGNames::DxAttr())
-    {
-      return effect.SetDx(Dx());
-    }
-    if (attributeName == SVGNames::DyAttr())
-    {
-      return effect.SetDy(Dy());
-    }
-    if (attributeName == SVGNames::FloodColorAttr())
-    {
-      const auto &style = Renderer()->Style();
-      return effect.SetShadowColor(style.ColorResolvingCurrentColor(style.FloodColor()));
-    }
-    if (attributeName == SVGNames::FloodOpacityAttr())
-    {
-      return effect.SetShadowOpacity(Renderer()->Style().FloodOpacity().Value.Value);
-    }
-
-    krys_debug_assert_msg(false, "Not reached");
-    return false;
-  }
-
   bool SVGFEDropShadowElement::IsIdentity() const noexcept
   {
     return !StdDeviationX() && !StdDeviationY() && !Dx() && !Dy();
@@ -150,30 +119,24 @@ namespace krys::web
   IntOutsets SVGFEDropShadowElement::Outsets(const RectF &targetBoundingBox,
                                              SVGUnitTypes::SVGUnitType primitiveUnits) const noexcept
   {
-    auto offset = SVGFilterRenderer::CalculateResolvedSize({Dx(), Dy()}, targetBoundingBox, primitiveUnits);
-    auto stdDeviation = SVGFilterRenderer::CalculateResolvedSize({StdDeviationX(), StdDeviationY()},
-                                                                 targetBoundingBox, primitiveUnits);
-    return FEDropShadow::CalculateOutsets(offset, stdDeviation);
+    auto offset = ResolvedPrimitiveSize({Dx(), Dy()}, targetBoundingBox, primitiveUnits);
+    auto stdDeviation =
+      ResolvedPrimitiveSize({StdDeviationX(), StdDeviationY()}, targetBoundingBox, primitiveUnits);
+    return DropShadowOutsets(offset, stdDeviation);
   }
 
-  RefPtr<FilterEffect> SVGFEDropShadowElement::CreateFilterEffect(const FilterEffectVector &,
-                                                                  const GraphicsContext &) const noexcept
+  Maybe<FilterPrimitive::Effect>
+    SVGFEDropShadowElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
   {
     auto *renderer = Renderer();
-    if (!renderer)
+    if (!renderer || StdDeviationX() < 0 || StdDeviationY() < 0)
     {
-      return nullptr;
+      return null;
     }
-
-    if (StdDeviationX() < 0 || StdDeviationY() < 0)
-    {
-      return nullptr;
-    }
-
     const auto &style = renderer->Style();
-
-    return FEDropShadow::Create(StdDeviationX(), StdDeviationY(), Dx(), Dy(),
-                                style.ColorResolvingCurrentColor(style.FloodColor()),
-                                style.FloodOpacity().Value.Value);
+    return FilterPrimitive::DropShadow {.StandardDeviation = {StdDeviationX(), StdDeviationY()},
+                                        .Offset = {Dx(), Dy()},
+                                        .ShadowColour = style.ColorResolvingCurrentColor(style.FloodColor()),
+                                        .ShadowOpacity = style.FloodOpacity().Value.Value};
   }
 }

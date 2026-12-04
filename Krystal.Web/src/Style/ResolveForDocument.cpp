@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Font/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Font/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -63,26 +63,25 @@ namespace krys::web::style
       auto &settings = document.GetSettings().Values;
 
       FontCascadeDescription fontDescription;
-      fontDescription.SetSpecifiedLocale(StringAtom(document.ContentLanguage()));
-      fontDescription.SetOneFamily(css::generic_font_family_names::StandardFamily());
+      fontDescription.Locale = FontLocale {StringAtom(document.ContentLanguage())};
+      fontDescription.Families[0] = css::generic_font_family_names::StandardFamily();
       // FIXME: We need evaluationTimeZoomEnabled to be accessible from FontDescription, not only from
       // RenderStyle. Would it be weird to move it to FontDescription (which is already accessible from
       // RenderStyle)?
-      fontDescription.SetEvaluationTimeZoomEnabled(settings.EvaluationTimeZoomEnabled);
+      fontDescription.EvaluationTimeZoomEnabled = settings.EvaluationTimeZoomEnabled;
 
       fontDescription.SetKeywordSizeFromIdentifier(css::ValueId::Medium);
       int32 size =
         static_cast<int32>(FontSizeForKeyword(static_cast<uint32>(css::ValueId::Medium), false, document));
-      fontDescription.SetSpecifiedSize(static_cast<float>(size));
+      fontDescription.SpecifiedSize = static_cast<float>(size);
       bool useSVGZoomRules = Is<SVGDocument>(document);
-      auto computedFontSize =
-        ComputedFontSizeFromSpecifiedSize(static_cast<float>(size), fontDescription.IsAbsoluteSize(),
-                                          useSVGZoomRules, &documentStyle, document);
+      auto computedFontSize = ComputedFontSizeFromSpecifiedSize(
+        static_cast<float>(size), fontDescription.IsAbsoluteSize, useSVGZoomRules, &documentStyle, document);
       fontDescription.SetComputedSize(computedFontSize.Size, computedFontSize.UsedZoomFactor);
 
       auto [fontOrientation, glyphOrientation] = documentStyle.FontAndGlyphOrientation();
-      fontDescription.SetOrientation(fontOrientation);
-      fontDescription.SetNonCJKGlyphOrientation(glyphOrientation);
+      fontDescription.Orientation = fontOrientation;
+      fontDescription.NonCJKOrientation = glyphOrientation;
       return fontDescription;
     }();
 

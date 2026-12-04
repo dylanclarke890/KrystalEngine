@@ -30,7 +30,6 @@
 #include "Krystal.Web/Dom/Mixins/NonElementParentNode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/ReferenceFilterOperation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
 #include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
@@ -136,11 +135,11 @@ namespace krys::web
       const auto &filter = style.Filter();
       for (const auto &value : filter)
       {
-        if (auto *referenceFilterOperation = DynamicDowncast<style::ReferenceFilterOperation>(*value))
+        if (const auto *reference = value.Reference())
         {
-          if (!referenceFilterOperation->Fragment().View().empty())
+          if (!reference->Fragment.View().empty())
           {
-            referencedResources.push_back({referenceFilterOperation->Fragment(), {TagName::filter}});
+            referencedResources.push_back({reference->Fragment, {TagName::filter}});
           }
         }
       }
@@ -214,15 +213,16 @@ namespace krys::web
     return nullptr;
   }
 
-  RefPtr<SVGFilterElement> ReferencedSVGResources::ReferencedFilterElement(
-    DocumentOrShadowRoot &treeScope, const style::ReferenceFilterOperation &referenceFilter) noexcept
+  RefPtr<SVGFilterElement>
+    ReferencedSVGResources::ReferencedFilterElement(DocumentOrShadowRoot &treeScope,
+                                                    const style::FilterReference &referenceFilter) noexcept
   {
-    if (referenceFilter.Fragment().View().empty())
+    if (referenceFilter.Fragment.View().empty())
     {
       return nullptr;
     }
 
-    auto element = ElementForResourceID(treeScope, referenceFilter.Fragment(), TagName::filter);
+    auto element = ElementForResourceID(treeScope, referenceFilter.Fragment, TagName::filter);
     return DynamicDowncast<SVGFilterElement>(krys::move(element));
   }
 

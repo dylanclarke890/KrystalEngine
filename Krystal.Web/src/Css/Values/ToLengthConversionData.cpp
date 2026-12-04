@@ -33,9 +33,9 @@
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/Font/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeFonts.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascadeFonts.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
@@ -81,9 +81,9 @@ namespace krys::web::css
     {
       auto style = RenderStyle::Create();
       FontCascadeDescription description;
-      description.SetOneFamily(generic_font_family_names::StandardFamily());
+      description.Families[0] = generic_font_family_names::StandardFamily();
       description.SetKeywordSizeFromIdentifier(ValueId::Medium);
-      description.SetSpecifiedSize(16.0f);
+      description.SpecifiedSize = 16.0f;
       description.SetComputedSize(16.0f);
       FontCascade fontCascade {krys::move(description), style.GetFontCascade()};
       fontCascade.Update();

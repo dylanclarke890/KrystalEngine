@@ -6,7 +6,7 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorderImpl.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Window.hpp"
@@ -757,7 +757,7 @@ namespace krys::web::tests
         auto paintView = [&]
         {
           (void)fixture.Document->UpdateLayout();
-          display_list::RecorderImpl recorder(SizeF(200, 100));
+          DisplayListRecorder recorder(SizeF(200, 100));
           view->Paint(recorder, RectI(0, 0, 200, 100));
           return recorder.TakeDisplayList()->AsText({});
         };
@@ -835,7 +835,7 @@ namespace krys::web::tests
         auto painted = [&]
         {
           (void)fixture.Document->UpdateLayout();
-          display_list::RecorderImpl recorder(SizeF(200, 100));
+          DisplayListRecorder recorder(SizeF(200, 100));
           view->Paint(recorder, RectI(0, 0, 200, 100));
           return recorder.TakeDisplayList()->AsText({});
         };

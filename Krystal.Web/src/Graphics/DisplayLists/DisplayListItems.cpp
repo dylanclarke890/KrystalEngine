@@ -30,8 +30,6 @@
 #include "Krystal.Paint/PaintTextStream.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlPart.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
-#include "Krystal.Web/Graphics/Filters/Filter.hpp"
-#include "Krystal.Web/Graphics/Filters/FilterResults.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 
 namespace krys::web::display_list
@@ -77,24 +75,24 @@ namespace krys::web::display_list
     ts.DumpProperty(u8"size", Amount());
   }
 
-  void SetCTM::Apply(GraphicsContext &context) const noexcept
+  void SetTransform::Apply(GraphicsContext &context) const noexcept
   {
-    context.SetCTM(_transform);
+    context.SetTransform(_transform);
   }
 
-  void SetCTM::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
+  void SetTransform::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
   {
-    ts.DumpProperty(u8"set-ctm", Transform());
+    ts.DumpProperty(u8"transform", Transform());
   }
 
-  void ConcatenateCTM::Apply(GraphicsContext &context) const noexcept
+  void ConcatenateTransform::Apply(GraphicsContext &context) const noexcept
   {
-    context.ConcatCTM(_transform);
+    context.ConcatTransform(_transform);
   }
 
-  void ConcatenateCTM::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
+  void ConcatenateTransform::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
   {
-    ts.DumpProperty(u8"ctm", Transform());
+    ts.DumpProperty(u8"transform", Transform());
   }
 
   void Clip::Apply(GraphicsContext &context) const noexcept
@@ -269,7 +267,7 @@ namespace krys::web::display_list
   void FillRect::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
   {
     ts.DumpProperty(u8"rect", Rect());
-    ts.DumpProperty(u8"requiresClipToRect", _requiresClipToRect == GraphicsContext::RequiresClipToRect::Yes);
+    ts.DumpProperty(u8"requiresClipToRect", _requiresClipToRect == RequiresClipToRect::Yes);
   }
 
   void FillRectWithColor::Apply(GraphicsContext &context) const noexcept
@@ -391,32 +389,6 @@ namespace krys::web::display_list
     ts.DumpProperty(u8"scale-factor", ScaleFactor());
   }
 
-  void BeginPage::Apply(GraphicsContext &context) const noexcept
-  {
-    context.BeginPage(_pageRect);
-  }
-
-  void BeginPage::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
-  {
-    ts.DumpProperty(u8"page-rect", PageRect());
-  }
-
-  void EndPage::Apply(GraphicsContext &context) noexcept
-  {
-    context.EndPage();
-  }
-
-  void SetUrlForRect::Apply(GraphicsContext &context) const noexcept
-  {
-    context.SetUrlForRect(_link, _destRect);
-  }
-
-  void SetUrlForRect::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
-  {
-    ts.DumpProperty(u8"link", Link().String());
-    ts.DumpProperty(u8"dest_rect", DestRect());
-  }
-
   void SetInlineFillColor::Apply(GraphicsContext &context) const noexcept
   {
     context.SetFillColor(GetColor());
@@ -465,24 +437,22 @@ namespace krys::web::display_list
     ts << State();
   }
 
-  DrawGlyphs::DrawGlyphs(Ref<const web::Font> &&font, List<GlyphBufferGlyph> &&glyphs,
-                         List<GlyphBufferAdvance> &&advances, const PointF &localAnchor,
-                         FontSmoothingMode smoothingMode) noexcept
+  DrawGlyphs::DrawGlyphs(Ref<const web::Font> &&font, List<text::Glyph> &&glyphs, List<SizeF> &&advances,
+                         const PointF &localAnchor) noexcept
       : _font(krys::move(font)), _glyphs(krys::move(glyphs)), _advances(krys::move(advances)),
-        _localAnchor(localAnchor), _fontSmoothingMode(smoothingMode)
+        _localAnchor(localAnchor)
   {
   }
 
   void DrawGlyphs::Apply(GraphicsContext &context) const noexcept
   {
-    context.DrawGlyphs(*_font, _glyphs, _advances, _localAnchor, _fontSmoothingMode);
+    context.DrawGlyphs(*_font, _glyphs, _advances, _localAnchor);
   }
 
   void DrawGlyphs::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
   {
     // FIXME: dump more stuff.
     ts.DumpProperty(u8"local-anchor", LocalAnchor());
-    ts.DumpProperty(u8"font-smoothing-mode", GetFontSmoothingMode());
     ts.DumpProperty(u8"length", Length());
   }
 
@@ -513,7 +483,7 @@ namespace krys::web::display_list
     return _part->GetType();
   }
 
-  DrawDisplayList::DrawDisplayList(Ref<const web::display_list::DisplayList> &&displayList) noexcept
+  DrawDisplayList::DrawDisplayList(Ref<const web::DisplayList> &&displayList) noexcept
       : _displayList(krys::move(displayList))
   {
   }
@@ -528,7 +498,7 @@ namespace krys::web::display_list
 
   DrawDisplayList::~DrawDisplayList() noexcept = default;
 
-  Ref<const web::display_list::DisplayList> DrawDisplayList::GetDisplayList() const noexcept
+  Ref<const web::DisplayList> DrawDisplayList::GetDisplayList() const noexcept
   {
     return _displayList;
   }
@@ -568,8 +538,9 @@ namespace krys::web::display_list
   }
 
   DrawFilteredImageBuffer::DrawFilteredImageBuffer(RefPtr<ImageBuffer> &&sourceImage,
-                                                   const RectF &sourceImageRect, Filter &filter) noexcept
-      : _sourceImage(krys::move(sourceImage)), _sourceImageRect(sourceImageRect), _filter(ShareRef(filter))
+                                                   const RectF &sourceImageRect,
+                                                   ResolvedFilter filter) noexcept
+      : _sourceImage(krys::move(sourceImage)), _sourceImageRect(sourceImageRect), _filter(krys::move(filter))
   {
   }
 
@@ -589,15 +560,9 @@ namespace krys::web::display_list
     return _sourceImage.get();
   }
 
-  Filter &DrawFilteredImageBuffer::GetFilter() const noexcept
-  {
-    return *_filter;
-  }
-
   void DrawFilteredImageBuffer::Apply(GraphicsContext &context) const noexcept
   {
-    FilterResults results;
-    context.DrawFilteredImageBuffer(_sourceImage.get(), _sourceImageRect, *_filter, results);
+    context.DrawFilteredImageBuffer(_sourceImage.get(), _sourceImageRect, _filter);
   }
 
   void DrawFilteredImageBuffer::Dump(TextStream &ts, EnumSet<AsTextFlag> flags) const noexcept
@@ -794,20 +759,6 @@ namespace krys::web::display_list
     ts.DumpProperty(u8"display-list", *_displayList);
   }
 
-  DrawPlaceholder::DrawPlaceholder(Func<void(GraphicsContext &)> &&function) noexcept
-      : _function(krys::move(function))
-  {
-  }
-
-  void DrawPlaceholder::Apply(GraphicsContext &context) const noexcept
-  {
-    _function(context);
-  }
-
-  void DrawPlaceholder::Dump(TextStream &, EnumSet<AsTextFlag>) const noexcept
-  {
-  }
-
   DrawLinesForText::DrawLinesForText(const PointF &point, Span<const SegmentF> lineSegments, float thickness,
                                      bool printing, bool doubleLines, web::LineStyle style) noexcept
       : _point(point), _lineSegments(lineSegments.begin(), lineSegments.end()), _thickness(thickness),
@@ -853,7 +804,7 @@ namespace krys::web::display_list
 
   FillRectWithGradientAndSpaceTransform::FillRectWithGradientAndSpaceTransform(
     const RectF &rect, web::Gradient &gradient, const AffineTransform &gradientSpaceTransform,
-    GraphicsContext::RequiresClipToRect requiresClipToRect) noexcept
+    RequiresClipToRect requiresClipToRect) noexcept
       : _rect(rect), _gradient(ShareRef(gradient)), _gradientSpaceTransform(gradientSpaceTransform),
         _requiresClipToRect(requiresClipToRect)
   {
@@ -861,7 +812,7 @@ namespace krys::web::display_list
 
   FillRectWithGradientAndSpaceTransform::FillRectWithGradientAndSpaceTransform(
     RectF &&rect, Ref<web::Gradient> &&gradient, AffineTransform &&gradientSpaceTransform,
-    GraphicsContext::RequiresClipToRect requiresClipToRect) noexcept
+    RequiresClipToRect requiresClipToRect) noexcept
       : _rect(krys::move(rect)), _gradient(krys::move(gradient)),
         _gradientSpaceTransform(krys::move(gradientSpaceTransform)), _requiresClipToRect(requiresClipToRect)
   {
@@ -877,7 +828,7 @@ namespace krys::web::display_list
     // FIXME: log gradient.
     ts.DumpProperty(u8"rect", Rect());
     ts.DumpProperty(u8"gradient-space-transform", GradientSpaceTransform());
-    ts.DumpProperty(u8"requiresClipToRect", _requiresClipToRect == GraphicsContext::RequiresClipToRect::Yes);
+    ts.DumpProperty(u8"requiresClipToRect", _requiresClipToRect == RequiresClipToRect::Yes);
   }
 
   void EndTransparencyLayer::Apply(GraphicsContext &context) noexcept

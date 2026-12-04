@@ -46,34 +46,33 @@ namespace krys::boo
       NoChanges = 0,
       ChildrenChange = (1u << 1),
       MaskLayerChange = (1u << 2),
-      ReplicaLayerChange = (1u << 3),
-      ContentChange = (1u << 4),
-      ContentsRectChange = (1u << 5),
-      ContentsVisibleChange = (1u << 6),
-      ContentsOpaqueChange = (1u << 7),
-      PositionChange = (1u << 8),
-      AnchorPointChange = (1u << 9),
-      SizeChange = (1u << 10),
-      TransformChange = (1u << 11),
-      ChildrenTransformChange = (1u << 12),
-      Preserves3DChange = (1u << 13),
-      MasksToBoundsChange = (1u << 14),
-      DrawsContentChange = (1u << 15),
-      OpacityChange = (1u << 16),
-      BackfaceVisibilityChange = (1u << 17),
-      BackingStoreChange = (1u << 18),
-      DisplayChange = (1u << 19),
-      ContentsDisplayChange = (1u << 20),
-      BackgroundColorChange = (1u << 21),
-      AnimationChange = (1u << 22),
-      FilterChange = (1u << 23),
-      DebugVisualsChange = (1u << 24),
-      RepaintCountChange = (1u << 25),
-      AnimationStarted = (1u << 26),
-      BackdropLayerChange = (1u << 27),
-      SolidColorChange = (1u << 28),
-      BoundsOriginChange = (1u << 29),
-      ContentsScalingFiltersChange = (1u << 30),
+      ContentChange = (1u << 3),
+      ContentsRectChange = (1u << 4),
+      ContentsVisibleChange = (1u << 5),
+      ContentsOpaqueChange = (1u << 6),
+      PositionChange = (1u << 7),
+      AnchorPointChange = (1u << 8),
+      SizeChange = (1u << 9),
+      TransformChange = (1u << 10),
+      ChildrenTransformChange = (1u << 11),
+      Preserves3DChange = (1u << 12),
+      MasksToBoundsChange = (1u << 13),
+      DrawsContentChange = (1u << 14),
+      OpacityChange = (1u << 15),
+      BackfaceVisibilityChange = (1u << 16),
+      BackingStoreChange = (1u << 17),
+      DisplayChange = (1u << 18),
+      ContentsDisplayChange = (1u << 19),
+      BackgroundColorChange = (1u << 20),
+      AnimationChange = (1u << 21),
+      FilterChange = (1u << 22),
+      DebugVisualsChange = (1u << 23),
+      RepaintCountChange = (1u << 24),
+      AnimationStarted = (1u << 25),
+      BackdropLayerChange = (1u << 26),
+      SolidColorChange = (1u << 27),
+      BoundsOriginChange = (1u << 28),
+      ContentsScalingFiltersChange = (1u << 29),
     };
 
     UniquePtr<TextureMapperLayer> _layer {CreateUnique<TextureMapperLayer>()};
@@ -118,8 +117,6 @@ namespace krys::boo
 
     void SetMaskLayer(RefPtr<GraphicsLayer> &&value) noexcept override;
 
-    void SetReplicatedByLayer(RefPtr<GraphicsLayer> &&value) noexcept override;
-
     void SetPosition(const PointF &value) noexcept override;
 
     void SetBoundsOrigin(const PointF &value) noexcept override;
@@ -152,9 +149,9 @@ namespace krys::boo
 
     void SetOpacity(float value) noexcept override;
 
-    bool SetFilters(const web::FilterOperations &filters) noexcept override;
+    bool SetFilters(List<krys::FilterFunction> filters) noexcept override;
 
-    bool SetBackdropFilters(const web::FilterOperations &filters) noexcept override;
+    bool SetBackdropFilters(List<krys::FilterFunction> filters) noexcept override;
 
     void SetBackdropFiltersRect(const RoundedRect &backdropFiltersRect) noexcept override;
 
@@ -187,7 +184,7 @@ namespace krys::boo
     }
 
     bool AddAnimation(const web::GraphicsLayerKeyframeValueList &valueList,
-                      const web::GraphicsLayerAnimation *animation, const utf8_string &keyframesName,
+                      const web::GraphicsLayerAnimation &animation, const utf8_string &keyframesName,
                       double timeOffset) noexcept override;
 
     void PauseAnimation(const utf8_string &animationName, double timeOffset) noexcept override;
@@ -263,7 +260,7 @@ namespace krys::boo
 
     KRYS_NODISCARD bool ShouldHaveBackingStore() const noexcept;
 
-    KRYS_NODISCARD static bool FiltersCanBeComposited(const web::FilterOperations &filters) noexcept;
+    KRYS_NODISCARD static bool FiltersCanBeComposited(Span<const krys::FilterFunction> filters) noexcept;
 
     void UpdateVisibleRects(const RectF &visibleRect) noexcept;
 

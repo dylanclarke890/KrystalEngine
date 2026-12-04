@@ -20,7 +20,9 @@ namespace krys::web::tests
     KRYS_NODISCARD Ref<Font> CreateFont(text::FreeTypeFace &face, float size, bool syntheticBold = false,
                                         bool syntheticOblique = false)
     {
-      return Font::Create(FontPlatformData {ShareRef(face), size, syntheticBold, syntheticOblique});
+      return Font::Create(FontInstance {.Face = ShareRef(face),
+                                        .Size = size,
+                                        .Synthetic = {.Bold = syntheticBold, .Oblique = syntheticOblique}});
     }
   }
 
@@ -29,40 +31,38 @@ namespace krys::web::tests
     SECTION("Ahem")
     {
       auto font = CreateFont(AhemFace(), 16);
-      auto &metrics = font->GetFontMetrics();
-      CHECK(metrics.UnitsPerEm() == 1'000u);
-      CHECK(metrics.Ascent() == Catch::Approx(12.8f));
-      CHECK(metrics.Descent() == Catch::Approx(3.2f));
-      CHECK(metrics.LineGap() == 0);
-      CHECK(metrics.LineSpacing() == 16);
-      CHECK(*metrics.XHeight() == Catch::Approx(12.8f));
-      CHECK(*metrics.CapHeight() == Catch::Approx(12.8f));
-      CHECK(*metrics.ZeroWidth() == 16);
+      auto &metrics = font->Metrics();
+      CHECK(metrics.UnitsPerEm == 1'000u);
+      CHECK(metrics.Ascent == Catch::Approx(12.8f));
+      CHECK(metrics.Descent == Catch::Approx(3.2f));
+      CHECK(metrics.LineGap == 0);
+      CHECK(metrics.LineSpacing == 16);
+      CHECK(*metrics.XHeight == Catch::Approx(12.8f));
+      CHECK(*metrics.CapHeight == Catch::Approx(12.8f));
+      CHECK(*metrics.ZeroWidth == 16);
       // Ahem's water ideogram is 1em wide.
-      CHECK(*metrics.IdeogramWidth() == 16);
-      CHECK(*metrics.UnderlinePosition() == Catch::Approx(2.128f));
-      CHECK(*metrics.UnderlineThickness() == Catch::Approx(0.32f));
+      CHECK(*metrics.IdeogramWidth == 16);
+      CHECK(*metrics.UnderlinePosition == Catch::Approx(2.128f));
+      CHECK(*metrics.UnderlineThickness == Catch::Approx(0.32f));
       CHECK(font->SizePerUnit() == Catch::Approx(0.016f));
       CHECK(font->AvgCharWidth() == 16);
       CHECK(font->MaxCharWidth() == 16);
-      CHECK_FALSE(font->AllowsAntialiasing());
     }
 
     SECTION("Liberation Sans")
     {
       auto font = CreateFont(FontDatabase::Singleton().BundledFace(), 16);
-      auto &metrics = font->GetFontMetrics();
-      CHECK(metrics.UnitsPerEm() == 2'048u);
-      CHECK(metrics.Ascent() == Catch::Approx(14.484375f));
-      CHECK(metrics.Descent() == Catch::Approx(3.390625f));
-      CHECK(metrics.LineGap() == Catch::Approx(0.5234375f));
-      CHECK(metrics.LineSpacing() == 18);
-      CHECK(*metrics.XHeight() == Catch::Approx(8.453125f));
-      CHECK(*metrics.CapHeight() == Catch::Approx(11.0078125f));
-      CHECK(*metrics.ZeroWidth() == Catch::Approx(8.8984375f));
+      auto &metrics = font->Metrics();
+      CHECK(metrics.UnitsPerEm == 2'048u);
+      CHECK(metrics.Ascent == Catch::Approx(14.484375f));
+      CHECK(metrics.Descent == Catch::Approx(3.390625f));
+      CHECK(metrics.LineGap == Catch::Approx(0.5234375f));
+      CHECK(metrics.LineSpacing == 18);
+      CHECK(*metrics.XHeight == Catch::Approx(8.453125f));
+      CHECK(*metrics.CapHeight == Catch::Approx(11.0078125f));
+      CHECK(*metrics.ZeroWidth == Catch::Approx(8.8984375f));
       CHECK(font->SpaceWidth() == Catch::Approx(4.4453125f));
-      CHECK(font->AllowsAntialiasing());
-      CHECK(font->GetPitch() == VariablePitch);
+      CHECK_FALSE(font->IsFixedPitch());
     }
   }
 
@@ -81,7 +81,6 @@ namespace krys::web::tests
     CHECK(font->SpaceGlyph() == 3);
     CHECK(font->GlyphForCharacter(U'\t') == 3);
     CHECK(font->GlyphForCharacter(U'\u00A0') == 3);
-    CHECK(font->ZeroWidthSpaceGlyph() == 253);
     CHECK(font->IsZeroWidthSpaceGlyph(253));
     CHECK(font->WidthForGlyph(253) == 0);
 
@@ -103,8 +102,6 @@ namespace krys::web::tests
     CHECK(bounds.Width() == 16);
     CHECK(bounds.Height() == 16);
     CHECK(font->BoundsForGlyph(253) == RectF());
-    auto glyphs = Array<Glyph, 2> {58, 67};
-    CHECK(font->BoundsForGlyphs(glyphs).size() == 2u);
   }
 
   TEST_CASE("Font: code point support", "[Graphics][Font]")
@@ -115,7 +112,7 @@ namespace krys::web::tests
     // Support for format characters is the font's own, not the ZERO WIDTH SPACE replacement.
     CHECK(font->SupportsCodePoint(U'\u200D'));
     CHECK_FALSE(font->SupportsCodePoint(U'\u0001'));
-    CHECK(font->SupportsCodePoint(U'\u00A0') == font->PlatformSupportsCodePoint(U'\u00A0'));
+    CHECK(font->SupportsCodePoint(U'\u00A0') == font->FaceSupportsCodePoint(U'\u00A0'));
     CHECK(font->CanRenderCombiningCharacterSequence(u8"ab"));
     CHECK_FALSE(font->CanRenderCombiningCharacterSequence(u8"a\u0628"));
     // A variation sequence falls back to its characters.
@@ -127,8 +124,7 @@ namespace krys::web::tests
     SECTION("Synthetic bold keeps the glyphs' advances")
     {
       auto font = CreateFont(AhemFace(), 16, true);
-      CHECK(font->PlatformData().SyntheticBold());
-      CHECK(font->SyntheticBoldOffset() == 0);
+      CHECK(font->Instance().Synthetic.Bold);
       CHECK(font->WidthForGlyph(58) == 16);
       CHECK(font->SpaceWidth() == 16);
       // Its ink is thickened by a 24th of the em, as it's drawn: FreeType keeps its left edge and widens it
@@ -153,36 +149,35 @@ namespace krys::web::tests
       FontDescription description;
       auto *smallCaps = font->SmallCapsFont(description);
       REQUIRE(smallCaps);
-      CHECK(smallCaps->PlatformData().Size() == Catch::Approx(14.f));
+      CHECK(smallCaps->Instance().Size == Catch::Approx(14.f));
       CHECK(smallCaps->WidthForGlyph(58) == Catch::Approx(14.f));
       CHECK(font->SmallCapsFont(description) == smallCaps);
-      CHECK(font->EmphasisMarkFont(description)->PlatformData().Size() == 10);
+      CHECK(font->EmphasisMarkFont(description)->Instance().Size == 10);
       CHECK(font->VariantFont(description, SmallCapsVariant) == smallCaps);
-      CHECK(&font->NoSynthesizableFeaturesFont() == font.get());
       CHECK(font->InvisibleFont().GetVisibility() == FontVisibility::Invisible);
       CHECK(font->InvisibleFont().IsInterstitial());
       CHECK(font->UprightOrientationFont().IsTextOrientationFallback());
-      CHECK(font->VerticalRightOrientationFont().PlatformData().Orientation() == FontOrientation::Horizontal);
+      CHECK(font->VerticalRightOrientationFont().Instance().Orientation == FontOrientation::Horizontal);
       CHECK(&font->BrokenIdeographFont() != font.get());
       CHECK_FALSE(font->HalfWidthFont());
       CHECK_FALSE(font->VariantCapsSupportedForSynthesis(FontVariantCaps::Small));
       CHECK(font->VariantCapsSupportedForSynthesis(FontVariantCaps::Normal));
     }
 
-    SECTION("Platform data")
+    SECTION("Font instance")
     {
-      FontPlatformData data {ShareRef(AhemFace()), 16, false, false};
-      CHECK(data == FontPlatformData {ShareRef(AhemFace()), 16, false, false});
-      CHECK(data.Hash() == FontPlatformData {ShareRef(AhemFace()), 16, false, false}.Hash());
-      CHECK_FALSE(data == FontPlatformData::CloneWithSize(data, 12));
-      CHECK(FontPlatformData::CloneWithSize(data, 12).Size() == 12);
-      CHECK(FontPlatformData::CloneWithSyntheticOblique(data, true).SyntheticOblique());
-      CHECK(FontPlatformData::CloneWithOrientation(data, FontOrientation::Vertical).Orientation()
-            == FontOrientation::Vertical);
+      const FontInstance data {.Face = ShareRef(AhemFace()), .Size = 16};
+      CHECK(data == FontInstance {.Face = ShareRef(AhemFace()), .Size = 16});
+      CHECK(data.Hash() == FontInstance {.Face = ShareRef(AhemFace()), .Size = 16}.Hash());
+      CHECK_FALSE(data == FontInstance {.Face = ShareRef(AhemFace()), .Size = 12});
+      auto vertical = data;
+      vertical.Orientation = FontOrientation::Vertical;
+      CHECK_FALSE(data == vertical);
+      CHECK(FontInstance {.Face = ShareRef(AhemFace()), .Size = 16, .Synthetic = {.Bold = true}}.Description()
+            == u8"Ahem 16px synthetic-bold");
       CHECK(data.FamilyName() == u8"Ahem");
       CHECK(data.Description() == u8"Ahem 16px");
-      CHECK_FALSE(FontPlatformData {}.Face());
-      CHECK(Font::CreateSystemFallbackFontPlaceholder()->IsSystemFontFallbackPlaceholder());
+      CHECK_FALSE(FontInstance {}.Face);
       CHECK(Font::Create(data)->Description() == u8"Ahem 16px");
     }
   }

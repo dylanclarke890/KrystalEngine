@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
 

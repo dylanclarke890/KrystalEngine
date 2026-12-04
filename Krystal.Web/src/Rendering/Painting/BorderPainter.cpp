@@ -29,8 +29,8 @@
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/Painting/NinePieceImagePainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
@@ -149,7 +149,7 @@ namespace krys::web
     KRYS_NODISCARD LayoutSize SizeForDevicePixel(const GraphicsContext &context,
                                                  float devicePixelRatio) noexcept
     {
-      auto transform = context.GetCTM();
+      auto transform = context.GetTransform();
       return {LayoutUnit(CeilToDevicePixel(LayoutUnit(static_cast<float>(1.0 / transform.XScale())),
                                            devicePixelRatio)),
               LayoutUnit(CeilToDevicePixel(LayoutUnit(static_cast<float>(1.0 / transform.YScale())),
@@ -1540,7 +1540,7 @@ namespace krys::web
   {
     // FIXME: We may want to not antialias when scaled by an integral value,
     // and we may want to antialias when translated by a non-integral value.
-    return !context.GetCTM().IsIdentityOrTranslationOrFlipped();
+    return !context.GetTransform().IsIdentityOrTranslationOrFlipped();
   }
 
   // This never changes the alpha of the color, so it's OK that callers don't check for

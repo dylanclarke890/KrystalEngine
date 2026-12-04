@@ -33,6 +33,7 @@ target_sources(Krystal.Paint
       include/Krystal.Paint/BlendMode.hpp
       include/Krystal.Paint/CompositeOperator.hpp
       include/Krystal.Paint/DropShadow.hpp
+      include/Krystal.Paint/FilterFunction.hpp
       include/Krystal.Paint/FilterGraph.hpp
       include/Krystal.Paint/Gradient.hpp
       include/Krystal.Paint/InterpolationQuality.hpp
@@ -42,6 +43,7 @@ target_sources(Krystal.Paint
       include/Krystal.Paint/Path.hpp
       include/Krystal.Paint/PathDashing.hpp
       include/Krystal.Paint/PathFlattening.hpp
+      include/Krystal.Paint/PathMeasure.hpp
       include/Krystal.Paint/PathStroker.hpp
       include/Krystal.Paint/PatternTiling.hpp
       include/Krystal.Paint/StrokeStyle.hpp
@@ -49,8 +51,10 @@ target_sources(Krystal.Paint
 
   PRIVATE
     src/DropShadow.cpp
+    src/FilterFunction.cpp
     src/Gradient.cpp
     src/PaintTextStream.cpp
     src/Path.cpp
+    src/PathMeasure.cpp
     src/PathStroker.cpp
 )

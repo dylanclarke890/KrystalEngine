@@ -39,8 +39,6 @@ namespace krys::web
 
     KRYS_NODISCARD DOMString Result() noexcept;
 
-    void IncrementPathSegmentCount() noexcept final;
-
     KRYS_NODISCARD bool ContinueConsuming() noexcept final;
 
     // Used in UnalteredParsing/NormalizedParsing modes.

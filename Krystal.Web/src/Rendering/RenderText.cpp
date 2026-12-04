@@ -358,7 +358,7 @@ namespace krys::web
     auto fontVariant = AutoVariant;
     _canUseSimplifiedTextMeasuring = CanUseSimpleFontCodePath();
 
-    auto fontVariantCaps = fontCascade.GetFontDescription().VariantCaps();
+    auto fontVariantCaps = fontCascade.GetFontDescription().Variants.Caps;
     if (fontVariantCaps == FontVariantCaps::Small || fontVariantCaps == FontVariantCaps::AllSmall
         || fontVariantCaps == FontVariantCaps::Petite || fontVariantCaps == FontVariantCaps::AllPetite)
     {
@@ -373,14 +373,12 @@ namespace krys::web
     Ref<const Font> primaryFont = fontCascade.PrimaryFont();
     _canUseSimplifiedTextMeasuring =
       *_canUseSimplifiedTextMeasuring && !fontCascade.WordSpacing() && !fontCascade.LetterSpacing()
-      && !primaryFont->SyntheticBoldOffset()
       && (&FirstLineStyle() == &style || &fontCascade == &FirstLineStyle().GetFontCascade());
 
     if (*_canUseSimplifiedTextMeasuring)
     {
       // Additional check on the font codepath.
-      auto run = TextRun(textContent);
-      run.SetCharacterScanForCodePath(false);
+      auto run = TextRun {.Text = textContent, .CharacterScanForCodePath = false};
       _canUseSimplifiedTextMeasuring = fontCascade.GetCodePath(run) == FontCascade::CodePath::Simple;
     }
 
@@ -419,7 +417,7 @@ namespace krys::web
       _fontCodePath = FontCascade::CodePath::Simple;
       return;
     }
-    _fontCodePath = FontCascade::CharacterRangeCodePath(_text);
+    _fontCodePath = CharacterRangeCodePath(_text);
   }
 
   web::Text *RenderText::TextNode() const noexcept
@@ -427,11 +425,10 @@ namespace krys::web
     return Downcast<web::Text>(GetNode());
   }
 
-  bool RenderText::ComputeUseBackslashAsYenSymbol() noexcept
+  bool RenderText::ComputeUseBackslashAsYenSymbol() const noexcept
   {
-    // FIXME: Fonts that use the yen sign for backslash, once there are any.
-    // (No encoding shows backslash as a yen sign: documents are UTF-8 only; see DIFFERENCES.md.)
-    return false;
+    // Only the font decides: documents are UTF-8, and no encoding shows backslashes as yen signs.
+    return Style().GetFontCascade().UseBackslashAsYenSymbol();
   }
 
   void RenderText::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
@@ -461,6 +458,12 @@ namespace krys::web
     {
       _useBackslashAsYenSymbol = ComputeUseBackslashAsYenSymbol();
       needsResetText = _useBackslashAsYenSymbol;
+    }
+    else if (oldStyle->GetFontCascade().UseBackslashAsYenSymbol()
+             != newStyle.GetFontCascade().UseBackslashAsYenSymbol())
+    {
+      _useBackslashAsYenSymbol = ComputeUseBackslashAsYenSymbol();
+      needsResetText = true;
     }
 
     auto oldTransform = oldStyle ? oldStyle->TextTransform() : style::TextTransform {css::keywords::None {}};
@@ -1230,9 +1233,9 @@ namespace krys::web
       return *width;
     }
     auto run = RenderBlock::ConstructTextRun(*this, start, length, style);
-    run.SetCharacterScanForCodePath(!CanUseSimpleFontCodePath());
-    run.SetTabSize(!style.CollapseWhiteSpace(), style::ToPlatform<style::TabSize> {}(style.TabSize()));
-    run.SetXPos(xPos);
+    run.CharacterScanForCodePath = !CanUseSimpleFontCodePath();
+    run.TabSize = style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace());
+    run.XPos = xPos;
     return fontCascade.Width(run, fallbackFonts, glyphOverflow);
   }
 
@@ -1525,7 +1528,7 @@ namespace krys::web
       fragmentWithHyphen += style.HyphenString().View();
 
       auto run = RenderBlock::ConstructTextRun(fragmentWithHyphen, style);
-      run.SetCharacterScanForCodePath(!CanUseSimpleFontCodePath());
+      run.CharacterScanForCodePath = !CanUseSimpleFontCodePath();
       float fragmentWidth = font.Width(run, &fallbackFonts, &glyphOverflow);
 
       // Narrow prefixes are ignored.
@@ -1829,8 +1832,8 @@ namespace krys::web
         else
         {
           auto run = RenderBlock::ConstructTextRun(*this, i, characterLength, style);
-          run.SetTabSize(!style.CollapseWhiteSpace(), style::ToPlatform<style::TabSize> {}(style.TabSize()));
-          run.SetXPos(leadWidth + currMaxWidth);
+          run.TabSize = style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace());
+          run.XPos = leadWidth + currMaxWidth;
 
           currMaxWidth += font.Width(run, &fallbackFonts);
           glyphOverflow.Right = 0_lu;
@@ -1941,9 +1944,9 @@ namespace krys::web
     else
     {
       auto run = RenderBlock::ConstructTextRun(*this, from, length, style);
-      run.SetCharacterScanForCodePath(!CanUseSimpleFontCodePath());
-      run.SetTabSize(!style.CollapseWhiteSpace(), style::ToPlatform<style::TabSize> {}(style.TabSize()));
-      run.SetXPos(xPos);
+      run.CharacterScanForCodePath = !CanUseSimpleFontCodePath();
+      run.TabSize = style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace());
+      run.XPos = xPos;
 
       width = fontCascade.Width(run, fallbackFonts, glyphOverflow);
     }
@@ -2058,9 +2061,7 @@ namespace krys::web
       auto textRun = textBox.GetTextRun();
       if (clampedStart || clampedEnd != textRun.Length())
       {
-        textBox.GetFontCascade().AdjustSelectionRectForText(
-          textBox.Renderer().CanUseSimplifiedTextMeasuring().value_or(false), textRun, selectionRect,
-          clampedStart, clampedEnd);
+        textBox.GetFontCascade().AdjustSelectionRectForText(textRun, selectionRect, clampedStart, clampedEnd);
       }
 
       if (!textBox.GetWritingMode().IsLogicalLeftLineLeft())

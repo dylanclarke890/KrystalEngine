@@ -25,7 +25,7 @@
 namespace krys::web
 {
   /// @brief The `<feDropShadow>` element: its input over its blurred, offset and coloured shadow.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEDropShadowElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEDropShadowElement
   class SVGFEDropShadowElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEDropShadowElement);
@@ -101,8 +101,6 @@ namespace krys::web
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
 
-    bool SetFilterEffectAttribute(FilterEffect &effect, const QualifiedName &attributeName) noexcept final;
-
     KRYS_NODISCARD List<DOMStringAtom> FilterEffectInputsNames() const noexcept final
     {
       return {DOMStringAtom(In1())};
@@ -113,9 +111,8 @@ namespace krys::web
     KRYS_NODISCARD IntOutsets Outsets(const RectF &targetBoundingBox,
                                       SVGUnitTypes::SVGUnitType primitiveUnits) const noexcept final;
 
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateFilterEffect(const FilterEffectVector &inputs,
-                         const GraphicsContext &destinationContext) const noexcept final;
+    KRYS_NODISCARD Maybe<FilterPrimitive::Effect>
+      CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept final;
   };
 }
 

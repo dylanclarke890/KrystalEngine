@@ -25,9 +25,9 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextBoxPainter.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
@@ -84,13 +84,12 @@ namespace krys::web
       textOrigin.Scale(scalingFactor);
     }
 
-    textOrigin.Move(0, -scaledFontMetrics.Ascent());
+    textOrigin.Move(0, -scaledFontMetrics.Ascent);
 
     LayoutRect selectionRect {LayoutPoint(textOrigin),
                               LayoutSize(0, LayoutUnit(fragment.Height * scalingFactor))};
     TextRun run = ConstructTextRun(renderer.Text(), direction, fragment);
-    scaledFont.AdjustSelectionRectForText(renderer.CanUseSimplifiedTextMeasuring().value_or(false), run,
-                                          selectionRect, startPosition, endPosition);
+    scaledFont.AdjustSelectionRectForText(run, selectionRect, startPosition, endPosition);
     RectF snappedSelectionRect = SnapRectToDevicePixelsWithWritingDirection(
       selectionRect, renderer.GetDocument().DeviceScaleFactor(), run.Ltr());
     if (scalingFactor == 1)
@@ -162,7 +161,7 @@ namespace krys::web
       fragment.BuildFragmentTransform(fragmentTransform);
       if (!fragmentTransform.IsIdentity())
       {
-        _paintInfo.Context().ConcatCTM(fragmentTransform);
+        _paintInfo.Context().ConcatTransform(fragmentTransform);
       }
 
       _paintInfo.Context().SetFillColor(backgroundColor);
@@ -249,7 +248,7 @@ namespace krys::web
       fragment.BuildFragmentTransform(fragmentTransform);
       if (!fragmentTransform.IsIdentity())
       {
-        _paintInfo.Context().ConcatCTM(fragmentTransform);
+        _paintInfo.Context().ConcatTransform(fragmentTransform);
       }
 
       // Spec: All text decorations except line-through should be drawn before the text is filled and stroked;
@@ -362,7 +361,7 @@ namespace krys::web
     {
       if (style.VectorEffect() == VectorEffect::NonScalingStroke)
       {
-        if (style.GetFontDescription().GetTextRenderingMode() == TextRenderingMode::GeometricPrecision)
+        if (style.GetFontDescription().RenderingMode == TextRenderingMode::GeometricPrecision)
         {
           scalingFactor = 1.0f / RenderSVGInlineText::ComputeScalingFactorForRenderer(renderer);
         }
@@ -429,7 +428,7 @@ namespace krys::web
     {
       // FIXME: For SVG Fonts we need to use the attributes defined in the <font-face> if specified.
       // Compatible with Batik/Opera.
-      const float ascent = fontMetrics.Ascent();
+      const float ascent = fontMetrics.Ascent;
       if (decoration == style::TextDecorationLine::Flag::Underline)
       {
         return ascent + thickness * 1.5f;
@@ -555,7 +554,7 @@ namespace krys::web
       context.Scale(1 / scalingFactor);
     }
 
-    decorationOrigin.Move(0, -scaledFontMetrics.Ascent()
+    decorationOrigin.Move(0, -scaledFontMetrics.Ascent
                                + PositionOffsetForDecoration(decoration, scaledFontMetrics, thickness));
 
     Path path;
@@ -591,7 +590,7 @@ namespace krys::web
       textSize.Scale(scalingFactor);
     }
 
-    RectF shadowRect(PointF(textOrigin.X(), textOrigin.Y() - scaledFont.MetricsOfPrimaryFont().Ascent()),
+    RectF shadowRect(PointF(textOrigin.X(), textOrigin.Y() - scaledFont.MetricsOfPrimaryFont().Ascent),
                      textSize);
 
     GraphicsContext *usedContext = &context;
@@ -687,14 +686,11 @@ namespace krys::web
   TextRun ConstructTextRun(utf8_stringview text, text::TextDirection direction,
                            const SVGTextFragment &fragment) noexcept
   {
-    TextRun run(text.substr(fragment.CharacterOffset, fragment.Length),
-                0, /* xPos, only relevant with allowTabs=true */
-                0, /* padding, only relevant for justified text, not relevant for SVG */
-                ExpansionBehavior::AllowRightOnly(), direction);
-
-    // We handle letter & word spacing ourselves.
-    run.DisableSpacing();
-    return run;
+    // SVG text handles letter and word spacing itself.
+    return TextRun {.Text = text.substr(fragment.CharacterOffset, fragment.Length),
+                    .Direction = direction,
+                    .ExpansionBehavior = ExpansionBehavior::AllowRightOnly(),
+                    .SpacingDisabled = true};
   }
 
   std::pair<uint32, uint32> SVGTextBoxPainter::SelectionStartEnd() const noexcept

@@ -24,14 +24,14 @@
  */
 
 #include "Krystal.Web/Graphics/Images/FilterGeneratedImage.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextSwitcher.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 
 namespace krys::web
 {
-  FilterGeneratedImage::FilterGeneratedImage(Image &image, Filter &filter, const SizeF &size) noexcept
-      : _image(ShareRef(image)), _filter(ShareRef(filter))
+  FilterGeneratedImage::FilterGeneratedImage(Image &image, FilterChain filter, const SizeF &size) noexcept
+      : _image(ShareRef(image)), _filter(krys::move(filter))
   {
     SetContainerSize(size);
   }
@@ -39,12 +39,7 @@ namespace krys::web
   void FilterGeneratedImage::DrawFiltered(GraphicsContext &context) noexcept
   {
     RectF sourceImageRect {PointF(), Size()};
-    auto switcher = GraphicsContextSwitcher::Create(context, sourceImageRect, RefPtr<Filter>(_filter));
-    if (!switcher)
-    {
-      return;
-    }
-
+    auto switcher = GraphicsContextSwitcher::Create(context, sourceImageRect, _filter);
     switcher->BeginDrawSourceImage(context);
     if (auto *drawingContext = switcher->DrawingContext(context))
     {

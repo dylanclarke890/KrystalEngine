@@ -29,8 +29,8 @@
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/TextAffinity.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlPart.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLButtonElement.hpp"
@@ -443,7 +443,10 @@ namespace krys::web
     if (IsDocumentElementRenderer() || IsBody())
     {
       View().FrameView().RecalculateScrollbarOverlayStyle();
-      // FIXME: Telling the compositor the root's or the body's style changed (rootOrBodyStyleChanged).
+      if (diff != style::DifferenceResult::Equal)
+      {
+        View().Compositor().RootOrBodyStyleChanged(*this, oldStyle);
+      }
     }
 
     if ((oldStyle && !oldStyle->ShapeOutside().IsNone()) || !Style().ShapeOutside().IsNone())
@@ -6305,8 +6308,9 @@ namespace krys::web
       return BleedAvoidance::None;
     }
 
-    AffineTransform ctm = context.GetCTM();
-    SizeF contextScaling(static_cast<float>(ctm.XScale()), static_cast<float>(ctm.YScale()));
+    AffineTransform contextTransform = context.GetTransform();
+    SizeF contextScaling(static_cast<float>(contextTransform.XScale()),
+                         static_cast<float>(contextTransform.YScale()));
 
     // Because LayoutRoundedRect uses RectI internally the inset applied by the
     // BleedAvoidance::ShrinkBackground strategy cannot be less than one integer

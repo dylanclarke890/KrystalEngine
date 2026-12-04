@@ -22,8 +22,8 @@
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
-#include "Krystal.Web/Graphics/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/TextRuns/StringTruncator.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
@@ -190,18 +190,18 @@ namespace krys::web
             {
               if (isBlockFlipped)
               {
-                return textVisualRect.X() - metrics.IntAscent();
+                return textVisualRect.X() - metrics.RoundedAscent();
               }
 
-              return textVisualRect.X() + metrics.IntDescent();
+              return textVisualRect.X() + metrics.RoundedDescent();
             }
 
             if (isBlockFlipped)
             {
-              return textVisualRect.Y() - metrics.IntDescent();
+              return textVisualRect.Y() - metrics.RoundedDescent();
             }
 
-            return textVisualRect.Y() + metrics.IntAscent();
+            return textVisualRect.Y() + metrics.RoundedAscent();
           }
         }
       }
@@ -218,7 +218,7 @@ namespace krys::web
       if (writingMode.IsLineOverLeft())
       {
         textLogicalLeft += LayoutUnit(font.Width(textRun));
-        textLogicalTop += font.MetricsOfPrimaryFont().IntAscent();
+        textLogicalTop += font.MetricsOfPrimaryFont().RoundedAscent();
       }
 
       auto textOrigin = PointI(RoundToInt(textLogicalLeft), RoundToInt(textLogicalTop));

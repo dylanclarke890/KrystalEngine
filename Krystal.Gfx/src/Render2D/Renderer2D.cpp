@@ -1725,7 +1725,7 @@ void main()
       AffineTransform(), mask.Texture, _nearestSampler, gradient, pattern);
   }
 
-  void Renderer2D::StrokeGlyphs(const text::FontFace &face, float size, Span<const uint32> glyphs,
+  void Renderer2D::StrokeGlyphs(const text::FontFace &face, float size, Span<const text::Glyph> glyphs,
                                 Span<const Vec2f> positions, Vec2f origin, const StrokeStyle &style,
                                 const Paint2D &paint) noexcept
   {
@@ -1740,7 +1740,7 @@ void main()
     }
   }
 
-  void Renderer2D::DrawGlyphs(const text::FontFace &face, float size, Span<const uint32> glyphs,
+  void Renderer2D::DrawGlyphs(const text::FontFace &face, float size, Span<const text::Glyph> glyphs,
                               Span<const Vec2f> positions, Vec2f origin, const Paint2D &paint) noexcept
   {
     krys_debug_assert_msg(_commands != nullptr, "DrawGlyphs outside Begin and End.");
@@ -1797,7 +1797,7 @@ void main()
     // A glyph from the atlas, its pen in target pixels snapped to a quarter across and a whole pixel down;
     // false when the atlas has no room for it.
     auto drawGlyph =
-      [&](uint32 glyph, Vec2f at, const ResolvedPaint &glyphPaint, Array<float, 2> blur, bool shadow)
+      [&](text::Glyph glyph, Vec2f at, const ResolvedPaint &glyphPaint, Array<float, 2> blur, bool shadow)
     {
       const auto [x, quarter] = GlyphAtlas::SnapPen(at.x);
       const auto y = static_cast<int32>(std::lround(at.y));

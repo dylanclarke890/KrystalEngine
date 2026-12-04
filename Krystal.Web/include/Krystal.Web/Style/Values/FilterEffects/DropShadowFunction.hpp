@@ -25,11 +25,9 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
 
 namespace krys::web
 {
-  class FilterOperation;
   class RenderStyle;
 
   namespace css
@@ -40,12 +38,11 @@ namespace krys::web
   namespace style
   {
     class BuilderState;
-    class DropShadowFilterOperationWithStyleColor;
+    struct DropShadowFilter;
+    struct FilterValue;
 
-    KRYS_NODISCARD css::DropShadow ToCSSDropShadow(const DropShadowFilterOperationWithStyleColor &,
-                                                   const RenderStyle &) noexcept;
+    KRYS_NODISCARD css::DropShadow ToCSSDropShadow(const DropShadowFilter &, const RenderStyle &) noexcept;
 
-    KRYS_NODISCARD Ref<FilterOperation> CreateFilterOperation(const css::DropShadow &,
-                                                              const BuilderState &) noexcept;
+    KRYS_NODISCARD FilterValue CreateFilterValue(const css::DropShadow &, const BuilderState &) noexcept;
   }
 }

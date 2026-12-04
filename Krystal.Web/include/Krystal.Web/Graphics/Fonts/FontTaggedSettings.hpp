@@ -35,59 +35,29 @@
 #include "Krystal.Core/Memory/ForbidHeapAllocation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Utils/Tags.hpp"
+#include "Krystal.Text/FontTag.hpp"
 #include <memory>
 
 namespace krys::web
 {
-  /// @brief An OpenType four-character tag, e.g. `liga` or `wght`.
-  using FontTag = Array<char, 4>;
-
-  /// @brief Creates a tag from a null-terminated four-character string literal, e.g.
-  /// `FontFeatureTag("liga")`.
-  KRYS_NODISCARD inline FontTag FontFeatureTag(Span<const char, 5> nullTerminatedString) noexcept
-  {
-    krys_debug_assert(nullTerminatedString[4] == '\0');
-    return {nullTerminatedString[0], nullTerminatedString[1], nullTerminatedString[2],
-            nullTerminatedString[3]};
-  }
-
-  /// @brief Hashes a `FontTag` as the big-endian integer its four characters spell.
-  struct FourCharacterTagHash
-  {
-    KRYS_NODISCARD static size_t Hash(const FontTag &tag) noexcept
-    {
-      uint32 integer = (static_cast<uint32>(static_cast<uint8>(tag[0])) << 24)
-                       | (static_cast<uint32>(static_cast<uint8>(tag[1])) << 16)
-                       | (static_cast<uint32>(static_cast<uint8>(tag[2])) << 8)
-                       | static_cast<uint32>(static_cast<uint8>(tag[3]));
-      return FastHash<uint32> {}(integer);
-    }
-
-    // Lets `HashMap` hash `FontTag` keys.
-    KRYS_NODISCARD size_t operator()(const FontTag &tag) const noexcept
-    {
-      return Hash(tag);
-    }
-  };
-
   /// @brief A single tagged setting, e.g. one entry of `font-feature-settings` or `font-variation-settings`.
   template <typename T>
   class FontTaggedSetting
   {
   private:
-    FontTag _tag;
+    text::FontTag _tag;
     T _value;
 
   public:
     FontTaggedSetting() = delete;
 
-    FontTaggedSetting(FontTag tag, T value) noexcept : _tag(tag), _value(value)
+    FontTaggedSetting(text::FontTag tag, T value) noexcept : _tag(tag), _value(value)
     {
     }
 
     KRYS_NODISCARD bool operator==(const FontTaggedSetting &) const noexcept = default;
 
-    KRYS_NODISCARD FontTag Tag() const noexcept
+    KRYS_NODISCARD text::FontTag Tag() const noexcept
     {
       return _tag;
     }
@@ -181,7 +151,7 @@ namespace krys
   {
     KRYS_NODISCARD size_t operator()(const web::FontTaggedSetting<T> &setting) const noexcept
     {
-      return krys::CombineFastHashes(web::FourCharacterTagHash::Hash(setting.Tag()), setting.Value());
+      return krys::CombineFastHashes(text::FontTagHash::Hash(setting.Tag()), setting.Value());
     }
   };
 }

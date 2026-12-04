@@ -309,7 +309,6 @@ namespace krys::web
       MultiColumnSpannerPlaceholder,
       Progress,
       Quote,
-      Replica,
       SearchField,
       Slider,
       SliderContainer,

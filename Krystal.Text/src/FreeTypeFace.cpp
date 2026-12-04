@@ -238,15 +238,20 @@ namespace krys::text
     return _face->units_per_EM;
   }
 
-  uint32 FreeTypeFace::GlyphIndex(char32 codePoint) const noexcept
+  bool FreeTypeFace::HasColour() const noexcept
   {
-    return FT_Get_Char_Index(_face, static_cast<FT_ULong>(codePoint));
+    return FT_HAS_COLOR(_face);
   }
 
-  uint32 FreeTypeFace::GlyphIndex(char32 codePoint, char32 variation) const noexcept
+  Glyph FreeTypeFace::GlyphIndex(char32 codePoint) const noexcept
   {
-    return FT_Face_GetCharVariantIndex(_face, static_cast<FT_ULong>(codePoint),
-                                       static_cast<FT_ULong>(variation));
+    return static_cast<Glyph>(FT_Get_Char_Index(_face, static_cast<FT_ULong>(codePoint)));
+  }
+
+  Glyph FreeTypeFace::GlyphIndex(char32 codePoint, char32 variation) const noexcept
+  {
+    return static_cast<Glyph>(
+      FT_Face_GetCharVariantIndex(_face, static_cast<FT_ULong>(codePoint), static_cast<FT_ULong>(variation)));
   }
 
   Maybe<List<byte>> FreeTypeFace::OpenTypeTable(uint32 tag) const noexcept
@@ -309,7 +314,7 @@ namespace krys::text
     return metrics;
   }
 
-  Maybe<RectF> FreeTypeFace::GlyphBounds(uint32 glyph, GlyphOrientation orientation,
+  Maybe<RectF> FreeTypeFace::GlyphBounds(Glyph glyph, GlyphOrientation orientation,
                                          const SyntheticStyle &synthetic) const noexcept
   {
     FT_Int32 flags = FT_LOAD_NO_SCALE | FT_LOAD_NO_HINTING | FT_LOAD_NO_BITMAP;
@@ -353,7 +358,7 @@ namespace krys::text
                  static_cast<float>(metrics.width), static_cast<float>(metrics.height));
   }
 
-  Maybe<float> FreeTypeFace::GlyphAdvance(uint32 glyph, GlyphOrientation orientation) const noexcept
+  Maybe<float> FreeTypeFace::GlyphAdvance(Glyph glyph, GlyphOrientation orientation) const noexcept
   {
     FT_Int32 flags = FT_LOAD_NO_SCALE;
     if (orientation == GlyphOrientation::Vertical)
@@ -368,7 +373,7 @@ namespace krys::text
     return static_cast<float>(advance);
   }
 
-  Path FreeTypeFace::GlyphOutline(uint32 glyph, float size, const SyntheticStyle &synthetic) const noexcept
+  Path FreeTypeFace::GlyphOutline(Glyph glyph, float size, const SyntheticStyle &synthetic) const noexcept
   {
     FT_Face face = _face;
     if (!(size > 0.f) || !std::isfinite(size)

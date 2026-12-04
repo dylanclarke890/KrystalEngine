@@ -29,7 +29,7 @@
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontBaseline.hpp"
+#include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 
 namespace krys::web::inline_display
 {

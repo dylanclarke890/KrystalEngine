@@ -29,7 +29,7 @@
 
 #include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascadeDescription.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -54,9 +54,11 @@ namespace krys::web::style
       case css::ValueId::Normal:  return css::keywords::Normal {};
       case css::ValueId::Bold:    return css::keywords::Bold {};
       case css::ValueId::Bolder:
-        return FontCascadeDescription::BolderWeight(state.ParentStyle().GetFontDescription().Weight());
+        return FontCascadeDescription::BolderWeight(
+          state.ParentStyle().GetFontDescription().Selection.Weight);
       case css::ValueId::Lighter:
-        return FontCascadeDescription::LighterWeight(state.ParentStyle().GetFontDescription().Weight());
+        return FontCascadeDescription::LighterWeight(
+          state.ParentStyle().GetFontDescription().Selection.Weight);
       default:
         if (css::parse_property::IsSystemFontShorthand(valueID))
         {

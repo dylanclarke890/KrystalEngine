@@ -26,8 +26,8 @@
  */
 
 #include "Krystal.Web/Rendering/Replaced/RenderImageResourceStyleImage.hpp"
+#include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
-#include "Krystal.Web/Graphics/NullGraphicsContext.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 

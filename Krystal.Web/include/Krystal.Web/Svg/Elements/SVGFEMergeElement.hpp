@@ -26,7 +26,7 @@
 namespace krys::web
 {
   /// @brief The `<feMerge>` element: its `<feMergeNode>`s' inputs, each over the one before.
-  /// @see https://drafts.fxtf.org/filter-effects/#InterfaceSVGFEMergeElement
+  /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEMergeElement
   class SVGFEMergeElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEMergeElement);
@@ -42,9 +42,8 @@ namespace krys::web
 
     KRYS_NODISCARD List<DOMStringAtom> FilterEffectInputsNames() const noexcept final;
 
-    KRYS_NODISCARD RefPtr<FilterEffect>
-      CreateFilterEffect(const FilterEffectVector &inputs,
-                         const GraphicsContext &destinationContext) const noexcept final;
+    KRYS_NODISCARD Maybe<FilterPrimitive::Effect>
+      CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept final;
   };
 }
 

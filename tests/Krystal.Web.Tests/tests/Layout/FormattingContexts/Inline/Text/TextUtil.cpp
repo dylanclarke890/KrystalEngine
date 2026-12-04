@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
-#include "Krystal.Web/Graphics/Fonts/FontCascade.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineItemsBuilder.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineTextItem.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
@@ -56,9 +56,13 @@ namespace krys::web::tests
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       div { font: 10px Ahem }
       #pre { white-space: pre }
+      #tabs, #no-tabs { white-space: pre; tab-size: 4 }
+      #no-tabs { tab-size: 0 }
     </style><body>
     <div id=text>ab  cd</div>
     <div id=pre>ab  cd</div>
+    <div id=tabs>a&#9;b</div>
+    <div id=no-tabs>a&#9;b</div>
     <div id=word>abcdefghij</div>
     <div id=hebrew>aש</div>
     </body>)html"};
@@ -75,6 +79,14 @@ namespace krys::web::tests
             == 20.f);
       CHECK(TextUtil::TrailingWhitespaceWidth(box, font, 0, 3) == 10.f);
       CHECK(TextUtil::TrailingWhitespaceWidth(box, font, 0, 4) == 10.f);
+    }
+
+    SECTION("A preserved tab reaches the next tab stop, and takes no space with tab-size: 0")
+    {
+      auto &tabs = TextBoxOf(fixture, u8"tabs");
+      CHECK(TextUtil::Width(tabs, tabs.Style().GetFontCascade(), 0, 3, 0) == 50.f);
+      auto &noTabs = TextBoxOf(fixture, u8"no-tabs");
+      CHECK(TextUtil::Width(noTabs, noTabs.Style().GetFontCascade(), 0, 3, 0) == 20.f);
     }
 
     SECTION("Collapsible white space is one space wide; preserved white space is measured")

@@ -34,30 +34,25 @@ namespace krys::web
   {
     Debug, // Dump extra debugging info like layer addresses.
     IncludeVisibleRects,
-    IncludeTileCaches,
     IncludeRepaintRects,
     IncludePaintingPhases,
     IncludeContentLayers,
     IncludePageOverlayLayers,
-    IncludeAcceleratesDrawing,
     IncludeClipping,
     IncludeBackingStoreAttached,
     IncludeRootLayerProperties,
     IncludeEventRegion,
     IncludeExtendedColor,
-    IncludeDeviceScale,
     IncludeRootLayers,
   };
 
   constexpr static EnumSet<LayerTreeAsTextOptions> AllLayerTreeAsTextOptions = {
     LayerTreeAsTextOptions::Debug,
     LayerTreeAsTextOptions::IncludeVisibleRects,
-    LayerTreeAsTextOptions::IncludeTileCaches,
     LayerTreeAsTextOptions::IncludeRepaintRects,
     LayerTreeAsTextOptions::IncludePaintingPhases,
     LayerTreeAsTextOptions::IncludeContentLayers,
     LayerTreeAsTextOptions::IncludePageOverlayLayers,
-    LayerTreeAsTextOptions::IncludeAcceleratesDrawing,
     LayerTreeAsTextOptions::IncludeClipping,
     LayerTreeAsTextOptions::IncludeBackingStoreAttached,
     LayerTreeAsTextOptions::IncludeRootLayerProperties,

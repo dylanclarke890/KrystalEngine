@@ -254,15 +254,15 @@ namespace krys::web::tests
   (color #FFFFFF)
   (composite-operation copy)
   (blend-mode normal))
-(concatenate-ctm
-  (ctm {m=((1.00,0.00)(0.00,1.00)) t=(10.00,5.00)}))
+(concatenate-transform
+  (transform {m=((1.00,0.00)(0.00,1.00)) t=(10.00,5.00)}))
 (fill-composited-rect
   (rect at (0,0) size 40x20)
   (color #FFFF00)
   (composite-operation source-over)
   (blend-mode normal))
-(set-ctm
-  (set-ctm identity)))");
+(set-transform
+  (transform identity)))");
 
     CHECK(Painted(u8"<style>body{margin:0}div{width:40px;height:20px;background:yellow;transform:rotate("
                   u8"90deg)}</style><div></div>")
@@ -285,15 +285,15 @@ namespace krys::web::tests
   (color #FFFFFF)
   (composite-operation copy)
   (blend-mode normal))
-(concatenate-ctm
-  (ctm {m=((0.00,1.00)(-1.00,0.00)) t=(30.00,-10.00)}))
+(concatenate-transform
+  (transform {m=((0.00,1.00)(-1.00,0.00)) t=(30.00,-10.00)}))
 (fill-composited-rect
   (rect at (0,0) size 40x20)
   (color #FFFF00)
   (composite-operation source-over)
   (blend-mode normal))
-(set-ctm
-  (set-ctm identity)))");
+(set-transform
+  (transform identity)))");
   }
 
   TEST_CASE("RenderLayer: clips overflow to the rounded padding box", "[Rendering][RenderLayer][Painting]")
@@ -483,11 +483,7 @@ namespace krys::web::tests
   (blend-mode normal))
 (save)
 (clip-path
-  (path add rounded rect at (5,5) size 30x30
-    (top-left width=4 height=4)
-    (top-right width=4 height=4)
-    (bottom-left width=4 height=4)
-    (bottom-right width=4 height=4))
+  (path move to (9,5), add line to (31,5), add curve to (33.21,5) (35,6.79) (35,9), add line to (35,31), add curve to (35,33.21) (33.21,35) (31,35), add line to (9,35), add curve to (6.79,35) (5,33.21) (5,31), add line to (5,9), add curve to (5,6.79) (6.79,5) (9,5), close subpath)
   (wind-rule NON-ZERO))
 (fill-composited-rect
   (rect at (0,0) size 40x40)
@@ -519,7 +515,7 @@ namespace krys::web::tests
   (blend-mode normal))
 (save)
 (clip-path
-  (path add ellipse in rect at (10,10) size 20x20)
+  (path move to (30,20), add curve to (30,25.52) (25.52,30) (20,30), add curve to (14.48,30) (10,25.52) (10,20), add curve to (10,14.48) (14.48,10) (20,10), add curve to (25.52,10) (30,14.48) (30,20), close subpath)
   (wind-rule NON-ZERO))
 (fill-composited-rect
   (rect at (0,0) size 40x40)

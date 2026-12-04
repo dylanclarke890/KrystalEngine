@@ -23,14 +23,13 @@
  */
 
 #include "Krystal.Web/Style/Values/Transforms/TransformList.hpp"
-#include "Krystal.Web/Graphics/Animation/AnimationUtilities.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Style/Interpolation/InterpolationClient.hpp"
 #include "Krystal.Web/Style/Interpolation/InterpolationContext.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/Matrix3DTransformFunction.hpp"
 
 namespace krys::web::style
 {
@@ -38,23 +37,23 @@ namespace krys::web::style
   {
     for (size_t i = start; i < _value.size(); ++i)
     {
-      _value[i]->Apply(matrix, size);
+      _value[i].Apply(matrix, size);
     }
   }
 
   bool TransformList::Has3DOperation() const noexcept
   {
-    return std::ranges::any_of(*this, [](auto &function) { return function->Is3DOperation(); });
+    return std::ranges::any_of(*this, [](auto &function) { return function.Is3DOperation(); });
   }
 
   bool TransformList::IsRepresentableIn2D() const noexcept
   {
-    return std::ranges::all_of(*this, [](auto &function) { return function->IsRepresentableIn2D(); });
+    return std::ranges::all_of(*this, [](auto &function) { return function.IsRepresentableIn2D(); });
   }
 
   bool TransformList::AffectedByTransformOrigin() const noexcept
   {
-    return std::ranges::any_of(*this, [](auto &function) { return function->IsAffectedByTransformOrigin(); });
+    return std::ranges::any_of(*this, [](auto &function) { return function.IsAffectedByTransformOrigin(); });
   }
 
   bool TransformList::IsInvertible(const LayoutSize &size) const noexcept
@@ -76,7 +75,7 @@ namespace krys::web::style
     TransformFunctionSizeDependencies result {};
     for (auto &function : _value)
     {
-      auto [isWidthDependent, isHeightDependent] = function->ComputeSizeDependencies();
+      auto [isWidthDependent, isHeightDependent] = function.ComputeSizeDependencies();
       if (isWidthDependent)
       {
         result.IsWidthDependent = true;
@@ -177,23 +176,24 @@ namespace krys::web::style
       }
 
       toTransform.Blend(fromTransform, progress, compositeOperation);
-      return TransformFunction {Matrix3DTransformFunction::Create(toTransform)};
+      return TransformFunction(Matrix3DFunction(toTransform));
     };
 
     auto createBlendedFunction = [&](size_t i) -> TransformFunction
     {
-      const TransformFunctionBase *fromFunction = (i < fromLength) ? from._value[i].Value.get() : nullptr;
-      const TransformFunctionBase *toFunction = (i < toLength) ? to._value[i].Value.get() : nullptr;
+      const TransformFunction *fromFunction = (i < fromLength) ? &from._value[i] : nullptr;
+      const TransformFunction *toFunction = (i < toLength) ? &to._value[i] : nullptr;
 
       if (fromFunction && toFunction)
       {
-        return TransformFunction {toFunction->Blend(fromFunction, context)};
+        return BlendTransformFunctions(fromFunction, *toFunction, context);
       }
       if (!fromFunction)
       {
-        return TransformFunction {toFunction->Blend(nullptr, 1 - context.Progress, true)};
+        // From the identity is to the identity, backwards.
+        return BlendTransformFunctionToIdentity(*toFunction, BlendingContext {1 - context.Progress});
       }
-      return TransformFunction {fromFunction->Blend(nullptr, context, true)};
+      return BlendTransformFunctionToIdentity(*fromFunction, context);
     };
 
     if (shouldFallBackToDiscrete)
@@ -216,9 +216,10 @@ namespace krys::web::style
           return i;
         }
 
-        const TransformFunctionBase *fromFunction = (i < fromLength) ? from._value[i].Value.get() : nullptr;
-        const TransformFunctionBase *toFunction = (i < toLength) ? to._value[i].Value.get() : nullptr;
-        if (fromFunction && toFunction && !fromFunction->SharedPrimitiveType(toFunction))
+        const TransformFunction *fromFunction = (i < fromLength) ? &from._value[i] : nullptr;
+        const TransformFunction *toFunction = (i < toLength) ? &to._value[i] : nullptr;
+        if (fromFunction && toFunction && fromFunction->GetType() != toFunction->GetType()
+            && !SharedPrimitiveType(fromFunction->PrimitiveType(), toFunction->PrimitiveType()))
         {
           return i;
         }
