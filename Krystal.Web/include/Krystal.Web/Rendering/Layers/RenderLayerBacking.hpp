@@ -58,7 +58,7 @@ namespace krys::web
   /// and makes decisions about intra-layer rendering optimizations.
   ///
   /// There is one RenderLayerBacking for each RenderLayer that is composited.
-  // FIXME: Event regions, accelerated animations, tiled backings, video, canvases, models, HDR and display
+  // FIXME: Event regions, accelerated animations, video, canvases, models, HDR and display
   // list drawing for tests, once there are any.
   class RenderLayerBacking final : public GraphicsLayerClient
   {
@@ -400,8 +400,6 @@ namespace krys::web
     void CreatePrimaryGraphicsLayer() noexcept;
 
     void DestroyGraphicsLayers() noexcept;
-
-    KRYS_NODISCARD LayoutRect CompositedBoundsIncludingMargin() const noexcept;
 
     KRYS_NODISCARD Ref<GraphicsLayer>
       CreateGraphicsLayer(const utf8_string &name,

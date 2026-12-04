@@ -130,16 +130,6 @@ namespace krys::web
 #if KRYS_DEBUG
     Client().VerifyNotPainting();
 #endif
-    if (_replicaLayer)
-    {
-      _replicaLayer->SetReplicatedLayer(nullptr);
-    }
-
-    if (_replicatedLayer)
-    {
-      _replicatedLayer->SetReplicatedByLayer(nullptr);
-    }
-
     if (_maskLayer)
     {
       _maskLayer->SetParent(nullptr);
@@ -449,35 +439,10 @@ namespace krys::web
       _maskLayer->DeviceOrPageScaleFactorChanged();
     }
 
-    if (_replicaLayer)
-    {
-      _replicaLayer->NoteDeviceOrPageScaleFactorChangedIncludingDescendants();
-    }
-
     for (auto &layer : Children())
     {
       layer->NoteDeviceOrPageScaleFactorChangedIncludingDescendants();
     }
-  }
-
-  void GraphicsLayer::SetReplicatedByLayer(RefPtr<GraphicsLayer> &&layer) noexcept
-  {
-    if (_replicaLayer == layer)
-    {
-      return;
-    }
-
-    if (_replicaLayer)
-    {
-      _replicaLayer->SetReplicatedLayer(nullptr);
-    }
-
-    if (layer)
-    {
-      layer->SetReplicatedLayer(this);
-    }
-
-    _replicaLayer = krys::move(layer);
   }
 
   void GraphicsLayer::SetOffsetFromRenderer(const SizeF &offset,
@@ -707,11 +672,6 @@ namespace krys::web
       Traverse(*childLayer, traversalFunc);
     }
 
-    if (auto *replicaLayer = layer.ReplicaLayer())
-    {
-      Traverse(*replicaLayer, traversalFunc);
-    }
-
     if (auto *maskLayer = layer.MaskLayer())
     {
       Traverse(*maskLayer, traversalFunc);
@@ -883,29 +843,6 @@ namespace krys::web
 
       TextStream::IndentScope maskIndentScope(ts);
       _maskLayer->DumpLayer(ts, options);
-    }
-
-    if (_replicaLayer)
-    {
-      ts << Indent << "(replica layer";
-      if (options.contains(LayerTreeAsTextOptions::Debug))
-      {
-        ts << ' ' << static_cast<const void *>(_replicaLayer.get());
-      }
-      ts << ")\n";
-
-      TextStream::IndentScope replicaIndentScope(ts);
-      _replicaLayer->DumpLayer(ts, options);
-    }
-
-    if (_replicatedLayer)
-    {
-      ts << Indent << "(replicated layer";
-      if (options.contains(LayerTreeAsTextOptions::Debug))
-      {
-        ts << ' ' << static_cast<const void *>(_replicatedLayer);
-      }
-      ts << ")\n";
     }
 
     if (options.contains(LayerTreeAsTextOptions::IncludeRepaintRects))

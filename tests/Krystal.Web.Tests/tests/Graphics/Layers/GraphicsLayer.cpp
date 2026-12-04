@@ -96,7 +96,7 @@ KRYS_SPECIALIZE_TYPE_TRAITS_GRAPHICSLAYER(krys::web::tests::TestGraphicsLayer, I
 
 namespace krys::web::tests
 {
-  TEST_CASE("GraphicsLayer: children, masks and replicas", "[Graphics][GraphicsLayer]")
+  TEST_CASE("GraphicsLayer: children and masks", "[Graphics][GraphicsLayer]")
   {
     TestClient client;
     auto root = CreateLayer(client, u8"r");
@@ -143,16 +143,11 @@ namespace krys::web::tests
     CHECK_FALSE(mask->IsMaskLayer());
     CHECK_FALSE(mask->Parent());
 
-    auto replica = CreateLayer(client, u8"p");
-    root->SetReplicatedByLayer(replica);
-    CHECK(root->IsReplicated());
-    CHECK(root->ReplicaLayer() == replica.get());
-
     root->SetMaskLayer(mask);
     utf8_string order;
     GraphicsLayer::Traverse(*root, [&](GraphicsLayer &layer) { order += layer.Name(); });
-    // Children, then the replica, then the mask.
-    CHECK(order == u8"repm");
+    // Children, then the mask.
+    CHECK(order == u8"rem");
 
     RefPtr<GraphicsLayer> cleared = e;
     GraphicsLayer::UnparentAndClear(cleared);

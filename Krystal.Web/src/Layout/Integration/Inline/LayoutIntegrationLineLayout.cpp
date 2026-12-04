@@ -425,7 +425,6 @@ namespace krys::web::layout_integration
 
   RenderBlockFlow *LineLayout::BlockContainer(const RenderObject &renderer) noexcept
   {
-    // FIXME: Renderer replicas have their parent set but are not actually in the tree, once there are any.
     for (auto *parent = renderer.Parent(); parent; parent = parent->Parent())
     {
       if (!parent->ChildrenInline())

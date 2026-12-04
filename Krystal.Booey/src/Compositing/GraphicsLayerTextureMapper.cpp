@@ -164,16 +164,6 @@ namespace krys::boo
     rawLayer->SetContentsVisible(ContentsAreVisible());
   }
 
-  void GraphicsLayerTextureMapper::SetReplicatedByLayer(RefPtr<GraphicsLayer> &&value) noexcept
-  {
-    if (value == ReplicaLayer())
-    {
-      return;
-    }
-    GraphicsLayer::SetReplicatedByLayer(krys::move(value));
-    NotifyChange(ReplicaLayerChange);
-  }
-
   void GraphicsLayerTextureMapper::SetPosition(const PointF &value) noexcept
   {
     if (value == Position())
@@ -561,12 +551,6 @@ namespace krys::boo
       _layer->SetMaskLayer(layer ? &layer->Layer() : nullptr);
     }
 
-    if (_changeMask & ReplicaLayerChange)
-    {
-      auto *layer = DynamicDowncast<GraphicsLayerTextureMapper>(ReplicaLayer());
-      _layer->SetReplicaLayer(layer ? &layer->Layer() : nullptr);
-    }
-
     if (_changeMask & BackdropLayerChange)
     {
       if (NeedsBackdrop())
@@ -753,11 +737,6 @@ namespace krys::boo
     {
       MaskLayer()->FlushCompositingState(rect);
     }
-    if (ReplicaLayer())
-    {
-      ReplicaLayer()->FlushCompositingState(rect);
-      Downcast<GraphicsLayerTextureMapper>(*ReplicaLayer()).Layer().ApplyAnimationsRecursively(now);
-    }
     if (_backdropLayer)
     {
       _backdropLayer->ApplyAnimationsRecursively(now);
@@ -808,11 +787,6 @@ namespace krys::boo
     if (MaskLayer())
     {
       Downcast<GraphicsLayerTextureMapper>(*MaskLayer()).UpdateBackingStoreIfNeeded(textureMapper);
-    }
-    if (ReplicaLayer())
-    {
-      Downcast<GraphicsLayerTextureMapper>(*ReplicaLayer())
-        .UpdateBackingStoreIncludingSubLayers(textureMapper);
     }
     for (auto &child : Children())
     {

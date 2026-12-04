@@ -752,7 +752,7 @@ namespace krys::web
       }
     }
 
-    // FIXME: Tiled backings' adaptive sizing and the inspector, once there are those.
+    // FIXME: The inspector, once there is one.
   }
 
 #pragma endregion

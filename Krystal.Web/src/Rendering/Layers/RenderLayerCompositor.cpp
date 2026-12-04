@@ -2171,8 +2171,8 @@ namespace krys::web
 
         if (layer.IsRenderViewLayer())
         {
-          // FIXME: The scrolling coordinator (frameViewRootLayerDidChange), header and footer layers, and the
-          // tiled backing's obscured insets, once there are any.
+          // FIXME: The scrolling coordinator (frameViewRootLayerDidChange) and header and footer layers, once
+          // there are any.
           UpdateRootContentLayerClipping();
         }
 
@@ -2606,14 +2606,8 @@ namespace krys::web
     }
   }
 
-  bool RenderLayerCompositor::HasCoordinatedScrolling() noexcept
-  {
-    return false;
-  }
-
   void RenderLayerCompositor::UpdateScrollLayerPosition() noexcept
   {
-    krys_debug_assert(!HasCoordinatedScrolling());
     krys_debug_assert(_scrolledContentsLayer);
 
     auto &frameView = _renderView.FrameView();
@@ -2657,15 +2651,6 @@ namespace krys::web
   {
     if (!_scrolledContentsLayer)
     {
-      return;
-    }
-
-    // If there's a scrolling coordinator that manages scrolling for this frame view, it will also manage
-    // updating the scroll layer position.
-    if (HasCoordinatedScrolling())
-    {
-      // We have to schedule a flush in order for the main TiledBacking to update its tile coverage.
-      ScheduleRenderingUpdate();
       return;
     }
 
@@ -3672,18 +3657,7 @@ namespace krys::web
       return true;
     }
 
-    // If the layer is inside normal overflow, it's not async-scrollable.
-    if (enclosingOverflowLayer)
-    {
-      return false;
-    }
-
-    // No overflow ancestor, so see if the frame supports async scrolling.
-    if (HasCoordinatedScrolling())
-    {
-      return true;
-    }
-
+    // Inside overflow that isn't composited, or stuck to the view, which only a scrolling thread could move.
     return false;
   }
 
@@ -3936,7 +3910,8 @@ namespace krys::web
 
   bool RenderLayerCompositor::SupportsFixedRootBackgroundCompositing() noexcept
   {
-    // FIXME: Frame layers with a tiled backing, once there are any.
+    // FIXME: Fixed root backgrounds on a layer of their own, which WebKit only does with tiled backings, so
+    // scrolling needn't repaint what's over them.
     return false;
   }
 
@@ -4246,14 +4221,7 @@ namespace krys::web
         UpdateScrollLayerClipping();
         UpdateOverflowControlsLayers();
 
-        if (HasCoordinatedScrolling())
-        {
-          ScheduleRenderingUpdate();
-        }
-        else
-        {
-          UpdateScrollLayerPosition();
-        }
+        UpdateScrollLayerPosition();
       }
     }
     else

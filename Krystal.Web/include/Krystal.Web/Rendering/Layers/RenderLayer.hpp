@@ -1233,9 +1233,7 @@ namespace krys::web
     enum class PaintLayerFlag : uint8
     {
       HaveTransparency,
-      AppliedTransform,
       TemporaryClipRects,
-      PaintingReflection,
       PaintingOverlayScrollbars,
       PaintingCompositingBackgroundPhase,
       PaintingCompositingForegroundPhase,
@@ -2015,8 +2013,8 @@ namespace krys::web
     void PaintLayerWithEffects(GraphicsContext &, const LayerPaintingInfo &,
                                EnumSet<PaintLayerFlag>) noexcept;
 
-    void PaintLayerContentsAndReflection(GraphicsContext &, const LayerPaintingInfo &,
-                                         EnumSet<PaintLayerFlag>) noexcept;
+    void PaintLayerContentsInAllPhases(GraphicsContext &, const LayerPaintingInfo &,
+                                       EnumSet<PaintLayerFlag>) noexcept;
 
     void PaintLayerContents(GraphicsContext &, const LayerPaintingInfo &, EnumSet<PaintLayerFlag>) noexcept;
 

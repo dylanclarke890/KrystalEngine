@@ -138,11 +138,6 @@ namespace krys::web
 
     RefPtr<GraphicsLayer> _maskLayer; // Reference to mask layer.
 
-    // A layer that replicates this layer. We only allow one, for now. The replica is not parented; this is
-    // the primary reference to it.
-    RefPtr<GraphicsLayer> _replicaLayer;
-    GraphicsLayer *_replicatedLayer {nullptr}; // For a replica layer, a reference to the original layer.
-
     RectF _contentsRect;
     RoundedRect _contentsClippingRect;
     SizeF _contentsTilePhase;
@@ -260,21 +255,6 @@ namespace krys::web
     KRYS_NODISCARD bool IsBackdropRoot() const noexcept
     {
       return _isBackdropRoot;
-    }
-
-    // The given layer will replicate this layer and its children; the replica renders behind this layer.
-    virtual void SetReplicatedByLayer(RefPtr<GraphicsLayer> &&layer) noexcept;
-
-    // Whether this layer is being replicated by another layer.
-    KRYS_NODISCARD bool IsReplicated() const noexcept
-    {
-      return _replicaLayer != nullptr;
-    }
-
-    // The layer that replicates this layer (if any).
-    KRYS_NODISCARD GraphicsLayer *ReplicaLayer() const noexcept
-    {
-      return _replicaLayer.get();
     }
 
     // Offset is origin of the renderer minus origin of the graphics layer.
@@ -788,17 +768,6 @@ namespace krys::web
     }
 
     void RemoveFromParentInternal() noexcept;
-
-    // The layer being replicated.
-    KRYS_NODISCARD GraphicsLayer *ReplicatedLayer() const noexcept
-    {
-      return _replicatedLayer;
-    }
-
-    virtual void SetReplicatedLayer(GraphicsLayer *layer) noexcept
-    {
-      _replicatedLayer = layer;
-    }
 
     void DumpProperties(TextStream &ts, EnumSet<LayerTreeAsTextOptions> options) const noexcept;
 

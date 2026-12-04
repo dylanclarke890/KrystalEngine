@@ -439,7 +439,6 @@ namespace krys::web
     if (_graphicsLayer)
     {
       _graphicsLayer->SetMaskLayer(nullptr);
-      _graphicsLayer->SetReplicatedByLayer(nullptr);
     }
 
     GraphicsLayer::Clear(_maskLayer);
@@ -955,8 +954,6 @@ namespace krys::web
   {
     (void)UpdateMaskingLayer(Renderer().HasMask(), Renderer().HasClipPath());
 
-    _graphicsLayer->SetReplicatedByLayer(nullptr);
-
     // FIXME: do we care if opacity is animating?
     const auto &style = Renderer().Style();
     UpdateOpacity(style);
@@ -1059,8 +1056,6 @@ namespace krys::web
     {
       layerConfigChanged = true;
     }
-
-    _graphicsLayer->SetReplicatedByLayer(nullptr);
 
     PaintedContentsInfo contentsInfo(*this);
 
@@ -3345,9 +3340,6 @@ namespace krys::web
 
     if (_graphicsLayer && _graphicsLayer->DrawsContent())
     {
-      // By default, setNeedsDisplay will clip to the size of the GraphicsLayer, which does not include margin
-      // tiles.
-      // FIXME: Tiled backings' margins, once there are tiled backings.
       RectF rectToRepaint = RectF(PointF(0, 0), _graphicsLayer->Size());
       _graphicsLayer->SetNeedsDisplayInRect(rectToRepaint, shouldClip);
     }
@@ -3579,7 +3571,7 @@ namespace krys::web
     {
       if (!graphicsLayer.PaintingPhase().contains(GraphicsLayerPaintingPhase::OverflowContents))
       {
-        dirtyRect.Intersect(EnclosingRectI(RectF(CompositedBoundsIncludingMargin())));
+        dirtyRect.Intersect(EnclosingRectI(RectF(CompositedBounds())));
       }
 
       // We have to use the same root as for hit testing, because both methods can compute and cache
@@ -4009,12 +4001,6 @@ namespace krys::web
 
     _compositedBounds = bounds;
     return true;
-  }
-
-  LayoutRect RenderLayerBacking::CompositedBoundsIncludingMargin() const noexcept
-  {
-    // FIXME: Tiled backings' margins, once there are tiled backings.
-    return CompositedBounds();
   }
 
   TextStream &operator<<(TextStream &ts, const RenderLayerBacking &backing) noexcept

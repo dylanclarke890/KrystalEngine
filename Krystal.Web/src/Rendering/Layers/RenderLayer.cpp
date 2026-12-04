@@ -5087,11 +5087,11 @@ namespace krys::web
                                                   EnumSet<PaintBehavior> = {},
                                                   const LayoutRect *paintDirtyRect = nullptr) noexcept;
 
-    void ExpandClipRectForDescendantsAndReflection(LayoutRect &clipRect, const RenderLayer &layer,
-                                                   const RenderLayer *rootLayer,
-                                                   TransparencyClipBoxBehavior transparencyBehavior,
-                                                   EnumSet<PaintBehavior> paintBehavior,
-                                                   const LayoutRect *paintDirtyRect) noexcept
+    void ExpandClipRectForDescendants(LayoutRect &clipRect, const RenderLayer &layer,
+                                      const RenderLayer *rootLayer,
+                                      TransparencyClipBoxBehavior transparencyBehavior,
+                                      EnumSet<PaintBehavior> paintBehavior,
+                                      const LayoutRect *paintDirtyRect) noexcept
     {
       // If we have a mask, then the clip is limited to the border box area (and there is
       // no need to examine child layers).
@@ -5141,8 +5141,8 @@ namespace krys::web
         // We don't use fragment boxes when collecting a transformed layer's bounding box, since it always
         // paints unfragmented.
         LayoutRect clipRect = layer.BoundingBox(&layer);
-        ExpandClipRectForDescendantsAndReflection(clipRect, layer, &layer, transparencyBehavior,
-                                                  paintBehavior, paintDirtyRect);
+        ExpandClipRectForDescendants(clipRect, layer, &layer, transparencyBehavior, paintBehavior,
+                                     paintDirtyRect);
         Expand(clipRect, ToLayoutBoxExtent(layer.FilterOutsets()));
         LayoutRect result = MapRect(transform, clipRect);
         if (!paginationLayer)
@@ -5173,8 +5173,8 @@ namespace krys::web
           : RenderLayer::UseFragmentBoxesExcludingCompositing;
       flags.Add(RenderLayer::IncludeRootBackgroundPaintingArea);
       auto clipRect = layer.BoundingBox(rootLayer, layer.OffsetFromAncestor(rootLayer), flags);
-      ExpandClipRectForDescendantsAndReflection(clipRect, layer, rootLayer, transparencyBehavior,
-                                                paintBehavior, paintDirtyRect);
+      ExpandClipRectForDescendants(clipRect, layer, rootLayer, transparencyBehavior, paintBehavior,
+                                   paintDirtyRect);
       Expand(clipRect, ToLayoutBoxExtent(layer.FilterOutsets()));
 
       if (paintDirtyRect)
@@ -5420,11 +5420,6 @@ namespace krys::web
     }
   }
 
-  static bool ShouldDoSoftwarePaint(const RenderLayer *layer, bool paintingReflection) noexcept
-  {
-    return paintingReflection && !layer->Has3DTransform();
-  }
-
   static bool PaintForFixedRootBackground(const RenderLayer *layer,
                                           EnumSet<RenderLayer::PaintLayerFlag> paintFlags) noexcept
   {
@@ -5438,7 +5433,6 @@ namespace krys::web
     auto shouldContinuePaint = [&]()
     {
       return Backing()->PaintsIntoWindow() || Backing()->PaintsIntoCompositedAncestor()
-             || ShouldDoSoftwarePaint(this, paintFlags.contains(PaintLayerFlag::PaintingReflection))
              || PaintForFixedRootBackground(this, paintFlags);
     };
 
@@ -5505,9 +5499,7 @@ namespace krys::web
       paintFlags.Add(PaintLayerFlag::HaveTransparency);
     }
 
-    // PaintLayerFlag::AppliedTransform is used in RenderReplica, to avoid applying the transform twice.
-    if (PaintsWithTransform(paintingInfo.PaintBehavior)
-        && !paintFlags.contains(PaintLayerFlag::AppliedTransform))
+    if (PaintsWithTransform(paintingInfo.PaintBehavior))
     {
       TransformationMatrix layerTransform = RenderableTransform(paintingInfo.PaintBehavior);
       // If the transform can't be inverted, then don't paint anything.
@@ -5570,17 +5562,16 @@ namespace krys::web
       return;
     }
 
-    PaintLayerContentsAndReflection(context, paintingInfo, paintFlags);
+    PaintLayerContentsInAllPhases(context, paintingInfo, paintFlags);
   }
 
-  void RenderLayer::PaintLayerContentsAndReflection(GraphicsContext &context,
-                                                    const LayerPaintingInfo &paintingInfo,
-                                                    EnumSet<PaintLayerFlag> paintFlags) noexcept
+  void RenderLayer::PaintLayerContentsInAllPhases(GraphicsContext &context,
+                                                  const LayerPaintingInfo &paintingInfo,
+                                                  EnumSet<PaintLayerFlag> paintFlags) noexcept
   {
     krys_debug_assert(IsSelfPaintingLayer() || HasSelfPaintingLayerDescendant());
 
     auto localPaintFlags = paintFlags;
-    localPaintFlags.Remove(PaintLayerFlag::AppliedTransform);
     localPaintFlags.Remove(PaintLayerFlag::PaintingOverflowContentsRoot);
 
     localPaintFlags.Add(PaintLayerPaintingCompositingAllPhasesFlags());
@@ -5770,7 +5761,6 @@ namespace krys::web
     // FIXME: Contentful paint detection (detectingContentfulPaint) comes with paint timing.
 
     auto localPaintFlags = paintFlags;
-    localPaintFlags.Remove(PaintLayerFlag::AppliedTransform);
 
     bool haveTransparency = localPaintFlags.contains(PaintLayerFlag::HaveTransparency);
     bool isPaintingOverlayScrollbars = localPaintFlags.contains(PaintLayerFlag::PaintingOverlayScrollbars);
@@ -6202,7 +6192,7 @@ namespace krys::web
     paintFlags.Remove(PaintLayerFlag::PaintingOverflowContents);
 
     transformedPaintingInfo.SubpixelOffset = adjustedSubpixelOffset;
-    PaintLayerContentsAndReflection(context, transformedPaintingInfo, paintFlags);
+    PaintLayerContentsInAllPhases(context, transformedPaintingInfo, paintFlags);
 
     context.SetTransform(oldTransform);
   }

@@ -116,7 +116,7 @@ namespace krys::web
   /// order.
   ///
   /// There is one RenderLayerCompositor per RenderView.
-  // FIXME: Video and model elements, page overlays, event regions, headers and footers, tiled backings,
+  // FIXME: Video and model elements, page overlays, event regions, headers and footers,
   // settings and the compositing policy under memory pressure, once there are any.
   class RenderLayerCompositor final : public GraphicsLayerClient,
                                       public CanMakeCheckedPtr<RenderLayerCompositor>
@@ -619,9 +619,6 @@ namespace krys::web
     KRYS_NODISCARD bool RequiresVerticalScrollbarLayer() const noexcept;
 
     KRYS_NODISCARD bool RequiresScrollCornerLayer() const noexcept;
-
-    // True if the FrameView uses a ScrollingCoordinator.
-    KRYS_NODISCARD static bool HasCoordinatedScrolling() noexcept;
 
     // FIXME: make the coordinated/async terminology consistent.
     KRYS_NODISCARD bool IsAsyncScrollableStickyLayer(

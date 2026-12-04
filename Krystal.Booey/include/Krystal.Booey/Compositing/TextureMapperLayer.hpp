@@ -43,7 +43,7 @@ namespace krys::boo
 
   /// @brief A layer of the composited tree as the compositor draws it: its state, committed from its graphics
   /// layer, its transforms, and how it paints its backing store, its contents and its children.
-  // FIXME: Masks, once masks are composited; backdrops, with backdrop-filter; replicas (reflections); 3D
+  // FIXME: Masks, once masks are composited; backdrops, with backdrop-filter; 3D
   // rendering contexts and flattening (their layers draw flattened); damage tracking (the whole tree is
   // composited each frame).
   class TextureMapperLayer : public CanMakeWeakPtr<TextureMapperLayer>,
@@ -67,7 +67,6 @@ namespace krys::boo
       SizeF ContentsTilePhase;
       RoundedRect ContentsClippingRect;
       WeakPtr<TextureMapperLayer> MaskLayer;
-      WeakPtr<TextureMapperLayer> ReplicaLayer;
       WeakPtr<TextureMapperLayer> BackdropLayer;
       RoundedRect BackdropFiltersRect;
       Colour SolidColor;
@@ -106,7 +105,6 @@ namespace krys::boo
     List<krys::FilterFunction> _currentFilters;
     State _state;
     bool _isBackdrop {false};
-    bool _isReplica {false};
     LayerTransforms _layerTransforms;
     TextureMapperAnimations _animations;
 
@@ -123,8 +121,6 @@ namespace krys::boo
     void SetChildren(const List<TextureMapperLayer *> &newChildren) noexcept;
 
     void SetMaskLayer(TextureMapperLayer *maskLayer) noexcept;
-
-    void SetReplicaLayer(TextureMapperLayer *replicaLayer) noexcept;
 
     void SetBackdropLayer(TextureMapperLayer *backdropLayer) noexcept;
 
@@ -265,15 +261,13 @@ namespace krys::boo
 
     void PaintRecursive(TextureMapperPaintOptions &options) noexcept;
 
-    void PaintSelfChildrenReplicaFilterAndMask(TextureMapperPaintOptions &options) noexcept;
+    void PaintSelfChildrenFilterAndMask(TextureMapperPaintOptions &options) noexcept;
 
     void PaintWithGroup(TextureMapperPaintOptions &options) noexcept;
 
     void PaintSelf(TextureMapperPaintOptions &options) noexcept;
 
     void PaintSelfAndChildren(TextureMapperPaintOptions &options) noexcept;
-
-    void PaintSelfAndChildrenWithReplica(TextureMapperPaintOptions &options) noexcept;
 
     void PaintBackdrop(TextureMapperPaintOptions &options) noexcept;
 
