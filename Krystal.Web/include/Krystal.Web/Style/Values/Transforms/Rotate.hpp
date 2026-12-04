@@ -24,8 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Transforms/Functions/RotateTransformFunction.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/TransformFunctionWrapper.hpp"
+#include "Krystal.Web/Style/Values/Transforms/TransformFunctions.hpp"
 
 namespace krys::web::style
 {
@@ -33,15 +32,18 @@ namespace krys::web::style
   // https://drafts.csswg.org/css-transforms-2/#propdef-rotate
   struct Rotate
   {
-    struct Function : TransformFunctionWrapper<RotateTransformFunction>
+    /// @brief The value as its function (a rotate), for creating and serialising it.
+    struct Function
     {
-      using TransformFunctionWrapper<RotateTransformFunction>::TransformFunctionWrapper;
+      TransformFunction Value;
+
+      KRYS_NODISCARD bool operator==(const Function &) const noexcept = default;
 
       template <typename... F>
       decltype(auto) SwitchOn(F &&...) const;
     };
 
-    Rotate(css::keywords::None) noexcept : _value {nullptr}
+    Rotate(css::keywords::None) noexcept : _value {null}
     {
     }
 
@@ -49,7 +51,7 @@ namespace krys::web::style
     {
     }
 
-    Rotate(Ref<const RotateTransformFunction> &&value) noexcept : _value {krys::move(value)}
+    Rotate(TransformFunction value) noexcept : _value {krys::move(value)}
     {
     }
 
@@ -88,14 +90,14 @@ namespace krys::web::style
 
     KRYS_NODISCARD bool operator==(const Rotate &other) const noexcept
     {
-      return _value.get() == other._value.get() || (_value && other._value && *_value == *other._value);
+      return _value == other._value;
     }
 
   private:
     friend struct Blending<Rotate>;
     friend struct ToPlatform<Rotate>;
 
-    RefPtr<const RotateTransformFunction> _value;
+    Maybe<TransformFunction> _value;
   };
 
   // MARK: Rotate Function
@@ -105,25 +107,25 @@ namespace krys::web::style
   {
     auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
 
-    const auto &protectedValue = Value;
-    if (!protectedValue->Is3DOperation()
-        || (protectedValue->X().IsZero() && protectedValue->Y().IsZero() && !protectedValue->Z().IsZero()))
+    const auto &protectedValue = Value.Get<RotateFunction>();
+    if (!Value.Is3DOperation()
+        || (protectedValue.X.IsZero() && protectedValue.Y.IsZero() && !protectedValue.Z.IsZero()))
     {
-      return visitor(protectedValue->GetAngle());
+      return visitor(protectedValue.Angle);
     }
-    if (!protectedValue->X().IsZero() && protectedValue->Y().IsZero() && protectedValue->Z().IsZero())
+    if (!protectedValue.X.IsZero() && protectedValue.Y.IsZero() && protectedValue.Z.IsZero())
     {
-      return visitor(css::SpaceSeparatedTuple {css::keywords::X {}, protectedValue->GetAngle()});
+      return visitor(css::SpaceSeparatedTuple {css::keywords::X {}, protectedValue.Angle});
     }
-    if (protectedValue->X().IsZero() && !protectedValue->Y().IsZero() && protectedValue->Z().IsZero())
+    if (protectedValue.X.IsZero() && !protectedValue.Y.IsZero() && protectedValue.Z.IsZero())
     {
-      return visitor(css::SpaceSeparatedTuple {css::keywords::Y {}, protectedValue->GetAngle()});
+      return visitor(css::SpaceSeparatedTuple {css::keywords::Y {}, protectedValue.Angle});
     }
     return visitor(css::SpaceSeparatedTuple {
-      protectedValue->X(),
-      protectedValue->Y(),
-      protectedValue->Z(),
-      protectedValue->GetAngle(),
+      protectedValue.X,
+      protectedValue.Y,
+      protectedValue.Z,
+      protectedValue.Angle,
     });
   }
 
@@ -151,7 +153,7 @@ namespace krys::web::style
     {
       return visitor(css::keywords::None {});
     }
-    return visitor(Function {Ref<const RotateTransformFunction> {_value}});
+    return visitor(Function {*_value});
   }
 
   // MARK: - Conversion

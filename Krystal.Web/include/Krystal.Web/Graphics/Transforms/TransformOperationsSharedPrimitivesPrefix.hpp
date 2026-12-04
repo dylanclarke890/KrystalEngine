@@ -29,6 +29,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -76,11 +77,11 @@ namespace krys::web
       if (i >= _primitives.size())
       {
         krys_debug_assert(i == _primitives.size());
-        _primitives.push_back(operation->PrimitiveType());
+        _primitives.push_back(operation.PrimitiveType());
         continue;
       }
 
-      if (auto sharedPrimitive = operation->SharedPrimitiveType(_primitives[i]))
+      if (auto sharedPrimitive = SharedPrimitiveType(operation.PrimitiveType(), _primitives[i]))
       {
         _primitives[i] = *sharedPrimitive;
       }

@@ -45,7 +45,6 @@
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Style/Values/Text/TextTransform.hpp"
 #include "Krystal.Web/Style/Values/TextDecoration/TextDecorationLine.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/ScaleTransformFunction.hpp"
 #include <algorithm>
 
 namespace krys::web::style
@@ -246,8 +245,8 @@ namespace krys::web::style
       return;
     }
 
-    SetTransform(style::Transform {style::TransformFunction {
-      style::ScaleTransformFunction::Create(scale, scale, style::TransformFunctionType::Scale)}});
+    SetTransform(style::Transform {style::TransformFunction {style::ScaleFunction {scale, scale, 1},
+                                                             style::TransformFunctionType::Scale}});
     SetTransformOriginX(0_css_px);
     SetTransformOriginY(0_css_px);
   }

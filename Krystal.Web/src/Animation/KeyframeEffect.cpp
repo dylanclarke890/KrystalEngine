@@ -3077,7 +3077,7 @@ namespace krys::web
         }
         for (const auto &operation : style.Transform())
         {
-          if (operation->GetType() == style::TransformFunctionType::Rotate)
+          if (operation.GetType() == style::TransformFunctionType::Rotate)
           {
             return true;
           }

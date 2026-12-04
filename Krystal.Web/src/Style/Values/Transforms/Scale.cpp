@@ -68,59 +68,41 @@ namespace krys::web::style
                 ? ConvertCSSValueToStyle<NumberOrPercentageResolvedToNumber<>>(state, (*list)[2])
                 : NumberOrPercentageResolvedToNumber<> {1_css_number};
 
-    return ScaleTransformFunction::Create(sx, sy, sz, TransformFunctionType::Scale);
+    return TransformFunction(ScaleFunction {sx, sy, sz}, TransformFunctionType::Scale);
   }
 
   // MARK: - Blending
 
   Scale Blending<Scale>::Blend(const Scale &from, const Scale &to, const BlendingContext &context) noexcept
   {
-    const auto &fromScale = from._value;
-    const auto &toScale = to._value;
-
-    if (!fromScale && !toScale)
+    if (!from._value && !to._value)
     {
       return css::keywords::None {};
     }
 
-    auto identity = [&](const auto &other)
+    // A missing scale is the identity, of the other's type.
+    const auto identity = [](const TransformFunction &other)
     {
-      return ScaleTransformFunction::Create(1_css_number, 1_css_number, 1_css_number, other.GetType());
+      return TransformFunction(ScaleFunction {}, other.GetType());
     };
+    const auto fromFunction = from._value ? *from._value : identity(*to._value);
+    const auto toFunction = to._value ? *to._value : identity(*from._value);
 
-    auto fromFunction = fromScale ? Ref<const ScaleTransformFunction> {fromScale} : identity(*toScale);
-    auto toFunction = toScale ? Ref<const ScaleTransformFunction> {toScale} : identity(*fromScale);
-
-    // Ensure the two transforms have the same type.
-    if (!fromFunction->IsSameType(*toFunction))
+    // Functions of different types blend as the 3D one if either is 3D, else as the 2D one.
+    if (fromFunction.GetType() != toFunction.GetType())
     {
-      RefPtr<const ScaleTransformFunction> normalizedFrom;
-      RefPtr<const ScaleTransformFunction> normalizedTo;
-      if (fromFunction->Is3DOperation() || toFunction->Is3DOperation())
+      const bool is3D = fromFunction.Is3DOperation() || toFunction.Is3DOperation();
+      const auto normalised = [&](const TransformFunction &function)
       {
-        normalizedFrom = ScaleTransformFunction::Create(fromFunction->X(), fromFunction->Y(),
-                                                        fromFunction->Z(), TransformFunctionType::Scale3D);
-        normalizedTo = ScaleTransformFunction::Create(toFunction->X(), toFunction->Y(), toFunction->Z(),
-                                                      TransformFunctionType::Scale3D);
-      }
-      else
-      {
-        normalizedFrom =
-          ScaleTransformFunction::Create(fromFunction->X(), fromFunction->Y(), TransformFunctionType::Scale);
-        normalizedTo =
-          ScaleTransformFunction::Create(toFunction->X(), toFunction->Y(), TransformFunctionType::Scale);
-      }
-      return Blend(Scale {Ref<const ScaleTransformFunction> {krys::move(normalizedFrom)}},
-                   Scale {Ref<const ScaleTransformFunction> {krys::move(normalizedTo)}}, context);
+        const auto &scale = function.Get<ScaleFunction>();
+        return is3D ? TransformFunction(scale, TransformFunctionType::Scale3D)
+                    : TransformFunction(ScaleFunction {scale.X, scale.Y, 1_css_number},
+                                        TransformFunctionType::Scale);
+      };
+      return Blend(Scale {normalised(fromFunction)}, Scale {normalised(toFunction)}, context);
     }
 
-    if (auto blendedFunction = toFunction->Blend(fromFunction.get(), context);
-        const auto *scale = DynamicDowncast<ScaleTransformFunction>(*blendedFunction))
-    {
-      return ScaleTransformFunction::Create(scale->X(), scale->Y(), scale->Z(), scale->GetType());
-    }
-
-    return css::keywords::None {};
+    return BlendTransformFunctions(&fromFunction, toFunction, context);
   }
 
   // MARK: - Platform

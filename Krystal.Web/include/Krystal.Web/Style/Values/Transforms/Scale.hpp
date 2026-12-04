@@ -24,8 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Transforms/Functions/ScaleTransformFunction.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/TransformFunctionWrapper.hpp"
+#include "Krystal.Web/Style/Values/Transforms/TransformFunctions.hpp"
 
 namespace krys::web::style
 {
@@ -33,15 +32,18 @@ namespace krys::web::style
   // https://drafts.csswg.org/css-transforms-2/#propdef-scale
   struct Scale
   {
-    struct Function : TransformFunctionWrapper<ScaleTransformFunction>
+    /// @brief The value as its function (a scale), for creating and serialising it.
+    struct Function
     {
-      using TransformFunctionWrapper<ScaleTransformFunction>::TransformFunctionWrapper;
+      TransformFunction Value;
+
+      KRYS_NODISCARD bool operator==(const Function &) const noexcept = default;
 
       template <typename... F>
       decltype(auto) SwitchOn(F &&...) const;
     };
 
-    Scale(css::keywords::None) noexcept : _value {nullptr}
+    Scale(css::keywords::None) noexcept : _value {null}
     {
     }
 
@@ -49,7 +51,7 @@ namespace krys::web::style
     {
     }
 
-    Scale(Ref<const ScaleTransformFunction> &&value) noexcept : _value {krys::move(value)}
+    Scale(TransformFunction value) noexcept : _value {krys::move(value)}
     {
     }
 
@@ -88,14 +90,14 @@ namespace krys::web::style
 
     KRYS_NODISCARD bool operator==(const Scale &other) const noexcept
     {
-      return _value.get() == other._value.get() || (_value && other._value && *_value == *other._value);
+      return _value == other._value;
     }
 
   private:
     friend struct Blending<Scale>;
     friend struct ToPlatform<Scale>;
 
-    RefPtr<const ScaleTransformFunction> _value;
+    Maybe<TransformFunction> _value;
   };
 
   // MARK: Scale Function
@@ -105,17 +107,16 @@ namespace krys::web::style
   {
     auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
 
-    const auto &protectedValue = Value;
-    if (protectedValue->Z() != 1)
+    const auto &protectedValue = Value.Get<ScaleFunction>();
+    if (protectedValue.Z != 1)
     {
-      return visitor(
-        css::SpaceSeparatedTuple {protectedValue->X(), protectedValue->Y(), protectedValue->Z()});
+      return visitor(css::SpaceSeparatedTuple {protectedValue.X, protectedValue.Y, protectedValue.Z});
     }
-    if (protectedValue->X() != protectedValue->Y())
+    if (protectedValue.X != protectedValue.Y)
     {
-      return visitor(css::SpaceSeparatedTuple {protectedValue->X(), protectedValue->Y()});
+      return visitor(css::SpaceSeparatedTuple {protectedValue.X, protectedValue.Y});
     }
-    return visitor(protectedValue->X());
+    return visitor(protectedValue.X);
   }
 
   // MARK: Scale
@@ -142,7 +143,7 @@ namespace krys::web::style
     {
       return visitor(css::keywords::None {});
     }
-    return visitor(Function {Ref<const ScaleTransformFunction> {_value}});
+    return visitor(Function {*_value});
   }
 
   // MARK: - Conversion

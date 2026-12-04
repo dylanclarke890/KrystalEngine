@@ -3418,21 +3418,13 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/TextDecoration/TextShadow.hpp
   include/Krystal.Web/Style/Values/TextDecoration/TextUnderlineOffset.hpp
   include/Krystal.Web/Style/Values/TextDecoration/TextUnderlinePosition.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/Matrix3DTransformFunction.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/MatrixTransformFunction.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/PerspectiveTransformFunction.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/RotateTransformFunction.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/ScaleTransformFunction.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/SkewTransformFunction.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/TransformFunctionBase.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/TransformFunctionWrapper.hpp
-  include/Krystal.Web/Style/Values/Transforms/Functions/TranslateTransformFunction.hpp
   include/Krystal.Web/Style/Values/Transforms/Perspective.hpp
   include/Krystal.Web/Style/Values/Transforms/PerspectiveOrigin.hpp
   include/Krystal.Web/Style/Values/Transforms/Rotate.hpp
   include/Krystal.Web/Style/Values/Transforms/Scale.hpp
   include/Krystal.Web/Style/Values/Transforms/Transform.hpp
   include/Krystal.Web/Style/Values/Transforms/TransformFunction.hpp
+  include/Krystal.Web/Style/Values/Transforms/TransformFunctions.hpp
   include/Krystal.Web/Style/Values/Transforms/TransformList.hpp
   include/Krystal.Web/Style/Values/Transforms/TransformOrigin.hpp
   include/Krystal.Web/Style/Values/Transforms/Translate.hpp
@@ -3692,19 +3684,12 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/TextDecoration/TextShadow.cpp
   src/Style/Values/TextDecoration/TextUnderlineOffset.cpp
   src/Style/Values/TextDecoration/TextUnderlinePosition.cpp
-  src/Style/Values/Transforms/Functions/Matrix3DTransformFunction.cpp
-  src/Style/Values/Transforms/Functions/MatrixTransformFunction.cpp
-  src/Style/Values/Transforms/Functions/PerspectiveTransformFunction.cpp
-  src/Style/Values/Transforms/Functions/RotateTransformFunction.cpp
-  src/Style/Values/Transforms/Functions/ScaleTransformFunction.cpp
-  src/Style/Values/Transforms/Functions/SkewTransformFunction.cpp
-  src/Style/Values/Transforms/Functions/TransformFunctionBase.cpp
-  src/Style/Values/Transforms/Functions/TranslateTransformFunction.cpp
   src/Style/Values/Transforms/Perspective.cpp
   src/Style/Values/Transforms/Rotate.cpp
   src/Style/Values/Transforms/Scale.cpp
   src/Style/Values/Transforms/Transform.cpp
   src/Style/Values/Transforms/TransformFunction.cpp
+  src/Style/Values/Transforms/TransformFunctions.cpp
   src/Style/Values/Transforms/TransformList.cpp
   src/Style/Values/Transforms/Translate.cpp
   src/Style/Values/Transitions/SingleTransitionProperty.cpp

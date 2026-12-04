@@ -24,8 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Transforms/Functions/TransformFunctionWrapper.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Functions/TranslateTransformFunction.hpp"
+#include "Krystal.Web/Style/Values/Transforms/TransformFunctions.hpp"
 
 namespace krys::web::style
 {
@@ -33,15 +32,18 @@ namespace krys::web::style
   // https://drafts.csswg.org/css-transforms-2/#propdef-translate
   struct Translate
   {
-    struct Function : TransformFunctionWrapper<TranslateTransformFunction>
+    /// @brief The value as its function (a translate), for creating and serialising it.
+    struct Function
     {
-      using TransformFunctionWrapper<TranslateTransformFunction>::TransformFunctionWrapper;
+      TransformFunction Value;
+
+      KRYS_NODISCARD bool operator==(const Function &) const noexcept = default;
 
       template <typename... F>
       decltype(auto) SwitchOn(F &&...) const;
     };
 
-    Translate(css::keywords::None) noexcept : _value {nullptr}
+    Translate(css::keywords::None) noexcept : _value {null}
     {
     }
 
@@ -49,7 +51,7 @@ namespace krys::web::style
     {
     }
 
-    Translate(Ref<const TranslateTransformFunction> &&value) noexcept : _value {krys::move(value)}
+    Translate(TransformFunction value) noexcept : _value {krys::move(value)}
     {
     }
 
@@ -85,14 +87,14 @@ namespace krys::web::style
 
     KRYS_NODISCARD bool operator==(const Translate &other) const noexcept
     {
-      return _value.get() == other._value.get() || (_value && other._value && *_value == *other._value);
+      return _value == other._value;
     }
 
   private:
     friend struct Blending<Translate>;
     friend struct ToPlatform<Translate>;
 
-    RefPtr<const TranslateTransformFunction> _value;
+    Maybe<TransformFunction> _value;
   };
 
   // MARK: Translate Operation
@@ -102,17 +104,16 @@ namespace krys::web::style
   {
     auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
 
-    const auto &protectedValue = Value;
-    if (!protectedValue->Z().IsZero())
+    const auto &protectedValue = Value.Get<TranslateFunction>();
+    if (!protectedValue.Z.IsZero())
     {
-      return visitor(
-        css::SpaceSeparatedTuple {protectedValue->X(), protectedValue->Y(), protectedValue->Z()});
+      return visitor(css::SpaceSeparatedTuple {protectedValue.X, protectedValue.Y, protectedValue.Z});
     }
-    if (!protectedValue->Y().IsKnownZero() || protectedValue->Y().IsPercent())
+    if (!protectedValue.Y.IsKnownZero() || protectedValue.Y.IsPercent())
     {
-      return visitor(css::SpaceSeparatedTuple {protectedValue->X(), protectedValue->Y()});
+      return visitor(css::SpaceSeparatedTuple {protectedValue.X, protectedValue.Y});
     }
-    return visitor(css::SpaceSeparatedTuple {protectedValue->X()});
+    return visitor(css::SpaceSeparatedTuple {protectedValue.X});
   }
 
   // MARK: Translate
@@ -139,7 +140,7 @@ namespace krys::web::style
     {
       return visitor(css::keywords::None {});
     }
-    return visitor(Function {Ref<const TranslateTransformFunction> {_value}});
+    return visitor(Function {*_value});
   }
 
   // MARK: - Conversion

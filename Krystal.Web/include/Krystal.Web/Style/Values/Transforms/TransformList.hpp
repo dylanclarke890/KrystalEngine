@@ -125,7 +125,7 @@ namespace krys::web
     template <TransformFunctionType operationType>
     bool TransformList::HasTransformOfType() const noexcept
     {
-      return std::ranges::any_of(_value, [](auto &op) { return op->GetType() == operationType; });
+      return std::ranges::any_of(_value, [](auto &op) { return op.GetType() == operationType; });
     }
 
     template <>
