@@ -187,7 +187,7 @@ namespace krys::web
       fragment.BuildFragmentTransform(fragmentTransform);
       if (!fragmentTransform.IsIdentity())
       {
-        textRun.SetHorizontalGlyphStretch(static_cast<float>(fragmentTransform.XScale()));
+        textRun.HorizontalGlyphStretch = static_cast<float>(fragmentTransform.XScale());
       }
 
       const bool includePartialGlyphs = true;

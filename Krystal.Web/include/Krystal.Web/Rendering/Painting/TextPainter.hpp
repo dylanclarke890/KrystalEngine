@@ -35,7 +35,7 @@ namespace krys::web
   class GraphicsContext;
   class RenderCombineText;
   class RenderStyle;
-  class TextRun;
+  struct TextRun;
 
   /// @brief The transform turning @p boxRect a quarter turn in @p direction about its top left corner's
   /// diagonal, for vertical text.

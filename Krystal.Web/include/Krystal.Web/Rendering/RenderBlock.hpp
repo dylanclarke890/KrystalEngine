@@ -51,7 +51,7 @@ namespace krys::web
 
   class LogicalSelectionOffsetCaches;
   class RenderText;
-  class TextRun;
+  struct TextRun;
 
   /// @brief What a text run built from a style takes from it besides the visual order override.
   enum class TextRunFlag : uint8

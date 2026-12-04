@@ -71,7 +71,7 @@ namespace krys::web::layout
       auto isSmallCaps = fontCascade.IsSmallCaps();
       Ref<const Font> primaryFont = fontCascade.PrimaryFont();
 
-      for (auto it = text::CodePointIterator(run.Text()); !it.AtEnd(); ++it)
+      for (auto it = text::CodePointIterator(run.Text); !it.AtEnd(); ++it)
       {
         auto addFallbackFontForCharacterIfApplicable = [&](char32 character)
         {
@@ -202,13 +202,13 @@ namespace krys::web::layout
     {
       auto &style = inlineTextBox.Style();
       auto directionalOverride = IsOverride(style.UnicodeBidi());
-      auto run =
-        TextRun(view, contentLogicalLeft, {}, ExpansionBehavior::DefaultBehavior(),
-                directionalOverride ? style.GetWritingMode().BidiDirection() : text::TextDirection::LTR,
-                directionalOverride);
-      run.SetTabSize(style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace()));
-      // FIXME: consider moving this to TextRun ctor
-      run.SetTextSpacingState(spacingState);
+      auto run = TextRun {.Text = view,
+                          .Direction = directionalOverride ? style.GetWritingMode().BidiDirection()
+                                                           : text::TextDirection::LTR,
+                          .DirectionalOverride = directionalOverride,
+                          .XPos = contentLogicalLeft,
+                          .TabSize = style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace()),
+                          .TextSpacingState = spacingState};
       width = fontCascade.Width(run);
     }
 
@@ -282,7 +282,7 @@ namespace krys::web::layout
 
     auto collectFallbackFonts = [&](const TextRun &textRun)
     {
-      if (textRun.Text().empty())
+      if (textRun.Text.empty())
       {
         return;
       }
@@ -291,11 +291,10 @@ namespace krys::web::layout
 
     if (includeHyphen == IncludeHyphen::Yes)
     {
-      collectFallbackFonts(TextRun(style.HyphenString().View(), {}, {}, ExpansionBehavior::DefaultBehavior(),
-                                   style.GetWritingMode().BidiDirection()));
+      collectFallbackFonts(
+        TextRun {.Text = style.HyphenString().View(), .Direction = style.GetWritingMode().BidiDirection()});
     }
-    collectFallbackFonts(TextRun(textContent, {}, {}, ExpansionBehavior::DefaultBehavior(),
-                                 style.GetWritingMode().BidiDirection()));
+    collectFallbackFonts(TextRun {.Text = textContent, .Direction = style.GetWritingMode().BidiDirection()});
     return fallbackFonts;
   }
 
@@ -310,8 +309,8 @@ namespace krys::web::layout
 
     if (shouldUseSimpleGlyphOverflowCodePath == ShouldUseSimpleGlyphOverflowCodePath::No)
     {
-      auto overflow =
-        ComplexTextController::EnclosingGlyphBoundsForTextRun(style.GetFontCascade(), TextRun(textContent));
+      auto overflow = ComplexTextController::EnclosingGlyphBoundsForTextRun(style.GetFontCascade(),
+                                                                            TextRun {.Text = textContent});
       return {overflow.first, overflow.second};
     }
 
@@ -840,8 +839,7 @@ namespace krys::web::layout
     }
 
     // Additional check on the font codepath.
-    auto run = TextRun(textContent);
-    run.SetCharacterScanForCodePath(false);
+    auto run = TextRun {.Text = textContent, .CharacterScanForCodePath = false};
     if (fontCascade.GetCodePath(run) != FontCascade::CodePath::Simple)
     {
       return false;

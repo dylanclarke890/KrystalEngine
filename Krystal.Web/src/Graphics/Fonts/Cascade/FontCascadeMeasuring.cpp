@@ -83,14 +83,14 @@ namespace krys::web
   FontCascade::CodePath FontCascade::GetCodePath(const TextRun &run, Maybe<uint32>,
                                                  Maybe<uint32>) const noexcept
   {
-    return run.CharacterScanForCodePath() ? CharacterRangeCodePath(run.Text()) : CodePath::Simple;
+    return run.CharacterScanForCodePath ? CharacterRangeCodePath(run.Text) : CodePath::Simple;
   }
 
 #pragma region Widths
 
   float FontCascade::Width(utf8_stringview text) const noexcept
   {
-    return Width(TextRun {text});
+    return Width(TextRun {.Text = text});
   }
 
   float FontCascade::Width(const TextRun &run, HashSet<RefPtr<const Font>> *fallbackFonts,
@@ -170,14 +170,14 @@ namespace krys::web
     {
       return 0;
     }
-    krys_debug_assert(GetCodePath(TextRun(text)) != CodePath::Complex);
+    krys_debug_assert(GetCodePath(TextRun {.Text = text}) != CodePath::Complex);
     float *cached = EnsureFonts().GetWidthCache().Add(text, std::numeric_limits<float>::quiet_NaN());
     if (cached && !std::isnan(*cached))
     {
       return *cached;
     }
     const float width = Width(
-      CodePath::Simple, TextRun {text, 0, 0, ExpansionBehavior::DefaultBehavior(), direction, false, false});
+      CodePath::Simple, TextRun {.Text = text, .Direction = direction, .CharacterScanForCodePath = false});
     if (cached)
     {
       *cached = width;

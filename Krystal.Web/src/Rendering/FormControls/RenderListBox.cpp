@@ -608,8 +608,10 @@ namespace krys::web
 
     context.SetFillColor(textColor);
 
-    TextRun textRun(itemText, 0, 0, ExpansionBehavior::AllowRightOnly(),
-                    itemStyle->GetWritingMode().BidiDirection(), IsOverride(itemStyle->UnicodeBidi()), true);
+    TextRun textRun {.Text = itemText,
+                     .Direction = itemStyle->GetWritingMode().BidiDirection(),
+                     .DirectionalOverride = IsOverride(itemStyle->UnicodeBidi()),
+                     .ExpansionBehavior = ExpansionBehavior::AllowRightOnly()};
     FontCascade itemFont = Style().GetFontCascade();
     if (optGroupElement)
     {

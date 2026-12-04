@@ -26,7 +26,7 @@
 namespace krys::web
 {
   class RenderSVGInlineText;
-  class TextRun;
+  struct TextRun;
 
   /// @brief The advance and height of a character of SVG text, in user space.
   class SVGTextMetrics

@@ -119,7 +119,7 @@ namespace krys::web
 
     if (_context.DetectingContentfulPaint())
     {
-      if (!std::ranges::all_of(textRun.Text(), [](char8 c) { return text::IsASCIIWhitespace(c); }))
+      if (!std::ranges::all_of(textRun.Text, [](char8 c) { return text::IsASCIIWhitespace(c); }))
       {
         _context.SetContentfulPaintDetected();
       }
@@ -250,7 +250,7 @@ namespace krys::web
     UpdateGraphicsContext(_context, paintStyle, UseEmphasisMarkColor);
 
     // Combined text takes one emphasis mark, over the middle of its box, drawn upright.
-    static const TextRun objectReplacementCharacterTextRun {utf8_stringview {u8"\uFFFC"}};
+    static const TextRun objectReplacementCharacterTextRun {.Text = utf8_stringview {u8"\uFFFC"}};
     const auto &emphasisMarkTextRun = _combinedText ? objectReplacementCharacterTextRun : textRun;
     auto emphasisMarkTextOrigin = textOrigin;
     if (_combinedText)

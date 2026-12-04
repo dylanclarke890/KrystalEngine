@@ -686,14 +686,11 @@ namespace krys::web
   TextRun ConstructTextRun(utf8_stringview text, text::TextDirection direction,
                            const SVGTextFragment &fragment) noexcept
   {
-    TextRun run(text.substr(fragment.CharacterOffset, fragment.Length),
-                0, /* xPos, only relevant with allowTabs=true */
-                0, /* padding, only relevant for justified text, not relevant for SVG */
-                ExpansionBehavior::AllowRightOnly(), direction);
-
-    // We handle letter & word spacing ourselves.
-    run.DisableSpacing();
-    return run;
+    // SVG text handles letter and word spacing itself.
+    return TextRun {.Text = text.substr(fragment.CharacterOffset, fragment.Length),
+                    .Direction = direction,
+                    .ExpansionBehavior = ExpansionBehavior::AllowRightOnly(),
+                    .SpacingDisabled = true};
   }
 
   std::pair<uint32, uint32> SVGTextBoxPainter::SelectionStartEnd() const noexcept

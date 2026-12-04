@@ -50,21 +50,21 @@ namespace krys::web::tests
 
     SECTION("Expansion")
     {
-      TextRun run {u8"a b c", 0, 10};
+      TextRun run {.Text = u8"a b c", .Expansion = 10};
       CHECK(cascade.Width(run) == 90);
-      TextRun rtl {u8"a b c", 0, 10, ExpansionBehavior::DefaultBehavior(), text::TextDirection::RTL};
+      TextRun rtl {.Text = u8"a b c", .Direction = text::TextDirection::RTL, .Expansion = 10};
       CHECK(cascade.Width(rtl) == 90);
     }
 
     SECTION("Tabs")
     {
-      TextRun run {u8"a\tb"};
+      TextRun run {.Text = u8"a\tb"};
       // Without tab stops, a tab is as wide as its glyph.
       CHECK(cascade.Width(run) == 48);
-      run.SetTabSize(TabSize::Spaces(8));
+      run.TabSize = TabSize::Spaces(8);
       // The tab reaches the next tab stop: 8 spaces from the start of the line.
       CHECK(cascade.Width(run) == 144);
-      run.SetXPos(100);
+      run.XPos = 100;
       CHECK(cascade.Width(run) == 16 + (128 - 116) + 16);
       // A tab narrower than half a space reaches the next tab stop instead.
       CHECK(cascade.TabWidth(*cascade.PrimaryFont(), TabSize::Spaces(8), 120) == 8);
@@ -107,7 +107,7 @@ namespace krys::web::tests
 
     SECTION("Ranges")
     {
-      TextRun run {u8"a\u4E00bc"};
+      TextRun run {.Text = u8"a\u4E00bc"};
       float before = 0;
       float after = 0;
       CHECK(cascade.WidthOfTextRange(run, 1, 4, before, after) == 16);
@@ -124,7 +124,7 @@ namespace krys::web::tests
     {
       GlyphOverflow overflow;
       overflow.ComputeBounds = true;
-      CHECK(cascade.Width(TextRun {u8"ab"}, nullptr, &overflow) == 32);
+      CHECK(cascade.Width(TextRun {.Text = u8"ab"}, nullptr, &overflow) == 32);
       // Ahem's glyphs fill the ascent (0.8em) and descent (0.2em) exactly.
       CHECK(overflow.Top.ToFloat() == Catch::Approx(12.8f).margin(0.02f));
       CHECK(overflow.Bottom.ToFloat() == Catch::Approx(3.2f).margin(0.02f));
@@ -139,14 +139,14 @@ namespace krys::web::tests
 
     SECTION("Offsets for positions")
     {
-      TextRun run {u8"a\u4E00bc"};
+      TextRun run {.Text = u8"a\u4E00bc"};
       CHECK(cascade.OffsetForPosition(run, 20, false) == 1);
       CHECK(cascade.OffsetForPosition(run, 20, true) == 1);
       CHECK(cascade.OffsetForPosition(run, 26, true) == 4);
       CHECK(cascade.OffsetForPosition(run, 40, false) == 4);
       CHECK(cascade.OffsetForPosition(run, 1'000, false) == 6);
 
-      TextRun rtl {u8"abcd", 0, 0, ExpansionBehavior::DefaultBehavior(), text::TextDirection::RTL};
+      TextRun rtl {.Text = u8"abcd", .Direction = text::TextDirection::RTL};
       // In RTL, the first character is on the right.
       CHECK(cascade.OffsetForPosition(rtl, 60, false) == 0);
       CHECK(cascade.OffsetForPosition(rtl, 4, false) == 3);
@@ -154,17 +154,17 @@ namespace krys::web::tests
 
     SECTION("Selection rects")
     {
-      TextRun run {u8"abcd"};
+      TextRun run {.Text = u8"abcd"};
       LayoutRect rect {0, 0, 0, 20};
       cascade.AdjustSelectionRectForText(run, rect, 1, 3);
       CHECK(rect == LayoutRect {16, 0, 32, 20});
 
-      TextRun rtl {u8"abcd", 0, 0, ExpansionBehavior::DefaultBehavior(), text::TextDirection::RTL};
+      TextRun rtl {.Text = u8"abcd", .Direction = text::TextDirection::RTL};
       LayoutRect rtlRect {0, 0, 0, 20};
       cascade.AdjustSelectionRectForText(rtl, rtlRect, 0, 1);
       CHECK(rtlRect == LayoutRect {48, 0, 16, 20});
 
-      TextRun wide {u8"a\u4E00"};
+      TextRun wide {.Text = u8"a\u4E00"};
       auto rects = cascade.CharacterSelectionRectsForText(wide, LayoutRect {0, 0, 0, 20}, 0, null);
       REQUIRE(rects.size() == 4);
       CHECK(rects[0] == LayoutRect {0, 0, 16, 20});
@@ -190,9 +190,9 @@ namespace krys::web::tests
       CHECK(CharacterRangeCodePath(u8"a\u200Db") == FontCascade::CodePath::Simple);
 
       auto cascade = Ahem();
-      TextRun run {u8"e\u0301"};
+      TextRun run {.Text = u8"e\u0301"};
       CHECK(cascade.GetCodePath(run) == FontCascade::CodePath::Complex);
-      run.SetCharacterScanForCodePath(false);
+      run.CharacterScanForCodePath = false;
       CHECK(cascade.GetCodePath(run) == FontCascade::CodePath::Simple);
     }
 
@@ -283,7 +283,7 @@ namespace krys::web::tests
 
     // Each Ahem glyph is a 16px square from 12.8px above the baseline to 3.2px below it, so a line 1px below
     // the baseline crosses every glyph but the space.
-    TextRun run {utf8_stringview {u8"XX X"}};
+    TextRun run {.Text = utf8_stringview {u8"XX X"}};
     auto segments = cascade.LineSegmentsForIntersectionsWithRect(run, PointF(10, 20), RectF(10, 21, 64, 1));
     REQUIRE(segments.size() == 3u);
     CHECK(segments[0].Begin == Catch::Approx(0.f));

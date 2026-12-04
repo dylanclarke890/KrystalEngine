@@ -119,7 +119,10 @@ namespace krys::web::html
     const RenderStyle *computedStyle;
     auto direction = ToTextDirection(GetState().Direction, &computedStyle);
     bool override = computedStyle && IsOverride(computedStyle->UnicodeBidi());
-    TextRun textRun(normalizedText, 0, 0, ExpansionBehavior::AllowRightOnly(), direction, override, true);
+    TextRun textRun {.Text = normalizedText,
+                     .Direction = direction,
+                     .DirectionalOverride = override,
+                     .ExpansionBehavior = ExpansionBehavior::AllowRightOnly()};
     return MeasureTextInternal(textRun);
   }
 
@@ -356,7 +359,10 @@ namespace krys::web::html
     const RenderStyle *computedStyle;
     auto direction = ToTextDirection(GetState().Direction, &computedStyle);
     bool override = computedStyle && IsOverride(computedStyle->UnicodeBidi());
-    TextRun textRun(normalizedText, 0, 0, ExpansionBehavior::AllowRightOnly(), direction, override, true);
+    TextRun textRun {.Text = normalizedText,
+                     .Direction = direction,
+                     .DirectionalOverride = override,
+                     .ExpansionBehavior = ExpansionBehavior::AllowRightOnly()};
     DrawTextUnchecked(textRun, x, y, fill, maxWidth);
   }
 }

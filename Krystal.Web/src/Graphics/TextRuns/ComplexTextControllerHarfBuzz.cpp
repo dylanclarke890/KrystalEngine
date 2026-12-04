@@ -377,7 +377,7 @@ namespace krys::web
     {
       hb_buffer_set_language(buffer.get(), language);
       hb_buffer_set_script(buffer.get(), HarfBuzzScript(run.Script));
-      if (!_mayUseNaturalWritingDirection || _run.DirectionalOverride())
+      if (!_mayUseNaturalWritingDirection || _run.DirectionalOverride)
       {
         hb_buffer_set_direction(buffer.get(), _run.Rtl() ? HB_DIRECTION_RTL : HB_DIRECTION_LTR);
       }

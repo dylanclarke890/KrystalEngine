@@ -804,14 +804,13 @@ namespace krys::web
     auto characterScanForCodePath = true;
     auto expansion = _textBox.GetBox().GetExpansion();
     auto text = shapedContent.Text.ToString();
-    auto run = TextRun {text,
-                        paintRect.X(),
-                        expansion.HorizontalExpansion,
-                        expansion.Behavior,
-                        _textBox.Direction(),
-                        false /* directionalOverride */,
-                        characterScanForCodePath};
-    run.DisableSpacing();
+    auto run = TextRun {.Text = text,
+                        .Direction = _textBox.Direction(),
+                        .XPos = paintRect.X(),
+                        .Expansion = expansion.HorizontalExpansion,
+                        .ExpansionBehavior = expansion.Behavior,
+                        .CharacterScanForCodePath = characterScanForCodePath,
+                        .SpacingDisabled = true};
 
     textPainter.PaintRange(run, paintRect, TextOriginFromPaintRect(paintRect), 0,
                            static_cast<uint32>(text.size()));

@@ -670,7 +670,7 @@ namespace krys::web
           if (auto *element = GetElement();
               _altTextIsFromAttribute && element && element->HasAutoTextDirectionState())
           {
-            textRun.SetDirection(text::DefaultWritingDirection(_altText).value_or(text::TextDirection::LTR));
+            textRun.Direction = text::DefaultWritingDirection(_altText).value_or(text::TextDirection::LTR);
           }
           auto textWidth = LayoutUnit {fontCascade.Width(textRun)};
 

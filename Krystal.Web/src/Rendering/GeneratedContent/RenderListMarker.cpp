@@ -488,7 +488,7 @@ namespace krys::web
     else if (!_textContent.IsEmpty())
     {
       auto text = TextForRun(_textContent, Style());
-      logicalWidth = LayoutUnit(font.Width(TextRun(text)));
+      logicalWidth = LayoutUnit(font.Width(TextRun {.Text = text}));
     }
 
     _minPreferredLogicalWidth = logicalWidth;
@@ -610,8 +610,7 @@ namespace krys::web
 
       HashSet<RefPtr<const Font>> fallbackFonts;
       (void)style.GetFontCascade().Width(
-        TextRun(text, 0, 0, ExpansionBehavior::DefaultBehavior(), style.GetWritingMode().BidiDirection()),
-        &fallbackFonts);
+        TextRun {.Text = text, .Direction = style.GetWritingMode().BidiDirection()}, &fallbackFonts);
       for (const auto &fallbackFont : fallbackFonts)
       {
         const auto &fontMetrics = fallbackFont->Metrics();

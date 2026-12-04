@@ -109,7 +109,7 @@ namespace krys::web::inline_iterator
 
     KRYS_NODISCARD TextRun EllipsisText() const noexcept
     {
-      return TextRun {GetLine().GetEllipsis()->Text.View()};
+      return TextRun {.Text = GetLine().GetEllipsis()->Text.View()};
     }
 
     KRYS_NODISCARD float ContentLogicalTopAdjustedForPrecedingLineBox() const noexcept;

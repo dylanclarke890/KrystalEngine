@@ -44,15 +44,12 @@ namespace krys::web
   {
     const RenderStyle &style = text.Style();
 
-    TextRun run(utf8_stringview(text.Text()).substr(position, length),
-                0, /* xPos, only relevant with allowTabs=true */
-                0, /* padding, only relevant for justified text, not relevant for SVG */
-                ExpansionBehavior::AllowRightOnly(), style.GetWritingMode().BidiDirection(),
-                IsOverride(style.UnicodeBidi()) /* directionalOverride */);
-
-    // We handle letter & word spacing ourselves.
-    run.DisableSpacing();
-    return run;
+    // SVG text handles letter and word spacing itself.
+    return TextRun {.Text = utf8_stringview(text.Text()).substr(position, length),
+                    .Direction = style.GetWritingMode().BidiDirection(),
+                    .DirectionalOverride = IsOverride(style.UnicodeBidi()),
+                    .ExpansionBehavior = ExpansionBehavior::AllowRightOnly(),
+                    .SpacingDisabled = true};
   }
 
   SVGTextMetrics SVGTextMetrics::MeasureCharacterRange(const RenderSVGInlineText &text, uint32 position,

@@ -40,7 +40,7 @@ namespace krys::web
   struct GlyphIndexRange;
   struct OriginalAdvancesForCharacterTreatedAsSpace;
   struct SmallCapsState;
-  class TextRun;
+  struct TextRun;
   class Utf8TextIterator;
 
   using CharactersTreatedAsSpace = SmallList<OriginalAdvancesForCharacterTreatedAsSpace, 64>;

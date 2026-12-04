@@ -246,7 +246,7 @@ namespace krys::web
     void DrawTextAtPoint(GraphicsContext &context, utf8_stringview text, const PointI &point,
                          const FontCascade &font, const Colour &color) noexcept
     {
-      TextRun run(text);
+      TextRun run {.Text = text};
 
       context.SetFillColor(color);
       context.DrawBidiText(font, run, PointF(point));
@@ -286,8 +286,8 @@ namespace krys::web
     }
 
     // First step in drawing the link drag image width.
-    TextRun labelRun(label);
-    TextRun urlRun(urlString);
+    TextRun labelRun {.Text = label};
+    TextRun urlRun {.Text = urlString};
     SizeI labelSize(static_cast<int32>(labelFont.Width(labelRun)),
                     labelFont.MetricsOfPrimaryFont().RoundedAscent()
                       + labelFont.MetricsOfPrimaryFont().RoundedDescent());

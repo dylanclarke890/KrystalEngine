@@ -47,7 +47,7 @@ namespace krys::web
         return false;
       }
       const char32 character =
-        text::DecodeUTF8(Span<const char8> {run.Text()}.subspan(static_cast<size_t>(offset))).CodePoint;
+        text::DecodeUTF8(Span<const char8> {run.Text}.subspan(static_cast<size_t>(offset))).CodePoint;
       // The Ideographic property leaves out kana and Hangul, so the blocks are used.
       return text::IsInCJKBlock(character);
     }

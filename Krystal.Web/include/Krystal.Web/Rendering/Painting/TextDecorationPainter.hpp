@@ -39,7 +39,7 @@ namespace krys::web
   class GraphicsContext;
   class RenderObject;
   class RenderStyle;
-  class TextRun;
+  struct TextRun;
 
   /// @brief Paints text decorations (underlines, overlines and line-throughs) and their shadows: underlines
   /// and overlines under the text (skipping its ink), line-throughs over it.

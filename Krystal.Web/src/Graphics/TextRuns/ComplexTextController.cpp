@@ -84,9 +84,8 @@ namespace krys::web
     else
     {
       uint32 expansionOpportunityCount =
-        ExpansionOpportunityCount(_run.Text(),
-                                  _run.Ltr() ? text::TextDirection::LTR : text::TextDirection::RTL,
-                                  _run.ExpansionBehavior())
+        ExpansionOpportunityCount(_run.Text, _run.Ltr() ? text::TextDirection::LTR : text::TextDirection::RTL,
+                                  _run.ExpansionBehavior)
           .first;
 
       if (!expansionOpportunityCount)
@@ -105,8 +104,8 @@ namespace krys::web
                                                HashSet<RefPtr<const Font>> *fallbackFonts,
                                                bool forTextEmphasis) noexcept
       : _fallbackFonts(fallbackFonts), _fontCascade(fontCascade), _run(run), _end(run.Length()),
-        _expansion(run.Expansion()), _mayUseNaturalWritingDirection(mayUseNaturalWritingDirection),
-        _forTextEmphasis(forTextEmphasis), _textSpacingState(run.TextSpacingState())
+        _expansion(run.Expansion), _mayUseNaturalWritingDirection(mayUseNaturalWritingDirection),
+        _forTextEmphasis(forTextEmphasis), _textSpacingState(run.TextSpacingState)
   {
     ComputeExpansionOpportunity();
 
@@ -117,7 +116,7 @@ namespace krys::web
 
   ComplexTextController::ComplexTextController(const FontCascade &fontCascade, const TextRun &run,
                                                List<Ref<ComplexTextRun>> &runs) noexcept
-      : _fontCascade(fontCascade), _run(run), _end(run.Length()), _expansion(run.Expansion())
+      : _fontCascade(fontCascade), _run(run), _end(run.Length()), _expansion(run.Expansion)
   {
     ComputeExpansionOpportunity();
 
@@ -367,7 +366,7 @@ namespace krys::web
     uint32 remainingCharacters = _end - currentIndex;
     krys_debug_assert(remainingCharacters);
 
-    auto decoded = CharacterAt(_run.Text(), currentIndex);
+    auto decoded = CharacterAt(_run.Text, currentIndex);
     baseCharacter = decoded.CodePoint;
     if (!decoded.IsValid)
     {
@@ -391,7 +390,7 @@ namespace krys::web
     }
 
     // We break up glyph run generation for the string by Font.
-    utf8_stringview baseOfString = _run.Text();
+    utf8_stringview baseOfString = _run.Text;
 
     auto &fontDescription = _fontCascade.GetFontDescription();
     auto fontVariantCaps = fontDescription.Variants.Caps;
@@ -870,14 +869,14 @@ namespace krys::web
 
   void ComplexTextController::AdjustGlyphsAndAdvances() noexcept
   {
-    bool afterExpansion = _run.ExpansionBehavior().Left == ExpansionBehavior::Behavior::Forbid;
+    bool afterExpansion = _run.ExpansionBehavior.Left == ExpansionBehavior::Behavior::Forbid;
     size_t runCount = _complexTextRuns.size();
     bool hasExtraSpacing =
-      (_fontCascade.LetterSpacing() || _fontCascade.WordSpacing() || _expansion) && !_run.SpacingDisabled();
-    bool runForcesLeftExpansion = _run.ExpansionBehavior().Left == ExpansionBehavior::Behavior::Force;
-    bool runForcesRightExpansion = _run.ExpansionBehavior().Right == ExpansionBehavior::Behavior::Force;
-    bool runForbidsLeftExpansion = _run.ExpansionBehavior().Left == ExpansionBehavior::Behavior::Forbid;
-    bool runForbidsRightExpansion = _run.ExpansionBehavior().Right == ExpansionBehavior::Behavior::Forbid;
+      (_fontCascade.LetterSpacing() || _fontCascade.WordSpacing() || _expansion) && !_run.SpacingDisabled;
+    bool runForcesLeftExpansion = _run.ExpansionBehavior.Left == ExpansionBehavior::Behavior::Force;
+    bool runForcesRightExpansion = _run.ExpansionBehavior.Right == ExpansionBehavior::Behavior::Force;
+    bool runForbidsLeftExpansion = _run.ExpansionBehavior.Left == ExpansionBehavior::Behavior::Forbid;
+    bool runForbidsRightExpansion = _run.ExpansionBehavior.Right == ExpansionBehavior::Behavior::Forbid;
     text_spacing::CharacterClass previousCharacterClass = _textSpacingState.LastCharacterClassFromPreviousRun;
 
     // We are iterating in glyph order, not string order. Compare this to WidthIterator::AdvanceInternal()
@@ -928,7 +927,7 @@ namespace krys::web
 
         if (character == text::TabCharacter && _run.AllowTabs())
         {
-          advance.SetWidth(_fontCascade.TabWidth(font, *_run.TabSize(), _run.XPos() + _totalAdvance.Width()));
+          advance.SetWidth(_fontCascade.TabWidth(font, *_run.TabSize, _run.XPos + _totalAdvance.Width()));
           // Like simple text path in WidthIterator::ApplyCSSVisibilityRules,
           // make tabCharacter glyph invisible after advancing.
           glyph = DeletedGlyph;

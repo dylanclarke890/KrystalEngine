@@ -50,7 +50,7 @@ namespace krys::text
 namespace krys::web
 {
   class FontCascade;
-  class TextRun;
+  struct TextRun;
 
   enum class GlyphIterationStyle : bool
   {

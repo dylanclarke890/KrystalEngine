@@ -268,7 +268,7 @@ namespace krys::web::tests
 
     // In a right-to-left paragraph, "abc" and "d" are left-to-right runs either side of the Hebrew letter, so
     // "d" is drawn leftmost and "abc" rightmost.
-    TextRun run {u8"abc א d", 0, 0, ExpansionBehavior::DefaultBehavior(), text::TextDirection::RTL};
+    TextRun run {.Text = u8"abc א d", .Direction = text::TextDirection::RTL};
     DisplayListRecorder recorder({200, 50});
     recorder.DrawBidiText(font, run, {0, 20});
 

@@ -30,7 +30,7 @@ namespace krys::web::tests
 
     SECTION("Glyphs are added per character, with byte offsets")
     {
-      TextRun run {u8"a\u4E00b"};
+      TextRun run {.Text = u8"a\u4E00b"};
       WidthIterator it {cascade, run};
       GlyphBuffer buffer;
       it.Advance(1, buffer);
@@ -52,7 +52,7 @@ namespace krys::web::tests
 
     SECTION("Fallback fonts are collected")
     {
-      TextRun run {u8"a\u0416b"};
+      TextRun run {.Text = u8"a\u0416b"};
       HashSet<RefPtr<const Font>> fallbackFonts;
       WidthIterator it {cascade, run, &fallbackFonts};
       GlyphBuffer buffer;
@@ -65,7 +65,7 @@ namespace krys::web::tests
 
     SECTION("Advancing one character at a time")
     {
-      TextRun run {u8"a\u4E00"};
+      TextRun run {.Text = u8"a\u4E00"};
       WidthIterator it {cascade, run};
       GlyphBuffer buffer;
       float width = 0;
@@ -79,8 +79,8 @@ namespace krys::web::tests
 
     SECTION("Tabs are invisible")
     {
-      TextRun run {u8"a\tb"};
-      run.SetTabSize(TabSize::Spaces(8));
+      TextRun run {.Text = u8"a\tb"};
+      run.TabSize = TabSize::Spaces(8);
       WidthIterator it {cascade, run};
       GlyphBuffer buffer;
       it.Advance(run.Length(), buffer);
@@ -92,9 +92,11 @@ namespace krys::web::tests
     SECTION("RTL expansion is added before the run")
     {
       // The space is the run's last character, so in RTL its expansion is on the run's left.
-      TextRun run {u8"a ", 0, 10,
-                   ExpansionBehavior {ExpansionBehavior::Behavior::Allow, ExpansionBehavior::Behavior::Allow},
-                   text::TextDirection::RTL};
+      TextRun run {.Text = u8"a ",
+                   .Direction = text::TextDirection::RTL,
+                   .Expansion = 10,
+                   .ExpansionBehavior = ExpansionBehavior {ExpansionBehavior::Behavior::Allow,
+                                                           ExpansionBehavior::Behavior::Allow}};
       WidthIterator it {cascade, run};
       GlyphBuffer buffer;
       it.Advance(run.Length(), buffer);
@@ -105,7 +107,7 @@ namespace krys::web::tests
 
     SECTION("Glyph bounds")
     {
-      TextRun run {u8"ab"};
+      TextRun run {.Text = u8"ab"};
       WidthIterator it {cascade, run, nullptr, true};
       GlyphBuffer buffer;
       it.Advance(run.Length(), buffer);
@@ -163,16 +165,16 @@ namespace krys::web::tests
 
     SECTION("Runs are only cached when the cache helps and the width doesn't depend on context")
     {
-      TextRun run {u8"word"};
+      TextRun run {.Text = u8"word"};
       CHECK_FALSE(cache.Add(run, 1, false, false, false, nullptr));
       CHECK_FALSE(cache.Add(run, 1, true, true, false, nullptr));
       GlyphOverflow overflow;
       CHECK_FALSE(cache.Add(run, 1, true, false, false, &overflow));
-      TextRun tabs {u8"word"};
-      tabs.SetTabSize(TabSize::Spaces(8));
+      TextRun tabs {.Text = u8"word"};
+      tabs.TabSize = TabSize::Spaces(8);
       CHECK_FALSE(cache.Add(tabs, 1, true, false, false, nullptr));
       // Once an ideograph is seen, text-spacing runs aren't cached.
-      CHECK_FALSE(cache.Add(TextRun {u8"\u4E00"}, 1, true, false, true, nullptr));
+      CHECK_FALSE(cache.Add(TextRun {.Text = u8"\u4E00"}, 1, true, false, true, nullptr));
       CHECK_FALSE(cache.Add(run, 1, true, false, true, nullptr));
     }
   }
@@ -227,25 +229,25 @@ namespace krys::web::tests
 
     SECTION("Text runs")
     {
-      TextRun run {u8"a\u4E00b"};
+      TextRun run {.Text = u8"a\u4E00b"};
       CHECK(run.Length() == 5);
       CHECK(run.CharacterAt(1) == U'\u4E00');
       // A continuation byte isn't a character.
       CHECK(run.CharacterAt(2) == text::UnicodeReplacementChar);
       auto sub = run.SubRun(1, 3);
-      CHECK(sub.Text() == u8"\u4E00");
+      CHECK(sub.Text == u8"\u4E00");
       CHECK(sub != run);
-      sub.SetText(run.Text());
+      sub.Text = run.Text;
       CHECK(sub == run);
       CHECK(run.Ltr());
-      run.SetDirection(text::TextDirection::RTL);
+      run.Direction = text::TextDirection::RTL;
       CHECK(run.Rtl());
-      CHECK(run.ExpansionBehavior() == ExpansionBehavior::DefaultBehavior());
-      CHECK(run.HorizontalGlyphStretch() == 1);
-      CHECK(run.CharacterScanForCodePath());
-      CHECK_FALSE(run.SpacingDisabled());
-      run.DisableSpacing();
-      CHECK(run.SpacingDisabled());
+      CHECK(run.ExpansionBehavior == ExpansionBehavior::DefaultBehavior());
+      CHECK(run.HorizontalGlyphStretch == 1);
+      CHECK(run.CharacterScanForCodePath);
+      CHECK_FALSE(run.SpacingDisabled);
+      run.SpacingDisabled = true;
+      CHECK(run.SpacingDisabled);
     }
   }
 }

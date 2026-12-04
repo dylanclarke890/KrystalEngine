@@ -129,10 +129,10 @@ namespace krys::web
                                      FontCascade::CustomFontNotReadyAction customFontNotReadyAction) noexcept
   {
     auto baseLevel =
-      run.Direction() == text::TextDirection::RTL ? text::RightToLeftBidiLevel : text::LeftToRightBidiLevel;
+      run.Direction == text::TextDirection::RTL ? text::RightToLeftBidiLevel : text::LeftToRightBidiLevel;
     // An override draws every character in the base direction, as one run.
-    auto runs = run.DirectionalOverride() ? List<text::BidiLevelRun> {{0, run.Length(), baseLevel}}
-                                          : text::ResolveBidiLevelRuns(run.Text(), baseLevel);
+    auto runs = run.DirectionalOverride ? List<text::BidiLevelRun> {{0, run.Length(), baseLevel}}
+                                        : text::ResolveBidiLevelRuns(run.Text, baseLevel);
     if (runs.empty())
     {
       return;
@@ -153,8 +153,8 @@ namespace krys::web
       const auto &levelRun = runs[static_cast<size_t>(logicalIndex)];
       auto subrun =
         run.SubRun(static_cast<uint32>(levelRun.Start), static_cast<uint32>(levelRun.End - levelRun.Start));
-      subrun.SetDirection(levelRun.Level % 2 ? text::TextDirection::RTL : text::TextDirection::LTR);
-      subrun.SetDirectionalOverride(run.DirectionalOverride());
+      subrun.Direction = levelRun.Level % 2 ? text::TextDirection::RTL : text::TextDirection::LTR;
+      subrun.DirectionalOverride = run.DirectionalOverride;
 
       std::ignore = font.DrawText(*this, subrun, currentPoint, 0, null, customFontNotReadyAction);
       currentPoint.Move(font.Width(subrun), 0);

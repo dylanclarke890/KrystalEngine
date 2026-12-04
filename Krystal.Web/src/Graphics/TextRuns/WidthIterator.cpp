@@ -82,9 +82,9 @@ namespace krys::web
   WidthIterator::WidthIterator(const FontCascade &fontCascade, const TextRun &run,
                                HashSet<RefPtr<const Font>> *fallbackFonts, bool accountForGlyphBounds,
                                bool forTextEmphasis) noexcept
-      : _fontCascade(fontCascade), _run(run), _fallbackFonts(fallbackFonts), _expansion(run.Expansion()),
-        _direction(_run.Direction()),
-        _isAfterExpansion(run.ExpansionBehavior().Left == ExpansionBehavior::Behavior::Forbid),
+      : _fontCascade(fontCascade), _run(run), _fallbackFonts(fallbackFonts), _expansion(run.Expansion),
+        _direction(_run.Direction),
+        _isAfterExpansion(run.ExpansionBehavior.Left == ExpansionBehavior::Behavior::Forbid),
         _accountForGlyphBounds(accountForGlyphBounds), _enableKerning(fontCascade.EnableKerning()),
         _requiresShaping(fontCascade.RequiresShaping()), _forTextEmphasis(forTextEmphasis)
   {
@@ -96,7 +96,7 @@ namespace krys::web
     else
     {
       uint32 expansionOpportunityCount =
-        ExpansionOpportunityCount(_run.Text(), Direction(), run.ExpansionBehavior()).first;
+        ExpansionOpportunityCount(_run.Text, Direction(), run.ExpansionBehavior).first;
       if (!expansionOpportunityCount)
       {
         _expansionPerOpportunity = 0;
@@ -275,7 +275,7 @@ namespace krys::web
   bool WidthIterator::HasExtraSpacing() const noexcept
   {
     return (_fontCascade.LetterSpacing() || _fontCascade.WordSpacing() || _expansion)
-           && !_run.SpacingDisabled();
+           && !_run.SpacingDisabled;
   }
 
   static void ResetGlyphBuffer(GlyphBuffer &glyphBuffer, uint32 index) noexcept
@@ -660,7 +660,7 @@ namespace krys::web
     if (character == text::TabCharacter && _run.AllowTabs())
     {
       auto &font = glyphBuffer.FontAt(trailingGlyphIndex);
-      auto newWidth = _fontCascade.TabWidth(font, *_run.TabSize(), position);
+      auto newWidth = _fontCascade.TabWidth(font, *_run.TabSize, position);
       auto currentWidth = glyphBuffer.AdvanceAt(trailingGlyphIndex).Width();
       rightAdditionalWidth += newWidth - currentWidth;
     }
@@ -700,13 +700,13 @@ namespace krys::web
         }
 
         bool forceLeftExpansion =
-          isLeftmostCharacter && _run.ExpansionBehavior().Left == ExpansionBehavior::Behavior::Force;
+          isLeftmostCharacter && _run.ExpansionBehavior.Left == ExpansionBehavior::Behavior::Force;
         bool forceRightExpansion =
-          isRightmostCharacter && _run.ExpansionBehavior().Right == ExpansionBehavior::Behavior::Force;
+          isRightmostCharacter && _run.ExpansionBehavior.Right == ExpansionBehavior::Behavior::Force;
         bool forbidLeftExpansion =
-          isLeftmostCharacter && _run.ExpansionBehavior().Left == ExpansionBehavior::Behavior::Forbid;
+          isLeftmostCharacter && _run.ExpansionBehavior.Left == ExpansionBehavior::Behavior::Forbid;
         bool forbidRightExpansion =
-          isRightmostCharacter && _run.ExpansionBehavior().Right == ExpansionBehavior::Behavior::Forbid;
+          isRightmostCharacter && _run.ExpansionBehavior.Right == ExpansionBehavior::Behavior::Forbid;
 
         if (treatAsSpace || forceLeftExpansion || forceRightExpansion)
         {
@@ -819,7 +819,7 @@ namespace krys::web
     }
 
     // SVG can stretch advances
-    if (_run.HorizontalGlyphStretch() != 1)
+    if (_run.HorizontalGlyphStretch != 1)
     {
       for (uint32 i = glyphBufferStartIndex; i < glyphBuffer.Size(); ++i)
       {
@@ -832,13 +832,13 @@ namespace krys::web
         }
 
         auto currentAdvance = glyphBuffer.AdvanceAt(i).Width();
-        auto newAdvance = currentAdvance * _run.HorizontalGlyphStretch();
+        auto newAdvance = currentAdvance * _run.HorizontalGlyphStretch;
         glyphBuffer.ExpandAdvance(i, newAdvance - currentAdvance);
       }
     }
 
-    auto previousCharacterClass = _run.TextSpacingState().LastCharacterClassFromPreviousRun;
-    float position = _run.XPos() + startingRunWidth;
+    auto previousCharacterClass = _run.TextSpacingState.LastCharacterClassFromPreviousRun;
+    float position = _run.XPos + startingRunWidth;
     auto textAutospace = _fontCascade.GetTextAutospace();
     for (auto i = characterStartIndex; i < characterDestinationIndex; ++i)
     {
@@ -1057,7 +1057,7 @@ namespace krys::web
 
     float startingRunWidth = _runWidthSoFar;
 
-    Utf8TextIterator textIterator(_run.Text(), _currentCharacterIndex, offset);
+    Utf8TextIterator textIterator(_run.Text, _currentCharacterIndex, offset);
     AdvanceInternal(textIterator, glyphBuffer);
 
     // In general, we have to apply spacing after shaping, because shaping requires its input to be
@@ -1070,7 +1070,7 @@ namespace krys::web
       _leftoverJustificationWidth = 0;
     }
 
-    if (HasExtraSpacing() || _containsTabs || _run.HorizontalGlyphStretch() != 1
+    if (HasExtraSpacing() || _containsTabs || _run.HorizontalGlyphStretch != 1
         || !_fontCascade.GetTextAutospace().IsNoAutospace())
     {
       ApplyExtraSpacingAfterShaping(glyphBuffer, characterStartIndex, glyphBufferStartIndex, offset,
@@ -1086,7 +1086,7 @@ namespace krys::web
     uint32 oldSize = glyphBuffer.Size();
     auto characterLength =
       _currentCharacterIndex < _run.Length()
-        ? text::DecodeUTF8(Span<const char8> {_run.Text()}.subspan(_currentCharacterIndex)).Length
+        ? text::DecodeUTF8(Span<const char8> {_run.Text}.subspan(_currentCharacterIndex)).Length
         : 1u;
     Advance(_currentCharacterIndex + characterLength, glyphBuffer);
     float w = 0;

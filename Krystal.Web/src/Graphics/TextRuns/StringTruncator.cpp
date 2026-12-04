@@ -152,7 +152,7 @@ namespace krys::web
 
     KRYS_NODISCARD float StringWidth(const FontCascade &renderer, utf8_stringview characters) noexcept
     {
-      TextRun run(characters);
+      TextRun run {.Text = characters};
       return renderer.Width(run);
     }
 

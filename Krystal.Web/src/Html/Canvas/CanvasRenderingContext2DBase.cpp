@@ -3495,7 +3495,7 @@ namespace krys::web::html
     bool useMaxWidth = maxWidth && *maxWidth < fontWidth;
     float width = useMaxWidth ? static_cast<float>(*maxWidth) : fontWidth;
     auto location = PointF(static_cast<float>(x), static_cast<float>(y));
-    location += TextOffset(width, textRun.Direction());
+    location += TextOffset(width, textRun.Direction);
 
     // The slop built in to this mask rect matches the heuristic used in FontCGWin.cpp for GDI text.
     auto textRect =
@@ -3562,7 +3562,7 @@ namespace krys::web::html
     float fontWidth = font.Width(textRun, &glyphOverflow);
     metrics->SetWidth(fontWidth);
 
-    auto offset = TextOffset(fontWidth, textRun.Direction());
+    auto offset = TextOffset(fontWidth, textRun.Direction);
     auto ascent = fontMetrics.Ascent;
     auto descent = fontMetrics.Descent;
 

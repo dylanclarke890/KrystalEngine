@@ -378,8 +378,7 @@ namespace krys::web
     if (*_canUseSimplifiedTextMeasuring)
     {
       // Additional check on the font codepath.
-      auto run = TextRun(textContent);
-      run.SetCharacterScanForCodePath(false);
+      auto run = TextRun {.Text = textContent, .CharacterScanForCodePath = false};
       _canUseSimplifiedTextMeasuring = fontCascade.GetCodePath(run) == FontCascade::CodePath::Simple;
     }
 
@@ -1234,9 +1233,9 @@ namespace krys::web
       return *width;
     }
     auto run = RenderBlock::ConstructTextRun(*this, start, length, style);
-    run.SetCharacterScanForCodePath(!CanUseSimpleFontCodePath());
-    run.SetTabSize(style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace()));
-    run.SetXPos(xPos);
+    run.CharacterScanForCodePath = !CanUseSimpleFontCodePath();
+    run.TabSize = style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace());
+    run.XPos = xPos;
     return fontCascade.Width(run, fallbackFonts, glyphOverflow);
   }
 
@@ -1529,7 +1528,7 @@ namespace krys::web
       fragmentWithHyphen += style.HyphenString().View();
 
       auto run = RenderBlock::ConstructTextRun(fragmentWithHyphen, style);
-      run.SetCharacterScanForCodePath(!CanUseSimpleFontCodePath());
+      run.CharacterScanForCodePath = !CanUseSimpleFontCodePath();
       float fragmentWidth = font.Width(run, &fallbackFonts, &glyphOverflow);
 
       // Narrow prefixes are ignored.
@@ -1833,8 +1832,8 @@ namespace krys::web
         else
         {
           auto run = RenderBlock::ConstructTextRun(*this, i, characterLength, style);
-          run.SetTabSize(style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace()));
-          run.SetXPos(leadWidth + currMaxWidth);
+          run.TabSize = style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace());
+          run.XPos = leadWidth + currMaxWidth;
 
           currMaxWidth += font.Width(run, &fallbackFonts);
           glyphOverflow.Right = 0_lu;
@@ -1945,9 +1944,9 @@ namespace krys::web
     else
     {
       auto run = RenderBlock::ConstructTextRun(*this, from, length, style);
-      run.SetCharacterScanForCodePath(!CanUseSimpleFontCodePath());
-      run.SetTabSize(style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace()));
-      run.SetXPos(xPos);
+      run.CharacterScanForCodePath = !CanUseSimpleFontCodePath();
+      run.TabSize = style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace());
+      run.XPos = xPos;
 
       width = fontCascade.Width(run, fallbackFonts, glyphOverflow);
     }

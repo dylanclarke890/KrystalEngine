@@ -56,7 +56,7 @@ namespace krys::web
   class Gradient;
   class Path;
   struct ResolvedFilter;
-  class TextRun;
+  struct TextRun;
 
   enum class RequiresClipToRect : bool
   {

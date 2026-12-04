@@ -1279,13 +1279,10 @@ namespace krys::web::layout
     auto characterScanForCodePath = true;
     auto &style = IsFirstFormattedLineCandidate() ? runs[range.first].Item.FirstLineStyle()
                                                   : runs[range.first].Item.Style();
-    auto textRun = TextRun {textContent.View(),
-                            _lineLogicalRect.Left(),
-                            {},
-                            ExpansionBehavior::DefaultBehavior(),
-                            text::TextDirection::RTL,
-                            false /* directionalOverride */,
-                            characterScanForCodePath};
+    auto textRun = TextRun {.Text = textContent.View(),
+                            .Direction = text::TextDirection::RTL,
+                            .XPos = _lineLogicalRect.Left(),
+                            .CharacterScanForCodePath = characterScanForCodePath};
     // The advance of each byte: a glyph's advance goes to the first byte of its character.
     auto glyphAdvances = ComplexTextController::GlyphAdvancesForTextRun(style.GetFontCascade(), textRun);
 
