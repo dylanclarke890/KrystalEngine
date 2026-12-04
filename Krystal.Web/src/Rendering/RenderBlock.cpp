@@ -1674,14 +1674,14 @@ namespace krys::web
     return lastInFlowBaseline();
   }
 
-  void RenderBlock::SetTrimmedMarginForChild(RenderBox &child, style::MarginTrimSide side) noexcept
+  void RenderBlock::SetTrimmedMarginForChild(RenderBox &child, css::computed::MarginTrimSide side) noexcept
   {
     switch (side)
     {
-      case style::MarginTrimSide::BlockStart:  SetMarginBeforeForChild(child, 0_lu); break;
-      case style::MarginTrimSide::BlockEnd:    SetMarginAfterForChild(child, 0_lu); break;
-      case style::MarginTrimSide::InlineStart: SetMarginStartForChild(child, 0_lu); break;
-      case style::MarginTrimSide::InlineEnd:   SetMarginEndForChild(child, 0_lu); break;
+      case css::computed::MarginTrimSide::BlockStart:  SetMarginBeforeForChild(child, 0_lu); break;
+      case css::computed::MarginTrimSide::BlockEnd:    SetMarginAfterForChild(child, 0_lu); break;
+      case css::computed::MarginTrimSide::InlineStart: SetMarginStartForChild(child, 0_lu); break;
+      case css::computed::MarginTrimSide::InlineEnd:   SetMarginEndForChild(child, 0_lu); break;
     }
 
     child.MarkMarginAsTrimmed(side);
@@ -2421,12 +2421,12 @@ namespace krys::web
     const auto &zoomFactor = child.Style().UsedZoomForLength();
     LayoutUnit margin;
     if (auto fixedMarginLeft = marginLeft.TryFixed();
-        fixedMarginLeft && !ShouldTrimChildMargin(style::MarginTrimSide::InlineStart, child))
+        fixedMarginLeft && !ShouldTrimChildMargin(css::computed::MarginTrimSide::InlineStart, child))
     {
       margin += fixedMarginLeft->ResolveZoom(zoomFactor);
     }
     if (auto fixedMarginRight = marginRight.TryFixed();
-        fixedMarginRight && !ShouldTrimChildMargin(style::MarginTrimSide::InlineEnd, child))
+        fixedMarginRight && !ShouldTrimChildMargin(css::computed::MarginTrimSide::InlineEnd, child))
     {
       margin += fixedMarginRight->ResolveZoom(zoomFactor);
     }

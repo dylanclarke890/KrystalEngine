@@ -459,7 +459,7 @@ namespace krys::web
 
     void ApplySubgridStretchAlignmentToGridItemIfNeeded(RenderBox &gridItem) noexcept;
 
-    KRYS_NODISCARD bool IsChildEligibleForMarginTrim(style::MarginTrimSide marginTrimSide,
+    KRYS_NODISCARD bool IsChildEligibleForMarginTrim(css::computed::MarginTrimSide marginTrimSide,
                                                      const RenderBox &gridItem) const noexcept final;
 
     KRYS_NODISCARD Maybe<LayoutUnit> FirstLineBaseline() const noexcept final;

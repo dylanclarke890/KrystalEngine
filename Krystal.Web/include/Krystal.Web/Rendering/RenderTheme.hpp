@@ -29,6 +29,7 @@
 #include "Krystal.Core/Time/MonotonicTime.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Modules/Box/Computed/Padding.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlStyle.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Style/StyleAppearance.hpp"
 #include "Krystal.Web/Style/Values/Backgrounds/LineWidth.hpp"
-#include "Krystal.Web/Style/Values/Box/Padding.hpp"
 #include "Krystal.Web/Style/Values/Color/ColorOptions.hpp"
 #include "Krystal.Web/Style/Values/Sizing/MinimumSize.hpp"
 #include "Krystal.Web/Style/Values/Sizing/PreferredSize.hpp"
@@ -321,7 +321,8 @@ namespace krys::web
     {
     }
 
-    KRYS_NODISCARD virtual style::PaddingBox PopupInternalPaddingBox(const RenderStyle &) const noexcept;
+    KRYS_NODISCARD virtual css::computed::PaddingBox
+      PopupInternalPaddingBox(const RenderStyle &) const noexcept;
 
     KRYS_NODISCARD virtual PopupMenuStyle::Size PopupMenuSize(const RenderStyle &, RectI &) const noexcept
     {
@@ -754,8 +755,8 @@ namespace krys::web
     KRYS_NODISCARD virtual Maybe<FontCascadeDescription> ControlFont(StyleAppearance, const FontCascade &,
                                                                      float) const noexcept;
 
-    KRYS_NODISCARD virtual style::PaddingBox ControlPadding(StyleAppearance, const style::PaddingBox &,
-                                                            float zoomFactor) const noexcept;
+    KRYS_NODISCARD virtual css::computed::PaddingBox
+      ControlPadding(StyleAppearance, const css::computed::PaddingBox &, float zoomFactor) const noexcept;
 
     // The size here is in zoomed coordinates already. If a new size is returned, it also needs to be in
     // zoomed coordinates.

@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Box/Margin.hpp"
+#include "Krystal.Web/Css/Modules/Box/Computed/Margin.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
@@ -33,7 +33,9 @@
 
 namespace krys::web::style
 {
-  MarginEdge CSSValueConversion<MarginEdge>::operator()(BuilderState &state, const css::Value &value) noexcept
+  css::computed::MarginEdge
+    CSSValueConversion<css::computed::MarginEdge>::operator()(BuilderState &state,
+                                                              const css::Value &value) noexcept
   {
     auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
     if (!primitiveValue)
@@ -44,8 +46,8 @@ namespace krys::web::style
     return operator()(state, *primitiveValue);
   }
 
-  MarginEdge CSSValueConversion<MarginEdge>::operator()(BuilderState &state,
-                                                        const css::PrimitiveValue &primitiveValue) noexcept
+  css::computed::MarginEdge CSSValueConversion<css::computed::MarginEdge>::operator()(
+    BuilderState &state, const css::PrimitiveValue &primitiveValue) noexcept
   {
     if (primitiveValue.ValueId() == css::ValueId::Auto)
     {
@@ -66,8 +68,8 @@ namespace krys::web::style
         usedZoom = state.ZoomWithTextZoomFactor();
       }
 
-      return state.CssToLengthConversionData().CopyWithAdjustedZoom(usedZoom,
-                                                                    MarginEdge::Fixed::Range.ZoomOptions);
+      return state.CssToLengthConversionData().CopyWithAdjustedZoom(
+        usedZoom, css::computed::MarginEdge::Fixed::Range.ZoomOptions);
     };
 
     auto conversionData = state.UseSVGZoomRulesForLength()
@@ -77,25 +79,25 @@ namespace krys::web::style
 
     if (primitiveValue.IsLength())
     {
-      return MarginEdge {typename MarginEdge::Fixed {
-                           css::ClampToRange<MarginEdge::Fixed::Range, float>(
-                             primitiveValue.ResolveAsLength(conversionData), style::MinValueForCssLength,
-                             style::MaxValueForCssLength),
-                         },
-                         primitiveValue.Unit() == css::UnitType::QuirkyEm};
+      return css::computed::MarginEdge {typename css::computed::MarginEdge::Fixed {
+                                          css::ClampToRange<css::computed::MarginEdge::Fixed::Range, float>(
+                                            primitiveValue.ResolveAsLength(conversionData),
+                                            style::MinValueForCssLength, style::MaxValueForCssLength),
+                                        },
+                                        primitiveValue.Unit() == css::UnitType::QuirkyEm};
     }
 
     if (primitiveValue.IsPercentage())
     {
-      return MarginEdge {typename MarginEdge::Percentage {
-        css::ClampToRange<MarginEdge::Percentage::Range, float>(
+      return css::computed::MarginEdge {typename css::computed::MarginEdge::Percentage {
+        css::ClampToRange<css::computed::MarginEdge::Percentage::Range, float>(
           primitiveValue.ResolveAsPercentage(conversionData)),
       }};
     }
 
     if (primitiveValue.IsCalcPercentageWithLength())
     {
-      return MarginEdge {typename MarginEdge::Calc {
+      return css::computed::MarginEdge {typename css::computed::MarginEdge::Calc {
         primitiveValue.CalcValue()->CreateCalculationValue(conversionData, css::SymbolTable {})}};
     }
 

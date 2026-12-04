@@ -31,8 +31,7 @@
 #pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
+#include "Krystal.Web/Css/Modules/Box/BoxParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Align.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Anchor.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
@@ -40,7 +39,6 @@
 #include "Krystal.Web/Css/Properties/Consumers/Animations.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Attr.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Background.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Box.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/ColorAdjust.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/ColorInterpolationMethod.hpp"
@@ -98,6 +96,8 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
 #include "Krystal.Web/Css/Values/Borders/BorderImage.hpp"
 #include "Krystal.Web/Css/Values/Borders/BorderRadius.hpp"
 #include "Krystal.Web/Css/Values/Grid/GridNamedAreaMap.hpp"

@@ -87,7 +87,7 @@ namespace krys::web::layout_integration
       return static_cast<float>(renderer.FirstLineStyle().MetricsOfPrimaryFont().RoundedAscent());
     }
 
-    KRYS_NODISCARD LayoutUnit UsedValueOrZero(const style::MarginEdge &marginEdge,
+    KRYS_NODISCARD LayoutUnit UsedValueOrZero(const css::computed::MarginEdge &marginEdge,
                                               Maybe<LayoutUnit> availableWidth,
                                               const style::ZoomFactor &zoomFactor) noexcept
     {
@@ -104,7 +104,7 @@ namespace krys::web::layout_integration
       return style::EvaluateMinimum<LayoutUnit>(marginEdge, *availableWidth, zoomFactor);
     }
 
-    KRYS_NODISCARD LayoutUnit UsedValueOrZero(const style::PaddingEdge &paddingEdge,
+    KRYS_NODISCARD LayoutUnit UsedValueOrZero(const css::computed::PaddingEdge &paddingEdge,
                                               Maybe<LayoutUnit> availableWidth,
                                               const style::ZoomFactor &usedZoom) noexcept
     {

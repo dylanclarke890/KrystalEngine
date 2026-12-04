@@ -298,12 +298,12 @@ namespace krys::web
     _computedStyle.SetInsetBox(krys::move(box));
   }
 
-  inline void RenderStyleBase::SetMarginBox(style::MarginBox &&box) noexcept
+  inline void RenderStyleBase::SetMarginBox(css::computed::MarginBox &&box) noexcept
   {
     _computedStyle.SetMarginBox(krys::move(box));
   }
 
-  inline void RenderStyleBase::SetPaddingBox(style::PaddingBox &&box) noexcept
+  inline void RenderStyleBase::SetPaddingBox(css::computed::PaddingBox &&box) noexcept
   {
     _computedStyle.SetPaddingBox(krys::move(box));
   }

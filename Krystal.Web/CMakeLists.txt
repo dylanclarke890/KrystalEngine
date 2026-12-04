@@ -349,6 +349,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Calc/Value.hpp
   include/Krystal.Web/Css/CSSOM/CSSOMString.hpp
   include/Krystal.Web/Css/CSSOM/MediaListOrDOMString.hpp
+  include/Krystal.Web/Css/Modules/Box/BoxParsing.hpp
+  include/Krystal.Web/Css/Modules/Box/Computed/Margin.hpp
+  include/Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp
+  include/Krystal.Web/Css/Modules/Box/Computed/Padding.hpp
   include/Krystal.Web/Css/Modules/Contain/ContentRelevancy.hpp
   include/Krystal.Web/Css/Modules/Contain/ContentVisibilityAutoStateChangeEvent.hpp
   include/Krystal.Web/Css/Modules/Contain/ContentVisibilityDocumentState.hpp
@@ -452,7 +456,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/Animations.hpp
   include/Krystal.Web/Css/Properties/Consumers/Attr.hpp
   include/Krystal.Web/Css/Properties/Consumers/Background.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Box.hpp
   include/Krystal.Web/Css/Properties/Consumers/Color.hpp
   include/Krystal.Web/Css/Properties/Consumers/ColorAdjust.hpp
   include/Krystal.Web/Css/Properties/Consumers/ColorInlines.hpp
@@ -773,6 +776,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Calc/Value.cpp
   src/Css/Calc/ValueEvaluation.cpp
   src/Css/Calc/ValueParsing.cpp
+  src/Css/Modules/Box/BoxParsing.cpp
+  src/Css/Modules/Box/Computed/Margin.cpp
+  src/Css/Modules/Box/Computed/MarginTrim.cpp
   src/Css/Modules/Contain/ContentVisibilityAutoStateChangeEvent.cpp
   src/Css/Modules/Contain/ContentVisibilityDocumentState.cpp
   src/Css/Modules/CounterStyles/CounterStyle.cpp
@@ -839,7 +845,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Animations.cpp
   src/Css/Properties/Consumers/Attr.cpp
   src/Css/Properties/Consumers/Background.cpp
-  src/Css/Properties/Consumers/Box.cpp
   src/Css/Properties/Consumers/Color.cpp
   src/Css/Properties/Consumers/ColorAdjust.cpp
   src/Css/Properties/Consumers/ColorInterpolationMethod.cpp
@@ -3160,9 +3165,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Borders/CornerShapeValue.hpp
   include/Krystal.Web/Style/Values/Borders/Shadow.hpp
   include/Krystal.Web/Style/Values/Borders/ShadowInterpolation.hpp
-  include/Krystal.Web/Style/Values/Box/Margin.hpp
-  include/Krystal.Web/Style/Values/Box/MarginTrim.hpp
-  include/Krystal.Web/Style/Values/Box/Padding.hpp
   include/Krystal.Web/Style/Values/Break/Orphans.hpp
   include/Krystal.Web/Style/Values/Break/Widows.hpp
   include/Krystal.Web/Style/Values/Color/AbsoluteColor.hpp
@@ -3494,8 +3496,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Borders/BorderRadius.cpp
   src/Style/Values/Borders/BoxShadow.cpp
   src/Style/Values/Borders/CornerShapeValue.cpp
-  src/Style/Values/Box/Margin.cpp
-  src/Style/Values/Box/MarginTrim.cpp
   src/Style/Values/Break/Orphans.cpp
   src/Style/Values/Break/Widows.cpp
   src/Style/Values/Color/Color.cpp

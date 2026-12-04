@@ -30,6 +30,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRange.hpp"
@@ -37,7 +38,6 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderOverflow.hpp"
-#include "Krystal.Web/Style/Values/Box/MarginTrim.hpp"
 #include "Krystal.Web/Style/Values/Flexbox/FlexBasis.hpp"
 
 namespace krys::web
@@ -607,13 +607,13 @@ namespace krys::web
 
     KRYS_NODISCARD LayoutUnit
       ConstrainBlockMarginInAvailableSpaceOrTrim(const RenderBox &containingBlock, LayoutUnit availableSpace,
-                                                 style::MarginTrimSide marginSide) const noexcept;
+                                                 css::computed::MarginTrimSide marginSide) const noexcept;
 
-    void MarkMarginAsTrimmed(style::MarginTrimSide newTrimmedMargin) noexcept;
+    void MarkMarginAsTrimmed(css::computed::MarginTrimSide newTrimmedMargin) noexcept;
 
     void ClearTrimmedMarginsMarkings() noexcept;
 
-    KRYS_NODISCARD bool HasTrimmedMargin(Maybe<style::MarginTrimSide> marginTrimType) const noexcept;
+    KRYS_NODISCARD bool HasTrimmedMargin(Maybe<css::computed::MarginTrimSide> marginTrimType) const noexcept;
 
     struct ComputedMarginValues
     {
@@ -1328,10 +1328,10 @@ namespace krys::web
 
     void RemoveShapeOutsideInfo() noexcept;
 
-    KRYS_NODISCARD bool ShouldTrimChildMargin(style::MarginTrimSide type,
+    KRYS_NODISCARD bool ShouldTrimChildMargin(css::computed::MarginTrimSide type,
                                               const RenderBox &child) const noexcept;
 
-    KRYS_NODISCARD virtual bool IsChildEligibleForMarginTrim(style::MarginTrimSide,
+    KRYS_NODISCARD virtual bool IsChildEligibleForMarginTrim(css::computed::MarginTrimSide,
                                                              const RenderBox &) const noexcept
     {
       return false;
@@ -1446,7 +1446,7 @@ namespace krys::web
 
     template <typename Function>
     KRYS_NODISCARD LayoutUnit ComputeOrTrimInlineMargin(const RenderBlock &containingBlock,
-                                                        style::MarginTrimSide marginSide,
+                                                        css::computed::MarginTrimSide marginSide,
                                                         const Function &computeInlineMargin) const noexcept;
 
     KRYS_NODISCARD LayoutUnit FillAvailableMeasure(LayoutUnit availableLogicalWidth) const noexcept;

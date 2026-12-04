@@ -76,18 +76,18 @@ namespace krys::web::tests
   TEST_CASE("RenderStyle: logical properties follow the writing mode", "[Rendering][Style][RenderStyle]")
   {
     auto style = RenderStyle::Create();
-    style.SetMarginStart(style::MarginEdge {4_css_px});
-    CHECK(style.MarginLeft() == style::MarginEdge {4_css_px});
-    CHECK(style.MarginStart() == style::MarginEdge {4_css_px});
+    style.SetMarginStart(css::computed::MarginEdge {4_css_px});
+    CHECK(style.MarginLeft() == css::computed::MarginEdge {4_css_px});
+    CHECK(style.MarginStart() == css::computed::MarginEdge {4_css_px});
 
     CHECK(style.SetDirection(text::TextDirection::RTL));
-    style.SetMarginStart(style::MarginEdge {6_css_px});
-    CHECK(style.MarginRight() == style::MarginEdge {6_css_px});
+    style.SetMarginStart(css::computed::MarginEdge {6_css_px});
+    CHECK(style.MarginRight() == css::computed::MarginEdge {6_css_px});
 
     CHECK(style.SetWritingMode(StyleWritingMode::VerticalLr));
     CHECK(style.GetWritingMode().IsVertical());
-    style.SetMarginBefore(style::MarginEdge {8_css_px});
-    CHECK(style.MarginLeft() == style::MarginEdge {8_css_px});
+    style.SetMarginBefore(css::computed::MarginEdge {8_css_px});
+    CHECK(style.MarginLeft() == css::computed::MarginEdge {8_css_px});
     // The logical width is the physical height in a vertical writing mode.
     style.SetLogicalWidth(style::PreferredSize {20_css_px});
     CHECK(style.Height() == style::PreferredSize {20_css_px});

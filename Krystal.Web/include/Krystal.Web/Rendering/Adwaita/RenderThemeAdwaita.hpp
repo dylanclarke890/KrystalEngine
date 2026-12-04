@@ -108,7 +108,8 @@ namespace krys::web
 
     void AdjustMenuListButtonStyle(RenderStyle &, const web::Element *) const noexcept override;
 
-    KRYS_NODISCARD style::PaddingBox PopupInternalPaddingBox(const RenderStyle &) const noexcept final;
+    KRYS_NODISCARD css::computed::PaddingBox
+      PopupInternalPaddingBox(const RenderStyle &) const noexcept final;
 
     KRYS_NODISCARD MonotonicTime::duration
       AnimationRepeatIntervalForProgressBar(const RenderProgress &) const noexcept final;

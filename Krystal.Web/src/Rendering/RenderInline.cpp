@@ -203,7 +203,8 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD LayoutUnit ComputeMargin(const RenderInline *renderer, const style::MarginEdge &margin,
+    KRYS_NODISCARD LayoutUnit ComputeMargin(const RenderInline *renderer,
+                                            const css::computed::MarginEdge &margin,
                                             const style::ZoomFactor &zoomFactor) noexcept
     {
       return style::EvaluateMinimum<LayoutUnit>(

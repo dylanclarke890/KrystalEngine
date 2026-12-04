@@ -1293,15 +1293,16 @@ namespace krys::web
     return null;
   }
 
-  style::PaddingBox RenderTheme::ControlPadding(StyleAppearance appearance, const style::PaddingBox &padding,
-                                                float) const noexcept
+  css::computed::PaddingBox RenderTheme::ControlPadding(StyleAppearance appearance,
+                                                        const css::computed::PaddingBox &padding,
+                                                        float) const noexcept
   {
     switch (appearance)
     {
       case StyleAppearance::Menulist:
       case StyleAppearance::MenulistButton:
       case StyleAppearance::Checkbox:
-      case StyleAppearance::Radio:          return style::PaddingBox {style::PaddingEdge::Fixed {0}};
+      case StyleAppearance::Radio:          return css::computed::PaddingBox {css::computed::PaddingEdge::Fixed {0}};
       default:                              return padding;
     }
   }
@@ -1655,9 +1656,9 @@ namespace krys::web
     AdjustSliderThumbSize(style, element);
   }
 
-  style::PaddingBox RenderTheme::PopupInternalPaddingBox(const RenderStyle &) const noexcept
+  css::computed::PaddingBox RenderTheme::PopupInternalPaddingBox(const RenderStyle &) const noexcept
   {
-    return style::PaddingBox {style::PaddingEdge::Fixed {0}};
+    return css::computed::PaddingBox {css::computed::PaddingEdge::Fixed {0}};
   }
 
   void RenderTheme::PurgeCaches() noexcept

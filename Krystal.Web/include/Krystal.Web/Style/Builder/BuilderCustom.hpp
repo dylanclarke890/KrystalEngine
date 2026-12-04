@@ -243,13 +243,15 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline MarginEdge ForwardInheritedValue(const MarginEdge &value) noexcept
+  KRYS_NODISCARD inline css::computed::MarginEdge
+    ForwardInheritedValue(const css::computed::MarginEdge &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline PaddingEdge ForwardInheritedValue(const PaddingEdge &value) noexcept
+  KRYS_NODISCARD inline css::computed::PaddingEdge
+    ForwardInheritedValue(const css::computed::PaddingEdge &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -1674,7 +1676,8 @@ namespace krys::web::style
 
   inline void BuilderCustom::ApplyValuePaddingBottom(BuilderState &builderState, css::Value &value) noexcept
   {
-    builderState.Style().SetPaddingBottom(ConvertCSSValueToStyle<PaddingEdge>(builderState, value));
+    builderState.Style().SetPaddingBottom(
+      ConvertCSSValueToStyle<css::computed::PaddingEdge>(builderState, value));
     builderState.Style().SetHasExplicitlySetPaddingBottom(builderState.IsAuthorOrigin());
   }
 
@@ -1692,7 +1695,8 @@ namespace krys::web::style
 
   inline void BuilderCustom::ApplyValuePaddingLeft(BuilderState &builderState, css::Value &value) noexcept
   {
-    builderState.Style().SetPaddingLeft(ConvertCSSValueToStyle<PaddingEdge>(builderState, value));
+    builderState.Style().SetPaddingLeft(
+      ConvertCSSValueToStyle<css::computed::PaddingEdge>(builderState, value));
     builderState.Style().SetHasExplicitlySetPaddingLeft(builderState.IsAuthorOrigin());
   }
 
@@ -1710,7 +1714,8 @@ namespace krys::web::style
 
   inline void BuilderCustom::ApplyValuePaddingRight(BuilderState &builderState, css::Value &value) noexcept
   {
-    builderState.Style().SetPaddingRight(ConvertCSSValueToStyle<PaddingEdge>(builderState, value));
+    builderState.Style().SetPaddingRight(
+      ConvertCSSValueToStyle<css::computed::PaddingEdge>(builderState, value));
     builderState.Style().SetHasExplicitlySetPaddingRight(builderState.IsAuthorOrigin());
   }
 
@@ -1728,7 +1733,8 @@ namespace krys::web::style
 
   inline void BuilderCustom::ApplyValuePaddingTop(BuilderState &builderState, css::Value &value) noexcept
   {
-    builderState.Style().SetPaddingTop(ConvertCSSValueToStyle<PaddingEdge>(builderState, value));
+    builderState.Style().SetPaddingTop(
+      ConvertCSSValueToStyle<css::computed::PaddingEdge>(builderState, value));
     builderState.Style().SetHasExplicitlySetPaddingTop(builderState.IsAuthorOrigin());
   }
 

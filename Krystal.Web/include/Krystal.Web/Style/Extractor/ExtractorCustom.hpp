@@ -352,27 +352,28 @@ namespace krys::web::style
   struct MarginEdgeSharedAdaptor
   {
     template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, const MarginEdge &value, F functor) const noexcept
+    decltype(auto) ComputedValue(ExtractorState &state, const css::computed::MarginEdge &value,
+                                 F functor) const noexcept
     {
       auto rendererCanHaveTrimmedMargin = [](const RenderBox &renderer)
       {
-        auto marginTrimSide = []() -> MarginTrimSide
+        auto marginTrimSide = []() -> css::computed::MarginTrimSide
         {
           if constexpr (propertyID == css::PropertyId::MarginTop)
           {
-            return MarginTrimSide::BlockStart;
+            return css::computed::MarginTrimSide::BlockStart;
           }
           else if constexpr (propertyID == css::PropertyId::MarginRight)
           {
-            return MarginTrimSide::InlineEnd;
+            return css::computed::MarginTrimSide::InlineEnd;
           }
           else if constexpr (propertyID == css::PropertyId::MarginBottom)
           {
-            return MarginTrimSide::BlockEnd;
+            return css::computed::MarginTrimSide::BlockEnd;
           }
           else if constexpr (propertyID == css::PropertyId::MarginLeft)
           {
-            return MarginTrimSide::InlineStart;
+            return css::computed::MarginTrimSide::InlineStart;
           }
         };
 
@@ -401,7 +402,7 @@ namespace krys::web::style
         return false;
       };
 
-      auto toMarginTrimSide = [](const RenderBox &renderer) -> MarginTrimSide
+      auto toMarginTrimSide = [](const RenderBox &renderer) -> css::computed::MarginTrimSide
       {
         auto formattingContextRootStyle = [](const RenderBox &renderer) -> const RenderStyle &
         {
@@ -437,13 +438,13 @@ namespace krys::web::style
 
         switch (MapSidePhysicalToLogical(formattingContextRootStyle(renderer).GetWritingMode(), boxSide()))
         {
-          case LogicalBoxSide::BlockStart:  return MarginTrimSide::BlockStart;
-          case LogicalBoxSide::BlockEnd:    return MarginTrimSide::BlockEnd;
-          case LogicalBoxSide::InlineStart: return MarginTrimSide::InlineStart;
-          case LogicalBoxSide::InlineEnd:   return MarginTrimSide::InlineEnd;
+          case LogicalBoxSide::BlockStart:  return css::computed::MarginTrimSide::BlockStart;
+          case LogicalBoxSide::BlockEnd:    return css::computed::MarginTrimSide::BlockEnd;
+          case LogicalBoxSide::InlineStart: return css::computed::MarginTrimSide::InlineStart;
+          case LogicalBoxSide::InlineEnd:   return css::computed::MarginTrimSide::InlineEnd;
           default:
             krys_debug_assert_msg(false, "a physical side maps to a flow-relative side");
-            return MarginTrimSide::BlockStart;
+            return css::computed::MarginTrimSide::BlockStart;
         }
       };
 
@@ -504,7 +505,8 @@ namespace krys::web::style
   struct PaddingEdgeSharedAdaptor
   {
     template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, const PaddingEdge &value, F functor) const noexcept
+    decltype(auto) ComputedValue(ExtractorState &state, const css::computed::PaddingEdge &value,
+                                 F functor) const noexcept
     {
       const auto *renderBox = DynamicDowncast<RenderBox>(state.Renderer);
       if (!renderBox || value.IsFixed())

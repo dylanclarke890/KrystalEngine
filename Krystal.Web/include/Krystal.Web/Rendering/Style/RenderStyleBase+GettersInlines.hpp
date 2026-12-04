@@ -387,12 +387,12 @@ namespace krys::web
     return _computedStyle.GetInsetBox();
   }
 
-  inline const style::MarginBox &RenderStyleBase::GetMarginBox() const noexcept
+  inline const css::computed::MarginBox &RenderStyleBase::GetMarginBox() const noexcept
   {
     return _computedStyle.GetMarginBox();
   }
 
-  inline const style::PaddingBox &RenderStyleBase::GetPaddingBox() const noexcept
+  inline const css::computed::PaddingBox &RenderStyleBase::GetPaddingBox() const noexcept
   {
     return _computedStyle.GetPaddingBox();
   }

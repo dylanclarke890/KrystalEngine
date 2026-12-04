@@ -86,6 +86,16 @@ namespace krys::web
 
   using IntOutsets = RectEdges<int>;
 
+  namespace css::computed
+  {
+    struct MarginEdge;
+    struct MarginTrim;
+    struct PaddingEdge;
+
+    using MarginBox = MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
+    using PaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
+  }
+
   namespace style
   {
     class ChangedAnimatablePropertiesFunctions;
@@ -160,8 +170,6 @@ namespace krys::web
     struct LineHeight;
     struct LineWidth;
     struct ListStyleType;
-    struct MarginEdge;
-    struct MarginTrim;
     struct MaskBorder;
     struct MaskBorderOutset;
     struct MaskBorderRepeat;
@@ -181,7 +189,6 @@ namespace krys::web
     struct OffsetRotate;
     struct Opacity;
     struct Orphans;
-    struct PaddingEdge;
     struct Perspective;
     struct Position;
     struct PositionAnchor;
@@ -279,11 +286,9 @@ namespace krys::web
     using FlexShrink = Number<css::NonNegative, float>;
     using InsetBox = css::MinimallySerialisingSpaceSeparatedRectEdges<InsetEdge>;
     using LineWidthBox = css::MinimallySerialisingSpaceSeparatedRectEdges<LineWidth>;
-    using MarginBox = css::MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
     using MaskLayers = CoordinatedValueList<MaskLayer>;
     using ObjectPosition = Position;
     using Order = Integer<>;
-    using PaddingBox = css::MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
     using PerspectiveOrigin = Position;
     using PerspectiveOriginX = PositionX;
     using PerspectiveOriginY = PositionY;
@@ -630,13 +635,13 @@ namespace krys::web
 
       inline const InsetBox &GetInsetBox() const;
 
-      inline const MarginBox &GetMarginBox() const;
+      inline const css::computed::MarginBox &GetMarginBox() const;
 
       inline const MaskBorder &MaskBorder() const;
 
       inline const MaskLayers &MaskLayers() const;
 
-      inline const PaddingBox &GetPaddingBox() const;
+      inline const css::computed::PaddingBox &GetPaddingBox() const;
 
       inline const PerspectiveOrigin &PerspectiveOrigin() const;
 
@@ -670,13 +675,13 @@ namespace krys::web
 
       inline void SetInsetBox(InsetBox &&) noexcept;
 
-      inline void SetMarginBox(MarginBox &&) noexcept;
+      inline void SetMarginBox(css::computed::MarginBox &&) noexcept;
 
       inline void SetMaskBorder(style::MaskBorder &&) noexcept;
 
       inline void SetMaskLayers(style::MaskLayers &&) noexcept;
 
-      inline void SetPaddingBox(PaddingBox &&) noexcept;
+      inline void SetPaddingBox(css::computed::PaddingBox &&) noexcept;
 
       inline void SetPerspectiveOrigin(style::PerspectiveOrigin &&) noexcept;
 

@@ -41,6 +41,7 @@
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
+#include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImageClient.hpp"
@@ -48,7 +49,6 @@
 #include "Krystal.Web/Rendering/Selection/RenderObjectHighlightState.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/VisibleRectContext.hpp"
-#include "Krystal.Web/Style/Values/Box/MarginTrim.hpp"
 #include "Krystal.Web/Style/Values/Color/ColorOptions.hpp"
 
 namespace krys
@@ -2098,7 +2098,7 @@ namespace krys::web
     {
       // Dirty bit was set with MarkingBehavior::MarkOnlyThis
       bool PreferredLogicalWidthsNeedUpdateIsMarkOnlyThis {false};
-      EnumSet<style::MarginTrimSide> TrimmedMargins;
+      EnumSet<css::computed::MarginTrimSide> TrimmedMargins;
       bool HasOutlineAutoAncestor {false};
 
       // From RenderElement

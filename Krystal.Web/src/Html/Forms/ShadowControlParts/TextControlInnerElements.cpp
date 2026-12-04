@@ -211,8 +211,8 @@ namespace krys::web::html
     {
       styleStyle.SetTextOverflow(inputElement->ShouldTruncateText(*shadowHostStyle) ? TextOverflow::Ellipsis
                                                                                     : TextOverflow::Clip);
-      styleStyle.SetPaddingTop(style::PaddingEdge::Fixed {0});
-      styleStyle.SetPaddingBottom(style::PaddingEdge::Fixed {0});
+      styleStyle.SetPaddingTop(css::computed::PaddingEdge::Fixed {0});
+      styleStyle.SetPaddingBottom(css::computed::PaddingEdge::Fixed {0});
     }
 
     RenderTheme::Singleton().AdjustTextControlInnerPlaceholderStyle(styleStyle, *shadowHostStyle,

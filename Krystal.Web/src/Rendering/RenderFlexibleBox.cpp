@@ -1380,13 +1380,13 @@ namespace krys::web
     auto marginTrim = Style().MarginTrim();
     auto isRowsFlexbox = IsHorizontalFlow();
     if (auto *flexItem = FirstInFlowChildBox();
-        flexItem && marginTrim.Contains(style::MarginTrimSide::InlineStart))
+        flexItem && marginTrim.Contains(css::computed::MarginTrimSide::InlineStart))
     {
       (isRowsFlexbox ? _marginTrimItems.ItemsAtFlexLineStart : _marginTrimItems.ItemsOnFirstFlexLine)
         .insert(flexItem);
     }
     if (auto *flexItem = LastInFlowChildBox();
-        flexItem && marginTrim.Contains(style::MarginTrimSide::InlineEnd))
+        flexItem && marginTrim.Contains(css::computed::MarginTrimSide::InlineEnd))
     {
       (isRowsFlexbox ? _marginTrimItems.ItemsAtFlexLineEnd : _marginTrimItems.ItemsOnLastFlexLine)
         .insert(flexItem);
@@ -1398,8 +1398,8 @@ namespace krys::web
                                                          LayoutUnit lineBreakLength) const noexcept
   {
     auto marginTrim = Style().MarginTrim();
-    if ((IsHorizontalFlow() && marginTrim.Contains(style::MarginTrimSide::InlineEnd))
-        || (IsColumnFlow() && marginTrim.Contains(style::MarginTrimSide::BlockEnd)))
+    if ((IsHorizontalFlow() && marginTrim.Contains(css::computed::MarginTrimSide::InlineEnd))
+        || (IsColumnFlow() && marginTrim.Contains(css::computed::MarginTrimSide::BlockEnd)))
     {
       return sumHypotheticalMainSize + flexLayoutItem.HypotheticalMainAxisMarginBoxSize()
                - FlowAwareMarginEndForFlexItem(*flexLayoutItem.Renderer)
@@ -1467,22 +1467,22 @@ namespace krys::web
     return marginStart + marginEnd;
   }
 
-  bool RenderFlexibleBox::IsChildEligibleForMarginTrim(style::MarginTrimSide marginTrimSide,
+  bool RenderFlexibleBox::IsChildEligibleForMarginTrim(css::computed::MarginTrimSide marginTrimSide,
                                                        const RenderBox &flexItem) const noexcept
   {
     krys_debug_assert(Style().MarginTrim().Contains(marginTrimSide));
-    auto isMarginParallelWithMainAxis = [this](style::MarginTrimSide marginTrimSide)
+    auto isMarginParallelWithMainAxis = [this](css::computed::MarginTrimSide marginTrimSide)
     {
       if (IsHorizontalFlow())
       {
-        return marginTrimSide == style::MarginTrimSide::BlockStart
-               || marginTrimSide == style::MarginTrimSide::BlockEnd;
+        return marginTrimSide == css::computed::MarginTrimSide::BlockStart
+               || marginTrimSide == css::computed::MarginTrimSide::BlockEnd;
       }
-      return marginTrimSide == style::MarginTrimSide::InlineStart
-             || marginTrimSide == style::MarginTrimSide::InlineEnd;
+      return marginTrimSide == css::computed::MarginTrimSide::InlineStart
+             || marginTrimSide == css::computed::MarginTrimSide::InlineEnd;
     };
-    auto isStartSide = marginTrimSide == style::MarginTrimSide::BlockStart
-                       || marginTrimSide == style::MarginTrimSide::InlineStart;
+    auto isStartSide = marginTrimSide == css::computed::MarginTrimSide::BlockStart
+                       || marginTrimSide == css::computed::MarginTrimSide::InlineStart;
     if (isMarginParallelWithMainAxis(marginTrimSide))
     {
       return isStartSide ? _marginTrimItems.ItemsOnFirstFlexLine.contains(&flexItem)
@@ -1496,36 +1496,36 @@ namespace krys::web
   {
     if (IsHorizontalFlow())
     {
-      return Style().MarginTrim().Contains(style::MarginTrimSide::InlineStart);
+      return Style().MarginTrim().Contains(css::computed::MarginTrimSide::InlineStart);
     }
-    return Style().MarginTrim().Contains(style::MarginTrimSide::BlockStart);
+    return Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockStart);
   }
 
   bool RenderFlexibleBox::ShouldTrimMainAxisMarginEnd() const noexcept
   {
     if (IsHorizontalFlow())
     {
-      return Style().MarginTrim().Contains(style::MarginTrimSide::InlineEnd);
+      return Style().MarginTrim().Contains(css::computed::MarginTrimSide::InlineEnd);
     }
-    return Style().MarginTrim().Contains(style::MarginTrimSide::BlockEnd);
+    return Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd);
   }
 
   bool RenderFlexibleBox::ShouldTrimCrossAxisMarginStart() const noexcept
   {
     if (IsHorizontalFlow())
     {
-      return Style().MarginTrim().Contains(style::MarginTrimSide::BlockStart);
+      return Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockStart);
     }
-    return Style().MarginTrim().Contains(style::MarginTrimSide::InlineStart);
+    return Style().MarginTrim().Contains(css::computed::MarginTrimSide::InlineStart);
   }
 
   bool RenderFlexibleBox::ShouldTrimCrossAxisMarginEnd() const noexcept
   {
     if (IsHorizontalFlow())
     {
-      return Style().MarginTrim().Contains(style::MarginTrimSide::BlockEnd);
+      return Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd);
     }
-    return Style().MarginTrim().Contains(style::MarginTrimSide::InlineEnd);
+    return Style().MarginTrim().Contains(css::computed::MarginTrimSide::InlineEnd);
   }
 
   void RenderFlexibleBox::TrimMainAxisMarginStart(const FlexLayoutItem &flexLayoutItem) noexcept
@@ -1533,8 +1533,9 @@ namespace krys::web
     auto horizontalFlow = IsHorizontalFlow();
     flexLayoutItem.MainAxisMargin -= horizontalFlow ? flexLayoutItem.Renderer->MarginStart(GetWritingMode())
                                                     : flexLayoutItem.Renderer->MarginBefore(GetWritingMode());
-    SetTrimmedMarginForChild(*flexLayoutItem.Renderer, horizontalFlow ? style::MarginTrimSide::InlineStart
-                                                                      : style::MarginTrimSide::BlockStart);
+    SetTrimmedMarginForChild(*flexLayoutItem.Renderer, horizontalFlow
+                                                         ? css::computed::MarginTrimSide::InlineStart
+                                                         : css::computed::MarginTrimSide::BlockStart);
     _marginTrimItems.ItemsAtFlexLineStart.insert(flexLayoutItem.Renderer);
   }
 
@@ -1543,23 +1544,25 @@ namespace krys::web
     auto horizontalFlow = IsHorizontalFlow();
     flexLayoutItem.MainAxisMargin -= horizontalFlow ? flexLayoutItem.Renderer->MarginEnd(GetWritingMode())
                                                     : flexLayoutItem.Renderer->MarginAfter(GetWritingMode());
-    SetTrimmedMarginForChild(*flexLayoutItem.Renderer, horizontalFlow ? style::MarginTrimSide::InlineEnd
-                                                                      : style::MarginTrimSide::BlockEnd);
+    SetTrimmedMarginForChild(*flexLayoutItem.Renderer, horizontalFlow
+                                                         ? css::computed::MarginTrimSide::InlineEnd
+                                                         : css::computed::MarginTrimSide::BlockEnd);
     _marginTrimItems.ItemsAtFlexLineEnd.insert(flexLayoutItem.Renderer);
   }
 
   void RenderFlexibleBox::TrimCrossAxisMarginStart(const FlexLayoutItem &flexLayoutItem) noexcept
   {
     SetTrimmedMarginForChild(*flexLayoutItem.Renderer, IsHorizontalFlow()
-                                                         ? style::MarginTrimSide::BlockStart
-                                                         : style::MarginTrimSide::InlineStart);
+                                                         ? css::computed::MarginTrimSide::BlockStart
+                                                         : css::computed::MarginTrimSide::InlineStart);
     _marginTrimItems.ItemsOnFirstFlexLine.insert(flexLayoutItem.Renderer);
   }
 
   void RenderFlexibleBox::TrimCrossAxisMarginEnd(const FlexLayoutItem &flexLayoutItem) noexcept
   {
-    SetTrimmedMarginForChild(*flexLayoutItem.Renderer, IsHorizontalFlow() ? style::MarginTrimSide::BlockEnd
-                                                                          : style::MarginTrimSide::InlineEnd);
+    SetTrimmedMarginForChild(*flexLayoutItem.Renderer, IsHorizontalFlow()
+                                                         ? css::computed::MarginTrimSide::BlockEnd
+                                                         : css::computed::MarginTrimSide::InlineEnd);
     _marginTrimItems.ItemsOnLastFlexLine.insert(flexLayoutItem.Renderer);
   }
 
@@ -2359,7 +2362,7 @@ namespace krys::web
     return *ascent + FlowAwareMarginBeforeForFlexItem(flexItem);
   }
 
-  LayoutUnit RenderFlexibleBox::ComputeFlexItemMarginValue(const style::MarginEdge &margin) noexcept
+  LayoutUnit RenderFlexibleBox::ComputeFlexItemMarginValue(const css::computed::MarginEdge &margin) noexcept
   {
     // When resolving the margins, we use the content size for resolving percent and calc (for percents in
     // calc expressions) margins. Fortunately, percent margins are always computed with respect to the block's
@@ -2618,7 +2621,7 @@ namespace krys::web
       flexibleBox->ResetHasDefiniteHeight();
     }
 
-    if (everHadLayout && flexItem.HasTrimmedMargin(Maybe<style::MarginTrimSide> {}))
+    if (everHadLayout && flexItem.HasTrimmedMargin(Maybe<css::computed::MarginTrimSide> {}))
     {
       flexItem.ClearTrimmedMarginsMarkings();
     }

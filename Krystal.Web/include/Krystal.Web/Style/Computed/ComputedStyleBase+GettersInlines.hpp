@@ -341,12 +341,12 @@ namespace krys::web::style
     return _nonInheritedData->SurroundData->Inset;
   }
 
-  inline const MarginBox &ComputedStyleBase::GetMarginBox() const
+  inline const css::computed::MarginBox &ComputedStyleBase::GetMarginBox() const
   {
     return _nonInheritedData->SurroundData->Margin;
   }
 
-  inline const PaddingBox &ComputedStyleBase::GetPaddingBox() const
+  inline const css::computed::PaddingBox &ComputedStyleBase::GetPaddingBox() const
   {
     return _nonInheritedData->SurroundData->Padding;
   }

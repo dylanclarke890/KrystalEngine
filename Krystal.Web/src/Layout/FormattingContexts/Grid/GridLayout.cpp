@@ -37,7 +37,7 @@ namespace krys::web::layout
 {
   namespace
   {
-    KRYS_NODISCARD LayoutUnit FixedMargin(const style::MarginEdge &margin,
+    KRYS_NODISCARD LayoutUnit FixedMargin(const css::computed::MarginEdge &margin,
                                           const style::ZoomFactor &zoomFactor) noexcept
     {
       if (auto fixedMargin = margin.TryFixed())

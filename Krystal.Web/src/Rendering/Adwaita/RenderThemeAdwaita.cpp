@@ -270,11 +270,12 @@ namespace krys::web
     AdjustMenuListStyle(style, element);
   }
 
-  style::PaddingBox RenderThemeAdwaita::PopupInternalPaddingBox(const RenderStyle &style) const noexcept
+  css::computed::PaddingBox
+    RenderThemeAdwaita::PopupInternalPaddingBox(const RenderStyle &style) const noexcept
   {
     if (style.UsedAppearance() == StyleAppearance::None)
     {
-      return style::PaddingBox {style::PaddingEdge::Fixed {0}};
+      return css::computed::PaddingBox {css::computed::PaddingEdge::Fixed {0}};
     }
 
     auto zoomedArrowSize = MenuListButtonArrowSize * style.UsedZoom();
@@ -284,10 +285,10 @@ namespace krys::web
       static_cast<int32>(MenuListButtonPadding + (style.GetWritingMode().IsBidiLTR() ? zoomedArrowSize : 0));
 
     return {
-      style::PaddingEdge::Fixed {static_cast<float>(MenuListButtonPadding)},
-      style::PaddingEdge::Fixed {static_cast<float>(rightPadding)},
-      style::PaddingEdge::Fixed {static_cast<float>(MenuListButtonPadding)},
-      style::PaddingEdge::Fixed {static_cast<float>(leftPadding)},
+      css::computed::PaddingEdge::Fixed {static_cast<float>(MenuListButtonPadding)},
+      css::computed::PaddingEdge::Fixed {static_cast<float>(rightPadding)},
+      css::computed::PaddingEdge::Fixed {static_cast<float>(MenuListButtonPadding)},
+      css::computed::PaddingEdge::Fixed {static_cast<float>(leftPadding)},
     };
   }
 
@@ -345,11 +346,11 @@ namespace krys::web
     // Add a margin to place the button at end of the input field.
     if (style.IsLeftToRightDirection())
     {
-      style.SetMarginRight(style::MarginEdge::Fixed {-2});
+      style.SetMarginRight(css::computed::MarginEdge::Fixed {-2});
     }
     else
     {
-      style.SetMarginLeft(style::MarginEdge::Fixed {-2});
+      style.SetMarginLeft(css::computed::MarginEdge::Fixed {-2});
     }
   }
 

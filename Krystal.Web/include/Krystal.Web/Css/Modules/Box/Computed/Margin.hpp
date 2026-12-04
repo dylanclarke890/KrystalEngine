@@ -27,32 +27,35 @@
 
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'margin-*'> = auto | <length-percentage>
   // https://drafts.csswg.org/css-box/#margin-physical
-  struct MarginEdge : LengthWrapperBase<LengthPercentage<css::AllUnzoomed>, css::keywords::Auto>
+  struct MarginEdge : style::LengthWrapperBase<style::LengthPercentage<AllUnzoomed>, keywords::Auto>
   {
     using Base::Base;
     using Base::HasQuirk;
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsAuto() const noexcept
     {
-      return HoldsAlternative<css::keywords::Auto>();
+      return HoldsAlternative<keywords::Auto>();
     }
-  };
-
-  template <>
-  struct CSSValueConversion<MarginEdge>
-  {
-    KRYS_NODISCARD MarginEdge operator()(BuilderState &, const css::Value &) noexcept;
-
-    KRYS_NODISCARD MarginEdge operator()(BuilderState &, const css::PrimitiveValue &) noexcept;
   };
 
   // <'margin'> = <'margin-top'>{1,4}
   // https://drafts.csswg.org/css-box/#propdef-margin
-  using MarginBox = css::MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
+  using MarginBox = MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::MarginEdge)
+namespace krys::web::style
+{
+  template <>
+  struct CSSValueConversion<css::computed::MarginEdge>
+  {
+    KRYS_NODISCARD css::computed::MarginEdge operator()(BuilderState &, const css::Value &) noexcept;
+
+    KRYS_NODISCARD css::computed::MarginEdge operator()(BuilderState &, const css::PrimitiveValue &) noexcept;
+  };
+}
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MarginEdge)

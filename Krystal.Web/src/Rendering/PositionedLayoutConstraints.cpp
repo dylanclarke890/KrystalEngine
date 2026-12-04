@@ -59,8 +59,9 @@ namespace krys::web
                                                              : selfStyleOverride.AlignSelf().Resolve()),
         _defaultAnchorBox(NeedsAnchor() ? style::AnchorPositionEvaluator::DefaultAnchorForBox(renderer)
                                         : nullptr),
-        _marginBefore(style::MarginEdge::Fixed {0}), _marginAfter(style::MarginEdge::Fixed {0}),
-        _insetBefore(style::InsetEdge::Fixed {0}), _insetAfter(style::InsetEdge::Fixed {0})
+        _marginBefore(css::computed::MarginEdge::Fixed {0}),
+        _marginAfter(css::computed::MarginEdge::Fixed {0}), _insetBefore(style::InsetEdge::Fixed {0}),
+        _insetAfter(style::InsetEdge::Fixed {0})
   {
     krys_debug_assert(_container);
 
@@ -783,11 +784,11 @@ namespace krys::web
         // Unclear if this is spec-compliant, but it is the current interop behavior.
         if (_marginBefore.IsAuto())
         {
-          _marginBefore = style::MarginEdge::Fixed {0};
+          _marginBefore = css::computed::MarginEdge::Fixed {0};
         }
         if (_marginAfter.IsAuto())
         {
-          _marginAfter = style::MarginEdge::Fixed {0};
+          _marginAfter = css::computed::MarginEdge::Fixed {0};
         }
         return;
       }

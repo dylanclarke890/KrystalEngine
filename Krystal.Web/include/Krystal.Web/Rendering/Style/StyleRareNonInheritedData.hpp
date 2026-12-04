@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionArea.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbacks.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
-#include "Krystal.Web/Style/Values/Box/MarginTrim.hpp"
 #include "Krystal.Web/Style/Values/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/Contain/Contain.hpp"
 #include "Krystal.Web/Style/Values/Contain/ContainerName.hpp"

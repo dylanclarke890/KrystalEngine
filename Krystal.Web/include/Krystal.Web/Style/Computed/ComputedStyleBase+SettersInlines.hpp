@@ -351,12 +351,12 @@ namespace krys::web::style
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Inset, krys::move(box));
   }
 
-  inline void ComputedStyleBase::SetMarginBox(MarginBox &&box) noexcept
+  inline void ComputedStyleBase::SetMarginBox(css::computed::MarginBox &&box) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Margin, krys::move(box));
   }
 
-  inline void ComputedStyleBase::SetPaddingBox(PaddingBox &&box) noexcept
+  inline void ComputedStyleBase::SetPaddingBox(css::computed::PaddingBox &&box) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Padding, krys::move(box));
   }

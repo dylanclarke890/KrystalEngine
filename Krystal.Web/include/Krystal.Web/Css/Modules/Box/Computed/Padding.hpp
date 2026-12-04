@@ -27,18 +27,18 @@
 
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'padding-*'> = <length-percentage [0,∞]>
   // https://drafts.csswg.org/css-box/#padding-physical
-  struct PaddingEdge : LengthWrapperBase<LengthPercentage<css::NonNegativeUnzoomed>>
+  struct PaddingEdge : style::LengthWrapperBase<style::LengthPercentage<NonNegativeUnzoomed>>
   {
     using Base::Base;
   };
 
   // <'padding'> = <'padding-top'>{1,4}
   // https://drafts.csswg.org/css-box/#propdef-padding
-  using PaddingBox = css::MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
+  using PaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::PaddingEdge)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PaddingEdge)

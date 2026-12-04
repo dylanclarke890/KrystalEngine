@@ -171,6 +171,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Calc/TreeSerialisation.cpp
   tests/Css/Calc/TreeSimplification.cpp
   tests/Css/Calc/Value.cpp
+  tests/Css/Modules/Box/BoxComputed.cpp
+  tests/Css/Modules/Box/BoxParsing.cpp
   tests/Css/Modules/Contain/ContentVisibilityDocumentState.cpp
   tests/Css/CSSOM/CSSComputedStyleDeclaration.cpp
   tests/Css/CSSOM/CSSContainerRule.cpp
@@ -218,7 +220,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/Animations.cpp
   tests/Css/Properties/Consumers/Attr.cpp
   tests/Css/Properties/Consumers/Background.cpp
-  tests/Css/Properties/Consumers/Box.cpp
   tests/Css/Properties/Consumers/Color.cpp
   tests/Css/Properties/Consumers/ColorAdjust.cpp
   tests/Css/Properties/Consumers/Content.cpp
@@ -857,7 +858,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Values/Animations/AnimationGroups.cpp
   tests/Style/Values/Backgrounds/Backgrounds.cpp
   tests/Style/Values/Borders/Borders.cpp
-  tests/Style/Values/Box/Box.cpp
   tests/Style/Values/Color/Color.cpp
   tests/Style/Values/Color/ColorConversion.cpp
   tests/Style/Values/Color/DynamicRangeLimit.cpp

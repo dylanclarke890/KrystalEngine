@@ -329,13 +329,13 @@ namespace krys::web
 
     KRYS_NODISCARD inline const style::InsetBox &GetInsetBox() const noexcept;
 
-    KRYS_NODISCARD inline const style::MarginBox &GetMarginBox() const noexcept;
+    KRYS_NODISCARD inline const css::computed::MarginBox &GetMarginBox() const noexcept;
 
     KRYS_NODISCARD inline const style::MaskBorder &MaskBorder() const noexcept;
 
     KRYS_NODISCARD inline const style::MaskLayers &MaskLayers() const noexcept;
 
-    KRYS_NODISCARD inline const style::PaddingBox &GetPaddingBox() const noexcept;
+    KRYS_NODISCARD inline const css::computed::PaddingBox &GetPaddingBox() const noexcept;
 
     KRYS_NODISCARD inline const style::PerspectiveOrigin &PerspectiveOrigin() const noexcept;
 
@@ -369,13 +369,13 @@ namespace krys::web
 
     inline void SetInsetBox(style::InsetBox &&) noexcept;
 
-    inline void SetMarginBox(style::MarginBox &&) noexcept;
+    inline void SetMarginBox(css::computed::MarginBox &&) noexcept;
 
     inline void SetMaskBorder(style::MaskBorder &&) noexcept;
 
     inline void SetMaskLayers(style::MaskLayers &&) noexcept;
 
-    inline void SetPaddingBox(style::PaddingBox &&) noexcept;
+    inline void SetPaddingBox(css::computed::PaddingBox &&) noexcept;
 
     inline void SetPerspectiveOrigin(style::PerspectiveOrigin &&) noexcept;
 

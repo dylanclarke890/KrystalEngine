@@ -2516,24 +2516,24 @@ namespace krys::web
     }
   }
 
-  bool RenderGrid::IsChildEligibleForMarginTrim(style::MarginTrimSide marginTrimSide,
+  bool RenderGrid::IsChildEligibleForMarginTrim(css::computed::MarginTrimSide marginTrimSide,
                                                 const RenderBox &gridItem) const noexcept
   {
     krys_debug_assert(Style().MarginTrim().Contains(marginTrimSide));
 
-    auto isTrimmingBlockDirection = marginTrimSide == style::MarginTrimSide::BlockStart
-                                    || marginTrimSide == style::MarginTrimSide::BlockEnd;
+    auto isTrimmingBlockDirection = marginTrimSide == css::computed::MarginTrimSide::BlockStart
+                                    || marginTrimSide == css::computed::MarginTrimSide::BlockEnd;
     auto itemGridSpan =
       isTrimmingBlockDirection
         ? CurrentGrid().GridItemSpanIgnoringCollapsedTracks(gridItem, GridTrackSizingDirection::Rows)
         : CurrentGrid().GridItemSpanIgnoringCollapsedTracks(gridItem, GridTrackSizingDirection::Columns);
     switch (marginTrimSide)
     {
-      case style::MarginTrimSide::BlockStart:
-      case style::MarginTrimSide::InlineStart: return !itemGridSpan.StartLine();
-      case style::MarginTrimSide::BlockEnd:
+      case css::computed::MarginTrimSide::BlockStart:
+      case css::computed::MarginTrimSide::InlineStart: return !itemGridSpan.StartLine();
+      case css::computed::MarginTrimSide::BlockEnd:
         return itemGridSpan.EndLine() == CurrentGrid().NumTracks(GridTrackSizingDirection::Rows);
-      case style::MarginTrimSide::InlineEnd:
+      case css::computed::MarginTrimSide::InlineEnd:
         return itemGridSpan.EndLine() == CurrentGrid().NumTracks(GridTrackSizingDirection::Columns);
     }
     krys_debug_assert(false);

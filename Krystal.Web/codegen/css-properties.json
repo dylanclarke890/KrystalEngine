@@ -5208,8 +5208,8 @@
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/box.html#propdef-margin"
+        "module": "css-box-4",
+        "url": "https://drafts.csswg.org/css-box-4/#propdef-margin"
       }
     },
     "margin-block": {
@@ -5276,7 +5276,7 @@
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::MarginEdge",
+        "render-style-type": "css::computed::MarginEdge",
         "parser-grammar": "<length-percentage anchor-size=allowed> | auto"
       },
       "specification": {
@@ -5349,7 +5349,7 @@
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::MarginEdge",
+        "render-style-type": "css::computed::MarginEdge",
         "parser-grammar": "<length-percentage anchor-size=allowed> | auto"
       },
       "specification": {
@@ -5375,7 +5375,7 @@
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::MarginEdge",
+        "render-style-type": "css::computed::MarginEdge",
         "parser-grammar": "<length-percentage anchor-size=allowed> | auto"
       },
       "specification": {
@@ -5401,7 +5401,7 @@
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::MarginEdge",
+        "render-style-type": "css::computed::MarginEdge",
         "parser-grammar": "<length-percentage anchor-size=allowed> | auto"
       },
       "specification": {
@@ -5424,7 +5424,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "raw",
-        "render-style-type": "style::MarginTrim",
+        "render-style-type": "css::computed::MarginTrim",
         "parser-function": "ConsumeMarginTrim",
         "parser-grammar": "none | [ block || inline ] | [ block-start || inline-start || block-end || inline-end ]",
         "parser-grammar-unused": true,
@@ -6733,8 +6733,8 @@
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/box.html#propdef-padding"
+        "module": "css-box-4",
+        "url": "https://drafts.csswg.org/css-box-4/#propdef-padding"
       }
     },
     "padding-block": {
@@ -6804,12 +6804,12 @@
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::PaddingEdge",
+        "render-style-type": "css::computed::PaddingEdge",
         "parser-grammar": "<length-percentage [0,inf]>"
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/box.html#propdef-padding-bottom"
+        "module": "css-box-4",
+        "url": "https://drafts.csswg.org/css-box-4/#padding-physical"
       }
     },
     "padding-inline": {
@@ -6879,12 +6879,12 @@
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::PaddingEdge",
+        "render-style-type": "css::computed::PaddingEdge",
         "parser-grammar": "<length-percentage [0,inf]>"
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/box.html#propdef-padding-left"
+        "module": "css-box-4",
+        "url": "https://drafts.csswg.org/css-box-4/#padding-physical"
       }
     },
     "padding-right": {
@@ -6909,12 +6909,12 @@
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::PaddingEdge",
+        "render-style-type": "css::computed::PaddingEdge",
         "parser-grammar": "<length-percentage [0,inf]>"
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/box.html#propdef-padding-right"
+        "module": "css-box-4",
+        "url": "https://drafts.csswg.org/css-box-4/#padding-physical"
       }
     },
     "padding-top": {
@@ -6939,12 +6939,12 @@
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::PaddingEdge",
+        "render-style-type": "css::computed::PaddingEdge",
         "parser-grammar": "<length-percentage [0,inf]>"
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/box.html#propdef-padding-top"
+        "module": "css-box-4",
+        "url": "https://drafts.csswg.org/css-box-4/#padding-physical"
       }
     },
     "page-break-after": {

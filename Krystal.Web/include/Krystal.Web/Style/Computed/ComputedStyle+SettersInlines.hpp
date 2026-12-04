@@ -89,12 +89,12 @@ namespace krys::web::style
 
   inline void ComputedStyle::ResetMargin() noexcept
   {
-    SetMarginBox(MarginBox {0_css_px});
+    SetMarginBox(css::computed::MarginBox {0_css_px});
   }
 
   inline void ComputedStyle::ResetPadding() noexcept
   {
-    SetPaddingBox(PaddingBox {0_css_px});
+    SetPaddingBox(css::computed::PaddingBox {0_css_px});
   }
 
   inline void ComputedStyle::ResetBorder() noexcept

@@ -547,8 +547,8 @@ namespace krys::web
     };
 
     auto [marginStart, marginEnd] = IsInside() ? marginsForInsideMarker() : marginsForOutsideMarker();
-    MutableStyle().SetMarginStart(style::MarginEdge::Fixed {marginStart.ToFloat()});
-    MutableStyle().SetMarginEnd(style::MarginEdge::Fixed {marginEnd.ToFloat()});
+    MutableStyle().SetMarginStart(css::computed::MarginEdge::Fixed {marginStart.ToFloat()});
+    MutableStyle().SetMarginEnd(css::computed::MarginEdge::Fixed {marginEnd.ToFloat()});
   }
 
   bool RenderListMarker::IsInside() const noexcept

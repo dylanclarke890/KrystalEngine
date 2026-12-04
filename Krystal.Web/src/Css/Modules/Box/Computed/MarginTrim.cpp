@@ -22,27 +22,30 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Box/MarginTrim.hpp"
+#include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::style
 {
-  MarginTrim CSSValueConversion<MarginTrim>::operator()(BuilderState &state, const css::Value &value) noexcept
+  css::computed::MarginTrim
+    CSSValueConversion<css::computed::MarginTrim>::operator()(BuilderState &state,
+                                                              const css::Value &value) noexcept
   {
     // See if value is "block" or "inline" before trying to parse a list
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
       switch (primitiveValue->ValueId())
       {
-        case css::ValueId::Block: return {style::MarginTrimSide::BlockStart, style::MarginTrimSide::BlockEnd};
+        case css::ValueId::Block:
+          return {css::computed::MarginTrimSide::BlockStart, css::computed::MarginTrimSide::BlockEnd};
         case css::ValueId::Inline:
-          return {style::MarginTrimSide::InlineStart, style::MarginTrimSide::InlineEnd};
-        case css::ValueId::BlockStart:  return {style::MarginTrimSide::BlockStart};
-        case css::ValueId::BlockEnd:    return {style::MarginTrimSide::BlockEnd};
-        case css::ValueId::InlineStart: return {style::MarginTrimSide::InlineStart};
-        case css::ValueId::InlineEnd:   return {style::MarginTrimSide::InlineEnd};
+          return {css::computed::MarginTrimSide::InlineStart, css::computed::MarginTrimSide::InlineEnd};
+        case css::ValueId::BlockStart:  return {css::computed::MarginTrimSide::BlockStart};
+        case css::ValueId::BlockEnd:    return {css::computed::MarginTrimSide::BlockEnd};
+        case css::ValueId::InlineStart: return {css::computed::MarginTrimSide::InlineStart};
+        case css::ValueId::InlineEnd:   return {css::computed::MarginTrimSide::InlineEnd};
         default:                        state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::None {};
       }
     }
@@ -53,21 +56,23 @@ namespace krys::web::style
       return css::keywords::None {};
     }
 
-    MarginTrimSideEnumSet result;
+    css::computed::MarginTrimSideEnumSet result;
     for (const auto &item : *list)
     {
       switch (item.ValueId())
       {
         case css::ValueId::Block:
-          result.Value.Add({style::MarginTrimSide::BlockStart, style::MarginTrimSide::BlockEnd});
+          result.Value.Add(
+            {css::computed::MarginTrimSide::BlockStart, css::computed::MarginTrimSide::BlockEnd});
           break;
         case css::ValueId::Inline:
-          result.Value.Add({style::MarginTrimSide::InlineStart, style::MarginTrimSide::InlineEnd});
+          result.Value.Add(
+            {css::computed::MarginTrimSide::InlineStart, css::computed::MarginTrimSide::InlineEnd});
           break;
-        case css::ValueId::BlockStart:  result.Value.Add(style::MarginTrimSide::BlockStart); break;
-        case css::ValueId::BlockEnd:    result.Value.Add(style::MarginTrimSide::BlockEnd); break;
-        case css::ValueId::InlineStart: result.Value.Add(style::MarginTrimSide::InlineStart); break;
-        case css::ValueId::InlineEnd:   result.Value.Add(style::MarginTrimSide::InlineEnd); break;
+        case css::ValueId::BlockStart:  result.Value.Add(css::computed::MarginTrimSide::BlockStart); break;
+        case css::ValueId::BlockEnd:    result.Value.Add(css::computed::MarginTrimSide::BlockEnd); break;
+        case css::ValueId::InlineStart: result.Value.Add(css::computed::MarginTrimSide::InlineStart); break;
+        case css::ValueId::InlineEnd:   result.Value.Add(css::computed::MarginTrimSide::InlineEnd); break;
         default:                        state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::None {};
       }
     }

@@ -449,7 +449,7 @@ namespace krys::web
 
     void TrimCrossAxisMarginEnd(const FlexLayoutItem &flexLayoutItem) noexcept;
 
-    KRYS_NODISCARD bool IsChildEligibleForMarginTrim(style::MarginTrimSide marginTrimSide,
+    KRYS_NODISCARD bool IsChildEligibleForMarginTrim(css::computed::MarginTrimSide marginTrimSide,
                                                      const RenderBox &flexItem) const noexcept final;
 
     KRYS_NODISCARD bool CanFitItemWithTrimmedMarginEnd(const FlexLayoutItem &flexLayoutItem,
@@ -471,7 +471,7 @@ namespace krys::web
 
     KRYS_NODISCARD LayoutUnit MarginBoxAscentForFlexItem(const RenderBox &flexItem) noexcept;
 
-    KRYS_NODISCARD LayoutUnit ComputeFlexItemMarginValue(const style::MarginEdge &margin) noexcept;
+    KRYS_NODISCARD LayoutUnit ComputeFlexItemMarginValue(const css::computed::MarginEdge &margin) noexcept;
 
     void PrepareOrderIteratorAndMargins() noexcept;
 

@@ -1308,12 +1308,13 @@ namespace krys::web
     SetMarginEnd(value, Style().GetWritingMode());
   }
 
-  bool RenderBox::ShouldTrimChildMargin(style::MarginTrimSide type, const RenderBox &child) const noexcept
+  bool RenderBox::ShouldTrimChildMargin(css::computed::MarginTrimSide type,
+                                        const RenderBox &child) const noexcept
   {
     return Style().MarginTrim().Contains(type) && IsChildEligibleForMarginTrim(type, child);
   }
 
-  void RenderBox::MarkMarginAsTrimmed(style::MarginTrimSide newTrimmedMargin) noexcept
+  void RenderBox::MarkMarginAsTrimmed(css::computed::MarginTrimSide newTrimmedMargin) noexcept
   {
     EnsureRareData().TrimmedMargins.Add(newTrimmedMargin);
   }
@@ -1324,7 +1325,7 @@ namespace krys::web
     EnsureRareData().TrimmedMargins = {};
   }
 
-  bool RenderBox::HasTrimmedMargin(Maybe<style::MarginTrimSide> marginTrimType) const noexcept
+  bool RenderBox::HasTrimmedMargin(Maybe<css::computed::MarginTrimSide> marginTrimType) const noexcept
   {
     if (!IsInFlow())
     {
@@ -1340,7 +1341,7 @@ namespace krys::web
 
   template <typename Function>
   LayoutUnit RenderBox::ComputeOrTrimInlineMargin(const RenderBlock &containingBlock,
-                                                  style::MarginTrimSide marginSide,
+                                                  css::computed::MarginTrimSide marginSide,
                                                   const Function &computeInlineMargin) const noexcept
   {
     if (containingBlock.ShouldTrimChildMargin(marginSide, *this))
@@ -1351,8 +1352,8 @@ namespace krys::web
       // trimming responsibility to each of those contexts and not need to
       // do any of it here (trimming the margin and setting the rare data bit)
       if (IsGridItem()
-          && (marginSide == style::MarginTrimSide::InlineStart
-              || marginSide == style::MarginTrimSide::InlineEnd))
+          && (marginSide == css::computed::MarginTrimSide::InlineStart
+              || marginSide == css::computed::MarginTrimSide::InlineEnd))
       {
         const_cast<RenderBox &>(*this).MarkMarginAsTrimmed(marginSide);
       }
@@ -1383,10 +1384,10 @@ namespace krys::web
     {
       // Inline blocks/tables don't have their margins increased.
       marginStart = ComputeOrTrimInlineMargin(
-        containingBlock, style::MarginTrimSide::InlineStart,
+        containingBlock, css::computed::MarginTrimSide::InlineStart,
         [&] { return style::EvaluateMinimum<LayoutUnit>(marginStartLength, containerWidth, zoomFactor); });
       marginEnd = ComputeOrTrimInlineMargin(
-        containingBlock, style::MarginTrimSide::InlineStart,
+        containingBlock, css::computed::MarginTrimSide::InlineStart,
         [&] { return style::EvaluateMinimum<LayoutUnit>(marginEndLength, containerWidth, zoomFactor); });
       return;
     }
@@ -1398,11 +1399,11 @@ namespace krys::web
       // wrong. See also http://dev.w3.org/csswg/css-flexbox/#auto-margins
       if (marginStartLength.IsAuto())
       {
-        marginStartLength = style::MarginEdge::Fixed {0};
+        marginStartLength = css::computed::MarginEdge::Fixed {0};
       }
       if (marginEndLength.IsAuto())
       {
-        marginEndLength = style::MarginEdge::Fixed {0};
+        marginEndLength = css::computed::MarginEdge::Fixed {0};
       }
     }
 
@@ -1410,11 +1411,11 @@ namespace krys::web
     {
       if (marginStartLength.IsAuto())
       {
-        marginStartLength = style::MarginEdge::Fixed {0};
+        marginStartLength = css::computed::MarginEdge::Fixed {0};
       }
       if (marginEndLength.IsAuto())
       {
-        marginEndLength = style::MarginEdge::Fixed {0};
+        marginEndLength = css::computed::MarginEdge::Fixed {0};
       }
     }
 
@@ -1430,7 +1431,7 @@ namespace krys::web
       {
         // Other browsers center the margin box for align=center elements so we match them here.
         marginStart = ComputeOrTrimInlineMargin(
-          containingBlock, style::MarginTrimSide::InlineStart,
+          containingBlock, css::computed::MarginTrimSide::InlineStart,
           [&]
           {
             auto marginStartWidth =
@@ -1442,7 +1443,7 @@ namespace krys::web
             return centeredMarginBoxStart + marginStartWidth;
           });
         marginEnd = ComputeOrTrimInlineMargin(
-          containingBlock, style::MarginTrimSide::InlineEnd,
+          containingBlock, css::computed::MarginTrimSide::InlineEnd,
           [&]
           {
             auto marginEndWidth =
@@ -1470,10 +1471,10 @@ namespace krys::web
       if ((marginStartLength.IsAuto() || pushToEndFromTextAlign) && childWidth < containerWidthForMarginAuto)
       {
         marginEnd = ComputeOrTrimInlineMargin(
-          containingBlock, style::MarginTrimSide::InlineEnd, [&]
+          containingBlock, css::computed::MarginTrimSide::InlineEnd, [&]
           { return style::Evaluate<LayoutUnit>(marginEndLength, containerWidthForMarginAuto, zoomFactor); });
         marginStart =
-          ComputeOrTrimInlineMargin(containingBlock, style::MarginTrimSide::InlineStart,
+          ComputeOrTrimInlineMargin(containingBlock, css::computed::MarginTrimSide::InlineStart,
                                     [&] { return containerWidthForMarginAuto - childWidth - marginEnd; });
         return true;
       }
@@ -1487,10 +1488,10 @@ namespace krys::web
     // Case Four: Either no auto margins, or our width is >= the container width (css2.1, 10.3.3). In that
     // case auto margins will just turn into 0.
     marginStart = ComputeOrTrimInlineMargin(
-      containingBlock, style::MarginTrimSide::InlineStart,
+      containingBlock, css::computed::MarginTrimSide::InlineStart,
       [&] { return style::EvaluateMinimum<LayoutUnit>(marginStartLength, containerWidth, zoomFactor); });
     marginEnd = ComputeOrTrimInlineMargin(
-      containingBlock, style::MarginTrimSide::InlineEnd,
+      containingBlock, css::computed::MarginTrimSide::InlineEnd,
       [&] { return style::EvaluateMinimum<LayoutUnit>(marginEndLength, containerWidth, zoomFactor); });
   }
 
@@ -1506,10 +1507,10 @@ namespace krys::web
     // Margins are calculated with respect to the logical width of
     // the containing block (8.3)
     LayoutUnit cw = ContainingBlockLogicalWidthForContent();
-    marginBefore =
-      ConstrainBlockMarginInAvailableSpaceOrTrim(containingBlock, cw, style::MarginTrimSide::BlockStart);
-    marginAfter =
-      ConstrainBlockMarginInAvailableSpaceOrTrim(containingBlock, cw, style::MarginTrimSide::BlockEnd);
+    marginBefore = ConstrainBlockMarginInAvailableSpaceOrTrim(containingBlock, cw,
+                                                              css::computed::MarginTrimSide::BlockStart);
+    marginAfter = ConstrainBlockMarginInAvailableSpaceOrTrim(containingBlock, cw,
+                                                             css::computed::MarginTrimSide::BlockEnd);
   }
 
   void RenderBox::ComputeAndSetBlockDirectionMargins(const RenderBlock &containingBlock) noexcept
@@ -1521,13 +1522,12 @@ namespace krys::web
     containingBlock.SetMarginAfterForChild(*this, marginAfter);
   }
 
-  LayoutUnit
-    RenderBox::ConstrainBlockMarginInAvailableSpaceOrTrim(const RenderBox &containingBlock,
-                                                          LayoutUnit availableSpace,
-                                                          style::MarginTrimSide marginSide) const noexcept
+  LayoutUnit RenderBox::ConstrainBlockMarginInAvailableSpaceOrTrim(
+    const RenderBox &containingBlock, LayoutUnit availableSpace,
+    css::computed::MarginTrimSide marginSide) const noexcept
   {
-    krys_debug_assert(marginSide == style::MarginTrimSide::BlockStart
-                      || marginSide == style::MarginTrimSide::BlockEnd);
+    krys_debug_assert(marginSide == css::computed::MarginTrimSide::BlockStart
+                      || marginSide == css::computed::MarginTrimSide::BlockEnd);
     if (containingBlock.ShouldTrimChildMargin(marginSide, *this))
     {
       // FIXME(255434): This should be set when the margin is being trimmed
@@ -1542,7 +1542,7 @@ namespace krys::web
       return 0_lu;
     }
 
-    return marginSide == style::MarginTrimSide::BlockStart
+    return marginSide == css::computed::MarginTrimSide::BlockStart
              ? style::EvaluateMinimum<LayoutUnit>(
                  Style().MarginBefore(containingBlock.Style().GetWritingMode()), availableSpace,
                  Style().UsedZoomForLength())
@@ -2310,14 +2310,14 @@ namespace krys::web
     if (hasPerpendicularContainingBlock || IsFloating() || IsInline())
     {
       computedValues.Margins.Start = ComputeOrTrimInlineMargin(
-        containingBlock, style::MarginTrimSide::BlockStart,
+        containingBlock, css::computed::MarginTrimSide::BlockStart,
         [&]
         {
           return style::EvaluateMinimum<LayoutUnit>(styleToUse.MarginStart(), containerLogicalWidth,
                                                     styleToUse.UsedZoomForLength());
         });
       computedValues.Margins.End = ComputeOrTrimInlineMargin(
-        containingBlock, style::MarginTrimSide::BlockEnd,
+        containingBlock, css::computed::MarginTrimSide::BlockEnd,
         [&]
         {
           return style::EvaluateMinimum<LayoutUnit>(styleToUse.MarginEnd(), containerLogicalWidth,
@@ -2402,14 +2402,14 @@ namespace krys::web
     const auto &marginEndLength = Style().MarginEnd();
     LayoutUnit availableSizeForResolvingMargin =
       isOrthogonalElement ? ContainingBlockLogicalWidthForContent() : availableLogicalWidth;
-    marginStart = ComputeOrTrimInlineMargin(*container, style::MarginTrimSide::InlineStart,
+    marginStart = ComputeOrTrimInlineMargin(*container, css::computed::MarginTrimSide::InlineStart,
                                             [&]
                                             {
                                               return style::EvaluateMinimum<LayoutUnit>(
                                                 marginStartLength, availableSizeForResolvingMargin,
                                                 Style().UsedZoomForLength());
                                             });
-    marginEnd = ComputeOrTrimInlineMargin(*container, style::MarginTrimSide::InlineEnd,
+    marginEnd = ComputeOrTrimInlineMargin(*container, css::computed::MarginTrimSide::InlineEnd,
                                           [&]
                                           {
                                             return style::EvaluateMinimum<LayoutUnit>(

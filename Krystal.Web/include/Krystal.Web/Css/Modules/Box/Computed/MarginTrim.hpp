@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'margin-trim'> = none | [ block || inline ] | [ block-start || inline-start || block-end || inline-end ]
   // https://drafts.csswg.org/css-box/#margin-trim
@@ -39,7 +39,7 @@ namespace krys::web::style
     InlineEnd,
   };
 
-  using MarginTrimSideEnumSet = css::SpaceSeparatedEnumSet<MarginTrimSide>;
+  using MarginTrimSideEnumSet = SpaceSeparatedEnumSet<MarginTrimSide>;
 
   struct MarginTrim
   {
@@ -137,14 +137,17 @@ namespace krys::web::style
   private:
     EnumSet _value;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<MarginTrim>
+  struct CSSValueConversion<css::computed::MarginTrim>
   {
-    KRYS_NODISCARD MarginTrim operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::MarginTrim operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::MarginTrim)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MarginTrim)
