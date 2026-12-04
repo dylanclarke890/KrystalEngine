@@ -4,23 +4,21 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Paint/Path.hpp"
+#include "Krystal.Paint/PathMeasure.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/Paths/PathMeasure.hpp"
 #include <cmath>
 #include <numbers>
 
 namespace krys::web::tests
 {
   using Catch::Approx;
-  using ElementType = PathElement::Type;
 
   namespace
   {
-    KRYS_NODISCARD List<ElementType> ElementTypes(const Path &path) noexcept
+    KRYS_NODISCARD List<PathVerb> PathVerbsOf(const Path &path) noexcept
     {
-      List<ElementType> types;
-      path.ApplyElements([&](const PathElement &element) { types.push_back(element.ElementType); });
-      return types;
+      const auto verbs = path.PaintPath().Verbs();
+      return {verbs.begin(), verbs.end()};
     }
   }
 
@@ -44,7 +42,7 @@ namespace krys::web::tests
       CHECK(line.PointAtLength(25).X() == Approx(15));
       CHECK(line.PointAtLength(25).Y() == Approx(20));
       CHECK(line.BoundingRect() == RectF {0, 0, 30, 40});
-      CHECK(ElementTypes(line) == List<ElementType> {ElementType::MoveToPoint, ElementType::AddLineToPoint});
+      CHECK(PathVerbsOf(line) == List<PathVerb> {PathVerb::MoveTo, PathVerb::LineTo});
     }
 
     SECTION("a closed polyline")
@@ -58,9 +56,8 @@ namespace krys::web::tests
       CHECK_FALSE(triangle.DefinitelySingleLine());
       CHECK(triangle.BoundingRect() == RectF {0, 0, 10, 10});
       CHECK(triangle.FastBoundingRect() == RectF {0, 0, 10, 10});
-      CHECK(ElementTypes(triangle)
-            == List<ElementType> {ElementType::MoveToPoint, ElementType::AddLineToPoint,
-                                  ElementType::AddLineToPoint, ElementType::CloseSubpath});
+      CHECK(PathVerbsOf(triangle)
+            == List<PathVerb> {PathVerb::MoveTo, PathVerb::LineTo, PathVerb::LineTo, PathVerb::Close});
       // Around the three sides: 10 + 10 + sqrt(200).
       CHECK(triangle.Length() == Approx(20 + std::sqrt(200.0)));
 
@@ -85,8 +82,7 @@ namespace krys::web::tests
       cubic.MoveTo({0, 0});
       cubic.AddBezierCurveTo({0, 100}, {100, 100}, {100, 0});
       CHECK(cubic.BoundingRect().Height() == Approx(75));
-      CHECK(ElementTypes(cubic)
-            == List<ElementType> {ElementType::MoveToPoint, ElementType::AddCurveToPoint});
+      CHECK(PathVerbsOf(cubic) == List<PathVerb> {PathVerb::MoveTo, PathVerb::CubicTo});
     }
 
     SECTION("shapes")
@@ -229,10 +225,9 @@ namespace krys::web::tests
     rect.AddRect({10, 8, 20, 48});
     rect.Transform(AffineTransform().Scale(3, 1));
     CHECK(rect.BoundingRect() == RectF(30, 8, 60, 48));
-    CHECK(ElementTypes(rect)
-          == List<ElementType> {ElementType::MoveToPoint, ElementType::AddLineToPoint,
-                                ElementType::AddLineToPoint, ElementType::AddLineToPoint,
-                                ElementType::CloseSubpath});
+    CHECK(PathVerbsOf(rect)
+          == List<PathVerb> {PathVerb::MoveTo, PathVerb::LineTo, PathVerb::LineTo, PathVerb::LineTo,
+                             PathVerb::Close});
 
     Path ellipse;
     ellipse.MoveTo({0, 0});
@@ -249,10 +244,9 @@ namespace krys::web::tests
     {
       Path circle;
       circle.AddArc({50, 50}, 10, 0, 2 * pi, RotationDirection::Clockwise);
-      CHECK(ElementTypes(circle)
-            == List<ElementType> {ElementType::MoveToPoint, ElementType::AddCurveToPoint,
-                                  ElementType::AddCurveToPoint, ElementType::AddCurveToPoint,
-                                  ElementType::AddCurveToPoint});
+      CHECK(PathVerbsOf(circle)
+            == List<PathVerb> {PathVerb::MoveTo, PathVerb::CubicTo, PathVerb::CubicTo, PathVerb::CubicTo,
+                               PathVerb::CubicTo});
       CHECK(circle.Contains({50, 50}));
       CHECK(circle.Contains({59, 50}));
       CHECK_FALSE(circle.Contains({59, 59}));
@@ -269,11 +263,11 @@ namespace krys::web::tests
       Path path;
       path.MoveTo({0, 0});
       path.AddArc({20, 0}, 5, pi, 0, RotationDirection::Counterclockwise);
-      auto types = ElementTypes(path);
+      auto types = PathVerbsOf(path);
       REQUIRE(types.size() >= 3u);
-      CHECK(types[0] == ElementType::MoveToPoint);
-      CHECK(types[1] == ElementType::AddLineToPoint);
-      CHECK(types[2] == ElementType::AddCurveToPoint);
+      CHECK(types[0] == PathVerb::MoveTo);
+      CHECK(types[1] == PathVerb::LineTo);
+      CHECK(types[2] == PathVerb::CubicTo);
       // With y down, anticlockwise from the left to the right goes under the bottom.
       CHECK(path.Contains({20, 3}));
       CHECK_FALSE(path.Contains({20, -3}));
@@ -365,11 +359,12 @@ namespace krys::web::tests
     SECTION("a corner rounded on one axis only is square")
     {
       Path path;
-      path.AddRoundedRect(RoundedRect {RectF {0, 0, 100, 50}, RoundedRect::Radii {SizeF {0, 10}, SizeF {0, 10}, SizeF {0, 10}, SizeF {0, 10}}});
-      CHECK(ElementTypes(path)
-            == List<ElementType> {ElementType::MoveToPoint, ElementType::AddLineToPoint,
-                                  ElementType::AddLineToPoint, ElementType::AddLineToPoint,
-                                  ElementType::AddLineToPoint, ElementType::CloseSubpath});
+      path.AddRoundedRect(
+        RoundedRect {RectF {0, 0, 100, 50},
+                     RoundedRect::Radii {SizeF {0, 10}, SizeF {0, 10}, SizeF {0, 10}, SizeF {0, 10}}});
+      CHECK(PathVerbsOf(path)
+            == List<PathVerb> {PathVerb::MoveTo, PathVerb::LineTo, PathVerb::LineTo, PathVerb::LineTo,
+                               PathVerb::LineTo, PathVerb::Close});
     }
 
     SECTION("bounds reach an ellipse's extent, rotated or not")

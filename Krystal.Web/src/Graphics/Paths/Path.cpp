@@ -28,10 +28,10 @@
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Paint/PathMeasure.hpp"
 #include "Krystal.Paint/PathStroker.hpp"
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
-#include "Krystal.Web/Graphics/Paths/PathMeasure.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -170,8 +170,7 @@ namespace krys::web
         return;
       }
     }
-    Mutable().AddArc(ToPaint(center), {radiusX, radiusY}, startAngle, endAngle,
-                     direction == RotationDirection::Counterclockwise, rotation);
+    Mutable().AddArc(ToPaint(center), {radiusX, radiusY}, startAngle, endAngle, direction, rotation);
   }
 
   void Path::AddEllipseInRect(const RectF &rect) noexcept
@@ -231,39 +230,6 @@ namespace krys::web
     Mutable().AddPath(transformed);
   }
 
-  void Path::ApplyElements(const PathElementApplier &applier) const noexcept
-  {
-    const auto &path = PaintPath();
-    const auto points = path.Points();
-    size_t index = 0;
-    auto next = [&]
-    {
-      return FromPaint(points[index++]);
-    };
-    for (const auto verb : path.Verbs())
-    {
-      switch (verb)
-      {
-        case PathVerb::MoveTo: applier({PathElement::Type::MoveToPoint, {next()}}); break;
-        case PathVerb::LineTo: applier({PathElement::Type::AddLineToPoint, {next()}}); break;
-        case PathVerb::QuadTo:
-        {
-          const auto control = next();
-          applier({PathElement::Type::AddQuadCurveToPoint, {control, next()}});
-          break;
-        }
-        case PathVerb::CubicTo:
-        {
-          const auto control1 = next();
-          const auto control2 = next();
-          applier({PathElement::Type::AddCurveToPoint, {control1, control2, next()}});
-          break;
-        }
-        case PathVerb::Close: applier({PathElement::Type::CloseSubpath, {}}); break;
-      }
-    }
-  }
-
   bool Path::Contains(const PointF &point, WindRule rule) const noexcept
   {
     return !IsEmpty() && FastBoundingRect().Contains(point) && PaintPath().Contains(ToPaint(point), rule);
@@ -319,20 +285,20 @@ namespace krys::web
   float Path::Length() const noexcept
   {
     PathMeasure measure;
-    ApplyElements([&measure](const PathElement &element) { (void)measure.Add(element); });
+    (void)measure.Add(PaintPath());
     return measure.Length();
   }
 
   PathMeasure Path::MeasureAtLength(float length) const noexcept
   {
     PathMeasure measure(length);
-    ApplyElements([&measure](const PathElement &element) { (void)measure.Add(element); });
+    (void)measure.Add(PaintPath());
     return measure;
   }
 
   PointF Path::PointAtLength(float length) const noexcept
   {
-    return MeasureAtLength(length).Point();
+    return FromPaint(MeasureAtLength(length).Point());
   }
 
   bool Path::IsClosed() const noexcept
@@ -406,28 +372,27 @@ namespace krys::web
   TextStream &operator<<(TextStream &ts, const Path &path) noexcept
   {
     bool first = true;
-    path.ApplyElements(
-      [&](const PathElement &element)
+    for (const auto [verb, points] : path.PaintPath().Segments())
+    {
+      if (!first)
       {
-        if (!first)
-        {
-          ts << ", ";
-        }
-        first = false;
-        const auto &points = element.Points;
-        switch (element.ElementType)
-        {
-          case PathElement::Type::MoveToPoint:    ts << "move to " << points[0]; break;
-          case PathElement::Type::AddLineToPoint: ts << "add line to " << points[0]; break;
-          case PathElement::Type::AddQuadCurveToPoint:
-            ts << "add quad curve to " << points[0] << ' ' << points[1];
-            break;
-          case PathElement::Type::AddCurveToPoint:
-            ts << "add curve to " << points[0] << ' ' << points[1] << ' ' << points[2];
-            break;
-          case PathElement::Type::CloseSubpath: ts << "close subpath"; break;
-        }
-      });
+        ts << ", ";
+      }
+      first = false;
+      switch (verb)
+      {
+        case PathVerb::MoveTo: ts << "move to " << FromPaint(points[0]); break;
+        case PathVerb::LineTo: ts << "add line to " << FromPaint(points[0]); break;
+        case PathVerb::QuadTo:
+          ts << "add quad curve to " << FromPaint(points[0]) << ' ' << FromPaint(points[1]);
+          break;
+        case PathVerb::CubicTo:
+          ts << "add curve to " << FromPaint(points[0]) << ' ' << FromPaint(points[1]) << ' '
+             << FromPaint(points[2]);
+          break;
+        case PathVerb::Close: ts << "close subpath"; break;
+      }
+    }
     return ts;
   }
 }

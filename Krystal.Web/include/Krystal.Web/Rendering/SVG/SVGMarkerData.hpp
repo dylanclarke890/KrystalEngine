@@ -22,7 +22,6 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
-#include "Krystal.Web/Graphics/Paths/PathElement.hpp"
 #include <array>
 #include <cmath>
 
@@ -67,12 +66,12 @@ namespace krys::web
     {
     }
 
-    static void UpdateFromPathElement(SVGMarkerData &markerData, const PathElement &element) noexcept
+    static void UpdateFromPathSegment(SVGMarkerData &markerData, const PathSegment &segment) noexcept
     {
       // First update the outslope for the previous element.
-      if (element.ElementType != PathElement::Type::MoveToPoint)
+      if (segment.Verb != PathVerb::MoveTo)
       {
-        markerData.UpdateOutslope(element.Points[0]);
+        markerData.UpdateOutslope(SegmentPoint(segment, 0));
       }
 
       // Record the marker for the previous element.
@@ -84,7 +83,7 @@ namespace krys::web
         {
           markerTypeForOrientation = StartMarker;
         }
-        else if (element.ElementType == PathElement::Type::MoveToPoint)
+        else if (segment.Verb == PathVerb::MoveTo)
         {
           markerTypeForOrientation = EndMarker;
         }
@@ -97,8 +96,8 @@ namespace krys::web
       }
 
       // Update our marker data for this element.
-      markerData.UpdateMarkerDataForPathElement(element);
-      markerData._previousWasMoveTo = element.ElementType == PathElement::Type::MoveToPoint;
+      markerData.UpdateMarkerDataForPathSegment(segment);
+      markerData._previousWasMoveTo = segment.Verb == PathVerb::MoveTo;
       ++markerData._elementIndex;
     }
 
@@ -159,42 +158,46 @@ namespace krys::web
       _inslopePoints[1] = point;
     }
 
-    void UpdateMarkerDataForPathElement(const PathElement &element) noexcept
+    /// @brief The segment's point at @p index; the origin past its points (a close has none).
+    KRYS_NODISCARD static PointF SegmentPoint(const PathSegment &segment, size_t index) noexcept
     {
-      const auto &points = element.Points;
+      return index < segment.Points.size() ? PointF(segment.Points[index].x, segment.Points[index].y)
+                                           : PointF();
+    }
 
-      switch (element.ElementType)
+    void UpdateMarkerDataForPathSegment(const PathSegment &segment) noexcept
+    {
+      switch (segment.Verb)
       {
-        case PathElement::Type::AddQuadCurveToPoint:
+        case PathVerb::QuadTo:
         {
-          // FIXME: https://bugs.webkit.org/show_bug.cgi?id=33115 (PathElement::Type::AddQuadCurveToPoint not
-          // handled for <marker>)
-          _origin = points[1];
+          // FIXME: https://bugs.webkit.org/show_bug.cgi?id=33115 (quadratic curves not handled for <marker>)
+          _origin = SegmentPoint(segment, 1);
           break;
         }
-        case PathElement::Type::AddCurveToPoint:
+        case PathVerb::CubicTo:
         {
-          _inslopePoints[0] = points[1];
-          _inslopePoints[1] = points[2];
-          _origin = points[2];
+          _inslopePoints[0] = SegmentPoint(segment, 1);
+          _inslopePoints[1] = SegmentPoint(segment, 2);
+          _origin = SegmentPoint(segment, 2);
           break;
         }
-        case PathElement::Type::MoveToPoint:
+        case PathVerb::MoveTo:
         {
-          _subpathStart = points[0];
-          UpdateInslope(points[0]);
-          _origin = points[0];
+          _subpathStart = SegmentPoint(segment, 0);
+          UpdateInslope(_subpathStart);
+          _origin = _subpathStart;
           break;
         }
-        case PathElement::Type::AddLineToPoint:
+        case PathVerb::LineTo:
         {
-          UpdateInslope(points[0]);
-          _origin = points[0];
+          UpdateInslope(SegmentPoint(segment, 0));
+          _origin = SegmentPoint(segment, 0);
           break;
         }
-        case PathElement::Type::CloseSubpath:
+        case PathVerb::Close:
         {
-          UpdateInslope(points[0]);
+          UpdateInslope(SegmentPoint(segment, 0));
           _origin = _subpathStart;
           _subpathStart = PointF();
           break;

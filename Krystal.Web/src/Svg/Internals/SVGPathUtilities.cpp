@@ -19,8 +19,8 @@
  */
 
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
+#include "Krystal.Paint/PathMeasure.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
-#include "Krystal.Web/Graphics/Paths/PathMeasure.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathAbsoluteConverter.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathBlender.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathBuilder.hpp"
@@ -184,6 +184,6 @@ namespace krys::web::svg
     SVGPathMeasureBuilder builder(measure);
     SVGPathByteStreamSource source(stream);
     (void)SVGPathParser::Parse(source, builder);
-    return measure.Point();
+    return {measure.Point().x, measure.Point().y};
   }
 }

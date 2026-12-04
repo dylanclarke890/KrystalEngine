@@ -22,24 +22,21 @@
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
 
 namespace krys
 {
-  class TextStream;
-}
-
-namespace krys::web
-{
-  /// @brief The direction an arc is drawn in.
+  /// @brief Which way something turns, as it looks on screen (y pointing down).
   enum class RotationDirection : bool
   {
     Counterclockwise,
     Clockwise,
   };
 
-  TextStream &operator<<(TextStream &ts, RotationDirection direction) noexcept;
+  consteval RotationDirection MaxEnumValue(RotationDirection) noexcept
+  {
+    return RotationDirection::Clockwise;
+  }
 }

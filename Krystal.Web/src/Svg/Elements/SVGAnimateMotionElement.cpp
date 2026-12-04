@@ -22,7 +22,7 @@
 
 #include "Krystal.Web/Svg/Elements/SVGAnimateMotionElement.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
-#include "Krystal.Web/Graphics/Paths/PathMeasure.hpp"
+#include "Krystal.Paint/PathMeasure.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
 #include "Krystal.Web/Svg/Elements/SVGGraphicsElement.hpp"
@@ -213,7 +213,7 @@ namespace krys::web
       return;
     }
 
-    PointF position = measure.Point();
+    const PointF position(measure.Point().x, measure.Point().y);
     transform->Translate(position);
   }
 

@@ -22,7 +22,7 @@
  */
 
 #include "Krystal.Web/Svg/Internals/SVGPathMeasureBuilder.hpp"
-#include "Krystal.Web/Graphics/Paths/PathMeasure.hpp"
+#include "Krystal.Paint/PathMeasure.hpp"
 
 namespace krys::web
 {
@@ -32,23 +32,23 @@ namespace krys::web
 
   void SVGPathMeasureBuilder::MoveTo(const PointF &point, bool, svg::PathCoordinateMode) noexcept
   {
-    (void)_measure.Add({PathElement::Type::MoveToPoint, {point}});
+    (void)_measure.MoveTo(point.ToVec2f());
   }
 
   void SVGPathMeasureBuilder::LineTo(const PointF &point, svg::PathCoordinateMode) noexcept
   {
-    (void)_measure.Add({PathElement::Type::AddLineToPoint, {point}});
+    (void)_measure.LineTo(point.ToVec2f());
   }
 
   void SVGPathMeasureBuilder::CurveToCubic(const PointF &controlPoint1, const PointF &controlPoint2,
                                            const PointF &point, svg::PathCoordinateMode) noexcept
   {
-    (void)_measure.Add({PathElement::Type::AddCurveToPoint, {controlPoint1, controlPoint2, point}});
+    (void)_measure.CubicTo(controlPoint1.ToVec2f(), controlPoint2.ToVec2f(), point.ToVec2f());
   }
 
   void SVGPathMeasureBuilder::ClosePath() noexcept
   {
-    (void)_measure.Add({PathElement::Type::CloseSubpath, {}});
+    (void)_measure.Close();
   }
 
   bool SVGPathMeasureBuilder::ContinueConsuming() noexcept

@@ -78,19 +78,21 @@ namespace krys::web
         return MinX < MaxX;
       }
 
-      void Add(const PathElement &element) noexcept
+      void Add(const PathSegment &segment) noexcept
       {
-        switch (element.ElementType)
+        if (segment.Verb == PathVerb::Close)
         {
-          case PathElement::Type::MoveToPoint:
-            _contourStart = element.Points[0];
-            _current = element.Points[0];
-            return;
-          case PathElement::Type::AddLineToPoint:      LineTo(element.Points[0]); return;
-          case PathElement::Type::AddQuadCurveToPoint: LineTo(element.Points[1]); return;
-          case PathElement::Type::AddCurveToPoint:     LineTo(element.Points[2]); return;
-          case PathElement::Type::CloseSubpath:        LineTo(_contourStart); return;
+          LineTo(_contourStart);
+          return;
         }
+        // A curve's ink is taken from the line to its end point.
+        const auto end = segment.Points.back();
+        if (segment.Verb == PathVerb::MoveTo)
+        {
+          _contourStart = _current = {end.x, end.y};
+          return;
+        }
+        LineTo({end.x, end.y});
       }
 
     private:
@@ -247,7 +249,10 @@ namespace krys::web
         Path outline = glyphs.FontAt(i).PathForGlyph(glyphs.GlyphAt(i));
         outline.Transform(AffineTransform::CreateTranslation(ToSizeF(origin)));
         InkBetweenLines ink(lineExtents.Y(), lineExtents.MaxY(), lineExtents.X(), lineExtents.MaxX());
-        outline.ApplyElements([&](const PathElement &element) { ink.Add(element); });
+        for (const auto &segment : outline.PaintPath().Segments())
+        {
+          ink.Add(segment);
+        }
         if (ink.Found())
         {
           segments.push_back({ink.MinX - lineExtents.X(), ink.MaxX - lineExtents.X()});

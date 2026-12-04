@@ -33,14 +33,14 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Maths/RotationDirection.hpp"
 #include "Krystal.Paint/Path.hpp"
 #include "Krystal.Paint/WindRule.hpp"
-#include "Krystal.Web/Graphics/Paths/PathElement.hpp"
-#include "Krystal.Web/Graphics/Paths/RotationDirection.hpp"
 
 namespace krys
 {
   class AffineTransform;
+  class PathMeasure;
   class TextStream;
 }
 
@@ -48,7 +48,6 @@ namespace krys::web
 {
   class GraphicsContext;
   class LayoutRoundedRect;
-  class PathMeasure;
 
   namespace detail
   {
@@ -132,8 +131,6 @@ namespace krys::web
 
     /// @brief Adds @p path's subpaths, transformed by @p transform (nothing if it isn't invertible).
     void AddPath(const Path &path, const AffineTransform &transform) noexcept;
-
-    void ApplyElements(const PathElementApplier &applier) const noexcept;
 
     /// @brief Whether @p point is inside the path, filled with @p rule; curves are flattened into lines.
     KRYS_NODISCARD bool Contains(const PointF &point, WindRule rule = WindRule::NonZero) const noexcept;

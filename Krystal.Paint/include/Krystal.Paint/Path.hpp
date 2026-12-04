@@ -7,6 +7,7 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/RotationDirection.hpp"
 #include "Krystal.Maths/Vector.hpp"
 #include "Krystal.Paint/WindRule.hpp"
 
@@ -27,6 +28,92 @@ namespace krys
     CubicTo,
     /// @brief Closes the contour with a line back to its start; takes no points.
     Close,
+  };
+
+  /// @brief How many points a segment of @p verb adds: its control points, then its end point.
+  KRYS_NODISCARD constexpr size_t PathVerbPointCount(PathVerb verb) noexcept
+  {
+    switch (verb)
+    {
+      case PathVerb::QuadTo:  return 2;
+      case PathVerb::CubicTo: return 3;
+      case PathVerb::Close:   return 0;
+      default:                return 1;
+    }
+  }
+
+  /// @brief One of a path's segments: its verb and the points it adds (none for `Close`).
+  struct PathSegment
+  {
+    PathVerb Verb;
+    Span<const Vec2f> Points;
+  };
+
+  /// @brief Steps through a path's segments.
+  class PathSegmentIterator
+  {
+  private:
+    const PathVerb *_verb {nullptr};
+    const Vec2f *_points {nullptr};
+
+  public:
+    using value_type = PathSegment;
+    using difference_type = std::ptrdiff_t;
+
+    constexpr PathSegmentIterator() noexcept = default;
+
+    constexpr PathSegmentIterator(const PathVerb *verb, const Vec2f *points) noexcept
+        : _verb(verb), _points(points)
+    {
+    }
+
+    KRYS_NODISCARD constexpr PathSegment operator*() const noexcept
+    {
+      return {*_verb, {_points, PathVerbPointCount(*_verb)}};
+    }
+
+    constexpr PathSegmentIterator &operator++() noexcept
+    {
+      _points += PathVerbPointCount(*_verb);
+      ++_verb;
+      return *this;
+    }
+
+    constexpr PathSegmentIterator operator++(int) noexcept
+    {
+      auto previous = *this;
+      ++*this;
+      return previous;
+    }
+
+    KRYS_NODISCARD constexpr bool operator==(const PathSegmentIterator &other) const noexcept
+    {
+      return _verb == other._verb;
+    }
+  };
+
+  /// @brief A path's segments, in order.
+  class PathSegments
+  {
+  private:
+    PathSegmentIterator _begin;
+    PathSegmentIterator _end;
+
+  public:
+    constexpr PathSegments(PathSegmentIterator begin, PathSegmentIterator end) noexcept
+        : _begin(begin), _end(end)
+    {
+    }
+
+    KRYS_NODISCARD constexpr PathSegmentIterator begin() const noexcept
+    {
+      return _begin;
+    }
+
+    KRYS_NODISCARD constexpr PathSegmentIterator end() const noexcept
+    {
+      return _end;
+    }
   };
 
   /// @brief A 2D path: contours of lines and quadratic and cubic Béziers, in pixels with y pointing down.
@@ -73,8 +160,8 @@ namespace krys
     /// clockwise on screen), as cubics. A line joins the current point to the arc's start, if there is one.
     /// A sweep of a full turn or more draws the whole ellipse.
     /// @param rotation How far the ellipse is turned about its centre, clockwise on screen, in radians.
-    void AddArc(Vec2f centre, Vec2f radii, float startAngle, float endAngle, bool anticlockwise = false,
-                float rotation = 0.f) noexcept;
+    void AddArc(Vec2f centre, Vec2f radii, float startAngle, float endAngle,
+                RotationDirection direction = RotationDirection::Clockwise, float rotation = 0.f) noexcept;
 
     /// @brief Adds a circular arc of `radius` touching the line from the current point to `corner` and the
     /// line from `corner` to `end`, joined to the current point by a line, as the canvas `arcTo` draws it.
@@ -104,6 +191,13 @@ namespace krys
     KRYS_NODISCARD Span<const Vec2f> Points() const noexcept
     {
       return _points;
+    }
+
+    /// @brief Each verb with its points.
+    KRYS_NODISCARD PathSegments Segments() const noexcept
+    {
+      return {{_verbs.data(), _points.data()},
+              {_verbs.data() + _verbs.size(), _points.data() + _points.size()}};
     }
 
     /// @brief Where the next segment starts: the last point, or after `Close` the closed contour's start;

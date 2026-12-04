@@ -152,7 +152,7 @@ namespace krys::gfx::tests
 
       // A sweep of a full turn or more is the whole circle, in either direction.
       Path full;
-      full.AddArc({20.f, 20.f}, {10.f, 10.f}, 1.f, 1.f - 3.f * Pi, true);
+      full.AddArc({20.f, 20.f}, {10.f, 10.f}, 1.f, 1.f - 3.f * Pi, RotationDirection::Counterclockwise);
       CHECK_THAT(Area(Rasterise(full)), WithinFlattening(Pi * 100.f, 2.f * Pi * 10.f));
     }
   }

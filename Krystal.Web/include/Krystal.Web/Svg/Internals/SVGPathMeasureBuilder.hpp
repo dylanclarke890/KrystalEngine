@@ -25,10 +25,13 @@
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathConsumer.hpp"
 
-namespace krys::web
+namespace krys
 {
   class PathMeasure;
+}
 
+namespace krys::web
+{
   /// @brief Feeds parsed SVG path data (in normalised parsing mode) to a @ref PathMeasure, to measure it or
   /// find a point along it.
   class SVGPathMeasureBuilder final : public SVGPathConsumer

@@ -25,7 +25,7 @@
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Graphics/Paths/RotationDirection.hpp"
+#include "Krystal.Maths/RotationDirection.hpp"
 #include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
 #include "Krystal.Web/Style/Values/TextDecoration/TextShadow.hpp"
 

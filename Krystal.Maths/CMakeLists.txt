@@ -55,6 +55,7 @@ target_sources(Krystal.Maths
       include/Krystal.Maths/Project.hpp
       include/Krystal.Maths/Quaternion.hpp
       include/Krystal.Maths/Random.hpp
+      include/Krystal.Maths/RotationDirection.hpp
       include/Krystal.Maths/Round.hpp
       include/Krystal.Maths/SpringSolver.hpp
       include/Krystal.Maths/Swizzle.hpp

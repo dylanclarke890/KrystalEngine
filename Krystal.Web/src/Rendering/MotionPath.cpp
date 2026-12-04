@@ -27,9 +27,9 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Paint/PathMeasure.hpp"
 #include "Krystal.Web/Graphics/Geometry/RayIntersection.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
-#include "Krystal.Web/Graphics/Paths/PathMeasure.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/PathOperation.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
@@ -192,7 +192,7 @@ namespace krys::web
     }
 
     auto measure = MeasureAtDistance(offsetPath, offsetDistance);
-    matrix.Translate(measure.Point().X(), measure.Point().Y());
+    matrix.Translate(measure.Point().x, measure.Point().y);
 
     // Shift element to the anchor specified by offset-anchor.
     matrix.Translate(-anchor.X(), -anchor.Y());

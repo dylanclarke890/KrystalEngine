@@ -21,7 +21,7 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutEngine.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
-#include "Krystal.Web/Graphics/Paths/PathMeasure.hpp"
+#include "Krystal.Paint/PathMeasure.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGTextPath.hpp"
@@ -683,9 +683,9 @@ namespace krys::web
         auto measure = _textPath.MeasureAtLength(textPathOffset);
         krys_debug_assert(measure.Found());
 
-        PointF point = measure.Point();
-        x = point.X();
-        y = point.Y();
+        const auto point = measure.Point();
+        x = point.x;
+        y = point.y;
 
         angle = measure.Angle();
 

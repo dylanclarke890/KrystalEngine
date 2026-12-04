@@ -31,4 +31,5 @@ target_sources(Krystal.Paint.Tests
     tests/FilterFunction.cpp
     tests/Gradient.cpp
     tests/Path.cpp
+    tests/PathMeasure.cpp
 )

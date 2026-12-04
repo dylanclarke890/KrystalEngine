@@ -150,14 +150,14 @@ namespace krys
     Close();
   }
 
-  void Path::AddArc(Vec2f centre, Vec2f radii, float startAngle, float endAngle, bool anticlockwise,
+  void Path::AddArc(Vec2f centre, Vec2f radii, float startAngle, float endAngle, RotationDirection direction,
                     float rotation) noexcept
   {
     constexpr float fullTurn = 2.f * std::numbers::pi_v<float>;
 
     // The sweep runs from the start angle in the arc's direction; a full turn or more is the whole ellipse.
     float sweep = 0.f;
-    if (!anticlockwise)
+    if (direction == RotationDirection::Clockwise)
     {
       const float delta = endAngle - startAngle;
       sweep = delta >= fullTurn ? fullTurn : std::fmod(delta, fullTurn);
@@ -255,7 +255,8 @@ namespace krys
     const Vec2f centre = tangent0 + normal * radius;
     const float startAngle = std::atan2(tangent0.y - centre.y, tangent0.x - centre.x);
     const float endAngle = std::atan2(tangent1.y - centre.y, tangent1.x - centre.x);
-    AddArc(centre, {radius, radius}, startAngle, endAngle, sine < 0.f);
+    AddArc(centre, {radius, radius}, startAngle, endAngle,
+           sine < 0.f ? RotationDirection::Counterclockwise : RotationDirection::Clockwise);
   }
 
   void Path::AddPath(const Path &path, Vec2f offset) noexcept
