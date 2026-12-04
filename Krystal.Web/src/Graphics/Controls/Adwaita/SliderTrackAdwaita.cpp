@@ -29,7 +29,7 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 
 namespace krys::web
 {

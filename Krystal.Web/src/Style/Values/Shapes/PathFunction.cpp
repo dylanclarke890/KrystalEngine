@@ -31,7 +31,7 @@
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Values/PathValue.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"

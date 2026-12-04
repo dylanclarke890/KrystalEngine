@@ -27,7 +27,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Style/Values/Borders/BorderRadius.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 

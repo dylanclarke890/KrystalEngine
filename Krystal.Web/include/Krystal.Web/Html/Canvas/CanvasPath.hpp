@@ -34,7 +34,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Geometry/DOMPointReadOnly.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 
 namespace krys::web::html
 {

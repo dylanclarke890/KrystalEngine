@@ -20,7 +20,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInline.hpp"
 
 namespace krys::web

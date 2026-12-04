@@ -1521,7 +1521,7 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerTransform.hpp
   include/Krystal.Web/Graphics/Layers/LayerTreeAsTextOptions.hpp
-  include/Krystal.Web/Graphics/Paths/Path.hpp
+  include/Krystal.Web/Graphics/Path.hpp
   include/Krystal.Web/Graphics/Pattern.hpp
   include/Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp
   include/Krystal.Web/Graphics/RenderingMode.hpp
@@ -1624,7 +1624,7 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Layers/GraphicsLayer.cpp
   src/Graphics/Layers/GraphicsLayerKeyframeValueList.cpp
   src/Graphics/Layers/GraphicsLayerTransform.cpp
-  src/Graphics/Paths/Path.cpp
+  src/Graphics/Path.cpp
   src/Graphics/Pattern.cpp
   src/Graphics/PlatformDynamicRangeLimit.cpp
   src/Graphics/RenderingMode.cpp

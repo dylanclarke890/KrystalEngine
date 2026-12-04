@@ -20,7 +20,7 @@
 
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 #include "Krystal.Paint/PathMeasure.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathAbsoluteConverter.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathBlender.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathBuilder.hpp"

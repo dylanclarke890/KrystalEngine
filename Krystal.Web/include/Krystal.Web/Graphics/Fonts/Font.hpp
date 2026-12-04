@@ -17,7 +17,7 @@
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Graphics/Fonts/GlyphPage.hpp"
 #include "Krystal.Web/Graphics/Fonts/OpenTypeMathData.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
 namespace krys::web

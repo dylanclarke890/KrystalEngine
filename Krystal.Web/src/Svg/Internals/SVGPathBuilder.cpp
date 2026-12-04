@@ -22,7 +22,7 @@
  */
 
 #include "Krystal.Web/Svg/Internals/SVGPathBuilder.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 
 namespace krys::web
 {

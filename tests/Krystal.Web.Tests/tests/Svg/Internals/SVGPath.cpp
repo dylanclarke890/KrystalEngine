@@ -1,6 +1,6 @@
 ﻿#include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Svg/Internals/SVGParserUtilities.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathByteStream.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"

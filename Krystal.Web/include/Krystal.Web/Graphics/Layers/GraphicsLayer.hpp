@@ -46,7 +46,7 @@
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerClient.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 
 namespace krys

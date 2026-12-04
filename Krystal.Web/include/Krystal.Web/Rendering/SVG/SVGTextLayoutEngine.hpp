@@ -20,7 +20,7 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorSVGTextBox.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextChunkBuilder.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextFragment.hpp"

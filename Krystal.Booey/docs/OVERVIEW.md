@@ -65,7 +65,7 @@ Krystal.Booey is the only module that knows both Krystal.Web and Krystal.Gfx: it
 - The colour picker (`ColorChooserOverlay`) has no alpha control, so a colour it picks for an `<input type=color alpha>` is opaque.
 - `TextureMapperLayer` flattens 3D transforms (Render2D is 2D only). Replicas, reference filters in `TextureMapper`, masks and backdrops on `TextureMapperLayer` and repeating textures are FIXMEs.
 - Layers are composited on the main thread, with no compositor thread or async scrolling. That's worth doing only once something can keep the main thread busy.
-- The colour space passed to a host image buffer is ignored, and the view's target and pixel readback are sRGB, 8 bits a channel (FIXME in `View.cpp`). `Path` has no platform implementation: arcs are flattened into bezier curves (FIXME in `Graphics/Paths/Path.hpp`).
+- The colour space passed to a host image buffer is ignored, and the view's target and pixel readback are sRGB, 8 bits a channel (FIXME in `View.cpp`).
 - Host-reported system values are constants: the double-click time (500 ms) and distance (2 px) and the touch thresholds on `View` (FIXMEs); the caret blink, reduced-motion and contrast settings; dead keys (`"Dead"`), which Krystal.PAL doesn't report.
 - Gamepads: Krystal.PAL reads XInput only (Xbox-style pads, four at most, polled), with no GameInput, SDL or Windows.Gaming.Input backend.
 - Input methods: a host `CompleteComposition()` on the window is unused, and there is no input purpose or hints.

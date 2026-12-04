@@ -21,7 +21,7 @@
 
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include <array>
 #include <cmath>
 

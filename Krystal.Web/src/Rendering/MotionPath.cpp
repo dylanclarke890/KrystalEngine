@@ -29,7 +29,7 @@
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Paint/PathMeasure.hpp"
 #include "Krystal.Web/Graphics/Geometry/RayIntersection.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/PathOperation.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"

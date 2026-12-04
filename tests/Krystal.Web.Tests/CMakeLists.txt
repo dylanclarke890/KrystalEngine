@@ -523,7 +523,6 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Images/BitmapImage.cpp
   tests/Graphics/Images/NativeImage.cpp
   tests/Graphics/Layers/GraphicsLayer.cpp
-  tests/Graphics/Paths/Path.cpp
   tests/Graphics/TextRuns/ComplexTextController.cpp
   tests/Graphics/TextRuns/StringTruncator.cpp
   tests/Graphics/TextRuns/TabSize.cpp
@@ -531,6 +530,7 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Transforms/TransformExtras.cpp
   tests/Graphics/Transforms/TransformOperations.cpp
   tests/Graphics/Gradient.cpp
+  tests/Graphics/Path.cpp
   tests/Graphics/Pattern.cpp
 )
 

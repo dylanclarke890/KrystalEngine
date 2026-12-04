@@ -59,7 +59,7 @@
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Images/SourceImage.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp"
-#include "Krystal.Web/Graphics/Paths/Path.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Graphics/Pattern.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasFilterContextSwitcher.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasGradient.hpp"
