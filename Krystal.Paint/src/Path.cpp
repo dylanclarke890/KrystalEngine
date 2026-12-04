@@ -420,6 +420,157 @@ namespace krys
     return {minimum.x, minimum.y, maximum.x - minimum.x, maximum.y - minimum.y};
   }
 
+  namespace
+  {
+    /// @brief The parameters in (0, 1) where a Bézier curve's coordinate turns, given the coefficients of its
+    /// derivative a t² + b t + c (a quadratic's is linear, with `a` zero).
+    template <typename F>
+    void ForEachTurningPoint(double a, double b, double c, F &&visit) noexcept
+    {
+      auto inside = [&](double t)
+      {
+        if (t > 0 && t < 1)
+        {
+          visit(t);
+        }
+      };
+      if (!a)
+      {
+        if (b)
+        {
+          inside(-c / b);
+        }
+        return;
+      }
+      const double discriminant = b * b - 4 * a * c;
+      if (discriminant < 0)
+      {
+        return;
+      }
+      const double root = std::sqrt(discriminant);
+      inside((-b + root) / (2 * a));
+      inside((-b - root) / (2 * a));
+    }
+
+    /// @brief Bounds grown a point or a coordinate at a time, empty until the first point.
+    struct BoundsBuilder
+    {
+      float Minimum[2] {};
+      float Maximum[2] {};
+      bool Started {false};
+
+      void Add(Vec2f point) noexcept
+      {
+        if (!Started)
+        {
+          Minimum[0] = Maximum[0] = point.x;
+          Minimum[1] = Maximum[1] = point.y;
+          Started = true;
+          return;
+        }
+        Extend(0, point.x);
+        Extend(1, point.y);
+      }
+
+      /// @brief Grows the bounds on one axis (after the first point).
+      void Extend(int axis, float value) noexcept
+      {
+        Minimum[axis] = std::min(Minimum[axis], value);
+        Maximum[axis] = std::max(Maximum[axis], value);
+      }
+    };
+
+    /// @brief One coordinate of a point.
+    KRYS_NODISCARD double Coordinate(Vec2f point, int axis) noexcept
+    {
+      return axis ? point.y : point.x;
+    }
+  }
+
+  RectF Path::BoundingRect() const noexcept
+  {
+    BoundsBuilder bounds;
+    Vec2f current {};
+    size_t index = 0u;
+    for (const auto verb : _verbs)
+    {
+      switch (verb)
+      {
+        case PathVerb::MoveTo: current = _points[index++]; break;
+        case PathVerb::LineTo:
+          bounds.Add(current);
+          current = _points[index++];
+          bounds.Add(current);
+          break;
+        case PathVerb::QuadTo:
+        {
+          const Vec2f control = _points[index];
+          const Vec2f end = _points[index + 1u];
+          index += 2u;
+          bounds.Add(current);
+          bounds.Add(end);
+          // B'(t) / 2 = (p0 - 2 p1 + p2) t + (p1 - p0), per axis.
+          for (int axis = 0; axis < 2; ++axis)
+          {
+            const double p0 = Coordinate(current, axis);
+            const double p1 = Coordinate(control, axis);
+            const double p2 = Coordinate(end, axis);
+            ForEachTurningPoint(0, p0 - 2 * p1 + p2, p1 - p0,
+                                [&](double t)
+                                {
+                                  const double s = 1 - t;
+                                  bounds.Extend(axis,
+                                                static_cast<float>(s * s * p0 + 2 * s * t * p1 + t * t * p2));
+                                });
+          }
+          current = end;
+          break;
+        }
+        case PathVerb::CubicTo:
+        {
+          const Vec2f control1 = _points[index];
+          const Vec2f control2 = _points[index + 1u];
+          const Vec2f end = _points[index + 2u];
+          index += 3u;
+          bounds.Add(current);
+          bounds.Add(end);
+          // B'(t) / 3 = (-p0 + 3 p1 - 3 p2 + p3) t² + 2 (p0 - 2 p1 + p2) t + (p1 - p0), per axis.
+          for (int axis = 0; axis < 2; ++axis)
+          {
+            const double p0 = Coordinate(current, axis);
+            const double p1 = Coordinate(control1, axis);
+            const double p2 = Coordinate(control2, axis);
+            const double p3 = Coordinate(end, axis);
+            ForEachTurningPoint(-p0 + 3 * p1 - 3 * p2 + p3, 2 * (p0 - 2 * p1 + p2), p1 - p0,
+                                [&](double t)
+                                {
+                                  const double s = 1 - t;
+                                  bounds.Extend(axis,
+                                                static_cast<float>(s * s * s * p0 + 3 * s * s * t * p1
+                                                                   + 3 * s * t * t * p2 + t * t * t * p3));
+                                });
+          }
+          current = end;
+          break;
+        }
+        case PathVerb::Close:
+          bounds.Add(_contourStart);
+          current = _contourStart;
+          break;
+      }
+    }
+    if (!bounds.Started)
+    {
+      if (const auto point = CurrentPoint())
+      {
+        return {point->x, point->y, 0.f, 0.f};
+      }
+      return {};
+    }
+    return {bounds.Minimum[0], bounds.Minimum[1], bounds.Maximum[0] - bounds.Minimum[0],
+            bounds.Maximum[1] - bounds.Minimum[1]};
+  }
+
   void Path::Clear() noexcept
   {
     _verbs.clear();

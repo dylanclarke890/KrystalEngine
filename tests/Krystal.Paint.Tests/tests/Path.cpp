@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Paint/Path.hpp"
+#include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
@@ -127,6 +128,49 @@ namespace krys::tests
     circle.AddEllipse({0.f, 0.f}, {10.f, 10.f});
     CHECK(circle.Contains({7.f, 7.f}));
     CHECK_FALSE(circle.Contains({7.2f, 7.2f}));
+  }
+
+  TEST_CASE("Path: exact bounds reach the curves' extents, not their control points", "[Paint][Path]")
+  {
+    // A cubic whose control points stick out well past the curve: its peak is at t = 1/2, 3/4 of the way up.
+    Path arch;
+    arch.MoveTo({0.f, 0.f});
+    arch.CubicTo({0.f, -100.f}, {100.f, -100.f}, {100.f, 0.f});
+    CHECK(arch.FastBoundingRect() == RectF(0.f, -100.f, 100.f, 100.f));
+    CHECK(arch.BoundingRect() == RectF(0.f, -75.f, 100.f, 75.f));
+
+    // A quadratic peaks halfway up to its control point.
+    Path hump;
+    hump.MoveTo({0.f, 0.f});
+    hump.QuadTo({50.f, 80.f}, {100.f, 0.f});
+    CHECK(hump.BoundingRect() == RectF(0.f, 0.f, 100.f, 40.f));
+
+    // A small curve's extent is found as exactly as a large one's.
+    Path tiny;
+    tiny.MoveTo({0.f, 0.f});
+    tiny.CubicTo({0.f, 0.04f}, {0.04f, 0.04f}, {0.04f, 0.f});
+    CHECK(tiny.BoundingRect().Height() == Catch::Approx(0.03f));
+
+    // An ellipse is bounded by its radii, rotated or not.
+    Path ellipse;
+    ellipse.AddEllipse({50.f, 20.f}, {30.f, 10.f});
+    const auto bounds = ellipse.BoundingRect();
+    CHECK(bounds.X() == Catch::Approx(20.f));
+    CHECK(bounds.Y() == Catch::Approx(10.f));
+    CHECK(bounds.Width() == Catch::Approx(60.f));
+    CHECK(bounds.Height() == Catch::Approx(20.f));
+
+    // Moves that nothing's drawn from don't count, unless nothing's drawn at all.
+    Path moves;
+    moves.MoveTo({-50.f, -50.f});
+    moves.MoveTo({10.f, 10.f});
+    moves.LineTo({20.f, 10.f});
+    moves.MoveTo({90.f, 90.f});
+    CHECK(moves.BoundingRect() == RectF(10.f, 10.f, 10.f, 0.f));
+    Path point;
+    point.MoveTo({3.f, 4.f});
+    CHECK(point.BoundingRect() == RectF(3.f, 4.f, 0.f, 0.f));
+    CHECK(Path().BoundingRect() == RectF());
   }
 
   TEST_CASE("Path: adding another path", "[Paint][Path]")

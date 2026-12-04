@@ -117,6 +117,11 @@ namespace krys
     /// empty path.
     KRYS_NODISCARD RectF FastBoundingRect() const noexcept;
 
+    /// @brief The exact bounds of what the path draws: its lines and curves, a curve to its furthest extent
+    /// rather than its control points. A move that nothing's drawn from doesn't count, unless nothing is
+    /// drawn at all, when it's an empty rect at the current point (or empty for an empty path).
+    KRYS_NODISCARD RectF BoundingRect() const noexcept;
+
     KRYS_NODISCARD bool operator==(const Path &other) const noexcept;
 
   private:
