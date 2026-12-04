@@ -14,7 +14,7 @@
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
 #include "Krystal.Web/Css/Selectors/Selector.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorList.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Values/VariableData.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontFeatureValues.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontPaletteValues.hpp"

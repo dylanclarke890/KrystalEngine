@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
-#include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
 #include "Krystal.Web/Dom/Nodes/DOMImplementation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>

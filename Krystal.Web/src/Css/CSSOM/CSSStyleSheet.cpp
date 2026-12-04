@@ -10,7 +10,7 @@
 #include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
 #include "Krystal.Web/Css/Rules/KeyframesRule.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
-#include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"

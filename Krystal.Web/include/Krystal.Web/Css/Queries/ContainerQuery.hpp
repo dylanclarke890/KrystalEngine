@@ -27,7 +27,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Queries/ContainerQueryAxis.hpp"
 #include "Krystal.Web/Css/Queries/GenericMediaQueryTypes.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
 namespace krys::web::css::cq
 {

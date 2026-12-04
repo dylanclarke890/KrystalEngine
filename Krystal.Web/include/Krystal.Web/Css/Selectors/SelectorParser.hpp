@@ -37,7 +37,7 @@
 #include "Krystal.Web/Css/Selectors/MutableSelector.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorList.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
-#include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
 #include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
 
 namespace krys::web::css

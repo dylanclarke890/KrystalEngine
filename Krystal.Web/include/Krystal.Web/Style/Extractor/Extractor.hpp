@@ -30,7 +30,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Style/Extractor/ExtractorState.hpp"
 #include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
 

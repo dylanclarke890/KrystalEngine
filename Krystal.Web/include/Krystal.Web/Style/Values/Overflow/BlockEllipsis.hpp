@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::style

@@ -347,17 +347,28 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Calc/TreeSimplification.hpp
   include/Krystal.Web/Css/Calc/TreeTraversal.hpp
   include/Krystal.Web/Css/Calc/Value.hpp
-  include/Krystal.Web/Css/Containment/ContentRelevancy.hpp
-  include/Krystal.Web/Css/Containment/ContentVisibilityAutoStateChangeEvent.hpp
-  include/Krystal.Web/Css/Containment/ContentVisibilityDocumentState.hpp
+  include/Krystal.Web/Css/CSSOM/CSSOMString.hpp
+  include/Krystal.Web/Css/CSSOM/MediaListOrDOMString.hpp
+  include/Krystal.Web/Css/Modules/Contain/ContentRelevancy.hpp
+  include/Krystal.Web/Css/Modules/Contain/ContentVisibilityAutoStateChangeEvent.hpp
+  include/Krystal.Web/Css/Modules/Contain/ContentVisibilityDocumentState.hpp
+  include/Krystal.Web/Css/Modules/CounterStyles/CounterStyle.hpp
+  include/Krystal.Web/Css/Modules/CounterStyles/CounterStyleDescriptors.hpp
+  include/Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp
+  include/Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp
+  include/Krystal.Web/Css/Modules/Fonts/DocumentFontLoader.hpp
+  include/Krystal.Web/Css/Modules/Fonts/FontFace.hpp
+  include/Krystal.Web/Css/Modules/Fonts/FontFaceSet.hpp
+  include/Krystal.Web/Css/Modules/Fonts/FontFaceSource.hpp
+  include/Krystal.Web/Css/Modules/Fonts/FontSelectionValueInlines.hpp
+  include/Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp
+  include/Krystal.Web/Css/Modules/Fonts/SegmentedFontFace.hpp
+  include/Krystal.Web/Css/Modules/Highlights/Highlight.hpp
+  include/Krystal.Web/Css/Modules/Highlights/HighlightRegistry.hpp
+  include/Krystal.Web/Css/Rules/StyleSheetContents.hpp
   include/Krystal.Web/Css/Values/ComputedStyleDependencies.hpp
-  include/Krystal.Web/Css/Counter/CounterStyle.hpp
-  include/Krystal.Web/Css/Counter/CounterStyleDescriptors.hpp
-  include/Krystal.Web/Css/Counter/CounterStyleRegistry.hpp
   include/Krystal.Web/Css/CSSOM/DOMCSSNamespace.hpp
   include/Krystal.Web/Css/CSSOM/CSSComputedStyleDeclaration.hpp
-  include/Krystal.Web/Css/Font/CSSFontSelector.hpp
-  include/Krystal.Web/Css/Font/DocumentFontLoader.hpp
   include/Krystal.Web/Css/CSSOM/CSSConditionRule.hpp
   include/Krystal.Web/Css/CSSOM/CSSContainerRule.hpp
   include/Krystal.Web/Css/CSSOM/CSSCounterStyleRule.hpp
@@ -391,30 +402,22 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/CSSOM/CSSFunctionDescriptors.hpp
   include/Krystal.Web/Css/CSSOM/CSSPositionTryDescriptors.hpp
   include/Krystal.Web/Css/CSSOM/PropertySetCSSDescriptors.hpp
-  include/Krystal.Web/Css/Font/FontFace.hpp
-  include/Krystal.Web/Css/Font/FontFaceSet.hpp
-  include/Krystal.Web/Css/Font/FontFaceSource.hpp
-  include/Krystal.Web/Css/Font/SegmentedFontFace.hpp
-  include/Krystal.Web/Css/Font/FontSelectionValueInlines.hpp
-  include/Krystal.Web/Css/Geometry/DOMMatrix.hpp
-  include/Krystal.Web/Css/Geometry/DOMMatrix2DInit.hpp
-  include/Krystal.Web/Css/Geometry/DOMMatrixInit.hpp
-  include/Krystal.Web/Css/Geometry/DOMMatrixReadOnly.hpp
-  include/Krystal.Web/Css/Geometry/DOMPoint.hpp
-  include/Krystal.Web/Css/Geometry/DOMPointReadOnly.hpp
-  include/Krystal.Web/Css/Geometry/DOMQuad.hpp
-  include/Krystal.Web/Css/Geometry/DOMRect.hpp
-  include/Krystal.Web/Css/Geometry/DOMRectList.hpp
-  include/Krystal.Web/Css/Geometry/DOMRectReadOnly.hpp
-  include/Krystal.Web/Css/Highlights/Highlight.hpp
-  include/Krystal.Web/Css/Highlights/HighlightRegistry.hpp
-  include/Krystal.Web/Css/ResizeObserver/ResizeObservation.hpp
-  include/Krystal.Web/Css/ResizeObserver/ResizeObserver.hpp
-  include/Krystal.Web/Css/ResizeObserver/ResizeObserverBoxOptions.hpp
-  include/Krystal.Web/Css/ResizeObserver/ResizeObserverCallback.hpp
-  include/Krystal.Web/Css/ResizeObserver/ResizeObserverEntry.hpp
-  include/Krystal.Web/Css/ResizeObserver/ResizeObserverOptions.hpp
-  include/Krystal.Web/Css/ResizeObserver/ResizeObserverSize.hpp
+  include/Krystal.Web/Geometry/DOMMatrix.hpp
+  include/Krystal.Web/Geometry/DOMMatrix2DInit.hpp
+  include/Krystal.Web/Geometry/DOMMatrixInit.hpp
+  include/Krystal.Web/Geometry/DOMMatrixReadOnly.hpp
+  include/Krystal.Web/Geometry/DOMPoint.hpp
+  include/Krystal.Web/Geometry/DOMPointReadOnly.hpp
+  include/Krystal.Web/Geometry/DOMQuad.hpp
+  include/Krystal.Web/Geometry/DOMRect.hpp
+  include/Krystal.Web/Geometry/DOMRectList.hpp
+  include/Krystal.Web/Geometry/DOMRectReadOnly.hpp
+  include/Krystal.Web/ResizeObserver/ResizeObservation.hpp
+  include/Krystal.Web/ResizeObserver/ResizeObserver.hpp
+  include/Krystal.Web/ResizeObserver/ResizeObserverBoxOptions.hpp
+  include/Krystal.Web/ResizeObserver/ResizeObserverCallback.hpp
+  include/Krystal.Web/ResizeObserver/ResizeObserverEntry.hpp
+  include/Krystal.Web/ResizeObserver/ResizeObserverOptions.hpp
   include/Krystal.Web/Css/CSSOM/Markup.hpp
   include/Krystal.Web/Css/CSSOM/MediaList.hpp
   include/Krystal.Web/Css/CSSOM/MediaQueryList.hpp
@@ -556,7 +559,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Selectors/SelectorPseudoTypeMap.hpp
   include/Krystal.Web/Css/CSSOM/StyleAttributeMutationScope.hpp
   include/Krystal.Web/Css/CSSOM/StyleSheet.hpp
-  include/Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp
   include/Krystal.Web/Css/CSSOM/StyleSheetList.hpp
   include/Krystal.Web/Css/Values/ToLengthConversionData.hpp
   include/Krystal.Web/Css/TypedOM/Color/CSSColor.hpp
@@ -604,8 +606,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/TypedOM/Transform/CSSTransformComponent.hpp
   include/Krystal.Web/Css/TypedOM/Transform/CSSTransformValue.hpp
   include/Krystal.Web/Css/TypedOM/Transform/CSSTranslate.hpp
-  include/Krystal.Web/Css/Types/CSSOMString.hpp
-  include/Krystal.Web/Css/Types/MediaListOrDOMString.hpp
   include/Krystal.Web/Css/Values/Aggregates.hpp
   include/Krystal.Web/Css/Values/AttrValue.hpp
   include/Krystal.Web/Css/Values/BackgroundRepeatValue.hpp
@@ -758,7 +758,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/VariableData.hpp
   include/Krystal.Web/Css/Values/VariableReferenceValue.hpp
   include/Krystal.Web/Css/Values/ViewValue.hpp
-  include/Krystal.Web/Css/Font/GenericFontFamilyNames.hpp
+  include/Krystal.Web/ResizeObserver/ResizeObserverSize.hpp
 )
 
 set(KRYSTAL_WEB_CSS_SOURCES
@@ -773,16 +773,24 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Calc/Value.cpp
   src/Css/Calc/ValueEvaluation.cpp
   src/Css/Calc/ValueParsing.cpp
-  src/Css/Containment/ContentVisibilityAutoStateChangeEvent.cpp
-  src/Css/Containment/ContentVisibilityDocumentState.cpp
+  src/Css/Modules/Contain/ContentVisibilityAutoStateChangeEvent.cpp
+  src/Css/Modules/Contain/ContentVisibilityDocumentState.cpp
+  src/Css/Modules/CounterStyles/CounterStyle.cpp
+  src/Css/Modules/CounterStyles/CounterStyleDescriptors.cpp
+  src/Css/Modules/CounterStyles/CounterStyleRegistry.cpp
+  src/Css/Modules/Fonts/CSSFontSelector.cpp
+  src/Css/Modules/Fonts/DocumentFontLoader.cpp
+  src/Css/Modules/Fonts/FontFace.cpp
+  src/Css/Modules/Fonts/FontFaceSet.cpp
+  src/Css/Modules/Fonts/FontFaceSource.cpp
+  src/Css/Modules/Fonts/GenericFontFamilyNames.cpp
+  src/Css/Modules/Fonts/SegmentedFontFace.cpp
+  src/Css/Modules/Highlights/Highlight.cpp
+  src/Css/Modules/Highlights/HighlightRegistry.cpp
+  src/Css/Rules/StyleSheetContents.cpp
   src/Css/Values/ComputedStyleDependencies.cpp
-  src/Css/Counter/CounterStyle.cpp
-  src/Css/Counter/CounterStyleDescriptors.cpp
-  src/Css/Counter/CounterStyleRegistry.cpp
   src/Css/CSSOM/DOMCSSNamespace.cpp
   src/Css/CSSOM/CSSComputedStyleDeclaration.cpp
-  src/Css/Font/CSSFontSelector.cpp
-  src/Css/Font/DocumentFontLoader.cpp
   src/Css/CSSOM/CSSConditionRule.cpp
   src/Css/CSSOM/CSSContainerRule.cpp
   src/Css/CSSOM/CSSCounterStyleRule.cpp
@@ -816,19 +824,12 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/CSSOM/CSSFunctionDescriptors.cpp
   src/Css/CSSOM/CSSPositionTryDescriptors.cpp
   src/Css/CSSOM/PropertySetCSSDescriptors.cpp
-  src/Css/Font/FontFace.cpp
-  src/Css/Font/FontFaceSet.cpp
-  src/Css/Font/FontFaceSource.cpp
-  src/Css/Font/SegmentedFontFace.cpp
-  src/Css/Geometry/DOMMatrix.cpp
-  src/Css/Geometry/DOMMatrixReadOnly.cpp
-  src/Css/Geometry/DOMPointReadOnly.cpp
-  src/Css/Geometry/DOMQuad.cpp
-  src/Css/Geometry/DOMRectList.cpp
-  src/Css/Highlights/Highlight.cpp
-  src/Css/Highlights/HighlightRegistry.cpp
-  src/Css/ResizeObserver/ResizeObservation.cpp
-  src/Css/ResizeObserver/ResizeObserver.cpp
+  src/Geometry/DOMMatrix.cpp
+  src/Geometry/DOMMatrixReadOnly.cpp
+  src/Geometry/DOMPointReadOnly.cpp
+  src/Geometry/DOMQuad.cpp
+  src/Geometry/DOMRectList.cpp
+  src/ResizeObserver/ResizeObservation.cpp
   src/Css/CSSOM/Markup.cpp
   src/Css/CSSOM/MediaList.cpp
   src/Css/CSSOM/MediaQueryList.cpp
@@ -910,7 +911,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Selectors/SelectorParser.cpp
   src/Css/Selectors/SelectorParserContext.cpp
   src/Css/CSSOM/StyleAttributeMutationScope.cpp
-  src/Css/StyleSheets/StyleSheetContents.cpp
   src/Css/CSSOM/StyleSheetList.cpp
   src/Css/Syntax/AtRuleId.cpp
   src/Css/Syntax/CustomPropertySyntax.cpp
@@ -1063,7 +1063,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/VariableData.cpp
   src/Css/Values/VariableReferenceValue.cpp
   src/Css/Values/ViewValue.cpp
-  src/Css/Font/GenericFontFamilyNames.cpp
+  src/ResizeObserver/ResizeObserver.cpp
 )
 
 set(KRYSTAL_WEB_DOM_HEADERS

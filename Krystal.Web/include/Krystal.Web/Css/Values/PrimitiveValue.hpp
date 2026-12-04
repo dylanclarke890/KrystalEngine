@@ -5,7 +5,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Values/Primitives/Units.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"

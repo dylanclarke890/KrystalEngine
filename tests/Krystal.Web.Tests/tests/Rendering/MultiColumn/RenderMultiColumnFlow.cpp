@@ -1,8 +1,8 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
-#include "Krystal.Web/Css/Geometry/DOMRect.hpp"
-#include "Krystal.Web/Css/Geometry/DOMRectList.hpp"
+#include "Krystal.Web/Geometry/DOMRect.hpp"
+#include "Krystal.Web/Geometry/DOMRectList.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 

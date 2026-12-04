@@ -28,8 +28,8 @@
 
 #include "Krystal.Web/Style/ResolveForDocument.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/Font/CSSFontSelector.hpp"
-#include "Krystal.Web/Css/Font/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Page/Frame.hpp"

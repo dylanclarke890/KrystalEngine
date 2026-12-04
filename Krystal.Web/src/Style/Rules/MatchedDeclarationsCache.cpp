@@ -30,7 +30,7 @@
 #include "Krystal.Web/Style/Rules/MatchedDeclarationsCache.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
-#include "Krystal.Web/Css/Font/CSSFontSelector.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"

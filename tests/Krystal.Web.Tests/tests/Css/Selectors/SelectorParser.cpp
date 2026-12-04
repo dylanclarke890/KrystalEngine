@@ -2,7 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/TestParserUtils.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
 
 namespace krys::web::css::tests
 {

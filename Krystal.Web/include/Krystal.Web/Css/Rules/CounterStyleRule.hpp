@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Counter/CounterStyleDescriptors.hpp"
+#include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleDescriptors.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
 
 namespace krys::web::css

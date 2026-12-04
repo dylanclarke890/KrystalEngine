@@ -31,7 +31,7 @@
 #include "Krystal.Web/Animation/Timing/WebAnimationTime.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
 #include <cmath>
 

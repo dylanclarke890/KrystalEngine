@@ -28,7 +28,7 @@
 
 #include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Font/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/ParserIdioms.hpp"

@@ -2,7 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web.Tests/Css/RuleTestUtils.hpp"
-#include "Krystal.Web/Css/Counter/CounterStyleDescriptors.hpp"
+#include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleDescriptors.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Queries/ContainerQuery.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
@@ -12,7 +12,7 @@
 #include "Krystal.Web/Css/Rules/KeyframeRule.hpp"
 #include "Krystal.Web/Css/Rules/KeyframesRule.hpp"
 #include "Krystal.Web/Css/Rules/PositionTryRule.hpp"
-#include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
 
 namespace krys::web::css::tests
 {

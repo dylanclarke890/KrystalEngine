@@ -31,7 +31,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Calc/CalcType.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Values/Primitives/PrimitiveNumeric.hpp"
 #include "Krystal.Web/Css/Values/Primitives/Range.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"

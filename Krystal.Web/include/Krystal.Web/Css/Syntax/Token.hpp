@@ -40,7 +40,7 @@
 #include "Krystal.Web/Css/Syntax/TokenSerialisationMode.hpp"
 #include "Krystal.Web/Css/Syntax/TokenType.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css

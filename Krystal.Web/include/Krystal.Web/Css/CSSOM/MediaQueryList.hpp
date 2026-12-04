@@ -5,7 +5,7 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Queries/MediaQuery.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryMatcher.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
 

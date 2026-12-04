@@ -8,7 +8,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/Syntax/ParserEnum.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
 namespace krys::web
 {

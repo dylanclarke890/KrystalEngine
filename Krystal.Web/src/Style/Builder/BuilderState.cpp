@@ -28,7 +28,7 @@
  */
 
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Font/CSSFontSelector.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Style/Builder/BuilderStateInlines.hpp"

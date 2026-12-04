@@ -34,7 +34,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Macros.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Style/Extractor/ExtractorState.hpp"
 #include "Krystal.Web/Style/Values/Grid/GridOrderedNamedLinesMap.hpp"
 #include "Krystal.Web/Style/Values/Grid/GridTemplateList.hpp"

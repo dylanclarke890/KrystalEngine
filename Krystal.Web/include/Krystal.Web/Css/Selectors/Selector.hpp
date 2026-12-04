@@ -10,7 +10,7 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorEnums.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Dom/Types/QualifiedName.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 

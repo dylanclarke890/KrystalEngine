@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Rules/KeyframeRule.hpp"
 #include "Krystal.Web/Css/Rules/KeyframesRule.hpp"
 #include "Krystal.Web/Css/Rules/PositionTryRule.hpp"
-#include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
 #include <functional>
 #include <memory>
 

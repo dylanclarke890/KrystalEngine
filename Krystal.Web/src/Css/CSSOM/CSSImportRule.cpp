@@ -7,7 +7,7 @@
 #include "Krystal.Web/Css/CSSOM/MediaList.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
 #include "Krystal.Web/Css/Rules/ImportRule.hpp"
-#include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
 
 namespace krys::web
 {

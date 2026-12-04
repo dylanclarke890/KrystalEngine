@@ -34,7 +34,7 @@
 #include "Krystal.Web/Css/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorEnums.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorList.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include <tuple>
 
 namespace krys::web::css

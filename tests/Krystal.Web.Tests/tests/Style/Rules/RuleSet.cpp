@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Queries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Selectors/Selector.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
-#include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
 #include "Krystal.Web/Style/Rules/RuleSetBuilder.hpp"
 #include <string>
 

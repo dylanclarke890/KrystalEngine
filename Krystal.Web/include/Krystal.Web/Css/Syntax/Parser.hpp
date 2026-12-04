@@ -47,7 +47,7 @@
 #include "Krystal.Web/Css/Properties/Types/IsImportant.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
 namespace krys::web
 {

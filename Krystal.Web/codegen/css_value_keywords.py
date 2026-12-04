@@ -187,7 +187,7 @@ class GenerationContext:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Web/Css/Syntax/ParserContext.hpp",
-                    "Krystal.Web/Css/Types/CSSOMString.hpp",
+                    "Krystal.Web/Css/CSSOM/CSSOMString.hpp",
                 ],
             )
 

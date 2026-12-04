@@ -1,7 +1,7 @@
 ﻿#include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
-#include "Krystal.Web/Css/Font/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"

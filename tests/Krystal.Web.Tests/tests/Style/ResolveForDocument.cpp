@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Style/ResolveForDocument.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
-#include "Krystal.Web/Css/Font/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Svg/SVGDocument.hpp"
 
 namespace krys::web::style::tests

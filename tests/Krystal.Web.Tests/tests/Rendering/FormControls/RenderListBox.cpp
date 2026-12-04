@@ -4,7 +4,7 @@
 #include "Krystal.Web.Tests/Input/InputTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
-#include "Krystal.Web/Css/Geometry/DOMRectList.hpp"
+#include "Krystal.Web/Geometry/DOMRectList.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"

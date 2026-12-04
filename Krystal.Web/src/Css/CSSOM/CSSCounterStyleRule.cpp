@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/CSSOM/CSSCounterStyleRule.hpp"
-#include "Krystal.Web/Css/Counter/CounterStyleDescriptors.hpp"
+#include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleDescriptors.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"

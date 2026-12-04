@@ -30,9 +30,9 @@
  */
 
 #include "Krystal.Web/Style/ResolveForFont.hpp"
-#include "Krystal.Web/Css/Font/CSSFontSelector.hpp"
-#include "Krystal.Web/Css/Font/FontSelectionValueInlines.hpp"
-#include "Krystal.Web/Css/Font/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/FontSelectionValueInlines.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
 #include "Krystal.Web/Css/Values/FontStyleWithAngleValue.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesEvaluateCalc.hpp"

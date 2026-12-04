@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
 /// @brief The CSSOM's common serialising idioms, for writing names and strings out as CSS.
 /// @see https://drafts.csswg.org/cssom/#common-serializing-idioms

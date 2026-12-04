@@ -32,7 +32,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Font/FontSelectionValueInlines.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/FontSelectionValueInlines.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"

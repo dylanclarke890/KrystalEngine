@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Css/Font/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Style/Values/Fonts/FontFamilyName.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include <iterator>

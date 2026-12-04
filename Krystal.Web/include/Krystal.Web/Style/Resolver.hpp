@@ -36,7 +36,7 @@
 #include "Krystal.Web/Css/Queries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Rules/KeyframesRule.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorEnums.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Style/PropertyCascade.hpp"
 #include "Krystal.Web/Style/PseudoElementRequest.hpp"
 #include "Krystal.Web/Style/Rules/MatchedDeclarationsCache.hpp"

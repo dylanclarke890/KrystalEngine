@@ -171,8 +171,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Calc/TreeSerialisation.cpp
   tests/Css/Calc/TreeSimplification.cpp
   tests/Css/Calc/Value.cpp
-  tests/Css/Containment/ContentVisibilityDocumentState.cpp
-  tests/Css/Counter/CounterStyle.cpp
+  tests/Css/Modules/Contain/ContentVisibilityDocumentState.cpp
   tests/Css/CSSOM/CSSComputedStyleDeclaration.cpp
   tests/Css/CSSOM/CSSContainerRule.cpp
   tests/Css/CSSOM/CSSCounterStyleRule.cpp
@@ -205,14 +204,15 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/CSSOM/MediaQueryList.cpp
   tests/Css/CSSOM/PropertySetCSSDescriptors.cpp
   tests/Css/CSSOM/StyleSheetList.cpp
-  tests/Css/Font/CSSFontSelector.cpp
-  tests/Css/Font/FontFace.cpp
-  tests/Css/Geometry/DOMMatrix.cpp
-  tests/Css/Geometry/DOMPoint.cpp
-  tests/Css/Geometry/DOMQuad.cpp
-  tests/Css/Geometry/DOMRectList.cpp
-  tests/Css/Highlights/Highlight.cpp
-  tests/Css/ResizeObserver/ResizeObserver.cpp
+  tests/Css/Modules/CounterStyles/CounterStyle.cpp
+  tests/Css/Modules/Fonts/CSSFontSelector.cpp
+  tests/Css/Modules/Fonts/FontFace.cpp
+  tests/Css/Modules/Highlights/Highlight.cpp
+  tests/Css/Rules/StyleSheetContents.cpp
+  tests/Geometry/DOMMatrix.cpp
+  tests/Geometry/DOMPoint.cpp
+  tests/Geometry/DOMQuad.cpp
+  tests/Geometry/DOMRectList.cpp
   tests/Css/Properties/Consumers/Align.cpp
   tests/Css/Properties/Consumers/Anchor.cpp
   tests/Css/Properties/Consumers/Animations.cpp
@@ -282,7 +282,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Selectors/SelectorParser.cpp
   tests/Css/Selectors/SelectorPseudoTypeMap.cpp
   tests/Css/Selectors/UserAgentParts.cpp
-  tests/Css/StyleSheets/StyleSheetContents.cpp
   tests/Css/Syntax/AtRuleId.cpp
   tests/Css/Syntax/CustomPropertySyntax.cpp
   tests/Css/Syntax/KeywordLookup.cpp
@@ -376,6 +375,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/VariableData.cpp
   tests/Css/Values/VariableReferenceValue.cpp
   tests/Css/Values/ViewValue.cpp
+  tests/ResizeObserver/ResizeObserver.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_DOM_HEADERS

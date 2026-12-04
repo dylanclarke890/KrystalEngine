@@ -16,7 +16,7 @@
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/ClipboardApi/SystemClipboard.hpp"
 #include "Krystal.Web/Css/CSSOM/MediaQueryList.hpp"
-#include "Krystal.Web/Css/Geometry/DOMRect.hpp"
+#include "Krystal.Web/Geometry/DOMRect.hpp"
 #include "Krystal.Web/Dom/Collections/NodeList.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"

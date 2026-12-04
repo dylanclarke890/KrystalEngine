@@ -388,7 +388,7 @@ def generate_user_agent_parts(hpp_path, cpp_path, pseudo_elements):
 
     with open(hpp_path, "w") as output_file:
         writer = Writer(output_file)
-        writer.hpp_prelude(generator_name=GENERATOR_NAME, headers=["Krystal.Web/Css/Types/CSSOMString.hpp"])
+        writer.hpp_prelude(generator_name=GENERATOR_NAME, headers=["Krystal.Web/Css/CSSOM/CSSOMString.hpp"])
 
         with writer.namespace(namespace=f"{NAMESPACE}::user_agent_parts"):
             for part_name in user_agent_parts:

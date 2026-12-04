@@ -26,7 +26,7 @@
 #include "Krystal.Web/Style/Values/Animations/SingleAnimationRangeName.hpp"
 
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::style
