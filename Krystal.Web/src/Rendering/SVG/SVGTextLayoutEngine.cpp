@@ -21,7 +21,7 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutEngine.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
-#include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
+#include "Krystal.Web/Graphics/Paths/PathMeasure.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGTextPath.hpp"
@@ -680,14 +680,14 @@ namespace krys::web
           break;
         }
 
-        auto traversalState = _textPath.TraversalStateAtLength(textPathOffset);
-        krys_debug_assert(traversalState.Success());
+        auto measure = _textPath.MeasureAtLength(textPathOffset);
+        krys_debug_assert(measure.Found());
 
-        PointF point = traversalState.Current();
+        PointF point = measure.Point();
         x = point.X();
         y = point.Y();
 
-        angle = traversalState.NormalAngle();
+        angle = measure.Angle();
 
         // For vertical text on path, the actual angle has to be rotated 90 degrees anti-clockwise, not the
         // orientation angle!

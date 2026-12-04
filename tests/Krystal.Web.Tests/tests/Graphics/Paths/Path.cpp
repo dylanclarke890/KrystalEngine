@@ -5,7 +5,7 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Paint/Path.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
-#include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
+#include "Krystal.Web/Graphics/Paths/PathMeasure.hpp"
 #include <cmath>
 #include <numbers>
 

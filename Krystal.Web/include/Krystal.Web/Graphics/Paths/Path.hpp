@@ -46,7 +46,7 @@ namespace krys::web
 {
   class GraphicsContext;
   class LayoutRoundedRect;
-  class PathTraversalState;
+  class PathMeasure;
 
   /// @brief A path made of line, curve, arc and shape segments.
   /// FIXME: The platform path (`platformPath`, used where a segment can't produce elements or be transformed,
@@ -153,7 +153,8 @@ namespace krys::web
 
     KRYS_NODISCARD PointF CurrentPoint() const noexcept;
 
-    KRYS_NODISCARD PathTraversalState TraversalStateAtLength(float length) const noexcept;
+    /// @brief The point and direction @p length along the path.
+    KRYS_NODISCARD PathMeasure MeasureAtLength(float length) const noexcept;
 
     KRYS_NODISCARD PointF PointAtLength(float length) const noexcept;
 

@@ -33,7 +33,7 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Paint/PathStroker.hpp"
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
-#include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
+#include "Krystal.Web/Graphics/Paths/PathMeasure.hpp"
 
 namespace krys::web
 {
@@ -670,12 +670,9 @@ namespace krys::web
 
   float Path::Length() const noexcept
   {
-    PathTraversalState traversalState(PathTraversalState::Action::TotalLength);
-
-    ApplyElements([&traversalState](const PathElement &element)
-                  { (void)traversalState.ProcessPathElement(element); });
-
-    return traversalState.TotalLength();
+    PathMeasure measure;
+    ApplyElements([&measure](const PathElement &element) { (void)measure.Add(element); });
+    return measure.Length();
   }
 
   bool Path::IsClosed() const noexcept
@@ -693,19 +690,16 @@ namespace krys::web
     return false;
   }
 
-  PathTraversalState Path::TraversalStateAtLength(float length) const noexcept
+  PathMeasure Path::MeasureAtLength(float length) const noexcept
   {
-    PathTraversalState traversalState(PathTraversalState::Action::VectorAtLength, length);
-
-    ApplyElements([&traversalState](const PathElement &element)
-                  { (void)traversalState.ProcessPathElement(element); });
-
-    return traversalState;
+    PathMeasure measure(length);
+    ApplyElements([&measure](const PathElement &element) { (void)measure.Add(element); });
+    return measure;
   }
 
   PointF Path::PointAtLength(float length) const noexcept
   {
-    return TraversalStateAtLength(length).Current();
+    return MeasureAtLength(length).Point();
   }
 
   bool Path::HasSubpaths() const noexcept

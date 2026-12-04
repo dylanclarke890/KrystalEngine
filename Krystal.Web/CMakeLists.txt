@@ -1524,10 +1524,10 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Paths/DashArray.hpp
   include/Krystal.Web/Graphics/Paths/Path.hpp
   include/Krystal.Web/Graphics/Paths/PathElement.hpp
+  include/Krystal.Web/Graphics/Paths/PathMeasure.hpp
   include/Krystal.Web/Graphics/Paths/PathSegment.hpp
   include/Krystal.Web/Graphics/Paths/PathSegmentData.hpp
   include/Krystal.Web/Graphics/Paths/PathStream.hpp
-  include/Krystal.Web/Graphics/Paths/PathTraversalState.hpp
   include/Krystal.Web/Graphics/Paths/RotationDirection.hpp
   include/Krystal.Web/Graphics/Pattern.hpp
   include/Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp
@@ -1632,10 +1632,10 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Layers/GraphicsLayerKeyframeValueList.cpp
   src/Graphics/Layers/GraphicsLayerTransform.cpp
   src/Graphics/Paths/Path.cpp
+  src/Graphics/Paths/PathMeasure.cpp
   src/Graphics/Paths/PathSegment.cpp
   src/Graphics/Paths/PathSegmentData.cpp
   src/Graphics/Paths/PathStream.cpp
-  src/Graphics/Paths/PathTraversalState.cpp
   src/Graphics/Paths/RotationDirection.cpp
   src/Graphics/Pattern.cpp
   src/Graphics/PlatformDynamicRangeLimit.cpp
@@ -3712,12 +3712,12 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/Svg/Internals/SVGPathByteStreamBuilder.hpp
   include/Krystal.Web/Svg/Internals/SVGPathByteStreamSource.hpp
   include/Krystal.Web/Svg/Internals/SVGPathConsumer.hpp
+  include/Krystal.Web/Svg/Internals/SVGPathMeasureBuilder.hpp
   include/Krystal.Web/Svg/Internals/SVGPathParser.hpp
   include/Krystal.Web/Svg/Internals/SVGPathSegType.hpp
   include/Krystal.Web/Svg/Internals/SVGPathSource.hpp
   include/Krystal.Web/Svg/Internals/SVGPathStringBuilder.hpp
   include/Krystal.Web/Svg/Internals/SVGPathStringViewSource.hpp
-  include/Krystal.Web/Svg/Internals/SVGPathTraversalStateBuilder.hpp
   include/Krystal.Web/Svg/Internals/SVGPathUtilities.hpp
   include/Krystal.Web/Svg/LinearGradientAttributes.hpp
   include/Krystal.Web/Svg/PatternAttributes.hpp
@@ -3910,10 +3910,10 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/Svg/Internals/SVGPathByteStream.cpp
   src/Svg/Internals/SVGPathByteStreamBuilder.cpp
   src/Svg/Internals/SVGPathByteStreamSource.cpp
+  src/Svg/Internals/SVGPathMeasureBuilder.cpp
   src/Svg/Internals/SVGPathParser.cpp
   src/Svg/Internals/SVGPathStringBuilder.cpp
   src/Svg/Internals/SVGPathStringViewSource.cpp
-  src/Svg/Internals/SVGPathTraversalStateBuilder.cpp
   src/Svg/Internals/SVGPathUtilities.cpp
   src/Svg/Properties/SVGAnimatedProperty.cpp
   src/Svg/Properties/SVGAnimatedPropertyImpl.cpp

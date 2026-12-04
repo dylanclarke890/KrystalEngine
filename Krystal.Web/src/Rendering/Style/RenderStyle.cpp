@@ -36,7 +36,6 @@
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
-#include "Krystal.Web/Graphics/Paths/PathTraversalState.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"

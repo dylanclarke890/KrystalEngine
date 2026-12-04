@@ -44,7 +44,6 @@ namespace krys::web
   public:
     using Data = Variant<PathMoveTo, PathLineTo, PathQuadCurveTo, PathBezierCurveTo, PathArcTo, PathArc,
                          PathClosedArc, PathEllipse, PathEllipseInRect, PathRect, PathRoundedRect,
-
                          PathDataLine, PathDataQuadCurve, PathDataBezierCurve, PathDataArc, PathCloseSubpath>;
 
     PathSegment(Data &&) noexcept;

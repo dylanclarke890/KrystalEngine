@@ -27,21 +27,17 @@
 
 namespace krys::web
 {
-  class PathTraversalState;
+  class PathMeasure;
 
-  /// @brief Walks parsed SVG path data (in normalised parsing mode) with a @ref PathTraversalState, to
-  /// measure it or find a point along it.
-  class SVGPathTraversalStateBuilder final : public SVGPathConsumer
+  /// @brief Feeds parsed SVG path data (in normalised parsing mode) to a @ref PathMeasure, to measure it or
+  /// find a point along it.
+  class SVGPathMeasureBuilder final : public SVGPathConsumer
   {
   private:
-    PathTraversalState &_traversalState;
+    PathMeasure &_measure;
 
   public:
-    explicit SVGPathTraversalStateBuilder(PathTraversalState &) noexcept;
-
-    KRYS_NODISCARD float TotalLength() const noexcept;
-
-    KRYS_NODISCARD PointF CurrentPoint() const noexcept;
+    explicit SVGPathMeasureBuilder(PathMeasure &) noexcept;
 
     KRYS_NODISCARD bool ContinueConsuming() noexcept final;
 
@@ -55,7 +51,7 @@ namespace krys::web
 
     void ClosePath() noexcept final;
 
-    // Not used for PathTraversalState.
+    // Normalised parsing makes everything moves, lines, cubic curves and closes.
     void LineToHorizontal(float, svg::PathCoordinateMode) noexcept final
     {
       krys_debug_assert_msg(false, "Unreachable");
