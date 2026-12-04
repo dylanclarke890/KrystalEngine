@@ -86,11 +86,6 @@ namespace krys::web
       return AdoptRef(*new GlyphPage(font));
     }
 
-    KRYS_NODISCARD static constexpr uint32 SizeForPageNumber(uint32) noexcept
-    {
-      return Size;
-    }
-
     KRYS_NODISCARD static constexpr uint32 IndexForCodePoint(char32 c) noexcept
     {
       return c % Size;

@@ -63,13 +63,6 @@ namespace krys::web
       return baseline == FontBaseline::Alphabetic ? Ascent : Height() / 2;
     }
 
-    /// @brief The descent measured from @p baseline: the alphabetic baseline's own, or half the height from
-    /// a centred one.
-    KRYS_NODISCARD float DescentBelow(FontBaseline baseline) const noexcept
-    {
-      return baseline == FontBaseline::Alphabetic ? Descent : Height() / 2;
-    }
-
     // The rounded metrics are what lines are laid out with, so that a line's parts land on whole pixels.
 
     /// @brief The ascent from @p baseline, rounded (and never negative). From a centred baseline, the

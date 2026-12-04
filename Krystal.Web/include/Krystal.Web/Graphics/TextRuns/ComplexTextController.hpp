@@ -339,11 +339,6 @@ namespace krys::web
       return run.StringLocation() + run.IndexBegin();
     }
 
-    KRYS_NODISCARD static uint32 StringEnd(const ComplexTextRun &run) noexcept
-    {
-      return run.StringLocation() + run.IndexEnd();
-    }
-
     void CollectComplexTextRuns() noexcept;
 
     /// @param capitals The capitals to shape in place of @p characters' letters, by byte (0 for the character

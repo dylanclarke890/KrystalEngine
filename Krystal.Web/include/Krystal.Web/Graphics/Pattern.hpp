@@ -65,8 +65,6 @@ namespace krys::web
 
     KRYS_NODISCARD const SourceImage &TileImage() const noexcept;
 
-    void SetTileImage(SourceImage &&) noexcept;
-
     KRYS_NODISCARD RefPtr<NativeImage> TileNativeImage() const noexcept;
 
     KRYS_NODISCARD RefPtr<ImageBuffer> TileImageBuffer() const noexcept;

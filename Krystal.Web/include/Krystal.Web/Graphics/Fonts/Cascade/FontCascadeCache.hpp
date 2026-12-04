@@ -119,8 +119,6 @@ namespace krys::web
 
     void Invalidate() noexcept;
 
-    void ClearWidthCaches() noexcept;
-
     void PruneUnreferencedEntries() noexcept;
 
     void PruneFallbackFonts() noexcept;

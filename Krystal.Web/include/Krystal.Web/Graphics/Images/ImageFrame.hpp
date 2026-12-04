@@ -41,14 +41,6 @@ namespace krys::web
   {
     friend class BitmapImageSource;
 
-  public:
-    enum class Caching : uint8
-    {
-      Metadata,
-      MetadataAndImage,
-    };
-
-  private:
     img::DecodingStatus _decodingStatus {img::DecodingStatus::Invalid};
     SizeI _size;
     Maybe<SizeI> _densityCorrectedSize;
@@ -74,8 +66,6 @@ namespace krys::web
     uint32 ClearImage() noexcept;
 
     uint32 Clear() noexcept;
-
-    void SetDecodingStatus(img::DecodingStatus decodingStatus) noexcept;
 
     KRYS_NODISCARD img::DecodingStatus GetDecodingStatus() const noexcept;
 
@@ -109,11 +99,6 @@ namespace krys::web
       return static_cast<uint32>(Size().UnclampedArea()) * sizeof(uint32);
     }
 
-    void SetDensityCorrectedSize(const SizeI &size) noexcept
-    {
-      _densityCorrectedSize = size;
-    }
-
     KRYS_NODISCARD Maybe<SizeI> DensityCorrectedSize() const noexcept
     {
       return _densityCorrectedSize;
@@ -129,11 +114,6 @@ namespace krys::web
       return _decodingMode;
     }
 
-    void SetOrientation(img::ImageOrientation orientation) noexcept
-    {
-      _orientation = orientation;
-    }
-
     KRYS_NODISCARD img::ImageOrientation Orientation() const noexcept
     {
       return _orientation;
@@ -147,11 +127,6 @@ namespace krys::web
     KRYS_NODISCARD seconds Duration() const noexcept
     {
       return _duration;
-    }
-
-    void SetHasAlpha(bool hasAlpha) noexcept
-    {
-      _hasAlpha = hasAlpha;
     }
 
     KRYS_NODISCARD bool HasAlpha() const noexcept
