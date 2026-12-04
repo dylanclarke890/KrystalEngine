@@ -8,7 +8,7 @@
 namespace krys::boo
 {
   /// @brief Draws an engine texture as a layer's contents.
-  class EngineTextureLayer final : public TextureMapperPlatformLayer
+  class EngineTextureLayer final : public LayerContents
   {
   private:
     EngineTexture &_texture;
@@ -18,9 +18,8 @@ namespace krys::boo
     {
     }
 
-    void PaintToTextureMapper(TextureMapper &textureMapper, const RectF &targetRect,
-                              const TransformationMatrix &modelViewMatrix = {},
-                              float opacity = 1.0) noexcept override;
+    void Draw(TextureMapper &textureMapper, const RectF &rect, const TransformationMatrix &transform,
+              float opacity) noexcept override;
   };
 
   /// @brief Shows an engine texture as a layer's contents, keeping the texture alive while it's shown.

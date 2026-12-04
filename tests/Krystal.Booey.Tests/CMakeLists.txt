@@ -58,9 +58,9 @@ target_sources(Krystal.Booey.Tests
     tests/GamepadNavigation.cpp
     tests/Golden.cpp
     tests/GraphicsContextRender2D.cpp
+    tests/LayerAnimation.cpp
     tests/NativeImageTextures.cpp
     tests/View.cpp
     tests/Repaint.cpp
     tests/SystemClipboard.cpp
-    tests/TextureMapperAnimation.cpp
 )

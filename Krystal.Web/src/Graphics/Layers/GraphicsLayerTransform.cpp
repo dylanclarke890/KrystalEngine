@@ -6,6 +6,13 @@ namespace krys::web
   GraphicsLayerTransform GraphicsLayerTransform::For(const GraphicsLayer &layer,
                                                      const TransformationMatrix &parentChildren) noexcept
   {
+    return For(layer, parentChildren, layer.Transform());
+  }
+
+  GraphicsLayerTransform GraphicsLayerTransform::For(const GraphicsLayer &layer,
+                                                     const TransformationMatrix &parentChildren,
+                                                     const TransformationMatrix &transform) noexcept
+  {
     // The anchor point, in the layer's coordinates, is the origin its transforms apply about.
     const auto &anchor = layer.AnchorPoint();
     const float originX = anchor.X() * layer.Size().Width();
@@ -14,8 +21,7 @@ namespace krys::web
 
     // Into the parent's children's coordinates at the anchor point, then the layer's transform.
     TransformationMatrix aboutAnchor = parentChildren;
-    aboutAnchor.Translate3d(position.X() + originX, position.Y() + originY, anchor.Z())
-      .Multiply(layer.Transform());
+    aboutAnchor.Translate3d(position.X() + originX, position.Y() + originY, anchor.Z()).Multiply(transform);
 
     GraphicsLayerTransform result {.Layer = aboutAnchor, .Children = krys::move(aboutAnchor)};
     result.Layer.Translate3d(-originX, -originY, -anchor.Z());

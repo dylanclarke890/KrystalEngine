@@ -712,7 +712,7 @@ namespace krys::web
 
     void UpdateDebugIndicators() noexcept;
 
-    KRYS_NODISCARD virtual bool IsGraphicsLayerTextureMapper() const noexcept
+    KRYS_NODISCARD virtual bool IsCompositedLayer() const noexcept
     {
       return false;
     }

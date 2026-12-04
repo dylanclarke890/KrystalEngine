@@ -1,6 +1,6 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "catch2/generators/catch_generators.hpp"
-#include "Krystal.Booey/Compositing/GraphicsLayerTextureMapper.hpp"
+#include "Krystal.Booey/Compositing/CompositedLayer.hpp"
 #include "Krystal.Booey/Compositing/TextureMapper.hpp"
 #include "Krystal.Booey/EngineTexture.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
@@ -99,7 +99,7 @@ namespace krys::boo::tests
       UniquePtr<gfx::Renderer2D> Renderer;
       text::FontFaceCache Fonts;
       UniquePtr<TextureMapper> Compositor;
-      GraphicsLayerFactoryTextureMapper Factory;
+      CompositedLayerFactory Factory;
       TestClient Client;
       uint32 Width;
       uint32 Height;
@@ -115,19 +115,19 @@ namespace krys::boo::tests
         Compositor = krys::move(*compositor);
       }
 
-      KRYS_NODISCARD Ref<GraphicsLayerTextureMapper> CreateLayer(utf8_stringview name, const PointF &position,
-                                                                 const SizeF &size) noexcept
+      KRYS_NODISCARD Ref<CompositedLayer> CreateLayer(utf8_stringview name, const PointF &position,
+                                                      const SizeF &size) noexcept
       {
         Ref<web::GraphicsLayer> layer = web::GraphicsLayer::Create(&Factory, Client);
         layer->SetName(utf8_string(name));
         layer->SetAnchorPoint({0.5f, 0.5f, 0});
         layer->SetPosition(position);
         layer->SetSize(size);
-        return Downcast<GraphicsLayerTextureMapper>(krys::move(layer));
+        return Downcast<CompositedLayer>(krys::move(layer));
       }
 
       /// @brief Flushes the tree, paints what's dirty of its layers and composites it.
-      KRYS_NODISCARD GoldenImage Composite(GraphicsLayerTextureMapper &root)
+      KRYS_NODISCARD GoldenImage Composite(CompositedLayer &root)
       {
         auto target = Device->CreateTexture(
           {.Format = gfx::TextureFormat::RGBA8Unorm,
@@ -148,8 +148,8 @@ namespace krys::boo::tests
                                    .Format = gfx::TextureFormat::RGBA8Unorm,
                                    .ClearColour = Array<float, 4> {0.f, 0.f, 0.f, 0.f}});
         Compositor->BeginPainting(*Renderer, viewRect);
-        root.UpdateBackingStoreIncludingSubLayers(*Compositor);
-        root.Layer().Paint(*Compositor);
+        root.UpdateBackingStores(*Compositor);
+        root.Draw(*Compositor);
         Compositor->EndPainting();
         Renderer->End();
         Device->Submit(commands);
@@ -189,7 +189,7 @@ namespace krys::boo::tests
     }
 
     /// @brief A white root layer as large as the fixture's target.
-    KRYS_NODISCARD Ref<GraphicsLayerTextureMapper> WhiteRoot(CompositingFixture &fixture) noexcept
+    KRYS_NODISCARD Ref<CompositedLayer> WhiteRoot(CompositingFixture &fixture) noexcept
     {
       auto root = fixture.CreateLayer(
         u8"root", {}, {static_cast<float>(fixture.Width), static_cast<float>(fixture.Height)});
@@ -198,9 +198,9 @@ namespace krys::boo::tests
     }
 
     /// @brief A layer of one colour (its background colour).
-    KRYS_NODISCARD Ref<GraphicsLayerTextureMapper> ColourLayer(CompositingFixture &fixture,
-                                                               utf8_stringview name, const PointF &position,
-                                                               const SizeF &size, uint32 rgb) noexcept
+    KRYS_NODISCARD Ref<CompositedLayer> ColourLayer(CompositingFixture &fixture, utf8_stringview name,
+                                                    const PointF &position, const SizeF &size,
+                                                    uint32 rgb) noexcept
     {
       auto layer = fixture.CreateLayer(name, position, size);
       layer->SetBackgroundColor(Rgb(rgb));
@@ -345,9 +345,9 @@ namespace krys::boo::tests
     float covered = 0;
     for (const auto &tile : backingStore->Tiles())
     {
-      CHECK(tile.Rect().MaxY() > 1'500 - 240 - 240);
-      CHECK(tile.Rect().Y() < 1'740 + 240 + 240);
-      covered += tile.Rect().Height() * tile.Rect().Width();
+      CHECK(tile.Rect.MaxY() > 1'500 - 240 - 240);
+      CHECK(tile.Rect.Y() < 1'740 + 240 + 240);
+      covered += tile.Rect.Height() * tile.Rect.Width();
     }
     CHECK(covered < 360.f * 6000.f / 4);
 
@@ -358,7 +358,7 @@ namespace krys::boo::tests
     CHECK(tall->VisibleRect() == RectI(0, 4'000, 360, 240));
     for (const auto &tile : backingStore->Tiles())
     {
-      CHECK(tile.Rect().MaxY() > 4'000 - 240 - 240);
+      CHECK(tile.Rect.MaxY() > 4'000 - 240 - 240);
     }
   }
 
@@ -840,7 +840,7 @@ namespace krys::boo::tests
   TEST_CASE("Compositing: a layer tree as text", "[UI][Compositing]")
   {
     TestClient client;
-    GraphicsLayerFactoryTextureMapper factory;
+    CompositedLayerFactory factory;
     auto root = web::GraphicsLayer::Create(&factory, client);
     root->SetSize({100, 100});
     auto child = web::GraphicsLayer::Create(&factory, client);

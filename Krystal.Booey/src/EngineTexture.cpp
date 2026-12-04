@@ -6,12 +6,10 @@
 
 namespace krys::boo
 {
-  void EngineTextureLayer::PaintToTextureMapper(TextureMapper &textureMapper, const RectF &targetRect,
-                                                const TransformationMatrix &modelViewMatrix,
-                                                float opacity) noexcept
+  void EngineTextureLayer::Draw(TextureMapper &textureMapper, const RectF &rect,
+                                const TransformationMatrix &transform, float opacity) noexcept
   {
-    textureMapper.DrawTexture(_texture.Handle(), _texture.Size(), targetRect, modelViewMatrix, opacity,
-                              _texture.Alpha());
+    textureMapper.DrawTexture(_texture.Handle(), _texture.Size(), rect, transform, opacity, _texture.Alpha());
   }
 
   EngineTexture::EngineTexture(gfx::TextureHandle texture, const SizeI &size,

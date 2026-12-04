@@ -22,5 +22,11 @@ namespace krys::web
     /// anchor point.
     KRYS_NODISCARD static GraphicsLayerTransform For(const GraphicsLayer &layer,
                                                      const TransformationMatrix &parentChildren) noexcept;
+
+    /// @brief @p layer's transforms with @p transform in place of its own, such as its transform where an
+    /// animation has it.
+    KRYS_NODISCARD static GraphicsLayerTransform For(const GraphicsLayer &layer,
+                                                     const TransformationMatrix &parentChildren,
+                                                     const TransformationMatrix &transform) noexcept;
   };
 }
