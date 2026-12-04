@@ -32,10 +32,8 @@ namespace krys::web
   TransformState &TransformState::operator=(const TransformState &other) noexcept
   {
     _accumulatedOffset = other._accumulatedOffset;
-    _tracking = other._tracking;
     _inputPoint = other._inputPoint;
     _inputQuad = other._inputQuad;
-    _inputSecondaryQuad = other._inputSecondaryQuad;
     _direction = other._direction;
 
     // Copied before it's replaced, so self-assignment keeps it.
@@ -81,21 +79,9 @@ namespace krys::web
     }
   }
 
-  // FIXME: We transform AffineTransform to TransformationMatrix. This is rather inefficient.
-  void TransformState::ApplyTransform(const AffineTransform &transformFromContainer,
-                                      TransformAccumulation accumulate, bool *wasClamped) noexcept
-  {
-    ApplyTransform(transformFromContainer.ToTransformationMatrix(), accumulate, wasClamped);
-  }
-
   void TransformState::ApplyTransform(const TransformationMatrix &transformFromContainer,
-                                      TransformAccumulation accumulate, bool *wasClamped) noexcept
+                                      TransformAccumulation accumulate) noexcept
   {
-    if (wasClamped)
-    {
-      *wasClamped = false;
-    }
-
     if (transformFromContainer.IsIntegerTranslation())
     {
       Move(LayoutSize(LayoutUnit(transformFromContainer.E()), LayoutUnit(transformFromContainer.F())),
@@ -158,83 +144,29 @@ namespace krys::web
     return _accumulatedTransform->Inverse().value_or(TransformationMatrix()).ProjectPoint(point);
   }
 
-  QuadF TransformState::MappedQuad(bool *wasClamped) const noexcept
+  QuadF TransformState::MappedQuad() const noexcept
   {
-    if (wasClamped)
-    {
-      *wasClamped = false;
-    }
-
     auto quad = _inputQuad;
-    MapQuad(quad, _direction, wasClamped);
+    MapQuad(quad);
     return quad;
   }
 
-  Maybe<QuadF> TransformState::MappedSecondaryQuad(bool *wasClamped) const noexcept
-  {
-    if (wasClamped)
-    {
-      *wasClamped = false;
-    }
-
-    if (!_inputSecondaryQuad)
-    {
-      return null;
-    }
-
-    auto quad = *_inputSecondaryQuad;
-    MapQuad(quad, _direction, wasClamped);
-    return quad;
-  }
-
-  void TransformState::Reset(const QuadF &quad, const Maybe<QuadF> &secondaryQuad) noexcept
-  {
-    _inputQuad = quad;
-    _inputSecondaryQuad = secondaryQuad;
-    _accumulatedTransform = nullptr;
-    _accumulatedOffset = {};
-  }
-
-  void TransformState::SetSecondaryQuadInMappedSpace(const Maybe<QuadF> &quad) noexcept
-  {
-    if (!quad)
-    {
-      _inputSecondaryQuad = null;
-      return;
-    }
-
-    // Map the quad back through any transform or offset back into the last flattening coordinate space.
-    auto backMappedQuad = *quad;
-    MapQuad(backMappedQuad, InverseDirection());
-    _inputSecondaryQuad = backMappedQuad;
-  }
-
-  void TransformState::MapQuad(QuadF &quad, TransformDirection direction, bool *wasClamped) const noexcept
+  void TransformState::MapQuad(QuadF &quad) const noexcept
   {
     auto offset =
-      (direction == TransformDirection::ApplyTransform) ? _accumulatedOffset : -_accumulatedOffset;
+      (_direction == TransformDirection::ApplyTransform) ? _accumulatedOffset : -_accumulatedOffset;
     quad.Move(offset.Width().ToFloat(), offset.Height().ToFloat());
     if (!_accumulatedTransform)
     {
       return;
     }
 
-    if (direction == TransformDirection::ApplyTransform)
+    if (_direction == TransformDirection::ApplyTransform)
     {
       quad = _accumulatedTransform->MapQuad(quad);
       return;
     }
 
-    quad = _accumulatedTransform->Inverse().value_or(TransformationMatrix()).ProjectQuad(quad, wasClamped);
-  }
-
-  UniquePtr<TransformationMatrix> TransformState::ReleaseTrackedTransform() const noexcept
-  {
-    if (_accumulatedTransform)
-    {
-      return CreateUnique<TransformationMatrix>(*_accumulatedTransform);
-    }
-    return CreateUnique<TransformationMatrix>(_accumulatedOffset.Width().ToDouble(),
-                                              _accumulatedOffset.Height().ToDouble());
+    quad = _accumulatedTransform->Inverse().value_or(TransformationMatrix()).ProjectQuad(quad);
   }
 }

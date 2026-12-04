@@ -176,11 +176,6 @@ namespace krys::web::css
 
     KRYS_NODISCARD bool IsSimpleFontSelectorForDescription() const noexcept final;
 
-    KRYS_NODISCARD bool IsCSSFontSelector() const noexcept final
-    {
-      return true;
-    }
-
     void IncrementIsComputingRootStyleFont() noexcept
     {
       ++_computingRootStyleFontCount;

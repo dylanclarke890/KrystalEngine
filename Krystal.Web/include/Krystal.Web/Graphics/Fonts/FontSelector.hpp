@@ -80,10 +80,5 @@ namespace krys::web
     KRYS_NODISCARD virtual uint32 Version() const noexcept = 0;
 
     KRYS_NODISCARD virtual bool IsSimpleFontSelectorForDescription() const noexcept = 0;
-
-    KRYS_NODISCARD virtual bool IsCSSFontSelector() const noexcept
-    {
-      return false;
-    }
   };
 }

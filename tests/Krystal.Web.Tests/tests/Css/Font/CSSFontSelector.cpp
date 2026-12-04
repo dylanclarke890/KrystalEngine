@@ -132,7 +132,6 @@ namespace krys::web::css::tests
 
     auto &selector = document.GetFontSelector();
     CHECK(&selector == &document.GetFontSelector());
-    CHECK(selector.IsCSSFontSelector());
     CHECK(selector.IsEmpty());
     CHECK(selector.IsSimpleFontSelectorForDescription());
     CHECK(selector.FallbackFontCount() == 0u);

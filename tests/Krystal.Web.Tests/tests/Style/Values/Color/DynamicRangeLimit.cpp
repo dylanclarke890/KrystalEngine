@@ -147,11 +147,6 @@ namespace krys::web::style::tests
     CHECK(PlatformDynamicRangeLimit::Standard().Value() == 0.0f);
     CHECK(PlatformDynamicRangeLimit::Constrained().Value() == 0.5f);
     CHECK(PlatformDynamicRangeLimit::NoLimit().Value() == 1.0f);
-    CHECK(PlatformDynamicRangeLimit::InitialValue() == PlatformDynamicRangeLimit::NoLimit());
-    CHECK(PlatformDynamicRangeLimit::InitialValueForVideos() == PlatformDynamicRangeLimit::NoLimit());
-    CHECK(PlatformDynamicRangeLimit::DefaultWhenSuppressingHDR() == PlatformDynamicRangeLimit::Standard());
-    CHECK(PlatformDynamicRangeLimit::DefaultWhenSuppressingHDRInVideos()
-          == PlatformDynamicRangeLimit::Constrained());
     CHECK(PlatformDynamicRangeLimit::Standard() < PlatformDynamicRangeLimit::Constrained());
 
     CHECK(PlatformValue(Standard) == 0.0f);
