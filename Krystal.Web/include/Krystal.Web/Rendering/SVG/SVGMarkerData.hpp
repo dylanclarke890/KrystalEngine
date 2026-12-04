@@ -71,7 +71,7 @@ namespace krys::web
       // First update the outslope for the previous element.
       if (segment.Verb != PathVerb::MoveTo)
       {
-        markerData.UpdateOutslope(SegmentPoint(segment, 0));
+        markerData.UpdateOutslope(markerData.FirstPoint(segment));
       }
 
       // Record the marker for the previous element.
@@ -158,11 +158,16 @@ namespace krys::web
       _inslopePoints[1] = point;
     }
 
-    /// @brief The segment's point at @p index; the origin past its points (a close has none).
     KRYS_NODISCARD static PointF SegmentPoint(const PathSegment &segment, size_t index) noexcept
     {
-      return index < segment.Points.size() ? PointF(segment.Points[index].x, segment.Points[index].y)
-                                           : PointF();
+      return {segment.Points[index].x, segment.Points[index].y};
+    }
+
+    /// @brief Where @p segment first heads: its first point, or for a close (a line back to the subpath's
+    /// start, with no points of its own) the subpath's start.
+    KRYS_NODISCARD PointF FirstPoint(const PathSegment &segment) const noexcept
+    {
+      return segment.Verb == PathVerb::Close ? _subpathStart : SegmentPoint(segment, 0);
     }
 
     void UpdateMarkerDataForPathSegment(const PathSegment &segment) noexcept
@@ -197,7 +202,7 @@ namespace krys::web
         }
         case PathVerb::Close:
         {
-          UpdateInslope(SegmentPoint(segment, 0));
+          UpdateInslope(_subpathStart);
           _origin = _subpathStart;
           _subpathStart = PointF();
           break;

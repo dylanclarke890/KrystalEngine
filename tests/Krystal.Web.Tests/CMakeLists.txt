@@ -792,6 +792,7 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/SVG/Legacy/LegacyRenderSVGRoot.cpp
   tests/Rendering/SVG/Legacy/LegacyRenderSVGShape.cpp
   tests/Rendering/SVG/RenderSVGText.cpp
+  tests/Rendering/SVG/SVGMarkerData.cpp
   tests/Rendering/SVG/SVGRenderingContext.cpp
   tests/Rendering/Tables/RenderTable.cpp
   tests/Rendering/Updating/RenderTreeBuilder.cpp
