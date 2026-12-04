@@ -425,7 +425,7 @@ namespace krys::boo::tests
 
     SECTION("a backdrop filter animation needs a backdrop, and doesn't filter the layer")
     {
-      auto keyframes = HeldFilter(web::AnimatedProperty::WebkitBackdropFilter,
+      auto keyframes = HeldFilter(web::AnimatedProperty::BackdropFilter,
                                   FilterFunction::ColourFunction(FilterFunction::Kind::Grayscale, 1));
       CHECK_FALSE(box->AddAnimation(keyframes, LongAnimation(), u8"backdrop", 0));
 

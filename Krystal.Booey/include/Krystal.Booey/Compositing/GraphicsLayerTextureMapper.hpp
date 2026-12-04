@@ -34,7 +34,6 @@ namespace krys::boo
 
   /// @brief Krystal.Booey's graphics layer: it commits its changes to its `TextureMapperLayer` when it's
   /// flushed, and paints its contents into tiles that cover what's visible of it.
-  // FIXME: Contents scaling filters (`image-rendering` on composited images and canvases).
   class GraphicsLayerTextureMapper final : public web::GraphicsLayer,
                                            public TextureMapperPlatformLayer::Client
   {
@@ -49,30 +48,29 @@ namespace krys::boo
       ContentChange = (1u << 3),
       ContentsRectChange = (1u << 4),
       ContentsVisibleChange = (1u << 5),
-      ContentsOpaqueChange = (1u << 6),
-      PositionChange = (1u << 7),
-      AnchorPointChange = (1u << 8),
-      SizeChange = (1u << 9),
-      TransformChange = (1u << 10),
-      ChildrenTransformChange = (1u << 11),
-      Preserves3DChange = (1u << 12),
-      MasksToBoundsChange = (1u << 13),
-      DrawsContentChange = (1u << 14),
-      OpacityChange = (1u << 15),
-      BackfaceVisibilityChange = (1u << 16),
-      BackingStoreChange = (1u << 17),
-      DisplayChange = (1u << 18),
-      ContentsDisplayChange = (1u << 19),
-      BackgroundColorChange = (1u << 20),
-      AnimationChange = (1u << 21),
-      FilterChange = (1u << 22),
-      DebugVisualsChange = (1u << 23),
-      RepaintCountChange = (1u << 24),
-      AnimationStarted = (1u << 25),
-      BackdropLayerChange = (1u << 26),
-      SolidColorChange = (1u << 27),
-      BoundsOriginChange = (1u << 28),
-      ContentsScalingFiltersChange = (1u << 29),
+      PositionChange = (1u << 6),
+      AnchorPointChange = (1u << 7),
+      SizeChange = (1u << 8),
+      TransformChange = (1u << 9),
+      ChildrenTransformChange = (1u << 10),
+      Preserves3DChange = (1u << 11),
+      MasksToBoundsChange = (1u << 12),
+      DrawsContentChange = (1u << 13),
+      OpacityChange = (1u << 14),
+      BackfaceVisibilityChange = (1u << 15),
+      BackingStoreChange = (1u << 16),
+      DisplayChange = (1u << 17),
+      ContentsDisplayChange = (1u << 18),
+      BackgroundColorChange = (1u << 19),
+      AnimationChange = (1u << 20),
+      FilterChange = (1u << 21),
+      DebugVisualsChange = (1u << 22),
+      RepaintCountChange = (1u << 23),
+      AnimationStarted = (1u << 24),
+      BackdropLayerChange = (1u << 25),
+      SolidColorChange = (1u << 26),
+      BoundsOriginChange = (1u << 27),
+      ContentsScalingFiltersChange = (1u << 28),
     };
 
     UniquePtr<TextureMapperLayer> _layer {CreateUnique<TextureMapperLayer>()};
@@ -140,8 +138,6 @@ namespace krys::boo
     void SetContentsMinificationFilter(ScalingFilter filter) noexcept override;
 
     void SetContentsMagnificationFilter(ScalingFilter filter) noexcept override;
-
-    void SetContentsOpaque(bool value) noexcept override;
 
     void SetBackfaceVisibility(bool value) noexcept override;
 

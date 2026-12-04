@@ -284,7 +284,7 @@ namespace krys::boo
         applicationResults.Opacity = ApplyOpacityAnimation(from.Get<float>(), to.Get<float>(), progress);
         return;
       case web::AnimatedProperty::Filter:
-      case web::AnimatedProperty::WebkitBackdropFilter:
+      case web::AnimatedProperty::BackdropFilter:
         applicationResults.Filters = ApplyFilterAnimation(from.Get<List<krys::FilterFunction>>(),
                                                           to.Get<List<krys::FilterFunction>>(), progress);
         return;
@@ -415,12 +415,6 @@ namespace krys::boo
     {
       animation->Apply(applicationResults, time, keepInternalState);
     }
-  }
-
-  bool TextureMapperAnimations::HasActiveAnimationsOfType(web::AnimatedProperty type) const noexcept
-  {
-    return std::ranges::any_of(_animations, [&](const auto &animation)
-                               { return animation.Keyframes().Property() == type; });
   }
 
   bool TextureMapperAnimations::HasRunningAnimations() const noexcept

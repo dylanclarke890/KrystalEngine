@@ -43,9 +43,8 @@ namespace krys::boo
 
   /// @brief A layer of the composited tree as the compositor draws it: its state, committed from its graphics
   /// layer, its transforms, and how it paints its backing store, its contents and its children.
-  // FIXME: Masks, once masks are composited; backdrops, with backdrop-filter; 3D
-  // rendering contexts and flattening (their layers draw flattened); damage tracking (the whole tree is
-  // composited each frame).
+  // FIXME: 3D rendering contexts and flattening (their layers draw flattened); damage tracking (the whole
+  // tree is composited each frame).
   class TextureMapperLayer : public CanMakeWeakPtr<TextureMapperLayer>,
                              public CanMakeCheckedPtr<TextureMapperLayer>
   {
@@ -81,7 +80,6 @@ namespace krys::boo
       bool MasksToBounds : 1 {false};
       bool DrawsContent : 1 {false};
       bool ContentsVisible : 1 {true};
-      bool ContentsOpaque : 1 {false};
       bool ContentsRectClipsDescendants : 1 {false};
       bool BackfaceVisibility : 1 {true};
       bool Visible : 1 {true};
@@ -171,18 +169,11 @@ namespace krys::boo
       return _state.Transform;
     }
 
-    KRYS_NODISCARD const TransformationMatrix &ToSurfaceTransform() const noexcept
-    {
-      return _layerTransforms.Combined;
-    }
-
     void SetContentsVisible(bool contentsVisible) noexcept;
 
     /// @brief How its contents layer's textures are sampled where they're shown smaller and larger.
     void SetContentsScalingFilters(web::GraphicsLayerScalingFilter minification,
                                    web::GraphicsLayerScalingFilter magnification) noexcept;
-
-    void SetContentsOpaque(bool contentsOpaque) noexcept;
 
     void SetBackfaceVisibility(bool backfaceVisibility) noexcept;
 
@@ -249,8 +240,6 @@ namespace krys::boo
     void Paint(TextureMapper &textureMapper) noexcept;
 
     void AddChild(TextureMapperLayer *childLayer) noexcept;
-
-    KRYS_NODISCARD RectF EffectiveLayerRect() const noexcept;
 
   private:
     void ComputeTransformsRecursive() noexcept;

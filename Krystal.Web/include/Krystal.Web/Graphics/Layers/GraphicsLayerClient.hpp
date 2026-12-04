@@ -55,7 +55,7 @@ namespace krys::web
     Opacity,
     BackgroundColor,
     Filter,
-    WebkitBackdropFilter,
+    BackdropFilter,
   };
 
   enum class GraphicsLayerPaintingPhase : uint8

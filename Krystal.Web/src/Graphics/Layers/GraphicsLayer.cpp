@@ -45,12 +45,12 @@ namespace krys::web
       case AnimatedProperty::Translate:
       case AnimatedProperty::Scale:
       case AnimatedProperty::Rotate:
-      case AnimatedProperty::Transform:            return u8"transform";
-      case AnimatedProperty::Opacity:              return u8"opacity";
-      case AnimatedProperty::BackgroundColor:      return u8"background-color";
-      case AnimatedProperty::Filter:               return u8"filter";
-      case AnimatedProperty::WebkitBackdropFilter: return u8"backdrop-filter";
-      case AnimatedProperty::Invalid:              return u8"invalid";
+      case AnimatedProperty::Transform:       return u8"transform";
+      case AnimatedProperty::Opacity:         return u8"opacity";
+      case AnimatedProperty::BackgroundColor: return u8"background-color";
+      case AnimatedProperty::Filter:          return u8"filter";
+      case AnimatedProperty::BackdropFilter:  return u8"backdrop-filter";
+      case AnimatedProperty::Invalid:         return u8"invalid";
     }
     krys_debug_assert(false);
     return u8"";
@@ -601,7 +601,7 @@ namespace krys::web
   int32 GraphicsLayer::ValidateFilterKeyframes(const GraphicsLayerKeyframeValueList &valueList) noexcept
   {
     krys_debug_assert(valueList.Property() == AnimatedProperty::Filter
-                      || valueList.Property() == AnimatedProperty::WebkitBackdropFilter);
+                      || valueList.Property() == AnimatedProperty::BackdropFilter);
 
     if (valueList.Size() < 2)
     {

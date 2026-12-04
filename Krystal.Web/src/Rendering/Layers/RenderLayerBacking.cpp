@@ -3806,7 +3806,7 @@ namespace krys::web
     GraphicsLayerKeyframeValueList transformVector(AnimatedProperty::Transform);
     GraphicsLayerKeyframeValueList opacityVector(AnimatedProperty::Opacity);
     GraphicsLayerKeyframeValueList filterVector(AnimatedProperty::Filter);
-    GraphicsLayerKeyframeValueList backdropFilterVector(AnimatedProperty::WebkitBackdropFilter);
+    GraphicsLayerKeyframeValueList backdropFilterVector(AnimatedProperty::BackdropFilter);
 
     for (const auto &currentKeyframe : keyframes)
     {

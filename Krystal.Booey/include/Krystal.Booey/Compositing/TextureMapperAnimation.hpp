@@ -201,8 +201,6 @@ namespace krys::boo
       return _animations;
     }
 
-    KRYS_NODISCARD bool HasActiveAnimationsOfType(web::AnimatedProperty type) const noexcept;
-
     KRYS_NODISCARD bool HasRunningAnimations() const noexcept;
 
     KRYS_NODISCARD bool HasRunningTransformAnimations() const noexcept;

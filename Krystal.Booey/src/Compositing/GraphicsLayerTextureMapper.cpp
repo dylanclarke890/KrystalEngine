@@ -299,16 +299,6 @@ namespace krys::boo
     }
   }
 
-  void GraphicsLayerTextureMapper::SetContentsOpaque(bool value) noexcept
-  {
-    if (value == ContentsOpaque())
-    {
-      return;
-    }
-    NotifyChange(ContentsOpaqueChange);
-    GraphicsLayer::SetContentsOpaque(value);
-  }
-
   void GraphicsLayerTextureMapper::SetBackfaceVisibility(bool value) noexcept
   {
     if (value == BackfaceVisibility())
@@ -636,11 +626,6 @@ namespace krys::boo
       _layer->SetContentsScalingFilters(ContentsMinificationFilter(), ContentsMagnificationFilter());
     }
 
-    if (_changeMask & ContentsOpaqueChange)
-    {
-      _layer->SetContentsOpaque(ContentsOpaque());
-    }
-
     if (_changeMask & BackfaceVisibilityChange)
     {
       _layer->SetBackfaceVisibility(BackfaceVisibility());
@@ -704,7 +689,7 @@ namespace krys::boo
       std::erase_if(layerAnimations.Animations(),
                     [&](const TextureMapperAnimation &animation)
                     {
-                      if (animation.Keyframes().Property() != web::AnimatedProperty::WebkitBackdropFilter)
+                      if (animation.Keyframes().Property() != web::AnimatedProperty::BackdropFilter)
                       {
                         return false;
                       }
@@ -845,7 +830,7 @@ namespace krys::boo
       case web::AnimatedProperty::Transform:
       case web::AnimatedProperty::Opacity:
       case web::AnimatedProperty::Filter:    break;
-      case web::AnimatedProperty::WebkitBackdropFilter:
+      case web::AnimatedProperty::BackdropFilter:
         // Without a backdrop layer there's nothing to filter, so the animation runs on the page.
         if (!NeedsBackdrop())
         {
@@ -856,7 +841,7 @@ namespace krys::boo
     }
 
     if (valueList.Property() == web::AnimatedProperty::Filter
-        || valueList.Property() == web::AnimatedProperty::WebkitBackdropFilter)
+        || valueList.Property() == web::AnimatedProperty::BackdropFilter)
     {
       int32 listIndex = ValidateFilterKeyframes(valueList);
       if (listIndex < 0)

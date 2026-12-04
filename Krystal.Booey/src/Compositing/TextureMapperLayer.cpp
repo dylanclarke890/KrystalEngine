@@ -564,11 +564,6 @@ namespace krys::boo
     _state.ContentsMagnificationFilter = magnification;
   }
 
-  void TextureMapperLayer::SetContentsOpaque(bool contentsOpaque) noexcept
-  {
-    _state.ContentsOpaque = contentsOpaque;
-  }
-
   void TextureMapperLayer::SetBackfaceVisibility(bool backfaceVisibility) noexcept
   {
     _state.BackfaceVisibility = backfaceVisibility;
@@ -648,10 +643,5 @@ namespace krys::boo
     _currentFilters = applicationResults.Filters.value_or(_state.Filters);
 
     return applicationResults.HasRunningAnimations;
-  }
-
-  RectF TextureMapperLayer::EffectiveLayerRect() const noexcept
-  {
-    return LayerRect();
   }
 }
