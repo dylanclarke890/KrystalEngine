@@ -95,7 +95,8 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 - There are no native scrollbars.
 - `VisualViewport` is the layout viewport at the page scale and never scrolls within it, so its `scroll` event never fires (its `resize` does). There are no obscured insets, auto-sizing, base viewport layout size scale factor (FIXME in `VisualViewport.cpp`) or layout viewport separate from the scroll position. Pinch zoom is only the page scale (1 to 5) from the view's gesture recogniser.
 - Reference (SVG `url()`) filters are identities on composited layers (`TextureMapper.cpp` converts the other filter functions to `LayerFilter`).
-- Repaint counters, repeating contents tiles (`WrapMode::Repeat`) and creating tiles over several frames are FIXMEs.
+- Repaint counters and creating tiles over several frames are FIXMEs.
+- Background images are never composited as a layer's contents (`GraphicsLayer::SupportsContentsTiling` is false), so a box whose only painting is a repeated `background-image` paints every repeat into its backing store. Enabling it needs `TextureMapper::DrawTexture` to repeat textures under `WrapMode::Repeat` (it draws one stretched copy; Render2D's `ImagePattern2D` can repeat them, as long as the image fits in one texture), and `background-repeat: space` spacing passed to the layer (`RenderLayerBacking::UpdateDirectlyCompositedBackgroundImage` passes only the tile size and phase).
 - The compositor has no event or interaction regions, layer flush throttling, model or separated layers, or HDR and wide gamut backings (`ContentsFormat` is RGBA8 only). The fixed root background layer is never composited, and the host's compositing policy under memory pressure is a FIXME.
 
 ## Text and fonts
