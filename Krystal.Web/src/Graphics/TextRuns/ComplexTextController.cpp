@@ -84,9 +84,9 @@ namespace krys::web
     else
     {
       uint32 expansionOpportunityCount =
-        FontCascade::ExpansionOpportunityCount(
-          _run.Text(), _run.Ltr() ? text::TextDirection::LTR : text::TextDirection::RTL,
-          _run.ExpansionBehavior())
+        ExpansionOpportunityCount(_run.Text(),
+                                  _run.Ltr() ? text::TextDirection::LTR : text::TextDirection::RTL,
+                                  _run.ExpansionBehavior())
           .first;
 
       if (!expansionOpportunityCount)
@@ -921,7 +921,7 @@ namespace krys::web
         }
         auto decoded = CharacterAt(charactersSpan, characterIndex);
         char32 character = decoded.CodePoint;
-        bool treatAsSpace = FontCascade::TreatAsSpace(character);
+        bool treatAsSpace = TreatAsSpace(character);
         text::Glyph glyph = glyphs[glyphIndex];
         SizeF advance =
           treatAsSpace ? SizeF(spaceWidth, advances[glyphIndex].Height()) : advances[glyphIndex];
@@ -939,7 +939,7 @@ namespace krys::web
           advance.SetWidth(0);
           glyph = DeletedGlyph;
         }
-        else if (!treatAsSpace && FontCascade::TreatAsZeroWidthSpace(character))
+        else if (!treatAsSpace && TreatAsZeroWidthSpace(character))
         {
           advance.SetWidth(0);
           glyph = font.SpaceGlyph();
@@ -1076,7 +1076,7 @@ namespace krys::web
         if (_forTextEmphasis)
         {
           // FIXME: Combining marks should receive a text emphasis mark if they are combine with a space.
-          if (!FontCascade::CanReceiveTextEmphasis(character)
+          if (!CanReceiveTextEmphasis(character)
               || (text::IsInGeneralCategory(character, text::MarkCategories)))
           {
             glyph = DeletedGlyph;
@@ -1127,7 +1127,7 @@ namespace krys::web
       r += decoded.Length;
       // https://drafts.csswg.org/css-text-3/#white-space-processing
       // "Unsupported Default_ignorable characters must be ignored for text rendering."
-      if (!FontCascade::IsCharacterWhoseGlyphsShouldBeDeletedForTextRendering(decoded.CodePoint))
+      if (!IsCharacterWhoseGlyphsShouldBeDeletedForTextRendering(decoded.CodePoint))
       {
         _coreTextIndices.push_back(currentIndex);
       }

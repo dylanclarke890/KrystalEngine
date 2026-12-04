@@ -51,11 +51,11 @@ namespace krys::web
                                                   hb_codepoint_t unicode,
                                                   Maybe<hb_codepoint_t> variation) noexcept
     {
-      if (FontCascade::TreatAsSpace(unicode))
+      if (TreatAsSpace(unicode))
       {
         unicode = text::Space;
       }
-      else if (FontCascade::TreatAsZeroWidthSpaceInComplexScript(unicode))
+      else if (TreatAsZeroWidthSpaceInComplexScript(unicode))
       {
         unicode = text::ZeroWidthSpace;
       }

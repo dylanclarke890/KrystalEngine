@@ -41,42 +41,6 @@ namespace krys::web
 {
   namespace
   {
-    struct CodePointRange
-    {
-      char32 From;
-      char32 To;
-    };
-
-    /// @brief The characters other than ideographs that vertical text sets upright even in mixed
-    /// orientation, in order: roughly UTR #50's `Vertical_Orientation` `U` and `Tu`.
-    // FIXME: Read Vertical_Orientation from the Unicode data rather than keeping this list.
-    constexpr CodePointRange UprightInMixedOrientation[] = {
-      {0x000A7, 0x000A7}, {0x000A9, 0x000A9}, {0x000AE, 0x000AE}, {0x000B6, 0x000B6}, {0x000BC, 0x000BE},
-      {0x002E5, 0x002EB}, {0x01100, 0x011FF}, {0x01401, 0x0167F}, {0x018B0, 0x018FF}, {0x02016, 0x02016},
-      {0x02020, 0x02021}, {0x02030, 0x02031}, {0x0203B, 0x0203D}, {0x02042, 0x02042}, {0x02044, 0x02044},
-      {0x02047, 0x02049}, {0x02051, 0x02051}, {0x02065, 0x02069}, {0x020DD, 0x020E0}, {0x020E2, 0x020E4},
-      {0x02100, 0x02117}, {0x02119, 0x02131}, {0x02133, 0x0213F}, {0x02145, 0x0214A}, {0x0214C, 0x0214D},
-      {0x0214F, 0x0218F}, {0x02300, 0x02307}, {0x0230C, 0x0231F}, {0x02322, 0x0232B}, {0x0237D, 0x0239A},
-      {0x023B4, 0x023B6}, {0x023BA, 0x023CF}, {0x023D1, 0x023DB}, {0x023E2, 0x024FF}, {0x025A0, 0x02619},
-      {0x02620, 0x02767}, {0x02776, 0x02793}, {0x02B12, 0x02B2F}, {0x02B4D, 0x02BFF}, {0x02E80, 0x03007},
-      {0x03012, 0x03013}, {0x03020, 0x0302F}, {0x03031, 0x0309F}, {0x030A1, 0x030FB}, {0x030FD, 0x0A4CF},
-      {0x0A960, 0x0A97F}, {0x0AC00, 0x0D7FF}, {0x0E000, 0x0FAFF}, {0x0FE10, 0x0FE1F}, {0x0FE30, 0x0FE48},
-      {0x0FE50, 0x0FE57}, {0x0FE5F, 0x0FE62}, {0x0FE67, 0x0FE6F}, {0x0FF01, 0x0FF07}, {0x0FF0A, 0x0FF0C},
-      {0x0FF0E, 0x0FF19}, {0x0FF1B, 0x0FF1B}, {0x0FF1F, 0x0FF3A}, {0x0FF3C, 0x0FF3C}, {0x0FF3E, 0x0FF3E},
-      {0x0FF40, 0x0FF5A}, {0x0FFE0, 0x0FFE2}, {0x0FFE4, 0x0FFE7}, {0x0FFF0, 0x0FFF8}, {0x0FFFD, 0x0FFFD},
-      {0x13000, 0x1342F}, {0x1B000, 0x1B0FF}, {0x1D000, 0x1D1FF}, {0x1D300, 0x1D37F}, {0x1F000, 0x1F64F},
-      {0x1F680, 0x1F77F}, {0x20000, 0x2FFFD}, {0x30000, 0x3FFFD},
-    };
-
-    KRYS_NODISCARD bool IsUprightInMixedOrientation(char32 character) noexcept
-    {
-      // The first range ending at or after the character holds it, if any does.
-      const auto *range =
-        std::lower_bound(std::begin(UprightInMixedOrientation), std::end(UprightInMixedOrientation),
-                         character, [](const CodePointRange &r, char32 c) { return r.To < c; });
-      return range != std::end(UprightInMixedOrientation) && range->From <= character;
-    }
-
     /// @brief The glyph vertical text draws a character other than an ideograph with, given @p data from a
     /// vertical font. Upright characters take the upright font's glyph and sideways ones the horizontal
     /// glyph rotated, unless the face has a glyph of its own for the orientation.
@@ -400,7 +364,7 @@ namespace krys::web
       if (data.Font->Instance().Orientation == FontOrientation::Vertical
           && !data.Font->IsTextOrientationFallback())
       {
-        if (!FontCascade::IsCJKIdeographOrSymbol(character))
+        if (!IsCJKIdeographOrSymbol(character))
         {
           return GlyphDataForNonIdeographInVerticalText(character, description.NonCJKOrientation, data);
         }
@@ -476,8 +440,7 @@ namespace krys::web
 
     // FIXME: Vertical glyphs (the face's vhea and vmtx tables), once there's vertical text layout; until then
     // ideographs in vertical text use the broken ideograph font.
-    if (fallback->Instance().Orientation == FontOrientation::Vertical
-        && FontCascade::IsCJKIdeographOrSymbol(character))
+    if (fallback->Instance().Orientation == FontOrientation::Vertical && IsCJKIdeographOrSymbol(character))
     {
       variant = BrokenIdeographVariant;
     }
@@ -487,7 +450,7 @@ namespace krys::web
                   : fallback->VariantFont(description, variant)->GlyphDataForCharacter(character);
     if (variant == NormalVariant && data.Font
         && data.Font->Instance().Orientation == FontOrientation::Vertical
-        && !data.Font->IsTextOrientationFallback() && !FontCascade::IsCJKIdeographOrSymbol(character))
+        && !data.Font->IsTextOrientationFallback() && !IsCJKIdeographOrSymbol(character))
     {
       data = GlyphDataForNonIdeographInVerticalText(character, description.NonCJKOrientation, data);
     }

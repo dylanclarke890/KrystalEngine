@@ -94,7 +94,7 @@ namespace krys::web
       {
         auto decoded = decode(index);
         auto character = decoded.CodePoint;
-        if (FontCascade::TreatAsZeroWidthSpace(character))
+        if (TreatAsZeroWidthSpace(character))
         {
           index += decoded.Length;
           continue;

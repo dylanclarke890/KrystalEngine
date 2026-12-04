@@ -2,6 +2,7 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCharacters.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 
 namespace krys::web::tests
@@ -178,17 +179,15 @@ namespace krys::web::tests
   {
     SECTION("Code paths")
     {
-      CHECK(FontCascade::CharacterRangeCodePath(u8"abc") == FontCascade::CodePath::Simple);
-      CHECK(FontCascade::CharacterRangeCodePath(u8"e\u0301") == FontCascade::CodePath::Complex);
-      CHECK(FontCascade::CharacterRangeCodePath(u8"\u1E00")
-            == FontCascade::CodePath::SimpleWithGlyphOverflow);
-      CHECK(FontCascade::CharacterRangeCodePath(u8"\u0627") == FontCascade::CodePath::Complex);
-      CHECK(FontCascade::CharacterRangeCodePath(u8"\U0001F1E6") == FontCascade::CodePath::Complex);
-      CHECK(FontCascade::CharacterRangeCodePath(u8"\U00011000") == FontCascade::CodePath::Complex);
-      CHECK(FontCascade::CharacterRangeCodePath(u8"\u4E00\U0001F600") == FontCascade::CodePath::Simple);
-      CHECK(FontCascade::CharacterRangeCodePath(u8"\U0001F468\u200D\U0001F469")
-            == FontCascade::CodePath::Complex);
-      CHECK(FontCascade::CharacterRangeCodePath(u8"a\u200Db") == FontCascade::CodePath::Simple);
+      CHECK(CharacterRangeCodePath(u8"abc") == FontCascade::CodePath::Simple);
+      CHECK(CharacterRangeCodePath(u8"e\u0301") == FontCascade::CodePath::Complex);
+      CHECK(CharacterRangeCodePath(u8"\u1E00") == FontCascade::CodePath::SimpleWithGlyphOverflow);
+      CHECK(CharacterRangeCodePath(u8"\u0627") == FontCascade::CodePath::Complex);
+      CHECK(CharacterRangeCodePath(u8"\U0001F1E6") == FontCascade::CodePath::Complex);
+      CHECK(CharacterRangeCodePath(u8"\U00011000") == FontCascade::CodePath::Complex);
+      CHECK(CharacterRangeCodePath(u8"\u4E00\U0001F600") == FontCascade::CodePath::Simple);
+      CHECK(CharacterRangeCodePath(u8"\U0001F468\u200D\U0001F469") == FontCascade::CodePath::Complex);
+      CHECK(CharacterRangeCodePath(u8"a\u200Db") == FontCascade::CodePath::Simple);
 
       auto cascade = Ahem();
       TextRun run {u8"e\u0301"};
@@ -202,7 +201,7 @@ namespace krys::web::tests
       auto count = [](utf8_stringview text, ExpansionBehavior behavior = ExpansionBehavior::DefaultBehavior(),
                       text::TextDirection direction = text::TextDirection::LTR)
       {
-        return FontCascade::ExpansionOpportunityCount(text, direction, behavior);
+        return ExpansionOpportunityCount(text, direction, behavior);
       };
 
       CHECK(count(u8"a b c") == std::pair<uint32, bool> {2, false});
@@ -220,11 +219,11 @@ namespace krys::web::tests
 
     SECTION("Text emphasis")
     {
-      CHECK(FontCascade::CanReceiveTextEmphasis(U'a'));
-      CHECK(FontCascade::CanReceiveTextEmphasis(U'#'));
-      CHECK_FALSE(FontCascade::CanReceiveTextEmphasis(U' '));
-      CHECK_FALSE(FontCascade::CanReceiveTextEmphasis(U','));
-      CHECK_FALSE(FontCascade::CanReceiveTextEmphasis(text::EthiopicWordspace));
+      CHECK(CanReceiveTextEmphasis(U'a'));
+      CHECK(CanReceiveTextEmphasis(U'#'));
+      CHECK_FALSE(CanReceiveTextEmphasis(U' '));
+      CHECK_FALSE(CanReceiveTextEmphasis(U','));
+      CHECK_FALSE(CanReceiveTextEmphasis(text::EthiopicWordspace));
 
       auto cascade = Ahem();
       CHECK(cascade.FloatEmphasisMarkHeight(u8"") == 0);

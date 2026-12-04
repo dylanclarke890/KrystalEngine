@@ -1450,6 +1450,7 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Filters/ResolvedFilter.hpp
   include/Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp
   include/Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCache.hpp
+  include/Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCharacters.hpp
   include/Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp
   include/Krystal.Web/Graphics/Fonts/Cascade/FontCascadeFonts.hpp
   include/Krystal.Web/Graphics/Fonts/Cascade/FontRanges.hpp
@@ -1595,8 +1596,11 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Filters/ResolvedFilter.cpp
   src/Graphics/Fonts/Cascade/FontCascade.cpp
   src/Graphics/Fonts/Cascade/FontCascadeCache.cpp
+  src/Graphics/Fonts/Cascade/FontCascadeCharacters.cpp
+  src/Graphics/Fonts/Cascade/FontCascadeDrawing.cpp
   src/Graphics/Fonts/Cascade/FontCascadeDescription.cpp
   src/Graphics/Fonts/Cascade/FontCascadeFonts.cpp
+  src/Graphics/Fonts/Cascade/FontCascadeMeasuring.cpp
   src/Graphics/Fonts/Cascade/FontRanges.cpp
   src/Graphics/Fonts/FallbackFontCache.cpp
   src/Graphics/Fonts/Font.cpp

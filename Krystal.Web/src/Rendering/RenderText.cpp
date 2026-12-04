@@ -418,7 +418,7 @@ namespace krys::web
       _fontCodePath = FontCascade::CodePath::Simple;
       return;
     }
-    _fontCodePath = FontCascade::CharacterRangeCodePath(_text);
+    _fontCodePath = CharacterRangeCodePath(_text);
   }
 
   web::Text *RenderText::TextNode() const noexcept

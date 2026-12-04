@@ -313,7 +313,7 @@ namespace krys::web::layout
             auto content = utf8_stringview {Downcast<InlineTextBox>(run.LayoutBox()).Content()}.substr(
               textContent.Start, length);
             std::tie(expansionOpportunitiesInRun, runIsAfterExpansion) =
-              FontCascade::ExpansionOpportunityCount(content, run.InlineDirection(), expansionBehavior);
+              ExpansionOpportunityCount(content, run.InlineDirection(), expansionBehavior);
           }
         }
         else if (run.IsAtomicInlineBox())

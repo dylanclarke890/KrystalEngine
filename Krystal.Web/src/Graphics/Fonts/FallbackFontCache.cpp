@@ -71,7 +71,7 @@ namespace krys::web
     utf8_string normalized;
     for (text::CodePointIterator it {characterCluster}; !it.AtEnd(); ++it)
     {
-      AppendCodePoint(normalized, FontCascade::NormalizeSpaces(*it));
+      AppendCodePoint(normalized, NormalizeSpaces(*it));
     }
 
     // The emoji policy goes to the font cache as a variation selector after the cluster.

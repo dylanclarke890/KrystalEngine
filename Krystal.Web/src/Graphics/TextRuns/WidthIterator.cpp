@@ -96,7 +96,7 @@ namespace krys::web
     else
     {
       uint32 expansionOpportunityCount =
-        FontCascade::ExpansionOpportunityCount(_run.Text(), Direction(), run.ExpansionBehavior()).first;
+        ExpansionOpportunityCount(_run.Text(), Direction(), run.ExpansionBehavior()).first;
       if (!expansionOpportunityCount)
       {
         _expansionPerOpportunity = 0;
@@ -604,7 +604,7 @@ namespace krys::web
       width = advanceInternalState.NextRangeFont->WidthForGlyph(glyph);
       advanceInternalState.WidthOfCurrentFontRange += width;
 
-      if (FontCascade::TreatAsSpace(characterToWrite))
+      if (TreatAsSpace(characterToWrite))
       {
         advanceInternalState.TreatedAsSpace.emplace_back(
           advanceInternalState.CurrentCharacterIndex, characterToWrite == text::Space,
@@ -620,7 +620,7 @@ namespace krys::web
         }
       }
 
-      if (_forTextEmphasis && !FontCascade::CanReceiveTextEmphasis(characterToWrite))
+      if (_forTextEmphasis && !CanReceiveTextEmphasis(characterToWrite))
       {
         glyph = DeletedGlyph;
       }
@@ -667,7 +667,7 @@ namespace krys::web
 
     if (HasExtraSpacing())
     {
-      bool treatAsSpace = FontCascade::TreatAsSpace(character);
+      bool treatAsSpace = TreatAsSpace(character);
 
       // This is a heuristic to determine if the character is non-visible. Non-visible characters don't get
       // letter-spacing.
@@ -1007,8 +1007,7 @@ namespace krys::web
 
       // https://www.w3.org/TR/css-text-3/#white-space-processing
       // "Unsupported Default_ignorable characters must be ignored for text rendering."
-      if (FontCascade::IsCharacterWhoseGlyphsShouldBeDeletedForTextRendering(
-            characterResponsibleForThisGlyph))
+      if (IsCharacterWhoseGlyphsShouldBeDeletedForTextRendering(characterResponsibleForThisGlyph))
       {
         deleteGlyph(i);
         continue;

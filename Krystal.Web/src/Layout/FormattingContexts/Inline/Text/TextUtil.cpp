@@ -825,7 +825,7 @@ namespace krys::web::layout
                                                bool whitespaceIsCollapsed,
                                                const RenderStyle *firstLineStyle) noexcept
   {
-    krys_debug_assert(FontCascade::CharacterRangeCodePath(textContent) == FontCascade::CodePath::Simple);
+    krys_debug_assert(CharacterRangeCodePath(textContent) == FontCascade::CodePath::Simple);
     // FIXME: All these checks should be more fine-grained at the inline item level.
     if (fontCascade.WordSpacing() || fontCascade.LetterSpacing())
     {

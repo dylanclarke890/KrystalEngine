@@ -498,7 +498,7 @@ namespace krys::web
     for (uint32 i = 0; i < GlyphPage::Size && i < codePoints.size(); ++i)
     {
       const char32 character = codePoints[i];
-      auto glyph = face->GlyphIndex(FontCascade::TreatAsSpace(character) ? text::Space : character);
+      auto glyph = face->GlyphIndex(TreatAsSpace(character) ? text::Space : character);
       // Default ignorable and control characters the face lacks are drawn as nothing.
       if (!glyph && (text::IsDefaultIgnorableCodePoint(character) || text::IsControlCharacter(character)))
       {
