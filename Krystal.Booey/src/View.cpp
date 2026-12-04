@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Booey/View.hpp"
 #include "Krystal.Booey/ColorChooserOverlay.hpp"
-#include "Krystal.Booey/Compositing/GraphicsLayerTextureMapper.hpp"
+#include "Krystal.Booey/Compositing/CompositedLayer.hpp"
 #include "Krystal.Booey/DataListSuggestionsOverlay.hpp"
 #include "Krystal.Booey/DateTimeChooserOverlay.hpp"
 #include "Krystal.Booey/EditorClient.hpp"
@@ -70,8 +70,8 @@ namespace krys::boo
   {
   private:
     View *_view {nullptr};
-    GraphicsLayerFactoryTextureMapper _factory;
-    GraphicsLayerTextureMapper *_rootLayer {nullptr};
+    CompositedLayerFactory _factory;
+    CompositedLayer *_rootLayer {nullptr};
     Func<void()> _focusRequestHandler;
     Func<void(Ref<web::FileChooser>)> _fileChooserHandler;
     RefPtr<ValidationMessageOverlay> _validationMessage;
@@ -162,7 +162,7 @@ namespace krys::boo
 
     void AttachRootGraphicsLayer(web::Frame &, web::GraphicsLayer *layer) noexcept override
     {
-      _rootLayer = layer ? &Downcast<GraphicsLayerTextureMapper>(*layer) : nullptr;
+      _rootLayer = layer ? &Downcast<CompositedLayer>(*layer) : nullptr;
     }
 
     KRYS_NODISCARD RefPtr<web::ImageBuffer> CreateImageBuffer(const SizeF &size, web::RenderingMode mode,
@@ -181,7 +181,7 @@ namespace krys::boo
 
     KRYS_NODISCARD web::GraphicsLayerFactory *GetGraphicsLayerFactory() const noexcept override
     {
-      return const_cast<GraphicsLayerFactoryTextureMapper *>(&_factory);
+      return const_cast<CompositedLayerFactory *>(&_factory);
     }
 
     KRYS_NODISCARD RefPtr<web::PopupMenu>
@@ -353,7 +353,7 @@ namespace krys::boo
       _view = view;
     }
 
-    KRYS_NODISCARD GraphicsLayerTextureMapper *RootLayer() const noexcept
+    KRYS_NODISCARD CompositedLayer *RootLayer() const noexcept
     {
       return _rootLayer;
     }
@@ -1022,19 +1022,19 @@ namespace krys::boo
     }
 
     // Layers that animate are composited at the frame's time, and ask for the next frame while they run.
-    (void)root->Layer().ApplyAnimationsRecursively(web::html::EventLoop::Current().Now());
+    (void)root->SampleAnimations(web::html::EventLoop::Current().Now());
 
     // The layers are in CSS pixels, and their backing stores are drawn at the scale.
     renderer.Save();
     auto scale = DeviceScaleFactor();
     renderer.Scale(scale, scale);
     _textureMapper->BeginPainting(renderer, RectI(0, 0, size.Width(), size.Height()));
-    root->UpdateBackingStoreIncludingSubLayers(*_textureMapper);
-    root->Layer().Paint(*_textureMapper);
+    root->UpdateBackingStores(*_textureMapper);
+    root->Draw(*_textureMapper);
     _textureMapper->EndPainting();
     renderer.Restore();
 
-    _needsPaint = root->Layer().DescendantsOrSelfHaveRunningAnimations();
+    _needsPaint = root->HasPlayingAnimations();
     PaintOverlay(renderer);
     PaintDragImage(renderer);
   }

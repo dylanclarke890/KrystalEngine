@@ -1,17 +1,21 @@
 ﻿#include "catch2/catch_test_macros.hpp"
-#include "Krystal.Booey/Compositing/GraphicsLayerTextureMapper.hpp"
+#include "catch2/generators/catch_generators.hpp"
+#include "Krystal.Booey/Compositing/CompositedLayer.hpp"
 #include "Krystal.Booey/Compositing/TextureMapper.hpp"
 #include "Krystal.Booey/EngineTexture.hpp"
+#include "Krystal.Core/Types/SharedBuffer.hpp"
 #include "Krystal.Gfx.Tests/Golden.hpp"
 #include "Krystal.Gfx.Tests/TestDevice.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
 #include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Text/FontFaceCache.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
+#include <cstdlib>
 #include <string>
 
 namespace krys::boo::tests
@@ -38,6 +42,12 @@ namespace krys::boo::tests
       /// @brief Fills alternate bands of this height in two colours, for tall layers.
       float StripeHeight {0};
       uint32 PaintCount {0};
+      float DeviceScale {1};
+
+      KRYS_NODISCARD float DeviceScaleFactor() const noexcept override
+      {
+        return DeviceScale;
+      }
 
       void PaintContents(const web::GraphicsLayer &layer, web::GraphicsContext &context, const RectF &clip,
                          EnumSet<web::GraphicsLayerPaintBehavior>) noexcept override
@@ -89,7 +99,7 @@ namespace krys::boo::tests
       UniquePtr<gfx::Renderer2D> Renderer;
       text::FontFaceCache Fonts;
       UniquePtr<TextureMapper> Compositor;
-      GraphicsLayerFactoryTextureMapper Factory;
+      CompositedLayerFactory Factory;
       TestClient Client;
       uint32 Width;
       uint32 Height;
@@ -105,19 +115,19 @@ namespace krys::boo::tests
         Compositor = krys::move(*compositor);
       }
 
-      KRYS_NODISCARD Ref<GraphicsLayerTextureMapper> CreateLayer(utf8_stringview name, const PointF &position,
-                                                                 const SizeF &size) noexcept
+      KRYS_NODISCARD Ref<CompositedLayer> CreateLayer(utf8_stringview name, const PointF &position,
+                                                      const SizeF &size) noexcept
       {
         Ref<web::GraphicsLayer> layer = web::GraphicsLayer::Create(&Factory, Client);
         layer->SetName(utf8_string(name));
         layer->SetAnchorPoint({0.5f, 0.5f, 0});
         layer->SetPosition(position);
         layer->SetSize(size);
-        return Downcast<GraphicsLayerTextureMapper>(krys::move(layer));
+        return Downcast<CompositedLayer>(krys::move(layer));
       }
 
       /// @brief Flushes the tree, paints what's dirty of its layers and composites it.
-      KRYS_NODISCARD GoldenImage Composite(GraphicsLayerTextureMapper &root)
+      KRYS_NODISCARD GoldenImage Composite(CompositedLayer &root)
       {
         auto target = Device->CreateTexture(
           {.Format = gfx::TextureFormat::RGBA8Unorm,
@@ -138,8 +148,8 @@ namespace krys::boo::tests
                                    .Format = gfx::TextureFormat::RGBA8Unorm,
                                    .ClearColour = Array<float, 4> {0.f, 0.f, 0.f, 0.f}});
         Compositor->BeginPainting(*Renderer, viewRect);
-        root.UpdateBackingStoreIncludingSubLayers(*Compositor);
-        root.Layer().Paint(*Compositor);
+        root.UpdateBackingStores(*Compositor);
+        root.Draw(*Compositor);
         Compositor->EndPainting();
         Renderer->End();
         Device->Submit(commands);
@@ -158,6 +168,43 @@ namespace krys::boo::tests
     KRYS_NODISCARD Array<uint8, 4> PixelAt(const GoldenImage &image, uint32 x, uint32 y) noexcept
     {
       return image.Pixels[static_cast<size_t>(y) * image.Width + x];
+    }
+
+    constexpr Array<uint8, 4> RedPixel {239, 71, 111, 255};
+    constexpr Array<uint8, 4> BluePixel {17, 138, 178, 255};
+    constexpr Array<uint8, 4> WhitePixel {255, 255, 255, 255};
+
+    /// @brief Whether each channel of @p actual is within @p tolerance of @p expected's.
+    KRYS_NODISCARD bool PixelNear(const Array<uint8, 4> &actual, const Array<uint8, 4> &expected,
+                                  int32 tolerance = 2) noexcept
+    {
+      for (size_t i = 0; i < 4; ++i)
+      {
+        if (std::abs(static_cast<int32>(actual[i]) - static_cast<int32>(expected[i])) > tolerance)
+        {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    /// @brief A white root layer as large as the fixture's target.
+    KRYS_NODISCARD Ref<CompositedLayer> WhiteRoot(CompositingFixture &fixture) noexcept
+    {
+      auto root = fixture.CreateLayer(
+        u8"root", {}, {static_cast<float>(fixture.Width), static_cast<float>(fixture.Height)});
+      root->SetBackgroundColor(Rgb(0xFFFFFF));
+      return root;
+    }
+
+    /// @brief A layer of one colour (its background colour).
+    KRYS_NODISCARD Ref<CompositedLayer> ColourLayer(CompositingFixture &fixture, utf8_stringview name,
+                                                    const PointF &position, const SizeF &size,
+                                                    uint32 rgb) noexcept
+    {
+      auto layer = fixture.CreateLayer(name, position, size);
+      layer->SetBackgroundColor(Rgb(rgb));
+      return layer;
     }
 
     /// @brief A long linear animation, so it's still running when the tree is composited.
@@ -298,9 +345,9 @@ namespace krys::boo::tests
     float covered = 0;
     for (const auto &tile : backingStore->Tiles())
     {
-      CHECK(tile.Rect().MaxY() > 1'500 - 240 - 240);
-      CHECK(tile.Rect().Y() < 1'740 + 240 + 240);
-      covered += tile.Rect().Height() * tile.Rect().Width();
+      CHECK(tile.Rect.MaxY() > 1'500 - 240 - 240);
+      CHECK(tile.Rect.Y() < 1'740 + 240 + 240);
+      covered += tile.Rect.Height() * tile.Rect.Width();
     }
     CHECK(covered < 360.f * 6000.f / 4);
 
@@ -311,7 +358,7 @@ namespace krys::boo::tests
     CHECK(tall->VisibleRect() == RectI(0, 4'000, 360, 240));
     for (const auto &tile : backingStore->Tiles())
     {
-      CHECK(tile.Rect().MaxY() > 4'000 - 240 - 240);
+      CHECK(tile.Rect.MaxY() > 4'000 - 240 - 240);
     }
   }
 
@@ -416,7 +463,7 @@ namespace krys::boo::tests
 
     SECTION("a backdrop filter animation needs a backdrop, and doesn't filter the layer")
     {
-      auto keyframes = HeldFilter(web::AnimatedProperty::WebkitBackdropFilter,
+      auto keyframes = HeldFilter(web::AnimatedProperty::BackdropFilter,
                                   FilterFunction::ColourFunction(FilterFunction::Kind::Grayscale, 1));
       CHECK_FALSE(box->AddAnimation(keyframes, LongAnimation(), u8"backdrop", 0));
 
@@ -467,10 +514,333 @@ namespace krys::boo::tests
     fixture.Device->Destroy(*texture);
   }
 
+  TEST_CASE("Compositing: an image fills its layer's contents rect at any device scale",
+            "[UI][GPU][Compositing]")
+  {
+    // An opaque blue PNG, 8 by 8.
+    constexpr uint8 png[] = {137, 80,  78,  71, 13, 10, 26, 10, 0,  0,  0,   13,  73,  72,  68,
+                             82,  0,   0,   0,  8,  0,  0,  0,  8,  8,  6,   0,   0,   0,   196,
+                             15,  190, 139, 0,  0,  0,  17, 73, 68, 65, 84,  120, 156, 99,  96,
+                             96,  248, 255, 31, 63, 30, 17, 10, 0,  67, 87,  127, 129, 155, 91,
+                             117, 59,  0,   0,  0,  0,  73, 69, 78, 68, 174, 66,  96,  130};
+    const auto scale = GENERATE(1.f, 2.f);
+    INFO("device scale " << scale);
+
+    CompositingFixture fixture(100u, 100u);
+    fixture.Client.DeviceScale = scale;
+    auto image = web::BitmapImage::Create();
+    REQUIRE(image->SetData(SharedBuffer::Create(Span<const uint8>(png)), true)
+            == img::EncodedDataStatus::Complete);
+
+    auto root = fixture.CreateLayer(u8"root", {}, {100, 100});
+    root->SetContentsRect({0, 0, 80, 80});
+    root->SetContentsClippingRect(RoundedRect(RectF {0, 0, 80, 80}));
+    root->SetContentsToImage(image.operator->());
+
+    auto composited = fixture.Composite(*root);
+    CHECK(PixelAt(composited, 4, 4) == Array<uint8, 4> {0, 0, 255, 255});
+    CHECK(PixelAt(composited, 76, 76) == Array<uint8, 4> {0, 0, 255, 255});
+    CHECK(PixelAt(composited, 90, 90)[3] == 0);
+  }
+
+  TEST_CASE("Compositing: a mask keeps its layer only where the mask is drawn", "[UI][GPU][Compositing]")
+  {
+    CompositingFixture fixture(200u, 100u);
+    auto root = WhiteRoot(fixture);
+    auto box = ColourLayer(fixture, u8"box", {}, {100, 100}, 0xEF476F);
+    root->AddChild(box);
+
+    // The mask is drawn on its left half only.
+    auto mask = fixture.CreateLayer(u8"mask", {}, {100, 100});
+    mask->SetDrawsContent(true);
+    fixture.Client.ContentsByName[u8"mask"] = {Colour(SRGBA<uint8> {0, 0, 0, 0}), {0, 0, 50, 100}, Rgb(0)};
+    box->SetMaskLayer(mask);
+
+    auto image = fixture.Composite(*root);
+    CHECK(PixelAt(image, 25, 50) == RedPixel);
+    CHECK(PixelAt(image, 75, 50) == WhitePixel);
+
+    SECTION("with opacity, the masked part is blended")
+    {
+      box->SetOpacity(0.5f);
+      image = fixture.Composite(*root);
+      CHECK(PixelNear(PixelAt(image, 25, 50), {247, 163, 183, 255}));
+      CHECK(PixelAt(image, 75, 50) == WhitePixel);
+    }
+
+    SECTION("removing it shows the whole layer")
+    {
+      box->SetMaskLayer(nullptr);
+      image = fixture.Composite(*root);
+      CHECK(PixelAt(image, 75, 50) == RedPixel);
+    }
+  }
+
+  TEST_CASE("Compositing: a backdrop filter filters what's beneath its rect", "[UI][GPU][Compositing]")
+  {
+    CompositingFixture fixture(200u, 100u);
+    auto root = WhiteRoot(fixture);
+    root->AddChild(ColourLayer(fixture, u8"under", {}, {200, 100}, 0xEF476F));
+    auto box = fixture.CreateLayer(u8"box", {100, 0}, {100, 100});
+    box->SetBackdropFilters({FilterFunction::ColourFunction(FilterFunction::Kind::Grayscale, 1)});
+    box->SetBackdropFiltersRect(RoundedRect(RectF {0, 0, 50, 100}));
+    root->AddChild(box);
+
+    auto image = fixture.Composite(*root);
+    CHECK(PixelAt(image, 50, 50) == RedPixel);
+    CHECK(PixelAt(image, 175, 50) == RedPixel);
+    const auto filtered = PixelAt(image, 125, 50);
+    CHECK(filtered[0] == filtered[1]);
+    CHECK(filtered[1] == filtered[2]);
+    CHECK(filtered[0] < 200);
+
+    // Without filters, the backdrop goes.
+    box->SetBackdropFilters({});
+    image = fixture.Composite(*root);
+    CHECK(PixelAt(image, 125, 50) == RedPixel);
+  }
+
+  TEST_CASE("Compositing: opacity multiplies down the tree", "[UI][GPU][Compositing]")
+  {
+    CompositingFixture fixture(200u, 100u);
+    auto root = WhiteRoot(fixture);
+    auto group = fixture.CreateLayer(u8"group", {}, {100, 100});
+    group->SetOpacity(0.5f);
+    auto box = ColourLayer(fixture, u8"box", {}, {100, 100}, 0xEF476F);
+    box->SetOpacity(0.5f);
+    group->AddChild(box);
+    root->AddChild(group);
+
+    auto image = fixture.Composite(*root);
+    CHECK(PixelNear(PixelAt(image, 50, 50), {251, 209, 219, 255}));
+    CHECK(PixelAt(image, 150, 50) == WhitePixel);
+
+    // A layer that's all but transparent isn't drawn.
+    group->SetOpacity(0.f);
+    image = fixture.Composite(*root);
+    CHECK(PixelAt(image, 50, 50) == WhitePixel);
+  }
+
+  TEST_CASE("Compositing: layers clip their descendants", "[UI][GPU][Compositing]")
+  {
+    CompositingFixture fixture(200u, 100u);
+    auto root = WhiteRoot(fixture);
+    auto parent = fixture.CreateLayer(u8"parent", {}, {100, 100});
+    parent->AddChild(ColourLayer(fixture, u8"child", {}, {200, 100}, 0xEF476F));
+    root->AddChild(parent);
+
+    SECTION("to their bounds")
+    {
+      parent->SetMasksToBounds(true);
+      auto image = fixture.Composite(*root);
+      CHECK(PixelAt(image, 50, 50) == RedPixel);
+      CHECK(PixelAt(image, 150, 50) == WhitePixel);
+    }
+
+    SECTION("to their contents clipping rect")
+    {
+      parent->SetContentsClippingRect(RoundedRect(RectF {0, 0, 50, 100}));
+      parent->SetContentsRectClipsDescendants(true);
+      auto image = fixture.Composite(*root);
+      CHECK(PixelAt(image, 25, 50) == RedPixel);
+      CHECK(PixelAt(image, 75, 50) == WhitePixel);
+    }
+
+    SECTION("not at all, otherwise")
+    {
+      auto image = fixture.Composite(*root);
+      CHECK(PixelAt(image, 150, 50) == RedPixel);
+    }
+  }
+
+  TEST_CASE("Compositing: a layer's bounds origin scrolls its contents", "[UI][GPU][Compositing]")
+  {
+    CompositingFixture fixture(200u, 100u);
+    auto root = WhiteRoot(fixture);
+    auto scrolled = fixture.CreateLayer(u8"scrolled", {}, {100, 100});
+    scrolled->SetDrawsContent(true);
+    fixture.Client.ContentsByName[u8"scrolled"] = {Rgb(0x118AB2), {0, 50, 100, 50}, Rgb(0xEF476F)};
+    root->AddChild(scrolled);
+
+    auto image = fixture.Composite(*root);
+    CHECK(PixelAt(image, 50, 25) == BluePixel);
+    CHECK(PixelAt(image, 50, 75) == RedPixel);
+
+    scrolled->SetBoundsOrigin({0, 50});
+    image = fixture.Composite(*root);
+    CHECK(PixelAt(image, 50, 25) == RedPixel);
+    CHECK(PixelAt(image, 50, 75) == WhitePixel);
+  }
+
+  TEST_CASE("Compositing: transforms apply about the anchor point", "[UI][GPU][Compositing]")
+  {
+    CompositingFixture fixture(200u, 100u);
+    auto root = WhiteRoot(fixture);
+    // Blue, with its left half red.
+    auto turned = fixture.CreateLayer(u8"turned", {}, {100, 100});
+    turned->SetDrawsContent(true);
+    fixture.Client.ContentsByName[u8"turned"] = {Rgb(0x118AB2), {0, 0, 50, 100}, Rgb(0xEF476F)};
+    root->AddChild(turned);
+
+    SECTION("a half turn about the centre swaps its halves")
+    {
+      TransformationMatrix rotation;
+      rotation.Rotate(180);
+      turned->SetTransform(rotation);
+      auto image = fixture.Composite(*root);
+      CHECK(PixelAt(image, 25, 50) == BluePixel);
+      CHECK(PixelAt(image, 75, 50) == RedPixel);
+    }
+
+    SECTION("about the top-left corner, it turns out of view")
+    {
+      turned->SetAnchorPoint({0, 0, 0});
+      TransformationMatrix rotation;
+      rotation.Rotate(180);
+      turned->SetTransform(rotation);
+      auto image = fixture.Composite(*root);
+      CHECK(PixelAt(image, 25, 50) == WhitePixel);
+    }
+
+    SECTION("a back face is drawn mirrored unless it's hidden")
+    {
+      TransformationMatrix flip;
+      flip.Rotate3d(0, 180, 0);
+      turned->SetTransform(flip);
+      auto image = fixture.Composite(*root);
+      CHECK(PixelAt(image, 25, 50) == BluePixel);
+      CHECK(PixelAt(image, 75, 50) == RedPixel);
+
+      turned->SetBackfaceVisibility(false);
+      image = fixture.Composite(*root);
+      CHECK(PixelAt(image, 25, 50) == WhitePixel);
+      CHECK(PixelAt(image, 75, 50) == WhitePixel);
+    }
+  }
+
+  TEST_CASE("Compositing: a children transform moves the children, not the layer", "[UI][GPU][Compositing]")
+  {
+    CompositingFixture fixture(200u, 100u);
+    auto root = WhiteRoot(fixture);
+    auto parent = ColourLayer(fixture, u8"parent", {}, {50, 100}, 0x118AB2);
+    TransformationMatrix shift;
+    shift.Translate(100, 0);
+    parent->SetChildrenTransform(shift);
+    parent->AddChild(ColourLayer(fixture, u8"child", {}, {50, 100}, 0xEF476F));
+    root->AddChild(parent);
+
+    auto image = fixture.Composite(*root);
+    CHECK(PixelAt(image, 25, 50) == BluePixel);
+    CHECK(PixelAt(image, 125, 50) == RedPixel);
+    CHECK(PixelAt(image, 75, 50) == WhitePixel);
+  }
+
+  TEST_CASE("Compositing: hidden contents leave the children drawn", "[UI][GPU][Compositing]")
+  {
+    CompositingFixture fixture(200u, 100u);
+    auto root = WhiteRoot(fixture);
+    auto parent = fixture.CreateLayer(u8"parent", {}, {100, 100});
+    parent->SetDrawsContent(true);
+    fixture.Client.ContentsByName[u8"parent"] = {Rgb(0x118AB2), {}, {}};
+    parent->AddChild(ColourLayer(fixture, u8"child", {50, 0}, {50, 100}, 0xEF476F));
+    root->AddChild(parent);
+
+    auto image = fixture.Composite(*root);
+    CHECK(PixelAt(image, 25, 50) == BluePixel);
+
+    parent->SetContentsVisible(false);
+    image = fixture.Composite(*root);
+    CHECK(PixelAt(image, 25, 50) == WhitePixel);
+    CHECK(PixelAt(image, 75, 50) == RedPixel);
+  }
+
+  TEST_CASE("Compositing: children are drawn in order, and follow changes to it", "[UI][GPU][Compositing]")
+  {
+    CompositingFixture fixture(200u, 100u);
+    auto root = WhiteRoot(fixture);
+    auto red = ColourLayer(fixture, u8"red", {}, {100, 100}, 0xEF476F);
+    auto blue = ColourLayer(fixture, u8"blue", {}, {100, 100}, 0x118AB2);
+    root->AddChild(red);
+    root->AddChild(blue);
+    CHECK(PixelAt(fixture.Composite(*root), 50, 50) == BluePixel);
+
+    CHECK(root->SetChildren({Ref<web::GraphicsLayer> {blue}, Ref<web::GraphicsLayer> {red}}));
+    CHECK(PixelAt(fixture.Composite(*root), 50, 50) == RedPixel);
+
+    red->RemoveFromParent();
+    CHECK(PixelAt(fixture.Composite(*root), 50, 50) == BluePixel);
+  }
+
+  TEST_CASE("Compositing: a resized layer paints what it gained", "[UI][GPU][Compositing]")
+  {
+    CompositingFixture fixture(200u, 100u);
+    auto root = WhiteRoot(fixture);
+    auto drawn = fixture.CreateLayer(u8"drawn", {}, {100, 100});
+    drawn->SetDrawsContent(true);
+    fixture.Client.ContentsByName[u8"drawn"] = {Rgb(0x118AB2), {}, {}};
+    root->AddChild(drawn);
+
+    auto image = fixture.Composite(*root);
+    CHECK(PixelAt(image, 150, 50) == WhitePixel);
+
+    drawn->SetSize({200, 100});
+    image = fixture.Composite(*root);
+    CHECK(PixelAt(image, 50, 50) == BluePixel);
+    CHECK(PixelAt(image, 150, 50) == BluePixel);
+
+    // Not drawing content any more drops its backing store.
+    drawn->SetDrawsContent(false);
+    image = fixture.Composite(*root);
+    CHECK(PixelAt(image, 50, 50) == WhitePixel);
+    CHECK_FALSE(drawn->BackingStore());
+  }
+
+  TEST_CASE("Compositing: paused animations hold their value, removed ones leave the layer's",
+            "[UI][GPU][Compositing]")
+  {
+    CompositingFixture fixture(200u, 100u);
+    auto root = WhiteRoot(fixture);
+    auto box = ColourLayer(fixture, u8"box", {}, {50, 50}, 0xEF476F);
+    root->AddChild(box);
+
+    SECTION("opacity")
+    {
+      web::GraphicsLayerKeyframeValueList keyframes(web::AnimatedProperty::Opacity);
+      keyframes.Insert({0, 0.f});
+      keyframes.Insert({1, 1.f});
+      REQUIRE(box->AddAnimation(keyframes, LongAnimation(), u8"fade", 0));
+      box->PauseAnimation(u8"fade", 50);
+      CHECK(PixelNear(PixelAt(fixture.Composite(*root), 25, 25), {247, 163, 183, 255}));
+
+      box->RemoveAnimation(u8"fade", null);
+      CHECK(PixelAt(fixture.Composite(*root), 25, 25) == RedPixel);
+    }
+
+    SECTION("transform, about the anchor point")
+    {
+      web::GraphicsLayerKeyframeValueList keyframes(web::AnimatedProperty::Transform);
+      for (auto [keyTime, scale] : {Pair<double, float> {0, 1.f}, Pair<double, float> {1, 3.f}})
+      {
+        keyframes.Insert(
+          {keyTime, web::TransformOperations(web::TransformOperation(
+                      {web::ScaleOperation {scale, scale}, web::TransformOperationType::Scale}))});
+      }
+      REQUIRE(box->AddAnimation(keyframes, LongAnimation(), u8"grow", 0));
+      box->PauseAnimation(u8"grow", 50);
+      // Twice its size about its centre: from -25 to 75.
+      auto image = fixture.Composite(*root);
+      CHECK(PixelAt(image, 70, 25) == RedPixel);
+      CHECK(PixelAt(image, 80, 25) == WhitePixel);
+
+      box->RemoveAnimation(u8"grow", null);
+      CHECK(PixelAt(fixture.Composite(*root), 70, 25) == WhitePixel);
+    }
+  }
+
   TEST_CASE("Compositing: a layer tree as text", "[UI][Compositing]")
   {
     TestClient client;
-    GraphicsLayerFactoryTextureMapper factory;
+    CompositedLayerFactory factory;
     auto root = web::GraphicsLayer::Create(&factory, client);
     root->SetSize({100, 100});
     auto child = web::GraphicsLayer::Create(&factory, client);

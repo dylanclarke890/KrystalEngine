@@ -39,7 +39,7 @@ namespace krys::boo
 
   /// @brief Draws an accelerated image buffer's texture as a layer's contents, rendering what was flushed
   /// into it first.
-  class ImageBufferRender2DLayer final : public TextureMapperPlatformLayer
+  class ImageBufferRender2DLayer final : public LayerContents
   {
   private:
     WeakPtr<ImageBufferRender2DBackend> _backend;
@@ -47,9 +47,8 @@ namespace krys::boo
   public:
     explicit ImageBufferRender2DLayer(ImageBufferRender2DBackend &backend) noexcept;
 
-    void PaintToTextureMapper(TextureMapper &textureMapper, const RectF &targetRect,
-                              const TransformationMatrix &modelViewMatrix = {},
-                              float opacity = 1.0) noexcept override;
+    void Draw(TextureMapper &textureMapper, const RectF &rect, const TransformationMatrix &transform,
+              float opacity) noexcept override;
   };
 
   /// @brief Shows an accelerated image buffer's texture as a layer's contents; it shows nothing once the

@@ -36,16 +36,15 @@ target_sources(Krystal.Booey
     FILES
       include/Krystal.Booey/Compositing/BitmapTexture.hpp
       include/Krystal.Booey/Compositing/BitmapTexturePool.hpp
+      include/Krystal.Booey/Compositing/CompositedLayer.hpp
       include/Krystal.Booey/Compositing/EngineTextureLayer.hpp
-      include/Krystal.Booey/Compositing/GraphicsLayerTextureMapper.hpp
+      include/Krystal.Booey/Compositing/ImageContents.hpp
+      include/Krystal.Booey/Compositing/LayerAnimation.hpp
+      include/Krystal.Booey/Compositing/LayerBackingStore.hpp
+      include/Krystal.Booey/Compositing/LayerContents.hpp
+      include/Krystal.Booey/Compositing/LayerTile.hpp
       include/Krystal.Booey/Compositing/PlatformLayerDisplayDelegate.hpp
       include/Krystal.Booey/Compositing/TextureMapper.hpp
-      include/Krystal.Booey/Compositing/TextureMapperAnimation.hpp
-      include/Krystal.Booey/Compositing/TextureMapperBackingStore.hpp
-      include/Krystal.Booey/Compositing/TextureMapperLayer.hpp
-      include/Krystal.Booey/Compositing/TextureMapperPlatformLayer.hpp
-      include/Krystal.Booey/Compositing/TextureMapperTile.hpp
-      include/Krystal.Booey/Compositing/TextureMapperTiledBackingStore.hpp
       include/Krystal.Booey/EditorClient.hpp
       include/Krystal.Booey/FileLoaderStrategy.hpp
       include/Krystal.Booey/GraphicsContextRender2D.hpp
@@ -68,13 +67,13 @@ target_sources(Krystal.Booey
   PRIVATE
     src/Compositing/BitmapTexture.cpp
     src/Compositing/BitmapTexturePool.cpp
-    src/Compositing/GraphicsLayerTextureMapper.cpp
+    src/Compositing/CompositedLayer.cpp
+    src/Compositing/CompositedLayerDrawing.cpp
+    src/Compositing/ImageContents.cpp
+    src/Compositing/LayerAnimation.cpp
+    src/Compositing/LayerBackingStore.cpp
+    src/Compositing/LayerTile.cpp
     src/Compositing/TextureMapper.cpp
-    src/Compositing/TextureMapperAnimation.cpp
-    src/Compositing/TextureMapperBackingStore.cpp
-    src/Compositing/TextureMapperLayer.cpp
-    src/Compositing/TextureMapperTile.cpp
-    src/Compositing/TextureMapperTiledBackingStore.cpp
     src/EditorClient.cpp
     src/FileLoaderStrategy.cpp
     src/GraphicsContextRender2D.cpp

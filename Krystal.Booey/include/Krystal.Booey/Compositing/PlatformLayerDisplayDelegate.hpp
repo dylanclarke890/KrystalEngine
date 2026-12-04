@@ -25,33 +25,31 @@
 
 #pragma once
 
-#include "Krystal.Booey/Compositing/TextureMapperPlatformLayer.hpp"
+#include "Krystal.Booey/Compositing/LayerContents.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp"
 
 namespace krys::boo
 {
-  /// @brief A display delegate that shows a platform layer as a layer's contents.
+  /// @brief A display delegate that shows its contents as a layer's.
   /// @note Every delegate Krystal.Booey's layers are given is one of these: Krystal.Booey makes them all.
   class PlatformLayerDisplayDelegate : public web::GraphicsLayerContentsDisplayDelegate
   {
   private:
-    TextureMapperPlatformLayer *_platformLayer;
+    LayerContents *_contents;
 
   public:
-    KRYS_NODISCARD static Ref<PlatformLayerDisplayDelegate>
-      Create(TextureMapperPlatformLayer *platformLayer) noexcept
+    KRYS_NODISCARD static Ref<PlatformLayerDisplayDelegate> Create(LayerContents *contents) noexcept
     {
-      return AdoptRef(*new PlatformLayerDisplayDelegate(platformLayer));
+      return AdoptRef(*new PlatformLayerDisplayDelegate(contents));
     }
 
-    KRYS_NODISCARD TextureMapperPlatformLayer *PlatformLayer() const noexcept
+    KRYS_NODISCARD LayerContents *Contents() const noexcept
     {
-      return _platformLayer;
+      return _contents;
     }
 
   protected:
-    explicit PlatformLayerDisplayDelegate(TextureMapperPlatformLayer *platformLayer) noexcept
-        : _platformLayer(platformLayer)
+    explicit PlatformLayerDisplayDelegate(LayerContents *contents) noexcept : _contents(contents)
     {
     }
   };

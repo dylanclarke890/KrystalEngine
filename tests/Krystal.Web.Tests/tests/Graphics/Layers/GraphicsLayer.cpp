@@ -252,7 +252,7 @@ namespace krys::web::tests
     {
       CHECK(GraphicsLayer::AnimationNameForTransition(AnimatedProperty::Opacity) == u8"-|transition5-");
       CHECK(AnimatedPropertyIDAsString(AnimatedProperty::Rotate) == u8"transform");
-      CHECK(AnimatedPropertyIDAsString(AnimatedProperty::WebkitBackdropFilter) == u8"backdrop-filter");
+      CHECK(AnimatedPropertyIDAsString(AnimatedProperty::BackdropFilter) == u8"backdrop-filter");
     }
 
     SECTION("keyframe value lists are sorted by key time")

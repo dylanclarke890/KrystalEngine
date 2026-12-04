@@ -18,7 +18,7 @@ Krystal.Booey is the only module that knows both Krystal.Web and Krystal.Gfx: it
 ## Rendering
 
 - `GraphicsContextRender2D` is the `web::GraphicsContext` that replays display lists through Render2D, mostly one Render2D call per item. It saves the renderer's state on construction and restores it on destruction. Corners within a sixteenth of a pixel of circular use Render2D's analytic shapes (snapping otherwise made 16 px corners 15.99 by 16 ellipses and sent every card through path masks); elliptical corners are paths.
-- Krystal.Web's graphics layers are `GraphicsLayerTextureMapper`s composited by `TextureMapperLayer` (`Compositing/`); the view keeps the painted page in tiles and repaints only damage.
+- Krystal.Web's graphics layers are `CompositedLayer`s (`Compositing/`), which draw themselves from the properties Krystal.Web sets on them; the view keeps the painted page in tiles and repaints only damage.
 - Image buffers: `ImageBufferRender2DBackend` is the accelerated buffer (canvas bitmaps). It records into a display list and renders into the texture it keeps when next drawn; readbacks render at once and use `Device::ReadTexture`. `ImageBufferTextures` renders image buffers through renderers that record into the replay's command buffer ahead of its passes; textures are pooled by size across replays, which is safe because OpenGL runs commands in order. Native images are uploaded once per device by `NativeImageTextures` (`ForDevice`), shared by the view's renderers and every other view on the device; an image's texture is destroyed once the image is gone and a later frame has begun. `AcceleratedImageBuffers` renders outside a paint, waiting for the GPU before and after because transient memory belongs to the host's frames.
 - External images (engine textures through a `<canvas>`'s `"krystal-texture"` context, canvas snapshots) are `TextureImage`s drawn without a copy.
 - `DrawFilteredImageBuffer` draws a Krystal.Web `ResolvedFilter`: it renders the image buffers its graph's sources read (the filtered source where it gives none) into textures, then has Render2D run its Krystal.Paint `FilterGraph`.
@@ -63,7 +63,7 @@ Krystal.Booey is the only module that knows both Krystal.Web and Krystal.Gfx: it
 ### Missing
 
 - The colour picker (`ColorChooserOverlay`) has no alpha control, so a colour it picks for an `<input type=color alpha>` is opaque.
-- `TextureMapperLayer` flattens 3D transforms (Render2D is 2D only). Reference filters in `TextureMapper`, masks and backdrops on `TextureMapperLayer` and repeating textures are FIXMEs.
+- `CompositedLayer` flattens 3D transforms (Render2D is 2D only). Reference filters in `TextureMapper` and repeating textures are FIXMEs.
 - Layers are composited on the main thread, with no compositor thread or async scrolling. That's worth doing only once something can keep the main thread busy.
 - The colour space passed to a host image buffer is ignored, and the view's target and pixel readback are sRGB, 8 bits a channel (FIXME in `View.cpp`).
 - Host-reported system values are constants: the double-click time (500 ms) and distance (2 px) and the touch thresholds on `View` (FIXMEs); the caret blink, reduced-motion and contrast settings; dead keys (`"Dead"`), which Krystal.PAL doesn't report.

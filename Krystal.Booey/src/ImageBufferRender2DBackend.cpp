@@ -21,9 +21,8 @@ namespace krys::boo
   {
   }
 
-  void ImageBufferRender2DLayer::PaintToTextureMapper(TextureMapper &textureMapper, const RectF &targetRect,
-                                                      const TransformationMatrix &modelViewMatrix,
-                                                      float opacity) noexcept
+  void ImageBufferRender2DLayer::Draw(TextureMapper &textureMapper, const RectF &rect,
+                                      const TransformationMatrix &transform, float opacity) noexcept
   {
     auto *backend = _backend.get();
     if (!backend)
@@ -32,7 +31,7 @@ namespace krys::boo
     }
     if (const auto texture = textureMapper.RenderImageBuffer(*backend); texture.IsValid())
     {
-      textureMapper.DrawTexture(texture, backend->Size(), targetRect, modelViewMatrix, opacity,
+      textureMapper.DrawTexture(texture, backend->Size(), rect, transform, opacity,
                                 AlphaPremultiplication::Premultiplied);
     }
   }
