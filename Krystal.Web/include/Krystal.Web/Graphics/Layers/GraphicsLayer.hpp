@@ -46,7 +46,6 @@
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerClient.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp"
-#include "Krystal.Web/Graphics/Layers/PlatformLayerIdentifier.hpp"
 #include "Krystal.Web/Graphics/Paths/Path.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 
@@ -210,16 +209,6 @@ namespace krys::web
 
     virtual void Initialize(Type) noexcept
     {
-    }
-
-    KRYS_NODISCARD virtual Maybe<PlatformLayerIdentifier> PrimaryLayerID() const noexcept
-    {
-      return null;
-    }
-
-    KRYS_NODISCARD virtual Maybe<PlatformLayerIdentifier> LayerIDIgnoringStructuralLayer() const noexcept
-    {
-      return PrimaryLayerID();
     }
 
     KRYS_NODISCARD GraphicsLayerClient &Client() const noexcept
@@ -1072,8 +1061,6 @@ namespace krys::web
 
     virtual void GetDebugBorderInfo(Colour &color, float &width) const noexcept;
   };
-
-  TextStream &operator<<(TextStream &ts, const List<PlatformLayerIdentifier> &layers) noexcept;
 
   TextStream &operator<<(TextStream &ts, const GraphicsLayer::CustomAppearance &customAppearance) noexcept;
 }

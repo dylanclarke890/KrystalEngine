@@ -1,8 +1,7 @@
 ﻿#include "Krystal.Booey/Compositing/TextureMapperAnimation.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFloatAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerTransformAnimationValue.hpp"
+#include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include <chrono>
 
@@ -31,8 +30,8 @@ namespace krys::boo::tests
     KRYS_NODISCARD web::GraphicsLayerKeyframeValueList Fade() noexcept
     {
       web::GraphicsLayerKeyframeValueList keyframes(web::AnimatedProperty::Opacity);
-      keyframes.Insert(CreateUnique<web::GraphicsLayerFloatAnimationValue>(0, 0.f));
-      keyframes.Insert(CreateUnique<web::GraphicsLayerFloatAnimationValue>(1, 1.f));
+      keyframes.Insert({0, 0.f});
+      keyframes.Insert({1, 1.f});
       return keyframes;
     }
 
@@ -114,12 +113,10 @@ namespace krys::boo::tests
             "[UI][Compositing]")
   {
     web::GraphicsLayerKeyframeValueList keyframes(web::AnimatedProperty::Transform);
-    keyframes.Insert(CreateUnique<web::GraphicsLayerTransformAnimationValue>(
-      0, web::TransformOperations(
-           web::TransformOperation({web::ScaleOperation {1, 1}, web::TransformOperationType::Scale}))));
-    keyframes.Insert(CreateUnique<web::GraphicsLayerTransformAnimationValue>(
-      1, web::TransformOperations(
-           web::TransformOperation({web::ScaleOperation {3, 3}, web::TransformOperationType::Scale}))));
+    keyframes.Insert({0, web::TransformOperations(web::TransformOperation(
+                           {web::ScaleOperation {1, 1}, web::TransformOperationType::Scale}))});
+    keyframes.Insert({1, web::TransformOperations(web::TransformOperation(
+                           {web::ScaleOperation {3, 3}, web::TransformOperationType::Scale}))});
 
     TextureMapperAnimations animations;
     animations.Add(TextureMapperAnimation(u8"grow", keyframes, *LinearAnimation(), Start, {},

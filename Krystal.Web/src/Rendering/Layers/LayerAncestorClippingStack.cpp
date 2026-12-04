@@ -161,16 +161,6 @@ namespace krys::web
       ts.DumpProperty(u8"clip", entry.ClipData.ClipRect);
       ts.DumpProperty(u8"isOverflowScroll", entry.ClipData.IsOverflowScroll);
 
-      if (entry.ClippingLayer)
-      {
-        ts.DumpProperty(u8"clippingLayer", entry.ClippingLayer->PrimaryLayerID());
-      }
-
-      if (entry.ScrollingLayer)
-      {
-        ts.DumpProperty(u8"scrollingLayer", entry.ScrollingLayer->PrimaryLayerID());
-      }
-
       return ts;
     }
   }

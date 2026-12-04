@@ -31,10 +31,7 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFloatAnimationValue.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerTransformAnimationValue.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2DBase.hpp"
 #include "Krystal.Web/Html/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
@@ -4021,37 +4018,43 @@ namespace krys::web
         continue;
       }
 
-      const auto *tf = currentKeyframe.GetTimingFunction();
+      const auto *timingFunction = currentKeyframe.GetTimingFunction();
+      const auto easing = timingFunction ? Maybe<TimingFunction> {*timingFunction} : null;
+      // An individual transform property that's `none` is the identity.
+      const auto toOperations = [](Maybe<TransformOperation> operation)
+      {
+        return operation ? TransformOperations {krys::move(*operation)} : TransformOperations {};
+      };
       auto size = referenceBoxRect.Size();
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Rotate))
       {
-        rotateVector.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(
-          offset, style::ToPlatform<style::Rotate> {}(keyframeStyle->Rotate(), size), tf));
+        rotateVector.Insert(
+          {offset, toOperations(style::ToPlatform<style::Rotate> {}(keyframeStyle->Rotate(), size)), easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Scale))
       {
-        scaleVector.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(
-          offset, style::ToPlatform<style::Scale> {}(keyframeStyle->Scale(), size), tf));
+        scaleVector.Insert(
+          {offset, toOperations(style::ToPlatform<style::Scale> {}(keyframeStyle->Scale(), size)), easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Translate))
       {
-        translateVector.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(
-          offset, style::ToPlatform<style::Translate> {}(keyframeStyle->Translate(), size), tf));
+        translateVector.Insert(
+          {offset, toOperations(style::ToPlatform<style::Translate> {}(keyframeStyle->Translate(), size)),
+           easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Transform))
       {
-        transformVector.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(
-          offset, style::ToPlatform<style::Transform> {}(keyframeStyle->Transform(), size), tf));
+        transformVector.Insert(
+          {offset, style::ToPlatform<style::Transform> {}(keyframeStyle->Transform(), size), easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Opacity))
       {
-        opacityVector.Insert(
-          CreateUnique<GraphicsLayerFloatAnimationValue>(offset, keyframeStyle->Opacity().Value.Value, tf));
+        opacityVector.Insert({offset, keyframeStyle->Opacity().Value.Value, easing});
       }
 
       // Filters referring to SVG filters, and shadows in the current colour, are animated as they're painted.
@@ -4068,8 +4071,7 @@ namespace krys::web
       {
         if (auto functions = keyframeFilterFunctions(keyframeStyle->Filter()))
         {
-          filterVector.Insert(
-            CreateUnique<GraphicsLayerFilterAnimationValue>(offset, krys::move(*functions), tf));
+          filterVector.Insert({offset, krys::move(*functions), easing});
         }
         else
         {
@@ -4081,8 +4083,7 @@ namespace krys::web
       {
         if (auto functions = keyframeFilterFunctions(keyframeStyle->BackdropFilter()))
         {
-          backdropFilterVector.Insert(
-            CreateUnique<GraphicsLayerFilterAnimationValue>(offset, krys::move(*functions), tf));
+          backdropFilterVector.Insert({offset, krys::move(*functions), easing});
         }
         else
         {

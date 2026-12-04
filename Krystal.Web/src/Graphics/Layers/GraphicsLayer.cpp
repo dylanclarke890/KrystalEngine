@@ -33,7 +33,6 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFactory.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 #include <format>
 
@@ -761,7 +760,7 @@ namespace krys::web
     KRYS_NODISCARD inline const List<krys::FilterFunction> &
       FilterFunctionsAt(const GraphicsLayerKeyframeValueList &valueList, size_t index) noexcept
     {
-      return static_cast<const GraphicsLayerFilterAnimationValue &>(valueList.At(index)).Value();
+      return valueList.At(index).Get<List<krys::FilterFunction>>();
     }
   }
 
@@ -1002,11 +1001,6 @@ namespace krys::web
       ts << Indent << "(backdropRoot " << _isBackdropRoot << ")\n";
     }
 
-    if (options.contains(LayerTreeAsTextOptions::Debug))
-    {
-      ts << Indent << "(primary-layer-id " << PrimaryLayerID() << ")\n";
-    }
-
     if (_backgroundColor.IsValid() && Client().ShouldDumpPropertyForLayer(this, u8"backgroundColor", options))
     {
       ts << Indent << "(backgroundColor " << SerialisationForRenderTreeAsText(_backgroundColor) << ")\n";
@@ -1124,20 +1118,6 @@ namespace krys::web
     Client().DumpProperties(this, ts, options);
   }
 
-  TextStream &operator<<(TextStream &ts, const List<PlatformLayerIdentifier> &layers) noexcept
-  {
-    for (size_t i = 0; i < layers.size(); ++i)
-    {
-      if (i)
-      {
-        ts << ' ';
-      }
-      ts << layers[i];
-    }
-
-    return ts;
-  }
-
   TextStream &operator<<(TextStream &ts, GraphicsLayerPaintingPhase phase) noexcept
   {
     switch (phase)
@@ -1162,11 +1142,6 @@ namespace krys::web
       case GraphicsLayer::CustomAppearance::ScrollingShadow: ts << "scrolling-shadow"; break;
     }
     return ts;
-  }
-
-  TextStream &operator<<(TextStream &ts, PlatformLayerIdentifier identifier) noexcept
-  {
-    return ts << identifier.Value;
   }
 
   utf8_string GraphicsLayer::LayerTreeAsText(EnumSet<LayerTreeAsTextOptions> options,

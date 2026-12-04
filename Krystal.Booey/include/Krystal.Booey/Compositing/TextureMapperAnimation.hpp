@@ -29,7 +29,7 @@
 
 namespace krys::web
 {
-  class GraphicsLayerAnimationValue;
+  struct GraphicsLayerKeyframe;
 }
 
 namespace krys::boo
@@ -128,8 +128,8 @@ namespace krys::boo
     }
 
   private:
-    void ApplyInternal(ApplicationResult &applicationResults, const web::GraphicsLayerAnimationValue &from,
-                       const web::GraphicsLayerAnimationValue &to, float progress) noexcept;
+    void ApplyInternal(ApplicationResult &applicationResults, const web::GraphicsLayerKeyframe &from,
+                       const web::GraphicsLayerKeyframe &to, float progress) noexcept;
 
     KRYS_NODISCARD web::Seconds ComputeTotalRunningTime(MonotonicTime::duration time) noexcept;
   };

@@ -25,7 +25,7 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
+#include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 #include "Krystal.Web/Graphics/Transforms/LayoutTransforms.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 
@@ -896,9 +896,7 @@ namespace krys::boo
         return false;
       }
 
-      const auto &filters = static_cast<const web::GraphicsLayerFilterAnimationValue &>(
-                              valueList.At(static_cast<size_t>(listIndex)))
-                              .Value();
+      const auto &filters = valueList.At(static_cast<size_t>(listIndex)).Get<List<krys::FilterFunction>>();
       if (!FiltersCanBeComposited(filters))
       {
         return false;

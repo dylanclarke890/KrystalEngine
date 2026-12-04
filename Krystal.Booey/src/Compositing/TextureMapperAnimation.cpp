@@ -21,10 +21,7 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFloatAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerTransformAnimationValue.hpp"
+#include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include <algorithm>
 
@@ -144,12 +141,12 @@ namespace krys::boo
     }
 
     KRYS_NODISCARD const TimingFunction &
-      TimingFunctionForAnimationValue(const web::GraphicsLayerAnimationValue &animationValue,
-                                      const TextureMapperAnimation &animation) noexcept
+      TimingFunctionForKeyframe(const web::GraphicsLayerKeyframe &keyframe,
+                                const TextureMapperAnimation &animation) noexcept
     {
-      if (const auto *function = animationValue.GetTimingFunction())
+      if (keyframe.Easing)
       {
-        return *function;
+        return *keyframe.Easing;
       }
       return animation.GetTimingFunction();
     }
@@ -255,7 +252,7 @@ namespace krys::boo
     }
     if (_keyframes.Size() == 2)
     {
-      const auto &timingFunction = TimingFunctionForAnimationValue(_keyframes.At(0), *this);
+      const auto &timingFunction = TimingFunctionForKeyframe(_keyframes.At(0), *this);
       normalizedValue = timingFunction.TransformProgress(normalizedValue, _duration);
       ApplyInternal(applicationResults, _keyframes.At(0), _keyframes.At(1),
                     static_cast<float>(normalizedValue));
@@ -266,13 +263,13 @@ namespace krys::boo
     {
       const auto &from = _keyframes.At(i);
       const auto &to = _keyframes.At(i + 1);
-      if (from.KeyTime() > normalizedValue || to.KeyTime() < normalizedValue)
+      if (from.KeyTime > normalizedValue || to.KeyTime < normalizedValue)
       {
         continue;
       }
 
-      normalizedValue = (normalizedValue - from.KeyTime()) / (to.KeyTime() - from.KeyTime());
-      const auto &timingFunction = TimingFunctionForAnimationValue(from, *this);
+      normalizedValue = (normalizedValue - from.KeyTime) / (to.KeyTime - from.KeyTime);
+      const auto &timingFunction = TimingFunctionForKeyframe(from, *this);
       normalizedValue = timingFunction.TransformProgress(normalizedValue, _duration);
       ApplyInternal(applicationResults, from, to, static_cast<float>(normalizedValue));
       break;
@@ -324,9 +321,8 @@ namespace krys::boo
   }
 
   void TextureMapperAnimation::ApplyInternal(ApplicationResult &applicationResults,
-                                             const web::GraphicsLayerAnimationValue &from,
-                                             const web::GraphicsLayerAnimationValue &to,
-                                             float progress) noexcept
+                                             const web::GraphicsLayerKeyframe &from,
+                                             const web::GraphicsLayerKeyframe &to, float progress) noexcept
   {
     switch (_keyframes.Property())
     {
@@ -336,22 +332,18 @@ namespace krys::boo
       case web::AnimatedProperty::Transform:
       {
         krys_debug_assert(applicationResults.Transform);
-        auto transform = ApplyTransformAnimation(
-          static_cast<const web::GraphicsLayerTransformAnimationValue &>(from).Value(),
-          static_cast<const web::GraphicsLayerTransformAnimationValue &>(to).Value(), progress);
+        auto transform = ApplyTransformAnimation(from.Get<web::TransformOperations>(),
+                                                 to.Get<web::TransformOperations>(), progress);
         applicationResults.Transform->Multiply(transform);
         return;
       }
       case web::AnimatedProperty::Opacity:
-        applicationResults.Opacity = ApplyOpacityAnimation(
-          static_cast<const web::GraphicsLayerFloatAnimationValue &>(from).Value(),
-          static_cast<const web::GraphicsLayerFloatAnimationValue &>(to).Value(), progress);
+        applicationResults.Opacity = ApplyOpacityAnimation(from.Get<float>(), to.Get<float>(), progress);
         return;
       case web::AnimatedProperty::Filter:
       case web::AnimatedProperty::WebkitBackdropFilter:
-        applicationResults.Filters = ApplyFilterAnimation(
-          static_cast<const web::GraphicsLayerFilterAnimationValue &>(from).Value(),
-          static_cast<const web::GraphicsLayerFilterAnimationValue &>(to).Value(), progress);
+        applicationResults.Filters = ApplyFilterAnimation(from.Get<List<krys::FilterFunction>>(),
+                                                          to.Get<List<krys::FilterFunction>>(), progress);
         return;
       default: krys_debug_assert(false);
     }

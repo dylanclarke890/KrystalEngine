@@ -5,11 +5,8 @@
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFactory.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFloatAnimationValue.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerTransform.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerTransformAnimationValue.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 
 namespace krys::web::tests
@@ -278,48 +275,43 @@ namespace krys::web::tests
       CHECK(AnimatedPropertyIDAsString(AnimatedProperty::WebkitBackdropFilter) == u8"backdrop-filter");
     }
 
-    SECTION("keyframe value lists are sorted by key time and copy their values")
+    SECTION("keyframe value lists are sorted by key time")
     {
       GraphicsLayerKeyframeValueList list(AnimatedProperty::Opacity);
       TimingFunction ease {CubicBezierTimingFunction::Ease()};
-      list.Insert(CreateUnique<GraphicsLayerFloatAnimationValue>(1, 1.f));
-      list.Insert(CreateUnique<GraphicsLayerFloatAnimationValue>(0, 0.f, &ease));
-      list.Insert(CreateUnique<GraphicsLayerFloatAnimationValue>(0.5, 0.25f));
+      list.Insert({1, 1.f});
+      list.Insert({0, 0.f, ease});
+      list.Insert({0.5, 0.25f});
       REQUIRE(list.Size() == 3u);
-      CHECK(list.At(0).KeyTime() == 0);
-      CHECK(list.At(1).KeyTime() == 0.5);
-      CHECK(list.At(2).KeyTime() == 1);
+      CHECK(list.At(0).KeyTime == 0);
+      CHECK(list.At(1).KeyTime == 0.5);
+      CHECK(list.At(2).KeyTime == 1);
 
       GraphicsLayerKeyframeValueList copy(list);
       REQUIRE(copy.Size() == 3u);
-      CHECK(&copy.At(0) != &list.At(0));
-      CHECK(static_cast<const GraphicsLayerFloatAnimationValue &>(copy.At(1)).Value() == 0.25f);
-      // Timing functions are cloned.
-      REQUIRE(copy.At(0).GetTimingFunction());
-      CHECK(copy.At(0).GetTimingFunction() != list.At(0).GetTimingFunction());
-      CHECK(*copy.At(0).GetTimingFunction() == *list.At(0).GetTimingFunction());
+      CHECK(copy.At(1).Get<float>() == 0.25f);
+      CHECK(copy.At(0).Easing == ease);
+      CHECK_FALSE(copy.At(1).Easing);
 
       GraphicsLayerKeyframeValueList transforms(AnimatedProperty::Transform);
-      transforms.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(
-        0, TransformOperation({RotateOperation {0, 0, 1, 45}, TransformOperationType::Rotate})));
-      transforms.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(1, TransformOperations {}));
+      transforms.Insert({0, TransformOperations {TransformOperation(
+                              {RotateOperation {0, 0, 1, 45}, TransformOperationType::Rotate})}});
+      transforms.Insert({1, TransformOperations {}});
       GraphicsLayerKeyframeValueList transformsCopy(AnimatedProperty::Invalid);
       transformsCopy = transforms;
       CHECK(transformsCopy.Property() == AnimatedProperty::Transform);
-      CHECK(static_cast<const GraphicsLayerTransformAnimationValue &>(transformsCopy.At(0)).Value().size()
-            == 1u);
+      CHECK(transformsCopy.At(0).Get<TransformOperations>().size() == 1u);
     }
 
     SECTION("filter keyframes must match, except where empty")
     {
       GraphicsLayerKeyframeValueList list(AnimatedProperty::Filter);
-      list.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(0, List<krys::FilterFunction> {}));
-      list.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(0.5, List {krys::FilterFunction::Blur(2)}));
-      list.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(1, List {krys::FilterFunction::Blur(4)}));
+      list.Insert({0, List<krys::FilterFunction> {}});
+      list.Insert({0.5, List {krys::FilterFunction::Blur(2)}});
+      list.Insert({1, List {krys::FilterFunction::Blur(4)}});
       CHECK(TestGraphicsLayer::ValidateFilterKeyframes(list) == 1);
 
-      list.Insert(CreateUnique<GraphicsLayerFilterAnimationValue>(
-        2, List {krys::FilterFunction::ColourFunction(krys::FilterFunction::Kind::Grayscale, 1)}));
+      list.Insert({2, List {krys::FilterFunction::ColourFunction(krys::FilterFunction::Kind::Grayscale, 1)}});
       CHECK(TestGraphicsLayer::ValidateFilterKeyframes(list) == -1);
     }
 

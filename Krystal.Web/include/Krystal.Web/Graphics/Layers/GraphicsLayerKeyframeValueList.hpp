@@ -25,50 +25,49 @@
 
 #pragma once
 
+#include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimationValue.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Maths/TimingFunction.hpp"
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerClient.hpp"
+#include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 
 namespace krys::web
 {
-  /// @brief Used to store a series of values in a keyframe list. Values will all be of the same type, which
-  /// can be inferred from the property.
+  /// @brief A keyframe of an animation the compositor runs: the animated property's value at a point in
+  /// the animation.
+  struct GraphicsLayerKeyframe
+  {
+    /// @brief An opacity, a transform (for `transform`, `rotate`, `scale` and `translate`) or a filter list.
+    using ValueType = Variant<float, TransformOperations, List<krys::FilterFunction>>;
+
+    /// @brief Where the keyframe is in an iteration, from 0 to 1.
+    double KeyTime;
+    ValueType Value;
+    /// @brief The timing function from this keyframe to the next, if the keyframe has its own.
+    Maybe<krys::TimingFunction> Easing {};
+
+    template <typename T>
+    KRYS_NODISCARD const T &Get() const noexcept KRYS_LIFETIME_BOUND
+    {
+      const auto *value = std::get_if<T>(&Value);
+      krys_assert(value);
+      return *value;
+    }
+  };
+
+  /// @brief An animated property's keyframes, in order. The property decides the type of their values.
   class GraphicsLayerKeyframeValueList
   {
-  protected:
-    List<UniquePtr<const GraphicsLayerAnimationValue>> _values;
+  private:
+    List<GraphicsLayerKeyframe> _keyframes;
     AnimatedProperty _property;
 
   public:
     explicit GraphicsLayerKeyframeValueList(AnimatedProperty property) noexcept : _property(property)
     {
-    }
-
-    explicit GraphicsLayerKeyframeValueList(const GraphicsLayerKeyframeValueList &other) noexcept
-        : _property(other.Property())
-    {
-      _values.reserve(other._values.size());
-      for (const auto &value : other._values)
-      {
-        _values.push_back(value->Clone());
-      }
-    }
-
-    GraphicsLayerKeyframeValueList(GraphicsLayerKeyframeValueList &&) noexcept = default;
-
-    GraphicsLayerKeyframeValueList &operator=(const GraphicsLayerKeyframeValueList &other) noexcept
-    {
-      GraphicsLayerKeyframeValueList copy(other);
-      Swap(copy);
-      return *this;
-    }
-
-    GraphicsLayerKeyframeValueList &operator=(GraphicsLayerKeyframeValueList &&) noexcept = default;
-
-    void Swap(GraphicsLayerKeyframeValueList &other) noexcept
-    {
-      std::swap(_property, other._property);
-      _values.swap(other._values);
     }
 
     KRYS_NODISCARD AnimatedProperty Property() const noexcept
@@ -78,15 +77,15 @@ namespace krys::web
 
     KRYS_NODISCARD size_t Size() const noexcept
     {
-      return _values.size();
+      return _keyframes.size();
     }
 
-    KRYS_NODISCARD const GraphicsLayerAnimationValue &At(size_t i) const noexcept
+    KRYS_NODISCARD const GraphicsLayerKeyframe &At(size_t i) const noexcept KRYS_LIFETIME_BOUND
     {
-      return *_values.at(i);
+      return _keyframes.at(i);
     }
 
-    // Insert, sorted by keyTime.
-    void Insert(UniquePtr<const GraphicsLayerAnimationValue> value) noexcept;
+    /// @brief Adds @p keyframe after those at or before its key time.
+    void Insert(GraphicsLayerKeyframe keyframe) noexcept;
   };
 }

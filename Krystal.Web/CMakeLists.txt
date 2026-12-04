@@ -1514,18 +1514,13 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Layers/ContentsFormat.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayer.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp
-  include/Krystal.Web/Graphics/Layers/GraphicsLayerAnimationValue.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerClient.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerFactory.hpp
-  include/Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp
-  include/Krystal.Web/Graphics/Layers/GraphicsLayerFloatAnimationValue.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerTransform.hpp
-  include/Krystal.Web/Graphics/Layers/GraphicsLayerTransformAnimationValue.hpp
   include/Krystal.Web/Graphics/Layers/LayerTreeAsTextOptions.hpp
-  include/Krystal.Web/Graphics/Layers/PlatformLayerIdentifier.hpp
   include/Krystal.Web/Graphics/Paths/DashArray.hpp
   include/Krystal.Web/Graphics/Paths/Path.hpp
   include/Krystal.Web/Graphics/Paths/PathElement.hpp

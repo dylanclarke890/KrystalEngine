@@ -10,8 +10,7 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Layers/GraphicsLayerTransformAnimationValue.hpp"
+#include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include <string>
 
@@ -176,8 +175,8 @@ namespace krys::boo::tests
     {
       List<FilterFunction> filters {krys::move(filter)};
       web::GraphicsLayerKeyframeValueList keyframes(property);
-      keyframes.Insert(CreateUnique<web::GraphicsLayerFilterAnimationValue>(0, filters));
-      keyframes.Insert(CreateUnique<web::GraphicsLayerFilterAnimationValue>(1, filters));
+      keyframes.Insert({0, filters});
+      keyframes.Insert({1, filters});
       return keyframes;
     }
   }
@@ -395,9 +394,8 @@ namespace krys::boo::tests
       web::GraphicsLayerKeyframeValueList keyframes(web::AnimatedProperty::Scale);
       for (double keyTime : {0.0, 1.0})
       {
-        keyframes.Insert(CreateUnique<web::GraphicsLayerTransformAnimationValue>(
-          keyTime, web::TransformOperations(web::TransformOperation(
-                     {web::ScaleOperation {1, 1}, web::TransformOperationType::Scale}))));
+        keyframes.Insert({keyTime, web::TransformOperations(web::TransformOperation(
+                                     {web::ScaleOperation {1, 1}, web::TransformOperationType::Scale}))});
       }
       REQUIRE(box->AddAnimation(keyframes, LongAnimation().get(), u8"scale", 0));
 
