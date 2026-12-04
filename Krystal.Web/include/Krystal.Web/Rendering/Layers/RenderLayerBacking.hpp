@@ -120,14 +120,12 @@ namespace krys::web
     bool _artificiallyInflatedBounds {false}; // bounds had to be made non-zero to make transform-origin work
     bool _isMainFrameRenderViewLayer {false};
     bool _isRootFrameRenderViewLayer {false};
-    bool _isFrameLayerWithTiledBacking {false};
     bool _requiresOwnBackingStore {true};
     bool _canCompositeFilters {false};
     bool _canCompositeBackdropFilters {false};
     bool _backgroundLayerPaintsFixedRootBackground {false};
     bool _requiresBackgroundLayer {false};
     bool _hasSubpixelRounding {false};
-    bool _shouldPaintUsingCompositeCopy {false};
 
   public:
     explicit RenderLayerBacking(RenderLayer &layer) noexcept;
@@ -183,12 +181,12 @@ namespace krys::web
     // Layer to clip children
     KRYS_NODISCARD bool HasClippingLayer() const noexcept
     {
-      return _childContainmentLayer && !_isFrameLayerWithTiledBacking;
+      return _childContainmentLayer != nullptr;
     }
 
     KRYS_NODISCARD GraphicsLayer *ClippingLayer() const noexcept
     {
-      return !_isFrameLayerWithTiledBacking ? _childContainmentLayer.get() : nullptr;
+      return _childContainmentLayer.get();
     }
 
     KRYS_NODISCARD bool HasAncestorClippingLayers() const noexcept
@@ -311,13 +309,6 @@ namespace krys::web
 
     void PositionOverflowControlsLayers() noexcept;
 
-    KRYS_NODISCARD bool IsFrameLayerWithTiledBacking() const noexcept
-    {
-      return _isFrameLayerWithTiledBacking;
-    }
-
-    void AdjustTiledBackingCoverage() noexcept;
-
     void UpdateDebugIndicators(bool showBorder, bool showRepaintCounter) noexcept;
 
     bool StartAnimation(double timeOffset, const GraphicsLayerAnimation &animation,
@@ -334,7 +325,6 @@ namespace krys::web
     void ResumeAnimations() noexcept;
 
     // GraphicsLayerClient interface
-    void TiledBackingUsageChanged(const GraphicsLayer *, bool usingTiledBacking) noexcept override;
 
     void NotifyAnimationStarted(const GraphicsLayer *, const utf8_string &,
                                 MonotonicTime::duration) noexcept override;
@@ -347,9 +337,6 @@ namespace krys::web
                        EnumSet<GraphicsLayerPaintBehavior> layerPaintBehavior) noexcept override;
 
     KRYS_NODISCARD float DeviceScaleFactor() const noexcept override;
-
-    KRYS_NODISCARD float
-      ContentsScaleMultiplierForNewTiles(const GraphicsLayer *layer) const noexcept override;
 
     KRYS_NODISCARD bool PaintsOpaquelyAtNonIntegralScales(const GraphicsLayer *) const noexcept override;
 
@@ -438,8 +425,6 @@ namespace krys::web
 
     void DestroyGraphicsLayers() noexcept;
 
-    void WillDestroyLayer(const GraphicsLayer *layer) noexcept;
-
     KRYS_NODISCARD LayoutRect CompositedBoundsIncludingMargin() const noexcept;
 
     KRYS_NODISCARD Ref<GraphicsLayer>
@@ -493,8 +478,6 @@ namespace krys::web
     void UpdateScrollOffset(ScrollOffset scrollOffset) noexcept;
 
     void UpdateMaskingLayerGeometry() noexcept;
-
-    void UpdateRootLayerConfiguration() noexcept;
 
     void UpdatePaintingPhases() noexcept;
 
@@ -581,16 +564,6 @@ namespace krys::web
     KRYS_NODISCARD bool HasVisibleNonCompositedDescendants() const noexcept;
 
     KRYS_NODISCARD bool ShouldClipCompositedBounds() const noexcept;
-
-    KRYS_NODISCARD bool HasTiledBackingFlatteningLayer() const noexcept
-    {
-      return _childContainmentLayer && _isFrameLayerWithTiledBacking;
-    }
-
-    KRYS_NODISCARD GraphicsLayer *TileCacheFlatteningLayer() const noexcept
-    {
-      return _isFrameLayerWithTiledBacking ? _childContainmentLayer.get() : nullptr;
-    }
 
     void PaintIntoLayer(const GraphicsLayer *graphicsLayer, GraphicsContext &context,
                         const RectI &paintDirtyRect, EnumSet<PaintBehavior> paintBehavior) noexcept;

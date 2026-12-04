@@ -1457,8 +1457,6 @@ namespace krys::web
 
     KRYS_NODISCARD bool ShouldPaintWithFilters(EnumSet<PaintBehavior> = {}) const noexcept;
 
-    KRYS_NODISCARD bool WillCompositeClipPath() const noexcept;
-
     KRYS_NODISCARD bool RequiresFullLayerImageForFilters() const noexcept;
 
     KRYS_NODISCARD RenderLayerFilters *Filters() const noexcept;

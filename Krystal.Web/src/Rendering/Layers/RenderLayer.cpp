@@ -3215,26 +3215,6 @@ namespace krys::web
     return Renderer().HasBackdropFilter();
   }
 
-  bool RenderLayer::WillCompositeClipPath() const noexcept
-  {
-    if (!IsComposited())
-    {
-      return false;
-    }
-
-    if (!Renderer().Style().HasClipPath())
-    {
-      return false;
-    }
-
-    if (Renderer().HasMask())
-    {
-      return false;
-    }
-
-    return GraphicsLayer::SupportsLayerType(GraphicsLayer::Type::Shape);
-  }
-
   bool RenderLayer::ShouldPaintWithFilters(EnumSet<PaintBehavior> paintBehavior) const noexcept
   {
     const auto &filter = Renderer().Style().Filter();

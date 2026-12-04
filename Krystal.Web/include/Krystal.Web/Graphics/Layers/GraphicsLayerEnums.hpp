@@ -34,17 +34,8 @@ namespace krys::web
     Normal,
     Structural, // Supports position and transform only, and doesn't flatten (i.e. behaves like preserves3D is
                 // true).
-    PageTiledBacking,
-    TiledBacking,
     ScrollContainer,
     ScrolledContents,
-    Shape,
-  };
-
-  enum class GraphicsLayerMode : uint8
-  {
-    PlatformLayer,
-    LayerHostingContextId,
   };
 
   enum class GraphicsLayerContentsLayerPurpose : uint8
@@ -54,10 +45,6 @@ namespace krys::web
     Media,
     Canvas,
     BackgroundColor,
-    Plugin,
-    Model,
-    HostedModel,
-    Host,
   };
 
   enum class GraphicsLayerShouldSetNeedsDisplay : bool
@@ -72,22 +59,9 @@ namespace krys::web
     Clip,
   };
 
-  enum class GraphicsLayerCompositingCoordinatesOrientation : uint8
-  {
-    TopDown,
-    BottomUp,
-  };
-
   enum class GraphicsLayerScalingFilter : uint8
   {
     Linear,
     Nearest,
-    Trilinear,
-  };
-
-  enum class GraphicsLayerCustomAppearance : bool
-  {
-    None,
-    ScrollingShadow,
   };
 }

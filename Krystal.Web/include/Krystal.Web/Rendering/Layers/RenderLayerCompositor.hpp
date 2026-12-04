@@ -258,8 +258,6 @@ namespace krys::web
 
     void FlushPendingLayerChanges() noexcept;
 
-    void SetRenderingIsSuppressed(bool suppressed) noexcept;
-
     // Called when the GraphicsLayer for the given RenderLayer has flushed changes inside of
     // flushPendingLayerChanges().
     void DidChangePlatformLayerForLayer(RenderLayer &, const GraphicsLayer *) noexcept;
@@ -400,8 +398,6 @@ namespace krys::web
                                                uint32 baseIndent = 0) noexcept;
 
     KRYS_NODISCARD float DeviceScaleFactor() const noexcept override;
-
-    KRYS_NODISCARD float ContentsScaleMultiplierForNewTiles(const GraphicsLayer *) const noexcept override;
 
     KRYS_NODISCARD float PageScaleFactor() const noexcept override;
 
@@ -696,8 +692,6 @@ namespace krys::web
       const RenderLayer **enclosingAcceleratedOverflowLayer = nullptr) const noexcept;
 
     KRYS_NODISCARD bool ShouldCompositeOverflowControls() const noexcept;
-
-    KRYS_NODISCARD static bool DocumentUsesTiledBacking() noexcept;
 
     void UpdateCompositingForLayerTreeAsTextDump() noexcept;
   };

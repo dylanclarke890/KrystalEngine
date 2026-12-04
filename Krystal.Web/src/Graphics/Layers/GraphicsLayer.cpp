@@ -78,22 +78,6 @@ namespace krys::web
     };
   }
 
-  bool GraphicsLayer::SupportsLayerType(Type type) noexcept
-  {
-    switch (type)
-    {
-      case Type::Normal:
-      case Type::Structural:
-      case Type::PageTiledBacking:
-      case Type::ScrollContainer:
-      case Type::ScrolledContents:
-      case Type::TiledBacking:     return true;
-      case Type::Shape:            return false;
-    }
-    krys_debug_assert(false);
-    return false;
-  }
-
   bool GraphicsLayer::SupportsContentsTiling() noexcept
   {
     // FIXME: Enable the feature on different ports.
@@ -456,24 +440,6 @@ namespace krys::web
     _maskLayer = krys::move(layer);
   }
 
-  Path GraphicsLayer::ShapeLayerPath() noexcept
-  {
-    return Path();
-  }
-
-  void GraphicsLayer::SetShapeLayerPath(const Path &) noexcept
-  {
-  }
-
-  WindRule GraphicsLayer::ShapeLayerWindRule() noexcept
-  {
-    return WindRule::NonZero;
-  }
-
-  void GraphicsLayer::SetShapeLayerWindRule(WindRule) noexcept
-  {
-  }
-
   void GraphicsLayer::NoteDeviceOrPageScaleFactorChangedIncludingDescendants() noexcept
   {
     DeviceOrPageScaleFactorChanged();
@@ -492,11 +458,6 @@ namespace krys::web
     {
       layer->NoteDeviceOrPageScaleFactorChangedIncludingDescendants();
     }
-  }
-
-  void GraphicsLayer::SetIsInWindow(bool) noexcept
-  {
-    // FIXME: Tiled backings (TiledBacking), which only Core Animation's layers have.
   }
 
   void GraphicsLayer::SetReplicatedByLayer(RefPtr<GraphicsLayer> &&layer) noexcept
@@ -732,14 +693,12 @@ namespace krys::web
       return;
     }
 
-    // FIXME: Frame process borders, once frames can be in other processes.
-
     color = SRGBA<uint8> {255, 255, 0, 192}; // container: yellow
   }
 
   void GraphicsLayer::UpdateDebugIndicators() noexcept
   {
-    if (!IsShowingDebugBorder() && !IsShowingFrameProcessBorders())
+    if (!IsShowingDebugBorder())
     {
       return;
     }
@@ -748,11 +707,6 @@ namespace krys::web
     float width = 0;
     GetDebugBorderInfo(borderColor, width);
     SetDebugBorder(borderColor, width);
-  }
-
-  void GraphicsLayer::SetZPosition(float position) noexcept
-  {
-    _zPosition = position;
   }
 
   namespace
@@ -810,17 +764,6 @@ namespace krys::web
     return static_cast<int32>(firstIndex);
   }
 
-  double GraphicsLayer::BackingStoreMemoryEstimate() const noexcept
-  {
-    if (!DrawsContent())
-    {
-      return 0;
-    }
-
-    // Effects of page and device scale are ignored; subclasses should override to take these into account.
-    return static_cast<double>(4 * Size().Width()) * Size().Height();
-  }
-
   void GraphicsLayer::ResetTrackedRepaints() noexcept
   {
     RepaintRectMap().erase(this);
@@ -858,11 +801,6 @@ namespace krys::web
     {
       Traverse(*maskLayer, traversalFunc);
     }
-  }
-
-  void GraphicsLayer::SetTileCoverage(TileCoverage) noexcept
-  {
-    // FIXME: Tiled backings (TiledBacking), which only Core Animation's layers have.
   }
 
   void GraphicsLayer::DumpLayer(TextStream &ts, EnumSet<LayerTreeAsTextOptions> options) const noexcept
@@ -927,12 +865,6 @@ namespace krys::web
     if (_position != PointF())
     {
       ts << Indent << "(position " << _position.X() << ' ' << _position.Y() << ")\n";
-    }
-
-    if (_approximatePosition)
-    {
-      ts << Indent << "(approximate position " << _approximatePosition.value().X() << ' '
-         << _approximatePosition.value().Y() << ")\n";
     }
 
     if (_boundsOrigin != PointF())
@@ -1004,11 +936,6 @@ namespace krys::web
     if (_backgroundColor.IsValid() && Client().ShouldDumpPropertyForLayer(this, u8"backgroundColor", options))
     {
       ts << Indent << "(backgroundColor " << SerialisationForRenderTreeAsText(_backgroundColor) << ")\n";
-    }
-
-    if (options.contains(LayerTreeAsTextOptions::IncludeAcceleratesDrawing) && _acceleratesDrawing)
-    {
-      ts << Indent << "(acceleratesDrawing " << _acceleratesDrawing << ")\n";
     }
 
     if (options.contains(LayerTreeAsTextOptions::IncludeBackingStoreAttached))
@@ -1131,16 +1058,6 @@ namespace krys::web
       case GraphicsLayerPaintingPhase::ChildClippingMask: ts << "child-clipping-mask"; break;
     }
 
-    return ts;
-  }
-
-  TextStream &operator<<(TextStream &ts, const GraphicsLayer::CustomAppearance &customAppearance) noexcept
-  {
-    switch (customAppearance)
-    {
-      case GraphicsLayer::CustomAppearance::None:            ts << "none"; break;
-      case GraphicsLayer::CustomAppearance::ScrollingShadow: ts << "scrolling-shadow"; break;
-    }
     return ts;
   }
 

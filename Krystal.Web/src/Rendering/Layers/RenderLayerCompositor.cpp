@@ -743,14 +743,6 @@ namespace krys::web
     ++_layerFlushCount;
   }
 
-  void RenderLayerCompositor::SetRenderingIsSuppressed(bool suppressed) noexcept
-  {
-    if (auto *rootLayer = RootGraphicsLayer())
-    {
-      rootLayer->SetRenderingIsSuppressedIncludingDescendants(suppressed);
-    }
-  }
-
   void RenderLayerCompositor::DidChangePlatformLayerForLayer(RenderLayer &, const GraphicsLayer *) noexcept
   {
   }
@@ -2853,12 +2845,6 @@ namespace krys::web
       return;
     }
 
-    if (auto *rootLayer = RootGraphicsLayer())
-    {
-      GraphicsLayer::Traverse(*rootLayer,
-                              [isInWindow](GraphicsLayer &layer) { layer.SetIsInWindow(isInWindow); });
-    }
-
     if (isInWindow)
     {
       if (_rootLayerAttachment != RootLayerUnattached)
@@ -4073,17 +4059,6 @@ namespace krys::web
     return SizeF(frameView.VisibleContentRect().Size());
   }
 
-  float RenderLayerCompositor::ContentsScaleMultiplierForNewTiles(const GraphicsLayer *) const noexcept
-  {
-    return 1;
-  }
-
-  bool RenderLayerCompositor::DocumentUsesTiledBacking() noexcept
-  {
-    // FIXME: Frame layers with a tiled backing, once there are any.
-    return false;
-  }
-
   bool RenderLayerCompositor::ShouldCompositeOverflowControls() const noexcept
   {
     auto &frameView = _renderView.FrameView();
@@ -4091,11 +4066,6 @@ namespace krys::web
     if (!frameView.ManagesScrollbars())
     {
       return false;
-    }
-
-    if (DocumentUsesTiledBacking())
-    {
-      return true;
     }
 
     return true;
@@ -4233,7 +4203,6 @@ namespace krys::web
       {
         _layerForHorizontalScrollbar = GraphicsLayer::Create(GetGraphicsLayerFactory(), *this);
         _layerForHorizontalScrollbar->SetAllowsBackingStoreDetaching(false);
-        _layerForHorizontalScrollbar->SetAllowsTiling(false);
         _layerForHorizontalScrollbar->SetShowDebugBorder(_showDebugBorders);
         _layerForHorizontalScrollbar->SetName(u8"horizontal scrollbar container");
         _overflowControlsHostLayer->AddChild(ShareRef(*_layerForHorizontalScrollbar));
@@ -4250,7 +4219,6 @@ namespace krys::web
       {
         _layerForVerticalScrollbar = GraphicsLayer::Create(GetGraphicsLayerFactory(), *this);
         _layerForVerticalScrollbar->SetAllowsBackingStoreDetaching(false);
-        _layerForVerticalScrollbar->SetAllowsTiling(false);
         _layerForVerticalScrollbar->SetShowDebugBorder(_showDebugBorders);
         _layerForVerticalScrollbar->SetName(u8"vertical scrollbar container");
         _overflowControlsHostLayer->AddChild(ShareRef(*_layerForVerticalScrollbar));

@@ -257,14 +257,7 @@ namespace krys::web
 
     if (diff.ContextSensitiveProperties.contains(style::DifferenceContextSensitiveProperty::ClipPath))
     {
-      if (layer && layer->WillCompositeClipPath())
-      {
-        diff.Result = std::max(diff.Result, style::DifferenceResult::RecompositeLayer);
-      }
-      else
-      {
-        diff.Result = std::max(diff.Result, style::DifferenceResult::Repaint);
-      }
+      diff.Result = std::max(diff.Result, style::DifferenceResult::Repaint);
     }
 
     if (diff.ContextSensitiveProperties.contains(style::DifferenceContextSensitiveProperty::WillChange))
