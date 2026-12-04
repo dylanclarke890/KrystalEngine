@@ -72,15 +72,7 @@ namespace krys::web::tests
   (change-flags [fill-rule])
   (fill-rule EVEN-ODD))
 (fill-path
-  (path add rounded rect at (0,0) size 26x16
-    (top-left width=6 height=6)
-    (top-right width=6 height=6)
-    (bottom-left width=6 height=6)
-    (bottom-right width=6 height=6), add rounded rect at (3,3) size 20x10
-    (top-left width=3 height=3)
-    (top-right width=3 height=3)
-    (bottom-left width=3 height=3)
-    (bottom-right width=3 height=3))))");
+  (path move to (6,0), add line to (20,0), add curve to (23.31,0) (26,2.69) (26,6), add line to (26,10), add curve to (26,13.31) (23.31,16) (20,16), add line to (6,16), add curve to (2.69,16) (0,13.31) (0,10), add line to (0,6), add curve to (0,2.69) (2.69,0) (6,0), close subpath, move to (6,3), add line to (20,3), add curve to (21.66,3) (23,4.34) (23,6), add line to (23,10), add curve to (23,11.66) (21.66,13) (20,13), add line to (6,13), add curve to (4.34,13) (3,11.66) (3,10), add line to (3,6), add curve to (3,4.34) (4.34,3) (6,3), close subpath)))");
 
     CHECK(Painted(u8"<style>body{margin:0}div{width:20px;height:10px;border:2px solid "
                   u8"rgba(0,0,0,.5)}</style><div></div>")
@@ -91,7 +83,7 @@ namespace krys::web::tests
     (color #00000080))
   (fill-rule EVEN-ODD))
 (fill-path
-  (path add rect at (0,0) size 24x14, add rect at (2,2) size 20x10)))");
+  (path move to (0,0), add line to (24,0), add line to (24,14), add line to (0,14), close subpath, move to (2,2), add line to (22,2), add line to (22,12), add line to (2,12), close subpath)))");
   }
 
   TEST_CASE("BorderPainter: paints dashed sides as lines and rounded dotted sides as clipped strokes",
@@ -156,11 +148,7 @@ namespace krys::web::tests
   (line-style dotted)
   (should-antialias 1))
 (stroke-path
-  (path add rounded rect at (0,0) size 36x26
-    (top-left width=8 height=8)
-    (top-right width=8 height=8)
-    (bottom-left width=8 height=8)
-    (bottom-right width=8 height=8)))
+  (path move to (8,0), add line to (28,0), add curve to (32.42,0) (36,3.58) (36,8), add line to (36,18), add curve to (36,22.42) (32.42,26) (28,26), add line to (8,26), add curve to (3.58,26) (0,22.42) (0,18), add line to (0,8), add curve to (0,3.58) (3.58,0) (8,0), close subpath))
 (restore)
 (save)
 (set-state
@@ -180,11 +168,7 @@ namespace krys::web::tests
   (line-style dotted)
   (should-antialias 1))
 (stroke-path
-  (path add rounded rect at (0,0) size 36x26
-    (top-left width=8 height=8)
-    (top-right width=8 height=8)
-    (bottom-left width=8 height=8)
-    (bottom-right width=8 height=8)))
+  (path move to (8,0), add line to (28,0), add curve to (32.42,0) (36,3.58) (36,8), add line to (36,18), add curve to (36,22.42) (32.42,26) (28,26), add line to (8,26), add curve to (3.58,26) (0,22.42) (0,18), add line to (0,8), add curve to (0,3.58) (3.58,0) (8,0), close subpath))
 (restore)
 (save)
 (set-state
@@ -204,11 +188,7 @@ namespace krys::web::tests
   (line-style dotted)
   (should-antialias 1))
 (stroke-path
-  (path add rounded rect at (0,0) size 36x26
-    (top-left width=8 height=8)
-    (top-right width=8 height=8)
-    (bottom-left width=8 height=8)
-    (bottom-right width=8 height=8)))
+  (path move to (8,0), add line to (28,0), add curve to (32.42,0) (36,3.58) (36,8), add line to (36,18), add curve to (36,22.42) (32.42,26) (28,26), add line to (8,26), add curve to (3.58,26) (0,22.42) (0,18), add line to (0,8), add curve to (0,3.58) (3.58,0) (8,0), close subpath))
 (restore)
 (save)
 (set-state
@@ -228,11 +208,7 @@ namespace krys::web::tests
   (line-style dotted)
   (should-antialias 1))
 (stroke-path
-  (path add rounded rect at (0,0) size 36x26
-    (top-left width=8 height=8)
-    (top-right width=8 height=8)
-    (bottom-left width=8 height=8)
-    (bottom-right width=8 height=8)))
+  (path move to (8,0), add line to (28,0), add curve to (32.42,0) (36,3.58) (36,8), add line to (36,18), add curve to (36,22.42) (32.42,26) (28,26), add line to (8,26), add curve to (3.58,26) (0,22.42) (0,18), add line to (0,8), add curve to (0,3.58) (3.58,0) (8,0), close subpath))
 (restore)
 (restore))");
   }

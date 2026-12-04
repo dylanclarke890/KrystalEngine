@@ -39,9 +39,6 @@ namespace krys::web::tests
       line.AddLineTo({30, 40});
       CHECK_FALSE(line.IsEmpty());
       CHECK(line.DefinitelySingleLine());
-      REQUIRE(line.SingleDataLine());
-      CHECK(line.SingleDataLine()->Start == PointF {0, 0});
-      CHECK(line.SingleDataLine()->End == PointF {30, 40});
       CHECK(line.CurrentPoint() == PointF {30, 40});
       CHECK(line.Length() == Approx(50));
       CHECK(line.PointAtLength(25).X() == Approx(15));
@@ -109,8 +106,9 @@ namespace krys::web::tests
       // Radii that don't fit make a plain rect.
       Path oversized;
       oversized.AddRoundedRect(RoundedRect {RectF {0, 0, 10, 10}, RoundedRect::Radii {20}});
-      REQUIRE(oversized.SingleSegment());
-      CHECK(std::holds_alternative<PathRect>(oversized.SingleSegment()->GetData()));
+      Path plain;
+      plain.AddRect({0, 0, 10, 10});
+      CHECK(oversized.DefinitelyEqual(plain));
 
       Path arc;
       arc.AddArc({0, 0}, 10, 0, std::numbers::pi_v<float>, RotationDirection::Clockwise);
@@ -224,9 +222,9 @@ namespace krys::web::tests
     CHECK(Path().StrokeBoundingRect(applier) == RectF());
   }
 
-  TEST_CASE("Path: transforming segments that can't be transformed themselves", "[Graphics][Path]")
+  TEST_CASE("Path: transforming shapes", "[Graphics][Path]")
   {
-    // A rect under a transform isn't a rect, so the path is rebuilt from its elements.
+    // A rect under a transform isn't a rect, but its lines transform exactly.
     Path rect;
     rect.AddRect({10, 8, 20, 48});
     rect.Transform(AffineTransform().Scale(3, 1));
@@ -243,7 +241,7 @@ namespace krys::web::tests
     CHECK(ellipse.BoundingRect() == RectF(5, 5, 10, 10));
   }
 
-  TEST_CASE("Path: arcs without a platform path", "[Graphics][Path]")
+  TEST_CASE("Path: arcs", "[Graphics][Path]")
   {
     constexpr float pi = std::numbers::pi_v<float>;
 
@@ -329,6 +327,65 @@ namespace krys::web::tests
       Path path;
       path.AddPath(rect, AffineTransform::CreateTranslation({5, 0}));
       CHECK(path.FastBoundingRect() == RectF(5, 0, 10, 10));
+    }
+  }
+
+  TEST_CASE("Path: shapes start where SVG and CSS shapes start, and close", "[Graphics][Path]")
+  {
+    // https://svgwg.org/svg2-draft/shapes.html#CircleElement
+    // https://drafts.csswg.org/motion-1/#offset-path-property
+    SECTION("an ellipse at its rightmost point, clockwise")
+    {
+      Path ellipse;
+      ellipse.AddEllipseInRect({10, 10, 80, 40});
+      CHECK(ellipse.PointAtLength(0) == PointF(90, 30));
+      // A quarter of the way round, clockwise with y down, is the bottom.
+      const auto quarter = ellipse.PointAtLength(ellipse.Length() / 4);
+      CHECK(quarter.X() == Approx(50).margin(0.1));
+      CHECK(quarter.Y() == Approx(50).margin(0.1));
+      CHECK(ellipse.IsClosed());
+      CHECK(ellipse.CurrentPoint() == PointF(90, 30));
+    }
+
+    SECTION("a rect or rounded rect at the left end of its top edge, clockwise")
+    {
+      Path rect;
+      rect.AddRect({5, 5, 30, 20});
+      CHECK(rect.PointAtLength(0) == PointF(5, 5));
+      CHECK(rect.PointAtLength(10) == PointF(15, 5));
+      CHECK(rect.IsClosed());
+
+      Path rounded;
+      rounded.AddRoundedRect(RoundedRect {RectF {0, 0, 100, 50}, RoundedRect::Radii {10}});
+      CHECK(rounded.PointAtLength(0) == PointF(10, 0));
+      CHECK(rounded.PointAtLength(5) == PointF(15, 0));
+      CHECK(rounded.IsClosed());
+    }
+
+    SECTION("a corner rounded on one axis only is square")
+    {
+      Path path;
+      path.AddRoundedRect(RoundedRect {RectF {0, 0, 100, 50}, RoundedRect::Radii {SizeF {0, 10}, SizeF {0, 10}, SizeF {0, 10}, SizeF {0, 10}}});
+      CHECK(ElementTypes(path)
+            == List<ElementType> {ElementType::MoveToPoint, ElementType::AddLineToPoint,
+                                  ElementType::AddLineToPoint, ElementType::AddLineToPoint,
+                                  ElementType::AddLineToPoint, ElementType::CloseSubpath});
+    }
+
+    SECTION("bounds reach an ellipse's extent, rotated or not")
+    {
+      constexpr float pi = std::numbers::pi_v<float>;
+      Path ellipse;
+      ellipse.AddEllipse({0, 0}, 30, 10, 0, 0, 2 * pi, RotationDirection::Clockwise);
+      const auto bounds = ellipse.BoundingRect();
+      CHECK(bounds.X() == Approx(-30).margin(1e-3));
+      CHECK(bounds.Width() == Approx(60).margin(1e-3));
+      CHECK(bounds.Height() == Approx(20).margin(1e-3));
+
+      Path turned;
+      turned.AddEllipse({0, 0}, 30, 10, pi / 2, 0, 2 * pi, RotationDirection::Clockwise);
+      CHECK(turned.BoundingRect().Width() == Approx(20).margin(1e-3));
+      CHECK(turned.BoundingRect().Height() == Approx(60).margin(1e-3));
     }
   }
 

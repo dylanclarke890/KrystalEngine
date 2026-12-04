@@ -1525,9 +1525,6 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Paths/Path.hpp
   include/Krystal.Web/Graphics/Paths/PathElement.hpp
   include/Krystal.Web/Graphics/Paths/PathMeasure.hpp
-  include/Krystal.Web/Graphics/Paths/PathSegment.hpp
-  include/Krystal.Web/Graphics/Paths/PathSegmentData.hpp
-  include/Krystal.Web/Graphics/Paths/PathStream.hpp
   include/Krystal.Web/Graphics/Paths/RotationDirection.hpp
   include/Krystal.Web/Graphics/Pattern.hpp
   include/Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp
@@ -1633,9 +1630,6 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Layers/GraphicsLayerTransform.cpp
   src/Graphics/Paths/Path.cpp
   src/Graphics/Paths/PathMeasure.cpp
-  src/Graphics/Paths/PathSegment.cpp
-  src/Graphics/Paths/PathSegmentData.cpp
-  src/Graphics/Paths/PathStream.cpp
   src/Graphics/Paths/RotationDirection.cpp
   src/Graphics/Pattern.cpp
   src/Graphics/PlatformDynamicRangeLimit.cpp

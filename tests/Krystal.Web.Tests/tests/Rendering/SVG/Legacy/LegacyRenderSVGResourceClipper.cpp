@@ -64,7 +64,7 @@ layer at (0,0) size 800x104
     auto painted = PaintFixture(ClippedShapes).Painted();
     CAPTURE(css::tests::ToNarrow(painted));
     CHECK(Contains(painted, u8R"((clip-path
-  (path add ellipse in rect at (10,10) size 20x20)
+  (path move to (30,20), add curve to (30,25.52) (25.52,30) (20,30), add curve to (14.48,30) (10,25.52) (10,20), add curve to (10,14.48) (14.48,10) (20,10), add curve to (25.52,10) (30,14.48) (30,20), close subpath)
   (wind-rule NON-ZERO)))"));
     CHECK(Contains(painted, u8R"((clip-to-image-buffer
   (dest-rect at (50,0) size 40x40))
@@ -99,7 +99,7 @@ layer at (0,0) size 800x104
   (x 0.00)
   (y 18.00))
 (clip-path
-  (path add ellipse in rect at (10,10) size 20x20)
+  (path move to (30,20), add curve to (30,25.52) (25.52,30) (20,30), add curve to (14.48,30) (10,25.52) (10,20), add curve to (10,14.48) (14.48,10) (20,10), add curve to (25.52,10) (30,14.48) (30,20), close subpath)
   (wind-rule NON-ZERO))
 (translate
   (x 0.00)
@@ -116,7 +116,9 @@ layer at (0,0) size 800x104
     (void)ById(*fixture.Document, u8"c").FirstElementChild()->SetAttribute(u8"r", u8"5");
     painted = fixture.Painted();
     CAPTURE(css::tests::ToNarrow(painted));
-    CHECK(Contains(painted, u8"(path add ellipse in rect at (15,15) size 10x10)"));
+    CHECK(Contains(painted, u8"(path move to (25,20), add curve to (25,22.76) (22.76,25) (20,25), add curve "
+                            u8"to (17.24,25) (15,22.76) (15,20), add curve to (15,17.24) (17.24,15) (20,15), "
+                            u8"add curve to (22.76,15) (25,17.24) (25,20), close subpath)"));
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceClipper: cycles",
