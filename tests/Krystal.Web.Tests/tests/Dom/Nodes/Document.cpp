@@ -3,7 +3,7 @@
 #include "Krystal.Text/Encodings/Windows.hpp"
 #include "Krystal.Text/ICodec.hpp"
 #include "Krystal.Web.Tests/Dom/TestElement.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Collections/NodeList.hpp"

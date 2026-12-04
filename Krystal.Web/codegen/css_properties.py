@@ -7560,7 +7560,7 @@ class GeneratePropertyId:
                 generator_name=GENERATOR_NAME,
                 for_header="Krystal.Web/Css/Properties/PropertyQueries.hpp",
                 headers=[
-                    "Krystal.Web/Css/Parser/ParserContext.hpp",
+                    "Krystal.Web/Css/Syntax/ParserContext.hpp",
                     "Krystal.Web/Graphics/Geometry/BoxSides.hpp",
                     "Krystal.Web/Page/Settings.hpp",
                     "Krystal.Web/Text/WritingMode.hpp",
@@ -8033,7 +8033,7 @@ class GeneratePropertyId:
                 for_header="Krystal.Web/Css/Properties/PropertyId.hpp",
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/Parser/ParserContext.hpp",
+                    "Krystal.Web/Css/Syntax/ParserContext.hpp",
                     "Krystal.Web/Css/Values/ValueId.hpp",
                     "Krystal.Web/Page/Settings.hpp",
                     "Krystal.Core/Strings/ASCII.hpp",
@@ -8751,8 +8751,8 @@ class GeneratePropertyParsing:
                 generator_name=GENERATOR_NAME,
                 for_header="Krystal.Web/Css/Properties/PropertyParsing.hpp",
                 headers=[
-                    "Krystal.Web/Css/Parser/ParserContext.hpp",
-                    "Krystal.Web/Css/Parser/ParserIdioms.hpp",
+                    "Krystal.Web/Css/Syntax/ParserContext.hpp",
+                    "Krystal.Web/Css/Syntax/ParserIdioms.hpp",
                     "Krystal.Web/Css/Properties/PropertyParser.hpp",
                     "Krystal.Web/Css/Properties/PropertyParserCustom.hpp",
                     "Krystal.Web/Css/Properties/PropertyParserState.hpp",

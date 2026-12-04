@@ -24,9 +24,9 @@
 
 #include "Krystal.Web/Css/Queries/GenericMediaQueryParser.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Css/Parser/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Parser/Parser.hpp"
-#include "Krystal.Web/Css/Parser/VariableParser.hpp"
+#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Syntax/Parser.hpp"
+#include "Krystal.Web/Css/Syntax/VariableParser.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/IntegerDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"

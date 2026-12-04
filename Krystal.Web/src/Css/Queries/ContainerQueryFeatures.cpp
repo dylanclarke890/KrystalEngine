@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Queries/ContainerQueryFeatures.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/FrequencyDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"

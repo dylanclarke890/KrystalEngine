@@ -23,8 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Properties/Consumers/Url.hpp"
-#include "Krystal.Web/Css/Parser/TokenRange.hpp"
-#include "Krystal.Web/Css/Parser/TokenRangeGuard.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"

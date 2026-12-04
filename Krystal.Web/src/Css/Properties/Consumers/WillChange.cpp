@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Properties/Consumers/WillChange.hpp"
-#include "Krystal.Web/Css/Parser/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"

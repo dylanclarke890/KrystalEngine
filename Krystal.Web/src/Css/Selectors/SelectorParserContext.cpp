@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 

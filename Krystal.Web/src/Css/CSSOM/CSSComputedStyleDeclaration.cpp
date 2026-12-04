@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Css/CSSOM/CSSComputedStyleDeclaration.hpp"
-#include "Krystal.Web/Css/Parser/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"

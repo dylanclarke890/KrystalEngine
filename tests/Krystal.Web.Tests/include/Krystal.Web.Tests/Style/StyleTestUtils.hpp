@@ -2,7 +2,7 @@
 
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Types/CSSOMString.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"

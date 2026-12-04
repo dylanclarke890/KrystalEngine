@@ -31,8 +31,8 @@
 #pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Parser/TokenRange.hpp"
-#include "Krystal.Web/Css/Parser/TokenRangeGuard.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Align.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Anchor.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"

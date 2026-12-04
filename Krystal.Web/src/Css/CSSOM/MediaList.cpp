@@ -3,7 +3,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSImportRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSMediaRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include <algorithm>

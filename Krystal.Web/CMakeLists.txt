@@ -419,28 +419,28 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/CSSOM/MediaList.hpp
   include/Krystal.Web/Css/CSSOM/MediaQueryList.hpp
   include/Krystal.Web/Css/CSSOM/MediaQueryListEvent.hpp
-  include/Krystal.Web/Css/Parser/AtRuleId.hpp
-  include/Krystal.Web/Css/Parser/CustomPropertySyntax.hpp
-  include/Krystal.Web/Css/Parser/InputStream.hpp
-  include/Krystal.Web/Css/Parser/KeywordLookup.hpp
-  include/Krystal.Web/Css/Parser/NumericValue.hpp
-  include/Krystal.Web/Css/Parser/ParseError.hpp
-  include/Krystal.Web/Css/Parser/Parser.hpp
-  include/Krystal.Web/Css/Parser/ParserContext.hpp
-  include/Krystal.Web/Css/Parser/ParserEnum.hpp
-  include/Krystal.Web/Css/Parser/ParserFastPaths.hpp
-  include/Krystal.Web/Css/Parser/ParserIdioms.hpp
-  include/Krystal.Web/Css/Parser/ParserMode.hpp
-  include/Krystal.Web/Css/Parser/SizesAttributeParser.hpp
-  include/Krystal.Web/Css/Parser/SizesCalcParser.hpp
-  include/Krystal.Web/Css/Parser/SupportsParser.hpp
-  include/Krystal.Web/Css/Parser/Token.hpp
-  include/Krystal.Web/Css/Parser/Tokenizer.hpp
-  include/Krystal.Web/Css/Parser/TokenRange.hpp
-  include/Krystal.Web/Css/Parser/TokenRangeGuard.hpp
-  include/Krystal.Web/Css/Parser/TokenSerialisationMode.hpp
-  include/Krystal.Web/Css/Parser/TokenType.hpp
-  include/Krystal.Web/Css/Parser/VariableParser.hpp
+  include/Krystal.Web/Css/Syntax/AtRuleId.hpp
+  include/Krystal.Web/Css/Syntax/CustomPropertySyntax.hpp
+  include/Krystal.Web/Css/Syntax/InputStream.hpp
+  include/Krystal.Web/Css/Syntax/KeywordLookup.hpp
+  include/Krystal.Web/Css/Syntax/NumericValue.hpp
+  include/Krystal.Web/Css/Syntax/ParseError.hpp
+  include/Krystal.Web/Css/Syntax/Parser.hpp
+  include/Krystal.Web/Css/Syntax/ParserContext.hpp
+  include/Krystal.Web/Css/Syntax/ParserEnum.hpp
+  include/Krystal.Web/Css/Syntax/ParserFastPaths.hpp
+  include/Krystal.Web/Css/Syntax/ParserIdioms.hpp
+  include/Krystal.Web/Css/Syntax/ParserMode.hpp
+  include/Krystal.Web/Css/Syntax/SizesAttributeParser.hpp
+  include/Krystal.Web/Css/Syntax/SizesCalcParser.hpp
+  include/Krystal.Web/Css/Syntax/SupportsParser.hpp
+  include/Krystal.Web/Css/Syntax/Token.hpp
+  include/Krystal.Web/Css/Syntax/Tokenizer.hpp
+  include/Krystal.Web/Css/Syntax/TokenRange.hpp
+  include/Krystal.Web/Css/Syntax/TokenRangeGuard.hpp
+  include/Krystal.Web/Css/Syntax/TokenSerialisationMode.hpp
+  include/Krystal.Web/Css/Syntax/TokenType.hpp
+  include/Krystal.Web/Css/Syntax/VariableParser.hpp
   include/Krystal.Web/Css/Values/PrimitiveValueMappings.hpp
   include/Krystal.Web/Css/Properties/Consumers/Align.hpp
   include/Krystal.Web/Css/Properties/Consumers/Anchor.hpp
@@ -833,18 +833,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/CSSOM/MediaList.cpp
   src/Css/CSSOM/MediaQueryList.cpp
   src/Css/CSSOM/MediaQueryListEvent.cpp
-  src/Css/Parser/AtRuleId.cpp
-  src/Css/Parser/CustomPropertySyntax.cpp
-  src/Css/Parser/KeywordLookup.cpp
-  src/Css/Parser/Parser.cpp
-  src/Css/Parser/ParserContext.cpp
-  src/Css/Parser/ParserFastPaths.cpp
-  src/Css/Parser/SizesAttributeParser.cpp
-  src/Css/Parser/SizesCalcParser.cpp
-  src/Css/Parser/SupportsParser.cpp
-  src/Css/Parser/Token.cpp
-  src/Css/Parser/Tokenizer.cpp
-  src/Css/Parser/VariableParser.cpp
   src/Css/Properties/Consumers/Align.cpp
   src/Css/Properties/Consumers/Anchor.cpp
   src/Css/Properties/Consumers/Animations.cpp
@@ -924,6 +912,18 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/CSSOM/StyleAttributeMutationScope.cpp
   src/Css/StyleSheets/StyleSheetContents.cpp
   src/Css/CSSOM/StyleSheetList.cpp
+  src/Css/Syntax/AtRuleId.cpp
+  src/Css/Syntax/CustomPropertySyntax.cpp
+  src/Css/Syntax/KeywordLookup.cpp
+  src/Css/Syntax/Parser.cpp
+  src/Css/Syntax/ParserContext.cpp
+  src/Css/Syntax/ParserFastPaths.cpp
+  src/Css/Syntax/SizesAttributeParser.cpp
+  src/Css/Syntax/SizesCalcParser.cpp
+  src/Css/Syntax/SupportsParser.cpp
+  src/Css/Syntax/Token.cpp
+  src/Css/Syntax/Tokenizer.cpp
+  src/Css/Syntax/VariableParser.cpp
   src/Css/Values/ToLengthConversionData.cpp
   src/Css/TypedOM/Color/CSSColor.cpp
   src/Css/TypedOM/Color/CSSColorValue.cpp
@@ -4027,8 +4027,8 @@ target_precompile_headers(Krystal.Web
 
     include/Krystal.Web/Css/Calc/Tree.hpp
     include/Krystal.Web/Css/Calc/Value.hpp
-    include/Krystal.Web/Css/Parser/ParserContext.hpp
-    include/Krystal.Web/Css/Parser/TokenRange.hpp
+    include/Krystal.Web/Css/Syntax/ParserContext.hpp
+    include/Krystal.Web/Css/Syntax/TokenRange.hpp
     include/Krystal.Web/Css/Values/Color/Color.hpp
     include/Krystal.Web/Css/Values/PrimitiveValue.hpp
     include/Krystal.Web/Css/Values/Primitives/PrimitiveNumeric.hpp

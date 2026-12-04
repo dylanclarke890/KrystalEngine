@@ -24,11 +24,11 @@
  */
 
 #include "Krystal.Web/Css/Properties/Consumers/ColorAdjust.hpp"
-#include "Krystal.Web/Css/Parser/InputStream.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Parser/ParserIdioms.hpp"
-#include "Krystal.Web/Css/Parser/Tokenizer.hpp"
-#include "Krystal.Web/Css/Parser/TokenRange.hpp"
+#include "Krystal.Web/Css/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserIdioms.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/ColorAdjust/ColorScheme.hpp"
 #include "Krystal.Web/Css/Values/ColorSchemeValue.hpp"

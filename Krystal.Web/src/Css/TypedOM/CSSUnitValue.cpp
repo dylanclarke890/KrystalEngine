@@ -31,7 +31,7 @@
 #include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Web/Css/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Calc/Value.hpp"
-#include "Krystal.Web/Css/Parser/ParserFastPaths.hpp"
+#include "Krystal.Web/Css/Syntax/ParserFastPaths.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 #include <cmath>

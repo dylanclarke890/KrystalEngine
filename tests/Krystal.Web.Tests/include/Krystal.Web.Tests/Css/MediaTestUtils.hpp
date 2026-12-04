@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"

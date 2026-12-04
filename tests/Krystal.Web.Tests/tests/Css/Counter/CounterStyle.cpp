@@ -3,7 +3,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Counter/CounterStyleRegistry.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Rules/CounterStyleRule.hpp"
 #include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
 #include "Krystal.Web/Style/Rules/UserAgentStyle.hpp"

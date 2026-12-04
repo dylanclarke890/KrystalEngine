@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Parser/ParserFastPaths.hpp"
+#include "Krystal.Web/Css/Syntax/ParserFastPaths.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorEnums.hpp"
 #include "Krystal.Web/Css/Values/Primitives/Ratio.hpp"

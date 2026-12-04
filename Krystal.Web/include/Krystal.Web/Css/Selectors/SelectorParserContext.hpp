@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Parser/ParserMode.hpp"
+#include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 
 namespace krys::web
 {

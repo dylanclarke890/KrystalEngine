@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Css/Properties/Consumers/Filter.hpp"
-#include "Krystal.Web/Css/Parser/InputStream.hpp"
-#include "Krystal.Web/Css/Parser/Tokenizer.hpp"
-#include "Krystal.Web/Css/Parser/TokenRange.hpp"
+#include "Krystal.Web/Css/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"

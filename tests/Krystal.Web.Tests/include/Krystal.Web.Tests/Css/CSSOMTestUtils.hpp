@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSRuleList.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleDeclaration.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Parser/Parser.hpp"
+#include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"

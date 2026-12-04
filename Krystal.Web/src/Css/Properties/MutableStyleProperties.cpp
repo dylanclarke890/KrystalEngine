@@ -25,9 +25,9 @@
 
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
-#include "Krystal.Web/Css/Parser/Parser.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Parser/ParserMode.hpp"
+#include "Krystal.Web/Css/Syntax/Parser.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"

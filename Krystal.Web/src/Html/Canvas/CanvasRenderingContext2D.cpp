@@ -32,8 +32,8 @@
 
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2D.hpp"
 #include "Krystal.Web/Css/Font/CSSFontSelector.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Parser/ParserMode.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Filter.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"

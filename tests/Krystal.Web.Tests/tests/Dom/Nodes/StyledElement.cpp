@@ -3,7 +3,7 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
-#include "Krystal.Web/Css/Parser/Parser.hpp"
+#include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"

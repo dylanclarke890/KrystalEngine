@@ -29,7 +29,7 @@
 
 #include "Krystal.Web/Css/TypedOM/CSSKeywordValue.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Parser/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 

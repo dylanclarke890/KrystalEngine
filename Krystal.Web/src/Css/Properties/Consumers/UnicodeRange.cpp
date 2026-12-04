@@ -30,7 +30,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Text/Encodings/Decode.hpp"
 #include "Krystal.Text/Encodings/UTF.hpp"
-#include "Krystal.Web/Css/Parser/TokenRange.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/UnicodeRangeValue.hpp"

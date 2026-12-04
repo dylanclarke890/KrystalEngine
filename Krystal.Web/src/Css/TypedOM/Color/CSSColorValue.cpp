@@ -25,9 +25,9 @@
 
 #include "Krystal.Web/Css/TypedOM/Color/CSSColorValue.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Parser/InputStream.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Parser/Tokenizer.hpp"
+#include "Krystal.Web/Css/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/ColorInlines.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"

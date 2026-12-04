@@ -3,8 +3,8 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web.Tests/Css/MediaTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Parser/InputStream.hpp"
-#include "Krystal.Web/Css/Parser/Tokenizer.hpp"
+#include "Krystal.Web/Css/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryFeatures.hpp"
 #include "Krystal.Web/Css/Values/RatioValue.hpp"
 

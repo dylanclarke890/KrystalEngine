@@ -20,7 +20,7 @@
 #include "Krystal.Web/Css/Font/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Font/DocumentFontLoader.hpp"
 #include "Krystal.Web/Css/Highlights/HighlightRegistry.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/ColorAdjust.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryMatcher.hpp"

@@ -26,7 +26,7 @@
 #include "Krystal.Web/Svg/Properties/SVGPropertyTraits.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringToIntegerConversion.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/ColorInlines.hpp"
 #include "Krystal.Web/Css/Values/Color/PlatformColorResolutionState.hpp"

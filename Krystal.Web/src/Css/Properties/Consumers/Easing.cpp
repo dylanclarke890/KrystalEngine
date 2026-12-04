@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Properties/Consumers/Easing.hpp"
-#include "Krystal.Web/Css/Parser/Tokenizer.hpp"
-#include "Krystal.Web/Css/Parser/TokenRange.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/IntegerDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"

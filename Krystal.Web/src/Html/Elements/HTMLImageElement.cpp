@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLImageElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Image/ImageDecoder.hpp"
-#include "Krystal.Web/Css/Parser/SizesAttributeParser.hpp"
+#include "Krystal.Web/Css/Syntax/SizesAttributeParser.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"

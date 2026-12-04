@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Css/Rules/ImportRule.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"

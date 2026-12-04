@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Svg/Properties/SVGAttributeAnimator.hpp"
-#include "Krystal.Web/Css/Parser/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 

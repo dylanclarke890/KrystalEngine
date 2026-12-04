@@ -25,7 +25,7 @@
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Macros.hpp"
-#include "Krystal.Web/Css/Parser/ParserEnum.hpp"
+#include "Krystal.Web/Css/Syntax/ParserEnum.hpp"
 #include "Krystal.Web/Css/Queries/GenericMediaQueryTypes.hpp"
 #include "Krystal.Web/Css/Queries/MediaQuery.hpp"
 #include "Krystal.Web/Style/Rules/RuleSet.hpp"

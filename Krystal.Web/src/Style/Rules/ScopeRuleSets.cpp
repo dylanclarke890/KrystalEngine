@@ -29,7 +29,7 @@
 #include "Krystal.Web/Style/Rules/ScopeRuleSets.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Parser/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Queries/ContainerQuery.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"

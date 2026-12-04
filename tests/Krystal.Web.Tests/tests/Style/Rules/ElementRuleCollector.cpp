@@ -5,7 +5,7 @@
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/StyleTestUtils.hpp"
-#include "Krystal.Web/Css/Parser/Parser.hpp"
+#include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Rules/KeyframeRule.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"

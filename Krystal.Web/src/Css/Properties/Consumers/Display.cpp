@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Properties/Consumers/Display.hpp"
-#include "Krystal.Web/Css/Parser/TokenRange.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"

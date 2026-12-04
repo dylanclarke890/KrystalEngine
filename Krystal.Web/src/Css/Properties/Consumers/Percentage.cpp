@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/Properties/Consumers/Percentage.hpp"
-#include "Krystal.Web/Css/Parser/TokenRange.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"

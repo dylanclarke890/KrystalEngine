@@ -27,7 +27,7 @@
  */
 
 #include "Krystal.Web/Html/Canvas/CanvasStyle.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/ColorInlines.hpp"
 #include "Krystal.Web/Css/Properties/StyleProperties.hpp"
 #include "Krystal.Web/Css/Values/Color/PlatformColorResolutionState.hpp"

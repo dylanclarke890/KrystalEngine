@@ -25,7 +25,7 @@
 #include "Krystal.Web/Css/Properties/ShorthandSerialiser.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Parser/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Grid.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"

@@ -213,17 +213,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Geometry/DOMRectList.cpp
   tests/Css/Highlights/Highlight.cpp
   tests/Css/ResizeObserver/ResizeObserver.cpp
-  tests/Css/Parser/AtRuleId.cpp
-  tests/Css/Parser/CustomPropertySyntax.cpp
-  tests/Css/Parser/KeywordLookup.cpp
-  tests/Css/Parser/Parser.cpp
-  tests/Css/Parser/ParserContext.cpp
-  tests/Css/Parser/ParserFastPaths.cpp
-  tests/Css/Parser/SizesAttributeParser.cpp
-  tests/Css/Parser/SupportsParser.cpp
-  tests/Css/Parser/Token.cpp
-  tests/Css/Parser/Tokenizer.cpp
-  tests/Css/Parser/VariableParser.cpp
   tests/Css/Properties/Consumers/Align.cpp
   tests/Css/Properties/Consumers/Anchor.cpp
   tests/Css/Properties/Consumers/Animations.cpp
@@ -294,6 +283,17 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Selectors/SelectorPseudoTypeMap.cpp
   tests/Css/Selectors/UserAgentParts.cpp
   tests/Css/StyleSheets/StyleSheetContents.cpp
+  tests/Css/Syntax/AtRuleId.cpp
+  tests/Css/Syntax/CustomPropertySyntax.cpp
+  tests/Css/Syntax/KeywordLookup.cpp
+  tests/Css/Syntax/Parser.cpp
+  tests/Css/Syntax/ParserContext.cpp
+  tests/Css/Syntax/ParserFastPaths.cpp
+  tests/Css/Syntax/SizesAttributeParser.cpp
+  tests/Css/Syntax/SupportsParser.cpp
+  tests/Css/Syntax/Token.cpp
+  tests/Css/Syntax/Tokenizer.cpp
+  tests/Css/Syntax/VariableParser.cpp
   tests/Css/TypedOM/Color/CSSColorValue.cpp
   tests/Css/TypedOM/Transform/CSSTransformValue.cpp
   tests/Css/TypedOM/CSSNumericValue.cpp

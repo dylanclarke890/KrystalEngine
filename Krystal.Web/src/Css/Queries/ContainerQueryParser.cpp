@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/Queries/ContainerQueryParser.hpp"
-#include "Krystal.Web/Css/Parser/VariableParser.hpp"
+#include "Krystal.Web/Css/Syntax/VariableParser.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Queries/ContainerQueryFeatures.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"

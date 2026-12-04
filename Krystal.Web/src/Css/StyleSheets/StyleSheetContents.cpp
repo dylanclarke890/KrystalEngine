@@ -2,7 +2,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Parser/Parser.hpp"
+#include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Properties/StyleProperties.hpp"
 #include "Krystal.Web/Css/Rules/ImportRule.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"

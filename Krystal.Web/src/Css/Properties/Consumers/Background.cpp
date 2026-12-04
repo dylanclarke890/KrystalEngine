@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Properties/Consumers/Background.hpp"
 #include "Krystal.Web/Css/Calc/TreeParser.hpp"
-#include "Krystal.Web/Css/Parser/TokenRange.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Image.hpp"

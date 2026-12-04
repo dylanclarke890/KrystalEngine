@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Parser/CustomPropertySyntax.hpp"
+#include "Krystal.Web/Css/Syntax/CustomPropertySyntax.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Values/VariableData.hpp"
 

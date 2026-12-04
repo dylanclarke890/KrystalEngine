@@ -28,7 +28,7 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Parser/Token.hpp"
+#include "Krystal.Web/Css/Syntax/Token.hpp"
 #include "Krystal.Web/Css/Types/CSSOMString.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/ValueSeparator.hpp"

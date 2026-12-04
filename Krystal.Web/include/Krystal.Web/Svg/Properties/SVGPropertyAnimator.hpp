@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/Parser/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Style/Extractor/Extractor.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"

@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSKeyframeRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSRuleList.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Parser/Parser.hpp"
+#include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Rules/KeyframeRule.hpp"
 #include "Krystal.Web/Css/Rules/KeyframesRule.hpp"
 

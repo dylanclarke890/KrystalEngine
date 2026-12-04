@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Values/UrlValue.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Primitives/Url.hpp"
 
 namespace krys::web::css::tests

@@ -6,7 +6,7 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/Css/Parser/CustomPropertySyntax.hpp"
+#include "Krystal.Web/Css/Syntax/CustomPropertySyntax.hpp"
 #include "Krystal.Web/Css/Properties/RegisteredCustomProperty.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"

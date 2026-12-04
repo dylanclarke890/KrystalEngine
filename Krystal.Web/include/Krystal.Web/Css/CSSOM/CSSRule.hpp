@@ -6,7 +6,7 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/Parser/ParserEnum.hpp"
+#include "Krystal.Web/Css/Syntax/ParserEnum.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
 #include "Krystal.Web/Css/Types/CSSOMString.hpp"
 

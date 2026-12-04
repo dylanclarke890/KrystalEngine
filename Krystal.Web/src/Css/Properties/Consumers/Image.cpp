@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Properties/Consumers/Image.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Parser/TokenRange.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AnglePercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
