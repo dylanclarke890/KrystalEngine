@@ -246,6 +246,9 @@ namespace krys::boo
       SetContentsNeedsDisplay();
     }
 
+    /// @brief A child is about to leave: the compositor's layer drops it at the next flush.
+    void WillModifyChildren() noexcept override;
+
     void CommitLayerChanges() noexcept;
 
     void UpdateDebugBorderAndRepaintCount() noexcept;

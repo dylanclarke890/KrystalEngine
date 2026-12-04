@@ -100,6 +100,11 @@ namespace krys::boo
     AddRepaintRect(rect);
   }
 
+  void GraphicsLayerTextureMapper::WillModifyChildren() noexcept
+  {
+    NotifyChange(ChildrenChange);
+  }
+
   bool GraphicsLayerTextureMapper::SetChildren(List<Ref<GraphicsLayer>> children) noexcept
   {
     if (GraphicsLayer::SetChildren(krys::move(children)))
