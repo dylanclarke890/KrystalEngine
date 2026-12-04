@@ -1549,19 +1549,10 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/TextRuns/TextRun.hpp
   include/Krystal.Web/Graphics/TextRuns/WidthCache.hpp
   include/Krystal.Web/Graphics/TextRuns/WidthIterator.hpp
-  include/Krystal.Web/Graphics/Transforms/IdentityTransformOperation.hpp
   include/Krystal.Web/Graphics/Transforms/LayoutTransforms.hpp
-  include/Krystal.Web/Graphics/Transforms/Matrix3DTransformOperation.hpp
-  include/Krystal.Web/Graphics/Transforms/MatrixTransformOperation.hpp
-  include/Krystal.Web/Graphics/Transforms/PerspectiveTransformOperation.hpp
-  include/Krystal.Web/Graphics/Transforms/RotateTransformOperation.hpp
-  include/Krystal.Web/Graphics/Transforms/ScaleTransformOperation.hpp
-  include/Krystal.Web/Graphics/Transforms/SkewTransformOperation.hpp
-  include/Krystal.Web/Graphics/Transforms/TransformOperation.hpp
   include/Krystal.Web/Graphics/Transforms/TransformOperations.hpp
   include/Krystal.Web/Graphics/Transforms/TransformOperationsSharedPrimitivesPrefix.hpp
   include/Krystal.Web/Graphics/Transforms/TransformState.hpp
-  include/Krystal.Web/Graphics/Transforms/TranslateTransformOperation.hpp
 )
 
 set(KRYSTAL_WEB_GRAPHICS_SOURCES
@@ -1662,18 +1653,9 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/TextRuns/ComplexTextControllerHarfBuzz.cpp
   src/Graphics/TextRuns/StringTruncator.cpp
   src/Graphics/TextRuns/WidthIterator.cpp
-  src/Graphics/Transforms/IdentityTransformOperation.cpp
   src/Graphics/Transforms/LayoutTransforms.cpp
-  src/Graphics/Transforms/Matrix3DTransformOperation.cpp
-  src/Graphics/Transforms/MatrixTransformOperation.cpp
-  src/Graphics/Transforms/PerspectiveTransformOperation.cpp
-  src/Graphics/Transforms/RotateTransformOperation.cpp
-  src/Graphics/Transforms/ScaleTransformOperation.cpp
-  src/Graphics/Transforms/SkewTransformOperation.cpp
-  src/Graphics/Transforms/TransformOperation.cpp
   src/Graphics/Transforms/TransformOperations.cpp
   src/Graphics/Transforms/TransformState.cpp
-  src/Graphics/Transforms/TranslateTransformOperation.cpp
 )
 
 set(KRYSTAL_WEB_HISTORY_HEADERS

@@ -166,7 +166,7 @@ namespace krys::web::style
   template <>
   struct ToPlatform<Scale>
   {
-    KRYS_NODISCARD RefPtr<TransformOperation> operator()(const Scale &, const SizeF &) noexcept;
+    KRYS_NODISCARD Maybe<TransformOperation> operator()(const Scale &, const SizeF &) noexcept;
   };
 }
 

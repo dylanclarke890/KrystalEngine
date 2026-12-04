@@ -142,13 +142,13 @@ namespace krys::web::style
 
   // MARK: - Platform
 
-  RefPtr<TransformOperation> ToPlatform<Translate>::operator()(const Translate &value,
-                                                               const SizeF &size) noexcept
+  Maybe<TransformOperation> ToPlatform<Translate>::operator()(const Translate &value,
+                                                              const SizeF &size) noexcept
   {
     if (const auto &function = value._value)
     {
       return function->ToPlatform(size);
     }
-    return nullptr;
+    return null;
   }
 }

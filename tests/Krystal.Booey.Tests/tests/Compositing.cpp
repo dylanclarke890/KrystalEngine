@@ -12,7 +12,6 @@
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFilterAnimationValue.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerTransformAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Transforms/ScaleTransformOperation.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include <string>
 
@@ -397,8 +396,8 @@ namespace krys::boo::tests
       for (double keyTime : {0.0, 1.0})
       {
         keyframes.Insert(CreateUnique<web::GraphicsLayerTransformAnimationValue>(
-          keyTime, web::TransformOperations(
-                     web::ScaleTransformOperation::Create(1, 1, web::TransformOperation::Type::Scale))));
+          keyTime, web::TransformOperations(web::TransformOperation(
+                     {web::ScaleOperation {1, 1}, web::TransformOperationType::Scale}))));
       }
       REQUIRE(box->AddAnimation(keyframes, LongAnimation().get(), u8"scale", 0));
 

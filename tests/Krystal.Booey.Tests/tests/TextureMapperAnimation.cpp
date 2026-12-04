@@ -3,7 +3,6 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFloatAnimationValue.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerTransformAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Transforms/ScaleTransformOperation.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include <chrono>
 
@@ -117,10 +116,10 @@ namespace krys::boo::tests
     web::GraphicsLayerKeyframeValueList keyframes(web::AnimatedProperty::Transform);
     keyframes.Insert(CreateUnique<web::GraphicsLayerTransformAnimationValue>(
       0, web::TransformOperations(
-           web::ScaleTransformOperation::Create(1, 1, web::TransformOperation::Type::Scale))));
+           web::TransformOperation({web::ScaleOperation {1, 1}, web::TransformOperationType::Scale}))));
     keyframes.Insert(CreateUnique<web::GraphicsLayerTransformAnimationValue>(
       1, web::TransformOperations(
-           web::ScaleTransformOperation::Create(3, 3, web::TransformOperation::Type::Scale))));
+           web::TransformOperation({web::ScaleOperation {3, 3}, web::TransformOperationType::Scale}))));
 
     TextureMapperAnimations animations;
     animations.Add(TextureMapperAnimation(u8"grow", keyframes, *LinearAnimation(), Start, {},

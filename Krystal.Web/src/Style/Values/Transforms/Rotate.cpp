@@ -159,12 +159,12 @@ namespace krys::web::style
 
   // MARK: - Platform
 
-  RefPtr<TransformOperation> ToPlatform<Rotate>::operator()(const Rotate &value, const SizeF &size) noexcept
+  Maybe<TransformOperation> ToPlatform<Rotate>::operator()(const Rotate &value, const SizeF &size) noexcept
   {
     if (const auto &function = value._value)
     {
       return function->ToPlatform(size);
     }
-    return nullptr;
+    return null;
   }
 }

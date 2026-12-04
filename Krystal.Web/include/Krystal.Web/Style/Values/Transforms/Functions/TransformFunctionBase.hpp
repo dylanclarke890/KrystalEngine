@@ -27,7 +27,7 @@
 
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Web/Graphics/Transforms/TransformOperation.hpp"
+#include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
@@ -82,8 +82,7 @@ namespace krys::web
 
       KRYS_NODISCARD virtual Ref<const TransformFunctionBase> Clone() const noexcept = 0;
 
-      KRYS_NODISCARD virtual Ref<TransformOperation>
-        ToPlatform(const SizeF &borderBoxSize) const noexcept = 0;
+      KRYS_NODISCARD virtual TransformOperation ToPlatform(const SizeF &borderBoxSize) const noexcept = 0;
 
       KRYS_NODISCARD bool operator==(const TransformFunctionBase &other) const noexcept
       {

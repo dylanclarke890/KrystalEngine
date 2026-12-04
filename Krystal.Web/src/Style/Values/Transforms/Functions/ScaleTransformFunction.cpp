@@ -23,7 +23,7 @@
 #include "Krystal.Web/Style/Values/Transforms/Functions/ScaleTransformFunction.hpp"
 
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Graphics/Transforms/ScaleTransformOperation.hpp"
+#include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
 
@@ -58,10 +58,10 @@ namespace krys::web::style
     return AdoptRef(*new ScaleTransformFunction(_x, _y, _z, GetType()));
   }
 
-  Ref<TransformOperation> ScaleTransformFunction::ToPlatform(const SizeF &) const noexcept
+  TransformOperation ScaleTransformFunction::ToPlatform(const SizeF &) const noexcept
   {
-    return ScaleTransformOperation::Create(_x.Value.Value, _y.Value.Value, _z.Value.Value,
-                                           style::ConvertToPlatform(GetType()));
+    return {ScaleOperation {_x.Value.Value, _y.Value.Value, _z.Value.Value},
+            style::ConvertToPlatform(GetType())};
   }
 
   bool ScaleTransformFunction::Equals(const TransformFunctionBase &other) const noexcept

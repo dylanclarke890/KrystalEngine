@@ -23,7 +23,7 @@
 #include "Krystal.Web/Style/Values/Transforms/Functions/SkewTransformFunction.hpp"
 
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Graphics/Transforms/SkewTransformOperation.hpp"
+#include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
 
@@ -47,9 +47,9 @@ namespace krys::web::style
     return AdoptRef(*new SkewTransformFunction(_angleX, _angleY, GetType()));
   }
 
-  Ref<TransformOperation> SkewTransformFunction::ToPlatform(const SizeF &) const noexcept
+  TransformOperation SkewTransformFunction::ToPlatform(const SizeF &) const noexcept
   {
-    return SkewTransformOperation::Create(_angleX.Value, _angleY.Value, style::ConvertToPlatform(GetType()));
+    return {SkewOperation {_angleX.Value, _angleY.Value}, style::ConvertToPlatform(GetType())};
   }
 
   bool SkewTransformFunction::Equals(const TransformFunctionBase &other) const noexcept

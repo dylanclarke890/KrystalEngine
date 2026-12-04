@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
+#include "Krystal.Web/Graphics/Transforms/TransformOperationsSharedPrimitivesPrefix.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
@@ -55,10 +56,21 @@ namespace krys::web::style::tests
 
     auto platform = ConvertToPlatform(transform, SizeF {100, 50});
     REQUIRE(platform.size() == 3);
-    CHECK(platform[0]->GetType() == TransformOperation::Type::Translate);
+    CHECK(platform[0].GetType() == TransformOperationType::Translate);
     TransformationMatrix platformMatrix;
     platform.Apply(platformMatrix);
     CHECK(platformMatrix == Applied(transform));
+
+    SECTION("shared primitives prefix")
+    {
+      // Keyframes' lists share primitives up to the first pair that has none.
+      TransformOperationsSharedPrimitivesPrefix<TransformFunctionType> prefix;
+      prefix.Update(Convert<Transform>(PropertyId::Transform, u8"translateX(1px) rotate(1deg)"));
+      prefix.Update(Convert<Transform>(PropertyId::Transform, u8"translateZ(1px) scale(1)"));
+      CHECK(prefix.HadIncompatibleTransformFunctions());
+      REQUIRE(prefix.Primitives().size() == 1);
+      CHECK(prefix.Primitives()[0] == TransformFunctionType::Translate3D);
+    }
 
     SECTION("functions")
     {

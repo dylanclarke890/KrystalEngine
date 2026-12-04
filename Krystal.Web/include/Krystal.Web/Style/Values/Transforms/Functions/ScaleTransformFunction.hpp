@@ -53,7 +53,7 @@ namespace krys::web::style
 
     KRYS_NODISCARD Ref<const TransformFunctionBase> Clone() const noexcept override;
 
-    KRYS_NODISCARD Ref<TransformOperation> ToPlatform(const SizeF &) const noexcept override;
+    KRYS_NODISCARD TransformOperation ToPlatform(const SizeF &) const noexcept override;
 
     KRYS_NODISCARD TransformFunctionBase::Type PrimitiveType() const noexcept override
     {

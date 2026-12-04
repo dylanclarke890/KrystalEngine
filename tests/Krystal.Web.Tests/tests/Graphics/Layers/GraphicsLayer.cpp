@@ -10,7 +10,7 @@
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerTransform.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerTransformAnimationValue.hpp"
-#include "Krystal.Web/Graphics/Transforms/RotateTransformOperation.hpp"
+#include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 
 namespace krys::web::tests
 {
@@ -300,8 +300,8 @@ namespace krys::web::tests
       CHECK(*copy.At(0).GetTimingFunction() == *list.At(0).GetTimingFunction());
 
       GraphicsLayerKeyframeValueList transforms(AnimatedProperty::Transform);
-      auto rotate = RotateTransformOperation::Create(45, TransformOperation::Type::Rotate);
-      transforms.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(0, rotate.get()));
+      transforms.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(
+        0, TransformOperation({RotateOperation {0, 0, 1, 45}, TransformOperationType::Rotate})));
       transforms.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(1, TransformOperations {}));
       GraphicsLayerKeyframeValueList transformsCopy(AnimatedProperty::Invalid);
       transformsCopy = transforms;

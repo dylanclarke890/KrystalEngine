@@ -2,23 +2,14 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Graphics/Transforms/IdentityTransformOperation.hpp"
-#include "Krystal.Web/Graphics/Transforms/Matrix3DTransformOperation.hpp"
-#include "Krystal.Web/Graphics/Transforms/MatrixTransformOperation.hpp"
-#include "Krystal.Web/Graphics/Transforms/PerspectiveTransformOperation.hpp"
-#include "Krystal.Web/Graphics/Transforms/RotateTransformOperation.hpp"
-#include "Krystal.Web/Graphics/Transforms/ScaleTransformOperation.hpp"
-#include "Krystal.Web/Graphics/Transforms/SkewTransformOperation.hpp"
-#include "Krystal.Web/Graphics/Transforms/TransformOperationsSharedPrimitivesPrefix.hpp"
-#include "Krystal.Web/Graphics/Transforms/TranslateTransformOperation.hpp"
 
 namespace krys::web::tests
 {
   namespace
   {
-    using Type = TransformOperation::Type;
+    using Type = TransformOperationType;
 
-    KRYS_NODISCARD TransformationMatrix Applied(const TransformOperation &operation) noexcept
+    KRYS_NODISCARD TransformationMatrix AppliedOperation(const TransformOperation &operation) noexcept
     {
       TransformationMatrix matrix;
       operation.Apply(matrix);
@@ -30,97 +21,109 @@ namespace krys::web::tests
   {
     SECTION("apply")
     {
-      auto translate = Applied(*TranslateTransformOperation::Create(10, 20, Type::Translate));
+      auto translate = AppliedOperation({TranslateOperation {10, 20}, Type::Translate});
       CHECK(translate.E() == 10);
       CHECK(translate.F() == 20);
 
-      auto scale = Applied(*ScaleTransformOperation::Create(2, 3, Type::Scale));
+      auto scale = AppliedOperation({ScaleOperation {2, 3}, Type::Scale});
       CHECK(scale.A() == 2);
       CHECK(scale.D() == 3);
 
-      auto rotate = Applied(*RotateTransformOperation::Create(90, Type::Rotate));
+      auto rotate = AppliedOperation({RotateOperation {0, 0, 1, 90}, Type::Rotate});
       CHECK(rotate.B() == Catch::Approx(1));
       CHECK(rotate.C() == Catch::Approx(-1));
 
-      auto skew = Applied(*SkewTransformOperation::Create(45, 0, Type::SkewX));
+      auto skew = AppliedOperation({SkewOperation {45, 0}, Type::SkewX});
       CHECK(skew.C() == Catch::Approx(1));
 
-      auto perspective = Applied(*PerspectiveTransformOperation::Create(100.f));
+      auto perspective = AppliedOperation(TransformOperation(PerspectiveOperation {100.f}));
       CHECK(perspective.M34() == Catch::Approx(-0.01));
-      CHECK(Applied(*PerspectiveTransformOperation::Create(std::nullopt)).IsIdentity());
+      CHECK(AppliedOperation(TransformOperation(PerspectiveOperation {})).IsIdentity());
+      // Distances under 1px are drawn as 1px.
+      CHECK(PerspectiveOperation {0.25f}.UsedDistance() == 1.0f);
 
-      auto matrix = Applied(*MatrixTransformOperation::Create(1, 0, 0, 1, 5, 6));
+      auto matrix = AppliedOperation(TransformOperation(MatrixOperation {1, 0, 0, 1, 5, 6}));
       CHECK(matrix.F() == 6);
-      CHECK(Applied(*IdentityTransformOperation::Create()).IsIdentity());
+
+      TransformationMatrix matrix3D;
+      matrix3D.Translate3d(1, 2, 3);
+      CHECK(AppliedOperation(TransformOperation(Matrix3DOperation(matrix3D))) == matrix3D);
     }
 
     SECTION("equality")
     {
-      CHECK((*TranslateTransformOperation::Create(1, 2, Type::Translate)
-             == *TranslateTransformOperation::Create(1, 2, Type::Translate)));
-      CHECK_FALSE((*TranslateTransformOperation::Create(1, 2, Type::Translate)
-                   == *TranslateTransformOperation::Create(1, 2, Type::TranslateX)));
-      CHECK_FALSE((*ScaleTransformOperation::Create(1, 2, Type::Scale)
-                   == *TranslateTransformOperation::Create(1, 2, Type::Translate)));
-      auto rotate = RotateTransformOperation::Create(1, 0, 0, 30, Type::Rotate3D);
-      CHECK((*rotate == *static_cast<const TransformOperation &>(*rotate).Clone()));
+      CHECK(TransformOperation({TranslateOperation {1, 2}, Type::Translate})
+            == TransformOperation({TranslateOperation {1, 2}, Type::Translate}));
+      CHECK_FALSE(TransformOperation({TranslateOperation {1, 2}, Type::Translate})
+                  == TransformOperation({TranslateOperation {1, 2}, Type::TranslateX}));
+      CHECK_FALSE(TransformOperation({ScaleOperation {1, 2}, Type::Scale})
+                  == TransformOperation({TranslateOperation {1, 2}, Type::Translate}));
+
+      // Matrices are copied with their operations.
+      const TransformOperation matrix3D(Matrix3DOperation(TransformationMatrix().Scale(2)));
+      const auto copy = matrix3D;
+      CHECK(copy == matrix3D);
+      CHECK(&copy.GetIf<Matrix3DOperation>()->Matrix() != &matrix3D.GetIf<Matrix3DOperation>()->Matrix());
     }
 
     SECTION("shared primitives")
     {
-      auto translate = TranslateTransformOperation::Create(1, 2, Type::Translate);
-      CHECK(translate->SharedPrimitiveType(Type::Translate3D) == Type::Translate3D);
-      CHECK(translate->SharedPrimitiveType(Type::Translate) == Type::Translate);
-      CHECK_FALSE(translate->SharedPrimitiveType(Type::Rotate));
-      CHECK(TranslateTransformOperation::Create(0, 2, Type::TranslateY)->PrimitiveType() == Type::Translate);
-      CHECK(TranslateTransformOperation::Create(0, 0, 3, Type::TranslateZ)->PrimitiveType()
+      CHECK(SharedPrimitiveType(Type::Translate, Type::Translate3D) == Type::Translate3D);
+      CHECK(SharedPrimitiveType(Type::Translate, Type::Translate) == Type::Translate);
+      CHECK_FALSE(SharedPrimitiveType(Type::Translate, Type::Rotate));
+      CHECK_FALSE(SharedPrimitiveType(Type::SkewX, Type::Skew));
+      CHECK(TransformOperation({TranslateOperation {0, 2}, Type::TranslateY}).PrimitiveType()
+            == Type::Translate);
+      CHECK(TransformOperation({TranslateOperation {0, 0, 3}, Type::TranslateZ}).PrimitiveType()
             == Type::Translate3D);
-      // A missing operation blends with the identity of the other one.
-      CHECK(translate->SharedPrimitiveType(nullptr) == Type::Translate);
-      CHECK(TransformOperation::IsRotateTransformOperationType(Type::RotateX));
-      CHECK_FALSE(TransformOperation::IsScaleTransformOperationType(Type::SkewY));
+      // A translation's primitive depends on whether it moves along z, not on its type.
+      CHECK(TransformOperation({TranslateOperation {}, Type::TranslateZ}).PrimitiveType() == Type::Translate);
+      CHECK(TransformOperation({RotateOperation {1, 0, 0, 5}, Type::RotateX}).PrimitiveType()
+            == Type::Rotate3D);
     }
 
     SECTION("blend")
     {
-      // `Blend` returns a new operation; keep it alive while checking it.
-      auto from = TranslateTransformOperation::Create(0, 0, Type::Translate);
-      auto to = TranslateTransformOperation::Create(10, 20, Type::Translate);
-      auto blended = to->Blend(from.get(), BlendingContext {0.5});
-      CHECK(Downcast<TranslateTransformOperation>(*blended).X() == 5);
-      CHECK(Downcast<TranslateTransformOperation>(*blended).Y() == 10);
+      const TransformOperation from({TranslateOperation {0, 0}, Type::Translate});
+      const TransformOperation to({TranslateOperation {10, 20}, Type::Translate});
+      const auto blended = Blend(&from, to, BlendingContext {0.5});
+      CHECK(*blended.GetIf<TranslateOperation>() == TranslateOperation {5, 10});
 
-      auto toIdentity = to->Blend(nullptr, BlendingContext {0.25}, true);
-      CHECK(Downcast<TranslateTransformOperation>(*toIdentity).X() == 7.5f);
+      CHECK(BlendToIdentity(to, BlendingContext {0.25}).GetIf<TranslateOperation>()->X == 7.5f);
 
-      auto scale = ScaleTransformOperation::Create(3, 3, Type::Scale)->Blend(nullptr, BlendingContext {0.5});
-      CHECK(Downcast<ScaleTransformOperation>(*scale).X() == 2);
+      const auto scale = Blend(nullptr, {ScaleOperation {3, 3}, Type::Scale}, BlendingContext {0.5});
+      CHECK(scale.GetIf<ScaleOperation>()->X == 2);
 
-      auto rotated =
-        RotateTransformOperation::Create(90, Type::Rotate)->Blend(nullptr, BlendingContext {0.5});
-      CHECK(Downcast<RotateTransformOperation>(*rotated).GetAngle() == 45);
+      const auto rotated =
+        Blend(nullptr, {RotateOperation {0, 0, 1, 90}, Type::Rotate}, BlendingContext {0.5});
+      CHECK(rotated.GetIf<RotateOperation>()->Angle == 45);
+
+      // 2D and 3D forms blend as the 3D one.
+      const TransformOperation translateZ({TranslateOperation {0, 0, 4}, Type::TranslateZ});
+      CHECK(Blend(&from, translateZ, BlendingContext {0.5}).GetType() == Type::Translate3D);
+
+      // Operations without a shared primitive don't blend.
+      const TransformOperation skew({SkewOperation {10, 0}, Type::SkewX});
+      CHECK(Blend(&from, skew, BlendingContext {0.5}) == skew);
 
       // Perspectives blend through their inverses.
-      auto perspective =
-        static_cast<const TransformOperation &>(*PerspectiveTransformOperation::Create(100.f))
-          .Blend(nullptr, BlendingContext {0.5});
-      REQUIRE(Downcast<PerspectiveTransformOperation>(*perspective).Perspective());
-      CHECK(*Downcast<PerspectiveTransformOperation>(*perspective).Perspective() == Catch::Approx(200));
+      const auto perspective =
+        Blend(nullptr, TransformOperation(PerspectiveOperation {100.f}), BlendingContext {0.5});
+      REQUIRE(perspective.GetIf<PerspectiveOperation>()->Distance);
+      CHECK(*perspective.GetIf<PerspectiveOperation>()->Distance == Catch::Approx(200));
     }
   }
 
   TEST_CASE("TransformOperations", "[Graphics][Transforms][TransformOperations]")
   {
-    TransformOperations operations {
-      List<Ref<TransformOperation>> {TranslateTransformOperation::Create(10, 0, Type::Translate),
-                                     ScaleTransformOperation::Create(2, 2, Type::Scale)}};
+    const TransformOperations operations {List<TransformOperation> {
+      {TranslateOperation {10, 0}, Type::Translate}, {ScaleOperation {2, 2}, Type::Scale}}};
     CHECK(operations.size() == 2);
-    CHECK(operations.HasTransformOfType<Type::Scale>());
-    CHECK_FALSE(operations.HasTransformOfType<Type::Rotate>());
+    CHECK(operations.HasTransformOfType(Type::Scale));
+    CHECK_FALSE(operations.HasTransformOfType(Type::Rotate));
     CHECK(operations.IsInvertible());
     CHECK_FALSE(operations.ContainsNonInvertibleMatrix());
-    CHECK(operations == operations.Clone());
-    CHECK(operations.At(5) == nullptr);
+    CHECK(operations == TransformOperations(operations));
 
     TransformationMatrix matrix;
     operations.Apply(matrix);
@@ -129,50 +132,33 @@ namespace krys::web::tests
 
     SECTION("blend")
     {
-      TransformOperations to {
-        List<Ref<TransformOperation>> {TranslateTransformOperation::Create(30, 0, Type::Translate),
-                                       ScaleTransformOperation::Create(4, 4, Type::Scale)}};
-      auto blended = Blend(operations, to, BlendingContext {0.5});
+      const TransformOperations to {List<TransformOperation> {{TranslateOperation {30, 0}, Type::Translate},
+                                                              {ScaleOperation {4, 4}, Type::Scale}}};
+      const auto blended = Blend(operations, to, BlendingContext {0.5});
       REQUIRE(blended.size() == 2);
-      CHECK(Downcast<TranslateTransformOperation>(*blended[0]).X() == 20);
-      CHECK(Downcast<ScaleTransformOperation>(*blended[1]).X() == 3);
+      CHECK(blended[0].GetIf<TranslateOperation>()->X == 20);
+      CHECK(blended[1].GetIf<ScaleOperation>()->X == 3);
 
       // A shorter list blends its missing operations from identity.
-      auto fromShorter =
-        Blend(TransformOperations {TranslateTransformOperation::Create(10, 0, Type::Translate)}, to,
-              BlendingContext {0.5});
+      const auto fromShorter =
+        Blend(TransformOperations {{TranslateOperation {10, 0}, Type::Translate}}, to, BlendingContext {0.5});
       REQUIRE(fromShorter.size() == 2);
-      CHECK(Downcast<ScaleTransformOperation>(*fromShorter[1]).X() == 2.5);
+      CHECK(fromShorter[1].GetIf<ScaleOperation>()->X == 2.5);
 
       // Mismatched primitives fall back to a matrix blend.
-      auto mismatched =
-        Blend(TransformOperations {RotateTransformOperation::Create(90, Type::Rotate)},
-              TransformOperations {TranslateTransformOperation::Create(10, 0, Type::Translate)},
-              BlendingContext {0.5});
+      const auto mismatched =
+        Blend(TransformOperations {{RotateOperation {0, 0, 1, 90}, Type::Rotate}},
+              TransformOperations {{TranslateOperation {10, 0}, Type::Translate}}, BlendingContext {0.5});
       REQUIRE(mismatched.size() == 1);
-      CHECK(mismatched[0]->GetType() == Type::Matrix3D);
+      CHECK(mismatched[0].GetType() == Type::Matrix3D);
     }
 
     SECTION("non-invertible")
     {
-      TransformOperations singular {ScaleTransformOperation::Create(0, 1, Type::Scale)};
+      const TransformOperations singular {{ScaleOperation {0, 1}, Type::Scale}};
       CHECK_FALSE(singular.IsInvertible());
-      TransformOperations matrixSingular {MatrixTransformOperation::Create(0, 0, 0, 0, 0, 0)};
+      const TransformOperations matrixSingular {TransformOperation(MatrixOperation {0, 0, 0, 0, 0, 0})};
       CHECK(matrixSingular.ContainsNonInvertibleMatrix());
-    }
-
-    SECTION("shared primitives prefix")
-    {
-      TransformOperationsSharedPrimitivesPrefix<Type> prefix;
-      prefix.Update(TransformOperations {
-        List<Ref<TransformOperation>> {TranslateTransformOperation::Create(1, 0, Type::TranslateX),
-                                       RotateTransformOperation::Create(1, Type::Rotate)}});
-      prefix.Update(TransformOperations {
-        List<Ref<TransformOperation>> {TranslateTransformOperation::Create(0, 0, 1, Type::TranslateZ),
-                                       ScaleTransformOperation::Create(1, 1, Type::Scale)}});
-      CHECK(prefix.HadIncompatibleTransformFunctions());
-      REQUIRE(prefix.Primitives().size() == 1);
-      CHECK(prefix.Primitives()[0] == Type::Translate3D);
     }
   }
 }

@@ -27,7 +27,7 @@
 #include "Krystal.Web/Style/Values/Transforms/Functions/Matrix3DTransformFunction.hpp"
 
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Graphics/Transforms/Matrix3DTransformOperation.hpp"
+#include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 
 #include <algorithm>
 
@@ -49,9 +49,9 @@ namespace krys::web::style
     return AdoptRef(*new Matrix3DTransformFunction(_matrix));
   }
 
-  Ref<TransformOperation> Matrix3DTransformFunction::ToPlatform(const SizeF &) const noexcept
+  TransformOperation Matrix3DTransformFunction::ToPlatform(const SizeF &) const noexcept
   {
-    return Matrix3DTransformOperation::Create(_matrix);
+    return TransformOperation(Matrix3DOperation(_matrix));
   }
 
   bool Matrix3DTransformFunction::Equals(const TransformFunctionBase &other) const noexcept

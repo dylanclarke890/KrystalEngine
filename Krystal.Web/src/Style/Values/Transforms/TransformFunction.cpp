@@ -1040,8 +1040,8 @@ namespace krys::web::style
 
   // MARK: - Platform
 
-  Ref<TransformOperation> ToPlatform<TransformFunction>::operator()(const TransformFunction &value,
-                                                                    const SizeF &size) noexcept
+  TransformOperation ToPlatform<TransformFunction>::operator()(const TransformFunction &value,
+                                                               const SizeF &size) noexcept
   {
     return value.Value->ToPlatform(size);
   }

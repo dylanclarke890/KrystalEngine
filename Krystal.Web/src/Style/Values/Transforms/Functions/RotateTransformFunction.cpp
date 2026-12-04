@@ -23,7 +23,7 @@
 #include "Krystal.Web/Style/Values/Transforms/Functions/RotateTransformFunction.hpp"
 
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Graphics/Transforms/RotateTransformOperation.hpp"
+#include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
 
@@ -57,10 +57,10 @@ namespace krys::web::style
     return AdoptRef(*new RotateTransformFunction(_x, _y, _z, _angle, GetType()));
   }
 
-  Ref<TransformOperation> RotateTransformFunction::ToPlatform(const SizeF &) const noexcept
+  TransformOperation RotateTransformFunction::ToPlatform(const SizeF &) const noexcept
   {
-    return RotateTransformOperation::Create(_x.Value, _y.Value, _z.Value, _angle.Value,
-                                            style::ConvertToPlatform(GetType()));
+    return {RotateOperation {_x.Value, _y.Value, _z.Value, _angle.Value},
+            style::ConvertToPlatform(GetType())};
   }
 
   bool RotateTransformFunction::Equals(const TransformFunctionBase &other) const noexcept

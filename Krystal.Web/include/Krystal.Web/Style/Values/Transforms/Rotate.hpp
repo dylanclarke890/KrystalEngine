@@ -175,7 +175,7 @@ namespace krys::web::style
   template <>
   struct ToPlatform<Rotate>
   {
-    KRYS_NODISCARD RefPtr<TransformOperation> operator()(const Rotate &, const SizeF &) noexcept;
+    KRYS_NODISCARD Maybe<TransformOperation> operator()(const Rotate &, const SizeF &) noexcept;
   };
 }
 

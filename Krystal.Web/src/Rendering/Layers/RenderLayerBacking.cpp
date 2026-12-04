@@ -3864,7 +3864,7 @@ namespace krys::web
     TransformationMatrix matrix;
     auto size = SizeF(SnappedRectI(_owningLayer.RendererBorderBoxRect()).Size());
     const auto &style = Renderer().Style();
-    auto applyOperation = [&](const RefPtr<TransformOperation> &operation)
+    auto applyOperation = [&](const Maybe<TransformOperation> &operation)
     {
       if (operation)
       {
@@ -4027,19 +4027,19 @@ namespace krys::web
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Rotate))
       {
         rotateVector.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(
-          offset, style::ToPlatform<style::Rotate> {}(keyframeStyle->Rotate(), size).get(), tf));
+          offset, style::ToPlatform<style::Rotate> {}(keyframeStyle->Rotate(), size), tf));
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Scale))
       {
         scaleVector.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(
-          offset, style::ToPlatform<style::Scale> {}(keyframeStyle->Scale(), size).get(), tf));
+          offset, style::ToPlatform<style::Scale> {}(keyframeStyle->Scale(), size), tf));
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Translate))
       {
         translateVector.Insert(CreateUnique<GraphicsLayerTransformAnimationValue>(
-          offset, style::ToPlatform<style::Translate> {}(keyframeStyle->Translate(), size).get(), tf));
+          offset, style::ToPlatform<style::Translate> {}(keyframeStyle->Translate(), size), tf));
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Transform))

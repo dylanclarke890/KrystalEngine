@@ -27,7 +27,7 @@
 #include "Krystal.Web/Style/Values/Transforms/Functions/PerspectiveTransformFunction.hpp"
 
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Graphics/Transforms/PerspectiveTransformOperation.hpp"
+#include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
@@ -50,13 +50,12 @@ namespace krys::web::style
     return AdoptRef(*new PerspectiveTransformFunction(_p));
   }
 
-  Ref<TransformOperation> PerspectiveTransformFunction::ToPlatform(const SizeF &) const noexcept
+  TransformOperation PerspectiveTransformFunction::ToPlatform(const SizeF &) const noexcept
   {
-    return krys::SwitchOn(
-      _p, [](const css::keywords::None &) -> Ref<TransformOperation>
-      { return PerspectiveTransformOperation::Create(null); },
-      [](const Perspective::Length &value) -> Ref<TransformOperation>
-      { return PerspectiveTransformOperation::Create(Evaluate<float>(value, ZoomNeeded {})); });
+    return TransformOperation(PerspectiveOperation {krys::SwitchOn(
+      _p, [](const css::keywords::None &) -> Maybe<float> { return null; },
+      [](const Perspective::Length &value) -> Maybe<float>
+      { return Evaluate<float>(value, ZoomNeeded {}); })});
   }
 
   bool PerspectiveTransformFunction::Equals(const TransformFunctionBase &other) const noexcept

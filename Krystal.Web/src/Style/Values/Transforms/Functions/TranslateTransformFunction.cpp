@@ -29,7 +29,7 @@
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Graphics/Transforms/TranslateTransformOperation.hpp"
+#include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 
 namespace krys::web::style
 {
@@ -62,12 +62,12 @@ namespace krys::web::style
     return AdoptRef(*new TranslateTransformFunction(_x, _y, _z, GetType()));
   }
 
-  Ref<TransformOperation> TranslateTransformFunction::ToPlatform(const SizeF &borderBoxSize) const noexcept
+  TransformOperation TranslateTransformFunction::ToPlatform(const SizeF &borderBoxSize) const noexcept
   {
-    return TranslateTransformOperation::Create(Evaluate<float>(_x, borderBoxSize.Width(), ZoomNeeded {}),
-                                               Evaluate<float>(_y, borderBoxSize.Height(), ZoomNeeded {}),
-                                               Evaluate<float>(_z, ZoomNeeded {}),
-                                               style::ConvertToPlatform(GetType()));
+    return {TranslateOperation {Evaluate<float>(_x, borderBoxSize.Width(), ZoomNeeded {}),
+                                Evaluate<float>(_y, borderBoxSize.Height(), ZoomNeeded {}),
+                                Evaluate<float>(_z, ZoomNeeded {})},
+            style::ConvertToPlatform(GetType())};
   }
 
   TransformFunctionSizeDependencies TranslateTransformFunction::ComputeSizeDependencies() const noexcept

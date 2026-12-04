@@ -44,15 +44,15 @@ namespace krys::web
     {
     }
 
-    GraphicsLayerTransformAnimationValue(double keyTime, TransformOperation *value,
+    GraphicsLayerTransformAnimationValue(double keyTime, Maybe<TransformOperation> value,
                                          const TimingFunction *timingFunction = nullptr) noexcept
         : GraphicsLayerAnimationValue(keyTime, timingFunction),
-          _value(value ? TransformOperations {ShareRef(*value)} : TransformOperations {})
+          _value(value ? TransformOperations {krys::move(*value)} : TransformOperations {})
     {
     }
 
     explicit GraphicsLayerTransformAnimationValue(const GraphicsLayerTransformAnimationValue &other) noexcept
-        : GraphicsLayerAnimationValue(other), _value(other._value.Clone())
+        : GraphicsLayerAnimationValue(other), _value(other._value)
     {
     }
 

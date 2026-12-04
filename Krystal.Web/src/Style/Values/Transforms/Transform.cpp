@@ -109,7 +109,7 @@ namespace krys::web::style
 
   TransformOperations ToPlatform<Transform>::operator()(const Transform &value, const SizeF &size) noexcept
   {
-    List<Ref<TransformOperation>> operations;
+    List<TransformOperation> operations;
     for (const auto &transformFunction : value)
     {
       operations.push_back(style::ConvertToPlatform(transformFunction, size));
