@@ -133,6 +133,32 @@ namespace krys::web::tests
       CHECK(it.RunWidthSoFar() == 32);
     }
 
+    SECTION("text-autospace carries on from one piece of the run to the next")
+    {
+      auto description = cascade.GetFontDescription();
+      description.Autospace = TextAutospace {TextAutospace::Options {TextAutospaceType::Normal}};
+      FontCascade autospace {krys::move(description)};
+      autospace.Update();
+      const float spacing = TextAutospace::TextAutospaceSize(*autospace.PrimaryFont());
+      REQUIRE(spacing > 0);
+
+      // The ideograph is spaced from the letter before it, and the letter after it from the ideograph,
+      // whether the run's laid out at once or a character at a time.
+      TextRun run {.Text = u8"a一b"};
+      WidthIterator whole {autospace, run};
+      GlyphBuffer wholeBuffer;
+      whole.Advance(run.Length(), wholeBuffer);
+      CHECK(whole.RunWidthSoFar() == Catch::Approx(48 + 2 * spacing));
+
+      WidthIterator pieces {autospace, run};
+      GlyphBuffer piecesBuffer;
+      pieces.Advance(1, piecesBuffer);
+      pieces.Advance(4, piecesBuffer);
+      CHECK(pieces.RunWidthSoFar() == Catch::Approx(32 + spacing));
+      pieces.Advance(run.Length(), piecesBuffer);
+      CHECK(pieces.RunWidthSoFar() == Catch::Approx(whole.RunWidthSoFar()));
+    }
+
     SECTION("Characters for simplified measuring")
     {
       CHECK(WidthIterator::CharacterCanUseSimplifiedTextMeasuring(U'a'));

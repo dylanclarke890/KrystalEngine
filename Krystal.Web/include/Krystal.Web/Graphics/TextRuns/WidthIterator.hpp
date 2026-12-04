@@ -5,6 +5,7 @@
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Graphics/TextRuns/GlyphBuffer.hpp"
+#include "Krystal.Web/Text/TextSpacing.hpp"
 #include <limits>
 
 namespace krys::web
@@ -32,6 +33,10 @@ namespace krys::web
     /// @brief The justification not yet shared out, and each expansion opportunity's share.
     float _expansion;
     float _expansionPerOpportunity {0};
+
+    /// @brief The class of the last character laid out, for `text-autospace` between it and the next
+    /// (carried over from the text before the run at its start).
+    text_spacing::CharacterClass _previousCharacterClass;
 
     /// @brief Justification for the left of the last glyph so far in right-to-left text, which goes on the
     /// next glyph laid out (to its left), or before the run.

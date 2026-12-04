@@ -94,7 +94,8 @@ namespace krys::web
                                bool forTextEmphasis) noexcept
       : _fontCascade(fontCascade), _run(run), _fallbackFonts(fallbackFonts),
         _accountForGlyphBounds(accountForGlyphBounds), _forTextEmphasis(forTextEmphasis),
-        _expansion(run.Expansion)
+        _expansion(run.Expansion),
+        _previousCharacterClass(run.TextSpacingState.LastCharacterClassFromPreviousRun)
   {
     // FIXME: A negative expansion.
     if (_expansion)
@@ -344,7 +345,6 @@ namespace krys::web
     }
 
     const auto autospace = _fontCascade.GetTextAutospace();
-    auto previousClass = _run.TextSpacingState.LastCharacterClassFromPreviousRun;
     float position = _run.XPos + startingWidth;
     for (uint32 i = firstGlyph; i < glyphBuffer.Size(); ++i)
     {
@@ -432,14 +432,14 @@ namespace krys::web
       if (!autospace.IsNoAutospace())
       {
         characterClass = text_spacing::GetCharacterClass(character);
-        if (autospace.ShouldApplySpacing(characterClass, previousClass))
+        if (autospace.ShouldApplySpacing(characterClass, _previousCharacterClass))
         {
           const float spacing = TextAutospace::TextAutospaceSize(glyphBuffer.FontAt(i));
           glyphBuffer.ExpandAdvanceToLogicalRight(i, spacing);
           _runWidthSoFar += spacing;
         }
       }
-      previousClass = characterClass;
+      _previousCharacterClass = characterClass;
 
       // FIXME: Tab stops after stretched or autospaced glyphs.
       position += naturalAdvances[i - firstGlyph] + extra + leftExpansion + rightExpansion;
