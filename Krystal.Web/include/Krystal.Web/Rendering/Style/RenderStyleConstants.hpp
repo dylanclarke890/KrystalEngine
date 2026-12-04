@@ -101,12 +101,6 @@ namespace krys::web
     All,
   };
 
-  enum class BorderCollapse : bool
-  {
-    Separate,
-    Collapse,
-  };
-
   // These have been defined in the order of their precedence for border-collapsing. Do
   // not change this order! This order also must match the order in css-value-keywords.in.
   enum class BorderStyle : uint8
@@ -214,12 +208,6 @@ namespace krys::web
     Left,
     Right,
     Both,
-  };
-
-  enum class TableLayoutType : bool
-  {
-    Auto,
-    Fixed,
   };
 
   enum class TextCombine : bool
@@ -563,18 +551,6 @@ namespace krys::web
     Avoid,
     AvoidColumn,
     AvoidPage,
-  };
-
-  enum class EmptyCell : bool
-  {
-    Show,
-    Hide,
-  };
-
-  enum class CaptionSide : uint8
-  {
-    Top,
-    Bottom,
   };
 
   enum class ListStylePosition : bool

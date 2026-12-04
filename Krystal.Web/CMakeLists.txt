@@ -370,7 +370,11 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Fonts/SegmentedFontFace.hpp
   include/Krystal.Web/Css/Modules/Highlights/Highlight.hpp
   include/Krystal.Web/Css/Modules/Highlights/HighlightRegistry.hpp
+  include/Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/BorderSpacing.hpp
+  include/Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp
+  include/Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp
+  include/Krystal.Web/Css/Modules/Tables/Computed/TableLayout.hpp
   include/Krystal.Web/Css/Rules/StyleSheetContents.hpp
   include/Krystal.Web/Css/Values/ComputedStyleDependencies.hpp
   include/Krystal.Web/Css/CSSOM/DOMCSSNamespace.hpp
@@ -450,6 +454,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Syntax/TokenSerialisationMode.hpp
   include/Krystal.Web/Css/Syntax/TokenType.hpp
   include/Krystal.Web/Css/Syntax/VariableParser.hpp
+  include/Krystal.Web/Css/Values/KeywordMappings.hpp
   include/Krystal.Web/Css/Values/PrimitiveValueMappings.hpp
   include/Krystal.Web/Css/Properties/Consumers/Align.hpp
   include/Krystal.Web/Css/Properties/Consumers/Anchor.hpp

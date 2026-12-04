@@ -558,7 +558,7 @@ namespace krys::web::layout
       return false;
     }
 
-    if (IsTableBox() && Style().BorderCollapse() == BorderCollapse::Collapse)
+    if (IsTableBox() && Style().BorderCollapse() == css::computed::BorderCollapse::Collapse)
     {
       // When the table collapses its borders with inner table elements, there's no room for padding.
       return false;

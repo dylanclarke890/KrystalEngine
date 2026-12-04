@@ -37,7 +37,12 @@
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
+#include "Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp"
+#include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
+#include "Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp"
+#include "Krystal.Web/Css/Modules/Tables/Computed/TableLayout.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
@@ -75,65 +80,10 @@
 namespace krys::web
 {
   template <typename TargetType>
-  KRYS_NODISCARD constexpr TargetType FromValueId(css::ValueId) noexcept;
-
-  template <typename TargetType>
   KRYS_NODISCARD TargetType FromCSSValue(const css::Value &value) noexcept
   {
     return FromValueId<TargetType>(value.ValueId());
   }
-
-#define KRYS_EMIT_TO_VALUE_ID_SWITCH_CASE(VALUE)                                                             \
-  case KRYS_MAPPING_TYPE::VALUE: return css::ValueId::VALUE;
-#define KRYS_EMIT_FROM_VALUE_ID_SWITCH_CASE(VALUE)                                                           \
-  case css::ValueId::VALUE: return KRYS_MAPPING_TYPE::VALUE;
-#define KRYS_EMIT_VALUE_REPRESENTATION_SWITCH_CASE(VALUE)                                                    \
-  case KRYS_MAPPING_TYPE::VALUE: return visitor(css::keywords::VALUE {});
-
-#define KRYS_DEFINE_TO_VALUE_ID_FUNCTION                                                                     \
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(KRYS_MAPPING_TYPE value) noexcept                          \
-  {                                                                                                          \
-    switch (value)                                                                                           \
-    {                                                                                                        \
-      KRYS_MAPPING_FOR_EACH(KRYS_EMIT_TO_VALUE_ID_SWITCH_CASE)                                               \
-    }                                                                                                        \
-    krys_debug_assert_msg(false, "Unexpected value");                                                        \
-    return css::ValueId::Invalid;                                                                            \
-  }
-
-#define KRYS_DEFINE_FROM_VALUE_ID_FUNCTION                                                                   \
-  template <>                                                                                                \
-  KRYS_NODISCARD constexpr KRYS_MAPPING_TYPE FromValueId(css::ValueId value) noexcept                        \
-  {                                                                                                          \
-    switch (value)                                                                                           \
-    {                                                                                                        \
-      KRYS_MAPPING_FOR_EACH(KRYS_EMIT_FROM_VALUE_ID_SWITCH_CASE)                                             \
-      default: break;                                                                                        \
-    }                                                                                                        \
-    krys_debug_assert_msg(false, "Unexpected value");                                                        \
-    return {};                                                                                               \
-  }
-
-#define KRYS_DEFINE_VALUE_REPRESENTATION_FUNCTION                                                            \
-  template <>                                                                                                \
-  struct style::ValueRepresentation<KRYS_MAPPING_TYPE>                                                       \
-  {                                                                                                          \
-    template <typename... F>                                                                                 \
-    constexpr decltype(auto) operator()(KRYS_MAPPING_TYPE value, F &&...f) noexcept                          \
-    {                                                                                                        \
-      auto visitor = krys::CreateVisitor(std::forward<F>(f)...);                                             \
-      switch (value)                                                                                         \
-      {                                                                                                      \
-        KRYS_MAPPING_FOR_EACH(KRYS_EMIT_VALUE_REPRESENTATION_SWITCH_CASE)                                    \
-      }                                                                                                      \
-      krys_unreachable();                                                                                    \
-    }                                                                                                        \
-  };
-
-#define KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS                                                               \
-  KRYS_DEFINE_TO_VALUE_ID_FUNCTION                                                                           \
-  KRYS_DEFINE_FROM_VALUE_ID_FUNCTION                                                                         \
-  KRYS_DEFINE_VALUE_REPRESENTATION_FUNCTION
 
 #define KRYS_MAPPING_TYPE ColumnFill
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Balance)
@@ -430,12 +380,6 @@ namespace krys::web
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE CaptionSide
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Top) CASE(Bottom)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
 #define KRYS_MAPPING_TYPE Clear
 #define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
   CASE(None) CASE(Left) CASE(Right) CASE(InlineStart) CASE(InlineEnd) CASE(Both)
@@ -580,12 +524,6 @@ namespace krys::web
     krys_debug_assert_msg(false, "Unexpected value");
     return DisplayType::Inline;
   }
-
-#define KRYS_MAPPING_TYPE EmptyCell
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Show) CASE(Hide)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
 
 #define KRYS_MAPPING_TYPE FlexDirection
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Row) CASE(RowReverse) CASE(Column) CASE(ColumnReverse)
@@ -756,12 +694,6 @@ namespace krys::web
     krys_debug_assert_msg(false, "Unexpected value");
     return PositionType::Static;
   }
-
-#define KRYS_MAPPING_TYPE TableLayoutType
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Fixed)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
 
 #define KRYS_MAPPING_TYPE TextGroupAlign
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Start) CASE(End) CASE(Left) CASE(Right) CASE(Center)
@@ -1244,12 +1176,6 @@ namespace krys::web
   CASE(BeforeEdge)                                                                                           \
   CASE(Central)                                                                                              \
   CASE(Hanging) CASE(Ideographic) CASE(Mathematical) CASE(Middle) CASE(TextAfterEdge) CASE(TextBeforeEdge)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE BorderCollapse
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Separate) CASE(Collapse)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

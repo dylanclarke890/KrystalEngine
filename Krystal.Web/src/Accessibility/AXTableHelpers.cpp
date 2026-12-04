@@ -434,7 +434,7 @@ namespace krys::web::ax
           Colour cellColor = Colour::white;
           if (const auto *cellStyle = StyleFrom(*cell))
           {
-            if (cellStyle->EmptyCells() == EmptyCell::Hide)
+            if (cellStyle->EmptyCells() == css::computed::EmptyCells::Hide)
             {
               // If the empty-cells style is set, we'll call it a data table.
               return true;

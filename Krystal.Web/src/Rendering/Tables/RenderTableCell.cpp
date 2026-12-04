@@ -2181,7 +2181,8 @@ namespace krys::web
     }
 
     RenderTable *tableElt = Table();
-    if (!tableElt->CollapseBorders() && Style().EmptyCells() == EmptyCell::Hide && !FirstChild())
+    if (!tableElt->CollapseBorders() && Style().EmptyCells() == css::computed::EmptyCells::Hide
+        && !FirstChild())
     {
       return;
     }
@@ -2259,7 +2260,7 @@ namespace krys::web
     }
 
     RenderTable *table = Table();
-    if (!table->CollapseBorders() && Style().EmptyCells() == EmptyCell::Hide && !FirstChild())
+    if (!table->CollapseBorders() && Style().EmptyCells() == css::computed::EmptyCells::Hide && !FirstChild())
     {
       return;
     }

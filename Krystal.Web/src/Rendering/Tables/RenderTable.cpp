@@ -99,7 +99,7 @@ namespace krys::web
 
   bool RenderTable::CollapseBorders() const noexcept
   {
-    return Style().BorderCollapse() == BorderCollapse::Collapse;
+    return Style().BorderCollapse() == css::computed::BorderCollapse::Collapse;
   }
 
   bool RenderTable::HasSections() const noexcept
@@ -511,7 +511,7 @@ namespace krys::web
     // FIXME: Collapse caption margin.
     for (auto &caption : _captions)
     {
-      auto isBottomCaption = caption->Style().CaptionSide() == CaptionSide::Bottom;
+      auto isBottomCaption = caption->Style().CaptionSide() == css::computed::CaptionSide::Bottom;
       if ((bottomCaptionLayoutPhase == BottomCaptionLayoutPhase::Yes && !isBottomCaption)
           || (bottomCaptionLayoutPhase == BottomCaptionLayoutPhase::No && isBottomCaption))
       {
@@ -2275,8 +2275,8 @@ namespace krys::web
       }
       LayoutUnit captionLogicalHeight =
         caption->LogicalHeight() + caption->MarginBefore() + caption->MarginAfter();
-      bool captionIsBefore =
-        (caption->Style().CaptionSide() != CaptionSide::Bottom) ^ GetWritingMode().IsBlockFlipped();
+      bool captionIsBefore = (caption->Style().CaptionSide() != css::computed::CaptionSide::Bottom)
+                             ^ GetWritingMode().IsBlockFlipped();
       if (GetWritingMode().IsHorizontal())
       {
         rect.SetHeight(rect.Height() - captionLogicalHeight);

@@ -726,7 +726,7 @@ namespace krys::web
 
   inline bool RenderStyle::IsFixedTableLayout() const noexcept
   {
-    return TableLayout() == TableLayoutType::Fixed
+    return TableLayout() == css::computed::TableLayout::Fixed
            && (LogicalWidth().IsSpecified() || LogicalWidth().IsFitContent()
                || LogicalWidth().IsFillAvailable() || LogicalWidth().IsMinContent());
   }

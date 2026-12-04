@@ -2793,12 +2793,12 @@
         "render-style-storage-path": ["_inheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::BorderCollapse",
+        "render-style-type": "css::computed::BorderCollapse",
         "parser-grammar": "<<values>>"
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/tables.html#borders"
+        "module": "css-tables-3",
+        "url": "https://drafts.csswg.org/css-tables-3/#propdef-border-collapse"
       }
     },
     "border-color": {
@@ -3892,12 +3892,12 @@
         "render-style-storage-path": ["_inheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::CaptionSide",
+        "render-style-type": "css::computed::CaptionSide",
         "parser-grammar": "<<values>>"
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/tables.html#propdef-caption-side"
+        "module": "css-tables-3",
+        "url": "https://drafts.csswg.org/css-tables-3/#propdef-caption-side"
       }
     },
     "clear": {
@@ -4483,12 +4483,12 @@
         "render-style-storage-path": ["_inheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::EmptyCell",
+        "render-style-type": "css::computed::EmptyCells",
         "parser-grammar": "<<values>>"
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS2/tables.html#empty-cells"
+        "module": "css-tables-3",
+        "url": "https://drafts.csswg.org/css-tables-3/#propdef-empty-cells"
       }
     },
     "fill": {
@@ -7483,12 +7483,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::TableLayoutType",
+        "render-style-type": "css::computed::TableLayout",
         "parser-grammar": "<<values>>"
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/tables.html#propdef-table-layout"
+        "module": "css-tables-3",
+        "url": "https://drafts.csswg.org/css-tables-3/#propdef-table-layout"
       }
     },
     "tab-size": {
