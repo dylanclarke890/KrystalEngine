@@ -709,17 +709,6 @@ namespace krys::web
     {
     }
 
-    // If the exposed rect of this layer changes, returns true if this or descendant layers need a flush, for
-    // example to allocate new tiles.
-    KRYS_NODISCARD virtual bool VisibleRectChangeRequiresFlush(const RectF & /* clipRect */) const noexcept
-    {
-      return false;
-    }
-
-    KRYS_NODISCARD static RectF AdjustCoverageRectForMovement(const RectF &coverageRect,
-                                                              const RectF &previousVisibleRect,
-                                                              const RectF &currentVisibleRect) noexcept;
-
     // Return a string with a human readable form of the layer tree, If debug is true pointers for the layers
     // and timing data will be included in the returned string.
     KRYS_NODISCARD utf8_string LayerTreeAsText(EnumSet<LayerTreeAsTextOptions> options = {},

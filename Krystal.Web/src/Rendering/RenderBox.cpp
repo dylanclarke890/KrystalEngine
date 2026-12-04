@@ -443,7 +443,10 @@ namespace krys::web
     if (IsDocumentElementRenderer() || IsBody())
     {
       View().FrameView().RecalculateScrollbarOverlayStyle();
-      // FIXME: Telling the compositor the root's or the body's style changed (rootOrBodyStyleChanged).
+      if (diff != style::DifferenceResult::Equal)
+      {
+        View().Compositor().RootOrBodyStyleChanged(*this, oldStyle);
+      }
     }
 
     if ((oldStyle && !oldStyle->ShapeOutside().IsNone()) || !Style().ShapeOutside().IsNone())

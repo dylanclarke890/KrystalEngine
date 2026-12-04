@@ -54,14 +54,6 @@ namespace krys::web
   class RenderLayerCompositor;
   class Scrollbar;
 
-  enum CompositingLayerType : uint8
-  {
-    NormalCompositingLayer,    // non-tiled layer with backing store
-    TiledCompositingLayer,     // tiled layer (always has backing store)
-    MediaCompositingLayer,     // layer that contains an image, video, WebGL or plugin
-    ContainerCompositingLayer, // layer with no backing store
-  };
-
   /// @brief Controls the compositing behavior for a single RenderLayer. It holds the various GraphicsLayers,
   /// and makes decisions about intra-layer rendering optimizations.
   ///
@@ -124,7 +116,6 @@ namespace krys::web
     bool _canCompositeFilters {false};
     bool _canCompositeBackdropFilters {false};
     bool _backgroundLayerPaintsFixedRootBackground {false};
-    bool _requiresBackgroundLayer {false};
     bool _hasSubpixelRounding {false};
 
   public:
@@ -239,13 +230,6 @@ namespace krys::web
     }
 
     KRYS_NODISCARD bool NeedsRepaintOnCompositedScroll() const noexcept;
-
-    KRYS_NODISCARD bool RequiresBackgroundLayer() const noexcept
-    {
-      return _requiresBackgroundLayer;
-    }
-
-    void SetRequiresBackgroundLayer(bool requiresBackgroundLayer) noexcept;
 
     KRYS_NODISCARD bool HasScrollingLayer() const noexcept
     {
@@ -378,9 +362,6 @@ namespace krys::web
 
     KRYS_NODISCARD LayoutRect ContentsBox() const noexcept;
 
-    // For informative purposes only.
-    KRYS_NODISCARD CompositingLayerType GetCompositingLayerType() const noexcept;
-
     KRYS_NODISCARD GraphicsLayer *LayerForHorizontalScrollbar() const noexcept
     {
       return _layerForHorizontalScrollbar.get();
@@ -408,11 +389,6 @@ namespace krys::web
     KRYS_NODISCARD bool CanCompositeFilters() const noexcept
     {
       return _canCompositeFilters;
-    }
-
-    KRYS_NODISCARD bool CanCompositeBackdropFilters() const noexcept
-    {
-      return _canCompositeBackdropFilters;
     }
 
     // For testing only.
@@ -484,8 +460,6 @@ namespace krys::web
     void SetBackgroundLayerPaintsFixedRootBackground(bool backgroundLayerPaintsFixedRootBackground) noexcept;
 
     KRYS_NODISCARD LayoutSize ContentOffsetInCompositingLayer() const noexcept;
-
-    KRYS_NODISCARD LayoutSize OffsetRelativeToRendererOriginForDescendantLayers() const noexcept;
 
     void EnsureClippingStackLayers(LayerAncestorClippingStack &clippingStack) noexcept;
 

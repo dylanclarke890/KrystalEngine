@@ -990,7 +990,7 @@ namespace krys::web
 
     SetBackgroundLayerPaintsFixedRootBackground(compositor.NeedsFixedRootBackgroundLayer(_owningLayer));
 
-    if (UpdateBackgroundLayer(_backgroundLayerPaintsFixedRootBackground || _requiresBackgroundLayer))
+    if (UpdateBackgroundLayer(_backgroundLayerPaintsFixedRootBackground))
     {
       layerConfigChanged = true;
     }
@@ -1069,6 +1069,11 @@ namespace krys::web
     {
       bool didUpdateContentsRect = false;
       UpdateDirectlyCompositedBoxDecorations(contentsInfo, didUpdateContentsRect);
+    }
+    else if (_isMainFrameRenderViewLayer)
+    {
+      // The view's background shows through the document's wherever that isn't opaque.
+      _graphicsLayer->SetContentsOpaque(!Compositor().ViewHasTransparentBackground());
     }
 
     // Requires layout.
@@ -1659,7 +1664,7 @@ namespace krys::web
 
     UpdateDrawsContent(contentsInfo);
 
-    if (!_isMainFrameRenderViewLayer && !_requiresBackgroundLayer)
+    if (!_isMainFrameRenderViewLayer)
     {
       // For non-root layers, background is always painted by the primary graphics layer.
       krys_debug_assert(!_backgroundLayer);
@@ -2132,17 +2137,6 @@ namespace krys::web
     _backgroundLayerPaintsFixedRootBackground = backgroundLayerPaintsFixedRootBackground;
 
     krys_debug_assert(!_backgroundLayerPaintsFixedRootBackground);
-  }
-
-  void RenderLayerBacking::SetRequiresBackgroundLayer(bool requiresBackgroundLayer) noexcept
-  {
-    if (requiresBackgroundLayer == _requiresBackgroundLayer)
-    {
-      return;
-    }
-
-    _requiresBackgroundLayer = requiresBackgroundLayer;
-    _owningLayer.SetNeedsCompositingConfigurationUpdate();
   }
 
   bool RenderLayerBacking::RequiresLayerForScrollbar(Scrollbar *scrollbar) const noexcept
@@ -3314,21 +3308,6 @@ namespace krys::web
     return _graphicsLayer.get();
   }
 
-  LayoutSize RenderLayerBacking::OffsetRelativeToRendererOriginForDescendantLayers() const noexcept
-  {
-    if (_scrolledContentsLayer)
-    {
-      return ToLayoutSize(ScrollContainerLayerBox(Downcast<RenderBox>(Renderer())).Location());
-    }
-
-    if (HasClippingLayer())
-    {
-      return ToLayoutSize(ClippingLayerBox(Renderer()).Location());
-    }
-
-    return {};
-  }
-
   bool RenderLayerBacking::PaintsIntoWindow() noexcept
   {
     // The view's layer always paints into its graphics layer: compositing is forced.
@@ -4036,21 +4015,6 @@ namespace krys::web
   {
     // FIXME: Tiled backings' margins, once there are tiled backings.
     return CompositedBounds();
-  }
-
-  CompositingLayerType RenderLayerBacking::GetCompositingLayerType() const noexcept
-  {
-    if (_graphicsLayer->UsesContentsLayer())
-    {
-      return MediaCompositingLayer;
-    }
-
-    if (_graphicsLayer->DrawsContent())
-    {
-      return NormalCompositingLayer;
-    }
-
-    return ContainerCompositingLayer;
   }
 
   TextStream &operator<<(TextStream &ts, const RenderLayerBacking &backing) noexcept

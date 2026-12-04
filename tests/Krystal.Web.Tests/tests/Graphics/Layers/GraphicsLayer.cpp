@@ -251,20 +251,6 @@ namespace krys::web::tests
             .contains(u8"(paintingPhases [background, foreground])"));
   }
 
-  TEST_CASE("GraphicsLayer: coverage grows in the direction it moves", "[Graphics][GraphicsLayer]")
-  {
-    // No previous visible rect: just the current one.
-    CHECK(GraphicsLayer::AdjustCoverageRectForMovement({}, {}, {0, 0, 100, 100}) == RectF {0, 0, 100, 100});
-
-    // Moving down by 10 pads the bottom by twice that.
-    CHECK(GraphicsLayer::AdjustCoverageRectForMovement({}, {0, 0, 100, 100}, {0, 10, 100, 100})
-          == RectF {0, 10, 100, 120});
-
-    // Moving left by 10 pads the left by twice that.
-    CHECK(GraphicsLayer::AdjustCoverageRectForMovement({}, {50, 0, 100, 100}, {40, 0, 100, 100})
-          == RectF {20, 0, 120, 100});
-  }
-
   TEST_CASE("GraphicsLayer: animations", "[Graphics][GraphicsLayer]")
   {
     SECTION("names")

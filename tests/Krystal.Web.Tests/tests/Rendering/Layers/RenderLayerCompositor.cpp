@@ -439,6 +439,44 @@ namespace krys::web::tests
     CHECK(fixture.LayerOf(u8"scroller").UsesCompositedScrolling());
   }
 
+  TEST_CASE("RenderLayerCompositor: the root layer is opaque while the document's background is",
+            "[Rendering][RenderLayerCompositor]")
+  {
+    CompositingFixture fixture(u8"<style>html{background:white}</style>");
+    // A host that lets what's behind the view show through wherever the document's background does.
+    fixture.Frame->View()->SetBaseBackgroundColor(Colour(SRGBA<uint8> {0, 0, 0, 0}));
+    auto &rootLayer =
+      *fixture.Frame->View()->GetRenderViewForUpdate()->Layer()->Backing()->GetGraphicsLayer();
+    CHECK(rootLayer.ContentsOpaque());
+
+    REQUIRE_FALSE(fixture.Document->DocumentElement()
+                    ->SetAttribute(u8"style", u8"background:rgba(255,255,255,.5)")
+                    .HasException());
+    fixture.Frame->UpdateRendering();
+    fixture.Frame->UpdateRendering();
+    CHECK_FALSE(rootLayer.ContentsOpaque());
+
+    REQUIRE_FALSE(
+      fixture.Document->DocumentElement()->SetAttribute(u8"style", u8"background:white").HasException());
+    fixture.Frame->UpdateRendering();
+    fixture.Frame->UpdateRendering();
+    CHECK(rootLayer.ContentsOpaque());
+  }
+
+  TEST_CASE("RenderLayerCompositor: scrolling the view moves its contents layer for the next flush",
+            "[Rendering][RenderLayerCompositor]")
+  {
+    CompositingFixture fixture(u8"<div style='height:1000px'></div>");
+    auto *contentsLayer = fixture.Compositor().ScrolledContentsLayer();
+    REQUIRE(contentsLayer);
+    REQUIRE_FALSE(fixture.Frame->IsRenderingUpdateScheduled());
+
+    fixture.Frame->View()->ScrollBy({0, 300});
+    CHECK(contentsLayer->Position() == PointF(0, -300));
+    // The flush that commits the move also updates what's visible of each layer, which tiles follow.
+    CHECK(fixture.Frame->IsRenderingUpdateScheduled());
+  }
+
   TEST_CASE("RenderLayerCompositor: layers draw at the page's device scale factor",
             "[Rendering][RenderLayerCompositor]")
   {

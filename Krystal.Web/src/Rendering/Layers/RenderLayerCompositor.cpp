@@ -623,7 +623,6 @@ namespace krys::web
     const auto &settings = _renderView.GetDocument().GetSettings();
     bool showDebugBorders = settings.ShowDebugBorders;
     bool showRepaintCounter = settings.ShowRepaintCounter;
-    bool acceleratedDrawingEnabled = false;
 
     bool forceCompositingMode = hasAcceleratedCompositing;
 
@@ -641,7 +640,6 @@ namespace krys::web
     _forceCompositingMode = forceCompositingMode;
     _showDebugBorders = showDebugBorders;
     _showRepaintCounter = showRepaintCounter;
-    _acceleratedDrawingEnabled = acceleratedDrawingEnabled;
     // Fixed position layers composite whenever the page does, as the compositing drawing areas set it.
     _acceleratedCompositingForFixedPositionEnabled = hasAcceleratedCompositing;
 
@@ -739,8 +737,6 @@ namespace krys::web
 
       krys_debug_assert(_flushingLayers);
     }
-
-    ++_layerFlushCount;
   }
 
   void RenderLayerCompositor::DidChangePlatformLayerForLayer(RenderLayer &, const GraphicsLayer *) noexcept
@@ -751,22 +747,6 @@ namespace krys::web
   {
     // FIXME: Paint milestones (setLastPaintTime, firePaintRelatedMilestonesIfNeeded), once there are
     // milestones.
-  }
-
-  void RenderLayerCompositor::DidChangeVisibleRect() noexcept
-  {
-    auto *rootLayer = RootGraphicsLayer();
-    if (!rootLayer)
-    {
-      return;
-    }
-
-    RectF visibleRect = VisibleRectForLayerFlushing();
-    bool requiresFlush = rootLayer->VisibleRectChangeRequiresFlush(visibleRect);
-    if (requiresFlush)
-    {
-      ScheduleRenderingUpdate();
-    }
   }
 
   void RenderLayerCompositor::NotifySubsequentFlushRequired(const GraphicsLayer *) noexcept
@@ -788,11 +768,6 @@ namespace krys::web
   void RenderLayerCompositor::UpdateCompositingLayersTimerFired() noexcept
   {
     UpdateCompositingLayers(CompositingUpdateType::AfterLayout);
-  }
-
-  void RenderLayerCompositor::CancelCompositingLayerUpdate() noexcept
-  {
-    _updateCompositingLayersTimer.Stop();
   }
 
   template <typename TApplyFunction>
@@ -877,8 +852,6 @@ namespace krys::web
     {
       return true;
     }
-
-    ++_compositingUpdateCount;
 
     // FIXME: optimize root-only update.
     if (updateRoot->HasDescendantNeedingCompositingRequirementsTraversal()
@@ -2618,14 +2591,6 @@ namespace krys::web
     return overlapMap.OverlapsLayers(layer, extent.Bounds, extent.ClippingScopes);
   }
 
-  void RenderLayerCompositor::FrameViewDidChangeLocation(PointF contentsOffset) noexcept
-  {
-    if (_overflowControlsHostLayer)
-    {
-      _overflowControlsHostLayer->SetPosition(contentsOffset);
-    }
-  }
-
   void RenderLayerCompositor::FrameViewDidChangeSize() noexcept
   {
     if (auto *layer = _renderView.Layer())
@@ -2712,14 +2677,14 @@ namespace krys::web
     UpdateOverflowControlsLayers();
   }
 
-  void RenderLayerCompositor::FrameViewDidLayout() noexcept
-  {
-    // FIXME: Tiled backing coverage (adjustTiledBackingCoverage), once there's a tiled backing.
-  }
-
   void RenderLayerCompositor::RootLayerConfigurationChanged() noexcept
   {
-    // FIXME: Frame layers with a tiled backing, once there are any.
+    auto *layer = _renderView.Layer();
+    if (layer && layer->IsComposited())
+    {
+      layer->SetNeedsCompositingConfigurationUpdate();
+      ScheduleCompositingLayerUpdate();
+    }
   }
 
   void RenderLayerCompositor::UpdateCompositingForLayerTreeAsTextDump() noexcept
@@ -2865,12 +2830,6 @@ namespace krys::web
     }
   }
 
-  void RenderLayerCompositor::ClearBackingForAllLayers() noexcept
-  {
-    ApplyToCompositedLayerIncludingDescendants(*_renderView.Layer(),
-                                               [](RenderLayer &layer) { layer.ClearBacking({}); });
-  }
-
   void RenderLayerCompositor::UpdateRootLayerPosition() noexcept
   {
     if (_rootContentsLayer)
@@ -2882,11 +2841,6 @@ namespace krys::web
     }
 
     UpdateScrollLayerClipping();
-  }
-
-  bool RenderLayerCompositor::Has3DContent() const noexcept
-  {
-    return LayerHas3DContent(RootRenderLayer());
   }
 
   bool RenderLayerCompositor::NeedsToBeComposited(const RenderLayer &layer,
@@ -3800,11 +3754,6 @@ namespace krys::web
     return viewBounds.Intersects(LayoutRect(EnclosingRectI(absoluteBounds)));
   }
 
-  bool RenderLayerCompositor::UseCoordinatedScrollingForLayer(const RenderLayer &layer) const noexcept
-  {
-    return layer.IsRenderViewLayer() && HasCoordinatedScrolling();
-  }
-
   ScrollPositioningBehavior RenderLayerCompositor::LayerScrollBehahaviorRelativeToCompositedAncestor(
     const RenderLayer &layer, const RenderLayer &compositedAncestor) noexcept
   {
@@ -3846,13 +3795,6 @@ namespace krys::web
       return ScrollPositioningBehavior::Stationary;
     }
 
-    return ScrollPositioningBehavior::None;
-  }
-
-  ScrollPositioningBehavior
-    RenderLayerCompositor::ComputeCoordinatedPositioningForLayer(const RenderLayer &,
-                                                                 const RenderLayer *) noexcept
-  {
     return ScrollPositioningBehavior::None;
   }
 
@@ -4432,11 +4374,6 @@ namespace krys::web
     RootLayerAttachmentChanged();
   }
 
-  void RenderLayerCompositor::UpdateRootLayerAttachment() noexcept
-  {
-    EnsureRootLayer();
-  }
-
   void RenderLayerCompositor::RootLayerAttachmentChanged() noexcept
   {
     if (_rootLayerAttachment == RootLayerUnattached)
@@ -4453,48 +4390,6 @@ namespace krys::web
     }
 
     // FIXME: Page overlays (the document overlays' layer), once there are any.
-  }
-
-  bool RenderLayerCompositor::LayerHas3DContent(const RenderLayer &layer) const noexcept
-  {
-    const RenderStyle &style = layer.Renderer().Style();
-
-    if (style.Preserves3D() || style.HasPerspective() || StyleHas3DTransformOperation(style))
-    {
-      return true;
-    }
-
-    const_cast<RenderLayer &>(layer).UpdateLayerListsIfNeeded();
-
-#if KRYS_DEBUG
-    LayerListMutationDetector mutationChecker(const_cast<RenderLayer &>(layer));
-#endif
-
-    for (auto *renderLayer : layer.NegativeZOrderLayers())
-    {
-      if (LayerHas3DContent(*renderLayer))
-      {
-        return true;
-      }
-    }
-
-    for (auto *renderLayer : layer.PositiveZOrderLayers())
-    {
-      if (LayerHas3DContent(*renderLayer))
-      {
-        return true;
-      }
-    }
-
-    for (auto *renderLayer : layer.NormalFlowLayers())
-    {
-      if (LayerHas3DContent(*renderLayer))
-      {
-        return true;
-      }
-    }
-
-    return false;
   }
 
   void RenderLayerCompositor::DeviceOrPageScaleFactorChanged() noexcept
