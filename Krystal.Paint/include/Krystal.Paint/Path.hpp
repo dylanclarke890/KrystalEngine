@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
-#include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -36,8 +36,9 @@ namespace krys
   class Path
   {
   private:
-    List<PathVerb> _verbs;
-    List<Vec2f> _points;
+    // Inline room for a rounded rect (10 verbs and 17 points), so most paths don't allocate.
+    SmallList<PathVerb, 12> _verbs;
+    SmallList<Vec2f, 17> _points;
     Vec2f _contourStart;
     bool _hasCurrentPoint {false};
 
