@@ -10,7 +10,6 @@
 #include "Krystal.Web/Style/Values/Contain/Contain.hpp"
 #include "Krystal.Web/Style/Values/Contain/ContainerName.hpp"
 #include "Krystal.Web/Style/Values/CounterStyles/CounterStyle.hpp"
-#include "Krystal.Web/Style/Values/CSS2/ZIndex.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Display/Order.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp"
@@ -46,16 +45,6 @@ namespace krys::web::style::tests
   TEST_CASE_METHOD(BuilderFixture, "Style integers and their keywords",
                    "[Style][Values][KeywordAndLengthGroups]")
   {
-    SECTION("z-index")
-    {
-      CHECK(Convert<ZIndex>(PropertyId::ZIndex, u8"auto").IsAuto());
-      CHECK(Convert<ZIndex>(PropertyId::ZIndex, u8"-3").TryValue() == ZIndex::Value {-3});
-      CHECK(Serialised(ZIndex {css::keywords::Auto {}}) == "auto");
-      CHECK(Serialised(ZIndex {7}) == "7");
-      CHECK_FALSE(CanBlend(ZIndex {css::keywords::Auto {}}, ZIndex {1}));
-      CHECK(Blending<ZIndex> {}.Blend(ZIndex {0}, ZIndex {10}, BlendingContext {0.5}) == ZIndex {5});
-    }
-
     SECTION("order, orphans, widows and column-count")
     {
       CHECK(Convert<Order>(PropertyId::Order, u8"-2").Value == -2);

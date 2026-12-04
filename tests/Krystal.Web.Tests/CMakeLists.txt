@@ -207,9 +207,11 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/CSSOM/PropertySetCSSDescriptors.cpp
   tests/Css/CSSOM/StyleSheetList.cpp
   tests/Css/Modules/CounterStyles/CounterStyle.cpp
+  tests/Css/Modules/CSS2/CSS2Computed.cpp
   tests/Css/Modules/Fonts/CSSFontSelector.cpp
   tests/Css/Modules/Fonts/FontFace.cpp
   tests/Css/Modules/Highlights/Highlight.cpp
+  tests/Css/Modules/Tables/TablesComputed.cpp
   tests/Css/Rules/StyleSheetContents.cpp
   tests/Geometry/DOMMatrix.cpp
   tests/Geometry/DOMPoint.cpp
@@ -862,7 +864,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Values/Color/ColorConversion.cpp
   tests/Style/Values/Color/DynamicRangeLimit.cpp
   tests/Style/Values/Content/Content.cpp
-  tests/Style/Values/CSS2/BorderSpacing.cpp
   tests/Style/Values/FilterEffects/Filters.cpp
   tests/Style/Values/Fonts/Fonts.cpp
   tests/Style/Values/Grid/GridPosition.cpp

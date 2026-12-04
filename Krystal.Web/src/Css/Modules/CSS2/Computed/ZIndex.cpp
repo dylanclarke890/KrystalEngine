@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/CSS2/ZIndex.hpp"
+#include "Krystal.Web/Css/Modules/CSS2/Computed/ZIndex.hpp"
 
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -33,23 +33,28 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  ZIndex CSSValueConversion<ZIndex>::operator()(BuilderState &state, const css::Value &value) noexcept
+  css::computed::ZIndex
+    CSSValueConversion<css::computed::ZIndex>::operator()(BuilderState &state,
+                                                          const css::Value &value) noexcept
   {
     if (value.ValueId() == css::ValueId::Auto)
     {
       return css::keywords::Auto {};
     }
-    return ConvertCSSValueToStyle<ZIndex::Value>(state, value);
+    return ConvertCSSValueToStyle<css::computed::ZIndex::Value>(state, value);
   }
 
   // MARK: - Blending
 
-  bool Blending<ZIndex>::CanBlend(const ZIndex &a, const ZIndex &b) noexcept
+  bool Blending<css::computed::ZIndex>::CanBlend(const css::computed::ZIndex &a,
+                                                 const css::computed::ZIndex &b) noexcept
   {
     return !a.IsAuto() && !b.IsAuto();
   }
 
-  ZIndex Blending<ZIndex>::Blend(const ZIndex &a, const ZIndex &b, const BlendingContext &context) noexcept
+  css::computed::ZIndex Blending<css::computed::ZIndex>::Blend(const css::computed::ZIndex &a,
+                                                               const css::computed::ZIndex &b,
+                                                               const BlendingContext &context) noexcept
   {
     if (context.IsDiscrete)
     {

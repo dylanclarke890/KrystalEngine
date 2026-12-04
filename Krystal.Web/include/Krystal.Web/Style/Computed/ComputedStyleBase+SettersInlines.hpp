@@ -237,7 +237,7 @@ namespace krys::web::style
     KRYS_SET(_rareInheritedData, UsedTouchAction, touchAction);
   }
 
-  inline void ComputedStyleBase::SetUsedZIndex(ZIndex index) noexcept
+  inline void ComputedStyleBase::SetUsedZIndex(css::computed::ZIndex index) noexcept
   {
     KRYS_SET_NESTED_PAIR(_nonInheritedData, BoxData, HasAutoUsedZIndex, static_cast<uint8>(index._isAuto),
                          UsedZIndexValue, index._value);

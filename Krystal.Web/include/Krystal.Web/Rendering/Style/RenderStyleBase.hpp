@@ -161,9 +161,9 @@ namespace krys::web
 
     inline void SetUsedTouchAction(style::TouchAction) noexcept;
 
-    KRYS_NODISCARD inline style::ZIndex UsedZIndex() const noexcept;
+    KRYS_NODISCARD inline css::computed::ZIndex UsedZIndex() const noexcept;
 
-    inline void SetUsedZIndex(style::ZIndex) noexcept;
+    inline void SetUsedZIndex(css::computed::ZIndex) noexcept;
 
     // MARK: - Pseudo element/style
 

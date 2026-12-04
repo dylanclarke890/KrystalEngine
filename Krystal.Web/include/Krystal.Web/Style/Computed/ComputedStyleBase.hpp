@@ -91,7 +91,9 @@ namespace krys::web
     struct MarginEdge;
     struct MarginTrim;
     struct PaddingEdge;
+    struct ZIndex;
 
+    using BorderSpacing = MinimallySerialisingSpaceSeparatedSize<style::Length<NonNegativeUnzoomed>>;
     using MarginBox = MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
     using PaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
   }
@@ -256,7 +258,6 @@ namespace krys::web
     struct Widows;
     struct WillChange;
     struct WordSpacing;
-    struct ZIndex;
     struct Zoom;
     struct ZoomFactor;
 
@@ -280,7 +281,6 @@ namespace krys::web
     using Animations = CoordinatedValueList<Animation>;
     using BackgroundLayers = CoordinatedValueList<BackgroundLayer>;
     using BorderRadiusValue = css::MinimallySerialisingSpaceSeparatedSize<LengthPercentage<css::NonNegative>>;
-    using BorderSpacing = css::MinimallySerialisingSpaceSeparatedSize<Length<css::NonNegativeUnzoomed>>;
     using BoxShadows = Shadows<BoxShadow>;
     using FlexGrow = Number<css::NonNegative, float>;
     using FlexShrink = Number<css::NonNegative, float>;
@@ -468,9 +468,9 @@ namespace krys::web
 
       inline void SetUsedTouchAction(TouchAction) noexcept;
 
-      KRYS_NODISCARD inline ZIndex UsedZIndex() const noexcept;
+      KRYS_NODISCARD inline css::computed::ZIndex UsedZIndex() const noexcept;
 
-      inline void SetUsedZIndex(ZIndex) noexcept;
+      inline void SetUsedZIndex(css::computed::ZIndex) noexcept;
 
       // MARK: - Pseudo element/style
 

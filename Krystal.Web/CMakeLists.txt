@@ -359,6 +359,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyle.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyleDescriptors.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp
+  include/Krystal.Web/Css/Modules/CSS2/Computed/ZIndex.hpp
   include/Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp
   include/Krystal.Web/Css/Modules/Fonts/DocumentFontLoader.hpp
   include/Krystal.Web/Css/Modules/Fonts/FontFace.hpp
@@ -369,6 +370,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Fonts/SegmentedFontFace.hpp
   include/Krystal.Web/Css/Modules/Highlights/Highlight.hpp
   include/Krystal.Web/Css/Modules/Highlights/HighlightRegistry.hpp
+  include/Krystal.Web/Css/Modules/Tables/Computed/BorderSpacing.hpp
   include/Krystal.Web/Css/Rules/StyleSheetContents.hpp
   include/Krystal.Web/Css/Values/ComputedStyleDependencies.hpp
   include/Krystal.Web/Css/CSSOM/DOMCSSNamespace.hpp
@@ -784,6 +786,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/CounterStyles/CounterStyle.cpp
   src/Css/Modules/CounterStyles/CounterStyleDescriptors.cpp
   src/Css/Modules/CounterStyles/CounterStyleRegistry.cpp
+  src/Css/Modules/CSS2/Computed/ZIndex.cpp
   src/Css/Modules/Fonts/CSSFontSelector.cpp
   src/Css/Modules/Fonts/DocumentFontLoader.cpp
   src/Css/Modules/Fonts/FontFace.cpp
@@ -793,6 +796,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Fonts/SegmentedFontFace.cpp
   src/Css/Modules/Highlights/Highlight.cpp
   src/Css/Modules/Highlights/HighlightRegistry.cpp
+  src/Css/Modules/Tables/Computed/BorderSpacing.cpp
   src/Css/Rules/StyleSheetContents.cpp
   src/Css/Values/ComputedStyleDependencies.cpp
   src/Css/CSSOM/DOMCSSNamespace.cpp
@@ -3189,8 +3193,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Content/Content.hpp
   include/Krystal.Web/Style/Values/Content/Quotes.hpp
   include/Krystal.Web/Style/Values/CounterStyles/CounterStyle.hpp
-  include/Krystal.Web/Style/Values/CSS2/BorderSpacing.hpp
-  include/Krystal.Web/Style/Values/CSS2/ZIndex.hpp
   include/Krystal.Web/Style/Values/CSSValueConversion.hpp
   include/Krystal.Web/Style/Values/Display/Order.hpp
   include/Krystal.Web/Style/Values/Easing/CubicBezierEasingFunction.hpp
@@ -3515,8 +3517,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Content/Content.cpp
   src/Style/Values/Content/Quotes.cpp
   src/Style/Values/CounterStyles/CounterStyle.cpp
-  src/Style/Values/CSS2/BorderSpacing.cpp
-  src/Style/Values/CSS2/ZIndex.cpp
   src/Style/Values/Easing/CubicBezierEasingFunction.cpp
   src/Style/Values/Easing/EasingFunction.cpp
   src/Style/Values/Easing/LinearEasingFunction.cpp

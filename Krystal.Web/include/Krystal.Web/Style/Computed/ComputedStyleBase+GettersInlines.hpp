@@ -236,7 +236,7 @@ namespace krys::web::style
     return _rareInheritedData->UsedTouchAction;
   }
 
-  inline ZIndex ComputedStyleBase::UsedZIndex() const noexcept
+  inline css::computed::ZIndex ComputedStyleBase::UsedZIndex() const noexcept
   {
     return _nonInheritedData->BoxData->UsedZIndex();
   }

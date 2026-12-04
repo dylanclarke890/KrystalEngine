@@ -139,7 +139,7 @@ namespace krys::web::style
 
   // FIXME: Support generating properties that have their storage spread out
 
-  inline void ComputedStyleProperties::SetSpecifiedZIndex(ZIndex index) noexcept
+  inline void ComputedStyleProperties::SetSpecifiedZIndex(css::computed::ZIndex index) noexcept
   {
     KRYS_SET_NESTED_PAIR(_nonInheritedData, BoxData, HasAutoSpecifiedZIndex,
                          static_cast<uint8>(index._isAuto), SpecifiedZIndexValue, index._value);

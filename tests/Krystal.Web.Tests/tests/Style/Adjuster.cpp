@@ -191,24 +191,24 @@ namespace krys::web::style::tests
     {
       // z-index only applies to positioned boxes...
       CHECK(Adjusted(u8"z-index: 5", &div)->UsedZIndex().IsAuto());
-      CHECK(Adjusted(u8"z-index: 5; position: relative", &div)->UsedZIndex() == ZIndex {5});
+      CHECK(Adjusted(u8"z-index: 5; position: relative", &div)->UsedZIndex() == css::computed::ZIndex {5});
       // ... and flex and grid items.
       auto flex = Adjusted(u8"display: flex");
-      CHECK(Adjusted(u8"z-index: 5", &div, flex.get())->UsedZIndex() == ZIndex {5});
+      CHECK(Adjusted(u8"z-index: 5", &div, flex.get())->UsedZIndex() == css::computed::ZIndex {5});
 
       // Auto becomes 0 for stacking contexts and the document element.
-      CHECK(Adjusted(u8"opacity: 0.5", &div)->UsedZIndex() == ZIndex {0});
-      CHECK(Adjusted(u8"transform: scale(2)", &div)->UsedZIndex() == ZIndex {0});
-      CHECK(Adjusted(u8"position: fixed", &div)->UsedZIndex() == ZIndex {0});
-      CHECK(Adjusted(u8"", Document->DocumentElement().get())->UsedZIndex() == ZIndex {0});
+      CHECK(Adjusted(u8"opacity: 0.5", &div)->UsedZIndex() == css::computed::ZIndex {0});
+      CHECK(Adjusted(u8"transform: scale(2)", &div)->UsedZIndex() == css::computed::ZIndex {0});
+      CHECK(Adjusted(u8"position: fixed", &div)->UsedZIndex() == css::computed::ZIndex {0});
+      CHECK(Adjusted(u8"", Document->DocumentElement().get())->UsedZIndex() == css::computed::ZIndex {0});
       CHECK(Adjusted(u8"position: relative", &div)->UsedZIndex().IsAuto());
     }
 
     SECTION("The builder's adjustments")
     {
       // The builder already sets the used z-index that doesn't depend on the element or parent.
-      CHECK(Build(u8"opacity: 0.5")->UsedZIndex() == ZIndex {0});
-      CHECK(Build(u8"z-index: 3; position: absolute")->UsedZIndex() == ZIndex {3});
+      CHECK(Build(u8"opacity: 0.5")->UsedZIndex() == css::computed::ZIndex {0});
+      CHECK(Build(u8"z-index: 3; position: absolute")->UsedZIndex() == css::computed::ZIndex {3});
       CHECK(Build(u8"z-index: 3")->UsedZIndex().IsAuto());
     }
 

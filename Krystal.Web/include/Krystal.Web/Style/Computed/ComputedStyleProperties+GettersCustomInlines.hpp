@@ -83,7 +83,7 @@ namespace krys::web::style
     return {_rareInheritedData->CursorImages, static_cast<web::CursorType>(_inheritedFlags.CursorType)};
   }
 
-  inline ZIndex ComputedStyleProperties::SpecifiedZIndex() const noexcept
+  inline css::computed::ZIndex ComputedStyleProperties::SpecifiedZIndex() const noexcept
   {
     return _nonInheritedData->BoxData->SpecifiedZIndex();
   }

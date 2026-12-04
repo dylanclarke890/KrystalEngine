@@ -28,21 +28,24 @@
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
 #include "Krystal.Web/Style/Values/Primitives/PrimitiveNumeric.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   /// @brief One of `border-spacing`'s lengths.
-  using BorderSpacingLength = Length<css::NonNegativeUnzoomed>;
+  using BorderSpacingLength = style::Length<NonNegativeUnzoomed>;
 
   /// @brief The horizontal (`Width()`) and vertical (`Height()`) spacing between a table's cells.
   // <'border-spacing'> = <length [0,∞]>{1,2}
-  // https://drafts.csswg.org/css2/#propdef-border-spacing
-  using BorderSpacing = css::MinimallySerialisingSpaceSeparatedSize<BorderSpacingLength>;
+  // https://drafts.csswg.org/css-tables-3/#propdef-border-spacing
+  using BorderSpacing = MinimallySerialisingSpaceSeparatedSize<BorderSpacingLength>;
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<BorderSpacing>
+  struct CSSValueConversion<css::computed::BorderSpacing>
   {
-    KRYS_NODISCARD BorderSpacing operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::BorderSpacing operator()(BuilderState &, const css::Value &) noexcept;
   };
 }

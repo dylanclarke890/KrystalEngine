@@ -35,7 +35,7 @@ namespace krys::web::style
 {
   // MARK: - Non-property initial values
 
-  constexpr ZIndex ComputedStyle::InitialUsedZIndex() noexcept
+  constexpr css::computed::ZIndex ComputedStyle::InitialUsedZIndex() noexcept
   {
     return css::keywords::Auto {};
   }

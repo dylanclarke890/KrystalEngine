@@ -181,7 +181,7 @@ namespace krys::web
     return _computedStyle.UsedTouchAction();
   }
 
-  inline style::ZIndex RenderStyleBase::UsedZIndex() const noexcept
+  inline css::computed::ZIndex RenderStyleBase::UsedZIndex() const noexcept
   {
     return _computedStyle.UsedZIndex();
   }

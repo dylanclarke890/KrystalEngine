@@ -125,7 +125,7 @@ namespace krys::web::style
 
     // MARK: - Non-property initial values.
 
-    KRYS_NODISCARD constexpr static ZIndex InitialUsedZIndex() noexcept;
+    KRYS_NODISCARD constexpr static css::computed::ZIndex InitialUsedZIndex() noexcept;
 
   private:
     friend class web::RenderStyleBase;

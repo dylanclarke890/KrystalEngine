@@ -176,7 +176,7 @@ namespace krys::web
     _computedStyle.SetUsedContentVisibility(usedContentVisibility);
   }
 
-  inline void RenderStyleBase::SetUsedZIndex(style::ZIndex index) noexcept
+  inline void RenderStyleBase::SetUsedZIndex(css::computed::ZIndex index) noexcept
   {
     _computedStyle.SetUsedZIndex(index);
   }

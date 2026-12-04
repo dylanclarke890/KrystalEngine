@@ -37,12 +37,15 @@ namespace krys::web::style
 {
   class ComputedStyleBase;
   class ComputedStyleProperties;
+}
 
+namespace krys::web::css::computed
+{
   // <'z-index'> = auto | <integer>
   // https://drafts.csswg.org/css2/#propdef-z-index
   struct ZIndex
   {
-    using Value = Integer<>;
+    using Value = style::Integer<>;
 
     constexpr ZIndex(css::keywords::Auto) noexcept
     {
@@ -56,8 +59,7 @@ namespace krys::web::style
     {
     }
 
-    constexpr ZIndex(css::ValueLiteral<css::IntegerUnit::Integer> literal) noexcept
-        : _isAuto {false}, _value {literal}
+    constexpr ZIndex(ValueLiteral<IntegerUnit::Integer> literal) noexcept : _isAuto {false}, _value {literal}
     {
     }
 
@@ -96,8 +98,8 @@ namespace krys::web::style
     // `css::ValueOrKeyword` to preserve the entire `int` value range for `z-index`. If we determine its ok
     // for `z-index` to only have `MAX_INT - 1` values, we can switch this out for `css::ValueOrKeyword`
     // with a custom `MarkableTraits`.
-    friend class ComputedStyleBase;
-    friend class ComputedStyleProperties;
+    friend class style::ComputedStyleBase;
+    friend class style::ComputedStyleProperties;
     friend class web::RenderStyle;
     friend class web::RenderStyleProperties;
     friend class web::StyleBoxData;
@@ -109,24 +111,29 @@ namespace krys::web::style
     bool _isAuto {true};
     Value _value {0};
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<ZIndex>
+  struct CSSValueConversion<css::computed::ZIndex>
   {
-    KRYS_NODISCARD ZIndex operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ZIndex operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<ZIndex>
+  struct Blending<css::computed::ZIndex>
   {
-    KRYS_NODISCARD static bool CanBlend(const ZIndex &, const ZIndex &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::ZIndex &,
+                                        const css::computed::ZIndex &) noexcept;
 
-    KRYS_NODISCARD static ZIndex Blend(const ZIndex &, const ZIndex &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD static css::computed::ZIndex
+      Blend(const css::computed::ZIndex &, const css::computed::ZIndex &, const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::ZIndex)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ZIndex)

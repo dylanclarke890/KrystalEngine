@@ -27,8 +27,8 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Css/Modules/CSS2/Computed/ZIndex.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/CSS2/ZIndex.hpp"
 #include "Krystal.Web/Style/Values/Inline/VerticalAlign.hpp"
 #include "Krystal.Web/Style/Values/Sizing/MaximumSize.hpp"
 #include "Krystal.Web/Style/Values/Sizing/MinimumSize.hpp"
@@ -64,15 +64,15 @@ namespace krys::web
     uint8 BoxSizing : 1 {static_cast<uint8>(web::BoxSizing::ContentBox)};
     uint8 BoxDecorationBreak : 1 {static_cast<uint8>(web::BoxDecorationBreak::Slice)};
 
-    style::ZIndex::Value SpecifiedZIndexValue;
-    style::ZIndex::Value UsedZIndexValue;
+    css::computed::ZIndex::Value SpecifiedZIndexValue;
+    css::computed::ZIndex::Value UsedZIndexValue;
 
-    KRYS_NODISCARD style::ZIndex SpecifiedZIndex() const noexcept
+    KRYS_NODISCARD css::computed::ZIndex SpecifiedZIndex() const noexcept
     {
       return {static_cast<bool>(HasAutoSpecifiedZIndex), SpecifiedZIndexValue};
     }
 
-    KRYS_NODISCARD style::ZIndex UsedZIndex() const noexcept
+    KRYS_NODISCARD css::computed::ZIndex UsedZIndex() const noexcept
     {
       return {static_cast<bool>(HasAutoUsedZIndex), UsedZIndexValue};
     }

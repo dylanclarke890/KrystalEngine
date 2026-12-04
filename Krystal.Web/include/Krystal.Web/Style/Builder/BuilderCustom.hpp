@@ -141,7 +141,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline BorderSpacing ForwardInheritedValue(const BorderSpacing &value) noexcept
+  KRYS_NODISCARD inline css::computed::BorderSpacing
+    ForwardInheritedValue(const css::computed::BorderSpacing &value) noexcept
   {
     auto copy = value;
     return copy;
