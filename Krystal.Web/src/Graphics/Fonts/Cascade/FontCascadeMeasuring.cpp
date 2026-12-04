@@ -245,7 +245,7 @@ namespace krys::web
     {
       return *_simplifiedMeasuring[character];
     }
-    bool result = WidthIterator::CharacterCanUseSimplifiedTextMeasuring(character, true);
+    bool result = WidthIterator::CharacterCanUseSimplifiedTextMeasuring(character);
     if (result)
     {
       const auto glyph = GlyphDataForCharacter(character, false, fontVariant);

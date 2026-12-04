@@ -117,14 +117,30 @@ namespace krys::web::tests
       CHECK(it.LastGlyphOverflow() == 0);
     }
 
+    SECTION("Characters that draw nothing are passed over")
+    {
+      // A zero width space has no glyph, but advancing over it still moves past it (SVG text metrics stop
+      // when the index doesn't move).
+      TextRun run {.Text = u8"a​b​"};
+      WidthIterator it {cascade, run};
+      GlyphBuffer buffer;
+      it.Advance(1, buffer);
+      it.Advance(4, buffer);
+      CHECK(it.CurrentCharacterIndex() == 4);
+      it.Advance(run.Length(), buffer);
+      CHECK(it.CurrentCharacterIndex() == run.Length());
+      CHECK(buffer.Size() == 2);
+      CHECK(it.RunWidthSoFar() == 32);
+    }
+
     SECTION("Characters for simplified measuring")
     {
-      CHECK(WidthIterator::CharacterCanUseSimplifiedTextMeasuring(U'a', true));
-      CHECK(WidthIterator::CharacterCanUseSimplifiedTextMeasuring(U'\n', false));
-      CHECK_FALSE(WidthIterator::CharacterCanUseSimplifiedTextMeasuring(U'\t', false));
-      CHECK_FALSE(WidthIterator::CharacterCanUseSimplifiedTextMeasuring(text::ZeroWidthJoiner, true));
-      CHECK_FALSE(WidthIterator::CharacterCanUseSimplifiedTextMeasuring(text::HiraganaLetterSmallA, true));
-      CHECK_FALSE(WidthIterator::CharacterCanUseSimplifiedTextMeasuring(U'\u0001', true));
+      CHECK(WidthIterator::CharacterCanUseSimplifiedTextMeasuring(U'a'));
+      CHECK(WidthIterator::CharacterCanUseSimplifiedTextMeasuring(U'\n'));
+      CHECK_FALSE(WidthIterator::CharacterCanUseSimplifiedTextMeasuring(U'\t'));
+      CHECK_FALSE(WidthIterator::CharacterCanUseSimplifiedTextMeasuring(text::ZeroWidthJoiner));
+      CHECK_FALSE(WidthIterator::CharacterCanUseSimplifiedTextMeasuring(text::HiraganaLetterSmallA));
+      CHECK_FALSE(WidthIterator::CharacterCanUseSimplifiedTextMeasuring(U'\u0001'));
     }
   }
 

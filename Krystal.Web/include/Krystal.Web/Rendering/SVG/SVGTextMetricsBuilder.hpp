@@ -33,7 +33,7 @@ namespace krys::web
   class RenderElement;
   class RenderSVGInlineText;
   class RenderSVGText;
-  struct WidthIterator;
+  class WidthIterator;
 
   /// @brief Measures the characters of SVG text renderers, and maps the positioning data of the whole text
   /// onto them.
