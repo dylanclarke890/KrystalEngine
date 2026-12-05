@@ -4030,7 +4030,7 @@
         "style-extractor-custom": true,
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Content",
+        "render-style-type": "css::computed::Content",
         "separator": " ",
         "parser-function": "ConsumeContent",
         "parser-grammar": "none | normal | [ <image> | open-quote | close-quote | no-open-quote | no-close-quote | attr(<custom-ident>,<declaration-value>?) | counter(<counter-name>, <counter-style>?) | counters(<counter-name>, <string>, <counter-style>?) ]+",
@@ -4040,7 +4040,7 @@
       },
       "specification": {
         "module": "css-content",
-        "url": "https://www.w3.org/TR/css-content-3/#content-property"
+        "url": "https://drafts.csswg.org/css-content-3/#propdef-content"
       }
     },
     "corner-shape": {
@@ -7069,7 +7069,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Quotes",
+        "render-style-type": "css::computed::Quotes",
         "parser-function": "ConsumeQuotes",
         "parser-grammar": "auto | none | [ <string> <string> ]+",
         "parser-grammar-unused": true,
@@ -7077,7 +7077,7 @@
       },
       "specification": {
         "module": "css-content",
-        "url": "https://www.w3.org/TR/css-content-3/#quotes-property"
+        "url": "https://drafts.csswg.org/css-content-3/#propdef-quotes"
       }
     },
     "r": {

@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'quote'> = auto | none | [ <string> <string> ]+
   // https://www.w3.org/TR/css-content-3/#propdef-quotes
@@ -74,14 +74,17 @@ namespace krys::web::style
   private:
     Variant<css::keywords::Auto, css::keywords::None, Data> _value;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<Quotes>
+  struct CSSValueConversion<css::computed::Quotes>
   {
-    KRYS_NODISCARD Quotes operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Quotes operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::Quotes)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Quotes)

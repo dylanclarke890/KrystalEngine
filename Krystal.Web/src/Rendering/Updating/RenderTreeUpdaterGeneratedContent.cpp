@@ -97,7 +97,7 @@ namespace krys::web
     update();
   }
 
-  static RenderPtr<RenderObject> CreateContentRenderer(const style::Content::Text &value,
+  static RenderPtr<RenderObject> CreateContentRenderer(const css::computed::Content::Text &value,
                                                        const Maybe<utf8_string> &altText, Document &document,
                                                        const RenderStyle &) noexcept
   {
@@ -111,7 +111,7 @@ namespace krys::web
     return contentRenderer;
   }
 
-  static RenderPtr<RenderObject> CreateContentRenderer(const style::Content::Image &value,
+  static RenderPtr<RenderObject> CreateContentRenderer(const css::computed::Content::Image &value,
                                                        const Maybe<utf8_string> &altText, Document &document,
                                                        const RenderStyle &pseudoStyle) noexcept
   {
@@ -123,14 +123,14 @@ namespace krys::web
     return contentRenderer;
   }
 
-  static RenderPtr<RenderObject> CreateContentRenderer(const style::Content::Counter &value,
+  static RenderPtr<RenderObject> CreateContentRenderer(const css::computed::Content::Counter &value,
                                                        const Maybe<utf8_string> &, Document &document,
                                                        const RenderStyle &) noexcept
   {
     return CreateRenderer<RenderCounter>(document, value);
   }
 
-  static RenderPtr<RenderObject> CreateContentRenderer(const style::Content::Quote &value,
+  static RenderPtr<RenderObject> CreateContentRenderer(const css::computed::Content::Quote &value,
                                                        const Maybe<utf8_string> &, Document &document,
                                                        const RenderStyle &pseudoStyle) noexcept
   {

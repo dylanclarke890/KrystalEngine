@@ -125,6 +125,7 @@ namespace krys::web
     struct Contain;
     struct ContainIntrinsicSize;
     struct ContainerNames;
+    struct Content;
     struct CornerShapeValue;
     struct DynamicRangeLimit;
     struct GapGutter;
@@ -140,6 +141,7 @@ namespace krys::web
     struct Orphans;
     struct PaddingEdge;
     struct PreferredSize;
+    struct Quotes;
     struct Widows;
     struct ZIndex;
 
@@ -170,7 +172,6 @@ namespace krys::web
     struct ClipPath;
     struct ColumnCount;
     struct ColumnWidth;
-    struct Content;
     struct Cursor;
     struct Filter;
     struct FlexBasis;
@@ -227,7 +228,6 @@ namespace krys::web
     struct PositionY;
     struct ProgressTimelineAxes;
     struct ProgressTimelineNames;
-    struct Quotes;
     struct RepeatStyle;
     struct Rotate;
     struct Scale;

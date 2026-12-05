@@ -221,6 +221,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/CSSOM/MediaQueryList.cpp
   tests/Css/CSSOM/PropertySetCSSDescriptors.cpp
   tests/Css/CSSOM/StyleSheetList.cpp
+  tests/Css/Modules/Content/ContentComputed.cpp
+  tests/Css/Modules/Content/ContentParsing.cpp
   tests/Css/Modules/CounterStyles/CounterStyle.cpp
   tests/Css/Modules/CSS2/CSS2Computed.cpp
   tests/Css/Modules/Display/DisplayComputed.cpp
@@ -248,7 +250,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/Animations.cpp
   tests/Css/Properties/Consumers/Attr.cpp
   tests/Css/Properties/Consumers/Background.cpp
-  tests/Css/Properties/Consumers/Content.cpp
   tests/Css/Properties/Consumers/CounterStyles.cpp
   tests/Css/Properties/Consumers/Definitions.cpp
   tests/Css/Properties/Consumers/Filter.cpp
@@ -871,7 +872,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Values/AnchorPosition/AnchorPosition.cpp
   tests/Style/Values/Animations/AnimationGroups.cpp
   tests/Style/Values/Backgrounds/Backgrounds.cpp
-  tests/Style/Values/Content/Content.cpp
   tests/Style/Values/FilterEffects/Filters.cpp
   tests/Style/Values/Fonts/Fonts.cpp
   tests/Style/Values/Grid/GridPosition.cpp

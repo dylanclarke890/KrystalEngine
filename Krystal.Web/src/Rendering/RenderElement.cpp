@@ -117,7 +117,7 @@ namespace krys::web
     krys_debug_assert(!_firstChild);
   }
 
-  static RefPtr<StyleImage> MinimallySupportedContentDataImage(const style::Content &content) noexcept
+  static RefPtr<StyleImage> MinimallySupportedContentDataImage(const css::computed::Content &content) noexcept
   {
     // Minimal support for content properties replacing an entire element.
     // Works only if we have exactly one piece of content and it's a URL.
@@ -131,7 +131,7 @@ namespace krys::web
     {
       return nullptr;
     }
-    auto *image = std::get_if<style::Content::Image>(&data->List[0]);
+    auto *image = std::get_if<css::computed::Content::Image>(&data->List[0]);
     if (!image)
     {
       return nullptr;
@@ -139,7 +139,7 @@ namespace krys::web
     return ShareRefPtr(image->Value.Value.get());
   }
 
-  bool RenderElement::IsContentDataSupported(const style::Content &content) noexcept
+  bool RenderElement::IsContentDataSupported(const css::computed::Content &content) noexcept
   {
     return MinimallySupportedContentDataImage(content) != nullptr;
   }

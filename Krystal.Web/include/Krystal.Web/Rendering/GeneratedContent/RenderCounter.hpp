@@ -27,8 +27,8 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/Css/Modules/Content/Computed/Content.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Style/Values/Content/Content.hpp"
 
 namespace krys::web::css
 {
@@ -47,12 +47,12 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderCounter);
 
   private:
-    style::Content::Counter _counter;
+    css::computed::Content::Counter _counter;
     WeakPtr<CounterNode> _counterNode;
     WeakPtr<RenderCounter> _nextForSameCounter;
 
   public:
-    RenderCounter(Document &document, style::Content::Counter counter) noexcept;
+    RenderCounter(Document &document, css::computed::Content::Counter counter) noexcept;
 
     ~RenderCounter() noexcept override;
 

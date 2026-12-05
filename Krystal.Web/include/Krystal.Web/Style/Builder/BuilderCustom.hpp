@@ -176,7 +176,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline Content ForwardInheritedValue(const Content &value) noexcept
+  KRYS_NODISCARD inline css::computed::Content
+    ForwardInheritedValue(const css::computed::Content &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -288,7 +289,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline Quotes ForwardInheritedValue(const Quotes &value) noexcept
+  KRYS_NODISCARD inline css::computed::Quotes
+    ForwardInheritedValue(const css::computed::Quotes &value) noexcept
   {
     auto copy = value;
     return copy;

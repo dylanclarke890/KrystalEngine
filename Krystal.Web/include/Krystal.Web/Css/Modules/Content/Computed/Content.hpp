@@ -30,7 +30,7 @@
 #include "Krystal.Web/Style/Values/Images/ImageWrapper.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <leader()>            = leader( <leader-type> )
   // <target>              = <target-counter()> | <target-counters()> | <target-text()>
@@ -62,7 +62,7 @@ namespace krys::web::style
 
     struct Image
     {
-      ImageWrapper Value;
+      style::ImageWrapper Value;
 
       KRYS_NODISCARD bool operator==(const Image &) const noexcept = default;
     };
@@ -71,7 +71,7 @@ namespace krys::web::style
     {
       CSSOMStringAtom Identifier;
       CSSOMStringAtom Separator;
-      CounterStyle Style;
+      style::CounterStyle Style;
 
       template <typename... F>
       decltype(auto) SwitchOn(F &&...) const noexcept;
@@ -168,47 +168,50 @@ namespace krys::web::style
 
     using CounterFunction =
       css::FunctionNotation<css::ValueId::Counter,
-                            css::CommaSeparatedTuple<css::CustomIdentifier, Maybe<CounterStyle>>>;
+                            css::CommaSeparatedTuple<css::CustomIdentifier, Maybe<style::CounterStyle>>>;
     using CountersFunction = css::FunctionNotation<
       css::ValueId::Counters,
-      css::CommaSeparatedTuple<css::CustomIdentifier, CSSOMStringAtom, Maybe<CounterStyle>>>;
+      css::CommaSeparatedTuple<css::CustomIdentifier, CSSOMStringAtom, Maybe<style::CounterStyle>>>;
 
     if (Separator.View().empty())
     {
       return visitor(CounterFunction {
         .Parameters = {css::CustomIdentifier {Identifier},
                        Style != css::CustomIdentifier {CSSOMStringAtom {css::ToString(css::ValueId::Decimal)}}
-                         ? Maybe<CounterStyle> {Style}
+                         ? Maybe<style::CounterStyle> {Style}
                          : std::nullopt}});
     }
 
     return visitor(CountersFunction {
       .Parameters = {css::CustomIdentifier {Identifier}, Separator,
                      Style != css::CustomIdentifier {CSSOMStringAtom {css::ToString(css::ValueId::Decimal)}}
-                       ? Maybe<CounterStyle> {Style}
+                       ? Maybe<style::CounterStyle> {Style}
                        : std::nullopt}});
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<Content>
+  struct CSSValueConversion<css::computed::Content>
   {
-    KRYS_NODISCARD Content operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Content operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // `Content::Counter` is special-cased to return a `css::CounterValue`.
   template <>
-  struct CSSValueCreation<Content::Counter>
+  struct CSSValueCreation<css::computed::Content::Counter>
   {
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const Content::Counter &) noexcept;
+                                              const css::computed::Content::Counter &) noexcept;
   };
 }
 
-KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::style::Content::Data, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::style::Content::Text)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::style::Content::Image)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::style::Content::Quote)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::Content::Counter)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::Content)
+KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Content::Data, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::Content::Text)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::Content::Image)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::Content::Quote)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Content::Counter)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Content)

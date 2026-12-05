@@ -4,6 +4,13 @@ Known bugs and missing features in Krystal.Web, by area. A bug with a `[!shouldf
 
 What's out of scope by choice (scripting, the network, frames, workers and the rest), and what's planned for later (video, accessibility and the rest), is in `OVERVIEW.md` and isn't repeated here. Where Krystal.Web deliberately differs from a specification or Chrome, it's in `DIFFERENCES.md`. Issues in Render2D and Krystal.Booey are in `Krystal.Gfx/docs/OVERVIEW.md` and `Krystal.Booey/docs/OVERVIEW.md`.
 
+## Non-standard features
+
+Non-standard features still in the code, to remove.
+
+- `spring()` easing function: `Css/Modules/Easing/Specified/SpringEasingFunction.hpp`, parsed in `Css/Modules/Easing/EasingParsing.cpp`.
+- `-webkit-border-image`'s behaviour of making fixed border slices set the border widths: `BorderImageWidthOverridesWidthForLength` in `Css/Modules/Borders/BordersParsing.hpp`.
+
 ## Threads
 
 ### Missing

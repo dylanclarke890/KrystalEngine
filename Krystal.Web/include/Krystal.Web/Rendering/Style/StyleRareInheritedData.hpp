@@ -33,9 +33,9 @@
 #include "Krystal.Web/Css/Modules/Break/Computed/Widows.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimit.hpp"
+#include "Krystal.Web/Css/Modules/Content/Computed/Quotes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
-#include "Krystal.Web/Style/Values/Content/Quotes.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp"
 #include "Krystal.Web/Style/Values/Images/ImageOrientation.hpp"
@@ -100,7 +100,7 @@ namespace krys::web
 
     style::TextEmphasisStyle TextEmphasisStyle;
 
-    style::Quotes Quotes;
+    css::computed::Quotes Quotes;
 
     css::computed::Color StrokeColor;
 

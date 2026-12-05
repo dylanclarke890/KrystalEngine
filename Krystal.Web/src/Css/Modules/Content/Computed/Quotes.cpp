@@ -20,13 +20,13 @@
  *
  */
 
-#include "Krystal.Web/Style/Values/Content/Quotes.hpp"
+#include "Krystal.Web/Css/Modules/Content/Computed/Quotes.hpp"
 
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   namespace
   {
@@ -72,8 +72,13 @@ namespace krys::web::style
   }
 
   // MARK: - Conversion
+}
 
-  Quotes CSSValueConversion<Quotes>::operator()(BuilderState &state, const css::Value &value) noexcept
+namespace krys::web::style
+{
+  css::computed::Quotes
+    CSSValueConversion<css::computed::Quotes>::operator()(BuilderState &state,
+                                                          const css::Value &value) noexcept
   {
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
@@ -100,7 +105,7 @@ namespace krys::web::style
       return css::keywords::Auto {};
     }
 
-    return Quotes::Data(
+    return css::computed::Quotes::Data(
       std::from_range,
       *list | std::views::transform([](const css::PrimitiveValue &item) { return item.StringValue(); }));
   }

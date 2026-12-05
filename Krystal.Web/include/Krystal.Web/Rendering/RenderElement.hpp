@@ -107,7 +107,7 @@ namespace krys::web
                 EnumSet<ConstructBlockLevelRendererFor> rendererTypeOverride = {}) noexcept;
 
     /// @brief Whether @p content replaces an element's content with an image: it's exactly one image.
-    KRYS_NODISCARD static bool IsContentDataSupported(const style::Content &content) noexcept;
+    KRYS_NODISCARD static bool IsContentDataSupported(const css::computed::Content &content) noexcept;
 
     KRYS_NODISCARD const RenderStyle &Style() const noexcept
     {

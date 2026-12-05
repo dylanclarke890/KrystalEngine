@@ -608,7 +608,7 @@ namespace krys::web
     }
   }
 
-  RenderCounter::RenderCounter(Document &document, style::Content::Counter counter) noexcept
+  RenderCounter::RenderCounter(Document &document, css::computed::Content::Counter counter) noexcept
       : RenderText(Type::Counter, document, u8""), _counter(krys::move(counter))
   {
     krys_debug_assert(IsRenderCounter());
