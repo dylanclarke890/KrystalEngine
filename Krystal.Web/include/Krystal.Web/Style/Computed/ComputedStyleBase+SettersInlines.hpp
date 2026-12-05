@@ -347,7 +347,7 @@ namespace krys::web::style
     KRYS_SET_DOUBLY_NESTED(_nonInheritedData, MiscData, Transform, Origin, krys::move(origin));
   }
 
-  inline void ComputedStyleBase::SetInsetBox(InsetBox &&box) noexcept
+  inline void ComputedStyleBase::SetInsetBox(css::computed::InsetBox &&box) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Inset, krys::move(box));
   }

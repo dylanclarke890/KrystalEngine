@@ -215,22 +215,22 @@ namespace krys::web::layout
 
   bool Box::IsRelativelyPositioned() const noexcept
   {
-    return _style.Position() == PositionType::Relative;
+    return _style.Position() == css::computed::PositionType::Relative;
   }
 
   bool Box::IsStickyPositioned() const noexcept
   {
-    return _style.Position() == PositionType::Sticky;
+    return _style.Position() == css::computed::PositionType::Sticky;
   }
 
   bool Box::IsAbsolutelyPositioned() const noexcept
   {
-    return _style.Position() == PositionType::Absolute || IsFixedPositioned();
+    return _style.Position() == css::computed::PositionType::Absolute || IsFixedPositioned();
   }
 
   bool Box::IsFixedPositioned() const noexcept
   {
-    return _style.Position() == PositionType::Fixed;
+    return _style.Position() == css::computed::PositionType::Fixed;
   }
 
   bool Box::IsFloatingPositioned() const noexcept

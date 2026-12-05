@@ -3734,12 +3734,12 @@
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::InsetEdge",
+        "render-style-type": "css::computed::InsetEdge",
         "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>"
       },
       "specification": {
         "module": "css-position-3",
-        "url": "https://drafts.csswg.org/css-position-3/#insets"
+        "url": "https://drafts.csswg.org/css-position-3/#propdef-bottom"
       }
     },
     "box-shadow": {
@@ -4810,7 +4810,7 @@
       },
       "specification": {
         "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#inset-properties"
+        "url": "https://drafts.csswg.org/css-position-3/#propdef-inset"
       }
     },
     "inset-block": {
@@ -4823,7 +4823,7 @@
       },
       "specification": {
         "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#inset-properties"
+        "url": "https://drafts.csswg.org/css-position-3/#propdef-inset-block"
       }
     },
     "inset-block-end": {
@@ -4838,7 +4838,7 @@
       },
       "specification": {
         "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#inset-properties"
+        "url": "https://drafts.csswg.org/css-position-3/#propdef-inset-block-end"
       }
     },
     "inset-block-start": {
@@ -4853,7 +4853,7 @@
       },
       "specification": {
         "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#inset-properties"
+        "url": "https://drafts.csswg.org/css-position-3/#propdef-inset-block-start"
       }
     },
     "inset-inline": {
@@ -4866,7 +4866,7 @@
       },
       "specification": {
         "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#inset-properties"
+        "url": "https://drafts.csswg.org/css-position-3/#propdef-inset-inline"
       }
     },
     "inset-inline-end": {
@@ -4881,7 +4881,7 @@
       },
       "specification": {
         "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#inset-properties"
+        "url": "https://drafts.csswg.org/css-position-3/#propdef-inset-inline-end"
       }
     },
     "inset-inline-start": {
@@ -4896,7 +4896,7 @@
       },
       "specification": {
         "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#inset-properties"
+        "url": "https://drafts.csswg.org/css-position-3/#propdef-inset-inline-start"
       }
     },
     "item-tolerance": {
@@ -4932,12 +4932,12 @@
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::InsetEdge",
+        "render-style-type": "css::computed::InsetEdge",
         "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>"
       },
       "specification": {
         "module": "css-position-3",
-        "url": "https://drafts.csswg.org/css-position-3/#insets"
+        "url": "https://drafts.csswg.org/css-position-3/#propdef-left"
       }
     },
     "letter-spacing": {
@@ -7053,12 +7053,12 @@
         "render-style-storage-path": ["_nonInheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::PositionType",
+        "render-style-type": "css::computed::PositionType",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-position-3",
-        "url": "https://www.w3.org/TR/css-position-3/#propdef-position"
+        "url": "https://drafts.csswg.org/css-position-3/#propdef-position"
       }
     },
     "quotes": {
@@ -7138,12 +7138,12 @@
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::InsetEdge",
+        "render-style-type": "css::computed::InsetEdge",
         "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>"
       },
       "specification": {
         "module": "css-position-3",
-        "url": "https://drafts.csswg.org/css-position-3/#insets"
+        "url": "https://drafts.csswg.org/css-position-3/#propdef-right"
       }
     },
     "ruby-align": {
@@ -7795,12 +7795,12 @@
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::InsetEdge",
+        "render-style-type": "css::computed::InsetEdge",
         "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>"
       },
       "specification": {
         "module": "css-position-3",
-        "url": "https://drafts.csswg.org/css-position-3/#insets"
+        "url": "https://drafts.csswg.org/css-position-3/#propdef-top"
       }
     },
     "transition": {

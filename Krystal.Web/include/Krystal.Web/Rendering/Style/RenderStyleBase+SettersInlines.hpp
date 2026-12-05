@@ -294,7 +294,7 @@ namespace krys::web
     _computedStyle.SetTransformOrigin(krys::move(origin));
   }
 
-  inline void RenderStyleBase::SetInsetBox(style::InsetBox &&box) noexcept
+  inline void RenderStyleBase::SetInsetBox(css::computed::InsetBox &&box) noexcept
   {
     _computedStyle.SetInsetBox(krys::move(box));
   }

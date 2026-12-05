@@ -67,6 +67,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/OverflowContinue.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/TextOverflow.hpp"
+#include "Krystal.Web/Css/Modules/Position/Computed/PositionType.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepAlign.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepInsert.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepRound.hpp"
@@ -234,36 +235,6 @@ namespace krys::web
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(PositionType e) noexcept
-  {
-    switch (e)
-    {
-      case PositionType::Static:   return css::ValueId::Static;
-      case PositionType::Relative: return css::ValueId::Relative;
-      case PositionType::Absolute: return css::ValueId::Absolute;
-      case PositionType::Fixed:    return css::ValueId::Fixed;
-      case PositionType::Sticky:   return css::ValueId::Sticky;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr PositionType FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Static:   return PositionType::Static;
-      case css::ValueId::Relative: return PositionType::Relative;
-      case css::ValueId::Absolute: return PositionType::Absolute;
-      case css::ValueId::Fixed:    return PositionType::Fixed;
-      case css::ValueId::Sticky:   return PositionType::Sticky;
-      default:                     break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return PositionType::Static;
-  }
 
 #define KRYS_MAPPING_TYPE TextSecurity
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Disc)

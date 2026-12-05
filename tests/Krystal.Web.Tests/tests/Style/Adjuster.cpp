@@ -141,7 +141,7 @@ namespace krys::web::style::tests
       // Ruby text doesn't float or position.
       auto rt = Adjusted(u8"float: left; position: relative", &ById(u8"rt"));
       CHECK(rt->Floating() == Float::None);
-      CHECK(rt->Position() == PositionType::Static);
+      CHECK(rt->Position() == css::computed::PositionType::Static);
     }
 
     SECTION("display: contents")
@@ -161,11 +161,11 @@ namespace krys::web::style::tests
     SECTION("Table parts")
     {
       auto row = Adjusted(u8"display: table-row; position: relative; writing-mode: vertical-rl", &div);
-      CHECK(row->Position() == PositionType::Static);
+      CHECK(row->Position() == css::computed::PositionType::Static);
       // writing-mode doesn't apply to rows.
       CHECK(row->GetWritingMode().ComputedWritingMode() == StyleWritingMode::HorizontalTb);
       CHECK(Adjusted(u8"display: table-cell; position: relative", &div)->Position()
-            == PositionType::Relative);
+            == css::computed::PositionType::Relative);
 
       // Tables reset the internal text-align values, which only the user agent's style sheets set.
       Mode = css::ParserMode::UASheet;
@@ -367,9 +367,10 @@ namespace krys::web::style::tests
       CHECK_FALSE(DynamicDowncast<SVGElement>(ById(u8"circle"))->IsOutermostSVGSVGElement());
 
       // Only outermost <svg> elements are positioned.
-      CHECK(Adjusted(u8"position: absolute", &svg)->Position() == PositionType::Absolute);
-      CHECK(Adjusted(u8"position: absolute", &inner)->Position() == PositionType::Static);
-      CHECK(Adjusted(u8"position: absolute", &ById(u8"circle"))->Position() == PositionType::Static);
+      CHECK(Adjusted(u8"position: absolute", &svg)->Position() == css::computed::PositionType::Absolute);
+      CHECK(Adjusted(u8"position: absolute", &inner)->Position() == css::computed::PositionType::Static);
+      CHECK(Adjusted(u8"position: absolute", &ById(u8"circle"))->Position()
+            == css::computed::PositionType::Static);
 
       // <foreignObject> isn't zoomed again, and is a block.
       auto foreignObject = Adjusted(u8"display: inline; zoom: 2", &ById(u8"foreignObject"));

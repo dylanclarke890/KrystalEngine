@@ -28,8 +28,8 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/Margin.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/Padding.hpp"
+#include "Krystal.Web/Css/Modules/Position/Computed/Inset.hpp"
 #include "Krystal.Web/Rendering/Style/BorderData.hpp"
-#include "Krystal.Web/Style/Values/Position/Inset.hpp"
 
 namespace krys::web
 {
@@ -56,7 +56,7 @@ namespace krys::web
     bool HasExplicitlySetPaddingRight : 1 {false};
     bool HasExplicitlySetPaddingTop : 1 {false};
 
-    style::InsetBox Inset;
+    css::computed::InsetBox Inset;
     css::computed::MarginBox Margin;
     css::computed::PaddingBox Padding;
     BorderData Border;

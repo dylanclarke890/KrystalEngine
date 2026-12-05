@@ -1109,7 +1109,8 @@ namespace krys::web
       // We are a new containing block for all out-of-flow boxes. Find first ancestor that has our fixed
       // positioned boxes and remove them. They will be inserted into our positioned objects list during their
       // static position layout.
-      if (auto *containingBlock = RenderObject::ContainingBlockForPositionType(PositionType::Fixed, *this))
+      if (auto *containingBlock =
+            RenderObject::ContainingBlockForPositionType(css::computed::PositionType::Fixed, *this))
       {
         containingBlock->RemoveOutOfFlowBoxes(&delegateBlock,
                                               RenderBlock::ContainingBlockState::NewContainingBlock);
@@ -1121,7 +1122,8 @@ namespace krys::web
       // We are a new containing block for absolute positioning.
       // Remove our absolutely positioned descendants from their current containing block.
       // They will be inserted into our positioned objects list during layout.
-      if (auto *containingBlock = RenderObject::ContainingBlockForPositionType(PositionType::Absolute, *this))
+      if (auto *containingBlock =
+            RenderObject::ContainingBlockForPositionType(css::computed::PositionType::Absolute, *this))
       {
         containingBlock->RemoveOutOfFlowBoxes(&delegateBlock,
                                               RenderBlock::ContainingBlockState::NewContainingBlock);

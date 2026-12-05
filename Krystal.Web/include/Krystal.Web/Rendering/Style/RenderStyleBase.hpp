@@ -327,7 +327,7 @@ namespace krys::web
 
     KRYS_NODISCARD inline const css::computed::BorderRadius &BorderRadii() const noexcept;
 
-    KRYS_NODISCARD inline const style::InsetBox &GetInsetBox() const noexcept;
+    KRYS_NODISCARD inline const css::computed::InsetBox &GetInsetBox() const noexcept;
 
     KRYS_NODISCARD inline const css::computed::MarginBox &GetMarginBox() const noexcept;
 
@@ -367,7 +367,7 @@ namespace krys::web
 
     inline void SetBorderLeft(BorderValue &&) noexcept;
 
-    inline void SetInsetBox(style::InsetBox &&) noexcept;
+    inline void SetInsetBox(css::computed::InsetBox &&) noexcept;
 
     inline void SetMarginBox(css::computed::MarginBox &&) noexcept;
 

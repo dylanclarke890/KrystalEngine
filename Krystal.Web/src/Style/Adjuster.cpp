@@ -284,8 +284,9 @@ namespace krys::web::style
     {
       return style.HasOpacity() || style.HasTransformRelatedProperty() || style.HasMask()
              || style.HasClipPath() || style.HasFilter() || style.HasBackdropFilter() || style.HasBlendMode()
-             || style.HasIsolation() || style.Position() == PositionType::Sticky
-             || style.Position() == PositionType::Fixed || style.WillChange().CanCreateStackingContext();
+             || style.HasIsolation() || style.Position() == css::computed::PositionType::Sticky
+             || style.Position() == css::computed::PositionType::Fixed
+             || style.WillChange().CanCreateStackingContext();
     }
 
     KRYS_NODISCARD bool HasEffectiveDisplayNoneForDisplayContents(const Element &element) noexcept
@@ -376,7 +377,7 @@ namespace krys::web::style
         style.SetUsedZIndex(0);
       }
     }
-    else if (style.Position() != PositionType::Static)
+    else if (style.Position() != css::computed::PositionType::Static)
     {
       style.SetUsedZIndex(style.SpecifiedZIndex());
     }
@@ -456,7 +457,7 @@ namespace krys::web::style
     if (IsHTMLElement(_element.get(), TagName::frame) || IsHTMLElement(_element.get(), TagName::frameset))
     {
       // Framesets ignore display, position and float properties.
-      style.SetPosition(PositionType::Static);
+      style.SetPosition(css::computed::PositionType::Static);
       style.SetEffectiveDisplay(css::computed::Display::Block);
       style.SetFloating(Float::None);
     }
@@ -481,7 +482,7 @@ namespace krys::web::style
         // specification.
         if (IsHTMLElement(element, TagName::rt))
         {
-          style.SetPosition(PositionType::Static);
+          style.SetPosition(css::computed::PositionType::Static);
           style.SetFloating(Float::None);
         }
 
@@ -500,10 +501,11 @@ namespace krys::web::style
 
       // Top layer elements are always position: absolute; unless the position is set to fixed.
       // https://fullscreen.spec.whatwg.org/#new-stacking-layer
-      if (_element.get() != documentElement.get() && style.Position() != PositionType::Absolute
-          && style.Position() != PositionType::Fixed && dom::IsInTopLayerOrBackdrop(style, _element.get()))
+      if (_element.get() != documentElement.get() && style.Position() != css::computed::PositionType::Absolute
+          && style.Position() != css::computed::PositionType::Fixed
+          && dom::IsInTopLayerOrBackdrop(style, _element.get()))
       {
-        style.SetPosition(PositionType::Absolute);
+        style.SetPosition(css::computed::PositionType::Absolute);
       }
 
       // Absolute/fixed positioned elements, floating elements and the document element need block-like
@@ -533,9 +535,9 @@ namespace krys::web::style
            || style.Display() == css::computed::Display::TableRowGroup
            || style.Display() == css::computed::Display::TableFooterGroup
            || style.Display() == css::computed::Display::TableRow)
-          && style.Position() == PositionType::Relative)
+          && style.Position() == css::computed::PositionType::Relative)
       {
-        style.SetPosition(PositionType::Static);
+        style.SetPosition(css::computed::PositionType::Static);
       }
 
       // writing-mode does not apply to table row groups, table column groups, table rows, and table columns.
@@ -603,7 +605,7 @@ namespace krys::web::style
       }
 
       // Make sure our z-index value is only applied if the object is positioned.
-      return style.Position() == PositionType::Static
+      return style.Position() == css::computed::PositionType::Static
              && !parentBoxStyle.IsDisplayFlexibleOrGridFormattingContextBox();
     };
 

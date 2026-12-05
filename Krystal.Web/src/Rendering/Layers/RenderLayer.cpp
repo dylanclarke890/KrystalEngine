@@ -3501,7 +3501,7 @@ namespace krys::web
     return true;
   }
 
-  static bool IsContainerForPositioned(RenderLayer &layer, PositionType position,
+  static bool IsContainerForPositioned(RenderLayer &layer, css::computed::PositionType position,
                                        bool establishesTopLayer) noexcept
   {
     if (establishesTopLayer)
@@ -3511,11 +3511,12 @@ namespace krys::web
 
     switch (position)
     {
-      case PositionType::Fixed:    return layer.Renderer().CanContainFixedPositionObjects();
+      case css::computed::PositionType::Fixed: return layer.Renderer().CanContainFixedPositionObjects();
 
-      case PositionType::Absolute: return layer.Renderer().CanContainAbsolutelyPositionedObjects();
+      case css::computed::PositionType::Absolute:
+        return layer.Renderer().CanContainAbsolutelyPositionedObjects();
 
-      default:                     krys_debug_assert(false); return false;
+      default: krys_debug_assert(false); return false;
     }
   }
 
@@ -3545,7 +3546,7 @@ namespace krys::web
     return false;
   }
 
-  RenderLayer *RenderLayer::EnclosingAncestorForPosition(PositionType position) const noexcept
+  RenderLayer *RenderLayer::EnclosingAncestorForPosition(css::computed::PositionType position) const noexcept
   {
     auto *curr = Parent();
     while (curr && !IsContainerForPositioned(*curr, position, EstablishesTopLayer()))
@@ -3656,7 +3657,8 @@ namespace krys::web
 
     // FIXME: Positioning of out-of-flow(fixed, absolute) elements collected in a RenderFragmentedFlow
     // may need to be revisited in a future patch.
-    if (position == PositionType::Fixed && (!ancestorLayer || ancestorLayer == renderer.View().Layer()))
+    if (position == css::computed::PositionType::Fixed
+        && (!ancestorLayer || ancestorLayer == renderer.View().Layer()))
     {
       // If the fixed layer's container is the root, just add in the offset of the view. We can obtain this by
       // calling localToAbsolute() on the RenderView.
@@ -3664,7 +3666,7 @@ namespace krys::web
       return ancestorLayer;
     }
 
-    if (position == PositionType::Fixed)
+    if (position == css::computed::PositionType::Fixed)
     {
       // For a fixed layers, we need to walk up to the root to see if there's a fixed position container
       // (e.g. a transformed layer). It's an error to call offsetFromAncestor() across a layer with a
@@ -3679,7 +3681,8 @@ namespace krys::web
           foundAncestor = true;
         }
 
-        if (IsContainerForPositioned(*currLayer, PositionType::Fixed, layer->EstablishesTopLayer()))
+        if (IsContainerForPositioned(*currLayer, css::computed::PositionType::Fixed,
+                                     layer->EstablishesTopLayer()))
         {
           fixedPositionContainerLayer = currLayer;
           // A layer that has a transform-related property but not a
@@ -3706,7 +3709,7 @@ namespace krys::web
     }
 
     RenderLayer *parentLayer;
-    if (position == PositionType::Absolute || position == PositionType::Fixed)
+    if (position == css::computed::PositionType::Absolute || position == css::computed::PositionType::Fixed)
     {
       // Do what enclosingAncestorForPosition() does, but check for ancestorLayer along the way.
       parentLayer = layer->Parent();
@@ -4068,14 +4071,15 @@ namespace krys::web
     return containerLayer->UpdateClipRects(clipRectsContext);
   }
 
-  static ClipRect BackgroundClipRectForPosition(const ClipRects &parentRects, PositionType position) noexcept
+  static ClipRect BackgroundClipRectForPosition(const ClipRects &parentRects,
+                                                css::computed::PositionType position) noexcept
   {
-    if (position == PositionType::Fixed)
+    if (position == css::computed::PositionType::Fixed)
     {
       return parentRects.FixedClipRect();
     }
 
-    if (position == PositionType::Absolute)
+    if (position == css::computed::PositionType::Absolute)
     {
       return parentRects.PosClipRect();
     }

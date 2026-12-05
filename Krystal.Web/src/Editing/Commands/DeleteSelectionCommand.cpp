@@ -108,7 +108,7 @@ namespace krys::web
         return true;
       }
 
-      if (style.Position() != PositionType::Static)
+      if (style.Position() != css::computed::PositionType::Static)
       {
         return true;
       }

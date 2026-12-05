@@ -178,13 +178,13 @@ namespace krys::web
     // MARK: - Logical Values
 
     // Logical Inset aliases
-    KRYS_NODISCARD inline const style::InsetEdge &LogicalLeft() const noexcept;
+    KRYS_NODISCARD inline const css::computed::InsetEdge &LogicalLeft() const noexcept;
 
-    KRYS_NODISCARD inline const style::InsetEdge &LogicalRight() const noexcept;
+    KRYS_NODISCARD inline const css::computed::InsetEdge &LogicalRight() const noexcept;
 
-    KRYS_NODISCARD inline const style::InsetEdge &LogicalTop() const noexcept;
+    KRYS_NODISCARD inline const css::computed::InsetEdge &LogicalTop() const noexcept;
 
-    KRYS_NODISCARD inline const style::InsetEdge &LogicalBottom() const noexcept;
+    KRYS_NODISCARD inline const css::computed::InsetEdge &LogicalBottom() const noexcept;
 
     // Logical Border (aggregate)
     KRYS_NODISCARD const BorderValue &BorderBefore(const WritingMode) const noexcept;

@@ -313,7 +313,7 @@ namespace krys::web
           ScheduleLayout(MarkContainingBlocksForLayout());
         }
 
-        if (oldStyle->Position() != PositionType::Static && newStyle.HasOutOfFlowPosition())
+        if (oldStyle->Position() != css::computed::PositionType::Static && newStyle.HasOutOfFlowPosition())
         {
           Parent()->SetChildNeedsLayout();
         }
@@ -4579,7 +4579,7 @@ namespace krys::web
     const RenderStyle &styleToUse = Style();
     // Paint offset cache is only valid for root-relative, non-fixed position repainting
     if (View().FrameView().LayoutContext().IsPaintOffsetCacheEnabled() && !container
-        && styleToUse.Position() != PositionType::Fixed
+        && styleToUse.Position() != css::computed::PositionType::Fixed
         && !context.Options.contains(VisibleRectContext::Option::UseEdgeInclusiveIntersection))
     {
       return ComputeVisibleRectsUsingPaintOffset(rects);
@@ -4638,17 +4638,17 @@ namespace krys::web
     auto position = styleToUse.Position();
     if (HasLayer() && Layer()->IsTransformed())
     {
-      context.HasPositionFixedDescendant = position == PositionType::Fixed;
+      context.HasPositionFixedDescendant = position == css::computed::PositionType::Fixed;
       adjustedRects.Transform(Layer()->CurrentTransform(), GetDocument().DeviceScaleFactor());
     }
-    else if (position == PositionType::Fixed)
+    else if (position == css::computed::PositionType::Fixed)
     {
       context.HasPositionFixedDescendant = true;
     }
 
     adjustedRects.Move(locationOffset);
 
-    if (position == PositionType::Absolute && localContainer->IsInFlowPositioned()
+    if (position == css::computed::PositionType::Absolute && localContainer->IsInFlowPositioned()
         && Is<RenderInline>(*localContainer))
     {
       auto offsetForInFlowPosition =

@@ -1090,7 +1090,8 @@ namespace krys::web
 
     // Gets the nearest enclosing positioned ancestor layer (also includes
     // the <html> layer and the root layer).
-    KRYS_NODISCARD RenderLayer *EnclosingAncestorForPosition(PositionType position) const noexcept;
+    KRYS_NODISCARD RenderLayer *
+      EnclosingAncestorForPosition(css::computed::PositionType position) const noexcept;
 
     KRYS_NODISCARD RenderLayer *EnclosingLayerInContainingBlockOrder() const noexcept;
 

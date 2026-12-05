@@ -61,6 +61,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/OverflowContinue.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/TextOverflow.hpp"
+#include "Krystal.Web/Css/Modules/Position/Computed/PositionType.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepAlign.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepInsert.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepRound.hpp"
@@ -197,6 +198,7 @@ namespace krys::web
     struct HyphenateLimitChars;
     struct HyphenateLimitLines;
     struct ImageOrNone;
+    struct InsetEdge;
     struct ItemTolerance;
     struct JustifyContent;
     struct JustifyItems;
@@ -278,6 +280,7 @@ namespace krys::web
     using BoxShadows = style::Shadows<BoxShadow>;
     using FlexGrow = style::Number<NonNegative, float>;
     using FlexShrink = style::Number<NonNegative, float>;
+    using InsetBox = MinimallySerialisingSpaceSeparatedRectEdges<InsetEdge>;
     using LineWidthBox = MinimallySerialisingSpaceSeparatedRectEdges<LineWidth>;
     using MarginBox = MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
     using MaskLayers = style::CoordinatedValueList<MaskLayer>;
@@ -318,7 +321,6 @@ namespace krys::web
     struct FontVariationSettings;
     struct FontWeight;
     struct FontWidth;
-    struct InsetEdge;
     struct NameScope;
     struct Position;
     struct PositionAnchor;
@@ -363,7 +365,6 @@ namespace krys::web
     struct CoordinatedValueList;
 
     using Animations = CoordinatedValueList<Animation>;
-    using InsetBox = css::MinimallySerialisingSpaceSeparatedRectEdges<InsetEdge>;
     using ScrollMarginBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollMarginEdge>;
     using ScrollPaddingBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollPaddingEdge>;
 
@@ -698,7 +699,7 @@ namespace krys::web
 
       inline const css::computed::BorderRadius &BorderRadii() const;
 
-      inline const InsetBox &GetInsetBox() const;
+      inline const css::computed::InsetBox &GetInsetBox() const;
 
       inline const css::computed::MarginBox &GetMarginBox() const;
 
@@ -738,7 +739,7 @@ namespace krys::web
 
       inline void SetBorderLeft(BorderValue &&) noexcept;
 
-      inline void SetInsetBox(InsetBox &&) noexcept;
+      inline void SetInsetBox(css::computed::InsetBox &&) noexcept;
 
       inline void SetMarginBox(css::computed::MarginBox &&) noexcept;
 

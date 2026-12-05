@@ -213,7 +213,7 @@ namespace krys::web
       }
     }
 
-    if (Position() != PositionType::Static)
+    if (Position() != css::computed::PositionType::Static)
     {
       if (_computedStyle._nonInheritedData->SurroundData->Inset
           != other->_computedStyle._nonInheritedData->SurroundData->Inset)

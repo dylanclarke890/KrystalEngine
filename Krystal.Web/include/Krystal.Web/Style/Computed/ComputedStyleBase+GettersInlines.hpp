@@ -336,7 +336,7 @@ namespace krys::web::style
 
   // MARK: - Aggregates
 
-  inline const InsetBox &ComputedStyleBase::GetInsetBox() const
+  inline const css::computed::InsetBox &ComputedStyleBase::GetInsetBox() const
   {
     return _nonInheritedData->SurroundData->Inset;
   }

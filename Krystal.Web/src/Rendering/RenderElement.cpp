@@ -587,7 +587,8 @@ namespace krys::web
       // Note that RenderObject::setNeedsLayout issues setLayerNeedsFullRepaint on renderers with layers.
       if (Is<RenderBox>(*this))
       {
-        if (oldStyle.Position() != newStyle.Position() && oldStyle.Position() == PositionType::Static)
+        if (oldStyle.Position() != newStyle.Position()
+            && oldStyle.Position() == css::computed::PositionType::Static)
         {
           krys_debug_assert(diff == style::DifferenceResult::Layout);
           return RequiredRepaint::RendererOnly;
@@ -1400,7 +1401,8 @@ namespace krys::web
     if (IsOutOfFlowPositioned() && oldStyle
         && oldStyle->IsOriginalDisplayBlockType() != Style().IsOriginalDisplayBlockType())
     {
-      if (auto *ancestor = RenderObject::ContainingBlockForPositionType(PositionType::Static, *this))
+      if (auto *ancestor =
+            RenderObject::ContainingBlockForPositionType(css::computed::PositionType::Static, *this))
       {
         ancestor->SetNeedsLayout();
         ancestor->SetOutOfFlowChildNeedsStaticPositionLayout();
@@ -1640,12 +1642,12 @@ namespace krys::web
 
   bool RenderElement::IsFixedPositioned() const noexcept
   {
-    return IsOutOfFlowPositioned() && Style().Position() == PositionType::Fixed;
+    return IsOutOfFlowPositioned() && Style().Position() == css::computed::PositionType::Fixed;
   }
 
   bool RenderElement::IsAbsolutelyPositioned() const noexcept
   {
-    return IsOutOfFlowPositioned() && Style().Position() == PositionType::Absolute;
+    return IsOutOfFlowPositioned() && Style().Position() == css::computed::PositionType::Absolute;
   }
 
   bool RenderElement::IsBlockLevelBox() const noexcept
@@ -2008,7 +2010,8 @@ namespace krys::web
   bool RenderElement::CanContainAbsolutelyPositionedObjects(const RenderStyle *styleToUse) const noexcept
   {
     auto &style = styleToUse ? *styleToUse : Style();
-    return MayContainOutOfFlowPositionedObjects(styleToUse) || style.Position() != PositionType::Static
+    return MayContainOutOfFlowPositionedObjects(styleToUse)
+           || style.Position() != css::computed::PositionType::Static
            || (IsRenderBlock()
                && style.WillChange().CreatesContainingBlockForAbsolutelyPositioned(
                  IsDocumentElementRenderer()));

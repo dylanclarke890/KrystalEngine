@@ -287,7 +287,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline InsetEdge ForwardInheritedValue(const InsetEdge &value) noexcept
+  KRYS_NODISCARD inline css::computed::InsetEdge
+    ForwardInheritedValue(const css::computed::InsetEdge &value) noexcept
   {
     auto copy = value;
     return copy;

@@ -1795,8 +1795,9 @@ namespace krys::web
 
     KRYS_NODISCARD RenderBlock *ContainingBlock() const noexcept;
 
-    KRYS_NODISCARD static RenderBlock *ContainingBlockForPositionType(PositionType positionType,
-                                                                      const RenderObject &renderer) noexcept;
+    KRYS_NODISCARD static RenderBlock *
+      ContainingBlockForPositionType(css::computed::PositionType positionType,
+                                     const RenderObject &renderer) noexcept;
 
     /// @brief The node rendered, or null for an anonymous object.
     KRYS_NODISCARD Node *GetNode() const noexcept
@@ -2151,7 +2152,7 @@ namespace krys::web
 
     virtual void WillBeDestroyed() noexcept;
 
-    void SetPositionState(PositionType position) noexcept;
+    void SetPositionState(css::computed::PositionType position) noexcept;
 
     void ClearPositionedState() noexcept
     {

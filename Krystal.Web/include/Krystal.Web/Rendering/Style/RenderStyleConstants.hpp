@@ -103,16 +103,6 @@ namespace krys::web
     Cell,
   };
 
-  enum class PositionType : uint8
-  {
-    Static = 0,
-    Relative = 1,
-    Absolute = 2,
-    Sticky = 3,
-    // This value is required to pack our bits efficiently in RenderObject.
-    Fixed = 6,
-  };
-
   enum class Float : uint8
   {
     None,

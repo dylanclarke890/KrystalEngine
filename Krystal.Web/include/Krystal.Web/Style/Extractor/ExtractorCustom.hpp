@@ -180,7 +180,8 @@ namespace krys::web::style
   struct InsetEdgeSharedAdaptor
   {
     template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, const InsetEdge &value, F functor) const noexcept
+    decltype(auto) ComputedValue(ExtractorState &state, const css::computed::InsetEdge &value,
+                                 F functor) const noexcept
     {
       // If the element is not displayed; return the "computed value".
       const auto *box = DynamicDowncast<RenderBox>(state.Renderer);

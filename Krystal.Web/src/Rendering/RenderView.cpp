@@ -68,7 +68,7 @@ namespace krys::web
 
     SetNeedsPreferredWidthsUpdate(MarkingBehavior::MarkOnlyThis);
 
-    SetPositionState(PositionType::Absolute); // to 0,0 :)
+    SetPositionState(css::computed::PositionType::Absolute); // to 0,0 :)
 
     krys_debug_assert(IsRenderView());
   }

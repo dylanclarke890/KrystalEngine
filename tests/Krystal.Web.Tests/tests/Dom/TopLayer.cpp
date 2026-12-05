@@ -88,10 +88,10 @@ namespace krys::web::tests
 
     auto *renderer = top.Renderer();
     REQUIRE(renderer);
-    CHECK(renderer->Style().Position() == PositionType::Absolute);
+    CHECK(renderer->Style().Position() == css::computed::PositionType::Absolute);
     auto *backdrop = renderer->BackdropRenderer();
     REQUIRE(backdrop);
-    CHECK(backdrop->Style().Position() == PositionType::Fixed);
+    CHECK(backdrop->Style().Position() == css::computed::PositionType::Fixed);
 
     // Its styleable is the element's ::backdrop.
     auto styleable = style::Styleable::FromRenderer(*backdrop);
@@ -121,7 +121,7 @@ namespace krys::web::tests
     (void)document.UpdateLayout();
     REQUIRE(top.Renderer());
     CHECK_FALSE(top.Renderer()->BackdropRenderer());
-    CHECK(top.Renderer()->Style().Position() == PositionType::Static);
+    CHECK(top.Renderer()->Style().Position() == css::computed::PositionType::Static);
     CHECK(document.ElementFromPoint(10, 10).get() == &z);
     CHECK(document.ElementFromPoint(210, 10).get() != &top);
   }

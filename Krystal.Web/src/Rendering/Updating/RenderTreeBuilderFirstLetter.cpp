@@ -114,7 +114,7 @@ namespace krys::web
       firstLetterStyle.SetDisplay(firstLetterStyle.IsFloating() ? css::computed::Display::Block
                                                                 : css::computed::Display::Inline);
       // CSS2 says first-letter can't be positioned.
-      firstLetterStyle.SetPosition(PositionType::Static);
+      firstLetterStyle.SetPosition(css::computed::PositionType::Static);
 
       return firstLetterStyle;
     }

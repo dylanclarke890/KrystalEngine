@@ -29,12 +29,12 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/Margin.hpp"
+#include "Krystal.Web/Css/Modules/Position/Computed/Inset.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRange.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
-#include "Krystal.Web/Style/Values/Position/Inset.hpp"
 
 namespace krys::web
 {
@@ -63,8 +63,8 @@ namespace krys::web
     LayoutUnit _bordersPlusPadding;
     css::computed::MarginEdge _marginBefore;
     css::computed::MarginEdge _marginAfter;
-    style::InsetEdge _insetBefore;
-    style::InsetEdge _insetAfter;
+    css::computed::InsetEdge _insetBefore;
+    css::computed::InsetEdge _insetAfter;
     bool _useStaticPosition {false};
 #if KRYS_DEBUG
     mutable bool _isEligibleForStaticRangeAlignment {false};
@@ -188,12 +188,12 @@ namespace krys::web
       return _marginAfter;
     }
 
-    KRYS_NODISCARD const style::InsetEdge &InsetBefore() const noexcept
+    KRYS_NODISCARD const css::computed::InsetEdge &InsetBefore() const noexcept
     {
       return _insetBefore;
     }
 
-    KRYS_NODISCARD const style::InsetEdge &InsetAfter() const noexcept
+    KRYS_NODISCARD const css::computed::InsetEdge &InsetAfter() const noexcept
     {
       return _insetAfter;
     }

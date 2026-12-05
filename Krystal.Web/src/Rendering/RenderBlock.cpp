@@ -401,7 +401,8 @@ namespace krys::web
       {
         renderer.SetNeedsPreferredWidthsUpdate(RenderObjectMarkingBehavior::MarkOnlyThis);
       }
-      auto *parentBlock = RenderObject::ContainingBlockForPositionType(PositionType::Static, renderer);
+      auto *parentBlock =
+        RenderObject::ContainingBlockForPositionType(css::computed::PositionType::Static, renderer);
       if (!parentBlock)
       {
         krys_debug_assert(false);
@@ -1421,7 +1422,7 @@ namespace krys::web
 
   void RenderBlock::MarkFixedPositionBoxForLayoutIfNeeded(RenderBox &positionedChild) noexcept
   {
-    if (positionedChild.Style().Position() != PositionType::Fixed)
+    if (positionedChild.Style().Position() != css::computed::PositionType::Fixed)
     {
       return;
     }
@@ -1434,11 +1435,12 @@ namespace krys::web
     }
 
     auto *parent = positionedChild.Parent();
-    while (parent && !Is<RenderView>(*parent) && parent->Style().Position() != PositionType::Absolute)
+    while (parent && !Is<RenderView>(*parent)
+           && parent->Style().Position() != css::computed::PositionType::Absolute)
     {
       parent = parent->Parent();
     }
-    if (!parent || parent->Style().Position() != PositionType::Absolute)
+    if (!parent || parent->Style().Position() != css::computed::PositionType::Absolute)
     {
       return;
     }

@@ -2382,13 +2382,13 @@ namespace krys::web
 
         switch (positioningBehavior)
         {
-          case PositionType::Static:
-          case PositionType::Relative:
-          case PositionType::Sticky:   break;
-          case PositionType::Absolute:
+          case css::computed::PositionType::Static:
+          case css::computed::PositionType::Relative:
+          case css::computed::PositionType::Sticky:   break;
+          case css::computed::PositionType::Absolute:
             inContainingBlockChain = ancestorLayer->Renderer().CanContainAbsolutelyPositionedObjects();
             break;
-          case PositionType::Fixed:
+          case css::computed::PositionType::Fixed:
             inContainingBlockChain = ancestorLayer->Renderer().CanContainFixedPositionObjects();
             break;
         }
@@ -3490,7 +3490,7 @@ namespace krys::web
       return false;
     }
 
-    bool isSticky = renderer.IsInFlowPositioned() && position == PositionType::Sticky;
+    bool isSticky = renderer.IsInFlowPositioned() && position == css::computed::PositionType::Sticky;
     if (!isFixed && !isSticky)
     {
       return false;

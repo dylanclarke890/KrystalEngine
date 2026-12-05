@@ -60,8 +60,8 @@ namespace krys::web
         _defaultAnchorBox(NeedsAnchor() ? style::AnchorPositionEvaluator::DefaultAnchorForBox(renderer)
                                         : nullptr),
         _marginBefore(css::computed::MarginEdge::Fixed {0}),
-        _marginAfter(css::computed::MarginEdge::Fixed {0}), _insetBefore(style::InsetEdge::Fixed {0}),
-        _insetAfter(style::InsetEdge::Fixed {0})
+        _marginAfter(css::computed::MarginEdge::Fixed {0}), _insetBefore(css::computed::InsetEdge::Fixed {0}),
+        _insetAfter(css::computed::InsetEdge::Fixed {0})
   {
     krys_debug_assert(_container);
 
@@ -74,7 +74,7 @@ namespace krys::web
         : renderer.ContainingBlockRangeForPositioned(*_container, OppositeAxis(_physicalAxis)).Size();
 
     // Adjust for scrollable area.
-    if (!_style.PositionArea().IsNone() && PositionType::Fixed != _style.Position())
+    if (!_style.PositionArea().IsNone() && css::computed::PositionType::Fixed != _style.Position())
     {
       ExpandToScrollableArea(_containingRange);
     }
@@ -594,7 +594,7 @@ namespace krys::web
       // See https://www.w3.org/TR/css-align-3/#auto-safety-position
 
       auto containingRange = _originalContainingRange;
-      if (_defaultAnchorBox && PositionType::Fixed == _style.Position())
+      if (_defaultAnchorBox && css::computed::PositionType::Fixed == _style.Position())
       {
         // We didn't modify the _containingRange to include scrollable area for positioning, but we should
         // allow it for overflow management if we can scroll to reach that overflow.
@@ -685,7 +685,7 @@ namespace krys::web
   Pair<bool, bool> PositionedLayoutConstraints::ContainerAllowsInfiniteOverflow() const noexcept
   {
     if (!(_container->HasPotentiallyScrollableOverflow()
-          || (Is<RenderView>(_container) && PositionType::Fixed != _style.Position())))
+          || (Is<RenderView>(_container) && css::computed::PositionType::Fixed != _style.Position())))
     {
       return {false, false};
     }
@@ -755,8 +755,8 @@ namespace krys::web
       {
         // Fake the static layout right here so it integrates with grid-area properly.
         _useStaticPosition = false; // Avoid the static position code path.
-        _insetBefore = style::InsetEdge::Fixed {0};
-        _insetAfter = style::InsetEdge::Fixed {0};
+        _insetBefore = css::computed::InsetEdge::Fixed {0};
+        _insetAfter = css::computed::InsetEdge::Fixed {0};
 
         if (ItemPosition::Auto == _alignment.Position())
         {
@@ -965,10 +965,11 @@ namespace krys::web
     auto usedZoom = _style.UsedZoomForLength().Value;
     if (shouldUseInsetAfter)
     {
-      _insetAfter = style::InsetEdge::Fixed {(ContainingSize() - staticDistance).ToFloat() / usedZoom};
+      _insetAfter =
+        css::computed::InsetEdge::Fixed {(ContainingSize() - staticDistance).ToFloat() / usedZoom};
       return;
     }
-    _insetBefore = style::InsetEdge::Fixed {staticDistance.ToFloat() / usedZoom};
+    _insetBefore = css::computed::InsetEdge::Fixed {staticDistance.ToFloat() / usedZoom};
   }
 
   void PositionedLayoutConstraints::ComputeBlockStaticDistance() noexcept
@@ -988,7 +989,7 @@ namespace krys::web
       }
       return StaticDistance(*_container, _renderer).X().ToFloat() / usedZoom;
     };
-    _insetBefore = style::InsetEdge::Fixed {staticPosition()};
+    _insetBefore = css::computed::InsetEdge::Fixed {staticPosition()};
   }
 
   namespace

@@ -598,6 +598,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Overflow/Computed/TextOverflow.hpp
   include/Krystal.Web/Css/Modules/Overflow/OverflowParsing.hpp
   include/Krystal.Web/Css/Modules/PointerEvents/Computed/TouchAction.hpp
+  include/Krystal.Web/Css/Modules/Position/Computed/Inset.hpp
+  include/Krystal.Web/Css/Modules/Position/Computed/PositionType.hpp
   include/Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepAlign.hpp
   include/Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepInsert.hpp
   include/Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepRound.hpp
@@ -3570,7 +3572,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Fonts/FontWidth.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp
-  include/Krystal.Web/Style/Values/Position/Inset.hpp
   include/Krystal.Web/Style/Values/Primitives/Concepts.hpp
   include/Krystal.Web/Style/Values/Primitives/CoordinatedValueList.hpp
   include/Krystal.Web/Style/Values/Primitives/CoordinatedValueListValue.hpp

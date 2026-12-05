@@ -382,7 +382,7 @@ namespace krys::web
 
   // MARK: - Aggregates
 
-  inline const style::InsetBox &RenderStyleBase::GetInsetBox() const noexcept
+  inline const css::computed::InsetBox &RenderStyleBase::GetInsetBox() const noexcept
   {
     return _computedStyle.GetInsetBox();
   }

@@ -26,11 +26,11 @@
 
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'top'>/<'right'>/<'bottom'>/<'left'> = auto | <length-percentage>
   // https://drafts.csswg.org/css-position/#insets
-  struct InsetEdge : LengthWrapperBase<LengthPercentage<css::AllUnzoomed>, css::keywords::Auto>
+  struct InsetEdge : style::LengthWrapperBase<style::LengthPercentage<css::AllUnzoomed>, css::keywords::Auto>
   {
     using Base::Base;
 
@@ -45,4 +45,4 @@ namespace krys::web::style
   using InsetBox = css::MinimallySerialisingSpaceSeparatedRectEdges<InsetEdge>;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::InsetEdge)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::InsetEdge)

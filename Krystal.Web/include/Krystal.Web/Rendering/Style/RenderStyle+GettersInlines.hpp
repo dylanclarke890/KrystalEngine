@@ -502,7 +502,8 @@ namespace krys::web
 
   inline bool RenderStyle::HasInFlowPosition() const noexcept
   {
-    return Position() == PositionType::Relative || Position() == PositionType::Sticky;
+    return Position() == css::computed::PositionType::Relative
+           || Position() == css::computed::PositionType::Sticky;
   }
 
   inline bool RenderStyle::HasIsolation() const noexcept
@@ -542,7 +543,8 @@ namespace krys::web
 
   inline bool RenderStyle::HasOutOfFlowPosition() const noexcept
   {
-    return Position() == PositionType::Absolute || Position() == PositionType::Fixed;
+    return Position() == css::computed::PositionType::Absolute
+           || Position() == css::computed::PositionType::Fixed;
   }
 
   inline bool RenderStyle::HasPerspective() const noexcept
@@ -638,7 +640,8 @@ namespace krys::web
 
   inline bool RenderStyle::HasViewportConstrainedPosition() const noexcept
   {
-    return Position() == PositionType::Fixed || Position() == PositionType::Sticky;
+    return Position() == css::computed::PositionType::Fixed
+           || Position() == css::computed::PositionType::Sticky;
   }
 
   inline bool RenderStyle::HasViewTimelines() const noexcept
@@ -789,22 +792,22 @@ namespace krys::web
 
   // MARK: logical inset value aliases
 
-  inline const style::InsetEdge &RenderStyle::LogicalTop() const noexcept
+  inline const css::computed::InsetEdge &RenderStyle::LogicalTop() const noexcept
   {
     return InsetBefore();
   }
 
-  inline const style::InsetEdge &RenderStyle::LogicalRight() const noexcept
+  inline const css::computed::InsetEdge &RenderStyle::LogicalRight() const noexcept
   {
     return InsetLogicalRight();
   }
 
-  inline const style::InsetEdge &RenderStyle::LogicalBottom() const noexcept
+  inline const css::computed::InsetEdge &RenderStyle::LogicalBottom() const noexcept
   {
     return InsetAfter();
   }
 
-  inline const style::InsetEdge &RenderStyle::LogicalLeft() const noexcept
+  inline const css::computed::InsetEdge &RenderStyle::LogicalLeft() const noexcept
   {
     return InsetLogicalLeft();
   }

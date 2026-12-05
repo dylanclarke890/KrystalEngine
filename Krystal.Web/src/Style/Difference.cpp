@@ -34,7 +34,7 @@ namespace krys::web::style
 {
   // MARK: DifferenceResult::Layout
 
-  static bool PositionChangeIsMovementOnly(const InsetBox &a, const InsetBox &b,
+  static bool PositionChangeIsMovementOnly(const css::computed::InsetBox &a, const css::computed::InsetBox &b,
                                            const css::computed::PreferredSize &width) noexcept
   {
     // If any unit types are different, then we can't guarantee
@@ -527,14 +527,14 @@ namespace krys::web::style
           return true;
         }
 
-        if (a.Position() != PositionType::Static)
+        if (a.Position() != css::computed::PositionType::Static)
         {
           if (a.NonInheritedData().SurroundData->Inset != b.NonInheritedData().SurroundData->Inset)
           {
             // FIXME: We would like to use SimplifiedLayout for relative positioning, but we can't quite do
             // that yet. We need to make sure SimplifiedLayout can operate correctly on RenderInlines (we will
             // need to add a selfNeedsSimplifiedLayout bit in order to not get confused and taint every line).
-            if (a.Position() != PositionType::Absolute)
+            if (a.Position() != css::computed::PositionType::Absolute)
             {
               return true;
             }
@@ -709,7 +709,7 @@ namespace krys::web::style
     ChangeRequiresOutOfFlowMovementLayoutOnly(const RenderStyle &a, const RenderStyle &b,
                                               EnumSet<DifferenceContextSensitiveProperty> &) noexcept
   {
-    if (a.Position() != PositionType::Absolute)
+    if (a.Position() != css::computed::PositionType::Absolute)
     {
       return false;
     }
@@ -788,7 +788,7 @@ namespace krys::web::style
         }
       }
 
-      if (a.Position() != PositionType::Static)
+      if (a.Position() != css::computed::PositionType::Static)
       {
         if (a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get())
         {
