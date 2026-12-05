@@ -265,6 +265,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/TextDecoration/TextDecorationComputed.cpp
   tests/Css/Modules/TextDecoration/TextDecorationParsing.cpp
   tests/Css/Modules/TextDecoration/TextDecorationSpecified.cpp
+  tests/Css/Modules/Transforms/TransformsComputed.cpp
+  tests/Css/Modules/Transforms/TransformsParsing.cpp
   tests/Css/Modules/TypedOM/Color/CSSColorValue.cpp
   tests/Css/Modules/TypedOM/CSSNumericValue.cpp
   tests/Css/Modules/TypedOM/CSSStyleValue.cpp
@@ -303,7 +305,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/SVG.cpp
   tests/Css/Properties/Consumers/Syntax.cpp
   tests/Css/Properties/Consumers/Timeline.cpp
-  tests/Css/Properties/Consumers/Transform.cpp
   tests/Css/Properties/Consumers/Transitions.cpp
   tests/Css/Properties/Consumers/UnicodeRange.cpp
   tests/Css/Properties/Consumers/Url.cpp
@@ -902,7 +903,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Values/Primitives/Url.cpp
   tests/Style/Values/Shapes/Shapes.cpp
   tests/Style/Values/SVG/SVG.cpp
-  tests/Style/Values/Transforms/Transforms.cpp
   tests/Style/Values/AlignInlineTextGroups.cpp
   tests/Style/Values/CSSValueConversion.cpp
   tests/Style/Values/KeywordAndLengthGroups.cpp

@@ -23,9 +23,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Properties/Consumers/Transform.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/TransformsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Transform.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"
@@ -33,17 +32,22 @@
 #include "Krystal.Web/Css/Properties/Consumers/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Percentage.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PercentageDefinitions.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/Position.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
+#include "Krystal.Web/Css/Values/PositionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Transform.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -536,7 +540,8 @@ namespace krys::web::css::parse_property
     return ValueList::CreateSpaceSeparated({krys::move(x)});
   }
 
-  Maybe<style::Transform> ParseTransformRaw(const CSSOMString &string, const ParserContext &context) noexcept
+  Maybe<css::computed::Transform> ParseTransformRaw(const CSSOMString &string,
+                                                    const ParserContext &context) noexcept
   {
     InputStream inputStream {string};
     Tokenizer tokenizer(inputStream);
@@ -569,6 +574,49 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    return style::ConvertCSSValueToStyle<style::Transform>(*dummyState, *parsedValue);
+    return style::ConvertCSSValueToStyle<css::computed::Transform>(*dummyState, *parsedValue);
+  }
+
+  bool ConsumeTransformOriginShorthand(TokenRange &tokens, PropertyParserState &state,
+                                       const PropertyShorthand &, PropertyParserResult &result) noexcept
+  {
+    if (auto position = ConsumeOneOrTwoComponentPositionUnresolved(tokens, state))
+    {
+      tokens.DiscardWhitespace();
+
+      bool atEnd = tokens.IsAtEnd();
+      auto resultZ = PrimitiveValueResolver<Length<>>::ConsumeAndResolve(tokens, state);
+      if ((!resultZ && !atEnd) || !tokens.IsAtEnd())
+      {
+        return false;
+      }
+
+      auto [positionX, positionY] = Split(krys::move(*position));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::TransformOriginX,
+                                            PositionXValue::Create(krys::move(positionX)));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::TransformOriginY,
+                                            PositionYValue::Create(krys::move(positionY)));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::TransformOriginZ, resultZ);
+
+      return true;
+    }
+
+    return false;
+  }
+
+  bool ConsumePerspectiveOriginShorthand(TokenRange &tokens, PropertyParserState &state,
+                                         const PropertyShorthand &, PropertyParserResult &result) noexcept
+  {
+    if (auto position = ConsumePositionUnresolved(tokens, state))
+    {
+      auto [positionX, positionY] = Split(krys::move(*position));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::PerspectiveOriginX,
+                                            PositionXValue::Create(krys::move(positionX)));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::PerspectiveOriginY,
+                                            PositionYValue::Create(krys::move(positionY)));
+      return true;
+    }
+
+    return false;
   }
 }

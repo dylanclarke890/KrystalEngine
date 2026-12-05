@@ -337,7 +337,7 @@ namespace krys::web
 
     KRYS_NODISCARD inline const css::computed::PaddingBox &GetPaddingBox() const noexcept;
 
-    KRYS_NODISCARD inline const style::PerspectiveOrigin &PerspectiveOrigin() const noexcept;
+    KRYS_NODISCARD inline const css::computed::PerspectiveOrigin &PerspectiveOrigin() const noexcept;
 
     KRYS_NODISCARD inline const style::ScrollMarginBox &GetScrollMarginBox() const noexcept;
 
@@ -345,7 +345,7 @@ namespace krys::web
 
     KRYS_NODISCARD inline const style::ScrollTimelines &GetScrollTimelines() const noexcept;
 
-    KRYS_NODISCARD inline const style::TransformOrigin &TransformOrigin() const noexcept;
+    KRYS_NODISCARD inline const css::computed::TransformOrigin &TransformOrigin() const noexcept;
 
     KRYS_NODISCARD inline const style::Transitions &Transitions() const noexcept;
 
@@ -377,9 +377,9 @@ namespace krys::web
 
     inline void SetPaddingBox(css::computed::PaddingBox &&) noexcept;
 
-    inline void SetPerspectiveOrigin(style::PerspectiveOrigin &&) noexcept;
+    inline void SetPerspectiveOrigin(css::computed::PerspectiveOrigin &&) noexcept;
 
-    inline void SetTransformOrigin(style::TransformOrigin &&) noexcept;
+    inline void SetTransformOrigin(css::computed::TransformOrigin &&) noexcept;
 
     // MARK: - Properties/descriptors that are not yet generated
 

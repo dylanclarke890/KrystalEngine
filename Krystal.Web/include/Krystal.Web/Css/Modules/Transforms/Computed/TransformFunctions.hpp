@@ -4,17 +4,17 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Perspective.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Perspective.hpp"
 
 namespace krys::web
 {
   struct BlendingContext;
 }
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   /// @brief Which transform function a value is; the same as the operation it resolves to.
   using TransformFunctionType = TransformOperationType;
@@ -27,7 +27,7 @@ namespace krys::web::style
   };
 
   /// @brief A translation's x or y: a length, or a percentage of the reference box.
-  struct TranslateLengthPercentage : LengthWrapperBase<LengthPercentage<>>
+  struct TranslateLengthPercentage : style::LengthWrapperBase<style::LengthPercentage<>>
   {
     using Base::Base;
   };
@@ -47,9 +47,9 @@ namespace krys::web::style
   /// @see https://drafts.csswg.org/css-transforms-2/#funcdef-scale3d
   struct ScaleFunction
   {
-    NumberOrPercentageResolvedToNumber<> X {1};
-    NumberOrPercentageResolvedToNumber<> Y {1};
-    NumberOrPercentageResolvedToNumber<> Z {1};
+    style::NumberOrPercentageResolvedToNumber<> X {1};
+    style::NumberOrPercentageResolvedToNumber<> Y {1};
+    style::NumberOrPercentageResolvedToNumber<> Z {1};
 
     KRYS_NODISCARD bool operator==(const ScaleFunction &) const noexcept = default;
   };
@@ -59,9 +59,9 @@ namespace krys::web::style
   /// @see https://drafts.csswg.org/css-transforms-2/#funcdef-rotate3d
   struct RotateFunction
   {
-    Number<> X {0};
-    Number<> Y {0};
-    Number<> Z {1};
+    style::Number<> X {0};
+    style::Number<> Y {0};
+    style::Number<> Z {1};
     style::Angle<> Angle {0};
 
     KRYS_NODISCARD bool operator==(const RotateFunction &) const noexcept = default;
@@ -81,12 +81,12 @@ namespace krys::web::style
   /// @see https://drafts.csswg.org/css-transforms-1/#funcdef-transform-matrix
   struct MatrixFunction
   {
-    Number<> A {1};
-    Number<> B {0};
-    Number<> C {0};
-    Number<> D {1};
-    Number<> E {0};
-    Number<> F {0};
+    style::Number<> A {1};
+    style::Number<> B {0};
+    style::Number<> C {0};
+    style::Number<> D {1};
+    style::Number<> E {0};
+    style::Number<> F {0};
 
     KRYS_NODISCARD bool operator==(const MatrixFunction &) const noexcept = default;
 
@@ -104,7 +104,7 @@ namespace krys::web::style
   /// @see https://drafts.csswg.org/css-transforms-2/#funcdef-perspective
   struct PerspectiveFunction
   {
-    style::Perspective Distance;
+    css::computed::Perspective Distance;
 
     KRYS_NODISCARD bool operator==(const PerspectiveFunction &) const noexcept = default;
   };
@@ -195,17 +195,22 @@ namespace krys::web::style
     /// @brief The operation the function resolves to, percentages resolved against @p borderBoxSize.
     KRYS_NODISCARD TransformOperation ToPlatform(const SizeF &borderBoxSize) const noexcept;
   };
+}
 
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TranslateLengthPercentage)
+
+namespace krys::web::style
+{
   /// @brief @p from blended into @p to, @p from being the identity when null; @p to when they don't share a
   /// primitive. The result is of their shared primitive's type, or of @p to's when they're of the same type.
   /// @see https://drafts.csswg.org/css-transforms-2/#interpolation-of-transform-functions
-  KRYS_NODISCARD TransformFunction BlendTransformFunctions(const TransformFunction *from,
-                                                           const TransformFunction &to,
-                                                           const BlendingContext &context) noexcept;
+  KRYS_NODISCARD css::computed::TransformFunction
+    BlendTransformFunctions(const css::computed::TransformFunction *from,
+                            const css::computed::TransformFunction &to,
+                            const BlendingContext &context) noexcept;
 
   /// @brief @p from blended into the identity, keeping its type.
-  KRYS_NODISCARD TransformFunction BlendTransformFunctionToIdentity(const TransformFunction &from,
-                                                                    const BlendingContext &context) noexcept;
+  KRYS_NODISCARD css::computed::TransformFunction
+    BlendTransformFunctionToIdentity(const css::computed::TransformFunction &from,
+                                     const BlendingContext &context) noexcept;
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::TranslateLengthPercentage)

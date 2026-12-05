@@ -160,7 +160,8 @@ namespace krys::web::style::tests
 
     TransformationMatrix matrix;
     MotionPath::ApplyMotionPathTransform(matrix, TransformOperationData {RectF {0, 0, 10, 10}}, PointF {5, 5},
-                                         TransformBox::BorderBox, line, std::nullopt, 40, 0, false);
+                                         css::computed::TransformBox::BorderBox, line, std::nullopt, 40, 0,
+                                         false);
     // The anchor (the transform origin) moves to 40px along the line.
     CHECK(matrix.MapPoint(PointF {5, 5}).X() == Approx(40));
     CHECK(matrix.MapPoint(PointF {5, 5}).Y() == Approx(0).margin(1e-4));
@@ -168,8 +169,8 @@ namespace krys::web::style::tests
     // Distances wrap around closed paths and clamp on open ones.
     TransformationMatrix clamped;
     MotionPath::ApplyMotionPathTransform(clamped, TransformOperationData {RectF {0, 0, 10, 10}},
-                                         PointF {5, 5}, TransformBox::BorderBox, line, std::nullopt, 400, 0,
-                                         false);
+                                         PointF {5, 5}, css::computed::TransformBox::BorderBox, line,
+                                         std::nullopt, 400, 0, false);
     CHECK(clamped.MapPoint(PointF {5, 5}).X() == Approx(100));
   }
 

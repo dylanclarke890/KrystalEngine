@@ -244,8 +244,8 @@ namespace krys::web::style
       return;
     }
 
-    SetTransform(style::Transform {style::TransformFunction {style::ScaleFunction {scale, scale, 1},
-                                                             style::TransformFunctionType::Scale}});
+    SetTransform(css::computed::Transform {css::computed::TransformFunction {
+      css::computed::ScaleFunction {scale, scale, 1}, css::computed::TransformFunctionType::Scale}});
     SetTransformOriginX(0_css_px);
     SetTransformOriginY(0_css_px);
   }

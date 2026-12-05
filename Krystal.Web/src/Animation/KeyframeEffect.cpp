@@ -35,6 +35,8 @@
 #include "Krystal.Web/Css/Modules/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Rotate.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Transform.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp"
@@ -73,8 +75,6 @@
 #include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
 #include "Krystal.Web/Style/Values/Animations/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/Style/Values/Fonts/FontWeight.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Rotate.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Transform.hpp"
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -1655,7 +1655,7 @@ namespace krys::web
       return;
     }
 
-    TransformOperationsSharedPrimitivesPrefix<style::TransformFunctionType> prefix;
+    TransformOperationsSharedPrimitivesPrefix<css::computed::TransformFunctionType> prefix;
     for (const auto &keyframe : _blendingKeyframes)
     {
       prefix.Update(keyframe.Style()->Transform());
@@ -3045,7 +3045,7 @@ namespace krys::web
         }
         for (const auto &operation : style.Transform())
         {
-          if (operation.GetType() == style::TransformFunctionType::Rotate)
+          if (operation.GetType() == css::computed::TransformFunctionType::Rotate)
           {
             return true;
           }

@@ -171,7 +171,7 @@ namespace krys::web
 
   void MotionPath::ApplyMotionPathTransform(TransformationMatrix &matrix,
                                             const TransformOperationData &transformData,
-                                            PointF transformOrigin, TransformBox transformBox,
+                                            PointF transformOrigin, css::computed::TransformBox transformBox,
                                             const Path &offsetPath, Maybe<PointF> offsetAnchor,
                                             float offsetDistance, float offsetRotate,
                                             bool offsetRotateHasAuto) noexcept
@@ -186,7 +186,7 @@ namespace krys::web
 
     auto shiftToOrigin = anchor - transformOrigin;
 
-    if (transformData.IsSVGRenderer && transformBox != TransformBox::ViewBox)
+    if (transformData.IsSVGRenderer && transformBox != css::computed::TransformBox::ViewBox)
     {
       anchor += boundingBox.Location();
     }

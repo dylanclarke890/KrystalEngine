@@ -288,7 +288,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline Perspective ForwardInheritedValue(const Perspective &value) noexcept
+  KRYS_NODISCARD inline css::computed::Perspective
+    ForwardInheritedValue(const css::computed::Perspective &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -301,19 +302,21 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline Rotate ForwardInheritedValue(const Rotate &value) noexcept
+  KRYS_NODISCARD inline css::computed::Rotate
+    ForwardInheritedValue(const css::computed::Rotate &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline Scale ForwardInheritedValue(const Scale &value) noexcept
+  KRYS_NODISCARD inline css::computed::Scale ForwardInheritedValue(const css::computed::Scale &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline Translate ForwardInheritedValue(const Translate &value) noexcept
+  KRYS_NODISCARD inline css::computed::Translate
+    ForwardInheritedValue(const css::computed::Translate &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -746,7 +749,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline Transform ForwardInheritedValue(const Transform &value) noexcept
+  KRYS_NODISCARD inline css::computed::Transform
+    ForwardInheritedValue(const css::computed::Transform &value) noexcept
   {
     auto copy = value;
     return copy;

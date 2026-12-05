@@ -31,7 +31,10 @@
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Maths/Matrix.hpp"
 #include "Krystal.Maths/Transform.hpp"
-#include "Krystal.Web/Geometry/DOMMatrix.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Perspective.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Rotate.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Scale.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Translate.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSMatrixComponent.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSPerspective.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSRotate.hpp"
@@ -43,10 +46,7 @@
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/TransformListValue.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Perspective.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Rotate.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Scale.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Translate.hpp"
+#include "Krystal.Web/Geometry/DOMMatrix.hpp"
 
 #include <algorithm>
 

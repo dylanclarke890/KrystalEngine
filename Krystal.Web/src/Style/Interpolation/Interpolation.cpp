@@ -30,6 +30,7 @@
 
 #include "Krystal.Web/Style/Interpolation/Interpolation.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/TransformList.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/Style/Interpolation/InterpolationWrapperMap.hpp"
 #include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
-#include "Krystal.Web/Style/Values/Transforms/TransformList.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::style::interpolation
@@ -112,10 +112,10 @@ namespace krys::web::style::interpolation
             }
             return null;
           },
-          [&](const TransformFunction &fromTransform) -> Maybe<CustomProperty::Value>
+          [&](const css::computed::TransformFunction &fromTransform) -> Maybe<CustomProperty::Value>
           {
             return CustomProperty::Value {
-              style::Blend(fromTransform, std::get<TransformFunction>(to), context)};
+              style::Blend(fromTransform, std::get<css::computed::TransformFunction>(to), context)};
           },
           [&](const auto &) -> Maybe<CustomProperty::Value> { return null; }),
         from);
@@ -158,17 +158,18 @@ namespace krys::web::style::interpolation
       }
 
       // <transform-function> lists are special in that they don't require matching numbers of items.
-      if (std::holds_alternative<TransformFunction>(*firstValue))
+      if (std::holds_alternative<css::computed::TransformFunction>(*firstValue))
       {
         auto transformListFromSyntaxValueList = [](const CustomProperty::ValueList &list)
         {
-          return TransformList {TransformList::Container(
+          return css::computed::TransformList {css::computed::TransformList::Container(
             std::from_range, list.Values
                                | std::views::transform(
                                  [&](const auto &syntaxValue)
                                  {
-                                   krys_debug_assert(std::holds_alternative<TransformFunction>(syntaxValue));
-                                   return std::get<TransformFunction>(syntaxValue);
+                                   krys_debug_assert(
+                                     std::holds_alternative<css::computed::TransformFunction>(syntaxValue));
+                                   return std::get<css::computed::TransformFunction>(syntaxValue);
                                  }))};
         };
 
@@ -274,17 +275,18 @@ namespace krys::web::style::interpolation
     KRYS_NODISCARD bool SyntaxValuesRequireInterpolationForAccumulativeIteration(
       const CustomProperty::Value &a, const CustomProperty::Value &b, bool isList) noexcept
     {
-      return std::visit(krys::CreateVisitor(
-                          [&b, isList](const LengthPercentage<> &aLengthPercentage)
-                          {
-                            krys_debug_assert(std::holds_alternative<LengthPercentage<>>(b));
-                            return !isList
-                                   && style::RequiresInterpolationForAccumulativeIteration(
-                                     aLengthPercentage, std::get<LengthPercentage<>>(b));
-                          },
-                          [](const TransformFunction &) { return true; }, [](const css::computed::Color &)
-                          { return true; }, [](const auto &) { return false; }),
-                        a);
+      return std::visit(
+        krys::CreateVisitor(
+          [&b, isList](const LengthPercentage<> &aLengthPercentage)
+          {
+            krys_debug_assert(std::holds_alternative<LengthPercentage<>>(b));
+            return !isList
+                   && style::RequiresInterpolationForAccumulativeIteration(aLengthPercentage,
+                                                                           std::get<LengthPercentage<>>(b));
+          },
+          [](const css::computed::TransformFunction &) { return true; },
+          [](const css::computed::Color &) { return true; }, [](const auto &) { return false; }),
+        a);
     }
 
     KRYS_NODISCARD bool TypeOfSyntaxValueCanBeInterpolated(const CustomProperty::Value &syntaxValue) noexcept
@@ -294,7 +296,7 @@ namespace krys::web::style::interpolation
                                             [](const css::computed::Color &) { return true; }, [](const Url &)
                                             { return false; }, [](const css::CustomIdentifier &)
                                             { return false; }, [](const CSSOMString &) { return false; },
-                                            [](const TransformFunction &) { return true; }),
+                                            [](const css::computed::TransformFunction &) { return true; }),
                         syntaxValue);
     }
   }
@@ -398,7 +400,7 @@ namespace krys::web::style::interpolation
                                 if (auto firstValue = FirstValueInSyntaxValueLists(aValueList, bValueList))
                                 {
                                   // List sizes must match except for transform lists.
-                                  if (!std::holds_alternative<TransformFunction>(*firstValue)
+                                  if (!std::holds_alternative<css::computed::TransformFunction>(*firstValue)
                                       && aValueList.Values.size() != bValueList.Values.size())
                                   {
                                     return false;

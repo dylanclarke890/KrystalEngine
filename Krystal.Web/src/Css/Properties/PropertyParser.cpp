@@ -34,6 +34,7 @@
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/TransformFunction.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/IntegerDefinitions.hpp"
@@ -78,7 +79,6 @@
 #include "Krystal.Web/Style/CustomProperty.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Url.hpp"
-#include "Krystal.Web/Style/Values/Transforms/TransformFunction.hpp"
 
 namespace krys::web::css
 {
@@ -701,7 +701,7 @@ namespace krys::web::css
         case CustomPropertySyntax::Type::String: return Downcast<PrimitiveValue>(value).StringValue();
         case CustomPropertySyntax::Type::TransformFunction:
         case CustomPropertySyntax::Type::TransformList:
-          return style::ConvertCSSValueToStyle<style::TransformFunction>(builderState, value);
+          return style::ConvertCSSValueToStyle<css::computed::TransformFunction>(builderState, value);
         case CustomPropertySyntax::Type::Unknown: return std::nullopt;
       }
       krys_debug_assert(false);

@@ -337,12 +337,12 @@ namespace krys::web::style
                            krys::move(image));
   }
 
-  inline void ComputedStyleBase::SetPerspectiveOrigin(style::PerspectiveOrigin &&origin) noexcept
+  inline void ComputedStyleBase::SetPerspectiveOrigin(css::computed::PerspectiveOrigin &&origin) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, RareData, PerspectiveOrigin, krys::move(origin));
   }
 
-  inline void ComputedStyleBase::SetTransformOrigin(style::TransformOrigin &&origin) noexcept
+  inline void ComputedStyleBase::SetTransformOrigin(css::computed::TransformOrigin &&origin) noexcept
   {
     KRYS_SET_DOUBLY_NESTED(_nonInheritedData, MiscData, Transform, Origin, krys::move(origin));
   }

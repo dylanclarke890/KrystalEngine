@@ -2970,7 +2970,8 @@ namespace krys::web
       reasons.Add(CompositingReason::Canvas);
     }
 
-    if ((CanRender3DTransforms() && renderer.Style().BackfaceVisibility() == BackfaceVisibility::Hidden))
+    if ((CanRender3DTransforms()
+         && renderer.Style().BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden))
     {
       reasons.Add(CompositingReason::BackfaceVisibilityHidden);
     }
@@ -3418,7 +3419,7 @@ namespace krys::web
   bool RenderLayerCompositor::RequiresCompositingForBackfaceVisibility(
     const RenderLayerModelObject &renderer) noexcept
   {
-    if (renderer.Style().BackfaceVisibility() != BackfaceVisibility::Hidden)
+    if (renderer.Style().BackfaceVisibility() != css::computed::BackfaceVisibility::Hidden)
     {
       return false;
     }

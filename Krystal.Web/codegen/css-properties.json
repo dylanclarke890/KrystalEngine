@@ -8515,12 +8515,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::BackfaceVisibility",
+        "render-style-type": "css::computed::BackfaceVisibility",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#propdef-backface-visibility"
+        "url": "https://drafts.csswg.org/css-transforms-2/#propdef-backface-visibility"
       }
     },
     "column-count": {
@@ -9718,26 +9718,26 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Perspective",
+        "render-style-type": "css::computed::Perspective",
         "parser-grammar": "none | <length [0,inf]>",
         "parser-exported": true
       },
       "specification": {
         "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#perspective-property"
+        "url": "https://drafts.csswg.org/css-transforms-2/#propdef-perspective"
       }
     },
     "perspective-origin": {
       "codegen-properties": {
         "longhands": ["perspective-origin-x", "perspective-origin-y"],
-        "parser-function": "ConsumePerspectiveOriginShorthand",
+        "parser-function": "parse_property::ConsumePerspectiveOriginShorthand",
         "parser-grammar": "<position>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#propdef-perspective-origin"
+        "url": "https://drafts.csswg.org/css-transforms-2/#propdef-perspective-origin"
       }
     },
     "perspective-origin-x": {
@@ -9753,7 +9753,7 @@
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::PerspectiveOriginX",
+        "render-style-type": "css::computed::PerspectiveOriginX",
         "parser-grammar": "<position-x>"
       },
       "specification": {
@@ -9774,7 +9774,7 @@
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::PerspectiveOriginY",
+        "render-style-type": "css::computed::PerspectiveOriginY",
         "parser-grammar": "<position-y>"
       },
       "specification": {
@@ -10075,13 +10075,13 @@
           "Transform"
         ],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Transform",
+        "render-style-type": "css::computed::Transform",
         "parser-grammar": "none | <transform-list>",
         "parser-exported": true
       },
       "specification": {
         "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#transform-property"
+        "url": "https://drafts.csswg.org/css-transforms-1/#propdef-transform"
       }
     },
     "transform-box": {
@@ -10101,12 +10101,12 @@
           "Transform"
         ],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::TransformBox",
+        "render-style-type": "css::computed::TransformBox",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms/#propdef-transform-box"
+        "url": "https://drafts.csswg.org/css-transforms-1/#propdef-transform-box"
       }
     },
     "transform-origin": {
@@ -10116,14 +10116,14 @@
           "transform-origin-y",
           "transform-origin-z"
         ],
-        "parser-function": "ConsumeTransformOriginShorthand",
+        "parser-function": "parse_property::ConsumeTransformOriginShorthand",
         "parser-grammar": "<transform-origin>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#propdef-transform-origin"
+        "url": "https://drafts.csswg.org/css-transforms-1/#propdef-transform-origin"
       }
     },
     "transform-origin-x": {
@@ -10140,7 +10140,7 @@
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::TransformOriginX",
+        "render-style-type": "css::computed::TransformOriginX",
         "parser-grammar": "<position-x>"
       },
       "specification": {
@@ -10162,7 +10162,7 @@
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::TransformOriginY",
+        "render-style-type": "css::computed::TransformOriginY",
         "parser-grammar": "<position-y>"
       },
       "specification": {
@@ -10184,7 +10184,7 @@
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::TransformOriginZ",
+        "render-style-type": "css::computed::TransformOriginZ",
         "parser-grammar": "<length>"
       },
       "specification": {
@@ -10209,12 +10209,12 @@
         "render-style-name-for-methods": "TransformStyle3D",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::TransformStyle3D",
+        "render-style-type": "css::computed::TransformStyle3D",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#transform-style-property"
+        "url": "https://drafts.csswg.org/css-transforms-2/#propdef-transform-style"
       }
     },
     "translate": {
@@ -10226,7 +10226,7 @@
         "style-extractor-custom": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Translate",
+        "render-style-type": "css::computed::Translate",
         "parser-function": "ConsumeTranslate",
         "parser-grammar": "none | [ <length-percentage> [ <length-percentage> <length>? ]? ]",
         "parser-grammar-unused": true,
@@ -10246,7 +10246,7 @@
         "style-extractor-custom": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Scale",
+        "render-style-type": "css::computed::Scale",
         "parser-function": "ConsumeScale",
         "parser-grammar": "none | [ <number-or-percentage-resolved-to-number> ]{1,3}",
         "parser-grammar-unused": true,
@@ -10266,7 +10266,7 @@
         "style-extractor-custom": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Rotate",
+        "render-style-type": "css::computed::Rotate",
         "parser-function": "ConsumeRotate",
         "parser-grammar": "none | <angle> | [ [ x | y | z | <number>{3} ] && <angle> ]",
         "parser-grammar-unused": true,

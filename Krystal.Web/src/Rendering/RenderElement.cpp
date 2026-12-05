@@ -2322,7 +2322,7 @@ namespace krys::web
 
   bool RenderElement::HasHiddenBackface() const noexcept
   {
-    return Style().BackfaceVisibility() == BackfaceVisibility::Hidden;
+    return Style().BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden;
   }
 
   bool RenderElement::CreatesGroupForStyle(const RenderStyle &style) noexcept

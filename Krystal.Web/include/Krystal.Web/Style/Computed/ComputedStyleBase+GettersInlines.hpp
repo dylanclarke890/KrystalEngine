@@ -401,12 +401,12 @@ namespace krys::web::style
     return _nonInheritedData->SurroundData->Border.BorderImage->BorderImage;
   }
 
-  inline const TransformOrigin &ComputedStyleBase::TransformOrigin() const
+  inline const css::computed::TransformOrigin &ComputedStyleBase::TransformOrigin() const
   {
     return _nonInheritedData->MiscData->Transform->Origin;
   }
 
-  inline const PerspectiveOrigin &ComputedStyleBase::PerspectiveOrigin() const
+  inline const css::computed::PerspectiveOrigin &ComputedStyleBase::PerspectiveOrigin() const
   {
     return _nonInheritedData->RareData->PerspectiveOrigin;
   }

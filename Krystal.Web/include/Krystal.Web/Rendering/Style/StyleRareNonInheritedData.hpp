@@ -46,6 +46,11 @@
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationThickness.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Perspective.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/PerspectiveOrigin.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Rotate.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Scale.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Translate.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/Computed/Zoom.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
@@ -75,11 +80,6 @@
 #include "Krystal.Web/Style/Values/Shapes/ShapeImageThreshold.hpp"
 #include "Krystal.Web/Style/Values/Shapes/ShapeMargin.hpp"
 #include "Krystal.Web/Style/Values/Shapes/ShapeOutside.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Perspective.hpp"
-#include "Krystal.Web/Style/Values/Transforms/PerspectiveOrigin.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Rotate.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Scale.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Translate.hpp"
 #include <memory>
 
 namespace krys::web
@@ -150,17 +150,17 @@ namespace krys::web
     style::ShapeMargin ShapeMargin;
     style::ShapeImageThreshold ShapeImageThreshold;
 
-    style::Perspective Perspective;
-    style::PerspectiveOrigin PerspectiveOrigin;
+    css::computed::Perspective Perspective;
+    css::computed::PerspectiveOrigin PerspectiveOrigin;
 
     style::ClipPath ClipPath;
 
     DataRef<style::CustomPropertyData> CustomProperties;
     HashSet<CSSOMStringAtom> CustomPaintWatchedProperties;
 
-    style::Rotate Rotate;
-    style::Scale Scale;
-    style::Translate Translate;
+    css::computed::Rotate Rotate;
+    css::computed::Scale Scale;
+    css::computed::Translate Translate;
 
     css::computed::ContainerNames ContainerNames;
 

@@ -24,15 +24,15 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Transforms/TransformFunctions.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/TransformFunctions.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <'rotate'> = none | <angle> | [ x | y | z | <number>{3} ] && <angle>
-  // https://drafts.csswg.org/css-transforms-2/#propdef-rotate
-  struct Rotate
+  // <'scale'> = none | [ <number> | <percentage> ]{1,3}
+  // https://drafts.csswg.org/css-transforms-2/#propdef-scale
+  struct Scale
   {
-    /// @brief The value as its function (a rotate), for creating and serialising it.
+    /// @brief The value as its function (a scale), for creating and serialising it.
     struct Function
     {
       TransformFunction Value;
@@ -43,15 +43,15 @@ namespace krys::web::style
       decltype(auto) SwitchOn(F &&...) const;
     };
 
-    Rotate(css::keywords::None) noexcept : _value {null}
+    Scale(css::keywords::None) noexcept : _value {null}
     {
     }
 
-    Rotate(Function &&value) noexcept : _value {krys::move(value.Value)}
+    Scale(Function &&value) noexcept : _value {krys::move(value.Value)}
     {
     }
 
-    Rotate(TransformFunction value) noexcept : _value {krys::move(value)}
+    Scale(TransformFunction value) noexcept : _value {krys::move(value)}
     {
     }
 
@@ -88,51 +88,41 @@ namespace krys::web::style
     template <typename... F>
     decltype(auto) SwitchOn(F &&...) const;
 
-    KRYS_NODISCARD bool operator==(const Rotate &other) const noexcept
+    KRYS_NODISCARD bool operator==(const Scale &other) const noexcept
     {
       return _value == other._value;
     }
 
   private:
-    friend struct Blending<Rotate>;
-    friend struct ToPlatform<Rotate>;
+    friend struct style::Blending<Scale>;
+    friend struct style::ToPlatform<Scale>;
 
     Maybe<TransformFunction> _value;
   };
 
-  // MARK: Rotate Function
+  // MARK: Scale Function
 
   template <typename... F>
-  decltype(auto) Rotate::Function::SwitchOn(F &&...f) const
+  decltype(auto) Scale::Function::SwitchOn(F &&...f) const
   {
     auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
 
-    const auto &protectedValue = Value.Get<RotateFunction>();
-    if (!Value.Is3DOperation()
-        || (protectedValue.X.IsZero() && protectedValue.Y.IsZero() && !protectedValue.Z.IsZero()))
+    const auto &protectedValue = Value.Get<ScaleFunction>();
+    if (protectedValue.Z != 1)
     {
-      return visitor(protectedValue.Angle);
+      return visitor(css::SpaceSeparatedTuple {protectedValue.X, protectedValue.Y, protectedValue.Z});
     }
-    if (!protectedValue.X.IsZero() && protectedValue.Y.IsZero() && protectedValue.Z.IsZero())
+    if (protectedValue.X != protectedValue.Y)
     {
-      return visitor(css::SpaceSeparatedTuple {css::keywords::X {}, protectedValue.Angle});
+      return visitor(css::SpaceSeparatedTuple {protectedValue.X, protectedValue.Y});
     }
-    if (protectedValue.X.IsZero() && !protectedValue.Y.IsZero() && protectedValue.Z.IsZero())
-    {
-      return visitor(css::SpaceSeparatedTuple {css::keywords::Y {}, protectedValue.Angle});
-    }
-    return visitor(css::SpaceSeparatedTuple {
-      protectedValue.X,
-      protectedValue.Y,
-      protectedValue.Z,
-      protectedValue.Angle,
-    });
+    return visitor(protectedValue.X);
   }
 
-  // MARK: Rotate
+  // MARK: Scale
 
   template <typename T>
-  bool Rotate::HoldsAlternative() const noexcept
+  bool Scale::HoldsAlternative() const noexcept
   {
     if constexpr (std::same_as<T, css::keywords::None>)
     {
@@ -145,7 +135,7 @@ namespace krys::web::style
   }
 
   template <typename... F>
-  decltype(auto) Rotate::SwitchOn(F &&...f) const
+  decltype(auto) Scale::SwitchOn(F &&...f) const
   {
     auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
 
@@ -155,31 +145,35 @@ namespace krys::web::style
     }
     return visitor(Function {*_value});
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<Rotate>
+  struct CSSValueConversion<css::computed::Scale>
   {
-    KRYS_NODISCARD Rotate operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Scale operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<Rotate>
+  struct Blending<css::computed::Scale>
   {
-    KRYS_NODISCARD Rotate Blend(const Rotate &, const Rotate &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD css::computed::Scale Blend(const css::computed::Scale &, const css::computed::Scale &,
+                                              const BlendingContext &) noexcept;
   };
 
   // MARK: - Platform
 
   template <>
-  struct ToPlatform<Rotate>
+  struct ToPlatform<css::computed::Scale>
   {
-    KRYS_NODISCARD Maybe<TransformOperation> operator()(const Rotate &, const SizeF &) noexcept;
+    KRYS_NODISCARD Maybe<TransformOperation> operator()(const css::computed::Scale &, const SizeF &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::Rotate::Function)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::Rotate)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Scale::Function)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Scale)

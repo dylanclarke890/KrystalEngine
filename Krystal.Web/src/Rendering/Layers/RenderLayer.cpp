@@ -3165,7 +3165,8 @@ namespace krys::web
   bool RenderLayer::ParticipatesInPreserve3D() const noexcept
   {
     return AncestorLayerIsDOMParent(Parent()) && Parent()->Preserves3D()
-           && (Transform() || Renderer().Style().BackfaceVisibility() == BackfaceVisibility::Hidden
+           && (Transform()
+               || Renderer().Style().BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden
                || Preserves3D());
   }
 
@@ -7032,7 +7033,8 @@ namespace krys::web
     }
 
     // Check for hit test on backface if backface-visibility is 'hidden'
-    if (localTransformState && Renderer().Style().BackfaceVisibility() == BackfaceVisibility::Hidden)
+    if (localTransformState
+        && Renderer().Style().BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden)
     {
       Maybe<TransformationMatrix> invertedMatrix = localTransformState->AccumulatedTransform.Inverse();
       // If the z-vector of the matrix is negative, the back is facing towards the viewer.

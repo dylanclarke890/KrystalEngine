@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Transforms/Scale.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Scale.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -30,21 +30,24 @@
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueCreation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  using namespace css::literals;
-
-  void Scale::Apply(TransformationMatrix &transform, const SizeF &size) const noexcept
+  void css::computed::Scale::Apply(TransformationMatrix &transform, const SizeF &size) const noexcept
   {
     if (const auto &protectedValue = _value)
     {
       protectedValue->Apply(transform, size);
     }
   }
+}
+
+namespace krys::web::style
+{
+  using namespace css::literals;
 
   // MARK: - Conversion
-
-  Scale CSSValueConversion<Scale>::operator()(BuilderState &state, const css::Value &value) noexcept
+  css::computed::Scale CSSValueConversion<css::computed::Scale>::operator()(BuilderState &state,
+                                                                            const css::Value &value) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#propdef-scale
     // none | [ <number> | <percentage> ]{1,3}
@@ -61,19 +64,22 @@ namespace krys::web::style
       return css::keywords::None {};
     }
 
-    auto sx = ConvertCSSValueToStyle<NumberOrPercentageResolvedToNumber<>>(state, (*list)[0]);
-    auto sy =
-      list->size() > 1 ? ConvertCSSValueToStyle<NumberOrPercentageResolvedToNumber<>>(state, (*list)[1]) : sx;
+    auto sx = ConvertCSSValueToStyle<style::NumberOrPercentageResolvedToNumber<>>(state, (*list)[0]);
+    auto sy = list->size() > 1
+                ? ConvertCSSValueToStyle<style::NumberOrPercentageResolvedToNumber<>>(state, (*list)[1])
+                : sx;
     auto sz = list->size() > 2
-                ? ConvertCSSValueToStyle<NumberOrPercentageResolvedToNumber<>>(state, (*list)[2])
-                : NumberOrPercentageResolvedToNumber<> {1_css_number};
+                ? ConvertCSSValueToStyle<style::NumberOrPercentageResolvedToNumber<>>(state, (*list)[2])
+                : style::NumberOrPercentageResolvedToNumber<> {1_css_number};
 
-    return TransformFunction(ScaleFunction {sx, sy, sz}, TransformFunctionType::Scale);
+    return css::computed::TransformFunction(css::computed::ScaleFunction {sx, sy, sz},
+                                            css::computed::TransformFunctionType::Scale);
   }
 
   // MARK: - Blending
-
-  Scale Blending<Scale>::Blend(const Scale &from, const Scale &to, const BlendingContext &context) noexcept
+  css::computed::Scale Blending<css::computed::Scale>::Blend(const css::computed::Scale &from,
+                                                             const css::computed::Scale &to,
+                                                             const BlendingContext &context) noexcept
   {
     if (!from._value && !to._value)
     {
@@ -81,9 +87,9 @@ namespace krys::web::style
     }
 
     // A missing scale is the identity, of the other's type.
-    const auto identity = [](const TransformFunction &other)
+    const auto identity = [](const css::computed::TransformFunction &other)
     {
-      return TransformFunction(ScaleFunction {}, other.GetType());
+      return css::computed::TransformFunction(css::computed::ScaleFunction {}, other.GetType());
     };
     const auto fromFunction = from._value ? *from._value : identity(*to._value);
     const auto toFunction = to._value ? *to._value : identity(*from._value);
@@ -92,22 +98,24 @@ namespace krys::web::style
     if (fromFunction.GetType() != toFunction.GetType())
     {
       const bool is3D = fromFunction.Is3DOperation() || toFunction.Is3DOperation();
-      const auto normalised = [&](const TransformFunction &function)
+      const auto normalised = [&](const css::computed::TransformFunction &function)
       {
-        const auto &scale = function.Get<ScaleFunction>();
-        return is3D ? TransformFunction(scale, TransformFunctionType::Scale3D)
-                    : TransformFunction(ScaleFunction {scale.X, scale.Y, 1_css_number},
-                                        TransformFunctionType::Scale);
+        const auto &scale = function.Get<css::computed::ScaleFunction>();
+        return is3D ? css::computed::TransformFunction(scale, css::computed::TransformFunctionType::Scale3D)
+                    : css::computed::TransformFunction(
+                        css::computed::ScaleFunction {scale.X, scale.Y, 1_css_number},
+                        css::computed::TransformFunctionType::Scale);
       };
-      return Blend(Scale {normalised(fromFunction)}, Scale {normalised(toFunction)}, context);
+      return Blend(css::computed::Scale {normalised(fromFunction)},
+                   css::computed::Scale {normalised(toFunction)}, context);
     }
 
     return BlendTransformFunctions(&fromFunction, toFunction, context);
   }
 
   // MARK: - Platform
-
-  Maybe<TransformOperation> ToPlatform<Scale>::operator()(const Scale &value, const SizeF &size) noexcept
+  Maybe<TransformOperation> ToPlatform<css::computed::Scale>::operator()(const css::computed::Scale &value,
+                                                                         const SizeF &size) noexcept
   {
     if (const auto &function = value._value)
     {

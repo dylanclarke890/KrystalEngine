@@ -24,17 +24,17 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Transforms/Computed/TransformList.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
-#include "Krystal.Web/Style/Values/Transforms/TransformList.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'transform'> = none | <transform-list>
   // https://drafts.csswg.org/css-transforms-1/#propdef-transform
   struct Transform : css::ListOrNone<TransformList>
   {
-    friend struct Blending<Transform>;
+    friend struct style::Blending<Transform>;
 
     using css::ListOrNone<TransformList>::ListOrNone;
 
@@ -106,49 +106,56 @@ namespace krys::web::style
   {
     return _value.ComputeSizeDependencies();
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<Transform>
+  struct CSSValueConversion<css::computed::Transform>
   {
-    KRYS_NODISCARD Transform operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Transform operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   template <>
-  struct CSSValueCreation<Transform>
+  struct CSSValueCreation<css::computed::Transform>
   {
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const Transform &) noexcept;
+                                              const css::computed::Transform &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<Transform>
+  struct Blending<css::computed::Transform>
   {
-    KRYS_NODISCARD static bool CanBlend(const Transform &, const Transform &, CompositeOperation) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::Transform &, const css::computed::Transform &,
+                                        CompositeOperation) noexcept;
 
     KRYS_NODISCARD static constexpr bool
-      RequiresInterpolationForAccumulativeIteration(const Transform &, const Transform &) noexcept
+      RequiresInterpolationForAccumulativeIteration(const css::computed::Transform &,
+                                                    const css::computed::Transform &) noexcept
     {
       return true;
     }
 
-    KRYS_NODISCARD static Transform Blend(const Transform &, const Transform &,
-                                          const BlendingContext &) noexcept;
+    KRYS_NODISCARD static css::computed::Transform Blend(const css::computed::Transform &,
+                                                         const css::computed::Transform &,
+                                                         const BlendingContext &) noexcept;
 
-    KRYS_NODISCARD static Transform Blend(const Transform &, const Transform &,
-                                          const interpolation::Context &) noexcept;
+    KRYS_NODISCARD static css::computed::Transform Blend(const css::computed::Transform &,
+                                                         const css::computed::Transform &,
+                                                         const interpolation::Context &) noexcept;
   };
 
   // MARK: - Platform
 
   template <>
-  struct ToPlatform<Transform>
+  struct ToPlatform<css::computed::Transform>
   {
-    KRYS_NODISCARD TransformOperations operator()(const Transform &, const SizeF &) noexcept;
+    KRYS_NODISCARD TransformOperations operator()(const css::computed::Transform &, const SizeF &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::Transform)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Transform)

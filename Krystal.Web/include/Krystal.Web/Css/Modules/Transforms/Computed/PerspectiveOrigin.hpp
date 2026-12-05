@@ -26,11 +26,11 @@
 
 #include "Krystal.Web/Style/Values/Primitives/Position.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'perspective-origin'> = <position>
   // https://www.w3.org/TR/css-transforms-2/#propdef-perspective-origin
-  using PerspectiveOrigin = Position;
-  using PerspectiveOriginX = PositionX;
-  using PerspectiveOriginY = PositionY;
+  using PerspectiveOrigin = style::Position;
+  using PerspectiveOriginX = style::PositionX;
+  using PerspectiveOriginY = style::PositionY;
 }

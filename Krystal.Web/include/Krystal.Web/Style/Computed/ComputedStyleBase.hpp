@@ -72,6 +72,9 @@
 #include "Krystal.Web/Css/Modules/Text/Computed/WordBreak.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationSkipInk.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationStyle.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/BackfaceVisibility.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/TransformBox.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/TransformStyle3D.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/CursorType.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/FieldSizing.hpp"
@@ -135,6 +138,8 @@ namespace krys::web
     template <typename>
     struct CoordinatedValueList;
     struct Position;
+    struct PositionX;
+    struct PositionY;
     template <typename>
     struct Shadows;
   }
@@ -199,9 +204,12 @@ namespace krys::web
     struct Opacity;
     struct Orphans;
     struct PaddingEdge;
+    struct Perspective;
     struct PreferredSize;
     struct Quotes;
     struct RepeatStyle;
+    struct Rotate;
+    struct Scale;
     struct ScrollbarColor;
     struct ScrollbarGutter;
     struct SpeakAs;
@@ -218,6 +226,9 @@ namespace krys::web
     struct TextUnderlineOffset;
     struct TextUnderlinePosition;
     struct TouchAction;
+    struct Transform;
+    struct TransformOrigin;
+    struct Translate;
     struct Widows;
     struct WillChange;
     struct WordSpacing;
@@ -239,7 +250,14 @@ namespace krys::web
     using ObjectPosition = style::Position;
     using Order = style::Integer<>;
     using PaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
+    using PerspectiveOrigin = style::Position;
+    using PerspectiveOriginX = style::PositionX;
+    using PerspectiveOriginY = style::PositionY;
     using TextShadows = style::Shadows<TextShadow>;
+    using TransformOriginX = style::PositionX;
+    using TransformOriginXY = style::Position;
+    using TransformOriginY = style::PositionY;
+    using TransformOriginZ = style::Length<>;
   }
 
   namespace style
@@ -280,7 +298,6 @@ namespace krys::web
     struct MaskBorderWidth;
     struct MaskLayer;
     struct NameScope;
-    struct Perspective;
     struct Position;
     struct PositionAnchor;
     struct PositionArea;
@@ -290,8 +307,6 @@ namespace krys::web
     struct PositionY;
     struct ProgressTimelineAxes;
     struct ProgressTimelineNames;
-    struct Rotate;
-    struct Scale;
     struct ScopedName;
     struct ScrollMarginEdge;
     struct ScrollPaddingEdge;
@@ -315,10 +330,7 @@ namespace krys::web
     struct SVGStrokeDashoffset;
     struct TextBoxEdge;
     struct TextSizeAdjust;
-    struct Transform;
-    struct TransformOrigin;
     struct Transition;
-    struct Translate;
     struct VerticalAlign;
     struct ViewTimelineInsets;
     struct ViewTimelines;
@@ -341,16 +353,9 @@ namespace krys::web
     using FlexShrink = Number<css::NonNegative, float>;
     using InsetBox = css::MinimallySerialisingSpaceSeparatedRectEdges<InsetEdge>;
     using MaskLayers = CoordinatedValueList<MaskLayer>;
-    using PerspectiveOrigin = Position;
-    using PerspectiveOriginX = PositionX;
-    using PerspectiveOriginY = PositionY;
     using ScrollMarginBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollMarginEdge>;
     using ScrollPaddingBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollPaddingEdge>;
     using ShapeImageThreshold = Number<css::ClosedUnitRangeClampBoth, float>;
-    using TransformOriginX = PositionX;
-    using TransformOriginXY = Position;
-    using TransformOriginY = PositionY;
-    using TransformOriginZ = Length<>;
     using Transitions = CoordinatedValueList<Transition>;
 
     constexpr auto PublicPseudoIDBits = 13;
@@ -694,7 +699,7 @@ namespace krys::web
 
       inline const css::computed::PaddingBox &GetPaddingBox() const;
 
-      inline const PerspectiveOrigin &PerspectiveOrigin() const;
+      inline const css::computed::PerspectiveOrigin &PerspectiveOrigin() const;
 
       inline const ScrollMarginBox &GetScrollMarginBox() const;
 
@@ -702,7 +707,7 @@ namespace krys::web
 
       inline const ScrollTimelines &GetScrollTimelines() const;
 
-      inline const TransformOrigin &TransformOrigin() const;
+      inline const css::computed::TransformOrigin &TransformOrigin() const;
 
       inline const Transitions &Transitions() const;
 
@@ -734,9 +739,9 @@ namespace krys::web
 
       inline void SetPaddingBox(css::computed::PaddingBox &&) noexcept;
 
-      inline void SetPerspectiveOrigin(style::PerspectiveOrigin &&) noexcept;
+      inline void SetPerspectiveOrigin(css::computed::PerspectiveOrigin &&) noexcept;
 
-      inline void SetTransformOrigin(style::TransformOrigin &&) noexcept;
+      inline void SetTransformOrigin(css::computed::TransformOrigin &&) noexcept;
 
       // MARK: - Properties/descriptors that are not yet generated
 

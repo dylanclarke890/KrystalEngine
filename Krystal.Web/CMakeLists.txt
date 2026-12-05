@@ -616,6 +616,20 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadow.hpp
   include/Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadowProperty.hpp
   include/Krystal.Web/Css/Modules/TextDecoration/TextDecorationParsing.hpp
+  include/Krystal.Web/Css/Modules/Transforms/Computed/BackfaceVisibility.hpp
+  include/Krystal.Web/Css/Modules/Transforms/Computed/Perspective.hpp
+  include/Krystal.Web/Css/Modules/Transforms/Computed/PerspectiveOrigin.hpp
+  include/Krystal.Web/Css/Modules/Transforms/Computed/Rotate.hpp
+  include/Krystal.Web/Css/Modules/Transforms/Computed/Scale.hpp
+  include/Krystal.Web/Css/Modules/Transforms/Computed/Transform.hpp
+  include/Krystal.Web/Css/Modules/Transforms/Computed/TransformBox.hpp
+  include/Krystal.Web/Css/Modules/Transforms/Computed/TransformFunction.hpp
+  include/Krystal.Web/Css/Modules/Transforms/Computed/TransformFunctions.hpp
+  include/Krystal.Web/Css/Modules/Transforms/Computed/TransformList.hpp
+  include/Krystal.Web/Css/Modules/Transforms/Computed/TransformOrigin.hpp
+  include/Krystal.Web/Css/Modules/Transforms/Computed/TransformStyle3D.hpp
+  include/Krystal.Web/Css/Modules/Transforms/Computed/Translate.hpp
+  include/Krystal.Web/Css/Modules/Transforms/TransformsParsing.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Color/CSSColor.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Color/CSSColorValue.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Color/CSSHSL.hpp
@@ -793,7 +807,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/Syntax.hpp
   include/Krystal.Web/Css/Properties/Consumers/TimeDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Timeline.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Transform.hpp
   include/Krystal.Web/Css/Properties/Consumers/Transitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/UnicodeRange.hpp
   include/Krystal.Web/Css/Properties/Consumers/Url.hpp
@@ -1129,6 +1142,15 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/TextDecoration/Computed/TextUnderlineOffset.cpp
   src/Css/Modules/TextDecoration/Computed/TextUnderlinePosition.cpp
   src/Css/Modules/TextDecoration/TextDecorationParsing.cpp
+  src/Css/Modules/Transforms/Computed/Perspective.cpp
+  src/Css/Modules/Transforms/Computed/Rotate.cpp
+  src/Css/Modules/Transforms/Computed/Scale.cpp
+  src/Css/Modules/Transforms/Computed/Transform.cpp
+  src/Css/Modules/Transforms/Computed/TransformFunction.cpp
+  src/Css/Modules/Transforms/Computed/TransformFunctions.cpp
+  src/Css/Modules/Transforms/Computed/TransformList.cpp
+  src/Css/Modules/Transforms/Computed/Translate.cpp
+  src/Css/Modules/Transforms/TransformsParsing.cpp
   src/Css/Modules/TypedOM/Color/CSSColor.cpp
   src/Css/Modules/TypedOM/Color/CSSColorValue.cpp
   src/Css/Modules/TypedOM/Color/CSSHSL.cpp
@@ -1244,7 +1266,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Symbol.cpp
   src/Css/Properties/Consumers/Syntax.cpp
   src/Css/Properties/Consumers/Timeline.cpp
-  src/Css/Properties/Consumers/Transform.cpp
   src/Css/Properties/Consumers/Transitions.cpp
   src/Css/Properties/Consumers/UnicodeRange.cpp
   src/Css/Properties/Consumers/Url.cpp
@@ -3555,16 +3576,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/SVG/SVGRadiusComponent.hpp
   include/Krystal.Web/Style/Values/SVG/SVGStrokeDasharray.hpp
   include/Krystal.Web/Style/Values/SVG/SVGStrokeDashoffset.hpp
-  include/Krystal.Web/Style/Values/Transforms/Perspective.hpp
-  include/Krystal.Web/Style/Values/Transforms/PerspectiveOrigin.hpp
-  include/Krystal.Web/Style/Values/Transforms/Rotate.hpp
-  include/Krystal.Web/Style/Values/Transforms/Scale.hpp
-  include/Krystal.Web/Style/Values/Transforms/Transform.hpp
-  include/Krystal.Web/Style/Values/Transforms/TransformFunction.hpp
-  include/Krystal.Web/Style/Values/Transforms/TransformFunctions.hpp
-  include/Krystal.Web/Style/Values/Transforms/TransformList.hpp
-  include/Krystal.Web/Style/Values/Transforms/TransformOrigin.hpp
-  include/Krystal.Web/Style/Values/Transforms/Translate.hpp
   include/Krystal.Web/Style/Values/Transitions/SingleTransitionDelay.hpp
   include/Krystal.Web/Style/Values/Transitions/SingleTransitionDuration.hpp
   include/Krystal.Web/Style/Values/Transitions/SingleTransitionProperty.hpp
@@ -3708,14 +3719,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/SVG/SVGPathData.cpp
   src/Style/Values/SVG/SVGStrokeDasharray.cpp
   src/Style/Values/SVG/SVGStrokeDashoffset.cpp
-  src/Style/Values/Transforms/Perspective.cpp
-  src/Style/Values/Transforms/Rotate.cpp
-  src/Style/Values/Transforms/Scale.cpp
-  src/Style/Values/Transforms/Transform.cpp
-  src/Style/Values/Transforms/TransformFunction.cpp
-  src/Style/Values/Transforms/TransformFunctions.cpp
-  src/Style/Values/Transforms/TransformList.cpp
-  src/Style/Values/Transforms/Translate.cpp
   src/Style/Values/Transitions/SingleTransitionProperty.cpp
   src/Style/Values/Transitions/Transition.cpp
 )

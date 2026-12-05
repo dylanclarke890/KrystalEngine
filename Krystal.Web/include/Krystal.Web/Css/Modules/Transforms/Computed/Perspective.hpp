@@ -26,11 +26,11 @@
 
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'perspective'> = none | <length [0,∞]>
   // https://drafts.csswg.org/css-transforms-2/#propdef-perspective
-  struct Perspective : css::ValueOrKeyword<Length<css::NonNegative, float>, css::keywords::None>
+  struct Perspective : css::ValueOrKeyword<style::Length<css::NonNegative, float>, css::keywords::None>
   {
     using Base::Base;
     using Length = typename Base::Value;
@@ -52,25 +52,30 @@ namespace krys::web::style
   };
 
   static_assert(sizeof(Perspective) == sizeof(float));
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<Perspective>
+  struct CSSValueConversion<css::computed::Perspective>
   {
-    KRYS_NODISCARD Perspective operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Perspective operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<Perspective>
+  struct Blending<css::computed::Perspective>
   {
-    KRYS_NODISCARD static bool CanBlend(const Perspective &, const Perspective &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::Perspective &,
+                                        const css::computed::Perspective &) noexcept;
 
-    KRYS_NODISCARD static Perspective Blend(const Perspective &, const Perspective &,
-                                            const BlendingContext &) noexcept;
+    KRYS_NODISCARD static css::computed::Perspective Blend(const css::computed::Perspective &,
+                                                           const css::computed::Perspective &,
+                                                           const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::Perspective)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Perspective)

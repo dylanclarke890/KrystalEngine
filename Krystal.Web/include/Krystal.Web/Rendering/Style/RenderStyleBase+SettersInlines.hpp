@@ -284,12 +284,12 @@ namespace krys::web
     _computedStyle.SetBorderImage(krys::move(image));
   }
 
-  inline void RenderStyleBase::SetPerspectiveOrigin(style::PerspectiveOrigin &&origin) noexcept
+  inline void RenderStyleBase::SetPerspectiveOrigin(css::computed::PerspectiveOrigin &&origin) noexcept
   {
     _computedStyle.SetPerspectiveOrigin(krys::move(origin));
   }
 
-  inline void RenderStyleBase::SetTransformOrigin(style::TransformOrigin &&origin) noexcept
+  inline void RenderStyleBase::SetTransformOrigin(css::computed::TransformOrigin &&origin) noexcept
   {
     _computedStyle.SetTransformOrigin(krys::move(origin));
   }

@@ -24,9 +24,9 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Transforms/TransformFunctions.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/TransformFunctions.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'translate'> = none | <length-percentage> [ <length-percentage> <length>? ]?
   // https://drafts.csswg.org/css-transforms-2/#propdef-translate
@@ -91,8 +91,8 @@ namespace krys::web::style
     }
 
   private:
-    friend struct Blending<Translate>;
-    friend struct ToPlatform<Translate>;
+    friend struct style::Blending<Translate>;
+    friend struct style::ToPlatform<Translate>;
 
     Maybe<TransformFunction> _value;
   };
@@ -142,31 +142,37 @@ namespace krys::web::style
     }
     return visitor(Function {*_value});
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<Translate>
+  struct CSSValueConversion<css::computed::Translate>
   {
-    KRYS_NODISCARD Translate operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Translate operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<Translate>
+  struct Blending<css::computed::Translate>
   {
-    KRYS_NODISCARD Translate Blend(const Translate &, const Translate &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD css::computed::Translate Blend(const css::computed::Translate &,
+                                                  const css::computed::Translate &,
+                                                  const BlendingContext &) noexcept;
   };
 
   // MARK: - Platform
 
   template <>
-  struct ToPlatform<Translate>
+  struct ToPlatform<css::computed::Translate>
   {
-    KRYS_NODISCARD Maybe<TransformOperation> operator()(const Translate &, const SizeF &) noexcept;
+    KRYS_NODISCARD Maybe<TransformOperation> operator()(const css::computed::Translate &,
+                                                        const SizeF &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::Translate::Function)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::Translate)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Translate::Function)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Translate)

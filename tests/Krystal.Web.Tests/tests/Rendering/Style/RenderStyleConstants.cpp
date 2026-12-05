@@ -36,9 +36,9 @@ namespace krys::web::tests
 
     SECTION("Transform boxes")
     {
-      CHECK(TransformBoxToCSSBoxType(TransformBox::FillBox) == CSSBoxType::FillBox);
-      CHECK(TransformBoxToCSSBoxType(TransformBox::ViewBox) == CSSBoxType::ViewBox);
-      CHECK(TransformBoxToCSSBoxType(TransformBox::ContentBox) == CSSBoxType::ContentBox);
+      CHECK(TransformBoxToCSSBoxType(css::computed::TransformBox::FillBox) == CSSBoxType::FillBox);
+      CHECK(TransformBoxToCSSBoxType(css::computed::TransformBox::ViewBox) == CSSBoxType::ViewBox);
+      CHECK(TransformBoxToCSSBoxType(css::computed::TransformBox::ContentBox) == CSSBoxType::ContentBox);
     }
   }
 

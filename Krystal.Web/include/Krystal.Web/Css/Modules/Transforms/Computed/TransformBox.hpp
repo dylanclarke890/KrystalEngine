@@ -24,47 +24,35 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
-#include "Krystal.Web/Style/Values/Primitives/Position.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  using TransformOriginX = PositionX;
-  using TransformOriginY = PositionY;
-  using TransformOriginZ = Length<>;
-  using TransformOriginXY = Position;
-
-  // https://www.w3.org/TR/css-transforms-1/#propdef-transform-origin
-  struct TransformOrigin
+  /// @brief The reference box transform and transform-origin are relative to.
+  // <'transform-box'> = content-box | border-box | fill-box | stroke-box | view-box
+  // https://drafts.csswg.org/css-transforms-1/#propdef-transform-box
+  enum class TransformBox : uint8
   {
-    TransformOriginX X;
-    TransformOriginY Y;
-    TransformOriginZ Z;
-
-    KRYS_NODISCARD TransformOriginXY XY() const noexcept
-    {
-      return {X, Y};
-    }
-
-    KRYS_NODISCARD bool operator==(const TransformOrigin &) const noexcept = default;
+    StrokeBox,
+    ContentBox,
+    BorderBox,
+    FillBox,
+    ViewBox,
   };
 
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const TransformOrigin &value) noexcept
+  consteval TransformBox MaxEnumValue(TransformBox) noexcept
   {
-    if constexpr (!I)
-    {
-      return value.X;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Y;
-    }
-    else if constexpr (I == 2)
-    {
-      return value.Z;
-    }
+    return TransformBox::ViewBox;
   }
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::style::TransformOrigin, 3)
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::TransformBox
+#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
+  CASE(StrokeBox) CASE(ContentBox) CASE(BorderBox) CASE(FillBox) CASE(ViewBox)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
+}

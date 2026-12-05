@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Transforms/Perspective.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Perspective.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -31,9 +31,9 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-
-  Perspective CSSValueConversion<Perspective>::operator()(BuilderState &state,
-                                                          const css::Value &value) noexcept
+  css::computed::Perspective
+    CSSValueConversion<css::computed::Perspective>::operator()(BuilderState &state,
+                                                               const css::Value &value) noexcept
   {
     auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
     if (!primitiveValue)
@@ -72,18 +72,20 @@ namespace krys::web::style
       return css::keywords::None {};
     }
 
-    return style::Perspective::Length {perspective};
+    return css::computed::Perspective::Length {perspective};
   }
 
   // MARK: - Blending
-
-  bool Blending<Perspective>::CanBlend(const Perspective &from, const Perspective &to) noexcept
+  bool Blending<css::computed::Perspective>::CanBlend(const css::computed::Perspective &from,
+                                                      const css::computed::Perspective &to) noexcept
   {
     return !from.IsNone() && !to.IsNone();
   }
 
-  Perspective Blending<Perspective>::Blend(const Perspective &from, const Perspective &to,
-                                           const BlendingContext &context) noexcept
+  css::computed::Perspective
+    Blending<css::computed::Perspective>::Blend(const css::computed::Perspective &from,
+                                                const css::computed::Perspective &to,
+                                                const BlendingContext &context) noexcept
   {
     if (context.IsDiscrete)
     {

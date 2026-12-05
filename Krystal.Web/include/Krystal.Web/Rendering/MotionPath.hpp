@@ -68,7 +68,7 @@ namespace krys::web
       NeedsUpdateAfterContainingBlockLayout(const css::computed::OffsetPath &) noexcept;
 
     static void ApplyMotionPathTransform(TransformationMatrix &, const TransformOperationData &,
-                                         PointF transformOrigin, TransformBox, const Path &,
+                                         PointF transformOrigin, css::computed::TransformBox, const Path &,
                                          Maybe<PointF> offsetAnchor, float offsetDistance, float offsetRotate,
                                          bool offsetRotateHasAuto) noexcept;
 

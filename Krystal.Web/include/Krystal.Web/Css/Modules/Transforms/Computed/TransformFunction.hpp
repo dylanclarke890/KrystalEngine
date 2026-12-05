@@ -31,8 +31,8 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/TransformFunctions.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
-#include "Krystal.Web/Style/Values/Transforms/TransformFunctions.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::style
@@ -40,16 +40,16 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<TransformFunction>
+  struct CSSValueConversion<css::computed::TransformFunction>
   {
-    KRYS_NODISCARD TransformFunction operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TransformFunction operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   template <>
-  struct CSSValueCreation<TransformFunction>
+  struct CSSValueCreation<css::computed::TransformFunction>
   {
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const TransformFunction &) noexcept;
+                                              const css::computed::TransformFunction &) noexcept;
   };
 
   template <>
@@ -62,10 +62,10 @@ namespace krys::web::style
   // MARK: - Serialization
 
   template <>
-  struct Serialiser<TransformFunction>
+  struct Serialiser<css::computed::TransformFunction>
   {
     void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const TransformFunction &) noexcept;
+                    const css::computed::TransformFunction &) noexcept;
   };
 
   template <>
@@ -78,17 +78,19 @@ namespace krys::web::style
   // MARK: - Blending
 
   template <>
-  struct Blending<TransformFunction>
+  struct Blending<css::computed::TransformFunction>
   {
-    KRYS_NODISCARD static TransformFunction Blend(const TransformFunction &, const TransformFunction &,
-                                                  const BlendingContext &) noexcept;
+    KRYS_NODISCARD static css::computed::TransformFunction Blend(const css::computed::TransformFunction &,
+                                                                 const css::computed::TransformFunction &,
+                                                                 const BlendingContext &) noexcept;
   };
 
   // MARK: - Platform
 
   template <>
-  struct ToPlatform<TransformFunction>
+  struct ToPlatform<css::computed::TransformFunction>
   {
-    KRYS_NODISCARD TransformOperation operator()(const TransformFunction &, const SizeF &) noexcept;
+    KRYS_NODISCARD TransformOperation operator()(const css::computed::TransformFunction &,
+                                                 const SizeF &) noexcept;
   };
 }

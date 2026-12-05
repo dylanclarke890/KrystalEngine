@@ -29,6 +29,10 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Rotate.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Scale.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Transform.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Translate.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
@@ -51,10 +55,6 @@
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"
 #include "Krystal.Web/Style/TransformResolver.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Rotate.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Scale.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Transform.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Translate.hpp"
 
 namespace krys::web
 {
@@ -1408,7 +1408,8 @@ namespace krys::web
     };
     _graphicsLayer->SetAnimationExtent(computeAnimationExtent());
     _graphicsLayer->SetPreserves3D(preserves3D);
-    _graphicsLayer->SetBackfaceVisibility(style.BackfaceVisibility() == BackfaceVisibility::Visible);
+    _graphicsLayer->SetBackfaceVisibility(style.BackfaceVisibility()
+                                          == css::computed::BackfaceVisibility::Visible);
 
     _graphicsLayer->SetPosition(primaryLayerPosition);
     _graphicsLayer->SetSize(SizeF(primaryGraphicsLayerRect.Size()));
@@ -3674,16 +3675,16 @@ namespace krys::web
     switch (property)
     {
       case AnimatedProperty::Translate:
-        applyOperation(style::ToPlatform<style::Translate> {}(style.Translate(), size));
+        applyOperation(style::ToPlatform<css::computed::Translate> {}(style.Translate(), size));
         break;
       case AnimatedProperty::Scale:
-        applyOperation(style::ToPlatform<style::Scale> {}(style.Scale(), size));
+        applyOperation(style::ToPlatform<css::computed::Scale> {}(style.Scale(), size));
         break;
       case AnimatedProperty::Rotate:
-        applyOperation(style::ToPlatform<style::Rotate> {}(style.Rotate(), size));
+        applyOperation(style::ToPlatform<css::computed::Rotate> {}(style.Rotate(), size));
         break;
       case AnimatedProperty::Transform:
-        style::ToPlatform<style::Transform> {}(style.Transform(), size).Apply(matrix);
+        style::ToPlatform<css::computed::Transform> {}(style.Transform(), size).Apply(matrix);
         break;
       default: krys_debug_assert(false); break;
     }
@@ -3832,26 +3833,29 @@ namespace krys::web
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Rotate))
       {
         rotateVector.Insert(
-          {offset, toOperations(style::ToPlatform<style::Rotate> {}(keyframeStyle->Rotate(), size)), easing});
+          {offset, toOperations(style::ToPlatform<css::computed::Rotate> {}(keyframeStyle->Rotate(), size)),
+           easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Scale))
       {
         scaleVector.Insert(
-          {offset, toOperations(style::ToPlatform<style::Scale> {}(keyframeStyle->Scale(), size)), easing});
+          {offset, toOperations(style::ToPlatform<css::computed::Scale> {}(keyframeStyle->Scale(), size)),
+           easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Translate))
       {
         translateVector.Insert(
-          {offset, toOperations(style::ToPlatform<style::Translate> {}(keyframeStyle->Translate(), size)),
+          {offset,
+           toOperations(style::ToPlatform<css::computed::Translate> {}(keyframeStyle->Translate(), size)),
            easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Transform))
       {
         transformVector.Insert(
-          {offset, style::ToPlatform<style::Transform> {}(keyframeStyle->Transform(), size), easing});
+          {offset, style::ToPlatform<css::computed::Transform> {}(keyframeStyle->Transform(), size), easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Opacity))

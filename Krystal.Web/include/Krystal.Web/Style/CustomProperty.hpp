@@ -31,13 +31,13 @@
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageWrapper.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/TransformFunction.hpp"
 #include "Krystal.Web/Css/Syntax/Token.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/ValueSeparator.hpp"
 #include "Krystal.Web/Css/Values/VariableData.hpp"
 #include "Krystal.Web/Style/Values/Primitives/PrimitiveNumeric.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Url.hpp"
-#include "Krystal.Web/Style/Values/Transforms/TransformFunction.hpp"
 
 namespace krys::web
 {
@@ -63,7 +63,7 @@ namespace krys::web
 
       using Value = Variant<LengthPercentage<>, Length<>, Number<>, Percentage<>, Angle<>, Time<>,
                             Resolution<>, css::computed::ImageWrapper, css::computed::Color, Url,
-                            css::CustomIdentifier, CSSOMString, TransformFunction>;
+                            css::CustomIdentifier, CSSOMString, css::computed::TransformFunction>;
 
       struct ValueList
       {

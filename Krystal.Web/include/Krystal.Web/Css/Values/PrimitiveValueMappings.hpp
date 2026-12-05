@@ -85,6 +85,9 @@
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationStyle.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextEmphasisPosition.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextUnderlinePosition.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/BackfaceVisibility.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/TransformBox.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/TransformStyle3D.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/CursorType.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/FieldSizing.hpp"
@@ -197,12 +200,6 @@ namespace krys::web
     krys_debug_assert_msg(false, "Unexpected value");
     return CompositeOperator::Clear;
   }
-
-#define KRYS_MAPPING_TYPE BackfaceVisibility
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Visible) CASE(Hidden)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
 
 #define KRYS_MAPPING_TYPE FillRepeat
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Repeat) CASE(NoRepeat) CASE(Round) CASE(Space)
@@ -644,37 +641,6 @@ namespace krys::web
   CASE(BeforeEdge)                                                                                           \
   CASE(Central)                                                                                              \
   CASE(Hanging) CASE(Ideographic) CASE(Mathematical) CASE(Middle) CASE(TextAfterEdge) CASE(TextBeforeEdge)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(TransformStyle3D e) noexcept
-  {
-    switch (e)
-    {
-      case TransformStyle3D::Flat:       return css::ValueId::Flat;
-      case TransformStyle3D::Preserve3D: return css::ValueId::Preserve3d;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr TransformStyle3D FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Flat:       return TransformStyle3D::Flat;
-      case css::ValueId::Preserve3d: return TransformStyle3D::Preserve3D;
-      default:                       break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return TransformStyle3D::Flat;
-  }
-
-#define KRYS_MAPPING_TYPE TransformBox
-#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(StrokeBox) CASE(ContentBox) CASE(BorderBox) CASE(FillBox) CASE(ViewBox)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

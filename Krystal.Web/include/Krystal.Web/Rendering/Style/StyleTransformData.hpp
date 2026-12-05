@@ -26,9 +26,9 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Transform.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/TransformOrigin.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Transform.hpp"
-#include "Krystal.Web/Style/Values/Transforms/TransformOrigin.hpp"
 
 namespace krys::web
 {
@@ -49,8 +49,8 @@ namespace krys::web
       return !Transform.IsNone();
     }
 
-    style::Transform Transform;
-    style::TransformOrigin Origin;
+    css::computed::Transform Transform;
+    css::computed::TransformOrigin Origin;
     unsigned TransformBox : 3;
 
   private:

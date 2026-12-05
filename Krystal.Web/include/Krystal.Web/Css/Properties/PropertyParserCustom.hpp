@@ -57,6 +57,7 @@
 #include "Krystal.Web/Css/Modules/Scrollbars/ScrollbarsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Text/TextParsing.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/TextDecorationParsing.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/TransformsParsing.hpp"
 #include "Krystal.Web/Css/Modules/UI/UIParsing.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/WillChangeParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Anchor.hpp"
@@ -93,7 +94,6 @@
 #include "Krystal.Web/Css/Properties/Consumers/Syntax.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/TimeDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Timeline.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Transform.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Transitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/UnicodeRange.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Url.hpp"
@@ -1086,52 +1086,6 @@ namespace krys::web::css
       result.AddPropertyForCurrentShorthand(state, PropertyId::FlexBasis, krys::move(flexBasis));
 
       return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumeTransformOriginShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                               const PropertyShorthand &,
-                                                               PropertyParserResult &result) noexcept
-    {
-      if (auto position = ConsumeOneOrTwoComponentPositionUnresolved(tokens, state))
-      {
-        tokens.DiscardWhitespace();
-
-        bool atEnd = tokens.IsAtEnd();
-        auto resultZ = PrimitiveValueResolver<Length<>>::ConsumeAndResolve(tokens, state);
-        if ((!resultZ && !atEnd) || !tokens.IsAtEnd())
-        {
-          return false;
-        }
-
-        auto [positionX, positionY] = Split(krys::move(*position));
-        result.AddPropertyForCurrentShorthand(state, PropertyId::TransformOriginX,
-                                              PositionXValue::Create(krys::move(positionX)));
-        result.AddPropertyForCurrentShorthand(state, PropertyId::TransformOriginY,
-                                              PositionYValue::Create(krys::move(positionY)));
-        result.AddPropertyForCurrentShorthand(state, PropertyId::TransformOriginZ, resultZ);
-
-        return true;
-      }
-
-      return false;
-    }
-
-    KRYS_NODISCARD static bool ConsumePerspectiveOriginShorthand(TokenRange &tokens,
-                                                                 PropertyParserState &state,
-                                                                 const PropertyShorthand &,
-                                                                 PropertyParserResult &result) noexcept
-    {
-      if (auto position = ConsumePositionUnresolved(tokens, state))
-      {
-        auto [positionX, positionY] = Split(krys::move(*position));
-        result.AddPropertyForCurrentShorthand(state, PropertyId::PerspectiveOriginX,
-                                              PositionXValue::Create(krys::move(positionX)));
-        result.AddPropertyForCurrentShorthand(state, PropertyId::PerspectiveOriginY,
-                                              PositionYValue::Create(krys::move(positionY)));
-        return true;
-      }
-
-      return false;
     }
 
     KRYS_NODISCARD static bool ConsumeAnimationRangeShorthand(TokenRange &tokens, PropertyParserState &state,

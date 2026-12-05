@@ -36,6 +36,8 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
+  class PropertyShorthand;
+  struct PropertyParserResult;
   struct ParserContext;
   struct PropertyParserState;
   class TokenRange;
@@ -67,7 +69,19 @@ namespace krys::web::css
     // MARK: <'transform'> parsing (raw)
     /// @brief Parses @p string as a whole `transform` value into its style value, or nothing if it doesn't
     /// parse or its lengths need a style to resolve (`em`, viewport units, ...).
-    KRYS_NODISCARD Maybe<style::Transform> ParseTransformRaw(const CSSOMString &string,
-                                                             const ParserContext &context) noexcept;
+    KRYS_NODISCARD Maybe<css::computed::Transform> ParseTransformRaw(const CSSOMString &string,
+                                                                     const ParserContext &context) noexcept;
+
+    /// @brief Parses the `transform-origin` shorthand into its longhands.
+    // https://drafts.csswg.org/css-transforms-1/#propdef-transform-origin
+    KRYS_NODISCARD bool ConsumeTransformOriginShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                        const PropertyShorthand &shorthand,
+                                                        PropertyParserResult &result) noexcept;
+
+    /// @brief Parses the `perspective-origin` shorthand into its longhands.
+    // https://drafts.csswg.org/css-transforms-2/#propdef-perspective-origin
+    KRYS_NODISCARD bool ConsumePerspectiveOriginShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                          const PropertyShorthand &shorthand,
+                                                          PropertyParserResult &result) noexcept;
   }
 }

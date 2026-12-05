@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Transforms/Transform.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Transform.hpp"
 
 #include "Krystal.Web/Css/Values/TransformListValue.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
@@ -35,8 +35,9 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-
-  Transform CSSValueConversion<Transform>::operator()(BuilderState &state, const css::Value &value) noexcept
+  css::computed::Transform
+    CSSValueConversion<css::computed::Transform>::operator()(BuilderState &state,
+                                                             const css::Value &value) noexcept
   {
     if (value.ValueId() == css::ValueId::None)
     {
@@ -49,15 +50,17 @@ namespace krys::web::style
       return css::keywords::None {};
     }
 
-    return TransformList {TransformList::Container(
+    return css::computed::TransformList {css::computed::TransformList::Container(
       std::from_range,
       *transformList
-        | std::views::transform([&](auto &transform)
-                                { return ConvertCSSValueToStyle<TransformFunction>(state, transform); }))};
+        | std::views::transform(
+          [&](auto &transform)
+          { return ConvertCSSValueToStyle<css::computed::TransformFunction>(state, transform); }))};
   }
 
-  Ref<css::Value> CSSValueCreation<Transform>::operator()(css::ValuePool &pool, const RenderStyle &style,
-                                                          const Transform &value) noexcept
+  Ref<css::Value>
+    CSSValueCreation<css::computed::Transform>::operator()(css::ValuePool &pool, const RenderStyle &style,
+                                                           const css::computed::Transform &value) noexcept
   {
     css::ValueListBuilder list;
     for (auto &transformFunction : value)
@@ -74,40 +77,46 @@ namespace krys::web::style
   }
 
   // MARK: - Blending
-
-  bool Blending<Transform>::CanBlend(const Transform &from, const Transform &to,
-                                     CompositeOperation compositeOperation) noexcept
+  bool Blending<css::computed::Transform>::CanBlend(const css::computed::Transform &from,
+                                                    const css::computed::Transform &to,
+                                                    CompositeOperation compositeOperation) noexcept
   {
     return style::CanBlend(from._value, to._value, compositeOperation);
   }
 
   namespace
   {
-    KRYS_NODISCARD Transform TransformFromBlendedList(TransformList &&list) noexcept
+    KRYS_NODISCARD css::computed::Transform
+      TransformFromBlendedList(css::computed::TransformList &&list) noexcept
     {
       if (list.empty())
       {
         return css::keywords::None {};
       }
-      return Transform {krys::move(list)};
+      return css::computed::Transform {krys::move(list)};
     }
   }
 
-  Transform Blending<Transform>::Blend(const Transform &from, const Transform &to,
-                                       const BlendingContext &context) noexcept
+  css::computed::Transform Blending<css::computed::Transform>::Blend(const css::computed::Transform &from,
+                                                                     const css::computed::Transform &to,
+                                                                     const BlendingContext &context) noexcept
   {
-    return TransformFromBlendedList(Blending<TransformList> {}.Blend(from._value, to._value, context));
+    return TransformFromBlendedList(
+      Blending<css::computed::TransformList> {}.Blend(from._value, to._value, context));
   }
 
-  Transform Blending<Transform>::Blend(const Transform &from, const Transform &to,
-                                       const interpolation::Context &context) noexcept
+  css::computed::Transform
+    Blending<css::computed::Transform>::Blend(const css::computed::Transform &from,
+                                              const css::computed::Transform &to,
+                                              const interpolation::Context &context) noexcept
   {
-    return TransformFromBlendedList(Blending<TransformList> {}.Blend(from._value, to._value, context));
+    return TransformFromBlendedList(
+      Blending<css::computed::TransformList> {}.Blend(from._value, to._value, context));
   }
 
   // MARK: - Platform
-
-  TransformOperations ToPlatform<Transform>::operator()(const Transform &value, const SizeF &size) noexcept
+  TransformOperations ToPlatform<css::computed::Transform>::operator()(const css::computed::Transform &value,
+                                                                       const SizeF &size) noexcept
   {
     List<TransformOperation> operations;
     for (const auto &transformFunction : value)

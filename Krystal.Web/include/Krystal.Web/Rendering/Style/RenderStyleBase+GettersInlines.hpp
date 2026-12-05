@@ -447,12 +447,12 @@ namespace krys::web
     return _computedStyle.BorderImage();
   }
 
-  inline const style::TransformOrigin &RenderStyleBase::TransformOrigin() const noexcept
+  inline const css::computed::TransformOrigin &RenderStyleBase::TransformOrigin() const noexcept
   {
     return _computedStyle.TransformOrigin();
   }
 
-  inline const style::PerspectiveOrigin &RenderStyleBase::PerspectiveOrigin() const noexcept
+  inline const css::computed::PerspectiveOrigin &RenderStyleBase::PerspectiveOrigin() const noexcept
   {
     return _computedStyle.PerspectiveOrigin();
   }

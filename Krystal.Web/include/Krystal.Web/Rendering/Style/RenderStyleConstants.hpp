@@ -40,6 +40,7 @@ namespace krys::web::css::computed
 {
   enum class BreakBetween : uint8;
   enum class ImageRendering : uint8;
+  enum class TransformBox : uint8;
 
   TextStream &operator<<(TextStream &ts, ImageRendering imageRendering) noexcept;
 }
@@ -362,27 +363,6 @@ namespace krys::web
     All,
   };
 
-  enum class TransformStyle3D : uint8
-  {
-    Flat,
-    Preserve3D,
-  };
-
-  enum class BackfaceVisibility : uint8
-  {
-    Visible,
-    Hidden,
-  };
-
-  enum class TransformBox : uint8
-  {
-    StrokeBox,
-    ContentBox,
-    BorderBox,
-    FillBox,
-    ViewBox,
-  };
-
   enum class TextEmphasisFill : bool
   {
     Filled,
@@ -646,7 +626,7 @@ namespace krys::web
     Alpha,
   };
 
-  KRYS_NODISCARD CSSBoxType TransformBoxToCSSBoxType(TransformBox) noexcept;
+  KRYS_NODISCARD CSSBoxType TransformBoxToCSSBoxType(css::computed::TransformBox) noexcept;
 
   constexpr float DefaultMiterLimit = 4;
 

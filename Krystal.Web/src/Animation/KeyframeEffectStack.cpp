@@ -28,12 +28,12 @@
 #include "Krystal.Web/Animation/Timelines/AnimationTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Rotate.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Scale.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Translate.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Style/Interpolation/Interpolation.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Rotate.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Scale.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Translate.hpp"
 #include <algorithm>
 
 namespace krys::web

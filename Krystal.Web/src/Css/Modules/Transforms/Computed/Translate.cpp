@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Transforms/Translate.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Computed/Translate.hpp"
 
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -33,11 +33,10 @@
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueCreation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  using namespace css::literals;
-
-  TransformFunctionSizeDependencies Translate::ComputeSizeDependencies() const noexcept
+  css::computed::TransformFunctionSizeDependencies
+    css::computed::Translate::ComputeSizeDependencies() const noexcept
   {
     if (const auto &protectedValue = _value)
     {
@@ -46,17 +45,23 @@ namespace krys::web::style
     return {};
   }
 
-  void Translate::Apply(TransformationMatrix &transform, const SizeF &size) const noexcept
+  void css::computed::Translate::Apply(TransformationMatrix &transform, const SizeF &size) const noexcept
   {
     if (const auto &protectedValue = _value)
     {
       protectedValue->Apply(transform, size);
     }
   }
+}
+
+namespace krys::web::style
+{
+  using namespace css::literals;
 
   // MARK: - Conversion
-
-  Translate CSSValueConversion<Translate>::operator()(BuilderState &state, const css::Value &value) noexcept
+  css::computed::Translate
+    CSSValueConversion<css::computed::Translate>::operator()(BuilderState &state,
+                                                             const css::Value &value) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#propdef-translate
     // none | <length-percentage> [ <length-percentage> <length>? ]?
@@ -73,20 +78,23 @@ namespace krys::web::style
       return css::keywords::None {};
     }
 
-    auto type = list->size() > 2 ? TransformFunctionType::Translate3D : TransformFunctionType::Translate;
-    auto tx = ConvertCSSValueToStyle<TranslateLengthPercentage>(state, (*list)[0]);
-    auto ty = list->size() > 1 ? ConvertCSSValueToStyle<TranslateLengthPercentage>(state, (*list)[1])
-                               : TranslateLengthPercentage {0_css_px};
+    auto type = list->size() > 2 ? css::computed::TransformFunctionType::Translate3D
+                                 : css::computed::TransformFunctionType::Translate;
+    auto tx = ConvertCSSValueToStyle<css::computed::TranslateLengthPercentage>(state, (*list)[0]);
+    auto ty = list->size() > 1
+                ? ConvertCSSValueToStyle<css::computed::TranslateLengthPercentage>(state, (*list)[1])
+                : css::computed::TranslateLengthPercentage {0_css_px};
     auto tz = list->size() > 2 ? ConvertCSSValueToStyle<style::Length<>>(state, (*list)[2])
                                : style::Length<> {0_css_px};
 
-    return TransformFunction(TranslateFunction {krys::move(tx), krys::move(ty), krys::move(tz)}, type);
+    return css::computed::TransformFunction(
+      css::computed::TranslateFunction {krys::move(tx), krys::move(ty), krys::move(tz)}, type);
   }
 
   // MARK: - Blending
-
-  Translate Blending<Translate>::Blend(const Translate &from, const Translate &to,
-                                       const BlendingContext &context) noexcept
+  css::computed::Translate Blending<css::computed::Translate>::Blend(const css::computed::Translate &from,
+                                                                     const css::computed::Translate &to,
+                                                                     const BlendingContext &context) noexcept
   {
     if (!from._value && !to._value)
     {
@@ -94,9 +102,10 @@ namespace krys::web::style
     }
 
     // A missing translate is the identity, of the other's type.
-    const auto identity = [](const TransformFunction &other)
+    const auto identity = [](const css::computed::TransformFunction &other)
     {
-      return TransformFunction(TranslateFunction {0_css_px, 0_css_px, 0_css_px}, other.GetType());
+      return css::computed::TransformFunction(css::computed::TranslateFunction {0_css_px, 0_css_px, 0_css_px},
+                                              other.GetType());
     };
     const auto fromFunction = from._value ? *from._value : identity(*to._value);
     const auto toFunction = to._value ? *to._value : identity(*from._value);
@@ -105,23 +114,26 @@ namespace krys::web::style
     if (fromFunction.GetType() != toFunction.GetType())
     {
       const bool is3D = fromFunction.Is3DOperation() || toFunction.Is3DOperation();
-      const auto normalised = [&](const TransformFunction &function)
+      const auto normalised = [&](const css::computed::TransformFunction &function)
       {
-        const auto &translate = function.Get<TranslateFunction>();
-        return is3D ? TransformFunction(translate, TransformFunctionType::Translate3D)
-                    : TransformFunction(TranslateFunction {translate.X, translate.Y, 0_css_px},
-                                        TransformFunctionType::Translate);
+        const auto &translate = function.Get<css::computed::TranslateFunction>();
+        return is3D ? css::computed::TransformFunction(translate,
+                                                       css::computed::TransformFunctionType::Translate3D)
+                    : css::computed::TransformFunction(
+                        css::computed::TranslateFunction {translate.X, translate.Y, 0_css_px},
+                        css::computed::TransformFunctionType::Translate);
       };
-      return Blend(Translate {normalised(fromFunction)}, Translate {normalised(toFunction)}, context);
+      return Blend(css::computed::Translate {normalised(fromFunction)},
+                   css::computed::Translate {normalised(toFunction)}, context);
     }
 
     return BlendTransformFunctions(&fromFunction, toFunction, context);
   }
 
   // MARK: - Platform
-
-  Maybe<TransformOperation> ToPlatform<Translate>::operator()(const Translate &value,
-                                                              const SizeF &size) noexcept
+  Maybe<TransformOperation>
+    ToPlatform<css::computed::Translate>::operator()(const css::computed::Translate &value,
+                                                     const SizeF &size) noexcept
   {
     if (const auto &function = value._value)
     {
