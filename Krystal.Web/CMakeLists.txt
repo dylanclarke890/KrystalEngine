@@ -403,6 +403,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Color/Specified/RelativeColor.hpp
   include/Krystal.Web/Css/Modules/Color/Specified/RelativeColorResolver.hpp
   include/Krystal.Web/Css/Modules/Color/Specified/ResolvedColor.hpp
+  include/Krystal.Web/Css/Modules/ColorAdjust/ColorAdjustParsing.hpp
+  include/Krystal.Web/Css/Modules/ColorAdjust/Computed/ColorScheme.hpp
+  include/Krystal.Web/Css/Modules/ColorAdjust/Computed/PrintColorAdjust.hpp
+  include/Krystal.Web/Css/Modules/ColorAdjust/Specified/ColorScheme.hpp
   include/Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimit.hpp
   include/Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimitMix.hpp
   include/Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimit.hpp
@@ -527,7 +531,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/Animations.hpp
   include/Krystal.Web/Css/Properties/Consumers/Attr.hpp
   include/Krystal.Web/Css/Properties/Consumers/Background.hpp
-  include/Krystal.Web/Css/Properties/Consumers/ColorAdjust.hpp
   include/Krystal.Web/Css/Properties/Consumers/Content.hpp
   include/Krystal.Web/Css/Properties/Consumers/CounterStyles.hpp
   include/Krystal.Web/Css/Properties/Consumers/Display.hpp
@@ -688,7 +691,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Borders/BoxShadow.hpp
   include/Krystal.Web/Css/Values/Borders/BoxShadowProperty.hpp
   include/Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp
-  include/Krystal.Web/Css/Values/ColorAdjust/ColorScheme.hpp
   include/Krystal.Web/Css/Values/ColorSchemeValue.hpp
   include/Krystal.Web/Css/Values/ColorValue.hpp
   include/Krystal.Web/Css/Values/Concepts.hpp
@@ -854,6 +856,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Color/Specified/KeywordColor.cpp
   src/Css/Modules/Color/Specified/LightDarkColor.cpp
   src/Css/Modules/Color/Specified/ResolvedColor.cpp
+  src/Css/Modules/ColorAdjust/ColorAdjustParsing.cpp
+  src/Css/Modules/ColorAdjust/Computed/ColorScheme.cpp
+  src/Css/Modules/ColorAdjust/Specified/ColorScheme.cpp
   src/Css/Modules/ColorHDR/Computed/DynamicRangeLimit.cpp
   src/Css/Modules/ColorHDR/Computed/DynamicRangeLimitMix.cpp
   src/Css/Modules/ColorHDR/Specified/DynamicRangeLimit.cpp
@@ -929,7 +934,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Animations.cpp
   src/Css/Properties/Consumers/Attr.cpp
   src/Css/Properties/Consumers/Background.cpp
-  src/Css/Properties/Consumers/ColorAdjust.cpp
   src/Css/Properties/Consumers/Content.cpp
   src/Css/Properties/Consumers/CounterStyles.cpp
   src/Css/Properties/Consumers/Display.cpp
@@ -1062,7 +1066,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Borders/BorderImage.cpp
   src/Css/Values/Borders/BorderRadius.cpp
   src/Css/Values/BoxShadowPropertyValue.cpp
-  src/Css/Values/ColorAdjust/ColorScheme.cpp
   src/Css/Values/ColorSchemeValue.cpp
   src/Css/Values/ColorValue.cpp
   src/Css/Values/CounterValue.cpp
@@ -3226,7 +3229,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Borders/ShadowInterpolation.hpp
   include/Krystal.Web/Style/Values/Break/Orphans.hpp
   include/Krystal.Web/Style/Values/Break/Widows.hpp
-  include/Krystal.Web/Style/Values/ColorAdjust/ColorScheme.hpp
   include/Krystal.Web/Style/Values/Content/Content.hpp
   include/Krystal.Web/Style/Values/Content/Quotes.hpp
   include/Krystal.Web/Style/Values/CounterStyles/CounterStyle.hpp
@@ -3526,7 +3528,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Borders/CornerShapeValue.cpp
   src/Style/Values/Break/Orphans.cpp
   src/Style/Values/Break/Widows.cpp
-  src/Style/Values/ColorAdjust/ColorScheme.cpp
   src/Style/Values/Content/Content.cpp
   src/Style/Values/Content/Quotes.cpp
   src/Style/Values/CounterStyles/CounterStyle.cpp

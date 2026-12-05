@@ -26,12 +26,12 @@
 
 namespace krys::web::css
 {
-  Ref<ColorSchemeValue> ColorSchemeValue::Create(css::ColorScheme colorScheme) noexcept
+  Ref<ColorSchemeValue> ColorSchemeValue::Create(css::specified::ColorScheme colorScheme) noexcept
   {
     return AdoptRef(*new ColorSchemeValue(krys::move(colorScheme)));
   }
 
-  ColorSchemeValue::ColorSchemeValue(css::ColorScheme colorScheme) noexcept
+  ColorSchemeValue::ColorSchemeValue(css::specified::ColorScheme colorScheme) noexcept
       : Value(ValueType::ColorScheme), _colorScheme(krys::move(colorScheme))
   {
   }

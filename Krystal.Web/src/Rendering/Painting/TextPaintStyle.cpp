@@ -164,7 +164,7 @@ namespace krys::web
     bool forceBackgroundToWhite = false;
     if (renderer.GetDocument().Printing())
     {
-      if (lineStyle.PrintColorAdjust() == PrintColorAdjust::Economy)
+      if (lineStyle.PrintColorAdjust() == css::computed::PrintColorAdjust::Economy)
       {
         forceBackgroundToWhite = true;
       }

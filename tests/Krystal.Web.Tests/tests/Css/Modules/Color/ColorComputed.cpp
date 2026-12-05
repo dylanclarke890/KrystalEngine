@@ -231,7 +231,7 @@ namespace krys::web::style::tests
 
       CHECK(keyword(css::ValueId::Linktext).GetResolvedColor() == light);
 
-      resolution.Style.SetColorScheme(ColorScheme {
+      resolution.Style.SetColorScheme(css::computed::ColorScheme {
         css::SpaceSeparatedList<css::CustomIdentifier> {css::CustomIdentifier {CSSOMStringAtom {u8"dark"}}},
         null});
       CHECK(keyword(css::ValueId::Linktext).GetResolvedColor() == dark);
@@ -243,13 +243,13 @@ namespace krys::web::style::tests
     {
       CHECK(Bytes(resolution.Convert(u8"light-dark(red, blue)").GetResolvedColor()) == SRGBRed);
 
-      resolution.Style.SetColorScheme(ColorScheme {
+      resolution.Style.SetColorScheme(css::computed::ColorScheme {
         css::SpaceSeparatedList<css::CustomIdentifier> {css::CustomIdentifier {CSSOMStringAtom {u8"dark"}}},
         null});
       CHECK(Bytes(resolution.Convert(u8"light-dark(red, blue)").GetResolvedColor()) == SRGBBlue);
 
       CHECK(resolution.Convert(u8"light-dark(currentcolor, blue)").IsResolvedColor());
-      resolution.Style.SetColorScheme(ColorScheme {css::keywords::Normal {}});
+      resolution.Style.SetColorScheme(css::computed::ColorScheme {css::keywords::Normal {}});
       CHECK(resolution.Convert(u8"light-dark(currentcolor, blue)").IsCurrentColor());
     }
   }

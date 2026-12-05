@@ -9680,7 +9680,7 @@
         ],
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::ColorScheme",
+        "render-style-type": "css::computed::ColorScheme",
         "top-priority": true,
         "top-priority-reason": "This is a top priority property to ensure that its value can be checked when resolving colors.",
         "parser-function": "ConsumeColorScheme",
@@ -9690,7 +9690,7 @@
       },
       "specification": {
         "module": "css-color-adjust",
-        "url": "https://www.w3.org/TR/css-color-adjust/#color-scheme-prop"
+        "url": "https://drafts.csswg.org/css-color-adjust-1/#propdef-color-scheme"
       },
       "status": {
         "status": "supported"
@@ -9791,12 +9791,12 @@
         "render-style-storage-path": ["_inheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::PrintColorAdjust",
+        "render-style-type": "css::computed::PrintColorAdjust",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-color-adjust",
-        "url": "https://www.w3.org/TR/css-color-adjust/#print-color-adjust"
+        "url": "https://drafts.csswg.org/css-color-adjust-1/#propdef-print-color-adjust"
       }
     },
     "text-combine-upright": {

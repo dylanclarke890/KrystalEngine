@@ -37,6 +37,7 @@
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
+#include "Krystal.Web/Css/Modules/ColorAdjust/Computed/PrintColorAdjust.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp"
@@ -96,12 +97,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE ColumnSpan
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(All) CASE(None)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE PrintColorAdjust
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Exact) CASE(Economy)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

@@ -52,7 +52,7 @@ namespace krys::web::css::tests
       return types;
     }
 
-    KRYS_NODISCARD std::string MediaText(const mq::MediaQueryList &list)
+    KRYS_NODISCARD std::string ParsedMediaText(const mq::MediaQueryList &list)
     {
       StringBuilder text;
       mq::Serialise(text, list);
@@ -206,7 +206,7 @@ namespace krys::web::css::tests
       CHECK(LayerText(*rule.GetCascadeLayerName()) == "foo.bar");
       CHECK(ToNarrow(rule.SupportsText()) == "display: grid");
       CHECK(rule.SupportsMatches());
-      CHECK(MediaText(rule.MediaQueries()) == "screen");
+      CHECK(ParsedMediaText(rule.MediaQueries()) == "screen");
     }
 
     SECTION("URL token and anonymous layer")
@@ -273,7 +273,7 @@ namespace krys::web::css::tests
         ParseSheet(u8"@media screen and (min-width: 10px) { a { color: red } @media print { b {} } }");
       REQUIRE(sheet->RuleCount() == 1);
       auto &media = Downcast<MediaRule>(*sheet->RuleAt(0));
-      CHECK(MediaText(media.MediaQueries()) == "screen and (min-width: 10px)");
+      CHECK(ParsedMediaText(media.MediaQueries()) == "screen and (min-width: 10px)");
       CHECK(RuleTypes(media.ChildRules()) == List<RuleType> {RuleType::Style, RuleType::Media});
     }
 

@@ -1085,7 +1085,8 @@ namespace krys::web::style
 
   inline void BuilderCustom::ApplyValueColorScheme(BuilderState &builderState, css::Value &value) noexcept
   {
-    builderState.Style().SetColorScheme(ConvertCSSValueToStyle<ColorScheme>(builderState, value));
+    builderState.Style().SetColorScheme(
+      ConvertCSSValueToStyle<css::computed::ColorScheme>(builderState, value));
     builderState.Style().SetHasExplicitlySetColorScheme(true);
   }
 

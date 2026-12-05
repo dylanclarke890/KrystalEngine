@@ -179,6 +179,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Color/ColorConversion.cpp
   tests/Css/Modules/Color/ColorParsing.cpp
   tests/Css/Modules/Color/ColorSpecified.cpp
+  tests/Css/Modules/ColorAdjust/ColorAdjustComputed.cpp
+  tests/Css/Modules/ColorAdjust/ColorAdjustParsing.cpp
   tests/Css/Modules/ColorHDR/ColorHDRComputed.cpp
   tests/Css/Modules/Contain/ContainComputed.cpp
   tests/Css/Modules/Contain/ContentVisibilityDocumentState.cpp
@@ -230,7 +232,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/Animations.cpp
   tests/Css/Properties/Consumers/Attr.cpp
   tests/Css/Properties/Consumers/Background.cpp
-  tests/Css/Properties/Consumers/ColorAdjust.cpp
   tests/Css/Properties/Consumers/Content.cpp
   tests/Css/Properties/Consumers/CounterStyles.cpp
   tests/Css/Properties/Consumers/Definitions.cpp

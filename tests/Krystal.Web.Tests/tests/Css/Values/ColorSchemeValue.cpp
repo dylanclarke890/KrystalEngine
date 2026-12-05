@@ -6,9 +6,9 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    ColorScheme Schemes(std::initializer_list<CustomIdentifier> schemes, bool only = false)
+    specified::ColorScheme Schemes(std::initializer_list<CustomIdentifier> schemes, bool only = false)
     {
-      ColorScheme scheme {.Schemes = schemes};
+      specified::ColorScheme scheme {.Schemes = schemes};
       if (only)
       {
         scheme.Only = keywords::Only {};
@@ -33,7 +33,7 @@ namespace krys::web::css::tests
   TEST_CASE_METHOD(ValueFixture, "ColorSchemeValue serialisation", "[CSS][Values][ColorSchemeValue]")
   {
     // No schemes means `normal`.
-    CHECK(CssText(*ColorSchemeValue::Create(ColorScheme {})) == "normal");
+    CHECK(CssText(*ColorSchemeValue::Create(specified::ColorScheme {})) == "normal");
     CHECK(CssText(*ColorSchemeValue::Create(Schemes({Ident(u8"light"), Ident(u8"dark")}))) == "light dark");
     CHECK(CssText(*ColorSchemeValue::Create(Schemes({Ident(u8"dark")}, true))) == "dark only");
     CHECK(CssText(*ColorSchemeValue::Create(Schemes({Ident(u8"my-scheme")}))) == "my-scheme");
@@ -45,7 +45,7 @@ namespace krys::web::css::tests
     CHECK(*a == *ColorSchemeValue::Create(Schemes({Ident(u8"light"), Ident(u8"dark")})));
     CHECK_FALSE(*a == *ColorSchemeValue::Create(Schemes({Ident(u8"dark"), Ident(u8"light")})));
     CHECK_FALSE(*a == *ColorSchemeValue::Create(Schemes({Ident(u8"light"), Ident(u8"dark")}, true)));
-    CHECK_FALSE(*a == *ColorSchemeValue::Create(ColorScheme {}));
+    CHECK_FALSE(*a == *ColorSchemeValue::Create(specified::ColorScheme {}));
 
     // `ColorSchemeValue` has no hash of its own.
     size_t seed = 0uz;

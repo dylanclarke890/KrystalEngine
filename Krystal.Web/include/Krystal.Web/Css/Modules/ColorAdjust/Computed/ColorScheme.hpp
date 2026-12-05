@@ -29,11 +29,11 @@
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/ColorAdjust/ColorScheme.hpp"
+#include "Krystal.Web/Css/Modules/ColorAdjust/Specified/ColorScheme.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   /// @brief A computed `color-scheme`.
   struct ColorScheme
@@ -75,33 +75,36 @@ namespace krys::web::style
       return colorScheme.Only;
     }
   }
+}
 
-  KRYS_DEFINE_TYPE_MAPPING(css::ColorScheme, ColorScheme)
+namespace krys::web::style
+{
+  KRYS_DEFINE_TYPE_MAPPING(css::specified::ColorScheme, css::computed::ColorScheme)
 
   // MARK: - Conversion
 
   // `ColorScheme` is special-cased to return a `css::ColorSchemeValue`.
   template <>
-  struct CSSValueCreation<ColorScheme>
+  struct CSSValueCreation<css::computed::ColorScheme>
   {
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const ColorScheme &) noexcept;
+                                              const css::computed::ColorScheme &) noexcept;
   };
 
   template <>
-  struct CSSValueConversion<ColorScheme>
+  struct CSSValueConversion<css::computed::ColorScheme>
   {
-    KRYS_NODISCARD ColorScheme operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ColorScheme operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Serialisation
 
   template <>
-  struct Serialiser<ColorScheme>
+  struct Serialiser<css::computed::ColorScheme>
   {
     void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const ColorScheme &) noexcept;
+                    const css::computed::ColorScheme &) noexcept;
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::style::ColorScheme, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ColorScheme, 2)

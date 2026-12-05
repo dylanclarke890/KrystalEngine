@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/ColorAdjust/ColorScheme.hpp"
+#include "Krystal.Web/Css/Modules/ColorAdjust/Computed/ColorScheme.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/ColorSchemeValue.hpp"
@@ -31,7 +31,7 @@
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   EnumSet<web::ColorScheme> ColorScheme::GetColorScheme() const noexcept
   {
@@ -49,17 +49,22 @@ namespace krys::web::style
     }
     return result;
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
-  Ref<css::Value> CSSValueCreation<ColorScheme>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                            const ColorScheme &value) noexcept
+  Ref<css::Value>
+    CSSValueCreation<css::computed::ColorScheme>::operator()(css::ValuePool &, const RenderStyle &style,
+                                                             const css::computed::ColorScheme &value) noexcept
   {
     return css::ColorSchemeValue::Create(ConvertToCSS(value, style));
   }
 
-  ColorScheme CSSValueConversion<ColorScheme>::operator()(BuilderState &state,
-                                                          const css::Value &value) noexcept
+  css::computed::ColorScheme
+    CSSValueConversion<css::computed::ColorScheme>::operator()(BuilderState &state,
+                                                               const css::Value &value) noexcept
   {
     auto *colorSchemeValue = RequiredDowncast<css::ColorSchemeValue>(state, value);
     if (!colorSchemeValue)
@@ -71,8 +76,10 @@ namespace krys::web::style
 
   // MARK: - Serialisation
 
-  void Serialiser<ColorScheme>::operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                                           const RenderStyle &style, const ColorScheme &value) noexcept
+  void Serialiser<css::computed::ColorScheme>::operator()(StringBuilder &builder,
+                                                          const css::SerialisationContext &context,
+                                                          const RenderStyle &style,
+                                                          const css::computed::ColorScheme &value) noexcept
   {
     if (value.IsNormal())
     {

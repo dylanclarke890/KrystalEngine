@@ -23,19 +23,20 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Properties/Consumers/ColorAdjust.hpp"
+#include "Krystal.Web/Css/Modules/ColorAdjust/ColorAdjustParsing.hpp"
+#include "Krystal.Web/Css/Modules/ColorAdjust/Specified/ColorScheme.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/ColorAdjust/ColorScheme.hpp"
 #include "Krystal.Web/Css/Values/ColorSchemeValue.hpp"
 
 namespace krys::web::css::parse_property
 {
-  Maybe<ColorScheme> ConsumeUnresolvedColorScheme(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<specified::ColorScheme> ConsumeUnresolvedColorScheme(TokenRange &tokens,
+                                                             PropertyParserState &) noexcept
   {
     // <'color-scheme'> = normal | [ light | dark | <custom-ident> ]+ && only?
     // https://drafts.csswg.org/css-color-adjust/#propdef-color-scheme
@@ -46,10 +47,10 @@ namespace krys::web::css::parse_property
       tokens.DiscardWhitespace();
 
       // NOTE: `normal` is represented in ColorScheme as an empty list of schemes.
-      return ColorScheme {.Schemes = {}, .Only = {}};
+      return specified::ColorScheme {.Schemes = {}, .Only = {}};
     }
 
-    Maybe<ColorScheme> result = ColorScheme {.Schemes = {}, .Only = {}};
+    Maybe<specified::ColorScheme> result = specified::ColorScheme {.Schemes = {}, .Only = {}};
 
     if (tokens.Peek().ValueId() == ValueId::Only)
     {
@@ -119,7 +120,8 @@ namespace krys::web::css::parse_property
     return result;
   }
 
-  Maybe<ColorScheme> ParseUnresolvedColorScheme(CSSOMStringView string, const ParserContext &context) noexcept
+  Maybe<specified::ColorScheme> ParseUnresolvedColorScheme(CSSOMStringView string,
+                                                           const ParserContext &context) noexcept
   {
     InputStream input {string};
     Tokenizer tokenizer {input};

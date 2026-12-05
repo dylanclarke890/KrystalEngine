@@ -65,7 +65,7 @@
 #include "Krystal.Web/Style/Values/UI/AccentColor.hpp"
 #include "Krystal.Web/Style/Values/UI/Cursor.hpp"
 
-#include "Krystal.Web/Style/Values/ColorAdjust/ColorScheme.hpp"
+#include "Krystal.Web/Css/Modules/ColorAdjust/Computed/ColorScheme.hpp"
 
 namespace krys::web
 {
@@ -104,7 +104,7 @@ namespace krys::web
 
     css::computed::Color StrokeColor;
 
-    style::ColorScheme ColorScheme;
+    css::computed::ColorScheme ColorScheme;
 
     style::Cursor::ImagesType CursorImages;
 

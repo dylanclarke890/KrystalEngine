@@ -1,6 +1,5 @@
 ﻿/*
- * Copyright (C) 2008-2021 Apple Inc. All rights reserved.
- * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
+ * Copyright (C) 2024 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -17,32 +16,46 @@
  * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
  * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
  * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
- * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
  * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
  * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/ColorAdjust/ColorScheme.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
+#pragma once
+
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+
+namespace krys::web::css::specified
+{
+  struct ColorScheme;
+}
 
 namespace krys::web::css
 {
-  void Serialiser<ColorScheme>::operator()(StringBuilder &builder, const SerialisationContext &context,
-                                           const ColorScheme &value) noexcept
-  {
-    if (value.IsNormal())
-    {
-      Serialise(builder, context, keywords::Normal {});
-      return;
-    }
+  class TokenRange;
+  class Value;
 
-    Serialise(builder, context, value.Schemes);
-    if (value.Only)
-    {
-      builder.Append(u8' ');
-      Serialise(builder, context, *value.Only);
-    }
+  struct ParserContext;
+  struct PropertyParserState;
+
+  namespace parse_property
+  {
+    // <'color-scheme'> = normal | [ light | dark | <custom-ident> ]+ && only?
+    // https://drafts.csswg.org/css-color-adjust/#propdef-color-scheme
+
+    // MARK: <'color-scheme'> consuming (unresolved)
+    KRYS_NODISCARD Maybe<specified::ColorScheme>
+      ConsumeUnresolvedColorScheme(TokenRange &tokens, PropertyParserState &state) noexcept;
+
+    // MARK: <'color-scheme'> parsing (unresolved)
+    KRYS_NODISCARD Maybe<specified::ColorScheme>
+      ParseUnresolvedColorScheme(CSSOMStringView string, const ParserContext &context) noexcept;
+
+    // MARK: <'color-scheme'> consuming (Value)
+    KRYS_NODISCARD RefPtr<Value> ConsumeColorScheme(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

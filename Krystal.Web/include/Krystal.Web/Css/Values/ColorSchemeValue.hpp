@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Values/ColorAdjust/ColorScheme.hpp"
+#include "Krystal.Web/Css/Modules/ColorAdjust/Specified/ColorScheme.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web::css
@@ -34,14 +34,14 @@ namespace krys::web::css
   class ColorSchemeValue final : public Value
   {
   private:
-    css::ColorScheme _colorScheme;
+    css::specified::ColorScheme _colorScheme;
 
-    explicit ColorSchemeValue(css::ColorScheme colorScheme) noexcept;
+    explicit ColorSchemeValue(css::specified::ColorScheme colorScheme) noexcept;
 
   public:
-    KRYS_NODISCARD static Ref<ColorSchemeValue> Create(css::ColorScheme colorScheme) noexcept;
+    KRYS_NODISCARD static Ref<ColorSchemeValue> Create(css::specified::ColorScheme colorScheme) noexcept;
 
-    KRYS_NODISCARD const css::ColorScheme &GetColorScheme() const noexcept
+    KRYS_NODISCARD const css::specified::ColorScheme &GetColorScheme() const noexcept
     {
       return _colorScheme;
     }

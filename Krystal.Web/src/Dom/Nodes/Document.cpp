@@ -17,15 +17,16 @@
 #include "Krystal.Web/Css/CSSOM/MediaQueryList.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
+#include "Krystal.Web/Css/Modules/ColorAdjust/ColorAdjustParsing.hpp"
+#include "Krystal.Web/Css/Modules/ColorAdjust/Computed/ColorScheme.hpp"
+#include "Krystal.Web/Css/Modules/ColorAdjust/Specified/ColorScheme.hpp"
 #include "Krystal.Web/Css/Modules/Contain/ContentVisibilityDocumentState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/DocumentFontLoader.hpp"
 #include "Krystal.Web/Css/Modules/Highlights/HighlightRegistry.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/ColorAdjust.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryMatcher.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/ColorAdjust/ColorScheme.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
@@ -153,7 +154,6 @@
 #include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Style/TreeResolver.hpp"
 #include "Krystal.Web/Style/Update.hpp"
-#include "Krystal.Web/Style/Values/ColorAdjust/ColorScheme.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGScriptElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
@@ -5249,7 +5249,7 @@ namespace krys::web
     // 2a. Let parsed be the result of parsing a list of component values given the value of element's
     //     content attribute.
     // 2b. If parsed is a valid CSS 'color-scheme' property value, then return parsed.
-    auto parseColorScheme = [&](const HTMLMetaElement &metaElement) -> Maybe<css::ColorScheme>
+    auto parseColorScheme = [&](const HTMLMetaElement &metaElement) -> Maybe<css::specified::ColorScheme>
     {
       auto nameValue = metaElement.GetAttribute(u8"name");
       auto content = metaElement.GetAttribute(u8"content");

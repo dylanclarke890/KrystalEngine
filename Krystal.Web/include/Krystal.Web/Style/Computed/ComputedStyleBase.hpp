@@ -32,6 +32,7 @@
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
+#include "Krystal.Web/Css/Modules/ColorAdjust/Computed/PrintColorAdjust.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp"
@@ -100,6 +101,7 @@ namespace krys::web
     struct AlignSelf;
     struct AspectRatio;
     struct Color;
+    struct ColorScheme;
     struct Contain;
     struct ContainIntrinsicSize;
     struct ContainerNames;
@@ -146,7 +148,6 @@ namespace krys::web
     struct BoxShadow;
     struct Clip;
     struct ClipPath;
-    struct ColorScheme;
     struct ColumnCount;
     struct ColumnWidth;
     struct Content;

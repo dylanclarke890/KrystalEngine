@@ -29,7 +29,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   // <'color-scheme'> = normal | [ light | dark | <custom-ident> ]+ && only?
   // https://drafts.csswg.org/css-color-adjust/#propdef-color-scheme
@@ -48,13 +48,6 @@ namespace krys::web::css
     KRYS_NODISCARD bool operator==(const ColorScheme &) const noexcept = default;
   };
 
-  template <>
-  struct Serialiser<ColorScheme>
-  {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const ColorScheme &value) noexcept;
-  };
-
   template <size_t I>
   KRYS_NODISCARD const auto &get(const ColorScheme &colorScheme) noexcept
   {
@@ -69,4 +62,14 @@ namespace krys::web::css
   }
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::ColorScheme, 2uz)
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<specified::ColorScheme>
+  {
+    void operator()(StringBuilder &builder, const SerialisationContext &context,
+                    const specified::ColorScheme &value) noexcept;
+  };
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ColorScheme, 2uz)

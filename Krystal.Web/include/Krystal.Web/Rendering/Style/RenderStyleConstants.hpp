@@ -38,12 +38,6 @@ namespace krys
 
 namespace krys::web
 {
-  enum class PrintColorAdjust : bool
-  {
-    Economy,
-    Exact,
-  };
-
   /// @brief The pseudo-elements that have their own style (those not backed by an element).
   enum class PseudoElementType : uint8
   {
