@@ -419,13 +419,13 @@ namespace krys::web
 
     KRYS_NODISCARD Colour SelectionEmphasisMarkColor() const noexcept;
 
-    KRYS_NODISCARD Overflow EffectiveOverflowX() const noexcept;
+    KRYS_NODISCARD css::computed::Overflow EffectiveOverflowX() const noexcept;
 
-    KRYS_NODISCARD Overflow EffectiveOverflowY() const noexcept;
+    KRYS_NODISCARD css::computed::Overflow EffectiveOverflowY() const noexcept;
 
-    KRYS_NODISCARD Overflow EffectiveOverflowBlockDirection() const noexcept;
+    KRYS_NODISCARD css::computed::Overflow EffectiveOverflowBlockDirection() const noexcept;
 
-    KRYS_NODISCARD Overflow EffectiveOverflowInlineDirection() const noexcept;
+    KRYS_NODISCARD css::computed::Overflow EffectiveOverflowInlineDirection() const noexcept;
 
     KRYS_NODISCARD bool HasPotentiallyScrollableOverflow() const noexcept;
 

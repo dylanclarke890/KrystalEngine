@@ -295,14 +295,14 @@ namespace krys::web::tests
     {
       auto &anonymousBlock = Downcast<RenderBlockFlow>(*RendererOf(fixture, u8"c").FirstChild());
       REQUIRE(anonymousBlock.IsAnonymousBlock());
-      CHECK(anonymousBlock.Style().OverflowX() == Overflow::Visible);
+      CHECK(anonymousBlock.Style().OverflowX() == css::computed::Overflow::Visible);
 
       auto &box = layout::tests::BuildBoxTree(anonymousBlock);
       CHECK(box.IsAnonymous());
       CHECK_FALSE(box.IsPaddingApplicable());
       CHECK(box.IsAnonymousTextIndentCandidateForIntegration());
-      CHECK(box.Style().OverflowX() == Overflow::Hidden);
-      CHECK(box.Style().OverflowY() == Overflow::Hidden);
+      CHECK(box.Style().OverflowX() == css::computed::Overflow::Hidden);
+      CHECK(box.Style().OverflowY() == css::computed::Overflow::Hidden);
       CHECK(TextContents(box) == List<utf8_string> {u8"text"});
       layout_integration::BoxTreeUpdater(anonymousBlock).TearDown();
     }

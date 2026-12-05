@@ -139,8 +139,8 @@ namespace krys::web
       {
         auto &style = Style();
         auto isHorizontalWritingMode = IsHorizontalWritingMode();
-        return (isHorizontalWritingMode && style.OverflowX() == Overflow::Scroll)
-               || (!isHorizontalWritingMode && style.OverflowY() == Overflow::Scroll);
+        return (isHorizontalWritingMode && style.OverflowX() == css::computed::Overflow::Scroll)
+               || (!isHorizontalWritingMode && style.OverflowY() == css::computed::Overflow::Scroll);
       };
       if (shouldIncludeScrollbarHeight())
       {

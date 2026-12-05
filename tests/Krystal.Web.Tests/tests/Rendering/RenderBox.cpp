@@ -175,7 +175,7 @@ namespace krys::web::tests
       CHECK_FALSE(renderer(u8"plain").HasNonVisibleOverflow());
       CHECK(renderer(u8"transform").HasTransformRelatedProperty());
       CHECK(renderer(u8"paint").PaintContainmentApplies());
-      CHECK(renderer(u8"paint").EffectiveOverflowX() == Overflow::Clip);
+      CHECK(renderer(u8"paint").EffectiveOverflowX() == css::computed::Overflow::Clip);
       CHECK(renderer(u8"paint").HasNonVisibleOverflow());
       CHECK(renderer(u8"background").HasVisibleBoxDecorations());
       CHECK_FALSE(renderer(u8"plain").HasVisibleBoxDecorations());

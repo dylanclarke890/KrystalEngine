@@ -1030,7 +1030,7 @@ namespace krys::web
     auto computedOverflowIsNotScrollable = [this, &flexItem]()
     {
       auto overflow = MainAxisOverflowForFlexItem(flexItem);
-      return overflow == Overflow::Visible || overflow == Overflow::Clip;
+      return overflow == css::computed::Overflow::Visible || overflow == css::computed::Overflow::Clip;
     };
 
     return (minSize.IsAuto() || flexItemBlockSizeIsEquivalentToAutomaticSize)
@@ -3076,7 +3076,8 @@ namespace krys::web
     return false;
   }
 
-  Overflow RenderFlexibleBox::MainAxisOverflowForFlexItem(const RenderBox &flexItem) const noexcept
+  css::computed::Overflow
+    RenderFlexibleBox::MainAxisOverflowForFlexItem(const RenderBox &flexItem) const noexcept
   {
     if (IsHorizontalFlow())
     {
@@ -3085,7 +3086,8 @@ namespace krys::web
     return flexItem.Style().OverflowY();
   }
 
-  Overflow RenderFlexibleBox::CrossAxisOverflowForFlexItem(const RenderBox &flexItem) const noexcept
+  css::computed::Overflow
+    RenderFlexibleBox::CrossAxisOverflowForFlexItem(const RenderBox &flexItem) const noexcept
   {
     if (IsHorizontalFlow())
     {

@@ -24,7 +24,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Overflow/ScrollbarGutter.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollbarGutter.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -33,8 +33,9 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  ScrollbarGutter CSSValueConversion<ScrollbarGutter>::operator()(BuilderState &state,
-                                                                  const css::Value &value) noexcept
+  css::computed::ScrollbarGutter
+    CSSValueConversion<css::computed::ScrollbarGutter>::operator()(BuilderState &state,
+                                                                   const css::Value &value) noexcept
   {
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {

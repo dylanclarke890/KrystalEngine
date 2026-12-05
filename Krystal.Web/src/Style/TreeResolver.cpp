@@ -706,7 +706,8 @@ namespace krys::web::style
     {
       return false;
     }
-    if (style.OverflowX() != Overflow::Visible || style.OverflowY() != Overflow::Visible)
+    if (style.OverflowX() != css::computed::Overflow::Visible
+        || style.OverflowY() != css::computed::Overflow::Visible)
     {
       return false;
     }

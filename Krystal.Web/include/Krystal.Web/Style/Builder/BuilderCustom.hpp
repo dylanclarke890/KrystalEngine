@@ -94,7 +94,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline BlockEllipsis ForwardInheritedValue(const BlockEllipsis &value) noexcept
+  KRYS_NODISCARD inline css::computed::BlockEllipsis
+    ForwardInheritedValue(const css::computed::BlockEllipsis &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -580,7 +581,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline ScrollbarGutter ForwardInheritedValue(const ScrollbarGutter &value) noexcept
+  KRYS_NODISCARD inline css::computed::ScrollbarGutter
+    ForwardInheritedValue(const css::computed::ScrollbarGutter &value) noexcept
   {
     auto copy = value;
     return copy;

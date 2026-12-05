@@ -42,6 +42,10 @@
 #include "Krystal.Web/Css/Modules/Display/Computed/Display.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Visibility.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/Overflow.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/OverflowContinue.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/TextOverflow.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
@@ -113,6 +117,7 @@ namespace krys::web
     struct AlignItems;
     struct AlignSelf;
     struct AspectRatio;
+    struct BlockEllipsis;
     struct BorderImage;
     struct BorderImageOutset;
     struct BorderImageRepeat;
@@ -137,6 +142,7 @@ namespace krys::web
     struct ListStyleType;
     struct MarginEdge;
     struct MarginTrim;
+    struct MaximumLines;
     struct MaximumSize;
     struct MinimumSize;
     struct Opacity;
@@ -144,6 +150,7 @@ namespace krys::web
     struct PaddingEdge;
     struct PreferredSize;
     struct Quotes;
+    struct ScrollbarGutter;
     struct Widows;
     struct ZIndex;
 
@@ -168,7 +175,6 @@ namespace krys::web
     struct Animation;
     struct BackgroundLayer;
     struct BackgroundSize;
-    struct BlockEllipsis;
     struct BlockStepSize;
     struct Clip;
     struct ClipPath;
@@ -212,7 +218,6 @@ namespace krys::web
     struct MaskBorderWidth;
     struct MaskLayer;
     struct MathDepth;
-    struct MaximumLines;
     struct NameScope;
     struct OffsetAnchor;
     struct OffsetDistance;
@@ -234,7 +239,6 @@ namespace krys::web
     struct Scale;
     struct ScopedName;
     struct ScrollbarColor;
-    struct ScrollbarGutter;
     struct ScrollMarginEdge;
     struct ScrollPaddingEdge;
     struct ScrollSnapAlign;
@@ -292,7 +296,6 @@ namespace krys::web
     enum class PositionTryOrder : uint8;
     enum class Resize : uint8;
     enum class ScrollbarWidth : uint8;
-    enum class ScrollBehavior : bool;
     enum class SVGGlyphOrientationHorizontal : uint8;
     enum class SVGGlyphOrientationVertical : uint8;
     enum class TextAlign : uint8;

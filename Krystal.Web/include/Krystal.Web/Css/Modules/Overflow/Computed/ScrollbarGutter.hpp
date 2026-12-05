@@ -28,7 +28,7 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'scrollbar-gutter'> = auto | stable && both-edges?
   // https://www.w3.org/TR/css-overflow-3/#propdef-scrollbar-gutter
@@ -89,14 +89,17 @@ namespace krys::web::style
 
     Type _type;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<ScrollbarGutter>
+  struct CSSValueConversion<css::computed::ScrollbarGutter>
   {
-    KRYS_NODISCARD ScrollbarGutter operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ScrollbarGutter operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::ScrollbarGutter)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ScrollbarGutter)

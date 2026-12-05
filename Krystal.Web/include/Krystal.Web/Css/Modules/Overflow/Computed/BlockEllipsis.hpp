@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'block-ellipse'> = none | auto | <string>
   // https://www.w3.org/TR/css-overflow-4/#propdef-block-ellipsis
@@ -89,14 +89,17 @@ namespace krys::web::style
     Type _type {Type::None};
     CSSOMStringAtom _string {null};
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<BlockEllipsis>
+  struct CSSValueConversion<css::computed::BlockEllipsis>
   {
-    KRYS_NODISCARD BlockEllipsis operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::BlockEllipsis operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::BlockEllipsis)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BlockEllipsis)

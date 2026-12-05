@@ -54,7 +54,8 @@ namespace krys::web
     switch (behavior)
     {
       case ScrollBehavior::Auto:
-        return associatedElement->Renderer()->Style().ScrollBehavior() == style::ScrollBehavior::Smooth;
+        return associatedElement->Renderer()->Style().ScrollBehavior()
+               == css::computed::ScrollBehavior::Smooth;
       case ScrollBehavior::Instant: return false;
       case ScrollBehavior::Smooth:  return true;
     }

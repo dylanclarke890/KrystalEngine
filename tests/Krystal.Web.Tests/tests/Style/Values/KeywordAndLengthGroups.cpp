@@ -2,6 +2,10 @@
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/Computed/CounterStyle.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/MaximumLines.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollbarGutter.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
@@ -12,10 +16,6 @@
 #include "Krystal.Web/Style/Values/Math/MathDepth.hpp"
 #include "Krystal.Web/Style/Values/Multicol/ColumnCount.hpp"
 #include "Krystal.Web/Style/Values/Multicol/ColumnWidth.hpp"
-#include "Krystal.Web/Style/Values/Overflow/BlockEllipsis.hpp"
-#include "Krystal.Web/Style/Values/Overflow/MaximumLines.hpp"
-#include "Krystal.Web/Style/Values/Overflow/ScrollbarGutter.hpp"
-#include "Krystal.Web/Style/Values/Overflow/ScrollBehavior.hpp"
 #include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
@@ -159,13 +159,14 @@ namespace krys::web::style::tests
 
     SECTION("block-ellipsis")
     {
-      CHECK(Convert<BlockEllipsis>(PropertyId::BlockEllipsis, u8"none").IsNone());
-      CHECK(Convert<BlockEllipsis>(PropertyId::BlockEllipsis, u8"auto").IsAuto());
-      auto string = Convert<BlockEllipsis>(PropertyId::BlockEllipsis, u8"\"...\"");
+      CHECK(Convert<css::computed::BlockEllipsis>(PropertyId::BlockEllipsis, u8"none").IsNone());
+      CHECK(Convert<css::computed::BlockEllipsis>(PropertyId::BlockEllipsis, u8"auto").IsAuto());
+      auto string = Convert<css::computed::BlockEllipsis>(PropertyId::BlockEllipsis, u8"\"...\"");
       CHECK(string.IsString());
       CHECK(Serialised(string) == "\"...\"");
-      CHECK(Convert<MaximumLines>(PropertyId::MaxLines, u8"none").IsNone());
-      CHECK(Convert<MaximumLines>(PropertyId::MaxLines, u8"3") == MaximumLines {MaximumLines::Value {3}});
+      CHECK(Convert<css::computed::MaximumLines>(PropertyId::MaxLines, u8"none").IsNone());
+      CHECK(Convert<css::computed::MaximumLines>(PropertyId::MaxLines, u8"3")
+            == css::computed::MaximumLines {css::computed::MaximumLines::Value {3}});
     }
   }
 
@@ -173,11 +174,13 @@ namespace krys::web::style::tests
   {
     CHECK(Convert<ScrollbarWidth>(PropertyId::ScrollbarWidth, u8"thin") == ScrollbarWidth::Thin);
     CHECK(Serialised(ScrollbarWidth::None) == "none");
-    CHECK(Convert<ScrollBehavior>(PropertyId::ScrollBehavior, u8"smooth") == ScrollBehavior::Smooth);
+    CHECK(Convert<css::computed::ScrollBehavior>(PropertyId::ScrollBehavior, u8"smooth")
+          == css::computed::ScrollBehavior::Smooth);
 
-    CHECK(Convert<ScrollbarGutter>(PropertyId::ScrollbarGutter, u8"auto").IsAuto());
-    CHECK(Convert<ScrollbarGutter>(PropertyId::ScrollbarGutter, u8"stable").IsStable());
-    auto bothEdges = Convert<ScrollbarGutter>(PropertyId::ScrollbarGutter, u8"stable both-edges");
+    CHECK(Convert<css::computed::ScrollbarGutter>(PropertyId::ScrollbarGutter, u8"auto").IsAuto());
+    CHECK(Convert<css::computed::ScrollbarGutter>(PropertyId::ScrollbarGutter, u8"stable").IsStable());
+    auto bothEdges =
+      Convert<css::computed::ScrollbarGutter>(PropertyId::ScrollbarGutter, u8"stable both-edges");
     CHECK(bothEdges.IsStableBothEdges());
     CHECK(Serialised(bothEdges) == "stable both-edges");
 

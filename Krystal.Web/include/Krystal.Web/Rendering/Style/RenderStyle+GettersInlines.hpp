@@ -378,9 +378,10 @@ namespace krys::web
            && style.Display() != css::computed::Display::Contents;
   }
 
-  KRYS_NODISCARD inline bool IsNonVisibleOverflow(Overflow overflow) noexcept
+  KRYS_NODISCARD inline bool IsNonVisibleOverflow(css::computed::Overflow overflow) noexcept
   {
-    return overflow == Overflow::Hidden || overflow == Overflow::Scroll || overflow == Overflow::Clip;
+    return overflow == css::computed::Overflow::Hidden || overflow == css::computed::Overflow::Scroll
+           || overflow == css::computed::Overflow::Clip;
   }
 
   KRYS_NODISCARD inline bool PseudoElementRendererIsNeeded(const RenderStyle *style) noexcept
@@ -764,7 +765,7 @@ namespace krys::web
 
   inline bool RenderStyle::IsOverflowVisible() const noexcept
   {
-    return OverflowX() == Overflow::Visible || OverflowY() == Overflow::Visible;
+    return OverflowX() == css::computed::Overflow::Visible || OverflowY() == css::computed::Overflow::Visible;
   }
 
   inline bool RenderStyle::IsReverseFlexDirection() const noexcept

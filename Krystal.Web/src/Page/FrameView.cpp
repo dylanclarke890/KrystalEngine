@@ -642,7 +642,7 @@ namespace krys::web
     return BlendSourceOver(BlendSourceOver(BaseBackgroundColor(), htmlBackgroundColor), bodyBackgroundColor);
   }
 
-  style::ScrollbarGutter FrameView::ScrollbarGutterStyle() const noexcept
+  css::computed::ScrollbarGutter FrameView::ScrollbarGutterStyle() const noexcept
   {
     auto *document = Frame().Document();
     auto *documentElement = document ? dom::TreeQueries::DocumentElement(*document) : nullptr;
@@ -1460,15 +1460,17 @@ namespace krys::web
     // A page scaled up must still scroll to show what the scale pushed out of view, whatever its overflow.
     bool overrideHidden = Frame().FrameScaleFactor() > 1;
 
-    Overflow overflowX = renderer.Style().OverflowX();
-    Overflow overflowY = renderer.Style().OverflowY();
+    css::computed::Overflow overflowX = renderer.Style().OverflowX();
+    css::computed::Overflow overflowY = renderer.Style().OverflowY();
 
     switch (overflowX)
     {
-      case Overflow::Hidden:
-      case Overflow::Clip:   hMode = overrideHidden ? ScrollbarMode::Auto : ScrollbarMode::AlwaysOff; break;
-      case Overflow::Scroll: hMode = ScrollbarMode::AlwaysOn; break;
-      case Overflow::Auto:   hMode = ScrollbarMode::Auto; break;
+      case css::computed::Overflow::Hidden:
+      case css::computed::Overflow::Clip:
+        hMode = overrideHidden ? ScrollbarMode::Auto : ScrollbarMode::AlwaysOff;
+        break;
+      case css::computed::Overflow::Scroll: hMode = ScrollbarMode::AlwaysOn; break;
+      case css::computed::Overflow::Auto:   hMode = ScrollbarMode::Auto; break;
       default:
         // Visible leaves the mode as it is.
         break;
@@ -1476,11 +1478,13 @@ namespace krys::web
 
     switch (overflowY)
     {
-      case Overflow::Hidden:
-      case Overflow::Clip:   vMode = overrideHidden ? ScrollbarMode::Auto : ScrollbarMode::AlwaysOff; break;
-      case Overflow::Scroll: vMode = ScrollbarMode::AlwaysOn; break;
-      case Overflow::Auto:   vMode = ScrollbarMode::Auto; break;
-      default:               break;
+      case css::computed::Overflow::Hidden:
+      case css::computed::Overflow::Clip:
+        vMode = overrideHidden ? ScrollbarMode::Auto : ScrollbarMode::AlwaysOff;
+        break;
+      case css::computed::Overflow::Scroll: vMode = ScrollbarMode::AlwaysOn; break;
+      case css::computed::Overflow::Auto:   vMode = ScrollbarMode::Auto; break;
+      default:                              break;
     }
   }
 
@@ -1529,7 +1533,8 @@ namespace krys::web
     if (Is<HTMLBodyElement>(*bodyOrFrameset) && rootRenderer)
     {
       // Overflow is visible in both axes or in neither, so one axis tells.
-      if (rootRenderer->EffectiveOverflowX() == Overflow::Visible && Is<HTMLHtmlElement>(*documentElement))
+      if (rootRenderer->EffectiveOverflowX() == css::computed::Overflow::Visible
+          && Is<HTMLHtmlElement>(*documentElement))
       {
         if (auto *bodyRenderer = bodyOrFrameset->Renderer())
         {
@@ -1979,8 +1984,9 @@ namespace krys::web
     // viewport its scrollbars, doesn't count.
     auto thickness = static_cast<float>(
       theme.ScrollbarThickness(style::ToPlatform<style::ScrollbarWidth> {}(rootStyle->ScrollbarWidth())));
-    bool vertical = rootStyle->OverflowY() == Overflow::Scroll || !rootStyle->ScrollbarGutter().IsAuto();
-    bool horizontal = rootStyle->OverflowX() == Overflow::Scroll;
+    bool vertical =
+      rootStyle->OverflowY() == css::computed::Overflow::Scroll || !rootStyle->ScrollbarGutter().IsAuto();
+    bool horizontal = rootStyle->OverflowX() == css::computed::Overflow::Scroll;
     return {vertical ? thickness : 0.f, horizontal ? thickness : 0.f};
   }
 
@@ -2039,11 +2045,11 @@ namespace krys::web
       {
         return;
       }
-      if (style.OverflowX() == Overflow::Hidden)
+      if (style.OverflowX() == css::computed::Overflow::Hidden)
       {
         options.AlignX = ScrollAlignment::NoScroll;
       }
-      if (style.OverflowY() == Overflow::Hidden)
+      if (style.OverflowY() == css::computed::Overflow::Hidden)
       {
         options.AlignY = ScrollAlignment::NoScroll;
       }

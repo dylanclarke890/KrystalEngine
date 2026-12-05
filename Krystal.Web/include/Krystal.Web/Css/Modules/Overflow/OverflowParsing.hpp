@@ -1,4 +1,5 @@
 ﻿/*
+ * Copyright (C) 2024 Apple Inc. All rights reserved.
  * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -25,13 +26,29 @@
 
 #pragma once
 
-namespace krys::web::style
+#include "Krystal.Core/Attributes.hpp"
+
+namespace krys::web::css
 {
-  // <'scroll-behavior'> = auto | smooth
-  // https://drafts.csswg.org/css-overflow-3/#smooth-scrolling
-  enum class ScrollBehavior : bool
+  struct PropertyParserResult;
+  struct PropertyParserState;
+  class PropertyShorthand;
+  class TokenRange;
+
+  namespace parse_property
   {
-    Auto,
-    Smooth,
-  };
+    /// @brief Parses the `overflow` shorthand into `overflow-x` and `overflow-y`.
+    // <'overflow'> = <'overflow-block'>{1,2}
+    // https://drafts.csswg.org/css-overflow-3/#propdef-overflow
+    KRYS_NODISCARD bool ConsumeOverflowShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                 const PropertyShorthand &shorthand,
+                                                 PropertyParserResult &result) noexcept;
+
+    /// @brief Parses the `line-clamp` shorthand into `max-lines`, `block-ellipsis` and `continue`.
+    // <'line-clamp'> = none | [ <integer [1,inf]> || <'block-ellipsis'> ]
+    // https://drafts.csswg.org/css-overflow-4/#propdef-line-clamp
+    KRYS_NODISCARD bool ConsumeLineClampShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                  const PropertyShorthand &shorthand,
+                                                  PropertyParserResult &result) noexcept;
+  }
 }

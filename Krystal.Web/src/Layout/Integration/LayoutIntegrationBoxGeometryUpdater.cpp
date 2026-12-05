@@ -466,7 +466,8 @@ namespace krys::web::layout_integration
 
       if (auto *blockFlow = DynamicDowncast<RenderBlockFlow>(renderBox))
       {
-        if (ShouldUseMarginBoxAsBaseline(*blockFlow) || blockFlow->Style().OverflowY() != Overflow::Visible)
+        if (ShouldUseMarginBoxAsBaseline(*blockFlow)
+            || blockFlow->Style().OverflowY() != css::computed::Overflow::Visible)
         {
           return marginBoxBottom;
         }

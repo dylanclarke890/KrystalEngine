@@ -48,6 +48,10 @@
 #include "Krystal.Web/Css/Modules/Display/Computed/Display.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Visibility.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/Overflow.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/OverflowContinue.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/TextOverflow.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
@@ -68,7 +72,6 @@
 #include "Krystal.Web/Style/Values/Images/ImageOrientation.hpp"
 #include "Krystal.Web/Style/Values/Masking/MaskMode.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
-#include "Krystal.Web/Style/Values/Overflow/ScrollBehavior.hpp"
 #include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
 #include "Krystal.Web/Style/Values/Scrollbars/ScrollbarWidth.hpp"
 #include "Krystal.Web/Style/Values/Speech/SpeakAs.hpp"
@@ -441,37 +444,6 @@ namespace krys::web
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(Overflow e) noexcept
-  {
-    switch (e)
-    {
-      case Overflow::Visible: return css::ValueId::Visible;
-      case Overflow::Hidden:  return css::ValueId::Hidden;
-      case Overflow::Scroll:  return css::ValueId::Scroll;
-      case Overflow::Auto:    return css::ValueId::Auto;
-      case Overflow::Clip:    return css::ValueId::Clip;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr Overflow FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Visible: return Overflow::Visible;
-      case css::ValueId::Hidden:  return Overflow::Hidden;
-      case css::ValueId::Scroll:  return Overflow::Scroll;
-      case css::ValueId::Overlay:
-      case css::ValueId::Auto:    return Overflow::Auto;
-      case css::ValueId::Clip:    return Overflow::Clip;
-      default:                    break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return Overflow::Visible;
-  }
-
 #define KRYS_MAPPING_TYPE OverscrollBehavior
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Contain) CASE(None) CASE(Auto)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
@@ -776,12 +748,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE RubyOverhang
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(None)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE TextOverflow
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Clip) CASE(Ellipsis)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
@@ -1377,12 +1343,6 @@ namespace krys::web
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE OverflowContinue
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Discard)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
 #define KRYS_MAPPING_TYPE Scroller
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Nearest) CASE(Root) CASE(Self)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
@@ -1460,12 +1420,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE style::ScrollbarWidth
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Thin) CASE(None)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE style::ScrollBehavior
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Smooth)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

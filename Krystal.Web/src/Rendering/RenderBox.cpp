@@ -508,7 +508,8 @@ namespace krys::web
     SetFloating(!IsOutOfFlowPositioned() && styleToUse.IsFloating());
 
     // We also handle <body> and <html>, whose overflow applies to the viewport.
-    if (!(EffectiveOverflowX() == Overflow::Visible && EffectiveOverflowY() == Overflow::Visible)
+    if (!(EffectiveOverflowX() == css::computed::Overflow::Visible
+          && EffectiveOverflowY() == css::computed::Overflow::Visible)
         && !isDocElementRenderer && IsRenderBlock())
     {
       bool boxHasNonVisibleOverflow = true;
@@ -524,7 +525,8 @@ namespace krys::web
         auto *documentElementRenderer = documentElement->Renderer();
         auto *htmlElement = DynamicDowncast<HTMLElement>(documentElement.get());
         if (htmlElement && Is<HTMLHtmlElement>(*htmlElement) && document.Body().get() == GetElement()
-            && documentElementRenderer && documentElementRenderer->EffectiveOverflowX() == Overflow::Visible
+            && documentElementRenderer
+            && documentElementRenderer->EffectiveOverflowX() == css::computed::Overflow::Visible
             && styleToUse.UsedContain().IsNone() && documentElementRenderer->Style().UsedContain().IsNone())
         {
           boxHasNonVisibleOverflow = false;
@@ -1894,7 +1896,8 @@ namespace krys::web
     if (logicalMinWidth.IsAuto() && ShouldComputeLogicalWidthFromAspectRatio()
         && (styleToUse.LogicalWidth().IsAuto() || styleToUse.LogicalWidth().IsMinContent()
             || styleToUse.LogicalWidth().IsMaxContent())
-        && !Is<RenderReplaced>(*this) && EffectiveOverflowInlineDirection() == Overflow::Visible)
+        && !Is<RenderReplaced>(*this)
+        && EffectiveOverflowInlineDirection() == css::computed::Overflow::Visible)
     {
       // The automatic minimum size in the ratio-dependent axis is  its min-content size. See
       // https://www.w3.org/TR/css-sizing-4/#aspect-ratio-minimum
@@ -1928,7 +1931,8 @@ namespace krys::web
     auto logicalMinHeight = styleToUse.LogicalMinHeight();
     auto minimumSizeType = MinimumSizeIsAutomaticContentBased::No;
     if (logicalMinHeight.IsAuto() && ShouldComputeLogicalHeightFromAspectRatio() && intrinsicContentHeight
-        && !Is<RenderReplaced>(*this) && EffectiveOverflowBlockDirection() == Overflow::Visible)
+        && !Is<RenderReplaced>(*this)
+        && EffectiveOverflowBlockDirection() == css::computed::Overflow::Visible)
     {
       auto heightFromAspectRatio =
         BlockSizeFromAspectRatio(BorderAndPaddingLogicalWidth(), BorderAndPaddingLogicalHeight(),
@@ -2204,11 +2208,13 @@ namespace krys::web
     }
 
     const auto &parentStyle = renderer.Parent()->Style();
-    if (parentStyle.OverflowX() != Overflow::Visible && parentStyle.OverflowX() != Overflow::Clip)
+    if (parentStyle.OverflowX() != css::computed::Overflow::Visible
+        && parentStyle.OverflowX() != css::computed::Overflow::Clip)
     {
       return true;
     }
-    return parentStyle.OverflowY() != Overflow::Visible && parentStyle.OverflowY() != Overflow::Clip;
+    return parentStyle.OverflowY() != css::computed::Overflow::Visible
+           && parentStyle.OverflowY() != css::computed::Overflow::Clip;
   }
 
   void RenderBox::ComputeLogicalWidth(LogicalExtentComputedValues &computedValues) const noexcept
@@ -3987,7 +3993,8 @@ namespace krys::web
 
   bool RenderBox::OverflowChangesMayAffectLayout() const noexcept
   {
-    if (Style().OverflowY() != Overflow::Auto && Style().OverflowX() != Overflow::Auto)
+    if (Style().OverflowY() != css::computed::Overflow::Auto
+        && Style().OverflowX() != css::computed::Overflow::Auto)
     {
       return false;
     }
@@ -4009,15 +4016,19 @@ namespace krys::web
   bool RenderBox::IncludeVerticalScrollbarSize() const noexcept
   {
     return HasNonVisibleOverflow() && Layer() && !Layer()->HasOverlayScrollbars()
-           && (Style().OverflowY() == Overflow::Scroll || Style().OverflowY() == Overflow::Auto
-               || (Style().OverflowY() == Overflow::Hidden && !Style().ScrollbarGutter().IsAuto()));
+           && (Style().OverflowY() == css::computed::Overflow::Scroll
+               || Style().OverflowY() == css::computed::Overflow::Auto
+               || (Style().OverflowY() == css::computed::Overflow::Hidden
+                   && !Style().ScrollbarGutter().IsAuto()));
   }
 
   bool RenderBox::IncludeHorizontalScrollbarSize() const noexcept
   {
     return HasNonVisibleOverflow() && Layer() && !Layer()->HasOverlayScrollbars()
-           && (Style().OverflowX() == Overflow::Scroll || Style().OverflowX() == Overflow::Auto
-               || (Style().OverflowX() == Overflow::Hidden && !Style().ScrollbarGutter().IsAuto()));
+           && (Style().OverflowX() == css::computed::Overflow::Scroll
+               || Style().OverflowX() == css::computed::Overflow::Auto
+               || (Style().OverflowX() == css::computed::Overflow::Hidden
+                   && !Style().ScrollbarGutter().IsAuto()));
   }
 
   bool RenderBox::CanUseOverlayScrollbars() noexcept
@@ -4033,9 +4044,10 @@ namespace krys::web
       return false;
     }
 
-    auto isAutoOrScrollWithOverlayScrollbar = [&](Overflow overflow)
+    auto isAutoOrScrollWithOverlayScrollbar = [&](css::computed::Overflow overflow)
     {
-      return overflow == Overflow::Auto || (overflow == Overflow::Scroll && CanUseOverlayScrollbars());
+      return overflow == css::computed::Overflow::Auto
+             || (overflow == css::computed::Overflow::Scroll && CanUseOverlayScrollbars());
     };
 
     switch (orientation)
@@ -4053,9 +4065,9 @@ namespace krys::web
       return false;
     }
 
-    auto isAlwaysVisibleScrollbar = [&](Overflow overflow)
+    auto isAlwaysVisibleScrollbar = [&](css::computed::Overflow overflow)
     {
-      return overflow == Overflow::Scroll && !CanUseOverlayScrollbars();
+      return overflow == css::computed::Overflow::Scroll && !CanUseOverlayScrollbars();
     };
 
     switch (orientation)
@@ -4302,15 +4314,15 @@ namespace krys::web
     }
 
     auto shouldIncludeScrollbarGutter =
-      [](style::ScrollbarGutter gutter, bool hasVisibleOverflow, Overflow overflow)
+      [](css::computed::ScrollbarGutter gutter, bool hasVisibleOverflow, css::computed::Overflow overflow)
     {
-      return (overflow == Overflow::Auto && (!gutter.IsAuto() || hasVisibleOverflow))
-             || (overflow == Overflow::Hidden && !gutter.IsAuto());
+      return (overflow == css::computed::Overflow::Auto && (!gutter.IsAuto() || hasVisibleOverflow))
+             || (overflow == css::computed::Overflow::Hidden && !gutter.IsAuto());
     };
 
     // Overlay scrollbars take no space, so reserve none.
     if (IsHorizontalWritingMode()
-        && (Style().OverflowY() == Overflow::Scroll
+        && (Style().OverflowY() == css::computed::Overflow::Scroll
             || shouldIncludeScrollbarGutter(Style().ScrollbarGutter(), HasScrollableOverflowY(),
                                             Style().OverflowY()))
         && !CanUseOverlayScrollbars())
@@ -4320,7 +4332,7 @@ namespace krys::web
     }
 
     if (!IsHorizontalWritingMode()
-        && (Style().OverflowX() == Overflow::Scroll
+        && (Style().OverflowX() == css::computed::Overflow::Scroll
             || shouldIncludeScrollbarGutter(Style().ScrollbarGutter(), HasScrollableOverflowX(),
                                             Style().OverflowX()))
         && !CanUseOverlayScrollbars())
@@ -4350,13 +4362,15 @@ namespace krys::web
   bool RenderBox::ScrollsOverflowX() const noexcept
   {
     return HasNonVisibleOverflow()
-           && (Style().OverflowX() == Overflow::Scroll || Style().OverflowX() == Overflow::Auto);
+           && (Style().OverflowX() == css::computed::Overflow::Scroll
+               || Style().OverflowX() == css::computed::Overflow::Auto);
   }
 
   bool RenderBox::ScrollsOverflowY() const noexcept
   {
     return HasNonVisibleOverflow()
-           && (Style().OverflowY() == Overflow::Scroll || Style().OverflowY() == Overflow::Auto);
+           && (Style().OverflowY() == css::computed::Overflow::Scroll
+               || Style().OverflowY() == css::computed::Overflow::Auto);
   }
 
   bool RenderBox::HasHorizontalOverflow() const noexcept
@@ -4381,14 +4395,16 @@ namespace krys::web
 
   bool RenderBox::IsScrollContainerX() const noexcept
   {
-    return Style().OverflowX() == Overflow::Scroll || Style().OverflowX() == Overflow::Hidden
-           || Style().OverflowX() == Overflow::Auto;
+    return Style().OverflowX() == css::computed::Overflow::Scroll
+           || Style().OverflowX() == css::computed::Overflow::Hidden
+           || Style().OverflowX() == css::computed::Overflow::Auto;
   }
 
   bool RenderBox::IsScrollContainerY() const noexcept
   {
-    return Style().OverflowY() == Overflow::Scroll || Style().OverflowY() == Overflow::Hidden
-           || Style().OverflowY() == Overflow::Auto;
+    return Style().OverflowY() == css::computed::Overflow::Scroll
+           || Style().OverflowY() == css::computed::Overflow::Hidden
+           || Style().OverflowY() == css::computed::Overflow::Auto;
   }
 
 #pragma endregion
@@ -4738,11 +4754,11 @@ namespace krys::web
     // layer's size instead. Even if the layer's size is wrong, the layer itself will repaint
     // anyway if its size does change.
     LayoutRect clipRect(LayoutPoint(), CachedSizeForOverflowClip());
-    if (EffectiveOverflowX() == Overflow::Visible)
+    if (EffectiveOverflowX() == css::computed::Overflow::Visible)
     {
       ExpandToInfiniteX(clipRect);
     }
-    if (EffectiveOverflowY() == Overflow::Visible)
+    if (EffectiveOverflowY() == css::computed::Overflow::Visible)
     {
       ExpandToInfiniteY(clipRect);
     }
@@ -5291,14 +5307,16 @@ namespace krys::web
     {
       if (HasNonVisibleOverflow())
       {
-        if (Style().OverflowX() == Overflow::Clip && Style().OverflowY() == Overflow::Visible)
+        if (Style().OverflowX() == css::computed::Overflow::Clip
+            && Style().OverflowY() == css::computed::Overflow::Visible)
         {
           LayoutRect clippedOverflowRect = LayoutOverflowRect();
           clippedOverflowRect.SetX(rect.X());
           clippedOverflowRect.SetWidth(rect.Width());
           rect.Unite(clippedOverflowRect);
         }
-        else if (Style().OverflowY() == Overflow::Clip && Style().OverflowX() == Overflow::Visible)
+        else if (Style().OverflowY() == css::computed::Overflow::Clip
+                 && Style().OverflowX() == css::computed::Overflow::Visible)
         {
           LayoutRect clippedOverflowRect = LayoutOverflowRect();
           clippedOverflowRect.SetY(rect.Y());
@@ -6226,11 +6244,13 @@ namespace krys::web
     clipRect.SetLocation(location + clipRect.Location() + LayoutSize(BorderLeft(), BorderTop()));
     clipRect.SetSize(clipRect.Size()
                      - LayoutSize(BorderLeft() + BorderRight(), BorderTop() + BorderBottom()));
-    if (Style().OverflowX() == Overflow::Clip && Style().OverflowY() == Overflow::Visible)
+    if (Style().OverflowX() == css::computed::Overflow::Clip
+        && Style().OverflowY() == css::computed::Overflow::Visible)
     {
       ExpandToInfiniteY(clipRect);
     }
-    else if (Style().OverflowY() == Overflow::Clip && Style().OverflowX() == Overflow::Visible)
+    else if (Style().OverflowY() == css::computed::Overflow::Clip
+             && Style().OverflowX() == css::computed::Overflow::Visible)
     {
       ExpandToInfiniteX(clipRect);
     }

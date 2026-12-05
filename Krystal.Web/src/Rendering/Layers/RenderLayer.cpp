@@ -5040,8 +5040,8 @@ namespace krys::web
 
     if (options.AllowOverflowHidden == AllowScrollingOverflowHidden::No)
     {
-      if (Renderer().Style().OverflowX() == Overflow::Hidden
-          && Renderer().Style().OverflowY() == Overflow::Hidden)
+      if (Renderer().Style().OverflowX() == css::computed::Overflow::Hidden
+          && Renderer().Style().OverflowY() == css::computed::Overflow::Hidden)
       {
         return false;
       }

@@ -480,6 +480,14 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp
   include/Krystal.Web/Css/Modules/Lists/ListsParsing.hpp
+  include/Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp
+  include/Krystal.Web/Css/Modules/Overflow/Computed/MaximumLines.hpp
+  include/Krystal.Web/Css/Modules/Overflow/Computed/Overflow.hpp
+  include/Krystal.Web/Css/Modules/Overflow/Computed/OverflowContinue.hpp
+  include/Krystal.Web/Css/Modules/Overflow/Computed/ScrollbarGutter.hpp
+  include/Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp
+  include/Krystal.Web/Css/Modules/Overflow/Computed/TextOverflow.hpp
+  include/Krystal.Web/Css/Modules/Overflow/OverflowParsing.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp
@@ -942,6 +950,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Highlights/HighlightRegistry.cpp
   src/Css/Modules/Lists/Computed/ListStyleType.cpp
   src/Css/Modules/Lists/ListsParsing.cpp
+  src/Css/Modules/Overflow/Computed/BlockEllipsis.cpp
+  src/Css/Modules/Overflow/Computed/ScrollbarGutter.cpp
+  src/Css/Modules/Overflow/OverflowParsing.cpp
   src/Css/Modules/Sizing/Computed/AspectRatio.cpp
   src/Css/Modules/Sizing/Computed/ContainIntrinsicSize.cpp
   src/Css/Modules/Sizing/Computed/PreferredSize.cpp
@@ -3351,10 +3362,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Multicol/ColumnWidth.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp
-  include/Krystal.Web/Style/Values/Overflow/BlockEllipsis.hpp
-  include/Krystal.Web/Style/Values/Overflow/MaximumLines.hpp
-  include/Krystal.Web/Style/Values/Overflow/ScrollbarGutter.hpp
-  include/Krystal.Web/Style/Values/Overflow/ScrollBehavior.hpp
   include/Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp
   include/Krystal.Web/Style/Values/Position/Inset.hpp
   include/Krystal.Web/Style/Values/Primitives/Concepts.hpp
@@ -3610,8 +3617,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Multicol/ColumnCount.cpp
   src/Style/Values/Multicol/ColumnWidth.cpp
   src/Style/Values/NonStandard/WebKitLocale.cpp
-  src/Style/Values/Overflow/BlockEllipsis.cpp
-  src/Style/Values/Overflow/ScrollbarGutter.cpp
   src/Style/Values/PointerEvents/TouchAction.cpp
   src/Style/Values/Primitives/LengthResolution.cpp
   src/Style/Values/Primitives/LengthWrapperData.cpp

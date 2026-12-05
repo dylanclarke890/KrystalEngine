@@ -27,11 +27,12 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'max-lines`> = none | <integer [1,∞]>
   // https://www.w3.org/TR/css-overflow-4/#propdef-max-lines.
-  struct MaximumLines : css::ValueOrKeyword<Integer<css::Range {1, css::Range::Inf}>, css::keywords::None>
+  struct MaximumLines
+      : css::ValueOrKeyword<style::Integer<css::Range {1, css::Range::Inf}>, css::keywords::None>
   {
     using Base::Base;
 
@@ -42,4 +43,4 @@ namespace krys::web::style
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::MaximumLines)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaximumLines)

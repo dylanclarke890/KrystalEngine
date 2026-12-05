@@ -809,7 +809,8 @@ namespace krys::web::layout
     }
 
     // Truncation is in effect when the block container has overflow other than visible.
-    if (rootStyle.OverflowX() != Overflow::Visible && rootStyle.TextOverflow() == TextOverflow::Ellipsis)
+    if (rootStyle.OverflowX() != css::computed::Overflow::Visible
+        && rootStyle.TextOverflow() == css::computed::TextOverflow::Ellipsis)
     {
       return LineEndingTruncationPolicy::WhenContentOverflowsInInlineDirection;
     }

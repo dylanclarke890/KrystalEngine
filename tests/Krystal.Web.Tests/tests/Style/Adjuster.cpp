@@ -221,29 +221,29 @@ namespace krys::web::style::tests
     SECTION("Overflow")
     {
       auto style = Adjusted(u8"overflow-x: hidden", &div);
-      CHECK(style->OverflowY() == Overflow::Auto);
+      CHECK(style->OverflowY() == css::computed::Overflow::Auto);
       style = Adjusted(u8"overflow-y: scroll; overflow-x: clip", &div);
-      CHECK(style->OverflowX() == Overflow::Hidden);
+      CHECK(style->OverflowX() == css::computed::Overflow::Hidden);
       style = Adjusted(u8"overflow-x: clip", &div);
-      CHECK(style->OverflowX() == Overflow::Clip);
-      CHECK(style->OverflowY() == Overflow::Visible);
+      CHECK(style->OverflowX() == css::computed::Overflow::Clip);
+      CHECK(style->OverflowY() == css::computed::Overflow::Visible);
 
       // Tables only support hidden and visible.
       style = Adjusted(u8"display: table; overflow: scroll", &div);
-      CHECK(style->OverflowX() == Overflow::Visible);
-      CHECK(style->OverflowY() == Overflow::Visible);
+      CHECK(style->OverflowX() == css::computed::Overflow::Visible);
+      CHECK(style->OverflowY() == css::computed::Overflow::Visible);
       // Conflicting values become visible.
       style = Adjusted(u8"display: table; overflow-x: hidden; overflow-y: auto", &div);
-      CHECK(style->OverflowX() == Overflow::Visible);
-      CHECK(style->OverflowY() == Overflow::Visible);
+      CHECK(style->OverflowX() == css::computed::Overflow::Visible);
+      CHECK(style->OverflowY() == css::computed::Overflow::Visible);
       style = Adjusted(u8"display: table; overflow: hidden", &div);
-      CHECK(style->OverflowX() == Overflow::Hidden);
-      CHECK(style->OverflowY() == Overflow::Hidden);
+      CHECK(style->OverflowX() == css::computed::Overflow::Hidden);
+      CHECK(style->OverflowY() == css::computed::Overflow::Hidden);
 
       // Text areas treat visible as auto.
       style = Adjusted(u8"", &ById(u8"textarea"));
-      CHECK(style->OverflowX() == Overflow::Auto);
-      CHECK(style->OverflowY() == Overflow::Auto);
+      CHECK(style->OverflowX() == css::computed::Overflow::Auto);
+      CHECK(style->OverflowY() == css::computed::Overflow::Auto);
     }
 
     SECTION("Flattening 3D transforms")

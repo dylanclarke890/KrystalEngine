@@ -210,8 +210,9 @@ namespace krys::web::html
 
     if (auto *inputElement = DynamicDowncast<HTMLInputElement>(controlElement))
     {
-      styleStyle.SetTextOverflow(inputElement->ShouldTruncateText(*shadowHostStyle) ? TextOverflow::Ellipsis
-                                                                                    : TextOverflow::Clip);
+      styleStyle.SetTextOverflow(inputElement->ShouldTruncateText(*shadowHostStyle)
+                                   ? css::computed::TextOverflow::Ellipsis
+                                   : css::computed::TextOverflow::Clip);
       styleStyle.SetPaddingTop(css::computed::PaddingEdge::Fixed {0});
       styleStyle.SetPaddingBottom(css::computed::PaddingEdge::Fixed {0});
     }

@@ -32,6 +32,9 @@
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerName.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/MaximumLines.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollbarGutter.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
@@ -53,9 +56,6 @@
 #include "Krystal.Web/Style/Values/Motion/OffsetPath.hpp"
 #include "Krystal.Web/Style/Values/Motion/OffsetPosition.hpp"
 #include "Krystal.Web/Style/Values/Motion/OffsetRotate.hpp"
-#include "Krystal.Web/Style/Values/Overflow/MaximumLines.hpp"
-#include "Krystal.Web/Style/Values/Overflow/ScrollbarGutter.hpp"
-#include "Krystal.Web/Style/Values/Overflow/ScrollBehavior.hpp"
 #include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Style/Values/Rhythm/BlockStepSize.hpp"
@@ -126,7 +126,7 @@ namespace krys::web
 
     style::Zoom Zoom;
 
-    style::MaximumLines MaxLines;
+    css::computed::MaximumLines MaxLines;
 
     style::TouchAction TouchAction;
 
@@ -189,7 +189,7 @@ namespace krys::web
 
     style::NameScope TimelineScope;
 
-    style::ScrollbarGutter ScrollbarGutter;
+    css::computed::ScrollbarGutter ScrollbarGutter;
 
     style::ScrollSnapType ScrollSnapType;
     style::ScrollSnapAlign ScrollSnapAlign;

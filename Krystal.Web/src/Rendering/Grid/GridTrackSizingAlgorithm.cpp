@@ -1599,7 +1599,7 @@ namespace krys::web
     {
       auto overflow =
         isRowAxis ? gridItem.EffectiveOverflowInlineDirection() : gridItem.EffectiveOverflowBlockDirection();
-      return overflow == Overflow::Visible || overflow == Overflow::Clip;
+      return overflow == css::computed::Overflow::Visible || overflow == css::computed::Overflow::Clip;
     };
 
     LayoutUnit baselineShim = _algorithm.BaselineOffsetForGridItem(gridItem, Direction());

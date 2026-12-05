@@ -525,5 +525,5 @@ namespace krys::web
 
   KRYS_NODISCARD inline bool GeneratesBox(const RenderStyle &) noexcept;
 
-  KRYS_NODISCARD inline bool IsNonVisibleOverflow(Overflow) noexcept;
+  KRYS_NODISCARD inline bool IsNonVisibleOverflow(css::computed::Overflow) noexcept;
 }

@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Overflow/BlockEllipsis.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp"
 
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -33,8 +33,9 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  BlockEllipsis CSSValueConversion<BlockEllipsis>::operator()(BuilderState &state,
-                                                              const css::Value &value) noexcept
+  css::computed::BlockEllipsis
+    CSSValueConversion<css::computed::BlockEllipsis>::operator()(BuilderState &state,
+                                                                 const css::Value &value) noexcept
   {
     auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
     if (!primitiveValue)

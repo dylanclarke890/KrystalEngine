@@ -510,8 +510,8 @@ namespace krys::web::layout
 
   bool Box::IsOverflowVisible() const noexcept
   {
-    auto isOverflowVisible =
-      _style.OverflowX() == Overflow::Visible || _style.OverflowY() == Overflow::Visible;
+    auto isOverflowVisible = _style.OverflowX() == css::computed::Overflow::Visible
+                             || _style.OverflowY() == css::computed::Overflow::Visible;
     // UAs must apply the 'overflow' property set on the root element to the viewport. When the root element
     // is an HTML "HTML" element or an XHTML "html" element, and that element has an HTML "BODY" element or an
     // XHTML "body" element as a child, user agents must instead apply the 'overflow' property from the first
@@ -549,7 +549,8 @@ namespace krys::web::layout
         return isOverflowVisible;
       }
       auto &bodyBoxStyle = bodyBox->Style();
-      return bodyBoxStyle.OverflowX() == Overflow::Visible || bodyBoxStyle.OverflowY() == Overflow::Visible;
+      return bodyBoxStyle.OverflowX() == css::computed::Overflow::Visible
+             || bodyBoxStyle.OverflowY() == css::computed::Overflow::Visible;
     }
     return isOverflowVisible;
   }

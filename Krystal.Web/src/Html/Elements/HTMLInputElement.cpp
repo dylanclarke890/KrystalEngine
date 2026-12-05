@@ -905,7 +905,8 @@ namespace krys::web
       return;
     }
     // An ellipsis shows only while the field isn't focused, so its subtree restyles.
-    if (auto *style = ExistingComputedStyle(); style && style->TextOverflow() == TextOverflow::Ellipsis)
+    if (auto *style = ExistingComputedStyle();
+        style && style->TextOverflow() == css::computed::TextOverflow::Ellipsis)
     {
       InvalidateStyleForSubtreeInternal();
     }
@@ -1398,9 +1399,10 @@ namespace krys::web
     textBlockStyle.SetWhiteSpaceCollapse(WhiteSpaceCollapse::Preserve);
     textBlockStyle.SetTextWrapMode(TextWrapMode::NoWrap);
     textBlockStyle.SetOverflowWrap(OverflowWrap::Normal);
-    textBlockStyle.SetOverflowX(Overflow::Hidden);
-    textBlockStyle.SetOverflowY(Overflow::Hidden);
-    textBlockStyle.SetTextOverflow(ShouldTruncateText(style) ? TextOverflow::Ellipsis : TextOverflow::Clip);
+    textBlockStyle.SetOverflowX(css::computed::Overflow::Hidden);
+    textBlockStyle.SetOverflowY(css::computed::Overflow::Hidden);
+    textBlockStyle.SetTextOverflow(ShouldTruncateText(style) ? css::computed::TextOverflow::Ellipsis
+                                                             : css::computed::TextOverflow::Clip);
 
     textBlockStyle.SetDisplay(css::computed::Display::Block);
 
@@ -1413,7 +1415,8 @@ namespace krys::web
     {
       return false;
     }
-    return NodeDocument().FocusedElement() != this && style.TextOverflow() == TextOverflow::Ellipsis;
+    return NodeDocument().FocusedElement() != this
+           && style.TextOverflow() == css::computed::TextOverflow::Ellipsis;
   }
 
   bool HTMLInputElement::SizeShouldIncludeDecoration(int32 &preferredSize) const noexcept

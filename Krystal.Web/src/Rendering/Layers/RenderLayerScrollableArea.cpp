@@ -1209,7 +1209,8 @@ namespace krys::web
       auto &renderer = _layer.Renderer();
       renderer.Repaint();
 
-      if (renderer.Style().OverflowX() == Overflow::Auto || renderer.Style().OverflowY() == Overflow::Auto)
+      if (renderer.Style().OverflowX() == css::computed::Overflow::Auto
+          || renderer.Style().OverflowY() == css::computed::Overflow::Auto)
       {
         if (!_inOverflowRelayout)
         {

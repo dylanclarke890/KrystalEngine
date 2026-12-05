@@ -153,15 +153,6 @@ namespace krys::web
 
   // Box attributes. Not inherited.
   // Random visual rendering model attributes. Not inherited.
-  enum class Overflow : uint8
-  {
-    Visible,
-    Hidden,
-    Clip,
-    Scroll,
-    Auto,
-  };
-
   enum class Clear : uint8
   {
     None,
@@ -573,12 +564,6 @@ namespace krys::web
     ViewBox,
   };
 
-  enum class OverflowContinue : bool
-  {
-    Auto,
-    Discard,
-  };
-
   enum class Hyphens : uint8
   {
     None,
@@ -599,12 +584,6 @@ namespace krys::web
     DoubleCircle,
     Triangle,
     Sesame,
-  };
-
-  enum class TextOverflow : bool
-  {
-    Clip,
-    Ellipsis,
   };
 
   enum class TextWrapMode : bool

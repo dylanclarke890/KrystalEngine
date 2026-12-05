@@ -392,13 +392,13 @@
         "render-style-name-for-methods": "OverflowContinue",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::OverflowContinue",
+        "render-style-type": "css::computed::OverflowContinue",
         "parser-grammar": "<<values>>",
         "parser-exported": true
       },
       "specification": {
         "module": "css-overflow",
-        "url": "https://drafts.csswg.org/css-overflow-4/#continue"
+        "url": "https://drafts.csswg.org/css-overflow-4/#propdef-continue"
       },
       "status": "in development"
     },
@@ -2325,13 +2325,13 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::BlockEllipsis",
+        "render-style-type": "css::computed::BlockEllipsis",
         "parser-grammar": "none | auto | <string>",
         "parser-exported": true
       },
       "specification": {
-        "module": "css-inline",
-        "url": "https://www.w3.org/TR/css-overflow-4/#block-ellipsis"
+        "module": "css-overflow",
+        "url": "https://drafts.csswg.org/css-overflow-4/#propdef-block-ellipsis"
       },
       "status": "in development"
     },
@@ -6048,13 +6048,13 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::MaximumLines",
+        "render-style-type": "css::computed::MaximumLines",
         "parser-grammar": "none | <integer [1,inf]>",
         "parser-exported": true
       },
       "specification": {
-        "module": "css-inline",
-        "url": "https://www.w3.org/TR/css-overflow-4/#max-lines"
+        "module": "css-overflow",
+        "url": "https://drafts.csswg.org/css-overflow-4/#propdef-max-lines"
       },
       "status": "in development"
     },
@@ -6491,7 +6491,7 @@
       "codegen-properties": {
         "longhands": ["overflow-x", "overflow-y"],
         "shorthand-pattern": "CoalescingPair",
-        "parser-function": "ConsumeOverflowShorthand",
+        "parser-function": "parse_property::ConsumeOverflowShorthand",
         "parser-grammar": "<'overflow-block'>{1,2}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
@@ -6555,7 +6555,7 @@
         "render-style-storage-path": ["_nonInheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::Overflow",
+        "render-style-type": "css::computed::Overflow",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -6585,7 +6585,7 @@
         "render-style-storage-path": ["_nonInheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::Overflow",
+        "render-style-type": "css::computed::Overflow",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -7661,12 +7661,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::TextOverflow",
+        "render-style-type": "css::computed::TextOverflow",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-overflow",
-        "url": "https://drafts.csswg.org/css-overflow-3/#text-overflow"
+        "url": "https://drafts.csswg.org/css-overflow-3/#propdef-text-overflow"
       }
     },
     "text-shadow": {
@@ -9656,14 +9656,14 @@
     "line-clamp": {
       "codegen-properties": {
         "longhands": ["max-lines", "block-ellipsis", "continue"],
-        "parser-function": "ConsumeLineClampShorthand",
+        "parser-function": "parse_property::ConsumeLineClampShorthand",
         "parser-grammar": "none | [ <integer [1,inf]> <'block-ellipsis'>? ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
-        "module": "css-inline",
-        "url": "https://www.w3.org/TR/css-overflow-4/#line-clamp"
+        "module": "css-overflow",
+        "url": "https://drafts.csswg.org/css-overflow-4/#propdef-line-clamp"
       }
     },
     "color-scheme": {
@@ -10339,12 +10339,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "style::ScrollBehavior",
+        "render-style-type": "css::computed::ScrollBehavior",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-overflow",
-        "url": "https://drafts.csswg.org/css-overflow-3/#smooth-scrolling"
+        "url": "https://drafts.csswg.org/css-overflow-3/#propdef-scroll-behavior"
       }
     },
     "scroll-margin": {
@@ -10909,12 +10909,12 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ScrollbarGutter",
+        "render-style-type": "css::computed::ScrollbarGutter",
         "parser-grammar": "auto | [ stable && both-edges? ]@(type=ValuePair)"
       },
       "specification": {
         "module": "css-overflow",
-        "url": "https://drafts.csswg.org/css-overflow-3/#scrollbar-gutter-property"
+        "url": "https://drafts.csswg.org/css-overflow-3/#propdef-scrollbar-gutter"
       },
       "status": {
         "status": "in development"

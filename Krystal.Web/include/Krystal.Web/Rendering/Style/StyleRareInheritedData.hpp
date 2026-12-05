@@ -35,6 +35,7 @@
 #include "Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/Modules/Content/Computed/Quotes.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp"
@@ -45,7 +46,6 @@
 #include "Krystal.Web/Style/Values/Inline/TextBoxEdge.hpp"
 #include "Krystal.Web/Style/Values/Math/MathDepth.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
-#include "Krystal.Web/Style/Values/Overflow/BlockEllipsis.hpp"
 #include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
 #include "Krystal.Web/Style/Values/Scrollbars/ScrollbarColor.hpp"
 #include "Krystal.Web/Style/Values/Speech/SpeakAs.hpp"
@@ -109,7 +109,7 @@ namespace krys::web
     style::Cursor::ImagesType CursorImages;
 
     css::computed::ListStyleType ListStyleType;
-    style::BlockEllipsis BlockEllipsis;
+    css::computed::BlockEllipsis BlockEllipsis;
 
     style::TextIndent TextIndent;
 

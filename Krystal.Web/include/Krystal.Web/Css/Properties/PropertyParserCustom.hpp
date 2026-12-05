@@ -46,6 +46,7 @@
 #include "Krystal.Web/Css/Modules/Display/DisplayParsing.hpp"
 #include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/Modules/Lists/ListsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/OverflowParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Anchor.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AnglePercentageDefinitions.hpp"
@@ -886,45 +887,6 @@ namespace krys::web::css
       auto longhands = shorthand.Properties();
       result.AddPropertyForCurrentShorthand(state, longhands[0], krys::move(resultX));
       result.AddPropertyForCurrentShorthand(state, longhands[1], krys::move(resultY));
-
-      return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumeOverflowShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                        const PropertyShorthand &,
-                                                        PropertyParserResult &result) noexcept
-    {
-      ValueId xValueId = tokens.Consume().ValueId();
-      tokens.DiscardWhitespace();
-
-      if (!PropertyParsing::IsKeywordValidForStyleProperty(PropertyId::OverflowY, xValueId, state))
-      {
-        return false;
-      }
-
-      ValueId yValueId;
-      if (tokens.IsAtEnd())
-      {
-        yValueId = xValueId;
-      }
-      else
-      {
-        yValueId = tokens.Consume().ValueId();
-        tokens.DiscardWhitespace();
-      }
-
-      if (!PropertyParsing::IsKeywordValidForStyleProperty(PropertyId::OverflowY, yValueId, state))
-      {
-        return false;
-      }
-
-      if (!tokens.IsAtEnd())
-      {
-        return false;
-      }
-
-      result.AddPropertyForCurrentShorthand(state, PropertyId::OverflowX, PrimitiveValue::Create(xValueId));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::OverflowY, PrimitiveValue::Create(yValueId));
 
       return true;
     }
@@ -2295,61 +2257,6 @@ namespace krys::web::css
                                             ValueList::CreateCommaSeparated(krys::move(insetsList)));
 
       return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumeLineClampShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                         const PropertyShorthand &,
-                                                         PropertyParserResult &result) noexcept
-    {
-      if (tokens.Peek().ValueId() == ValueId::None)
-      {
-        // Sets max-lines to none, continue to auto, and block-ellipsis to none.
-        result.AddPropertyForCurrentShorthand(state, PropertyId::MaxLines,
-                                              PrimitiveValue::Create(ValueId::None));
-        result.AddPropertyForCurrentShorthand(state, PropertyId::Continue,
-                                              PrimitiveValue::Create(ValueId::Auto));
-        result.AddPropertyForCurrentShorthand(state, PropertyId::BlockEllipsis,
-                                              PrimitiveValue::Create(ValueId::None));
-
-        DiscardIdent(tokens);
-
-        return tokens.IsAtEnd();
-      }
-
-      RefPtr<Value> maxLines;
-      RefPtr<Value> blockEllipsis;
-
-      for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
-      {
-        if (!maxLines && (maxLines = PropertyParsing::ConsumeMaxLines(tokens, state)))
-        {
-          continue;
-        }
-
-        if (!blockEllipsis && (blockEllipsis = PropertyParsing::ConsumeBlockEllipsis(tokens)))
-        {
-          continue;
-        }
-
-        // There has to be at least one valid longhand.
-        return false;
-      }
-
-      if (!blockEllipsis)
-      {
-        blockEllipsis = PrimitiveValue::Create(ValueId::Auto);
-      }
-
-      if (!maxLines)
-      {
-        maxLines = PrimitiveValue::Create(ValueId::None);
-      }
-
-      result.AddPropertyForCurrentShorthand(state, PropertyId::MaxLines, krys::move(maxLines));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::Continue,
-                                            PrimitiveValue::Create(ValueId::Discard));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BlockEllipsis, krys::move(blockEllipsis));
-      return tokens.IsAtEnd();
     }
 
     KRYS_NODISCARD static bool ConsumeTextBoxShorthand(TokenRange &tokens, PropertyParserState &state,

@@ -1914,32 +1914,32 @@ namespace krys::web
 
 #pragma endregion
 
-  Overflow RenderElement::EffectiveOverflowX() const noexcept
+  css::computed::Overflow RenderElement::EffectiveOverflowX() const noexcept
   {
     auto overflowX = Style().OverflowX();
-    if (PaintContainmentApplies() && overflowX == Overflow::Visible)
+    if (PaintContainmentApplies() && overflowX == css::computed::Overflow::Visible)
     {
-      return Overflow::Clip;
+      return css::computed::Overflow::Clip;
     }
     return overflowX;
   }
 
-  Overflow RenderElement::EffectiveOverflowY() const noexcept
+  css::computed::Overflow RenderElement::EffectiveOverflowY() const noexcept
   {
     auto overflowY = Style().OverflowY();
-    if (PaintContainmentApplies() && overflowY == Overflow::Visible)
+    if (PaintContainmentApplies() && overflowY == css::computed::Overflow::Visible)
     {
-      return Overflow::Clip;
+      return css::computed::Overflow::Clip;
     }
     return overflowY;
   }
 
-  Overflow RenderElement::EffectiveOverflowBlockDirection() const noexcept
+  css::computed::Overflow RenderElement::EffectiveOverflowBlockDirection() const noexcept
   {
     return Style().GetWritingMode().IsHorizontal() ? EffectiveOverflowY() : EffectiveOverflowX();
   }
 
-  Overflow RenderElement::EffectiveOverflowInlineDirection() const noexcept
+  css::computed::Overflow RenderElement::EffectiveOverflowInlineDirection() const noexcept
   {
     return Style().GetWritingMode().IsHorizontal() ? EffectiveOverflowX() : EffectiveOverflowY();
   }
@@ -1948,8 +1948,8 @@ namespace krys::web
   {
     // We only need to test one overflow dimension since 'visible' and 'clip' always get accompanied
     // with 'clip' or 'visible' in the other dimension (see Style::Adjuster::adjust).
-    return HasNonVisibleOverflow() && Style().OverflowX() != Overflow::Clip
-           && Style().OverflowX() != Overflow::Visible;
+    return HasNonVisibleOverflow() && Style().OverflowX() != css::computed::Overflow::Clip
+           && Style().OverflowX() != css::computed::Overflow::Visible;
   }
 
   bool RenderElement::HasBackground() const noexcept

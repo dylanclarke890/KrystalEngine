@@ -823,8 +823,8 @@ namespace krys::web
     auto isBlockBoxWithPotentiallyScrollableOverflow = [&]
     {
       return style.IsDisplayBlockLevel() && style.DoesDisplayGenerateBlockContainer()
-             && HasNonVisibleOverflow() && style.OverflowX() != Overflow::Clip
-             && style.OverflowX() != Overflow::Visible;
+             && HasNonVisibleOverflow() && style.OverflowX() != css::computed::Overflow::Clip
+             && style.OverflowX() != css::computed::Overflow::Visible;
     };
 
     return style.IsFloating() || style.HasOutOfFlowPosition() || isBlockBoxWithPotentiallyScrollableOverflow()

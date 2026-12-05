@@ -108,8 +108,8 @@ namespace krys::web
         return 0;
       }
       const RenderStyle &style = renderBox->Style();
-      if (!(style.OverflowY() == Overflow::Scroll || style.OverflowY() == Overflow::Auto
-            || focusedElement->HasEditableStyle()))
+      if (!(style.OverflowY() == css::computed::Overflow::Scroll
+            || style.OverflowY() == css::computed::Overflow::Auto || focusedElement->HasEditableStyle()))
       {
         return 0;
       }

@@ -406,9 +406,11 @@ namespace krys::web
 
     KRYS_NODISCARD bool FlexItemHasIntrinsicMainAxisSize(const RenderBox &flexItem) noexcept;
 
-    KRYS_NODISCARD Overflow MainAxisOverflowForFlexItem(const RenderBox &flexItem) const noexcept;
+    KRYS_NODISCARD css::computed::Overflow
+      MainAxisOverflowForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD Overflow CrossAxisOverflowForFlexItem(const RenderBox &flexItem) const noexcept;
+    KRYS_NODISCARD css::computed::Overflow
+      CrossAxisOverflowForFlexItem(const RenderBox &flexItem) const noexcept;
 
     void CacheFlexItemMainSize(const RenderBox &flexItem) noexcept;
 

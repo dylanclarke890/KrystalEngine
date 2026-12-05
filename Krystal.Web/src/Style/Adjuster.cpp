@@ -179,9 +179,9 @@ namespace krys::web::style
       return true;
     }
 
-    KRYS_NODISCARD bool IsScrollableOverflow(Overflow overflow) noexcept
+    KRYS_NODISCARD bool IsScrollableOverflow(css::computed::Overflow overflow) noexcept
     {
-      return overflow == Overflow::Scroll || overflow == Overflow::Auto;
+      return overflow == css::computed::Overflow::Scroll || overflow == css::computed::Overflow::Auto;
     }
 
     KRYS_NODISCARD TouchAction ComputeUsedTouchAction(const RenderStyle &style,
@@ -231,9 +231,9 @@ namespace krys::web::style
       return sharedTouchActions;
     }
 
-    KRYS_NODISCARD bool IsOverflowClipOrVisible(Overflow overflow) noexcept
+    KRYS_NODISCARD bool IsOverflowClipOrVisible(css::computed::Overflow overflow) noexcept
     {
-      return overflow == Overflow::Clip || overflow == Overflow::Visible;
+      return overflow == css::computed::Overflow::Clip || overflow == css::computed::Overflow::Visible;
     }
 
     KRYS_NODISCARD bool ShouldInlinifyForRuby(const RenderStyle &style,
@@ -641,8 +641,12 @@ namespace krys::web::style
       // Textarea considers overflow visible as auto.
       if (IsHTMLElement(element, TagName::textarea))
       {
-        style.SetOverflowX(style.OverflowX() == Overflow::Visible ? Overflow::Auto : style.OverflowX());
-        style.SetOverflowY(style.OverflowY() == Overflow::Visible ? Overflow::Auto : style.OverflowY());
+        style.SetOverflowX(style.OverflowX() == css::computed::Overflow::Visible
+                             ? css::computed::Overflow::Auto
+                             : style.OverflowX());
+        style.SetOverflowY(style.OverflowY() == css::computed::Overflow::Visible
+                             ? css::computed::Overflow::Auto
+                             : style.OverflowY());
       }
 
       if (auto *input = DynamicDowncast<HTMLInputElement>(DynamicDowncast<HTMLElement>(element));
@@ -712,49 +716,49 @@ namespace krys::web::style
       // container box the rules for resolving conflicting x and y values in CSS Overflow Module
       // Level 3 do not apply. Arguably overflow-x and overflow-y aren't allowed on tables but
       // all UAs allow it.
-      if (style.OverflowX() != Overflow::Hidden)
+      if (style.OverflowX() != css::computed::Overflow::Hidden)
       {
-        style.SetOverflowX(Overflow::Visible);
+        style.SetOverflowX(css::computed::Overflow::Visible);
       }
-      if (style.OverflowY() != Overflow::Hidden)
+      if (style.OverflowY() != css::computed::Overflow::Hidden)
       {
-        style.SetOverflowY(Overflow::Visible);
+        style.SetOverflowY(css::computed::Overflow::Visible);
       }
       // If we are left with conflicting overflow values for the x and y axes on a table then resolve
       // both to Overflow::Visible. This is interoperable behaviour but is not specced anywhere.
-      if (style.OverflowX() == Overflow::Visible)
+      if (style.OverflowX() == css::computed::Overflow::Visible)
       {
-        style.SetOverflowY(Overflow::Visible);
+        style.SetOverflowY(css::computed::Overflow::Visible);
       }
-      else if (style.OverflowY() == Overflow::Visible)
+      else if (style.OverflowY() == css::computed::Overflow::Visible)
       {
-        style.SetOverflowX(Overflow::Visible);
+        style.SetOverflowX(css::computed::Overflow::Visible);
       }
     }
     else if (!IsOverflowClipOrVisible(style.OverflowY()))
     {
       // Values of 'clip' and 'visible' can only be used with 'clip' and 'visible'.
       // If they aren't, 'clip' and 'visible' is reset.
-      if (style.OverflowX() == Overflow::Visible)
+      if (style.OverflowX() == css::computed::Overflow::Visible)
       {
-        style.SetOverflowX(Overflow::Auto);
+        style.SetOverflowX(css::computed::Overflow::Auto);
       }
-      else if (style.OverflowX() == Overflow::Clip)
+      else if (style.OverflowX() == css::computed::Overflow::Clip)
       {
-        style.SetOverflowX(Overflow::Hidden);
+        style.SetOverflowX(css::computed::Overflow::Hidden);
       }
     }
     else if (!IsOverflowClipOrVisible(style.OverflowX()))
     {
       // Values of 'clip' and 'visible' can only be used with 'clip' and 'visible'.
       // If they aren't, 'clip' and 'visible' is reset.
-      if (style.OverflowY() == Overflow::Visible)
+      if (style.OverflowY() == css::computed::Overflow::Visible)
       {
-        style.SetOverflowY(Overflow::Auto);
+        style.SetOverflowY(css::computed::Overflow::Auto);
       }
-      else if (style.OverflowY() == Overflow::Clip)
+      else if (style.OverflowY() == css::computed::Overflow::Clip)
       {
-        style.SetOverflowY(Overflow::Hidden);
+        style.SetOverflowY(css::computed::Overflow::Hidden);
       }
     }
 
@@ -766,10 +770,10 @@ namespace krys::web::style
 
     if (style.Preserves3D())
     {
-      bool forceToFlat = style.OverflowX() != Overflow::Visible || style.HasOpacity()
-                         || style.OverflowY() != Overflow::Visible || style.HasClip() || style.HasClipPath()
-                         || style.HasFilter() || style.HasIsolation() || style.HasMask()
-                         || style.HasBackdropFilter() || style.HasBlendMode();
+      bool forceToFlat = style.OverflowX() != css::computed::Overflow::Visible || style.HasOpacity()
+                         || style.OverflowY() != css::computed::Overflow::Visible || style.HasClip()
+                         || style.HasClipPath() || style.HasFilter() || style.HasIsolation()
+                         || style.HasMask() || style.HasBackdropFilter() || style.HasBlendMode();
       style.SetTransformStyleForcedToFlat(forceToFlat);
     }
 

@@ -1568,8 +1568,8 @@ namespace krys::web
 
   void RenderTheme::AdjustMenuListStyle(RenderStyle &style, const web::Element *) const noexcept
   {
-    style.SetOverflowX(Overflow::Visible);
-    style.SetOverflowY(Overflow::Visible);
+    style.SetOverflowX(css::computed::Overflow::Visible);
+    style.SetOverflowY(css::computed::Overflow::Visible);
   }
 
   void RenderTheme::AdjustMeterStyle(RenderStyle &style, const web::Element *) const noexcept

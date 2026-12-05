@@ -3185,8 +3185,8 @@ namespace krys::web
 
     // Floats that will remain the child's responsibility to paint should factor into its
     // overflow.
-    auto blockHasOverflowClip =
-      EffectiveOverflowX() == Overflow::Clip || EffectiveOverflowY() == Overflow::Clip;
+    auto blockHasOverflowClip = EffectiveOverflowX() == css::computed::Overflow::Clip
+                                || EffectiveOverflowY() == css::computed::Overflow::Clip;
     for (const auto &floatingObject : child._floatingObjects->Set())
     {
       if (!floatingObject->Renderer())
