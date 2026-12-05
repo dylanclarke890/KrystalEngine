@@ -96,15 +96,16 @@ namespace krys::web::tests
     CHECK_FALSE(border.HasBorderImage());
     CHECK_FALSE(border.HasBorderRadius());
     // A `none` border uses no width.
-    CHECK(border.BorderTopWidth() == style::LineWidth {0_css_px});
+    CHECK(border.BorderTopWidth() == css::computed::LineWidth {0_css_px});
 
-    border.Styles().SetTop(static_cast<uint8>(BorderStyle::Solid));
-    CHECK(static_cast<BorderStyle>(border.Styles().Top()) == BorderStyle::Solid);
-    CHECK(static_cast<BorderStyle>(border.Top().Style) == BorderStyle::Solid);
+    border.Styles().SetTop(static_cast<uint8>(css::computed::BorderStyle::Solid));
+    CHECK(static_cast<css::computed::BorderStyle>(border.Styles().Top())
+          == css::computed::BorderStyle::Solid);
+    CHECK(static_cast<css::computed::BorderStyle>(border.Top().Style) == css::computed::BorderStyle::Solid);
     CHECK(border.HasBorder());
     CHECK(border.BorderTopWidth() == border.Top().Width);
     CHECK(border.BorderWidth().Top() == border.Top().Width);
-    CHECK(border.BorderBottomWidth() == style::LineWidth {0_css_px});
+    CHECK(border.BorderBottomWidth() == css::computed::LineWidth {0_css_px});
 
     border.Colors().SetLeft(css::computed::Color {Colour {Colour::black}});
     CHECK(border.Left().Color == css::computed::Color {Colour {Colour::black}});
@@ -112,12 +113,12 @@ namespace krys::web::tests
     // Only the visible top edge uses the current colour.
     CHECK(border.ContainsCurrentColor());
 
-    border.TopLeftRadius() = style::BorderRadiusValue {4_css_px, 4_css_px};
+    border.TopLeftRadius() = css::computed::BorderRadiusValue {4_css_px, 4_css_px};
     CHECK(border.HasBorderRadius());
 
     auto copy = border;
     CHECK(copy == border);
-    copy.Bottom().Style = static_cast<uint8>(BorderStyle::Dashed);
+    copy.Bottom().Style = static_cast<uint8>(css::computed::BorderStyle::Dashed);
     CHECK_FALSE(copy == border);
   }
 

@@ -106,37 +106,43 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline BorderImageSource ForwardInheritedValue(const BorderImageSource &value) noexcept
+  KRYS_NODISCARD inline css::computed::BorderImageSource
+    ForwardInheritedValue(const css::computed::BorderImageSource &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline BorderImageSlice ForwardInheritedValue(const BorderImageSlice &value) noexcept
+  KRYS_NODISCARD inline css::computed::BorderImageSlice
+    ForwardInheritedValue(const css::computed::BorderImageSlice &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline BorderImageWidth ForwardInheritedValue(const BorderImageWidth &value) noexcept
+  KRYS_NODISCARD inline css::computed::BorderImageWidth
+    ForwardInheritedValue(const css::computed::BorderImageWidth &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline BorderImageOutset ForwardInheritedValue(const BorderImageOutset &value) noexcept
+  KRYS_NODISCARD inline css::computed::BorderImageOutset
+    ForwardInheritedValue(const css::computed::BorderImageOutset &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline BorderImageRepeat ForwardInheritedValue(const BorderImageRepeat &value) noexcept
+  KRYS_NODISCARD inline css::computed::BorderImageRepeat
+    ForwardInheritedValue(const css::computed::BorderImageRepeat &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline BorderRadiusValue ForwardInheritedValue(const BorderRadiusValue &value) noexcept
+  KRYS_NODISCARD inline css::computed::BorderRadiusValue
+    ForwardInheritedValue(const css::computed::BorderRadiusValue &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -149,7 +155,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline BoxShadows ForwardInheritedValue(const BoxShadows &value) noexcept
+  KRYS_NODISCARD inline css::computed::BoxShadows
+    ForwardInheritedValue(const css::computed::BoxShadows &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -357,7 +364,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline CornerShapeValue ForwardInheritedValue(const CornerShapeValue &value) noexcept
+  KRYS_NODISCARD inline css::computed::CornerShapeValue
+    ForwardInheritedValue(const css::computed::CornerShapeValue &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -1142,42 +1150,42 @@ namespace krys::web::style
   inline void BuilderCustom::ApplyInitialBorderTopWidth(BuilderState &builderState) noexcept
   {
     builderState.Style().SetBorderTopWidth(
-      style::LineWidth {style::ComputedStyle::InitialBorderTopWidth().Value.UnresolvedValue()
-                        * builderState.Style().UsedZoom()});
+      css::computed::LineWidth {style::ComputedStyle::InitialBorderTopWidth().Value.UnresolvedValue()
+                                * builderState.Style().UsedZoom()});
   }
 
   inline void BuilderCustom::ApplyInitialBorderRightWidth(BuilderState &builderState) noexcept
   {
     builderState.Style().SetBorderRightWidth(
-      style::LineWidth {style::ComputedStyle::InitialBorderRightWidth().Value.UnresolvedValue()
-                        * builderState.Style().UsedZoom()});
+      css::computed::LineWidth {style::ComputedStyle::InitialBorderRightWidth().Value.UnresolvedValue()
+                                * builderState.Style().UsedZoom()});
   }
 
   inline void BuilderCustom::ApplyInitialBorderBottomWidth(BuilderState &builderState) noexcept
   {
     builderState.Style().SetBorderBottomWidth(
-      style::LineWidth {style::ComputedStyle::InitialBorderBottomWidth().Value.UnresolvedValue()
-                        * builderState.Style().UsedZoom()});
+      css::computed::LineWidth {style::ComputedStyle::InitialBorderBottomWidth().Value.UnresolvedValue()
+                                * builderState.Style().UsedZoom()});
   }
 
   inline void BuilderCustom::ApplyInitialBorderLeftWidth(BuilderState &builderState) noexcept
   {
     builderState.Style().SetBorderLeftWidth(
-      style::LineWidth {style::ComputedStyle::InitialBorderLeftWidth().Value.UnresolvedValue()
-                        * builderState.Style().UsedZoom()});
+      css::computed::LineWidth {style::ComputedStyle::InitialBorderLeftWidth().Value.UnresolvedValue()
+                                * builderState.Style().UsedZoom()});
   }
 
   inline void BuilderCustom::ApplyInitialOutlineWidth(BuilderState &builderState) noexcept
   {
-    builderState.Style().SetOutlineWidth(style::LineWidth {
+    builderState.Style().SetOutlineWidth(css::computed::LineWidth {
       style::ComputedStyle::InitialOutlineWidth().Value.UnresolvedValue() * builderState.Style().UsedZoom()});
   }
 
   inline void BuilderCustom::ApplyInitialColumnRuleWidth(BuilderState &builderState) noexcept
   {
     builderState.Style().SetColumnRuleWidth(
-      style::LineWidth {style::ComputedStyle::InitialColumnRuleWidth().Value.UnresolvedValue()
-                        * builderState.Style().UsedZoom()});
+      css::computed::LineWidth {style::ComputedStyle::InitialColumnRuleWidth().Value.UnresolvedValue()
+                                * builderState.Style().UsedZoom()});
   }
 
   inline void BuilderCustom::ApplyInitialBorderBottomLeftRadius(BuilderState &builderState) noexcept
@@ -1198,7 +1206,7 @@ namespace krys::web::style
                                                               css::Value &value) noexcept
   {
     builderState.Style().SetBorderBottomLeftRadius(
-      ConvertCSSValueToStyle<BorderRadiusValue>(builderState, value));
+      ConvertCSSValueToStyle<css::computed::BorderRadiusValue>(builderState, value));
     builderState.Style().SetHasExplicitlySetBorderBottomLeftRadius(true);
   }
 
@@ -1220,7 +1228,7 @@ namespace krys::web::style
                                                                css::Value &value) noexcept
   {
     builderState.Style().SetBorderBottomRightRadius(
-      ConvertCSSValueToStyle<BorderRadiusValue>(builderState, value));
+      ConvertCSSValueToStyle<css::computed::BorderRadiusValue>(builderState, value));
     builderState.Style().SetHasExplicitlySetBorderBottomRightRadius(true);
   }
 
@@ -1242,7 +1250,7 @@ namespace krys::web::style
                                                            css::Value &value) noexcept
   {
     builderState.Style().SetBorderTopLeftRadius(
-      ConvertCSSValueToStyle<BorderRadiusValue>(builderState, value));
+      ConvertCSSValueToStyle<css::computed::BorderRadiusValue>(builderState, value));
     builderState.Style().SetHasExplicitlySetBorderTopLeftRadius(true);
   }
 
@@ -1264,7 +1272,7 @@ namespace krys::web::style
                                                             css::Value &value) noexcept
   {
     builderState.Style().SetBorderTopRightRadius(
-      ConvertCSSValueToStyle<BorderRadiusValue>(builderState, value));
+      ConvertCSSValueToStyle<css::computed::BorderRadiusValue>(builderState, value));
     builderState.Style().SetHasExplicitlySetBorderTopRightRadius(true);
   }
 

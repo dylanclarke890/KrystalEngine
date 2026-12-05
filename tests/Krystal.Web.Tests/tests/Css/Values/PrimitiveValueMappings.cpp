@@ -57,9 +57,11 @@ namespace krys::web::css::tests
 
     SECTION("Hand-written mappings")
     {
-      CHECK(RoundTrips({BorderStyle::None, BorderStyle::Hidden, BorderStyle::Inset, BorderStyle::Groove,
-                        BorderStyle::Outset, BorderStyle::Ridge, BorderStyle::Dotted, BorderStyle::Dashed,
-                        BorderStyle::Solid, BorderStyle::Double}));
+      CHECK(RoundTrips({css::computed::BorderStyle::None, css::computed::BorderStyle::Hidden,
+                        css::computed::BorderStyle::Inset, css::computed::BorderStyle::Groove,
+                        css::computed::BorderStyle::Outset, css::computed::BorderStyle::Ridge,
+                        css::computed::BorderStyle::Dotted, css::computed::BorderStyle::Dashed,
+                        css::computed::BorderStyle::Solid, css::computed::BorderStyle::Double}));
       CHECK(RoundTrips(
         {css::computed::Display::Inline, css::computed::Display::Block, css::computed::Display::ListItem,
          css::computed::Display::InlineBlock, css::computed::Display::Table, css::computed::Display::Flex,

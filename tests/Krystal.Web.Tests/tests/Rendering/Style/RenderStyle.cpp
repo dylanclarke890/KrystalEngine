@@ -23,14 +23,15 @@ namespace krys::web::tests
     CHECK(style.Opacity() == ComputedStyle::InitialOpacity());
     CHECK(style.Width() == ComputedStyle::InitialWidth());
     CHECK(style.MarginLeft() == ComputedStyle::InitialMarginLeft());
-    CHECK(static_cast<BorderStyle>(style.BorderTopStyle()) == BorderStyle::None);
+    CHECK(static_cast<css::computed::BorderStyle>(style.BorderTopStyle())
+          == css::computed::BorderStyle::None);
     CHECK(style.MathDepth() == ComputedStyle::InitialMathDepth());
     CHECK(style.GetWritingMode().IsHorizontal());
     CHECK(style.GetWritingMode().IsBidiLTR());
     CHECK_FALSE(style.HasExplicitlySetColor());
     CHECK_FALSE(style.GetPseudoElementType());
     // A `none` border uses no width.
-    CHECK(style.BorderTopWidth() == style::LineWidth {0_css_px});
+    CHECK(style.BorderTopWidth() == css::computed::LineWidth {0_css_px});
 
     // Every style starts as a copy of the default style.
     CHECK(style == RenderStyle::DefaultStyleSingleton());
@@ -59,9 +60,10 @@ namespace krys::web::tests
     CHECK(style.MathDepth() == style::MathDepth {3});
 
     // Border edges are stored together per edge.
-    style.SetBorderTopStyle(BorderStyle::Solid);
+    style.SetBorderTopStyle(css::computed::BorderStyle::Solid);
     style.SetBorderTopColor(css::computed::Color {Colour {Blue}});
-    CHECK(static_cast<BorderStyle>(style.BorderTopStyle()) == BorderStyle::Solid);
+    CHECK(static_cast<css::computed::BorderStyle>(style.BorderTopStyle())
+          == css::computed::BorderStyle::Solid);
     CHECK(style.BorderTopColor() == css::computed::Color {Colour {Blue}});
     CHECK(style.BorderTop().Color == css::computed::Color {Colour {Blue}});
     CHECK(style.HasBorder());

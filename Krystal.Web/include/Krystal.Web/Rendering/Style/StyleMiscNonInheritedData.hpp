@@ -36,12 +36,12 @@
 #include "Krystal.Web/Css/Modules/Align/Computed/JustifyContent.hpp"
 #include "Krystal.Web/Css/Modules/Align/Computed/JustifyItems.hpp"
 #include "Krystal.Web/Css/Modules/Align/Computed/JustifySelf.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Computed/BoxShadow.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Opacity.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Order.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp"
 #include "Krystal.Web/Style/StyleAppearance.hpp"
 #include "Krystal.Web/Style/Values/Animations/Animations.hpp"
-#include "Krystal.Web/Style/Values/Borders/BoxShadow.hpp"
 #include "Krystal.Web/Style/Values/Content/Content.hpp"
 #include "Krystal.Web/Style/Values/Images/ObjectPosition.hpp"
 #include "Krystal.Web/Style/Values/Masking/MaskLayers.hpp"
@@ -84,7 +84,7 @@ namespace krys::web
     style::Animations Animations;
     style::Transitions Transitions;
     style::Content Content;
-    style::BoxShadows BoxShadow;
+    css::computed::BoxShadows BoxShadow;
     css::computed::AspectRatio AspectRatio;
 
     css::computed::AlignContent AlignContent;

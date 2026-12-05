@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Borders/BorderRadius.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
 
 namespace krys::web::css
@@ -37,7 +37,7 @@ namespace krys::web::css
     using InsetsType = MinimallySerialisingSpaceSeparatedRectEdges<LengthPercentage<>>;
 
     InsetsType Insets;
-    BorderRadius Radii;
+    css::specified::BorderRadius Radii;
 
     KRYS_NODISCARD bool operator==(const Inset &) const noexcept = default;
   };

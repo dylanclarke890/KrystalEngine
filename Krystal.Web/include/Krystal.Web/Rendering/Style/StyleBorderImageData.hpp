@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/BorderImage.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Computed/BorderImage.hpp"
 
 namespace krys::web
 {
@@ -43,7 +43,7 @@ namespace krys::web
 
     bool operator==(const StyleBorderImageData &) const noexcept;
 
-    style::BorderImage BorderImage;
+    css::computed::BorderImage BorderImage;
 
   private:
     StyleBorderImageData() noexcept;

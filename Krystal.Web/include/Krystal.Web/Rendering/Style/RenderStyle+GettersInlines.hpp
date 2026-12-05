@@ -353,15 +353,16 @@ namespace krys::web
     return value * style.UsedZoom();
   }
 
-  KRYS_NODISCARD constexpr BorderStyle CollapsedBorderStyle(BorderStyle style) noexcept
+  KRYS_NODISCARD constexpr css::computed::BorderStyle
+    CollapsedBorderStyle(css::computed::BorderStyle style) noexcept
   {
-    if (style == BorderStyle::Outset)
+    if (style == css::computed::BorderStyle::Outset)
     {
-      return BorderStyle::Groove;
+      return css::computed::BorderStyle::Groove;
     }
-    if (style == BorderStyle::Inset)
+    if (style == css::computed::BorderStyle::Inset)
     {
-      return BorderStyle::Ridge;
+      return css::computed::BorderStyle::Ridge;
     }
     return style;
   }

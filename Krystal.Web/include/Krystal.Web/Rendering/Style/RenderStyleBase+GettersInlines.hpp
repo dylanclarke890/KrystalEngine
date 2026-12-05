@@ -442,7 +442,7 @@ namespace krys::web
     return _computedStyle.MaskBorder();
   }
 
-  inline const style::BorderImage &RenderStyleBase::BorderImage() const noexcept
+  inline const css::computed::BorderImage &RenderStyleBase::BorderImage() const noexcept
   {
     return _computedStyle.BorderImage();
   }
@@ -467,12 +467,12 @@ namespace krys::web
     return _computedStyle.Border();
   }
 
-  inline style::LineWidthBox RenderStyleBase::BorderWidth() const noexcept
+  inline css::computed::LineWidthBox RenderStyleBase::BorderWidth() const noexcept
   {
     return _computedStyle.BorderWidth();
   }
 
-  inline const style::BorderRadius &RenderStyleBase::BorderRadii() const noexcept
+  inline const css::computed::BorderRadius &RenderStyleBase::BorderRadii() const noexcept
   {
     return _computedStyle.BorderRadii();
   }

@@ -105,7 +105,7 @@ namespace krys::web::style
 
   inline void ComputedStyle::ResetBorderExceptRadius() noexcept
   {
-    SetBorderImage(style::BorderImage {});
+    SetBorderImage(css::computed::BorderImage {});
     ResetBorderTop();
     ResetBorderRight();
     ResetBorderBottom();

@@ -23,12 +23,12 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Borders/Shadow.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
 #include "Krystal.Web/Style/Values/Backgrounds/BackgroundLayers.hpp"
-#include "Krystal.Web/Style/Values/Borders/Shadow.hpp"
 
 namespace krys
 {

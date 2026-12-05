@@ -1722,9 +1722,10 @@ namespace krys::web
 
   void RenderTableSection::PaintRowGroupBorder(const PaintInfo &paintInfo, bool antialias, LayoutRect rect,
                                                BoxSide side, css::PropertyId borderColor,
-                                               BorderStyle borderStyle, BorderStyle tableBorderStyle) noexcept
+                                               css::computed::BorderStyle borderStyle,
+                                               css::computed::BorderStyle tableBorderStyle) noexcept
   {
-    if (tableBorderStyle == BorderStyle::Hidden)
+    if (tableBorderStyle == css::computed::BorderStyle::Hidden)
     {
       return;
     }

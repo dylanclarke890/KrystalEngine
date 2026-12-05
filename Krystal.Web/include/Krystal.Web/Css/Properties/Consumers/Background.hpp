@@ -30,10 +30,14 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   struct BorderImageComponents;
   struct BorderRadius;
+}
+
+namespace krys::web::css
+{
   struct PropertyParserState;
   class TokenRange;
   class Value;
@@ -59,8 +63,8 @@ namespace krys::web::css
 
     // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-radius
-    KRYS_NODISCARD Maybe<BorderRadius> ConsumeUnresolvedBorderRadius(TokenRange &tokens,
-                                                                     PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::BorderRadius>
+      ConsumeUnresolvedBorderRadius(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // MARK: - Border Image
 
@@ -78,7 +82,7 @@ namespace krys::web::css
                                 BorderImageWidthOverridesWidthForLength::No) noexcept;
 
     // https://drafts.csswg.org/css-backgrounds/#border-image
-    KRYS_NODISCARD Maybe<BorderImageComponents>
+    KRYS_NODISCARD Maybe<css::specified::BorderImageComponents>
       ConsumeBorderImageComponents(TokenRange &tokens, PropertyParserState &state,
                                    BorderImageSliceFillDefault defaultFill = BorderImageSliceFillDefault::No,
                                    BorderImageWidthOverridesWidthForLength overridesWidth =

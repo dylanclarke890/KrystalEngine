@@ -25,9 +25,9 @@
 
 #include "Krystal.Web/Style/Values/Masking/MaskBorder.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp"
 #include "Krystal.Web/Css/Values/BorderImageSliceValue.hpp"
 #include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
-#include "Krystal.Web/Css/Values/Borders/BorderImage.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -114,7 +114,7 @@ namespace krys::web::style
   Ref<css::Value> CSSValueCreation<MaskBorder>::operator()(css::ValuePool &pool, const RenderStyle &style,
                                                            const MaskBorder &value) noexcept
   {
-    return css::CreateBorderImageValue({
+    return css::specified::CreateBorderImageValue({
       .Source = CreateCSSValue(pool, style, value.Source),
       .Slice = CreateCSSValue(pool, style, value.Slice),
       .Width = CreateCSSValue(pool, style, value.Width),

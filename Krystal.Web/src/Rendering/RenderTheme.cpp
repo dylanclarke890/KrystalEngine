@@ -1348,9 +1348,9 @@ namespace krys::web
     return {krys::move(resultWidth), krys::move(resultHeight)};
   }
 
-  style::LineWidthBox RenderTheme::ControlBorder(StyleAppearance appearance, const FontCascade &,
-                                                 const style::LineWidthBox &zoomedBox, float,
-                                                 const web::Element *) const noexcept
+  css::computed::LineWidthBox RenderTheme::ControlBorder(StyleAppearance appearance, const FontCascade &,
+                                                         const css::computed::LineWidthBox &zoomedBox, float,
+                                                         const web::Element *) const noexcept
   {
     switch (appearance)
     {
@@ -1358,7 +1358,7 @@ namespace krys::web
       case StyleAppearance::Menulist:
       case StyleAppearance::SearchField:
       case StyleAppearance::Checkbox:
-      case StyleAppearance::Radio:       return style::LineWidthBox {style::LineWidth {0_css_px}};
+      case StyleAppearance::Radio:       return css::computed::LineWidthBox {css::computed::LineWidth {0_css_px}};
       default:                           return zoomedBox;
     }
   }
@@ -1426,8 +1426,8 @@ namespace krys::web
     // Transpose for vertical writing mode:
     if (!style.GetWritingMode().IsHorizontal() && supportsVerticalWritingMode(appearance))
     {
-      borderBox =
-        style::LineWidthBox {borderBox.Left(), borderBox.Top(), borderBox.Right(), borderBox.Bottom()};
+      borderBox = css::computed::LineWidthBox {borderBox.Left(), borderBox.Top(), borderBox.Right(),
+                                               borderBox.Bottom()};
     }
 
     if (style::Evaluate<float>(borderBox.Top(), style::ZoomNeeded {})

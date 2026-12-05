@@ -108,7 +108,7 @@ namespace krys::web
     }
 
     auto borderStyle = ToBorderStyle(styleToUse.OutlineStyle());
-    if (!borderStyle || *borderStyle == BorderStyle::None)
+    if (!borderStyle || *borderStyle == css::computed::BorderStyle::None)
     {
       return;
     }
@@ -697,7 +697,8 @@ namespace krys::web
     }
   }
 
-  Path OutlinePainter::PathWithShrinkWrappedRects(const List<RectF> &rects, const style::BorderRadius &radii,
+  Path OutlinePainter::PathWithShrinkWrappedRects(const List<RectF> &rects,
+                                                  const css::computed::BorderRadius &radii,
                                                   float outlineOffset, WritingMode writingMode,
                                                   float deviceScaleFactor) noexcept
   {

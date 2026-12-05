@@ -331,7 +331,7 @@ namespace krys::web::style
     KRYS_SET_DOUBLY_NESTED(_nonInheritedData, RareData, MaskBorder, MaskBorder, krys::move(image));
   }
 
-  inline void ComputedStyleBase::SetBorderImage(style::BorderImage &&image) noexcept
+  inline void ComputedStyleBase::SetBorderImage(css::computed::BorderImage &&image) noexcept
   {
     KRYS_SET_DOUBLY_NESTED(_nonInheritedData, SurroundData, Border.BorderImage, BorderImage,
                            krys::move(image));
@@ -362,7 +362,7 @@ namespace krys::web::style
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Padding, krys::move(box));
   }
 
-  inline void ComputedStyleBase::SetBorderRadius(BorderRadiusValue &&size) noexcept
+  inline void ComputedStyleBase::SetBorderRadius(css::computed::BorderRadiusValue &&size) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Border.TopLeftRadius(), size);
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Border.TopRightRadius(), size);

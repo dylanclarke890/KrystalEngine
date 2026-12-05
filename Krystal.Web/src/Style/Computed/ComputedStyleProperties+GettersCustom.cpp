@@ -34,7 +34,7 @@ namespace krys::web::style
     return _inheritedData->Color;
   }
 
-  LineWidth ComputedStyleProperties::OutlineWidth() const noexcept
+  css::computed::LineWidth ComputedStyleProperties::OutlineWidth() const noexcept
   {
     auto &outline = _nonInheritedData->BackgroundData->Outline;
     if (static_cast<web::OutlineStyle>(outline.OutlineStyle) == web::OutlineStyle::None)
@@ -43,8 +43,8 @@ namespace krys::web::style
     }
     if (static_cast<web::OutlineStyle>(outline.OutlineStyle) == web::OutlineStyle::Auto)
     {
-      return LineWidth {std::max(Evaluate<float>(outline.OutlineWidth, ZoomNeeded {}),
-                                 RenderTheme::PlatformFocusRingWidth())};
+      return css::computed::LineWidth {std::max(Evaluate<float>(outline.OutlineWidth, ZoomNeeded {}),
+                                                RenderTheme::PlatformFocusRingWidth())};
     }
     return outline.OutlineWidth;
   }

@@ -349,8 +349,8 @@ namespace krys::web
     void PaintCell(RenderTableCell *cell, PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept;
 
     void PaintRowGroupBorder(const PaintInfo &paintInfo, bool antialias, LayoutRect rect, BoxSide side,
-                             css::PropertyId borderColor, BorderStyle borderStyle,
-                             BorderStyle tableBorderStyle) noexcept;
+                             css::PropertyId borderColor, css::computed::BorderStyle borderStyle,
+                             css::computed::BorderStyle tableBorderStyle) noexcept;
 
     void PaintRowGroupBorderIfRequired(const PaintInfo &paintInfo, const LayoutPoint &paintOffset, uint32 row,
                                        uint32 column, BoxSide borderSide,

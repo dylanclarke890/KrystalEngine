@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/SVGTextBoxPainter.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Shadow.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
@@ -41,7 +42,6 @@
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextFragment.hpp"
-#include "Krystal.Web/Style/Values/Borders/Shadow.hpp"
 #include <algorithm>
 
 namespace krys::web

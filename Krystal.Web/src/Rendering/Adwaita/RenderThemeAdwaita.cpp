@@ -243,7 +243,7 @@ namespace krys::web
   {
     if (!style.HasExplicitlySetBorderRadius())
     {
-      style.SetBorderRadius(style::BorderRadiusValue {5_css_px, 5_css_px});
+      style.SetBorderRadius(css::computed::BorderRadiusValue {5_css_px, 5_css_px});
     }
   }
 
@@ -425,10 +425,11 @@ namespace krys::web
     return {krys::move(resultWidth), krys::move(resultHeight)};
   }
 
-  style::LineWidthBox RenderThemeAdwaita::ControlBorder(StyleAppearance appearance, const FontCascade &font,
-                                                        const style::LineWidthBox &zoomedBox,
-                                                        float zoomFactor,
-                                                        const web::Element *element) const noexcept
+  css::computed::LineWidthBox RenderThemeAdwaita::ControlBorder(StyleAppearance appearance,
+                                                                const FontCascade &font,
+                                                                const css::computed::LineWidthBox &zoomedBox,
+                                                                float zoomFactor,
+                                                                const web::Element *element) const noexcept
   {
     switch (appearance)
     {

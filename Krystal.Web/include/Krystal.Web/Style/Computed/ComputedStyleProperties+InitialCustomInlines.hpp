@@ -85,34 +85,34 @@ namespace krys::web::style
     return Colour::black;
   }
 
-  constexpr LineWidth ComputedStyleProperties::InitialBorderBottomWidth() noexcept
+  constexpr css::computed::LineWidth ComputedStyleProperties::InitialBorderBottomWidth() noexcept
   {
-    return LineWidth {3.0f};
+    return css::computed::LineWidth {3.0f};
   }
 
-  constexpr LineWidth ComputedStyleProperties::InitialBorderLeftWidth() noexcept
+  constexpr css::computed::LineWidth ComputedStyleProperties::InitialBorderLeftWidth() noexcept
   {
-    return LineWidth {3.0f};
+    return css::computed::LineWidth {3.0f};
   }
 
-  constexpr LineWidth ComputedStyleProperties::InitialBorderRightWidth() noexcept
+  constexpr css::computed::LineWidth ComputedStyleProperties::InitialBorderRightWidth() noexcept
   {
-    return LineWidth {3.0f};
+    return css::computed::LineWidth {3.0f};
   }
 
-  constexpr LineWidth ComputedStyleProperties::InitialBorderTopWidth() noexcept
+  constexpr css::computed::LineWidth ComputedStyleProperties::InitialBorderTopWidth() noexcept
   {
-    return LineWidth {3.0f};
+    return css::computed::LineWidth {3.0f};
   }
 
-  constexpr LineWidth ComputedStyleProperties::InitialColumnRuleWidth() noexcept
+  constexpr css::computed::LineWidth ComputedStyleProperties::InitialColumnRuleWidth() noexcept
   {
-    return LineWidth {3.0f};
+    return css::computed::LineWidth {3.0f};
   }
 
-  constexpr LineWidth ComputedStyleProperties::InitialOutlineWidth() noexcept
+  constexpr css::computed::LineWidth ComputedStyleProperties::InitialOutlineWidth() noexcept
   {
-    return LineWidth {3.0f};
+    return css::computed::LineWidth {3.0f};
   }
 
   constexpr WebkitLineBoxContain ComputedStyleProperties::InitialLineBoxContain() noexcept

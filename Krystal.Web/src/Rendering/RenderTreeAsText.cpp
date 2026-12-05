@@ -66,20 +66,20 @@ namespace krys::web
     void WriteLayers(TextStream &ts, const RenderLayer &rootLayer, RenderLayer &layer,
                      const LayoutRect &paintRect, EnumSet<RenderAsTextFlag> behavior) noexcept;
 
-    void PrintBorderStyle(TextStream &ts, const BorderStyle borderStyle) noexcept
+    void PrintBorderStyle(TextStream &ts, const css::computed::BorderStyle borderStyle) noexcept
     {
       switch (borderStyle)
       {
-        case BorderStyle::None:   ts << "none"; break;
-        case BorderStyle::Hidden: ts << "hidden"; break;
-        case BorderStyle::Inset:  ts << "inset"; break;
-        case BorderStyle::Groove: ts << "groove"; break;
-        case BorderStyle::Ridge:  ts << "ridge"; break;
-        case BorderStyle::Outset: ts << "outset"; break;
-        case BorderStyle::Dotted: ts << "dotted"; break;
-        case BorderStyle::Dashed: ts << "dashed"; break;
-        case BorderStyle::Solid:  ts << "solid"; break;
-        case BorderStyle::Double: ts << "double"; break;
+        case css::computed::BorderStyle::None:   ts << "none"; break;
+        case css::computed::BorderStyle::Hidden: ts << "hidden"; break;
+        case css::computed::BorderStyle::Inset:  ts << "inset"; break;
+        case css::computed::BorderStyle::Groove: ts << "groove"; break;
+        case css::computed::BorderStyle::Ridge:  ts << "ridge"; break;
+        case css::computed::BorderStyle::Outset: ts << "outset"; break;
+        case css::computed::BorderStyle::Dotted: ts << "dotted"; break;
+        case css::computed::BorderStyle::Dashed: ts << "dashed"; break;
+        case css::computed::BorderStyle::Solid:  ts << "solid"; break;
+        case css::computed::BorderStyle::Double: ts << "double"; break;
       }
 
       ts << ' ';
@@ -265,8 +265,8 @@ namespace krys::web
       {
         ts << " [border:";
 
-        auto printBorder =
-          [&](const LayoutUnit &width, const BorderStyle &style, const css::computed::Color &color)
+        auto printBorder = [&](const LayoutUnit &width, const css::computed::BorderStyle &style,
+                               const css::computed::Color &color)
         {
           if (!width)
           {

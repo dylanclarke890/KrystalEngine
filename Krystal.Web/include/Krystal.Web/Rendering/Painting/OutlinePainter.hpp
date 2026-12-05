@@ -26,9 +26,9 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/Style/Values/Borders/BorderRadius.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web
@@ -64,7 +64,7 @@ namespace krys::web
     /// @brief One path outlining @p rects (an inline's line boxes) with the box's corner radii on its first
     /// and last lines, or an empty path when they don't join into one shape.
     KRYS_NODISCARD static Path PathWithShrinkWrappedRects(const List<RectF> &rects,
-                                                          const style::BorderRadius &radii,
+                                                          const css::computed::BorderRadius &radii,
                                                           float outlineOffset, WritingMode writingMode,
                                                           float deviceScaleFactor) noexcept;
 

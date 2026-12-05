@@ -173,6 +173,9 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Calc/Value.cpp
   tests/Css/Modules/Align/AlignComputed.cpp
   tests/Css/Modules/Align/AlignParsing.cpp
+  tests/Css/Modules/Borders/BorderRadiusSpecified.cpp
+  tests/Css/Modules/Borders/BordersComputed.cpp
+  tests/Css/Modules/Borders/BoxShadowSpecified.cpp
   tests/Css/Modules/Box/BoxComputed.cpp
   tests/Css/Modules/Box/BoxParsing.cpp
   tests/Css/Modules/Break/BreakComputed.cpp
@@ -314,8 +317,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Syntax/Token.cpp
   tests/Css/Syntax/Tokenizer.cpp
   tests/Css/Syntax/VariableParser.cpp
-  tests/Css/Values/Borders/BorderRadius.cpp
-  tests/Css/Values/Borders/BoxShadow.cpp
   tests/Css/Values/FilterEffects/Filter.cpp
   tests/Css/Values/Grid/GridTemplateAreas.cpp
   tests/Css/Values/Images/Gradient.cpp
@@ -869,7 +870,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Values/AnchorPosition/AnchorPosition.cpp
   tests/Style/Values/Animations/AnimationGroups.cpp
   tests/Style/Values/Backgrounds/Backgrounds.cpp
-  tests/Style/Values/Borders/Borders.cpp
   tests/Style/Values/Content/Content.cpp
   tests/Style/Values/FilterEffects/Filters.cpp
   tests/Style/Values/Fonts/Fonts.cpp

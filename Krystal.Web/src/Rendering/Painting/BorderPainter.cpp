@@ -28,6 +28,7 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Computed/BorderImage.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/BorderImage.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include <algorithm>
 #include <cmath>
@@ -46,38 +46,38 @@ namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD bool BorderStyleFillsBorderArea(BorderStyle style) noexcept
+    KRYS_NODISCARD bool BorderStyleFillsBorderArea(css::computed::BorderStyle style) noexcept
     {
       switch (style)
       {
-        case BorderStyle::None:
-        case BorderStyle::Hidden:
-        case BorderStyle::Inset:
-        case BorderStyle::Groove:
-        case BorderStyle::Outset:
-        case BorderStyle::Ridge:
-        case BorderStyle::Solid:  return true;
-        case BorderStyle::Dotted:
-        case BorderStyle::Dashed:
-        case BorderStyle::Double: return false;
+        case css::computed::BorderStyle::None:
+        case css::computed::BorderStyle::Hidden:
+        case css::computed::BorderStyle::Inset:
+        case css::computed::BorderStyle::Groove:
+        case css::computed::BorderStyle::Outset:
+        case css::computed::BorderStyle::Ridge:
+        case css::computed::BorderStyle::Solid:  return true;
+        case css::computed::BorderStyle::Dotted:
+        case css::computed::BorderStyle::Dashed:
+        case css::computed::BorderStyle::Double: return false;
       }
       return true;
     }
 
-    KRYS_NODISCARD bool StyleRequiresClipPolygon(BorderStyle style) noexcept
+    KRYS_NODISCARD bool StyleRequiresClipPolygon(css::computed::BorderStyle style) noexcept
     {
       switch (style)
       {
-        case BorderStyle::None:
-        case BorderStyle::Hidden:
-        case BorderStyle::Inset:
-        case BorderStyle::Groove:
-        case BorderStyle::Outset:
-        case BorderStyle::Ridge:
-        case BorderStyle::Solid:
-        case BorderStyle::Double: return false;
-        case BorderStyle::Dotted:
-        case BorderStyle::Dashed:
+        case css::computed::BorderStyle::None:
+        case css::computed::BorderStyle::Hidden:
+        case css::computed::BorderStyle::Inset:
+        case css::computed::BorderStyle::Groove:
+        case css::computed::BorderStyle::Outset:
+        case css::computed::BorderStyle::Ridge:
+        case css::computed::BorderStyle::Solid:
+        case css::computed::BorderStyle::Double: return false;
+        case css::computed::BorderStyle::Dotted:
+        case css::computed::BorderStyle::Dashed:
           // These are drawn with a stroke, so we have to clip to get corner miters.
           return true;
       }
@@ -85,29 +85,29 @@ namespace krys::web
       return false;
     }
 
-    KRYS_NODISCARD bool BorderStyleHasInnerDetail(BorderStyle style) noexcept
+    KRYS_NODISCARD bool BorderStyleHasInnerDetail(css::computed::BorderStyle style) noexcept
     {
       switch (style)
       {
-        case BorderStyle::None:
-        case BorderStyle::Hidden:
-        case BorderStyle::Inset:
-        case BorderStyle::Outset:
-        case BorderStyle::Solid:
-        case BorderStyle::Dotted:
-        case BorderStyle::Dashed: return false;
+        case css::computed::BorderStyle::None:
+        case css::computed::BorderStyle::Hidden:
+        case css::computed::BorderStyle::Inset:
+        case css::computed::BorderStyle::Outset:
+        case css::computed::BorderStyle::Solid:
+        case css::computed::BorderStyle::Dotted:
+        case css::computed::BorderStyle::Dashed: return false;
 
-        case BorderStyle::Groove:
-        case BorderStyle::Ridge:
-        case BorderStyle::Double: return true;
+        case css::computed::BorderStyle::Groove:
+        case css::computed::BorderStyle::Ridge:
+        case css::computed::BorderStyle::Double: return true;
       }
 
       return false;
     }
 
-    KRYS_NODISCARD bool BorderStyleIsDottedOrDashed(BorderStyle style) noexcept
+    KRYS_NODISCARD bool BorderStyleIsDottedOrDashed(css::computed::BorderStyle style) noexcept
     {
-      return style == BorderStyle::Dotted || style == BorderStyle::Dashed;
+      return style == css::computed::BorderStyle::Dotted || style == css::computed::BorderStyle::Dashed;
     }
 
     KRYS_NODISCARD bool DecorationHasAllSimpleEdges(const RectEdges<BorderEdge> &edges) noexcept
@@ -195,7 +195,7 @@ namespace krys::web
         continue;
       }
 
-      if (currEdge.Style() != BorderStyle::Solid)
+      if (currEdge.Style() != css::computed::BorderStyle::Solid)
       {
         return false;
       }
@@ -213,7 +213,7 @@ namespace krys::web
       return;
     }
 
-    auto paintsBorderImage = [&](LayoutRect rect, const style::BorderImage &borderImage)
+    auto paintsBorderImage = [&](LayoutRect rect, const css::computed::BorderImage &borderImage)
     {
       auto image = borderImage.Source.TryStyleImage();
       if (!image)
@@ -356,7 +356,7 @@ namespace krys::web
         haveAlphaColor = true;
       }
 
-      if (currEdge.Style() != BorderStyle::Double)
+      if (currEdge.Style() != css::computed::BorderStyle::Double)
       {
         haveAllDoubleEdges = false;
       }
@@ -525,7 +525,7 @@ namespace krys::web
   }
 
   bool BorderPainter::PaintNinePieceImage(const LayoutRect &rect, const RenderStyle &style,
-                                          const style::BorderImage &borderImage,
+                                          const css::computed::BorderImage &borderImage,
                                           CompositeOperator op) const noexcept
   {
     return PaintNinePieceImageImpl(rect, style, borderImage, op);
@@ -599,12 +599,12 @@ namespace krys::web
   {
     // BorderStyle::Outset darkens the bottom and right (and maybe lightens the top and left)
     // BorderStyle::Inset darkens the top and left (and maybe lightens the bottom and right)
-    KRYS_NODISCARD bool BorderStyleHasUnmatchedColorsAtCorner(BorderStyle style, BoxSide side,
+    KRYS_NODISCARD bool BorderStyleHasUnmatchedColorsAtCorner(css::computed::BorderStyle style, BoxSide side,
                                                               BoxSide adjacentSide) noexcept
     {
       // These styles match at the top/left and bottom/right.
-      if (style == BorderStyle::Inset || style == BorderStyle::Groove || style == BorderStyle::Ridge
-          || style == BorderStyle::Outset)
+      if (style == css::computed::BorderStyle::Inset || style == css::computed::BorderStyle::Groove
+          || style == css::computed::BorderStyle::Ridge || style == css::computed::BorderStyle::Outset)
       {
         EnumSet<BoxSide> topRightSides = {BoxSide::Top, BoxSide::Right};
         EnumSet<BoxSide> bottomLeftSides = {BoxSide::Bottom, BoxSide::Left};
@@ -694,11 +694,13 @@ namespace krys::web
       return false;
     }
 
-    KRYS_NODISCARD bool BorderStylesRequireMitre(BoxSide side, BoxSide adjacentSide, BorderStyle style,
-                                                 BorderStyle adjacentStyle) noexcept
+    KRYS_NODISCARD bool BorderStylesRequireMitre(BoxSide side, BoxSide adjacentSide,
+                                                 css::computed::BorderStyle style,
+                                                 css::computed::BorderStyle adjacentStyle) noexcept
     {
-      if (style == BorderStyle::Double || adjacentStyle == BorderStyle::Double
-          || adjacentStyle == BorderStyle::Groove || adjacentStyle == BorderStyle::Ridge)
+      if (style == css::computed::BorderStyle::Double || adjacentStyle == css::computed::BorderStyle::Double
+          || adjacentStyle == css::computed::BorderStyle::Groove
+          || adjacentStyle == css::computed::BorderStyle::Ridge)
       {
         return true;
       }
@@ -877,7 +879,7 @@ namespace krys::web
 
   void BorderPainter::DrawBoxSideFromPath(const BorderShape &borderShape, const Path &borderPath,
                                           const BorderEdges &edges, float thickness, float drawThickness,
-                                          BoxSide side, Colour color, BorderStyle borderStyle,
+                                          BoxSide side, Colour color, css::computed::BorderStyle borderStyle,
                                           BleedAvoidance bleedAvoidance) const noexcept
   {
     if (thickness <= 0)
@@ -887,17 +889,17 @@ namespace krys::web
 
     auto &graphicsContext = _paintInfo.Context();
 
-    if (borderStyle == BorderStyle::Double && thickness < 3)
+    if (borderStyle == css::computed::BorderStyle::Double && thickness < 3)
     {
-      borderStyle = BorderStyle::Solid;
+      borderStyle = css::computed::BorderStyle::Solid;
     }
 
     switch (borderStyle)
     {
-      case BorderStyle::None:
-      case BorderStyle::Hidden: return;
-      case BorderStyle::Dotted:
-      case BorderStyle::Dashed:
+      case css::computed::BorderStyle::None:
+      case css::computed::BorderStyle::Hidden: return;
+      case css::computed::BorderStyle::Dotted:
+      case css::computed::BorderStyle::Dashed:
       {
         graphicsContext.SetStrokeColor(color);
 
@@ -906,10 +908,10 @@ namespace krys::web
         // The extra multiplier is so that the clipping mask can antialias
         // the edges to prevent jaggies.
         graphicsContext.SetStrokeThickness(drawThickness * 2 * 1.1f);
-        graphicsContext.SetLineStyle(borderStyle == BorderStyle::Dashed ? LineStyle::Dashed
-                                                                        : LineStyle::Dotted);
+        graphicsContext.SetLineStyle(borderStyle == css::computed::BorderStyle::Dashed ? LineStyle::Dashed
+                                                                                       : LineStyle::Dotted);
 
-        if (borderStyle == BorderStyle::Dashed)
+        if (borderStyle == css::computed::BorderStyle::Dashed)
         {
           // Along the middle of the border, where corners are shorter than on its outside edge. The extra
           // thickness is, as above, so that the clip antialiases the edges (see DIFFERENCES.md).
@@ -962,7 +964,7 @@ namespace krys::web
         graphicsContext.StrokePath(borderPath);
         return;
       }
-      case BorderStyle::Double:
+      case css::computed::BorderStyle::Double:
       {
         RectEdges<LayoutUnit> outerThirdInsets;
         RectEdges<LayoutUnit> innerThirdInsets;
@@ -983,7 +985,7 @@ namespace krys::web
           innerThirdShape.ClipToInnerShape(graphicsContext, Document().DeviceScaleFactor());
 
           DrawBoxSideFromPath(borderShape, borderPath, edges, thickness, drawThickness, side, color,
-                              BorderStyle::Solid, bleedAvoidance);
+                              css::computed::BorderStyle::Solid, bleedAvoidance);
         }
 
         // Draw outer border line
@@ -992,24 +994,24 @@ namespace krys::web
           outerThirdShape.ClipOutInnerShape(graphicsContext, Document().DeviceScaleFactor());
 
           DrawBoxSideFromPath(borderShape, borderPath, edges, thickness, drawThickness, side, color,
-                              BorderStyle::Solid, bleedAvoidance);
+                              css::computed::BorderStyle::Solid, bleedAvoidance);
         }
         return;
       }
-      case BorderStyle::Ridge:
-      case BorderStyle::Groove:
+      case css::computed::BorderStyle::Ridge:
+      case css::computed::BorderStyle::Groove:
       {
-        BorderStyle s1;
-        BorderStyle s2;
-        if (borderStyle == BorderStyle::Groove)
+        css::computed::BorderStyle s1;
+        css::computed::BorderStyle s2;
+        if (borderStyle == css::computed::BorderStyle::Groove)
         {
-          s1 = BorderStyle::Inset;
-          s2 = BorderStyle::Outset;
+          s1 = css::computed::BorderStyle::Inset;
+          s2 = css::computed::BorderStyle::Outset;
         }
         else
         {
-          s1 = BorderStyle::Outset;
-          s2 = BorderStyle::Inset;
+          s1 = css::computed::BorderStyle::Outset;
+          s2 = css::computed::BorderStyle::Inset;
         }
 
         // Paint full border
@@ -1033,9 +1035,11 @@ namespace krys::web
                             bleedAvoidance);
         return;
       }
-      case BorderStyle::Inset:
-      case BorderStyle::Outset: color = CalculateBorderStyleColor(borderStyle, side, color); break;
-      default:                  break;
+      case css::computed::BorderStyle::Inset:
+      case css::computed::BorderStyle::Outset:
+        color = CalculateBorderStyleColor(borderStyle, side, color);
+        break;
+      default: break;
     }
 
     graphicsContext.SetLineStyle(LineStyle::None);
@@ -1177,8 +1181,8 @@ namespace krys::web
 
   void BorderPainter::DrawLineForBoxSide(GraphicsContext &graphicsContext, const web::Document &document,
                                          const RectF &rect, BoxSide side, Colour color,
-                                         BorderStyle borderStyle, float adjacentWidth1, float adjacentWidth2,
-                                         bool antialias) noexcept
+                                         css::computed::BorderStyle borderStyle, float adjacentWidth1,
+                                         float adjacentWidth2, bool antialias) noexcept
   {
     auto drawBorderRect = [&graphicsContext](const RectF &rect)
     {
@@ -1189,8 +1193,9 @@ namespace krys::web
       graphicsContext.DrawRect(rect);
     };
 
-    auto drawLineFor = [&graphicsContext, &document, color, antialias](
-                         const RectF &rect, BoxSide side, BorderStyle borderStyle, const SizeF &adjacent)
+    auto drawLineFor = [&graphicsContext, &document, color, antialias](const RectF &rect, BoxSide side,
+                                                                       css::computed::BorderStyle borderStyle,
+                                                                       const SizeF &adjacent)
     {
       if (rect.IsEmpty())
       {
@@ -1225,32 +1230,32 @@ namespace krys::web
     }
 
     float deviceScaleFactor = document.DeviceScaleFactor();
-    if (borderStyle == BorderStyle::Double && (thickness * deviceScaleFactor) < 3)
+    if (borderStyle == css::computed::BorderStyle::Double && (thickness * deviceScaleFactor) < 3)
     {
-      borderStyle = BorderStyle::Solid;
+      borderStyle = css::computed::BorderStyle::Solid;
     }
 
     switch (borderStyle)
     {
-      case BorderStyle::None:
-      case BorderStyle::Hidden: return;
-      case BorderStyle::Dotted:
-      case BorderStyle::Dashed:
+      case css::computed::BorderStyle::None:
+      case css::computed::BorderStyle::Hidden: return;
+      case css::computed::BorderStyle::Dotted:
+      case css::computed::BorderStyle::Dashed:
       {
         bool wasAntialiased = graphicsContext.ShouldAntialias();
         LineStyle oldLineStyle = graphicsContext.GetLineStyle();
         graphicsContext.SetShouldAntialias(antialias);
         graphicsContext.SetStrokeColor(color);
         graphicsContext.SetStrokeThickness(thickness);
-        graphicsContext.SetLineStyle(borderStyle == BorderStyle::Dashed ? LineStyle::Dashed
-                                                                        : LineStyle::Dotted);
+        graphicsContext.SetLineStyle(borderStyle == css::computed::BorderStyle::Dashed ? LineStyle::Dashed
+                                                                                       : LineStyle::Dotted);
         graphicsContext.DrawLine(RoundPointToDevicePixels(LayoutPoint(PointF(x1, y1)), deviceScaleFactor),
                                  RoundPointToDevicePixels(LayoutPoint(PointF(x2, y2)), deviceScaleFactor));
         graphicsContext.SetShouldAntialias(wasAntialiased);
         graphicsContext.SetLineStyle(oldLineStyle);
         break;
       }
-      case BorderStyle::Double:
+      case css::computed::BorderStyle::Double:
       {
         float thirdOfThickness = CeilToDevicePixel(thickness / 3, deviceScaleFactor);
         krys_debug_assert(thirdOfThickness);
@@ -1306,14 +1311,14 @@ namespace krys::web
                 LayoutRect(
                   RectF(x1 + mitreOffset1, y1, (x2 - mitreOffset3) - (x1 + mitreOffset1), thirdOfThickness)),
                 deviceScaleFactor);
-              drawLineFor(paintBorderRect, side, BorderStyle::Solid,
+              drawLineFor(paintBorderRect, side, css::computed::BorderStyle::Solid,
                           SizeF(adjacent1BigThird, adjacent2BigThird));
 
               paintBorderRect = SnapRectToDevicePixels(
                 LayoutRect(RectF(x1 + mitreOffset2, y2 - thirdOfThickness,
                                  (x2 - mitreOffset4) - (x1 + mitreOffset2), thirdOfThickness)),
                 deviceScaleFactor);
-              drawLineFor(paintBorderRect, side, BorderStyle::Solid,
+              drawLineFor(paintBorderRect, side, css::computed::BorderStyle::Solid,
                           SizeF(adjacent1BigThird, adjacent2BigThird));
               break;
             case BoxSide::Left:
@@ -1321,14 +1326,14 @@ namespace krys::web
                 SnapRectToDevicePixels(LayoutRect(RectF(x1, y1 + mitreOffset1, thirdOfThickness,
                                                         (y2 - mitreOffset3) - (y1 + mitreOffset1))),
                                        deviceScaleFactor);
-              drawLineFor(paintBorderRect, side, BorderStyle::Solid,
+              drawLineFor(paintBorderRect, side, css::computed::BorderStyle::Solid,
                           SizeF(adjacent1BigThird, adjacent2BigThird));
 
               paintBorderRect = SnapRectToDevicePixels(
                 LayoutRect(RectF(x2 - thirdOfThickness, y1 + mitreOffset2, thirdOfThickness,
                                  (y2 - mitreOffset4) - (y1 + mitreOffset2))),
                 deviceScaleFactor);
-              drawLineFor(paintBorderRect, side, BorderStyle::Solid,
+              drawLineFor(paintBorderRect, side, css::computed::BorderStyle::Solid,
                           SizeF(adjacent1BigThird, adjacent2BigThird));
               break;
             case BoxSide::Bottom:
@@ -1336,14 +1341,14 @@ namespace krys::web
                 LayoutRect(
                   RectF(x1 + mitreOffset2, y1, (x2 - mitreOffset4) - (x1 + mitreOffset2), thirdOfThickness)),
                 deviceScaleFactor);
-              drawLineFor(paintBorderRect, side, BorderStyle::Solid,
+              drawLineFor(paintBorderRect, side, css::computed::BorderStyle::Solid,
                           SizeF(adjacent1BigThird, adjacent2BigThird));
 
               paintBorderRect = SnapRectToDevicePixels(
                 LayoutRect(RectF(x1 + mitreOffset1, y2 - thirdOfThickness,
                                  (x2 - mitreOffset3) - (x1 + mitreOffset1), thirdOfThickness)),
                 deviceScaleFactor);
-              drawLineFor(paintBorderRect, side, BorderStyle::Solid,
+              drawLineFor(paintBorderRect, side, css::computed::BorderStyle::Solid,
                           SizeF(adjacent1BigThird, adjacent2BigThird));
               break;
             case BoxSide::Right:
@@ -1351,14 +1356,14 @@ namespace krys::web
                 SnapRectToDevicePixels(LayoutRect(RectF(x1, y1 + mitreOffset2, thirdOfThickness,
                                                         (y2 - mitreOffset4) - (y1 + mitreOffset2))),
                                        deviceScaleFactor);
-              drawLineFor(paintBorderRect, side, BorderStyle::Solid,
+              drawLineFor(paintBorderRect, side, css::computed::BorderStyle::Solid,
                           SizeF(adjacent1BigThird, adjacent2BigThird));
 
               paintBorderRect = SnapRectToDevicePixels(
                 LayoutRect(RectF(x2 - thirdOfThickness, y1 + mitreOffset1, thirdOfThickness,
                                  (y2 - mitreOffset3) - (y1 + mitreOffset1))),
                 deviceScaleFactor);
-              drawLineFor(paintBorderRect, side, BorderStyle::Solid,
+              drawLineFor(paintBorderRect, side, css::computed::BorderStyle::Solid,
                           SizeF(adjacent1BigThird, adjacent2BigThird));
               break;
             default: break;
@@ -1366,20 +1371,20 @@ namespace krys::web
         }
         break;
       }
-      case BorderStyle::Ridge:
-      case BorderStyle::Groove:
+      case css::computed::BorderStyle::Ridge:
+      case css::computed::BorderStyle::Groove:
       {
-        BorderStyle s1;
-        BorderStyle s2;
-        if (borderStyle == BorderStyle::Groove)
+        css::computed::BorderStyle s1;
+        css::computed::BorderStyle s2;
+        if (borderStyle == css::computed::BorderStyle::Groove)
         {
-          s1 = BorderStyle::Inset;
-          s2 = BorderStyle::Outset;
+          s1 = css::computed::BorderStyle::Inset;
+          s2 = css::computed::BorderStyle::Outset;
         }
         else
         {
-          s1 = BorderStyle::Outset;
-          s2 = BorderStyle::Inset;
+          s1 = css::computed::BorderStyle::Outset;
+          s2 = css::computed::BorderStyle::Inset;
         }
 
         float adjacent1BigHalf = CeilToDevicePixel(adjacentWidth1 / 2, deviceScaleFactor);
@@ -1454,9 +1459,11 @@ namespace krys::web
         }
         break;
       }
-      case BorderStyle::Inset:
-      case BorderStyle::Outset: color = CalculateBorderStyleColor(borderStyle, side, color); [[fallthrough]];
-      case BorderStyle::Solid:
+      case css::computed::BorderStyle::Inset:
+      case css::computed::BorderStyle::Outset:
+        color = CalculateBorderStyleColor(borderStyle, side, color);
+        [[fallthrough]];
+      case css::computed::BorderStyle::Solid:
       {
         LineStyle oldLineStyle = graphicsContext.GetLineStyle();
         krys_debug_assert(x2 >= x1);
@@ -1545,10 +1552,11 @@ namespace krys::web
 
   // This never changes the alpha of the color, so it's OK that callers don't check for
   // PaintBehavior::ForceBlackBorder.
-  Colour BorderPainter::CalculateBorderStyleColor(const BorderStyle &style, const BoxSide &side,
-                                                  const Colour &color) noexcept
+  Colour BorderPainter::CalculateBorderStyleColor(const css::computed::BorderStyle &style,
+                                                  const BoxSide &side, const Colour &color) noexcept
   {
-    krys_debug_assert(style == BorderStyle::Inset || style == BorderStyle::Outset);
+    krys_debug_assert(style == css::computed::BorderStyle::Inset
+                      || style == css::computed::BorderStyle::Outset);
 
     // This values were derived empirically.
     constexpr float baseDarkColorLuminance {0.014443844f}; // Luminance of SRGBA<uint8_t> { 32, 32, 32 }
@@ -1561,7 +1569,9 @@ namespace krys::web
     };
 
     Operation operation =
-      (side == BoxSide::Top || side == BoxSide::Left) == (style == BorderStyle::Inset) ? Darken : Lighten;
+      (side == BoxSide::Top || side == BoxSide::Left) == (style == css::computed::BorderStyle::Inset)
+        ? Darken
+        : Lighten;
 
     auto luminance = RelativeLuminance(color);
     bool isVeryDarkColor = luminance <= baseDarkColorLuminance;

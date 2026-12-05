@@ -323,9 +323,9 @@ namespace krys::web
 
     KRYS_NODISCARD inline const style::BackgroundLayers &BackgroundLayers() const noexcept;
 
-    KRYS_NODISCARD inline const style::BorderImage &BorderImage() const noexcept;
+    KRYS_NODISCARD inline const css::computed::BorderImage &BorderImage() const noexcept;
 
-    KRYS_NODISCARD inline const style::BorderRadius &BorderRadii() const noexcept;
+    KRYS_NODISCARD inline const css::computed::BorderRadius &BorderRadii() const noexcept;
 
     KRYS_NODISCARD inline const style::InsetBox &GetInsetBox() const noexcept;
 
@@ -351,13 +351,13 @@ namespace krys::web
 
     KRYS_NODISCARD inline const style::ViewTimelines &GetViewTimelines() const noexcept;
 
-    KRYS_NODISCARD inline style::LineWidthBox BorderWidth() const noexcept;
+    KRYS_NODISCARD inline css::computed::LineWidthBox BorderWidth() const noexcept;
 
     inline void SetBackgroundLayers(style::BackgroundLayers &&) noexcept;
 
-    inline void SetBorderImage(style::BorderImage &&) noexcept;
+    inline void SetBorderImage(css::computed::BorderImage &&) noexcept;
 
-    inline void SetBorderRadius(style::BorderRadiusValue &&) noexcept;
+    inline void SetBorderRadius(css::computed::BorderRadiusValue &&) noexcept;
 
     inline void SetBorderTop(BorderValue &&) noexcept;
 

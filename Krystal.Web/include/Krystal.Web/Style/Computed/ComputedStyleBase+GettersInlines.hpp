@@ -27,6 +27,7 @@
 #include "Krystal.Web/Style/Computed/ComputedStyleBase.hpp"
 
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Computed/BorderImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBackgroundData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBorderImageData.hpp"
@@ -45,7 +46,6 @@
 #include "Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/BorderImage.hpp"
 #include "Krystal.Web/Style/Values/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Style/Values/Fonts/FontFamily.hpp"
 #include "Krystal.Web/Style/Values/Fonts/FontFeatureSettings.hpp"
@@ -396,7 +396,7 @@ namespace krys::web::style
     return _nonInheritedData->RareData->MaskBorder->MaskBorder;
   }
 
-  inline const BorderImage &ComputedStyleBase::BorderImage() const
+  inline const css::computed::BorderImage &ComputedStyleBase::BorderImage() const
   {
     return _nonInheritedData->SurroundData->Border.BorderImage->BorderImage;
   }
@@ -421,12 +421,12 @@ namespace krys::web::style
     return _nonInheritedData->SurroundData->Border;
   }
 
-  inline LineWidthBox ComputedStyleBase::BorderWidth() const noexcept
+  inline css::computed::LineWidthBox ComputedStyleBase::BorderWidth() const noexcept
   {
     return Border().BorderWidth();
   }
 
-  inline const BorderRadius &ComputedStyleBase::BorderRadii() const
+  inline const css::computed::BorderRadius &ComputedStyleBase::BorderRadii() const
   {
     return Border().Radii;
   }

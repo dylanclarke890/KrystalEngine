@@ -36,6 +36,7 @@
 #include "Krystal.Maths/CompositeOperation.hpp"
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Computed/BorderStyle.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Css/Modules/Break/Computed/BoxDecorationBreak.hpp"
 #include "Krystal.Web/Css/Modules/Break/Computed/BreakBetween.hpp"
@@ -123,54 +124,6 @@ namespace krys::web
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(BorderStyle e) noexcept
-  {
-    switch (e)
-    {
-      case BorderStyle::None:   return css::ValueId::None;
-      case BorderStyle::Hidden: return css::ValueId::Hidden;
-      case BorderStyle::Inset:  return css::ValueId::Inset;
-      case BorderStyle::Groove: return css::ValueId::Groove;
-      case BorderStyle::Ridge:  return css::ValueId::Ridge;
-      case BorderStyle::Outset: return css::ValueId::Outset;
-      case BorderStyle::Dotted: return css::ValueId::Dotted;
-      case BorderStyle::Dashed: return css::ValueId::Dashed;
-      case BorderStyle::Solid:  return css::ValueId::Solid;
-      case BorderStyle::Double: return css::ValueId::Double;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr BorderStyle FromValueId(css::ValueId valueID) noexcept
-  {
-    return static_cast<BorderStyle>(static_cast<uint16>(valueID) - static_cast<uint16>(css::ValueId::None));
-  }
-
-#define KRYS_MAPPING_TYPE OutlineStyle
-#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(Auto)                                                                                                 \
-  CASE(None)                                                                                                 \
-  CASE(Inset) CASE(Groove) CASE(Ridge) CASE(Outset) CASE(Dotted) CASE(Dashed) CASE(Solid) CASE(Double)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(CompositeOperator e) noexcept
-  {
-    switch (e)
-    {
-      case CompositeOperator::SourceOver: return css::ValueId::Add;
-      case CompositeOperator::SourceIn:   return css::ValueId::Intersect;
-      case CompositeOperator::SourceOut:  return css::ValueId::Subtract;
-      case CompositeOperator::Xor:        return css::ValueId::Exclude;
-      default:                            break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
 
   KRYS_NODISCARD constexpr css::ValueId ToValueIdForWebkitMaskComposite(CompositeOperator e) noexcept
   {

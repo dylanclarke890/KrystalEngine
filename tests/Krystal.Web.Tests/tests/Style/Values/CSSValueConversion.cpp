@@ -96,7 +96,8 @@ namespace krys::web::style::tests
     {
       CHECK(Convert<css::computed::Visibility>(PropertyId::Visibility, u8"hidden")
             == css::computed::Visibility::Hidden);
-      CHECK(Convert<BorderStyle>(PropertyId::BorderTopStyle, u8"dashed") == BorderStyle::Dashed);
+      CHECK(Convert<css::computed::BorderStyle>(PropertyId::BorderTopStyle, u8"dashed")
+            == css::computed::BorderStyle::Dashed);
       CHECK(Convert<css::computed::Display>(PropertyId::Display, u8"inline-block")
             == css::computed::Display::InlineBlock);
     }
@@ -105,8 +106,8 @@ namespace krys::web::style::tests
     {
       CHECK(Created(css::computed::Visibility::Collapse) == "collapse");
       CHECK(Serialised(css::computed::Visibility::Collapse) == "collapse");
-      CHECK(Created(BorderStyle::Groove) == "groove");
-      CHECK(Serialised(BorderStyle::Groove) == "groove");
+      CHECK(Created(css::computed::BorderStyle::Groove) == "groove");
+      CHECK(Serialised(css::computed::BorderStyle::Groove) == "groove");
       CHECK(Created(StyleAppearance::MenulistButton) == "menulist-button");
     }
 

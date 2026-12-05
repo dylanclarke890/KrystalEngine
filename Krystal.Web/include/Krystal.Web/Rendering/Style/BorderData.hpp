@@ -26,12 +26,12 @@
 #pragma once
 
 #include "Krystal.Core/Memory/DataRef.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Computed/BorderRadius.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Computed/CornerShapeValue.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectCorners.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include "Krystal.Web/Rendering/Style/BorderValue.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBorderImageData.hpp"
-#include "Krystal.Web/Style/Values/Borders/BorderRadius.hpp"
-#include "Krystal.Web/Style/Values/Borders/CornerShapeValue.hpp"
 
 namespace krys::web
 {
@@ -39,7 +39,7 @@ namespace krys::web
 
   struct BorderData
   {
-    using RadiiType = style::BorderRadius;
+    using RadiiType = css::computed::BorderRadius;
 
     BorderData() noexcept;
 
@@ -64,7 +64,7 @@ namespace krys::web
     }
 
     template <BoxSide side>
-    KRYS_NODISCARD style::LineWidth BorderEdgeWidth() const noexcept
+    KRYS_NODISCARD css::computed::LineWidth BorderEdgeWidth() const noexcept
     {
       if (!Edges[side].HasVisibleStyle())
       {
@@ -74,33 +74,33 @@ namespace krys::web
       {
         if (auto fixedBorderWidthValue = BorderImage->BorderImage.Width.Values[side].TryFixed())
         {
-          return style::LineWidth {fixedBorderWidthValue->UnresolvedValue()};
+          return css::computed::LineWidth {fixedBorderWidthValue->UnresolvedValue()};
         }
       }
       return Edges[side].Width;
     }
 
-    KRYS_NODISCARD style::LineWidth BorderLeftWidth() const noexcept
+    KRYS_NODISCARD css::computed::LineWidth BorderLeftWidth() const noexcept
     {
       return BorderEdgeWidth<BoxSide::Left>();
     }
 
-    KRYS_NODISCARD style::LineWidth BorderRightWidth() const noexcept
+    KRYS_NODISCARD css::computed::LineWidth BorderRightWidth() const noexcept
     {
       return BorderEdgeWidth<BoxSide::Right>();
     }
 
-    KRYS_NODISCARD style::LineWidth BorderTopWidth() const noexcept
+    KRYS_NODISCARD css::computed::LineWidth BorderTopWidth() const noexcept
     {
       return BorderEdgeWidth<BoxSide::Top>();
     }
 
-    KRYS_NODISCARD style::LineWidth BorderBottomWidth() const noexcept
+    KRYS_NODISCARD css::computed::LineWidth BorderBottomWidth() const noexcept
     {
       return BorderEdgeWidth<BoxSide::Bottom>();
     }
 
-    KRYS_NODISCARD style::LineWidthBox BorderWidth() const noexcept
+    KRYS_NODISCARD css::computed::LineWidthBox BorderWidth() const noexcept
     {
       return {BorderTopWidth(), BorderRightWidth(), BorderBottomWidth(), BorderLeftWidth()};
     }
@@ -260,62 +260,62 @@ namespace krys::web
       return Edges.Bottom();
     }
 
-    KRYS_NODISCARD style::BorderRadiusValue &TopLeftRadius() noexcept
+    KRYS_NODISCARD css::computed::BorderRadiusValue &TopLeftRadius() noexcept
     {
       return Radii.TopLeft();
     }
 
-    KRYS_NODISCARD style::BorderRadiusValue &TopRightRadius() noexcept
+    KRYS_NODISCARD css::computed::BorderRadiusValue &TopRightRadius() noexcept
     {
       return Radii.TopRight();
     }
 
-    KRYS_NODISCARD style::BorderRadiusValue &BottomLeftRadius() noexcept
+    KRYS_NODISCARD css::computed::BorderRadiusValue &BottomLeftRadius() noexcept
     {
       return Radii.BottomLeft();
     }
 
-    KRYS_NODISCARD style::BorderRadiusValue &BottomRightRadius() noexcept
+    KRYS_NODISCARD css::computed::BorderRadiusValue &BottomRightRadius() noexcept
     {
       return Radii.BottomRight();
     }
 
-    KRYS_NODISCARD const style::BorderRadiusValue &TopLeftRadius() const noexcept
+    KRYS_NODISCARD const css::computed::BorderRadiusValue &TopLeftRadius() const noexcept
     {
       return Radii.TopLeft();
     }
 
-    KRYS_NODISCARD const style::BorderRadiusValue &TopRightRadius() const noexcept
+    KRYS_NODISCARD const css::computed::BorderRadiusValue &TopRightRadius() const noexcept
     {
       return Radii.TopRight();
     }
 
-    KRYS_NODISCARD const style::BorderRadiusValue &BottomLeftRadius() const noexcept
+    KRYS_NODISCARD const css::computed::BorderRadiusValue &BottomLeftRadius() const noexcept
     {
       return Radii.BottomLeft();
     }
 
-    KRYS_NODISCARD const style::BorderRadiusValue &BottomRightRadius() const noexcept
+    KRYS_NODISCARD const css::computed::BorderRadiusValue &BottomRightRadius() const noexcept
     {
       return Radii.BottomRight();
     }
 
-    KRYS_NODISCARD const style::CornerShapeValue &TopLeftCornerShape() const noexcept
+    KRYS_NODISCARD const css::computed::CornerShapeValue &TopLeftCornerShape() const noexcept
     {
       return CornerShapes.TopLeft();
     }
 
-    KRYS_NODISCARD const style::CornerShapeValue &TopRightCornerShape() const noexcept
+    KRYS_NODISCARD const css::computed::CornerShapeValue &TopRightCornerShape() const noexcept
     {
       return CornerShapes.TopRight();
     }
 
-    KRYS_NODISCARD const style::CornerShapeValue &BottomLeftCornerShape() const noexcept
+    KRYS_NODISCARD const css::computed::CornerShapeValue &BottomLeftCornerShape() const noexcept
     {
       return CornerShapes.BottomLeft();
     }
 
-    KRYS_NODISCARD const style::CornerShapeValue &BottomRightCornerShape() const noexcept
+    KRYS_NODISCARD const css::computed::CornerShapeValue &BottomRightCornerShape() const noexcept
     {
       return CornerShapes.BottomRight();
     }
@@ -325,8 +325,8 @@ namespace krys::web
     KRYS_NODISCARD bool operator==(const BorderData &) const noexcept = default;
 
     RectEdges<BorderValue> Edges;
-    style::BorderRadius Radii {style::BorderRadiusValue {0_css_px, 0_css_px}};
-    style::CornerShape CornerShapes {style::CornerShapeValue(css::keywords::Round {})};
+    css::computed::BorderRadius Radii {css::computed::BorderRadiusValue {0_css_px, 0_css_px}};
+    css::computed::CornerShape CornerShapes {css::computed::CornerShapeValue(css::keywords::Round {})};
     DataRef<StyleBorderImageData> BorderImage;
   };
 }

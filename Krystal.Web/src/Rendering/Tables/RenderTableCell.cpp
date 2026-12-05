@@ -112,21 +112,21 @@ namespace krys::web
       }
 
       // Rule #1 above.
-      if (border1.Style() == BorderStyle::Hidden)
+      if (border1.Style() == css::computed::BorderStyle::Hidden)
       {
         return false;
       }
-      if (border2.Style() == BorderStyle::Hidden)
+      if (border2.Style() == css::computed::BorderStyle::Hidden)
       {
         return true;
       }
 
       // Rule #2 above.  A style of 'none' has lowest priority and always loses to any other border.
-      if (border2.Style() == BorderStyle::None)
+      if (border2.Style() == css::computed::BorderStyle::None)
       {
         return false;
       }
-      if (border1.Style() == BorderStyle::None)
+      if (border1.Style() == css::computed::BorderStyle::None)
       {
         return true;
       }
@@ -151,7 +151,7 @@ namespace krys::web
                                                      const CollapsedBorderValue &border2) noexcept
     {
       const auto &border = CompareBorders(border1, border2) ? border2 : border1;
-      return border.Style() == BorderStyle::Hidden ? CollapsedBorderValue() : border;
+      return border.Style() == css::computed::BorderStyle::Hidden ? CollapsedBorderValue() : border;
     }
   }
 
@@ -1945,7 +1945,7 @@ namespace krys::web
       LayoutUnit Y1;
       LayoutUnit X2;
       LayoutUnit Y2;
-      BorderStyle Style {BorderStyle::None};
+      css::computed::BorderStyle Style {css::computed::BorderStyle::None};
     };
 
     class CollapsedBorders
@@ -1953,7 +1953,7 @@ namespace krys::web
     public:
       void AddBorder(const CollapsedBorderValue &borderValue, BoxSide borderSide, bool shouldPaint,
                      LayoutUnit x1, LayoutUnit y1, LayoutUnit x2, LayoutUnit y2,
-                     BorderStyle borderStyle) noexcept
+                     css::computed::BorderStyle borderStyle) noexcept
       {
         if (borderValue.Exists() && shouldPaint)
         {
@@ -2075,18 +2075,18 @@ namespace krys::web
                  paintRect.Width() + leftHalfCollapsedBorder + rightHalfCollapsedBorder,
                  paintRect.Height() + topHalfCollapsedBorder + bottomHalfCollapsedBorder);
 
-    BorderStyle topStyle = CollapsedBorderStyle(topVal.Style());
-    BorderStyle bottomStyle = CollapsedBorderStyle(bottomVal.Style());
-    BorderStyle leftStyle = CollapsedBorderStyle(leftVal.Style());
-    BorderStyle rightStyle = CollapsedBorderStyle(rightVal.Style());
+    css::computed::BorderStyle topStyle = CollapsedBorderStyle(topVal.Style());
+    css::computed::BorderStyle bottomStyle = CollapsedBorderStyle(bottomVal.Style());
+    css::computed::BorderStyle leftStyle = CollapsedBorderStyle(leftVal.Style());
+    css::computed::BorderStyle rightStyle = CollapsedBorderStyle(rightVal.Style());
 
-    bool renderTop = topStyle > BorderStyle::Hidden && !topVal.IsTransparent()
+    bool renderTop = topStyle > css::computed::BorderStyle::Hidden && !topVal.IsTransparent()
                      && FloorToDevicePixel(topWidth, deviceScaleFactor);
-    bool renderBottom = bottomStyle > BorderStyle::Hidden && !bottomVal.IsTransparent()
+    bool renderBottom = bottomStyle > css::computed::BorderStyle::Hidden && !bottomVal.IsTransparent()
                         && FloorToDevicePixel(bottomWidth, deviceScaleFactor);
-    bool renderLeft = leftStyle > BorderStyle::Hidden && !leftVal.IsTransparent()
+    bool renderLeft = leftStyle > css::computed::BorderStyle::Hidden && !leftVal.IsTransparent()
                       && FloorToDevicePixel(leftWidth, deviceScaleFactor);
-    bool renderRight = rightStyle > BorderStyle::Hidden && !rightVal.IsTransparent()
+    bool renderRight = rightStyle > css::computed::BorderStyle::Hidden && !rightVal.IsTransparent()
                        && FloorToDevicePixel(rightWidth, deviceScaleFactor);
 
     // We never paint diagonals at the joins.  We simply let the border with the highest

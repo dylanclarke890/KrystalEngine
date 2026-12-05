@@ -360,6 +360,23 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Align/Computed/JustifySelf.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/LegacyPosition.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/OverflowPosition.hpp
+  include/Krystal.Web/Css/Modules/Borders/Computed/BorderImage.hpp
+  include/Krystal.Web/Css/Modules/Borders/Computed/BorderImageOutset.hpp
+  include/Krystal.Web/Css/Modules/Borders/Computed/BorderImageRepeat.hpp
+  include/Krystal.Web/Css/Modules/Borders/Computed/BorderImageSlice.hpp
+  include/Krystal.Web/Css/Modules/Borders/Computed/BorderImageSource.hpp
+  include/Krystal.Web/Css/Modules/Borders/Computed/BorderImageWidth.hpp
+  include/Krystal.Web/Css/Modules/Borders/Computed/BorderRadius.hpp
+  include/Krystal.Web/Css/Modules/Borders/Computed/BorderStyle.hpp
+  include/Krystal.Web/Css/Modules/Borders/Computed/BoxShadow.hpp
+  include/Krystal.Web/Css/Modules/Borders/Computed/CornerShapeValue.hpp
+  include/Krystal.Web/Css/Modules/Borders/Computed/LineWidth.hpp
+  include/Krystal.Web/Css/Modules/Borders/Shadow.hpp
+  include/Krystal.Web/Css/Modules/Borders/ShadowInterpolation.hpp
+  include/Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp
+  include/Krystal.Web/Css/Modules/Borders/Specified/BorderRadius.hpp
+  include/Krystal.Web/Css/Modules/Borders/Specified/BoxShadow.hpp
+  include/Krystal.Web/Css/Modules/Borders/Specified/BoxShadowProperty.hpp
   include/Krystal.Web/Css/Modules/Box/BoxParsing.hpp
   include/Krystal.Web/Css/Modules/Box/Computed/Margin.hpp
   include/Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp
@@ -705,10 +722,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/BasicShapeValue.hpp
   include/Krystal.Web/Css/Values/BorderImageSliceValue.hpp
   include/Krystal.Web/Css/Values/BorderImageWidthValue.hpp
-  include/Krystal.Web/Css/Values/Borders/BorderImage.hpp
-  include/Krystal.Web/Css/Values/Borders/BorderRadius.hpp
-  include/Krystal.Web/Css/Values/Borders/BoxShadow.hpp
-  include/Krystal.Web/Css/Values/Borders/BoxShadowProperty.hpp
   include/Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp
   include/Krystal.Web/Css/Values/ColorSchemeValue.hpp
   include/Krystal.Web/Css/Values/ColorValue.hpp
@@ -843,6 +856,18 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Align/Computed/JustifyContent.cpp
   src/Css/Modules/Align/Computed/JustifyItems.cpp
   src/Css/Modules/Align/Computed/JustifySelf.cpp
+  src/Css/Modules/Borders/Computed/BorderImage.cpp
+  src/Css/Modules/Borders/Computed/BorderImageOutset.cpp
+  src/Css/Modules/Borders/Computed/BorderImageRepeat.cpp
+  src/Css/Modules/Borders/Computed/BorderImageSlice.cpp
+  src/Css/Modules/Borders/Computed/BorderImageSource.cpp
+  src/Css/Modules/Borders/Computed/BorderImageWidth.cpp
+  src/Css/Modules/Borders/Computed/BorderRadius.cpp
+  src/Css/Modules/Borders/Computed/BoxShadow.cpp
+  src/Css/Modules/Borders/Computed/CornerShapeValue.cpp
+  src/Css/Modules/Borders/Computed/LineWidth.cpp
+  src/Css/Modules/Borders/Specified/BorderImage.cpp
+  src/Css/Modules/Borders/Specified/BorderRadius.cpp
   src/Css/Modules/Box/BoxParsing.cpp
   src/Css/Modules/Box/Computed/Margin.cpp
   src/Css/Modules/Box/Computed/MarginTrim.cpp
@@ -1085,8 +1110,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/BasicShapeValue.cpp
   src/Css/Values/BorderImageSliceValue.cpp
   src/Css/Values/BorderImageWidthValue.cpp
-  src/Css/Values/Borders/BorderImage.cpp
-  src/Css/Values/Borders/BorderRadius.cpp
   src/Css/Values/BoxShadowPropertyValue.cpp
   src/Css/Values/ColorSchemeValue.cpp
   src/Css/Values/ColorValue.cpp
@@ -3235,20 +3258,8 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Backgrounds/BackgroundLayer.hpp
   include/Krystal.Web/Style/Values/Backgrounds/BackgroundLayers.hpp
   include/Krystal.Web/Style/Values/Backgrounds/BackgroundSize.hpp
-  include/Krystal.Web/Style/Values/Backgrounds/BorderImage.hpp
-  include/Krystal.Web/Style/Values/Backgrounds/BorderImageOutset.hpp
-  include/Krystal.Web/Style/Values/Backgrounds/BorderImageRepeat.hpp
-  include/Krystal.Web/Style/Values/Backgrounds/BorderImageSlice.hpp
-  include/Krystal.Web/Style/Values/Backgrounds/BorderImageSource.hpp
-  include/Krystal.Web/Style/Values/Backgrounds/BorderImageWidth.hpp
   include/Krystal.Web/Style/Values/Backgrounds/FillLayers.hpp
-  include/Krystal.Web/Style/Values/Backgrounds/LineWidth.hpp
   include/Krystal.Web/Style/Values/Backgrounds/RepeatStyle.hpp
-  include/Krystal.Web/Style/Values/Borders/BorderRadius.hpp
-  include/Krystal.Web/Style/Values/Borders/BoxShadow.hpp
-  include/Krystal.Web/Style/Values/Borders/CornerShapeValue.hpp
-  include/Krystal.Web/Style/Values/Borders/Shadow.hpp
-  include/Krystal.Web/Style/Values/Borders/ShadowInterpolation.hpp
   include/Krystal.Web/Style/Values/Content/Content.hpp
   include/Krystal.Web/Style/Values/Content/Quotes.hpp
   include/Krystal.Web/Style/Values/CounterStyles/CounterStyle.hpp
@@ -3529,17 +3540,7 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Animations/SingleAnimationTimeline.cpp
   src/Style/Values/Backgrounds/BackgroundLayer.cpp
   src/Style/Values/Backgrounds/BackgroundSize.cpp
-  src/Style/Values/Backgrounds/BorderImage.cpp
-  src/Style/Values/Backgrounds/BorderImageOutset.cpp
-  src/Style/Values/Backgrounds/BorderImageRepeat.cpp
-  src/Style/Values/Backgrounds/BorderImageSlice.cpp
-  src/Style/Values/Backgrounds/BorderImageSource.cpp
-  src/Style/Values/Backgrounds/BorderImageWidth.cpp
-  src/Style/Values/Backgrounds/LineWidth.cpp
   src/Style/Values/Backgrounds/RepeatStyle.cpp
-  src/Style/Values/Borders/BorderRadius.cpp
-  src/Style/Values/Borders/BoxShadow.cpp
-  src/Style/Values/Borders/CornerShapeValue.cpp
   src/Style/Values/Content/Content.cpp
   src/Style/Values/Content/Quotes.cpp
   src/Style/Values/CounterStyles/CounterStyle.cpp

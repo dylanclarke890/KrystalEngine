@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Values/Borders/BoxShadowProperty.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BoxShadowProperty.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web::css
@@ -34,14 +34,15 @@ namespace krys::web::css
   class BoxShadowPropertyValue final : public Value
   {
   private:
-    BoxShadowProperty _shadow;
+    css::specified::BoxShadowProperty _shadow;
 
-    explicit BoxShadowPropertyValue(BoxShadowProperty &&shadow) noexcept;
+    explicit BoxShadowPropertyValue(css::specified::BoxShadowProperty &&shadow) noexcept;
 
   public:
-    KRYS_NODISCARD static Ref<BoxShadowPropertyValue> Create(BoxShadowProperty shadow) noexcept;
+    KRYS_NODISCARD static Ref<BoxShadowPropertyValue>
+      Create(css::specified::BoxShadowProperty shadow) noexcept;
 
-    KRYS_NODISCARD const BoxShadowProperty &Shadow() const noexcept
+    KRYS_NODISCARD const css::specified::BoxShadowProperty &Shadow() const noexcept
     {
       return _shadow;
     }

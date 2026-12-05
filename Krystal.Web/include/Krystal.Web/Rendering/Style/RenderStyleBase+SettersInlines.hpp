@@ -279,7 +279,7 @@ namespace krys::web
     _computedStyle.SetMaskBorder(krys::move(image));
   }
 
-  inline void RenderStyleBase::SetBorderImage(style::BorderImage &&image) noexcept
+  inline void RenderStyleBase::SetBorderImage(css::computed::BorderImage &&image) noexcept
   {
     _computedStyle.SetBorderImage(krys::move(image));
   }
@@ -309,7 +309,7 @@ namespace krys::web
     _computedStyle.SetPaddingBox(krys::move(box));
   }
 
-  inline void RenderStyleBase::SetBorderRadius(style::BorderRadiusValue &&size) noexcept
+  inline void RenderStyleBase::SetBorderRadius(css::computed::BorderRadiusValue &&size) noexcept
   {
     _computedStyle.SetBorderRadius(krys::move(size));
   }

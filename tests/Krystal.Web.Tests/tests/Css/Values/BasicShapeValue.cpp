@@ -26,8 +26,8 @@ namespace krys::web::css::tests
     CHECK(CssText(*BasicShapeValue::Create(BasicShape {CircleFunction {
             Circle {.Radius = Circle::Extent {keywords::ClosestSide {}}, .Position = CentrePosition()}}}))
           == "circle(at center center)");
-    CHECK(CssText(*BasicShapeValue::Create(BasicShape {
-            InsetFunction {Inset {.Insets = {LP {1_css_px}}, .Radii = BorderRadius::DefaultValue()}}}))
+    CHECK(CssText(*BasicShapeValue::Create(BasicShape {InsetFunction {
+            Inset {.Insets = {LP {1_css_px}}, .Radii = css::specified::BorderRadius::DefaultValue()}}}))
           == "inset(1px)");
     CHECK(CssText(*BasicShapeValue::Create(
             BasicShape {PathFunction {Path {.Data = {SVGPathByteStream(u8"M 0 0")}}}}))

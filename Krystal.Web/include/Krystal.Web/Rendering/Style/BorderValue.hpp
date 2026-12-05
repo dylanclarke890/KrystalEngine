@@ -25,9 +25,9 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Borders/Computed/LineWidth.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/LineWidth.hpp"
 
 namespace krys::web
 {
@@ -35,8 +35,8 @@ namespace krys::web
   struct BorderValue
   {
     css::computed::Color Color {css::computed::Color::GetCurrentColor()};
-    style::LineWidth Width {style::LineWidth::Length {3.0f}};
-    uint8 Style : 4 {static_cast<uint8>(BorderStyle::None)};
+    css::computed::LineWidth Width {css::computed::LineWidth::Length {3.0f}};
+    uint8 Style : 4 {static_cast<uint8>(css::computed::BorderStyle::None)};
 
     KRYS_NODISCARD bool IsVisible() const noexcept;
 
@@ -46,12 +46,12 @@ namespace krys::web
 
     KRYS_NODISCARD bool HasHiddenStyle() const noexcept
     {
-      return static_cast<BorderStyle>(Style) == BorderStyle::Hidden;
+      return static_cast<css::computed::BorderStyle>(Style) == css::computed::BorderStyle::Hidden;
     }
 
     KRYS_NODISCARD bool HasVisibleStyle() const noexcept
     {
-      return static_cast<BorderStyle>(Style) > BorderStyle::Hidden;
+      return static_cast<css::computed::BorderStyle>(Style) > css::computed::BorderStyle::Hidden;
     }
 
     KRYS_NODISCARD bool operator==(const BorderValue &) const noexcept = default;
@@ -59,6 +59,6 @@ namespace krys::web
 
   inline bool BorderValue::NonZero() const noexcept
   {
-    return Width && static_cast<BorderStyle>(Style) != BorderStyle::None;
+    return Width && static_cast<css::computed::BorderStyle>(Style) != css::computed::BorderStyle::None;
   }
 }

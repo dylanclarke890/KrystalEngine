@@ -233,7 +233,7 @@ namespace krys::web
 
     KRYS_NODISCARD inline float ComputeLineHeight(const style::LineHeight &) const noexcept;
 
-    KRYS_NODISCARD LayoutBoxExtent ImageOutsets(const style::BorderImage &) const noexcept;
+    KRYS_NODISCARD LayoutBoxExtent ImageOutsets(const css::computed::BorderImage &) const noexcept;
 
     KRYS_NODISCARD LayoutBoxExtent ImageOutsets(const style::MaskBorder &) const noexcept;
 
@@ -518,7 +518,8 @@ namespace krys::web
   // Map from zoom-independent style values to computed style values (which take zoom into account).
   KRYS_NODISCARD inline float ApplyZoom(float, const RenderStyle &) noexcept;
 
-  KRYS_NODISCARD constexpr BorderStyle CollapsedBorderStyle(BorderStyle) noexcept;
+  KRYS_NODISCARD constexpr css::computed::BorderStyle
+    CollapsedBorderStyle(css::computed::BorderStyle) noexcept;
 
   KRYS_NODISCARD inline bool PseudoElementRendererIsNeeded(const RenderStyle *) noexcept;
 

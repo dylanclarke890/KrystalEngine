@@ -32,6 +32,8 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/Align/AlignParsing.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Modules/Box/BoxParsing.hpp"
 #include "Krystal.Web/Css/Modules/Break/BreakParsing.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorInterpolationMethodParsing.hpp"
@@ -100,8 +102,6 @@
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
-#include "Krystal.Web/Css/Values/Borders/BorderImage.hpp"
-#include "Krystal.Web/Css/Values/Borders/BorderRadius.hpp"
 #include "Krystal.Web/Css/Values/Grid/GridNamedAreaMap.hpp"
 #include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
 #include "Krystal.Web/Css/Values/GridTemplateAreasValue.hpp"

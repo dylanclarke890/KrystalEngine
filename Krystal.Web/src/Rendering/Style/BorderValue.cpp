@@ -35,6 +35,7 @@ namespace krys::web
 
   bool BorderValue::IsVisible() const noexcept
   {
-    return NonZero() && !IsTransparent() && static_cast<BorderStyle>(Style) != BorderStyle::Hidden;
+    return NonZero() && !IsTransparent()
+           && static_cast<css::computed::BorderStyle>(Style) != css::computed::BorderStyle::Hidden;
   }
 }

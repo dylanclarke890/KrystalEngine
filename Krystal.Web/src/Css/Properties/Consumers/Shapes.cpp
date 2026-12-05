@@ -24,7 +24,6 @@
  */
 
 #include "Krystal.Web/Css/Properties/Consumers/Shapes.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Background.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
@@ -35,6 +34,7 @@
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/BasicShapeValue.hpp"
 #include "Krystal.Web/Css/Values/PathValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
@@ -1099,7 +1099,7 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    Maybe<BorderRadius> radii;
+    Maybe<css::specified::BorderRadius> radii;
     if (ConsumeIdentRaw<ValueId::Round>(args))
     {
       radii = ConsumeUnresolvedBorderRadius(args, state);
@@ -1109,7 +1109,8 @@ namespace krys::web::css::parse_property
       }
     }
 
-    return RectShape {.Edges = krys::move(*edges), .Radii = radii.value_or(BorderRadius::DefaultValue())};
+    return RectShape {.Edges = krys::move(*edges),
+                      .Radii = radii.value_or(css::specified::BorderRadius::DefaultValue())};
   }
 
   // MARK: - <xywh()>
@@ -1131,7 +1132,7 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    Maybe<BorderRadius> radii;
+    Maybe<css::specified::BorderRadius> radii;
     if (ConsumeIdentRaw<ValueId::Round>(args))
     {
       radii = ConsumeUnresolvedBorderRadius(args, state);
@@ -1143,7 +1144,7 @@ namespace krys::web::css::parse_property
 
     return Xywh {.Location = krys::move(*location),
                  .Size = krys::move(*size),
-                 .Radii = radii.value_or(BorderRadius::DefaultValue())};
+                 .Radii = radii.value_or(css::specified::BorderRadius::DefaultValue())};
   }
 
   // MARK: - <inset()>
@@ -1193,7 +1194,7 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    Maybe<BorderRadius> radii;
+    Maybe<css::specified::BorderRadius> radii;
     if (ConsumeIdentRaw<ValueId::Round>(args))
     {
       radii = ConsumeUnresolvedBorderRadius(args, state);
@@ -1203,7 +1204,8 @@ namespace krys::web::css::parse_property
       }
     }
 
-    return Inset {.Insets = krys::move(*insets), .Radii = radii.value_or(BorderRadius::DefaultValue())};
+    return Inset {.Insets = krys::move(*insets),
+                  .Radii = radii.value_or(css::specified::BorderRadius::DefaultValue())};
   }
 
   // MARK: - <basic-shape>

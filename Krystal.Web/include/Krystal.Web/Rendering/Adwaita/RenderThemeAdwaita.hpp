@@ -134,8 +134,8 @@ namespace krys::web
                                                                      const css::computed::MinimumSizePair &,
                                                                      float) const noexcept final;
 
-    KRYS_NODISCARD style::LineWidthBox ControlBorder(StyleAppearance, const FontCascade &,
-                                                     const style::LineWidthBox &, float,
-                                                     const web::Element *) const noexcept final;
+    KRYS_NODISCARD css::computed::LineWidthBox ControlBorder(StyleAppearance, const FontCascade &,
+                                                             const css::computed::LineWidthBox &, float,
+                                                             const web::Element *) const noexcept final;
   };
 }

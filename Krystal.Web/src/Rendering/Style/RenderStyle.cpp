@@ -476,7 +476,7 @@ namespace krys::web
       { return LayoutUnit(length.ResolveZoom(style::ZoomNeeded {})); });
   }
 
-  LayoutBoxExtent RenderStyle::ImageOutsets(const style::BorderImage &image) const noexcept
+  LayoutBoxExtent RenderStyle::ImageOutsets(const css::computed::BorderImage &image) const noexcept
   {
     return {
       ComputeOutset(image.Outset.Values.Top(),

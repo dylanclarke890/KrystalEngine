@@ -14,9 +14,10 @@ namespace krys::web::css::tests
     using LP = LengthPercentage<>;
     using NLP = LengthPercentage<NonNegative>;
 
-    BorderRadius Radii(NLP all)
+    css::specified::BorderRadius Radii(NLP all)
     {
-      return BorderRadius {.Horizontal = {all, all, all, all}, .Vertical = {all, all, all, all}};
+      return css::specified::BorderRadius {.Horizontal = {all, all, all, all},
+                                           .Vertical = {all, all, all, all}};
     }
   }
 
@@ -61,12 +62,12 @@ namespace krys::web::css::tests
 
   TEST_CASE("InsetFunction(Serialise)", "[CSS][Shapes][InsetFunction]")
   {
-    CHECK(SerialiseForTest(
-            InsetFunction {Inset {.Insets = {LP {10_css_px}}, .Radii = BorderRadius::DefaultValue()}})
+    CHECK(SerialiseForTest(InsetFunction {
+            Inset {.Insets = {LP {10_css_px}}, .Radii = css::specified::BorderRadius::DefaultValue()}})
           == u8"inset(10px)");
     CHECK(SerialiseForTest(
             InsetFunction {Inset {.Insets = {LP {1_css_px}, LP {2_css_px}, LP {3_css_px}, LP {2_css_px}},
-                                  .Radii = BorderRadius::DefaultValue()}})
+                                  .Radii = css::specified::BorderRadius::DefaultValue()}})
           == u8"inset(1px 2px 3px)");
     CHECK(SerialiseForTest(InsetFunction {Inset {.Insets = {LP {10_css_px}}, .Radii = Radii(NLP {5_css_px})}})
           == u8"inset(10px round 5px)");
@@ -95,11 +96,12 @@ namespace krys::web::css::tests
       RectShape::Edge {LP {10_css_px}}, RectShape::Edge {keywords::Auto {}},
       RectShape::Edge {LP {20_css_percentage}}, RectShape::Edge {keywords::Auto {}}};
 
-    CHECK(SerialiseForTest(RectFunction {RectShape {.Edges = edges, .Radii = BorderRadius::DefaultValue()}})
+    CHECK(SerialiseForTest(
+            RectFunction {RectShape {.Edges = edges, .Radii = css::specified::BorderRadius::DefaultValue()}})
           == u8"rect(10px auto 20% auto)");
     // All four edges are always written.
-    CHECK(SerialiseForTest(RectFunction {
-            RectShape {.Edges = {RectShape::Edge {LP {1_css_px}}}, .Radii = BorderRadius::DefaultValue()}})
+    CHECK(SerialiseForTest(RectFunction {RectShape {.Edges = {RectShape::Edge {LP {1_css_px}}},
+                                                    .Radii = css::specified::BorderRadius::DefaultValue()}})
           == u8"rect(1px 1px 1px 1px)");
     CHECK(SerialiseForTest(RectFunction {RectShape {.Edges = edges, .Radii = Radii(NLP {5_css_px})}})
           == u8"rect(10px auto 20% auto round 5px)");
@@ -109,19 +111,20 @@ namespace krys::web::css::tests
   {
     CHECK(SerialiseForTest(XywhFunction {Xywh {.Location = {LP {10_css_px}, LP {20_css_px}},
                                                .Size = {NLP {30_css_px}, NLP {40_css_percentage}},
-                                               .Radii = BorderRadius::DefaultValue()}})
+                                               .Radii = css::specified::BorderRadius::DefaultValue()}})
           == u8"xywh(10px 20px 30px 40%)");
     // The size is always written in full.
     CHECK(SerialiseForTest(XywhFunction {Xywh {.Location = {LP {0_css_px}, LP {0_css_px}},
                                                .Size = {NLP {5_css_px}, NLP {5_css_px}},
-                                               .Radii = BorderRadius::DefaultValue()}})
+                                               .Radii = css::specified::BorderRadius::DefaultValue()}})
           == u8"xywh(0px 0px 5px 5px)");
-    CHECK(SerialiseForTest(XywhFunction {Xywh {
-            .Location = {LP {10_css_px}, LP {20_css_px}},
-            .Size = {NLP {30_css_px}, NLP {40_css_px}},
-            .Radii =
-              BorderRadius {.Horizontal = {NLP {1_css_px}, NLP {1_css_px}, NLP {1_css_px}, NLP {1_css_px}},
-                            .Vertical = {NLP {2_css_px}, NLP {2_css_px}, NLP {2_css_px}, NLP {2_css_px}}}}})
+    CHECK(SerialiseForTest(XywhFunction {
+            Xywh {.Location = {LP {10_css_px}, LP {20_css_px}},
+                  .Size = {NLP {30_css_px}, NLP {40_css_px}},
+                  .Radii =
+                    css::specified::BorderRadius {
+                      .Horizontal = {NLP {1_css_px}, NLP {1_css_px}, NLP {1_css_px}, NLP {1_css_px}},
+                      .Vertical = {NLP {2_css_px}, NLP {2_css_px}, NLP {2_css_px}, NLP {2_css_px}}}}})
           == u8"xywh(10px 20px 30px 40px round 1px / 2px)");
   }
 
@@ -129,8 +132,8 @@ namespace krys::web::css::tests
   {
     CHECK(SerialiseForTest(BasicShape {CircleFunction {Circle {.Radius = NLP {1_css_px}}}})
           == u8"circle(1px)");
-    CHECK(SerialiseForTest(BasicShape {
-            InsetFunction {Inset {.Insets = {LP {1_css_px}}, .Radii = BorderRadius::DefaultValue()}}})
+    CHECK(SerialiseForTest(BasicShape {InsetFunction {
+            Inset {.Insets = {LP {1_css_px}}, .Radii = css::specified::BorderRadius::DefaultValue()}}})
           == u8"inset(1px)");
     CHECK(SerialiseForTest(BasicShape {PathFunction {Path {.Data = {SVGPathByteStream(u8"M 0 0")}}}})
           == u8"path(\"M 0 0\")");
@@ -150,9 +153,9 @@ namespace krys::web::css::tests
             Ellipse {.Radii = {NLP {1_css_px}, NLP {1_css_px}}, .Position = CentrePosition()}}});
 
     // `inset(10px)` and `inset(10px round 0px)` are the same value.
-    CHECK(Inset {.Insets = {LP {10_css_px}}, .Radii = BorderRadius::DefaultValue()}
+    CHECK(Inset {.Insets = {LP {10_css_px}}, .Radii = css::specified::BorderRadius::DefaultValue()}
           == Inset {.Insets = {LP {10_css_px}}, .Radii = Radii(NLP {0_css_px})});
-    CHECK(Inset {.Insets = {LP {10_css_px}}, .Radii = BorderRadius::DefaultValue()}
+    CHECK(Inset {.Insets = {LP {10_css_px}}, .Radii = css::specified::BorderRadius::DefaultValue()}
           != Inset {.Insets = {LP {10_css_px}}, .Radii = Radii(NLP {1_css_px})});
   }
 

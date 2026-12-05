@@ -52,11 +52,11 @@ namespace krys::web
            && ColumnSpan == other.ColumnSpan;
   }
 
-  style::LineWidth StyleMultiColData::ColumnRuleWidth() const noexcept
+  css::computed::LineWidth StyleMultiColData::ColumnRuleWidth() const noexcept
   {
     if (!ColumnRule.HasVisibleStyle())
     {
-      return style::LineWidth {0_css_px};
+      return css::computed::LineWidth {0_css_px};
     }
     return ColumnRule.Width;
   }

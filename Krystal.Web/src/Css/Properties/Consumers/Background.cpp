@@ -25,6 +25,10 @@
 
 #include "Krystal.Web/Css/Properties/Consumers/Background.hpp"
 #include "Krystal.Web/Css/Calc/TreeParser.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderRadius.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BoxShadow.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BoxShadowProperty.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Image.hpp"
@@ -41,10 +45,6 @@
 #include "Krystal.Web/Css/Values/BackgroundRepeatValue.hpp"
 #include "Krystal.Web/Css/Values/BorderImageSliceValue.hpp"
 #include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
-#include "Krystal.Web/Css/Values/Borders/BorderImage.hpp"
-#include "Krystal.Web/Css/Values/Borders/BorderRadius.hpp"
-#include "Krystal.Web/Css/Values/Borders/BoxShadow.hpp"
-#include "Krystal.Web/Css/Values/Borders/BoxShadowProperty.hpp"
 #include "Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
@@ -73,7 +73,8 @@ namespace krys::web::css::parse_property
 
   // MARK: - Border Radius
 
-  Maybe<BorderRadius> ConsumeUnresolvedBorderRadius(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::BorderRadius> ConsumeUnresolvedBorderRadius(TokenRange &tokens,
+                                                                    PropertyParserState &state) noexcept
   {
     // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-radius
@@ -98,10 +99,12 @@ namespace krys::web::css::parse_property
 
     if (tokens.IsAtEnd())
     {
-      auto horizontal = CompleteQuadFromArray<BorderRadius::Axis>(krys::move(horizontalRadii));
+      auto horizontal =
+        CompleteQuadFromArray<css::specified::BorderRadius::Axis>(krys::move(horizontalRadii));
       auto vertical = horizontal; // Copy `horizontal` radii to `vertical`.
 
-      return BorderRadius {.Horizontal = krys::move(horizontal), .Vertical = krys::move(vertical)};
+      return css::specified::BorderRadius {.Horizontal = krys::move(horizontal),
+                                           .Vertical = krys::move(vertical)};
     }
 
     if (!ConsumeSlash(tokens))
@@ -124,8 +127,9 @@ namespace krys::web::css::parse_property
       return {};
     }
 
-    return BorderRadius {.Horizontal = CompleteQuadFromArray<BorderRadius::Axis>(krys::move(horizontalRadii)),
-                         .Vertical = CompleteQuadFromArray<BorderRadius::Axis>(krys::move(verticalRadii))};
+    return css::specified::BorderRadius {
+      .Horizontal = CompleteQuadFromArray<css::specified::BorderRadius::Axis>(krys::move(horizontalRadii)),
+      .Vertical = CompleteQuadFromArray<css::specified::BorderRadius::Axis>(krys::move(verticalRadii))};
   }
 
   // MARK: - Border Image
@@ -231,7 +235,7 @@ namespace krys::web::css::parse_property
       overridesWidth == BorderImageWidthOverridesWidthForLength::Yes && hasLength);
   }
 
-  Maybe<BorderImageComponents>
+  Maybe<css::specified::BorderImageComponents>
     ConsumeBorderImageComponents(TokenRange &tokens, PropertyParserState &state,
                                  BorderImageSliceFillDefault defaultFill,
                                  BorderImageWidthOverridesWidthForLength overridesWidth) noexcept
@@ -242,7 +246,7 @@ namespace krys::web::css::parse_property
     //                 || <'border-image-repeat'>
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image
 
-    BorderImageComponents components;
+    css::specified::BorderImageComponents components;
 
     do
     {
@@ -405,8 +409,8 @@ namespace krys::web::css::parse_property
 
   // MARK: - Box Shadows
 
-  KRYS_NODISCARD static Maybe<BoxShadow> ConsumeSingleUnresolvedBoxShadow(TokenRange &tokens,
-                                                                          PropertyParserState &state) noexcept
+  KRYS_NODISCARD static Maybe<css::specified::BoxShadow>
+    ConsumeSingleUnresolvedBoxShadow(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <box-shadow> = <color>? && [<length>{2} <length [0,∞]>? <length>?] && inset?
     // https://drafts.csswg.org/css-backgrounds/#propdef-box-shadow
@@ -510,19 +514,19 @@ namespace krys::web::css::parse_property
 
     tokens = rangeCopy;
 
-    return BoxShadow {.Color = krys::move(color),
-                      .Location = {krys::move(*x), krys::move(*y)},
-                      .Blur = krys::move(blur),
-                      .Spread = krys::move(spread),
-                      .Inset = krys::move(inset)};
+    return css::specified::BoxShadow {.Color = krys::move(color),
+                                      .Location = {krys::move(*x), krys::move(*y)},
+                                      .Blur = krys::move(blur),
+                                      .Spread = krys::move(spread),
+                                      .Inset = krys::move(inset)};
   }
 
-  KRYS_NODISCARD static Maybe<BoxShadowProperty::List>
+  KRYS_NODISCARD static Maybe<css::specified::BoxShadowProperty::List>
     ConsumeUnresolvedBoxShadowList(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     auto rangeCopy = tokens;
 
-    BoxShadowProperty::List list;
+    css::specified::BoxShadowProperty::List list;
 
     do
     {
@@ -540,19 +544,19 @@ namespace krys::web::css::parse_property
     return list;
   }
 
-  KRYS_NODISCARD static Maybe<BoxShadowProperty>
+  KRYS_NODISCARD static Maybe<css::specified::BoxShadowProperty>
     ConsumeUnresolvedBoxShadow(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     if (tokens.Peek().ValueId() == ValueId::None)
     {
       tokens.Discard();
       tokens.DiscardWhitespace();
-      return BoxShadowProperty {keywords::None {}};
+      return css::specified::BoxShadowProperty {keywords::None {}};
     }
 
     if (auto boxShadowList = ConsumeUnresolvedBoxShadowList(tokens, state))
     {
-      return BoxShadowProperty {krys::move(*boxShadowList)};
+      return css::specified::BoxShadowProperty {krys::move(*boxShadowList)};
     }
 
     return {};

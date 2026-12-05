@@ -11,14 +11,14 @@ namespace krys::web::tests
   {
     BorderValue initial;
     CHECK(initial.Color == css::computed::Color::GetCurrentColor());
-    CHECK(static_cast<BorderStyle>(initial.Style) == BorderStyle::None);
+    CHECK(static_cast<css::computed::BorderStyle>(initial.Style) == css::computed::BorderStyle::None);
     // A `none` border has no width to paint.
     CHECK_FALSE(initial.NonZero());
     CHECK_FALSE(initial.IsVisible());
     CHECK_FALSE(initial.HasVisibleStyle());
 
     BorderValue solid;
-    solid.Style = static_cast<uint8>(BorderStyle::Solid);
+    solid.Style = static_cast<uint8>(css::computed::BorderStyle::Solid);
     solid.Color = css::computed::Color {Colour {Colour::black}};
     CHECK(solid.NonZero());
     CHECK(solid.HasVisibleStyle());
@@ -32,7 +32,7 @@ namespace krys::web::tests
     CHECK_FALSE(transparent.IsVisible());
 
     auto hidden = solid;
-    hidden.Style = static_cast<uint8>(BorderStyle::Hidden);
+    hidden.Style = static_cast<uint8>(css::computed::BorderStyle::Hidden);
     CHECK(hidden.HasHiddenStyle());
     CHECK_FALSE(hidden.IsVisible());
 
@@ -48,7 +48,7 @@ namespace krys::web::tests
       CollapsedBorderValue cell {solid, Colour {Colour::black}, BorderPrecedence::Cell,
                                  style::ZoomFactor {1, 1}};
       CHECK(cell.Exists());
-      CHECK(cell.Style() == BorderStyle::Solid);
+      CHECK(cell.Style() == css::computed::BorderStyle::Solid);
       CHECK(cell.Width() == LayoutUnit {3});
       CHECK(cell.Precedence() == BorderPrecedence::Cell);
       CHECK_FALSE(cell.IsTransparent());
@@ -83,8 +83,8 @@ namespace krys::web::tests
     outline.OutlineColor = css::computed::Color {Colour {Colour::black}};
     CHECK(outline.IsVisible());
 
-    CHECK(ToBorderStyle(OutlineStyle::Dashed) == BorderStyle::Dashed);
-    CHECK(ToBorderStyle(OutlineStyle::None) == BorderStyle::None);
+    CHECK(ToBorderStyle(OutlineStyle::Dashed) == css::computed::BorderStyle::Dashed);
+    CHECK(ToBorderStyle(OutlineStyle::None) == css::computed::BorderStyle::None);
     // `auto` has no border style.
     CHECK_FALSE(ToBorderStyle(OutlineStyle::Auto));
   }

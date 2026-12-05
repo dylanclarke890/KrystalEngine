@@ -28,12 +28,13 @@
 
 namespace krys::web::css
 {
-  Ref<BoxShadowPropertyValue> BoxShadowPropertyValue::Create(BoxShadowProperty shadow) noexcept
+  Ref<BoxShadowPropertyValue>
+    BoxShadowPropertyValue::Create(css::specified::BoxShadowProperty shadow) noexcept
   {
     return AdoptRef(*new BoxShadowPropertyValue(krys::move(shadow)));
   }
 
-  BoxShadowPropertyValue::BoxShadowPropertyValue(BoxShadowProperty &&shadow) noexcept
+  BoxShadowPropertyValue::BoxShadowPropertyValue(css::specified::BoxShadowProperty &&shadow) noexcept
       : Value(ValueType::BoxShadowProperty), _shadow(krys::move(shadow))
   {
   }

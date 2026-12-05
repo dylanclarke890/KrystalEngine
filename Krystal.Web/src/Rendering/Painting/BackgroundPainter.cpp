@@ -221,7 +221,7 @@ namespace krys::web
     {
       for (const auto &shadow : style.BoxShadow())
       {
-        if (style::IsInset(shadow))
+        if (css::computed::IsInset(shadow))
         {
           continue;
         }
@@ -1068,7 +1068,7 @@ namespace krys::web
     const auto &zoomFactor = style.UsedZoomForLength();
     for (const auto &shadow : style.BoxShadow())
     {
-      if (style::GetShadowStyle(shadow) != shadowStyle)
+      if (css::computed::GetShadowStyle(shadow) != shadowStyle)
       {
         continue;
       }
@@ -1105,7 +1105,7 @@ namespace krys::web
         return false;
       };
 
-      if (!style::IsInset(shadow))
+      if (!css::computed::IsInset(shadow))
       {
         auto shadowShape = [&]
         {
@@ -1313,7 +1313,7 @@ namespace krys::web
     bool hasOneNormalBoxShadow = false;
     for (const auto &currentShadow : style.BoxShadow())
     {
-      if (style::IsInset(currentShadow))
+      if (css::computed::IsInset(currentShadow))
       {
         continue;
       }

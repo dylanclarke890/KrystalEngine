@@ -615,14 +615,22 @@ namespace krys::web::style
       // In the collapsing border model, 'hidden' suppresses other borders, while 'none'
       // does not, so these style differences can be width differences.
       if (a.GetInheritedFlags().BorderCollapse
-          && ((a.BorderTopStyle() == BorderStyle::Hidden && b.BorderTopStyle() == BorderStyle::None)
-              || (a.BorderTopStyle() == BorderStyle::None && b.BorderTopStyle() == BorderStyle::Hidden)
-              || (a.BorderBottomStyle() == BorderStyle::Hidden && b.BorderBottomStyle() == BorderStyle::None)
-              || (a.BorderBottomStyle() == BorderStyle::None && b.BorderBottomStyle() == BorderStyle::Hidden)
-              || (a.BorderLeftStyle() == BorderStyle::Hidden && b.BorderLeftStyle() == BorderStyle::None)
-              || (a.BorderLeftStyle() == BorderStyle::None && b.BorderLeftStyle() == BorderStyle::Hidden)
-              || (a.BorderRightStyle() == BorderStyle::Hidden && b.BorderRightStyle() == BorderStyle::None)
-              || (a.BorderRightStyle() == BorderStyle::None && b.BorderRightStyle() == BorderStyle::Hidden)))
+          && ((a.BorderTopStyle() == css::computed::BorderStyle::Hidden
+               && b.BorderTopStyle() == css::computed::BorderStyle::None)
+              || (a.BorderTopStyle() == css::computed::BorderStyle::None
+                  && b.BorderTopStyle() == css::computed::BorderStyle::Hidden)
+              || (a.BorderBottomStyle() == css::computed::BorderStyle::Hidden
+                  && b.BorderBottomStyle() == css::computed::BorderStyle::None)
+              || (a.BorderBottomStyle() == css::computed::BorderStyle::None
+                  && b.BorderBottomStyle() == css::computed::BorderStyle::Hidden)
+              || (a.BorderLeftStyle() == css::computed::BorderStyle::Hidden
+                  && b.BorderLeftStyle() == css::computed::BorderStyle::None)
+              || (a.BorderLeftStyle() == css::computed::BorderStyle::None
+                  && b.BorderLeftStyle() == css::computed::BorderStyle::Hidden)
+              || (a.BorderRightStyle() == css::computed::BorderStyle::Hidden
+                  && b.BorderRightStyle() == css::computed::BorderStyle::None)
+              || (a.BorderRightStyle() == css::computed::BorderStyle::None
+                  && b.BorderRightStyle() == css::computed::BorderStyle::Hidden)))
       {
         return true;
       }

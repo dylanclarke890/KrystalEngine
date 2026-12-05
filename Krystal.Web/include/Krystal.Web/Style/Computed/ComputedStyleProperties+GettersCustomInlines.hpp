@@ -108,27 +108,27 @@ namespace krys::web::style
   // FIXME: Support properties where the getter returns a different value than the setter checks for equality
   // or rename these to be used*() and generate the real getters.
 
-  inline LineWidth ComputedStyleProperties::BorderBottomWidth() const noexcept
+  inline css::computed::LineWidth ComputedStyleProperties::BorderBottomWidth() const noexcept
   {
     return Border().BorderBottomWidth();
   }
 
-  inline LineWidth ComputedStyleProperties::BorderLeftWidth() const noexcept
+  inline css::computed::LineWidth ComputedStyleProperties::BorderLeftWidth() const noexcept
   {
     return Border().BorderLeftWidth();
   }
 
-  inline LineWidth ComputedStyleProperties::BorderRightWidth() const noexcept
+  inline css::computed::LineWidth ComputedStyleProperties::BorderRightWidth() const noexcept
   {
     return Border().BorderRightWidth();
   }
 
-  inline LineWidth ComputedStyleProperties::BorderTopWidth() const noexcept
+  inline css::computed::LineWidth ComputedStyleProperties::BorderTopWidth() const noexcept
   {
     return Border().BorderTopWidth();
   }
 
-  inline LineWidth ComputedStyleProperties::ColumnRuleWidth() const noexcept
+  inline css::computed::LineWidth ComputedStyleProperties::ColumnRuleWidth() const noexcept
   {
     return _nonInheritedData->MiscData->MultiCol->ColumnRuleWidth();
   }

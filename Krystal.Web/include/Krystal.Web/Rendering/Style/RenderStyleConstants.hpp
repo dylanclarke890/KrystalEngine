@@ -100,22 +100,6 @@ namespace krys::web
     All,
   };
 
-  // These have been defined in the order of their precedence for border-collapsing. Do
-  // not change this order! This order also must match the order in css-value-keywords.in.
-  enum class BorderStyle : uint8
-  {
-    None,
-    Hidden,
-    Inset,
-    Groove,
-    Outset,
-    Ridge,
-    Dotted,
-    Dashed,
-    Solid,
-    Double,
-  };
-
   enum class BorderPrecedence : uint8
   {
     Off,

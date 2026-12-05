@@ -29,6 +29,7 @@
 #include "Krystal.Core/Time/MonotonicTime.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Computed/LineWidth.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/Padding.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorOptions.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp"
@@ -39,7 +40,6 @@
 #include "Krystal.Web/Platform/Choosers/PopupMenuStyle.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Style/StyleAppearance.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/LineWidth.hpp"
 
 namespace krys::web
 {
@@ -771,10 +771,9 @@ namespace krys::web
                                                                      float zoomFactor) const noexcept;
 
     // Allows the theme to modify the existing border.
-    KRYS_NODISCARD virtual style::LineWidthBox ControlBorder(StyleAppearance, const FontCascade &,
-                                                             const style::LineWidthBox &zoomedBox,
-                                                             float zoomFactor,
-                                                             const web::Element *) const noexcept;
+    KRYS_NODISCARD virtual css::computed::LineWidthBox
+      ControlBorder(StyleAppearance, const FontCascade &, const css::computed::LineWidthBox &zoomedBox,
+                    float zoomFactor, const web::Element *) const noexcept;
 
     // Whether or not whitespace: pre should be forced on always.
     KRYS_NODISCARD virtual bool ControlRequiresPreWhiteSpace(StyleAppearance) const noexcept

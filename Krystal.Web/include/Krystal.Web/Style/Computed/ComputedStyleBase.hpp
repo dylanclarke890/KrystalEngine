@@ -32,6 +32,7 @@
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Computed/BorderStyle.hpp"
 #include "Krystal.Web/Css/Modules/Break/Computed/BoxDecorationBreak.hpp"
 #include "Krystal.Web/Css/Modules/Break/Computed/BreakBetween.hpp"
 #include "Krystal.Web/Css/Modules/Break/Computed/BreakInside.hpp"
@@ -99,22 +100,38 @@ namespace krys::web
 
   using IntOutsets = RectEdges<int>;
 
+  namespace style
+  {
+    template <typename>
+    struct Shadows;
+  }
+
   namespace css::computed
   {
     struct AlignContent;
     struct AlignItems;
     struct AlignSelf;
     struct AspectRatio;
+    struct BorderImage;
+    struct BorderImageOutset;
+    struct BorderImageRepeat;
+    struct BorderImageSlice;
+    struct BorderImageSource;
+    struct BorderImageWidth;
+    struct BorderRadius;
+    struct BoxShadow;
     struct Color;
     struct ColorScheme;
     struct Contain;
     struct ContainIntrinsicSize;
     struct ContainerNames;
+    struct CornerShapeValue;
     struct DynamicRangeLimit;
     struct GapGutter;
     struct JustifyContent;
     struct JustifyItems;
     struct JustifySelf;
+    struct LineWidth;
     struct MarginEdge;
     struct MarginTrim;
     struct MaximumSize;
@@ -126,7 +143,10 @@ namespace krys::web
     struct Widows;
     struct ZIndex;
 
+    using BorderRadiusValue = MinimallySerialisingSpaceSeparatedSize<style::LengthPercentage<NonNegative>>;
     using BorderSpacing = MinimallySerialisingSpaceSeparatedSize<style::Length<NonNegativeUnzoomed>>;
+    using BoxShadows = style::Shadows<BoxShadow>;
+    using LineWidthBox = MinimallySerialisingSpaceSeparatedRectEdges<LineWidth>;
     using MarginBox = MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
     using Order = style::Integer<>;
     using PaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
@@ -146,20 +166,11 @@ namespace krys::web
     struct BackgroundSize;
     struct BlockEllipsis;
     struct BlockStepSize;
-    struct BorderImage;
-    struct BorderImageOutset;
-    struct BorderImageRepeat;
-    struct BorderImageSlice;
-    struct BorderImageSource;
-    struct BorderImageWidth;
-    struct BorderRadius;
-    struct BoxShadow;
     struct Clip;
     struct ClipPath;
     struct ColumnCount;
     struct ColumnWidth;
     struct Content;
-    struct CornerShapeValue;
     struct Cursor;
     struct Filter;
     struct FlexBasis;
@@ -190,7 +201,6 @@ namespace krys::web
     struct LetterSpacing;
     struct LineFitEdge;
     struct LineHeight;
-    struct LineWidth;
     struct ListStyleType;
     struct MaskBorder;
     struct MaskBorderOutset;
@@ -289,17 +299,12 @@ namespace krys::web
 
     template <typename>
     struct CoordinatedValueList;
-    template <typename>
-    struct Shadows;
 
     using Animations = CoordinatedValueList<Animation>;
     using BackgroundLayers = CoordinatedValueList<BackgroundLayer>;
-    using BorderRadiusValue = css::MinimallySerialisingSpaceSeparatedSize<LengthPercentage<css::NonNegative>>;
-    using BoxShadows = Shadows<BoxShadow>;
     using FlexGrow = Number<css::NonNegative, float>;
     using FlexShrink = Number<css::NonNegative, float>;
     using InsetBox = css::MinimallySerialisingSpaceSeparatedRectEdges<InsetEdge>;
-    using LineWidthBox = css::MinimallySerialisingSpaceSeparatedRectEdges<LineWidth>;
     using MaskLayers = CoordinatedValueList<MaskLayer>;
     using ObjectPosition = Position;
     using PerspectiveOrigin = Position;
@@ -642,9 +647,9 @@ namespace krys::web
 
       inline const BackgroundLayers &BackgroundLayers() const;
 
-      inline const BorderImage &BorderImage() const;
+      inline const css::computed::BorderImage &BorderImage() const;
 
-      inline const BorderRadius &BorderRadii() const;
+      inline const css::computed::BorderRadius &BorderRadii() const;
 
       inline const InsetBox &GetInsetBox() const;
 
@@ -670,13 +675,13 @@ namespace krys::web
 
       inline const ViewTimelines &GetViewTimelines() const;
 
-      KRYS_NODISCARD inline LineWidthBox BorderWidth() const noexcept;
+      KRYS_NODISCARD inline css::computed::LineWidthBox BorderWidth() const noexcept;
 
       inline void SetBackgroundLayers(style::BackgroundLayers &&) noexcept;
 
-      inline void SetBorderImage(style::BorderImage &&) noexcept;
+      inline void SetBorderImage(css::computed::BorderImage &&) noexcept;
 
-      inline void SetBorderRadius(BorderRadiusValue &&) noexcept;
+      inline void SetBorderRadius(css::computed::BorderRadiusValue &&) noexcept;
 
       inline void SetBorderTop(BorderValue &&) noexcept;
 
