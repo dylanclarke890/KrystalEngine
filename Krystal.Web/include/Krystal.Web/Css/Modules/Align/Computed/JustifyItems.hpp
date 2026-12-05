@@ -24,13 +24,13 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Align/Computed/BaselineAlignmentPreference.hpp"
+#include "Krystal.Web/Css/Modules/Align/Computed/LegacyPosition.hpp"
+#include "Krystal.Web/Css/Modules/Align/Computed/OverflowPosition.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
-#include "Krystal.Web/Style/Values/Align/BaselineAlignmentPreference.hpp"
-#include "Krystal.Web/Style/Values/Align/LegacyPosition.hpp"
-#include "Krystal.Web/Style/Values/Align/OverflowPosition.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'justify-items'> = normal | stretch | <baseline-position> | <overflow-position>? [ <self-position> |
   // left | right ] | legacy | legacy && [ left | right | center ]
@@ -40,33 +40,33 @@ namespace krys::web::style
   // https://drafts.csswg.org/css-anchor-position-1/#anchor-center
   struct JustifyItems
   {
-    constexpr JustifyItems(css::keywords::Normal) noexcept;
+    constexpr JustifyItems(keywords::Normal) noexcept;
 
-    constexpr JustifyItems(css::keywords::Stretch) noexcept;
+    constexpr JustifyItems(keywords::Stretch) noexcept;
 
-    constexpr JustifyItems(css::keywords::Baseline, Maybe<BaselineAlignmentPreference> = null) noexcept;
+    constexpr JustifyItems(keywords::Baseline, Maybe<BaselineAlignmentPreference> = null) noexcept;
 
-    constexpr JustifyItems(css::keywords::Center, Maybe<OverflowPosition> = null) noexcept;
+    constexpr JustifyItems(keywords::Center, Maybe<OverflowPosition> = null) noexcept;
 
-    constexpr JustifyItems(css::keywords::Start, Maybe<OverflowPosition> = null) noexcept;
+    constexpr JustifyItems(keywords::Start, Maybe<OverflowPosition> = null) noexcept;
 
-    constexpr JustifyItems(css::keywords::End, Maybe<OverflowPosition> = null) noexcept;
+    constexpr JustifyItems(keywords::End, Maybe<OverflowPosition> = null) noexcept;
 
-    constexpr JustifyItems(css::keywords::SelfStart, Maybe<OverflowPosition> = null) noexcept;
+    constexpr JustifyItems(keywords::SelfStart, Maybe<OverflowPosition> = null) noexcept;
 
-    constexpr JustifyItems(css::keywords::SelfEnd, Maybe<OverflowPosition> = null) noexcept;
+    constexpr JustifyItems(keywords::SelfEnd, Maybe<OverflowPosition> = null) noexcept;
 
-    constexpr JustifyItems(css::keywords::FlexStart, Maybe<OverflowPosition> = null) noexcept;
+    constexpr JustifyItems(keywords::FlexStart, Maybe<OverflowPosition> = null) noexcept;
 
-    constexpr JustifyItems(css::keywords::FlexEnd, Maybe<OverflowPosition> = null) noexcept;
+    constexpr JustifyItems(keywords::FlexEnd, Maybe<OverflowPosition> = null) noexcept;
 
-    constexpr JustifyItems(css::keywords::Left, Maybe<OverflowPosition> = null) noexcept;
+    constexpr JustifyItems(keywords::Left, Maybe<OverflowPosition> = null) noexcept;
 
-    constexpr JustifyItems(css::keywords::Right, Maybe<OverflowPosition> = null) noexcept;
+    constexpr JustifyItems(keywords::Right, Maybe<OverflowPosition> = null) noexcept;
 
-    constexpr JustifyItems(css::keywords::AnchorCenter, Maybe<OverflowPosition> = null) noexcept;
+    constexpr JustifyItems(keywords::AnchorCenter, Maybe<OverflowPosition> = null) noexcept;
 
-    constexpr JustifyItems(css::keywords::Legacy, Maybe<LegacyPosition> = null) noexcept;
+    constexpr JustifyItems(keywords::Legacy, Maybe<LegacyPosition> = null) noexcept;
 
     KRYS_NODISCARD constexpr bool IsNormal() const noexcept
     {
@@ -225,71 +225,71 @@ namespace krys::web::style
 
   static_assert(sizeof(JustifyItems) == 1);
 
-  constexpr JustifyItems::JustifyItems(css::keywords::Normal) noexcept : JustifyItems {PrimaryKind::Normal}
+  constexpr JustifyItems::JustifyItems(keywords::Normal) noexcept : JustifyItems {PrimaryKind::Normal}
   {
   }
 
-  constexpr JustifyItems::JustifyItems(css::keywords::Stretch) noexcept : JustifyItems {PrimaryKind::Stretch}
+  constexpr JustifyItems::JustifyItems(keywords::Stretch) noexcept : JustifyItems {PrimaryKind::Stretch}
   {
   }
 
-  constexpr JustifyItems::JustifyItems(css::keywords::Baseline,
+  constexpr JustifyItems::JustifyItems(keywords::Baseline,
                                        Maybe<BaselineAlignmentPreference> preference) noexcept
       : JustifyItems {PrimaryKind::Baseline, preference}
   {
   }
 
-  constexpr JustifyItems::JustifyItems(css::keywords::Center, Maybe<OverflowPosition> overflow) noexcept
+  constexpr JustifyItems::JustifyItems(keywords::Center, Maybe<OverflowPosition> overflow) noexcept
       : JustifyItems {PrimaryKind::Center, overflow}
   {
   }
 
-  constexpr JustifyItems::JustifyItems(css::keywords::Start, Maybe<OverflowPosition> overflow) noexcept
+  constexpr JustifyItems::JustifyItems(keywords::Start, Maybe<OverflowPosition> overflow) noexcept
       : JustifyItems {PrimaryKind::Start, overflow}
   {
   }
 
-  constexpr JustifyItems::JustifyItems(css::keywords::End, Maybe<OverflowPosition> overflow) noexcept
+  constexpr JustifyItems::JustifyItems(keywords::End, Maybe<OverflowPosition> overflow) noexcept
       : JustifyItems {PrimaryKind::End, overflow}
   {
   }
 
-  constexpr JustifyItems::JustifyItems(css::keywords::SelfStart, Maybe<OverflowPosition> overflow) noexcept
+  constexpr JustifyItems::JustifyItems(keywords::SelfStart, Maybe<OverflowPosition> overflow) noexcept
       : JustifyItems {PrimaryKind::SelfStart, overflow}
   {
   }
 
-  constexpr JustifyItems::JustifyItems(css::keywords::SelfEnd, Maybe<OverflowPosition> overflow) noexcept
+  constexpr JustifyItems::JustifyItems(keywords::SelfEnd, Maybe<OverflowPosition> overflow) noexcept
       : JustifyItems {PrimaryKind::SelfEnd, overflow}
   {
   }
 
-  constexpr JustifyItems::JustifyItems(css::keywords::FlexStart, Maybe<OverflowPosition> overflow) noexcept
+  constexpr JustifyItems::JustifyItems(keywords::FlexStart, Maybe<OverflowPosition> overflow) noexcept
       : JustifyItems {PrimaryKind::FlexStart, overflow}
   {
   }
 
-  constexpr JustifyItems::JustifyItems(css::keywords::FlexEnd, Maybe<OverflowPosition> overflow) noexcept
+  constexpr JustifyItems::JustifyItems(keywords::FlexEnd, Maybe<OverflowPosition> overflow) noexcept
       : JustifyItems {PrimaryKind::FlexEnd, overflow}
   {
   }
 
-  constexpr JustifyItems::JustifyItems(css::keywords::Left, Maybe<OverflowPosition> overflow) noexcept
+  constexpr JustifyItems::JustifyItems(keywords::Left, Maybe<OverflowPosition> overflow) noexcept
       : JustifyItems {PrimaryKind::Left, overflow}
   {
   }
 
-  constexpr JustifyItems::JustifyItems(css::keywords::Right, Maybe<OverflowPosition> overflow) noexcept
+  constexpr JustifyItems::JustifyItems(keywords::Right, Maybe<OverflowPosition> overflow) noexcept
       : JustifyItems {PrimaryKind::Right, overflow}
   {
   }
 
-  constexpr JustifyItems::JustifyItems(css::keywords::AnchorCenter, Maybe<OverflowPosition> overflow) noexcept
+  constexpr JustifyItems::JustifyItems(keywords::AnchorCenter, Maybe<OverflowPosition> overflow) noexcept
       : JustifyItems {PrimaryKind::AnchorCenter, overflow}
   {
   }
 
-  constexpr JustifyItems::JustifyItems(css::keywords::Legacy, Maybe<LegacyPosition> position) noexcept
+  constexpr JustifyItems::JustifyItems(keywords::Legacy, Maybe<LegacyPosition> position) noexcept
       : JustifyItems {PrimaryKind::Legacy, position}
   {
   }
@@ -382,44 +382,44 @@ namespace krys::web::style
 
     switch (Primary())
     {
-      case PrimaryKind::Normal:  return visitor(css::keywords::Normal {});
-      case PrimaryKind::Stretch: return visitor(css::keywords::Stretch {});
+      case PrimaryKind::Normal:  return visitor(keywords::Normal {});
+      case PrimaryKind::Stretch: return visitor(keywords::Stretch {});
       case PrimaryKind::Baseline:
-        return VisitBaselineAlignmentPreference(css::keywords::Baseline {}, GetBaselineAlignmentPreference(),
+        return VisitBaselineAlignmentPreference(keywords::Baseline {}, GetBaselineAlignmentPreference(),
                                                 visitor);
       case PrimaryKind::Center:
-        return VisitOverflowPosition(css::keywords::Center {}, GetOverflowPosition(), visitor);
+        return VisitOverflowPosition(keywords::Center {}, GetOverflowPosition(), visitor);
       case PrimaryKind::Start:
-        return VisitOverflowPosition(css::keywords::Start {}, GetOverflowPosition(), visitor);
-      case PrimaryKind::End:
-        return VisitOverflowPosition(css::keywords::End {}, GetOverflowPosition(), visitor);
+        return VisitOverflowPosition(keywords::Start {}, GetOverflowPosition(), visitor);
+      case PrimaryKind::End: return VisitOverflowPosition(keywords::End {}, GetOverflowPosition(), visitor);
       case PrimaryKind::SelfStart:
-        return VisitOverflowPosition(css::keywords::SelfStart {}, GetOverflowPosition(), visitor);
+        return VisitOverflowPosition(keywords::SelfStart {}, GetOverflowPosition(), visitor);
       case PrimaryKind::SelfEnd:
-        return VisitOverflowPosition(css::keywords::SelfEnd {}, GetOverflowPosition(), visitor);
+        return VisitOverflowPosition(keywords::SelfEnd {}, GetOverflowPosition(), visitor);
       case PrimaryKind::FlexStart:
-        return VisitOverflowPosition(css::keywords::FlexStart {}, GetOverflowPosition(), visitor);
+        return VisitOverflowPosition(keywords::FlexStart {}, GetOverflowPosition(), visitor);
       case PrimaryKind::FlexEnd:
-        return VisitOverflowPosition(css::keywords::FlexEnd {}, GetOverflowPosition(), visitor);
-      case PrimaryKind::Left:
-        return VisitOverflowPosition(css::keywords::Left {}, GetOverflowPosition(), visitor);
+        return VisitOverflowPosition(keywords::FlexEnd {}, GetOverflowPosition(), visitor);
+      case PrimaryKind::Left: return VisitOverflowPosition(keywords::Left {}, GetOverflowPosition(), visitor);
       case PrimaryKind::Right:
-        return VisitOverflowPosition(css::keywords::Right {}, GetOverflowPosition(), visitor);
+        return VisitOverflowPosition(keywords::Right {}, GetOverflowPosition(), visitor);
       case PrimaryKind::AnchorCenter:
-        return VisitOverflowPosition(css::keywords::AnchorCenter {}, GetOverflowPosition(), visitor);
-      case PrimaryKind::Legacy:
-        return VisitLegacyPosition(css::keywords::Legacy {}, GetLegacyPosition(), visitor);
+        return VisitOverflowPosition(keywords::AnchorCenter {}, GetOverflowPosition(), visitor);
+      case PrimaryKind::Legacy: return VisitLegacyPosition(keywords::Legacy {}, GetLegacyPosition(), visitor);
     }
     krys_unreachable();
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<JustifyItems>
+  struct CSSValueConversion<css::computed::JustifyItems>
   {
-    KRYS_NODISCARD JustifyItems operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::JustifyItems operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::JustifyItems)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::JustifyItems)

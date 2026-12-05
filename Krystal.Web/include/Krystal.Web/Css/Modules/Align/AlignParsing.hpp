@@ -29,7 +29,9 @@
 
 namespace krys::web::css
 {
+  struct PropertyParserResult;
   struct PropertyParserState;
+  class PropertyShorthand;
   class TokenRange;
   class Value;
 
@@ -59,5 +61,11 @@ namespace krys::web::css
     /// @grammar <'justify-items'>
     /// @see https://drafts.csswg.org/css-align/#propdef-justify-items
     KRYS_NODISCARD RefPtr<Value> ConsumeJustifyItems(TokenRange &tokens, PropertyParserState &state) noexcept;
+
+    /// @brief Parses `place-content`, `place-items`, `place-self` or `gap` into its two longhands: the second
+    /// repeats the first when it's omitted.
+    KRYS_NODISCARD bool ConsumeAlignShorthand(TokenRange &tokens, PropertyParserState &state,
+                                              const PropertyShorthand &shorthand,
+                                              PropertyParserResult &result) noexcept;
   }
 }

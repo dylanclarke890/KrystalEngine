@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Web/Css/Modules/Align/Computed/GapGutter.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerName.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
 #include "Krystal.Web/Style/Scope/NameScope.hpp"
 #include "Krystal.Web/Style/Scope/ScopedName.hpp"
-#include "Krystal.Web/Style/Values/Align/GapGutter.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/AnchorName.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionAnchor.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionArea.hpp"
@@ -164,8 +164,8 @@ namespace krys::web
 
     css::computed::ContainerNames ContainerNames;
 
-    style::GapGutter ColumnGap;
-    style::GapGutter RowGap;
+    css::computed::GapGutter ColumnGap;
+    css::computed::GapGutter RowGap;
 
     style::ItemTolerance ItemTolerance;
 

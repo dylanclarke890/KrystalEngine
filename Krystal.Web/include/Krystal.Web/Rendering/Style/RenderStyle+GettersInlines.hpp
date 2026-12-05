@@ -843,7 +843,8 @@ namespace krys::web
 
   // MARK: logical grid values
 
-  inline const style::GapGutter &RenderStyle::Gap(style::GridTrackSizingDirection direction) const noexcept
+  inline const css::computed::GapGutter &
+    RenderStyle::Gap(style::GridTrackSizingDirection direction) const noexcept
   {
     return direction == style::GridTrackSizingDirection::Columns ? ColumnGap() : RowGap();
   }

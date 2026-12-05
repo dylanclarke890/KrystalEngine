@@ -23,9 +23,12 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Properties/Consumers/Align.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Align/AlignParsing.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 
@@ -641,5 +644,45 @@ namespace krys::web::css::parse_property
         return nullptr;
       }
     }
+  }
+
+  bool ConsumeAlignShorthand(TokenRange &tokens, PropertyParserState &state,
+                             const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
+  {
+    // Used to implement the rules in CSS Align for the following shorthands:
+    //   <'place-content'> https://drafts.csswg.org/css-align/#propdef-place-content
+    //   <'place-items'>   https://drafts.csswg.org/css-align/#propdef-place-items
+    //   <'place-self'>    https://drafts.csswg.org/css-align/#propdef-place-self
+    //   <'gap'>           https://drafts.csswg.org/css-align/#propdef-gap
+
+    krys_debug_assert(shorthand.Id() == state.CurrentProperty);
+    krys_debug_assert(shorthand.Size() == 2);
+    auto longhands = shorthand.Properties();
+
+    auto rangeCopy = tokens;
+
+    RefPtr prop1 = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[0], state);
+    if (!prop1)
+    {
+      return false;
+    }
+
+    // If there are no more tokens, that prop2 should use re-use the original tokens. This is the equivalent
+    // of copying and validating prop1.
+    if (tokens.IsAtEnd())
+    {
+      tokens = rangeCopy;
+    }
+
+    RefPtr prop2 = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[1], state);
+    if (!prop2 || !tokens.IsAtEnd())
+    {
+      return false;
+    }
+
+    result.AddPropertyForCurrentShorthand(state, longhands[0], krys::move(prop1));
+    result.AddPropertyForCurrentShorthand(state, longhands[1], krys::move(prop2));
+
+    return true;
   }
 }

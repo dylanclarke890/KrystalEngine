@@ -26,11 +26,11 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <overflow-position> = unsafe | safe
   // https://drafts.csswg.org/css-align/#typedef-overflow-position
-  using OverflowPosition = Variant<css::keywords::Unsafe, css::keywords::Safe>;
+  using OverflowPosition = Variant<keywords::Unsafe, keywords::Safe>;
 
   // Used by alignment types in bitfields.
   enum class OverflowPositionKind : uint8
@@ -47,8 +47,8 @@ namespace krys::web::style
       return OverflowPositionKind::None;
     }
     return krys::SwitchOn(
-      *overflow, [](css::keywords::Unsafe) { return OverflowPositionKind::Unsafe; },
-      [](css::keywords::Safe) { return OverflowPositionKind::Safe; });
+      *overflow, [](keywords::Unsafe) { return OverflowPositionKind::Unsafe; },
+      [](keywords::Safe) { return OverflowPositionKind::Safe; });
   }
 
   constexpr decltype(auto) VisitOverflowPosition(auto &&primaryKeyword, OverflowPositionKind kind,
@@ -58,9 +58,9 @@ namespace krys::web::style
     {
       case OverflowPositionKind::None: return visitor(primaryKeyword);
       case OverflowPositionKind::Unsafe:
-        return visitor(css::SpaceSeparatedTuple {css::keywords::Unsafe {}, primaryKeyword});
+        return visitor(SpaceSeparatedTuple {keywords::Unsafe {}, primaryKeyword});
       case OverflowPositionKind::Safe:
-        return visitor(css::SpaceSeparatedTuple {css::keywords::Safe {}, primaryKeyword});
+        return visitor(SpaceSeparatedTuple {keywords::Safe {}, primaryKeyword});
     }
     krys_unreachable();
   }

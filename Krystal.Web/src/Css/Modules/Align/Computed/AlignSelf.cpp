@@ -23,15 +23,18 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Align/AlignItems.hpp"
+#include "Krystal.Web/Css/Modules/Align/Computed/AlignSelf.hpp"
+#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include "Krystal.Web/Style/AnchorPositionEvaluator.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  StyleSelfAlignmentData AlignItems::Resolve(Maybe<StyleSelfAlignmentData> valueForNormal) const noexcept
+  StyleSelfAlignmentData AlignSelf::Resolve(Maybe<StyleSelfAlignmentData> valueForNormalOrAuto) const noexcept
   {
     auto resolveOverflowPosition = [&](auto itemPosition) -> StyleSelfAlignmentData
     {
@@ -50,7 +53,8 @@ namespace krys::web::style
 
     switch (Primary())
     {
-      case PrimaryKind::Normal:  return valueForNormal.value_or(ItemPosition::Normal);
+      case PrimaryKind::Auto:    return valueForNormalOrAuto.value_or(ItemPosition::Auto);
+      case PrimaryKind::Normal:  return valueForNormalOrAuto.value_or(ItemPosition::Normal);
       case PrimaryKind::Stretch: return {ItemPosition::Stretch};
       case PrimaryKind::Baseline:
         if (GetBaselineAlignmentPreference() == BaselineAlignmentPreferenceKind::Last)
@@ -69,15 +73,33 @@ namespace krys::web::style
     }
     krys_unreachable();
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
-  AlignItems CSSValueConversion<AlignItems>::operator()(BuilderState &state, const css::Value &value) noexcept
+  css::computed::AlignSelf
+    CSSValueConversion<css::computed::AlignSelf>::operator()(BuilderState &state,
+                                                             const css::Value &value) noexcept
   {
+    auto applyPositionTryFallbackTactics = [](auto &state, auto position) -> css::ValueId
+    {
+      // Flip the position according to position-try fallback, if specified.
+      if (const auto &positionTryFallback = state.GetPositionTryFallback())
+      {
+        position = AnchorPositionEvaluator::ResolvePositionTryFallbackValueForSelfPosition(
+          state.CssPropertyId(), position, state.Style().GetWritingMode(), *positionTryFallback);
+      }
+      return position;
+    };
+
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
-      switch (primitiveValue->ValueId())
+      switch (applyPositionTryFallbackTactics(state, primitiveValue->ValueId()))
       {
+        // auto
+        case css::ValueId::Auto:         return css::keywords::Auto {};
         // normal
         case css::ValueId::Normal:       return css::keywords::Normal {};
         // stretch
@@ -93,29 +115,30 @@ namespace krys::web::style
         case css::ValueId::FlexStart:    return css::keywords::FlexStart {};
         case css::ValueId::FlexEnd:      return css::keywords::FlexEnd {};
         case css::ValueId::AnchorCenter: return css::keywords::AnchorCenter {};
-        default:                         state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
+        default:                         state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Auto {};
       }
     }
 
     auto pair = RequiredPairDowncast<css::PrimitiveValue>(state, value);
     if (!pair)
     {
-      return css::keywords::Normal {};
+      return css::keywords::Auto {};
     }
 
     auto consumeAfterBaselinePositionPreference = [&](auto baselinePositionPreference,
-                                                      auto secondValueID) -> AlignItems
+                                                      auto secondValueID) -> css::computed::AlignSelf
     {
       switch (secondValueID)
       {
         case css::ValueId::Baseline: return {css::keywords::Baseline {}, {baselinePositionPreference}};
-        default:                     state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
+        default:                     state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Auto {};
       }
     };
 
-    auto consumeAfterOverflowPosition = [&](auto overflowPosition, auto secondValueID) -> AlignItems
+    auto consumeAfterOverflowPosition = [&](auto overflowPosition,
+                                            auto secondValueID) -> css::computed::AlignSelf
     {
-      switch (secondValueID)
+      switch (applyPositionTryFallbackTactics(state, secondValueID))
       {
         case css::ValueId::Start:        return {css::keywords::Start {}, overflowPosition};
         case css::ValueId::End:          return {css::keywords::End {}, overflowPosition};
@@ -125,7 +148,7 @@ namespace krys::web::style
         case css::ValueId::FlexStart:    return {css::keywords::FlexStart {}, overflowPosition};
         case css::ValueId::FlexEnd:      return {css::keywords::FlexEnd {}, overflowPosition};
         case css::ValueId::AnchorCenter: return {css::keywords::AnchorCenter {}, overflowPosition};
-        default:                         state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
+        default:                         state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Auto {};
       }
     };
 
@@ -141,7 +164,7 @@ namespace krys::web::style
         return consumeAfterOverflowPosition(css::keywords::Unsafe {}, pair->second->ValueId());
       case css::ValueId::Safe:
         return consumeAfterOverflowPosition(css::keywords::Safe {}, pair->second->ValueId());
-      default: state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
+      default: state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Auto {};
     }
   }
 }

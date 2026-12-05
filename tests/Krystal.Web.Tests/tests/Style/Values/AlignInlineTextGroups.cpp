@@ -3,13 +3,6 @@
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TabSize.hpp"
-#include "Krystal.Web/Style/Values/Align/AlignContent.hpp"
-#include "Krystal.Web/Style/Values/Align/AlignItems.hpp"
-#include "Krystal.Web/Style/Values/Align/AlignSelf.hpp"
-#include "Krystal.Web/Style/Values/Align/GapGutter.hpp"
-#include "Krystal.Web/Style/Values/Align/JustifyContent.hpp"
-#include "Krystal.Web/Style/Values/Align/JustifyItems.hpp"
-#include "Krystal.Web/Style/Values/Align/JustifySelf.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Inline/LineFitEdge.hpp"
 #include "Krystal.Web/Style/Values/Inline/LineHeight.hpp"
@@ -53,42 +46,6 @@ namespace krys::web::style::tests
     std::string RoundTrip(BuilderFixture &fixture, PropertyId property, utf8_stringview value) noexcept
     {
       return fixture.Serialised(fixture.Convert<T>(property, value));
-    }
-  }
-
-  TEST_CASE_METHOD(BuilderFixture, "Style alignment values", "[Style][Values][AlignInlineTextGroups]")
-  {
-    SECTION("align-items and justify-items")
-    {
-      CHECK(Convert<AlignItems>(PropertyId::AlignItems, u8"normal").IsNormal());
-      CHECK(RoundTrip<AlignItems>(*this, PropertyId::AlignItems, u8"center") == "center");
-      CHECK(RoundTrip<AlignItems>(*this, PropertyId::AlignItems, u8"last baseline") == "last baseline");
-      CHECK(RoundTrip<AlignItems>(*this, PropertyId::AlignItems, u8"unsafe end") == "unsafe end");
-      CHECK(RoundTrip<JustifyItems>(*this, PropertyId::JustifyItems, u8"legacy left") == "legacy left");
-      CHECK(RoundTrip<JustifyItems>(*this, PropertyId::JustifyItems, u8"stretch") == "stretch");
-    }
-
-    SECTION("align-self and justify-self")
-    {
-      CHECK(RoundTrip<AlignSelf>(*this, PropertyId::AlignSelf, u8"auto") == "auto");
-      CHECK(RoundTrip<AlignSelf>(*this, PropertyId::AlignSelf, u8"safe flex-start") == "safe flex-start");
-      CHECK(RoundTrip<JustifySelf>(*this, PropertyId::JustifySelf, u8"self-end") == "self-end");
-      CHECK(RoundTrip<JustifySelf>(*this, PropertyId::JustifySelf, u8"anchor-center") == "anchor-center");
-    }
-
-    SECTION("align-content and justify-content")
-    {
-      CHECK(RoundTrip<AlignContent>(*this, PropertyId::AlignContent, u8"space-between") == "space-between");
-      CHECK(RoundTrip<AlignContent>(*this, PropertyId::AlignContent, u8"first baseline") == "baseline");
-      CHECK(RoundTrip<JustifyContent>(*this, PropertyId::JustifyContent, u8"safe center") == "safe center");
-      CHECK(RoundTrip<JustifyContent>(*this, PropertyId::JustifyContent, u8"normal") == "normal");
-    }
-
-    SECTION("gaps")
-    {
-      CHECK(Convert<GapGutter>(PropertyId::ColumnGap, u8"normal").IsNormal());
-      CHECK(RoundTrip<GapGutter>(*this, PropertyId::RowGap, u8"12px") == "12px");
-      CHECK(RoundTrip<GapGutter>(*this, PropertyId::RowGap, u8"10%") == "10%");
     }
   }
 

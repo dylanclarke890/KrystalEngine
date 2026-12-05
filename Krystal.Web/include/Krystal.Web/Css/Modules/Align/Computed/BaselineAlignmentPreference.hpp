@@ -26,48 +26,40 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <legacy-position> = left | right | center
-  // https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
-  using LegacyPosition = Variant<css::keywords::Left, css::keywords::Right, css::keywords::Center>;
+  // <baseline-position-preference> = first | last
+  // https://drafts.csswg.org/css-align/#baseline-alignment-preference
+  using BaselineAlignmentPreference = Variant<keywords::First, keywords::Last>;
 
   // Used by alignment types in bitfields.
-  enum class LegacyPositionKind : uint8
+  enum class BaselineAlignmentPreferenceKind : bool
   {
-    None,
-    Left,
-    Right,
-    Center,
+    First,
+    Last,
   };
 
-  KRYS_NODISCARD constexpr LegacyPositionKind ComputeKind(Maybe<LegacyPosition> position) noexcept
+  KRYS_NODISCARD constexpr BaselineAlignmentPreferenceKind
+    ComputeKind(Maybe<BaselineAlignmentPreference> preference) noexcept
   {
-    if (!position)
+    if (!preference)
     {
-      return LegacyPositionKind::None;
+      return BaselineAlignmentPreferenceKind::First;
     }
     return krys::SwitchOn(
-      *position, [](css::keywords::Left) { return LegacyPositionKind::Left; },
-      [](css::keywords::Right) { return LegacyPositionKind::Right; },
-      [](css::keywords::Center) { return LegacyPositionKind::Center; });
+      *preference, [](keywords::First) { return BaselineAlignmentPreferenceKind::First; },
+      [](keywords::Last) { return BaselineAlignmentPreferenceKind::Last; });
   }
 
-  constexpr decltype(auto) VisitLegacyPosition(auto &&primaryKeyword, LegacyPositionKind kind,
-                                               auto &&visitor) noexcept
+  constexpr decltype(auto) VisitBaselineAlignmentPreference(auto &&primaryKeyword,
+                                                            BaselineAlignmentPreferenceKind kind,
+                                                            auto &&visitor) noexcept
   {
     switch (kind)
     {
-      case LegacyPositionKind::None:
-        // `legacy` on its own computes to `normal`.
-        // https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
-        return visitor(css::keywords::Normal {});
-      case LegacyPositionKind::Left:
-        return visitor(css::SpaceSeparatedTuple {primaryKeyword, css::keywords::Left {}});
-      case LegacyPositionKind::Right:
-        return visitor(css::SpaceSeparatedTuple {primaryKeyword, css::keywords::Right {}});
-      case LegacyPositionKind::Center:
-        return visitor(css::SpaceSeparatedTuple {primaryKeyword, css::keywords::Center {}});
+      case BaselineAlignmentPreferenceKind::First: return visitor(primaryKeyword);
+      case BaselineAlignmentPreferenceKind::Last:
+        return visitor(SpaceSeparatedTuple {keywords::Last {}, primaryKeyword});
     }
     krys_unreachable();
   }

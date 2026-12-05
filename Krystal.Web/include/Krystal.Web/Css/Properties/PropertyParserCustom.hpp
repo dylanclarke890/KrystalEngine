@@ -31,9 +31,9 @@
 #pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Align/AlignParsing.hpp"
 #include "Krystal.Web/Css/Modules/Box/BoxParsing.hpp"
 #include "Krystal.Web/Css/Modules/Contain/ContainParsing.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Align.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Anchor.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AnglePercentageDefinitions.hpp"
@@ -1592,47 +1592,6 @@ namespace krys::web::css
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridColumnStart, krys::move(columnStartValue));
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridRowEnd, krys::move(rowEndValue));
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridColumnEnd, krys::move(columnEndValue));
-
-      return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumeAlignShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                     const PropertyShorthand &shorthand,
-                                                     PropertyParserResult &result) noexcept
-    {
-      // Used to implement the rules in CSS Align for the following shorthands:
-      //   <'place-content'> https://drafts.csswg.org/css-align/#propdef-place-content
-      //   <'place-items'>   https://drafts.csswg.org/css-align/#propdef-place-items
-      //   <'place-self'>    https://drafts.csswg.org/css-align/#propdef-place-self
-      //   <'gap'>           https://drafts.csswg.org/css-align/#propdef-gap
-
-      krys_debug_assert(shorthand.Id() == state.CurrentProperty);
-      krys_debug_assert(shorthand.Size() == 2);
-      auto longhands = shorthand.Properties();
-
-      auto rangeCopy = tokens;
-
-      RefPtr prop1 = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[0], state);
-      if (!prop1)
-      {
-        return false;
-      }
-
-      // If there are no more tokens, that prop2 should use re-use the original tokens. This is the equivalent
-      // of copying and validating prop1.
-      if (tokens.IsAtEnd())
-      {
-        tokens = rangeCopy;
-      }
-
-      RefPtr prop2 = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[1], state);
-      if (!prop2 || !tokens.IsAtEnd())
-      {
-        return false;
-      }
-
-      result.AddPropertyForCurrentShorthand(state, longhands[0], krys::move(prop1));
-      result.AddPropertyForCurrentShorthand(state, longhands[1], krys::move(prop2));
 
       return true;
     }

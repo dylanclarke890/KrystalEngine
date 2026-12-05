@@ -171,6 +171,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Calc/TreeSerialisation.cpp
   tests/Css/Calc/TreeSimplification.cpp
   tests/Css/Calc/Value.cpp
+  tests/Css/Modules/Align/AlignComputed.cpp
+  tests/Css/Modules/Align/AlignParsing.cpp
   tests/Css/Modules/Box/BoxComputed.cpp
   tests/Css/Modules/Box/BoxParsing.cpp
   tests/Css/Modules/Contain/ContainComputed.cpp
@@ -219,7 +221,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Geometry/DOMPoint.cpp
   tests/Geometry/DOMQuad.cpp
   tests/Geometry/DOMRectList.cpp
-  tests/Css/Properties/Consumers/Align.cpp
   tests/Css/Properties/Consumers/Anchor.cpp
   tests/Css/Properties/Consumers/Animations.cpp
   tests/Css/Properties/Consumers/Attr.cpp

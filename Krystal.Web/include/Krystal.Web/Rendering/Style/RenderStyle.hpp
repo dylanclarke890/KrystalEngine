@@ -225,7 +225,7 @@ namespace krys::web
     KRYS_NODISCARD inline const style::GridPosition &
       GridItemEnd(style::GridTrackSizingDirection) const noexcept;
 
-    KRYS_NODISCARD inline const style::GapGutter &Gap(style::GridTrackSizingDirection) const noexcept;
+    KRYS_NODISCARD inline const css::computed::GapGutter &Gap(style::GridTrackSizingDirection) const noexcept;
 
     // MARK: - Derived Values
 

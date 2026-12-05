@@ -193,7 +193,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline GapGutter ForwardInheritedValue(const GapGutter &value) noexcept
+  KRYS_NODISCARD inline css::computed::GapGutter
+    ForwardInheritedValue(const css::computed::GapGutter &value) noexcept
   {
     auto copy = value;
     return copy;

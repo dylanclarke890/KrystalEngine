@@ -32,7 +32,7 @@
 
 namespace krys::web::layout::grid_layout_utils
 {
-  LayoutUnit ComputeGapValue(const style::GapGutter &gap) noexcept
+  LayoutUnit ComputeGapValue(const css::computed::GapGutter &gap) noexcept
   {
     if (gap.IsNormal())
     {

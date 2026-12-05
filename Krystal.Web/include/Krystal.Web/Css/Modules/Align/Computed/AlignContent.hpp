@@ -24,39 +24,39 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Align/Computed/BaselineAlignmentPreference.hpp"
+#include "Krystal.Web/Css/Modules/Align/Computed/OverflowPosition.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleContentAlignmentData.hpp"
-#include "Krystal.Web/Style/Values/Align/BaselineAlignmentPreference.hpp"
-#include "Krystal.Web/Style/Values/Align/OverflowPosition.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'align-content'> = normal | <baseline-position> | <content-distribution> | <overflow-position>?
   // <content-position> https://drafts.csswg.org/css-align/#propdef-align-content
   struct AlignContent
   {
-    constexpr AlignContent(css::keywords::Normal) noexcept;
+    constexpr AlignContent(keywords::Normal) noexcept;
 
-    constexpr AlignContent(css::keywords::Baseline, Maybe<BaselineAlignmentPreference> = null) noexcept;
+    constexpr AlignContent(keywords::Baseline, Maybe<BaselineAlignmentPreference> = null) noexcept;
 
-    constexpr AlignContent(css::keywords::SpaceBetween) noexcept;
+    constexpr AlignContent(keywords::SpaceBetween) noexcept;
 
-    constexpr AlignContent(css::keywords::SpaceAround) noexcept;
+    constexpr AlignContent(keywords::SpaceAround) noexcept;
 
-    constexpr AlignContent(css::keywords::SpaceEvenly) noexcept;
+    constexpr AlignContent(keywords::SpaceEvenly) noexcept;
 
-    constexpr AlignContent(css::keywords::Stretch) noexcept;
+    constexpr AlignContent(keywords::Stretch) noexcept;
 
-    constexpr AlignContent(css::keywords::Center, Maybe<OverflowPosition> = null) noexcept;
+    constexpr AlignContent(keywords::Center, Maybe<OverflowPosition> = null) noexcept;
 
-    constexpr AlignContent(css::keywords::Start, Maybe<OverflowPosition> = null) noexcept;
+    constexpr AlignContent(keywords::Start, Maybe<OverflowPosition> = null) noexcept;
 
-    constexpr AlignContent(css::keywords::End, Maybe<OverflowPosition> = null) noexcept;
+    constexpr AlignContent(keywords::End, Maybe<OverflowPosition> = null) noexcept;
 
-    constexpr AlignContent(css::keywords::FlexStart, Maybe<OverflowPosition> = null) noexcept;
+    constexpr AlignContent(keywords::FlexStart, Maybe<OverflowPosition> = null) noexcept;
 
-    constexpr AlignContent(css::keywords::FlexEnd, Maybe<OverflowPosition> = null) noexcept;
+    constexpr AlignContent(keywords::FlexEnd, Maybe<OverflowPosition> = null) noexcept;
 
     KRYS_NODISCARD constexpr bool IsNormal() const noexcept
     {
@@ -171,56 +171,56 @@ namespace krys::web::style
 
   static_assert(sizeof(AlignContent) == 1);
 
-  constexpr AlignContent::AlignContent(css::keywords::Normal) noexcept : AlignContent {PrimaryKind::Normal}
+  constexpr AlignContent::AlignContent(keywords::Normal) noexcept : AlignContent {PrimaryKind::Normal}
   {
   }
 
-  constexpr AlignContent::AlignContent(css::keywords::Baseline,
+  constexpr AlignContent::AlignContent(keywords::Baseline,
                                        Maybe<BaselineAlignmentPreference> preference) noexcept
       : AlignContent {PrimaryKind::Baseline, preference}
   {
   }
 
-  constexpr AlignContent::AlignContent(css::keywords::SpaceBetween) noexcept
+  constexpr AlignContent::AlignContent(keywords::SpaceBetween) noexcept
       : AlignContent {PrimaryKind::SpaceBetween}
   {
   }
 
-  constexpr AlignContent::AlignContent(css::keywords::SpaceAround) noexcept
+  constexpr AlignContent::AlignContent(keywords::SpaceAround) noexcept
       : AlignContent {PrimaryKind::SpaceAround}
   {
   }
 
-  constexpr AlignContent::AlignContent(css::keywords::SpaceEvenly) noexcept
+  constexpr AlignContent::AlignContent(keywords::SpaceEvenly) noexcept
       : AlignContent {PrimaryKind::SpaceEvenly}
   {
   }
 
-  constexpr AlignContent::AlignContent(css::keywords::Stretch) noexcept : AlignContent {PrimaryKind::Stretch}
+  constexpr AlignContent::AlignContent(keywords::Stretch) noexcept : AlignContent {PrimaryKind::Stretch}
   {
   }
 
-  constexpr AlignContent::AlignContent(css::keywords::Center, Maybe<OverflowPosition> overflow) noexcept
+  constexpr AlignContent::AlignContent(keywords::Center, Maybe<OverflowPosition> overflow) noexcept
       : AlignContent {PrimaryKind::Center, overflow}
   {
   }
 
-  constexpr AlignContent::AlignContent(css::keywords::Start, Maybe<OverflowPosition> overflow) noexcept
+  constexpr AlignContent::AlignContent(keywords::Start, Maybe<OverflowPosition> overflow) noexcept
       : AlignContent {PrimaryKind::Start, overflow}
   {
   }
 
-  constexpr AlignContent::AlignContent(css::keywords::End, Maybe<OverflowPosition> overflow) noexcept
+  constexpr AlignContent::AlignContent(keywords::End, Maybe<OverflowPosition> overflow) noexcept
       : AlignContent {PrimaryKind::End, overflow}
   {
   }
 
-  constexpr AlignContent::AlignContent(css::keywords::FlexStart, Maybe<OverflowPosition> overflow) noexcept
+  constexpr AlignContent::AlignContent(keywords::FlexStart, Maybe<OverflowPosition> overflow) noexcept
       : AlignContent {PrimaryKind::FlexStart, overflow}
   {
   }
 
-  constexpr AlignContent::AlignContent(css::keywords::FlexEnd, Maybe<OverflowPosition> overflow) noexcept
+  constexpr AlignContent::AlignContent(keywords::FlexEnd, Maybe<OverflowPosition> overflow) noexcept
       : AlignContent {PrimaryKind::FlexEnd, overflow}
   {
   }
@@ -292,35 +292,37 @@ namespace krys::web::style
 
     switch (Primary())
     {
-      case PrimaryKind::Normal: return visitor(css::keywords::Normal {});
+      case PrimaryKind::Normal: return visitor(keywords::Normal {});
       case PrimaryKind::Baseline:
-        return VisitBaselineAlignmentPreference(css::keywords::Baseline {}, GetBaselineAlignmentPreference(),
+        return VisitBaselineAlignmentPreference(keywords::Baseline {}, GetBaselineAlignmentPreference(),
                                                 visitor);
-      case PrimaryKind::SpaceBetween: return visitor(css::keywords::SpaceBetween {});
-      case PrimaryKind::SpaceAround:  return visitor(css::keywords::SpaceAround {});
-      case PrimaryKind::SpaceEvenly:  return visitor(css::keywords::SpaceEvenly {});
-      case PrimaryKind::Stretch:      return visitor(css::keywords::Stretch {});
+      case PrimaryKind::SpaceBetween: return visitor(keywords::SpaceBetween {});
+      case PrimaryKind::SpaceAround:  return visitor(keywords::SpaceAround {});
+      case PrimaryKind::SpaceEvenly:  return visitor(keywords::SpaceEvenly {});
+      case PrimaryKind::Stretch:      return visitor(keywords::Stretch {});
       case PrimaryKind::Center:
-        return VisitOverflowPosition(css::keywords::Center {}, GetOverflowPosition(), visitor);
+        return VisitOverflowPosition(keywords::Center {}, GetOverflowPosition(), visitor);
       case PrimaryKind::Start:
-        return VisitOverflowPosition(css::keywords::Start {}, GetOverflowPosition(), visitor);
-      case PrimaryKind::End:
-        return VisitOverflowPosition(css::keywords::End {}, GetOverflowPosition(), visitor);
+        return VisitOverflowPosition(keywords::Start {}, GetOverflowPosition(), visitor);
+      case PrimaryKind::End: return VisitOverflowPosition(keywords::End {}, GetOverflowPosition(), visitor);
       case PrimaryKind::FlexStart:
-        return VisitOverflowPosition(css::keywords::FlexStart {}, GetOverflowPosition(), visitor);
+        return VisitOverflowPosition(keywords::FlexStart {}, GetOverflowPosition(), visitor);
       case PrimaryKind::FlexEnd:
-        return VisitOverflowPosition(css::keywords::FlexEnd {}, GetOverflowPosition(), visitor);
+        return VisitOverflowPosition(keywords::FlexEnd {}, GetOverflowPosition(), visitor);
     }
     krys_unreachable();
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<AlignContent>
+  struct CSSValueConversion<css::computed::AlignContent>
   {
-    KRYS_NODISCARD AlignContent operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::AlignContent operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::AlignContent)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::AlignContent)

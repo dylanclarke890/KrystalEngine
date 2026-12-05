@@ -30,14 +30,14 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/Align/Computed/AlignContent.hpp"
+#include "Krystal.Web/Css/Modules/Align/Computed/AlignItems.hpp"
+#include "Krystal.Web/Css/Modules/Align/Computed/AlignSelf.hpp"
+#include "Krystal.Web/Css/Modules/Align/Computed/JustifyContent.hpp"
+#include "Krystal.Web/Css/Modules/Align/Computed/JustifyItems.hpp"
+#include "Krystal.Web/Css/Modules/Align/Computed/JustifySelf.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp"
 #include "Krystal.Web/Style/StyleAppearance.hpp"
-#include "Krystal.Web/Style/Values/Align/AlignContent.hpp"
-#include "Krystal.Web/Style/Values/Align/AlignItems.hpp"
-#include "Krystal.Web/Style/Values/Align/AlignSelf.hpp"
-#include "Krystal.Web/Style/Values/Align/JustifyContent.hpp"
-#include "Krystal.Web/Style/Values/Align/JustifyItems.hpp"
-#include "Krystal.Web/Style/Values/Align/JustifySelf.hpp"
 #include "Krystal.Web/Style/Values/Animations/Animations.hpp"
 #include "Krystal.Web/Style/Values/Borders/BoxShadow.hpp"
 #include "Krystal.Web/Style/Values/Color/Opacity.hpp"
@@ -87,12 +87,12 @@ namespace krys::web
     style::BoxShadows BoxShadow;
     css::computed::AspectRatio AspectRatio;
 
-    style::AlignContent AlignContent;
-    style::AlignItems AlignItems;
-    style::AlignSelf AlignSelf;
-    style::JustifyContent JustifyContent;
-    style::JustifyItems JustifyItems;
-    style::JustifySelf JustifySelf;
+    css::computed::AlignContent AlignContent;
+    css::computed::AlignItems AlignItems;
+    css::computed::AlignSelf AlignSelf;
+    css::computed::JustifyContent JustifyContent;
+    css::computed::JustifyItems JustifyItems;
+    css::computed::JustifySelf JustifySelf;
 
     style::ObjectPosition ObjectPosition;
     style::Order Order;

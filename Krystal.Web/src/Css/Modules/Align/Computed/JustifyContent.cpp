@@ -23,13 +23,13 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Align/JustifyContent.hpp"
+#include "Krystal.Web/Css/Modules/Align/Computed/JustifyContent.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   StyleContentAlignmentData
     JustifyContent::Resolve(Maybe<StyleContentAlignmentData> valueForNormal) const noexcept
@@ -64,11 +64,15 @@ namespace krys::web::style
     }
     krys_unreachable();
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
-  JustifyContent CSSValueConversion<JustifyContent>::operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
+  css::computed::JustifyContent
+    CSSValueConversion<css::computed::JustifyContent>::operator()(BuilderState &state,
+                                                                  const css::Value &value) noexcept
   {
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
@@ -99,7 +103,8 @@ namespace krys::web::style
       return css::keywords::Normal {};
     }
 
-    auto consumeAfterOverflowPosition = [&](auto overflowPosition, auto secondValueID) -> JustifyContent
+    auto consumeAfterOverflowPosition = [&](auto overflowPosition,
+                                            auto secondValueID) -> css::computed::JustifyContent
     {
       switch (secondValueID)
       {

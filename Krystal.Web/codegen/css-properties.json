@@ -8569,13 +8569,13 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::GapGutter",
+        "render-style-type": "css::computed::GapGutter",
         "parser-grammar": "<gap-gutter>",
         "parser-exported": true
       },
       "specification": {
         "module": "css-align",
-        "url": "https://drafts.csswg.org/css-align/#column-row-gap"
+        "url": "https://drafts.csswg.org/css-align-3/#propdef-column-gap"
       }
     },
     "row-gap": {
@@ -8584,27 +8584,27 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::GapGutter",
+        "render-style-type": "css::computed::GapGutter",
         "parser-grammar": "<gap-gutter>",
         "parser-exported": true
       },
       "specification": {
         "module": "css-align",
-        "url": "https://drafts.csswg.org/css-align/#column-row-gap"
+        "url": "https://drafts.csswg.org/css-align-3/#propdef-row-gap"
       }
     },
     "gap": {
       "codegen-properties": {
         "longhands": ["row-gap", "column-gap"],
         "shorthand-pattern": "CoalescingPair",
-        "parser-function": "ConsumeAlignShorthand",
+        "parser-function": "parse_property::ConsumeAlignShorthand",
         "parser-grammar": "<'row-gap'> <'column-gap'>?",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-align",
-        "url": "https://drafts.csswg.org/css-align/#gap-shorthand"
+        "url": "https://drafts.csswg.org/css-align-3/#propdef-gap"
       }
     },
     "column-rule": {
@@ -8875,7 +8875,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::AlignContent",
+        "render-style-type": "css::computed::AlignContent",
         "parser-function": "ConsumeAlignContent",
         "parser-grammar": "normal | <baseline-position> | <content-distribution> | [ <overflow-position>? <content-position> ]",
         "parser-grammar-unused": true,
@@ -8884,7 +8884,7 @@
       },
       "specification": {
         "module": "css-align",
-        "url": "https://www.w3.org/TR/css-align-3/#propdef-align-content"
+        "url": "https://drafts.csswg.org/css-align-3/#propdef-align-content"
       }
     },
     "align-items": {
@@ -8910,7 +8910,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::AlignItems",
+        "render-style-type": "css::computed::AlignItems",
         "parser-function": "ConsumeAlignItems",
         "parser-grammar": "normal | stretch | <baseline-position> | [ <overflow-position>? <self-position> ]",
         "parser-grammar-unused": true,
@@ -8919,7 +8919,7 @@
       },
       "specification": {
         "module": "css-align",
-        "url": "https://www.w3.org/TR/css-align-3/#propdef-align-items"
+        "url": "https://drafts.csswg.org/css-align-3/#propdef-align-items"
       }
     },
     "align-self": {
@@ -8946,7 +8946,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::AlignSelf",
+        "render-style-type": "css::computed::AlignSelf",
         "parser-function": "ConsumeAlignSelf",
         "parser-grammar": "auto | normal | stretch | <baseline-position> | [ <overflow-position>? <self-position> ]",
         "parser-grammar-unused": true,
@@ -8955,7 +8955,7 @@
       },
       "specification": {
         "module": "css-align",
-        "url": "https://www.w3.org/TR/css-align-3/#propdef-align-self"
+        "url": "https://drafts.csswg.org/css-align-3/#propdef-align-self"
       }
     },
     "flex": {
@@ -9114,7 +9114,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::JustifyContent",
+        "render-style-type": "css::computed::JustifyContent",
         "parser-function": "ConsumeJustifyContent",
         "parser-grammar": "normal | <content-distribution> | [ <overflow-position>? [ <content-position> | left | right ] ]",
         "parser-grammar-unused": true,
@@ -9123,7 +9123,7 @@
       },
       "specification": {
         "module": "css-align",
-        "url": "https://www.w3.org/TR/css-align-3/#propdef-justify-content"
+        "url": "https://drafts.csswg.org/css-align-3/#propdef-justify-content"
       }
     },
     "backdrop-filter": {
@@ -9158,7 +9158,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::JustifySelf",
+        "render-style-type": "css::computed::JustifySelf",
         "parser-function": "ConsumeJustifySelf",
         "parser-grammar": "auto | normal | stretch | <baseline-position> | [ <overflow-position>? [ <self-position> | left | right ] ]",
         "parser-grammar-unused": true,
@@ -9166,7 +9166,7 @@
       },
       "specification": {
         "module": "css-align",
-        "url": "https://www.w3.org/TR/css-align-3/#propdef-justify-self"
+        "url": "https://drafts.csswg.org/css-align-3/#propdef-justify-self"
       }
     },
     "justify-items": {
@@ -9176,7 +9176,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::JustifyItems",
+        "render-style-type": "css::computed::JustifyItems",
         "parser-function": "ConsumeJustifyItems",
         "parser-grammar": "[ normal | stretch | <baseline-position> | [ <overflow-position>? [ <self-position> | left | right ] ] | legacy | legacy ] && [ left | right | center ]",
         "parser-grammar-unused": true,
@@ -9184,28 +9184,28 @@
       },
       "specification": {
         "module": "css-align",
-        "url": "https://www.w3.org/TR/css-align-3/#propdef-justify-items"
+        "url": "https://drafts.csswg.org/css-align-3/#propdef-justify-items"
       }
     },
     "place-content": {
       "codegen-properties": {
         "longhands": ["align-content", "justify-content"],
         "shorthand-pattern": "CoalescingPair",
-        "parser-function": "ConsumeAlignShorthand",
+        "parser-function": "parse_property::ConsumeAlignShorthand",
         "parser-grammar": "<'align-content'> <'justify-content'>?",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-align",
-        "url": "https://www.w3.org/TR/css-align-3/#propdef-place-content"
+        "url": "https://drafts.csswg.org/css-align-3/#propdef-place-content"
       }
     },
     "place-items": {
       "codegen-properties": {
         "longhands": ["align-items", "justify-items"],
         "shorthand-pattern": "CoalescingPair",
-        "parser-function": "ConsumeAlignShorthand",
+        "parser-function": "parse_property::ConsumeAlignShorthand",
         "parser-grammar": "<'align-items'> <'justify-items'>?",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
@@ -9219,7 +9219,7 @@
       "codegen-properties": {
         "longhands": ["align-self", "justify-self"],
         "shorthand-pattern": "CoalescingPair",
-        "parser-function": "ConsumeAlignShorthand",
+        "parser-function": "parse_property::ConsumeAlignShorthand",
         "parser-grammar": "<'align-self'> <'justify-self'>?",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."

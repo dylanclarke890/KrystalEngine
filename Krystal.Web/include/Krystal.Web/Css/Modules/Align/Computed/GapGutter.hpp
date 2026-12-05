@@ -26,19 +26,19 @@
 
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'row-gap/column-gap'> = normal | <length-percentage [0,∞]>
   // https://drafts.csswg.org/css-align/#column-row-gap
-  struct GapGutter : LengthWrapperBase<LengthPercentage<css::NonNegative>, css::keywords::Normal>
+  struct GapGutter : style::LengthWrapperBase<style::LengthPercentage<NonNegative>, keywords::Normal>
   {
     using Base::Base;
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsNormal() const noexcept
     {
-      return HoldsAlternative<css::keywords::Normal>();
+      return HoldsAlternative<keywords::Normal>();
     }
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::GapGutter)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GapGutter)

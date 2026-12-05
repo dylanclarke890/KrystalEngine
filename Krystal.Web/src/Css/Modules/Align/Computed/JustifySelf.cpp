@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Align/JustifySelf.hpp"
+#include "Krystal.Web/Css/Modules/Align/Computed/JustifySelf.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Style/AnchorPositionEvaluator.hpp"
@@ -32,7 +32,7 @@
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   StyleSelfAlignmentData
     JustifySelf::Resolve(Maybe<StyleSelfAlignmentData> valueForNormalOrAuto) const noexcept
@@ -76,11 +76,15 @@ namespace krys::web::style
     }
     krys_unreachable();
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
-  JustifySelf CSSValueConversion<JustifySelf>::operator()(BuilderState &state,
-                                                          const css::Value &value) noexcept
+  css::computed::JustifySelf
+    CSSValueConversion<css::computed::JustifySelf>::operator()(BuilderState &state,
+                                                               const css::Value &value) noexcept
   {
     auto applyPositionTryFallbackTactics = [](auto &state, auto position) -> css::ValueId
     {
@@ -127,7 +131,7 @@ namespace krys::web::style
     }
 
     auto consumeAfterBaselinePositionPreference = [&](auto baselinePositionPreference,
-                                                      auto secondValueID) -> JustifySelf
+                                                      auto secondValueID) -> css::computed::JustifySelf
     {
       switch (secondValueID)
       {
@@ -136,7 +140,8 @@ namespace krys::web::style
       }
     };
 
-    auto consumeAfterOverflowPosition = [&](auto overflowPosition, auto secondValueID) -> JustifySelf
+    auto consumeAfterOverflowPosition = [&](auto overflowPosition,
+                                            auto secondValueID) -> css::computed::JustifySelf
     {
       switch (applyPositionTryFallbackTactics(state, secondValueID))
       {

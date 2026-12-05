@@ -349,6 +349,17 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Calc/Value.hpp
   include/Krystal.Web/Css/CSSOM/CSSOMString.hpp
   include/Krystal.Web/Css/CSSOM/MediaListOrDOMString.hpp
+  include/Krystal.Web/Css/Modules/Align/AlignParsing.hpp
+  include/Krystal.Web/Css/Modules/Align/Computed/AlignContent.hpp
+  include/Krystal.Web/Css/Modules/Align/Computed/AlignItems.hpp
+  include/Krystal.Web/Css/Modules/Align/Computed/AlignSelf.hpp
+  include/Krystal.Web/Css/Modules/Align/Computed/BaselineAlignmentPreference.hpp
+  include/Krystal.Web/Css/Modules/Align/Computed/GapGutter.hpp
+  include/Krystal.Web/Css/Modules/Align/Computed/JustifyContent.hpp
+  include/Krystal.Web/Css/Modules/Align/Computed/JustifyItems.hpp
+  include/Krystal.Web/Css/Modules/Align/Computed/JustifySelf.hpp
+  include/Krystal.Web/Css/Modules/Align/Computed/LegacyPosition.hpp
+  include/Krystal.Web/Css/Modules/Align/Computed/OverflowPosition.hpp
   include/Krystal.Web/Css/Modules/Box/BoxParsing.hpp
   include/Krystal.Web/Css/Modules/Box/Computed/Margin.hpp
   include/Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp
@@ -467,7 +478,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Syntax/VariableParser.hpp
   include/Krystal.Web/Css/Values/KeywordMappings.hpp
   include/Krystal.Web/Css/Values/PrimitiveValueMappings.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Align.hpp
   include/Krystal.Web/Css/Properties/Consumers/Anchor.hpp
   include/Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/AnglePercentageDefinitions.hpp
@@ -794,6 +804,13 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Calc/Value.cpp
   src/Css/Calc/ValueEvaluation.cpp
   src/Css/Calc/ValueParsing.cpp
+  src/Css/Modules/Align/AlignParsing.cpp
+  src/Css/Modules/Align/Computed/AlignContent.cpp
+  src/Css/Modules/Align/Computed/AlignItems.cpp
+  src/Css/Modules/Align/Computed/AlignSelf.cpp
+  src/Css/Modules/Align/Computed/JustifyContent.cpp
+  src/Css/Modules/Align/Computed/JustifyItems.cpp
+  src/Css/Modules/Align/Computed/JustifySelf.cpp
   src/Css/Modules/Box/BoxParsing.cpp
   src/Css/Modules/Box/Computed/Margin.cpp
   src/Css/Modules/Box/Computed/MarginTrim.cpp
@@ -865,7 +882,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/CSSOM/MediaList.cpp
   src/Css/CSSOM/MediaQueryList.cpp
   src/Css/CSSOM/MediaQueryListEvent.cpp
-  src/Css/Properties/Consumers/Align.cpp
   src/Css/Properties/Consumers/Anchor.cpp
   src/Css/Properties/Consumers/Animations.cpp
   src/Css/Properties/Consumers/Attr.cpp
@@ -3143,16 +3159,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/TreeResolver.hpp
   include/Krystal.Web/Style/Update.hpp
   include/Krystal.Web/Style/Validity.hpp
-  include/Krystal.Web/Style/Values/Align/AlignContent.hpp
-  include/Krystal.Web/Style/Values/Align/AlignItems.hpp
-  include/Krystal.Web/Style/Values/Align/AlignSelf.hpp
-  include/Krystal.Web/Style/Values/Align/BaselineAlignmentPreference.hpp
-  include/Krystal.Web/Style/Values/Align/GapGutter.hpp
-  include/Krystal.Web/Style/Values/Align/JustifyContent.hpp
-  include/Krystal.Web/Style/Values/Align/JustifyItems.hpp
-  include/Krystal.Web/Style/Values/Align/JustifySelf.hpp
-  include/Krystal.Web/Style/Values/Align/LegacyPosition.hpp
-  include/Krystal.Web/Style/Values/Align/OverflowPosition.hpp
   include/Krystal.Web/Style/Values/AnchorPosition/AnchorName.hpp
   include/Krystal.Web/Style/Values/AnchorPosition/PositionAnchor.hpp
   include/Krystal.Web/Style/Values/AnchorPosition/PositionArea.hpp
@@ -3482,12 +3488,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/TransformResolver.cpp
   src/Style/TreeResolver.cpp
   src/Style/Update.cpp
-  src/Style/Values/Align/AlignContent.cpp
-  src/Style/Values/Align/AlignItems.cpp
-  src/Style/Values/Align/AlignSelf.cpp
-  src/Style/Values/Align/JustifyContent.cpp
-  src/Style/Values/Align/JustifyItems.cpp
-  src/Style/Values/Align/JustifySelf.cpp
   src/Style/Values/AnchorPosition/PositionArea.cpp
   src/Style/Values/AnchorPosition/PositionAreaAxis.cpp
   src/Style/Values/AnchorPosition/PositionAreaSelf.cpp

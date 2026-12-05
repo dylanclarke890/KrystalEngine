@@ -23,13 +23,13 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Align/AlignContent.hpp"
+#include "Krystal.Web/Css/Modules/Align/Computed/AlignContent.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   StyleContentAlignmentData
     AlignContent::Resolve(Maybe<StyleContentAlignmentData> valueForNormal) const noexcept
@@ -68,11 +68,15 @@ namespace krys::web::style
     }
     krys_unreachable();
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
-  AlignContent CSSValueConversion<AlignContent>::operator()(BuilderState &state,
-                                                            const css::Value &value) noexcept
+  css::computed::AlignContent
+    CSSValueConversion<css::computed::AlignContent>::operator()(BuilderState &state,
+                                                                const css::Value &value) noexcept
   {
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
@@ -104,7 +108,7 @@ namespace krys::web::style
     }
 
     auto consumeAfterBaselinePositionPreference = [&](auto baselinePositionPreference,
-                                                      auto secondValueID) -> AlignContent
+                                                      auto secondValueID) -> css::computed::AlignContent
     {
       switch (secondValueID)
       {
@@ -113,7 +117,8 @@ namespace krys::web::style
       }
     };
 
-    auto consumeAfterOverflowPosition = [&](auto overflowPosition, auto secondValueID) -> AlignContent
+    auto consumeAfterOverflowPosition = [&](auto overflowPosition,
+                                            auto secondValueID) -> css::computed::AlignContent
     {
       switch (secondValueID)
       {

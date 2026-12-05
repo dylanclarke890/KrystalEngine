@@ -29,9 +29,9 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Align/Computed/GapGutter.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridTypes.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/UnplacedGridItem.hpp"
-#include "Krystal.Web/Style/Values/Align/GapGutter.hpp"
 #include "Krystal.Web/Style/Values/Grid/GridTrackSize.hpp"
 
 namespace krys::web
@@ -136,7 +136,7 @@ namespace krys::web::layout
 
   namespace grid_layout_utils
   {
-    KRYS_NODISCARD LayoutUnit ComputeGapValue(const style::GapGutter &gap) noexcept;
+    KRYS_NODISCARD LayoutUnit ComputeGapValue(const css::computed::GapGutter &gap) noexcept;
 
     KRYS_NODISCARD LayoutUnit UsedInlineSizeForGridItem(const PlacedGridItem &placedGridItem,
                                                         LayoutUnit borderAndPadding,

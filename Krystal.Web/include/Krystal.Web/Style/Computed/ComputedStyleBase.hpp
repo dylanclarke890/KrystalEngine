@@ -95,10 +95,17 @@ namespace krys::web
 
   namespace css::computed
   {
+    struct AlignContent;
+    struct AlignItems;
+    struct AlignSelf;
     struct AspectRatio;
     struct Contain;
     struct ContainIntrinsicSize;
     struct ContainerNames;
+    struct GapGutter;
+    struct JustifyContent;
+    struct JustifyItems;
+    struct JustifySelf;
     struct MarginEdge;
     struct MarginTrim;
     struct MaximumSize;
@@ -120,9 +127,6 @@ namespace krys::web
     class CustomPropertyRegistry;
 
     struct AccentColor;
-    struct AlignContent;
-    struct AlignItems;
-    struct AlignSelf;
     struct AnchorNames;
     struct Animation;
     struct BackgroundLayer;
@@ -162,7 +166,6 @@ namespace krys::web
     struct FontVariationSettings;
     struct FontWeight;
     struct FontWidth;
-    struct GapGutter;
     struct GridPosition;
     struct GridTemplateAreas;
     struct GridTemplateList;
@@ -174,9 +177,6 @@ namespace krys::web
     struct ImageOrNone;
     struct InsetEdge;
     struct ItemTolerance;
-    struct JustifyContent;
-    struct JustifyItems;
-    struct JustifySelf;
     struct LetterSpacing;
     struct LineFitEdge;
     struct LineHeight;
