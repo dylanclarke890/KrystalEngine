@@ -237,6 +237,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/FilterEffects/FilterEffectsComputed.cpp
   tests/Css/Modules/FilterEffects/FilterEffectsParsing.cpp
   tests/Css/Modules/FilterEffects/FilterEffectsSpecified.cpp
+  tests/Css/Modules/Flexbox/FlexboxComputed.cpp
   tests/Css/Modules/Fonts/CSSFontSelector.cpp
   tests/Css/Modules/Fonts/FontFace.cpp
   tests/Css/Modules/Grid/GridParsing.cpp

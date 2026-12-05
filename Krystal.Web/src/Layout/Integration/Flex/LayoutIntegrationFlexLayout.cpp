@@ -163,8 +163,8 @@ namespace krys::web::layout_integration
       return false;
     }
 
-    auto isColumnDirection = flexBoxStyle.FlexDirection() == FlexDirection::Column
-                             || flexBoxStyle.FlexDirection() == FlexDirection::ColumnReverse;
+    auto isColumnDirection = flexBoxStyle.FlexDirection() == css::computed::FlexDirection::Column
+                             || flexBoxStyle.FlexDirection() == css::computed::FlexDirection::ColumnReverse;
     auto isHorizontalWritingMode = flexBoxStyle.GetWritingMode().IsHorizontal();
     if (!isHorizontalWritingMode)
     {

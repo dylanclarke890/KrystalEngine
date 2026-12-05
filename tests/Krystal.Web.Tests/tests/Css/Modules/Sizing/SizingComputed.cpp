@@ -1,5 +1,6 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Flexbox/Computed/FlexBasis.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp"
@@ -10,9 +11,6 @@
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Flexbox/FlexBasis.hpp"
-#include "Krystal.Web/Style/Values/Flexbox/FlexGrow.hpp"
-#include "Krystal.Web/Style/Values/Flexbox/FlexShrink.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapperCSSValueConversion.hpp"
@@ -52,7 +50,7 @@ namespace krys::web::style::tests
     {
       auto size = Convert<css::computed::PreferredSize>(PropertyId::Width, u8"20px");
       CHECK(size.AsMinimumSize() == css::computed::MinimumSize {20_css_px});
-      CHECK(size.AsFlexBasis() == FlexBasis {20_css_px});
+      CHECK(size.AsFlexBasis() == css::computed::FlexBasis {20_css_px});
       CHECK(css::computed::PreferredSize {css::keywords::Auto {}}.AsMinimumSize().IsAuto());
     }
   }
@@ -136,16 +134,5 @@ namespace krys::web::style::tests
     CHECK(Convert<BoxSizing>(PropertyId::BoxSizing, u8"border-box") == BoxSizing::BorderBox);
     CHECK(FromValueId<BoxSizing>(ToValueId(BoxSizing::ContentBox)) == BoxSizing::ContentBox);
     CHECK(Serialised(BoxSizing::BorderBox) == "border-box");
-  }
-
-  TEST_CASE_METHOD(BuilderFixture, "Style flex values", "[Style][Values][Flexbox]")
-  {
-    CHECK(Convert<FlexBasis>(PropertyId::FlexBasis, u8"content").IsContent());
-    CHECK_FALSE(Convert<FlexBasis>(PropertyId::FlexBasis, u8"content").TryPreferredSize());
-    CHECK(Convert<FlexBasis>(PropertyId::FlexBasis, u8"auto").IsAuto());
-    CHECK(Convert<FlexBasis>(PropertyId::FlexBasis, u8"10px").TryPreferredSize()
-          == css::computed::PreferredSize {10_css_px});
-    CHECK(Convert<FlexGrow>(PropertyId::FlexGrow, u8"2.5").Value == 2.5f);
-    CHECK(Convert<FlexShrink>(PropertyId::FlexShrink, u8"0").Value == 0.f);
   }
 }

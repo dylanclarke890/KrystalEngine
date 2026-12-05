@@ -36,8 +36,8 @@ namespace krys::web::css::tests
       CHECK(RoundTrips({ColumnSpan::All, ColumnSpan::None}));
       CHECK(RoundTrips({css::computed::Visibility::Visible, css::computed::Visibility::Hidden,
                         css::computed::Visibility::Collapse}));
-      CHECK(RoundTrips({FlexDirection::Row, FlexDirection::RowReverse, FlexDirection::Column,
-                        FlexDirection::ColumnReverse}));
+      CHECK(RoundTrips({css::computed::FlexDirection::Row, css::computed::FlexDirection::RowReverse,
+                        css::computed::FlexDirection::Column, css::computed::FlexDirection::ColumnReverse}));
       CHECK(RoundTrips({TextOrientation::Mixed, TextOrientation::Upright, TextOrientation::Sideways}));
       CHECK(RoundTrips({PointerEvents::Auto, PointerEvents::None, PointerEvents::Stroke}));
       CHECK(RoundTrips({ScrollAxis::Block, ScrollAxis::Inline, ScrollAxis::X, ScrollAxis::Y}));

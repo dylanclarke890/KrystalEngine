@@ -94,7 +94,7 @@ namespace krys::web::html
   {
     auto newStyle = RenderStyle::CreatePtr();
     newStyle->InheritFrom(*shadowHostStyle);
-    newStyle->SetFlexGrow(style::FlexGrow {1});
+    newStyle->SetFlexGrow(css::computed::FlexGrow {1});
 
     // Needed for correct shrinking.
     newStyle->SetLogicalMinWidth(css::computed::MinimumSize::Fixed {0});
@@ -233,7 +233,8 @@ namespace krys::web::html
       SearchFieldStyleHasExplicitlySpecifiedTextFieldAppearance(const RenderStyle &style) noexcept
     {
       auto appearance = style.Appearance();
-      return appearance == krys::web::css::computed::Appearance::TextField && appearance == style.UsedAppearance();
+      return appearance == krys::web::css::computed::Appearance::TextField
+             && appearance == style.UsedAppearance();
     }
   }
 

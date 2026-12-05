@@ -350,7 +350,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline FlexBasis ForwardInheritedValue(const FlexBasis &value) noexcept
+  KRYS_NODISCARD inline css::computed::FlexBasis
+    ForwardInheritedValue(const css::computed::FlexBasis &value) noexcept
   {
     auto copy = value;
     return copy;

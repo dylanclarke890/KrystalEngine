@@ -31,14 +31,14 @@ namespace krys::web::css::computed
   struct PreferredSize;
 }
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'flex-basis'> = content | <‘width’>
   // https://drafts.csswg.org/css-flexbox/#propdef-flex-basis
   struct FlexBasis
-      : LengthWrapperBase<LengthPercentage<css::NonNegativeUnzoomed>, css::keywords::Content,
-                          css::keywords::Auto, css::keywords::MinContent, css::keywords::MaxContent,
-                          css::keywords::FitContent, css::keywords::Stretch>
+      : style::LengthWrapperBase<style::LengthPercentage<css::NonNegativeUnzoomed>, css::keywords::Content,
+                                 css::keywords::Auto, css::keywords::MinContent, css::keywords::MaxContent,
+                                 css::keywords::FitContent, css::keywords::Stretch>
   {
     using Base::Base;
 
@@ -91,4 +91,4 @@ namespace krys::web::style
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::FlexBasis)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::FlexBasis)

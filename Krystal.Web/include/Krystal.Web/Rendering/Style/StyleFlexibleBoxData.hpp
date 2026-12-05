@@ -28,10 +28,10 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Css/Modules/Flexbox/Computed/FlexBasis.hpp"
+#include "Krystal.Web/Css/Modules/Flexbox/Computed/FlexGrow.hpp"
+#include "Krystal.Web/Css/Modules/Flexbox/Computed/FlexShrink.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Flexbox/FlexBasis.hpp"
-#include "Krystal.Web/Style/Values/Flexbox/FlexGrow.hpp"
-#include "Krystal.Web/Style/Values/Flexbox/FlexShrink.hpp"
 
 namespace krys::web
 {
@@ -47,9 +47,9 @@ namespace krys::web
 
     bool operator==(const StyleFlexibleBoxData &) const noexcept;
 
-    style::FlexGrow FlexGrow;
-    style::FlexShrink FlexShrink;
-    style::FlexBasis FlexBasis;
+    css::computed::FlexGrow FlexGrow;
+    css::computed::FlexShrink FlexShrink;
+    css::computed::FlexBasis FlexBasis;
 
     unsigned FlexDirection : 2;
     unsigned FlexWrap : 2;

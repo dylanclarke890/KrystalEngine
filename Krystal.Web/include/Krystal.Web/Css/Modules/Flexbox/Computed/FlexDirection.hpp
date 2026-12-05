@@ -24,11 +24,34 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/PrimitiveNumeric.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <'flex-shrink'> = <number [0,∞]>
-  // https://drafts.csswg.org/css-flexbox/#propdef-flex-shrink
-  using FlexShrink = Number<css::NonNegative, float>;
+  /// @brief The direction a flex container's main axis runs in.
+  // <'flex-direction'> = row | row-reverse | column | column-reverse
+  // https://drafts.csswg.org/css-flexbox-1/#propdef-flex-direction
+  // CSS3 Flexbox Properties
+  enum class FlexDirection : uint8
+  {
+    Row,
+    RowReverse,
+    Column,
+    ColumnReverse,
+  };
+
+  consteval FlexDirection MaxEnumValue(FlexDirection) noexcept
+  {
+    return FlexDirection::ColumnReverse;
+  }
+}
+
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::FlexDirection
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Row) CASE(RowReverse) CASE(Column) CASE(ColumnReverse)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
 }

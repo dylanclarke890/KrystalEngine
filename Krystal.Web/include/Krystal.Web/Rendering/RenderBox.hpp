@@ -31,6 +31,7 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
+#include "Krystal.Web/Css/Modules/Flexbox/Computed/FlexBasis.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRange.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderOverflow.hpp"
-#include "Krystal.Web/Style/Values/Flexbox/FlexBasis.hpp"
 
 namespace krys::web
 {
@@ -818,7 +818,7 @@ namespace krys::web
                                                        LayoutUnit availableLogicalWidth,
                                                        const RenderBlock &containingBlock) const noexcept;
 
-    KRYS_NODISCARD LayoutUnit ComputeLogicalWidthUsing(const style::FlexBasis &logicalWidth,
+    KRYS_NODISCARD LayoutUnit ComputeLogicalWidthUsing(const css::computed::FlexBasis &logicalWidth,
                                                        LayoutUnit availableLogicalWidth,
                                                        const RenderBlock &containingBlock) const noexcept;
 
@@ -847,7 +847,7 @@ namespace krys::web
                                   Maybe<LayoutUnit> intrinsicContentHeight) const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      ComputeContentLogicalHeight(const style::FlexBasis &logicalHeight,
+      ComputeContentLogicalHeight(const css::computed::FlexBasis &logicalHeight,
                                   Maybe<LayoutUnit> intrinsicContentHeight) const noexcept;
 
     enum class UpdatePercentageHeightDescendants : bool
@@ -872,7 +872,7 @@ namespace krys::web
                                        UpdatePercentageHeightDescendants::Yes) const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      ComputePercentageLogicalHeight(const style::FlexBasis &logicalHeight,
+      ComputePercentageLogicalHeight(const css::computed::FlexBasis &logicalHeight,
                                      UpdatePercentageHeightDescendants updateDescendants =
                                        UpdatePercentageHeightDescendants::Yes) const noexcept;
 
@@ -942,7 +942,7 @@ namespace krys::web
       const css::computed::MaximumSize &logicalWidth, LayoutUnit availableLogicalWidth,
       LayoutUnit borderAndPadding) const noexcept;
 
-    KRYS_NODISCARD LayoutUnit ComputeIntrinsicLogicalWidthUsing(const style::FlexBasis &logicalWidth,
+    KRYS_NODISCARD LayoutUnit ComputeIntrinsicLogicalWidthUsing(const css::computed::FlexBasis &logicalWidth,
                                                                 LayoutUnit availableLogicalWidth,
                                                                 LayoutUnit borderAndPadding) const noexcept;
 
@@ -1359,7 +1359,7 @@ namespace krys::web
                                                 LayoutUnit borderAndPadding) const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      ComputeIntrinsicLogicalContentHeightUsing(const style::FlexBasis &logicalHeight,
+      ComputeIntrinsicLogicalContentHeightUsing(const css::computed::FlexBasis &logicalHeight,
                                                 Maybe<LayoutUnit> intrinsicContentHeight,
                                                 LayoutUnit borderAndPadding) const noexcept;
 

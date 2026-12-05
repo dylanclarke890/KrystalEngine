@@ -964,13 +964,13 @@ namespace krys::web
 
   bool RenderFlexibleBox::IsColumnOrRowReverse() const noexcept
   {
-    return Style().FlexDirection() == FlexDirection::ColumnReverse
-           || Style().FlexDirection() == FlexDirection::RowReverse;
+    return Style().FlexDirection() == css::computed::FlexDirection::ColumnReverse
+           || Style().FlexDirection() == css::computed::FlexDirection::RowReverse;
   }
 
   bool RenderFlexibleBox::IsWrapReverse() const noexcept
   {
-    return Style().FlexWrap() == FlexWrap::Reverse;
+    return Style().FlexWrap() == css::computed::FlexWrap::Reverse;
   }
 
   bool RenderFlexibleBox::IsHorizontalFlow() const noexcept
@@ -990,7 +990,7 @@ namespace krys::web
              || GetWritingMode().BlockDirection() == FlowDirection::LeftToRight;
     }
     return GetWritingMode().IsLogicalLeftInlineStart()
-           ^ (Style().FlexDirection() == FlexDirection::RowReverse);
+           ^ (Style().FlexDirection() == css::computed::FlexDirection::RowReverse);
   }
 
   RenderFlexibleBox::Direction RenderFlexibleBox::CrossAxisDirection() const noexcept
@@ -1014,7 +1014,7 @@ namespace krys::web
 
   bool RenderFlexibleBox::IsMultiline() const noexcept
   {
-    return Style().FlexWrap() != FlexWrap::NoWrap;
+    return Style().FlexWrap() != css::computed::FlexWrap::NoWrap;
   }
 
   // https://drafts.csswg.org/css-flexbox/#min-size-auto
@@ -1042,7 +1042,7 @@ namespace krys::web
     return !MainAxisIsFlexItemInlineAxis(flexItem) && ShouldApplyMinSizeAutoForFlexItem(flexItem);
   }
 
-  style::FlexBasis RenderFlexibleBox::FlexBasisForFlexItem(const RenderBox &flexItem) const noexcept
+  css::computed::FlexBasis RenderFlexibleBox::FlexBasisForFlexItem(const RenderBox &flexItem) const noexcept
   {
     auto flexBasis = flexItem.Style().FlexBasis();
     if (flexBasis.IsAuto())
@@ -1774,7 +1774,7 @@ namespace krys::web
         return false;
       }
     }
-    if constexpr (SameType<TSize, style::FlexBasis>)
+    if constexpr (SameType<TSize, css::computed::FlexBasis>)
     {
       if (size.IsContent())
       {
@@ -3163,7 +3163,7 @@ namespace krys::web
     LayoutUnit mainAxisOffset = FlowAwareBorderStart() + FlowAwarePaddingStart();
     mainAxisOffset += InitialJustifyContentOffset(
       Style(), availableFreeSpace, static_cast<uint32>(flexLayoutItems.size()), IsColumnOrRowReverse());
-    if (Style().FlexDirection() == FlexDirection::RowReverse)
+    if (Style().FlexDirection() == css::computed::FlexDirection::RowReverse)
     {
       mainAxisOffset +=
         LayoutUnit(IsHorizontalFlow() ? VerticalScrollbarWidth() : HorizontalScrollbarHeight());
@@ -3326,7 +3326,7 @@ namespace krys::web
                                                    + LayoutUnit(ScrollbarLogicalHeight())));
     }
 
-    if (Style().FlexDirection() == FlexDirection::ColumnReverse)
+    if (Style().FlexDirection() == css::computed::FlexDirection::ColumnReverse)
     {
       // We have to do an extra pass for column-reverse to reposition the flex
       // items since the start depends on the height of the flexbox, which we
@@ -3810,8 +3810,8 @@ namespace krys::web
   {
     // Looking for baseline flex candidate on visually first line.
     auto useLastLine = IsWrapReverse();
-    auto useLastItem = Style().FlexDirection() == FlexDirection::RowReverse
-                       || Style().FlexDirection() == FlexDirection::ColumnReverse;
+    auto useLastItem = Style().FlexDirection() == css::computed::FlexDirection::RowReverse
+                       || Style().FlexDirection() == css::computed::FlexDirection::ColumnReverse;
 
     if (!useLastLine)
     {
@@ -3837,8 +3837,8 @@ namespace krys::web
   {
     // Looking for baseline flex candidate on visually last line.
     auto useLastLine = IsWrapReverse();
-    auto useLastItem = Style().FlexDirection() == FlexDirection::RowReverse
-                       || Style().FlexDirection() == FlexDirection::ColumnReverse;
+    auto useLastItem = Style().FlexDirection() == css::computed::FlexDirection::RowReverse
+                       || Style().FlexDirection() == css::computed::FlexDirection::ColumnReverse;
 
     if (!useLastLine)
     {

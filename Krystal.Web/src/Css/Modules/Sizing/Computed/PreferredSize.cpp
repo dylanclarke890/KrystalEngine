@@ -24,8 +24,8 @@
 
 #include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
 
+#include "Krystal.Web/Css/Modules/Flexbox/Computed/FlexBasis.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp"
-#include "Krystal.Web/Style/Values/Flexbox/FlexBasis.hpp"
 
 namespace krys::web::css::computed
 {
@@ -34,8 +34,8 @@ namespace krys::web::css::computed
     return krys::SwitchOn(*this, [&](const auto &value) { return MinimumSize {value}; });
   }
 
-  style::FlexBasis PreferredSize::AsFlexBasis() const noexcept
+  css::computed::FlexBasis PreferredSize::AsFlexBasis() const noexcept
   {
-    return krys::SwitchOn(*this, [&](const auto &value) { return style::FlexBasis {value}; });
+    return krys::SwitchOn(*this, [&](const auto &value) { return css::computed::FlexBasis {value}; });
   }
 }

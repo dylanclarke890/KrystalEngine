@@ -671,12 +671,14 @@ namespace krys::web
 
   inline bool RenderStyle::IsColumnFlexDirection() const noexcept
   {
-    return FlexDirection() == FlexDirection::Column || FlexDirection() == FlexDirection::ColumnReverse;
+    return FlexDirection() == css::computed::FlexDirection::Column
+           || FlexDirection() == css::computed::FlexDirection::ColumnReverse;
   }
 
   inline bool RenderStyle::IsRowFlexDirection() const noexcept
   {
-    return FlexDirection() == FlexDirection::Row || FlexDirection() == FlexDirection::RowReverse;
+    return FlexDirection() == css::computed::FlexDirection::Row
+           || FlexDirection() == css::computed::FlexDirection::RowReverse;
   }
 
   constexpr bool RenderStyle::IsDisplayBlockLevel() const noexcept
@@ -774,7 +776,8 @@ namespace krys::web
 
   inline bool RenderStyle::IsReverseFlexDirection() const noexcept
   {
-    return FlexDirection() == FlexDirection::RowReverse || FlexDirection() == FlexDirection::ColumnReverse;
+    return FlexDirection() == css::computed::FlexDirection::RowReverse
+           || FlexDirection() == css::computed::FlexDirection::ColumnReverse;
   }
 
   inline bool RenderStyle::IsSkippedRootOrSkippedContent() const noexcept

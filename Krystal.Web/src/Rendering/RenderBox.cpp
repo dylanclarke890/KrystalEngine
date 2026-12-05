@@ -2533,7 +2533,7 @@ namespace krys::web
     return ComputeIntrinsicLogicalWidthUsingGeneric(logicalWidth, availableLogicalWidth, borderAndPadding);
   }
 
-  LayoutUnit RenderBox::ComputeIntrinsicLogicalWidthUsing(const style::FlexBasis &logicalWidth,
+  LayoutUnit RenderBox::ComputeIntrinsicLogicalWidthUsing(const css::computed::FlexBasis &logicalWidth,
                                                           LayoutUnit availableLogicalWidth,
                                                           LayoutUnit borderAndPadding) const noexcept
   {
@@ -2578,7 +2578,7 @@ namespace krys::web
     }
 
     if constexpr (std::same_as<SizeType, css::computed::PreferredSize>
-                  || std::same_as<SizeType, style::FlexBasis>)
+                  || std::same_as<SizeType, css::computed::FlexBasis>)
     {
       if (SizesPreferredLogicalWidthToFitContent())
       {
@@ -2609,7 +2609,7 @@ namespace krys::web
     return ComputeLogicalWidthUsingGeneric(logicalWidth, availableLogicalWidth, containingBlock);
   }
 
-  LayoutUnit RenderBox::ComputeLogicalWidthUsing(const style::FlexBasis &logicalWidth,
+  LayoutUnit RenderBox::ComputeLogicalWidthUsing(const css::computed::FlexBasis &logicalWidth,
                                                  LayoutUnit availableLogicalWidth,
                                                  const RenderBlock &containingBlock) const noexcept
   {
@@ -2641,7 +2641,7 @@ namespace krys::web
   bool RenderBox::IsStretchingColumnFlexItem() const noexcept
   {
     // We don't stretch multiline flexboxes because they need to apply line spacing (align-content) first.
-    if (Is<RenderFlexibleBox>(*Parent()) && Parent()->Style().FlexWrap() == FlexWrap::NoWrap
+    if (Is<RenderFlexibleBox>(*Parent()) && Parent()->Style().FlexWrap() == css::computed::FlexWrap::NoWrap
         && Parent()->Style().IsColumnFlexDirection() && ColumnFlexItemHasStretchAlignment())
     {
       return true;
@@ -2801,7 +2801,8 @@ namespace krys::web
     if (Is<RenderFlexibleBox>(*Parent()))
     {
       // For multiline columns, we need to apply align-content first, so we can't stretch now.
-      if (!Parent()->Style().IsColumnFlexDirection() || Parent()->Style().FlexWrap() != FlexWrap::NoWrap)
+      if (!Parent()->Style().IsColumnFlexDirection()
+          || Parent()->Style().FlexWrap() != css::computed::FlexWrap::NoWrap)
       {
         return true;
       }
@@ -3218,7 +3219,7 @@ namespace krys::web
   }
 
   Maybe<LayoutUnit>
-    RenderBox::ComputeContentLogicalHeight(const style::FlexBasis &logicalHeight,
+    RenderBox::ComputeContentLogicalHeight(const css::computed::FlexBasis &logicalHeight,
                                            Maybe<LayoutUnit> intrinsicContentHeight) const noexcept
   {
     return ComputeContentLogicalHeightGeneric(logicalHeight, intrinsicContentHeight);
@@ -3313,7 +3314,7 @@ namespace krys::web
   }
 
   Maybe<LayoutUnit>
-    RenderBox::ComputeIntrinsicLogicalContentHeightUsing(const style::FlexBasis &logicalHeight,
+    RenderBox::ComputeIntrinsicLogicalContentHeightUsing(const css::computed::FlexBasis &logicalHeight,
                                                          Maybe<LayoutUnit> intrinsicContentHeight,
                                                          LayoutUnit borderAndPadding) const noexcept
   {
@@ -3562,7 +3563,8 @@ namespace krys::web
   }
 
   Maybe<LayoutUnit> RenderBox::ComputePercentageLogicalHeight(
-    const style::FlexBasis &logicalHeight, UpdatePercentageHeightDescendants updateDescendants) const noexcept
+    const css::computed::FlexBasis &logicalHeight,
+    UpdatePercentageHeightDescendants updateDescendants) const noexcept
   {
     return ComputePercentageLogicalHeightGeneric(logicalHeight, updateDescendants);
   }

@@ -49,6 +49,8 @@
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Display.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Visibility.hpp"
+#include "Krystal.Web/Css/Modules/Flexbox/Computed/FlexDirection.hpp"
+#include "Krystal.Web/Css/Modules/Flexbox/Computed/FlexWrap.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageRendering.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ObjectFit.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp"
@@ -226,38 +228,6 @@ namespace krys::web
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE FlexDirection
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Row) CASE(RowReverse) CASE(Column) CASE(ColumnReverse)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(FlexWrap e) noexcept
-  {
-    switch (e)
-    {
-      case FlexWrap::NoWrap:  return css::ValueId::Nowrap;
-      case FlexWrap::Wrap:    return css::ValueId::Wrap;
-      case FlexWrap::Reverse: return css::ValueId::WrapReverse;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr FlexWrap FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Nowrap:      return FlexWrap::NoWrap;
-      case css::ValueId::Wrap:        return FlexWrap::Wrap;
-      case css::ValueId::WrapReverse: return FlexWrap::Reverse;
-      default:                        break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return FlexWrap::NoWrap;
-  }
 
 #define KRYS_MAPPING_TYPE Float
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Left) CASE(Right) CASE(InlineStart) CASE(InlineEnd)

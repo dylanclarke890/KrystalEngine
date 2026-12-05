@@ -117,19 +117,19 @@ namespace krys::web::layout
 
           auto marginStart = [&]() -> Maybe<LayoutUnit>
           {
-            if (direction == FlexDirection::Row && !style.MarginStart().IsAuto())
+            if (direction == css::computed::FlexDirection::Row && !style.MarginStart().IsAuto())
             {
               return flexItemGeometry.MarginStart();
             }
-            if (direction == FlexDirection::RowReverse && !style.MarginEnd().IsAuto())
+            if (direction == css::computed::FlexDirection::RowReverse && !style.MarginEnd().IsAuto())
             {
               return flexItemGeometry.MarginEnd();
             }
-            if (direction == FlexDirection::Column && !style.MarginBefore().IsAuto())
+            if (direction == css::computed::FlexDirection::Column && !style.MarginBefore().IsAuto())
             {
               return flexItemGeometry.MarginBefore();
             }
-            if (direction == FlexDirection::ColumnReverse && !style.MarginAfter().IsAuto())
+            if (direction == css::computed::FlexDirection::ColumnReverse && !style.MarginAfter().IsAuto())
             {
               return flexItemGeometry.MarginAfter();
             }
@@ -137,19 +137,19 @@ namespace krys::web::layout
           };
           auto marginEnd = [&]() -> Maybe<LayoutUnit>
           {
-            if (direction == FlexDirection::Row && !style.MarginEnd().IsAuto())
+            if (direction == css::computed::FlexDirection::Row && !style.MarginEnd().IsAuto())
             {
               return flexItemGeometry.MarginEnd();
             }
-            if (direction == FlexDirection::RowReverse && !style.MarginStart().IsAuto())
+            if (direction == css::computed::FlexDirection::RowReverse && !style.MarginStart().IsAuto())
             {
               return flexItemGeometry.MarginStart();
             }
-            if (direction == FlexDirection::Column && !style.MarginAfter().IsAuto())
+            if (direction == css::computed::FlexDirection::Column && !style.MarginAfter().IsAuto())
             {
               return flexItemGeometry.MarginAfter();
             }
-            if (direction == FlexDirection::ColumnReverse && !style.MarginBefore().IsAuto())
+            if (direction == css::computed::FlexDirection::ColumnReverse && !style.MarginBefore().IsAuto())
             {
               return flexItemGeometry.MarginBefore();
             }
@@ -178,7 +178,8 @@ namespace krys::web::layout
             propertyValueForLength(isMainAxisParallelWithInlineAxis ? style.MaxHeight() : style.MaxWidth(),
                                    flexContainerCrossInnerSize);
 
-          auto isRowDirection = direction == FlexDirection::Row || direction == FlexDirection::RowReverse;
+          auto isRowDirection = direction == css::computed::FlexDirection::Row
+                                || direction == css::computed::FlexDirection::RowReverse;
           auto marginStart = [&]() -> Maybe<LayoutUnit>
           {
             if (!isReversedInCrossAxis)
@@ -265,7 +266,8 @@ namespace krys::web::layout
     auto &flexBoxStyle = Root().Style();
     auto flexDirection = flexBoxStyle.FlexDirection();
     auto isLeftToRightDirection = flexBoxStyle.GetWritingMode().IsLogicalLeftInlineStart();
-    auto isRowDirection = flexDirection == FlexDirection::Row || flexDirection == FlexDirection::RowReverse;
+    auto isRowDirection = flexDirection == css::computed::FlexDirection::Row
+                          || flexDirection == css::computed::FlexDirection::RowReverse;
     auto flexContainerContentBoxPosition = LayoutPoint {
       isRowDirection ? constraints.MainAxis().StartPosition : constraints.CrossAxis().StartPosition,
       isRowDirection ? constraints.CrossAxis().StartPosition : constraints.MainAxis().StartPosition};
@@ -306,7 +308,7 @@ namespace krys::web::layout
       auto logicalRect = [&]
       {
         // Note that flex rects are inner size based.
-        if (flexBoxStyle.FlexWrap() != FlexWrap::Reverse)
+        if (flexBoxStyle.FlexWrap() != css::computed::FlexWrap::Reverse)
         {
           return logicalRects[index];
         }
@@ -326,7 +328,7 @@ namespace krys::web::layout
       if (isRowDirection)
       {
         borderBoxTop += logicalRect.Top();
-        if (flexDirection == FlexDirection::Row)
+        if (flexDirection == css::computed::FlexDirection::Row)
         {
           borderBoxLeft = logicalRect.Left();
         }
@@ -343,7 +345,7 @@ namespace krys::web::layout
       {
         // Let's flip x and y to go from column to row.
         borderBoxLeft = logicalRect.Top();
-        if (flexDirection == FlexDirection::Column)
+        if (flexDirection == css::computed::FlexDirection::Column)
         {
           borderBoxTop = logicalRect.Left();
         }

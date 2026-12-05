@@ -1189,7 +1189,7 @@ namespace krys::web::layout
 
   bool FlexLayout::IsSingleLineFlexContainer() const noexcept
   {
-    return FlexContainerStyle().FlexWrap() == FlexWrap::NoWrap;
+    return FlexContainerStyle().FlexWrap() == css::computed::FlexWrap::NoWrap;
   }
 
   const ElementBox &FlexLayout::FlexContainer() const noexcept

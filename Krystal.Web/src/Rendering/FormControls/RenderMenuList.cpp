@@ -84,8 +84,8 @@ namespace krys::web
   void RenderMenuList::AdjustInnerStyle() noexcept
   {
     auto &innerStyle = _innerBlock->MutableStyle();
-    innerStyle.SetFlexGrow(style::FlexGrow {1.0f});
-    innerStyle.SetFlexShrink(style::FlexShrink {1.0f});
+    innerStyle.SetFlexGrow(css::computed::FlexGrow {1.0f});
+    innerStyle.SetFlexShrink(css::computed::FlexShrink {1.0f});
     // min-width: 0; is needed for correct shrinking.
     if (IsHorizontalWritingMode())
     {

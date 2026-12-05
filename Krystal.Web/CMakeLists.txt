@@ -501,6 +501,12 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/FilterEffects/Specified/OpacityFunction.hpp
   include/Krystal.Web/Css/Modules/FilterEffects/Specified/SaturateFunction.hpp
   include/Krystal.Web/Css/Modules/FilterEffects/Specified/SepiaFunction.hpp
+  include/Krystal.Web/Css/Modules/Flexbox/Computed/FlexBasis.hpp
+  include/Krystal.Web/Css/Modules/Flexbox/Computed/FlexDirection.hpp
+  include/Krystal.Web/Css/Modules/Flexbox/Computed/FlexGrow.hpp
+  include/Krystal.Web/Css/Modules/Flexbox/Computed/FlexShrink.hpp
+  include/Krystal.Web/Css/Modules/Flexbox/Computed/FlexWrap.hpp
+  include/Krystal.Web/Css/Modules/Flexbox/FlexboxParsing.hpp
   include/Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp
   include/Krystal.Web/Css/Modules/Fonts/DocumentFontLoader.hpp
   include/Krystal.Web/Css/Modules/Fonts/FontFace.hpp
@@ -1094,6 +1100,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/FilterEffects/Computed/SaturateFunction.cpp
   src/Css/Modules/FilterEffects/Computed/SepiaFunction.cpp
   src/Css/Modules/FilterEffects/FilterEffectsParsing.cpp
+  src/Css/Modules/Flexbox/Computed/FlexBasis.cpp
+  src/Css/Modules/Flexbox/FlexboxParsing.cpp
   src/Css/Modules/Fonts/CSSFontSelector.cpp
   src/Css/Modules/Fonts/DocumentFontLoader.cpp
   src/Css/Modules/Fonts/FontFace.cpp
@@ -3500,9 +3508,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/CSSValueConversion.hpp
   include/Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp
   include/Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp
-  include/Krystal.Web/Style/Values/Flexbox/FlexBasis.hpp
-  include/Krystal.Web/Style/Values/Flexbox/FlexGrow.hpp
-  include/Krystal.Web/Style/Values/Flexbox/FlexShrink.hpp
   include/Krystal.Web/Style/Values/Fonts/FontFamily.hpp
   include/Krystal.Web/Style/Values/Fonts/FontFamilyName.hpp
   include/Krystal.Web/Style/Values/Fonts/FontFeatureSettings.hpp
@@ -3667,7 +3672,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Animations/SingleAnimationRangeName.cpp
   src/Style/Values/Animations/SingleAnimationTimeline.cpp
   src/Style/Values/FillStroke/StrokeWidth.cpp
-  src/Style/Values/Flexbox/FlexBasis.cpp
   src/Style/Values/Fonts/FontFamily.cpp
   src/Style/Values/Fonts/FontFamilyName.cpp
   src/Style/Values/Fonts/FontFeatureSettings.cpp

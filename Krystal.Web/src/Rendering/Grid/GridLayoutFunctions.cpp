@@ -205,7 +205,8 @@ namespace krys::web::grid_layout_functions
     auto &gridItemStyle = gridItem.Style();
     auto gridItemFlexWrap = gridItemStyle.FlexWrap();
     if (gridItem.IsRenderFlexibleBox() && gridItem.Style().IsColumnFlexDirection()
-        && (gridItemFlexWrap == FlexWrap::Wrap || gridItemFlexWrap == FlexWrap::Reverse))
+        && (gridItemFlexWrap == css::computed::FlexWrap::Wrap
+            || gridItemFlexWrap == css::computed::FlexWrap::Reverse))
     {
       return true;
     }

@@ -276,7 +276,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsMultiline() const noexcept;
 
-    KRYS_NODISCARD style::FlexBasis FlexBasisForFlexItem(const RenderBox &flexItem) const noexcept;
+    KRYS_NODISCARD css::computed::FlexBasis FlexBasisForFlexItem(const RenderBox &flexItem) const noexcept;
 
     KRYS_NODISCARD const css::computed::PreferredSize &
       PreferredMainSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept;

@@ -8962,14 +8962,14 @@
       "codegen-properties": {
         "longhands": ["flex-grow", "flex-shrink", "flex-basis"],
         "shorthand-pattern": "StandardSpaceSeparated",
-        "parser-function": "ConsumeFlexShorthand",
+        "parser-function": "parse_property::ConsumeFlexShorthand",
         "parser-grammar": "none | [ [ <'flex-grow'> <'flex-shrink'>? ] || <'flex-basis'> ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-flexbox",
-        "url": "https://www.w3.org/TR/css-flexbox-1/#propdef-flex"
+        "url": "https://drafts.csswg.org/css-flexbox-1/#propdef-flex"
       }
     },
     "flex-basis": {
@@ -8994,12 +8994,12 @@
           "FlexibleBox"
         ],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::FlexBasis",
+        "render-style-type": "css::computed::FlexBasis",
         "parser-grammar": "auto | content | <width-or-height-keyword> | <length-percentage [0,inf]>"
       },
       "specification": {
         "module": "css-flexbox",
-        "url": "https://www.w3.org/TR/css-flexbox-1/#propdef-flex-basis"
+        "url": "https://drafts.csswg.org/css-flexbox-1/#propdef-flex-basis"
       }
     },
     "flex-direction": {
@@ -9013,12 +9013,12 @@
           "FlexibleBox"
         ],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::FlexDirection",
+        "render-style-type": "css::computed::FlexDirection",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-flexbox",
-        "url": "https://www.w3.org/TR/css-flexbox-1/#propdef-flex-direction"
+        "url": "https://drafts.csswg.org/css-flexbox-1/#propdef-flex-direction"
       }
     },
     "flex-flow": {
@@ -9031,7 +9031,7 @@
       },
       "specification": {
         "module": "css-flexbox",
-        "url": "https://www.w3.org/TR/css-flexbox-1/#propdef-flex-flow"
+        "url": "https://drafts.csswg.org/css-flexbox-1/#propdef-flex-flow"
       }
     },
     "flex-grow": {
@@ -9045,12 +9045,12 @@
           "FlexibleBox"
         ],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::FlexGrow",
+        "render-style-type": "css::computed::FlexGrow",
         "parser-grammar": "<number [0,inf]>"
       },
       "specification": {
         "module": "css-flexbox",
-        "url": "https://www.w3.org/TR/css-flexbox-1/#propdef-flex-grow"
+        "url": "https://drafts.csswg.org/css-flexbox-1/#propdef-flex-grow"
       }
     },
     "flex-shrink": {
@@ -9064,12 +9064,12 @@
           "FlexibleBox"
         ],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::FlexShrink",
+        "render-style-type": "css::computed::FlexShrink",
         "parser-grammar": "<number [0,inf]>"
       },
       "specification": {
         "module": "css-flexbox",
-        "url": "https://www.w3.org/TR/css-flexbox-1/#propdef-flex-shrink"
+        "url": "https://drafts.csswg.org/css-flexbox-1/#propdef-flex-shrink"
       }
     },
     "flex-wrap": {
@@ -9083,12 +9083,12 @@
           "FlexibleBox"
         ],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::FlexWrap",
+        "render-style-type": "css::computed::FlexWrap",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-flexbox",
-        "url": "https://www.w3.org/TR/css-flexbox-1/#propdef-flex-wrap"
+        "url": "https://drafts.csswg.org/css-flexbox-1/#propdef-flex-wrap"
       }
     },
     "justify-content": {

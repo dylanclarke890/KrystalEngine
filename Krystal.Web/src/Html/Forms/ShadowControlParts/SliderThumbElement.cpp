@@ -67,7 +67,8 @@ namespace krys::web::html
     {
       krys_debug_assert(input.Renderer());
       return !input.Renderer()->IsHorizontalWritingMode()
-             || input.Renderer()->Style().UsedAppearance() == krys::web::css::computed::Appearance::SliderVertical;
+             || input.Renderer()->Style().UsedAppearance()
+                  == krys::web::css::computed::Appearance::SliderVertical;
     }
 
     // FIXME: Find a way to cascade appearance and adjust heights, and get rid of this class.
@@ -112,8 +113,9 @@ namespace krys::web::html
         bool isVertical = HasVerticalAppearance(input);
 
         auto &mutableStyle = MutableStyle();
-        mutableStyle.SetFlexDirection(isVertical && GetWritingMode().IsHorizontal() ? FlexDirection::Column
-                                                                                    : FlexDirection::Row);
+        mutableStyle.SetFlexDirection(isVertical && GetWritingMode().IsHorizontal()
+                                        ? css::computed::FlexDirection::Column
+                                        : css::computed::FlexDirection::Row);
         auto oldTextDirection = GetWritingMode().ComputedTextDirection();
         if (isVertical)
         {

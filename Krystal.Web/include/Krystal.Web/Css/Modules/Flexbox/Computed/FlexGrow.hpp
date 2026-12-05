@@ -26,9 +26,9 @@
 
 #include "Krystal.Web/Style/Values/Primitives/PrimitiveNumeric.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'flex-grow'> = <number [0,∞]>
   // https://drafts.csswg.org/css-flexbox/#propdef-flex-grow
-  using FlexGrow = Number<css::NonNegative, float>;
+  using FlexGrow = style::Number<css::NonNegative, float>;
 }

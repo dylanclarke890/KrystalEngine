@@ -22,17 +22,23 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Flexbox/FlexBasis.hpp"
+#pragma once
 
-#include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
+#include "Krystal.Core/Attributes.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  Maybe<css::computed::PreferredSize> FlexBasis::TryPreferredSize() const noexcept
+  struct PropertyParserResult;
+  struct PropertyParserState;
+  class PropertyShorthand;
+  class TokenRange;
+
+  namespace parse_property
   {
-    return krys::SwitchOn(
-      *this, [&](const css::keywords::Content &) -> Maybe<css::computed::PreferredSize> { return {}; },
-      [&](const auto &value) -> Maybe<css::computed::PreferredSize>
-      { return css::computed::PreferredSize {value}; });
+    /// @brief Parses the `flex` shorthand into its longhands.
+    // https://drafts.csswg.org/css-flexbox-1/#propdef-flex
+    KRYS_NODISCARD bool ConsumeFlexShorthand(TokenRange &tokens, PropertyParserState &state,
+                                             const PropertyShorthand &shorthand,
+                                             PropertyParserResult &result) noexcept;
   }
 }

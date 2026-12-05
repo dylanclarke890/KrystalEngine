@@ -43,6 +43,8 @@
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Display.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Visibility.hpp"
+#include "Krystal.Web/Css/Modules/Flexbox/Computed/FlexDirection.hpp"
+#include "Krystal.Web/Css/Modules/Flexbox/Computed/FlexWrap.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Computed/GridAutoFlow.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageRendering.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ObjectFit.hpp"
@@ -174,6 +176,7 @@ namespace krys::web
     struct Cursor;
     struct DynamicRangeLimit;
     struct Filter;
+    struct FlexBasis;
     struct GapGutter;
     struct GridPosition;
     struct GridTemplateAreas;
@@ -249,6 +252,8 @@ namespace krys::web
     using BorderRadiusValue = MinimallySerialisingSpaceSeparatedSize<style::LengthPercentage<NonNegative>>;
     using BorderSpacing = MinimallySerialisingSpaceSeparatedSize<style::Length<NonNegativeUnzoomed>>;
     using BoxShadows = style::Shadows<BoxShadow>;
+    using FlexGrow = style::Number<NonNegative, float>;
+    using FlexShrink = style::Number<NonNegative, float>;
     using LineWidthBox = MinimallySerialisingSpaceSeparatedRectEdges<LineWidth>;
     using MarginBox = MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
     using ObjectPosition = style::Position;
@@ -279,7 +284,6 @@ namespace krys::web
     struct ClipPath;
     struct ColumnCount;
     struct ColumnWidth;
-    struct FlexBasis;
     struct FontFamilies;
     struct FontFamiliesView;
     struct FontFeatureSettings;
@@ -352,8 +356,6 @@ namespace krys::web
     struct CoordinatedValueList;
 
     using Animations = CoordinatedValueList<Animation>;
-    using FlexGrow = Number<css::NonNegative, float>;
-    using FlexShrink = Number<css::NonNegative, float>;
     using InsetBox = css::MinimallySerialisingSpaceSeparatedRectEdges<InsetEdge>;
     using MaskLayers = CoordinatedValueList<MaskLayer>;
     using ScrollMarginBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollMarginEdge>;

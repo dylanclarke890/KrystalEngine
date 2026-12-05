@@ -45,9 +45,11 @@ namespace krys::web::layout
     auto isHorizontalWritingMode = flexContainerStyle.GetWritingMode().IsHorizontal();
     auto flexDirection = flexContainerStyle.FlexDirection();
     return (isHorizontalWritingMode
-            && (flexDirection == FlexDirection::Row || flexDirection == FlexDirection::RowReverse))
+            && (flexDirection == css::computed::FlexDirection::Row
+                || flexDirection == css::computed::FlexDirection::RowReverse))
            || (!isHorizontalWritingMode
-               && (flexDirection == FlexDirection::Column || flexDirection == FlexDirection::ColumnReverse));
+               && (flexDirection == css::computed::FlexDirection::Column
+                   || flexDirection == css::computed::FlexDirection::ColumnReverse));
   }
 
   ContentPosition
@@ -85,13 +87,14 @@ namespace krys::web::layout
   {
     krys_debug_assert(flexContainer.IsFlexBox());
     auto flexDirection = flexContainer.Style().FlexDirection();
-    return flexDirection == FlexDirection::RowReverse || flexDirection == FlexDirection::ColumnReverse;
+    return flexDirection == css::computed::FlexDirection::RowReverse
+           || flexDirection == css::computed::FlexDirection::ColumnReverse;
   }
 
   bool FlexFormattingUtils::AreFlexLinesReversedInCrossAxis(const ElementBox &flexContainer) noexcept
   {
     krys_debug_assert(flexContainer.IsFlexBox());
-    return flexContainer.Style().FlexWrap() == FlexWrap::Reverse;
+    return flexContainer.Style().FlexWrap() == css::computed::FlexWrap::Reverse;
   }
 
   // The column-gap property specifies spacing between "columns", separating boxes in the container's inline
@@ -103,8 +106,8 @@ namespace krys::web::layout
   {
     krys_debug_assert(flexContainer.IsFlexBox());
     auto flexDirection = flexContainer.Style().FlexDirection();
-    auto isMainAxisInlineAxis =
-      flexDirection == FlexDirection::Row || flexDirection == FlexDirection::RowReverse;
+    auto isMainAxisInlineAxis = flexDirection == css::computed::FlexDirection::Row
+                                || flexDirection == css::computed::FlexDirection::RowReverse;
     auto &gap = isMainAxisInlineAxis ? flexContainer.Style().ColumnGap() : flexContainer.Style().RowGap();
     return style::EvaluateMinimum<LayoutUnit>(gap, flexContainerContentBoxWidth, style::ZoomNeeded {});
   }
@@ -114,8 +117,8 @@ namespace krys::web::layout
   {
     krys_debug_assert(flexContainer.IsFlexBox());
     auto flexDirection = flexContainer.Style().FlexDirection();
-    auto isMainAxisInlineAxis =
-      flexDirection == FlexDirection::Row || flexDirection == FlexDirection::RowReverse;
+    auto isMainAxisInlineAxis = flexDirection == css::computed::FlexDirection::Row
+                                || flexDirection == css::computed::FlexDirection::RowReverse;
     auto &gap = isMainAxisInlineAxis ? flexContainer.Style().RowGap() : flexContainer.Style().ColumnGap();
     return style::EvaluateMinimum<LayoutUnit>(gap, flexContainerContentBoxHeight, style::ZoomNeeded {});
   }

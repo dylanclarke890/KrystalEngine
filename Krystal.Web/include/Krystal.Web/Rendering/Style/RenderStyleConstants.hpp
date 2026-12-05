@@ -195,22 +195,6 @@ namespace krys::web
     Left,
   };
 
-  // CSS3 Flexbox Properties
-  enum class FlexDirection : uint8
-  {
-    Row,
-    RowReverse,
-    Column,
-    ColumnReverse,
-  };
-
-  enum class FlexWrap : uint8
-  {
-    NoWrap,
-    Wrap,
-    Reverse,
-  };
-
   enum class ItemPosition : uint8
   {
     Legacy,

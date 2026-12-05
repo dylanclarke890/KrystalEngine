@@ -66,7 +66,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD MinimumSize AsMinimumSize() const noexcept;
 
     // `PreferredSize` is a structural subset of `FlexBasis` and therefore can be losslessly converted.
-    KRYS_NODISCARD style::FlexBasis AsFlexBasis() const noexcept;
+    KRYS_NODISCARD css::computed::FlexBasis AsFlexBasis() const noexcept;
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsAuto() const noexcept
     {
@@ -107,7 +107,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct style::FlexBasis;
+    friend struct css::computed::FlexBasis;
     friend struct MinimumSize;
   };
 

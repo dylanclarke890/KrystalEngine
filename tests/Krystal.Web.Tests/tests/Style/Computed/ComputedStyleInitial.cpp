@@ -14,7 +14,7 @@ namespace krys::web::style::tests
       // Keywords whose enumerator is spelled differently from the keyword.
       STATIC_CHECK(ComputedStyle::InitialDirection() == text::TextDirection::LTR);
       STATIC_CHECK(ComputedStyle::InitialFillRule() == WindRule::NonZero);
-      STATIC_CHECK(ComputedStyle::InitialFlexWrap() == FlexWrap::NoWrap);
+      STATIC_CHECK(ComputedStyle::InitialFlexWrap() == css::computed::FlexWrap::NoWrap);
     }
 
     SECTION("Values")
