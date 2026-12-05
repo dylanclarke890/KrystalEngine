@@ -580,7 +580,7 @@
           "FontData",
           "FontCascade"
         ],
-        "render-style-type": "style::FontFamilies",
+        "render-style-type": "css::computed::FontFamilies",
         "parser-function": "ConsumeFontFamily",
         "parser-grammar": "[ <family-name> | <generic-family> ]#",
         "parser-grammar-unused": true,
@@ -588,7 +588,7 @@
       },
       "specification": {
         "module": "css-fonts",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-family-prop"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-family"
       }
     },
     "font-size": {
@@ -633,7 +633,7 @@
       },
       "specification": {
         "module": "css-fonts",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-size-prop"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-size"
       }
     },
     "font-size-adjust": {
@@ -660,7 +660,7 @@
           "FontCascade"
         ],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::FontSizeAdjust",
+        "render-style-type": "css::computed::FontSizeAdjust",
         "parser-function": "ConsumeFontSizeAdjust",
         "parser-function-allows-number-or-integer-input": true,
         "parser-grammar": "none | [ [ ex-height | cap-height | ch-width | ic-width | ic-height ]? [ from-font | <number [0,inf]> ] ]",
@@ -670,7 +670,7 @@
       },
       "specification": {
         "module": "css-fonts",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-size-adjust-prop"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-size-adjust"
       }
     },
     "font-style": {
@@ -688,7 +688,7 @@
           "FontCascade"
         ],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::FontStyle",
+        "render-style-type": "css::computed::FontStyle",
         "parser-function": "ConsumeFontStyle",
         "parser-grammar": "normal | italic | [ oblique <angle>? ]",
         "parser-grammar-unused": true,
@@ -696,7 +696,7 @@
       },
       "specification": {
         "module": "css-fonts",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-style-prop"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-style"
       }
     },
     "font-weight": {
@@ -715,13 +715,13 @@
           "FontCascade"
         ],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::FontWeight",
+        "render-style-type": "css::computed::FontWeight",
         "parser-grammar": "<font-weight-absolute> | bolder | lighter",
         "parser-exported": true
       },
       "specification": {
         "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-weight-prop"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-weight"
       }
     },
     "font-width": {
@@ -752,7 +752,7 @@
             "FontCascade"
           ],
           "render-style-storage-kind": "value",
-          "render-style-type": "style::FontWidth",
+          "render-style-type": "css::computed::FontWidth",
           "parser-grammar": "<font-width-absolute> | <percentage [0,inf]>"
         },
         {
@@ -767,13 +767,13 @@
             "FontCascade"
           ],
           "render-style-storage-kind": "value",
-          "render-style-type": "style::FontWidth",
+          "render-style-type": "css::computed::FontWidth",
           "parser-grammar": "<font-width-absolute>"
         }
       ],
       "specification": {
         "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts/#font-width-prop"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-width"
       }
     },
     "text-box": {
@@ -882,7 +882,7 @@
           "FontCascade"
         ],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::FontFeatureSettings",
+        "render-style-type": "css::computed::FontFeatureSettings",
         "parser-grammar": "normal | <feature-tag-value>#@(no-single-item-opt)",
         "parser-exported": true
       },
@@ -908,12 +908,12 @@
           "FontCascade"
         ],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::FontVariationSettings",
+        "render-style-type": "css::computed::FontVariationSettings",
         "parser-grammar": "normal | <variation-tag-value>#@(no-single-item-opt)"
       },
       "specification": {
         "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-variation-settings-def"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-variation-settings"
       }
     },
     "font-kerning": {
@@ -938,7 +938,7 @@
       },
       "specification": {
         "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-kerning-prop"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-kerning"
       }
     },
     "font-palette": {
@@ -957,12 +957,12 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-setter-takes-const-reference": true,
-        "render-style-type": "style::FontPalette",
+        "render-style-type": "css::computed::FontPalette",
         "parser-grammar": "normal | light | dark | <palette-identifier>"
       },
       "specification": {
         "module": "css-fonts",
-        "url": "https://drafts.csswg.org/css-fonts/#font-palette-prop"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-palette"
       }
     },
     "font-variant-ligatures": {
@@ -993,12 +993,12 @@
           "FontCascade"
         ],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::FontVariantLigatures",
+        "render-style-type": "css::computed::FontVariantLigatures",
         "parser-grammar": "normal | none | [ <common-lig-values> || <discretionary-lig-values> || <historical-lig-values> || <contextual-alt-values> ]@(no-single-item-opt)"
       },
       "specification": {
         "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-variant-ligatures-prop"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-ligatures"
       }
     },
     "font-variant-position": {
@@ -1058,7 +1058,7 @@
       },
       "specification": {
         "module": "css-fonts",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-variant-caps-prop"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-caps"
       }
     },
     "font-variant-numeric": {
@@ -1088,12 +1088,12 @@
           "FontCascade"
         ],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::FontVariantNumeric",
+        "render-style-type": "css::computed::FontVariantNumeric",
         "parser-grammar": "normal | [ <numeric-figure-values> || <numeric-spacing-values> || <numeric-fraction-values> || ordinal || slashed-zero ]@(no-single-item-opt)"
       },
       "specification": {
         "module": "css-fonts",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-variant-numeric-prop"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-numeric"
       }
     },
     "font-variant-alternates": {
@@ -1111,13 +1111,13 @@
           "FontCascade"
         ],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::FontVariantAlternates",
+        "render-style-type": "css::computed::FontVariantAlternates",
         "parser-grammar": "normal | [ stylistic(<feature-value-name>) || historical-forms || styleset(<feature-value-name>#) || character-variant(<feature-value-name>#) || swash(<feature-value-name>) || ornaments(<feature-value-name>) || annotation(<feature-value-name>) ]@(no-single-item-opt)",
         "parser-exported": true
       },
       "specification": {
         "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-variant-alternates-prop"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-alternates"
       }
     },
     "font-variant-east-asian": {
@@ -1148,13 +1148,13 @@
           "FontCascade"
         ],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::FontVariantEastAsian",
+        "render-style-type": "css::computed::FontVariantEastAsian",
         "parser-grammar": "normal | [ <east-asian-variant-values> || <east-asian-width-values> || ruby ]@(no-single-item-opt)",
         "parser-exported": true
       },
       "specification": {
         "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-variant-east-asian-prop"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-east-asian"
       }
     },
     "font-variant-emoji": {
@@ -1180,7 +1180,7 @@
       },
       "specification": {
         "module": "css-fonts",
-        "url": "https://drafts.csswg.org/css-fonts/#font-variant-emoji-prop"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-emoji"
       }
     },
     "font-synthesis": {
@@ -1191,14 +1191,14 @@
           "font-synthesis-style",
           "font-synthesis-small-caps"
         ],
-        "parser-function": "ConsumeFontSynthesisShorthand",
+        "parser-function": "parse_property::ConsumeFontSynthesisShorthand",
         "parser-grammar": "none | [ weight || style || small-caps || position]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-synthesis"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-synthesis"
       }
     },
     "font-synthesis-weight": {
@@ -1221,7 +1221,7 @@
       },
       "specification": {
         "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-synthesis-weight"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-synthesis-weight"
       }
     },
     "font-synthesis-style": {
@@ -1244,7 +1244,7 @@
       },
       "specification": {
         "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-synthesis-style"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-synthesis-style"
       }
     },
     "font-synthesis-small-caps": {
@@ -1267,7 +1267,7 @@
       },
       "specification": {
         "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-synthesis-small-caps"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-synthesis-small-caps"
       }
     },
     "font-optical-sizing": {
@@ -1293,7 +1293,7 @@
       },
       "specification": {
         "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-optical-sizing-def"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-optical-sizing"
       }
     },
     "font": {
@@ -1325,14 +1325,14 @@
             "enable-if": "ENABLE_VARIATION_FONTS"
           }
         ],
-        "parser-function": "ConsumeFontShorthand",
+        "parser-function": "parse_property::ConsumeFontShorthand",
         "parser-grammar": "[ [ <'font-style'> || <font-variant-css2> || <'font-weight'> || <font-width-css3> ]? <'font-size'> [ / <'line-height'> ]? <'font-family'> ] | <system-family-name>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-fonts",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-prop"
+        "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font"
       }
     },
     "font-variant": {
@@ -1349,7 +1349,7 @@
           "font-variant-position",
           "font-variant-emoji"
         ],
-        "parser-function": "ConsumeFontVariantShorthand",
+        "parser-function": "parse_property::ConsumeFontVariantShorthand",
         "parser-grammar": "normal | none | [ [ <common-lig-values> || <discretionary-lig-values> || <historical-lig-values> || <contextual-alt-values> ] || [ small-caps | all-small-caps | petite-caps | all-petite-caps | unicase | titling-caps ] || [ stylistic(<feature-value-name>) || historical-forms || styleset(<feature-value-name>#) || character-variant(<feature-value-name>#) || swash(<feature-value-name>) || ornaments(<feature-value-name>) || annotation(<feature-value-name>) ] || [ <numeric-figure-values> || <numeric-spacing-values> || <numeric-fraction-values> || ordinal || slashed-zero ] || [ <east-asian-variant-values> || <east-asian-width-values> || ruby ] || [ sub | super ] || [ text | emoji | unicode ] ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."

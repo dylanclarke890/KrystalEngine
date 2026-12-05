@@ -193,7 +193,7 @@ namespace krys::web::style
     SynchronizeWordSpacingWithFontCascade();
   }
 
-  inline void ComputedStyleProperties::SetFontSizeAdjust(style::FontSizeAdjust sizeAdjust) noexcept
+  inline void ComputedStyleProperties::SetFontSizeAdjust(css::computed::FontSizeAdjust sizeAdjust) noexcept
   {
     auto description = GetFontDescription();
     description.SizeAdjust = sizeAdjust.Platform();
@@ -207,14 +207,15 @@ namespace krys::web::style
     SetFontDescription(krys::move(description));
   }
 
-  inline void ComputedStyleProperties::SetFontFamily(FontFamilies families) noexcept
+  inline void ComputedStyleProperties::SetFontFamily(css::computed::FontFamilies families) noexcept
   {
     auto description = GetFontDescription();
     description.Families = families.TakePlatform();
     SetFontDescription(krys::move(description));
   }
 
-  inline void ComputedStyleProperties::SetFontFeatureSettings(style::FontFeatureSettings settings) noexcept
+  inline void
+    ComputedStyleProperties::SetFontFeatureSettings(css::computed::FontFeatureSettings settings) noexcept
   {
     auto description = GetFontDescription();
     description.FeatureSettings = settings.TakePlatform();
@@ -222,28 +223,28 @@ namespace krys::web::style
   }
 
   inline void
-    ComputedStyleProperties::SetFontVariationSettings(style::FontVariationSettings settings) noexcept
+    ComputedStyleProperties::SetFontVariationSettings(css::computed::FontVariationSettings settings) noexcept
   {
     auto description = GetFontDescription();
     description.VariationSettings = settings.TakePlatform();
     SetFontDescription(krys::move(description));
   }
 
-  inline void ComputedStyleProperties::SetFontWeight(style::FontWeight value) noexcept
+  inline void ComputedStyleProperties::SetFontWeight(css::computed::FontWeight value) noexcept
   {
     auto description = GetFontDescription();
     description.Selection.Weight = value.Platform();
     SetFontDescription(krys::move(description));
   }
 
-  inline void ComputedStyleProperties::SetFontWidth(style::FontWidth value) noexcept
+  inline void ComputedStyleProperties::SetFontWidth(css::computed::FontWidth value) noexcept
   {
     auto description = GetFontDescription();
     description.Selection.Width = value.Platform();
     SetFontDescription(krys::move(description));
   }
 
-  inline void ComputedStyleProperties::SetFontStyle(style::FontStyle style) noexcept
+  inline void ComputedStyleProperties::SetFontStyle(css::computed::FontStyle style) noexcept
   {
     auto description = GetFontDescription();
     description.Selection.Slope = style.PlatformSlope();
@@ -251,7 +252,7 @@ namespace krys::web::style
     SetFontDescription(krys::move(description));
   }
 
-  inline void ComputedStyleProperties::SetFontPalette(const style::FontPalette &value) noexcept
+  inline void ComputedStyleProperties::SetFontPalette(const css::computed::FontPalette &value) noexcept
   {
     auto description = GetFontDescription();
     description.Palette = value.Platform();
@@ -286,7 +287,8 @@ namespace krys::web::style
     SetFontDescription(krys::move(description));
   }
 
-  inline void ComputedStyleProperties::SetFontVariantAlternates(style::FontVariantAlternates value) noexcept
+  inline void
+    ComputedStyleProperties::SetFontVariantAlternates(css::computed::FontVariantAlternates value) noexcept
   {
     auto description = GetFontDescription();
     description.Variants.Alternates = value.TakePlatform();
@@ -300,7 +302,8 @@ namespace krys::web::style
     SetFontDescription(krys::move(description));
   }
 
-  inline void ComputedStyleProperties::SetFontVariantEastAsian(style::FontVariantEastAsian value) noexcept
+  inline void
+    ComputedStyleProperties::SetFontVariantEastAsian(css::computed::FontVariantEastAsian value) noexcept
   {
     auto description = GetFontDescription();
     description.Variants.SetEastAsian(value.GetPlatform());
@@ -314,14 +317,15 @@ namespace krys::web::style
     SetFontDescription(krys::move(description));
   }
 
-  inline void ComputedStyleProperties::SetFontVariantLigatures(style::FontVariantLigatures value) noexcept
+  inline void
+    ComputedStyleProperties::SetFontVariantLigatures(css::computed::FontVariantLigatures value) noexcept
   {
     auto description = GetFontDescription();
     description.Variants.SetLigatures(value.GetPlatform());
     SetFontDescription(krys::move(description));
   }
 
-  inline void ComputedStyleProperties::SetFontVariantNumeric(style::FontVariantNumeric value) noexcept
+  inline void ComputedStyleProperties::SetFontVariantNumeric(css::computed::FontVariantNumeric value) noexcept
   {
     auto description = GetFontDescription();
     description.Variants.SetNumeric(value.GetPlatform());

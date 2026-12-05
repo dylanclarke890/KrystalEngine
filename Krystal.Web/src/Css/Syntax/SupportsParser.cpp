@@ -29,11 +29,11 @@
 
 #include "Krystal.Web/Css/Syntax/SupportsParser.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Css/Syntax/Parser.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
 #include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
 

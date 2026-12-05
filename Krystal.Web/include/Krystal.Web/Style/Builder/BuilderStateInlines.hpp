@@ -26,24 +26,24 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontFamily.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontFeatureSettings.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontPalette.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontSizeAdjust.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontStyle.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontVariantAlternates.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontVariantEastAsian.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontVariantLigatures.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontVariantNumeric.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontVariationSettings.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontWeight.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontWidth.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextAutospace.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextSpacingTrim.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/Computed/Zoom.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Builder/FontSizeFunctions.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontFamily.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontFeatureSettings.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontPalette.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontSizeAdjust.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontStyle.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontVariantAlternates.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontVariantEastAsian.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontVariantLigatures.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontVariantNumeric.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontVariationSettings.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontWeight.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontWidth.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp"
 
 namespace krys::web::style
@@ -124,7 +124,7 @@ namespace krys::web::style
     }
   }
 
-  inline void BuilderState::SetFontDescriptionFamilies(FontFamilies families) noexcept
+  inline void BuilderState::SetFontDescriptionFamilies(css::computed::FontFamilies families) noexcept
   {
     if (_style.GetFontDescription().Families == families.ToPlatform()
         && _style.GetFontDescription().IsSpecifiedFont == families.IsSpecifiedFont())
@@ -139,7 +139,8 @@ namespace krys::web::style
     fontCascade.UpdateUseBackslashAsYenSymbol();
   }
 
-  inline void BuilderState::SetFontDescriptionFeatureSettings(FontFeatureSettings featureSettings) noexcept
+  inline void BuilderState::SetFontDescriptionFeatureSettings(
+    css::computed::FontFeatureSettings featureSettings) noexcept
   {
     if (_style.GetFontDescription().FeatureSettings == featureSettings.Platform())
     {
@@ -152,7 +153,8 @@ namespace krys::web::style
     fontCascade.UpdateRequiresShaping();
   }
 
-  inline void BuilderState::SetFontDescriptionFontPalette(const FontPalette &fontPalette) noexcept
+  inline void
+    BuilderState::SetFontDescriptionFontPalette(const css::computed::FontPalette &fontPalette) noexcept
   {
     if (_style.GetFontDescription().Palette == fontPalette.Platform())
     {
@@ -163,7 +165,8 @@ namespace krys::web::style
     _style.MutableFontDescriptionWithoutUpdate().Palette = fontPalette.Platform();
   }
 
-  inline void BuilderState::SetFontDescriptionFontSizeAdjust(FontSizeAdjust fontSizeAdjust) noexcept
+  inline void
+    BuilderState::SetFontDescriptionFontSizeAdjust(css::computed::FontSizeAdjust fontSizeAdjust) noexcept
   {
     if (_style.GetFontDescription().SizeAdjust == fontSizeAdjust.Platform())
     {
@@ -174,7 +177,7 @@ namespace krys::web::style
     _style.MutableFontDescriptionWithoutUpdate().SizeAdjust = fontSizeAdjust.Platform();
   }
 
-  inline void BuilderState::SetFontDescriptionFontStyle(FontStyle fontStyle) noexcept
+  inline void BuilderState::SetFontDescriptionFontStyle(css::computed::FontStyle fontStyle) noexcept
   {
     auto &description = _style.GetFontDescription();
     if (description.Selection.Slope == fontStyle.PlatformSlope()
@@ -338,8 +341,8 @@ namespace krys::web::style
     fontCascade.UpdateRequiresShaping();
   }
 
-  inline void
-    BuilderState::SetFontDescriptionVariationSettings(FontVariationSettings variationSettings) noexcept
+  inline void BuilderState::SetFontDescriptionVariationSettings(
+    css::computed::FontVariationSettings variationSettings) noexcept
   {
     if (_style.GetFontDescription().VariationSettings == variationSettings.Platform())
     {
@@ -350,7 +353,7 @@ namespace krys::web::style
     _style.MutableFontDescriptionWithoutUpdate().VariationSettings = variationSettings.TakePlatform();
   }
 
-  inline void BuilderState::SetFontDescriptionWeight(FontWeight weight) noexcept
+  inline void BuilderState::SetFontDescriptionWeight(css::computed::FontWeight weight) noexcept
   {
     if (_style.GetFontDescription().Selection.Weight == weight.Platform())
     {
@@ -361,7 +364,7 @@ namespace krys::web::style
     _style.MutableFontDescriptionWithoutUpdate().Selection.Weight = weight.Platform();
   }
 
-  inline void BuilderState::SetFontDescriptionWidth(FontWidth width) noexcept
+  inline void BuilderState::SetFontDescriptionWidth(css::computed::FontWidth width) noexcept
   {
     if (_style.GetFontDescription().Selection.Width == width.Platform())
     {
@@ -372,8 +375,8 @@ namespace krys::web::style
     _style.MutableFontDescriptionWithoutUpdate().Selection.Width = width.Platform();
   }
 
-  inline void
-    BuilderState::SetFontDescriptionVariantAlternates(FontVariantAlternates variantAlternates) noexcept
+  inline void BuilderState::SetFontDescriptionVariantAlternates(
+    css::computed::FontVariantAlternates variantAlternates) noexcept
   {
     if (_style.GetFontDescription().Variants.Alternates == variantAlternates.GetPlatform())
     {
@@ -386,7 +389,8 @@ namespace krys::web::style
     fontCascade.UpdateRequiresShaping();
   }
 
-  inline void BuilderState::SetFontDescriptionVariantEastAsian(FontVariantEastAsian variantEastAsian) noexcept
+  inline void BuilderState::SetFontDescriptionVariantEastAsian(
+    css::computed::FontVariantEastAsian variantEastAsian) noexcept
   {
     SetFontDescriptionVariantEastAsianVariant(variantEastAsian.GetPlatform().Variant);
     SetFontDescriptionVariantEastAsianWidth(variantEastAsian.GetPlatform().Width);
@@ -446,7 +450,8 @@ namespace krys::web::style
     _style.MutableFontDescriptionWithoutUpdate().KeywordSize = static_cast<uint8>(keywordSize);
   }
 
-  inline void BuilderState::SetFontDescriptionVariantLigatures(FontVariantLigatures variantLigatures) noexcept
+  inline void BuilderState::SetFontDescriptionVariantLigatures(
+    css::computed::FontVariantLigatures variantLigatures) noexcept
   {
     SetFontDescriptionVariantCommonLigatures(variantLigatures.GetPlatform().Common);
     SetFontDescriptionVariantDiscretionaryLigatures(variantLigatures.GetPlatform().Discretionary);
@@ -510,7 +515,8 @@ namespace krys::web::style
     fontCascade.UpdateRequiresShaping();
   }
 
-  inline void BuilderState::SetFontDescriptionVariantNumeric(FontVariantNumeric variantNumeric) noexcept
+  inline void
+    BuilderState::SetFontDescriptionVariantNumeric(css::computed::FontVariantNumeric variantNumeric) noexcept
   {
     SetFontDescriptionVariantNumericFigure(variantNumeric.GetPlatform().Figure);
     SetFontDescriptionVariantNumericSpacing(variantNumeric.GetPlatform().Spacing);

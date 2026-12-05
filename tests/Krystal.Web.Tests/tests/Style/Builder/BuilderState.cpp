@@ -169,8 +169,9 @@ namespace krys::web::style::tests
 
     SECTION("Variant groups set each of their parts")
     {
-      State->SetFontDescriptionVariantLigatures(FontVariantLigatures {FontVariantLigaturesValues {
-        .Common = web::FontVariantLigatures::No, .Contextual = web::FontVariantLigatures::Yes}});
+      State->SetFontDescriptionVariantLigatures(
+        css::computed::FontVariantLigatures {FontVariantLigaturesValues {
+          .Common = web::FontVariantLigatures::No, .Contextual = web::FontVariantLigatures::Yes}});
       CHECK(State->FontDirty());
       CHECK(Style.GetFontDescription().Variants.CommonLigatures == web::FontVariantLigatures::No);
       CHECK(Style.GetFontDescription().Variants.DiscretionaryLigatures == web::FontVariantLigatures::Normal);

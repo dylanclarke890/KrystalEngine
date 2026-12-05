@@ -35,7 +35,7 @@
 #include "Krystal.Web/Css/Modules/Animations/AnimationsParsing.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleDescriptors.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStylesParsing.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/IntegerDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"

@@ -197,6 +197,18 @@ namespace krys::web
     struct DynamicRangeLimit;
     struct Filter;
     struct FlexBasis;
+    struct FontFamilies;
+    struct FontFeatureSettings;
+    struct FontPalette;
+    struct FontSizeAdjust;
+    struct FontStyle;
+    struct FontVariantAlternates;
+    struct FontVariantEastAsian;
+    struct FontVariantLigatures;
+    struct FontVariantNumeric;
+    struct FontVariationSettings;
+    struct FontWeight;
+    struct FontWidth;
     struct GapGutter;
     struct GridPosition;
     struct GridTemplateAreas;
@@ -332,19 +344,7 @@ namespace krys::web
     class CustomPropertyData;
     class CustomPropertyRegistry;
 
-    struct FontFamilies;
     struct FontFamiliesView;
-    struct FontFeatureSettings;
-    struct FontPalette;
-    struct FontSizeAdjust;
-    struct FontStyle;
-    struct FontVariantAlternates;
-    struct FontVariantEastAsian;
-    struct FontVariantLigatures;
-    struct FontVariantNumeric;
-    struct FontVariationSettings;
-    struct FontWeight;
-    struct FontWidth;
     struct NameScope;
     struct Position;
     struct PositionX;

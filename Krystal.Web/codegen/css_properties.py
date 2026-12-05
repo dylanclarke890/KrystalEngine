@@ -9379,7 +9379,7 @@ class GenerateStyleBuilderGenerated:
                 generator_name=GENERATOR_NAME,
                 for_header="Krystal.Web/Style/Builder/BuilderGenerated.hpp",
                 headers=[
-                    "Krystal.Web/Css/Properties/Consumers/Font.hpp",
+                    "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp",
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp",

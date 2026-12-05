@@ -27,8 +27,8 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Inline/TextEdgeCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
@@ -214,7 +214,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline FontFamilies ForwardInheritedValue(const FontFamilies &value) noexcept
+  KRYS_NODISCARD inline css::computed::FontFamilies
+    ForwardInheritedValue(const css::computed::FontFamilies &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -1182,8 +1183,8 @@ namespace krys::web::style
 
     if (!initialDesc.FirstFamily().View().empty())
     {
-      builderState.SetFontDescriptionFamilies(
-        FontFamilies {List<CSSOMStringAtom> {initialDesc.Families}, fontDescription.IsSpecifiedFont});
+      builderState.SetFontDescriptionFamilies(css::computed::FontFamilies {
+        List<CSSOMStringAtom> {initialDesc.Families}, fontDescription.IsSpecifiedFont});
     }
   }
 
@@ -1199,7 +1200,8 @@ namespace krys::web::style
     // Before mapping in a new font-family property, we should reset the generic family.
     bool oldFamilyUsedFixedDefaultSize = fontDescription.UseFixedDefaultSize();
 
-    builderState.SetFontDescriptionFamilies(ConvertCSSValueToStyle<FontFamilies>(builderState, value));
+    builderState.SetFontDescriptionFamilies(
+      ConvertCSSValueToStyle<css::computed::FontFamilies>(builderState, value));
 
     if (fontDescription.UseFixedDefaultSize() != oldFamilyUsedFixedDefaultSize)
     {

@@ -534,12 +534,27 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Flexbox/Computed/FlexShrink.hpp
   include/Krystal.Web/Css/Modules/Flexbox/Computed/FlexWrap.hpp
   include/Krystal.Web/Css/Modules/Flexbox/FlexboxParsing.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Computed/FontFamily.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Computed/FontFamilyName.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Computed/FontFeatureSettings.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Computed/FontOpentypeTag.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Computed/FontPalette.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Computed/FontSizeAdjust.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Computed/FontStyle.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Computed/FontVariantAlternates.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Computed/FontVariantEastAsian.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Computed/FontVariantLigatures.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Computed/FontVariantNumeric.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Computed/FontVariationSettings.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Computed/FontWeight.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Computed/FontWidth.hpp
   include/Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp
   include/Krystal.Web/Css/Modules/Fonts/DocumentFontLoader.hpp
   include/Krystal.Web/Css/Modules/Fonts/FontFace.hpp
   include/Krystal.Web/Css/Modules/Fonts/FontFaceSet.hpp
   include/Krystal.Web/Css/Modules/Fonts/FontFaceSource.hpp
   include/Krystal.Web/Css/Modules/Fonts/FontSelectionValueInlines.hpp
+  include/Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp
   include/Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp
   include/Krystal.Web/Css/Modules/Fonts/SegmentedFontFace.hpp
   include/Krystal.Web/Css/Modules/Grid/Computed/GridAutoFlow.hpp
@@ -889,7 +904,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/AnglePercentageDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Attr.hpp
   include/Krystal.Web/Css/Properties/Consumers/FlexDefinitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Font.hpp
   include/Krystal.Web/Css/Properties/Consumers/FrequencyDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Ident.hpp
   include/Krystal.Web/Css/Properties/Consumers/IntegerDefinitions.hpp
@@ -916,8 +930,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/TimeDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/UnicodeRange.hpp
   include/Krystal.Web/Css/Properties/Consumers/Url.hpp
-  include/Krystal.Web/Css/Properties/FontVariantLigaturesParser.hpp
-  include/Krystal.Web/Css/Properties/FontVariantNumericParser.hpp
+  include/Krystal.Web/Css/Modules/Fonts/FontVariantLigaturesParser.hpp
+  include/Krystal.Web/Css/Modules/Fonts/FontVariantNumericParser.hpp
   include/Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp
   include/Krystal.Web/Css/Properties/MutableStyleProperties.hpp
   include/Krystal.Web/Css/Properties/ParsedPropertyList.hpp
@@ -1184,11 +1198,25 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/FilterEffects/FilterEffectsParsing.cpp
   src/Css/Modules/Flexbox/Computed/FlexBasis.cpp
   src/Css/Modules/Flexbox/FlexboxParsing.cpp
+  src/Css/Modules/Fonts/Computed/FontFamily.cpp
+  src/Css/Modules/Fonts/Computed/FontFamilyName.cpp
+  src/Css/Modules/Fonts/Computed/FontFeatureSettings.cpp
+  src/Css/Modules/Fonts/Computed/FontPalette.cpp
+  src/Css/Modules/Fonts/Computed/FontSizeAdjust.cpp
+  src/Css/Modules/Fonts/Computed/FontStyle.cpp
+  src/Css/Modules/Fonts/Computed/FontVariantAlternates.cpp
+  src/Css/Modules/Fonts/Computed/FontVariantEastAsian.cpp
+  src/Css/Modules/Fonts/Computed/FontVariantLigatures.cpp
+  src/Css/Modules/Fonts/Computed/FontVariantNumeric.cpp
+  src/Css/Modules/Fonts/Computed/FontVariationSettings.cpp
+  src/Css/Modules/Fonts/Computed/FontWeight.cpp
+  src/Css/Modules/Fonts/Computed/FontWidth.cpp
   src/Css/Modules/Fonts/CSSFontSelector.cpp
   src/Css/Modules/Fonts/DocumentFontLoader.cpp
   src/Css/Modules/Fonts/FontFace.cpp
   src/Css/Modules/Fonts/FontFaceSet.cpp
   src/Css/Modules/Fonts/FontFaceSource.cpp
+  src/Css/Modules/Fonts/FontsParsing.cpp
   src/Css/Modules/Fonts/GenericFontFamilyNames.cpp
   src/Css/Modules/Fonts/SegmentedFontFace.cpp
   src/Css/Modules/Grid/Computed/GridAutoFlow.cpp
@@ -1410,7 +1438,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/CSSOM/MediaQueryList.cpp
   src/Css/CSSOM/MediaQueryListEvent.cpp
   src/Css/Properties/Consumers/Attr.cpp
-  src/Css/Properties/Consumers/Font.cpp
   src/Css/Properties/Consumers/Ident.cpp
   src/Css/Properties/Consumers/Percentage.cpp
   src/Css/Properties/Consumers/Position.cpp
@@ -3591,20 +3618,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp
   include/Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRangeName.hpp
   include/Krystal.Web/Style/Values/CSSValueConversion.hpp
-  include/Krystal.Web/Style/Values/Fonts/FontFamily.hpp
-  include/Krystal.Web/Style/Values/Fonts/FontFamilyName.hpp
-  include/Krystal.Web/Style/Values/Fonts/FontFeatureSettings.hpp
-  include/Krystal.Web/Style/Values/Fonts/FontOpentypeTag.hpp
-  include/Krystal.Web/Style/Values/Fonts/FontPalette.hpp
-  include/Krystal.Web/Style/Values/Fonts/FontSizeAdjust.hpp
-  include/Krystal.Web/Style/Values/Fonts/FontStyle.hpp
-  include/Krystal.Web/Style/Values/Fonts/FontVariantAlternates.hpp
-  include/Krystal.Web/Style/Values/Fonts/FontVariantEastAsian.hpp
-  include/Krystal.Web/Style/Values/Fonts/FontVariantLigatures.hpp
-  include/Krystal.Web/Style/Values/Fonts/FontVariantNumeric.hpp
-  include/Krystal.Web/Style/Values/Fonts/FontVariationSettings.hpp
-  include/Krystal.Web/Style/Values/Fonts/FontWeight.hpp
-  include/Krystal.Web/Style/Values/Fonts/FontWidth.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp
   include/Krystal.Web/Style/Values/Primitives/Concepts.hpp
@@ -3712,19 +3725,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Update.cpp
   src/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.cpp
   src/Css/Modules/ScrollAnimations/Computed/SingleAnimationRangeName.cpp
-  src/Style/Values/Fonts/FontFamily.cpp
-  src/Style/Values/Fonts/FontFamilyName.cpp
-  src/Style/Values/Fonts/FontFeatureSettings.cpp
-  src/Style/Values/Fonts/FontPalette.cpp
-  src/Style/Values/Fonts/FontSizeAdjust.cpp
-  src/Style/Values/Fonts/FontStyle.cpp
-  src/Style/Values/Fonts/FontVariantAlternates.cpp
-  src/Style/Values/Fonts/FontVariantEastAsian.cpp
-  src/Style/Values/Fonts/FontVariantLigatures.cpp
-  src/Style/Values/Fonts/FontVariantNumeric.cpp
-  src/Style/Values/Fonts/FontVariationSettings.cpp
-  src/Style/Values/Fonts/FontWeight.cpp
-  src/Style/Values/Fonts/FontWidth.cpp
   src/Style/Values/NonStandard/WebKitLocale.cpp
   src/Style/Values/Primitives/LengthResolution.cpp
   src/Style/Values/Primitives/LengthWrapperData.cpp

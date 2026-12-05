@@ -31,6 +31,18 @@
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontFamily.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontFeatureSettings.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontPalette.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontSizeAdjust.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontStyle.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontVariantAlternates.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontVariantEastAsian.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontVariantLigatures.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontVariantNumeric.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontVariationSettings.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontWeight.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontWidth.hpp"
 #include "Krystal.Web/Css/Modules/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextAlign.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextAutospace.hpp"
@@ -59,18 +71,6 @@
 #include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontFamily.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontFeatureSettings.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontPalette.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontSizeAdjust.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontStyle.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontVariantAlternates.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontVariantEastAsian.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontVariantLigatures.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontVariantNumeric.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontVariationSettings.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontWeight.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontWidth.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp"
 #include "Krystal.Web/Text/UnicodeBidi.hpp"
 
@@ -141,22 +141,22 @@ namespace krys::web::style
     return GetFontDescription().SpecifiedSize;
   }
 
-  inline FontFamilies ComputedStyleProperties::FontFamily() const noexcept
+  inline css::computed::FontFamilies ComputedStyleProperties::FontFamily() const noexcept
   {
     return {List<CSSOMStringAtom> {GetFontDescription().Families}, GetFontDescription().IsSpecifiedFont};
   }
 
-  inline FontPalette ComputedStyleProperties::FontPalette() const noexcept
+  inline css::computed::FontPalette ComputedStyleProperties::FontPalette() const noexcept
   {
     return GetFontDescription().Palette;
   }
 
-  inline FontSizeAdjust ComputedStyleProperties::FontSizeAdjust() const noexcept
+  inline css::computed::FontSizeAdjust ComputedStyleProperties::FontSizeAdjust() const noexcept
   {
     return GetFontDescription().SizeAdjust;
   }
 
-  inline FontStyle ComputedStyleProperties::FontStyle() const noexcept
+  inline css::computed::FontStyle ComputedStyleProperties::FontStyle() const noexcept
   {
     return {GetFontDescription().Selection.Slope, GetFontDescription().StyleAxis};
   }
@@ -166,22 +166,22 @@ namespace krys::web::style
     return GetFontDescription().OpticalSizing;
   }
 
-  inline FontFeatureSettings ComputedStyleProperties::FontFeatureSettings() const noexcept
+  inline css::computed::FontFeatureSettings ComputedStyleProperties::FontFeatureSettings() const noexcept
   {
     return GetFontDescription().FeatureSettings;
   }
 
-  inline FontVariationSettings ComputedStyleProperties::FontVariationSettings() const noexcept
+  inline css::computed::FontVariationSettings ComputedStyleProperties::FontVariationSettings() const noexcept
   {
     return GetFontDescription().VariationSettings;
   }
 
-  inline FontWeight ComputedStyleProperties::FontWeight() const noexcept
+  inline css::computed::FontWeight ComputedStyleProperties::FontWeight() const noexcept
   {
     return GetFontDescription().Selection.Weight;
   }
 
-  inline FontWidth ComputedStyleProperties::FontWidth() const noexcept
+  inline css::computed::FontWidth ComputedStyleProperties::FontWidth() const noexcept
   {
     return GetFontDescription().Selection.Width;
   }
@@ -206,7 +206,7 @@ namespace krys::web::style
     return GetFontDescription().Synthesis.Weight;
   }
 
-  inline FontVariantAlternates ComputedStyleProperties::FontVariantAlternates() const noexcept
+  inline css::computed::FontVariantAlternates ComputedStyleProperties::FontVariantAlternates() const noexcept
   {
     return GetFontDescription().Variants.Alternates;
   }
@@ -216,7 +216,7 @@ namespace krys::web::style
     return GetFontDescription().Variants.Caps;
   }
 
-  inline FontVariantEastAsian ComputedStyleProperties::FontVariantEastAsian() const noexcept
+  inline css::computed::FontVariantEastAsian ComputedStyleProperties::FontVariantEastAsian() const noexcept
   {
     return GetFontDescription().Variants.EastAsian();
   }
@@ -226,12 +226,12 @@ namespace krys::web::style
     return GetFontDescription().Variants.Emoji;
   }
 
-  inline FontVariantLigatures ComputedStyleProperties::FontVariantLigatures() const noexcept
+  inline css::computed::FontVariantLigatures ComputedStyleProperties::FontVariantLigatures() const noexcept
   {
     return GetFontDescription().Variants.Ligatures();
   }
 
-  inline FontVariantNumeric ComputedStyleProperties::FontVariantNumeric() const noexcept
+  inline css::computed::FontVariantNumeric ComputedStyleProperties::FontVariantNumeric() const noexcept
   {
     return GetFontDescription().Variants.Numeric();
   }

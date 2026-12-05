@@ -36,6 +36,7 @@
 #include "Krystal.Web/Css/Modules/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Computed/FontWeight.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Rotate.hpp"
@@ -74,7 +75,6 @@
 #include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"
 #include "Krystal.Web/Style/TransformResolver.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontWeight.hpp"
 #include <algorithm>
 #include <charconv>
 #include <cmath>

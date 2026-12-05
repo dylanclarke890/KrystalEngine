@@ -246,6 +246,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Flexbox/FlexboxComputed.cpp
   tests/Css/Modules/Fonts/CSSFontSelector.cpp
   tests/Css/Modules/Fonts/FontFace.cpp
+  tests/Css/Modules/Fonts/FontsComputed.cpp
+  tests/Css/Modules/Fonts/FontsParsing.cpp
   tests/Css/Modules/Grid/GridParsing.cpp
   tests/Css/Modules/Grid/GridPositionComputed.cpp
   tests/Css/Modules/Grid/GridSpecified.cpp
@@ -309,7 +311,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Geometry/DOMRectList.cpp
   tests/Css/Properties/Consumers/Attr.cpp
   tests/Css/Properties/Consumers/Definitions.cpp
-  tests/Css/Properties/Consumers/Font.cpp
   tests/Css/Properties/Consumers/Ident.cpp
   tests/Css/Properties/Consumers/List.cpp
   tests/Css/Properties/Consumers/MetaConsumer.cpp
@@ -901,7 +902,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Scope/NameScope.cpp
   tests/Style/Scope/Scope.cpp
   tests/Style/Scope/ScopedName.cpp
-  tests/Style/Values/Fonts/Fonts.cpp
   tests/Style/Values/Primitives/CoordinatedValueList.cpp
   tests/Style/Values/Primitives/LengthResolution.cpp
   tests/Style/Values/Primitives/LengthWrapper.cpp

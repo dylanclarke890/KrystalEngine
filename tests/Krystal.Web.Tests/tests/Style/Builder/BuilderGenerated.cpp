@@ -97,16 +97,16 @@ namespace krys::web::style::tests
     SECTION("Font properties set the font description")
     {
       Apply(PropertyId::FontWeight, u8"bold");
-      CHECK(Style.FontWeight() == FontWeight {700});
+      CHECK(Style.FontWeight() == css::computed::FontWeight {700});
       CHECK(State->FontDirty());
     }
 
     SECTION("Inherited")
     {
       Apply(PropertyId::FontStyle, u8"italic");
-      ParentStyle.SetFontWeight(FontWeight {300});
+      ParentStyle.SetFontWeight(css::computed::FontWeight {300});
       ApplyInherit(PropertyId::FontWeight);
-      CHECK(Style.FontWeight() == FontWeight {300});
+      CHECK(Style.FontWeight() == css::computed::FontWeight {300});
     }
 
     SECTION("A system font keyword applies the initial value")

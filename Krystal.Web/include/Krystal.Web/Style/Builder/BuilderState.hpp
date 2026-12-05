@@ -50,9 +50,8 @@ namespace krys::web::css::calc
   struct RandomCachingKey;
 }
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  class BuilderState;
   struct FontFamilies;
   struct FontFeatureSettings;
   struct FontPalette;
@@ -67,8 +66,13 @@ namespace krys::web::style
   struct FontWidth;
   struct TextAutospace;
   struct TextSpacingTrim;
-  struct WebkitLocale;
   struct Zoom;
+}
+
+namespace krys::web::style
+{
+  class BuilderState;
+  struct WebkitLocale;
 
   void MaybeUpdateFontForLetterSpacingOrWordSpacing(BuilderState &, css::Value &) noexcept;
 
@@ -257,15 +261,15 @@ namespace krys::web::style
 
     inline void SetFontDescriptionFontSize(float) noexcept;
 
-    inline void SetFontDescriptionFamilies(FontFamilies) noexcept;
+    inline void SetFontDescriptionFamilies(css::computed::FontFamilies) noexcept;
 
-    inline void SetFontDescriptionFeatureSettings(FontFeatureSettings) noexcept;
+    inline void SetFontDescriptionFeatureSettings(css::computed::FontFeatureSettings) noexcept;
 
-    inline void SetFontDescriptionFontPalette(const FontPalette &) noexcept;
+    inline void SetFontDescriptionFontPalette(const css::computed::FontPalette &) noexcept;
 
-    inline void SetFontDescriptionFontSizeAdjust(FontSizeAdjust) noexcept;
+    inline void SetFontDescriptionFontSizeAdjust(css::computed::FontSizeAdjust) noexcept;
 
-    inline void SetFontDescriptionFontStyle(FontStyle) noexcept;
+    inline void SetFontDescriptionFontStyle(css::computed::FontStyle) noexcept;
 
     inline void SetFontDescriptionFontSynthesisSmallCaps(FontSynthesisLonghandValue) noexcept;
 
@@ -291,15 +295,15 @@ namespace krys::web::style
 
     inline void SetFontDescriptionVariantPosition(FontVariantPosition) noexcept;
 
-    inline void SetFontDescriptionVariationSettings(FontVariationSettings) noexcept;
+    inline void SetFontDescriptionVariationSettings(css::computed::FontVariationSettings) noexcept;
 
-    inline void SetFontDescriptionWeight(FontWeight) noexcept;
+    inline void SetFontDescriptionWeight(css::computed::FontWeight) noexcept;
 
-    inline void SetFontDescriptionWidth(FontWidth) noexcept;
+    inline void SetFontDescriptionWidth(css::computed::FontWidth) noexcept;
 
-    inline void SetFontDescriptionVariantAlternates(FontVariantAlternates) noexcept;
+    inline void SetFontDescriptionVariantAlternates(css::computed::FontVariantAlternates) noexcept;
 
-    inline void SetFontDescriptionVariantEastAsian(FontVariantEastAsian) noexcept;
+    inline void SetFontDescriptionVariantEastAsian(css::computed::FontVariantEastAsian) noexcept;
 
     inline void SetFontDescriptionVariantEastAsianVariant(FontVariantEastAsianVariant) noexcept;
 
@@ -309,7 +313,7 @@ namespace krys::web::style
 
     inline void SetFontDescriptionKeywordSize(uint32) noexcept;
 
-    inline void SetFontDescriptionVariantLigatures(FontVariantLigatures) noexcept;
+    inline void SetFontDescriptionVariantLigatures(css::computed::FontVariantLigatures) noexcept;
 
     inline void SetFontDescriptionVariantCommonLigatures(web::FontVariantLigatures) noexcept;
 
@@ -319,7 +323,7 @@ namespace krys::web::style
 
     inline void SetFontDescriptionVariantContextualAlternates(web::FontVariantLigatures) noexcept;
 
-    inline void SetFontDescriptionVariantNumeric(FontVariantNumeric) noexcept;
+    inline void SetFontDescriptionVariantNumeric(css::computed::FontVariantNumeric) noexcept;
 
     inline void SetFontDescriptionVariantNumericFigure(FontVariantNumericFigure) noexcept;
 
