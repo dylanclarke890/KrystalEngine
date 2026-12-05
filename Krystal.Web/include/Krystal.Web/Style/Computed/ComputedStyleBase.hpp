@@ -41,6 +41,7 @@
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Display.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Visibility.hpp"
+#include "Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
@@ -133,6 +134,7 @@ namespace krys::web
     struct JustifyItems;
     struct JustifySelf;
     struct LineWidth;
+    struct ListStyleType;
     struct MarginEdge;
     struct MarginTrim;
     struct MaximumSize;
@@ -202,7 +204,6 @@ namespace krys::web
     struct LetterSpacing;
     struct LineFitEdge;
     struct LineHeight;
-    struct ListStyleType;
     struct MaskBorder;
     struct MaskBorderOutset;
     struct MaskBorderRepeat;

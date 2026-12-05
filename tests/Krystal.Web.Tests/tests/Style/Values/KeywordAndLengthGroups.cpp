@@ -1,6 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/Computed/CounterStyle.hpp"
+#include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
@@ -8,7 +9,6 @@
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp"
-#include "Krystal.Web/Style/Values/Lists/ListStyleType.hpp"
 #include "Krystal.Web/Style/Values/Math/MathDepth.hpp"
 #include "Krystal.Web/Style/Values/Multicol/ColumnCount.hpp"
 #include "Krystal.Web/Style/Values/Multicol/ColumnWidth.hpp"
@@ -133,21 +133,21 @@ namespace krys::web::style::tests
   {
     SECTION("list-style-type")
     {
-      auto disc = Convert<ListStyleType>(PropertyId::ListStyleType, u8"disc");
+      auto disc = Convert<css::computed::ListStyleType>(PropertyId::ListStyleType, u8"disc");
       CHECK(disc.IsCounterStyle());
       CHECK(disc.IsDisc());
-      CHECK(disc == ListStyleType {css::keywords::Disc {}});
-      CHECK(Convert<ListStyleType>(PropertyId::ListStyleType, u8"none").IsNone());
+      CHECK(disc == css::computed::ListStyleType {css::keywords::Disc {}});
+      CHECK(Convert<css::computed::ListStyleType>(PropertyId::ListStyleType, u8"none").IsNone());
 
-      auto custom = Convert<ListStyleType>(PropertyId::ListStyleType, u8"my-style");
+      auto custom = Convert<css::computed::ListStyleType>(PropertyId::ListStyleType, u8"my-style");
       REQUIRE(custom.TryCounterStyle());
       CHECK(*custom.TryCounterStyle() == u8"my-style");
 
-      auto string = Convert<ListStyleType>(PropertyId::ListStyleType, u8"\"-\"");
+      auto string = Convert<css::computed::ListStyleType>(PropertyId::ListStyleType, u8"\"-\"");
       CHECK(string.TryString() == u8"-");
       CHECK(Created(string) == "\"-\"");
       CHECK(Created(disc) == "disc");
-      CHECK(Created(ListStyleType {css::keywords::None {}}) == "none");
+      CHECK(Created(css::computed::ListStyleType {css::keywords::None {}}) == "none");
     }
 
     SECTION("counter styles")

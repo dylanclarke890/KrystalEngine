@@ -4260,7 +4260,7 @@
       },
       "specification": {
         "module": "css-lists",
-        "url": "https://drafts.csswg.org/css-lists/#propdef-counter-increment"
+        "url": "https://drafts.csswg.org/css-lists-3/#propdef-counter-increment"
       }
     },
     "counter-reset": {
@@ -4291,7 +4291,7 @@
       },
       "specification": {
         "module": "css-lists",
-        "url": "https://drafts.csswg.org/css-lists/#propdef-counter-reset"
+        "url": "https://drafts.csswg.org/css-lists-3/#propdef-counter-reset"
       }
     },
     "counter-set": {
@@ -4321,7 +4321,7 @@
       },
       "specification": {
         "module": "css-lists",
-        "url": "https://drafts.csswg.org/css-lists/#propdef-counter-set"
+        "url": "https://drafts.csswg.org/css-lists-3/#propdef-counter-set"
       }
     },
     "cursor": {
@@ -5037,14 +5037,14 @@
           "list-style-type"
         ],
         "shorthand-pattern": "StandardSpaceSeparated",
-        "parser-function": "ConsumeListStyleShorthand",
+        "parser-function": "parse_property::ConsumeListStyleShorthand",
         "parser-grammar": "<'list-style-position'> || <'list-style-image'> || <'list-style-type'>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-lists",
-        "url": "https://www.w3.org/TR/css-lists-3/#list-style-property"
+        "url": "https://drafts.csswg.org/css-lists-3/#propdef-list-style"
       }
     },
     "list-style-image": {
@@ -5060,7 +5060,7 @@
       },
       "specification": {
         "module": "css-lists",
-        "url": "https://www.w3.org/TR/css-lists-3/#propdef-list-style-image"
+        "url": "https://drafts.csswg.org/css-lists-3/#propdef-list-style-image"
       }
     },
     "list-style-position": {
@@ -5072,12 +5072,12 @@
         "render-style-storage-path": ["_inheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::ListStylePosition",
+        "render-style-type": "css::computed::ListStylePosition",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-lists",
-        "url": "https://www.w3.org/TR/css-lists-3/#propdef-list-style-position"
+        "url": "https://drafts.csswg.org/css-lists-3/#propdef-list-style-position"
       }
     },
     "list-style-type": {
@@ -5184,13 +5184,13 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ListStyleType",
+        "render-style-type": "css::computed::ListStyleType",
         "parser-grammar": "<counter-style> | <string> | none",
         "parser-exported": true
       },
       "specification": {
         "module": "css-lists",
-        "url": "https://www.w3.org/TR/css-lists-3/#propdef-list-style-type"
+        "url": "https://drafts.csswg.org/css-lists-3/#propdef-list-style-type"
       }
     },
     "margin": {

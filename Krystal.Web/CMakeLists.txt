@@ -477,6 +477,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Fonts/SegmentedFontFace.hpp
   include/Krystal.Web/Css/Modules/Highlights/Highlight.hpp
   include/Krystal.Web/Css/Modules/Highlights/HighlightRegistry.hpp
+  include/Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp
+  include/Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp
+  include/Krystal.Web/Css/Modules/Lists/ListsParsing.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp
@@ -633,7 +636,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/List.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Lists.hpp
   include/Krystal.Web/Css/Properties/Consumers/Masking.hpp
   include/Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp
   include/Krystal.Web/Css/Properties/Consumers/MetaConsumerDefinitions.hpp
@@ -938,6 +940,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Fonts/SegmentedFontFace.cpp
   src/Css/Modules/Highlights/Highlight.cpp
   src/Css/Modules/Highlights/HighlightRegistry.cpp
+  src/Css/Modules/Lists/Computed/ListStyleType.cpp
+  src/Css/Modules/Lists/ListsParsing.cpp
   src/Css/Modules/Sizing/Computed/AspectRatio.cpp
   src/Css/Modules/Sizing/Computed/ContainIntrinsicSize.cpp
   src/Css/Modules/Sizing/Computed/PreferredSize.cpp
@@ -1041,7 +1045,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Ident.cpp
   src/Css/Properties/Consumers/Image.cpp
   src/Css/Properties/Consumers/Inline.cpp
-  src/Css/Properties/Consumers/Lists.cpp
   src/Css/Properties/Consumers/Masking.cpp
   src/Css/Properties/Consumers/Motion.cpp
   src/Css/Properties/Consumers/Percentage.cpp
@@ -3326,7 +3329,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Inline/TextEdgeCSSValueConversion.hpp
   include/Krystal.Web/Style/Values/Inline/VerticalAlign.hpp
   include/Krystal.Web/Style/Values/Inline/WebKitInitialLetter.hpp
-  include/Krystal.Web/Style/Values/Lists/ListStyleType.hpp
   include/Krystal.Web/Style/Values/Masking/Clip.hpp
   include/Krystal.Web/Style/Values/Masking/ClipPath.hpp
   include/Krystal.Web/Style/Values/Masking/MaskBorder.hpp
@@ -3589,7 +3591,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Inline/LineHeight.cpp
   src/Style/Values/Inline/VerticalAlign.cpp
   src/Style/Values/Inline/WebKitInitialLetter.cpp
-  src/Style/Values/Lists/ListStyleType.cpp
   src/Style/Values/Masking/Clip.cpp
   src/Style/Values/Masking/ClipPath.cpp
   src/Style/Values/Masking/MaskBorder.cpp

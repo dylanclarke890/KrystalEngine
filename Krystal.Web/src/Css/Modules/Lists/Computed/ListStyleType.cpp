@@ -24,13 +24,13 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Lists/ListStyleType.hpp"
+#include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   bool ListStyleType::IsCircle() const noexcept
   {
@@ -56,9 +56,13 @@ namespace krys::web::style
   }
 
   // MARK: - Conversion
+}
 
-  ListStyleType CSSValueConversion<ListStyleType>::operator()(BuilderState &state,
-                                                              const css::Value &value) noexcept
+namespace krys::web::style
+{
+  css::computed::ListStyleType
+    CSSValueConversion<css::computed::ListStyleType>::operator()(BuilderState &state,
+                                                                 const css::Value &value) noexcept
   {
     auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
     if (!primitiveValue)
@@ -82,8 +86,8 @@ namespace krys::web::style
     return CSSOMStringAtom {primitiveValue->StringValue()};
   }
 
-  Ref<css::Value> CSSValueCreation<ListStyleType>::operator()(css::ValuePool &pool, const RenderStyle &style,
-                                                              const ListStyleType &value) noexcept
+  Ref<css::Value> CSSValueCreation<css::computed::ListStyleType>::operator()(
+    css::ValuePool &pool, const RenderStyle &style, const css::computed::ListStyleType &value) noexcept
   {
     return krys::SwitchOn(
       value,

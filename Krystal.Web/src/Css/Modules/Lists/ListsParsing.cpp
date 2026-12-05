@@ -23,13 +23,16 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Properties/Consumers/Lists.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Lists/ListsParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/IntegerDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/String.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
@@ -92,5 +95,71 @@ namespace krys::web::css::parse_property
     // https://drafts.csswg.org/css-lists/#propdef-counter-set
 
     return ConsumeCounter(tokens, state, 0);
+  }
+
+  bool ConsumeListStyleShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
+                                 PropertyParserResult &result) noexcept
+  {
+    RefPtr<Value> position;
+    RefPtr<Value> image;
+    RefPtr<Value> type;
+    unsigned noneCount = 0;
+
+    while (!tokens.IsAtEnd())
+    {
+      if (tokens.Peek().ValueId() == ValueId::None)
+      {
+        ++noneCount;
+        DiscardIdent(tokens);
+        continue;
+      }
+
+      if (!position
+          && (position =
+                PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ListStylePosition, state)))
+      {
+        continue;
+      }
+
+      if (!image
+          && (image = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ListStyleImage, state)))
+      {
+        continue;
+      }
+
+      if (!type
+          && (type = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ListStyleType, state)))
+      {
+        continue;
+      }
+
+      return false;
+    }
+
+    if (noneCount > (static_cast<size_t>(!image + !type)))
+    {
+      return false;
+    }
+
+    if (noneCount == 2uz)
+    {
+      // Using implicit none for list-style-image is how we serialize "none" instead of "none none".
+      image = nullptr;
+      type = PrimitiveValue::Create(ValueId::None);
+    }
+    else if (noneCount == 1uz)
+    {
+      // Use implicit none for list-style-image, but non-implicit for type.
+      if (!type)
+      {
+        type = PrimitiveValue::Create(ValueId::None);
+      }
+    }
+
+    result.AddPropertyForCurrentShorthand(state, PropertyId::ListStylePosition, krys::move(position));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::ListStyleImage, krys::move(image));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::ListStyleType, krys::move(type));
+
+    return tokens.IsAtEnd();
   }
 }

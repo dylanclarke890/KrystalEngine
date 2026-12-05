@@ -1,6 +1,6 @@
 ﻿/*
- * Copyright (C) 2016-2022 Apple Inc. All rights reserved.
- * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
+ * Copyright (C) 2023 Apple Inc. All rights reserved.
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -17,6 +17,7 @@
  * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
  * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
  * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
  * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
  * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
@@ -25,21 +26,31 @@
 
 #pragma once
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::computed
 {
-  struct PropertyParserState;
-  class TokenRange;
-  class Value;
-
-  namespace parse_property
+  /// @brief Where a list item's marker box goes: outside the principal box, or as its first inline box.
+  // <'list-style-position'> = inside | outside
+  // https://drafts.csswg.org/css-lists-3/#propdef-list-style-position
+  enum class ListStylePosition : bool
   {
-    KRYS_NODISCARD RefPtr<Value> ConsumeCounterReset(TokenRange &tokens, PropertyParserState &state) noexcept;
+    Outside,
+    Inside,
+  };
 
-    KRYS_NODISCARD RefPtr<Value> ConsumeCounterIncrement(TokenRange &tokens,
-                                                         PropertyParserState &state) noexcept;
-
-    KRYS_NODISCARD RefPtr<Value> ConsumeCounterSet(TokenRange &tokens, PropertyParserState &state) noexcept;
+  consteval ListStylePosition MaxEnumValue(ListStylePosition) noexcept
+  {
+    return ListStylePosition::Inside;
   }
+}
+
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::ListStylePosition
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Outside) CASE(Inside)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
 }

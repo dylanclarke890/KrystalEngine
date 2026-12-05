@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Modules/CounterStyles/Computed/CounterStyle.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'list-style-type'> = <counter-style> | <string> | none
   // https://drafts.csswg.org/css-lists/#propdef-list-style-type
@@ -143,19 +143,22 @@ namespace krys::web::style
   };
 
   // MARK: - Conversion
+}
 
+namespace krys::web::style
+{
   template <>
-  struct CSSValueConversion<ListStyleType>
+  struct CSSValueConversion<css::computed::ListStyleType>
   {
-    KRYS_NODISCARD ListStyleType operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ListStyleType operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   template <>
-  struct CSSValueCreation<ListStyleType>
+  struct CSSValueCreation<css::computed::ListStyleType>
   {
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const ListStyleType &) noexcept;
+                                              const css::computed::ListStyleType &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::ListStyleType)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ListStyleType)

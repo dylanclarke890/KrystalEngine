@@ -493,12 +493,6 @@ namespace krys::web
 
   KRYS_NODISCARD bool AlwaysPageBreak(css::computed::BreakBetween) noexcept;
 
-  enum class ListStylePosition : bool
-  {
-    Outside,
-    Inside,
-  };
-
   enum class CursorType : uint8
   {
     // The following must match the order in css-value-keywords.in.

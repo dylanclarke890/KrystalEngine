@@ -29,6 +29,7 @@
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp"
+#include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
@@ -40,7 +41,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Style/Scope/Scope.hpp"
-#include "Krystal.Web/Style/Values/Lists/ListStyleType.hpp"
 
 namespace krys::web
 {
@@ -553,7 +553,7 @@ namespace krys::web
 
   bool RenderListMarker::IsInside() const noexcept
   {
-    return Style().ListStylePosition() == ListStylePosition::Inside;
+    return Style().ListStylePosition() == css::computed::ListStylePosition::Inside;
   }
 
   bool RenderListMarker::IsDisclosureMarker() const noexcept

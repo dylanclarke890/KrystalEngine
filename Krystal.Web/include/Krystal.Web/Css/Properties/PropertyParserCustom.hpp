@@ -45,6 +45,7 @@
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Display/DisplayParsing.hpp"
 #include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
+#include "Krystal.Web/Css/Modules/Lists/ListsParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Anchor.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AnglePercentageDefinitions.hpp"
@@ -63,7 +64,6 @@
 #include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/List.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Lists.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Masking.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumerDefinitions.hpp"
@@ -2080,74 +2080,6 @@ namespace krys::web::css
       result.AddPropertyForCurrentShorthand(state, PropertyId::OffsetPosition, krys::move(offsetPosition));
       result.AddPropertyForCurrentShorthand(state, PropertyId::OffsetAnchor, krys::move(offsetAnchor));
       result.AddPropertyForCurrentShorthand(state, PropertyId::OffsetRotate, krys::move(offsetRotate));
-
-      return tokens.IsAtEnd();
-    }
-
-    KRYS_NODISCARD static bool ConsumeListStyleShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                         const PropertyShorthand &,
-                                                         PropertyParserResult &result) noexcept
-    {
-      RefPtr<Value> position;
-      RefPtr<Value> image;
-      RefPtr<Value> type;
-      unsigned noneCount = 0;
-
-      while (!tokens.IsAtEnd())
-      {
-        if (tokens.Peek().ValueId() == ValueId::None)
-        {
-          ++noneCount;
-          DiscardIdent(tokens);
-          continue;
-        }
-
-        if (!position
-            && (position =
-                  PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ListStylePosition, state)))
-        {
-          continue;
-        }
-
-        if (!image
-            && (image =
-                  PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ListStyleImage, state)))
-        {
-          continue;
-        }
-
-        if (!type
-            && (type = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ListStyleType, state)))
-        {
-          continue;
-        }
-
-        return false;
-      }
-
-      if (noneCount > (static_cast<size_t>(!image + !type)))
-      {
-        return false;
-      }
-
-      if (noneCount == 2uz)
-      {
-        // Using implicit none for list-style-image is how we serialize "none" instead of "none none".
-        image = nullptr;
-        type = PrimitiveValue::Create(ValueId::None);
-      }
-      else if (noneCount == 1uz)
-      {
-        // Use implicit none for list-style-image, but non-implicit for type.
-        if (!type)
-        {
-          type = PrimitiveValue::Create(ValueId::None);
-        }
-      }
-
-      result.AddPropertyForCurrentShorthand(state, PropertyId::ListStylePosition, krys::move(position));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::ListStyleImage, krys::move(image));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::ListStyleType, krys::move(type));
 
       return tokens.IsAtEnd();
     }

@@ -421,7 +421,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline ListStyleType ForwardInheritedValue(const ListStyleType &value) noexcept
+  KRYS_NODISCARD inline css::computed::ListStyleType
+    ForwardInheritedValue(const css::computed::ListStyleType &value) noexcept
   {
     auto copy = value;
     return copy;
