@@ -24,10 +24,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Grid/GridTrackSize.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridTrackSize.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   using GridTrackSizeList = css::SpaceSeparatedFixedList<GridTrackSize>;
 
@@ -53,4 +53,4 @@ namespace krys::web::style
   };
 }
 
-KRYS_DEFINE_RANGE_LIKE_CONFORMANCE_FOR_LIST_OR_DEFAULT_DERIVED_TYPE(krys::web::style::GridTrackSizes)
+KRYS_DEFINE_RANGE_LIKE_CONFORMANCE_FOR_LIST_OR_DEFAULT_DERIVED_TYPE(krys::web::css::computed::GridTrackSizes)

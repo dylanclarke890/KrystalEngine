@@ -22,11 +22,11 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/Grid/GridNamedAreaMap.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridNamedAreaMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   bool AddRow(GridNamedAreaMap &gridAreaMap, const GridNamedAreaMapRow &row) noexcept
   {
@@ -100,13 +100,17 @@ namespace krys::web::css
     ++gridAreaMap.RowCount;
     return true;
   }
+}
 
+namespace krys::web::css
+{
 #pragma region Serialisation
 
   namespace
   {
-    void SerialiseGridNamedAreaMapPosition(StringBuilder &builder, const GridNamedAreaMap::MapType &map,
-                                           size_t row, size_t column) noexcept
+    void SerialiseGridNamedAreaMapPosition(StringBuilder &builder,
+                                           const specified::GridNamedAreaMap::MapType &map, size_t row,
+                                           size_t column) noexcept
     {
       HashSet<CSSOMString> candidates;
       for (const auto &[name, area] : map)
@@ -131,8 +135,9 @@ namespace krys::web::css
     }
   }
 
-  void Serialiser<GridNamedAreaMap>::operator()(StringBuilder &builder, const SerialisationContext &,
-                                                const GridNamedAreaMap &value) noexcept
+  void Serialiser<specified::GridNamedAreaMap>::operator()(StringBuilder &builder,
+                                                           const SerialisationContext &,
+                                                           const specified::GridNamedAreaMap &value) noexcept
   {
     for (size_t row = 0; row < value.RowCount; ++row)
     {

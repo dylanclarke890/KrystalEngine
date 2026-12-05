@@ -59,7 +59,8 @@ namespace krys::web::style
     SetContainIntrinsicHeight(ContainIntrinsicHeight().AddingAuto());
   }
 
-  inline void ComputedStyle::SetGridAutoFlowDirection(GridAutoFlow::Direction direction) noexcept
+  inline void
+    ComputedStyle::SetGridAutoFlowDirection(css::computed::GridAutoFlow::Direction direction) noexcept
   {
     if (_nonInheritedData->RareData->Grid->GridAutoFlow.GetDirection() != direction)
     {

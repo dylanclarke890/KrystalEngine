@@ -1,15 +1,16 @@
 ﻿#include "Krystal.Web/Css/Values/GridTemplateAreasValue.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Values/Grid/GridTemplateAreas.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateAreas.hpp"
 
 namespace krys::web::css::tests
 {
   namespace
   {
-    KRYS_NODISCARD GridNamedAreaMap MapFromRows(std::initializer_list<GridNamedAreaMapRow> rows)
+    KRYS_NODISCARD css::specified::GridNamedAreaMap
+      MapFromRows(std::initializer_list<css::specified::GridNamedAreaMapRow> rows)
     {
-      GridNamedAreaMap map;
+      css::specified::GridNamedAreaMap map;
       for (const auto &row : rows)
       {
         REQUIRE(AddRow(map, row));
@@ -17,18 +18,19 @@ namespace krys::web::css::tests
       return map;
     }
 
-    KRYS_NODISCARD Ref<GridTemplateAreasValue> Areas(std::initializer_list<GridNamedAreaMapRow> rows)
+    KRYS_NODISCARD Ref<GridTemplateAreasValue>
+      Areas(std::initializer_list<css::specified::GridNamedAreaMapRow> rows)
     {
-      return GridTemplateAreasValue::Create(GridTemplateAreas {MapFromRows(rows)});
+      return GridTemplateAreasValue::Create(css::specified::GridTemplateAreas {MapFromRows(rows)});
     }
   }
 
   TEST_CASE_METHOD(ValueFixture, "GridTemplateAreasValue::Create", "[CSS][Values][GridTemplateAreasValue]")
   {
     auto map = MapFromRows({{u8"head", u8"head"}, {u8"nav", u8"main"}});
-    auto value = GridTemplateAreasValue::Create(GridTemplateAreas {map});
+    auto value = GridTemplateAreasValue::Create(css::specified::GridTemplateAreas {map});
     CHECK(Is<GridTemplateAreasValue>(*value));
-    CHECK(value->Areas() == GridTemplateAreas {map});
+    CHECK(value->Areas() == css::specified::GridTemplateAreas {map});
     CHECK(value->Areas().Map.RowCount == 2);
     CHECK(value->Areas().Map.ColumnCount == 2);
   }

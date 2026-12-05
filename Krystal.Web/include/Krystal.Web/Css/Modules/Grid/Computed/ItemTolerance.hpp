@@ -29,12 +29,12 @@
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'item-tolerance'> = normal | <length-percentage [0,∞]> | infinite
   // https://drafts.csswg.org/css-grid-3/#item-tolerance
-  struct ItemTolerance : LengthWrapperBase<LengthPercentage<css::NonNegativeUnzoomed>, css::keywords::Normal,
-                                           css::keywords::Infinite>
+  struct ItemTolerance : style::LengthWrapperBase<style::LengthPercentage<css::NonNegativeUnzoomed>,
+                                                  css::keywords::Normal, css::keywords::Infinite>
   {
     using Base::Base;
 
@@ -48,25 +48,30 @@ namespace krys::web::style
       return HoldsAlternative<css::keywords::Infinite>();
     }
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<ItemTolerance>
+  struct CSSValueConversion<css::computed::ItemTolerance>
   {
-    KRYS_NODISCARD ItemTolerance operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ItemTolerance operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<ItemTolerance>
+  struct Blending<css::computed::ItemTolerance>
   {
-    KRYS_NODISCARD static bool CanBlend(const ItemTolerance &, const ItemTolerance &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::ItemTolerance &,
+                                        const css::computed::ItemTolerance &) noexcept;
 
-    KRYS_NODISCARD static ItemTolerance Blend(const ItemTolerance &, const ItemTolerance &,
-                                              const BlendingContext &) noexcept;
+    KRYS_NODISCARD static css::computed::ItemTolerance Blend(const css::computed::ItemTolerance &,
+                                                             const css::computed::ItemTolerance &,
+                                                             const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::ItemTolerance)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ItemTolerance)

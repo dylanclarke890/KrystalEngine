@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Rendering/Style/GridSpan.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Web/Rendering/Style/GridArea.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridPosition.hpp"
 
 namespace krys::web::tests
 {
@@ -90,7 +90,7 @@ namespace krys::web::tests
 
     SECTION("to the grid position limits")
     {
-      style::GridPosition::SetMaxPositionForTesting(10);
+      css::computed::GridPosition::SetMaxPositionForTesting(10);
       auto span = GridSpan::UntranslatedDefiniteGridSpan(-20, 20);
       CHECK(span.UntranslatedStartLine() == -10);
       CHECK(span.UntranslatedEndLine() == 10);
@@ -98,7 +98,7 @@ namespace krys::web::tests
       auto start = GridSpan::UntranslatedDefiniteGridSpan(15, 20);
       CHECK(start.UntranslatedStartLine() == 9);
       CHECK(start.UntranslatedEndLine() == 10);
-      style::GridPosition::SetMaxPositionForTesting(1'000'000);
+      css::computed::GridPosition::SetMaxPositionForTesting(1'000'000);
     }
   }
 

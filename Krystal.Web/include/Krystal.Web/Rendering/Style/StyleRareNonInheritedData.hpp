@@ -32,6 +32,7 @@
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerName.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/ItemTolerance.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Computed/OffsetAnchor.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Computed/OffsetDistance.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Computed/OffsetPath.hpp"
@@ -57,7 +58,6 @@
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionArea.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbacks.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
-#include "Krystal.Web/Style/Values/Grid/ItemTolerance.hpp"
 #include "Krystal.Web/Style/Values/Inline/WebKitInitialLetter.hpp"
 #include "Krystal.Web/Style/Values/Masking/Clip.hpp"
 #include "Krystal.Web/Style/Values/Masking/ClipPath.hpp"
@@ -167,7 +167,7 @@ namespace krys::web
     css::computed::GapGutter ColumnGap;
     css::computed::GapGutter RowGap;
 
-    style::ItemTolerance ItemTolerance;
+    css::computed::ItemTolerance ItemTolerance;
 
     css::computed::OffsetPath OffsetPath;
     css::computed::OffsetDistance OffsetDistance;

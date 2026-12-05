@@ -23,20 +23,24 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Properties/Consumers/Grid.hpp"
+#include "Krystal.Web/Css/Modules/Grid/GridParsing.hpp"
 #include "Krystal.Text/Encodings/Decode.hpp"
 #include "Krystal.Text/Encodings/Encode.hpp"
 #include "Krystal.Text/Encodings/UTF.hpp"
-#include "Krystal.Web/Css/Syntax/ParserIdioms.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridPosition.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridNamedAreaMap.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/IntegerDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Syntax/ParserIdioms.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
-#include "Krystal.Web/Css/Values/Grid/GridNamedAreaMap.hpp"
 #include "Krystal.Web/Css/Values/GridAutoRepeatValue.hpp"
 #include "Krystal.Web/Css/Values/GridIntegerRepeatValue.hpp"
 #include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
@@ -44,7 +48,6 @@
 #include "Krystal.Web/Css/Values/GridTemplateAreasValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SubgridValue.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridPosition.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -63,11 +66,11 @@ namespace krys::web::css::parse_property
     return ConsumeCustomIdent(tokens);
   }
 
-  Maybe<GridNamedAreaMapRow> ConsumeUnresolvedGridTemplateAreasRow(TokenRange &tokens,
-                                                                   PropertyParserState &) noexcept
+  Maybe<css::specified::GridNamedAreaMapRow>
+    ConsumeUnresolvedGridTemplateAreasRow(TokenRange &tokens, PropertyParserState &) noexcept
   {
     // Utilize the NRVO by having all paths return this one `row` instance to avoid unnecessary copies.
-    Maybe<GridNamedAreaMapRow> row;
+    Maybe<css::specified::GridNamedAreaMapRow> row;
 
     if (tokens.Peek().Type() != TokenType::String)
     {
@@ -428,7 +431,7 @@ namespace krys::web::css::parse_property
     }
     else
     {
-      auto maxRepetitions = static_cast<int64>(style::GridPosition::Max() / numberOfTracks);
+      auto maxRepetitions = static_cast<int64>(css::computed::GridPosition::Max() / numberOfTracks);
       if (auto repetitionsInteger = repetitions->ResolveAsIntegerIfNotCalc();
           repetitionsInteger && repetitionsInteger > maxRepetitions)
       {
@@ -458,9 +461,9 @@ namespace krys::web::css::parse_property
         return false;
       }
       if (auto repetitionsInteger = repetitions->ResolveAsIntegerIfNotCalc();
-          repetitionsInteger && repetitionsInteger > style::GridPosition::Max())
+          repetitionsInteger && repetitionsInteger > css::computed::GridPosition::Max())
       {
-        repetitions = PrimitiveValue::CreateInteger(style::GridPosition::Max());
+        repetitions = PrimitiveValue::CreateInteger(css::computed::GridPosition::Max());
       }
     }
 
@@ -618,7 +621,7 @@ namespace krys::web::css::parse_property
       return ConsumeIdent(tokens);
     }
 
-    GridNamedAreaMap map;
+    css::specified::GridNamedAreaMap map;
     do
     {
       auto row = ConsumeUnresolvedGridTemplateAreasRow(tokens, state);
@@ -662,5 +665,423 @@ namespace krys::web::css::parse_property
     }
 
     return ValueList::CreateSpaceSeparated(krys::move(parsedValues));
+  }
+
+  bool ConsumeGridItemPositionShorthand(TokenRange &tokens, PropertyParserState &state,
+                                        const PropertyShorthand &shorthand,
+                                        PropertyParserResult &result) noexcept
+  {
+    krys_debug_assert(shorthand.Id() == state.CurrentProperty);
+    krys_debug_assert(shorthand.Size() == 2uz);
+
+    RefPtr<Value> startValue = ConsumeGridLine(tokens, state);
+    if (!startValue)
+    {
+      return false;
+    }
+
+    RefPtr<Value> endValue;
+    if (ConsumeSlash(tokens))
+    {
+      endValue = ConsumeGridLine(tokens, state);
+      if (!endValue)
+      {
+        return false;
+      }
+    }
+    else
+    {
+      if (startValue->IsCustomIdent())
+      {
+        endValue = startValue;
+      }
+      else
+      {
+        endValue = PrimitiveValue::Create(ValueId::Auto);
+      }
+    }
+
+    if (!tokens.IsAtEnd())
+    {
+      return false;
+    }
+
+    auto longhands = shorthand.Properties();
+    result.AddPropertyForCurrentShorthand(state, longhands[0], krys::move(startValue));
+    result.AddPropertyForCurrentShorthand(state, longhands[1], krys::move(endValue));
+
+    return true;
+  }
+
+  bool ConsumeGridTemplateShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
+                                    PropertyParserResult &result) noexcept
+  {
+    TokenRange rangeCopy = tokens;
+    RefPtr<Value> rowsValue = ConsumeIdent<ValueId::None>(tokens);
+
+    // 1- 'none' case.
+    if (rowsValue && tokens.IsAtEnd())
+    {
+      result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateRows,
+                                            PrimitiveValue::Create(ValueId::None));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateColumns,
+                                            PrimitiveValue::Create(ValueId::None));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
+                                            PrimitiveValue::Create(ValueId::None));
+
+      return true;
+    }
+
+    // 2- <grid-template-rows> / <grid-template-columns>
+    if (!rowsValue)
+    {
+      rowsValue = ConsumeGridTrackList(tokens, state, GridTemplate);
+    }
+
+    if (rowsValue)
+    {
+      if (!ConsumeSlash(tokens))
+      {
+        return false;
+      }
+
+      RefPtr columnsValue = ConsumeGridTemplatesRowsOrColumns(tokens, state);
+      if (!columnsValue || !tokens.IsAtEnd())
+      {
+        return false;
+      }
+
+      result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateRows, krys::move(rowsValue));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateColumns, krys::move(columnsValue));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
+                                            PrimitiveValue::Create(ValueId::None));
+
+      return true;
+    }
+
+    // 3- [ <line-names>? <string> <track-size>? <line-names>? ]+ [ / <track-list> ]?
+
+    tokens = rangeCopy;
+
+    css::specified::GridNamedAreaMap gridAreaMap;
+    ValueListBuilder templateRows;
+
+    // Persists between loop iterations so we can use the same value for
+    // consecutive <line-names> values
+    RefPtr<GridLineNamesValue> lineNames;
+
+    do
+    {
+      // Handle leading <custom-ident>*.
+      auto previousLineNames = std::exchange(lineNames, ConsumeGridLineNames(tokens, state));
+      if (lineNames)
+      {
+        if (!previousLineNames)
+        {
+          templateRows.push_back(krys::move(lineNames));
+        }
+        else
+        {
+          SmallList<CSSOMString> combinedLineNames;
+          combinedLineNames.append_range(previousLineNames->Names());
+          combinedLineNames.append_range(lineNames->Names());
+          templateRows.back() = GridLineNamesValue::Create(combinedLineNames);
+        }
+      }
+
+      // Handle a template-area's row.
+      auto row = ConsumeUnresolvedGridTemplateAreasRow(tokens, state);
+      if (!row || !AddRow(gridAreaMap, *row))
+      {
+        return false;
+      }
+
+      // Handle template-rows's track-size.
+      if (RefPtr value = ConsumeGridTrackSize(tokens, state))
+      {
+        templateRows.push_back(krys::move(value));
+      }
+      else
+      {
+        templateRows.push_back(PrimitiveValue::Create(ValueId::Auto));
+      }
+
+      // This will handle the trailing/leading <custom-ident>* in the grammar.
+      lineNames = ConsumeGridLineNames(tokens, state);
+      if (lineNames)
+      {
+        templateRows.push_back(lineNames);
+      }
+    } while (!tokens.IsAtEnd()
+             && !(tokens.Peek().Type() == TokenType::Delim && tokens.Peek().Delimiter() == U'/'));
+
+    RefPtr<Value> columnsValue;
+    if (!tokens.IsAtEnd())
+    {
+      if (!ConsumeSlash(tokens))
+      {
+        return false;
+      }
+
+      columnsValue = ConsumeGridTrackList(tokens, state, GridTemplateNoRepeat);
+      if (!columnsValue || !tokens.IsAtEnd())
+      {
+        return false;
+      }
+    }
+    else
+    {
+      columnsValue = PrimitiveValue::Create(ValueId::None);
+    }
+
+    result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateRows,
+                                          ValueList::CreateSpaceSeparated(krys::move(templateRows)));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateColumns, krys::move(columnsValue));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
+                                          GridTemplateAreasValue::Create({krys::move(gridAreaMap)}));
+
+    return true;
+  }
+
+  bool ConsumeGridShorthand(TokenRange &tokens, PropertyParserState &state,
+                            const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
+  {
+    krys_debug_assert(shorthand.Size() == 6);
+
+    auto ConsumeImplicitGridAutoFlow = [](TokenRange &tokens, ValueId flowDirection) -> RefPtr<Value>
+    {
+      // [ auto-flow && dense? ]
+      bool autoFlow = ConsumeIdentRaw<ValueId::AutoFlow>(tokens).has_value();
+      bool dense = ConsumeIdentRaw<ValueId::Dense>(tokens).has_value();
+      if (!autoFlow && (!dense || !ConsumeIdentRaw<ValueId::AutoFlow>(tokens)))
+      {
+        return nullptr;
+      }
+
+      if (!dense)
+      {
+        return ValueList::CreateSpaceSeparated({PrimitiveValue::Create(flowDirection)});
+      }
+
+      if (flowDirection == ValueId::Row)
+      {
+        return ValueList::CreateSpaceSeparated({PrimitiveValue::Create(ValueId::Dense)});
+      }
+
+      return ValueList::CreateSpaceSeparated(PrimitiveValue::Create(flowDirection),
+                                             PrimitiveValue::Create(ValueId::Dense));
+    };
+
+    TokenRange rangeCopy = tokens;
+
+    // 1- <grid-template>
+    if (ConsumeGridTemplateShorthand(tokens, state, GridTemplateShorthand(), result))
+    {
+      // It can only be specified the explicit or the implicit grid properties in a single grid
+      // declaration .
+      // The sub-properties not specified are set to their initial value, as normal for shorthands.
+      result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoFlow,
+                                            PrimitiveValue::Create(ValueId::Row));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoColumns,
+                                            PrimitiveValue::Create(ValueId::Auto));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoRows,
+                                            PrimitiveValue::Create(ValueId::Auto));
+
+      return true;
+    }
+
+    tokens = rangeCopy;
+
+    RefPtr<Value> autoColumnsValue;
+    RefPtr<Value> autoRowsValue;
+    RefPtr<Value> templateRows;
+    RefPtr<Value> templateColumns;
+    RefPtr<Value> gridAutoFlow;
+
+    if (tokens.Peek().ValueId() == ValueId::AutoFlow || tokens.Peek().ValueId() == ValueId::Dense)
+    {
+      // 2- [ auto-flow && dense? ] <grid-auto-rows>? / <grid-template-columns>
+      gridAutoFlow = ConsumeImplicitGridAutoFlow(tokens, ValueId::Row);
+      if (!gridAutoFlow || tokens.IsAtEnd())
+      {
+        return false;
+      }
+
+      if (ConsumeSlash(tokens))
+      {
+        autoRowsValue = PrimitiveValue::Create(ValueId::Auto);
+      }
+      else
+      {
+        autoRowsValue = ConsumeGridTrackList(tokens, state, GridAuto);
+        if (!autoRowsValue)
+        {
+          return false;
+        }
+
+        if (!ConsumeSlash(tokens))
+        {
+          return false;
+        }
+      }
+
+      if (tokens.IsAtEnd())
+      {
+        return false;
+      }
+
+      templateColumns = ConsumeGridTemplatesRowsOrColumns(tokens, state);
+      if (!templateColumns)
+      {
+        return false;
+      }
+
+      templateRows = PrimitiveValue::Create(ValueId::None);
+      autoColumnsValue = PrimitiveValue::Create(ValueId::Auto);
+    }
+    else
+    {
+      // 3- <grid-template-rows> / [ auto-flow && dense? ] <grid-auto-columns>?
+      templateRows = ConsumeGridTemplatesRowsOrColumns(tokens, state);
+      if (!templateRows)
+      {
+        return false;
+      }
+
+      if (!ConsumeSlash(tokens) || tokens.IsAtEnd())
+      {
+        return false;
+      }
+
+      gridAutoFlow = ConsumeImplicitGridAutoFlow(tokens, ValueId::Column);
+      if (!gridAutoFlow)
+      {
+        return false;
+      }
+
+      if (tokens.IsAtEnd())
+      {
+        autoColumnsValue = PrimitiveValue::Create(ValueId::Auto);
+      }
+      else
+      {
+        autoColumnsValue = ConsumeGridTrackList(tokens, state, GridAuto);
+        if (!autoColumnsValue)
+        {
+          return false;
+        }
+      }
+
+      templateColumns = PrimitiveValue::Create(ValueId::None);
+      autoRowsValue = PrimitiveValue::Create(ValueId::Auto);
+    }
+
+    if (!tokens.IsAtEnd())
+    {
+      return false;
+    }
+
+    // It can only be specified the explicit or the implicit grid properties in a single grid declaration.
+    // The sub-properties not specified are set to their initial value, as normal for shorthands.
+    result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateColumns,
+                                          krys::move(templateColumns));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateRows, krys::move(templateRows));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
+                                          PrimitiveValue::Create(ValueId::None));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoFlow, krys::move(gridAutoFlow));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoColumns, krys::move(autoColumnsValue));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoRows, krys::move(autoRowsValue));
+
+    return true;
+  }
+
+  bool ConsumeGridAreaShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
+                                PropertyParserResult &result) noexcept
+  {
+    RefPtr rowStartValue = ConsumeGridLine(tokens, state);
+    if (!rowStartValue)
+    {
+      return false;
+    }
+
+    RefPtr<Value> columnStartValue;
+    RefPtr<Value> rowEndValue;
+    RefPtr<Value> columnEndValue;
+
+    if (ConsumeSlash(tokens))
+    {
+      columnStartValue = ConsumeGridLine(tokens, state);
+      if (!columnStartValue)
+      {
+        return false;
+      }
+
+      if (ConsumeSlash(tokens))
+      {
+        rowEndValue = ConsumeGridLine(tokens, state);
+        if (!rowEndValue)
+        {
+          return false;
+        }
+
+        if (ConsumeSlash(tokens))
+        {
+          columnEndValue = ConsumeGridLine(tokens, state);
+          if (!columnEndValue)
+          {
+            return false;
+          }
+        }
+      }
+    }
+
+    if (!tokens.IsAtEnd())
+    {
+      return false;
+    }
+
+    bool rowStartIsCustomIdent = rowStartValue->IsCustomIdent();
+    if (!columnStartValue)
+    {
+      if (rowStartIsCustomIdent)
+      {
+        columnStartValue = rowStartValue;
+      }
+      else
+      {
+        columnStartValue = PrimitiveValue::Create(ValueId::Auto);
+      }
+    }
+
+    if (!rowEndValue)
+    {
+      if (rowStartIsCustomIdent)
+      {
+        rowEndValue = rowStartValue;
+      }
+      else
+      {
+        rowEndValue = PrimitiveValue::Create(ValueId::Auto);
+      }
+    }
+
+    if (!columnEndValue)
+    {
+      if (columnStartValue->IsCustomIdent())
+      {
+        columnEndValue = columnStartValue;
+      }
+      else
+      {
+        columnEndValue = PrimitiveValue::Create(ValueId::Auto);
+      }
+    }
+
+    result.AddPropertyForCurrentShorthand(state, PropertyId::GridRowStart, krys::move(rowStartValue));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::GridColumnStart, krys::move(columnStartValue));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::GridRowEnd, krys::move(rowEndValue));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::GridColumnEnd, krys::move(columnEndValue));
+
+    return true;
   }
 }

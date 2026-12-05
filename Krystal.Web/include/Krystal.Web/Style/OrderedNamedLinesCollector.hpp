@@ -35,9 +35,9 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridOrderedNamedLinesMap.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/Style/Extractor/ExtractorState.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridOrderedNamedLinesMap.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridTemplateList.hpp"
 
 namespace krys::web::style
 {
@@ -47,11 +47,11 @@ namespace krys::web::style
     KRYS_NON_COPY_MOVABLE(OrderedNamedLinesCollector);
 
   protected:
-    const GridOrderedNamedLinesMap &_orderedNamedGridLines;
-    const GridOrderedNamedLinesMap &_orderedNamedAutoRepeatGridLines;
+    const css::computed::GridOrderedNamedLinesMap &_orderedNamedGridLines;
+    const css::computed::GridOrderedNamedLinesMap &_orderedNamedAutoRepeatGridLines;
 
   public:
-    OrderedNamedLinesCollector(ExtractorState &, const GridTemplateList &tracks) noexcept
+    OrderedNamedLinesCollector(ExtractorState &, const css::computed::GridTemplateList &tracks) noexcept
         : _orderedNamedGridLines(tracks.OrderedNamedLines),
           _orderedNamedAutoRepeatGridLines(tracks.AutoRepeatOrderedNamedLines)
     {
@@ -90,7 +90,8 @@ namespace krys::web::style
     uint32 _autoRepeatTrackListLength {0};
 
   public:
-    OrderedNamedLinesCollectorInGridLayout(ExtractorState &state, const GridTemplateList &tracks,
+    OrderedNamedLinesCollectorInGridLayout(ExtractorState &state,
+                                           const css::computed::GridTemplateList &tracks,
                                            uint32 autoRepeatTracksCount,
                                            uint32 autoRepeatTrackListLength) noexcept
         : OrderedNamedLinesCollector(state, tracks), _insertionPoint(tracks.AutoRepeatInsertionPoint),
@@ -111,7 +112,8 @@ namespace krys::web::style
     uint32 _totalLines {0};
 
   public:
-    OrderedNamedLinesCollectorInSubgridLayout(ExtractorState &state, const GridTemplateList &tracks,
+    OrderedNamedLinesCollectorInSubgridLayout(ExtractorState &state,
+                                              const css::computed::GridTemplateList &tracks,
                                               uint32 totalTracksCount) noexcept
         : OrderedNamedLinesCollector(state, tracks), _insertionPoint(tracks.AutoRepeatInsertionPoint),
           _autoRepeatLineSetListLength(static_cast<uint32>(tracks.AutoRepeatOrderedNamedLines.Map.size())),

@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Grid/GridAutoFlow.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridAutoFlow.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -31,9 +31,9 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-
-  GridAutoFlow CSSValueConversion<GridAutoFlow>::operator()(BuilderState &state,
-                                                            const css::Value &value) noexcept
+  css::computed::GridAutoFlow
+    CSSValueConversion<css::computed::GridAutoFlow>::operator()(BuilderState &state,
+                                                                const css::Value &value) noexcept
   {
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {

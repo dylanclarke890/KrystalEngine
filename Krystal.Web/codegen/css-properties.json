@@ -4906,12 +4906,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ItemTolerance",
+        "render-style-type": "css::computed::ItemTolerance",
         "parser-grammar": "normal | <length-percentage> | infinite"
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://drafts.csswg.org/css-grid-3/#item-tolerance"
+        "url": "https://drafts.csswg.org/css-grid-3/#propdef-item-tolerance"
       }
     },
     "left": {
@@ -9240,14 +9240,14 @@
           "grid-auto-columns"
         ],
         "shorthand-pattern": "StandardSlashSeparated",
-        "parser-function": "ConsumeGridShorthand",
+        "parser-function": "parse_property::ConsumeGridShorthand",
         "parser-grammar": "<grid>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid"
+        "url": "https://drafts.csswg.org/css-grid-2/#propdef-grid"
       }
     },
     "grid-area": {
@@ -9259,14 +9259,14 @@
           "grid-column-end"
         ],
         "shorthand-pattern": "StandardSlashSeparated",
-        "parser-function": "ConsumeGridAreaShorthand",
+        "parser-function": "parse_property::ConsumeGridAreaShorthand",
         "parser-grammar": "<grid-line> [ / <grid-line> ]{0,3}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid-area"
+        "url": "https://drafts.csswg.org/css-grid-2/#propdef-grid-area"
       }
     },
     "grid-auto-columns": {
@@ -9277,7 +9277,7 @@
         "separator": " ",
         "render-style-storage-path": ["_nonInheritedData", "RareData", "Grid"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::GridTrackSizes",
+        "render-style-type": "css::computed::GridTrackSizes",
         "parser-function": "ConsumeGridTrackList",
         "parser-grammar": "<track-size>+",
         "parser-grammar-unused": true,
@@ -9285,7 +9285,7 @@
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid-auto-columns"
+        "url": "https://drafts.csswg.org/css-grid-2/#propdef-grid-auto-columns"
       }
     },
     "grid-auto-rows": {
@@ -9296,7 +9296,7 @@
         "separator": " ",
         "render-style-storage-path": ["_nonInheritedData", "RareData", "Grid"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::GridTrackSizes",
+        "render-style-type": "css::computed::GridTrackSizes",
         "parser-function": "ConsumeGridTrackList",
         "parser-grammar": "<track-size>+",
         "parser-grammar-unused": true,
@@ -9304,7 +9304,7 @@
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid-auto-rows"
+        "url": "https://drafts.csswg.org/css-grid-2/#propdef-grid-auto-rows"
       }
     },
     "grid-column-end": {
@@ -9318,7 +9318,7 @@
           "GridItem"
         ],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::GridPosition",
+        "render-style-type": "css::computed::GridPosition",
         "parser-function": "ConsumeGridLine",
         "parser-grammar": "<grid-line>",
         "parser-grammar-unused": true,
@@ -9326,7 +9326,7 @@
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid-column-end"
+        "url": "https://drafts.csswg.org/css-grid-2/#propdef-grid-column-end"
       }
     },
     "grid-column-start": {
@@ -9340,7 +9340,7 @@
           "GridItem"
         ],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::GridPosition",
+        "render-style-type": "css::computed::GridPosition",
         "parser-function": "ConsumeGridLine",
         "parser-grammar": "<grid-line>",
         "parser-grammar-unused": true,
@@ -9348,7 +9348,7 @@
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid-column-start"
+        "url": "https://drafts.csswg.org/css-grid-2/#propdef-grid-column-start"
       }
     },
     "grid-template": {
@@ -9359,14 +9359,14 @@
           "grid-template-areas"
         ],
         "shorthand-pattern": "StandardSlashSeparated",
-        "parser-function": "ConsumeGridTemplateShorthand",
+        "parser-function": "parse_property::ConsumeGridTemplateShorthand",
         "parser-grammar": "<grid-template>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid-template"
+        "url": "https://drafts.csswg.org/css-grid-2/#propdef-grid-template"
       }
     },
     "grid-template-columns": {
@@ -9376,7 +9376,7 @@
         "style-extractor-custom": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData", "Grid"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::GridTemplateList",
+        "render-style-type": "css::computed::GridTemplateList",
         "parser-function": "ConsumeGridTemplatesRowsOrColumns",
         "parser-grammar": "none | <track-list> | <auto-track-list>",
         "parser-grammar-unused": true,
@@ -9384,7 +9384,7 @@
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid-template-columns"
+        "url": "https://drafts.csswg.org/css-grid-2/#propdef-grid-template-columns"
       }
     },
     "grid-template-rows": {
@@ -9394,7 +9394,7 @@
         "style-extractor-custom": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData", "Grid"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::GridTemplateList",
+        "render-style-type": "css::computed::GridTemplateList",
         "parser-function": "ConsumeGridTemplatesRowsOrColumns",
         "parser-grammar": "none | <track-list> | <auto-track-list>",
         "parser-grammar-unused": true,
@@ -9402,7 +9402,7 @@
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid-template-rows"
+        "url": "https://drafts.csswg.org/css-grid-2/#propdef-grid-template-rows"
       }
     },
     "grid-row-end": {
@@ -9416,7 +9416,7 @@
           "GridItem"
         ],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::GridPosition",
+        "render-style-type": "css::computed::GridPosition",
         "parser-function": "ConsumeGridLine",
         "parser-grammar": "<grid-line>",
         "parser-grammar-unused": true,
@@ -9424,7 +9424,7 @@
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid-row-end"
+        "url": "https://drafts.csswg.org/css-grid-2/#propdef-grid-row-end"
       }
     },
     "grid-row-start": {
@@ -9438,7 +9438,7 @@
           "GridItem"
         ],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::GridPosition",
+        "render-style-type": "css::computed::GridPosition",
         "parser-function": "ConsumeGridLine",
         "parser-grammar": "<grid-line>",
         "parser-grammar-unused": true,
@@ -9446,35 +9446,35 @@
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid-row-start"
+        "url": "https://drafts.csswg.org/css-grid-2/#propdef-grid-row-start"
       }
     },
     "grid-column": {
       "codegen-properties": {
         "longhands": ["grid-column-start", "grid-column-end"],
         "shorthand-pattern": "StandardSlashSeparated",
-        "parser-function": "ConsumeGridItemPositionShorthand",
+        "parser-function": "parse_property::ConsumeGridItemPositionShorthand",
         "parser-grammar": "<grid-line> [ / <grid-line> ]?",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid-column"
+        "url": "https://drafts.csswg.org/css-grid-2/#propdef-grid-column"
       }
     },
     "grid-row": {
       "codegen-properties": {
         "longhands": ["grid-row-start", "grid-row-end"],
         "shorthand-pattern": "StandardSlashSeparated",
-        "parser-function": "ConsumeGridItemPositionShorthand",
+        "parser-function": "parse_property::ConsumeGridItemPositionShorthand",
         "parser-grammar": "<grid-line> [ / <grid-line> ]?",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid-row"
+        "url": "https://drafts.csswg.org/css-grid-2/#propdef-grid-row"
       }
     },
     "grid-template-areas": {
@@ -9483,7 +9483,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData", "Grid"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::GridTemplateAreas",
+        "render-style-type": "css::computed::GridTemplateAreas",
         "parser-function": "ConsumeGridTemplateAreas",
         "parser-grammar": "none | <string>+",
         "parser-grammar-unused": true,
@@ -9491,7 +9491,7 @@
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid-template-areas"
+        "url": "https://drafts.csswg.org/css-grid-2/#propdef-grid-template-areas"
       }
     },
     "grid-auto-flow": {
@@ -9503,7 +9503,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData", "Grid"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::GridAutoFlow",
+        "render-style-type": "css::computed::GridAutoFlow",
         "parser-function": "ConsumeGridAutoFlow",
         "parser-grammar": "normal | [ [ row | column ] || dense ]",
         "parser-grammar-unused": true,
@@ -9511,7 +9511,7 @@
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid-auto-flow"
+        "url": "https://drafts.csswg.org/css-grid-2/#propdef-grid-auto-flow"
       }
     },
     "hyphenate-character": {

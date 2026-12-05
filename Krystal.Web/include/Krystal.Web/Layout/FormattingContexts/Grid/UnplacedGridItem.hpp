@@ -28,7 +28,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridPosition.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridPosition.hpp"
 
 namespace krys::web::layout
 {
@@ -45,8 +45,8 @@ namespace krys::web::layout
   private:
     const ElementBox *_layoutBox;
     // https://drafts.csswg.org/css-grid-1/#typedef-grid-row-start-grid-line
-    Pair<style::GridPosition, style::GridPosition> _columnPosition;
-    Pair<style::GridPosition, style::GridPosition> _rowPosition;
+    Pair<css::computed::GridPosition, css::computed::GridPosition> _columnPosition;
+    Pair<css::computed::GridPosition, css::computed::GridPosition> _rowPosition;
 
     // Offsets applied to normalize negative grid positions to non-negative matrix indices.
     size_t _rowNormalizationOffset {0};
@@ -58,9 +58,9 @@ namespace krys::web::layout
     bool _hasAppliedGridOffsets {false};
 
   public:
-    UnplacedGridItem(const ElementBox &layoutBox, style::GridPosition columnStart,
-                     style::GridPosition columnEnd, style::GridPosition rowStart,
-                     style::GridPosition rowEnd) noexcept;
+    UnplacedGridItem(const ElementBox &layoutBox, css::computed::GridPosition columnStart,
+                     css::computed::GridPosition columnEnd, css::computed::GridPosition rowStart,
+                     css::computed::GridPosition rowEnd) noexcept;
 
     KRYS_NODISCARD const ElementBox &LayoutBox() const noexcept
     {

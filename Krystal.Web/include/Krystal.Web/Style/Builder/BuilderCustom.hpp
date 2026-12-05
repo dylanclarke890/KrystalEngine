@@ -377,25 +377,29 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline GridPosition ForwardInheritedValue(const GridPosition &value) noexcept
+  KRYS_NODISCARD inline css::computed::GridPosition
+    ForwardInheritedValue(const css::computed::GridPosition &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline GridTemplateAreas ForwardInheritedValue(const GridTemplateAreas &value) noexcept
+  KRYS_NODISCARD inline css::computed::GridTemplateAreas
+    ForwardInheritedValue(const css::computed::GridTemplateAreas &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline GridTemplateList ForwardInheritedValue(const GridTemplateList &value) noexcept
+  KRYS_NODISCARD inline css::computed::GridTemplateList
+    ForwardInheritedValue(const css::computed::GridTemplateList &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline GridTrackSizes ForwardInheritedValue(const GridTrackSizes &value) noexcept
+  KRYS_NODISCARD inline css::computed::GridTrackSizes
+    ForwardInheritedValue(const css::computed::GridTrackSizes &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -407,7 +411,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline ItemTolerance ForwardInheritedValue(const ItemTolerance &value) noexcept
+  KRYS_NODISCARD inline css::computed::ItemTolerance
+    ForwardInheritedValue(const css::computed::ItemTolerance &value) noexcept
   {
     auto copy = value;
     return copy;

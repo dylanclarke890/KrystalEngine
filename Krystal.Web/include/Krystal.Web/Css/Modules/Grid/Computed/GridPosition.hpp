@@ -34,19 +34,19 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Modules/Grid/GridPositionSide.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridPositionSide.hpp"
 #include "Krystal.Web/Style/Values/Primitives/PrimitiveNumeric.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <grid-line-explicit> = [ [ <integer [-∞,-1]> | <integer [1,∞]> ] && <custom-ident>? ]
   struct GridPositionExplicit
   {
     // NOTE: We don't currently have an efficient way to represent disjoint numeric ranges so an unconstrained
     // range is used here instead.
-    using PositionType = Integer<>;
+    using PositionType = style::Integer<>;
 
     PositionType Position {1};
     css::CustomIdentifier Name {null};
@@ -70,7 +70,7 @@ namespace krys::web::style
   // <grid-line-span> = [ span && [ <integer [1,∞]> || <custom-ident>  ] ]
   struct GridPositionSpan
   {
-    using PositionType = Integer<css::Range {1, css::Range::Inf}>;
+    using PositionType = style::Integer<css::Range {1, css::Range::Inf}>;
 
     PositionType Position {1};
     css::CustomIdentifier Name {null};
@@ -185,16 +185,19 @@ namespace krys::web::style
 
     static void SetMaxPositionForTesting(unsigned maxPosition) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<GridPosition>
+  struct CSSValueConversion<css::computed::GridPosition>
   {
-    KRYS_NODISCARD GridPosition operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::GridPosition operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::GridPosition)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::GridPosition::Explicit)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::GridPosition::Span)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridPosition)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridPosition::Explicit)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridPosition::Span)

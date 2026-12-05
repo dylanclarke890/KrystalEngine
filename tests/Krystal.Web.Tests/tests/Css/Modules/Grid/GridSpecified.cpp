@@ -1,15 +1,16 @@
-﻿#include "Krystal.Web/Css/Values/Grid/GridTemplateAreas.hpp"
-#include "catch2/catch_test_macros.hpp"
+﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateAreas.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
 {
   namespace
   {
-    Maybe<GridNamedAreaMap> MapFromRows(std::initializer_list<GridNamedAreaMapRow> rows)
+    Maybe<css::specified::GridNamedAreaMap>
+      MapFromRows(std::initializer_list<css::specified::GridNamedAreaMapRow> rows)
     {
-      GridNamedAreaMap map;
+      css::specified::GridNamedAreaMap map;
       for (const auto &row : rows)
       {
         if (!AddRow(map, row))
@@ -44,7 +45,7 @@ namespace krys::web::css::tests
 
     SECTION("empty row")
     {
-      GridNamedAreaMap map;
+      css::specified::GridNamedAreaMap map;
       CHECK_FALSE(AddRow(map, {}));
     }
 
@@ -68,21 +69,21 @@ namespace krys::web::css::tests
 
   TEST_CASE("GridTemplateAreas", "[CSS][Grid][GridTemplateAreas]")
   {
-    GridTemplateAreas none {keywords::None {}};
+    css::specified::GridTemplateAreas none {keywords::None {}};
     CHECK(none.IsNone());
     CHECK(SerialiseForTest(none) == u8"none");
 
     auto map = MapFromRows({{u8"head", u8"head"}, {u8"nav", u8"."}});
     REQUIRE(map);
-    GridTemplateAreas areas {*map};
+    css::specified::GridTemplateAreas areas {*map};
     CHECK_FALSE(areas.IsNone());
     CHECK(SerialiseForTest(areas) == u8"\"head head\" \"nav .\"");
 
-    CHECK(areas == GridTemplateAreas {*map});
+    CHECK(areas == css::specified::GridTemplateAreas {*map});
     CHECK(areas != none);
 
-    auto isNone =
-      areas.SwitchOn([](keywords::None) { return true; }, [](const GridNamedAreaMap &) { return false; });
+    auto isNone = areas.SwitchOn([](keywords::None) { return true; },
+                                 [](const css::specified::GridNamedAreaMap &) { return false; });
     CHECK_FALSE(isNone);
   }
 }

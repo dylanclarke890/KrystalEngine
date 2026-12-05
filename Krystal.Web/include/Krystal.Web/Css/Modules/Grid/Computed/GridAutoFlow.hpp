@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'grid-auto-flow'> = normal | [ row | column ] || dense
   // https://drafts.csswg.org/css-grid-1/#grid-auto-flow-property
@@ -146,14 +146,17 @@ namespace krys::web::style
         }
     }
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<GridAutoFlow>
+  struct CSSValueConversion<css::computed::GridAutoFlow>
   {
-    KRYS_NODISCARD GridAutoFlow operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::GridAutoFlow operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::GridAutoFlow)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridAutoFlow)

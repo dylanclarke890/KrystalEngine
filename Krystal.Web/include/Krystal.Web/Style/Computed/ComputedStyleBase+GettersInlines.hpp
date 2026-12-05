@@ -28,6 +28,7 @@
 
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderImage.hpp"
+#include "Krystal.Web/Css/Modules/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBackgroundData.hpp"
@@ -60,7 +61,6 @@
 #include "Krystal.Web/Style/Values/Fonts/FontVariationSettings.hpp"
 #include "Krystal.Web/Style/Values/Fonts/FontWeight.hpp"
 #include "Krystal.Web/Style/Values/Fonts/FontWidth.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Style/Values/Masking/MaskBorder.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp"
 #include "Krystal.Web/Style/Values/Text/TextAlign.hpp"

@@ -475,6 +475,23 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Fonts/FontSelectionValueInlines.hpp
   include/Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp
   include/Krystal.Web/Css/Modules/Fonts/SegmentedFontFace.hpp
+  include/Krystal.Web/Css/Modules/Grid/Computed/GridAutoFlow.hpp
+  include/Krystal.Web/Css/Modules/Grid/Computed/GridNamedAreaMap.hpp
+  include/Krystal.Web/Css/Modules/Grid/Computed/GridNamedLinesMap.hpp
+  include/Krystal.Web/Css/Modules/Grid/Computed/GridOrderedNamedLinesMap.hpp
+  include/Krystal.Web/Css/Modules/Grid/Computed/GridPosition.hpp
+  include/Krystal.Web/Css/Modules/Grid/Computed/GridTemplateAreas.hpp
+  include/Krystal.Web/Css/Modules/Grid/Computed/GridTemplateList.hpp
+  include/Krystal.Web/Css/Modules/Grid/Computed/GridTrackBreadth.hpp
+  include/Krystal.Web/Css/Modules/Grid/Computed/GridTrackSize.hpp
+  include/Krystal.Web/Css/Modules/Grid/Computed/GridTrackSizes.hpp
+  include/Krystal.Web/Css/Modules/Grid/Computed/ItemTolerance.hpp
+  include/Krystal.Web/Css/Modules/Grid/GridParsing.hpp
+  include/Krystal.Web/Css/Modules/Grid/GridPositionSide.hpp
+  include/Krystal.Web/Css/Modules/Grid/GridPositionsResolver.hpp
+  include/Krystal.Web/Css/Modules/Grid/GridTrackSizingDirection.hpp
+  include/Krystal.Web/Css/Modules/Grid/Specified/GridNamedAreaMap.hpp
+  include/Krystal.Web/Css/Modules/Grid/Specified/GridTemplateAreas.hpp
   include/Krystal.Web/Css/Modules/HighlightApi/Highlight.hpp
   include/Krystal.Web/Css/Modules/HighlightApi/HighlightRegistry.hpp
   include/Krystal.Web/Css/Modules/Images/Computed/Gradient.hpp
@@ -691,7 +708,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/FlexDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Font.hpp
   include/Krystal.Web/Css/Properties/Consumers/FrequencyDefinitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Grid.hpp
   include/Krystal.Web/Css/Properties/Consumers/Ident.hpp
   include/Krystal.Web/Css/Properties/Consumers/Inline.hpp
   include/Krystal.Web/Css/Properties/Consumers/IntegerDefinitions.hpp
@@ -819,8 +835,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/FunctionValue.hpp
   include/Krystal.Web/Css/Values/GlobalKeyword.hpp
   include/Krystal.Web/Css/Values/GradientValue.hpp
-  include/Krystal.Web/Css/Values/Grid/GridNamedAreaMap.hpp
-  include/Krystal.Web/Css/Values/Grid/GridTemplateAreas.hpp
   include/Krystal.Web/Css/Values/GridAutoRepeatValue.hpp
   include/Krystal.Web/Css/Values/GridIntegerRepeatValue.hpp
   include/Krystal.Web/Css/Values/GridLineNamesValue.hpp
@@ -992,6 +1006,17 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Fonts/FontFaceSource.cpp
   src/Css/Modules/Fonts/GenericFontFamilyNames.cpp
   src/Css/Modules/Fonts/SegmentedFontFace.cpp
+  src/Css/Modules/Grid/Computed/GridAutoFlow.cpp
+  src/Css/Modules/Grid/Computed/GridPosition.cpp
+  src/Css/Modules/Grid/Computed/GridTemplateAreas.cpp
+  src/Css/Modules/Grid/Computed/GridTemplateList.cpp
+  src/Css/Modules/Grid/Computed/GridTrackBreadth.cpp
+  src/Css/Modules/Grid/Computed/GridTrackSize.cpp
+  src/Css/Modules/Grid/Computed/GridTrackSizes.cpp
+  src/Css/Modules/Grid/Computed/ItemTolerance.cpp
+  src/Css/Modules/Grid/GridParsing.cpp
+  src/Css/Modules/Grid/GridPositionsResolver.cpp
+  src/Css/Modules/Grid/Specified/GridNamedAreaMap.cpp
   src/Css/Modules/HighlightApi/Highlight.cpp
   src/Css/Modules/HighlightApi/HighlightRegistry.cpp
   src/Css/Modules/Images/Computed/Gradient.cpp
@@ -1134,7 +1159,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Background.cpp
   src/Css/Properties/Consumers/Filter.cpp
   src/Css/Properties/Consumers/Font.cpp
-  src/Css/Properties/Consumers/Grid.cpp
   src/Css/Properties/Consumers/Ident.cpp
   src/Css/Properties/Consumers/Inline.cpp
   src/Css/Properties/Consumers/Masking.cpp
@@ -1226,7 +1250,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/FontVariationValue.cpp
   src/Css/Values/FunctionValue.cpp
   src/Css/Values/GradientValue.cpp
-  src/Css/Values/Grid/GridNamedAreaMap.cpp
   src/Css/Values/GridAutoRepeatValue.cpp
   src/Css/Values/GridIntegerRepeatValue.cpp
   src/Css/Values/GridLineNamesValue.cpp
@@ -3387,20 +3410,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Fonts/FontVariationSettings.hpp
   include/Krystal.Web/Style/Values/Fonts/FontWeight.hpp
   include/Krystal.Web/Style/Values/Fonts/FontWidth.hpp
-  include/Krystal.Web/Style/Values/Grid/GridAutoFlow.hpp
-  include/Krystal.Web/Style/Values/Grid/GridNamedAreaMap.hpp
-  include/Krystal.Web/Style/Values/Grid/GridNamedLinesMap.hpp
-  include/Krystal.Web/Style/Values/Grid/GridOrderedNamedLinesMap.hpp
-  include/Krystal.Web/Style/Values/Grid/GridPosition.hpp
-  include/Krystal.Web/Style/Values/Grid/GridPositionSide.hpp
-  include/Krystal.Web/Style/Values/Grid/GridPositionsResolver.hpp
-  include/Krystal.Web/Style/Values/Grid/GridTemplateAreas.hpp
-  include/Krystal.Web/Style/Values/Grid/GridTemplateList.hpp
-  include/Krystal.Web/Style/Values/Grid/GridTrackBreadth.hpp
-  include/Krystal.Web/Style/Values/Grid/GridTrackSize.hpp
-  include/Krystal.Web/Style/Values/Grid/GridTrackSizes.hpp
-  include/Krystal.Web/Style/Values/Grid/GridTrackSizingDirection.hpp
-  include/Krystal.Web/Style/Values/Grid/ItemTolerance.hpp
   include/Krystal.Web/Style/Values/Inline/LineFitEdge.hpp
   include/Krystal.Web/Style/Values/Inline/LineHeight.hpp
   include/Krystal.Web/Style/Values/Inline/TextBoxEdge.hpp
@@ -3624,15 +3633,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Fonts/FontVariationSettings.cpp
   src/Style/Values/Fonts/FontWeight.cpp
   src/Style/Values/Fonts/FontWidth.cpp
-  src/Style/Values/Grid/GridAutoFlow.cpp
-  src/Style/Values/Grid/GridPosition.cpp
-  src/Style/Values/Grid/GridPositionsResolver.cpp
-  src/Style/Values/Grid/GridTemplateAreas.cpp
-  src/Style/Values/Grid/GridTemplateList.cpp
-  src/Style/Values/Grid/GridTrackBreadth.cpp
-  src/Style/Values/Grid/GridTrackSize.cpp
-  src/Style/Values/Grid/GridTrackSizes.cpp
-  src/Style/Values/Grid/ItemTolerance.cpp
   src/Style/Values/Inline/LineHeight.cpp
   src/Style/Values/Inline/VerticalAlign.cpp
   src/Style/Values/Inline/WebKitInitialLetter.cpp

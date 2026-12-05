@@ -33,6 +33,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Modules/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRange.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineTypes.hpp"
 #include "Krystal.Web/Rendering/Grid/Grid.hpp"
@@ -41,7 +42,6 @@
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/Style/StyleContentAlignmentData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridTrackSizingDirection.hpp"
 #include <functional>
 
 namespace krys::web

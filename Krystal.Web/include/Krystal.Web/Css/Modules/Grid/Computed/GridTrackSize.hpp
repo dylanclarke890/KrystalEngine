@@ -32,10 +32,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Grid/GridTrackBreadth.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridTrackBreadth.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   using namespace css::literals;
 
@@ -62,7 +62,7 @@ namespace krys::web::style
     }
   }
 
-  struct GridTrackFitContentLength : LengthWrapperBase<LengthPercentage<css::NonNegative>>
+  struct GridTrackFitContentLength : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>>
   {
     using Base::Base;
   };
@@ -286,7 +286,7 @@ namespace krys::web::style
     }
 
   private:
-    friend struct Blending<GridTrackSize>;
+    friend struct style::Blending<GridTrackSize>;
 
     enum class Type : uint8
     {
@@ -341,25 +341,29 @@ namespace krys::web::style
 
     krys_unreachable();
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<GridTrackSize>
+  struct CSSValueConversion<css::computed::GridTrackSize>
   {
-    KRYS_NODISCARD GridTrackSize operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::GridTrackSize operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<GridTrackSize>
+  struct Blending<css::computed::GridTrackSize>
   {
-    KRYS_NODISCARD static GridTrackSize Blend(const GridTrackSize &, const GridTrackSize &,
-                                              const BlendingContext &) noexcept;
+    KRYS_NODISCARD static css::computed::GridTrackSize Blend(const css::computed::GridTrackSize &,
+                                                             const css::computed::GridTrackSize &,
+                                                             const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_COMMA_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::style::GridTrackMinMaxParameters, 2)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::GridTrackFitContentLength)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::GridTrackSize)
+KRYS_DEFINE_COMMA_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackMinMaxParameters, 2)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackFitContentLength)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackSize)

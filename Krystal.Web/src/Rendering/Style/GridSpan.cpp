@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Rendering/Style/GridSpan.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridPosition.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridPosition.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -170,7 +170,9 @@ namespace krys::web
     krys_debug_assert(startLine < endLine);
     krys_debug_assert(type != TranslatedDefinite || (startLine >= 0 && endLine > 0));
 
-    _startLine = std::max(style::GridPosition::Min(), std::min(startLine, style::GridPosition::Max() - 1));
-    _endLine = std::max(style::GridPosition::Min() + 1, std::min(endLine, style::GridPosition::Max()));
+    _startLine = std::max(css::computed::GridPosition::Min(),
+                          std::min(startLine, css::computed::GridPosition::Max() - 1));
+    _endLine =
+      std::max(css::computed::GridPosition::Min() + 1, std::min(endLine, css::computed::GridPosition::Max()));
   }
 }

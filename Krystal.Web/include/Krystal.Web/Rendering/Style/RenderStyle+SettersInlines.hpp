@@ -127,7 +127,7 @@ namespace krys::web
     _computedStyle.ContainIntrinsicHeightAddAuto();
   }
 
-  inline void RenderStyle::SetGridAutoFlowDirection(style::GridAutoFlow::Direction direction) noexcept
+  inline void RenderStyle::SetGridAutoFlowDirection(css::computed::GridAutoFlow::Direction direction) noexcept
   {
     _computedStyle.SetGridAutoFlowDirection(direction);
   }

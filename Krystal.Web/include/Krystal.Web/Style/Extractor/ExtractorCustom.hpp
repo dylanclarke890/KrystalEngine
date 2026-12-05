@@ -848,18 +848,18 @@ namespace krys::web::style
       auto gridFlow = state.Style.GridAutoFlow();
       switch (gridFlow.GetDirection())
       {
-        case GridAutoFlow::Direction::Column:
+        case css::computed::GridAutoFlow::Direction::Column:
           switch (gridFlow.GetPacking())
           {
-            case GridAutoFlow::Packing::Dense:
+            case css::computed::GridAutoFlow::Packing::Dense:
               return functor(css::SpaceSeparatedTuple {css::keywords::Column {}, css::keywords::Dense {}});
-            case GridAutoFlow::Packing::Sparse: return functor(css::keywords::Column {});
+            case css::computed::GridAutoFlow::Packing::Sparse: return functor(css::keywords::Column {});
           }
           [[fallthrough]];
-        case GridAutoFlow::Direction::Row:
+        case css::computed::GridAutoFlow::Direction::Row:
           switch (gridFlow.GetPacking())
           {
-            case GridAutoFlow::Packing::Dense:
+            case css::computed::GridAutoFlow::Packing::Dense:
               if (!state.Style.GridTemplateRows().IsNone() && state.Style.GridTemplateColumns().IsNone()
                   && (state.Style.Display() == css::computed::Display::GridLanes
                       || state.Style.Display() == css::computed::Display::InlineGridLanes))
@@ -867,7 +867,7 @@ namespace krys::web::style
                 return functor(css::SpaceSeparatedTuple {css::keywords::Row {}, css::keywords::Dense {}});
               }
               return functor(css::keywords::Dense {});
-            case GridAutoFlow::Packing::Sparse: return functor(css::keywords::Row {});
+            case css::computed::GridAutoFlow::Packing::Sparse: return functor(css::keywords::Row {});
           }
           [[fallthrough]];
         default:
@@ -877,8 +877,8 @@ namespace krys::web::style
                             && state.Style.Display() != css::computed::Display::InlineGrid);
           switch (gridFlow.GetPacking())
           {
-            case GridAutoFlow::Packing::Dense:  return functor(css::keywords::Dense {});
-            case GridAutoFlow::Packing::Sparse: return functor(css::keywords::Normal {});
+            case css::computed::GridAutoFlow::Packing::Dense:  return functor(css::keywords::Dense {});
+            case css::computed::GridAutoFlow::Packing::Sparse: return functor(css::keywords::Normal {});
           }
       }
       krys_unreachable();
@@ -1527,7 +1527,7 @@ namespace krys::web::style
     // Otherwise, the resolved value is the computed value, preserving repeat().
     auto &computedTracks = tracks.Tracks;
 
-    auto repeatVisitor = [&](css::ValueListBuilder &list, const RepeatEntry &entry)
+    auto repeatVisitor = [&](css::ValueListBuilder &list, const css::computed::RepeatEntry &entry)
     {
       if (std::holds_alternative<List<CSSOMString>>(entry))
       {
@@ -1540,15 +1540,16 @@ namespace krys::web::style
       }
       else
       {
-        list.push_back(CreateCSSValue(state.Pool, state.Style, std::get<GridTrackSize>(entry)));
+        list.push_back(
+          CreateCSSValue(state.Pool, state.Style, std::get<css::computed::GridTrackSize>(entry)));
       }
     };
 
     for (auto &entry : computedTracks)
     {
       krys::SwitchOn(
-        entry,
-        [&](const GridTrackSize &size) { list.push_back(CreateCSSValue(state.Pool, state.Style, size)); },
+        entry, [&](const css::computed::GridTrackSize &size)
+        { list.push_back(CreateCSSValue(state.Pool, state.Style, size)); },
         [&](const List<CSSOMString> &names)
         {
           // Subgrids don't have track sizes specified, so empty line names sets
@@ -1559,7 +1560,7 @@ namespace krys::web::style
           }
           list.push_back(css::GridLineNamesValue::Create(names));
         },
-        [&](const GridTrackEntryRepeat &repeat)
+        [&](const css::computed::GridTrackEntryRepeat &repeat)
         {
           css::ValueListBuilder repeatedValues;
           for (auto &entry : repeat.Tracks)
@@ -1569,7 +1570,7 @@ namespace krys::web::style
           list.push_back(css::GridIntegerRepeatValue::Create(
             css::PrimitiveValue::CreateInteger(repeat.Repeats), krys::move(repeatedValues)));
         },
-        [&](const GridTrackEntryAutoRepeat &repeat)
+        [&](const css::computed::GridTrackEntryAutoRepeat &repeat)
         {
           css::ValueListBuilder repeatedValues;
           for (auto &entry : repeat.Tracks)
@@ -1580,7 +1581,7 @@ namespace krys::web::style
             repeat.Type == AutoRepeatType::Fill ? css::ValueId::AutoFill : css::ValueId::AutoFit,
             krys::move(repeatedValues)));
         },
-        [&](const GridTrackEntrySubgrid &)
+        [&](const css::computed::GridTrackEntrySubgrid &)
         { list.push_back(CreateCSSValue(state.Pool, state.Style, css::keywords::Subgrid {})); });
     }
 

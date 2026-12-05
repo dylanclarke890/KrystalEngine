@@ -25,11 +25,11 @@
 #pragma once
 
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Values/Grid/GridNamedAreaMap.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridNamedAreaMap.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   // <'grid-template-areas'> = none | <string>+
   // https://drafts.csswg.org/css-grid/#propdef-grid-template-areas
@@ -71,4 +71,4 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::GridTemplateAreas)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::GridTemplateAreas)

@@ -32,7 +32,7 @@
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Rendering/Style/GridArea.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   // Parsed representation of the `<string>+` of <'grid-template-areas'>.
   struct GridNamedAreaMap
@@ -54,12 +54,15 @@ namespace krys::web::css
 
 #pragma region Serialisation
 
+#pragma endregion
+}
+
+namespace krys::web::css
+{
   template <>
-  struct Serialiser<GridNamedAreaMap>
+  struct Serialiser<specified::GridNamedAreaMap>
   {
     void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const GridNamedAreaMap &value) noexcept;
+                    const specified::GridNamedAreaMap &value) noexcept;
   };
-
-#pragma endregion
 }

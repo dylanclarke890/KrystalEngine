@@ -25,12 +25,12 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Grid/GridTemplateAreas.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridNamedAreaMap.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridNamedLinesMap.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridTrackSizingDirection.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridNamedAreaMap.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridNamedLinesMap.hpp"
+#include "Krystal.Web/Css/Modules/Grid/GridTrackSizingDirection.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateAreas.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'grid-template-areas'> = none | <string>+
   // https://drafts.csswg.org/css-grid/#propdef-grid-template-areas
@@ -65,16 +65,16 @@ namespace krys::web::style
       return visitor(Map);
     }
 
-    KRYS_NODISCARD size_t Count(GridTrackSizingDirection direction) const noexcept
+    KRYS_NODISCARD size_t Count(style::GridTrackSizingDirection direction) const noexcept
     {
-      return direction == GridTrackSizingDirection::Columns ? Map.ColumnCount : Map.RowCount;
+      return direction == style::GridTrackSizingDirection::Columns ? Map.ColumnCount : Map.RowCount;
     }
 
     KRYS_NODISCARD const GridNamedLinesMap &
-      ImplicitNamedGridLines(GridTrackSizingDirection direction) const noexcept
+      ImplicitNamedGridLines(style::GridTrackSizingDirection direction) const noexcept
     {
-      return direction == GridTrackSizingDirection::Columns ? ImplicitNamedGridColumnLines
-                                                            : ImplicitNamedGridRowLines;
+      return direction == style::GridTrackSizingDirection::Columns ? ImplicitNamedGridColumnLines
+                                                                   : ImplicitNamedGridRowLines;
     }
 
     KRYS_NODISCARD bool operator==(const GridTemplateAreas &other) const noexcept
@@ -84,30 +84,33 @@ namespace krys::web::style
       return Map == other.Map;
     }
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<GridTemplateAreas>
+  struct CSSValueConversion<css::computed::GridTemplateAreas>
   {
-    KRYS_NODISCARD GridTemplateAreas operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::GridTemplateAreas operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   template <>
-  struct CSSValueCreation<GridTemplateAreas>
+  struct CSSValueCreation<css::computed::GridTemplateAreas>
   {
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const GridTemplateAreas &) noexcept;
+                                              const css::computed::GridTemplateAreas &) noexcept;
   };
 
   // MARK: - Serialization
 
   template <>
-  struct Serialiser<GridTemplateAreas>
+  struct Serialiser<css::computed::GridTemplateAreas>
   {
     void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const GridTemplateAreas &) noexcept;
+                    const css::computed::GridTemplateAreas &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::GridTemplateAreas)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridTemplateAreas)

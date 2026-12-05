@@ -23,11 +23,11 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Grid/GridTrackSizes.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridTrackSizes.hpp"
 
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   const GridTrackSize &GridTrackSizeDefaulter::operator()() const noexcept
   {

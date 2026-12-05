@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Grid/GridTrackBreadth.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridTrackBreadth.hpp"
 
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -36,21 +36,20 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-
-  GridTrackBreadth
-    CSSValueConversion<GridTrackBreadth>::operator()(BuilderState &state,
-                                                     const css::PrimitiveValue &primitiveValue) noexcept
+  css::computed::GridTrackBreadth CSSValueConversion<css::computed::GridTrackBreadth>::operator()(
+    BuilderState &state, const css::PrimitiveValue &primitiveValue) noexcept
   {
     if (primitiveValue.IsFlex())
     {
       return ConvertCSSValueToStyle<Flex<css::NonNegative>>(state, primitiveValue);
     }
-    return ConvertCSSValueToStyle<GridTrackBreadthLength>(state, primitiveValue);
+    return ConvertCSSValueToStyle<css::computed::GridTrackBreadthLength>(state, primitiveValue);
   }
 
   // MARK: - Blending
-
-  GridTrackBreadth Blending<GridTrackBreadth>::Blend(const GridTrackBreadth &from, const GridTrackBreadth &to,
+  css::computed::GridTrackBreadth
+    Blending<css::computed::GridTrackBreadth>::Blend(const css::computed::GridTrackBreadth &from,
+                                                     const css::computed::GridTrackBreadth &to,
                                                      const BlendingContext &context) noexcept
   {
     if (from.IsFlex() != to.IsFlex())

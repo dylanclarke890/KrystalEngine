@@ -553,23 +553,23 @@ namespace krys::web::style
       if (style.Display() == css::computed::Display::Grid
           || style.Display() == css::computed::Display::InlineGrid)
       {
-        if (style.GridAutoFlow().GetDirection() == GridAutoFlow::Direction::Normal)
+        if (style.GridAutoFlow().GetDirection() == css::computed::GridAutoFlow::Direction::Normal)
         {
-          style.SetGridAutoFlowDirection(GridAutoFlow::Direction::Row);
+          style.SetGridAutoFlowDirection(css::computed::GridAutoFlow::Direction::Row);
         }
       }
       else if (style.Display() == css::computed::Display::GridLanes
                || style.Display() == css::computed::Display::InlineGridLanes)
       {
-        if (style.GridAutoFlow().GetDirection() == GridAutoFlow::Direction::Normal)
+        if (style.GridAutoFlow().GetDirection() == css::computed::GridAutoFlow::Direction::Normal)
         {
           if (!style.GridTemplateRows().IsNone() && style.GridTemplateColumns().IsNone())
           {
-            style.SetGridAutoFlowDirection(GridAutoFlow::Direction::Column);
+            style.SetGridAutoFlowDirection(css::computed::GridAutoFlow::Direction::Column);
           }
           else
           {
-            style.SetGridAutoFlowDirection(GridAutoFlow::Direction::Row);
+            style.SetGridAutoFlowDirection(css::computed::GridAutoFlow::Direction::Row);
           }
         }
       }

@@ -183,9 +183,10 @@ namespace krys::web::style::tests
 
     SECTION("Grid auto flow")
     {
-      CHECK(Adjusted(u8"display: grid", &div)->GridAutoFlow().GetDirection() == GridAutoFlow::Direction::Row);
+      CHECK(Adjusted(u8"display: grid", &div)->GridAutoFlow().GetDirection()
+            == css::computed::GridAutoFlow::Direction::Row);
       CHECK(Adjusted(u8"display: grid; grid-auto-flow: column", &div)->GridAutoFlow().GetDirection()
-            == GridAutoFlow::Direction::Column);
+            == css::computed::GridAutoFlow::Direction::Column);
     }
   }
 

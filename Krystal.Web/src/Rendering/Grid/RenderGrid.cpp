@@ -26,6 +26,8 @@
 
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridPosition.hpp"
+#include "Krystal.Web/Css/Modules/Grid/GridPositionsResolver.hpp"
 #include "Krystal.Web/Layout/Integration/Grid/LayoutIntegrationGridLayout.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
@@ -40,8 +42,6 @@
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridPosition.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridPositionsResolver.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web
@@ -1274,7 +1274,7 @@ namespace krys::web
       bool hasDefiniteMinTrackSizingFunction =
         minTrackSizingFunction.IsLength() && !minTrackSizingFunction.IsContentSized();
 
-      auto evaluate = [&](const style::GridTrackBreadth &breadth)
+      auto evaluate = [&](const css::computed::GridTrackBreadth &breadth)
       {
         return style::EvaluateMinimum<LayoutUnit>(breadth.Length(), *availableSize, style::ZoomNeeded {});
       };
@@ -1394,7 +1394,7 @@ namespace krys::web
     }
 
     uint32 insertionPoint = Style().GridTemplateList(direction).AutoRepeatInsertionPoint;
-    auto maxTracks = static_cast<uint32>(style::GridPosition::Max());
+    auto maxTracks = static_cast<uint32>(css::computed::GridPosition::Max());
 
     if (!insertionPoint)
     {

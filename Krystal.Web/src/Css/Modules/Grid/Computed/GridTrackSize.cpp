@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Grid/GridTrackSize.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridTrackSize.hpp"
 
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
@@ -41,38 +41,40 @@ namespace krys::web::style
   using namespace css::literals;
 
   // MARK: - Conversion
-
-  GridTrackSize CSSValueConversion<GridTrackSize>::operator()(BuilderState &state,
-                                                              const css::Value &value) noexcept
+  css::computed::GridTrackSize
+    CSSValueConversion<css::computed::GridTrackSize>::operator()(BuilderState &state,
+                                                                 const css::Value &value) noexcept
   {
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
-      return ConvertCSSValueToStyle<GridTrackSize::Breadth>(state, *primitiveValue);
+      return ConvertCSSValueToStyle<css::computed::GridTrackSize::Breadth>(state, *primitiveValue);
     }
 
     auto function = RequiredListDowncast<css::FunctionValue, css::PrimitiveValue>(state, value);
     if (!function)
     {
-      return GridTrackSize::Breadth {0_css_px};
+      return css::computed::GridTrackSize::Breadth {0_css_px};
     }
 
     if (function->size() == 1)
     {
-      return GridTrackSize::FitContent {
-        .Parameters = ConvertCSSValueToStyle<GridTrackFitContentLength>(state, (*function)[0]),
+      return css::computed::GridTrackSize::FitContent {
+        .Parameters = ConvertCSSValueToStyle<css::computed::GridTrackFitContentLength>(state, (*function)[0]),
       };
     }
 
-    return GridTrackSize::MinMax {.Parameters = {
-                                    .Min = ConvertCSSValueToStyle<GridTrackBreadth>(state, (*function)[0]),
-                                    .Max = ConvertCSSValueToStyle<GridTrackBreadth>(state, (*function)[1]),
-                                  }};
+    return css::computed::GridTrackSize::MinMax {
+      .Parameters = {
+        .Min = ConvertCSSValueToStyle<css::computed::GridTrackBreadth>(state, (*function)[0]),
+        .Max = ConvertCSSValueToStyle<css::computed::GridTrackBreadth>(state, (*function)[1]),
+      }};
   }
 
   // MARK: - Blending
-
-  GridTrackSize Blending<GridTrackSize>::Blend(const GridTrackSize &from, const GridTrackSize &to,
-                                               const BlendingContext &context) noexcept
+  css::computed::GridTrackSize
+    Blending<css::computed::GridTrackSize>::Blend(const css::computed::GridTrackSize &from,
+                                                  const css::computed::GridTrackSize &to,
+                                                  const BlendingContext &context) noexcept
   {
     if (from.GetType() != to.GetType())
     {
@@ -81,16 +83,16 @@ namespace krys::web::style
 
     switch (from.GetType())
     {
-      case GridTrackSize::Type::Breadth:
+      case css::computed::GridTrackSize::Type::Breadth:
         return style::Blend(from.MinTrackBreadth(), to.MinTrackBreadth(), context);
 
-      case GridTrackSize::Type::FitContent:
-        return GridTrackSize::FitContent {
+      case css::computed::GridTrackSize::Type::FitContent:
+        return css::computed::GridTrackSize::FitContent {
           .Parameters = style::Blend(from.FitContentTrackLength(), to.FitContentTrackLength(), context),
         };
 
-      case GridTrackSize::Type::MinMax:
-        return GridTrackSize::MinMax {
+      case css::computed::GridTrackSize::Type::MinMax:
+        return css::computed::GridTrackSize::MinMax {
           .Parameters = {
             .Min = style::Blend(from.MinTrackBreadth(), to.MinTrackBreadth(), context),
             .Max = style::Blend(from.MaxTrackBreadth(), to.MaxTrackBreadth(), context),

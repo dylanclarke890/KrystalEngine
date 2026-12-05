@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Properties/Consumers/Grid.hpp"
+﻿#include "Krystal.Web/Css/Modules/Grid/GridParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
@@ -22,7 +22,7 @@ namespace krys::web::css::parse_property::tests
       return ConsumeGridLineNames(tokens, state, Allow);
     };
 
-    Maybe<GridNamedAreaMapRow> ConsumeRow(utf8_stringview css)
+    Maybe<css::specified::GridNamedAreaMapRow> ConsumeRow(utf8_stringview css)
     {
       ParserContext context {ParserMode::HTMLStandard};
       PropertyParserState state {.Context = context};
@@ -150,12 +150,12 @@ namespace krys::web::css::parse_property::tests
 
   TEST_CASE("parse_property(ConsumeUnresolvedGridTemplateAreasRow)", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeRow(u8"\"a b\"") == GridNamedAreaMapRow {u8"a", u8"b"});
-    CHECK(ConsumeRow(u8"\"  head   head \"") == GridNamedAreaMapRow {u8"head", u8"head"});
+    CHECK(ConsumeRow(u8"\"a b\"") == css::specified::GridNamedAreaMapRow {u8"a", u8"b"});
+    CHECK(ConsumeRow(u8"\"  head   head \"") == css::specified::GridNamedAreaMapRow {u8"head", u8"head"});
 
     // Runs of dots are one null cell token.
-    CHECK(ConsumeRow(u8"\"a...b\"") == GridNamedAreaMapRow {u8"a", u8".", u8"b"});
-    CHECK(ConsumeRow(u8"\". .\"") == GridNamedAreaMapRow {u8".", u8"."});
+    CHECK(ConsumeRow(u8"\"a...b\"") == css::specified::GridNamedAreaMapRow {u8"a", u8".", u8"b"});
+    CHECK(ConsumeRow(u8"\". .\"") == css::specified::GridNamedAreaMapRow {u8".", u8"."});
 
     CHECK_FALSE(ConsumeRow(u8"\"a $\""));
     CHECK_FALSE(ConsumeRow(u8"\"   \""));

@@ -26,12 +26,12 @@
 
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridNamedLinesMap.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridOrderedNamedLinesMap.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridTrackSize.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridNamedLinesMap.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridOrderedNamedLinesMap.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridTrackSize.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   using RepeatEntry = Variant<GridTrackSize, List<CSSOMString>>;
   using RepeatTrackList = List<RepeatEntry>;
@@ -99,23 +99,28 @@ namespace krys::web::style
       return Tracks == other.Tracks;
     }
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<GridTemplateList>
+  struct CSSValueConversion<css::computed::GridTemplateList>
   {
-    KRYS_NODISCARD GridTemplateList operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::GridTemplateList operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<GridTemplateList>
+  struct Blending<css::computed::GridTemplateList>
   {
-    KRYS_NODISCARD static bool CanBlend(const GridTemplateList &, const GridTemplateList &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::GridTemplateList &,
+                                        const css::computed::GridTemplateList &) noexcept;
 
-    KRYS_NODISCARD GridTemplateList Blend(const GridTemplateList &, const GridTemplateList &,
-                                          const BlendingContext &) noexcept;
+    KRYS_NODISCARD css::computed::GridTemplateList Blend(const css::computed::GridTemplateList &,
+                                                         const css::computed::GridTemplateList &,
+                                                         const BlendingContext &) noexcept;
   };
 }

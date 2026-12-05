@@ -28,10 +28,10 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Modules/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web
@@ -172,10 +172,11 @@ namespace krys::web
 
     void UpdateAutoMarginsInColumnAxisIfNeeded(RenderBox &gridItem, WritingMode writingMode) noexcept;
 
-    KRYS_NODISCARD bool IsRelativeGridTrackBreadthAsAuto(const style::GridTrackFitContentLength &length,
-                                                         Maybe<LayoutUnit> availableSpace) noexcept;
+    KRYS_NODISCARD bool
+      IsRelativeGridTrackBreadthAsAuto(const css::computed::GridTrackFitContentLength &length,
+                                       Maybe<LayoutUnit> availableSpace) noexcept;
 
-    KRYS_NODISCARD bool IsRelativeGridTrackBreadthAsAuto(const style::GridTrackBreadth &length,
+    KRYS_NODISCARD bool IsRelativeGridTrackBreadthAsAuto(const css::computed::GridTrackBreadth &length,
                                                          Maybe<LayoutUnit> availableSpace) noexcept;
   }
 }

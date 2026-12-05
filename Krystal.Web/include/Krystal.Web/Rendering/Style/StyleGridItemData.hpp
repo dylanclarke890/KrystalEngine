@@ -32,7 +32,7 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridPosition.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridPosition.hpp"
 
 namespace krys::web
 {
@@ -52,10 +52,10 @@ namespace krys::web
              && GridItemRowStart == o.GridItemRowStart && GridItemRowEnd == o.GridItemRowEnd;
     }
 
-    style::GridPosition GridItemColumnStart;
-    style::GridPosition GridItemColumnEnd;
-    style::GridPosition GridItemRowStart;
-    style::GridPosition GridItemRowEnd;
+    css::computed::GridPosition GridItemColumnStart;
+    css::computed::GridPosition GridItemColumnEnd;
+    css::computed::GridPosition GridItemRowStart;
+    css::computed::GridPosition GridItemRowEnd;
 
   private:
     StyleGridItemData() noexcept;

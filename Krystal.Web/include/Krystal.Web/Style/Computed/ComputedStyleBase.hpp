@@ -41,6 +41,7 @@
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Display.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Visibility.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridAutoFlow.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageRendering.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ObjectFit.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp"
@@ -73,7 +74,6 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridAutoFlow.hpp"
 #include "Krystal.Web/Style/Values/Primitives/PrimitiveNumericForward.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include "Krystal.Web/Text/UnicodeBidi.hpp"
@@ -153,7 +153,12 @@ namespace krys::web
     struct Cursor;
     struct DynamicRangeLimit;
     struct GapGutter;
+    struct GridPosition;
+    struct GridTemplateAreas;
+    struct GridTemplateList;
+    struct GridTrackSizes;
     struct ImageOrNone;
+    struct ItemTolerance;
     struct JustifyContent;
     struct JustifyItems;
     struct JustifySelf;
@@ -236,16 +241,11 @@ namespace krys::web
     struct FontVariationSettings;
     struct FontWeight;
     struct FontWidth;
-    struct GridPosition;
-    struct GridTemplateAreas;
-    struct GridTemplateList;
-    struct GridTrackSizes;
     struct HangingPunctuation;
     struct HyphenateCharacter;
     struct HyphenateLimitChars;
     struct HyphenateLimitLines;
     struct InsetEdge;
-    struct ItemTolerance;
     struct LetterSpacing;
     struct LineFitEdge;
     struct LineHeight;

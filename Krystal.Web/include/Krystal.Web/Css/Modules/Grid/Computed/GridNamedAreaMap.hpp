@@ -24,12 +24,16 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Grid/GridNamedAreaMap.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridNamedAreaMap.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web::css::computed
+{
+  using GridNamedAreaMap = css::specified::GridNamedAreaMap;
+}
 
 namespace krys::web::style
 {
-  using GridNamedAreaMap = css::GridNamedAreaMap;
   template <>
-  constexpr inline bool TreatAsNonConverting<GridNamedAreaMap> = true;
+  constexpr inline bool TreatAsNonConverting<css::computed::GridNamedAreaMap> = true;
 }

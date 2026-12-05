@@ -85,7 +85,7 @@ namespace krys::web::style
 
     inline void ContainIntrinsicHeightAddAuto() noexcept;
 
-    inline void SetGridAutoFlowDirection(GridAutoFlow::Direction) noexcept;
+    inline void SetGridAutoFlowDirection(css::computed::GridAutoFlow::Direction) noexcept;
 
     void AdjustAnimations() noexcept;
 

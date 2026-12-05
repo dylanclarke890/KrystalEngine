@@ -33,7 +33,7 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Grid/GridTemplateAreas.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateAreas.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web::css
@@ -42,14 +42,15 @@ namespace krys::web::css
   class GridTemplateAreasValue final : public Value
   {
   private:
-    GridTemplateAreas _areas;
+    css::specified::GridTemplateAreas _areas;
 
-    explicit GridTemplateAreasValue(GridTemplateAreas &&areas) noexcept;
+    explicit GridTemplateAreasValue(css::specified::GridTemplateAreas &&areas) noexcept;
 
   public:
-    KRYS_NODISCARD static Ref<GridTemplateAreasValue> Create(GridTemplateAreas areas) noexcept;
+    KRYS_NODISCARD static Ref<GridTemplateAreasValue>
+      Create(css::specified::GridTemplateAreas areas) noexcept;
 
-    KRYS_NODISCARD const GridTemplateAreas &Areas() const noexcept
+    KRYS_NODISCARD const css::specified::GridTemplateAreas &Areas() const noexcept
     {
       return _areas;
     }

@@ -143,7 +143,7 @@ namespace krys::web
 
     inline void ContainIntrinsicHeightAddAuto() noexcept;
 
-    inline void SetGridAutoFlowDirection(style::GridAutoFlow::Direction) noexcept;
+    inline void SetGridAutoFlowDirection(css::computed::GridAutoFlow::Direction) noexcept;
 
     void AdjustAnimations() noexcept;
 
@@ -213,16 +213,16 @@ namespace krys::web
     KRYS_NODISCARD inline css::computed::BoxSizing BoxSizingForAspectRatio() const noexcept;
 
     // Logical Grid
-    KRYS_NODISCARD inline const style::GridTrackSizes &
+    KRYS_NODISCARD inline const css::computed::GridTrackSizes &
       GridAutoList(style::GridTrackSizingDirection) const noexcept;
 
-    KRYS_NODISCARD inline const style::GridTemplateList &
+    KRYS_NODISCARD inline const css::computed::GridTemplateList &
       GridTemplateList(style::GridTrackSizingDirection) const noexcept;
 
-    KRYS_NODISCARD inline const style::GridPosition &
+    KRYS_NODISCARD inline const css::computed::GridPosition &
       GridItemStart(style::GridTrackSizingDirection) const noexcept;
 
-    KRYS_NODISCARD inline const style::GridPosition &
+    KRYS_NODISCARD inline const css::computed::GridPosition &
       GridItemEnd(style::GridTrackSizingDirection) const noexcept;
 
     KRYS_NODISCARD inline const css::computed::GapGutter &Gap(style::GridTrackSizingDirection) const noexcept;

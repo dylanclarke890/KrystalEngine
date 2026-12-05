@@ -36,14 +36,14 @@
 
 namespace krys::web::css
 {
-  GridTemplateAreasValue::GridTemplateAreasValue(GridTemplateAreas &&areas) noexcept
+  GridTemplateAreasValue::GridTemplateAreasValue(css::specified::GridTemplateAreas &&areas) noexcept
       : Value(ValueType::GridTemplateAreas), _areas(krys::move(areas))
   {
     krys_debug_assert(_areas.Map.RowCount);
     krys_debug_assert(_areas.Map.ColumnCount);
   }
 
-  Ref<GridTemplateAreasValue> GridTemplateAreasValue::Create(GridTemplateAreas areas) noexcept
+  Ref<GridTemplateAreasValue> GridTemplateAreasValue::Create(css::specified::GridTemplateAreas areas) noexcept
   {
     return AdoptRef(*new GridTemplateAreasValue(krys::move(areas)));
   }

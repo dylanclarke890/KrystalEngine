@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridTrackSizingDirection.hpp"
+#include "Krystal.Web/Css/Modules/Grid/GridTrackSizingDirection.hpp"
 
 namespace krys::web
 {

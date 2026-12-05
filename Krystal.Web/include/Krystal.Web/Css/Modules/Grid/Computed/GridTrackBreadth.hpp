@@ -34,7 +34,7 @@
 
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   using namespace css::literals;
 
@@ -42,8 +42,8 @@ namespace krys::web::style
   // and then replace GridTrackBreadth with that.
 
   struct GridTrackBreadthLength
-      : LengthWrapperBase<LengthPercentage<css::NonNegative>, css::keywords::MinContent,
-                          css::keywords::MaxContent, css::keywords::Auto>
+      : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>, css::keywords::MinContent,
+                                 css::keywords::MaxContent, css::keywords::Auto>
   {
     using Base::Base;
 
@@ -186,24 +186,29 @@ namespace krys::web::style
 
     GridTrackBreadthType _type;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<GridTrackBreadth>
+  struct CSSValueConversion<css::computed::GridTrackBreadth>
   {
-    KRYS_NODISCARD GridTrackBreadth operator()(BuilderState &, const css::PrimitiveValue &) noexcept;
+    KRYS_NODISCARD css::computed::GridTrackBreadth operator()(BuilderState &,
+                                                              const css::PrimitiveValue &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<GridTrackBreadth>
+  struct Blending<css::computed::GridTrackBreadth>
   {
-    KRYS_NODISCARD static GridTrackBreadth Blend(const GridTrackBreadth &, const GridTrackBreadth &,
-                                                 const BlendingContext &) noexcept;
+    KRYS_NODISCARD static css::computed::GridTrackBreadth Blend(const css::computed::GridTrackBreadth &,
+                                                                const css::computed::GridTrackBreadth &,
+                                                                const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::GridTrackBreadthLength)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::GridTrackBreadth)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackBreadthLength)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackBreadth)

@@ -102,8 +102,8 @@ namespace krys::web::layout
   // https://drafts.csswg.org/css-grid-1/#auto-placement-algo
   GridLayout::PlacementResult
     GridLayout::PlaceGridItems(UnplacedGridItems &unplacedGridItems,
-                               const List<style::GridTrackSize> &gridTemplateColumnsTrackSizes,
-                               const List<style::GridTrackSize> &gridTemplateRowsTrackSizes,
+                               const List<css::computed::GridTrackSize> &gridTemplateColumnsTrackSizes,
+                               const List<css::computed::GridTrackSize> &gridTemplateRowsTrackSizes,
                                GridAutoFlowOptions autoFlowOptions) noexcept
   {
     // Calculate grid dimensions (offsets and total size) for negative grid line positions
@@ -280,9 +280,8 @@ namespace krys::web::layout
     return borderBoxPositions;
   }
 
-  TrackSizingFunctionsList
-    GridLayout::ComputeTrackSizingFunctions(size_t implicitGridTracksCount,
-                                            const List<style::GridTrackSize> &gridTemplateTrackSizes) noexcept
+  TrackSizingFunctionsList GridLayout::ComputeTrackSizingFunctions(
+    size_t implicitGridTracksCount, const List<css::computed::GridTrackSize> &gridTemplateTrackSizes) noexcept
   {
     // FIXME: Support implicit tracks (both before and after the explicit grid)
     krys_debug_assert_msg(implicitGridTracksCount == gridTemplateTrackSizes.size(),
@@ -295,7 +294,7 @@ namespace krys::web::layout
     trackSizingFunctionsList.reserve(gridTemplateTrackSizes.size());
     for (const auto &gridTrackSize : gridTemplateTrackSizes)
     {
-      auto minTrackSizingFunction = [&]() -> style::GridTrackBreadth
+      auto minTrackSizingFunction = [&]() -> css::computed::GridTrackBreadth
       {
         // If the track was sized with a minmax() function, this is the first argument to that function.
         if (gridTrackSize.IsMinMax())
@@ -313,7 +312,7 @@ namespace krys::web::layout
         return gridTrackSize.MinTrackBreadth();
       };
 
-      auto maxTrackSizingFunction = [&]() -> style::GridTrackBreadth
+      auto maxTrackSizingFunction = [&]() -> css::computed::GridTrackBreadth
       {
         // If the track was sized with a minmax() function, this is the second argument to that function.
         if (gridTrackSize.IsMinMax())

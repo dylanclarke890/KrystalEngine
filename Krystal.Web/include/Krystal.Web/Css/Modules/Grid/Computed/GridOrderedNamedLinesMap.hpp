@@ -30,7 +30,7 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   struct GridOrderedNamedLinesMap
   {

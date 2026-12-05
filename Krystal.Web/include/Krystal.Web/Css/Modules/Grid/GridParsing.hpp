@@ -33,6 +33,8 @@
 
 namespace krys::web::css
 {
+  class PropertyShorthand;
+  struct PropertyParserResult;
   struct PropertyParserState;
   class TokenRange;
   class Value;
@@ -59,7 +61,7 @@ namespace krys::web::css
     KRYS_NODISCARD bool IsGridBreadthIdent(ValueId) noexcept;
 
     // Parses a single <string> token from a <'grid-template-areas'> production.
-    KRYS_NODISCARD Maybe<GridNamedAreaMapRow>
+    KRYS_NODISCARD Maybe<css::specified::GridNamedAreaMapRow>
       ConsumeUnresolvedGridTemplateAreasRow(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     KRYS_NODISCARD RefPtr<GridLineNamesValue>
@@ -81,5 +83,30 @@ namespace krys::web::css
                                                           PropertyParserState &state) noexcept;
 
     KRYS_NODISCARD RefPtr<Value> ConsumeGridAutoFlow(TokenRange &tokens, PropertyParserState &state) noexcept;
+
+    /// @brief Parses the `grid-row` or `grid-column` shorthand into its longhands.
+    // https://drafts.csswg.org/css-grid-2/#propdef-grid-row
+    // https://drafts.csswg.org/css-grid-2/#propdef-grid-column
+    KRYS_NODISCARD bool ConsumeGridItemPositionShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                         const PropertyShorthand &shorthand,
+                                                         PropertyParserResult &result) noexcept;
+
+    /// @brief Parses the `grid-template` shorthand into its longhands.
+    // https://drafts.csswg.org/css-grid-2/#propdef-grid-template
+    KRYS_NODISCARD bool ConsumeGridTemplateShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                     const PropertyShorthand &shorthand,
+                                                     PropertyParserResult &result) noexcept;
+
+    /// @brief Parses the `grid` shorthand into its longhands.
+    // https://drafts.csswg.org/css-grid-2/#propdef-grid
+    KRYS_NODISCARD bool ConsumeGridShorthand(TokenRange &tokens, PropertyParserState &state,
+                                             const PropertyShorthand &shorthand,
+                                             PropertyParserResult &result) noexcept;
+
+    /// @brief Parses the `grid-area` shorthand into its longhands.
+    // https://drafts.csswg.org/css-grid-2/#propdef-grid-area
+    KRYS_NODISCARD bool ConsumeGridAreaShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                 const PropertyShorthand &shorthand,
+                                                 PropertyParserResult &result) noexcept;
   }
 }

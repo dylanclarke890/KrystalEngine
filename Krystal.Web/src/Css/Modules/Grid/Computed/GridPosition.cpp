@@ -29,7 +29,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Grid/GridPosition.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Values/GridLineValue.hpp"
@@ -46,67 +46,14 @@ namespace krys::web::style
 
     KRYS_NODISCARD int ClampGridIntegerPosition(int integerPosition) noexcept
     {
-      return ClampTo(integerPosition, GridPosition::Min(), GridPosition::Max());
+      return ClampTo(integerPosition, css::computed::GridPosition::Min(), css::computed::GridPosition::Max());
     }
   }
 
-  GridPosition::GridPosition(Explicit explicitPosition) noexcept
-      : _type {GridPositionType::Explicit},
-        _integerPosition {ClampGridIntegerPosition(explicitPosition.Position.Value)},
-        _namedGridLine {krys::move(explicitPosition.Name)}
-  {
-  }
-
-  GridPosition::GridPosition(Span spanPosition) noexcept
-      : _type {GridPositionType::Span},
-        _integerPosition {ClampGridIntegerPosition(spanPosition.Position.Value)},
-        _namedGridLine {krys::move(spanPosition.Name)}
-  {
-  }
-
-  GridPosition::GridPosition(css::CustomIdentifier namedGridAreaPosition) noexcept
-      : _type {GridPositionType::NamedGridArea}, _namedGridLine {krys::move(namedGridAreaPosition)}
-  {
-  }
-
-  int GridPosition::ExplicitPosition() const noexcept
-  {
-    krys_debug_assert(_type == GridPositionType::Explicit);
-    return _integerPosition;
-  }
-
-  int GridPosition::SpanPosition() const noexcept
-  {
-    krys_debug_assert(_type == GridPositionType::Span);
-    return _integerPosition;
-  }
-
-  CSSOMString GridPosition::NamedGridLine() const noexcept
-  {
-    krys_debug_assert(_type == GridPositionType::Explicit || _type == GridPositionType::Span
-                      || _type == GridPositionType::NamedGridArea);
-    return _namedGridLine.Value.ToString();
-  }
-
-  int GridPosition::Max() noexcept
-  {
-    return maxPositionForTesting.value_or(GridMaxPosition);
-  }
-
-  int GridPosition::Min() noexcept
-  {
-    return -Max();
-  }
-
-  void GridPosition::SetMaxPositionForTesting(unsigned maxPosition) noexcept
-  {
-    maxPositionForTesting = static_cast<int>(maxPosition);
-  }
-
   // MARK: - Conversion
-
-  GridPosition CSSValueConversion<GridPosition>::operator()(BuilderState &state,
-                                                            const css::Value &value) noexcept
+  css::computed::GridPosition
+    CSSValueConversion<css::computed::GridPosition>::operator()(BuilderState &state,
+                                                                const css::Value &value) noexcept
   {
     if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
@@ -143,10 +90,67 @@ namespace krys::web::style
 
     if (uncheckedSpanValue && uncheckedSpanValue->ValueId() == css::ValueId::Span)
     {
-      return GridPosition::Span {{gridLineNumber > 0 ? gridLineNumber : 1},
-                                 css::CustomIdentifier {krys::move(gridLineName)}};
+      return css::computed::GridPosition::Span {{gridLineNumber > 0 ? gridLineNumber : 1},
+                                                css::CustomIdentifier {krys::move(gridLineName)}};
     }
 
-    return GridPosition::Explicit {{gridLineNumber}, css::CustomIdentifier {krys::move(gridLineName)}};
+    return css::computed::GridPosition::Explicit {{gridLineNumber},
+                                                  css::CustomIdentifier {krys::move(gridLineName)}};
+  }
+}
+
+namespace krys::web::css::computed
+{
+  GridPosition::GridPosition(Explicit explicitPosition) noexcept
+      : _type {GridPositionType::Explicit},
+        _integerPosition {style::ClampGridIntegerPosition(explicitPosition.Position.Value)},
+        _namedGridLine {krys::move(explicitPosition.Name)}
+  {
+  }
+
+  GridPosition::GridPosition(Span spanPosition) noexcept
+      : _type {GridPositionType::Span},
+        _integerPosition {style::ClampGridIntegerPosition(spanPosition.Position.Value)},
+        _namedGridLine {krys::move(spanPosition.Name)}
+  {
+  }
+
+  GridPosition::GridPosition(css::CustomIdentifier namedGridAreaPosition) noexcept
+      : _type {GridPositionType::NamedGridArea}, _namedGridLine {krys::move(namedGridAreaPosition)}
+  {
+  }
+
+  int GridPosition::ExplicitPosition() const noexcept
+  {
+    krys_debug_assert(_type == GridPositionType::Explicit);
+    return _integerPosition;
+  }
+
+  int GridPosition::SpanPosition() const noexcept
+  {
+    krys_debug_assert(_type == GridPositionType::Span);
+    return _integerPosition;
+  }
+
+  CSSOMString GridPosition::NamedGridLine() const noexcept
+  {
+    krys_debug_assert(_type == GridPositionType::Explicit || _type == GridPositionType::Span
+                      || _type == GridPositionType::NamedGridArea);
+    return _namedGridLine.Value.ToString();
+  }
+
+  int GridPosition::Max() noexcept
+  {
+    return style::maxPositionForTesting.value_or(style::GridMaxPosition);
+  }
+
+  int GridPosition::Min() noexcept
+  {
+    return -Max();
+  }
+
+  void GridPosition::SetMaxPositionForTesting(unsigned maxPosition) noexcept
+  {
+    style::maxPositionForTesting = static_cast<int>(maxPosition);
   }
 }

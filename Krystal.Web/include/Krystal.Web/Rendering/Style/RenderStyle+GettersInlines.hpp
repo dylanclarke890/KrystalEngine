@@ -862,25 +862,25 @@ namespace krys::web
     return direction == style::GridTrackSizingDirection::Columns ? ColumnGap() : RowGap();
   }
 
-  inline const style::GridTrackSizes &
+  inline const css::computed::GridTrackSizes &
     RenderStyle::GridAutoList(style::GridTrackSizingDirection direction) const noexcept
   {
     return direction == style::GridTrackSizingDirection::Columns ? GridAutoColumns() : GridAutoRows();
   }
 
-  inline const style::GridPosition &
+  inline const css::computed::GridPosition &
     RenderStyle::GridItemEnd(style::GridTrackSizingDirection direction) const noexcept
   {
     return direction == style::GridTrackSizingDirection::Columns ? GridItemColumnEnd() : GridItemRowEnd();
   }
 
-  inline const style::GridPosition &
+  inline const css::computed::GridPosition &
     RenderStyle::GridItemStart(style::GridTrackSizingDirection direction) const noexcept
   {
     return direction == style::GridTrackSizingDirection::Columns ? GridItemColumnStart() : GridItemRowStart();
   }
 
-  inline const style::GridTemplateList &
+  inline const css::computed::GridTemplateList &
     RenderStyle::GridTemplateList(style::GridTrackSizingDirection direction) const noexcept
   {
     return direction == style::GridTrackSizingDirection::Columns ? GridTemplateColumns() : GridTemplateRows();

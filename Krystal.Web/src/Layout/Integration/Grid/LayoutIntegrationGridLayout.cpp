@@ -40,7 +40,7 @@ namespace krys::web::layout_integration
 {
   namespace
   {
-    KRYS_NODISCARD bool IsSupportedTrackList(const style::GridTemplateList &gridTemplateList) noexcept
+    KRYS_NODISCARD bool IsSupportedTrackList(const css::computed::GridTemplateList &gridTemplateList) noexcept
     {
       if (gridTemplateList.Tracks.empty())
       {
@@ -51,7 +51,7 @@ namespace krys::web::layout_integration
       {
         auto isSupported = SwitchOn(
           trackListEntry,
-          [](const style::GridTrackSize &trackSize)
+          [](const css::computed::GridTrackSize &trackSize)
           {
             // Since a GridTrackSize type of Breadth sets the MinTrackBreadth and
             // MaxTrackBreadth to the same value we only need to check one.
@@ -59,9 +59,9 @@ namespace krys::web::layout_integration
                    && trackSize.MinTrackBreadth().Length().IsFixed();
           },
           [](const List<CSSOMString> &names) { return names.empty(); },
-          [](const style::GridTrackEntryRepeat &) { return false; },
-          [](const style::GridTrackEntryAutoRepeat &) { return false; },
-          [](const style::GridTrackEntrySubgrid &) { return false; });
+          [](const css::computed::GridTrackEntryRepeat &) { return false; },
+          [](const css::computed::GridTrackEntryAutoRepeat &) { return false; },
+          [](const css::computed::GridTrackEntrySubgrid &) { return false; });
         if (!isSupported)
         {
           return false;
@@ -70,7 +70,8 @@ namespace krys::web::layout_integration
       return true;
     }
 
-    KRYS_NODISCARD bool IsSupportedLine(const style::GridPosition &position, size_t linesCount) noexcept
+    KRYS_NODISCARD bool IsSupportedLine(const css::computed::GridPosition &position,
+                                        size_t linesCount) noexcept
     {
       return position.IsExplicit() && position.NamedGridLine().empty() && position.ExplicitPosition() > 0
              && position.ExplicitPosition() <= static_cast<int>(linesCount);
@@ -78,7 +79,8 @@ namespace krys::web::layout_integration
 
     // Only items that are placed at explicit unnamed lines of the explicit grid and span a single track are
     // supported.
-    KRYS_NODISCARD bool IsSupportedPlacement(const style::GridPosition &start, const style::GridPosition &end,
+    KRYS_NODISCARD bool IsSupportedPlacement(const css::computed::GridPosition &start,
+                                             const css::computed::GridPosition &end,
                                              size_t linesCount) noexcept
     {
       if (!IsSupportedLine(start, linesCount) || !IsSupportedLine(end, linesCount))

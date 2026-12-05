@@ -24,12 +24,12 @@
  */
 
 #include "Krystal.Web/Rendering/Grid/GridLayoutFunctions.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Computed/GridTrackSize.hpp"
 #include "Krystal.Web/Rendering/Grid/AncestorSubgridIterator.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
 #include "Krystal.Web/Rendering/Style/GridSpan.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridTrackSize.hpp"
 
 namespace krys::web::grid_layout_functions
 {
@@ -512,13 +512,13 @@ namespace krys::web::grid_layout_functions
     }
   }
 
-  bool IsRelativeGridTrackBreadthAsAuto(const style::GridTrackFitContentLength &length,
+  bool IsRelativeGridTrackBreadthAsAuto(const css::computed::GridTrackFitContentLength &length,
                                         Maybe<LayoutUnit> availableSpace) noexcept
   {
     return length.IsPercentOrCalculated() && !availableSpace;
   }
 
-  bool IsRelativeGridTrackBreadthAsAuto(const style::GridTrackBreadth &length,
+  bool IsRelativeGridTrackBreadthAsAuto(const css::computed::GridTrackBreadth &length,
                                         Maybe<LayoutUnit> availableSpace) noexcept
   {
     return length.IsPercentOrCalculated() && !availableSpace;
