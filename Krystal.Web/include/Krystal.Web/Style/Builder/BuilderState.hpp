@@ -279,11 +279,11 @@ namespace krys::web::style
 
     inline void SetFontDescriptionSpecifiedLocale(WebkitLocale) noexcept;
 
-    inline void SetFontDescriptionTextAutospace(TextAutospace) noexcept;
+    inline void SetFontDescriptionTextAutospace(css::computed::TextAutospace) noexcept;
 
     inline void SetFontDescriptionTextRenderingMode(TextRenderingMode) noexcept;
 
-    inline void SetFontDescriptionTextSpacingTrim(TextSpacingTrim) noexcept;
+    inline void SetFontDescriptionTextSpacingTrim(css::computed::TextSpacingTrim) noexcept;
 
     inline void SetFontDescriptionVariantCaps(FontVariantCaps) noexcept;
 

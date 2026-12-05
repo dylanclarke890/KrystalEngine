@@ -55,6 +55,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/OverflowParsing.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/RhythmParsing.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/ScrollbarsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Text/TextParsing.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/TextDecorationParsing.hpp"
 #include "Krystal.Web/Css/Modules/UI/UIParsing.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/WillChangeParsing.hpp"
@@ -1400,141 +1401,6 @@ namespace krys::web::css
 
       result.AddPropertyForCurrentShorthand(state, PropertyId::TextBoxTrim, krys::move(textBoxTrim));
       result.AddPropertyForCurrentShorthand(state, PropertyId::TextBoxEdge, krys::move(textBoxEdge));
-
-      return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumeTextWrapShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                        const PropertyShorthand &,
-                                                        PropertyParserResult &result) noexcept
-    {
-      RefPtr<Value> mode;
-      RefPtr<Value> style;
-
-      for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
-      {
-        if (!mode && (mode = PropertyParsing::ConsumeTextWrapMode(tokens)))
-        {
-          continue;
-        }
-
-        if (!style && (style = PropertyParsing::ConsumeTextWrapStyle(tokens)))
-        {
-          continue;
-        }
-
-        // If we didn't find at least one match, this is an invalid shorthand and we have to ignore it.
-        return false;
-      }
-
-      if (!tokens.IsAtEnd())
-      {
-        return false;
-      }
-
-      // Fill in default values if one was missing from the multi-value syntax.
-      if (!mode)
-      {
-        mode = PrimitiveValue::Create(ValueId::Wrap);
-      }
-
-      if (!style)
-      {
-        style = PrimitiveValue::Create(ValueId::Auto);
-      }
-
-      result.AddPropertyForCurrentShorthand(state, PropertyId::TextWrapMode, krys::move(mode));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::TextWrapStyle, krys::move(style));
-
-      return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumeWhiteSpaceShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                          const PropertyShorthand &,
-                                                          PropertyParserResult &result) noexcept
-    {
-      RefPtr<Value> whiteSpaceCollapse;
-      RefPtr<Value> textWrapMode;
-
-      // Single value syntax.
-      auto singleValueKeyword =
-        ConsumeIdentRaw<ValueId::Normal, ValueId::Pre, ValueId::PreLine, ValueId::PreWrap>(tokens);
-
-      if (singleValueKeyword)
-      {
-        switch (*singleValueKeyword)
-        {
-          case ValueId::Normal:
-          {
-            whiteSpaceCollapse = PrimitiveValue::Create(ValueId::Collapse);
-            textWrapMode = PrimitiveValue::Create(ValueId::Wrap);
-            break;
-          }
-          case ValueId::Pre:
-          {
-            whiteSpaceCollapse = PrimitiveValue::Create(ValueId::Preserve);
-            textWrapMode = PrimitiveValue::Create(ValueId::Nowrap);
-            break;
-          }
-          case ValueId::PreLine:
-          {
-            whiteSpaceCollapse = PrimitiveValue::Create(ValueId::PreserveBreaks);
-            textWrapMode = PrimitiveValue::Create(ValueId::Wrap);
-            break;
-          }
-          case ValueId::PreWrap:
-          {
-            whiteSpaceCollapse = PrimitiveValue::Create(ValueId::Preserve);
-            textWrapMode = PrimitiveValue::Create(ValueId::Wrap);
-            break;
-          }
-          default:
-          {
-            krys_debug_assert(false);
-            return false;
-          }
-        }
-      }
-      else
-      {
-        // Multi-value syntax.
-        for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
-        {
-          if (!whiteSpaceCollapse
-              && (whiteSpaceCollapse = PropertyParsing::ConsumeWhiteSpaceCollapse(tokens)))
-          {
-            continue;
-          }
-
-          if (!textWrapMode && (textWrapMode = PropertyParsing::ConsumeTextWrapMode(tokens)))
-          {
-            continue;
-          }
-
-          // If we didn't find at least one match, this is an invalid shorthand and we have to ignore it.
-          return false;
-        }
-      }
-
-      if (!tokens.IsAtEnd())
-      {
-        return false;
-      }
-
-      // Fill in default values if one was missing from the multi-value syntax.
-      if (!whiteSpaceCollapse)
-      {
-        whiteSpaceCollapse = PrimitiveValue::Create(ValueId::Collapse);
-      }
-
-      if (!textWrapMode)
-      {
-        textWrapMode = PrimitiveValue::Create(ValueId::Wrap);
-      }
-
-      result.AddPropertyForCurrentShorthand(state, PropertyId::WhiteSpaceCollapse,
-                                            krys::move(whiteSpaceCollapse));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::TextWrapMode, krys::move(textWrapMode));
 
       return true;
     }

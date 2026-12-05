@@ -132,7 +132,7 @@ namespace krys::web
 
   inline bool RenderStyle::AutoWrap() const noexcept
   {
-    return TextWrapMode() != TextWrapMode::NoWrap;
+    return TextWrapMode() != css::computed::TextWrapMode::NoWrap;
   }
 
   inline bool RenderStyle::BorderBottomIsTransparent() const noexcept
@@ -209,21 +209,23 @@ namespace krys::web
 
   inline bool RenderStyle::BreakOnlyAfterWhiteSpace() const noexcept
   {
-    return WhiteSpaceCollapse() == WhiteSpaceCollapse::Preserve
-           || WhiteSpaceCollapse() == WhiteSpaceCollapse::PreserveBreaks
-           || WhiteSpaceCollapse() == WhiteSpaceCollapse::BreakSpaces
-           || LineBreak() == LineBreak::AfterWhiteSpace;
+    return WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve
+           || WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::PreserveBreaks
+           || WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::BreakSpaces
+           || LineBreak() == css::computed::LineBreak::AfterWhiteSpace;
   }
 
   inline bool RenderStyle::BreakWords() const noexcept
   {
-    return WordBreak() == WordBreak::BreakWord || OverflowWrap() == OverflowWrap::BreakWord
-           || OverflowWrap() == OverflowWrap::Anywhere;
+    return WordBreak() == css::computed::WordBreak::BreakWord
+           || OverflowWrap() == css::computed::OverflowWrap::BreakWord
+           || OverflowWrap() == css::computed::OverflowWrap::Anywhere;
   }
 
-  constexpr bool RenderStyle::CollapseWhiteSpace(web::WhiteSpaceCollapse mode) noexcept
+  constexpr bool RenderStyle::CollapseWhiteSpace(css::computed::WhiteSpaceCollapse mode) noexcept
   {
-    return mode == WhiteSpaceCollapse::Collapse || mode == WhiteSpaceCollapse::PreserveBreaks;
+    return mode == css::computed::WhiteSpaceCollapse::Collapse
+           || mode == css::computed::WhiteSpaceCollapse::PreserveBreaks;
   }
 
   inline bool RenderStyle::IsCollapsibleWhiteSpace(char16_t character) const noexcept
@@ -301,10 +303,11 @@ namespace krys::web
             || display == css::computed::Display::TableCaption);
   }
 
-  constexpr bool RenderStyle::PreserveNewline(web::WhiteSpaceCollapse mode) noexcept
+  constexpr bool RenderStyle::PreserveNewline(css::computed::WhiteSpaceCollapse mode) noexcept
   {
-    return mode == WhiteSpaceCollapse::Preserve || mode == WhiteSpaceCollapse::PreserveBreaks
-           || mode == WhiteSpaceCollapse::BreakSpaces;
+    return mode == css::computed::WhiteSpaceCollapse::Preserve
+           || mode == css::computed::WhiteSpaceCollapse::PreserveBreaks
+           || mode == css::computed::WhiteSpaceCollapse::BreakSpaces;
   }
 
   KRYS_NODISCARD inline float AdjustFloatForAbsoluteZoom(float value, const RenderStyle &style) noexcept

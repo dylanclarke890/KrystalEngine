@@ -261,6 +261,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Sizing/SizingComputed.cpp
   tests/Css/Modules/Speech/SpeechComputed.cpp
   tests/Css/Modules/Tables/TablesComputed.cpp
+  tests/Css/Modules/Text/TextComputed.cpp
   tests/Css/Modules/TextDecoration/TextDecorationComputed.cpp
   tests/Css/Modules/TextDecoration/TextDecorationParsing.cpp
   tests/Css/Modules/TextDecoration/TextDecorationSpecified.cpp

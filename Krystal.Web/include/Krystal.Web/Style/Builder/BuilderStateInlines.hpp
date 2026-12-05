@@ -26,6 +26,8 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Text/Computed/TextAutospace.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TextSpacingTrim.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/Computed/Zoom.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -43,8 +45,6 @@
 #include "Krystal.Web/Style/Values/Fonts/FontWeight.hpp"
 #include "Krystal.Web/Style/Values/Fonts/FontWidth.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp"
-#include "Krystal.Web/Style/Values/Text/TextAutospace.hpp"
-#include "Krystal.Web/Style/Values/Text/TextSpacingTrim.hpp"
 
 namespace krys::web::style
 {
@@ -260,15 +260,17 @@ namespace krys::web::style
     _style.MutableFontDescriptionWithoutUpdate().Locale = FontLocale {specifiedLocale.TakePlatform()};
   }
 
-  inline void BuilderState::SetFontDescriptionTextAutospace(TextAutospace textAutospace) noexcept
+  inline void
+    BuilderState::SetFontDescriptionTextAutospace(css::computed::TextAutospace textAutospace) noexcept
   {
-    if (_style.GetFontDescription().Autospace == ToPlatform<TextAutospace> {}(textAutospace))
+    if (_style.GetFontDescription().Autospace == ToPlatform<css::computed::TextAutospace> {}(textAutospace))
     {
       return;
     }
 
     _fontDirty = true;
-    _style.MutableFontDescriptionWithoutUpdate().Autospace = ToPlatform<TextAutospace> {}(textAutospace);
+    _style.MutableFontDescriptionWithoutUpdate().Autospace =
+      ToPlatform<css::computed::TextAutospace> {}(textAutospace);
   }
 
   inline void BuilderState::SetFontDescriptionTextRenderingMode(TextRenderingMode textRenderingMode) noexcept
@@ -285,7 +287,8 @@ namespace krys::web::style
     fontCascade.UpdateRequiresShaping();
   }
 
-  inline void BuilderState::SetFontDescriptionTextSpacingTrim(TextSpacingTrim textSpacingTrim) noexcept
+  inline void
+    BuilderState::SetFontDescriptionTextSpacingTrim(css::computed::TextSpacingTrim textSpacingTrim) noexcept
   {
     if (_style.GetFontDescription().SpacingTrim == textSpacingTrim.Platform())
     {

@@ -42,6 +42,13 @@
 #include "Krystal.Web/Css/Modules/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp"
 #include "Krystal.Web/Css/Modules/Speech/Computed/SpeakAs.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/HangingPunctuation.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/HyphenateCharacter.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/HyphenateLimitChars.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/HyphenateLimitLines.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TabSize.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TextAlignLast.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TextIndent.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextEmphasisPosition.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextEmphasisStyle.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextShadow.hpp"
@@ -57,13 +64,6 @@
 #include "Krystal.Web/Style/Values/Inline/TextBoxEdge.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
 #include "Krystal.Web/Style/Values/SVG/SVGPaintOrder.hpp"
-#include "Krystal.Web/Style/Values/Text/HangingPunctuation.hpp"
-#include "Krystal.Web/Style/Values/Text/HyphenateCharacter.hpp"
-#include "Krystal.Web/Style/Values/Text/HyphenateLimitChars.hpp"
-#include "Krystal.Web/Style/Values/Text/HyphenateLimitLines.hpp"
-#include "Krystal.Web/Style/Values/Text/TabSize.hpp"
-#include "Krystal.Web/Style/Values/Text/TextAlignLast.hpp"
-#include "Krystal.Web/Style/Values/Text/TextIndent.hpp"
 
 #include "Krystal.Web/Css/Modules/ColorAdjust/Computed/ColorScheme.hpp"
 
@@ -111,17 +111,17 @@ namespace krys::web
     css::computed::ListStyleType ListStyleType;
     css::computed::BlockEllipsis BlockEllipsis;
 
-    style::TextIndent TextIndent;
+    css::computed::TextIndent TextIndent;
 
     css::computed::ImageOrNone ListStyleImage;
     css::computed::DynamicRangeLimit DynamicRangeLimit;
     css::computed::TextShadows TextShadow;
-    style::HyphenateCharacter HyphenateCharacter;
+    css::computed::HyphenateCharacter HyphenateCharacter;
     DataRef<style::CustomPropertyData> CustomProperties;
     EnumSet<EventListenerRegionType> EventListenerRegionTypes;
     style::StrokeWidth StrokeWidth;
     css::computed::TextUnderlineOffset TextUnderlineOffset;
-    style::TabSize TabSize;
+    css::computed::TabSize TabSize;
 
     style::StrokeMiterlimit StrokeMiterLimit;
 
@@ -132,8 +132,8 @@ namespace krys::web
 
     css::computed::Widows Widows;
     css::computed::Orphans Orphans;
-    style::HyphenateLimitChars HyphenateLimitChars;
-    style::HyphenateLimitLines HyphenateLimitLines;
+    css::computed::HyphenateLimitChars HyphenateLimitChars;
+    css::computed::HyphenateLimitLines HyphenateLimitLines;
 
     css::computed::TouchAction UsedTouchAction;
 
@@ -141,10 +141,10 @@ namespace krys::web
     unsigned UserModify : 2 {static_cast<unsigned>(web::UserModify::ReadOnly)};
     unsigned WordBreak : 3;
     unsigned OverflowWrap : 2;
-    unsigned LineBreak : 3 {static_cast<unsigned>(web::LineBreak::Auto)};
+    unsigned LineBreak : 3 {static_cast<unsigned>(css::computed::LineBreak::Auto)};
     unsigned UserSelect : 2;
     unsigned SpeakAs : 4;
-    unsigned Hyphens : 2 {static_cast<unsigned>(web::Hyphens::Manual)};
+    unsigned Hyphens : 2 {static_cast<unsigned>(css::computed::Hyphens::Manual)};
     unsigned TextCombine : 1;
     unsigned TextEmphasisPosition : 4;
     unsigned TextUnderlinePosition : 4;

@@ -169,8 +169,10 @@ namespace krys::web::style::tests
 
       // Tables reset the internal text-align values, which only the user agent's style sheets set.
       Mode = css::ParserMode::UASheet;
-      CHECK(Adjusted(u8"text-align: -internal-center", &ById(u8"table"))->TextAlign() == TextAlign::Start);
-      CHECK(Adjusted(u8"text-align: -internal-center", &div)->TextAlign() == TextAlign::WebKitCenter);
+      CHECK(Adjusted(u8"text-align: -internal-center", &ById(u8"table"))->TextAlign()
+            == css::computed::TextAlign::Start);
+      CHECK(Adjusted(u8"text-align: -internal-center", &div)->TextAlign()
+            == css::computed::TextAlign::WebKitCenter);
     }
 
     SECTION("Writing modes")
@@ -327,9 +329,9 @@ namespace krys::web::style::tests
     SECTION("Marquees")
     {
       auto style = Adjusted(u8"white-space: pre-wrap; text-align: center", &ById(u8"marquee"));
-      CHECK(style->WhiteSpaceCollapse() == WhiteSpaceCollapse::Collapse);
-      CHECK(style->TextWrapMode() == TextWrapMode::NoWrap);
-      CHECK(style->TextAlign() == TextAlign::Start);
+      CHECK(style->WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Collapse);
+      CHECK(style->TextWrapMode() == css::computed::TextWrapMode::NoWrap);
+      CHECK(style->TextAlign() == css::computed::TextAlign::Start);
     }
 
     SECTION("hidden=until-found")

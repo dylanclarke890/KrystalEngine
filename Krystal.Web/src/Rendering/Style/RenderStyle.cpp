@@ -30,6 +30,7 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
@@ -49,7 +50,6 @@
 #include "Krystal.Web/Style/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/Style/Resolver.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Style/Values/Text/TextTransform.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -329,7 +329,7 @@ namespace krys::web
 
   const CSSOMStringAtom &RenderStyle::HyphenString() const noexcept
   {
-    krys_debug_assert(Hyphens() != Hyphens::None);
+    krys_debug_assert(Hyphens() != css::computed::Hyphens::None);
 
     return krys::SwitchOn(
       HyphenateCharacter(),

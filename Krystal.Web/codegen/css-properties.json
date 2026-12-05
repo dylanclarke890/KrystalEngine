@@ -1442,7 +1442,7 @@
           "FontCascade"
         ],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::TextSpacingTrim",
+        "render-style-type": "css::computed::TextSpacingTrim",
         "parser-grammar": "<<values>>",
         "parser-grammar-comment": "Current spec grammar is 'space-all | normal | space-first | trim-start | trim-both | trim-all | auto'"
       },
@@ -1476,7 +1476,7 @@
           "FontCascade"
         ],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::TextAutospace",
+        "render-style-type": "css::computed::TextAutospace",
         "parser-grammar": "normal | auto | no-autospace | [ ideograph-alpha || ideograph-numeric ]@(no-single-item-opt)",
         "parser-grammar-comment": "Current spec grammar is 'normal | auto | no-autospace | [ [ ideograph-alpha || ideograph-numeric || punctuation ] || [ insert | replace ] ]'"
       },
@@ -4665,12 +4665,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
-        "render-style-type": "style::HangingPunctuation",
+        "render-style-type": "css::computed::HangingPunctuation",
         "parser-grammar": "none | [ first || [ force-end | allow-end ] || last ]@(preserve-order no-single-item-opt)"
       },
       "specification": {
         "module": "css-text",
-        "url": "https://www.w3.org/TR/css-text-3/#hanging-punctuation"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-hanging-punctuation"
       }
     },
     "height": {
@@ -4958,12 +4958,12 @@
         "render-style-storage-name": "LetterSpacing",
         "render-style-storage-path": ["_inheritedData", "FontData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::LetterSpacing",
+        "render-style-type": "css::computed::LetterSpacing",
         "parser-grammar": "normal | <length-percentage>"
       },
       "specification": {
         "module": "css-text",
-        "url": "https://www.w3.org/TR/css-text/#letter-spacing-property"
+        "url": "https://drafts.csswg.org/css-text-3/#propdef-letter-spacing"
       }
     },
     "lighting-color": {
@@ -6525,12 +6525,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::OverflowWrap",
+        "render-style-type": "css::computed::OverflowWrap",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-text",
-        "url": "https://www.w3.org/TR/css-text-3/#overflow-wrap"
+        "url": "https://drafts.csswg.org/css-text-3/#propdef-overflow-wrap"
       }
     },
     "overflow-x": {
@@ -7499,12 +7499,12 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::TabSize",
+        "render-style-type": "css::computed::TabSize",
         "parser-grammar": "<number [0,inf]> | <length [0,inf]>"
       },
       "specification": {
         "module": "css-text",
-        "url": "https://drafts.csswg.org/css-text-3/#tab-size-property"
+        "url": "https://drafts.csswg.org/css-text-3/#propdef-tab-size"
       }
     },
     "text-align": {
@@ -7544,12 +7544,12 @@
         "render-style-storage-path": ["_inheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "style::TextAlign",
+        "render-style-type": "css::computed::TextAlign",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-text",
-        "url": "https://www.w3.org/TR/css-text-3/#text-align"
+        "url": "https://drafts.csswg.org/css-text-3/#propdef-text-align"
       }
     },
     "text-align-last": {
@@ -7569,12 +7569,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "style::TextAlignLast",
+        "render-style-type": "css::computed::TextAlignLast",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-text",
-        "url": "https://www.w3.org/TR/css-text-3/#text-align-last-property"
+        "url": "https://drafts.csswg.org/css-text-3/#propdef-text-align-last"
       }
     },
     "text-anchor": {
@@ -7601,12 +7601,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::TextGroupAlign",
+        "render-style-type": "css::computed::TextGroupAlign",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-text",
-        "url": "https://drafts.csswg.org/css-text-4/#text-group-align-property"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-text-group-align"
       },
       "status": "in development"
     },
@@ -7619,12 +7619,12 @@
         "accepts-quirky-length": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::TextIndent",
+        "render-style-type": "css::computed::TextIndent",
         "parser-grammar": "<length-percentage> && hanging? && each-line?"
       },
       "specification": {
         "module": "css-text",
-        "url": "https://www.w3.org/TR/css-text-3/#text-indent-property"
+        "url": "https://drafts.csswg.org/css-text-3/#propdef-text-indent"
       }
     },
     "text-justify": {
@@ -7640,13 +7640,13 @@
           "value": "distribute",
           "status": "deprecated",
           "comment": "computes to -inter-character",
-          "url": "https://www.w3.org/TR/css-text-3/#valdef-text-justify-distribute"
+          "url": "https://drafts.csswg.org/css-text-3/#propdef-text-justify"
         }
       ],
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::TextJustify",
+        "render-style-type": "css::computed::TextJustify",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -7702,14 +7702,14 @@
         "full-width",
         {
           "value": "math-auto",
-          "url": "https://w3c.github.io/mathml-core/#math-auto-transform"
+          "url": "https://drafts.csswg.org/css-text-3/#propdef-text-transform"
         }
       ],
       "codegen-properties": {
         "render-style-storage-path": ["_inheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "raw",
-        "render-style-type": "style::TextTransform",
+        "render-style-type": "css::computed::TextTransform",
         "parser-grammar": "none | [ [ capitalize | uppercase | lowercase ] || full-width || full-size-kana ]@(no-single-item-opt) | math-auto"
       },
       "specification": {
@@ -7721,14 +7721,14 @@
       "inherited": true,
       "codegen-properties": {
         "longhands": ["text-wrap-mode", "text-wrap-style"],
-        "parser-function": "ConsumeTextWrapShorthand",
+        "parser-function": "parse_property::ConsumeTextWrapShorthand",
         "parser-grammar": "<'text-wrap-mode'> || <'text-wrap-style'>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-text",
-        "url": "https://drafts.csswg.org/css-text-4/#text-wrap-shorthand"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-text-wrap"
       }
     },
     "text-wrap-mode": {
@@ -7740,13 +7740,13 @@
         "render-style-storage-path": ["_inheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::TextWrapMode",
+        "render-style-type": "css::computed::TextWrapMode",
         "parser-grammar": "<<values>>",
         "parser-exported": true
       },
       "specification": {
         "module": "css-text",
-        "url": "https://drafts.csswg.org/css-text-4/#text-wrap-mode"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-text-wrap-mode"
       }
     },
     "text-wrap-style": {
@@ -7767,13 +7767,13 @@
         "render-style-storage-path": ["_inheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::TextWrapStyle",
+        "render-style-type": "css::computed::TextWrapStyle",
         "parser-grammar": "<<values>>",
         "parser-exported": true
       },
       "specification": {
         "module": "css-text",
-        "url": "https://drafts.csswg.org/css-text-4/#text-wrap-style"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-text-wrap-style"
       },
       "status": "experimental"
     },
@@ -8045,14 +8045,14 @@
       "inherited": true,
       "codegen-properties": {
         "longhands": ["white-space-collapse", "text-wrap-mode"],
-        "parser-function": "ConsumeWhiteSpaceShorthand",
+        "parser-function": "parse_property::ConsumeWhiteSpaceShorthand",
         "parser-grammar": "normal | pre | pre-wrap | pre-line | [ <'white-space-collapse'> || <'text-wrap-mode'> ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-text",
-        "url": "https://drafts.csswg.org/css-text-4/#white-space-property"
+        "url": "https://drafts.csswg.org/css-text-3/#propdef-white-space"
       }
     },
     "white-space-collapse": {
@@ -8077,13 +8077,13 @@
         "render-style-storage-path": ["_inheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::WhiteSpaceCollapse",
+        "render-style-type": "css::computed::WhiteSpaceCollapse",
         "parser-grammar": "<<values>>",
         "parser-exported": true
       },
       "specification": {
         "module": "css-text",
-        "url": "https://www.w3.org/TR/css-text-4/#white-space-collapsing"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-white-space-collapse"
       }
     },
     "widows": {
@@ -8171,12 +8171,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::WordBreak",
+        "render-style-type": "css::computed::WordBreak",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-text",
-        "url": "https://www.w3.org/TR/css-text-3/#word-break"
+        "url": "https://drafts.csswg.org/css-text-3/#propdef-word-break"
       }
     },
     "word-spacing": {
@@ -8197,12 +8197,12 @@
         "render-style-storage-name": "WordSpacing",
         "render-style-storage-path": ["_inheritedData", "FontData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::WordSpacing",
+        "render-style-type": "css::computed::WordSpacing",
         "parser-grammar": "normal | <length-percentage>"
       },
       "specification": {
         "module": "css-text",
-        "url": "https://www.w3.org/TR/css-text/#word-spacing-property"
+        "url": "https://drafts.csswg.org/css-text-3/#propdef-word-spacing"
       }
     },
     "x": {
@@ -9522,7 +9522,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::HyphenateCharacter",
+        "render-style-type": "css::computed::HyphenateCharacter",
         "parser-grammar": "auto | <string>"
       },
       "specification": {
@@ -9540,12 +9540,12 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::HyphenateLimitChars",
+        "render-style-type": "css::computed::HyphenateLimitChars",
         "parser-grammar": "[ auto | <integer [0,inf]> ]{1,3}"
       },
       "specification": {
         "module": "css-text",
-        "url": "https://www.w3.org/TR/css-text-4/#propdef-hyphenate-limit-chars"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-hyphenate-limit-chars"
       }
     },
     "hyphenate-limit-lines": {
@@ -9558,12 +9558,12 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::HyphenateLimitLines",
+        "render-style-type": "css::computed::HyphenateLimitLines",
         "parser-grammar": "no-limit | <integer [0,inf]>"
       },
       "specification": {
         "module": "css-text",
-        "url": "https://www.w3.org/TR/css-text-4/#propdef-hyphenate-limit-lines"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-hyphenate-limit-lines"
       }
     },
     "hyphens": {
@@ -9574,12 +9574,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::Hyphens",
+        "render-style-type": "css::computed::Hyphens",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-text",
-        "url": "https://drafts.csswg.org/css-text-3/"
+        "url": "https://drafts.csswg.org/css-text-3/#propdef-hyphens"
       }
     },
     "initial-letter": {
@@ -9645,12 +9645,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::LineBreak",
+        "render-style-type": "css::computed::LineBreak",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-text",
-        "url": "https://www.w3.org/TR/css-text-3/#line-break"
+        "url": "https://drafts.csswg.org/css-text-3/#propdef-line-break"
       }
     },
     "line-clamp": {

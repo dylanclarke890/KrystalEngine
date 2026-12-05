@@ -151,7 +151,7 @@ namespace krys::web::style
       return;
     }
 
-    _style.SetTextAlign(TextAlign::Center);
+    _style.SetTextAlign(css::computed::TextAlign::Center);
     if (!_style.GetWritingMode().IsVerticalTypographic())
     {
       std::ignore = _style.SetWritingMode(StyleWritingMode::VerticalLr);

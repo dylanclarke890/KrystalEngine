@@ -580,6 +580,30 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/TableLayout.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/HangingPunctuation.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/HyphenateCharacter.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/HyphenateLimitChars.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/HyphenateLimitEdge.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/HyphenateLimitLines.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/Hyphens.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/LetterSpacing.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/LineBreak.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/OverflowWrap.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/TabSize.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/TextAlign.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/TextAlignLast.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/TextAutospace.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/TextGroupAlign.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/TextIndent.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/TextJustify.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/TextSpacingTrim.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/TextTransform.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/TextWrapMode.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/TextWrapStyle.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/WhiteSpaceCollapse.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/WordBreak.hpp
+  include/Krystal.Web/Css/Modules/Text/Computed/WordSpacing.hpp
+  include/Krystal.Web/Css/Modules/Text/TextParsing.hpp
   include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationLine.hpp
   include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationSkipInk.hpp
   include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationStyle.hpp
@@ -1086,6 +1110,17 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Sizing/Computed/PreferredSize.cpp
   src/Css/Modules/Speech/Computed/SpeakAs.cpp
   src/Css/Modules/Tables/Computed/BorderSpacing.cpp
+  src/Css/Modules/Text/Computed/HangingPunctuation.cpp
+  src/Css/Modules/Text/Computed/HyphenateLimitChars.cpp
+  src/Css/Modules/Text/Computed/LetterSpacing.cpp
+  src/Css/Modules/Text/Computed/TabSize.cpp
+  src/Css/Modules/Text/Computed/TextAlign.cpp
+  src/Css/Modules/Text/Computed/TextAlignLast.cpp
+  src/Css/Modules/Text/Computed/TextAutospace.cpp
+  src/Css/Modules/Text/Computed/TextIndent.cpp
+  src/Css/Modules/Text/Computed/TextTransform.cpp
+  src/Css/Modules/Text/Computed/WordSpacing.cpp
+  src/Css/Modules/Text/TextParsing.cpp
   src/Css/Modules/TextDecoration/Computed/TextDecorationLine.cpp
   src/Css/Modules/TextDecoration/Computed/TextDecorationThickness.cpp
   src/Css/Modules/TextDecoration/Computed/TextEmphasisPosition.cpp
@@ -3520,20 +3555,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/SVG/SVGRadiusComponent.hpp
   include/Krystal.Web/Style/Values/SVG/SVGStrokeDasharray.hpp
   include/Krystal.Web/Style/Values/SVG/SVGStrokeDashoffset.hpp
-  include/Krystal.Web/Style/Values/Text/HangingPunctuation.hpp
-  include/Krystal.Web/Style/Values/Text/HyphenateCharacter.hpp
-  include/Krystal.Web/Style/Values/Text/HyphenateLimitChars.hpp
-  include/Krystal.Web/Style/Values/Text/HyphenateLimitEdge.hpp
-  include/Krystal.Web/Style/Values/Text/HyphenateLimitLines.hpp
-  include/Krystal.Web/Style/Values/Text/LetterSpacing.hpp
-  include/Krystal.Web/Style/Values/Text/TabSize.hpp
-  include/Krystal.Web/Style/Values/Text/TextAlign.hpp
-  include/Krystal.Web/Style/Values/Text/TextAlignLast.hpp
-  include/Krystal.Web/Style/Values/Text/TextAutospace.hpp
-  include/Krystal.Web/Style/Values/Text/TextIndent.hpp
-  include/Krystal.Web/Style/Values/Text/TextSpacingTrim.hpp
-  include/Krystal.Web/Style/Values/Text/TextTransform.hpp
-  include/Krystal.Web/Style/Values/Text/WordSpacing.hpp
   include/Krystal.Web/Style/Values/Transforms/Perspective.hpp
   include/Krystal.Web/Style/Values/Transforms/PerspectiveOrigin.hpp
   include/Krystal.Web/Style/Values/Transforms/Rotate.hpp
@@ -3687,16 +3708,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/SVG/SVGPathData.cpp
   src/Style/Values/SVG/SVGStrokeDasharray.cpp
   src/Style/Values/SVG/SVGStrokeDashoffset.cpp
-  src/Style/Values/Text/HangingPunctuation.cpp
-  src/Style/Values/Text/HyphenateLimitChars.cpp
-  src/Style/Values/Text/LetterSpacing.cpp
-  src/Style/Values/Text/TabSize.cpp
-  src/Style/Values/Text/TextAlign.cpp
-  src/Style/Values/Text/TextAlignLast.cpp
-  src/Style/Values/Text/TextAutospace.cpp
-  src/Style/Values/Text/TextIndent.cpp
-  src/Style/Values/Text/TextTransform.cpp
-  src/Style/Values/Text/WordSpacing.cpp
   src/Style/Values/Transforms/Perspective.cpp
   src/Style/Values/Transforms/Rotate.cpp
   src/Style/Values/Transforms/Scale.cpp

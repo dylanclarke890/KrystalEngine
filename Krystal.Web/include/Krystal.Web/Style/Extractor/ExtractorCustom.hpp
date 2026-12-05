@@ -1217,19 +1217,23 @@ namespace krys::web::style
       auto textWrapMode = state.Style.TextWrapMode();
 
       // Convert to backwards-compatible keywords if possible.
-      if (whiteSpaceCollapse == WhiteSpaceCollapse::Collapse && textWrapMode == TextWrapMode::Wrap)
+      if (whiteSpaceCollapse == css::computed::WhiteSpaceCollapse::Collapse
+          && textWrapMode == css::computed::TextWrapMode::Wrap)
       {
         return functor(css::keywords::Normal {});
       }
-      if (whiteSpaceCollapse == WhiteSpaceCollapse::Preserve && textWrapMode == TextWrapMode::NoWrap)
+      if (whiteSpaceCollapse == css::computed::WhiteSpaceCollapse::Preserve
+          && textWrapMode == css::computed::TextWrapMode::NoWrap)
       {
         return functor(css::keywords::Pre {});
       }
-      if (whiteSpaceCollapse == WhiteSpaceCollapse::Preserve && textWrapMode == TextWrapMode::Wrap)
+      if (whiteSpaceCollapse == css::computed::WhiteSpaceCollapse::Preserve
+          && textWrapMode == css::computed::TextWrapMode::Wrap)
       {
         return functor(css::keywords::PreWrap {});
       }
-      if (whiteSpaceCollapse == WhiteSpaceCollapse::PreserveBreaks && textWrapMode == TextWrapMode::Wrap)
+      if (whiteSpaceCollapse == css::computed::WhiteSpaceCollapse::PreserveBreaks
+          && textWrapMode == css::computed::TextWrapMode::Wrap)
       {
         return functor(css::keywords::PreLine {});
       }

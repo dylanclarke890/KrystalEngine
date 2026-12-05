@@ -459,7 +459,7 @@ world foo</div>
     CHECK(cache.Get(key)->size() == 3);
 
     auto otherContext = key;
-    otherContext.Context.WordBreak = WordBreak::BreakAll;
+    otherContext.Context.WordBreak = css::computed::WordBreak::BreakAll;
     CHECK_FALSE(cache.Get(otherContext));
     auto otherLocale = key;
     otherLocale.Context.Locale = u8"ja";

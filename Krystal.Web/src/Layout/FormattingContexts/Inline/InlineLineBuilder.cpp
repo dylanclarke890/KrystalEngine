@@ -868,7 +868,7 @@ namespace krys::web::layout
         };
         auto isLineBreakAfterWhitespace = [&]
         {
-          return rootStyle.LineBreak() == LineBreak::AfterWhiteSpace
+          return rootStyle.LineBreak() == css::computed::LineBreak::AfterWhiteSpace
                  && GetIntrinsicWidthMode() != IntrinsicWidthMode::Minimum
                  && (!isLastInlineContent || lineHasOverflow());
         };
@@ -948,8 +948,8 @@ namespace krys::web::layout
           // exactly fill the line box. Unless otherwise specified by text-align-last, the last line before a
           // forced break or the end of the block is start-aligned.
           auto hasTextAlignJustify = (isLastInlineContent || _line.Runs().back().IsLineBreak())
-                                       ? rootStyle.TextAlignLast() == style::TextAlignLast::Justify
-                                       : rootStyle.TextAlign() == style::TextAlign::Justify;
+                                       ? rootStyle.TextAlignLast() == css::computed::TextAlignLast::Justify
+                                       : rootStyle.TextAlign() == css::computed::TextAlign::Justify;
           if (hasTextAlignJustify)
           {
             auto additionalSpaceForAlignedContent = InlineContentAligner::ApplyTextAlignJustify(

@@ -210,12 +210,12 @@ namespace krys::web
 
   // MARK: - Fonts
 
-  inline void RenderStyleBase::SetLetterSpacingFromAnimation(style::LetterSpacing value) noexcept
+  inline void RenderStyleBase::SetLetterSpacingFromAnimation(css::computed::LetterSpacing value) noexcept
   {
     _computedStyle.SetLetterSpacingFromAnimation(krys::move(value));
   }
 
-  inline void RenderStyleBase::SetWordSpacingFromAnimation(style::WordSpacing value) noexcept
+  inline void RenderStyleBase::SetWordSpacingFromAnimation(css::computed::WordSpacing value) noexcept
   {
     _computedStyle.SetWordSpacingFromAnimation(krys::move(value));
   }

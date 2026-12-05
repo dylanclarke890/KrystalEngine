@@ -67,6 +67,19 @@
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/TableLayout.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/HangingPunctuation.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/Hyphens.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/LineBreak.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/OverflowWrap.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TextAlign.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TextAlignLast.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TextGroupAlign.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TextJustify.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TextTransform.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TextWrapMode.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TextWrapStyle.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/WhiteSpaceCollapse.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/WordBreak.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationSkipInk.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationStyle.hpp"
@@ -92,10 +105,6 @@
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
 #include "Krystal.Web/Style/Values/Masking/MaskMode.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
-#include "Krystal.Web/Style/Values/Text/HangingPunctuation.hpp"
-#include "Krystal.Web/Style/Values/Text/TextAlign.hpp"
-#include "Krystal.Web/Style/Values/Text/TextAlignLast.hpp"
-#include "Krystal.Web/Style/Values/Text/TextTransform.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
@@ -258,13 +267,6 @@ namespace krys::web
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE LineBreak
-#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(Auto) CASE(Loose) CASE(Normal) CASE(Strict) CASE(AfterWhiteSpace) CASE(Anywhere)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
 #define KRYS_MAPPING_TYPE OverscrollBehavior
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Contain) CASE(None) CASE(Auto)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
@@ -305,41 +307,6 @@ namespace krys::web
     }
     krys_debug_assert_msg(false, "Unexpected value");
     return PositionType::Static;
-  }
-
-#define KRYS_MAPPING_TYPE TextGroupAlign
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Start) CASE(End) CASE(Left) CASE(Right) CASE(Center)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(TextJustify e) noexcept
-  {
-    switch (e)
-    {
-      case TextJustify::Auto:           return css::ValueId::Auto;
-      case TextJustify::None:           return css::ValueId::None;
-      case TextJustify::InterWord:      return css::ValueId::InterWord;
-      case TextJustify::InterCharacter: return css::ValueId::InterCharacter;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr TextJustify FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Auto:           return TextJustify::Auto;
-      case css::ValueId::None:           return TextJustify::None;
-      case css::ValueId::InterWord:      return TextJustify::InterWord;
-      case css::ValueId::InterCharacter:
-      case css::ValueId::Distribute:     return TextJustify::InterCharacter;
-      default:                           break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return TextJustify::Auto;
   }
 
 #define KRYS_MAPPING_TYPE TextSecurity
@@ -388,24 +355,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE UserModify
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(ReadOnly) CASE(ReadWrite) CASE(ReadWritePlaintextOnly)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE WhiteSpaceCollapse
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Collapse) CASE(Preserve) CASE(PreserveBreaks) CASE(BreakSpaces)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE WordBreak
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Normal) CASE(BreakAll) CASE(KeepAll) CASE(BreakWord) CASE(AutoPhrase)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE OverflowWrap
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Normal) CASE(Anywhere) CASE(BreakWord)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
@@ -534,36 +483,6 @@ namespace krys::web
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(TextWrapMode wrap) noexcept
-  {
-    switch (wrap)
-    {
-      case TextWrapMode::Wrap:   return css::ValueId::Wrap;
-      case TextWrapMode::NoWrap: return css::ValueId::Nowrap;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr TextWrapMode FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Wrap:   return TextWrapMode::Wrap;
-      case css::ValueId::Nowrap: return TextWrapMode::NoWrap;
-      default:                   break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return TextWrapMode::Wrap;
-  }
-
-#define KRYS_MAPPING_TYPE TextWrapStyle
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Balance) CASE(Pretty) CASE(Stable)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
 #define KRYS_MAPPING_TYPE TextEmphasisFill
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Filled) CASE(Open)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
@@ -647,12 +566,6 @@ namespace krys::web
 #define KRYS_MAPPING_TYPE TextRenderingMode
 #define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
   CASE(Auto) CASE(OptimizeSpeed) CASE(OptimizeLegibility) CASE(GeometricPrecision)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE Hyphens
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Manual) CASE(Auto)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
@@ -1140,81 +1053,81 @@ namespace krys::web
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(style::TextAlign e) noexcept
+  KRYS_NODISCARD constexpr css::ValueId ToValueId(css::computed::TextAlign e) noexcept
   {
     switch (e)
     {
-      case style::TextAlign::Start:        return css::ValueId::Start;
-      case style::TextAlign::End:          return css::ValueId::End;
-      case style::TextAlign::Left:         return css::ValueId::Left;
-      case style::TextAlign::Right:        return css::ValueId::Right;
-      case style::TextAlign::Center:       return css::ValueId::Center;
-      case style::TextAlign::Justify:      return css::ValueId::Justify;
-      case style::TextAlign::WebKitLeft:   return css::ValueId::InternalLeft;
-      case style::TextAlign::WebKitRight:  return css::ValueId::InternalRight;
-      case style::TextAlign::WebKitCenter: return css::ValueId::InternalCenter;
+      case css::computed::TextAlign::Start:        return css::ValueId::Start;
+      case css::computed::TextAlign::End:          return css::ValueId::End;
+      case css::computed::TextAlign::Left:         return css::ValueId::Left;
+      case css::computed::TextAlign::Right:        return css::ValueId::Right;
+      case css::computed::TextAlign::Center:       return css::ValueId::Center;
+      case css::computed::TextAlign::Justify:      return css::ValueId::Justify;
+      case css::computed::TextAlign::WebKitLeft:   return css::ValueId::InternalLeft;
+      case css::computed::TextAlign::WebKitRight:  return css::ValueId::InternalRight;
+      case css::computed::TextAlign::WebKitCenter: return css::ValueId::InternalCenter;
     }
     krys_debug_assert_msg(false, "Unexpected value");
     return css::ValueId::Invalid;
   }
 
   template <>
-  KRYS_NODISCARD constexpr style::TextAlign FromValueId(css::ValueId valueID) noexcept
+  KRYS_NODISCARD constexpr css::computed::TextAlign FromValueId(css::ValueId valueID) noexcept
   {
     switch (valueID)
     {
-      case css::ValueId::Start:          return style::TextAlign::Start;
-      case css::ValueId::End:            return style::TextAlign::End;
-      case css::ValueId::Left:           return style::TextAlign::Left;
-      case css::ValueId::Right:          return style::TextAlign::Right;
-      case css::ValueId::Center:         return style::TextAlign::Center;
-      case css::ValueId::Justify:        return style::TextAlign::Justify;
-      case css::ValueId::InternalLeft:   return style::TextAlign::WebKitLeft;
-      case css::ValueId::InternalRight:  return style::TextAlign::WebKitRight;
-      case css::ValueId::InternalCenter: return style::TextAlign::WebKitCenter;
+      case css::ValueId::Start:          return css::computed::TextAlign::Start;
+      case css::ValueId::End:            return css::computed::TextAlign::End;
+      case css::ValueId::Left:           return css::computed::TextAlign::Left;
+      case css::ValueId::Right:          return css::computed::TextAlign::Right;
+      case css::ValueId::Center:         return css::computed::TextAlign::Center;
+      case css::ValueId::Justify:        return css::computed::TextAlign::Justify;
+      case css::ValueId::InternalLeft:   return css::computed::TextAlign::WebKitLeft;
+      case css::ValueId::InternalRight:  return css::computed::TextAlign::WebKitRight;
+      case css::ValueId::InternalCenter: return css::computed::TextAlign::WebKitCenter;
       default:                           break;
     }
     krys_debug_assert_msg(false, "Unexpected value");
-    return style::TextAlign::Start;
+    return css::computed::TextAlign::Start;
   }
 
   template <>
-  struct style::ValueRepresentation<style::TextAlign>
+  struct style::ValueRepresentation<css::computed::TextAlign>
   {
     template <typename... F>
-    constexpr decltype(auto) operator()(style::TextAlign value, F &&...f)
+    constexpr decltype(auto) operator()(css::computed::TextAlign value, F &&...f)
     {
       auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
       switch (value)
       {
-        case style::TextAlign::Start:        return visitor(css::keywords::Start {});
-        case style::TextAlign::End:          return visitor(css::keywords::End {});
-        case style::TextAlign::Left:         return visitor(css::keywords::Left {});
-        case style::TextAlign::Right:        return visitor(css::keywords::Right {});
-        case style::TextAlign::Center:       return visitor(css::keywords::Center {});
-        case style::TextAlign::Justify:      return visitor(css::keywords::Justify {});
-        case style::TextAlign::WebKitLeft:   return visitor(css::keywords::InternalLeft {});
-        case style::TextAlign::WebKitRight:  return visitor(css::keywords::InternalRight {});
-        case style::TextAlign::WebKitCenter: return visitor(css::keywords::InternalCenter {});
+        case css::computed::TextAlign::Start:        return visitor(css::keywords::Start {});
+        case css::computed::TextAlign::End:          return visitor(css::keywords::End {});
+        case css::computed::TextAlign::Left:         return visitor(css::keywords::Left {});
+        case css::computed::TextAlign::Right:        return visitor(css::keywords::Right {});
+        case css::computed::TextAlign::Center:       return visitor(css::keywords::Center {});
+        case css::computed::TextAlign::Justify:      return visitor(css::keywords::Justify {});
+        case css::computed::TextAlign::WebKitLeft:   return visitor(css::keywords::InternalLeft {});
+        case css::computed::TextAlign::WebKitRight:  return visitor(css::keywords::InternalRight {});
+        case css::computed::TextAlign::WebKitCenter: return visitor(css::keywords::InternalCenter {});
       }
       krys_unreachable();
     }
   };
 
-#define KRYS_MAPPING_TYPE style::TextAlignLast
+#define KRYS_MAPPING_TYPE css::computed::TextAlignLast
 #define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
   CASE(Start) CASE(End) CASE(Left) CASE(Right) CASE(Center) CASE(Justify) CASE(Auto)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE style::HangingPunctuationValue
+#define KRYS_MAPPING_TYPE css::computed::HangingPunctuationValue
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(First) CASE(ForceEnd) CASE(AllowEnd) CASE(Last)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE style::TextTransformValue
+#define KRYS_MAPPING_TYPE css::computed::TextTransformValue
 #define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
   CASE(Capitalize) CASE(Uppercase) CASE(Lowercase) CASE(FullWidth) CASE(FullSizeKana) CASE(MathAuto)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS

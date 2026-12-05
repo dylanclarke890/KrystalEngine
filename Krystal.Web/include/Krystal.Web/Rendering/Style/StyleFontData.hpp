@@ -26,9 +26,9 @@
 #pragma once
 
 #include "Krystal.Core/Memory/DataRef.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/LetterSpacing.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/WordSpacing.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
-#include "Krystal.Web/Style/Values/Text/LetterSpacing.hpp"
-#include "Krystal.Web/Style/Values/Text/WordSpacing.hpp"
 
 namespace krys::web
 {
@@ -47,8 +47,8 @@ namespace krys::web
 
     bool operator==(const StyleFontData &) const noexcept;
 
-    style::LetterSpacing LetterSpacing;
-    style::WordSpacing WordSpacing;
+    css::computed::LetterSpacing LetterSpacing;
+    css::computed::WordSpacing WordSpacing;
     FontCascade FontCascade;
 
   private:

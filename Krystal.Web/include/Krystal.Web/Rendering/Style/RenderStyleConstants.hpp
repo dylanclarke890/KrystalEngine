@@ -288,32 +288,6 @@ namespace krys::web
     Element,
   };
 
-  enum class WordBreak : uint8
-  {
-    Normal,
-    BreakAll,
-    KeepAll,
-    BreakWord,
-    AutoPhrase,
-  };
-
-  enum class OverflowWrap : uint8
-  {
-    Normal,
-    BreakWord,
-    Anywhere,
-  };
-
-  enum class LineBreak : uint8
-  {
-    Auto,
-    Loose,
-    Normal,
-    Strict,
-    AfterWhiteSpace,
-    Anywhere,
-  };
-
   enum class QuoteType : uint8
   {
     OpenQuote,
@@ -344,32 +318,6 @@ namespace krys::web
     PreLine,
     NoWrap,
     BreakSpaces,
-  };
-
-  enum class WhiteSpaceCollapse : uint8
-  {
-    Collapse,
-    Preserve,
-    PreserveBreaks,
-    BreakSpaces,
-  };
-
-  enum class TextJustify : uint8
-  {
-    Auto,
-    None,
-    InterWord,
-    InterCharacter,
-  };
-
-  enum class TextGroupAlign : uint8
-  {
-    None,
-    Start,
-    End,
-    Left,
-    Right,
-    Center,
   };
 
   enum class TextBoxTrim : uint8
@@ -435,13 +383,6 @@ namespace krys::web
     ViewBox,
   };
 
-  enum class Hyphens : uint8
-  {
-    None,
-    Manual,
-    Auto,
-  };
-
   enum class TextEmphasisFill : bool
   {
     Filled,
@@ -455,20 +396,6 @@ namespace krys::web
     DoubleCircle,
     Triangle,
     Sesame,
-  };
-
-  enum class TextWrapMode : bool
-  {
-    Wrap,
-    NoWrap,
-  };
-
-  enum class TextWrapStyle : uint8
-  {
-    Auto,
-    Balance,
-    Pretty,
-    Stable,
   };
 
   enum class RubyPosition : uint8

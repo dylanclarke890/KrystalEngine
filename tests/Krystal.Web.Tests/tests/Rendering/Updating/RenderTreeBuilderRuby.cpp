@@ -61,12 +61,12 @@ layer at (0,0) size 800x45
     CHECK(base.IsAnonymous());
     CHECK(base.Style().Display() == css::computed::Display::RubyBase);
     CHECK(base.Style().UnicodeBidi() == UnicodeBidi::Isolate);
-    CHECK(base.Style().TextWrapMode() == TextWrapMode::NoWrap);
+    CHECK(base.Style().TextWrapMode() == css::computed::TextWrapMode::NoWrap);
     auto &container = *fixture.ById(u8"k").Renderer()->FirstChild();
     CHECK(container.IsAnonymous());
     CHECK(container.Style().Display() == css::computed::Display::Ruby);
     CHECK(container.Style().UnicodeBidi() == UnicodeBidi::Isolate);
-    CHECK(container.Style().TextWrapMode() == TextWrapMode::Wrap);
+    CHECK(container.Style().TextWrapMode() == css::computed::TextWrapMode::Wrap);
 
     SECTION("Text added to a ruby container goes in a base")
     {

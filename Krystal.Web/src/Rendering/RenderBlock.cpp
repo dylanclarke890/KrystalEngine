@@ -1835,10 +1835,10 @@ namespace krys::web
     {
       switch (textAlign)
       {
-        case style::TextAlign::Center:
+        case css::computed::TextAlign::Center:
           logicalLeft = (LogicalWidth() - LogicalWidthForChild(legend)) / 2;
           break;
-        case style::TextAlign::Right:
+        case css::computed::TextAlign::Right:
           logicalLeft = LogicalWidth() - BorderAndPaddingEnd() - LogicalWidthForChild(legend);
           break;
         default: logicalLeft = BorderAndPaddingStart() + MarginStartForChild(legend); break;
@@ -1848,8 +1848,8 @@ namespace krys::web
     {
       switch (textAlign)
       {
-        case style::TextAlign::Left: logicalLeft = BorderAndPaddingStart(); break;
-        case style::TextAlign::Center:
+        case css::computed::TextAlign::Left: logicalLeft = BorderAndPaddingStart(); break;
+        case css::computed::TextAlign::Center:
         {
           // The extra pixel goes to the end side in right to left too.
           LayoutUnit centeredWidth = LogicalWidth() - LogicalWidthForChild(legend);
@@ -2172,8 +2172,8 @@ namespace krys::web
 
     LayoutUnit floatLeftWidth;
     LayoutUnit floatRightWidth;
-    auto nowrap = Style().TextWrapMode() == TextWrapMode::NoWrap
-                  && Style().WhiteSpaceCollapse() == WhiteSpaceCollapse::Collapse;
+    auto nowrap = Style().TextWrapMode() == css::computed::TextWrapMode::NoWrap
+                  && Style().WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Collapse;
     for (auto &childBox : ChildrenOfType<RenderBox>(*this))
     {
       // Positioned children don't affect the min/max width. Legends in fieldsets are skipped here

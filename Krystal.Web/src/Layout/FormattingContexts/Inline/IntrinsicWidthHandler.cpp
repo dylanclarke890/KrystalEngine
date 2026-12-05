@@ -46,9 +46,10 @@ namespace krys::web::layout
       // whitespace is preserved).
       auto &style = box.Style();
       return TextUtil::IsWrappingAllowed(style)
-             && (style.LineBreak() == LineBreak::Anywhere || style.WordBreak() == WordBreak::BreakAll
-                 || style.WordBreak() == WordBreak::BreakWord)
-             && style.WhiteSpaceCollapse() != WhiteSpaceCollapse::Preserve;
+             && (style.LineBreak() == css::computed::LineBreak::Anywhere
+                 || style.WordBreak() == css::computed::WordBreak::BreakAll
+                 || style.WordBreak() == css::computed::WordBreak::BreakWord)
+             && style.WhiteSpaceCollapse() != css::computed::WhiteSpaceCollapse::Preserve;
     }
 
     KRYS_NODISCARD bool
@@ -354,7 +355,8 @@ namespace krys::web::layout
     {
       if (auto *inlineTextBox = DynamicDowncast<InlineTextBox>(*child))
       {
-        krys_debug_assert(inlineTextBox->Style().WhiteSpaceCollapse() != WhiteSpaceCollapse::Preserve);
+        krys_debug_assert(inlineTextBox->Style().WhiteSpaceCollapse()
+                          != css::computed::WhiteSpaceCollapse::Preserve);
         auto &fontCascade = inlineTextBox->Style().GetFontCascade();
         auto &content = inlineTextBox->Content();
         auto contentLength = content.length();

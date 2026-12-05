@@ -1427,7 +1427,7 @@ namespace krys::web
       // Case One: The object is being centered in the containing block's available logical width.
       auto marginAutoCenter =
         marginStartLength.IsAuto() && marginEndLength.IsAuto() && childWidth < containerWidthForMarginAuto;
-      auto alignModeCenter = containingBlock.Style().TextAlign() == style::TextAlign::WebKitCenter
+      auto alignModeCenter = containingBlock.Style().TextAlign() == css::computed::TextAlign::WebKitCenter
                              && !marginStartLength.IsAuto() && !marginEndLength.IsAuto();
       if (marginAutoCenter || alignModeCenter)
       {
@@ -1467,9 +1467,9 @@ namespace krys::web
       auto pushToEndFromTextAlign =
         !marginEndLength.IsAuto()
         && ((!containingBlockStyle.GetWritingMode().IsBidiLTR()
-             && containingBlockStyle.TextAlign() == style::TextAlign::WebKitLeft)
+             && containingBlockStyle.TextAlign() == css::computed::TextAlign::WebKitLeft)
             || (containingBlockStyle.GetWritingMode().IsBidiLTR()
-                && containingBlockStyle.TextAlign() == style::TextAlign::WebKitRight));
+                && containingBlockStyle.TextAlign() == css::computed::TextAlign::WebKitRight));
       if ((marginStartLength.IsAuto() || pushToEndFromTextAlign) && childWidth < containerWidthForMarginAuto)
       {
         marginEnd = ComputeOrTrimInlineMargin(

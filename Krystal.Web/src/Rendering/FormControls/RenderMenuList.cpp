@@ -118,7 +118,7 @@ namespace krys::web
     {
       // Items in the popup will not respect the CSS text-align and direction properties, so we must adjust
       // our own style to match.
-      innerStyle.SetTextAlign(style::TextAlign::Left);
+      innerStyle.SetTextAlign(css::computed::TextAlign::Left);
       auto direction = text::TextDirection::LTR;
       if (_buttonText && text::BaseTextDirection(_buttonText->Text()) == text::TextDirection::RTL)
       {
@@ -134,8 +134,8 @@ namespace krys::web
       {
         _innerBlock->SetNeedsLayoutAndPreferredWidthsUpdate();
       }
-      innerStyle.SetTextAlign(GetWritingMode().IsBidiLTR() ? style::TextAlign::Left
-                                                           : style::TextAlign::Right);
+      innerStyle.SetTextAlign(GetWritingMode().IsBidiLTR() ? css::computed::TextAlign::Left
+                                                           : css::computed::TextAlign::Right);
       (void)innerStyle.SetDirection(_optionStyle->GetWritingMode().BidiDirection());
       innerStyle.SetUnicodeBidi(_optionStyle->UnicodeBidi());
     }

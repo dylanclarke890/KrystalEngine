@@ -46,7 +46,7 @@ namespace krys::web
     style.SetUnicodeBidi(UnicodeBidi::Isolate);
     if (display == css::computed::Display::RubyBase)
     {
-      style.SetTextWrapMode(TextWrapMode::NoWrap);
+      style.SetTextWrapMode(css::computed::TextWrapMode::NoWrap);
     }
     return style;
   }

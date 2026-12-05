@@ -38,19 +38,19 @@
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
 
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include "Krystal.Web/Style/Resolver.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Style/Values/Text/TextTransform.hpp"
 #include <algorithm>
 
 namespace krys::web::style
 {
   static_assert(PublicPseudoIDBits == AllPublicPseudoElementTypes.size());
-  static_assert(!(static_cast<unsigned>(maxTextTransformValue) >> TextTransformBits));
+  static_assert(!(static_cast<unsigned>(css::computed::maxTextTransformValue) >> TextTransformBits));
 
   // Value zero is used to indicate no pseudo-element.
   static_assert(!((ToUnderlying(web::PseudoElementType::HighestEnumValue) + 1) >> PseudoElementTypeBits));
@@ -286,7 +286,7 @@ namespace krys::web::style
     return _inheritedData->LineHeight;
   }
 
-  void ComputedStyleBase::SetLetterSpacingFromAnimation(LetterSpacing value) noexcept
+  void ComputedStyleBase::SetLetterSpacingFromAnimation(css::computed::LetterSpacing value) noexcept
   {
     if (value != _inheritedData->FontData->LetterSpacing)
     {
@@ -296,7 +296,7 @@ namespace krys::web::style
     }
   }
 
-  void ComputedStyleBase::SetWordSpacingFromAnimation(WordSpacing value) noexcept
+  void ComputedStyleBase::SetWordSpacingFromAnimation(css::computed::WordSpacing value) noexcept
   {
     if (value != _inheritedData->FontData->WordSpacing)
     {

@@ -153,14 +153,14 @@ namespace krys::web::style
 
   // MARK: Support Font properties
 
-  inline void ComputedStyleProperties::SetTextSpacingTrim(style::TextSpacingTrim value) noexcept
+  inline void ComputedStyleProperties::SetTextSpacingTrim(css::computed::TextSpacingTrim value) noexcept
   {
     auto description = GetFontDescription();
     description.SpacingTrim = value.Platform();
     SetFontDescription(krys::move(description));
   }
 
-  inline void ComputedStyleProperties::SetTextAutospace(style::TextAutospace value) noexcept
+  inline void ComputedStyleProperties::SetTextAutospace(css::computed::TextAutospace value) noexcept
   {
     auto description = GetFontDescription();
     description.Autospace = ConvertToPlatform(value);

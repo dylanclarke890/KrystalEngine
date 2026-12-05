@@ -233,8 +233,9 @@ namespace krys::web::layout
     inlineLayoutState.SetLineCountWithInlineContentIncludingNestedBlocks(inlineLayoutState.LineCount());
 
     auto textWrapStyle = Root().Style().TextWrapStyle();
-    if (Root().Style().TextWrapMode() == TextWrapMode::Wrap
-        && (textWrapStyle == TextWrapStyle::Balance || textWrapStyle == TextWrapStyle::Pretty))
+    if (Root().Style().TextWrapMode() == css::computed::TextWrapMode::Wrap
+        && (textWrapStyle == css::computed::TextWrapStyle::Balance
+            || textWrapStyle == css::computed::TextWrapStyle::Pretty))
     {
       auto constrainer = InlineContentConstrainer {*this, inlineItemList, constraints.Horizontal()};
       auto constrainedLineWidths = constrainer.ComputeParagraphLevelConstraints(textWrapStyle);
@@ -636,7 +637,7 @@ namespace krys::web::layout
     {
       // Special 'line-break: after-white-space' behavior where min/max width trims trailing whitespace, while
       // layout should preserve _overflowing_ trailing whitespace.
-      if (Root().Style().LineBreak() != LineBreak::AfterWhiteSpace
+      if (Root().Style().LineBreak() != css::computed::LineBreak::AfterWhiteSpace
           || !lineContent.TrimmedTrailingWhitespaceWidth)
       {
         return null;

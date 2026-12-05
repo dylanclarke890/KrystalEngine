@@ -447,9 +447,9 @@ namespace krys::web
 
     KRYS_NODISCARD inline bool BreakWords() const noexcept;
 
-    KRYS_NODISCARD constexpr static bool PreserveNewline(web::WhiteSpaceCollapse) noexcept;
+    KRYS_NODISCARD constexpr static bool PreserveNewline(css::computed::WhiteSpaceCollapse) noexcept;
 
-    KRYS_NODISCARD constexpr static bool CollapseWhiteSpace(web::WhiteSpaceCollapse) noexcept;
+    KRYS_NODISCARD constexpr static bool CollapseWhiteSpace(css::computed::WhiteSpaceCollapse) noexcept;
 
     // Return true if any transform related property (currently transform, translate, scale, rotate,
     // transformStyle3D or perspective) indicates that we are transforming. The usedTransformStyle3D is not

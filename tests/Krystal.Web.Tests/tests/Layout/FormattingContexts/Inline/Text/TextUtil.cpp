@@ -217,13 +217,20 @@ namespace krys::web::tests
 
     SECTION("Iterator modes")
     {
-      CHECK(TextUtil::LineBreakIteratorMode(LineBreak::Auto) == text::TextBreakLineBehavior::Default);
-      CHECK(TextUtil::LineBreakIteratorMode(LineBreak::Anywhere) == text::TextBreakLineBehavior::Default);
-      CHECK(TextUtil::LineBreakIteratorMode(LineBreak::Loose) == text::TextBreakLineBehavior::Loose);
-      CHECK(TextUtil::LineBreakIteratorMode(LineBreak::Normal) == text::TextBreakLineBehavior::Normal);
-      CHECK(TextUtil::LineBreakIteratorMode(LineBreak::Strict) == text::TextBreakLineBehavior::Strict);
-      CHECK(TextUtil::GetContentAnalysis(WordBreak::BreakAll) == TextUtil::ContentAnalysis::Mechanical);
-      CHECK(TextUtil::GetContentAnalysis(WordBreak::AutoPhrase) == TextUtil::ContentAnalysis::Linguistic);
+      CHECK(TextUtil::LineBreakIteratorMode(css::computed::LineBreak::Auto)
+            == text::TextBreakLineBehavior::Default);
+      CHECK(TextUtil::LineBreakIteratorMode(css::computed::LineBreak::Anywhere)
+            == text::TextBreakLineBehavior::Default);
+      CHECK(TextUtil::LineBreakIteratorMode(css::computed::LineBreak::Loose)
+            == text::TextBreakLineBehavior::Loose);
+      CHECK(TextUtil::LineBreakIteratorMode(css::computed::LineBreak::Normal)
+            == text::TextBreakLineBehavior::Normal);
+      CHECK(TextUtil::LineBreakIteratorMode(css::computed::LineBreak::Strict)
+            == text::TextBreakLineBehavior::Strict);
+      CHECK(TextUtil::GetContentAnalysis(css::computed::WordBreak::BreakAll)
+            == TextUtil::ContentAnalysis::Mechanical);
+      CHECK(TextUtil::GetContentAnalysis(css::computed::WordBreak::AutoPhrase)
+            == TextUtil::ContentAnalysis::Linguistic);
     }
   }
 

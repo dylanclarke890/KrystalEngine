@@ -1520,8 +1520,8 @@ namespace krys::web
     // Whitespace
     if (ControlRequiresPreWhiteSpace(appearance))
     {
-      style.SetWhiteSpaceCollapse(WhiteSpaceCollapse::Preserve);
-      style.SetTextWrapMode(TextWrapMode::NoWrap);
+      style.SetWhiteSpaceCollapse(css::computed::WhiteSpaceCollapse::Preserve);
+      style.SetTextWrapMode(css::computed::TextWrapMode::NoWrap);
     }
 
     // Width / Height

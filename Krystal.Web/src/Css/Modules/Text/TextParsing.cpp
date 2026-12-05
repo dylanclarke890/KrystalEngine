@@ -1,0 +1,167 @@
+﻿/*
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#include "Krystal.Web/Css/Modules/Text/TextParsing.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+
+namespace krys::web::css::parse_property
+{
+  bool ConsumeTextWrapShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
+                                PropertyParserResult &result) noexcept
+  {
+    RefPtr<Value> mode;
+    RefPtr<Value> style;
+
+    for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
+    {
+      if (!mode && (mode = PropertyParsing::ConsumeTextWrapMode(tokens)))
+      {
+        continue;
+      }
+
+      if (!style && (style = PropertyParsing::ConsumeTextWrapStyle(tokens)))
+      {
+        continue;
+      }
+
+      // If we didn't find at least one match, this is an invalid shorthand and we have to ignore it.
+      return false;
+    }
+
+    if (!tokens.IsAtEnd())
+    {
+      return false;
+    }
+
+    // Fill in default values if one was missing from the multi-value syntax.
+    if (!mode)
+    {
+      mode = PrimitiveValue::Create(ValueId::Wrap);
+    }
+
+    if (!style)
+    {
+      style = PrimitiveValue::Create(ValueId::Auto);
+    }
+
+    result.AddPropertyForCurrentShorthand(state, PropertyId::TextWrapMode, krys::move(mode));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::TextWrapStyle, krys::move(style));
+
+    return true;
+  }
+
+  bool ConsumeWhiteSpaceShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
+                                  PropertyParserResult &result) noexcept
+  {
+    RefPtr<Value> whiteSpaceCollapse;
+    RefPtr<Value> textWrapMode;
+
+    // Single value syntax.
+    auto singleValueKeyword =
+      ConsumeIdentRaw<ValueId::Normal, ValueId::Pre, ValueId::PreLine, ValueId::PreWrap>(tokens);
+
+    if (singleValueKeyword)
+    {
+      switch (*singleValueKeyword)
+      {
+        case ValueId::Normal:
+        {
+          whiteSpaceCollapse = PrimitiveValue::Create(ValueId::Collapse);
+          textWrapMode = PrimitiveValue::Create(ValueId::Wrap);
+          break;
+        }
+        case ValueId::Pre:
+        {
+          whiteSpaceCollapse = PrimitiveValue::Create(ValueId::Preserve);
+          textWrapMode = PrimitiveValue::Create(ValueId::Nowrap);
+          break;
+        }
+        case ValueId::PreLine:
+        {
+          whiteSpaceCollapse = PrimitiveValue::Create(ValueId::PreserveBreaks);
+          textWrapMode = PrimitiveValue::Create(ValueId::Wrap);
+          break;
+        }
+        case ValueId::PreWrap:
+        {
+          whiteSpaceCollapse = PrimitiveValue::Create(ValueId::Preserve);
+          textWrapMode = PrimitiveValue::Create(ValueId::Wrap);
+          break;
+        }
+        default:
+        {
+          krys_debug_assert(false);
+          return false;
+        }
+      }
+    }
+    else
+    {
+      // Multi-value syntax.
+      for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
+      {
+        if (!whiteSpaceCollapse && (whiteSpaceCollapse = PropertyParsing::ConsumeWhiteSpaceCollapse(tokens)))
+        {
+          continue;
+        }
+
+        if (!textWrapMode && (textWrapMode = PropertyParsing::ConsumeTextWrapMode(tokens)))
+        {
+          continue;
+        }
+
+        // If we didn't find at least one match, this is an invalid shorthand and we have to ignore it.
+        return false;
+      }
+    }
+
+    if (!tokens.IsAtEnd())
+    {
+      return false;
+    }
+
+    // Fill in default values if one was missing from the multi-value syntax.
+    if (!whiteSpaceCollapse)
+    {
+      whiteSpaceCollapse = PrimitiveValue::Create(ValueId::Collapse);
+    }
+
+    if (!textWrapMode)
+    {
+      textWrapMode = PrimitiveValue::Create(ValueId::Wrap);
+    }
+
+    result.AddPropertyForCurrentShorthand(state, PropertyId::WhiteSpaceCollapse,
+                                          krys::move(whiteSpaceCollapse));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::TextWrapMode, krys::move(textWrapMode));
+
+    return true;
+  }
+}

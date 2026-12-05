@@ -83,10 +83,12 @@ namespace krys::web
       auto actualAlignment = itemStyle->TextAlign();
       // FIXME: Firefox doesn't respect TextAlign::Justify. Should we?
       // FIXME: Handle TextAlign::End here
-      if (actualAlignment == style::TextAlign::Start || actualAlignment == style::TextAlign::Justify)
+      if (actualAlignment == css::computed::TextAlign::Start
+          || actualAlignment == css::computed::TextAlign::Justify)
       {
-        actualAlignment = itemStyle->GetWritingMode().IsLogicalLeftInlineStart() ? style::TextAlign::Left
-                                                                                 : style::TextAlign::Right;
+        actualAlignment = itemStyle->GetWritingMode().IsLogicalLeftInlineStart()
+                            ? css::computed::TextAlign::Left
+                            : css::computed::TextAlign::Right;
       }
 
       bool isHorizontalWritingMode = elementStyle.GetWritingMode().IsHorizontal();
@@ -96,14 +98,15 @@ namespace krys::web
       auto itemBoundingBoxLogicalHeight =
         isHorizontalWritingMode ? itemBoundingBox.Height() : itemBoundingBox.Width();
       auto offset = LayoutSize(0_lu, LayoutUnit(itemFont.MetricsOfPrimaryFont().RoundedAscent()));
-      if (actualAlignment == style::TextAlign::Right || actualAlignment == style::TextAlign::WebKitRight)
+      if (actualAlignment == css::computed::TextAlign::Right
+          || actualAlignment == css::computed::TextAlign::WebKitRight)
       {
         float textWidth = itemFont.Width(textRun);
         offset.SetWidth(itemBoundingBoxLogicalWidth - LayoutUnit(textWidth)
                         - LayoutUnit(OptionsSpacingInlineStart));
       }
-      else if (actualAlignment == style::TextAlign::Center
-               || actualAlignment == style::TextAlign::WebKitCenter)
+      else if (actualAlignment == css::computed::TextAlign::Center
+               || actualAlignment == css::computed::TextAlign::WebKitCenter)
       {
         float textWidth = itemFont.Width(textRun);
         offset.SetWidth((itemBoundingBoxLogicalWidth - LayoutUnit(textWidth)) / 2);

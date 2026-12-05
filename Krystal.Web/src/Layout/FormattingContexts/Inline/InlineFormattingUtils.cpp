@@ -377,43 +377,43 @@ namespace krys::web::layout
       // The last line before a forced break or the end of the block is aligned according to text-align-last.
       switch (rootStyle.TextAlignLast())
       {
-        case style::TextAlignLast::Auto:
-          if (textAlign == style::TextAlign::Justify)
+        case css::computed::TextAlignLast::Auto:
+          if (textAlign == css::computed::TextAlign::Justify)
           {
-            return style::TextAlign::Start;
+            return css::computed::TextAlign::Start;
           }
           return textAlign;
-        case style::TextAlignLast::Start:   return style::TextAlign::Start;
-        case style::TextAlignLast::End:     return style::TextAlign::End;
-        case style::TextAlignLast::Left:    return style::TextAlign::Left;
-        case style::TextAlignLast::Right:   return style::TextAlign::Right;
-        case style::TextAlignLast::Center:  return style::TextAlign::Center;
-        case style::TextAlignLast::Justify: return style::TextAlign::Justify;
-        default:                            krys_debug_assert(false); return style::TextAlign::Start;
+        case css::computed::TextAlignLast::Start:   return css::computed::TextAlign::Start;
+        case css::computed::TextAlignLast::End:     return css::computed::TextAlign::End;
+        case css::computed::TextAlignLast::Left:    return css::computed::TextAlign::Left;
+        case css::computed::TextAlignLast::Right:   return css::computed::TextAlign::Right;
+        case css::computed::TextAlignLast::Center:  return css::computed::TextAlign::Center;
+        case css::computed::TextAlignLast::Justify: return css::computed::TextAlign::Justify;
+        default:                                    krys_debug_assert(false); return css::computed::TextAlign::Start;
       }
     };
 
     switch (computedHorizontalAlignment())
     {
-      case style::TextAlign::Left:
-      case style::TextAlign::WebKitLeft:
+      case css::computed::TextAlign::Left:
+      case css::computed::TextAlign::WebKitLeft:
         if (!isLeftToRightDirection)
         {
           return horizontalAvailableSpace;
         }
         [[fallthrough]];
-      case style::TextAlign::Start: return {};
-      case style::TextAlign::Right:
-      case style::TextAlign::WebKitRight:
+      case css::computed::TextAlign::Start: return {};
+      case css::computed::TextAlign::Right:
+      case css::computed::TextAlign::WebKitRight:
         if (!isLeftToRightDirection)
         {
           return {};
         }
         [[fallthrough]];
-      case style::TextAlign::End:          return horizontalAvailableSpace;
-      case style::TextAlign::Center:
-      case style::TextAlign::WebKitCenter: return horizontalAvailableSpace / 2;
-      case style::TextAlign::Justify:
+      case css::computed::TextAlign::End:          return horizontalAvailableSpace;
+      case css::computed::TextAlign::Center:
+      case css::computed::TextAlign::WebKitCenter: return horizontalAvailableSpace / 2;
+      case css::computed::TextAlign::Justify:
         // Style::TextAlign::Justify is a run alignment (and we only do inline box alignment here)
         return {};
       default: krys_debug_assert(false); return {};
@@ -556,11 +556,11 @@ namespace krys::web::layout
         // 'white-space: break-spaces' and '-webkit-line-break: after-white-space': line breaking opportunity
         // exists after every preserved white space character, but not before.
         auto &style = nextInlineTextItem.Style();
-        return style.WhiteSpaceCollapse() != WhiteSpaceCollapse::BreakSpaces
-               && style.LineBreak() != LineBreak::AfterWhiteSpace;
+        return style.WhiteSpaceCollapse() != css::computed::WhiteSpaceCollapse::BreakSpaces
+               && style.LineBreak() != css::computed::LineBreak::AfterWhiteSpace;
       }
-      if (previous.Style().LineBreak() == LineBreak::Anywhere
-          || next.Style().LineBreak() == LineBreak::Anywhere)
+      if (previous.Style().LineBreak() == css::computed::LineBreak::Anywhere
+          || next.Style().LineBreak() == css::computed::LineBreak::Anywhere)
       {
         // which elements’ line-break, word-break, and overflow-wrap properties control the determination of
         // soft wrap opportunities at such boundaries is undefined in this level. There is a soft wrap

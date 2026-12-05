@@ -1667,7 +1667,7 @@ namespace krys::web
 
   LayoutUnit RenderBlockFlow::StaticInlinePositionForOriginalDisplayInline(LayoutUnit logicalTop) noexcept
   {
-    style::TextAlign textAlign = Style().TextAlign();
+    css::computed::TextAlign textAlign = Style().TextAlign();
 
     float logicalLeft = LogicalLeftOffsetForLine(logicalTop).ToFloat();
     float logicalRight = LogicalRightOffsetForLine(logicalTop).ToFloat();
@@ -1676,20 +1676,20 @@ namespace krys::web
     bool isRightAligned = false;
     switch (textAlign)
     {
-      case style::TextAlign::Left:
-      case style::TextAlign::WebKitLeft:   break;
-      case style::TextAlign::Right:
-      case style::TextAlign::WebKitRight:  isRightAligned = true; break;
-      case style::TextAlign::Center:
-      case style::TextAlign::WebKitCenter: logicalLeft += (logicalRight - logicalLeft) / 2; break;
-      case style::TextAlign::Justify:
-      case style::TextAlign::Start:
+      case css::computed::TextAlign::Left:
+      case css::computed::TextAlign::WebKitLeft:   break;
+      case css::computed::TextAlign::Right:
+      case css::computed::TextAlign::WebKitRight:  isRightAligned = true; break;
+      case css::computed::TextAlign::Center:
+      case css::computed::TextAlign::WebKitCenter: logicalLeft += (logicalRight - logicalLeft) / 2; break;
+      case css::computed::TextAlign::Justify:
+      case css::computed::TextAlign::Start:
         if (writingMode.IsBidiRTL())
         {
           isRightAligned = true;
         }
         break;
-      case style::TextAlign::End:
+      case css::computed::TextAlign::End:
         if (writingMode.IsBidiLTR())
         {
           isRightAligned = true;
@@ -1745,7 +1745,7 @@ namespace krys::web
     // being centred then the margin calculated to do that has factored in any offset required to avoid
     // floats, so use it if necessary.
 
-    if (Style().TextAlign() == style::TextAlign::WebKitCenter
+    if (Style().TextAlign() == css::computed::TextAlign::WebKitCenter
         || child.Style().MarginStart(writingMode).IsAuto())
     {
       newPosition = std::max(newPosition, positionToAvoidFloats + childMarginStart);
@@ -3876,7 +3876,7 @@ namespace krys::web
     KRYS_NODISCARD bool
       HasSimpleStaticPositionForInlineLevelOutOfFlowChildrenByStyle(const RenderStyle &rootStyle) noexcept
     {
-      if (rootStyle.TextAlign() != style::TextAlign::Start)
+      if (rootStyle.TextAlign() != css::computed::TextAlign::Start)
       {
         return false;
       }
@@ -4532,9 +4532,9 @@ namespace krys::web
     bool isPrevChildInlineFlow = false;
     bool shouldBreakLineAfterText = false;
     bool canHangPunctuationAtStart =
-      styleToUse.HangingPunctuation().Contains(style::HangingPunctuationValue::First);
+      styleToUse.HangingPunctuation().Contains(css::computed::HangingPunctuationValue::First);
     bool canHangPunctuationAtEnd =
-      styleToUse.HangingPunctuation().Contains(style::HangingPunctuationValue::Last);
+      styleToUse.HangingPunctuation().Contains(css::computed::HangingPunctuationValue::Last);
     RenderText *lastText = nullptr;
 
     struct RubyBaseContent

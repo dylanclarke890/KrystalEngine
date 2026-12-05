@@ -1396,9 +1396,9 @@ namespace krys::web
     textBlockStyle.InheritFrom(style);
     AdjustInnerTextStyle(style, textBlockStyle);
 
-    textBlockStyle.SetWhiteSpaceCollapse(WhiteSpaceCollapse::Preserve);
-    textBlockStyle.SetTextWrapMode(TextWrapMode::NoWrap);
-    textBlockStyle.SetOverflowWrap(OverflowWrap::Normal);
+    textBlockStyle.SetWhiteSpaceCollapse(css::computed::WhiteSpaceCollapse::Preserve);
+    textBlockStyle.SetTextWrapMode(css::computed::TextWrapMode::NoWrap);
+    textBlockStyle.SetOverflowWrap(css::computed::OverflowWrap::Normal);
     textBlockStyle.SetOverflowX(css::computed::Overflow::Hidden);
     textBlockStyle.SetOverflowY(css::computed::Overflow::Hidden);
     textBlockStyle.SetTextOverflow(ShouldTruncateText(style) ? css::computed::TextOverflow::Ellipsis

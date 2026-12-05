@@ -52,7 +52,7 @@ namespace krys::web::css::tests
     {
       CHECK(Represented(ColumnFill::Balance) == ValueId::Balance);
       CHECK(Represented(css::computed::Visibility::Collapse) == ValueId::Collapse);
-      CHECK(Represented(OverflowWrap::Anywhere) == ValueId::Anywhere);
+      CHECK(Represented(css::computed::OverflowWrap::Anywhere) == ValueId::Anywhere);
     }
 
     SECTION("Hand-written mappings")

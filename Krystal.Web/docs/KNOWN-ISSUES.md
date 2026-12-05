@@ -16,6 +16,7 @@ Non-standard features still in the code, to remove.
 - `-webkit-mask-composite`'s keyword mapping (unused): `ToValueIdForWebkitMaskComposite` in `Css/Values/PrimitiveValueMappings.hpp`.
 - `-webkit-line-box-contain`'s value, still used internally by inline layout though the property is gone: `Style/Values/NonStandard/WebKitLineBoxContain.hpp`, with its mapping in `Css/Values/PrimitiveValueMappings.hpp`.
 - `-webkit-locale`'s value: `Style/Values/NonStandard/WebKitLocale.hpp`.
+- `line-break: after-white-space`: `LineBreak::AfterWhiteSpace` in `Css/Modules/Text/Computed/LineBreak.hpp`, used by inline layout.
 
 ## Threads
 

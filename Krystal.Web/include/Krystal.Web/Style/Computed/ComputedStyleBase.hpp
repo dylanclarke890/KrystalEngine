@@ -61,6 +61,15 @@
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/TableLayout.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/Hyphens.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/LineBreak.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/OverflowWrap.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TextGroupAlign.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TextJustify.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TextWrapMode.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/TextWrapStyle.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/WhiteSpaceCollapse.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/WordBreak.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationSkipInk.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationStyle.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
@@ -164,11 +173,16 @@ namespace krys::web
     struct GridTemplateAreas;
     struct GridTemplateList;
     struct GridTrackSizes;
+    struct HangingPunctuation;
+    struct HyphenateCharacter;
+    struct HyphenateLimitChars;
+    struct HyphenateLimitLines;
     struct ImageOrNone;
     struct ItemTolerance;
     struct JustifyContent;
     struct JustifyItems;
     struct JustifySelf;
+    struct LetterSpacing;
     struct LineWidth;
     struct ListStyleType;
     struct MarginEdge;
@@ -191,22 +205,30 @@ namespace krys::web
     struct ScrollbarColor;
     struct ScrollbarGutter;
     struct SpeakAs;
+    struct TabSize;
+    struct TextAutospace;
     struct TextDecorationLine;
     struct TextDecorationThickness;
     struct TextEmphasisPosition;
     struct TextEmphasisStyle;
+    struct TextIndent;
     struct TextShadow;
+    struct TextSpacingTrim;
+    struct TextTransform;
     struct TextUnderlineOffset;
     struct TextUnderlinePosition;
     struct TouchAction;
     struct Widows;
     struct WillChange;
+    struct WordSpacing;
     struct ZIndex;
     struct Zoom;
 
     enum class ImageOrientation : bool;
     enum class Resize : uint8;
     enum class ScrollbarWidth : uint8;
+    enum class TextAlign : uint8;
+    enum class TextAlignLast : uint8;
 
     using BackgroundLayers = style::CoordinatedValueList<BackgroundLayer>;
     using BorderRadiusValue = MinimallySerialisingSpaceSeparatedSize<style::LengthPercentage<NonNegative>>;
@@ -247,12 +269,7 @@ namespace krys::web
     struct FontVariationSettings;
     struct FontWeight;
     struct FontWidth;
-    struct HangingPunctuation;
-    struct HyphenateCharacter;
-    struct HyphenateLimitChars;
-    struct HyphenateLimitLines;
     struct InsetEdge;
-    struct LetterSpacing;
     struct LineFitEdge;
     struct LineHeight;
     struct MaskBorder;
@@ -296,13 +313,8 @@ namespace krys::web
     struct SVGRadiusComponent;
     struct SVGStrokeDasharray;
     struct SVGStrokeDashoffset;
-    struct TabSize;
-    struct TextAutospace;
     struct TextBoxEdge;
-    struct TextIndent;
     struct TextSizeAdjust;
-    struct TextSpacingTrim;
-    struct TextTransform;
     struct Transform;
     struct TransformOrigin;
     struct Transition;
@@ -313,7 +325,6 @@ namespace krys::web
     struct WebkitInitialLetter;
     struct WebkitLineBoxContain;
     struct WebkitLocale;
-    struct WordSpacing;
     struct ZoomFactor;
 
     enum class Change : uint8;
@@ -321,8 +332,6 @@ namespace krys::web
     enum class PositionTryOrder : uint8;
     enum class SVGGlyphOrientationHorizontal : uint8;
     enum class SVGGlyphOrientationVertical : uint8;
-    enum class TextAlign : uint8;
-    enum class TextAlignLast : uint8;
 
     template <typename>
     struct CoordinatedValueList;
@@ -611,9 +620,9 @@ namespace krys::web
 
       KRYS_NODISCARD const LineHeight &SpecifiedLineHeight() const noexcept;
 
-      void SetLetterSpacingFromAnimation(LetterSpacing) noexcept;
+      void SetLetterSpacingFromAnimation(css::computed::LetterSpacing) noexcept;
 
-      void SetWordSpacingFromAnimation(WordSpacing) noexcept;
+      void SetWordSpacingFromAnimation(css::computed::WordSpacing) noexcept;
 
       void SynchronizeLetterSpacingWithFontCascade() noexcept;
 

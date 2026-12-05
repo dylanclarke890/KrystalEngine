@@ -46,7 +46,7 @@ namespace krys::web::tests
     CHECK(copy.get() != data.get());
     CHECK(*copy == *data);
 
-    copy->TabSize = style::TabSize {4_css_number};
+    copy->TabSize = css::computed::TabSize {4_css_number};
     CHECK_FALSE(*copy == *data);
 
     // Nested groups compare by value, not identity.

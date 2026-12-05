@@ -470,10 +470,11 @@ namespace krys::web::style
       {
         // Tables never support the -webkit-* values for text-align and will reset back to the default.
         if (IsHTMLElement(element, TagName::table)
-            && (style.TextAlign() == TextAlign::WebKitLeft || style.TextAlign() == TextAlign::WebKitCenter
-                || style.TextAlign() == TextAlign::WebKitRight))
+            && (style.TextAlign() == css::computed::TextAlign::WebKitLeft
+                || style.TextAlign() == css::computed::TextAlign::WebKitCenter
+                || style.TextAlign() == css::computed::TextAlign::WebKitRight))
         {
-          style.SetTextAlign(TextAlign::Start);
+          style.SetTextAlign(css::computed::TextAlign::Start);
         }
 
         // Ruby text does not support float or position. This might change with evolution of the
@@ -669,9 +670,9 @@ namespace krys::web::style
       {
         // There is no marquee direction property, so marquees are horizontal.
         // Make horizontal marquees not wrap.
-        style.SetWhiteSpaceCollapse(WhiteSpaceCollapse::Collapse);
-        style.SetTextWrapMode(TextWrapMode::NoWrap);
-        style.SetTextAlign(TextAlign::Start);
+        style.SetWhiteSpaceCollapse(css::computed::WhiteSpaceCollapse::Collapse);
+        style.SetTextWrapMode(css::computed::TextWrapMode::NoWrap);
+        style.SetTextAlign(css::computed::TextAlign::Start);
       }
 
       // FIXME: Force-hide the element for its visibility adjustment (`VisibilityAdjustment::Subtree`);

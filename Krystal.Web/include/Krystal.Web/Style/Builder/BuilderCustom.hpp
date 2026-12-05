@@ -407,7 +407,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline HyphenateCharacter ForwardInheritedValue(const HyphenateCharacter &value) noexcept
+  KRYS_NODISCARD inline css::computed::HyphenateCharacter
+    ForwardInheritedValue(const css::computed::HyphenateCharacter &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -420,7 +421,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline LetterSpacing ForwardInheritedValue(const LetterSpacing &value) noexcept
+  KRYS_NODISCARD inline css::computed::LetterSpacing
+    ForwardInheritedValue(const css::computed::LetterSpacing &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -663,7 +665,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline TabSize ForwardInheritedValue(const TabSize &value) noexcept
+  KRYS_NODISCARD inline css::computed::TabSize
+    ForwardInheritedValue(const css::computed::TabSize &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -690,7 +693,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline TextIndent ForwardInheritedValue(const TextIndent &value) noexcept
+  KRYS_NODISCARD inline css::computed::TextIndent
+    ForwardInheritedValue(const css::computed::TextIndent &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -779,7 +783,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline WordSpacing ForwardInheritedValue(const WordSpacing &value) noexcept
+  KRYS_NODISCARD inline css::computed::WordSpacing
+    ForwardInheritedValue(const css::computed::WordSpacing &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -1054,7 +1059,8 @@ namespace krys::web::style
   inline void BuilderCustom::ApplyValueWordSpacing(BuilderState &builderState, css::Value &value) noexcept
   {
     MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, value);
-    builderState.Style().SetWordSpacing(ConvertCSSValueToStyle<WordSpacing>(builderState, value));
+    builderState.Style().SetWordSpacing(
+      ConvertCSSValueToStyle<css::computed::WordSpacing>(builderState, value));
     builderState.SetFontDirty();
   }
 
@@ -1074,7 +1080,8 @@ namespace krys::web::style
   inline void BuilderCustom::ApplyValueLetterSpacing(BuilderState &builderState, css::Value &value) noexcept
   {
     MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, value);
-    builderState.Style().SetLetterSpacing(ConvertCSSValueToStyle<LetterSpacing>(builderState, value));
+    builderState.Style().SetLetterSpacing(
+      ConvertCSSValueToStyle<css::computed::LetterSpacing>(builderState, value));
     builderState.SetFontDirty();
   }
 

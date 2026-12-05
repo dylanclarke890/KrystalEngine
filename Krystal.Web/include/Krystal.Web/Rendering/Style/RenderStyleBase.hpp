@@ -263,9 +263,9 @@ namespace krys::web
 
     KRYS_NODISCARD inline const style::LineHeight &SpecifiedLineHeight() const noexcept;
 
-    inline void SetLetterSpacingFromAnimation(style::LetterSpacing) noexcept;
+    inline void SetLetterSpacingFromAnimation(css::computed::LetterSpacing) noexcept;
 
-    inline void SetWordSpacingFromAnimation(style::WordSpacing) noexcept;
+    inline void SetWordSpacingFromAnimation(css::computed::WordSpacing) noexcept;
 
     inline void SynchronizeLetterSpacingWithFontCascade() noexcept;
 

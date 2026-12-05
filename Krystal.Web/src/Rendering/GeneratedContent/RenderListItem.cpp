@@ -207,8 +207,8 @@ namespace krys::web
     fontDescription.Variants.NumericSpacing = FontVariantNumericSpacing::TabularNumbers;
     markerStyle.SetFontDescription(krys::move(fontDescription));
     markerStyle.SetUnicodeBidi(UnicodeBidi::Isolate);
-    markerStyle.SetWhiteSpaceCollapse(WhiteSpaceCollapse::Preserve);
-    markerStyle.SetTextWrapMode(TextWrapMode::NoWrap);
+    markerStyle.SetWhiteSpaceCollapse(css::computed::WhiteSpaceCollapse::Preserve);
+    markerStyle.SetTextWrapMode(css::computed::TextWrapMode::NoWrap);
     markerStyle.SetTextTransform(css::keywords::None {});
     return markerStyle;
   }
