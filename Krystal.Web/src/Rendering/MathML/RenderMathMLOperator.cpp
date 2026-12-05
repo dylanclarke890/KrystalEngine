@@ -77,7 +77,8 @@ namespace krys::web
   bool RenderMathMLOperator::IsLargeOperatorInDisplayStyle() const noexcept
   {
     return !HasOperatorFlag(MathMLOperatorDictionary::Stretchy)
-           && HasOperatorFlag(MathMLOperatorDictionary::LargeOp) && Style().MathStyle() == MathStyle::Normal;
+           && HasOperatorFlag(MathMLOperatorDictionary::LargeOp)
+           && Style().MathStyle() == css::computed::MathStyle::Normal;
   }
 
   LayoutUnit RenderMathMLOperator::LeadingSpace() const noexcept

@@ -56,8 +56,8 @@ namespace krys::web::tests
     style.SetOpacity(css::computed::Opacity {0.5f});
     CHECK(style.Opacity() == css::computed::Opacity {0.5f});
 
-    style.SetMathDepth(style::MathDepth {3});
-    CHECK(style.MathDepth() == style::MathDepth {3});
+    style.SetMathDepth(css::computed::MathDepth {3});
+    CHECK(style.MathDepth() == css::computed::MathDepth {3});
 
     // Border edges are stored together per edge.
     style.SetBorderTopStyle(css::computed::BorderStyle::Solid);

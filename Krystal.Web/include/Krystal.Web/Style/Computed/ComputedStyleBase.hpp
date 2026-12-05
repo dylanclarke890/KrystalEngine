@@ -42,6 +42,8 @@
 #include "Krystal.Web/Css/Modules/Display/Computed/Display.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Visibility.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp"
+#include "Krystal.Web/Css/Modules/Math/Computed/MathShift.hpp"
+#include "Krystal.Web/Css/Modules/Math/Computed/MathStyle.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/Overflow.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/OverflowContinue.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
@@ -149,6 +151,7 @@ namespace krys::web
     struct ListStyleType;
     struct MarginEdge;
     struct MarginTrim;
+    struct MathDepth;
     struct MaximumLines;
     struct MaximumSize;
     struct MinimumSize;
@@ -233,7 +236,6 @@ namespace krys::web
     struct MaskBorderSource;
     struct MaskBorderWidth;
     struct MaskLayer;
-    struct MathDepth;
     struct NameScope;
     struct Perspective;
     struct Position;

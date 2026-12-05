@@ -35,6 +35,7 @@
 #include "Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/Modules/Content/Computed/Quotes.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
+#include "Krystal.Web/Css/Modules/Math/Computed/MathDepth.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/AccentColor.hpp"
@@ -47,7 +48,6 @@
 #include "Krystal.Web/Style/Values/Images/ImageOrNone.hpp"
 #include "Krystal.Web/Style/Values/Inline/LineFitEdge.hpp"
 #include "Krystal.Web/Style/Values/Inline/TextBoxEdge.hpp"
-#include "Krystal.Web/Style/Values/Math/MathDepth.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
 #include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
 #include "Krystal.Web/Style/Values/Speech/SpeakAs.hpp"
@@ -125,7 +125,7 @@ namespace krys::web
 
     style::StrokeMiterlimit StrokeMiterLimit;
 
-    style::MathDepth MathDepth;
+    css::computed::MathDepth MathDepth;
 
     style::TextBoxEdge TextBoxEdge;
     style::LineFitEdge LineFitEdge;

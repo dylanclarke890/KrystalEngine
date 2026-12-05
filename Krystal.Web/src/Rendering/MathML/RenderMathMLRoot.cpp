@@ -144,9 +144,10 @@ namespace krys::web
     {
       parameters.RuleThickness =
         LayoutUnit(mathData->GetMathConstant(*primaryFont, MathConstant::RadicalRuleThickness));
-      parameters.VerticalGap = LayoutUnit(mathData->GetMathConstant(
-        *primaryFont, Style().MathStyle() == MathStyle::Normal ? MathConstant::RadicalDisplayStyleVerticalGap
-                                                               : MathConstant::RadicalVerticalGap));
+      parameters.VerticalGap = LayoutUnit(
+        mathData->GetMathConstant(*primaryFont, Style().MathStyle() == css::computed::MathStyle::Normal
+                                                  ? MathConstant::RadicalDisplayStyleVerticalGap
+                                                  : MathConstant::RadicalVerticalGap));
       parameters.ExtraAscender =
         LayoutUnit(mathData->GetMathConstant(*primaryFont, MathConstant::RadicalExtraAscender));
       if (GetRootType() == RootType::RootWithIndex)
@@ -163,7 +164,7 @@ namespace krys::web
       // RadicalExtraAscender: Suggested value is RadicalRuleThickness.
       // RadicalDegreeBottomRaisePercent: Suggested value is 60%.
       parameters.RuleThickness = RuleThicknessFallback();
-      if (Style().MathStyle() == MathStyle::Normal)
+      if (Style().MathStyle() == css::computed::MathStyle::Normal)
       {
         parameters.VerticalGap =
           parameters.RuleThickness + LayoutUnit(Style().MetricsOfPrimaryFont().XHeight.value_or(0) / 4);

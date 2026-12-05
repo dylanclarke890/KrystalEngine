@@ -684,18 +684,6 @@ namespace krys::web
     NonPassiveGestureStart = 1ull << 37,
   };
 
-  enum class MathShift : bool
-  {
-    Normal,
-    Compact,
-  };
-
-  enum class MathStyle : bool
-  {
-    Normal,
-    Compact,
-  };
-
   enum class BlockStepAlign : uint8
   {
     Auto,

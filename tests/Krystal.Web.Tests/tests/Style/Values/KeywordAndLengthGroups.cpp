@@ -2,6 +2,7 @@
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/Computed/CounterStyle.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
+#include "Krystal.Web/Css/Modules/Math/Computed/MathDepth.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/MaximumLines.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollbarGutter.hpp"
@@ -17,7 +18,6 @@
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp"
-#include "Krystal.Web/Style/Values/Math/MathDepth.hpp"
 #include "Krystal.Web/Style/Values/Multicol/ColumnCount.hpp"
 #include "Krystal.Web/Style/Values/Multicol/ColumnWidth.hpp"
 #include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
@@ -50,13 +50,16 @@ namespace krys::web::style::tests
 
     SECTION("math-depth")
     {
-      CHECK(Convert<MathDepth>(PropertyId::MathDepth, u8"4") == MathDepth {4});
+      CHECK(Convert<css::computed::MathDepth>(PropertyId::MathDepth, u8"4") == css::computed::MathDepth {4});
 
-      ParentStyle.SetMathDepth(MathDepth {2});
-      CHECK(Convert<MathDepth>(PropertyId::MathDepth, u8"auto-add") == MathDepth {2});
-      ParentStyle.SetMathStyle(MathStyle::Compact);
-      CHECK(Convert<MathDepth>(PropertyId::MathDepth, u8"auto-add") == MathDepth {3});
-      CHECK(Convert<MathDepth>(PropertyId::MathDepth, u8"add(3)") == MathDepth {5});
+      ParentStyle.SetMathDepth(css::computed::MathDepth {2});
+      CHECK(Convert<css::computed::MathDepth>(PropertyId::MathDepth, u8"auto-add")
+            == css::computed::MathDepth {2});
+      ParentStyle.SetMathStyle(css::computed::MathStyle::Compact);
+      CHECK(Convert<css::computed::MathDepth>(PropertyId::MathDepth, u8"auto-add")
+            == css::computed::MathDepth {3});
+      CHECK(Convert<css::computed::MathDepth>(PropertyId::MathDepth, u8"add(3)")
+            == css::computed::MathDepth {5});
     }
   }
 

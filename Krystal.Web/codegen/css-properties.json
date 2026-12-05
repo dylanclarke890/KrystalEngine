@@ -5914,7 +5914,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::MathDepth",
+        "render-style-type": "css::computed::MathDepth",
         "parser-grammar": "auto-add | add(<integer>) | <integer>"
       },
       "specification": {
@@ -5930,7 +5930,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::MathShift",
+        "render-style-type": "css::computed::MathShift",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -5946,7 +5946,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::MathStyle",
+        "render-style-type": "css::computed::MathStyle",
         "parser-grammar": "<<values>>"
       },
       "specification": {

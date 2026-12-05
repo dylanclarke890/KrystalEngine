@@ -48,6 +48,8 @@
 #include "Krystal.Web/Css/Modules/Display/Computed/Display.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Visibility.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp"
+#include "Krystal.Web/Css/Modules/Math/Computed/MathShift.hpp"
+#include "Krystal.Web/Css/Modules/Math/Computed/MathStyle.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/Overflow.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/OverflowContinue.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
@@ -1174,18 +1176,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE FontLoadingBehavior
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Block) CASE(Swap) CASE(Fallback) CASE(Optional)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE MathShift
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Normal) CASE(Compact)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE MathStyle
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Normal) CASE(Compact)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

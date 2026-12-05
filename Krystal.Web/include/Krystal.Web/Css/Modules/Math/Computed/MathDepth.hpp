@@ -22,33 +22,28 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Math/MathDepth.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#pragma once
 
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/Primitives/PrimitiveNumeric.hpp"
+
+namespace krys::web::css::computed
+{
+  // <'math-depth'> = auto-add | add(<integer>) | <integer>
+  // https://w3c.github.io/mathml-core/#propdef-math-depth
+  struct MathDepth : style::Integer<>
+  {
+    using Base = style::Integer<>;
+    using Base::Base;
+  };
+}
 
 namespace krys::web::style
 {
   // MARK: - Conversion
 
-  MathDepth CSSValueConversion<MathDepth>::operator()(BuilderState &state, const css::Value &value) noexcept
+  template <>
+  struct CSSValueConversion<css::computed::MathDepth>
   {
-    if (value.ValueId() == css::ValueId::AutoAdd)
-    {
-      return {state.ParentStyle().MathDepth().Value
-              + (state.ParentStyle().MathStyle() == web::MathStyle::Compact)};
-    }
-    if (auto *function = DynamicDowncast<css::FunctionValue>(value);
-        function && function->Name() == css::ValueId::Add)
-    {
-      if (auto addFunction = RequiredListDowncast<css::FunctionValue, css::PrimitiveValue>(state, value))
-      {
-        const auto &first = (*addFunction)[0];
-        auto addend = ConvertCSSValueToStyle<MathDepth::Base>(state, first);
-        return {state.ParentStyle().MathDepth().Value + addend.Value};
-      }
-    }
-    return {ConvertCSSValueToStyle<MathDepth::Base>(state, value).Value};
-  }
+    KRYS_NODISCARD css::computed::MathDepth operator()(BuilderState &, const css::Value &) noexcept;
+  };
 }

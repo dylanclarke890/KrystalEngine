@@ -480,6 +480,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp
   include/Krystal.Web/Css/Modules/Lists/ListsParsing.hpp
+  include/Krystal.Web/Css/Modules/Math/Computed/MathDepth.hpp
+  include/Krystal.Web/Css/Modules/Math/Computed/MathShift.hpp
+  include/Krystal.Web/Css/Modules/Math/Computed/MathStyle.hpp
   include/Krystal.Web/Css/Modules/Motion/Computed/OffsetAnchor.hpp
   include/Krystal.Web/Css/Modules/Motion/Computed/OffsetDistance.hpp
   include/Krystal.Web/Css/Modules/Motion/Computed/OffsetPath.hpp
@@ -970,6 +973,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Highlights/HighlightRegistry.cpp
   src/Css/Modules/Lists/Computed/ListStyleType.cpp
   src/Css/Modules/Lists/ListsParsing.cpp
+  src/Css/Modules/Math/Computed/MathDepth.cpp
   src/Css/Modules/Motion/Computed/OffsetAnchor.cpp
   src/Css/Modules/Motion/Computed/OffsetPath.cpp
   src/Css/Modules/Motion/Computed/OffsetPosition.cpp
@@ -3382,7 +3386,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Masking/MaskLayer.hpp
   include/Krystal.Web/Style/Values/Masking/MaskLayers.hpp
   include/Krystal.Web/Style/Values/Masking/MaskMode.hpp
-  include/Krystal.Web/Style/Values/Math/MathDepth.hpp
   include/Krystal.Web/Style/Values/Multicol/ColumnCount.hpp
   include/Krystal.Web/Style/Values/Multicol/ColumnWidth.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp
@@ -3624,7 +3627,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Masking/MaskBorderWidth.cpp
   src/Style/Values/Masking/MaskLayer.cpp
   src/Style/Values/Masking/MaskMode.cpp
-  src/Style/Values/Math/MathDepth.cpp
   src/Style/Values/Multicol/ColumnCount.cpp
   src/Style/Values/Multicol/ColumnWidth.cpp
   src/Style/Values/NonStandard/WebKitLocale.cpp

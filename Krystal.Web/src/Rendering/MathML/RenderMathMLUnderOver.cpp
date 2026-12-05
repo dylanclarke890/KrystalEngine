@@ -172,7 +172,7 @@ namespace krys::web
 
   bool RenderMathMLUnderOver::ShouldMoveLimits() const noexcept
   {
-    if (Style().MathStyle() == MathStyle::Normal)
+    if (Style().MathStyle() == css::computed::MathStyle::Normal)
     {
       return false;
     }

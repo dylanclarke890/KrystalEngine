@@ -24,23 +24,31 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/PrimitiveNumeric.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <'math-depth'> = auto-add | add(<integer>) | <integer>
-  // https://w3c.github.io/mathml-core/#propdef-math-depth
-  struct MathDepth : Integer<>
+  /// @brief Whether math is laid out in display style or tighter, as inline math.
+  // <'math-style'> = normal | compact
+  // https://w3c.github.io/mathml-core/#propdef-math-style
+  enum class MathStyle : bool
   {
-    using Base = Integer<>;
-    using Base::Base;
+    Normal,
+    Compact,
   };
 
-  // MARK: - Conversion
-
-  template <>
-  struct CSSValueConversion<MathDepth>
+  consteval MathStyle MaxEnumValue(MathStyle) noexcept
   {
-    KRYS_NODISCARD MathDepth operator()(BuilderState &, const css::Value &) noexcept;
-  };
+    return MathStyle::Compact;
+  }
+}
+
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::MathStyle
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Normal) CASE(Compact)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
 }
