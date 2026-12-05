@@ -173,6 +173,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Calc/Value.cpp
   tests/Css/Modules/Align/AlignComputed.cpp
   tests/Css/Modules/Align/AlignParsing.cpp
+  tests/Css/Modules/Backgrounds/BackgroundsComputed.cpp
+  tests/Css/Modules/Backgrounds/BackgroundsParsing.cpp
   tests/Css/Modules/Borders/BorderRadiusSpecified.cpp
   tests/Css/Modules/Borders/BordersComputed.cpp
   tests/Css/Modules/Borders/BordersParsing.cpp
@@ -278,7 +280,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/Anchor.cpp
   tests/Css/Properties/Consumers/Animations.cpp
   tests/Css/Properties/Consumers/Attr.cpp
-  tests/Css/Properties/Consumers/Background.cpp
   tests/Css/Properties/Consumers/Definitions.cpp
   tests/Css/Properties/Consumers/Filter.cpp
   tests/Css/Properties/Consumers/Font.cpp
@@ -887,7 +888,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Scope/ScopedName.cpp
   tests/Style/Values/AnchorPosition/AnchorPosition.cpp
   tests/Style/Values/Animations/AnimationGroups.cpp
-  tests/Style/Values/Backgrounds/Backgrounds.cpp
   tests/Style/Values/FilterEffects/Filters.cpp
   tests/Style/Values/Fonts/Fonts.cpp
   tests/Style/Values/Masking/Masking.cpp

@@ -24,15 +24,16 @@
  */
 
 #include "Krystal.Web/Css/Properties/Consumers/Shapes.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/BackgroundsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Borders/BordersParsing.hpp"
 #include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Background.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Position.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/Quads.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"

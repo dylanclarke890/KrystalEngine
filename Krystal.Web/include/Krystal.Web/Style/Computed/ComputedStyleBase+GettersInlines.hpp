@@ -27,6 +27,7 @@
 #include "Krystal.Web/Style/Computed/ComputedStyleBase.hpp"
 
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderImage.hpp"
 #include "Krystal.Web/Css/Modules/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationLine.hpp"
@@ -48,7 +49,6 @@
 #include "Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Style/Values/Fonts/FontFamily.hpp"
 #include "Krystal.Web/Style/Values/Fonts/FontFeatureSettings.hpp"
 #include "Krystal.Web/Style/Values/Fonts/FontPalette.hpp"
@@ -381,7 +381,7 @@ namespace krys::web::style
     return _nonInheritedData->MiscData->Transitions;
   }
 
-  inline const BackgroundLayers &ComputedStyleBase::BackgroundLayers() const
+  inline const css::computed::BackgroundLayers &ComputedStyleBase::BackgroundLayers() const
   {
     return _nonInheritedData->BackgroundData->Background;
   }

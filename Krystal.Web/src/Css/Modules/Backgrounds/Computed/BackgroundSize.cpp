@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Backgrounds/BackgroundSize.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundSize.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
@@ -42,15 +42,15 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-
-  BackgroundSize CSSValueConversion<BackgroundSize>::operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
+  css::computed::BackgroundSize
+    CSSValueConversion<css::computed::BackgroundSize>::operator()(BuilderState &state,
+                                                                  const css::Value &value) noexcept
   {
     if (auto *pair = DynamicDowncast<css::ValuePair>(value))
     {
-      return BackgroundSize::LengthSize {
-        ConvertCSSValueToStyle<BackgroundSizeLength>(state, pair->First()),
-        ConvertCSSValueToStyle<BackgroundSizeLength>(state, pair->Second()),
+      return css::computed::BackgroundSize::LengthSize {
+        ConvertCSSValueToStyle<css::computed::BackgroundSizeLength>(state, pair->First()),
+        ConvertCSSValueToStyle<css::computed::BackgroundSizeLength>(state, pair->Second()),
       };
     }
 
@@ -74,18 +74,18 @@ namespace krys::web::style
       return css::keywords::Auto {};
     }
 
-    return ConvertCSSValueToStyle<BackgroundSizeLength>(state, *primitiveValue);
+    return ConvertCSSValueToStyle<css::computed::BackgroundSizeLength>(state, *primitiveValue);
   }
 
-  Ref<css::Value> CSSValueCreation<BackgroundSize>::operator()(css::ValuePool &pool, const RenderStyle &style,
-                                                               const BackgroundSize &value) noexcept
+  Ref<css::Value> CSSValueCreation<css::computed::BackgroundSize>::operator()(
+    css::ValuePool &pool, const RenderStyle &style, const css::computed::BackgroundSize &value) noexcept
   {
     return krys::SwitchOn(
       value, [&](const css::keywords::Cover &keyword) -> Ref<css::Value>
       { return CreateCSSValue(pool, style, keyword); },
       [&](const css::keywords::Contain &keyword) -> Ref<css::Value>
       { return CreateCSSValue(pool, style, keyword); },
-      [&](const BackgroundSize::LengthSize &lengthSize) -> Ref<css::Value>
+      [&](const css::computed::BackgroundSize::LengthSize &lengthSize) -> Ref<css::Value>
       {
         if (lengthSize.Width().IsAuto() && lengthSize.Height().IsAuto())
         {
@@ -97,15 +97,14 @@ namespace krys::web::style
   }
 
   // MARK: - Serialization
-
-  void Serialiser<BackgroundSize>::operator()(StringBuilder &builder,
-                                              const css::SerialisationContext &context,
-                                              const RenderStyle &style, const BackgroundSize &value) noexcept
+  void Serialiser<css::computed::BackgroundSize>::operator()(
+    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &style,
+    const css::computed::BackgroundSize &value) noexcept
   {
     krys::SwitchOn(
       value, [&](const css::keywords::Cover &keyword) { Serialise(builder, context, style, keyword); },
       [&](const css::keywords::Contain &keyword) { Serialise(builder, context, style, keyword); },
-      [&](const BackgroundSize::LengthSize &lengthSize)
+      [&](const css::computed::BackgroundSize::LengthSize &lengthSize)
       {
         // FIXME: This should probably serialize just the first value if the second is `auto` but this
         // currently causes a WPT test to fail.
@@ -121,8 +120,8 @@ namespace krys::web::style
   }
 
   // MARK: - Blending
-
-  bool Blending<BackgroundSize>::CanBlend(const BackgroundSize &a, const BackgroundSize &b) noexcept
+  bool Blending<css::computed::BackgroundSize>::CanBlend(const css::computed::BackgroundSize &a,
+                                                         const css::computed::BackgroundSize &b) noexcept
   {
     if (!a.HasSameType(b))
     {
@@ -138,8 +137,10 @@ namespace krys::web::style
            && style::CanBlend(a.TryLengthSize()->Height(), b.TryLengthSize()->Height());
   }
 
-  BackgroundSize Blending<BackgroundSize>::Blend(const BackgroundSize &a, const BackgroundSize &b,
-                                                 const BlendingContext &context) noexcept
+  css::computed::BackgroundSize
+    Blending<css::computed::BackgroundSize>::Blend(const css::computed::BackgroundSize &a,
+                                                   const css::computed::BackgroundSize &b,
+                                                   const BlendingContext &context) noexcept
   {
     if (context.IsDiscrete)
     {
@@ -154,7 +155,7 @@ namespace krys::web::style
       return context.Progress ? b : a;
     }
 
-    return BackgroundSize::LengthSize {
+    return css::computed::BackgroundSize::LengthSize {
       style::Blend(a.TryLengthSize()->Width(), b.TryLengthSize()->Width(), context),
       style::Blend(a.TryLengthSize()->Height(), b.TryLengthSize()->Height(), context),
     };

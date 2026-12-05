@@ -2620,7 +2620,7 @@ namespace krys::web::style
   inline RefPtr<css::Value>
     ExtractorCustom::ExtractBackgroundPositionShorthand(ExtractorState &state) noexcept
   {
-    auto mapper = [](auto &state, const auto &value, const Maybe<BackgroundLayer> &,
+    auto mapper = [](auto &state, const auto &value, const Maybe<css::computed::BackgroundLayer> &,
                      const auto &) -> Ref<css::Value>
     {
       return CreateCSSValue(state.Pool, state.Style, value);
@@ -2633,7 +2633,7 @@ namespace krys::web::style
     ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
   {
     auto mapper = [](auto &state, auto &builder, const auto &context, const auto &value,
-                     const Maybe<BackgroundLayer> &, const auto &)
+                     const Maybe<css::computed::BackgroundLayer> &, const auto &)
     {
       Serialise(builder, context, state.Style, value);
     };

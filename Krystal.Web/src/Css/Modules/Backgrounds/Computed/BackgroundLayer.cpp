@@ -20,10 +20,10 @@
  *
  */
 
-#include "Krystal.Web/Style/Values/Backgrounds/BackgroundLayer.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundLayer.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   bool BackgroundLayer::HasOpaqueImage(const RenderElement &renderer) const noexcept
   {
@@ -72,17 +72,20 @@ namespace krys::web::style
   bool BackgroundLayer::operator==(const BackgroundLayer &other) const noexcept
   {
     // NOTE: Default operator== is not used due to exclusion of _clipMax.
-    return AllOfCoordinatedValueListProperties<BackgroundLayer>(
+    return style::AllOfCoordinatedValueListProperties<BackgroundLayer>(
       [this, &other]<auto propertyID>()
       {
-        using PropertyAccessor = CoordinatedValueListPropertyConstAccessor<propertyID>;
+        using PropertyAccessor = style::CoordinatedValueListPropertyConstAccessor<propertyID>;
         return PropertyAccessor {*this} == PropertyAccessor {other};
       });
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Blending
-
-  bool Blending<BackgroundLayer>::CanBlend(const BackgroundLayer &a, const BackgroundLayer &b) noexcept
+  bool Blending<css::computed::BackgroundLayer>::CanBlend(const css::computed::BackgroundLayer &a,
+                                                          const css::computed::BackgroundLayer &b) noexcept
   {
     return a.GetSize().HasSameType(b.GetSize());
   }

@@ -1242,7 +1242,7 @@ class StyleProperty:
         if "transition-" in self.name:
             return "Transitions"
         if "background-" in self.name:
-            return "BackgroundLayers"
+            return "css::computed::BackgroundLayers"
         if "mask-" in self.name:
             return "MaskLayers"
         raise Exception(f"Unrecognized coordinated list value property name: '{self.name}")
@@ -9801,7 +9801,8 @@ class GenerateStyleInterpolationWrapperMap:
 
             if property.codegen_properties.coordinated_value_list_property and property_wrapper_type is not None:
                 list_name = property.codegen_properties.coordinated_value_list_property_name_for_methods
-                list_value_type = f"style::{property.type_name_for_coordinated_value_list}::value_type"
+                list_type = property.type_name_for_coordinated_value_list
+                list_value_type = f"{list_type if '::' in list_type else 'style::' + list_type}::value_type"
                 property_wrapper_parameters += [
                     f"&{style_type}::{property.method_name_for_get_coordinated_value_list}",
                     f"&{style_type}::{property.method_name_for_ensure_coordinated_value_list}",

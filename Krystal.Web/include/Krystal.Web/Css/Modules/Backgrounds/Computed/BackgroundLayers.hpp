@@ -24,10 +24,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Backgrounds/BackgroundLayer.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundLayer.hpp"
 #include "Krystal.Web/Style/Values/Primitives/CoordinatedValueList.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  using BackgroundLayers = CoordinatedValueList<BackgroundLayer>;
+  using BackgroundLayers = style::CoordinatedValueList<BackgroundLayer>;
 }

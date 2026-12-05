@@ -306,7 +306,7 @@ namespace krys::web::style
     return _nonInheritedData.Access().MiscData.Access().Transitions.Access();
   }
 
-  inline BackgroundLayers &ComputedStyleBase::EnsureBackgroundLayers()
+  inline css::computed::BackgroundLayers &ComputedStyleBase::EnsureBackgroundLayers()
   {
     return _nonInheritedData.Access().BackgroundData.Access().Background.Access();
   }
@@ -316,7 +316,7 @@ namespace krys::web::style
     return _nonInheritedData.Access().MiscData.Access().Mask.Access();
   }
 
-  inline void ComputedStyleBase::SetBackgroundLayers(style::BackgroundLayers &&layers) noexcept
+  inline void ComputedStyleBase::SetBackgroundLayers(css::computed::BackgroundLayers &&layers) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, BackgroundData, Background, krys::move(layers));
   }

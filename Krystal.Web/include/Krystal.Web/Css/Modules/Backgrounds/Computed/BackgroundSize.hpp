@@ -28,9 +28,10 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  struct BackgroundSizeLength : LengthWrapperBase<LengthPercentage<css::NonNegative>, css::keywords::Auto>
+  struct BackgroundSizeLength
+      : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>, css::keywords::Auto>
   {
     using Base::Base;
 
@@ -143,42 +144,47 @@ namespace krys::web::style
   private:
     Variant<LengthSize, css::keywords::Cover, css::keywords::Contain> _value;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<BackgroundSize>
+  struct CSSValueConversion<css::computed::BackgroundSize>
   {
-    KRYS_NODISCARD BackgroundSize operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::BackgroundSize operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   template <>
-  struct CSSValueCreation<BackgroundSize>
+  struct CSSValueCreation<css::computed::BackgroundSize>
   {
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const BackgroundSize &) noexcept;
+                                              const css::computed::BackgroundSize &) noexcept;
   };
 
   // MARK: - Serialization
 
   template <>
-  struct Serialiser<BackgroundSize>
+  struct Serialiser<css::computed::BackgroundSize>
   {
     void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const BackgroundSize &) noexcept;
+                    const css::computed::BackgroundSize &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<BackgroundSize>
+  struct Blending<css::computed::BackgroundSize>
   {
-    KRYS_NODISCARD static bool CanBlend(const BackgroundSize &, const BackgroundSize &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::BackgroundSize &,
+                                        const css::computed::BackgroundSize &) noexcept;
 
-    KRYS_NODISCARD static BackgroundSize Blend(const BackgroundSize &, const BackgroundSize &,
-                                               const BlendingContext &) noexcept;
+    KRYS_NODISCARD static css::computed::BackgroundSize Blend(const css::computed::BackgroundSize &,
+                                                              const css::computed::BackgroundSize &,
+                                                              const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::BackgroundSizeLength)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::BackgroundSize)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BackgroundSizeLength)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BackgroundSize)

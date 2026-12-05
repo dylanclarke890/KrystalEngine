@@ -28,6 +28,7 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
@@ -50,7 +51,6 @@
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"
 #include "Krystal.Web/Style/TransformResolver.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Style/Values/Transforms/Rotate.hpp"
 #include "Krystal.Web/Style/Values/Transforms/Scale.hpp"
 #include "Krystal.Web/Style/Values/Transforms/Transform.hpp"
@@ -2114,7 +2114,8 @@ namespace krys::web
       return false;
     }
 
-    if (style::HasImageWithAttachment(Renderer().Style().BackgroundLayers(), FillAttachment::LocalBackground))
+    if (style::HasImageWithAttachment(Renderer().Style().BackgroundLayers(),
+                                      css::computed::FillAttachment::LocalBackground))
     {
       return true;
     }
@@ -2548,7 +2549,7 @@ namespace krys::web
 
       const auto &layer = backgroundLayers.UsedFirst();
 
-      if (layer.GetAttachment() != FillAttachment::ScrollBackground)
+      if (layer.GetAttachment() != css::computed::FillAttachment::ScrollBackground)
       {
         return false;
       }
@@ -2826,7 +2827,7 @@ namespace krys::web
       return false;
     }
 
-    if (Renderer().Style().BackgroundLayers().UsedFirst().GetClip() == FillBox::Text)
+    if (Renderer().Style().BackgroundLayers().UsedFirst().GetClip() == css::computed::FillBox::Text)
     {
       return false;
     }
@@ -3245,10 +3246,10 @@ namespace krys::web
     {
       switch (box.Style().BackgroundLayers().UsedFirst().GetClip())
       {
-        case FillBox::BorderBox:  return box.BorderBoxRect();
-        case FillBox::PaddingBox: return box.PaddingBoxRect();
-        case FillBox::ContentBox: return box.ContentBoxRect();
-        default:                  break;
+        case css::computed::FillBox::BorderBox:  return box.BorderBoxRect();
+        case css::computed::FillBox::PaddingBox: return box.PaddingBoxRect();
+        case css::computed::FillBox::ContentBox: return box.ContentBoxRect();
+        default:                                 break;
       }
 
       krys_debug_assert(false);

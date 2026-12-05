@@ -26,12 +26,12 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundSize.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Computed/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/BackgroundSize.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/RepeatStyle.hpp"
 #include "Krystal.Web/Style/Values/Masking/MaskMode.hpp"
 #include "Krystal.Web/Style/Values/Primitives/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Position.hpp"
@@ -51,12 +51,12 @@ namespace krys::web::style
   macro(MaskLayer, MaskImage, css::computed::ImageOrNone, image, Image)                         \
   macro(MaskLayer, InternalMaskPositionX, PositionX, positionX, PositionX)         \
   macro(MaskLayer, InternalMaskPositionY, PositionY, positionY, PositionY)         \
-  macro(MaskLayer, MaskSize, BackgroundSize, size, Size)                         \
-  macro(MaskLayer, MaskRepeat, RepeatStyle, repeat, Repeat)
+  macro(MaskLayer, MaskSize, css::computed::BackgroundSize, size, Size)                         \
+  macro(MaskLayer, MaskRepeat, css::computed::RepeatStyle, repeat, Repeat)
 
 #define KRYS_FOR_EACH_MASK_LAYER_ENUM(macro)                                     \
-  macro(MaskLayer, MaskClip, FillBox, clip, Clip)                                \
-  macro(MaskLayer, MaskOrigin, FillBox, origin, Origin)                          \
+  macro(MaskLayer, MaskClip, css::computed::FillBox, clip, Clip)                                \
+  macro(MaskLayer, MaskOrigin, css::computed::FillBox, origin, Origin)                          \
   macro(MaskLayer, MaskComposite, CompositeOperator, composite, Composite)       \
   macro(MaskLayer, MaskMode, MaskMode, maskMode, MaskMode)
 
@@ -77,8 +77,8 @@ namespace krys::web::style
     css::computed::ImageOrNone _image;
     PositionX _positionX;
     PositionY _positionY;
-    BackgroundSize _size;
-    RepeatStyle _repeat;
+    css::computed::BackgroundSize _size;
+    css::computed::RepeatStyle _repeat;
     uint8 _clip : FillBoxBitWidth;
     uint8 _origin : FillBoxBitWidth;
     uint8 _composite : 4;
@@ -111,24 +111,24 @@ namespace krys::web::style
       return _positionY;
     }
 
-    KRYS_NODISCARD const BackgroundSize &GetSize() const noexcept
+    KRYS_NODISCARD const css::computed::BackgroundSize &GetSize() const noexcept
     {
       return _size;
     }
 
-    KRYS_NODISCARD const RepeatStyle &GetRepeat() const noexcept
+    KRYS_NODISCARD const css::computed::RepeatStyle &GetRepeat() const noexcept
     {
       return _repeat;
     }
 
-    KRYS_NODISCARD FillBox GetClip() const noexcept
+    KRYS_NODISCARD css::computed::FillBox GetClip() const noexcept
     {
-      return static_cast<FillBox>(_clip);
+      return static_cast<css::computed::FillBox>(_clip);
     }
 
-    KRYS_NODISCARD FillBox GetOrigin() const noexcept
+    KRYS_NODISCARD css::computed::FillBox GetOrigin() const noexcept
     {
-      return static_cast<FillBox>(_origin);
+      return static_cast<css::computed::FillBox>(_origin);
     }
 
     KRYS_NODISCARD CompositeOperator GetComposite() const noexcept
@@ -141,9 +141,9 @@ namespace krys::web::style
       return static_cast<MaskMode>(_maskMode);
     }
 
-    KRYS_NODISCARD constexpr static FillAttachment GetAttachment() noexcept
+    KRYS_NODISCARD constexpr static css::computed::FillAttachment GetAttachment() noexcept
     {
-      return FillAttachment::ScrollBackground;
+      return css::computed::FillAttachment::ScrollBackground;
     }
 
     KRYS_NODISCARD constexpr static BlendMode GetBlendMode() noexcept
@@ -179,24 +179,24 @@ namespace krys::web::style
       return 0_css_percentage;
     }
 
-    KRYS_NODISCARD static BackgroundSize InitialSize() noexcept
+    KRYS_NODISCARD static css::computed::BackgroundSize InitialSize() noexcept
     {
       return css::keywords::Auto {};
     }
 
-    KRYS_NODISCARD constexpr static RepeatStyle InitialRepeat() noexcept
+    KRYS_NODISCARD constexpr static css::computed::RepeatStyle InitialRepeat() noexcept
     {
       return {.Values {web::FillRepeat::Repeat, web::FillRepeat::Repeat}};
     }
 
-    KRYS_NODISCARD constexpr static FillBox InitialClip() noexcept
+    KRYS_NODISCARD constexpr static css::computed::FillBox InitialClip() noexcept
     {
-      return FillBox::BorderBox;
+      return css::computed::FillBox::BorderBox;
     }
 
-    KRYS_NODISCARD constexpr static FillBox InitialOrigin() noexcept
+    KRYS_NODISCARD constexpr static css::computed::FillBox InitialOrigin() noexcept
     {
-      return FillBox::BorderBox;
+      return css::computed::FillBox::BorderBox;
     }
 
     KRYS_NODISCARD constexpr static CompositeOperator InitialComposite() noexcept
@@ -227,7 +227,7 @@ namespace krys::web::style
       return _clip == _clipMax;
     }
 
-    void SetClipMax(FillBox clipMax) const noexcept
+    void SetClipMax(css::computed::FillBox clipMax) const noexcept
     {
       _clipMax = static_cast<uint8>(clipMax);
     }

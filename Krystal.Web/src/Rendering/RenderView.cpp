@@ -21,6 +21,7 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Region.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
@@ -42,7 +43,6 @@
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/FillLayers.hpp"
 
 namespace krys::web
 {
@@ -223,7 +223,8 @@ namespace krys::web
         return false;
       }
 
-      if (rendererForBackground->Style().BackgroundLayers().UsedFirst().GetClip() == FillBox::Text)
+      if (rendererForBackground->Style().BackgroundLayers().UsedFirst().GetClip()
+          == css::computed::FillBox::Text)
       {
         return false;
       }

@@ -32,6 +32,8 @@
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Computed/FillAttachment.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Computed/FillBox.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderStyle.hpp"
 #include "Krystal.Web/Css/Modules/Break/Computed/BoxDecorationBreak.hpp"
 #include "Krystal.Web/Css/Modules/Break/Computed/BreakBetween.hpp"
@@ -121,6 +123,8 @@ namespace krys::web
 
   namespace style
   {
+    template <typename>
+    struct CoordinatedValueList;
     struct Position;
     template <typename>
     struct Shadows;
@@ -133,6 +137,8 @@ namespace krys::web
     struct AlignItems;
     struct AlignSelf;
     struct AspectRatio;
+    struct BackgroundLayer;
+    struct BackgroundSize;
     struct BlockEllipsis;
     struct BlockStepSize;
     struct BorderImage;
@@ -180,6 +186,7 @@ namespace krys::web
     struct PaddingEdge;
     struct PreferredSize;
     struct Quotes;
+    struct RepeatStyle;
     struct ScrollbarColor;
     struct ScrollbarGutter;
     struct SpeakAs;
@@ -200,6 +207,7 @@ namespace krys::web
     enum class Resize : uint8;
     enum class ScrollbarWidth : uint8;
 
+    using BackgroundLayers = style::CoordinatedValueList<BackgroundLayer>;
     using BorderRadiusValue = MinimallySerialisingSpaceSeparatedSize<style::LengthPercentage<NonNegative>>;
     using BorderSpacing = MinimallySerialisingSpaceSeparatedSize<style::Length<NonNegativeUnzoomed>>;
     using BoxShadows = style::Shadows<BoxShadow>;
@@ -220,8 +228,6 @@ namespace krys::web
 
     struct AnchorNames;
     struct Animation;
-    struct BackgroundLayer;
-    struct BackgroundSize;
     struct Clip;
     struct ClipPath;
     struct ColumnCount;
@@ -267,7 +273,6 @@ namespace krys::web
     struct PositionY;
     struct ProgressTimelineAxes;
     struct ProgressTimelineNames;
-    struct RepeatStyle;
     struct Rotate;
     struct Scale;
     struct ScopedName;
@@ -323,7 +328,6 @@ namespace krys::web
     struct CoordinatedValueList;
 
     using Animations = CoordinatedValueList<Animation>;
-    using BackgroundLayers = CoordinatedValueList<BackgroundLayer>;
     using FlexGrow = Number<css::NonNegative, float>;
     using FlexShrink = Number<css::NonNegative, float>;
     using InsetBox = css::MinimallySerialisingSpaceSeparatedRectEdges<InsetEdge>;
@@ -643,7 +647,7 @@ namespace krys::web
 
       inline Animations &EnsureAnimations();
 
-      inline BackgroundLayers &EnsureBackgroundLayers();
+      inline css::computed::BackgroundLayers &EnsureBackgroundLayers();
 
       inline MaskLayers &EnsureMaskLayers();
 
@@ -665,7 +669,7 @@ namespace krys::web
 
       inline const Animations &Animations() const;
 
-      inline const BackgroundLayers &BackgroundLayers() const;
+      inline const css::computed::BackgroundLayers &BackgroundLayers() const;
 
       inline const css::computed::BorderImage &BorderImage() const;
 
@@ -697,7 +701,7 @@ namespace krys::web
 
       KRYS_NODISCARD inline css::computed::LineWidthBox BorderWidth() const noexcept;
 
-      inline void SetBackgroundLayers(style::BackgroundLayers &&) noexcept;
+      inline void SetBackgroundLayers(css::computed::BackgroundLayers &&) noexcept;
 
       inline void SetBorderImage(css::computed::BorderImage &&) noexcept;
 

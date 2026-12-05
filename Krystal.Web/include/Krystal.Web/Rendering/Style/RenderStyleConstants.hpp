@@ -166,41 +166,7 @@ namespace krys::web
     All,
   };
 
-  enum class FillAttachment : uint8
-  {
-    ScrollBackground,
-    LocalBackground,
-    FixedBackground,
-  };
-
-  enum class FillBox : uint8
-  {
-    BorderBox,
-    PaddingBox,
-    ContentBox,
-    BorderArea,
-    Text,
-    NoClip,
-  };
-
   constexpr uint32 FillBoxBitWidth = 3;
-
-  KRYS_NODISCARD constexpr FillBox ClipMax(FillBox clipA, FillBox clipB) noexcept
-  {
-    if (clipA == FillBox::BorderBox || clipB == FillBox::BorderBox)
-    {
-      return FillBox::BorderBox;
-    }
-    if (clipA == FillBox::PaddingBox || clipB == FillBox::PaddingBox)
-    {
-      return FillBox::PaddingBox;
-    }
-    if (clipA == FillBox::ContentBox || clipB == FillBox::ContentBox)
-    {
-      return FillBox::ContentBox;
-    }
-    return FillBox::NoClip;
-  }
 
   enum class FillRepeat : uint8
   {

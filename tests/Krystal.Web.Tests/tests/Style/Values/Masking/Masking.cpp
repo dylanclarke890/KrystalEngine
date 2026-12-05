@@ -133,11 +133,11 @@ namespace krys::web::style::tests
   {
     MaskLayer layer;
     CHECK(layer.IsInitial());
-    CHECK(layer.GetOrigin() == FillBox::BorderBox);
-    CHECK(layer.GetClip() == FillBox::BorderBox);
+    CHECK(layer.GetOrigin() == css::computed::FillBox::BorderBox);
+    CHECK(layer.GetClip() == css::computed::FillBox::BorderBox);
     CHECK(layer.GetComposite() == CompositeOperator::SourceOver);
     CHECK(layer.GetMaskMode() == MaskMode::MatchSource);
-    CHECK(MaskLayer::GetAttachment() == FillAttachment::ScrollBackground);
+    CHECK(MaskLayer::GetAttachment() == css::computed::FillAttachment::ScrollBackground);
     CHECK(MaskLayer::GetBlendMode() == BlendMode::Normal);
 
     layer.SetComposite(CompositeOperator::SourceIn);

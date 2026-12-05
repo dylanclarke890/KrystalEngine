@@ -26,12 +26,14 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundSize.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Computed/FillAttachment.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Computed/FillBox.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Computed/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/BackgroundSize.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/RepeatStyle.hpp"
 #include "Krystal.Web/Style/Values/Masking/MaskMode.hpp"
 #include "Krystal.Web/Style/Values/Primitives/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Position.hpp"
@@ -42,26 +44,26 @@ namespace krys::web
   class RenderElement;
 }
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // macro(ownerType, property, type, lowercaseName, uppercaseName)
 
   // clang-format off
 #define KRYS_FOR_EACH_BACKGROUND_LAYER_REFERENCE(macro)                          \
-  macro(BackgroundLayer, BackgroundImage, css::computed::ImageOrNone, image, Image)             \
-  macro(BackgroundLayer, BackgroundPositionX, PositionX, positionX, PositionX)   \
-  macro(BackgroundLayer, BackgroundPositionY, PositionY, positionY, PositionY)   \
-  macro(BackgroundLayer, BackgroundSize, BackgroundSize, size, Size)             \
-  macro(BackgroundLayer, BackgroundRepeat, RepeatStyle, repeat, Repeat)
+  macro(css::computed::BackgroundLayer, BackgroundImage, css::computed::ImageOrNone, image, Image)             \
+  macro(css::computed::BackgroundLayer, BackgroundPositionX, style::PositionX, positionX, PositionX)   \
+  macro(css::computed::BackgroundLayer, BackgroundPositionY, style::PositionY, positionY, PositionY)   \
+  macro(css::computed::BackgroundLayer, BackgroundSize, css::computed::BackgroundSize, size, Size)             \
+  macro(css::computed::BackgroundLayer, BackgroundRepeat, css::computed::RepeatStyle, repeat, Repeat)
 
 #define KRYS_FOR_EACH_BACKGROUND_LAYER_ENUM(macro)                                          \
-  macro(BackgroundLayer, BackgroundAttachment, FillAttachment, attachment, Attachment)      \
-  macro(BackgroundLayer, BackgroundClip, FillBox, clip, Clip)                               \
-  macro(BackgroundLayer, BackgroundOrigin, FillBox, origin, Origin)                         \
-  macro(BackgroundLayer, BackgroundBlendMode, BlendMode, blendMode, BlendMode)
+  macro(css::computed::BackgroundLayer, BackgroundAttachment, css::computed::FillAttachment, attachment, Attachment)      \
+  macro(css::computed::BackgroundLayer, BackgroundClip, css::computed::FillBox, clip, Clip)                               \
+  macro(css::computed::BackgroundLayer, BackgroundOrigin, css::computed::FillBox, origin, Origin)                         \
+  macro(css::computed::BackgroundLayer, BackgroundBlendMode, BlendMode, blendMode, BlendMode)
 
 #define KRYS_FOR_EACH_BACKGROUND_LAYER_SHORTHAND(macro) \
-  macro(BackgroundLayer, BackgroundPosition, Position, position, Position)
+  macro(css::computed::BackgroundLayer, BackgroundPosition, style::Position, position, Position)
 
 #define KRYS_FOR_EACH_BACKGROUND_LAYER_PROPERTY(macro) \
   KRYS_FOR_EACH_BACKGROUND_LAYER_REFERENCE(macro)      \
@@ -69,14 +71,15 @@ namespace krys::web::style
   // clang-format on
 
   /// @brief One layer of an element's background: the `background-*` values at one index.
-  /// @note The generated `FillAttachment()` and `FillRepeat()` setters hide those types inside the class.
+  /// @note The generated `css::computed::FillAttachment()` and `FillRepeat()` setters hide those types inside
+  /// the class.
   /// FIXME: `hasOpaqueImage` (it asks the image whether it's known to be opaque).
   struct BackgroundLayer
   {
   private:
     css::computed::ImageOrNone _image;
-    PositionX _positionX;
-    PositionY _positionY;
+    style::PositionX _positionX;
+    style::PositionY _positionY;
     BackgroundSize _size;
     RepeatStyle _repeat;
     uint8 _attachment : 2;
@@ -101,12 +104,12 @@ namespace krys::web::style
       return _image;
     }
 
-    KRYS_NODISCARD const PositionX &GetPositionX() const noexcept
+    KRYS_NODISCARD const style::PositionX &GetPositionX() const noexcept
     {
       return _positionX;
     }
 
-    KRYS_NODISCARD const PositionY &GetPositionY() const noexcept
+    KRYS_NODISCARD const style::PositionY &GetPositionY() const noexcept
     {
       return _positionY;
     }
@@ -121,19 +124,19 @@ namespace krys::web::style
       return _repeat;
     }
 
-    KRYS_NODISCARD FillAttachment GetAttachment() const noexcept
+    KRYS_NODISCARD css::computed::FillAttachment GetAttachment() const noexcept
     {
-      return static_cast<web::FillAttachment>(_attachment);
+      return static_cast<css::computed::FillAttachment>(_attachment);
     }
 
-    KRYS_NODISCARD FillBox GetClip() const noexcept
+    KRYS_NODISCARD css::computed::FillBox GetClip() const noexcept
     {
-      return static_cast<FillBox>(_clip);
+      return static_cast<css::computed::FillBox>(_clip);
     }
 
-    KRYS_NODISCARD FillBox GetOrigin() const noexcept
+    KRYS_NODISCARD css::computed::FillBox GetOrigin() const noexcept
     {
-      return static_cast<FillBox>(_origin);
+      return static_cast<css::computed::FillBox>(_origin);
     }
 
     KRYS_NODISCARD BlendMode GetBlendMode() const noexcept
@@ -146,9 +149,9 @@ namespace krys::web::style
       return CompositeOperator::SourceOver;
     }
 
-    KRYS_NODISCARD constexpr static MaskMode GetMaskMode() noexcept
+    KRYS_NODISCARD constexpr static style::MaskMode GetMaskMode() noexcept
     {
-      return MaskMode::MatchSource;
+      return style::MaskMode::MatchSource;
     }
 
     KRYS_NODISCARD static CompositeOperator CompositeForPainting(bool /* isLastLayer */) noexcept
@@ -161,13 +164,13 @@ namespace krys::web::style
       return css::keywords::None {};
     }
 
-    KRYS_NODISCARD static PositionX InitialPositionX() noexcept
+    KRYS_NODISCARD static style::PositionX InitialPositionX() noexcept
     {
       using namespace css::literals;
       return 0_css_percentage;
     }
 
-    KRYS_NODISCARD static PositionY InitialPositionY() noexcept
+    KRYS_NODISCARD static style::PositionY InitialPositionY() noexcept
     {
       using namespace css::literals;
       return 0_css_percentage;
@@ -183,19 +186,19 @@ namespace krys::web::style
       return {.Values {web::FillRepeat::Repeat, web::FillRepeat::Repeat}};
     }
 
-    KRYS_NODISCARD constexpr static FillAttachment InitialAttachment() noexcept
+    KRYS_NODISCARD constexpr static css::computed::FillAttachment InitialAttachment() noexcept
     {
-      return web::FillAttachment::ScrollBackground;
+      return css::computed::FillAttachment::ScrollBackground;
     }
 
-    KRYS_NODISCARD constexpr static FillBox InitialClip() noexcept
+    KRYS_NODISCARD constexpr static css::computed::FillBox InitialClip() noexcept
     {
-      return FillBox::BorderBox;
+      return css::computed::FillBox::BorderBox;
     }
 
-    KRYS_NODISCARD constexpr static FillBox InitialOrigin() noexcept
+    KRYS_NODISCARD constexpr static css::computed::FillBox InitialOrigin() noexcept
     {
-      return FillBox::PaddingBox;
+      return css::computed::FillBox::PaddingBox;
     }
 
     KRYS_NODISCARD constexpr static BlendMode InitialBlendMode() noexcept
@@ -221,7 +224,7 @@ namespace krys::web::style
       return _clip == _clipMax;
     }
 
-    void SetClipMax(FillBox clipMax) const noexcept
+    void SetClipMax(css::computed::FillBox clipMax) const noexcept
     {
       _clipMax = static_cast<uint8>(clipMax);
     }
@@ -232,23 +235,23 @@ namespace krys::web::style
     KRYS_FOR_EACH_BACKGROUND_LAYER_ENUM(KRYS_DECLARE_COORDINATED_VALUE_LIST_GETTER_AND_SETTERS_ENUM)
 
     // Support for the `background-position` shorthand.
-    KRYS_NODISCARD static Position InitialPosition() noexcept
+    KRYS_NODISCARD static style::Position InitialPosition() noexcept
     {
       return {InitialPositionX(), InitialPositionY()};
     }
 
-    KRYS_NODISCARD Position GetPosition() const noexcept
+    KRYS_NODISCARD style::Position GetPosition() const noexcept
     {
       return {_positionX, _positionY};
     }
 
-    void SetPosition(Position &&position) noexcept
+    void SetPosition(style::Position &&position) noexcept
     {
       SetPositionX(krys::move(position.X));
       SetPositionY(krys::move(position.Y));
     }
 
-    void FillPosition(Position &&position) noexcept
+    void FillPosition(style::Position &&position) noexcept
     {
       FillPositionX(krys::move(position.X));
       FillPositionY(krys::move(position.Y));
@@ -303,21 +306,25 @@ namespace krys::web::style
       return *this;
     }
   };
+}
 
+namespace krys::web::style
+{
   KRYS_FOR_EACH_BACKGROUND_LAYER_REFERENCE(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_REFERENCE)
   KRYS_FOR_EACH_BACKGROUND_LAYER_ENUM(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_ENUM)
   KRYS_FOR_EACH_BACKGROUND_LAYER_SHORTHAND(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_SHORTHAND)
-
-  // MARK: - Blending
-
-  template <>
-  struct Blending<BackgroundLayer>
-  {
-    KRYS_NODISCARD static bool CanBlend(const BackgroundLayer &, const BackgroundLayer &) noexcept;
-  };
 
 #undef KRYS_FOR_EACH_BACKGROUND_LAYER_REFERENCE
 #undef KRYS_FOR_EACH_BACKGROUND_LAYER_ENUM
 #undef KRYS_FOR_EACH_BACKGROUND_LAYER_SHORTHAND
 #undef KRYS_FOR_EACH_BACKGROUND_LAYER_PROPERTY
+
+  // MARK: - Blending
+
+  template <>
+  struct Blending<css::computed::BackgroundLayer>
+  {
+    KRYS_NODISCARD static bool CanBlend(const css::computed::BackgroundLayer &,
+                                        const css::computed::BackgroundLayer &) noexcept;
+  };
 }

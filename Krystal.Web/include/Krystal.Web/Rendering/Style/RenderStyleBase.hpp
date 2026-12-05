@@ -299,7 +299,7 @@ namespace krys::web
 
     inline style::Animations &EnsureAnimations() noexcept;
 
-    inline style::BackgroundLayers &EnsureBackgroundLayers() noexcept;
+    inline css::computed::BackgroundLayers &EnsureBackgroundLayers() noexcept;
 
     inline style::MaskLayers &EnsureMaskLayers() noexcept;
 
@@ -321,7 +321,7 @@ namespace krys::web
 
     KRYS_NODISCARD inline const style::Animations &Animations() const noexcept;
 
-    KRYS_NODISCARD inline const style::BackgroundLayers &BackgroundLayers() const noexcept;
+    KRYS_NODISCARD inline const css::computed::BackgroundLayers &BackgroundLayers() const noexcept;
 
     KRYS_NODISCARD inline const css::computed::BorderImage &BorderImage() const noexcept;
 
@@ -353,7 +353,7 @@ namespace krys::web
 
     KRYS_NODISCARD inline css::computed::LineWidthBox BorderWidth() const noexcept;
 
-    inline void SetBackgroundLayers(style::BackgroundLayers &&) noexcept;
+    inline void SetBackgroundLayers(css::computed::BackgroundLayers &&) noexcept;
 
     inline void SetBorderImage(css::computed::BorderImage &&) noexcept;
 

@@ -360,6 +360,14 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Align/Computed/JustifySelf.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/LegacyPosition.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/OverflowPosition.hpp
+  include/Krystal.Web/Css/Modules/Backgrounds/BackgroundsParsing.hpp
+  include/Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundLayer.hpp
+  include/Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundLayers.hpp
+  include/Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundSize.hpp
+  include/Krystal.Web/Css/Modules/Backgrounds/Computed/FillAttachment.hpp
+  include/Krystal.Web/Css/Modules/Backgrounds/Computed/FillBox.hpp
+  include/Krystal.Web/Css/Modules/Backgrounds/Computed/RepeatStyle.hpp
+  include/Krystal.Web/Css/Modules/Backgrounds/FillLayers.hpp
   include/Krystal.Web/Css/Modules/Borders/BordersParsing.hpp
   include/Krystal.Web/Css/Modules/Borders/Computed/BorderImage.hpp
   include/Krystal.Web/Css/Modules/Borders/Computed/BorderImageOutset.hpp
@@ -703,7 +711,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/AnglePercentageDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Animations.hpp
   include/Krystal.Web/Css/Properties/Consumers/Attr.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Background.hpp
   include/Krystal.Web/Css/Properties/Consumers/Filter.hpp
   include/Krystal.Web/Css/Properties/Consumers/FlexDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Font.hpp
@@ -726,6 +733,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/PositionTry.hpp
   include/Krystal.Web/Css/Properties/Consumers/Primitives.hpp
   include/Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp
+  include/Krystal.Web/Css/Properties/Consumers/Quads.hpp
   include/Krystal.Web/Css/Properties/Consumers/Ratio.hpp
   include/Krystal.Web/Css/Properties/Consumers/ResolutionDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/ScrollSnap.hpp
@@ -930,6 +938,10 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Align/Computed/JustifyContent.cpp
   src/Css/Modules/Align/Computed/JustifyItems.cpp
   src/Css/Modules/Align/Computed/JustifySelf.cpp
+  src/Css/Modules/Backgrounds/BackgroundsParsing.cpp
+  src/Css/Modules/Backgrounds/Computed/BackgroundLayer.cpp
+  src/Css/Modules/Backgrounds/Computed/BackgroundSize.cpp
+  src/Css/Modules/Backgrounds/Computed/RepeatStyle.cpp
   src/Css/Modules/Borders/BordersParsing.cpp
   src/Css/Modules/Borders/Computed/BorderImage.cpp
   src/Css/Modules/Borders/Computed/BorderImageOutset.cpp
@@ -1156,7 +1168,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Anchor.cpp
   src/Css/Properties/Consumers/Animations.cpp
   src/Css/Properties/Consumers/Attr.cpp
-  src/Css/Properties/Consumers/Background.cpp
   src/Css/Properties/Consumers/Filter.cpp
   src/Css/Properties/Consumers/Font.cpp
   src/Css/Properties/Consumers/Ident.cpp
@@ -3373,11 +3384,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp
   include/Krystal.Web/Style/Values/Animations/SingleAnimationRangeName.hpp
   include/Krystal.Web/Style/Values/Animations/SingleAnimationTimeline.hpp
-  include/Krystal.Web/Style/Values/Backgrounds/BackgroundLayer.hpp
-  include/Krystal.Web/Style/Values/Backgrounds/BackgroundLayers.hpp
-  include/Krystal.Web/Style/Values/Backgrounds/BackgroundSize.hpp
-  include/Krystal.Web/Style/Values/Backgrounds/FillLayers.hpp
-  include/Krystal.Web/Style/Values/Backgrounds/RepeatStyle.hpp
   include/Krystal.Web/Style/Values/CSSValueConversion.hpp
   include/Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp
   include/Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp
@@ -3603,9 +3609,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Animations/SingleAnimationRange.cpp
   src/Style/Values/Animations/SingleAnimationRangeName.cpp
   src/Style/Values/Animations/SingleAnimationTimeline.cpp
-  src/Style/Values/Backgrounds/BackgroundLayer.cpp
-  src/Style/Values/Backgrounds/BackgroundSize.cpp
-  src/Style/Values/Backgrounds/RepeatStyle.cpp
   src/Style/Values/FillStroke/StrokeWidth.cpp
   src/Style/Values/FilterEffects/BlurFunction.cpp
   src/Style/Values/FilterEffects/BrightnessFunction.cpp

@@ -16,10 +16,14 @@ namespace krys::web::tests
 
     SECTION("Clip boxes")
     {
-      CHECK(ClipMax(FillBox::ContentBox, FillBox::PaddingBox) == FillBox::PaddingBox);
-      CHECK(ClipMax(FillBox::BorderBox, FillBox::ContentBox) == FillBox::BorderBox);
-      CHECK(ClipMax(FillBox::Text, FillBox::ContentBox) == FillBox::ContentBox);
-      CHECK(ClipMax(FillBox::Text, FillBox::NoClip) == FillBox::NoClip);
+      CHECK(ClipMax(css::computed::FillBox::ContentBox, css::computed::FillBox::PaddingBox)
+            == css::computed::FillBox::PaddingBox);
+      CHECK(ClipMax(css::computed::FillBox::BorderBox, css::computed::FillBox::ContentBox)
+            == css::computed::FillBox::BorderBox);
+      CHECK(ClipMax(css::computed::FillBox::Text, css::computed::FillBox::ContentBox)
+            == css::computed::FillBox::ContentBox);
+      CHECK(ClipMax(css::computed::FillBox::Text, css::computed::FillBox::NoClip)
+            == css::computed::FillBox::NoClip);
     }
 
     SECTION("Page breaks")

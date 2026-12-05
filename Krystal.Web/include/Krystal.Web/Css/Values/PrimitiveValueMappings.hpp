@@ -36,6 +36,8 @@
 #include "Krystal.Maths/CompositeOperation.hpp"
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Computed/FillAttachment.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Computed/FillBox.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderStyle.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Css/Modules/Break/Computed/BoxDecorationBreak.hpp"
@@ -192,67 +194,6 @@ namespace krys::web
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(FillAttachment e) noexcept
-  {
-    switch (e)
-    {
-      case FillAttachment::ScrollBackground: return css::ValueId::Scroll;
-      case FillAttachment::LocalBackground:  return css::ValueId::Local;
-      case FillAttachment::FixedBackground:  return css::ValueId::Fixed;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr FillAttachment FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Scroll: return FillAttachment::ScrollBackground;
-      case css::ValueId::Local:  return FillAttachment::LocalBackground;
-      case css::ValueId::Fixed:  return FillAttachment::FixedBackground;
-      default:                   break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return FillAttachment::ScrollBackground;
-  }
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(FillBox e) noexcept
-  {
-    switch (e)
-    {
-      case FillBox::BorderBox:  return css::ValueId::BorderBox;
-      case FillBox::PaddingBox: return css::ValueId::PaddingBox;
-      case FillBox::ContentBox: return css::ValueId::ContentBox;
-      case FillBox::BorderArea: return css::ValueId::BorderArea;
-      case FillBox::Text:       return css::ValueId::Text;
-      case FillBox::NoClip:     return css::ValueId::NoClip;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr FillBox FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Border:
-      case css::ValueId::BorderBox:  return FillBox::BorderBox;
-      case css::ValueId::Padding:
-      case css::ValueId::PaddingBox: return FillBox::PaddingBox;
-      case css::ValueId::Content:
-      case css::ValueId::ContentBox: return FillBox::ContentBox;
-      case css::ValueId::BorderArea: return FillBox::BorderArea;
-      case css::ValueId::Text:       return FillBox::Text;
-      case css::ValueId::NoClip:     return FillBox::NoClip;
-      default:                       break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return FillBox::BorderBox;
-  }
 
 #define KRYS_MAPPING_TYPE FillRepeat
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Repeat) CASE(NoRepeat) CASE(Round) CASE(Space)

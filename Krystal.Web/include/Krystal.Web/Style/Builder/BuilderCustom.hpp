@@ -89,7 +89,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline BackgroundSize ForwardInheritedValue(const BackgroundSize &value) noexcept
+  KRYS_NODISCARD inline css::computed::BackgroundSize
+    ForwardInheritedValue(const css::computed::BackgroundSize &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -508,7 +509,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline RepeatStyle ForwardInheritedValue(const RepeatStyle &value) noexcept
+  KRYS_NODISCARD inline css::computed::RepeatStyle
+    ForwardInheritedValue(const css::computed::RepeatStyle &value) noexcept
   {
     auto copy = value;
     return copy;

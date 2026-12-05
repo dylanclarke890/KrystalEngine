@@ -2005,14 +2005,14 @@
           "background-clip",
           "background-color"
         ],
-        "parser-function": "ConsumeBackgroundShorthand",
+        "parser-function": "parse_property::ConsumeBackgroundShorthand",
         "parser-grammar": "<bg-layer># , <final-bg-layer>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-backgrounds",
-        "url": "https://drafts.csswg.org/css-backgrounds/#propdef-background"
+        "url": "https://drafts.csswg.org/css-backgrounds-4/#propdef-background"
       }
     },
     "background-attachment": {
@@ -2022,7 +2022,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Attachment",
-        "coordinated-value-list-property-item-type": "web::FillAttachment",
+        "coordinated-value-list-property-item-type": "css::computed::FillAttachment",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -2035,7 +2035,7 @@
       },
       "specification": {
         "module": "css-backgrounds",
-        "url": "https://drafts.csswg.org/css-backgrounds/#propdef-background-attachment"
+        "url": "https://drafts.csswg.org/css-backgrounds-4/#propdef-background-attachment"
       }
     },
     "background-blend-mode": {
@@ -2100,7 +2100,7 @@
         {
           "value": "border-area",
           "status": "experimental",
-          "url": "https://drafts.csswg.org/css-backgrounds-4/#background-clip"
+          "url": "https://drafts.csswg.org/css-backgrounds-4/#propdef-background-clip"
         },
         {
           "value": "text",
@@ -2110,7 +2110,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Clip",
-        "coordinated-value-list-property-item-type": "web::FillBox",
+        "coordinated-value-list-property-item-type": "css::computed::FillBox",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -2140,7 +2140,7 @@
       },
       "specification": {
         "module": "css-backgrounds",
-        "url": "https://drafts.csswg.org/css-backgrounds/#propdef-background-color"
+        "url": "https://drafts.csswg.org/css-backgrounds-4/#propdef-background-color"
       }
     },
     "background-image": {
@@ -2166,7 +2166,7 @@
       },
       "specification": {
         "module": "css-backgrounds",
-        "url": "https://drafts.csswg.org/css-backgrounds/#propdef-background-image"
+        "url": "https://drafts.csswg.org/css-backgrounds-4/#propdef-background-image"
       }
     },
     "background-origin": {
@@ -2177,7 +2177,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Origin",
-        "coordinated-value-list-property-item-type": "web::FillBox",
+        "coordinated-value-list-property-item-type": "css::computed::FillBox",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -2190,7 +2190,7 @@
       },
       "specification": {
         "module": "css-backgrounds",
-        "url": "https://drafts.csswg.org/css-backgrounds/#propdef-background-origin"
+        "url": "https://drafts.csswg.org/css-backgrounds-4/#propdef-background-origin"
       }
     },
     "background-position": {
@@ -2199,14 +2199,14 @@
       "codegen-properties": {
         "longhands": ["background-position-x", "background-position-y"],
         "accepts-quirky-length": true,
-        "parser-function": "ConsumeBackgroundPositionShorthand",
+        "parser-function": "parse_property::ConsumeBackgroundPositionShorthand",
         "parser-grammar": "<bg-position>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-backgrounds",
-        "url": "https://drafts.csswg.org/css-backgrounds/#propdef-background-position"
+        "url": "https://drafts.csswg.org/css-backgrounds-4/#propdef-background-position"
       }
     },
     "background-position-x": {
@@ -2265,7 +2265,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Repeat",
-        "coordinated-value-list-property-item-type": "style::RepeatStyle",
+        "coordinated-value-list-property-item-type": "css::computed::RepeatStyle",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -2276,7 +2276,7 @@
       },
       "specification": {
         "module": "css-backgrounds",
-        "url": "https://www.w3.org/TR/css3-background/#background-repeat"
+        "url": "https://drafts.csswg.org/css-backgrounds-4/#propdef-background-repeat"
       }
     },
     "background-size": {
@@ -2286,7 +2286,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Size",
-        "coordinated-value-list-property-item-type": "style::BackgroundSize",
+        "coordinated-value-list-property-item-type": "css::computed::BackgroundSize",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -2299,7 +2299,7 @@
       },
       "specification": {
         "module": "css-backgrounds",
-        "url": "https://www.w3.org/TR/css3-background/#background-size"
+        "url": "https://drafts.csswg.org/css-backgrounds-4/#propdef-background-size"
       }
     },
     "baseline-shift": {
@@ -5684,7 +5684,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Clip",
-        "coordinated-value-list-property-item-type": "web::FillBox",
+        "coordinated-value-list-property-item-type": "css::computed::FillBox",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "parser-grammar": "<single-mask-clip>#"
@@ -5781,7 +5781,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Origin",
-        "coordinated-value-list-property-item-type": "web::FillBox",
+        "coordinated-value-list-property-item-type": "css::computed::FillBox",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "parser-grammar": "<single-mask-origin>#"
@@ -5860,7 +5860,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Repeat",
-        "coordinated-value-list-property-item-type": "style::RepeatStyle",
+        "coordinated-value-list-property-item-type": "css::computed::RepeatStyle",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "parser-grammar": "<single-mask-repeat>#"
@@ -5877,7 +5877,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Size",
-        "coordinated-value-list-property-item-type": "style::BackgroundSize",
+        "coordinated-value-list-property-item-type": "css::computed::BackgroundSize",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "parser-grammar": "<single-mask-size>#"

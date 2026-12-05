@@ -427,7 +427,7 @@ namespace krys::web
     return _computedStyle.Transitions();
   }
 
-  inline const style::BackgroundLayers &RenderStyleBase::BackgroundLayers() const noexcept
+  inline const css::computed::BackgroundLayers &RenderStyleBase::BackgroundLayers() const noexcept
   {
     return _computedStyle.BackgroundLayers();
   }

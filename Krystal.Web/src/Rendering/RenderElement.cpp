@@ -479,7 +479,7 @@ namespace krys::web
       return krys::SwitchOn(
         layer.GetSize(), [](const css::keywords::Contain &) { return true; },
         [](const css::keywords::Cover &) { return true; },
-        [&](const style::BackgroundSize::LengthSize &size)
+        [&](const css::computed::BackgroundSize::LengthSize &size)
         {
           if (size.Width().IsPercentOrCalculated() || size.Height().IsPercentOrCalculated())
           {
@@ -1147,8 +1147,8 @@ namespace krys::web
     // FIXME: Outline counting, once there's any.
 
     // FIXME: A fixed root background composited on its own isn't slow.
-    bool newStyleSlowScroll =
-      style::HasImageWithAttachment(newStyle.BackgroundLayers(), FillAttachment::FixedBackground);
+    bool newStyleSlowScroll = style::HasImageWithAttachment(newStyle.BackgroundLayers(),
+                                                            css::computed::FillAttachment::FixedBackground);
 
     auto &frameView = View().FrameView();
     if (frameView.HasSlowRepaintObject(*this))

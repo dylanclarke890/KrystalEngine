@@ -28,7 +28,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <repeat-style> = repeat-x@(alias=[repeat no-repeat]) | repeat-y@(alias=[no-repeat repeat]) | [repeat |
   // space | round | no-repeat]{1,2} https://www.w3.org/TR/css-backgrounds-3/#typedef-repeat-style
@@ -73,14 +73,17 @@ namespace krys::web::style
       return X() == other && Y() == other;
     }
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<RepeatStyle>
+  struct CSSValueConversion<css::computed::RepeatStyle>
   {
-    KRYS_NODISCARD RepeatStyle operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::RepeatStyle operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::RepeatStyle)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::RepeatStyle)

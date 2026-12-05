@@ -2247,8 +2247,8 @@ namespace krys::web
     BackgroundPainter painter {*this, paintInfo};
     if (backgroundObject != this)
     {
-      painter.SetOverrideClip(FillBox::BorderBox);
-      painter.SetOverrideOrigin(FillBox::BorderBox);
+      painter.SetOverrideClip(css::computed::FillBox::BorderBox);
+      painter.SetOverrideOrigin(css::computed::FillBox::BorderBox);
     }
     painter.PaintFillLayers(color, bgLayers, fillRect, BleedAvoidance::None, compositeOp, backgroundObject);
   }

@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Backgrounds/RepeatStyle.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Computed/RepeatStyle.hpp"
 
 #include "Krystal.Web/Css/Values/BackgroundRepeatValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -33,13 +33,13 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-
-  RepeatStyle CSSValueConversion<RepeatStyle>::operator()(BuilderState &state,
-                                                          const css::Value &value) noexcept
+  css::computed::RepeatStyle
+    CSSValueConversion<css::computed::RepeatStyle>::operator()(BuilderState &state,
+                                                               const css::Value &value) noexcept
   {
     if (auto *repeatValue = DynamicDowncast<css::BackgroundRepeatValue>(value))
     {
-      return RepeatStyle {.Values {
+      return css::computed::RepeatStyle {.Values {
         FromValueId<FillRepeat>(repeatValue->XValue()),
         FromValueId<FillRepeat>(repeatValue->YValue()),
       }};
@@ -49,7 +49,7 @@ namespace krys::web::style
     auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
     if (!primitiveValue)
     {
-      return RepeatStyle {.Values {
+      return css::computed::RepeatStyle {.Values {
         FillRepeat::Repeat,
         FillRepeat::Repeat,
       }};
@@ -57,21 +57,21 @@ namespace krys::web::style
 
     if (primitiveValue->ValueId() == css::ValueId::RepeatX)
     {
-      return RepeatStyle {.Values {
+      return css::computed::RepeatStyle {.Values {
         FillRepeat::Repeat,
         FillRepeat::NoRepeat,
       }};
     }
     if (primitiveValue->ValueId() == css::ValueId::RepeatY)
     {
-      return RepeatStyle {.Values {
+      return css::computed::RepeatStyle {.Values {
         FillRepeat::NoRepeat,
         FillRepeat::Repeat,
       }};
     }
 
     auto repeat = ConvertCSSValueToStyle<FillRepeat>(state, *primitiveValue);
-    return RepeatStyle {.Values {
+    return css::computed::RepeatStyle {.Values {
       repeat,
       repeat,
     }};

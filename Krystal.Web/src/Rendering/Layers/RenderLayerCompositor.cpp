@@ -29,6 +29,7 @@
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
@@ -48,7 +49,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/Difference.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/FillLayers.hpp"
 #include <algorithm>
 
 namespace krys::web

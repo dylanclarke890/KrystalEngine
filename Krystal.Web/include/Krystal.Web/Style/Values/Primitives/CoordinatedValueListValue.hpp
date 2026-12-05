@@ -82,7 +82,7 @@ namespace krys::web::style
   {                                                                                                          \
     return Value.Is##uppercaseName##Filled();                                                                \
   }                                                                                                          \
-  KRYS_NODISCARD CoordinatedValueListPropertyState State() const noexcept                                    \
+  KRYS_NODISCARD ::krys::web::style::CoordinatedValueListPropertyState State() const noexcept                \
   {                                                                                                          \
     return Value.uppercaseName##State();                                                                     \
   }
@@ -284,25 +284,27 @@ namespace krys::web::style
 
 #define KRYS_DECLARE_COORDINATED_VALUE_LIST_IS_SET_AND_IS_FILLED_MEMBERS(ownerType, property, type,          \
                                                                          lowercaseName, uppercaseName)       \
-  uint8 _##lowercaseName##State : 2 {static_cast<uint8>(CoordinatedValueListPropertyState::Unset)};
+  uint8 _##lowercaseName##State                                                                              \
+    : 2 {static_cast<uint8>(::krys::web::style::CoordinatedValueListPropertyState::Unset)};
 
 #define KRYS_INTERNAL_DECLARE_COORDINATED_VALUE_LIST_GETTER_AND_SETTERS_COMMON(ownerType, property, type,    \
                                                                                lowercaseName, uppercaseName) \
-  KRYS_NODISCARD CoordinatedValueListPropertyState uppercaseName##State() const noexcept                     \
+  KRYS_NODISCARD ::krys::web::style::CoordinatedValueListPropertyState uppercaseName##State() const noexcept \
   {                                                                                                          \
-    return static_cast<CoordinatedValueListPropertyState>(Data()._##lowercaseName##State);                   \
+    return static_cast<::krys::web::style::CoordinatedValueListPropertyState>(                               \
+      Data()._##lowercaseName##State);                                                                       \
   }                                                                                                          \
   KRYS_NODISCARD bool Is##uppercaseName##Unset() const noexcept                                              \
   {                                                                                                          \
-    return uppercaseName##State() == CoordinatedValueListPropertyState::Unset;                               \
+    return uppercaseName##State() == ::krys::web::style::CoordinatedValueListPropertyState::Unset;           \
   }                                                                                                          \
   KRYS_NODISCARD bool Is##uppercaseName##Set() const noexcept                                                \
   {                                                                                                          \
-    return uppercaseName##State() == CoordinatedValueListPropertyState::Set;                                 \
+    return uppercaseName##State() == ::krys::web::style::CoordinatedValueListPropertyState::Set;             \
   }                                                                                                          \
   KRYS_NODISCARD bool Is##uppercaseName##Filled() const noexcept                                             \
   {                                                                                                          \
-    return uppercaseName##State() == CoordinatedValueListPropertyState::Filled;                              \
+    return uppercaseName##State() == ::krys::web::style::CoordinatedValueListPropertyState::Filled;          \
   }
 
 #define KRYS_DECLARE_COORDINATED_VALUE_LIST_GETTER_AND_SETTERS_REFERENCE(ownerType, property, type,          \
@@ -310,17 +312,20 @@ namespace krys::web::style
   void Clear##uppercaseName() noexcept                                                                       \
   {                                                                                                          \
     Data()._##lowercaseName = ownerType::Initial##uppercaseName();                                           \
-    Data()._##lowercaseName##State = static_cast<uint8>(CoordinatedValueListPropertyState::Unset);           \
+    Data()._##lowercaseName##State =                                                                         \
+      static_cast<uint8>(::krys::web::style::CoordinatedValueListPropertyState::Unset);                      \
   }                                                                                                          \
   void Set##uppercaseName(type &&lowercaseName) noexcept                                                     \
   {                                                                                                          \
     Data()._##lowercaseName = krys::move(lowercaseName);                                                     \
-    Data()._##lowercaseName##State = static_cast<uint8>(CoordinatedValueListPropertyState::Set);             \
+    Data()._##lowercaseName##State =                                                                         \
+      static_cast<uint8>(::krys::web::style::CoordinatedValueListPropertyState::Set);                        \
   }                                                                                                          \
   void Fill##uppercaseName(type &&lowercaseName) noexcept                                                    \
   {                                                                                                          \
     Data()._##lowercaseName = krys::move(lowercaseName);                                                     \
-    Data()._##lowercaseName##State = static_cast<uint8>(CoordinatedValueListPropertyState::Filled);          \
+    Data()._##lowercaseName##State =                                                                         \
+      static_cast<uint8>(::krys::web::style::CoordinatedValueListPropertyState::Filled);                     \
   }                                                                                                          \
   KRYS_INTERNAL_DECLARE_COORDINATED_VALUE_LIST_GETTER_AND_SETTERS_COMMON(ownerType, property, type,          \
                                                                          lowercaseName, uppercaseName)
@@ -330,17 +335,20 @@ namespace krys::web::style
   void Clear##uppercaseName() noexcept                                                                       \
   {                                                                                                          \
     Data()._##lowercaseName = ownerType::Initial##uppercaseName();                                           \
-    Data()._##lowercaseName##State = static_cast<uint8>(CoordinatedValueListPropertyState::Unset);           \
+    Data()._##lowercaseName##State =                                                                         \
+      static_cast<uint8>(::krys::web::style::CoordinatedValueListPropertyState::Unset);                      \
   }                                                                                                          \
   void Set##uppercaseName(type lowercaseName) noexcept                                                       \
   {                                                                                                          \
     Data()._##lowercaseName = lowercaseName;                                                                 \
-    Data()._##lowercaseName##State = static_cast<uint8>(CoordinatedValueListPropertyState::Set);             \
+    Data()._##lowercaseName##State =                                                                         \
+      static_cast<uint8>(::krys::web::style::CoordinatedValueListPropertyState::Set);                        \
   }                                                                                                          \
   void Fill##uppercaseName(type lowercaseName) noexcept                                                      \
   {                                                                                                          \
     Data()._##lowercaseName = lowercaseName;                                                                 \
-    Data()._##lowercaseName##State = static_cast<uint8>(CoordinatedValueListPropertyState::Filled);          \
+    Data()._##lowercaseName##State =                                                                         \
+      static_cast<uint8>(::krys::web::style::CoordinatedValueListPropertyState::Filled);                     \
   }                                                                                                          \
   KRYS_INTERNAL_DECLARE_COORDINATED_VALUE_LIST_GETTER_AND_SETTERS_COMMON(ownerType, property, type,          \
                                                                          lowercaseName, uppercaseName)
@@ -350,17 +358,20 @@ namespace krys::web::style
   void Clear##uppercaseName() noexcept                                                                       \
   {                                                                                                          \
     Data()._##lowercaseName = static_cast<uint8>(ownerType::Initial##uppercaseName());                       \
-    Data()._##lowercaseName##State = static_cast<uint8>(CoordinatedValueListPropertyState::Unset);           \
+    Data()._##lowercaseName##State =                                                                         \
+      static_cast<uint8>(::krys::web::style::CoordinatedValueListPropertyState::Unset);                      \
   }                                                                                                          \
   void Set##uppercaseName(type lowercaseName) noexcept                                                       \
   {                                                                                                          \
     Data()._##lowercaseName = static_cast<uint8>(lowercaseName);                                             \
-    Data()._##lowercaseName##State = static_cast<uint8>(CoordinatedValueListPropertyState::Set);             \
+    Data()._##lowercaseName##State =                                                                         \
+      static_cast<uint8>(::krys::web::style::CoordinatedValueListPropertyState::Set);                        \
   }                                                                                                          \
   void Fill##uppercaseName(type lowercaseName) noexcept                                                      \
   {                                                                                                          \
     Data()._##lowercaseName = static_cast<uint8>(lowercaseName);                                             \
-    Data()._##lowercaseName##State = static_cast<uint8>(CoordinatedValueListPropertyState::Filled);          \
+    Data()._##lowercaseName##State =                                                                         \
+      static_cast<uint8>(::krys::web::style::CoordinatedValueListPropertyState::Filled);                     \
   }                                                                                                          \
   KRYS_INTERNAL_DECLARE_COORDINATED_VALUE_LIST_GETTER_AND_SETTERS_COMMON(ownerType, property, type,          \
                                                                          lowercaseName, uppercaseName)

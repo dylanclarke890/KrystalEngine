@@ -254,7 +254,7 @@ namespace krys::web
     return _computedStyle.EnsureTransitions();
   }
 
-  inline style::BackgroundLayers &RenderStyleBase::EnsureBackgroundLayers() noexcept
+  inline css::computed::BackgroundLayers &RenderStyleBase::EnsureBackgroundLayers() noexcept
   {
     return _computedStyle.EnsureBackgroundLayers();
   }
@@ -264,7 +264,7 @@ namespace krys::web
     return _computedStyle.EnsureMaskLayers();
   }
 
-  inline void RenderStyleBase::SetBackgroundLayers(style::BackgroundLayers &&layers) noexcept
+  inline void RenderStyleBase::SetBackgroundLayers(css::computed::BackgroundLayers &&layers) noexcept
   {
     _computedStyle.SetBackgroundLayers(krys::move(layers));
   }

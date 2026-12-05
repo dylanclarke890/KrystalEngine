@@ -32,6 +32,8 @@
 
 namespace krys::web::css
 {
+  class PropertyShorthand;
+  struct PropertyParserResult;
   struct PropertyParserState;
   class TokenRange;
   class Value;
@@ -56,54 +58,16 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-backgrounds/#typedef-repeat-style
     KRYS_NODISCARD RefPtr<Value> ConsumeRepeatStyle(TokenRange &tokens, PropertyParserState &state) noexcept;
 
-    // MARK: Utilities for filling in rects / quads in the "margin" form.
+    /// @brief Parses the `background` shorthand into its longhands.
+    // https://drafts.csswg.org/css-backgrounds-4/#propdef-background
+    KRYS_NODISCARD bool ConsumeBackgroundShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                   const PropertyShorthand &shorthand,
+                                                   PropertyParserResult &result) noexcept;
 
-    // - if only 1 value, `a`, is provided, set top, bottom, right & left to `a`.
-    // - if only 2 values, `a` and `b` are provided, set top & bottom to `a`, right & left to `b`.
-    // - if only 3 values, `a`, `b`, and `c` are provided, set top to `a`, right to `b`, bottom to `c`, & left
-    // to `b`.
-
-    template <typename Container, typename T>
-    KRYS_NODISCARD Container CompleteQuad(const T &a) noexcept
-    {
-      return Container {a, a, a, a};
-    }
-
-    template <typename Container, typename T>
-    KRYS_NODISCARD Container CompleteQuad(const T &a, const T &b) noexcept
-    {
-      return Container {a, b, a, b};
-    }
-
-    template <typename Container, typename T>
-    KRYS_NODISCARD Container CompleteQuad(T a, const T &b, T c) noexcept
-    {
-      return Container {krys::move(a), b, krys::move(c), b};
-    }
-
-    template <typename Container, typename T>
-    KRYS_NODISCARD Container CompleteQuadFromArray(Array<Maybe<T>, 4uz> optionals) noexcept
-    {
-      krys_debug_assert(optionals[0].has_value());
-
-      if (!optionals[1])
-      {
-        return CompleteQuad<Container>(krys::move(*optionals[0]));
-      }
-
-      if (!optionals[2])
-      {
-        return CompleteQuad<Container>(krys::move(*optionals[0]), krys::move(*optionals[1]));
-      }
-
-      if (!optionals[3])
-      {
-        return CompleteQuad<Container>(krys::move(*optionals[0]), krys::move(*optionals[1]),
-                                       krys::move(*optionals[2]));
-      }
-
-      return Container {krys::move(*optionals[0]), krys::move(*optionals[1]), krys::move(*optionals[2]),
-                        krys::move(*optionals[3])};
-    }
+    /// @brief Parses the `background-position` shorthand into its longhands.
+    // https://drafts.csswg.org/css-backgrounds-4/#propdef-background-position
+    KRYS_NODISCARD bool ConsumeBackgroundPositionShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                           const PropertyShorthand &shorthand,
+                                                           PropertyParserResult &result) noexcept;
   }
 }

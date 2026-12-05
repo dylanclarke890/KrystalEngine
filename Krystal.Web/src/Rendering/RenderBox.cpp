@@ -6514,13 +6514,13 @@ namespace krys::web
   bool RenderBox::BackgroundHasOpaqueTopLayer() const noexcept
   {
     const auto &topLayer = Style().BackgroundLayers().UsedFirst();
-    if (topLayer.GetClip() != FillBox::BorderBox)
+    if (topLayer.GetClip() != css::computed::FillBox::BorderBox)
     {
       return false;
     }
 
     // Clipped with local scrolling
-    if (HasNonVisibleOverflow() && topLayer.GetAttachment() == FillAttachment::LocalBackground)
+    if (HasNonVisibleOverflow() && topLayer.GetAttachment() == css::computed::FillAttachment::LocalBackground)
     {
       return false;
     }

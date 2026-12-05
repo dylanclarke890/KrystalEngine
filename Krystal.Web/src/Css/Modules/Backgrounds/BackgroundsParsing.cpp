@@ -1,0 +1,476 @@
+﻿/*
+ * Copyright (C) 2016-2025 Apple Inc. All rights reserved.
+ * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#include "Krystal.Web/Css/Modules/Backgrounds/BackgroundsParsing.hpp"
+#include "Krystal.Web/Css/Calc/TreeParser.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
+#include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/NumberDefinitions.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/PercentageDefinitions.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/Position.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/BackgroundRepeatValue.hpp"
+#include "Krystal.Web/Css/Values/PositionValue.hpp"
+#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/ValueList.hpp"
+#include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
+#include "Krystal.Web/Css/Values/ValuePair.hpp"
+
+namespace krys::web::css::parse_property
+{
+  // MARK: - Background Size
+
+  template <PropertyId property>
+  KRYS_NODISCARD static RefPtr<Value> ConsumeBackgroundSize(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept
+  {
+    // <bg-size> = [ <length-percentage [0,∞]> | auto ]{1,2} | cover | contain
+    // https://drafts.csswg.org/css-backgrounds/#propdef-background-size
+
+    if (IdentMatches<ValueId::Contain, ValueId::Cover>(tokens.Peek().ValueId()))
+    {
+      return ConsumeIdent(tokens);
+    }
+
+    bool shouldCoalesce = true;
+    RefPtr<PrimitiveValue> horizontal = ConsumeIdent<ValueId::Auto>(tokens);
+    if (!horizontal)
+    {
+      horizontal = PrimitiveValueResolver<LengthPercentage<NonNegative>>::ConsumeAndResolve(tokens, state);
+
+      if (!horizontal)
+      {
+        return nullptr;
+      }
+      shouldCoalesce = false;
+    }
+
+    RefPtr<PrimitiveValue> vertical;
+    if (!tokens.IsAtEnd())
+    {
+      vertical = ConsumeIdent<ValueId::Auto>(tokens);
+      if (!vertical)
+      {
+        vertical = PrimitiveValueResolver<LengthPercentage<NonNegative>>::ConsumeAndResolve(tokens, state);
+      }
+    }
+    if (!vertical)
+    {
+      if constexpr (property == PropertyId::BackgroundSize)
+      {
+        vertical = PrimitiveValue::Create(ValueId::Auto);
+      }
+      else if constexpr (property == PropertyId::MaskSize)
+      {
+        return horizontal;
+      }
+    }
+
+    if (shouldCoalesce)
+    {
+      return ValuePair::Create(krys::move(horizontal), krys::move(vertical));
+    }
+
+    return ValuePair::CreateNonCoalescing(krys::move(horizontal), krys::move(vertical));
+  }
+
+  RefPtr<Value> ConsumeSingleBackgroundSize(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    // <single-background-size> = <bg-size>
+    // https://drafts.csswg.org/css-backgrounds/#background-size
+
+    return ConsumeBackgroundSize<PropertyId::BackgroundSize>(tokens, state);
+  }
+
+  RefPtr<Value> ConsumeSingleMaskSize(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    // <single-mask-size> = <bg-size>
+    // https://drafts.csswg.org/css-masking-1/#the-mask-size
+
+    return ConsumeBackgroundSize<PropertyId::MaskSize>(tokens, state);
+  }
+
+  // MARK: - Background Repeat
+
+  RefPtr<Value> ConsumeRepeatStyle(TokenRange &tokens, PropertyParserState &) noexcept
+  {
+    // <repeat-style> = repeat-x | repeat-y | [repeat | space | round | no-repeat]{1,2}
+    // https://drafts.csswg.org/css-backgrounds/#typedef-repeat-style
+
+    if (ConsumeIdentRaw<ValueId::RepeatX>(tokens))
+    {
+      return BackgroundRepeatValue::Create(ValueId::Repeat, ValueId::NoRepeat);
+    }
+
+    if (ConsumeIdentRaw<ValueId::RepeatY>(tokens))
+    {
+      return BackgroundRepeatValue::Create(ValueId::NoRepeat, ValueId::Repeat);
+    }
+
+    auto value1 = ConsumeIdentRaw<ValueId::Repeat, ValueId::NoRepeat, ValueId::Round, ValueId::Space>(tokens);
+    if (!value1)
+    {
+      return nullptr;
+    }
+
+    auto value2 = ConsumeIdentRaw<ValueId::Repeat, ValueId::NoRepeat, ValueId::Round, ValueId::Space>(tokens);
+    if (!value2)
+    {
+      value2 = value1;
+    }
+
+    return BackgroundRepeatValue::Create(*value1, *value2);
+  }
+
+  bool ConsumeBackgroundShorthand(TokenRange &tokens, PropertyParserState &state,
+                                  const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
+  {
+    krys_debug_assert(shorthand.Id() == state.CurrentProperty);
+
+    auto ConsumeBackgroundComponent = [&](PropertyId property) -> RefPtr<Value>
+    {
+      switch (property)
+      {
+        // background-*
+        case PropertyId::BackgroundClip:
+        {
+          return PropertyParsing::ConsumeSingleBackgroundClip(tokens);
+        }
+        case PropertyId::BackgroundBlendMode:
+        {
+          return PropertyParsing::ConsumeSingleBackgroundBlendMode(tokens);
+        }
+        case PropertyId::BackgroundAttachment:
+        {
+          return PropertyParsing::ConsumeSingleBackgroundAttachment(tokens);
+        }
+        case PropertyId::BackgroundOrigin:
+        {
+          return PropertyParsing::ConsumeSingleBackgroundOrigin(tokens);
+        }
+        case PropertyId::BackgroundImage:
+        {
+          return PropertyParsing::ConsumeSingleBackgroundImage(tokens, state);
+        }
+        case PropertyId::BackgroundRepeat:
+        {
+          return PropertyParsing::ConsumeSingleBackgroundRepeat(tokens, state);
+        }
+        case PropertyId::BackgroundPositionX:
+        {
+          return PropertyParsing::ConsumeSingleBackgroundPositionX(tokens, state);
+        }
+        case PropertyId::BackgroundPositionY:
+        {
+          return PropertyParsing::ConsumeSingleBackgroundPositionY(tokens, state);
+        }
+        case PropertyId::BackgroundSize:
+        {
+          return ConsumeSingleBackgroundSize(tokens, state);
+        }
+        case PropertyId::BackgroundColor:
+        {
+          return ConsumeColor(tokens, state);
+        }
+
+        // mask-*
+        case PropertyId::MaskComposite:
+        {
+          return PropertyParsing::ConsumeSingleMaskComposite(tokens);
+        }
+        case PropertyId::MaskOrigin:
+        {
+          return PropertyParsing::ConsumeSingleMaskOrigin(tokens);
+        }
+        case PropertyId::MaskClip:
+        {
+          return PropertyParsing::ConsumeSingleMaskClip(tokens);
+        }
+        case PropertyId::MaskImage:
+        {
+          return PropertyParsing::ConsumeSingleMaskImage(tokens, state);
+        }
+        case PropertyId::MaskMode:
+        {
+          return PropertyParsing::ConsumeSingleMaskMode(tokens);
+        }
+        case PropertyId::MaskRepeat:
+        {
+          return PropertyParsing::ConsumeSingleMaskRepeat(tokens, state);
+        }
+        case PropertyId::MaskSize:
+        {
+          return ConsumeSingleMaskSize(tokens, state);
+        }
+
+        // -webkit-mask-*
+        case PropertyId::InternalMaskPositionX:
+        {
+          return PropertyParsing::ConsumeSingleWebkitMaskPositionX(tokens, state);
+        }
+        case PropertyId::InternalMaskPositionY:
+        {
+          return PropertyParsing::ConsumeSingleWebkitMaskPositionY(tokens, state);
+        }
+
+        default:
+        {
+          return nullptr;
+        }
+      };
+    };
+
+    auto shorthandProperties = shorthand.Properties();
+    size_t longhandCount = shorthand.Size();
+
+    // mask resets mask-border properties outside of this method.
+    if (shorthand.Id() == PropertyId::Mask)
+    {
+      longhandCount -= MaskBorderShorthand().Size();
+    }
+
+    Array<ValueListBuilder, 10uz> longhands;
+    krys_debug_assert(longhandCount <= 10uz);
+
+    do
+    {
+      bool lastParsedWasPosition = false;
+      bool clipIsBorderArea = false;
+
+      Array<bool, 10uz> parsedLonghand = {};
+      RefPtr<Value> originValue;
+      do
+      {
+        bool foundProperty = false;
+        for (size_t i = 0uz; i < longhandCount; ++i)
+        {
+          if (parsedLonghand[i])
+          {
+            continue;
+          }
+
+          RefPtr<Value> value;
+          RefPtr<Value> valueY;
+          PropertyId property = shorthandProperties[i];
+
+          if (property == PropertyId::BackgroundPositionX || property == PropertyId::InternalMaskPositionX)
+          {
+            // Note: This assumes y properties (for example background-position-y) follow the x properties
+            // in the shorthand array.
+            auto position = ConsumeBackgroundPositionUnresolved(tokens, state);
+            if (!position)
+            {
+              continue;
+            }
+
+            auto [positionX, positionY] = Split(krys::move(*position));
+            value = PositionXValue::Create(krys::move(positionX));
+            valueY = PositionYValue::Create(krys::move(positionY));
+          }
+          else if (property == PropertyId::BackgroundSize)
+          {
+            if (!ConsumeSlash(tokens))
+            {
+              continue;
+            }
+
+            if (!lastParsedWasPosition)
+            {
+              return false;
+            }
+
+            value = ConsumeSingleBackgroundSize(tokens, state);
+            if (!value)
+            {
+              return false;
+            }
+          }
+          else if (property == PropertyId::MaskSize)
+          {
+            if (!ConsumeSlash(tokens))
+            {
+              continue;
+            }
+
+            if (!lastParsedWasPosition)
+            {
+              return false;
+            }
+
+            value = ConsumeSingleMaskSize(tokens, state);
+            if (!value)
+            {
+              return false;
+            }
+          }
+          else if (property == PropertyId::BackgroundPositionY
+                   || property == PropertyId::InternalMaskPositionY)
+          {
+            continue;
+          }
+          else
+          {
+            value = ConsumeBackgroundComponent(property);
+          }
+          if (value)
+          {
+            if (property == PropertyId::BackgroundOrigin || property == PropertyId::MaskOrigin)
+            {
+              originValue = value;
+            }
+            else if (property == PropertyId::BackgroundClip)
+            {
+              clipIsBorderArea = value->ValueId() == ValueId::BorderArea;
+            }
+
+            parsedLonghand[i] = true;
+            foundProperty = true;
+
+            longhands[i].push_back(krys::move(value));
+            lastParsedWasPosition = valueY != nullptr;
+            if (valueY)
+            {
+              parsedLonghand[i + 1uz] = true;
+              longhands[i + 1uz].push_back(krys::move(valueY));
+            }
+          }
+        }
+
+        if (!foundProperty)
+        {
+          return false;
+        }
+      } while (!tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Comma);
+
+      for (size_t i = 0uz; i < longhandCount; ++i)
+      {
+        auto property = shorthandProperties[i];
+        if (property == PropertyId::BackgroundColor && !tokens.IsAtEnd())
+        {
+          if (parsedLonghand[i])
+          {
+            return false; // Colors are only allowed in the last layer.
+          }
+          continue;
+        }
+
+        if ((property == PropertyId::BackgroundClip || property == PropertyId::MaskClip) && !parsedLonghand[i]
+            && originValue)
+        {
+          longhands[i].push_back(krys::move(originValue));
+          continue;
+        }
+
+        if (clipIsBorderArea && (property == PropertyId::BackgroundOrigin) && !parsedLonghand[i])
+        {
+          longhands[i].push_back(PrimitiveValue::Create(ValueId::BorderBox));
+          continue;
+        }
+
+        if (!parsedLonghand[i])
+        {
+          longhands[i].push_back(ShareRef(PrimitiveValue::ImplicitInitialValue()));
+        }
+      }
+    } while (ConsumeComma(tokens));
+
+    if (!tokens.IsAtEnd())
+    {
+      return false;
+    }
+
+    for (size_t i = 0uz; i < longhandCount; ++i)
+    {
+      auto property = shorthandProperties[i];
+      if (longhands[i].size() == 1uz)
+      {
+        result.AddPropertyForCurrentShorthand(state, property, krys::move(longhands[i][0]));
+      }
+      else
+      {
+        result.AddPropertyForCurrentShorthand(state, property,
+                                              ValueList::CreateCommaSeparated(krys::move(longhands[i])));
+      }
+    }
+
+    return true;
+  }
+
+  bool ConsumeBackgroundPositionShorthand(TokenRange &tokens, PropertyParserState &state,
+                                          const PropertyShorthand &shorthand,
+                                          PropertyParserResult &result) noexcept
+  {
+    krys_debug_assert(shorthand.Id() == state.CurrentProperty);
+
+    ValueListBuilder x;
+    ValueListBuilder y;
+    do
+    {
+      auto position = ConsumeBackgroundPositionUnresolved(tokens, state);
+      if (!position)
+      {
+        return false;
+      }
+
+      auto [positionX, positionY] = Split(krys::move(*position));
+      x.push_back(PositionXValue::Create(krys::move(positionX)));
+      y.push_back(PositionYValue::Create(krys::move(positionY)));
+    } while (ConsumeComma(tokens));
+
+    if (!tokens.IsAtEnd())
+    {
+      return false;
+    }
+
+    RefPtr<Value> resultX;
+    RefPtr<Value> resultY;
+    if (x.size() == 1uz)
+    {
+      resultX = krys::move(x[0]);
+      resultY = krys::move(y[0]);
+    }
+    else
+    {
+      resultX = ValueList::CreateCommaSeparated(krys::move(x));
+      resultY = ValueList::CreateCommaSeparated(krys::move(y));
+    }
+
+    auto longhands = shorthand.Properties();
+    result.AddPropertyForCurrentShorthand(state, longhands[0], krys::move(resultX));
+    result.AddPropertyForCurrentShorthand(state, longhands[1], krys::move(resultY));
+
+    return true;
+  }
+}
