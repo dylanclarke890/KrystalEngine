@@ -8,8 +8,6 @@
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/Geometry/DOMRectList.hpp"
-#include "Krystal.Web/ResizeObserver/ResizeObserver.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/TypedOM/ComputedStylePropertyMapReadOnly.hpp"
 #include "Krystal.Web/Css/TypedOM/StylePropertyMap.hpp"
@@ -47,6 +45,7 @@
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Geometry/DOMRectList.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomElement.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomElementRegistry.hpp"
@@ -97,6 +96,7 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include "Krystal.Web/ResizeObserver/ResizeObserver.hpp"
 #include "Krystal.Web/Style/Change.hpp"
 #include "Krystal.Web/Style/Invalidation/ChildChangeInvalidation.hpp"
 #include "Krystal.Web/Style/Invalidation/Invalidator.hpp"
@@ -2423,7 +2423,7 @@ namespace krys::web
     // From the furthest ancestor down, each style resolved and cached for the next to inherit from.
     for (auto &element : elementsRequiringComputedStyle | std::views::reverse)
     {
-      if (computedStyle && computedStyle->ContainerType() != ContainerType::Normal
+      if (computedStyle && computedStyle->ContainerType() != css::computed::ContainerType::Normal
           && mode != ResolveComputedStyleMode::Editability)
       {
         // Container queries are only resolved by a full style update, so one is done instead.

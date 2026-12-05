@@ -606,12 +606,12 @@ namespace krys::web
     }
 
     auto contentVisibility = renderBox.Style().ContentVisibility();
-    if (contentVisibility == ContentVisibility::Hidden && IsVisiblityHiddenIgnored())
+    if (contentVisibility == css::computed::ContentVisibility::Hidden && IsVisiblityHiddenIgnored())
     {
       return false;
     }
 
-    if (contentVisibility == ContentVisibility::Auto && IsVisiblityAutoIgnored())
+    if (contentVisibility == css::computed::ContentVisibility::Auto && IsVisiblityAutoIgnored())
     {
       return false;
     }

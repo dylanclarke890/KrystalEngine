@@ -139,7 +139,8 @@ namespace krys::web::html::tests
     {
       REQUIRE(content.Renderer());
       CHECK(content.Renderer()->IsSkippedContent());
-      CHECK(ContentSlot(details).GetRenderStyle()->UsedContentVisibility() == ContentVisibility::Hidden);
+      CHECK(ContentSlot(details).GetRenderStyle()->UsedContentVisibility()
+            == css::computed::ContentVisibility::Hidden);
 
       details.Open(true);
       (void)document.UpdateLayoutIgnorePendingStylesheets();

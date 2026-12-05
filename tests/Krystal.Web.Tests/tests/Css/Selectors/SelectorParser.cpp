@@ -181,7 +181,7 @@ namespace krys::web::css::tests
       return krys::move(*list);
     }
 
-    KRYS_NODISCARD bool Supports(CSSOMStringView input) noexcept
+    KRYS_NODISCARD bool SupportsComplexSelectorText(CSSOMStringView input) noexcept
     {
       InputStream inputStream {input};
       Tokenizer tokenizer(inputStream);
@@ -293,14 +293,14 @@ namespace krys::web::css::tests
 
   TEST_CASE("SelectorParser::SupportsComplexSelector", "[CSS][Selectors][SelectorParser]")
   {
-    CHECK(Supports(u8"a > b"));
-    CHECK(Supports(u8" .a:hover::before"));
-    CHECK(Supports(u8":is(.a, .b)"));
-    CHECK(!Supports(u8":is(:unknown, .b)"));
-    CHECK(!Supports(u8":where(.a, ::nope)"));
-    CHECK(!Supports(u8"a, b"));
-    CHECK(!Supports(u8"::-webkit-foo"));
-    CHECK(!Supports(u8""));
+    CHECK(SupportsComplexSelectorText(u8"a > b"));
+    CHECK(SupportsComplexSelectorText(u8" .a:hover::before"));
+    CHECK(SupportsComplexSelectorText(u8":is(.a, .b)"));
+    CHECK(!SupportsComplexSelectorText(u8":is(:unknown, .b)"));
+    CHECK(!SupportsComplexSelectorText(u8":where(.a, ::nope)"));
+    CHECK(!SupportsComplexSelectorText(u8"a, b"));
+    CHECK(!SupportsComplexSelectorText(u8"::-webkit-foo"));
+    CHECK(!SupportsComplexSelectorText(u8""));
   }
 
   TEST_CASE("SelectorParser(internal pseudo-classes)", "[CSS][Selectors][SelectorParser]")

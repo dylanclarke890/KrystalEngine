@@ -248,7 +248,7 @@ namespace krys::web::css::tests
       CHECK(equal);
     }
 
-    void RunTest(const string &filename) noexcept
+    void RunTokenizerTest(const string &filename) noexcept
     {
       static string basedir = KRYS_WEB_TESTS_DATA_DIR "/css-tokenizer/";
 
@@ -265,7 +265,7 @@ namespace krys::web::css::tests
 #define KRYS_EXECUTE_CSS_TOKENIZER_TEST_CASE(FileName)                                                       \
   TEST_CASE("Tokenizer(" FileName ")", "[HTML][Tokenizer]")                                                  \
   {                                                                                                          \
-    RunTest(FileName);                                                                                       \
+    RunTokenizerTest(FileName);                                                                                       \
   }
 
   KRYS_EXECUTE_CSS_TOKENIZER_TEST_CASE("at-keyword-01.dat");

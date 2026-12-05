@@ -763,7 +763,7 @@ namespace krys::web
 
   inline bool RenderStyle::IsSkippedRootOrSkippedContent() const noexcept
   {
-    return UsedContentVisibility() != ContentVisibility::Visible;
+    return UsedContentVisibility() != css::computed::ContentVisibility::Visible;
   }
 
   // MARK: - Logical getters

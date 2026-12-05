@@ -183,7 +183,7 @@ namespace krys::web
       {
         View().UnregisterBoxWithScrollSnapPositions(*this);
       }
-      if (Style().ContainerType() != ContainerType::Normal)
+      if (Style().ContainerType() != css::computed::ContainerType::Normal)
       {
         View().UnregisterContainerQueryBox(*this);
       }
@@ -333,11 +333,11 @@ namespace krys::web
     {
       View().UnregisterBoxWithScrollSnapPositions(*this);
     }
-    if (newStyle.ContainerType() != ContainerType::Normal)
+    if (newStyle.ContainerType() != css::computed::ContainerType::Normal)
     {
       View().RegisterContainerQueryBox(*this);
     }
-    else if (oldStyle && oldStyle->ContainerType() != ContainerType::Normal)
+    else if (oldStyle && oldStyle->ContainerType() != css::computed::ContainerType::Normal)
     {
       View().UnregisterContainerQueryBox(*this);
     }
@@ -6184,8 +6184,8 @@ namespace krys::web
   bool RenderBox::RequiresLayer() const noexcept
   {
     return RenderBoxModelObject::RequiresLayer() || HasNonVisibleOverflow() || Style().SpecifiesColumns()
-           || Style().UsedContain().Contains(style::ContainValue::Layout) || !Style().UsedZIndex().IsAuto()
-           || HasRunningAcceleratedAnimations();
+           || Style().UsedContain().Contains(css::computed::ContainValue::Layout)
+           || !Style().UsedZIndex().IsAuto() || HasRunningAcceleratedAnimations();
   }
 
   void RenderBox::ApplyTransform(TransformationMatrix &t, const RenderStyle &style, const RectF &boundingBox,

@@ -94,7 +94,7 @@ namespace krys::web::style
       auto isQueryContainer = [&](Element &element)
       {
         const auto *style = element.GetRenderStyle();
-        return style && style->ContainerType() != ContainerType::Normal;
+        return style && style->ContainerType() != css::computed::ContainerType::Normal;
       };
 
       if (isQueryContainer(element))

@@ -130,7 +130,7 @@ namespace krys::web::style
     // considered to just those with a matching query container name."
     // https://drafts.csswg.org/css-contain-3/#container-rule
 
-    auto isValidContainerForRequiredAxes = [&](ContainerType containerType, const RenderElement *principalBox)
+    auto isValidContainerForRequiredAxes = [&](css::computed::ContainerType containerType, const RenderElement *principalBox)
     {
       // Any container is valid for style queries.
       if (requiredAxes.empty())
@@ -140,8 +140,8 @@ namespace krys::web::style
 
       switch (containerType)
       {
-        case ContainerType::Size: return true;
-        case ContainerType::InlineSize:
+        case css::computed::ContainerType::Size: return true;
+        case css::computed::ContainerType::InlineSize:
           // Without a principal box the container matches but the query against it will evaluate to Unknown.
           if (!principalBox)
           {
@@ -149,7 +149,7 @@ namespace krys::web::style
           }
           return !requiredAxes.contains(principalBox->IsHorizontalWritingMode() ? css::cq::Axis::Height
                                                                                 : css::cq::Axis::Width);
-        case ContainerType::Normal: return false;
+        case css::computed::ContainerType::Normal: return false;
       }
       krys_unreachable();
     };

@@ -14,18 +14,16 @@
 #include "Krystal.Web/Animation/Timelines/StyleOriginatedTimelinesController.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
 #include "Krystal.Web/Css/Calc/RandomCachingKeyMap.hpp"
-#include "Krystal.Web/Css/Modules/Contain/ContentVisibilityDocumentState.hpp"
 #include "Krystal.Web/Css/CSSOM/MediaQueryList.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
+#include "Krystal.Web/Css/Modules/Contain/ContentVisibilityDocumentState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/DocumentFontLoader.hpp"
 #include "Krystal.Web/Css/Modules/Highlights/HighlightRegistry.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/ColorAdjust.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryMatcher.hpp"
-#include "Krystal.Web/ResizeObserver/ResizeObserver.hpp"
-#include "Krystal.Web/ResizeObserver/ResizeObserverEntry.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Color/KeywordColor.hpp"
 #include "Krystal.Web/Css/Values/ColorAdjust/ColorScheme.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
@@ -143,6 +141,8 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdater.hpp"
+#include "Krystal.Web/ResizeObserver/ResizeObserver.hpp"
+#include "Krystal.Web/ResizeObserver/ResizeObserverEntry.hpp"
 #include "Krystal.Web/SelectionApi/Selection.hpp"
 #include "Krystal.Web/Style/Change.hpp"
 #include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
@@ -3580,7 +3580,7 @@ namespace krys::web
           {
             auto shouldLayoutSkippedContent =
               (layoutOptions.contains(layout::LayoutOptions::TreatContentVisibilityAutoAsVisible)
-               && descendant.Style().UsedContentVisibility() == ContentVisibility::Auto)
+               && descendant.Style().UsedContentVisibility() == css::computed::ContentVisibility::Auto)
               || (layoutOptions.contains(layout::LayoutOptions::TreatRevealedWhenFoundAsVisible)
                   && descendant.Style().AutoRevealsWhenFound());
 

@@ -37,6 +37,9 @@
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
+#include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
+#include "Krystal.Web/Css/Modules/Contain/Computed/ContainerType.hpp"
+#include "Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp"
@@ -53,7 +56,6 @@
 #include "Krystal.Web/Style/StyleAppearance.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
-#include "Krystal.Web/Style/Values/Contain/Contain.hpp"
 #include "Krystal.Web/Style/Values/Images/ImageOrientation.hpp"
 #include "Krystal.Web/Style/Values/Masking/MaskMode.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
@@ -1552,18 +1554,6 @@ namespace krys::web
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE ContainerType
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Normal) CASE(Size) CASE(InlineSize)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE ContentVisibility
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Visible) CASE(Hidden) CASE(Auto)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
 #define KRYS_MAPPING_TYPE ScrollAxis
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Block) CASE(Inline) CASE(X) CASE(Y)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
@@ -1671,12 +1661,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE css::computed::MarginTrimSide
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(BlockStart) CASE(InlineStart) CASE(BlockEnd) CASE(InlineEnd)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE style::ContainValue
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Size) CASE(InlineSize) CASE(Layout) CASE(Style) CASE(Paint)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

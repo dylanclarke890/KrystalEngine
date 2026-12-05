@@ -353,6 +353,11 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Box/Computed/Margin.hpp
   include/Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp
   include/Krystal.Web/Css/Modules/Box/Computed/Padding.hpp
+  include/Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp
+  include/Krystal.Web/Css/Modules/Contain/Computed/ContainerName.hpp
+  include/Krystal.Web/Css/Modules/Contain/Computed/ContainerType.hpp
+  include/Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp
+  include/Krystal.Web/Css/Modules/Contain/ContainParsing.hpp
   include/Krystal.Web/Css/Modules/Contain/ContentRelevancy.hpp
   include/Krystal.Web/Css/Modules/Contain/ContentVisibilityAutoStateChangeEvent.hpp
   include/Krystal.Web/Css/Modules/Contain/ContentVisibilityDocumentState.hpp
@@ -786,6 +791,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Box/BoxParsing.cpp
   src/Css/Modules/Box/Computed/Margin.cpp
   src/Css/Modules/Box/Computed/MarginTrim.cpp
+  src/Css/Modules/Contain/Computed/Contain.cpp
+  src/Css/Modules/Contain/ContainParsing.cpp
   src/Css/Modules/Contain/ContentVisibilityAutoStateChangeEvent.cpp
   src/Css/Modules/Contain/ContentVisibilityDocumentState.cpp
   src/Css/Modules/CounterStyles/CounterStyle.cpp
@@ -3193,8 +3200,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Color/RelativeColor.hpp
   include/Krystal.Web/Style/Values/Color/ResolvedColor.hpp
   include/Krystal.Web/Style/Values/ColorAdjust/ColorScheme.hpp
-  include/Krystal.Web/Style/Values/Contain/Contain.hpp
-  include/Krystal.Web/Style/Values/Contain/ContainerName.hpp
   include/Krystal.Web/Style/Values/Content/Content.hpp
   include/Krystal.Web/Style/Values/Content/Quotes.hpp
   include/Krystal.Web/Style/Values/CounterStyles/CounterStyle.hpp
@@ -3518,7 +3523,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Color/Opacity.cpp
   src/Style/Values/Color/ResolvedColor.cpp
   src/Style/Values/ColorAdjust/ColorScheme.cpp
-  src/Style/Values/Contain/Contain.cpp
   src/Style/Values/Content/Content.cpp
   src/Style/Values/Content/Quotes.cpp
   src/Style/Values/CounterStyles/CounterStyle.cpp

@@ -227,7 +227,7 @@ namespace krys::web::style
     KRYS_SET_NESTED(_nonInheritedData, MiscData, UsedAppearance, static_cast<unsigned>(a));
   }
 
-  inline void ComputedStyleBase::SetUsedContentVisibility(ContentVisibility usedContentVisibility) noexcept
+  inline void ComputedStyleBase::SetUsedContentVisibility(css::computed::ContentVisibility usedContentVisibility) noexcept
   {
     KRYS_SET(_rareInheritedData, UsedContentVisibility, static_cast<unsigned>(usedContentVisibility));
   }

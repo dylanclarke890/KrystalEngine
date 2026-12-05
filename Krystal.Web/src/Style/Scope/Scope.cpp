@@ -29,9 +29,9 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheet.hpp"
+#include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -1256,9 +1256,9 @@ namespace krys::web::style
       {
         switch (containerRenderer->Style().ContainerType())
         {
-          case ContainerType::InlineSize: return size.Width() != oldSize.Width();
-          case ContainerType::Size:       return size != oldSize;
-          case ContainerType::Normal:     break;
+          case css::computed::ContainerType::InlineSize: return size.Width() != oldSize.Width();
+          case css::computed::ContainerType::Size:       return size != oldSize;
+          case css::computed::ContainerType::Normal:     break;
         }
         krys_unreachable();
       };

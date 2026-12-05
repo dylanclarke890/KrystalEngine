@@ -8964,8 +8964,12 @@ class GeneratePropertyParsing:
                                 to.write(f"return false;")
 
                         if consumer.property.codegen_properties.parser_function:
+                            # A module's own parser is named with its namespace; the rest are PropertyParserCustom's.
+                            parser_function = consumer.property.codegen_properties.parser_function
+                            if "::" not in parser_function:
+                                parser_function = f"PropertyParserCustom::{parser_function}"
                             to.write(
-                                f"return PropertyParserCustom::{consumer.property.codegen_properties.parser_function}(range, state, {consumer.property.codegen_properties.parser_shorthand}(), result);"
+                                f"return {parser_function}(range, state, {consumer.property.codegen_properties.parser_shorthand}(), result);"
                             )
                         elif consumer.property.codegen_properties.shorthand_parser_pattern:
                             to.write(

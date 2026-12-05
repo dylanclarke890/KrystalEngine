@@ -350,17 +350,21 @@ namespace krys::web::style
       return true;
     }
 
-    if (a.UsedContain().Contains(ContainValue::Size) != b.UsedContain().Contains(ContainValue::Size)
-        || a.UsedContain().Contains(ContainValue::InlineSize)
-             != b.UsedContain().Contains(ContainValue::InlineSize)
-        || a.UsedContain().Contains(ContainValue::Layout) != b.UsedContain().Contains(ContainValue::Layout))
+    if (a.UsedContain().Contains(css::computed::ContainValue::Size)
+          != b.UsedContain().Contains(css::computed::ContainValue::Size)
+        || a.UsedContain().Contains(css::computed::ContainValue::InlineSize)
+             != b.UsedContain().Contains(css::computed::ContainValue::InlineSize)
+        || a.UsedContain().Contains(css::computed::ContainValue::Layout)
+             != b.UsedContain().Contains(css::computed::ContainValue::Layout))
     {
       return true;
     }
 
     // content-visibility:hidden turns on contain:size which requires relayout.
-    if ((static_cast<ContentVisibility>(a.ContentVisibility) == ContentVisibility::Hidden)
-        != (static_cast<ContentVisibility>(b.ContentVisibility) == ContentVisibility::Hidden))
+    if ((static_cast<css::computed::ContentVisibility>(a.ContentVisibility)
+         == css::computed::ContentVisibility::Hidden)
+        != (static_cast<css::computed::ContentVisibility>(b.ContentVisibility)
+            == css::computed::ContentVisibility::Hidden))
     {
       return true;
     }

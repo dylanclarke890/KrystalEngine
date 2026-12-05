@@ -385,16 +385,18 @@ namespace krys::web
     return HasExplicitlySetStrokeColor() ? css::PropertyId::StrokeColor : css::PropertyId::Color;
   }
 
-  style::Contain RenderStyle::UsedContain() const noexcept
+  css::computed::Contain RenderStyle::UsedContain() const noexcept
   {
     auto result = Contain();
 
     switch (ContainerType())
     {
-      case ContainerType::Normal: break;
-      case ContainerType::Size:   result.Add({style::ContainValue::Style, style::ContainValue::Size}); break;
-      case ContainerType::InlineSize:
-        result.Add({style::ContainValue::Style, style::ContainValue::InlineSize});
+      case css::computed::ContainerType::Normal: break;
+      case css::computed::ContainerType::Size:
+        result.Add({css::computed::ContainValue::Style, css::computed::ContainValue::Size});
+        break;
+      case css::computed::ContainerType::InlineSize:
+        result.Add({css::computed::ContainValue::Style, css::computed::ContainValue::InlineSize});
         break;
     };
 

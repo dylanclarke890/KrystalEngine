@@ -151,9 +151,9 @@ namespace krys::web
     // (overriding content-visibility: auto at all times), ContentVisibility::Auto in a content-visibility:
     // auto subtree (when the content is not user relevant and thus skipped), and ContentVisibility::Visible
     // otherwise.
-    KRYS_NODISCARD inline ContentVisibility UsedContentVisibility() const noexcept;
+    KRYS_NODISCARD inline css::computed::ContentVisibility UsedContentVisibility() const noexcept;
 
-    inline void SetUsedContentVisibility(ContentVisibility) noexcept;
+    inline void SetUsedContentVisibility(css::computed::ContentVisibility) noexcept;
 
     // 'touch-action' behavior depends on values in ancestors. We use an additional inherited property to
     // implement that.

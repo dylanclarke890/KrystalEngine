@@ -2809,7 +2809,7 @@ namespace krys::web::style
       return Ref<css::Value>(ExtractorGenerated::ExtractValue(state, css::PropertyId::ContainerName));
     }();
 
-    if (state.Style.ContainerType() == ContainerType::Normal)
+    if (state.Style.ContainerType() == css::computed::ContainerType::Normal)
     {
       return css::ValueList::CreateSlashSeparated({krys::move(name)});
     }
@@ -2832,7 +2832,7 @@ namespace krys::web::style
       ExtractorGenerated::ExtractValueSerialisation(state, builder, context, css::PropertyId::ContainerName);
     }
 
-    if (state.Style.ContainerType() == ContainerType::Normal)
+    if (state.Style.ContainerType() == css::computed::ContainerType::Normal)
     {
       return;
     }

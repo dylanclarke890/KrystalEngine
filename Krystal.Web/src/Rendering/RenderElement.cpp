@@ -587,9 +587,10 @@ namespace krys::web
           return RequiredRepaint::RendererOnly;
         }
 
-        auto willBecomeHiddenSkippedContent = newStyle.UsedContentVisibility() == ContentVisibility::Hidden
-                                              && oldStyle.UsedContentVisibility() != ContentVisibility::Hidden
-                                              && oldStyle.UsedVisibility() == Visibility::Visible;
+        auto willBecomeHiddenSkippedContent =
+          newStyle.UsedContentVisibility() == css::computed::ContentVisibility::Hidden
+          && oldStyle.UsedContentVisibility() != css::computed::ContentVisibility::Hidden
+          && oldStyle.UsedVisibility() == Visibility::Visible;
         if (willBecomeHiddenSkippedContent)
         {
           krys_debug_assert(diff == style::DifferenceResult::Layout);
@@ -1048,20 +1049,21 @@ namespace krys::web
         oldStyle && oldStyle->ContentVisibility() != newStyle.ContentVisibility();
       if (contentVisibilityChanged)
       {
-        if (oldStyle->ContentVisibility() == ContentVisibility::Auto)
+        if (oldStyle->ContentVisibility() == css::computed::ContentVisibility::Auto)
         {
           css::ContentVisibilityDocumentState::Unobserve(*ShareRef(*GetElement()));
         }
-        auto wasSkippedContent = oldStyle->ContentVisibility() == ContentVisibility::Hidden
+        auto wasSkippedContent = oldStyle->ContentVisibility() == css::computed::ContentVisibility::Hidden
                                    ? css::IsSkippedContent::Yes
                                    : css::IsSkippedContent::No;
-        auto isSkippedContent = newStyle.ContentVisibility() == ContentVisibility::Hidden
+        auto isSkippedContent = newStyle.ContentVisibility() == css::computed::ContentVisibility::Hidden
                                   ? css::IsSkippedContent::Yes
                                   : css::IsSkippedContent::No;
         css::ContentVisibilityDocumentState::UpdateAnimations(*GetElement(), wasSkippedContent,
                                                               isSkippedContent);
       }
-      if ((contentVisibilityChanged || !oldStyle) && newStyle.ContentVisibility() == ContentVisibility::Auto)
+      if ((contentVisibilityChanged || !oldStyle)
+          && newStyle.ContentVisibility() == css::computed::ContentVisibility::Auto)
       {
         css::ContentVisibilityDocumentState::Observe(*ShareRef(*GetElement()));
       }
@@ -2053,9 +2055,9 @@ namespace krys::web
   {
     switch (Style().ContainerType())
     {
-      case ContainerType::InlineSize: return ShouldApplyInlineSizeContainment();
-      case ContainerType::Size:       return ShouldApplySizeContainment();
-      case ContainerType::Normal:     return true;
+      case css::computed::ContainerType::InlineSize: return ShouldApplyInlineSizeContainment();
+      case css::computed::ContainerType::Size:       return ShouldApplySizeContainment();
+      case css::computed::ContainerType::Normal:     return true;
     }
     krys_debug_assert(false);
     return false;
@@ -2596,10 +2598,10 @@ namespace krys::web
       || oldStyle.HasTransformRelatedProperty() != newStyle.HasTransformRelatedProperty()
       || oldStyle.WillChange() != newStyle.WillChange()
       || oldStyle.HasBackdropFilter() != newStyle.HasBackdropFilter()
-      || oldStyle.UsedContain().Contains(style::ContainValue::Layout)
-           != newStyle.UsedContain().Contains(style::ContainValue::Layout)
-      || oldStyle.UsedContain().Contains(style::ContainValue::Size)
-           != newStyle.UsedContain().Contains(style::ContainValue::Size);
+      || oldStyle.UsedContain().Contains(css::computed::ContainValue::Layout)
+           != newStyle.UsedContain().Contains(css::computed::ContainValue::Layout)
+      || oldStyle.UsedContain().Contains(css::computed::ContainValue::Size)
+           != newStyle.UsedContain().Contains(css::computed::ContainValue::Size);
     if (!mayNotBeContainingBlockForDescendantsAnymore)
     {
       return;
@@ -2800,7 +2802,7 @@ namespace krys::web
       View().RemoveRendererWithPausedImageAnimations(*this);
     }
 
-    if (Style().ContentVisibility() == ContentVisibility::Auto && GetElement())
+    if (Style().ContentVisibility() == css::computed::ContentVisibility::Auto && GetElement())
     {
       css::ContentVisibilityDocumentState::Unobserve(*ShareRef(*GetElement()));
     }

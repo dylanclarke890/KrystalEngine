@@ -260,7 +260,7 @@ namespace krys::web::css
              candidate = ShareRefPtr<const Element>(candidate->ParentElementInComposedTree()))
         {
           if (candidate->Renderer()
-              && candidate->Renderer()->Style().ContentVisibility() == ContentVisibility::Auto)
+              && candidate->Renderer()->Style().ContentVisibility() == css::computed::ContentVisibility::Auto)
           {
             found = candidate;
           }

@@ -28,6 +28,8 @@
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
+#include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
+#include "Krystal.Web/Css/Modules/Contain/Computed/ContainerName.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
@@ -40,8 +42,6 @@
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbacks.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
 #include "Krystal.Web/Style/Values/Color/Color.hpp"
-#include "Krystal.Web/Style/Values/Contain/Contain.hpp"
-#include "Krystal.Web/Style/Values/Contain/ContainerName.hpp"
 #include "Krystal.Web/Style/Values/Grid/ItemTolerance.hpp"
 #include "Krystal.Web/Style/Values/Inline/WebKitInitialLetter.hpp"
 #include "Krystal.Web/Style/Values/Masking/Clip.hpp"
@@ -119,7 +119,7 @@ namespace krys::web
 
     bool operator==(const StyleRareNonInheritedData &) const noexcept;
 
-    KRYS_NODISCARD style::Contain UsedContain() const noexcept;
+    KRYS_NODISCARD css::computed::Contain UsedContain() const noexcept;
 
     style::ContainIntrinsicSize ContainIntrinsicWidth;
     style::ContainIntrinsicSize ContainIntrinsicHeight;
@@ -162,7 +162,7 @@ namespace krys::web
     style::Scale Scale;
     style::Translate Translate;
 
-    style::ContainerNames ContainerNames;
+    css::computed::ContainerNames ContainerNames;
 
     style::GapGutter ColumnGap;
     style::GapGutter RowGap;

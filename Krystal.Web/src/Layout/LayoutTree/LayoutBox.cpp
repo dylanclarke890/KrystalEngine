@@ -353,7 +353,7 @@ namespace krys::web::layout
       }
       return true;
     };
-    return _style.UsedContain().Contains(style::ContainValue::Layout) && supportsLayoutContainment();
+    return _style.UsedContain().Contains(css::computed::ContainValue::Layout) && supportsLayoutContainment();
   }
 
   bool Box::IsRubyAnnotationBox() const noexcept
@@ -392,7 +392,7 @@ namespace krys::web::layout
       }
       return true;
     };
-    return _style.UsedContain().Contains(style::ContainValue::Size) && supportsSizeContainment();
+    return _style.UsedContain().Contains(css::computed::ContainValue::Size) && supportsSizeContainment();
   }
 
   bool Box::IsInternalTableBox() const noexcept

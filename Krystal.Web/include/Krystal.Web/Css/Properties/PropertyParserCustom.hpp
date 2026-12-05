@@ -32,6 +32,7 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/Box/BoxParsing.hpp"
+#include "Krystal.Web/Css/Modules/Contain/ContainParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Align.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Anchor.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
@@ -2450,45 +2451,6 @@ namespace krys::web::css
       result.AddPropertyForCurrentShorthand(state, PropertyId::ListStyleType, krys::move(type));
 
       return tokens.IsAtEnd();
-    }
-
-    KRYS_NODISCARD static bool ConsumeContainerShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                         const PropertyShorthand &,
-                                                         PropertyParserResult &result) noexcept
-    {
-      RefPtr name = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ContainerName, state);
-      if (!name)
-      {
-        return false;
-      }
-
-      bool sawSlash = false;
-      auto ConsumeSlashType = [&]() -> RefPtr<Value>
-      {
-        if (tokens.IsAtEnd())
-        {
-          return nullptr;
-        }
-
-        if (!ConsumeSlash(tokens))
-        {
-          return nullptr;
-        }
-
-        sawSlash = true;
-        return PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ContainerType, state);
-      };
-
-      auto type = ConsumeSlashType();
-      if (!tokens.IsAtEnd() || (sawSlash && !type))
-      {
-        return false;
-      }
-
-      result.AddPropertyForCurrentShorthand(state, PropertyId::ContainerName, krys::move(name));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::ContainerType, krys::move(type));
-
-      return true;
     }
 
     KRYS_NODISCARD static bool ConsumeAnimationRangeShorthand(TokenRange &tokens, PropertyParserState &state,

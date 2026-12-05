@@ -24,9 +24,10 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'contain'> = none | strict@(aliased-to=[size layout paint style]) | content@(aliased-to=[layout paint
   // style]) | [ [size | inline-size] || layout || style || paint ]
@@ -41,7 +42,12 @@ namespace krys::web::style
     Paint,
   };
 
-  using ContainValueEnumSet = css::SpaceSeparatedEnumSet<ContainValue>;
+  consteval ContainValue MaxEnumValue(ContainValue) noexcept
+  {
+    return ContainValue::Paint;
+  }
+
+  using ContainValueEnumSet = SpaceSeparatedEnumSet<ContainValue>;
 
   struct Contain
   {
@@ -150,14 +156,26 @@ namespace krys::web::style
   private:
     EnumSet _value;
   };
+}
 
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::ContainValue
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Size) CASE(InlineSize) CASE(Layout) CASE(Style) CASE(Paint)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
+}
+
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<Contain>
+  struct CSSValueConversion<css::computed::Contain>
   {
-    KRYS_NODISCARD Contain operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Contain operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::Contain)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Contain)

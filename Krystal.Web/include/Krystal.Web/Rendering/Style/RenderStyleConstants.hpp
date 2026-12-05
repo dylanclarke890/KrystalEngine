@@ -893,26 +893,12 @@ namespace krys::web
     Compact,
   };
 
-  enum class ContainerType : uint8
-  {
-    Normal,
-    Size,
-    InlineSize,
-  };
-
   enum class ContainIntrinsicSizeType : uint8
   {
     None,
     Length,
     AutoAndLength,
     AutoAndNone,
-  };
-
-  enum class ContentVisibility : uint8
-  {
-    Visible,
-    Auto,
-    Hidden,
   };
 
   enum class BlockStepAlign : uint8

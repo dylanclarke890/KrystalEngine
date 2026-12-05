@@ -171,7 +171,7 @@ namespace krys::web
     return _computedStyle.UsedAppearance();
   }
 
-  inline ContentVisibility RenderStyleBase::UsedContentVisibility() const noexcept
+  inline css::computed::ContentVisibility RenderStyleBase::UsedContentVisibility() const noexcept
   {
     return _computedStyle.UsedContentVisibility();
   }

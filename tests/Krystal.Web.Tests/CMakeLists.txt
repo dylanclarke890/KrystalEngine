@@ -173,6 +173,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Calc/Value.cpp
   tests/Css/Modules/Box/BoxComputed.cpp
   tests/Css/Modules/Box/BoxParsing.cpp
+  tests/Css/Modules/Contain/ContainComputed.cpp
   tests/Css/Modules/Contain/ContentVisibilityDocumentState.cpp
   tests/Css/CSSOM/CSSComputedStyleDeclaration.cpp
   tests/Css/CSSOM/CSSContainerRule.cpp

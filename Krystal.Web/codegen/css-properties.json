@@ -8419,7 +8419,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "raw",
-        "render-style-type": "style::Contain",
+        "render-style-type": "css::computed::Contain",
         "parser-grammar": "none | strict | content | [ [size | inline-size] || layout || style || paint ]@(no-single-item-opt)"
       },
       "specification": {
@@ -8430,7 +8430,7 @@
     "container": {
       "codegen-properties": {
         "longhands": ["container-name", "container-type"],
-        "parser-function": "ConsumeContainerShorthand",
+        "parser-function": "parse_property::ConsumeContainerShorthand",
         "parser-grammar": "<'container-name'> [ / <'container-type'> ]?",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
@@ -8448,7 +8448,7 @@
         "render-style-name-for-methods": "ContainerNames",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ContainerNames",
+        "render-style-type": "css::computed::ContainerNames",
         "parser-grammar": "none | <single-container-name>+@(no-single-item-opt)"
       },
       "specification": {
@@ -8463,7 +8463,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::ContainerType",
+        "render-style-type": "css::computed::ContainerType",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -8476,19 +8476,19 @@
       "initial": "visible",
       "values": ["visible", "hidden", "auto"],
       "codegen-properties": {
-        "animation-wrapper": "NonNormalizedDiscreteWrapper<ContentVisibility>",
+        "animation-wrapper": "NonNormalizedDiscreteWrapper<css::computed::ContentVisibility>",
         "animation-wrapper-requires-non-normalized-discrete-interpolation": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::ContentVisibility",
+        "render-style-type": "css::computed::ContentVisibility",
         "parser-grammar": "<<values>>"
       },
       "status": {
         "status": "in development"
       },
       "specification": {
-        "module": "css-content-visibility",
-        "url": "https://www.w3.org/TR/css-contain-2/#content-visibility"
+        "module": "css-contain",
+        "url": "https://drafts.csswg.org/css-contain-2/#propdef-content-visibility"
       }
     },
     "overlay": {

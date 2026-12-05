@@ -426,7 +426,8 @@ namespace krys::web
         {
           return false;
         }
-        return style.UsedContentVisibility() == ContentVisibility::Auto || style.AutoRevealsWhenFound();
+        return style.UsedContentVisibility() == css::computed::ContentVisibility::Auto
+               || style.AutoRevealsWhenFound();
       }
 
       return true;
@@ -442,7 +443,7 @@ namespace krys::web
 
       if (behaviors.contains(TextIteratorBehavior::EntersSkippedContentRelevantToUser))
       {
-        return renderBox->Style().UsedContentVisibility() == ContentVisibility::Hidden
+        return renderBox->Style().UsedContentVisibility() == css::computed::ContentVisibility::Hidden
                && !renderBox->Style().AutoRevealsWhenFound();
       }
 

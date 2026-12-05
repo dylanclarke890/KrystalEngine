@@ -2140,7 +2140,7 @@ namespace krys::web
   {
     auto isSkippedContent = [&]
     {
-      if (Style().UsedContentVisibility() == ContentVisibility::Visible)
+      if (Style().UsedContentVisibility() == css::computed::ContentVisibility::Visible)
       {
         return false;
       }

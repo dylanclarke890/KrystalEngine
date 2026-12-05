@@ -22,14 +22,16 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Contain/Contain.hpp"
+#include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::style
 {
-  Contain CSSValueConversion<Contain>::operator()(BuilderState &state, const css::Value &value) noexcept
+  css::computed::Contain
+    CSSValueConversion<css::computed::Contain>::operator()(BuilderState &state,
+                                                           const css::Value &value) noexcept
   {
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
@@ -38,11 +40,11 @@ namespace krys::web::style
         case css::ValueId::None:       return css::keywords::None {};
         case css::ValueId::Strict:     return css::keywords::Strict {};
         case css::ValueId::Content:    return css::keywords::Content {};
-        case css::ValueId::Size:       return {ContainValue::Size};
-        case css::ValueId::InlineSize: return {ContainValue::InlineSize};
-        case css::ValueId::Layout:     return {ContainValue::Layout};
-        case css::ValueId::Style:      return {ContainValue::Style};
-        case css::ValueId::Paint:      return {ContainValue::Paint};
+        case css::ValueId::Size:       return {css::computed::ContainValue::Size};
+        case css::ValueId::InlineSize: return {css::computed::ContainValue::InlineSize};
+        case css::ValueId::Layout:     return {css::computed::ContainValue::Layout};
+        case css::ValueId::Style:      return {css::computed::ContainValue::Style};
+        case css::ValueId::Paint:      return {css::computed::ContainValue::Paint};
         default:                       state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::None {};
       }
     }
@@ -53,30 +55,30 @@ namespace krys::web::style
       return css::keywords::None {};
     }
 
-    ContainValueEnumSet result;
+    css::computed::ContainValueEnumSet result;
     for (const auto &item : *list)
     {
       switch (item.ValueId())
       {
         case css::ValueId::Size:
-          if (result.contains(ContainValue::InlineSize))
+          if (result.contains(css::computed::ContainValue::InlineSize))
           {
             state.SetCurrentPropertyInvalidAtComputedValueTime();
             return css::keywords::None {};
           }
-          result.Value.Add(ContainValue::Size);
+          result.Value.Add(css::computed::ContainValue::Size);
           break;
         case css::ValueId::InlineSize:
-          if (result.contains(ContainValue::Size))
+          if (result.contains(css::computed::ContainValue::Size))
           {
             state.SetCurrentPropertyInvalidAtComputedValueTime();
             return css::keywords::None {};
           }
-          result.Value.Add(ContainValue::InlineSize);
+          result.Value.Add(css::computed::ContainValue::InlineSize);
           break;
-        case css::ValueId::Layout: result.Value.Add(ContainValue::Layout); break;
-        case css::ValueId::Style:  result.Value.Add(ContainValue::Style); break;
-        case css::ValueId::Paint:  result.Value.Add(ContainValue::Paint); break;
+        case css::ValueId::Layout: result.Value.Add(css::computed::ContainValue::Layout); break;
+        case css::ValueId::Style:  result.Value.Add(css::computed::ContainValue::Style); break;
+        case css::ValueId::Paint:  result.Value.Add(css::computed::ContainValue::Paint); break;
         default:                   state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::None {};
       }
     }

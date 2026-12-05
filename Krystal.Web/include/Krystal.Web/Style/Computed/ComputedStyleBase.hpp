@@ -32,6 +32,8 @@
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
+#include "Krystal.Web/Css/Modules/Contain/Computed/ContainerType.hpp"
+#include "Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp"
@@ -92,6 +94,8 @@ namespace krys::web
 
   namespace css::computed
   {
+    struct Contain;
+    struct ContainerNames;
     struct MarginEdge;
     struct MarginTrim;
     struct PaddingEdge;
@@ -134,8 +138,6 @@ namespace krys::web
     struct ColorScheme;
     struct ColumnCount;
     struct ColumnWidth;
-    struct Contain;
-    struct ContainerNames;
     struct ContainIntrinsicSize;
     struct Content;
     struct CornerShapeValue;
@@ -462,9 +464,9 @@ namespace krys::web
       // (overriding content-Visibility: auto at all times), ContentVisibility::Auto in a content-Visibility:
       // auto subtree (when the content is not user relevant and thus skipped), and ContentVisibility::Visible
       // otherwise.
-      KRYS_NODISCARD inline ContentVisibility UsedContentVisibility() const noexcept;
+      KRYS_NODISCARD inline css::computed::ContentVisibility UsedContentVisibility() const noexcept;
 
-      inline void SetUsedContentVisibility(ContentVisibility) noexcept;
+      inline void SetUsedContentVisibility(css::computed::ContentVisibility) noexcept;
 
       // 'touch-action' behavior depends on values in ancestors. We use an additional inherited property to
       // implement that.

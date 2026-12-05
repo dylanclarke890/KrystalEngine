@@ -374,18 +374,18 @@ namespace krys::web::style::tests
     auto &div = ById(u8"div");
 
     auto hidden = Adjusted(u8"display: block; content-visibility: hidden", &div);
-    CHECK(hidden->UsedContentVisibility() == ContentVisibility::Hidden);
+    CHECK(hidden->UsedContentVisibility() == css::computed::ContentVisibility::Hidden);
     CHECK(IsSkippedContentRoot(*hidden, div));
     // Its descendants aren't skipped content roots themselves.
     CHECK(
       Adjusted(u8"display: block; content-visibility: hidden", &div, hidden.get())->UsedContentVisibility()
-      == ContentVisibility::Hidden);
+      == css::computed::ContentVisibility::Hidden);
 
     // Size containment, and so skipping, doesn't apply to non-atomic inline boxes...
     auto &span = ById(u8"span");
     auto inlineHidden = Adjusted(u8"display: inline; content-visibility: hidden", &span);
     CHECK_FALSE(IsSkippedContentRoot(*inlineHidden, span));
-    CHECK(inlineHidden->UsedContentVisibility() == ContentVisibility::Visible);
+    CHECK(inlineHidden->UsedContentVisibility() == css::computed::ContentVisibility::Visible);
     // ... but does to replaced ones.
     auto &img = ById(u8"img");
     CHECK(img.IsReplaced());
@@ -396,7 +396,7 @@ namespace krys::web::style::tests
 
     // No element is relevant to the user yet, so `auto` skips its contents.
     auto autoVisibility = Adjusted(u8"display: block; content-visibility: auto", &div);
-    CHECK(autoVisibility->UsedContentVisibility() == ContentVisibility::Auto);
+    CHECK(autoVisibility->UsedContentVisibility() == css::computed::ContentVisibility::Auto);
     CHECK(autoVisibility->ContainIntrinsicWidth().HasAuto());
     CHECK(autoVisibility->ContainIntrinsicHeight().HasAuto());
 

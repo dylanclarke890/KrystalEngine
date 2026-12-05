@@ -264,7 +264,7 @@ namespace krys::web
 
     KRYS_NODISCARD web::UserSelect UsedUserSelect() const noexcept;
 
-    KRYS_NODISCARD style::Contain UsedContain() const noexcept;
+    KRYS_NODISCARD css::computed::Contain UsedContain() const noexcept;
 
     KRYS_NODISCARD inline web::TransformStyle3D UsedTransformStyle3D() const noexcept;
 

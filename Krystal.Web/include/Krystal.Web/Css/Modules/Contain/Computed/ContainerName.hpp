@@ -27,21 +27,21 @@
 #include "Krystal.Web/Style/Scope/ScopedName.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <single-container-name> = <custom-ident excluding=none,and,or,not>
   // https://www.w3.org/TR/css-contain-3/#valdef-container-name-custom-ident
-  using ContainerName = ScopedName;
+  using ContainerName = style::ScopedName;
 
   // <container-name-list> = <single-container-name>+
-  using ContainerNameList = css::SpaceSeparatedFixedList<ContainerName>;
+  using ContainerNameList = SpaceSeparatedFixedList<ContainerName>;
 
   // <'container-name'> = none | <container-name-list>
   // https://www.w3.org/TR/css-contain-3/#propdef-container-name
-  struct ContainerNames : css::ListOrNone<ContainerNameList>
+  struct ContainerNames : ListOrNone<ContainerNameList>
   {
-    using css::ListOrNone<ContainerNameList>::ListOrNone;
+    using ListOrNone<ContainerNameList>::ListOrNone;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::ContainerNames)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ContainerNames)

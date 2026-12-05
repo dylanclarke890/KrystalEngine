@@ -12,6 +12,7 @@
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include <ranges>
 
 namespace krys::web::dom

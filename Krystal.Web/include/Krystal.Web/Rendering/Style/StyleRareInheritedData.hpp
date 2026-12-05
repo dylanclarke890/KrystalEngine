@@ -170,7 +170,7 @@ namespace krys::web
     unsigned EffectivelyTransparent : 1 {false};
     unsigned IsInSubtreeWithBlendMode : 1 {false};
     unsigned IsForceHidden : 1 {false};
-    unsigned UsedContentVisibility : 2 {static_cast<unsigned>(ContentVisibility::Visible)};
+    unsigned UsedContentVisibility : 2 {static_cast<unsigned>(css::computed::ContentVisibility::Visible)};
     unsigned AutoRevealsWhenFound : 1 {false};
     unsigned InsideDefaultButton : 1 {false};
     unsigned InsideSubmitButton : 1 {false};

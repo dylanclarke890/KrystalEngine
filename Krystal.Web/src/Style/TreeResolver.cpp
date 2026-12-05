@@ -1314,7 +1314,7 @@ namespace krys::web::style
                                 style::IsInDisplayNoneTree isInDisplayNoneTree) noexcept
   {
     GetScope().SelectorMatchingState.SelectorFilter.PushParent(element);
-    if (style.ContainerType() != ContainerType::Normal)
+    if (style.ContainerType() != css::computed::ContainerType::Normal)
     {
       GetScope().SelectorMatchingState.ContainerQueryEvaluationState.SizeQueryContainers.push_back(
         ShareRef<const web::Element>(element));
@@ -1766,8 +1766,8 @@ namespace krys::web::style
     }
 
     auto *existingStyle = element.RenderOrDisplayContentsStyle();
-    if (style->ContainerType() != ContainerType::Normal
-        || (existingStyle && existingStyle->ContainerType() != ContainerType::Normal))
+    if (style->ContainerType() != css::computed::ContainerType::Normal
+        || (existingStyle && existingStyle->ContainerType() != css::computed::ContainerType::Normal))
     {
       // If any of the queries use font-size relative units then a font size change
       // may affect their evaluation, so force re-evaluating all descendants.

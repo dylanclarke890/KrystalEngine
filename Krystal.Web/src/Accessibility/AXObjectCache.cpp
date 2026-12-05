@@ -2688,7 +2688,7 @@ namespace krys::web
       // Unlike visibility, content-visibility changes don't reach the tree through the render tree.
       auto isContentVisibilityHidden = [](const RenderStyle &style)
       {
-        return style.ContentVisibility() == ContentVisibility::Hidden;
+        return style.ContentVisibility() == css::computed::ContentVisibility::Hidden;
       };
       if (isContentVisibilityHidden(*oldStyle) != isContentVisibilityHidden(*newStyle))
       {

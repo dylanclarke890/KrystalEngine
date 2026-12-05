@@ -814,14 +814,14 @@ namespace krys::web::style
         *_document, style, *element, _parentStyle.EventListenerRegionTypes()));
     }
 
-    if (_parentStyle.ContentVisibility() != ContentVisibility::Hidden)
+    if (_parentStyle.ContentVisibility() != css::computed::ContentVisibility::Hidden)
     {
       if (_element && IsSkippedContentRoot(style, *_element))
       {
         style.SetUsedContentVisibility(style.ContentVisibility());
       }
     }
-    if (style.ContentVisibility() == ContentVisibility::Auto)
+    if (style.ContentVisibility() == css::computed::ContentVisibility::Auto)
     {
       style.ContainIntrinsicWidthAddAuto();
       style.ContainIntrinsicHeightAddAuto();
@@ -886,7 +886,7 @@ namespace krys::web::style
 
     RenderTheme::Singleton().AdjustStyle(style, parentStyle, _element.get());
 
-    if (style.UsedContain().Contains(ContainValue::Size))
+    if (style.UsedContain().Contains(css::computed::ContainValue::Size))
     {
       if (!style.ContainIntrinsicWidth().IsNone())
       {

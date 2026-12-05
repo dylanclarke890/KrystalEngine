@@ -70,14 +70,14 @@ namespace krys::web::style::interpolation
     return web::Blend(from, to, context);
   }
 
-  KRYS_NODISCARD inline ContentVisibility BlendFunc(ContentVisibility from, ContentVisibility to,
+  KRYS_NODISCARD inline css::computed::ContentVisibility BlendFunc(css::computed::ContentVisibility from, css::computed::ContentVisibility to,
                                                     const Context &context) noexcept
   {
     // https://drafts.csswg.org/css-contain-3/#content-visibility-animation
     // In general, the content-visibility property's animation type is discrete. However, similar to
     // interpolation of visibility, during interpolation between hidden and any other content-visibility
     // value, p values between 0 and 1 map to the non-hidden value.
-    if (from != ContentVisibility::Hidden && to != ContentVisibility::Hidden)
+    if (from != css::computed::ContentVisibility::Hidden && to != css::computed::ContentVisibility::Hidden)
     {
       return context.Progress < 0.5 ? from : to;
     }
@@ -89,7 +89,7 @@ namespace krys::web::style::interpolation
     {
       return to;
     }
-    return from == ContentVisibility::Hidden ? to : from;
+    return from == css::computed::ContentVisibility::Hidden ? to : from;
   }
 
   KRYS_NODISCARD inline Overlay BlendFunc(Overlay from, Overlay to, const Context &context) noexcept

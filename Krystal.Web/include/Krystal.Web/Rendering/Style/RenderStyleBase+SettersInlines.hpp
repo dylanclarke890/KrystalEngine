@@ -171,7 +171,7 @@ namespace krys::web
     _computedStyle.SetUsedTouchAction(touchAction);
   }
 
-  inline void RenderStyleBase::SetUsedContentVisibility(ContentVisibility usedContentVisibility) noexcept
+  inline void RenderStyleBase::SetUsedContentVisibility(css::computed::ContentVisibility usedContentVisibility) noexcept
   {
     _computedStyle.SetUsedContentVisibility(usedContentVisibility);
   }

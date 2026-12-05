@@ -160,7 +160,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline ContainerNames ForwardInheritedValue(const ContainerNames &value) noexcept
+  KRYS_NODISCARD inline css::computed::ContainerNames
+    ForwardInheritedValue(const css::computed::ContainerNames &value) noexcept
   {
     auto copy = value;
     return copy;

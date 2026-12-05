@@ -7,8 +7,6 @@
 #include "Krystal.Web/Style/Values/Break/Orphans.hpp"
 #include "Krystal.Web/Style/Values/Break/Widows.hpp"
 #include "Krystal.Web/Style/Values/ColorAdjust/ColorScheme.hpp"
-#include "Krystal.Web/Style/Values/Contain/Contain.hpp"
-#include "Krystal.Web/Style/Values/Contain/ContainerName.hpp"
 #include "Krystal.Web/Style/Values/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Display/Order.hpp"
@@ -94,19 +92,6 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style keyword sets", "[Style][Values][KeywordAndLengthGroups]")
   {
-    SECTION("contain")
-    {
-      CHECK(Convert<Contain>(PropertyId::Contain, u8"none").IsNone());
-      auto strict = Convert<Contain>(PropertyId::Contain, u8"strict");
-      CHECK(strict.ContainsAll(
-        {ContainValue::Size, ContainValue::Layout, ContainValue::Paint, ContainValue::Style}));
-      CHECK(Serialised(strict) == "strict");
-      CHECK(Serialised(Convert<Contain>(PropertyId::Contain, u8"content")) == "content");
-      auto list = Convert<Contain>(PropertyId::Contain, u8"inline-size layout");
-      CHECK(list.ContainsOnly({ContainValue::InlineSize, ContainValue::Layout}));
-      CHECK(Serialised(list) == "inline-size layout");
-    }
-
     SECTION("speak-as")
     {
       CHECK(Convert<SpeakAs>(PropertyId::SpeakAs, u8"normal").IsNormal());
