@@ -65,6 +65,10 @@
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepAlign.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepInsert.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepRound.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapAxis.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapAxisAlignType.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapStop.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapStrictness.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
@@ -237,6 +241,10 @@ namespace krys::web
     struct RepeatStyle;
     struct Rotate;
     struct Scale;
+    struct ScrollMarginEdge;
+    struct ScrollPaddingEdge;
+    struct ScrollSnapAlign;
+    struct ScrollSnapType;
     struct ScrollTimelines;
     struct ScrollbarColor;
     struct ScrollbarGutter;
@@ -295,6 +303,8 @@ namespace krys::web
     using PerspectiveOrigin = style::Position;
     using PerspectiveOriginX = style::PositionX;
     using PerspectiveOriginY = style::PositionY;
+    using ScrollMarginBox = MinimallySerialisingSpaceSeparatedRectEdges<ScrollMarginEdge>;
+    using ScrollPaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<ScrollPaddingEdge>;
     using ShapeImageThreshold = style::Number<ClosedUnitRangeClampBoth, float>;
     using TextShadows = style::Shadows<TextShadow>;
     using TransformOriginX = style::PositionX;
@@ -335,10 +345,6 @@ namespace krys::web
     struct PositionX;
     struct PositionY;
     struct ScopedName;
-    struct ScrollMarginEdge;
-    struct ScrollPaddingEdge;
-    struct ScrollSnapAlign;
-    struct ScrollSnapType;
     struct SVGBaselineShift;
     struct SVGCenterCoordinateComponent;
     struct SVGCoordinateComponent;
@@ -365,8 +371,6 @@ namespace krys::web
     struct CoordinatedValueList;
 
     using Animations = CoordinatedValueList<Animation>;
-    using ScrollMarginBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollMarginEdge>;
-    using ScrollPaddingBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollPaddingEdge>;
 
     constexpr auto PublicPseudoIDBits = 13;
     constexpr auto TextDecorationLineBits = 5;
@@ -711,9 +715,9 @@ namespace krys::web
 
       inline const css::computed::PerspectiveOrigin &PerspectiveOrigin() const;
 
-      inline const ScrollMarginBox &GetScrollMarginBox() const;
+      inline const css::computed::ScrollMarginBox &GetScrollMarginBox() const;
 
-      inline const ScrollPaddingBox &GetScrollPaddingBox() const;
+      inline const css::computed::ScrollPaddingBox &GetScrollPaddingBox() const;
 
       inline const css::computed::ScrollTimelines &GetScrollTimelines() const;
 

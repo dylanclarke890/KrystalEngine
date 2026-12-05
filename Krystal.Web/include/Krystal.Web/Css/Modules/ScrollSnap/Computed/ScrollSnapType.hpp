@@ -27,7 +27,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'scroll-snap-type'> = none | [ x | y | block | inline | both ] [ mandatory | proximity
   // ]?@(default=proximity) https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-type
@@ -35,8 +35,8 @@ namespace krys::web::style
   {
     struct ScrollSnapContainer
     {
-      ScrollSnapAxis Axis;
-      ScrollSnapStrictness Strictness;
+      css::computed::ScrollSnapAxis Axis;
+      css::computed::ScrollSnapStrictness Strictness;
 
       KRYS_NODISCARD constexpr bool operator==(const ScrollSnapContainer &) const noexcept = default;
     };
@@ -45,8 +45,8 @@ namespace krys::web::style
     {
     }
 
-    constexpr ScrollSnapType(ScrollSnapAxis axis,
-                             ScrollSnapStrictness strictness = ScrollSnapStrictness::Proximity) noexcept
+    constexpr ScrollSnapType(css::computed::ScrollSnapAxis axis,
+                             css::computed::ScrollSnapStrictness strictness = css::computed::ScrollSnapStrictness::Proximity) noexcept
         : _value {ScrollSnapContainer {axis, strictness}}
     {
     }
@@ -78,8 +78,8 @@ namespace krys::web::style
 
       switch (_value->Strictness)
       {
-        case ScrollSnapStrictness::Proximity: return visitor(_value->Axis);
-        case ScrollSnapStrictness::Mandatory:
+        case css::computed::ScrollSnapStrictness::Proximity: return visitor(_value->Axis);
+        case css::computed::ScrollSnapStrictness::Mandatory:
           return visitor(css::SpaceSeparatedTuple {_value->Axis, css::keywords::Mandatory {}});
       }
       krys_unreachable();
@@ -90,14 +90,17 @@ namespace krys::web::style
   private:
     Maybe<ScrollSnapContainer> _value;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<ScrollSnapType>
+  struct CSSValueConversion<css::computed::ScrollSnapType>
   {
-    KRYS_NODISCARD ScrollSnapType operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ScrollSnapType operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::ScrollSnapType)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ScrollSnapType)

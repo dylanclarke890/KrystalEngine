@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/ScrollSnap/ScrollSnapType.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapType.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -30,8 +30,9 @@
 
 namespace krys::web::style
 {
-  ScrollSnapType CSSValueConversion<ScrollSnapType>::operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
+  css::computed::ScrollSnapType
+    CSSValueConversion<css::computed::ScrollSnapType>::operator()(BuilderState &state,
+                                                                  const css::Value &value) noexcept
   {
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
@@ -41,7 +42,7 @@ namespace krys::web::style
         default:                 break;
       }
 
-      return FromCSSValue<ScrollSnapAxis>(*primitiveValue);
+      return FromCSSValue<css::computed::ScrollSnapAxis>(*primitiveValue);
     }
 
     auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
@@ -50,13 +51,13 @@ namespace krys::web::style
       return css::keywords::None {};
     }
 
-    auto axis = FromCSSValue<ScrollSnapAxis>((*list)[0]);
+    auto axis = FromCSSValue<css::computed::ScrollSnapAxis>((*list)[0]);
 
     if (list->size() == 1)
     {
       return {axis};
     }
 
-    return {axis, FromCSSValue<ScrollSnapStrictness>((*list)[1])};
+    return {axis, FromCSSValue<css::computed::ScrollSnapStrictness>((*list)[1])};
   }
 }

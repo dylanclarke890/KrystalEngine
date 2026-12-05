@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/ScrollSnap/ScrollMargin.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollMargin.hpp"
 
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -32,42 +32,41 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-
-  ScrollMarginEdge CSSValueConversion<ScrollMarginEdge>::operator()(BuilderState &state,
+  css::computed::ScrollMarginEdge
+    CSSValueConversion<css::computed::ScrollMarginEdge>::operator()(BuilderState &state,
                                                                     const css::Value &value) noexcept
   {
-    return ScrollMarginEdge {ConvertCSSValueToStyle<Length<>>(state, value)};
+    return css::computed::ScrollMarginEdge {ConvertCSSValueToStyle<Length<>>(state, value)};
   }
 
   // MARK: - Evaluation
-
-  LayoutUnit Evaluation<ScrollMarginEdge, LayoutUnit>::operator()(const ScrollMarginEdge &edge, LayoutUnit,
-                                                                  ZoomNeeded token) noexcept
+  LayoutUnit Evaluation<css::computed::ScrollMarginEdge, LayoutUnit>::operator()(
+    const css::computed::ScrollMarginEdge &edge, LayoutUnit, ZoomNeeded token) noexcept
   {
     return Evaluate<LayoutUnit>(edge._value, token);
   }
 
-  LayoutUnit Evaluation<ScrollMarginEdge, LayoutUnit>::operator()(const ScrollMarginEdge &edge,
-                                                                  ZoomNeeded token) noexcept
+  LayoutUnit Evaluation<css::computed::ScrollMarginEdge, LayoutUnit>::operator()(
+    const css::computed::ScrollMarginEdge &edge, ZoomNeeded token) noexcept
   {
     return Evaluate<LayoutUnit>(edge._value, token);
   }
 
-  float Evaluation<ScrollMarginEdge, float>::operator()(const ScrollMarginEdge &edge, float,
-                                                        ZoomNeeded token) noexcept
+  float Evaluation<css::computed::ScrollMarginEdge, float>::operator()(
+    const css::computed::ScrollMarginEdge &edge, float, ZoomNeeded token) noexcept
   {
     return Evaluate<float>(edge._value, token);
   }
 
-  float Evaluation<ScrollMarginEdge, float>::operator()(const ScrollMarginEdge &edge,
-                                                        ZoomNeeded token) noexcept
+  float Evaluation<css::computed::ScrollMarginEdge, float>::operator()(
+    const css::computed::ScrollMarginEdge &edge, ZoomNeeded token) noexcept
   {
     return Evaluate<float>(edge._value, token);
   }
 
   // MARK: - Extent
-
-  KRYS_NODISCARD LayoutBoxExtent ExtentForRect(const ScrollMarginBox &margin, const LayoutRect &rect) noexcept
+  KRYS_NODISCARD LayoutBoxExtent ExtentForRect(const css::computed::ScrollMarginBox &margin,
+                                               const LayoutRect &rect) noexcept
   {
     return LayoutBoxExtent {
       Evaluate<LayoutUnit>(margin.Top(), rect.Height(), ZoomNeeded {}),

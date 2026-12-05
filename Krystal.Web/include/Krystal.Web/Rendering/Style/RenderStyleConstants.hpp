@@ -397,35 +397,6 @@ namespace krys::web
     ViewBox,
   };
 
-  enum class ScrollSnapStrictness : bool
-  {
-    Proximity,
-    Mandatory,
-  };
-
-  enum class ScrollSnapAxis : uint8
-  {
-    XAxis,
-    YAxis,
-    Block,
-    Inline,
-    Both,
-  };
-
-  enum class ScrollSnapAxisAlignType : uint8
-  {
-    None,
-    Start,
-    Center,
-    End,
-  };
-
-  enum class ScrollSnapStop : bool
-  {
-    Normal,
-    Always,
-  };
-
   enum class FontLoadingBehavior : uint8
   {
     Auto,

@@ -27,7 +27,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'scroll-snap-align'> = [ none | start | end | center ]{1,2}
   // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-align
@@ -37,24 +37,24 @@ namespace krys::web::style
     {
     }
 
-    constexpr ScrollSnapAlign(ScrollSnapAxisAlignType bothAxes) noexcept
+    constexpr ScrollSnapAlign(css::computed::ScrollSnapAxisAlignType bothAxes) noexcept
         : BlockAlign {bothAxes}, InlineAlign {bothAxes}
     {
     }
 
-    constexpr ScrollSnapAlign(ScrollSnapAxisAlignType blockAlign,
-                              ScrollSnapAxisAlignType inlineAlign) noexcept
+    constexpr ScrollSnapAlign(css::computed::ScrollSnapAxisAlignType blockAlign,
+                              css::computed::ScrollSnapAxisAlignType inlineAlign) noexcept
         : BlockAlign {blockAlign}, InlineAlign {inlineAlign}
     {
     }
 
     KRYS_NODISCARD bool IsNone() const noexcept
     {
-      return BlockAlign == ScrollSnapAxisAlignType::None && InlineAlign == ScrollSnapAxisAlignType::None;
+      return BlockAlign == css::computed::ScrollSnapAxisAlignType::None && InlineAlign == css::computed::ScrollSnapAxisAlignType::None;
     }
 
-    ScrollSnapAxisAlignType BlockAlign {ScrollSnapAxisAlignType::None};
-    ScrollSnapAxisAlignType InlineAlign {ScrollSnapAxisAlignType::None};
+    css::computed::ScrollSnapAxisAlignType BlockAlign {css::computed::ScrollSnapAxisAlignType::None};
+    css::computed::ScrollSnapAxisAlignType InlineAlign {css::computed::ScrollSnapAxisAlignType::None};
 
     KRYS_NODISCARD constexpr bool operator==(const ScrollSnapAlign &) const noexcept = default;
   };
@@ -71,14 +71,17 @@ namespace krys::web::style
       return value.InlineAlign;
     }
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<ScrollSnapAlign>
+  struct CSSValueConversion<css::computed::ScrollSnapAlign>
   {
-    KRYS_NODISCARD ScrollSnapAlign operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ScrollSnapAlign operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_COALESCING_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::style::ScrollSnapAlign, 2)
+KRYS_DEFINE_COALESCING_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ScrollSnapAlign, 2)

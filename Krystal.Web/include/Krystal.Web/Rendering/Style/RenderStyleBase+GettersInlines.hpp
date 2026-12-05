@@ -397,12 +397,12 @@ namespace krys::web
     return _computedStyle.GetPaddingBox();
   }
 
-  inline const style::ScrollMarginBox &RenderStyleBase::GetScrollMarginBox() const noexcept
+  inline const css::computed::ScrollMarginBox &RenderStyleBase::GetScrollMarginBox() const noexcept
   {
     return _computedStyle.GetScrollMarginBox();
   }
 
-  inline const style::ScrollPaddingBox &RenderStyleBase::GetScrollPaddingBox() const noexcept
+  inline const css::computed::ScrollPaddingBox &RenderStyleBase::GetScrollPaddingBox() const noexcept
   {
     return _computedStyle.GetScrollPaddingBox();
   }

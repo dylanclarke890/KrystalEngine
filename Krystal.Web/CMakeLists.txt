@@ -616,6 +616,15 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/ScrollbarsParsing.hpp
+  include/Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollMargin.hpp
+  include/Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollPadding.hpp
+  include/Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapAlign.hpp
+  include/Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapAxis.hpp
+  include/Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapAxisAlignType.hpp
+  include/Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapStop.hpp
+  include/Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapStrictness.hpp
+  include/Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapType.hpp
+  include/Krystal.Web/Css/Modules/ScrollSnap/ScrollSnapParsing.hpp
   include/Krystal.Web/Css/Modules/Shapes/Computed/BasicShape.hpp
   include/Krystal.Web/Css/Modules/Shapes/Computed/CircleFunction.hpp
   include/Krystal.Web/Css/Modules/Shapes/Computed/EllipseFunction.hpp
@@ -878,7 +887,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/Quads.hpp
   include/Krystal.Web/Css/Properties/Consumers/Ratio.hpp
   include/Krystal.Web/Css/Properties/Consumers/ResolutionDefinitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/ScrollSnap.hpp
   include/Krystal.Web/Css/Properties/Consumers/String.hpp
   include/Krystal.Web/Css/Properties/Consumers/SVG.hpp
   include/Krystal.Web/Css/Properties/Consumers/SymbolDefinitions.hpp
@@ -1211,6 +1219,11 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Scrollbars/Computed/ScrollbarColor.cpp
   src/Css/Modules/Scrollbars/Computed/ScrollbarWidth.cpp
   src/Css/Modules/Scrollbars/ScrollbarsParsing.cpp
+  src/Css/Modules/ScrollSnap/Computed/ScrollMargin.cpp
+  src/Css/Modules/ScrollSnap/Computed/ScrollPadding.cpp
+  src/Css/Modules/ScrollSnap/Computed/ScrollSnapAlign.cpp
+  src/Css/Modules/ScrollSnap/Computed/ScrollSnapType.cpp
+  src/Css/Modules/ScrollSnap/ScrollSnapParsing.cpp
   src/Css/Modules/Shapes/Computed/BasicShape.cpp
   src/Css/Modules/Shapes/Computed/CircleFunction.cpp
   src/Css/Modules/Shapes/Computed/EllipseFunction.cpp
@@ -1372,7 +1385,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/PositionTry.cpp
   src/Css/Properties/Consumers/Primitives.cpp
   src/Css/Properties/Consumers/Ratio.cpp
-  src/Css/Properties/Consumers/ScrollSnap.cpp
   src/Css/Properties/Consumers/String.cpp
   src/Css/Properties/Consumers/SVG.cpp
   src/Css/Properties/Consumers/Symbol.cpp
@@ -3612,10 +3624,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Primitives/Ratio.hpp
   include/Krystal.Web/Style/Values/Primitives/UnevaluatedCalc.hpp
   include/Krystal.Web/Style/Values/Primitives/Url.hpp
-  include/Krystal.Web/Style/Values/ScrollSnap/ScrollMargin.hpp
-  include/Krystal.Web/Style/Values/ScrollSnap/ScrollPadding.hpp
-  include/Krystal.Web/Style/Values/ScrollSnap/ScrollSnapAlign.hpp
-  include/Krystal.Web/Style/Values/ScrollSnap/ScrollSnapType.hpp
   include/Krystal.Web/Style/Values/SVG/SVGBaselineShift.hpp
   include/Krystal.Web/Style/Values/SVG/SVGCenterCoordinateComponent.hpp
   include/Krystal.Web/Style/Values/SVG/SVGCoordinateComponent.hpp
@@ -3723,10 +3731,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Primitives/Ratio.cpp
   src/Style/Values/Primitives/UnevaluatedCalc.cpp
   src/Style/Values/Primitives/Url.cpp
-  src/Style/Values/ScrollSnap/ScrollMargin.cpp
-  src/Style/Values/ScrollSnap/ScrollPadding.cpp
-  src/Style/Values/ScrollSnap/ScrollSnapAlign.cpp
-  src/Style/Values/ScrollSnap/ScrollSnapType.cpp
   src/Style/Values/SVG/SVGBaselineShift.cpp
   src/Style/Values/SVG/SVGGlyphOrientationHorizontal.cpp
   src/Style/Values/SVG/SVGGlyphOrientationVertical.cpp

@@ -268,6 +268,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.cpp
   tests/Css/Modules/Scrollbars/ScrollbarsComputed.cpp
   tests/Css/Modules/Scrollbars/ScrollbarsParsing.cpp
+  tests/Css/Modules/ScrollSnap/ScrollSnapComputed.cpp
+  tests/Css/Modules/ScrollSnap/ScrollSnapParsing.cpp
   tests/Css/Modules/Shapes/BasicShapeSpecified.cpp
   tests/Css/Modules/Shapes/PathFunctionSpecified.cpp
   tests/Css/Modules/Shapes/ShapeFunctionSpecified.cpp
@@ -314,7 +316,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/Primitives.cpp
   tests/Css/Properties/Consumers/PrimitiveValue.cpp
   tests/Css/Properties/Consumers/Ratio.cpp
-  tests/Css/Properties/Consumers/ScrollSnap.cpp
   tests/Css/Properties/Consumers/String.cpp
   tests/Css/Properties/Consumers/SVG.cpp
   tests/Css/Properties/Consumers/Syntax.cpp
@@ -910,7 +911,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Values/Primitives/PrimitiveNumeric.cpp
   tests/Style/Values/Primitives/Url.cpp
   tests/Style/Values/SVG/SVG.cpp
-  tests/Style/Values/AlignInlineTextGroups.cpp
   tests/Style/Values/CSSValueConversion.cpp
   tests/Style/Values/Types.cpp
   tests/Style/Adjuster.cpp

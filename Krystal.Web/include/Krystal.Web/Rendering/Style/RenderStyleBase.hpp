@@ -339,9 +339,9 @@ namespace krys::web
 
     KRYS_NODISCARD inline const css::computed::PerspectiveOrigin &PerspectiveOrigin() const noexcept;
 
-    KRYS_NODISCARD inline const style::ScrollMarginBox &GetScrollMarginBox() const noexcept;
+    KRYS_NODISCARD inline const css::computed::ScrollMarginBox &GetScrollMarginBox() const noexcept;
 
-    KRYS_NODISCARD inline const style::ScrollPaddingBox &GetScrollPaddingBox() const noexcept;
+    KRYS_NODISCARD inline const css::computed::ScrollPaddingBox &GetScrollPaddingBox() const noexcept;
 
     KRYS_NODISCARD inline const css::computed::ScrollTimelines &GetScrollTimelines() const noexcept;
 

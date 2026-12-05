@@ -351,12 +351,12 @@ namespace krys::web::style
     return _nonInheritedData->SurroundData->Padding;
   }
 
-  inline const ScrollMarginBox &ComputedStyleBase::GetScrollMarginBox() const
+  inline const css::computed::ScrollMarginBox &ComputedStyleBase::GetScrollMarginBox() const
   {
     return _nonInheritedData->RareData->ScrollMargin;
   }
 
-  inline const ScrollPaddingBox &ComputedStyleBase::GetScrollPaddingBox() const
+  inline const css::computed::ScrollPaddingBox &ComputedStyleBase::GetScrollPaddingBox() const
   {
     return _nonInheritedData->RareData->ScrollPadding;
   }

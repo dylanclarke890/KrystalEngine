@@ -219,13 +219,15 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline ScrollMarginEdge ForwardInheritedValue(const ScrollMarginEdge &value) noexcept
+  KRYS_NODISCARD inline css::computed::ScrollMarginEdge
+    ForwardInheritedValue(const css::computed::ScrollMarginEdge &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ScrollPaddingEdge ForwardInheritedValue(const ScrollPaddingEdge &value) noexcept
+  KRYS_NODISCARD inline css::computed::ScrollPaddingEdge
+    ForwardInheritedValue(const css::computed::ScrollPaddingEdge &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -593,13 +595,15 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline ScrollSnapAlign ForwardInheritedValue(const ScrollSnapAlign &value) noexcept
+  KRYS_NODISCARD inline css::computed::ScrollSnapAlign
+    ForwardInheritedValue(const css::computed::ScrollSnapAlign &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ScrollSnapType ForwardInheritedValue(const ScrollSnapType &value) noexcept
+  KRYS_NODISCARD inline css::computed::ScrollSnapType
+    ForwardInheritedValue(const css::computed::ScrollSnapType &value) noexcept
   {
     auto copy = value;
     return copy;

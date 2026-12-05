@@ -28,41 +28,43 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web
+namespace krys::web::css::computed
 {
-  namespace style
+  // <'scroll-padding-*'> = auto | <length-percentage [0,∞]>
+  // https://drafts.csswg.org/css-scroll-snap-1/#padding-longhands-physical
+  struct ScrollPaddingEdge
+      : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>, css::keywords::Auto>
   {
-    // <'scroll-padding-*'> = auto | <length-percentage [0,∞]>
-    // https://drafts.csswg.org/css-scroll-snap-1/#padding-longhands-physical
-    struct ScrollPaddingEdge : LengthWrapperBase<LengthPercentage<css::NonNegative>, css::keywords::Auto>
-    {
-      using Base::Base;
-    };
+    using Base::Base;
+  };
 
-    // <'scroll-padding'> = [ auto | <length-percentage [0,∞]> ]{1,4}
-    // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-padding
-    using ScrollPaddingBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollPaddingEdge>;
-
-    // MARK: - Evaluation
-
-    template <>
-    struct Evaluation<ScrollPaddingEdge, LayoutUnit>
-    {
-      KRYS_NODISCARD LayoutUnit operator()(const ScrollPaddingEdge &, LayoutUnit referenceLength,
-                                           ZoomNeeded) noexcept;
-    };
-
-    template <>
-    struct Evaluation<ScrollPaddingEdge, float>
-    {
-      KRYS_NODISCARD float operator()(const ScrollPaddingEdge &, float referenceLength, ZoomNeeded) noexcept;
-    };
-
-    // MARK: - Extent
-
-    KRYS_NODISCARD LayoutBoxExtent ExtentForRect(const ScrollPaddingBox &, const LayoutRect &,
-                                                 ZoomNeeded) noexcept;
-  }
+  // <'scroll-padding'> = [ auto | <length-percentage [0,∞]> ]{1,4}
+  // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-padding
+  using ScrollPaddingBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollPaddingEdge>;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::ScrollPaddingEdge)
+namespace krys::web::style
+{
+  // MARK: - Evaluation
+
+  template <>
+  struct Evaluation<css::computed::ScrollPaddingEdge, LayoutUnit>
+  {
+    KRYS_NODISCARD LayoutUnit operator()(const css::computed::ScrollPaddingEdge &, LayoutUnit referenceLength,
+                                         ZoomNeeded) noexcept;
+  };
+
+  template <>
+  struct Evaluation<css::computed::ScrollPaddingEdge, float>
+  {
+    KRYS_NODISCARD float operator()(const css::computed::ScrollPaddingEdge &, float referenceLength,
+                                    ZoomNeeded) noexcept;
+  };
+
+  // MARK: - Extent
+
+  KRYS_NODISCARD LayoutBoxExtent ExtentForRect(const css::computed::ScrollPaddingBox &, const LayoutRect &,
+                                               ZoomNeeded) noexcept;
+}
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ScrollPaddingEdge)

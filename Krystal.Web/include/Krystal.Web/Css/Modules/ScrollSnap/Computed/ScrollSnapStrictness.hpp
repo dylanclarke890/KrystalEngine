@@ -22,31 +22,33 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/ScrollSnap/ScrollSnapAlign.hpp"
+#pragma once
 
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  ScrollSnapAlign CSSValueConversion<ScrollSnapAlign>::operator()(BuilderState &state,
-                                                                  const css::Value &value) noexcept
+  /// @brief How strictly a scroll container snaps to its snap positions.
+  // <'scroll-snap-type'> = none | [ x | y | block | inline | both ] [ mandatory | proximity ]?
+  // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-type
+  enum class ScrollSnapStrictness : bool
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      return {ConvertCSSValueToStyle<ScrollSnapAxisAlignType>(state, *primitiveValue)};
-    }
+    Proximity,
+    Mandatory,
+  };
 
-    auto pair = RequiredPairDowncast<css::PrimitiveValue>(state, value);
-    if (!pair)
-    {
-      return css::keywords::None {};
-    }
-
-    return {
-      ConvertCSSValueToStyle<ScrollSnapAxisAlignType>(state, *pair->first),
-      ConvertCSSValueToStyle<ScrollSnapAxisAlignType>(state, *pair->second),
-    };
+  consteval ScrollSnapStrictness MaxEnumValue(ScrollSnapStrictness) noexcept
+  {
+    return ScrollSnapStrictness::Mandatory;
   }
+}
+
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::ScrollSnapStrictness
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Proximity) CASE(Mandatory)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
 }

@@ -1,6 +1,9 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/AccentColor.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Cursor.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/Resize.hpp"
+#include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
@@ -35,5 +38,20 @@ namespace krys::web::style::tests
     CHECK((*dataCursor.Images)[0].Image->UsesDataProtocol());
     CHECK(Serialised(cursor)
           == "url(\"https://example.com/a.png\") 3 4, url(\"https://example.com/b.png\"), auto");
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "Style resize", "[Style][Values][UI]")
+  {
+    CHECK(Convert<css::computed::Resize>(PropertyId::Resize, u8"both") == css::computed::Resize::Both);
+    CHECK(Convert<css::computed::Resize>(PropertyId::Resize, u8"block") == css::computed::Resize::Block);
+    CHECK(Serialised(css::computed::Resize::Horizontal) == "horizontal");
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "Style accent-color", "[Style][Values][UI]")
+  {
+    CHECK(Convert<css::computed::AccentColor>(PropertyId::AccentColor, u8"auto").IsAuto());
+    CHECK(Serialised(Convert<css::computed::AccentColor>(PropertyId::AccentColor, u8"red"))
+          == "rgb(255, 0, 0)");
+    CHECK(css::computed::AccentColor {css::keywords::Auto {}}.ColorOrCurrentColor().IsCurrentColor());
   }
 }

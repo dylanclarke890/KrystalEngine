@@ -53,6 +53,10 @@
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ViewTimelineInsets.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ViewTimelines.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollMargin.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollPadding.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapAlign.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapType.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Computed/ShapeImageThreshold.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Computed/ShapeMargin.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Computed/ShapeOutside.hpp"
@@ -76,10 +80,6 @@
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbacks.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
-#include "Krystal.Web/Style/Values/ScrollSnap/ScrollMargin.hpp"
-#include "Krystal.Web/Style/Values/ScrollSnap/ScrollPadding.hpp"
-#include "Krystal.Web/Style/Values/ScrollSnap/ScrollSnapAlign.hpp"
-#include "Krystal.Web/Style/Values/ScrollSnap/ScrollSnapType.hpp"
 #include <memory>
 
 namespace krys::web
@@ -139,8 +139,8 @@ namespace krys::web
 
     css::computed::Clip Clip {css::keywords::Auto {}};
 
-    style::ScrollMarginBox ScrollMargin {0_css_px};
-    style::ScrollPaddingBox ScrollPadding {css::keywords::Auto {}};
+    css::computed::ScrollMarginBox ScrollMargin {0_css_px};
+    css::computed::ScrollPaddingBox ScrollPadding {css::keywords::Auto {}};
 
     CounterDirectiveMap CounterDirectives;
 
@@ -191,8 +191,8 @@ namespace krys::web
 
     css::computed::ScrollbarGutter ScrollbarGutter;
 
-    style::ScrollSnapType ScrollSnapType;
-    style::ScrollSnapAlign ScrollSnapAlign;
+    css::computed::ScrollSnapType ScrollSnapType;
+    css::computed::ScrollSnapAlign ScrollSnapAlign;
 
     CSSOMStringAtom PseudoElementNameArgument;
 

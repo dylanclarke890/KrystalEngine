@@ -72,6 +72,10 @@
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepInsert.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepRound.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapAxis.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapAxisAlignType.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapStop.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapStrictness.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
@@ -682,54 +686,6 @@ namespace krys::web
 #define KRYS_MAPPING_TYPE ContentDistribution
 #define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
   CASE(Default) CASE(SpaceBetween) CASE(SpaceAround) CASE(SpaceEvenly) CASE(Stretch)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE ScrollSnapStrictness
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Proximity) CASE(Mandatory)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(ScrollSnapAxis axis) noexcept
-  {
-    switch (axis)
-    {
-      case ScrollSnapAxis::XAxis:  return css::ValueId::X;
-      case ScrollSnapAxis::YAxis:  return css::ValueId::Y;
-      case ScrollSnapAxis::Block:  return css::ValueId::Block;
-      case ScrollSnapAxis::Inline: return css::ValueId::Inline;
-      case ScrollSnapAxis::Both:   return css::ValueId::Both;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr ScrollSnapAxis FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::X:      return ScrollSnapAxis::XAxis;
-      case css::ValueId::Y:      return ScrollSnapAxis::YAxis;
-      case css::ValueId::Block:  return ScrollSnapAxis::Block;
-      case css::ValueId::Inline: return ScrollSnapAxis::Inline;
-      case css::ValueId::Both:   return ScrollSnapAxis::Both;
-      default:                   break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return ScrollSnapAxis::Both;
-  }
-
-#define KRYS_MAPPING_TYPE ScrollSnapAxisAlignType
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Start) CASE(Center) CASE(End)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE ScrollSnapStop
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Normal) CASE(Always)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

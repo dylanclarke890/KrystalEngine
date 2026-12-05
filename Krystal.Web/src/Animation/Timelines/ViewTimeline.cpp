@@ -28,6 +28,7 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGModelObject.hpp"
 #include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapperDeprecatedCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/ScrollSnap/ScrollPadding.hpp"
 #include <utility>
 
 namespace krys::web
@@ -498,7 +498,7 @@ namespace krys::web
         Start,
         End,
       };
-      auto scrollPadding = [&](PaddingEdge edge) -> const style::ScrollPaddingEdge &
+      auto scrollPadding = [&](PaddingEdge edge) -> const css::computed::ScrollPaddingEdge &
       {
         const auto &scrollPaddingBox = sourceRenderer->Style().GetScrollPaddingBox();
         if (edge == PaddingEdge::Start)
