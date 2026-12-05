@@ -14,7 +14,7 @@ namespace krys::web::css::tests
   {
     using LP = LengthPercentage<>;
     using NLP = LengthPercentage<NonNegative>;
-    using Method = GradientColorInterpolationMethod;
+    using Method = specified::GradientColorInterpolationMethod;
 
     Position LeftTop()
     {

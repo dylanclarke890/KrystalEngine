@@ -9,7 +9,7 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    using Method = GradientColorInterpolationMethod;
+    using Method = specified::GradientColorInterpolationMethod;
 
     Method Standard()
     {
