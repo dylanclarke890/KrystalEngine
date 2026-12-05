@@ -49,7 +49,7 @@ namespace krys::web
                       const RenderStyle &, const LayoutRect &destination, const LayoutSize &source,
                       float deviceScaleFactor, ImagePaintingOptions) noexcept;
 
-    static void Paint(const style::MaskBorder &, GraphicsContext &, const RenderElement *,
+    static void Paint(const css::computed::MaskBorder &, GraphicsContext &, const RenderElement *,
                       const RenderStyle &, const LayoutRect &destination, const LayoutSize &source,
                       float deviceScaleFactor, ImagePaintingOptions) noexcept;
   };

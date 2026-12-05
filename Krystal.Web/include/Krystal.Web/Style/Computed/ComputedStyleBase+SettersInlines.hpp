@@ -311,7 +311,7 @@ namespace krys::web::style
     return _nonInheritedData.Access().BackgroundData.Access().Background.Access();
   }
 
-  inline MaskLayers &ComputedStyleBase::EnsureMaskLayers()
+  inline css::computed::MaskLayers &ComputedStyleBase::EnsureMaskLayers()
   {
     return _nonInheritedData.Access().MiscData.Access().Mask.Access();
   }
@@ -321,12 +321,12 @@ namespace krys::web::style
     KRYS_SET_NESTED(_nonInheritedData, BackgroundData, Background, krys::move(layers));
   }
 
-  inline void ComputedStyleBase::SetMaskLayers(style::MaskLayers &&layers) noexcept
+  inline void ComputedStyleBase::SetMaskLayers(css::computed::MaskLayers &&layers) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, MiscData, Mask, krys::move(layers));
   }
 
-  inline void ComputedStyleBase::SetMaskBorder(style::MaskBorder &&image) noexcept
+  inline void ComputedStyleBase::SetMaskBorder(css::computed::MaskBorder &&image) noexcept
   {
     KRYS_SET_DOUBLY_NESTED(_nonInheritedData, RareData, MaskBorder, MaskBorder, krys::move(image));
   }

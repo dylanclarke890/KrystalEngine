@@ -343,10 +343,11 @@ namespace krys::web
                         deviceScaleFactor, options);
   }
 
-  void NinePieceImagePainter::Paint(const style::MaskBorder &ninePieceImage, GraphicsContext &graphicsContext,
-                                    const RenderElement *renderer, const RenderStyle &style,
-                                    const LayoutRect &destination, const LayoutSize &source,
-                                    float deviceScaleFactor, ImagePaintingOptions options) noexcept
+  void NinePieceImagePainter::Paint(const css::computed::MaskBorder &ninePieceImage,
+                                    GraphicsContext &graphicsContext, const RenderElement *renderer,
+                                    const RenderStyle &style, const LayoutRect &destination,
+                                    const LayoutSize &source, float deviceScaleFactor,
+                                    ImagePaintingOptions options) noexcept
   {
     PaintNinePieceImage(ninePieceImage, graphicsContext, renderer, style, destination, source,
                         deviceScaleFactor, options);

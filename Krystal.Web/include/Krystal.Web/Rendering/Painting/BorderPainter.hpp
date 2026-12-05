@@ -71,7 +71,7 @@ namespace krys::web
     bool PaintNinePieceImage(const LayoutRect &, const RenderStyle &, const css::computed::BorderImage &,
                              CompositeOperator = CompositeOperator::SourceOver) const noexcept;
 
-    bool PaintNinePieceImage(const LayoutRect &, const RenderStyle &, const style::MaskBorder &,
+    bool PaintNinePieceImage(const LayoutRect &, const RenderStyle &, const css::computed::MaskBorder &,
                              CompositeOperator = CompositeOperator::SourceOver) const noexcept;
 
     static void DrawLineForBoxSide(GraphicsContext &, const web::Document &, const RectF &, BoxSide, Colour,

@@ -33,6 +33,9 @@
 #include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerName.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Computed/ItemTolerance.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Computed/Clip.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Computed/ClipPath.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Computed/MaskBorder.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Computed/OffsetAnchor.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Computed/OffsetDistance.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Computed/OffsetPath.hpp"
@@ -67,9 +70,6 @@
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbacks.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
 #include "Krystal.Web/Style/Values/Inline/WebKitInitialLetter.hpp"
-#include "Krystal.Web/Style/Values/Masking/Clip.hpp"
-#include "Krystal.Web/Style/Values/Masking/ClipPath.hpp"
-#include "Krystal.Web/Style/Values/Masking/MaskBorder.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineAxes.hpp"
 #include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineName.hpp"
@@ -137,7 +137,7 @@ namespace krys::web
     DataRef<StyleGridItemData> GridItem;
     DataRef<StyleMaskBorderData> MaskBorder;
 
-    style::Clip Clip {css::keywords::Auto {}};
+    css::computed::Clip Clip {css::keywords::Auto {}};
 
     style::ScrollMarginBox ScrollMargin {0_css_px};
     style::ScrollPaddingBox ScrollPadding {css::keywords::Auto {}};
@@ -153,7 +153,7 @@ namespace krys::web
     css::computed::Perspective Perspective;
     css::computed::PerspectiveOrigin PerspectiveOrigin;
 
-    style::ClipPath ClipPath;
+    css::computed::ClipPath ClipPath;
 
     DataRef<style::CustomPropertyData> CustomProperties;
     HashSet<CSSOMStringAtom> CustomPaintWatchedProperties;

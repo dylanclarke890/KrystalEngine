@@ -132,7 +132,7 @@ namespace krys::web
     }
 
     // Create the luminance mask.
-    if (Style().MaskType() == MaskType::Luminance)
+    if (Style().MaskType() == css::computed::MaskType::Luminance)
     {
       maskImage->ConvertToLuminanceMask(colorSpace);
     }

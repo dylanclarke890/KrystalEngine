@@ -52,6 +52,7 @@
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridNamedAreaMap.hpp"
 #include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Lists/ListsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Masking/MaskingParsing.hpp"
 #include "Krystal.Web/Css/Modules/Motion/MotionParsing.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/OverflowParsing.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/RhythmParsing.hpp"
@@ -77,7 +78,6 @@
 #include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/List.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Masking.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaResolver.hpp"
@@ -391,67 +391,6 @@ namespace krys::web::css
       }
 
       return tokens.IsAtEnd();
-    }
-
-    KRYS_NODISCARD static bool ConsumeMaskShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                    const PropertyShorthand &shorthand,
-                                                    PropertyParserResult &result) noexcept
-    {
-      if (!ConsumeBackgroundShorthand(tokens, state, shorthand, result))
-      {
-        return false;
-      }
-
-      for (auto longhand : MaskBorderShorthand())
-      {
-        result.AddPropertyForCurrentShorthand(state, longhand, nullptr);
-      }
-
-      return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumeMaskPositionShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                            const PropertyShorthand &shorthand,
-                                                            PropertyParserResult &result) noexcept
-    {
-      ValueListBuilder x;
-      ValueListBuilder y;
-      do
-      {
-        auto position = ConsumePositionUnresolved(tokens, state);
-        if (!position)
-        {
-          return false;
-        }
-
-        auto [positionX, positionY] = Split(krys::move(*position));
-        x.push_back(PositionXValue::Create(krys::move(positionX)));
-        y.push_back(PositionYValue::Create(krys::move(positionY)));
-      } while (ConsumeComma(tokens));
-
-      if (!tokens.IsAtEnd())
-      {
-        return false;
-      }
-
-      RefPtr<Value> resultX;
-      RefPtr<Value> resultY;
-      if (x.size() == 1uz)
-      {
-        resultX = krys::move(x[0]);
-        resultY = krys::move(y[0]);
-      }
-      else
-      {
-        resultX = ValueList::CreateCommaSeparated(krys::move(x));
-        resultY = ValueList::CreateCommaSeparated(krys::move(y));
-      }
-
-      auto longhands = shorthand.Properties();
-      result.AddPropertyForCurrentShorthand(state, longhands[0], krys::move(resultX));
-      result.AddPropertyForCurrentShorthand(state, longhands[1], krys::move(resultY));
-
-      return true;
     }
 
     KRYS_NODISCARD static bool ConsumeColumnsShorthand(TokenRange &tokens, PropertyParserState &state,
@@ -816,30 +755,6 @@ namespace krys::web::css
       result.AddPropertyForCurrentShorthand(
         state, PropertyId::FontSynthesisSmallCaps,
         PrimitiveValue::Create(foundSmallCaps ? ValueId::Auto : ValueId::None));
-
-      return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumeMaskBorderShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                          const PropertyShorthand &,
-                                                          PropertyParserResult &result) noexcept
-    {
-      auto components = ConsumeBorderImageComponents(tokens, state);
-      if (!components)
-      {
-        return false;
-      }
-
-      result.AddPropertyForCurrentShorthand(state, PropertyId::MaskBorderSource,
-                                            krys::move(components->Source));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::MaskBorderSlice,
-                                            krys::move(components->Slice));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::MaskBorderWidth,
-                                            krys::move(components->Width));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::MaskBorderOutset,
-                                            krys::move(components->Outset));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::MaskBorderRepeat,
-                                            krys::move(components->Repeat));
 
       return true;
     }

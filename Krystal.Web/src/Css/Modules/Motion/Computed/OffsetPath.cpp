@@ -40,8 +40,8 @@ namespace krys::web::style
     CSSValueConversion<css::computed::OffsetPath>::operator()(BuilderState &state,
                                                               const css::Value &value) noexcept
   {
-    return css::computed::OffsetPath {
-      ConvertCSSValueToStyle<RefPtr<PathOperation>>(state, value, SupportRayPathOperation::Yes)};
+    return css::computed::OffsetPath {ConvertCSSValueToStyle<RefPtr<PathOperation>>(
+      state, value, css::computed::SupportRayPathOperation::Yes)};
   }
 
   Ref<css::Value>
@@ -49,7 +49,7 @@ namespace krys::web::style
                                                             const css::computed::OffsetPath &value) noexcept
   {
     return krys::SwitchOn(
-      value, [&](const BasicShapePath &path)
+      value, [&](const css::computed::BasicShapePath &path)
       { return CreateCSSValue(pool, style, path, css::computed::PathConversion::ForceAbsolute); },
       [&](const auto &path) { return CreateCSSValue(pool, style, path); });
   }
@@ -62,7 +62,7 @@ namespace krys::web::style
                                                          const css::computed::OffsetPath &value) noexcept
   {
     return krys::SwitchOn(
-      value, [&](const BasicShapePath &path)
+      value, [&](const css::computed::BasicShapePath &path)
       { Serialise(builder, context, style, path, css::computed::PathConversion::ForceAbsolute); },
       [&](const auto &path) { Serialise(builder, context, style, path); });
   }

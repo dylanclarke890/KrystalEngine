@@ -52,6 +52,7 @@
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleAttributeMutationScope.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -92,7 +93,6 @@
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"
 #include "Krystal.Web/Style/TransformResolver.hpp"
-#include "Krystal.Web/Style/Values/Masking/ClipPath.hpp"
 #include <algorithm>
 #include <limits>
 

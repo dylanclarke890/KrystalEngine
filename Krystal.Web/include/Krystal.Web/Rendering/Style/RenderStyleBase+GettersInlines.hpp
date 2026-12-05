@@ -432,12 +432,12 @@ namespace krys::web
     return _computedStyle.BackgroundLayers();
   }
 
-  inline const style::MaskLayers &RenderStyleBase::MaskLayers() const noexcept
+  inline const css::computed::MaskLayers &RenderStyleBase::MaskLayers() const noexcept
   {
     return _computedStyle.MaskLayers();
   }
 
-  inline const style::MaskBorder &RenderStyleBase::MaskBorder() const noexcept
+  inline const css::computed::MaskBorder &RenderStyleBase::MaskBorder() const noexcept
   {
     return _computedStyle.MaskBorder();
   }

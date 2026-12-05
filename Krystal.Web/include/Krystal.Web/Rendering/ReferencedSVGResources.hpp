@@ -34,7 +34,7 @@
 #include "Krystal.Web/Infra/TagName.hpp"
 #include <utility>
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   struct FilterReference;
   struct ReferencePath;
@@ -78,7 +78,7 @@ namespace krys::web
 
     // Legacy: Clipping needs a renderer, filters use an element.
     KRYS_NODISCARD static LegacyRenderSVGResourceClipper *
-      ReferencedClipperRenderer(DocumentOrShadowRoot &, const style::ReferencePath &) noexcept;
+      ReferencedClipperRenderer(DocumentOrShadowRoot &, const css::computed::ReferencePath &) noexcept;
 
     KRYS_NODISCARD static RefPtr<SVGFilterElement>
       ReferencedFilterElement(DocumentOrShadowRoot &, const css::computed::FilterReference &) noexcept;

@@ -1244,7 +1244,7 @@ class StyleProperty:
         if "background-" in self.name:
             return "css::computed::BackgroundLayers"
         if "mask-" in self.name:
-            return "MaskLayers"
+            return "css::computed::MaskLayers"
         raise Exception(f"Unrecognized coordinated list value property name: '{self.name}")
 
     # Computes the return type of the getter.

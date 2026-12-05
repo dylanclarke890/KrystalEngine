@@ -41,12 +41,12 @@
 #include "Krystal.Web/Css/Modules/Content/Computed/Content.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Order.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ObjectPosition.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Computed/MaskLayers.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp"
 #include "Krystal.Web/Css/Modules/Transitions/Computed/Transitions.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Resize.hpp"
 #include "Krystal.Web/Style/Values/Animations/Animations.hpp"
-#include "Krystal.Web/Style/Values/Masking/MaskLayers.hpp"
 #include <memory>
 
 namespace krys::web
@@ -80,7 +80,7 @@ namespace krys::web
     DataRef<StyleFilterData> Filter;       // Filter operations (url, sepia, blur, etc.)
     DataRef<StyleTransformData> Transform; // Transform properties (rotate, scale, skew, etc.)
 
-    style::MaskLayers Mask;
+    css::computed::MaskLayers Mask;
     style::Animations Animations;
     css::computed::Transitions Transitions;
     css::computed::Content Content;

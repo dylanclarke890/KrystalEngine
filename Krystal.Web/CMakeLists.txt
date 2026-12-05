@@ -548,6 +548,20 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp
   include/Krystal.Web/Css/Modules/Lists/ListsParsing.hpp
+  include/Krystal.Web/Css/Modules/Masking/Computed/Clip.hpp
+  include/Krystal.Web/Css/Modules/Masking/Computed/ClipPath.hpp
+  include/Krystal.Web/Css/Modules/Masking/Computed/MaskBorder.hpp
+  include/Krystal.Web/Css/Modules/Masking/Computed/MaskBorderOutset.hpp
+  include/Krystal.Web/Css/Modules/Masking/Computed/MaskBorderRepeat.hpp
+  include/Krystal.Web/Css/Modules/Masking/Computed/MaskBorderSlice.hpp
+  include/Krystal.Web/Css/Modules/Masking/Computed/MaskBorderSource.hpp
+  include/Krystal.Web/Css/Modules/Masking/Computed/MaskBorderWidth.hpp
+  include/Krystal.Web/Css/Modules/Masking/Computed/MaskLayer.hpp
+  include/Krystal.Web/Css/Modules/Masking/Computed/MaskLayers.hpp
+  include/Krystal.Web/Css/Modules/Masking/Computed/MaskMode.hpp
+  include/Krystal.Web/Css/Modules/Masking/Computed/MaskType.hpp
+  include/Krystal.Web/Css/Modules/Masking/Computed/PathOperationWrappers.hpp
+  include/Krystal.Web/Css/Modules/Masking/MaskingParsing.hpp
   include/Krystal.Web/Css/Modules/MathML/Computed/MathDepth.hpp
   include/Krystal.Web/Css/Modules/MathML/Computed/MathShift.hpp
   include/Krystal.Web/Css/Modules/MathML/Computed/MathStyle.hpp
@@ -826,7 +840,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/List.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Masking.hpp
   include/Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp
   include/Krystal.Web/Css/Properties/Consumers/MetaConsumerDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/MetaResolver.hpp
@@ -1133,6 +1146,18 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Images/Specified/Gradient.cpp
   src/Css/Modules/Lists/Computed/ListStyleType.cpp
   src/Css/Modules/Lists/ListsParsing.cpp
+  src/Css/Modules/Masking/Computed/Clip.cpp
+  src/Css/Modules/Masking/Computed/ClipPath.cpp
+  src/Css/Modules/Masking/Computed/MaskBorder.cpp
+  src/Css/Modules/Masking/Computed/MaskBorderOutset.cpp
+  src/Css/Modules/Masking/Computed/MaskBorderRepeat.cpp
+  src/Css/Modules/Masking/Computed/MaskBorderSlice.cpp
+  src/Css/Modules/Masking/Computed/MaskBorderSource.cpp
+  src/Css/Modules/Masking/Computed/MaskBorderWidth.cpp
+  src/Css/Modules/Masking/Computed/MaskLayer.cpp
+  src/Css/Modules/Masking/Computed/MaskMode.cpp
+  src/Css/Modules/Masking/Computed/PathOperationWrappers.cpp
+  src/Css/Modules/Masking/MaskingParsing.cpp
   src/Css/Modules/MathML/Computed/MathDepth.cpp
   src/Css/Modules/Motion/Computed/OffsetAnchor.cpp
   src/Css/Modules/Motion/Computed/OffsetPath.cpp
@@ -1307,7 +1332,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Font.cpp
   src/Css/Properties/Consumers/Ident.cpp
   src/Css/Properties/Consumers/Inline.cpp
-  src/Css/Properties/Consumers/Masking.cpp
   src/Css/Properties/Consumers/Percentage.cpp
   src/Css/Properties/Consumers/Position.cpp
   src/Css/Properties/Consumers/PositionTry.cpp
@@ -3530,17 +3554,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Inline/TextEdgeCSSValueConversion.hpp
   include/Krystal.Web/Style/Values/Inline/VerticalAlign.hpp
   include/Krystal.Web/Style/Values/Inline/WebKitInitialLetter.hpp
-  include/Krystal.Web/Style/Values/Masking/Clip.hpp
-  include/Krystal.Web/Style/Values/Masking/ClipPath.hpp
-  include/Krystal.Web/Style/Values/Masking/MaskBorder.hpp
-  include/Krystal.Web/Style/Values/Masking/MaskBorderOutset.hpp
-  include/Krystal.Web/Style/Values/Masking/MaskBorderRepeat.hpp
-  include/Krystal.Web/Style/Values/Masking/MaskBorderSlice.hpp
-  include/Krystal.Web/Style/Values/Masking/MaskBorderSource.hpp
-  include/Krystal.Web/Style/Values/Masking/MaskBorderWidth.hpp
-  include/Krystal.Web/Style/Values/Masking/MaskLayer.hpp
-  include/Krystal.Web/Style/Values/Masking/MaskLayers.hpp
-  include/Krystal.Web/Style/Values/Masking/MaskMode.hpp
   include/Krystal.Web/Style/Values/Multicol/ColumnCount.hpp
   include/Krystal.Web/Style/Values/Multicol/ColumnWidth.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp
@@ -3586,7 +3599,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/ScrollSnap/ScrollPadding.hpp
   include/Krystal.Web/Style/Values/ScrollSnap/ScrollSnapAlign.hpp
   include/Krystal.Web/Style/Values/ScrollSnap/ScrollSnapType.hpp
-  include/Krystal.Web/Style/Values/Shapes/PathOperationWrappers.hpp
   include/Krystal.Web/Style/Values/SVG/SVGBaselineShift.hpp
   include/Krystal.Web/Style/Values/SVG/SVGCenterCoordinateComponent.hpp
   include/Krystal.Web/Style/Values/SVG/SVGCoordinateComponent.hpp
@@ -3688,16 +3700,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Inline/LineHeight.cpp
   src/Style/Values/Inline/VerticalAlign.cpp
   src/Style/Values/Inline/WebKitInitialLetter.cpp
-  src/Style/Values/Masking/Clip.cpp
-  src/Style/Values/Masking/ClipPath.cpp
-  src/Style/Values/Masking/MaskBorder.cpp
-  src/Style/Values/Masking/MaskBorderOutset.cpp
-  src/Style/Values/Masking/MaskBorderRepeat.cpp
-  src/Style/Values/Masking/MaskBorderSlice.cpp
-  src/Style/Values/Masking/MaskBorderSource.cpp
-  src/Style/Values/Masking/MaskBorderWidth.cpp
-  src/Style/Values/Masking/MaskLayer.cpp
-  src/Style/Values/Masking/MaskMode.cpp
   src/Style/Values/Multicol/ColumnCount.cpp
   src/Style/Values/Multicol/ColumnWidth.cpp
   src/Style/Values/NonStandard/WebKitLocale.cpp
@@ -3717,7 +3719,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/ScrollSnap/ScrollPadding.cpp
   src/Style/Values/ScrollSnap/ScrollSnapAlign.cpp
   src/Style/Values/ScrollSnap/ScrollSnapType.cpp
-  src/Style/Values/Shapes/PathOperationWrappers.cpp
   src/Style/Values/SVG/SVGBaselineShift.cpp
   src/Style/Values/SVG/SVGGlyphOrientationHorizontal.cpp
   src/Style/Values/SVG/SVGGlyphOrientationVertical.cpp

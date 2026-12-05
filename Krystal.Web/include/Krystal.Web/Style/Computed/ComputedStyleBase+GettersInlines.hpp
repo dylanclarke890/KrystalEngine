@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Modules/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderImage.hpp"
 #include "Krystal.Web/Css/Modules/Grid/GridTrackSizingDirection.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Computed/MaskBorder.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextAlign.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextAutospace.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextSpacingTrim.hpp"
@@ -65,7 +66,6 @@
 #include "Krystal.Web/Style/Values/Fonts/FontVariationSettings.hpp"
 #include "Krystal.Web/Style/Values/Fonts/FontWeight.hpp"
 #include "Krystal.Web/Style/Values/Fonts/FontWidth.hpp"
-#include "Krystal.Web/Style/Values/Masking/MaskBorder.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp"
 
 namespace krys::web::style
@@ -386,12 +386,12 @@ namespace krys::web::style
     return _nonInheritedData->BackgroundData->Background;
   }
 
-  inline const MaskLayers &ComputedStyleBase::MaskLayers() const
+  inline const css::computed::MaskLayers &ComputedStyleBase::MaskLayers() const
   {
     return _nonInheritedData->MiscData->Mask;
   }
 
-  inline const MaskBorder &ComputedStyleBase::MaskBorder() const
+  inline const css::computed::MaskBorder &ComputedStyleBase::MaskBorder() const
   {
     return _nonInheritedData->RareData->MaskBorder->MaskBorder;
   }

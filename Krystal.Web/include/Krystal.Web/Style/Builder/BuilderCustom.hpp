@@ -231,31 +231,36 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline MaskBorderSource ForwardInheritedValue(const MaskBorderSource &value) noexcept
+  KRYS_NODISCARD inline css::computed::MaskBorderSource
+    ForwardInheritedValue(const css::computed::MaskBorderSource &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline MaskBorderSlice ForwardInheritedValue(const MaskBorderSlice &value) noexcept
+  KRYS_NODISCARD inline css::computed::MaskBorderSlice
+    ForwardInheritedValue(const css::computed::MaskBorderSlice &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline MaskBorderWidth ForwardInheritedValue(const MaskBorderWidth &value) noexcept
+  KRYS_NODISCARD inline css::computed::MaskBorderWidth
+    ForwardInheritedValue(const css::computed::MaskBorderWidth &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline MaskBorderOutset ForwardInheritedValue(const MaskBorderOutset &value) noexcept
+  KRYS_NODISCARD inline css::computed::MaskBorderOutset
+    ForwardInheritedValue(const css::computed::MaskBorderOutset &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline MaskBorderRepeat ForwardInheritedValue(const MaskBorderRepeat &value) noexcept
+  KRYS_NODISCARD inline css::computed::MaskBorderRepeat
+    ForwardInheritedValue(const css::computed::MaskBorderRepeat &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -364,13 +369,14 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline Clip ForwardInheritedValue(const Clip &value) noexcept
+  KRYS_NODISCARD inline css::computed::Clip ForwardInheritedValue(const css::computed::Clip &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ClipPath ForwardInheritedValue(const ClipPath &value) noexcept
+  KRYS_NODISCARD inline css::computed::ClipPath
+    ForwardInheritedValue(const css::computed::ClipPath &value) noexcept
   {
     auto copy = value;
     return copy;

@@ -259,7 +259,7 @@ namespace krys::web
     return _computedStyle.EnsureBackgroundLayers();
   }
 
-  inline style::MaskLayers &RenderStyleBase::EnsureMaskLayers() noexcept
+  inline css::computed::MaskLayers &RenderStyleBase::EnsureMaskLayers() noexcept
   {
     return _computedStyle.EnsureMaskLayers();
   }
@@ -269,12 +269,12 @@ namespace krys::web
     _computedStyle.SetBackgroundLayers(krys::move(layers));
   }
 
-  inline void RenderStyleBase::SetMaskLayers(style::MaskLayers &&layers) noexcept
+  inline void RenderStyleBase::SetMaskLayers(css::computed::MaskLayers &&layers) noexcept
   {
     _computedStyle.SetMaskLayers(krys::move(layers));
   }
 
-  inline void RenderStyleBase::SetMaskBorder(style::MaskBorder &&image) noexcept
+  inline void RenderStyleBase::SetMaskBorder(css::computed::MaskBorder &&image) noexcept
   {
     _computedStyle.SetMaskBorder(krys::move(image));
   }

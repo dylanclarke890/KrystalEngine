@@ -121,11 +121,12 @@ namespace krys::web
                         RenderElement *backgroundObject = nullptr,
                         BaseBackgroundColorUsage = BaseBackgroundColorUse) const noexcept;
 
-    void PaintFillLayers(const Colour &, const style::MaskLayers &, const LayoutRect &, BleedAvoidance,
-                         CompositeOperator, RenderElement *backgroundObject = nullptr) const noexcept;
+    void PaintFillLayers(const Colour &, const css::computed::MaskLayers &, const LayoutRect &,
+                         BleedAvoidance, CompositeOperator,
+                         RenderElement *backgroundObject = nullptr) const noexcept;
 
-    void PaintFillLayer(const Colour &, const FillLayerToPaint<style::MaskLayer> &, const LayoutRect &,
-                        BleedAvoidance, const inline_iterator::InlineBoxIterator &,
+    void PaintFillLayer(const Colour &, const FillLayerToPaint<css::computed::MaskLayer> &,
+                        const LayoutRect &, BleedAvoidance, const inline_iterator::InlineBoxIterator &,
                         const LayoutRect &backgroundImageStrip = {},
                         CompositeOperator = CompositeOperator::SourceOver,
                         RenderElement *backgroundObject = nullptr,
@@ -141,11 +142,10 @@ namespace krys::web
       const css::computed::BackgroundLayer &, const LayoutPoint &paintOffset, const LayoutRect &borderBoxRect,
       Maybe<css::computed::FillBox> overrideOrigin = std::nullopt) noexcept;
 
-    KRYS_NODISCARD static BackgroundImageGeometry
-      CalculateFillLayerImageGeometry(const RenderBoxModelObject &,
-                                      const RenderLayerModelObject *paintContainer, const style::MaskLayer &,
-                                      const LayoutPoint &paintOffset, const LayoutRect &borderBoxRect,
-                                      Maybe<css::computed::FillBox> overrideOrigin = std::nullopt) noexcept;
+    KRYS_NODISCARD static BackgroundImageGeometry CalculateFillLayerImageGeometry(
+      const RenderBoxModelObject &, const RenderLayerModelObject *paintContainer,
+      const css::computed::MaskLayer &, const LayoutPoint &paintOffset, const LayoutRect &borderBoxRect,
+      Maybe<css::computed::FillBox> overrideOrigin = std::nullopt) noexcept;
 
     static void ClipRoundedInnerRect(GraphicsContext &, const RoundedRect &clipRect) noexcept;
 

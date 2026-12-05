@@ -49,6 +49,7 @@
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageRendering.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ObjectFit.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Computed/MaskType.hpp"
 #include "Krystal.Web/Css/Modules/MathML/Computed/MathShift.hpp"
 #include "Krystal.Web/Css/Modules/MathML/Computed/MathStyle.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/Overflow.hpp"
@@ -166,6 +167,8 @@ namespace krys::web
     struct BorderImageWidth;
     struct BorderRadius;
     struct BoxShadow;
+    struct Clip;
+    struct ClipPath;
     struct Color;
     struct ColorScheme;
     struct Contain;
@@ -196,6 +199,13 @@ namespace krys::web
     struct ListStyleType;
     struct MarginEdge;
     struct MarginTrim;
+    struct MaskBorder;
+    struct MaskBorderOutset;
+    struct MaskBorderRepeat;
+    struct MaskBorderSlice;
+    struct MaskBorderSource;
+    struct MaskBorderWidth;
+    struct MaskLayer;
     struct MathDepth;
     struct MaximumLines;
     struct MaximumSize;
@@ -258,6 +268,7 @@ namespace krys::web
     using FlexShrink = style::Number<NonNegative, float>;
     using LineWidthBox = MinimallySerialisingSpaceSeparatedRectEdges<LineWidth>;
     using MarginBox = MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
+    using MaskLayers = style::CoordinatedValueList<MaskLayer>;
     using ObjectPosition = style::Position;
     using Order = style::Integer<>;
     using PaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
@@ -282,8 +293,6 @@ namespace krys::web
 
     struct AnchorNames;
     struct Animation;
-    struct Clip;
-    struct ClipPath;
     struct ColumnCount;
     struct ColumnWidth;
     struct FontFamilies;
@@ -302,13 +311,6 @@ namespace krys::web
     struct InsetEdge;
     struct LineFitEdge;
     struct LineHeight;
-    struct MaskBorder;
-    struct MaskBorderOutset;
-    struct MaskBorderRepeat;
-    struct MaskBorderSlice;
-    struct MaskBorderSource;
-    struct MaskBorderWidth;
-    struct MaskLayer;
     struct NameScope;
     struct Position;
     struct PositionAnchor;
@@ -357,7 +359,6 @@ namespace krys::web
 
     using Animations = CoordinatedValueList<Animation>;
     using InsetBox = css::MinimallySerialisingSpaceSeparatedRectEdges<InsetEdge>;
-    using MaskLayers = CoordinatedValueList<MaskLayer>;
     using ScrollMarginBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollMarginEdge>;
     using ScrollPaddingBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollPaddingEdge>;
 
@@ -666,7 +667,7 @@ namespace krys::web
 
       inline css::computed::BackgroundLayers &EnsureBackgroundLayers();
 
-      inline MaskLayers &EnsureMaskLayers();
+      inline css::computed::MaskLayers &EnsureMaskLayers();
 
       inline css::computed::Transitions &EnsureTransitions();
 
@@ -696,9 +697,9 @@ namespace krys::web
 
       inline const css::computed::MarginBox &GetMarginBox() const;
 
-      inline const MaskBorder &MaskBorder() const;
+      inline const css::computed::MaskBorder &MaskBorder() const;
 
-      inline const MaskLayers &MaskLayers() const;
+      inline const css::computed::MaskLayers &MaskLayers() const;
 
       inline const css::computed::PaddingBox &GetPaddingBox() const;
 
@@ -736,9 +737,9 @@ namespace krys::web
 
       inline void SetMarginBox(css::computed::MarginBox &&) noexcept;
 
-      inline void SetMaskBorder(style::MaskBorder &&) noexcept;
+      inline void SetMaskBorder(css::computed::MaskBorder &&) noexcept;
 
-      inline void SetMaskLayers(style::MaskLayers &&) noexcept;
+      inline void SetMaskLayers(css::computed::MaskLayers &&) noexcept;
 
       inline void SetPaddingBox(css::computed::PaddingBox &&) noexcept;
 

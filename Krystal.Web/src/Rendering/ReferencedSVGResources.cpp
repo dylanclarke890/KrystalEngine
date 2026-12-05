@@ -227,7 +227,7 @@ namespace krys::web
 
   LegacyRenderSVGResourceClipper *
     ReferencedSVGResources::ReferencedClipperRenderer(DocumentOrShadowRoot &treeScope,
-                                                      const style::ReferencePath &clipPath) noexcept
+                                                      const css::computed::ReferencePath &clipPath) noexcept
   {
     if (clipPath.Fragment().View().empty())
     {

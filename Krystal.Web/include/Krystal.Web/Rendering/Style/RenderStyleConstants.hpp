@@ -598,12 +598,6 @@ namespace krys::web
     NonScalingStroke,
   };
 
-  enum class MaskType : uint8
-  {
-    Luminance,
-    Alpha,
-  };
-
   KRYS_NODISCARD CSSBoxType TransformBoxToCSSBoxType(css::computed::TransformBox) noexcept;
 
   constexpr float DefaultMiterLimit = 4;

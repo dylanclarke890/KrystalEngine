@@ -532,7 +532,7 @@ namespace krys::web
   }
 
   bool BorderPainter::PaintNinePieceImage(const LayoutRect &rect, const RenderStyle &style,
-                                          const style::MaskBorder &maskBorder,
+                                          const css::computed::MaskBorder &maskBorder,
                                           CompositeOperator op) const noexcept
   {
     return PaintNinePieceImageImpl(rect, style, maskBorder, op);

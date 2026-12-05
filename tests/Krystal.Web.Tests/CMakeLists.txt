@@ -251,6 +251,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Images/ImagesSpecified.cpp
   tests/Css/Modules/Lists/ListsComputed.cpp
   tests/Css/Modules/Lists/ListsParsing.cpp
+  tests/Css/Modules/Masking/MaskingComputed.cpp
+  tests/Css/Modules/Masking/MaskingParsing.cpp
   tests/Css/Modules/MathML/MathMLComputed.cpp
   tests/Css/Modules/Motion/MotionComputed.cpp
   tests/Css/Modules/Motion/MotionParsing.cpp
@@ -300,7 +302,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/Ident.cpp
   tests/Css/Properties/Consumers/Inline.cpp
   tests/Css/Properties/Consumers/List.cpp
-  tests/Css/Properties/Consumers/Masking.cpp
   tests/Css/Properties/Consumers/MetaConsumer.cpp
   tests/Css/Properties/Consumers/Percentage.cpp
   tests/Css/Properties/Consumers/Position.cpp
@@ -896,7 +897,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Values/AnchorPosition/AnchorPosition.cpp
   tests/Style/Values/Animations/AnimationGroups.cpp
   tests/Style/Values/Fonts/Fonts.cpp
-  tests/Style/Values/Masking/Masking.cpp
   tests/Style/Values/Primitives/CoordinatedValueList.cpp
   tests/Style/Values/Primitives/LengthResolution.cpp
   tests/Style/Values/Primitives/LengthWrapper.cpp

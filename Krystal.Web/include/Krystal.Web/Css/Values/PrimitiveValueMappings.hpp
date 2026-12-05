@@ -54,6 +54,8 @@
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageRendering.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ObjectFit.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Computed/MaskMode.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Computed/MaskType.hpp"
 #include "Krystal.Web/Css/Modules/MathML/Computed/MathShift.hpp"
 #include "Krystal.Web/Css/Modules/MathML/Computed/MathStyle.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/Overflow.hpp"
@@ -109,7 +111,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
-#include "Krystal.Web/Style/Values/Masking/MaskMode.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
@@ -676,12 +677,6 @@ namespace krys::web
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE MaskType
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Luminance) CASE(Alpha)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
   KRYS_NODISCARD constexpr css::ValueId ToValueId(CSSBoxType cssBox) noexcept
   {
     switch (cssBox)
@@ -1107,7 +1102,7 @@ namespace krys::web
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE style::MaskMode
+#define KRYS_MAPPING_TYPE css::computed::MaskMode
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Alpha) CASE(Luminance) CASE(MatchSource)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE

@@ -490,7 +490,7 @@ namespace krys::web
     };
   }
 
-  LayoutBoxExtent RenderStyle::ImageOutsets(const style::MaskBorder &image) const noexcept
+  LayoutBoxExtent RenderStyle::ImageOutsets(const css::computed::MaskBorder &image) const noexcept
   {
     return {
       ComputeOutset(image.Outset.Values.Top(),

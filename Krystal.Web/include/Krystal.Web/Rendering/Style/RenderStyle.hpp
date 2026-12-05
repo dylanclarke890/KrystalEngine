@@ -235,7 +235,7 @@ namespace krys::web
 
     KRYS_NODISCARD LayoutBoxExtent ImageOutsets(const css::computed::BorderImage &) const noexcept;
 
-    KRYS_NODISCARD LayoutBoxExtent ImageOutsets(const style::MaskBorder &) const noexcept;
+    KRYS_NODISCARD LayoutBoxExtent ImageOutsets(const css::computed::MaskBorder &) const noexcept;
 
     KRYS_NODISCARD LayoutBoxExtent BorderImageOutsets() const noexcept;
 

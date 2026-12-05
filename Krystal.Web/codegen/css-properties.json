@@ -3937,12 +3937,12 @@
         "accepts-quirky-length": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Clip",
+        "render-style-type": "css::computed::Clip",
         "parser-grammar": "<rect()> | auto"
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking/#clip-property"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-clip"
       }
     },
     "clip-path": {
@@ -3961,7 +3961,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ClipPath",
+        "render-style-type": "css::computed::ClipPath",
         "parser-function": "ConsumeClipPath",
         "parser-grammar": "<clip-source> | [ <basic-shape> || <geometry-box> ] | none",
         "parser-grammar-unused": true,
@@ -3969,7 +3969,7 @@
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking/#propdef-clip-path"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-clip-path"
       }
     },
     "clip-rule": {
@@ -3986,7 +3986,7 @@
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking/#propdef-clip-rule"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-clip-rule"
       }
     },
     "color-interpolation": {
@@ -5515,14 +5515,14 @@
           "mask-border-outset",
           "mask-border-repeat"
         ],
-        "parser-function": "ConsumeMaskShorthand",
+        "parser-function": "parse_property::ConsumeMaskShorthand",
         "parser-grammar": "<mask-layer>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask"
       }
     },
     "mask-border": {
@@ -5534,14 +5534,14 @@
           "mask-border-outset",
           "mask-border-repeat"
         ],
-        "parser-function": "ConsumeMaskBorderShorthand",
+        "parser-function": "parse_property::ConsumeMaskBorderShorthand",
         "parser-grammar": "<mask-border>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-border"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-border"
       }
     },
     "mask-border-outset": {
@@ -5557,12 +5557,12 @@
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::MaskBorderOutset",
+        "render-style-type": "css::computed::MaskBorderOutset",
         "parser-grammar": "[ <number [0,inf]> | <length [0,inf]> ]{1,4}@(type=QuadValue no-single-item-opt)"
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-border-outset"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-border-outset"
       }
     },
     "mask-border-repeat": {
@@ -5579,12 +5579,12 @@
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::MaskBorderRepeat",
+        "render-style-type": "css::computed::MaskBorderRepeat",
         "parser-grammar": "[ stretch | repeat | round | space ]{1,2}@(type=ValuePair default=previous)"
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-border-repeat"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-border-repeat"
       }
     },
     "mask-border-slice": {
@@ -5601,7 +5601,7 @@
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::MaskBorderSlice",
+        "render-style-type": "css::computed::MaskBorderSlice",
         "parser-function": "ConsumeBorderImageSlice",
         "parser-grammar": "[ <number [0,inf]> | <percentage [0,inf]> ]{1,4} && fill?",
         "parser-grammar-unused": true,
@@ -5609,7 +5609,7 @@
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-border-slice"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-border-slice"
       }
     },
     "mask-border-source": {
@@ -5627,12 +5627,12 @@
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::MaskBorderSource",
+        "render-style-type": "css::computed::MaskBorderSource",
         "parser-grammar": "none | <image>"
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-border-source"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-border-source"
       }
     },
     "mask-border-width": {
@@ -5649,7 +5649,7 @@
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::MaskBorderWidth",
+        "render-style-type": "css::computed::MaskBorderWidth",
         "parser-function": "ConsumeBorderImageWidth",
         "parser-grammar": "[ <length-percentage [0,inf]> | <number [0,inf]> | auto ]{1,4}",
         "parser-grammar-unused": true,
@@ -5657,7 +5657,7 @@
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-border-width"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-border-width"
       }
     },
     "mask-clip": {
@@ -5691,7 +5691,7 @@
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-clip"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-clip"
       }
     },
     "mask-composite": {
@@ -5708,7 +5708,7 @@
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-composite"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-composite"
       }
     },
     "mask-image": {
@@ -5726,7 +5726,7 @@
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-image"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-image"
       }
     },
     "mask-mode": {
@@ -5736,14 +5736,14 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "MaskMode",
-        "coordinated-value-list-property-item-type": "style::MaskMode",
+        "coordinated-value-list-property-item-type": "css::computed::MaskMode",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "parser-grammar": "<single-mask-mode>#"
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-mode"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-mode"
       }
     },
     "mask-origin": {
@@ -5788,20 +5788,20 @@
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-origin"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-origin"
       }
     },
     "mask-position": {
       "codegen-properties": {
         "longhands": ["-internal-mask-position-x", "-internal-mask-position-y"],
-        "parser-function": "ConsumeMaskPositionShorthand",
+        "parser-function": "parse_property::ConsumeMaskPositionShorthand",
         "parser-grammar": "<position>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-position"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-position"
       }
     },
     "-internal-mask-position-x": {
@@ -5822,7 +5822,7 @@
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-position"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-position"
       }
     },
     "-internal-mask-position-y": {
@@ -5843,7 +5843,7 @@
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-position"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-position"
       }
     },
     "mask-repeat": {
@@ -5867,7 +5867,7 @@
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-repeat"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-repeat"
       }
     },
     "mask-size": {
@@ -5884,7 +5884,7 @@
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-size"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-size"
       }
     },
     "mask-type": {
@@ -5895,12 +5895,12 @@
         "render-style-storage-path": ["_svgStyle", "NonInheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::MaskType",
+        "render-style-type": "css::computed::MaskType",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-type"
+        "url": "https://drafts.csswg.org/css-masking-1/#propdef-mask-type"
       }
     },
     "math-depth": {

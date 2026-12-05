@@ -150,7 +150,7 @@ namespace krys::web
     PaintFillLayersImpl(color, fillLayerList, rect, bleedAvoidance, op, backgroundObject);
   }
 
-  void BackgroundPainter::PaintFillLayers(const Colour &color, const style::MaskLayers &fillLayerList,
+  void BackgroundPainter::PaintFillLayers(const Colour &color, const css::computed::MaskLayers &fillLayerList,
                                           const LayoutRect &rect, BleedAvoidance bleedAvoidance,
                                           CompositeOperator op,
                                           RenderElement *backgroundObject) const noexcept
@@ -252,7 +252,8 @@ namespace krys::web
                        backgroundObject, baseBgColorUsage);
   }
 
-  void BackgroundPainter::PaintFillLayer(const Colour &color, const FillLayerToPaint<style::MaskLayer> &layer,
+  void BackgroundPainter::PaintFillLayer(const Colour &color,
+                                         const FillLayerToPaint<css::computed::MaskLayer> &layer,
                                          const LayoutRect &rect, BleedAvoidance bleedAvoidance,
                                          const inline_iterator::InlineBoxIterator &inlineBoxIterator,
                                          const LayoutRect &backgroundImageStrip, CompositeOperator op,
@@ -624,7 +625,7 @@ namespace krys::web
           && (image = bgImage->GetImage(backgroundObject ? backgroundObject : &_renderer,
                                         SizeF(geometry.TileSize), context, isFirstLine)))
       {
-        context.SetDrawLuminanceMask(layer.Layer.GetMaskMode() == style::MaskMode::Luminance);
+        context.SetDrawLuminanceMask(layer.Layer.GetMaskMode() == css::computed::MaskMode::Luminance);
 
         ImagePaintingOptions options = {
           op == CompositeOperator::SourceOver ? layer.Layer.CompositeForPainting(layer.IsLast) : op,
@@ -700,8 +701,8 @@ namespace krys::web
 
   BackgroundImageGeometry BackgroundPainter::CalculateFillLayerImageGeometry(
     const RenderBoxModelObject &renderer, const RenderLayerModelObject *paintContainer,
-    const style::MaskLayer &fillLayer, const LayoutPoint &paintOffset, const LayoutRect &borderBoxRect,
-    Maybe<css::computed::FillBox> overrideOrigin) noexcept
+    const css::computed::MaskLayer &fillLayer, const LayoutPoint &paintOffset,
+    const LayoutRect &borderBoxRect, Maybe<css::computed::FillBox> overrideOrigin) noexcept
   {
     return CalculateFillLayerImageGeometryImpl(renderer, paintContainer, fillLayer, paintOffset,
                                                borderBoxRect, overrideOrigin);

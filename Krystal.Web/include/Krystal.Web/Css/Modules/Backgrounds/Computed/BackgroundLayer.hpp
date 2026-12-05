@@ -31,10 +31,10 @@
 #include "Krystal.Web/Css/Modules/Backgrounds/Computed/FillBox.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/Computed/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageOrNone.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Computed/MaskMode.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Masking/MaskMode.hpp"
 #include "Krystal.Web/Style/Values/Primitives/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Position.hpp"
 #include <tuple>
@@ -149,9 +149,9 @@ namespace krys::web::css::computed
       return CompositeOperator::SourceOver;
     }
 
-    KRYS_NODISCARD constexpr static style::MaskMode GetMaskMode() noexcept
+    KRYS_NODISCARD constexpr static css::computed::MaskMode GetMaskMode() noexcept
     {
-      return style::MaskMode::MatchSource;
+      return css::computed::MaskMode::MatchSource;
     }
 
     KRYS_NODISCARD static CompositeOperator CompositeForPainting(bool /* isLastLayer */) noexcept

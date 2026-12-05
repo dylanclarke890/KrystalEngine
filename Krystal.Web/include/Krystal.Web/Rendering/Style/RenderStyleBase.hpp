@@ -301,7 +301,7 @@ namespace krys::web
 
     inline css::computed::BackgroundLayers &EnsureBackgroundLayers() noexcept;
 
-    inline style::MaskLayers &EnsureMaskLayers() noexcept;
+    inline css::computed::MaskLayers &EnsureMaskLayers() noexcept;
 
     inline css::computed::Transitions &EnsureTransitions() noexcept;
 
@@ -331,9 +331,9 @@ namespace krys::web
 
     KRYS_NODISCARD inline const css::computed::MarginBox &GetMarginBox() const noexcept;
 
-    KRYS_NODISCARD inline const style::MaskBorder &MaskBorder() const noexcept;
+    KRYS_NODISCARD inline const css::computed::MaskBorder &MaskBorder() const noexcept;
 
-    KRYS_NODISCARD inline const style::MaskLayers &MaskLayers() const noexcept;
+    KRYS_NODISCARD inline const css::computed::MaskLayers &MaskLayers() const noexcept;
 
     KRYS_NODISCARD inline const css::computed::PaddingBox &GetPaddingBox() const noexcept;
 
@@ -371,9 +371,9 @@ namespace krys::web
 
     inline void SetMarginBox(css::computed::MarginBox &&) noexcept;
 
-    inline void SetMaskBorder(style::MaskBorder &&) noexcept;
+    inline void SetMaskBorder(css::computed::MaskBorder &&) noexcept;
 
-    inline void SetMaskLayers(style::MaskLayers &&) noexcept;
+    inline void SetMaskLayers(css::computed::MaskLayers &&) noexcept;
 
     inline void SetPaddingBox(css::computed::PaddingBox &&) noexcept;
 

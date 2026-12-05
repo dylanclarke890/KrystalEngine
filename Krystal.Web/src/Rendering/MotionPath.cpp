@@ -214,8 +214,9 @@ namespace krys::web
 
   bool MotionPath::NeedsUpdateAfterContainingBlockLayout(const css::computed::OffsetPath &offsetPath) noexcept
   {
-    return offsetPath.HoldsAlternative<style::RayPath>() || offsetPath.HoldsAlternative<style::BoxPath>()
-           || offsetPath.HoldsAlternative<style::BasicShapePath>();
+    return offsetPath.HoldsAlternative<css::computed::RayPath>()
+           || offsetPath.HoldsAlternative<css::computed::BoxPath>()
+           || offsetPath.HoldsAlternative<css::computed::BasicShapePath>();
   }
 
   KRYS_NODISCARD static double LengthForRayPath(const css::computed::Ray &ray,
